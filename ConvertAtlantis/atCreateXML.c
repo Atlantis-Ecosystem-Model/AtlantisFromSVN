@@ -1951,3 +1951,129 @@ void Create_Fishery_ChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocP
 	Parse_File(bm, fp, fileName, parent, "ChangeMult", parameterName, commentStr, "", XML_TYPE_FLOATARRAY, -1, TRUE, Create_Fishery_XMLNodes, Fishery_Last_XMLFunction);
 
 }
+
+
+void Print_RBC_Species_Param_Error(MSEBoxModel *bm, char *fileName, int paramIndex, int guild) {
+	fprintf(stderr, "ERROR: Failed to find RBC species parameter %s in file %s for group %s.\n", RBCParamStrings[paramIndex], fileName,
+			FunctGroupArray[guild].groupCode);
+	fflush(stderr);
+	fflush(stdout);
+
+	quit("ERROR\n");
+}
+
+int Check_RBC_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID, int *guildCheck) {
+	int guild;
+
+	switch (RBCSpeciesParamStructArray[index].paramType) {
+	case SP_FISHED:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].isFished == TRUE) {
+				if (guildCheck[guild] == FALSE)
+					Print_RBC_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		}
+		break;
+	default:
+		quit("Check_RBC_Species_Param - paramType %d not found\n", RBCSpeciesParamStructArray[index].paramType);
+		break;
+	}
+	return TRUE;
+}
+
+
+/**
+ *
+ * \brief Create a species parameter in the XML document for the given paramID.
+ *
+ *
+ * @param bm The pointer to the BoxModel
+ * @param fileName The name of the current prm input file. This is used to create useful error messages.
+ * @param inputFP The pointer to the input prm file.
+ * @param paramID The species parameter defined in the SPECIES_PARAMS enum
+ * @param comment The comment string to be written to the XML file.
+ * @param units: The units value written to the XML file.
+ * @param type: The type of XML node to create.
+ * @recommendedValue: A recommended value if one is suitable.*
+ *
+ *
+ */
+xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP, xmlNodePtr parent,
+		int paramID, char *comment, char *units, ATL_XML_ATTRIBUTE_TYPES type,
+		char *recommendedValue) {
+	int buflen = 5000, guild, index;
+	char *varStr, *valuestr, *speciesStr = NULL;
+	char tempBuf[5000], ch, buf[5000], seps[] = " ,\t\n";
+	xmlNodePtr newNode;
+	regex_t regBuffer;
+	int *guildCheck = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, FALSE);
+
+	/* Get the index of this paramID in the speciesParamStructArray structure - done this way so the
+	 * values in speciesParamStructArray don't have to be in any particular order
+	 */
+	index = Util_XML_Get_Param_Index(RBCSpeciesParamStructArray, num_rbc_species_params_id, paramID);
+
+	at_compileRegExpression(&regBuffer, RBCSpeciesParamStructArray[index].regEx);
+	//if (verbose > 0)
+	//printf("Reading in %s values, paramID = %d\n", speciesParamStructArray[index].tag, paramID);
+
+	fseek(inputFP, 0L, 0);
+
+	/* Check to see if the parent node already exists
+	 * If not create the new node.
+	 * This allows for cases when we want to pre fill have values in the tree.
+	 * */
+
+	newNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, RBCSpeciesParamStructArray[index].tag);
+	if (newNode == NULL) {
+		newNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, RBCSpeciesParamStructArray[index].tag, comment, units, "");
+		Util_XML_Add_Node_Property(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+		Util_XML_Add_Node_Property(newNode, "AttributeRecommendedValue", recommendedValue);
+	}
+
+	while (fgets(buf, buflen, inputFP) != NULL) {
+
+		strcpy(tempBuf, buf);
+		ch = tempBuf[0];
+
+		if (ch == '#' || !isalpha(ch))
+			continue;
+
+		if ((ch != '#') && (ch != ' ') && (ch != '\n') && (ch != '\t')) { /* it's a parameter line */
+
+			varStr = strtok(tempBuf, seps); // Get the first token in the line.
+
+			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
+
+				printf("varStr = %s\n",varStr);
+				/* Get the speciesName. */
+				switch (paramID) {
+				case MG_offset_id:
+					speciesStr = varStr + strlen(RBCParamStrings[paramID]);
+					break;
+				default:
+					quit("Create_RBC_Species_ParamXML: paramID not found = %d (%s) in switch statement. \n", paramID, RBCSpeciesParamStructArray[index].tag, fileName);
+					break;
+				}
+
+				printf("speciesStr = %s\n", speciesStr);
+				/* Get the groupCode */
+				guild = Util_Get_FG_Index(bm, speciesStr);
+				if (guild != -1) {
+
+					guildCheck[guild] = TRUE;
+
+					valuestr = strtok(NULL, seps); /* Get the next token. */
+					/* Set the group attribute - if the node does not already exist it will be created */
+					Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, valuestr);
+				}
+			}
+		}
+	}
+
+	/* Check that we read in all of the required values */
+	Check_RBC_Species_Param(bm, fileName, index, paramID, guildCheck);
+	regfree(&(regBuffer));
+	free(guildCheck);
+	return newNode;
+}

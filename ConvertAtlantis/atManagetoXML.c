@@ -972,6 +972,75 @@ void SpatialManagementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 
 }
 
+void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+	xmlNodePtr groupingNode, childGroupingNode;
+	xmlNodePtr groupAttribute, attributeNode;
+	int tierFlag;
+
+	groupAttribute = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Management_Flags");
+	if (groupAttribute == NULL)
+		quit("Node Management_Flags not found in file %s\n", fileName);
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupAttribute, "useRBCTiers");
+	tierFlag = Util_XML_Get_Node_Value_Int(fileName, ATLANTIS_ATTRIBUTE, attributeNode);
+
+	if (tierFlag == FALSE)
+		return;
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Tier_Assessment", "Tier Assessment Parameters", "", "");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseSS", "Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0)", "",
+			XML_TYPE_BOOLEAN, "0");
+
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Seeds", "Seeds", "", "");
+
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Iseedz",
+			"Seed for operating model selectivity. Set to 0 if want new random no stream for each run", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Iseedx", "Seed for sigmaRs", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Iseedy", "Seed for fake Tier 1", "", XML_TYPE_FLOAT, "0");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "CPUEmult", "CPUE change multiplier", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "num_avg_year", "Number of years over which to average prop of catch", "", XML_TYPE_FLOAT, "0");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Tier1_cv", "Tier 1 CV", "", XML_TYPE_FLOAT, "0");
+
+	// Tier 3 rule parameters
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier3RuleA", "tier3RuleA", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier3RuleB", "tier3RuleB", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier3RuleC", "tier3RuleC", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier3RuleD", "tier3RuleD", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier3RuleE", "tier3RuleE", "", XML_TYPE_FLOAT, "0");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RBC_TACchange_min", "RBC_TACchange_min", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Use_TAC_mult", "Use_TAC_mult", "", XML_TYPE_BOOLEAN, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Num_Sexes", "Number of sexes in the model.", "", XML_TYPE_BOOLEAN, "0");
+
+	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, MG_offset_id,
+			"Harvest strategy tier for RBC setting (only >0 if dynamically setting TACs). \n0 = whinging harvest strategy, 1-4 = tier 1-4, tier 5 = ecological indicator based",
+			"", XML_TYPE_INTEGER, "0");
+
+	Parse_File(bm, fp, fileName, groupingNode, "DiscardCV", "^discard_cv_", "Discard cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE,
+			Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "CPUE", "CPUE", "", "");
+	Parse_File(bm, fp, fileName, childGroupingNode, "CPUECV", "^cpue_cv_", "CPUE cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE,
+			Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+
+	Parse_File(bm, fp, fileName, childGroupingNode, "CPUEqmu", "^cpue_qmu_", "CPUE average catchability by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries,
+			TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+
+	Parse_File(bm, fp, fileName, childGroupingNode, "CPUEpow", "^cpue_pow_", "CPUE power catchability by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries,
+			TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+
+	Parse_File(bm, fp, fileName, childGroupingNode, "CPUEvar", "^cpue_var_", "CPUE variance catchability by fleet", "", XML_TYPE_FLOATARRAY,
+			bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+
+	Parse_File(bm, fp, fileName, childGroupingNode, "CPUEcorr", "^cpue_corr_", "CPUE correlation catchability by fleet", "", XML_TYPE_FLOATARRAY,
+			bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+
+	Parse_File(bm, fp, fileName, groupingNode, "Aging_Error", "^aging_error_", "Aging error", "", XML_TYPE_FLOATARRAY, bm->maxage, TRUE,
+			Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+
+}
+
 void Convert_Management_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	xmlDocPtr doc;
 	xmlNodePtr rootnode;
@@ -1009,6 +1078,9 @@ void Convert_Management_To_XML(MSEBoxModel *bm, char *fileName, char *outputFile
 	ManagementPerformanceIndicatorsXML(bm, fp, fileName, doc, rootnode);
 	SpatialManagementXML(bm, fp, fileName, doc, rootnode);
 	GearConflictXML(bm, fp, fileName, doc, rootnode);
+
+
+	TierAssessmentXML(bm, fp, fileName, doc, rootnode);
 
 	/* Save to the output file */
 	xmlSaveFormatFile(outputFileName, doc, 1);
