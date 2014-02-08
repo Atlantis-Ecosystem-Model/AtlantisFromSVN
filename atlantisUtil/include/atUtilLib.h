@@ -63,6 +63,7 @@ extern double ***newsedtr; /* new sediment tracer */
 extern char **paramStrings;
 extern char **cohortParamStrings;
 extern char **spawnParamStrings;
+extern char **RBCParamStrings;
 
 /** Function declarations */
 void Util_Close_Output_File(FILE *fp);
@@ -141,6 +142,7 @@ double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild
 extern SpeciesParamStruct speciesParamStructArray[tot_prms];
 extern SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams];
 extern SpeciesParamStruct spawnSpeciesParamStructArray[spawnDepParams];
+extern SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id];
 
 /* Reallocations */
 double *Util_ReAlloc_1D_Double(int newdim, int olddim, double *oldarray, double value);
