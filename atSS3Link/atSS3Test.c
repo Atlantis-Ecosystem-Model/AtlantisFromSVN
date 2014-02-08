@@ -422,30 +422,30 @@ int SS3_Test_Init(MSEBoxModel *bm) {
 	bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] = 2008;
 	bm->RBCestimation.RBCspeciesArray[groupIndex].CurrentYear = 2007;
 
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcv[0] = 0.5;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcv[1] = 0.2;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcv[2] = 0.05;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcv[3] = 0.4;
-
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu[0] = 0.00004;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu[1] = 0.00006;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu[2] = 0.00009;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu[3] = 0.0005;
-
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow[0] = 1;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow[1] = 1;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow[2] = 1;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow[3] = 1;
-
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEvar[0] = 0;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEvar[1] = 0;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEvar[2] = 0;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEvar[3] = 0;
-
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcorr[0] = 1;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcorr[1] = 1;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcorr[2] = 1;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcorr[3] = 1;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcv[0] = 0.5;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcv[1] = 0.2;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcv[2] = 0.05;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcv[3] = 0.4;
+//
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu[0] = 0.00004;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu[1] = 0.00006;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu[2] = 0.00009;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu[3] = 0.0005;
+//
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow[0] = 1;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow[1] = 1;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow[2] = 1;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow[3] = 1;
+//
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEvar[0] = 0;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEvar[1] = 0;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEvar[2] = 0;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEvar[3] = 0;
+//
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcorr[0] = 1;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcorr[1] = 1;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcorr[2] = 1;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcorr[3] = 1;
 
 	bm->RBCestimation.RBCspeciesArray->CvLA0[0][0] = 0.103;
 
@@ -565,10 +565,10 @@ int SS3_Test_Init(MSEBoxModel *bm) {
 	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen[3][sumregion][91] = 1.1;
 	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen[3][sumregion][92] = 0.71;
 
-	bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[0] = 0.1;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[1] = 0.1;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[2] = 0.1;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[3] = 0.1;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[0] = 0.1;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[1] = 0.1;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[2] = 0.1;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[3] = 0.1;
 
 	bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[1][sumregion][83][0] = 0.01829;
 	bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[1][sumregion][84][0] = 0.01567;
@@ -602,63 +602,63 @@ int SS3_Test_Init(MSEBoxModel *bm) {
 	bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[3][sumregion][91][0] = 0.05653;
 
 	bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id] = 54;
-
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin = Util_Alloc_Init_1D_Double((int) bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id], 0.0);
-
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[0] = 5;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[1] = 6;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[2] = 7;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[3] = 8;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[4] = 9;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[5] = 10;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[6] = 11;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[7] = 12;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[8] = 13;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[9] = 14;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[10] = 15;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[11] = 16;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[12] = 17;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[13] = 18;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[14] = 19;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[15] = 20;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[16] = 21;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[17] = 22;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[18] = 23;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[19] = 24;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[20] = 25;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[21] = 26;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[22] = 27;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[23] = 28;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[24] = 29;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[25] = 30;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[26] = 31;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[27] = 32;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[28] = 33;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[29] = 34;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[30] = 35;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[31] = 36;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[32] = 37;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[33] = 38;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[34] = 39;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[35] = 40;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[36] = 41;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[37] = 42;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[38] = 43;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[39] = 44;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[40] = 45;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[41] = 46;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[42] = 47;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[43] = 48;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[44] = 49;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[45] = 50;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[46] = 51;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[47] = 52;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[48] = 53;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[49] = 54;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[50] = 55;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[51] = 56;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[52] = 57;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[53] = 58;
+//
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin = Util_Alloc_Init_1D_Double((int) bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id], 0.0);
+//
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[0] = 5;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[1] = 6;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[2] = 7;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[3] = 8;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[4] = 9;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[5] = 10;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[6] = 11;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[7] = 12;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[8] = 13;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[9] = 14;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[10] = 15;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[11] = 16;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[12] = 17;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[13] = 18;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[14] = 19;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[15] = 20;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[16] = 21;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[17] = 22;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[18] = 23;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[19] = 24;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[20] = 25;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[21] = 26;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[22] = 27;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[23] = 28;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[24] = 29;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[25] = 30;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[26] = 31;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[27] = 32;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[28] = 33;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[29] = 34;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[30] = 35;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[31] = 36;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[32] = 37;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[33] = 38;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[34] = 39;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[35] = 40;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[36] = 41;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[37] = 42;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[38] = 43;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[39] = 44;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[40] = 45;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[41] = 46;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[42] = 47;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[43] = 48;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[44] = 49;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[45] = 50;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[46] = 51;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[47] = 52;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[48] = 53;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[49] = 54;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[50] = 55;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[51] = 56;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[52] = 57;
+//	bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[53] = 58;
 
 	// Retained.
 
