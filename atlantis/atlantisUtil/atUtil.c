@@ -170,6 +170,7 @@
 char **paramStrings;
 char **cohortParamStrings;
 char **spawnParamStrings;
+char **RBCParamStrings;
 
 char *cohortStrings[] =
 	{ "juv", "adult" };
@@ -516,6 +517,12 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(bm->SP_FISHERYprmsName[saleprice_id], "%s", "saleprice");
 	sprintf(bm->SP_FISHERYprmsName[tax_id], "%s", "tax");
 	sprintf(bm->SP_FISHERYprmsName[deemedvalue_id], "%s", "deemed");
+
+
+	RBCParamStrings = (char **) c_alloc2d(25, num_rbc_species_params_id);
+	sprintf(RBCParamStrings[MG_offset_id], "%s", "MG_offset_");
+
+
 
 	//#define sel_id 0
 	//#define flagQchange_id 1

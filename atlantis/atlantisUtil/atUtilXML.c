@@ -397,6 +397,11 @@ SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams] =
 		{ "FLAG_MQ_T15", mQ_T15_id, "_mQ$", proportion_check, 86400.0, SP_MORT_NOT_PP }, /* Divide by the number of seconds in a day*/
 		{ "FLAG_ML_T15", mL_T15_id, "_mL$", proportion_check, 86400.0, SP_MORT },
 
+//		/** Mortality values */
+//		{ "FLAG_MQ_T15", mQ_T15_id, "^mQ_|^jmQ_", proportion_check, 86400.0, SP_MORT_NOT_PP }, /* Divide by the number of seconds in a day*/
+//		{ "FLAG_ML_T15", mL_T15_id, "^mL_|^jmL_|^epimL_", proportion_check, 86400.0, SP_MORT },
+
+
 	/** Rugosity related */
 		{ "FLAG_RUG_INC", rugosity_inc_id, "_rugosity_inc$", no_checking, 86400.0, SP_CORAL },
 		{ "FLAG_RUG_DEC", rugosity_dec_id, "_rugosity_dec$", no_checking, 86400.0, SP_CORAL }
@@ -409,6 +414,14 @@ SpeciesParamStruct spawnSpeciesParamStructArray[spawnDepParams] =
 
 	/** Recruitment */
 		{ "FLAG_TIME_AGE", Time_Age_id, "^Time_Age_", integer_check, 1, SP_TIME_AGE } };
+
+
+
+SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
+	{
+	/** Reproduction paremeters  */
+		{ "FLAG_MG_OFFSET", MG_offset_id, "^MG_offset_", integer_check, 1, SP_FISHED }
+	};
 
 char AtlantisXMLObjectNAMES[NUM_ATLANTIS_NODE_TYPES][3][100] =
 	{
