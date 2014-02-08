@@ -308,7 +308,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	printf("Initialise management\n");
 
-//	Tier_Assessment_Setup(bm);
+	//Tier_Assessment_Setup(bm);
 //	SS3Link_Init(bm);
 //	WriteSSFiles(bm, 2, 2008, bm->logFile);
 
@@ -1261,7 +1261,8 @@ void Manage_Free(MSEBoxModel *bm) {
 		return;
 	}
 
-	//Tier_Assessment_Free(bm);
+	if(bm->useRBCTiers)
+		Tier_Assessment_Free(bm);
 
 	i_free1d(bm->reg_season);
 	free1d(bm->TotCumRecCatch);

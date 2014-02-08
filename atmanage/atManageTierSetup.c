@@ -12,16 +12,15 @@
 #include "atManage.h"
 #include "atHarvestLib.h"
 
-
 /**
  * Allocate the Tier assessment data structures.
  */
-int Tier_Assessment_Setup(MSEBoxModel *bm) {
+int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 
 	int groupIndex;
 	int nYears;
 
-	bm->K_num_sexes = 1;
+	// Need to read in from somewhere */
 
 	bm->RBCestimation.RBCspeciesArray = (RBCarrays *) malloc(sizeof(RBCarrays) * bm->K_num_tot_sp);
 	bm->RBCestimation.RBCspeciesParam = Util_Alloc_Init_2D_Double(num_rbc_species_params_id, bm->K_num_tot_sp, 0.0);
@@ -30,12 +29,13 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
 
+		/* Hack for testing purposes */
 		bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id] = 1915;
 		bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] = 2008;
+		bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id] = bm->K_num_fisheries;
 
 		nYears = bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id];
 
-		bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id] = 4;
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Ia = Util_Alloc_Init_2D_Int(bm->K_num_reg,
 				(int) bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id], 0.0);
 
@@ -401,5 +401,39 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 
 	if (bm->RBCestimation.RBCspeciesParam)
 		free2d(bm->RBCestimation.RBCspeciesParam);
+	return 0;
+}
+
+int Tier_Assessment_Setup(MSEBoxModel *bm) {
+
+	int groupIndex, n;
+	double AccumAge;
+
+	Tier_Assessment_Allocate(bm);
+
+	/* Transfer data from Atlantis data structures into RBC data structures */
+
+	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
+
+		/* Length attributes */
+		bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id] = bm->K_num_size;
+
+		bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin = Util_Alloc_Init_1D_Double((int) bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id], 0.0);
+
+		for (n = 0; n < bm->K_num_size; n++) {
+			bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[n] = FunctGroupArray[groupIndex].speciesParams[allometic_bin_start_id]
+					+ FunctGroupArray[groupIndex].speciesParams[allometic_bin_size_id] * n;
+		}
+
+		/* Age attributes */
+		bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] = FunctGroupArray[groupIndex].numCohorts
+				* FunctGroupArray[groupIndex].speciesParams[AgeClassSize_id];
+
+		AccumAge = bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] + ceil(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] / 4.0); // accumulator age used in SS
+
+		bm->RBCestimation.RBCspeciesParam[groupIndex][AccumAge_id] = AccumAge;
+		bm->RBCestimation.RBCspeciesArray[groupIndex].Ageing_error = Util_Alloc_Init_1D_Double(AccumAge, 0.0);
+
+	}
 	return 0;
 }
