@@ -278,7 +278,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, int isim, FILE *ll
 		bm->RBCestimation.RBCspeciesParam[species][True_F48_id] = bm->RBCestimation.RBCspeciesParam[species][F48_id];
 		//-------- calculate current F  (global Fcurr)
 
-		switch (bm->RBCestimation.Tier3_Fcalc){
+		switch (bm->RBCestimation.RBCspeciesParam[species][Tier3_Fcalc_id]){
 		case 1: // ----- catch curves (old T3)
 			if ( AgeSel95 > (FunctGroupArray[species].numCohorts-1)) {
 				quit("Catch curves will not work for this species because age at full selectivity > maximum age\n");

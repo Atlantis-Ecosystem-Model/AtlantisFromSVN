@@ -7,7 +7,7 @@ libatmanage_adir=$(includedir)/atmanage
 libatmanage_a_SOURCES = atManageAnnual.c atManage.c \
 	atManageSetup.c atManageIndex.c atManageMPATS.c atManageIO.c \
     atManage.h atManageParamIO.h atManagePrivaye.h \
-    atManageParamIO.c  atManageTierSetup.c 
+    atManageParamIO.c  atManageTierSetup.c atManageTierIO.c
     #atManageTier.c
 
 # overide the -O2 flag
