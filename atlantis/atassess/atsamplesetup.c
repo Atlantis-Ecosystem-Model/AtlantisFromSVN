@@ -555,6 +555,9 @@ void Assess_Set_Name_ID(MSEBoxModel *bm) {
 /******************** Free assessment arrays ***************************/
 void Assess_Free(MSEBoxModel *bm) {
 
+	if(bm->useRBCTiers)
+		Tier_Assessment_Free(bm);
+
 	i_free1d(bm->nsboxes);
 	i_free1d(bm->nsboxes_other);
 	i_free1d(bm->nsboxes_intense);

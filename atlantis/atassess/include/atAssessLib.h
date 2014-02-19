@@ -80,6 +80,9 @@
 void Assess_Init(MSEBoxModel *bm, FILE *llogfp);
 void Assess_Free(MSEBoxModel *bm);
 
+int Tier_Assessment_Setup(MSEBoxModel *bm) ;
+int Tier_Assessment_Free(MSEBoxModel *bm);
+
 /* Sampling error routines */
 double Assess_Add_Error(int er_case, double true_val, double a, double v);
 double Assess_Get_Physical_Sampled_Value(MSEBoxModel *bm, int sample, int zone);
@@ -96,3 +99,5 @@ void Assess_Annual_Schedule(MSEBoxModel *bm, FILE *llogfp);
 
 
 void Assess_Set_Name_ID(MSEBoxModel *bm);
+
+

@@ -700,6 +700,7 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 		break;
 	case model_arag:
 		ans_carbonate = bm->Karag_A / (1.0 + bm->Karag_B * exp(-bm->Karag_C * (ans_pH - bm->Karag_pH)));
+		ans_carbonate *= (0.000186 / 0.111);  // This step is to calibrate to the midpoint of 186 micromol/kg reported for modern sea at 20 degrees with pH 8.05 from Kleypas 2006
 		ans_arag_sat = log10(bm->Kca_const * ans_carbonate / bm->K_Ks);  //As assume calcium concentration static and only carbonate shifts with acidification
 		current_ARAG = ans_arag_sat;
 		Y1[AragoniteSat_i] = current_ARAG;

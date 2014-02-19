@@ -22,7 +22,6 @@
 #include <atManage.h>
 
 
-void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode);
 /**
  *	\brief Create the XML structure to hold the seasonal effort distribution for each fishery.
  */
@@ -142,7 +141,7 @@ void readBiMonthlyXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 			speciesNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeGroup, FunctGroupArray[guild].groupCode);
 			if (speciesNode == NULL)
 				quit("readBiMonthlyXML - %s attribute group not found.\n", errorString);
-			for (region = 0; region < 2; region++) {
+			for (region = 0; region < bm->K_num_reg; region++) {
 
 				sprintf(str, "region%d", region + 1);
 
@@ -566,7 +565,6 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 	Util_XML_Read_Fishery_Param(bm, fileName, attributeGroupNode, flaguseall_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, attributeGroupNode, flagseasonal_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, attributeGroupNode, flagmpa_id);
-
 
 	bm->useRBCTiers = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "useRBCTiers"));
 
@@ -1007,10 +1005,8 @@ int Read_Manage_Paramaters(MSEBoxModel *bm, char *filename) {
 	readManagementPerformanceIndicatorsXML(bm, filename, inputDoc->children);
 	readSpatialManagementXML(bm, filename, inputDoc->children);
 	readGearConflictXML(bm, filename, inputDoc->children);
-	if(bm->useRBCTiers){
 
-		readTierAssessmentManagementXML(bm, filename, inputDoc->children);
-	}
+	// Used to do tiered read-in here but moved to the assessment library
 
 	xmlFreeDoc(inputDoc);
 	/* Shutdown libxml */

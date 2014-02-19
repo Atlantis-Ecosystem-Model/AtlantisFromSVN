@@ -288,7 +288,7 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	int nseas = 1;
 	int nAgeBins;
 	int Nsexes = bm->K_num_sexes;
-	int AccumAge = FunctGroupArray[groupIndex].speciesParams[AccumAge_id];
+	int AccumAge = FunctGroupArray[groupIndex].speciesParams[AccumAge_id];  // TODO: Or should this be bm->RBCestimation.RBCspeciesParam[groupIndex][AccumAge_id] ?
 	int HistYrMin;
 	int numYears, allregion, nf, num, it, s, part, gender, l, ageIndex;
 	double cpcv, disccv;

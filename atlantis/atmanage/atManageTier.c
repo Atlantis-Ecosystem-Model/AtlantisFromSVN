@@ -6,6 +6,24 @@
 
   Based on Assessment.CPP from Sally Wayte
 
+  From Natalie Dowling's paper on tiered harvest strategies:
+
+  Table 2
+Tier 	Description																		Coded
+ 0 		Robust assessment of F and B based on fishery dependent AND independent data     No
+ 1 		Robust assessment of F and B based on fishery dependent data ONLY				 Yes
+ 2 		Assessment of F and B based on fishery dependent and/or fishery independ. data	 Yes
+ 3 		Empirical estimates of F based on size and/or age data						  	 Yes - Catch curves, F
+ 4 		Empirical estimates of
+			(a) relative biomass based on fishery dependent data						 Yes - CPUE based
+			(b) within season changes to relative biomass based on fishery depend. data
+			(c) relative biomass based on fishery independent surveys
+ 5 		Empirical estimates of F based on spatial distribution of effort relative		 Yes - surplus production, average length
+ 	 	 	 to species distribution
+ 6 		No estimate of biomass and F; use of fishery dependent sp. specific triggers 	 No
+ 7 		No estimate of biomass and F; use of fishery dependent triggers for				 No
+  	  	  	 groups of species
+
 ************************************************************************************************/
 
 #include <stdio.h>
@@ -39,14 +57,10 @@ void WriteCPUE(MSEBoxModel *bm, int species, int region, FILE *fid);
 void WriteResults(MSEBoxModel *bm, int species, int region, int sim, int year, FILE *llogfp, FILE *fid);
 void YPR(MSEBoxModel *bm, int species, double fval, double natM, double *spbpr, double *wt, double *mat, double *sel, FILE *llogfp);
 
-// TODO replace this
-//void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp);
-void downhill_simplex(double **simplex, double *func, int npar, double ftol,
-		double(*fp)(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp), int *iter, BOOL *ok);
+void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp);  // TODO replace this
+void downhill_simplex(MSEBoxModel *bm, int funkflag, int species, double **simplex, double *func, int npar, double ftol, int iter, BOOL *ok, FILE *llogfp, double *xpar);
 
-double EquilF_Funk(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp);
 double getSlope(double *x, double *y, int n, FILE *llogfp);
-double SurplusProduction(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp);
 double TierThree_trueF(MSEBoxModel *bm, int species, int year, double agesel95, FILE *llogfp);
 double Transform(double par, double constraint, FILE *llogfp);
 double UnTransform(double transpar, double constraint);
@@ -55,166 +69,6 @@ double xnorm(double mean, double sigg, int *iiseed);
 /* Output files */
 static FILE *tierRBCfp;
 static FILE *histCPUEfp;
-
-/********************************************************************************************************
- * Initalisation of the RBC Arrays
- */
-void Initialise_TieredRBC(MSEBoxModel *bm, FILE *llogfp) {
-
-	int sp;
-
-	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-		bm->RBCestimation.RBCspeciesArray[sp].Obsageprop = Util_Alloc_Init_2D_Double(bm->RBCestimation.RBCspeciesParam[sp][Tier3_maxage_id], bm->RBCestimation.RBCspeciesParam[sp][CCsel_years_id], 0.0);
-	}
-
-	/* TODO:
-	int **Ia;
-    double *Future_catchprop;
-	double **Lambda0;
-	double *LenBin;
-	//double *Lengths;
-
-	double **CvLA0;
-	double **CvLAmax;
-	double ***Fecund;
-	double ****MeanLenAge;
-	double ****MeanWtAge;
-	double ****MidWtAge;
-	double ***Mzero;
-	double *****Mnat;
-	double ****MoveProb;
-	double ***Movrate;
-	double ****SigmaLenAge;
-	double ***VBLinf;
-	double ***VBk;
-	double ***VBt0;
-	double **Wtlen_a;
-	double **Wtlen_b;
-	double ***WtLen;
-	//double ****Xsa;
-	double *****Xmove;
-
-	double VarDevMovProb;
-
-	double ***Calc_catch;
-	double ***CatchData;
-	double ****DiscData;
-	double ***RetCatch;
-	double ***TotCatch;
-	double *****Uage;
-	double ***Ufleet;
-	double TotHistCatch;
-	double TotAltCatch;
-
-	double *CorSel;
-	double ***CorDevSel;
-	double ***DevSel;
-	double *****FracLen;
-	double *HiLenBin;
-	double *LoLenBin;
-	double *****SelAge;
-	double ***SelLen;
-	double *VarDevSel;
-
-	double *****AgeRetain;
-	double *DiscardType;
-	double ***LenRetain;
-	double *RetGamma;
-
-	int **HaveRecDev;
-	int **Transition;
-	int *TransCol;
-
-	double **CorRecDevs;
-	double ***FracRec;
-	double *Hsteep;
-	double ***Recruits;
-	double **RecDevs;
-	double *R0;
-	double *Rshift;
-	double *SigmaR;
-	//double *SB0;
-	double ***VarRecDevs;
-
-	int GrangerI;
-	int Sim;
-
-	double **GrangerM;
-
-	double *****Num;
-	double ***RetVulBio;
-	double ******RetVulBio_byall;
-	double **SBioZero_shift;
-	double **SBioZero;
-	double ***SpawnBio;
-	double ***VulBio;
-
-	int *AgeFuture;
-	int *AgeN;
-	int **AgeYears;
-	int ***AgeFltYr;
-	int *CPUEfuture;
-	int ***CPUEyears;
-	int *DiscFuture;
-	int **DiscYears;
-	int *LengthFuture;
-	int *LengthN;
-	int **LengthYears;
-	int ***LengthFltYr;
-
-	int *****LenComp;
-	int *****AgeComp;
-	int ****LFss;
-	int ****AFss;
-
-	double *CPUEcv;
-	double *CPUEqmu;
-	double *CPUEpow;
-	double *CPUEvar;
-	double *CPUEcorr;
-	double ***CPUEQdevs;
-	double ***CPUEq;
-	double ***CPUEgen;
-	double *DiscCV;
-
-	int CurrentYear;
-	int Warnings;
-
-	char *SSDirName;
-
-	double *Ageing_error;
-	double *Mortality;
-	double **Obsageprop;
-	double *Start_SelInflect;
-	double *Start_SelWidth;
-	double *Start_RetInflect;
-	double *Start_RetSlope;
-	double *Tier3_Linf;
-	double *Tier3_k;
-	double *Tier3_t0;
-	double *Tier5_Bstart;
-	double *Tier5_r;
-	double *Tier5_K;
-	double *T5_removal;
-	double *T5_Fval;
-	double *T5_Avlen_atF;
-	double *TAC_mult;
-	double *Varadj_CPUE;
-	double *Varadj_discard;
-	double *Varadj_length;
-	double *Varadj_age;
-
-	double **Xi;
-	double **Psi;
-	double **Zeta;
-	*/
-
-	return;
-}
-
-
-
-
 
 /********************************************************************************************************
  * \brief  Do the assessment and get catches for next year
@@ -273,12 +127,15 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, int isim, FILE *ll
 		else
 			TierOnePerfect(bm, species, year, llogfp);   // calculate RBC from perfect information + error
 		break;
+	case tier2: /* ----------- Tier 2 --------------------- */
+		// No nothing?
+		break;
 	case tier3: /* ------------ Tier 3 --------------------- */
 		bm->RBCestimation.RBCspeciesParam[species][True_F_id] = TierThree_trueF(bm, species, year, AgeSel95, llogfp);
 		bm->RBCestimation.RBCspeciesParam[species][True_F48_id] = bm->RBCestimation.RBCspeciesParam[species][F48_id];
 		//-------- calculate current F  (global Fcurr)
 
-		switch (bm->RBCestimation.RBCspeciesParam[species][Tier3_Fcalc_id]){
+		switch ((int)(bm->RBCestimation.RBCspeciesParam[species][Tier3_Fcalc_id])){
 		case 1: // ----- catch curves (old T3)
 			if ( AgeSel95 > (FunctGroupArray[species].numCohorts-1)) {
 				quit("Catch curves will not work for this species because age at full selectivity > maximum age\n");
@@ -321,6 +178,10 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, int isim, FILE *ll
 			newTier3Rule(bm, species, year, current_catch, llogfp);
 		}
 		break;
+	case tier6: //  ---------------- tier 6 --------------------
+		break;
+	case tier7: //  ---------------- tier 7 --------------------
+		break;
 	default:
 		printf("No such tier (%d)\n", tier);
 		fprintf(llogfp,"No such tier (%d)\n", tier);
@@ -328,7 +189,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, int isim, FILE *ll
 		break;
 
 	}
-
+	RBC = bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
 
 	// now calculate TAC from RBC
 	if (tier == tier0 ) { //------------- no future catches ---------------
@@ -670,6 +531,10 @@ void TierOne(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 	for (nf = 0; nf <bm->K_num_fisheries; nf++) {
 		// read in total and retained catches for each fleet from forecast report file
 		// this will provide info on d1, d2, totcatch, d3, d4, d5, d6 and dum
+
+		//TODO do read in
+		totcatch = 0;
+
 		RBC += totcatch;
 	}
 	bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = RBC;
@@ -994,7 +859,8 @@ double getSlope(double *x, double *y, int n, FILE *llogfp){
 //******************************************************************************
 void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch, FILE *llogfp){
 
-	int s, a, iy, npar, iter, i, j, nF, nf, NCA;
+	int s, a, iy, npar, i, j, nF, nf, NCA;
+	int iter = bm->RBCestimation.Tier_Max_Int;
 	double sumage, init_S95, init_S50, step1;
 	double ftol;
 	double sumF, sumchi;
@@ -1125,7 +991,7 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 				func[i] = EquilF_Funk(bm, species, xpar, llogfp);
 			}
 
-			downhill_simplex(simplex,func,npar,ftol,EquilF_Funk,&iter,&ok);
+			downhill_simplex(bm, EquilF_Funk_model, species, simplex, func, npar, ftol, iter, &ok, llogfp, xpar);
 			//powell(xpar,xunit,npar,ftol,&iter,&ss,EquilF_Funk);
 
 			nF += 1;
@@ -1148,7 +1014,8 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 						xpar[j] = simplex[i][j];
 					func[i] = EquilF_Funk(bm, species, xpar, llogfp);
 				}
-				downhill_simplex(simplex,func,npar,ftol,EquilF_Funk,&iter,&ok);
+				downhill_simplex(bm, EquilF_Funk_model, species, simplex, func, npar, ftol, iter, &ok, llogfp, xpar);
+
 				fvals[nF] = UnTransform(simplex[1][1], 0.01);
 			}
 
@@ -1782,7 +1649,8 @@ void WriteCPUE(MSEBoxModel *bm, int species, int region, FILE *fid)
 //******************************************************************************
 void TierFive_SP(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid)
 {
-	int i, j, npar, iter, iy, sumregion, minyr, nf;
+	int i, j, npar, iy, sumregion, minyr, nf;
+	int iter = bm->RBCestimation.Tier_Max_Int;
 	BOOL ok;
 	double **xunit;
 	double **simplex;
@@ -1860,7 +1728,7 @@ void TierFive_SP(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid
 
 
 // call simplex to estimate Bstart, K, r
-	downhill_simplex(simplex, func, npar, ftol, SurplusProduction, &iter, &ok);
+	downhill_simplex(bm, SurplusProduction_model, species, simplex, func, npar, ftol, iter, &ok, llogfp, xpar);
 
 	bstart = simplex[0][0];
 	k = simplex[0][0];
@@ -2296,26 +2164,108 @@ double xnorm(double mean, double sigg, int *iiseed)
 	return xn;
 
 }
-//
-////******************************************************************************
-//// Place holder for routine I think Bec has written
-////******************************************************************************
-//void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
-//
-//	// TODO point to correct routine
-//}
+
+
+//******************************************************************************
+// Place holder for routine I think Bec has written
+//******************************************************************************
+void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
+
+	// TODO point to correct routine
+}
 
 //******************************************************************************
 // Place holder for routine I think Sally has code for
 //******************************************************************************
-void downhill_simplex(double **simplex, double *func, int npar, double ftol,
-		double(*fp)(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp),
-		int *iter, BOOL *ok) {
-	// TODO point to correct routine
+void downhill_simplex(MSEBoxModel *bm, int funkflag, int species, double **simplex, double *func, int npar,
+		double ftol, int iter, BOOL *ok, FILE *llogfp, double *xpar) {
+
+	int Ilow = 0;
+	int nfunk = 0;
+	int nyears = (int)(ceil(bm->dayt/365.0));
+
+	// Point to the amoeba routine in the atassess library
+	Amoeba(bm, 0, species, bm->dayt, FunctGroupArray[species].groupCode, simplex, func, npar, ftol, iter, funkflag,
+			FunctGroupArray[species].numCohorts, nyears, 0, &nfunk, &Ilow, llogfp, xpar);
+
 }
 
 
+//******************************************************************************
+//
+// Name:  YPRlen
+// Description: yield-per-recruit and average length calculations for given F
+//
+//
+// called by : getF20_40_48_len
+// calls :
+// created  : June 2010 Sally
+//
+//******************************************************************************
+/*
+void YPRlen(double fval, double natM, double *spbpr, double *avlen_atF, dvector &wt, dvector&len, dvector &mat, dvector &sel, dmatrix &p_al)
+{
+
+	int a,l;
+	double yp,ypl;
+	dvector yield(0,MaxAge);
+	dvector yield_mid(0,MaxAge);
+	dvector num(0,MaxAge);
 
 
+	dvector z(0,MaxAge);
+
+	*spbpr = 0.0;
+	*avlen_atF = 0.0;
+
+	for (a=0;a<=MaxAge;a++)
+		z(a) = natM + sel(a)*fval;
+
+	num(0) = 1.0;
+
+//  calculate numbers at age relative to age 0
+	for (a=1;a<=MaxAge-1;a++)
+	{
+		num(a) = num(a-1) * exp(-z(a-1));
+	}
+	// plus group
+	num(MaxAge) = num(MaxAge-1) * exp(-z(MaxAge-1))/(1.0-exp(-z(MaxAge)));
+
+// YPR
+	for (a=0;a<=MaxAge;a++)
+	{
+		*spbpr = *spbpr + num(a) * wt(a) * mat(a);
+		yield(a) = num(a) * sel(a) * fval/z(a) * (1-exp(-z(a)));
+	}
 
 
+// calc avlen above ref len
+	yp = ypl = 0.0;
+	if (Tier5_cv >0.0)
+		for (l=1;l<=Nlen;l++)
+		{
+			if (LoLenBin(l)+Lbin/2.0 >= Tier5_length)
+			{
+				for (a=0;a<=MaxAge;a++)
+				{
+					yp = yp + yield(a)*p_al(a,l);
+					ypl = ypl + yield(a)*p_al(a,l)*(LoLenBin(l) + Lbin/2.0);
+				}
+			}
+		}
+	else
+		for (a=0;a<=MaxAge;a++)
+		{
+			if (len(a)>=Tier5_length)
+			{
+				yp = yp + yield(a);
+				ypl = ypl + yield(a)*len(a);
+			}
+		}
+
+
+	if (yp>0.0000000001) *avlen_atF = ypl/yp;
+
+
+}
+*/
