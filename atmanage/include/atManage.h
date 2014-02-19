@@ -142,8 +142,3 @@ FILE * initAnnTACFile(MSEBoxModel *bm);
 
 /* The tiered assessment related routines */
 void DoTierAssessment(MSEBoxModel *bm, int species, int year, int isim, FILE *llogfp);
-void Initialise_TieredRBC(MSEBoxModel *bm, FILE *llogfp);
-
-
-int Tier_Assessment_Setup(MSEBoxModel *bm) ;
-int Tier_Assessment_Free(MSEBoxModel *bm);
