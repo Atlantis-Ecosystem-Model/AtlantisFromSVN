@@ -450,6 +450,207 @@ void detritusXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNo
 			bm->K_num_tot_sp, TRUE, Init_Species_Zero_ValuesXML, createLiveInvertsSpeciesParam);
 }
 
+void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+	xmlNodePtr groupingNode, childGroupingNode;
+
+	if (bm->useRBCTiers == FALSE)
+		return;
+
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Tier_Assessment", "Tier Assessment Parameters", "", "");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseSS", "Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0)", "",
+			XML_TYPE_BOOLEAN, "0");
+
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Seeds", "Seeds", "", "");
+
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Iseedz",
+			"Seed for operating model selectivity. Set to 0 if want new random no stream for each run", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Iseedx", "Seed for sigmaRs", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Iseedy", "Seed for fake Tier 1", "", XML_TYPE_FLOAT, "0");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "CPUEmult", "CPUE change multiplier", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "num_avg_year", "Number of years over which to average prop of catch", "", XML_TYPE_FLOAT, "0");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Tier1_cv", "Tier 1 CV", "", XML_TYPE_FLOAT, "0");
+
+	// Tier 3 rule parameters
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier3RuleA", "tier3RuleA", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier3RuleB", "tier3RuleB", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier3RuleC", "tier3RuleC", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier3RuleD", "tier3RuleD", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier3RuleE", "tier3RuleE", "", XML_TYPE_FLOAT, "0");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RBC_TACchange_min", "RBC_TACchange_min", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Use_TAC_mult", "Use_TAC_mult", "", XML_TYPE_BOOLEAN, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Num_Sexes", "Number of sexes in the model.", "", XML_TYPE_BOOLEAN, "0");
+
+	Parse_File(bm, fp, fileName, groupingNode, "DiscardCV", "^discard_cv_", "Discard cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE,
+			Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "CPUE", "CPUE", "", "");
+	Parse_File(bm, fp, fileName, childGroupingNode, "CPUECV", "^cpue_cv_", "CPUE cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE,
+			Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+
+	Parse_File(bm, fp, fileName, childGroupingNode, "CPUEqmu", "^cpue_qmu_", "CPUE average catchability by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries,
+			TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+
+	Parse_File(bm, fp, fileName, childGroupingNode, "CPUEpow", "^cpue_pow_", "CPUE power catchability by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries,
+			TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+
+	Parse_File(bm, fp, fileName, childGroupingNode, "CPUEvar", "^cpue_var_", "CPUE variance catchability by fleet", "", XML_TYPE_FLOATARRAY,
+			bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+
+	Parse_File(bm, fp, fileName, childGroupingNode, "CPUEcorr", "^cpue_corr_", "CPUE correlation catchability by fleet", "", XML_TYPE_FLOATARRAY,
+			bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+
+	Parse_File(bm, fp, fileName, groupingNode, "Aging_Error", "^aging_error_", "Aging error", "", XML_TYPE_FLOATARRAY, bm->maxage, TRUE,
+			Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+
+	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, MG_offset_id,
+			"Harvest strategy tier for RBC setting (only >0 if dynamically setting TACs). \n0 = whinging harvest strategy, 1-4 = tier 1-4, tier 5 = ecological indicator based",
+			"", XML_TYPE_INTEGER, "0");
+
+	/*
+	// assessment specifications
+	//NumCPUE_id,       // number of generated CPUEs
+	//NumLenF_id,       // number of generated length compositions
+	//NumAgeF_id,       // number of generated age compositions
+	//SB0_weighted_id,  // pre-fishery spawning biomass weighted by catch in regions
+	DiscType_id,        // type of discards 1 = biomass, 2 = fraction
+
+	//MaxH_id,            // maximum exploitation rate
+	//Tier1_cv_id,        // CV to use on true depletion if not using SS
+	Growthage_L1_id,    // growth age for L1 for SS control file
+	Growthage_L2_id,    // growth age for L2 for SS control file
+	MinCatch_id,        // catch if RBC = 0
+	TACinitial_id,      // TAC in final historic year
+	Tier4_Cmaxmult_id,  // proportion CPUEmax is above CPUEtarg
+
+	// reference levels for new Tier 4 rule
+	CPUElim_id,
+	Cmax_id,
+	CPUEtarg_id,
+	CPUEav_id,
+
+	CPUEfleet_id,    // fleet used for CPUE in Tier 4 rule
+
+	Avlen_id,           // avlen calculated for Tier 5 avlen method
+	BcurrSP_id,         // Bcurr calculated by SP model
+	PropAvlen_id,       // proportion of catch > reference length for avlen method
+	Maturity_Inflect_id,   //  maturity inflection for SS control file
+	Maturity_Slope_id,     //  maturity slope for SS control file
+	Tier_id,         // tier specification
+	Tier3_Fcalc_id,  // type of tier3 F calc 1 = catch-curve, 2=ASPM , 3 = true F
+	Tier3_mult_id,   // catch multiplier in tier 3 rule
+	Tier3_rule_id,   // version of Tier 3 rule to use : 1=original , 2=Neil's
+	Tier3_time_id,   // time period for calc Ccurr : 1=4 years, 2=no ages selected
+	Tier3_maxage_id, // maximum age for Tier 3
+	T1_steep_phase_id,  // = n if want T1 to estimate steepness in phase n, else -n
+	Tier3_M_id,         // M input for tier 3
+	Tier3_S25_id,       // length at 25% selectivity by fleet - input for tier 3
+	Tier3_S50_id,       // length at 50% selectivity by fleet - input for tier 3
+	Tier3_S95_id,       // length at 95% selectivity by fleet - calculated from S25 and S50
+	Tier3_F_id,         // starting estimate of F for tier 3
+	Tier3_h_id,         // steepness input for Tier 3
+	Tier3_a_id,         // a of length-wt relationship, input for Tier 3
+	Tier3_b_id,         // b of length-wt relationship, input for Tier 3
+	Tier3_matlen_id,    // knife-edge length at maturity, input for Tier 3
+	Tier3_maxF_id,      // max F to use in Fref calcs (2 for flathead, 4 for whiting)
+	Tier4_type_id,      // 1= original Tier 4, 2= new Tier 4
+	Tier4_avtime_id,    // time period for calc Ccurr : 1 = 4 years, 2 = same as years for CPUE target
+	Tier4_CPUEyrmin_id, // year in which to start averaging CPUE target
+	Tier4_CPUEyrmax_id, // no years over which to calc CPUE target
+	Tier4_m_id,         // average CPUE over last m years
+	Tier4_alpha_id,     // alpha value for use in Tier 4 calculations
+	Tier5_length_id,    // ref. length of full selection  for avlen method
+	Tier5_S50_id,       // length of knife-edge sel (50% sel) for avlen method
+	Tier5_cv_id,        // cv of length-at-age used in Avlen assessment
+	//Tier5_type_id,      // 1= Surplus production, 2= av length - replaced by tiertype
+	Tier5_flt_id,       // which fleet's CPUE to use in SP model
+	Tier5_reg_id,       // which region's CPUE to use in SP model
+	Tier5_p_id,         // asymmetry parameter for surplus production model
+	Nfint_id,           // no of Fs to do YPR
+	PostRule_id,        // use post-assessment rule 1 or 2 or not
+	MinCyr_id, MaxCyr_id, // years over which to calculate catch average
+	Ncage_id,           // actual number of years catch-at-age in CCsel (used to pass info to EquilF_Funk)
+
+	//Init_S50_id,      // global used to pass information to minimisation routine in Tier 3 calculations
+	CPUEmult_id,        // CPUE change multiplier in post-assess rule - TODO make sure used
+	MaxChange_id,       // maximum change of TAC allowed from post-assess rule - TODO make sure used
+	F20_id,             // F20 calculated for Tier 3 rule
+	F40_id,             // F40 calculated for Tier 3 rule
+	F48_id,             // F48 calculated for Tier 3 rule
+	//F20_phd_id,
+	//F40_phd_id,
+	//F48_phd_id,
+
+	// evaluation
+	assess_sigma_id,
+
+	// estimated values at each assessment
+	RBCest_id,
+	RBC_old_id,
+	EstB0_id,
+	EstBcurr_id,
+	EstDepletion_id,
+
+	// TAC after various rules applied
+	TACest_id,
+	TAC_old_id,
+	TACdisc_id,
+	TACpost_id,
+
+	//  for tier 4 log file
+	est_discard_rate_id,
+	Cmult_id,
+	CCcur_id,
+	Fcurr_id,
+	True_F_id,
+	True_F48_id,
+	MaxConvergCrit_id,  // maximum convergence criterion
+	SigmaTAC_id,        // over-dispersion in TAC allocation
+	AssessFail_id,      // flag if assessment fails
+	Hsteep_id,	     // recruitment steepness
+	Agesel_Pattern_id,  // age selectivity pattern (for SS control file)
+	AgeSel25_id,     // age at 25%  selectivity
+	AgeSel50_id,     // age at 50%  selectivity
+	AgeSel95_id,     // age at 95 % selectivity
+	AssessFreq_id,   // perform an assessment every AssessFreq years
+	CCsel_years_id,  // number of years of catch-at-age data to use in CCsel method
+	MG_offset_id,    // mortality-growth parameter offset option
+	RecDevBack_id,   // number of years back from current for estimating rec devs (age of recruit)
+	Regime_shift_assess_id,   // =1 if want to use regime shift in tier 1 assess, else 0
+
+	// size parameters
+	Nsex_samp_id,   // =1 if want to combine sexes in age and length samples
+	MaxAge_id,		// maximum age
+	Nypast_id,		// number of historic years
+	Nyfuture_id,    // number of future years
+	Nyears_id,      // total number of years
+	MaxYr_id,       // last year (history + future projection)
+	Nlen_id,        // number of length bins
+	Lbin_id,        // size of length bin (cm)
+
+	// SS3 Biological parameters
+	LAdirect_id,    // flag showing whether length at age input directly (1) or not (0)
+	SLAdirect_id,   // flag showing if std dev of length at age input directly (1) or not (0)
+	WAdirect_id,     // flag showing if weight at age input directly (1) or not (0)
+
+	// recruitment parameters
+	RecDevStdev_id,    // std dev of historic rec devs
+	SigmaR1_id,        // std dev recruitment 1 in past
+	SigmaR2_id,        // std dev recruitment 2
+	SigmaR_future_id,  // sigmaR for future rec
+	PSigmaR1_id,       // probability of normal recruitment
+	Regime_year_id,    // start year for regime shift
+	RecDevMinYr_id,    // first year of rec devs
+	RecDevMaxYr_id,    // last year of rec devs
+	RecDevFlag_id,      // flag indicating whether historic rec devs read in (1) or not (0)
+	*/
+
+
+}
+
 void assessmentParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, node, lookupNode;
@@ -519,6 +720,8 @@ void Convert_Assess_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	//dietInformationXML(bm, fp, fileName, doc, rootnode);
 	detritusXML(bm, fp, fileName, doc, rootnode);
 	assessmentParamsXML(bm, fp, fileName, doc, rootnode);
+
+	TierAssessmentXML(bm, fp, fileName, doc, rootnode);
 
 	/* Save to the output file */
 	xmlSaveFormatFile(outputFileName, doc, 1);

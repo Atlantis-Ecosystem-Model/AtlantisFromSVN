@@ -1764,6 +1764,19 @@ typedef enum {
 #define cumTACclosure_mgmt 10
 
 /******* Sampling model indices *******/
+// Put here as also called from atManageTier (for the downhill_simplex component of that code)
+/* Assessment types */
+#define no_assess 0
+#define schafer_model 1
+#define VPA_model 2
+#define MSVPA_model 3
+#define CAB_model 4
+#define CAB_mimic 5
+#define qlinear_regress 6
+#define CPUE_linear_regress 7
+#define EquilF_Funk_model 8
+#define SurplusProduction_model 9
+
 ///* Sampling and attribute id */
 //#define sample_id 0
 //#define attrib_id 1
@@ -1818,16 +1831,6 @@ typedef enum {
 //#define est_msy_id 7
 //
 //#define num_est_prm 8
-
-///* Assessment types */
-//#define no_assess 0
-//#define schafer_model 1
-//#define VPA_model 2
-//#define MSVPA_model 3
-//#define CAB_model 4
-//#define CAB_mimic 5
-//#define qlinear_regress 6
-//#define CPUE_linear_regress 7
 
 ///* Error types */
 //#define uniform_err 0
@@ -2061,17 +2064,19 @@ typedef struct {
  **********************************************************************/
 typedef enum {
 
+	// At present all the entries below that are commented out are ones from Sally's code that are not actually used here as yet
+
 	// assessment specifications
-	SB0_weighted_id,    // pre-fishery spawning biomass weighted by catch in regions
-	DiscType_id,        // type of discards 1 = biomass, 2 = fraction
-	NumCPUE_id,         // number of generated CPUEs
+	//NumCPUE_id,       // number of generated CPUEs
 	//NumLenF_id,       // number of generated length compositions
 	//NumAgeF_id,       // number of generated age compositions
+	//SB0_weighted_id,  // pre-fishery spawning biomass weighted by catch in regions
+	DiscType_id,        // type of discards 1 = biomass, 2 = fraction
 
+	//MaxH_id,            // maximum exploitation rate
+	//Tier1_cv_id,        // CV to use on true depletion if not using SS
 	Growthage_L1_id,    // growth age for L1 for SS control file
 	Growthage_L2_id,    // growth age for L2 for SS control file
-	MaxH_id,            // maximum exploitation rate
-	Tier1_cv_id,        // CV to use on true depletion if not using SS
 	MinCatch_id,        // catch if RBC = 0
 	TACinitial_id,      // TAC in final historic year
 	Tier4_Cmaxmult_id,  // proportion CPUEmax is above CPUEtarg
@@ -2115,7 +2120,7 @@ typedef enum {
 	Tier5_length_id,    // ref. length of full selection  for avlen method
 	Tier5_S50_id,       // length of knife-edge sel (50% sel) for avlen method
 	Tier5_cv_id,        // cv of length-at-age used in Avlen assessment
-	Tier5_type_id,      // 1= Surplus production, 2= av length
+	//Tier5_type_id,      // 1= Surplus production, 2= av length - replaced by tiertype
 	Tier5_flt_id,       // which fleet's CPUE to use in SP model
 	Tier5_reg_id,       // which region's CPUE to use in SP model
 	Tier5_p_id,         // asymmetry parameter for surplus production model
@@ -2125,8 +2130,8 @@ typedef enum {
 	Ncage_id,           // actual number of years catch-at-age in CCsel (used to pass info to EquilF_Funk)
 
 	//Init_S50_id,      // global used to pass information to minimisation routine in Tier 3 calculations
-	CPUEmult_id,        // CPUE change multiplier in post-assess rule
-	MaxChange_id,       // maximum change of TAC allowed from post-assess rule
+	CPUEmult_id,        // CPUE change multiplier in post-assess rule - TODO make sure used
+	MaxChange_id,       // maximum change of TAC allowed from post-assess rule - TODO make sure used
 	F20_id,             // F20 calculated for Tier 3 rule
 	F40_id,             // F40 calculated for Tier 3 rule
 	F48_id,             // F48 calculated for Tier 3 rule
@@ -2207,11 +2212,13 @@ typedef enum {
 
 typedef struct {
 
+	// At present all the entries below that are commented out are ones from Sally's code that are not actually used here as yet
+
 	// SS3 Assessment model structure
 	int **Ia;         		    /* Allocation of fleets to regions */
 
     double *Future_catchprop;   /* Proportion of catch in each region in future */
-	double **Lambda0;           /* Fraction of recruitment for stock j in region r in initial year */
+	//double **Lambda0;           /* Fraction of recruitment for stock j in region r in initial year */
 	double *LenBin;     	    /* Length bin boundaries (lower bounds, plus upper bound of top bin) */
 	//double *Lengths;    		/* Mid-point of length bins */
 
@@ -2376,6 +2383,8 @@ typedef struct {
 	int min_TACchange;
 	int Use_TAC_mult; /* If want TAC multiplier (1) or not (0) */
 	int Nsims;	      /* Number of simulations */
+	int Tier_Max_Int;  /* Maximum number of iterations of downhill_simplex */
+	int nFuture;			 /* Number of future years for prejections in the assessments */
 
 	// Tier 3 rule parameters
 	double tier3RuleA;
@@ -4259,6 +4268,16 @@ double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt);
 
 /* Fisheries related prototypes */
 void setSPid(MSEBoxModel *bm);
+
+/* Assessment related prototypes */
+// Used to be in atsample.h but put here as also called from atManageTier
+// (for the downhill_simplex component of that code)
+double Funk(MSEBoxModel *bm, int funkflag, int sp, int nchrt, int ndim, int YrMax, double prm_sp, double *X, FILE *ofp, double *xpar);
+double EquilF_Funk(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp);
+double SurplusProduction(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp);
+
+void Amoeba(MSEBoxModel *bm, int assessing, int sp, double dayt, char* speciesname, double **p, double *y, int ndim, double ftol, int itmax, int funkflag, int nchrt, int YrMax,
+		double prm_sp, int *nfunk, int *ilow, FILE *ofp, double *xpar);
 
 /* Economics related prototypes */
 

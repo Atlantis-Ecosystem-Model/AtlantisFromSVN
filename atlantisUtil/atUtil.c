@@ -519,54 +519,147 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(bm->SP_FISHERYprmsName[deemedvalue_id], "%s", "deemed");
 
 
-	RBCParamStrings = (char **) c_alloc2d(25, num_rbc_species_params_id);
-	sprintf(RBCParamStrings[MG_offset_id], "%s", "MG_offset_");
-
-
-
-	//#define sel_id 0
-	//#define flagQchange_id 1
-	//#define Q_num_changes_id 2
-	//#define q_id 3
-	//#define flaghabitat_id 4
-	//#define flagescapement_id 5
-	//#define p_escape_id 6
-	//#define Ka_escape_id 7
-	//#define Kb_escape_id 8
-	//#define flagdiscard_id 9
-	//#define flagchangeDISCRD_id 10
-	//#define DISCRD_num_changes_id 11
-	//#define FFCDR_id 12
-	//#define FCthreshli_id 13
-	//#define k_retain_id 14
-	//#define k_waste_id 15
-	//#define FC_thresh_id 16
-	//#define TAC_id 17
-	//#define FC_high_thresh_id 18
-	//#define flagimposecatch_id 19
-	//#define imposecatchstart_id 20
-	//#define imposecatchend_id 21
-	//#define saleprice_id 22
 	//#define catch_allowed 23				/* Catch currently allowed to take (quota - cumulative catch) */
 	//#define flagquota_id 24
-	//#define marketwgt_id 25					/* Market weighting for amount of fish feed to each market */
-	//#define co_sp_catch_id 26			    /* ID of companion in companion TAC */
-	//#define flagF_id 27					    /* flag indicating whether fishing mortalities being used instead of effort model */
-	//#define mFC_id 28
-	//#define mFC_num_changes_id 29
-	//#define flagFchange_id 30
+	//#define marketwgt_id 25			    /* Market weighting for amount of fish feed to each market */
 	//#define desired_chrt_id 31
 	//#define origprice_id 32
-	//#define co_sp_catch2_id 33			    /* ID of companion in companion TAC */
-	//#define incidmort_id 34
-	//#define TAC_num_changes_id 35
-	//#define mFC_start_age_id 36
-	//#define FC_reportscale_id 37
-	//#define TACvsMPA_id 38					/* Whether to reduce q to reflect effects of seasonal spawning season closures */
-	//#define prop_spawn_close_id 39
-	//#define trip_lim_id 40
-	//#define phase_out_id 41					/* Day of run when TAC should be phased out completely */
+	//#define TACvsMPA_id 38				/* Whether to reduce q to reflect effects of seasonal spawning season closures */
+	//#define phase_out_id 41				/* Day of run when TAC should be phased out completely */
 	//#define phase_start_id 42				/* Day of run when TAC phase out begins */
+
+
+	RBCParamStrings = (char **) c_alloc2d(25, num_rbc_species_params_id);
+	//sprintf(RBCParamStrings[NumCPUE_id], "%s", "NumCPUE_");
+	//sprintf(RBCParamStrings[NumLenF_id], "%s", "NumLenF_");
+	//sprintf(RBCParamStrings[NumAgeF_id], "%s", "NumAgeF_");
+	//sprintf(RBCParamStrings[SB0_weighted_id], "%s", "SB0_weighted_");
+	sprintf(RBCParamStrings[DiscType_id], "%s", "DiscType_");
+
+	//sprintf(RBCParamStrings[MaxH_id], "%s", "MaxH_");
+	//sprintf(RBCParamStrings[Tier1_cv_id], "%s", "Tier1_cv_");
+	sprintf(RBCParamStrings[Growthage_L1_id], "%s", "Growthage_L1_");
+	sprintf(RBCParamStrings[Growthage_L2_id], "%s", "Growthage_L2_");
+	sprintf(RBCParamStrings[MinCatch_id], "%s", "MinCatch_");
+	sprintf(RBCParamStrings[TACinitial_id], "%s", "TACinitial_");
+	sprintf(RBCParamStrings[Tier4_Cmaxmult_id], "%s", "Tier4_Cmaxmult_");
+
+	sprintf(RBCParamStrings[CPUElim_id], "%s", "CPUElim_");
+	sprintf(RBCParamStrings[Cmax_id], "%s", "Cmax_");
+	sprintf(RBCParamStrings[CPUEtarg_id], "%s", "CPUEtarg_");
+	sprintf(RBCParamStrings[CPUEav_id], "%s", "CPUEav_");
+	sprintf(RBCParamStrings[CPUEfleet_id], "%s", "CPUEfleet_");
+
+	sprintf(RBCParamStrings[Avlen_id], "%s", "Avlen_");
+	sprintf(RBCParamStrings[BcurrSP_id], "%s", "BcurrSP_");
+	sprintf(RBCParamStrings[PropAvlen_id], "%s", "PropAvlen_");
+	sprintf(RBCParamStrings[Maturity_Inflect_id], "%s", "Maturity_Inflect_");
+	sprintf(RBCParamStrings[Maturity_Slope_id], "%s", "Maturity_Slope_");
+	sprintf(RBCParamStrings[Tier_id], "%s", "Tier_");
+	sprintf(RBCParamStrings[Tier3_Fcalc_id], "%s", "Tier3_Fcalc_");
+	sprintf(RBCParamStrings[Tier3_mult_id], "%s", "Tier3_mult_");
+	sprintf(RBCParamStrings[Tier3_rule_id], "%s", "Tier3_rule_");
+	sprintf(RBCParamStrings[Tier3_time_id], "%s", "Tier3_time_");
+	sprintf(RBCParamStrings[Tier3_maxage_id], "%s", "Tier3_maxage_");
+	sprintf(RBCParamStrings[T1_steep_phase_id], "%s", "T1_steep_phase_");
+	sprintf(RBCParamStrings[Tier3_M_id], "%s", "Tier3_M_");
+	sprintf(RBCParamStrings[Tier3_S25_id], "%s", "Tier3_S25_");
+	sprintf(RBCParamStrings[Tier3_S50_id], "%s", "Tier3_S50_");
+	sprintf(RBCParamStrings[Tier3_S95_id], "%s", "Tier3_S95_");
+	sprintf(RBCParamStrings[Tier3_F_id], "%s", "Tier3_F_");
+	sprintf(RBCParamStrings[Tier3_h_id], "%s", "Tier3_h_");
+	sprintf(RBCParamStrings[Tier3_a_id], "%s", "Tier3_a_");
+	sprintf(RBCParamStrings[Tier3_b_id], "%s", "Tier3_b_");
+	sprintf(RBCParamStrings[Tier3_matlen_id], "%s", "Tier3_matlen_");
+	sprintf(RBCParamStrings[Tier3_maxF_id], "%s", "Tier3_maxF_");
+	sprintf(RBCParamStrings[Tier4_type_id], "%s", "Tier4_type_");
+	sprintf(RBCParamStrings[Tier4_avtime_id], "%s", "Tier4_avtime_");
+	sprintf(RBCParamStrings[Tier4_CPUEyrmin_id], "%s", "Tier4_CPUEyrmin_");
+	sprintf(RBCParamStrings[Tier4_CPUEyrmax_id], "%s", "Tier4_CPUEyrmax_");
+	sprintf(RBCParamStrings[Tier4_m_id], "%s", "Tier4_m_");
+	sprintf(RBCParamStrings[Tier4_alpha_id], "%s", "Tier4_alpha_");
+	sprintf(RBCParamStrings[Tier5_length_id], "%s", "Tier5_length_");
+	sprintf(RBCParamStrings[Tier5_S50_id], "%s", "Tier5_S50_");
+	sprintf(RBCParamStrings[Tier5_cv_id], "%s", "Tier5_cv_");
+	//sprintf(RBCParamStrings[Tier5_type_id], "%s", "Tier5_type_");
+	sprintf(RBCParamStrings[Tier5_flt_id], "%s", "Tier5_flt_");
+	sprintf(RBCParamStrings[Tier5_reg_id], "%s", "Tier5_reg_");
+	sprintf(RBCParamStrings[Tier5_p_id], "%s", "Tier5_p_");
+	sprintf(RBCParamStrings[Nfint_id], "%s", "Nfint_");
+	sprintf(RBCParamStrings[PostRule_id], "%s", "PostRule_");
+	sprintf(RBCParamStrings[MinCyr_id], "%s", "MinCyr_");
+	sprintf(RBCParamStrings[MaxCyr_id], "%s", "MaxCyr_");
+	sprintf(RBCParamStrings[Ncage_id], "%s", "Ncage_");
+
+	//sprintf(RBCParamStrings[Init_S50_id], "%s", "Init_S50_");
+	sprintf(RBCParamStrings[CPUEmult_id], "%s", "CPUEmult_");
+	sprintf(RBCParamStrings[MaxChange_id], "%s", "MaxChange_");
+	sprintf(RBCParamStrings[F20_id], "%s", "F20_");
+	sprintf(RBCParamStrings[F40_id], "%s", "F40_");
+	sprintf(RBCParamStrings[F48_id], "%s", "F48_");
+	//sprintf(RBCParamStrings[F20_phd_id], "%s", "F20_phd_");
+	//sprintf(RBCParamStrings[F40_phd_id], "%s", "F40_phd_");
+	//sprintf(RBCParamStrings[F48_phd_id], "%s", "F48_phd_");
+
+	sprintf(RBCParamStrings[assess_sigma_id], "%s", "assess_sigma_");
+
+	sprintf(RBCParamStrings[RBCest_id], "%s", "RBCest_");
+	sprintf(RBCParamStrings[RBC_old_id], "%s", "RBC_old_");
+	sprintf(RBCParamStrings[EstB0_id], "%s", "EstB0_");
+	sprintf(RBCParamStrings[EstBcurr_id], "%s", "EstBcurr_");
+	sprintf(RBCParamStrings[EstDepletion_id], "%s", "EstDepletion_");
+
+	sprintf(RBCParamStrings[TACest_id], "%s", "TACest_");
+	sprintf(RBCParamStrings[TAC_old_id], "%s", "TAC_old_");
+	sprintf(RBCParamStrings[TACdisc_id], "%s", "TACdisc_");
+	sprintf(RBCParamStrings[TACpost_id], "%s", "TACpost_");
+
+	sprintf(RBCParamStrings[est_discard_rate_id], "%s", "est_discard_rate_");
+	sprintf(RBCParamStrings[Cmult_id], "%s", "Cmult_");
+	sprintf(RBCParamStrings[CCcur_id], "%s", "CCcur_");
+	sprintf(RBCParamStrings[Fcurr_id], "%s", "Fcurr_");
+	sprintf(RBCParamStrings[True_F_id], "%s", "True_F_");
+	sprintf(RBCParamStrings[True_F48_id], "%s", "True_F48_");
+	sprintf(RBCParamStrings[MaxConvergCrit_id], "%s", "MaxConvergCrit_");
+	sprintf(RBCParamStrings[SigmaTAC_id], "%s", "SigmaTAC_");
+	sprintf(RBCParamStrings[AssessFail_id], "%s", "AssessFail_");
+	sprintf(RBCParamStrings[Hsteep_id], "%s", "Hsteep_");
+	sprintf(RBCParamStrings[Agesel_Pattern_id], "%s", "Agesel_Pattern_");
+	sprintf(RBCParamStrings[AgeSel25_id], "%s", "AgeSel25_");
+	sprintf(RBCParamStrings[AgeSel50_id], "%s", "AgeSel50_");
+	sprintf(RBCParamStrings[AgeSel95_id], "%s", "AgeSel95_");
+	sprintf(RBCParamStrings[AssessFreq_id], "%s", "AssessFreq_");
+	sprintf(RBCParamStrings[CCsel_years_id], "%s", "CCsel_years_");
+	sprintf(RBCParamStrings[TACpost_id], "%s", "TACpost_");
+	sprintf(RBCParamStrings[TACpost_id], "%s", "TACpost_");
+	sprintf(RBCParamStrings[TACpost_id], "%s", "TACpost_");
+
+	sprintf(RBCParamStrings[MG_offset_id], "%s", "MG_offset_");
+	sprintf(RBCParamStrings[RecDevBack_id], "%s", "RecDevBack_");
+	sprintf(RBCParamStrings[Regime_shift_assess_id], "%s", "Regime_shift_assess_");
+
+	sprintf(RBCParamStrings[Nsex_samp_id], "%s", "Nsex_samp_");
+	sprintf(RBCParamStrings[MaxAge_id], "%s", "MaxAge_");
+	sprintf(RBCParamStrings[Nypast_id], "%s", "Nypast_");
+	sprintf(RBCParamStrings[Nyfuture_id], "%s", "Nyfuture_");
+	sprintf(RBCParamStrings[Nyears_id], "%s", "Nyears_");
+	sprintf(RBCParamStrings[MaxYr_id], "%s", "MaxYr_");
+	sprintf(RBCParamStrings[Nlen_id], "%s", "Nlen_");
+	sprintf(RBCParamStrings[Lbin_id], "%s", "Lbin_");
+
+	sprintf(RBCParamStrings[LAdirect_id], "%s", "LAdirect_");
+	sprintf(RBCParamStrings[SLAdirect_id], "%s", "SLAdirect_");
+	sprintf(RBCParamStrings[WAdirect_id], "%s", "WAdirect_");
+
+	sprintf(RBCParamStrings[RecDevStdev_id], "%s", "RecDevStdev_");
+	sprintf(RBCParamStrings[SigmaR1_id], "%s", "SigmaR1_");
+	sprintf(RBCParamStrings[SigmaR2_id], "%s", "SigmaR2_");
+	sprintf(RBCParamStrings[SigmaR_future_id], "%s", "SigmaR_future_");
+	sprintf(RBCParamStrings[PSigmaR1_id], "%s", "PSigmaR1_");
+	sprintf(RBCParamStrings[Regime_year_id], "%s", "Regime_year_");
+	sprintf(RBCParamStrings[RecDevMinYr_id], "%s", "RecDevMinYr_");
+	sprintf(RBCParamStrings[RecDevMaxYr_id], "%s", "RecDevMaxYr_");
+	sprintf(RBCParamStrings[RecDevFlag_id], "%s", "RecDevFlag_");
 
 }
 

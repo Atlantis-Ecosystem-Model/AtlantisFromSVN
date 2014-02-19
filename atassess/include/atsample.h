@@ -134,16 +134,6 @@
 #define beat_id 5
 #define bdiscards_id 6
 
-/* Assessment types */
-#define no_assess 0
-#define schafer_model 1
-#define VPA_model 2
-#define MSVPA_model 3
-#define CAB_model 4
-#define CAB_mimic 5
-#define qlinear_regress 6
-#define CPUE_linear_regress 7
-
 /* Sample types */
 #define samplestock_id 0
 #define samplecatch_id 1
@@ -464,13 +454,10 @@ void Close_Index_Files(MSEBoxModel *bm);
 void Write_Index_Out(MSEBoxModel *bm, int ij);
 
 /* Numerical matrix solution and minimisation routines */
-void Amoeba(int assessing, int sp, double dayt, char* speciesname, double **p, double *y, int ndim, double ftol, int itmax, int funkflag, int nchrt, int YrMax,
-		double prm_sp, int *nfunk, int *ilow, FILE *ofp);
-void AmoebaL(double **p, double *y, int ndim, double ftol, int itmax, int funkflag, int nchrt, int YrMax, double prm_sp, int sp, int *nfunk, int *ilow,
-		FILE *ofp);
+void AmoebaL(MSEBoxModel *bm, double **p, double *y, int ndim, double ftol, int itmax, int funkflag, int nchrt, int YrMax, double prm_sp, int sp, int *nfunk, int *ilow,
+		FILE *ofp, double *xpar);
 
 /* Assessment routines */
-double Funk(int funkflag, int sp, int nchrt, int ndim, int YrMax, double prm_sp, double *X, FILE *ofp);
 void Classical_Assessment(MSEBoxModel *bm, FILE *ofp);
 void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp);
 

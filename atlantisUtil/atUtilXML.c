@@ -419,9 +419,152 @@ SpeciesParamStruct spawnSpeciesParamStructArray[spawnDepParams] =
 
 SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 	{
-	/** Reproduction paremeters  */
-		{ "FLAG_MG_OFFSET", MG_offset_id, "^MG_offset_", integer_check, 1, SP_FISHED }
+
+	/** assessment specifications */
+		//{ "FLAG_NCPUE", NumCPUE_id, "^NumCPUE_", integer_check, 1, SP_FISHED },
+		//{ "FLAG_NLEN", NumLenF_id, "^NumLenF_", integer_check, 1, SP_FISHED },
+		//{ "FLAG_NAGE", NumAgeF_id, "^NumAgeF_", integer_check, 1, SP_FISHED },
+		//{ "FLAG_SBO", SB0_weighted_id, "^SB0_weighted_", no_checking, 1, SP_FISHED },
+		{ "FLAG_DISCTYPE", DiscType_id, "^DiscType_", integer_check, 1, SP_FISHED },
+
+		//{ "FLAG_MAXH", MaxH_id, "^MaxH_", no_checking, 1, SP_FISHED },
+		//{ "FLAG_TIER1CV", Tier1_cv_id, "^Tier1_cv_", no_checking, 1, SP_FISHED },
+		{ "FLAG_GROWAGEL1", Growthage_L1_id, "^Growthage_L1_", no_checking, 1, SP_FISHED },
+		{ "FLAG_GROWAGEL2", Growthage_L2_id, "^Growthage_L2_", no_checking, 1, SP_FISHED },
+		{ "FLAG_MINCATCH", MinCatch_id, "^MinCatch_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TACINIT", TACinitial_id, "^TACinitial_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER4CMAX", Tier4_Cmaxmult_id, "^Tier4_Cmaxmult_", no_checking, 1, SP_FISHED },
+
+	/** reference levels */
+		{ "FLAG_CPUELIM", CPUElim_id, "^CPUElim_", no_checking, 1, SP_FISHED },
+		{ "FLAG_CMAX", Cmax_id, "^Cmax_", no_checking, 1, SP_FISHED },
+		{ "FLAG_CPUETARG", CPUEtarg_id, "^CPUEtarg_", no_checking, 1, SP_FISHED },
+		{ "FLAG_CPUEAV", CPUEav_id, "^CPUEav_", no_checking, 1, SP_FISHED },
+		{ "FLAG_CPUEFLEET", CPUEfleet_id, "^CPUEfleet_", no_checking, 1, SP_FISHED },
+
+		{ "FLAG_AVLEN", Avlen_id, "^Avlen_", no_checking, 1, SP_FISHED },
+		{ "FLAG_BCURR", BcurrSP_id, "^BcurrSP_", no_checking, 1, SP_FISHED },
+		{ "FLAG_PROPAVLEN", PropAvlen_id, "^PropAvlen_", no_checking, 1, SP_FISHED },
+		{ "FLAG_MATINFLECT", Maturity_Inflect_id, "^Maturity_Inflect_", no_checking, 1, SP_FISHED },
+		{ "FLAG_MATSLOPE", Maturity_Slope_id, "^Maturity_Slope_", no_checking, 1, SP_FISHED },
+
+	/** tier specific rules */
+		{ "FLAG_TIER", Tier_id, "^Tier_", integer_check, 1, SP_IMPACTED },
+		{ "FLAG_T1STEEP", T1_steep_phase_id, "^T1_steep_phase_", integer_check, 1, SP_FISHED },
+	// tier 3
+		{ "FLAG_TIER3FCALC", Tier3_Fcalc_id, "^Tier3_Fcalc_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER3MULT", Tier3_mult_id, "^Tier3_mult_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER3RULE", Tier3_rule_id, "^Tier3_rule_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER3TIME", Tier3_time_id, "^Tier3_time_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER3MAXAGE", Tier3_maxage_id, "^Tier3_maxage_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER3M", Tier3_M_id, "^Tier3_M_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER3S25", Tier3_S25_id, "^Tier3_S25_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER3S50", Tier3_S50_id, "^Tier3_S50_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER3S95", Tier3_S95_id, "^Tier3_S95_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER3F", Tier3_F_id, "^Tier3_F_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER3H", Tier3_h_id, "^Tier3_h_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER3A", Tier3_a_id, "^Tier3_a_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER3B", Tier3_b_id, "^Tier3_b_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER3MATLEN", Tier3_matlen_id, "^Tier3_matlen_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER3MAXF", Tier3_maxF_id, "^Tier3_maxF_", no_checking, 1, SP_FISHED },
+		//{ "FLAG_INITS50", Init_S50_id, "^Init_S50_", no_checking, 1, SP_FISHED },
+		{ "FLAG_F20", F20_id, "^F20_", no_checking, 1, SP_FISHED },
+		{ "FLAG_F40", F40_id, "^F40_", no_checking, 1, SP_FISHED },
+		{ "FLAG_F48", F48_id, "^F48_", no_checking, 1, SP_FISHED },
+		//{ "FLAG_F20PH", F20_phd_id, "^F20_phd_", no_checking, 1, SP_FISHED },
+		//{ "FLAG_F40PH", F40_phd_id, "^F40_phd_", no_checking, 1, SP_FISHED },
+		//{ "FLAG_F48PH", F48_phd_id, "^F48_phd_", no_checking, 1, SP_FISHED },
+
+	// tier 4
+		{ "FLAG_TIER4TYPE", Tier4_type_id, "^Tier4_type_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER4AVTIME", Tier4_avtime_id, "^Tier4_avtime_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER4MIN", Tier4_CPUEyrmin_id, "^Tier4_CPUEyrmin_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER4MAX", Tier4_CPUEyrmax_id, "^Tier4_CPUEyrmax_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER4M", Tier4_m_id, "^Tier4_m_", no_checking, 1, SP_FISHED },
+		{ "FLAG_TIER4ALPHA", Tier4_alpha_id, "^Tier4_alpha_", no_checking, 1, SP_FISHED },
+
+	//tier 5
+		{ "FLAG_TIER5LEN", Tier5_length_id, "^Tier5_length_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_TIER5S50", Tier5_S50_id, "^Tier5_S50_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_TIER5CV", Tier5_cv_id, "^Tier5_cv_", no_checking, 1, SP_IMPACTED },
+		//{ "FLAG_TIER5TYPE", Tier5_type_id, "^Tier5_type_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_TIER5FLT", Tier5_flt_id, "^Tier5_flt_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_TIER5REG", Tier5_reg_id, "^Tier5_reg_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_TIER5P", Tier5_p_id, "^Tier5_p_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_NFINT", Nfint_id, "^Nfint_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_POSTRULE", PostRule_id, "^PostRule_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_MINCYR", MinCyr_id, "^MinCyr_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_MAXCYR", MaxCyr_id, "^MaxCyr_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_NCAGE", Ncage_id, "^Ncage_", no_checking, 1, SP_IMPACTED },
+
+		{ "FLAG_CPUEMULT", CPUEmult_id, "^CPUEmult_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_MAXCHANGE", MaxChange_id, "^MaxChange_", no_checking, 1, SP_IMPACTED },
+
+	/** Other paremeters  */
+		{ "FLAG_MG_OFFSET", MG_offset_id, "^MG_offset_", integer_check, 1, SP_IMPACTED },
+		{ "FLAG_SHIFTASSESS", Regime_shift_assess_id, "^Regime_shift_assess_", integer_check, 1, SP_IMPACTED },
+		{ "FLAG_RECDEVBACK", RecDevBack_id, "^RecDevBack_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_ESTDISCRATE", est_discard_rate_id, "^est_discard_rate_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_CMULT", Cmult_id, "^Cmult_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_CCUR", CCcur_id, "^CCcur_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_FCURR", Fcurr_id, "^Fcurr_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_TRUEF", True_F_id, "^True_F_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_TRUEF48", True_F48_id, "^True_F48_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_MAXCONCRIT", MaxConvergCrit_id, "^MaxConvergCrit_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_SIGMATAC", SigmaTAC_id, "^SigmaTAC_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_ASSESSFAIL", AssessFail_id, "^AssessFail_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_HSTEEP", Hsteep_id, "^Hsteep_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_AGESELPAT", Agesel_Pattern_id, "^Agesel_Pattern_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_AGESEL25", AgeSel25_id, "^AgeSel25_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_AGESEL50", AgeSel50_id, "^AgeSel50_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_AGESEL95", AgeSel95_id, "^AgeSel95_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_ASSESSFREQ", AssessFreq_id, "^AssessFreq_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_CCSELYEAR", CCsel_years_id, "^CCsel_years_", no_checking, 1, SP_IMPACTED },
+
+	// evaluation
+		{ "FLAG_ASSESSSIGMA", assess_sigma_id, "assess_sigma_", no_checking, 1, SP_IMPACTED },
+
+	// estimated values at each assessment
+		{ "FLAG_RBCEST", RBCest_id, "RBCest_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_RBCOLD", RBC_old_id, "RBC_old_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_ESTB0", EstB0_id, "EstB0_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_ESTBCURR", EstBcurr_id, "EstBcurr_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_ESTDEPLETE", EstDepletion_id, "EstDepletion_", no_checking, 1, SP_IMPACTED },
+
+	// TAC after various rules applied
+		{ "FLAG_TACEST", TACest_id, "TACest_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_TACOLD", TAC_old_id, "TAC_old_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_TACDISC", TACdisc_id, "TACdisc_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_TACPOST", TACpost_id, "TACpost_", no_checking, 1, SP_IMPACTED },
+
+	// size parameters
+		{ "FLAG_NSEXSAMP", Nsex_samp_id, "Nsex_samp_", integer_check, 1, SP_IMPACTED },
+		{ "FLAG_MAXAGE", MaxAge_id, "MaxAge_", integer_check, 1, SP_IMPACTED },
+		{ "FLAG_NYPAST", Nypast_id, "Nypast_", integer_check, 1, SP_IMPACTED },
+		{ "FLAG_NYFUT", Nyfuture_id, "Nyfuture_", integer_check, 1, SP_IMPACTED },
+		{ "FLAG_NYEARS", Nyears_id, "Nyears_", integer_check, 1, SP_IMPACTED },
+		{ "FLAG_MAXYR", MaxYr_id, "MaxYr_", integer_check, 1, SP_IMPACTED },
+		{ "FLAG_NLEN", Nlen_id, "Nlen_", integer_check, 1, SP_IMPACTED },
+		{ "FLAG_LBIN", Lbin_id, "Lbin_", integer_check, 1, SP_IMPACTED },
+
+	// SS3 Biological parameters
+		{ "FLAG_LADIRECT", LAdirect_id, "LAdirect_", integer_check, 1, SP_IMPACTED },
+		{ "FLAG_SLADIRECT", SLAdirect_id, "SLAdirect_", integer_check, 1, SP_IMPACTED },
+		{ "FLAG_WADIRECT", WAdirect_id, "WAdirect_", integer_check, 1, SP_IMPACTED },
+
+	// recruitment parameters
+		{ "FLAG_RECDEVSTDEV", RecDevStdev_id, "RecDevStdev_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_SIGMAR1", SigmaR1_id, "SigmaR1_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_SIGMAR2", SigmaR2_id, "SigmaR2_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_SIGMARFUT", SigmaR_future_id, "SigmaR_future_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_PSIGMAR1", PSigmaR1_id, "PSigmaR1_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_REGIMEYR", Regime_year_id, "Regime_year_", integer_check, 1, SP_IMPACTED },
+		{ "FLAG_RECDEVMINYR", RecDevMinYr_id, "RecDevMinYr_", integer_check, 1, SP_IMPACTED },
+		{ "FLAG_RECDEVMAXYR", RecDevMaxYr_id, "RecDevMaxYr_", integer_check, 1, SP_IMPACTED },
+		{ "FLAG_RECDEV", RecDevFlag_id, "RecDevFlag_", integer_check, 1, SP_IMPACTED },
+
 	};
+
 
 char AtlantisXMLObjectNAMES[NUM_ATLANTIS_NODE_TYPES][3][100] =
 	{
