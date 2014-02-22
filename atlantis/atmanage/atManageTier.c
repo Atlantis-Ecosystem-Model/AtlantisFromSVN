@@ -32,6 +32,7 @@ Tier 	Description																		Coded
 #include <math.h>
 #include "atManage.h"
 #include "atHarvestLib.h"
+#include <time.h>
 
 #ifdef SS3_LINK_ENABLED
 #include "atSS3LinkLib.h"
