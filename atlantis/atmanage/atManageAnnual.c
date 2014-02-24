@@ -1015,7 +1015,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 				if (catch_N < 0)
 					catch_N = 0;
 
-				Fcurr = catch_N / (start_N + small_num);
+				Fcurr = catch_N / (start_N + small_num);			// TODO: We may need to make this a direct read of mFC * mFC_scale rather than "estimate" F
 
 				/* Adjust for any partial year of data effects */
 				Fcurr *= mort_scale;

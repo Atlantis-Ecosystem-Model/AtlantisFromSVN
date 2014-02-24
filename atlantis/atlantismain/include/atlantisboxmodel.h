@@ -901,6 +901,8 @@ typedef enum  {
 #define ts_recruit 13
 #define larval_recruit 14
 #define jackknife_recruit 15
+#define coral_recruit 16
+#define baltic_ricker 17
 
 #define independent_recruit_distrib 0
 #define at_parent_location 1

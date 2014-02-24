@@ -1663,6 +1663,9 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 						else
 							spawned_biomass = jack_a * jack_B;
 						break;
+					case baltic_ricker: /* Baltic version of the ricker */
+						spawned_biomass = Ralpha_sp * spawning_biomass * exp( -1.0 * Rbeta_sp * spawning_biomass);
+						break;
 					default:
 						quit("No such flagrecruit defined for invertebrates - value must be between %d and %d or %d\n", const_recruit, BevHolt_rand_recruit,
 								Ricker_recruit);

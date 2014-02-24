@@ -2034,6 +2034,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					 spawn calculated above */
 					case Ricker_recruit: /* Ricker - so uses    spawn calculated above */
 					case SSB_BevHolt_recruit:/* Standard Beverton Holt */
+					case baltic_ricker: /* Baltic version of the ricker */
 					case linear_recruit:/* Pupping or calving linearly dependent on maternal condition */
 						VERTembryo[species][stock_id] += TotSpawn;
 						break;
@@ -2161,6 +2162,10 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 							temprec = jack_a * jack_SSB;
 						else
 							temprec = jack_a * jack_B;
+						break;
+					case baltic_ricker: /* Baltic version of the ricker */
+						temprec = recSTOCK[species][stock_id] * Ralpha_sp * bm->totfishpop[species] * stock_prop[species][stock_id]
+						         * exp( -1.0 * Rbeta_sp * bm->totfishpop[species] * stock_prop[species][stock_id]);
 						break;
 					default:
 						quit("No such flagrecruit defined for vertebrates (%d) - value must be between 0 and 10 currently\n", recruit_sp);
