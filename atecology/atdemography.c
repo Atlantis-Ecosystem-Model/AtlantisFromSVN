@@ -1075,7 +1075,8 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 		 spawn calculated above */
 		case force_recover_recruit: /* Beverton-Holt stock-recruit relationship - so uses
 		 spawn calculated above */
-		case Ricker_recruit: /* Ricker - so uses    spawn calculated above */
+		case Ricker_recruit: /* Ricker - so uses spawn calculated above */
+		case baltic_ricker: /* Baltic version of the ricker */
 		case SSB_BevHolt_recruit:/* Standard Beverton Holt */
 		case linear_recruit:/* Pupping or calving linearly dependent on maternal condition */
 
@@ -1221,6 +1222,10 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 				temprec = jack_a * jack_SSB;
 			else
 				temprec = jack_a * jack_B;
+			break;
+		case baltic_ricker: /* Baltic version of the ricker */
+			temprec = recSTOCK[species][stock_id] * Ralpha_sp * bm->totfishpop[species] * stock_prop[species][stock_id]
+			          * exp( -1.0 * Rbeta_sp * bm->totfishpop[species] * stock_prop[species][stock_id]);
 			break;
 		default:
 			quit("No such flagrecruit defined for vertebrates (%d) - value must be between 0 and 10 currently\n", recruit_sp);
@@ -3522,6 +3527,7 @@ void Ecology_Find_Invert_Spawn(MSEBoxModel *bm, int species, double spawning_bio
 		case recover_recruit:
 		case force_recover_recruit:
 		case Ricker_recruit: /* Ricker */
+		case baltic_ricker: /* Baltic version of the ricker */
 		case jackknife_recruit: /* Jackknife spawning function - sum up spawning stock biomass */
 			local_spawn_biomass = spawning_biomass;
 			break;
@@ -3537,7 +3543,7 @@ void Ecology_Find_Invert_Spawn(MSEBoxModel *bm, int species, double spawning_bio
 			local_spawn_biomass = KSPAWN_sp + recruitscale1 * max(0.0,(recruitconst - exp(-recruitscale2 * spawning_biomass)));
 			break;
 		default:
-			quit("No such flagrecruit defined for invertebrates - value must be between %d and %d or %d\n", const_recruit, BevHolt_rand_recruit, Ricker_recruit);
+			quit("No such flagrecruit defined for invertebrates - value must be between %d and %d or %d or %d\n", const_recruit, BevHolt_rand_recruit, Ricker_recruit, baltic_ricker);
 			break;
 		}
 
@@ -3673,8 +3679,11 @@ double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int
 		else
 			spawned_biomass = jack_a * jack_B;
 		break;
+	case baltic_ricker: /* Baltic version of the ricker */
+		spawned_biomass = Ralpha_sp * pop_spawning_biomass * exp( -1.0 * Rbeta_sp * pop_spawning_biomass);
+		break;
 	default:
-		quit("No such flagrecruit defined for invertebrates - value must be between %d and %d or %d\n", const_recruit, BevHolt_rand_recruit, Ricker_recruit);
+		quit("No such flagrecruit defined for invertebrates - value must be between %d and %d or %d or %d\n", const_recruit, BevHolt_rand_recruit, Ricker_recruit, baltic_ricker);
 		break;
 	}
 

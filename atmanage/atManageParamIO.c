@@ -703,7 +703,6 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	}
 
 	Util_XML_Read_Species_Param(bm, fileName, groupingNode, tier_id);
-	Util_XML_Read_Species_Param(bm, fileName, groupingNode, tiertype_id);
 
 	Util_XML_Read_Fishery_Group_Param(bm, fileName, groupingNode, trip_lim_id);
 	Util_XML_Read_Fishery_Group_Param(bm, fileName, groupingNode, TAC_id);

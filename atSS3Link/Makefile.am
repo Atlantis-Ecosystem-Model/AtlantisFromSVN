@@ -2,8 +2,12 @@ include $(top_srcdir)/PreRules.am
 
 lib_LIBRARIES=libatSS3Link.a
 
-c_sources = atSS3Link.c atSS3LinkIO.c atSS3Test.c atSS3DataGen.c atSS3Util.c
-h_sources  = $(top_srcdir)/atSS3Link/include/atSS3LinkLib.h  
+c_sources = atSS3Link.c atSS3LinkIO.c atSS3DataGen.c atSS3Util.c
+
+# atSS3Test.c 
+
+h_sources  = $(top_srcdir)/atSS3Link/include/atSS3LinkLib.h \
+$(top_srcdir)/atSS3Link/include/atSS3Util.h
 
 libatSS3Link_adir=$(includedir)/atSS3Link
 

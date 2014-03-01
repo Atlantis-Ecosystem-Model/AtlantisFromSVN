@@ -634,20 +634,6 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "4", "Tier 4");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "5", "Tier 5 -ecological indicator based");
 
-	node = Create_Species_ParamXML(
-				bm,
-				fileName,
-				fp,
-				groupingNode,
-				tiertype_id,
-				"Harvest strategy tier type (whether original or new style)\n0 = Not on, 1 = Original style harvest control rules, 2 = New style harvest control rules",
-				"", XML_TYPE_LOOKUP, "0");
-
-	lookupNode = Util_XML_Create_Lookup_Node(node);
-	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Not on");
-	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Original style harvest control rules");
-	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "New style harvest control rules");
-
 	Create_Harvest_Fishery_Group_ParamXML(
 			bm,
 			fp,

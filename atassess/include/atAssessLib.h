@@ -84,6 +84,7 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) ;
 int Tier_Assessment_Free(MSEBoxModel *bm);
 
 /* Sampling error routines */
+double Assess_errfun (double xlim);
 double Assess_Add_Error(int er_case, double true_val, double a, double v);
 double Assess_Get_Physical_Sampled_Value(MSEBoxModel *bm, int sample, int zone);
 double Assess_Get_Physical_Sampled_SD(MSEBoxModel *bm, int sample, int zone);

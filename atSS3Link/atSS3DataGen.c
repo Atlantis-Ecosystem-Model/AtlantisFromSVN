@@ -6,10 +6,10 @@
 #include <time.h>
 #include <string.h>
 #include <sjwlib.h>
+#include <atSS3Util.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
 #include <unistd.h>
-#include <atSS3Util.h>
 
 void GenData(MSEBoxModel *bm, int groupIndex, int yearIndex);
 void GetFishCPUEData(MSEBoxModel *bm, int iyr, int groupIndex);
@@ -301,6 +301,7 @@ void GetFishLengthData(MSEBoxModel *bm, int groupIndex, int iyr) {
 			Util_Init_1D_Double(newvec, vecsize, 0.0);
 
 			GenMnomial(propvec, vecsize, bm->RBCestimation.RBCspeciesArray[groupIndex].LengthN[it], newvec, &bm->RBCestimation.Iseedx, 0);
+
 			jj = 0;
 			for (f = 0; f < Nfleets; f++)
 				for (r = 0; r < Nregions; r++)

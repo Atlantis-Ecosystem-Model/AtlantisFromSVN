@@ -585,6 +585,7 @@ typedef enum  {
 #define larval_recruit 14
 #define jackknife_recruit 15
 #define coral_recruit 16
+#define baltic_ricker 17
 
 #define independent_recruit_distrib 0
 #define at_parent_location 1
@@ -1505,7 +1506,6 @@ typedef enum {
 	flagimpose_id,
 	basketSP_id, /* Flag to indicate whether a basket quota member */
 	tier_id, /* Harvest management assessment tire */
-	tiertype_id,
 	coType_id,
 	isbiogenhab_id,
 	Age50pcntV_id,
@@ -2074,7 +2074,6 @@ typedef enum {
 	DiscType_id,        // type of discards 1 = biomass, 2 = fraction
 
 	//MaxH_id,            // maximum exploitation rate
-	//Tier1_cv_id,        // CV to use on true depletion if not using SS
 	Growthage_L1_id,    // growth age for L1 for SS control file
 	Growthage_L2_id,    // growth age for L2 for SS control file
 	MinCatch_id,        // catch if RBC = 0
@@ -2088,16 +2087,16 @@ typedef enum {
 	CPUEav_id,
 
 	CPUEfleet_id,    // fleet used for CPUE in Tier 4 rule
+	tiertype_id,     // marking different kind of tier rule rather than have a separate parameter for tier 3, 4 and 5
 
 	Avlen_id,           // avlen calculated for Tier 5 avlen method
 	BcurrSP_id,         // Bcurr calculated by SP model
 	PropAvlen_id,       // proportion of catch > reference length for avlen method
 	Maturity_Inflect_id,   //  maturity inflection for SS control file
 	Maturity_Slope_id,     //  maturity slope for SS control file
-	Tier_id,         // tier specification
 	Tier3_Fcalc_id,  // type of tier3 F calc 1 = catch-curve, 2=ASPM , 3 = true F
 	Tier3_mult_id,   // catch multiplier in tier 3 rule
-	Tier3_rule_id,   // version of Tier 3 rule to use : 1=original , 2=Neil's
+	//Tier3_rule_id,   // version of Tier 3 rule to use : 1=original , 2=Neil's - replaced by tiertype
 	Tier3_time_id,   // time period for calc Ccurr : 1=4 years, 2=no ages selected
 	Tier3_maxage_id, // maximum age for Tier 3
 	T1_steep_phase_id,  // = n if want T1 to estimate steepness in phase n, else -n
@@ -2111,7 +2110,7 @@ typedef enum {
 	Tier3_b_id,         // b of length-wt relationship, input for Tier 3
 	Tier3_matlen_id,    // knife-edge length at maturity, input for Tier 3
 	Tier3_maxF_id,      // max F to use in Fref calcs (2 for flathead, 4 for whiting)
-	Tier4_type_id,      // 1= original Tier 4, 2= new Tier 4
+	//Tier4_type_id,      // 1= original Tier 4, 2= new Tier 4 - replaced by tiertype
 	Tier4_avtime_id,    // time period for calc Ccurr : 1 = 4 years, 2 = same as years for CPUE target
 	Tier4_CPUEyrmin_id, // year in which to start averaging CPUE target
 	Tier4_CPUEyrmax_id, // no years over which to calc CPUE target
@@ -2138,9 +2137,6 @@ typedef enum {
 	//F20_phd_id,
 	//F40_phd_id,
 	//F48_phd_id,
-
-	// evaluation
-	assess_sigma_id,
 
 	// estimated values at each assessment
 	RBCest_id,
@@ -2182,7 +2178,7 @@ typedef enum {
 	AccumAge_id,    // accumulator age used in SS
 	HistYrMin_id,	// first year of historic data
 	HistYrMax_id,	// last year of historic data
-	Nypast_id,		// number of historic years
+	//Nypast_id,		// number of historic years
 	Nyfuture_id,    // number of future years
 	Nyears_id,      // total number of years
 	MaxYr_id,       // last year (history + future projection)
@@ -2190,9 +2186,9 @@ typedef enum {
 	Lbin_id,        // size of length bin (cm)
 
 	// SS3 Biological parameters
-	LAdirect_id,    // flag showing whether length at age input directly (1) or not (0)
-	SLAdirect_id,   // flag showing if std dev of length at age input directly (1) or not (0)
-	WAdirect_id,     // flag showing if weight at age input directly (1) or not (0)
+	flagLAdirect_id,    // flag showing whether length at age input directly (1) or not (0)
+	flagSLAdirect_id,   // flag showing if std dev of length at age input directly (1) or not (0)
+	flagWAdirect_id,     // flag showing if weight at age input directly (1) or not (0)
 
 	// recruitment parameters
 	RecDevStdev_id,    // std dev of historic rec devs
@@ -2204,6 +2200,7 @@ typedef enum {
 	RecDevMinYr_id,    // first year of rec devs
 	RecDevMaxYr_id,    // last year of rec devs
 	RecDevFlag_id,      // flag indicating whether historic rec devs read in (1) or not (0)
+	AutoCorRecDev_id,   // flag indicating whether rec devs auto-correlated (1) or not (0)
 	NumFisheries_id,
 
 	num_rbc_species_params_id
@@ -2385,6 +2382,10 @@ typedef struct {
 	int Nsims;	      /* Number of simulations */
 	int Tier_Max_Int;  /* Maximum number of iterations of downhill_simplex */
 	int nFuture;			 /* Number of future years for prejections in the assessments */
+	int HistYrMin;		/* Minimum historical year */
+	int HistYrMax;		/* Max historical year */
+	int OverallMaxAge;  /* Overall max age across all species */
+	double CPUElim;		/* Scalar on CPUEtarg to get CPUElim */
 
 	// Tier 3 rule parameters
 	double tier3RuleA;
@@ -2392,6 +2393,7 @@ typedef struct {
 	double tier3RuleC;
 	double tier3RuleD;
 	double tier3RuleE;
+	double tier3RuleF;
 
 	// SS3 assessment random number seeds
 	int Iseedz;   /* Seed for operating model selectivity */
@@ -2400,13 +2402,15 @@ typedef struct {
 	int SaveIseedx;   /* Save seeds at start of each sim in case want to reproduce for debugging */
 	int SaveIseedz;
 
-	double CPUEmult;
 	double num_avg_year;
 	double Tier1_cv;  /* CV to use on true depletion if not using SS */
 
 	int RetDirect;    /* =1 if retention at length read directly, else 0 - TODO: does this need to be a species level parameter? */
 
 	int DiscType;
+
+	int **Transition;  	     /* rec dev transition matrix for variable species like blue grenadier */
+	int *TransCol;    		 /* transition matrix column sums */
 
 } RBCstructure;
 
@@ -3443,9 +3447,9 @@ typedef struct {
 	int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
 
 	/** Rugosity related parameters */
-	int RugCover_Coefft;
-	int RugCover_Const;
-	int RugCover_Cap;
+	double RugCover_Coefft;
+	double RugCover_Const;
+	double RugCover_Cap;
 	double min_rugosity;
 	double max_rugosity;
 
@@ -3809,6 +3813,7 @@ typedef struct {
 	/* Parameters for tiered assessments - for catch-cost-risk analyses */
 	RBCstructure RBCestimation;
 	FILE *rbcFile;
+	TimeSeries *tsTACmult; /* TAC_mult forcing for each tier assessed species*/
 	/**/
 
 	double highgrade_thresh; /**< High grading catch composition threshold (if age class typically
@@ -4303,3 +4308,4 @@ void freeBMTracerInfo(MSEBoxModel *bm);
 
 void modelshutdown(MSEBoxModel *bm);
 int runNextTimeStep(MSEBoxModel *bm);
+

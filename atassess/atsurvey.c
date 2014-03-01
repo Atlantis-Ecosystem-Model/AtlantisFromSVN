@@ -1574,39 +1574,6 @@ void Length_Age_Key(MSEBoxModel *bm, int z, int i, int ni, double l, int c, int 
 	}
 }
 
-double Assess_Add_Error(int er_case, double true_val, double a, double v) {
-	double ans = 0.0, step1, step2, step3;
-
-	//return true_val;
-	//double rndnum = drandom(0.0, 1.0);
-
-	switch (er_case) {
-	case uniform_err: /* Uniform */
-		step1 = -a * true_val;
-		step2 = a * true_val;
-		ans = true_val + drandom(step1, step2);
-		break;
-	case normal_err: /* Normal */
-		step1 = drandom(0.0, 1.0);
-		step2 = drandom(0.0, 1.0);
-		step3 = sqrt(-2.0 * log(step1)) * cos(2.0 * 3.1415926 * step2);
-		ans = step3 * sqrt(v) + true_val * a;
-		break;
-	case lognorm_err: /* Lognormal - note - v/2 is the bias correction term
-	 needed when generating lognormal by exponentiating a standard normal */
-		step1 = drandom(0.0, 1.0);
-		step2 = drandom(0.0, 1.0);
-		step3 = sqrt(-2.0 * log(step1)) * cos(2.0 * 3.1415926 * step2);
-		ans = exp(step3 * sqrt(v) - v / 2.0) * (true_val * a);
-		break;
-	default:
-		quit("No such error case defined - how did it get here?\n");
-		break;
-	}
-
-	return (ans);
-}
-
 double Get_Length(double w, int sp) {
 	double ans, wgt, w_on_a, lt, bpow;
 
@@ -1694,3 +1661,37 @@ double Selectivity(MSEBoxModel *bm, double li, int i, double av, int err, FILE *
 
 	return (ans);
 }
+
+double Assess_Add_Error(int er_case, double true_val, double a, double v) {
+	double ans = 0.0, step1, step2, step3;
+
+	//return true_val;
+	//double rndnum = drandom(0.0, 1.0);
+
+	switch (er_case) {
+	case uniform_err: /* Uniform */
+		step1 = -a * true_val;
+		step2 = a * true_val;
+		ans = true_val + drandom(step1, step2);
+		break;
+	case normal_err: /* Normal */
+		step1 = drandom(0.0, 1.0);
+		step2 = drandom(0.0, 1.0);
+		step3 = sqrt(-2.0 * log(step1)) * cos(2.0 * 3.1415926 * step2);
+		ans = step3 * sqrt(v) + true_val * a;
+		break;
+	case lognorm_err: /* Lognormal - note - v/2 is the bias correction term
+	 needed when generating lognormal by exponentiating a standard normal */
+		step1 = drandom(0.0, 1.0);
+		step2 = drandom(0.0, 1.0);
+		step3 = sqrt(-2.0 * log(step1)) * cos(2.0 * 3.1415926 * step2);
+		ans = exp(step3 * sqrt(v) - v / 2.0) * (true_val * a);
+		break;
+	default:
+		quit("No such error case defined - how did it get here?\n");
+		break;
+	}
+
+	return (ans);
+}
+
