@@ -1251,10 +1251,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 					Get_Vertical_Distribution(bm, ij, sp, currentden, enviro_depend, day_part, -1, llogfp);
 
+					/*
 					if((bm->dayt > bm->checkstart) && (sp == bm->which_check)){
 						fprintf(llogfp,"Time: %e %s is doing get_vertical_distrib for box %d\n",
 								bm->dayt, FunctGroupArray[sp].groupCode, ij);
 					}
+					*/
 
 					/* Get final distributions per box and stock */
 					diff = bm->wcnz - bm->boxes[ij].nz;

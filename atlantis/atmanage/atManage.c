@@ -670,10 +670,12 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 
 					if (in_quota && (CumCatch > TAC)) {
 						bm->TAC_over[sp][fishery_id][0] = 1;
+						/*
 						if (bm->dayt > bm->checkstart)
 							fprintf(llogfp, "time: %e, Cumulative catch of %s (Cumcatch %e - totcum_t: %e totcumdis_t %e) is over TAC (%e) for fishery %s\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, CumCatch, totCumCatch * bm->X_CN * mg_2_tonne, bm->TotCumDiscards[sp][fishery_id]
 											* bm->X_CN * mg_2_tonne, TAC, FisheryArray[fishery_id].fisheryCode);
+						*/
 						taccount++;
 					}
 				}

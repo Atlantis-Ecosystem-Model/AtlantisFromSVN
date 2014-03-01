@@ -939,7 +939,6 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case flagfish_id:
 				case access_thru_wc_id:
 				case tier_id:
-				case tiertype_id:
 				case regionalSP_id:
 				case basketSP_id:
 				case basket_size_id:
@@ -2048,7 +2047,63 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				printf("varStr = %s\n",varStr);
 				/* Get the speciesName. */
 				switch (paramID) {
+				case DiscType_id:
+				case Growthage_L1_id:
+				case Growthage_L2_id:
+				case MinCatch_id:
+				case Maturity_Inflect_id:
+				case Maturity_Slope_id:
+				case tiertype_id:
+				case T1_steep_phase_id:
+				case Tier3_Fcalc_id:
+				case Tier3_time_id:
+				case Tier3_maxage_id:
+				case Tier3_M_id:
+				case Tier3_S25_id:
+				case Tier3_S50_id:
+				case Tier3_F_id:
+				case Tier3_h_id:
+				case Tier3_matlen_id:
+				case Tier3_maxF_id:
+				case Tier4_avtime_id:
+				case Tier4_CPUEyrmin_id:
+				case Tier4_CPUEyrmax_id:
+				case Tier4_m_id:
+				case Tier4_alpha_id:
+				case Tier4_Cmaxmult_id:
+				case Tier5_length_id:
+				case Tier5_S50_id:
+				case Tier5_cv_id:
+				case Tier5_flt_id:
+				case Tier5_reg_id:
+				case Tier5_p_id:
+				case PostRule_id:
+				case CPUEmult_id:
+				case MaxChange_id:
 				case MG_offset_id:
+				case Regime_shift_assess_id:
+				case RecDevBack_id:
+				case Hsteep_id:
+				case Agesel_Pattern_id:
+				case AssessFreq_id:
+				case CCsel_years_id:
+				case Nsex_samp_id:
+				case MaxAge_id:
+				case Nyfuture_id:
+				case Nlen_id:
+				case Lbin_id:
+				case flagLAdirect_id:
+				case flagSLAdirect_id:
+				case flagWAdirect_id:
+				case SigmaR1_id:
+				case SigmaR2_id:
+				case SigmaR_future_id:
+				case PSigmaR1_id:
+				case Regime_year_id:
+				case RecDevMinYr_id:
+				case RecDevMaxYr_id:
+				case RecDevFlag_id:
+				case AutoCorRecDev_id:
 					speciesStr = varStr + strlen(RBCParamStrings[paramID]);
 					break;
 				default:

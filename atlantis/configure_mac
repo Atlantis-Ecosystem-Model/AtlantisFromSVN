@@ -1,4 +1,4 @@
-./configure \
+./configure --enable-ss3link \
 CC='gcc-mp-4.6' \
 CFLAGS='-I/usr/local/x64/include -I/usr/local/include/libxml2' \
 CXXFLAGS='-I/usr/local/x64/include -I/usr/local/include/libxml2' \

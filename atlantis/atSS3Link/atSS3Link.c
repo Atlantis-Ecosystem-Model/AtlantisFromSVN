@@ -25,8 +25,7 @@
 
 int SS3Link_Init(MSEBoxModel *bm){
 
-	SS3_Test_Init(bm);
-
+	//SS3_Test_Init(bm);
 
 	/* Not sure about this - really shouldn't be generating data the same as Sally was. */
 	SS3_Find_Hist_Data(bm);
