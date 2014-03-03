@@ -47,12 +47,6 @@
  *
  */
 
-
-#ifndef _WIN32
-	#define	UINT		unsigned int
-	#define BOOL  UINT
-#endif
-
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>

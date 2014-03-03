@@ -59,7 +59,7 @@ void WriteResults(MSEBoxModel *bm, int species, int region, int sim, int year, F
 void YPR(MSEBoxModel *bm, int species, double fval, double natM, double *spbpr, double *wt, double *mat, double *sel, FILE *llogfp);
 
 void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp);  // TODO replace this
-void downhill_simplex(MSEBoxModel *bm, int funkflag, int species, double **simplex, double *func, int npar, double ftol, int iter, BOOL *ok, FILE *llogfp, double *xpar);
+void downhill_simplex(MSEBoxModel *bm, int funkflag, int species, double **simplex, double *func, int npar, double ftol, int iter, int *ok, FILE *llogfp, double *xpar);
 
 double getSlope(double *x, double *y, int n, FILE *llogfp);
 double TierThree_trueF(MSEBoxModel *bm, int species, int year, double agesel95, FILE *llogfp);
@@ -904,7 +904,7 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 	double Tier3_S95 = bm->RBCestimation.RBCspeciesParam[species][Tier3_S95_id];
 	double Nsexes = (double)(bm->K_num_sexes);
 	int CCsel_years = bm->RBCestimation.RBCspeciesParam[species][CCsel_years_id];
-	BOOL ok;
+	int ok;
 	int do_debug = 0;
 
 	if((bm->debug == debug_ss3) && (bm->which_check == species))
@@ -1667,7 +1667,7 @@ void TierFive_SP(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid
 {
 	int i, j, npar, iy, sumregion, minyr, nf;
 	int iter = bm->RBCestimation.Tier_Max_Int;
-	BOOL ok;
+	int ok;
 	double **xunit;
 	double **simplex;
 	double *xpar;
@@ -2163,7 +2163,7 @@ void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 // Place holder for routine I think Sally has code for
 //******************************************************************************
 void downhill_simplex(MSEBoxModel *bm, int funkflag, int species, double **simplex, double *func, int npar,
-		double ftol, int iter, BOOL *ok, FILE *llogfp, double *xpar) {
+		double ftol, int iter, int *ok, FILE *llogfp, double *xpar) {
 
 	int Ilow = 0;
 	int nfunk = 0;

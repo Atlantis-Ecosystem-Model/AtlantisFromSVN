@@ -104,6 +104,9 @@
 				RelativePath=".\atassessParamIO.c">
 			</File>
 			<File
+				RelativePath=".\atAssessTierSetup.c">
+			</File>
+			<File
 				RelativePath=".\atattribute.c">
 			</File>
 			<File

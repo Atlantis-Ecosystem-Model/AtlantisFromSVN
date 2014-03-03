@@ -120,6 +120,9 @@
 			<File
 				RelativePath=".\atManageSetup.c">
 			</File>
+			<File
+				RelativePath=".\atManageTier.c">
+			</File>
 		</Filter>
 		<Filter
 			Name="Header Files"
