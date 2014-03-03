@@ -152,3 +152,6 @@ int *Util_ReAlloc_1D_Int(int newdim, int olddim, int *oldarray, long double valu
 int **Util_ReAlloc_2D_Int(int newdim1, int olddim1, int newdim2, int olddim2, int **oldarray, long double value);
 
 
+/* Utility functions */
+void Util_GenMnorm(double *vec, double *means, int *iseed, int np, double **tt, double *sg);
+double Util_xnorm(double mean, double sigg, int *iiseed);
