@@ -30,7 +30,6 @@ Tier 	Description																		Coded
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include <atSS3Util.h>
 #include "atManage.h"
 #include "atHarvestLib.h"
 #include <time.h>
@@ -613,7 +612,7 @@ void TierOnePerfect(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 
 	depletion = bm->RBCestimation.RBCspeciesArray[species].SpawnBio[1][1][year+2] / sb0;
 	sigma = sqrt(log(1.0 + bm->RBCestimation.Tier1_cv * bm->RBCestimation.Tier1_cv));
-	norm = xnorm(0, sigma, &bm->RBCestimation.Iseedy);
+	norm = Util_xnorm(0, sigma, &bm->RBCestimation.Iseedy);
 	depgen = depletion * exp(norm - 0.5 * sigma * sigma);
 
 	// calculate F20, F40 and F48

@@ -13,9 +13,10 @@
 #include <math.h>
 #include <string.h>
 #include <sjwlib.h>
-#include <atSS3Util.h>
 #include "atsample.h"
 #include <convertXML.h>
+
+static double Assess_errfun (double xlim);
 
 /**
  * Allocate the Tier assessment data structures.
@@ -654,7 +655,7 @@ void getNewDev(MSEBoxModel *bm, int species, int from, double *newdev, double *m
 
 	// generate rec devs until get one the required size
 	do {
-		GenMnorm(newdev, means, &bm->RBCestimation.Iseedz, bm->K_num_reg, tt, sg);
+		Util_GenMnorm(newdev, means, &bm->RBCestimation.Iseedz, bm->K_num_reg, tt, sg);
 		// determine what rec dev is in relation to stdev
 		if (newdev[0] >= bm->RBCestimation.RBCspeciesParam[species][RecDevStdev_id]) rd = 1;                      // > 1 stdev
 		else if (newdev[0] < bm->RBCestimation.RBCspeciesParam[species][RecDevStdev_id] && (newdev[0] >= 0)) rd = 2; // between and 0 and 1 srdev
@@ -732,7 +733,7 @@ void SetUpRecDevs(MSEBoxModel *bm, int species, int yr1, int yr2)
 			// generate next rec dev according to observed past probs
 			getNewDev(bm, species, from, devs, means, tt, sg);
 		} else
-			GenMnorm(devs, means, &bm->RBCestimation.Iseedz, bm->K_num_reg, tt, sg);
+			Util_GenMnorm(devs, means, &bm->RBCestimation.Iseedz, bm->K_num_reg, tt, sg);
 
 
 		for (ireg = 0; ireg < bm->K_num_reg; ireg++){
@@ -837,4 +838,29 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 	}
 
 	return 0;
+}
+
+/******************************************************************************
+ *
+ *  Name: errfun
+ *  Description: calculate integration of normal dsn from xlim to negative infinity
+ *                derived from  Numerical Recipes sec 6.2
+ *                (complementary err fn converted to normal)
+ *                got this version from Robin
+ *
+ ******************************************************************************/
+static double Assess_errfun (double xlim){
+    double dxval, dzval, dt, dans, i_ans;
+
+    dxval = xlim / sqrt(2.0);
+    dzval = sqrt(dxval * dxval);
+    dt = 1.0/(1.0 + 0.5 * dzval);
+    dans = dt * exp(-dzval * dzval - 1.26551223 + dt * (1.00002368 + dt *
+           (0.37409196 + dt * (0.09678418 + dt * (-0.18628806 + dt *
+           (0.27886807 + dt * (-1.13520398 + dt * (1.48851587 + dt *
+           (-0.82215223 + dt * 0.17087277)))))))));
+    if (dxval < 0) dans = 2.0 - dans;
+    i_ans = 1 - 0.5 * dans;
+
+	return i_ans;
 }

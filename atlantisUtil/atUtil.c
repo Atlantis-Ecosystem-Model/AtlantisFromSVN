@@ -877,3 +877,67 @@ int Util_ncopen(const char *destFolder, const char* name ,int mode){
 	return fp;
 }
 
+//  mean is mean of normal dsn and sigg is std devn
+//
+//  Calls :   ran1  (which is in cplib library)
+//  Called by:
+//  Created: translated from Gavin's Fortran by Sally 10/10/2007
+//
+// ******************************************************************************
+
+double Util_xnorm(double mean, double sigg, int *iiseed)
+{
+	double z1,z2,xn;
+
+// ignore zero calls
+	if (sigg==0.0) return 0.0;
+
+	z1 = ran3(iiseed);
+	z2 = ran3(iiseed);
+
+	xn = sin(6.283185*z1) * sqrt(-2.0*log(z2)) * sigg + mean;
+
+	return xn;
+
+}
+
+/******************************************************************************
+ *
+ *  Name: GenMnorm
+ *  Description: generate from a multivariate normal
+ *  Parameters :
+ *      vec is the answer
+ *      means is the vector of means
+ *      np is number of parameters (array dimensions)
+ *      tt is np x np correlation matrix
+ *      sg is 1 x np vector - standard deviation of random walk
+ *
+ *  Calls :    xnorm
+ *  Created:  translated from Gavin's Fortran by Sally 10/10/07
+ *
+ ******************************************************************************/
+void Util_GenMnorm(double *vec, double *means, int *iseed, int np, double **tt, double *sg){
+	double *aa;
+	double x,sigs;
+	int i,j;
+
+	// initial errors to zero
+	aa = Util_Alloc_Init_1D_Double(np, 0.0);
+
+	// generate the multivariate normal - sg is the same for all lengths
+	for (i=0; i < np; i++){
+		sigs = sg[i];
+		x = Util_xnorm(0.0, sigs, iseed);
+		for (j=0; j < np; j++)
+			aa[j] += x * tt[j][i];    // shouldn't this be sqrt(tt(j,i))?? NO correlation, not var-covar
+	}
+
+	// complete the generation
+	for (i=0; i < np; i++)
+		vec[i] = means[i] + aa[i];
+
+	// clean-up
+	free1d(aa);
+
+	return;
+}
