@@ -43,10 +43,6 @@
  *				Also removed the temp arrays that are used in param loading.
  */
 
-#ifndef _WIN32
-	#define	UINT		unsigned int
-	#define BOOL  UINT
-#endif
 
 /******************************************************************
 Modelling variables for control of processes within the model
