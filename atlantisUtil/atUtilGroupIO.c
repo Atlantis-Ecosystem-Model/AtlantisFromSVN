@@ -328,6 +328,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "OverWinters",
 					&FunctGroupArray[groupIndex].isOverWinter);
 
+			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isCultured",
+					&FunctGroupArray[groupIndex].isCultured);
+
 			// Check the lines
 			/* Is producer */
 			FunctGroupArray[groupIndex].isProducer = FALSE;
@@ -385,6 +388,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	if (CarrionIndex == -1)
 		quit("ERROR: There must be one Carrion group in your functional group input file.");
 
+	// While we're here we need to intiialise the aquaculture feed slot, just in case its needed
+	AquacultFeedIndex = bm->K_num_tot_sp;
 
 	bm->containsMammals = FALSE;
 	bm->containsBirds = FALSE;
@@ -616,6 +621,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].distrib_OVERWINTER = Util_Alloc_Init_2D_Double(2, bm->wcnz, 0.0);
 			bm->flagOverwinter = 1;
 		}
+
+		if(FunctGroupArray[i].isCultured)
+			bm->flag_aquacult_on = 1;
 
 		/* Allocate memory to store amount of this  group caught and discarded by each fishery */
 		FunctGroupArray[i].CaughtByFisheryTracers = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0);

@@ -2464,6 +2464,14 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, rugFeedScalar_id, "Rugosity feeding scalar", "", XML_TYPE_FLOAT, "0.0 - 1.0");
 	}
 
+	/* Aquaculture related */
+	if(bm->flag_aquacult_on){
+		childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Aquaculture_Feeding",
+				"Feed rates for aquaculture species", "", "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, aquacult_feed_id, "Feed rates for aquaculture", "proportion of body weight", XML_TYPE_FLOAT, "0.0 - 1.0");
+	}
+
+
 	//Availability of bacteria being cleaned from ingested detritus
 	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Bacteria_availability",
 			"Availability of bacteria being cleaned from ingested detritus", "", "");

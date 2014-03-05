@@ -191,6 +191,7 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	double calcif_ref_baseline = FunctGroupArray[guild].speciesParams[calcifRefBaseline_id];
 	double prop_feeding = 1.0;
 	double calcification_scalar = 1.0;
+	double sp_GrazeFeed = 0.0;
 
 	char code[100];
 	int habitat;
@@ -224,8 +225,14 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 
 	FunctGroupArray[guild].GrazeLive[cohort] += SPgrazePB + SPgrazeBB;
 
+	/* Handle grazing of aquaculture feed - unlikely to be an aquaculture species, but just in case */
+	if(FunctGroupArray[guild].isCultured)
+		sp_GrazeFeed = spGRAZEinfo[AquacultFeedIndex][0][wc_id];
+	else
+		sp_GrazeFeed = 0.0;
+
 	/* Do detritus production */
-	SPprodnDET = FunctGroupArray[guild].GrazeLive[cohort] * (1.0 - E_SP) * FDG_SP + SPgrazeDR * (1.0 - EDR_SP) * FDGDR_SP
+	SPprodnDET = (FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) * (1.0 - E_SP) * FDG_SP + SPgrazeDR * (1.0 - EDR_SP) * FDGDR_SP
 			+ SPgrazeDL * (1.0 - EDL_SP) * FDGDL_SP;
 
  	/* Return the final growth, waste etc values */
@@ -256,15 +263,15 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	if(smother_effect > 1.0)
 		smother_effect = 1.0;
 
-	FunctGroupArray[guild].grazing[cohort] = FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL;
-	FunctGroupArray[guild].growth[cohort] += (((E_SP * FunctGroupArray[guild].GrazeLive[cohort] + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL)
+	FunctGroupArray[guild].grazing[cohort] = FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL + sp_GrazeFeed;
+	FunctGroupArray[guild].growth[cohort] += (((E_SP * (FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL)
 			* prop_feeding * calcification_scalar * smother_effect) * smLayerThick);  // epibenthos need to set back to m-2
 
 		/**
 	 Ammonia and detritus production by the host - other than by mortality (which is dealt with under the symbiont's growth so its available for remineralisation).
 	 **/
 
-	FunctGroupArray[guild].releaseNH[cohort] += FunctGroupArray[guild].GrazeLive[cohort] * (1.0 - E_SP) * (1.0 - FDG_SP)
+	FunctGroupArray[guild].releaseNH[cohort] += (FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) * (1.0 - E_SP) * (1.0 - FDG_SP)
 			+ SPgrazeDR * (1.0 - EDR_SP) * (1.0 - FDGDR_SP) + SPgrazeDL * (1.0 - EDL_SP) * (1.0 - FDGDL_SP);
 
 	FunctGroupArray[guild].prodnDL[cohort] += SPprodnDET * FDL_SP;

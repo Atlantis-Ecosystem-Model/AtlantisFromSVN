@@ -105,6 +105,7 @@ typedef struct {
 	int isDetritusEater;				/**< true if the group eats DR or DL */
     int isSiliconDependant;             /**< If True then silicon is traced for this group */
     int isOverWinter;					/**< True if the group overwinters or encysts */
+    int isCultured;						/**< True if the group is an aquaculture species */
 
     double secondNutrient;
     int    secondNutrientTracerIndex;

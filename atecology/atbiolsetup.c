@@ -2256,10 +2256,10 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	CATCHEATINGinfo = (double **) alloc2d(ncohorts * ngenetypes, bm->K_num_tot_sp);
 	CATCHGRAZEinfo = (double **) alloc2d(ncohorts * ngenetypes, bm->K_num_tot_sp);
 	DIET_check = Util_Alloc_Init_3D_Int(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
-	EATINGinfo = (double ***) alloc3d(3, ncohorts * ngenetypes, bm->K_num_tot_sp);
+	EATINGinfo = (double ***) alloc3d(3, ncohorts * ngenetypes, bm->K_num_tot_sp + 1);  // The +1 is the slot for aquaculture feed
 
-	FEEDinfo = (double ***) alloc3d(3, ncohorts * ngenetypes, bm->K_num_tot_sp);
-	GRAZEinfo = (double ***) alloc3d(3, ncohorts * ngenetypes, bm->K_num_tot_sp);
+	FEEDinfo = (double ***) alloc3d(3, ncohorts * ngenetypes, bm->K_num_tot_sp + 1);  // The +1 is the slot for aquaculture feed
+	GRAZEinfo = (double ***) alloc3d(3, ncohorts * ngenetypes, bm->K_num_tot_sp + 1);  // The +1 is the slot for aquaculture feed
 
 	init_stock_struct_prop = Util_Alloc_Init_3D_Double(nstock, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 

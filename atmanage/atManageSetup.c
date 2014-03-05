@@ -308,9 +308,6 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	printf("Initialise management\n");
 
-
-//  Tier_Assessment_Setup(bm);
-//	SS3Link_Init(bm);
 //	WriteSSFiles(bm, 2, 2008, bm->logFile);
 
 

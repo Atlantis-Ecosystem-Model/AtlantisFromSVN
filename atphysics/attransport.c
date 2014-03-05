@@ -198,6 +198,12 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 						int bb = bm->hd.b[b][k][d];
 						int kk = bm->hd.k[b][k][d];
 						/* FIX - maybe should check bb and kk for validity here */
+						if ((bb < 0) || (kk < 0)) {
+							quit("You have an exchange_amt of %e coming from cell box %d layer %d, destination entry %d, but you have destination box of %d and layer %d, which isn't valid\n",
+									bm->hd.exch[b][k][d], b, k, d, bb, kk);
+
+						}
+
 						/* Exchange volume */
 						if ((bp->edge_type == 3) && (bm->hd.exch[b][k][d] < 0)) {
 							/* If negative base on the cell its leaving from if flow fields not symmetrical */

@@ -291,6 +291,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KUP_coefft_id], "%s", "KUP_coefft_");
 	sprintf(paramStrings[KLP_id], "%s", "KLP_");
 	sprintf(paramStrings[KLP_coefft_id], "%s", "KLP_coefft_");
+	sprintf(paramStrings[aquacult_feed_id], "%s", "_aquacult_feed");
+
 	sprintf(paramStrings[KDEP_id], "%s", "KDEP_");
 	sprintf(paramStrings[KWSR_id], "%s", "KWSR_");
 	sprintf(paramStrings[KWRR_id], "%s", "KWRR_");
@@ -474,7 +476,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[basket_size_id], "%s", "basket_size");
 	sprintf(paramStrings[coType_id], "%s", "coType_");
 	sprintf(paramStrings[tac_resetperiod_id], "%s", "tac_resetperiod");
-
+	sprintf(paramStrings[aquacult_age_harvest_id], "%s", "_age_harvest");
 
 	bm->SP_FISHERYprmsName = (char **) c_alloc2d(50, tot_sp_specif_fishing_prms);
 	sprintf(bm->SP_FISHERYprmsName[sel_id], "%s", "sel_");

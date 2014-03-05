@@ -8,11 +8,15 @@
 #ifndef ATSS3LINKLIB_H_
 #define ATSS3LINKLIB_H_
 
-int SS3Link_Init(MSEBoxModel *bm);
+int SS3Link_Init(MSEBoxModel *bm, int species);
+
 void SS3Link_Free(MSEBoxModel *bm);
 //void Start_SS3_Link(MSEBoxModel *bm, char *inputFileName);
+
 void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 
-
+void FindWhichData(MSEBoxModel *bm, int groupIndex, int yearIndex);
+void GenData(MSEBoxModel *bm, int groupIndex, int yearIndex);
+void HistProj(MSEBoxModel *bm, int groupIndex);
 
 #endif /* ATSS3LINKLIB_H_ */

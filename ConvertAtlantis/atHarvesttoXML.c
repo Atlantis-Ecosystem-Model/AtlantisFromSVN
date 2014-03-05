@@ -233,13 +233,7 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 	Create_Species_ParamXML(bm, fileName, fp,  groupingNode, flagfish_id,
 			"Fisheries targeting options - If true then the group is fished.", "", XML_TYPE_BOOLEAN,"");
 
-	node
-			= Create_Harvest_Fishery_Group_ParamXML(
-					bm,
-					fp,
-					fileName,
-					groupingNode,
-					flaghabitat_id,
+	node = Create_Harvest_Fishery_Group_ParamXML( bm, fp, fileName, groupingNode, flaghabitat_id,
 					"Fisheries habitat related - the vectors indicate which habitat patchiness equation to use when applying fishing mortality related mortality. 0=standard % overlap, 1=Ellis and Pantus based subgrid scale model",
 					"", XML_TYPE_LOOKUP);
 	lookupNode = Util_XML_Create_Lookup_Node(node);
@@ -248,14 +242,7 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 
 	Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, flagdempelfishery_id,
 			"This sets the flag for each group and fishery to show whether it is benthic or pelagic. 0 = pelagic, 1 = demersal", "", XML_TYPE_BOOLEAN,"");
-	node
-			= Create_Fishery_ParamXML(
-					bm,
-					fp,
-					fileName,
-					groupingNode,
-					flageffortmodel_id,
-
+	node = Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, flageffortmodel_id,
 					"Flag indicating effort dynamics model to use. \n0=Constant fishing pressure per quarter per cell (evenly distributed across cells), \n1=Constant fishing pressure per quarter per cell (adjusted by relative area of the cell), \n2=Constant effort with spatial distribution based on location of previous day's cpue, \n3=Prescribed spatial effort matrices, \n4=Effort based on cpue of previous day, \n5=full fleet dynamics model using ports, \n6=human population-based recreational fishing,\n 7=alternative full fleet dynamics model using ports, \n8=alternative fleet model but weighted by prescribed effort matrices, \n9=ideal distribution of effort (perfect knowledge of biomass distribution), \n10=dynamic cpue based effort distribution, \n11=read effort timeseries, \n12=recreational economic model, \n13=dynamic economic commercial fleet model",
 					"", XML_TYPE_LOOKUP, "0");
 
@@ -282,13 +269,7 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 			"Flag indicating whether fisheries will do exploratory fishing to expand their grounds (0=no, 1=yes)", "", XML_TYPE_BOOLEAN,"0");
 	Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, flagdropEFF_id,
 			"Flag indicating whether total effort can drop dynamically (without management) as stocks are depleted.(0=no, 1=yes)", "", XML_TYPE_BOOLEAN,"0");
-	node
-			= Create_Fishery_ParamXML(
-					bm,
-					fp,
-					fileName,
-					groupingNode,
-					selcurve_id,
+	node = Create_Fishery_ParamXML( bm, fp, fileName, groupingNode, selcurve_id,
 					"Flag indicating what form of selectivity a fishery starts with (this can change through time if the appropriate changeSEL is set to 1 below). \n0=groups specific constant, \n1=cohort specific constant for each group, \n2=size based logistic curve, \n3=size based normal curve, \n4=size based lognormal curve, \n5=size based gamma curve, \n6=knife edged",
 					"", XML_TYPE_BOOLEAN,"0");
 	lookupNode = Util_XML_Create_Lookup_Node(node);
@@ -300,13 +281,7 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "5", "Size based gamma curve");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "6", "Knife edged");
 
-	node
-			= Create_Harvest_Fishery_Group_ParamXML(
-					bm,
-					fp,
-					fileName,
-					groupingNode,
-					flagdiscard_id,
+	node = Create_Harvest_Fishery_Group_ParamXML( bm, fp, fileName, groupingNode, flagdiscard_id,
 					"Flag indicating which discarding formulation is used. \n0=constant %, \n1=constant % per cohort, \n2=size based, \n3=loaded from timeseries file, \n4 = conditional on catch of other species.",
 					"", XML_TYPE_LOOKUPARRAY);
 	lookupNode = Util_XML_Create_Lookup_Node(node);
@@ -323,12 +298,7 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Fixed proportion escape");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "size based");
 
-	Create_Species_ParamXML(
-			bm,
-			fileName,
-			fp,
-			groupingNode,
-			access_thru_wc_id,
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, access_thru_wc_id,
 			"Access identifier - whether a species can be accessed throughout the water column regardless of respective vertical distributions of fishery and group (1=yes, 0=no) ",
 			"", XML_TYPE_BOOLEAN,"0");
 
@@ -344,6 +314,15 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 
 }
 
+void AquacultFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+
+	xmlNodePtr groupingNode;
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Aquaculture_Values", "Aquaculture Parameter Values", "", "");
+
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, aquacult_age_harvest_id, "Age of first harvest for aquaculture group", "", XML_TYPE_INTEGER,"0");
+}
+
+
 //Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, flagimposecatch_id, "GroupImposeCatch", "^flagimposecatch_", "", "");
 
 void FisheryCatchTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -351,12 +330,7 @@ void FisheryCatchTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	xmlNodePtr groupingNode, node, lookupNode;
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Catch_Time", "Catch Time", "", "");
 
-	node
-			= Util_XML_Parse_Create_Node(
-					fp,
-					fileName,
-					groupingNode,
-					"flagimposeglobal",
+	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagimposeglobal",
 					"Fisheries catch time series used. This flag indicates whether generally there is:\n 0 = no imposed catch,\n 1 = imposed catch matches global biomass distribution,\n 2 = imposed catch is spatially explicit,\n 3 = imposed catch is spatially explicit but will 'steal' from the stock if can't fill local catch,\n 4 = imposed catch is spatially explicit but will from adjacent cells only if cant'y fill local catch time series",
 					"", XML_TYPE_LOOKUP, "0");
 	lookupNode = Util_XML_Create_Lookup_Node(node);
@@ -367,13 +341,7 @@ void FisheryCatchTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "4",
 			"Imposed catch is spatially explicit but will from adjacent cells only if cant'y fill local catch time series");
 
-	node
-			= Create_Harvest_Fishery_Group_ParamXML(
-					bm,
-					fp,
-					fileName,
-					groupingNode,
-					flagimposecatch_id,
+	node = Create_Harvest_Fishery_Group_ParamXML( bm, fp, fileName, groupingNode, flagimposecatch_id,
 					"Fisheries catch time series used - the vectors indicate which of the 5 options listed above \n(no imposed catch, global, spatially explicit, stock associated or adjacent cells) is \nused for each fishery for each group",
 					"", XML_TYPE_LOOKUPARRAY);
 	lookupNode = Util_XML_Create_Lookup_Node(node);
@@ -832,6 +800,9 @@ void Convert_Harvest_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileNam
 	FishingGearXML(bm, fp, fileName, doc, rootnode);
 	//SpatialManagementXML(bm, fp, fileName, doc, rootnode);
 	FisheryChangeXML(bm, fp, fileName, doc, rootnode);
+
+	if(bm->flag_aquacult_on)
+		AquacultFlagXML(bm, fp, fileName, doc, rootnode);
 
 	/* Save to the output file */
 	xmlSaveFormatFile(outputFileName, doc, 1);
