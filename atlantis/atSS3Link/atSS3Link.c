@@ -23,12 +23,13 @@
 #endif
 #include <atSS3LinkPrivate.h>
 
-int SS3Link_Init(MSEBoxModel *bm){
+int SS3Link_Init(MSEBoxModel *bm, int species){
 
 	//SS3_Test_Init(bm);
 
-	/* Not sure about this - really shouldn't be generating data the same as Sally was. */
-	SS3_Find_Hist_Data(bm);
+	/*  This is to generate historical data before the run begins */
+	SS3_Find_Hist_Data(bm, species);
+
 	return 0;
 }
 void SS3Link_Free(MSEBoxModel *bm){

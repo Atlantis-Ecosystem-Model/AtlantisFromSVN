@@ -109,7 +109,8 @@ typedef enum {
 	SP_PREDATOR_OR_BACT = 33,  /* All consumer groups plus bacteria */
 	SP_SG = 34,
 	SP_CORAL = 35,
-	SP_TIER_ASSESSMENT = 36
+	SP_TIER_ASSESSMENT = 36,
+	SP_CULTURED = 37
 } ATL_SPECIES_PARAM_TYPES;
 
 

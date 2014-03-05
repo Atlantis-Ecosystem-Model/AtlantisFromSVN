@@ -473,6 +473,28 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 }
 
 /**
+ * \brief Aquaculture feed
+ *
+ * Calculate the amount of aquaculture feed available - is based on beinf fed a proportion of own body mass per day
+ *
+ */
+void Get_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_Biomass, int flagcase, double KL_sp, long double *living_prey,
+		long double *living_prey_sq, double *denom_step) {
+
+	EATINGinfo[AquacultFeedIndex][0][wc_id] = FunctGroupArray[sp_id].speciesParams[aquacult_feed_id] * sp_Biomass;
+	*living_prey += EATINGinfo[AquacultFeedIndex][0][wc_id];
+	*living_prey_sq += EATINGinfo[AquacultFeedIndex][0][wc_id] * EATINGinfo[AquacultFeedIndex][0][wc_id];
+
+	if(flagcase == eat_minmax){
+		FEEDinfo[AquacultFeedIndex][0][wc_id] += EATINGinfo[AquacultFeedIndex][0][wc_id] * Util_Mich_Ment(EATINGinfo[AquacultFeedIndex][0][wc_id], KL_sp);
+		*denom_step += FEEDinfo[AquacultFeedIndex][0][wc_id];
+	}
+
+	return;
+
+}
+
+/**
  * \brief Consumption
  *
  * Calculate the amount of a prey eaten. The values calculated have the units
@@ -482,7 +504,7 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
  */
 void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, double sp, double C_sp, double mum_sp, double KL_sp, double KU_sp, double vl_sp,
 		double ht_sp, double E1_sp, double E2_sp, double EDL_sp, double EDR_sp, int sp_feed_while_spawn, int sp_spawn_now, double chrt_mat,
-		double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo) {
+		double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double sp_Biomass) {  // sp_Biomass is only used for aquaculture, sp is used for everything else
 	double ** totcatch;
 	int preyID, max_hab;
 	int i = 0, kij = 0, fleet = 0;
@@ -496,6 +518,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	int zero_out = 0;
 	int catcheater = (int) (FunctGroupArray[sp_id].speciesParams[catcheater_id]);
 	double denom_step = 0.0;
+	double scalar = 1.0;
 
 	totcatch = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 
@@ -585,6 +608,10 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		}
 	}
 
+	if(FunctGroupArray[sp_id].isCultured) {
+		Get_Aquacult_Feed(bm, llogfp, sp_id, sp_Biomass, flagcase, KL_sp, &living_prey, &living_prey_sq, &denom_step);
+	}
+
 
 	if(zero_out){
 		FunctGroupArray[sp_id].CLEAR[cohort] = 0.0;
@@ -608,6 +635,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			} else {
 				pHscalar = 1.0;
 			}
+			scalar = pHscalar;
+
 			max_hab = epi_id;
 			if(FunctGroupArray[i].isVertebrate == TRUE)
 				max_hab = wc_id;
@@ -658,6 +687,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 							spGRAZEinfo[i][kij][habitat] = EATINGinfo[i][kij][habitat] * CLEAR * pHscalar / tot_prey;
 						}
 						spCATCHGRAZEinfo[i][kij] = CATCHEATINGinfo[i][kij] * CLEAR * pHscalar / tot_prey;
+						scalar = pHscalar / tot_prey;
 
 					} else {
 						CLEAR = C_sp * sp;
@@ -734,6 +764,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 					spCATCHGRAZEinfo[i][kij] = CATCHEATINGinfo[i][kij] * CLEAR * pHscalar / tot_prey;
 
 					FunctGroupArray[sp_id].CLEAR[cohort] = CLEAR;
+					scalar = pHscalar / tot_prey;
 					break;
 				case eat_ratio_dependent:
 					quit("Ask Beth to finish coding this\n");
@@ -834,6 +865,12 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 	FunctGroupArray[sp_id].GrazeLive[cohort] = graze_live;
 
+	// Handle consumption of aquaculture feed
+	if(FunctGroupArray[sp_id].isCultured)
+		Do_Aquacult_Feed(bm, llogfp, sp_id, flagcase, CLEAR, mum_sp, scalar, spGRAZEinfo);
+	else
+		spGRAZEinfo[AquacultFeedIndex][0][wc_id] = 0.0;
+
 	if (((bm->debug == debug_biology_process) && (bm->which_check == sp_id) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
 		fprintf(llogfp,
 				"Eat outcomes: sp_id = %s:%d, tot_prey = %.20Le, living_prey = %.20Le, plant_prey = %.20Le, labdet = %.20Le, refdet = %.20Le, GrazeLive = %.20Le, CLEAR = %.20e\n",
@@ -844,6 +881,35 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	return;
 
 }
+
+/**
+ * \brief Apply the aquaculture feeding
+ */
+void Do_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, int flagcase, double CLEAR, double mum_sp, double scalar, double ***spGRAZEinfo) {
+	switch (flagcase) {
+	case eat_holling2:
+	case eat_holling1:
+	case eat_holling3size:
+		spGRAZEinfo[AquacultFeedIndex][0][wc_id] = EATINGinfo[AquacultFeedIndex][0][wc_id] * CLEAR * scalar;
+		break;
+	case eat_holling3:
+		spGRAZEinfo[AquacultFeedIndex][0][wc_id] = EATINGinfo[AquacultFeedIndex][0][wc_id] * EATINGinfo[AquacultFeedIndex][0][wc_id] * CLEAR * scalar;
+		break;
+	case eat_ecosim: /* Not used at present */
+	case eat_ratio_dependent:
+		break;
+	case eat_minmax:
+		spGRAZEinfo[AquacultFeedIndex][0][wc_id] = EATINGinfo[AquacultFeedIndex][0][wc_id] * CLEAR * mum_sp * FEEDinfo[AquacultFeedIndex][0][wc_id] * scalar;
+		break;
+	default:
+		quit("No such pred_case defined (%d) - value must be between 0 and 5 currently\n", flagcase);
+		break;
+
+	}
+
+	return;
+}
+
 
 /**
  *	\brief Invertebrate metabolic, consumption and waste processes
@@ -864,6 +930,7 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	double cyst_growth = 0.0;
 	double cyst_transfer = 0.0;
 	double dummy = MAXDOUBLE;
+	double sp_GrazeFeed = 0.0;
 
 	char code[100];
 	int habitat;
@@ -898,6 +965,12 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 
 	FunctGroupArray[guild].GrazeLive[cohort] += SPgrazePB + SPgrazeBB;
 
+	/* Handle grazing of aquaculture feed */
+	if(FunctGroupArray[guild].isCultured)
+		sp_GrazeFeed = GRAZEinfo[AquacultFeedIndex][0][wc_id];
+	else
+		sp_GrazeFeed = 0.0;
+
 	/* Check whether overwintering or not */
 	FunctGroupArray[guild].speciesParams[overwintering_id] = Check_OverWintering(bm, llogfp, guild);
 	if (FunctGroupArray[guild].speciesParams[overwintering_id] > 0)
@@ -927,7 +1000,7 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	}
 
 	/* Do detritus production */
-	SPprodnDET = FunctGroupArray[guild].GrazeLive[cohort] * (1.0 - E_SP) * FDG_SP + SPgrazeDR * (1.0 - EDR_SP) * FDGDR_SP + SPgrazeDL * (1.0
+	SPprodnDET = (FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) * (1.0 - E_SP) * FDG_SP + SPgrazeDR * (1.0 - EDR_SP) * FDGDR_SP + SPgrazeDL * (1.0
 			- EDL_SP) * FDGDL_SP + SPmort * FDM_SP;
 
  	/* Return the final growth, waste etc values */
@@ -935,8 +1008,8 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	spGRAZEinfo[SedBactIndex][0][SED] = SPgrazeBB;
 
 	/* Growth */
-	FunctGroupArray[guild].grazing[cohort] = FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL;
-	FunctGroupArray[guild].growth[cohort] = E_SP * FunctGroupArray[guild].GrazeLive[cohort] + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth;
+	FunctGroupArray[guild].grazing[cohort] = FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL + sp_GrazeFeed;
+	FunctGroupArray[guild].growth[cohort] = E_SP * (FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth;
 
 
 	/**
@@ -958,7 +1031,7 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	 production, with a fraction FDM going to detritus. It follows that:
 	 **/
 
-	FunctGroupArray[guild].releaseNH[cohort] = SPmortNH * (1.0 - FDM_SP) + FunctGroupArray[guild].GrazeLive[cohort] * (1.0 - E_SP)
+	FunctGroupArray[guild].releaseNH[cohort] = SPmortNH * (1.0 - FDM_SP) + (FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) * (1.0 - E_SP)
 			* (1.0 - FDG_SP) + SPgrazeDR * (1.0 - EDR_SP) * (1.0 - FDGDR_SP) + SPgrazeDL * (1.0 - EDL_SP) * (1.0 - FDGDL_SP);
 
 	FunctGroupArray[guild].prodnDL[cohort] = SPprodnDET * FDL_SP;

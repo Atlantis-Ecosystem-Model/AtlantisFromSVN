@@ -179,6 +179,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_COHORT_PREY_AVAIL", age_structured_prey_id, "^age_structured_prey_", binary_check, 1.0, SP_VERTS },
 		{ "FLAG_P_SPLIT", p_split_id, "^p_split_", binary_check, 1.0, SP_AGE_DIET },
 
+		{ "FLAG_AQUACULTFEED", aquacult_feed_id, "_aquacult_feed$", proportion_check, 1.0, SP_CULTURED },
+
 		{ "FLAG_SEARCH_VOLUME", vl_id, "^vl_", no_checking, 86400.0, SP_INVERT_PREDATORS },
 		{ "FLAG_HANDOVER_TIME", ht_id, "^ht_", no_checking, 1.0, SP_INVERT_PREDATORS },
 
@@ -332,6 +334,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		/** Fishery parameters - these are read in from harvest.xml file */
 		{ "GroupTargettingOptions", flagfish_id, "^flagfish", binary_check, 1.0, SP_FISHED },
 		{ "GroupWCAccess", access_thru_wc_id, "^flag_access_thru_wc_", binary_check, 1.0, SP_FISHED },
+
+		{ "GroupAquacultAge", aquacult_age_harvest_id, "_age_harvest$", integer_check, 1.0, SP_CULTURED },
 
 		/** Mangement parameters - these are read in from the management input file */
 		{ "GroupHarvestStrategyTier", tier_id, "^tier", integer_check, 1.0, SP_FISHED },
@@ -1950,7 +1954,13 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				}
 			}
 			break;
-
+		case SP_CULTURED:
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if (FunctGroupArray[guild].isCultured == TRUE) {
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+				}
+			}
+			break;
 		default:
 			quit("Util_XML_Read_Species_Param: paramID %s is not found. Add to the switch statement in Util_XML_Read_Species_Param.\n",
 					speciesParamStructArray[index].tag);

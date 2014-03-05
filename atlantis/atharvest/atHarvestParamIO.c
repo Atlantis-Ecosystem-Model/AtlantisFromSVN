@@ -488,6 +488,21 @@ void readFishingFlagValues(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode)
 }
 
 /**
+ * \brief Read in the fishery flag parameters from the input file.
+ *
+ */
+void readAquacultValues(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
+
+	xmlNodePtr attributeGroupNode;
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Aquaculture_Values");
+	if (attributeGroupNode == NULL)
+		quit("Aquaculture_Values attribute group not found in input file %s.\n", fileName);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, aquacult_age_harvest_id);
+}
+
+
+/**
  * \brief Read in the physical limitation input parameters.
  *
  */
@@ -855,6 +870,9 @@ int Read_Harvest_Parameters(MSEBoxModel *bm, char *filename) {
 	readFishingGearXML(bm, filename, inputDoc->children);
 
 	readFisheryChangeXML(bm, filename, inputDoc->children);
+
+	if(bm->flag_aquacult_on)
+		readAquacultValues(bm, filename, inputDoc->children);
 
 	xmlFreeDoc(inputDoc);
 	/* Shutdown libxml */

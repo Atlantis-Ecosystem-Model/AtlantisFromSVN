@@ -25,7 +25,7 @@ void Write_Forecast_File(MSEBoxModel *bm, char *dirName, int maxyr, int groupInd
 void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int numYears, int groupIndex, int versionID);
 void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int numYears, int groupIndex, int versionID);
 void SS3_Data_Gen(MSEBoxModel *bm);
-void SS3_Find_Hist_Data(MSEBoxModel *bm);
+void SS3_Find_Hist_Data(MSEBoxModel *bm, int groupIndex);
 
 int SS3_Test_Init(MSEBoxModel *bm);
 

@@ -97,5 +97,6 @@ extern int SedBactIndex;
 extern int LabDetIndex;
 extern int RefDetIndex;
 extern int CarrionIndex;
+extern int AquacultFeedIndex;
 
 #endif /*ATECOLOGYLIB_H_*/

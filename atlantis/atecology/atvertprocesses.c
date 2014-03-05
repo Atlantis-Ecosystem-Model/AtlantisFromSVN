@@ -911,7 +911,8 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 		double **spCATCHGRAZEinfo, double ***spSPinfo, double *Growth, double *GrazeLive, double *FRCsp, double *Tot_sp, double *Mort, double *ReleaseNH, double *ProdnDL, double *ProdnDR) {
 	int flagdem, i, sp_feed_while_spawn, sp_spawn_now, spawn_period, spawn_date;
 	double C_sp, mum_sp, KL_sp, KU_sp, pR_sp, FDM_sp, FDG_sp, FDL_sp, Weight, FDGDL_sp, Density, Biomass, vl_sp = 1.0, ht_sp = 1.0, FDGDR_sp, eatBact,
-			sp_Growth, Resp, FRC_sp, sp_Mortality, sp_Wastes, Mort_biomass, sp_GrazePlant, SPgrazeDR, SPgrazeDL, eatBactBB, eatBactPB, sp_mat_pcnt;
+			sp_Growth, Resp, FRC_sp, sp_Mortality, sp_Wastes, Mort_biomass, sp_GrazePlant, SPgrazeDR, SPgrazeDL, eatBactBB, eatBactPB, sp_mat_pcnt,
+			sp_GrazeFeed;
 	int habitat, preyID, h, kij;
 	int overall_checkday = (int) (floor(bm->dayt));
 	double dummy = MAXDOUBLE;
@@ -992,7 +993,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 		vl_sp = vl_sp * 0.5;
 
 	Eat(bm, llogfp, predcase, guildcase, chrt, Density, C_sp, mum_sp, KL_sp, KU_sp, vl_sp, ht_sp, E1_sp, E2_sp, E3_sp, E4_sp, sp_feed_while_spawn,
-			sp_spawn_now, sp_mat_pcnt, spPREYinfo, spGRAZEinfo, spCATCHGRAZEinfo);
+			sp_spawn_now, sp_mat_pcnt, spPREYinfo, spGRAZEinfo, spCATCHGRAZEinfo, Biomass);
 
 	//fprintf(llogfp,"Time: %e box%d-%d %s-%d\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt);
 
@@ -1021,7 +1022,10 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	spGRAZEinfo[pelagicBactIndex][0][wc_id] = eatBactPB;
 	spGRAZEinfo[SedBactIndex][0][sed_id] = eatBactBB;
 	eatBact = eatBactPB + eatBactBB;
+	FunctGroupArray[guildcase].GrazeLive[chrt] += eatBact;
 
+
+	/* handle grazing of plants */
 	sp_GrazePlant = 0.0;
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
@@ -1042,8 +1046,6 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 		}
 	}
 
-	FunctGroupArray[guildcase].GrazeLive[chrt] += eatBact;
-
 	/**/
 	if (_isnan(FunctGroupArray[guildcase].GrazeLive[chrt])) {
 	//if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox) && (chrt == 0)) {
@@ -1057,7 +1059,15 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	/**/
 
 	*GrazeLive = FunctGroupArray[guildcase].GrazeLive[chrt];
-	sp_Growth = E1_sp * (FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
+
+
+	/* Handle grazing of aquaculture feed */
+	if(FunctGroupArray[guildcase].isCultured)
+		sp_GrazeFeed = spGRAZEinfo[AquacultFeedIndex][0][wc_id];
+	else
+		sp_GrazeFeed = 0.0;
+
+	sp_Growth = E1_sp * ((FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + sp_GrazeFeed) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
 			* SPgrazeDR;
 
 	/**
@@ -1125,11 +1135,11 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	}
 	**/
 
-	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + FunctGroupArray[guildcase].GrazeLive[chrt] * (1.0 - E1_sp) * (1.0 - FDG_sp) + sp_GrazePlant
+	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + (FunctGroupArray[guildcase].GrazeLive[chrt] + sp_GrazeFeed) * (1.0 - E1_sp) * (1.0 - FDG_sp) + sp_GrazePlant
 			* (1.0 - E2_sp) * (1.0 - FDG_sp) + SPgrazeDL * (1.0 - E3_sp) * (1.0 - FDGDL_sp) + SPgrazeDR * (1.0 - E4_sp) * (1.0 - FDGDR_sp) + Resp;
-	*ProdnDL = (FunctGroupArray[guildcase].GrazeLive[chrt] * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp + SPgrazeDL * (1.0
+	*ProdnDL = ((FunctGroupArray[guildcase].GrazeLive[chrt] + sp_GrazeFeed) * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp + SPgrazeDL * (1.0
 			- E3_sp) * FDGDL_sp + SPgrazeDR * (1.0 - E4_sp) * FDGDR_sp + Mort_biomass * FDM_sp) * FDL_sp;
-	*ProdnDR = (FunctGroupArray[guildcase].GrazeLive[chrt] * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp + SPgrazeDL * (1.0
+	*ProdnDR = ((FunctGroupArray[guildcase].GrazeLive[chrt] + sp_GrazeFeed) * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp + SPgrazeDL * (1.0
 			- E3_sp) * FDGDL_sp + SPgrazeDR * (1.0 - E4_sp) * FDGDR_sp + Mort_biomass * FDM_sp) * (1.0 - FDL_sp) + sp_Wastes;
 
 	/**/

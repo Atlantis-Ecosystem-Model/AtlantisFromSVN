@@ -30,7 +30,9 @@
 
 /* Static private function protypes */
 static int 		Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int depend_dis, double li, double vert_scale, double Biom,
-double *gear_change_scale, int boxkey_id, double *SPtoFC, FILE *llogfp);
+					double *gear_change_scale, int boxkey_id, double *SPtoFC, FILE *llogfp);
+
+static double   Get_Aquaculture_Harvest(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, double Biom, FILE *llogfp);
 static double 	Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, double Biom, double li, int do_debug, FILE *llogfp);
 static double 	Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf);
 static double 	Get_Catch_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, double *gear_change_scale, int *sel_curve);
@@ -84,8 +86,12 @@ int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug
 		return -1;
 	}
 
+	/* Deal with aquaculture species first */
+	if (FunctGroupArray[sp].isCultured){
+		*SPtoFC = Get_Aquaculture_Harvest(bm, sp, chrt, stage, nf, Biom, llogfp);
+
 	/* imposed time series catch */
-	if (flagimposecatch) {
+	} else if (flagimposecatch) {
 
 		if (do_debug) {
 			fprintf(llogfp, "Calculate Catch - Time: %e, %s-%d (%d) box%d-%d %s flagimposecatch: %d, boxkey_id: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, chrt,
@@ -141,6 +147,27 @@ double Get_Fishery_Change_Scale(MSEBoxModel *bm, int nf, int paramID, int numCha
 
 /** Private Functions */
 
+/**
+ * \brief Aquaculture harvest
+ *
+ * A very simple representation - as soon as old enough then harvestedat rate set by catchability parameter
+ *
+ * TODO: FIX - allow for time of harvest to be set
+ *
+ */
+double Get_Aquaculture_Harvest(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, double Biom, FILE *llogfp) {
+	double SPtoFC = 0.0;
+	double prop_harvest;
+
+	// get proportion harvested if pen ready
+	if (chrt >= FunctGroupArray[sp].speciesParams[aquacult_age_harvest_id])
+		prop_harvest = Get_Catchability(bm, sp, chrt, stage, nf);
+
+	// Calcualte final amount caught
+	SPtoFC = Biom * prop_harvest;
+
+	return SPtoFC;
+}
 
 /**
  * \brief Get the mortality due to explicit mortality.

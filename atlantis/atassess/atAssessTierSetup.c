@@ -51,7 +51,6 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		bm->RBCestimation.RBCspeciesParam[groupIndex][MaxYr_id] = nYears;
 
 		/* Model structure */
-		bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id] = bm->K_num_fisheries;
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Ia = Util_Alloc_Init_2D_Int(bm->K_num_reg, bm->K_num_fisheries, 0.0);
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Future_catchprop = Util_Alloc_Init_1D_Double(bm->K_num_reg, 0.0);
 		//bm->RBCestimation.RBCspeciesArray[groupIndex].LenBin = Util_Alloc_Init_1D_Double((int)bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id], 0.0);
@@ -142,7 +141,7 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		/* Data generation */
 		//	bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFuture = Util_Alloc_Init_1D_Int(3, 0.0);          /* Flag for  future age  data (retained, whole, discard) */
 		//	bm->RBCestimation.RBCspeciesArray[groupIndex].AgeN = Util_Alloc_Init_1D_Int(3, 0.0);               /* Sample size of age comps  (retained, whole, discard) */
-		//	bm->RBCestimation.RBCspeciesArray[groupIndex].AgeYears = Util_Alloc_Init_2D_Int(3, nYears, 0.0);          /* Flags which years for which to generate age comps (retained, whole, discard) */
+		bm->RBCestimation.RBCspeciesArray[groupIndex].AgeYears = Util_Alloc_Init_2D_Int(3, nYears, 0.0);          /* Flags which years for which to generate age comps (retained, whole, discard) */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFltYr = Util_Alloc_Init_3D_Int(nYears, bm->K_num_fisheries, 3, 0.0);         /* Flags AF years, fleets in past (r,w,d) */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].AgeComp = Util_Alloc_Init_5D_Int(bm->K_num_max_cohort, 4, nYears, bm->K_num_sexes, bm->K_num_fisheries, 0);        /* Generated age composition data */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].AFss = Util_Alloc_Init_4D_Int(4, nYears, bm->K_num_sexes, bm->K_num_fisheries, 0);
@@ -766,7 +765,7 @@ void SetUpRecDevs(MSEBoxModel *bm, int species, int yr1, int yr2)
 
 int Tier_Assessment_Setup(MSEBoxModel *bm) {
 
-	int groupIndex, n, t, mint, maxt, s;
+	int groupIndex, n, t, mint, maxt, s, tot_nf;
 	int r = 1;   // Sally's work assumes one region used to do the recruitment deviations calculation
 	double totTAC = 0.0;
 	double ssq, sum, linf, kpar, t0;
@@ -781,14 +780,21 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 					+ FunctGroupArray[groupIndex].speciesParams[allometic_bin_size_id] * n;
 		}
 
+		// Find original TAC and number of active fisheries for the species
+		tot_nf = 0;
 		totTAC = 0.0;
-		for (n = 0; n < bm->K_num_size; n++) {
+		for (n = 0; n < bm->K_num_fisheries; n++){
 			totTAC += bm->TACamt[groupIndex][n][now_id];
+			if ((bm->SP_FISHERYprms[groupIndex][n][q_id] > 0.0)
+					|| ((bm->SP_FISHERYprms[groupIndex][n][flagF_id] > 0) && (bm->SP_FISHERYprms[groupIndex][n][mFC_id] > 0.0)))
+				tot_nf++;
+
 		}
 		bm->RBCestimation.RBCspeciesParam[groupIndex][TACinitial_id] = totTAC;
 		bm->RBCestimation.RBCspeciesParam[groupIndex][RBC_old_id] = totTAC;
 		bm->RBCestimation.RBCspeciesParam[groupIndex][EstB0_id] = bm->estBo[groupIndex];
 		bm->RBCestimation.RBCspeciesParam[groupIndex][EstBcurr_id] = bm->RBCestimation.RBCspeciesParam[groupIndex][EstB0_id] * bm->RBCestimation.RBCspeciesParam[groupIndex][EstDepletion_id];
+		bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id] = tot_nf;
 
 		// average growth parameters over sexes
 		bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_S95_id] = bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_S50_id] - (log(1.0/0.95 - 1.0)/log(3.0)) * (bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_S50_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_S25_id]);
@@ -835,6 +841,8 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 		}
 		bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevStdev_id] = sqrt((ssq - sum * sum)/ ((bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevMaxYr_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevMinYr_id])));
 
+		// set flag that need to generate historical data
+		bm->RBCestimation.RBCspeciesParam[groupIndex][HistDataInit_id] = FALSE;
 	}
 
 	return 0;

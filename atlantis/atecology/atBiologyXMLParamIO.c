@@ -2762,6 +2762,8 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 		}
 
 	}
+
+
 	/* Availability of bacteria being cleaned from ingested detritus is done on
 	 a general medium rather than group based level */
 
@@ -2855,6 +2857,16 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 				quit("Diet/Rugosity_Feeding attribute group not found in input file %s.\n", fileName);
 
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, rugFeedScalar_id);
+	}
+
+	/* Aquaculture feed */
+
+	if (bm->flag_aquacult_on) {
+		attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Aquaculture_Feeding");
+			if (attributeGroup == NULL)
+				quit("Diet/Aquaculture_Feeding attribute group not found in input file %s.\n", fileName);
+
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, aquacult_feed_id);
 	}
 
 }

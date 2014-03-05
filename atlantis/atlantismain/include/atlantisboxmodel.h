@@ -1665,6 +1665,8 @@ typedef enum {
 	CrecruitC_id,
 	rec_HabDepend_id,
 	RugCover_scalar_id,
+	aquacult_feed_id,		// Aquaculture related
+	aquacult_age_harvest_id,
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -2202,6 +2204,8 @@ typedef enum {
 	RecDevFlag_id,      // flag indicating whether historic rec devs read in (1) or not (0)
 	AutoCorRecDev_id,   // flag indicating whether rec devs auto-correlated (1) or not (0)
 	NumFisheries_id,
+
+	HistDataInit_id,   // flag indicating whether or not historical data generated
 
 	num_rbc_species_params_id
 
@@ -3443,6 +3447,7 @@ typedef struct {
 	int flag_report_water_detritus; /* Flag whether to include detritus in the water column in reporting numbers. Traditionallty we have only counted DR and DL in the sediment */
 	int flag_olddiet; /**< Whether want to reproduce the old way of mapping diets or not - best not to, but just in case */
 	int UseHardFeedingWindow; /**< Whether using heaviside step function for feeding or smoother curves */
+	int flag_aquacult_on;  /**<Flag indicating whether aquaculture is on in model */
 
 	int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
 
