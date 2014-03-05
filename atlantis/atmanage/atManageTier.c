@@ -59,6 +59,7 @@ void WriteResults(MSEBoxModel *bm, int species, int region, int sim, int year, F
 void YPR(MSEBoxModel *bm, int species, double fval, double natM, double *spbpr, double *wt, double *mat, double *sel, FILE *llogfp);
 
 void downhill_simplex(MSEBoxModel *bm, int funkflag, int species, double **simplex, double *func, int npar, double ftol, int iter, int *ok, FILE *llogfp, double *xpar);
+void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp);  // TODO replace this
 
 double getSlope(double *x, double *y, int n, FILE *llogfp);
 double TierThree_trueF(MSEBoxModel *bm, int species, int year, double agesel95, FILE *llogfp);
@@ -2187,4 +2188,12 @@ void downhill_simplex(MSEBoxModel *bm, int funkflag, int species, double **simpl
 	Amoeba(bm, 0, species, bm->dayt, FunctGroupArray[species].groupCode, simplex, func, npar, ftol, iter, funkflag,
 			FunctGroupArray[species].numCohorts, nyears, 0, &nfunk, &Ilow, llogfp, xpar);
 
+}
+
+//******************************************************************************
+// Place holder for routine I think Bec has written
+//******************************************************************************
+void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
+
+	// TODO point to correct routine
 }
