@@ -267,9 +267,7 @@
 #include "atManagePrivate.h"
 #include <convertXML.h>
 #include "atHarvestLib.h"
-#ifdef SS3_LINK_ENABLED
 #include "atSS3LinkLib.h"
-#endif
 
 static int Init_Manage_Flags(MSEBoxModel *bm, FILE *llogfp);
 static void Allocate_Arrays_Pre_Load(MSEBoxModel *bm);
