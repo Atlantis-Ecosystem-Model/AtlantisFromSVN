@@ -34,9 +34,7 @@ Tier 	Description																		Coded
 #include "atHarvestLib.h"
 #include <time.h>
 
-#ifdef SS3_LINK_ENABLED
 #include "atSS3LinkLib.h"
-#endif
 
 /* Prototypes */
 void Evaluation(MSEBoxModel *bm, int species, int sim, int year, FILE *llogfp, FILE *fid);
@@ -57,6 +55,7 @@ void TierFive_SP(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid
 void WriteCPUE(MSEBoxModel *bm, int species, int region, FILE *fid);
 void WriteResults(MSEBoxModel *bm, int species, int region, int sim, int year, FILE *llogfp, FILE *fid);
 void YPR(MSEBoxModel *bm, int species, double fval, double natM, double *spbpr, double *wt, double *mat, double *sel, FILE *llogfp);
+
 
 void downhill_simplex(MSEBoxModel *bm, int funkflag, int species, double **simplex, double *func, int npar, double ftol, int iter, int *ok, FILE *llogfp, double *xpar);
 
