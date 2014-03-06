@@ -249,6 +249,8 @@ void Do_Phenotyic_Expression(MSEBoxModel *bm, int species, FILE *llogfp) {
 				ng = cohort - (basecohort * sp_numGeneTypes);
 				p_ageup = FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i];
 				dennow = VERTinfo[species][cohort][DEN_id] * p_ageup;
+				DNA[species].phenotype_aging_up[cohort] = dennow;  // Store numbers aging out of this age-gene combo
+				// Now find the gene-age combos they will go to (don't put straight to age+1 as that will happen in Update_Aging_Numbers()
 				for (ngene = 0; ngene < FunctGroupArray[species].numGeneTypes; ngene++){
 					if (ngene != ng) { // work out who wanders away first
 						if (ngene < (FunctGroupArray[species].numGeneTypes - 1))

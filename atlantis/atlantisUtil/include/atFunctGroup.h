@@ -369,8 +369,9 @@ typedef struct {
 	double *stdev_gene_map;
 	double *tot_num;
 	double *num;
-	double ***trait;
+	double *phenotype_aging_up;
 	double **phenotype_transition;
+	double ***trait;
 	double ****trait_shift;
 
 	/* Flag of whether trait evolving or not */
