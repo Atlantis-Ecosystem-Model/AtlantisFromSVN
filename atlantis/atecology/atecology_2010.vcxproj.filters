@@ -78,16 +78,16 @@
     <ClCompile Include="atvertprocesses.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="additionalTracer.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atcoral.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="atdemography.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="atdiversity.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="additionalTracer.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="atcoral.c">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
