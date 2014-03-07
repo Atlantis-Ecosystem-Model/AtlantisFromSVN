@@ -9,7 +9,6 @@
 #include <atSS3Util.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
-#include <unistd.h>
 #include <atSS3LinkLib.h>
 
 void GetFishCPUEData(MSEBoxModel *bm, int iyr, int groupIndex);
