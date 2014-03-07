@@ -1474,7 +1474,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 						/**/
 						if (bm->debug && ((bm->debug > debug_stock) && ((sp == bm->which_check) || (sp > bm->K_num_tot_sp)))) {
-							fprintf(llogfp, "%s mig %d, MigSN-%d: %e MigRN-%d %e MigDEN-%d %e (%d, %d, %d, %d)\n", FunctGroupArray[sp].groupCode, k, n,
+							fprintf(llogfp, "%s mig %d, MigSN-%d: %e MigRN-%d %e MigDEN-%d %e (%d, %d, %d, %d)\n", FunctGroupArray[sp].groupCode, qid, n,
 									MIGRATION[sp].SN[n][qid], n, MIGRATION[sp].RN[n][qid], n, MIGRATION[sp].DEN[n][qid], bm->debug, debug_stock,
 									sp, bm->which_check);
 						}

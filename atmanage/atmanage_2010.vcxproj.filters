@@ -36,6 +36,9 @@
     <ClCompile Include="atManageSetup.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="atManageTier.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\atManage.h">
