@@ -8,7 +8,6 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
-#include <unistd.h>
 
 /* Assessment and fisheries data storage */
 #define commerical_id 0

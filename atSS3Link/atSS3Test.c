@@ -18,7 +18,6 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
-#include <unistd.h>
 
 /**
  * When this function is called it is assumed that all arrays are allocated and zeroed.
