@@ -755,6 +755,7 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 	double Nsexes = (double) (bm->K_num_sexes);
 	int *dflt = malloc(sizeof(int) * bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
 	int allregion = 0;    // uses weighted sum over regions, assume assessment doesn't know about regions
+	int recruit_sp;
 
 	if (bm->RBCestimation.RBCspeciesArray[groupIndex].CurrentYear == (bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] - 1))
 		HistYrMin = 0;
@@ -763,7 +764,7 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 
 	sscanf(bm->t_units, "seconds since %d-%s", &startYear, str);
 
-	int recruit_sp = (int) (FunctGroupArray[groupIndex].speciesParams[flagrecruit_id]);
+	recruit_sp = (int) (FunctGroupArray[groupIndex].speciesParams[flagrecruit_id]);
 
 	sprintf(str, "%s%s%s", dirName, FOLDER_SEP, fileName);
 

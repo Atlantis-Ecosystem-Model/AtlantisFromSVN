@@ -21,7 +21,6 @@
 #include <windows.h>
 #else
 #include <unistd.h>
-
 #endif
 #include <atSS3LinkPrivate.h>
 
@@ -46,7 +45,7 @@ void SS3Link_Free(MSEBoxModel *bm){
 
 int spawn (char* program, int timeout, int startTime, int sleepTime, char** arg_list)
 {
-#ifdef _WIN32
+#ifndef _WIN32
   pid_t child_pid;
   int started = FALSE;
 
