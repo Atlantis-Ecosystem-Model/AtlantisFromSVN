@@ -46,6 +46,7 @@ void SS3Link_Free(MSEBoxModel *bm){
 
 int spawn (char* program, int timeout, int startTime, int sleepTime, char** arg_list)
 {
+#ifdef _WIN32
   pid_t child_pid;
   int started = FALSE;
 
@@ -98,6 +99,9 @@ int spawn (char* program, int timeout, int startTime, int sleepTime, char** arg_
     abort ();
   }
   sleep(2);
+#else
+  return 0;
+#endif
 }
 
 //void Start_SS3_Link(MSEBoxModel *bm, char *folderName) {
