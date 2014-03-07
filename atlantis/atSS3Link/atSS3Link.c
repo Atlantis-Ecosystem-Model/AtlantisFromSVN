@@ -5,6 +5,8 @@
  *      Author: bec
  */
 #include <sys/types.h>
+
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
@@ -17,6 +19,9 @@
 #include <atUtilLib.h>
 #ifdef _WIN32
 #include <windows.h>
+#else
+#include <unistd.h>
+
 #endif
 #include <atSS3LinkPrivate.h>
 

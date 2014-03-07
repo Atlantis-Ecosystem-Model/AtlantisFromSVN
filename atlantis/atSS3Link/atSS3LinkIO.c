@@ -8,7 +8,12 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <unistd.h>
 
+#endif
 /* Assessment and fisheries data storage */
 #define commerical_id 0
 #define survey_id 1
