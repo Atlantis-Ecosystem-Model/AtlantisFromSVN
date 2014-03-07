@@ -35,7 +35,7 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atharvest", "atharvest\atha
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atimplementation", "atimplementation\atimplementation_2008.vcproj", "{9847A4B5-3766-4988-9AC9-9731D33FEE8A}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atSS3Link", "atSS3Link\atSS3Link.vcproj", "{4B22982B-437B-4A0E-B82F-0658A14A184E}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atSS3Link", "atSS3Link\atSS3Link_2008.vcproj", "{4B22982B-437B-4A0E-B82F-0658A14A184E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
