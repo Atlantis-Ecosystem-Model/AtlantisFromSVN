@@ -1141,6 +1141,9 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 
 void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 
+	if(verbose > 0)
+		printf("Allocating management post load array");
+
 	bm->TAC_over = Util_Alloc_Init_3D_Int(bm->K_num_basket, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
 }
 

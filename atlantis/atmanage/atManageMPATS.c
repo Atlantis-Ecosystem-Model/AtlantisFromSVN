@@ -50,11 +50,17 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp) {
 	int ncells = bm->nbox;
 	int fishery_id, flagfcmpa, thisday, ij, nyr, nyears, loading_done;
 
+	if(verbose > 0)
+		printf("Allocating MPA arrays");
+
 	nyears = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
 
 	/* Allocate and init memory for default MPAs and read-in MPA arrays */
 	bm->MPAlist = Util_Alloc_Init_4D_Double(nfleets, ncells, 365, nyears, 1.0);
 	MPAKeyMap = Util_Alloc_Init_1D_Int(ncells, -1);
+
+	if(verbose > 0)
+		printf("Array allocated has size %d, %d, %d, %d\n", nfleets, ncells, 365, nyears);
 
 	/* Find out if there are rolling MPAs */
 	bm->flagrollingmpa = 0;

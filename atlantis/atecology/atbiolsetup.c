@@ -979,7 +979,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
 			ncohort = FunctGroupArray[sp].numStages;
-		}else{
+		} else {
 			ncohort = 1;
 		}
 		for(cohort = 0; cohort < ncohort; cohort++){
@@ -2897,6 +2897,8 @@ static void Set_spMinMax_Values(MSEBoxModel *bm) {
 				/* Remember the indices for smallest and largest sizes of the current fish eaters */
 				nage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] - 1);
 				nmat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
+				if(nmat >= FunctGroupArray[sp].numCohorts)  // Need this check in case of unusual parameterisations (otherwise it stomps memory)
+					nmat = FunctGroupArray[sp].numCohorts - 1;
 				/* For the vertebrate eaters, set bounds on juvenile and adult size (upper and lower
 				 bounds on structural weight) so can determine which grey groups can fit through
 				 their gapes. */

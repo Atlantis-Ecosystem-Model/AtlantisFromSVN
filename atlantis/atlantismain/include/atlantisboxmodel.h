@@ -3277,7 +3277,9 @@ typedef struct {
 	TimeSeries *tsFSPBChange; /* FSPB change forcing */
 
 	HydroData hd; /**< Hydrodynamic model data input structure */
+	int mirror_invalid; /* Flag indicating that if get invalid destination layer then match source layer */
 	/*@}*/
+
 
 	 /**@name
 	 * Time series and parameters to do with atmospheric pCO2

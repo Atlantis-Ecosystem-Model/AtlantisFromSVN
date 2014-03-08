@@ -157,7 +157,7 @@ double Get_Fishery_Change_Scale(MSEBoxModel *bm, int nf, int paramID, int numCha
  */
 double Get_Aquaculture_Harvest(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, double Biom, FILE *llogfp) {
 	double SPtoFC = 0.0;
-	double prop_harvest;
+	double prop_harvest = 0.0;
 
 	// get proportion harvested if pen ready
 	if (chrt >= FunctGroupArray[sp].speciesParams[aquacult_age_harvest_id])

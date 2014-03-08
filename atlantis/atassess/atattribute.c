@@ -173,6 +173,9 @@ void Calculate_Attribute_Values(MSEBoxModel *bm, FILE *ofp) {
 					if (matage > bm->maxage)
 						matage = bm->maxage;
 
+					if (matage > FunctGroupArray[sp].numCohorts)
+						matage = FunctGroupArray[sp].numCohorts;
+
 					for (jj = 0; jj < matage; jj++) {
 						scalarsum = 0;
 						for (k = 0; k < bm->K_num_size; k++) {
@@ -951,6 +954,9 @@ void Fish_Attributes(MSEBoxModel *bm, FILE *ofp) {
 						matage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
 						if (matage > bm->maxage)
 							matage = bm->maxage;
+						if (matage > FunctGroupArray[sp].numCohorts)
+							matage = FunctGroupArray[sp].numCohorts;
+
 						for (chrt = 0; chrt < matage; chrt++) {
 							for (i = 0; i < bm->K_num_size; i++) {
 								contrib1 = individVERTinfo[istocknums_id][i][sp][z][attrib_id] * agelengthkey[i][chrt][sp][z][attrib_id];

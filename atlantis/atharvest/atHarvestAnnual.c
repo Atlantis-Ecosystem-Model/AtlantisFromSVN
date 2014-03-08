@@ -59,8 +59,10 @@ void Harvest_Report_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp) {
 	/* Report catch statistics for current year to date */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isImpacted == TRUE) {
-			fprintf(llogfp, "Time: %e, %s catch %e t discards %e t\n", bm->dayt, FunctGroupArray[sp].groupCode, CatchSum[sp][tscocatch_id] * bm->X_CN
-					* mg_2_tonne, CatchSum[sp][tscodiscard_id] * bm->X_CN * mg_2_tonne);
+			fprintf(llogfp, "Time: %e, %s catch %e t discards %e t\n",
+					bm->dayt, FunctGroupArray[sp].groupCode,
+					CatchSum[sp][tscocatch_id] * bm->X_CN * mg_2_tonne,
+					CatchSum[sp][tscodiscard_id] * bm->X_CN * mg_2_tonne);
 		}
 	}
 }

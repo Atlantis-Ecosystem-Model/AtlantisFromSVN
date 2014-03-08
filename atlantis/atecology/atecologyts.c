@@ -181,8 +181,8 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) {
-			FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_scale_id] = -1;
-			FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id] = -1;
+			for (b = 0; b < FunctGroupArray[sp].numStages; b++)
+				FunctGroupArray[sp].cohortSpeciesParams[b][mL_scale_id] = -1;
 		} else {
 			FunctGroupArray[sp].cohortSpeciesParams[0][mL_scale_id] = -1;
 		}

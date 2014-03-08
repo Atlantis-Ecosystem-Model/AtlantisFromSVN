@@ -617,7 +617,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	double DL = 0.0, DR = 0.0, mat_pcnt = 0.0, area_hab = 1.0, realised_mum = 0.0;
 	double initialBiomass = 0;
-	int feed_while_spawn = 1, preyID, hab, prey_chrt;
+	int feed_while_spawn = 1, preyID, hab, prey_chrt, stage;
 	int addGrazeInfo = FALSE;
 	int spawn_now = 0;
 	double PB_scale = p_PBwc;
@@ -746,9 +746,11 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			break;
 		}
 
-		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS && cohort == adult_id) {
+		stage = Get_Cohort_Stage(bm, guild, cohort);
+		if ((FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) && (stage == adult_id)) {
 			if ((int) (EMBRYO[guild].Spawn_Now[cohort][expect_id] == TRUE))
-				mat_pcnt = FunctGroupArray[guild].INVpopratio[juv_id][adult_id];
+				//mat_pcnt = FunctGroupArray[guild].INVpopratio[juv_id][adult_id];
+				mat_pcnt = FunctGroupArray[guild].scaled_FSPB[stage];  // Should really be this as in the mature age class
 		}
 
 		/* If scaling growth by available habitat - do so now */

@@ -196,7 +196,7 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 							quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
 									FunctGroupArray[guild].groupCode, fileName);
 						}
-						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+						for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
 							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort];
 						}
 						free(values);
@@ -1963,11 +1963,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isMobile == TRUE)
 			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
-				if (cohort < FunctGroupArray[sp].speciesParams[age_mat_id])
-					stage = juv_id;
-				else
-					stage = adult_id;
-
+				stage = Get_Cohort_Stage(bm, sp, cohort);
 				Check_Migration_Data(bm, sp, stage);
 			}
 	}
