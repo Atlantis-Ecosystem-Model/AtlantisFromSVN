@@ -1472,7 +1472,7 @@ static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
 	double *values = 0;
-	int cohort, guild, b, season;
+	int cohort, guild, b, season, readcase;
 	xmlNodePtr attributeNode, specieNode, cohortNode;
 	char str[100];
 	char errorString[STRLEN];
@@ -1496,8 +1496,18 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 				switch (FunctGroupArray[guild].groupAgeType) {
 				case AGE_STRUCTURED: /* Follow through */
 				case AGE_STRUCTURED_BIOMASS:
-
-					for (cohort = 0; cohort <= 1; cohort++) {  /* TODO: At some stage should this be NumStages? */
+					if (FunctGroupArray[guild].numStages > 1)
+						readcase = 1;
+					else
+						readcase = 0;
+					break;
+				case BIOMASS:
+					readcase = 0;
+					break;
+				}
+				switch (readcase) {
+				case 1:
+					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {  /* TODO: At some stage should this be NumStages? */
 						sprintf(errorString, "Movement/SeasonalDistribution/%s/%s", FunctGroupArray[guild].groupCode, cohortString[cohort]);
 						cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, cohortString[cohort]);
 						if (cohortNode == NULL)
@@ -1519,7 +1529,7 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 						}
 					}
 					break;
-				case BIOMASS:
+				case 0:
 
 					sprintf(errorString, "Movement/SeasonalDistribution/%s/adult", FunctGroupArray[guild].groupCode);
 					cohort = adult_id;
