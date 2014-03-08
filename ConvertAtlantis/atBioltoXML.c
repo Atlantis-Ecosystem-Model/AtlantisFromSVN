@@ -2454,7 +2454,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 
 		Parse_File(bm, fp, fileName, childGroupingNode, "Proportion_Exploitable", "^PropCatch_",
 				"Proportion of the catch in each fishery that can be exploited by the isCatchGrazer groups. Will be read in for groups that have the isCatchGrazer set to 1 in the functional group input file.",
-				"", XML_TYPE_FLOATARRAY, bm->K_num_tot_sp, TRUE, InitCatchPropGrazersXML, catchPropGrazersXML);
+				"", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, InitCatchPropGrazersXML, catchPropGrazersXML);
 	}
 
 	/* What about corals? */

@@ -587,7 +587,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].CatchTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
 			FunctGroupArray[i].DiscardTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
 			FunctGroupArray[i].totNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
-			FunctGroupArray[i].grow = Util_Alloc_Init_2D_Double(FunctGroupArray[i].numStages, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
+			FunctGroupArray[i].grow = Util_Alloc_Init_2D_Double((RN_id + 1), FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
 			FunctGroupArray[i].allgone = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0);
 
 		} else {
