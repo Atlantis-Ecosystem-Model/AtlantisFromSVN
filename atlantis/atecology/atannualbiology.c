@@ -100,7 +100,6 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 		do_debug = 1;
 	} else
 		do_debug = 0;
-	//do_debug = 1;
 
 	if (verbose > 0)
 		printf("First day of year so annual events are done first\n");
@@ -116,6 +115,8 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Done like this to get the drandom calls in the same order as the orginal code so that we get consistent results */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (sp == bm->which_check)
+			do_debug = 1;
 
 		/* Check that the group is on */
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
@@ -962,6 +963,16 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 			EMBRYO[sp].next_age = EMBRYO[sp].Age_Now[cohort][expect_id];
 
 		/* Check dates sensible */
+		if(qid == lid){
+			for (i = 0; i < EMBRYO[sp].num_in_larval_queue; i++) {
+				// If got an empty entry just be careful to fill in with something, just in case
+				if(!EMBRYO[sp].StartDay[cohort][i]) {
+					EMBRYO[sp].StartDay[cohort][i] = EMBRYO[sp].Spawn_Now[cohort][i] + Recruit_Time_sp;
+					EMBRYO[sp].EndDay[cohort][i] = EMBRYO[sp].StartDay[cohort][lid] + Recruit_Period_sp;
+					EMBRYO[sp].RecruitPeriod[i] = Recruit_Period_sp;
+				}
+			}
+		}
 		if ((do_debug && (bm->which_check == sp)) || ((EMBRYO[sp].Age_Now[cohort][expect_id] < this_day)
 			|| (EMBRYO[sp].StartDay[cohort][expect_id] < this_day) 
 				|| (EMBRYO[sp].Spawn_Now[cohort][expect_id] < this_day))) {

@@ -503,8 +503,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	if (bm->flag_fisheries_on && (it_count == 1)) {
 
 		/**
-		 Pelagic invertebrate fisheries and bycatch (other invertebrates are dealt with in
-		 Epibenthic_Box().
+		 Fisheries and bycatch (other groups are dealt with in Epibenthic_Box().
 		 **/
 		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 
@@ -515,14 +514,20 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 				}
 			}
 
-			if (FunctGroupArray[fgIndex].isVertebrate == FALSE && (int) FunctGroupArray[fgIndex].speciesParams[flag_id]) {
+			if (FunctGroupArray[fgIndex].speciesParams[flag_id]) {
 				flagimposecatch = (int) (FunctGroupArray[fgIndex].speciesParams[flagimpose_id]);
 
 				if (FunctGroupArray[fgIndex].isImpacted == TRUE && FunctGroupArray[fgIndex].habitatType == WC) {
 
 					switch (FunctGroupArray[fgIndex].groupAgeType) {
 					case AGE_STRUCTURED:
-						/* Do Nothing - handled below */
+						// Note reverse order of the calculations - in line with older code bases
+						for (cohort = (FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes) - 1; cohort >= 0; cohort--) {
+							if (flagimposecatch || ((VERTinfo[fgIndex][cohort][SN_id] > bm->min_pool) && (VERTinfo[fgIndex][cohort][DEN_id] > bm->min_dens))) {
+								Calculate_Catch(bm, boxLayerInfo, llogfp, fgIndex, cohort, VERTinfo[fgIndex][cohort][SN_id], VERTinfo[fgIndex][cohort][RN_id],
+										VERTinfo[fgIndex][cohort][DEN_id], 1.0, 1.0);
+							}
+						}
 						break;
 					case BIOMASS:	/* intentional follow thur */
 					case AGE_STRUCTURED_BIOMASS:
@@ -535,28 +540,6 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 						break;
 					}
 				}
-			}
-		}
-		/**
-		 Vertebrate fisheries and bycatch
-		 **/
-		/* Fisheries on vertebrates */
-
-		/* Note the the VERTdead array is initialised to 0 in initialiseEcologyArrays*/
-
-		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].isVertebrate == TRUE && (int)(FunctGroupArray[guild].speciesParams[flag_id])) {
-
-				flagimposecatch = (int) (FunctGroupArray[guild].speciesParams[flagimpose_id]);
-
-				for (cohort = (FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes) - 1; cohort >= 0; cohort--) {
-					if (flagimposecatch || ((VERTinfo[guild][cohort][SN_id] > bm->min_pool) && (VERTinfo[guild][cohort][DEN_id] > bm->min_dens))) {
-
-						Calculate_Catch(bm, boxLayerInfo, llogfp, guild, cohort, VERTinfo[guild][cohort][SN_id], VERTinfo[guild][cohort][RN_id],
-								VERTinfo[guild][cohort][DEN_id], 1.0, 1.0);
-					}
-				}
-
 			}
 		}
 
@@ -1901,7 +1884,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 			epiFishing = 0, TotFlux = 0;
 
 	double sp_scalar = 0.0, Wgt = 1.0;
-	int guild, kij, i, flag_sp, nf, ct;
+	int guild, kij, i, flag_sp, nf, ct, flagimposecatch;
 	int max_flux_id = -1;
 	int flux_model_id = -1;
 	int flux_sp = -1;
@@ -2047,40 +2030,45 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	            }
 
 	            // Do invertebrate fishing
-				if (FunctGroupArray[fgIndex].isVertebrate == FALSE) {
+				if ((int) (FunctGroupArray[fgIndex].speciesParams[flag_id]) && FunctGroupArray[fgIndex].isImpacted == TRUE) {
 
-					if ((int) (FunctGroupArray[fgIndex].speciesParams[flag_id]) && FunctGroupArray[fgIndex].isImpacted == TRUE) {
-
-						switch (FunctGroupArray[fgIndex].habitatType) {
-						case SED:
-							if ((int) (FunctGroupArray[fgIndex].speciesParams[flagimpose_id])
-									|| boxLayerInfo->localSEDTracers[FunctGroupArray[fgIndex].totNTracers[0]] > bm->min_pool) {
-								Calculate_Catch(bm, boxLayerInfo, llogfp, fgIndex, 0, boxLayerInfo->localSEDTracers[FunctGroupArray[fgIndex].totNTracers[0]], 0.0,
-										1.0, 1.0, 1.0);
-							}
-							break;
-						case EPIFAUNA:
-							switch (FunctGroupArray[fgIndex].groupAgeType) {
-							case AGE_STRUCTURED:
-								/* Do Nothing - as no such option yet */
-								break;
-							case BIOMASS:	/* intentional follow thur */
-							case AGE_STRUCTURED_BIOMASS:
-								for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++) {
-									if ((int) (FunctGroupArray[fgIndex].speciesParams[flagimpose_id]) || initialEpiBiomass[FunctGroupArray[fgIndex].totNTracers[cohort]] > bm->min_pool) {
-										Calculate_Catch(bm, boxLayerInfo, llogfp, fgIndex, cohort, initialEpiBiomass[FunctGroupArray[fgIndex].totNTracers[cohort]], 0.0, 1.0,
-												smLayerThick, wcLayerThick);
-									}
-
+					switch (FunctGroupArray[fgIndex].habitatType) {
+					case SED:
+						if ((int) (FunctGroupArray[fgIndex].speciesParams[flagimpose_id])
+								|| boxLayerInfo->localSEDTracers[FunctGroupArray[fgIndex].totNTracers[0]] > bm->min_pool) {
+							Calculate_Catch(bm, boxLayerInfo, llogfp, fgIndex, 0, boxLayerInfo->localSEDTracers[FunctGroupArray[fgIndex].totNTracers[0]], 0.0,
+									1.0, 1.0, 1.0);
+						}
+						break;
+					case EPIFAUNA:
+						switch (FunctGroupArray[fgIndex].groupAgeType) {
+						case AGE_STRUCTURED:
+							// This is a new addition, but should not break old code as age structured typically only WC
+							flagimposecatch = (int) (FunctGroupArray[fgIndex].speciesParams[flagimpose_id]);
+							for (cohort = (FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes) - 1; cohort >= 0; cohort--) {
+								if (flagimposecatch || ((VERTinfo[fgIndex][cohort][SN_id] > bm->min_pool) && (VERTinfo[fgIndex][cohort][DEN_id] > bm->min_dens))) {
+									Calculate_Catch(bm, boxLayerInfo, llogfp, fgIndex, cohort, VERTinfo[fgIndex][cohort][SN_id], VERTinfo[fgIndex][cohort][RN_id],
+											VERTinfo[fgIndex][cohort][DEN_id], 1.0, 1.0);
 								}
-								break;
 							}
-
 							break;
-						case WC:
-							//do nothing.
+						case BIOMASS:	/* intentional follow thur */
+						case AGE_STRUCTURED_BIOMASS:
+							for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++) {
+								flagimposecatch = (int) (FunctGroupArray[fgIndex].speciesParams[flagimpose_id]);
+								if (flagimposecatch || initialEpiBiomass[FunctGroupArray[fgIndex].totNTracers[cohort]] > bm->min_pool) {
+									Calculate_Catch(bm, boxLayerInfo, llogfp, fgIndex, cohort, initialEpiBiomass[FunctGroupArray[fgIndex].totNTracers[cohort]], 0.0, 1.0,
+											smLayerThick, wcLayerThick);
+								}
+
+							}
 							break;
 						}
+
+						break;
+					case WC:
+						//do nothing.
+						break;
 					}
 				}
 			}

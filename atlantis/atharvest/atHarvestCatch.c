@@ -63,12 +63,14 @@ int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug
 	int flagF;
 	int returnValue = 0;
 
-	/*
+	/**
 	if(do_debug){
-		fprintf(llogfp, "Time: %e Calculate Catch %s:%d, Biom = %.20e, stage = %d, fishery = %s, flagimposecatch = %d, depend_dis = %d\n",
-				bm->dayt, FunctGroupArray[sp].groupCode, chrt, Biom, stage, FisheryArray[nf].fisheryCode, flagimposecatch, depend_dis);
+		fprintf(llogfp, "Time: %e box%d-%d Calculate Catch %s:%d, Biom = %.20e, stage = %d, fishery = %s, flagimposecatch = %d, depend_dis = %d, flagF: %d, q: %e, target: %d, fishery_active: %d\n",
+				bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, chrt, Biom, stage, FisheryArray[nf].fisheryCode,
+				flagimposecatch, depend_dis, (int)(bm->SP_FISHERYprms[sp][nf][flagF_id]), bm->SP_FISHERYprms[sp][nf][q_id], bm->FISHERYtarget[nf][sp],
+				(int)(bm->FISHERYprms[nf][fisheriesactive_id]));
 	}
-	*/
+	**/
 
 	/* Check for use of fishing mortalities */
 	flagF = (int) (bm->SP_FISHERYprms[sp][nf][flagF_id]);
@@ -158,13 +160,14 @@ double Get_Fishery_Change_Scale(MSEBoxModel *bm, int nf, int paramID, int numCha
 double Get_Aquaculture_Harvest(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, double Biom, FILE *llogfp) {
 	double SPtoFC = 0.0;
 	double prop_harvest = 0.0;
+	double FCpressure = bm->Effort[bm->current_box][nf];
 
 	// get proportion harvested if pen ready
 	if (chrt >= FunctGroupArray[sp].speciesParams[aquacult_age_harvest_id])
 		prop_harvest = Get_Catchability(bm, sp, chrt, stage, nf);
 
-	// Calcualte final amount caught
-	SPtoFC = Biom * prop_harvest;
+	// Calculate final amount caught
+	SPtoFC = Biom * prop_harvest * FCpressure;
 
 	return SPtoFC;
 }
@@ -298,9 +301,8 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 
 	/**/
 	if((do_debug) && (bm->newweek)){
-	//if(FCpressure > 0)
-		fprintf(llogfp, "guildcase: %s:%d, nf: %s, Effort[%d][%s]: %.20e, FCpressure: %.20e, vertdistrib: %e, current_layer: %d\n", FunctGroupArray[guildcase].groupCode,
-				chrt, FisheryArray[nf].fisheryCode, bm->current_box, FisheryArray[nf].fisheryCode, bm->Effort[bm->current_box][nf], FCpressure, vertdistrib, bm->current_layer);
+		fprintf(llogfp, "Time %e box%d-%d guildcase: %s:%d, nf: %s, Effort[%d][%s]: %.20e, FCpressure: %.20e, vertdistrib: %e, current_layer: %d\n",
+				bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, bm->current_box, FisheryArray[nf].fisheryCode, bm->Effort[bm->current_box][nf], FCpressure, vertdistrib, bm->current_layer);
 	}
 	/**/
 
