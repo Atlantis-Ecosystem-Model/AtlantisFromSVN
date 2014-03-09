@@ -348,9 +348,8 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 					scale_effort[fishery_id] = EFF_scale0 * EFF_scale1 * EFF_scale2 * EFF_scale3 * EFF_scale4;
 
 					if (do_debug_nf) {
-						//if(fishery_id == trapBMS_id)
-						fprintf(llogfp, "Time: %e box %d %s in %d FCpressure: %e, EFF_scale1: %e, EFF_scale2: %e, EFF_scale3: %e, EFF_scale4: %e\n", bm->dayt,
-								ij, FisheryArray[fishery_id].fisheryCode, ij, FCpressure, EFF_scale1, EFF_scale2, EFF_scale3, EFF_scale4);
+						fprintf(llogfp, "Time: %e box %d %s in %d FCpressure: %e, EFF_scale0: %e, EFF_scale1: %e, EFF_scale2: %e, EFF_scale3: %e, EFF_scale4: %e\n", bm->dayt,
+								ij, FisheryArray[fishery_id].fisheryCode, ij, FCpressure, EFF_scale0, EFF_scale1, EFF_scale2, EFF_scale3, EFF_scale4);
 					}
 
 					/* Spatial management */
@@ -1189,8 +1188,14 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 	double mEff_offset, mEffscale, mEff_max, mEff_a, FCweight, tempFCpressure, boxarea, FCtestpressure, maxdepth_constraint, ntarget, totFCweight, FCpressure,
 			grow_effort, current_CPUE, CPUEshift, port_bit, cpue_bit, CPUE_and_port, mindepth_constraint;
 	double active_scale = 86400.0 / bm->dt;
-
+	double minday = 1.0;
 	int ncells = bm->nbox;
+
+	// So no body trying to do anything but basic effort on day 1
+	if(bm->tburnday < 1.0)
+		minday = 1.0;
+	else
+		minday = bm->tburnday;
 
 	if ((((bm->debug == debug_effort) || (bm->debug == debug_econeffort)) && ((bm->which_fleet == fishery_id) || (bm->which_fleet >= bm->K_num_fisheries)))
 			&& (bm->dayt > bm->checkstart)) {
@@ -1373,9 +1378,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		/* For the first step use some inital distributions */
 		mEffscale = bm->FISHERYprms[fishery_id][mFCscale_id];
 
-
-
-		if (bm->dayt < bm->tburnday) {
+		if (bm->dayt < minday) {
 			FCpressure = bm->Effort_hdistrib[ij][fishery_id][bm->QofY] * bm->FISHERYprms[fishery_id][EffortLevel_id];
 
 			if (do_debug) {
