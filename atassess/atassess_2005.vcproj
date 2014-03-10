@@ -155,6 +155,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\atAssessTierSetup.c"
+				>
+			</File>
+			<File
 				RelativePath=".\atattribute.c"
 				>
 			</File>
