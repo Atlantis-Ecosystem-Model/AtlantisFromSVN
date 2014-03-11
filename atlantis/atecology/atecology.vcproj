@@ -136,6 +136,9 @@
 				RelativePath=".\atecologyts.c">
 			</File>
 			<File
+				RelativePath=".\atExternalScalar.c">
+			</File>
+			<File
 				RelativePath=".\atfluxbreakdown.c">
 			</File>
 			<File
@@ -189,6 +192,9 @@
 				RelativePath=".\include\atecology.h">
 			</File>
 			<File
+				RelativePath=".\include\atExternalScalar.h">
+			</File>
+			<File
 				RelativePath=".\include\atlog.h">
 			</File>
 			<File
@@ -204,10 +210,10 @@
 			UniqueIdentifier="{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}">
 		</Filter>
 		<File
-			RelativePath="..\atassess\ReadMe.txt">
+			RelativePath=".\ReadMe.txt">
 		</File>
 		<File
-			RelativePath=".\ReadMe.txt">
+			RelativePath="..\atassess\ReadMe.txt">
 		</File>
 	</Files>
 	<Globals>
