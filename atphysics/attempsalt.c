@@ -503,7 +503,7 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	propInput->nextrec = 0;
 
 	/* Get the missing value */
-
+	ncopts = NC_VERBOSE;
 	status = ncattinq(propInput->fid, propInput->prop_vid, "missing_value", &daty, &len);
 	if (nctypelen(daty) != sizeof(doubleINPUT))
 		quit("open_phyprop: %s missing_value attribute wrong type\n", propInput->variableName);
