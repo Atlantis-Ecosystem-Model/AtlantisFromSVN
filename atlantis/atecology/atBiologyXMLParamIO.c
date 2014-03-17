@@ -965,7 +965,7 @@ static void Calculate_stdev_gene_map(MSEBoxModel *bm, FILE *llogfp) {
 	double diff_gene, mgene, range_gene, gene_per_std_dev;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		midgene = FunctGroupArray[sp].numGeneTypes / 2;
+		midgene = FunctGroupArray[sp].numGeneTypes / 2.0;
 		mgene = (double)(midgene);
 		range_gene = FunctGroupArray[sp].numGeneTypes - mgene;
 		gene_per_std_dev = bm->evol_stdev_range / range_gene;
@@ -1911,6 +1911,8 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 	}
 
 	// Create MIGRATION data structure
+	//printf("Creating MIGRATION arrays\n");
+
 	MIGRATION = (MigrationStruct *) malloc(sizeof(MigrationStruct) * (bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;

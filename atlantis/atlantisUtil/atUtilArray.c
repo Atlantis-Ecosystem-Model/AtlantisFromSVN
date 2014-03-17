@@ -116,6 +116,8 @@ double ***Util_Alloc_Init_3D_Double(int dim1, int dim2, int dim3, double value)
 {
 	double ***array;
 
+	//printf("Creating double array with dimensions %d, %d, %d\n", dim1, dim2, dim3);
+
 	array = (double ***)alloc3d(dim1, dim2, dim3);
 	Util_Init_3D_Double(array, dim3, dim2, dim1, value);
 
@@ -125,6 +127,8 @@ double ***Util_Alloc_Init_3D_Double(int dim1, int dim2, int dim3, double value)
 long double ***Util_Alloc_Init_3D_Long_Double(int dim1, int dim2, int dim3, double value)
 {
 	long double ***array;
+
+	//printf("Creating long double array with dimensions %d, %d, %d\n", dim1, dim2, dim3);
 
 	array = (long double ***)d_alloc3longd(dim1, dim2, dim3);
 	Util_Init_3D_Long_Double(array, dim3, dim2, dim1, value);
@@ -136,6 +140,8 @@ double **Util_Alloc_Init_2D_Double(int dim1, int dim2,  double value)
 {
 	double **array;
 
+	//printf("Creating double array with dimensions %d, %d\n", dim1, dim2);
+
 	array = (double **)alloc2d(dim1, dim2);
 	Util_Init_2D_Double(array, dim2, dim1, value);
 
@@ -145,6 +151,8 @@ double **Util_Alloc_Init_2D_Double(int dim1, int dim2,  double value)
 long double **Util_Alloc_Init_2D_Long_Double(int dim1, int dim2,  double value)
 {
 	long double **array;
+
+	//printf("Creating long double array with dimensions %d, %d\n", dim1, dim2);
 
 	array = (long double **)d_alloc2longd(dim1, dim2);
 	Util_Init_2D_Long_Double(array, dim2, dim1, value);
@@ -156,21 +164,31 @@ double ****Util_Alloc_Init_4D_Double(int dim1, int dim2, int dim3, int dim4, dou
 {
 	double ****array;
 
+	//printf("Creating double array with dimensions %d, %d, %d, %d\n", dim1, dim2, dim3, dim4);
+
 	array = (double ****)alloc4d(dim1, dim2, dim3, dim4);
 	Util_Init_4D_Double(array, dim4, dim3, dim2, dim1, value);
 
 	return array;
 }
+
 double *****Util_Alloc_Init_5D_Double(int dim1, int dim2, int dim3, int dim4, int dim5, double value)
 {
 	double *****array;
+
+	//printf("Creating double array with dimensions %d, %d, %d, %d, %d\n", dim1, dim2, dim3, dim4, dim5);
+
 	array = (double *****)alloc5d(dim1, dim2, dim3, dim4, dim5);
 	Util_Init_5D_Double(array, dim5, dim4, dim3, dim2, dim1, value);
+
 	return array;
 }
+
 double *Util_Alloc_Init_1D_Double(int dim1, double value)
 {
 	double *array;
+
+	//printf("Creating double array with dimensions %d\n", dim1);
 
 	array = (double *)alloc1d(dim1);
 	Util_Init_1D_Double(array, dim1, value);
@@ -183,6 +201,8 @@ long double *Util_Alloc_Init_1D_Long_Double(int dim1, long double value)
 {
 	long double *array;
 	int i;
+
+	//printf("Creating long double array with dimensions %d\n", dim1);
 
 	array = (long double *)d_alloc1longd(dim1);
 
@@ -264,6 +284,8 @@ int ***Util_Alloc_Init_3D_Int(int dim1, int dim2, int dim3, int value)
 {
 	int ***array;
 
+	//printf("Creating int array with dimensions %d, %d, %d\n", dim1, dim2, dim3);
+
 	array = (int ***)alloc3d(dim1, dim2, dim3);
 	if(array == NULL)
 		quit("Util_Alloc_Init_3D_Int: Could not allocate array\n");
@@ -276,6 +298,8 @@ int **Util_Alloc_Init_2D_Int(int dim1, int dim2,  int value)
 {
 	int **array;
 
+	//printf("Creating int array with dimensions %d, %d\n", dim1, dim2);
+
 	array = (int **)alloc2d(dim1, dim2);
 	Util_Init_2D_Int(array, dim2, dim1, value);
 
@@ -286,6 +310,8 @@ int ****Util_Alloc_Init_4D_Int(int dim1, int dim2, int dim3, int dim4, int value
 {
 	int ****array;
 
+	//printf("Creating int array with dimensions %d, %d, %d, %d\n", dim1, dim2, dim3, dim4);
+
 	array = (int ****)alloc4d(dim1, dim2, dim3, dim4);
 	Util_Init_4D_Int(array, dim4, dim3, dim2, dim1, value);
 
@@ -295,6 +321,8 @@ int *****Util_Alloc_Init_5D_Int(int dim1, int dim2, int dim3, int dim4, int dim5
 {
 	int *****array;
 
+	//printf("Creating int array with dimensions %d, %d, %d, %d, %d\n", dim1, dim2, dim3, dim4, dim5);
+
 	array = (int *****)alloc5d(dim1, dim2, dim3, dim4, dim5);
 	Util_Init_5D_Int(array, dim5, dim4, dim3, dim2, dim1, value);
 
@@ -303,6 +331,8 @@ int *****Util_Alloc_Init_5D_Int(int dim1, int dim2, int dim3, int dim4, int dim5
 int *Util_Alloc_Init_1D_Int(int dim1, int value)
 {
 	int *array;
+
+	//printf("Creating int array with dimensions %d\n", dim1);
 
 	array = (int *)alloc1d(dim1);
 	Util_Init_1D_Int(array, dim1, value);

@@ -14,9 +14,9 @@ void SS3Link_Free(MSEBoxModel *bm);
 //void Start_SS3_Link(MSEBoxModel *bm, char *inputFileName);
 
 void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp);
+void WriteHistory(MSEBoxModel *bm, int groupIndex);
 
-void FindWhichData(MSEBoxModel *bm, int groupIndex, int yearIndex);
+void FindWhichData(MSEBoxModel *bm, int groupIndex, int iyr);
 void GenData(MSEBoxModel *bm, int groupIndex, int yearIndex);
-void HistProj(MSEBoxModel *bm, int groupIndex);
 
 #endif /* ATSS3LINKLIB_H_ */

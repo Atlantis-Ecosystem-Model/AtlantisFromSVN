@@ -2057,6 +2057,7 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				/* Get the speciesName. */
 				switch (paramID) {
 				case DiscType_id:
+				case MaxH_id:
 				case Growthage_L1_id:
 				case Growthage_L2_id:
 				case MinCatch_id:

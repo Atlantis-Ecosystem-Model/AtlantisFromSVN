@@ -2176,6 +2176,8 @@ void Check_Input_Data(MSEBoxModel *bm, FILE *llogfp) {
 void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp) {
 	int totalNumberDiagVars, totalNumberDynVars;
 
+	//printf("Creating PreLoad arrays\n");
+
 	//totalNumberVars = 2 * numwcvar + numepivar + numdiagvar + numfstatvar;
 	totalNumberDynVars = 2 * numwcvar + numepivar;
 	totalNumberDiagVars = numdiagvar + numfstatvar;
@@ -2231,6 +2233,8 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	int ncohorts = bm->K_num_max_cohort;
 	int nstock = bm->K_num_stocks_per_sp;
 	int ngenetypes = bm->K_num_max_genetypes;
+
+	//printf("Creating PostLoad arrays\n");
 
 	/* Allocate memory for vertebrate parameter arrays */
 	/* Setup all arrays for vertebrate processes */
@@ -2488,6 +2492,8 @@ static void Setup_Invade(MSEBoxModel *bm) {
 	bm->Invadendt = (int) ceil(basedt / bm->Invadedt);
 
 	/* Set up InvadeArray */
+	//printf("Creating Invader array\n");
+
 	bm->InvadeArray = Util_Alloc_Init_2D_Double(bm->Invadendt, bm->nbox, 0.0);
 
 	/* Populate InvadeArray */
@@ -2558,6 +2564,9 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 	int b, sp, sp_ddepend_move, n, den, k, bb, chkbox, idnum, ij, nij, rij, last_checked, new_checked, more_to_do, sides_covered, start_box, surrounded;
 	double totarea = 0.0, dist = 0.0;
 	int *connected;
+
+	//printf("Creating Homerange arrays\n");
+
 	connected = Util_Alloc_Init_1D_Int(bm->nbox, 0);
 
 	/* Initialise home range related counters */
@@ -2974,6 +2983,8 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm) {
 	long n;
 	int numRunYears = (int)(ceil(bm->tstop / 86400) / 365.0 + 1);
 
+	//printf("Creating Larval distrib arrays\n");
+
 	/* Open the file */
 	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
 		quit("Ecology_Read_Larval_Matrix: Can't open %s\n", bm->forceIfname);
@@ -3075,6 +3086,8 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 	int num_stocks = 1;
 
 	// Create EMBRYO data structure
+	//printf("Creating EMBRYO arrays\n");
+
 	EMBRYO = (DemographicStruct *) malloc(sizeof(DemographicStruct) * (bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
@@ -3125,6 +3138,8 @@ void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp) {
 		return;
 
 	// Create DNA data structure
+	//printf("Creating DNA arrays\n");
+
 	DNA = (EvolutionStruct *) malloc(sizeof(EvolutionStruct) * (bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
@@ -3163,6 +3178,8 @@ void Coral_Setup(MSEBoxModel *bm, FILE *llogfp) {
 
 	if(!bm->containsCoral)
 		return;
+
+	//printf("Creating CORAL arrays\n");
 
 	CORALREEF = (CoralStruct *) malloc(sizeof(CoralStruct) * (bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {

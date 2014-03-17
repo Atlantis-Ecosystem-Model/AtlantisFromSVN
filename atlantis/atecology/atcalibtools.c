@@ -314,20 +314,17 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 					totrec = 0;
 					totrecold = 0;
 					qid = EMBRYO[sp].latest_in_larval_queue;
-					for (k = 0; k < FunctGroupArray[sp].speciesParams[numstock_id]; k++) {
-						for(i = 0; i < FunctGroupArray[sp].numGeneTypes; i++){
-							totrec += EMBRYO[sp].Larvae[k][i][qid];
-							totrecold += EMBRYO[sp].Larvae[k][i][expect_id];
-
-							fprintf(llogfp,"%s stock %d, gene: %d, VERTembryo: %e, VERTembryoOld: %e\n", 
-								FunctGroupArray[sp].groupCode, k, i, EMBRYO[sp].Larvae[k][i][qid], EMBRYO[sp].Larvae[k][i][expect_id]);
-
-
-						}
-					}
-
 					for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
-						if ((totrec || totrecold) && (!n)){
+						if (n < FunctGroupArray[sp].numGeneTypes) {
+							for (k = 0; k < FunctGroupArray[sp].speciesParams[numstock_id]; k++) {
+								totrec += EMBRYO[sp].Larvae[k][n][qid];
+								totrecold += EMBRYO[sp].Larvae[k][n][expect_id];
+
+								if(EMBRYO[sp].Larvae[k][n][qid] || EMBRYO[sp].Larvae[k][n][expect_id])
+									fprintf(llogfp,"%s stock %d, gene: %d, VERTembryo: %e, VERTembryoOld: %e\n",
+											FunctGroupArray[sp].groupCode, k, n, EMBRYO[sp].Larvae[k][n][qid], EMBRYO[sp].Larvae[k][n][expect_id]);
+							}
+						} else if ((n == FunctGroupArray[sp].numGeneTypes) && (totrec || totrecold)){
 							fprintf(llogfp, "%s has %e (%e + %e old) larvae in watercolumn - spawndate: %d, settledate: %d\n",
 									FunctGroupArray[sp].groupCode, totrec + totrecold, totrec, totrecold,
 									EMBRYO[sp].Spawn_Now[n][expect_id], EMBRYO[sp].StartDay[n][expect_id]);

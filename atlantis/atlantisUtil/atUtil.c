@@ -532,7 +532,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
 	RBCParamStrings = (char **) c_alloc2d(25, num_rbc_species_params_id);
 	sprintf(RBCParamStrings[DiscType_id], "%s", "DiscType_");
-
+	sprintf(RBCParamStrings[MaxH_id], "%s", "MaxH_");
 	sprintf(RBCParamStrings[Growthage_L1_id], "%s", "Growthage_L1_");
 	sprintf(RBCParamStrings[Growthage_L2_id], "%s", "Growthage_L2_");
 	sprintf(RBCParamStrings[MinCatch_id], "%s", "MinCatch_");

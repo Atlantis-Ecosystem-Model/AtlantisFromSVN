@@ -400,6 +400,8 @@ void Allocate_Harvest_Memory(MSEBoxModel *bm) {
 		return;
 	}
 
+	//printf("Creating harvest arrays\n");
+
 	FisherySpeciesCatchFlags = Util_Alloc_Init_2D_Int(bm->K_num_fisheries, bm->K_num_tot_sp, 0);
 	/* Harvest Index*/
 	harvestindxNAME = (char **) c_alloc2d(20, K_num_harvest_indx);

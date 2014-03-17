@@ -505,7 +505,7 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 
 	// assessment specifications
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, DiscType_id, "Type of discards 1 = biomass, 2 = fraction", "", XML_TYPE_INTEGER, "0");
-
+	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, MaxH_id, "Max exploitation rate", "", XML_TYPE_FLOAT, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Growthage_L1_id, "Growth age for L1 for SS control file", "", XML_TYPE_FLOAT, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Growthage_L2_id, "Growth age for L2 for SS control file", "", XML_TYPE_FLOAT, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, MinCatch_id, "Proportion of final historical year catch to use if RBC = 0", "", XML_TYPE_FLOAT, "0");

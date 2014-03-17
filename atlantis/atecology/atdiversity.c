@@ -315,18 +315,18 @@ void Do_Evolution(MSEBoxModel *bm, int species, FILE *llogfp) {
 				 * if the shift is to smaller sizes then substract the shift
 				 * and if no change in the mean then no shift required.
 				 *
-				 * 	Don't multiply by mean_val as getting rel_val shift as evol_scalar
+				 * 	Don't multiply by absolute mean_val as getting rel_val shift as evol_scalar
 				 * 	then multiplied by property_val to get end result
 				 *
 				 */
 				inherited_shift = FunctGroupArray[species].speciesParams[inheritance_id] * std_dev_param;
 				mean_shift = DNA[species].trait_shift[ntrait][0][0][evol_birth_shift_id];
 				if ( mean_shift > 1.0)
-					evol_scalar =  1.0 + inherited_shift + std_dev_param * stdev_map;
+					evol_scalar =  1.0 + inherited_shift * mean_shift + std_dev_param * stdev_map;
 				else if ( mean_shift == 1.0)
 					evol_scalar =  1.0 + std_dev_param * stdev_map;
 				else
-					evol_scalar =  1.0 - inherited_shift + std_dev_param * stdev_map;
+					evol_scalar =  1.0 - inherited_shift * mean_shift + std_dev_param * stdev_map;
 
 				// Check shift not too extreme
 				if( evol_scalar > (1.0 + bm->max_rate_evol))
@@ -363,6 +363,8 @@ void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp) {
 
 	if((!FunctGroupArray[species].speciesParams[flag_id]) || (!bm->flag_do_evolution) || (FunctGroupArray[species].numGeneTypes < 2))
 		return;  // As not active or evolution not active
+
+	//printf("Creating Aging trait arrays\n");
 
 	numbers_entering = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
 	numbers_already_present = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);

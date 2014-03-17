@@ -287,6 +287,8 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		printf("Doing Box_Bio_Process\n");
 
 	/** Allocate memory to store all of the box layer information */
+	//printf("Creating boxLayer arrays\n");
+
 	boxLayerInfo->NutsProd = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, epi_id, 0.0);
 	boxLayerInfo->NutsProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, epi_id, nlevel_id, 0.0);
 	boxLayerInfo->NutsLost = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, epi_id, 0.0);

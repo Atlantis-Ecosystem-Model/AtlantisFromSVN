@@ -124,6 +124,9 @@ void Read_PSS_Change(MSEBoxModel *bm, FILE *pfp) {
 	char str[200];
 	int counter;
 
+	//printf("Creating pSS change arrays\n");
+
+
 	/* Read in information about each pss change */
 	for (s = 0; s < bm->npss; s++) {
 		counter = 0;

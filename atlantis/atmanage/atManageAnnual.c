@@ -262,10 +262,9 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 
 
 	/* Do assessments */
-
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if(bm->useRBCTiers) {
-			DoTierAssessment(bm, sp, year, llogfp);
+			CallTierAssessment(bm, sp, year, llogfp);
 		} else {
 			AMS_Tiered_Assessment(bm, sp, llogfp);
 		}

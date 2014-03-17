@@ -915,6 +915,8 @@ void Economic_Free(MSEBoxModel *bm) {
  *
  */
 void Pre_Load_Array_Alloc(MSEBoxModel *bm) {
+	//printf("Creating econ PreLoad arrays\n");
+
 	bm->BlackBook = Util_Alloc_Init_5D_Double(K_num_BBook_prms, 12, bm->K_num_tot_sp, bm->K_max_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->BoxAlloc = Util_Alloc_Init_4D_Double(3, 12, bm->K_max_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->ECON_INDprms = Util_Alloc_Init_3D_Double(K_num_entry_indabc, K_ecolharvest_indicators, K_econ_indicators, 0.0);
@@ -945,6 +947,8 @@ void Pre_Load_Array_Alloc(MSEBoxModel *bm) {
 void Post_Load_Array_Alloc(MSEBoxModel *bm) {
 	int maxmonth = 12;
 	int totpi = bm->K_max_num_subfleet * bm->K_num_fisheries * maxmonth;
+
+	//printf("Creating econ PostLoad arrays\n");
 
 	/* Create economic arrays */
 	all_pi = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);

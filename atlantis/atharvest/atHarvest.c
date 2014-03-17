@@ -474,30 +474,11 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 			do_debug = 0;
 		}
 
-//		if (do_debug_orig && (bm->which_fleet < bm->K_num_fisheries)) {
-//			if (bm->which_fleet == nf)
-//				do_debug = 1;
-//			else
-//				do_debug = 0;
-//		} else if (do_debug_orig) {
-//			/* As must mean which fleet >= K_num_fisheries */
-//			do_debug = 1;
-//		}
-
 		if(do_debug_dis_orig && (bm->which_fleet == nf || bm->which_fleet >= bm->K_num_fisheries)){
 			do_debug_dis = 1;
 		}else{
 			do_debug_dis = 0;
 		}
-//		if (do_debug_dis_orig && (bm->which_fleet < bm->K_num_fisheries)) {
-//			if (bm->which_fleet == nf)
-//				do_debug_dis = 1;
-//			else
-//				do_debug_dis = 0;
-//		} else if (do_debug_dis_orig) {
-//			/* As must mean which fleet >= K_num_fisheries */
-//			do_debug_dis = 1;
-//		}
 
 		//if(do_debug_econ_orig && (bm->which_fleet < bm->K_num_fisheries)){
 		if (do_debug_econ_orig && (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model)) {
@@ -596,24 +577,15 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		}
 
 		/**
-		 if(do_debug){
-		 fprintf(llogfp,"diff: %e, catchsum: %e vs actsum: %e, Time: %e, %s-%d box%d-%d\n",
-		 (CatchSum[guildcase][tsactcatch_id] - CatchSum[guildcase][tscocatch_id]) * bm->X_CN * mg_2_tonne, CatchSum[guildcase][tsactcatch_id] * bm->X_CN * mg_2_tonne, CatchSum[guildcase][tscocatch_id] * bm->X_CN * mg_2_tonne, bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, bm->current_box, bm->current_layer);
+		if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
+			fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e (vs quota: %e), DiscardSum: %e\n",
+				bm->dayt, FunctGroupArray[sp].groupCode, chrt, FisheryArray[nf].fisheryCode, bm->current_box, bm->current_layer, CatchSum[sp][tscocatch_id], bm->TACamt[sp][nf][now_id] * kg_2_mg / bm->X_CN, CatchSum[sp][tscodiscard_id]);
+			fprintf(llogfp,"time: %e, fishres: %e, totbiom: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e, survivors: %e, FCtoDR: %e\n",
+				bm->dayt, FishingRes[nf][Catch_result_id], Biom * bm->cell_vol, SPtoFC, Wgt, bm->cell_vol, fishing, discards, loadDetFC, prop_dis_dead, survivors, FCtoDR);
+			fprintf(llogfp,"(quota: %e, TripCatch: %e, catch_allowed: %e, TotCumCatch: %e, prop_within: %e) Effort[%d][%d]: %e\n",
+				quota, bm->TripCatch[sp][nf], bm->SP_FISHERYprms[guildcase][nf][catch_allowed], TotCumCatch[sp][nf][bm->thisyear], bm->prop_within, bm->current_box, nf, bm->Effort[bm->current_box][nf]);
 		 }
 		 **/
-
-		/**/
-
-		//		if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
-		//			fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e (vs quota: %e), DiscardSum: %e\n",
-		//				bm->dayt, FunctGroupArray[sp].groupCode, chrt, FisheryArray[nf].fisheryCode, bm->current_box, bm->current_layer, CatchSum[sp][tscocatch_id], bm->TACamt[sp][nf][now_id] * kg_2_mg / bm->X_CN, CatchSum[sp][tscodiscard_id]);
-		//			fprintf(llogfp,"time: %e, fishres: %e, totbiom: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e, survivors: %e, FCtoDR: %e\n",
-		//				bm->dayt, FishingRes[nf][Catch_result_id], Biom * bm->cell_vol, SPtoFC, Wgt, bm->cell_vol, fishing, discards, loadDetFC, prop_dis_dead, survivors, FCtoDR);
-		//			fprintf(llogfp,"(quota: %e, TripCatch: %e, catch_allowed: %e, TotCumCatch: %e, prop_within: %e)\n",
-		//				quota, bm->TripCatch[sp][nf], bm->SP_FISHERYprms[guildcase][nf][catch_allowed], bm->TotCumCatch[sp][nf][bm->thisyear], bm->prop_within);
-		//			fprintf(llogfp,"Effort[%d][%d]: %e, sel: %e, p_fished: %e, q: %e, FCvol: %e, FCescape: %e\n",
-		//				 bm->current_box, nf, bm->Effort[bm->current_box][nf], sel, p_fished, q, FCvol, FCescape);
-		//		}
 
 		/* Update fisheries performance indices */
 		harvestindx[nf][avg_sze_id] += fishing;
