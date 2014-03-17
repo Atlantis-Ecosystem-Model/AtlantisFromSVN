@@ -520,6 +520,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	double denom_step = 0.0;
 	double scalar = 1.0;
 
+	//printf("Creating totcatch arrays\n");
+
 	totcatch = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 
 	/* Added so we can compare old and new log files */

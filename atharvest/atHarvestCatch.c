@@ -45,8 +45,7 @@ static double 	Get_Fisheries_Escapment(MSEBoxModel *bm, int sp, int nf, double l
 
 /* Global Functions */
 
-double Harvest_Get_TotCumCatch(int sp, int nf, int iy)
-{
+double Harvest_Get_TotCumCatch(int sp, int nf, int iy) {
 
 	/* check stuff */
 	return TotCumCatch[sp][nf][iy];
@@ -154,8 +153,6 @@ double Get_Fishery_Change_Scale(MSEBoxModel *bm, int nf, int paramID, int numCha
  *
  * A very simple representation - as soon as old enough then harvestedat rate set by catchability parameter
  *
- * TODO: FIX - allow for time of harvest to be set
- *
  */
 double Get_Aquaculture_Harvest(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, double Biom, FILE *llogfp) {
 	double SPtoFC = 0.0;
@@ -166,8 +163,14 @@ double Get_Aquaculture_Harvest(MSEBoxModel *bm, int sp, int chrt, int stage, int
 	if (chrt >= FunctGroupArray[sp].speciesParams[aquacult_age_harvest_id])
 		prop_harvest = Get_Catchability(bm, sp, chrt, stage, nf);
 
-	// Calculate final amount caught
-	SPtoFC = Biom * prop_harvest * FCpressure;
+	// Calculate final amount caught - corrected to per second (as will be multipled up when integrate)
+	SPtoFC = Biom * prop_harvest * (FCpressure / 86400.0);
+
+	/*
+	fprintf(llogfp,"Time: %e box%d-%d %s-%d has SPtoFC: %e Biom: %e prop_harvest: %e FCpressure: %e\n",
+			bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, chrt,
+			SPtoFC, Biom, prop_harvest, FCpressure);
+	*/
 
 	return SPtoFC;
 }
@@ -321,8 +324,9 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 
 	/**/
 	if (do_debug && bm->newweek) {
-		fprintf(llogfp, "Fishing after selectivity - guildcase: %s-%d, box%d FCpressure: %.20e, sel: %e, sel_curve: %d, sel[%s][%d]: %e\n", FunctGroupArray[guildcase].groupCode,
-				chrt, bm->current_box, FCpressure, sel, sel_curve, FisheryArray[nf].fisheryCode, selcurve_id, bm->FISHERYprms[nf][selcurve_id]);
+		fprintf(llogfp, "Fishing after selectivity - guildcase: %s-%d, box%d FCpressure: %.20e, sel: %e, sel_curve: %d, sel[%s][%d]: %e\n",
+				FunctGroupArray[guildcase].groupCode, chrt, bm->current_box, FCpressure,
+				sel, sel_curve, FisheryArray[nf].fisheryCode, selcurve_id, bm->FISHERYprms[nf][selcurve_id]);
 	}
 	/**/
 	if (!FCpressure && !depend_dis) {
@@ -332,26 +336,19 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 	/* Calculate catchability = result will be scaled to allow for seasonal closures. */
 	q = Get_Catchability(bm, guildcase, chrt, stage, nf);
 
-	/**
-	 if(guildcase == FDD_id){
-	 fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, q: %e, q_id: %e, q_scale: %e)\n",
-	 bm->dayt, FunctGroupArray[sp].groupCode, chrt, FisheryArray[nf].fisheryCode, bm->current_box, bm->current_layer, q, bm->SP_FISHERYprms[sp][nf][q_id], q_scale);
+	if (do_debug && bm->newweek) {
+		fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, q: %e, q_id: %e)\n",
+				bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, bm->current_box, bm->current_layer, q, bm->SP_FISHERYprms[guildcase][nf][q_id]);
 	 }
-	 **/
 
 	/* If can't catch the group skip ahead */
 	if (!q) {
 		return -1;
 	}
-	//		/* Availability - take account of position of fishing in the water column.
-	//		If the gear's position doesn't match the position of the vertebrates
-	//		then reduce the catch accordingly */
-	//		fishery_dempel = (int)(bm->FISHERYprms[nf][flagdempelfishery_id]);
-	//		sp_dempel = (int)(FunctGroupArray[sp].speciesParams[flagdem_id]);
-	//		if((sp_dempel != fishery_dempel) && (access_thru_wc < 1))
-	//			q_pos_scale = k_mismatch;
-	//		else
-	//			q_pos_scale = 1.0;
+
+	/* Availability - take account of position of fishing in the water column.
+	 If the gear's position doesn't match the position of the vertebrates
+	 then reduce the catch accordingly */
 	q_pos_scale = Get_Positional_Availability(bm, guildcase, nf, do_debug, llogfp);
 	FCpressure = FCpressure * q_pos_scale;
 	if (do_debug && bm->newweek) {
@@ -363,15 +360,8 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 
 	FCpressure = FCpressure * habitat_scale;
 	if (do_debug && bm->newweek) {
-		fprintf(llogfp, "Fishing Pressure after area fished - FCpressure = %e\n", FCpressure);
+		fprintf(llogfp, "Fishing Pressure after area fished - FCpressure = %e, habitat_scale: %e\n", FCpressure, habitat_scale);
 	}
-	//		/**/
-	//		if(do_debug && bm->newweek){
-	//			fprintf(llogfp,"Availability - Area scaler - %s by %s in %d FCpressure: %e, areaScaler: %e\n",
-	//				FunctGroupArray[guildcase].groupCode, FisheryArray[nf].fisheryCode, bm->current_box, FCpressure, areaScaler);
-	//		}
-	//		/**/
-
 
 	/* Area correct the effort estimate - effort read in as number of events
 	 per day per box, now multiply by swept area of each event and
@@ -401,6 +391,14 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 	FCescape = Get_Fisheries_Escapment(bm, guildcase, nf, li, do_debug, llogfp);
 	FCpressure = FCpressure * (1.0 - FCescape);
 
+	/**/
+	if (do_debug && bm->newweek) {
+		fprintf(llogfp, "Fishing correct for escapement - guildcase: %s, by %s in box%d, FCpressure: %e, FCescape: %e\n",
+				FunctGroupArray[guildcase].groupCode, FisheryArray[nf].fisheryCode, bm->current_box, FCpressure, FCescape);
+	}
+	/**/
+
+
 	if (!FCpressure && !depend_dis) {
 		return -1;
 	}
@@ -416,10 +414,11 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 
 	/**/
 	if (!(_finite(*SPtoFC))) {
-		fprintf(llogfp, "Time: %e, sp: %d, chrt: %d, nf: %d, box: %d, Biom: %e, FCpressure: %e, SPtoFC: %e\n", bm->dayt, guildcase, chrt, nf, bm->current_box,
+		fprintf(llogfp, "Time: %e, sp: %d, chrt: %d, nf: %d, box: %d, dynamic catch Biom: %e, FCpressure: %e, SPtoFC: %e\n", bm->dayt, guildcase, chrt, nf, bm->current_box,
 				Biom, FCpressure, *SPtoFC);
 	}
 	/**/
+
 	return 0;
 }
 
@@ -496,17 +495,8 @@ double Get_Catch_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double 
 	/* Scale the addlsm value */
 	addlsm = Get_addlsm_Scale(bm, sp, nf, addlsm, addsigma, *sel_curve, li);
 
+	// TODO: Get rid of this special condition - getting rid of this changes output in the AMS model!
 	/* Make sure use logistic curve for nets interacting with large mammals */
-//	if(FunctGroupArray[sp].groupAgeType == MAMMAL){
-//		*sel_curve = 2;
-//	}
-
-	// TODO: Check with beth about getting rid of this special condition - getting rid of this changes output in the AMS model!
-	//if (sp == WHB_id || sp == WHT_id || (sp == PIN_id && nf != cullPIN_id)) {
-//	if (sp == WHB_id || sp == WHT_id || sp == PIN_id ){//|| sp == WHS_id){
-//		*sel_curve = 2;
-//	}
-
 	if (FunctGroupArray[sp].groupType == MAMMAL){
 		*sel_curve = 2;
 	}

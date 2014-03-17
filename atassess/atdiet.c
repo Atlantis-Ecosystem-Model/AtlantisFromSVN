@@ -616,6 +616,8 @@ void Calculate_Location_Trophic_Levels(MSEBoxModel *bm, double **tl, double ****
 	int predMaxStage;
 	double *t;
 
+	//printf("Creating Trophic Level arrays\n");
+
 	/* Allocate and init the local arrays */
 	t = Util_Alloc_Init_1D_Double(2 * bm->K_num_tot_sp, 1.0);
 

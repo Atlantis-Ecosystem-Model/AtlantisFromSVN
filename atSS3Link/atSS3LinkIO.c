@@ -445,7 +445,7 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	num = 0;
 	for (yearIndex = 0; yearIndex < numYears; yearIndex++) {
 		for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
-			if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[fleetIndex][allregion][yearIndex][0] > 0)
+			if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[fleetIndex][allregion][yearIndex] > 0)
 				num = num + 1;
 		}
 	}
@@ -460,7 +460,7 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 
 	for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
 		for (yearIndex = 0; yearIndex < numYears; yearIndex++) {
-			if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[fleetIndex][allregion][yearIndex][0] > 0) {
+			if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[fleetIndex][allregion][yearIndex] > 0) {
 
 				if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[fleetIndex] == 0.0) // generate discards with no error, but still want cv in SS
 					disccv = 0.1;
@@ -468,7 +468,7 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 					disccv = bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[fleetIndex];
 
 				fprintf(fid, " %d %d %d %.5f %.2f #FISHERY%d\n", ((int) bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id] + yearIndex), seasonIndex,
-						index, bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[fleetIndex][allregion][yearIndex][0], disccv, (fleetIndex + 1));
+						index, bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[fleetIndex][allregion][yearIndex], disccv, (fleetIndex + 1));
 
 			}
 		}
@@ -1131,7 +1131,7 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 
 	for (yearIndex = HistYrMin; yearIndex <= maxyr; yearIndex++)
 		for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++)
-			if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[fleetIndex][allregion][yearIndex][0] > 0)
+			if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[fleetIndex][allregion][yearIndex] > 0)
 				dflt[fleetIndex] = 1;
 			else
 				dflt[fleetIndex] = 0;

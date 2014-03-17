@@ -1080,6 +1080,8 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 
 	int nfleets = bm->K_num_fisheries;
 
+	//printf("Creating management PreLoad arrays\n");
+
 	/* These are always allocated even if the management option is off */
 	bm->reg_season = (int *) i_alloc1d(bm->K_num_reg);
 	bm->phased_out = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 1.0);
@@ -1143,6 +1145,8 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 
 	if(verbose > 0)
 		printf("Allocating management post load array");
+
+	//printf("Creating management PostLoad arrays\n");
 
 	bm->TAC_over = Util_Alloc_Init_3D_Int(bm->K_num_basket, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
 }

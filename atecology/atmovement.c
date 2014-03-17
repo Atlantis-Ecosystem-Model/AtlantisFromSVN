@@ -666,7 +666,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	int ij, k, n, qrt, sp, flagmother, diff, relk, flagsp, /*spjmin, spjmax, spamin =
 	 0, spamax,*/age_mat, sp_ddepend_move, day_part, localised_recruit, sn, rn, den, mig_done, spmigrate, bearlive, stage,
 			flagimposecatch, stock_id = -1, spupdatemig, do_debug, recalc_needed, decdis, do_debug2, sp_feed_while_spawn, sp_spawn_now,
-			flagchannel, desired_chrt, nf, flagcontract_sp, qid, ngene, spawn_period, spawn_date, bcohort;
+			flagchannel, desired_chrt, nf, flagcontract_sp, qid, ngene, spawn_period, spawn_date, bcohort,
+			temp_sensitive_sp, salt_sensitive_sp;
 	double ldayt = bm->t / 86400.0;
 	double migtemp = 86400.0 / dt;
 	int maxij = bm->K_num_stocks_per_sp;
@@ -717,6 +718,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 	day_part = bm->flagday; // 1 = day time, 0 = night time
 	qrt = bm->QofY;
+
+	//printf("Creating movement arrays\n");
 
 	/* Initialise local arrays */
 	newden_sum = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
@@ -1061,6 +1064,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			min_spawnsalt_sp = FunctGroupArray[sp].speciesParams[min_spawn_salt_id];
 			max_spawnsalt_sp = FunctGroupArray[sp].speciesParams[max_spawn_salt_id];
 			min_O2_sp = FunctGroupArray[sp].speciesParams[min_O2_id];
+
+			temp_sensitive_sp = (int)(FunctGroupArray[sp].speciesParams[flagtempsensitive_id]);
+			salt_sensitive_sp = (int)(FunctGroupArray[sp].speciesParams[flagSaltSensitive_id]);
 
 			localised_recruit = (int) (FunctGroupArray[sp].speciesParams[flaglocalrecruit_id]);
 			bearlive = (int) (FunctGroupArray[sp].speciesParams[flagbearlive_id]);
@@ -1463,7 +1469,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								 If not zero the entry. Similarly for salinity and oxygen.
 								 */
 								current_enviro = bm->boxes[ij].tr[k][Temp_i];
-								if (bm->flagtempdepend && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))) {
+								if (temp_sensitive_sp && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))) {
 									newden[sp][n][k][ij] = 0.0;
 								}
 
@@ -1475,9 +1481,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								}
 								*/
 
-
 								current_enviro = bm->boxes[ij].tr[k][Salinity_i];
-								if (bm->flagsaltdepend && ((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp))) {
+								if (salt_sensitive_sp && ((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp))) {
 									newden[sp][n][k][ij] = 0.0;
 								}
 
@@ -2074,6 +2079,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	double totboxden[invert_biosum + 1];
 	int enviro_depend = 0;
 	double ****currentden;
+
+	//printf("Creating invert migration arrays\n");
 
 	currentden = Util_Alloc_Init_4D_Double(bm->nbox, bm->wcnz, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 	current_enviro = 0.0;

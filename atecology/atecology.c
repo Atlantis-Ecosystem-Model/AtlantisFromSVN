@@ -401,6 +401,8 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	int habitat_type = WC;
 	int index;
 
+	//printf("Creating initialBiomass arrays\n");
+
 	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 
 	int i;
@@ -1308,6 +1310,9 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	int fluxnum = -1;
 	int habitat_type = sed_id;
 	int i, hab;
+
+	//printf("Creating initialBiomass sed arrays\n");
+
 	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 
 	boxLayerInfo->sDLscale = 1.0;
@@ -1891,6 +1896,8 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	int fluxnum = -1;
 	int fgIndex, cohort, habitat_type = epi_id, hab, index;
 	double Epifauna = 0, Infauna = 0;
+
+	//printf("Creating initialBiomass epi arrays\n");
 
 	double *initialSedBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 	double *initialEpiBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);

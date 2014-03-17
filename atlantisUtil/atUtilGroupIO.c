@@ -518,7 +518,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 		if(FunctGroupArray[guild].isVertebrate == TRUE){
 			FunctGroupArray[guild].diagTol = 2;
-		}else{
+		} else {
 			if (FunctGroupArray[guild].groupType == CARRION)
 				FunctGroupArray[guild].diagTol = 3;
 			else if (FunctGroupArray[guild].groupType == SED_EP_OTHER ||
@@ -528,8 +528,11 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					FunctGroupArray[guild].groupType == LG_ZOO ||
 					FunctGroupArray[guild].groupType == LG_INF)
 				FunctGroupArray[guild].diagTol = 2;
-			else
-				FunctGroupArray[guild].diagTol = 1;
+			else {
+				FunctGroupArray[guild].diagTol = 1;  // So all phytoplankton, small zooplankton and filter feeders set the adaptive time step
+				if(FunctGroupArray[guild].isCultured) // Except if an aquaculture species then just have it inflicted upon them
+					FunctGroupArray[guild].diagTol = 0;
+			}
 		}
 
 		FunctGroupArray[guild].isOncePerDt = TRUE;
@@ -577,6 +580,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	}
 
 	// Allocate the tracer array memory for each functional group.
+	//printf("Creating functional group arrays on read-in\n");
+
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
 			FunctGroupArray[i].structNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);

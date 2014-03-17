@@ -62,6 +62,7 @@ void Get_Settlers(MSEBoxModel *bm, int species, int wclayer, int stock_id, int d
 void Init_Aging_Arrays(MSEBoxModel *bm, int species, int stock_id, int maxstock_id, FILE *llogfp);
 void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp);
 void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggregate, FILE *llogfp);
+void Reset_Mortality(MSEBoxModel *bm, int sp);
 void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, int rec_related, FILE *llogfp);
 void Update_Aging_Numbers(MSEBoxModel *bm, int species, int cohort, int stock_id, double dennow, int do_debug, FILE *llogfp);
 void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxstock_id, int do_debug, FILE *llogfp);
@@ -115,6 +116,8 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 			plankton, vertdistrib, starting_num, new_num, amt, sp_AgeClassSize;
 	double *lostden_zero = Util_Alloc_Init_1D_Double(bm->K_num_max_genetypes, 0.0);
 	int *active_den = Util_Alloc_Init_1D_Int((bm->K_num_max_cohort * bm->K_num_max_genetypes), 0.0);
+
+	//printf("Created Vertebrate Reproduction arrays\n");
 
 	if (verbose > 1)
 		printf("Doing vertebrate reproduction\n");
@@ -173,10 +176,13 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 		if ((FunctGroupArray[species].speciesParams[flag_id] == TRUE) && ((FunctGroupArray[species].isVertebrate == TRUE)
 				|| (FunctGroupArray[species].groupAgeType == AGE_STRUCTURED))) {
 
-			if ((bm->which_check == species) && (bm->current_box == bm->checkbox))
+			if ((bm->which_check == species) && ((bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)))
 				do_debug = 1;
 			else
 				do_debug = 0;
+
+			if ((bm->which_check == species) && ((bm->current_box == 1) && (bm->dayt >= bm->checkstart)))
+				do_debug = 1;
 
 			/** Initialisation **/
 			/* Define num_cohorts = FunctGroupArray[species].numCohorts so that when use it as index to call
@@ -222,7 +228,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					do_debug = 1;
 
 				if (do_debug && (bm->which_check == species))
-					fprintf(llogfp, "overall_checkday: %d, sp_check_day: %d, for sp %s\n", overall_checkday, sp_checkday, FunctGroupArray[species].groupCode);
+					fprintf(llogfp, "overall_checkday: %d, spawn_check_day: %d, for sp %s\n", overall_checkday, sp_checkday, FunctGroupArray[species].groupCode);
 
 				if (overall_checkday == sp_checkday) {
 					done_something = 1;
@@ -578,8 +584,10 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 	if((bm->current_box == bm->checkbox) && (bm->dayt > bm->checkstart) && (bm->which_check == species))
 		do_debug = 1;
 
-	if((bm->dayt > bm->checkstart) && (bm->which_check == species))
+	if((bm->dayt >= bm->checkstart) && (bm->which_check == species))
 		do_debug = 1;
+
+	//printf("Creating Init Spawn arrays\n");
 
 	not_finished = Util_Alloc_Init_1D_Int(sp_numGeneTypes, 0);
 	ngene_done = Util_Alloc_Init_1D_Int(sp_numGeneTypes, 0);
@@ -644,7 +652,8 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 
 			if (overall_checkday == (EMBRYO[species].EndDay[chrt][expect_id] + 1)) {
 				for (nq = 1; nq < EMBRYO[species].num_in_larval_queue; nq++) {
-					if (do_debug && (species == bm->which_check)) {
+					//if (do_debug && (species == bm->which_check)) {
+					if (species == bm->which_check) {
 						fprintf(llogfp,"Time: %e, %s-%d, nq: %d, overall_checkday: %d, EndDay: %d, StartDay[nq-1]: %d, StartDay[nq]: %d, EndDay[nq-1]: %d, EndDay[nq]: %d, RecruitPeriod[nq-1]: %e, RecruitPeriod[nq]: %e\n",
 						bm->dayt, FunctGroupArray[species].groupCode, chrt, nq, overall_checkday, EMBRYO[species].EndDay[chrt][expect_id],
 						EMBRYO[species].StartDay[chrt][nq - 1], EMBRYO[species].StartDay[chrt][nq],
@@ -1138,7 +1147,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 	int ngene = 0;
 	int do_debug = 0;
 
-	if((bm->current_box == bm->checkbox) && (bm->dayt > bm->checkstart) && (bm->which_check == species))
+	if((bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart) && (bm->which_check == species))
 		do_debug = 1;
 
 	for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
@@ -1242,7 +1251,9 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
  *
  */
 double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FILE *llogfp) {
-	int sensitive_sp = (int) (FunctGroupArray[species].speciesParams[flagtempsensitive_id]);
+	int temp_sensitive_sp = (int) (FunctGroupArray[species].speciesParams[flagtempsensitive_id]);
+	int salt_sensitive_sp = (int)(FunctGroupArray[species].speciesParams[flagSaltSensitive_id]);
+	int pHsensitive_sp = (int) (FunctGroupArray[species].speciesParams[flagfecundsensitive_id]);
 	int sp_q10eff = (int) (FunctGroupArray[species].speciesParams[flagq10eff_id]);
 	int envforceid = (int) (FunctGroupArray[species].speciesParams[envforce_id]);
 	int flagcontract_sp = (int)(FunctGroupArray[species].speciesParams[flagcontract_tol_id]);
@@ -1257,7 +1268,6 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 	double enviro_scalar = 1.0;
 	double pHscalar = 1.0;
 	double Tscalar = 1.0;
-	int pHsensitive_sp = (int) (FunctGroupArray[species].speciesParams[flagfecundsensitive_id]);
 
 	/* pH contribution */
 	pHscalar = (FunctGroupArray[species].pHcorr - 1.0);
@@ -1274,8 +1284,9 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 		pHscalar = 1.0;
 	}
 
-	/* Temperature effects */
-	if (sensitive_sp) {
+	if (temp_sensitive_sp) {
+
+		/* Combined temperature effects */
 		if((FunctGroupArray[species].Tcorr * pHscalar) < 1.0)
 			Tscalar = (FunctGroupArray[species].Tcorr * pHscalar);
 		else
@@ -1285,13 +1296,26 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 			enviro_scalar *= Tscalar;
 		} else if (sp_q10eff == 2) {
 			enviro_scalar *= Tscalar;
+		} else {
+			/* simple pH effects */
+			enviro_scalar *= FunctGroupArray[species].pHcorr;
+
+			/* No such setting as yet
+			if ( current_PH < min_spawnpH_sp)
+				enviro_scalar *= 0.0;
+			else if ( current_PH > max_spawnpH_sp)
+				enviro_scalar *= 0.0;
+			*/
 		}
 
+		/* Other temperature effects */
 		if (H2Otemp < min_spawntemp_sp)
 			enviro_scalar *= 0.0;
 		else if (H2Otemp > max_spawntemp_sp)
 			enviro_scalar *= 0.0;
+	}
 
+	if (salt_sensitive_sp){
 		/* Salinity effects */
 		enviro_scalar *= FunctGroupArray[species].Scorr;
 
@@ -1299,16 +1323,6 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 			enviro_scalar *= 0.0;
 		else if ( current_SALT > max_spawnsalt_sp)
 			enviro_scalar *= 0.0;
-
-		/* pH effects */
-		enviro_scalar *= FunctGroupArray[species].pHcorr;
-
-		if ( current_PH < min_spawnpH_sp)
-			enviro_scalar *= 0.0;
-		else if ( current_PH > max_spawnpH_sp)
-			enviro_scalar *= 0.0;
-
-
 	}
 
 	/* Environmental forcing */
@@ -1322,7 +1336,12 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 		}
 	}
 
-	//fprintf(llogfp, "%s has sensitive_sp: %d, pHscalar: %e, Tscalar: %e, flagtsforcerecruit: %d\n", FunctGroupArray[species].groupCode, sensitive_sp, pHscalar, Tscalar, bm->flagtsforcerecruit);
+	if (bm->which_check == species){
+		fprintf(llogfp, "%s has sensitive_sp: %d, pHscalar: %e, Tscalar: %e, flagtsforcerecruit: %d\n", FunctGroupArray[species].groupCode, temp_sensitive_sp, pHscalar, Tscalar, bm->flagtsforcerecruit);
+		fprintf(llogfp, "%s has H2Otemp: %e min_spawntemp_sp: %e max_spawntemp_sp: %e current_SALT: %e min_spawnsalt_sp: %e max_spawnsalt_sp: %e current_PH: %e min_spawnpH_sp: %e max_spawnpH_sp: %e\n",
+				FunctGroupArray[species].groupCode, H2Otemp, min_spawntemp_sp, max_spawntemp_sp,
+				current_SALT, min_spawnsalt_sp, max_spawnsalt_sp, current_PH, min_spawnpH_sp, max_spawnpH_sp);
+	}
 
 	return enviro_scalar;
 }
@@ -1363,7 +1382,7 @@ void Find_Final_Recruit_Distribtuion(MSEBoxModel *bm, int species, double enviro
 			 - checks to make sure distributions don't lead to artifical reseeding are
 			 done on model initialisation on whenever the're reset (e.g. by movement, if
 			 have localised recruitment) */
-			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = EMBRYO[species].BulkRecruits[ngene] * hab_scalar * enviro_scalar * vertdistrib * bm->recruit_hdistrib[ngene][bm->current_box][species];
+			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = EMBRYO[species].BulkRecruits[ngene] * enviro_scalar * vertdistrib * bm->recruit_hdistrib[ngene][bm->current_box][species];
 			totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
 
 			if (do_debug && (species == bm->which_check))
@@ -1511,11 +1530,11 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
 	int pred = 0;
 	int qid = EMBRYO[species].latest_in_larval_queue;
 	int maxstock_id = (int) (FunctGroupArray[species].speciesParams[numstock_id]);
-	double yoysum = 0.0;
+	double yoysum = 0.0, biomass, chrt_biomass;
 	double KWSR_sp = FunctGroupArray[species].speciesParams[KWSR_id];
 	double KWRR_sp = FunctGroupArray[species].speciesParams[KWRR_id];
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
-	int ngene = 0, i = 0;
+	int ngene = 0, i = 0, stock_id = 0, relk, den, k, diff;
 	int fished_chrt = 0;
 
 	double *yoy = Util_Alloc_Init_1D_Double(sp_numGeneTypes, 0.0);
@@ -1529,7 +1548,6 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
 				// Do nothing its stored already
 			} else {
 				tot_yoy[species][i] = EMBRYO[species].Larvae[i][ngene][qid];
-				bm->calcTrackedMort[species][0][i][start_id] = EMBRYO[species].Larvae[i][ngene][qid];
 			}
 		}
 	}
@@ -1541,26 +1559,6 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
 				EMBRYO[species].StartDay[ngene][expect_id], EMBRYO[species].EndDay[ngene][expect_id]);
 	}
 
-	/* Update numbers to use for per pred calculations */
-	bm->calcNstartPerPred[species][hist_id] = bm->calcNstartPerPred[species][expect_id];
-	bm->calcNstartPerPred[species][expect_id] = yoysum;
-	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-		bm->calcMnumPerPred[species][pred][hist_id] = bm->calcMnumPerPred[species][pred][expect_id];
-		bm->calcMnumPerPred[species][pred][expect_id] = 0;
-	}
-
-	/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals */
-	bm->calcMLinearMort[species][hist_id] = bm->calcMLinearMort[species][expect_id];
-	bm->calcMLinearMort[species][expect_id] = 0;
-
-	bm->calcMQuadMort[species][hist_id] = bm->calcMQuadMort[species][expect_id];
-	bm->calcMQuadMort[species][expect_id] = 0;
-
-	bm->calcMPredMort[species][hist_id] = bm->calcMPredMort[species][expect_id];
-	bm->calcMPredMort[species][expect_id] = 0;
-
-	FunctGroupArray[species].speciesParams[calcPerPredupdate_date_id] = bm->TofY;
-
 	/* Update Pseudo assessment estimates */
 	fished_chrt = (int) (FunctGroupArray[species].speciesParams[Age95pcntV_id]);
 	if (fished_chrt < (FunctGroupArray[species].numCohorts / 2))
@@ -1571,27 +1569,113 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
 	 * Don't think this can ever happen due to check above!
 	 */
 
-	if (fished_chrt == 0) {
+	if (fished_chrt < sp_numGeneTypes) {
 		/* Store last year's records in case they're needed in the assessment */
 		bm->calcMnum[species][hist_id] = bm->calcMnum[species][expect_id];
 		bm->calcFnum[species][hist_id] = bm->calcFnum[species][expect_id];
 		bm->calcNstart[species][hist_id] = bm->calcNstart[species][expect_id];
 		FunctGroupArray[species].speciesParams[calcupdate_date_id] = bm->TofY;
+		FunctGroupArray[species].speciesParams[calcPerPredupdate_date_id] = bm->TofY;
 
-		/* Initialise mortality trackers for pseudo assessment */
-		bm->calcMnum[species][expect_id] = 0;
-		bm->calcFnum[species][expect_id] = 0;
-
+		bm->calcNstartPerPred[species][hist_id] = bm->calcNstartPerPred[species][expect_id];
 		for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 			bm->calcMnumPerPred[species][pred][hist_id] = bm->calcMnumPerPred[species][pred][expect_id];
 			bm->calcMnumPerPred[species][pred][expect_id] = 0;
 		}
 
-		/* Set starting cohort size for pseduo assessment */
-		bm->calcNstart[species][expect_id] = yoysum;
+		/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals */
+		bm->calcMLinearMort[species][hist_id] = bm->calcMLinearMort[species][expect_id];
+		bm->calcMLinearMort[species][expect_id] = 0;
+
+		bm->calcMQuadMort[species][hist_id] = bm->calcMQuadMort[species][expect_id];
+		bm->calcMQuadMort[species][expect_id] = 0;
+
+		bm->calcMPredMort[species][hist_id] = bm->calcMPredMort[species][expect_id];
+		bm->calcMPredMort[species][expect_id] = 0;
+
+		/* Initialise mortality trackers for pseudo assessment */
+		bm->calcMnum[species][expect_id] = 0;
+		bm->calcFnum[species][expect_id] = 0;
+
+		/* Set starting cohort size for pseduo assessment - Zero for update below (otherwise done in recruitment) */
+		bm->calcNstart[species][expect_id] = 0;
 
 		//fprintf(llogfp, "%s set startN to %e\n", FunctGroupArray[species].groupCode, yoysum);
 	}
+
+	// Now initialise the calcN and starting numbers in bm->calcTrackedMort
+	biomass = 0.0;
+	for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
+		for (k = 0; k < maxstock_id; k++) {
+			/* Sort out the mortality estimates and initialise for next year */
+			bm->calcTrackedMort[species][ngene][k][finalM1_id] = bm->calcTrackedMort[species][ngene][k][ongoingM1_id] / (bm->calcTrackedMort[species][ngene][k][start_id] + small_num);
+			bm->calcTrackedMort[species][ngene][k][finalM2_id] = bm->calcTrackedMort[species][ngene][k][ongoingM2_id] / (bm->calcTrackedMort[species][ngene][k][start_id] + small_num);
+			bm->calcTrackedMort[species][ngene][k][finalF_id] = bm->calcTrackedMort[species][ngene][k][ongoingF_id] / (bm->calcTrackedMort[species][ngene][k][start_id] + small_num);
+
+			for(pred=0; pred < bm->K_num_tot_sp; pred++){
+				bm->calcTrackedPredMort[species][ngene][k][pred][final_id] = bm->calcTrackedPredMort[species][ngene][k][pred][ongoing_id] / (bm->calcTrackedMort[species][ngene][k][start_id] + small_num);
+				bm->calcTrackedPredMort[species][ngene][k][pred][ongoing_id] = 0.0;
+			}
+
+			bm->calcTrackedMort[species][ngene][k][ongoingM1_id] = 0.0;
+			bm->calcTrackedMort[species][ngene][k][ongoingM2_id] = 0.0;
+			bm->calcTrackedMort[species][ngene][k][ongoingF_id] = 0.0;
+
+			bm->calcTrackedMort[species][ngene][k][start_id] = 0.0;
+		}
+		// Now initialise the calcN and starting numbers in bm->calcTrackedMort
+		if (FunctGroupArray[species].groupAgeType == AGE_STRUCTURED) {
+			den = FunctGroupArray[species].NumsTracers[ngene];
+			for (i = 0; i < bm->nbox; i++) {
+				if (bm->boxes[i].type != BOUNDARY) {
+					diff = bm->wcnz - bm->boxes[i].nz;
+					for (k = 0; k < bm->boxes[i].nz; k++) {
+						if (fished_chrt == ngene )
+							biomass += bm->boxes[i].tr[k][den];
+						relk = k + diff;
+						stock_id = Util_Get_Current_Stock_Index(bm, species, i, relk);
+						bm->calcTrackedMort[species][ngene][stock_id][start_id] += bm->boxes[i].tr[k][den];
+						biomass += bm->boxes[i].tr[k][den];
+					}
+				}
+			}
+			for (i = 0; i < maxstock_id; i++) {
+				bm->calcTrackedMort[species][ngene][i][start_id] += EMBRYO[species].Larvae[i][ngene][qid];
+				biomass += EMBRYO[species].Larvae[i][ngene][qid];
+			}
+		} else {
+			den = FunctGroupArray[species].totNTracers[ngene];
+			for (i = 0; i < bm->nbox; i++) {
+				// Loop through each pelagic layer
+				diff = bm->wcnz - bm->boxes[i].nz;
+				for (k = 0; k < bm->boxes[i].nz; k++) {
+					relk = k + diff;
+					stock_id = Util_Get_Current_Stock_Index(bm, species, i, relk);
+					biomass += bm->boxes[i].tr[k][den] * bm->boxes[i].dz[k] * bm->boxes[i].area * FunctGroupArray[species].habitatCoeffs[WC];
+					chrt_biomass = bm->boxes[i].tr[k][den] * bm->boxes[i].dz[k] * bm->boxes[i].area * FunctGroupArray[species].habitatCoeffs[WC];
+					bm->calcTrackedMort[species][ngene][stock_id][start_id] += chrt_biomass;
+				}
+				// Get stocks based on assuming dealing with deepest water column layer
+				relk = diff;  // As k = 0
+				stock_id = Util_Get_Current_Stock_Index(bm, species, i, relk);
+				// Loop through each sediment layer
+				for (k = 0; k < bm->boxes[i].sm.nz; k++) {
+					biomass += bm->boxes[i].sm.tr[k][den] * bm->boxes[i].sm.dz[k] * bm->boxes[i].area * FunctGroupArray[species].habitatCoeffs[SED];
+					chrt_biomass = bm->boxes[i].sm.tr[k][den] * bm->boxes[i].sm.dz[k] * bm->boxes[i].area * FunctGroupArray[species].habitatCoeffs[SED];
+					bm->calcTrackedMort[species][ngene][stock_id][start_id] += chrt_biomass;
+				}
+				// Loop over epibenthic layer
+				if (FunctGroupArray[species].habitatCoeffs[EPIFAUNA] > 0) {
+					biomass += bm->boxes[i].epi[den] * bm->boxes[i].area * FunctGroupArray[species].habitatCoeffs[EPIFAUNA];
+					chrt_biomass = bm->boxes[i].epi[den] * bm->boxes[i].area * FunctGroupArray[species].habitatCoeffs[EPIFAUNA];
+					bm->calcTrackedMort[species][ngene][stock_id][start_id] += chrt_biomass;
+				}
+			}
+		}
+	}
+	/* Set starting cohort size for pseduo assessment */
+	bm->calcNstart[species][expect_id] = biomass;
+	bm->calcNstartPerPred[species][expect_id] = biomass;
 
 	free1d(yoy);
 	return;
@@ -1865,7 +1949,7 @@ void Update_Aging_Numbers(MSEBoxModel *bm, int species, int cohort, int stock_id
 			bm->tempPopRatio[stock_id][species][cohort][i] += VERTinfo[species][cohort][DEN_id]
 					* FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i - 1];
 
-			if((!_finite(bm->tempPopRatio[stock_id][species][cohort][i])) || (species == bm->which_check)){
+			if((!_finite(bm->tempPopRatio[stock_id][species][cohort][i])) || ((species == bm->which_check) && do_debug)){
 				fprintf(llogfp,"Time: %e %s-%d in Box%d-%d has tempPopRatio %e for stock %d subclass %d as DEN: %e boxPopRatio: %e\n",
 						bm->dayt, FunctGroupArray[species].groupCode, cohort, bm->current_box, bm->current_layer,
 						bm->tempPopRatio[stock_id][species][cohort][i], stock_id, i, VERTinfo[species][cohort][DEN_id],
@@ -2191,6 +2275,8 @@ void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned
 	int vidr = FunctGroupArray[species].resNTracers[cohort];
 	int vidd = FunctGroupArray[species].NumsTracers[cohort];
 
+	do_debug = 1;
+
 	// Sanity check before we start
 	if(localWCTracers[vidd] < 0.0)
 		localWCTracers[vidd] = 0.0;
@@ -2236,8 +2322,11 @@ void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned
 
 	}
 	if ((do_debug && (bm->which_check == species)) || (!_finite(localWCTracers[vidd]))) {
-		fprintf(llogfp, "Time: %e %s-%d newPool: %e (%e) with SN: %e RN: %e (Spawned_Matter: %e shiftDEN: %e)\n", bm->dayt, FunctGroupArray[species].groupCode, cohort,
-			localWCTracers[vidd], shiftVERT[species][cohort][DEN_id], localWCTracers[vids], localWCTracers[vidr], Spawned_Matter, shiftVERT[species][cohort][DEN_id]);
+		fprintf(llogfp, "Time: %e %s-%d newPool: %e (%e) with SN: %e RN: %e (Spawned_Matter: %e shiftDEN: %e)\n",
+				bm->dayt, FunctGroupArray[species].groupCode, cohort,
+				localWCTracers[vidd], shiftVERT[species][cohort][DEN_id],
+				localWCTracers[vids], localWCTracers[vidr],
+				Spawned_Matter, shiftVERT[species][cohort][DEN_id]);
 	}
 
 	if((!_finite(localWCTracers[vidd]))){
@@ -2269,7 +2358,7 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 	int do_debug = 0;
 
 	//if(((bm->nbox < bm->checkbox) || (bm->current_box == bm->checkbox)) && (bm->dayt > bm->checkstart) && (bm->which_check == sp))
-	if(bm->which_check == sp)
+	if((bm->which_check == sp) && (bm->dayt >= bm->checkstart))
 		do_debug = 1;
 
 	if(rec_related) {
@@ -2441,7 +2530,7 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 				}
 				if(!totksum[stock_id]){
 					totksum[stock_id] = small_num;
-					fprintf(llogfp,"Time %e box%d-%d %s-%d having to apply a smooth age distribution across subclasses as sum zero",
+					fprintf(llogfp,"Time %e box%d-%d %s-%d having to apply a smooth age distribution across subclasses as sum zero\n",
 							bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort);
 
 					// Apply smoother distribution
@@ -2832,8 +2921,8 @@ int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort) {
  *
  */
 void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
-	int ij, k, stock_id, diff, relk, sp, cohort, age_mat, sn, rn, den, maxstock, need_update, sp_mignum, fished_chrt, wk,
-			do_debug, pred, qid, cid, nextcid, stage, this_stage, young_in_old_out;
+	int ij, k, stock_id, diff, relk, sp, cohort, age_mat, sn, rn, den, maxstock, need_update, sp_mignum, wk,
+			do_debug, qid, cid, nextcid, stage, this_stage, young_in_old_out;
 	double dennow, denup, snnow, rnnow, nextden, sp_AgeSize, oldden, oldSN, oldRN, finalmig, avgsn, avgrn, totmig;
 	// double totsum, sp_AgeClassSize;
 	double *tot_new_mat;
@@ -2842,88 +2931,25 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 
 	tot_new_mat = (double *) alloc1d(bm->K_num_max_cohort * bm->K_num_max_genetypes);
 
-	if (((bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->dayt > bm->checkstart))
+	if (((bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->dayt >= bm->checkstart))
 		do_debug = 1;
 	else
 		do_debug = 0;
 
+	//if(bm->dayt >= bm->checkstart)
+	//	do_debug = 1;
+
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].isVertebrate == TRUE) {
 
-			need_update = (int) (FunctGroupArray[sp].speciesParams[need_matupdate_id]);
 			//sp_AgeClassSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
+			need_update = (int) (FunctGroupArray[sp].speciesParams[need_matupdate_id]);
 			sp_AgeSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
 			maxstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
 			sp_mignum = (int) (MIGRATION[sp].num_in_queue);
 			age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
 
 			if (need_update) {
-				/* Store last year's records in case they're needed in the assessment */
-				bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
-				bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
-				bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
-				FunctGroupArray[sp].speciesParams[calcupdate_date_id] = bm->TofY;
-
-				for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-					bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
-					bm->calcMnumPerPred[sp][pred][expect_id] = 0;
-				}
-
-				/* Done once at point of reproduction so no need for an update here
-				 for(pred=0; pred < bm->K_num_tot_sp; pred++){
-				 bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
-				 bm->calcMnumPerPred[sp][pred][expect_id] = 0;
-				 }
-				 */
-
-				/* Get starting numbers for pseduo assessment */
-				fished_chrt = (int) (FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
-				if (fished_chrt < ((FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes) / 2))
-					fished_chrt = ((FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes) / 2);
-
-				if (fished_chrt > 0) {
-					bm->calcNstart[sp][expect_id] = 0;
-					for (k = 0; k < maxstock; k++) {
-						bm->calcNstart[sp][expect_id] += FunctGroupArray[sp].agingVERT[fished_chrt][k][DEN_id];
-					}
-					//fprintf(llogfp, "%s has startN = %e. Fished cohort = %d\n", FunctGroupArray[sp].groupCode, bm->calcNstart[sp][expect_id], fished_chrt);
-				}
-
-				/* For purposes of PerPred calculations sum on all these new individuals too */
-				/*
-				 for (k = 0; k < maxstock; k++) {
-					bm->calcNstartPerPred[sp][expect_id] += FunctGroupArray[sp].agingVERT[fished_chrt][k][DEN_id];
-				}
-				*/
-				for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
-					for (k = 0; k < maxstock; k++) {
-						bm->calcNstartPerPred[sp][expect_id] += FunctGroupArray[sp].agingVERT[cohort][k][DEN_id];
-
-						/* Sort out the mortality estimates and initialise for next year */
-						bm->calcTrackedMort[sp][cohort][k][finalM1_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM1_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
-						bm->calcTrackedMort[sp][cohort][k][finalM2_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
-						bm->calcTrackedMort[sp][cohort][k][finalF_id] = bm->calcTrackedMort[sp][cohort][k][ongoingF_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
-
-						for(pred=0; pred < bm->K_num_tot_sp; pred++){
-							bm->calcTrackedPredMort[sp][cohort][k][pred][final_id] = bm->calcTrackedPredMort[sp][cohort][k][pred][ongoing_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
-							bm->calcTrackedPredMort[sp][cohort][k][pred][ongoing_id] = 0.0;
-						}
-
-						bm->calcTrackedMort[sp][cohort][k][ongoingM1_id] = 0.0;
-						bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] = 0.0;
-						bm->calcTrackedMort[sp][cohort][k][ongoingF_id] = 0.0;
-						if(cohort > 0)  // Recruits done in reproduction step
-							bm->calcTrackedMort[sp][cohort][k][start_id] = FunctGroupArray[sp].agingVERT[cohort][k][DEN_id];
-
-						//fprintf(llogfp, "bm->agingVERT[%d][%d][%d][DEN_id] = %e\n", sp, cohort, k, bm->agingVERT[sp][cohort][k][DEN_id]);
-
-					}
-				}
-
-
-				/* Initialise mortality trackers for pseudo assessment */
-				bm->calcMnum[sp][expect_id] = 0;
-				bm->calcFnum[sp][expect_id] = 0;
 
 				/* Initialise */
 				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
@@ -3196,6 +3222,10 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 
 				/* Reset update */
 				FunctGroupArray[sp].speciesParams[need_matupdate_id] = 0;
+
+				/** Reset the mortality estimates **/
+				Reset_Mortality(bm, sp);
+
 			}
 		}
 	}
@@ -3207,6 +3237,124 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 
 	return;
 
+}
+
+/************************************************************************************************************************************
+ * Resetting the mortality
+ */
+void Reset_Mortality(MSEBoxModel *bm, int sp) {
+	int pred, fished_chrt, cohort, k, ij, stock_id, den, diff, relk;
+	int maxstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
+	double biomass, chrt_biomass;
+
+	/* Get starting numbers for pseduo assessment */
+	fished_chrt = (int) (FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
+	if (fished_chrt < ((FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes) / 2))
+		fished_chrt = ((FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes) / 2);
+
+	if (fished_chrt >= FunctGroupArray[sp].numGeneTypes) {
+		/* Store last year's records in case they're needed in the assessment */
+		bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
+		bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
+		bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
+		FunctGroupArray[sp].speciesParams[calcupdate_date_id] = bm->TofY;
+		FunctGroupArray[sp].speciesParams[calcPerPredupdate_date_id] = bm->TofY;
+
+		bm->calcNstartPerPred[sp][hist_id] = bm->calcNstartPerPred[sp][expect_id];
+		for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+			bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
+			bm->calcMnumPerPred[sp][pred][expect_id] = 0;
+		}
+
+		/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals */
+		bm->calcMLinearMort[sp][hist_id] = bm->calcMLinearMort[sp][expect_id];
+		bm->calcMLinearMort[sp][expect_id] = 0;
+
+		bm->calcMQuadMort[sp][hist_id] = bm->calcMQuadMort[sp][expect_id];
+		bm->calcMQuadMort[sp][expect_id] = 0;
+
+		bm->calcMPredMort[sp][hist_id] = bm->calcMPredMort[sp][expect_id];
+		bm->calcMPredMort[sp][expect_id] = 0;
+
+		/* Initialise mortality trackers for pseudo assessment */
+		bm->calcMnum[sp][expect_id] = 0;
+		bm->calcFnum[sp][expect_id] = 0;
+
+		/* Set starting cohort size for pseduo assessment - Zero for update below (otherwise done in recruitment) */
+		bm->calcNstart[sp][expect_id] = 0;
+	}
+
+	/* For purposes of PerPred calculations sum on all these new individuals too */
+	biomass = 0;
+	for(cohort=(FunctGroupArray[sp].numGeneTypes + 1); cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+		for (k = 0; k < maxstock; k++) {
+			/* Sort out the mortality estimates and initialise for next year */
+			bm->calcTrackedMort[sp][cohort][k][finalM1_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM1_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
+			bm->calcTrackedMort[sp][cohort][k][finalM2_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
+			bm->calcTrackedMort[sp][cohort][k][finalF_id] = bm->calcTrackedMort[sp][cohort][k][ongoingF_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
+
+			for(pred=0; pred < bm->K_num_tot_sp; pred++){
+				bm->calcTrackedPredMort[sp][cohort][k][pred][final_id] = bm->calcTrackedPredMort[sp][cohort][k][pred][ongoing_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
+				bm->calcTrackedPredMort[sp][cohort][k][pred][ongoing_id] = 0.0;
+			}
+
+			bm->calcTrackedMort[sp][cohort][k][ongoingM1_id] = 0.0;
+			bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] = 0.0;
+			bm->calcTrackedMort[sp][cohort][k][ongoingF_id] = 0.0;
+
+			bm->calcTrackedMort[sp][cohort][k][start_id] = 0.0;
+		}
+
+		// Now initialise the calcN and starting numbers in bm->calcTrackedMort - Zero here... Recruits done in reproduction step
+		if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED) {
+			den = FunctGroupArray[sp].NumsTracers[cohort];
+			for (ij = 0; ij < bm->nbox; ij++) {
+				if (bm->boxes[ij].type != BOUNDARY) {
+					diff = bm->wcnz - bm->boxes[ij].nz;
+					for (k = 0; k < bm->boxes[ij].nz; k++) {
+						if (fished_chrt == cohort )
+							biomass += bm->boxes[ij].tr[k][den];
+						relk = k + diff;
+						stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
+						bm->calcTrackedMort[sp][cohort][stock_id][start_id] += bm->boxes[ij].tr[k][den];
+					}
+				}
+			}
+		} else {
+			den = FunctGroupArray[sp].totNTracers[cohort];
+			for (ij = 0; ij < bm->nbox; ij++) {
+				// Loop through each pelagic layer
+				 diff = bm->wcnz - bm->boxes[ij].nz;
+				for (k = 0; k < bm->boxes[ij].nz; k++) {
+					relk = k + diff;
+					stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
+					biomass += bm->boxes[ij].tr[k][den] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+					chrt_biomass = bm->boxes[ij].tr[k][den] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+					bm->calcTrackedMort[sp][cohort][stock_id][start_id] += chrt_biomass;
+				}
+				// Set relk for sediment and epibenthos by assuming its the one in deepest vertical layer
+				relk = diff;   // As assuming k = 0
+				stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
+
+				// Loop through each sediment layer
+				for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
+					biomass += bm->boxes[ij].sm.tr[k][den] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+					chrt_biomass = bm->boxes[ij].sm.tr[k][den] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+					bm->calcTrackedMort[sp][cohort][stock_id][start_id] += chrt_biomass;
+				}
+				// Loop over epibenthic layer
+				if (FunctGroupArray[sp].habitatCoeffs[EPIFAUNA] > 0) {
+					biomass += bm->boxes[ij].epi[den] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+					chrt_biomass = bm->boxes[ij].epi[den] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+					bm->calcTrackedMort[sp][cohort][stock_id][start_id] += chrt_biomass;
+				}
+			}
+		}
+	}
+	bm->calcNstart[sp][expect_id] = biomass;
+	bm->calcNstartPerPred[sp][expect_id] = biomass;
+
+	return;
 }
 
 /*********************************************************************************************************************************************************
@@ -3249,7 +3397,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 			} else
 				do_debug = 0;
 			
-			if((bm->current_box == bm->checkbox) && (bm->dayt > bm->checkstart) && (bm->which_check == species)) 
+			if(((bm->current_box == bm->checkbox) || (bm->dayt >= bm->checkstart)) && (bm->which_check == species))
 				do_debug = 1;
 			//do_debug = 1;
 
@@ -3404,7 +3552,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 					if (localised_recruit) {
 						tot_yoy[species][maxstock_id] += spawned_biomass;
 						tot_yoy[species][stock_id] += spawned_biomass;
-						// Do I need to set bm->calcTrackedMort[species][0][i][start_id] here?
+						bm->calcTrackedMort[species][0][stock_id][start_id] += spawned_biomass;  // TODO: Is this covered in general update anyways?
 					}
 				}
 				if (overall_checkday == (sp_spawnday + (additional_day * 2.0))) {
@@ -3616,7 +3764,7 @@ double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int
 	double recover_mult_sp = FunctGroupArray[species].speciesParams[recover_mult_id];
 	double recover_start_sp = FunctGroupArray[species].speciesParams[recover_start_id];
 
-	if((bm->current_box == bm->checkbox) && (bm->dayt > bm->checkstart) && (bm->which_check == species))
+	if(((bm->current_box == bm->checkbox) || (bm->dayt >= bm->checkstart)) && (bm->which_check == species))
 		do_debug = 1;
 
 	if (localised_recruit) {
@@ -3709,13 +3857,14 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 	//int spawnupdate, ageupdate, done_something, cohort
 	int sp, ij, k, n, pid;
 	double biomass, chrt_biomass;
-	int pred;
+	int pred, diff, relk, stock_id;
 
 	/* Updating starting biomass for age structured invertebrate pools here */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		int maxstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
 			//if ((FunctGroupArray[sp].isVertebrate == FALSE) && (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)) {
-			if (FunctGroupArray[sp].isVertebrate == FALSE){
+			if ((FunctGroupArray[sp].groupAgeType == BIOMASS) && (!bm->TofY)){
 				bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
 				bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
 				bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
@@ -3729,44 +3878,57 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					bm->calcMnumPerPred[sp][pred][expect_id] = 0;
 				}
 
-
 				/* Calculate total biomass */
 				biomass = 0;
 				for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
 					pid = FunctGroupArray[sp].totNTracers[n];
-	                bm->calcTrackedMort[sp][n][0][finalM1_id] = bm->calcTrackedMort[sp][n][0][ongoingM1_id] / (bm->calcTrackedMort[sp][n][0][start_id] + small_num);
-	                bm->calcTrackedMort[sp][n][0][finalM2_id] = bm->calcTrackedMort[sp][n][0][ongoingM2_id] / (bm->calcTrackedMort[sp][n][0][start_id] + small_num);
-	                bm->calcTrackedMort[sp][n][0][finalF_id] = bm->calcTrackedMort[sp][n][0][ongoingF_id] / (bm->calcTrackedMort[sp][n][0][start_id] + small_num);
+					for (k = 0; k < maxstock; k++) {
+						bm->calcTrackedMort[sp][n][k][finalM1_id] = bm->calcTrackedMort[sp][n][k][ongoingM1_id] / (bm->calcTrackedMort[sp][n][k][start_id] + small_num);
+						bm->calcTrackedMort[sp][n][k][finalM2_id] = bm->calcTrackedMort[sp][n][k][ongoingM2_id] / (bm->calcTrackedMort[sp][n][k][start_id] + small_num);
+						bm->calcTrackedMort[sp][n][k][finalF_id] = bm->calcTrackedMort[sp][n][k][ongoingF_id] / (bm->calcTrackedMort[sp][n][k][start_id] + small_num);
 
-	                for(pred=0; pred < bm->K_num_tot_sp; pred++){
-	                	bm->calcTrackedPredMort[sp][n][0][pred][final_id] = bm->calcTrackedPredMort[sp][n][0][pred][ongoing_id] / (bm->calcTrackedMort[sp][n][0][start_id] + small_num);
-	                	bm->calcTrackedPredMort[sp][n][0][pred][ongoing_id] = 0.0;
-	                }
+						//fprintf(llogfp,"Time: %e %s-%d has finalM1: %e ongoingM1: %e start: %e\n",
+						//		bm->dayt, FunctGroupArray[sp].groupCode, n, bm->calcTrackedMort[sp][n][k][finalM1_id], bm->calcTrackedMort[sp][n][k][ongoingM1_id], (bm->calcTrackedMort[sp][n][k][start_id] + small_num));
 
-	                bm->calcTrackedMort[sp][n][0][ongoingM1_id] = 0.0;
-					bm->calcTrackedMort[sp][n][0][ongoingM2_id] = 0.0;
-					bm->calcTrackedMort[sp][n][0][ongoingF_id] = 0.0;
-	                bm->calcTrackedMort[sp][n][0][start_id] = 0.0;
-
-	                chrt_biomass = 0.0;
-					for (ij = 0; ij < bm->nbox; ij++) {
-						// Loop through each pelagic layer
-						for (k = 0; k < bm->boxes[ij].nz; k++) {
-							biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
-							chrt_biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+						for(pred=0; pred < bm->K_num_tot_sp; pred++){
+							bm->calcTrackedPredMort[sp][n][k][pred][final_id] = bm->calcTrackedPredMort[sp][n][k][pred][ongoing_id] / (bm->calcTrackedMort[sp][n][k][start_id] + small_num);
+							bm->calcTrackedPredMort[sp][n][k][pred][ongoing_id] = 0.0;
 						}
+
+						bm->calcTrackedMort[sp][n][k][ongoingM1_id] = 0.0;
+						bm->calcTrackedMort[sp][n][k][ongoingM2_id] = 0.0;
+						bm->calcTrackedMort[sp][n][k][ongoingF_id] = 0.0;
+						bm->calcTrackedMort[sp][n][k][start_id] = 0.0;
+
+					}
+					for (ij = 0; ij < bm->nbox; ij++) {
+		                chrt_biomass = 0.0;
+						// Loop through each pelagic layer
+		                diff = bm->wcnz - bm->boxes[ij].nz;
+						for (k = 0; k < bm->boxes[ij].nz; k++) {
+							relk = k + diff;
+							stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
+							biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+							chrt_biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+				            bm->calcTrackedMort[sp][n][stock_id][start_id] += chrt_biomass;
+						}
+						// Set relk for sediment and epibenthos by assuming its the one in deepest vertical layer
+						relk = diff;   // As assuming k = 0
+						stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
+
 						// Loop through each sediment layer
 						for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
 							biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
-							chrt_biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+							chrt_biomass = bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+				            bm->calcTrackedMort[sp][n][stock_id][start_id] += chrt_biomass;
 						}
 						// Loop over epibenthic layer
 						if (FunctGroupArray[sp].habitatType == EPIFAUNA){
 							biomass += bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
-							chrt_biomass += bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+							chrt_biomass = bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+				            bm->calcTrackedMort[sp][n][stock_id][start_id] += chrt_biomass;
 						}
 					}
-		            bm->calcTrackedMort[sp][n][0][start_id] += chrt_biomass;
 				}
 				bm->calcNstart[sp][expect_id] = biomass;
 				bm->calcNstartPerPred[sp][expect_id] = biomass;
@@ -4017,8 +4179,8 @@ void Update_Invert_Aging(MSEBoxModel *bm, double *localWCTracers, int species, i
  * TODO: May need to further update to be more like the "vertebrate" case
  */
 void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxstock_id, FILE *llogfp) {
-	int i = 0, ij = 0, k = 0, n = 0, pid = 0, pred = 0, classize = 1, sp_recruitpeak = 0, cohort = 0;
-	double totksum = 0, sp_recruitRange = 0, biomass = 0, totsum = 0, maxvalue = 0;
+	int i = 0, k = 0, classize = 1, sp_recruitpeak = 0, cohort = 0;
+	double totksum = 0, sp_recruitRange = 0, totsum = 0, maxvalue = 0;
 	double sp_AgeClassSize = FunctGroupArray[species].speciesParams[AgeClassSize_id];
 
 	if ((int) (sp_AgeClassSize) == 0)
@@ -4101,43 +4263,7 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxst
 	}
 
 	/* Updating starting biomass for age structured invertebrate pools here */
-	if ((FunctGroupArray[species].isVertebrate == FALSE) && (FunctGroupArray[species].groupAgeType == AGE_STRUCTURED_BIOMASS)) {
-		bm->calcMnum[species][hist_id] = bm->calcMnum[species][expect_id];
-		bm->calcFnum[species][hist_id] = bm->calcFnum[species][expect_id];
-		bm->calcNstart[species][hist_id] = bm->calcNstart[species][expect_id];
-		bm->calcNstartPerPred[species][hist_id] = bm->calcNstartPerPred[species][expect_id];
-		bm->calcMnum[species][expect_id] = 0;
-		bm->calcFnum[species][expect_id] = 0;
-		FunctGroupArray[species].speciesParams[calcupdate_date_id] = bm->dayt;
-
-		for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-			bm->calcMnumPerPred[species][pred][hist_id] = bm->calcMnumPerPred[species][pred][expect_id];
-			bm->calcMnumPerPred[species][pred][expect_id] = 0;
-		}
-
-		/* Calculate total biomass  - note want biomass as we are dealing with the biomass pool groups. */
-		biomass = 0;
-
-		for (n = 0; n < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; n++) {
-			pid = FunctGroupArray[species].totNTracers[n];
-			for (ij = 0; ij < bm->nbox; ij++) {
-				// Loop through each pelagic layer
-				for (k = 0; k < bm->boxes[ij].nz; k++) {
-					biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[species].habitatCoeffs[WC];
-				}
-
-				// Loop through each sediment layer
-				for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
-					biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[species].habitatCoeffs[SED];
-				}
-				// Loop over epibenthic layer
-				if (FunctGroupArray[species].habitatCoeffs[EPIFAUNA] > 0)
-					biomass += bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[species].habitatCoeffs[EPIFAUNA];
-			}
-		}
-		bm->calcNstart[species][expect_id] = biomass;
-		bm->calcNstartPerPred[species][expect_id] = biomass;
-	}
+	Reset_Mortality(bm, species);
 
 	return;
 

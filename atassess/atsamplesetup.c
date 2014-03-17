@@ -272,6 +272,8 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 	//new_altavailfood = (double **) alloc2d(2 * bm->K_num_tot_sp, 2 * bm->K_num_tot_sp);
 	//new_availfood = (double **) alloc2d(2 * bm->K_num_tot_sp, 2 * bm->K_num_tot_sp);
 
+	//printf("Creating sample arrays\n");
+
 	contribvert = Util_Alloc_Init_2D_Double(2, bm->K_num_tot_sp, 0.0);
 	biom = (double ***) alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
 	globalnums = (double ***) alloc3d(2, 2, bm->K_num_tot_sp);

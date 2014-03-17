@@ -50,7 +50,7 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp) {
 	int ncells = bm->nbox;
 	int fishery_id, flagfcmpa, thisday, ij, nyr, nyears, loading_done;
 
-	if(verbose > 0)
+	//if(verbose > 0)
 		printf("Allocating MPA arrays");
 
 	nyears = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));

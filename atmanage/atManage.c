@@ -96,23 +96,23 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 		printf("Determine total effort\n");
 
 	/* Initialise local arrays */
-	for (sp = 0; sp < bm->K_num_fisheries; sp++) {
-		Harvest_Set_Harvest_Index(bm, sp, checkdone_id, 0);
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+		Harvest_Set_Harvest_Index(bm, nf, checkdone_id, 0);
 		for (ij = 0; ij < ncells; ij++) {
-			bm->CumEffort[sp][ij] += bm->Effort[ij][sp];
-			bm->OldEffort[ij][sp] = bm->Effort[ij][sp];
-			bm->totOldEffort[sp] += bm->OldEffort[ij][sp];
-			bm->Effort[ij][sp] = 0.0;
-			bm->TempCPUE[ij][sp] = 0.0;
+			bm->CumEffort[nf][ij] += bm->Effort[ij][nf];
+			bm->OldEffort[ij][nf] = bm->Effort[ij][nf];
+			bm->totOldEffort[nf] += bm->OldEffort[ij][nf];
+			bm->Effort[ij][nf] = 0.0;
+			bm->TempCPUE[ij][nf] = 0.0;
 
-			if (do_debug && (sp == bm->which_fleet)) {
-				fprintf(llogfp, "Time: %e, %s-%d, effort: %e (oldeffort: %e with totOldEffort: %e)\n", bm->dayt, FisheryArray[sp].fisheryCode, ij,
-						bm->Effort[ij][sp], bm->OldEffort[ij][sp], bm->totOldEffort[sp]);
+			if (do_debug && (nf == bm->which_fleet)) {
+				fprintf(llogfp, "Time: %e, %s-%d, effort: %e (oldeffort: %e with totOldEffort: %e)\n", bm->dayt, FisheryArray[nf].fisheryCode, ij,
+						bm->Effort[ij][nf], bm->OldEffort[ij][nf], bm->totOldEffort[nf]);
 			}
 
 		}
-		scale_effort[sp] = 0;
-		bm->totCPUE[sp] = 0;
+		scale_effort[nf] = 0;
+		bm->totCPUE[nf] = 0;
 	}
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++)
@@ -1605,7 +1605,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 	}
 
 
-	//fprintf(bm->logFile, "flagspeffortmodel = %d, FCpressure = %.20e\n", flagspeffortmodel, FCpressure);
+	//fprintf(bm->logFile, "%s has flagspeffortmodel = %d, FCpressure = %.20e\n", FisheryArray[fishery_id].fisheryCode, flagspeffortmodel, FCpressure);
 	return FCpressure;
 }
 

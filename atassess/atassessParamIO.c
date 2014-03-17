@@ -739,6 +739,8 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	char errorString[STRLEN];
 	int guild;
 
+	//printf("Creating Tier Assessment arrays on read-in\n");
+
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Tier_Assessment");
 	if (groupingNode == NULL)
 		quit("readTierAssessmentManagementXML: Tier_Assessment attribute group not found in input file %s.\n", fileName);
@@ -802,6 +804,8 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CPUEcv, no_checking, errorString,
 				bm->K_num_fisheries);
 	}
+
+	/*
 	attributeGroup = getParentNode(bm, fileName, childGroupingNode, "CPUEqmu", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CPUEqmu, no_checking, errorString,
@@ -812,6 +816,7 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CPUEpow, no_checking, errorString,
 				bm->K_num_fisheries);
 	}
+	*/
 
 	attributeGroup = getParentNode(bm, fileName, childGroupingNode, "CPUEvar", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -827,7 +832,7 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 
 	/** assessment specifications */
 	Util_XML_Read_Species_RBCParam(bm, fileName, groupingNode, DiscType_id);
-
+	Util_XML_Read_Species_RBCParam(bm, fileName, groupingNode, MaxH_id);
 	Util_XML_Read_Species_RBCParam(bm, fileName, groupingNode, Growthage_L1_id);
 	Util_XML_Read_Species_RBCParam(bm, fileName, groupingNode, Growthage_L2_id);
 	Util_XML_Read_Species_RBCParam(bm, fileName, groupingNode, MinCatch_id);

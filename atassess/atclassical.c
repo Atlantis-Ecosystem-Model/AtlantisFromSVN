@@ -141,6 +141,8 @@ void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bo
 
 	int dataid = (int) (FunctGroupArray[sp].speciesParams[assessDataStream_id]);
 
+	//printf("Creating Schaefer Production arrays\n");
+
 	/* Sums of squares */
 	double SS = MAXDOUBLE;
 	double GRD = 1.2;
