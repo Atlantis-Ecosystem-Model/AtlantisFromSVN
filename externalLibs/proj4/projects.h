@@ -467,7 +467,7 @@ LP nad_cvt(LP, int, struct CTABLE *);
 struct CTABLE *nad_init(char *);
 struct CTABLE *nad_ctable_init( FILE * fid );
 int nad_ctable_load( struct CTABLE *, FILE * fid );
-void nad_free(struct CTABLE *);
+void nafree(struct CTABLE *);
 
 /* higher level handling of datum grid shift files */
 

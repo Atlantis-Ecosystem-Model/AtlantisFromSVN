@@ -561,7 +561,7 @@ struct _xmlDOMWrapCtxt {
     void * namespaceMap;
     /*
     * Use this one to acquire an xmlNsPtr intended for node->ns.
-    * (Note that this is not intended for elbm->atEcologyModulensDef).
+    * (Note that this is not intended for elem->nsDef).
     */
     xmlDOMWrapAcquireNsFunction getNsForNodeFunc;
 };

@@ -1,12 +1,12 @@
 /*
 
     File:           param.c
-    
+
     Created:        Tue Sep 24 14:30:26 EST 1991
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Routines to read parameter values
 		    from an ascii file. The file consists
 		    of a number of lines, each in the format
@@ -16,7 +16,7 @@
 		    where label is a string (containing no blanks)
 		    identifying the parameter which
 		    is assigned value. Different types of values
-		    are handled by different routines - 
+		    are handled by different routines -
 
 		    dparam() - read a double value
 		    fparam() - read a float value
@@ -39,9 +39,9 @@
 
 		    Each routine except strparam() performs some suitable
 		    type of range checking.
-    
+
     Arguments:      All routines have the same first three arguments:
-		    
+
 		    fp        File from which to read
 
 		    label     String to match in file. For match
@@ -57,13 +57,13 @@
 
 		    dparam(), fparam(), lparam() and sparam() have
 		    forth and fifth arguments:
-		    
+
 		    min       minimum allowable value
-		    
+
 		    max       maximum allowable value
-		    
+
 		    cparam() has only a forth argument:
-		    
+
 		    chset     string containing allowable characters
 
 		    strparam also only has a forth argument:
@@ -85,14 +85,14 @@
 		    return -1 to the calling program).
 		    The behaviour of param_error() is controlled
 		    by param_fatal().
-    
+
     Revisions:      11 Nov 92:  dparamarray only allocates
 		    memory if *p == NULL
 
 		    28 Oct 93: Added param_error() and
 		    param_fatal() code.
 
-     $Id$
+     $Id: txt_param.c 2761 2011-07-01 04:35:25Z gor171 $
 
 */
 
@@ -131,7 +131,7 @@ dparam(FILE *fp, char *label, double *p, double min, double max)
 		param_error("dparam: Can't seek to start of parameter file\n");
 		return(-1);
 	}
-	
+
 	ll = (int)strlen(label);
 	/* loop to read each line */
 	for(;;) {
@@ -194,7 +194,7 @@ fparam(FILE *fp, char *label, float *p, double min, double max)
 		param_error("fparam: Can't seek to start of parameter file\n");
 		return(-1);
 	}
-	
+
 	ll = (int)strlen(label);
 	/* loop to read each line */
 	for(;;) {
@@ -257,7 +257,7 @@ lparam(FILE *fp, char *label, long int *p, long int min, long int max)
 		param_error("lparam: Can't seek to start of parameter file\n");
 		return(-1);
 	}
-	
+
 	ll = (int)strlen(label);
 	/* loop to read each line */
 	for(;;) {
@@ -320,7 +320,7 @@ iparam(FILE *fp, char *label, int *p, int min, int max)
 		param_error("iparam: Can't seek to start of parameter file\n");
 		return(-1);
 	}
-	
+
 	ll = (int)strlen(label);
 	/* loop to read each line */
 	for(;;) {
@@ -382,7 +382,7 @@ sparam(FILE *fp, char *label, short int *p, int min, int max)
 		param_error("sparam: Can't seek to start of parameter file\n");
 		return(-1);
 	}
-	
+
 	ll =(int) strlen(label);
 	/* loop to read each line */
 	for(;;) {
@@ -443,7 +443,7 @@ cparam(FILE *fp, char *label, char *p, char *chset)
 		param_error("cparam: Can't seek to start of parameter file\n");
 		return(-1);
 	}
-	
+
 	ll = strlen(label);
 	/* loop to read each line */
 	for(;;) {
@@ -509,7 +509,7 @@ strparam(FILE *fp, char *label, char *p, long int maxlen)
 		param_error("strparam: Can't seek to start of parameter file\n");
 		return(-1);
 	}
-	
+
 	ll = strlen(label);
 	/* loop to read each line */
 	for(;;) {
@@ -638,7 +638,7 @@ dparamarray(FILE *fp, char *label, double **p, double min, double max, long int 
 		}
 		else {
 		    /* not enough values - fill remainder with last value */
-		    sprintf(msg,"dparamarray: %s: Filling to end of array with last value, %f\n",label,lastval);
+		    sprintf(msg,"dparamarray: %s: Filling to end of array with last value, %e\n",label,lastval);
 		    warn(msg);
                     for(; i<(*size); i++)
 			(*p)[i] = lastval;

@@ -27,6 +27,7 @@
 *********************************************************************/
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
@@ -36,7 +37,7 @@
  * values for all tracers stays constant at the value that
  * was read at the start of the model run.
  */
-void boundaries(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogfp)
+void boundaries(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp)
 {
     int b = 0;
     int k = 0;

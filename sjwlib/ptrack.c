@@ -15,7 +15,7 @@
     
     Revisions:      none
 
-    $Id$
+    $Id: ptrack.c 3369 2012-08-29 06:16:46Z gor171 $
 
 *********************************************************************/
 
@@ -53,37 +53,38 @@ readparticles(char *name, int rec, long int *np, Particle **p,
     int dims[NC_MAX_DIMS];
     size_t start[2];
     size_t count[2];
-    size_t n;
+    //size_t n;
+    int n;
     int t_vid;
     int x_vid;
     int y_vid;
     int z_vid;
     int f_vid;
-    double *b;
+    doubleINPUT *b;
     short *f;
     size_t nrec;
 
     /* Open the netCDF file */
     if( (nc_open(name,NC_NOWRITE,&fid)) != NC_NOERR )
-	quit("readparticles: Can't open %s\n",name);
+    	quit("readparticles: Can't open %s\n",name);
     
     /* Inquire about this file */
     if( nc_inq(fid,&ndims,&nvars,&natts,&recdim) == -1 )
-	quit("readparticles: nc_inq failed\n");
+    	quit("readparticles: nc_inq failed\n");
     if( ndims != 2 )
-	quit("readparticles: not enough dimensions\n");
+    	quit("readparticles: not enough dimensions\n");
     if( nvars < 5 )
-	quit("readparticles: not enough variables\n");
+    	quit("readparticles: not enough variables\n");
 
     /* Check dimensions are as expected */
     if( (nc_inq_dimid(fid,"t", &t_did)) != NC_NOERR )
-	quit("readparticles: no t dimension");
+    	quit("readparticles: no t dimension");
     if( t_did != recdim )
-	quit("readparticles: t dimension not unlimited\n");
+    	quit("readparticles: t dimension not unlimited\n");
     if( (nc_inq_dimid(fid,"n",&p_did)) != NC_NOERR )
-	quit("readparticles: no n dimension");
+    	quit("readparticles: no n dimension");
     /* Get number of particles */
-    nc_inq_dimlen(fid,p_did,&n);
+    nc_inq_dimlen(fid,p_did,(size_t *)&n);
 
     /* Check that there is a variable called "t" */
     if( (t_vid=nc_varid(fid,"t")) < 0 )
@@ -95,8 +96,8 @@ readparticles(char *name, int rec, long int *np, Particle **p,
 	quit("readparticles: t variable must have type NC_DOUBLE\n");
     /* Get number of records and check that requested record exists */
     nc_inq_dimlen(fid,t_did,&nrec);
-    if( rec >= nrec )
-	quit("readparticles: Record %d not in %s (only %d records)\n",rec,name,nrec);
+    if( rec >= (int)nrec )
+    	quit("readparticles: Record %d not in %s (only %d records)\n",rec,name,nrec);
     if( ndump )
 	*ndump = (int)nrec;
 
@@ -142,35 +143,40 @@ readparticles(char *name, int rec, long int *np, Particle **p,
 	if( (*p=(Particle *)malloc((*np)*sizeof(Particle))) == NULL )
 	    quit("readparticles: not enough memory for particles\n");
     }
-    else if( *np != n )
-	quit("readparticles: Number of particles doesn't match space already allocated\n");
+    else if( *np != (int)n )
+    	quit("readparticles: Number of particles doesn't match space already allocated\n");
     
+    b = alloc1dInput(*np);
+
     /* Read time information if required */
     start[0] = rec;
     count[0] = 1;
     if( t )
-	nc_get_vara_double(fid,t_vid,start,count,t);
+	nc_get_vara_double(fid,t_vid,start,count, (doubleINPUT *)b);
+    for(n = 0; n < rec; n++){
+    	t[n] = (double)b[n];
+    }
     if( t_units )
 	nc_get_att_text(fid,t_vid,"units",t_units);
 
     /* Read the particle data */
-    b = d_alloc1d(*np);
+   // b = alloc1dInput(*np);
     f = s_alloc1d(*np);
     start[0] = rec; start[1] = 0;
     count[0] = 1; count[1] = *np;
-    nc_get_vara_double(fid,x_vid,start,count,b);
+    nc_get_vara_double(fid,x_vid,start,count, (doubleINPUT *)b);
     for(n=0; n<*np; n++)
-	(*p)[n].e1 = b[n];
-    nc_get_vara_double(fid,y_vid,start,count,b);
+	(*p)[n].e1 = (double)b[n];
+    nc_get_vara_double(fid,y_vid,start,count, (doubleINPUT *)b);
     for(n=0; n<*np; n++)
-	(*p)[n].e2 = b[n];
-    nc_get_vara_double(fid,z_vid,start,count,b);
+	(*p)[n].e2 = (double)b[n];
+    nc_get_vara_double(fid,z_vid,start,count,(doubleINPUT *)b);
     for(n=0; n<*np; n++)
-	(*p)[n].e3 = b[n];
+	(*p)[n].e3 =(double) b[n];
     nc_get_vara_short(fid,f_vid,start,count,f);
     for(n=0; n<*np; n++)
 	(*p)[n].flag = f[n];
-    d_free1d(b);
+    free1dInput(b);
     s_free1d(f);
     
     /* Close the file */
@@ -233,7 +239,7 @@ int createptfile(char *name, long int np, char *t_units)
 void
 writeparticles(int fid, int rec, double t, long int np, Particle *p)
 {
-    double *b;
+	doubleINPUT *b;
     short *f;
     size_t start[2];
     size_t count[2];
@@ -248,21 +254,21 @@ writeparticles(int fid, int rec, double t, long int np, Particle *p)
     count[1] = np;
 
     /* Allocate buffers */
-    b = d_alloc1d(np);
+    b = alloc1dInput(np);
     f = s_alloc1d(np);
 
     /* Transfer and write data */
     for(n=0; n<np; n++)
 	b[n] = p[n].e1;
-    nc_put_vara_double(fid,nc_varid(fid,"x"),start,count,b);
+    nc_put_vara_double(fid,nc_varid(fid,"x"),start,count, (doubleINPUT *)b);
 
     for(n=0; n<np; n++)
 	b[n] = p[n].e2;
-    nc_put_vara_double(fid,nc_varid(fid,"y"),start,count,b);
+    nc_put_vara_double(fid,nc_varid(fid,"y"),start,count,  (doubleINPUT *)b);
 
     for(n=0; n<np; n++)
 	b[n] = p[n].e3;
-    nc_put_vara_double(fid,nc_varid(fid,"z"),start,count,b);
+    nc_put_vara_double(fid,nc_varid(fid,"z"),start,count,  (doubleINPUT *)b);
 
     for(n=0; n<np; n++)
 	f[n] = p[n].flag;

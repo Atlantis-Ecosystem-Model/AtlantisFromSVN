@@ -14,7 +14,7 @@
 		    A number of fomulations are used including
 		    Robbin's and Sadano's.
 
-    $Id$
+    $Id: geodetic.c 2761 2011-07-01 04:35:25Z gor171 $
 
 *********************************************************************/
 
@@ -349,13 +349,13 @@ void main(int argc, char *argv[]) {
     double az1 = inv_sodanos_angles(x1, y1, x2, y2, a, e2, &az2);
     double gcdist = gc_distance(x1, y1, x2, y2);
 
-    printf("Robbins distance = %f\n", rdist);
-    printf("Sodanos distance = %f\n", sdist);
-    printf("Sodanos angles = %f %f\n", az1*180/M_PI, az2*180/M_PI);
-    printf("Greate circle distance = %f\n", gcdist);
+    printf("Robbins distance = %e\n", rdist);
+    printf("Sodanos distance = %e\n", sdist);
+    printf("Sodanos angles = %e %e\n", az1*180/M_PI, az2*180/M_PI);
+    printf("Greate circle distance = %e\n", gcdist);
 
     sodanos(x1, y1, 315*M_PI/180.0, 1000000.0, a, e2, &x2, &y2);
-    printf("Sodanos computed position = %f %f\n", x2*180.0/M_PI, y2*180.0/M_PI);
+    printf("Sodanos computed position = %e %e\n", x2*180.0/M_PI, y2*180.0/M_PI);
 
 #if 0
     for (lon=-160.0; lon<=160.0; lon+=20.0) {

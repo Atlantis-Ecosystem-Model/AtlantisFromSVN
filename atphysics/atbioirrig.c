@@ -33,18 +33,18 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-
 #include <math.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
+#include <atUtilLib.h>
 
 /* Prototypes for local routines */
-void dissol_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed);
-void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed);
-void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed);
+void dissol_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed);
+void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed);
+void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed);
 
 /* Overall routine called by physics() */
-void bioirrig(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
+void bioirrig(MSEBoxModel *bm, double ***newwc, double ***newsed)
 {
     int b = 0;
 
@@ -66,6 +66,7 @@ void bioirrig(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
 
 			/* Injection */
 			injection(bm,bp,sm,newwc[b],newsed[b]);
+
         }
     }
 }
@@ -73,16 +74,16 @@ void bioirrig(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
 /* This routine implements diffusion of dissolved tracers within the
  * sediments, for one sediment model (1 box).
  */
-void dissol_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed)
+void dissol_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed)
 {
     int k = 0;
     int n = 0;
     int tk = sm->topk;              /* Index of top sediment layer */
-    double *c = d_alloc1d(sm->nz);  /* Temporary storage */
+    double *c = alloc1d(sm->nz);  /* Temporary storage */
 
     /* Nothing to do if less than 2 layers */
     if( tk >= sm->nz-1 ){
-    	d_free1d(c);
+    	free1d(c);
     	return;
     }
 
@@ -120,17 +121,18 @@ void dissol_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE 
 
     }
 
-    d_free1d(c);
+    free1d(c);
 }
 
-void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed)
+void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed)
 {
     int k = 0;
     int n = 0;
     double sum;
     int tk = sm->topk;                /* Index of top sediment layer */
     double wvol = bp->volume[0];      /* Volume of bottom water column layer */
-    double *rate = d_alloc1d(sm->nz); /* Temporary storage */
+    double *rate = alloc1d(sm->nz); /* Temporary storage */
+
 
 	/* Total exchange rate (m3 s-1)
      * for bottom water column layer
@@ -144,7 +146,7 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **n
 		sum += rate[k];
 	}
     if( sum <= 0.0 ) {
-	d_free1d(rate);
+	free1d(rate);
 	return;
     }
 
@@ -234,16 +236,16 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **n
 		}
 	}
 
-    d_free1d(rate);
+    free1d(rate);
 }
 
-void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed)
+void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed)
 {
     int k = 0;
     int n = 0;
     double sum;
     int tk = sm->topk;                /* Index of top sediment layer */
-    double *rate = d_alloc1d(sm->nz); /* Temporary storage */
+    double *rate = alloc1d(sm->nz); /* Temporary storage */
 
     /* Total injection rate (m3 s-1)
      * from bottom water column layer
@@ -257,7 +259,7 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **
 		sum += rate[k];
     }
     if( sum <= 0.0 ) {
-	d_free1d(rate);
+	free1d(rate);
 	return;
     }
 
@@ -314,7 +316,7 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **
 	 */
 	/* DEBUGGING  check volumes */
 	if( fabs(irate*bm->dt/bvol - 1.0) > 1e-10 )
-	    quit("injection: Injected and returned volumes don't match\n"
+	    quit("injection: Injected and returned volumes don't match\n",
 		 "(%s t=%f injected=%f returned=%f\n",bp->label,bm->t,irate*bm->dt,bvol);
 
 	newwc[0][n] += (bconc*bvol-newwc[0][n]*irate*bm->dt)/bp->volume[0];
@@ -325,5 +327,6 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **
 	**/
     }
 
-    d_free1d(rate);
+    free1d(rate);
+
 }

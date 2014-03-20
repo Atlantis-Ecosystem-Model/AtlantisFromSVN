@@ -23,14 +23,16 @@
 		    Added an additional variable to the readPointSourceSink function to return the
 		    maximum number of variables in the point source files read in.
 
-    $Id$
+    $Id: pointsourcesink.c 3417 2012-09-24 04:34:46Z gor171 $
 
 */
 
 #include <stdio.h>
 #include <stdlib.h>
-//#include <unistd.h>
 #include <string.h>
+#ifndef WIN32
+#include <strings.h>
+#endif
 #include <math.h>
 #include <sjwlib.h>
 
@@ -91,7 +93,6 @@ int (*trI) (void *, char *)
     PointSourceSink *p = NULL;
     int i;
     int n;
-    int maxv = -1;
 
     /* Open the file */
     if( (fp=fopen(name,"r")) == NULL )
@@ -162,7 +163,7 @@ int (*trI) (void *, char *)
 			}
 			p[i].vid[n] = (*trI)(model_data, p[i].ts.varname[n]);
 			if( p[i].vid[n] < 0 && n != p[i].ts.ti && n != p[i].watertsid )
-				warn("readPointSourceSink: %s in %s isn't a model tracer!\n",p[i].ts.varname[n],p[i].name);
+				warn("readPointSourceSink: file %s, variable '%s' in %s isn't a model tracer!\n",name, p[i].ts.varname[n],p[i].name);
 		}
 
     }
@@ -191,7 +192,7 @@ locatePointSourceSink(PointSourceSink *p, double t)
 
     /* Convert to model indices */
     if( (*(p->xyzijk))(p->model_data, p->x,p->y,p->z,&p->e1,&p->e2,&p->e3) < 0 )
-	quit("locatePointSourceSink: %s location (%.10g,%.10g,%.10g) can't be converted to indices\n",p->name,p->x,p->y,p->z);
+    	quit("locatePointSourceSink: %s location (%.10g,%.10g,%.10g) can't be converted to indices\n",p->name,p->x,p->y,p->z);
 }
 
 void

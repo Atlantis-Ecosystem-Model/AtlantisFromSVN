@@ -9,7 +9,7 @@
 
     Revisions:      none
 
-    $Id$
+    $Id: drandom.c 2882 2011-08-11 05:56:44Z gor171 $
 
 */
 #include <stdio.h>
@@ -30,22 +30,19 @@
   */
 double drandom(double min, double max)
 {
-    static int count = 0;
-	int init;
+	int initValue;
 	float ran3(int *idum);
-    double ret;
+	float ret;
 
 	/* ran3() initialises itself automatically,
 	 * so we don't ever need to do this
 	 */
 
-    count++;
-    //printf("count %d\n", count);
-	init = 0;
-    ret = (min + (max-min)*ran3(&init));
-   // printf("%f\n", ret);
+    initValue = 0;
+    ret = (min + (max-min)*ran3(&initValue));
 
-	return ret;
+   // return 0.6;
+    return ret;
 }
 
 

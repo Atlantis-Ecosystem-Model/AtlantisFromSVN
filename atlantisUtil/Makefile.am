@@ -1,24 +1,21 @@
 include $(top_srcdir)/PreRules.am
 
-
-h_sources = $(top_srcdir)/atlantisUtil/include/atlantisutil.h $(top_srcdir)/atlantisUtil/include/regExUtil.h \
-	$(top_srcdir)/atlantisUtil/include/hash.h 
-c_sources = arrayUtil.c atFunctionGroupIO.c atIOUtil.c atlantisutil.c atPhysChemIO.c  atFileConvert.h hash.c unix.c atXMLUtil.c
-
 lib_LIBRARIES=libatlantisutil.a
 
 libatlantisutil_adir=$(includedir)/atlantisUtil
 
-libatlantisutil_a_SOURCES = $(h_sources) $(c_sources)
-    
-#libatlantisutill_a_HEADERS= atFileConvert.h
+libatlantisutil_a_SOURCES = atUtil.c atUtilArray.c atUtilUnix.c atUtilIO.c atUtilGroupIO.c atUtilXML.c atUtilFisheryIO.c \
+atUtilFisheryXML.c 
+
+h_sources = $(top_srcdir)/atlantisUtil/include/atUtilLib.h $(top_srcdir)/atlantisUtil/include/atTracer.h \
+$(top_srcdir)/atlantisUtil/include/atXMLUtil.h $(top_srcdir)/atlantisUtil/include/atFunctGroup.h \
+$(top_srcdir)/atlantisUtil/include/atGroupTypes.h
 
 library_includedir=$(includedir)/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/$(PACKAGE_NAME)
-#library_includedir=$(includedir)/
 library_include_HEADERS = $(h_sources)
-
 
 # overide the -O2 flag
 CFLAGS=
+
 WARN += -Wno-unused-parameter
 WARN += -Werror

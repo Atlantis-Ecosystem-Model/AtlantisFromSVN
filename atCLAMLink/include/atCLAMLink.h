@@ -117,6 +117,7 @@
 //}}
 //};
 
+
 CLAMScenarioNames
 CLAMScenarios[MAXSCENARIOS] = {
 				{ "Sea Level Rise", { "No Change ", "Prediction for 2030 horizon", "Prediction for 2050 horizon", "Prediction for 2100 horizon", "", "", "" } },
@@ -220,14 +221,14 @@ CLAMMANAGERTYPE CLAMManagerType;
 double processWaitTime; /* the number of ms we will wait for the CLAM process to finish before we terminate it */
 double startedWaitTime; /* the number of ms we will wait for the CLAM process to create the started file */
 
-double *indicatorWeightings; /* Weight for each of the indicators against each management objective */
+double *indicatorWeightings;  /* Weight for each of the indicators against each management objective */
 double **impact; /* The impact value assigned to each outcome of the CLAM strategy */
 
 int numIndicators;
 atCLAMIndicator *indicators;
 int indicatorCalculationFlag; /* If 1 then we are using an integration through the water column, else we are using a single layer value*/
 int numIndicatorScenarioLinks;
-double ****outcomeValueArray; /* Store the outcomes for each scenario */
+double  ****outcomeValueArray;    /* Store the outcomes for each scenario */
 double *scenarioOutcome;
 int maxNumOutputStates;
 
@@ -244,5 +245,4 @@ int bestScenarioIndex;
 int bestStrategyIndex;
 int numScenarioOptions;
 int considerAllIndicators;
-
 CLAMScenarioOptionStructure *CLAMScenarioOptions;

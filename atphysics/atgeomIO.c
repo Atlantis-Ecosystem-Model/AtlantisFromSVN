@@ -29,7 +29,6 @@
 
 					void routine_name(int blah, double blahblah)
 
-
 					14-04-2009 Bec Gorton
 					Added support for projections in the input bgm file. These projections use the proj4
 					projection library. The projections are used to accurately calculate the number
@@ -44,6 +43,20 @@
 #include <atlantisboxmodel.h>
 
 void parseProjectionString(MSEBoxModel *bm, FILE *fp);
+
+static void CopyBGMFile(MSEBoxModel *bm, char *name){
+
+	char str[STRLEN];
+
+	if(strlen(bm->destFolder) > 0){
+	#ifdef _WIN32
+		sprintf(str, "copy %s %s", name, bm->destFolder);
+	#else
+		sprintf(str, "cp %s %s", name, bm->destFolder);
+	#endif
+		system(str);
+	}
+}
 
 /*******************************************************************//**
  * \brief Read in the model box geometry.
@@ -79,12 +92,13 @@ and re-read.
 *********************************************************************/
 void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 {
-	double maxeast = 0, maxsouth = 0, maxwest = 0, maxnorth = 0, xdist = 0, ydist = 0;
+	double maxeast, maxsouth, maxwest, maxnorth, xdist, ydist;
     dpoint p;
     int i = 0;
     FILE *fp;
 
-
+    /* Copy bgm file to destination folder */
+    CopyBGMFile(bm, name);
     /* open the file */
     if( (fp=fopen(name,"r")) == NULL )
 		quit("readMSEBoxModelGeom: Can't open %s\n",name);
@@ -117,15 +131,16 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
     }
 
     set_keyprm_errfn(quit);
-    //quit("");
 
     /* allocate space for boundary polyline */
     bm->bnd = createpolyline();
 
     /* read boundary polyline */
     skipToKeyStart(fp,"bnd_vert");
-    while( fscanf(fp,"bnd_vert %lf %lf ",&p.x,&p.y) == 2 )
+    while( fscanf(fp,"bnd_vert %lf %lf ",&p.x,&p.y) == 2 ){
 		addtoend(bm->bnd, p);
+    }
+
 
     if( bm->bnd->np < 3 )
 		quit("readMSEBoxModelGeom: Only %d points in model boundary!\n",bm->bnd->np);
@@ -157,7 +172,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 	bm->nboundary = 0;
     for(i=0; i<bm->nbox; i++) {
 		bm->boxes[i].n = i;
-		readBoxGeom(fp,&bm->boxes[i]);
+		readBoxGeom(fp,name, &bm->boxes[i]);
 		/* Decide on box type by checking whether point inside
 		* box is also inside the model boundary
 		*/
@@ -362,45 +377,47 @@ boxnn.vert	X    Y<br>
     Arguments:     fp    input file pointer
 		   b    box pointer
 *********************************************************************/
-void readBoxGeom(FILE *fp, Box *b)
+void readBoxGeom(FILE *fp, char *name, Box *b)
 {
     char key[BMSLEN];
     dpoint p;
     int i = 0;
 
-
     /* Sanity checks */
     if( b == NULL )
-		quit("readBoxGeom: NULL box pointer!\n");
+		quit("readBoxGeom: %s - NULL box pointer!\n", name);
     if( b->n < 0 )
 		quit("readBoxGeom: Box number < 0!\n");
 
     if( verbose > 1)
-		fprintf(stderr,"readBoxGeom: reading box %d\n",b->n);
+		fprintf(stderr,"readBoxGeom: reading box %d in bgm file %s\n",b->n, name);
 
     /* Read box label */
     sprintf(key,"box%d.label",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%s",b->label) != 1 )
-		quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 
     /* Read station location */
     sprintf(key,"box%d.inside",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf %lf",&b->inside.x,&b->inside.y) != 2 )
-		quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 
     /* Check the points are not negative */
   	if(b->inside.x < 0)
-  		quit("readBoxGeom: Box %d has negative inside x points %e.\n", b->n, b->inside.x);
+  		warn("readBoxGeom: Box %d has negative inside x points %e in bgm file %s.\n", b->n, b->inside.x, name);
   	if(b->inside.y < 0)
-  		quit("readBoxGeom: Box %d has negative inside y points %e.\n", b->n, b->inside.y);
+  		warn("readBoxGeom: Box %d has negative inside y points %e in bgm file %s.\n", b->n, b->inside.y, name);
 
     /* Read number of connections */
     sprintf(key,"box%d.nconn",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%d",&b->nconn) != 1 || b->nconn < 0 )
-		quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
+
+    if(b->nconn == 0)
+    	warn("Box %d has 0 connections with other boxes. Please check this is correct.\n", b->n);
 
     /* Allocate memory for face and neighbour box lists */
     b->iface = (int *)malloc(b->nconn*sizeof(int));
@@ -413,39 +430,49 @@ void readBoxGeom(FILE *fp, Box *b)
     skipToKeyEnd(fp,key);
     for(i=0; i<b->nconn; i++)
 		if( fscanf(fp,"%d",&b->iface[i]) != 1 )
-			quit("readBoxGeom: Can't read %s\n",key);
+			quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 
     /* Read the box index list */
     sprintf(key,"box%d.ibox",b->n);
     skipToKeyEnd(fp,key);
     for(i=0; i<b->nconn; i++)
 		if( fscanf(fp,"%d",&b->ibox[i]) != 1 )
-			quit("readBoxGeom: Can't read %s\n",key);
+			quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 
     /* Read the bottom z-coord for this box */
     sprintf(key,"box%d.botz",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf",&b->botz) != 1 || b->botz > 0.0 )
-		quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 	b->current_botz = b->botz;
 
 	/* Read box area */
     sprintf(key,"box%d.area",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf",&b->area) != 1 || b->area <= 0.0 )
-		quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 
     /* Read box vertical mixing constant */
     sprintf(key,"box%d.vertmix",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf",&b->vertmix) != 1 || b->vertmix < 0.0 )
-		quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
+
+    /* Check the vertmix value is valid */
+    if(isnan(b->vertmix)){
+    	quit("Vertmix value for box %d is nan in bgm file %s\n", b->n, name);
+    }
 
     /* Read box specific horizontal mixing constant */
     sprintf(key,"box%d.horizmix",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf",&b->horizmix) != 1 || b->horizmix < 0.0 )
-		quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
+
+	/* Check the vertmix value is valid */
+	if(isnan(b->horizmix)){
+		quit("horizmix value for box %d is nan in bgm file %s\n", b->n, name);
+	}
 
     /* Read box boundary, assumes polyline has not already
      * been allocated
@@ -458,17 +485,11 @@ void readBoxGeom(FILE *fp, Box *b)
     sprintf(key,"box%d.vert %%lf %%lf ",b->n);
 
 	while( fscanf(fp,key,&p.x,&p.y) == 2 ){
-		/* Check the points are not negative */
-		if(p.x < 0)
-			quit("readBoxGeom: Box vert has negative x points %e.\n", p.x);
-		if(p.y < 0)
-			quit("readBoxGeom: Box vert has negative y points %e.\n", p.y);
-
 		addtoend(b->bnd, p);
 	}
 
     if( b->bnd->np < 3 )
-		quit("readBoxGeom: less than 3 points in boundary!\n");
+		quit("readBoxGeom: less than 3 points in boundary in bgm file %s!\n", name);
 }
 
 /*******************************************************************//**
@@ -593,23 +614,10 @@ void readFaceGeom(FILE *fp, Face *f)
     if( fscanf(fp,"%lf %lf",&f->p1.x,&f->p1.y) != 2 )
 		quit("readFaceGeom: Can't read %s\n",key);
 
-    /* Check the points are not negative */
-    if(f->p1.x < 0)
-    	quit("readFaceGeom: Face %d has negative points %e.\n", f->n, f->p1.x);
-    if(f->p1.y < 0)
-        quit("readFaceGeom: Face %d has negative points %e.\n", f->n, f->p1.y);
-
     sprintf(key,"face%d.p2",f->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf %lf",&f->p2.x,&f->p2.y) != 2 )
 		quit("readFaceGeom: Can't read %s\n",key);
-
-    /* Check the points are not negative */
-	if(f->p2.x < 0)
-		quit("readFaceGeom: Face %d has negative points %e.\n", f->n, f->p2.x);
-	if(f->p2.y < 0)
-		quit("readFaceGeom: Face %d has negative points %e.\n", f->n, f->p2.y);
-
 
     /* Read face length */
     sprintf(key,"face%d.length",f->n);
@@ -714,9 +722,7 @@ void parseProjectionString(MSEBoxModel *bm, FILE *fp)
 {
 	 char buf[200];
 	 int  buflen = 200;
-	 char *valueStr;
-	// char **str = c_alloc2d(10, 100);
-	 char str[100][10];// = c_alloc2d(10, 100);
+	 char str[100][10];
 	 int count = 0;
 
 	 /* read in the line from the input file */
@@ -724,10 +730,17 @@ void parseProjectionString(MSEBoxModel *bm, FILE *fp)
 	 if(buf == NULL )
 		 quit("Box Model Projection format is incorrect.\n The format must be like: \nprojection proj=aec lon_0=134. lat_1=-36. lat_2=-18. x_0=3000000. y_0=6000000\n");
 
-	 count = parseline(buf, str, 20);
+	 /* Make sure the projction isn't longlat*/
 
-	 bm->projection = mpInitialise(count, str);
+	 if(strstr(buf, "longlat") != NULL){
+		 quit("Box Model Projection contains co-ordinates that are geographic. Your bgm file should contain projected values that are in meters.");
+	 }
+	 count = parseline(buf, (char **)str, 20);
+
+	 bm->projection = mpInitialise(count, (char **)str);
 
 	 if( bm->projection == NULL)
-		 quit("\n\nERROR:Projection initialisation failed. Please check the projection string in your bgm file.\n\n\n");
+		 quit("ERROR:Projection initialisation failed. Please check the projection string in your bgm file.\n\n\n");
 }
+
+

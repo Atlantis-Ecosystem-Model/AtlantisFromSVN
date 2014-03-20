@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief The code for Atlantis to call to EwE - and do iniitalisation of params for that
 \ingroup atLink
@@ -23,10 +23,7 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atlantisboxmodel.h>
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 #include <atlink.h>
 #include "atComms.h"
 
@@ -38,24 +35,23 @@
 void initialiseLinkModule(MSEBoxModel *bm)
 {
 	int group;
-
 	bm->eweLinkModule = (EwELinkStruct *)malloc(sizeof(EwELinkStruct));
 
 	/* The transport arrays */
 
 	/* Set up Export and Import arrays */
-	//ExportArray = AllocInit4DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow,2, bm->eweLinkModule->convertPRMS.ingroup, 0.0);
-	//ImportArray = AllocInit4DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow,2, bm->eweLinkModule->convertPRMS.outgroup, 0.0);
+	//ExportArray = Util_Alloc_Init_4D_Double(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow,2, bm->eweLinkModule->convertPRMS.ingroup, 0.0);
+	//ImportArray = Util_Alloc_Init_4D_Double(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow,2, bm->eweLinkModule->convertPRMS.outgroup, 0.0);
 
 	bm->eweLinkModule->ImportArray = (LinkTransportStruct *)malloc(sizeof(LinkTransportStruct) * bm->eweLinkModule->convertPRMS.ingroup);
 	bm->eweLinkModule->ExportArray = (LinkTransportStruct *)malloc(sizeof(LinkTransportStruct) * bm->eweLinkModule->convertPRMS.outgroup);
 
 	for(group=0; group<bm->eweLinkModule->convertPRMS.ingroup; group++){
-		bm->eweLinkModule->ImportArray[group].values = AllocInit2DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
-		bm->eweLinkModule->ExportArray[group].values = AllocInit2DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
+		bm->eweLinkModule->ImportArray[group].values = Util_Alloc_Init_2D_Double(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
+		bm->eweLinkModule->ExportArray[group].values = Util_Alloc_Init_2D_Double(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
 
-		bm->eweLinkModule->ImportArray[group].area = AllocInit2DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
-		bm->eweLinkModule->ExportArray[group].area = AllocInit2DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
+		bm->eweLinkModule->ImportArray[group].area = Util_Alloc_Init_2D_Double(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
+		bm->eweLinkModule->ExportArray[group].area = Util_Alloc_Init_2D_Double(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
 	}
 }
 
@@ -135,17 +131,7 @@ void LoadCoversionParameters(MSEBoxModel *bm)
 		bm->boxes[b].export->cols = (int *)i_alloc1d(nc);
 
 		/* Create memory allocation for areas */
-	    switch( sizeof(FPTYPE) ) {
-			case sizeof(float):
-				bm->boxes[b].export->bcellarea = (FPTYPE **)f_alloc2d(nc,nr);
-				break;
-			case sizeof(double):
-				bm->boxes[b].export->bcellarea = (FPTYPE **)d_alloc2d(nc,nr);
-			    break;
-			default:
-				quit("LoadCoversionParameters: Unknown size for FPTYPE\n");
-				break;
-		}
+		bm->boxes[b].export->bcellarea = (double **)alloc2d(nc,nr);
 
 		/** Now load in data **/
 
@@ -201,7 +187,7 @@ Routine where Atlantis calls EwE and sends state variables to EwE
 
 int SendArrays(MSEBoxModel *bm)
 {
-	int ans = 0, l=0, r=0, c=0;
+	int ans = 0, l=0;
 
 	/* Intialise the array - if need be */
 	for(l=0; l<bm->eweLinkModule->convertPRMS.ingroup; l++){

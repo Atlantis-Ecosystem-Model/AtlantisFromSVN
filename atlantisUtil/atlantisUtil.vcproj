@@ -20,8 +20,8 @@
 				Name="VCCLCompilerTool"
 				Optimization="0"
 				ImproveFloatingPointConsistency="TRUE"
-				AdditionalIncludeDirectories="&quot;$(SolutionDir)\atCLAMLink\include&quot;;&quot;$(SolutionDir)\atphysics\include&quot;;&quot;$(SolutionDir)\atmanage\include&quot;;&quot;$(SolutionDir)\atFileConvert\include&quot;;&quot;$(SolutionDir)\externalLibs\include&quot;;&quot;$(SolutionDir)\externalLibs\libiconv\include&quot;;&quot;$(SolutionDir)\externalLibs\&quot;;&quot;$(SolutionDir)\externalLibs\tre\include&quot;;&quot;$(SolutionDir)\atlantismain\include&quot;;&quot;$(SolutionDir)\atlantisUtil\include&quot;;&quot;$(SolutionDir)\ateconomic\include&quot;;&quot;$(SolutionDir)\atecology\include&quot;;&quot;$(SolutionDir)\netcdf\include&quot;;&quot;$(SolutionDir)\atassess\include&quot;;&quot;$(SolutionDir)\sjwlib\include&quot;;&quot;$(SolutionDir)\atlink\include&quot;"
-				PreprocessorDefinitions="WIN32;_DEBUG;_LIB, ATLANTIS_SVN"
+				AdditionalIncludeDirectories="&quot;$(SolutionDir)\atharvest\include&quot;;&quot;$(SolutionDir)\externalLibs\include&quot;;&quot;$(SolutionDir)\externalLibs\&quot;;&quot;$(SolutionDir)\externalLibs\libiconv\include&quot;;&quot;$(SolutionDir)\externalLibs\tre\include&quot;;&quot;$(SolutionDir)\atimplementation\include&quot;;&quot;$(SolutionDir)\atlantismain\include&quot;;&quot;$(SolutionDir)\atlantisUtil\include&quot;;&quot;$(SolutionDir)\atmanage\include&quot;;&quot;$(SolutionDir)\ateconomic\include&quot;;&quot;$(SolutionDir)\atecology\include&quot;;&quot;$(SolutionDir)\netcdf\include&quot;;&quot;$(SolutionDir)\atphysics\include&quot;;&quot;$(SolutionDir)\ConvertAtlantis\include&quot;;&quot;$(SolutionDir)\atassess\include&quot;;&quot;$(SolutionDir)\sjwlib\include&quot;;&quot;$(SolutionDir)\atlink\include&quot;;&quot;$(SolutionDir)\externalLibs\proj4&quot;"
+				PreprocessorDefinitions="WIN32;_DEBUG;_LIB; ATLANTIS_SVN;DLL_NETCDF"
 				MinimalRebuild="TRUE"
 				BasicRuntimeChecks="3"
 				RuntimeLibrary="2"
@@ -40,7 +40,7 @@
 				Name="VCPostBuildEventTool"/>
 			<Tool
 				Name="VCPreBuildEventTool"
-				CommandLine="subwcrev $(SolutionDir) include/SVNAtlantisTemplate.h include/atlantisSVN.h"/>
+				CommandLine="buildSVNHeader.bat"/>
 			<Tool
 				Name="VCPreLinkEventTool"/>
 			<Tool
@@ -101,25 +101,25 @@
 			Filter="cpp;c;cxx;def;odl;idl;hpj;bat;asm;asmx"
 			UniqueIdentifier="{4FC737F1-C7A5-4376-A066-2A32D752A2FF}">
 			<File
-				RelativePath=".\arrayUtil.c">
+				RelativePath=".\atUtil.c">
 			</File>
 			<File
-				RelativePath=".\atFunctionGroupIO.c">
+				RelativePath=".\atUtilArray.c">
 			</File>
 			<File
-				RelativePath=".\atIOUtil.c">
+				RelativePath=".\atUtilFisheryIO.c">
 			</File>
 			<File
-				RelativePath=".\atlantisutil.c">
+				RelativePath=".\atUtilFisheryXML.c">
 			</File>
 			<File
-				RelativePath=".\atPhysChemIO.c">
+				RelativePath=".\atUtilGroupIO.c">
 			</File>
 			<File
-				RelativePath=".\atXMLUtil.c">
+				RelativePath=".\atUtilIO.c">
 			</File>
 			<File
-				RelativePath=".\hash.c">
+				RelativePath=".\atUtilXML.c">
 			</File>
 		</Filter>
 		<Filter
@@ -127,22 +127,31 @@
 			Filter="h;hpp;hxx;hm;inl;inc;xsd"
 			UniqueIdentifier="{93995380-89BD-4b04-88EB-625FBE52EBFB}">
 			<File
+				RelativePath=".\include\atFisheryStruct.h">
+			</File>
+			<File
+				RelativePath=".\include\atFisheryXMLUtil.h">
+			</File>
+			<File
+				RelativePath=".\include\atFunctGroup.h">
+			</File>
+			<File
+				RelativePath=".\include\atGroupTypes.h">
+			</File>
+			<File
+				RelativePath=".\include\atlantisMem.h">
+			</File>
+			<File
 				RelativePath=".\include\atlantisutil.h">
 			</File>
 			<File
 				RelativePath=".\include\atTracer.h">
 			</File>
 			<File
-				RelativePath=".\include\hash.h">
+				RelativePath=".\include\atUtilLib.h">
 			</File>
 			<File
-				RelativePath=".\treLib\regex.h">
-			</File>
-			<File
-				RelativePath=".\include\regExUtil.h">
-			</File>
-			<File
-				RelativePath=".\include\tre-config.h">
+				RelativePath=".\include\atXMLUtil.h">
 			</File>
 		</Filter>
 		<Filter

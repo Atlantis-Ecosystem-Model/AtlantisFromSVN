@@ -30,12 +30,14 @@
     
     Revisions:      none
 
-    $Id$
+    $Id: decay.c 2761 2011-07-01 04:35:25Z gor171 $
 
 */
 
 #include <stdio.h>
 #include <math.h>
+#include <sjwlib.h>
+#include <atlantisboxmodel.h>
 
 /** Decay using a forward time step. Numerically, this is as follows:
   *

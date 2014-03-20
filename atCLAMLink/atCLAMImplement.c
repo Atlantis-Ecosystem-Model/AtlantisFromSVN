@@ -14,13 +14,15 @@
 #include <time.h>
 #include <string.h>
 #include <sjwlib.h>
-#include "atbiology.h"
-#include <atlink.h>
+#include <atlantisboxmodel.h>
+#include <atUtilLib.h>
+#include <atEcologyLib.h>
+#include "atHarvestLib.h"
 #include <atCLAMLinkPrivate.h>
 
 static void Scale_PointSource(MSEBoxModel *bm, char *name, int location, double start, double period, double mult, FILE *llogfp);
-void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double period, double mult, FILE *llogfp);
-static void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp);
+//void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double period, double mult, FILE *llogfp);
+//void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp);
 
 void Implement_Strategy(MSEBoxModel *bm, int scenarioIndex, int strategyIndex, FILE *llogfp) {
 	int leverID;
@@ -41,15 +43,16 @@ void Implement_Strategy(MSEBoxModel *bm, int scenarioIndex, int strategyIndex, F
 			Scale_Habitat(bm, lever->targetName, lever->location, lever->start, lever->period, lever->mult, llogfp);
 			break;
 		case LINEAR_MORT_CHANGE:
-			Scale_Linear_Mortality(bm, lever->groupCode, lever->cohort, lever->location, lever->start, lever->period, lever->mult, llogfp);
+			Scale_Group_Linear_Mortality(bm, lever->groupCode, lever->cohort, lever->location, lever->start, lever->period, lever->mult, llogfp);
 			break;
 		default:
 			quit("atCLAMImplement - Lever type %d is not supported\n", lever->leverType);
+			break;
 		}
 	}
 
 	/* Check to see if we have a lock out period for this strategy */
-	if (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].lockoutPeriod > 0) {
+	if(CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].lockoutPeriod > 0){
 		CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].timeLockOutStarted = bm->t;
 		CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked = TRUE;
 		fprintf(llogfp, "Locking scenario %d, strategy %d, t = %e\n", scenarioIndex, strategyIndex, bm->t);
@@ -61,7 +64,7 @@ void SwapDouble(double ***x, double ***y) {
 
 	tempArray = *x;
 	*x = *y;
-	d_free2d(tempArray);
+	free2d(tempArray);
 }
 
 void SwapInt(int ***x, int ***y) {
@@ -71,6 +74,7 @@ void SwapInt(int ***x, int ***y) {
 	*x = *y;
 	i_free2d(tempArray);
 }
+
 
 /**
  * \Scale the point source.
@@ -93,10 +97,10 @@ void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, double star
 
 	bm->pss[pssIndex].numPssChanges++;
 	/* Now increase the array sizes */
-	changeFlagArray = AllocInit2DArrayInt(bm->pss[pssIndex].ts.nv - 1, bm->pss[pssIndex].numPssChanges, FALSE);
-	multArray = AllocInit2DArrayDouble(bm->pss[pssIndex].ts.nv - 1, bm->pss[pssIndex].numPssChanges, 1.0);
-	startArray = AllocInit2DArrayInt(bm->pss[pssIndex].ts.nv - 1, bm->pss[pssIndex].numPssChanges, 0);
-	periodArray = AllocInit2DArrayInt(bm->pss[pssIndex].ts.nv - 1, bm->pss[pssIndex].numPssChanges, 0);
+	changeFlagArray = Util_Alloc_Init_2D_Int(bm->pss[pssIndex].ts.nv - 1, bm->pss[pssIndex].numPssChanges, FALSE);
+	multArray = Util_Alloc_Init_2D_Double(bm->pss[pssIndex].ts.nv - 1, bm->pss[pssIndex].numPssChanges, 1.0);
+	startArray = Util_Alloc_Init_2D_Int(bm->pss[pssIndex].ts.nv - 1, bm->pss[pssIndex].numPssChanges, 0);
+	periodArray = Util_Alloc_Init_2D_Int(bm->pss[pssIndex].ts.nv - 1, bm->pss[pssIndex].numPssChanges, 0);
 
 	/* Now copy the values across */
 	for (i = 0; i < bm->pss[pssIndex].numPssChanges - 1; i++) {
@@ -140,52 +144,54 @@ void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, double star
 	}
 
 }
-
-/**
- * Add code to scale linear mortality for each group in each box.
- *
- *	Max_Num_Mort_Changes
- * MortScale[sp][ageclass][b][index][start_id]
- * MortScale[sp][ageclass][b][index][period_id]
- * MortScale[sp][ageclass][b][index][end_id]
- */
-static void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp) {
-
-	double *****tempArray;
-	double *****tempArrayPointer;
-	int i;
-
-	fprintf(llogfp, "Scale_Linear_Mortality: Scaling %s:%d in box %d by mult %e from %e over %e\n", FunctGroupArray[speciesIndex].groupCode, cohort, box, mult,
-			start, period);
-	/* Increase the number of scaling events */
-	numMortChanges[speciesIndex][cohort][box]++;
-
-	printf("maxMortChange = %d\n", maxMortChange);
-	if (((int) numMortChanges[speciesIndex][cohort][box]) > maxMortChange) {
-		maxMortChange = numMortChanges[speciesIndex][cohort][box];
-	}
-	/* Allocate a new array */
-	tempArray = AllocInit5DArrayDouble(3, maxMortChange, bm->nbox, 2, bm->K_num_tot_sp, 0);
-
-	/* Copy all existing values across */
-	//	memcpy(tempArray, LinearMortChange, sizeof(LinearMortChange));
-
-	/* Now insert the new value in the correct place */
-	Copy_Change_Values(bm, LinearMortChange[speciesIndex][cohort][box], tempArray[speciesIndex][cohort][box], numMortChanges[speciesIndex][cohort][box], start,
-			period, mult);
-
-	/* Now do some pointer magic and free up the 'old' array*/
-	tempArrayPointer = LinearMortChange;
-	LinearMortChange = tempArray;
-	d_free5d(tempArrayPointer);
-
-	for (i = 0; i < ((int) numMortChanges[speciesIndex][cohort][box]); i++) {
-		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][start_id = %e\n", i, LinearMortChange[speciesIndex][cohort][box][i][start_id]);
-		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][period_id] = %e\n", i, LinearMortChange[speciesIndex][cohort][box][i][period_id]);
-		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][mult_id] = %e\n", i, LinearMortChange[speciesIndex][cohort][box][i][mult_id]);
-	}
-
-}
+//
+///**
+// * Add code to scale linear mortality for each group in each box.
+// *
+// *	Max_Num_Mort_Changes
+// * MortScale[sp][ageclass][b][index][start_id]
+// * MortScale[sp][ageclass][b][index][period_id]
+// * MortScale[sp][ageclass][b][index][end_id]
+// */
+//void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp) {
+//
+//	double *****tempArray;
+//	double *****tempArrayPointer;
+//	int i;
+//
+//	fprintf(llogfp, "Scale_Linear_Mortality: Scaling %s:%d in box %d by mult %e from %e over %e\n", FunctGroupArray[speciesIndex].groupCode, cohort, box, mult,
+//			start, period);
+//	/* Increase the number of scaling events */
+//	numMortChanges[speciesIndex][cohort][box]++;
+//
+//	printf("maxMortChange = %d\n", maxMortChange);
+//	if (((int) numMortChanges[speciesIndex][cohort][box]) > maxMortChange) {
+//		maxMortChange = numMortChanges[speciesIndex][cohort][box];
+//	}
+//	/* Allocate a new array */
+//	tempArray = Util_Alloc_Init_5D_Double(3, maxMortChange, bm->nbox, 2, bm->K_num_tot_sp, 0);
+//
+//	/* Copy all existing values across */
+////	memcpy(tempArray, LinearMortChange, sizeof(LinearMortChange));
+//
+//	/* Now insert the new value in the correct place */
+//	Util_Copy_Change_Values(bm, LinearMortChange[speciesIndex][cohort][box],
+//			tempArray[speciesIndex][cohort][box],
+//			numMortChanges[speciesIndex][cohort][box],
+//			start, period, mult);
+//
+//	/* Now do some pointer magic and free up the 'old' array*/
+//	tempArrayPointer = LinearMortChange;
+//	LinearMortChange = tempArray;
+//	free5d(tempArrayPointer);
+//
+//	for(i = 0; i < ((int) numMortChanges[speciesIndex][cohort][box]); i++){
+//		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][start_id = %e\n", i, LinearMortChange[speciesIndex][cohort][box][i][start_id]);
+//		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][period_id] = %e\n", i, LinearMortChange[speciesIndex][cohort][box][i][period_id]);
+//		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][mult_id] = %e\n", i, LinearMortChange[speciesIndex][cohort][box][i][mult_id]);
+//	}
+//
+//}
 
 //
 //void Scale_Temperature(MSEBoxModel *bm, double start, double period, double mult) {
@@ -197,9 +203,9 @@ static void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort
 //	Tchange_max_num++;
 //
 //	/* Now increase the array sizes */
-//	TchangeArray = (double **) d_alloc2d(3, Tchange_max_num);
+//	TchangeArray = (double **) alloc2d(3, Tchange_max_num);
 //	/* increase the size of the
-//	VchangeArray = (double **) d_alloc2d(3, Tchange_max_num);
+//	VchangeArray = (double **) alloc2d(3, Tchange_max_num);
 //
 //	/* Now copy the values across inserting the new value in the correct place.*/
 //	arrayIndex = 0;
@@ -248,61 +254,63 @@ static void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort
 void Scale_Salinity(MSEBoxModel *bm, double start, double period, double mult) {
 
 }
-
-/**
- * \brief Scale the specified habitat.
- */
-void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double period, double mult, FILE *llogfp) {
-
-	int habitatIndex;
-	double ***tempArray;
-	double ***tempArrayPointer;
-	int i;
-
-	fprintf(llogfp, "Scale_Habitat: Scaling %s in box %d by mult %e from %e over %e\n", name, box, mult, start, period);
-
-	/* First - work out which habitat we are changing */
-	if (strcmp(name, "REEF") == 0) {
-		habitatIndex = reef_id;
-	} else if (strcmp(name, "FLAT") == 0) {
-		habitatIndex = flat_id;
-	} else if (strcmp(name, "SOFT") == 0) {
-		habitatIndex = soft_id;
-	} else {
-		quit("Scale_Habitat: Habitat %s is not recognised. Must be either REEF, FLAT or SOFT\n");
-	}
-
-	/* Turn on habitat degradation in this box */
-	Box_degradedi[box] = TRUE;
-	bm->flagdegrade = TRUE;
-
-	/* Check to see if there is just a single dummy value in the array - if so just overwrite it */
-	if (BEDchange_max_num == 1 && BEDchange[habitatIndex][0][start_id] == 0) {
-		BEDchange[habitatIndex][0][start_id] = start + bm->dayt;
-		BEDchange[habitatIndex][0][period_id] = period;
-		BEDchange[habitatIndex][0][mult_id] = mult;
-		return;
-	}
-	/* Otherwise increase the size and insert it into the correct location */
-	BEDchange_max_num++;
-
-	fprintf(llogfp, "Scale_Habitat: Scaling %s:%d in box %d by mult %e from %e over %e\n", name, habitatIndex, box, mult, start, period);
-
-	/* Now allocate a temp array to store the updated values */
-	tempArray = AllocInit3DArrayDouble(3, BEDchange_max_num, K_num_sed_type, 0);
-
-	/* Now copy the values across inserting the new value in the correct place.*/
-	Copy_Change_Values(bm, BEDchange[habitatIndex], tempArray[habitatIndex], BEDchange_max_num, start, period, mult);
-
-	/* Now do some pointer magic and free up the 'old' array*/
-	tempArrayPointer = BEDchange;
-	BEDchange = tempArray;
-	d_free3d(tempArrayPointer);
-
-	for (i = 0; i < BEDchange_max_num; i++) {
-		fprintf(llogfp, "BEDchange[habitatIndex][%d][start_id = %e\n", i, BEDchange[habitatIndex][i][start_id]);
-		fprintf(llogfp, "BEDchange[habitatIndex][%d][period_id] = %e\n", i, BEDchange[habitatIndex][i][period_id]);
-		fprintf(llogfp, "BEDchange[habitatIndex][%d][mult_id] = %e\n", i, BEDchange[habitatIndex][i][mult_id]);
-	}
-
-}
+//
+///**
+// * \brief Scale the specified habitat.
+// */
+//void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double period, double mult, FILE *llogfp) {
+//
+//	int habitatIndex;
+//	double ***tempArray;
+//	double ***tempArrayPointer;
+//	int i;
+//
+//	fprintf(llogfp, "Scale_Habitat: Scaling %s\n", name);
+//
+//	/* First - work out which habitat we are changing */
+//	if (strcmp(name, "REEF") == 0) {
+//		habitatIndex = reef_id;
+//	} else if (strcmp(name, "FLAT") == 0) {
+//		habitatIndex = flat_id;
+//	} else if (strcmp(name, "SOFT") == 0) {
+//		habitatIndex = soft_id;
+//	} else {
+//		quit("Scale_Habitat: Habitat %s is not recognised. Must be either REEF, FLAT or SOFT\n");
+//	}
+//
+//	/* Turn on habitat degradation in this box */
+//	Box_degradedi[box] = TRUE;
+//	bm->flagdegrade = TRUE;
+//
+//	/* Check to see if there is just a single dummy value in the array - if so just overwrite it */
+//	if(BEDchange_max_num == 1 && BEDchange[habitatIndex][0][start_id] == 0){
+//		BEDchange[habitatIndex][0][start_id] = start + bm->dayt;
+//		BEDchange[habitatIndex][0][period_id] = period;
+//		BEDchange[habitatIndex][0][mult_id] = mult;
+//		return;
+//	}
+//	/* Otherwise increase the size and insert it into the correct location */
+//	BEDchange_max_num++;
+//
+//	fprintf(llogfp, "Scale_Habitat: Scaling %s:%d in box %d by mult %e from %e over %e\n", name, habitatIndex, box, mult,
+//				start, period);
+//
+//	/* Now allocate a temp array to store the updated values */
+//	tempArray = Util_Alloc_Init_3D_Double(3, BEDchange_max_num, K_num_sed_type, 0);
+//
+//	/* Now copy the values across inserting the new value in the correct place.*/
+//	Util_Copy_Change_Values(bm, BEDchange[habitatIndex], tempArray[habitatIndex],
+//			BEDchange_max_num, start, period, mult);
+//
+//	/* Now do some pointer magic and free up the 'old' array*/
+//	tempArrayPointer = BEDchange;
+//	BEDchange = tempArray;
+//	free3d(tempArrayPointer);
+//
+//	for(i = 0; i < BEDchange_max_num; i++){
+//		fprintf(llogfp, "BEDchange[habitatIndex][%d][start_id = %e\n", i, BEDchange[habitatIndex][i][start_id]);
+//		fprintf(llogfp, "BEDchange[habitatIndex][%d][period_id] = %e\n", i, BEDchange[habitatIndex][i][period_id]);
+//		fprintf(llogfp, "BEDchange[habitatIndex][%d][mult_id] = %e\n", i, BEDchange[habitatIndex][i][mult_id]);
+//	}
+//
+//}

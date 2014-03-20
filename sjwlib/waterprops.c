@@ -15,7 +15,7 @@
     
     Revisions:      none
 
-    $Id$
+    $Id: waterprops.c 2761 2011-07-01 04:35:25Z gor171 $
 
 */
 
@@ -155,7 +155,7 @@ double water_vapourp(double t)
     int i;
 
     if( t < 0 || t > 100 )
-	warn("water_vapourp: temperature %f outside table range\n",t);
+	warn("water_vapourp: temperature %e outside table range\n",t);
     if( t <= 0 )
 	return(vp[0]);
     if( t >= 100 )

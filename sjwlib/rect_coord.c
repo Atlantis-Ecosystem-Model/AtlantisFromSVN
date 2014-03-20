@@ -18,7 +18,7 @@
 		    of that previously used in gengrid, which
 		    used global variables to get the grid parameters
 
-    $Id$
+    $Id: rect_coord.c 2761 2011-07-01 04:35:25Z gor171 $
 
 *********************************************************************/
 

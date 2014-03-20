@@ -13,7 +13,7 @@
 
     Revisions:      none
 
-    $Id$
+    $Id: time.c 2761 2011-07-01 04:35:25Z gor171 $
 
 */
 
@@ -33,7 +33,7 @@
 #include <ctype.h>
 #include <string.h>
 #include <sjwlib.h>
- 
+
 /** Convert from calendar date to julian days.
   * Adapted from Numerical Recipes in C by Press et. al.
   * Note that a julian day starts at midday (for convenience
@@ -48,8 +48,8 @@ long julday(int mm, int id, int iyyy)
 {
 	long jul;
 	int ja,jy,jm;
-    
-	if (iyyy == 0) 
+
+	if (iyyy == 0)
 		quit("julday: there is no year zero.\n");
 	if (iyyy < 0) ++iyyy;
 	if (mm > 2) {
@@ -66,11 +66,11 @@ long julday(int mm, int id, int iyyy)
 	}
 	return jul;
 }
-    
+
 #undef IGREG
-    
+
 #define IGREG 2299161
-    
+
 /** Convert to julian days given the calendar date.
   * Adapted from Numerical Recipes in C by Press et. al.
   * Note that a julian day starts at midday (for convenience
@@ -85,7 +85,7 @@ void
 caldat(long int julian, int *mm, int *id, int *iyyy)
 {
 	long ja,jalpha,jb,jc,jd,je;
-    
+
 	if (julian >= IGREG) {
 		jalpha = (long)(((float) (julian-1867216)-0.25)/36524.25);
 		ja = julian+1+jalpha-(long) (0.25*jalpha);
@@ -102,7 +102,7 @@ caldat(long int julian, int *mm, int *id, int *iyyy)
 	if (*mm > 2) --(*iyyy);
 	if (*iyyy <= 0) --(*iyyy);
 }
-    
+
 #undef IGREG
 
 /** Convert to julian days given date/time.
@@ -118,7 +118,7 @@ double tojul(int y, int mo, int d, int h, int mi, int s)
 {
 	double j;
 	double frac;
-	
+
 	j = julday(mo,d,y);
 	frac = ((h*60.0 + mi)*60.0 + s)/86400.0;
 	return(j+frac-0.5);
@@ -141,7 +141,7 @@ void todat(double j, int *y, int *mo, int *d, int *h, int *mi, int *s)
 
 	ij = (long)(floor(j+0.5));
 	caldat(ij,mo,d,y);
-	
+
 	sec = (j + 0.5 - ij) * 86400.0;
 	*h = (int)floor(sec/3600.0);
 	sec -= *h * 3600.0;
@@ -277,17 +277,17 @@ void ChangeTimeUnits(char *oepoch, char *nepoch, double *times, int n)
 char datestring[] = "1995-12-29 10:01:00";
 /** Converts a time value expressed with given units
   * into a date string.
-  * 
+  *
   * Time units are assumed to have the form:
   * units since YYYY-MM-DD [HH:MM:SS] [TZ]
-  * 
+  *
   * @param t time in seconds.
   * @param u units.
   * @return ISO formated date/time string.
   */
 char *TimeToDate(double t, char *u)
 {
-    char units[] = "1 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"; 
+    char units[] = "1 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX";
     double mult;
     int y, mo, d;
     int h, mi, s;
@@ -298,7 +298,7 @@ char *TimeToDate(double t, char *u)
 	quit("TimeToDate: Can't understand %s\n",u);
     if( !strtosecs(units,&mult) )
 	quit("TimeToDate: Can't convert %s to seconds\n",units);
-    
+
     /* Add time value to epoch */
     j += t*mult/86400.0;
 
@@ -368,7 +368,7 @@ double DateToJulian(char *d)
     /* Read year, month and day */
     if( sscanf(p,"%d-%d-%d",&y,&mo,&day) != 3 )
 	quit("DateToJulian: Can't understand %s\n",p);
-    
+
     /* Read hours, minutes and seconds if present */
     if( sscanf(p,"%*d-%*d-%*d %d:%d:%d",&h,&mi,&s) != 3 ) {
 	h = 0;

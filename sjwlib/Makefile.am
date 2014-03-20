@@ -5,12 +5,12 @@ $(top_srcdir)/sjwlib/include/gridlib.h \
 $(top_srcdir)/sjwlib/include/mapproj.h \
 $(top_srcdir)/sjwlib/include/pointsourcesink.h \
 $(top_srcdir)/sjwlib/include/polyline.h \
-$(top_srcdir)/sjwlib/include/ptrack.h \ 
+$(top_srcdir)/sjwlib/include/ptrack.h \
 $(top_srcdir)/sjwlib/include/sjwalloc.h \
-$(top_srcdir)/sjwlib/include/sjwconfig.h \ 
+$(top_srcdir)/sjwlib/include/sjwconfig.h \
 $(top_srcdir)/sjwlib/include/sjwlib.h \
 $(top_srcdir)/sjwlib/include/timeseries.h \
-$(top_srcdir)/sjwlib/include/txt_param.h \ 
+$(top_srcdir)/sjwlib/include/txt_param.h \
 $(top_srcdir)/sjwlib/include/xytoij.h \
 $(top_srcdir)/sjwlib/include/colourtable.h
 
@@ -32,9 +32,12 @@ library_includedir=$(includedir)/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/$(PACKAGE_NA
 #library_includedir=$(includedir)/
 library_include_HEADERS = $(h_sources)
 
+# overide the -O2 flag
+CFLAGS=
+
+#WARN += -Wno-error
+WARN += -Werror
+
 
 pkgconfigdir = $(libdir)/pkgconfig
 pkgconfig_DATA = libsjwlib.pc
-
-# overide the -O2 flag
-CFLAGS=

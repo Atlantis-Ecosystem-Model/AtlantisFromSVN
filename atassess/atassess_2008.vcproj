@@ -41,9 +41,10 @@
 			/>
 			<Tool
 				Name="VCCLCompilerTool"
+				AdditionalOptions="/wd4100 /wd4244"
 				Optimization="0"
-				AdditionalIncludeDirectories="&quot;$(SolutionDir)\atCLAMLink\include&quot;;&quot;$(SolutionDir)\atFileConvert\include&quot;;&quot;$(SolutionDir)\externalLibs\tre\include&quot;;&quot;$(SolutionDir)\atlantismain\include&quot;;&quot;$(SolutionDir)\atlantisUtil\include&quot;;&quot;$(SolutionDir)\ateconomic\include&quot;;&quot;$(SolutionDir)\atecology\include&quot;;&quot;$(SolutionDir)\netcdf\include&quot;;&quot;$(SolutionDir)\atlink\include&quot;;&quot;$(SolutionDir)\atmanage\include&quot;;&quot;$(SolutionDir)\atassess\include&quot;;&quot;$(SolutionDir)\sjwlib\include&quot;;&quot;$(SolutionDir)\atphysics\include&quot;"
-				PreprocessorDefinitions="WIN32;_DEBUG;_LIB;DLL_NETCDF"
+				AdditionalIncludeDirectories="&quot;$(SolutionDir)\atCLAMLink\include&quot;;&quot;$(SolutionDir)\ConvertAtlantis\include&quot;;&quot;$(SolutionDir)\externalLibs\&quot;;&quot;$(SolutionDir)\externalLibs\libiconv\include&quot;;&quot;$(SolutionDir)\externalLibs\include&quot;;&quot;$(SolutionDir)\externalLibs\tre\include&quot;;&quot;$(SolutionDir)\atlantismain\include&quot;;&quot;$(SolutionDir)\atlantisUtil\include&quot;;&quot;$(SolutionDir)\ateconomic\include&quot;;&quot;$(SolutionDir)\atecology\include&quot;;&quot;$(SolutionDir)\netcdf\include&quot;;&quot;$(SolutionDir)\atlink\include&quot;;&quot;$(SolutionDir)\atimplementation\include&quot;;&quot;$(SolutionDir)\atharvest\include&quot;;&quot;$(SolutionDir)\atmanage\include&quot;;&quot;$(SolutionDir)\atassess\include&quot;;&quot;$(SolutionDir)\sjwlib\include&quot;;&quot;$(SolutionDir)\atphysics\include&quot;"
+				PreprocessorDefinitions="WIN32;_DEBUG;_LIB;DLL_NETCDF; _CRT_SECURE_NO_DEPRECATE"
 				MinimalRebuild="true"
 				BasicRuntimeChecks="3"
 				RuntimeLibrary="2"
@@ -152,11 +153,11 @@
 			UniqueIdentifier="{4FC737F1-C7A5-4376-A066-2A32D752A2FF}"
 			>
 			<File
-				RelativePath=".\atAssessModule.c"
+				RelativePath=".\atassessParamIO.c"
 				>
 			</File>
 			<File
-				RelativePath=".\atassessprmIO.c"
+				RelativePath=".\atAssessTierSetup.c"
 				>
 			</File>
 			<File
@@ -177,10 +178,6 @@
 			</File>
 			<File
 				RelativePath=".\atindices.c"
-				>
-			</File>
-			<File
-				RelativePath=".\atmemory.c"
 				>
 			</File>
 			<File
@@ -208,7 +205,15 @@
 				>
 			</File>
 			<File
-				RelativePath=".\outputAssessArrays.c"
+				RelativePath=".\doolittle.c"
+				>
+			</File>
+			<File
+				RelativePath=".\unit_lower_triangular.c"
+				>
+			</File>
+			<File
+				RelativePath=".\upper_triangular.c"
 				>
 			</File>
 		</Filter>
@@ -218,7 +223,7 @@
 			UniqueIdentifier="{93995380-89BD-4b04-88EB-625FBE52EBFB}"
 			>
 			<File
-				RelativePath=".\include\atAssessStructure.h"
+				RelativePath=".\include\atAssessLib.h"
 				>
 			</File>
 			<File
@@ -227,10 +232,6 @@
 			</File>
 			<File
 				RelativePath=".\include\atsamplesetup.h"
-				>
-			</File>
-			<File
-				RelativePath=".\resource.h"
 				>
 			</File>
 		</Filter>

@@ -4,14 +4,11 @@
 #define maxStrategyOptions 7    /* The max number of stategies in any scenario */
 #define MAXSCENARIOS 13
 
-#define STRLEN 5000
-
 typedef enum{
 PSS_CHANGE,
 Q_CHANGE,
 HABITAT_CHANGE,
 LINEAR_MORT_CHANGE
-
 } CLAMLevers;
 
 
@@ -61,12 +58,6 @@ typedef struct{
 	int doRun;
 	CLAMStrategyOptions strategies[maxStrategyOptions];
 	int clamScenarioIndex;
-//	char strategies[maxStrategyOptions][2000];
-//	double strategiesLockoutPeriod[maxStrategyOptions];
-//
-//	int numLevers[maxStrategyOptions];
-//	CLAMLeverStructure strategyLevers[maxStrategyOptions][20]; /* Assuming the max number of levers for each strategy */
-
 } CLAMScenarioOptionStructure;
 
 extern CLAMScenarioOptionStructure *CLAMScenarioOptions;
@@ -89,7 +80,6 @@ typedef struct{
 	int    numStates;
 } CLAMOutputOptionStructure;
 
-
 /* Each of the scenarios and strategies - these are used to check the values in the input file are valid */
 typedef struct{
 	char scenarioName[STRLEN];
@@ -101,6 +91,7 @@ extern CLAMOutputOptionStructure CLAMOutputOptions[];
 extern int numScenarioOptions;
 
 extern CLAMScenarioNames CLAMScenarios[];
+
 
 /*
  *  The information about each indicator we are watching within Atlantis.

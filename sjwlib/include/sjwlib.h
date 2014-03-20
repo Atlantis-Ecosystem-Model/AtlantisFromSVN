@@ -12,29 +12,36 @@
     Revisions:      18/06/97 JRW
 		    Added dumfile.h
 
-
-		    24-07-2009 Bec Gorton
-		    Added the readkeyprm_iarray function so that we can read in integer arrays using a generic function.
-
-    $Id$
+    $Id: sjwlib.h 3377 2012-08-29 23:35:53Z gor171 $
 
 *********************************************************************/
 
 #ifndef	_SJWLIB_H
-#define _SJWLIB_H
+	#define _SJWLIB_H
 
-/* For WIN32 */
-#ifdef _WIN32
-#ifndef M_PI
-#define M_PI (3.14159265358979323846)
-#endif
-#include <float.h>
-#include "win32.h"
-#ifndef isnan
-#define isnan _isnan
-#endif
-#endif
+	#define double double
 
+	#define doubleINPUT  double
+	/* For WIN32 */
+	#ifdef _WIN32
+		#ifndef M_PI
+			#define M_PI (3.14159265358979323846)
+		#endif
+		#include <float.h>
+		#include "win32.h"
+			#ifndef isnan
+				#define isnan _isnan
+			#endif
+	#endif
+
+
+
+#ifndef TRUE
+	#define TRUE		1
+#endif
+#ifndef FALSE
+	#define FALSE		0
+#endif
 
 /* Useful defines */
 #if !defined(PI)
@@ -45,12 +52,20 @@
 #define M_PI (3.14159265358979323846)
 #endif
 
-#if !defined(max)
+
+//#ifndef max
+#ifndef _WIN32
+//#if !defined(max)
 #define max(x,y) ((x)>(y) ? (x) : (y) )
+#define min(x,y) ((x)<(y) ? (x) : (y) )
 #endif
 
-#if !defined(min)
-#define min(x,y) ((x)<(y) ? (x) : (y) )
+//#if !defined(min)
+//#define min(x,y) ((x)<(y) ? (x) : (y) )
+//#//endif
+
+#if !defined(round)
+#define	round(x)	((x-floor(x))>0.5 ? ceil(x) : floor(x))
 #endif
 
 /* Maximum length of an input line */
@@ -65,16 +80,17 @@
 #include "colourtable.h"
 #include "mapproj.h"
 #include "datafile.h"
-#include "timeseries.h"
 #include "pointsourcesink.h"
 #include "ptrack.h"
 #include "xytoij.h"
 #include "gridlib.h"
 
 /* Prototypes */
+
 void	quit(char *format, ...);
 void	warn(char *format, ...);
 void 	quiet(char *format, ...);
+void (*keyprm_errfn)(char *format, ...);// = quit;
 void	dspline(double *x, double *y, long n, int derivspec,
 		double start_deriv, double end_deriv, double *ydd);
 void	dsplint(double *xa, double *ya, double *ydd, long n, double x,
@@ -93,7 +109,9 @@ int     skipToKeyEnd(FILE *fp, char *key);
 int     readkeyprm_i(FILE *fp, char *key, int *p);
 int     readkeyprm_d(FILE *fp, char *key, double *p);
 int	    readkeyprm_darray(FILE *fp, char *key, double **p, int *size);
-int		readkeyprm_iarray(FILE *fp, char *key, int **p, int *size);
+int 	readkeyprm_iarray(FILE *fp, char *key, int **p, int *size);
+int
+readkeyprm_sarray(FILE *fp, char *key, char ***p, int *size);
 int     readkeyprm_s(FILE *fp, char *key, char *p);
 int     keyfscanf(FILE *fp, char *key, char *format, ...);
 int	    nc_dimid(int cdfid, const char* name);
@@ -101,7 +119,9 @@ int	    nc_varid(int cdfid, const char* name);
 int     ncvarfind(int fid, int nvdims, int *vdims, char *attr, char *attval, int *list);
 int     ncvarsize(int fid, int vid);
 void    ncvarread(int fid, char *name, int size, long *start, long *count, void *buf);
-
+void 	checkNetCDFData2D( char *functionName, char *varName, double **data, int size1, int size2);
+void 	checkNetCDFData1D( char *functionName, char *varName, double *data, int size1);
+void 	checkNetCDFData1DShort(char *functionName, char *varName, short *data, int size1);
 double  decay_forward(double c,double k,double dt);
 double  decay_centered(double c,double k,double dt);
 double  decay_backward(double c,double k,double dt);
@@ -138,6 +158,7 @@ void fwd_spherical_rot(double elon, double elat, double plon, double plat,
 void inv_spherical_rot(double alon, double alat, double plon, double plat,
                        double *elon, double *elat);
 
+void trim(char *s);
 
 /* External variables */
 

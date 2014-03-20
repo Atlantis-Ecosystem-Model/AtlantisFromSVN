@@ -19,7 +19,7 @@ typedef struct {
 	/**
 	 *
 	 */
-	FPTYPE **masstosed;
+	double **masstosed;
 
 	/* Transport files*/
 	FILE *expfp;

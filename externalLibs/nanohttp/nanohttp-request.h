@@ -1,5 +1,5 @@
 /******************************************************************
- *  $Id$
+ *  $Id: nanohttp-request.h 262 2008-10-15 23:57:52Z bec $
  *
  * CSOAP Project:  A http client/server library in C
  * Copyright (C) 2003-2004  Ferhat Ayaz

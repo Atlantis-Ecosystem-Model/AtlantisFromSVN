@@ -3,7 +3,7 @@
  * For conditions of distribution and use, see copyright notice in zlib.h
  */
 
-/* @(#) $Id$ */
+/* @(#) $Id: zconf.h 255 2008-09-17 01:21:56Z bec $ */
 
 #ifndef ZCONF_H
 #define ZCONF_H

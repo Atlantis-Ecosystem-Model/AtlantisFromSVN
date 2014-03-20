@@ -25,7 +25,7 @@
     
     Revisions:      None
 
-    $Id$
+    $Id: weight_fn.c 2761 2011-07-01 04:35:25Z gor171 $
 
 */
 

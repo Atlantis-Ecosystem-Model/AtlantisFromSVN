@@ -28,7 +28,6 @@
  routine_name(blah,blahblah)
  int blah;
  double blahblah;
-
  to
 
  void routine_name(int blah, double blahblah)
@@ -50,21 +49,16 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atlantisboxmodel.h>
-#include <regex.h>
-#include <hash.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 
-/*****************************************************************************************//**
+/*************//**
  Routine to create general data summary file
- ********************************************************************************************/
-int createBMDataFile(char *destFolder, char *name, MSEBoxModel *bm, int dtype)
-{
+ ****************/
+int createBMDataFile(char *destFolder, char *name, MSEBoxModel *bm, int dtype) {
 	int fid;
 	char fileName[BMSLEN];
 
 	sprintf(fileName, "%s%s", destFolder, name);
-
 	/* Set netCDF error handling */
 	ncopts = NC_VERBOSE | NC_FATAL;
 
@@ -94,8 +88,9 @@ int createBMDataFile(char *destFolder, char *name, MSEBoxModel *bm, int dtype)
 	writeBMTracerInfo(fid, bm, dtype);
 	writeBMEpiInfo(fid, bm, dtype);
 	writeBMDiagInfo(fid, bm, dtype);
-	writeBMFisheriesInfo(fid, bm, dtype);
-
+	if (bm->flag_fisheries_on) {
+		writeBMFisheriesInfo(fid, bm, dtype);
+	}
 	/* Exit from netCDF define mode */
 	ncendef(fid);
 	ncsync(fid);
@@ -163,8 +158,7 @@ int createBMDataFile(char *destFolder, char *name, MSEBoxModel *bm, int dtype)
  are, allocates memory and reads the tracer information.
 
  *********************************************************************/
-void readBMTracerInfo(int fid, MSEBoxModel *bm)
-{
+void readBMTracerInfo(int fid, MSEBoxModel *bm) {
 	int ndims = 0; /* Number of dimensions */
 	int nvars = 0; /* Number of variables */
 	int ngatts = 0; /* Number of global attributes */
@@ -177,6 +171,7 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
 	long n = 0;
 	int i = 0;
 	int b = 0;
+	doubleINPUT value;
 
 	if (verbose > 1)
 		fprintf(stderr, "Entering readBMTracerInfo\n");
@@ -255,6 +250,7 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
 
 		/* Tracer number (must be equal to i) */
 		bm->tinfo[i].n = i;
+		bm->tinfo[i].isUsed = FALSE;	/* Assume variable is not used until its matched to a group */
 		/* Tracer name */
 		ncvarinq(fid, idlist[i], bm->tinfo[i].name, &dt, &nd, d, &na);
 
@@ -272,7 +268,7 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
 		ncattget(fid, idlist[i], "units", bm->tinfo[i].units);
 
 		if (verbose > 2)
-			fprintf(stderr, "readBMTracerInfo: reading long_name\n");
+			fprintf(stderr, "readBMTracerInfo: reading long_name for %s\n", bm->tinfo[i].name);
 		ncattget(fid, idlist[i], "long_name", bm->tinfo[i].long_name);
 
 		/* Dtype */
@@ -281,7 +277,7 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
 		ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "dtype", &dt, &len);
 
 		if (nctypelen(dt) != sizeof(bm->tinfo[i].dtype))
-			quit("readBMTracerInfo: dtype attribute wrong type (%s)\n",	bm->tinfo[i].name);
+			quit("readBMTracerInfo: dtype attribute wrong type (%s)\n", bm->tinfo[i].name);
 		ncattget(fid, idlist[i], "dtype", &bm->tinfo[i].dtype);
 
 		/* SumType */
@@ -316,12 +312,10 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
 			fprintf(stderr, "readBMTracerInfo: reading decay\n");
 		ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "decay", &dt, &len);
 
-		if (nctypelen(dt) != sizeof(bm->tinfo[i].decay))
+		if (nctypelen(dt) != sizeof(doubleINPUT))
 			quit("readBMTracerInfo: decay attribute wrong type (%s)\n", bm->tinfo[i].name);
-		ncattget(fid, idlist[i], "decay", &bm->tinfo[i].decay);
-
-		if (bm->tinfo[i].decay > 0)
-			printf("bm->tinfo[i].decay = %e\n", bm->tinfo[i].decay);
+		ncattget(fid, idlist[i], "decay", &value);
+		bm->tinfo[i].decay = (double) value;
 
 		/* dissolved flag */
 		if (verbose > 2)
@@ -341,18 +335,6 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
 			quit("readBMTracerInfo: partic attribute wrong type (%s)\n", bm->tinfo[i].name);
 		ncattget(fid, idlist[i], "partic", &bm->tinfo[i].partic);
 
-//		/* fillValue flag */
-//		if (verbose > 2)
-//			fprintf(stderr, "readBMTracerInfo: reading fillValue\n");
-//		printf("bm->tinfo[i].name = %s\n", bm->tinfo[i].name);
-//		fflush(stdout);
-//		ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "_FillValue", &dt, &len);
-//
-//		if (nctypelen(dt) != sizeof(bm->tinfo[i].fillValue))
-//			quit("readBMTracerInfo: FillValue attribute wrong type (%s)\n",
-//					bm->tinfo[i].name);
-//		ncattget(fid, idlist[i], "_FillValue", &bm->tinfo[i].fillValue);
-
 		/* Get additional attributes for particulate tracers */
 		if (bm->tinfo[i].partic != 0) {
 			/* Active vs Passive rating */
@@ -369,54 +351,60 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
 				fprintf(stderr, "readBMTracerInfo: reading svel\n");
 			ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "svel", &dt, &len);
 
-			if (nctypelen(dt) != sizeof(bm->tinfo[i].svel))
+			if (nctypelen(dt) != sizeof(doubleINPUT))
 				quit("readBMTracerInfo: svel attribute wrong type (%s)\n", bm->tinfo[i].name);
-			ncattget(fid, idlist[i], "svel", &bm->tinfo[i].svel);
+			ncattget(fid, idlist[i], "svel", &value);
+			bm->tinfo[i].svel = (double) value;
 
 			/* Extra settling velocity - due to migration of nutrient limitation */
 			if (verbose > 2)
 				fprintf(stderr, "readBMTracerInfo: reading xvel\n");
 			ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "xvel", &dt, &len);
 
-			if (nctypelen(dt) != sizeof(bm->tinfo[i].xvel))
+			if (nctypelen(dt) != sizeof(doubleINPUT))
 				quit("readBMTracerInfo: xvel attribute wrong type (%s)\n", bm->tinfo[i].name);
-			ncattget(fid, idlist[i], "xvel", &bm->tinfo[i].xvel);
+			ncattget(fid, idlist[i], "xvel", &value);
+			bm->tinfo[i].xvel = (double) value;
 
 			/* Particle size */
 			if (verbose > 2)
 				fprintf(stderr, "readBMTracerInfo: reading psize\n");
 			ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "psize", &dt, &len);
 
-			if (nctypelen(dt) != sizeof(bm->tinfo[i].psize))
-				quit("readBMTracerInfo: psize attribute wrong type (%s)\n",	bm->tinfo[i].name);
-			ncattget(fid, idlist[i], "psize", &bm->tinfo[i].psize);
+			if (nctypelen(dt) != sizeof(doubleINPUT))
+				quit("readBMTracerInfo: psize attribute wrong type (%s)\n", bm->tinfo[i].name);
+			ncattget(fid, idlist[i], "psize", &value);
+			bm->tinfo[i].psize = (double) value;
 
 			/* Particle bulk density */
 			if (verbose > 2)
 				fprintf(stderr, "readBMTracerInfo: reading b_dens\n");
 			ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "b_dens", &dt, &len);
 
-			if (nctypelen(dt) != sizeof(bm->tinfo[i].b_dens))
+			if (nctypelen(dt) != sizeof(doubleINPUT))
 				quit("readBMTracerInfo: b_dens attribute wrong type (%s)\n", bm->tinfo[i].name);
-			ncattget(fid, idlist[i], "b_dens", &bm->tinfo[i].b_dens);
+			ncattget(fid, idlist[i], "b_dens", &value);
+			bm->tinfo[i].b_dens = (double) value;
 
 			/* Initial concentration for deposition */
 			if (verbose > 2)
 				fprintf(stderr, "readBMTracerInfo: reading i_conc\n");
 			ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "i_conc", &dt, &len);
 
-			if (nctypelen(dt) != sizeof(bm->tinfo[i].i_conc))
+			if (nctypelen(dt) != sizeof(doubleINPUT))
 				quit("readBMTracerInfo: i_conc attribute wrong type (%s)\n", bm->tinfo[i].name);
-			ncattget(fid, idlist[i], "i_conc", &bm->tinfo[i].i_conc);
+			ncattget(fid, idlist[i], "i_conc", &value);
+			bm->tinfo[i].i_conc = (double) value;
 
 			/* Final concentration for deposit after compaction */
 			if (verbose > 2)
 				fprintf(stderr, "readBMTracerInfo: reading f_conc\n");
 			ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "f_conc", &dt, &len);
 
-			if (nctypelen(dt) != sizeof(bm->tinfo[i].f_conc))
+			if (nctypelen(dt) != sizeof(doubleINPUT))
 				quit("readBMTracerInfo: f_conc attribute wrong type (%s)\n", bm->tinfo[i].name);
-			ncattget(fid, idlist[i], "f_conc", &bm->tinfo[i].f_conc);
+			ncattget(fid, idlist[i], "f_conc", &value);
+			bm->tinfo[i].f_conc = (double) value;
 
 		}
 
@@ -448,25 +436,18 @@ void freeBMTracerInfo(MSEBoxModel *bm) {
 	free(bm->tinfo);
 }
 
-/*************************************************************************************//**
+/*********//**
  Routine to write tracer info to general data file
- ***************************************************************************************/
+ ***********/
 void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype) {
 	int i = 0;
 	nc_type dt;
 	int dim[3];
+	int vid;
+	doubleINPUT value;
 
 	/* set netCDF data type */
-	switch (sizeof(FPTYPE)) {
-	case sizeof(double):
-		dt = NC_DOUBLE;
-		break;
-	case sizeof(float):
-		dt = NC_FLOAT;
-		break;
-	default:
-		quit("writeBMTracerInfo: unknown FPTYPE\n");
-	}
+	dt = NC_DOUBLE;
 
 	/* Get dimension ids */
 	dim[0] = ncdimid(fid, "t");
@@ -475,12 +456,13 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype) {
 
 	/* Loop over the tracers */
 	for (i = 0; i < bm->ntracer; i++) {
-		int vid;
-
 		/* Check to see which output stream being dealt with */
-		if (dtype == bm->tinfo[i].dtype && bm->tinfo[i].flagid) {
+		if (dtype == bm->tinfo[i].dtype && bm->tinfo[i].flagid && bm->tinfo[i].isUsed) {
 
 			/* Define the variable */
+			if (verbose > 1)
+				printf("bm->tinfo[%d].name = %s\n", i, bm->tinfo[i].name);
+
 			vid = ncvardef(fid, bm->tinfo[i].name, dt, 3, dim);
 
 			/* Set the attributes */
@@ -491,21 +473,27 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype) {
 			ncattput(fid, vid, "sumtype", NC_LONG, 1, &bm->tinfo[i].sumtype);
 			ncattput(fid, vid, "inwc", NC_LONG, 1, &bm->tinfo[i].inwc);
 			ncattput(fid, vid, "insed", NC_LONG, 1, &bm->tinfo[i].insed);
-			ncattput(fid, vid, "decay", NC_DOUBLE, 1, &bm->tinfo[i].decay);
+			value = bm->tinfo[i].decay;
+			ncattput(fid, vid, "decay", NC_DOUBLE, 1, &value);
 			ncattput(fid, vid, "dissol", NC_LONG, 1, &bm->tinfo[i].dissol);
 			ncattput(fid, vid, "partic", NC_LONG, 1, &bm->tinfo[i].partic);
 			if (bm->tinfo[i].partic) {
-				ncattput(fid, vid, "svel", NC_DOUBLE, 1, &bm->tinfo[i].svel);
-				ncattput(fid, vid, "xvel", NC_DOUBLE, 1, &bm->tinfo[i].xvel);
-				ncattput(fid, vid, "psize", NC_DOUBLE, 1, &bm->tinfo[i].psize);
-				ncattput(fid, vid, "b_dens", NC_DOUBLE, 1, &bm->tinfo[i].b_dens);
-				ncattput(fid, vid, "i_conc", NC_DOUBLE, 1, &bm->tinfo[i].i_conc);
-				ncattput(fid, vid, "f_conc", NC_DOUBLE, 1, &bm->tinfo[i].f_conc);
+				value = bm->tinfo[i].svel;
+				ncattput(fid, vid, "svel", NC_DOUBLE, 1, &value);
+				value = bm->tinfo[i].xvel;
+				ncattput(fid, vid, "xvel", NC_DOUBLE, 1, &value);
+				value = bm->tinfo[i].psize;
+				ncattput(fid, vid, "psize", NC_DOUBLE, 1, &value);
+				value = bm->tinfo[i].b_dens;
+				ncattput(fid, vid, "b_dens", NC_DOUBLE, 1, &value);
+				value = bm->tinfo[i].i_conc;
+				ncattput(fid, vid, "i_conc", NC_DOUBLE, 1, &value);
+				value = bm->tinfo[i].f_conc;
+				ncattput(fid, vid, "f_conc", NC_DOUBLE, 1, &value);
 			}
 
 			if (verbose > 1)
-				fprintf(stderr, "writeBMTracerInfo: %s info written\n",
-						bm->tinfo[i].name);
+				fprintf(stderr, "writeBMTracerInfo: %s info written\n", bm->tinfo[i].name);
 
 		}
 	}
@@ -516,20 +504,20 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype) {
  assumes that the tracer information in the MSEBoxModel is valid and
  corresponds with the netCDF file. Minimal checking for consistency
  is done here.
+
+ TODO: Figure out how to just read in numbers at age and then allocate to
+ genotype - ask Bec
  *********************************************************************/
 void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
-	int i = 0, sp = 0, found_partial_match = 0, this_sp = 0;
-	FPTYPE **val;
-	long start[3];
-	long count[3];
+	int i, sp, found_partial_match = 0, this_sp;
+	doubleINPUT **val;
+	long int start[3];
+	long int count[3];
 	long n = 0;
 	char *pdest;
 	char *pdestsp;
 	char denstr[] = "_Nums";
-	int useFill = FALSE;
 
-	if( verbose > 1)
-		printf("Reading tracer data\n");
 
 	/* Set netCDF library error handling */
 	ncopts = NC_VERBOSE | NC_FATAL;
@@ -540,16 +528,7 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 		quit("readBMTracerData: dump %d not in file (%ld records)\n", dump, n);
 
 	/* Allocate temporary storage for one tracer */
-	switch (sizeof(FPTYPE)) {
-	case sizeof(float):
-		val = (FPTYPE **) f_alloc2d(bm->wcnz + bm->sednz, bm->nbox);
-		break;
-	case sizeof(double):
-		val = (FPTYPE **) d_alloc2d(bm->wcnz + bm->sednz, bm->nbox);
-		break;
-	default:
-		quit("readBMTracerData: Unknown size for FPTYPE\n");
-	}
+	val = (doubleINPUT **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
 
 	/* Set indices for reading tracers */
 	start[0] = dump;
@@ -559,72 +538,54 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 	count[1] = bm->nbox;
 	count[2] = bm->wcnz + bm->sednz;
 
+	bm->supplied_stress = 0;
+
 	/* Loop over each tracer */
 	for (i = 0; i < bm->ntracer; i++) {
 		int b;
 		int k;
 
 		/* Read data */
-		ncvarread(fid, bm->tinfo[i].name, sizeof(FPTYPE), start, count, val[0]);
-		//fprintf(bm->logFile, "%s,%.20e\n", bm->tinfo[i].name, 0.0);
+		ncvarread(fid, bm->tinfo[i].name, sizeof(doubleINPUT), start, count, val[0]);
+		checkNetCDFData2D("readBMTracerData", bm->tinfo[i].name, val,  bm->nbox, bm->wcnz);
 
-		/* check to see if they are all the same as the fill value */
+		/* Check that we actually have some data */
+		for (b = 0; b < bm->nbox; b++) {
+			for (k = 0; k < bm->wcnz; k++) {
+				if(NC_FILL_DOUBLE == val[b][k]){
+					fprintf(stderr, "\n\nERROR: readBMTracerData - Undefined data for tracer %s in box %d, layer %d in your initial conditions file.\n\n",
+							bm->tinfo[i].name, b, k);
+					fprintf(stderr, "Please make sure all variables in your initial conditions file either have a fill value or have defined data values\n");
+					quit("");
+				}
+			}
+		}
 
-//		for (b = 0; b < bm->nbox; b++) {
-//			useFill = TRUE;
-//			for (k = 0; k < bm->wcnz; k++) {
-//				if (val[b][k] != bm->tinfo[i].fillValue) {
-//					useFill = FALSE;
-//					break;
-//				}
-//			}
-//
-//			for (k = 0; k < bm->sednz; k++) {
-//				if (val[b][k + bm->wcnz] != bm->tinfo[i].fillValue) {
-//					useFill = FALSE;
-//					break;
-//				}
-//
-//			}
-//
-//			if(useFill == FALSE){
-//				fprintf(bm->logFile, "%s,%d", bm->tinfo[i].name, b);
-//				for (k = 0; k < bm->wcnz; k++) {
-//
-//					fprintf(bm->logFile, ",%7.16f", val[b][k]);
-//
-//				}
-//
-//				for (k = 0; k < bm->sednz; k++) {
-//					fprintf(bm->logFile, ",%7.16f", val[b][k + bm->wcnz]);
-//
-//				}
-//				fprintf(bm->logFile, "\n");
-//			}
-//
-//		}
-		/* Check if need to scale inital vertebrate numbers */
+		/* Check if need to scale initial vertebrate numbers */
 		if (bm->flagscaleinit) {
 			found_partial_match = 0;
-			this_sp = bm->K_num_vert_sp;
+			this_sp = bm->K_num_tot_sp;
 			/* Identify scalar to use */
 			pdest = strstr(bm->tinfo[i].name, denstr);
 			if (pdest != NULL) {
 				found_partial_match = 1;
 				/* Had a match now figure out what species it was */
-				for (sp = 0; sp < bm->K_num_vert_sp; sp++) {
-					pdestsp = strstr(bm->tinfo[i].name,	FunctGroupArray[sp].name);//bm->spSTRNAME[sp]);
-					if (pdestsp != NULL) {
-						this_sp = sp;
-						break;
+				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+					if (FunctGroupArray[sp].isVertebrate == TRUE) {
+						pdestsp = strstr(bm->tinfo[i].name, FunctGroupArray[sp].name);
+						if (pdestsp != NULL) {
+							this_sp = sp;
+							break;
+						}
 					}
-
 				}
 			}
 
 			/* If a species was found scale */
-			if (this_sp < bm->K_num_vert_sp) {
-				warn("%s scaled by %e\n", bm->tinfo[i].name, bm->init_scalar[this_sp]);
+			if (this_sp < bm->K_num_tot_sp) {
+				if(bm->init_scalar[this_sp] != 1.0){
+					warn("%s scaled by %e\n", bm->tinfo[i].name, bm->init_scalar[this_sp]);
+				}
 				for (b = 0; b < bm->nbox; b++) {
 
 					for (k = 0; k < bm->wcnz; k++) {
@@ -639,18 +600,20 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 		/* Move water column data to model storage */
 		for (b = 0; b < bm->nbox; b++) {
 			for (k = 0; k < bm->wcnz; k++) {
-				bm->wctr[b][k][i] = val[b][k];
+				bm->wctr[b][k][i] = (double) val[b][k];
+				if (!(_finite(bm->wctr[b][k][i]))) {
+					quit("readBMTracerData - box: %d, layer: %d %s (%d) localpool set to: %e.\n", b, k, bm->tinfo[i].name, i, bm->wctr[b][k][i]);
+				}
 			}
 		}
 
 		/* Move sediment data to model storage */
-		bm->supplied_stress = 0;
 		for (b = 0; b < bm->nbox; b++) {
 			for (k = 0; k < bm->sednz; k++)
-				bm->sedtr[b][k][i] = val[b][k + bm->wcnz];
+				bm->sedtr[b][k][i] = (double) val[b][k + bm->wcnz];
 
 			/* If the stress tracer then store in box stress attribute */
-			if (!strcmp(bm->tinfo[i].name, "Stress")) {
+			if (strcmp(bm->tinfo[i].name, "Stress") == 0) {
 				if (bm->sedtr[b][0][i] > 0) {
 					bm->boxes[b].stress = bm->sedtr[b][0][i];
 					bm->supplied_stress = 1;
@@ -663,19 +626,9 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 		printf("Bottom stress values found in input file\n");
 
 	/* Free temporary storage */
-	switch (sizeof(FPTYPE)) {
-	case sizeof(float):
-		f_free2d((float **) val);
-		break;
-	case sizeof(double):
-		d_free2d((double **) val);
-		break;
-	default:
-		quit("readBMTracerData: Unknown size for FPTYPE\n");
-	}
+	free2dInput((doubleINPUT **) val);
+	//free2d((double **)val);
 
-	if( verbose > 1)
-		printf("Finish reading tracer data\n");
 }
 
 /*******************************************************************//**
@@ -685,10 +638,9 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
  is done here. Does check to see if going to correct output file, depending
  on whether fisheries or general data type.
  *********************************************************************/
-void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype)
-{
+void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 	int i = 0;
-	FPTYPE **val;
+	doubleINPUT **val;
 	long start[3];
 	long count[3];
 	int n = 0;
@@ -700,16 +652,7 @@ void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype)
 	ncopts = NC_VERBOSE | NC_FATAL;
 
 	/* Allocate temporary storage for one tracer */
-	switch (sizeof(FPTYPE)) {
-	case sizeof(float):
-		val = (FPTYPE **) f_alloc2d(bm->wcnz + bm->sednz, bm->nbox);
-		break;
-	case sizeof(double):
-		val = (FPTYPE **) d_alloc2d(bm->wcnz + bm->sednz, bm->nbox);
-		break;
-	default:
-		quit("writeBMTracerData: Unknown size for FPTYPE\n");
-	}
+	val = (doubleINPUT **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
 
 	/* Set indices for writing tracers */
 	start[0] = dump;
@@ -727,13 +670,13 @@ void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype)
 		int kdiff;
 
 		/* Check to see which output stream being dealt with */
-		if (dtype == bm->tinfo[i].dtype && bm->tinfo[i].flagid) {
+		if (dtype == bm->tinfo[i].dtype && bm->tinfo[i].flagid && bm->tinfo[i].isUsed) {
 			/* Get netCDF variable id */
 			vid = ncvarid(fid, bm->tinfo[i].name);
 
-			/* Check FPTYPE compatibility */
-			if ((n = ncvarsize(fid, vid)) != sizeof(FPTYPE))
-				quit("writeBMTracerData: %s has %d bytes per value in file, code compiled with %d\n", bm->tinfo[i].name, n, sizeof(FPTYPE));
+			/* Check double compatibility */
+			if ((n = ncvarsize(fid, vid)) != sizeof(doubleINPUT))
+				quit("writeBMTracerData: %s has %d bytes per value in file, code compiled with %d\n", bm->tinfo[i].name, n, sizeof(doubleINPUT));
 
 			/* Get water column data from model storage */
 			for (b = 0; b < bm->nbox; b++) {
@@ -742,14 +685,14 @@ void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype)
 					if (k < kdiff)
 						val[b][k] = 0.0;
 					else
-						val[b][k] = bm->wctr[b][k - kdiff][i];
+						val[b][k] = (double)(bm->wctr[b][k - kdiff][i]);
 				}
 			}
 
 			/* Get sediment data from model storage */
 			for (b = 0; b < bm->nbox; b++)
 				for (k = 0; k < bm->sednz; k++)
-					val[b][k + bm->wcnz] = bm->sedtr[b][k][i];
+					val[b][k + bm->wcnz] = (double)bm->sedtr[b][k][i];
 
 			/* Write data */
 			ncvarput(fid, vid, start, count, val[0]);
@@ -757,15 +700,7 @@ void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype)
 	}
 
 	/* Free temporary storage */
-	switch (sizeof(FPTYPE)) {
-	case sizeof(float):
-		f_free2d((float **) val);
-		break;
-	case sizeof(double):
-		d_free2d((double **) val);
-		break;
-	default:
-		quit("writeBMTracerData: Unknown size for FPTYPE\n");
-	}
+	free2dInput((doubleINPUT **) val);
+
 }
 

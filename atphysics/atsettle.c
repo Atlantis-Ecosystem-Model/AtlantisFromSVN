@@ -21,6 +21,7 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
+
 					double blahblah;
 
 					to
@@ -34,15 +35,17 @@
 *********************************************************************/
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
+#include <atUtilLib.h>
 
 /* Prototypes for routines used here */
-void    advect_up(Box *bp, double dist, int n, FPTYPE **newwc);
-double  advect_down(Box *bp, double dist, int n, FPTYPE **newwc);
+void    advect_up(Box *bp, double dist, int n, double **newwc);
+double  advect_down(Box *bp, double dist, int n, double **newwc);
 
-void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp)
+void settleBMwc(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogfp)
 {
     int b = 0;
     int n = 0;
@@ -54,16 +57,8 @@ void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp
      * WARNING - this is only done once, so may fail
      * if several different MSEBoxModels are active
      */
-    if( bm->atPhysicsModule->masstosed == NULL )
-	switch(sizeof(FPTYPE) ) {
-	    case sizeof(float):
-	    	bm->atPhysicsModule->masstosed = (FPTYPE **)f_alloc2d(bm->ntracer,bm->nbox);
-		break;
-	    case sizeof(double):
-	    	bm->atPhysicsModule->masstosed = (FPTYPE **)d_alloc2d(bm->ntracer,bm->nbox);
-		break;
-	    default:
-		quit("settleBMwc: Unknown size for FPTYPE\n");
+    if( bm->atPhysicsModule->masstosed == NULL ){
+    	bm->atPhysicsModule->masstosed = (double **)alloc2d(bm->ntracer,bm->nbox);
 	}
 
     /* Set mass to be deposited to sediments to zero */
@@ -73,7 +68,8 @@ void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp
 
     /* Loop over each tracer */
     for(n=0; n<bm->ntracer; n++) {
-    	double v = bm->tinfo[n].svel + bm->tinfo[n].xvel;
+		double v = bm->tinfo[n].svel + bm->tinfo[n].xvel;
+
 
 		/* Skip diagnostic tracers */
 		if( !bm->tinfo[n].inwc && !bm->tinfo[n].insed )
@@ -114,6 +110,7 @@ void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp
 			if( bm->boxes[b].type != BOUNDARY ) {
 				double m = advect_down(&bm->boxes[b],-v*bm->dt,n,newwc[b]);
 
+
 				if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart)){
 					fprintf(llogfp,"Time: %e, depositing %e of %s which settles as %e\n", bm->dayt, m, bm->tinfo[n].name, v);
 				}
@@ -133,7 +130,7 @@ void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp
 	 /* Loop over each box, depositing material to sediments */
     for(b=0; b<bm->nbox; b++)
 		if( bm->boxes[b].type != BOUNDARY )
-	    deposit(bm,&bm->boxes[b],bm->atPhysicsModule->masstosed[b],newwc[b],newsed[b],llogfp);
+			deposit(bm,&bm->boxes[b],bm->atPhysicsModule->masstosed[b],newwc[b],newsed[b],llogfp);
 
     /* Re-calculate layer coordinates */
     layer_coords(bm, llogfp);
@@ -144,7 +141,7 @@ void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp
  * distance traversed in a single time step may be greater
  * than a single layer thickness
  */
-void advect_up(Box *bp, double dist, int n, FPTYPE **newwc)
+void advect_up(Box *bp, double dist, int n, double **newwc)
 {
     double tm = 0;    /* Total mass through top of each layer */
     double bm = 0;    /* Total mass through bottom of each layer */
@@ -181,7 +178,7 @@ void advect_up(Box *bp, double dist, int n, FPTYPE **newwc)
  * mass of tracer which should be deposited to the
  * uppermost sediment layer.
  */
-double advect_down(Box *bp, double dist, int n, FPTYPE **newwc)
+double advect_down(Box *bp, double dist, int n, double **newwc)
 {
     double tm = 0;    /* Total mass through top of each layer */
     double bm = 0;    /* Total mass through bottom of each layer */

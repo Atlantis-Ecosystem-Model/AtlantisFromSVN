@@ -1,7 +1,7 @@
-/**************************************************************************//**
+/**
  \file
  \brief Routines dealing with point sources/sinks for use by numerical models
- \ingroup atecology
+ \ingroup atEcology
 
  File:           pointsourcesink.c
 
@@ -18,30 +18,28 @@
 
  Revisions:      28/9/2005 Created using pointsourcesink.c
 
-				 10-05-2010 Bec Gorton
-				 Added code to read in a setup a new linear mortality time series.
+ Changes:
 
- ******************************************************************************/
+ 10-05-2010 Bec Gorton
+ Added code to read in a setup a new linear mortality time series.
+
+
+ **/
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atmanage.h"
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
+#include "atecology.h"
 
-static void readEcologyTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
-		char *t_units, void(*err)(char *format, ...)) {
+static void Read_Ecology_Time_Series(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...)) {
 	FILE *fp;
 	char buf[BMSLEN];
 
 	/* Open the file */
 	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
-		quit("readEcologyTimeSeries: Can't open %s\n", bm->forceIfname);
+		quit("Read_Ecology_Time_Series: Can't open %s\n", bm->forceIfname);
 
 	/** Get recruitment time series **/
 	/* Find time series name in parameter file */
@@ -52,21 +50,18 @@ static void readEcologyTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
 	}
 
 	if (verbose)
-		fprintf(stderr, "readEcologyTimeSeries: reading from %s\n", key);
+		fprintf(stderr, "Read_Ecology_Time_Series: reading from %s\n", key);
 
 	/* Allocate space for time series */
-	if (*ts == NULL && (*ts = (TimeSeries *) malloc(sizeof(TimeSeries)))
-			== NULL)
-		quit(
-				"readEcologyTimeSeries: Can't allocate memory for %s time series\n",
-				key);
+	if (*ts == NULL && (*ts = (TimeSeries *) malloc(sizeof(TimeSeries))) == NULL)
+		quit("Read_Ecology_Time_Series: Can't allocate memory for %s time series\n", key);
 
 	/* Read recruitment series data */
 	tsRead(buf, *ts);
 
-	/* Check data time units */
 	printf("comparing units %s with %s\n", t_units, (*ts)->t_units);
 
+	/* Check data time units */
 	if (strcmp(t_units, (*ts)->t_units) != 0)
 		tsNewTimeUnits(*ts, t_units);
 
@@ -75,7 +70,8 @@ static void readEcologyTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
 
 	return;
 }
-/**************************************************************************//**
+
+/**
  *	\brief Reads a list of time series of recruitment forcing from an ascii file.
  *
  *	@param bm Pointer to box model
@@ -83,16 +79,14 @@ static void readEcologyTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
  *	@param ts Pointer to array of TimeSeries structures to populate - not yet allocated.
  *	@param t_units Pointer to time units used by the hydrological model
  *	@param err Pointer to the error function to be called if there is an error.
- *****************************************************************************/
-void readRecruitTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
-		char *t_units, void(*err)(char *format, ...)) {
-
+ */
+void Ecology_Read_Recruit_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...)) {
 	FILE *fp;
 	char buf[BMSLEN];
 
 	/* Open the file */
 	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
-		quit("readRecruitTimeSeries: Can't open %s\n", bm->forceIfname);
+		quit("Ecology_Read_Recruit_TS: Can't open %s\n", bm->forceIfname);
 
 	/** Get recruitment time series **/
 	/* Find time series name in parameter file */
@@ -103,14 +97,11 @@ void readRecruitTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
 	}
 
 	if (verbose)
-		fprintf(stderr, "readRecruitTimeSeries: reading from %s\n", key);
+		fprintf(stderr, "Ecology_Read_Recruit_TS: reading from %s\n", key);
 
 	/* Allocate space for time series */
-	if (*ts == NULL && (*ts = (TimeSeries *) malloc(sizeof(TimeSeries)))
-			== NULL)
-		quit(
-				"readRecruitTimeSeries: Can't allocate memory for %s time series\n",
-				key);
+	if (*ts == NULL && (*ts = (TimeSeries *) malloc(sizeof(TimeSeries))) == NULL)
+		quit("Ecology_Read_Recruit_TS: Can't allocate memory for %s time series\n", key);
 
 	/* Read recruitment series data */
 	tsRead(buf, *ts);
@@ -125,19 +116,18 @@ void readRecruitTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
 	return;
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Read recruitment environment forcing time series
  *
- *****************************************************************************/
-void readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts,
-		char *t_units, void(*err)(char *format, ...)) {
+ */
+void Ecology_Read_Enviro_Forcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...)) {
 	FILE *fp;
 	char buf[BMSLEN];
 
 	/* Open the file */
 	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
-		quit("readEnviroForcing: Can't open %s\n", bm->forceIfname);
+		quit("Ecology_Read_Enviro_Forcing: Can't open %s\n", bm->forceIfname);
 
 	/* Find time series name in parameter file */
 	set_keyprm_errfn(err);
@@ -148,13 +138,11 @@ void readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts,
 	}
 
 	if (verbose)
-		fprintf(stderr, "EnviroForcing: reading from %s\n", key);
+		fprintf(stderr, "Ecology_Read_Enviro_Forcing: reading from %s\n", key);
 
 	/* Allocate space for time series */
-	if (*ts == NULL && (*ts = (TimeSeries *) malloc(sizeof(TimeSeries)))
-			== NULL)
-		quit("readEnviroForcing: Can't allocate memory for %s time series\n",
-				key);
+	if (*ts == NULL && (*ts = (TimeSeries *) malloc(sizeof(TimeSeries))) == NULL)
+		quit("Ecology_Read_Enviro_Forcing: Can't allocate memory for %s time series\n", key);
 
 	/* Read forcing data */
 	tsRead(buf, *ts);
@@ -165,8 +153,6 @@ void readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts,
 
 	/* Close the file */
 	fclose(fp);
-
-	printf("readEnviroForcing: Number of entries are %d\n", (*ts)->nv);
 }
 
 /**************************************************************************//**
@@ -178,16 +164,12 @@ void readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts,
  *	@param t_units Pointer to time units used by the hydrological model
  *	@param err Pointer to the error function to be called if there is an error.
  *****************************************************************************/
-void readLinearMortalityTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
-		char *t_units, void(*err)(char *format, ...)) {
+void Ecology_Read_LinearMortality_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...)) {
 
-	printf("Reading in linear mortality time series forcing file with units %s\n", t_units);
 	if (verbose > 1)
-		fprintf(bm->logFile,
-				"Reading in linear mortality time series forcing file\n");
-	readEcologyTimeSeries(bm, key, ts, t_units, err);
+		fprintf(bm->logFile, "Reading in linear mortality time series forcing file\n");
+	Read_Ecology_Time_Series(bm, key, ts, t_units, err);
 }
-
 
 /**
  * \brief Setup the links between the variables defined in the linear mortality time series file
@@ -198,45 +180,47 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 	char str[50];
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		/* By default values are set to -1 so we can easily determine it values are not in the ts file */
-		bm->SP_prms[sp][jmL_scale_id] = -1;
-		bm->SP_prms[sp][mL_scale_id] = -1;
+		if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) {
+			for (b = 0; b < FunctGroupArray[sp].numStages; b++)
+				FunctGroupArray[sp].cohortSpeciesParams[b][mL_scale_id] = -1;
+		} else {
+			FunctGroupArray[sp].cohortSpeciesParams[0][mL_scale_id] = -1;
+		}
 	}
-	if(bm->tslinearMort != NULL){
+	if (bm->tslinearMort != NULL) {
 		/* Set up the indexing on the names in the forcing file */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if (FunctGroupArray[sp].groupType == AGE_STRUCTURED
-					|| FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS) {
+			if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 
-				sprintf(str, "juv_%s", bm->spNAME[sp]);
+				sprintf(str, "juv_%s", FunctGroupArray[sp].groupCode);
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
-					if (strcmp(str, bm->tslinearMort->varname[b]) == 0){
-						bm->SP_prms[sp][jmL_scale_id] = b;
-						//fprintf(bm->logFile, "bm->SP_prms[%s][mL_scale_id] = %d\n",bm->spNAME[sp], (int)bm->SP_prms[sp][mL_scale_id]);
+					if (strcmp(str, bm->tslinearMort->varname[b]) == 0) {
+						FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_scale_id] = b;
+						//fprintf(bm->logFile, "%s - bm->SP_prms[%d][jmL_scale_id] = %d\n",str, sp, (int)FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_scale_id]);
 					}
 				}
 
-				sprintf(str, "adult_%s", bm->spNAME[sp]);
+				sprintf(str, "adult_%s", FunctGroupArray[sp].groupCode);
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
-					if (strcmp(str, bm->tslinearMort->varname[b]) == 0){
-						bm->SP_prms[sp][mL_scale_id] = b;
-						//fprintf(bm->logFile, "%s - bm->SP_prms[sp][mL_scale_id] = %d\n",str, (int)bm->SP_prms[sp][mL_scale_id]);
+					if (strcmp(str, bm->tslinearMort->varname[b]) == 0) {
+						FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id] = b;
+						//fprintf(bm->logFile, "%s - bm->SP_prms[%d][mL_scale_id] = %d\n",str, sp, (int)FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id]);
 					}
 				}
+
 			} else {
 				/* Biomass pool so don't worry about adult and juv values */
 
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
-					if (strcmp(bm->spNAME[sp], bm->tslinearMort->varname[b]) == 0){
-						bm->SP_prms[sp][mL_scale_id] = b;
-						//fprintf(bm->logFile, "Biomass pool - bm->SP_prms[%s][mL_scale_id] = %d\n", bm->spNAME[sp], (int)bm->SP_prms[sp][mL_scale_id]);
+					if (strcmp(FunctGroupArray[sp].groupCode, bm->tslinearMort->varname[b]) == 0) {
+						FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id] = b;
+						//fprintf(bm->logFile, "Biomass pool %s- bm->SP_prms[sp][mL_scale_id] = %d\n", FunctGroupArray[sp].groupCode, (int)FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id]);
 					}
 				}
 			}
 		}
 	}
 }
-
 
 /**************************************************************************//**
  *	\brief Reads a list of time series of size (sn and rn) scaling forcing from an ascii file.
@@ -247,14 +231,12 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
  *	@param t_units Pointer to time units used by the hydrological model
  *	@param err Pointer to the error function to be called if there is an error.
  *****************************************************************************/
-void readSizeChangeTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
-		char *t_units, void(*err)(char *format, ...)) {
+void Ecology_Read_Size_Change_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...)) {
 
 	printf("Reading in size change time series forcing file with units %s\n", t_units);
 	if (verbose > 1)
-		fprintf(bm->logFile,
-				"Reading in size change time series forcing file\n");
-	readEcologyTimeSeries(bm, key, ts, t_units, err);
+		fprintf(bm->logFile, "Reading in size change time series forcing file\n");
+	Read_Ecology_Time_Series(bm, key, ts, t_units, err);
 }
 
 
@@ -267,14 +249,14 @@ void readSizeChangeTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
  *	@param t_units Pointer to time units used by the hydrological model
  *	@param err Pointer to the error function to be called if there is an error.
  *****************************************************************************/
-void readGrowthRateTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
+void Ecology_Read_Growth_Rate_TS(MSEBoxModel *bm, char *key, TimeSeries **ts,
 		char *t_units, void(*err)(char *format, ...)) {
 
 	printf("Reading in growth rate time series forcing file with units %s\n", t_units);
 	if (verbose > 1)
 		fprintf(bm->logFile,
 				"Reading in growth rate time series forcing file\n");
-	readEcologyTimeSeries(bm, key, ts, t_units, err);
+	Read_Ecology_Time_Series(bm, key, ts, t_units, err);
 }
 
 /**************************************************************************//**
@@ -286,14 +268,14 @@ void readGrowthRateTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
  *	@param t_units Pointer to time units used by the hydrological model
  *	@param err Pointer to the error function to be called if there is an error.
  *****************************************************************************/
-void readFSPBTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
+void Ecology_Read_FSPB_TS(MSEBoxModel *bm, char *key, TimeSeries **ts,
 		char *t_units, void(*err)(char *format, ...)) {
 
 	printf("Reading in FSPB time series forcing file with units %s\n", t_units);
 	if (verbose > 1)
 		fprintf(bm->logFile,
 				"Reading in FSPB time series forcing file\n");
-	readEcologyTimeSeries(bm, key, ts, t_units, err);
+	Read_Ecology_Time_Series(bm, key, ts, t_units, err);
 }
 
 /**
@@ -305,7 +287,7 @@ void Setup_Change_Indicies(MSEBoxModel *bm, TimeSeries *ts, int index) {
 	char str[50];
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+		for(n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++){
 			/* By default values are set to -1 so we can easily determine it values are not in the ts file */
 			bm->scaling_indices[index][sp][n] = -1;
 		}
@@ -314,12 +296,12 @@ void Setup_Change_Indicies(MSEBoxModel *bm, TimeSeries *ts, int index) {
 		/* Set up the indexing on the names in the forcing file */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == TRUE) {
-				for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
-					sprintf(str, "%s_%d", bm->spNAME[sp], n);
+				for(n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++){
+					sprintf(str, "%s_%d", FunctGroupArray[sp].groupCode, n);
 					for (b = 0; b < ts->nv; b++) {
 						if (strcmp(str, ts->varname[b]) == 0){
 							bm->scaling_indices[index][sp][n] = b;
-							fprintf(bm->logFile,  "bm->scaling_indices[%d][%s][%d] = %d\n",index, bm->spNAME[sp], n, bm->scaling_indices[index][sp][n]);
+							fprintf(bm->logFile,  "bm->scaling_indices[%d][%s][%d] = %d\n",index, FunctGroupArray[sp].groupCode, n, bm->scaling_indices[index][sp][n]);
 						}
 					}
 				}
@@ -343,17 +325,17 @@ static void Scale_Growth_Rate(MSEBoxModel *bm){
 	if(bm->tsGrowthRateChange != NULL){
 		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 			if(FunctGroupArray[sp].isVertebrate == TRUE){
-				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
 					scale_index = bm->scaling_indices[mum_scale_id][sp][cohort];
 					if(scale_index != -1){
 						scalar = tsEval(bm->tsGrowthRateChange, scale_index, bm->t);
 
 						if(fabs(scalar - 1.0) > 1e-100){
-							bm->scaled_mum_spVERT[sp][cohort] = bm->mum_spVERT[sp][cohort]* scalar;
-
+							FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * scalar;
 							if((bm->dayt > bm->checkstart) && (bm->debug == debug_mum)){
 								fprintf(bm->logFile, "Time: %e, Growth Rate %s:%d - %e scaled by %e. Final growth rate = %e\n",
-									bm->dayt, FunctGroupArray[sp].groupCode, cohort, bm->mum_spVERT[sp][cohort], scalar, bm->scaled_mum_spVERT[sp][cohort]);
+									bm->dayt, FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].mum[cohort], scalar,
+									FunctGroupArray[sp].scaled_mum[cohort]);
 							}
 						}
 					}
@@ -385,20 +367,20 @@ static void Scale_FSPB_Rate(MSEBoxModel *bm){
 	if(bm->tsFSPBChange != NULL){
 		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 			if(FunctGroupArray[sp].isVertebrate == TRUE){
-				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
 					scale_index = bm->scaling_indices[FSPB_scale_id][sp][cohort];
 					if(scale_index != -1){
 						scalar = tsEval(bm->tsFSPBChange, scale_index, bm->t);
 
 						/* Need to check to see if this should be an addition or a scalar */
 						if(fabs(scalar) > 1e-100){
-							bm->scaled_FSPB[sp][cohort] = bm->FSPB[sp][cohort] + scalar;
-							if(bm->scaled_FSPB[sp][cohort] > 1.0)
-								bm->scaled_FSPB[sp][cohort] = 1.0;
+							FunctGroupArray[sp].scaled_FSPB[cohort] = FunctGroupArray[sp].FSPB[cohort] + scalar;
+							if(FunctGroupArray[sp].scaled_FSPB[cohort] > 1.0)
+								FunctGroupArray[sp].scaled_FSPB[cohort] = 1.0;
 
 							if((bm->dayt > bm->checkstart) && (bm->debug == debug_FSPB)){
 								fprintf(bm->logFile, "Time: %e, FSPB Rate %s:%d - %e with %e added. Final FSPB rate = %e\n",
-									bm->dayt, FunctGroupArray[sp].groupCode, cohort, bm->FSPB[sp][cohort], scalar, bm->scaled_FSPB[sp][cohort]);
+									bm->dayt, FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].FSPB[cohort], scalar, FunctGroupArray[sp].scaled_FSPB[cohort]);
 							}
 						}
 					}
@@ -408,11 +390,13 @@ static void Scale_FSPB_Rate(MSEBoxModel *bm){
 	}
 }
 
+/**
+ * \brief Update the scaled values for each group.
+ */
 void Ecology_Update_Scaled_Values(MSEBoxModel *bm){
 	Scale_Growth_Rate(bm);
 	Scale_FSPB_Rate(bm);
 }
-
 
 /**************************************************************************//**
  *	\brief Reads a list of time series of pCO2 states from a ts file.
@@ -423,7 +407,7 @@ void Ecology_Update_Scaled_Values(MSEBoxModel *bm){
  *	@param t_units Pointer to time units used by the hydrological model
  *	@param err Pointer to the error function to be called if there is an error.
  *****************************************************************************/
-void readpCO2TimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
+void Ecology_Read_pCO2_TS(MSEBoxModel *bm, char *key, TimeSeries **ts,
 		char *t_units, void(*err)(char *format, ...)) {
 
 	FILE *fp;

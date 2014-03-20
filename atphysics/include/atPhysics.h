@@ -20,13 +20,10 @@
 
 *********************************************************************/
 
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
-
 /* Functions to deal with the allocation and freeing of the atPhysicsStructure */
 void allocatePhysicsModule(MSEBoxModel *bm);
 void freePhysicsStruct(MSEBoxModel *bm);
+
+
 
 void freeTempSalt(MSEBoxModel *bm);

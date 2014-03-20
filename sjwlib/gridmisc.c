@@ -15,7 +15,7 @@
     
     Revisions:      none
 
-    $Id$
+    $Id: gridmisc.c 2761 2011-07-01 04:35:25Z gor171 $
 
 */
 

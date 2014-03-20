@@ -17,7 +17,7 @@
 		    Timeseries is now a convenience facility for
 		    Datafile.
 
-    $Id$
+    $Id: timeseries.h 2761 2011-07-01 04:35:25Z gor171 $
 
 *********************************************************************/
 

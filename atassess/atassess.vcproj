@@ -21,8 +21,8 @@
 				Name="VCCLCompilerTool"
 				Optimization="0"
 				ImproveFloatingPointConsistency="TRUE"
-				AdditionalIncludeDirectories="&quot;$(SolutionDir)\atCLAMLink\include&quot;;&quot;$(SolutionDir)\atFileConvert\include&quot;;&quot;$(SolutionDir)\externalLibs\tre\include&quot;;&quot;$(SolutionDir)\atlantismain\include&quot;;&quot;$(SolutionDir)\atlantisUtil\include&quot;;&quot;$(SolutionDir)\ateconomic\include&quot;;&quot;$(SolutionDir)\atecology\include&quot;;&quot;$(SolutionDir)\netcdf\include&quot;;&quot;$(SolutionDir)\atlink\include&quot;;&quot;$(SolutionDir)\atmanage\include&quot;;&quot;$(SolutionDir)\atassess\include&quot;;&quot;$(SolutionDir)\sjwlib\include&quot;;&quot;$(SolutionDir)\atphysics\include&quot;"
-				PreprocessorDefinitions="WIN32;_DEBUG;_LIB"
+				AdditionalIncludeDirectories="&quot;$(SolutionDir)\atharvest\include&quot;;&quot;$(SolutionDir)\externalLibs\include&quot;;&quot;$(SolutionDir)\externalLibs\&quot;;&quot;$(SolutionDir)\externalLibs\libiconv\include&quot;;&quot;$(SolutionDir)\externalLibs\tre\include&quot;;&quot;$(SolutionDir)\atlantismain\include&quot;;&quot;$(SolutionDir)\atlantisUtil\include&quot;;&quot;$(SolutionDir)\ateconomic\include&quot;;&quot;$(SolutionDir)\atecology\include&quot;;&quot;$(SolutionDir)\netcdf\include&quot;;&quot;$(SolutionDir)\atphysics\include&quot;;&quot;$(SolutionDir)\ConvertAtlantis\include&quot;;&quot;$(SolutionDir)\atassess\include&quot;;&quot;$(SolutionDir)\sjwlib\include&quot;;&quot;$(SolutionDir)\atlink\include&quot;;&quot;$(SolutionDir)\externalLibs\proj4&quot;"
+				PreprocessorDefinitions="WIN32;_DEBUG;_LIB;DLL_NETCDF;"
 				MinimalRebuild="TRUE"
 				BasicRuntimeChecks="3"
 				RuntimeLibrary="2"
@@ -101,10 +101,10 @@
 			Filter="cpp;c;cxx;def;odl;idl;hpj;bat;asm;asmx"
 			UniqueIdentifier="{4FC737F1-C7A5-4376-A066-2A32D752A2FF}">
 			<File
-				RelativePath=".\atAssessModule.c">
+				RelativePath=".\atassessParamIO.c">
 			</File>
 			<File
-				RelativePath=".\atassessprmIO.c">
+				RelativePath=".\atAssessTierSetup.c">
 			</File>
 			<File
 				RelativePath=".\atattribute.c">
@@ -120,9 +120,6 @@
 			</File>
 			<File
 				RelativePath=".\atindices.c">
-			</File>
-			<File
-				RelativePath=".\atmemory.c">
 			</File>
 			<File
 				RelativePath=".\atnetwork.c">
@@ -143,7 +140,13 @@
 				RelativePath=".\atwriting.c">
 			</File>
 			<File
-				RelativePath=".\outputAssessArrays.c">
+				RelativePath=".\doolittle.c">
+			</File>
+			<File
+				RelativePath=".\unit_lower_triangular.c">
+			</File>
+			<File
+				RelativePath=".\upper_triangular.c">
 			</File>
 		</Filter>
 		<Filter
@@ -151,7 +154,7 @@
 			Filter="h;hpp;hxx;hm;inl;inc;xsd"
 			UniqueIdentifier="{93995380-89BD-4b04-88EB-625FBE52EBFB}">
 			<File
-				RelativePath=".\include\atAssessStructure.h">
+				RelativePath=".\include\atAssessLib.h">
 			</File>
 			<File
 				RelativePath=".\include\atsample.h">

@@ -13,7 +13,7 @@
 
     Revisions:      none
 
-    $Id$
+    $Id: quit.c 3435 2012-10-10 00:06:55Z gor171 $
 
 */
 
@@ -34,7 +34,11 @@ void quit(char *format, ...)
     va_list args;
 
     va_start(args,format);
+    fprintf(stderr,"\n\n");
     vfprintf(stderr,format,args);
     va_end(args);
-    exit(1);
+    fprintf(stderr,"\n\n");
+    //abort();
+  //  exit(1);
+	exit(0);
 }

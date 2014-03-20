@@ -1,16 +1,16 @@
-/**************************************************************************//**
+/**
 \file
 \brief Header file for the Atlantis-EwE communication functions.
 
     File:		atComms.c
 	Created:	4/9/2008
 	Author:		Bec Gorton,   CSIRO Marine Laboratories,  2008
-	Purpose:	Header file for the Atlantis-EwE communication functions. 
+	Purpose:	Header file for the Atlantis-EwE communication functions.
     Note:
 
     Revisions:
 
-*************/ 
+*************/
 
 #ifndef ATCOMMS_H_
 #define ATCOMMS_H_
@@ -34,6 +34,6 @@ int runModel(void);
 int setupEwECommunication(void);
 int TestLocal(void);
 void sayHello(int argc, char **argv);
- 
+void sayEwEHello(int argc, char **argv);
 
 #endif /*ATCOMMS_H_*/

@@ -12,6 +12,7 @@
 #include <math.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
+#include <atUtilLib.h>
 
 void allocatePhysicsModule(MSEBoxModel *bm){
 
@@ -34,10 +35,10 @@ void freePhysicsStruct(MSEBoxModel *bm){
 	closePhysicsFile(bm->atPhysicsModule->expfp);
 
 	if(bm->atPhysicsModule->masstosed != NULL)
-		d_free2d(bm->atPhysicsModule->masstosed);
+		free2d(bm->atPhysicsModule->masstosed);
 
 	if(bm->atPhysicsModule->totinp != NULL)
-		d_free1d(bm->atPhysicsModule->totinp);
+		free1d(bm->atPhysicsModule->totinp);
 
 	free(bm->atPhysicsModule);
 }

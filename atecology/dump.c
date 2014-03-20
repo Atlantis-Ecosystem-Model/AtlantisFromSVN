@@ -297,7 +297,7 @@ void init_from_bm_dump(char* fname, tr2ex* e)
     /* read boundary polyline */
     e->boundary = createpolyline();
     skipToKeyStart(f,"bnd_vert");
-    while (fscanf(f, "bnd_vert %lf %lf ", &p.x, &p.y) == 2)
+    while (fscanf(f, "bnd_vert %e %e ", &p.x, &p.y) == 2)
 	addtoend(e->boundary, p);
 
     if (verbose)
@@ -464,7 +464,7 @@ void write_exchange_dump(tr2ex* e)
 	return;
 
     cdest = i_alloc1d(nb * nk);
-    exchange = d_alloc3d(nd, nk, nb);
+    exchange = alloc3d(nd, nk, nb);
     dest_k = i_alloc3d(nd, nk, nb);
     dest_b = i_alloc3d(nd, nk, nb);
 
@@ -502,7 +502,7 @@ void write_exchange_dump(tr2ex* e)
     nc_sync(fid);
 
     free(cdest);
-    d_free3d(exchange);
+    free3d(exchange);
     i_free3d(dest_k);
     i_free3d(dest_b);
 

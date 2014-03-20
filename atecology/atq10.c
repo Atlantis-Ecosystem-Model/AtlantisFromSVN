@@ -1,7 +1,7 @@
-/**************************************************************************//**
+/**
  \file
  \brief C file for process subroutines for south east ecological model
- \ingroup atecology
+ \ingroup atEcology
 
  Temperature dependence
  All rate parameters p are assumed to depend on temperature T, according to a
@@ -31,8 +31,11 @@
 
  26/4/2005 Added Dinoflagellates
 
- 16-08-2009 Bec Gorton
- Added support to calculate temperature correction value for each functional
+ 10-06-2009 Bec Gorton
+ Added the SEAGRASS invertebrate type.
+
+ 05-11-2009 Bec Gorton
+ Trunk Merge 1064 - Added support to calculate temperature correction value for each functional
  group separately. A new species parameter is read in from the input biology file and stored
  in the q10_id slot in the speciesParams array. This is used in the tcorr calulation. The tcorr value
  for each functional group is stored in the FunctGroupArray structure - this value is used in the
@@ -48,11 +51,11 @@
  14-05-2012 Beth Fulton
  Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
 
- 19-06-2012 Beth Fulton
- Made temp_coefftA a species specific parameter not a global
+ **/
 
- 31=08-2012 - adjusted the temperature model based on Griffith, had the scalar outside the exp(), which was wrong.
- Had reversed current_temp vs coefficient in pow() in step 1 too, but reversed it as was correct originally.
+/* Revisions
+ * 31 Aug 2012 - adjusted the temperature model based on Griffith, had the scalar outside the exp(), which was wrong
+ *   Had reversed current_temp vs coefficient in pow() in step 1 too, but reversed it as was correct originally.
  */
 
 /*  Open library routines */
@@ -60,55 +63,44 @@
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "attime.h"
-#include "atlog.h"
-#include "atbiology.h"
+#include "atecology.h"
 
-static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp,
-		int speciesIndex, int ageClass, int boxID) {
+static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int speciesIndex, int ageClass, int boxID) {
 	int mL_scale_index = -1;
 	double environScaler, scalingFactor, scaledmL;
 	double *mL;
 
-	if (ageClass == juv_id) {
-		mL = &bm->SP_prms[speciesIndex][jmL_id];
-		mL_scale_index = bm->SP_prms[speciesIndex][jmL_scale_id];
-	} else {
-		mL = &bm->SP_prms[speciesIndex][mL_id];
-		mL_scale_index = bm->SP_prms[speciesIndex][mL_scale_id];
-	}
+	mL = &FunctGroupArray[speciesIndex].cohortSpeciesParams[ageClass][mL_id];
+	mL_scale_index = FunctGroupArray[speciesIndex].cohortSpeciesParams[ageClass][mL_scale_id];
 
+	//printf("sp = %d, cohort = %d, mL_scale_index = %d\n", speciesIndex, ageClass, mL_scale_index);
 	/* Apply environmental forcing to this group */
 	if (mL_scale_index != -1) {
 		environScaler = tsEval(bm->tslinearMort, mL_scale_index, bm->t);
 
 		//if((bm->dayt > bm->checkstart) && (environScaler != 1.0)){
-		if((bm->dayt > bm->checkstart) && (bm->debug == debug_mL)){
+		if ((bm->dayt > bm->checkstart) && (bm->debug == debug_mL)) {
 			fprintf(
 					llogfp,
 					"%.10g: Environmental Scaling %s:%d in box %d linear Mort. Original value = %e, scaling factor = %e, scaled ml = %e, mL_scale_index = %d\n",
-					bm->t / 86400.0, FunctGroupArray[speciesIndex].groupCode,
-					ageClass, boxID, *mL, environScaler, (*mL * environScaler),
-					mL_scale_index);
+					bm->t / 86400.0, FunctGroupArray[speciesIndex].groupCode, ageClass, boxID, *mL, environScaler, (*mL * environScaler), mL_scale_index);
 		}
 		*mL = *mL * environScaler;
+
 	}
 
 	/* Now get the scaling factor to apply */
 	if (numMortChanges[speciesIndex][ageClass][boxID] > 0) {
-		scalingFactor = Get_Accumulative_Change_Scale(bm,
-				numMortChanges[speciesIndex][ageClass][boxID],
-				LinearMortChange[speciesIndex][ageClass][boxID]);
+		scalingFactor = Util_Get_Accumulative_Change_Scale(bm, numMortChanges[speciesIndex][ageClass][boxID], LinearMortChange[speciesIndex][ageClass][boxID]);
 
 		scaledmL = *mL * scalingFactor;
-		/*if (bm->debug == clam_debug) {
-			fprintf(
-					llogfp,
-					"Scaling %s:%d in box %d linear Mort. Original value = %e, scaling factor = %e, scaled ml = %e\n",
-					FunctGroupArray[speciesIndex].groupCode, ageClass, boxID,
-					*mL, scalingFactor, scaledmL);
-		}
-		*/
+		/**if (bm->debug == clam_debug) {
+		 fprintf(
+		 llogfp,
+		 "Scaling %s:%d in box %d linear Mort. Original value = %e, scaling factor = %e, scaled ml = %e\n",
+		 FunctGroupArray[speciesIndex].groupCode, ageClass, boxID,
+		 *mL, scalingFactor, scaledmL);
+		 }**/
 		*mL = scaledmL;
 	}
 }
@@ -119,64 +111,51 @@ static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp,
  *
  */
 static void Scale_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int boxID) {
-	int speciesIndex;
+	int speciesIndex, stage;
 
 	/* Now also allow for other factors that effect mortality such as changes due to environmental forcing
 	 * and any changes specified in the change array
 	 */
 	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
 
-		if (FunctGroupArray[speciesIndex].groupType == BIOMASS) {
-			Scale_Cohort_Linear_Mortality(bm, llogfp, speciesIndex, adult_id,
-					boxID);
+		if (FunctGroupArray[speciesIndex].groupAgeType == BIOMASS) {
+			Scale_Cohort_Linear_Mortality(bm, llogfp, speciesIndex, 0, boxID);
 		} else {
-			Scale_Cohort_Linear_Mortality(bm, llogfp, speciesIndex, juv_id,
-					boxID);
-			Scale_Cohort_Linear_Mortality(bm, llogfp, speciesIndex, adult_id,
-					boxID);
+			for(stage = 0; stage < FunctGroupArray[speciesIndex].numStages; stage++)
+				Scale_Cohort_Linear_Mortality(bm, llogfp, speciesIndex, stage, boxID);
 		}
 	}
-
 }
-/**************************************************************************//**
+
+
+/**
  * \brief Computing temperature sensitive parameters based on time
  *
- *****************************************************************************/
+ */
+void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint,
+		int flagmodel, FILE *llogfp) {
+	int sp;
+	double Tcorr = 0;
+	double current_corr = 0;
 
-void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
-		double cdepth, int clayer, double midpoint, int flagmodel, FILE *llogfp) {
-	int chrt;
-	int temp_sensitive_sp = 0, pHsensitive_sp = 0, pH_sensitivity_model = 0;
-	int sp = 0, sp_q10eff = 0;
-	double current_temp = 0, Tcorr = 0, current_corr = 0, opt_temp = 0;
-	double step1 = 0, step2 = 0;
-	double KN_pH = 0, opt_pH = 0, pH_const_A = 0, pH_const_B = 0;
-	double Tscalar = 1.0;
-	double temp_coefftA = 1.0;
-	double pHCorr = 1.0;
-	double pHscalar = 1.0;
+	if (verbose > 0)
+		printf("Doing param Q10\n");
 
-	current_temp = 15.0;
-
-	/* Get the temperature at this depth */
-	TemperatureAtDepth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint,
-			flagmodel, &current_temp, llogfp);
+	/* get the temperature at this depth */
+	Properties_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, llogfp);
 
 	/* Calculate the default Tcorr value and current temperature for the species Tcorr calculations*/
 	if (bm->flagq10) {
-		current_corr = (current_temp - 15.0) / 10.0;
+		current_corr = (H2Otemp - 15.0) / 10.0;
 		Tcorr = pow(Q10, current_corr);
 	} else
 		Tcorr = 1.0;
 
-	/* Get pHCorr value - to apply to the nitrification - from Huesemann et al 2002 */
-	if(bm->flagmodelpH != disable_pH)  // For now only assume want this with the pCO2 forced version
-		pHCorr = -1.5 + 0.3 * current_PH;
 
 	/**
 	 if(verbose)
 	 fprintf(llogfp,"Checking for temperature corrections in box: %d, (day: %e) with temp %e\n",
-	 bm->current_box, bm->dayt, current_temp);
+	 bm->current_box, bm->dayt, H2Otemp);
 
 	 **/
 	/* Temperature influence on recruitment */
@@ -184,200 +163,296 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 
 	/* Calculate the TCorr value for each group */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		FunctGroupArray[sp].Tcorr = Get_Tcorr(bm, sp, H2Otemp, &current_corr);
 
-		//printf("bm->SP_prms[%d][q10_id] = %e\n", sp, bm->SP_prms[sp][q10_id]);
-		if (bm->flagq10) {
-			/* Now check the type of q10 correction that we are doing for this group */
-			if (bm->SP_prms[sp][q10_method_id] > 0) {
-
-				// Equation from Gary G - Tdep_di=log(2)*0.851*(1.066.^T_i).*exp(-((abs(T_i-T_opt_nitzschia)).^3)./1000);
-				opt_temp = (double) bm->SP_prms[sp][q10_optimal_temp_id];
-				temp_coefftA = (double) bm->SP_prms[sp][temp_coefftA_id];
-				step1 = log(2) * temp_coefftA * pow(temp_coefftB, current_temp);
-				step2 = exp(-temp_coefftC * (pow(fabs(current_temp - opt_temp), temp_exp) / bm->SP_prms[sp][q10_correction_id]));
-				current_corr = current_temp - opt_temp;
-
-				FunctGroupArray[sp].Tcorr = step1 * step2;
-
-				//if((sp == FVD_id) && bm->newmonth)
-				//	fprintf(llogfp, "ParameterQ10 - %s box%d-%d Tcorr  = %e, opt_temp = %e, current_temp, = %e, step1 = %e, step2 = %e\n", FunctGroupArray[sp].fullName, bm->current_box, bm->current_layer, FunctGroupArray[sp].Tcorr, opt_temp, current_temp, step1, step2);
-
-			} else {
-				FunctGroupArray[sp].Tcorr = pow(bm->SP_prms[sp][q10_id],
-						current_corr);
-
-				//if((sp == FVD_id) && bm->newmonth)
-				//	fprintf(llogfp, "ParameterQ10 - %s box%d-%d Tcorr  = %e, current_temp, = %e, current_corr = %e, q10 = %e\n",  FunctGroupArray[sp].fullName, bm->current_box, bm->current_layer, FunctGroupArray[sp].Tcorr, current_temp, current_corr, bm->SP_prms[sp][q10_id]);
-
-			}
-		} else {
-			FunctGroupArray[sp].Tcorr = 1.0;
-		}
-
-	/** pH Scalar **/
-		pH_sensitivity_model = (int) (bm->SP_prms[sp][pHsensitive_model_id]);
-		switch(pH_sensitivity_model){
-		case no_pH_effect_id:
-			FunctGroupArray[sp].pHCorr = 1.0;
-			break;
-		case monod_pH_id:
-			pH_const_A = bm->SP_prms[sp][pH_constA_id];
-			pH_const_B = bm->SP_prms[sp][pH_constB_id];
-			KN_pH = bm->SP_prms[sp][KN_pH_id];
-			if(current_PH < pH_const_A)
-				step1 = 0.0;
-			else
-				step1 = pH_const_B * (current_PH - pH_const_A) / ((KN_pH - pH_const_A) + (current_PH - pH_const_A));
-
-			FunctGroupArray[sp].pHCorr = step1;
-			break;
-		case nonlin_pH_id:
-			// Equation from Hinga
-			opt_pH = bm->SP_prms[sp][optimal_pH_id];
-			pH_const_A = bm->SP_prms[sp][pH_constA_id];
-			pH_const_B = bm->SP_prms[sp][pH_constB_id];
-			step1 = log10(2) * pH_const_A * pow(pH_const_B,current_PH);
-			step2 = exp(-1.0 * (pow(fabs(current_PH - opt_pH), 3.0) / bm->SP_prms[sp][pH_correction_id]));
-			FunctGroupArray[sp].pHCorr = step1 * step2;
-			break;
-		case lin_pH_id:
-			// Equation based on meta-analysis results of acidification
-			pH_const_A = bm->SP_prms[sp][pH_constA_id];
-			pH_const_B = bm->SP_prms[sp][pH_constB_id];
-			FunctGroupArray[sp].pHCorr = pH_const_A + current_PH * pH_const_B;
-			break;
-		default:
-			quit("No such pH model type (%d vs monod: %d, nonlinear: %d or linear: %d)\n", pH_sensitivity_model, monod_pH_id, nonlin_pH_id, lin_pH_id);
-			break;
-		}
-
-		// Always has to be non-negative, but don't make it zero as have to divide by it
-		if((FunctGroupArray[sp].pHCorr < 0.0) || (!FunctGroupArray[sp].pHCorr))
-			FunctGroupArray[sp].pHCorr = small_num;
-
-		// Check if growth or non-predation mortality effected
-		pHsensitive_sp = (int) (bm->SP_prms[sp][flagsensitive_id]);
-		if(pHsensitive_sp) {
-			pHscalar = FunctGroupArray[sp].pHCorr;
-		} else {
-			pHscalar = 1.0;
-		}
-
-		//printf("Time: %e, box:%d, layer: %d, %s has pHscalar: %e\n", bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], pHscalar);
-
-	/** Parameter corrections **/
-	/* Invertebrate parameters */
-		if (FunctGroupArray[sp].isVertebrate == FALSE
-				&& (FunctGroupArray[sp].invert_type == PHYTOBEN
-						|| FunctGroupArray[sp].invert_type == LG_PHY
-						|| FunctGroupArray[sp].invert_type == SM_PHY)) {
-			FunctGroupArray[sp].invertProps->KI
-					= FunctGroupArray[sp].invertProps->KI_T15
-							* FunctGroupArray[sp].Tcorr * pHscalar;
-			FunctGroupArray[sp].invertProps->KI_L
-					= FunctGroupArray[sp].invertProps->KI_L_T15
-							* FunctGroupArray[sp].Tcorr * pHscalar;
-		}
-
-		if (FunctGroupArray[sp].isVertebrate == FALSE
-				&& (FunctGroupArray[sp].isGrazer == TRUE
-						|| FunctGroupArray[sp].invert_type == PHYTOBEN
-						|| FunctGroupArray[sp].invert_type == LG_PHY
-						|| FunctGroupArray[sp].invert_type == SM_PHY)) {
-			FunctGroupArray[sp].invertProps->SP_C
-					= FunctGroupArray[sp].invertProps->C_T15
-							* FunctGroupArray[sp].Tcorr * pHscalar;
-			FunctGroupArray[sp].invertProps->mum
-					= FunctGroupArray[sp].invertProps->mum_T15
-							* FunctGroupArray[sp].Tcorr * pHscalar;
-			FunctGroupArray[sp].invertProps->mumEpi
-					= FunctGroupArray[sp].invertProps->mumEpi_T15
-							* FunctGroupArray[sp].Tcorr * pHscalar;
-		}
-
-	/* Mortality values */
-		bm->SP_prms[sp][mL_id] = bm->SP_prms[sp][mL_T15_id]
-				* FunctGroupArray[sp].Tcorr * (1.0 / pHscalar);
-		bm->SP_prms[sp][mQ_id] = bm->SP_prms[sp][mQ_T15_id]
-				* FunctGroupArray[sp].Tcorr * (1.0 / pHscalar);
-
-		bm->SP_prms[sp][jmL_id] = bm->SP_prms[sp][jmL_T15_id]
-				* FunctGroupArray[sp].Tcorr * (1.0 / pHscalar);
-		bm->SP_prms[sp][jmQ_id] = bm->SP_prms[sp][jmQ_T15_id]
-				* FunctGroupArray[sp].Tcorr * (1.0 / pHscalar);
-
-		bm->SP_prms[sp][mL3_id] = bm->SP_prms[sp][mL3_T15_id]
-				* FunctGroupArray[sp].Tcorr * (1.0 / pHscalar);
-
-		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			bm->SP_prms[sp][vla_id] = bm->SP_prms[sp][vla_T15_id]
-					* FunctGroupArray[sp].Tcorr * pHscalar;
-
-			/* Efficiencies */
-			sp_q10eff = (int) bm->SP_prms[sp][flagq10eff_id];
-			if((FunctGroupArray[sp].Tcorr * pHscalar) < 1.0)
-				Tscalar = FunctGroupArray[sp].Tcorr * pHscalar;
-			else
-				Tscalar = 1.0 / (FunctGroupArray[sp].Tcorr * pHscalar);
-
-			if ((sp_q10eff == 1) && (current_corr < 0.0)) {
-				bm->SP_prms[sp][E1_id] = bm->SP_prms[sp][E1orig_id] * Tscalar;
-				bm->SP_prms[sp][E2_id] = bm->SP_prms[sp][E2orig_id] * Tscalar;
-				bm->SP_prms[sp][E3_id] = bm->SP_prms[sp][E3orig_id] * Tscalar;
-				bm->SP_prms[sp][E4_id] = bm->SP_prms[sp][E4orig_id] * Tscalar;
-			} else if ((sp_q10eff == 2) && (current_corr > 0.0)) {
-				bm->SP_prms[sp][E1_id] = bm->SP_prms[sp][E1orig_id] * Tscalar;
-				bm->SP_prms[sp][E2_id] = bm->SP_prms[sp][E2orig_id] * Tscalar;
-				bm->SP_prms[sp][E3_id] = bm->SP_prms[sp][E3orig_id] * Tscalar;
-				bm->SP_prms[sp][E4_id] = bm->SP_prms[sp][E4orig_id] * Tscalar;
-			}
-
-			temp_sensitive_sp = (int)(bm->SP_prms[sp][flagtempsensitive_id]);
-			if(temp_sensitive_sp) {
-				if(bm->tsGrowthRateChange != NULL){
-					quit("Code can't do this as yet (temperature sensitive species and changing growth rate, contact Atlantis coding team\n");
-				}
-
-
-				for(chrt = 0; chrt < bm->K_num_cohorts; chrt++) {
-
-					/*
-					if(sp == FPL_id) {
-						fprintf(bm->logFile, "Time: %e, Growth Rate %s:%d starts %e ",
-							bm->dayt, FunctGroupArray[sp].groupCode, chrt, bm->scaled_mum_spVERT[sp][chrt]);
-					}
-					*/
-
-					bm->scaled_C_spVERT[sp][chrt] = bm->C_spVERT[sp][chrt] * FunctGroupArray[sp].Tcorr * pHscalar;
-					bm->scaled_mum_spVERT[sp][chrt] = bm->mum_spVERT[sp][chrt] * FunctGroupArray[sp].Tcorr * pHscalar;
-
-					/*
-					if(sp == FPL_id) {
-						fprintf(bm->logFile, "then Tcorr %e. Final growth rate = %e\n",
-							FunctGroupArray[sp].Tcorr, bm->scaled_mum_spVERT[sp][chrt]);
-					}
-					*/
-				}
-			} else {
-				for(chrt = 0; chrt < bm->K_num_cohorts; chrt++) {
-					bm->scaled_C_spVERT[sp][chrt] = bm->C_spVERT[sp][chrt];
-				}
-			}
-
-		}
-
-		/**
-		if((sp == FPL_id) && bm->newmonth)
-			fprintf(llogfp, "ParameterQ10 - %s box%d-%d Tcorr: %e, mL = %e, jmL = %e, mQ = %e, jmQ = %e, E1 = %e, E2 = %e, E3 = %e, E4 = %e\n",  
-				FunctGroupArray[sp].fullName, bm->current_box, bm->current_layer, FunctGroupArray[sp].Tcorr, bm->SP_prms[sp][mL_id], bm->SP_prms[sp][jmL_id], bm->SP_prms[sp][mQ_id], bm->SP_prms[sp][jmQ_id], bm->SP_prms[sp][E1_id], bm->SP_prms[sp][E2_id], bm->SP_prms[sp][E3_id], bm->SP_prms[sp][E4_id]);
-		**/
+		/** Include pH and salinity modifiers if desired **/
+		FunctGroupArray[sp].Scorr = Get_Scorr(bm, sp, current_SALT);
+		FunctGroupArray[sp].pHcorr = Get_pHcorr(bm, sp, current_PH);
 	}
-	// Additional special mortality
-	FunctGroupArray[MAguild_id].invertProps->mS = mS_MA_T15
-			* FunctGroupArray[MAguild_id].Tcorr * (1.0 / pHscalar);
-	FunctGroupArray[SGguild_id].invertProps->mS = mS_SG_T15
-			* FunctGroupArray[SGguild_id].Tcorr * (1.0 / pHscalar);
 
+	/** Apply parameter corrections **/
+	Apply_Q10_Corrections(bm, Tcorr, current_corr, llogfp);
+
+	/* Now also allow for other factors that effect mortality such as changes due to environmental forcing
+	 * and any changes specified in the change array
+	 */
+	Scale_Linear_Mortality(bm, llogfp, pBox->n);
+
+	return;
+}
+
+/*
+ * \brief Get the temperature corrections to apply to ecophysiology given current water temperature
+ * Note that from Griffiths original model fitting exercise
+ * K_temp_const_A = 0.851
+ * K_temp_const_B = 1.066
+ *
+ * Equation from Gary G - Tdep_di=log(2)*0.851*(1.066.^T_i).*exp(-((abs(T_i-T_opt_nitzschia)).^3)./1000);
+ */
+double Get_Tcorr(MSEBoxModel *bm, int sp, double current_temp, double *current_corr) {
+	double ans = 1.0;
+	double step1, step2;
+	double opt_temp;
+	double temp_const_A = 0.0;
+
+	if (bm->flagq10) {
+		/* Now check the type of q10 correction that we are doing for this group */
+		if (FunctGroupArray[sp].speciesParams[q10_method_id] > 0) {
+
+			// Equation from Gary G - Tdep_di=log(2)*0.851*(1.066.^T_i).*exp(-((abs(T_i-T_opt_nitzschia)).^3)./1000);
+			temp_const_A = (double) FunctGroupArray[sp].speciesParams[temp_coefftA_id];
+			opt_temp = (double) FunctGroupArray[sp].speciesParams[q10_optimal_temp_id];
+			step1 = log(2) * temp_const_A * pow(bm->temp_const_B,current_temp);
+			step2 = exp(-bm->temp_const_C * (pow(fabs(current_temp - opt_temp), bm->temp_const_D) / FunctGroupArray[sp].speciesParams[q10_correction_id]));
+			*current_corr = current_temp - opt_temp;
+
+			ans = step1 * step2;
+
+//				fprintf(bm->logFile, "FunctGroupArray[sp].speciesParams[q10_correction_id] = %e, opt_temp = %e\n",FunctGroupArray[sp].speciesParams[q10_correction_id], opt_temp);
+//				fprintf(llogfp, "ParameterQ10 - opt_temp = %e, current_temp, = %e, FunctGroupArray[%d].Tcorr  = %e, step1 = %e, step2 = %e\n",opt_temp, current_temp, sp, FunctGroupArray[sp].Tcorr, step1, step2);
+
+		} else {
+			ans = (double)pow(FunctGroupArray[sp].speciesParams[q10_id], (*current_corr));
+		}
+	} else {
+		ans = 1.0;
+	}
+
+	return ans;
+}
+
+
+/*
+ * \brief Get the salinity based corrections to apply to ecophysiology given current water temperature
+ *
+ */
+double Get_Scorr(MSEBoxModel *bm, int sp, double current_salt) {
+	double ans = 1.0;
+	double min_salt = FunctGroupArray[sp].speciesParams[min_move_salt_id];
+	double max_salt = FunctGroupArray[sp].speciesParams[max_move_salt_id];
+
+	int sensitive_sp = (int) (FunctGroupArray[sp].speciesParams[flagSaltSensitive_id]);
+	if(sensitive_sp){
+		// TODO: Find out if knife edge vs humped optimum form
+		// For now assume knife edge
+
+		if((current_salt < min_salt) || (current_salt > max_salt)) {
+			ans = FunctGroupArray[sp].speciesParams[salt_correction_id];
+		} else
+			ans = 1.0;
+	} else {
+		ans = 1.0;
+	}
+
+	return ans;
+}
+
+/*
+ * \brief Get the pH based corrections to apply to ecophysiology given current water temperature
+ * For the nonlinear case information is from Hinga using Griffiths temperature formulation form.
+ * Based on this form appropriate parameter forms to reproduce Hinga is
+ * pH_const_A  1.0
+ * pH_const_B  1.18
+ * optimal_pH  8.0
+ * pH_correction 15.0
+ *
+ */
+double Get_pHcorr(MSEBoxModel *bm, int sp, double current_ph) {
+	double ans = 1.0;
+	double step1, step2;
+	double opt_pH = 0;
+	double KN_pH = 0;
+	double pH_const_A = 0;
+	double pH_const_B = 0;
+
+	int pH_sensitivity_model = (int) (FunctGroupArray[sp].speciesParams[pHsensitive_model_id]);
+	switch(pH_sensitivity_model){
+	case no_pH_effect_id:
+		ans = 1.0;
+		break;
+	case monod_pH_id:
+		pH_const_A = FunctGroupArray[sp].speciesParams[pH_constA_id];
+		pH_const_B = FunctGroupArray[sp].speciesParams[pH_constB_id];
+		KN_pH = FunctGroupArray[sp].speciesParams[KN_pH_id];
+		if(current_ph < pH_const_A)
+			step1 = 0.0;
+		else
+			step1 = pH_const_B * (current_PH - pH_const_A) / ((KN_pH - pH_const_A) + (current_ph - pH_const_A));
+
+		ans = step1;
+		break;
+	case nonlin_pH_id:
+		// Equation from Hinga
+		opt_pH = FunctGroupArray[sp].speciesParams[optimal_pH_id];
+		pH_const_A = FunctGroupArray[sp].speciesParams[pH_constA_id];
+		pH_const_B = FunctGroupArray[sp].speciesParams[pH_constB_id];
+		step1 = log10(2) * pH_const_A * pow(pH_const_B,current_ph);
+		step2 = exp(-1.0 * (pow(fabs(current_ph - opt_pH), 3.0) / FunctGroupArray[sp].speciesParams[pH_correction_id]));
+		ans = step1 * step2;
+		break;
+	case lin_pH_id:
+		// Equation based on meta-analysis results of acidification
+		pH_const_A = FunctGroupArray[sp].speciesParams[pH_constA_id];
+		pH_const_B = FunctGroupArray[sp].speciesParams[pH_constB_id];
+		ans = pH_const_A + current_ph * pH_const_B;
+		break;
+	default:
+		quit("No such pH model type (%d vs monod: %d, nonlinear: %d or linear: %d)\n", pH_sensitivity_model, monod_pH_id, nonlin_pH_id, lin_pH_id);
+		break;
+	}
+
+	// Always has to be non-negative, but don't make it zero as have to divide by it
+	if((ans < 0.0) || (!ans))
+		ans = small_num;
+
+	return ans;
+}
+
+/*
+ * \brief update parameters given the combined environmental scalars
+ *
+ */
+void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, FILE *llogfp) {
+	int sp, cohort, sp_q10eff;
+	double Tscalar = 1.0;
+	int sensitive_sp = 0;
+	int pHsensitive_sp = 0;
+	int stage = 0;
+	double pHscalar = 1.0;
+
+	/* Get pHCorr value - to apply to the nitrification - from Huesemann et al 2002 */
+	double pHCorr = -1.5 + 0.3 * current_PH;
+
+	/* Update parameters */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE) {
+
+			// Check if growth or non-predation mortality effected
+			pHsensitive_sp = (int) (FunctGroupArray[sp].speciesParams[flagpHsensitive_id]);
+			if(pHsensitive_sp) {
+				pHscalar = FunctGroupArray[sp].pHcorr;
+			} else {
+				pHscalar = 1.0;
+			}
+
+			/* Primary producers */
+			if (FunctGroupArray[sp].isPrimaryProducer == TRUE){
+				FunctGroupArray[sp].speciesParams[KI_id] = FunctGroupArray[sp].speciesParams[KI_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar;
+				// TODO: May need to allow for different irradiance params for epiphytes in macrophyte model
+				// FunctGroupArray[sp].speciesParams[KIepi_id] = FunctGroupArray[sp].speciesParams[KIepi_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar;
+			}
+
+			/* Invertebrate growth parameters */
+			if (FunctGroupArray[sp].isVertebrate == FALSE) {
+				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+
+					FunctGroupArray[sp].SP_C[cohort] = FunctGroupArray[sp].C_T15[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar;
+					FunctGroupArray[sp].mum[cohort] = FunctGroupArray[sp].mum_T15[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar;
+
+					if(!(_finite(FunctGroupArray[sp].SP_C[cohort]))){
+						quit("SP_C is not finite for species %s cohort %d\n", FunctGroupArray[sp].groupCode, cohort);
+					}
+					if(isnan(FunctGroupArray[sp].SP_C[cohort])){
+						quit("SP_C is NaN for species %s cohort %d\n", FunctGroupArray[sp].groupCode, cohort);
+					}
+
+				}
+			} else {
+			/* Vertebrate parameters */
+				FunctGroupArray[sp].speciesParams[vla_id] = FunctGroupArray[sp].speciesParams[vla_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar;
+
+				sp_q10eff = (int) FunctGroupArray[sp].speciesParams[flagq10eff_id];
+				if((FunctGroupArray[sp].Tcorr * pHscalar) < 1.0)
+					Tscalar = FunctGroupArray[sp].Tcorr * pHscalar;
+				else
+					Tscalar = 1.0 / (FunctGroupArray[sp].Tcorr * pHscalar);
+
+				if ((sp_q10eff == 1) && (current_corr < 0.0)) {
+					FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
+					FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
+					FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
+					FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
+				} else if ((sp_q10eff == 2) && (current_corr > 0.0)) {
+					FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
+					FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
+					FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
+					FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
+				}
+
+
+
+				sensitive_sp = (int) (FunctGroupArray[sp].speciesParams[flagtempsensitive_id]);
+				if(sensitive_sp) {
+					if(bm->tsGrowthRateChange != NULL) {
+						quit("Code can't have temperature rescaling growth and time series rescaling growth - please contact Atlantis development team for code fix\n");
+					}
+
+					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+						FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar);
+						FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar);
+					}
+				} else {
+					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+						FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort];
+					}
+				}
+			}
+
+			/* Mortality */
+			FunctGroupArray[sp].speciesParams[mS_id] = FunctGroupArray[sp].speciesParams[mS_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
+			switch (FunctGroupArray[sp].groupAgeType) {
+			case AGE_STRUCTURED_BIOMASS:
+				for(stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mE_id] = 0; //1e-05;
+				}
+				break;
+			case BIOMASS: /* Intentional follow though */
+			case AGE_STRUCTURED: 
+				for(stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
+
+					/* Test values */
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mE_id] = 0; //1e-05;
+				}
+				break;
+			}
+
+
+			// Sanity checks
+			for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+				if(FunctGroupArray[sp].SP_C[cohort] < 0.0)
+					FunctGroupArray[sp].SP_C[cohort] = 0.0;
+				if(FunctGroupArray[sp].mum[cohort]< 0.0)
+					FunctGroupArray[sp].mum[cohort] = 0.0;
+				if(FunctGroupArray[sp].scaled_C[cohort] < 0.0)
+					FunctGroupArray[sp].scaled_C[cohort] = 0.0;
+				if(FunctGroupArray[sp].scaled_mum[cohort] < 0.0)
+					FunctGroupArray[sp].scaled_mum[cohort] = 0.0;
+			}
+			if(FunctGroupArray[sp].speciesParams[E1_id] < 0.0)
+				FunctGroupArray[sp].speciesParams[E1_id] = 0.0;
+			if(FunctGroupArray[sp].speciesParams[E2_id] < 0.0)
+				FunctGroupArray[sp].speciesParams[E2_id] = 0.0;
+			if(FunctGroupArray[sp].speciesParams[E3_id] < 0.0)
+				FunctGroupArray[sp].speciesParams[E3_id] = 0.0;
+			if(FunctGroupArray[sp].speciesParams[E4_id] < 0.0)
+				FunctGroupArray[sp].speciesParams[E4_id] = 0.0;
+
+			for(stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
+				if(FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] < 0.0)
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = 0.0;
+				if(FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] < 0.0)
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = 0.0;
+				if(FunctGroupArray[sp].cohortSpeciesParams[stage][mE_id] < 0.0)
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mE_id] = 0.0;
+			}
+
+		}
+	}
+	
 	/* Physical parameters */
 	r_DL = r_DL_T15 * Tcorr;
 	r_DC = r_DC_T15 * Tcorr;
@@ -390,9 +465,5 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 	R_0 = R_0_T15;
 	R_D = R_D_T15;
 
-	/* Now also allow for other factors that effect mortality such as changes due to environmental forcing
-	 * and any changes specified in the change array
-	 */
-	Scale_Linear_Mortality(bm, llogfp, pBox->n);
-	return;
 }
+

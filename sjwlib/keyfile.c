@@ -16,17 +16,17 @@
 
     Revisions:      30/04/98 JRW
 		    Permit parameters to be independent of case.
-
-				24-07-2009 Bec Gorton
-				Added the readkeyprm_iarray function so that we can read in integer arrays using a generic function.
-
-
-    $Id$
+    $Id: keyfile.c 3417 2012-09-24 04:34:46Z gor171 $
 
 */
 
+
 #include <ctype.h>
 #include <string.h>
+#ifndef WIN32
+#include <unistd.h>
+#include <strings.h>
+#endif
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -34,12 +34,13 @@
 
 
 int keyprm_verbose = 0;
-void (*keyprm_errfn)(char *format, ...) = quit;
+//void (*keyprm_errfn)(char *format, ...) = quit;
 int keyprm_case_sensitive = 1;
 
 #define STRCMP(a,b) ((keyprm_case_sensitive) ? strcmp(a,b) : strcasecmp(a,b))
 #define STRNCMP(a,b,l) ((keyprm_case_sensitive) ? strncmp(a,b,l) : strncasecmp(a,b,l))
 
+//keyprm_errfn
 /** Set the behavior of the key finding routines
   * if a key is not found.
   *
@@ -129,7 +130,7 @@ int skipToKeyEnd(FILE *fp, char *key)
 
 /* Truncate the string at the first space after the key length.
  */
-	for (i=len; s && i<strlen(buf); ++i)
+	for (i=len; s && i<(int)strlen(buf); ++i)
 	   if (isspace(buf[i])) {
 	      buf[i]='\000';
 	      break;
@@ -213,12 +214,13 @@ int i=0;
 
     /* Read parameter */
     if( !skipToKeyEnd(fp,key) )
-    	return(0);
+	return(0);
 
     if( fscanf(fp,"%d",size) != 1  || *size < 0) {
-		keyprm_errfn("readkeyprm_darray: Parameter %s array size format bad\n",
-				key);
-		return -1;
+	keyprm_errfn("readkeyprm_darray: Parameter %s array size format bad\n",
+			key);
+	return -1;
+
     }
 
     if (*size > 0) {
@@ -236,26 +238,27 @@ int i=0;
  **** to end with the last value
  ****/
        for (i=0; i<(*size); ++i) {
-		   if(fscanf(fp,"%lf",&val) != 1 ) {
-			  if ( i == 0 ) {
-				 keyprm_errfn("readkeyprm_darray: %s: Can't read any array values\n", key);
-				 return -1;
-			  }
-			  else {
-	/* not enough values - fill remainder with last value */
-					 warn("readkeyprm_darray: %s: Filling to end of array with last value, %f\n",key, lastval);
-					 for(; i<(*size); ++i)
-						(*p)[i] = lastval;
-			 break;
-			  }
-		   }
-		   else {
-			   /* A single value was located, so populate the array */
-			   if((*p) == NULL)
-				   quit("readkeyprm_darray array is null. Should have been a double array of length %d\n", *size);
-			  (*p)[i] = val;
-			  lastval = val;
-		   }
+	   if(fscanf(fp,"%lf",&val) != 1 ) {
+	      if ( i == 0 ) {
+	         keyprm_errfn("readkeyprm_darray: %s: Can't read any array values\n", key);
+		 return -1;
+	      }
+	      else {
+/* not enough values - fill remainder with last value */
+                 warn("readkeyprm_darray: %s: Filling to end of array with last value, %f\n",key, lastval);
+                 for(; i<(*size); ++i)
+                    (*p)[i] = lastval;
+		 break;
+	      }
+	   }
+	   else {
+/* A single value was located, so populate the array */
+		   if((*p) == NULL)
+			   quit("readkeyprm_darray array is null. Should have been a double array of length %d\n", *size);
+
+	      (*p)[i] = val;
+	      lastval = val;
+	   }
        }
     }
 
@@ -341,6 +344,66 @@ int i=0;
 
     return 1;
 }
+
+
+
+/** Read an array of string values following a key.
+  *
+  * @param fp pointer to stdio FILE structure.
+  * @param key keyname to locate in file.
+  * @param p pointer to returned array of int values.
+  * @param size pointer to returned array size.
+  * @return non-zero if successful.
+  */
+int
+readkeyprm_sarray(FILE *fp, char *key, char ***p, int *size)
+{
+	int i=0;
+
+    /* Read parameter */
+    if( !skipToKeyEnd(fp,key) )
+	return(0);
+
+    if( fscanf(fp,"%d",size) != 1  || *size < 0) {
+    	keyprm_errfn("readkeyprm_sarray: Parameter %s array size format bad\n", key);
+    	return -1;
+    }
+
+    if (*size > 0) {
+      char val[1024];
+
+/* allocate memory for the array if required */
+
+       if((*p=(char **)malloc((*size)*sizeof(char *))) == NULL ) {
+           keyprm_errfn("readkeyprm_sarray: %s: Can't read array value\n",key);
+           return(-1);
+       }
+
+       /**** Now populate the array, if we run out of values, then pad
+        **** to end with the last value
+        ****/
+       for (i=0; i<(*size); ++i) {
+			if(fscanf(fp,"%s",val) != 1 ) {
+				if ( i == 0 ) {
+					keyprm_errfn("readkeyprm_sarray: %s: Can't read any array values\n", key);
+					return -1;
+				}
+				else {
+					/* not enough values - fill remainder with last value */
+					quit("readkeyprm_sarray: %s: Not enough values in array value %s\n", key);
+				}
+			}
+			else {
+				/* A single value was located, so populate the array */
+				(*p)[i] = (char *)malloc(sizeof(char) * strlen(val) + 1);
+				strcpy((*p)[i], val);
+			}
+		}
+	}
+
+    return 1;
+}
+
 
 /** Read a character string following a key.
   *

@@ -11,13 +11,16 @@
     
     Revisions:      none
 
-    $Id$
+    $Id: diffusion.c 2761 2011-07-01 04:35:25Z gor171 $
 
 */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
+#include <atlantisboxmodel.h>
+#include <atUtilLib.h>
 
 /* Prototype for tri-diagonal system solver */
 void
@@ -98,17 +101,17 @@ diffusion1d(int n, double *c, double *xc, double *k,
     /* Multiple layers - allocate temporary storage if necessary */
     if( n > max_n ) {
 	if( Cm1 != NULL ) {
-	    d_free1d(Cm1);
-	    d_free1d(C);
-	    d_free1d(Cp1);
-	    d_free1d(rhs);
-	    d_free1d(ud);
+	    free1d(Cm1);
+	    free1d(C);
+	    free1d(Cp1);
+	    free1d(rhs);
+	    free1d(ud);
 	}
-	Cm1 = d_alloc1d(n+1);
-	C = d_alloc1d(n+1);
-	Cp1 = d_alloc1d(n+1);
-	rhs = d_alloc1d(n+1);
-	ud = d_alloc1d(n+1);
+	Cm1 = alloc1d(n+1);
+	C = alloc1d(n+1);
+	Cp1 = alloc1d(n+1);
+	rhs = alloc1d(n+1);
+	ud = alloc1d(n+1);
 	max_n = n;
     }
 
@@ -175,7 +178,7 @@ solvetri(double *Cm1, double *C, double *Cp1, double *rhs,
     
     /* DEBUGGING
     for(i=imin; i<=imax; i++)
-	fprintf(stderr,"%f %f %f %f\n",Cm1[i],C[i],Cp1[i],rhs[i]);
+	fprintf(stderr,"%e %e %e %e\n",Cm1[i],C[i],Cp1[i],rhs[i]);
     */
 
     div = C[imin];

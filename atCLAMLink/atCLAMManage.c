@@ -36,12 +36,9 @@
 #include <string.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
-#include <atlink.h>
+#include <atUtilLib.h>
 #include <atCLAMLinkPrivate.h>
+#include <atAssessLib.h>
 
 static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp);
 static double Get_Expected_Value(MSEBoxModel *bm, int indicatorIndex, int scenarioIndex, int strategyIndex);
@@ -62,18 +59,20 @@ static void Determine_Indicator_Weightings(MSEBoxModel *bm);
  *
  */
 void CLAM_Check_Indicators(MSEBoxModel *bm, FILE *llogfp) {
-	int i, b, bb, numOutputStates;
+	int i, b, bb;
 	double indicatorValue, change, requiredChange;
-	double tempIndicatorValue, maxScenarioImpact;
+	double tempIndicatorValue;
 	int runCLAM = FALSE; /* Assume that all the indicators are within the target range */
 	double SD;
+	//double maxScenarioImpact;
+	//int numOutputStates;
 
-	maxScenarioImpact = -1;
+	//maxScenarioImpact = -1;
 	for (i = 0; i < numIndicators; i++) {
 
 		/* By default we are not running the scenarios attached to this indicator */
 		indicators[i].runScenarios = FALSE;
-		numOutputStates = CLAMOutputOptions[indicators[i].CLAMOutputIndex].numStates;
+		//numOutputStates = CLAMOutputOptions[indicators[i].CLAMOutputIndex].numStates;
 		requiredChange = 0;
 
 		/* How we calculate the required change depends on the type of indicator.
@@ -101,6 +100,7 @@ void CLAM_Check_Indicators(MSEBoxModel *bm, FILE *llogfp) {
 		}
 		if (requiredChange != 0) {
 			runCLAM = TRUE;
+
 		} else {
 			fprintf(bm->logFile, "CLAM run not required\n");
 		}
@@ -115,7 +115,7 @@ void CLAM_Check_Indicators(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* By default we are not running the scenarios attached to this indicator */
 			indicators[i].runScenarios = TRUE;
-			numOutputStates = CLAMOutputOptions[indicators[i].CLAMOutputIndex].numStates;
+			//numOutputStates = CLAMOutputOptions[indicators[i].CLAMOutputIndex].numStates;
 			requiredChange = 0;
 
 			/* How we calculate the required change depends on the type of indicator.
@@ -172,7 +172,6 @@ void CLAM_Check_Indicators(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-
 	/* Now run the CLAM and implement the 'best' strategy at this site.*/
 	if (runCLAM == TRUE) {
 		Run_CLAM(bm, llogfp);
@@ -197,14 +196,14 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 	double varSum;
 
 	/* Clear the previous outcome values - just in case we have some strategies locked. */
-	Init4DArrayDouble(outcomeValueArray, numClamIndicators, numScenarioOptions, maxStrategyOptions, MAXNUMOUTPUTSTATES, 0.0);
-	Init3DArrayDouble(expectedValue, numScenarioOptions, maxStrategyOptions, numClamIndicators, 0.0);
-	Init3DArrayDouble(variance, numScenarioOptions, maxStrategyOptions, numClamIndicators, 0.0);
-	Init3DArrayDouble(distance, numScenarioOptions, maxStrategyOptions, numClamIndicators, 0.0);
-	Init2DArrayDouble(euclidDistance, numScenarioOptions, maxStrategyOptions, 0.0);
+	Util_Init_4D_Double(outcomeValueArray, numClamIndicators, numScenarioOptions, maxStrategyOptions, MAXNUMOUTPUTSTATES, 0.0);
+	Util_Init_3D_Double(expectedValue, numScenarioOptions, maxStrategyOptions, numClamIndicators, 0.0);
+	Util_Init_3D_Double(variance, numScenarioOptions, maxStrategyOptions, numClamIndicators, 0.0);
+	Util_Init_3D_Double(distance, numScenarioOptions, maxStrategyOptions, numClamIndicators, 0.0);
+	Util_Init_2D_Double(euclidDistance, numScenarioOptions, maxStrategyOptions, 0.0);
 
 	/* log the info to the log file */
-	fprintf(llogfp, "CLAM: Running the CLAM at day %.10g.\n", bm->t / 86400.0);
+	fprintf(llogfp, "CLAM: Running the CLAM at %.10g.\n", bm->t / 86400.0);
 
 	/* Allocate weightings to the indicators - this depends on the manager type*/
 	Determine_Indicator_Weightings(bm);
@@ -271,7 +270,6 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 						fprintf(llogfp, "UnLocking scenario %d, strategy %d, t = %e\n", scenarioIndex, strategyIndex, bm->t);
 					}
 
-					//fprintf(llogfp, "\n\nRunning CLAM Scenario %s strategy %s\n\n", CLAMScenarioOptions[scenarioIndex].scenarioOptionName, CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].strategyName);
 					/* Select this strategy - this is done so its flagged in the CLAM input file */
 					CLAMScenarioOptions[scenarioIndex].optionSelected = CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].CLAMStrategyID;
 
@@ -298,10 +296,9 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 	for (indicatorIndex = 0; indicatorIndex < numIndicators; indicatorIndex++) {
 		if (indicators[indicatorIndex].runScenarios == TRUE) {
 			targetChange = indicators[indicatorIndex].targetChange;
-			fprintf(bm->logFile, "\nCLAM: Indicator %s, required changes = %e\n", indicators[indicatorIndex].CLAMOutputName, targetChange);
-
 			sum = 0; /* The sum of the non-trivial distances */
 			count = 0; /* The count of the non-trivial distances */
+
 			fprintf(bm->logFile, "CLAM output states = '");
 			for (i = 0; i < CLAMOutputOptions[indicators[indicatorIndex].CLAMOutputIndex].numStates; i++) {
 				fprintf(bm->logFile, "%e ", CLAMOutputOptions[indicators[indicatorIndex].CLAMOutputIndex].OutputStates[i]);
@@ -320,16 +317,13 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 							variance[scenarioIndex][strategyIndex][indicatorIndex] = Get_Variance(bm, indicatorIndex, scenarioIndex, strategyIndex,
 									expectedValue[scenarioIndex][strategyIndex][indicatorIndex]);
 						}
-
 					}
 
 					/* get the total to the variance so we can normal it */
 					varSum = 0.0;
-
 					for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
 						if (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked == FALSE
 								&& CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isEnabled > 0) {
-
 							varSum += variance[scenarioIndex][strategyIndex][indicatorIndex];
 						}
 					}
@@ -365,6 +359,7 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 									indicators[indicatorIndex].CLAMOutputName, CLAMScenarioOptions[scenarioIndex].scenarioOptionName, strategyIndex,
 									targetChange, expectedValue[scenarioIndex][strategyIndex][indicatorIndex],
 									variance[scenarioIndex][strategyIndex][indicatorIndex], distance[scenarioIndex][strategyIndex][indicatorIndex]);
+
 						}
 					}
 				}
@@ -405,7 +400,6 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 	}/* End of the for loop */
 
 	/* Now combine the values for each indicator based on their weightings and find the min value - this is the strategy we should run*/
-
 	fprintf(bm->logFile, "Combine indicator values based on weightings, scale by strategy weightings and find min value\n");
 	minDistance = HUGE_VAL;
 	bestScenarioIndex = -1;
@@ -503,20 +497,19 @@ static double Get_Indicator_SD(MSEBoxModel *bm, int indicatorIndex, int b) {
 
 	/* Work out how to get the indicator value out of the assessment module. */
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Salinity") == 0) {
-		return Get_Physical_Sampled_SD(bm, salinity_id, b);
+		return Assess_Get_Physical_Sampled_SD(bm, salinity_id, b);
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Temperature") == 0) {
-		return Get_Physical_Sampled_SD(bm, temperature_id, b);
+		return Assess_Get_Physical_Sampled_SD(bm, temperature_id, b);
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Total Suspended Solids") == 0) {
-		return Get_Physical_Sampled_SD(bm, TSS_id, b);
+		return Assess_Get_Physical_Sampled_SD(bm, TSS_id, b);
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Dissolved Oxygen") == 0) {
-		return Get_Physical_Sampled_SD(bm, o2_wc_id, b);
+		return Assess_Get_Physical_Sampled_SD(bm, o2_wc_id, b);
 	}
-
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Total Nitrogen") == 0) {
-		return Get_Physical_Sampled_SD(bm, din_wc_id, b);
+		return Assess_Get_Physical_Sampled_SD(bm, din_wc_id, b);
 	}
 	quit("Get_Indicator_SD: indicator %d not recognised\n", indicatorIndex);
 	return -1;
@@ -530,41 +523,80 @@ static double Get_Indicator_SD(MSEBoxModel *bm, int indicatorIndex, int b) {
  *
  *
  */
+//static double Get_Box_Indicator_Value(MSEBoxModel *bm, int indicatorIndex, int b) {
+//
+//	/* Work out how to get the indicator value out of the assessment module. */
+//
+//	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Total Nitrogen") == 0) {
+//		/* Do nothing yet */
+//	}
+//	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Total Suspended Solids") == 0) {
+//		return Assess_Get_Physical_Sampled_Value(bm, TSS_id, b);
+//	}
+//	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Salinity") == 0) {
+//		return Assess_Get_Physical_Sampled_Value(bm, salinity_id, b);
+//	}
+//	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Pathogens") == 0) {
+//		/* Do nothing yet */
+//	}
+//	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Temperature") == 0) {
+//		return Assess_Get_Physical_Sampled_Value(bm, temperature_id, b);
+//	}
+//	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake pH") == 0) {
+//		/* Do nothing yet */
+//	}
+//	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Dissolved Oxygen") == 0) {
+//		return Assess_Get_Physical_Sampled_Value(bm, o2_wc_id, b);
+//	}
+//	quit("Get_Box_Indicator_Value: Monitoring of indicator %s not yet implemented\n", indicators[indicatorIndex].CLAMOutputName);
+//
+//	return -1;
+//}
+
+
+/**
+ * \brief Get the value of the indicator from the assessment module.
+ *
+ *	The assessment module will be told to sample each site many times a year to give us a nice array of values.
+ *
+ *
+ */
 static double Get_Box_Indicator_Value(MSEBoxModel *bm, int indicatorIndex, int b) {
 
 	/* Work out how to get the indicator value out of the assessment module. */
 
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Total Nitrogen") == 0) {
-		return Get_Physical_Sampled_Value(bm, din_wc_id, b);
+		return Assess_Get_Physical_Sampled_Value(bm, din_wc_id, b);
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Algae") == 0) {
-		return Get_Process_Sampled_Value(bm, 2, b);
+		return Assess_Get_Process_Sampled_Value(bm, 2, b);
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Total Suspended Solids") == 0) {
-		return Get_Physical_Sampled_Value(bm, TSS_id, b);
+		return Assess_Get_Physical_Sampled_Value(bm, TSS_id, b);
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Salinity") == 0) {
-		return Get_Physical_Sampled_Value(bm, salinity_id, b);
+		return Assess_Get_Physical_Sampled_Value(bm, salinity_id, b);
 	}
 	//	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Pathogens") == 0) {
 	//		/* Do nothing yet */
 	//	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Temperature") == 0) {
-		return Get_Physical_Sampled_Value(bm, temperature_id, b);
+		return Assess_Get_Physical_Sampled_Value(bm, temperature_id, b);
 	}
 	//	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake pH") == 0) {
 	//		/* Do nothing yet */
 	//	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Dissolved Oxygen") == 0) {
-		return Get_Physical_Sampled_Value(bm, o2_wc_id, b);
+		return Assess_Get_Physical_Sampled_Value(bm, o2_wc_id, b);
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Change in Seagrass Area") == 0) {
-		return Get_Physical_Sampled_Value(bm, o2_wc_id, b);
+		return Assess_Get_Physical_Sampled_Value(bm, o2_wc_id, b);
 	}
 	quit("Get_Box_Indicator_Value: Monitoring of indicator %s not yet implemented\n", indicators[indicatorIndex].CLAMOutputName);
 
 	return -1;
 }
+
 
 static void Determine_Indicator_Weightings(MSEBoxModel *bm) {
 	int indicatorIndex;

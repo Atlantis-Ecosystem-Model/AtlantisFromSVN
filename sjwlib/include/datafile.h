@@ -12,7 +12,7 @@
     
     Revisions:      none
 
-    $Id$
+    $Id: datafile.h 3369 2012-08-29 06:16:46Z gor171 $
 
 *********************************************************************/
 
@@ -127,13 +127,15 @@ typedef struct Datafile Datafile;
 #define ATT_TEXT(a) ((char*)(CHK_TYPE(a, AT_TEXT) ? (a)->value: 0))
 #define ATT_BYTE(a,i) (CHK_TYPE_RANGE(a,AT_BYTE,i) ? ((char*)((a)->value))[(i)] : 0)
 #define ATT_FLOAT(a,i) (CHK_TYPE_RANGE(a,AT_FLOAT,i) ? ((float*)((a)->value))[(i)] : 0.0)
+//#define ATT_DOUBLE(a,i) (CHK_TYPE_RANGE(a,AT_DOUBLE,i) ? ((double*)((a)->value))[(i)] : 0.0)
 #define ATT_DOUBLE(a,i) (CHK_TYPE_RANGE(a,AT_DOUBLE,i) ? ((double*)((a)->value))[(i)] : 0.0)
 #define ATT_INT(a,i) (CHK_TYPE_RANGE(a,AT_INT,i) ? ((int*)((a)->value))[(i)] : 0)
 #define ATT_SHORT(a,i) (CHK_TYPE_RANGE(a,AT_SHORT,i) ? ((short*)((a)->value))[(i)] : 0)
 
 struct Attribute {
    char *name;		/* Attribute name */
-   size_t  n;		/* Number of values for this attribute */
+   //size_t  n;		/* Number of values for this attribute */
+   int n;
    AttributeType type;  /* Attribute type */
    void *value;		/* Attribute value(s) */
 };
@@ -151,15 +153,23 @@ struct Dimension {
 
 /* A variable can either be a data variable or a coordinate variable.
  */
-#define VAR_0D(v) ((double*)((v)->data))
-#define VAR_1D(v) ((double**)((v)->data))
-#define VAR_2D(v) ((double***)((v)->data))
-#define VAR_3D(v) ((double****)((v)->data))
-#define VAR_4D(v) ((double*****)((v)->data))
+//#define VAR_0D(v) ((double*)((v)->data))
+//#define VAR_1D(v) ((double**)((v)->data))
+//#define VAR_2D(v) ((double***)((v)->data))
+//#define VAR_3D(v) ((double****)((v)->data))
+//#define VAR_4D(v) ((double*****)((v)->data))
 /*
 #define VAR_5D(v) ((double******)((v)->data))
 #define VAR_6D(v) ((double*******)((v)->data))
 */
+
+#define VAR_0D(v) ((doubleINPUT*)((v)->data))
+#define VAR_1D(v) ((doubleINPUT**)((v)->data))
+#define VAR_2D(v) ((doubleINPUT***)((v)->data))
+#define VAR_3D(v) ((doubleINPUT****)((v)->data))
+#define VAR_4D(v) ((doubleINPUT*****)((v)->data))
+
+
 
 struct Variable {
 

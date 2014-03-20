@@ -8,61 +8,93 @@
 
 /*********************************************************************
 
-    File:           atsample.h
+ File:           atsample.h
 
-    Created:        8/8/2004
+ Created:        8/8/2004
 
-    Author:         Beth Fulton
+ Author:         Beth Fulton
 
-    Purpose:        Include file for assessment code for Box Model
+ Purpose:        Include file for assessment code for Box Model
 
-    Revisions:      8/8/2004 Created from southeast sesample.h
+ Revisions:      8/8/2004 Created from southeast sesample.h
 
-					10/9/2004 Reorganised list of function prototypes so easier to
-					follow based on what they processes they are deaDemersal_DC with
+ 10/9/2004 Reorganised list of function prototypes so easier to
+ follow based on what they processes they are deaDemersal_DC with
 
-					11/9/2004 Removed arrays used in Ecopath calculations
-					(no longer required)
+ 11/9/2004 Removed arrays used in Ecopath calculations
+ (no longer required)
 
-					12/9/2004 added prototype for Classical_Assessment()
+ 12/9/2004 added prototype for Classical_Assessment()
 
-					14/9/2004 added prototypes for VPA_Assessment(),
-					and definitions for the arrays needed in model minimisation routines
+ 14/9/2004 added prototypes for VPA_Assessment(),
+ and definitions for the arrays needed in model minimisation routines
 
-					15/9/2004 added prototypes for Amoeba() and amotry(). Also added
-					"#define" definitions for alpha, beta and gammaF
+ 15/9/2004 added prototypes for Amoeba() and amotry(). Also added
+ "#define" definitions for alpha, beta and gammaF
 
-					16/9/2004 added prototypes for BackCalc(), SolvePlus(),
-					SolveBack(), VPAFunkVal() and funk()
+ 16/9/2004 added prototypes for BackCalc(), SolvePlus(),
+ SolveBack(), VPAFunkVal() and funk()
 
-					20/9/2004 added prototypes for Schafer_Production_Assessment(),
-					ProdCalc(), ProdFunkVal(), CalcPercentile(), LinearRegression()
-					RegressionFunkVal(), and AmoebaL()
+ 20/9/2004 added prototypes for Schafer_Production_Assessment(),
+ ProdCalc(), ProdFunkVal(), CalcPercentile(), LinearRegression()
+ RegressionFunkVal(), and AmoebaL()
 
-					21/9/2004 Renamed FSL, FSO, FSF, FST and FSG to generic
-					names so apply to other models/generic case.
- 					FSL -> FDC  (Ling -> Demersal_DC_Fish)
- 					FSO -> FDO  (Orange_Roughy -> Demersal_O_Fish)
- 					FSF -> FDB  (Flathead -> Demersal_B_Fish)
- 					FST -> FVO  (Bluefin_Tuna -> Pisciv_O_Fish)
- 					FSG -> SHB  (Gummy_Shark -> Shark_B)
+ 21/9/2004 Renamed FSL, FSO, FSF, FST and FSG to generic
+ names so apply to other models/generic case.
+ FSL -> FDC  (Ling -> Demersal_DC_Fish)
+ FSO -> FDO  (Orange_Roughy -> Demersal_O_Fish)
+ FSF -> FDB  (Flathead -> Demersal_B_Fish)
+ FST -> FVO  (Bluefin_Tuna -> Pisciv_O_Fish)
+ FSG -> SHB  (Gummy_Shark -> Shark_B)
 
-					3/10/2004 Added index names for the additional biological groups
-					(prawns, other filter feeders, megazoobenthos, estuarine demersal fish,
-					flat deep demersal fish, benthopelagics, other piscivores, penguins,
-					skates and rays, reptiles and dugongs) and their diagnostic variables
+ 3/10/2004 Added index names for the additional biological groups
+ (prawns, other filter feeders, megazoobenthos, estuarine demersal fish,
+ flat deep demersal fish, benthopelagics, other piscivores, penguins,
+ skates and rays, reptiles and dugongs) and their diagnostic variables
 
-					16/04/2008 Bec Gorton
- 					Removed the tracers from this file and moved them into atTracer.h
+ 16/04/2008 Bec Gorton
+ Removed the tracers from this file and moved them into atTracer.h
 
-*********************************************************************/
-#include <atTracer.h>
+ 22-04-2009 Bec Gorton
+
+ Added the definitions of the functions dealing with the allocation and freeing
+ of the atAssessModule. Also removed old commented out variable definitions.
+
+ 09-04-2010 Bec Gorton
+ Resized the diet info matrices from K_num_tot_assess to 2, K_num_tot_sp.
+
+ 14-09-2020 Bec Gorton
+ Removed the avginvsze. These value are now stored as speciesParams.
+
+ 30-09-2010 Bec Gorton
+ Changed DiscardFate to be a 2D array.
+
+ 19-10-2010 Bec Gorton
+ Removed the sampledSigma array.
+ Moved the assessment prototypes into the atclassical file.
+
+ 08-11-2010 Bec Gorton
+ Removed the aprm array. These values are now stored in the SP_FISHERYprms array.
+ Removed the Rmax and qprm arrays. These values are now stored in the speciesParam array.
+
+ 12-11-2010 Bec Gotron
+ Removed the functions Lubacksub and Ludecomp. These have been replaced with some
+ open source functions in doolittle.c.
+
+ *********************************************************************/
 #include <atlantisboxmodel.h>
+#include <atUtilLib.h>
+#include <atEcologyLib.h>
+#include <atAssessLib.h>
 
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
+
+/* Sampling and attribute id */
+#define sample_id 0
+#define attrib_id 1
+
+/* Assessment and fisheries data storage */
+#define commerical_id 0
+#define survey_id 1
 
 #define alpha 1.0
 #define beta 0.5
@@ -70,54 +102,122 @@
 
 #define est1_id 0
 #define est2_id 1
+
+/* Sampling and assessment random numbers */
+#define startN_id 0
+#define calcF_id 1
+#define calcM_id 2
+#define nrand_id 3
+
+#define tass_id 0
+#define tasseat_id 1
+
+/* Assessment estimates */
+#define est_r_id 0
+#define est_K_id 1
+#define est_B0_id 2
+#define est_p_id 3
+#define est_B_id 4
+#define est_I_id 5
+#define est_q_id 6
+#define est_msy_id 7
+
+#define num_est_prm 8
+
+
+/* Vertebrate data characteristics */
+#define bstruct_id 0
+#define bres_id 1
+#define bstocknums_id 2
+#define bcatchnums_id 3
+#define bprod_id 4
+#define beat_id 5
+#define bdiscards_id 6
+
+/* Sample types */
+#define samplestock_id 0
+#define samplecatch_id 1
+#define samplediscard_id 2
+
+/* Stock characteristics */
+#define sbiomass_id 0
+#define sstocknums_id 1
+#define scatchnums_id 2
+#define sprod_id 3
+#define seat_id 4
+#define sdiscardnums_id 5
+#define stotcatch_id 6
+#define stoteffort_id 7
+#define sdiscards_id 8
+#define ssizemat_id 9
+#define scondn_id 10
+
+/* Individ characteristics */
+#define iweight_id 0
+#define istocknums_id 1
+#define icatchnums_id 2
+#define ibiomass_id 3
+#define idiscards_id 4
+#define iq_id 5
+#define icondn_id 6
+
+#define K_num_individ_char 7
+
+/* Fishery characteristics */
+#define fcatch_id 0
+#define feffort_id 1
+#define fdiscards_id 2
+
+/* Size characteristics */
+#define sizeweight_id 0
+#define sizestocknums_id 1
+#define sizecatchnums_id 2
+#define sizediscardnums_id 3
+#define sizeselectnums_id 4
+
+/* Total numbers characteristics */
+#define totstocknums_id 1
+#define totcatchnums_id 2
+#define totdiscardnums_id 3
+#define totselectnums_id 4
+
+/* Network characteristics */
+#define netwk_cons_id 0
+#define netwk_prod_id 1
+#define netwk_biom_id 2
+#define netwk_ex_id 3
+#define netwk_resp_id 4
+#define netwk_flow_det_id 5
+#define netwk_pprod_id 6
+#define netwk_imm_req_id 7
+
+#define K_netwk_properties 8
+
 /*********************************************************************
-Global variables
-*********************************************************************/
+ Global variables
+ *********************************************************************/
 extern int verbose;
 
 extern double ***initVERTinfo;
 
-
-
-
-
 /********************************************************************/
-//TODO: Why are these not stored in the box model?
 
-/* Index arrays */
-extern int    *SPfishedid;
-extern int    *SPAguildid;
-extern int	  *SPpreyid;
-extern int	  *SPmappreyid;
-
-extern char   **spNetName, **spInvName;
+//extern char  **spInvName;
 
 /* Parameter arrays */
-extern int    *CON;
-extern int    *InOffshorei;
-extern int    *samplesize;
-extern int 		phys_samplingsize;
+extern int *InOffshorei;
 
-extern double **aprm;
-extern double *avginvsze;
-extern double *contribvert;
-extern double *CONii;
 extern double **detrit_import;
-extern double **dietpref;
-extern double *DiscardFate;
-extern double *limaxi;
-extern double **lwprm;
-
-extern double **qprm;
-extern double *Rmax;
+extern double ****dietpref;
+extern double **DiscardFate;
 
 /* Data storage arrays */
 extern double *samplearea;
 extern double *totalarea;
 extern double *zonearea;
-extern int    *zoneboxes;
+extern int *zoneboxes;
 
-extern double **biolbiom;
+extern double ***biolbiom;
 extern double **bioleat;
 extern double **biolprod;
 extern double ****biolVERTinfo;
@@ -129,6 +229,7 @@ extern double *****individVERTinfo;
 extern double ****invstockinfo;
 extern double ***pop_fraction;
 extern double ***samplebiom;
+extern double ****sampledetbiom;
 extern double ***sampleeat;
 extern double ***samplephys;
 extern double ***sampleprocess;
@@ -143,18 +244,23 @@ extern double **samplenums;
 extern double ******sizebins;
 
 /* Diet info arrays */
-extern double **inshorediet;
-extern double **intruediet;
-extern double **offshorediet;
-extern double **offtruediet;
-extern double **totareadiet;
-extern double **tottruediet;
-extern double **TL;
-extern double **trueTL;
+extern double ****inshorediet;
+extern double ****intruediet;
+extern double ****offshorediet;
+extern double ****offtruediet;
+extern double ****totareadiet;
+extern double ****tottruediet;
+extern double ***TL;
+extern double ***trueTL;
 
 /* Data processing arrays */
-extern double **altavailfood;
-extern double **availfood;
+extern double ****altavailfood;
+extern double ****availfood;
+
+extern double **new_altavailfood;
+extern double **new_availfood;
+
+extern double **contribvert;
 extern double ***biom;
 extern double ***globalnums;
 extern double ***oldbaby;
@@ -164,40 +270,38 @@ extern double ***totnums;
 extern double **totsamplebiom;
 
 /* Network calculation arrays */
-extern double **biomnetwk;
-extern double **eatnetwk;
-extern double **exportnetwk;
-extern double **importnetwk;
-extern double **mortnetwk;
-extern double **prodnetwk;
-extern double **respnetwk;
+extern double ***biomnetwk;
+extern double ***eatnetwk;
+extern double ***exportnetwk;
+extern double ***importnetwk;
+extern double ***mortnetwk;
+extern double ***prodnetwk;
+extern double ***respnetwk;
 
 /* Indice calculation arrays */
-extern int    **divsp;
-extern int    **divfn;
-extern int    ****nsq;
-extern int    *numsort;
-extern int    *permpivot;
-extern int	   **stomachs;
+extern int **divsp;
+extern int **divfn;
+extern int ****nsq;
+extern int *numsort;
+extern int *permpivot;
+extern int **stomachs;
+extern double *upper;
+extern double *lower;
+extern int *MultiNom_binIndex;
+extern int *MultiNom_cohortIndex;
 
-extern double *sumDiet;
-extern double **lhsmat;
 extern double ***cvsample;
 extern double ***cvphys; /* Array to store coefficient variance values for the physical parameters that are sampled */
-extern double *food;
-extern double *fooditems;
+extern double **food;
 extern double **globalfledge;
 extern double **globalpd;
 extern double **mineat;
-extern double **oi;
+extern double ***oi;
 extern double **PBRglobal;
-extern double *rhsmat;
 extern double *zasum;
 
 /* Arrays to store the standard deviation of sampled values */
-extern double **sampledSigma;
 extern double **physicalSigma;
-
 
 /* Indices arrays */
 extern double **avgtl;
@@ -219,7 +323,7 @@ extern double **sedbin;
 extern double *soi;
 extern double ***trophspect;
 
-extern int    **divindx;
+extern int **divindx;
 
 /* Asessment arrays */
 extern double *BootResu;
@@ -252,273 +356,123 @@ extern int *checkedz;
 /* Global parameters */
 double SSmin;
 
-int    flagphys, flaginvpbiom, flagepibiom, flaginfbiom, flagdetbiom, flagverts,
-	   flagprod, flageat, flagcatch, flageffort, flagdiscrd, flagcount, flagcurve,
-	   flagprms, flagage, flagfishbiom, K_num_stomaches;
+int flagphys, phys_samplingsize, flaginvpbiom, flagepibiom, flaginfbiom, flagdetbiom, flagverts, flagprod, flageat, flagcatch, flageffort, flagdiscrd,
+		flagcount, flagcurve, flagprms, flagage, flagfishbiom, K_num_stomaches;
 
-double k_avgsalt, k_avgphys, k_avgnuts, k_avgprocs, k_avgphytl, k_avgphyts,
-	   k_avgzoops, k_avgzoopl, k_avgcep, k_avgpbact, k_avgsbact,
-	   k_avginfs, k_avginfl, k_avgepif1, k_avgepif2, k_avgppben, k_avgrdet,
-	   k_avgldet, k_avgpelpp, k_avgzoopp, k_avgcepp, k_avgpbactp,
-       k_avgsbactp, k_avginfsp, k_avginflp, k_avgepi1p, k_avgepi2p, k_avgbenpp,
-	   k_avgzoopeat, k_avgcepeat, k_avgpbacteat, k_avgsbacteat, k_avginfseat,
-	   k_avginfleat, k_avgepi1eat, k_avgepi2eat, k_avgweight, k_avgprodn,
-	   k_avgeat, k_avgdiscrd, k_avgcount, k_avgcatch, k_avgeffort,
-	   k_avgtdiscrd, k_avgcobs, k_avgcurve, k_avgprms, k_avgage, k_avgfish;
+double k_avgsalt, k_avgphys, k_avgnuts, k_avgprocs, k_avgphytl, k_avgphyts, k_avgzoops, k_avgzoopl, k_avgcep, k_avgpbact, k_avgsbact, k_avginfs, k_avginfl,
+		k_avgepif1, k_avgepif2, k_avgppben, k_avgrdet, k_avgldet, k_avgpelpp, k_avgzoopp, k_avgcepp, k_avgpbactp, k_avgsbactp, k_avginfsp, k_avginflp,
+		k_avgepi1p, k_avgepi2p, k_avgbenpp, k_avgzoopeat, k_avgcepeat, k_avgpbacteat, k_avgsbacteat, k_avginfseat, k_avginfleat, k_avgepi1eat, k_avgepi2eat,
+		k_avgweight, k_avgprodn, k_avgeat, k_avgdiscrd, k_avgcount, k_avgcatch, k_avgeffort, k_avgtdiscrd, k_avgcobs, k_avgcurve, k_avgprms, k_avgage,
+		k_avgfish;
 
-double k_varsalt, k_varphys, k_varnuts, k_varprocs, k_varphytl, k_varphyts,
-	   k_varzoops, k_varzoopl, k_varcep, k_varpbact, k_varsbact,
-	   k_varinfs, k_varinfl, k_varepif1, k_varepif2, k_varppben, k_varrdet,
-	   k_varldet, k_varpelpp, k_varzoopp, k_varcepp, k_varpbactp,
-       k_varsbactp, k_varinfsp, k_varinflp, k_varepi1p, k_varepi2p, k_varbenpp,
-	   k_varzoopeat, k_varcepeat, k_varpbacteat, k_varsbacteat, k_varinfseat,
-	   k_varinfleat, k_varepi1eat, k_varepi2eat, k_varweight, k_varprodn,
-	   k_vareat, k_vardiscrd, k_varcount, k_varcatch, k_vareffort, k_vartdiscrd,
-	   k_varcobs, k_varcurve, k_varprms, k_varage, k_varfish;
+double k_varsalt, k_varphys, k_varnuts, k_varprocs, k_varphytl, k_varphyts, k_varzoops, k_varzoopl, k_varcep, k_varpbact, k_varsbact, k_varinfs, k_varinfl,
+		k_varepif1, k_varepif2, k_varppben, k_varrdet, k_varldet, k_varpelpp, k_varzoopp, k_varcepp, k_varpbactp, k_varsbactp, k_varinfsp, k_varinflp,
+		k_varepi1p, k_varepi2p, k_varbenpp, k_varzoopeat, k_varcepeat, k_varpbacteat, k_varsbacteat, k_varinfseat, k_varinfleat, k_varepi1eat, k_varepi2eat,
+		k_varweight, k_varprodn, k_vareat, k_vardiscrd, k_varcount, k_varcatch, k_vareffort, k_vartdiscrd, k_varcobs, k_varcurve, k_varprms, k_varage,
+		k_varfish;
 
 double TINY, minpool;
 
-int    firstdata, numsteps, numsteps_orig, datain, nextij, nexteatij;
+int firstdata, numsteps, numsteps_orig, datain, nextij, nexteatij;
+
+typedef struct {
+	double k_avg_Biomass[2];
+	double k_var_Biomass[2];
+	double k_avg_pp;
+	double k_var_pp;
+	double k_avg_eat;
+	double k_var_eat;
+	int spErrorStructureFlag;
+} ErrorStructure;
+
+extern ErrorStructure *spErrorStructure;
 
 /*********************************************************************
-Prototypes
-*********************************************************************/
-
-/* Setup routines */
-void    readAssessParams1st(char *name, MSEBoxModel *bm);
-void    readAssessParams2nd(char *name, MSEBoxModel *bm);
-void	readRandParams(char *name, MSEBoxModel *bm, int numsamples, int numyr);
-void    setConstantSampleID(MSEBoxModel *bm);
-void	allocateArrays(MSEBoxModel *bm);
+ Prototypes
+ *********************************************************************/
 
 /* Sampling routines */
-void    CharismaticEstimates(MSEBoxModel *bm,  FILE *ofp);
-void    FishEstimates(MSEBoxModel *bm, FILE *ofp);
-void    FisheriesRecords(MSEBoxModel *bm, FILE *ofp);
-void	InitArray(MSEBoxModel *bm);
-void	InitDataArray(MSEBoxModel *bm);
-void    InvertebrateSampling(MSEBoxModel *bm, FILE *ofp);
-void    PopulateArrays(MSEBoxModel *bm, FILE *ofp);
-void    SampleStuff(MSEBoxModel *bm, FILE *ofp);
+void Init_Data_Array(MSEBoxModel *bm);
+void Populate_Arrays(MSEBoxModel *bm, FILE *ofp);
+void Sample_Stuff(MSEBoxModel *bm, FILE *ofp);
 
 /* Sample handDemersal_DC routines */
-double  GetLength(double w, int i);
-double  GetWeight(double l, int i);
-void	LengthAgeKey(int z, int i, int ni, double l, int c, int cmax, double n, int id);
-double  Selectivity(double li, int i, double av, int err, FILE *ofp);
-void    SortLengthWeight(MSEBoxModel *bm, int casetype, int flag, int ni, int z, int i, int fishery_id, double l, double num, double w, int ci,
-					  int id, int *lengthclass, FILE *ofp);
+double Get_Length(double w, int i);
+double Get_Weight(double l, int i);
+void Length_Age_Key(MSEBoxModel *bm, int z, int i, int ni, double l, int c, int cmax, double n, int id);
+void
+Sort_Length_Weight(MSEBoxModel *bm, int casetype, int flag, int ni, int z, int i, int fishery_id, double l, double num, double w, int ci, int id,
+		int *lengthclass, FILE *ofp);
 
 /* Diet sampDemersal_DC routines */
-void    CalculateTrophicLevels(MSEBoxModel *bm, double **tl, double **calcdiet, int tlzone, FILE *ofp);
-void    Multinomial(int n, double *p, int **count, int m, int pred);
-void    setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp);
-void    SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp);
-void    YearOfStomach(MSEBoxModel *bm, FILE *ofp);
+void Calculate_Trophic_Levels(MSEBoxModel *bm, double ***tl, double ****indiet, double ****offdiet, double ****totdiet, FILE *ofp);
+void Set_Preference_Matrix(MSEBoxModel *bm, FILE *ofp);
+void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp);
+void Year_Of_Stomach(MSEBoxModel *bm, FILE *ofp);
 
 /* Ecological indicator routines */
-void    CalcABC(MSEBoxModel *bm, int z, int id);
-void    CalcAvgtl(MSEBoxModel *bm, double **tl, int id, FILE *ofp);
-void    CalcCV(MSEBoxModel *bm, int z);
-void 	Calculate_Phys_SD(MSEBoxModel *bm, int z);
-void    CalcDiscards(MSEBoxModel *bm, int z, int id);
-void    CalcDiv(MSEBoxModel *bm, FILE *ofp);
-void    CalcHabComplx(MSEBoxModel *bm, int z, int id);
-void    CalcMaxSize(MSEBoxModel *bm, int z, int id);
-void    CalcMonbet(MSEBoxModel *bm, int z, int id);
-void	CalcNetworkInfo(MSEBoxModel *bm, int z, int id);
-void    CalcNppb(MSEBoxModel *bm, int z, int id);
-void    CalcPBR(MSEBoxModel *bm, int z, int id, FILE *ofp);
-void    CalcPDratio(MSEBoxModel *bm, int z, int id);
-void	CalcOI(MSEBoxModel *bm, double **tl, double **indiet, double **offdiet, double **totdiet);
-void    CalcReprodSuccess(MSEBoxModel *bm, int z, int id, FILE *ofp);
-void    CalcSizeMatureAndCondn(MSEBoxModel *bm, int z, int id, FILE *ofp);
-void	CalcSizeSpectra(MSEBoxModel *bm, int z, int id);
-void    CalcSOI(MSEBoxModel *bm, int z, int id, FILE *ofp);
-void	CalcTotalPP(MSEBoxModel *bm, int z);
-void    CalcTrophicSpectra(MSEBoxModel *bm, double **tl, int id);
-void    DietIndices(MSEBoxModel *bm);
-void    Indices(MSEBoxModel *bm, FILE *ofp);
-void    InitGlobalsAndArrays(MSEBoxModel *bm);
-
-/* Write output routines */
-void	writeAbcs(FILE *fid, MSEBoxModel *bm, int ij);
-void	writeAges(FILE *fid, MSEBoxModel *bm, int ij, int id);
-void	writeAvgtls(FILE *fid, MSEBoxModel *bm, int ij);
-void	writeBinbioms(FILE *fid, MSEBoxModel *bm, int ij);
-void	writeBinabunds(FILE *fid, MSEBoxModel *bm, int ij);
-void	writeBioms(FILE *fid, MSEBoxModel *bm, int ij, int id);
-void	writeCatchs(FILE *fid, MSEBoxModel *bm, int ij, int id);
-void	writeCvts(FILE *fid, MSEBoxModel *bm, int ij);
-void	WriteDietOut(MSEBoxModel *bm, int ij);
-void	writeDiscards(FILE *fid, MSEBoxModel *bm, int ij);
-void	writeDivs(FILE *fid, MSEBoxModel *bm, int ij);
-void	writeEats(FILE *fid, MSEBoxModel *bm, int ij, int id);
-void	writeFledges(FILE *fid, MSEBoxModel *bm, int ij);
-void	writeHabs(FILE *fid, MSEBoxModel *bm, int ij);
-void	WriteIndexOut(MSEBoxModel *bm, int ij);
-void	writeinDiets(FILE *fid, MSEBoxModel *bm, int ij, double **indiet);
-void	writeIndivids(FILE *fid, MSEBoxModel *bm, int ij, int id);
-void    writeMaxLs(FILE *fid, MSEBoxModel *bm, int ij);
-void	writeMonbets(FILE *fid, MSEBoxModel *bm, int ij);
-void    writeMorts(FILE *fid, MSEBoxModel *bm, int ij);
-void	writeNetwkInfos(FILE *fid, MSEBoxModel *bm, int ij);
-void	writeNppbs(FILE *fid, MSEBoxModel *bm, int ij);
-void	writePds(FILE *fid, MSEBoxModel *bm, int ij);
-void	writePhyss(FILE *fid, MSEBoxModel *bm, int ij, int id);
-void	writePbrs(FILE *fid, MSEBoxModel *bm, int ij);
-void	writePopFracts(FILE *fid, MSEBoxModel *bm, int ij);
-void	writeProds(FILE *fid, MSEBoxModel *bm, int ij, int id);
-void	writeoffDiets(FILE *fid, MSEBoxModel *bm, int ij, double **offdiet);
-void	writeOis(FILE *fid, MSEBoxModel *bm, int ij);
-void	writeSois(FILE *fid, MSEBoxModel *bm, int ij);
-void    writeStockEP(FILE *fid, MSEBoxModel *bm, int ij, int id);
-void    writeStockF(FILE *fid, MSEBoxModel *bm, int ij, int id);
-void    writeStockNums(FILE *fid, MSEBoxModel *bm, int ij, int id);
-void    writeStockSize(FILE *fid, MSEBoxModel *bm, int ij, int id);
-void	writeTLs(FILE *fid, MSEBoxModel *bm, int ij, double **tl);
-void    writeTrophSpec(FILE *fid, MSEBoxModel *bm, int ij);
-void    writeTotBioms(FILE *fid, MSEBoxModel *bm, int ij);
-
-/* Output files */
-FILE * initAbcFile(MSEBoxModel *bm);
-FILE * initAgeFile(MSEBoxModel *bm);
-FILE * initAvgtlFile(MSEBoxModel *bm);
-FILE * initBinbiomFile(MSEBoxModel *bm);
-FILE * initBinabundFile(MSEBoxModel *bm);
-FILE * initBiomFile(MSEBoxModel *bm);
-FILE * initCatchFile(MSEBoxModel *bm);
-FILE * initCvtFile(MSEBoxModel *bm);
-FILE * initDiscardFile(MSEBoxModel *bm);
-FILE * initDivFile(MSEBoxModel *bm);
-FILE * initEatFile(MSEBoxModel *bm);
-FILE * initFledgeFile(MSEBoxModel *bm);
-FILE * initHabFile(MSEBoxModel *bm);
-FILE * initinDietFile(MSEBoxModel *bm);
-FILE * initIndividFile(MSEBoxModel *bm);
-FILE * initMaxLFile(MSEBoxModel *bm);
-FILE * initMortFile(MSEBoxModel *bm);
-FILE * initMonbetFile(MSEBoxModel *bm);
-FILE * initNetwkFile(MSEBoxModel *bm);
-FILE * initNppbFile(MSEBoxModel *bm);
-FILE * initPbrFile(MSEBoxModel *bm);
-FILE * initPdFile(MSEBoxModel *bm);
-FILE * initPhysFile(MSEBoxModel *bm);
-FILE * initPopFractFile(MSEBoxModel *bm);
-FILE * initProdFile(MSEBoxModel *bm);
-FILE * initoffDietFile(MSEBoxModel *bm);
-FILE * initOiFile(MSEBoxModel *bm);
-FILE * initSoiFile(MSEBoxModel *bm);
-FILE * initStockNumFile(MSEBoxModel *bm);
-FILE * initStockEPFile(MSEBoxModel *bm);
-FILE * initStockSzFile(MSEBoxModel *bm);
-FILE * initStockFFile(MSEBoxModel *bm);
-FILE * initTLFile(MSEBoxModel *bm);
-FILE * initTotBiomFile(MSEBoxModel *bm);
-FILE * initTrophSpectraFile(MSEBoxModel *bm);
+void Calc_ABC(MSEBoxModel *bm, int z, int id);
+void Calc_Avgtl(MSEBoxModel *bm, double ***tl, int id, FILE *ofp);
+void Calc_CV(MSEBoxModel *bm, int z);
+void Calculate_Phys_SD(MSEBoxModel *bm, int z);
+void Calc_Discards(MSEBoxModel *bm, int z, int id);
+void Calc_Div(MSEBoxModel *bm, FILE *ofp);
+void Calc_Hab_Complx(MSEBoxModel *bm, int z, int id);
+void Calc_Max_Size(MSEBoxModel *bm, int z, int id);
+void Calc_Monbet(MSEBoxModel *bm, int z, int id);
+void Calc_Network_Info(MSEBoxModel *bm, int z, int id);
+void Calc_Nppb(MSEBoxModel *bm, int z, int id);
+void Calc_PBR(MSEBoxModel *bm, int z, int id, FILE *ofp);
+void Calc_PD_Ratio(MSEBoxModel *bm, int z, int id);
+void Calc_OI(MSEBoxModel *bm, double ***tl, double ****indiet, double ****offdiet, double ****totdiet);
+void Calc_Reprod_Success(MSEBoxModel *bm, int z, int id, FILE *ofp);
+void Calc_Size_Mature_And_Condn(MSEBoxModel *bm, int z, int id, FILE *ofp);
+void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id);
+void Calc_SOI(MSEBoxModel *bm, int z, int id, FILE *ofp);
+void Calc_Total_PP(MSEBoxModel *bm, int z);
+void Calc_Trophic_Spectra(MSEBoxModel *bm, double ***tl, int id);
+void Diet_Indices(MSEBoxModel *bm);
+void Indices(MSEBoxModel *bm, FILE *ofp);
+void Init_Globals_And_Arrays(MSEBoxModel *bm);
 
 /* Attribute calculations and write out routines */
-void	AtrributeValues(MSEBoxModel *bm, FILE *ofp);
-void	CharismaticAttributes(MSEBoxModel *bm, FILE *ofp);
-void	FishAttributes(MSEBoxModel *bm, FILE *ofp);
-void	FisheriesAttributes(MSEBoxModel *bm, FILE *ofp);
-void	InitAttribArray(MSEBoxModel *bm, FILE *ofp);
-void	InvertebrateAttributes(MSEBoxModel *bm);
-void	RealStomachs(MSEBoxModel *bm, FILE *ofp);
-void    TrueDietIndices(MSEBoxModel *bm);
-void	TrueValues(MSEBoxModel *bm, FILE *ofp);
-void	WriteAttributes(MSEBoxModel *bm, int ij);
-void	WriteTrueDietOut(MSEBoxModel *bm, int ij);
+void Calculate_Attribute_Values(MSEBoxModel *bm, FILE *ofp);
+void Init_Attribute_Array(MSEBoxModel *bm, FILE *ofp, int id);
 
-/* Attribute files */
-FILE * initAFile(MSEBoxModel *bm);
-FILE * initAtlFile(MSEBoxModel *bm);
-FILE * initBFile(MSEBoxModel *bm);
-FILE * initBbFile(MSEBoxModel *bm);
-FILE * initBaFile(MSEBoxModel *bm);
-FILE * initCFile(MSEBoxModel *bm);
-FILE * initDFile(MSEBoxModel *bm);
-FILE * initEFile(MSEBoxModel *bm);
-FILE * initIFile(MSEBoxModel *bm);
-FILE * initinDFile(MSEBoxModel *bm);
-FILE * initNetFile(MSEBoxModel *bm);
-FILE * initOFile(MSEBoxModel *bm);
-FILE * initoffDFile(MSEBoxModel *bm);
-FILE * initPhFile(MSEBoxModel *bm);
-FILE * initPopFile(MSEBoxModel *bm);
-FILE * initPFile(MSEBoxModel *bm);
-FILE * initRtFile(MSEBoxModel *bm);
-FILE * initSoFile(MSEBoxModel *bm);
-FILE * initStEPFile(MSEBoxModel *bm);
-FILE * initStFFile(MSEBoxModel *bm);
-FILE * initStNumsFile(MSEBoxModel *bm);
-FILE * initStSzFile(MSEBoxModel *bm);
-FILE * initTFile(MSEBoxModel *bm);
-FILE * initTLSFile(MSEBoxModel *bm);
-FILE * initRandFile(MSEBoxModel *bm);
+void Calculate_Real_Stomachs(MSEBoxModel *bm, FILE *ofp);
+void Calculate_True_Diet_Indices(MSEBoxModel *bm);
+
+/* File IO routines */
+void Write_Attributes(MSEBoxModel *bm, int ij);
+void Write_True_Diet_Out(MSEBoxModel *bm, int ij);
+
+void Open_Attribute_Files(MSEBoxModel *bm);
+void Open_Index_Files(MSEBoxModel *bm);
+
+void Close_Attribute_Files(MSEBoxModel *bm);
+void Close_Index_Files(MSEBoxModel *bm);
+void Write_Index_Out(MSEBoxModel *bm, int ij);
 
 /* Numerical matrix solution and minimisation routines */
-double  amotry(double **p, double *y, double *psum, int ndim, int funkflag, int ihi, int *nfunk,
-			 double fac, int nchrt, int YrMax, double prm_sp, int sp, FILE *ofp);
-void    Amoeba(int assessing, int sp, double dayt, char* speciesname, double **p, double *y, int ndim,
-			double ftol, int itmax, int funkflag, int nchrt, int YrMax, double prm_sp,
-			int *nfunk, int *ilow, FILE *ofp);
-void    AmoebaL(double **p, double *y, int ndim, double ftol, int itmax, int funkflag, int nchrt,
-			 int YrMax, double prm_sp, int sp, int *nfunk, int *ilow, FILE *ofp);
-void    Lubacksub(double **a, int n, int *indx, double b[]);
-void    Ludecomp(double **a, int n, int *indx, double *d);
+void AmoebaL(MSEBoxModel *bm, double **p, double *y, int ndim, double ftol, int itmax, int funkflag, int nchrt, int YrMax, double prm_sp, int sp, int *nfunk, int *ilow,
+		FILE *ofp, double *xpar);
 
 /* Assessment routines */
-double funk(int funkflag, int sp, int nchrt, int ndim, int YrMax, double prm_sp, double *X, FILE *ofp);
-
-void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp,
-						   double top_pcnt, double bot_pcnt, FILE *ofp);
 void Classical_Assessment(MSEBoxModel *bm, FILE *ofp);
-void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp);
-void Integrated_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp,
-						   double top_pcnt, double bot_pcnt, FILE *ofp);
-void MSVPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp,
-					  double top_pcnt, double bot_pcnt, FILE *ofp);
-void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap,
-								   double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp);
-void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp,
-					double top_pcnt, double bot_pcnt, FILE *ofp);
-
-/* VPA specific routines */
-void BackCalc(int ndim, int nchrt, int YrMax, double prm_sp);
-void VPAFunkVal(int ndim, int nchrt, int YrMax, double *SS);
-void SolveBack(int Yr, int age, int ndim, double M_sp);
-void SolvePlus(int Yr, int nchrt, int ndim, double M_sp);
-
-/* Production model routines */
-void ProdCalc(int ndim, int sp, int nchrt, int YrMax, double prm_sp, FILE *ofp);
-void ProdFunkVal(int ndim, int sp, int nchrt, int YrMax, double *SS);
-
-/* Linear regression routines */
-void LinearRegression(int funkflag, int sp, double *X, int ndim, double **P, double *Y, int YrMax, int ESTQ, FILE *ofp);
-void RegressionCPUEFunkVal(int ndim, int nid, int YrMax, double *X, double *SS);
-void RegressionFunkVal(int ndim, int YrMax, double *X, double *SS);
-
-/* Percentile calculation */
-void CalcPercentile(double *EstToSort, double *SortedResults, int *SortRank, int nbs, int nchrt,
-			   int YrMax, FILE *ofp);
+void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp);
 
 /* Writing out assessment result routines and files */
-void WriteAssessOut(MSEBoxModel *bm, int ij);
-void writeAssessResults(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_Assess_Out(MSEBoxModel *bm, int ij);
 
 /* Writing out random numbers */
-void WriteRandom(MSEBoxModel *bm, int numyr, int numsamples);
-void writeRandNum(FILE *fid, MSEBoxModel *bm, int numyr, int numsamples);
+void Write_Random_Numbers(MSEBoxModel *bm, int numyr, int numsamples);
 
-FILE * initAssessFile(MSEBoxModel *bm);
 
-/* Memory handling routines */
-double	*****d_alloc5d(long n1, long n2, long n3, long n4, long n5);
-double	******d_alloc6d(long n1, long n2, long n3, long n4, long n5, long n6);
-void	d_free5d(double *****ppppp);
-void	d_free6d(double ******pppppp);
+/* Diet functions  - used in the TL caclulations.*/
+void Normalise_AvailFood(MSEBoxModel *bm, double ****availfoodArray);
+void new_Normalise_AvailFood(MSEBoxModel *bm, double **availfoodArray);
 
-/* Functions to deal with the allocation and freeing of the atAssessStructure */
-void allocateAssessStruct(MSEBoxModel *bm);
-void freeAssessStruct(MSEBoxModel *bm);
+void Calculate_Overall_Diet_Composition(MSEBoxModel *bm, double ****totDiet, double ****indiet, double ****offdiet);
+
+
+

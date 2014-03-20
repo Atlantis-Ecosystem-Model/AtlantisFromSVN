@@ -2,7 +2,7 @@
 # Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.61)
-AC_INIT(Atlantis, 1.0, bec.gorton@csiro.au)
+AC_INIT(Atlantis, 2.0, bec.gorton@csiro.au)
 
 AC_CONFIG_SRCDIR([atlantismain/include/atlantisboxmodel.h])
 AC_CONFIG_HEADER([config.h])
@@ -15,14 +15,14 @@ dnl -----------------------------------------------
 GENERIC_LIBRARY_NAME=atlantis
 
 #release versioning
-GENERIC_MAJOR_VERSION=1
+GENERIC_MAJOR_VERSION=2
 GENERIC_MINOR_VERSION=0
 GENERIC_MICRO_VERSION=0
 
 
 
 #API version (often = GENERIC_MAJOR_VERSION.GENERIC_MINOR_VERSION)
-GENERIC_API_VERSION=1.0
+GENERIC_API_VERSION=2.0
 AC_SUBST(GENERIC_API_VERSION)
 
 
@@ -69,38 +69,89 @@ CFLAGS=-g
 #           exit -1])
 
 # FIXME: Replace `main' with a function in `-lm':
-#AC_CHECK_LIB([m], [abs], [],[
-#           echo "Maths library is required for Atlantis"
-#           exit -1])
-
-#not sure why this is not working.
-# Check the csoap lib has been found:
-#AC_CHECK_LIB([csoap], [soap_ctx_new], [], [
-#           exit -1])
-#AC_CHECK_LIB(csoap,printf,[LIBS="${LIBS} -lcsoap"])
-
-# FIXME: Replace `main' with a function in `-lnanohttp':
-AC_CHECK_LIB([nanohttp], [herror_code], [], [
-           echo "nanohttp library is required for Atlantis. Install package libnanohttp-dev"
+AC_CHECK_LIB([m], [abs], [],[
+           echo "Maths library is required for Atlantis"
            exit -1])
 
+
+
+
+# FIXME: Replace `main' with a function in `-lnanohttp':
+#AC_CHECK_LIB([xml2], [xmlXPathFreeObject], [], [
+#           echo "nanohttp library is required for Atlantis. Install package libxml2-dev"
+#           exit -1])
+
+# FIXME: Replace `main' with a function in `-lnetcdf':
+AC_CHECK_LIB([netcdf], [ncopen], [],[
+           echo "NetCDF library is required for Atlantis. Install package libnetcdf-dev"
+           exit -1])
+
+# FIXME: Replace `main' with a function in `-lproj':
+AC_CHECK_LIB([proj], [pj_init], [],[
+           echo "Proj4 library is required for Atlantis. Install package proj"
+           exit -1])
 
 # FIXME: Replace `main' with a function in `-lnanohttp':
 AC_CHECK_LIB([xml2], [xmlXPathFreeObject], [], [
-           echo "nanohttp library is required for Atlantis. Install package libxml2-dev"
-           exit -1])
+       echo "nanohttp library is required for Atlantis. Install package libxml2-dev"
+       exit -1])
 
-# FIXME: Replace `main' with a function in `-lnetcdf':
-#AC_CHECK_LIB([netcdf], [ncopen], [],[
-#           echo "NetCDF library is required for Atlantis. Install package libnetcdf-dev"
-#           exit -1])
+AC_ARG_ENABLE(brokerlink,
+[  --enable-brokerlink   Turn on linkage with broker],
+[
+	case "${enableval}" in
+  		yes) brokerlink=true ;;
+  		no)  brokerlink=false ;;
+  		*) AC_MSG_ERROR(bad value ${enableval} for --enable-brokerlink) ;
+	esac
+],
+[brokerlink=false])
+AM_CONDITIONAL(BROKER_LINK_ENABLED, test x$brokerlink = xtrue)
 
-# FIXME: Replace `main' with a function in `-lproj':
-#AC_CHECK_LIB([proj], [pj_init], [],[
-#           echo "Proj4 library is required for Atlantis. Install package proj"
-#           exit -1])
+
+AC_ARG_ENABLE(link,
+[  --enable-link   Turn on linkage without broker],
+[
+	case "${enableval}" in
+  		yes) link=true ;;
+  		no)  link=false ;;
+  		*) AC_MSG_ERROR(bad value ${enableval} for --enable-link) ;
+	esac
+	
+
+           
+   #not sure why this is not working.
+	# Check the csoap lib has been found:
+	#AC_CHECK_LIB([csoap], [soap_ctx_new], [], [
+	#           exit -1])
+	AC_CHECK_LIB(csoap,printf,[LIBS="${LIBS} -lcsoap"])
+	
+	# FIXME: Replace `main' with a function in `-lnanohttp':
+	AC_CHECK_LIB([nanohttp], [herror_code], [], [
+	           echo "nanohttp library is required for Atlantis. Install package libnanohttp-dev"
+	           exit -1])
+	],[link=false])
+AM_CONDITIONAL(LINK_ENABLED, test x$link = xtrue)
 
 
+AC_ARG_ENABLE(clamlink,
+[  --enable-clamlink   Turn on linkage with CLAM],
+[case "${enableval}" in
+  yes) clamlink=true ;;
+  no)  clamlink=false ;;
+  *) AC_MSG_ERROR(bad value ${enableval} for --enable-clamlink) ;
+esac],[clamlink=false])
+AM_CONDITIONAL(CLAM_LINK_ENABLED, test x$clamlink = xtrue)
+
+
+AC_ARG_ENABLE(ss3link,
+[  --enable-ss3link   Turn on linkage with SS3],
+[case "${enableval}" in
+  yes) ss3link=true ;;
+  no)  ss3link=false ;;
+  *) AC_MSG_ERROR(bad value ${enableval} for --enable-ss3link) ;
+esac],[ss3link=false])
+AM_CONDITIONAL(SS3_LINK_ENABLED, test x$ss3link = xtrue)
 
 # Checks for header files.
 AC_HEADER_STDC
@@ -127,18 +178,24 @@ AC_TYPE_SIGNAL
 AC_FUNC_VPRINTF
 AC_CHECK_FUNCS([floor localtime_r memset pow regcomp sqrt strcasecmp strchr strdup strerror strncasecmp strstr])
 
+
 AC_CONFIG_FILES([Makefile
-                 atFileConvert/Makefile
-                 atassess/Makefile
-                 atecology/Makefile
-                 ateconomic/Makefile
-                 atlantisUtil/Makefile
-                 atlantismain/Makefile
-                 atlantismain/atlantis.pc
-                 atmanage/Makefile
-                 atphysics/Makefile
-                 atlink/Makefile
-                 atCLAMLink/Makefile
-                 sjwlib/Makefile
-                 sjwlib/libsjwlib.pc])
+             ConvertAtlantis/Makefile
+             atassess/Makefile
+             atecology/Makefile
+             ateconomic/Makefile
+             atlantisUtil/Makefile
+             atlantismain/Makefile 
+             atlantismain/atlantisDem.pc
+             atlink/Makefile
+             atbrokerlink/Makefile
+             atCLAMLink/Makefile    
+             atSS3Link/Makefile                            
+             atmanage/Makefile
+             atharvest/Makefile
+             atimplementation/Makefile
+             atphysics/Makefile
+             sjwlib/Makefile])
+
+
 AC_OUTPUT

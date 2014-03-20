@@ -33,7 +33,7 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 
-void resuspendBM(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp)
+void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogfp)
 {
     int b = 0;
 

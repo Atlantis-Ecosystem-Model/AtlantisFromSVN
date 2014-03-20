@@ -13,14 +13,23 @@
 
     Returns:        void
 
-    Revisions:      22-May-2009 Bec Gorton
+	 Revisions:      22-May-2009 Bec Gorton
 					Added the sjw_ncopen function to warp the ncopen function. This calls fopen
 					to check that the file exists before ncopen is called. The ncopen function
 					now crashes if we try to open a file that does not exist. It should just return NULL.
 
-
 					26-May-2011 Bec Gorton
 					Removed the sjw_ncopen function - its been replaced by the Util_ncopen function in the util lib.
+
+    $Id: netcdf.c 3226 2012-06-21 02:24:47Z gor171 $
+
+
+    Changes:
+
+
+    21-06-2012 Bec Gorton
+    Added functions to check the values read in from the netcdfs are not undefined.
+
 */
 
 #include <stdlib.h>
@@ -176,7 +185,8 @@ int ncvarsize(int fid, int vid)
 	break;
 
     case NC_DOUBLE:
-	size=sizeof(double);
+	//size=sizeof(double);
+    	size = sizeof(double);
 	break;
 
     case NC_NAT:
@@ -185,6 +195,63 @@ int ncvarsize(int fid, int vid)
 
     return((int)size);
 }
+
+/**
+ * Check that the data read in from the netcdf file is not the default fill value. If it is general some
+ * nice error messages and quit.
+ *
+ */
+void checkNetCDFData2D( char *functionName, char *varName, double **data, int size1, int size2){
+	int b, i;
+	for (b = 0; b < size1; b++) {
+		for (i = 0; i < size2; i++) {
+			if(data[b][i] == NC_FILL_DOUBLE){
+
+				fprintf(stderr, "\n\nERROR: %s - Undefined data for tracer %s in box %d, layer %d in your initial conditions file.\n\n",
+						functionName, varName, b, i);
+				fprintf(stderr, "Please make sure all variables in your initial conditions file either have a fill value or have defined data values\n");
+				quit("");
+			}
+		}
+	}
+}
+
+/**
+ * Check that the data read in from the netcdf file is not the default fill value. If it is general some
+ * nice error messages and quit.
+ *
+ */
+void checkNetCDFData1D(char *functionName, char *varName, double *data, int size1){
+	int b;
+	for (b = 0; b < size1; b++) {
+		if(data[b] == NC_FILL_DOUBLE){
+
+			fprintf(stderr, "\n\nERROR: %s - Undefined data for tracer %s in box %d in your initial conditions file.\n\n",
+					functionName, varName, b);
+			fprintf(stderr, "Please make sure all variables in your initial conditions file either have a fill value or have defined data values\n");
+			quit("");
+		}
+	}
+}
+
+/**
+ * Check that the data read in from the netcdf file is not the default fill value. If it is general some
+ * nice error messages and quit.
+ *
+ */
+void checkNetCDFData1DShort(char *functionName, char *varName, short *data, int size1){
+	int b;
+	for (b = 0; b < size1; b++) {
+		if(data[b] == NC_FILL_SHORT){
+
+			fprintf(stderr, "\n\nERROR: %s - Undefined data for tracer %s in box %d in your initial conditions file.\n\n",
+					functionName, varName, b);
+			fprintf(stderr, "Please make sure all variables in your initial conditions file either have a fill value or have defined data values\n");
+			quit("");
+		}
+	}
+}
+
 
 /** Reads a hyperslab of a single netcdf variable, checking that
   * the variable type matches a specified size.
@@ -204,69 +271,41 @@ void ncvarread(int fid, char *name, int size, long int *start, long int *count, 
     int n;
     nc_type datatype;
     int vid = nc_varid(fid, name);
+    int returnValue;
 
     if( (n=ncvarsize(fid,vid)) != size )
         quit("ncvarread: %s has %d bytes per value in file, code expects %d\n",n,size);
-
     nc_inq_vartype(fid,vid,&datatype);
+
     switch (datatype) {
     case NC_BYTE:
     case NC_CHAR:
-        nc_get_vara_schar(fid,vid,(size_t*)start, (size_t*)count,(signed char*)buf);
-	break;
+    	returnValue = nc_get_vara_schar(fid,vid,(size_t*)start, (size_t*)count,(signed char*)buf);
+    	break;
 
     case NC_SHORT:
-        nc_get_vara_short(fid,vid,(size_t*)start, (size_t*)count,(short*)buf);
-	break;
+    	returnValue = nc_get_vara_short(fid,vid,(size_t*)start, (size_t*)count,(short*)buf);
+    	break;
 
     case NC_INT:
-        nc_get_vara_int(fid,vid,(size_t*)start, (size_t*)count,(int*)buf);
-	break;
+    	returnValue = nc_get_vara_int(fid,vid,(size_t*)start, (size_t*)count,(int*)buf);
+    	break;
 
     case NC_FLOAT:
-        nc_get_vara_float(fid,vid,(size_t*)start, (size_t*)count,(float*)buf);
-	break;
+    	returnValue = nc_get_vara_float(fid,vid,(size_t*)start, (size_t*)count,(float*)buf);
+    	break;
 
     case NC_DOUBLE:
-        nc_get_vara_double(fid,vid,(size_t*)start, (size_t*)count,(double*)buf);
-	break;
+        //nc_get_vara_double(fid,vid,(size_t*)start, (size_t*)count,(double *)buf);
+    	returnValue = nc_get_vara_double(fid,vid,(size_t*)start, (size_t*)count,(double *)buf);
+    	break;
 
     case NC_NAT:
-	abort();
+    	abort();
+    }
+    if(returnValue != NC_NOERR){
+    	quit("error reading in netcdf data\n");
     }
 }
 
-/**
- *	\brief - Wrapper around the ncopen function to check that a file with the given filename
- *	exists before ncopen is call.
- *
- *	@returns The FILE * pointer to the opened file.
- *
- *	@param name The name of the file to open
- *	@param mode The netcdf mode to use when opening the file. See the ncopen documentation
- *	for more information.
- *
- *
- */
-//int sjw_ncopen(const char* name ,int mode){
-//	FILE *fp;
-//
-//	/**
-//	 *	Open the file to check that it exists if the mode is NC_NOWRITE.
-//	 *	The netcdf library should return an error if the file
-//	 *	does not exits but its spitting the dummy.
-//	 *
-//	 */
-//	if(mode == NC_NOWRITE){
-//		if((fp = fopen(name, "r")) == NULL)
-//			quit("sjw_ncopen: Can't open netcdf model input data file %s\n",name);
-//		fclose(fp);
-//	}
-//
-//
-//    /* Open the file */
-//    if( (fp=ncopen(name,mode)) < 0 )
-//	   quit("sjw_ncopen: Can't open netcdf model input data file %s\n",name);
-//
-//	return fp;
-//}
+

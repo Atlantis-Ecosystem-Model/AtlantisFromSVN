@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief The conversion code to take Atlantis variables to pass to EwE
 \ingroup atLink
@@ -24,10 +24,7 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atlantisboxmodel.h>
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 #include <atlink.h>
 
 /************************************************************************************
@@ -41,7 +38,7 @@ void LinkToModel(MSEBoxModel *bm)
 	/* Initialise the array if necessary */
 	if(	bm->eweLinkModule->convertPRMS.refresh == TRUE){
 		for(l=0; l<bm->eweLinkModule->convertPRMS.ingroup; l++){
-			Init2DArrayDouble(bm->eweLinkModule->ExportArray[l].values, eweLinkModule->convertPRMS.io_nrow, bm->eweLinkModule->convertPRMS.io_ncol, 0.0);
+			Util_Init_2D_Double(bm->eweLinkModule->ExportArray[l].values, eweLinkModule->convertPRMS.io_nrow, bm->eweLinkModule->convertPRMS.io_ncol, 0.0);
 		}
 	}
 
@@ -120,10 +117,10 @@ void WeightedAvg(MSEBoxModel *bm)
 			   need to know about stanzas etc in EwE
 			*/
 				if(FunctGroupArray[fgIndex].isExported == TRUE){
-					if(FunctGroupArray[fgIndex].groupType == BIOMASS){
+					if(FunctGroupArray[fgIndex].groupAgeType == BIOMASS){
 						switch(FunctGroupArray[fgIndex].exportType){
 							case TYPE_BIOMASS:  /* Create biomass array */
-								for(cohort=0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
+								for(cohort=0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++){
 
 									bid = FunctGroupArray[fgIndex].totNTracers[cohort];
 									for(b=0; b<bm->nbox; b++){
@@ -135,17 +132,17 @@ void WeightedAvg(MSEBoxModel *bm)
 												/* Multiply by area in this case as want to have amounts in tonnes
 												   and then divide by area of EwE grid cell later on to get t/km2
 											     */
-												if(FunctGroupArray[fgIndex].habitat_type == EPIFAUNA){
+												if(FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
 													bm->eweLinkModule->ExportArray[layer].values[row][col] += bm->boxes[b].epi[bid] * area * mg_2_tonne;
 													bm->eweLinkModule->ExportArray[layer].dataType = TYPE_BIOMASS;
 												} else {
-													if(FunctGroupArray[fgIndex].habitat_type == WC){
+													if(FunctGroupArray[fgIndex].habitatType == WC){
 														for(k=0; k<bm->boxes[b].nz; k++){
 															bm->eweLinkModule->ExportArray[layer].values[row][col] += bm->boxes[b].tr[k][bid] * area * mg_2_tonne * bm->boxes[b].dz[k];
 															bm->eweLinkModule->ExportArray[layer].dataType = TYPE_BIOMASS;
 														}
 													}
-													if(FunctGroupArray[fgIndex].habitat_type == SED){
+													if(FunctGroupArray[fgIndex].habitatType == SED){
 														for(k=0; k<bm->boxes[b].sm.nz; k++){
 															bm->eweLinkModule->ExportArray[layer].values[row][col] += bm->boxes[b].sm.tr[k][bid] * area * mg_2_tonne * bm->boxes[b].sm.dz[k];
 															bm->eweLinkModule->ExportArray[layer].dataType = TYPE_BIOMASS;
@@ -159,7 +156,7 @@ void WeightedAvg(MSEBoxModel *bm)
 								layer++;
 								break;
 							case TYPE_PRODUCTION:  /* Create production array - actually P/B */
-								for(cohort=0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
+								for(cohort=0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++){
 									bid = FunctGroupArray[fgIndex].totNTracers[cohort];
 									pid = FunctGroupArray[fgIndex].prodnTracers[cohort];
 
@@ -173,17 +170,17 @@ void WeightedAvg(MSEBoxModel *bm)
 												   from Atlantis cell to EwE cell based on relative overlap
 												   of the cells
 											     */
-												if(FunctGroupArray[fgIndex].habitat_type == EPIFAUNA){
+												if(FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
 													bm->eweLinkModule->ExportArray[layer].values[row][col] += area * s_2_yr * (bm->boxes[b].epi[pid] / (bm->boxes[b].epi[bid] + small_num));
 													bm->eweLinkModule->ExportArray[layer].dataType = TYPE_PRODUCTION;
 												} else {
-													if(FunctGroupArray[fgIndex].habitat_type == WC){
+													if(FunctGroupArray[fgIndex].habitatType == WC){
 														for(k=0; k<bm->boxes[b].nz; k++){
 															bm->eweLinkModule->ExportArray[layer].values[row][col] += area * s_2_yr * (bm->boxes[b].tr[k][pid] / (bm->boxes[b].tr[k][bid] + small_num));
 															bm->eweLinkModule->ExportArray[layer].dataType = TYPE_PRODUCTION;
 														}
 													}
-													if(FunctGroupArray[fgIndex].habitat_type == SED){
+													if(FunctGroupArray[fgIndex].habitatType == SED){
 														for(k=0; k<bm->boxes[b].sm.nz; k++){
 															bm->eweLinkModule->ExportArray[layer].values[row][col] += area * s_2_yr * (bm->boxes[b].sm.tr[k][pid] / (bm->boxes[b].tr[k][bid] + small_num));
 															bm->eweLinkModule->ExportArray[layer].dataType = TYPE_PRODUCTION;
@@ -212,7 +209,7 @@ void WeightedAvg(MSEBoxModel *bm)
 			for(fgIndex = 0; fgIndex < bm->K_num_physiochem; fgIndex++){
 			/* For physical and chemical properties	*/
 				if(PhysioChemArray[fgIndex].isExported == TRUE){
-					nid = *PhysioChemArray[fgIndex].totTracers; /* Get the tracer index pointed to by the totTracers pointer */
+					nid = *PhysioChemArray[fgIndex].tracerIndex; /* Get the tracer index pointed to by the totTracers pointer */
 					switch(PhysioChemArray[fgIndex].exportType){
 						case TYPE_NUTRIENTS:  /* Create nutrient array */
 							for(b=0; b<bm->nbox; b++){

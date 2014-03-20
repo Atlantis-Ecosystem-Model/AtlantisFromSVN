@@ -43,16 +43,7 @@
 #include <string.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
-
-#include <libxml/xmlmemory.h>
-#include <libxml/parser.h>
-#include <libxml/xpathInternals.h>
-#include <libxml/xpath.h>
-#include <atXMLUtil.h>
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 #include <atCLAMLinkPrivate.h>
 #include <atCLAMLink.h>
 
@@ -136,7 +127,8 @@ int Get_Strategy_Index(int scenarioIndex, char *name) {
 	}
 	return -1;
 }
-static int Read_Lever_List(MSEBoxModel *bm, int scenarioID, xmlNodePtr strategyNode, int strategyID) {
+
+static int Read_Lever_List(MSEBoxModel *bm, char *fileName, int scenarioID, xmlNodePtr strategyNode, int strategyID) {
 
 	xmlNodePtr LeverListNode;
 	xmlNodePtr leverNode;
@@ -145,11 +137,11 @@ static int Read_Lever_List(MSEBoxModel *bm, int scenarioID, xmlNodePtr strategyN
 	char cohortStr[50];
 
 	/* Strategy Levers */
-	LeverListNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, strategyNode, "LeverList");
+	LeverListNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, strategyNode, "LeverList");
 	if (LeverListNode == NULL)
 		quit("Read_CLAM_Link_Params: LeverList attribute group not found.\n");
 
-	leverList = getAtlantisXMLNodeList(ATLANTIS_ATTRIBUTE_SUB_GROUP, LeverListNode, "Lever");
+	leverList = Util_XML_Get_Node_List(ATLANTIS_ATTRIBUTE_SUB_GROUP, LeverListNode, "Lever");
 
 	if (leverList && leverList->nodesetval->nodeNr > 0) {
 		numLevers = leverList->nodesetval->nodeNr;
@@ -162,7 +154,7 @@ static int Read_Lever_List(MSEBoxModel *bm, int scenarioID, xmlNodePtr strategyN
 
 			leverNode = leverList->nodesetval->nodeTab[leverID];
 
-			readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, leverNode, "LeverName",
+			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, leverNode, "LeverName",
 					CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].leverName);
 			CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].leverType = (CLAMLevers) Get_Lever_Type(
 					CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].leverName);
@@ -170,48 +162,48 @@ static int Read_Lever_List(MSEBoxModel *bm, int scenarioID, xmlNodePtr strategyN
 			printf("lever.leverType  = %d\n", CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].leverType);
 
 			/* read in the attributes that are common to all lever types*/
-			readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, no_checking, "Start",
+			Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, no_checking, "Start",
 					&CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].start);
-			readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, no_checking, "Period",
+			Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, no_checking, "Period",
 					&CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].period);
-			readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, no_checking, "Mult",
+			Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, no_checking, "Mult",
 					&CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].mult);
 
 			/* Now read in the attributes that are unique to the lever type */
 			switch (CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].leverType) {
 			case PSS_CHANGE:
-				readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, leverNode, "TargetName",
+				Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, leverNode, "TargetName",
 						CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].targetName);
 
-				readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, integer_check, "Location",
+				Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, integer_check, "Location",
 						&CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].location);
 				break;
 			case HABITAT_CHANGE:
-				readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, leverNode, "TargetName",
+				Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, leverNode, "TargetName",
 						CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].targetName);
 
 				/* Read in the box information */
-				readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, integer_check, "Location",
+				Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, integer_check, "Location",
 						&CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].location);
 				break;
 			case LINEAR_MORT_CHANGE:
 
 				/* Read in the box information */
-				readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, integer_check, "Location",
+				Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, integer_check, "Location",
 						&CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].location);
 
-				readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, leverNode, "TargetName",
+				Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, leverNode, "TargetName",
 						CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].targetName);
 
 				/* Now set the groupCode value */
-				CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].groupCode = getFunctionalGroupIndex(bm,
+				CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].groupCode = Util_Get_FG_Index(bm,
 						CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].targetName);
 
 				if (CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].groupCode == -1)
 					quit("Read_Lever_List - Reading in the CLAM-Atlantis input file. SpeciesName '%s' is not recognised\n",
 							CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].targetName);
 				/* Read in the cohort information */
-				readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, leverNode, "Cohort", cohortStr);
+				Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, leverNode, "Cohort", cohortStr);
 				if (strcmp(cohortStr, "Adult") == 0)
 					CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].cohort = adult_id;
 				else if (strcmp(cohortStr, "Juv") == 0)
@@ -221,11 +213,11 @@ static int Read_Lever_List(MSEBoxModel *bm, int scenarioID, xmlNodePtr strategyN
 
 				break;
 			case Q_CHANGE:
-				readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, leverNode, "TargetName",
+				Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, leverNode, "TargetName",
 						CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].targetName);
 
 				/* Now set the groupCode value */
-				CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].groupCode = getSpeciesIndex(bm,
+				CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].groupCode = Util_Get_FG_Index(bm,
 						CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyLevers[leverID].targetName);
 
 				break;
@@ -235,6 +227,105 @@ static int Read_Lever_List(MSEBoxModel *bm, int scenarioID, xmlNodePtr strategyN
 	xmlXPathFreeObject(leverList);
 	return TRUE;
 }
+//
+//static int Read_Lever_List(MSEBoxModel *bm, char *fileName, int scenarioID, xmlNodePtr strategyNode, int strategyID) {
+//
+//	xmlNodePtr LeverListNode;
+//	xmlNodePtr leverNode;
+//	xmlXPathObjectPtr leverList;
+//	int numLevers, leverID;
+//	char cohortStr[50];
+//
+//	/* Strategy Levers */
+//	LeverListNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, strategyNode, "LeverList");
+//	if (LeverListNode == NULL)
+//		quit("Read_CLAM_Link_Params: LeverList attribute group not found in input file %s.\n", fileName);
+//
+//	leverList = Util_XML_Get_Node_List(ATLANTIS_ATTRIBUTE_SUB_GROUP, LeverListNode, "Lever");
+//
+//	if (leverList && leverList->nodesetval->nodeNr > 0) {
+//		numLevers = leverList->nodesetval->nodeNr;
+//
+//		printf("numLevers = %d\n", numLevers);
+//		CLAMScenarioOptions[scenarioID].strategies[strategyID].numLevers = numLevers;
+//
+//		/* read in the information about each scenario */
+//		for (leverID = 0; leverID < numLevers; leverID++) {
+//
+//			leverNode = leverList->nodesetval->nodeTab[leverID];
+//
+//			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, leverNode, "LeverName", CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].leverName);
+//			CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].leverType = (CLAMLevers)Get_Lever_Type(
+//					CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].leverName);
+//
+//			printf("lever.leverType  = %d\n", CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].leverType);
+//
+//			/* read in the attributes that are common to all lever types*/
+//			Util_XML_Get_Value_Double(fileName,ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, no_checking, "Start",
+//					&CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].start);
+//			Util_XML_Get_Value_Double(fileName,ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, no_checking, "Period",
+//					&CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].period);
+//			Util_XML_Get_Value_Double(fileName,ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, no_checking, "Mult",
+//					&CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].mult);
+//
+//			/* Now read in the attributes that are unique to the lever type */
+//			switch (CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].leverType) {
+//			case PSS_CHANGE:
+//				Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, leverNode, "TargetName",
+//						CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].targetName);
+//
+//				Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, integer_check, "Location",
+//						&CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].location);
+//				break;
+//			case HABITAT_CHANGE:
+//				Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, leverNode, "TargetName",
+//						CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].targetName);
+//
+//				/* Read in the box information */
+//				Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, integer_check, "Location",
+//						&CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].location);
+//				break;
+//			case LINEAR_MORT_CHANGE:
+//
+//				/* Read in the box information */
+//				Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, leverNode, integer_check, "Location",
+//						&CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].location);
+//
+//				Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, leverNode, "TargetName",
+//						CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].targetName);
+//
+//				/* Now set the groupCode value */
+//				CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].groupCode = Util_Get_FG_Index(bm,
+//						CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].targetName);
+//
+//				if(CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].groupCode == -1)
+//					quit("Read_Lever_List - Reading in the CLAM-Atlantis input file. SpeciesName '%s' is not recognised\n",
+//							CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].targetName);
+//				/* Read in the cohort information */
+//				Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, leverNode, "Cohort", cohortStr);
+//				if (strcmp(cohortStr, "Adult") == 0)
+//					CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].cohort = adult_id;
+//				else if (strcmp(cohortStr, "Juv") == 0)
+//					CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].cohort = juv_id;
+//				else
+//					quit("Read_Lever_List - Cohort string %s is not recognised. Should be either 'Adult' or 'Juv'\n", cohortStr);
+//
+//				break;
+//			case Q_CHANGE:
+//				Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, leverNode, "TargetName",
+//						CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].targetName);
+//
+//				/* Now set the groupCode value */
+//				CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].groupCode = Util_Get_FG_Index(bm,
+//						CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].targetName);
+//
+//				break;
+//			}
+//		}
+//	}
+//	xmlXPathFreeObject(leverList);
+//	return TRUE;
+//}
 /**
  *  /brief Initialise the CLAM and Atlantis linking module.
  *
@@ -259,7 +350,8 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 	/* Force this for now - will want it to be an input param eventually */
 	considerAllIndicators = TRUE;
 
-	printf("Read_CLAM_Link_Params\n");
+	if (verbose)
+		printf("Read_CLAM_Link_Params\n");
 
 	inputDoc = xmlReadFile(fileName, NULL, 0);
 	if (inputDoc == NULL) {
@@ -267,34 +359,34 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 	}
 
 	/* Read in the setup params */
-	SetupGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, inputDoc->children, "Setup");
+	SetupGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_GROUP, inputDoc->children, "Setup");
 	if (SetupGroupNode == NULL)
-		quit("Read_CLAM_Link_Params: SetupGroupNode attribute group not found.\n");
+		quit("Read_CLAM_Link_Params: SetupGroupNode attribute group not found in input file %s.\n", fileName);
 
-	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "outputFolderName", outputFolderPath);
-	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "outputFileName", outputFileName);
-	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "inputFileName", inputFileName);
-	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "iniFileName", iniFileName);
-	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "startedFileName", startedFileName);
-	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "errorFileName", errorFileName);
-	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "finishedFileName", finishedFileName);
+	Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "outputFolderName", outputFolderPath);
+	Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "outputFileName", outputFileName);
+	Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "inputFileName", inputFileName);
+	Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "iniFileName", iniFileName);
+	Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "startedFileName", startedFileName);
+	Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "errorFileName", errorFileName);
+	Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "finishedFileName", finishedFileName);
 
-	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "pathToICMSBuilder", pathToICMSBuilder);
-	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "ICMSProject", ICMSProject);
-	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "ICMSDLL", ICMSDLL);
+	Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "pathToICMSBuilder", pathToICMSBuilder);
+	Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "ICMSProject", ICMSProject);
+	Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "ICMSDLL", ICMSDLL);
 
-	readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, SetupGroupNode, no_checking, "startDay", &CLAMStartDay);
-	readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, SetupGroupNode, no_checking, "freq", &CLAMFreq);
-	readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, SetupGroupNode, no_checking, "ManagerType", (int *) &CLAMManagerType);
+	Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, SetupGroupNode, no_checking, "startDay", &CLAMStartDay);
+	Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, SetupGroupNode, no_checking, "freq", &CLAMFreq);
+	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, SetupGroupNode, no_checking, "ManagerType", (int *) &CLAMManagerType);
 
 	/* Read in the strategy information */
 
 	/* Read in each of the scenarios */
-	ScenarioListNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, inputDoc->children, "ScenarioList");
+	ScenarioListNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_GROUP, inputDoc->children, "ScenarioList");
 	if (ScenarioListNode == NULL)
-		quit("Read_CLAM_Link_Params: ScenarioListNode attribute group not found.\n");
+		quit("Read_CLAM_Link_Params: ScenarioListNode attribute group not found in input file %s.\n", fileName);
 
-	scenarioList = getAtlantisXMLNodeList(ATLANTIS_ATTRIBUTE_SUB_GROUP, ScenarioListNode, "Scenario");
+	scenarioList = Util_XML_Get_Node_List(ATLANTIS_ATTRIBUTE_SUB_GROUP, ScenarioListNode, "Scenario");
 
 	if (scenarioList && scenarioList->nodesetval->nodeNr > 0) {
 		if (bm->debug == clam_debug)
@@ -310,7 +402,7 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 
 			scenarioNode = scenarioList->nodesetval->nodeTab[scenarioID];
 
-			readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, scenarioNode, "ScenarioName", CLAMScenarioOptions[scenarioID].scenarioOptionName);
+			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, scenarioNode, "ScenarioName", CLAMScenarioOptions[scenarioID].scenarioOptionName);
 
 			/* Check that this scenario is recognised */
 			CLAMScenarioOptions[scenarioID].clamScenarioIndex = Get_Scenario_Index(CLAMScenarioOptions[scenarioID].scenarioOptionName);
@@ -318,14 +410,15 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 			if (CLAMScenarioOptions[scenarioID].clamScenarioIndex < 0) {
 				quit("Read_CLAM_Link_Params: Scenario %s is not recognised\n", CLAMScenarioOptions[scenarioID].scenarioOptionName);
 			}
-			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, scenarioNode, integer_check, "maxOptionValue", &CLAMScenarioOptions[scenarioID].maxOptionValue);
+			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, scenarioNode, integer_check, "maxOptionValue",
+					&CLAMScenarioOptions[scenarioID].maxOptionValue);
 
 			/* Read in each of the strategies associated with this scenario */
-			StrategyListNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, scenarioNode, "StrategyList");
+			StrategyListNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, scenarioNode, "StrategyList");
 			if (StrategyListNode == NULL)
-				quit("Read_CLAM_Link_Params: StrategyListNode attribute group not found.\n");
+				quit("Read_CLAM_Link_Params: StrategyListNode attribute group not found in input file %s.\n", fileName);
 
-			strategyList = getAtlantisXMLNodeList(ATLANTIS_ATTRIBUTE_SUB_GROUP, StrategyListNode, "Strategy");
+			strategyList = Util_XML_Get_Node_List(ATLANTIS_ATTRIBUTE_SUB_GROUP, StrategyListNode, "Strategy");
 
 			if (strategyList && strategyList->nodesetval->nodeNr > 0) {
 				numStrategyOptions = strategyList->nodesetval->nodeNr;
@@ -335,9 +428,10 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 
 					strategyNode = strategyList->nodesetval->nodeTab[index];
 
-					readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, strategyNode, "StrategyName", strategyName);
+					Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, strategyNode, "StrategyName", strategyName);
 
-					CLAMScenarioOptions[scenarioID].strategies[index].CLAMStrategyID = Get_Strategy_Index(CLAMScenarioOptions[scenarioID].clamScenarioIndex, strategyName);
+					CLAMScenarioOptions[scenarioID].strategies[index].CLAMStrategyID = Get_Strategy_Index(CLAMScenarioOptions[scenarioID].clamScenarioIndex,
+							strategyName);
 
 					/* Get the strategy index from the list */
 					if (CLAMScenarioOptions[scenarioID].strategies[index].CLAMStrategyID < 0) {
@@ -347,29 +441,31 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 					strcpy(CLAMScenarioOptions[scenarioID].strategies[index].strategyName, strategyName);
 
 					/* Read in the enable value */
-					readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, strategyNode, integer_check, "IsEnabled", &CLAMScenarioOptions[scenarioID].strategies[index].isEnabled);
+					Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, strategyNode, integer_check, "IsEnabled",
+							&CLAMScenarioOptions[scenarioID].strategies[index].isEnabled);
+					printf("CLAMScenarioOptions[scenarioID].strategies[index].isEnabled = %d\n", CLAMScenarioOptions[scenarioID].strategies[index].isEnabled);
 
 					/* readin the lock out period - user will have specified in days but we want seconds */
-					readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, strategyNode, integer_check, "StrategyLockoutPeriod", &numDays);
+					Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, strategyNode, integer_check, "StrategyLockoutPeriod", &numDays);
 					CLAMScenarioOptions[scenarioID].strategies[index].lockoutPeriod = numDays * 24 * 60 * 60;
 
-					readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, strategyNode, proportion_check, "StrategyCost",
+					Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, strategyNode, proportion_check, "StrategyCost",
 							&CLAMScenarioOptions[scenarioID].strategies[index].strategyCost);
 
 					printf("StrategyName = %s\n", CLAMScenarioOptions[scenarioID].strategies[index].strategyName);
 					/* Strategy Levers */
-					Read_Lever_List(bm, scenarioID, strategyNode, index);
+					Read_Lever_List(bm, fileName, scenarioID, strategyNode, index);
 				}
 			}
 		}
 	}
 
 	/* Read in each of the indicators */
-	IndicatorListNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, inputDoc->children, "IndicatorList");
+	IndicatorListNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_GROUP, inputDoc->children, "IndicatorList");
 	if (IndicatorListNode == NULL)
-		quit("IndicatorList: IndicatorList attribute group not found.\n");
+		quit("IndicatorList: IndicatorList attribute group not found in input file %s.\n", fileName);
 
-	indicatorList = getAtlantisXMLNodeList(ATLANTIS_ATTRIBUTE_SUB_GROUP, IndicatorListNode, "Indicator");
+	indicatorList = Util_XML_Get_Node_List(ATLANTIS_ATTRIBUTE_SUB_GROUP, IndicatorListNode, "Indicator");
 
 	printf("indicatorList->nodesetval->nodeNr = %d\n", indicatorList->nodesetval->nodeNr);
 	if (indicatorList && indicatorList->nodesetval->nodeNr > 0) {
@@ -393,12 +489,13 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 			indicatorNode = indicatorList->nodesetval->nodeTab[indicatorID];
 
 			/* get the min and max values */
-			readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, indicatorNode, "CLAMOutputName", indicators[indicatorID].CLAMOutputName);
+			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, indicatorNode, "CLAMOutputName", indicators[indicatorID].CLAMOutputName);
 
-			readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "MinValue", &indicators[indicatorID].minValue);
-			readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "MaxValue", &indicators[indicatorID].maxValue);
-			readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "IdealValue", &indicators[indicatorID].idealValue);
-			readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "IndicatorWeighting", &indicators[indicatorID].indicatorWeighting);
+			Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "MinValue", &indicators[indicatorID].minValue);
+			Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "MaxValue", &indicators[indicatorID].maxValue);
+			Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "IdealValue", &indicators[indicatorID].idealValue);
+			Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "IndicatorWeighting",
+					&indicators[indicatorID].indicatorWeighting);
 
 			/* Link this CLAMoutputName to the values in the CLAMOutputOptions values */
 			indicators[indicatorID].CLAMOutputIndex = Get_CLAM_OutputID(indicators[indicatorID].CLAMOutputName);
@@ -406,9 +503,10 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 			if(indicators[indicatorID].CLAMOutputIndex < 0){
 				quit("Read_CLAM_Link_Params: The CLAMOutputName %s is not yet supported. We may need to add support to the assessment module to support this.\n", indicators[indicatorID].CLAMOutputName);
 			}
+
 			fprintf(bm->logFile, "name = %s, index - %d\n", indicators[indicatorID].CLAMOutputName, indicators[indicatorID].CLAMOutputIndex);
 
-			indicatorScenarioList = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, indicatorNode, "ScenarioLinks");
+			indicatorScenarioList = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, indicatorNode, "ScenarioLinks");
 
 			if (indicatorScenarioList == NULL) {
 				quit("Read_CLAM_Link_Params: Cannot find the ScenarioLinks nodes.\n");
@@ -418,7 +516,6 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 			node = indicatorScenarioList->children;
 			indicators[indicatorID].numScenarioLinks = 0;
 
-			printf("node = %s\n", node->name);
 			/* For each child */
 			while (node != NULL) {
 
@@ -430,7 +527,7 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 
 				if (node == NULL)
 					quit("Read_CLAM_Link_Params: Error parsing the ScenarioLinks nodes. One of the nodes does not have a ScenarioName node\n");
-				scenarioName = getAtlantisNodeValueString(ATLANTIS_ATTRIBUTE, node);
+				scenarioName = Util_XML_Get_Node_Value_String(ATLANTIS_ATTRIBUTE, node);
 
 				printf("scenarioName = %s\n", scenarioName);
 				/* find the scenario index */
@@ -472,11 +569,6 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 	/* Work out the start day */
 	bm->clamDay = CLAMStartDay;
 
-	/* Check that the CLAM will run after the assessment */
-	if(bm->tassess > bm->clamDay)
-		quit("Read_CLAM_Link_Params. You need to start the assessment module before the CLAM. Check the assessment start day in your assessment input file and the start day of the CLAM.\n");
-
-	/* Now check that the CLAM will run after the assessment module in the year */
 	return TRUE;
 }
 

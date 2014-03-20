@@ -1,17 +1,17 @@
 /*********************************************************************
 
     File:           polyline.h
-    
+
     Created:        Mon Aug 24 13:53:08 EST 1992
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Include file for polyline data structures
-    
+
     Revisions:      none
 
-    $Id$
+    $Id: polyline.h 2761 2011-07-01 04:35:25Z gor171 $
 
 *********************************************************************/
 

@@ -15,7 +15,7 @@
     
     Revisions:      none
 
-    $Id$
+    $Id: warn.c 3126 2012-04-13 01:23:55Z gor171 $
 
 */
 
@@ -37,6 +37,7 @@ void warn(char *format, ...)
     vfprintf(stderr,format,args);
     va_end(args);
 }
+
 
 void quiet(char *format, ...)
 {

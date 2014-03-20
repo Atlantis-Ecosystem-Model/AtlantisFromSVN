@@ -53,266 +53,182 @@
  *				Changed the Name char array from 30 to 50 to fix issues with tracer names over writing
  *				each other.
  *
- *				14-04-3009 Bec Gorton
+ *				02/03/2009 Bec Gorton
+ *				Changed the structure of the header files in the ecology library. The atecologylib.h header
+ *				file now contains the functions that are used outside the ecology library. This header contains the
+ *				variables that are global within the ecology library. These will be moved into the atEcologyModule.
+ *
+ *				14-04-2009 Bec Gorton
  *				Removed the predayt variable.
+ *
+ *				22-04-2009 Bec Gorton
+ *				Got rid of the Name structure as it was just contained a string.
+ *
+ *				06-07-2009 Bec Gorton
+ *				Moved the paramstrings and cohortParamStrings into the atlantisUtil lib.
+ *
+ *				17-07-2009 Bec Gorton
+ *				Moved the k_pattern and k_patches variables into the harvest module.
  *
  *				01-03-2010 Bec Gorton
  *				Added function prototypes for the larval dispersion code.
- *
- *				19-06-2012 Beth Fulton
- *				Made temp_coefftA a species specific parameter not a global
  */
+
+#define TRUE		1
+#define FALSE		0
 
 #ifndef _WIN32
 	#define	UINT		unsigned int
 	#define BOOL  UINT
 #endif
 
-#include "atecologyModule.h"
-#include <sjwlib.h>
-#include <atlantisboxmodel.h>
-#include <atTracer.h>
-
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
-#include <atlantisutil.h>
-
-
 /**************************************************************************************
 Local Modelling variables
 */
-typedef struct
-{
-    char  name[50];
-}  Name;
 
-Name    *Varname;
-Name    *DiagVarname;
-char **paramStrings;
+char **Varname;
+char **DiagVarname;
 
 double   sporosity;
 double   surf_stress;   /* stress on bottom */
 double   wcLayerThick, smLayerThick;  /* depth of wc and sm layer */
 
-extern int **spMinMax, **recover_help, **starve_vert, **Inv_Spawn_Now, **Inv_Age_Now,
-	***MigrateAway, ***MigrateBack, **nSTOCK, **initDATES, **DIET_check,
-	*COVERid, *MIGRATEid, *shiftVERTON, *Spawn_Now,
-	*Age_Now, *StartDay, *StartDayOld, *EndDay, *EndDayOld, *Wrap, *WrapOld, *epiPREYid,
-	*readytospawn, *RecruitPeriod, *RecruitPeriodOld, *spPREYid, *MOVEid, *spAGE_PREYid,
-	*epiSPnid2guild, *cover2guild, *SGcohortid;
-
-extern int **InvertMOVEID;
-
-extern double	*****boxVERTpopratio, ****distribVERT_VERTICAL, ****readinpopratio,
-	****Migration, ****MigIOBox, ****MigrateIO, ****AGEnewden, ****currentden, ****newden,
-	 ***init_stock_struct_prop, ***AGE_stock_struct_prop,
-	***recVERTpopratio, ***tempINVpopratio, ***VERTinfo, ***shiftVERT, ***distribINVERT_VERTICAL,
-	***initVERTinfo, ***prop_mig, ***INVpopratio, ***num_recruits, ***num_recruits_old, ***KMIGa_i,
-	***BEDchange, ***Vchange, ***pSTOCK, **sumSTOCK, **Tchange, **roc, **spSTOCKprop,
-	**VERTfoodAnim, **VERTfoodPlant, *sizeMinMax, **stock_prop, **recSTOCK,
-	**leftden, **totden, **preyamt, **boxden, **recruit_vdistrib, **tempdistrib, **VERTfoodDead,
-	**totrecruit, **VERTembryo, **VERTembryoOld, **KDENR, **VERTabund_check, **Schange, **tot_yoy,
-	**MIGrecruit, **totprop_mig, **pHchange, *adults_spawning, *tot_SSB,
-	*recover_help_set, *BED_scale, *totroc, *totboxden, *ratioA, *IndSpawn,
-	*PREYinfo, *GRAZEinfo, *EATINGinfo, *FEEDinfo, *TotVERT, *sp_amt, *tot_new_mat;
-
-extern double ****distrib_VERTICAL;
-
-extern int   maxMortChange;
-extern int ***numMortChanges;
-
-extern double *****LinearMortChange;
-
-extern double  *Ylocal, /*Pointer to initial variables of the mixed cells */
-	*DYlocal;/*Pointer to end variables of the mixed cells */
-
-extern int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */
-extern int     *Tolflag; /* Flag vector for tolerance checking variables, 1=yes, 0=no*/
-extern int     *Bioflag; /* Flag vector for flag_id checking variables, 1=yes, 0=no*/
-extern int     *Activeflag; /* Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
-extern int     *DiagFluxflag;  /* Diagnostics - Flag vector for diagonostic tracers, 1=yes, 0=no */
-extern int     *DiagTolflag; /* Diagnostics - Flag vector for tolerance checking variables, 1=yes, 0=no*/
-extern int     *DiagBioflag; /* Diagnostics - Flag vector for flag_id checking variables, 1=yes, 0=no*/
-extern int     *DiagActiveflag; /* Diagnostics - Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
 
 
 /************************************************************************
  Modelling variables for control of processes within the model
 */
 
-double Susp_Sed, tot_model_area, yoy_cep, yoy_pwn,
+double Susp_Sed, tot_model_area,
 	DRdepth, O2depth, newO2depth, Enviro_turb, current_layer_sed, eddy_strength,
 	BioirrigEnh, BioturbEnh, Turbatn_contribs, Irrig_contribs, cell_depth,
-	H2Otemp, Bact_stim,	current_depth, area_reef, area_flat,
-	area_canyon, area_box, area_soft, current_SALT, current_PH;
+	H2Otemp, Bact_stim,	current_depth, area_reef, area_flat, LocalRugosity,
+	area_canyon, area_box, area_soft, current_SALT, current_PH, current_ARAG;
 
-int numwcvar, numepivar, numdiagvar, numfstatvar, first_year, idum, maxspage;
+int numwcvar, numepivar, numdiagvar, numfstatvar, first_year, idum;
 
 /* defining sizes for arrays for preference and fish distribution parameters*/
-int BEDchange_max_num, Tchange_max_num, Schange_max_num, Vchange_max_num, pHchange_max_num;
+int BEDchange_max_num, Tchange_max_num, Schange_max_num, PHchange_max_num, Vchange_max_num;
 /**************************************************************************
 Model  Parameters
 */
-
 double
-	KIRR_BD, KIRR_BC, KIRR_BO, KTUR_BC, KTUR_BD, KTUR_BMS, KTUR_BG, KTUR_BMD, KTUR_BML,
 	Fben_den, FDL_wc,
-	MB_wc, mL_DF_T15, KN_BB,
-	FDL_benth,
-	mS_MA_T15, mS_SG_T15,
+	MB_wc,	FDL_benth, FDL_fish, FDL_SG_roots, FDL_SG_leaves, FDL_top,
 	p_linePIN, p_netPIN, p_trawlPIN, p_mtrawlPIN, p_lineWHT, p_BBfish, p_BBben, p_PBwc, p_PBben,
-	recover_span, recover_trigger, recover_subseq, lognorm_mu, KLP_tuna, p_lineWHS,
-	lognorm_sigma, roc_wgt, ref_chl, Kthresh1, Kthresh2, KHTD, KHTI, KLP_otherfish, KLP_whale,
-	KLP_fish, KLP_shark, KLP_bird, KLP_mammal, KLP_baleen, KLP_deepfish, KUP_mesopelag,
-	KUP_fish, KUP_shark, KUP_bird, KUP_mammal, KUP_baleen, KUP_deepfish, KUP_whale, KUP_otherfish,
-	Kthreshm, mL_CEP_T15, mQ_CEP_T15, FDL_top, FDL_fish, FDL_SG_roots, FDL_SG_leaves, mL_jCEP_T15, mQ_jCEP_T15,
-	KDEP_Pelfish, KDEP_Demfish, KDEP_fishery,
-	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
+	recover_span, recover_trigger, recover_subseq, lognorm_mu, p_lineWHS,
+	lognorm_sigma, roc_wgt, ref_chl, Kthresh1, Kthresh2, KHTD, KHTI,
+	Kthreshm, r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
 	FFDDR, FDR_DL, FDON_D, FDR_DC,
 	KST_fish, KST_shark, KST_bird, KST_mammal,
 	Ktmp_fish, Ktmp_shark, Ktmp_bird, Ktmp_mammal,
 	R_0_T15, R_D_T15, Dmax, X_RS, X_ON, X_CN, X_CHLN, X_SiN, X_FeN,
-	k_w_depth, k_w_cdepth, k_w_deep, k_w_shallow, k_PN, k_DON, k_DL, k_IS, K_TUR_DEP,k_SED,
+	k_w_depth, k_w_cdepth, k_w_deep, k_w_shallow, k_PN, k_DON, k_DL, k_IS, K_TUR_DEP, k_SED,
 	K_addepth, K_conc, K_nit_T15, k_wetdry,	KI_avail, KIOP_min, KIOP_shift,
-	K_IRR, K_MAX_IRR, K_MAX_TUR, K_MIN_IRR, K_TUR, k_trans,
+	K_IRR, K_MAX_IRR, K_MAX_TUR, K_MIN_IRR, K_TUR,
 	Q10, RelTol, rec_sigma, rec_m, Flux_tol, k_migslow,
-	XPB_DL, XPB_DR, XBB_DL, XBB_DR,
-	k_PB, k_BB,
-	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad, BBdamp, BBthresh, KLP_BMS, KUP_BMS,
-	adjust_feed_CEP, KLP_CEP, KUP_CEP, KLP_ZG, KUP_ZG, KL_CEP, KU_CEP, E_CEP,
-	k_pattern, k_patches, Bmaxdepth, Bmindepth, k_roc_food,
-	q_FC_CEP, q_FC_BMD, q_FC_BFD, k_refDL, k_refDR, k_refsDL,
-	hO_BFF, KO2_BFF, KO2LIM_BFF,
-	BFF_CLEAR, KL_BFF, KU_BFF, E_BFF, EDL_BFF,
-	mL_BFF_T15, mL_PWN_T15, mQ_BFF_T15, mQ_PWN_T15, KL_PWN, KU_PWN, E_PWN, mL_jPWN_T15,  mQ_jPWN_T15, mQ_BG_T15,
-	temp_coefftB, temp_coefftC, temp_exp;
+	XPB_DL, XPB_DR, XBB_DL, XBB_DR, k_PB, k_BB,
+	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad, k_roc_food,
+	k_refDL, k_refDR, k_refsDL;
 
 
 /* Parameters after Q10 adjustments */
-double  KI_PL, KI_PS, KI_MA, KI_SG, KI_DF,
-	 r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D,
-	mL_MB;
+double  r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D;
 
 
 /* Flags and switches */
 int	flagtrecruitdistrib, flagresp, flagkdrop, flagbactstim,
 	flagchangepop, REEFchange_max_num, FLATchange_max_num,
-	SOFTchange_max_num, gen_nut_case, readin_popratio;
+	SOFTchange_max_num, readin_popratio;
 
 /* defining pointers to arrays for preference and fish distribution
 - the names given are the same as the parameter
 names in the parameter file but with an i on the end.*/
 
-extern double *Box_degradedi, *Time_Age_PWNi, *Time_Age_CEPi, *Time_Spawn_CEPi, *Time_Spawn_PWNi;
+extern double *Box_degradedi;
+
+/****************************************************************************
+Tracking values for one step per day animals that impact on multi-dt per day groups
+*/
+double RecycledNHglobal, wcFlux2global, wcFlux3global, wcFlux2aglobal, wcFlux3aglobal,
+	wcFlux4global, smFlux2global, epiFlux2global, wcFishingGlobal, epiFishingGlobal;
 
 
-/**************************************************************************
-  Function prototypes
+/**************************************************************************************
+Local Modelling variables
 */
 
-/* For setup */
-double  readValue(int localecotest, int non_reg, FILE *infile, int entry_type, char *valueName);
-int     readModelBioParameter(MSEBoxModel *bm, char *filename);
-int		trIndex(TracerInfo *tinfo, int n, char* name);
 
-void  FreeBiolParamArrays(MSEBoxModel *bm);
-void  free_ReadinPopratio(MSEBoxModel *bm, FILE *llogfp);
-void  getExtraIndex(MSEBoxModel *bm);
-void  getInvertIndex(MSEBoxModel *bm);
-void  getVertIndex(MSEBoxModel *bm);
-void  initBiology(MSEBoxModel *bm, FILE *llogfp);
-void  InitialiseArrays(MSEBoxModel *bm);
-void  InitMortEst(MSEBoxModel *bm, FILE *llogfp);
-void  Load_PopRatio(MSEBoxModel *bm, FILE *llogfp);
-void  Read_PopRatio(MSEBoxModel *bm, char *filename, FILE *llogfp);
-void  setActiveFlag(MSEBoxModel *bm, FILE *llogfp);
-void  setBiologyIDMatches(MSEBoxModel *bm);
-void  setDiagnosticIndex(MSEBoxModel* pbm, FILE *llogfp);
-void  setEpibenIndex(MSEBoxModel *pbm, FILE *llogfp);
-void  setFisheriesStatIndex(MSEBoxModel* pbm, FILE *llogfp);
-void  setTracerIndex(MSEBoxModel *pbm, FILE *llogfp);
+int **recover_help = 0, **starve_vert = 0, **nSTOCK = 0, **counted, *shiftVERTON = 0;
 
-/*  For main biology code and daily migration code */
-void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, int totaldeep, int nz, FILE *llogfp);
+double ***AGE_stock_struct_prop = 0, // Also updated in Prepare_Age_Distrib - used to store the normalised distribution of the cohort species across each stock
+	****newden, ***init_stock_struct_prop = 0, ****recVERTpopratio = 0,
+	***shiftVERT = 0, ***cysts = 0, ***initVERTinfo = 0,
+	***BEDchange = 0, ***Vchange = 0, ***pSTOCK = 0, ***totrecruit = 0,
+	**VERTabund_check = 0, **sumSTOCK = 0, **Tchange = 0, **roc = 0,
+	**spSTOCKprop = 0, **recSTOCK = 0, **tot_yoy = 0, ***VERTinfo = 0,
+	**stock_prop = 0, **totden = 0, **recruit_vdistrib = 0,
+	**tempdistrib = 0, **PHchange = 0, **Schange = 0,
+	*sizeMinMax = 0, *adults_spawning = 0, *tot_SSB = 0,
+	*recover_help_set = 0, *BED_scale = 0, **KDENR = 0,
+	***PREYinfo = 0, ***GRAZEinfo = 0, ***EATINGinfo = 0,
+	***FEEDinfo = 0, **step1distrib = 0, **CATCHEATINGinfo = 0,
+	**CATCHGRAZEinfo = 0;
 
-void  BioActive(MSEBoxModel *bm, FILE *llogfp);
-void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp);
-void  Check_For_Spawning(MSEBoxModel *bm, FILE *llogfp);
-void  Check_Gape(MSEBoxModel *bm, FILE *llogfp);
+double ****readinpopratio = 0;
 
-void  Irrig_and_Turb(MSEBoxModel *bm, double *Irrig, double *Turb);
-void  LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
-void  O2DepthProcess( MSEBoxModel *bm, Box *pBox );
+int   maxMortChange;
+int ***numMortChanges;
+double *****LinearMortChange = 0;
 
-void  SedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, double dtsz, FILE *llogfp);
-void  WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double dtsz, FILE *llogfp);
-void  EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double dtsz, FILE *llogfp);
+/**************************************************************************************
+Defining pointers to arrays for preference and fish distribution
+- the names given are the same as the parameter
+names in the parameter file but with an i on the end.
+*/
 
-void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep,
-        int nz, double tracerValue, double *dead, double *globalDead, double divideValue, double multValue);
-void setFStat(MSEBoxModel *bm, double *FstatPool, int fgIndex);
-double getAreaHab(MSEBoxModel *bm, int guild, int cohot);
+double
+	*vertTchange_multi,
+	*vertSchange_multi,
+	*vertPHchange_multi,
+	*Box_degradedi, *regIDi;
 
-/* Vertebrate prototypes */
-void  Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *availcatch, double ***SP, FILE *llogfp);
-void  Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double SN, double RN, double *vl, double *ht);
-void  Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, double *remnant, FILE *llogfp);
-void  Fish_respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, double Dens, double *respire);
-void  Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
-                               int totaldeep, int nz, FILE *llogfp);
+int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */
+int		*Tolflag;	/* Flag vector for tolerance checking variables, 1=yes, 0=no*/
+int		*Bioflag;   /* Flag vector for flag_id checking variables, 1=yes, 0=no*/
+int		*Activeflag; /* Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
+int		*DiagFluxflag;  /* Diagnostics - Flag vector for diagonostic tracers, 1=yes, 0=no */
+int		*DiagTolflag;	/* Diagnostics - Flag vector for tolerance checking variables, 1=yes, 0=no*/
+int		*DiagBioflag;   /* Diagnostics - Flag vector for flag_id checking variables, 1=yes, 0=no*/
+int		*DiagActiveflag; /* Diagnostics - Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
 
-void  Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, int nz,
-                             FILE *llogfp);
 
-void  Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double availcatch,
-							 double grazedcatch, double ***SP, FILE *llogfp);
-void  Partition_wgt(int sp, double pR_SP, double SN, double RN, double *FRC_sp, FILE *llogfp);
-void  Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp);
-void  Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, double ***SPinfo, FILE *llogfp);
-void  UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp);
-void  UpdateMdt(MSEBoxModel *bm, double dtsz, FILE *llogfp);
-void  Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, double ***SPinfo, FILE *llogfp);
-void  Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info,
-							   double cdepth, FILE *llogfp);
-void  Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens,
-					double Wgt, double *mort, double *waste, FILE *llogfp);
+int ***DIET_check;
+/*******************************************************************
+Defining keys to arrays for preference and fish distribution parameters.
+These are exactly the same as the names used in the parameter file.
+*/
 
-double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_din, double amt_si, double amt_fe,
-					double KN_sp, double KS_sp, double KF_sp);
+char
+	*pFCPIN = "pFCPIN",
+	*pFCWHT = "pFCWHT",
+	*pFCWHS = "pFCWHS",
+	*Box_degraded = "Box_degraded",
+	*regids = "regID";
 
-/* Record output prototypes */
-void  writeMort(FILE *fid, MSEBoxModel *bm);
-void  writeSpecificMort(FILE *fid, MSEBoxModel *bm);
-void  writeSpecificPredMort(FILE *fid, MSEBoxModel *bm);
-void  writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
-void  writeSSB(FILE *fid, MSEBoxModel *bm);
-void  Write_VirginBiom(MSEBoxModel *bm);
-void  writeVBioms(FILE *fid, MSEBoxModel *bm);
-void  writeVBiomsReg(FILE *fid, MSEBoxModel *bm);
-void  writeYOY(FILE *fid, MSEBoxModel *bm);
-void  Write_AgeBiomass(FILE *fid, MSEBoxModel *bm);
-void  Write_MacrophyteBiomass(FILE *fid, MSEBoxModel *bm);
-void  Write_AvgTcorr(FILE *fid, MSEBoxModel *bm);
 
-/* Output files */
-FILE * initMortEstFile(MSEBoxModel *bm);
-FILE * initSpecificMortEstFile(MSEBoxModel *bm);
-FILE * initSpecificPredMortEstFile(MSEBoxModel *bm);
-FILE * initMortPerPredEstFile(MSEBoxModel *bm);
-FILE * initVBiomFile(MSEBoxModel *bm);
-FILE * initVBiomFileReg(MSEBoxModel *bm);
-FILE * initYOYFile(MSEBoxModel *bm);
-FILE * initSSBFile(MSEBoxModel *bm);
-FILE * Init_MacrophyteBiom_File(MSEBoxModel *bm);
-FILE * Init_AgeBiom_File(MSEBoxModel *bm);
-FILE * Init_AvgTcorr_File(MSEBoxModel *bm);
+/**
+ * Indices of specific functional groups - these just make things faster - it means we don't need to go searching for
+ * particular groups.
+ */
+int pelagicBactIndex;
+int SedBactIndex;
+int LabDetIndex;
+int RefDetIndex;
+int CarrionIndex;
+int AquacultFeedIndex;
 
-void allocateEcologyStruct(MSEBoxModel *bm);
-void freeEcologyStruct(MSEBoxModel *bm);
+double ****spPreyAvail;	/** Information about prey availbility for predators. Calculated once at the start of the model and then used in Eat() */
+char **cohortParamStrings;
+char **spawnParamStrings;
 
-void InitTcorr(MSEBoxModel *bm);
-
-/* Functions related to larval dispersion */
-int Ecology_Read_Larval_Matrix(MSEBoxModel *bm);
-int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp);

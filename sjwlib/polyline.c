@@ -1,22 +1,22 @@
 /*
 
     File:           polyline.c
-    
+
     Created:        Mon Aug 24 15:33:54 EST 1992
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Library routines for points, rectangles
 		    and polylines
-    
+
     Arguments:      See each routine
 
     Returns:        ditto
-    
+
     Revisions:      none
 
-    $Id$
+    $Id: polyline.c 3369 2012-08-29 06:16:46Z gor171 $
 
 */
 
@@ -25,6 +25,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "sjwlib.h"
+#include <atlantisboxmodel.h>
+#include <atUtilLib.h>
 
 
 /** Create a new instance of a dpoint.
@@ -118,7 +120,7 @@ rect
 
 
 /** Creates a dpoint instance.
-  * 
+  *
   * @param x X coordinate.
   * @param y Y coordinate.
   * @return dpoint structure.
@@ -135,7 +137,7 @@ def_dpoint(double x, double y)
 
 
 /** Creates a rect instance.
-  * 
+  *
   * @param x1 X coordinate of bottom left corner.
   * @param y1 Y coordinate of bottom left corner.
   * @param x2 X coordinate of top right corner.
@@ -233,7 +235,7 @@ pointinpoly(dpoint p, polyline pl)
 	    p2.x = lp2->p.x - p.x;
 	    p2.y = lp2->p.y - p.y;
 	    if( p1.y == 0.0 && p2.y == 0.0 ) {
-		/* polygon segment is part of x axis - ignore it unless the 
+		/* polygon segment is part of x axis - ignore it unless the
 		 * point is within the segment
 		 */
 		if( (p1.x<=0.0 && p2.x>=0.0) ||
@@ -278,7 +280,7 @@ pointinpoly(dpoint p, polyline pl)
 	if( cnum%2 )
 	    warn("pointinpoly: Error in counting crossings\n");
 
-	/* divide by 2 to get the actual number of crossings - 
+	/* divide by 2 to get the actual number of crossings -
 	 * if odd, the point is inside
 	 */
         return( (cnum/2)%2 );
@@ -343,7 +345,7 @@ clearpolyline(polyline *pl)
     linepoint *next;
 
     if( pl == NULL || pl->np <= 0 )
-	quit("clearpolyline: NULL or empty line\n");
+    	quit("clearpolyline: NULL or empty line\n");
 
     pl->np = 0;
     pl->bound = def_rect(0.0,0.0,0.0,0.0);
@@ -401,7 +403,7 @@ printpolyline(FILE *fp, polyline *pl)
 
 	if( pl == NULL || pl->np <= 0 )
 	    return;
-	
+
 	fprintf(fp,"# %ld\n",pl->np);
 	for(ptr=pl->start; ptr != NULL; ptr = ptr->next )
 	    fprintf(fp,"%.4f %.4f\n",ptr->p.x, ptr->p.y);
@@ -423,7 +425,7 @@ resamplepolyline(polyline *pl, double res)
 
 	if( pl == NULL || pl->np <= 0 )
 	    quit("resamplepolyline: NULL polyline\n");
-	
+
 	/* make new subsampled polyline */
 	new = createpolyline();
 	/* add original start point */
@@ -473,12 +475,12 @@ smoothpolyline(polyline *pl, long int ns)
         quit("smoothpolyline: polyline must have 3 or more points\n");
 
     /* allocate memory for x1, y1, dist, x2, y2 */
-    x1 = d_alloc1d(pl->np);
-    y1 = d_alloc1d(pl->np);
-    d = d_alloc1d(pl->np);
-    ydd = d_alloc1d(pl->np);
-    x2 = d_alloc1d(ns);
-    y2 = d_alloc1d(ns);
+    x1 = alloc1d(pl->np);
+    y1 = alloc1d(pl->np);
+    d = alloc1d(pl->np);
+    ydd = alloc1d(pl->np);
+    x2 = alloc1d(ns);
+    y2 = alloc1d(ns);
 
     /* load x1, y1, d */
     i = 0;
@@ -532,11 +534,11 @@ smoothpolyline(polyline *pl, long int ns)
 	addtoend(new,def_dpoint(x2[i],y2[i]));
 
     /* free memory for x1, y1, dist, x2, y2 */
-    d_free1d(x1);
-    d_free1d(y1);
-    d_free1d(d);
-    d_free1d(x2);
-    d_free1d(y2);
+    free1d(x1);
+    free1d(y1);
+    free1d(d);
+    free1d(x2);
+    free1d(y2);
 
     return(new);
 }
@@ -636,7 +638,7 @@ reverseline(polyline *pl)
 
 	if( pl == NULL || pl->np <= 0 )
 	    quit("reverseline: NULL polyline\n");
-	
+
 	/* make new polyline in reverse order */
 	rev = createpolyline();
 	for(ptr=pl->start; ptr!=NULL; ptr = ptr->next )
@@ -744,7 +746,7 @@ plotpolyline(FILE *fp, polyline pl)
 	    fprintf(fp,"moredat\n");
 	    n = 0;
 	}
-	fprintf(fp,"%f %f DP\n",ptr->p.x, ptr->p.y);
+	fprintf(fp,"%e %e DP\n",ptr->p.x, ptr->p.y);
     }
 
     fprintf(fp,"enddat\n");
@@ -832,7 +834,6 @@ dist(dpoint p, dpoint q) {
     return sqrt((p.x-q.x)*(p.x-q.x) + (p.y-q.y)*(p.y-q.y));
 }
 
-/***************************************************************************/
 /* The implementation of polyclip below needs some auxiliary data
  * structures and functions; note that these are not declared in the
  * header file.

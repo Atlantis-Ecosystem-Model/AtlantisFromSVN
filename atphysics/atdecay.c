@@ -36,7 +36,7 @@
 /* Pointer to decay routine */
 double (*decay)(double c, double k, double dt);
 
-void decayBM(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
+void decayBM(MSEBoxModel *bm, double ***newwc, double ***newsed)
 {
     int b = 0;
     int k = 0;

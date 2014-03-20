@@ -30,8 +30,6 @@
 					void routine_name(int blah, double blahblah)
 
 
-					Changes:
-
 					17-06-2009 Bec Gorton
 					Uncommented a check to see if the number of layers calculated makes sense.
 
@@ -40,6 +38,7 @@
 					on in the numLayers values should be correct and the numlayers value written to the output netcdf file
 					will be correct. This is important as cdfDistiller (which can be used to create a new input netcdf file from
 					an output file) will use the numLayers value that is read in to slide the nz values.
+
 
 *********************************************************************/
 
@@ -98,18 +97,21 @@ void dz_from_volume(MSEBoxModel *bm)
 void nz_from_nomdz(MSEBoxModel *bm)
 {
     int b = 0;
-    FPTYPE totdz = 0, totnomdz = 0;
-    FPTYPE diff;
+    double diff;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
 		Box *bp = &bm->boxes[b];
 		double z = bp->botz;
 		int k = 0;
+		double totdz = 0.0;
+		double totnomdz = 0.0;
 
 		/* Check if bottom depth greater than allowed */
-		if(z < bm->maxwcbotz)
+		if(z < bm->maxwcbotz){
+			warn("Box %d has a depth %e greater than the maxwcbotz. Please adjust your bgm file and try again\n", b, z);
 			z = bm->maxwcbotz;
+		}
 
 		/* Loop over the nominal_dz values until we reach the surface */
 		while( z < -0.001 && k < bm->wcnz ) {
@@ -126,22 +128,22 @@ void nz_from_nomdz(MSEBoxModel *bm)
 			quit("box %d doesn't have enough layers. The sum of your nominal_dz values should be greater than botz. Check your initial conditions netcdf file.\n", b);
 		}
 
-		/* Check whether sum of dz > maxwcbotz */
 		totdz = 0.0;
 		totnomdz = 0.0;
 
+		/* Check whether sum of dz > maxwcbotz */
 		for(k=0; k<bp->nz; k++){
 			totdz += bp->dz[k];
 			totnomdz += bm->nom_dz[b][k];
 		}
-		if(totdz > (- 1.0 * bp->botz)){
+		if(fabs(totdz - (- 1.0 * bp->botz)) > buffer_rounding){
 			diff = totdz - (- 1.0 * bp->botz);
 
 			warn("Sum of dz (%e) in box %d is greater than botz (%e) for that box in bgm file. Difference = %e - correct and retry\n", totdz, b, - 1.0 * bp->botz, diff);
 			fprintf(bm->logFile, "WARNING - Sum of dz (%e) in box %d is greater than botz (%e) for that box in bgm file. Difference = %e - correct and retry\n", totdz, b, - 1.0 * bp->botz, diff);
 
 		}
-		if(totnomdz > (- 1.0 * bp->botz)){
+		if(fabs(totnomdz - (- 1.0 * bp->botz)) > buffer_rounding){
 			warn("Sum of nominal_dz (%e) in box %d is greater than botz (%e) for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", totnomdz, b, - 1.0 * bp->botz);
 			fprintf(bm->logFile, "WARNING - Sum of nominal_dz (%e) in box %d is greater than botz (%e) for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", totnomdz, b, - 1.0 * bp->botz);
 		}
@@ -150,9 +152,28 @@ void nz_from_nomdz(MSEBoxModel *bm)
 			warn("The numLayers value for box %d is %d but the number of layers calculated based on nominal_dz is %d - check and retry.\n", b, bp->numlayers, bp->nz);
 			fprintf(bm->logFile, "WARNING - The numLayers value for box %d is %d but the number of layers calculated based on nominal_dz is %d - check and retry.\n", b, bp->numlayers, bp->nz);
 		}
-
 		bp->numlayers = bp->nz;
+
+		/* Check whether sum of dz > maxwcbotz */
+		/*for(k=0; k<bp->nz; k++){
+			totdz += bp->dz[k];
+			totnomdz += bm->nom_dz[b][k];
+		}
+		if(totdz > (- 1.0 * bp->botz))
+			quit("Sum of dz in box %d is greater than botz for that box in bgm file - correct and retry\n", b);
+
+		if(totnomdz > (- 1.0 * bp->botz))
+			quit("Sum of nominal_dz in box %d is greater than botz for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", b);
+
+		*/
     }
+
+//    for(b=0; b<bm->nbox; b++) {
+//    	Box *bp = &bm->boxes[b];
+//    	fprintf(bm->logFile, "%d ", bp->numlayers );
+//    }
+//    fprintf(bm->logFile, "\n");
+//    abort();
 }
 
 /* Routine to calculate layer volumes from layer thicknesses */
@@ -168,12 +189,14 @@ void volume_from_dz(MSEBoxModel *bm)
 		double a = bp->area;
 
 		/* Loop over each water column layer */
-		for( k=0; k<bp->nz; k++)
+		for( k=0; k<bp->nz; k++){
 			bp->volume[k] = bp->dz[k]*a;
+         }
 
 		/* Loop over each sediment layer */
-		for( k=sm->topk; k<sm->nz; k++)
+		for( k=sm->topk; k<sm->nz; k++){
 			sm->volume[k] = sm->dz[k]*a;
+        }
     }
 }
 
@@ -203,15 +226,14 @@ void layer_coords(MSEBoxModel *bm, FILE *llogfp)
 void sed_layer_coords(SedModel *sm)
 {
     int k = 0;
-
     for(k=0; k<sm->topk; k++) {
-	sm->gridz[k] = 0.0;
-	sm->dz[k] = 0.0;
+    	sm->gridz[k] = 0.0;
+    	sm->dz[k] = 0.0;
     }
     sm->gridz[sm->topk] = 0.0;
     for(k=sm->topk; k<sm->nz; k++) {
-	sm->gridz[k+1] = sm->gridz[k] - sm->dz[k];
-	sm->cellz[k] = (sm->gridz[k] + sm->gridz[k+1])/2.0;
+    	sm->gridz[k+1] = sm->gridz[k] - sm->dz[k];
+    	sm->cellz[k] = (sm->gridz[k] + sm->gridz[k+1])/2.0;
     }
 }
 
@@ -230,6 +252,7 @@ void check_wc_dz(MSEBoxModel *bm, FILE *llogfp)
 			if( bp->dz[k] > bm->nom_dz[b][k]*(1.0+bm->wc_dz_tol) || bp->dz[k] < bm->nom_dz[b][k]*(1.0-bm->wc_dz_tol) ) {
 				if( verbose > 1 )
 					fprintf(stderr,"check_wc_dz: Resetting dz in box %d, layer %d from %g to %g\n",b,k,bp->dz[k],bm->nom_dz[b][k]);
+				fprintf(bm->logFile,"check_wc_dz: Resetting dz in box %d, layer %d from %g to %g\n",b,k,bp->dz[k],bm->nom_dz[b][k]);
 				bp->dz[k] = bm->nom_dz[b][k];
 			}
 		}
@@ -252,6 +275,8 @@ void check_sed_dz(MSEBoxModel *bm, FILE *llogfp)
 	for(k=sm->topk+1; k<sm->nz; k++) {
 	    if( sm->dz[k] < sm->mindz ) {
 		/* Merge with next layer down or up */
+	    	fprintf(bm->logFile,"check_sed_dz: Merge with next layer down or up\n");
+
 		if( k < sm->nz-1 )
 		    transfer_sed(sm,k,k+1,sm->dz[k]);
 		else
@@ -268,10 +293,12 @@ void check_sed_dz(MSEBoxModel *bm, FILE *llogfp)
 		     * below the current top layer, and then transferring
 		     * sediment into it
 		     */
+			fprintf(bm->logFile,"check_sed_dz: Use up empty layer\n");
 		    insert_sed_layer(sm,sm->topk);
 		    transfer_sed(sm,sm->topk,sm->topk+1,sm->maxdz-sm->mindz);
 		}
 		else {
+			fprintf(bm->logFile,"check_sed_dz: Create extra layer\n");
 		    /* Special case for 2 layers */
 		    if( sm->nz == 2 ) {
 			transfer_sed(sm,sm->topk,sm->topk+1,sm->dz[0]-sm->mindz);
