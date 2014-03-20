@@ -979,7 +979,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
 			ncohort = FunctGroupArray[sp].numStages;
-		}else{
+		} else {
 			ncohort = 1;
 		}
 		for(cohort = 0; cohort < ncohort; cohort++){
@@ -1474,7 +1474,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 						/**/
 						if (bm->debug && ((bm->debug > debug_stock) && ((sp == bm->which_check) || (sp > bm->K_num_tot_sp)))) {
-							fprintf(llogfp, "%s mig %d, MigSN-%d: %e MigRN-%d %e MigDEN-%d %e (%d, %d, %d, %d)\n", FunctGroupArray[sp].groupCode, k, n,
+							fprintf(llogfp, "%s mig %d, MigSN-%d: %e MigRN-%d %e MigDEN-%d %e (%d, %d, %d, %d)\n", FunctGroupArray[sp].groupCode, qid, n,
 									MIGRATION[sp].SN[n][qid], n, MIGRATION[sp].RN[n][qid], n, MIGRATION[sp].DEN[n][qid], bm->debug, debug_stock,
 									sp, bm->which_check);
 						}
@@ -2100,6 +2100,7 @@ void Free_Evolution(MSEBoxModel *bm) {
 
 		free1d(DNA[sp].tot_num);
 		free1d(DNA[sp].num);
+		free1d(DNA[sp].phenotype_aging_up);
 		free3d(DNA[sp].trait);
 		free2d(DNA[sp].phenotype_transition);
 		free4d(DNA[sp].trait_shift);
@@ -2175,6 +2176,8 @@ void Check_Input_Data(MSEBoxModel *bm, FILE *llogfp) {
 void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp) {
 	int totalNumberDiagVars, totalNumberDynVars;
 
+	//printf("Creating PreLoad arrays\n");
+
 	//totalNumberVars = 2 * numwcvar + numepivar + numdiagvar + numfstatvar;
 	totalNumberDynVars = 2 * numwcvar + numepivar;
 	totalNumberDiagVars = numdiagvar + numfstatvar;
@@ -2230,6 +2233,8 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	int ncohorts = bm->K_num_max_cohort;
 	int nstock = bm->K_num_stocks_per_sp;
 	int ngenetypes = bm->K_num_max_genetypes;
+
+	//printf("Creating PostLoad arrays\n");
 
 	/* Allocate memory for vertebrate parameter arrays */
 	/* Setup all arrays for vertebrate processes */
@@ -2487,6 +2492,8 @@ static void Setup_Invade(MSEBoxModel *bm) {
 	bm->Invadendt = (int) ceil(basedt / bm->Invadedt);
 
 	/* Set up InvadeArray */
+	//printf("Creating Invader array\n");
+
 	bm->InvadeArray = Util_Alloc_Init_2D_Double(bm->Invadendt, bm->nbox, 0.0);
 
 	/* Populate InvadeArray */
@@ -2557,6 +2564,9 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 	int b, sp, sp_ddepend_move, n, den, k, bb, chkbox, idnum, ij, nij, rij, last_checked, new_checked, more_to_do, sides_covered, start_box, surrounded;
 	double totarea = 0.0, dist = 0.0;
 	int *connected;
+
+	//printf("Creating Homerange arrays\n");
+
 	connected = Util_Alloc_Init_1D_Int(bm->nbox, 0);
 
 	/* Initialise home range related counters */
@@ -2896,6 +2906,8 @@ static void Set_spMinMax_Values(MSEBoxModel *bm) {
 				/* Remember the indices for smallest and largest sizes of the current fish eaters */
 				nage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] - 1);
 				nmat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
+				if(nmat >= FunctGroupArray[sp].numCohorts)  // Need this check in case of unusual parameterisations (otherwise it stomps memory)
+					nmat = FunctGroupArray[sp].numCohorts - 1;
 				/* For the vertebrate eaters, set bounds on juvenile and adult size (upper and lower
 				 bounds on structural weight) so can determine which grey groups can fit through
 				 their gapes. */
@@ -2970,6 +2982,8 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm) {
 	int localised_recruit;
 	long n;
 	int numRunYears = (int)(ceil(bm->tstop / 86400) / 365.0 + 1);
+
+	//printf("Creating Larval distrib arrays\n");
 
 	/* Open the file */
 	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
@@ -3072,6 +3086,8 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 	int num_stocks = 1;
 
 	// Create EMBRYO data structure
+	//printf("Creating EMBRYO arrays\n");
+
 	EMBRYO = (DemographicStruct *) malloc(sizeof(DemographicStruct) * (bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
@@ -3122,6 +3138,8 @@ void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp) {
 		return;
 
 	// Create DNA data structure
+	//printf("Creating DNA arrays\n");
+
 	DNA = (EvolutionStruct *) malloc(sizeof(EvolutionStruct) * (bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
@@ -3133,6 +3151,7 @@ void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp) {
 		DNA[sp].tot_num = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numCohorts, 0);
 		DNA[sp].num = Util_Alloc_Init_1D_Double(gene_cohort, 0);
 		DNA[sp].trait = Util_Alloc_Init_3D_Double(K_num_evol_prop, FunctGroupArray[sp].numCohorts, K_num_traits, 0.0);
+		DNA[sp].phenotype_aging_up = Util_Alloc_Init_1D_Double(gene_cohort, 0);
 		DNA[sp].phenotype_transition = Util_Alloc_Init_2D_Double(FunctGroupArray[sp].numGeneTypes, gene_cohort, 0.0);
 		DNA[sp].trait_shift = Util_Alloc_Init_4D_Double(K_num_evol_shift, num_ages, FunctGroupArray[sp].numCohorts, K_num_traits, 0);
 
@@ -3159,6 +3178,8 @@ void Coral_Setup(MSEBoxModel *bm, FILE *llogfp) {
 
 	if(!bm->containsCoral)
 		return;
+
+	//printf("Creating CORAL arrays\n");
 
 	CORALREEF = (CoralStruct *) malloc(sizeof(CoralStruct) * (bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {

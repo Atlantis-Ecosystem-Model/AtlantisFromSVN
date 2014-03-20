@@ -2137,7 +2137,7 @@ void createEvolutionXML (MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_mult_grow_curves", &bm->flag_mult_grow_curves);
 
 	if(bm->flag_do_evolution){
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, max_prop_shift_id, "Maximum proportional change in a parameter", "", XML_TYPE_INTEGER, "0-10");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, max_prop_shift_id, "Maximum proportional change in a parameter", "", XML_TYPE_INTEGER, "0-1");
 		Create_Species_ParamXML(bm, fileName, fp, groupingNode, inheritance_id, "Proportional inheritance index", "", XML_TYPE_INTEGER, "0-1");
 		Create_Species_ParamXML(bm, fileName, fp, groupingNode, trait_variance_id, "Variance in a trait across genotypes", "", XML_TYPE_INTEGER, "0-1");
 		Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_trait_variance_id, "Minimum variance in a trait across genotypes", "", XML_TYPE_INTEGER, "0-1");
@@ -2454,7 +2454,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 
 		Parse_File(bm, fp, fileName, childGroupingNode, "Proportion_Exploitable", "^PropCatch_",
 				"Proportion of the catch in each fishery that can be exploited by the isCatchGrazer groups. Will be read in for groups that have the isCatchGrazer set to 1 in the functional group input file.",
-				"", XML_TYPE_FLOATARRAY, bm->K_num_tot_sp, TRUE, InitCatchPropGrazersXML, catchPropGrazersXML);
+				"", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, InitCatchPropGrazersXML, catchPropGrazersXML);
 	}
 
 	/* What about corals? */

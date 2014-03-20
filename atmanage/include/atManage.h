@@ -135,4 +135,5 @@ void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double Fcurr
 FILE * initAnnTACFile(MSEBoxModel *bm);
 
 /* The tiered assessment related routines */
+void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp);

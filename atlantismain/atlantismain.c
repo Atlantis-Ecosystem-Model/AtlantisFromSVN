@@ -130,6 +130,7 @@
 #include <atImplementationLib.h>
 #include <atAssessLib.h>
 #include <atEconomicLib.h>
+#include <atSS3LinkLib.h>
 #ifdef LINK_ENABLED
 #include <atComms.h>
 #endif
@@ -1722,8 +1723,10 @@ void modelshutdown(MSEBoxModel *bm) {
 	freeBMDiagInfo(bm);
 
 	/* Free library specific arrays */
-	if (do_assess)
+	if (do_assess){
+		SS3Link_Free(bm);
 		Assess_Free(bm);
+	}
 
 #ifdef BROKER_LINK_ENABLED
 	if(do_BrokerLinkage){

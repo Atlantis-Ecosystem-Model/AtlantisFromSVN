@@ -150,6 +150,10 @@
 			UniqueIdentifier="{4FC737F1-C7A5-4376-A066-2A32D752A2FF}"
 			>
 			<File
+				RelativePath=".\additionalTracer.c"
+				>
+			</File>
+			<File
 				RelativePath=".\atannualbiology.c"
 				>
 			</File>
@@ -183,6 +187,18 @@
 			</File>
 			<File
 				RelativePath=".\atcalibtools.c"
+				>
+			</File>
+			<File
+				RelativePath=".\atcoral.c"
+				>
+			</File>
+			<File
+				RelativePath=".\atdemography.c"
+				>
+			</File>
+			<File
+				RelativePath=".\atdiversity.c"
 				>
 			</File>
 			<File
@@ -279,11 +295,11 @@
 			>
 		</Filter>
 		<File
-			RelativePath=".\ReadMe.txt"
+			RelativePath="..\atassess\ReadMe.txt"
 			>
 		</File>
 		<File
-			RelativePath="..\atassess\ReadMe.txt"
+			RelativePath=".\ReadMe.txt"
 			>
 		</File>
 	</Files>

@@ -5,8 +5,6 @@
  *      Author: bec
  */
 #include <sys/types.h>
-#include <sys/wait.h>
-#include <unistd.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,19 +18,27 @@
 #include <atUtilLib.h>
 #ifdef _WIN32
 #include <windows.h>
+#else
+#include <unistd.h>
 #endif
 #include <atSS3LinkPrivate.h>
+
+static FILE *histfp;
+static FILE * Init_Hist_File(MSEBoxModel *bm);
+static void WriteHistoryFile(FILE *fid, MSEBoxModel *bm);
 
 int SS3Link_Init(MSEBoxModel *bm, int species){
 
 	//SS3_Test_Init(bm);
 
-	/*  This is to generate historical data before the run begins */
-	SS3_Find_Hist_Data(bm, species);
+	if(!bm->RBCestimation.initHistFileDone)
+		histfp = Init_Hist_File(bm);
 
 	return 0;
 }
 void SS3Link_Free(MSEBoxModel *bm){
+
+	Util_Close_Output_File(histfp);
 
 }
 
@@ -42,8 +48,8 @@ void SS3Link_Free(MSEBoxModel *bm){
    passed as the program's argument list.  Returns the process id of
    the spawned process.  */
 
-int spawn (char* program, int timeout, int startTime, int sleepTime, char** arg_list)
-{
+int spawn (char* program, int timeout, int startTime, int sleepTime, char** arg_list) {
+#ifndef _WIN32
   pid_t child_pid;
   int started = FALSE;
 
@@ -96,6 +102,9 @@ int spawn (char* program, int timeout, int startTime, int sleepTime, char** arg_
     abort ();
   }
   sleep(2);
+#else
+  return 0;
+#endif
 }
 
 //void Start_SS3_Link(MSEBoxModel *bm, char *folderName) {
@@ -148,4 +157,114 @@ void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	}
 
 	printf("got to here\n");
+}
+
+//******************************************************************************
+//
+// Name:  Initiate the history file
+// Description: write initial history - biomass by region
+//
+// created  : Nov 2010 Sally
+//
+//******************************************************************************
+static FILE * Init_Hist_File(MSEBoxModel *bm) {
+	FILE *fid;
+	char fname[BMSLEN];
+	int sp;
+
+	/** Create filename **/
+	sprintf(fname, "%sHist.txt", bm->startfname);
+
+	/** Create file **/
+	if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+		quit("Init_Hist_File: Can't open %s\n",fname);
+
+	/** Column definitions **/
+	fprintf(fid, "Time Region");
+
+	/* Biomasses */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if(FunctGroupArray[sp].isFished || FunctGroupArray[sp].isImpacted)
+			fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
+	}
+
+	/* Catches */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if(FunctGroupArray[sp].isFished || FunctGroupArray[sp].isImpacted)
+			fprintf(fid, " %s-Catch", FunctGroupArray[sp].groupCode);
+	}
+
+	/* Discards */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if(FunctGroupArray[sp].isFished || FunctGroupArray[sp].isImpacted)
+			fprintf(fid, " %s-Discard", FunctGroupArray[sp].groupCode);
+	}
+
+	fprintf(fid, "\n");
+
+	/* Return file pointer */
+	bm->RBCestimation.initHistFileDone = 1;
+	return (fid);
+
+
+}
+
+//******************************************************************************
+//
+// Name:  WriteHistory
+// Description: write history by region for plotting
+//
+// created  : Nov 2010 Sally
+//
+//******************************************************************************
+void WriteHistory(MSEBoxModel *bm, int groupIndex) {
+
+	// Only print it out of its the last species with tiered assessment
+	if(groupIndex == bm->RBCestimation.lastTierSp)
+		WriteHistoryFile(histfp, bm);
+
+	return;
+}
+
+void WriteHistoryFile(FILE *fid, MSEBoxModel *bm)
+{
+	int iy, f, groupIndex, region, Nfleets;
+	double totcatch, totdisc, sb0;
+
+	for (iy = bm->RBCestimation.HistYrMin; iy < bm->RBCestimation.HistYrMax; iy++){
+		for(region = 0; region < bm->K_num_reg; region++) {
+			for(groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++){
+				if(FunctGroupArray[groupIndex].isFished || FunctGroupArray[groupIndex].isImpacted) {
+					Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
+
+					if (bm->RBCestimation.RBCspeciesParam[groupIndex][Regime_year_id] > 0)
+						sb0 = bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift[1][region];
+					else
+						sb0 = bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[1][region];
+
+					fprintf(fid, "%d %d %e", iy, region, (bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[1][region][iy] / sb0));
+				}
+			}
+			for(groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++){
+				if(FunctGroupArray[groupIndex].isFished || FunctGroupArray[groupIndex].isImpacted) {
+					totcatch = 0;
+					for (f = 0; f < Nfleets; f++){
+						totcatch += bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][region][iy];
+					}
+					fprintf(fid, " %e ", totcatch);
+				}
+			}
+			for(groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++){
+				if(FunctGroupArray[groupIndex].isFished || FunctGroupArray[groupIndex].isImpacted) {
+					totdisc = 0;
+					for (f = 0; f < Nfleets; f++){
+						totdisc += bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[f][region][iy];
+					}
+					fprintf(fid, " %e", totdisc);
+				}
+			}
+			fprintf(fid, "\n");
+		}
+	}
+	return;
 }

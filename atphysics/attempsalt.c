@@ -412,7 +412,7 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	char bmu[BMSLEN];
 	long bytes = 0;
 	doubleINPUT value;
-	int status;
+	//int status;
 
 	/* Set netCDF library error handling */
 	ncopts = NC_VERBOSE;
@@ -503,34 +503,34 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	propInput->nextrec = 0;
 
 	/* Get the missing value */
-
-	status = ncattinq(propInput->fid, propInput->prop_vid, "missing_value", &daty, &len);
-	if (nctypelen(daty) != sizeof(doubleINPUT))
-		quit("open_phyprop: %s missing_value attribute wrong type\n", propInput->variableName);
-
-	if (status >= 0){
-		/* go ahead and grab the value */
-		status = ncattget(propInput->fid, propInput->prop_vid, "missing_value",&propInput->missing_value);
-	}
-
-	status = ncattinq(propInput->fid, propInput->prop_vid, "valid_max", &daty, &len);
-	if (nctypelen(daty) != sizeof(doubleINPUT))
-		quit("open_phyprop: %s valid_max attribute wrong type\n", propInput->variableName);
-
-	if (status >= 0){
-		/* go ahead and grab the value */
-		status = ncattget(propInput->fid, propInput->prop_vid, "valid_max", &propInput->max_value);
-	}
-
-
-	status = ncattinq(propInput->fid, propInput->prop_vid, "valid_min", &daty, &len);
-	if (nctypelen(daty) != sizeof(doubleINPUT))
-		quit("open_phyprop: %s valid_min attribute wrong type\n", propInput->variableName);
-
-	if (status >= 0){
-		/* go ahead and grab the value */
-		status = ncattget(propInput->fid, propInput->prop_vid, "valid_min", &propInput->min_value);
-	}
+	ncopts = NC_VERBOSE;
+//	status = ncattinq(propInput->fid, propInput->prop_vid, "missing_value", &daty, &len);
+//	if (nctypelen(daty) != sizeof(doubleINPUT))
+//		quit("open_phyprop: %s missing_value attribute wrong type\n", propInput->variableName);
+//
+//	if (status >= 0){
+//		/* go ahead and grab the value */
+//		status = ncattget(propInput->fid, propInput->prop_vid, "missing_value",&propInput->missing_value);
+//	}
+//
+//	status = ncattinq(propInput->fid, propInput->prop_vid, "valid_max", &daty, &len);
+//	if (nctypelen(daty) != sizeof(doubleINPUT))
+//		quit("open_phyprop: %s valid_max attribute wrong type\n", propInput->variableName);
+//
+//	if (status >= 0){
+//		/* go ahead and grab the value */
+//		status = ncattget(propInput->fid, propInput->prop_vid, "valid_max", &propInput->max_value);
+//	}
+//
+//
+//	status = ncattinq(propInput->fid, propInput->prop_vid, "valid_min", &daty, &len);
+//	if (nctypelen(daty) != sizeof(doubleINPUT))
+//		quit("open_phyprop: %s valid_min attribute wrong type\n", propInput->variableName);
+//
+//	if (status >= 0){
+//		/* go ahead and grab the value */
+//		status = ncattget(propInput->fid, propInput->prop_vid, "valid_min", &propInput->min_value);
+//	}
 
 	/* Reset netCDF error handling */
 	ncopts = NC_VERBOSE | NC_FATAL;

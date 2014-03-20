@@ -8,8 +8,12 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
+#ifdef _WIN32
+#include <windows.h>
+#else
 #include <unistd.h>
 
+#endif
 /* Assessment and fisheries data storage */
 #define commerical_id 0
 #define survey_id 1
@@ -441,7 +445,7 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	num = 0;
 	for (yearIndex = 0; yearIndex < numYears; yearIndex++) {
 		for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
-			if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[fleetIndex][allregion][yearIndex][0] > 0)
+			if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[fleetIndex][allregion][yearIndex] > 0)
 				num = num + 1;
 		}
 	}
@@ -456,7 +460,7 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 
 	for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
 		for (yearIndex = 0; yearIndex < numYears; yearIndex++) {
-			if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[fleetIndex][allregion][yearIndex][0] > 0) {
+			if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[fleetIndex][allregion][yearIndex] > 0) {
 
 				if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[fleetIndex] == 0.0) // generate discards with no error, but still want cv in SS
 					disccv = 0.1;
@@ -464,7 +468,7 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 					disccv = bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[fleetIndex];
 
 				fprintf(fid, " %d %d %d %.5f %.2f #FISHERY%d\n", ((int) bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id] + yearIndex), seasonIndex,
-						index, bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[fleetIndex][allregion][yearIndex][0], disccv, (fleetIndex + 1));
+						index, bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[fleetIndex][allregion][yearIndex], disccv, (fleetIndex + 1));
 
 			}
 		}
@@ -751,6 +755,7 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 	double Nsexes = (double) (bm->K_num_sexes);
 	int *dflt = malloc(sizeof(int) * bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
 	int allregion = 0;    // uses weighted sum over regions, assume assessment doesn't know about regions
+	int recruit_sp;
 
 	if (bm->RBCestimation.RBCspeciesArray[groupIndex].CurrentYear == (bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] - 1))
 		HistYrMin = 0;
@@ -759,7 +764,7 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 
 	sscanf(bm->t_units, "seconds since %d-%s", &startYear, str);
 
-	int recruit_sp = (int) (FunctGroupArray[groupIndex].speciesParams[flagrecruit_id]);
+	recruit_sp = (int) (FunctGroupArray[groupIndex].speciesParams[flagrecruit_id]);
 
 	sprintf(str, "%s%s%s", dirName, FOLDER_SEP, fileName);
 
@@ -1126,7 +1131,7 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 
 	for (yearIndex = HistYrMin; yearIndex <= maxyr; yearIndex++)
 		for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++)
-			if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[fleetIndex][allregion][yearIndex][0] > 0)
+			if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[fleetIndex][allregion][yearIndex] > 0)
 				dflt[fleetIndex] = 1;
 			else
 				dflt[fleetIndex] = 0;

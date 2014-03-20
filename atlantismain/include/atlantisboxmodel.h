@@ -1778,6 +1778,7 @@ typedef enum {
 #define CPUE_linear_regress 7
 #define EquilF_Funk_model 8
 #define SurplusProduction_model 9
+#define Equil_Rec_Funk_model 10
 
 ///* Sampling and attribute id */
 //#define sample_id 0
@@ -2072,10 +2073,10 @@ typedef enum {
 	//NumCPUE_id,       // number of generated CPUEs
 	//NumLenF_id,       // number of generated length compositions
 	//NumAgeF_id,       // number of generated age compositions
-	//SB0_weighted_id,  // pre-fishery spawning biomass weighted by catch in regions
+	SB0_weighted_id,    // pre-fishery spawning biomass weighted by catch in regions
 	DiscType_id,        // type of discards 1 = biomass, 2 = fraction
 
-	//MaxH_id,            // maximum exploitation rate
+	MaxH_id,            // maximum exploitation rate
 	Growthage_L1_id,    // growth age for L1 for SS control file
 	Growthage_L2_id,    // growth age for L2 for SS control file
 	MinCatch_id,        // catch if RBC = 0
@@ -2204,12 +2205,21 @@ typedef enum {
 	RecDevFlag_id,      // flag indicating whether historic rec devs read in (1) or not (0)
 	AutoCorRecDev_id,   // flag indicating whether rec devs auto-correlated (1) or not (0)
 	NumFisheries_id,
+	NumRegions_id,
 
 	HistDataInit_id,   // flag indicating whether or not historical data generated
+	AssessStart_id,    // flag indicating which year to start assessments
+	TotHistCatch_id,   // Historic catch over all years
+	TotAltCatch_id,    // Alternative historic catch over all years (for tuning to low depletion)
 
 	num_rbc_species_params_id
 
 } RBC_SPECIES_PARAMS;
+
+// Kind of product - for RBC tiered assessments
+#define retained_id 0
+#define whole_id 1
+#define discarded_id 2
 
 typedef struct {
 
@@ -2219,7 +2229,7 @@ typedef struct {
 	int **Ia;         		    /* Allocation of fleets to regions */
 
     double *Future_catchprop;   /* Proportion of catch in each region in future */
-	//double **Lambda0;           /* Fraction of recruitment for stock j in region r in initial year */
+	double **Lambda0;           /* Fraction of recruitment for stock j in region r in initial year */
 	double *LenBin;     	    /* Length bin boundaries (lower bounds, plus upper bound of top bin) */
 	//double *Lengths;    		/* Mid-point of length bins */
 
@@ -2247,19 +2257,17 @@ typedef struct {
 	double VarDevMovProb;    /* Variance of deviations in movement probability */
 
 	// Exploitation-related quantities
-	double ***Calc_catch;   /* Model-derived retained catch using age exploitation rates */
+	//double ***Calc_catch;   /* Model-derived retained catch using age exploitation rates */
+	double ***EffortData;  /* Effort data for use in calculating CPUEs */
 	double ***CatchData;   /* Catches data feed to/from SS3 - retained catches by fleet, region, and
 	                        year including sum over regions - called Catches in Sally's code */
-	double ****DiscData;   /* Discard data feed to/from SS3 - discarded catches by region, fleet and year
-							(in Sally's code: entry 0 of fourth dimension was called Discard
-							                  entry 1 of fourth dimension was called DiscData) */
+	double ***DiscData;   /* Discard data feed to/from SS3 - discarded catches by region, fleet and year
+							(in Sally's code: there was an array Discard for the oeprating model, as we have our own array
+							we just call that for true discards and put all generated discards, historical and projection here) */
 	double ***RetCatch; /* Model-derived retained catches by region, fleet and year */
 	double ***TotCatch; /* Total catches by region, fleet and year */
 	double *****Uage;       /* Exploitation rate on fish of stock j, sex s and age a in region r in year y */
 	double ***Ufleet;       /* Exploitation rate on fish by fleet, region and time */
-
-	double TotHistCatch;  /* Historic catch over all years */
-	double TotAltCatch;   /* Alternative historic catch over all years (for tuning to low depletion) */
 
 	// Selectivity
 	double *CorSel;         /* Length bin correlation for selectivity */
@@ -2328,17 +2336,20 @@ typedef struct {
 	int ****LFss;            /* Sample sizes for each length frequency (LF) */
 	int ****AFss;            /* Sample sizes for each age frequency */
 
+	//double *CPUEqmu;         /* CPUE average catchability by fleet */
+	//double *CPUEpow;         /* CPUE power parameter by fleet */
+	//double ***CPUEq;         /* Generated catchability by fleet, region and year */
 	double *CPUEcv;          /* CPUE CV by fleet */
-	double *CPUEqmu;         /* CPUE average catchability by fleet */
-	double *CPUEpow;         /* CPUE power parameter by fleet */
 	double *CPUEvar;         /* CPUE variance in random walk */
 	double *CPUEcorr;        /* CPUE temporal correlation in cpue random walk */
-	double ***CPUEQdevs;     /* Rate of change in q by fleet, region and year */
-	double ***CPUEq;         /* Generated catchability by fleet, region and year */
+	double ***CPUEdevs;      /* Rate of change in q by fleet, region and year */
 	double ***CPUEgen;       /* Generated CPUE series by fleet and year */
+	double *CatchCV;         /* Catch cv by fleet */
 	double *DiscCV;          /* Discard cv by fleet */
+	double *EffortCV;        /* Effort cv by fleet */
 
 	// Assessment specifications
+	int *regID;				 /* Identification of assessment regions per group */
 	int CurrentYear;         /* Current year needed for SP model minimisation */
 	int Warnings;            /* Number of warnings */
 
@@ -2378,6 +2389,7 @@ typedef struct {
 	double **RBCspeciesParam;
 	RBCarrays *RBCspeciesArray;
 
+	int initHistFileDone;  /*Flag indicating whether the history file has been initialised or not */
 	int UseSS;	      /* Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0) */
 	//int Tier3_Fcalc;  /* Type of tier3 F calculation to use: 1 = catch-curve, 2 = ASPM, 3 = true F */
 	int PostRule;     /* Which post assessment rule to use use post-assessment - whether to use rule 1 or 2 (1) or not (0) */
@@ -2389,6 +2401,7 @@ typedef struct {
 	int HistYrMin;		/* Minimum historical year */
 	int HistYrMax;		/* Max historical year */
 	int OverallMaxAge;  /* Overall max age across all species */
+	int lastTierSp;		/* ID of the functional group that is the last species under tiered assessment */
 	double CPUElim;		/* Scalar on CPUEtarg to get CPUElim */
 
 	// Tier 3 rule parameters
@@ -3277,7 +3290,9 @@ typedef struct {
 	TimeSeries *tsFSPBChange; /* FSPB change forcing */
 
 	HydroData hd; /**< Hydrodynamic model data input structure */
+	int mirror_invalid; /* Flag indicating that if get invalid destination layer then match source layer */
 	/*@}*/
+
 
 	 /**@name
 	 * Time series and parameters to do with atmospheric pCO2
@@ -4288,6 +4303,7 @@ double SurplusProduction(MSEBoxModel *bm, int species, double *xpar, FILE *llogf
 
 void Amoeba(MSEBoxModel *bm, int assessing, int sp, double dayt, char* speciesname, double **p, double *y, int ndim, double ftol, int itmax, int funkflag, int nchrt, int YrMax,
 		double prm_sp, int *nfunk, int *ilow, FILE *ofp, double *xpar);
+void powell(MSEBoxModel *bm, int sp, double *xf, double **xunit, int npar, double ftol, int *iter, double *ss, int funkflag);
 
 /* Economics related prototypes */
 

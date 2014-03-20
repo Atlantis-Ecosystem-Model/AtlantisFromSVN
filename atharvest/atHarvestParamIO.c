@@ -751,6 +751,8 @@ void readFishingGearXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
  */
 void readFisheryChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
+	//printf("Creating fishery change arrays\n");
+
 	int SEL_max_num_changes, SWEPT_max_num_changes, DISCRD_max_num_changes, P_max_num_changes;
 	xmlNodePtr groupingNode, selGroupNode;
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishery_Change");

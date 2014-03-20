@@ -196,7 +196,7 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 							quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
 									FunctGroupArray[guild].groupCode, fileName);
 						}
-						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+						for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
 							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort];
 						}
 						free(values);
@@ -965,7 +965,7 @@ static void Calculate_stdev_gene_map(MSEBoxModel *bm, FILE *llogfp) {
 	double diff_gene, mgene, range_gene, gene_per_std_dev;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		midgene = FunctGroupArray[sp].numGeneTypes / 2;
+		midgene = FunctGroupArray[sp].numGeneTypes / 2.0;
 		mgene = (double)(midgene);
 		range_gene = FunctGroupArray[sp].numGeneTypes - mgene;
 		gene_per_std_dev = bm->evol_stdev_range / range_gene;
@@ -1472,7 +1472,7 @@ static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
 	double *values = 0;
-	int cohort, guild, b, season;
+	int cohort, guild, b, season, readcase;
 	xmlNodePtr attributeNode, specieNode, cohortNode;
 	char str[100];
 	char errorString[STRLEN];
@@ -1496,8 +1496,18 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 				switch (FunctGroupArray[guild].groupAgeType) {
 				case AGE_STRUCTURED: /* Follow through */
 				case AGE_STRUCTURED_BIOMASS:
-
-					for (cohort = 0; cohort <= 1; cohort++) {  /* TODO: At some stage should this be NumStages? */
+					if (FunctGroupArray[guild].numStages > 1)
+						readcase = 1;
+					else
+						readcase = 0;
+					break;
+				case BIOMASS:
+					readcase = 0;
+					break;
+				}
+				switch (readcase) {
+				case 1:
+					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {  /* TODO: At some stage should this be NumStages? */
 						sprintf(errorString, "Movement/SeasonalDistribution/%s/%s", FunctGroupArray[guild].groupCode, cohortString[cohort]);
 						cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, cohortString[cohort]);
 						if (cohortNode == NULL)
@@ -1519,7 +1529,7 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 						}
 					}
 					break;
-				case BIOMASS:
+				case 0:
 
 					sprintf(errorString, "Movement/SeasonalDistribution/%s/adult", FunctGroupArray[guild].groupCode);
 					cohort = adult_id;
@@ -1901,6 +1911,8 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 	}
 
 	// Create MIGRATION data structure
+	//printf("Creating MIGRATION arrays\n");
+
 	MIGRATION = (MigrationStruct *) malloc(sizeof(MigrationStruct) * (bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
@@ -1953,11 +1965,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isMobile == TRUE)
 			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
-				if (cohort < FunctGroupArray[sp].speciesParams[age_mat_id])
-					stage = juv_id;
-				else
-					stage = adult_id;
-
+				stage = Get_Cohort_Stage(bm, sp, cohort);
 				Check_Migration_Data(bm, sp, stage);
 			}
 	}

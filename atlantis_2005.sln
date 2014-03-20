@@ -41,6 +41,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atphysics", "atphysics\atph
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ConvertAtlantis", "ConvertAtlantis\ConvertAtlantis_2005.vcproj", "{1A514902-028B-45DC-87E0-853551E7D030}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atSS3Link", "atSS3Link\atSS3Link_2005.vcproj", "{E110B250-445D-4773-B717-2AD3DD2EF3ED}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Win32 = Debug|Win32
@@ -91,6 +93,10 @@ Global
 		{1A514902-028B-45DC-87E0-853551E7D030}.Debug|Win32.Build.0 = Debug|Win32
 		{1A514902-028B-45DC-87E0-853551E7D030}.Release|Win32.ActiveCfg = Release|Win32
 		{1A514902-028B-45DC-87E0-853551E7D030}.Release|Win32.Build.0 = Release|Win32
+		{E110B250-445D-4773-B717-2AD3DD2EF3ED}.Debug|Win32.ActiveCfg = Debug|Win32
+		{E110B250-445D-4773-B717-2AD3DD2EF3ED}.Debug|Win32.Build.0 = Debug|Win32
+		{E110B250-445D-4773-B717-2AD3DD2EF3ED}.Release|Win32.ActiveCfg = Release|Win32
+		{E110B250-445D-4773-B717-2AD3DD2EF3ED}.Release|Win32.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

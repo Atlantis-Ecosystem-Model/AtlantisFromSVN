@@ -66,6 +66,8 @@
 static void Init_Mortality_Estimates(MSEBoxModel *bm);
 static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp);
 static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int migrationID, int do_debug);
+static void CheckDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int lid, int qid, int nspawn, int do_debug, int this_day, FILE *llogfp);
+static void Pad_The_Demography_Queues(MSEBoxModel *bm, int sp, int cohort, int nspawn, int qid, int lid, int aid, FILE *llogfp);
 static void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp);
 
 /**
@@ -100,7 +102,6 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 		do_debug = 1;
 	} else
 		do_debug = 0;
-	//do_debug = 1;
 
 	if (verbose > 0)
 		printf("First day of year so annual events are done first\n");
@@ -116,6 +117,8 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Done like this to get the drandom calls in the same order as the orginal code so that we get consistent results */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (sp == bm->which_check)
+			do_debug = 1;
 
 		/* Check that the group is on */
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
@@ -464,7 +467,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	int i, j, k, layerk, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, den, VarTime1,
 		VarTime2, stock_id = 0, diffdeep, cohort, flagdem, recruit_sp, diff, relk,
 		basecohort, stage, wrap_this, stid, countback, stepsize, num_steps,
-		newdim, olddim, temp_val, ngene, bcohort, nstk, sp_numGeneTypes, b;
+		newdim, olddim, temp_val, ngene, bcohort, nstk, sp_numGeneTypes;
 	int any_wrap = 0;
 	int spawn_queue_extension = 0;
 	int aging_queue_extension = 0;
@@ -845,6 +848,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 					needed here - or will end up with too many of them!!!! */
 					EMBRYO[sp].Larvae[stock_id][ngene][lid] += EMBRYO[sp].num_recruits[i][j][ngene][lid];
 
+					/**/
 					if (do_debug && (sp == bm->which_check)) {
 						fprintf(llogfp,
 							"%s, num_recruits_old_start-%d-%d: %e, VERTembryo%s-%d: %e (old: %e), KDENR: %e, adults_spawning: %e, vertdistrib: %e, bm->recruit_hdistrib%d-%s: %e, ngenes: %e\n",
@@ -852,6 +856,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 								EMBRYO[sp].Larvae[stock_id][ngene][lid], EMBRYO[sp].Larvae[stock_id][ngene][lid], KDENR[sp][stock_id], adults_spawning[stock_id], vertdistrib, i,
 								FunctGroupArray[sp].groupCode, bm->recruit_hdistrib[ngene][i][sp], ngenes);
 					}
+					/**/
 				}
 			}
 		}
@@ -878,7 +883,6 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 				quit("Trying to create a -ve index (aid: %d) for %s\n", aid, FunctGroupArray[sp].groupCode);
 
 			if(first_year) {
-				
 				if (sp == bm->which_check) {
 					fprintf(llogfp,"Aging %s-%d queue aid: %d\n", 
 						FunctGroupArray[sp].groupCode, cohort, aid);
@@ -962,60 +966,9 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 			EMBRYO[sp].next_age = EMBRYO[sp].Age_Now[cohort][expect_id];
 
 		/* Check dates sensible */
-		if ((do_debug && (bm->which_check == sp)) || ((EMBRYO[sp].Age_Now[cohort][expect_id] < this_day)
-			|| (EMBRYO[sp].StartDay[cohort][expect_id] < this_day) 
-				|| (EMBRYO[sp].Spawn_Now[cohort][expect_id] < this_day))) {
+		Pad_The_Demography_Queues(bm, sp, cohort, nspawn, qid, lid, aid, llogfp);
+		CheckDates(bm, sp, cohort, ngene, lid, qid, nspawn, do_debug, this_day, llogfp);
 
-			fprintf(llogfp, "%s-%d day: %f first_year: %d, AgeClassSize_sp: %f, num_in_yr: %d, Spawn_Now: %d, StartDay: %d, RecruitPeriod: %f, EndDay: %d, Age_now: %d\n",
-					FunctGroupArray[sp].groupCode, cohort, bm->dayt, first_year, AgeClassSize_sp, 
-					EMBRYO[sp].num_in_yr, EMBRYO[sp].Spawn_Now[cohort][qid],
-					EMBRYO[sp].StartDay[cohort][expect_id], EMBRYO[sp].RecruitPeriod[expect_id],
-					EMBRYO[sp].EndDay[cohort][expect_id], EMBRYO[sp].Age_Now[cohort][expect_id]);
-
-			fprintf(llogfp, "%s-%d now has latest in larval_queue: %d, latest_ageing queue: %d, latest_spawning_queue: %d\n",
-					FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].latest_in_larval_queue, EMBRYO[sp].latest_in_aging_queue, EMBRYO[sp].latest_in_spawn_queue);
-
-			for (i = 0; i< EMBRYO[sp].num_in_aging_queue; i++)
-				fprintf(llogfp, "%s-%d has Age_now[%d]: %d\n", FunctGroupArray[sp].groupCode, cohort, i, EMBRYO[sp].Age_Now[cohort][i]);
-
-			for (i = 0; i< EMBRYO[sp].num_in_spawn_queue; i++) {
-				fprintf(llogfp, "%s-%d has Spawn_now[%d]: %d, StartDay: %d, EndDay: %d, RecruitPeriod: %e\n", 
-					FunctGroupArray[sp].groupCode, cohort, i, EMBRYO[sp].Spawn_Now[cohort][i], 
-					EMBRYO[sp].StartDay[cohort][i], EMBRYO[sp].EndDay[cohort][i], EMBRYO[sp].RecruitPeriod[i]);
-			}
-
-			if(cohort == ((bm->K_num_max_cohort * bm->K_num_max_genetypes) - 1)){
-				for (i = 0; i< EMBRYO[sp].num_in_larval_queue; i++) {
-					fprintf(llogfp, "%s has Larvae[%d]: %e\n", FunctGroupArray[sp].groupCode, i, EMBRYO[sp].Larvae[0][0][i]);
-					for (b = 0; b < bm->nbox; b++) {
-						for ( k = 0; k < bm->wcnz; k++) {
-							fprintf(llogfp, "%s has num_rec[box: %d][layer: %d][%d]: %e\n",
-								FunctGroupArray[sp].groupCode, b, k, i, EMBRYO[sp].num_recruits[b][k][ngene][i]);
-						}
-					}
-				}
-			}
-
-			if((EMBRYO[sp].Age_Now[cohort][expect_id] < this_day)
-					|| (EMBRYO[sp].EndDay[cohort][expect_id] < this_day)
-					|| (EMBRYO[sp].Spawn_Now[cohort][expect_id] < this_day)){
-				fflush(llogfp);
-				quit("There was a spawning/aging date foul up in Annual_biology for %s see log file for details (age_now: %d end_day: %d spawn_now: %d this_day: %d)\n",
-						FunctGroupArray[sp].groupCode, EMBRYO[sp].Age_Now[cohort][expect_id],
-						EMBRYO[sp].EndDay[cohort][expect_id], EMBRYO[sp].Spawn_Now[cohort][expect_id], this_day);
-			}
-		}
-
-		/* Calibration helper messages */
-		if (do_debug && (bm->which_check == sp)) {
-			fprintf(llogfp, "%s-%d StartDay: %d, RecruitPeriod: %f, EndDay: %d, Age_now: %d\n",
-				FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].RecruitPeriod[lid], 
-				EMBRYO[sp].EndDay[cohort][lid], EMBRYO[sp].Age_Now[cohort][expect_id]);
-
-			for (stock_id = 0; stock_id < FunctGroupArray[sp].speciesParams[numstock_id]; stock_id++) {
-				fprintf(llogfp, "%s stock: %d VERTembryo: %e\n", FunctGroupArray[sp].groupCode, stock_id, EMBRYO[sp].Larvae[stock_id][ngene][lid]);
-			}
-		}
 	}
 
 	if (do_debug && (bm->which_check == sp)){
@@ -1026,7 +979,178 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	free1d(adults_spawning);
 	return;
 }
+
 /**
+ * \brief Pad out the queue in case age faster than have entries in the queue
+ */
+void Pad_The_Demography_Queues(MSEBoxModel *bm, int sp, int cohort, int nspawn, int qid, int lid, int aid, FILE *llogfp) {
+	int i, step, maxage = 0, maxspawn = 0, maxstart = 0, maxend = 0, maxage_id = 0, maxspawn_id = 0, maxstart_id = 0, maxend_id = 0;
+	int AgeClassSize_sp = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
+
+	if (AgeClassSize_sp < 1.0)   // TODO: ALLOW FOR MULTIPLE SPAWNING PER YEAR - currently only handles when one spawning/aging per year
+		return;
+
+	// First up find the max date in each case
+	for (i = 0; i < EMBRYO[sp].num_in_aging_queue; i++) {
+		if(EMBRYO[sp].Age_Now[cohort][i] > maxage) {
+			maxage = EMBRYO[sp].Age_Now[cohort][i];
+			maxage_id = i;
+		}
+	}
+	for (i = 0; i < EMBRYO[sp].num_in_spawn_queue; i++) {
+		if(EMBRYO[sp].Spawn_Now[cohort][i] > maxspawn) {
+			maxspawn = EMBRYO[sp].Spawn_Now[cohort][i];
+			maxspawn_id = i;
+		}
+	}
+	for (i = 0; i < EMBRYO[sp].num_in_larval_queue; i++) {
+		if(EMBRYO[sp].StartDay[cohort][i] > maxstart) {
+			maxstart = EMBRYO[sp].StartDay[cohort][i];
+			maxstart_id = i;
+		}
+		if(EMBRYO[sp].EndDay[cohort][i] > maxend) {
+			maxend = EMBRYO[sp].EndDay[cohort][i];
+			maxend_id = i;
+		}
+	}
+
+	// Now deal with oddness
+	for (i = (maxage_id + 1); i < EMBRYO[sp].num_in_aging_queue; i++) {
+		step = i - maxage_id;
+		if (EMBRYO[sp].Age_Now[cohort][i] <= maxage) {
+			EMBRYO[sp].Age_Now[cohort][i] = maxage + step * 365;
+		}
+	}
+	for (i = (maxspawn_id + 1); i < EMBRYO[sp].num_in_spawn_queue; i++) {
+		step = i - maxspawn_id;
+		if(EMBRYO[sp].Spawn_Now[cohort][i] <= maxspawn) {
+			EMBRYO[sp].Spawn_Now[cohort][i] = maxspawn + step * 365;
+		}
+	}
+	for (i = (maxstart_id + 1); i < EMBRYO[sp].num_in_larval_queue; i++) {
+		step = i - maxstart_id;
+		if(EMBRYO[sp].StartDay[cohort][i] <= maxstart) {
+			EMBRYO[sp].StartDay[cohort][i] = maxstart + step * 365;
+		}
+	}
+	for (i = (maxend_id + 1); i < EMBRYO[sp].num_in_larval_queue; i++) {
+		step = i - maxend_id;
+		if(EMBRYO[sp].EndDay[cohort][i] <= maxend) {
+			EMBRYO[sp].EndDay[cohort][i] = maxend + step * 365;
+		}
+	}
+
+	if(sp == bm->which_check) {
+		fprintf(llogfp, "Time: %e %s-%d maxage: %d maxspawn: %d maxstart: %d maxend: %d maxage_id: %d maxspawn_id: %d maxstart_id: %d maxend_id: %d\n",
+				bm->dayt, FunctGroupArray[sp].groupCode, cohort, maxage, maxspawn, maxstart, maxend,
+				maxage_id, maxspawn_id, maxstart_id, maxend_id);
+	}
+
+	return;
+}
+
+/**
+ * \brief Check on dates so that they make sense and queue not twisted
+ */
+void CheckDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int lid, int qid, int nspawn, int do_debug, int this_day, FILE *llogfp) {
+	int i, k;
+	double AgeClassSize_sp = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
+	int age_check, startday_check, spawn_check, endday_check;
+	int age_id = expect_id;
+	int spawn_id = expect_id;
+	int days_id = expect_id;
+
+	/* Find which dates to check */
+	age_check = EMBRYO[sp].Age_Now[cohort][expect_id];     // as is just a simple check vs next_age when calling Update_Age_Queue()
+
+	if ((EMBRYO[sp].EndDay[cohort][expect_id] + 1) <= this_day) {
+		startday_check = EMBRYO[sp].StartDay[cohort][expect_id + 1];  // As need to check the coming date, once Ecology_Init_Spawn_Params() updates, is ok
+		endday_check = EMBRYO[sp].EndDay[cohort][expect_id + 1];
+		days_id += 1;
+	} else {
+		startday_check = EMBRYO[sp].StartDay[cohort][expect_id];  // As no weirdness with wrapping over the end of the year so a simple check
+		endday_check = EMBRYO[sp].EndDay[cohort][expect_id];
+	}
+
+	if ((EMBRYO[sp].Spawn_Now[cohort][expect_id] + 2) <= this_day) {
+		spawn_check = EMBRYO[sp].Spawn_Now[cohort][expect_id + 1];    // As need to check the coming date, once Update_Spawn_Queue() updates, is ok
+		spawn_id += 1;
+	} else
+		spawn_check = EMBRYO[sp].Spawn_Now[cohort][expect_id];  // As no weirdness with wrapping over the end of the year so a simple check
+
+	//if ((do_debug && (bm->which_check == sp)) || ((age_check < this_day) || (startday_check < this_day) || (spawn_check < this_day))) {
+	if ((age_check < this_day) || (startday_check < this_day) || (spawn_check < this_day)) {
+
+		fprintf(llogfp, "%s-%d day: %f first_year: %d, AgeClassSize_sp: %f, num_in_yr: %d, Spawn_Now: %d, StartDay: %d, RecruitPeriod: %f, EndDay: %d, Age_now: %d\n",
+				FunctGroupArray[sp].groupCode, cohort, bm->dayt, first_year, AgeClassSize_sp,
+				EMBRYO[sp].num_in_yr, EMBRYO[sp].Spawn_Now[cohort][qid],
+				EMBRYO[sp].StartDay[cohort][days_id], EMBRYO[sp].RecruitPeriod[days_id],
+				EMBRYO[sp].EndDay[cohort][days_id], EMBRYO[sp].Age_Now[cohort][age_id]);
+
+		fprintf(llogfp, "%s-%d now has latest in larval_queue: %d, latest_ageing queue: %d, latest_spawning_queue: %d\n",
+				FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].latest_in_larval_queue, EMBRYO[sp].latest_in_aging_queue, EMBRYO[sp].latest_in_spawn_queue);
+
+		for (i = 0; i< EMBRYO[sp].num_in_aging_queue; i++)
+			fprintf(llogfp, "%s-%d has Age_now[%d]: %d\n", FunctGroupArray[sp].groupCode, cohort, i, EMBRYO[sp].Age_Now[cohort][i]);
+
+		for (i = 0; i< EMBRYO[sp].num_in_spawn_queue; i++) {
+			fprintf(llogfp, "%s-%d has Spawn_now[%d]: %d, StartDay: %d, EndDay: %d, RecruitPeriod: %e\n",
+				FunctGroupArray[sp].groupCode, cohort, i, EMBRYO[sp].Spawn_Now[cohort][i],
+				EMBRYO[sp].StartDay[cohort][i], EMBRYO[sp].EndDay[cohort][i], EMBRYO[sp].RecruitPeriod[i]);
+		}
+
+		/*
+		if(cohort == ((bm->K_num_max_cohort * bm->K_num_max_genetypes) - 1)){
+			for (i = 0; i< EMBRYO[sp].num_in_larval_queue; i++) {
+				fprintf(llogfp, "%s has Larvae[%d]: %e\n", FunctGroupArray[sp].groupCode, i, EMBRYO[sp].Larvae[0][0][i]);
+				for (b = 0; b < bm->nbox; b++) {
+					for ( k = 0; k < bm->wcnz; k++) {
+						fprintf(llogfp, "%s has num_rec[box: %d][layer: %d][%d]: %e\n",
+							FunctGroupArray[sp].groupCode, b, k, i, EMBRYO[sp].num_recruits[b][k][ngene][i]);
+					}
+				}
+			}
+		}
+		*/
+
+		if((age_check < this_day) || (endday_check < this_day) || (spawn_check < this_day)){
+			fflush(llogfp);
+			quit("There was a spawning/aging date foul up in Annual_biology for %s see log file for details (age_now: %d start_day: %d, end_day: %d spawn_now: %d this_day: %d)\n",
+					FunctGroupArray[sp].groupCode, EMBRYO[sp].Age_Now[cohort][age_id], EMBRYO[sp].StartDay[cohort][days_id],
+					EMBRYO[sp].EndDay[cohort][days_id], EMBRYO[sp].Spawn_Now[cohort][spawn_id], this_day);
+		}
+	}
+
+	/* Calibration helper messages */
+	if (do_debug && (bm->which_check == sp)) {
+
+		for (i = 0; i< EMBRYO[sp].num_in_aging_queue; i++) {
+			fprintf(llogfp, "%s-%d AgeDay: %d\n",
+				FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].Age_Now[cohort][i]);
+		}
+
+		for (i = 0; i< EMBRYO[sp].num_in_spawn_queue; i++) {
+			fprintf(llogfp, "%s-%d SpawnDay: %d\n",
+				FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].Spawn_Now[cohort][i]);
+		}
+
+		for (i =0; i < EMBRYO[sp].num_in_larval_queue; i++) {
+			fprintf(llogfp, "%s-%d StartDay: %d RecruitPeriod: %f EndDay: %d ",
+				FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].StartDay[cohort][i], EMBRYO[sp].RecruitPeriod[i], EMBRYO[sp].EndDay[cohort][i]);
+
+			for (k = 0; k < FunctGroupArray[sp].speciesParams[numstock_id]; k++) {
+				fprintf(llogfp, " VERTembryo-%d %e", k, EMBRYO[sp].Larvae[k][ngene][i]);
+			}
+
+			fprintf(llogfp, "\n");
+
+		}
+	}
+
+	return;
+}
+
+/******************************************************************************************************************
  * \brief Calculate the migration dates of the given species, cohort and migrationID combination.
  * The resulting values are stored in the Leave_now and Return_Now arrays (used to be MigrateAway and MigrateBack).
  * If the species is the bm->which_Check species and we are debuging this code messages

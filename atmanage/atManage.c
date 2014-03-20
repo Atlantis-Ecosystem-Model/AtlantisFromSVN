@@ -96,23 +96,23 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 		printf("Determine total effort\n");
 
 	/* Initialise local arrays */
-	for (sp = 0; sp < bm->K_num_fisheries; sp++) {
-		Harvest_Set_Harvest_Index(bm, sp, checkdone_id, 0);
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+		Harvest_Set_Harvest_Index(bm, nf, checkdone_id, 0);
 		for (ij = 0; ij < ncells; ij++) {
-			bm->CumEffort[sp][ij] += bm->Effort[ij][sp];
-			bm->OldEffort[ij][sp] = bm->Effort[ij][sp];
-			bm->totOldEffort[sp] += bm->OldEffort[ij][sp];
-			bm->Effort[ij][sp] = 0.0;
-			bm->TempCPUE[ij][sp] = 0.0;
+			bm->CumEffort[nf][ij] += bm->Effort[ij][nf];
+			bm->OldEffort[ij][nf] = bm->Effort[ij][nf];
+			bm->totOldEffort[nf] += bm->OldEffort[ij][nf];
+			bm->Effort[ij][nf] = 0.0;
+			bm->TempCPUE[ij][nf] = 0.0;
 
-			if (do_debug && (sp == bm->which_fleet)) {
-				fprintf(llogfp, "Time: %e, %s-%d, effort: %e (oldeffort: %e with totOldEffort: %e)\n", bm->dayt, FisheryArray[sp].fisheryCode, ij,
-						bm->Effort[ij][sp], bm->OldEffort[ij][sp], bm->totOldEffort[sp]);
+			if (do_debug && (nf == bm->which_fleet)) {
+				fprintf(llogfp, "Time: %e, %s-%d, effort: %e (oldeffort: %e with totOldEffort: %e)\n", bm->dayt, FisheryArray[nf].fisheryCode, ij,
+						bm->Effort[ij][nf], bm->OldEffort[ij][nf], bm->totOldEffort[nf]);
 			}
 
 		}
-		scale_effort[sp] = 0;
-		bm->totCPUE[sp] = 0;
+		scale_effort[nf] = 0;
+		bm->totCPUE[nf] = 0;
 	}
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++)
@@ -348,9 +348,8 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 					scale_effort[fishery_id] = EFF_scale0 * EFF_scale1 * EFF_scale2 * EFF_scale3 * EFF_scale4;
 
 					if (do_debug_nf) {
-						//if(fishery_id == trapBMS_id)
-						fprintf(llogfp, "Time: %e box %d %s in %d FCpressure: %e, EFF_scale1: %e, EFF_scale2: %e, EFF_scale3: %e, EFF_scale4: %e\n", bm->dayt,
-								ij, FisheryArray[fishery_id].fisheryCode, ij, FCpressure, EFF_scale1, EFF_scale2, EFF_scale3, EFF_scale4);
+						fprintf(llogfp, "Time: %e box %d %s in %d FCpressure: %e, EFF_scale0: %e, EFF_scale1: %e, EFF_scale2: %e, EFF_scale3: %e, EFF_scale4: %e\n", bm->dayt,
+								ij, FisheryArray[fishery_id].fisheryCode, ij, FCpressure, EFF_scale0, EFF_scale1, EFF_scale2, EFF_scale3, EFF_scale4);
 					}
 
 					/* Spatial management */
@@ -1189,8 +1188,14 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 	double mEff_offset, mEffscale, mEff_max, mEff_a, FCweight, tempFCpressure, boxarea, FCtestpressure, maxdepth_constraint, ntarget, totFCweight, FCpressure,
 			grow_effort, current_CPUE, CPUEshift, port_bit, cpue_bit, CPUE_and_port, mindepth_constraint;
 	double active_scale = 86400.0 / bm->dt;
-
+	double minday = 1.0;
 	int ncells = bm->nbox;
+
+	// So no body trying to do anything but basic effort on day 1
+	if(bm->tburnday < 1.0)
+		minday = 1.0;
+	else
+		minday = bm->tburnday;
 
 	if ((((bm->debug == debug_effort) || (bm->debug == debug_econeffort)) && ((bm->which_fleet == fishery_id) || (bm->which_fleet >= bm->K_num_fisheries)))
 			&& (bm->dayt > bm->checkstart)) {
@@ -1283,7 +1288,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 			tempFCpressure = mEff_max / (1.0 + exp(-mEff_a * bm->TempCPUE[ij][fishery_id])) - mEff_offset;
 
 			/* Get relative contribution from each port */
-			FCweight = bm->PortContrib[ij][fishery_id][pvalue_id];
+			FCweight = bm->PortContrib[fishery_id][ij][pvalue_id];
 
 			/* Take distance based weights and previous days CPUE distribution
 			 and use these to weight new effort allocation */
@@ -1343,7 +1348,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 			tempFCpressure = (bm->TempCPUE[ij][fishery_id] / (bm->totCPUE[fishery_id] + small_num)) * bm->totOldEffort[fishery_id];
 
 			/* Get relative contribution from each port */
-			FCweight = bm->PortContrib[ij][fishery_id][pvalue_id];
+			FCweight = bm->PortContrib[fishery_id][ij][pvalue_id];
 
 			/* Take distance based weights and previous days CPUE distribution
 			 and use these to weight new effort allocation */
@@ -1373,9 +1378,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		/* For the first step use some inital distributions */
 		mEffscale = bm->FISHERYprms[fishery_id][mFCscale_id];
 
-
-
-		if (bm->dayt < bm->tburnday) {
+		if (bm->dayt < minday) {
 			FCpressure = bm->Effort_hdistrib[ij][fishery_id][bm->QofY] * bm->FISHERYprms[fishery_id][EffortLevel_id];
 
 			if (do_debug) {
@@ -1401,11 +1404,11 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 			/** Relic code of some original steps involved - now use compound step calculated in CalcPortContrib
 			 tempFCpressure *= bm->Effort_hdistrib[ij][fishery_id][bm->QofY];
 			 tempFCpressure = (bm->TempCPUE[ij][fishery_id]/(bm->totCPUE[fishery_id] + small_num)) * bm->totOldEffort[fishery_id] * active_scale;
-			 FCweight = bm->PortContrib[ij][fishery_id][pvalue_id] / (bm->totPortContrib[fishery_id][simple_id] + small_num);
+			 FCweight = bm->PortContrib[fishery_id][ij][pvalue_id] / (bm->totPortContrib[fishery_id][simple_id] + small_num);
 			 **/
 
 			/* Get relative port and CPUE contributions */
-			port_bit = bm->PortContrib[ij][fishery_id][pvalue_id] / (bm->totPortContrib[fishery_id][simple_id] + small_num);
+			port_bit = bm->PortContrib[fishery_id][ij][pvalue_id] / (bm->totPortContrib[fishery_id][simple_id] + small_num);
 			cpue_bit = bm->TempCPUE[ij][fishery_id] / (bm->totCPUE[fishery_id] + small_num);
 
 			CPUE_and_port = port_bit * cpue_bit;
@@ -1602,7 +1605,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 	}
 
 
-	//fprintf(bm->logFile, "flagspeffortmodel = %d, FCpressure = %.20e\n", flagspeffortmodel, FCpressure);
+	//fprintf(bm->logFile, "%s has flagspeffortmodel = %d, FCpressure = %.20e\n", FisheryArray[fishery_id].fisheryCode, flagspeffortmodel, FCpressure);
 	return FCpressure;
 }
 
@@ -1937,7 +1940,7 @@ void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmod
 
 	bm->totPortContrib[fishery_id][simple_id] = 0.0;
 	for (b = 0; b < bm->nbox; b++) {
-		bm->PortContrib[b][fishery_id][pvalue_id] = 0.0;
+		bm->PortContrib[fishery_id][b][pvalue_id] = 0.0;
 		for (porti = 0; porti < bm->K_num_ports; porti++) {
 			/* See if ever an active port for this fishery */
 			flagfishhere = bm->Port_Fishery[fishery_id][porti];
@@ -1959,7 +1962,7 @@ void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmod
 			 fishers to either stay close to home or go far out to sea even when
 			 not economically efficent to do so */
 			if (flagfishhere) {
-				bm->PortContrib[b][fishery_id][pvalue_id] += mEffscale / bm->Port_distance[porti][b];
+				bm->PortContrib[fishery_id][b][pvalue_id] += mEffscale / bm->Port_distance[porti][b];
 
 				/*
 				 if(do_debug){
@@ -1970,7 +1973,7 @@ void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmod
 
 			}
 		}
-		bm->totPortContrib[fishery_id][simple_id] += bm->PortContrib[b][fishery_id][pvalue_id];
+		bm->totPortContrib[fishery_id][simple_id] += bm->PortContrib[fishery_id][b][pvalue_id];
 	}
 
 	/* Check port contributions and cap any excessive peaks if appropriate */
@@ -1981,24 +1984,24 @@ void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmod
 		//	bm->dayt, FisheryArray[fishery_id].fisheryCode, bm->totPortContrib[fishery_id][simple_id]);
 
 		for (b = 0; b < bm->nbox; b++) {
-			port_bit = bm->PortContrib[b][fishery_id][pvalue_id] / (bm->totPortContrib[fishery_id][simple_id] + small_num);
-			bm->PortContrib[b][fishery_id][clipped_id] = 0;
+			port_bit = bm->PortContrib[fishery_id][b][pvalue_id] / (bm->totPortContrib[fishery_id][simple_id] + small_num);
+			bm->PortContrib[fishery_id][b][clipped_id] = 0;
 			if (port_bit > bm->FISHERYprms[fishery_id][mFCpeak_id]) {
-				bm->PortContrib[b][fishery_id][pvalue_id] = bm->FISHERYprms[fishery_id][mFCpeak_id] * bm->totPortContrib[fishery_id][simple_id];
-				bm->PortContrib[b][fishery_id][clipped_id] = 1;
+				bm->PortContrib[fishery_id][b][pvalue_id] = bm->FISHERYprms[fishery_id][mFCpeak_id] * bm->totPortContrib[fishery_id][simple_id];
+				bm->PortContrib[fishery_id][b][clipped_id] = 1;
 
 				//fprintf(llogfp, "Time: %e, box: %d, %s portcontrib clipped to: %e (from %e)\n",
-				//	bm->dayt, ij, FisheryArray[fishery_id].fisheryCode, bm->PortContrib[ij][fishery_id][pvalue_id], port_bit);
+				//	bm->dayt, ij, FisheryArray[fishery_id].fisheryCode, bm->PortContrib[fishery_id][ij][pvalue_id], port_bit);
 			}
-			newport += bm->PortContrib[b][fishery_id][pvalue_id];
+			newport += bm->PortContrib[fishery_id][b][pvalue_id];
 		}
 		/* Rescale if necessary */
 		for (b = 0; b < bm->nbox; b++) {
-			if (bm->PortContrib[b][fishery_id][clipped_id] < 1) {
-				bm->PortContrib[b][fishery_id][pvalue_id] *= (bm->totPortContrib[fishery_id][simple_id]) / (newport + small_num);
+			if (bm->PortContrib[fishery_id][b][clipped_id] < 1) {
+				bm->PortContrib[fishery_id][b][pvalue_id] *= (bm->totPortContrib[fishery_id][simple_id]) / (newport + small_num);
 
 				//fprintf(llogfp, "Time: %e, box: %d, %s final portcontrib: %e\n",
-				//	bm->dayt, ij, FisheryArray[fishery_id].fisheryCode, bm->PortContrib[ij][fishery_id][pvalue_id]);
+				//	bm->dayt, ij, FisheryArray[fishery_id].fisheryCode, bm->PortContrib[fishery_id][ij][pvalue_id]);
 			}
 
 		}
@@ -2012,7 +2015,7 @@ void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmod
 		peak_effort = 0;
 		peak_cpue_port = 0;
 		for (b = 0; b < bm->nbox; b++) {
-			port_bit = bm->PortContrib[b][fishery_id][pvalue_id] / (bm->totPortContrib[fishery_id][simple_id] + small_num);
+			port_bit = bm->PortContrib[fishery_id][b][pvalue_id] / (bm->totPortContrib[fishery_id][simple_id] + small_num);
 
 			cpue_bit = bm->TempCPUE[b][fishery_id] / (bm->totCPUE[fishery_id] + small_num);
 			CPUE_and_port += (port_bit * cpue_bit);
@@ -2178,9 +2181,6 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 											in_box = 0;
 											if (FunctGroupArray[sp].isVertebrate == TRUE) {
 												/* Vertebrates */
-												//if(bm->distribVERT[ij][QuarterOfYear][adult_id][nid] || bm->distribVERT[ij][QuarterOfYear][juv_id][nid]){
-												//	in_box = 1;
-												//}
 												if (bm->distrib[ij][QuarterOfYear][adult_id][sp] || bm->distrib[ij][QuarterOfYear][juv_id][sp]) {
 													in_box = 1;
 												}

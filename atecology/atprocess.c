@@ -520,6 +520,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	double denom_step = 0.0;
 	double scalar = 1.0;
 
+	//printf("Creating totcatch arrays\n");
+
 	totcatch = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 
 	/* Added so we can compare old and new log files */
@@ -541,11 +543,19 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	refdet = 0.0;
 	graze_live = 0.0;
 
+	/* Get the cohort value = either adult or juv depending on the maturity age of the group */
+	chrtstage = Get_Cohort_Stage(bm, sp_id, cohort);
+
 	if(FunctGroupArray[sp_id].groupAgeType == AGE_STRUCTURED_BIOMASS){
 		ncohort = cohort;
 	}else{
 		ncohort = 0;
 	}
+
+	// Sanity check
+	if(ncohort >= FunctGroupArray[sp_id].numStages)
+		ncohort = FunctGroupArray[sp_id].numStages - 1;
+
 	if (!sp_feed_while_spawn && sp_spawn_now) {
 		if (chrt_mat < 1.0) {
 			/* Adjust biomass down according to proportion of the population currently spawning */
@@ -561,9 +571,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			|| is_overwintering || (mum_sp == 0.0)){
 		zero_out = 1;
 	}
-
-	/* Get the cohort value = either adult or juv depending on the maturity age of the group */
-	chrtstage = Get_Cohort_Stage(bm, sp_id, cohort);
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		preyID = i;
@@ -918,11 +925,11 @@ void Do_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, int flagcase, do
 void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
 		double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR,
 		double DLsed, double DRsed, double ***spGRAZEinfo) {
-
+	int chrtstage = Get_Cohort_Stage(bm, guild, cohort);
 	double SPmort, SPmortNH, SPgrazePB, SPgrazeBB, SPgrazeDR, SPgrazeDL, SPprodnDET;
-	double mL_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id] + mL_other;
-	double mQ_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mQ_id];
-	double mE_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
+	double mL_SP = FunctGroupArray[guild].cohortSpeciesParams[chrtstage][mL_id] + mL_other;
+	double mQ_SP = FunctGroupArray[guild].cohortSpeciesParams[chrtstage][mQ_id];
+	double mE_SP = FunctGroupArray[guild].cohortSpeciesParams[chrtstage][mE_id];
 	double FDM_SP = FunctGroupArray[guild].speciesParams[FDMort_id];
 	double FDG_SP = FunctGroupArray[guild].speciesParams[FDG_id];
 	double FDGDL_SP = FunctGroupArray[guild].speciesParams[FDGDL_id];

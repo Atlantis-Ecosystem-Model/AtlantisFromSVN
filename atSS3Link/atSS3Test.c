@@ -18,7 +18,6 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
-#include <unistd.h>
 
 /**
  * When this function is called it is assumed that all arrays are allocated and zeroed.
@@ -28,6 +27,7 @@
  */
 int SS3_Test_Init(MSEBoxModel *bm) {
 
+#ifndef _WIN32
 	int groupIndex = 2;
 	int sumregion = 0;
 	int nYears;
@@ -1989,7 +1989,7 @@ int SS3_Test_Init(MSEBoxModel *bm) {
 
 	bm->RBCestimation.RBCspeciesArray[groupIndex].SelLen = Util_Alloc_Init_3D_Double(nYears, (int) bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id],
 			(int) bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id], 0.0);
-
+#endif
 	return 0;
 }
 

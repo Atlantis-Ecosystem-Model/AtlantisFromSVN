@@ -111,7 +111,7 @@ static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int spe
  *
  */
 static void Scale_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int boxID) {
-	int speciesIndex;
+	int speciesIndex, stage;
 
 	/* Now also allow for other factors that effect mortality such as changes due to environmental forcing
 	 * and any changes specified in the change array
@@ -121,8 +121,8 @@ static void Scale_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int boxID) {
 		if (FunctGroupArray[speciesIndex].groupAgeType == BIOMASS) {
 			Scale_Cohort_Linear_Mortality(bm, llogfp, speciesIndex, 0, boxID);
 		} else {
-			Scale_Cohort_Linear_Mortality(bm, llogfp, speciesIndex, juv_id, boxID);
-			Scale_Cohort_Linear_Mortality(bm, llogfp, speciesIndex, adult_id, boxID);
+			for(stage = 0; stage < FunctGroupArray[speciesIndex].numStages; stage++)
+				Scale_Cohort_Linear_Mortality(bm, llogfp, speciesIndex, stage, boxID);
 		}
 	}
 }
@@ -402,20 +402,15 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, F
 			FunctGroupArray[sp].speciesParams[mS_id] = FunctGroupArray[sp].speciesParams[mS_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
 			switch (FunctGroupArray[sp].groupAgeType) {
 			case AGE_STRUCTURED_BIOMASS:
-				FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
-				FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
-				FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
-				FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
-
-				/* Test values */
-				FunctGroupArray[sp].cohortSpeciesParams[adult_id][mE_id] = 0; //1e-05;
-				FunctGroupArray[sp].cohortSpeciesParams[juv_id][mE_id] = 0; //1e-05;
-
+				for(stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mE_id] = 0; //1e-05;
+				}
 				break;
 			case BIOMASS: /* Intentional follow though */
 			case AGE_STRUCTURED: 
-				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
-					stage = Get_Cohort_Stage(bm, sp, cohort);
+				for(stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
 					FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
 					FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
 

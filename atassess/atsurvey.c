@@ -1386,6 +1386,8 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 						matage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
 						if (matage > bm->maxage)
 							matage = bm->maxage;
+						if (matage > FunctGroupArray[sp].numCohorts)
+							matage = FunctGroupArray[sp].numCohorts;
 
 						for (chrt = 0; chrt < matage; chrt++) {
 							for (i = 0; i < bm->K_num_size; i++) {

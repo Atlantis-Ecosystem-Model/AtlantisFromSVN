@@ -17,6 +17,7 @@
 #include <convertXML.h>
 
 static double Assess_errfun (double xlim);
+static void getMove(MSEBoxModel *bm, int species);
 
 /**
  * Allocate the Tier assessment data structures.
@@ -31,6 +32,8 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 	int sp_maxAge;
 	int sp_cCsel;
 	int nLen;
+
+	//printf("Creating Tier Assessment arrays\n");
 
 	// Need to read in from somewhere */
 	bm->RBCestimation.RBCspeciesArray = (RBCarrays *) malloc(sizeof(RBCarrays) * bm->K_num_tot_sp);
@@ -85,11 +88,12 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0 = Util_Alloc_Init_3D_Double(nYears, bm->K_num_sexes, bm->K_num_stocks_per_sp, 0.0);
 
 		//bm->RBCestimation.RBCspeciesArray[groupIndex].Xsa = Util_Alloc_Init_4D_Double(bm->K_num_reg, bm->K_num_reg, bm->K_num_max_cohort, bm->K_num_sexes, 0.0);
-		//bm->RBCestimation.RBCspeciesArray[groupIndex].Xmove = Util_Alloc_Init_5D_Double(bm->K_num_max_cohort, bm->K_num_sexes, bm->K_num_reg, bm->K_num_reg, bm->K_num_stocks_per_sp, 0.0);
+		bm->RBCestimation.RBCspeciesArray[groupIndex].Xmove = Util_Alloc_Init_5D_Double(bm->K_num_max_cohort, bm->K_num_sexes, bm->K_num_reg, bm->K_num_reg, bm->K_num_stocks_per_sp, 0.0);
 
 		/* Exploitation-related quantities */
-		//bm->RBCestimation.RBCspeciesArray[groupIndex].Calc_catch = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_fisheries, 0.0);
-		bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_fisheries, 0.0);
+		//bm->RBCestimation.RBCspeciesArray[groupIndex].Calc_catch = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg+1, bm->K_num_fisheries, 0.0);  // +1 so have sum over all regions
+		bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg+1, bm->K_num_fisheries, 0.0);  // +1 so have sum over all regions
+		bm->RBCestimation.RBCspeciesArray[groupIndex].EffortData = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg+1, bm->K_num_fisheries, 0.0);  // +1 so have sum over all regions
 
 		//bm->RBCestimation.RBCspeciesArray[groupIndex].RetCatch = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_fisheries, 0.0);
 		//bm->RBCestimation.RBCspeciesArray[groupIndex].TotCatch = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_fisheries, 0.0);
@@ -146,21 +150,21 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		bm->RBCestimation.RBCspeciesArray[groupIndex].AgeComp = Util_Alloc_Init_5D_Int(bm->K_num_max_cohort, 4, nYears, bm->K_num_sexes, bm->K_num_fisheries, 0);        /* Generated age composition data */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].AFss = Util_Alloc_Init_4D_Int(4, nYears, bm->K_num_sexes, bm->K_num_fisheries, 0);
 
-		//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEfuture = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0.0);         /* Flag for future CPUE by fleet */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEyears = Util_Alloc_Init_3D_Int(nYears, bm->K_num_reg, bm->K_num_fisheries, 0);    /* Flags which years (by fleet, region) for which to generate cpue */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcv = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
-		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
-		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
 		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEvar = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
 		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcorr = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
-		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEQdevs = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_fisheries, 0.0);
-		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEq = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_fisheries, 0.0);
-		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_fisheries, 0.0);
+		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg+1, bm->K_num_fisheries, 0.0);
+		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEdevs = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_fisheries, 0.0);
+		//	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEfuture = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0.0);         /* Flag for future CPUE by fleet */
+		//bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
+		//bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
+		//bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEq = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_fisheries, 0.0);
 
-		bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData = Util_Alloc_Init_4D_Double(2, nYears, bm->K_num_reg, bm->K_num_fisheries, 0.0);
+		bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg+1, bm->K_num_fisheries, 0.0);  // +1 so can have sum over all regions
 		bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
-		//	bm->RBCestimation.RBCspeciesArray[groupIndex].DiscFuture = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0.0);	     /* Flag for future discard by fleet */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].DiscYears = Util_Alloc_Init_2D_Int(nYears, bm->K_num_fisheries, 0);		/* Flags which years (by fleet) for which to generate discards to feed to/from SS3 */
+		//	bm->RBCestimation.RBCspeciesArray[groupIndex].DiscFuture = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0.0);	     /* Flag for future discard by fleet */
 
 		//	bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFuture = Util_Alloc_Init_1D_Int(4, 0.0);       /* Flag for future length data (retained, whole, discard) */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].LengthN = Util_Alloc_Init_1D_Int(4, 0);					  /* Sample size of length comps  (retained, whole, discard) */
@@ -199,12 +203,13 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_age = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);       /* Variance adjustment for age (SS control file) */
 
 		/* Derived quantities */
-		bm->RBCestimation.RBCspeciesArray[groupIndex].Num = Util_Alloc_Init_5D_Double(nYears, bm->K_num_max_cohort, bm->K_num_sexes, bm->K_num_reg, bm->K_num_stocks_per_sp, 0);         /* Number of animals stock j, sex s, age a, region r */
+		sp_maxAge = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id]);
+		bm->RBCestimation.RBCspeciesArray[groupIndex].Num = Util_Alloc_Init_5D_Double(nYears, sp_maxAge, bm->K_num_sexes, bm->K_num_reg, bm->K_num_stocks_per_sp, 0);         /* Number of animals stock j, sex s, age a, region r */
 
 		bm->RBCestimation.RBCspeciesArray[groupIndex].RetVulBio = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_fisheries, 0.0); /* Retainable vulnerable biomass by fleet,region,time */
 		//	bm->RBCestimation.RBCspeciesArray[groupIndex].RetVulBio_byall = Util_Alloc_Init_6D_Int(nYears, bm->K_num_max_cohort, bm->K_num_sexes, bm->K_num_fisheries, bm->K_num_reg, bm->K_num_stocks_per_sp, 0);  /* Retainable vulnerable biomass by stock, region, fleet, sex, age, time */
 
-		bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift = Util_Alloc_Init_2D_Double(bm->K_num_reg, bm->K_num_stocks_per_sp, 0.0);
+		bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift = Util_Alloc_Init_2D_Double(bm->K_num_reg+1, bm->K_num_stocks_per_sp, 0.0);
 		bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero = Util_Alloc_Init_2D_Double(bm->K_num_reg, bm->K_num_stocks_per_sp, 0.0);
 		bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_stocks_per_sp, 0.0);
 
@@ -267,7 +272,7 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData);
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData)
-			free4d(bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData);
+			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData);
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Uage)
 			free5d(bm->RBCestimation.RBCspeciesArray[groupIndex].Uage);
@@ -292,21 +297,6 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].LFss)
 			i_free4d(bm->RBCestimation.RBCspeciesArray[groupIndex].LFss);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEq)
-			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEq);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEQdevs)
-			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEQdevs);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen)
-			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow);
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEvar)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEvar);
@@ -368,6 +358,24 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEyears)
 			i_free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEyears);
+
+		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEdevs)
+			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEdevs);
+
+		/*
+		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEq)
+			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEq);
+
+		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen)
+			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen);
+
+		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu)
+			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu);
+
+		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow)
+			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow);
+		*/
+
 	}
 
 	if (bm->RBCestimation.RBCspeciesArray)
@@ -427,6 +435,8 @@ void YPRlen(MSEBoxModel *bm, int species, double fval, double natM, double *spbp
 	double *num;
 	double *z;
 	int maxage = (int)(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id] - 1);
+
+	//printf("Creating YPRlen arrays\n");
 
 	yield = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
 	yield_mid = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
@@ -503,6 +513,8 @@ void getF20_40_48_init_len(MSEBoxModel *bm, int species){
 
 	double thisalpha, thisbeta, thisfval, spbpr, spb0, spfrac, spbf, spbf0, rec_prog, avlen_atF;
 	int nfint = (int) (1000 * bm->RBCestimation.RBCspeciesParam[species][Tier3_maxF_id]);
+
+	//printf("Creating getF20_40_48_init_len arrays\n");
 
 	agesel = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
 	ageref = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
@@ -603,6 +615,10 @@ void SetUpBiology(MSEBoxModel *bm, int species, int yr1, int yr2)
 		}
 	}
 
+    // set up movement matrix
+   getMove(bm, species);
+
+
    // Calculate weight at age in first year if wt-age parameters provided (eqn 1.16)
 	if (!bm->RBCestimation.RBCspeciesParam[species][flagWAdirect_id]) {
 		for (j=0; j < bm->K_num_stocks_per_sp;j++){
@@ -630,6 +646,52 @@ void SetUpBiology(MSEBoxModel *bm, int species, int yr1, int yr2)
 		}
 	}
 }
+
+/*******************************************************************************
+ *
+ * Name:  getMove
+ * Description: get the values for the movement matrix Xmove, currently no movement
+ *
+ * Created : Oct 2007  Sally
+ * Modified for RUSS  Feb 2010
+ ******************************************************************************/
+void getMove(MSEBoxModel *bm, int species)
+{
+
+	/*
+	int j,s,a,r,r2;
+	d4_array sumX;
+
+	sumX.chaSize(1,Nstocks,1,Nsexes,0,MaxAge,1,Nregions);
+
+	for (j=1;j<=Nstocks;j++)
+		for (s=1;s<=Nsexes;s++)
+			for (a=0;a<=MaxAge;a++)
+				for (r=1;r<=Nregions;r++)
+					for (r2=1;r2<=Nregions;r2++)
+					{
+						if (r!= r2)
+						{
+							Xmove(j,r,r2,s,a) = T(j,s,r,r2)*Movrate(j,s,a);
+							sumX(j,s,a,r) = sumX(j,s,a,r) + Xmove(j,r,r2,s,a);
+						}
+					}
+	for (j=1;j<=Nstocks;j++)
+		for (s=1;s<=Nsexes;s++)
+			for (a=0;a<=MaxAge;a++)
+				for (r=1;r<=Nregions;r++)
+					for (r2=1;r2<=Nregions;r2++)
+					{
+						if (r == r2)
+							Xmove(j,r,r2,s,a) = 1 - sumX(j,s,a,r);
+					}
+
+	*/
+
+	return;
+}
+
+
 
 
 /******************************************************************************
@@ -677,6 +739,8 @@ void SetUpRecDevs(MSEBoxModel *bm, int species, int yr1, int yr2)
 	int ireg,jreg,t,year1,from;
 	double *means, *devs, *sg;
 	double **tt;
+
+	//printf("Creating SetUpRecDevs arrays\n");
 
 	means = Util_Alloc_Init_1D_Double(bm->K_num_reg, 0.0);
 	devs = Util_Alloc_Init_1D_Double(bm->K_num_reg, 0.0);
@@ -795,6 +859,7 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 		bm->RBCestimation.RBCspeciesParam[groupIndex][EstB0_id] = bm->estBo[groupIndex];
 		bm->RBCestimation.RBCspeciesParam[groupIndex][EstBcurr_id] = bm->RBCestimation.RBCspeciesParam[groupIndex][EstB0_id] * bm->RBCestimation.RBCspeciesParam[groupIndex][EstDepletion_id];
 		bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id] = tot_nf;
+		bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id] = (int) (FunctGroupArray[groupIndex].speciesParams[numstock_id]);
 
 		// average growth parameters over sexes
 		bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_S95_id] = bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_S50_id] - (log(1.0/0.95 - 1.0)/log(3.0)) * (bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_S50_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_S25_id]);
@@ -843,6 +908,11 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 
 		// set flag that need to generate historical data
 		bm->RBCestimation.RBCspeciesParam[groupIndex][HistDataInit_id] = FALSE;
+
+		// identify the ID of the group that is the last one with a tiered assessment
+		if((!FunctGroupArray[groupIndex].speciesParams[flagFonly_id]) && (FunctGroupArray[groupIndex].speciesParams[assess_flag_id] > 0)
+				 && (groupIndex > bm->RBCestimation.lastTierSp))
+			bm->RBCestimation.lastTierSp = groupIndex;
 	}
 
 	return 0;

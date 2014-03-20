@@ -236,6 +236,15 @@ double Amotry(MSEBoxModel *bm, double **p, double *y, double *psum, int ndim, in
 }
 
 
+/**
+ * \brief Powell routine - Numerical recipes
+ */
+void powell(MSEBoxModel *bm, int sp, double *xf, double **xunit, int npar, double ftol, int *iter, double *ss, int funkflag) {
+
+	return;
+}
+
+
 /********************** Model fitting function (funk) **************************/
 double Funk(MSEBoxModel *bm, int funkflag, int sp, int nchrt, int ndim, int YrMax, double prm_sp, double *X, FILE *ofp, double *xpar) {
 	int age, i;
@@ -285,7 +294,8 @@ double Funk(MSEBoxModel *bm, int funkflag, int sp, int nchrt, int ndim, int YrMa
 		EquilF_Funk(bm, sp, xpar, ofp);
 		break;
 	case SurplusProduction_model:
-
+		SurplusProduction(bm, sp, xpar, ofp);
+		break;
 	default:
 		quit("No such function flag defined - how did it get here?\n");
 		break;

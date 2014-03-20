@@ -60,6 +60,9 @@
     <ClCompile Include="upper_triangular.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="atAssessTierSetup.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\atAssessLib.h">
