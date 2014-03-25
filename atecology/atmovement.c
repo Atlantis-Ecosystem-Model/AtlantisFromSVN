@@ -677,7 +677,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			FSMG_grow, migtime, oldden, totdenom, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
 			avgsn, avgrn, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect,
 			o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale;
-	int enviro_depend = 0;
+	int enviro_depend = 0, sp_enviro_depend = 0;
 	int **counted;
 	int rij, rangeid, rocstage, thiscase1, thiscase2;
 	double nbox_spread;
@@ -1067,6 +1067,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 			temp_sensitive_sp = (int)(FunctGroupArray[sp].speciesParams[flagtempsensitive_id]);
 			salt_sensitive_sp = (int)(FunctGroupArray[sp].speciesParams[flagSaltSensitive_id]);
+			if(salt_sensitive_sp || temp_sensitive_sp)
+				sp_enviro_depend = 1;
+			else
+				sp_enviro_depend = 0;
 
 			localised_recruit = (int) (FunctGroupArray[sp].speciesParams[flaglocalrecruit_id]);
 			bearlive = (int) (FunctGroupArray[sp].speciesParams[flagbearlive_id]);
@@ -1644,7 +1648,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			 matrix to match adult distribution (for use in Vertebrate_Reproduction()) */
 			for (ngene = 0; ngene < FunctGroupArray[sp].numGeneTypes; ngene++) {
 				totad[ngene] = 1.0;
-				if ((bearlive || enviro_depend || (localised_recruit == at_parent_location)
+				if ((bearlive || sp_enviro_depend || (localised_recruit == at_parent_location)
 						|| (localised_recruit == larval_dispersal)) && (bm->TofY == EMBRYO[sp].StartDay[ngene][expect_id])
 						&& (bm->t / 86400.0 > 0.0)) {
 					totad[ngene] = 0.0;
@@ -1655,11 +1659,11 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 								temp_effect = 1.0;
 								current_enviro = bm->boxes[ij].tr[k][Temp_i];
-								if (bm->flagtempdepend && ((current_enviro < min_spawntemp_sp) || (current_enviro > max_spawntemp_sp)))
+								if (temp_sensitive_sp && ((current_enviro < min_spawntemp_sp) || (current_enviro > max_spawntemp_sp)))
 									temp_effect = 0.0;
 								salt_effect = 1.0;
 								current_enviro = bm->boxes[ij].tr[k][Salinity_i];
-								if (bm->flagsaltdepend && ((current_enviro < min_spawnsalt_sp) || (current_enviro > max_spawnsalt_sp)))
+								if (salt_sensitive_sp && ((current_enviro < min_spawnsalt_sp) || (current_enviro > max_spawnsalt_sp)))
 									salt_effect = 0.0;
 								o2_effect = 1.0;
 								current_enviro = bm->boxes[ij].tr[k][Oxygen_i];
@@ -1720,7 +1724,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				if (bm->boxes[ij].type != BOUNDARY) {
 					for (n = 0; n < FunctGroupArray[sp].numGeneTypes; n++) {
 						/* Normalise localised recruitment if necessary */
-						if ((bearlive || enviro_depend || (localised_recruit == at_parent_location))
+						if ((bearlive || sp_enviro_depend || (localised_recruit == at_parent_location))
 								&& (!enviro_depend && (totad[n] != 1.0))
 								&& (bm->TofY == EMBRYO[sp].StartDay[n][expect_id]) && (bm->t / 86400.0 > 0.0)) {
 							/* If not temperature dependent (when want to see effect of temperature potentially

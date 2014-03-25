@@ -907,6 +907,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Identify recruitment environmental forcing time series ids for each vertebrate group */
 	if (bm->flagtsforcerecruit) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			FunctGroupArray[sp].speciesParams[envforce_id] = -1;
 			if (FunctGroupArray[sp].isVertebrate == TRUE) {
 				for (b = 0; b < bm->env_force->nv; b++) {
 					if (strcmp(FunctGroupArray[sp].groupCode, bm->env_force->varname[b]) == 0)

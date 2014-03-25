@@ -3379,6 +3379,12 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_spawn_temp_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_spawn_temp_id);
+
+	if (bm->flagsaltdepend) {
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_spawn_salt_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_spawn_salt_id);
+	}
+
 	//Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, AgeClassSize_id);
 	// moved to csv file as needed by evolution code to set DNA data structure
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
