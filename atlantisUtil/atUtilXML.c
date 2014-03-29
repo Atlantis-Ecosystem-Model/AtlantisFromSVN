@@ -164,9 +164,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_KL", KL_id, "^KL_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
 		{ "FLAG_KU", KU_id, "^KU_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
 		{ "FLAG_KUP", KUP_id, "^KUP_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
-		{ "FLAG_KUP_COEFFT", KUP_coefft_id, "^KUP_coefft_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
 		{ "FLAG_KLP", KLP_id, "^KLP_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
-		{ "FLAG_KLP_COEFFT", KLP_coefft_id, "^KLP_coefft_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
+		{ "FLAG_KMAX_COEFFT", Kmax_coefft_id, "^Kmax_coefft_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
 		{ "FLAG_KDEP", KDEP_id, "^KDEP_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR }, //Sediment penetration depth
 		{ "FLAG_VLB", vlb_id, "^vlb_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_HTA", hta_id, "^hta_", no_checking, 1.0, SP_VERTS },

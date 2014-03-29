@@ -2798,8 +2798,7 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KLP_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KUP_id);
 	if(!bm->UseHardFeedingWindow){
-		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KLP_coefft_id);
-		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KUP_coefft_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Kmax_coefft_id);
 	}
 	Read_Invertebrate_SN_XML(bm, fileName, attributeGroupNode);
 

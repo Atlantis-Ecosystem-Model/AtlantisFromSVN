@@ -2491,12 +2491,9 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 			"0 - 0.0001");
 
 	if(!bm->UseHardFeedingWindow){
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, KUP_coefft_id,
-				"Gape size coefficient for vertebrates if using a smooth curve, to determine available prey fish groups - Upper limit steepness.", "", XML_TYPE_FLOAT,
-				"0 - 1000");
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, KLP_coefft_id,
-				"Gape size coefficient for vertebrates if using a smooth curve, to determine available prey fish groups - lower limit steepness.", "", XML_TYPE_FLOAT,
-				"0 - 1000");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, Kmax_coefft_id,
+				"Scalar coefficient on max pred-prey ratio for vertebrates if using a smooth curve, to determine available prey fish groups.", "", XML_TYPE_FLOAT,
+				"0 - 10");
 	}
 
 	Parse_File_Single_Line(bm, fp, fileName, groupingNode, "InvertebrateSN", "_sn$",

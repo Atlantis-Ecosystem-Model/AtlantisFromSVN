@@ -894,9 +894,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case KL_id:
 				case KU_id:
 				case KUP_id:
-				case KUP_coefft_id:
+				case Kmax_coefft_id:
 				case KLP_id:
-				case KLP_coefft_id:
 				case KDEP_id:
 				case KWSR_id:
 				case KWRR_id:

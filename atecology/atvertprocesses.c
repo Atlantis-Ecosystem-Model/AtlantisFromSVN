@@ -475,7 +475,7 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 	//double initavailfish, initstep1;
 	double eatthis, step1;
 	double fish_available = 0.0;
-	double KLP_SN, KUP_SN, rel_size, KLP_inflexion, KLP_coefft, KUP_inflexion, KUP_coefft, KLP_scalar, KUP_scalar, sizeScalar;
+	double KLP_SN, KUP_SN, rel_size, Kmax_coefft, sizeScalar;
 	int preyage, boxin, /*maxstock_id, */preystock, diff, relk, pHsensitive_sp;
 	double pHscalar;
 	int do_test = 0;
@@ -524,14 +524,13 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 					if ( bm->UseHardFeedingWindow ){
 						sizeScalar = 1.0;
 					} else {
-						rel_size = SP[prey][bpreychrt][SN_id] / SN;
-						KLP_inflexion = FunctGroupArray[guildcase].speciesParams[KLP_id];
-						KLP_coefft = FunctGroupArray[guildcase].speciesParams[KLP_coefft_id];
-						KUP_inflexion = FunctGroupArray[guildcase].speciesParams[KUP_id];
-						KUP_coefft = FunctGroupArray[guildcase].speciesParams[KUP_coefft_id];
-						KLP_scalar = 1.0 / ( 1.0 + exp(-1.0 * KLP_coefft * (rel_size - KLP_inflexion)));
-						KUP_scalar = 1.0 / ( 1.0 + exp(KUP_coefft * (rel_size - KUP_inflexion)));
-						sizeScalar = KLP_scalar * KUP_scalar;
+						Kmax_coefft = FunctGroupArray[guildcase].speciesParams[Kmax_coefft_id];
+						rel_size = SP[prey][bpreychrt][SN_id] / (SN * KUP_SN);
+						sizeScalar = rel_size * exp(Kmax_coefft * (1.0 - rel_size));
+						if(sizeScalar > 1.0)
+							sizeScalar = 1.0;
+						if(sizeScalar < 0.0)
+							sizeScalar = 0.0;
 					}
 
 					step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage]
