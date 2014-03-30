@@ -59,8 +59,6 @@ static void Read_Ecology_Time_Series(MSEBoxModel *bm, char *key, TimeSeries **ts
 	/* Read recruitment series data */
 	tsRead(buf, *ts);
 
-	printf("comparing units %s with %s\n", t_units, (*ts)->t_units);
-
 	/* Check data time units */
 	if (strcmp(t_units, (*ts)->t_units) != 0)
 		tsNewTimeUnits(*ts, t_units);
@@ -143,6 +141,8 @@ void Ecology_Read_Enviro_Forcing(MSEBoxModel *bm, char *key, TimeSeries **ts, ch
 	/* Allocate space for time series */
 	if (*ts == NULL && (*ts = (TimeSeries *) malloc(sizeof(TimeSeries))) == NULL)
 		quit("Ecology_Read_Enviro_Forcing: Can't allocate memory for %s time series\n", key);
+
+	printf("comparing units %s with %s\n", t_units, (*ts)->t_units);
 
 	/* Read forcing data */
 	tsRead(buf, *ts);
