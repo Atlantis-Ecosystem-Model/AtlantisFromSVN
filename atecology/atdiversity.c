@@ -171,6 +171,7 @@ int Do_Inheritance(MSEBoxModel *bm, int species, int ngene, int basecohort, int 
 		}
 		mean_param_val = mean_param_val / num_age_classes;
 		std_dev_param = std_dev_param / num_age_classes;
+		DNA[species].trait_shift[ntrait][0][0][evol_parent_var_id] = std_dev_param;
 
 		// Match it to the larval distributions
 		larval_param_val = DNA[species].trait_shift[ntrait][0][0][evol_birth_shift_id];
@@ -285,7 +286,8 @@ void Do_Phenotyic_Expression(MSEBoxModel *bm, int species, FILE *llogfp) {
  */
 void Do_Evolution(MSEBoxModel *bm, int species, FILE *llogfp) {
 	int ntrait, ngene;
-	double evol_scalar, mean_param_val, std_dev_param, stdev_map, inherited_shift, mean_shift ;
+	double evol_scalar, mean_param_val, std_dev_param, heritability, old_theoret_mean, abs_evol_change, std_dev_parents;
+	// double stdev_map;
 
 	if((!FunctGroupArray[species].speciesParams[flag_id]) || (!bm->flag_do_evolution) || (FunctGroupArray[species].numGeneTypes < 2))
 		return;  // As not active or evolution not active
@@ -307,26 +309,29 @@ void Do_Evolution(MSEBoxModel *bm, int species, FILE *llogfp) {
 
 			for (ngene = 0; ngene < FunctGroupArray[species].numGeneTypes; ngene++) {
 				/* Get evolutionary scalar for inheritance and trait shifts */
-				stdev_map = DNA[species].stdev_gene_map[ngene];
+				//stdev_map = DNA[species].stdev_gene_map[ngene];
 
 				/* Find final scalar for this genotype
-				 * For this want to have old_theoret_mean + shift + normal_variation
-				 * If the shift in the mean is to increase then add the shift,
-				 * if the shift is to smaller sizes then substract the shift
-				 * and if no change in the mean then no shift required.
+				 * For this want to have old_theoret_mean + shift * heritability + normal_variation
+				 * Use the relationship
 				 *
-				 * 	Don't multiply by absolute mean_val as getting rel_val shift as evol_scalar
-				 * 	then multiplied by property_val to get end result
+				 * abs_evol_change = (((new_mean - old_theoret_mean) / std_dev_parents) * heritability) * std_dev_larvae
+				 *
+				 * then
+				 * evol_scalar = abs_evol_change / old_theoret_mean
+				 *
+				 * Don't multiply by absolute mean_val as getting rel_val shift as evol_scalar
+				 * then multiplied by property_val to get end result
 				 *
 				 */
-				inherited_shift = FunctGroupArray[species].speciesParams[inheritance_id] * std_dev_param;
-				mean_shift = DNA[species].trait_shift[ntrait][0][0][evol_birth_shift_id];
-				if ( mean_shift > 1.0)
-					evol_scalar =  1.0 + inherited_shift * mean_shift + std_dev_param * stdev_map;
-				else if ( mean_shift == 1.0)
-					evol_scalar =  1.0 + std_dev_param * stdev_map;
-				else
-					evol_scalar =  1.0 - inherited_shift * mean_shift + std_dev_param * stdev_map;
+				heritability = FunctGroupArray[species].speciesParams[inheritance_id];
+				old_theoret_mean = DNA[species].trait[ntrait][0][evol_theoretmean_id];
+				std_dev_parents = DNA[species].trait_shift[ntrait][0][0][evol_parent_var_id];
+
+				abs_evol_change = (((mean_param_val - old_theoret_mean) / std_dev_parents) * heritability) * std_dev_param;
+
+				//evol_scalar =  1.0 + inherited_shift * mean_shift + std_dev_param * stdev_map;
+				evol_scalar = abs_evol_change / old_theoret_mean;
 
 				// Check shift not too extreme
 				if( evol_scalar > (1.0 + bm->max_rate_evol))

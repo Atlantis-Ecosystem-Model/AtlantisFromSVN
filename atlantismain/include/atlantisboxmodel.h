@@ -1730,6 +1730,7 @@ typedef enum {
 typedef enum {
 	evol_birth_shift_id = 0,
 	evol_birth_var_id,
+	evol_parent_var_id,
 	K_num_evol_shift
 } EVOL_SHIFT_INDICES;
 
