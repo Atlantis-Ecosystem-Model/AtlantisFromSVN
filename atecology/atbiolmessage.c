@@ -1627,11 +1627,11 @@ static void Write_SpecificPredMort(FILE *fid, MSEBoxModel *bm)
         			for (pred=0; pred<totnum; pred++) {
         				fprintf(fid," %e", bm->calcTrackedPredMort[sp][cohort][stock][pred][final_id]);
         			}
+        			fprintf(fid,"\n");
         		}
         	}
         }
     }
-    fprintf(fid,"\n");
 
     return;
 }

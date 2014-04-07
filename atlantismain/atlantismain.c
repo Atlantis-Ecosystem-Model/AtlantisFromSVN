@@ -1427,9 +1427,9 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	/* Fishing results */
 	bm->FishingResults = Util_Alloc_Init_2D_Double(nid, bm->K_num_fisheries, 0.0);
 	bm->FCcaught = (double **) alloc2d(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp);
-	bm->FCdiscard = (double **) alloc2d(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp);
 	bm->FCcaughttemp = (double ***) alloc3d(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_fisheries, bm->K_num_tot_sp);
 	bm->FCcocatch = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
+	bm->FCdiscard = (double **) alloc2d(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp);
 	bm->FCtsCarryOver = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, 2, bm->nbox + 1 + bm->K_num_stocks_per_sp, 0.0);
 
 	/* Mortality tracking - used to generate the mort output files */

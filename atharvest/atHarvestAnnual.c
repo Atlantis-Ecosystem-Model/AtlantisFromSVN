@@ -171,6 +171,14 @@ void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp) {
 						bm->Catch[b][k][n][ij] = 0.0;
 						bm->CumCatch[k][n][b][ij] = 0.0;
 					}
+                    
+                    if ((FunctGroupArray[k].speciesParams[flag_id] == TRUE) && (FunctGroupArray[k].groupAgeType == AGE_STRUCTURED)){
+                        for (ij = 0; ij < FunctGroupArray[k].numCohorts * FunctGroupArray[k].numGeneTypes; ij++) {
+                            FunctGroupArray[k].SizeCaught[ij][n][b] = 0.0;
+                            FunctGroupArray[k].SizeDiscard[ij][n][b] = 0.0;
+                        }
+                    }
+
 				}
 				bm->TotCumDiscards[k][n] = 0.0;
 				if(bm->OldCatchReset){
@@ -186,6 +194,7 @@ void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp) {
 				bm->TripCatch[k][n] = 0.0; // Reset here incase economic module not on, but still want the behaviour
 				bm->TotCumRecCatch[k] = 0.0;
 			}
+            
 		}
 	}
 	return;

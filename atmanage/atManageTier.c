@@ -119,9 +119,6 @@ void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 
 		/******* Actual assessment running *******/
 
-		// find out which data to generate
-		FindWhichData(bm, species, year);
-
 		// generate the appropriate data
 		GenData(bm, species, year);
 

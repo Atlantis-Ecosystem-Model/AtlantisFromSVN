@@ -3725,8 +3725,8 @@ typedef struct {
 
 	double ***FCcaughttemp; /**< Catch available as prey pool in current time-step */
 	double **FCcaught; /**< Cumulative fisheries catch statistics for storage and model output */
-	double **FCdiscard; /**< Cumulative fisheries discard statistics for storage and model output */
 	double ***FCtsCarryOver; /**< Carry over uncaught hisorical timeseries catch per box */
+	double **FCdiscard; /**< Cumulative fisheries discard statistics for storage and model output */
 
 	double ****Catch; /**< Current time-step fine scale (per box and age group)
 	 catch statistics for storage and model output - seems to be in tonnes - already multiplied by box volume and dt.*/
@@ -4158,7 +4158,8 @@ typedef struct {
 	int delayStart;
 #endif
 
-	int useRBCTiers;
+	int useRBCTiers;    /**< Whether doing tiered assessments or not */
+    int useGenMnomial;  /**< How generate the length and age data - whether with GenMnomial or standard in atassess */
 
 /*@}*/
 

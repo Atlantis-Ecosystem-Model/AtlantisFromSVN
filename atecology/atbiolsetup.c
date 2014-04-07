@@ -906,6 +906,10 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Identify recruitment environmental forcing time series ids for each vertebrate group */
 	if (bm->flagtsforcerecruit) {
+        
+        if(bm->env_force == NULL)
+            quit("The Recruitment_enviro_forcing file is missing - check force.prm to see the path and file name are correct or set flagtsforcerecruit to 0 to turn off this feature\n");
+        
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			FunctGroupArray[sp].speciesParams[envforce_id] = -1;
 			if (FunctGroupArray[sp].isVertebrate == TRUE) {

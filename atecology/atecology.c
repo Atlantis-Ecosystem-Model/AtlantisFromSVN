@@ -406,6 +406,11 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 
 	int i;
+    
+    // Find local region
+    //int reg_id = 0;
+    //if(bm->useRBCTiers)
+    //    reg_id = bm->regID[bm->current_box];
 
 	boxLayerInfo->PB_DL = 0.0;
 	boxLayerInfo->PB_DR = 0.0;
