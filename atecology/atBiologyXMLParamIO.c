@@ -3513,7 +3513,7 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp) {
 	/* Initalise the min and max depth values for each group - this is only used for the shallow and deep benthic groups.*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		FunctGroupArray[guild].speciesParams[mindepth_id] = 0;
-		FunctGroupArray[guild].speciesParams[maxdepth_id] = -1000000; /* Just a large number */
+		FunctGroupArray[guild].speciesParams[maxdepth_id] = 1000000; /* Just a large number */
 	}
 
 	Read_Setup_Values(bm, filename, inputDoc->children);
