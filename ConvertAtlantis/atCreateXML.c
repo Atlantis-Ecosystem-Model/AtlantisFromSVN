@@ -1594,7 +1594,8 @@ xmlNodePtr Create_Harvest_Fishery_Group_ParamXML(MSEBoxModel *bm, FILE *inputFP,
 				case prop_spawn_close_id:
 				case TAC_id:
 				case FC_case_id:
-				case avail_id:
+                case avail_id:
+                case assess_nf_id:
 					strcpy(strPtr, varStr);
 					speciesStr = strPtr + strlen(bm->SP_FISHERYprmsName[paramID]);
 					break;

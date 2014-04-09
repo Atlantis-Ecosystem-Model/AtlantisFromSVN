@@ -517,6 +517,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(bm->SP_FISHERYprmsName[saleprice_id], "%s", "saleprice");
 	sprintf(bm->SP_FISHERYprmsName[tax_id], "%s", "tax");
 	sprintf(bm->SP_FISHERYprmsName[deemedvalue_id], "%s", "deemed");
+    sprintf(bm->SP_FISHERYprmsName[assess_nf_id], "%s", "assess_nf_");
 
 
 	//#define catch_allowed 23				/* Catch currently allowed to take (quota - cumulative catch) */

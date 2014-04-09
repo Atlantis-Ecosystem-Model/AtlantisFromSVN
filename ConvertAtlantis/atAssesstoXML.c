@@ -421,6 +421,10 @@ void assessFishingSelectivityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlD
 
 	Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, avail_id,
 			"Availabilty (acessibility of stock) of fish, per fishery", "", XML_TYPE_FLOAT);
+    
+	Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, assess_nf_id,
+            "Mapping of fleet to assessment data streams", "", XML_TYPE_INTEGER);
+
 
 }
 
@@ -484,7 +488,7 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "HistYrMin", "First historical year", "", XML_TYPE_BOOLEAN, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "HistYrMax", "Last historical year", "", XML_TYPE_BOOLEAN, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "OverallMaxAge", "Greatest max age over all species", "", XML_TYPE_BOOLEAN, "0");
-
+    
 	Parse_File(bm, fp, fileName, groupingNode, "DiscardCV", "^discard_cv_", "Discard cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE,
 			Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
 

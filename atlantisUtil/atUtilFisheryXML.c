@@ -183,6 +183,7 @@ SpeciesParamStruct FisheryGroupParamsArray[numGroupFisheryParams] =
 
 	/* Assessment parameters */
 		{ "StockAvailability", avail_id, "^avail_", proportion_check, 1.0, SP_VERTS },
+        { "FleetMapping", assess_nf_id, "^assess_nf_", binary_check, 1.0, SP_FISHED },
 
 	/* Economic parameters */
 		{ "FishSalePrice", saleprice_id, "saleprice", no_checking, 1.0, SP_FISHED },

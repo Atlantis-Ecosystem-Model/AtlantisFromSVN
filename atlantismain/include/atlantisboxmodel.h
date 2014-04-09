@@ -817,62 +817,65 @@ typedef enum{
 #define DiscardsAtAge_result_id 3
 
 /* id numbers for vertebrate group specific fisheries parameters */
-#define sel_id 0
-#define flagQchange_id 1
-#define Q_num_changes_id 2
-#define q_id 3
-#define flaghabitat_id 4
-#define flagescapement_id 5
-#define p_escape_id 6
-#define Ka_escape_id 7
-#define Kb_escape_id 8
-#define flagdiscard_id 9
-#define flagchangeDISCRD_id 10
-#define DISCRD_num_changes_id 11
-#define FFCDR_id 12
-#define FCthreshli_id 13
-#define k_retain_id 14
-#define k_waste_id 15
-#define FC_thresh_id 16
-#define TAC_id 17
-#define FC_high_thresh_id 18
-#define flagimposecatch_id 19
-#define imposecatchstart_id 20
-#define imposecatchend_id 21
-#define saleprice_id 22					/** Current sale price in $/kg */
-#define catch_allowed 23				/* Catch currently allowed to take (quota - cumulative catch) */
-#define flagquota_id 24
-#define marketwgt_id 25					/* Market weighting for amount of fish feed to each market */
-#define co_sp_catch_id 26			    /* ID of companion in companion TAC */
-#define flagF_id 27					    /* flag indicating whether fishing mortalities being used instead of effort model */
-#define mFC_id 28
-#define mFC_num_changes_id 29
-#define flagFchange_id 30
-#define desired_chrt_id 31
-#define origprice_id 32
-#define co_sp_catch2_id 33			    /* ID of companion in companion TAC */
-#define incidmort_id 34
-#define TAC_num_changes_id 35
-#define mFC_start_age_id 36
-#define FC_reportscale_id 37
-#define TACvsMPA_id 38					/* Whether to reduce q to reflect effects of seasonal spawning season closures */
-#define prop_spawn_close_id 39
-#define trip_lim_id 40
-#define phase_out_id 41					/* Day of run when TAC should be phased out completely */
-#define phase_start_id 42				/* Day of run when TAC phase out begins */
-#define tax_id 43
-#define deemprice_id 44
-#define deemedvalue_id 45
-#define totquota_remain 46					/* Amount of owned quota remainging */
-#define FC_case_id 47
-#define avail_id 48
-#define origtax_id 49
-#define taxpaid_id 50
-#define FixedMinTax_id 51           /**< Fixed tax value */
-#define larger_extant_id 52
-#define mFC_scale_id 53
-
-#define tot_sp_specif_fishing_prms 54
+typedef enum {
+    sel_id,
+    flagQchange_id,
+    Q_num_changes_id,
+    q_id,
+    flaghabitat_id,
+    flagescapement_id,
+    p_escape_id,
+    Ka_escape_id,
+    Kb_escape_id,
+    flagdiscard_id,
+    flagchangeDISCRD_id,
+    DISCRD_num_changes_id,
+    FFCDR_id,
+    FCthreshli_id,
+    k_retain_id,
+    k_waste_id,
+    FC_thresh_id,
+    TAC_id,
+    FC_high_thresh_id,
+    flagimposecatch_id,
+    imposecatchstart_id,
+    imposecatchend_id,
+    saleprice_id,                       /** Current sale price in $/kg */
+    catch_allowed,                      /* Catch currently allowed to take (quota - cumulative catch) */
+    flagquota_id,
+    marketwgt_id,                       /* Market weighting for amount of fish feed to each market */
+    co_sp_catch_id,                     /* ID of companion in companion TAC */
+    flagF_id,                           /* flag indicating whether fishing mortalities being used instead of effort model */
+    mFC_id,
+    mFC_num_changes_id,
+    flagFchange_id,
+    desired_chrt_id,
+    origprice_id,
+    co_sp_catch2_id,                    /* ID of companion in companion TAC */
+    incidmort_id,
+    TAC_num_changes_id,
+    mFC_start_age_id,
+    FC_reportscale_id,
+    TACvsMPA_id,                        /* Whether to reduce q to reflect effects of seasonal spawning season closures */
+    prop_spawn_close_id,
+    trip_lim_id,
+    phase_out_id,                       /* Day of run when TAC should be phased out completely */
+    phase_start_id,                     /* Day of run when TAC phase out begins */
+    tax_id,
+    deemprice_id,
+    deemedvalue_id,
+    totquota_remain,                    /* Amount of owned quota remainging */
+    FC_case_id,
+    avail_id,
+    origtax_id,
+    taxpaid_id,
+    FixedMinTax_id,                     /**< Fixed tax value */
+    larger_extant_id,
+    mFC_scale_id,
+    assess_nf_id,
+    tot_sp_specif_fishing_prms
+    /* The total number of values should always be last */
+} SPFISHERY_PARAMS;
 
 /* id numbers for fisheries parameters */
 
@@ -1180,8 +1183,7 @@ typedef enum {
 #define longTrip 3
 
 /* Subfleet (average vessel) characteristics and economic parameters (after nboat) */
-//TODO: enum - then can loop over values.
-enum {
+typedef enum {
 	crew_size_id, capital_cost_id, max_trip_length_id, // used as if equivalent of Rich's EffortPerTrip
 	var_cost_id,
 	boat_size_id,
@@ -1274,8 +1276,7 @@ enum {
 	bycatchDiscount_id, 		/* Bycatch related equivalent of Rich's effortDiscount */
 	pereffort_cost_ind_id,
 	K_sub_fleet_params,
-
-};
+} SUBFLEET_PARAMS;
 
 #define K_sub_fleet_reporting tol_debt_id /* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
 #define K_ecolharvest_indicators 9

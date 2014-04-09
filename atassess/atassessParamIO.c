@@ -789,7 +789,7 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	/* Should change these all to check on if we are doing tier assessment for group instead of if they are being fished.
 	 * We are not going to do a tier assessment for all groups in the model.
 	 */
-
+    
 	attributeGroup = getParentNode(bm, fileName, groupingNode, "DiscardCV", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].DiscCV, no_checking, errorString,
