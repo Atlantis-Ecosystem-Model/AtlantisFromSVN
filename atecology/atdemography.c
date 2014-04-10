@@ -245,7 +245,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					Ecology_Find_Embryoes(bm, species, stock_id, plankton, CHLa, do_debug, llogfp);
 
 					/* Now spawning is started turn the switch off (so any once off events not repeated) */
-					EMBRYO[species].readytospawn = 0;
+					EMBRYO[species].readytospawn[stock_id] = 0;
 
 				} else {
 					for (cohort = ((FunctGroupArray[species].numCohorts * sp_numGeneTypes) - 1); cohort >= 0; cohort--) {
@@ -256,7 +256,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				/* Reset spawning readiness - can't do it at the time due to multiple layer handling */
 				if (overall_checkday == (sp_checkday + 1)) {
 					done_something = 1;
-					EMBRYO[species].readytospawn = 2; // Reset so ready for next spawning event (now this one is done)
+					EMBRYO[species].readytospawn[stock_id] = 2; // Reset so ready for next spawning event (now this one is done)
 
 					/* Determine population spawning */
 					Determine_Stock_Prop(bm, species, maxstock_id, 1, &amt, llogfp);
@@ -750,9 +750,11 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 
 	/* Reset larval values */
 	if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
-		if (overall_checkday == (EMBRYO[species].next_spawn - 2)) {
-			if (EMBRYO[species].readytospawn > 1)
-				EMBRYO[species].readytospawn = 1;
+        for (i = 0; i < maxstock_id; i++) {
+            if (overall_checkday == (EMBRYO[species].next_spawn - 2)) {
+                if (EMBRYO[species].readytospawn[i] > 1)
+                    EMBRYO[species].readytospawn[i] = 1;
+            }
 		}
 	}
 
@@ -1049,14 +1051,14 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 			quit("No such flagrecruit defined (i.e. value must be > 0)\n");
 			break;
 		case const_recruit: /* Fixed set of constants */
-			if (EMBRYO[species].readytospawn == 1)
+			if (EMBRYO[species].readytospawn[stock_id] == 1)
 				EMBRYO[species].Larvae[stock_id][ngene][qid] = KDENR_sp / ng;
 			break;
 		case chl_recruit: /* Proportional to primary productivity */
 			EMBRYO[species].Larvae[stock_id][ngene][qid] += recSTOCK[species][stock_id] * PP_sp * bm->cell_vol * (CHLa / ref_chl);
 			break;
 		case rand_recruit: /* Random - follows lognormal */
-			if (EMBRYO[species].readytospawn == 1)
+			if (EMBRYO[species].readytospawn[stock_id] == 1)
 				EMBRYO[species].Larvae[stock_id][ngene][qid] = recSTOCK[species][stock_id] * sp_log_mult * Util_Logx_Result(-lognorm_mu, lognorm_sigma);
 			break;
 		case plank_recruit: /* Spawn is based on plankton levels (not just CHLa) */
@@ -1097,7 +1099,7 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 			}
 			break;
 		case ts_recruit:/* Read in timeseries of recruitment */
-			if (EMBRYO[species].readytospawn == 1) {
+			if (EMBRYO[species].readytospawn[stock_id] == 1) {
 				EMBRYO[species].Larvae[stock_id][ngene][qid] = tsEval(bm->tsRecruit, tsrecruitid, bm->t);
 			}
 			break;
@@ -3499,7 +3501,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 					Ecology_Find_Invert_Spawn(bm, species, spawning_biomass, stock_id, plankton, CHLa, llogfp);
 
 					/* Now spawning is started turn the switch off (so any once off events not repeated) */
-					EMBRYO[species].readytospawn = 0;
+					EMBRYO[species].readytospawn[stock_id] = 0;
 
 					/* Did something */
 					did_something = 1;
@@ -3511,7 +3513,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 
 				/* Reset spawning readiness - can't do it at the time due to multiple layer handling */
 				if (overall_checkday == (sp_spawnday + additional_day)) {
-					EMBRYO[species].readytospawn = 2; // Reset so ready for next spawning event (now this one is done)
+					EMBRYO[species].readytospawn[stock_id] = 2; // Reset so ready for next spawning event (now this one is done)
 
 					/* Determine population spawning */
 					Determine_Stock_Prop(bm, species, maxstock_id, 1, &amt, llogfp);
@@ -3684,7 +3686,7 @@ void Ecology_Find_Invert_Spawn(MSEBoxModel *bm, int species, double spawning_bio
 			local_spawn_biomass = spawning_biomass;
 			break;
 		case ts_recruit:/* Read in timeseries of recruitment */
-			if (EMBRYO[species].readytospawn == 1) {
+			if (EMBRYO[species].readytospawn[stock_id] == 1) {
 				EMBRYO[species].Larvae[stock_id][ngene][qid] = tsEval(bm->tsRecruit, tsrecruitid, bm->t);
 			}
 			break;

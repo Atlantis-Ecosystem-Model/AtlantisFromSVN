@@ -293,7 +293,7 @@ typedef struct{
 	int **Spawn_Now;
 
 	/* Flags to trigger immediate action */
-	int readytospawn;
+	int *readytospawn;
 	int recruiting_now;
 	int next_spawn;
 	int next_age;

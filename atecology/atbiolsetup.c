@@ -865,7 +865,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* Handling of number of initial recruits in water column done
 			 in AnnualBiology() */
-			EMBRYO[sp].readytospawn = 1;
+            for (b = 0; b < FunctGroupArray[sp].speciesParams[numstock_id]; b++) {
+                EMBRYO[sp].readytospawn[b] = 1;
+            }
 		}
 	
 		/* Double check that have as many (or less) spawns as cohorts per year
@@ -2079,6 +2081,8 @@ void Free_Embryo(MSEBoxModel *bm) {
 
 			free3d(EMBRYO[sp].Larvae);
 			free4d(EMBRYO[sp].num_recruits);
+            
+            i_free1d(EMBRYO[sp].readytospawn);
 		}
 	}
 
@@ -3102,7 +3106,6 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 		EMBRYO[sp].num_in_yr = (int)(FunctGroupArray[sp].numSpawns);
 		max_num = (EMBRYO[sp].num_in_yr + 1) * 2;  // Multiplied by 2 as need it for the first year to cover larvae from the previous year
 		num_stocks = FunctGroupArray[sp].speciesParams[numstock_id];
-		EMBRYO[sp].readytospawn = 0;
 		EMBRYO[sp].recruiting_now = 0;
 		EMBRYO[sp].latest_in_larval_queue = 0;
 		EMBRYO[sp].latest_in_spawn_queue = 0;
@@ -3111,6 +3114,8 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 		EMBRYO[sp].num_in_aging_queue = max_num;
 		EMBRYO[sp].num_in_larval_queue = max_num;
 
+        EMBRYO[sp].readytospawn = Util_Alloc_Init_1D_Int(num_stocks, 0);;
+		
 		EMBRYO[sp].Age_Now = Util_Alloc_Init_2D_Int(max_num, cohort, 0);
 		EMBRYO[sp].Spawn_Now = Util_Alloc_Init_2D_Int(max_num, cohort, 0);
 		EMBRYO[sp].EndDay = Util_Alloc_Init_2D_Int(max_num, cohort, 0);
