@@ -1051,7 +1051,6 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 						continue;
 				}
 
-				//printf("guild = %d\n", guild);
 				if (guild != -1) {
 
 					guildCheck[guild] = TRUE;
