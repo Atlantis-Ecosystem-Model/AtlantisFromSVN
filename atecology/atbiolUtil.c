@@ -29,6 +29,9 @@
 #include "atecology.h"
 
 
+
+/* Bec test comment */
+
 /**
  * \brief Initialise the invertProps and processProps
  * for the given functional group.
