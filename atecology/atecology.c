@@ -2915,6 +2915,16 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 						if (habitatType == WC) {
 							boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]] = -(FunctGroupArray[guild].dead[cohort]
 									+ FunctGroupArray[guild].preyEaten[cohort][wc_id]);
+                            
+                            /*
+                            if((guild == bm->which_check) && (bm->current_box == bm->checkbox)){
+                                fflush(llogfp);
+                                fprintf(llogfp, "%s-%d numbers flux: %e, dead: %e, preyEaten: %Le\n", FunctGroupArray[guild].groupCode, cohort,
+                                    boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]],
+                                    FunctGroupArray[guild].dead[cohort], FunctGroupArray[guild].preyEaten[cohort][wc_id]);
+                                fflush(llogfp);
+                            }
+                            */
 
 #ifdef BROKER_LINK_ENABLED
 							if(do_BrokerLinkage){
@@ -3006,12 +3016,15 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 
 						/**
 						//if(guild == bm->which_check){
-						if((bm->which_check == guild) && (bm->dayt > bm->checkstart)){
+                        if((guild == bm->which_check) && (bm->current_box == bm->checkbox)){
+						//if((bm->which_check == guild) && (bm->dayt > bm->checkstart)){
+                            fflush(llogfp);
 							fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %Le dead: %.20e eaten: %Le SNgrow: %.20e RNgrow: %.20e\n",
 									bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort,
 									(FunctGroupArray[guild].dead[cohort] + FunctGroupArray[guild].preyEaten[cohort][wc_id]),
 									FunctGroupArray[guild].dead[cohort], FunctGroupArray[guild].preyEaten[cohort][wc_id],
 									FunctGroupArray[guild].grow[cohort][SN_id], FunctGroupArray[guild].grow[cohort][RN_id]);
+                            fflush(llogfp);
 						 }
 						**/
 

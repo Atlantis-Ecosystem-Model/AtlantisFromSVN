@@ -3468,8 +3468,8 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 					stuff_to_do = 1;
 				}
 
-				if(do_debug)
-				//if (do_debug && (bm->which_check == species))
+				//if(do_debug)
+				if (do_debug && (bm->which_check == species))
 					fprintf(llogfp, "day %d, %s-%d box: %d-%d starting_biom: %e, sp_Spawn_Now = %d, sp_Age_Now: %d, spawn_day: %d, age_day: %d, overall_checkday: %d, sp_spawnday: %d, additional_day: %d, stuff_to_do: %d\n", 
 						overall_checkday, FunctGroupArray[species].groupCode, cohort, bm->current_box, bm->current_layer, this_biom, sp_Spawn_Now, sp_Age_Now, EMBRYO[species].Spawn_Now[cohort][expect_id], EMBRYO[species].Age_Now[cohort][expect_id], overall_checkday, sp_spawnday, additional_day, stuff_to_do);
 

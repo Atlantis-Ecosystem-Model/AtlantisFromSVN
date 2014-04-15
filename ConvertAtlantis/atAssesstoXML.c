@@ -422,7 +422,7 @@ void assessFishingSelectivityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlD
 	Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, avail_id,
 			"Availabilty (acessibility of stock) of fish, per fishery", "", XML_TYPE_FLOAT);
     
-	Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, assess_nf_id,
+    Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, assess_nf_id,
             "Mapping of fleet to assessment data streams", "", XML_TYPE_INTEGER);
 
 

@@ -383,7 +383,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 		double wcFlux4, double smFlux, double epiFlux, double TotFlux, double FishingFlux, double *localWCFlux, double *localSEDFlux, double *localEPIFlux,
 		FILE *llogfp) {
 	int n = 0;
-	int fgIndex, index;
+	int fgIndex, index, nf;
 	int flagsp;
 	int vert_note = 0;
 
@@ -406,6 +406,9 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 									(FunctGroupArray[fgIndex].dead[n] + FunctGroupArray[fgIndex].preyEaten[n][wc_id]) * (spSPinfo[fgIndex][n][SN_id]
 											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol, FunctGroupArray[fgIndex].preyEaten[n][wc_id] * (spSPinfo[fgIndex][n][SN_id]
 											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol);
+							for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+								fprintf(llogfp, "%s-%d fishing %e\n", FisheryArray[nf].fisheryCode, nf, bm->Catch[bm->current_box][fgIndex][nf][bm->current_layer] / (bm->cell_vol * bm->dt + small_num));
+							}
 
 							fprintf(llogfp, "%s-%d flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, localWCFlux[FunctGroupArray[fgIndex].NumsTracers[n]]);
 

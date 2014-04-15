@@ -630,10 +630,11 @@ static void Get_Max_Flux_Change(MSEBoxModel *bm, double *tracerArray, double *fl
 	for (ij = 0; ij < numVariables; ij++) {
 
 		/* List fluxs and pools of every variable */
-		if (bm->ecotest == 4)
+		if ((bm->ecotest == 4) && (bm->dayt >= bm->checkstart)){
 			if(fluxArray[ij] > 0)
 				fprintf(llogfp, "Box: %d-%d (it_count: %d) Vari ij: %d (%s) has Netflux %e and local pool is %e\n", bm->current_box, bm->current_layer, it_count,
 						ij, Varname[ij + offset], fluxArray[ij], tracerArray[ij]);
+        }
 
 		/* Find the most unstable variable and its maximum change rate */
 		if ((Tolflag[ij + offset] == 1) && (tracerArray[ij] > 0.01)) {
@@ -737,7 +738,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 				ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
 				bm->current_box, bm->current_layer);
 
-		printf("Try setting ecotest to '4' in your biology input file. Redo your run and look at the bottom of your log.txt output file\n");
+		printf("Try setting ecotest to '4' or higher in your biology input file. Redo your run and look at the bottom of your log.txt output file\n");
 		fflush(llogfp);
 		Textfile_Dump(bm, llogfp);
 

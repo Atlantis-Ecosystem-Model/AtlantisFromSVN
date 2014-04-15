@@ -173,11 +173,19 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 
 					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
 						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
+                        
+                        if(values[cohort] > 1.0)
+                            quit("It does not make sense to have a mortality greater than 1.0 (%e) for %s stage %d\n", values[cohort], FunctGroupArray[guild].groupCode, cohort);
+                        
 					}
 					free(values);
 				} else {
 					FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
 							cohortSpeciesParamStructArray);
+                    
+                    if(FunctGroupArray[guild].cohortSpeciesParams[0][paramID] > 1.0)
+                        quit("It does not make sense to have a mortality greater than 1.0 (%e) for the single stage of %s. If this is an age structured (e.g. vertebrate) group make sure you have only provided a single value of the form XX_mQ 0.1 not an age structured value as for groups with multiple age stages\n", FunctGroupArray[guild].cohortSpeciesParams[0][paramID], FunctGroupArray[guild].groupCode);
+                    
 				}
 			}
 		}

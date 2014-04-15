@@ -654,7 +654,8 @@ void Partition_Weight(int sp, double pR_SP, double SN, double RN, double *FRC_sp
  *
  */
 void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens, double Wgt, double *mort, double *waste, FILE *llogfp) {
-	double mL, mQ, mE, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, opt_cond, starving, nat_mort, pred_mort, nums, mStarve;
+	double mL, mQ, mE, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, opt_cond, starving, nat_mort, pred_mort, nums, mStarve,
+        orig_mort, final_mort, mort_scalar;
 	int stock_id;
 	int stock_type = (int)(FunctGroupArray[guildcase].speciesParams[stockstruct_type_id]);
 	int diff = bm->wcnz - bm->boxes[bm->current_box].nz;
@@ -717,12 +718,20 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 
 	/* Total mortality */
 	*mort = nat_mort + pred_mort;
+    orig_mort = *mort;
+    if (*mort > nums)
+        *mort = nums;
+    final_mort = *mort;
+    if(orig_mort > 0)
+        mort_scalar = final_mort / orig_mort;
+    else
+        mort_scalar = 1.0;
 
-	/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals */
-	bm->calcMLinearMort[guildcase][current_id] += (mL * nums);
-	bm->calcELinearMort[guildcase][current_id] += (mE * nums);
-	bm->calcMQuadMort[guildcase][current_id] += (mQ * nums * nums);
-	bm->calcMPredMort[guildcase][current_id] += (pred_mort);
+	/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals - pro-rata any corrections */
+	bm->calcMLinearMort[guildcase][current_id] += (mL * nums) * mort_scalar;
+	bm->calcELinearMort[guildcase][current_id] += (mE * nums) * mort_scalar;
+	bm->calcMQuadMort[guildcase][current_id] += (mQ * nums * nums) * mort_scalar;
+	bm->calcMPredMort[guildcase][current_id] += (pred_mort) * mort_scalar;
 
 	/* Get the specific mort to be tracked - which involves knowing the stock */
 	stock_id = 0;
@@ -752,6 +761,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	 **/
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+    //if (guildcase == bm->which_check) {
 		fprintf(llogfp,
 				"Vert_Mortality outcomes: guildcase = %d, chrt = %d, stage = %d, nums = %e, starving = %e, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, SBtoDR = %.20e, FDStoDR = %.20e, waste = %.20e\n",
 				guildcase, chrt, stage, nums, starving, mL, mQ, pred_mort, nat_mort, *mort, SBtoDR, FDStoDR, *waste);
