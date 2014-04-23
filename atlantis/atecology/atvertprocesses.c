@@ -910,6 +910,8 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	double ratio, eatthis, step1;
 	int prey, preyage, boxin, chrtstage, preychrt, /*maxstock_id, */prey_stock_type, preystock, diff, relk;
 	char code[100];
+	int isGlobal = (FunctGroupArray[guildcase].diagTol == 2 && it_count == 1);
+
 
 	if (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS && chrt == 0)
 		sprintf(code, "j%s", FunctGroupArray[guildcase].groupCode);
@@ -922,7 +924,7 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 	}
 	// If something has gone wrong with the grazing term don't go any further here
-	if (grazedfish < 0)
+	if (grazedfish <= 0)
 		return;
 
 	if (FunctGroupArray[guildcase].speciesParams[overwintering_id] > 0) {
@@ -996,7 +998,11 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 							**/
 
 							if(bm->track_atomic_ratio == TRUE && step1 > 0){
-								Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, guildcase, chrt,  prey, preychrt, step1, habitatType);
+
+								/* Only account for loss in element in prey - gain in predator is handled when we calculate the growth value. */
+								Loose_Element(bm, boxLayerInfo, WC, prey, preychrt, step1, habitatType, isGlobal);
+
+								Gain_Fish_Element(bm, boxLayerInfo, WC, prey, preychrt, guildcase, chrt,  (grazedfish * ratio * bm->cell_vol), habitatType, isGlobal);
 							}
 
 							/**
@@ -1270,6 +1276,8 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 	int flag_sp, active_sp, predcase_sp, cohort, sp;
 	int do_level = 0;
 	int habitat;
+	int isGlobal = (FunctGroupArray[guildcase].diagTol == 2 && it_count == 1);
+
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(
@@ -1318,6 +1326,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 		for (cohort = 0; cohort < FunctGroupArray[guildcase].numCohorts; cohort++) {
 			if ((spSPinfo[guildcase][cohort][SN_id] > bm->min_pool) && (spSPinfo[guildcase][cohort][DEN_id] > bm->min_dens)) {
 
+
 				/* Note that only non-vertebrate prey read in here, vertebrate prey
 				 dealt with directly in the Vertebrate_Activities() subroutine */
 
@@ -1334,20 +1343,30 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				boxLayerInfo->DetritusProd[wc_id][DLdet_id] += VprodDLchrt;
 				boxLayerInfo->DetritusProd[wc_id][DRdet_id] += VprodDRchrt;
 
+				/* Bec add - check with Beth */
+				boxLayerInfo->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[RefDetIndex][wc_id];
+				boxLayerInfo->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[LabDetIndex][wc_id];
+
 				if(bm->track_atomic_ratio == TRUE){
+
 					/* Keep track of P ratio in DR and DL */
-					Update_Weighted_Ratios(bm, boxLayerInfo, wc_id, RefDetIndex, 0, guildcase, cohort, VprodDRchrt, level_id);
-					Update_Weighted_Ratios(bm, boxLayerInfo, wc_id, LabDetIndex, 0, guildcase, cohort, VprodDLchrt, level_id);
+					Gain_Element(bm, boxLayerInfo, wc_id, RefDetIndex, 0, guildcase, cohort, VprodDRchrt, level_id, isGlobal);
+					Gain_Element(bm, boxLayerInfo, wc_id, LabDetIndex, 0, guildcase, cohort, VprodDLchrt, level_id, isGlobal);
 
 					/* P release due to respiration and excretion*/
 					Calculate_Element_Release(bm, boxLayerInfo, guildcase, VreleaseNHchrt, wc_id, level_id);
 				}
+
 
 				boxLayerInfo->NutsProd[wc_id][NH_id] += VreleaseNHchrt;
 
 				/* Update global fluxes */
 				boxLayerInfo->DetritusProdGlobal[level_id][wc_id][DLdet_id] += VprodDLchrt;
 				boxLayerInfo->DetritusProdGlobal[level_id][wc_id][DRdet_id] += VprodDRchrt;
+
+				boxLayerInfo->DetritusLostGlobal[level_id][wc_id][DRdet_id] += GRAZEinfo[RefDetIndex][wc_id];
+				boxLayerInfo->DetritusLostGlobal[level_id][wc_id][DLdet_id] += GRAZEinfo[LabDetIndex][wc_id];
+
 				boxLayerInfo->NutsProdGlobal[level_id][wc_id][NH_id] += VreleaseNHchrt;
 
 				/* Update the invertebrate eaten values  - the vertebrates have already been handled in Partition_Grazed_Fish. */
@@ -1356,6 +1375,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 						if (FunctGroupArray[sp].isVertebrate == FALSE) {
 							FunctGroupArray[sp].preyEaten[0][habitat] += GRAZEinfo[sp][habitat];
 							FunctGroupArray[sp].preyEatenGlobal[0][level_id][habitat] += GRAZEinfo[sp][habitat];
+
 
 							/**
 							if((sp == bm->which_check) && (GRAZEinfo[sp][habitat] > 0)){
@@ -1368,7 +1388,9 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 							**/
 
 							if(bm->track_atomic_ratio == TRUE && GRAZEinfo[sp][habitat] > 0){
-								Update_Weighted_Ratios(bm, boxLayerInfo, level_id, guildcase, cohort, sp, 0, GRAZEinfo[sp][habitat], level_id);
+
+								/* Only account for loss of element in prey - gain in predator is handled when we calculate the growth value. */
+								Loose_Element(bm, boxLayerInfo, habitat, sp, 0, GRAZEinfo[sp][habitat], level_id, isGlobal);
 							}
 
 						}
@@ -1399,6 +1421,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				FunctGroupArray[guildcase].dead[cohort] += 0.0;
 				FunctGroupArray[guildcase].GrazeLive[cohort] = 0.0;
 			}
+
 		}
 	} else {
 		TotSP = 0.0;
@@ -1530,10 +1553,11 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	eatfish = spGRAZEinfo[availfish_id][wc_id];
 	eatcatch = spGRAZEinfo[availcatch_id][wc_id];
 
-	/*
-	fprintf(llogfp,"Time: %e box%d-%d %s-%d, preyfish: %e eatfish: %e\n",
-		bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, preyfish, eatfish);
-	*/
+	/**
+	if(guildcase == 16 && chrt == 0)
+		 fprintf(llogfp,"Time: %e box%d-%d %s-%d, preyfish: %e eatfish: %e, eatcatch= %e\n",
+		bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, preyfish, eatfish, eatcatch);
+	**/
 
 	if (fisheater)
 		Partition_Grazed_Fish(bm, boxLayerInfo, habitatType, guildcase, chrt, SN, preyfish, eatfish, spSPinfo, llogfp);
@@ -1606,6 +1630,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 		}
 	}
 
+
 	FunctGroupArray[guildcase].GrazeLive[chrt] += eatBact;
 
 	/**/
@@ -1622,6 +1647,12 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	*GrazeLive = FunctGroupArray[guildcase].GrazeLive[chrt];
 	sp_Growth = growth_scalar * (E1_sp * (FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
 				* SPgrazeDR);
+
+
+	/* Track growth due to non-vertebrates - vertebrates are handled in Partition_Grazed_fish */
+	if(bm->track_atomic_ratio == TRUE){
+		Vertebrates_Transfer_To_Pred(bm, boxLayerInfo, spGRAZEinfo, guildcase, chrt, growth_scalar, E1_sp, E2_sp, E3_sp, E4_sp, SPgrazeDL, SPgrazeDR, WC);
+	}
 
 	/*
 	//if(strcmp(FunctGroupArray[guildcase].groupCode, "FMM") == 0){

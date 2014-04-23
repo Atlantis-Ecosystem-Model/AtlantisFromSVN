@@ -819,7 +819,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
  *	\brief Invertebrate metabolic, consumption and waste processes
  *
  */
-void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
+void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
 		double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR,
 		double DLsed, double DRsed, double **spGRAZEinfo) {
 
@@ -836,6 +836,7 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	double dummy = MAXDOUBLE;
 	char code[100];
 	int habitat;
+	double scalar;
 
 	if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS && cohort == 0)
 		sprintf(code, "j%s", FunctGroupArray[guild].groupCode);
@@ -910,7 +911,19 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	growth_scalar = Ecology_Get_Growth_Scalar(bm, guild, cohort);
 	FunctGroupArray[guild].growth[cohort] = growth_scalar * (E_SP * FunctGroupArray[guild].GrazeLive[cohort] + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth);
 
+	if(bm->track_atomic_ratio == TRUE){
+		if (FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType
+					== MOB_EP_OTHER)
+			scalar = smLayerThick;
+		else
+			scalar = 1.0;
 
+		if (FunctGroupArray[guild].groupType == CEP)
+			Transfer_To_Pred(bm, boxLayerInfo, spGRAZEinfo, habitatType, guild, cohort, scalar, E_SP, EDR_SP, EDL_SP, WC);
+		else
+			Transfer_To_Pred(bm, boxLayerInfo, spGRAZEinfo, habitatType, guild, cohort, scalar, E_SP, EDR_SP, EDL_SP, habitatType);
+
+	}
 
 	/**
 	 Ammonia and detritus production by grazers.
@@ -931,8 +944,10 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	 production, with a fraction FDM going to detritus. It follows that:
 	 **/
 
-	FunctGroupArray[guild].releaseNH[cohort] = SPmortNH * (1.0 - FDM_SP) + FunctGroupArray[guild].GrazeLive[cohort] * (1.0 - E_SP)
-			* (1.0 - FDG_SP) + SPgrazeDR * (1.0 - EDR_SP) * (1.0 - FDGDR_SP) + SPgrazeDL * (1.0 - EDL_SP) * (1.0 - FDGDL_SP);
+	FunctGroupArray[guild].releaseNH[cohort] = SPmortNH * (1.0 - FDM_SP) +
+			FunctGroupArray[guild].GrazeLive[cohort] * (1.0 - E_SP) * (1.0 - FDG_SP) +
+			SPgrazeDR * (1.0 - EDR_SP) * (1.0 - FDGDR_SP) +
+			SPgrazeDL * (1.0 - EDL_SP) * (1.0 - FDGDL_SP);
 
 	FunctGroupArray[guild].prodnDL[cohort] = SPprodnDET * FDL_SP;
 	FunctGroupArray[guild].prodnDR[cohort] = SPprodnDET * (1.0 - FDL_SP);
@@ -941,6 +956,7 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	if (FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType
 			== MOB_EP_OTHER)
 		FunctGroupArray[guild].growth[cohort] *= smLayerThick;
+
 
 //	if ((bm->which_check == guild) && (bm->current_box == bm->checkbox)) {
 	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
@@ -1126,9 +1142,28 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 
 		/* Also take into account P and C values lost to mortality and lysis */
-		FunctGroupArray[sp_id].addRatioLost[0][p_id] = PRatio * FunctGroupArray[sp_id].lysis[0];
-		FunctGroupArray[sp_id].addRatioLost[0][c_id] =  CRatio * FunctGroupArray[sp_id].lysis[0];
 
+		if(FunctGroupArray[sp_id].groupType == SEAGRASS){
+			FunctGroupArray[sp_id].addRatioLost[0][p_id] = PRatio *  FunctGroupArray[sp_id].mortality[0];
+			FunctGroupArray[sp_id].addRatioLost[0][c_id] = CRatio * FunctGroupArray[sp_id].mortality[0];
+
+#ifdef NO_RATIO
+			FunctGroupArray[sp_id].addRatioLost[0][p_id] = 0;
+			FunctGroupArray[sp_id].addRatioLost[0][c_id] = 0;
+#endif
+
+
+		}else{
+
+			FunctGroupArray[sp_id].addRatioLost[0][p_id] = PRatio * (FunctGroupArray[sp_id].mortality[0] + FunctGroupArray[sp_id].lysis[0]);
+			FunctGroupArray[sp_id].addRatioLost[0][c_id] = CRatio * (FunctGroupArray[sp_id].mortality[0] + FunctGroupArray[sp_id].lysis[0]);
+
+#ifdef NO_RATIO
+			FunctGroupArray[sp_id].addRatioLost[0][p_id] = 0;
+			FunctGroupArray[sp_id].addRatioLost[0][c_id] = 0;
+#endif
+
+		}
 	}
 
 	if(bm->ecotest > 1){
