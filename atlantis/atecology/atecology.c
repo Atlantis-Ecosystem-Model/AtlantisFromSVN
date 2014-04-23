@@ -1393,11 +1393,12 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	int habitat_type = sed_id;
 	int i, hab;
 	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
+	int isGlobal;
 
 	boxLayerInfo->sDLscale = 1.0;
 	boxLayerInfo->sDRscale = 1.0;
 	boxLayerInfo->sDCscale = 1.0;
-	int isGlobal;
+
 
 	/* Initialise diagnostic tracer */
 	Reset_Arrays(bm, sed_id, it_count, boxLayerInfo);
