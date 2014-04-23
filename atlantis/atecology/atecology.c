@@ -953,7 +953,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 									FunctGroupArray[guild].growth[0], FunctGroupArray[guild].lysis[0],
 									FunctGroupArray[guild].mortality[0], dead, FunctGroupArray[guild].preyEaten[0][habitat_type]);
 						}
-						/*}
+						}
 						**/
 
 						boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] = FunctGroupArray[guild].growth[0];
