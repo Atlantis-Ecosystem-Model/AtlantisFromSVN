@@ -378,7 +378,7 @@ typedef enum {
 /**/
 //#if !defined(min)
 #ifndef min
-#define min(x,y)  ( (x) <= (y) ? (x) : (y)
+#define min(x,y)  ( (x) <= (y) ? (x) : (y) )
 #endif
 
 #if !defined(min)
