@@ -191,11 +191,11 @@ typedef struct {
     /* Additional tracers - only allocated if bm->track_atomic_ratio is TRUE.*/
     int **addRatioTracers;		/** The index of the additinal ratio tracers. One tracer per cohort per additional element we are tracking */
     double **addRatioFluxes;	/** The tracer flux. Allocated one tracer per cohort per additional element we are tracking */
-    double ***addRatioPred;			/** The amount of each element lost due to predation. One value per cohort, element and habitat.*/
-    double ***addRatioPredGained;			/** The amount of each element gained due to predation. One value per cohort, element and habitat.*/
+    long double ***addRatioPred;			/** The amount of each element lost due to predation. One value per cohort, element and habitat.*/
+    long double ***addRatioPredGained;			/** The amount of each element gained due to predation. One value per cohort, element and habitat.*/
 
-    double ****addRatioPredGlobal;
-    double ****addRatioPredGainedGlobal;
+    long double ****addRatioPredGlobal;
+    long double ****addRatioPredGainedGlobal;
 
     double **addRatioLost;			/** The amount of each element lost. Only used for primary producers. */
 

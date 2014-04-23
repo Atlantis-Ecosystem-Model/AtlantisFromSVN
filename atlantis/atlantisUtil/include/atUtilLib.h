@@ -101,6 +101,7 @@ void Util_Init_3D_Double(double ***array, int dim1, int dim2, int dim3, double v
 void Util_Init_2D_Double(double **array, int dim1, int dim2, double value);
 void Util_Init_1D_Double(double *array, int dim1, double value);
 
+void Util_Init_4D_Long_Double(long double ****array, int dim1, int dim2, int dim3, int dim4, long double value);
 void Util_Init_3D_Long_Double(long double ***array, int dim1, int dim2, int dim3, long double value);
 void Util_Init_2D_Long_Double(long double **array, int dim1, int dim2, long double value);
 
@@ -108,6 +109,7 @@ void Util_Init_2D_Long_Double(long double **array, int dim1, int dim2, long doub
 long double *Util_Alloc_Init_1D_Long_Double(int dim1, long double value);
 long double **Util_Alloc_Init_2D_Long_Double(int dim1, int dim2, long double value);
 long double ***Util_Alloc_Init_3D_Long_Double(int dim1, int dim2, int dim3, long double value);
+long double ****Util_Alloc_Init_4D_Long_Double(int dim1, int dim2, int dim3, int dim4, long double value);
 
 
 double *Util_Alloc_Init_1D_Double(int dim1, double value);
