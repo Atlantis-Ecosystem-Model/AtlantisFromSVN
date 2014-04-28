@@ -505,7 +505,7 @@ void Get_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_Bioma
 void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, double sp, double C_sp, double mum_sp, double KL_sp, double KU_sp, double vl_sp,
 		double ht_sp, double E1_sp, double E2_sp, double EDL_sp, double EDR_sp, int sp_feed_while_spawn, int sp_spawn_now, double chrt_mat,
 		double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double sp_Biomass) {  // sp_Biomass is only used for aquaculture, sp is used for everything else
-	double ** totcatch;
+	//double ** totcatch;
 	int preyID, max_hab;
 	int i = 0, kij = 0, fleet = 0;
 	int habitat, nut_val_sensitive_sp, eat_amt;
@@ -522,7 +522,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 	//printf("Creating totcatch arrays\n");
 
-	totcatch = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
+	//totcatch = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 
 	/* Added so we can compare old and new log files */
 	if (FunctGroupArray[sp_id].groupAgeType == AGE_STRUCTURED_BIOMASS && cohort == 0)
@@ -591,10 +591,10 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 			if (catcheater && bm->flag_fisheries_on){
 				for (fleet = 0; fleet < bm->K_num_fisheries; fleet++) {
-					 totcatch[i][kij] = bm->FCcaughttemp[i][fleet][kij] * bm->pFLEET[sp_id][fleet];
+					bm->groupTotCatch[i][kij] = bm->FCcaughttemp[i][fleet][kij] * bm->pFLEET[sp_id][fleet];
 				}
 				if(!bm->flag_olddiet)
-					totcatch[i][kij] *= bm->pSPFCeat[sp_id][preyID][cohort][kij];
+					bm->groupTotCatch[i][kij] *= bm->pSPFCeat[sp_id][preyID][cohort][kij];
 			}
 
 			if(flagcase == eat_minmax){
@@ -855,7 +855,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 				/** Sort out any catch consumed **/
 				if (catcheater && bm->flag_fisheries_on && (spCATCHGRAZEinfo[i][kij])){
 					for (fleet = 0; fleet < bm->K_num_fisheries; fleet++) {
-						ratio = bm->FCcaughttemp[i][fleet][kij] * bm->pFLEET[sp_id][fleet] / (totcatch[i][kij] + small_num);
+						ratio = bm->FCcaughttemp[i][fleet][kij] * bm->pFLEET[sp_id][fleet] / (bm->groupTotCatch[i][kij] + small_num);
 						if(!bm->flag_olddiet)
 							ratio *= bm->pSPFCeat[sp_id][i][cohort][kij];
 						if(FunctGroupArray[i].isVertebrate == TRUE)
@@ -883,7 +883,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 				"Eat outcomes: sp_id = %s:%d, tot_prey = %.20Le, living_prey = %.20Le, plant_prey = %.20Le, labdet = %.20Le, refdet = %.20Le, GrazeLive = %.20Le, CLEAR = %.20e\n",
 				code, cohort, tot_prey, living_prey, plant_prey, labdet, refdet, FunctGroupArray[sp_id].GrazeLive[cohort], FunctGroupArray[sp_id].CLEAR[cohort]);
 	}
-	free2d(totcatch);
+	//free2d(totcatch);
 
 	return;
 
