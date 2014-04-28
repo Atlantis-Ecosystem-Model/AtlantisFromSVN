@@ -1306,15 +1306,16 @@ static void Read_Habitat_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pare
 		BEDchange_max_num = SOFTchange_max_num;
 
 	/* Now we can allocate the BEDchange array */
-	BEDchange = (double ***) alloc3d(3, BEDchange_max_num, K_num_sed_type);
+	if(BEDchange_max_num > 0){
+		BEDchange = (double ***) alloc3d(3, BEDchange_max_num, K_num_sed_type);
 
-	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Change");
-	if (attributeGroup == NULL)
-		quit("Habitat_Change attribute group not found in input file %s.\n", fileName);
-	Read_Change_DataXML(bm, fileName, attributeGroup, "REEFchange", BEDchange[reef_id], REEFchange_max_num, no_checking);
-	Read_Change_DataXML(bm, fileName, attributeGroup, "FLATchange", BEDchange[flat_id], REEFchange_max_num, no_checking);
-	Read_Change_DataXML(bm, fileName, attributeGroup, "SOFTchange", BEDchange[soft_id], SOFTchange_max_num, no_checking);
-
+		attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Change");
+		if (attributeGroup == NULL)
+			quit("Habitat_Change attribute group not found in input file %s.\n", fileName);
+		Read_Change_DataXML(bm, fileName, attributeGroup, "REEFchange", BEDchange[reef_id], REEFchange_max_num, no_checking);
+		Read_Change_DataXML(bm, fileName, attributeGroup, "FLATchange", BEDchange[flat_id], REEFchange_max_num, no_checking);
+		Read_Change_DataXML(bm, fileName, attributeGroup, "SOFTchange", BEDchange[soft_id], SOFTchange_max_num, no_checking);
+	}
 	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Habitat/Habitat_Change", attributeGroupNode, binary_check, "Box_degraded", &Box_degradedi, bm->nbox) == FALSE) {
 		quit("Error: Unable to find parameters 'Habitat/Habitat_Change/Box_degraded' in input file %s\n", fileName);
 	}
