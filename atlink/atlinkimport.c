@@ -37,8 +37,6 @@ void UnpackArrays(MSEBoxModel *bm)
 	int fgIndex, layer=0, b=0, nr=0, nc=0, row=0, col=0, k=0;
 	double area=0, totval=0, origval;
 	int cohort, bid;
-	double tonnes_2_mg = 1.0; //REMOVE
-
 
 	/* Update the array */
 	switch(bm->eweLinkModule->convertPRMS.spacehandling){
@@ -61,7 +59,7 @@ void UnpackArrays(MSEBoxModel *bm)
 												col	= bm->boxes[b].export->cols[nc];
 												area = bm->boxes[b].export->bcellarea[nr][nc];  // area of box that contributes to cell [nr][nc] - calculated on startup
 												if(FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
-													bm->boxes[b].epi[bid] = bm->eweLinkModule->ImportArray[layer].values[row][col] * tonnes_2_mg * (area /  bm->eweLinkModule->ExportArray[layer].area[nr][nc]) * per_m2_from_per_km2;
+													bm->boxes[b].epi[bid] = bm->eweLinkModule->ImportArray[layer].values[row][col] * tonne_2_mg * (area /  bm->eweLinkModule->ExportArray[layer].area[nr][nc]) * per_m2_from_per_km2;
 												} else {
 													if(FunctGroupArray[fgIndex].habitatType == WC){
 														totval = 0;
@@ -70,7 +68,7 @@ void UnpackArrays(MSEBoxModel *bm)
 														}
 														for(k=0; k<bm->boxes[b].nz; k++){
 															origval = bm->boxes[b].tr[k][bid] * bm->boxes[b].dz[k];
-															bm->boxes[b].tr[k][bid] = bm->eweLinkModule->ImportArray[layer].values[row][col] * tonnes_2_mg * (area / bm->eweLinkModule->ExportArray[layer].area[nr][nc]) * per_m2_from_per_km2 * (origval / totval) / bm->boxes[b].dz[k];
+															bm->boxes[b].tr[k][bid] = bm->eweLinkModule->ImportArray[layer].values[row][col] * tonne_2_mg * (area / bm->eweLinkModule->ExportArray[layer].area[nr][nc]) * per_m2_from_per_km2 * (origval / totval) / bm->boxes[b].dz[k];
 														}
 													}
 													if(FunctGroupArray[fgIndex].habitatType == SED){
@@ -80,7 +78,7 @@ void UnpackArrays(MSEBoxModel *bm)
 														}
 														for(k=0; k<bm->boxes[b].sm.nz; k++){
 															origval = bm->boxes[b].sm.tr[k][bid] * bm->boxes[b].sm.dz[k];
-															bm->boxes[b].sm.tr[k][bid] = bm->eweLinkModule->ImportArray[layer].values[row][col] * tonnes_2_mg * (area / bm->eweLinkModule->ExportArray[layer].area[nr][nc]) * per_m2_from_per_km2 * (origval / totval) / bm->boxes[b].sm.dz[k];
+															bm->boxes[b].sm.tr[k][bid] = bm->eweLinkModule->ImportArray[layer].values[row][col] * tonne_2_mg * (area / bm->eweLinkModule->ExportArray[layer].area[nr][nc]) * per_m2_from_per_km2 * (origval / totval) / bm->boxes[b].sm.dz[k];
 														}
 													}
 												}

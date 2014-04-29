@@ -1438,6 +1438,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 				if (NumSp > 0.0) {
 					x_Sp = NumSp * Util_Mich_Ment(NumSp, FunctGroupArray[guild].speciesParams[sat_id] * area_hab);
 					Crwd_Effect = 1.0 - Util_Mich_Ment(x_Sp, FunctGroupArray[guild].speciesParams[thresh_id] * area_hab);
+                    Crwd_Effect *= Crwd_Effect;  // Used to be linear, but now quadratic so drops right away
 				} else {
 					Crwd_Effect = 1.0;
 				}

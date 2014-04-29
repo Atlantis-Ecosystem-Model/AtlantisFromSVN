@@ -396,7 +396,14 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 							+ FunctGroupArray[guild].preyEaten[cohort][habitatType]);
 
 	//				Si_Flux += (FunctGroupArray[guild].lysis[0] + FunctGroupArray[guild].preyEaten[cohort][habitatType]);  // TODO: Why was this only lysis and consumed?
+                    /*
+                    if (bm->dayt >= bm->checkstart) {
+                        fprintf(llogfp,"FunctGroupArray[%s].lysis[%d] = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].lysis[cohort]);
+						fprintf(llogfp,"FunctGroupArray[guild].preyEaten[%d][habitatType]= %Le\n", cohort, FunctGroupArray[guild].preyEaten[cohort][habitatType]);
 
+                    }
+                    */
+                    
 					if(!_finite(Si_Flux)){
 						printf("FunctGroupArray[%s].lysis[%d] = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].lysis[cohort]);
 						printf("FunctGroupArray[guild].preyEaten[%d][habitatType]= %Le\n", cohort, FunctGroupArray[guild].preyEaten[cohort][habitatType]);

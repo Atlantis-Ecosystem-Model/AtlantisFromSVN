@@ -84,6 +84,8 @@ void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 	if(bm->RBCestimation.RBCspeciesParam[species][HistDataInit_id] == FALSE) {
 		SS3Link_Init(bm, species);
 	}
+    
+    bm->RBCestimation.RBCspeciesArray[species].CurrentYear = year;
 
 
 	if(bm->RBCestimation.RBCspeciesParam[species][AssessStart_id] < year) {
@@ -586,6 +588,8 @@ void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *cur
 			fprintf(llogfp, "nf: %d avprop: %e\n", nf, avprop[nf]);
 		fprintf(llogfp, "\n");
 	}
+    
+    free1d(discrate);
 
 }
 
@@ -892,7 +896,9 @@ void TierThree_CC(MSEBoxModel *bm, int species, int year, double **propcatch, FI
 	free1d(ages);
 	i_free1d(propgt05);
 	free1d(agesel);
-	free1d(z);   // absolute max size needed
+	free1d(z);
+    free1d(mat);
+    free1d(wt);
 
 	return;
 
@@ -1759,7 +1765,6 @@ void TierFive_SP(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid
 		do_debug = 1;
 
 	sumregion = 0;
-	bm->RBCestimation.RBCspeciesArray[species].CurrentYear = year;
 	// inputs for downhill simplex
 	// parameters are Bstart, K, r
 

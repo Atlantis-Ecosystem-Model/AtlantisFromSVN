@@ -63,7 +63,7 @@
 /**
  * prototypes for static functions that are only defined in this file.
  */
-static void Init_Mortality_Estimates(MSEBoxModel *bm);
+//static void Init_Mortality_Estimates(MSEBoxModel *bm);
 static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp);
 static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int migrationID, int do_debug);
 static void CheckDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int lid, int qid, int nspawn, int do_debug, int this_day, FILE *llogfp);
@@ -102,6 +102,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 		do_debug = 1;
 	} else
 		do_debug = 0;
+	do_debug = 1;
 
 	if (verbose > 0)
 		printf("First day of year so annual events are done first\n");
@@ -115,6 +116,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 		//fprintf(llogfp, "Spawning and migration dates are sorted out for vertebrates\n");
 	}
 
+    /** Handle age structured migration and spawning */
 	/* Done like this to get the drandom calls in the same order as the orginal code so that we get consistent results */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (sp == bm->which_check)
@@ -185,24 +187,6 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					}
 				}
 
-				break;
-			case BIOMASS:
-				/* Do nothing handled above */
-				break;
-			case AGE_STRUCTURED_BIOMASS:
-				/* Do nothing handled above */
-				break;
-			}
-		}
-	}
-
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		/* Check that the group is on */
-		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
-			switch (FunctGroupArray[sp].groupAgeType) {
-			case AGE_STRUCTURED:
-			case BIOMASS:
-				/* Do nothing handled below */
 				break;
 			case AGE_STRUCTURED_BIOMASS:
 				nspawn = 0;
@@ -308,9 +292,9 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							else if (EMBRYO[sp].Spawn_Now[cohort][qid] >= 364)
 								EMBRYO[sp].Spawn_Now[cohort][qid] = 363;
 
-							if (do_debug && (sp == bm->which_check)) {
+							//if (do_debug && (sp == bm->which_check)) {
 								fprintf(llogfp, "%s-%d SpawnNow = %d (%d)", FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].Spawn_Now[cohort][qid], Time_Spawn_sp);
-							}
+							//}
 
 							/* Find dates of recruitment (beginning and end) - now compatible with handling of fully age structured groups */
 							EMBRYO[sp].StartDay[cohort][lid] = EMBRYO[sp].Spawn_Now[cohort][qid] + Recruit_Time_sp + VarTime2;
@@ -339,9 +323,9 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 									EMBRYO[sp].Age_Now[cohort][aid] = 363;
 							}
 
-							if (do_debug && (sp == bm->which_check)) {
+							//if (do_debug && (sp == bm->which_check)) {
 								fprintf(llogfp, " AgeNow%d = %d (%d) \n", aid, EMBRYO[sp].Age_Now[cohort][aid], Time_Age_sp);
-							}
+							//}
 
 							EMBRYO[sp].Spawn_Now[cohort][qid] += this_day;
 							EMBRYO[sp].StartDay[cohort][lid] += this_day;
@@ -367,33 +351,18 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							if(EMBRYO[sp].next_age > EMBRYO[sp].Age_Now[cohort][expect_id])
 								EMBRYO[sp].next_age = EMBRYO[sp].Age_Now[cohort][expect_id];
 
-							if (do_debug && (sp == bm->which_check)){
+							//if (do_debug && (sp == bm->which_check)){
 								fprintf(llogfp,"%s annual setting next_spawn to %d, next_age to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_spawn, EMBRYO[sp].next_age);
-							}
+							//}
 						}
 					}
 				}
 				break;
-			}
-		}
-	}
-
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-
-		/* Check that the group is on */
-		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
-			switch (FunctGroupArray[sp].groupAgeType) {
-			case AGE_STRUCTURED:
-			case AGE_STRUCTURED_BIOMASS:
-				/* Do nothing handled above*/
-				break;
-			case BIOMASS:
+            case BIOMASS:
 				/* Loop through each possible migration and calcule the migration dates */
 				for (migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
 					Calculate_Migration_Dates(bm, llogfp, sp, 0, migrationID, do_debug);
-				break;
-				/* Do nothing handled above */
-				break;
+ 				break;
 			}
 		}
 	}
@@ -404,8 +373,8 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 	/* Write out annual stock size file */
 	Ecology_Calculate_Total_Abundance(bm, bm->dt, -1, llogfp);
 
-	/* Initialse mortality estimate arrays */
-	Init_Mortality_Estimates(bm);
+	/* Initialse mortality estimate arrays  - now dealt with in Ecology_Update_Invert_Cohorts()*/
+	//Init_Mortality_Estimates(bm);
 
 	/* Scale the groups size (sn and rn values) */
 	Scale_Group_Size(bm, llogfp);
@@ -418,14 +387,14 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
  *  mortality for output. (NB: in some cases some of these already reset
  *  in Assess_Psuedo_Estimate_Prm())
  *
- */
+ *
 
 static void Init_Mortality_Estimates(MSEBoxModel *bm) {
 	int sp, pred;
 
-	/* Re-initialise mortality array for biomass pool invertebrates */
+	// Re-initialise mortality array for biomass pool invertebrates
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		/* For biomass pool invertebrates store starting biomass */
+		// For biomass pool invertebrates store starting biomass
 		if ((FunctGroupArray[sp].isVertebrate == FALSE) && (FunctGroupArray[sp].groupAgeType == BIOMASS)) {
 			bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
 			bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
@@ -444,7 +413,7 @@ static void Init_Mortality_Estimates(MSEBoxModel *bm) {
 	}
 	return;
 }
-
+*/
 /**
  * \brief Initialise the vertebrate spawning dates.
  *
@@ -472,6 +441,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	int spawn_queue_extension = 0;
 	int aging_queue_extension = 0;
 	int larval_queue_extension = 0;
+    double prod_scalar = 1.0;
 
 	double *adults_spawning = (double *) alloc1d(bm->K_num_stocks_per_sp);
 
@@ -842,7 +812,11 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 					is the number spawning so scaling pups_per_adult by number
 					of adults to get the final numbers produced */
 					ngenes = (double)(FunctGroupArray[sp].numGeneTypes);
-					EMBRYO[sp].num_recruits[i][j][ngene][lid] = KDENR[sp][stock_id] * adults_spawning[stock_id] * vertdistrib * bm->recruit_hdistrib[ngene][i][sp] / ngenes;
+                    if(FunctGroupArray[sp].isCultured)
+                        prod_scalar = 1.0;
+                    else
+                        prod_scalar = adults_spawning[stock_id];
+					EMBRYO[sp].num_recruits[i][j][ngene][lid] = KDENR[sp][stock_id] * prod_scalar * vertdistrib * bm->recruit_hdistrib[ngene][i][sp] / ngenes;
 
 					/* Update total number of potential recruits
 					that were spawned last year (before model began)

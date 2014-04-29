@@ -574,7 +574,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 				spGRAZEinfo[preyID][kij][habitat] = 0.0;
 			}
 			spCATCHGRAZEinfo[preyID][kij] = 0.0;
-			/* Calculate how much of each possible prey biomass is actually available for consumption by this group/cohort
+			
+            /* Calculate how much of each possible prey biomass is actually available for consumption by this group/cohort
 			 * The results of these calculations are stored in the EATINGinfo array.
 			 */
 			if((FunctGroupArray[preyID].isOncePerDt == FALSE) || (it_count == 1)) {
@@ -662,7 +663,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 						spGRAZEinfo[i][kij][habitat] = EATINGinfo[i][kij][habitat] * CLEAR * pHscalar;
 
 						/**
-						if ((bm->which_check == sp_id) && (bm->current_box == bm->checkbox)) {
+						//if ((bm->which_check == sp_id) && (bm->current_box == bm->checkbox)) {
+                        if ((FunctGroupArray[i].groupAgeType == AGE_STRUCTURED_BIOMASS) && (bm->current_box == 1)){
 							fprintf(llogfp,"Time %e box%d-%d it_count: %d, %s-%d eating %s hab: %d, spGRAZEinfo: %e, EATINGinfo: %e CLEAR: %Lf pHscalar: %Lf ",
 									bm->dayt, bm->current_box, bm->current_layer, it_count, FunctGroupArray[sp_id].groupCode, cohort, FunctGroupArray[i].groupCode, habitat, spGRAZEinfo[i][kij][habitat], EATINGinfo[i][kij][habitat], CLEAR, pHscalar);
 							fprintf(llogfp,"CLEAR: %Lf, step1: %Lf, living_prey: %Lf, E1_sp: %e, plant_prey: %Lf, E2_sp: %e, labdet: %Lf, EDL_sp: %e, refdet: %Lf EDR_sp: %e, C_sp: %e, mum_sp: %e, sp: %e,\n",
@@ -932,6 +934,7 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	double cyst_transfer = 0.0;
 	double dummy = MAXDOUBLE;
 	double sp_GrazeFeed = 0.0;
+    double aquacult_fry = 0.0;
 
 	char code[100];
 	int habitat;
@@ -981,6 +984,11 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 		cyst_transfer = 0.0;
 	}
 
+    /* Get Aquaculture fry additions - cirrecting from total biomass to mg/m3 */
+    if (FunctGroupArray[guild].isCultured){
+        aquacult_fry = FunctGroupArray[guild].speciesParams[aquacult_fry_id] * bm->recruit_hdistrib[0][bm->current_box][guild] * tonne_2_mg / (bm->boxes[bm->current_box].area * wcLayerThick);
+    }
+    
 	/* Do mortality */
 	bm->calcMLinearMort[guild][current_id] += (mL_SP * SP + cyst_transfer);
 	bm->calcELinearMort[guild][current_id] += (mE_SP * SP);
@@ -1010,7 +1018,7 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 
 	/* Growth */
 	FunctGroupArray[guild].grazing[cohort] = FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL + sp_GrazeFeed;
-	FunctGroupArray[guild].growth[cohort] = E_SP * (FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth;
+	FunctGroupArray[guild].growth[cohort] = E_SP * (FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth + aquacult_fry;
 
 
 	/**
@@ -1804,7 +1812,8 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 	}
 
 	/**
-	if(prey == bm->which_check) {
+	//if(prey == bm->which_check) {
+    if ((FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS) && (bm->current_box == 1)){
 		fprintf(llogfp,"box%d-%d guildcase %s-%d eating %s-%d habitat: %d preyEaten: %Le preyEatenGlobal: %Le grazeinfo: %.20e step1: %.20e scalar: %.20e\n",
 				bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, cohort, FunctGroupArray[prey].groupCode, prey_chrt,
 				habitat, FunctGroupArray[prey].preyEaten[prey_chrt][habitat],

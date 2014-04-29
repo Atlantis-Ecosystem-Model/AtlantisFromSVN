@@ -125,6 +125,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_JACKA", jack_a_id, "^jack_a_", no_checking, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_JACKB", jack_b_id, "^jack_b_", no_checking, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_SPAWN_RECHABDEP", rec_HabDepend_id, "rec_HabDepend$", no_checking, 1.0, SP_AGE_STRUCTURED },
+        
+        { "FLAG_AQUACULTFRY", aquacult_fry_id, "_aquacult_fry$", no_checking, 1.0, SP_CULTURED },
 
 		//TODO: Change to allow for non integer age sizes.
 		{ "FLAG_AGECLASSSIZE", AgeClassSize_id, "_AgeClassSize$", no_checking, 1.0, SP_AGE_STRUCTURED },
@@ -226,7 +228,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_DIN_HALF_SAT", KN_id, "^KN_", no_checking, 1.0, SP_KN },
 		{ "FLAG_SI_HALF_SAT", KS_id, "^KS_", no_checking, 1.0, SP_PP },
 		{ "FLAG_MICRONUTRIENT_HALF_SAT", KF_id, "^KF_", no_checking, 1.0, SP_PP },
-		{ "FLAG_LIM", flag_lim_id, "^flag.*lim$", no_checking, 1.0, SP_POP_LIM },
+		{ "FLAG_LIM", flag_lim_id, "^flag.*lim$", integer_check, 1.0, SP_POP_LIM },
 		{ "FLAG_KI_T15", KI_T15_id, "^KI_.*_T15$", no_checking, 1.0, SP_PP },
 		{ "FLAG_KI_L_T15", KI_L_T15_id, "^L_KI_.*_T15", no_checking, 1.0, SP_SG },
 		{ "FLAG_Kext_SG", Kext_id, "^Kext_", no_checking, 1.0, SP_SG },
@@ -248,7 +250,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 		{ "FLAG_PSA_MIN", Psa_min_id, "^PSA_min_.*", no_checking, 1.0, SP_PP },	//Min quota of phosphorus in phytoplankton cells in moles/mg dry weight
 		{ "FLAG_C_MIN", C_min_id, "^C_min_.*", no_checking, 1.0, SP_PP },	//Min quota of phosphorus in phytoplankton cells in moles/mg dry weight
-		{ "FLAG_PYHTO_RESP_RATE", phyto_resp_rate_id, "^Phyto_Resp_Rate_.*", no_checking, 86400.0, SP_PP },	//Phytoplankton respiration rate
+		{ "FLAG_PHYTO_RESP_RATE", phyto_resp_rate_id, "^Phyto_Resp_Rate_.*", no_checking, 86400.0, SP_PP },	//Phytoplankton respiration rate
 		{ "FLAG_P_HALF_SAT", KP_id, "^KP_", no_checking, 1.0, SP_PP },
 
 		/** Mortality parameters */
@@ -477,7 +479,10 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 		{ "FLAG_HSTEEP", Hsteep_id, "^Hsteep_", no_checking, 1, SP_IMPACTED },
 		{ "FLAG_AGESELPAT", Agesel_Pattern_id, "^Agesel_Pattern_", no_checking, 1, SP_IMPACTED },
 		{ "FLAG_ASSESSFREQ", AssessFreq_id, "^AssessFreq_", no_checking, 1, SP_IMPACTED },
-
+		{ "FLAG_BALLPARKF", BallParkF_id, "^BallParkF_", no_checking, 1, SP_FISHED },
+		{ "FLAG_BALLPARKYR", BallParkYr_id, "^BallParkYr_", no_checking, 1, SP_FISHED },
+		{ "FLAG_NUMCHANGELAM", NumChangeLambda_id, "^NumChangeLambda_", no_checking, 1, SP_FISHED },
+        
 	// size parameters
 		{ "FLAG_NSEXSAMP", Nsex_samp_id, "Nsex_samp_", integer_check, 1, SP_IMPACTED },
 		{ "FLAG_MAXAGE", MaxAge_id, "MaxAge_", integer_check, 1, SP_IMPACTED },

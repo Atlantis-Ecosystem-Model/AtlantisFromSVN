@@ -241,6 +241,7 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CvLA0)
 			free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].CvLA0);
+        
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CvLAmax)
 			free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].CvLAmax);
 
@@ -313,6 +314,18 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Start_SelInflect)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Start_SelInflect);
 
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].Start_SelWidth)
+			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Start_SelWidth);
+        
+		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Start_RetInflect)
+			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Start_RetInflect);
+        
+		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Start_RetSlope)
+			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Start_RetSlope);
+		
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].Ageing_error)
+			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Ageing_error);
+       
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Hsteep)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Hsteep);
 
@@ -321,8 +334,10 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_discard)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_discard);
+        
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_length)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_length);
+        
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_age)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_age);
 

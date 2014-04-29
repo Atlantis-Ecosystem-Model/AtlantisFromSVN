@@ -469,6 +469,21 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Iseedx", "Seed for sigmaRs", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Iseedy", "Seed for fake Tier 1", "", XML_TYPE_FLOAT, "0");
 
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSForecastType", "SS Forecast type", "", XML_TYPE_INTEGER, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSFscalar", "SS F scalar", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSControlRule", "SS Control Rule method", "", XML_TYPE_INTEGER, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSControlRuleB", "SS Control Rule biomass", "", XML_TYPE_FLOAT, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSControlRuleTargF", "SS Control Rule target F", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSLoop", "SS forecast loops", "", XML_TYPE_INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSLoopWithRandRec", "SS forecast loop where stochastic ercruitment introduced", "", XML_TYPE_INTEGER, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSTol", "SS convergence tolerance", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSDepletionBasis", "SS Depletion basis", "", XML_TYPE_INTEGER, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSFractX", "SS Depletion denominator", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SS_SPRreport", "SS SPR reporting flag", "", XML_TYPE_INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SS_Freport", "SS F reporting flag", "", XML_TYPE_INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSFreportBasis", "SS F reporting basis", "", XML_TYPE_INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSnoBiasAdj", "SS last year of no bias adjustment - relative to model start", "", XML_TYPE_INTEGER, "0");
+    
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "useGenMnomial", "Whether using useGenMnomial for length/age data generation (1) yes (0) no", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "CPUElim", "CPUE limit reference point as a proportion of target reference point", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "num_avg_year", "Number of years over which to average prop of catch", "", XML_TYPE_FLOAT, "0");
@@ -546,7 +561,8 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier4_CPUEyrmin_id, "Year in which to start averaging CPUE target", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier4_CPUEyrmax_id, "Number of years over which to calc CPUE target", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier4_alpha_id, "Alpha value for use in Tier 4 calculations", "", XML_TYPE_FLOAT, "0");
-
+	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier4_m_id, "Average CPUE over last m yearsin Tier 4 calculations", "", XML_TYPE_FLOAT, "0");
+    
 	Parse_File(bm, fp, fileName, childGroupingNode, "Tier5_Bstart", "^Tier5_Bstart_", "Tier 5 initial value B0 plus lower and upper bounds", "", XML_TYPE_FLOATARRAY,
 			3, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
 
@@ -565,7 +581,7 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, CPUEmult_id, "CPUE change multiplier in post-assess rule", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, MaxChange_id, "Maximum change of TAC allowed from post-assess rule", "", XML_TYPE_FLOAT, "0");
 
-	//  for tier 4 log file
+	//  other params
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Hsteep_id, "Recruitment steepness", "", XML_TYPE_FLOAT, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Agesel_Pattern_id, "Age selectivity pattern (for SS control file)", "", XML_TYPE_FLOAT, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, AssessFreq_id, "Perform an assessment every AssessFreq years", "", XML_TYPE_FLOAT, "0");
@@ -573,16 +589,13 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, MG_offset_id, "Mortality-growth parameter offset option", "", XML_TYPE_FLOAT, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, RecDevBack_id, "Number of years back from current for estimating rec devs (age of recruit)", "", XML_TYPE_FLOAT, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Regime_shift_assess_id, "=1 if want to use regime shift in tier 1 assess, else 0", "", XML_TYPE_INTEGER, "0");
+    Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, BallParkF_id, "F ball park F for early years", "", XML_TYPE_FLOAT, "0");
+    Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, BallParkYr_id, "F ball park year (-1 to disable)", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, NumChangeLambda_id, "Number of changes to make to default lambdas", "", XML_TYPE_INTEGER, "0");
 
 	// size parameters
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Nsex_samp_id, "=1 if want to combine sexes in age and length samples", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, MaxAge_id, "Maximum age", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, AssessFreq_id, "Perform an assessment every AssessFreq years", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, CCsel_years_id, "Number of years of catch-at-age data to use in CCsel method", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, MG_offset_id, "Mortality-growth parameter offset option", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, RecDevBack_id, "Number of years back from current for estimating rec devs (age of recruit)", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Regime_shift_assess_id, "=1 if want to use regime shift in tier 1 assess, else 0", "", XML_TYPE_INTEGER, "0");
-
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Nyfuture_id, " number of future years", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Nlen_id, "Number of length bins", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Lbin_id, "size of length bin (cm)", "", XML_TYPE_FLOAT, "0");

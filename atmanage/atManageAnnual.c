@@ -260,7 +260,6 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 		bm->TAC_trigger[nf][triggered_scalar_id] = 1.0;
 	}
 
-
 	/* Do assessments */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if(bm->useRBCTiers) {

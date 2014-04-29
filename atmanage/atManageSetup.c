@@ -948,7 +948,7 @@ void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp) {
 				}
 				/* Convert catch_allowed from tonnes to mg */
 				if (bm->SP_FISHERYprms[sp][i][catch_allowed] < no_quota) {
-					bm->SP_FISHERYprms[sp][i][catch_allowed] *= (t_2_mg / bm->X_CN);
+					bm->SP_FISHERYprms[sp][i][catch_allowed] *= (tonne_2_mg / bm->X_CN);
 					/* Identify fisheries participating in quotas (catch allowed set to TAC so use catch allowed here) */
 					bm->inQuota[i][sp] = 1;
 				}

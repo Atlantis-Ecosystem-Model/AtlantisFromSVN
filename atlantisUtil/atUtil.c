@@ -308,6 +308,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[prop_spawn_lost_id], "%s", "prop_spawn_lost_");
 	sprintf(paramStrings[jack_a_id], "%s", "jack_a_");
 	sprintf(paramStrings[jack_b_id], "%s", "jack_b_");
+	sprintf(paramStrings[aquacult_fry_id], "%s", "_aquacult_fry");
 
 	sprintf(paramStrings[li_a_id], "%s", "li_a_");
 	sprintf(paramStrings[li_b_id], "%s", "li_b_");
@@ -576,7 +577,10 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[MG_offset_id], "%s", "MG_offset_");
 	sprintf(RBCParamStrings[RecDevBack_id], "%s", "RecDevBack_");
 	sprintf(RBCParamStrings[Regime_shift_assess_id], "%s", "Regime_shift_assess_");
-
+    sprintf(RBCParamStrings[BallParkF_id], "%s", "BallParkF_");
+	sprintf(RBCParamStrings[BallParkYr_id], "%s", "BallParkYr_");
+	sprintf(RBCParamStrings[NumChangeLambda_id], "%s", "NumChangeLambda_");
+    
 	sprintf(RBCParamStrings[Nsex_samp_id], "%s", "Nsex_samp_");
 	sprintf(RBCParamStrings[MaxAge_id], "%s", "MaxAge_");
 	sprintf(RBCParamStrings[Nyfuture_id], "%s", "Nyfuture_");

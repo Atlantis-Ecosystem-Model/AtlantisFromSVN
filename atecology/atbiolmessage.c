@@ -1608,7 +1608,7 @@ static FILE * Init_SpecificPredMortEst_File(MSEBoxModel *bm)
  *****************************************************************************/
 static void Write_SpecificPredMort(FILE *fid, MSEBoxModel *bm)
 {
-    int sp = 0, flag_sp = 0, maxstock = 0, stock = 0, cohort = 0, pred = 0;
+    int sp = 0, flag_sp = 0, flag_sppred = 0, maxstock = 0, stock = 0, cohort = 0, pred = 0;
     int totnum = bm->K_num_tot_sp;
 
     if ( verbose > 1)
@@ -1625,7 +1625,10 @@ static void Write_SpecificPredMort(FILE *fid, MSEBoxModel *bm)
 
         			/* Write natural mortality values */
         			for (pred=0; pred<totnum; pred++) {
-        				fprintf(fid," %e", bm->calcTrackedPredMort[sp][cohort][stock][pred][final_id]);
+                        flag_sppred = (int) (FunctGroupArray[pred].speciesParams[flag_id]);
+                        if (flag_sppred) {
+                            fprintf(fid," %e", bm->calcTrackedPredMort[sp][cohort][stock][pred][final_id]);
+                        }
         			}
         			fprintf(fid,"\n");
         		}

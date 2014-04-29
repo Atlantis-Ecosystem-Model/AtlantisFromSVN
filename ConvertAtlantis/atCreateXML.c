@@ -1105,7 +1105,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case CrecruitC_id:
 				case rec_HabDepend_id:
 				case RugCover_scalar_id:
-				case aquacult_feed_id:
+                case aquacult_feed_id:
+                case aquacult_fry_id:
 				case aquacult_age_harvest_id:
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
@@ -2090,7 +2091,10 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case PostRule_id:
 				case CPUEmult_id:
 				case MaxChange_id:
-				case MG_offset_id:
+                case MG_offset_id:
+                case BallParkF_id:
+                case BallParkYr_id:
+                case NumChangeLambda_id:
 				case Regime_shift_assess_id:
 				case RecDevBack_id:
 				case Hsteep_id:

@@ -768,6 +768,23 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	if (!bm->RBCestimation.Iseedx) bm->RBCestimation.Iseedx = clock();
 	if (!bm->RBCestimation.Iseedy) bm->RBCestimation.Iseedy = clock();
 	if (!bm->RBCestimation.Iseedz) bm->RBCestimation.Iseedz = clock();
+    
+    /* SS related flags */
+    bm->RBCestimation.SSForecastType = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "SSForecastType"));
+    bm->RBCestimation.SSFscalar = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "SSFscalar");
+
+    bm->RBCestimation.SSControlRule = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "SSControlRule"));
+    bm->RBCestimation.SSControlRuleB = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "SSControlRuleB");
+    bm->RBCestimation.SSControlRuleTargF = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "SSControlRuleTargF");
+    bm->RBCestimation.SSLoop = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "SSLoop"));
+    bm->RBCestimation.SSLoopWithRandRec = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "SSLoopWithRandRec"));
+    bm->RBCestimation.SSTol = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "SSTol");
+    bm->RBCestimation.SSDepletionBasis = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "SSDepletionBasis"));
+    bm->RBCestimation.SSFractX = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "SSFractX");
+    bm->RBCestimation.SS_SPRreport = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "SS_SPRreport"));
+    bm->RBCestimation.SS_Freport = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "SS_Freport"));
+    bm->RBCestimation.SSFreportBasis = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "SSFreportBasis"));
+    bm->RBCestimation.SSnoBiasAdj = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "SSnoBiasAdj"));
 
     bm->useGenMnomial = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "useGenMnomial"));
 	bm->RBCestimation.CPUElim = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "CPUElim");
@@ -916,6 +933,9 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_RBCParam(bm, fileName, groupingNode, Hsteep_id);
 	Util_XML_Read_Species_RBCParam(bm, fileName, groupingNode, Agesel_Pattern_id);
 	Util_XML_Read_Species_RBCParam(bm, fileName, groupingNode, AssessFreq_id);
+    Util_XML_Read_Species_RBCParam(bm, fileName, groupingNode, BallParkF_id);
+    Util_XML_Read_Species_RBCParam(bm, fileName, groupingNode, BallParkYr_id);
+	Util_XML_Read_Species_RBCParam(bm, fileName, groupingNode, NumChangeLambda_id);
 
 	// size parameters
 	Util_XML_Read_Species_RBCParam(bm, fileName, groupingNode, Nsex_samp_id);

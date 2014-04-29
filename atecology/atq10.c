@@ -413,7 +413,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, F
 				for(stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
 					FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
 					FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
-
+                    
 					/* Test values */
 					FunctGroupArray[sp].cohortSpeciesParams[stage][mE_id] = 0; //1e-05;
 				}

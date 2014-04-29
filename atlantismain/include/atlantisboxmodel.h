@@ -414,7 +414,7 @@ typedef enum {
 #define mg_2_tonne 0.00000002    /* mg C converted to wet weight in tonnes == 20 / 1000000000 */
 #define mg_2_kg 0.00002 		 /* mg C converted to wet weight in kg == 20 / 1000000 */
 #define mg_2_g 0.02 			 /* mg C converted to wet weight in kg == 20 / 1000 */
-#define t_2_mg 50000000.0		 /* mg C converted to wet weight in tonnes == 1000000000 / 20 */
+#define tonne_2_mg 50000000.0		 /* mg C converted to wet weight in tonnes == 1000000000 / 20 */
 #define kg_2_mg 50000.0			 /* mg C converted to wet weight in kg == 1000000 / 20 */
 #define g_2_mg 50.0				 /* mg C converted to wet weight in kg == 1000 / 20 */
 
@@ -1666,6 +1666,7 @@ typedef enum {
 	rec_HabDepend_id,
 	RugCover_scalar_id,
 	aquacult_feed_id,		// Aquaculture related
+	aquacult_fry_id,
 	aquacult_age_harvest_id,
 	tot_prms
 
@@ -2175,6 +2176,11 @@ typedef enum {
 	MG_offset_id,    // mortality-growth parameter offset option
 	RecDevBack_id,   // number of years back from current for estimating rec devs (age of recruit)
 	Regime_shift_assess_id,   // =1 if want to use regime shift in tier 1 assess, else 0
+    BallParkF_id,
+    BallParkYr_id,
+    NumChangeLambda_id,
+    num_enviro_obs_id,
+    num_growth_morphs_id,
 
 	// size parameters
 	Nsex_samp_id,   // =1 if want to combine sexes in age and length samples
@@ -2240,7 +2246,7 @@ typedef struct {
 	double ***Fecund;        /* Fecundity at age by stock and years */
 	double ****MeanLenAge;   /* Mean length-at-age by stock sex age years */
 	double ****MeanWtAge;    /* Mean weight-at-age */
-	double ****MidWtAge;     /* Mean weight-at-age  (mid-year) */
+	//double ****MidWtAge;     /* Mean weight-at-age  (mid-year) */
 	double ***Mzero;         /* Initial natural mortality by stock,sex and age */
 	double *****Mnat; 		 /* Natural mortality by stock, region, sex, age, years */
 	double ****MoveProb;     /* Max average probability of moving from region to region by stock and sex - T in Sally's code */
@@ -2389,9 +2395,26 @@ typedef struct {
 
 	double **RBCspeciesParam;
 	RBCarrays *RBCspeciesArray;
+    
+    // SS relevant parameters
+    int UseSS;	         /* Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0) */
+	int SSForecastType;  /* SS Forecast type */
+    double SSFscalar;    /* SS F scalar */
+    int SSControlRule;   /* SS Control Rule method */
+    double SSControlRuleB; /* SS Control Rule biomass */
+    double SSControlRuleTargF; /*SS Control Rule target F */
+    int SSLoop;          /* SS forecast loops */
+    int SSLoopWithRandRec; /* SS forecast loop where stochastic ercruitment introduced */
+    double SSTol;        /* SS convergence tolerance */
+    int SSDepletionBasis;  /* SS Depletion basis */
+    double SSFractX;     /* SS Depletion denominator */
+    int SS_SPRreport;    /* SS SPR reporting flag */
+    int SS_Freport;      /* SS F reporting flag */
+    int SSFreportBasis;  /* SS F reporting basis */
+    int SSnoBiasAdj;       /* SS last year of no bias adjustment - relative to model start */
+    int SSnumGrowthPatterns;  /* SS Number of growth patterns */
 
 	int initHistFileDone;  /*Flag indicating whether the history file has been initialised or not */
-	int UseSS;	      /* Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0) */
 	//int Tier3_Fcalc;  /* Type of tier3 F calculation to use: 1 = catch-curve, 2 = ASPM, 3 = true F */
 	int PostRule;     /* Which post assessment rule to use use post-assessment - whether to use rule 1 or 2 (1) or not (0) */
 	int min_TACchange;
@@ -2692,7 +2715,9 @@ typedef struct {
 	double *eflux; /**< net horizontal exchange for the layer */
 	double *vflux; /**< net vertical exchange for the layer */
 	double *hdsource; /**< number of boxes feeding each layer */
-	double *hdsink; /**< number opf boxes fed by each layer */
+	double *hdsink; /**< number of boxes fed by each layer */
+    double *flush_in; /**< count of days since inflow */
+    double *flush_out; /**< count of days since outflow */
 	double *dz; /**< thickness of box layers */
 	double *kz; /**< diffusion cfft at layer interfaces */
 	double **tr; /**< tracer values for each layer - note
@@ -3028,6 +3053,7 @@ typedef struct {
 	double *hc; /* Concentrations to diffuse */
 	double *hk; /* Diffusion coefficients */
 	double *hx; /* X-coordinates of boxes diffusing */
+    int *hdone; /* Whether a box already handled in diffusion calculations */
 
 	double a_wc; /* Water column diffusion scheme */
 	double a_sed; /* Sediment diffusion scheme */
@@ -3065,6 +3091,8 @@ typedef struct {
 	int vert_diffusion; /**< Vertical diffusion switch */
 	int vert_mix; /**< Forced vertical mixing switch */
 	int advect_diffusion;/**< Transport model (advection diffusion) switch */
+    int fill_zero_exchange; /**< Whether patching holes in advection model with horiz_diffusin */
+    double flush_threshold; /**< Theshold number of days without fluxes before force horizontal diffusion */
 	int decay_wc; /**< Decay in watercolumn switch */
 	int decay_sed; /**< Decay in sediments switch */
 	double decay_sed_scale; /**< Decay in sediments scalar */

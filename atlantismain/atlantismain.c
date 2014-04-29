@@ -869,6 +869,10 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		/* Set sediment porosity */
 		k = bm->boxes[b].sm.topk;
 		bm->boxes[b].sm.porosity = bm->por[b] + bm->wcnz;
+        
+        /* Set up flux counters */
+        bm->boxes[b].flush_in = Util_Alloc_Init_1D_Double(bm->wcnz, 0.0);
+        bm->boxes[b].flush_out = Util_Alloc_Init_1D_Double(bm->wcnz, 0.0);
 
 	}
 
@@ -1668,8 +1672,15 @@ void initHaltFile(MSEBoxModel *bm) {
  *
  */
 void modelshutdown(MSEBoxModel *bm) {
+    int b = 0;
 	printf("Freeing general box arrays\n");
 
+    /* Free flux trackers */
+    for (b = 0; b < bm->nbox; b++) {
+        free1d(bm->boxes[b].flush_in);
+        free1d(bm->boxes[b].flush_out);
+    }
+    
 	/* Free Memory for top level boxmodel arrays */
 	free2d((double**) bm->nom_dz);
 	free2d((double**) bm->dz);

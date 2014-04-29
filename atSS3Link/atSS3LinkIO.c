@@ -157,14 +157,14 @@ void Create_Starter_File(MSEBoxModel *bm, char *dirName, int groupIndex, int ver
 	fprintf(fid, "-1 # min yr for sdreport outputs (-1 for styr)\n");
 	fprintf(fid, "-2 # max yr for sdreport outputs (-1 for endyr; -2 for endyr+Nforecastyrs\n");
 	fprintf(fid, "0 # N individual STD years\n");
-	fprintf(fid, "0.0001 # final convergence criteria (e.g. 1.0e-04)\n");
+	fprintf(fid, "%e # final convergence criteria (e.g. 1.0e-04)\n", bm->RBCestimation.SSTol);  // 0.0001
 	fprintf(fid, "0 # retrospective year relative to end year (e.g. -4)\n");
 	fprintf(fid, "1 # min age for calc of summary biomass\n");
-	fprintf(fid, "1 # Depletion basis:  denom is: 0=skip; 1=rel X*B0; 2=rel X*Bmsy; 3=rel X*B_styr\n");
-	fprintf(fid, "1.0 # Fraction (X) for Depletion denominator (e.g. 0.4)\n"); //  neil had 0.41 here
-	fprintf(fid, "4 # (1-SPR)_reporting:  0=skip; 1=rel(1-SPR); 2=rel(1-SPR_MSY); 3=rel(1-SPR_Btarget); 4=notrel\n");
-	fprintf(fid, "1 # F_std reporting: 0=skip; 1=exploit(Bio); 2=exploit(Num); 3=sum(frates)\n");
-	fprintf(fid, "0 # F_report_basis: 0=raw; 1=rel Fspr; 2=rel Fmsy ; 3=rel Fbtgt\n");
+	fprintf(fid, "%d # Depletion basis:  denom is: 0=skip; 1=rel X*B0; 2=rel X*Bmsy; 3=rel X*B_styr\n", bm->RBCestimation.SSDepletionBasis); //1
+	fprintf(fid, "%e # Fraction (X) for Depletion denominator (e.g. 0.4)\n", bm->RBCestimation.SSFractX); // 1.0  neil had 0.41 here
+	fprintf(fid, "%d # (1-SPR)_reporting:  0=skip; 1=rel(1-SPR); 2=rel(1-SPR_MSY); 3=rel(1-SPR_Btarget); 4=notrel\n", bm->RBCestimation.SS_SPRreport); //4
+	fprintf(fid, "%d # F_std reporting: 0=skip; 1=exploit(Bio); 2=exploit(Num); 3=sum(frates)\n", bm->RBCestimation.SS_Freport); //1
+	fprintf(fid, "%d # F_report_basis: 0=raw; 1=rel Fspr; 2=rel Fmsy ; 3=rel Fbtgt\n", bm->RBCestimation.SSFreportBasis);
 	fprintf(fid, "999 # check value for end of file\n");
 
 	fclose(fid);
@@ -195,37 +195,36 @@ void Write_Forecast_File(MSEBoxModel *bm, char *dirName, int maxyr, int groupInd
 	fprintf(fid, "# for all year entries except rebuilder; enter either: actual year, -999 for styr, 0 for endyr, neg number for rel. endyr\n");
 	fprintf(fid, "1 # Benchmarks: 0=skip; 1=calc F_spr,F_btgt,F_msy \n");
 	fprintf(fid, "2 # MSY: 1= set to F(SPR); 2=calc F(MSY); 3=set to F(Btgt); 4=set to F(endyr) \n");
-	fprintf(fid, "0.48 # SPR target (e.g. 0.40)\n");
-	fprintf(fid, "0.48 # Biomass target (e.g. 0.40)\n");
-	fprintf(fid,
-			"#_Bmark_years: beg_bio, end_bio, beg_selex, end_selex, beg_relF, end_relF (enter actual year, or values of 0 or -integer to be rel. endyr)\n");
+	fprintf(fid, "%e # SPR target (e.g. 0.40)\n", bm->targ_refA);
+	fprintf(fid, "%e # Biomass target (e.g. 0.40)\n", bm->targ_refA);
+	fprintf(fid, "#_Bmark_years: beg_bio, end_bio, beg_selex, end_selex, beg_relF, end_relF (enter actual year, or values of 0 or -integer to be rel. endyr)\n");
 	fprintf(fid, " 0 0 0 0 0 0\n");
 	fprintf(fid, "#  2001 2001 2001 2001 2001 2001 # after processing \n");
 	fprintf(fid, "\n");
 	fprintf(fid, "1 #Bmark_relF_Basis: 1 = use year range; 2 = set relF same as forecast below#\n");
 
-	fprintf(fid, "3 # Forecast: 0=none; 1=F(SPR); 2=F(MSY) 3=F(Btgt); 4=Ave F (uses first-last relF yrs); 5=input annual F scalar\n");
-	fprintf(fid, "2 # N forecast years \n");
-	fprintf(fid, "0.2 # F scalar (only used for Do_Forecast==5)\n");
+	fprintf(fid, "%d # Forecast: 0=none; 1=F(SPR); 2=F(MSY) 3=F(Btgt); 4=Ave F (uses first-last relF yrs); 5=input annual F scalar\n", bm->RBCestimation.SSForecastType);  //3
+	fprintf(fid, "%d # N forecast years \n", bm->RBCestimation.nFuture);  //2
+	fprintf(fid, "%e # F scalar (only used for Do_Forecast==5)\n", bm->RBCestimation.SSFscalar);  //0.2
 
 	fprintf(fid, "#_Fcast_years:  beg_selex, end_selex, beg_relF, end_relF  (enter actual year, or values of 0 or -integer to be rel. endyr)\n");
 	fprintf(fid, " 0 0 -1 0\n");
 	fprintf(fid, "#  2001 2001 1991 2001 # after processing \n");
 
-	fprintf(fid, "2 # Control rule method (1=catch=f(SSB) west coast; 2=F=f(SSB) ) \n");
-	fprintf(fid, "0.35 # Control rule Biomass level for constant F (as frac of Bzero, e.g. 0.40); (Must be > the no F level below) \n");
-	fprintf(fid, "0.2 # Control rule Biomass level for no F (as frac of Bzero, e.g. 0.10) \n");
-	fprintf(fid, "1 # Control rule target as fraction of Flimit (e.g. 0.75) \n");
-	fprintf(fid, "3 #_N forecast loops (1=OFL only; 2=ABC; 3=get F from forecast ABC catch with allocations applied)\n");
-	fprintf(fid, "3 #_First forecast loop with stochastic recruitment\n");
+	fprintf(fid, "%d # Control rule method (1=catch=f(SSB) west coast; 2=F=f(SSB) ) \n", bm->RBCestimation.SSControlRule); //2
+	fprintf(fid, "%e # Control rule Biomass level for constant F (as frac of Bzero, e.g. 0.40); (Must be > the no F level below) \n", bm->RBCestimation.SSControlRuleB); //0.35
+	fprintf(fid, "%e # Control rule Biomass level for no F (as frac of Bzero, e.g. 0.10) \n", bm->lim_ref);  // 0.2
+	fprintf(fid, "%e # Control rule target as fraction of Flimit (e.g. 0.75) \n", bm->RBCestimation.SSControlRuleTargF);  // 1
+	fprintf(fid, "%d #_N forecast loops (1=OFL only; 2=ABC; 3=get F from forecast ABC catch with allocations applied)\n", bm->RBCestimation.SSLoop); //3
+	fprintf(fid, "%d #_First forecast loop with stochastic recruitment\n", bm->RBCestimation.SSLoopWithRandRec);  //3
 	fprintf(fid, "0 #_Forecast loop control #3 (reserved for future bells&whistles) \n");
 	fprintf(fid, "0 #_Forecast loop control #4 (reserved for future bells&whistles) \n");
 	fprintf(fid, "0 #_Forecast loop control #5 (reserved for future bells&whistles) \n");
-	fprintf(fid, "2010  #FirstYear for caps and allocations (should be after years with fixed inputs) \n");
+	fprintf(fid, "%d  #FirstYear for caps and allocations (should be after years with fixed inputs) \n", (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] + 1));  // 2010
 	fprintf(fid, "0 # stddev of log(realized catch/target catch) in forecast (set value>0.0 to cause active impl_error)\n");
 	fprintf(fid, "0 # Do West Coast gfish rebuilder output (0/1) \n");
-	fprintf(fid, "1999 # Rebuilder:  first year catch could have been set to zero (Ydecl)(-1 to set to 1999)\n");
-	fprintf(fid, "2002 # Rebuilder:  year for current age structure (Yinit) (-1 to set to endyear+1)\n");
+	fprintf(fid, "%d # Rebuilder:  first year catch could have been set to zero (Ydecl)(-1 to set to 1999)\n", (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] + 1));  // 1999
+	fprintf(fid, "-1 # Rebuilder:  year for current age structure (Yinit) (-1 to set to endyear+1)\n");
 	fprintf(fid, "1 # fleet relative F:  1=use first-last alloc year; 2=read seas(row) x fleet(col) below\n");
 
 	fprintf(fid, "\n");
@@ -246,8 +245,7 @@ void Write_Forecast_File(MSEBoxModel *bm, char *dirName, int maxyr, int groupInd
 	fprintf(fid, "# allocation fraction for each of: 0 allocation groups\n");
 	fprintf(fid, "# no allocation groups\n");
 	fprintf(fid, "0 # Number of forecast catch levels to input (else calc catch from forecast F) \n");
-	fprintf(fid,
-			"2 # basis for input Fcast catch:  2=dead catch; 3=retained catch; 99=input Hrate(F) (units are from fleetunits; note new codes in SSV3.20)\n");
+	fprintf(fid, "2 # basis for input Fcast catch:  2=dead catch; 3=retained catch; 99=input Hrate(F) (units are from fleetunits; note new codes in SSV3.20)\n");
 	fprintf(fid, "# Input fixed catch values\n");
 	fprintf(fid, "#Year Seas Fleet Catch(or_F) \n");
 
@@ -300,7 +298,8 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	double Nsex_samp = 1;
 
 	if (bm->RBCestimation.RBCspeciesArray[groupIndex].CurrentYear == (bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] - 1))
-		HistYrMin = 0;	//bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id];
+		HistYrMin = bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id];
+        //HistYrMin = 0;
 	else
 		HistYrMin = bm->RBCestimation.RBCspeciesArray[groupIndex].CurrentYear + 1 - bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id];
 
@@ -326,7 +325,7 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 
 	fprintf(fid, "#V3.24f\n#_SS-V3.24f-safe-Win64;_08/03/2012;_Stock_Synthesis_by_Richard_Methot_(NOAA)_using_ADMB_11\n");
 	fprintf(fid, "#_Start_time: Fri Aug 03 16:47:29 2012\n#_Number_of_datafiles: 3\n#C data file for simple example\n#_observed data: \n");
-	fprintf(fid, "%d #_styr\n", HistYrMin);
+	fprintf(fid, "%d #_styr\n", HistYrMin);    // This has to have an AD year value (e.g. 1980)
 	fprintf(fid, "%d #_endyr\n", maxyr);
 	fprintf(fid, "%d #_nseas\n", nseas);
 	fprintf(fid, "12 #_months/season\n");
@@ -364,7 +363,11 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 
 	fprintf(fid, "%d #_Ngenders\n", Nsexes);
 	fprintf(fid, "%d #_Nages\n", AccumAge);
-	fprintf(fid, "0 #_init_equil_catch_for_each_fishery\n");
+    
+	for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
+		sprintf(line1, "0 ");
+    }
+	fprintf(fid, "#_init_equil_catch_for_each_fishery\n");
 
 	fprintf(fid, "%d #_N_lines_of_catch_to_read\n", numYears);
 
@@ -455,6 +458,11 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	fprintf(fid, "#_discard_errtype: >0 for DF of T-dist(read CV below); 0 for normal with CV; -1 for normal with se; -2 for lognormal\n");
 
 	fprintf(fid, "#Fleet Disc_units err_type\n");
+	for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
+ 		fprintf(fid, " %d %d %d # FISHERY%d\n", index, 1, 0, fleetIndex + 1);
+		index++;
+    }
+    
 	fprintf(fid, "%d #N discard obs\n", num);
 	fprintf(fid, "#_year seas index obs err\n");
 
@@ -492,20 +500,21 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	fprintf(fid, "1 # length bin method: 1=use databins; 2=generate from binwidth,min,max below; 3=read vector\n");
 	fprintf(fid, "%d # binwidth for population size comp \n", (int) FunctGroupArray[groupIndex].speciesParams[allometic_bin_size_id]);
 
+    // May not be required - not in flathead example file from Wayte
 	fprintf(fid, "%d # minimum size in the population (lower edge of first bin and size at age 0.00) \n",
 			(int) bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[0]);
+    // May not be required - not in flathead example file from Wayte
 	fprintf(fid, "%d # maximum size in the population (lower edge of last bin) \n",
 			(int) (bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[(int) bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id] - 1]));
 
 	fprintf(fid, "\n");
 	fprintf(fid, "0 #_comp_tail_compression\n");
-	fprintf(fid, "1e-007 #_add_to_comp\n");
+	fprintf(fid, "0.0001 #_add_to_comp\n");
 	fprintf(fid, "0 #_combine males into females at or below this bin number\n");
 	fprintf(fid, "%d #_N_LengthBins\n", (int) (bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id]));
 
-	index = 0;
+    index = 0;
 	for (index = 0; index < bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id]; index++) {
-
 		fprintf(fid, " %d", (int) bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[index]);
 	}
 	fprintf(fid, " \n");
@@ -532,7 +541,6 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	}
 
 	for (yearIndex = 0; yearIndex < numYears; yearIndex++) {
-
 		for (fleetIndex = 0; fleetIndex < (int) bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
 			for (it = 0; it < 3; it++) {
 				for (s = 0; s < Nsex_samp; s++) {
@@ -546,7 +554,6 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	}
 
 	fprintf(fid, "%d #_N_Length_obs\n", num);
-
 	fprintf(fid, "#Yr Seas Flt/Svy Gender Part Nsamp datavector(female-male)\n");
 
 	for (fleetIndex = 0; fleetIndex < (int) bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
@@ -622,7 +629,7 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	}
 	fprintf(fid, "\n");
 
-	fprintf(fid, "1 #_N_ageerror_definitions\n");
+	//fprintf(fid, "1 #_N_ageerror_definitions\n");
 	for (index = 0; index < bm->RBCestimation.RBCspeciesParam[groupIndex][AccumAge_id]; index++) {
 		fprintf(fid, " %2.1f", bm->RBCestimation.RBCspeciesArray[groupIndex].Ageing_error[index]);
 
@@ -630,9 +637,7 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	fprintf(fid, "\n");
 
 	for (yearIndex = 0; yearIndex < numYears; yearIndex++) {
-
 		for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
-
 			for (it = 0; it < 3; it++) {
 				for (s = 0; s < Nsex_samp; s++) {
 					if (bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFltYr[it][fleetIndex][yearIndex] > 0
@@ -694,33 +699,33 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	fprintf(fid, "\n");
 
 	fprintf(fid, "0 #_N_MeanSize-at-Age_obs\n");
-//	fprintf(fid, "#Yr Seas Flt/Svy Gender Part Ageerr Ignore datavector(female-male)\n");
-//	fprintf(fid, "#                                          samplesize(female-male)\n");
-//
-////	bm->SizeRecord = Util_Alloc_Init_3D_Double(bm->K_num_size, bm->K_num_tot_sp, nyr, 0.0);
-//
-//	for (yearIndex = 0; yearIndex < numYears; yearIndex++) {
-//		fprintf(fid, " %d", (HistYrMin + yearIndex));
-//
-//		fprintf(fid, " 1 1 0 0 1 2"); /* Not sure about any of this */
-//		for (index = 0; index < nAges; index++) {
-//			fprintf(fid, " %f", bm->SizeRecord[yearIndex][groupIndex][index] / bm->AgeRecord[yearIndex][groupIndex][index]);
-//		}
-//		for (index = 0; index < nAges; index++) {
-//			fprintf(fid, " 20");
-//		}
-//
-//		fprintf(fid, "\n");
-//	}
-//	fprintf(fid, "\n\n");
+    /*
+     
+     TODO: Create SizeRecord if N_MeanSize-at-Age_obs is ever non-zero
+     
+	fprintf(fid, "#Yr Seas Flt/Svy Gender Part Ageerr Ignore datavector(female-male)\n");
+	fprintf(fid, "#                                          samplesize(female-male)\n");
+	for (yearIndex = 0; yearIndex < numYears; yearIndex++) {
+		fprintf(fid, " %d", (HistYrMin + yearIndex));
+		fprintf(fid, " 1 1 0 0 1 999");
+		for (index = 0; index < nAges; index++) {
+			fprintf(fid, " %f", bm->SizeRecord[yearIndex][groupIndex][index]);
+		}
+		for (index = 0; index < nAges; index++) {
+			fprintf(fid, " %d"bm->age_sample_size);
+		}
+		fprintf(fid, "\n");
+	}
+	fprintf(fid, "\n\n");
+    */
 
 	if (bm->RBCestimation.RBCspeciesParam[groupIndex][Regime_shift_assess_id] == 1)  //  for morwong regime shift
 			{
 		fprintf(fid, "1 #_N_environ_variables\n");
 
-		fprintf(fid, "74 #_N_environ_obs\n");
-		for (index = 0; index < 74; index++)
-			fprintf(fid, " %d", 1913 + index + 1);
+		fprintf(fid, "%d #_N_environ_obs\n", (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][num_enviro_obs_id]));   // was 74
+		for (index = 0; index < bm->RBCestimation.RBCspeciesParam[groupIndex][num_enviro_obs_id]; index++)
+			fprintf(fid, " %d", index + 1);  // was 1913 + ....  but now set relative to start of model
 
 	} else {
 		fprintf(fid, "0 #_N_environ_variables\n");
@@ -729,7 +734,7 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 
 	fprintf(fid, "0 #_N_environ_variables\n");
 	fprintf(fid, "0 #_N_environ_obs\n");
-	fprintf(fid, "0 # N sizefreq methods to read\n");
+	fprintf(fid, "0 # N sizefreq methods to read\n");   // If need this to be non-zero look to 3fish_3seas.dat for layout
 
 	fprintf(fid, "0 # no tag data\n");
 
@@ -744,8 +749,6 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 
 	FILE *fid;
 	int disc, phase;
-	int numGrowthPatterns = 1;
-	int N_Morphs_Within_GrowthPattern = 1;
 	int _Nblock_Patterns = 0;
 	int fleetIndex, yearIndex;
 	double mortality, lminf, lmaxf, vbk, cvest, hi, lo, mval, lminm, lmaxm, sv;
@@ -758,7 +761,8 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 	int recruit_sp;
 
 	if (bm->RBCestimation.RBCspeciesArray[groupIndex].CurrentYear == (bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] - 1))
-		HistYrMin = 0;
+		HistYrMin = bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id];
+        //HistYrMin = 0;
 	else
 		HistYrMin = bm->RBCestimation.RBCspeciesArray[groupIndex].CurrentYear + 1 - bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id];
 
@@ -780,8 +784,8 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 	fprintf(fid, "#C spawner-recruitment bias adjustment Not tuned For optimality\n");
 	fprintf(fid, "#_data_and_control_files: simple.dat // simple.ctl\n");
 	fprintf(fid, "#_SS-V3.24f-safe-Win64;_08/03/2012;_Stock_Synthesis_by_Richard_Methot_(NOAA)_using_ADMB_11\n");
-	fprintf(fid, "%d #_N_Growth_Patterns\n", numGrowthPatterns);
-	fprintf(fid, "%d #_N_Morphs_Within_GrowthPattern\n", N_Morphs_Within_GrowthPattern);
+	fprintf(fid, "%d #_N_Growth_Patterns\n", bm->RBCestimation.SSnumGrowthPatterns);
+	fprintf(fid, "%d #_N_Morphs_Within_GrowthPattern\n", (int) (bm->RBCestimation.RBCspeciesParam[groupIndex][num_growth_morphs_id]));
 
 	fprintf(fid, "#_Cond 1 #_Morph_between/within_stdev_ratio (no read if N_morphs=1)\n");
 	fprintf(fid, "#_Cond  1 #vector_Morphdist_(-1_in_first_val_gives_normal_approx)\n");
@@ -801,7 +805,7 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 	fprintf(fid, "#_Cond 0 #_blocks_per_pattern\n");
 	fprintf(fid, "# begin and end years of blocks\n");
 	fprintf(fid, "#\n");
-	fprintf(fid, "0.5 #_fracfemale \n");
+	fprintf(fid, "%e #_fracfemale \n", (double)(1.0 / bm->K_num_sexes));
 
 	fprintf(fid, "0 #_natM_type:_0=1Parm;1=N_breakpoints;_2=Lorenzen;_3=agespecific;_4=agespec_withseasinterpolate\n");
 	fprintf(fid, "  #_no additional input for selected M option; read 1P per morph\n");
@@ -812,10 +816,9 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 	fprintf(fid, "%d #_Growth_Age_for_L2 (999 to use as Linf)\n", (int) (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L2_id]));
 	fprintf(fid, "0 #_SD_add_to_LAA (set to 0.1 for SS2 V1.x compatibility)\n");
 	fprintf(fid, "0 #_CV_Growth_Pattern:  0 CV=f(LAA); 1 CV=F(A); 2 SD=F(LAA); 3 SD=F(A); 4 logSD=F(A)\n");
-	fprintf(fid,
-			"1 #_maturity_option:  1=length logistic; 2=age logistic; 3=read age-maturity matrix by growth_pattern; 4=read age-fecundity; 5=read fec and wt from wtatage.ss\n");
+	fprintf(fid, "1 #_maturity_option:  1=length logistic; 2=age logistic; 3=read age-maturity matrix by growth_pattern; 4=read age-fecundity; 5=read fec and wt from wtatage.ss\n");
 	fprintf(fid, "#_placeholder for empirical age-maturity by growth pattern\n");
-	fprintf(fid, "1 #_First_Mature_Age\n"); // TODO - SHOULD CHANGE THIS TO USE SPECIES VALUE.
+	fprintf(fid, "%d #_First_Mature_Age\n",(int)(FunctGroupArray[groupIndex].speciesParams[age_mat_id] * FunctGroupArray[groupIndex].speciesParams[AgeClassSize_id])); // TODO - SHOULD CHANGE THIS TO USE SPECIES VALUE.
 	fprintf(fid, "1 #_fecundity option:(1)eggs=Wt*(a+b*Wt);(2)eggs=a*L^b;(3)eggs=a*Wt^b; (4)eggs=a+b*L; (5)eggs=a+b*W\n");
 	fprintf(fid, "0 #_hermaphroditism option:  0=none; 1=age-specific fxn\n");
 	fprintf(fid, "%d #_parameter_offset_approach (1=none, 2= M, G, CV_G as offset from female-GP1, 3=like SS2 V1.x)\n",
@@ -832,23 +835,18 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 
 	fprintf(fid, " %f %f %f %f 0 0.8 -3 0 0 0 0 0.5 0 0 # NatM_p_1_Fem_GP_1\n", mortality / 2.0, mortality * 2.0, mortality, mortality);
 
-	lminf =
-			bm->RBCestimation.RBCspeciesArray->VBLinf[1][1][HistYrMin]
-					* (1.0
-							- exp(
-									-1.0 * bm->RBCestimation.RBCspeciesArray->VBk[1][1][HistYrMin]
-											* (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L1_id]
-													- bm->RBCestimation.RBCspeciesArray->VBt0[1][1][HistYrMin])));
+	lminf = bm->RBCestimation.RBCspeciesArray->VBLinf[1][1][HistYrMin]
+                * (1.0 - exp( -1.0 * bm->RBCestimation.RBCspeciesArray->VBk[1][1][HistYrMin]
+                                * (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L1_id]
+                                - bm->RBCestimation.RBCspeciesArray->VBt0[1][1][HistYrMin])));
 
 	fprintf(fid, " %f %f %f %f 0 10 -3 0 0 0 0 0.5 0 0 # L_at_Amin_Fem_GP_1\n", lminf / 2.0, lminf * 2.0, lminf, lminf);
 
 	if (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L2_id] < 999)
 		lmaxf = bm->RBCestimation.RBCspeciesArray->VBLinf[1][1][HistYrMin]
-				* (1.0
-						- exp(
-								-1.0 * bm->RBCestimation.RBCspeciesArray->VBk[1][1][HistYrMin]
-										* (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L2_id]
-												- bm->RBCestimation.RBCspeciesArray->VBt0[1][1][HistYrMin])));
+				* (1.0 - exp( -1.0 * bm->RBCestimation.RBCspeciesArray->VBk[1][1][HistYrMin]
+                                * (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L2_id]
+                                    - bm->RBCestimation.RBCspeciesArray->VBt0[1][1][HistYrMin])));
 	else
 		lmaxf = bm->RBCestimation.RBCspeciesArray->VBLinf[1][1][HistYrMin];     // use Linf
 
@@ -887,22 +885,18 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 
 		if (bm->RBCestimation.RBCspeciesParam[groupIndex][MG_offset_id] == 3) {
 			lminm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[1][2][HistYrMin]
-					* (1.0
-							- exp(
-									-1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[1][2][HistYrMin]
-											* (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L1_id]
-													- bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[1][2][HistYrMin])));
+					* (1.0 - exp( -1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[1][2][HistYrMin]
+                                    * (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L1_id]
+                                    - bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[1][2][HistYrMin])));
 			lminm = log(lminm / lminf);
 			//lmin = log(MeanLenAge(1,2,Growthage_L1,HistYrMin)/MeanLenAge(1,1,Growthage_L1,HistYrMin));
 			lo = -1.0;
 			hi = 1.0;
 		} else {
 			lminm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[1][2][HistYrMin]
-					* (1.0
-							- exp(
-									-1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[1][2][HistYrMin]
-											* (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L1_id]
-													- bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[1][2][HistYrMin])));
+					* (1.0 - exp( -1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[1][2][HistYrMin]
+                                    * (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L1_id]
+                                    - bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[1][2][HistYrMin])));
 			//lmin = MeanLenAge(1,2,Growthage_L1,HistYrMin);
 			lo = lminm / 2.0;
 			hi = lminm * 2.0;
@@ -911,11 +905,9 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 
 		if (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L2_id] < 999)
 			lmaxm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[1][2][HistYrMin]
-					* (1.0
-							- exp(
-									-1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[1][2][HistYrMin]
-											* (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L2_id]
-													- bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[1][2][HistYrMin])));
+					* (1.0 - exp(-1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[1][2][HistYrMin]
+                                    * (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L2_id]
+                                    - bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[1][2][HistYrMin])));
 		else
 			lmaxm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[1][2][HistYrMin];
 
@@ -1066,7 +1058,7 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 	fprintf(fid, " -4 #_recdev_early_phase\n");
 	fprintf(fid, " 0 #_forecast_recruitment phase (incl. late recr) (0 value resets to maxphase+1)\n");
 	fprintf(fid, " 1000 #_lambda for Fcast_recr_like occurring before endyr+1\n");
-	fprintf(fid, " %d #_last_early_yr_nobias_adj_in_MPD\n", HistYrMin - 1000);
+	fprintf(fid, " %d #_last_early_yr_nobias_adj_in_MPD\n", HistYrMin - bm->RBCestimation.SSnoBiasAdj);
 	fprintf(fid, " %d #_first_yr_fullbias_adj_in_MPD\n", (int) bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevMinYr_id]);
 
 	fprintf(fid, " %d #last_yr_fullbias_adj_in_MPD\n", maxyr - (int) bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevBack_id]);
@@ -1085,8 +1077,8 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 
 	fprintf(fid, "#\n");
 	fprintf(fid, "#Fishing Mortality info \n");
-	fprintf(fid, "0.2 # F ballpark for tuning early phases\n");
-	fprintf(fid, "2000 # F ballpark year (neg value to disable)\n");
+	fprintf(fid, "%e # F ballpark for tuning early phases\n", bm->RBCestimation.RBCspeciesParam[groupIndex][BallParkF_id]); //0.2
+	fprintf(fid, "%d # F ballpark year (neg value to disable)\n", (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][BallParkYr_id]));
 	fprintf(fid, "3 # F_Method:  1=Pope; 2=instan. F; 3=hybrid (hybrid is recommended)\n");
 	fprintf(fid, "4 # max F or harvest rate, depends on F_Method\n");
 	fprintf(fid, "# no additional F input needed for Fmethod 1\n");
@@ -1249,42 +1241,42 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 	for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
 		fprintf(fid, " %f", bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_CPUE[fleetIndex]);
 	}
-	fprintf(fid, "      #  CPUE\n");
+	fprintf(fid, "      # add to CPUE CV\n");
 
 	for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
 		fprintf(fid, " %f", bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_discard[fleetIndex]);
 	}
-	fprintf(fid, "      #  discard\n");
+	fprintf(fid, "      # add to discard stdev\n");
 	for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
 		fprintf(fid, " 0");
 	}
-	fprintf(fid, "      #  mean bodywt\n");
+	fprintf(fid, "      # add to mean bodywt CV\n");
 	for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
 		fprintf(fid, " %f", bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_length[fleetIndex]);
 	}
-	fprintf(fid, "      #  length\n");
+	fprintf(fid, "      # mult by length comp\n");
 	for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
 		fprintf(fid, " %f", bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_age[fleetIndex]);
 	}
-	fprintf(fid, "      #  age\n");
+	fprintf(fid, "      # mult by age comp\n");
 	for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
 		fprintf(fid, " 1");
 	}
-	fprintf(fid, "     # mean\n");
+	fprintf(fid, "     # mult by mean size at age\n");
 
 	fprintf(fid, "#\n");
 	fprintf(fid, "4 #_maxlambdaphase\n");
 	fprintf(fid, "1 #_sd_offset\n");
 	fprintf(fid, "#\n");
 
-	// done.
-	//TODO _ HARD CODE IN FLATHEAD
-	if (strcmp(FunctGroupArray[groupIndex].groupCode, "flat09") == 0) {
+   if (bm->RBCestimation.RBCspeciesParam[groupIndex][NumChangeLambda_id] > 0) {
 
 		fprintf(fid, "#Lambdas\n");
-		fprintf(fid, "8      #  number of changes to make to default lambdas\n");
+		fprintf(fid, "%d      #  number of changes to make to default lambdas\n", (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumChangeLambda_id]));
+        fprintf(fid,"# Like_comp codes:  1=surv; 2=disc; 3=mnwt; 4=length; 5=age; 6=SizeFreq; 7=sizeage; 8=catch;\n");
+        fprintf(fid, "# 9=init_equ_catch; 10=recrdev; 11=parm_prior; 12=parm_dev; 13=CrashPen; 14=Morphcomp; 15=Tag-comp; 16=Tag-negbin\n");
 
-		fprintf(fid, "#component  fleet phase lambda sizemeth\n");
+		fprintf(fid, "#component  fleet phase lambda sizefreq_meth\n");
 		for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
 			fprintf(fid, " 4 %d 1 0.1 1\n", fleetIndex + 1);
 		}
@@ -1295,7 +1287,6 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 		fprintf(fid, "0   #  number of changes to make to default lambdas\n");
 	}
 
-	fprintf(fid, "# 9=init_equ_catch; 10=recrdev; 11=parm_prior; 12=parm_dev; 13=CrashPen; 14=Morphcomp; 15=Tag-comp; 16=Tag-negbin\n");
 	fprintf(fid, "# lambdas (for info only; columns are phases)\n");
 	fprintf(fid, "#  0 0 0 0 #_CPUE/survey:_1\n");
 	fprintf(fid, "#  1 1 1 1 #_CPUE/survey:_2\n");
