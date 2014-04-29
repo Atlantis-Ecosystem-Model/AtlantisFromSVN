@@ -3534,6 +3534,7 @@ typedef struct {
 	int flag_rel_cover;
 
 	double *totbiom; /* Total biomass for each group */
+	double **groupTotCatch; /* Biomass array for use in eat */
 
 	double **reg_prop; /* Biomass split between reporting regions for reporting of biomass output */
 	double **initreg_prop; /* Inital split of biomasses between reporting regions for biomass output */

@@ -463,6 +463,11 @@ void readBoxGeom(FILE *fp, char *name, Box *b)
     	quit("Vertmix value for box %d is nan in bgm file %s\n", b->n, name);
     }
 
+    if(b->vertmix == 0){
+    	warn("Vertmix value for box %d is 0 in bgm file %s> This means you will have no vertical mixing in this box.\n", b->n, name);
+
+    }
+
     /* Read box specific horizontal mixing constant */
     sprintf(key,"box%d.horizmix",b->n);
     skipToKeyEnd(fp,key);
@@ -472,6 +477,10 @@ void readBoxGeom(FILE *fp, char *name, Box *b)
 	/* Check the vertmix value is valid */
 	if(isnan(b->horizmix)){
 		quit("horizmix value for box %d is nan in bgm file %s\n", b->n, name);
+	}
+
+	 if(b->horizmix == 0){
+		warn("Horizmix value for box %d is 0 in bgm file %s> This means you will have no horizontal mixing in this box.\n", b->n, name);
 	}
 
     /* Read box boundary, assumes polyline has not already
