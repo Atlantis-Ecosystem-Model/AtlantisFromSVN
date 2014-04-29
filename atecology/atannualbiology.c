@@ -513,7 +513,10 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	if( qid >= (EMBRYO[sp].num_in_spawn_queue + 1) ) {
 		newdim = EMBRYO[sp].latest_in_spawn_queue + 1;
 		olddim = EMBRYO[sp].num_in_spawn_queue;
-		EMBRYO[sp].Spawn_Now = Util_ReAlloc_2D_Int(newdim, olddim, FunctGroupArray[sp].numGeneTypes, FunctGroupArray[sp].numGeneTypes, EMBRYO[sp].Spawn_Now, 0);
+
+		sp_numGeneTypes = FunctGroupArray[sp].numGeneTypes;
+		cohort = FunctGroupArray[sp].numCohorts * sp_numGeneTypes;
+		EMBRYO[sp].Spawn_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Spawn_Now, 0);
 		EMBRYO[sp].num_in_larval_queue = newdim;
 	}
 
@@ -521,7 +524,9 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	if( aid >= (EMBRYO[sp].num_in_aging_queue + 1) ) {
 		newdim = EMBRYO[sp].latest_in_aging_queue + 1;
 		olddim = EMBRYO[sp].num_in_aging_queue;
-		EMBRYO[sp].Age_Now = Util_ReAlloc_2D_Int(newdim, olddim, FunctGroupArray[sp].numGeneTypes, FunctGroupArray[sp].numGeneTypes, EMBRYO[sp].Age_Now, 0);
+		sp_numGeneTypes = FunctGroupArray[sp].numGeneTypes;
+		cohort = FunctGroupArray[sp].numCohorts * sp_numGeneTypes;
+		EMBRYO[sp].Age_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Age_Now, 0);
 		EMBRYO[sp].num_in_aging_queue = newdim;
 	}
 
