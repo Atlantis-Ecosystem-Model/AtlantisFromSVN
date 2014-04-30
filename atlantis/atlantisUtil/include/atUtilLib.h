@@ -25,12 +25,10 @@
 	#else
 		#define ATLANTIS_REVISION "Unknown"
 	#endif
-	#define FOLDER_SEP "\\"
 #else
 	#ifndef ATLANTIS_REVISION
 		#define ATLANTIS_REVISION "Unknown"
 	#endif
-	#define FOLDER_SEP "/"
 #endif
 
 /*Global variables */

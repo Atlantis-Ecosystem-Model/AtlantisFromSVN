@@ -752,7 +752,17 @@ int Util_ncopen(const char *destFolder, const char* name ,int mode){
 	FILE *fileFp;
 	char fileName[BMSLEN];
 
-	sprintf(fileName, "%s%s", destFolder, name);
+	printf("destFolder = '%s', length = %d, name ='%s\n", destFolder, strlen(destFolder), name);
+	if(strlen(destFolder) > 0){
+		sprintf(fileName, "%s%s", destFolder, name);
+	}else{
+		strcpy(fileName, name);
+		printf("no change\n");
+	}
+
+	updateFolderSeps(fileName);
+
+	printf("fileName = %s\n", fileName);
 
 	/**
 	 *	Open the file to check that it exists if the mode is NC_NOWRITE.
@@ -762,11 +772,11 @@ int Util_ncopen(const char *destFolder, const char* name ,int mode){
 	 */
 	if(mode == NC_NOWRITE){
 		if((fileFp = fopen(fileName, "r")) == NULL)
-			quit("fopen: Can't open netcdf model input data file %s\n",fileName);
+			quit("fopen: Can't open netcdf model input data file \n '%s' \n",fileName);
 		fclose(fileFp);
 		/* Open the file */
 		if( (fp=ncopen(fileName,mode)) < 0 )
-		   quit("Util_ncopen: Can't open netcdf model input data file %s\n",fileName);
+		   quit("Util_ncopen: Can't open netcdf model input data file '%s'\n",fileName);
 	}
 	else{
 		if( (fp=ncopen(fileName,mode)) < 0 ){

@@ -16,6 +16,18 @@
 
 *********************************************************************/
 
+#ifdef _WIN32
+	#define FOLDER_SEP "\\"
+	#define WRONG_FOLDER_SEP "/"
+	#define FOLDER_SEP_CHAR '\\'
+	#define FOLDER_SEP_WRONG_CHAR '/'
+#else
+	#define FOLDER_SEP "/"
+	#define WRONG_FOLDER_SEP "\\"
+	#define FOLDER_SEP_CHAR '/'
+	#define WRONG_FOLDER_SEP_CHAR '\\'
+#endif
+
 #ifndef	_SJWLIB_H
 	#define _SJWLIB_H
 
@@ -159,6 +171,7 @@ void inv_spherical_rot(double alon, double alat, double plon, double plat,
                        double *elon, double *elat);
 
 void trim(char *s);
+void updateFolderSeps(char *s);
 
 FILE *Open_Input_File(const char *inputFolder,const  char *name, const char *mode);
 void Remove_Temp_File() ;

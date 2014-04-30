@@ -11,6 +11,10 @@
 #include <netcdf.h>
 #include <atlantisboxmodel.h>
 
+#ifdef _WIN32
+#include <process.h>
+#endif
+
 #ifdef D2U_UNICODE
 void StripDelimiterW(FILE* ipInF, FILE* ipOutF, CFlag *ipFlag, wint_t CurChar)
 {
@@ -407,7 +411,11 @@ int Convert_File_Format(char *fileName, char *tempFileName) {
 	FILE *inputFile;
 	FILE *outputFile;
 
+#ifdef _WIN32
+	sprintf(tempFileName, "TempFile_%d.txt", _getpid());
+#else
 	sprintf(tempFileName, "TempFile_%d.txt", getpid());
+#endif
 
 	printf("fileName = %s\n", fileName);
 	printf("tempFileName = %s\n", tempFileName);
@@ -478,7 +486,7 @@ FILE *Open_Input_File(const char *inputFolder, const char *name, const char *mod
 			quit("Cannot open Atlantis input file %s. \n", fileName);
 			return NULL;
 		}
-
+		return fopen(fileName, mode);
 		return fopen(newFileName, mode);
 	}
 }
@@ -488,8 +496,11 @@ void Remove_Temp_File() {
 	char tempFileName[BMSLEN];
 	char tempStr[BMSLEN];
 
+#ifdef _WIN32
+	sprintf(tempFileName, "TempFile_%d.txt", _getpid());
+#else
 	sprintf(tempFileName, "TempFile_%d.txt", getpid());
-
+#endif
 	printf("tempFileName = %s\n", tempFileName);
 	inputFile = fopen(tempFileName, "r");
 	if (inputFile) {
@@ -503,6 +514,19 @@ void Remove_Temp_File() {
 		sprintf(tempStr, "rm %s", tempFileName);
 #endif
 		system(tempStr);
+	}
+}
+
+void updateFolderSeps(char *s)
+{
+	// Trim spaces and tabs from beginning:
+	int i=0,j;
+
+	for(j=0;j<(int)strlen(s);j++) {
+		if(s[j] == FOLDER_SEP_WRONG_CHAR){
+			printf("updating\n");
+			s[j] = FOLDER_SEP_CHAR;
+		}
 	}
 }
 
