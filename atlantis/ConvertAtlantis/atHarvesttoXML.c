@@ -807,7 +807,7 @@ void Convert_Harvest_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileNam
 	xmlInitParser();
 	LIBXML_TEST_VERSION
 
-	if ((fp = fopen(fileName, "rt")) == NULL) {
+	if ((fp = Open_Input_File(bm->inputFolder,fileName, "rt")) == NULL) {
 		quit("Cannot open harvest input file %s. \n", fileName);
 	}
 
@@ -839,7 +839,7 @@ void Convert_Harvest_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileNam
 	FisheryChangeXML(bm, fp, fileName, doc, rootnode);
 
 	/* Save to the output file */
-	xmlSaveFormatFile(outputFileName, doc, 1);
+	xmlSaveFormatFileDestFolder(bm->destFolder, outputFileName, doc, 1);
 	xmlFreeDoc(doc);
 	fclose(fp);
 

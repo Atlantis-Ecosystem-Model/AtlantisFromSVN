@@ -2809,7 +2809,7 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
 	xmlDocPtr inputDoc;
 	int guild, sp;
 
-	inputDoc = xmlReadFile(filename, NULL, 0);
+	inputDoc = xmlReadFileDestFolder(bm->destFolder, filename, NULL, 0);
 	/** Flags and switches ******************/
 
 	/* Flags and switches determining set-up and recording */
@@ -2951,7 +2951,7 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
 int Read_Biology_Stock_Parameters(MSEBoxModel *bm, char *fileName) {
 	xmlDocPtr inputDoc;
 	xmlNodePtr attributeGroupNode, parent;
-	inputDoc = xmlReadFile(fileName, NULL, XML_PARSE_PEDANTIC);
+	inputDoc = xmlReadFileDestFolder(bm->destFolder, fileName, NULL, XML_PARSE_PEDANTIC);
 
 	parent = inputDoc->children;
 

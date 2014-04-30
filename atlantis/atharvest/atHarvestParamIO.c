@@ -832,7 +832,7 @@ void readFisheryChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) 
  */
 int Read_Harvest_Parameters(MSEBoxModel *bm, char *filename) {
 	xmlDocPtr inputDoc;
-	inputDoc = xmlReadFile(filename, NULL, 0);
+	inputDoc = xmlReadFileDestFolder(bm->destFolder, filename, NULL, 0);
 
 	readFishingFlagValues(bm, filename, inputDoc->children);
 	readFisheryCatchTimeXML(bm, filename, inputDoc->children);

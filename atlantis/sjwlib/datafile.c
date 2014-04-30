@@ -118,9 +118,10 @@ extern char *df_default_projection;
  *
  * @see quit() If anything goes wrong.
  */
-void dfRead(char *name, Datafile *df) {
+void dfRead(char *folderPath, char *name, Datafile *df) {
 	int fid;
 	FILE *fp;
+	char tempFileName[BMSLEN];
 
 	/* Clear the structure */
 	memset(df, 0, sizeof(Datafile));
@@ -130,13 +131,16 @@ void dfRead(char *name, Datafile *df) {
 		quit("dfRead: Can't allocate memory for name\n");
 	strcpy(df->name, name);
 
+
+	printf("dfread , folderPath= %s, name= %s\n", folderPath, name);
+
+	sprintf(tempFileName, "%s%s", folderPath, name);
 	/* Try to open the file */
-	if (nc_open(name, NC_NOWRITE, &fid) == NC_NOERR) {
+	if (nc_open(tempFileName, NC_NOWRITE, &fid) == NC_NOERR) {
 		/* It is a netCDF file! */
 		df_netcdf_read(fid, df);
 	}
-
-	else if ((fp = fopen(name, "r")) != NULL) {
+	else if ((fp = Open_Input_File(folderPath, name, "r")) != NULL) {
 		/* Assume it is an ascii file */
 		df_ascii_read(fp, df);
 	}

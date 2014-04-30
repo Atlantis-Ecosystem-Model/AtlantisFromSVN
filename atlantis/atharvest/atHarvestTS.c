@@ -54,7 +54,7 @@
  *	@input fishts:		Returned pointer to fisheries time series list
  *  @input nts:		Returned number of fisheries time series
  */
-void Harvest_Read_Time_Series(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts, int *nts, int *typets) {
+void Harvest_Read_Time_Series(char *folderPath, char *name, char *tsname, char *t_units, FisheryTimeSeries **ts, int *nts, int *typets) {
 	FILE *fp;
 	char keyn[BMSLEN];
 	int nnts = 0;
@@ -63,7 +63,7 @@ void Harvest_Read_Time_Series(char *name, char *tsname, char *t_units, FisheryTi
 	int i = 0;
 
 	/* Open the file */
-	if ((fp = fopen(name, "r")) == NULL)
+	if ((fp = Open_Input_File(folderPath, name, "r")) == NULL)
 		quit("read%sTimeSeries: Can't open %s\n", tsname, name);
 
 	/* Print a heading on stderr if verbose enough */
@@ -99,7 +99,7 @@ void Harvest_Read_Time_Series(char *name, char *tsname, char *t_units, FisheryTi
 		fprintf(stderr, "Loading %s for box %d\n", key, fts[i].b);
 
 		readkeyprm_s(fp, key, buf);
-		tsRead(buf, &fts[i].ts);
+		tsRead(folderPath, buf, &fts[i].ts);
 		if (verbose > 1)
 			tsPrintInfo(&fts[i].ts, stderr);
 

@@ -1766,3 +1766,12 @@ void Create_Fishery_ChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocP
 	Parse_File(bm, fp, fileName, parent, "ChangeMult", parameterName, commentStr, "", XML_TYPE_FLOATARRAY, -1, TRUE, Create_Fishery_XMLNodes, Fishery_Last_XMLFunction);
 
 }
+
+void xmlSaveFormatFileDestFolder(char *destFolder, char *fileName, xmlDocPtr doc, int number){
+	char finalFile[BMSLEN];
+
+	sprintf(finalFile, "%s%s", destFolder, fileName);
+	xmlSaveFormatFile(finalFile, doc, number);
+}
+
+

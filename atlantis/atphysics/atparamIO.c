@@ -121,7 +121,7 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	int dt_scale;
 	xmlNodePtr groupingNode;
 
-	inputDoc = xmlReadFile(fileName, NULL, 0);
+	inputDoc = xmlReadFileDestFolder(bm->destFolder, fileName, NULL, 0);
 
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, inputDoc->children, "SubModelSetup");
 	if (groupingNode == NULL)

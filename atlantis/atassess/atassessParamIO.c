@@ -533,7 +533,7 @@ void readAssessmentParamsXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
  */
 int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
 	xmlDocPtr inputDoc;
-	inputDoc = xmlReadFile(filename, NULL, 0);
+	inputDoc = xmlReadFileDestFolder(bm->destFolder, filename, NULL, 0);
 
 	printf("Assessment parameter file loading\n");
 	printf("0                                 100\n");

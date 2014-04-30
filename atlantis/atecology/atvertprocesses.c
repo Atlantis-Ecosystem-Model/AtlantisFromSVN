@@ -1354,7 +1354,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 					Gain_Element(bm, boxLayerInfo, wc_id, LabDetIndex, 0, guildcase, cohort, VprodDLchrt, level_id, isGlobal);
 
 					/* P release due to respiration and excretion*/
-					Calculate_Element_Release(bm, boxLayerInfo, guildcase, VreleaseNHchrt, wc_id, level_id);
+					//Calculate_Element_Release(bm, boxLayerInfo, guildcase, VreleaseNHchrt, wc_id, level_id);
 				}
 
 

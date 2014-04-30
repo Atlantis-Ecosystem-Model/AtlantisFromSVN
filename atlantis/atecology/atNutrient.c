@@ -658,8 +658,8 @@ void Carbon_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 
 		break;
 	case EPIFAUNA:
-		boxLayerInfo->localWCFlux[C_i] += -boxLayerInfo->NutsProd[wc_id][C_id];
-		boxLayerInfo->localSEDFlux[C_i] += -boxLayerInfo->NutsProd[sed_id][C_id];
+		boxLayerInfo->localWCFlux[C_i] += boxLayerInfo->NutsProd[wc_id][C_id];
+		boxLayerInfo->localSEDFlux[C_i] += boxLayerInfo->NutsProd[sed_id][C_id];
 		break;
 	}
 
@@ -740,17 +740,17 @@ void Phosphorus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, in
 			case SED:
 
 				PCM_flux = bm->atomicRatioInfo->PCM_respiration
-							+ bm->atomicRatioInfo->PCM_decomp
-							+ bm->atomicRatioInfo->P_trans
-							- boxLayerInfo->NutsLost[wc_id][P_id]
-							+ boxLayerInfo->NutsProd[habitatType][P_id];
+					+ bm->atomicRatioInfo->PCM_decomp
+					+ bm->atomicRatioInfo->P_trans
+					- boxLayerInfo->NutsLost[habitatType][P_id]
+					+ boxLayerInfo->NutsProd[habitatType][P_id];
 
 				boxLayerInfo->localSEDFlux[P_i] = PCM_flux;
 
 				break;
 			case EPIFAUNA:
-				boxLayerInfo->localWCFlux[P_i] += -boxLayerInfo->NutsProd[wc_id][P_id];
-				boxLayerInfo->localSEDFlux[P_i] += -boxLayerInfo->NutsProd[sed_id][P_id];
+				boxLayerInfo->localWCFlux[P_i] += (boxLayerInfo->NutsProd[wc_id][P_id] - boxLayerInfo->NutsLost[wc_id][P_id]);
+				boxLayerInfo->localSEDFlux[P_i] += (boxLayerInfo->NutsProd[sed_id][P_id] - boxLayerInfo->NutsLost[sed_id][P_id]);
 
 				break;
 		}

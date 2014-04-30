@@ -172,6 +172,8 @@ char *Util_Get_Node_Name(xmlNodePtr node);
 
 double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr, int size, int entry_type) ;
 int skipToKeyEndNoRewind(FILE *fp, char *key);
+xmlDocPtr xmlReadFileDestFolder(char *destFolder, char *fileName,  const char *encoding, int options);
+
 
 //void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
 //int Util_XML_Get_Param_Index(SpeciesParamStruct array[], int size, int paramID);

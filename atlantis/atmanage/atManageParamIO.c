@@ -979,7 +979,7 @@ void readSpatialManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
  */
 int Read_Manage_Paramaters(MSEBoxModel *bm, char *filename) {
 	xmlDocPtr inputDoc;
-	inputDoc = xmlReadFile(filename, NULL, 0);
+	inputDoc = xmlReadFileDestFolder(bm->destFolder, filename, NULL, 0);
 
 	printf("Management parameter file loading\n");
 	printf("0                                 100\n");

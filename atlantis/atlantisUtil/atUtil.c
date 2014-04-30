@@ -173,6 +173,7 @@ char **cohortParamStrings;
 char *cohortStrings[] =
 	{ "juv", "adult" };
 
+
 void Util_Free(MSEBoxModel *bm){
 	Free_Fishery_Def_Memory(bm);
 	Free_Functional_Group_Memory(bm);

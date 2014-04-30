@@ -37,7 +37,7 @@ static void Read_Ecology_Time_Series(MSEBoxModel *bm, char *key, TimeSeries **ts
 	char buf[BMSLEN];
 
 	/* Open the file */
-	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
+	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
 		quit("Read_Ecology_Time_Series: Can't open %s\n", bm->forceIfname);
 
 	/** Get recruitment time series **/
@@ -56,7 +56,7 @@ static void Read_Ecology_Time_Series(MSEBoxModel *bm, char *key, TimeSeries **ts
 		quit("Read_Ecology_Time_Series: Can't allocate memory for %s time series\n", key);
 
 	/* Read recruitment series data */
-	tsRead(buf, *ts);
+	tsRead(bm->inputFolder, buf, *ts);
 
 	printf("comparing units %s with %s\n", t_units, (*ts)->t_units);
 
@@ -84,7 +84,7 @@ void Ecology_Read_Recruit_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *
 	char buf[BMSLEN];
 
 	/* Open the file */
-	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
+	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
 		quit("Ecology_Read_Recruit_TS: Can't open %s\n", bm->forceIfname);
 
 	/** Get recruitment time series **/
@@ -103,7 +103,7 @@ void Ecology_Read_Recruit_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *
 		quit("Ecology_Read_Recruit_TS: Can't allocate memory for %s time series\n", key);
 
 	/* Read recruitment series data */
-	tsRead(buf, *ts);
+	tsRead(bm->inputFolder, buf, *ts);
 
 	/* Check data time units */
 	if (strcmp(t_units, (*ts)->t_units) != 0)
@@ -125,7 +125,7 @@ void Ecology_Read_Enviro_Forcing(MSEBoxModel *bm, char *key, TimeSeries **ts, ch
 	char buf[BMSLEN];
 
 	/* Open the file */
-	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
+	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
 		quit("Ecology_Read_Enviro_Forcing: Can't open %s\n", bm->forceIfname);
 
 	/* Find time series name in parameter file */
@@ -144,7 +144,7 @@ void Ecology_Read_Enviro_Forcing(MSEBoxModel *bm, char *key, TimeSeries **ts, ch
 		quit("Ecology_Read_Enviro_Forcing: Can't allocate memory for %s time series\n", key);
 
 	/* Read forcing data */
-	tsRead(buf, *ts);
+	tsRead(bm->inputFolder, buf, *ts);
 
 	/* Check data time units */
 	if (strcmp(t_units, (*ts)->t_units) != 0)

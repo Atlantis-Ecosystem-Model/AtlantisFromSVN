@@ -430,7 +430,8 @@ void sourcesink_init(MSEBoxModel *bm) {
 	setIndexBM(bm);
 
 	/* Read point source/sinks */
-	readPointSourceSink(bm->forceIfname, // input force file reference
+	readPointSourceSink(bm->inputFolder,
+			bm->forceIfname, // input force file reference
 			bm->hd.t_units, // Time units to be unsed to time series
 			&bm->pss, // array of PointSourceSink structures
 			&bm->npss, // Returned number of point sources/sinks
@@ -501,7 +502,7 @@ void read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char
 	FILE *fp;
 
 	/* Open parameter file */
-	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
+	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
 		quit("read_bm_ts: Can't open %s\n", bm->forceIfname);
 
 	/* Find time series name in parameter file */
@@ -518,7 +519,7 @@ void read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char
 		quit("read_bm_ts: Can't allocate memory for %s time series\n", key);
 
 	/* Read the time series */
-	tsRead(buf, *ts);
+	tsRead(bm->inputFolder, buf, *ts);
 
 	/* Check that requested variable is present */
 	if (id && varname && (*id = tsIndex(*ts, varname)) < 0)
@@ -557,7 +558,7 @@ void read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_unit
 	FILE *fp;
 
 	/* Open parameter file */
-	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
+	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
 		quit("read_bm_ts: Can't open %s\n", bm->forceIfname);
 
 	/* Find time series name in parameter file */
@@ -573,7 +574,7 @@ void read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_unit
 		quit("read_bm_ts: Can't allocate memory for %s time series\n", key);
 
 	/* Read the time series */
-	tsRead(buf, *ts);
+	tsRead(bm->inputFolder, buf, *ts);
 
 	/* Check that requested variable is present */
 	if (id && varname && (*id = tsIndex(*ts, varname)) < 0)

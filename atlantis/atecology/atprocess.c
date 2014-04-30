@@ -1225,15 +1225,15 @@ void Encystment(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_biom, double
 {
 	int encyst_rollover;
 	double this_grow = *sp_grow;
-	double encyst_rate = FunctGroupArray[sp_id].cohortSpeciesParams[0][encyst_rate_id];
-	double hatch_rate = FunctGroupArray[sp_id].cohortSpeciesParams[0][hatch_rate_id];
-	double crit_growth = FunctGroupArray[sp_id].cohortSpeciesParams[0][crit_mum_id];
-	double crit_nut = FunctGroupArray[sp_id].cohortSpeciesParams[0][crit_nut_id];
-	double crit_temp = FunctGroupArray[sp_id].cohortSpeciesParams[0][crit_temp_id];
-	int hatch_TofY = (int)(FunctGroupArray[sp_id].cohortSpeciesParams[0][overwinterEndTofY_id]);
-	int encyst_TofY = (int)(FunctGroupArray[sp_id].cohortSpeciesParams[0][overwinterStartTofY_id]);
-	int encyst_period = (int)(FunctGroupArray[sp_id].cohortSpeciesParams[0][encyst_period_id]);
-	int flagencyst = (int)(FunctGroupArray[sp_id].cohortSpeciesParams[0][flagencyst_id]);
+	double encyst_rate = FunctGroupArray[sp_id].speciesParams[encyst_rate_id];
+	double hatch_rate = FunctGroupArray[sp_id].speciesParams[hatch_rate_id];
+	double crit_growth = FunctGroupArray[sp_id].speciesParams[crit_mum_id];
+	double crit_nut = FunctGroupArray[sp_id].speciesParams[crit_nut_id];
+	double crit_temp = FunctGroupArray[sp_id].speciesParams[crit_temp_id];
+	int hatch_TofY = (int)(FunctGroupArray[sp_id].speciesParams[overwinterEndTofY_id]);
+	int encyst_TofY = (int)(FunctGroupArray[sp_id].speciesParams[overwinterStartTofY_id]);
+	int encyst_period = (int)(FunctGroupArray[sp_id].speciesParams[encyst_period_id]);
+	int flagencyst = (int)(FunctGroupArray[sp_id].speciesParams[flagencyst_id]);
 
 	double this_cyst_hatch = 0.0;
 	double this_encyst = 0.0;

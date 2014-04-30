@@ -65,7 +65,7 @@ typedef struct
 } PointSourceSink;
 
 /* Prototypes */
-void    readPointSourceSink(char *name, char *t_units, PointSourceSink **pss,
+void    readPointSourceSink(char *folderPath, char *name, char *t_units, PointSourceSink **pss,
 	 int *np,  void *data,
 	 int (*xyzijk)(void *,double, double, double, int *, int *, int*),
 	 int (*trI)(void *, char *));

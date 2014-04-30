@@ -203,7 +203,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 	}
 
-	inputDoc = xmlReadFile(convertedXMLFileName, NULL, 0);
+	inputDoc = xmlReadFileDestFolder(bm->destFolder, convertedXMLFileName, NULL, 0);
 	if (!inputDoc) {
 		fprintf(
 				stderr,

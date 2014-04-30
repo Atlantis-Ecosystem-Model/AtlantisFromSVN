@@ -39,7 +39,7 @@ void Init_External_Scalars(MSEBoxModel *bm) {
 	FILE *fp;
 
 	/* Open the file containing the list of hydro input files */
-	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
+	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
 		quit("init_externalScalars: Can't open %s\n", bm->forceIfname);
 
 	/* Read the list of files */
@@ -97,7 +97,7 @@ void Open_Scalar_Prop(MSEBoxModel *bm, EcologyScalarData *propInput) {
 	ncopts = NC_VERBOSE;
 
 	/* Open the file */
-	if ((propInput->fid = Util_ncopen("", propInput->fname, NC_NOWRITE)) < 0)
+	if ((propInput->fid = Util_ncopen(bm->inputFolder, propInput->fname, NC_NOWRITE)) < 0)
 		quit("open_scalarprop: Can't open scalar input data file %s\n", propInput->fname);
 
 

@@ -65,7 +65,7 @@ int Load_Imposed_Catch(MSEBoxModel *bm, FILE *llogfp) {
 	/* Load catch time series */
 	if (flagimposecatch) {
 		tsCatchwarned = 0;
-		Harvest_Read_Time_Series(bm->forceIfname, "Catch", bm->t_units, &tsCatch, &ntsCatch, &tsCatchtype);
+		Harvest_Read_Time_Series(bm->inputFolder, bm->forceIfname, "Catch", bm->t_units, &tsCatch, &ntsCatch, &tsCatchtype);
 
 		if (ntsCatch) {
 			FisheryTimeSeries *this_ts = &tsCatch[0];
@@ -123,8 +123,6 @@ int Load_Imposed_Catch(MSEBoxModel *bm, FILE *llogfp) {
 		 }
 	}
 
-
-
 	return 0;
 }
 
@@ -144,7 +142,7 @@ int Load_Imposed_Discards(MSEBoxModel *bm) {
 	/* Load discard time series */
 	if (flagimposediscard) {
 		tsDiscardwarned = 0;
-		Harvest_Read_Time_Series(bm->forceIfname, "Discard", bm->t_units, &tsDiscard, &ntsDiscard, &tsDiscardtype);
+		Harvest_Read_Time_Series(bm->inputFolder,bm->forceIfname, "Discard", bm->t_units, &tsDiscard, &ntsDiscard, &tsDiscardtype);
 
 		if (ntsDiscard) {
 			FisheryTimeSeries *this_ts = &tsDiscard[0];

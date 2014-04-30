@@ -627,7 +627,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Initialise effort timeseries */
 	if (flagimposeeffort) {
-		Harvest_Read_Time_Series(bm->forceIfname, "Effort", bm->t_units, &bm->tsEffort, &bm->ntsEffort, &bm->tsEfforttype);
+		Harvest_Read_Time_Series(bm->inputFolder, bm->forceIfname, "Effort", bm->t_units, &bm->tsEffort, &bm->ntsEffort, &bm->tsEfforttype);
 
 		if (bm->ntsEffort) {
 			FisheryTimeSeries *this_ts = &bm->tsEffort[0];
@@ -647,7 +647,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 		bm->tsEffort = NULL;
 
 	/* Get residuals - only one time series allowed for now */
-	Harvest_Read_Time_Series(bm->forceIfname, "Residuals", bm->t_units, &bm->tsResid, &bm->ntsResid, &bm->tsResidtype);
+	Harvest_Read_Time_Series(bm->inputFolder, bm->forceIfname, "Residuals", bm->t_units, &bm->tsResid, &bm->ntsResid, &bm->tsResidtype);
 	if (bm->ntsResid) {
 		FisheryTimeSeries *this_ts = &bm->tsResid[0];
 

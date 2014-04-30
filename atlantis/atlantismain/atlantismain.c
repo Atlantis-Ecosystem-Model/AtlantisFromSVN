@@ -425,7 +425,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 	memcpy(bm->wctr[0][0], newwctr[0][0], sizeof(double) * bm->nbox * bm->wcnz * bm->ntracer);
 	memcpy(bm->sedtr[0][0], newsedtr[0][0], sizeof(double) * bm->nbox * bm->sednz * bm->ntracer);
 
-
 	/* Perform any necessary vertical geometry adjustments */
 	vertgeom(bm, logfp);
 
@@ -537,6 +536,7 @@ int main(int argc, char *argv[]) {
 
 	/* Write out final comments to log and text files (so have summary of system state) */
 	Textfile_Dump(&bm, logfp);
+	Remove_Temp_File();
 
 	/* Close the log file */
 	fclose(logfp);
@@ -593,6 +593,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	(void) sprintf(commands, "%s %s",commands, argv[argc-1]);
 
 	strcpy(bm->destFolder, "");
+	strcpy(bm->inputFolder, "");
 	while (--argc > 0) {
 		if ((*++argv)[0] == '-') {
 			switch ((*argv)[1]) {
@@ -702,6 +703,14 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 				argc--;
 				break;
+			case 't': /* Input Path folder */
+				if( argc < 2 ) Util_Usage();
+				strncpy(bm->inputFolder, *++argv,BMSLEN);
+				trim(bm->inputFolder);
+				strcat(bm->inputFolder, FOLDER_SEP);
+
+				argc--;
+				break;
 			default:
 				Util_Usage();
 				break;
@@ -797,7 +806,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	ncopts = NC_VERBOSE;
 
 	/* Open input netCDF file */
-	fid = Util_ncopen("", bm->ncIfname, NC_NOWRITE);
+	fid = Util_ncopen(bm->inputFolder, bm->ncIfname, NC_NOWRITE);
 
 	if(fid < 0)
 		quit("setupMSEBoxModel: Can't open initial conditions model input data file %s\n",bm->ncIfname);

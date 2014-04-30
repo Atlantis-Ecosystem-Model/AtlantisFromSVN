@@ -498,6 +498,10 @@ void Calculate_Element_Flux(MSEBoxModel *bm, double *tracerArray, double *fluxAr
 								fluxArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]] = elementflux;
 							}
 
+							if (!(_finite(elementflux))){
+								fprintf(bm->logFile, "elementflux = %e\n", elementflux);
+								abort();
+							}
 
 
 //							if(tracerIndex == p_id && sp == 13 && cohort == 1){
@@ -588,6 +592,14 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 
 								tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]] = ratio;
 
+								/*Check the tracers */
+								if (!(_finite(tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]]))) {
+									printf("Integrate_Ratio_Variables tracer is infinite. Group %s, cohort %d, B= %e, elementValue = %e, elementflux= %e, newValue= %e, ratio = %e\n",
+											FunctGroupArray[sp].groupCode, cohort, B, elementValue, elementflux, newValue, ratio);
+									abort();
+								}
+
+
 								if(it_count == 1 && tracerIndex == p_id && FunctGroupArray[sp].isVertebrate == FALSE && sp == 13){
 
 									diff = (elementflux - (oldRatio * Bflux));
@@ -610,11 +622,19 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 									}
 								}
 
-//									if (tracerIndex == p_id && ratio > 0.1) {
-//										fprintf(stderr, "B = %e, Bflux = %e\n", B, Bflux);
-//										quit("Integrate_Ratio_Variables - Other - Box %d:%d - Group %s:%d pRatio is greater than 0.1 (%e)\n", bm->current_box, bm->current_layer,
-//												FunctGroupArray[sp].groupCode, cohort, ratio);
-//									}
+								if (ratio > 1.0) {
+									fprintf(stderr, "B = %e, Bflux = %e\n", B, Bflux);
+
+									printf("\n\nElement %s, %s:%d, box %d:%d, it_count = %d, habitat = %d, oldRatio = %e, newRatio = %e, elementFlux = %.20e, element = %e, (newElementValue = %e), Biomass = %e, Bflux = %e, T = %e\n",
+											bm->atomicRatioInfo->atomicName[tracerIndex], FunctGroupArray[sp].groupCode, cohort, bm->current_box,
+											bm->current_layer, it_count, habitat, oldRatio, ratio, elementflux, elementValue, newValue, B, Bflux, timeValue);
+
+									printf("Bflux = %.20e, B = %.20e, oldB = %.20e, oldB + Bflux*T = %.20e\n", Bflux, B, oldB, oldB + Bflux * timeValue);
+
+
+									quit("Integrate_Ratio_Variables - Other - Box %d:%d - Group %s:%d pRatio is greater than 1.0 (%e)\n", bm->current_box, bm->current_layer,
+											FunctGroupArray[sp].groupCode, cohort, ratio);
+								}
 							}
 						}
 					}

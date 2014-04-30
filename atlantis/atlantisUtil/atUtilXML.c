@@ -1850,3 +1850,10 @@ int skipToKeyEndNoRewind(FILE *fp, char *key)
 }
 
 
+xmlDocPtr xmlReadFileDestFolder(char *destFolder, char *fileName,  const char *encoding, int options){
+	char finalFile[BMSLEN];
+
+	sprintf(finalFile, "%s%s", destFolder, fileName);
+	return xmlReadFile(finalFile, encoding, options);
+
+}
