@@ -752,17 +752,13 @@ int Util_ncopen(const char *destFolder, const char* name ,int mode){
 	FILE *fileFp;
 	char fileName[BMSLEN];
 
-	printf("destFolder = '%s', length = %d, name ='%s\n", destFolder, strlen(destFolder), name);
 	if(strlen(destFolder) > 0){
 		sprintf(fileName, "%s%s", destFolder, name);
 	}else{
 		strcpy(fileName, name);
-		printf("no change\n");
 	}
 
 	updateFolderSeps(fileName);
-
-	printf("fileName = %s\n", fileName);
 
 	/**
 	 *	Open the file to check that it exists if the mode is NC_NOWRITE.

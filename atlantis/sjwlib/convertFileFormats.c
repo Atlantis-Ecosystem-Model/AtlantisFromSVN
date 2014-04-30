@@ -420,7 +420,7 @@ int Convert_File_Format(char *fileName, char *tempFileName) {
 	printf("fileName = %s\n", fileName);
 	printf("tempFileName = %s\n", tempFileName);
 
-	if((inputFile = fopen(fileName, "r")) == NULL)
+	if ((inputFile = fopen(fileName, "r")) == NULL)
 		return -1;
 	outputFile = fopen(tempFileName, "w");
 
@@ -482,7 +482,7 @@ FILE *Open_Input_File(const char *inputFolder, const char *name, const char *mod
 
 	} else {
 
-		if(Convert_File_Format(fileName, newFileName) < 0){
+		if (Convert_File_Format(fileName, newFileName) < 0) {
 			quit("Cannot open Atlantis input file %s. \n", fileName);
 			return NULL;
 		}
@@ -517,13 +517,12 @@ void Remove_Temp_File() {
 	}
 }
 
-void updateFolderSeps(char *s)
-{
+void updateFolderSeps(char *s) {
 	// Trim spaces and tabs from beginning:
-	int i=0,j;
+	int j;
 
-	for(j=0;j<(int)strlen(s);j++) {
-		if(s[j] == FOLDER_SEP_WRONG_CHAR){
+	for (j = 0; j < (int) strlen(s); j++) {
+		if (s[j] == FOLDER_SEP_WRONG_CHAR) {
 			printf("updating\n");
 			s[j] = FOLDER_SEP_CHAR;
 		}

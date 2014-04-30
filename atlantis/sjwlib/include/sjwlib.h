@@ -25,7 +25,7 @@
 	#define FOLDER_SEP "/"
 	#define WRONG_FOLDER_SEP "\\"
 	#define FOLDER_SEP_CHAR '/'
-	#define WRONG_FOLDER_SEP_CHAR '\\'
+	#define FOLDER_SEP_WRONG_CHAR '\\'
 #endif
 
 #ifndef	_SJWLIB_H

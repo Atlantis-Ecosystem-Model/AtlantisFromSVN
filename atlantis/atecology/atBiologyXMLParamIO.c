@@ -2614,7 +2614,7 @@ static void Read_Popratio_Stock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 
 
 				sprintf(str, "cohort%d", cohort + 1);
-				sprintf(errorString, "Reproduction/popratioStock/%s/%s\n", FunctGroupArray[guild].groupCode, str);
+				sprintf(errorString, "Reproduction/popratioStock/%s/%s", FunctGroupArray[guild].groupCode, str);
 
 				cohortNode = Util_XML_Get_Node(ATLANTIS_COHORT_ATTRIBUTE, speciesNode, str);
 				if (cohortNode == NULL)
@@ -2837,7 +2837,7 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
 	/* Initalise the min and max depth values for each group - this is only used for the shallow and deep benthic groups.*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		FunctGroupArray[guild].speciesParams[mindepth_id] = 0;
-		FunctGroupArray[guild].speciesParams[maxdepth_id] = -1000000; /* Just a large number */
+		FunctGroupArray[guild].speciesParams[maxdepth_id] = 1000000; /* Just a large number */
 	}
 
 	Read_Setup_Values(bm, filename, inputDoc->children);
