@@ -233,7 +233,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_LOW", low_id, "_low$", no_checking, 1.0, SP_SED_EP_FF },
 		{ "FLAG_MAX", max_id, "[A-Z]{2,3}max$", no_checking, 1.0, SP_BASAL },
 		{ "FLAG_SAT", sat_id, "_sat$", no_checking, 1.0, SP_SED_EP_FF },
-		{ "FLAG_THRESH", thresh_id, "[A-Z]{2,3}thresh$", no_checking, 1.0, SP_COVER_SED_EP_FF },
+		{ "FLAG_THRESH", thresh_id, "[A-Z]{2,3}thresh$", no_checking, 1.0, SP_SED_EP_FF },
 
 		/** Movement values */
 		{ "FLAG_DEPEND_MOVE", ddepend_move_id, "_ddepend_move$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
@@ -1681,16 +1681,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 						}
 					}
 				//}
-
-			break;
-		case SP_COVER_SED_EP_FF:
-			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
-					if (FunctGroupArray[guild].isVertebrate == FALSE) {
-						if (FunctGroupArray[guild].groupType == SED_EP_FF || (FunctGroupArray[guild].isCover && FunctGroupArray[guild].speciesParams[flag_lim_id] == TRUE)) {
-							FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
-
-						}
-					}
 
 			break;
 

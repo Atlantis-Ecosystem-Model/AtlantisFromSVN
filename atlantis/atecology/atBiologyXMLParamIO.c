@@ -447,6 +447,7 @@ static void Read_Setup_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 
 static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
+	int sp;
 	//int index, guild, value;
 	//int shouldQuit = 0;
 	xmlNodePtr attributeGroupNode;
@@ -500,6 +501,17 @@ static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 
 	//Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_lim_id);
+	/* Check that this is only read in for suitable groups */
+
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].groupType == SED_EP_OTHER &&
+				FunctGroupArray[sp].speciesParams[flag_lim_id] == TRUE){
+			quit("Group %s, You cannot have flag_lim set to true for SED_EP_OTHER other groups. \n", FunctGroupArray[sp].groupCode);
+
+		}
+	}
+
+
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagdem_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagplankfish_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flux_thresh_id);
