@@ -20,7 +20,7 @@ c_sources = cfft.c colourtable.c contour.c datafile.c decay.c dfcoords.c \
 	memory.c netcdf.c pointsourcesink.c polar_coord.c polyline.c \
 	ppbfetch.c ptrack.c quit.c rect_coord.c spline.c text_input.c \
 	time.c timeseries.c txt_param.c warn.c waterprops.c \
-	weight_fn.c xytoij.c 
+	weight_fn.c xytoij.c convertFileFormats.c
 
 lib_LIBRARIES=libsjwlib.a
 

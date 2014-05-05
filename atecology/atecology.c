@@ -1107,7 +1107,6 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 		Call_Diagnostics(bm, boxLayerInfo, wc_id, llogfp, 0);
 
 	if (bm->checkbiom && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart)) {
-		fprintf(llogfp, "Water_Column_Box\n");
 		Ecology_Calculate_Total_Abundance(bm, bm->dt, 1, llogfp);
 	}
 
@@ -1774,7 +1773,6 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 		Call_Diagnostics(bm, boxLayerInfo, sed_id, llogfp, 0);
 
 	if (bm->checkbiom && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart)) {
-		fprintf(llogfp, "Sediment_Box\n");
 		Ecology_Calculate_Total_Abundance(bm, bm->dt, 1, llogfp);
 	}
 
@@ -2650,7 +2648,6 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		Call_Diagnostics(bm, boxLayerInfo, EPIFAUNA, llogfp, 0);
 
 	if (bm->checkbiom && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart)) {
-		fprintf(llogfp, "Epibenthic_Box\n");
 		Ecology_Calculate_Total_Abundance(bm, bm->dt, 1, llogfp);
 	}
 

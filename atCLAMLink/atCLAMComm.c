@@ -83,7 +83,7 @@ void Start_CLAM(MSEBoxModel *bm, char *inputFileName) {
 	WaitForSingleObject( pi.hProcess, startedWaitTime);
 
 	/* Check to see that the file has been created */
-	if( (fp = fopen(startedFileName, "r")) == NULL) {
+	if( (fp = Open_Input_File(bm->inputFolder,startedFileName, "r")) == NULL) {
 		/* Terminate the process */
 		TerminateProcess(pi.hProcess, 0);
 		quit("CLAM Model did not start\n");
@@ -98,7 +98,7 @@ void Start_CLAM(MSEBoxModel *bm, char *inputFileName) {
 	printf("atCLAMLink: CLAM process finished - checking to see if that was sucessful.\n");
 
 	/* Now see if there is a file called error.txt*/
-	if( (fp = fopen(errorFileName, "r")) != NULL) {
+	if( (fp = Open_Input_File(bm->inputFolder,errorFileName, "r")) != NULL) {
 		/* Terminate the process */
 		TerminateProcess(pi.hProcess, 0);
 		fclose(fp);
@@ -108,7 +108,7 @@ void Start_CLAM(MSEBoxModel *bm, char *inputFileName) {
 	printf("atCLAMLink: No CLAM error file found. Thats a good thing!\n");
 
 	/* Now see if there is a file called finished.txt*/
-	if( (fp = fopen(finishedFileName, "r")) == NULL) {
+	if( (fp = Open_Input_File(bm->inputFolder,finishedFileName, "r")) == NULL) {
 		/* Terminate the process */
 		TerminateProcess(pi.hProcess, 0);
 		quit("CLAM Model did not finish successfully. Please check the error file %s.\n", errorFileName);
@@ -209,7 +209,7 @@ void Parse_CLAM_OutputFile(MSEBoxModel *bm, int scenarioIndex, int strategyIndex
 	int indicatorIndex;
 
 	/* Create file */
-	if ((infile = fopen(outputFileName, "r")) == NULL)
+	if ((infile = Open_Input_File(bm->inputFolder,outputFileName, "r")) == NULL)
 		quit("createCLAMiniFile: Can't open %s\n", outputFileName);
 
 	/* Loop for all lines */

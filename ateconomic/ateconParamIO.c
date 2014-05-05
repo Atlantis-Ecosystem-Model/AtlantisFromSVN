@@ -761,7 +761,7 @@ void Read_Dan_Holland_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) 
  */
 int Read_Economic_Parameters(MSEBoxModel *bm, char *filename) {
 	xmlDocPtr inputDoc;
-	inputDoc = xmlReadFile(filename, NULL, 0);
+	inputDoc = xmlReadFileDestFolder(bm->destFolder, filename, NULL, 0);
 
 	printf("Economic parameter file loading\n");
 	printf("0                                 100\n");

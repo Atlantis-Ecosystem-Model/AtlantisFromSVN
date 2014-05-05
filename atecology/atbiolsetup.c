@@ -2997,7 +2997,7 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm) {
 	//printf("Creating Larval distrib arrays\n");
 
 	/* Open the file */
-	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
+	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
 		quit("Ecology_Read_Larval_Matrix: Can't open %s\n", bm->forceIfname);
 
 	/* Set error routine to warn if parameters not found */
@@ -3020,7 +3020,7 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm) {
 		readkeyprm_s(fp, "Larval0.name", netcdfFileName);
 
 		/* Open input netCDF file */
-		fid = Util_ncopen("", netcdfFileName, NC_NOWRITE);
+		fid = Util_ncopen(bm->inputFolder, netcdfFileName, NC_NOWRITE);
 
 		/* Inquire about this file */
 		ncinquire(fid, &ndims, &nvars, &ngatts, &recdim);

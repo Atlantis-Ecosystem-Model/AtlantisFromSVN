@@ -61,7 +61,7 @@ void hydro_init(MSEBoxModel *bm)
     int i = 0;
 
     /* Open the file containing the list of hydro input files */
-    if( (fp=fopen(bm->forceIfname,"r")) == NULL )
+    if( (fp=Open_Input_File(bm->inputFolder, bm->forceIfname,"r")) == NULL )
     {
 		printf("hydro_init: Can't open %s\n",bm->forceIfname);
 		quit("hydro_init: Can't open %s\n",bm->forceIfname);
@@ -240,7 +240,7 @@ void open_hydro(MSEBoxModel *bm, char *name)
     ncopts = NC_VERBOSE;
 
     /* Open the file */
-    if( (bm->hd.fid=Util_ncopen("", name,NC_NOWRITE)) < 0 )
+    if( (bm->hd.fid=Util_ncopen(bm->inputFolder, name,NC_NOWRITE)) < 0 )
 	   quit("open_hydro: Can't open hydrodynamic model input data file %s\n",name);
 
     /* Inquire about this file */

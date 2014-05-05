@@ -100,7 +100,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
     /* Copy bgm file to destination folder */
     CopyBGMFile(bm, name);
     /* open the file */
-    if( (fp=fopen(name,"r")) == NULL )
+    if( (fp=Open_Input_File(bm->inputFolder, name,"r")) == NULL )
 		quit("readMSEBoxModelGeom: Can't open %s\n",name);
 
     if( verbose > 1)

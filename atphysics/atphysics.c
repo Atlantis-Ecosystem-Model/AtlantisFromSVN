@@ -220,7 +220,7 @@ void initPhysics(MSEBoxModel *bm) {
     bm->hdone = i_alloc1d(bm->nbox);
 
 	/* Open parameter file */
-	if ((pfp = fopen(bm->physprmIfname, "r")) == NULL)
+	if ((pfp = Open_Input_File(bm->inputFolder,bm->physprmIfname, "r")) == NULL)
 		quit("initPhysics: can't open parameter file %s\n", bm->physprmIfname);
 
 	/* Set decay routine */

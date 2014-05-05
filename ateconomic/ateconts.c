@@ -63,7 +63,7 @@ econtsnn.data  filename
   * t_units:	Time units to be used for time series
   * econts:		Returned pointer to fisheries time series list
   */
-void Read_Econ_Time_Series(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts)
+void Read_Econ_Time_Series(char *folderPath, char *name, char *tsname, char *t_units, FisheryTimeSeries **ts)
 {
     FILE *fp;
     int nnts = 0;
@@ -74,7 +74,7 @@ void Read_Econ_Time_Series(char *name, char *tsname, char *t_units, FisheryTimeS
 	char buf[MAXLINELEN];
 
     /* Open the file */
-    if( (fp=fopen(name,"r")) == NULL )
+    if( (fp=Open_Input_File(folderPath, name,"r")) == NULL )
         quit("Read_Econ_Time_Series: Can't open %s\n",name);
 
     /* Print a heading on stderr if verbose enough */
@@ -113,7 +113,7 @@ void Read_Econ_Time_Series(char *name, char *tsname, char *t_units, FisheryTimeS
 	fprintf(stderr, "Loading %s\n", key);
 
 	readkeyprm_s(fp,key,buf);
-    tsRead(buf,&fts[i].ts);
+    tsRead(folderPath, buf,&fts[i].ts);
 	if(verbose > 1)
 		tsPrintInfo(&fts[i].ts,stderr);
 

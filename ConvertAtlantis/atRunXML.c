@@ -30,7 +30,7 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	xmlInitParser();
 	LIBXML_TEST_VERSION
 
-	if ((fp = fopen(fileName, "rt")) == NULL) {
+	if ((fp = Open_Input_File(bm->inputFolder,fileName, "rt")) == NULL) {
 		quit("Cannot open run input file %s. \n", fileName);
 	}
 
@@ -182,7 +182,7 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 
 
 	/* Save to the output file */
-	xmlSaveFormatFile(outputFileName, doc, 1);
+	xmlSaveFormatFileDestFolder(bm->destFolder, outputFileName, doc, 1);
 	xmlFreeDoc(doc);
 	fclose(fp);
 

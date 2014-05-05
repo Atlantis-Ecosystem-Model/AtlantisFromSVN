@@ -566,6 +566,7 @@ static void Read_Setup_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 
 static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
+	int sp;
 	//int index, guild, value;
 	//int shouldQuit = 0;
 	xmlNodePtr attributeGroupNode;
@@ -619,6 +620,17 @@ static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 
 	//Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_lim_id);
+	/* Check that this is only read in for suitable groups */
+
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].groupType == SED_EP_OTHER &&
+				FunctGroupArray[sp].speciesParams[flag_lim_id] == TRUE && FunctGroupArray[sp].isCover == TRUE){
+			quit("Group %s, You cannot have flag_lim set to true for SED_EP_OTHER other groups. \n", FunctGroupArray[sp].groupCode);
+
+		}
+	}
+
+
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagdem_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagplankfish_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flux_thresh_id);
@@ -3377,7 +3389,7 @@ static void Read_Popratio_Stock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
 
 				sprintf(str, "cohort%d", cohort + 1);
-				sprintf(errorString, "Reproduction/popratioStock/%s/%s\n", FunctGroupArray[guild].groupCode, str);
+				sprintf(errorString, "Reproduction/popratioStock/%s/%s", FunctGroupArray[guild].groupCode, str);
 
 				cohortNode = Util_XML_Get_Node(ATLANTIS_COHORT_ATTRIBUTE, speciesNode, str);
 				if (cohortNode == NULL)
@@ -3609,7 +3621,7 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp) {
 	xmlDocPtr inputDoc;
 	int guild, sp;
 
-	inputDoc = xmlReadFile(filename, NULL, 0);
+	inputDoc = xmlReadFileDestFolder(bm->destFolder, filename, NULL, 0);
 	/** Flags and switches ******************/
 
 	/* Flags and switches determining set-up and recording */
@@ -3762,7 +3774,7 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp) {
 int Read_Biology_Stock_Parameters(MSEBoxModel *bm, char *fileName) {
 	xmlDocPtr inputDoc;
 	xmlNodePtr attributeGroupNode, parent;
-	inputDoc = xmlReadFile(fileName, NULL, XML_PARSE_PEDANTIC);
+	inputDoc = xmlReadFileDestFolder(bm->destFolder, fileName, NULL, XML_PARSE_PEDANTIC);
 
 	parent = inputDoc->children;
 

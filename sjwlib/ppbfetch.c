@@ -33,7 +33,7 @@ static char fetchname[] = "/home/walker/ppb/waves/fetch.nc";
   * @return fetch value in metres.
   */
 double
-ppbfetch(int useuv, double dir, double u, double v, double x, double y)
+ppbfetch(char *folderPath, int useuv, double dir, double u, double v, double x, double y)
 {
     static TimeSeries fts;
     static int fid = -1;
@@ -41,7 +41,7 @@ ppbfetch(int useuv, double dir, double u, double v, double x, double y)
 
     if( fid == -1 ) {
 	/* Read fetch data */
-	tsRead(fetchname,&fts);
+	tsRead(folderPath, fetchname,&fts);
 	if( (fid=tsIndex(&fts,"fetch")) < 0 )
 	    quit("ppbfetch: Data file %s doesn't contain fetch variable\n",
 			    fetchname);

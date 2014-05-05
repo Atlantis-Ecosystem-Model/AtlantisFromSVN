@@ -227,7 +227,8 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 
 						e = k_transcale_final * dt * exchange_amt / bm->hd.dt;
 
-						/*if(b == 10 || bb == 10)
+						/*
+						 if(b == 14 || bb == 14)
 						 fprintf(bm->logFile, "transport: exchange %f from box%d-%d to box %d-%d (nz: %d) with k_transcale: %e\n",
 						 e, b, k, bb, kk, bm->boxes[bb].nz, k_transcale_final);
 						 */

@@ -772,7 +772,7 @@ void Convert_Economic_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileNa
 	xmlInitParser();
 	LIBXML_TEST_VERSION
 
-	if ((fp = fopen(fileName, "rt")) == NULL) {
+	if ((fp = Open_Input_File(bm->inputFolder,fileName, "rt")) == NULL) {
 		quit("Cannot open economic input file. \n");
 	}
 
@@ -807,7 +807,7 @@ void Convert_Economic_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileNa
 	}
 
 	/* Save to the output file */
-	xmlSaveFormatFile(outputFileName, doc, 1);
+	xmlSaveFormatFileDestFolder(bm->destFolder, outputFileName, doc, 1);
 	xmlFreeDoc(doc);
 	fclose(fp);
 

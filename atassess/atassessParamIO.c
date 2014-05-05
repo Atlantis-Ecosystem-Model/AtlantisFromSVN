@@ -533,7 +533,7 @@ void readAssessmentParamsXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
  */
 int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
 	xmlDocPtr inputDoc;
-	inputDoc = xmlReadFile(filename, NULL, 0);
+	inputDoc = xmlReadFileDestFolder(bm->destFolder, filename, NULL, 0);
 
 	printf("Assessment parameter file loading\n");
 	printf("0                                 100\n");
@@ -720,7 +720,7 @@ void get_TAC_mult(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, vo
 		quit("get_TAC_mult: Can't allocate memory for %s time series\n", key);
 
 	/* Read recruitment series data */
-	tsRead(buf, *ts);
+	tsRead(bm->inputFolder, buf, *ts);
 
 	/* Close the file */
 	fclose(fp);

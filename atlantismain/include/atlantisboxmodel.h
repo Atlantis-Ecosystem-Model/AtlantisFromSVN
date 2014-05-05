@@ -2978,6 +2978,7 @@ typedef struct {
 	/*@{*/
 	char ncIfname[BMSLEN]; /**< tracer input file name */
 	char	destFolder[BMSLEN];			/**< Destination folder */
+	char	inputFolder[BMSLEN];			/**< Input folder */
 	int ncIfdump; /**< tracer input file dump - dump indicates where in input file to start*/
 	char geomIfname[BMSLEN]; /**< geometry input file name */
 	char ncOfname[BMSLEN]; /**< tracer output file name */

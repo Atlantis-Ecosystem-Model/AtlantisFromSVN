@@ -286,7 +286,7 @@ void init_from_bm_dump(char* fname, tr2ex* e)
     memset(buf, 0, 512);
     NC_get_att_text(fname, fid, NC_GLOBAL, "geometry", buf);
 
-    if ((f = fopen(buf, "r")) == NULL)
+    if ((f = Open_Input_File(bm->inputFolder,buf, "r")) == NULL)
 	quit("error: %s: %s\n", buf, strerror(errno));
 
     if (verbose)
