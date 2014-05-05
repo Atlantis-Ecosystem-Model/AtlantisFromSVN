@@ -2262,7 +2262,7 @@ static FILE * Init_BoxLight_File(MSEBoxModel *bm) {
     fprintf(fid, "Proportion of sun hours per timestep.\n");
 
 	/** Column definitions **/
-	fprintf(fid, "Time ");
+	fprintf(fid, "Time");
 
 	/* Value per box. */
 	for(b = 0; b < bm->nbox; b++){
@@ -2289,7 +2289,7 @@ static void Write_BoxLight(FILE *fid, MSEBoxModel *bm) {
 
 	/* Write data per box */
 	for (b = 0; b < bm->nbox; b++){
-		fprintf(fid, " %e", bm->boxes[b].prop_light_time);
+		fprintf(fid, " %f", bm->boxes[b].prop_light_time);
 	}
 
 	fprintf(fid, "\n");

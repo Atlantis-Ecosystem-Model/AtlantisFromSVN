@@ -42,7 +42,7 @@ int Linkage_Read_XML(MSEBoxModel *bm, char *fileName) {
 		exit(-1);
 	}
 
-	inputDoc = xmlReadFile(fileName, NULL, 0);
+	inputDoc = xmlReadFileDestFolder(bm->destFolder, fileName, NULL, 0);
 	if (!inputDoc) {
 		fprintf(stderr,
 				"\n\nERROR. Util_Read_Linkage_XML: Failed to open the broker linkage config file %s\nThis may be because the file does not exist or it may not be valid XML.\n",

@@ -16,6 +16,18 @@
 
 *********************************************************************/
 
+#ifdef _WIN32
+	#define FOLDER_SEP "\\"
+	#define WRONG_FOLDER_SEP "/"
+	#define FOLDER_SEP_CHAR '\\'
+	#define FOLDER_SEP_WRONG_CHAR '/'
+#else
+	#define FOLDER_SEP "/"
+	#define WRONG_FOLDER_SEP "\\"
+	#define FOLDER_SEP_CHAR '/'
+	#define FOLDER_SEP_WRONG_CHAR '\\'
+#endif
+
 #ifndef	_SJWLIB_H
 	#define _SJWLIB_H
 
@@ -143,7 +155,7 @@ double  DateToTime(char *d, char *u);
 double  DateToJulian(char *d);
 void    ChangeTimeUnits(char *oepoch, char *nepoch, double *times, int n);
 double water_vapourp(double t);
-double ppbfetch(int useuv, double dir, double u, double v, double x, double y);
+double ppbfetch(char *folderPath, int useuv, double dir, double u, double v, double x, double y);
 double inv_robbins(double x1, double y1, double z1, double x2, double y2, double z2,
               double a, double ecs);
 double inv_sodanos(double x1, double y1, double x2, double y2,
@@ -159,6 +171,11 @@ void inv_spherical_rot(double alon, double alat, double plon, double plat,
                        double *elon, double *elat);
 
 void trim(char *s);
+void updateFolderSeps(char *s);
+
+FILE *Open_Input_File(const char *inputFolder,const  char *name, const char *mode);
+void Remove_Temp_File() ;
+
 
 /* External variables */
 

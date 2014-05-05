@@ -2142,3 +2142,11 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 	free(guildCheck);
 	return newNode;
 }
+
+void xmlSaveFormatFileDestFolder(char *destFolder, char *fileName, xmlDocPtr doc, int number){
+	char finalFile[BMSLEN];
+
+	sprintf(finalFile, "%s%s", destFolder, fileName);
+	xmlSaveFormatFile(finalFile, doc, number);
+}
+

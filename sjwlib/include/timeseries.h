@@ -53,7 +53,7 @@ typedef struct {
 
 
 /* Prototypes */
-void    tsRead(char *name, TimeSeries *ts);
+void    tsRead(char *folderName, char *name, TimeSeries *ts);
 void    tsSetGeoType(TimeSeries *ts, char *type);
 void    tsSetDefaultGeoType(char *type);
 double  tsEval(TimeSeries *ts, int varid, double t);

@@ -725,7 +725,7 @@
 //    set_keyprm_errfn(quiet);
 //    if (readkeyprm_s(f, "Precipitation", buf)) {
 //	e->precipitation = malloc(sizeof(TimeSeries));
-//	tsRead(buf, e->precipitation);
+//	tsRead(bm->inputFolder, buf, e->precipitation);
 //	if (strcmp(e->precipitation->t_units, e->t_units) != 0)
 //	    tsNewTimeUnits(e->precipitation, e->t_units);
 //	e->precip_id = tsIndex(e->precipitation, "precipitation");
@@ -738,7 +738,7 @@
 //    set_keyprm_errfn(quiet);
 //    if (readkeyprm_s(f, "Evaporation", buf)) {
 //	e->evaporation = malloc(sizeof(TimeSeries));
-//	tsRead(buf, e->evaporation);
+//	tsRead(bm->inputFolder, buf, e->evaporation);
 //	if (strcmp(e->evaporation->t_units, e->t_units) != 0)
 //	    tsNewTimeUnits(e->evaporation, e->t_units);
 //	e->evap_id = tsIndex(e->evaporation, "evaporation");

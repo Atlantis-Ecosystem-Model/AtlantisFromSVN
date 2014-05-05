@@ -353,7 +353,7 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 	if (verbose)
 		printf("Read_CLAM_Link_Params\n");
 
-	inputDoc = xmlReadFile(fileName, NULL, 0);
+	inputDoc = xmlReadFileDestFolder(bm->destFolder, fileName, NULL, 0);
 	if (inputDoc == NULL) {
 		quit("failed to read the CLAM link input files '%s'\n", fileName);
 	}

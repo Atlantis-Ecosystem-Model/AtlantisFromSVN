@@ -649,7 +649,7 @@ void Convert_Assess_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	xmlInitParser();
 	LIBXML_TEST_VERSION
 
-	if ((fp = fopen(fileName, "rt")) == NULL) {
+	if ((fp = Open_Input_File(bm->inputFolder,fileName, "rt")) == NULL) {
 		quit("Cannot open assess input file. \n");
 	}
 
@@ -676,7 +676,7 @@ void Convert_Assess_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	TierAssessmentXML(bm, fp, fileName, doc, rootnode);
 
 	/* Save to the output file */
-	xmlSaveFormatFile(outputFileName, doc, 1);
+	xmlSaveFormatFileDestFolder(bm->destFolder, outputFileName, doc, 1);
 	xmlFreeDoc(doc);
 	fclose(fp);
 

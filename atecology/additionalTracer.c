@@ -512,12 +512,16 @@ static void Update_Ratio_Tracers(MSEBoxModel *bm, int tracerIndex) {
 				if (FunctGroupArray[guild].isOncePerDt == FALSE || (it_count == 1 && FunctGroupArray[guild].isOncePerDt == TRUE)) {
 
 					for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++){
-
 						/* Should we weight the ratio from eating based on gained weight vs existing weight? */
 						/* The weighted ratio of the P:N ratio of prey eaten */
 						if( Calculate_Tracer_Transfer(bm, guild, cohort, tracerIndex, &tracerProp) > 0){
 
 							flux = tracerProp;
+
+							if (!(_finite(flux))){
+								fprintf(bm->logFile, "flux = %e\n", flux);
+								abort();
+							}
 
 							FunctGroupArray[guild].addRatioFluxes[cohort][tracerIndex] = flux;
 
@@ -670,8 +674,15 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 								ratio = oldRatio;
 							}
 
-
 							tracerArray[FunctGroupArray[sp].addRatioTracers[0][tracerIndex]] = ratio;
+
+							/*Check the tracers */
+							if (!(_finite(tracerArray[FunctGroupArray[sp].addRatioTracers[0][tracerIndex]]))) {
+								printf("Integrate_Ratio_Variables tracer is infinite. Group %s, cohort %d, B= %e, elementValue = %e, elementflux= %e, newValue= %e, ratio = %e\n",
+										FunctGroupArray[sp].groupCode, 0, B, elementValue, elementflux, newValue, ratio);
+								abort();
+							}
+
 
 							if ((bm->debug == debug_atomic) && (bm->dayt >= bm->checkstart)
 									&& (bm->dayt < bm->checkstop)
@@ -732,6 +743,20 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 										fprintf(bm->logFile, "Element %s, %s in box %d:%d, ratio = %e, BFluxPercent = %e (Bluf = %e, t = %e, B = %e), elementflux = %e, oldRatio= %e\n",
 												bm->atomicRatioInfo->atomicName[tracerIndex], FunctGroupArray[sp].groupCode, bm->current_box, bm->current_layer, ratio, BFluxPercent, Bflux ,
 											dtsz, B, elementflux, oldRatio);
+									}
+
+									if (ratio > 1.0) {
+										fprintf(stderr, "B = %e, Bflux = %e\n", B, Bflux);
+
+										printf("\n\nElement %s, %s:%d, box %d:%d, it_count = %d, habitat = %d, oldRatio = %e, newRatio = %e, elementFlux = %.20e, element = %e, (newElementValue = %e), Biomass = %e, Bflux = %e, T = %e\n",
+												bm->atomicRatioInfo->atomicName[tracerIndex], FunctGroupArray[sp].groupCode, cohort, bm->current_box,
+												bm->current_layer, it_count, habitat, oldRatio, ratio, elementflux, elementValue, newValue, B, Bflux, dtsz);
+
+										printf("Bflux = %.20e, B = %.20e, oldB = %.20e, oldB + Bflux*T = %.20e\n", Bflux, B, oldB, oldB + Bflux * dtsz);
+
+
+										quit("Integrate_Ratio_Variables - Other - Box %d:%d - Group %s:%d pRatio is greater than 1.0 (%e)\n", bm->current_box, bm->current_layer,
+												FunctGroupArray[sp].groupCode, cohort, ratio);
 									}
 								}
 							}

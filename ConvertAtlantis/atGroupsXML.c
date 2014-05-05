@@ -34,7 +34,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	xmlInitParser();
 	LIBXML_TEST_VERSION
 
-	if ((inputFP = fopen(fileName, "rt")) == NULL) {
+	if ((inputFP = Open_Input_File(bm->inputFolder,fileName, "rt")) == NULL) {
 		quit("Cannot open run input file %s. \n", fileName);
 	}
 
@@ -207,7 +207,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 		}
 	}
 	/* Save to the output file */
-	xmlSaveFormatFile(outputFileName, doc, 1);
+	xmlSaveFormatFileDestFolder(bm->destFolder, outputFileName, doc, 1);
 	xmlFreeDoc(doc);
 	fclose(inputFP);
 
