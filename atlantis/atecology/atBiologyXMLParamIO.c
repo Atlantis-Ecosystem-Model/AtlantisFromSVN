@@ -505,8 +505,8 @@ static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].groupType == SED_EP_OTHER &&
-				FunctGroupArray[sp].speciesParams[flag_lim_id] == TRUE){
-			quit("Group %s, You cannot have flag_lim set to true for SED_EP_OTHER other groups. \n", FunctGroupArray[sp].groupCode);
+				FunctGroupArray[sp].speciesParams[flag_lim_id] == TRUE && FunctGroupArray[sp].isCover == TRUE){
+			quit("Group %s, You cannot have flag_lim set to true for SED_EP_OTHER cover groups. \n", FunctGroupArray[sp].groupCode);
 
 		}
 	}
