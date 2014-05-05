@@ -45,6 +45,9 @@ d_alloc1longd(long int n1) {
 	if (n1 < 0)
 		quit("alloc1d: you have asked to allocate an array of size %d\n", n1);
 
+	if (n1 == 0)
+		warn("alloc1d: you have asked to allocate an array of size %d\n", n1);
+
 	/* allocate storage */
 	size = n1 * sizeof(long double);
 	if ((p = (long double *) malloc(size)) == NULL)
@@ -84,6 +87,9 @@ d_alloc2longd(long int n1, long int n2) {
 
 	if (n1 < 0 || n2 < 0)
 		quit("alloc2longd: you have asked to allocate an array of size %d, %d\n", n1, n2);
+
+	if (n1 == 0 || n2 == 0)
+		warn("alloc2longd: you have asked to allocate an array of size %d, %d\n", n1, n2);
 
 	/* first allocate main storage */
 	size = n1 * n2 * sizeof(long double);
@@ -148,6 +154,9 @@ d_alloc3longd(long int n1, long int n2, long int n3) {
 
 	if (n1 < 0 || n2 < 0 || n3 < 0)
 		quit("alloc3longd: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
+
+	if (n1 == 0 || n2 == 0 || n3 == 0)
+		warn("alloc3longd: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
 
 	/* first allocate main storage */
 	size = n1 * n2 * n3 * sizeof(long double);
@@ -230,6 +239,9 @@ d_alloc4longd(long int n1, long int n2, long int n3, long int n4) {
 
 	if (n1 < 0 || n2 < 0 || n3 < 0 || n4 < 0)
 		quit("alloc4longd: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
+
+	if (n1 == 0 || n2 == 0 || n3 == 0 || n4 == 0)
+		warn("alloc4longd: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
 
 	/* first allocate main storage */
 	size = n1 * n2 * n3 * n4 * sizeof(long double);
@@ -334,6 +346,10 @@ d_alloc5longd(long int n1, long int n2, long int n3, long int n4, long int n5) {
 
 	if (n1 < 0 || n2 < 0 || n3 < 0 || n4 < 0 || n5 < 0)
 		quit("alloc5longd: you have asked to allocate an array of size %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5);
+
+	if (n1 == 0 || n2 == 0 || n3 == 0 || n4 == 0 || n5 == 0)
+		warn("alloc5longd: you have asked to allocate an array of size %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5);
+
 
 	/* first allocate main storage */
 	size = n1 * n2 * n3 * n4 * n5 * sizeof(long double);
@@ -455,6 +471,10 @@ d_alloc6longd(long int n1, long int n2, long int n3, long int n4, long int n5, l
 	if (n1 < 0 || n2 < 0 || n3 < 0 || n4 < 0 || n5 < 0 ||n6 < 0)
 		quit("alloc6longd: you have asked to allocate an array of size %d, %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5, n6);
 
+	if (n1 == 0 || n2 == 0 || n3 == 0 || n4 == 0 || n5 == 0 ||n6 == 0)
+		warn("alloc6longd: you have asked to allocate an array of size %d, %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5, n6);
+
+
 	/* first allocate main storage */
 	size = n1 * n2 * n3 * n4 * n5 * n6 * sizeof(long double);
 	if ((p = (long double *) malloc(size)) == NULL)
@@ -573,6 +593,9 @@ d_alloc1d(long int n1) {
 	if (n1 < 0)
 		quit("alloc1d: you have asked to allocate an array of size %d\n", n1);
 
+	if (n1 == 0)
+		warn("alloc1d: you have asked to allocate an array of size %d\n", n1);
+
 	/* allocate storage */
 	size = n1 * sizeof(double);
 	if ((p = (double *) malloc(size)) == NULL)
@@ -614,6 +637,10 @@ d_alloc2d(long int n1, long int n2) {
 
 	if (n1 < 0 || n2 < 0)
 		quit("alloc2d: you have asked to allocate an array of size %d, %d\n", n1, n2);
+
+	if (n1 == 0 || n2 == 0)
+		warn("alloc2d: you have asked to allocate an array of size %d, %d\n", n1, n2);
+
 
 	/* first allocate main storage */
 	size = n1 * n2 * sizeof(double);
@@ -678,6 +705,10 @@ d_alloc3d(long int n1, long int n2, long int n3) {
 
 	if (n1 < 0 || n2 < 0 || n3 < 0)
 		quit("alloc3d: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
+
+	if (n1 == 0 || n2 == 0 || n3 == 0)
+		warn("alloc3d: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
+
 
 	/* first allocate main storage */
 	size = n1 * n2 * n3 * sizeof(double);
@@ -760,6 +791,9 @@ d_alloc4d(long int n1, long int n2, long int n3, long int n4) {
 
 	if (n1 < 0 || n2 < 0 || n3 < 0 || n4 < 0)
 		quit("alloc4d: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
+
+	if (n1 == 0 || n2 == 0 || n3 == 0 || n4 == 0)
+		warn("alloc4d: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
 
 	/* first allocate main storage */
 	size = n1 * n2 * n3 * n4 * sizeof(double);
@@ -863,6 +897,11 @@ d_alloc5d(long int n1, long int n2, long int n3, long int n4, long int n5) {
 
 	if (n1 < 0 || n2 < 0 || n3 < 0 || n4 < 0 || n5 < 0)
 		quit("alloc5d: you have asked to allocate an array of size %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5);
+
+
+
+	if (n1 == 0 || n2 == 0 || n3 == 0 || n4 == 0 || n5 == 0)
+		warn("alloc5d: you have asked to allocate an array of size %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5);
 
 	/* first allocate main storage */
 	size = n1 * n2 * n3 * n4 * n5 * sizeof(double);
@@ -983,6 +1022,9 @@ d_alloc6d(long int n1, long int n2, long int n3, long int n4, long int n5, long 
 
 	if (n1 < 0 || n2 < 0 || n3 < 0 || n4 < 0 || n5 < 0 ||n6 < 0)
 		quit("alloc6d: you have asked to allocate an array of size %d, %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5, n6);
+
+	if (n1 == 0 || n2 == 0 || n3 == 0 || n4 == 0 || n5 == 0 ||n6 == 0)
+		warn("alloc6d: you have asked to allocate an array of size %d, %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5, n6);
 
 	/* first allocate main storage */
 	size = n1 * n2 * n3 * n4 * n5 * n6 * sizeof(double);
