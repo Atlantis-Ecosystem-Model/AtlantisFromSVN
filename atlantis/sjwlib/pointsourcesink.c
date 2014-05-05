@@ -36,7 +36,8 @@
 #include <math.h>
 #include <sjwlib.h>
 
-void parse_location(PointSourceSink *p, char *line);
+
+void parse_location(char *folderPath, PointSourceSink *p, char *line);
 
 
 extern int verbose;
@@ -79,6 +80,7 @@ pssnn.data  filename
   */
 void
 readPointSourceSink(
+char *folderPath,
 char *name,		/* File name */
 char *t_units,
 PointSourceSink **pss,
@@ -95,7 +97,7 @@ int (*trI) (void *, char *)
     int n;
 
     /* Open the file */
-    if( (fp=fopen(name,"r")) == NULL )
+    if( (fp=Open_Input_File(folderPath, name,"r")) == NULL )
         quit("readPointSourceSink: Can't open %s\n",name);
 
     if( verbose )
@@ -129,13 +131,13 @@ int (*trI) (void *, char *)
         /* Location */
         sprintf(key,"pss%d.location",i);
 		readkeyprm_s(fp,key,buf);
-		parse_location(&p[i],buf);
+		parse_location(folderPath, &p[i],buf);
 
         /* Data */
         sprintf(key,"pss%d.data",i);
 		readkeyprm_s(fp,key,buf);
 		/* Read in the data */
-        tsRead(buf,&p[i].ts);
+        tsRead(folderPath, buf,&p[i].ts);
 		if(verbose > 1)
 			tsPrintInfo(&p[i].ts,stderr);
 
@@ -196,7 +198,7 @@ locatePointSourceSink(PointSourceSink *p, double t)
 }
 
 void
-parse_location( PointSourceSink *p, char *line)
+parse_location(char *folderPath, PointSourceSink *p, char *line)
 {
     int e1, e2, e3;
 
@@ -230,7 +232,7 @@ parse_location( PointSourceSink *p, char *line)
     else if (1) /*( access(line, R_OK) == 0 )*/ {
 	if( (p->loc = malloc(sizeof(TimeSeries))) == NULL )
 	     quit("readPointSourceSink: No memory for location time series\n");
-        tsRead(line,p->loc);
+    tsRead(folderPath, line,p->loc);
 	/* Get coordinate indices */
 	if( (p->x_id = tsIndex(p->loc, "x")) < 0 && (p->x_id = tsIndex(p->loc, "X")) < 0 )
 	    quit("readPointSourceSink: Location timeseries must have a variable named x (or X)\n");

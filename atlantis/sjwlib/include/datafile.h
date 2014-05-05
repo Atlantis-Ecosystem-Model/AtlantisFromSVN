@@ -337,7 +337,7 @@ struct Datafile {
 };
 
 
-void    dfRead(char *name, Datafile *df);
+void    dfRead(char *folderName, char *name, Datafile *df);
 void    dfFree(Datafile *df);
 void    dfSetRecord(Datafile *df, int varid);
 double  dfEval(Datafile *df, Variable *v, double r);

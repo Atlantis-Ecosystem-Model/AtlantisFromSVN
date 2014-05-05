@@ -185,7 +185,7 @@ void Load_MPAlist_From_File(MSEBoxModel *bm, FILE *llogfp) {
 	/* Read the MPA time series */
 	list_needed = 0;
 	if (bm->flagrollingmpa) {
-		Harvest_Read_Time_Series(bm->forceIfname, "MPA", bm->t_units, &bm->tsMPA, &bm->ntsMPA, &bm->tsMPAtype);
+		Harvest_Read_Time_Series(bm->inputFolder, bm->forceIfname, "MPA", bm->t_units, &bm->tsMPA, &bm->ntsMPA, &bm->tsMPAtype);
 
 		if (bm->ntsMPA) {
 			FisheryTimeSeries *this_ts = &bm->tsMPA[0];

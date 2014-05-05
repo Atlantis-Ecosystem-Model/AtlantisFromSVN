@@ -51,7 +51,7 @@ void Convert_Fisheries_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileN
 	xmlInitParser();
 	LIBXML_TEST_VERSION
 
-	if ((inputFP = fopen(fileName, "rt")) == NULL) {
+	if ((inputFP = Open_Input_File(bm->inputFolder,fileName, "rt")) == NULL) {
 		quit("Cannot open run input file %s. \n", fileName);
 	}
 
@@ -125,7 +125,7 @@ void Convert_Fisheries_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileN
 		}
 	}
 	/* Save to the output file */
-	xmlSaveFormatFile(outputFileName, doc, 1);
+	xmlSaveFormatFileDestFolder(bm->destFolder, outputFileName, doc, 1);
 	xmlFreeDoc(doc);
 	fclose(inputFP);
 

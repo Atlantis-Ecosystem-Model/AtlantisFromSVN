@@ -475,7 +475,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 		FisheryTimeSeries *this_ts;
 
 		/* Read economic time series */
-		Read_Econ_Time_Series(bm->forceIfname, "Econ", bm->t_units, &bm->tsGDP);
+		Read_Econ_Time_Series(bm->inputFolder, bm->forceIfname, "Econ", bm->t_units, &bm->tsGDP);
 
 		/* This test just so can have the FisheryTimeSeries definition here
 		 (to get this far flagecon_on must be > 0 anyway */
@@ -1181,7 +1181,7 @@ int Read_FriendShip_Network(MSEBoxModel *bm, char *filePath){
 	int **columnIndexValues = Util_Alloc_Init_2D_Int(2, numExpectedTokens, 0);
 
 
-	if( (inputFP=fopen(filePath,"r")) == NULL )
+	if( (inputFP=Open_Input_File(bm->inputFolder, filePath, "r")) == NULL )
 		quit("Read_FriendShip_Network: Can't open %s\n",filePath);
 
 	/* This is a wee bit hard coded for this file structure due to time but would be

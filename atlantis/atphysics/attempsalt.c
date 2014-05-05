@@ -79,7 +79,7 @@ void tempsalt_init(MSEBoxModel *bm) {
 		quit("tempsalt_init: no saltid set\n");
 
 	/* Open the file containing the list of hydro input files */
-	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
+	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
 		quit("tempsalt_init: Can't open %s\n", bm->forceIfname);
 
 	/* Set error routine to quit if parameters not found */
@@ -419,7 +419,7 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 
 	/* Open the file */
 
-	if ((propInput->fid = Util_ncopen("", propInput->fname[propInput->curFile], NC_NOWRITE)) < 0)
+	if ((propInput->fid = Util_ncopen(bm->inputFolder, propInput->fname[propInput->curFile], NC_NOWRITE)) < 0)
 		quit("open_phyprop: Can't open temperature input data file %s\n", propInput->fname[propInput->curFile]);
 
 	/* Inquire about this file */
