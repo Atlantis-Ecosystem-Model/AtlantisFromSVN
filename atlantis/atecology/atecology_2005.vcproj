@@ -150,6 +150,10 @@
 			UniqueIdentifier="{4FC737F1-C7A5-4376-A066-2A32D752A2FF}"
 			>
 			<File
+				RelativePath=".\additionalTracer.c"
+				>
+			</File>
+			<File
 				RelativePath=".\atannualbiology.c"
 				>
 			</File>
@@ -240,6 +244,10 @@
 			UniqueIdentifier="{93995380-89BD-4b04-88EB-625FBE52EBFB}"
 			>
 			<File
+				RelativePath=".\include\atAdditionalTracer.h"
+				>
+			</File>
+			<File
 				RelativePath=".\include\atbiology.h"
 				>
 			</File>
@@ -279,11 +287,11 @@
 			>
 		</Filter>
 		<File
-			RelativePath=".\ReadMe.txt"
+			RelativePath="..\atassess\ReadMe.txt"
 			>
 		</File>
 		<File
-			RelativePath="..\atassess\ReadMe.txt"
+			RelativePath=".\ReadMe.txt"
 			>
 		</File>
 	</Files>
