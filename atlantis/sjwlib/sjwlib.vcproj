@@ -109,6 +109,9 @@
 				RelativePath=".\contour.c">
 			</File>
 			<File
+				RelativePath=".\convertFileFormats.c">
+			</File>
+			<File
 				RelativePath=".\datafile.c">
 			</File>
 			<File

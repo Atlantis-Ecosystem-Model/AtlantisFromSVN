@@ -94,6 +94,7 @@
     <ClCompile Include="cfft.c" />
     <ClCompile Include="colourtable.c" />
     <ClCompile Include="contour.c" />
+    <ClCompile Include="convertFileFormats.c" />
     <ClCompile Include="datafile.c" />
     <ClCompile Include="decay.c" />
     <ClCompile Include="dfcoords.c" />
