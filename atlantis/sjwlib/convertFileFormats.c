@@ -472,7 +472,7 @@ int Convert_File_Format(char *fileName, char *tempFileName) {
  */
 FILE *Open_Input_File(const char *inputFolder, const char *name, const char *mode) {
 	char fileName[BMSLEN];
-	char newFileName[BMSLEN];
+	//char newFileName[BMSLEN];
 
 	sprintf(fileName, "%s%s", inputFolder, name);
 
@@ -482,12 +482,12 @@ FILE *Open_Input_File(const char *inputFolder, const char *name, const char *mod
 
 	} else {
 
-		if (Convert_File_Format(fileName, newFileName) < 0) {
-			quit("Cannot open Atlantis input file %s. \n", fileName);
-			return NULL;
-		}
+		//if (Convert_File_Format(fileName, newFileName) < 0) {
+		//	quit("Cannot open Atlantis input file %s. \n", fileName);
+		//	return NULL;
+		//}
 		return fopen(fileName, mode);
-		return fopen(newFileName, mode);
+		//return fopen(newFileName, mode);
 	}
 }
 
