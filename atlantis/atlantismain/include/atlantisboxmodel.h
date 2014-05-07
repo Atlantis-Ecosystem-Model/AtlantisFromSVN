@@ -1740,6 +1740,7 @@ typedef enum {
 	KWRR_id,
 	KU_id,
 	KUP_id,
+	Kmax_coefft_id,
 	Ktmp_id,
 	log_mult_id,
 	PP_id,
@@ -3320,7 +3321,9 @@ typedef struct {
 	int flag_macro_model; /**< FLag indicates which macrophyte model to use */
 	int flag_benthos_sediment_link;  /**<Flag indicates whether growth of benthos is linked to the proportional cover of specific kinds of sediment */
 	int flagOverwinter; /**< Flag whether have overwintering zooplankton or not */
-	int flag_olddiet;
+	int flag_olddiet;  /**< Whether want to reproduce the old way of mapping diets or not - best not to, but just in case */
+	int UseHardFeedingWindow; /**< Whether using heaviside step function for feeding or smoother curves */
+
 	int flag_fine_ontogenetic_diets; /**< Flag whether want finely detailed onotgenetic diets or not */
 	int flag_report_water_detritus; /* Flag whether to include detritus in the water column in reporting numbers. Traditionallty we have only counted DR and DL in the sediment */
 

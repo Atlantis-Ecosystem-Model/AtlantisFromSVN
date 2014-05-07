@@ -491,7 +491,7 @@ FILE *Open_Input_File(const char *inputFolder, const char *name, const char *mod
 	}
 }
 
-void Remove_Temp_File() {
+void Remove_Temp_File(void) {
 	FILE *inputFile;
 	char tempFileName[BMSLEN];
 	char tempStr[BMSLEN];

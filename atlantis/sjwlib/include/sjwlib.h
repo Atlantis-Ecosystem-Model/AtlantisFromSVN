@@ -174,7 +174,7 @@ void trim(char *s);
 void updateFolderSeps(char *s);
 
 FILE *Open_Input_File(const char *inputFolder,const  char *name, const char *mode);
-void Remove_Temp_File() ;
+void Remove_Temp_File(void) ;
 
 
 /* External variables */

@@ -270,6 +270,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KU_id], "%s", "KU_");
 	sprintf(paramStrings[KUP_id], "%s", "KUP_");
 	sprintf(paramStrings[KLP_id], "%s", "KLP_");
+	sprintf(paramStrings[Kmax_coefft_id], "%s", "Kmax_coefft_");
 	sprintf(paramStrings[KDEP_id], "%s", "KDEP_");
 	sprintf(paramStrings[KWSR_id], "%s", "KWSR_");
 	sprintf(paramStrings[KWRR_id], "%s", "KWRR_");

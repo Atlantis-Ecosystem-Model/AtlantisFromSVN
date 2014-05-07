@@ -803,8 +803,8 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 	double eatthis, step1, fish_available;
 	int prey, preyage, boxin, chrtstage, preychrt, /*maxstock_id, */preystock, diff, relk;
 	char code[100];
-	double KLP_SN, KUP_SN;
-
+	double KLP_SN, KUP_SN, rel_size, Kmax_coefft, sizeScalar;
+	int do_test = 0;
 
 	if (bm->debug == debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
 		if (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS && chrt == 0)
@@ -848,15 +848,38 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 						preyage = 1;
 
 					if (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] > 0.0) {
-						if (SP[prey][preychrt][SN_id] >= KLP_SN && SP[prey][preychrt][SN_id] <= KUP_SN) {
+
+
+						do_test = 1;
+						if ( bm->UseHardFeedingWindow ){
+							if (SP[prey][preychrt][SN_id] >= KLP_SN && SP[prey][preychrt][SN_id] <= KUP_SN) {
+								do_test = 1;
+							} else {
+								do_test = 0;
+							}
+						}
+
+						if (do_test) {
 
 							//initavailfish = (fish_available);   // needed for commented out bits below
 							diff = bm->wcnz - bm->boxes[bm->current_box].nz;
 							relk = bm->current_layer + diff;
 							preystock = Util_Get_Current_Stock_Index(bm, prey, bm->current_box, relk);
 
+							if ( bm->UseHardFeedingWindow ){
+									sizeScalar = 1.0;
+							} else {
+								Kmax_coefft = FunctGroupArray[guildcase].speciesParams[Kmax_coefft_id];
+								rel_size = SP[prey][preychrt][SN_id] / (SN * KUP_SN);
+								sizeScalar = rel_size * exp(Kmax_coefft * (1.0 - rel_size));
+								if(sizeScalar > 1.0)
+									sizeScalar = 1.0;
+								if(sizeScalar < 0.0)
+									sizeScalar = 0.0;
+							}
+
 							step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage]
-									* bm->refuge_status[prey][boxin][preyage];
+									* bm->refuge_status[prey][boxin][preyage] * sizeScalar;
 
 
 
