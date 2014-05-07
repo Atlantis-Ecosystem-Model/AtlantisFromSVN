@@ -101,7 +101,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
     CopyBGMFile(bm, name);
     /* open the file */
     if( (fp=Open_Input_File(bm->inputFolder, name,"r")) == NULL )
-		quit("readMSEBoxModelGeom: Can't open %s\n",name);
+		quit("readMSEBoxModelGeom: Can't open %s%s\n",bm->inputFolder, name);
 
     if( verbose > 1)
 		fprintf(stderr,"readMSEBoxModelGeom: reading from file %s\n",name);

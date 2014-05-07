@@ -1178,7 +1178,7 @@ int Read_FriendShip_Network(MSEBoxModel *bm, char *filePath){
 
 
 	if( (inputFP=Open_Input_File(bm->inputFolder, filePath, "r")) == NULL )
-		quit("Read_FriendShip_Network: Can't open %s\n",filePath);
+		quit("Read_FriendShip_Network: Can't open %s%s\n",bm->inputFolder,filePath);
 
 	/* This is a wee bit hard coded for this file structure due to time but would be
 	* easy to generalise if required later.

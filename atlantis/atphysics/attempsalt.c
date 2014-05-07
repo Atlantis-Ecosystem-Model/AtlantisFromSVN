@@ -80,7 +80,7 @@ void tempsalt_init(MSEBoxModel *bm) {
 
 	/* Open the file containing the list of hydro input files */
 	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
-		quit("tempsalt_init: Can't open %s\n", bm->forceIfname);
+		quit("tempsalt_init: Can't open %s%s\n", bm->inputFolder, bm->forceIfname);
 
 	/* Set error routine to quit if parameters not found */
 	set_keyprm_errfn(quit);

@@ -52,7 +52,7 @@ void Convert_Fisheries_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileN
 	LIBXML_TEST_VERSION
 
 	if ((inputFP = Open_Input_File(bm->inputFolder,fileName, "rt")) == NULL) {
-		quit("Cannot open run input file %s. \n", fileName);
+		quit("Cannot open Atlantis fisheries definition input file %s%s\n", bm->inputFolder, fileName);
 	}
 
 	doc = xmlNewDoc((unsigned char *) "1.0");

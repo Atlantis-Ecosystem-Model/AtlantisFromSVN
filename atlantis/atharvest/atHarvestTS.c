@@ -64,7 +64,7 @@ void Harvest_Read_Time_Series(char *folderPath, char *name, char *tsname, char *
 
 	/* Open the file */
 	if ((fp = Open_Input_File(folderPath, name, "r")) == NULL)
-		quit("read%sTimeSeries: Can't open %s\n", tsname, name);
+		quit("read%sTimeSeries: Can't open %s%s\n", tsname, folderPath, name);
 
 	/* Print a heading on stderr if verbose enough */
 	if (verbose > 1)

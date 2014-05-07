@@ -75,7 +75,7 @@ void Read_Econ_Time_Series(char *folderPath, char *name, char *tsname, char *t_u
 
     /* Open the file */
     if( (fp=Open_Input_File(folderPath, name,"r")) == NULL )
-        quit("Read_Econ_Time_Series: Can't open %s\n",name);
+        quit("Read_Econ_Time_Series: Can't open %s%s\n",folderPath, name);
 
     /* Print a heading on stderr if verbose enough */
     if( verbose > 1)
