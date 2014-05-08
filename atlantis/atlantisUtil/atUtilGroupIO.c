@@ -196,14 +196,17 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		*(strstr(convertedXMLFileName, ".csv")) = '\0';
 		strcat(convertedXMLFileName, ".xml");
 
-		/* Convert the input file to XML */
+		/* Convert the input file to XML - the XML file will be stored in the destination folder if present.*/
 		Convert_Groups_To_XML(bm, fileName, convertedXMLFileName);
+		inputDoc = xmlReadFileDestFolder(bm->destFolder, convertedXMLFileName, NULL, 0);
+
 	}else{
 		sprintf(convertedXMLFileName, "%s", fileName);
+		inputDoc = xmlReadFileDestFolder("", convertedXMLFileName, NULL, 0);
+
 
 	}
 
-	inputDoc = xmlReadFileDestFolder(bm->destFolder, convertedXMLFileName, NULL, 0);
 	if (!inputDoc) {
 		fprintf(
 				stderr,
