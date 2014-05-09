@@ -739,6 +739,11 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 					}
 					EMBRYO[species].latest_in_larval_queue--;
 
+					if(species == 42){
+						fprintf(bm->logFile, "Ecology_Init_Spawn_Params - latest_in_larval_queue = %d\n",
+								EMBRYO[species].latest_in_larval_queue);
+					}
+
 					if (do_debug && (species == bm->which_check)) {
 						fprintf(llogfp, "Time: %e, %s has -- latest_in_larval_queue now: %d\n",
 							bm->dayt, FunctGroupArray[species].groupCode, EMBRYO[species].latest_in_larval_queue);
@@ -747,6 +752,11 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 					if( EMBRYO[species].latest_in_larval_queue < -1 ) {
 						// Having -1 here is ok as will be ++ to 0 as add next set of larvae
 						EMBRYO[species].latest_in_larval_queue = -1;
+
+						if(species == 42){
+							fprintf(bm->logFile, "Ecology_Init_Spawn_Params - latest_in_larval_queue = %d\n",
+									EMBRYO[species].latest_in_larval_queue);
+						}
 					}
 					ngene_done[ngene] = 2; // Step 2 done
 				}
@@ -1049,6 +1059,8 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 
 	qid = EMBRYO[species].latest_in_larval_queue;
 
+
+
 	for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
 		switch (recruit_sp) {
 		case no_recruit:
@@ -1083,7 +1095,6 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 
 			// Evolution only works for these spawning cases for now - TODO: Generalise so evolution works in all cases
 			EMBRYO[species].Larvae[stock_id][ngene][qid] += EMBRYO[species].TotSpawn[ngene];
-
 			if (do_debug && (bm->which_check == species))
 				fprintf(llogfp,"Doing %s stock %d, ngene: %d, qid: %d, TotSpawn: %e, Larvae: %e\n", 
 				FunctGroupArray[species].groupCode, stock_id, ngene, qid, EMBRYO[species].TotSpawn[ngene], 
@@ -1095,9 +1106,11 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 			for(bcohort = 0; bcohort < FunctGroupArray[species].numCohorts; bcohort++){
 				cohort = (FunctGroupArray[species].numGeneTypes * bcohort) + ngene;
 
-				if (do_debug && (bm->which_check == species))
+				//if (do_debug && (bm->which_check == species))
+				if(species == 42){
+					printf("Doing %s stock %d, ngene: %d, qid: %d, cohort: %d, recSTOCK: %e, KDENR: %e, scaledFSPB: %e, DEN: %e, Larvae: %e\n", FunctGroupArray[species].groupCode, stock_id, ngene, qid, cohort, recSTOCK[species][stock_id], KDENR_sp, FunctGroupArray[species].scaled_FSPB[cohort], VERTinfo[species][cohort][DEN_id], EMBRYO[species].Larvae[stock_id][ngene][qid]);
 					fprintf(llogfp,"Doing %s stock %d, ngene: %d, qid: %d, cohort: %d, recSTOCK: %e, KDENR: %e, scaledFSPB: %e, DEN: %e, Larvae: %e\n", FunctGroupArray[species].groupCode, stock_id, ngene, qid, cohort, recSTOCK[species][stock_id], KDENR_sp, FunctGroupArray[species].scaled_FSPB[cohort], VERTinfo[species][cohort][DEN_id], EMBRYO[species].Larvae[stock_id][ngene][qid]);
-
+				}
 				EMBRYO[species].Larvae[stock_id][ngene][qid] += recSTOCK[species][stock_id] * KDENR_sp * FunctGroupArray[species].scaled_FSPB[cohort]
 						* VERTinfo[species][cohort][DEN_id];
 			}
@@ -2530,8 +2543,8 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 				}
 				if(!totksum[stock_id]){
 					totksum[stock_id] = small_num;
-					fprintf(llogfp,"Time %e box%d-%d %s-%d having to apply a smooth age distribution across subclasses as sum zero\n",
-							bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort);
+					//fprintf(llogfp,"Time %e box%d-%d %s-%d having to apply a smooth age distribution across subclasses as sum zero\n",
+					//		bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort);
 
 					// Apply smoother distribution
 					for (k = 0; k < classize; k++) {

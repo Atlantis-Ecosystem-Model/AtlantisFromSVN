@@ -214,6 +214,10 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					EMBRYO[sp].latest_in_aging_queue = -1;
 					EMBRYO[sp].latest_in_larval_queue = -1;
 
+
+					if(sp == 42){
+						fprintf(bm->logFile, "Ecology_Annual - latest_in_larval_queue = %d\n", EMBRYO[sp].latest_in_larval_queue);
+					}
 					// Set up RecruitPeriod array
 					for (i=0; i < EMBRYO[sp].num_in_larval_queue; i++){
 						EMBRYO[sp].RecruitPeriod[i] = (int) (FunctGroupArray[sp].speciesParams[Recruit_Period_id]);
@@ -241,6 +245,10 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					if(prev_spawn != Time_Spawn_sp) {
 						EMBRYO[sp].latest_in_spawn_queue++;
 						EMBRYO[sp].latest_in_larval_queue++;
+
+						if(sp == 42){
+							fprintf(bm->logFile, "Ecology_Annual - latest_in_larval_queue = %d\n", EMBRYO[sp].latest_in_larval_queue);
+						}
 						prev_spawn = Time_Spawn_sp;
 					}
 					if(prev_age != Time_Age_sp){
@@ -249,7 +257,8 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					}
 
 					qid = EMBRYO[sp].latest_in_spawn_queue;
-					if( qid >= (EMBRYO[sp].num_in_spawn_queue + 1) ) {
+					//if( qid >= (EMBRYO[sp].num_in_spawn_queue + 1) ) {
+					if( qid >= (EMBRYO[sp].num_in_spawn_queue) ) {
 						newdim = EMBRYO[sp].latest_in_spawn_queue + 1;
 						olddim = EMBRYO[sp].num_in_spawn_queue;
 						cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
@@ -257,7 +266,8 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 						EMBRYO[sp].num_in_spawn_queue = newdim;
 					}
 					aid = EMBRYO[sp].latest_in_aging_queue;
-					if( aid >= (EMBRYO[sp].num_in_aging_queue + 1) ) {
+					//if( aid >= (EMBRYO[sp].num_in_aging_queue + 1) ) {
+					if( aid >= (EMBRYO[sp].num_in_aging_queue) ) {
 						newdim = EMBRYO[sp].latest_in_aging_queue + 1;
 						olddim = EMBRYO[sp].num_in_aging_queue;
 						cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
@@ -266,7 +276,8 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					}
 
 					lid = EMBRYO[sp].latest_in_larval_queue;
-					if( lid >= (EMBRYO[sp].num_in_larval_queue + 1 ) ){
+					//if( lid >= (EMBRYO[sp].num_in_larval_queue + 1 ) ){
+					if( lid >= (EMBRYO[sp].num_in_larval_queue) ){
 						fprintf(llogfp,"Doing realloc for %s in demography code - num_in_queue %d, latest_added %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].num_in_larval_queue, EMBRYO[sp].latest_in_larval_queue);
 						newdim = EMBRYO[sp].latest_in_larval_queue + 1;
 						olddim = EMBRYO[sp].num_in_larval_queue;
@@ -367,9 +378,9 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							if(EMBRYO[sp].next_age > EMBRYO[sp].Age_Now[cohort][expect_id])
 								EMBRYO[sp].next_age = EMBRYO[sp].Age_Now[cohort][expect_id];
 
-							if (do_debug && (sp == bm->which_check)){
+							//if (do_debug && (sp == bm->which_check)){
 								fprintf(llogfp,"%s annual setting next_spawn to %d, next_age to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_spawn, EMBRYO[sp].next_age);
-							}
+							//}
 						}
 					}
 				}
@@ -487,6 +498,10 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 		EMBRYO[sp].latest_in_aging_queue = -1;
 		EMBRYO[sp].latest_in_larval_queue = -1;
 
+		if(sp == 42){
+			fprintf(bm->logFile, "Init_Vert_Spawning - latest_in_larval_queue = %d\n", EMBRYO[sp].latest_in_larval_queue);
+		}
+
 		// Set up RecruitPeriod array
 		for (i=0; i < EMBRYO[sp].num_in_larval_queue; i++){
 			EMBRYO[sp].RecruitPeriod[i] = (int) (FunctGroupArray[sp].speciesParams[Recruit_Period_id]);
@@ -504,13 +519,20 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	EMBRYO[sp].latest_in_aging_queue++;
 	EMBRYO[sp].latest_in_larval_queue++;
 
+	if(sp == 42){
+		fprintf(bm->logFile, "Init_Vert_Spawning - latest_in_larval_queue = %d, num_in_queue = %d\n",
+				EMBRYO[sp].latest_in_larval_queue, EMBRYO[sp].num_in_larval_queue);
+	}
+
 	if(sp == bm->which_check){
 		fprintf(llogfp,"%s starting annual biology calc with latest_in_spawn_queue: %d, latest_in_aging_queue: %d\n",
 			FunctGroupArray[sp].groupCode, EMBRYO[sp].latest_in_spawn_queue, EMBRYO[sp].latest_in_aging_queue);
 	}
 
 	qid = EMBRYO[sp].latest_in_spawn_queue;
-	if( qid >= (EMBRYO[sp].num_in_spawn_queue + 1) ) {
+//	if( qid >= (EMBRYO[sp].num_in_spawn_queue + 1) ) {
+
+	if( qid >= (EMBRYO[sp].num_in_spawn_queue ) ) {
 		newdim = EMBRYO[sp].latest_in_spawn_queue + 1;
 		olddim = EMBRYO[sp].num_in_spawn_queue;
 
@@ -521,7 +543,8 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	}
 
 	aid = EMBRYO[sp].latest_in_aging_queue;
-	if( aid >= (EMBRYO[sp].num_in_aging_queue + 1) ) {
+	//if( aid >= (EMBRYO[sp].num_in_aging_queue + 1) ) {
+	if( aid >= (EMBRYO[sp].num_in_aging_queue) ) {
 		newdim = EMBRYO[sp].latest_in_aging_queue + 1;
 		olddim = EMBRYO[sp].num_in_aging_queue;
 		sp_numGeneTypes = FunctGroupArray[sp].numGeneTypes;
@@ -531,7 +554,9 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	}
 
 	lid = EMBRYO[sp].latest_in_larval_queue;
-	if( lid >= (EMBRYO[sp].num_in_larval_queue + 1 ) ){
+	if( lid >= (EMBRYO[sp].num_in_larval_queue) ){
+
+//	if( lid >= (EMBRYO[sp].num_in_larval_queue + 1 ) ){
 		fprintf(llogfp,"Doing realloc for %s in demography code - num_in_queue %d, latest_added %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].num_in_larval_queue, EMBRYO[sp].latest_in_larval_queue);
 		newdim = EMBRYO[sp].latest_in_larval_queue + 1;
 		olddim = EMBRYO[sp].num_in_larval_queue;
@@ -732,6 +757,11 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 						temp_val = countback - larval_queue_extension;
 						EMBRYO[sp].latest_in_larval_queue += temp_val;
 						larval_queue_extension += temp_val;
+
+						if(sp == 42){
+							fprintf(bm->logFile, "Init_Vert_Spawning - latest_in_larval_queue = %d, temp_val = %d\n",
+									EMBRYO[sp].latest_in_larval_queue, temp_val);
+						}
 					}
 
 					if(do_debug && (bm->which_check == sp)){
@@ -976,10 +1006,10 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 
 	}
 
-	if (do_debug && (bm->which_check == sp)){
+	//if (do_debug && (bm->which_check == sp)){
 		fprintf(llogfp,"Set %s next_spawn: %d, next_age: %d next_arrival: %d\n", 
 			FunctGroupArray[sp].groupCode, EMBRYO[sp].next_spawn, EMBRYO[sp].next_age, EMBRYO[sp].StartDay[0][expect_id]);
-	}
+	//}
 
 	free1d(adults_spawning);
 	return;

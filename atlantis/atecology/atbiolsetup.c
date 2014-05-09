@@ -3125,8 +3125,11 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 		EMBRYO[sp].Larvae = Util_Alloc_Init_3D_Double(max_num, FunctGroupArray[sp].numGeneTypes, num_stocks, 0.0);
 		EMBRYO[sp].num_recruits = Util_Alloc_Init_4D_Double(max_num, FunctGroupArray[sp].numGeneTypes, bm->wcnz, bm->nbox, 0);
 
-	}
 
+		if(sp == 42)
+			printf("max_num = %d\n", max_num);
+
+	}
 }
 
 /**

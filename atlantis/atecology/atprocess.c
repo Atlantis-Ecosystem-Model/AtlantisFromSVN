@@ -520,10 +520,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	double denom_step = 0.0;
 	double scalar = 1.0;
 
-	//printf("Creating totcatch arrays\n");
-
-	//totcatch = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
-
 	/* Added so we can compare old and new log files */
 	if (FunctGroupArray[sp_id].groupAgeType == AGE_STRUCTURED_BIOMASS && cohort == 0)
 		sprintf(code, "j%s", FunctGroupArray[sp_id].groupCode);
@@ -556,13 +552,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	if(ncohort >= FunctGroupArray[sp_id].numStages)
 		ncohort = FunctGroupArray[sp_id].numStages - 1;
 
-	if (!sp_feed_while_spawn && sp_spawn_now) {
-		if (chrt_mat < 1.0) {
-			/* Adjust biomass down according to proportion of the population currently spawning */
-			sp *= (1.0 - chrt_mat);
-		}
-	}
-
 	// Check if this group feeds at all - won't eat if non-consumer, no suitable habitat for growth or if overwintering and not eating
 	zero_out = 0;
 	is_overwintering = FunctGroupArray[sp_id].speciesParams[overwintering_id];
@@ -571,6 +560,15 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			|| is_overwintering || (mum_sp == 0.0)){
 		zero_out = 1;
 	}
+
+	if (!sp_feed_while_spawn && sp_spawn_now) {
+		if (chrt_mat < 1.0) {
+			/* Adjust biomass down according to proportion of the population currently spawning */
+			sp *= (1.0 - chrt_mat);
+		}
+	}
+
+
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		preyID = i;
