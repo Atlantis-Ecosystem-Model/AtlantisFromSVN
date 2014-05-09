@@ -80,7 +80,6 @@
 void Assess_Init(MSEBoxModel *bm, FILE *llogfp);
 void Assess_Free(MSEBoxModel *bm);
 
-int Tier_Assessment_Setup(MSEBoxModel *bm) ;
 int Tier_Assessment_Free(MSEBoxModel *bm);
 
 /* Sampling error routines */

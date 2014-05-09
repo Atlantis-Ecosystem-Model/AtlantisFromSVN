@@ -180,7 +180,10 @@
 
  17-04-2013 Bec Gorton
  ATL-346 - Added support of tracking P:N:C ratios in groups.
-
+ 
+ 8-05-2014 Beth Fulton
+ Changed the DIET_check array to store diet information rather than a simple on/off check.
+ 
  ***************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -1139,12 +1142,12 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	*Mort = sp_Mortality + overwinter_leave - overwinter_return;  /* Returning animals would lead to negative mortality
 	 (so potential bug source if things go awry and overwintering not really happening, will need to keep an eye on this */
 
-	/**
+	/**/
 	if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox)) {
 		fprintf(llogfp,"Time: %e box%d-%d %s-%d, NUMS: %.20e, Mort: %.20e, sp_Mort: %.20e, leave: %.20e, return: %.20e\n",
 			bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, NUMS, (*Mort), sp_Mortality, overwinter_leave, overwinter_return);
 	}
-	**/
+	/**/
 
 	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + (FunctGroupArray[guildcase].GrazeLive[chrt] + sp_GrazeFeed) * (1.0 - E1_sp) * (1.0 - FDG_sp) + sp_GrazePlant
 			* (1.0 - E2_sp) * (1.0 - FDG_sp) + SPgrazeDL * (1.0 - E3_sp) * (1.0 - FDGDL_sp) + SPgrazeDR * (1.0 - E4_sp) * (1.0 - FDGDR_sp) + Resp;

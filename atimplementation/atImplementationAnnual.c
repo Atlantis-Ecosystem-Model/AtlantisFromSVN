@@ -451,7 +451,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 						}
 
 					} else {
-						nstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
+						nstock = FunctGroupArray[sp].numStocks;
 						for (nreg = 0; nreg < nstock; nreg++) {
 							/* Get regional scaling */
 							for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {

@@ -606,10 +606,12 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 	/* Return total number dead */
 	*numsdead = deadnums;
 
+    /*
 	if(guildcase == bm->which_check) {
 		fprintf(llogfp,"time: %e box%d-%d sp: %s chrt: %d adding numsdead: %e\n",
                 bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, deadnums);
     }
+    */
 
 	return TRUE;
 

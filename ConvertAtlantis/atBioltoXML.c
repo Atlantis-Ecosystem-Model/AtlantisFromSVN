@@ -427,7 +427,6 @@ void InitspInvertEatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if ((FunctGroupArray[guild].groupAgeType == BIOMASS) && (FunctGroupArray[guild].isPredator == TRUE)) {
-
 			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 		}
 	}
@@ -494,7 +493,7 @@ void SeagrassPreyXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent,
  <InvertebrateFoodAvail>
  <ZM>
  </ZM>
- </VertebrateFoodAvail>
+ </InvertebrateFoodAvail>
  */
 void spInvertEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
@@ -508,7 +507,7 @@ void spInvertEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 	int speciesIndex;
 	xmlNodePtr speciesNode, attributeGroupNode, attributeNode;
 
-	sscanf(str, "pPREY%s", speciesStr);
+    sscanf(str, "pPREY%s", speciesStr);
 	strcpy(sedimentValues, "");
 	strcpy(finalValues, "");
 
@@ -599,13 +598,13 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	double *tempArray;
 	double *sedimentArray = (double *)malloc(sizeof(double) * bm->K_num_detritus);
 	char lengthStr[50];
-
+    
 	sprintf(lengthStr, "%d", bm->K_num_tot_sp);
 
 	strcpy(sedimentValues, "");
 	strcpy(finalValues, "");
 
-	sscanf(str, "pPREY%d%s", &j, speciesStr);
+    sscanf(str, "pPREY%d%s", &j, speciesStr);
 
 	i = atoi(speciesStr + strlen(speciesStr) - 1);
 	*(speciesStr + strlen(speciesStr) - 1) = '\0';
@@ -630,7 +629,7 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	}
 	trim(finalValues);
 
-	/* Now find the node and set the value */
+    /* Now find the node and set the value */
 	Util_XML_Set_Node_Value(ATLANTIS_AGE_CLASS_ATTRIBUTE, cohortNode, cohortStrings[j], finalValues);
 
 	/* Now set the sediment detritus values.*/
@@ -1794,7 +1793,9 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_macro_model", &bm->flag_macro_model);
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_benthos_sediment_link", "Flag indicates whether growth of benthos is linked to the proportional cover of specific kinds of sediment", "", XML_TYPE_BOOLEAN,"0");
-
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_competing_epiff", "Flag indicating whether corals, filter feeders and macrophytes compete for space", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_invert_biohab", "Flag indicating whether inverebrates use dynamic biohabitat to condition growth", "", XML_TYPE_BOOLEAN,"0");
+    
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_fine_ontogenetic_diets", "Flag indicates whether fine scale ontogenetic diets are required (1) or not (0)", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_fine_ontogenetic_diets", &bm->flag_fine_ontogenetic_diets);
 
@@ -2769,8 +2770,6 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 		Create_Species_ParamXML(bm, fileName, fp, groupingNode, max_spawn_salt_id, "Maximum spawning salinity", "", XML_TYPE_FLOAT, "");
 	}
 
-	//Create_Species_ParamXML(bm, fileName, fp, groupingNode, AgeClassSize_id, "Number of years represented in each age class", "years", XML_TYPE_INTEGER, "1 - 10");
-
 	if(bm->containsMCPYr){
 		groupAttribute = Parse_File(bm, fp, fileName, groupingNode, "FLAG_TIME_AGE", "^Time_Age_", "Day of year that the group ages.", "day", XML_TYPE_FLOAT,
 				bm->K_num_max_cohort, TRUE, InitAGESTRUCTUREDBIOMASSSpeciesXML, Species_Last_XMLFunction);
@@ -2801,16 +2800,7 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 
 //	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Reproduction", "Reproduction variables", "", "");
 
-	node
-			= Create_Species_ParamXML(
-					bm,
-					fileName,
-					fp,
-					groupingNode,
-					flagmother_id,
-
-					"Flag indicating whether the vertebrate group provides parental care for young until maturity (0 = no, 1 = yes, -1 = semelparous so die after reproduction)",
-					"", XML_TYPE_LOOKUP, "");
+	node = Create_Species_ParamXML(bm, fileName, fp, groupingNode, flagmother_id, "Flag indicating whether the vertebrate group provides parental care for young until maturity (0 = no, 1 = yes, -1 = semelparous so die after reproduction)", "", XML_TYPE_LOOKUP, "");
 
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "no");

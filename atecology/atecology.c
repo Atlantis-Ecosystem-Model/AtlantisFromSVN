@@ -580,9 +580,10 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
                             // Possible bug - will be done bm->K_num_fisheries times. - done in original code.
 							FunctGroupArray[guild].dead[cohort] += (bm->DependDiscardsTot[nf][guild][cohort] * sp_scalar);
 
-							//if(bm->which_check == guild)
-							//	fprintf(llogfp,"%s-%d dead: %e due to dependdiscards\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].dead[cohort]);
-
+                            /*
+							if(bm->which_check == guild)
+								fprintf(llogfp,"%s-%d dead: %e due to dependdiscards\n", FunctGroupArray[guild].groupCode, cohort, bm->DependDiscardsTot[nf][guild][cohort]);
+                            */
 						}
 					}
 				}

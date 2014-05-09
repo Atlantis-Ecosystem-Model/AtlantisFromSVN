@@ -281,6 +281,7 @@ double Funk(MSEBoxModel *bm, int funkflag, int sp, int nchrt, int ndim, int YrMa
 	case MSVPA_model: /* MSVPA assessment functions */
 	case CAB_model: /* Integrated assessment functions */
 	case CAB_mimic: /* Integrated assessment mimic */
+    case SS3_model: /* SS3 assessment called directly */
 		break;
 	case qlinear_regress: /* Linear regression */
 		Regression_Funk_Val(ndim, YrMax, X, &SS);

@@ -24,7 +24,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	xmlNodePtr groupNode;
 	FILE *inputFP;
 	xmlNodePtr node, lookupNode;
-	int numExpectedTokens = 23;
+	int numExpectedTokens = 24;
 	int buflen = 2000;
 	char ch, buf[2000], seps[] = ",";
 	char *varStr;
@@ -117,11 +117,15 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 			/* NumSpawns */
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "NumSpawns", "", "", varStr);
-
-			/*NumAgeClassSize */
+ 
+			/* NumAgeClassSize */
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "NumAgeClassSize", "", "", varStr);
 
+			/* NumStocks */
+			varStr = strtok(NULL, seps);
+			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "NumStocks", "", "", varStr);
+            
 			/* VerticallyMigrates */
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "VerticallyMigrates", "", "", varStr);

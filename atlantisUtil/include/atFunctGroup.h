@@ -79,6 +79,7 @@ typedef struct {
     int numStages;						/**< The number of gross life history stages */
     int numSpawns;						/**< The number of spawnings per year */
     int ageClassSize;					/**< The number of annual age classes per age cohort */
+    int numStocks;                      /**< The number of biological stocks represented in the model in stock_struct arrays */
 
     int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
     int isMobile;						/**< TRUE if the group can move out of current layer (either horizontally or vertically) using movement and migration code */

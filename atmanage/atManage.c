@@ -127,7 +127,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* Initialise regional catch contributions */
 			totcatch = 0.0;
-			for (nstock = 0; nstock < bm->K_num_stocks_per_sp; nstock++)
+			for (nstock = 0; nstock < FunctGroupArray[sp].numStocks; nstock++)
 				bm->RegionalData[sp][nstock][reg_catch_id] = 0;
 
 			/* Get regional catch info */
@@ -164,7 +164,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 				}
 			}
 			/* Now normalise */
-			for (nstock = 0; nstock < bm->K_num_stocks_per_sp; nstock++) {
+			for (nstock = 0; nstock < FunctGroupArray[sp].numStocks; nstock++) {
 				bm->RegionalData[sp][nstock][reg_catch_id] /= (totcatch + small_num);
 			}
 		}
@@ -785,7 +785,7 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 					if (bm->manage_reg)
 						nstock = bm->K_num_active_reg;
 					else
-						nstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
+						nstock = FunctGroupArray[sp].numStocks;
 
 					if (!in_quota || (!sp_reg && (nstock < 1))) /* Only include those groups under regional TACs with seperate stocks */
 						continue;
@@ -813,7 +813,7 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isTAC == TRUE) {
 					regtaccount = 0;
-					nstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
+					nstock = FunctGroupArray[sp].numStocks;
 					for (nreg = 0; nreg < nstock; nreg++) {
 						if (bm->TAC_over[sp][fishery_id][nreg])
 							regtaccount++;
@@ -911,7 +911,7 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 					if (bm->manage_reg)
 						nstock = bm->K_num_active_reg;
 					else
-						nstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
+						nstock = FunctGroupArray[sp].numStocks;
 
 					if (!sp_reg && (nstock < 1)) /* Only include those groups under regional TACs with seperate stocks */
 						continue;
@@ -955,8 +955,7 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isTAC == TRUE) {
 					regtaccount = 0;
-					nstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
-					for (nreg = 0; nreg < nstock; nreg++) {
+					for (nreg = 0; nreg < FunctGroupArray[sp].numStocks; nreg++) {
 						if (bm->TAC_over[sp][fishery_id][nreg])
 							regtaccount++;
 					}

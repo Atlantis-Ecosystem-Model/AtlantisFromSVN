@@ -169,7 +169,7 @@ void Calculate_Attribute_Values(MSEBoxModel *bm, FILE *ofp) {
 					/* Mammals */
 					step1 = minpool;
 					/* Note: Using year classes so use agemat * age classsize */
-					matage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+					matage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].ageClassSize);
 					if (matage > bm->maxage)
 						matage = bm->maxage;
 
@@ -456,14 +456,14 @@ void Charismatic_Attributes(MSEBoxModel *bm, FILE *ofp) {
 					nraw = (int) (ceil(raw));
 					Sort_Length_Weight(bm, 0, 1, sizestocknums_id, z, indx, fishery_id, lngth, nraw, wgt, cmaxsize, attrib_id, &ltc, ofp);
 
-					nsubages = (int) (ceil(FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
+					nsubages = (int) (ceil(FunctGroupArray[sp].ageClassSize + 0.5));
 					for (naa = 0; naa < nsubages; naa++) {
 						double v = drandom(0.0, 1.0);
 						/* Assume animal uniformly distributed in age class - may not be right! */
-						//cage = (int) (floor((chrt + v) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
+						//cage = (int) (floor((chrt + v) * FunctGroupArray[sp].ageClassSize + 0.5));
 
 						//TODO Check with beth about changing to a round instead of a floor.
-						cage = (int) (round((chrt + v) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
+						cage = (int) (round((chrt + v) * FunctGroupArray[sp].ageClassSize + 0.5));
 
 						ninsubage = nraw / nsubages;
 						Length_Age_Key(bm, z, indx, cmaxsize, lngth, cage, cmaxage, ninsubage, attrib_id);
@@ -846,11 +846,11 @@ void Fish_Attributes(MSEBoxModel *bm, FILE *ofp) {
 					biom[indx][z][attrib_id] += bioms;
 					nraw = (int) (floor(raw));
 					Sort_Length_Weight(bm, 0, 1, sizestocknums_id, z, indx, fishery_id, lngth, nraw, wgt, cmaxsize, attrib_id, &ltc, ofp);
-					nsubages = (int) (ceil(FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
+					nsubages = (int) (ceil(FunctGroupArray[sp].ageClassSize + 0.5));
 					for (naa = 0; naa < nsubages; naa++) {
 						/* Assume animal uniformly distributed in age class - may not be right! */
 						//TODO Check with beth about changing to a round instead of a floor.
-						cage = (int) (round((chrt + drandom(0.0, 1.0)) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
+						cage = (int) (round((chrt + drandom(0.0, 1.0)) * FunctGroupArray[sp].ageClassSize + 0.5));
 						ninsubage = nraw / nsubages;
 						Length_Age_Key(bm, z, indx, cmaxsize, lngth, cage, cmaxage, ninsubage, attrib_id);
 
@@ -951,7 +951,7 @@ void Fish_Attributes(MSEBoxModel *bm, FILE *ofp) {
 
 						/* Get data */
 						/* Note: Using year classes so use agemat * age classsize */
-						matage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+						matage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].ageClassSize);
 						if (matage > bm->maxage)
 							matage = bm->maxage;
 						if (matage > FunctGroupArray[sp].numCohorts)

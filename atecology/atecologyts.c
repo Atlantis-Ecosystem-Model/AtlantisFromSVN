@@ -41,7 +41,7 @@ static void Read_Ecology_Time_Series(MSEBoxModel *bm, char *key, TimeSeries **ts
 	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
 		quit("Read_Ecology_Time_Series: Can't open %s\n", bm->forceIfname);
 
-	/** Get recruitment time series **/
+	/** Get time series **/
 	/* Find time series name in parameter file */
 	set_keyprm_errfn(err);
 	if (!readkeyprm_s(fp, key, buf)) {
@@ -79,6 +79,7 @@ static void Read_Ecology_Time_Series(MSEBoxModel *bm, char *key, TimeSeries **ts
  *	@param err Pointer to the error function to be called if there is an error.
  */
 void Ecology_Read_Recruit_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...)) {
+    
 	FILE *fp;
 	char buf[BMSLEN];
 

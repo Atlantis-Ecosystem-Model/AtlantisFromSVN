@@ -684,7 +684,9 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flagsenesce = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagsenesce");
 	bm->flagtsforcerecruit = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagtsforcerecruit");
 	bm->flag_macro_model = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_macro_model");
-	bm->flag_benthos_sediment_link = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_benthos_sediment_link");    
+	bm->flag_benthos_sediment_link = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_benthos_sediment_link");
+    bm->flag_competing_epiff = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_competing_epiff");
+    bm->flag_invert_biohab = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_invert_biohab");
 	bm->flag_olddiet = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_olddiet");
 	bm->flag_fine_ontogenetic_diets = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_fine_ontogenetic_diets");
 	bm->UseHardFeedingWindow = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "UseHardFeedingWindow");
@@ -2525,9 +2527,8 @@ static void Read_PStock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) 
 
 			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
 
-				counter = (int) FunctGroupArray[guild].speciesParams[numstock_id];
-				if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, cohortString[cohort], &values, counter)
-						== FALSE) {
+				counter = FunctGroupArray[guild].numStocks;
+				if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, cohortString[cohort], &values, counter) == FALSE) {
 					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, cohortString[cohort],
 							fileName);
 				}
@@ -3293,10 +3294,9 @@ static void Read_KDENR_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		switch (FunctGroupArray[guild].groupAgeType) {
 		case AGE_STRUCTURED:
-			counter = (int) FunctGroupArray[guild].speciesParams[numstock_id];
+			counter = FunctGroupArray[guild].numStocks;
 
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Reproduction/KDENR", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, counter)
-					== FALSE) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Reproduction/KDENR", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, counter) == FALSE) {
 				quit("Error: Unable to find parameter 'Reproduction/KDENR/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
 			}
 
@@ -3313,8 +3313,7 @@ static void Read_KDENR_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 		case AGE_STRUCTURED_BIOMASS:
 			FunctGroupArray[guild].speciesParams[KDENR_id] = Util_XML_Read_Value(fileName, ATLANTIS_GROUP_ATTRIBUTE, bm->ecotest, 1, attributeNode, no_checking,
 					FunctGroupArray[guild].groupCode);
-			counter = (int) FunctGroupArray[guild].speciesParams[numstock_id];
-			for (b = 0; b < counter; b++) {
+			for (b = 0; b < FunctGroupArray[guild].numStocks; b++) {
 				KDENR[guild][b] = FunctGroupArray[guild].speciesParams[KDENR_id];
 			}
 			break;
@@ -3345,7 +3344,7 @@ static void Read_RecSTOCK_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-			counter = (int) FunctGroupArray[guild].speciesParams[numstock_id];
+			counter = FunctGroupArray[guild].numStocks;
 
 			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Reproduction/recSTOCK", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, counter)
 					== FALSE) {
@@ -3366,7 +3365,7 @@ static void Read_RecSTOCK_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 static void Read_Popratio_Stock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
 	double *values = 0;
-	int guild, b, cohort, stock_id, i, counter, ngene, nc;
+	int guild, b, cohort, i, counter, ngene, nc;
 	xmlNodePtr attributeNode, speciesNode, cohortNode;
 	char str[100];
 	char errorString[STRLEN];
@@ -3395,10 +3394,8 @@ static void Read_Popratio_Stock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 				if (cohortNode == NULL)
 					quit("%s cohort attribute group not found.\n", errorString);
 
-				stock_id = FunctGroupArray[guild].speciesParams[numstock_id];
-
-				for (i = 0; i < stock_id; i++) {
-					counter = (int) (FunctGroupArray[guild].speciesParams[AgeClassSize_id]);
+				for (i = 0; i < FunctGroupArray[guild].numStocks; i++) {
+					counter = FunctGroupArray[guild].ageClassSize;
 
 					sprintf(str, "stock%d", i + 1);
 
@@ -3453,7 +3450,6 @@ static void Read_Vertical_Recruit_Location_XML(MSEBoxModel *bm, char *fileName, 
 
 static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode;
-	int sp;
 
 	if (verbose)
 		printf("Reading the Reproduction values\n");
@@ -3501,12 +3497,6 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	if (bm->flagsaltdepend) {
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_spawn_salt_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_spawn_salt_id);
-	}
-
-	//Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, AgeClassSize_id);
-	// moved to csv file as needed by evolution code to set DNA data structure
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		FunctGroupArray[sp].speciesParams[AgeClassSize_id] = FunctGroupArray[sp].ageClassSize;
 	}
 
 	if(bm->containsMCPYr){

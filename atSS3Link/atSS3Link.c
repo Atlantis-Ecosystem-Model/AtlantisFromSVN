@@ -113,7 +113,6 @@ void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	static int sleepTime = 1;
 	static int startTime = 10;
 	int result;
-	double RBC;
 	char *folderName = "SS3LinkFolder";
 	char dataFileName[STRLEN];
 	char controlFileName[STRLEN];
@@ -151,8 +150,9 @@ void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	result = chdir(folderName);
 
 	if(result >=0){
-		RBC = Read_SS3_Report_File(bm, folderName);
-		printf("RBC = %e\n", RBC);
+		bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = Read_SS3_Report_File(bm, species, folderName);
+		printf("RBC = %e\n", bm->RBCestimation.RBCspeciesParam[species][RBCest_id]);
+        bm->RBCestimation.RBCspeciesParam[species][MaxConvergCrit_id] = Read_SS3_Par_File(bm, folderName);
 		chdir("..");
 	}
 
@@ -242,7 +242,7 @@ void WriteHistoryFile(FILE *fid, MSEBoxModel *bm)
 					else
 						sb0 = bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[1][region];
 
-					fprintf(fid, "%d %d %e", iy, region, (bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[1][region][iy] / sb0));
+					fprintf(fid, "%d %d %e", iy, region, (bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[FEMALE][region][iy] / sb0));
 				}
 			}
 			for(groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++){

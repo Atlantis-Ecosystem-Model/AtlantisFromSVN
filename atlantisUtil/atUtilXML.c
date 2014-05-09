@@ -127,10 +127,6 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_SPAWN_RECHABDEP", rec_HabDepend_id, "rec_HabDepend$", no_checking, 1.0, SP_AGE_STRUCTURED },
         
         { "FLAG_AQUACULTFRY", aquacult_fry_id, "_aquacult_fry$", no_checking, 1.0, SP_CULTURED },
-
-		//TODO: Change to allow for non integer age sizes.
-		{ "FLAG_AGECLASSSIZE", AgeClassSize_id, "_AgeClassSize$", no_checking, 1.0, SP_AGE_STRUCTURED },
-
 		{ "FLAG_KA", KA_id, "^KA_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_KB", KB_id, "^KB_", no_checking, 1.0, SP_VERTS },
 
@@ -426,10 +422,11 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 
 	/** assessment specifications */
 		{ "FLAG_DISCTYPE", DiscType_id, "^DiscType_", integer_check, 1, SP_FISHED },
-		{ "FLAG_MAXH", DiscType_id, "^MaxH_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_MAXH", MaxH_id, "^MaxH_", no_checking, 1, SP_IMPACTED },
 		{ "FLAG_GROWAGEL1", Growthage_L1_id, "^Growthage_L1_", no_checking, 1, SP_FISHED },
 		{ "FLAG_GROWAGEL2", Growthage_L2_id, "^Growthage_L2_", no_checking, 1, SP_FISHED },
 		{ "FLAG_MINCATCH", MinCatch_id, "^MinCatch_", no_checking, 1, SP_FISHED },
+		{ "FLAG_SSSTART", AssessStart_id, "^AssessStart_", no_checking, 1, SP_FISHED },
 
 	/** reference levels */
 		{ "FLAG_MATINFLECT", Maturity_Inflect_id, "^Maturity_Inflect_", no_checking, 1, SP_FISHED },
@@ -481,7 +478,9 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 		{ "FLAG_ASSESSFREQ", AssessFreq_id, "^AssessFreq_", no_checking, 1, SP_IMPACTED },
 		{ "FLAG_BALLPARKF", BallParkF_id, "^BallParkF_", no_checking, 1, SP_FISHED },
 		{ "FLAG_BALLPARKYR", BallParkYr_id, "^BallParkYr_", no_checking, 1, SP_FISHED },
-		{ "FLAG_NUMCHANGELAM", NumChangeLambda_id, "^NumChangeLambda_", no_checking, 1, SP_FISHED },
+		{ "FLAG_NUMCHANGELAM", NumChangeLambda_id, "^NumChangeLambda_", integer_check, 1, SP_FISHED },
+		{ "FLAG_NUMCHANGELAM", num_enviro_obs_id, "^num_enviro_obs_", integer_check, 1, SP_FISHED },
+		{ "FLAG_NUMCHANGELAM", num_growth_morphs_id, "^num_growth_morphs_", integer_check, 1, SP_FISHED },
         
 	// size parameters
 		{ "FLAG_NSEXSAMP", Nsex_samp_id, "Nsex_samp_", integer_check, 1, SP_IMPACTED },

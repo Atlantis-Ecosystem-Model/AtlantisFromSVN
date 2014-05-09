@@ -171,7 +171,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 	int qid, recdate, spmigrate, pid;
 	double sp_abund, sum_prop, totrec, totrecold, sp_AgeClassSize;
 
-	if (!bm->flaggape && !bm->flagchecksize && !bm->flagdietcheck && !bm->fishout && !bm->coming_to_end)
+	if (!bm->flaggape && !bm->flagchecksize && !bm->fishout && !bm->coming_to_end)
 		return;
 
 	/* Initialise VERTinfo array */
@@ -305,8 +305,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == TRUE) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
-				sp_AgeClassSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
-				maxstock_id = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
+				sp_AgeClassSize = (double)(FunctGroupArray[sp].ageClassSize);
+				maxstock_id = FunctGroupArray[sp].numStocks;
 				spmigrate = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
 
 				if (flag_sp) {
@@ -316,7 +316,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 					qid = EMBRYO[sp].latest_in_larval_queue;
 					for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
 						if (n < FunctGroupArray[sp].numGeneTypes) {
-							for (k = 0; k < FunctGroupArray[sp].speciesParams[numstock_id]; k++) {
+							for (k = 0; k < FunctGroupArray[sp].numStocks; k++) {
 								totrec += EMBRYO[sp].Larvae[k][n][qid];
 								totrecold += EMBRYO[sp].Larvae[k][n][expect_id];
 
@@ -372,7 +372,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
-	if (!bm->flaggape && !bm->flagdietcheck && !bm->fishout && !bm->coming_to_end)
+	if (!bm->flaggape && !bm->fishout && !bm->coming_to_end)
 		return;
 
 	/* Check gape match */
@@ -452,11 +452,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
-	if (!bm->flagdietcheck && !bm->fishout && !bm->coming_to_end)
+	if (!bm->fishout && !bm->coming_to_end)
 		return;
-
-	//	/* Diet matrix check */
-	//	OutputDietCheck(bm, llogfp);
 
 	/* Report cumulative total fisheries for the year to date */
 	if (bm->fishout)

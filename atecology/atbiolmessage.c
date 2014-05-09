@@ -89,9 +89,8 @@
 
 
 //#define PRINT_AGE_STRUCTURED 1
-
-static char *HABITAT_NAMES[] =
-	{ "WC", "SED", "EPIBENTHIC" };
+// static char *HABITAT_NAMES[] =
+//	{ "WC", "SED", "EPIBENTHIC" };
 /*
  * The biomass output files.
  */
@@ -928,9 +927,7 @@ static void Write_Biomass(MSEBoxModel *bm) {
 	Output_Size_Data(bm);
 	Output_Migration_Data(bm);
 
-	if(bm->flagdietcheck){
-		Output_Diet_Check(bm);
-	}
+	Output_Diet_Check(bm);
 
 	if(bm->lim_sun_hours){
 		Write_BoxLight(boxLightFP, bm);
@@ -1188,7 +1185,7 @@ static void Write_Regional_Biomass(FILE *fid, MSEBoxModel *bm) {
 static FILE * Init_YOY_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char fname[BMSLEN];
-	int sp, flag_sp, nstock, stock;
+	int sp, flag_sp, stock;
 
 	/** Create filename **/
 	sprintf(fname, "%sYOY.txt", bm->startfname);
@@ -1205,8 +1202,7 @@ static FILE * Init_YOY_File(MSEBoxModel *bm) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp) {
-				nstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
-				for (stock = 0; stock < nstock; stock++) {
+				for (stock = 0; stock < FunctGroupArray[sp].numStocks; stock++) {
 					/* Write stock */
 					fprintf(fid, " %s-%d", FunctGroupArray[sp].groupCode, stock);
 				}
@@ -1224,7 +1220,7 @@ static FILE * Init_YOY_File(MSEBoxModel *bm) {
  *
  */
 static void Write_YOY(FILE *fid, MSEBoxModel *bm) {
-	int sp, flag_sp, stock, nstock;
+	int sp, flag_sp, stock;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write YOY information\n");
@@ -1236,8 +1232,7 @@ static void Write_YOY(FILE *fid, MSEBoxModel *bm) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp) {
-				nstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
-				for (stock = 0; stock < nstock; stock++) {
+				for (stock = 0; stock < FunctGroupArray[sp].numStocks; stock++) {
 					/* Write YOY values */
 					fprintf(fid, " %f", tot_yoy[sp][stock] * bm->X_CN * mg_2_tonne);
 				}
@@ -1453,7 +1448,7 @@ FILE * Init_SpecificMortEst_File(MSEBoxModel *bm)
     FILE *fid;
     char fname[BMSLEN];
     int totnum = bm->K_num_tot_sp;
-    int sp, flag_sp, cohort, maxstock, stock;
+    int sp, flag_sp, cohort, stock;
 
     /** Create filename **/
     sprintf(fname,"%sSpecificMort.txt",bm->startfname);
@@ -1470,9 +1465,8 @@ FILE * Init_SpecificMortEst_File(MSEBoxModel *bm)
     for (sp=0; sp<totnum; sp++) {
     	flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-        	maxstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
         	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-        		for(stock=0; stock<maxstock; stock++){
+        		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
         			fprintf(fid, " %s-%d-S%d-M1", FunctGroupArray[sp].groupCode, cohort, stock);
         		}
         	}
@@ -1481,9 +1475,8 @@ FILE * Init_SpecificMortEst_File(MSEBoxModel *bm)
     for (sp=0; sp<totnum; sp++) {
     	flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-        	maxstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
         	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-        		for(stock=0; stock<maxstock; stock++){
+        		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
         			fprintf(fid, " %s-%d-S%d-M2", FunctGroupArray[sp].groupCode, cohort, stock);
         		}
         	}
@@ -1492,9 +1485,8 @@ FILE * Init_SpecificMortEst_File(MSEBoxModel *bm)
     for (sp=0; sp<totnum; sp++) {
     	flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-        	maxstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
         	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-        		for(stock=0; stock<maxstock; stock++){
+        		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
         			fprintf(fid, " %s-%d-S%d-F", FunctGroupArray[sp].groupCode, cohort, stock);
         		}
         	}
@@ -1514,7 +1506,7 @@ FILE * Init_SpecificMortEst_File(MSEBoxModel *bm)
  *****************************************************************************/
 static void Write_SpecificMort(FILE *fid, MSEBoxModel *bm)
 {
-    int sp = 0, flag_sp = 0, maxstock = 0, stock = 0, cohort = 0;
+    int sp = 0, flag_sp = 0, stock = 0, cohort = 0;
     int totnum = bm->K_num_tot_sp;
 
     if ( verbose > 1)
@@ -1527,9 +1519,8 @@ static void Write_SpecificMort(FILE *fid, MSEBoxModel *bm)
     for (sp=0; sp<totnum; sp++) {
     	flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-        	maxstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
         	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-        		for(stock=0; stock<maxstock; stock++){
+        		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
         			fprintf(fid," %e", bm->calcTrackedMort[sp][cohort][stock][finalM1_id]);
         		}
         	}
@@ -1539,9 +1530,8 @@ static void Write_SpecificMort(FILE *fid, MSEBoxModel *bm)
     for (sp=0; sp<totnum; sp++) {
     	flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-        	maxstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
         	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-        		for(stock=0; stock<maxstock; stock++){
+        		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
         			fprintf(fid," %e", bm->calcTrackedMort[sp][cohort][stock][finalM2_id]);
         		}
         	}
@@ -1551,9 +1541,8 @@ static void Write_SpecificMort(FILE *fid, MSEBoxModel *bm)
     for (sp=0; sp<totnum; sp++) {
     	flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-        	maxstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
         	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-        		for(stock=0; stock<maxstock; stock++){
+        		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
         			fprintf(fid," %e", bm->calcTrackedMort[sp][cohort][stock][finalF_id]);
         		}
         	}
@@ -1608,7 +1597,7 @@ static FILE * Init_SpecificPredMortEst_File(MSEBoxModel *bm)
  *****************************************************************************/
 static void Write_SpecificPredMort(FILE *fid, MSEBoxModel *bm)
 {
-    int sp = 0, flag_sp = 0, flag_sppred = 0, maxstock = 0, stock = 0, cohort = 0, pred = 0;
+    int sp = 0, flag_sp = 0, flag_sppred = 0, stock = 0, cohort = 0, pred = 0;
     int totnum = bm->K_num_tot_sp;
 
     if ( verbose > 1)
@@ -1617,9 +1606,8 @@ static void Write_SpecificPredMort(FILE *fid, MSEBoxModel *bm)
     for (sp=0; sp<totnum; sp++) {
         flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-        	maxstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
-        	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-        		for(stock=0; stock<maxstock; stock++){
+       	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+        		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
                     /* Write time */
                     fprintf(fid,"%e %s %d %d", bm->dayt, FunctGroupArray[sp].groupCode, cohort, stock);
 
@@ -1805,6 +1793,7 @@ static FILE * Init_DietCheck_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char fname[BMSLEN];
 	int sp, flag_sp;
+    int totnum = bm->K_num_tot_sp;
 
 	/** Create filename **/
 	sprintf(fname, "%sDietCheck.txt", bm->startfname);
@@ -1813,17 +1802,17 @@ static FILE * Init_DietCheck_File(MSEBoxModel *bm) {
 	if ((fid = Util_fopen(bm, fname, "w")) == NULL)
 		quit("Init_DietCheck_File: Can't open %s\n", fname);
 
-	/** Column definitions **/
-	fprintf(fid, "Time Predator Habitat");
-
-	/* Active group names for M and F */
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
-		if (flag_sp) {
+    /** Column definitions **/
+    fprintf(fid,"Time Group Cohort Stock");
+    
+    /* Active group names for age specific M */
+    for (sp=0; sp<totnum; sp++) {
+    	flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
+        if (flag_sp) {
 			fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
-		}
-	}
-	fprintf(fid, "\n");
+        }
+    }
+    fprintf(fid,"\n");
 
 	/* Return file pointer */
 	return (fid);
@@ -1835,30 +1824,33 @@ static FILE * Init_DietCheck_File(MSEBoxModel *bm) {
  *
  */
 static void Write_DietCheck(FILE *fid, MSEBoxModel *bm) {
-	int sp, flag_sp, prey, habitat;
+	int sp, flag_sp, prey, flag_spprey, cohort, stock;
+    int totnum = bm->K_num_tot_sp;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write diet check output\n");
 
-	/* Write natural mortality values */
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
-		if (flag_sp) {
-			for (habitat = wc_id; habitat <= epi_id; habitat++) {
-				fprintf(fid, "%e %s %s", bm->dayt, FunctGroupArray[sp].groupCode, HABITAT_NAMES[habitat]);
-
-				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-					flag_sp = (int) (FunctGroupArray[prey].speciesParams[flag_id]);
-					if (flag_sp) {
-						fprintf(fid, " %d", DIET_check[sp][prey][habitat]);
-					}
-				}
-				fprintf(fid, "\n");
-			}
-
-		}
-	}
-	fprintf(fid, "\n");
+	/* Write diet values */
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
+        if (flag_sp) {
+            for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+        		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
+                    /* Write time */
+                    fprintf(fid,"%e %s %d %d", bm->dayt, FunctGroupArray[sp].groupCode, cohort, stock);
+                    
+        			/* Write natural mortality values */
+        			for (prey=0; prey<totnum; prey++) {
+                        flag_spprey = (int) (FunctGroupArray[prey].speciesParams[flag_id]);
+                        if (flag_spprey) {
+                            fprintf(fid," %e", DIET_check[sp][cohort][stock][prey][final_id]);
+                        }
+        			}
+        			fprintf(fid,"\n");
+        		}
+        	}
+        }
+    }
 
 	return;
 }
@@ -2299,3 +2291,4 @@ static void Write_BoxLight(FILE *fid, MSEBoxModel *bm) {
 
 	return;
 }
+

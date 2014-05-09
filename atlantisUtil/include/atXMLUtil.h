@@ -38,6 +38,7 @@ typedef enum {
 	ATLANTIS_AGE_CLASS_ATTRIBUTE,		/* Attribute associated with an age class */
 	ATLANTIS_TEMPORAL_ATTRIBUTE,		/* Attribute that is related to time, eg season or month */
 	ATLANTIS_COHORT_ATTRIBUTE,			/* Attribute where there is a value per cohort */
+	ATLANTIS_SEX_ATTRIBUTE,			    /* Attribute where there is a value per sex */
 	ATLANTIS_FISHERY_ATTRIBUTE,			/* Attribute associated with a fishery */
 	ATLANTIS_FISHERY_GROUP_ATTRIBUTE	/* Attribute where there is a value per fishery and per group */
 } AtlantisXMLObjectType;

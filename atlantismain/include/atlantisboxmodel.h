@@ -586,6 +586,7 @@ typedef enum  {
 #define jackknife_recruit 15
 #define coral_recruit 16
 #define baltic_ricker 17
+#define multiple_ts_recruit 18
 
 #define independent_recruit_distrib 0
 #define at_parent_location 1
@@ -1389,7 +1390,6 @@ typedef enum {
 /* id numbers for parameters, groups and properties */
 typedef enum {
 	active_id,
-	AgeClassSize_id,
 	age_mat_id,
 	BHalpha_id,
 	BHbeta_id,
@@ -1490,7 +1490,6 @@ typedef enum {
 	E2orig_id,
 	E3orig_id,
 	E4orig_id,
-	numstock_id,
 	stockstruct_type_id,
 	hstockstruct_id,
 	vstockstruct_id,
@@ -1781,6 +1780,7 @@ typedef enum {
 #define EquilF_Funk_model 8
 #define SurplusProduction_model 9
 #define Equil_Rec_Funk_model 10
+#define SS3_model 11
 
 ///* Sampling and attribute id */
 //#define sample_id 0
@@ -2236,25 +2236,25 @@ typedef struct {
 	int **Ia;         		    /* Allocation of fleets to regions */
 
     double *Future_catchprop;   /* Proportion of catch in each region in future */
-	double **Lambda0;           /* Fraction of recruitment for stock j in region r in initial year */
-	double *LenBin;     	    /* Length bin boundaries (lower bounds, plus upper bound of top bin) */
+	//double **Lambda0;           /* Fraction of recruitment for stock j in region r in initial year */
+	//double *LenBin;     	    /* Length bin boundaries (lower bounds, plus upper bound of top bin) */
 	//double *Lengths;    		/* Mid-point of length bins */
 
 	// SS3 Biological parameters
 	double **CvLA0;          /* CV of length-at-age by stock and sex for age 0 */
 	double **CvLAmax;        /* CV of length-at-age by stock and sex for max age */
-	double ***Fecund;        /* Fecundity at age by stock and years */
-	double ****MeanLenAge;   /* Mean length-at-age by stock sex age years */
+	double **Fecund;         /* Fecundity at age by stock */
+	double ***MeanLenAge;    /* Mean length-at-age by stock, sex and age  */
 	double ****MeanWtAge;    /* Mean weight-at-age */
 	//double ****MidWtAge;     /* Mean weight-at-age  (mid-year) */
 	double ***Mzero;         /* Initial natural mortality by stock,sex and age */
 	double *****Mnat; 		 /* Natural mortality by stock, region, sex, age, years */
 	double ****MoveProb;     /* Max average probability of moving from region to region by stock and sex - T in Sally's code */
 	double ***Movrate;       /* Relative age-specific movement rate by stock and sex */
-	double ****SigmaLenAge;  /* Stdev of length-at-age by stock sex age years */
-	double ***VBLinf;        /* Von Bert Linfinity by stock and sex and years */
-	double ***VBk;           /* Von B k by stock and sex and years */
-	double ***VBt0;          /* Von B t0 by stock and sex and years */
+	//double ****SigmaLenAge;  /* Stdev of length-at-age by stock sex age years */
+	double **VBLinf;         /* Von Bert Linfinity by stock and sex and years */
+	double **VBk;            /* Von B k by stock and sex and years */
+	double **VBt0;           /* Von B t0 by stock and sex and years */
 	double **Wtlen_a;        /* Weight-length relationship coefficient by stock and sex */
 	double **Wtlen_b;        /* Weight-length relationship exponent by stock and sex */
 	double ***WtLen;         /* Weight at length */
@@ -2265,64 +2265,65 @@ typedef struct {
 
 	// Exploitation-related quantities
 	//double ***Calc_catch;   /* Model-derived retained catch using age exploitation rates */
+    double **EnviroData;   /* Environmental data */
 	double ***EffortData;  /* Effort data for use in calculating CPUEs */
 	double ***CatchData;   /* Catches data feed to/from SS3 - retained catches by fleet, region, and
 	                        year including sum over regions - called Catches in Sally's code */
 	double ***DiscData;   /* Discard data feed to/from SS3 - discarded catches by region, fleet and year
 							(in Sally's code: there was an array Discard for the oeprating model, as we have our own array
 							we just call that for true discards and put all generated discards, historical and projection here) */
-	double ***RetCatch; /* Model-derived retained catches by region, fleet and year */
-	double ***TotCatch; /* Total catches by region, fleet and year */
+	//double ***RetCatch; /* Model-derived retained catches by region, fleet and year */
+	double ***TotCatch;   /* Total catches by region, fleet and year */
 	double *****Uage;       /* Exploitation rate on fish of stock j, sex s and age a in region r in year y */
 	double ***Ufleet;       /* Exploitation rate on fish by fleet, region and time */
 
 	// Selectivity
-	double *CorSel;         /* Length bin correlation for selectivity */
-	double ***CorDevSel;    /* Correlation matrix among length bins of annual deviations */
-	double ***DevSel;       /* Deviations in logit of selectivity by fleet and time */
-	double *****FracLen;    /* Fraction of fish in length bins by stock, sex, age and time */
-	double *HiLenBin;       /* Upper lengths of length bins */
+	//double *CorSel;         /* Length bin correlation for selectivity */
+	//double ***CorDevSel;    /* Correlation matrix among length bins of annual deviations */
+	//double ***DevSel;       /* Deviations in logit of selectivity by fleet and time */
+	//double *****FracLen;    /* Fraction of fish in length bins by stock, sex, age and time */
+	//double *HiLenBin;       /* Upper lengths of length bins */
 	double *LoLenBin;       /* Lower lengths of length bins */
-	double *****SelAge;     /* Sex- and age-specific selectivity pattern for fleet f on stock j */
-	double ***SelLen;       /* Selectivity at length by fleet and time */
-	double *VarDevSel;      /* Std dev of random walk for selectivity */
+	//double *****SelAge;     /* Sex- and age-specific selectivity pattern for fleet f on stock j */
+	//double ***SelLen;       /* Selectivity at length by fleet and time */
+	//double *VarDevSel;      /* Std dev of random walk for selectivity */
 
 	// Retention
-	double *****AgeRetain;  /* Fraction of fish of each sex retained by age for each fleet,stock and year */
+	//double *****AgeRetain;  /* Fraction of fish of each sex retained by age for each fleet,stock and year */
 	double *DiscardType;    /* For each fleet, type of discards (and no of gammas) : 1 = market-based, 2 = size-based, 3 = both */
 	double ***LenRetain;    /* Fraction of fish retained by length for each fleet and year */
-	double *RetGamma;       /* Retention parameters (up to 3) by fleet and year */
+	//double *RetGamma;       /* Retention parameters (up to 3) by fleet and year */
 
 	// Recruitment
-	int **HaveRecDev;    	/* Flag if have recruitment dev this year (1=y,0=n) */
-	int **Transition;  		/* Rec dev transition matrix for blue grenadier */
-	int *TransCol;    		/* Transition matrix column sums */
+	//int **HaveRecDev;    	/* Flag if have recruitment dev this year (1=y,0=n) */
+	//int *TransCol;        /* Transition matrix column sums */
+	//int **Transition;  		/* Rec dev transition matrix for blue grenadier */
 
-	double **CorRecDevs;    /* Correlation of rec resids among regions */
-	double ***FracRec;      /* Expected fraction of age0's by stock assigned to regions through time */
-	double *Hsteep;         /* Steepness */
-	double ***Recruits;     /* No of recuits by stock, area and time */
-	double **RecDevs;       /* Recruitment deviations by region and time */
-	double *R0;             /* Unfished recruitment by stock */
-	double *Rshift;         /* Equilibrium recruitment at regime shift */
-	double *SigmaR;         /* sigmaR at time t */
+	//double **CorRecDevs;    /* Correlation of rec resids among regions */
+	//double ***FracRec;      /* Expected fraction of age0's by stock assigned to regions through time */
+	//double *Hsteep;         /* Steepness */
+	//double ***Recruits;     /* No of recuits by stock, area and time */
+	//double *R0;             /* Unfished recruitment by stock */
+	//double *Rshift;         /* Equilibrium recruitment at regime shift */
+	//double **RecDevs;       /* Recruitment deviations by region and time */
+	//double *SigmaR;         /* sigmaR at time t */
 	//double *SB0;          /* Pre-exploitation spawning biomass - commented out by Sally */
-	double ***VarRecDevs;   /* Variance-covariance matrix of the recruitment devs */
+	//double ***VarRecDevs;   /* Variance-covariance matrix of the recruitment devs */
 
 	// Temporary globals for passing information
 	int GrangerI;
 	int Sim;
 
-	double **GrangerM;
+	//double **GrangerM;
 
 	// Derived quantities
 	double *****Num;         /* Number of animals stock j, sex s, age a, region r */
 	double ***RetVulBio;     /* Retainable vulnerable biomass by fleet,region,time */
-	double ******RetVulBio_byall;  /* Retainable vulnerable biomass by stock, region, fleet, sex, age, time */
+	//double ******RetVulBio_byall;  /* Retainable vulnerable biomass by stock, region, fleet, sex, age, time */
 	double **SBioZero_shift; /* SB0 for regime shift by stock and region */
 	double **SBioZero;       /* Pre-fishery spawning biomass by stock and region */
 	double ***SpawnBio;      /* Spawning biomass by stock, region, time */
-	double ***VulBio;        /* Vulnerable biomass by fleet, region, time */
+	//double ***VulBio;        /* Vulnerable biomass by fleet, region, time */
 
 	// Data generation
 	int *AgeFuture;          /* Flag for  future age  data (retained, whole, discard) */
@@ -2344,8 +2345,8 @@ typedef struct {
 	int ****AFss;            /* Sample sizes for each age frequency */
 
 	//double *CPUEqmu;         /* CPUE average catchability by fleet */
-	//double *CPUEpow;         /* CPUE power parameter by fleet */
-	//double ***CPUEq;         /* Generated catchability by fleet, region and year */
+	double *CPUEpow;         /* CPUE power parameter by fleet */
+	double ***CPUEq;         /* Generated catchability by fleet, region and year */
 	double *CPUEcv;          /* CPUE CV by fleet */
 	double *CPUEvar;         /* CPUE variance in random walk */
 	double *CPUEcorr;        /* CPUE temporal correlation in cpue random walk */
@@ -2363,11 +2364,11 @@ typedef struct {
 	char *SSDirName;         /* Directory name for where to write SS files */
 
 	double *Ageing_error;     /* Aging error matrix. dimensions 0..AccumAge (SS data file) */
-	double *Mortality;        /* M for SS control file */
+	double **SSMort;          /* M for SS control file (per stock and sex) */
 	double **Obsageprop;      /* Global used to pass information to minimisation routine in Tier 3 calculations */
-	double *Start_SelInflect; /* Starting values of selectivity parameters for SS control file */
-	double *Start_SelWidth;   /* Starting values of selectivity parameters for SS control file */
-	double *Start_RetInflect; /* Starting values of retention parameters for SS control file */
+	double *Start_SelInflect; /* Starting values of selectivity parameters for SS control file - per fleet */
+	double *Start_SelWidth;   /* Starting values of selectivity parameters for SS control file - per fleet */
+	double *Start_RetInflect; /* Starting values of retention parameters for SS control file - per fleet */
 	double *Start_RetSlope;   /* Starting values of retention parameters for SS control file */
 	double *Tier3_Linf;       /* Linf input for tier 3 (from table 1 in Neil's tier 3 document) */
 	double *Tier3_k;          /* k input for tier 3 */
@@ -2449,9 +2450,6 @@ typedef struct {
 	int RetDirect;    /* =1 if retention at length read directly, else 0 - TODO: does this need to be a species level parameter? */
 
 	int DiscType;
-
-	int **Transition;  	     /* rec dev transition matrix for variable species like blue grenadier */
-	int *TransCol;    		 /* transition matrix column sums */
 
 } RBCstructure;
 
@@ -3313,7 +3311,7 @@ typedef struct {
 
 	TimeSeries *tr_areainp; /**< Area inputs of tracers (mass flux)  */
 	TimeSeries *env_force; /**< Environmental recruitment forcing */
-	TimeSeries *tsRecruit; /**< Environmental recruitment forcing */
+	TimeSeries *tsRecruit; /**< Recruitment forcing */
 	TimeSeries *tslinearMort;
 	TimeSeries *tsSizeChange; /* Size change forcing */
 	TimeSeries *tsGrowthRateChange; /* Growth rate change forcing */
@@ -3458,7 +3456,6 @@ typedef struct {
 	int flaggape; /**< Flag indicating whether reporting gape limitation */
 	int flagchecksize; /**< Flag indicating whether reporting current size vs
 	 initial conditions */
-	int flagdietcheck; /**< Flag inidcating whether reporting realised diet matchups */
 	int flagagecheck; /**< Flag check age structure when reporting on size of vertebrates (flagchecksize) */
 	int flagdegrade; /**< Flag indicating whether have habitat degradation */
 	int flaghabdepend; /**< Flag indicating whether habitat dependency (especially
@@ -3487,6 +3484,9 @@ typedef struct {
 	int flag_rugosity_model; /**< Which rugosity model to track */
 	int flag_macro_model; /**< FLag indicates which macrophyte model to use */
 	int flag_benthos_sediment_link;  /**<Flag indicates whether growth of benthos is linked to the proportiona cover of specific kinds of sediment */
+    int flag_competing_epiff;  /**< Flag indicating whether corals, filter feeders and macrophytes compete for space */
+    int flag_invert_biohab;   /**< Flag indicating whether inverebrates use dynamic biohabitat to condition growth */
+    
 	int flagOverwinter; /**< Flag whether have overwintering zooplankton or not */
 	int flag_fine_ontogenetic_diets; /**< Flag whether want finely detailed onotgenetic diets or not */
 	int flag_report_water_detritus; /* Flag whether to include detritus in the water column in reporting numbers. Traditionallty we have only counted DR and DL in the sediment */
@@ -3552,6 +3552,7 @@ typedef struct {
 	//double **FSPB; /* Spawning ogives for vertebrates */
 	//double **mum_spVERT;		/* Growth rates for vertebrates */
 	double ***recruit_hdistrib; /* Spatial distribution for vertebrate recruits */
+    double ***recruit_hdistrib_orig; /* Spatial distribution for vertebrate recruits */
 	double ***mS; /* Additional seasonal mortality rates for vertebrates */
 	double ***refuge_status; /* Refuge status of habitat for vertebrates */
 

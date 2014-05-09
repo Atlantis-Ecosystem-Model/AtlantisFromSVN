@@ -35,8 +35,6 @@ char *habitatStrings[] =
 	{ "WC", "SED" };
 
 
-
-
 void createVertebrateSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
 	int speciesIndex;
@@ -448,6 +446,198 @@ void detritusXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNo
 			bm->K_num_tot_sp, TRUE, Init_Species_Zero_ValuesXML, createLiveInvertsSpeciesParam);
 }
 
+
+/************************************************************************************** Tiered assessment related routines ****************************************************************/
+
+/**
+ *	\brief Create the XML structure to hold the stock by sex parameters.
+ *
+ *
+ *	<paramX>
+ *		<FXX>
+ *			<sex0>
+ *				<stock1>
+ *				</stock1>
+ *			</sex0>
+ *		</FXX>
+ *
+ *	</paramX>
+ *
+ */
+void InitAssessStockAgeXML(MSEBoxModel *bm, xmlNodePtr parent) {
+    
+	xmlNodePtr groupNode;
+	xmlNodePtr sexNode;
+	int guild, ns, stock;
+	char str[50];
+    
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isFished == TRUE) {
+			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
+            
+			for (ns = 0; ns < bm->K_num_sexes; ns++) {
+				sprintf(str, "%s", sexStrings[ns]);
+				sexNode = Util_XML_Create_Node(ATLANTIS_SEX_ATTRIBUTE, groupNode, str, "", "", "");
+                
+				for (stock = 0; stock < FunctGroupArray[guild].numStocks; stock++) {
+					sprintf(str, "stock%d", stock + 1);
+					Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, sexNode, str, "", "", "");
+				}
+			}
+		}
+	}
+}
+
+void AssessStockXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
+    
+    char *lastLetter;
+	char *secondlastLetter;
+    char *sexnum;
+	char strPtr[10];
+	char speciesStr[STRLEN];
+	char paramStr[STRLEN];
+	char step1Str[STRLEN];
+	char attributeName[STRLEN];
+	int i, stockIndex, speciesIndex, ns;
+	xmlNodePtr speciesNode;
+	xmlNodePtr sexNode;
+	xmlNodePtr paramNode;
+    char keys[] = "1234567890";
+    
+    strcpy(speciesStr, str);
+    strcpy(paramStr, str);
+	strcpy(step1Str, str);
+	lastLetter = step1Str + strlen(step1Str) - 1;
+	secondlastLetter = step1Str + strlen(step1Str) - 2;
+    
+    // Assumes string has the form FXXi_STRStockj where STR is the parameter name, i is the sex (either 0 or 1) and j is the stock number 1+
+    i = strcspn (speciesStr, keys);  // location of first number
+    sexnum = strpbrk (speciesStr, keys);
+    ns = atoi(sexnum);
+    strncpy ( strPtr, speciesStr, i);
+	strPtr[i] = '\0';  // null character added manually
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, strPtr, fileName, str, TRUE);
+
+	if (strstr(str, "Mzero") != NULL) {
+		sprintf(paramStr, "Mzero");
+	} else if (strstr(str, "MeanLenAge") != NULL) {
+		sprintf(paramStr, "MeanLenAge");
+	} else if (strstr(str, "SigmaLenAge") != NULL) {
+		sprintf(paramStr, "SigmaLenAge");
+	}
+    
+	// Find stock index
+	if(isdigit(secondlastLetter[0])) {  // Is the first digit a number if yes then a two digit case
+		stockIndex = atoi(secondlastLetter);
+	} else {  // No make it a single string case
+		stockIndex = atoi(lastLetter);
+	}
+
+	paramNode = Util_XML_Get_Or_Create_Node(ATLANTIS_ATTRIBUTE, parent, paramStr);
+	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, paramNode, FunctGroupArray[speciesIndex].groupCode);
+	sexNode = Util_XML_Get_Or_Create_Node(ATLANTIS_SEX_ATTRIBUTE, speciesNode, sexStrings[ns]);
+    sprintf(attributeName, "stock%d", stockIndex);
+	Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, sexNode, attributeName, valueStr);
+    
+}
+
+/**
+ *	\brief Create the XML structure to hold the stock by sex parameters.
+ *
+ *
+ *	<paramX>
+ *		<FXX>
+ *			<stock1>
+ *			</stock1>
+ *		</FXX>
+ *
+ *	</paramX>
+ *
+ */
+void InitAssessSexXML(MSEBoxModel *bm, xmlNodePtr parent) {
+    
+	xmlNodePtr groupNode;
+	int guild, stock;
+	char str[50];
+    
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isFished == TRUE) {
+			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
+            
+			for (stock = 0; stock < FunctGroupArray[guild].numStocks; stock++) {
+                sprintf(str, "stock%d", stock + 1);
+                Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, str, "", "", "");
+			}
+		}
+	}
+}
+
+void AssessSexXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
+    
+	char *lastLetter;
+	char *secondlastLetter;
+    char strPtr[10];
+    char speciesStr[STRLEN];
+	char paramStr[STRLEN];
+	char step1Str[STRLEN];
+	char attributeName[STRLEN];
+	int i, stockIndex, speciesIndex;
+	xmlNodePtr speciesNode;
+	xmlNodePtr paramNode;
+    char keys[] = "_";
+    
+    strcpy(speciesStr, str);
+	strcpy(paramStr, str);
+	strcpy(step1Str, str);
+	lastLetter = step1Str + strlen(step1Str) - 1;
+	secondlastLetter = step1Str + strlen(step1Str) - 2;
+    
+    // Assumes string has the form FXX_STRStockj where STR is the parameter name and j is the stock number 1+
+    i = strcspn (speciesStr, keys);  // location of first number
+    strncpy ( strPtr, speciesStr, i );  
+	strPtr[i] = '\0';  // null character added manually
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, strPtr, fileName, str, TRUE);
+    
+	if (strstr(str, "CvLA0") != NULL) {
+		sprintf(paramStr, "CvLA0");
+	} else if (strstr(str, "CvLAmax") != NULL) {
+		sprintf(paramStr, "CvLAmax");
+	} else if (strstr(str, "Wtlena") != NULL) {
+		sprintf(paramStr, "Wtlena");
+	} else if (strstr(str, "Wtlenb") != NULL) {
+		sprintf(paramStr, "Wtlenb");
+	} else if (strstr(str, "Fecund") != NULL) {
+		sprintf(paramStr, "Fecund");
+	} else if (strstr(str, "VBLinf") != NULL) {
+		sprintf(paramStr, "VBLinf");
+	} else if (strstr(str, "VBk") != NULL) {
+		sprintf(paramStr, "VBk");
+	} else if (strstr(str, "VBt0") != NULL) {
+		sprintf(paramStr, "VBt0");
+	} else if (strstr(str, "SSMort") != NULL) {
+		sprintf(paramStr, "SSMort");
+	}
+    
+	// Find stock index
+	if(isdigit(secondlastLetter[0])) {  // Is the first digit a number if yes then a two digit case
+		stockIndex = atoi(secondlastLetter);
+	} else {  // No make it a single string case
+		stockIndex = atoi(lastLetter);
+	}
+    
+	paramNode = Util_XML_Get_Or_Create_Node(ATLANTIS_ATTRIBUTE, parent, paramStr);
+	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, paramNode, FunctGroupArray[speciesIndex].groupCode);
+    sprintf(attributeName, "stock%d", stockIndex);
+	Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, speciesNode, attributeName, valueStr);
+    
+}
+
+/**
+ *	\brief Create the XML structure to hold the stock assessment (SS3) parameters.
+ *
+ */
 void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode, childGroupingNode;
 
@@ -463,7 +653,6 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 			XML_TYPE_BOOLEAN, "0");
 
 	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Seeds", "Seeds", "", "");
-
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Iseedz",
 			"Seed for operating model selectivity. Set to 0 if want new random no stream for each run", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Iseedx", "Seed for sigmaRs", "", XML_TYPE_FLOAT, "0");
@@ -483,6 +672,7 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SS_Freport", "SS F reporting flag", "", XML_TYPE_INTEGER, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSFreportBasis", "SS F reporting basis", "", XML_TYPE_INTEGER, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSnoBiasAdj", "SS last year of no bias adjustment - relative to model start", "", XML_TYPE_INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSnumGrowthPatterns", "SS Number of growth patterns", "", XML_TYPE_INTEGER, "0");
     
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "useGenMnomial", "Whether using useGenMnomial for length/age data generation (1) yes (0) no", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "CPUElim", "CPUE limit reference point as a proportion of target reference point", "", XML_TYPE_FLOAT, "0");
@@ -500,124 +690,185 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RBC_TACchange_min", "RBC_TACchange_min", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Use_TAC_mult", "Use_TAC_mult", "", XML_TYPE_BOOLEAN, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "HistYrMin", "First historical year", "", XML_TYPE_BOOLEAN, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "HistYrMax", "Last historical year", "", XML_TYPE_BOOLEAN, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "OverallMaxAge", "Greatest max age over all species", "", XML_TYPE_BOOLEAN, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "HistYrMin", "First historical year", "", XML_TYPE_INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "HistYrMax", "Last historical year", "", XML_TYPE_INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "OverallMaxAge", "Greatest max age over all species", "", XML_TYPE_INTEGER, "0");
     
-	Parse_File(bm, fp, fileName, groupingNode, "DiscardCV", "^discard_cv_", "Discard cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE,
+    
+    childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "CVs", "CVs", "", "");
+	Parse_File(bm, fp, fileName, childGroupingNode, "DiscardCV", "^discard_cv_", "Discard cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE,
 			Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
-
+	Parse_File(bm, fp, fileName, childGroupingNode, "CatchCV", "^catch_cv_", "Catch cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE,
+               Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+	Parse_File(bm, fp, fileName, childGroupingNode, "EffortCV", "^effort_cv_", "Effort cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE,
+               Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+    
 	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "CPUE", "CPUE", "", "");
 	Parse_File(bm, fp, fileName, childGroupingNode, "CPUECV", "^cpue_cv_", "CPUE cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE,
 			Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
-
-	Parse_File(bm, fp, fileName, childGroupingNode, "CPUEqmu", "^cpue_qmu_", "CPUE average catchability by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries,
-			TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
-
-	Parse_File(bm, fp, fileName, childGroupingNode, "CPUEpow", "^cpue_pow_", "CPUE power catchability by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries,
-			TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
-
 	Parse_File(bm, fp, fileName, childGroupingNode, "CPUEvar", "^cpue_var_", "CPUE variance catchability by fleet", "", XML_TYPE_FLOATARRAY,
 			bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
-
 	Parse_File(bm, fp, fileName, childGroupingNode, "CPUEcorr", "^cpue_corr_", "CPUE correlation catchability by fleet", "", XML_TYPE_FLOATARRAY,
 			bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+    /*
+     Parse_File(bm, fp, fileName, childGroupingNode, "CPUEqmu", "^cpue_qmu_", "CPUE average catchability by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries,
+     TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+     Parse_File(bm, fp, fileName, childGroupingNode, "CPUEpow", "^cpue_pow_", "CPUE power catchability by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries,
+     TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+     */
+    
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "StartSS", "StartSS", "", "");
+	Parse_File(bm, fp, fileName, childGroupingNode, "Start_SelInflect", "^Start_SelInflect_", "Starting values of selectivity parameters for SS control file", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+	Parse_File(bm, fp, fileName, childGroupingNode, "Start_SelWidth", "^Start_SelWidth_", "Starting values of selectivity parameters for SS control file", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+    Parse_File(bm, fp, fileName, childGroupingNode, "Start_RetInflect", "^Start_RetInflect_", "Starting values of retention parameters for SS control file", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+    Parse_File(bm, fp, fileName, childGroupingNode, "Start_RetSlope", "^Start_RetSlope_", "Starting values of retention parameters for SS control file", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Varadj", "Varadj", "", "");
+    Parse_File(bm, fp, fileName, childGroupingNode, "Varadj_CPUE", "^Varadj_CPUE_", "Variance adjustment for CPUE (SS control file)", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+    Parse_File(bm, fp, fileName, childGroupingNode, "Varadj_discard", "^Varadj_discard_", "Variance adjustment for discards (SS control file)", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+    Parse_File(bm, fp, fileName, childGroupingNode, "Varadj_length", "^Varadj_length_", "Variance adjustment for length (SS control file)", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+    Parse_File(bm, fp, fileName, childGroupingNode, "Varadj_age", "^Varadj_age_", "Variance adjustment for age (SS control file)", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
 
+    if ( verbose > 0 )
+        printf("Start to load tiered assessment arrays\n");
+    
 	// assessment specifications
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, DiscType_id, "Type of discards 1 = biomass, 2 = fraction", "", XML_TYPE_INTEGER, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, MaxH_id, "Max exploitation rate", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Growthage_L1_id, "Growth age for L1 for SS control file", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Growthage_L2_id, "Growth age for L2 for SS control file", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, MinCatch_id, "Proportion of final historical year catch to use if RBC = 0", "", XML_TYPE_FLOAT, "0");
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "GenSS", "GenSS", "", "");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, DiscType_id, "Type of discards 1 = biomass, 2 = fraction", "", XML_TYPE_INTEGER, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, MaxH_id, "Max exploitation rate", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Growthage_L1_id, "Growth age for L1 for SS control file", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Growthage_L2_id, "Growth age for L2 for SS control file", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, MinCatch_id, "Proportion of final historical year catch to use if RBC = 0", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, AssessStart_id, "flag indicating which year to start assessments", "", XML_TYPE_INTEGER, "0");
 
-	// reference levels for new Tier 4 rule
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Maturity_Inflect_id, "Maturity inflection for SS control file", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Maturity_Slope_id, "Maturity slope for SS control file", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier3_Fcalc_id, "Type of tier3 F calc 1 = catch-curve, 2=ASPM , 3 = true F", "", XML_TYPE_INTEGER, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier3_time_id, "Time period for calc Ccurr : 1=4 years, 2=no ages selected", "", XML_TYPE_INTEGER, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier3_maxage_id, "Maximum age for Tier 3", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, T1_steep_phase_id, "Flag indicating if want T1 to estimate steepness in phase n, else -n", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, tiertype_id, "Flag indicating which type of tier rule to use, for tier 3 1=original , 2=Neil's, for tier 4 1= original Tier 4, 2= new Tier 4 and for tier 5 1= Surplus production, 2= av length", "", XML_TYPE_FLOAT, "0");
+	//  other params
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Hsteep_id, "Recruitment steepness", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Agesel_Pattern_id, "Age selectivity pattern (for SS control file)", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, AssessFreq_id, "Perform an assessment every AssessFreq years", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, MG_offset_id, "Mortality-growth parameter offset option", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, RecDevBack_id, "Number of years back from current for estimating rec devs (age of recruit)", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Regime_shift_assess_id, "=1 if want to use regime shift in tier 1 assess, else 0", "", XML_TYPE_INTEGER, "0");
+    Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, BallParkF_id, "F ball park F for early years", "", XML_TYPE_FLOAT, "0");
+    Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, BallParkYr_id, "F ball park year (-1 to disable)", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, NumChangeLambda_id, "Number of changes to make to default lambdas", "", XML_TYPE_INTEGER, "0");
+    Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, num_enviro_obs_id, "Number of environmental observations", "", XML_TYPE_INTEGER, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, num_growth_morphs_id, "Number of morphs within growth pattern", "", XML_TYPE_INTEGER, "0");
+    
+	// size parameters
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Nsex_samp_id, "=1 if want to combine sexes in age and length samples", "", XML_TYPE_INTEGER, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, MaxAge_id, "Maximum age", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Nyfuture_id, " number of future years", "", XML_TYPE_INTEGER, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Nlen_id, "Number of length bins", "", XML_TYPE_INTEGER, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Lbin_id, "size of length bin (cm)", "", XML_TYPE_FLOAT, "0");
+    
+	// SS3 Biological parameters
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagLAdirect_id, "Flag showing whether length at age input directly (1) or not (0)", "", XML_TYPE_INTEGER, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagSLAdirect_id, "Flag showing if std dev of length at age input directly (1) or not (0)", "", XML_TYPE_INTEGER, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagWAdirect_id, "Flag showing if weight at age input directly (1) or not (0)", "", XML_TYPE_INTEGER, "0");
+    
+	// recruitment parameters
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, SigmaR1_id, "Std dev recruitment 1 in past", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, SigmaR2_id, "Std dev recruitment 2", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, SigmaR_future_id, "sigmaR for future recruitment", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, PSigmaR1_id, "Probability of normal recruitment", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Regime_year_id, "Start year for regime shift", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, RecDevMinYr_id, "First year of recruitment deviations", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, RecDevMaxYr_id, "Last year of recruitment deviations", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, RecDevFlag_id, "Flag indicating whether historic recruitment deviationss read in (1) or not (0)", "", XML_TYPE_INTEGER, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, AutoCorRecDev_id, "Flag indicating whether recruitment deviationss are auto-correlated (1) or not (0)", "", XML_TYPE_INTEGER, "0");
 
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier3_M_id, "M input for tier 3", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier3_S25_id, "Length at 25% selectivity by fleet - input for tier 3", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier3_S50_id, "Length at 50% selectivity by fleet - input for tier 3", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier3_F_id, "Starting estimate of F for tier 3", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier3_h_id, "Steepness input for Tier 3", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier3_matlen_id, "Knife-edge length at maturity, input for Tier 3", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier3_maxF_id, "Max F to use in Fref calcs (2 for flathead, 4 for whiting)", "", XML_TYPE_FLOAT, "0");
+    /* Tier rules */
+    // tier 1
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Tier1", "Tier1", "", "");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, T1_steep_phase_id, "Flag indicating if want T1 to estimate steepness in phase n, else -n", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, tiertype_id, "Flag indicating which type of tier rule to use, for tier 3 1=original , 2=Neil's, for tier 4 1= original Tier 4, 2= new Tier 4 and for tier 5 1= Surplus production, 2= av length", "", XML_TYPE_FLOAT, "0");
 
-	Parse_File(bm, fp, fileName, childGroupingNode, "Tier3_Linf", "^Tier3_Linf_", "Tier 3 Linf per sex, Linf f and m used in true model", "", XML_TYPE_FLOATARRAY,
-			bm->K_num_sexes, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+    // tier3
+    childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Tier3", "Tier3", "", "");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier3_Fcalc_id, "Type of tier3 F calc 1 = catch-curve, 2=ASPM , 3 = true F", "", XML_TYPE_INTEGER, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier3_time_id, "Time period for calc Ccurr : 1=4 years, 2=no ages selected", "", XML_TYPE_INTEGER, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier3_maxage_id, "Maximum age for Tier 3", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier3_M_id, "M input for tier 3", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier3_S25_id, "Length at 25% selectivity by fleet - input for tier 3", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier3_S50_id, "Length at 50% selectivity by fleet - input for tier 3", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier3_F_id, "Starting estimate of F for tier 3", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier3_h_id, "Steepness input for Tier 3", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier3_matlen_id, "Knife-edge length at maturity, input for Tier 3", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier3_maxF_id, "Max F to use in Fref calcs (2 for flathead, 4 for whiting)", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, CCsel_years_id, "Number of years of catch-at-age data to use in CCsel method", "", XML_TYPE_FLOAT, "0");
+
+	Parse_File(bm, fp, fileName, childGroupingNode, "Tier3_Linf", "^Tier3_Linf_", "Tier 3 Linf per sex, Linf f and m used in true model", "", XML_TYPE_FLOATARRAY, bm->K_num_sexes, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
 
 	Parse_File(bm, fp, fileName, childGroupingNode, "Tier3_k", "^Tier3_k_", "Tier 3 k per sex, from ss rep file growth parameters", "", XML_TYPE_FLOATARRAY,
 			bm->K_num_sexes, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
 
 	Parse_File(bm, fp, fileName, childGroupingNode, "Tier3_t0", "^Tier3_t0_", "Tier 3 t0 per sex, from ss rep file growth parameters", "", XML_TYPE_FLOATARRAY,
 			bm->K_num_sexes, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
-
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier4_Cmaxmult_id, "TAC in final historic year", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier4_avtime_id, "Time period for calc Ccurr : 1 = 4 years, 2 = same as years for CPUE target", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier4_CPUEyrmin_id, "Year in which to start averaging CPUE target", "", XML_TYPE_INTEGER, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier4_CPUEyrmax_id, "Number of years over which to calc CPUE target", "", XML_TYPE_INTEGER, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier4_alpha_id, "Alpha value for use in Tier 4 calculations", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier4_m_id, "Average CPUE over last m yearsin Tier 4 calculations", "", XML_TYPE_FLOAT, "0");
     
-	Parse_File(bm, fp, fileName, childGroupingNode, "Tier5_Bstart", "^Tier5_Bstart_", "Tier 5 initial value B0 plus lower and upper bounds", "", XML_TYPE_FLOATARRAY,
-			3, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+    // tier 4
+    childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Tier4", "Tier4", "", "");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier4_Cmaxmult_id, "TAC in final historic year", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier4_avtime_id, "Time period for calc Ccurr : 1 = 4 years, 2 = same as years for CPUE target", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier4_CPUEyrmin_id, "Year in which to start averaging CPUE target", "", XML_TYPE_INTEGER, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier4_CPUEyrmax_id, "Number of years over which to calc CPUE target", "", XML_TYPE_INTEGER, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier4_alpha_id, "Alpha value for use in Tier 4 calculations", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier4_m_id, "Average CPUE over last m yearsin Tier 4 calculations", "", XML_TYPE_FLOAT, "0");
+    
+    // reference levels for new Tier 4 rule
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Maturity_Inflect_id, "Maturity inflection for SS control file", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Maturity_Slope_id, "Maturity slope for SS control file", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, PostRule_id, "use post-assessment rule 1 or 2 or not", "", XML_TYPE_INTEGER, "0");
+	//Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Ncage_id, "Actual number of years catch-at-age in CCsel (used to pass info to EquilF_Funk)", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, CPUEmult_id, "CPUE change multiplier in post-assess rule", "", XML_TYPE_INTEGER, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, MaxChange_id, "Maximum change of TAC allowed from post-assess rule", "", XML_TYPE_FLOAT, "0");
+    
+    // tier 5
+    childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Tier5", "Tier5", "", "");
+	Parse_File(bm, fp, fileName, childGroupingNode, "Tier5_Bstart", "^Tier5_Bstart_", "Tier 5 initial value B0 plus lower and upper bounds", "", XML_TYPE_FLOATARRAY, 3, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
 
 	Parse_File(bm, fp, fileName, childGroupingNode, "Tier5_r", "^Tier5_r_", "Tier 5 r, initial value of r plus lower and upper bounds", "", XML_TYPE_FLOATARRAY,
 			3, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
 
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier5_length_id, "Reference length of full selection for avlen method", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier5_S50_id, "Length of knife-edge sel (50% sel) for avlen method", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier5_cv_id, "CV of length-at-age used in Avlen assessment", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier5_flt_id, "Which fleet's CPUE to use in SP model", "", XML_TYPE_INTEGER, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier5_reg_id, "Which region's CPUE to use in SP model", "", XML_TYPE_INTEGER, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Tier5_p_id, "Asymmetry parameter for surplus production model3", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, PostRule_id, "use post-assessment rule 1 or 2 or not", "", XML_TYPE_INTEGER, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Ncage_id, "Actual number of years catch-at-age in CCsel (used to pass info to EquilF_Funk)", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5_length_id, "Reference length of full selection for avlen method", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5_S50_id, "Length of knife-edge sel (50% sel) for avlen method", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5_cv_id, "CV of length-at-age used in Avlen assessment", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5_flt_id, "Which fleet's CPUE to use in SP model", "", XML_TYPE_INTEGER, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5_reg_id, "Which region's CPUE to use in SP model", "", XML_TYPE_INTEGER, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5_p_id, "Asymmetry parameter for surplus production model", "", XML_TYPE_FLOAT, "0");
 
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, CPUEmult_id, "CPUE change multiplier in post-assess rule", "", XML_TYPE_INTEGER, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, MaxChange_id, "Maximum change of TAC allowed from post-assess rule", "", XML_TYPE_FLOAT, "0");
-
-	//  other params
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Hsteep_id, "Recruitment steepness", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Agesel_Pattern_id, "Age selectivity pattern (for SS control file)", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, AssessFreq_id, "Perform an assessment every AssessFreq years", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, CCsel_years_id, "Number of years of catch-at-age data to use in CCsel method", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, MG_offset_id, "Mortality-growth parameter offset option", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, RecDevBack_id, "Number of years back from current for estimating rec devs (age of recruit)", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Regime_shift_assess_id, "=1 if want to use regime shift in tier 1 assess, else 0", "", XML_TYPE_INTEGER, "0");
-    Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, BallParkF_id, "F ball park F for early years", "", XML_TYPE_FLOAT, "0");
-    Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, BallParkYr_id, "F ball park year (-1 to disable)", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, NumChangeLambda_id, "Number of changes to make to default lambdas", "", XML_TYPE_INTEGER, "0");
-
-	// size parameters
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Nsex_samp_id, "=1 if want to combine sexes in age and length samples", "", XML_TYPE_INTEGER, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, MaxAge_id, "Maximum age", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Nyfuture_id, " number of future years", "", XML_TYPE_INTEGER, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Nlen_id, "Number of length bins", "", XML_TYPE_INTEGER, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Lbin_id, "size of length bin (cm)", "", XML_TYPE_FLOAT, "0");
-
-	// SS3 Biological parameters
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, flagLAdirect_id, "Flag showing whether length at age input directly (1) or not (0)", "", XML_TYPE_INTEGER, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, flagSLAdirect_id, "Flag showing if std dev of length at age input directly (1) or not (0)", "", XML_TYPE_INTEGER, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, flagWAdirect_id, "Flag showing if weight at age input directly (1) or not (0)", "", XML_TYPE_INTEGER, "0");
-
-	// recruitment parameters
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, SigmaR1_id, "Std dev recruitment 1 in past", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, SigmaR2_id, "Std dev recruitment 2", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, SigmaR_future_id, "sigmaR for future recruitment", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, PSigmaR1_id, "Probability of normal recruitment", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, Regime_year_id, "Start year for regime shift", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, RecDevMinYr_id, "First year of recruitment deviations", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, RecDevMaxYr_id, "Last year of recruitment deviations", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, RecDevFlag_id, "Flag indicating whether historic recruitment deviationss read in (1) or not (0)", "", XML_TYPE_INTEGER, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, groupingNode, AutoCorRecDev_id, "Flag indicating whether recruitment deviationss are auto-correlated (1) or not (0)", "", XML_TYPE_INTEGER, "0");
-
-	Parse_File(bm, fp, fileName, groupingNode, "Aging_Error", "^aging_error_", "Aging error", "", XML_TYPE_FLOATARRAY, bm->maxage, TRUE,
+    /* General arrays */
+	Parse_File(bm, fp, fileName, groupingNode, "Ageing_error", "^Ageing_error_", "Ageing error", "", XML_TYPE_FLOATARRAY, bm->maxage, TRUE,
 			Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "RegStructure", "^regID_", "Regions for the assessment", "", XML_TYPE_FLOATARRAY, bm->nbox, TRUE,
+               Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+
+    // by sex, stock and age
+    Parse_File(bm, fp, fileName, groupingNode, "Mzero", "MzeroStock[0-9]{0,2}$", "Starting assessment natural mortality by stock, sex and age", "", XML_TYPE_FLOATARRAY, bm->maxage, TRUE, InitAssessStockAgeXML, AssessStockXMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "MeanLenAge", "MeanLenAgeStock[0-9]{0,2}$", "Length at age by stock and sex for assessment", "", XML_TYPE_FLOATARRAY, bm->maxage, TRUE, InitAssessStockAgeXML, AssessStockXMLFunction);
+    
+    //Parse_File(bm, fp, fileName, groupingNode, "SigmaLenAge", "SigmaLenAge_[1-2]Stock[0-9]{0,2}$", "Stdev of length-at-age at age for assessment", "", XML_TYPE_FLOATARRAY, bm->maxage, TRUE, InitAssessStockAgeXML, AssessSigmaLenAgeXMLFunction);
+    
+    // by sex and stock
+    Parse_File(bm, fp, fileName, groupingNode, "CvLA0", "_CvLA0Stock[0-9]{0,2}$", "CV of length-at-age by stock and sex for age 0", "", XML_TYPE_FLOATARRAY, bm->K_num_sexes, TRUE, InitAssessSexXML, AssessSexXMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "CvLAmax", "_CvLAmaxStock[0-9]{0,2}$", "CV of length-at-age by stock and sex for max age", "", XML_TYPE_FLOATARRAY, bm->K_num_sexes, TRUE, InitAssessSexXML, AssessSexXMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "Wtlen_a", "_WtlenaStock[0-9]{0,2}$", "Weight-length relationship coefficient by stock and sex", "", XML_TYPE_FLOATARRAY, bm->K_num_sexes, TRUE, InitAssessSexXML, AssessSexXMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "Wtlen_b", "_WtlenbStock[0-9]{0,2}$", "Weight-length relationship exponent by stock and sex", "", XML_TYPE_FLOATARRAY, bm->K_num_sexes, TRUE, InitAssessSexXML, AssessSexXMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "Fecund", "_FecundStock[0-9]{0,2}$", "Fecundity at age by stock", "", XML_TYPE_FLOATARRAY, bm->K_num_sexes, TRUE, InitAssessSexXML, AssessSexXMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "VBLinf", "_VBLinfStock[0-9]{0,2}$", "Von Bert Linfinity by stock and sex", "", XML_TYPE_FLOATARRAY, bm->K_num_sexes, TRUE, InitAssessSexXML, AssessSexXMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "VBk", "_VBkStock[0-9]{0,2}$", "Von B k by stock and sex", "", XML_TYPE_FLOATARRAY, bm->K_num_sexes, TRUE, InitAssessSexXML, AssessSexXMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "VBt0", "_VBt0Stock[0-9]{0,2}$", "Von B t0 by stock and sex", "", XML_TYPE_FLOATARRAY, bm->K_num_sexes, TRUE, InitAssessSexXML, AssessSexXMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "SSMort", "_SSMortStock[0-9]{0,2}$", "M for SS control file", "", XML_TYPE_FLOATARRAY, bm->K_num_sexes, TRUE, InitAssessSexXML, AssessSexXMLFunction);
+
 
 }
 

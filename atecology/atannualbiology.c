@@ -254,7 +254,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 						fprintf(llogfp,"Doing realloc for %s in demography code - num_in_queue %d, latest_added %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].num_in_larval_queue, EMBRYO[sp].latest_in_larval_queue);
 						newdim = EMBRYO[sp].latest_in_larval_queue + 1;
 						olddim = EMBRYO[sp].num_in_larval_queue;
-						nstk = FunctGroupArray[sp].speciesParams[numstock_id];
+						nstk = FunctGroupArray[sp].numStocks;
 						sp_numGeneTypes = FunctGroupArray[sp].numGeneTypes;
 						cohort = FunctGroupArray[sp].numCohorts * sp_numGeneTypes;
 						EMBRYO[sp].Larvae = Util_ReAlloc_3D_Double(newdim, olddim, sp_numGeneTypes, sp_numGeneTypes, nstk, nstk, EMBRYO[sp].Larvae, 0.0);
@@ -504,7 +504,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 		fprintf(llogfp,"Doing realloc for %s in demography code - num_in_queue %d, latest_added %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].num_in_larval_queue, EMBRYO[sp].latest_in_larval_queue);
 		newdim = EMBRYO[sp].latest_in_larval_queue + 1;
 		olddim = EMBRYO[sp].num_in_larval_queue;
-		nstk = FunctGroupArray[sp].speciesParams[numstock_id];
+		nstk = FunctGroupArray[sp].numStocks;
 		sp_numGeneTypes = FunctGroupArray[sp].numGeneTypes;
 		cohort = FunctGroupArray[sp].numCohorts * sp_numGeneTypes;
 		EMBRYO[sp].Larvae = Util_ReAlloc_3D_Double(newdim, olddim, sp_numGeneTypes, sp_numGeneTypes, nstk, nstk, EMBRYO[sp].Larvae, 0.0);
@@ -524,7 +524,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	Recruit_Period_sp = (int) (FunctGroupArray[sp].speciesParams[Recruit_Period_id]);
 	Recruit_Time_sp = (int) (FunctGroupArray[sp].speciesParams[Recruit_Time_id]);
 
-	AgeClassSize_sp = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
+	AgeClassSize_sp = (double)(FunctGroupArray[sp].ageClassSize);
 	flagdem = (int) (FunctGroupArray[sp].speciesParams[flagdem_id]);
 	recruit_sp = (int) (FunctGroupArray[sp].speciesParams[flagrecruit_id]);
 
@@ -735,7 +735,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 						stock_id = (int) (MIGRATION[sp].returnstock[stage][0]) - 1;
 						if (stock_id < 0) {
 							/* Homogeneously spread across stocks */
-							maxstock = FunctGroupArray[sp].speciesParams[numstock_id];
+							maxstock = FunctGroupArray[sp].numStocks;
 							for(mid = 0; mid < FunctGroupArray[sp].speciesParams[num_migrate_id]; mid++){
 								for (j = 0; j < maxstock; j++){
 									adults_spawning[j] += FunctGroupArray[sp].scaled_FSPB[cohort] * (MIGRATION[sp].InitDEN[cohort][mid] / maxstock);
@@ -761,7 +761,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 						}
 
 						/* Initialise EMBRYO[sp].Larvae for use below */
-						for (stock_id = 0; stock_id < FunctGroupArray[sp].speciesParams[numstock_id]; stock_id++) {
+						for (stock_id = 0; stock_id < FunctGroupArray[sp].numStocks; stock_id++) {
 							EMBRYO[sp].Larvae[stock_id][ngene][lid] = 0;
 						}
 					}
@@ -963,7 +963,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
  */
 void Pad_The_Demography_Queues(MSEBoxModel *bm, int sp, int cohort, int nspawn, int qid, int lid, int aid, FILE *llogfp) {
 	int i, step, maxage = 0, maxspawn = 0, maxstart = 0, maxend = 0, maxage_id = 0, maxspawn_id = 0, maxstart_id = 0, maxend_id = 0;
-	int AgeClassSize_sp = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
+	int AgeClassSize_sp = FunctGroupArray[sp].ageClassSize;
 
 	if (AgeClassSize_sp < 1.0)   // TODO: ALLOW FOR MULTIPLE SPAWNING PER YEAR - currently only handles when one spawning/aging per year
 		return;
@@ -1032,7 +1032,7 @@ void Pad_The_Demography_Queues(MSEBoxModel *bm, int sp, int cohort, int nspawn, 
  */
 void CheckDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int lid, int qid, int nspawn, int do_debug, int this_day, FILE *llogfp) {
 	int i, k;
-	double AgeClassSize_sp = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
+	double AgeClassSize_sp = (double)(FunctGroupArray[sp].ageClassSize);
 	int age_check, startday_check, spawn_check, endday_check;
 	int age_id = expect_id;
 	int spawn_id = expect_id;
@@ -1116,7 +1116,7 @@ void CheckDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int lid, int qid
 			fprintf(llogfp, "%s-%d StartDay: %d RecruitPeriod: %f EndDay: %d ",
 				FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].StartDay[cohort][i], EMBRYO[sp].RecruitPeriod[i], EMBRYO[sp].EndDay[cohort][i]);
 
-			for (k = 0; k < FunctGroupArray[sp].speciesParams[numstock_id]; k++) {
+			for (k = 0; k < FunctGroupArray[sp].numStocks; k++) {
 				fprintf(llogfp, " VERTembryo-%d %e", k, EMBRYO[sp].Larvae[k][ngene][i]);
 			}
 

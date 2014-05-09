@@ -22,6 +22,7 @@
 
 #define EstBcurrIndex 5
 #define depletionIndex 8
+#define maxConvergCritIndex 16
 #define startOfFleetData 10
 
 /**
@@ -29,7 +30,7 @@
  *
  *
  */
-double Read_SS3_Report_File(MSEBoxModel *bm, char *folderName) {
+double Read_SS3_Report_File(MSEBoxModel *bm, int species, char *folderName) {
 
 	char outputFileName[] = "Forecast-report.sso";
 
@@ -40,8 +41,8 @@ double Read_SS3_Report_File(MSEBoxModel *bm, char *folderName) {
 	int n;
 	char *varStr;
 	int fleetIndex;
-	double EstBcurr, EstDepletion, catch;
-	double RBC, EstB0;
+	double catch;
+	double RBC;
 
 	getcwd(buf, STRLEN);
 	printf("getcwd = %s\n", buf);
@@ -73,19 +74,20 @@ double Read_SS3_Report_File(MSEBoxModel *bm, char *folderName) {
 
 				/* The 'bio-all' column */
 				if (n == EstBcurrIndex) {
-					EstBcurr = atof(varStr);
+					bm->RBCestimation.RBCspeciesParam[species][EstBcurr_id] = atof(varStr);
 				}
 
 				/* The 'Depletion' column */
 				if (n == depletionIndex) {
-					EstDepletion = atof(varStr);
+					bm->RBCestimation.RBCspeciesParam[species][EstDepletion_id] = atof(varStr);
 				}
 
 				if (n >= startOfFleetData)
 					break;
 			}
 
-			EstB0 = EstBcurr / EstDepletion;
+			bm->RBCestimation.RBCspeciesParam[species][EstB0_id] = bm->RBCestimation.RBCspeciesParam[species][EstBcurr_id] / bm->RBCestimation.RBCspeciesParam[species][EstDepletion_id];
+
 
 			fleetIndex = 0;
 			n = 0;
@@ -111,13 +113,64 @@ double Read_SS3_Report_File(MSEBoxModel *bm, char *folderName) {
 		}
 	}
 
-	printf("EstB0 = %e, RBC = %e\n", EstB0, RBC);
+	printf("EstB0 = %e, RBC = %e\n", bm->RBCestimation.RBCspeciesParam[species][EstB0_id], RBC);
 	printf("Read_SS3_Report_File\n");
-
-	abort();
 
 	return RBC;
 }
+
+/**
+ *	Read in the output par from the SS3 run, to check for convergence
+ *
+ *
+ */
+double Read_SS3_Par_File(MSEBoxModel *bm, char *folderName) {
+    
+	char outputFileName[] = "ss3.par";
+    
+	FILE *fid;
+	int buflen = STRLEN;
+	char buf[STRLEN];
+    char str[STRLEN];
+	char seps[] = " ";
+	char *varStr;
+	double ans;
+    
+	getcwd(buf, STRLEN);
+	printf("getcwd = %s\n", buf);
+    
+	if ((fid = fopen(outputFileName, "r")) == NULL)
+		quit("Read_SS3_Report_File: Can't open %s\n", outputFileName);
+    
+    sprintf(str, "MGparm[%d]", maxConvergCritIndex);
+    
+	/* Find line that starts with 'MGparm[16]' - as that marks the convergence result */
+	while (fgets(buf, buflen, fid) != NULL) {
+        
+		if (strstr(buf, str) != NULL) {
+            
+			/* ignore the next line */
+			fgets(buf, buflen, fid);
+            
+			/* grab the data from the next line */
+			fgets(buf, buflen, fid);
+            
+			varStr = strtok(buf, seps);
+			ans = atof(varStr);
+		}
+	}
+    
+	printf("MaxConvergCrit = %e\n", ans);
+	printf("Read_SS3_Par_File\n");
+    
+	return ans;
+}
+
+/**
+ *	Create the SS3 run. starter file
+ *
+ *
+ */
 
 void Create_Starter_File(MSEBoxModel *bm, char *dirName, int groupIndex, int versionID) {
 
@@ -725,7 +778,7 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 
 		fprintf(fid, "%d #_N_environ_obs\n", (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][num_enviro_obs_id]));   // was 74
 		for (index = 0; index < bm->RBCestimation.RBCspeciesParam[groupIndex][num_enviro_obs_id]; index++)
-			fprintf(fid, " %d", index + 1);  // was 1913 + ....  but now set relative to start of model
+			fprintf(fid, " %d %e", index + 1, bm->RBCestimation.RBCspeciesArray[groupIndex].EnviroData[0][index]);  // was 1913 + ....  but now set relative to start of model and report only for the first region
 
 	} else {
 		fprintf(fid, "0 #_N_environ_variables\n");
@@ -755,6 +808,7 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 	char str[STRLEN];
 	int startYear, fisheryIndex;
 	int HistYrMin;
+    //int Growthage_L1 = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L1_id]);
 	double Nsexes = (double) (bm->K_num_sexes);
 	int *dflt = malloc(sizeof(int) * bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
 	int allregion = 0;    // uses weighted sum over regions, assume assessment doesn't know about regions
@@ -818,7 +872,7 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 	fprintf(fid, "0 #_CV_Growth_Pattern:  0 CV=f(LAA); 1 CV=F(A); 2 SD=F(LAA); 3 SD=F(A); 4 logSD=F(A)\n");
 	fprintf(fid, "1 #_maturity_option:  1=length logistic; 2=age logistic; 3=read age-maturity matrix by growth_pattern; 4=read age-fecundity; 5=read fec and wt from wtatage.ss\n");
 	fprintf(fid, "#_placeholder for empirical age-maturity by growth pattern\n");
-	fprintf(fid, "%d #_First_Mature_Age\n",(int)(FunctGroupArray[groupIndex].speciesParams[age_mat_id] * FunctGroupArray[groupIndex].speciesParams[AgeClassSize_id])); // TODO - SHOULD CHANGE THIS TO USE SPECIES VALUE.
+	fprintf(fid, "%d #_First_Mature_Age\n",(int)(FunctGroupArray[groupIndex].speciesParams[age_mat_id] * FunctGroupArray[groupIndex].ageClassSize));
 	fprintf(fid, "1 #_fecundity option:(1)eggs=Wt*(a+b*Wt);(2)eggs=a*L^b;(3)eggs=a*Wt^b; (4)eggs=a+b*L; (5)eggs=a+b*W\n");
 	fprintf(fid, "0 #_hermaphroditism option:  0=none; 1=age-specific fxn\n");
 	fprintf(fid, "%d #_parameter_offset_approach (1=none, 2= M, G, CV_G as offset from female-GP1, 3=like SS2 V1.x)\n",
@@ -829,30 +883,30 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 	fprintf(fid, "#_growth_parms\n");
 	fprintf(fid, "#_LO HI INIT PRIOR PR_type SD PHASE env-var use_dev dev_minyr dev_maxyr dev_stddev Block Block_Fxn\n");
 
-	mortality = bm->RBCestimation.RBCspeciesArray[groupIndex].Mortality[0];
+	mortality = bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort[0][FEMALE];
 
 	printf("HistYrMin = %d\n", HistYrMin);
 
 	fprintf(fid, " %f %f %f %f 0 0.8 -3 0 0 0 0 0.5 0 0 # NatM_p_1_Fem_GP_1\n", mortality / 2.0, mortality * 2.0, mortality, mortality);
 
-	lminf = bm->RBCestimation.RBCspeciesArray->VBLinf[1][1][HistYrMin]
-                * (1.0 - exp( -1.0 * bm->RBCestimation.RBCspeciesArray->VBk[1][1][HistYrMin]
+	lminf = bm->RBCestimation.RBCspeciesArray->VBLinf[0][FEMALE]
+                * (1.0 - exp( -1.0 * bm->RBCestimation.RBCspeciesArray->VBk[0][FEMALE]
                                 * (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L1_id]
-                                - bm->RBCestimation.RBCspeciesArray->VBt0[1][1][HistYrMin])));
+                                - bm->RBCestimation.RBCspeciesArray->VBt0[0][FEMALE])));
 
 	fprintf(fid, " %f %f %f %f 0 10 -3 0 0 0 0 0.5 0 0 # L_at_Amin_Fem_GP_1\n", lminf / 2.0, lminf * 2.0, lminf, lminf);
 
 	if (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L2_id] < 999)
-		lmaxf = bm->RBCestimation.RBCspeciesArray->VBLinf[1][1][HistYrMin]
-				* (1.0 - exp( -1.0 * bm->RBCestimation.RBCspeciesArray->VBk[1][1][HistYrMin]
+		lmaxf = bm->RBCestimation.RBCspeciesArray->VBLinf[0][FEMALE]
+				* (1.0 - exp( -1.0 * bm->RBCestimation.RBCspeciesArray->VBk[0][FEMALE]
                                 * (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L2_id]
-                                    - bm->RBCestimation.RBCspeciesArray->VBt0[1][1][HistYrMin])));
+                                    - bm->RBCestimation.RBCspeciesArray->VBt0[0][FEMALE])));
 	else
-		lmaxf = bm->RBCestimation.RBCspeciesArray->VBLinf[1][1][HistYrMin];     // use Linf
+		lmaxf = bm->RBCestimation.RBCspeciesArray->VBLinf[0][FEMALE];     // use Linf
 
 	fprintf(fid, " %f %f %f %f 0 10 -3 0 0 0 0 0.5 0 0 # L_at_Amax_Fem_GP_1\n", lmaxf / 2.0, lmaxf * 2.0, lmaxf, lmaxf);
 
-	vbk = bm->RBCestimation.RBCspeciesArray->VBk[1][1][HistYrMin];
+	vbk = bm->RBCestimation.RBCspeciesArray->VBk[0][FEMALE];
 	fprintf(fid, " %f %f %f %f 0 0.8 -3 0 0 0 0 0.5 0 0 # VonBert_K_Fem_GP_1\n", vbk / 3.0, vbk * 3.0, vbk, vbk);
 
 	cvest = bm->RBCestimation.RBCspeciesArray->CvLA0[0][0];
@@ -872,11 +926,11 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 
 	if (Nsexes == 2) {
 		if (bm->RBCestimation.RBCspeciesParam[groupIndex][MG_offset_id] == 3) {
-			mval = log(fabs(bm->RBCestimation.RBCspeciesArray[groupIndex].Mortality[1]) / fabs(bm->RBCestimation.RBCspeciesArray[groupIndex].Mortality[0]));
+			mval = log(fabs(bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort[0][MALE]) / fabs(bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort[0][FEMALE]));
 			lo = -1.0;
 			hi = 1.0;
 		} else {
-			mval = fabs(bm->RBCestimation.RBCspeciesArray[groupIndex].Mortality[1]);
+			mval = fabs(bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort[0][MALE]);
 			lo = mval / 2.0;
 			hi = mval * 2.0;
 		}
@@ -884,51 +938,51 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 		fprintf(fid, " %f %f %f %f 0 0.8 -3 0 0 0 0 0.5 0 0 # NatM_p_1_Male_GP_1\n", lo, hi, mval, mval);
 
 		if (bm->RBCestimation.RBCspeciesParam[groupIndex][MG_offset_id] == 3) {
-			lminm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[1][2][HistYrMin]
-					* (1.0 - exp( -1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[1][2][HistYrMin]
+			lminm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[0][MALE]
+					* (1.0 - exp( -1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][MALE]
                                     * (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L1_id]
-                                    - bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[1][2][HistYrMin])));
+                                    - bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[0][MALE])));
 			lminm = log(lminm / lminf);
-			//lmin = log(MeanLenAge(1,2,Growthage_L1,HistYrMin)/MeanLenAge(1,1,Growthage_L1,HistYrMin));
+			//lmin = log(MeanLenAge[0][MALE][Growthage_L1])/MeanLenAge[0][FEMALE][Growthage_L1]);
 			lo = -1.0;
 			hi = 1.0;
 		} else {
-			lminm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[1][2][HistYrMin]
-					* (1.0 - exp( -1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[1][2][HistYrMin]
+			lminm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[0][MALE]
+					* (1.0 - exp( -1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][MALE]
                                     * (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L1_id]
-                                    - bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[1][2][HistYrMin])));
-			//lmin = MeanLenAge(1,2,Growthage_L1,HistYrMin);
+                                    - bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[0][MALE])));
+			//lmin = MeanLenAge[0][MALE][Growthage_L1];
 			lo = lminm / 2.0;
 			hi = lminm * 2.0;
 		}
 		fprintf(fid, " %f %f %f %f 0 10 -3 0 0 0 0 0.5 0 0 # L_at_Amin_Male_GP_1\n", lo, hi, lminm, lminm);
 
 		if (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L2_id] < 999)
-			lmaxm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[1][2][HistYrMin]
-					* (1.0 - exp(-1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[1][2][HistYrMin]
+			lmaxm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[0][MALE]
+					* (1.0 - exp(-1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][MALE]
                                     * (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L2_id]
-                                    - bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[1][2][HistYrMin])));
+                                    - bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[0][MALE])));
 		else
-			lmaxm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[1][2][HistYrMin];
+			lmaxm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[0][MALE];
 
 		if (bm->RBCestimation.RBCspeciesParam[groupIndex][MG_offset_id] == 3) {
 			lmaxm = log(lmaxm / lmaxf);
-			//lmaxm = log(MeanLenAge[1][2][MaxAge][HistYrMin]/MeanLenAge[1][1][MaxAge][HistYrMin]);
+			//lmaxm = log(MeanLenAge[0][MALE][MaxAge][HistYrMin]/MeanLenAge[0][FEMALE][MaxAge][HistYrMin]);
 			lo = -1.0;
 			hi = 1.0;
 		} else {
-			//lmax = MeanLenAge[1][2][MaxAge][HistYrMin];
+			//lmax = MeanLenAge[0][MALE][MaxAge][HistYrMin];
 			lo = lmaxm / 2.0;
 			hi = lmaxm * 2.0;
 		}
 		fprintf(fid, " %f %f %f %f 0 10 -3 0 0 0 0 0.5 0 0 # L_at_Amax_Male_GP_1\n", lo, hi, lmaxm, lmaxm);
 
 		if (bm->RBCestimation.RBCspeciesParam[groupIndex][MG_offset_id] == 3) {
-			vbk = log(bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[1][2][HistYrMin] / bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[1][1][HistYrMin]);
+			vbk = log(bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][MALE] / bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][FEMALE]);
 			lo = -1.0;
 			hi = 1.0;
 		} else {
-			vbk = bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[1][2][HistYrMin];
+			vbk = bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][MALE];
 			lo = vbk / 2.0;
 			hi = vbk * 2.0;
 		}
@@ -1020,7 +1074,7 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 		fprintf(fid, "#_LO HI INIT PRIOR PR_type SD PHASE\n");
 		fprintf(fid, " 3 31 9.5 9.3 0 10 1 # SR_LN(R0)\n");
 
-		fprintf(fid, " 0.2 1 %f 0.7 0 0.2 %f  1 # SR_BH_steep\n", bm->RBCestimation.RBCspeciesArray[groupIndex].Hsteep[0],
+		fprintf(fid, " 0.2 1 %f 0.7 0 0.2 %f  1 # SR_BH_steep\n", bm->RBCestimation.RBCspeciesParam[groupIndex][Hsteep_id],
 				bm->RBCestimation.RBCspeciesParam[groupIndex][T1_steep_phase_id]);
 
 		fprintf(fid, " 0 2 %f %f 0 0.8 -2 # SR_sigmaR\n", bm->RBCestimation.RBCspeciesParam[groupIndex][SigmaR1_id],

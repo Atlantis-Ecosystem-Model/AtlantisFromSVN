@@ -19,7 +19,9 @@ typedef struct{
 } SS3LinkStructure;
 
 
-int Read_SS3_Report_File(MSEBoxModel *bm, char *folderName);
+double Read_SS3_Report_File(MSEBoxModel *bm, int species, char *folderName);
+double Read_SS3_Par_File(MSEBoxModel *bm, char *folderName);
+
 void Create_Starter_File(MSEBoxModel *bm, char *dirName, int groupIndex, int versionID);
 void Write_Forecast_File(MSEBoxModel *bm, char *dirName, int maxyr, int groupIndex, int versionID);
 void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int numYears, int groupIndex, int versionID);

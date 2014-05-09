@@ -495,7 +495,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	bm->maxspage = 0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			spage = (int) (FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+			spage = (int) (FunctGroupArray[sp].ageClassSize);
 			if (spage > bm->maxspage)
 				bm->maxspage = spage;
 
@@ -782,12 +782,13 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			if (sum < 1)
 				sum = 1;
 
-			/* Set total number of stocks */
-			FunctGroupArray[sp].speciesParams[numstock_id] = FunctGroupArray[sp].speciesParams[hstockstruct_id]
-					* FunctGroupArray[sp].speciesParams[vstockstruct_id];
-
-			if(FunctGroupArray[sp].speciesParams[numstock_id] > max_stock )
-				max_stock = (int)FunctGroupArray[sp].speciesParams[numstock_id];
+			/* Check total number of stocks */
+			if(FunctGroupArray[sp].numStocks > max_stock )
+				max_stock = FunctGroupArray[sp].numStocks;
+            if (FunctGroupArray[sp].speciesParams[vstockstruct_id] > FunctGroupArray[sp].numStocks)
+                quit("vertical stock array for %s has a value (%d) > number of stocks in Groups.csv file, fix one or the other\n");
+            if (FunctGroupArray[sp].speciesParams[hstockstruct_id] > FunctGroupArray[sp].numStocks)
+                quit("horizontal stock array for %s has a value (%d) > number of stocks in Groups.csv file, fix one or the other\n");
 
 			/* Set stock striucture type */
 			if (FunctGroupArray[sp].speciesParams[vstockstruct_id] > 1) {
@@ -803,7 +804,6 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 		} else {
 			/* Set stock number to one for all invertebrates */
-			FunctGroupArray[sp].speciesParams[numstock_id] = 1.0;
 			FunctGroupArray[sp].speciesParams[hstockstruct_id] = 1.0;
 			FunctGroupArray[sp].speciesParams[vstockstruct_id] = 1.0;
 		}
@@ -865,7 +865,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* Handling of number of initial recruits in water column done
 			 in AnnualBiology() */
-            for (b = 0; b < FunctGroupArray[sp].speciesParams[numstock_id]; b++) {
+            for (b = 0; b < FunctGroupArray[sp].numStocks; b++) {
                 EMBRYO[sp].readytospawn[b] = 1;
             }
 		}
@@ -1280,7 +1280,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	int ij, n, sp, k, flag_sp, sp_stock_type, stock_id, nreg, qid,
-		ns, sn, rn, den, maxij, give_warn, alert_msg, fished_chrt, relk, diff,
+		ns, sn, rn, den, give_warn, alert_msg, fished_chrt, relk, diff,
 		stage;
 	int ncells = bm->nbox;
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
@@ -1573,8 +1573,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 					}
 
 					/* Also normalise stock structure for recruitment reseeding check below */
-					maxij = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
-					for (ij = 0; ij < maxij; ij++) {
+					for (ij = 0; ij < FunctGroupArray[sp].numStocks; ij++) {
 						bm->stock_struct_prop[sp][n][ij] = bm->stock_struct_prop[sp][n][ij] / (totden[sp][n] + small_num);
 					}
 				}
@@ -1705,15 +1704,13 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 						give_warn = 0;
 						alert_msg = 0;
 						sumstock = 0;
-						maxij = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
-						for (ij = 0; ij < maxij; ij++) {
+						for (ij = 0; ij < FunctGroupArray[sp].numStocks; ij++) {
 							diffs = fabs(init_stock_struct_prop[sp][n][ij] - bm->stock_struct_prop[sp][n][ij]);
 							if (diffs > buffer_rounding) {
 								give_warn = 1;
 								warn("Ecology_Init: %s geneotype: %d stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n", FunctGroupArray[sp].groupCode,
-										n, ij, maxij, init_stock_struct_prop[sp][n][ij], bm->stock_struct_prop[sp][n][ij]);
-								fprintf(bm->logFile, "%s stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n", FunctGroupArray[sp].groupCode,
-																ij, maxij, init_stock_struct_prop[sp][n][ij], bm->stock_struct_prop[sp][n][ij]);
+										n, ij, FunctGroupArray[sp].numStocks, init_stock_struct_prop[sp][n][ij], bm->stock_struct_prop[sp][n][ij]);
+								fprintf(bm->logFile, "%s stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n", FunctGroupArray[sp].groupCode, ij, FunctGroupArray[sp].numStocks, init_stock_struct_prop[sp][n][ij], bm->stock_struct_prop[sp][n][ij]);
 							}
 							sumstock += bm->stock_struct_prop[sp][n][ij];
 						}
@@ -1751,8 +1748,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 						/** Recaste recruit_hdistrib so that can assume that internal sum of proportions for boxes
 						 covered by the stock sums to 1
 						 **/
-						maxij = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
-						for (ns = 0; ns < maxij; ns++) {
+						for (ns = 0; ns < FunctGroupArray[sp].numStocks; ns++) {
 							sumstock = 0.0;
 							/* Get current total across internal boxes */
 							for (ij = 0; ij < bm->nbox; ij++) {
@@ -1995,7 +1991,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 
 	free4d(spPreyAvail);
 
-	i_free3d(DIET_check);
+	free5d(DIET_check);
 
 	// Free EMBRYO data structure
 	Free_Embryo(bm);
@@ -2168,10 +2164,12 @@ void Check_Input_Data(MSEBoxModel *bm, FILE *llogfp) {
 
 	// Copy recruit_hdistrib to all gene types
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		for (ngene = 1; ngene < FunctGroupArray[sp].numGeneTypes; ngene++) {
+		for (ngene = 0; ngene < FunctGroupArray[sp].numGeneTypes; ngene++) {
 			for (b = 0; b < bm->nbox; b++) {
-				bm->recruit_hdistrib[ngene][b][sp] = bm->recruit_hdistrib[0][b][sp];  // As zero entry was read in from file
+                if (ngene > 0)
+                    bm->recruit_hdistrib[ngene][b][sp] = bm->recruit_hdistrib[0][b][sp];  // As zero entry was read in from file
 				// (currently assumes all genetypes start with the same distrubtion initially)
+                bm->recruit_hdistrib_orig[ngene][b][sp] = bm->recruit_hdistrib[0][b][sp];
 			}
 		}
 	}
@@ -2264,14 +2262,15 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if ((FunctGroupArray[i].groupAgeType == AGE_STRUCTURED_BIOMASS) || (FunctGroupArray[i].groupAgeType == AGE_STRUCTURED)){  // Used to be for vertebrates only but now needed for any age structured due to demography code
-			FunctGroupArray[i].boxPopRatio = Util_Alloc_Init_4D_Double((int)FunctGroupArray[i].speciesParams[AgeClassSize_id], (FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes), nlayer, ncells, 0.0);
+			FunctGroupArray[i].boxPopRatio = Util_Alloc_Init_4D_Double(FunctGroupArray[i].ageClassSize, (FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes), nlayer, ncells, 0.0);
 		}
 	}
 
 	cysts = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 0.0);
 	CATCHEATINGinfo = (double **) alloc2d(ncohorts * ngenetypes, bm->K_num_tot_sp);
 	CATCHGRAZEinfo = (double **) alloc2d(ncohorts * ngenetypes, bm->K_num_tot_sp);
-	DIET_check = Util_Alloc_Init_3D_Int(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
+	DIET_check = Util_Alloc_Init_5D_Double(2, bm->K_num_tot_sp, bm->K_num_stocks_per_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
+    
 	EATINGinfo = (double ***) alloc3d(3, ncohorts * ngenetypes, bm->K_num_tot_sp + 1);  // The +1 is the slot for aquaculture feed
 
 	FEEDinfo = (double ***) alloc3d(3, ncohorts * ngenetypes, bm->K_num_tot_sp + 1);  // The +1 is the slot for aquaculture feed
@@ -2335,7 +2334,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 void Init_Population_Ratios(MSEBoxModel *bm) {
 	int i, k, ij, b;
 	int sp, update_popratio;
-	double totsum;
+	double totsum, sp_ageClassSize;
 	int stock_id, diff, relk;
 
 	/* Do the actual initial allocations. If no popratios readin then simply assign numbers
@@ -2343,32 +2342,33 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 	if (!readin_popratio) {
 		/* Case where no pre-existing distributions are loaded then uniform distibution assumed*/
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+            sp_ageClassSize = FunctGroupArray[sp].ageClassSize;
 			if ((FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) || (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED)) {
 				for (b = 0; b < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; b++) {
-					for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
+					for (i = 0; i < FunctGroupArray[sp].ageClassSize; i++) {
 						/* Population age distributions */
 						for (ij = 0; ij < bm->nbox; ij++) {
 							for (k = 0; k < bm->wcnz; k++) {
-								FunctGroupArray[sp].boxPopRatio[ij][k][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+								FunctGroupArray[sp].boxPopRatio[ij][k][b][i] = min(1.0, 1.0 / sp_ageClassSize);
 							}
 						}
 
 						/* Initialise stock summaries of age distributions */
-						for (ij = 0; ij < FunctGroupArray[sp].speciesParams[numstock_id]; ij++) {
-							bm->tempPopRatio[ij][sp][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+						for (ij = 0; ij < FunctGroupArray[sp].numStocks; ij++) {
+							bm->tempPopRatio[ij][sp][b][i] = min(1.0, 1.0 / sp_ageClassSize);
 						}
 					}
 
 					/* Make sure the props sum to one */
 					update_popratio = 0;
 					totsum = 0;
-					for (ij = 0; ij < FunctGroupArray[sp].speciesParams[numstock_id]; ij++) {
+					for (ij = 0; ij < FunctGroupArray[sp].numStocks; ij++) {
 						totsum = 0;
-						for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
+						for (i = 0; i < FunctGroupArray[sp].ageClassSize; i++) {
 							totsum += bm->tempPopRatio[ij][sp][b][i];
 						}
 						if (totsum != 1.0) {
-							for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
+							for (i = 0; i < FunctGroupArray[sp].ageClassSize; i++) {
 								bm->tempPopRatio[ij][sp][b][i] /= totsum;
 
 							}
@@ -2379,7 +2379,7 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 					if (update_popratio) {
 						for (ij = 0; ij < bm->nbox; ij++) {
 							for (k = 0; k < bm->wcnz; k++) {
-								for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
+								for (i = 0; i < FunctGroupArray[sp].ageClassSize; i++) {
 									FunctGroupArray[sp].boxPopRatio[ij][k][b][i] = bm->tempPopRatio[0][sp][b][i];
 								}
 							}
@@ -2400,7 +2400,7 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 						stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
 						/* Local population age distributions */
 						for (b = 0; b < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; b++) {
-							for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
+							for (i = 0; i < FunctGroupArray[sp].ageClassSize; i++) {
 								FunctGroupArray[sp].boxPopRatio[ij][k][b][i] = readinpopratio[stock_id][sp][b][i];
 							}
 						}
@@ -2408,9 +2408,9 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 				}
 
 				/* Initialise stock summaries of age distributions */
-				for (stock_id = 0; stock_id < FunctGroupArray[sp].speciesParams[numstock_id]; stock_id++) {
+				for (stock_id = 0; stock_id < FunctGroupArray[sp].numStocks; stock_id++) {
 					for (b = 0; b < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; b++) {
-						for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
+						for (i = 0; i < FunctGroupArray[sp].ageClassSize; i++) {
 							bm->tempPopRatio[stock_id][sp][b][i] = readinpopratio[stock_id][sp][b][i];
 
 							//if((int)(FunctGroupArray[sp].speciesParams[flag_id])){
@@ -3108,7 +3108,7 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 		cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
 		EMBRYO[sp].num_in_yr = (int)(FunctGroupArray[sp].numSpawns);
 		max_num = (EMBRYO[sp].num_in_yr + 1) * 2;  // Multiplied by 2 as need it for the first year to cover larvae from the previous year
-		num_stocks = FunctGroupArray[sp].speciesParams[numstock_id];
+		num_stocks = FunctGroupArray[sp].numStocks;
 		EMBRYO[sp].recruiting_now = 0;
 		EMBRYO[sp].latest_in_larval_queue = 0;
 		EMBRYO[sp].latest_in_spawn_queue = 0;

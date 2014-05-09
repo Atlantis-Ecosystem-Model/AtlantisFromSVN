@@ -144,7 +144,7 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int h
 		bm->calcMnumPerPred[SedBactIndex][guild][current_id] += (GRAZEinfo[SedBactIndex][0][sed_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[guild].habitatCoeffs[SED]);
 		bm->calcTrackedMort[SedBactIndex][0][0][ongoingM2_id] += (GRAZEinfo[SedBactIndex][0][sed_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[guild].habitatCoeffs[SED] * FunctGroupArray[SedBactIndex].speciesParams[Mdt_id]);
 		bm->calcTrackedPredMort[SedBactIndex][0][0][guild][ongoing_id] += (GRAZEinfo[SedBactIndex][0][sed_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[guild].habitatCoeffs[SED] * FunctGroupArray[SedBactIndex].speciesParams[Mdt_id]);
-
+ 
 		boxLayerInfo->DetritusLost[sed_id][DRdet_id] += GRAZEinfo[RefDetIndex][0][sed_id];
 		boxLayerInfo->DetritusLost[sed_id][DLdet_id] += GRAZEinfo[LabDetIndex][0][sed_id];
 		boxLayerInfo->DetritusProd[sed_id][DLdet_id] += FunctGroupArray[guild].prodnDL[cohort];// + FunctGroupArray[guild].lysis[cohort];
@@ -493,7 +493,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 			NH = boxLayerInfo->localWCTracers[NH3_i];
 			NO = boxLayerInfo->localWCTracers[NO3_i];
 
-			area_hab = Get_Species_Area_Hab(bm, guild, 0);
+			area_hab = Get_Species_Area_Hab(bm, guild, 0, boxLayerInfo);
 			/* BEC CHANGED for CREAM TESTING */
 			//area_hab = 1;
 
@@ -547,7 +547,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 		} else {
 			NH = boxLayerInfo->localWCTracers[NH3_i];
 			NO = boxLayerInfo->localWCTracers[NO3_i];
-			area_hab = Get_Species_Area_Hab(bm, guild, 0);
+			area_hab = Get_Species_Area_Hab(bm, guild, 0, boxLayerInfo);
 
 			Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe, P, PRatio, C, CRatio, IRR, FunctGroupArray[guild].mum[0], 1.0,
 					FunctGroupArray[guild].speciesParams[mS_id] * surf_stress, FunctGroupArray[guild].speciesParams[max_id], area_hab,
@@ -705,11 +705,11 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			/* Availability of sediment fauna */
 			BB_scale = calculateBBScale(bm, llogfp, guild, boxLayerInfo);
 			PB_scale = 0;
-			area_hab = Get_Species_Area_Hab(bm, guild, 0);
+			area_hab = Get_Species_Area_Hab(bm, guild, 0, boxLayerInfo);
 			break;
 
 		case EPIFAUNA:
-			area_hab = Get_Species_Area_Hab(bm, guild, 0);
+			area_hab = Get_Species_Area_Hab(bm, guild, 0, boxLayerInfo);
 
 			//sDLscale = min(1,k_refsDL/(DLsed+small_num));
 
@@ -905,7 +905,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		NH = boxLayerInfo->localWCTracers[NH3_i];
 		NO = boxLayerInfo->localWCTracers[NO3_i];
 
-		area_hab = Get_Species_Area_Hab(bm, guild, 0);
+		area_hab = Get_Species_Area_Hab(bm, guild, 0, boxLayerInfo);
 		// Note don't scale potential consumer growth by the available habitat here as specifically dealt with under facilitation and overgrowth in Coral_Space_Competition()
 
 		Grow_Coral_Symbionts(bm, boxLayerInfo, llogfp, guild, cohort, lim_case, bm->flagmicro, initialBiomass, boxLayerInfo->DIN,
@@ -1395,7 +1395,7 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 	return TRUE;
 }
 /**
- *  \brief The process function for the FilterFeeder (SED_EP_FF or MOB_EP_OTHER)
+ *  \brief The process function for the FilterFeeder and mobile epibenthos (SED_EP_FF or MOB_EP_OTHER)
  * functional groups.
  *
  *
@@ -1404,6 +1404,11 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
  *  BFS - Shallow water filter feeders
  *  BFF - Other filter feeders
  *  BFD - Deep water filter feeders
+ *
+ *  And epibenthos like 
+ *
+ *  BMS - Shallow epibenthos
+ *  BML - Megazoobenthos
  *
  */
 int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
@@ -1427,7 +1432,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 
 		biomass = tracerArray[FunctGroupArray[guild].totNTracers[cohort]];
 		eatBiomass = biomass;
-		area_hab = Get_Species_Area_Hab(bm, guild, cohort);
+		area_hab = Get_Species_Area_Hab(bm, guild, cohort, boxLayerInfo);
 
 		if (FunctGroupArray[guild].diagTol < 2) {
 			if (!FunctGroupArray[guild].speciesParams[flag_lim_id]) {
@@ -1579,7 +1584,7 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 		}
 
 		/* If scaling growth by available habitat - do so now */
-		area_hab = Get_Species_Area_Hab(bm, guild, cohort);
+		area_hab = Get_Species_Area_Hab(bm, guild, cohort, boxLayerInfo);
 		realised_mum = FunctGroupArray[guild].mum[cohort];
 		if(bm->flag_benthos_sediment_link)
 			realised_mum *= area_hab;

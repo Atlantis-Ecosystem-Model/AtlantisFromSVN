@@ -175,6 +175,8 @@ char **RBCParamStrings;
 char *cohortStrings[] =
 	{ "juv", "adult" };
 
+char *sexStrings[] =
+    { "F", "M" };
 
 void Util_Free(MSEBoxModel *bm){
 	Free_Fishery_Def_Memory(bm);
@@ -341,7 +343,6 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
 	sprintf(paramStrings[KSPA_id], "%s", "KSPA_");
 	sprintf(paramStrings[FSP_id], "%s", "FSP_");
-	sprintf(paramStrings[AgeClassSize_id], "%s", "_AgeClassSize");
 	sprintf(paramStrings[Recruit_Time_id], "%s", "_Recruit_Time");
 
 	sprintf(paramStrings[Recruit_Period_id], "%s", "Recruit_Period_");
@@ -539,6 +540,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[Growthage_L2_id], "%s", "Growthage_L2_");
 	sprintf(RBCParamStrings[MinCatch_id], "%s", "MinCatch_");
 	sprintf(RBCParamStrings[Tier4_Cmaxmult_id], "%s", "Tier4_Cmaxmult_");
+    sprintf(RBCParamStrings[AssessStart_id], "%s", "AssessStart_");
 
 	sprintf(RBCParamStrings[Maturity_Inflect_id], "%s", "Maturity_Inflect_");
 	sprintf(RBCParamStrings[Maturity_Slope_id], "%s", "Maturity_Slope_");
@@ -546,7 +548,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[Tier3_time_id], "%s", "Tier3_time_");
 	sprintf(RBCParamStrings[Tier3_maxage_id], "%s", "Tier3_maxage_");
 	sprintf(RBCParamStrings[T1_steep_phase_id], "%s", "T1_steep_phase_");
-	sprintf(RBCParamStrings[tiertype_id], "%s", "T1_steep_phase_");
+	sprintf(RBCParamStrings[tiertype_id], "%s", "tiertype_");
 	sprintf(RBCParamStrings[Tier3_M_id], "%s", "Tier3_M_");
 	sprintf(RBCParamStrings[Tier3_S25_id], "%s", "Tier3_S25_");
 	sprintf(RBCParamStrings[Tier3_S50_id], "%s", "Tier3_S50_");
@@ -581,6 +583,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
     sprintf(RBCParamStrings[BallParkF_id], "%s", "BallParkF_");
 	sprintf(RBCParamStrings[BallParkYr_id], "%s", "BallParkYr_");
 	sprintf(RBCParamStrings[NumChangeLambda_id], "%s", "NumChangeLambda_");
+    sprintf(RBCParamStrings[num_enviro_obs_id], "%s", "num_enviro_obs_");
+    sprintf(RBCParamStrings[num_growth_morphs_id], "%s", "num_growth_morphs_");
     
 	sprintf(RBCParamStrings[Nsex_samp_id], "%s", "Nsex_samp_");
 	sprintf(RBCParamStrings[MaxAge_id], "%s", "MaxAge_");

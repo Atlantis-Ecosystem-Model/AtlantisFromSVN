@@ -543,7 +543,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 	if(FunctGroupArray[sp_id].groupAgeType == AGE_STRUCTURED_BIOMASS){
 		ncohort = cohort;
-	}else{
+	} else {
 		ncohort = 0;
 	}
 
@@ -709,8 +709,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 					break;
 				case eat_holling3:
-					CLEAR = sp * C_sp / (1.0 + (living_prey_sq * E1_sp + plant_prey * plant_prey * E2_sp + labdet * labdet * EDL_sp + refdet * refdet * EDR_sp) * C_sp
-							/ mum_sp);
+					CLEAR = sp * C_sp / (1.0 + (living_prey_sq * E1_sp + plant_prey * plant_prey * E2_sp + labdet * labdet * EDL_sp + refdet * refdet * EDR_sp) * C_sp / mum_sp);
 
 					if (CLEAR < 0.0)
 						CLEAR = 0.0;
@@ -827,12 +826,9 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 					graze_live += spCATCHGRAZEinfo[i][kij];
 				}
 
-				/** See if we need to check the diet for this combination **/
-				for (habitat = wc_id; habitat <= epi_id; habitat++) {
-					if (spGRAZEinfo[i][kij][habitat] > 0) {
-						DIET_check[sp_id][i][habitat] = 1;
-
 				/** Check for effects on rugosity **/
+                for (habitat = wc_id; habitat <= epi_id; habitat++) {
+                    if (spGRAZEinfo[i][kij][habitat] > 0) {
 						if(bm->flag_adv_habitat){
 							if (FunctGroupArray[i].groupType == CORAL) {
 								CORALREEF[i].RugosityEaten[kij][bm->current_box] += FunctGroupArray[i].cohortSpeciesParams[kij][rugosity_dec_id] * spGRAZEinfo[i][kij][habitat] * FunctGroupArray[sp_id].speciesParams[rugFeedScalar_id];
@@ -1680,13 +1676,18 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
  *
  *
  */
-double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort) {
-	double sp_likeREEF, sp_likeFLAT, sp_likeSOFT;
-	double area_hab;
-
-	sp_likeREEF = bm->HABITATlike[guild][cohort][bm->REEFcover_id];
-	sp_likeFLAT = bm->HABITATlike[guild][cohort][bm->FLATcover_id];
-	sp_likeSOFT = bm->HABITATlike[guild][cohort][bm->SOFTcover_id];
+double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
+	double sp_likeREEF, sp_likeFLAT, sp_likeSOFT, sp_likeCANYON;
+	double area_hab, sp_like;
+    double compete_space = 0.0;
+    double remaining_space = 0.0;
+    int sp, do_competition;
+    int stage = Get_Cohort_Stage(bm, guild, cohort);
+    
+	sp_likeREEF = bm->HABITATlike[guild][stage][bm->REEFcover_id];
+	sp_likeFLAT = bm->HABITATlike[guild][stage][bm->FLATcover_id];
+	sp_likeSOFT = bm->HABITATlike[guild][stage][bm->SOFTcover_id];
+    sp_likeCANYON = bm->HABITATlike[guild][stage][bm->CANYONcover_id];
 
 	area_hab = (sp_likeREEF * area_reef * BED_scale[reef_id]) + (sp_likeFLAT * area_flat * BED_scale[flat_id]) + (sp_likeSOFT * area_soft * BED_scale[soft_id]);
 
@@ -1697,9 +1698,52 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort) {
 
     if(area_hab > 1.0)   // Check needed as sp_like now no longer binary
     	area_hab = 1.0;
+    
+    // Now see how much of that potential space is actually open for settlement, colonisation or growth
+    // Don't do it for corals as they are treated explicitly in Coral_Space_Competition()
+    if(bm->flag_competing_epiff || bm->flag_invert_biohab) {
+        do_competition = 0;
+        if((FunctGroupArray[guild].groupType == PHYTOBEN) ||
+              (FunctGroupArray[guild].groupType == SED_EP_FF) ||
+              (FunctGroupArray[guild].groupType == SEAGRASS) ||
+              (FunctGroupArray[guild].groupType == TURF))
+            do_competition = 1;
+        for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+            if (FunctGroupArray[sp].isCover == TRUE) {
+                if (do_competition) {
+                    if((FunctGroupArray[sp].groupType == PHYTOBEN) ||
+                       (FunctGroupArray[sp].groupType == SED_EP_FF) ||
+                       (FunctGroupArray[sp].groupType == CORAL) ||
+                       (FunctGroupArray[sp].groupType == SEAGRASS) ||
+                       (FunctGroupArray[sp].groupType == TURF)) {
+                        compete_space += bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box];
+                    }
+                }
+                if (bm->flag_invert_biohab) {
+                    sp_like = bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID];
+                    
+                    if (sp_like > 0.0) {
+                        area_hab += (sp_like * bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box]);
+                    }
+                }
+            }
+        }
+        // Allow for canyons
+        if (bm->flag_invert_biohab)
+            area_hab *= (1.0 + sp_likeCANYON * bm->boxes[bm->current_box].canyon);
+        
+        // Adjust the area_hab down to reflect the remaining open space
+        remaining_space = 1.0 - compete_space;
+        if ( remaining_space < 0.0 )
+            remaining_space = 0.0;
+        if ( area_hab > remaining_space )
+            area_hab = remaining_space;
+    
+    }
 
 	return area_hab;
 }
+
 /**
  *	\brief Pelagic Bacteria partitioning
  */
@@ -1772,7 +1816,7 @@ double calculateBBScale(MSEBoxModel *bm, FILE *llogfp, int guild, BoxLayerValues
 void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort, int level_id, int habitat, int prey, int prey_chrt,
 		BoxLayerValues *boxLayerInfo, double scalar, int global_contrib) {
 	double biomass_correction, step1;
-	int prey_stock_type, diff, relk, preystock;
+	int prey_stock_type, diff, relk, preystock, pred_stock_type, stock_id;
 	double scalar2 = (double)(global_contrib);
 
 	if(GRAZEinfo[prey][prey_chrt][habitat] == 0)
@@ -1780,9 +1824,11 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 
 	/* Update the invertebrate eaten values  - the vertebrates have already been handled in Partition_Grazed_Fish. */
 	prey_stock_type = (int) (FunctGroupArray[prey].speciesParams[stockstruct_type_id]);
+    pred_stock_type = (int) (FunctGroupArray[guildcase].speciesParams[stockstruct_type_id]);
 	diff = bm->wcnz - bm->boxes[bm->current_box].nz;
 	relk = bm->current_layer + diff;
 	preystock = 0;
+    stock_id = 0;
 
 	switch (prey_stock_type) {
 	case horiz_only:
@@ -1798,6 +1844,23 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 	default:
 		quit("No such stock structure case (%d) defined. Recode\n", prey_stock_type);
 		break;
+	}
+
+    // Need this for the diet data
+    switch (pred_stock_type) {
+        case horiz_only:
+            stock_id = bm->stock_struct[bm->current_box][guildcase] - 1;
+            break;
+        case vert_only:
+            stock_id = bm->v_stock_struct[relk][guildcase] - 1;
+            break;
+        case mixed_stock:
+            stock_id = (bm->stock_struct[bm->current_box][guildcase] - 1) + (bm->v_stock_struct[relk][guildcase] - 1)
+            * ((int) (FunctGroupArray[guildcase].speciesParams[hstockstruct_id]));
+            break;
+        default:
+            quit("No such stock structure case (%d) defined. Recode\n", pred_stock_type);
+            break;
 	}
 
 	step1 = 0;
@@ -1838,10 +1901,7 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 	bm->calcMnumPerPred[prey][guildcase][current_id] += (GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction);
 	bm->calcTrackedMort[prey][prey_chrt][preystock][ongoingM2_id] += (GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[prey].speciesParams[Mdt_id]);
 	bm->calcTrackedPredMort[prey][prey_chrt][preystock][guildcase][ongoing_id] += (GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[prey].speciesParams[Mdt_id]);
-
-	if (FunctGroupArray[prey].preyEaten[prey_chrt][level_id] > 0) {
-		DIET_check[guildcase][prey][level_id] = 1;
-	}
+	DIET_check[guildcase][cohort][stock_id][prey][ongoing_id] += (GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[prey].speciesParams[Mdt_id]);
 
 	return;
 }

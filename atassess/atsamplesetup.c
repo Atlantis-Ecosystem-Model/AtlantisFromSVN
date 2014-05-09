@@ -257,11 +257,11 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 	for (nsp = 0; nsp < bm->K_num_tot_sp; nsp++) {
 		//if (FunctGroupArray[nsp].isVertebrate == TRUE ) {
 		if (FunctGroupArray[nsp].isVertebrate == TRUE && FunctGroupArray[nsp].speciesParams[flag_id]) {
-			if (!FunctGroupArray[nsp].speciesParams[AgeClassSize_id])
+			if (!FunctGroupArray[nsp].ageClassSize)
 				quit("%s ageclass size set to 0 in biology.prm correct this and restart (set to 1 if group not active)\n", FunctGroupArray[nsp].groupCode);
 
-			if (FunctGroupArray[nsp].speciesParams[AgeClassSize_id] > maxageclass)
-				maxageclass = (int) (FunctGroupArray[nsp].speciesParams[AgeClassSize_id]);
+			if (FunctGroupArray[nsp].ageClassSize > maxageclass)
+				maxageclass = FunctGroupArray[nsp].ageClassSize;
 		}
 	}
 	numageclass = maxageclass * bm->K_num_max_cohort * bm->K_num_max_genetypes;

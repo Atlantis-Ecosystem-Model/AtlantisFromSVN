@@ -667,7 +667,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	 0, spamax,*/age_mat, sp_ddepend_move, day_part, localised_recruit, sn, rn, den, mig_done, spmigrate, bearlive, stage,
 			flagimposecatch, stock_id = -1, spupdatemig, do_debug, recalc_needed, decdis, do_debug2, sp_feed_while_spawn, sp_spawn_now,
 			flagchannel, desired_chrt, nf, flagcontract_sp, qid, ngene, spawn_period, spawn_date, bcohort,
-			temp_sensitive_sp, salt_sensitive_sp;
+			temp_sensitive_sp, salt_sensitive_sp, update_larval_distrib;
 	double ldayt = bm->t / 86400.0;
 	double migtemp = 86400.0 / dt;
 	int maxij = bm->K_num_stocks_per_sp;
@@ -775,7 +775,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	}
 
 	/**
-	//if (do_debug && bm->newmonth && ((sp == bm->which_check) || (sp == bm->move_check))) {
+	if (bm->dayt > 309) {
 		sp = bm->which_check;
 		for (ij = 0; ij < bm->nbox; ij++) {
 			if (bm->boxes[ij].type != BOUNDARY) {
@@ -791,7 +791,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				}
 			}
 		}
-	//}
+	}
 	**/
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -927,7 +927,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						stock_id = (int) (MIGRATION[sp].returnstock[stage][qid]) - 1;
 						if (stock_id < 0) {
 							/* Homogeneously spread across stocks */
-							maxstock = FunctGroupArray[sp].speciesParams[numstock_id];
+							maxstock = FunctGroupArray[sp].numStocks;
 							for (k = 0; k < maxstock; k++) {
 								init_stock_struct_prop[sp][n][k] += (mignum_actual / maxstock);
 							}
@@ -1029,8 +1029,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					sp_amt += totden[sp][n];
 
 					if(do_debug2){
-						 fprintf(llogfp,"%s-%d, stock: %d (of %e), prop_stock: %e\n",
-							 FunctGroupArray[sp].groupCode, n, ij, FunctGroupArray[sp].speciesParams[numstock_id], bm->stock_struct_prop[sp][n][ij]);
+						 fprintf(llogfp,"%s-%d, stock: %d (of %d), prop_stock: %e\n",
+							 FunctGroupArray[sp].groupCode, n, ij, FunctGroupArray[sp].numStocks, bm->stock_struct_prop[sp][n][ij]);
 					}
 				}
 			}
@@ -1239,7 +1239,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						leftden[sp][n] = 1.0;
 					totboxden[n] = 0.0;
 					/* Initialise the stock sums */
-					for (k = 0; k < bm->K_num_stocks_per_sp; k++) {
+					for (k = 0; k < FunctGroupArray[sp].numStocks; k++) {
 						init_stock_struct_prop[sp][n][k] = 0.0;
 					}
 				}
@@ -1248,7 +1248,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					/* Initialise totnumber being distributed */
 					totboxden[n] = 0.0;
 					/* Initialise the stock sums */
-					for (k = 0; k < bm->K_num_stocks_per_sp; k++) {
+					for (k = 0; k < FunctGroupArray[sp].numStocks; k++) {
 						init_stock_struct_prop[sp][n][k] = 0.0;
 					}
 				}
@@ -1578,7 +1578,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				}
 
 				/* Normalise new stock prop */
-				for (k = 0; k < bm->K_num_stocks_per_sp; k++) {
+				for (k = 0; k < FunctGroupArray[sp].numStocks; k++) {
 					init_stock_struct_prop[sp][n][k] /= (totboxden[n] + small_num);
 				}
 
@@ -1647,12 +1647,19 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			 matrix to match adult distribution (for use in Vertebrate_Reproduction()) */
 			for (ngene = 0; ngene < FunctGroupArray[sp].numGeneTypes; ngene++) {
 				totad[ngene] = 1.0;
-				if ((bearlive || sp_enviro_depend || (localised_recruit == at_parent_location)
-						|| (localised_recruit == larval_dispersal)) && (bm->TofY == EMBRYO[sp].StartDay[ngene][expect_id])
-						&& (bm->t / 86400.0 > 0.0)) {
+                
+                update_larval_distrib = 0;
+                if (bearlive || (localised_recruit == at_parent_location) || (localised_recruit == larval_dispersal)) {
+                    update_larval_distrib = 1;
+                }
+                
+				if ((update_larval_distrib || sp_enviro_depend) && (bm->TofY == EMBRYO[sp].StartDay[ngene][expect_id]) && (bm->t / 86400.0 > 0.0)) {
 					totad[ngene] = 0.0;
 					for (ij = 0; ij < bm->nbox; ij++) {
-						bm->recruit_hdistrib[ngene][ij][sp] = 0.0;
+                        
+                        if( update_larval_distrib )
+                            bm->recruit_hdistrib[ngene][ij][sp] = 0.0;
+                        
 						if (bm->boxes[ij].type != BOUNDARY) {
 							for (k = 0; k < bm->boxes[ij].nz; k++) {
 
@@ -1660,28 +1667,38 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								current_enviro = bm->boxes[ij].tr[k][Temp_i];
 								if (temp_sensitive_sp && ((current_enviro < min_spawntemp_sp) || (current_enviro > max_spawntemp_sp)))
 									temp_effect = 0.0;
-								salt_effect = 1.0;
+								
+                                salt_effect = 1.0;
 								current_enviro = bm->boxes[ij].tr[k][Salinity_i];
 								if (salt_sensitive_sp && ((current_enviro < min_spawnsalt_sp) || (current_enviro > max_spawnsalt_sp)))
 									salt_effect = 0.0;
+                                
 								o2_effect = 1.0;
 								current_enviro = bm->boxes[ij].tr[k][Oxygen_i];
 								if (bm->flagO2depend && (current_enviro < min_O2_sp))
 									o2_effect = 0.0;
 
-								for(bcohort = age_mat; bcohort < FunctGroupArray[sp].numCohorts; bcohort++){
-									n = (FunctGroupArray[sp].numGeneTypes * bcohort) + ngene;
-									/* Sum over current distribution of adult age groups */
-									bm->recruit_hdistrib[ngene][ij][sp] += newden[sp][n][k][ij] * temp_effect;
-									totad[ngene] += newden[sp][n][k][ij] * temp_effect * salt_effect * o2_effect;
-
-									/**
-									if(do_debug2 && (sp == bm->which_check)){
-										fprintf(llogfp,"Time: %e, %s box-%d rechdistrib: %e (newden-%d in %d-%d: %e, temp_effect: %e)\n",
-											bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->recruit_hdistrib[ngene][ij][sp], n, ij, k, newden[sp][n][k][ij], temp_effect);
-									}
-									**/
-								}
+                                if( update_larval_distrib ) {
+                                    for(bcohort = age_mat; bcohort < FunctGroupArray[sp].numCohorts; bcohort++){
+                                        n = (FunctGroupArray[sp].numGeneTypes * bcohort) + ngene;
+									
+                                        /* Sum over current distribution of adult age groups */
+                                        bm->recruit_hdistrib[ngene][ij][sp] += newden[sp][n][k][ij] * temp_effect * salt_effect * o2_effect;
+                                        totad[ngene] += newden[sp][n][k][ij] * temp_effect * salt_effect * o2_effect;
+                                    }
+								} else {
+                                    bm->recruit_hdistrib[ngene][ij][sp] =  bm->recruit_hdistrib_orig[ngene][ij][sp] * temp_effect * salt_effect * o2_effect;
+                                    totad[ngene] += bm->recruit_hdistrib_orig[ngene][ij][sp] * temp_effect * salt_effect * o2_effect;
+                                }
+                                
+                                /**
+                                if(sp == bm->which_check){
+                                    fprintf(llogfp,"Time: %e, %s box-%d rechdistrib: %e (orig: %e, temp_effect: %e, salt_effect: %e, o2_effect: %e)\n",
+                                            bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->recruit_hdistrib[ngene][ij][sp],
+                                            bm->recruit_hdistrib_orig[ngene][ij][sp], temp_effect, salt_effect, o2_effect);
+                                }
+                                **/
+                                
 							}
 						}
 					}
@@ -1694,7 +1711,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 			/* Initialise the sum */
 			for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
-				for (k = 0; k < bm->K_num_stocks_per_sp; k++) {
+				for (k = 0; k < FunctGroupArray[sp].numStocks; k++) {
 					init_stock_struct_prop[sp][n][k] = 0.0;
 				}
 			}

@@ -1074,7 +1074,6 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case max_spawn_temp_id:
 				case min_spawn_salt_id:
 				case max_spawn_salt_id:
-				case AgeClassSize_id:
 				case bleach_periodA_id:
 				case bleach_periodB_id:
 				case mBleach_id:
@@ -1983,6 +1982,14 @@ int Check_RBC_Species_Param(MSEBoxModel *bm, char *fileName, int index, int para
 			}
 		}
 		break;
+        case SP_IMPACTED:
+            for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+                if (FunctGroupArray[guild].isImpacted == TRUE) {
+                    if (guildCheck[guild] == FALSE)
+                        Print_RBC_Species_Param_Error(bm, fileName, paramID, guild);
+                }
+            }
+            break;
 	default:
 		quit("Check_RBC_Species_Param - paramType %d not found\n", RBCSpeciesParamStructArray[index].paramType);
 		break;
@@ -2017,9 +2024,15 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 	regex_t regBuffer;
 	int *guildCheck = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, FALSE);
 
+    
+    //printf("Doing %s\n", comment);
+    
 	/* Get the index of this paramID in the speciesParamStructArray structure - done this way so the
 	 * values in speciesParamStructArray don't have to be in any particular order
 	 */
+    
+    
+    
 	index = Util_XML_Get_Param_Index(RBCSpeciesParamStructArray, num_rbc_species_params_id, paramID);
 
 	at_compileRegExpression(&regBuffer, RBCSpeciesParamStructArray[index].regEx);
@@ -2054,7 +2067,7 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
 
-				printf("varStr = %s\n",varStr);
+				//printf("varStr = %s\n",varStr);
 				/* Get the speciesName. */
 				switch (paramID) {
 				case DiscType_id:
@@ -2095,6 +2108,8 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
                 case BallParkF_id:
                 case BallParkYr_id:
                 case NumChangeLambda_id:
+                case num_enviro_obs_id:
+                case num_growth_morphs_id:
 				case Regime_shift_assess_id:
 				case RecDevBack_id:
 				case Hsteep_id:
@@ -2118,6 +2133,7 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case RecDevMaxYr_id:
 				case RecDevFlag_id:
 				case AutoCorRecDev_id:
+                case AssessStart_id:
 					speciesStr = varStr + strlen(RBCParamStrings[paramID]);
 					break;
 				default:
@@ -2125,7 +2141,7 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 					break;
 				}
 
-				printf("speciesStr = %s\n", speciesStr);
+				//printf("speciesStr = %s\n", speciesStr);
 				/* Get the groupCode */
 				guild = Util_Get_FG_Index(bm, speciesStr);
 				if (guild != -1) {

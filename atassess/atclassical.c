@@ -111,6 +111,10 @@ void Classical_Assessment(MSEBoxModel *bm, FILE *ofp) {
 			case CAB_mimic: /* Assessment mimic - as time saver, uses perfect knowledge with error */
 				Assessment_mimic(bm, sp, assess_flag_sp, assess_bootstrap_sp, mort_sp, top_pcnt, bot_pcnt, ofp);
 				break;
+            case SS3_model: /* True SS3 assessment - called through tiered assessment code for now */
+                if (!bm->useRBCTiers)
+                    quit("You must use useRBCTiers = 1 to access this SS3 assessment option for now\n");
+                break;
 			default:
 				quit("No such assess_flag defined (i.e. value must be between %d and %d at present)\n", no_assess, CAB_mimic);
 				break;
@@ -726,12 +730,13 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 	double mQ = FunctGroupArray[sp].cohortSpeciesParams[0][mQ_id];
 	double KSPA_sp = FunctGroupArray[sp].speciesParams[KSPA_id];
 	double FSP_sp = FunctGroupArray[sp].speciesParams[FSP_id];
+    double dsp_ageClassSize = FunctGroupArray[sp].ageClassSize;
 	int nc_fishery = 0; // dummy variable that needs to be read into Sort_Length_Weight, but never used as don't use the flag value that needs it
 	int va50 = (int) (FunctGroupArray[sp].speciesParams[Age50pcntV_id]);
 	int va95 = (int) (FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
-	int nageclass = (int) (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes * FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+	int nageclass = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes * FunctGroupArray[sp].ageClassSize;
 	int nagemat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
-	int sp_AgeClassSize = (int) (FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+	int sp_AgeClassSize = FunctGroupArray[sp].ageClassSize;
 	int cmaxsize = bm->K_num_size - 1;
 
 	//double step2 = 0;
@@ -994,15 +999,15 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 	/* Calculate virgin biomass estimate */
 	tempF = calcM;
 	for (na = 0; na < nageclass; na++) {
-		nc = (int) (floor(na / FunctGroupArray[sp].speciesParams[AgeClassSize_id]));
-		num_nyr[na][est1_id] = initVERTinfo[sp][nc][DEN_id] / FunctGroupArray[sp].speciesParams[AgeClassSize_id];
+		nc = (int) (floor(na / dsp_ageClassSize));
+		num_nyr[na][est1_id] = initVERTinfo[sp][nc][DEN_id] / dsp_ageClassSize;
 	}
 	for (nyr = 0; nyr < bm->assessnyr; nyr++) {
 		spawn_biom1 = 0;
 		for (na = nageclass - 1; na > 0; na--) {
 			V = 1.0 / (1.0 + exp(-log(19) * ((na - va50) / (va95 - va50 + small_num))));
 			num_nyr[na][est1_id] = num_nyr[na - 1][est1_id] * exp(-M); // Unfished case
-			nc = (int) (floor(na / FunctGroupArray[sp].speciesParams[AgeClassSize_id]));
+			nc = (int) (floor(na / dsp_ageClassSize));
 			weight = initVERTinfo[sp][nc][SN_id] + initVERTinfo[sp][nc][RN_id];
 			if (na > nagemat - 1) {
 				spawn_biom1 += num_nyr[na][est1_id] * weight;
@@ -1013,7 +1018,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 	}
 	calcB1 = 0;
 	for (na = 0; na < nageclass; na++) {
-		nc = (int) (floor(na / FunctGroupArray[sp].speciesParams[AgeClassSize_id]));
+		nc = (int) (floor(na / dsp_ageClassSize));
 		weight = initVERTinfo[sp][nc][SN_id] + initVERTinfo[sp][nc][RN_id];
 		calcB1 += num_nyr[na][est1_id] * weight;
 	}
@@ -1032,9 +1037,9 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 		/* Run model forward to see what biomass is reached with current F and M values and then scale F until
 		 end up with desired Fref points */
 		for (na = 0; na < nageclass; na++) {
-			nc = (int) (floor(na / FunctGroupArray[sp].speciesParams[AgeClassSize_id]));
-			num_nyr[na][est1_id] = initVERTinfo[sp][nc][DEN_id] / FunctGroupArray[sp].speciesParams[AgeClassSize_id];
-			num_nyr[na][est2_id] = initVERTinfo[sp][nc][DEN_id] / FunctGroupArray[sp].speciesParams[AgeClassSize_id];
+			nc = (int) (floor(na / dsp_ageClassSize));
+			num_nyr[na][est1_id] = initVERTinfo[sp][nc][DEN_id] / dsp_ageClassSize;
+			num_nyr[na][est2_id] = initVERTinfo[sp][nc][DEN_id] / dsp_ageClassSize;
 		}
 		for (nyr = 0; nyr < bm->assessnyr; nyr++) {
 			spawn_biom1 = 0;
@@ -1045,7 +1050,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 				V = 1.0 / (1.0 + exp(-log(19) * ((na - va50) / (va95 - va50 + small_num))));
 				num_nyr[na][est1_id] = num_nyr[na - 1][est1_id] * exp(-M - V * tempF);
 				num_nyr[na][est2_id] = num_nyr[na - 1][est2_id] * exp(-M - V * tempF2);
-				nc = (int) (floor(na / FunctGroupArray[sp].speciesParams[AgeClassSize_id]));
+				nc = (int) (floor(na / dsp_ageClassSize));
 				sp_SN = initVERTinfo[sp][nc][SN_id];
 				sp_RN = initVERTinfo[sp][nc][RN_id];
 				weight = sp_SN + sp_RN;
@@ -1065,7 +1070,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 		calcB1 = 0;
 		calcB2 = 0;
 		for (na = 0; na < nageclass; na++) {
-			nc = (int) (floor(na / FunctGroupArray[sp].speciesParams[AgeClassSize_id]));
+			nc = (int) (floor(na / dsp_ageClassSize));
 			weight = initVERTinfo[sp][nc][SN_id] + initVERTinfo[sp][nc][RN_id];
 			calcB1 += num_nyr[na][est1_id] * weight;
 			calcB2 += num_nyr[na][est2_id] * weight;
@@ -1231,37 +1236,38 @@ void Calc_Percentile(double *EstToSort, double *SortedResults, int *SortRank, in
  * \brief Pseudo assessent for use when not using full assessment survey code, but still want harvest rules in dynamic effort model
  */
 void Assess_Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp) {
-	int na, nc, nyr, not_done, nf, ij, ny, reset_yes, nreset1, nreset2, do_debug, va50, va95, nageclass, nagemat, nid, counter, tier, update_date,
-			sp_AgeClassSize;
+	int na, nc, nyr, not_done, nf, ij, ny, reset_yes, nreset1, nreset2, do_debug, nid, counter;
 	double tempF, spawn_biom2, weight, V, M, num_rec2, calcZ, calcF, spawn_biom1, num_rec1, calcB2, Fcurr, BrefA, reldiff, ratiodiff, diff, natDead_N, sp_SN,
-			sp_RN, calcB1, currentcatch, currenteffort, this_CPUE, current_slope, start_N, calcM, tbiom1, catch_N, Balpha, Bbeta, KWSR_sp, KWRR_sp, temp,
-			mort_scale, KSPA_sp, FSP_sp, tempF2, BrefC, tbiom2, prevF, prevF2, prevR, prevR2, avgF;
+			sp_RN, calcB1, currentcatch, currenteffort, this_CPUE, current_slope, start_N, calcM, tbiom1, catch_N, temp,
+			mort_scale, tempF2, BrefC, tbiom2, prevF, prevF2, prevR, prevR2, avgF;
 
-	if (bm->debug && (bm->debug == debug_assess))
+	/* Parameters */
+	int tier = (int) (FunctGroupArray[sp].speciesParams[tier_id]);
+	double Balpha = FunctGroupArray[sp].speciesParams[BHalpha_id];
+	double Bbeta = FunctGroupArray[sp].speciesParams[BHbeta_id];
+	double KWSR_sp = FunctGroupArray[sp].speciesParams[KWSR_id];
+	double KWRR_sp = FunctGroupArray[sp].speciesParams[KWRR_id];
+	double KSPA_sp = FunctGroupArray[sp].speciesParams[KSPA_id];
+	double FSP_sp = FunctGroupArray[sp].speciesParams[FSP_id];
+    double dsp_AgeClassSize = (double)(FunctGroupArray[sp].ageClassSize);
+	int va50 = (int) (FunctGroupArray[sp].speciesParams[Age50pcntV_id]);
+	int va95 = (int) (FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
+	int nageclass = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes * FunctGroupArray[sp].ageClassSize;
+	int nagemat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
+	int sp_AgeClassSize = FunctGroupArray[sp].ageClassSize;
+	int update_date = (int) (FunctGroupArray[sp].speciesParams[calcupdate_date_id]);
+
+	nagemat *= sp_AgeClassSize;
+
+    if (bm->debug && (bm->debug == debug_assess))
 		do_debug = 1;
 	else
 		do_debug = 0;
-
+    
 	nid = sp;
-
+    
 	printf("Assessing %s\n", FunctGroupArray[sp].groupCode);
-
-	/* Parameters */
-	tier = (int) (FunctGroupArray[nid].speciesParams[tier_id]);
-	Balpha = FunctGroupArray[sp].speciesParams[BHalpha_id];
-	Bbeta = FunctGroupArray[sp].speciesParams[BHbeta_id];
-	KWSR_sp = FunctGroupArray[sp].speciesParams[KWSR_id];
-	KWRR_sp = FunctGroupArray[sp].speciesParams[KWRR_id];
-	KSPA_sp = FunctGroupArray[sp].speciesParams[KSPA_id];
-	FSP_sp = FunctGroupArray[sp].speciesParams[FSP_id];
-	va50 = (int) (FunctGroupArray[sp].speciesParams[Age50pcntV_id]);
-	va95 = (int) (FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
-	nageclass = (int) (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes * FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
-	nagemat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
-	sp_AgeClassSize = (int) (FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
-	update_date = (int) (FunctGroupArray[sp].speciesParams[calcupdate_date_id]);
-
-	nagemat *= sp_AgeClassSize;
+    
 
 	/* Biomass - in wet weight */
 	bm->NAssess[sp][est_med_stock_id] = bm->totfishpop[sp] * bm->X_CN * mg_2_tonne;
@@ -1364,13 +1370,13 @@ void Assess_Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp) {
 		while (not_done) {
 			/* Run model forward to see what biomass is reached with current F and M values */
 			for (na = 0; na < nageclass; na++) {
-				nc = (int) (floor(na / FunctGroupArray[sp].speciesParams[AgeClassSize_id]));
-				num_nyr[na][est1_id] = initVERTinfo[sp][nc][DEN_id] / FunctGroupArray[sp].speciesParams[AgeClassSize_id];
-				num_nyr[na][est2_id] = initVERTinfo[sp][nc][DEN_id] / FunctGroupArray[sp].speciesParams[AgeClassSize_id];
+				nc = (int) (floor(na / dsp_AgeClassSize));
+				num_nyr[na][est1_id] = initVERTinfo[sp][nc][DEN_id] / dsp_AgeClassSize;
+				num_nyr[na][est2_id] = initVERTinfo[sp][nc][DEN_id] / dsp_AgeClassSize;
 
 				if (do_debug) {
-					fprintf(ofp, "Time: %e %s-%d (nc: %d, nageclass: %e) initDEN: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, na, nc,
-							FunctGroupArray[sp].speciesParams[AgeClassSize_id], num_nyr[na][est2_id]);
+					fprintf(ofp, "Time: %e %s-%d (nc: %d, nageclass: %d) initDEN: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, na, nc,
+							FunctGroupArray[sp].ageClassSize, num_nyr[na][est2_id]);
 				}
 
 			}
@@ -1383,7 +1389,7 @@ void Assess_Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp) {
 					V = 1.0 / (1.0 + exp(-log(19) * ((na - va50) / (va95 - va50 + small_num))));
 					num_nyr[na][est1_id] = num_nyr[na - 1][est2_id] * exp(-M - V * tempF); // Fished case
 					num_nyr[na][est2_id] = num_nyr[na - 1][est2_id] * exp(-M - V * tempF2); // Fished case
-					nc = (int) (floor(na / FunctGroupArray[sp].speciesParams[AgeClassSize_id]));
+					nc = (int) (floor(na / dsp_AgeClassSize));
 					sp_SN = initVERTinfo[sp][nc][SN_id];
 					sp_RN = initVERTinfo[sp][nc][RN_id];
 					weight = sp_SN + sp_RN;
@@ -1416,7 +1422,7 @@ void Assess_Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp) {
 			calcB1 = 0;
 			calcB2 = 0;
 			for (na = 0; na < nageclass; na++) {
-				nc = (int) (floor(na / FunctGroupArray[sp].speciesParams[AgeClassSize_id]));
+				nc = (int) (floor(na / dsp_AgeClassSize));
 				weight = initVERTinfo[sp][nc][SN_id] + initVERTinfo[sp][nc][RN_id];
 				calcB1 += num_nyr[na][est1_id] * weight;
 				calcB2 += num_nyr[na][est2_id] * weight;

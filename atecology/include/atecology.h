@@ -191,7 +191,7 @@ extern double wcLayerThick, smLayerThick; /* depth of wc and sm layer */
 //extern int RefDetIndex;
 //extern int CarrionIndex;
 
-extern int ***DIET_check;
+extern double *****DIET_check;
 
 /*
  *
@@ -218,7 +218,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double SN, double RN, double NUMS, double propSediment, double propWater);
 void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****currentden, int enviro_depend, int day_part, int cohort, FILE *llogfp);
 
-double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohot);
+double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValues *boxLayerInfo);
 
 /* Vertebrate prototypes */
 void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp);

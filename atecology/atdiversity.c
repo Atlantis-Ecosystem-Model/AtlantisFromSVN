@@ -146,8 +146,8 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
 int Do_Inheritance(MSEBoxModel *bm, int species, int ngene, int basecohort, int cohort, FILE *llogfp) {
 	int ntrait, i;
 	int recieving_gene = 0, closest_match = 0, ng = 0;
-	int age_classes = (int) (FunctGroupArray[species].speciesParams[AgeClassSize_id]);
-	double num_age_classes = FunctGroupArray[species].speciesParams[AgeClassSize_id];
+	int age_classes = FunctGroupArray[species].ageClassSize;
+	double num_age_classes = (double)(FunctGroupArray[species].ageClassSize);
 	double mean_param_val = 0.0;
 	double std_dev_param = 0.0;
 	double larval_param_val, larval_std_dev, stdev_map, test_val, closest_val, evol_scalar;
@@ -226,7 +226,7 @@ void Do_Phenotyic_Expression(MSEBoxModel *bm, int species, FILE *llogfp) {
 	double max_prop_shift = FunctGroupArray[species].speciesParams[max_prop_shift_id];
 	int cohort, ngene, basecohort, ng;
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
-	int i = (int) (FunctGroupArray[species].speciesParams[AgeClassSize_id]) - 1;
+	int i = FunctGroupArray[species].ageClassSize - 1;
 	if (i < 0)
 		i = 0;
 
@@ -362,7 +362,7 @@ void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp) {
 	double *numbers_already_present;
 
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
-	int i = (int) (FunctGroupArray[species].speciesParams[AgeClassSize_id]) - 1;
+	int i = FunctGroupArray[species].ageClassSize - 1;
 	if (i < 0)
 		i = 0;
 

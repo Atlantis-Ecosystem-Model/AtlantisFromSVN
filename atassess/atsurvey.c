@@ -636,7 +636,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 							lngth = Get_Length(wgt, sp);
 							Sort_Length_Weight(bm, 0, 1, sizestocknums_id, z, sp, fishery_id, lngth, 1, wgt, cmaxsize, sample_id, &ltc, ofp);
 							//TODO Check with beth about changing to a round instead of a floor.
-							cage = (int)(round((chrt + drandom(0.0, 1.0)) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
+							cage = (int)(round((chrt + drandom(0.0, 1.0)) * FunctGroupArray[sp].ageClassSize + 0.5));
 
 							Length_Age_Key(bm, z, sp, cmaxsize, lngth, cage, cmaxage, 1, sample_id);
 
@@ -1160,7 +1160,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 			for (z = 0; z < bm->nfzones; z++)
 				checkedz[z] = 0;
 
-			sp_AgeClassSize = (int) (FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+			sp_AgeClassSize = (int) (FunctGroupArray[sp].ageClassSize);
 			for (bb = 0; bb < bm->nsbox; bb++) {
 				b = bm->nsboxes[bb];
 				z = bm->boxes[b].zone - 1;
@@ -1250,7 +1250,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 							/* Assume animal uniformly distributed in age class - may not be right! */
 
 							//TODO Check with beth about changing to a round instead of a floor.
-							cage = (int) (round((chrt +  drandom(0.0, 1.0)) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
+							cage = (int) (round((chrt +  drandom(0.0, 1.0)) * FunctGroupArray[sp].ageClassSize + 0.5));
 
 							Length_Age_Key(bm, z, sp, cmaxsize, lngth, cage, cmaxage, 1, sample_id);
 							/* Get estimate of catchability */
@@ -1383,7 +1383,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 
 						/* Get data */
 						/* Note: Using year classes so use agemat * age classsize */
-						matage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+						matage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].ageClassSize);
 						if (matage > bm->maxage)
 							matage = bm->maxage;
 						if (matage > FunctGroupArray[sp].numCohorts)

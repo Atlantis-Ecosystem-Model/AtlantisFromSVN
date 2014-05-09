@@ -228,7 +228,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	double spTotCumCatch, co_sp_TotCumCatch, co_sp2_TotCumCatch;
 	int year = ceil(bm->dayt / 365);
 
-	if (verbose)
+	//if (verbose)
 		printf("Making management decisions\n");
 
 	Check_F_Harvest_Control_Rule(bm, llogfp);
@@ -236,7 +236,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* If doing pseudo assessments go do them now */
 	do_assess = 1;
-	if (bm->pseudo_assess) {
+	if (bm->pseudo_assess || bm->useRBCTiers) {
 		do_assess = 1;
 	} else if (!bm->do_assessing) {
 		do_assess = 0;

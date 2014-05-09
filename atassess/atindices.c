@@ -317,7 +317,7 @@ void Calc_Size_Mature_And_Condn(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 	for (indx = 0; indx < bm->K_num_tot_sp; indx++) {
 		if (FunctGroupArray[indx].isVertebrate == TRUE) {
 			/* Note: Using year classes so use agemat * age classsize */
-			j = (int) (FunctGroupArray[indx].speciesParams[age_mat_id] * FunctGroupArray[indx].speciesParams[AgeClassSize_id]);
+			j = (int) (FunctGroupArray[indx].speciesParams[age_mat_id] * FunctGroupArray[indx].ageClassSize);
 			if (j > bm->maxage)
 				j = bm->maxage;
 			step1 = 0.0;
@@ -987,7 +987,7 @@ void Calc_Reprod_Success(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 				} else {
 					step1 = 0.0;
 					/* Note: Using year classes so use agemat * age classsize */
-					matage = (int) floor(ROUNDGUARD + (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].speciesParams[AgeClassSize_id]));
+					matage = (int) floor(ROUNDGUARD + (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].ageClassSize));
 					if (matage > bm->maxage)
 						matage = bm->maxage;
 					for (jj = 0; jj < matage; jj++) {
@@ -1008,7 +1008,7 @@ void Calc_Reprod_Success(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 				step3 = step2;
 			} else {
 				step2 = 0.0;
-				chrt = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].speciesParams[AgeClassSize_id] - 1);
+				chrt = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].ageClassSize - 1);
 				if (chrt > bm->maxage)
 					chrt = bm->maxage;
 				for (k = 0; k < bm->K_num_size; k++) {

@@ -180,6 +180,7 @@ PhysioChemStruct *PhysioChemArray;
 
 
 extern char *cohortStrings[];
+extern char *sexStrings[];
 
 void Free_Functional_Group_Memory(MSEBoxModel *bm);
 void Free_Fishery_Def_Memory(MSEBoxModel *bm);
