@@ -382,16 +382,17 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 	if(FunctGroupArray[preyGuildID].isVertebrate == TRUE)
 		max_hab = wc_id;
 
+	/* for invertebrates and detritus need to include availability term */
+	prey_active = FunctGroupArray[preyGuildID].speciesParams[flag_id];
+
+	/* Ignore these - this is handled separately*/
+	if (FunctGroupArray[preyGuildID].groupType == LAB_DET || FunctGroupArray[preyGuildID].groupType == REF_DET
+			|| FunctGroupArray[preyGuildID].groupType == CARRION)
+		prey_active = 1;
+
 	/* Piggy back on the habitat loops for the seagrass cohorts */
 	for (habitat = wc_id; habitat <= max_hab; habitat++) {
 
-		/* for invertebrates and detritus need to include availability term */
-		prey_active = FunctGroupArray[preyGuildID].speciesParams[flag_id];
-
-		/* Ignore these - this is handled separately*/
-		if (FunctGroupArray[preyGuildID].groupType == LAB_DET || FunctGroupArray[preyGuildID].groupType == REF_DET
-				|| FunctGroupArray[preyGuildID].groupType == CARRION)
-			prey_active = 1;
 
 		/* Get the prey availability for the pre calculated array */
 		prey_avail = Get_Gape_Lim_Prey(bm, llogfp, predatorGuildID, cohort, chrtstage, preyGuildID, prey_chrt, habitat, spPREYinfo);
@@ -568,8 +569,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		}
 	}
 
-
-
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		preyID = i;
 		for (kij = 0; kij < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; kij++) {
@@ -616,8 +615,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	if(FunctGroupArray[sp_id].isCultured) {
 		Get_Aquacult_Feed(bm, llogfp, sp_id, sp_Biomass, flagcase, KL_sp, &living_prey, &living_prey_sq, &denom_step);
 	}
-
-
+	
 	if(zero_out){
 		FunctGroupArray[sp_id].CLEAR[cohort] = 0.0;
 		FunctGroupArray[sp_id].GrazeLive[cohort] = 0.0;

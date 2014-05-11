@@ -263,6 +263,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumSpawns", &FunctGroupArray[groupIndex].numSpawns);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumAgeClassSize", &FunctGroupArray[groupIndex].ageClassSize);
 
+			FunctGroupArray[groupIndex].numCohortsXnumGenes = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
+
 			if(FunctGroupArray[groupIndex].numCohorts < 1)
 				quit("%s has less than one cohort - which is not possible, please set to 1 or more (in the groups.csv file)\n", FunctGroupArray[groupIndex].groupCode);
 			if(FunctGroupArray[groupIndex].numGeneTypes < 1)
