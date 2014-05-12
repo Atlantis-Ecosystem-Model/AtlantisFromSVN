@@ -4014,6 +4014,7 @@ typedef struct {
 	int quota_trading; /**< Whether quota trading in effect in the economic model */
 	int K_num_markets; /**< Number of markets in the model */
 	int hist_only; /**< Flag indicating whether historic spatial effort used or whether dynamically updated */
+    int rescale_post_burnin;  /**< Flag indicating whether to rescale effort, catch, quota after the end of the burn-in period so can do rapid depletion experiment */
 	double hist_only_timeout; /**< Day of run when the hist_only flag times out (so can have forced and dynamic periods) */
 	double DVstart; /**< Day of run when management using deemed values starts */
 	double TaxStart; /**< Day of run when management using taxes starts */
@@ -4085,6 +4086,10 @@ typedef struct {
 	int ***EffortTrades; /**< Record of number of effort trades per month at a fishery level */
 
 	double *****ECONexprice; /**< Region specific prices */
+    
+    double *EffortReScale;  /**< Arrays for rescaling effort if doing depletion experiment after light depletion burn-in */
+    double *CatchReScale;  /**< Arrays for rescaling catch if doing depletion experiment after light depletion burn-in */
+
 
 	int GDP_id; /**< GDP entry id */
 	int FuelCost_id; /**< Fuel cost entry id */

@@ -12,6 +12,8 @@ static void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, double ma
 static void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bounded, double totexpect_return, double max_month_effort, int do_debug,
 		FILE *llogfp);
 static void Calculate_Box_Allocation(MSEBoxModel *bm, int nf, int ns, int do_debug, FILE *llogfp);
+static void Do_EconArray_Rescaling(MSEBoxModel *bm);
+
 /**
  * \brief Annual effort schedule
  *
@@ -132,6 +134,10 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 		fprintf(llogfp, "Time: %e hist_only timed out, dynamic effort allocation from now\n", bm->dayt);
+        if(bm->rescale_post_burnin) {
+            Do_EconArray_Rescaling(bm);
+        }
+            
 	}
 
 	/* Updated expectations - only for those using economically based effort model */
@@ -197,10 +203,10 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 					for (month = 0; month < 12; month++) {
 						bm->EffortSchedule[nf][ns][month][expect_id] = bm->EffortSchedule[nf][ns][month][hist_id];
 
-						//if (do_debug) {
+						if (do_debug) {
 							fprintf(llogfp, "Time: %e, %s-%d mth: %d, effort schedule: %e\n", bm->dayt, FisheryArray[nf].fisheryCode, ns, month,
 									bm->EffortSchedule[nf][ns][month][hist_id]);
-						//}
+						}
 					}
 					/** Using stochastic effort allocation **/
 				} else if (bm->stochastic_effort) {
@@ -1012,4 +1018,41 @@ void Calculate_Box_Allocation(MSEBoxModel *bm, int nf, int ns, int do_debug, FIL
 	/* Calculate total scheduled effort and expected catch */
 	bm->SUBFLEET_ECONprms[nf][ns][totPlanEffort_id] = expectedEffort;
 	bm->SUBFLEET_ECONprms[nf][ns][totPlanCatch_id] = expectedCatch;
+}
+
+/**************************************************************************************************************************
+*
+* \brief  Rescale initial conditions at the end of the historical period
+*
+*  This is so can go form light burn-in exploitation to high depletion rates for depletion experiements
+*
+***********/
+void Do_EconArray_Rescaling(MSEBoxModel *bm) {
+    int nf, ns, month, sp;
+
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+        for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+            for (month = 0; month < 12; month++) {
+                bm->EffortSchedule[nf][ns][month][hist_id] *= bm->EffortReScale[nf];
+                bm->EffortSchedule[nf][ns][month][expect_id] *= bm->EffortReScale[nf];
+                for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                    bm->BlackBook[nf][ns][sp][month][hist_id] *= bm->CatchReScale[sp];
+                    bm->BlackBook[nf][ns][sp][month][expect_id] *= bm->CatchReScale[sp];
+                }
+            }
+            for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                bm->QuotaAlloc[nf][ns][sp][permolease_id] += bm->CatchReScale[sp];
+                bm->QuotaAlloc[nf][ns][sp][templease_id] += bm->CatchReScale[sp];
+                bm->QuotaAlloc[nf][ns][sp][owned_id] += bm->CatchReScale[sp];
+            }
+        }
+    }
+    
+    // Clean up
+    if(bm->EffortReScale)
+        free1d(bm->EffortReScale);
+    if(bm->CatchReScale)
+        free1d(bm->CatchReScale);
+    
+    return;
 }

@@ -664,15 +664,15 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 					for (habitat = wc_id; habitat <= max_hab; habitat++) {
 						spGRAZEinfo[i][kij][habitat] = EATINGinfo[i][kij][habitat] * CLEAR * pHscalar;
 
-                        /*
-                        if((bm->which_check == sp_id ) && (cohort == 4)) {
+                        /**
+                        if((bm->which_check == sp_id ) && (bm->checkbox == bm->current_box)) {
 							fprintf(llogfp,"Time %e box%d-%d it_count: %d, %s-%d eating %s hab: %d, spGRAZEinfo: %e, EATINGinfo: %e CLEAR: %Lf pHscalar: %Lf ",
 									bm->dayt, bm->current_box, bm->current_layer, it_count, FunctGroupArray[sp_id].groupCode, cohort, FunctGroupArray[i].groupCode, habitat, spGRAZEinfo[i][kij][habitat], EATINGinfo[i][kij][habitat], CLEAR, pHscalar);
 							fprintf(llogfp,"CLEAR: %Lf, step1: %Lf, living_prey: %Lf, E1_sp: %e, plant_prey: %Lf, E2_sp: %e, labdet: %Lf, EDL_sp: %e, refdet: %Lf EDR_sp: %e, C_sp: %e, mum_sp: %e, sp: %e,\n",
 									CLEAR, step1, living_prey, E1_sp, plant_prey, E2_sp, labdet, EDL_sp, refdet, EDR_sp, C_sp, mum_sp, sp);
 
 						}
-                        */
+                        **/
 
 					}
 					spCATCHGRAZEinfo[i][kij] = CATCHEATINGinfo[i][kij] * CLEAR * pHscalar;

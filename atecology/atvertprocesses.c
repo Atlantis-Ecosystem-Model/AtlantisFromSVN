@@ -548,7 +548,7 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 
 					/**
 					//if((guildcase == bm->which_check) && (bm->checkbox == bm->current_box)) {
-					if((guildcase == bm->which_check) || (prey == bm->which_check)) {
+					//if((guildcase == bm->which_check) || (prey == bm->which_check)) {
 						fprintf(llogfp,
 								"pred: %s, availfish: %.20e, chrtstage: %d, prey: %s, preychrt: %d, bm->cell_vol: %e, preySN: %.20e, preyRN: %.20e, preyDEN: %.20e, preyBiom: %.20e\n",
 								FunctGroupArray[guildcase].groupCode, fish_available, chrtstage, FunctGroupArray[prey].groupCode,

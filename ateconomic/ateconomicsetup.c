@@ -863,8 +863,14 @@ void Economic_Free(MSEBoxModel *bm) {
 	free2d(quota_left);
 	free2d(totland);
 	free1d(quota_check);
-
+    
 	printf("Freeing economics arrays\n");
+    // Clean up if haven't already
+    if(bm->EffortReScale)
+        free1d(bm->EffortReScale);
+    if(bm->CatchReScale)
+        free1d(bm->CatchReScale);
+    
 	free5d(bm->BlackBook);
 	free4d(bm->BoxAlloc);
 	free3d(bm->ECON_INDprms);
@@ -937,6 +943,9 @@ void Pre_Load_Array_Alloc(MSEBoxModel *bm) {
 	bm->EffortTrades = Util_Alloc_Init_3D_Int(bm->K_num_fisheries, 12, 2, 0);
 	friendship_netwk = Util_Alloc_Init_4D_Double(bm->K_max_num_subfleet, bm->K_max_num_subfleet, bm->K_num_fisheries, bm->K_num_fisheries, 1.0);
 	prop_tow_time = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_max_num_subfleet, bm->K_num_fisheries, 1.0);
+    
+    bm->EffortReScale = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
+    bm->CatchReScale = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
 }
 
 /**
