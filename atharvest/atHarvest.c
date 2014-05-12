@@ -502,7 +502,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 			flagimposecatch = 0;
 
 		if (flagimposecatch || depend_dis)
-			boxkey_id = BoxKeyMap[bm->current_box][catchkey_id];
+			boxkey_id = bm->BoxKeyMap[bm->current_box][catchkey_id];
 		else
 			boxkey_id = 0;
 

@@ -183,7 +183,6 @@ void Harvest_Free(MSEBoxModel *bm) {
 	free4d(Qchange);
 	free4d(mFCchange);
 	free4d(DISCRDchange);
-	i_free2d(BoxKeyMap);
 
 	Harvest_Free_Time_Series(tsCatch, ntsCatch);
 	i_free1d(tscatchid);
@@ -423,7 +422,6 @@ void Allocate_Harvest_Memory(MSEBoxModel *bm) {
 	tscatchid = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	tsdiscardid = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 
-	BoxKeyMap = (int **) i_alloc2d(2, bm->nbox);
 }
 
 /**

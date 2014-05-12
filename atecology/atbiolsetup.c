@@ -906,6 +906,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
+    /* See if multiple recruitment time series are called */
+    Load_Imposed_Recruits(bm, llogfp);
+    
 	/* Identify recruitment environmental forcing time series ids for each vertebrate group */
 	if (bm->flagtsforcerecruit) {
         
@@ -1937,6 +1940,9 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free4d(recVERTpopratio);
 	free2d(roc);
 	free3d(shiftVERT);
+    
+    i_free1d(tsRecruitsid);
+
 
 	if (verbose > 0)
 		printf("freeing salt and pH change arrays\n");
@@ -2225,9 +2231,10 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp) {
 	maxMortChange = 1;
 	numMortChanges = Util_Alloc_Init_3D_Int(bm->nbox, 2, bm->K_num_tot_sp, 0);
 	LinearMortChange = Util_Alloc_Init_5D_Double(3, maxMortChange, bm->nbox, 2, bm->K_num_tot_sp, 0);
+    
+    tsRecruitsid = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 
 	Ecology_Setup_Evolution(bm, llogfp);
-
 }
 
 /**

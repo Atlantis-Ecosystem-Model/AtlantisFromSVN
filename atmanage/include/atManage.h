@@ -57,7 +57,7 @@
 Modelling variables for control of processes within the model
 */
 extern int need_discard;
-extern int /***catchind, */*flagdropeffort, **BoxKeyMap, *MPAKeyMap, *checkedbox;
+extern int /***catchind, */*flagdropeffort, *MPAKeyMap, *checkedbox;
 
 
 /* External parameters */

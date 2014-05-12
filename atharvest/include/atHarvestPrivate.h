@@ -32,7 +32,6 @@ double **CatchSum;
 double **OldCatchSum;
 int *checkedBox;
 double ***TotCumCatch;
-int **BoxKeyMap;
 
 int **FisherySpeciesCatchFlags; /* Array to hold a flag for each fishery/species combinations to indicate which species are fished by which fisheries */
 

@@ -805,6 +805,7 @@ typedef enum{
 /* id for BoxMapKey array for catch and effort time series */
 #define catchkey_id 0
 #define discardkey_id 1
+#define rects_key_id 2
 
 /* id number of fisheries targeting the group, any other fisheries are bycatch only */
 #define tot_target_id 23
@@ -3726,6 +3727,8 @@ typedef struct {
 	//	int	   *tsdiscardid;	  /**< Array matching boxmodel species ids to discard time series entry ids */
 	//    FisheryTimeSeries *tsDiscard; /**< List of discard time series (one per box) */
 
+    int	**BoxKeyMap;  /**< Indices for use with catch, discards and recruitment time series */
+    
 	int ntsEffort; /**< Number of effort time series (must match one per box,
 	 but keep this int as check) */
 	int tsEfforttype; /**< Whether to use interpolated or last valid entries from time-series */
@@ -4331,6 +4334,7 @@ double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt);
 
 /* Fisheries related prototypes */
 void setSPid(MSEBoxModel *bm);
+void Harvest_Read_Time_Series(char *folderPath, char *name, char *tsname, char *t_units, FisheryTimeSeries **ts, int *nts, int *typets);
 
 /* Assessment related prototypes */
 // Used to be in atsample.h but put here as also called from atManageTier
