@@ -163,7 +163,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	int AgeSel95 = bm->RBCestimation.RBCspeciesParam[species][AgeSel95_id];
 	int tier = (int) (FunctGroupArray[species].speciesParams[tier_id]);
 	int tiertype = (int) (bm->RBCestimation.RBCspeciesParam[species][tiertype_id]);
-	int nyears = year;
+	int nyears = year + 1;
 	int nf, nreg, CPUEfleet, assess_flag_sp, nfishery;
 
 	int do_debug = 0;

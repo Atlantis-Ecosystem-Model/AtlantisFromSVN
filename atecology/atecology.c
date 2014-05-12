@@ -2913,7 +2913,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 							boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]] = -(FunctGroupArray[guild].dead[cohort]
 									+ FunctGroupArray[guild].preyEaten[cohort][wc_id]);
                             
-                            /**/
+                            /**
                             if((guild == bm->which_check) && (bm->current_box == bm->checkbox)){
                                 fflush(llogfp);
                                 fprintf(llogfp, "%s-%d numbers flux: %e, dead: %e, preyEaten: %Le\n", FunctGroupArray[guild].groupCode, cohort,
@@ -2921,7 +2921,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
                                     FunctGroupArray[guild].dead[cohort], FunctGroupArray[guild].preyEaten[cohort][wc_id]);
                                 fflush(llogfp);
                             }
-                            /**/
+                            **/
 
 #ifdef BROKER_LINK_ENABLED
 							if(do_BrokerLinkage){

@@ -418,6 +418,8 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
             }
         }
     }
+    
+    printf("Cleaning up at end of GetFishLength_n_AgeData\n");
 
     // Clean up
     free5d(rawnumdata);
@@ -521,7 +523,7 @@ void FindRawData(MSEBoxModel *bm, int itype, int iyr, int groupIndex, double ***
 
                         // whole catch
                         if (itype == whole_id) {
-                            tempcatch[f][b][s][itype] += FunctGroupArray[groupIndex].SizeCaught[nc][f][b] + FunctGroupArray[groupIndex].SizeDiscard[nc][f][b];
+                            tempcatch[f][r_id][s][itype] += FunctGroupArray[groupIndex].SizeCaught[nc][f][b] + FunctGroupArray[groupIndex].SizeDiscard[nc][f][b];
 
                             step1 = rawnumdata[f][r_id][s][nc][itype] * rawsizedata[f][r_id][s][nc][itype];
                             step2 = li * (FunctGroupArray[groupIndex].SizeCaught[nc][f][b] + FunctGroupArray[groupIndex].SizeDiscard[nc][f][b]);

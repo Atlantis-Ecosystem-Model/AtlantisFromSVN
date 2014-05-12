@@ -76,8 +76,10 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Xmove = Util_Alloc_Init_5D_Double(bm->K_num_max_cohort, bm->K_num_sexes, bm->K_num_reg, bm->K_num_reg, bm->K_num_stocks_per_sp, 0.0);
 
 		/* Exploitation-related quantities */
-		bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg+1, bm->K_num_fisheries, 0.0);  // +1 so have sum over all regions
-		bm->RBCestimation.RBCspeciesArray[groupIndex].EffortData = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg+1, bm->K_num_fisheries, 0.0);  // +1 so have sum over all regions
+        bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg+1, bm->K_num_fisheries, 0.0);  // +1 so have sum over all regions
+        bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].EffortData = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg+1, bm->K_num_fisheries, 0.0);  // +1 so have sum over all regions
         bm->RBCestimation.RBCspeciesArray[groupIndex].EnviroData = Util_Alloc_Init_2D_Double(nYears, bm->K_num_reg+1, 0.0);  // +1 so have sum over all regions
 
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Uage = Util_Alloc_Init_5D_Double(nYears, bm->K_num_max_cohort, bm->K_num_sexes, bm->K_num_reg, bm->K_num_stocks_per_sp, 0.0);
@@ -331,6 +333,12 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV);
 
+		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV)
+			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV);
+
+		if (bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV)
+			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV);
+        
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort)
 			free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort);
 
