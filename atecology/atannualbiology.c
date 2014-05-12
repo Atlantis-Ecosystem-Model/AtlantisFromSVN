@@ -233,7 +233,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					}
 
 					qid = EMBRYO[sp].latest_in_spawn_queue;
-					if( qid >= (EMBRYO[sp].num_in_spawn_queue + 1) ) {
+					if( qid >= (EMBRYO[sp].num_in_spawn_queue) ) {
 						newdim = EMBRYO[sp].latest_in_spawn_queue + 1;
 						olddim = EMBRYO[sp].num_in_spawn_queue;
 						cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
@@ -241,7 +241,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 						EMBRYO[sp].num_in_spawn_queue = newdim;
 					}
 					aid = EMBRYO[sp].latest_in_aging_queue;
-					if( aid >= (EMBRYO[sp].num_in_aging_queue + 1) ) {
+					if( aid >= (EMBRYO[sp].num_in_aging_queue) ) {
 						newdim = EMBRYO[sp].latest_in_aging_queue + 1;
 						olddim = EMBRYO[sp].num_in_aging_queue;
 						cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
@@ -250,7 +250,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					}
 
 					lid = EMBRYO[sp].latest_in_larval_queue;
-					if( lid >= (EMBRYO[sp].num_in_larval_queue + 1 ) ){
+					if( lid >= (EMBRYO[sp].num_in_larval_queue) ){
 						fprintf(llogfp,"Doing realloc for %s in demography code - num_in_queue %d, latest_added %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].num_in_larval_queue, EMBRYO[sp].latest_in_larval_queue);
 						newdim = EMBRYO[sp].latest_in_larval_queue + 1;
 						olddim = EMBRYO[sp].num_in_larval_queue;
@@ -480,7 +480,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	}
 
 	qid = EMBRYO[sp].latest_in_spawn_queue;
-	if( qid >= (EMBRYO[sp].num_in_spawn_queue + 1) ) {
+	if( qid >= (EMBRYO[sp].num_in_spawn_queue ) ) {
 		newdim = EMBRYO[sp].latest_in_spawn_queue + 1;
 		olddim = EMBRYO[sp].num_in_spawn_queue;
 		cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
@@ -490,7 +490,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	}
 
 	aid = EMBRYO[sp].latest_in_aging_queue;
-	if( aid >= (EMBRYO[sp].num_in_aging_queue + 1) ) {
+	if( aid >= (EMBRYO[sp].num_in_aging_queue) ) {
 		newdim = EMBRYO[sp].latest_in_aging_queue + 1;
 		olddim = EMBRYO[sp].num_in_aging_queue;
 		cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
@@ -500,7 +500,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	}
 
 	lid = EMBRYO[sp].latest_in_larval_queue;
-	if( lid >= (EMBRYO[sp].num_in_larval_queue + 1 ) ){
+	if( lid >= (EMBRYO[sp].num_in_larval_queue) ){
 		fprintf(llogfp,"Doing realloc for %s in demography code - num_in_queue %d, latest_added %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].num_in_larval_queue, EMBRYO[sp].latest_in_larval_queue);
 		newdim = EMBRYO[sp].latest_in_larval_queue + 1;
 		olddim = EMBRYO[sp].num_in_larval_queue;

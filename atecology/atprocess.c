@@ -383,16 +383,17 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 	if(FunctGroupArray[preyGuildID].isVertebrate == TRUE)
 		max_hab = wc_id;
 
+	/* for invertebrates and detritus need to include availability term */
+	prey_active = FunctGroupArray[preyGuildID].speciesParams[flag_id];
+
+	/* Ignore these - this is handled separately*/
+	if (FunctGroupArray[preyGuildID].groupType == LAB_DET || FunctGroupArray[preyGuildID].groupType == REF_DET
+			|| FunctGroupArray[preyGuildID].groupType == CARRION)
+		prey_active = 1;
+
 	/* Piggy back on the habitat loops for the seagrass cohorts */
 	for (habitat = wc_id; habitat <= max_hab; habitat++) {
 
-		/* for invertebrates and detritus need to include availability term */
-		prey_active = FunctGroupArray[preyGuildID].speciesParams[flag_id];
-
-		/* Ignore these - this is handled separately*/
-		if (FunctGroupArray[preyGuildID].groupType == LAB_DET || FunctGroupArray[preyGuildID].groupType == REF_DET
-				|| FunctGroupArray[preyGuildID].groupType == CARRION)
-			prey_active = 1;
 
 		/* Get the prey availability for the pre calculated array */
 		prey_avail = Get_Gape_Lim_Prey(bm, llogfp, predatorGuildID, cohort, chrtstage, preyGuildID, prey_chrt, habitat, spPREYinfo);
@@ -551,13 +552,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	if(ncohort >= FunctGroupArray[sp_id].numStages)
 		ncohort = FunctGroupArray[sp_id].numStages - 1;
 
-	if (!sp_feed_while_spawn && sp_spawn_now) {
-		if (chrt_mat < 1.0) {
-			/* Adjust biomass down according to proportion of the population currently spawning */
-			sp *= (1.0 - chrt_mat);
-		}
-	}
-
 	// Check if this group feeds at all - won't eat if non-consumer, no suitable habitat for growth or if overwintering and not eating
 	zero_out = 0;
 	is_overwintering = FunctGroupArray[sp_id].speciesParams[overwintering_id];
@@ -565,6 +559,13 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			|| (!sp_feed_while_spawn && sp_spawn_now && (chrt_mat == 1.0))
 			|| is_overwintering || (mum_sp == 0.0)){
 		zero_out = 1;
+	}
+
+	if (!sp_feed_while_spawn && sp_spawn_now) {
+		if (chrt_mat < 1.0) {
+			/* Adjust biomass down according to proportion of the population currently spawning */
+			sp *= (1.0 - chrt_mat);
+		}
 	}
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {

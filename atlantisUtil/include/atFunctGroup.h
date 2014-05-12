@@ -76,6 +76,7 @@ typedef struct {
     int index;							/**< The index of the functional group in arrays - might be able to get rid of this */
     int numCohorts;						/**< The number of age classes */
     int numGeneTypes;					/**< The number of gene types per age class */
+    int numCohortsXnumGenes;
     int numStages;						/**< The number of gross life history stages */
     int numSpawns;						/**< The number of spawnings per year */
     int ageClassSize;					/**< The number of annual age classes per age cohort */
