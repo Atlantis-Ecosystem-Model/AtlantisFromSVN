@@ -66,7 +66,6 @@ double Harvest_Get_Fixed_Cohort_Discard(int sp, int nf, int chrt, FILE *llogfp);
 double Harvest_Get_TotCumCatch(int sp, int nf);
 
 /* Reading in and recalculating time series data */
-void Harvest_Read_Time_Series(char *folderPath, char *name, char *tsname, char *t_units, FisheryTimeSeries **ts, int *nts, int *typets);
 void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, double **sptotden, int sp, int decdis, FILE *llogfp);
 void Harvest_Free_Time_Series(FisheryTimeSeries *fts, int nnts);
 

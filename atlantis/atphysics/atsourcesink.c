@@ -223,12 +223,12 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 
 					}
 
-					/*
+					/**/
 					if(b == bm->checkbox){
 						fprintf(llogfp, "sourceSink - time:%e box:%d, layer:%d sourcesink %s (%s) scaling factor = %e. Unscaled mass = %e, scaled mass = %e, scaledMass/vol = %e\n",
 							bm->t, b, k, bm->pss[s].name, bm->pss[s].ts.varname[i], nut_scale, mass, (mass * nut_scale), (mass * nut_scale)/vol);
 					}
-					*/
+					/**/
 
 					mass = mass * nut_scale;
 

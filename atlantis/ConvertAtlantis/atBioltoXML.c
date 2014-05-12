@@ -2763,6 +2763,9 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 	xmlInitParser();
 	LIBXML_TEST_VERSION
 
+	if(verbose > 0)
+		printf("Converting biol file\n");
+
 	if ((fp = Open_Input_File(bm->inputFolder,fileName, "rt")) == NULL) {
 		quit("Cannot open biological input file %s%s\n", bm->inputFolder, fileName);
 	}
@@ -2776,6 +2779,9 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 
 	set_keyprm_errfn(quit);
 
+	if(verbose > 0)
+		printf("Converting biol file - set root node\n");
+
 	rootnode = xmlNewDocNode(doc, NULL, (const xmlChar*) AtlantisXMLObjectNAMES[ATLANTIS_ATTRIBUTE_GROUP], NULL);
 	Util_XML_Add_Node_Property(rootnode, AtlantisXMLObjectNAMES[ATLANTIS_ATTRIBUTE_GROUP][ATTRIBUTE_NAME], "AtlantisBiology");
 
@@ -2783,8 +2789,14 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 
 	xmlDocSetRootElement(doc, rootnode);
 
+	if(verbose > 0)
+		printf("Converting biol file - setup step\n");
+
 	createSetupXML(bm, fp, fileName, doc, rootnode);
 	speciesXML(bm, fp, fileName, doc, rootnode);
+
+	if(verbose > 0)
+		printf("Converting biol file - physical limits step\n");
 
 	createPhysicalLimXML(bm, fp, fileName, doc, rootnode);
 
@@ -2795,22 +2807,37 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 	createPhysicalChemicalXML(bm, fp, fileName, doc, rootnode);
 	createToleranceXML(bm, fp, fileName, doc, rootnode);
 
+	if(verbose > 0)
+		printf("Converting biol file - primary producers and bacteria\n");
+
 	createPrimaryProduceXML(bm, fp, fileName, doc, rootnode);
 	createBacteriaXML(bm, fp, fileName, doc, rootnode);
+
+	if(verbose > 0)
+		printf("Converting biol file - habitat and processes\n");
 
 	createHabitatXML(bm, fp, fileName, doc, rootnode);
 	createSpatialThresholdXML(bm, fp, fileName, doc, rootnode);
 	createMovementXML(bm, fp, fileName, doc, rootnode);
 
+	if(verbose > 0)
+		printf("Converting biol file - migration\n");
+
 	/* migration information */
 	createMigrationXML(bm, fp, fileName, doc, rootnode);
 	createVertBodyXML(bm, fp, fileName, doc, rootnode);
 
+	if(verbose > 0)
+		printf("Converting biol file - diet and respiration\n");
+
 	createDietXML(bm, fp, fileName, doc, rootnode);
 
-	/* Fish Resperation */
+	/* Fish Respiration */
 	createFishRespirationXML(bm, fp, fileName, doc, rootnode);
 	createOverwinteringXML(bm, fp, fileName, doc, rootnode);
+
+	if(verbose > 0)
+		printf("Converting biol file - mortality and reprod\n");
 
 	createMortalityXML(bm, fp, fileName, doc, rootnode);
 	createDetritusConversionXML(bm, fp, fileName, doc, rootnode);
@@ -2818,6 +2845,9 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 	//createRecruitmentXML(bm, fp, fileName, doc, rootnode);
 	createStockStructureXML(bm, fp, fileName, doc, rootnode);
 
+
+	if(verbose > 0)
+		printf("Converting biol file - invading species\n");
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Invading_Species", "Parameters associated with invading species", "", "");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "invading_sp_model", "", "", XML_TYPE_INTEGER, "");

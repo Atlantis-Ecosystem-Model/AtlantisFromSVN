@@ -462,13 +462,22 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Read biological parameters ***************************************************/
 	strcpy(biologyfile, bm->bioprmIfname);
 
+	if(verbose > 0)
+		printf("About to convert biology prm to xml\n");
 
 	/* Check to see if we are reading in an XML file or a prm file */
 	if(strstr(biologyfile, ".xml") == NULL){
+
+		if(verbose > 0)
+			printf("Build up the xml file name\n");
+
 		/* Build the converted filename */
 		sprintf(convertedXMLFileName, "%s", biologyfile);
 		*(strstr(convertedXMLFileName, ".prm")) = '\0';
 		strcat(convertedXMLFileName, ".xml");
+
+		if(verbose > 0)
+			printf("Ready to start the conversion\n");
 
 		/* Convert the input file to XML */
 		Convert_Biol_To_XML(bm, biologyfile, convertedXMLFileName);
@@ -955,6 +964,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
+    /* See if multiple recruitment time series are called */
+    Load_Imposed_Recruits(bm, llogfp);
+
 	/* Identify recruitment environmental forcing time series ids for each vertebrate group */
 	if (bm->flagtsforcerecruit) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -1049,6 +1061,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Read in external biology forcing netcdf data */
 	Init_External_Scalars(bm);
 
+	if(verbose)
+		printf("Ecology initialisation done\n");
 
 	return;
 }
@@ -1970,6 +1984,8 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free2d(roc);
 	free3d(shiftVERT);
 
+    i_free1d(tsRecruitsid);
+
 	if(bm->flagsaltchange)
 		free2d(Schange);
 	i_free1d(shiftVERTON);
@@ -2042,12 +2058,18 @@ void Check_Input_Data(MSEBoxModel *bm) {
 void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	int totalNumberDiagVars, totalNumberDynVars;
 
+	if(verbose > 0)
+		printf("Allocating arrays\n");
+
 	//totalNumberVars = 2 * numwcvar + numepivar + numdiagvar + numfstatvar;
 	totalNumberDynVars = 2 * numwcvar + numepivar;
 	totalNumberDiagVars = numdiagvar + numfstatvar;
 
 	/* Build global vectors ******************************************************************
 	 Using sjwlib routines for doubles and ints but spell it out in standard c for Name case */
+
+	if(verbose > 0)
+		printf("Allocate fluxes and flags\n");
 
 	/* Now those for the eco libraries */
 	Fluxflag = (int *) i_alloc1d(totalNumberDynVars);
@@ -2083,6 +2105,8 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	maxMortChange = 1;
 	numMortChanges = Util_Alloc_Init_3D_Int(bm->nbox, 2, bm->K_num_tot_sp, 0);
 	LinearMortChange = Util_Alloc_Init_5D_Double(3, maxMortChange, bm->nbox, 2, bm->K_num_tot_sp, 0);
+
+    tsRecruitsid = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 
 }
 
@@ -2765,6 +2789,10 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 
 static void Set_Default_Species_Values(MSEBoxModel *bm, FILE *llogfp) {
 	int i;
+
+	if(verbose > 0)
+		printf("Setting default values\n");
+
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		FunctGroupArray[i].speciesParams[feed_while_spawn_id] = 1;
 	}

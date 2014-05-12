@@ -1797,7 +1797,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 	int Dayj, cohort, num_cohorts, species, flagSP, recruit_sp, spmig, ij, migi, sp_active, layerk, diffdeep, k, i, need_update, fished_chrt,
 			flagdem, localised_recruit, flagmother, stock_id, maxstock_id, do_debug, nc, this_none_left, last_none_left, diff, relk, pid, recruit_outside,
 			envforceid, tsrecruitid, vids, vidr, vidd, age_mat, need_recupdate, sp_ddepend_move, senesce_on, recruiting_now, need_matupdate, spmigrate,
-			ok_to_go_on, sp_q10eff, juv_mig_status, adult_mig_status, update_as_normal, migstock_id, mxk, allowed_to_spawn;
+			ok_to_go_on, sp_q10eff, juv_mig_status, adult_mig_status, update_as_normal, migstock_id, mxk, allowed_to_spawn, boxkey_id;
 	double TotSpawn, lostden, dennow, CHLa, KSPA_sp, FSP_sp, enviro_force, coming_SPden, BHalpha_sp, temprec = 0, BHbeta_sp, KWSR_sp, KWRR_sp, recover_mult_sp,
 			recover_start_sp, PP_sp, sp_log_mult, p_ageup = 0, recruitSPden, plankton, step1, step2, KDENR_sp, sumnzj1, sumnzj2,
 			vertdistrib, temp_sensitive_sp, yoysum = 0, Ralpha_sp, Rbeta_sp, starting_num, new_num, sp_AgeSize, mignum, MigIndSpawn, amt, mignum_actual,
@@ -2122,6 +2122,10 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 							VERTembryo[species][stock_id] += VERTinfo[species][cohort][DEN_id] * FunctGroupArray[species].scaled_FSPB[cohort] * (VERTinfo[species][cohort][SN_id] + VERTinfo[species][cohort][RN_id]) * bm->X_CN * mg_2_tonne;
 						}
 						break;
+			        case multiple_ts_recruit: /* Read in timeseries of recruitment - assume all genotypes get the same number of recruits */
+			            boxkey_id = bm->BoxKeyMap[bm->current_box][rects_key_id];
+			            VERTembryo[species][stock_id] +=  Get_Imposed_MultRecruits(bm, species, do_debug, boxkey_id, llogfp);
+			            break;
 					default:
 						quit("No such flagrecruit defined for vertebrates (i.e. value must be between 1 ands 10 at present)\n");
 						break;
@@ -2162,6 +2166,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					case linear_recruit:/* Pupping or calving linearly dependent on maternal condition */
 					case fixed_linear_recruit:/* Pupping or calving a fixed number per adult spawning */
 					case ts_recruit:/* Read in timeseries of recruitment */
+					case multiple_ts_recruit: /* Read in timeseries of recruitment */
 						temprec = VERTembryo[species][stock_id];
 						break;
 					case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship */

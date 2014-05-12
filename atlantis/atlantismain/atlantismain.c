@@ -1401,6 +1401,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	printf("flag_fine_ontogenetic_diets: %d initarray\n", bm->flag_fine_ontogenetic_diets);
 
 	/* Initialise MSEBoxModel arrays */
+    bm->BoxKeyMap = Util_Alloc_Init_2D_Int(3, bm->nbox, 0.0);
+
 	bm->pSPageeat = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 	bm->pSPFCeat = Util_Alloc_Init_4D_Double(2, 2, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	bm->pSPVERTeat = Util_Alloc_Init_4D_Double(2, 2, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
@@ -1784,6 +1786,8 @@ void modelshutdown(MSEBoxModel *bm) {
 
 	/* Free biological arrays */
 	printf("Freeing biological arrays\n");
+
+    i_free2d(bm->BoxKeyMap);
 
 	free3d(bm->pSPageeat);
 	free4d(bm->pSPFCeat);

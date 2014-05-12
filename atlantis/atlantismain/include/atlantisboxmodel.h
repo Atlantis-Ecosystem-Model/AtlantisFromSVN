@@ -904,6 +904,7 @@ typedef enum  {
 #define jackknife_recruit 15
 #define coral_recruit 16
 #define baltic_ricker 17
+#define multiple_ts_recruit 18
 
 #define independent_recruit_distrib 0
 #define at_parent_location 1
@@ -1122,6 +1123,7 @@ typedef enum{
 /* id for BoxMapKey array for catch and effort time series */
 #define catchkey_id 0
 #define discardkey_id 1
+#define rects_key_id 2
 
 /* id number of fisheries targeting the group, any other fisheries are bycatch only */
 #define tot_target_id 23
@@ -3552,6 +3554,8 @@ typedef struct {
 	//	int	   *tsdiscardid;	  /**< Array matching boxmodel species ids to discard time series entry ids */
 	//    FisheryTimeSeries *tsDiscard; /**< List of discard time series (one per box) */
 
+	int	**BoxKeyMap;  /**< Indices for use with catch, discards and recruitment time series */
+
 	int ntsEffort; /**< Number of effort time series (must match one per box,
 	 but keep this int as check) */
 	int tsEfforttype; /**< Whether to use interpolated or last valid entries from time-series */
@@ -4143,6 +4147,7 @@ void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg);
 
 /* Fisheries related prototypes */
 void setSPid(MSEBoxModel *bm);
+void Harvest_Read_Time_Series(char *folderPath, char *name, char *tsname, char *t_units, FisheryTimeSeries **ts, int *nts, int *typets);
 
 /* Economics related prototypes */
 

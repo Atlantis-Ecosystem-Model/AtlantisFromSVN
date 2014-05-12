@@ -53,7 +53,6 @@
  Modelling variables for control of processes within the model
  */
 
-extern int **BoxKeyMap;
 extern double ***p_fishi, ***Effort_vdistrib, ****p_fish_origi, ***MPAchange, **FC_hdistrib, **effort_scale, ***Effort_hdistrib;
 
 extern double ****RegCatch; // From economics library
