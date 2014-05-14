@@ -865,11 +865,14 @@ void Economic_Free(MSEBoxModel *bm) {
 	free1d(quota_check);
     
 	printf("Freeing economics arrays\n");
+    
+    /* Likely already cleaned up so don't activate for now
     // Clean up if haven't already
     if(bm->EffortReScale)
         free1d(bm->EffortReScale);
     if(bm->CatchReScale)
         free1d(bm->CatchReScale);
+    */
     
 	free5d(bm->BlackBook);
 	free4d(bm->BoxAlloc);

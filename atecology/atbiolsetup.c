@@ -1302,7 +1302,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	/* Initialise local arrays */
 	for (sp = 0; sp < totnum; sp++) {
 		bm->totbiom[sp] = 0.0; //total biomass for each group.
-		tot_SSB[sp] = 0.0;
+		bm->tot_SSB[sp] = 0.0;
 		bm->totinitpop[sp] = 0.0; //Array of overall (per species) virgin biomasses.
 
 
@@ -1971,7 +1971,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 		printf("freeing tot arrays\n");
 
 	free3d(totrecruit);
-	free1d(tot_SSB);
+	free1d(bm->tot_SSB);
 	free2d(tot_yoy);
 	if(Vchange_max_num > 0)
 		free3d(Vchange);
@@ -2319,7 +2319,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	bm->tempPopRatio = (double ****) alloc4d(bm->maxspage, ncohorts * ngenetypes, bm->K_num_tot_sp, nstock);
 	bm->totbiom = Util_Alloc_Init_1D_Double(ntotsp + 1, 0.0);
 	bm->groupTotCatch = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
-	tot_SSB = (double *) alloc1d(ntotsp + 1); // Use same size as totbiom as can initialise it quickly
+	bm->tot_SSB = (double *) alloc1d(ntotsp + 1); // Use same size as totbiom as can initialise it quickly
 	totden = Util_Alloc_Init_2D_Double(ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 	totrecruit = Util_Alloc_Init_3D_Double(ngenetypes, nstock, bm->K_num_tot_sp, 0.0);
 	tot_yoy = (double **) alloc2d(nstock, bm->K_num_tot_sp);

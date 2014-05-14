@@ -228,21 +228,22 @@ void WriteHistory(MSEBoxModel *bm, int groupIndex) {
 
 void WriteHistoryFile(FILE *fid, MSEBoxModel *bm)
 {
-	int iy, f, groupIndex, region, Nfleets;
+	int iy, f, groupIndex, region, Nfleets, Nstocks;
 	double totcatch, totdisc, sb0;
 
 	for (iy = bm->RBCestimation.HistYrMin; iy < bm->RBCestimation.HistYrMax; iy++){
 		for(region = 0; region < bm->K_num_reg; region++) {
 			for(groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++){
+                Nstocks = FunctGroupArray[groupIndex].numStocks;
 				if(FunctGroupArray[groupIndex].isFished || FunctGroupArray[groupIndex].isImpacted) {
 					Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
 
 					if (bm->RBCestimation.RBCspeciesParam[groupIndex][Regime_year_id] > 0)
-						sb0 = bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift[1][region];
+						sb0 = bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift[Nstocks][region];
 					else
-						sb0 = bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[1][region];
+						sb0 = bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][region];
 
-					fprintf(fid, "%d %d %e", iy, region, (bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[FEMALE][region][iy] / sb0));
+					fprintf(fid, "%d %d %e", iy, region, (bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[Nstocks][region][iy] / sb0));
 				}
 			}
 			for(groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++){

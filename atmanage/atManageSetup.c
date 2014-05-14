@@ -1263,6 +1263,11 @@ void Manage_Free(MSEBoxModel *bm) {
 
 		return;
 	}
+    
+    if (bm->useRBCTiers) {
+        Close_Tiered_Output_Files(bm);
+    }
+    
 
 	i_free1d(bm->reg_season);
 	free1d(bm->TotCumRecCatch);

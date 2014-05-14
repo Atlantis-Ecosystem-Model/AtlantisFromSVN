@@ -756,6 +756,9 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
             if (overall_checkday == (EMBRYO[species].next_spawn - 2)) {
                 if (EMBRYO[species].readytospawn[i] > 1)
                     EMBRYO[species].readytospawn[i] = 1;
+                
+                // Re-initialise SSB
+                bm->tot_SSB[species] = 0.0;
             }
 		}
 	}
@@ -894,6 +897,7 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 	double sp_spawn_start = 0.0;
 	double sp_spawn_end = 0.0;
 	double step1 = 0.0;
+    double thisSSB = 0.0;
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
 	//int num_cohorts = FunctGroupArray[species].numCohorts - 1;
 	int allowed_to_spawn = 0, ngene = 0, recieve_ngene = 0;
@@ -939,6 +943,9 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 			step1 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, MIGRATION[species].SN[cohort][expect_id],
 					MIGRATION[species].RN[cohort][expect_id], FunctGroupArray[species].scaled_FSPB[cohort], llogfp);
 			MigIndSpawn = FunctGroupArray[species].scaled_FSPB[cohort] * step1;
+            
+            thisSSB = (MIGRATION[species].RN[cohort][expect_id] + MIGRATION[species].SN[cohort][expect_id]) * MIGRATION[species].DEN[cohort][expect_id];
+            bm->tot_SSB[species] += FunctGroupArray[species].scaled_FSPB[cohort] * thisSSB;
 
 			if (bm->flag_do_evolution)
 				recieve_ngene = Do_Inheritance(bm, species, ngene, basecohort, cohort, llogfp);  // TODO: rather than hand off all babies to one gene type allow for a distribution
@@ -973,6 +980,7 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 	double FSP_sp = FunctGroupArray[species].speciesParams[FSP_id];
 	double Wgt = 0.0, li;
 	double step1 = 0.0;
+    double thisSSB = 0.0;
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
 	int allowed_to_spawn = 0, ngene = 0, recieve_ngene = 0;
 	//int num_cohorts = FunctGroupArray[species].numCohorts - 1;
@@ -1004,6 +1012,9 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 		step1 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, VERTinfo[species][cohort][SN_id],
 				VERTinfo[species][cohort][RN_id], FunctGroupArray[species].scaled_FSPB[cohort], llogfp);
 		EMBRYO[species].IndSpawn[cohort] = FunctGroupArray[species].scaled_FSPB[cohort] * step1;
+        
+        thisSSB = (VERTinfo[species][cohort][RN_id] + VERTinfo[species][cohort][SN_id]) * VERTinfo[species][cohort][DEN_id];
+        bm->tot_SSB[species] += FunctGroupArray[species].scaled_FSPB[cohort] * thisSSB;
 
 		if(bm->flag_do_evolution)
 			recieve_ngene = Do_Inheritance(bm, species, ngene, basecohort, cohort, llogfp);  // TODO: rather than hand off all babies to one gene type allow for a distribution

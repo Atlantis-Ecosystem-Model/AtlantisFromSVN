@@ -169,7 +169,7 @@ double ***AGE_stock_struct_prop = 0, // Also updated in Prepare_Age_Distrib - us
 	**spSTOCKprop = 0, **recSTOCK = 0, **tot_yoy = 0, ***VERTinfo = 0,
 	**stock_prop = 0, **totden = 0, **recruit_vdistrib = 0,
 	**tempdistrib = 0, **PHchange = 0, **Schange = 0,
-	*sizeMinMax = 0, *adults_spawning = 0, *tot_SSB = 0,
+	*sizeMinMax = 0, *adults_spawning = 0,
 	*recover_help_set = 0, *BED_scale = 0, **KDENR = 0,
 	***PREYinfo = 0, ***GRAZEinfo = 0, ***EATINGinfo = 0,
 	***FEEDinfo = 0, **step1distrib = 0, **CATCHEATINGinfo = 0,

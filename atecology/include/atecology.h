@@ -105,7 +105,7 @@ extern double ****readinpopratio, ****newden, ****recVERTpopratio,
 		***VERTinfo, **sumSTOCK, **Tchange, **roc, **spSTOCKprop,
 		*sizeMinMax, **stock_prop, **recSTOCK, **totden, **recruit_vdistrib,
 		**tempdistrib, ***totrecruit, **VERTabund_check, **Schange, **tot_yoy, **KDENR,
-		*recover_help_set, *BED_scale, *adults_spawning, *tot_SSB, **step1distrib,
+		*recover_help_set, *BED_scale, *adults_spawning, **step1distrib,
 		***PREYinfo, ***GRAZEinfo, ***EATINGinfo, ***FEEDinfo, **PHchange,
 		**CATCHEATINGinfo, **CATCHGRAZEinfo;
 

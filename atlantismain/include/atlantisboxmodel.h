@@ -3556,6 +3556,8 @@ typedef struct {
     double ***recruit_hdistrib_orig; /* Spatial distribution for vertebrate recruits */
 	double ***mS; /* Additional seasonal mortality rates for vertebrates */
 	double ***refuge_status; /* Refuge status of habitat for vertebrates */
+    
+    double *tot_SSB; /* Spawning stock biomass */
 
 	double **coveramt; /* Proportional cover by each substrate type per box */
 	int REEFcover_id;
@@ -3867,7 +3869,6 @@ typedef struct {
 
 	/* Parameters for tiered assessments - for catch-cost-risk analyses */
 	RBCstructure RBCestimation;
-	FILE *rbcFile;
 	TimeSeries *tsTACmult; /* TAC_mult forcing for each tier assessed species*/
 	/**/
 

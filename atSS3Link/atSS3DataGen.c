@@ -15,6 +15,7 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr);
 void GetFishCPUEData(MSEBoxModel *bm, int iyr, int groupIndex);
 void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr);
 void GetEnviroData(MSEBoxModel *bm, int groupIndex, int iyr);
+void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr);
 
 void FindRawData(MSEBoxModel *bm, int itype, int iyr, int groupIndex, double ****tempcatch, double *****rawnumdata, double *****rawsizedata);
 void GetLenProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int r, int s, int iyr, double *lenprops, int *iseed);
@@ -31,7 +32,10 @@ void GenData(MSEBoxModel *bm, int groupIndex, int yearIndex) {
 	// find out which data to generate
 	FindWhichData(bm, groupIndex, yearIndex);
 
-	// fishery catch and discard data
+	// spawning biomass data
+	GetBiomassData(bm, groupIndex, yearIndex);
+
+    // fishery catch and discard data
 	GetCatch_n_DiscardData(bm, groupIndex, yearIndex);
 
 	// fishery CPUE data
@@ -104,6 +108,135 @@ void FindWhichData(MSEBoxModel *bm, int groupIndex, int iyr) {
 	free1d(sumcatch);
 	return;
 }
+
+/*****************************************************************************
+ *
+ * Name: GetBiomassData
+ * Decription: gathers the spawning biomass value from operating model (converted to tonnes)
+ *
+ *****************************************************************************/
+void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
+    int ij, k, cohort, r_id, diff, sn, rn, den, relk, stock_id;
+    int localised_recruit = (int) (FunctGroupArray[groupIndex].speciesParams[flaglocalrecruit_id]);
+    int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
+    int Nstocks = FunctGroupArray[groupIndex].numStocks;
+    double *propR;
+    double **propSR;
+    double this_SSB = bm->tot_SSB[groupIndex] * bm->X_CN * mg_2_tonne;
+    int find_SSB = 0;
+    int find_SSBshift = 0;
+    double thistot = 0.0;
+    
+    propR = Util_Alloc_Init_1D_Double(Nregions, 0.0);
+    propSR = Util_Alloc_Init_2D_Double(Nstocks, Nregions, 0.0);
+    
+    /* Find if need SSB_zero */
+    if(bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][Nregions] == 0.0)
+        find_SSB = 1;
+    if ((bm->RBCestimation.RBCspeciesParam[groupIndex][Regime_year_id] > 0)
+        && (iyr = bm->RBCestimation.RBCspeciesParam[groupIndex][Regime_year_id])){
+        find_SSBshift = 1;
+    }
+    
+    
+    /* Check to see if need to do live calc of SSB */
+    if (this_SSB < 0.001) {  // i.e. less than 1kg
+        
+        if (this_SSB < 0.0) this_SSB = 0.0;
+        
+        // Find SSB from scatch
+        for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes; cohort++) {
+            // Biomass outside the model domain
+            if (localised_recruit == external_reprod) {
+                for (ij = 0; ij < MIGRATION[groupIndex].num_in_queue; ij++) {
+                    this_SSB += (MIGRATION[groupIndex].RN[cohort][ij] + MIGRATION[groupIndex].SN[cohort][ij]) * MIGRATION[groupIndex].DEN[cohort][ij] * bm->X_CN * mg_2_tonne;
+                    bm->tot_SSB[groupIndex] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
+                }
+            }
+        
+            sn = FunctGroupArray[groupIndex].structNTracers[cohort];
+            rn = FunctGroupArray[groupIndex].resNTracers[cohort];
+            den = FunctGroupArray[groupIndex].NumsTracers[cohort];
+            
+            // Biomass inside the model domain
+            thistot = 0.0;
+            for (ij = 0; ij < bm->nbox; ij++) {
+                r_id = bm->regID[ij];
+                diff = bm->wcnz - bm->boxes[ij].nz;
+                for (k = 0; k < bm->boxes[ij].nz; k++) {
+                    relk = k + diff;
+					stock_id = Util_Get_Current_Stock_Index(bm, groupIndex, ij, relk);
+                    
+                    this_SSB = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC] * bm->X_CN * mg_2_tonne;
+                    bm->tot_SSB[groupIndex] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
+                    propR[r_id] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
+                    thistot += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
+                    propSR[r_id][stock_id] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
+                }
+            }
+        }
+    } else {
+        thistot = 0.0;
+        // Find regional breakdown
+        
+        for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes; cohort++) {
+            sn = FunctGroupArray[groupIndex].structNTracers[cohort];
+            rn = FunctGroupArray[groupIndex].resNTracers[cohort];
+            den = FunctGroupArray[groupIndex].NumsTracers[cohort];
+        
+            for (ij = 0; ij < bm->nbox; ij++) {
+                r_id = bm->regID[ij];
+                diff = bm->wcnz - bm->boxes[ij].nz;
+                for (k = 0; k < bm->boxes[ij].nz; k++) {
+                    relk = k + diff;
+                    stock_id = Util_Get_Current_Stock_Index(bm, groupIndex, ij, relk);
+                
+                    this_SSB = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC] * bm->X_CN * mg_2_tonne;
+                    thistot += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
+                    propR[r_id] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
+                    propSR[r_id][stock_id] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
+                }
+            }
+        }
+    }
+    
+    // Normalise the regional contributions
+    for (ij=0; ij < Nregions; ij++) {
+        propR[ij] /= thistot;
+    
+        // Store spawning biomass for the current year
+        for (stock_id=0; stock_id < Nstocks; stock_id++) {
+            propSR[ij][stock_id] /= thistot;
+            bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[stock_id][ij][iyr] = bm->tot_SSB[groupIndex] * propSR[ij][stock_id];
+        }
+        bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[Nstocks][ij][iyr] = bm->tot_SSB[groupIndex] * propR[ij];
+        bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[Nstocks][Nregions][iyr] += bm->tot_SSB[groupIndex] * propR[ij];
+        
+        // If appropriate store the SSB_zero
+        if(find_SSB) {
+            for (stock_id=0; stock_id < Nstocks; stock_id++) {
+                bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[stock_id][ij] = bm->tot_SSB[groupIndex] * propSR[ij][stock_id];
+            }
+            bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][ij] = bm->tot_SSB[groupIndex] * propR[ij];
+            bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][Nregions] += bm->tot_SSB[groupIndex] * propR[ij];
+        }
+        
+        if (find_SSBshift){
+            for (stock_id=0; stock_id < Nstocks; stock_id++) {
+                bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift[stock_id][ij] = bm->tot_SSB[groupIndex] * propSR[ij][stock_id];
+            }
+            bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift[Nstocks][ij] = bm->tot_SSB[groupIndex] * propR[ij];
+            bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift[Nstocks][Nregions] += bm->tot_SSB[groupIndex] * propR[ij];
+        }
+    }
+    
+    // Clean up
+    free1d(propR);
+    free2d(propSR);
+    
+    return;
+}
+
 
 /******************************************************************************
  *

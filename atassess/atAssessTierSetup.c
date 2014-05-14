@@ -26,7 +26,7 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 
 	int groupIndex;
 	int nYears;
-	int nFuture = bm->RBCestimation.nFuture;
+	int nFuture;
 	int nPast;
 	int nFtier3;
 	int sp_maxAge;
@@ -37,6 +37,8 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 	//printf("Creating Tier Assessment arrays\n");
 
 	/* Allocate the arrays in the RBCspeciesArray structure */
+    bm->RBCestimation.nFuture = (int)(4 + bm->tstop / 86400);  // As can't prohect beyond end of run but buffer for year+2 etc 
+    nFuture = bm->RBCestimation.nFuture;
 
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
 		/* Length attributes */
@@ -156,9 +158,9 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 
 		bm->RBCestimation.RBCspeciesArray[groupIndex].RetVulBio = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_fisheries, 0.0); /* Retainable vulnerable biomass by fleet,region,time */
 
-		bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift = Util_Alloc_Init_2D_Double(bm->K_num_reg+1, bm->K_num_stocks_per_sp, 0.0);
-		bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero = Util_Alloc_Init_2D_Double(bm->K_num_reg, bm->K_num_stocks_per_sp, 0.0);
-		bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_stocks_per_sp, 0.0);
+		bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift = Util_Alloc_Init_2D_Double(bm->K_num_reg+1, bm->K_num_stocks_per_sp+1, 0.0);// +1 for region and stock so can keep overall values
+		bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero = Util_Alloc_Init_2D_Double(bm->K_num_reg+1, bm->K_num_stocks_per_sp+1, 0.0);// +1 for region and stock so can keep overall values
+		bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg+1, bm->K_num_stocks_per_sp+1, 0.0); // +1 for region and stock so can keep overall values
 
 		/* HSF implementation */
 		sp_maxAge = bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id];

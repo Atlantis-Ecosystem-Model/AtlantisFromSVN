@@ -264,7 +264,6 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 							quit("Biomass of %s:%d is less than zero after adding biomass from box%d:%d\n", FunctGroupArray[sp].groupCode, n, ij, k);
 						}
 
-						tot_SSB[sp] += FunctGroupArray[sp].scaled_FSPB[n] * biomass;
 						/* If this is the initPopulations call then do the extra steps */
 						if (isInitPops == FALSE) {
 							bm->reg_prop[sp][nreg] += biomass;
@@ -587,7 +586,6 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 		for (sp = 0; sp < totnum; sp++) {
 			bm->totbiom[sp] = 0.0;
 			bm->totfishpop[sp] = 0.0;
-			tot_SSB[sp] = 0.0;
 
 			for (nreg = 0; nreg < bm->K_num_active_reg; nreg++)
 				bm->reg_prop[sp][nreg] = 0.0;
@@ -1298,7 +1296,7 @@ static void Write_SSB(FILE *fid, MSEBoxModel *bm) {
 			/* Write SSB values */
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp) {
-				fprintf(fid, " %f", tot_SSB[sp] * bm->X_CN * mg_2_tonne);
+				fprintf(fid, " %f", bm->tot_SSB[sp] * bm->X_CN * mg_2_tonne);
 			}
 		}
 	}
