@@ -1,4 +1,4 @@
-C:\WINDOWS\Microsoft.NET\Framework\v2.0.50727\msbuild.exe atlantis_2012.sln /t:CLEAN
-C:\WINDOWS\Microsoft.NET\Framework\v2.0.50727\msbuild.exe atlantis_2012.sln /v:d /l:FileLogger,Microsoft.Build.Engine;logfile=VS2012_output.log
+C:\Windows\Microsoft.NET\Framework\v4.0.30319\msbuild.exe atlantis_VS2012.sln /p:PlatformToolset=v110 /t:CLEAN
+C:\Windows\Microsoft.NET\Framework\v4.0.30319\msbuild.exe atlantis_VS2012.sln /p:PlatformToolset=v110 /v:d /l:FileLogger,Microsoft.Build.Engine;logfile=VS2012_output.log
 
 

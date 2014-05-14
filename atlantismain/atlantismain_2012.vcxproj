@@ -109,6 +109,41 @@
   <ItemGroup>
     <ClInclude Include="include\atlantisboxmodel.h" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\atassess\atassess_2012.vcxproj">
+      <Project>{ece361a3-c242-41e0-b57a-3f94b51ff16e}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\atecology\atecology_2012.vcxproj">
+      <Project>{d46aac37-4480-42ea-9137-7ea19bbc5ffe}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\ateconomic\ateconomic_2012.vcxproj">
+      <Project>{52b56edb-f5e5-4035-af02-cc01b3ca43a8}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\atharvest\atharvest_2012.vcxproj">
+      <Project>{189e4949-ad6e-4ee1-bb80-fb553421e071}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\atimplementation\atimplementation_2012.vcxproj">
+      <Project>{9847a4b5-3766-4988-9ac9-9731d33fee8a}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\atlantisUtil\atlantisUtil_2012.vcxproj">
+      <Project>{e425ba46-290b-4731-9dd3-334b3412a653}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\atmanage\atmanage_2012.vcxproj">
+      <Project>{5b36266f-1547-45c4-8ecb-ce81851a3448}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\atphysics\atphysics_2012.vcxproj">
+      <Project>{7cfe48a2-09c4-401e-81ae-0e5f67b5d804}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\atSS3Link\atSS3Link_2012.vcxproj">
+      <Project>{0bafe367-ed69-4eb4-8c4c-e0fe59e38b01}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\ConvertAtlantis\ConvertAtlantis_2012.vcxproj">
+      <Project>{334a4410-28d1-46b4-b23b-f651d9d3d873}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\sjwlib\sjwlib_2012.vcxproj">
+      <Project>{3da42e62-3b74-43a3-885b-42aa9975903f}</Project>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
