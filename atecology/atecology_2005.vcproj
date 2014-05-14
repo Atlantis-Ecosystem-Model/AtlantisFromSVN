@@ -218,6 +218,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\atImposeRecruit.c"
+				>
+			</File>
+			<File
 				RelativePath=".\atmacrophytes.c"
 				>
 			</File>
@@ -295,11 +299,11 @@
 			>
 		</Filter>
 		<File
-			RelativePath="..\atassess\ReadMe.txt"
+			RelativePath=".\ReadMe.txt"
 			>
 		</File>
 		<File
-			RelativePath=".\ReadMe.txt"
+			RelativePath="..\atassess\ReadMe.txt"
 			>
 		</File>
 	</Files>
