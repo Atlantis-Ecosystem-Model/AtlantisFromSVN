@@ -34,6 +34,7 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 	int nLen;
     int AccumAge;
 
+    
 	//printf("Creating Tier Assessment arrays\n");
 
 	/* Allocate the arrays in the RBCspeciesArray structure */
@@ -49,6 +50,7 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] = bm->RBCestimation.HistYrMax;
 		nPast = bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id] + 1;
 		nYears = nFuture + nPast;
+        
 		bm->RBCestimation.RBCspeciesParam[groupIndex][Nyears_id] = nYears;
 		bm->RBCestimation.RBCspeciesParam[groupIndex][MaxYr_id] = nYears;
         bm->RBCestimation.RBCspeciesParam[groupIndex][AccumAge_id] = bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] + ceil(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] / 4.0); // accumulator age used in SS
@@ -154,7 +156,7 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 
 		/* Derived quantities */
 		sp_maxAge = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id]);
-		bm->RBCestimation.RBCspeciesArray[groupIndex].Num = Util_Alloc_Init_5D_Double(nYears, sp_maxAge, bm->K_num_sexes, bm->K_num_reg, bm->K_num_stocks_per_sp, 0);         /* Number of animals stock j, sex s, age a, region r */
+		//bm->RBCestimation.RBCspeciesArray[groupIndex].Num = Util_Alloc_Init_5D_Double(nYears, sp_maxAge, bm->K_num_sexes, bm->K_num_reg, bm->K_num_stocks_per_sp, 0);         // Number of animals stock j, sex s, age a, region r
 
 		bm->RBCestimation.RBCspeciesArray[groupIndex].RetVulBio = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_fisheries, 0.0); /* Retainable vulnerable biomass by fleet,region,time */
 
@@ -224,7 +226,133 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
         
 		//bm->RBCestimation.RBCspeciesArray[groupIndex].VulBio = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_fisheries, 0.0);        /* Vulnerable biomass by fleet, region, time */
         
-       
+        
+
+	}
+    
+	return 0;
+}
+
+int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
+    
+	int groupIndex, Ncohorts, nselage;
+	int Nfleets, Nregions, Nstocks, Nlen, Nages, vecsize;  // For the arrays that came from atSS3DataGen.c
+    int maxA, tier;   // For the arrays that came from atManageTier.c
+	int nYears, npar;
+	int nPast;
+	double Nsexes = (double)(bm->K_num_sexes);
+    
+	/* Allocate the arrays used in the assessment itself */
+    bm->RBCestimation.nFuture = (int)(4 + bm->tstop / 86400);  // As can't prohect beyond end of run but buffer for year+2 etc
+    
+	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
+		nPast = bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id] + 1;
+		nYears = bm->RBCestimation.nFuture + nPast;
+        
+        /* Files from atSS3DataGen.c */
+        Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
+        Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
+        Nstocks = FunctGroupArray[groupIndex].numStocks;
+        Nlen = (int) bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id];
+        Nages = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] + 1);
+        vecsize = Nfleets * Nregions * Nsexes;
+        tier = (int) (FunctGroupArray[groupIndex].speciesParams[tier_id]);
+        Ncohorts = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
+        nselage = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][AgeSel95_id]);
+        
+        bm->RBCestimation.RBCspeciesArray[groupIndex].propR = Util_Alloc_Init_1D_Double(Nregions, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].propSR = Util_Alloc_Init_2D_Double(Nstocks, Nregions, 0.0);
+        
+        bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch = Util_Alloc_Init_2D_Double(Nregions, Nfleets, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort = Util_Alloc_Init_2D_Double(Nregions, Nfleets, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard = Util_Alloc_Init_2D_Double(Nregions, Nfleets, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].actualbiom = Util_Alloc_Init_3D_Double(FunctGroupArray[groupIndex].numCohorts, Nstocks, Nregions, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatchsize = Util_Alloc_Init_3D_Double(FunctGroupArray[groupIndex].numCohorts, Nstocks, Nregions, 0.0);
+        
+        bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata = Util_Alloc_Init_4D_Double(3, bm->K_num_sexes, Nregions, Nfleets, 0.0);   // So data type by sex by region by fleet
+        bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata = Util_Alloc_Init_5D_Double(3, Ncohorts, bm->K_num_sexes, Nregions, Nfleets, 0.0);   // So size data type by age by sex by region by fleet
+        bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata = Util_Alloc_Init_5D_Double(3, Ncohorts, bm->K_num_sexes, Nregions, Nfleets, 0.0);   // So matching numbers data type by age by sex by region by fleet
+        bm->RBCestimation.RBCspeciesArray[groupIndex].ndata = Util_Alloc_Init_4D_Double(2, bm->K_num_sexes, Nregions, Nfleets, 0.0);  // 2 is because there is age and length data to be handled
+        
+        bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops = Util_Alloc_Init_1D_Double(Nlen, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp = Util_Alloc_Init_1D_Double(Nlen, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops = Util_Alloc_Init_1D_Double(Nages + 1, 0.0);  // Plus group for .... ???
+        bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp = Util_Alloc_Init_1D_Double(Nages + 1, 0.0);
+        
+        bm->RBCestimation.RBCspeciesArray[groupIndex].propvec = Util_Alloc_Init_2D_Double(vecsize, 3, 0.0);   // One entry for each data type and then another dimension to cover whether age or length being done
+        bm->RBCestimation.RBCspeciesArray[groupIndex].newvec = Util_Alloc_Init_3D_Double(vecsize, 2, 3, 0.0);
+        
+        bm->RBCestimation.RBCspeciesArray[groupIndex].props = Util_Alloc_Init_1D_Double((FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes), 0.0);
+        
+        /* Files from atManageTier.c */
+        bm->RBCestimation.RBCspeciesArray[groupIndex].propcatch = Util_Alloc_Init_2D_Double(nYears, Nfleets, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].propcatch_reg = Util_Alloc_Init_3D_Double(nYears, Nregions, Nfleets, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].avprop = Util_Alloc_Init_1D_Double(Nfleets, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].avprop_reg = Util_Alloc_Init_2D_Double(Nregions, Nfleets, 0.0);
+        
+        bm->RBCestimation.RBCspeciesArray[groupIndex].discrate = Util_Alloc_Init_1D_Double(nYears, 0.0);
+        
+        bm->RBCestimation.RBCspeciesArray[groupIndex].agesel_bysex = Util_Alloc_Init_2D_Double(bm->K_num_sexes, FunctGroupArray[groupIndex].numCohorts, 0.0);
+        
+        if (tier == tier1)  // As only used in tier1 routines
+            bm->RBCestimation.RBCspeciesArray[groupIndex].fval = Util_Alloc_Init_2D_Double(bm->K_num_sexes, FunctGroupArray[groupIndex].numCohorts, 0.0);
+        
+        if (bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id] < bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id])
+            maxA = bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id];
+        else
+            maxA = bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id];
+        
+        bm->RBCestimation.RBCspeciesArray[groupIndex].agesel = Util_Alloc_Init_1D_Double(maxA, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].mat = Util_Alloc_Init_1D_Double(maxA, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].wt = Util_Alloc_Init_1D_Double(maxA, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].fvalA = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id], 0.0);
+        
+        npar = 3;
+        if (tier == tier3) {  // As only used in tier3 routines
+            bm->RBCestimation.RBCspeciesArray[groupIndex].numatage = Util_Alloc_Init_1D_Double(nselage, 0.0);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].ages = Util_Alloc_Init_1D_Double(nselage, 0.0);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].propgt05 = Util_Alloc_Init_1D_Int(nselage, 0.0);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].z = Util_Alloc_Init_1D_Double(Nfleets * 5, 0.0);   // absolute max size needed
+        
+            bm->RBCestimation.RBCspeciesArray[groupIndex].totnumatage = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id], 0.0);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].fvalF = Util_Alloc_Init_1D_Double(Nfleets, 0.0);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].chi = Util_Alloc_Init_1D_Double(Nfleets, 0.0);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].sel = Util_Alloc_Init_2D_Double(bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id], Nfleets, 0.0);
+        }
+        
+        if ((tier == tier3) || (tier == tier5)){  // As only used in tier3 routines
+            bm->RBCestimation.RBCspeciesArray[groupIndex].xunit = Util_Alloc_Init_2D_Double(npar+1, npar+1, 0.0);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].xpar = Util_Alloc_Init_1D_Double(npar+1, 0.0);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].simplex = Util_Alloc_Init_2D_Double(npar+1, npar+1, 0.0);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].scale = Util_Alloc_Init_1D_Double(npar+1, 1.0);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].func = Util_Alloc_Init_1D_Double(npar+1, 0.0);
+        }
+        
+        if ((tier == tier1) || (tier == tier3)) { // As only used in tier1 and tier3 routines
+            bm->RBCestimation.RBCspeciesArray[groupIndex].yield = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id], 0.0);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].exp_prop = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id], 0.0);
+        
+            if (bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id] < FunctGroupArray[groupIndex].numCohorts)
+                maxA = FunctGroupArray[groupIndex].numCohorts;
+            else
+                maxA = bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id];
+        
+            bm->RBCestimation.RBCspeciesArray[groupIndex].num = Util_Alloc_Init_1D_Double(maxA, 0.0);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].Funkz = Util_Alloc_Init_1D_Double(maxA, 0.0);
+        }
+        
+        if (tier == tier4) {  // As only used in tier4 routines
+            bm->RBCestimation.RBCspeciesArray[groupIndex].xyear = Util_Alloc_Init_1D_Double(4, 0.0);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].ycpue = Util_Alloc_Init_1D_Double(4, 0.0);
+        }
+        
+        if (tier == tier5) {  // As only used in tier5 routines
+            bm->RBCestimation.RBCspeciesArray[groupIndex].expectB = Util_Alloc_Init_1D_Double(nYears, 0.0);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].expectq = Util_Alloc_Init_1D_Double(nYears, 0.0);
+        }
+        
+        bm->RBCestimation.RBCspeciesArray[groupIndex].TSbiomass = Util_Alloc_Init_1D_Double(1000, 0.0);
+        
 	}
     
 	return 0;
@@ -235,9 +363,10 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
  */
 int Tier_Assessment_Free(MSEBoxModel *bm) {
 
-	int groupIndex;
+	int groupIndex, tier;
 
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
+        tier = (int) (FunctGroupArray[groupIndex].speciesParams[tier_id]);
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Future_catchprop)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Future_catchprop);
@@ -446,7 +575,134 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 		//if (bm->RBCestimation.RBCspeciesArray[groupIndex].TransCol)
 		//	i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].TransCol);
         
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].propR)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].propR);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].propSR)
+            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].propSR);
         
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch)
+            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort)
+            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard)
+            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].actualbiom)
+            free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualbiom);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatchsize)
+            free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatchsize);
+        
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata)
+            free4d(bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata)
+            free5d(bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata)
+            free5d(bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].ndata)
+            free4d(bm->RBCestimation.RBCspeciesArray[groupIndex].ndata);
+        
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp);
+        
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].propvec)
+            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].propvec);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].newvec)
+            free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].newvec);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].props)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].props);
+        
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].propcatch)
+            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].propcatch);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].propcatch_reg)
+            free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].propcatch_reg);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].avprop)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].avprop);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].avprop_reg)
+            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].avprop_reg);
+        
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].discrate)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].discrate);
+        
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].agesel_bysex)
+            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].agesel_bysex);
+        
+        if (tier == tier1) {  // As only used in tier1 routines
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].fval)
+                free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].fval);
+        }
+        
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].agesel)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].agesel);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].mat)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].mat);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].wt)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].wt);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].fvalA)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].fvalA);
+        
+        if (tier == tier3) {  // As only used in tier3 routines
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].numatage)
+                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].numatage);
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].ages)
+                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ages);
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].propgt05)
+                i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].propgt05);
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].z)
+                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].z);
+            
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].totnumatage)
+                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].totnumatage);
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].fvalF)
+                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].fvalF);
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].chi)
+                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].chi);
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].sel)
+                free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].sel);
+            
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].xunit)
+                free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].xunit);
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].xpar)
+                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].xpar);
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].simplex)
+                free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].simplex);
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].scale)
+                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].scale);
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].func)
+                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].func);
+        }
+        
+        if ((tier == tier1) || (tier == tier3)) { // As only used in tier1 and tier3 routines
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].yield)
+                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].yield);
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].exp_prop)
+                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].exp_prop);
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].num)
+                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].num);
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].Funkz)
+                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Funkz);
+        }
+        
+        if (tier == tier4) {  // As only used in tier4 routines
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].xyear)
+                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].xyear);
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].ycpue)
+                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ycpue);
+        }
+        
+        if (tier == tier5) {  // As only used in tier5 routines
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].expectB)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].expectB);
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].expectq)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].expectq);
+        }
+        
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].TSbiomass)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].TSbiomass);
 
 	}
 

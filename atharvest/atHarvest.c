@@ -390,7 +390,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 	//fprintf(llogfp,"Time: %e, %s, do_debug_orig: %d (debug: %d which_check: %s, checkbox: %d, checkstart: %e, checkstop: %e\n",
 	//	bm->dayt, bm->spNAME[guildcase], do_debug_orig, bm->debug, bm->spNAME[bm->which_check], bm->checkbox, bm->checkstart, bm->checkstop);
 
-	if (verbose > 1)
+	if (verbose > 3)
 		printf("Fishing and Bycatch\n");
 
 	if (do_debug_orig || do_debug_dis_orig)

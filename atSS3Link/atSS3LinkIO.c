@@ -448,8 +448,6 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 
 	fprintf(fid, "\n#\n");
 
-	//		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg,
-//	/ (int)bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id], 0.0);
 	num = 0;
 	for (nf = 0; nf < (int) bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; nf++)
 		for (yearIndex = 0; yearIndex < numYears; yearIndex++)

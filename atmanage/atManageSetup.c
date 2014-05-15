@@ -1149,6 +1149,8 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	//printf("Creating management PostLoad arrays\n");
 
 	bm->TAC_over = Util_Alloc_Init_3D_Int(bm->K_num_basket, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
+    
+    Open_Tiered_Output_File(bm);
 }
 
 /* Memory rationalisation ************************************************************/

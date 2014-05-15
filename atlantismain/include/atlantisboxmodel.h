@@ -2390,6 +2390,77 @@ typedef struct {
 	double **Xi;              /* TAC allocation parameter xi by fleet and region */
 	double **Psi;             /* TAC allocation parameter psi by fleet and region */
 	double **Zeta;            /* TAC allocation parameter zeta by fleet and region */
+    
+     /** Arrays used in the assessment itself - were created and freed within functions for Wayte code **/
+    double *propR;
+    double **propSR;
+    
+    double **actualcatch;
+    double **actualeffort;
+    double **actualdiscard;
+    double ***actualbiom;
+    double ***actualcatchsize;
+    
+    double ****rawdata;
+    double *****rawsizedata;
+    double *****rawnumdata;
+    double ****ndata;
+    
+    double *lenprops;
+    double *lencomp;
+    double *ageprops;
+    double *agecomp;
+    
+    double **propvec;
+    double ***newvec;
+    
+    double *props;
+    
+    double **propcatch;
+    double ***propcatch_reg;
+    double *avprop;
+    double **avprop_reg;
+    
+    double *discrate;
+    
+    double **agesel_bysex;
+    double **fval;
+    
+    double *agesel;
+    double *mat;
+    double *wt;
+    double *fvalA;
+    
+    double *numatage;
+    double *ages;
+    int *propgt05;
+    double *z;
+    
+    double *totnumatage;
+    double **sel;
+    double *chi;
+    double *fvalF;
+    
+    double **xunit;
+    double *xpar;
+    double **simplex;
+    double *scale;
+    double *func;
+    
+    double *yield;
+    double *exp_prop;
+    
+    double *num;
+    double *Funkz;
+    
+    double *xyear;
+    double *ycpue;
+    
+    double *expectB;
+    double *expectq;
+    
+    double *TSbiomass;
+    
 
 } RBCarrays;
 
@@ -2400,6 +2471,7 @@ typedef struct {
     
     // SS relevant parameters
     int UseSS;	         /* Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0) */
+    int AssessDelay;     /* Length of delay in the assessment process (years from data collection to RBC setting) */
 	int SSForecastType;  /* SS Forecast type */
     double SSFscalar;    /* SS F scalar */
     int SSControlRule;   /* SS Control Rule method */

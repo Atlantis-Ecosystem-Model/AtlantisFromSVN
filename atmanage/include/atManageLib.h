@@ -26,7 +26,6 @@ int Manage_Get_Max_Species_Fishery_Param ( MSEBoxModel *bm, int paramIndex );
 void Manage_Init(MSEBoxModel *bm, FILE *llogfp);
 void Manage_Free(MSEBoxModel *bm);
 
-
 int Manage_Get_Max_Fishery_Param(MSEBoxModel *bm, int paramIndex);
 int Manage_Get_Max_Species_Fishery_Param(MSEBoxModel *bm, int paramIndex);
 

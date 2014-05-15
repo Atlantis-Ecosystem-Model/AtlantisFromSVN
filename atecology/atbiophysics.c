@@ -723,7 +723,7 @@ void Box_Rugosity(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	int ij = 0;
 	double *Y1; /* Pointer to initial variables of a water column cell */
 
-	if (verbose > 1)
+	if (verbose > 3)
 		printf("Rugosity level assessed\n");
 
 	if(bm->track_rugosity_arag == FALSE) {

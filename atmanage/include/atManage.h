@@ -113,7 +113,9 @@ void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp);
 
 /* Initialisation routines */
 int Read_Manage_Paramaters(MSEBoxModel *bm, char *filename);
+void Open_Tiered_Output_File(MSEBoxModel *bm);
 
+void Close_Tiered_Output_Files(MSEBoxModel *bm);
 
 void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp);
 

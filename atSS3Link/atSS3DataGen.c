@@ -120,16 +120,14 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
     int localised_recruit = (int) (FunctGroupArray[groupIndex].speciesParams[flaglocalrecruit_id]);
     int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
     int Nstocks = FunctGroupArray[groupIndex].numStocks;
-    double *propR;
-    double **propSR;
     double this_SSB = bm->tot_SSB[groupIndex] * bm->X_CN * mg_2_tonne;
     int find_SSB = 0;
     int find_SSBshift = 0;
     double thistot = 0.0;
     
-    propR = Util_Alloc_Init_1D_Double(Nregions, 0.0);
-    propSR = Util_Alloc_Init_2D_Double(Nstocks, Nregions, 0.0);
-    
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propR, Nregions, 0.0);
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propSR, Nstocks, Nregions, 0.0);
+
     /* Find if need SSB_zero */
     if(bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][Nregions] == 0.0)
         find_SSB = 1;
@@ -169,9 +167,9 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
                     
                     this_SSB = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC] * bm->X_CN * mg_2_tonne;
                     bm->tot_SSB[groupIndex] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
-                    propR[r_id] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
+                    bm->RBCestimation.RBCspeciesArray[groupIndex].propR[r_id] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
                     thistot += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
-                    propSR[r_id][stock_id] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
+                    bm->RBCestimation.RBCspeciesArray[groupIndex].propSR[r_id][stock_id] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
                 }
             }
         }
@@ -193,8 +191,8 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
                 
                     this_SSB = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC] * bm->X_CN * mg_2_tonne;
                     thistot += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
-                    propR[r_id] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
-                    propSR[r_id][stock_id] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
+                    bm->RBCestimation.RBCspeciesArray[groupIndex].propR[r_id] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
+                    bm->RBCestimation.RBCspeciesArray[groupIndex].propSR[r_id][stock_id] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
                 }
             }
         }
@@ -202,37 +200,33 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
     
     // Normalise the regional contributions
     for (ij=0; ij < Nregions; ij++) {
-        propR[ij] /= thistot;
+        bm->RBCestimation.RBCspeciesArray[groupIndex].propR[ij] /= thistot;
     
         // Store spawning biomass for the current year
         for (stock_id=0; stock_id < Nstocks; stock_id++) {
-            propSR[ij][stock_id] /= thistot;
-            bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[stock_id][ij][iyr] = bm->tot_SSB[groupIndex] * propSR[ij][stock_id];
+            bm->RBCestimation.RBCspeciesArray[groupIndex].propSR[ij][stock_id] /= thistot;
+            bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[stock_id][ij][iyr] = bm->tot_SSB[groupIndex] * bm->RBCestimation.RBCspeciesArray[groupIndex].propSR[ij][stock_id];
         }
-        bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[Nstocks][ij][iyr] = bm->tot_SSB[groupIndex] * propR[ij];
-        bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[Nstocks][Nregions][iyr] += bm->tot_SSB[groupIndex] * propR[ij];
+        bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[Nstocks][ij][iyr] = bm->tot_SSB[groupIndex] * bm->RBCestimation.RBCspeciesArray[groupIndex].propR[ij];
+        bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[Nstocks][Nregions][iyr] += bm->tot_SSB[groupIndex] * bm->RBCestimation.RBCspeciesArray[groupIndex].propR[ij];
         
         // If appropriate store the SSB_zero
         if(find_SSB) {
             for (stock_id=0; stock_id < Nstocks; stock_id++) {
-                bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[stock_id][ij] = bm->tot_SSB[groupIndex] * propSR[ij][stock_id];
+                bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[stock_id][ij] = bm->tot_SSB[groupIndex] * bm->RBCestimation.RBCspeciesArray[groupIndex].propSR[ij][stock_id];
             }
-            bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][ij] = bm->tot_SSB[groupIndex] * propR[ij];
-            bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][Nregions] += bm->tot_SSB[groupIndex] * propR[ij];
+            bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][ij] = bm->tot_SSB[groupIndex] * bm->RBCestimation.RBCspeciesArray[groupIndex].propR[ij];
+            bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][Nregions] += bm->tot_SSB[groupIndex] * bm->RBCestimation.RBCspeciesArray[groupIndex].propR[ij];
         }
         
         if (find_SSBshift){
             for (stock_id=0; stock_id < Nstocks; stock_id++) {
-                bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift[stock_id][ij] = bm->tot_SSB[groupIndex] * propSR[ij][stock_id];
+                bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift[stock_id][ij] = bm->tot_SSB[groupIndex] * bm->RBCestimation.RBCspeciesArray[groupIndex].propSR[ij][stock_id];
             }
-            bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift[Nstocks][ij] = bm->tot_SSB[groupIndex] * propR[ij];
-            bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift[Nstocks][Nregions] += bm->tot_SSB[groupIndex] * propR[ij];
+            bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift[Nstocks][ij] = bm->tot_SSB[groupIndex] * bm->RBCestimation.RBCspeciesArray[groupIndex].propR[ij];
+            bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift[Nstocks][Nregions] += bm->tot_SSB[groupIndex] * bm->RBCestimation.RBCspeciesArray[groupIndex].propR[ij];
         }
     }
-    
-    // Clean up
-    free1d(propR);
-    free2d(propSR);
     
     return;
 }
@@ -245,17 +239,20 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
  *
  ******************************************************************************/
 void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
-	int f, r, b, ij, nf;
-	double expdisc, sumcatch, sigma, norm;
+	int f, r, b, ij, nf, cohort, basecohort, sn, rn, den, stock_id, r_id, diff, relk, k, s;
+	double expdisc, sumcatch, sigma, norm, this_SSB;
 	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
 	int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
 	int sumregion = Nregions;  // sum over regions
-
-    double **actualcatch = Util_Alloc_Init_2D_Double(Nregions, Nfleets, 0.0);
-	double **actualeffort = Util_Alloc_Init_2D_Double(Nregions, Nfleets, 0.0);
-	double **actualdiscard = Util_Alloc_Init_2D_Double(Nregions, Nfleets, 0.0);
-    
+    int Nstocks = FunctGroupArray[groupIndex].numStocks;
+   
     printf("Finding catch and discard data for %s in yr %d\n", FunctGroupArray[groupIndex].groupCode, iyr);
+    
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch, Nregions, Nfleets, 0.0);
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort, Nregions, Nfleets, 0.0);
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard, Nregions, Nfleets, 0.0);
+    Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualbiom, FunctGroupArray[groupIndex].numCohorts, Nstocks, Nregions, 0.0);
+    Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatchsize, FunctGroupArray[groupIndex].numCohorts, Nstocks, Nregions, 0.0);
   
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
         // map operating model fishery to assessment fishery for the species
@@ -263,10 +260,10 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
 		for (r = 0; r < Nregions; r++) {
 			for(b=0; b<bm->nbox; b++) {
 				if (bm->RBCestimation.RBCspeciesArray[groupIndex].regID[b] == r) {
-					actualeffort[f][r] += bm->CumEffort[nf][b];
-					actualdiscard[f][r] += bm->CumDiscards[groupIndex][nf][b];
+					bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort[f][r] += bm->CumEffort[nf][b];
+					bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard[f][r] += bm->CumDiscards[groupIndex][nf][b];
 					for(ij=0; ij<bm->boxes[b].nz; ij++) {
-						actualcatch[f][r] += bm->CumCatch[groupIndex][nf][b][ij];
+						bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch[f][r] += bm->CumCatch[groupIndex][nf][b][ij];
 					}
 				}
 			}
@@ -285,21 +282,21 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
 			// Get the catch data - always required
 			sigma = sqrt(log(1 + bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV[f] * bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV[f])); //  log-normal sigma from cv
 			norm = Util_xnorm(0.0, sigma, &bm->RBCestimation.Iseedz);
-			bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr] = actualcatch[f][r] * exp(norm - 0.5 * sigma * sigma);
+			bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr] = bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch[f][r] * exp(norm - 0.5 * sigma * sigma);
 
             printf("Doing fleet%d region%d Catch data\n", f, r);
 
 			// Get the effort data - always required
 			sigma = sqrt(log(1 + bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV[f] * bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV[f])); //  log-normal sigma from cv
 			norm = Util_xnorm(0.0, sigma, &bm->RBCestimation.Iseedz);
-			bm->RBCestimation.RBCspeciesArray[groupIndex].EffortData[f][r][iyr] = actualeffort[f][r] * exp(norm - 0.5 * sigma * sigma);
+			bm->RBCestimation.RBCspeciesArray[groupIndex].EffortData[f][r][iyr] = bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort[f][r] * exp(norm - 0.5 * sigma * sigma);
 
             printf("Doing fleet%d region%d Effort data\n", f, r);
             
 			// Get the discard data and rate
 			sigma = sqrt(log(1 + bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[f] * bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[f])); //  log-normal sigma from cv
 			norm = Util_xnorm(0.0, sigma, &bm->RBCestimation.Iseedz);
-			bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[f][r][iyr] = actualdiscard[f][r] * exp(norm - 0.5 * sigma * sigma);
+			bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[f][r][iyr] = bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard[f][r] * exp(norm - 0.5 * sigma * sigma);
 			if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscYears[f][iyr]) {
 				expdisc += bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[f][r][iyr];
 				sumcatch += bm->RBCestimation.RBCspeciesArray[groupIndex].TotCatch[f][r][iyr];
@@ -319,12 +316,44 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
         printf("Doing fleet%d sum\n", f);
 
 	}
-
-    // Tidy up
-    free2d(actualcatch);
-	free2d(actualeffort);
-	free2d(actualdiscard);
-
+    
+    // Get explotation rates - base data
+    for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes; cohort++) {
+        basecohort = floor (cohort / FunctGroupArray[groupIndex].numGeneTypes);
+        sn = FunctGroupArray[groupIndex].structNTracers[cohort];
+        rn = FunctGroupArray[groupIndex].resNTracers[cohort];
+        den = FunctGroupArray[groupIndex].NumsTracers[cohort];
+        
+        for (ij = 0; ij < bm->nbox; ij++) {
+            r_id = bm->regID[ij];
+            diff = bm->wcnz - bm->boxes[ij].nz;
+            for (k = 0; k < bm->boxes[ij].nz; k++) {
+                relk = k + diff;
+                stock_id = Util_Get_Current_Stock_Index(bm, groupIndex, ij, relk);
+                
+                this_SSB = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC] * bm->X_CN * mg_2_tonne;
+                bm->RBCestimation.RBCspeciesArray[groupIndex].actualbiom[r_id][stock_id][basecohort] += this_SSB;
+            }
+ 
+            this_SSB = 0.0;
+            for (f = 0; f < bm->K_num_fisheries; f++) {
+                this_SSB += FunctGroupArray[groupIndex].SizeCaught[cohort][f][ij] + FunctGroupArray[groupIndex].SizeDiscard[cohort][f][ij];
+            }
+            this_SSB *= (bm->X_CN * mg_2_tonne);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatchsize[r_id][stock_id][basecohort] += this_SSB;
+        }
+    }
+    
+    // Get the final explotation rates
+    for (ij=0; ij < Nstocks; ij++) {
+        for (r = 0; r < Nregions; r++) {
+            for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohorts; cohort++) {
+                for (s=0; s < bm->K_num_sexes; s++){
+                    bm->RBCestimation.RBCspeciesArray[groupIndex].Uage[ij][r][s][cohort][iyr] = bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatchsize[r][ij][cohort] / (bm->RBCestimation.RBCspeciesArray[groupIndex].actualbiom[r][ij][cohort] + small_num);
+                }
+            }
+        }
+    }
     
 	return;
 }
@@ -406,31 +435,24 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
     int Ncohorts = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
 	int Nsexes = bm->K_num_sexes;
 	double tempsum;
-	double *lenprops, *lencomp, *ageprops, *agecomp;
-    double **propvec;
-    double ***newvec;
-    double ****ndata;
-    double ****rawdata;
-    double *****rawnumdata;
-    double *****rawsizedata;
     int a_id = 0;  // For use with propvec and newvec
     int l_id = 1;
-
 	double Nsex_samp = 1;
+    vecsize = Nfleets * Nregions * Nsexes;
 
-	rawdata = Util_Alloc_Init_4D_Double(3, bm->K_num_sexes, Nregions, Nfleets, 0.0);   // So data type by sex by region by fleet
-    rawsizedata = Util_Alloc_Init_5D_Double(3, Ncohorts, bm->K_num_sexes, Nregions, Nfleets, 0.0);   // So size data type by age by sex by region by fleet
-    rawnumdata = Util_Alloc_Init_5D_Double(3, Ncohorts, bm->K_num_sexes, Nregions, Nfleets, 0.0);   // So matching numbers data type by age by sex by region by fleet
-	ndata = Util_Alloc_Init_4D_Double(2, bm->K_num_sexes, Nregions, Nfleets, 0.0);  // 2 is because there is age and length data to be handled
-
-	lenprops = Util_Alloc_Init_1D_Double(Nlen, 0.0);
-	lencomp = Util_Alloc_Init_1D_Double(Nlen, 0.0);
-	ageprops = Util_Alloc_Init_1D_Double(Nages + 1, 0.0);  // Plus group for .... ???
-	agecomp = Util_Alloc_Init_1D_Double(Nages + 1, 0.0);
-
-	vecsize = Nfleets * Nregions * Nsexes;
-	propvec = Util_Alloc_Init_2D_Double(vecsize, 3, 0.0);   // One entry for each data type and then another dimension to cover whether age or length being done
-	newvec = Util_Alloc_Init_3D_Double(vecsize, 2, 3, 0.0);
+    Util_Init_4D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata, 3, bm->K_num_sexes, Nregions, Nfleets, 0.0);   // So data type by sex by region by fleet
+    Util_Init_5D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata, 3, Ncohorts, bm->K_num_sexes, Nregions, Nfleets, 0.0);   // So size data type by age by sex by region by fleet
+    Util_Init_5D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata, 3, Ncohorts, bm->K_num_sexes, Nregions, Nfleets, 0.0);   // So matching numbers data type by age by sex by region by fleet
+    Util_Init_4D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].ndata, 2, bm->K_num_sexes, Nregions, Nfleets, 0.0);  // 2 is because there is age and length data to be handled
+    
+    
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops, Nlen, 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp, Nlen, 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops, Nages+1, 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp, Nages+1, 0.0);
+    
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propvec, vecsize, 3, 0.0);   // One entry for each data type and then another dimension to cover whether age or length being done
+    Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].newvec, vecsize, 2, 3, 0.0);
     
     printf("Start getting size data for %s in yr %d\n", FunctGroupArray[groupIndex].groupCode, iyr);
     
@@ -440,14 +462,14 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
     
     // First get the raw data in an easily accessible form for manipulation
     for (it = 0; it < 3; it++) {
-        FindRawData(bm, it, iyr, groupIndex, rawdata, rawnumdata, rawsizedata);
+        FindRawData(bm, it, iyr, groupIndex, bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata, bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata, bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata);
     
         for (f = 0; f < Nfleets; f++) {
             for (r = 0; r < bm->nbox; r++) {
                 for (s=0; s < bm->K_num_sexes; s++){
                     // Get expected proportions
-                    GetAgeProps(bm, groupIndex, 1, it, f, r, s, iyr, ageprops, &bm->RBCestimation.Iseedx);
-                    GetLenProps(bm, groupIndex, 1, it, f, r, s, iyr, lenprops, &bm->RBCestimation.Iseedx);
+                    GetAgeProps(bm, groupIndex, 1, it, f, r, s, iyr, bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops, &bm->RBCestimation.Iseedx);
+                    GetLenProps(bm, groupIndex, 1, it, f, r, s, iyr, bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops, &bm->RBCestimation.Iseedx);
                 }
             }
         }
@@ -466,31 +488,31 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
             for (f = 0; f < Nfleets; f++){
                 for (r = 0; r < Nregions; r++){
                     for (s = 0; s < bm->K_num_sexes; s++){
-                        tempsum += rawdata[f][r][s][it];
+                        tempsum += bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata[f][r][s][it];
                     }
                 }
             }
             for (f = 0; f < Nfleets; f++){
                 for (r = 0; r < Nregions; r++){
                     for (s=0; s < bm->K_num_sexes; s++){
-                        rawdata[f][r][s][it] /= (tempsum + small_num);
+                        bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata[f][r][s][it] /= (tempsum + small_num);
                         jj++;
-                        propvec[it][jj] = rawdata[f][r][s][it];
+                        bm->RBCestimation.RBCspeciesArray[groupIndex].propvec[it][jj] = bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata[f][r][s][it];
                     }
                 }
             }
     
             // Figure out the proportion coming from each fleet and region etc
-            GenMnomial(propvec[it], vecsize, nage_sample, newvec[it][a_id], &bm->RBCestimation.Iseedx, 0);
-            GenMnomial(propvec[it], vecsize, nlen_sample, newvec[it][l_id], &bm->RBCestimation.Iseedx, 0);
+            GenMnomial(bm->RBCestimation.RBCspeciesArray[groupIndex].propvec[it], vecsize, nage_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].newvec[it][a_id], &bm->RBCestimation.Iseedx, 0);
+            GenMnomial(bm->RBCestimation.RBCspeciesArray[groupIndex].propvec[it], vecsize, nlen_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].newvec[it][l_id], &bm->RBCestimation.Iseedx, 0);
     
             jj=0;
             for (f = 0; f < Nfleets; f++){
                 for (r = 0; r < Nregions; r++){
                     for (s=0; s < bm->K_num_sexes; s++){
                         jj++;
-                        ndata[f][r][s][a_id] = (int)(newvec[it][a_id][jj]);
-                        ndata[f][r][s][l_id] = (int)(newvec[it][l_id][jj]);
+                        bm->RBCestimation.RBCspeciesArray[groupIndex].ndata[f][r][s][a_id] = (int)(bm->RBCestimation.RBCspeciesArray[groupIndex].newvec[it][a_id][jj]);
+                        bm->RBCestimation.RBCspeciesArray[groupIndex].ndata[f][r][s][l_id] = (int)(bm->RBCestimation.RBCspeciesArray[groupIndex].newvec[it][l_id][jj]);
                     }
                 }
             }
@@ -510,21 +532,21 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
                     // Add the error
                     if(bm->useGenMnomial) {
                         // Save the new data
-                        nage_sample = ndata[f][r][s][a_id];
-                        nlen_sample = ndata[f][r][s][l_id];
+                        nage_sample = bm->RBCestimation.RBCspeciesArray[groupIndex].ndata[f][r][s][a_id];
+                        nlen_sample = bm->RBCestimation.RBCspeciesArray[groupIndex].ndata[f][r][s][l_id];
                         NageVec = Nages + 1;
                         NlenVec = Nlen;
 
                         if(nage_sample)
-                            GenMnomial(ageprops, NageVec, nage_sample, agecomp, &bm->RBCestimation.Iseedx, 0);
+                            GenMnomial(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops, NageVec, nage_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp, &bm->RBCestimation.Iseedx, 0);
                         if(nlen_sample)
-                            GenMnomial(lenprops, NlenVec, nlen_sample, lencomp, &bm->RBCestimation.Iseedz, 0);
+                            GenMnomial(bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops, NlenVec, nlen_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp, &bm->RBCestimation.Iseedz, 0);
                     } else {
                         // Use method consistent with ecological indicators work
                         if(nage_sample)
-                            GenSample(bm, groupIndex, NageVec, f, r, s, it, nage_sample, agecomp, rawnumdata, rawsizedata, &bm->RBCestimation.Iseedx);
+                            GenSample(bm, groupIndex, NageVec, f, r, s, it, nage_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp, bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata, bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata, &bm->RBCestimation.Iseedx);
                         if(nlen_sample)
-                            GenSample(bm, groupIndex, NlenVec, f, r, s, it, nlen_sample, lencomp, rawnumdata, rawsizedata, &bm->RBCestimation.Iseedz);
+                            GenSample(bm, groupIndex, NlenVec, f, r, s, it, nlen_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp, bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata, bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata, &bm->RBCestimation.Iseedz);
                     }
                 
                     // Store length data first
@@ -535,7 +557,7 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
 
                         // keep track of the final length data generated
                         for (l = 0; l < Nlen; l++)
-                            bm->RBCestimation.RBCspeciesArray[groupIndex].LenComp[f][sex_samp][iyr][it][l] += lencomp[l];
+                            bm->RBCestimation.RBCspeciesArray[groupIndex].LenComp[f][sex_samp][iyr][it][l] += bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp[l];
                     }
                          
                     // Now store age data
@@ -545,26 +567,12 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
                             
                         // keep track of the final age data generated
                         for (aa=0; aa < Nages + 1; aa++)
-                            bm->RBCestimation.RBCspeciesArray[groupIndex].AgeComp[f][sex_samp][iyr][it][aa] += agecomp[aa];
+                            bm->RBCestimation.RBCspeciesArray[groupIndex].AgeComp[f][sex_samp][iyr][it][aa] += bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp[aa];
                     }
                 }
             }
         }
     }
-    
-    printf("Cleaning up at end of GetFishLength_n_AgeData\n");
-
-    // Clean up
-    free5d(rawnumdata);
-    free5d(rawsizedata);
-	free4d(rawdata);
-    free4d(ndata);
-	free(lenprops);
-	free(lencomp);
-    free(ageprops);
-	free(agecomp);
-	free3d(newvec);
-	free2d(propvec);
     
 }
 
@@ -857,23 +865,20 @@ void GenSample(MSEBoxModel *bm, int groupIndex, int vecsize, int nf, int r_id, i
     int ns, nc, l;
     int Ncohorts = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
     int bin_size = (int)(FunctGroupArray[groupIndex].speciesParams[allometic_bin_size_id]);
-    double *props = Util_Alloc_Init_1D_Double(Ncohorts, 0.0);
     double totsum = 0.0;
     double p_a, sum_p, li;
-
-    // Zero comp as likely used before
-    for (ns = 0; ns < vecsize; ns++) {
-        comp[ns] = 0.0;
-    }
+    
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].props, (FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes), 0.0);
+    Util_Init_1D_Double(comp, vecsize, 0.0);
     
     // Find proportions to act as probabilities of selection
     for (nc = 0; nc < Ncohorts; nc++) {
-        props[nc] += rawnumdata[nf][r_id][s][nc][itype];
+        bm->RBCestimation.RBCspeciesArray[groupIndex].props[nc] += rawnumdata[nf][r_id][s][nc][itype];
         totsum += rawnumdata[nf][r_id][s][nc][itype];
     }
     // Normaluse to get into proprtons
     for (nc = 0; nc < Ncohorts; nc++) {
-        props[nc] /= totsum;
+        bm->RBCestimation.RBCspeciesArray[groupIndex].props[nc] /= totsum;
     }
     
     // Need samples per fishery, regions and sexes
@@ -882,7 +887,7 @@ void GenSample(MSEBoxModel *bm, int groupIndex, int vecsize, int nf, int r_id, i
         p_a = ran3(iseed);
         sum_p = 0.0;
         for (nc = 0; nc < Ncohorts; nc++) {
-            sum_p += props[nc];
+            sum_p += bm->RBCestimation.RBCspeciesArray[groupIndex].props[nc];
             if (sum_p > p_a) {
                 // assign sample to the composition results
                 li = rawsizedata[nf][r_id][s][nc][itype];
@@ -893,8 +898,5 @@ void GenSample(MSEBoxModel *bm, int groupIndex, int vecsize, int nf, int r_id, i
             }
         }
     }
-    
-    // CLean up
-    free1d(props);
 }
 

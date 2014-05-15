@@ -569,6 +569,7 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
         
         /* Finalise the setup of the parameters */
         Tier_Assessment_Setup(bm);
+        Tier_Assessment_PostLoad_Allocate(bm);  // This creates arrays used in the assessments itself that were once created and freed within the routines
 	}
 
 	/* Shutdown libxml */
@@ -834,6 +835,7 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
     
 	/* Now allocate the rest of the memory */
 	bm->RBCestimation.UseSS = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "UseSS"));
+    bm->RBCestimation.AssessDelay = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "AssessDelay"));
     
 	childGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Seeds");
 	if (childGroupingNode == NULL)

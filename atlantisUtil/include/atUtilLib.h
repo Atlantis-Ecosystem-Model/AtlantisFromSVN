@@ -95,7 +95,7 @@ double Util_Mich_Ment(double x, double m);
 int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 
 /** Array functions **/
-void Util_Init_5D_Double(double ****array, int dim1, int dim2, int dim3, int dim4, int dim5, double value);
+void Util_Init_5D_Double(double *****array, int dim1, int dim2, int dim3, int dim4, int dim5, double value);
 void Util_Init_4D_Double(double ****array, int dim1, int dim2, int dim3, int dim4, double value);
 void Util_Init_3D_Double(double ***array, int dim1, int dim2, int dim3, double value);
 void Util_Init_2D_Double(double **array, int dim1, int dim2, double value);

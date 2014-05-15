@@ -456,6 +456,7 @@ void Write_Index_Out(MSEBoxModel *bm, int ij);
 /* Tiered assessment initialisation routines */
 int Tier_Assessment_Setup(MSEBoxModel *bm) ;
 int Tier_Assessment_Allocate(MSEBoxModel *bm);
+int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm);
 
 /* Numerical matrix solution and minimisation routines */
 void AmoebaL(MSEBoxModel *bm, double **p, double *y, int ndim, double ftol, int itmax, int funkflag, int nchrt, int YrMax, double prm_sp, int sp, int *nfunk, int *ilow, FILE *ofp, double *xpar);

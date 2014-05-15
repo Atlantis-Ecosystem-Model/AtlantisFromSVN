@@ -34,7 +34,6 @@ void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp);
 void Harvest_Init(MSEBoxModel *bm, FILE *llogfp);
 void Harvest_Free(MSEBoxModel *bm);
 void Harvest_Update_Temp_Catch_Array(MSEBoxModel *bm, FILE *llogfp);
-void Close_Tiered_Output_Files(MSEBoxModel *bm);
 
 /* Harvest Index functions - writing and set/get functions */
 void Harvest_Init_Index_Output(MSEBoxModel *bm, FILE *outputFile);
