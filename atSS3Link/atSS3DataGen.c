@@ -126,7 +126,7 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
     double thistot = 0.0;
     
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propR, Nregions, 0.0);
-    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propSR, Nstocks, Nregions, 0.0);
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propSR, Nregions, Nstocks, 0.0);
 
     /* Find if need SSB_zero */
     if(bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][Nregions] == 0.0)
@@ -248,11 +248,11 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
    
     printf("Finding catch and discard data for %s in yr %d\n", FunctGroupArray[groupIndex].groupCode, iyr);
     
-    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch, Nregions, Nfleets, 0.0);
-    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort, Nregions, Nfleets, 0.0);
-    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard, Nregions, Nfleets, 0.0);
-    Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualbiom, FunctGroupArray[groupIndex].numCohorts, Nstocks, Nregions, 0.0);
-    Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatchsize, FunctGroupArray[groupIndex].numCohorts, Nstocks, Nregions, 0.0);
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch, Nfleets, Nregions, 0.0);
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort, Nfleets, Nregions, 0.0);
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard, Nfleets, Nregions, 0.0);
+    Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualbiom, Nregions, Nstocks, FunctGroupArray[groupIndex].numCohorts, 0.0);
+    Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatchsize, Nregions, Nstocks, FunctGroupArray[groupIndex].numCohorts, 0.0);
   
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
         // map operating model fishery to assessment fishery for the species
@@ -440,10 +440,10 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
 	double Nsex_samp = 1;
     vecsize = Nfleets * Nregions * Nsexes;
 
-    Util_Init_4D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata, 3, bm->K_num_sexes, Nregions, Nfleets, 0.0);   // So data type by sex by region by fleet
-    Util_Init_5D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata, 3, Ncohorts, bm->K_num_sexes, Nregions, Nfleets, 0.0);   // So size data type by age by sex by region by fleet
-    Util_Init_5D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata, 3, Ncohorts, bm->K_num_sexes, Nregions, Nfleets, 0.0);   // So matching numbers data type by age by sex by region by fleet
-    Util_Init_4D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].ndata, 2, bm->K_num_sexes, Nregions, Nfleets, 0.0);  // 2 is because there is age and length data to be handled
+    Util_Init_4D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata, Nfleets, Nregions, bm->K_num_sexes, 3, 0.0);   // So data type by sex by region by fleet
+    Util_Init_5D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata, Nfleets, Nregions, bm->K_num_sexes, Ncohorts, 3, 0.0);   // So size data type by age by sex by region by fleet
+    Util_Init_5D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata, Nfleets, Nregions, bm->K_num_sexes, Ncohorts, 3, 0.0);   // So matching numbers data type by age by sex by region by fleet
+    Util_Init_4D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].ndata, Nfleets, Nregions, bm->K_num_sexes, 2, 0.0);  // 2 is because there is age and length data to be handled
     
     
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops, Nlen, 0.0);
@@ -451,8 +451,8 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops, Nages+1, 0.0);
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp, Nages+1, 0.0);
     
-    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propvec, vecsize, 3, 0.0);   // One entry for each data type and then another dimension to cover whether age or length being done
-    Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].newvec, vecsize, 2, 3, 0.0);
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propvec, 3, vecsize, 0.0);   // One entry for each data type and then another dimension to cover whether age or length being done
+    Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].newvec, 3, 2, vecsize, 0.0);
     
     printf("Start getting size data for %s in yr %d\n", FunctGroupArray[groupIndex].groupCode, iyr);
     

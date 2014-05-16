@@ -190,10 +190,10 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 
 	bm->RBCestimation.RBCspeciesParam[species][AssessFail_id] = FALSE;  // For purposes of sending warning messages later
 
-    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].propcatch, nyears, Nfleets, 0.0);
-    Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[species].propcatch_reg, nyears, Nregions, Nfleets, 0.0);
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].propcatch, Nfleets, nyears, 0.0);
+    Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[species].propcatch_reg, Nfleets, Nregions, nyears, 0.0);
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].avprop, Nfleets, 0.0);
-    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].avprop_reg, Nregions, Nfleets, 0.0);
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].avprop_reg, Nfleets, Nregions, 0.0);
 
 	/******* Find total old TAC *******/
 	TAC_old = 0.0;
@@ -662,8 +662,8 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
         index2 = year;
     }
     
-    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].agesel_bysex, bm->K_num_sexes, FunctGroupArray[species].numCohorts, 0.0);
-    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].fval, bm->K_num_sexes, FunctGroupArray[species].numCohorts, 0.0);
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].agesel_bysex, FunctGroupArray[species].numCohorts, bm->K_num_sexes, 0.0);
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].fval, FunctGroupArray[species].numCohorts, bm->K_num_sexes, 0.0);
 
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].agesel, bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].mat, bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
@@ -997,7 +997,7 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 
 	/* Initialise */
 	ftol = 1.0e-4;
-    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].sel, bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id], Nfleets, 0.0);
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].sel, Nfleets, bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id], 0.0);
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].chi, Nfleets, 0.0);
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].fvalF, Nfleets, 0.0);
     
@@ -1033,7 +1033,7 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 	for (nf = 0; nf < Nfleets; nf++){
 		// Initalise
         Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].totnumatage, bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id], 0.0);
-        Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].Obsageprop, bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id], bm->RBCestimation.RBCspeciesParam[species][CCsel_years_id], 0.0);
+        Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].Obsageprop, bm->RBCestimation.RBCspeciesParam[species][CCsel_years_id], bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id], 0.0);
 		bm->RBCestimation.RBCspeciesParam[species][Ncage_id] = 0;
 		
         for (iy = year - CCsel_years + 1; iy <= year; iy++){
@@ -1066,7 +1066,7 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 			bm->RBCestimation.RBCspeciesArray[species].simplex[0][1] = init_S95;
 			bm->RBCestimation.RBCspeciesArray[species].simplex[0][2] = init_S50;
 
-            Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].xunit, npar, npar, 0.0);
+            Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].xunit, npar+1, npar+1, 0.0);
 
 			for (i=0; i < npar; i++) {
 				for (j=0; j < npar; j++){
