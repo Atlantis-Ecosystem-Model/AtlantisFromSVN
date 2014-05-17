@@ -136,7 +136,10 @@ void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 		GenData(bm, species, year);
 
 		// do the actual assessment
-		DoTierAssessment(bm, species, year-2, llogfp);
+		DoTierAssessment(bm, species, year, llogfp);
+        
+        // store values from each sim for later analysis
+        Evaluation(bm, species, year);
 	}
 
 	return;
@@ -678,6 +681,11 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
     
 	depletion = bm->RBCestimation.RBCspeciesArray[species].SpawnBio[Nstocks][Nregions][year] / sb0;
     
+    if(do_debug) {
+        fprintf(llogfp, "Time: %e, %s SpawnBio: %e sb0: %e\n",
+                bm->dayt, FunctGroupArray[species].groupCode, bm->RBCestimation.RBCspeciesArray[species].SpawnBio[Nstocks][Nregions][year], sb0);
+    }
+    
 	sigma = sqrt(log(1.0 + bm->RBCestimation.Tier1_cv * bm->RBCestimation.Tier1_cv));
 	norm = Util_xnorm(0, sigma, &bm->RBCestimation.Iseedy);
 	depgen = depletion * exp(norm - 0.5 * sigma * sigma);
@@ -742,13 +750,17 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
                 bodysize /= totcount;
             }
             
-			natm = bm->RBCestimation.RBCspeciesArray[species].Mnat[0][0][s][a][index2];
-			sf = bm->RBCestimation.RBCspeciesArray[species].agesel_bysex[s][a] * ftarg;
-			yield += num_individuals * bodysize * (1.0 - exp(-(natm+sf))) * sf/(natm+sf);
+            if( natm || sf ) {
+                natm = bm->RBCestimation.RBCspeciesArray[species].Mnat[0][0][s][a][index2];
+                sf = bm->RBCestimation.RBCspeciesArray[species].agesel_bysex[s][a] * ftarg;
+                yield += num_individuals * bodysize * (1.0 - exp(-(natm+sf))) * sf/(natm+sf);
+            } else {
+                yield += 0.0;
+            }
             
             if(do_debug) {
-                fprintf(llogfp, "Time: %e, %s sex: %d age: %d num: %e bodysize: %e rest: %e sel: %e natm: %e\n",
-                        bm->dayt, FunctGroupArray[species].groupCode, s, a, num_individuals, bodysize, ((1.0 - exp(-(natm+sf))) * sf/(natm+sf)), bm->RBCestimation.RBCspeciesArray[species].agesel_bysex[s][a], natm);
+                fprintf(llogfp, "Time: %e, %s sex: %d age: %d num: %e bodysize: %e rest: %e sel: %e natm: %e, sf: %e, ftarg: %e\n",
+                        bm->dayt, FunctGroupArray[species].groupCode, s, a, num_individuals, bodysize, ((1.0 - exp(-(natm+sf))) * sf/(natm+sf)), bm->RBCestimation.RBCspeciesArray[species].agesel_bysex[s][a], natm, sf, ftarg);
             }
 		}
 	}
