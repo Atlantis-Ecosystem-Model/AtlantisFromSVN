@@ -37,7 +37,7 @@ Tier 	Description																		Coded
 #include "atSS3LinkLib.h"
 
 /* Prototypes */
-void Evaluation(MSEBoxModel *bm, int species, int sim, int year, FILE *llogfp, FILE *fid);
+void Evaluation(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid);
 void getF20_40_48(MSEBoxModel *bm, int species, double *agesel, double *wt, double *mat, double natM, double hsteep, FILE *llogfp);
 void get_T5_F20_40_48(MSEBoxModel *bm, int species, double bstart, double k, double r, FILE *llogfp);
 void newTier3Rule(MSEBoxModel *bm, int species, int year, double current_catch, FILE *llogfp);
@@ -53,7 +53,7 @@ void TierFour(MSEBoxModel *bm, int species, int year, double current_catch, doub
 void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 void TierFive_SP(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid);
 void WriteCPUE(MSEBoxModel *bm, int species, int region, FILE *fid);
-void WriteResults(MSEBoxModel *bm, int species, int region, int sim, int year, FILE *llogfp, FILE *fid);
+void WriteResults(MSEBoxModel *bm, int species, int region, int year, FILE *llogfp, FILE *fid);
 void YPR(MSEBoxModel *bm, int species, double fval, double natM, double *spbpr, double *wt, double *mat, double *sel, FILE *llogfp);
 
 void downhill_simplex(MSEBoxModel *bm, int funkflag, int species, double **simplex, double *func, int npar, double ftol, int iter, int *ok, FILE *llogfp, double *xpar);
@@ -139,7 +139,8 @@ void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 		DoTierAssessment(bm, species, year, llogfp);
         
         // store values from each sim for later analysis
-        Evaluation(bm, species, year);
+        Evaluation(bm, species, year, llogfp, tierRBCfp);
+
 	}
 
 	return;
@@ -2062,7 +2063,7 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 // created  : Mar 2008 Sally
 //
 //******************************************************************************
-void Evaluation(MSEBoxModel *bm, int species, int sim, int year, FILE *llogfp, FILE *fid)
+void Evaluation(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid)
 {
 	int  r;
 	double sb0;
@@ -2074,7 +2075,7 @@ void Evaluation(MSEBoxModel *bm, int species, int sim, int year, FILE *llogfp, F
     int Nstocks = FunctGroupArray[species].numStocks;
 
 	for (r=0; r < Nregions; r++)
-		WriteResults(bm, species, r, sim, year, llogfp, tierRBCfp);
+		WriteResults(bm, species, r, year, llogfp, tierRBCfp);
 
 	if (bm->RBCestimation.RBCspeciesParam[species][Regime_year_id] > 0)
 		sb0 = bm->RBCestimation.RBCspeciesArray[species].SBioZero_shift[0][0];
@@ -2085,8 +2086,8 @@ void Evaluation(MSEBoxModel *bm, int species, int sim, int year, FILE *llogfp, F
 	case tier0: /* ----------- No future catches ---------- */
 		break;
 	case tier1: /* ----------- Tier 1 --------------------- */
-		fprintf(llogfp, "Time: %e %s sim: %d year: %d MaxConvergCrit: %e sb0: %e, EstB0: %e, SpawnBio: %e, EstBcurr: %e, relSpawnBio: %e, EstDepletion: %e, SaveIseedx: %d, SaveIseedz: %d\n",
-			bm->dayt, FunctGroupArray[species].groupCode, sim, year,
+		fprintf(llogfp, "Time: %e %s year: %d MaxConvergCrit: %e sb0: %e, EstB0: %e, SpawnBio: %e, EstBcurr: %e, relSpawnBio: %e, EstDepletion: %e, SaveIseedx: %d, SaveIseedz: %d\n",
+			bm->dayt, FunctGroupArray[species].groupCode, year,
 			bm->RBCestimation.RBCspeciesParam[species][MaxConvergCrit_id], sb0,
 			bm->RBCestimation.RBCspeciesParam[species][EstB0_id],
 			bm->RBCestimation.RBCspeciesArray[species].SpawnBio[Nstocks][Nregions][year],
@@ -2096,16 +2097,16 @@ void Evaluation(MSEBoxModel *bm, int species, int sim, int year, FILE *llogfp, F
 			bm->RBCestimation.SaveIseedx, bm->RBCestimation.SaveIseedz);
 		break;
 	case tier3: /* ------------ Tier 3 --------------------- */
-		fprintf(llogfp, "Time: %e %s sim: %d year: %d F20: %e F40: %e F48: %e Fcurr: %e Tier3_mult: %e MinCyr: %e MaxCyr: %e\n",
-				bm->dayt, FunctGroupArray[species].groupCode, sim, year,
+		fprintf(llogfp, "Time: %e %s year: %d F20: %e F40: %e F48: %e Fcurr: %e Tier3_mult: %e MinCyr: %e MaxCyr: %e\n",
+				bm->dayt, FunctGroupArray[species].groupCode, year,
 				bm->RBCestimation.RBCspeciesParam[species][F20_id], bm->RBCestimation.RBCspeciesParam[species][F40_id],
 				bm->RBCestimation.RBCspeciesParam[species][F48_id], bm->RBCestimation.RBCspeciesParam[species][Fcurr_id],
 				bm->RBCestimation.RBCspeciesParam[species][Tier3_mult_id],
 				bm->RBCestimation.RBCspeciesParam[species][MinCyr_id], bm->RBCestimation.RBCspeciesParam[species][MaxCyr_id]);
 		break;
 	case tier4: /* ------------ Tier 4 --------------------- */
-		fprintf(llogfp, "Time: %e %s sim: %d year: %d CPUEfleet: %e CPUElim: %e CPUEtarg: %e Cmax: %e CPUEav: %e Cmult: %e CCcur: %e RBC: %e\n",
-				bm->dayt, FunctGroupArray[species].groupCode, sim, year,
+		fprintf(llogfp, "Time: %e %s year: %d CPUEfleet: %e CPUElim: %e CPUEtarg: %e Cmax: %e CPUEav: %e Cmult: %e CCcur: %e RBC: %e\n",
+				bm->dayt, FunctGroupArray[species].groupCode, year,
 				bm->RBCestimation.RBCspeciesParam[species][CPUEfleet_id],
 				bm->RBCestimation.RBCspeciesParam[species][CPUElim_id], bm->RBCestimation.RBCspeciesParam[species][CPUEtarg_id],
 				bm->RBCestimation.RBCspeciesParam[species][Cmax_id], bm->RBCestimation.RBCspeciesParam[species][CPUEav_id],
@@ -2119,15 +2120,15 @@ void Evaluation(MSEBoxModel *bm, int species, int sim, int year, FILE *llogfp, F
 		break;
 	case tier5: /* ------------ Tier 5 --------------------- */
 		if (tiertype == new_tier_rule) {  //**********************************
-			fprintf(llogfp, "Time: %e %s sim: %d year: %d F20: %e F40: %e F48: %e Avlen: %e PropAvlen: %e Fcurr: %e True_F: %e Tier3_mult: %e  MinCyr: %e MaxCyr: %e\n",
-					bm->dayt, FunctGroupArray[species].groupCode, sim, year,
+			fprintf(llogfp, "Time: %e %s year: %d F20: %e F40: %e F48: %e Avlen: %e PropAvlen: %e Fcurr: %e True_F: %e Tier3_mult: %e  MinCyr: %e MaxCyr: %e\n",
+					bm->dayt, FunctGroupArray[species].groupCode, year,
 					bm->RBCestimation.RBCspeciesParam[species][F20_id], bm->RBCestimation.RBCspeciesParam[species][F40_id],
 					bm->RBCestimation.RBCspeciesParam[species][F48_id], bm->RBCestimation.RBCspeciesParam[species][Avlen_id],
 					bm->RBCestimation.RBCspeciesParam[species][PropAvlen_id], bm->RBCestimation.RBCspeciesParam[species][Fcurr_id],
 					bm->RBCestimation.RBCspeciesParam[species][True_F_id], bm->RBCestimation.RBCspeciesParam[species][Tier3_mult_id],
 					bm->RBCestimation.RBCspeciesParam[species][MinCyr_id], bm->RBCestimation.RBCspeciesParam[species][MaxCyr_id]);
 			if (year == bm->RBCestimation.RBCspeciesParam[species][MaxYr_id]){
-				fprintf(llogfp,"Time: %e %s sim %d\n", bm->dayt, FunctGroupArray[species].groupCode, sim+1);
+				fprintf(llogfp,"Time: %e %s\n", bm->dayt, FunctGroupArray[species].groupCode);
 			}
 		}
 		break;
@@ -2156,7 +2157,7 @@ void Evaluation(MSEBoxModel *bm, int species, int sim, int year, FILE *llogfp, F
 //
 //******************************************************************************
 
-void WriteResults(MSEBoxModel *bm, int species, int region, int sim, int year, FILE *llogfp, FILE *fid)
+void WriteResults(MSEBoxModel *bm, int species, int region, int year, FILE *llogfp, FILE *fid)
 {
 	int nf;
 	//int r;
@@ -2172,8 +2173,8 @@ void WriteResults(MSEBoxModel *bm, int species, int region, int sim, int year, F
 
     // where region subscript = 0, the value is summed over regions
 	// Write the output to store the result
-	fprintf(fid,"%e %s %d %d %e %e %e %e %e %e %e %e",
-		bm->dayt, FunctGroupArray[species].groupCode, sim, year,
+	fprintf(fid,"%e %s %d %e %e %e %e %e %e %e %e",
+		bm->dayt, FunctGroupArray[species].groupCode, year,
 		sb0, bm->RBCestimation.RBCspeciesArray[species].SpawnBio[Nstock][region][year],
 		bm->RBCestimation.RBCspeciesArray[species].SpawnBio[Nstock][region][year] / sb0,
 		bm->RBCestimation.RBCspeciesParam[species][AssessFail_id],
@@ -2254,7 +2255,7 @@ static FILE * Init_tierRBC_File(MSEBoxModel *bm) {
         quit("Init_tierRBC_File: Can't open %s\n",fname);
     
 	/** Column definitions **/
-	fprintf(fid, "Time Group sim year region sb0 SpawnBio RelSpawnBio AssessFail RBCest TACdisc TACpost TAC est");
+	fprintf(fid, "Time Group year region sb0 SpawnBio RelSpawnBio AssessFail RBCest TACdisc TACpost TAC est");
     
     for (nf = 0; nf < Nfleets; nf++)
 		fprintf(fid, " fleet%d-catch", nf);
