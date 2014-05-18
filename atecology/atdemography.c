@@ -1384,7 +1384,7 @@ void Find_Final_Recruit_Distribtuion(MSEBoxModel *bm, int species, double enviro
 	for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
 
 		//if (do_debug && (bm->which_check == species)) {
-		if (bm->which_check == species) {
+		if ((bm->which_check == species) || (species == 20) || (species == 21) || (species == 24)) {
 			fprintf( llogfp,
 					"Time: %e, box%d-%d, species %s, localised_recruit case: %d, BulkRecruits: %e, enviro_scalar: %e, hab_scalar: %e, vertdistrib: %e, recruit_hdistrib[%d][%s]: %e, localised_recruit: %d (EMBRYO[%s][%d]: %e)\n",
 					bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, localised_recruit, EMBRYO[species].BulkRecruits[ngene],
@@ -1484,7 +1484,7 @@ void Find_Final_Recruit_Distribtuion(MSEBoxModel *bm, int species, double enviro
 			break;
 		}
 
-		if (bm->which_check == species) {
+		if ((bm->which_check == species) || (species == 20) || (species == 21) || (species == 24)) {
 			fprintf(llogfp, "species %s: totrecruit[%d][%d]: %e, num_recruit: %e, qid: %d\n", 
 				FunctGroupArray[species].groupCode, stock_id, ngene, totrecruit[species][stock_id][ngene],
 				EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid], qid);
@@ -1731,7 +1731,8 @@ void Get_Settlers(MSEBoxModel *bm, int species, int wclayer, int stock_id, int d
 	}
 	for (ngene = 0; ngene < sp_numGeneTypes; ngene ++) {
 
-		if (do_debug && (bm->which_check == species)) {
+		//if (do_debug && (bm->which_check == species)) {
+        if ((do_debug && (bm->which_check == species)) || (species == 20) || (species == 21) || (species == 24)) {
 			fprintf(llogfp, "Time: %e, %s get settlers  ngene: %d, StartDay: %d, EndDay: %d, sp_checkday: %d\n",
 					bm->dayt, FunctGroupArray[species].groupCode, ngene, EMBRYO[species].StartDay[ngene][expect_id],
 					EMBRYO[species].EndDay[ngene][expect_id], sp_checkday);
@@ -1744,10 +1745,12 @@ void Get_Settlers(MSEBoxModel *bm, int species, int wclayer, int stock_id, int d
 				EMBRYO[species].recruitSPden[ngene] = EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][expect_id] / EMBRYO[species].RecruitPeriod[expect_id];
 				temprec = 1.0;
 
-				if (do_debug && (species == bm->which_check))
+                //if (do_debug && (bm->which_check == species)) {
+                if ((do_debug && (bm->which_check == species)) || (species == 20) || (species == 21) || (species == 24)) {
 					fprintf(llogfp, "get settlers %s box%d wclayer: %d flagt case num_recruits: %e, period: %e, recruitSPden: %e\n",
 						FunctGroupArray[species].groupCode, bm->current_box, wclayer, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][expect_id],
 						EMBRYO[species].RecruitPeriod[expect_id], EMBRYO[species].recruitSPden[ngene]);
+                }
 
 			} else {
 				/* Humped recruitment distribution through recruitment period */
@@ -1755,9 +1758,11 @@ void Get_Settlers(MSEBoxModel *bm, int species, int wclayer, int stock_id, int d
 				temprec = Util_Lognorm_Distrib(rec_m, rec_sigma, step1);
 				EMBRYO[species].recruitSPden[ngene] = EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][expect_id] * temprec;
 
-				if (do_debug && (species == bm->which_check))
+                //if (do_debug && (bm->which_check == species)) {
+                if ((do_debug && (bm->which_check == species)) || (species == 20) || (species == 21) || (species == 24)) {
 					fprintf(llogfp, "get settlers %s humped case step1: %e, temprec: %e, rec_m: %e, rec_sigma: %e, num_recruits: %e, recruitSPden: %e\n",
 						FunctGroupArray[species].groupCode, step1, temprec, rec_m, rec_sigma, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][expect_id], EMBRYO[species].recruitSPden[ngene]);
+                }
 
 			}
 
@@ -1766,8 +1771,9 @@ void Get_Settlers(MSEBoxModel *bm, int species, int wclayer, int stock_id, int d
 				EMBRYO[species].Larvae[stock_id][ngene][expect_id] -= EMBRYO[species].recruitSPden[ngene];
 			}
 
-			if (do_debug && (bm->which_check == species)) {
-				fprintf(llogfp, "Time: %e, %s ngene: %d, StartDay: %d, EndDay: %d, sp_checkday: %d, nowrap recruitSPden: %e, remaining larvae: %e, num_recruits%d-%d: %e, temprec: %e, RecruitPeriod: %e, flagtrecruitdistrib: %d\n", 
+            //if (do_debug && (bm->which_check == species)) {
+            if ((do_debug && (bm->which_check == species)) || (species == 20) || (species == 21) || (species == 24)) {
+				fprintf(llogfp, "Time: %e, %s ngene: %d, StartDay: %d, EndDay: %d, sp_checkday: %d, nowrap recruitSPden: %e, remaining larvae: %e, num_recruits%d-%d: %e, temprec: %e, RecruitPeriod: %e, flagtrecruitdistrib: %d\n",
 					bm->dayt, FunctGroupArray[species].groupCode, ngene, EMBRYO[species].StartDay[ngene][expect_id], EMBRYO[species].EndDay[ngene][expect_id], sp_checkday,
 					EMBRYO[species].recruitSPden[ngene], EMBRYO[species].Larvae[stock_id][ngene][expect_id], bm->current_box, wclayer, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][expect_id], 
 					temprec, EMBRYO[species].RecruitPeriod[expect_id], flagtrecruitdistrib);
@@ -2327,7 +2333,8 @@ void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned
 		}
 
 		/**/
-		if ((recruitDEN[cohort] > 0) && do_debug && (species == bm->which_check)) {
+		//if ((recruitDEN[cohort] > 0) && do_debug && (species == bm->which_check)) {
+        if (((recruitDEN[cohort] > 0) && do_debug && (species == bm->which_check)) || (species == 20) || (species == 21) || (species == 24)) {
 			fprintf(llogfp, "Time: %e, box%d %s-%d newden: %e, recruitSPden: %e\n", bm->dayt, bm->current_box, FunctGroupArray[species].groupCode, cohort,
 					localWCTracers[vidd], recruitDEN[cohort]);
 		}
@@ -2344,7 +2351,7 @@ void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned
 		}
 
 	}
-	if ((do_debug && (bm->which_check == species)) || (!_finite(localWCTracers[vidd]))) {
+	if (((do_debug && (bm->which_check == species)) || (!_finite(localWCTracers[vidd]))) || (species == 20) || (species == 21) || (species == 24)) {
 		fprintf(llogfp, "Time: %e %s-%d newPool: %e (%e) with SN: %e RN: %e (Spawned_Matter: %e shiftDEN: %e)\n",
 				bm->dayt, FunctGroupArray[species].groupCode, cohort,
 				localWCTracers[vidd], shiftVERT[species][cohort][DEN_id],

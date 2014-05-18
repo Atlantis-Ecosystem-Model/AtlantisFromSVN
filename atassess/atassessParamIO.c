@@ -867,6 +867,7 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
     bm->RBCestimation.SSFreportBasis = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "SSFreportBasis"));
     bm->RBCestimation.SSnoBiasAdj = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "SSnoBiasAdj"));
     bm->RBCestimation.SSnumGrowthPatterns = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "SSnumGrowthPatterns"));
+    bm->RBCestimation.SSmaxage = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "SSmaxage"));
     
     
 	/** assessment specifications */
@@ -1196,7 +1197,7 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
     
 	attributeGroup = getParentNode(bm, fileName, groupingNode, "MeanLenAge", errorString);
     for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-        if (bm->RBCestimation.RBCspeciesParam[guild][flagLAdirect_id] > 0)
+        if (!bm->RBCestimation.RBCspeciesParam[guild][flagLAdirect_id])
             readStockAgeAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].MeanLenAge, no_checking, errorString, bm->RBCestimation.RBCspeciesParam[guild][MaxAge_id]);
     }
     

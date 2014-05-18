@@ -674,6 +674,7 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSFreportBasis", "SS F reporting basis", "", XML_TYPE_INTEGER, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSnoBiasAdj", "SS last year of no bias adjustment - relative to model start", "", XML_TYPE_INTEGER, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSnumGrowthPatterns", "SS Number of growth patterns", "", XML_TYPE_INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSmaxage", "SS maximum of MaxAge across all groups", "", XML_TYPE_INTEGER, "0");
     
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "useGenMnomial", "Whether using useGenMnomial for length/age data generation (1) yes (0) no", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "CPUElim", "CPUE limit reference point as a proportion of target reference point", "", XML_TYPE_FLOAT, "0");

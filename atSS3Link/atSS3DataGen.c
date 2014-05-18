@@ -35,6 +35,9 @@ void GenData(MSEBoxModel *bm, int groupIndex, int yearIndex) {
 	// spawning biomass data
 	GetBiomassData(bm, groupIndex, yearIndex);
 
+    // length and weight at age data
+	GetLengthWeightData(bm, groupIndex, yearIndex);
+
     // fishery catch and discard data
 	GetCatch_n_DiscardData(bm, groupIndex, yearIndex);
 
@@ -172,6 +175,7 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
                     bm->RBCestimation.RBCspeciesArray[groupIndex].propSR[r_id][stock_id] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
                 }
             }
+            
         }
     } else {
         thistot = 0.0;
@@ -197,6 +201,9 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
             }
         }
     }
+
+    
+    
     
     // Normalise the regional contributions
     for (ij=0; ij < Nregions; ij++) {
@@ -226,10 +233,95 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
             bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift[Nstocks][ij] = bm->tot_SSB[groupIndex] * bm->RBCestimation.RBCspeciesArray[groupIndex].propR[ij];
             bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift[Nstocks][Nregions] += bm->tot_SSB[groupIndex] * bm->RBCestimation.RBCspeciesArray[groupIndex].propR[ij];
         }
+        
+        fprintf(bm->logFile,"Time: %e iyr: %d %s region: %d propR: %e SpawnBioReg: %e SBioZeroReg: %e, SpawnBioTot: %e SBioZeroTot: %e tot_SSB: %e\n",
+                bm->dayt, iyr, FunctGroupArray[groupIndex].groupCode, ij, bm->RBCestimation.RBCspeciesArray[groupIndex].propR[ij],
+                bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[Nstocks][Nregions][iyr],
+                bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][Nregions],
+                bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[Nstocks][ij][iyr],
+                bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][ij], bm->tot_SSB[groupIndex]);
     }
     
     return;
 }
+
+/*****************************************************************************
+ *
+ * Name: GetLengthWeightData
+ * Decription: gathers the length and weight at age data
+ *
+ *****************************************************************************/
+void GetLengthWeightData(MSEBoxModel *bm, int groupIndex, int iyr) {
+    int ij, k, cohort, diff, sn, rn, den, relk, stock_id, basecohort, ia;
+    int Nstocks = FunctGroupArray[groupIndex].numStocks;
+    int Nages = bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id];
+    double Wgt, totnum;
+    
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propCount, Nstocks, 0.0);
+    if (bm->RBCestimation.RBCspeciesParam[groupIndex][flagLAdirect_id]) {
+        Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex   ].MeanLenAge, Nstocks, bm->K_num_sexes, Nages, 0.0);
+    }
+    
+    // Get size if appropriate
+    for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes; cohort++) {
+        sn = FunctGroupArray[groupIndex].structNTracers[cohort];
+        rn = FunctGroupArray[groupIndex].resNTracers[cohort];
+        den = FunctGroupArray[groupIndex].NumsTracers[cohort];
+        basecohort = floor (cohort / FunctGroupArray[groupIndex].numGeneTypes);
+        ia = basecohort * FunctGroupArray[groupIndex].ageClassSize;
+        
+        if (bm->RBCestimation.RBCspeciesParam[groupIndex][flagWAdirect_id]) {
+            for (stock_id = 0; stock_id < Nstocks; stock_id++) {
+                for (ij = 0; ij < bm->K_num_sexes; ij++) {
+                    bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge[stock_id][ij][ia][iyr] = 0.0;
+                }
+            }
+        }
+        
+        Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propCount, Nstocks, 0.0);  // As need to reinitalise each for each cohort
+        
+        totnum  = 0.0;
+        for (ij = 0; ij < bm->nbox; ij++) {
+            diff = bm->wcnz - bm->boxes[ij].nz;
+            for (k = 0; k < bm->boxes[ij].nz; k++) {
+                relk = k + diff;
+                stock_id = Util_Get_Current_Stock_Index(bm, groupIndex, ij, relk);
+                if(bm->boxes[ij].tr[k][den] > bm->min_dens) {
+                    Wgt = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]);
+                    totnum += bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC];
+                    if (bm->RBCestimation.RBCspeciesParam[groupIndex][flagLAdirect_id]) {
+                        bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge[stock_id][FEMALE][ia] += (Ecology_Get_Size(bm, groupIndex, Wgt) * bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC] * bm->X_CN * mg_2_tonne);
+                     }
+                     if (bm->RBCestimation.RBCspeciesParam[groupIndex][flagWAdirect_id]) {
+                         bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge[stock_id][FEMALE][ia][iyr] += ((bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn])  * bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC] * bm->X_CN * mg_2_tonne);
+                     }
+                     bm->RBCestimation.RBCspeciesArray[groupIndex].propCount[stock_id] += 1.0;
+                }
+            }
+        }
+        // Get final average sizes (which have been weighted based on numbers per box contributing
+        if ((bm->RBCestimation.RBCspeciesParam[groupIndex][flagLAdirect_id]) && (bm->RBCestimation.RBCspeciesArray[groupIndex].propCount[stock_id])){
+            for (stock_id = 0; stock_id < Nstocks; stock_id++) {
+                for (ij = 0; ij < bm->K_num_sexes; ij++) {
+                    bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge[stock_id][FEMALE][ia] /= bm->RBCestimation.RBCspeciesArray[groupIndex].propCount[stock_id];
+                }
+            }
+        }
+        
+        if ((bm->RBCestimation.RBCspeciesParam[groupIndex][flagWAdirect_id]) && (bm->RBCestimation.RBCspeciesArray[groupIndex].propCount[stock_id])){
+            for (stock_id = 0; stock_id < Nstocks; stock_id++) {
+                for (ij = 0; ij < bm->K_num_sexes; ij++) {
+                    bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge[stock_id][FEMALE][ia][iyr] /= bm->RBCestimation.RBCspeciesArray[groupIndex].propCount[stock_id];
+                }
+            }
+        }
+    
+    }
+    
+    return;
+}
+
+
 
 
 /******************************************************************************
