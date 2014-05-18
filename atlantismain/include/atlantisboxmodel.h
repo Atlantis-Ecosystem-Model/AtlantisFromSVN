@@ -2488,7 +2488,6 @@ typedef struct {
     int SSFreportBasis;  /* SS F reporting basis */
     int SSnoBiasAdj;       /* SS last year of no bias adjustment - relative to model start */
     int SSnumGrowthPatterns;  /* SS Number of growth patterns */
-    int SSmaxage;        /* SS maximum of MaxAge across all groups */
 
 	int initHistFileDone;  /*Flag indicating whether the history file has been initialised or not */
 	//int Tier3_Fcalc;  /* Type of tier3 F calculation to use: 1 = catch-curve, 2 = ASPM, 3 = true F */
