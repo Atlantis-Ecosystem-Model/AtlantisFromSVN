@@ -566,6 +566,9 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 								if (tracerArray[FunctGroupArray[sp].NumsTracers[cohort]] <= bm->min_dens)
 									continue;
 
+								if(tracerArray[FunctGroupArray[sp].NumsTracers[cohort]] == 1e-16)
+									continue;
+
 								B = tracerArray[FunctGroupArray[sp].NumsTracers[cohort]]
 										* (tracerArray[FunctGroupArray[sp].structNTracers[cohort]] + tracerArray[FunctGroupArray[sp].resNTracers[cohort]]);
 
@@ -580,6 +583,9 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 								B = tracerArray[FunctGroupArray[sp].totNTracers[cohort]];
 								Bflux = fluxArray[FunctGroupArray[sp].totNTracers[cohort]];
 								oldB = B - Bflux * timeValue;
+
+								if(B == bm->min_pool)
+									continue;
 							}
 							if (B > 0 && fabs(Bflux) > 0) {
 
@@ -598,7 +604,6 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 											FunctGroupArray[sp].groupCode, cohort, B, elementValue, elementflux, newValue, ratio);
 									abort();
 								}
-
 
 								if(it_count == 1 && tracerIndex == p_id && FunctGroupArray[sp].isVertebrate == FALSE && sp == 13){
 
