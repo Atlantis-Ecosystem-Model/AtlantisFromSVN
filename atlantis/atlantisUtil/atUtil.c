@@ -761,6 +761,8 @@ int Util_ncopen(const char *destFolder, const char* name ,int mode){
 
 	updateFolderSeps(fileName);
 
+	trim(fileName);
+
 	/**
 	 *	Open the file to check that it exists if the mode is NC_NOWRITE.
 	 *	The netcdf library should return an error if the file
