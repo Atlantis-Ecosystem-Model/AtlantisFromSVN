@@ -19,6 +19,7 @@
 
 static double Assess_errfun (double xlim);
 static void getMove(MSEBoxModel *bm, int species);
+static void SetUpBiology(MSEBoxModel *bm, int species);
 
 /**
  * Allocate the Tier assessment data structures.
@@ -46,6 +47,9 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		/* Length attributes */
 		bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id] = bm->K_num_size;
 		nLen = (int)bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id];
+        
+        if (FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].ageClassSize > bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id])
+            bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].ageClassSize;
 
 		bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id] = bm->RBCestimation.HistYrMin;
 		bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] = bm->RBCestimation.HistYrMax;
@@ -129,7 +133,6 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		bm->RBCestimation.RBCspeciesArray[groupIndex].LFss = Util_Alloc_Init_4D_Int(4, nYears, bm->K_num_sexes, bm->K_num_fisheries, 0);
 
 		/* Assessment specifications */
-		bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].ageClassSize;
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Ageing_error = Util_Alloc_Init_1D_Double(AccumAge+1, 0.0);     /* Aging error matrix. dimensions 0..AccumAge (SS data file) */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort = Util_Alloc_Init_2D_Double(bm->K_num_sexes, bm->K_num_stocks_per_sp, 0.0);
 
@@ -247,6 +250,10 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
     bm->RBCestimation.nFuture = (int)(4 + bm->tstop / 86400);  // As can't prohect beyond end of run but buffer for year+2 etc
     
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
+        
+        if (FunctGroupArray[groupIndex].speciesParams[tier_id] == 0) // Not needed as not assessed
+            continue;
+        
 		nPast = bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id] + 1;
 		nYears = bm->RBCestimation.nFuture + nPast;
         
@@ -354,6 +361,29 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
         }
         
         bm->RBCestimation.RBCspeciesArray[groupIndex].TSbiomass = Util_Alloc_Init_1D_Double(1000, 0.0);
+        
+        // Finalise array contents for use in tiered assessments
+		SetUpBiology(bm, groupIndex);       // TODO: need to do this dynamically?   Needed here or in otehr spot?
+        
+        /* As getting recruitment from Atlantis I'm not sure we need this
+         mint = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id]);
+         maxt = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxYr_id]);
+         // set up recruitment deviations
+         SetUpRecDevs(bm, groupIndex, mint, maxt);
+         
+         // calc std error of recruitment deviations (mean is 0)
+         ssq = 0;
+         sum = 0;
+         mint = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevMinYr_id]);
+         maxt = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevMaxYr_id]);
+         for (t = mint; t < maxt; t++) {
+         ssq += bm->RBCestimation.RBCspeciesArray[groupIndex].RecDevs[r][t] * bm->RBCestimation.RBCspeciesArray[groupIndex].RecDevs[r][t];
+         sum += bm->RBCestimation.RBCspeciesArray[groupIndex].RecDevs[r][t];
+         }
+         bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevStdev_id] = sqrt((ssq - sum * sum)/ ((bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevMaxYr_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevMinYr_id])));
+         */
+        
+
         
 	}
     
@@ -1179,8 +1209,8 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 
 	/* Transfer data from Atlantis data structures into RBC data structures */
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
-        if ( bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] > bm->RBCestimation.OverallMaxAge ) {
-            quit("MaxAge (%e) for %s is > RBCestimation.OverallMaxAge (%d), please reset RBCestimation.OverallMaxAge to the same value as MaxAge (or larger)",
+        if ( (FunctGroupArray[groupIndex].speciesParams[tier_id] > 0) && (bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] > bm->RBCestimation.OverallMaxAge )) {
+            quit("MaxAge (%e) for %s is > RBCestimation.OverallMaxAge (%d), please reset RBCestimation.OverallMaxAge to the same value to MaxAge or numcohorts * ageclass size (as listed in the Groups.csv file) which ever is larger",
                  bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id], FunctGroupArray[groupIndex].groupCode, bm->RBCestimation.OverallMaxAge);
         }
         
@@ -1232,27 +1262,6 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 		// calculate Freference values and av length at F
 		getF20_40_48_init_len(bm, groupIndex);
 
-		// set up arrays used in tiered assessments
-		SetUpBiology(bm, groupIndex);       // TODO: need to do this dynamically?   Needed here or in otehr spot?
-
-        /* As getting recruitment from Atlantis I'm not sure we need this
-         mint = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id]);
-         maxt = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxYr_id]);
-		// set up recruitment deviations
-		SetUpRecDevs(bm, groupIndex, mint, maxt);
-
-		// calc std error of recruitment deviations (mean is 0)
-		ssq = 0;
-		sum = 0;
-		mint = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevMinYr_id]);
-		maxt = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevMaxYr_id]);
-		for (t = mint; t < maxt; t++) {
-			ssq += bm->RBCestimation.RBCspeciesArray[groupIndex].RecDevs[r][t] * bm->RBCestimation.RBCspeciesArray[groupIndex].RecDevs[r][t];
-			sum += bm->RBCestimation.RBCspeciesArray[groupIndex].RecDevs[r][t];
-		}
-		bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevStdev_id] = sqrt((ssq - sum * sum)/ ((bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevMaxYr_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevMinYr_id])));
-         */
-         
 		// set flag that need to generate historical data
 		bm->RBCestimation.RBCspeciesParam[groupIndex][HistDataInit_id] = FALSE;
 

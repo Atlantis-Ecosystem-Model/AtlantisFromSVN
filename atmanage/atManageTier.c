@@ -220,6 +220,8 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	/******* Do the tier analyses *******/
 	switch (tier){
 	case tier0: /* ----------- No future catches ---------- */
+        bm->RBCestimation.RBCspeciesParam[species][AssessFail_id] = 1;
+        RBC = bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = TAC_old;
 		break;
 	case tier1: /* ----------- Tier 1 --------------------- */
             if (!bm->RBCestimation.UseSS) {
@@ -231,6 +233,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	case tier2: /* ----------- Tier 2 --------------------- */
 		// No nothing for now so set it as an assess fail until rules for this tier are instituted
         bm->RBCestimation.RBCspeciesParam[species][AssessFail_id] = 1;
+        RBC = bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = TAC_old;
 		break;
 	case tier3: /* ------------ Tier 3 --------------------- */
 		bm->RBCestimation.RBCspeciesParam[species][True_F_id] = TierThree_trueF(bm, species, year, AgeSel95, llogfp);
