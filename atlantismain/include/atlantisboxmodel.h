@@ -3999,7 +3999,7 @@ typedef struct {
 	int K_num_sedbin; /* Number of sediment bins in biomass size spectra */
 	int K_num_abcbin; /* Number of bins in the ABC curve calculation */
 	int K_num_trophbin; /* Number of bins in trophic spectrum */
-	int maxage; /* Maximum recorded age of any vertebrate in the model */
+	int K_max_agekey; /* Maximum recorded age of any vertebrate in the model - for age length key */
 	int maxTL; /* Maximum number of trophic levels for Lindeman network analysis */
 	double cdz; /* Critical depth defining inshore-offshore break */
 

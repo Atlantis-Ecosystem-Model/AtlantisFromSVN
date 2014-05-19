@@ -223,8 +223,8 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 	stockinfo = (double ****) alloc4d(2, bm->nfzones, bm->K_num_tot_sp, 11);
 
 	/* Fisheries data */
-	agelengthkey = (double *****) alloc5d(2, bm->nfzones, bm->K_num_tot_sp, bm->maxage, bm->K_num_size);
-	agebins = (double *****) alloc5d(2, bm->K_num_size, bm->maxage, bm->nfzones, bm->K_num_tot_sp);
+	agelengthkey = (double *****) alloc5d(2, bm->nfzones, bm->K_num_tot_sp, bm->K_max_agekey, bm->K_num_size);
+	agebins = (double *****) alloc5d(2, bm->K_num_size, bm->K_max_agekey, bm->nfzones, bm->K_num_tot_sp);
 	fishery = (double *****) alloc5d(2, bm->nbox, bm->K_num_tot_sp, bm->K_num_fisheries, 3);
 	samplenums = (double **) alloc2d(3, bm->K_num_sampleage);
 	sizebins = (double ******) alloc6d(2, 2, bm->K_num_size, bm->nfzones, bm->K_num_tot_sp, 5);

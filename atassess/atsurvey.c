@@ -391,7 +391,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 	int lbin;
 	/* double correct_size = 0; Not used here as all vertebrates corrected at the end of FishEstimates() */
 
-	int cmaxage = bm->maxage - 1;
+	int cmaxage = bm->K_max_agekey - 1;
 	int cmaxsize = bm->K_num_size - 1;
 
 	if (verbose) {
@@ -432,7 +432,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 		for (k = 0; k < bm->K_num_tot_sp; k++) {
 			if ((FunctGroupArray[k].groupType == BIRD) || (FunctGroupArray[k].groupType == MAMMAL)) {
 				for (b = 0; b < bm->nfzones; b++)
-					for (j = 0; j < bm->maxage; j++)
+					for (j = 0; j < bm->K_max_agekey; j++)
 						for (i = 0; i < bm->K_num_size; i++)
 							agebins[k][b][j][i][sample_id] = 0.0;
 			}
@@ -753,12 +753,12 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 
 							/* Age-length keys */
 							sum = 0.0;
-							for (j = 0; j < bm->maxage; j++) {
+							for (j = 0; j < bm->K_max_agekey; j++) {
 								agelengthkey[i][j][sp][z][sample_id] = agebins[sp][z][j][i][sample_id];
 								/* Normalise so each length bin adds up to one across the ages */
 								sum += agelengthkey[i][j][sp][z][sample_id];
 							}
-							for (j = 0; j < bm->maxage; j++)
+							for (j = 0; j < bm->K_max_agekey; j++)
 								agelengthkey[i][j][sp][z][sample_id] /= (sum + TINY);
 						}
 
@@ -1101,7 +1101,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 	int chrt, z, b, bb, i, j, k, samplen1, samplen2, nsample, sp, diffdz, nzk, relk, ltc, cage, matage, fishery_id, sp_AgeClassSize, stock_id, ai;
 	double rawn, sample, rawwgt, q, lngth, avail, bioms, wgt, rawlngth, vol, raw, sum, step1, eaten, min, raw1, raw2, contrib1, contrib2, correct_size;
 
-	int cmaxage = bm->maxage - 1;
+	int cmaxage = bm->K_max_agekey - 1;
 	int cmaxsize = bm->K_num_size - 1;
 
 	int Yr = (int) floor(ROUNDGUARD + ((bm->dayt - bm->tassessstart) / 365.0));
@@ -1126,7 +1126,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 			if (FunctGroupArray[k].isVertebrate == TRUE) {
 				if ((FunctGroupArray[k].groupType != BIRD) && (FunctGroupArray[k].groupType != MAMMAL)) {
 					for (b = 0; b < bm->nfzones; b++)
-						for (j = 0; j < bm->maxage; j++)
+						for (j = 0; j < bm->K_max_agekey; j++)
 							for (i = 0; i < bm->K_num_size; i++)
 								agebins[k][b][j][i][sample_id] = 0.0;
 				}
@@ -1330,12 +1330,12 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 
 							/* Age-length keys */
 							sum = 0.0;
-							for (j = 0; j < bm->maxage; j++) {
+							for (j = 0; j < bm->K_max_agekey; j++) {
 								agelengthkey[i][j][sp][z][sample_id] = agebins[sp][z][j][i][sample_id];
 								/* Normalise so each length bin adds up to one across the ages */
 								sum += agelengthkey[i][j][sp][z][sample_id];
 							}
-							for (j = 0; j < bm->maxage; j++)
+							for (j = 0; j < bm->K_max_agekey; j++)
 								agelengthkey[i][j][sp][z][sample_id] /= (sum + TINY);
 						}
 
@@ -1384,8 +1384,8 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 						/* Get data */
 						/* Note: Using year classes so use agemat * age classsize */
 						matage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].ageClassSize);
-						if (matage > bm->maxage)
-							matage = bm->maxage;
+						if (matage > bm->K_max_agekey)
+							matage = bm->K_max_agekey;
 						if (matage > FunctGroupArray[sp].numCohorts)
 							matage = FunctGroupArray[sp].numCohorts;
 

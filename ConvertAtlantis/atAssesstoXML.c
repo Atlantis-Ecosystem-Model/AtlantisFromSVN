@@ -205,7 +205,7 @@ void AssessFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 	//Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_eat", "Total number of invertebrates consumption info is collected for (including flora)", "", XML_TYPE_INTEGER, "1");
 	//Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_invfished", "Total number of invertebrate groups impacted by fishing (including flora)", "", XML_TYPE_INTEGER, "1");
 
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "maxage", "Maximum number of age classes tracked per group in the sampling model's agelengthkey", "", XML_TYPE_INTEGER, "1");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_max_agekey", "Maximum number of age classes tracked per group in the sampling model's agelengthkey", "", XML_TYPE_INTEGER, "1");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_stomaches", "Maximum number of stomaches sampled", "", XML_TYPE_INTEGER, "1");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_size", "Maximum number of size classes tracked per group in the sampling model's agelengthkey", "", XML_TYPE_INTEGER, "1");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_pelbin", "Number of bins used in the pelagic biomass size spectra analysis", "", XML_TYPE_INTEGER, "1");
@@ -838,18 +838,18 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5_p_id, "Asymmetry parameter for surplus production model", "", XML_TYPE_FLOAT, "0");
 
     /* General arrays */
-	Parse_File(bm, fp, fileName, groupingNode, "Ageing_error", "^Ageing_error_", "Ageing error", "", XML_TYPE_FLOATARRAY, bm->maxage, TRUE,
+	Parse_File(bm, fp, fileName, groupingNode, "Ageing_error", "^Ageing_error_", "Ageing error", "", XML_TYPE_FLOATARRAY, bm->K_max_agekey, TRUE,
 			Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
     
     Parse_File(bm, fp, fileName, groupingNode, "RegStructure", "^regID_", "Regions for the assessment", "", XML_TYPE_FLOATARRAY, bm->nbox, TRUE,
                Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
 
     // by sex, stock and age
-    Parse_File(bm, fp, fileName, groupingNode, "Mzero", "MzeroStock[0-9]{0,2}$", "Starting assessment natural mortality by stock, sex and age", "", XML_TYPE_FLOATARRAY, bm->maxage, TRUE, InitAssessStockAgeXML, AssessStockXMLFunction);
+    Parse_File(bm, fp, fileName, groupingNode, "Mzero", "MzeroStock[0-9]{0,2}$", "Starting assessment natural mortality by stock, sex and age", "", XML_TYPE_FLOATARRAY, bm->K_max_agekey, TRUE, InitAssessStockAgeXML, AssessStockXMLFunction);
 
-    Parse_File(bm, fp, fileName, groupingNode, "MeanLenAge", "MeanLenAgeStock[0-9]{0,2}$", "Length at age by stock and sex for assessment", "", XML_TYPE_FLOATARRAY, bm->maxage, TRUE, InitAssessStockAgeXML, AssessStockXMLFunction);
+    Parse_File(bm, fp, fileName, groupingNode, "MeanLenAge", "MeanLenAgeStock[0-9]{0,2}$", "Length at age by stock and sex for assessment", "", XML_TYPE_FLOATARRAY, bm->K_max_agekey, TRUE, InitAssessStockAgeXML, AssessStockXMLFunction);
     
-    //Parse_File(bm, fp, fileName, groupingNode, "SigmaLenAge", "SigmaLenAge_[1-2]Stock[0-9]{0,2}$", "Stdev of length-at-age at age for assessment", "", XML_TYPE_FLOATARRAY, bm->maxage, TRUE, InitAssessStockAgeXML, AssessSigmaLenAgeXMLFunction);
+    //Parse_File(bm, fp, fileName, groupingNode, "SigmaLenAge", "SigmaLenAge_[1-2]Stock[0-9]{0,2}$", "Stdev of length-at-age at age for assessment", "", XML_TYPE_FLOATARRAY, bm->K_max_agekey, TRUE, InitAssessStockAgeXML, AssessSigmaLenAgeXMLFunction);
     
     // by sex and stock
     Parse_File(bm, fp, fileName, groupingNode, "CvLA0", "_CvLA0Stock[0-9]{0,2}$", "CV of length-at-age by stock and sex for age 0", "", XML_TYPE_FLOATARRAY, bm->K_num_sexes, TRUE, InitAssessSexXML, AssessSexXMLFunction);
