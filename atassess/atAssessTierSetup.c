@@ -1179,8 +1179,13 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 
 	/* Transfer data from Atlantis data structures into RBC data structures */
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
-        if ( bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] > bm->RBCestimation.OverallMaxAge ) {
-            quit("MaxAge for %s is > RBCestimation.OverallMaxAge, please reset RBCestimation.OverallMaxAge to the same value as MaxAge (or larger)");
+        
+        if (FunctGroupArray[groupIndex].isImpacted == FALSE)  // As don't need these arrays if not assessed and only assess impacted
+            continue;
+        
+        if (bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] > bm->RBCestimation.OverallMaxAge) {
+            quit("MaxAge (%d) for %s is > RBCestimation.OverallMaxAge (%d), please reset RBCestimation.OverallMaxAge to the same value as MaxAge (or larger)",
+                 bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id], bm->RBCestimation.OverallMaxAge);
         }
         
 		for (n = 0; n < bm->K_num_size; n++) {
