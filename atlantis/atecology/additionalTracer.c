@@ -14,6 +14,8 @@
 
 //static void Update_Ratio_Tracers(MSEBoxModel *bm, HABITAT_TYPES habitat, int tracerIndex);
 
+//static void Finalise_GrazeLive_Gain(MSEBoxModel *bm, HABITAT_TYPES habitat, HABITAT_TYPES globalHabitat);
+
 /*
  * 	Allocate the atomic ratio structure.
  *
@@ -206,26 +208,34 @@ double *TOP_respiration) {
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
 			if (FunctGroupArray[sp].isPrimaryProducer == TRUE) {
 
-				biomass = tracerArray[FunctGroupArray[sp].totNTracers[main_biomass_id]];
-				PRatio = tracerArray[FunctGroupArray[sp].addRatioTracers[0][p_id]];
+				if(FunctGroupArray[sp].habitatCoeffs[habitatType]){
+					biomass = tracerArray[FunctGroupArray[sp].totNTracers[main_biomass_id]];
+					PRatio = tracerArray[FunctGroupArray[sp].addRatioTracers[0][p_id]];
 
-				/* Calculate the existing amount of phosphorus */
-				PSA = PRatio * biomass; /* amount in mg/m^3 */
+					/* Calculate the existing amount of phosphorus */
+					PSA = PRatio * biomass; /* amount in mg/m^3 */
 
-				PSAMIN = FunctGroupArray[sp].speciesParams[Psa_min_id];
+					PSAMIN = FunctGroupArray[sp].speciesParams[Psa_min_id];
 
-				/* Respiration rate per second */
-				RRESP = FunctGroupArray[sp].speciesParams[phyto_resp_rate_id];
+					/* Respiration rate per second */
+					RRESP = FunctGroupArray[sp].speciesParams[phyto_resp_rate_id];
 
-				resp += (biomass * (PSA - PSAMIN) * RRESP * Tcorr) * 1 / 1000.0;
+					resp += (biomass * (PSA - PSAMIN) * RRESP * Tcorr) * 1 / 1000.0;
 
-				/*
-				 //if(strcmp(FunctGroupArray[sp].groupCode, "PL") == 0 &&
-				 if(bm->current_box == 5 && bm->current_layer == 5){
-				 fprintf(bm->logFile, "%s - resp = %e, biomass = %e, PRatio= %e, PSA= %e, PSAMIN= %e, RRESP= %e, Tcorr = %e\n",
-				 FunctGroupArray[sp].groupCode, resp, biomass, PRatio, PSA, PSAMIN,RRESP, Tcorr);
-				 }*/
-				top_resp += (biomass * PSAMIN * RRESP * Tcorr) * 1 / 1000.0;
+					/*
+					 //if(strcmp(FunctGroupArray[sp].groupCode, "PL") == 0 &&
+					 if(bm->current_box == 5 && bm->current_layer == 5){
+					 fprintf(bm->logFile, "%s - resp = %e, biomass = %e, PRatio= %e, PSA= %e, PSAMIN= %e, RRESP= %e, Tcorr = %e\n",
+					 FunctGroupArray[sp].groupCode, resp, biomass, PRatio, PSA, PSAMIN,RRESP, Tcorr);
+					 }*/
+					top_resp += (biomass * PSAMIN * RRESP * Tcorr) * 1 / 1000.0;
+
+//					if(bm->current_box == 1 && bm->current_layer == 1){
+//						fprintf(bm->logFile, "Group %s resp = %e, PSAMIN = %e, RRESP = %e, biomass= %e, Tcorr= %e, PSA= %e, PRatio= %e\n",
+//								FunctGroupArray[sp].groupCode, (biomass * (PSA - PSAMIN) * RRESP * Tcorr) * 1 / 1000.0,
+//								PSAMIN, RRESP, biomass, Tcorr, PSA, PRatio);
+//					}
+				}
 			}
 		}
 	}
@@ -261,27 +271,30 @@ static int Calculate_Carbon_Respiration(MSEBoxModel *bm, BoxLayerValues *boxLaye
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
-			if (FunctGroupArray[sp].isPrimaryProducer == TRUE) {
+			if(FunctGroupArray[sp].habitatCoeffs[habitatType]){
 
-				biomass = tracerArray[FunctGroupArray[sp].totNTracers[main_biomass_id]];
-				PRatio = tracerArray[FunctGroupArray[sp].addRatioTracers[0][c_id]];
+				if (FunctGroupArray[sp].isPrimaryProducer == TRUE) {
 
-				/* Calculate the existing amount of Carbon */
-				PSA = PRatio * biomass; /* amount in mg/m^3 */
+					biomass = tracerArray[FunctGroupArray[sp].totNTracers[main_biomass_id]];
+					PRatio = tracerArray[FunctGroupArray[sp].addRatioTracers[0][c_id]];
 
-				PSAMIN = FunctGroupArray[sp].speciesParams[C_min_id];
+					/* Calculate the existing amount of Carbon */
+					PSA = PRatio * biomass; /* amount in mg/m^3 */
 
-				/* Respiration rate per second */
-				RRESP = FunctGroupArray[sp].speciesParams[phyto_resp_rate_id];
+					PSAMIN = FunctGroupArray[sp].speciesParams[C_min_id];
 
-				resp += (biomass * (PSA - PSAMIN) * RRESP * Tcorr) * 1 / 1000.0;
+					/* Respiration rate per second */
+					RRESP = FunctGroupArray[sp].speciesParams[phyto_resp_rate_id];
 
-				/*
-				 //if(strcmp(FunctGroupArray[sp].groupCode, "PL") == 0 &&
-				 if(bm->current_box == 5 && bm->current_layer == 5){
-				 fprintf(bm->logFile, "%s - resp = %e, biomass = %e, PRatio= %e, PSA= %e, PSAMIN= %e, RRESP= %e, Tcorr = %e\n",
-				 FunctGroupArray[sp].groupCode, resp, biomass, PRatio, PSA, PSAMIN,RRESP, Tcorr);
-				 }*/
+					resp += (biomass * (PSA - PSAMIN) * RRESP * Tcorr) * 1 / 1000.0;
+
+					/*
+					 //if(strcmp(FunctGroupArray[sp].groupCode, "PL") == 0 &&
+					 if(bm->current_box == 5 && bm->current_layer == 5){
+					 fprintf(bm->logFile, "%s - resp = %e, biomass = %e, PRatio= %e, PSA= %e, PSAMIN= %e, RRESP= %e, Tcorr = %e\n",
+					 FunctGroupArray[sp].groupCode, resp, biomass, PRatio, PSA, PSAMIN,RRESP, Tcorr);
+					 }*/
+				}
 			}
 		}
 	}
@@ -310,7 +323,7 @@ static int Calculate_Phosphorus_Decomposition(MSEBoxModel *bm, BoxLayerValues *b
 
 	double decomp;
 
-	decomp = (double) boxLayerInfo->NutsProd[habitatType][P_id];
+	decomp = 0;//(double) boxLayerInfo->NutsProd[habitatType][P_id];
 
 	*PCM_decomp = decomp;
 	*TOP_decomp = 0;
@@ -470,7 +483,11 @@ void Calculate_Element_Flux(MSEBoxModel *bm, double *tracerArray, double *fluxAr
 	int sp, cohort, tracerIndex;
 	double elementflux;
 
+	//Finalise_GrazeLive_Gain(bm, habitat, callHabitat);
+
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+
+
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE && (int) (FunctGroupArray[sp].speciesParams[active_id]) == TRUE) {
 
 			if(FunctGroupArray[sp].habitatCoeffs[habitat] > 0){
@@ -478,7 +495,7 @@ void Calculate_Element_Flux(MSEBoxModel *bm, double *tracerArray, double *fluxAr
 					for (tracerIndex = 0; tracerIndex < num_atomic_id; tracerIndex++) {
 
 
-							for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+						for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 
 							if (FunctGroupArray[sp].isPrimaryProducer == TRUE) {
 								elementflux = FunctGroupArray[sp].addRatioPredGained[habitat][cohort][tracerIndex]
@@ -488,8 +505,14 @@ void Calculate_Element_Flux(MSEBoxModel *bm, double *tracerArray, double *fluxAr
 									- FunctGroupArray[sp].addRatioPred[habitat][cohort][tracerIndex];
 							}
 
-//							if(tracerIndex == p_id && sp == 13 && cohort == 1){
-//								fprintf(bm->logFile, "Before add flux = %.20e\n", fluxArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]]);
+
+
+//							if(tracerIndex == p_id && sp == 6 && cohort == 0 && bm->current_box == 18 && bm->current_layer == 0){
+//								fprintf(bm->logFile, "Before add flux = %.20e, elementflux= %e\n", fluxArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]], elementflux);
+//								fprintf(bm->logFile, "FunctGroupArray[sp].addRatioPredGained[habitat][cohort][tracerIndex] = %Le\n", FunctGroupArray[sp].addRatioPredGained[habitat][cohort][tracerIndex]);
+//
+//								fprintf(bm->logFile, "FunctGroupArray[sp].addRatioPred[habitat][cohort][tracerIndex] = %Le\n", FunctGroupArray[sp].addRatioPred[habitat][cohort][tracerIndex]);
+//
 //							}
 
 							if(callHabitat == EPIFAUNA && (habitat == WC || habitat == SED)){
@@ -504,9 +527,9 @@ void Calculate_Element_Flux(MSEBoxModel *bm, double *tracerArray, double *fluxAr
 							}
 
 
-//							if(tracerIndex == p_id && sp == 13 && cohort == 1){
+//							if(tracerIndex == p_id && sp == 30 && cohort == 0){
 //								if(fabs(elementflux) > 0)
-//								fprintf(bm->logFile, "Calculate_Element_Flux - Group %d, P gained = %.20Le, P lost = %.20Le, flux = %.20e, total flux = %.20e\n",
+//									fprintf(bm->logFile, "Calculate_Element_Flux - Group %d, P gained = %.20Le, P lost = %.20Le, flux = %.20e, total flux = %.20e\n",
 //										sp, FunctGroupArray[sp].addRatioPredGained[habitat][cohort][tracerIndex],
 //										FunctGroupArray[sp].addRatioPred[habitat][cohort][tracerIndex],
 //										elementflux,
@@ -538,7 +561,7 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 	double ratio, elementflux, elementValue, B, Bflux = 0;
 	double oldB, oldRatio;
 	double newValue;
-	double timeValue, diff;
+	double timeValue;//, diff;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		Bflux = 0;
@@ -592,6 +615,11 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 								elementValue = oldRatio * oldB;
 								elementflux = fluxArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]];
 
+#ifdef TURN_OFF_P_IN_VERTEBRATES
+							if(FunctGroupArray[sp].isVertebrate == TRUE)
+								continue;
+#endif
+
 								/* Calculate the new ratio */
 								newValue = elementValue + (elementflux * timeValue);
 								ratio = newValue / B;
@@ -605,27 +633,27 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 									abort();
 								}
 
-								if(it_count == 1 && tracerIndex == p_id && FunctGroupArray[sp].isVertebrate == FALSE && sp == 13){
-
-									diff = (elementflux - (oldRatio * Bflux));
-#ifdef NO_RATIO
-									diff = (elementflux - Bflux);
-#endif
-
-
-
-									if(fabs(diff) > 1e-10){
-										fprintf(bm->logFile,"\n\nElement %s, %s:%d, box %d:%d, it_count = %d, habitat = %d, oldRatio = %e, newRatio = %e, elementFlux = %.20e, element = %e, (newElementValue = %e), Biomass = %e, Bflux = %e, T = %e\n",
-												bm->atomicRatioInfo->atomicName[tracerIndex], FunctGroupArray[sp].groupCode, cohort, bm->current_box,
-												bm->current_layer, it_count, habitat, oldRatio, ratio, elementflux, elementValue, newValue, B, Bflux, timeValue);
-
-										fprintf(bm->logFile, "Bflux = %.20e, B = %.20e, oldB = %.20e, oldB + Bflux*T = %.20e\n", Bflux, B, oldB, oldB + Bflux * timeValue);
-
-										fprintf(bm->logFile, "diff = %.20e\n", diff);
-
-										quit("");
-									}
-								}
+//								//if(it_count == 1 && tracerIndex == p_id && FunctGroupArray[sp].isVertebrate == FALSE && sp == 17){
+//									//if(tracerIndex == p_id && FunctGroupArray[sp].isVertebrate == FALSE && sp == 17){
+//
+//
+//									diff = (elementflux - (oldRatio * Bflux));
+//#ifdef NO_RATIO
+//									diff = (elementflux - Bflux);
+//#endif
+//
+//									if(fabs(diff) > 1e-10){
+//										fprintf(bm->logFile,"\n\nElement %s, %s:%d, box %d:%d, it_count = %d, habitat = %d, oldRatio = %e, newRatio = %e, elementFlux = %.20e, element = %e, (newElementValue = %e), Biomass = %e, Bflux = %e, T = %e\n",
+//												bm->atomicRatioInfo->atomicName[tracerIndex], FunctGroupArray[sp].groupCode, cohort, bm->current_box,
+//												bm->current_layer, it_count, habitat, oldRatio, ratio, elementflux, elementValue, newValue, B, Bflux, timeValue);
+//
+//										fprintf(bm->logFile, "Bflux = %.20e, B = %.20e, oldB = %.20e, oldB + Bflux*T = %.20e\n", Bflux, B, oldB, oldB + Bflux * timeValue);
+//
+//										fprintf(bm->logFile, "diff = %.20e\n", diff);
+//
+//										quit("");
+//									}
+								//}
 
 								if (ratio > 1.0) {
 									fprintf(stderr, "B = %e, Bflux = %e\n", B, Bflux);
@@ -798,11 +826,11 @@ void Transfer_Element(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYP
 			FunctGroupArray[fromGuild].addRatioPred[habitatType][fromCohort][tracerIndex] += pLost;
 			FunctGroupArray[toGuild].addRatioPredGained[habitatType][toCohort][tracerIndex] += pLost;
 
-//			if(tracerIndex == p_id  && toGuild == 13 && toCohort == 1){
-//				fprintf(bm->logFile, "Transfer_Element - P gained in %s:cohort%d(habitat %d) due to  eating %s :cohort%d is %e (amount = %e, pRatio= %e), total gained = %.20Le\n",
-//						FunctGroupArray[toGuild].groupCode, toCohort, habitatType, FunctGroupArray[fromGuild].groupCode,fromCohort,  pLost,amount,pRatio,
-//						FunctGroupArray[toGuild].addRatioPredGained[habitatType][toCohort][tracerIndex]);
-//			}
+			if(tracerIndex == p_id  && toGuild == 6 && toCohort == 0){
+				fprintf(bm->logFile, "Transfer_Element - P gained in %s:cohort%d(habitat %d) due to  eating %s :cohort%d is %e (amount = %e, pRatio= %e), total gained = %.20Le\n",
+						FunctGroupArray[toGuild].groupCode, toCohort, habitatType, FunctGroupArray[fromGuild].groupCode,fromCohort,  pLost,amount,pRatio,
+						FunctGroupArray[toGuild].addRatioPredGained[habitatType][toCohort][tracerIndex]);
+			}
 //
 //			if(tracerIndex == p_id  && fromGuild == 13 && fromCohort == 1){
 //				fprintf(bm->logFile, "Transfer_Element - P lost in %s:cohort%d(habitat %d) due to being eaten by %s :cohort%d is %e (amount = %e, pRatio= %e), total gained = %.20Le\n",
@@ -845,6 +873,7 @@ void Gain_Element(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES h
 	/* Not sure this is 100% correct. Need to the total amount amount per second */
 	if (FunctGroupArray[fromGuild].isVertebrate == TRUE && FunctGroupArray[toGuild].isDetritus == FALSE){
 		amount = amount * (tracerArray[FunctGroupArray[fromGuild].structNTracers[fromCohort]] + tracerArray[FunctGroupArray[fromGuild].resNTracers[fromCohort]]);
+		abort();
 	}
 
 	for (tracerIndex = 0; tracerIndex < num_atomic_id; tracerIndex++) {
@@ -872,7 +901,7 @@ void Gain_Element(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES h
 		/* Keep track of the element lost/gained due to toGuildation */
 		FunctGroupArray[toGuild].addRatioPredGained[habitatType][toCohort][tracerIndex] += pLost;
 
-//		if(tracerIndex == p_id  && toGuild == 13  && toCohort == 1){
+//		if(tracerIndex == p_id  && toGuild == 6  && toCohort == 0 && amount  > 0.0){
 //			fprintf(bm->logFile, "Gain_Element - P gained in %s:cohort%d(habitat %d) due to  eating %s :cohort%d is %e (amount = %e, pRatio= %e), total gained = %.20Le\n",
 //					FunctGroupArray[toGuild].groupCode, toCohort, habitatType, FunctGroupArray[fromGuild].groupCode,fromCohort,  pLost,amount,pRatio,
 //					FunctGroupArray[toGuild].addRatioPredGained[habitatType][toCohort][tracerIndex]);
@@ -890,9 +919,49 @@ void Gain_Element(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES h
 	}
 }
 
+
+
+void Gain_GrazeLive_Element(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, int toGuild, int toCohort, int fromGuild, int fromCohort, double amount, HABITAT_TYPES globalHabitatType, int isGlobal){
+	double pRatio;
+	double *tracerArray;// = getTracerArray(boxLayerInfo, habitatType);
+	int tracerIndex;
+	double pLost;
+
+	if(FunctGroupArray[fromGuild].habitatType == EPIFAUNA){
+		tracerArray = getTracerArray(boxLayerInfo, EPIFAUNA);
+
+	}else{
+		tracerArray = getTracerArray(boxLayerInfo, habitatType);
+	}
+
+	for (tracerIndex = 0; tracerIndex < num_atomic_id; tracerIndex++) {
+
+		/* get the ratio of the biomass being transferred */
+		pRatio = tracerArray[FunctGroupArray[fromGuild].addRatioTracers[fromCohort][tracerIndex]];
+
+		/* Find the amount of P being transferred */
+		pLost = pRatio * amount;
+#ifdef NO_RATIO
+		pLost = amount;
+#endif
+
+		/* Keep track of the element lost/gained due to toGuildation */
+		FunctGroupArray[toGuild].addRatio_graze[habitatType][toCohort][tracerIndex] += pLost;
+
+//		if(tracerIndex == p_id  && toGuild == 6  && toCohort == 0 && amount  > 0.0){
+//			fprintf(bm->logFile, "Gain_Element - P gained in %s:cohort%d(habitat %d) due to  eating %s :cohort%d is %e (amount = %e, pRatio= %e), total gained = %.20Le\n",
+//					FunctGroupArray[toGuild].groupCode, toCohort, habitatType, FunctGroupArray[fromGuild].groupCode,fromCohort,  pLost,amount,pRatio,
+//					FunctGroupArray[toGuild].addRatio_graze[habitatType][toCohort][tracerIndex]);
+//		}
+
+	}
+}
+
 /**
  *
  * Need to account for changes in habitat between epibenthic groups and non-epibenthic groups.
+ *
+ * Called by Invert_Activities().
  */
 
 void Transfer_To_Pred(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, double **spGRAZEinfo, int currentHabitat, int guild, int cohort, double scalar, double E_SP, double EDR_SP, double EDL_SP, HABITAT_TYPES globalHabitatType){
@@ -944,7 +1013,12 @@ void Vertebrates_Transfer_To_Pred(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo,
 //	if(guild == 2 && cohort == 0)
 //		fprintf(bm->logFile, "NUMs = %e, smLayerThick= %e\n",tracerArray[FunctGroupArray[guild].NumsTracers[cohort]], smLayerThick);
 
-	densityScalar = bm->cell_vol;
+	densityScalar = bm->cell_vol * growth_scalar;
+
+	//densityScalar = growth_scalar;
+	//densityScalar = 0;
+
+
 
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 
@@ -993,12 +1067,20 @@ void Vertebrates_Transfer_To_Pred(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo,
 						amount = densityScalar* E_SP * GRAZEinfo[prey][habitat];
 					}
 
+//					if(FunctGroupArray[prey].habitatType == EPIFAUNA){
+//						amount = densityScalar * GRAZEinfo[prey][habitat]/smLayerThick;
+//					}else{
+//						amount = densityScalar * GRAZEinfo[prey][habitat];
+//					}
+
 
 
 					if (FunctGroupArray[guild].groupType == CEP)
+						//Gain_GrazeLive_Element(bm, boxLayerInfo, WC, guild, cohort, prey, 0, amount, WC, isGlobal);
 						Gain_Element(bm, boxLayerInfo, WC, guild, cohort, prey, 0, amount, WC, isGlobal);
 					else
 						Gain_Element(bm, boxLayerInfo, WC, guild, cohort,  prey, 0, amount, globalHabitatType, isGlobal);
+						//Gain_GrazeLive_Element(bm, boxLayerInfo, WC, guild, cohort,  prey, 0, amount, globalHabitatType, isGlobal);
 				}
 				else if (FunctGroupArray[prey].groupType == LAB_DET){
 					Gain_Element(bm, boxLayerInfo, WC, guild, cohort, LabDetIndex, 0, densityScalar * E3_sp * SPgrazeDL, globalHabitatType, isGlobal);
@@ -1013,7 +1095,12 @@ void Vertebrates_Transfer_To_Pred(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo,
 }
 
 
-
+/**
+ * Called from Partition_Grazed_Fish().
+ *
+ *
+ *
+ */
 
 void Gain_Fish_Element(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitat, int fromGuild, int fromCohort, int toGuild, int toCohort, double amount, HABITAT_TYPES globalHabitat, int isGlobal){
 
@@ -1027,9 +1114,7 @@ void Gain_Fish_Element(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	tracerArray = getTracerArray(boxLayerInfo, habitat);
 
 
-	if (amount > 0) {
-
-		/* Not sure this is 100% correct. Need to the total amount eaten per second */
+	//if (amount > 0.0) {
 
 		for (tracerIndex = 0; tracerIndex < num_atomic_id; tracerIndex++) {
 
@@ -1042,15 +1127,15 @@ void Gain_Fish_Element(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 		pLost = amount;
 #endif
 
-			//if(tracerIndex == p_id  && toGuild == 30 && toCohort == 0 && tracerIndex == p_id){
-			//	fprintf(bm->logFile, "before add gain = %Le\n", FunctGroupArray[toGuild].addRatioPredGained[habitat][toCohort][tracerIndex]);
-			//}
+//			if(tracerIndex == p_id  && toGuild == 6 && toCohort == 0 ){
+//				fprintf(bm->logFile, "before add gain = %Le\n", FunctGroupArray[toGuild].addRatioPredGained[habitat][toCohort][tracerIndex]);
+//			}
 			/* Keep track of the element lost*/
 			FunctGroupArray[toGuild].addRatioPredGained[habitat][toCohort][tracerIndex] += (pLost * E1_sp);
 
-//			if(tracerIndex == p_id  && toGuild == 13 && toCohort == 1 ){
-//				fprintf(bm->logFile, "Gain_Fish_Element - P gained in %s:%d due to predation of %s:%d (habitat %d) is %e (amount = %e, pRatio= %e, amountBeforeScale = %e, E1_sp= %e), total gained = %.20Le\n",
-//						FunctGroupArray[toGuild].groupCode, toCohort, FunctGroupArray[fromGuild].groupCode, fromCohort,  habitat, pLost*E1_sp, amount, pRatio, amountBeforeScale,E1_sp,
+//			if(tracerIndex == p_id  && toGuild == 6 && toCohort == 0 ){
+//				fprintf(bm->logFile, "Gain_Fish_Element - P gained in %s:%d due to predation of %s:%d (habitat %d) is %e (amount = %e, pRatio= %e, E1_sp= %e), total gained = %.20Le\n",
+//						FunctGroupArray[toGuild].groupCode, toCohort, FunctGroupArray[fromGuild].groupCode, fromCohort,  habitat, pLost*E1_sp, amount, pRatio, E1_sp,
 //						FunctGroupArray[toGuild].addRatioPredGained[habitat][toCohort][tracerIndex]);
 //			}
 
@@ -1061,6 +1146,49 @@ void Gain_Fish_Element(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 				FunctGroupArray[toGuild].addRatioPredGainedGlobal[globalHabitat][habitat][toCohort][tracerIndex] += pLost;
 			}
 		}
-	}
+	//}
 
+}
+
+
+void Finalise_GrazeLive_Gain(MSEBoxModel *bm, HABITAT_TYPES habitat, HABITAT_TYPES globalHabitat){
+
+	int sp, tracerIndex, cohort;
+	double E1_sp;
+	int isGlobal;
+
+
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE && (int) (FunctGroupArray[sp].speciesParams[active_id]) == TRUE) {
+
+			if(FunctGroupArray[sp].habitatCoeffs[habitat] > 0){
+				if (FunctGroupArray[sp].isOncePerDt == FALSE || (it_count == 1 && FunctGroupArray[sp].isOncePerDt == TRUE)) {
+
+					isGlobal = (FunctGroupArray[sp].diagTol == 2 && it_count == 1);
+
+					E1_sp = FunctGroupArray[sp].speciesParams[E1_id];
+					for (tracerIndex = 0; tracerIndex < num_atomic_id; tracerIndex++) {
+
+						for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+
+							FunctGroupArray[sp].addRatioPredGained[habitat][cohort][tracerIndex] += FunctGroupArray[sp].addRatio_graze[habitat][cohort][tracerIndex] * E1_sp;
+
+							FunctGroupArray[sp].addRatio_graze[habitat][cohort][tracerIndex] = 0;
+
+//							if(tracerIndex == p_id  && sp == 6 && cohort == 0 ){
+//								fprintf(bm->logFile, "Finalise_GrazeLive_Gain for species %s, FunctGroupArray[sp].addRatioPredGained[habitat][cohort][tracerIndex]= %Le\n",
+//										FunctGroupArray[sp].groupCode, FunctGroupArray[sp].addRatioPredGained[habitat][cohort][tracerIndex]);
+//							}
+
+							/* Handle global values for later use */
+							if(isGlobal){
+								/* Amount lost */
+								FunctGroupArray[sp].addRatioPredGainedGlobal[globalHabitat][habitat][cohort][tracerIndex] += FunctGroupArray[sp].addRatio_graze[habitat][cohort][tracerIndex] * E1_sp;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
 }

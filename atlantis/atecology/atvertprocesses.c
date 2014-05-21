@@ -1020,11 +1020,12 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 							}
 							**/
 
-							if(bm->track_atomic_ratio == TRUE && step1 > 0){
+							if(bm->track_atomic_ratio == TRUE){// && step1 > 0){
 
-								/* Only account for loss in element in prey - gain in predator is handled when we calculate the growth value. */
+								/* Account for loss in prey */
 								Loose_Element(bm, boxLayerInfo, WC, prey, preychrt, step1, habitatType, isGlobal);
 
+								/* Gain in predator */
 								Gain_Fish_Element(bm, boxLayerInfo, WC, prey, preychrt, guildcase, chrt,  (grazedfish * ratio * bm->cell_vol), habitatType, isGlobal);
 							}
 
@@ -1667,9 +1668,13 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	}
 	/**/
 
+
 	*GrazeLive = FunctGroupArray[guildcase].GrazeLive[chrt];
-	sp_Growth = growth_scalar * (E1_sp * (FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
-				* SPgrazeDR);
+	sp_Growth = growth_scalar * (E1_sp * (FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant)
+			+ E2_sp * sp_GrazePlant
+			+ E3_sp * SPgrazeDL
+			+ E4_sp * SPgrazeDR);
+
 
 
 	/* Track growth due to non-vertebrates - vertebrates are handled in Partition_Grazed_fish */

@@ -198,6 +198,7 @@ typedef struct {
     long double ****addRatioPredGainedGlobal;
 
     double **addRatioLost;			/** The amount of each element lost. Only used for primary producers. */
+    long double ***addRatio_graze;			/** The amount of each element lost. Only used for primary producers. */
 
 
 
