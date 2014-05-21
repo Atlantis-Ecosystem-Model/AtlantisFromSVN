@@ -198,9 +198,6 @@ typedef struct {
     long double ****addRatioPredGainedGlobal;
 
     double **addRatioLost;			/** The amount of each element lost. Only used for primary producers. */
-    long double ***addRatio_graze;			/** The amount of each element lost. Only used for primary producers. */
-
-
 
     /** Used in the assessment module - moved here to save memory so we don't allocate huge arrays for groups where
      * there is no fishing.
