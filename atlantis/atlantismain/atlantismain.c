@@ -196,7 +196,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	Ecology_Time_Check(bm, bm->t, bm->dt, logfp);
 
 	/* Print current time */
-	printf("t = %.10g, hd.t = %.10g, TofY: %d\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY);
+	printf("t = %.10g, hd.t = %.10g, TofY: %d, %% Done: %f\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY, 100.0 * bm->t/ bm->tstop);
 	if (verbose > 1)
 		fprintf(logfp, "t = %.10g, hd.t = %.10g, TofY: %d\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY);
 
