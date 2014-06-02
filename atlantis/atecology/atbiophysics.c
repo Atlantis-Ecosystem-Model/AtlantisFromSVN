@@ -503,8 +503,6 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclaye
 	checked_already = bm->checkedalready[pBox->n][clayer + flagmodel * bm->wcnz];
 	*ansH2Otemp = 15.0;
 
-	//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e\n", bm->dayt, pBox->n, basetemp);
-
 	/* Regression and southern hemisphere */
 	if ((bm->flagmodeltemp == 1) && (!bm->flaghemisphere)) {
 		/* Determine sea surface temperature using linear regression
@@ -520,9 +518,6 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclaye
 	} else {
 		basetemp = Y1[Temp_i];
 	}
-//	fprintf(llogfp,"Time: %e, box: %d:%d, basetemp: %e, flagmodeltemp: %d, flaghemisphere: %d (Y1: %e), checked_already = %d\n",
-//		bm->dayt, pBox->n, clayer, basetemp, bm->flagmodeltemp, bm->flaghemisphere, Y1[Temp_i], checked_already);
-
 
 	if (!checked_already) { /* Only do calculations if haven't already */
 		/* If general change in average base temperature through time (gradual change) calculate
