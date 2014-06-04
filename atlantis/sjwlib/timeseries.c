@@ -104,7 +104,6 @@ void tsRead(char *folderName, char *name, TimeSeries *ts) {
 		quit("tsRead: Failed to allocate memory for Datafile.\n");
 	memset(df, 0, sizeof(Datafile));
 
-	printf("folderName = %sm name =%s\n", folderName, name);
 	dfRead(folderName, name, df);
 	if (df->records == NULL) {
 		index = dfIndex(df, "t");
