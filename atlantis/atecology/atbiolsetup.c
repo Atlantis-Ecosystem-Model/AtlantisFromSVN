@@ -2025,6 +2025,8 @@ void Ecology_Free(MSEBoxModel *bm) {
 
 	i_free3d(DIET_check);
 
+
+	Free_Imposed_Recruits(bm);
 	if (bm->use_external_scaling) {
 		Free_Scalar_Prop(bm, bm->externalBiologyInput);
 	}
