@@ -67,7 +67,6 @@ double Harvest_Get_TotCumCatch(int sp, int nf);
 
 /* Reading in and recalculating time series data */
 void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, double **sptotden, int sp, int decdis, FILE *llogfp);
-void Harvest_Free_Time_Series(FisheryTimeSeries *fts, int nnts);
 
 void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp);
 /*
