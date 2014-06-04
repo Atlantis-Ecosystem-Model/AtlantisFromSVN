@@ -1166,7 +1166,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	/* Calculate resulting growth */
 	if (!macro_producer){
 		sp_grow = sp_biom * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * pH_lim;
-	}else{
+	} else {
 		sp_grow = sp_biom * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * pH_lim
 				* min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num))));
 	}
@@ -1266,11 +1266,12 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	 *sp_uptakeFe, *sp_growth, *sp_mortality, *sp_lysis, scale_uptake);
 	 }
 	 **/
-	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
+	//if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
+    if ((bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop) && (bm->which_check == sp_id)){
 		fprintf(
 			llogfp,
-			"Primary_Production outcomes: sp_id = %s, box%d-%d, growth = %.20e, uptakeNH = %.20e, uptakeNO = %.20e, uptakeSi = %.20e, uptakeFe = %.20e, mortality = %.20e, lysis = %.20e, maxPhagotrophy = %.20e, hN_sp = %.20e\n",
-			FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].growth[0], FunctGroupArray[sp_id].uptakeNH[0], *spUptakeNO, *spUptakeSi, *spUptakeFe,
+			"Time: %e Primary_Production outcomes: sp_id = %s, box%d-%d, growth = %.20e, uptakeNH = %.20e, uptakeNO = %.20e, uptakeSi = %.20e, uptakeFe = %.20e, mortality = %.20e, lysis = %.20e, maxPhagotrophy = %.20e, hN_sp = %.20e\n",
+			bm->dayt, FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].growth[0], FunctGroupArray[sp_id].uptakeNH[0], *spUptakeNO, *spUptakeSi, *spUptakeFe,
 			FunctGroupArray[sp_id].mortality[0], FunctGroupArray[sp_id].lysis[0], FunctGroupArray[sp_id].maxPhagotrophy,
 			*sphN);
 

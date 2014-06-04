@@ -389,7 +389,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 	}
 	switch (habitatType) {
 	case WC:
-		if (FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
+		if (((FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)) && FunctGroupArray[guild].isSiliconDependant)
 			lim_case = bm->flagnut;
 
 		if(FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
@@ -1336,6 +1336,11 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 		O2 = tracerArray[Oxygen_i];
 		biomass = tracerArray[FunctGroupArray[guild].totNTracers[0]];
 		tracerArray = getTracerArray(boxLayerInfo, habitatType);
+        
+        if (!biomass) {
+            fprintf(llogfp, "Zero sediment bacterial biomass in box %d layer %d\n", bm->current_box, bm->current_layer);
+            warn("Zero sediment bacterial biomass in box %d layer %d\n", bm->current_box, bm->current_layer);
+        }
 
 		//TODO: See if i can merge this code with the code in Calculate_SedBact_Scale().
 		hO_SP = Oxygen(1, O2, FunctGroupArray[guild].speciesParams[KO2_id], FunctGroupArray[guild].speciesParams[KO2LIM_id],
@@ -1354,9 +1359,9 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 
 		FunctGroupArray[guild].growth[cohort] = max(0.0, potential_BB);
 		FunctGroupArray[guild].uptakeDL = FunctGroupArray[guild].growth[cohort] * BB_DL / (biomass
-				* FunctGroupArray[guild].speciesParams[E3_id]);
+				* FunctGroupArray[guild].speciesParams[E3_id] + small_num);
 		FunctGroupArray[guild].uptakeDR = FunctGroupArray[guild].growth[cohort] * BB_DR / (biomass
-				* FunctGroupArray[guild].speciesParams[E4_id]);
+				* FunctGroupArray[guild].speciesParams[E4_id] + small_num);
 		FunctGroupArray[guild].mortality[cohort] = ((mL_sp + mE_sp) + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * biomass;
 
 		bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);

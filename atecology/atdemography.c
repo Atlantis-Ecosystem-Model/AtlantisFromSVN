@@ -2351,7 +2351,7 @@ void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned
 		}
 
 	}
-	if (((do_debug && (bm->which_check == species)) || (!_finite(localWCTracers[vidd]))) || (species == 20) || (species == 21) || (species == 24)) {
+	if (((shiftVERT[species][cohort][DEN_id] > 0.0) || (recruitDEN[cohort] > 0.0)) && (((do_debug && (bm->which_check == species)) || (!_finite(localWCTracers[vidd]))) || (species == 20) || (species == 21) || (species == 24))) {
 		fprintf(llogfp, "Time: %e %s-%d newPool: %e (%e) with SN: %e RN: %e (Spawned_Matter: %e shiftDEN: %e)\n",
 				bm->dayt, FunctGroupArray[species].groupCode, cohort,
 				localWCTracers[vidd], shiftVERT[species][cohort][DEN_id],

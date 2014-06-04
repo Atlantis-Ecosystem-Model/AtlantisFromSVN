@@ -2107,7 +2107,7 @@ void Evaluation(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid)
     int Nstocks = FunctGroupArray[species].numStocks;
 
 	for (r=0; r < Nregions; r++)
-		WriteResults(bm, species, r, year, llogfp, tierRBCfp);
+		WriteResults(bm, species, r, year, llogfp, fid);
 
 	if (bm->RBCestimation.RBCspeciesParam[species][Regime_year_id] > 0)
 		sb0 = bm->RBCestimation.RBCspeciesArray[species].SBioZero_shift[0][0];
@@ -2148,7 +2148,7 @@ void Evaluation(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid)
 				bm->RBCestimation.RBCspeciesParam[species][RBCest_id]);
 		step1 = bm->RBCestimation.RBCspeciesArray[species].CPUEgen[fleetid][r][year];
 		for (r=0; r < Nregions; r++)
-			fprintf(fid, "%e %s %d %d %e %e %e\n",
+			fprintf(llogfp, "%e %s %d %d %e %e %e\n",
 				bm->dayt, FunctGroupArray[species].groupCode, r, year, step1,
 				bm->RBCestimation.RBCspeciesParam[species][CPUEfleet_id], bm->RBCestimation.RBCspeciesParam[species][CPUEtarg_id]);
 		break;
@@ -2207,8 +2207,8 @@ void WriteResults(MSEBoxModel *bm, int species, int region, int year, FILE *llog
 
     // where region subscript = 0, the value is summed over regions
 	// Write the output to store the result
-	fprintf(fid,"%e %s %d %e %e %e %e %e %e %e %e",
-		bm->dayt, FunctGroupArray[species].groupCode, year,
+	fprintf(fid,"%e %s %d %d %e %e %e %e %e %e %e %e",
+		bm->dayt, FunctGroupArray[species].groupCode, year, region,
 		sb0, bm->RBCestimation.RBCspeciesArray[species].SpawnBio[Nstock][region][year],
 		bm->RBCestimation.RBCspeciesArray[species].SpawnBio[Nstock][region][year] / sb0,
 		bm->RBCestimation.RBCspeciesParam[species][AssessFail_id],

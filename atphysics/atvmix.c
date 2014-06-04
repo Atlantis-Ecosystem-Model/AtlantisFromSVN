@@ -154,16 +154,18 @@ void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 						bp->vflux[k - 1] -= cvol;
 
 						/**
-						 if(!strcmp(bm->tinfo[n].name, "NH3"))
-						 printf("day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, lvol: %e, wvol: %e, mrate: %e, \n",
-						 bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, lvol, wvol, mrate[k]);
-						 **/
+						 //if(!strcmp(bm->tinfo[n].name, "NH3"))
+                        if(b == bm->checkbox)
+                             fprintf(bm->logFile, "day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, lvol: %e, wvol: %e, mrate: %e, \n",
+                                    bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, lvol, wvol, mrate[k]);
+                         **/
+						 
 					}
 
 					/**
-					 //if(strcmp(bm->tinfo[n].name, "Ref_Det_N") == 0)
-					 printf("day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, mrate: %e, \n",
-					 bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, mrate[k]);
+					 if(b == bm->checkbox)
+                         fprintf(bm->logFile, "day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, mrate: %e, \n",
+                              bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, mrate[k]);
 					 **/
 
 				}

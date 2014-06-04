@@ -402,14 +402,14 @@ void Calculate_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild
 	double rug_growth, rug_erode;
 	double rate_rug_growth = FunctGroupArray[guild].cohortSpeciesParams[cohort][rugosity_inc_id];
     
-    fprintf(llogfp, "Time %e box%d-%d rate_rug_growth: %e\n", bm->dayt, bm->current_box, bm->current_layer, rate_rug_growth);
+    //fprintf(llogfp, "Time %e box%d-%d rate_rug_growth: %e\n", bm->dayt, bm->current_box, bm->current_layer, rate_rug_growth);
 
 	if (!bm->current_layer) {
 		if( bm->flag_rugosity_model == mechanistic_rugosity ){
 			rate_rug_growth *= 86400.0;
 			// Note that the 86400.0 is used here as the rug_growth_rate is s-1 but growth rate is too so was getting s-2 in effect - TODO: May need some more thought
 
-            fprintf(llogfp, "Time %e box%d-%d now rate_rug_growth: %e\n", bm->dayt, bm->current_box, bm->current_layer, rate_rug_growth);
+            //fprintf(llogfp, "Time %e box%d-%d now rate_rug_growth: %e\n", bm->dayt, bm->current_box, bm->current_layer, rate_rug_growth);
 
 			// Rugosity increase due to growth, related to size-based cohort so get greater increase of rugosity due to growth of largest (height wise) coral stages
 			rug_growth = FunctGroupArray[guild].growth[cohort] * rate_rug_growth;
@@ -432,14 +432,14 @@ void Calculate_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild
 
 		boxLayerInfo->localWCFlux[Rugosity_i] += (rug_growth - rug_erode);
 
-		/**/
+		/**
 		fprintf(llogfp, "Time %e box%d-%d rugosity: %e rug_growth: %e rug_erode: %e\n", bm->dayt, bm->current_box, bm->current_layer,
 				boxLayerInfo->localWCFlux[Rugosity_i], rug_growth, rug_erode);
 		fprintf(llogfp, "Time %e box%d-%d growth: %e rate_rug_growth: %e rug_erode: %e, rug_eaten: %e, propbleached: %e erode_param: %e\n", bm->dayt, bm->current_box, bm->current_layer,
 				FunctGroupArray[guild].growth[cohort], rate_rug_growth,
 				CORALREEF[guild].PropUnBleached[cohort][bm->current_box] * FunctGroupArray[guild].speciesParams[rug_erode_id],
 				CORALREEF[guild].RugosityEaten[cohort][bm->current_box], CORALREEF[guild].PropUnBleached[cohort][bm->current_box], FunctGroupArray[guild].speciesParams[rug_erode_id]);
-		 /**/
+		 **/
 	}
 
 	return;

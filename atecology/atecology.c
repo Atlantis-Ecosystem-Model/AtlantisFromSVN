@@ -878,7 +878,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 								- FunctGroupArray[guild].preyEaten[0][habitat_type];
 
 						/**
-						if(guild == bm->which_check){
+						if((guild == bm->which_check) && (bm->current_box == bm->checkbox)){
 							fprintf(llogfp,"Time: %e box%d-%d %s biom: %.20e, flux: %.20e, growth: %.20e, lysis: %.20e, mort: %.20e, dead: %.20e, eaten: %Le\n",
 									bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode,
 									boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]],

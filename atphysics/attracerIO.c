@@ -408,6 +408,15 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm) {
 
 		}
 
+        /* Set some flags for rugosity and aragonite saturation so not advected */
+        bm->tinfo[i].can_be_moved = 1;
+        
+        if(!strcmp(bm->tinfo[i].name,"Rugosity") || !strcmp(bm->tinfo[i].name,"AragoniteSaturation")) {
+            bm->tinfo[i].passive = 0;
+            bm->tinfo[i].can_be_moved = 0;
+        }
+        
+        
 		bm->tinfo[i].flagid = 1;
 
 		/*	if( verbose > 1 )

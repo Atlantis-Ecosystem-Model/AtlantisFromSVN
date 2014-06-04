@@ -2611,6 +2611,8 @@ typedef struct {
 	double b_dens; /**< Particle bulk density */
 	double i_conc; /**< Initial deposit concentration */
 	double f_conc; /**< Compacted deposit concentration */
+    
+    int can_be_moved;  /**< Whether it should be moved or not - so Aragoniste saturation and rugosity aren't */
 /*@}*/
 } TracerInfo;
 

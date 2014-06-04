@@ -1013,6 +1013,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			Vertebrate_Assess_Enviro(bm, sp, b, bm->coveramt, bm->boxes[b].botz, llogfp);
 		}
 	}
+    
 
 	return;
 }
