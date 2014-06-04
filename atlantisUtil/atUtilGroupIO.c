@@ -1033,6 +1033,8 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free3d(FunctGroupArray[i].AGEnewden);
 			free3d(FunctGroupArray[i].agingVERT);
 			free4d(FunctGroupArray[i].boxPopRatio);
+			free1d(FunctGroupArray[i].FSPB);
+			free1d(FunctGroupArray[i].scaled_FSPB);
 			break;
 		case BIOMASS:
 			free2d(FunctGroupArray[i].cohortSpeciesParams);
