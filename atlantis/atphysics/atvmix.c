@@ -170,7 +170,6 @@ void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 
 				/* If mixing with deep ocean allow replenishment lowest water column box */
 				if (bm->mix_deep && (bm->mix_deep_depth > bm->boxes[b].botz)) {
-
 					if (!strcmp(bm->tinfo[n].name, "NH3"))
 						c[0] = bp->bottNH;
 					else if (!strcmp(bm->tinfo[n].name, "NO3"))
@@ -179,6 +178,10 @@ void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 						c[0] = bp->bottSi;
 					else if (!strcmp(bm->tinfo[n].name, "MicroNut"))
 						c[0] = bp->bottFe;
+					else if (bm->track_atomic_ratio && (strcmp(bm->tinfo[n].name, "Phosphorus") == 0))
+						c[0] = bp->bottP;
+					else if (bm->track_atomic_ratio && (strcmp(bm->tinfo[n].name, "Carbon") == 0))
+						c[0] = bp->bottC;
 
 					/* Old code - used to just reset the value without mixing, could lead to overaccumulation
 					 c[0] = newval[b][0][n];

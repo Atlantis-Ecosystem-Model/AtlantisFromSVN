@@ -115,6 +115,9 @@ void freePhysics(MSEBoxModel *bm) {
 	free1d(bm->hx);
 	free1d(bm->hk);
 
+
+	free_diffusion1d();
+
 	freePhysicsStruct(bm);
 
 }
@@ -524,6 +527,10 @@ void initPhysics(MSEBoxModel *bm) {
 					bm->boxes[b].bottSi = bm->boxes[b].tr[0][i];
 				else if (!strcmp(bm->tinfo[i].name, "MicroNut"))
 					bm->boxes[b].bottFe = bm->boxes[b].tr[0][i];
+				else if (bm->track_atomic_ratio == TRUE && strcmp(bm->tinfo[i].name, "Phosphorus") == 0)
+					bm->boxes[b].bottP = bm->boxes[b].tr[0][i];
+				else if (bm->track_atomic_ratio == TRUE && strcmp(bm->tinfo[i].name, "Carbon") == 0)
+					bm->boxes[b].bottC = bm->boxes[b].tr[0][i];
 			}
 		}
 	}
