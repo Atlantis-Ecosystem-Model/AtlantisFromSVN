@@ -1693,6 +1693,9 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
 
 	area_hab = (sp_likeREEF * area_reef * BED_scale[reef_id]) + (sp_likeFLAT * area_flat * BED_scale[flat_id]) + (sp_likeSOFT * area_soft * BED_scale[soft_id]);
 
+    //fprintf(bm->logFile,"Time: %e %s box%d-%d physical area_hab: %e\n",
+    //        bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, area_hab);
+    
     if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
     	fprintf(bm->logFile, "Group %s cohort %d area_hab = %e\n", FunctGroupArray[guild].groupCode, cohort, area_hab);
     	//fprintf(bm->logFile, "sp_likeREEF - %e, sp_likeFLAT = %e, sp_likeSOFT= %e\n",sp_likeREEF, sp_likeFLAT, sp_likeSOFT);
@@ -1701,8 +1704,10 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
     if(area_hab > 1.0)   // Check needed as sp_like now no longer binary
     	area_hab = 1.0;
     
+    if (FunctGroupArray[guild].groupType == CORAL)  // Don't do any more for corals as they are treated explicitly in Coral_Space_Competition()
+        return area_hab;
+    
     // Now see how much of that potential space is actually open for settlement, colonisation or growth
-    // Don't do it for corals as they are treated explicitly in Coral_Space_Competition()
     if(bm->flag_competing_epiff || bm->flag_invert_biohab) {
         do_competition = 0;
         if((FunctGroupArray[guild].groupType == PHYTOBEN) ||
@@ -1719,6 +1724,11 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
                        (FunctGroupArray[sp].groupType == SEAGRASS) ||
                        (FunctGroupArray[sp].groupType == TURF)) {
                         compete_space += bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box];
+                        
+                        //fprintf(bm->logFile,"Time: %e %s box%d-%d compete with %s cover %e compete_space: %e\n",
+                        //        bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer,
+                        //        FunctGroupArray[sp].groupCode, bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box], compete_space);
+                        
                     }
                 }
                 if (bm->flag_invert_biohab) {
@@ -1726,6 +1736,12 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
                     
                     if (sp_like > 0.0) {
                         area_hab += (sp_like * bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box]);
+                        
+                        //fprintf(bm->logFile,"Time: %e %s box%d-%d physical area_hab: %e as %s has cover %e and sp_like: %e \n",
+                        //        bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, area_hab,
+                        //        FunctGroupArray[sp].groupCode, bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box], sp_like);
+
+                        
                     }
                 }
             }
@@ -1733,6 +1749,10 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
         // Allow for canyons
         if (bm->flag_invert_biohab)
             area_hab *= (1.0 + sp_likeCANYON * bm->boxes[bm->current_box].canyon);
+
+        //fprintf(bm->logFile,"Time: %e %s box%d-%d physical area_hab: %e after canyons\n",
+        //        bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, area_hab);
+
         
         // Adjust the area_hab down to reflect the remaining open space
         remaining_space = 1.0 - compete_space;
@@ -1740,6 +1760,11 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
             remaining_space = 0.0;
         if ( area_hab > remaining_space )
             area_hab = remaining_space;
+
+        //fprintf(bm->logFile,"Time: %e %s box%d-%d physical area_hab: %e remaining_space: %e compete_space: %e\n",
+        //        bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, area_hab, remaining_space, compete_space);
+
+        
     
     }
 
