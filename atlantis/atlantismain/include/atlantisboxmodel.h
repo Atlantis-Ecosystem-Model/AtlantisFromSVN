@@ -365,7 +365,6 @@ int _finite(double v);
 //#define NO_RATIO
 //#define TURN_OFF_P_IN_VERTEBRATES 1
 //#define VERTS_TURN_OFF_GROWTH 1
-//#define VERTS_TURN_OFF_NUMS_CHANGE 1
 //#define TURN_OFF_EATING_VERTS 1	// Turn off growth in vertebrates due to eating vertebrates.
 /**
  * The possible model projections - used to calculate the proportaion of a timesteps day light.
