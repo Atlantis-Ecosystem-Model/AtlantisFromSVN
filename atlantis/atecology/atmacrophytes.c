@@ -187,7 +187,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		if(bm->track_atomic_ratio == TRUE){
 
 			/* Calculate P uptake */
-			uptakeP = Calculate_Phosphorus_Uptake(bm, sp_id, hN_sp, hI_sp, P, PRatio, sp_biom);
+			uptakeP = Calculate_Phosphorus_Uptake(bm, sp_id, sp_grow, hN_sp, hI_sp, P, PRatio, sp_biom);
 
 			/*
 			if(bm->current_box == 5 && bm->current_layer == 5){
@@ -196,7 +196,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 			}*/
 
 			/* Now do carbon */
-			uptakeC = Calculate_Carbon_Uptake(bm, sp_id, hN_sp, hI_sp, C, CRatio, sp_biom);
+			uptakeC = Calculate_Carbon_Uptake(bm, sp_id, sp_grow, hN_sp, hI_sp, C, CRatio, sp_biom);
 
 		}
 	}

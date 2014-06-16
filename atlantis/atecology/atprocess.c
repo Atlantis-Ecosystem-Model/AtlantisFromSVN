@@ -762,6 +762,10 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	}
 
 	/* Now deal with the available catch and fish values - don't need to worry about correcting the units here */
+
+#if TURN_OFF_EATING_VERTS
+	spGRAZEinfo[availfish_id][wc_id] = 0;
+#endif
 	graze_live += spGRAZEinfo[availfish_id][wc_id];
 	graze_live += spGRAZEinfo[availcatch_id][wc_id];
 
@@ -1135,35 +1139,10 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	if(bm->track_atomic_ratio == TRUE){
 
 		/* Calculate P uptake */
-		uptakeP = Calculate_Phosphorus_Uptake(bm, sp_id, hN_sp, hI_sp, P, PRatio, sp_biom);
+		uptakeP = Calculate_Phosphorus_Uptake(bm, sp_id, sp_grow, hN_sp, hI_sp, P, PRatio, sp_biom);
 
 		/* Now do carbon */
-		uptakeC = Calculate_Carbon_Uptake(bm, sp_id, hN_sp, hI_sp, C, CRatio, sp_biom);
-
-
-		/* Also take into account P and C values lost to mortality and lysis */
-
-		if(FunctGroupArray[sp_id].groupType == SEAGRASS){
-			FunctGroupArray[sp_id].addRatioLost[0][p_id] = PRatio *  FunctGroupArray[sp_id].mortality[0];
-			FunctGroupArray[sp_id].addRatioLost[0][c_id] = CRatio * FunctGroupArray[sp_id].mortality[0];
-
-#ifdef NO_RATIO
-			FunctGroupArray[sp_id].addRatioLost[0][p_id] = 0;
-			FunctGroupArray[sp_id].addRatioLost[0][c_id] = 0;
-#endif
-
-
-		}else{
-
-			FunctGroupArray[sp_id].addRatioLost[0][p_id] = PRatio * (FunctGroupArray[sp_id].mortality[0] + FunctGroupArray[sp_id].lysis[0]);
-			FunctGroupArray[sp_id].addRatioLost[0][c_id] = CRatio * (FunctGroupArray[sp_id].mortality[0] + FunctGroupArray[sp_id].lysis[0]);
-
-#ifdef NO_RATIO
-			FunctGroupArray[sp_id].addRatioLost[0][p_id] = 0;
-			FunctGroupArray[sp_id].addRatioLost[0][c_id] = 0;
-#endif
-
-		}
+		uptakeC = Calculate_Carbon_Uptake(bm, sp_id, sp_grow, hN_sp, hI_sp, C, CRatio, sp_biom);
 	}
 
 	if(bm->ecotest > 1){

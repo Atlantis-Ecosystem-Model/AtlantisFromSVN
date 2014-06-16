@@ -2996,7 +2996,6 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, BoxLayerValues *boxLayerInfo) {
 
 	int guild, cohort;//, habitat;
-	int isGlobal;
 
 	//double eat;
 	/**
@@ -3009,8 +3008,6 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if(FunctGroupArray[guild].speciesParams[flag_id]){
 				if (FunctGroupArray[guild].isVertebrate == TRUE) {
-
-					isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
 					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
 						boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] = FunctGroupArray[guild].grow[cohort][RN_id]
@@ -3042,7 +3039,6 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 									+ FunctGroupArray[guild].preyEaten[cohort][wc_id]);
 
 
-
 #ifdef BROKER_LINK_ENABLED
 							if(do_BrokerLinkage){
 								boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]]
@@ -3060,12 +3056,6 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 										bm->linkageInterface->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
 							}
 #endif
-						}
-
-
-						if(bm->track_atomic_ratio == TRUE ){
-							/* Predation and growth due to predation is handled seperately - this is change in nums flux due to fishing and mortality.*/
-							Loose_Element(bm, boxLayerInfo, WC, guild, cohort, FunctGroupArray[guild].dead[cohort], WC, isGlobal);
 						}
 
 
@@ -3191,16 +3181,16 @@ static void Reconcile_Global_Values(MSEBoxModel *bm, BoxLayerValues *boxLayerInf
 								if(FunctGroupArray[guild].isDetritus == TRUE){
 									FunctGroupArray[guild].addRatioPredGained[hab][cohort][tracerIndex] += FunctGroupArray[guild].addRatioPredGainedGlobal[habitatType][hab][cohort][tracerIndex];
 								}
-
-								if ((bm->debug == debug_atomic)
-											&& (bm->dayt >= bm->checkstart)
-											&& (bm->dayt < bm->checkstop)
-											&& ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox))
-											&& (guild == bm->which_check)){
-									fprintf(bm->logFile, "FunctGroupArray[guild].addRatioPred[%d][0][tracerIndex] = %.20Le, gained = %.20Le\n",
-										hab, FunctGroupArray[guild].addRatioPred[hab][0][tracerIndex],
-										FunctGroupArray[guild].addRatioPredGained[hab][cohort][tracerIndex]);
-								}
+//
+//								if ((bm->debug == debug_atomic)
+//											&& (bm->dayt >= bm->checkstart)
+//											&& (bm->dayt < bm->checkstop)
+//											&& ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox))
+//											&& (guild == bm->which_check)){
+//									fprintf(bm->logFile, "FunctGroupArray[guild].addRatioPred[%d][0][tracerIndex] = %.20Le, gained = %.20Le\n",
+//										hab, FunctGroupArray[guild].addRatioPred[hab][0][tracerIndex],
+//										FunctGroupArray[guild].addRatioPredGained[hab][cohort][tracerIndex]);
+//								}
 							}
 						}
 					}

@@ -1022,11 +1022,18 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 							if(bm->track_atomic_ratio == TRUE){// && step1 > 0){
 
-								/* Account for loss in prey */
-								Loose_Element(bm, boxLayerInfo, WC, prey, preychrt, step1, habitatType, isGlobal);
 
-								/* Gain in predator */
-								Gain_Fish_Element(bm, boxLayerInfo, WC, prey, preychrt, guildcase, chrt,  (grazedfish * ratio * bm->cell_vol), habitatType, isGlobal);
+#if	!defined(VERTS_TURN_OFF_GROWTH) && !defined(TURN_OFF_EATING_VERTS)
+
+								if(FunctGroupArray[prey].isVertebrate == TRUE){
+									Gain_Fish_Element(bm, boxLayerInfo, WC, prey, preychrt, guildcase, chrt,  (grazedfish * ratio), habitatType, isGlobal);
+
+
+								}else{
+									/* Gain in predator */
+									Gain_Fish_Element(bm, boxLayerInfo, WC, prey, preychrt, guildcase, chrt,  (grazedfish * ratio * bm->cell_vol), habitatType, isGlobal);
+								}
+#endif
 							}
 
 							/**
@@ -1670,18 +1677,23 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 
 	*GrazeLive = FunctGroupArray[guildcase].GrazeLive[chrt];
+
+#ifndef VERTS_TURN_OFF_GROWTH
+
 	sp_Growth = growth_scalar * (E1_sp * (FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant)
 			+ E2_sp * sp_GrazePlant
 			+ E3_sp * SPgrazeDL
 			+ E4_sp * SPgrazeDR);
 
 
-
 	/* Track growth due to non-vertebrates - vertebrates are handled in Partition_Grazed_fish */
 	if(bm->track_atomic_ratio == TRUE){
-		Vertebrates_Transfer_To_Pred(bm, boxLayerInfo, spGRAZEinfo, guildcase, chrt, growth_scalar, E1_sp, E2_sp, E3_sp, E4_sp, SPgrazeDL, SPgrazeDR, WC);
+		Vertebrates_Transfer_To_Pred(bm, boxLayerInfo, spGRAZEinfo, guildcase, chrt, growth_scalar, E1_sp, E2_sp, E3_sp, E4_sp, SPgrazeDL, SPgrazeDR, WC, Density);
 	}
+#else
+	sp_Growth = growth_scalar *  0;
 
+#endif
 	/*
 	//if(strcmp(FunctGroupArray[guildcase].groupCode, "FMM") == 0){
 	//if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
