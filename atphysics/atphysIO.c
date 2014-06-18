@@ -504,9 +504,7 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 	for (b = 0; b < bm->nbox; b++) {
 		for (i = 0; i < bm->wcnz + bm->sednz; i++) {
 			bm->nom_dz[b][i] = array[b][i];
-            
-            fprintf(bm->logFile, "box%d-%d nomdz: %e\n", b, i, bm->nom_dz[b][i]);
-		}
+ 		}
 	}
 
 	/* Check if time varying dz is present */

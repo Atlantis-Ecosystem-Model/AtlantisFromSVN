@@ -517,6 +517,7 @@ char AtlantisXMLObjectNAMES[NUM_ATLANTIS_NODE_TYPES][3][100] =
 		{ "AgeClassValue", "AgeClassName", "AttributeValue" },
 		{ "TemporalValue", "AttributeName", "AttributeValue" },
 		{ "CohortValue", "CohortName", "AttributeValue" },
+		{ "SexValue", "SexName", "AttributeValue" },
 		{ "FisheryValue", "FisheryName", "AttributeValue" },
 		{ "FisheyGroupValue", "GroupName", "AttributeValue" } };
 

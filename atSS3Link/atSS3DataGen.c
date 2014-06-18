@@ -257,14 +257,15 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
  *
  *****************************************************************************/
 void GetLengthWeightData(MSEBoxModel *bm, int groupIndex, int iyr) {
-    int ij, k, cohort, diff, sn, rn, den, relk, stock_id, basecohort, ia;
+    int ij, k, cohort, diff, sn, rn, den, relk, stock_id, basecohort, ia, last_wtai, last_lai, next_ai;
     int Nstocks = FunctGroupArray[groupIndex].numStocks;
     int Nages = bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id];
-    double Wgt, totnum;
+    double Wgt, totnum, last_wtval, last_lval, nstep, diff_val, next_val;
+    double nAgeCor = (double) (FunctGroupArray[groupIndex].ageClassSize);
     
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propCount, Nstocks, 0.0);
     if (bm->RBCestimation.RBCspeciesParam[groupIndex][flagLAdirect_id]) {
-        Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex   ].MeanLenAge, Nstocks, bm->K_num_sexes, Nages, 0.0);
+        Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge, Nstocks, bm->K_num_sexes, Nages, 0.0);
     }
     
     // Get size if appropriate
@@ -299,6 +300,10 @@ void GetLengthWeightData(MSEBoxModel *bm, int groupIndex, int iyr) {
                      }
                      if (bm->RBCestimation.RBCspeciesParam[groupIndex][flagWAdirect_id]) {
                          bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge[stock_id][FEMALE][ia][iyr] += ((bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn])  * bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC] * bm->X_CN * mg_2_tonne);
+                         
+                         fprintf(bm->logFile, "%s-%d (cohort: %d, basecohort: %d) stock %d sex %d has MeanWtAge: %e\n",
+                                 FunctGroupArray[groupIndex].groupCode, ia, cohort, basecohort, stock_id, FEMALE, bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge[stock_id][FEMALE][ia][iyr]);
+
                      }
                      bm->RBCestimation.RBCspeciesArray[groupIndex].propCount[stock_id] += 1.0;
                 }
@@ -321,6 +326,63 @@ void GetLengthWeightData(MSEBoxModel *bm, int groupIndex, int iyr) {
             }
         }
     
+    }
+    
+    // Now do a size check to fill holes
+    for (ia=0; ia < bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id]; ia++) {
+        for (stock_id = 0; stock_id < Nstocks; stock_id++) {
+            for (ij = 0; ij < bm->K_num_sexes; ij++) {
+                if ( bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge[stock_id][FEMALE][ia][iyr] ) {
+                    last_wtval = bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge[stock_id][FEMALE][ia][iyr];
+                    last_wtai = ia;
+                }
+                if ( bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge[stock_id][FEMALE][ia] ) {
+                    last_lval = bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge[stock_id][FEMALE][ia];
+                    last_lai = ia;
+                }
+                
+                
+                if (!bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge[stock_id][FEMALE][ia][iyr]) {
+                    if (( ia > 0 ) && ( ia < bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] - FunctGroupArray[groupIndex].ageClassSize)) {  // just average either side
+                        
+                        next_ai = last_wtai + FunctGroupArray[groupIndex].ageClassSize;
+                        next_val = bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge[stock_id][FEMALE][next_ai][iyr];
+                        
+                        diff_val = (next_val - last_wtval) / nAgeCor;
+                        nstep = (double) (ia - last_wtai);
+                        bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge[stock_id][FEMALE][ia][iyr] = last_wtval + nstep * diff_val;
+                        
+                        
+                    } else if ( ia > 0 ) {
+                        // Test just to be sure, in actuality always has to be > 0 as should always have a value for a = 0 case
+                        // due to fact basecohort = 0 -> ai = 0 case above
+                        // So this is to pad out final age class
+                        
+                        bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge[stock_id][FEMALE][ia][iyr] = last_wtval;
+                        
+                    }
+                }
+                if (!bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge[stock_id][FEMALE][ia]) {
+                    if (( ia > 0 ) && ( ia < bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] - FunctGroupArray[groupIndex].ageClassSize)) {  // just average either side
+                        
+                        next_ai = last_lai + FunctGroupArray[groupIndex].ageClassSize;
+                        next_val =bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge[stock_id][FEMALE][next_ai];
+                        
+                        diff_val = (next_val - last_lval) / nAgeCor;
+                        nstep = (double) (ia - last_lai);
+                        bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge[stock_id][FEMALE][ia] = last_lval + nstep * diff_val;
+                        
+                    } else if ( ia > 0 ) {
+                        // Test just to be sure, in actuality always has to be > 0 as should always have a value for a = 0 case
+                        // due to fact basecohort = 0 -> ai = 0 case above
+                        // So this is to pad out final age class
+                        
+                        bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge[stock_id][FEMALE][ia] = last_lval;
+                        
+                    }
+                }
+            }
+        }
     }
     
     return;

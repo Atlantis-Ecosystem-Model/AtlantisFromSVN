@@ -399,7 +399,7 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 	ResultSorted = (double *) alloc1d(nk);
 	nbsSort = (int *) i_alloc1d(nk);
 
-	fprintf(llogfp, "nk: %d\n", nk);
+	//fprintf(llogfp, "nk: %d\n", nk);
 
 	/* Determine maximum vertebrate ageclass size */
 	zoneVERTpopratio = (double ****) alloc4d(bm->nfzones, bm->maxspage, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp);
@@ -427,7 +427,7 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 	numsteps = (int) (floor(364.0 / bm->tassessinc + 0.5));
 	numsteps_orig = numsteps;
 
-	fprintf(llogfp, "tassess: %e, numsteps: %d, tassessinc: %e, ratio: %e\n", bm->tassess, numsteps, bm->tassessinc, 364.0 / bm->tassessinc);
+	//fprintf(llogfp, "tassess: %e, numsteps: %d, tassessinc: %e, ratio: %e\n", bm->tassess, numsteps, bm->tassessinc, 364.0 / bm->tassessinc);
 
 	if (numsteps < 0) {
 		numsteps_orig = 0;

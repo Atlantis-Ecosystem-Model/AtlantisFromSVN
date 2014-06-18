@@ -128,7 +128,7 @@ typedef struct {
 	ATL_SPECIES_PARAM_TYPES paramType;	/* The ATL_SPECIES_PARAM_TYPES for this parameter. This is used to define which groups a value should be read in for */
 } SpeciesParamStruct;
 
-#define NUM_ATLANTIS_NODE_TYPES 9
+#define NUM_ATLANTIS_NODE_TYPES 10
 extern char AtlantisXMLObjectNAMES[NUM_ATLANTIS_NODE_TYPES][3][100];
 extern char AtlantisXMLAttributeTypeStrings[9][100];
 

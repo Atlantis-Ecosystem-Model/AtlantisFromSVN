@@ -976,6 +976,9 @@ void SetUpBiology(MSEBoxModel *bm, int species)
 					for (t = yr1+1; t < yr2; t++){
 						bm->RBCestimation.RBCspeciesArray[species].Mnat[j][r][s][a][t] = bm->RBCestimation.RBCspeciesArray[species].Mnat[j][r][s][a][t-1];
 					}
+                    
+                    fprintf(bm->logFile, "%s-%d stock %d sex %d region %d has Mnat: %e (Mzero: %e)\n",
+                            FunctGroupArray[species].groupCode, a, j, s, r, bm->RBCestimation.RBCspeciesArray[species].Mnat[j][r][s][a][yr1], bm->RBCestimation.RBCspeciesArray[species].Mzero[j][s][a]);
 				}
 			}
 		}
@@ -998,6 +1001,9 @@ void SetUpBiology(MSEBoxModel *bm, int species)
 					step2 = bm->RBCestimation.RBCspeciesArray[species].Wtlen_b[j][s];
 					step3 = bm->RBCestimation.RBCspeciesArray[species].MeanLenAge[j][s][a];
 					bm->RBCestimation.RBCspeciesArray[species].MeanWtAge[j][s][a][yr1] = step1 * exp(step2 * log(step3));
+                    
+                    fprintf(bm->logFile, "%s-%d stock %d sex %d has step1: %e, step2 %e, step3 %e, MeanWtAge: %e\n",
+                            FunctGroupArray[species].groupCode, a, j, s, step1, step2, step3, bm->RBCestimation.RBCspeciesArray[species].MeanWtAge[j][s][a][yr1]);
 				}
 			}
 		}
@@ -1192,6 +1198,21 @@ void SetUpRecDevs(MSEBoxModel *bm, int species, int yr1, int yr2)
 }
 */
 
+
+/******************************************************************************************
+ * Setup up some of the indices required during read-in
+ *
+ ******************************************************************************************/
+void PreAllocate_Index_Setting(MSEBoxModel *bm) {
+    int groupIndex;
+    
+    for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
+        bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id] = (int) (FunctGroupArray[groupIndex].numStocks);
+    }
+    
+}
+
+
 /******************************************************************************************
  * Setup up the tiered assessment structures and parameters not read in form assess.prm
  *
@@ -1234,7 +1255,6 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 		bm->RBCestimation.RBCspeciesParam[groupIndex][EstB0_id] = bm->estBo[groupIndex];
 		bm->RBCestimation.RBCspeciesParam[groupIndex][EstBcurr_id] = bm->RBCestimation.RBCspeciesParam[groupIndex][EstB0_id] * bm->RBCestimation.RBCspeciesParam[groupIndex][EstDepletion_id];
 		bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id] = tot_nf;
-		bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id] = (int) (FunctGroupArray[groupIndex].numStocks);
 
 		// average growth parameters over sexes
 		bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_S95_id] = bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_S50_id] - (log(1.0/0.95 - 1.0)/log(3.0)) * (bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_S50_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_S25_id]);

@@ -502,7 +502,7 @@ void AssessStockXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 	int i, stockIndex, speciesIndex, ns;
 	xmlNodePtr speciesNode;
 	xmlNodePtr sexNode;
-	xmlNodePtr paramNode;
+	//xmlNodePtr paramNode;
     char keys[] = "1234567890";
     
     strcpy(speciesStr, str);
@@ -534,9 +534,10 @@ void AssessStockXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 		stockIndex = atoi(lastLetter);
 	}
 
-	paramNode = Util_XML_Get_Or_Create_Node(ATLANTIS_ATTRIBUTE, parent, paramStr);
-	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, paramNode, FunctGroupArray[speciesIndex].groupCode);
+	//paramNode = Util_XML_Get_Or_Create_Node(ATLANTIS_ATTRIBUTE, parent, paramStr);  as done in InitAssessStockAgeXML()
+	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
 	sexNode = Util_XML_Get_Or_Create_Node(ATLANTIS_SEX_ATTRIBUTE, speciesNode, sexStrings[ns]);
+    
     sprintf(attributeName, "stock%d", stockIndex);
 	Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, sexNode, attributeName, valueStr);
     
@@ -585,7 +586,7 @@ void AssessSexXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	char attributeName[STRLEN];
 	int i, stockIndex, speciesIndex;
 	xmlNodePtr speciesNode;
-	xmlNodePtr paramNode;
+	//xmlNodePtr paramNode;
     char keys[] = "_";
     
     strcpy(speciesStr, str);
@@ -627,8 +628,8 @@ void AssessSexXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 		stockIndex = atoi(lastLetter);
 	}
     
-	paramNode = Util_XML_Get_Or_Create_Node(ATLANTIS_ATTRIBUTE, parent, paramStr);
-	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, paramNode, FunctGroupArray[speciesIndex].groupCode);
+	//paramNode = Util_XML_Get_Or_Create_Node(ATLANTIS_ATTRIBUTE, parent, paramStr);
+	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
     sprintf(attributeName, "stock%d", stockIndex);
 	Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, speciesNode, attributeName, valueStr);
     
@@ -646,6 +647,9 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Tier_Assessment", "Tier Assessment Parameters", "", "");
 
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "assess_share_params", "Whether all stocks assessed for an individual species share same parameters.", "", XML_TYPE_BOOLEAN, "0");
+	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "assess_share_params", &bm->assess_share_params);
+    
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Num_Sexes", "Number of sexes in the model.", "", XML_TYPE_BOOLEAN, "0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "Num_Sexes", &bm->K_num_sexes);
 

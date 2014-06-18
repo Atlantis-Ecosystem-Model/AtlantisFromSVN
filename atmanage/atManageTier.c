@@ -707,8 +707,8 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 			bm->RBCestimation.RBCspeciesArray[species].agesel_bysex[s][a] = bm->RBCestimation.RBCspeciesArray[species].fval[s][a]/fmax;
             
             if(do_debug) {
-                fprintf(llogfp, "Time: %e, %s a: %d agesel: %e fval: %e fmax: %e\n",
-                        bm->dayt, FunctGroupArray[species].groupCode, a, bm->RBCestimation.RBCspeciesArray[species].agesel_bysex[s][a], bm->RBCestimation.RBCspeciesArray[species].fval[s][a], fmax);
+                fprintf(llogfp, "Time: %e, %s-%d sex %d agesel: %e fval: %e fmax: %e\n",
+                        bm->dayt, FunctGroupArray[species].groupCode, a, s, bm->RBCestimation.RBCspeciesArray[species].agesel_bysex[s][a], bm->RBCestimation.RBCspeciesArray[species].fval[s][a], fmax);
             }
    
         }
@@ -720,6 +720,15 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 		bm->RBCestimation.RBCspeciesArray[species].wt[a] = bm->RBCestimation.RBCspeciesArray[species].MeanWtAge[0][FEMALE][a][year];
 		bm->RBCestimation.RBCspeciesArray[species].mat[a] = bm->RBCestimation.RBCspeciesArray[species].Fecund[0][a];
 		bm->RBCestimation.RBCspeciesArray[species].agesel[a] = bm->RBCestimation.RBCspeciesArray[species].agesel_bysex[FEMALE][ia];
+        
+        if(do_debug) {
+            fprintf(llogfp, "Time: %e, %s-%d (ia: %d) wt: %e (%e %e) mat: %e (%e %e) agesel: %e (%e %e)\n",
+                    bm->dayt, FunctGroupArray[species].groupCode, a, ia,
+                    bm->RBCestimation.RBCspeciesArray[species].wt[a], bm->RBCestimation.RBCspeciesArray[species].MeanWtAge[0][FEMALE][a][year], bm->RBCestimation.RBCspeciesArray[species].MeanWtAge[0][MALE][a][year],
+                    bm->RBCestimation.RBCspeciesArray[species].mat[a], bm->RBCestimation.RBCspeciesArray[species].Fecund[0][a], bm->RBCestimation.RBCspeciesArray[species].Fecund[1][a],
+                    bm->RBCestimation.RBCspeciesArray[species].agesel[a], bm->RBCestimation.RBCspeciesArray[species].agesel_bysex[FEMALE][ia], bm->RBCestimation.RBCspeciesArray[species].agesel_bysex[MALE][ia]);
+        }
+        
 	}
     
 	Hsteep = bm->RBCestimation.RBCspeciesParam[species][Hsteep_id];  // was Hsteep[1] in Sally's code
@@ -1454,8 +1463,8 @@ void getF20_40_48(MSEBoxModel *bm, int species, double *agesel, double *wt, doub
 	beta = (5.0 * hsteep - 1.0) / (4.0 * hsteep);
 
 	if (do_debug){
-		fprintf(llogfp, "Time %e %s Calculate F20, F40, F48 - steepness: %e B-H stock-recruit alpha: %e B-H stock-recruit beta : %e \n",
-				bm->dayt, FunctGroupArray[species].groupCode, hsteep, alpha, beta);
+		fprintf(llogfp, "Time %e %s Calculate F20, F40, F48 - steepness: %e B-H stock-recruit alpha: %e B-H stock-recruit beta : %e (natM: %e)\n",
+				bm->dayt, FunctGroupArray[species].groupCode, hsteep, alpha, beta, natM);
 		for (a=0; a < FunctGroupArray[species].numCohorts; a++) {
 			fprintf(llogfp, "Time: %e %s a: %d wt: %e mat: %e agesel: %e\n", bm->dayt, FunctGroupArray[species].groupCode, a, wt[a], mat[a], agesel[a]);
 		}

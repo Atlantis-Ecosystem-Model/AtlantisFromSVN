@@ -564,6 +564,7 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
         bm->RBCestimation.RBCspeciesParam = Util_Alloc_Init_2D_Double(num_rbc_species_params_id, bm->K_num_tot_sp, 0.0);
 
         readKeyTierParamXML(bm, filename, inputDoc->children);
+        PreAllocate_Index_Setting(bm);
         Tier_Assessment_Allocate(bm);
 		readTierAssessmentManagementXML(bm, filename, inputDoc->children);
         
@@ -622,10 +623,21 @@ void readGroupAssessTierXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr attr
 void readStockAgeAssessTierXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr attributeGroup, int guild, double ***array, ATLANTIS_CHECK_TYPES checkType,
                                 char *errorString, int length) {
 	double *values = 0;
-	int index, ns, nstock;
+	int index, ns, nstock, nloop;
     xmlNodePtr speciesNode, sexNode;
     char str[STRLEN];
     char eString[STRLEN];
+    
+    nloop = bm->RBCestimation.RBCspeciesParam[guild][NumRegions_id];
+    if (FunctGroupArray[guild].speciesParams[assess_flag_id] < 1)
+        nloop = 1;
+    
+    if (bm->assess_share_params)
+        nloop = 1;
+    
+
+    if (verbose)
+        printf("Reading stock based assessment parameters\n");
 
     if (FunctGroupArray[guild].isFished == TRUE) {
             
@@ -641,16 +653,28 @@ void readStockAgeAssessTierXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr a
             if (sexNode == NULL)
                 quit("%s gender attribute group not found.\n", eString);
                 
-            for (nstock = 0; nstock < bm->RBCestimation.RBCspeciesParam[guild][NumRegions_id]; nstock++) {
+            for (nstock = 0; nstock < nloop; nstock++) {
                 sprintf(str, "stock%d", nstock+1);
         
                 if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, eString, sexNode, checkType, str, &values, length) == FALSE) {
                     quit("Error: Unable to find parameter '%s/%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, str, fileName);
                 }
-        
-                for (index = 0; index < length; index++)
+
+                for (index = 0; index < length; index++) {
                     array[nstock][ns][index] = values[index];
+                    
+                    fprintf(bm->logFile,"%s/%s/%s %e\n", errorString, FunctGroupArray[guild].groupCode, str, values[index]);
+                    printf("%s/%s/%s %e\n", errorString, FunctGroupArray[guild].groupCode, str, values[index]);
+                }
                 free(values);
+            }
+        }
+        
+        
+        // Copy to other stocks
+        if ((bm->assess_share_params) && (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)) {
+            for (nstock = nloop; nstock < bm->RBCestimation.RBCspeciesParam[guild][NumRegions_id]; nstock++) {
+                array[nstock][ns][index] = array[0][ns][index];
             }
         }
 	}
@@ -667,6 +691,13 @@ void readStockAssessTierXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr attr
     xmlNodePtr speciesNode;
     char str[STRLEN];
     char eString[STRLEN];
+    int nloop = bm->RBCestimation.RBCspeciesParam[guild][NumRegions_id];
+    
+    if (FunctGroupArray[guild].speciesParams[assess_flag_id] < 1)
+        nloop = 1;
+    
+    if (bm->assess_share_params)
+        nloop = 1;
     
     if (FunctGroupArray[guild].isFished == TRUE) {
         
@@ -674,21 +705,35 @@ void readStockAssessTierXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr attr
         if (speciesNode == NULL)
             quit("%s/%s species attribute group not found.\n", errorString, FunctGroupArray[guild].groupCode);
 
-        for (nstock = 0; nstock < bm->RBCestimation.RBCspeciesParam[guild][NumRegions_id]; nstock++) {
+        for (nstock = 0; nstock < nloop; nstock++) {
             sprintf(str, "stock%d", nstock+1);
                 
             if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, eString, speciesNode, checkType, str, &values, length) == FALSE) {
                 quit("Error: Unable to find parameter '%s/%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, str, fileName);
             }
                 
-            for (index = 0; index < length; index++)
+            fprintf(bm->logFile, "%s/%s/%s ", errorString, FunctGroupArray[guild].groupCode, str);
+            
+            for (index = 0; index < length; index++) {
                 array[nstock][index] = values[index];
+                
+                fprintf(bm->logFile, "%e ", array[nstock][index]);
+
+            }
             free(values);
         }
+        
+        // Copy to other stocks
+        if ((bm->assess_share_params) && (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)) {
+            for (nstock = nloop; nstock < bm->RBCestimation.RBCspeciesParam[guild][NumRegions_id]; nstock++) {
+                array[nstock][index] = array[0][index];
+            }
+        }
+
 	}
 }
 
-            
+
 /**
  * \brief Read in the species parameters from the given file into the RBCestimate parameter array.
  *
@@ -828,6 +873,7 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	if (groupingNode == NULL)
 		quit("readTierAssessmentManagementXML: Tier_Assessment attribute group not found in input file %s.\n", fileName);
     
+    bm->assess_share_params = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "assess_share_params");
 	bm->K_num_sexes = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "Num_Sexes");
 	bm->RBCestimation.HistYrMin = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "HistYrMin");
 	bm->RBCestimation.HistYrMax = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "HistYrMax");

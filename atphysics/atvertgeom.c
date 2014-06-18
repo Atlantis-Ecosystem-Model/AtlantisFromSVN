@@ -135,9 +135,6 @@ void nz_from_nomdz(MSEBoxModel *bm)
 		for(k=0; k<bp->nz; k++){
 			totdz += bp->dz[k];
 			totnomdz += bm->nom_dz[b][k];
-            
-            fprintf(bm->logFile, "box%d-%d now has nomdz: %e\n", b, k, bm->nom_dz[b][k]);
-
 		}
 		if(fabs(totdz - (- 1.0 * bp->botz)) > buffer_rounding){
 			diff = totdz - (- 1.0 * bp->botz);
