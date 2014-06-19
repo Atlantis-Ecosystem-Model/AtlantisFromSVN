@@ -239,8 +239,8 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
             bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift[Nstocks][Nregions] += bm->tot_SSB[groupIndex] * bm->RBCestimation.RBCspeciesArray[groupIndex].propR[ij];
         }
         
-        fprintf(bm->logFile,"Time: %e iyr: %d %s region: %d propR: %e SpawnBioReg: %e SBioZeroReg: %e, SpawnBioTot: %e SBioZeroTot: %e tot_SSB: %e\n",
-                bm->dayt, iyr, FunctGroupArray[groupIndex].groupCode, ij, bm->RBCestimation.RBCspeciesArray[groupIndex].propR[ij],
+        fprintf(bm->logFile,"Time: %e iyr: %d %s (Nstocks: %d) region: %d (Nregions: %d) propR: %e SpawnBioTot: %e SBioZeroTot: %e SpawnBioReg: %e SBioZeroReg: %e, tot_SSB: %e\n",
+                bm->dayt, iyr, FunctGroupArray[groupIndex].groupCode, Nstocks, ij, Nregions, bm->RBCestimation.RBCspeciesArray[groupIndex].propR[ij],
                 bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[Nstocks][Nregions][iyr],
                 bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][Nregions],
                 bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[Nstocks][ij][iyr],
@@ -301,8 +301,8 @@ void GetLengthWeightData(MSEBoxModel *bm, int groupIndex, int iyr) {
                      if (bm->RBCestimation.RBCspeciesParam[groupIndex][flagWAdirect_id]) {
                          bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge[stock_id][FEMALE][ia][iyr] += ((bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn])  * bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC] * bm->X_CN * mg_2_tonne);
                          
-                         fprintf(bm->logFile, "%s-%d (cohort: %d, basecohort: %d) stock %d sex %d has MeanWtAge: %e\n",
-                                 FunctGroupArray[groupIndex].groupCode, ia, cohort, basecohort, stock_id, FEMALE, bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge[stock_id][FEMALE][ia][iyr]);
+                         //fprintf(bm->logFile, "%s-%d (cohort: %d, basecohort: %d) stock %d sex %d has MeanWtAge: %e\n",
+                         //        FunctGroupArray[groupIndex].groupCode, ia, cohort, basecohort, stock_id, FEMALE, bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge[stock_id][FEMALE][ia][iyr]);
 
                      }
                      bm->RBCestimation.RBCspeciesArray[groupIndex].propCount[stock_id] += 1.0;
@@ -551,6 +551,11 @@ void GetFishCPUEData(MSEBoxModel *bm, int groupIndex, int iyr) {
 				norm = Util_xnorm(0.0, sigma, &bm->RBCestimation.Iseedz);
 				cpue_dev = bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEdevs[f][r][iyr];
 				bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen[f][r][iyr] = actualCPUE * cpue_dev * exp(norm - 0.5 * sigma * sigma);
+                
+                fprintf(bm->logFile, "Time: %e %s f: %d r: %d iyr: %d CPUEgen: %e actualCPUE: %e (catch: %e effort: %e) cpue_dev: %e norm: %e sigma: %e exp: %e\n",
+                        bm->dayt, FunctGroupArray[groupIndex].groupCode, f, r, iyr, bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen[f][r][iyr],
+                        bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr], this_Effort,
+                        actualCPUE, cpue_dev, norm, sigma, exp(norm - 0.5 * sigma * sigma));
 
 			}
 		}
@@ -572,6 +577,10 @@ void GetFishCPUEData(MSEBoxModel *bm, int groupIndex, int iyr) {
 		} else {
 			bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen[f][Nregions][iyr] = 0.0;
 		}
+        
+        fprintf(bm->logFile, "Time: %e %s f: %d r: %d iyr: %d CPUEgen: %e totcatch: %e\n",
+                bm->dayt, FunctGroupArray[groupIndex].groupCode, f, r, iyr, bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen[f][r][iyr], totcatch);
+
 	}
 
 	return;

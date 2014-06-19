@@ -976,10 +976,7 @@ void SetUpBiology(MSEBoxModel *bm, int species)
 					for (t = yr1+1; t < yr2; t++){
 						bm->RBCestimation.RBCspeciesArray[species].Mnat[j][r][s][a][t] = bm->RBCestimation.RBCspeciesArray[species].Mnat[j][r][s][a][t-1];
 					}
-                    
-                    fprintf(bm->logFile, "%s-%d stock %d sex %d region %d has Mnat: %e (Mzero: %e)\n",
-                            FunctGroupArray[species].groupCode, a, j, s, r, bm->RBCestimation.RBCspeciesArray[species].Mnat[j][r][s][a][yr1], bm->RBCestimation.RBCspeciesArray[species].Mzero[j][s][a]);
-				}
+ 				}
 			}
 		}
 	}
@@ -1001,9 +998,6 @@ void SetUpBiology(MSEBoxModel *bm, int species)
 					step2 = bm->RBCestimation.RBCspeciesArray[species].Wtlen_b[j][s];
 					step3 = bm->RBCestimation.RBCspeciesArray[species].MeanLenAge[j][s][a];
 					bm->RBCestimation.RBCspeciesArray[species].MeanWtAge[j][s][a][yr1] = step1 * exp(step2 * log(step3));
-                    
-                    fprintf(bm->logFile, "%s-%d stock %d sex %d has step1: %e, step2 %e, step3 %e, MeanWtAge: %e\n",
-                            FunctGroupArray[species].groupCode, a, j, s, step1, step2, step3, bm->RBCestimation.RBCspeciesArray[species].MeanWtAge[j][s][a][yr1]);
 				}
 			}
 		}

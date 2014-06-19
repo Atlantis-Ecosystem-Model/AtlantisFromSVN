@@ -662,9 +662,6 @@ void readStockAgeAssessTierXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr a
 
                 for (index = 0; index < length; index++) {
                     array[nstock][ns][index] = values[index];
-                    
-                    fprintf(bm->logFile,"%s/%s/%s %e\n", errorString, FunctGroupArray[guild].groupCode, str, values[index]);
-                    printf("%s/%s/%s %e\n", errorString, FunctGroupArray[guild].groupCode, str, values[index]);
                 }
                 free(values);
             }
@@ -712,13 +709,8 @@ void readStockAssessTierXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr attr
                 quit("Error: Unable to find parameter '%s/%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, str, fileName);
             }
                 
-            fprintf(bm->logFile, "%s/%s/%s ", errorString, FunctGroupArray[guild].groupCode, str);
-            
             for (index = 0; index < length; index++) {
                 array[nstock][index] = values[index];
-                
-                fprintf(bm->logFile, "%e ", array[nstock][index]);
-
             }
             free(values);
         }

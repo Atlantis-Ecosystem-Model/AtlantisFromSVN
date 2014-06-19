@@ -227,8 +227,10 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	double totTAC, FC_ratio, FC2_ratio, spA_TAC, spB_TAC, spC_TAC, expect_spB, expect_spC, avg_DAS, num_DAS;
 	double spTotCumCatch, co_sp_TotCumCatch, co_sp2_TotCumCatch;
 	int year = ceil(bm->dayt / 365);
+    
+    fprintf(llogfp,"Time: %e year %d\n", bm->dayt, year);
 
-	//if (verbose)
+	if (verbose)
 		printf("Making management decisions\n");
 
 	Check_F_Harvest_Control_Rule(bm, llogfp);
