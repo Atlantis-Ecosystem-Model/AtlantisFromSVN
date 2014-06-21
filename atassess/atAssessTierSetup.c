@@ -30,7 +30,6 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 	int nYears;
 	int nFuture;
 	int nPast;
-	int nFtier3;
 	int sp_maxAge;
 	int sp_cCsel;
 	int nLen;
@@ -40,10 +39,16 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 	//printf("Creating Tier Assessment arrays\n");
 
 	/* Allocate the arrays in the RBCspeciesArray structure */
-    bm->RBCestimation.nFuture = (int)(4 + bm->tstop / 86400);  // As can't prohect beyond end of run but buffer for year+2 etc 
+    bm->RBCestimation.nFuture = (int)(4 + (bm->tstop / 86400) / 365);  // As can't prohect beyond end of run but buffer for year+2 etc
     nFuture = bm->RBCestimation.nFuture;
 
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
+        
+        if ((FunctGroupArray[groupIndex].speciesParams[assess_flag_id] == FALSE) && (FunctGroupArray[groupIndex].isFished == FALSE))
+            continue;
+        
+        bm->RBCestimation.RBCspeciesArray[groupIndex].regID = Util_Alloc_Init_1D_Int(bm->nbox, 0);     /* Mapping of boxes to assessment region */
+        
 		/* Length attributes */
 		bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id] = bm->K_num_size;
 		nLen = (int)bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id];
@@ -56,7 +61,7 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		nPast = bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id] + 1;
 		nYears = nFuture + nPast;
         
-		bm->RBCestimation.RBCspeciesParam[groupIndex][Nyears_id] = nYears;
+ 		bm->RBCestimation.RBCspeciesParam[groupIndex][Nyears_id] = nYears;
 		bm->RBCestimation.RBCspeciesParam[groupIndex][MaxYr_id] = nYears;
         bm->RBCestimation.RBCspeciesParam[groupIndex][AccumAge_id] = bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] + ceil(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] / 4.0); // accumulator age used in SS
         AccumAge = bm->RBCestimation.RBCspeciesParam[groupIndex][AccumAge_id];
@@ -69,7 +74,7 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		
 		/* Should be number of stock but in the SS3 info code the number of stock is always 1 */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].CvLA0 = Util_Alloc_Init_2D_Double(bm->K_num_sexes, bm->K_num_reg, 0.0);
-		bm->RBCestimation.RBCspeciesArray[groupIndex].CvLAmax = Util_Alloc_Init_2D_Double(bm->K_num_sexes, bm->K_num_reg, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].CvLAmax = Util_Alloc_Init_2D_Double(bm->K_num_sexes, bm->K_num_reg, 0.0);
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Fecund = Util_Alloc_Init_2D_Double(bm->RBCestimation.OverallMaxAge, bm->K_num_stocks_per_sp, 0.0);
 		bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge =  Util_Alloc_Init_3D_Double(bm->RBCestimation.OverallMaxAge, bm->K_num_sexes, bm->K_num_stocks_per_sp, 0.0);
 		bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge = Util_Alloc_Init_4D_Double(nYears+2, bm->RBCestimation.OverallMaxAge, bm->K_num_sexes, bm->K_num_stocks_per_sp, 0.0);
@@ -149,10 +154,6 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		bm->RBCestimation.RBCspeciesArray[groupIndex].T5_removal = Util_Alloc_Init_1D_Double(nYears, 0.0);       /* Total removals by year */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].TAC_mult = Util_Alloc_Init_1D_Double(nYears, 0.0); 		  /* Multiplier on the TAC - vector over future years */
 
-		nFtier3 = (int)(1000 * bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxF_id]);
-		bm->RBCestimation.RBCspeciesArray[groupIndex].T5_Fval = Util_Alloc_Init_1D_Double(nFtier3, 0.0);          /* Fvals for Tier 5 avlen method */
-		bm->RBCestimation.RBCspeciesArray[groupIndex].T5_Avlen_atF = Util_Alloc_Init_1D_Double(nFtier3, 0.0);    /* Average length at F for Tier 5 avlen method */
-
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_CPUE = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);      /* Variance adjustment for CPUE (SS control file) */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_discard = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);   /* Variance adjustment for discards (SS control file) */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_length = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);    /* Variance adjustment for length (SS control file) */
@@ -173,8 +174,6 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		sp_cCsel = bm->RBCestimation.RBCspeciesParam[groupIndex][CCsel_years_id];
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Obsageprop = Util_Alloc_Init_2D_Double(sp_maxAge, sp_cCsel, 0.0);      /* Global used to pass information to minimisation routine in Tier 3 calculations */
         
-        bm->RBCestimation.RBCspeciesArray[groupIndex].regID = Util_Alloc_Init_1D_Int(bm->nbox, 0);     /* Mapping of boxes to assessment region */
-		
         /* No longer needed as not using wayte population dynamics */
         // Recruitment
 		//bm->RBCestimation.RBCspeciesArray[groupIndex].SigmaR = Util_Alloc_Init_1D_Double(nYears, 0.0);         // sigmaR at time t
@@ -237,6 +236,49 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 	return 0;
 }
 
+int AtLoadArrays(MSEBoxModel *bm, int groupIndex) {
+    int Nlen = (int) bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id];
+    int maxA, maxIT;   // For the arrays that came from atManageTier.c
+    int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
+    int tier = (int) (FunctGroupArray[groupIndex].speciesParams[tier_id]);
+	int nFtier3 = (int)(1000 * bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxF_id]);
+    
+    if ((FunctGroupArray[groupIndex].speciesParams[tier_id] == 0) || (FunctGroupArray[groupIndex].speciesParams[assess_flag_id] == FALSE))
+        return 0;
+
+    /* From atManageTier.c and those arrays called in Tier_Assessment_Setup() */
+    if (bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id] < bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id])
+        maxA = bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id];
+    else
+        maxA = bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id];
+
+    bm->RBCestimation.RBCspeciesArray[groupIndex].agesel = Util_Alloc_Init_1D_Double(maxA, 0.0);
+    bm->RBCestimation.RBCspeciesArray[groupIndex].mat = Util_Alloc_Init_1D_Double(maxA, 0.0);
+    bm->RBCestimation.RBCspeciesArray[groupIndex].wt = Util_Alloc_Init_1D_Double(maxA, 0.0);
+    bm->RBCestimation.RBCspeciesArray[groupIndex].fvalA = Util_Alloc_Init_1D_Double(maxA, 0.0);
+    bm->RBCestimation.RBCspeciesArray[groupIndex].ageref = Util_Alloc_Init_1D_Double(maxA, 0.0);
+    bm->RBCestimation.RBCspeciesArray[groupIndex].len = Util_Alloc_Init_1D_Double(maxA, 0.0);
+    bm->RBCestimation.RBCspeciesArray[groupIndex].p_al = Util_Alloc_Init_2D_Double(Nlen, maxA, 0.0);
+
+    bm->RBCestimation.RBCspeciesArray[groupIndex].yield = Util_Alloc_Init_1D_Double(maxA, 0.0);
+    bm->RBCestimation.RBCspeciesArray[groupIndex].yield_mid = Util_Alloc_Init_1D_Double(maxA, 0.0);
+    bm->RBCestimation.RBCspeciesArray[groupIndex].num = Util_Alloc_Init_1D_Double(maxA, 0.0);
+
+    maxIT = maxA;
+    if ((tier == tier3) && (Nfleets * 5 > maxIT))
+        maxIT = Nfleets * 5;    // absolute max size needed
+    bm->RBCestimation.RBCspeciesArray[groupIndex].z = Util_Alloc_Init_1D_Double(maxIT, 0.0);
+    
+    bm->RBCestimation.RBCspeciesArray[groupIndex].T5_Fval = Util_Alloc_Init_1D_Double(nFtier3, 0.0);          /* Fvals for Tier 5 avlen method */
+    bm->RBCestimation.RBCspeciesArray[groupIndex].T5_Avlen_atF = Util_Alloc_Init_1D_Double(nFtier3, 0.0);    /* Average length at F for Tier 5 avlen method */
+
+    bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch = Util_Alloc_Init_1D_Double(Nfleets, 0.0);
+    
+    return 0;
+}
+
+
+
 int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
     
 	int groupIndex, Ncohorts, nselage;
@@ -251,7 +293,7 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
     
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
         
-        if (FunctGroupArray[groupIndex].speciesParams[tier_id] == 0) // Not needed as not assessed
+        if ((FunctGroupArray[groupIndex].speciesParams[tier_id] == 0) || (FunctGroupArray[groupIndex].speciesParams[assess_flag_id] == FALSE)) // Not needed as not assessed
             continue;
         
 		nPast = bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id] + 1;
@@ -311,17 +353,11 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
         else
             maxA = bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id];
         
-        bm->RBCestimation.RBCspeciesArray[groupIndex].agesel = Util_Alloc_Init_1D_Double(maxA, 0.0);
-        bm->RBCestimation.RBCspeciesArray[groupIndex].mat = Util_Alloc_Init_1D_Double(maxA, 0.0);
-        bm->RBCestimation.RBCspeciesArray[groupIndex].wt = Util_Alloc_Init_1D_Double(maxA, 0.0);
-        bm->RBCestimation.RBCspeciesArray[groupIndex].fvalA = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id], 0.0);
-        
         npar = 3;
         if (tier == tier3) {  // As only used in tier3 routines
             bm->RBCestimation.RBCspeciesArray[groupIndex].numatage = Util_Alloc_Init_1D_Double(nselage, 0.0);
             bm->RBCestimation.RBCspeciesArray[groupIndex].ages = Util_Alloc_Init_1D_Double(nselage, 0.0);
             bm->RBCestimation.RBCspeciesArray[groupIndex].propgt05 = Util_Alloc_Init_1D_Int(nselage, 0.0);
-            bm->RBCestimation.RBCspeciesArray[groupIndex].z = Util_Alloc_Init_1D_Double(Nfleets * 5, 0.0);   // absolute max size needed
         
             bm->RBCestimation.RBCspeciesArray[groupIndex].totnumatage = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id], 0.0);
             bm->RBCestimation.RBCspeciesArray[groupIndex].fvalF = Util_Alloc_Init_1D_Double(Nfleets, 0.0);
@@ -338,15 +374,7 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
         }
         
         if ((tier == tier1) || (tier == tier3)) { // As only used in tier1 and tier3 routines
-            bm->RBCestimation.RBCspeciesArray[groupIndex].yield = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id], 0.0);
             bm->RBCestimation.RBCspeciesArray[groupIndex].exp_prop = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id], 0.0);
-        
-            if (bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id] < FunctGroupArray[groupIndex].numCohorts)
-                maxA = FunctGroupArray[groupIndex].numCohorts;
-            else
-                maxA = bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id];
-        
-            bm->RBCestimation.RBCspeciesArray[groupIndex].num = Util_Alloc_Init_1D_Double(maxA, 0.0);
             bm->RBCestimation.RBCspeciesArray[groupIndex].Funkz = Util_Alloc_Init_1D_Double(maxA, 0.0);
         }
         
@@ -676,6 +704,23 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].wt);
         if (bm->RBCestimation.RBCspeciesArray[groupIndex].fvalA)
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].fvalA);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].ageref)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ageref);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].len)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].len);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].p_al)
+            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].p_al);
+        
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].yield)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].yield);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].yield_mid)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].yield_mid);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].num)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].num);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].z)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].z);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch);
         
         if (tier == tier3) {  // As only used in tier3 routines
             if (bm->RBCestimation.RBCspeciesArray[groupIndex].numatage)
@@ -709,12 +754,8 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
         }
         
         if ((tier == tier1) || (tier == tier3)) { // As only used in tier1 and tier3 routines
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].yield)
-                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].yield);
             if (bm->RBCestimation.RBCspeciesArray[groupIndex].exp_prop)
                 free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].exp_prop);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].num)
-                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].num);
             if (bm->RBCestimation.RBCspeciesArray[groupIndex].Funkz)
                 free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Funkz);
         }
@@ -791,37 +832,28 @@ void YPRlen(MSEBoxModel *bm, int species, double fval, double natM, double *spbp
 
 	int a,l;
 	double yp,ypl;
-	double *yield;
-	double *yield_mid;
-	double *num;
-	double *z;
 	int maxage = (int)(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id] - 1);
 
 	//printf("Creating YPRlen arrays\n");
-
-	yield = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
-	yield_mid = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
-	num = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
-	z = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
 
 	*spbpr = 0.0;
 	*avlen_atF = 0.0;
 
 	for (a = 0; a < bm->RBCestimation.RBCspeciesParam[species][MaxAge_id]; a++)
-		z[a] = natM + sel[a] * fval;
-	num[0] = 1.0;
+		bm->RBCestimation.RBCspeciesArray[species].z[a] = natM + sel[a] * fval;
+	bm->RBCestimation.RBCspeciesArray[species].num[0] = 1.0;
 
 	// calculate numbers at age relative to age 0
 	for (a = 1; a < bm->RBCestimation.RBCspeciesParam[species][MaxAge_id]-1; a++)
-		num[a] = num[a-1] * exp(-z[a-1]);
+		bm->RBCestimation.RBCspeciesArray[species].num[a] = bm->RBCestimation.RBCspeciesArray[species].num[a-1] * exp(-1.0 * bm->RBCestimation.RBCspeciesArray[species].z[a-1]);
 
 	// plus group
-	num[maxage] = num[maxage-1] * exp(-z[maxage-1]) / (1.0-exp(-z[maxage]));
+	bm->RBCestimation.RBCspeciesArray[species].num[maxage] = bm->RBCestimation.RBCspeciesArray[species].num[maxage-1] * exp(-1.0 * bm->RBCestimation.RBCspeciesArray[species].z[maxage-1]) / (1.0-exp(-1.0 * bm->RBCestimation.RBCspeciesArray[species].z[maxage]));
 
 	// YPR
 	for (a = 0 ; a < bm->RBCestimation.RBCspeciesParam[species][MaxAge_id]; a++) {
-		*spbpr = *spbpr + num[a] * wt[a] * mat[a];
-		yield[a] = num[a] * sel[a] * fval / z[a] * (1-exp(-z[a]));
+		*spbpr += bm->RBCestimation.RBCspeciesArray[species].num[a] * wt[a] * mat[a];
+		bm->RBCestimation.RBCspeciesArray[species].yield[a] = bm->RBCestimation.RBCspeciesArray[species].num[a] * sel[a] * fval / bm->RBCestimation.RBCspeciesArray[species].z[a] * (1-exp(-1.0 * bm->RBCestimation.RBCspeciesArray[species].z[a]));
 	}
 
 	// calc avlen above ref len
@@ -830,26 +862,21 @@ void YPRlen(MSEBoxModel *bm, int species, double fval, double natM, double *spbp
 		for (l=0 ;l < bm->RBCestimation.RBCspeciesParam[species][Nlen_id]; l++){
 			if ((bm->RBCestimation.RBCspeciesArray[species].LoLenBin[l] + (bm->RBCestimation.RBCspeciesParam[species][Lbin_id] / 2.0)) >= bm->RBCestimation.RBCspeciesParam[species][Tier5_length_id]){
 				for (a = 0; a < bm->RBCestimation.RBCspeciesParam[species][MaxAge_id]; a++){
-					yp = yp + yield[a] * p_al[a][l];
-					ypl = ypl + yield[a] * p_al[a][l] * (bm->RBCestimation.RBCspeciesArray[species].LoLenBin[l] + (bm->RBCestimation.RBCspeciesParam[species][Lbin_id] / 2.0));
+					yp += bm->RBCestimation.RBCspeciesArray[species].yield[a] * p_al[a][l];
+					ypl += bm->RBCestimation.RBCspeciesArray[species].yield[a] * p_al[a][l] * (bm->RBCestimation.RBCspeciesArray[species].LoLenBin[l] + (bm->RBCestimation.RBCspeciesParam[species][Lbin_id] / 2.0));
 				}
 			}
 		}
 	} else {
 		for (a = 0; a < bm->RBCestimation.RBCspeciesParam[species][MaxAge_id]; a++){
 			if (len[a] >= bm->RBCestimation.RBCspeciesParam[species][Tier5_length_id]){
-				yp = yp + yield[a];
-				ypl = ypl + yield[a] * len[a];
+				yp += bm->RBCestimation.RBCspeciesArray[species].yield[a];
+				ypl += bm->RBCestimation.RBCspeciesArray[species].yield[a] * len[a];
 			}
 		}
 	}
 
 	if (yp > 0.0000000001) *avlen_atF = ypl / yp;
-
-	// Clean up
-	free1d(yield);
-	free1d(yield_mid);
-	free1d(num);
 
 	return;
 }
@@ -862,57 +889,36 @@ void YPRlen(MSEBoxModel *bm, int species, double fval, double natM, double *spbp
 void getF20_40_48_init_len(MSEBoxModel *bm, int species){
 	int a, age, i;
 	double step1;
-	double *fval;
-	double *wt;
-	double *len;
-	double *mat;
-	double *agesel;
-	double *ageref;
-	double **p_al;
-	double *T5_Fval;
-	double *T5_Avlen_atF;
-
 	double thisalpha, thisbeta, thisfval, spbpr, spfrac, spbf, rec_prog, avlen_atF;
     double spb0 = small_num;
     double spbf0 = small_num;
-	int nfint = (int) (1000 * bm->RBCestimation.RBCspeciesParam[species][Tier3_maxF_id]);
+    int nfint = (int)(1000 * bm->RBCestimation.RBCspeciesParam[species][Tier3_maxF_id]);
 
 	//printf("Creating getF20_40_48_init_len arrays\n");
-
-	agesel = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
-	ageref = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
-	fval = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
-	len = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
-	mat = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
-	T5_Fval = Util_Alloc_Init_1D_Double(nfint, 0.0);
-	T5_Avlen_atF = Util_Alloc_Init_1D_Double(nfint, 0.0);
-	wt = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
-
-	p_al = Util_Alloc_Init_2D_Double(bm->RBCestimation.RBCspeciesParam[species][Nlen_id], bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
 
 	// calculate weight, length, selectivity and maturity at age for females
 	for (a=0; a< bm->RBCestimation.RBCspeciesParam[species][MaxAge_id]; a++){
 		age = a + 0.5;
 		step1 = 1.0 - exp(- 1.0 * bm->RBCestimation.RBCspeciesArray[species].Tier3_k[FEMALE] * (age - bm->RBCestimation.RBCspeciesArray[species].Tier3_t0[FEMALE]));
-		len[a] = bm->RBCestimation.RBCspeciesArray[species].Tier3_Linf[FEMALE] * step1;
-		wt[a] = bm->RBCestimation.RBCspeciesParam[species][Tier3_a_id] * pow(len[a], bm->RBCestimation.RBCspeciesParam[species][Tier3_b_id]);                 // weight in kg
-		if (len[a] < bm->RBCestimation.RBCspeciesParam[species][Tier5_S50_id])
-			agesel[a] = 0.0;
+		bm->RBCestimation.RBCspeciesArray[species].len[a] = bm->RBCestimation.RBCspeciesArray[species].Tier3_Linf[FEMALE] * step1;
+		bm->RBCestimation.RBCspeciesArray[species].wt[a] = bm->RBCestimation.RBCspeciesParam[species][Tier3_a_id] * pow(bm->RBCestimation.RBCspeciesArray[species].len[a], bm->RBCestimation.RBCspeciesParam[species][Tier3_b_id]);                 // weight in kg
+		if (bm->RBCestimation.RBCspeciesArray[species].len[a] < bm->RBCestimation.RBCspeciesParam[species][Tier5_S50_id])
+			bm->RBCestimation.RBCspeciesArray[species].agesel[a] = 0.0;
 		else
-			agesel[a] = 1.0;
-		if (len[a] < bm->RBCestimation.RBCspeciesParam[species][Tier5_length_id])
-			ageref[a] = 0.0;
+			bm->RBCestimation.RBCspeciesArray[species].agesel[a] = 1.0;
+		if (bm->RBCestimation.RBCspeciesArray[species].len[a] < bm->RBCestimation.RBCspeciesParam[species][Tier5_length_id])
+			bm->RBCestimation.RBCspeciesArray[species].ageref[a] = 0.0;
 		else
-			ageref[a] = 1.0;
-		if ( len[a] > bm->RBCestimation.RBCspeciesParam[species][Tier3_matlen_id])
-			mat[a] = 1.0;
+			bm->RBCestimation.RBCspeciesArray[species].ageref[a] = 1.0;
+		if ( bm->RBCestimation.RBCspeciesArray[species].len[a] > bm->RBCestimation.RBCspeciesParam[species][Tier3_matlen_id])
+			bm->RBCestimation.RBCspeciesArray[species].mat[a] = 1.0;
 		else
-			mat[a] = 0.0;      // knife-edge maturity at length = matlen
+			bm->RBCestimation.RBCspeciesArray[species].mat[a] = 0.0;      // knife-edge maturity at length = matlen
 	}
 
 	// calculate proportion of age a in length bin l if length at age cv > 0
 	if (bm->RBCestimation.RBCspeciesParam[species][Tier5_cv_id] > 0.0)
-		Prop_LatA(bm, species, len, p_al);
+		Prop_LatA(bm, species, bm->RBCestimation.RBCspeciesArray[species].len, bm->RBCestimation.RBCspeciesArray[species].p_al);
 
 	// calculate Freference values and av length at F
 	thisalpha = (1.0 - bm->RBCestimation.RBCspeciesParam[species][Tier3_h_id]) / (4.0 * bm->RBCestimation.RBCspeciesParam[species][Tier3_h_id]);    // this is (usual alpha)/B0
@@ -920,11 +926,11 @@ void getF20_40_48_init_len(MSEBoxModel *bm, int species){
 	thisfval = 0.0;
 
 	for (i = 0; i < nfint; i++){  // f = i/1000  f goes from 0 to Tier3_maxF
-		T5_Fval[i] = thisfval;
+        bm->RBCestimation.RBCspeciesArray[species].T5_Fval[i] = thisfval;
 
-		YPRlen(bm, species, thisfval, bm->RBCestimation.RBCspeciesParam[species][Tier3_M_id], &spbpr, &avlen_atF, wt, len, mat, agesel, p_al);
+		YPRlen(bm, species, thisfval, bm->RBCestimation.RBCspeciesParam[species][Tier3_M_id], &spbpr, &avlen_atF, bm->RBCestimation.RBCspeciesArray[species].wt, bm->RBCestimation.RBCspeciesArray[species].len, bm->RBCestimation.RBCspeciesArray[species].mat, bm->RBCestimation.RBCspeciesArray[species].agesel, bm->RBCestimation.RBCspeciesArray[species].p_al);
 
-		T5_Avlen_atF[i] = avlen_atF;
+        bm->RBCestimation.RBCspeciesArray[species].T5_Avlen_atF[i] = avlen_atF;
 
 		if (i == 0) spb0 = spbpr + small_num;
 		spfrac = spbpr / spb0;
@@ -940,16 +946,6 @@ void getF20_40_48_init_len(MSEBoxModel *bm, int species){
 
 		thisfval = i / 1000.0;
 	}
-
-	free1d(agesel);
-	free1d(ageref);
-	free1d(fval);
-	free1d(len);
-	free1d(mat);
-	free2d(p_al);
-	free1d(T5_Fval);
-	free1d(T5_Avlen_atF);
-	free1d(wt);
 }
 
 /******************************************************************************
@@ -1224,6 +1220,10 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 
 	/* Transfer data from Atlantis data structures into RBC data structures */
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
+        
+        if ((FunctGroupArray[groupIndex].speciesParams[tier_id] == 0) || (FunctGroupArray[groupIndex].speciesParams[assess_flag_id] == FALSE)) // Not needed as not assessed
+            continue;
+        
         if ( (FunctGroupArray[groupIndex].speciesParams[tier_id] > 0) && (bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] > bm->RBCestimation.OverallMaxAge )) {
             quit("MaxAge (%e) for %s is > RBCestimation.OverallMaxAge (%d), please reset RBCestimation.OverallMaxAge to the same value to MaxAge or numcohorts * ageclass size (as listed in the Groups.csv file) which ever is larger",
                  bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id], FunctGroupArray[groupIndex].groupCode, bm->RBCestimation.OverallMaxAge);
@@ -1273,6 +1273,9 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 		bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_a_id] = FunctGroupArray[groupIndex].speciesParams[allometic_li_a_id];
 		bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_b_id] = FunctGroupArray[groupIndex].speciesParams[allometic_li_b_id];
 
+        // do AtLoadArrays() - basically those that don't get dimenional info until after load but needed in setup before post load routines
+        AtLoadArrays(bm, groupIndex);
+        
 		// calculate Freference values and av length at F
 		getF20_40_48_init_len(bm, groupIndex);
 

@@ -2431,6 +2431,10 @@ typedef struct {
     double *mat;
     double *wt;
     double *fvalA;
+    double *ageref;
+    double *len;
+    double **p_al;
+    double *sumcatch;
     
     double *numatage;
     double *ages;
@@ -2449,8 +2453,8 @@ typedef struct {
     double *func;
     
     double *yield;
+    double *yield_mid;
     double *exp_prop;
-    
     double *num;
     double *Funkz;
     

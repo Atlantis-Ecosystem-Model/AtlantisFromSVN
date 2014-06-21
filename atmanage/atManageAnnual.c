@@ -265,6 +265,9 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	/* Do assessments */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if(bm->useRBCTiers) {
+            
+            fprintf(bm->logFile, "Year being done Make_Mgmt_Decisions %d (day %e)\n", year, bm->dayt);
+            
 			CallTierAssessment(bm, sp, year, llogfp);
 		} else {
 			AMS_Tiered_Assessment(bm, sp, llogfp);

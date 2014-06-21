@@ -28,6 +28,7 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atsample.h>
+#include <atSS3LinkLib.h>
 
 /** Prototypes **/
 void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode);
@@ -533,6 +534,7 @@ void readAssessmentParamsXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
  *
  */
 int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
+    int sp;
 	xmlDocPtr inputDoc;
 	inputDoc = xmlReadFileDestFolder(bm->destFolder, filename, NULL, 0);
 
@@ -571,6 +573,14 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
         /* Finalise the setup of the parameters */
         Tier_Assessment_Setup(bm);
         Tier_Assessment_PostLoad_Allocate(bm);  // This creates arrays used in the assessments itself that were once created and freed within the routines
+        
+        
+        // Just for the test
+        for(sp=0; sp<bm->K_num_tot_sp; sp++){
+            if(FunctGroupArray[sp].speciesParams[assess_flag_id] > 0)
+                GenData(bm, sp, 0);
+        }
+        
 	}
 
 	/* Shutdown libxml */
@@ -690,13 +700,10 @@ void readStockAssessTierXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr attr
     char eString[STRLEN];
     int nloop = bm->RBCestimation.RBCspeciesParam[guild][NumRegions_id];
     
-    if (FunctGroupArray[guild].speciesParams[assess_flag_id] < 1)
-        nloop = 1;
-    
     if (bm->assess_share_params)
         nloop = 1;
     
-    if (FunctGroupArray[guild].isFished == TRUE) {
+    if ((FunctGroupArray[guild].isFished == TRUE) && (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)){
         
         speciesNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeGroup, FunctGroupArray[guild].groupCode);
         if (speciesNode == NULL)
@@ -704,7 +711,9 @@ void readStockAssessTierXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr attr
 
         for (nstock = 0; nstock < nloop; nstock++) {
             sprintf(str, "stock%d", nstock+1);
-                
+            
+            //printf("trying for '%s/%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, str, fileName);
+            
             if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, eString, speciesNode, checkType, str, &values, length) == FALSE) {
                 quit("Error: Unable to find parameter '%s/%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, str, fileName);
             }
@@ -716,7 +725,7 @@ void readStockAssessTierXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr attr
         }
         
         // Copy to other stocks
-        if ((bm->assess_share_params) && (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)) {
+        if (bm->assess_share_params) {
             for (nstock = nloop; nstock < bm->RBCestimation.RBCspeciesParam[guild][NumRegions_id]; nstock++) {
                 array[nstock][index] = array[0][index];
             }
@@ -969,19 +978,22 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
     
     attributeGroup = getParentNode(bm, fileName, childGroupingNode, "DiscardCV", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].DiscCV, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].DiscCV, no_checking, errorString,
                                    bm->RBCestimation.RBCspeciesParam[guild][NumFisheries_id]);
 	}
 
     attributeGroup = getParentNode(bm, fileName, childGroupingNode, "CatchCV", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CatchCV, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CatchCV, no_checking, errorString,
                                    bm->RBCestimation.RBCspeciesParam[guild][NumFisheries_id]);
 	}
 
     attributeGroup = getParentNode(bm, fileName, childGroupingNode, "EffortCV", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].EffortCV, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].EffortCV, no_checking, errorString,
                                    bm->RBCestimation.RBCspeciesParam[guild][NumFisheries_id]);
 	}
     
@@ -992,32 +1004,35 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 
 	attributeGroup = getParentNode(bm, fileName, childGroupingNode, "CPUECV", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CPUEcv, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CPUEcv, no_checking, errorString,
 				bm->RBCestimation.RBCspeciesParam[guild][NumFisheries_id]);
 	}
 
 	attributeGroup = getParentNode(bm, fileName, childGroupingNode, "CPUEvar", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CPUEvar, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CPUEvar, no_checking, errorString,
 				bm->RBCestimation.RBCspeciesParam[guild][NumFisheries_id]);
 	}
 	attributeGroup = getParentNode(bm, fileName, childGroupingNode, "CPUEcorr", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CPUEcorr, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CPUEcorr, no_checking, errorString,
 				bm->RBCestimation.RBCspeciesParam[guild][NumFisheries_id]);
 	}
     
     /*
      attributeGroup = getParentNode(bm, fileName, childGroupingNode, "CPUEqmu", errorString);
      for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-     readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CPUEqmu, no_checking, errorString,
-     bm->K_num_fisheries);
+     if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+        readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CPUEqmu, no_checking, errorString, bm->K_num_fisheries);
      }
      
      attributeGroup = getParentNode(bm, fileName, childGroupingNode, "CPUEpow", errorString);
      for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-     readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CPUEpow, no_checking, errorString,
-     bm->K_num_fisheries);
+     if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+        readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CPUEpow, no_checking, errorString, bm->K_num_fisheries);
      }
      */
     
@@ -1027,25 +1042,29 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 
     attributeGroup = getParentNode(bm, fileName, childGroupingNode, "Start_SelInflect", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Start_SelInflect, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Start_SelInflect, no_checking, errorString,
                                    bm->RBCestimation.RBCspeciesParam[guild][NumFisheries_id]);
 	}
 
     attributeGroup = getParentNode(bm, fileName, childGroupingNode, "Start_SelWidth", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Start_SelWidth, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Start_SelWidth, no_checking, errorString,
                                    bm->RBCestimation.RBCspeciesParam[guild][NumFisheries_id]);
 	}
     
     attributeGroup = getParentNode(bm, fileName, childGroupingNode, "Start_RetInflect", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Start_RetInflect, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Start_RetInflect, no_checking, errorString,
                                    bm->RBCestimation.RBCspeciesParam[guild][NumFisheries_id]);
 	}
     
     attributeGroup = getParentNode(bm, fileName, childGroupingNode, "Start_RetSlope", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Start_RetSlope, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Start_RetSlope, no_checking, errorString,
                                    bm->RBCestimation.RBCspeciesParam[guild][NumFisheries_id]);
 	}
  
@@ -1055,25 +1074,29 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
     
     attributeGroup = getParentNode(bm, fileName, childGroupingNode, "Varadj_CPUE", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Varadj_CPUE, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Varadj_CPUE, no_checking, errorString,
                                    bm->RBCestimation.RBCspeciesParam[guild][NumFisheries_id]);
 	}
  
     attributeGroup = getParentNode(bm, fileName, childGroupingNode, "Varadj_discard", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Varadj_discard, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Varadj_discard, no_checking, errorString,
                                    bm->RBCestimation.RBCspeciesParam[guild][NumFisheries_id]);
 	}
  
     attributeGroup = getParentNode(bm, fileName, childGroupingNode, "Varadj_length", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Varadj_length, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Varadj_length, no_checking, errorString,
                                    bm->RBCestimation.RBCspeciesParam[guild][NumFisheries_id]);
 	}
     
     attributeGroup = getParentNode(bm, fileName, childGroupingNode, "Varadj_age", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Varadj_age, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Varadj_age, no_checking, errorString,
                                    bm->RBCestimation.RBCspeciesParam[guild][NumFisheries_id]);
 	}
     
@@ -1149,19 +1172,22 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 
 	attributeGroup = getParentNode(bm, fileName, childGroupingNode, "Tier3_Linf", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Tier3_Linf, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Tier3_Linf, no_checking, errorString,
 				bm->K_num_sexes);
 	}
 
 	attributeGroup = getParentNode(bm, fileName, childGroupingNode, "Tier3_k", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Tier3_k, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Tier3_k, no_checking, errorString,
 				bm->K_num_sexes);
 	}
 
 	attributeGroup = getParentNode(bm, fileName, childGroupingNode, "Tier3_t0", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Tier3_t0, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Tier3_t0, no_checking, errorString,
 				bm->K_num_sexes);
 	}
 
@@ -1199,27 +1225,33 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
     
 	attributeGroup = getParentNode(bm, fileName, childGroupingNode, "Tier5_Bstart", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Tier5_Bstart, no_checking, errorString, 3);
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Tier5_Bstart, no_checking, errorString, 3);
 	}
 
 	attributeGroup = getParentNode(bm, fileName, childGroupingNode, "Tier5_r", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Tier5_r, no_checking, errorString, 3);
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Tier5_r, no_checking, errorString, 3);
 	}
 
 	/** age related **/
     attributeGroup = getParentNode(bm, fileName, groupingNode, "Ageing_error", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Ageing_error, no_checking, errorString,
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Ageing_error, no_checking, errorString,
 				bm->RBCestimation.RBCspeciesParam[guild][AccumAge_id]);
 	}
     
     dummy = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
     attributeGroup = getParentNode(bm, fileName, groupingNode, "RegStructure", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, dummy, no_checking, errorString, bm->nbox);
-        for (b=0; b < bm->nbox; b++) {
-            bm->RBCestimation.RBCspeciesArray[guild].regID[b] = (int)dummy[b];
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0){
+            readGroupAssessTierXMLData(bm, fileName, attributeGroup, guild, dummy, no_checking, errorString, bm->nbox);
+
+            for (b=0; b < bm->nbox; b++) {
+                bm->RBCestimation.RBCspeciesArray[guild].regID[b] = (int)dummy[b];
+            }
         }
     }
     free1d(dummy);
@@ -1228,67 +1260,79 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
     // by sex, stock and age
 	attributeGroup = getParentNode(bm, fileName, groupingNode, "Mzero", errorString);
     for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-        readStockAgeAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Mzero, no_checking, errorString, bm->RBCestimation.RBCspeciesParam[guild][MaxAge_id]);
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readStockAgeAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Mzero, no_checking, errorString, bm->RBCestimation.RBCspeciesParam[guild][MaxAge_id]);
     }
     
 	attributeGroup = getParentNode(bm, fileName, groupingNode, "MeanLenAge", errorString);
     for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-        if (!bm->RBCestimation.RBCspeciesParam[guild][flagLAdirect_id])
-            readStockAgeAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].MeanLenAge, no_checking, errorString, bm->RBCestimation.RBCspeciesParam[guild][MaxAge_id]);
+         if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+             if (!bm->RBCestimation.RBCspeciesParam[guild][flagLAdirect_id])
+                 readStockAgeAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].MeanLenAge, no_checking, errorString, bm->RBCestimation.RBCspeciesParam[guild][MaxAge_id]);
     }
     
     /*
 	attributeGroup = getParentNode(bm, fileName, groupingNode, "SigmaLenAge", errorString);
     for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-        if (bm->RBCestimation.RBCspeciesParam[guild][flagSLAdirect_id] > 0)
-            readStockAgeAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].SigmaLenAge, no_checking, errorString, bm->RBCestimation.RBCspeciesParam[guild][MaxAge_id]);
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            if (bm->RBCestimation.RBCspeciesParam[guild][flagSLAdirect_id] > 0)
+                readStockAgeAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].SigmaLenAge, no_checking, errorString, bm->RBCestimation.RBCspeciesParam[guild][MaxAge_id]);
     }
     */
     
     // by sex and stock
 	attributeGroup = getParentNode(bm, fileName, groupingNode, "CvLA0", errorString);
     for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-        readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CvLA0, no_checking, errorString, bm->K_num_sexes);
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CvLA0, no_checking, errorString, bm->K_num_sexes);
     }
 
 	attributeGroup = getParentNode(bm, fileName, groupingNode, "CvLAmax", errorString);
     for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-        readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CvLAmax, no_checking, errorString, bm->K_num_sexes);
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CvLAmax, no_checking, errorString, bm->K_num_sexes);
     }
 
     attributeGroup = getParentNode(bm, fileName, groupingNode, "Wtlen_a", errorString);
     for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-        readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Wtlen_a, no_checking, errorString, bm->K_num_sexes);
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Wtlen_a, no_checking, errorString, bm->K_num_sexes);
     }
 
 	attributeGroup = getParentNode(bm, fileName, groupingNode, "Wtlen_b", errorString);
     for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-        readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Wtlen_b, no_checking, errorString, bm->K_num_sexes);
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Wtlen_b, no_checking, errorString, bm->K_num_sexes);
     }
 
 	attributeGroup = getParentNode(bm, fileName, groupingNode, "VBLinf", errorString);
     for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-        readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].VBLinf, no_checking, errorString, bm->K_num_sexes);
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].VBLinf, no_checking, errorString, bm->K_num_sexes);
     }
 
     attributeGroup = getParentNode(bm, fileName, groupingNode, "VBk", errorString);
     for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-        readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].VBk, no_checking, errorString, bm->K_num_sexes);
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].VBk, no_checking, errorString, bm->K_num_sexes);
     }
 
     attributeGroup = getParentNode(bm, fileName, groupingNode, "VBt0", errorString);
     for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-        readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].VBt0, no_checking, errorString, bm->K_num_sexes);
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].VBt0, no_checking, errorString, bm->K_num_sexes);
     }
 
     attributeGroup = getParentNode(bm, fileName, groupingNode, "Fecund", errorString);
     for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-        readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Fecund, no_checking, errorString, bm->RBCestimation.RBCspeciesParam[guild][MaxAge_id]);
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Fecund, no_checking, errorString, bm->RBCestimation.RBCspeciesParam[guild][MaxAge_id]);
     }
     
     attributeGroup = getParentNode(bm, fileName, groupingNode, "SSMort", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-        readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].SSMort, no_checking, errorString, bm->K_num_sexes);
+        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
+            readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].SSMort, no_checking, errorString, bm->K_num_sexes);
 
 	}
 

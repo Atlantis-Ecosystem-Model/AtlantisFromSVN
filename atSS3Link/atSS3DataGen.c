@@ -31,6 +31,8 @@ void GenData(MSEBoxModel *bm, int groupIndex, int yearIndex) {
     
     if (FunctGroupArray[groupIndex].speciesParams[tier_id] > 0) {
 
+        fprintf(bm->logFile, "Year being done GenData %d\n", yearIndex);        
+        
         // find out which data to generate
         FindWhichData(bm, groupIndex, yearIndex);
 
@@ -64,56 +66,74 @@ void GenData(MSEBoxModel *bm, int groupIndex, int yearIndex) {
  *
  ******************************************************************************/
 void FindWhichData(MSEBoxModel *bm, int groupIndex, int iyr) {
-	int f,r,it;
-	double *sumcatch;
-	double tcatch;
+	int nf, f, r, it, b, ij;
+	double tcatch, thiscatch, thisdiscard;
 	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
 	int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
 
-	sumcatch = Util_Alloc_Init_1D_Double((int) bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id], 0.0);
-    
     printf("Finding out which data for %s in yr %d (for %d fleets and %d regions)\n", FunctGroupArray[groupIndex].groupCode, iyr, Nfleets, Nregions);
 
+    fprintf(bm->logFile, "Year being done FindWhichData %d\n", iyr);
+    
 	// Find if need CPUE and discards
 	tcatch = 0.0;
-	for (f=0 ;f < Nfleets; f++) {
-		for (r=0; r < Nregions; r++) {
-			// CPUE to be stored for the current year? 1 = yes (possible if catch and effort exist and need CPUE data for the assessment)
-			if((bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr] > 0)
-					&& (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEfuture[f] != 0))
-				bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEyears[f][r][iyr] = 1;
-			// Discards to be stored for the current year? 1 = yes (possible if discard data exists and need discards for the assessment)
-			if ((bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[f][r][iyr] > 0)
-					&& (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscFuture[f] != 0))
-				bm->RBCestimation.RBCspeciesArray[groupIndex].DiscYears[f][iyr] = 1;
-			tcatch += bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr];
-			sumcatch[f] += bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr];
-		}
-	}
+ 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+        // map operating model fishery to assessment fishery for the species
+        f = bm->SP_FISHERYprms[groupIndex][nf][assess_nf_id];
+		for (r = 0; r < Nregions; r++) {
+			for(b=0; b<bm->nbox; b++) {
+				if (bm->RBCestimation.RBCspeciesArray[groupIndex].regID[b] == r) {
+                    thiscatch = 0.0;
+                    thisdiscard = bm->CumDiscards[groupIndex][nf][b];
+					for(ij=0; ij<bm->boxes[b].nz; ij++) {
+						thiscatch += bm->CumCatch[groupIndex][nf][b][ij];
+					}
+                    
+                    // CPUE to be stored for the current year? 1 = yes (possible if catch and effort exist and need CPUE data for the assessment)
+                    if((thiscatch > 0) && (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEfuture[f] != 0))
+                        bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEyears[f][r][iyr] = 1;
+                    // Discards to be stored for the current year? 1 = yes (possible if discard data exists and need discards for the assessment)
+                    if ((thisdiscard > 0) && (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscFuture[f] != 0))
+                        bm->RBCestimation.RBCspeciesArray[groupIndex].DiscYears[f][iyr] = 1;
+                    tcatch += thiscatch;
+                    bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch[f] += thiscatch;
+                    
+                    fprintf(bm->logFile, "Time %e yr %d %s nf: %d nr: %d tcatch: %e sumcatch: %e CatchData: %e\n",
+                            bm->dayt, iyr, FunctGroupArray[groupIndex].groupCode, f, r, tcatch, bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch[f], bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr]);
 
+				}
+			}
+        }
+    }
+    
+    
     printf("Finding out which data for %s in yr %d has tcatch %e\n", FunctGroupArray[groupIndex].groupCode, iyr, tcatch);
 
 	// Find if need length and or age frequencies - yes if have catch data for the fisheries and need length/age frequencies for the assessment
 	if (tcatch > 0.0) {
 		for (it = 0; it < 3; it++){
+            
+            fprintf(bm->logFile, "Time %e yr %d %s it: %d LengthFuture: %d AgeFuture: %d\n",
+                    bm->dayt, iyr, FunctGroupArray[groupIndex].groupCode, it, bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFuture[it], bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFuture[it]);
+            
+            
 			if (bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFuture[it] != 0) {
 				bm->RBCestimation.RBCspeciesArray[groupIndex].LengthYears[it][iyr] = 1;
 				for (f = 0; f < Nfleets; f++) {
-					if (sumcatch[f] > 0.0)
+					if (bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch[f] > 0.0)
 						bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFltYr[it][f][iyr] = 1;
 				}
 			}
 			if (bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFuture[it] != 0) {
 				bm->RBCestimation.RBCspeciesArray[groupIndex].AgeYears[it][iyr] = 1;
 				for (f = 0; f < Nfleets; f++) {
-					if (sumcatch[f] > 0.0)
+					if (bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch[f] > 0.0)
 						bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFltYr[it][f][iyr] = 1;
 				}
 			}
 		}
 	}
 
-	free1d(sumcatch);
 	return;
 }
 
@@ -133,6 +153,8 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
     int find_SSBshift = 0;
     double thistot = 0.0;
     
+    fprintf(bm->logFile, "Year being done GetBiomassData %d\n", iyr);
+    
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propR, Nregions, 0.0);
     Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propSR, Nregions, Nstocks, 0.0);
 
@@ -140,10 +162,11 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
     if(bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][Nregions] == 0.0)
         find_SSB = 1;
     if ((bm->RBCestimation.RBCspeciesParam[groupIndex][Regime_year_id] > 0)
-        && (iyr = bm->RBCestimation.RBCspeciesParam[groupIndex][Regime_year_id])){
+        && (iyr == bm->RBCestimation.RBCspeciesParam[groupIndex][Regime_year_id])){
         find_SSBshift = 1;
     }
     
+    fprintf(bm->logFile, "GetBiomassData has iyr at pt 2 %d\n", iyr);
     
     /* Check to see if need to do live calc of SSB */
     if (this_SSB < 0.001) {  // i.e. less than 1kg
@@ -207,7 +230,7 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
         }
     }
 
-    
+    fprintf(bm->logFile, "GetBiomassData has iyr at pt 3 %d\n", iyr);
     
     
     // Normalise the regional contributions
@@ -246,6 +269,9 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
                 bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio[Nstocks][ij][iyr],
                 bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][ij], bm->tot_SSB[groupIndex]);
     }
+    
+    fprintf(bm->logFile, "GetBiomassData has iyr at pt 4 %d\n", iyr);
+
     
     return;
 }

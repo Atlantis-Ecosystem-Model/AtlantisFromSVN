@@ -104,6 +104,10 @@ void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 		// As Atlantis is providing the historical period then don't need HistProj()
 		// Generate historical dataset (to HistYrMax) - calls GenData for each historical year
 
+        
+        fprintf(bm->logFile, "Year being done CallTierAssessment %d gendata bit\n", year);
+
+        
 		// generate the appropriate data
 		GenData(bm, species, year);
 
@@ -127,6 +131,8 @@ void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 		return;
 
 	} else {
+        
+        fprintf(bm->logFile, "Year being done CallTierAssessment %d\n", year);
 
 		/******* Actual assessment running *******/
 
@@ -751,6 +757,7 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 	yield = 0;
 	for (s=0 ; s < bm->K_num_sexes; s++){
 		for (a=0; a < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; a++){
+            ia = (int)(a / FunctGroupArray[species].numGeneTypes);
             sn = FunctGroupArray[species].structNTracers[a];
             rn = FunctGroupArray[species].resNTracers[a];
             den = FunctGroupArray[species].NumsTracers[a];
@@ -772,9 +779,9 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
             }
             
             natm = bm->RBCestimation.RBCspeciesArray[species].Mnat[0][0][s][a][index2];
-            sf = bm->RBCestimation.RBCspeciesArray[species].agesel_bysex[s][a] * ftarg;
+            sf = bm->RBCestimation.RBCspeciesArray[species].agesel_bysex[s][ia] * ftarg;
             if( natm || sf ) {
-                yield += num_individuals * bodysize * (1.0 - exp(-(natm+sf))) * sf/(natm+sf);
+                yield += num_individuals * bodysize * (1.0 - exp(-(natm + sf))) * sf/(natm + sf);
             } else {
                 yield += 0.0;
             }
@@ -2064,8 +2071,8 @@ void get_T5_F20_40_48(MSEBoxModel *bm, int species, double bstart, double k, dou
 //******************************************************************************
 void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 {
-	int i,it,l, nolen, fleet;
-	double avlen, totlen, len;
+	int i, it, l, fleet;
+	double avlen, nolen, totlen, len;
 	// double avlen1;
     int do_debug = 1;
 
@@ -2082,8 +2089,8 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 			len = bm->RBCestimation.RBCspeciesArray[species].LoLenBin[l] + bm->RBCestimation.RBCspeciesParam[species][Lbin_id] / 2.0;
 			totlen = totlen + bm->RBCestimation.RBCspeciesArray[species].LenComp[fleet][FEMALE][year][it][l];
 			if (len >= bm->RBCestimation.RBCspeciesParam[species][Tier5_length_id]){
-				avlen = avlen + bm->RBCestimation.RBCspeciesArray[species].LenComp[fleet][FEMALE][year][it][l] * len;
-				nolen = nolen + bm->RBCestimation.RBCspeciesArray[species].LenComp[fleet][FEMALE][year][it][l];
+				avlen += bm->RBCestimation.RBCspeciesArray[species].LenComp[fleet][FEMALE][year][it][l] * len;
+				nolen += bm->RBCestimation.RBCspeciesArray[species].LenComp[fleet][FEMALE][year][it][l];
 			}
 		}
 		if (nolen > 0.00001)
@@ -2112,6 +2119,14 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 	bm->RBCestimation.RBCspeciesParam[species][Avlen_id] = avlen;
 	bm->RBCestimation.RBCspeciesParam[species][Fcurr_id] = bm->RBCestimation.RBCspeciesArray[species].T5_Fval[i-1];
 	bm->RBCestimation.RBCspeciesParam[species][PropAvlen_id] = nolen / totlen;    // proportion of catch > reference length
+    
+    if (do_debug) {
+        fprintf(llogfp, "Time: %e %s year: %d avlen: %e Fcurr: %e nolen: %e totlen: %e PropAvlen: %e i: %d\n",
+                bm->dayt, FunctGroupArray[species].groupCode, year,
+                bm->RBCestimation.RBCspeciesParam[species][Avlen_id], bm->RBCestimation.RBCspeciesParam[species][Fcurr_id],
+                nolen, totlen, bm->RBCestimation.RBCspeciesParam[species][PropAvlen_id], i);
+    }
+
 
     
 }
