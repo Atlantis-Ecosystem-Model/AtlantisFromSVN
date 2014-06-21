@@ -28,7 +28,7 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atsample.h>
-#include <atSS3LinkLib.h>
+//#include <atSS3LinkLib.h>
 
 /** Prototypes **/
 void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode);
@@ -534,7 +534,7 @@ void readAssessmentParamsXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
  *
  */
 int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
-    int sp;
+    //int sp;
 	xmlDocPtr inputDoc;
 	inputDoc = xmlReadFileDestFolder(bm->destFolder, filename, NULL, 0);
 
@@ -575,11 +575,12 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
         Tier_Assessment_PostLoad_Allocate(bm);  // This creates arrays used in the assessments itself that were once created and freed within the routines
         
         
-        // Just for the test
+        /* Just for testing purposes
         for(sp=0; sp<bm->K_num_tot_sp; sp++){
             if(FunctGroupArray[sp].speciesParams[assess_flag_id] > 0)
                 GenData(bm, sp, 0);
         }
+        */
         
 	}
 
