@@ -410,6 +410,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[FeedLightThresh_id], "%s", "_FeedLightThresh");
 	sprintf(paramStrings[PropLightFeed_id], "%s", "_PropLightFeed");
 	sprintf(paramStrings[rug_erode_id], "%s", "_rug_erode");
+	sprintf(paramStrings[rug_factor_id], "%s", "_rug_factor");
 	sprintf(paramStrings[coral_overgrow_id], "%s", "_coral_overgrow");
 	sprintf(paramStrings[coral_compete_id], "%s", "_coral_compete");
 	sprintf(paramStrings[coral_max_accel_trans_id], "%s", "_coral_max_accel_trans");

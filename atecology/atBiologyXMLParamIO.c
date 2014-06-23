@@ -1220,6 +1220,7 @@ static void Read_Coral_Rugosity_Values(MSEBoxModel *bm, char *fileName, xmlNodeP
 	if (attributeGroupNode == NULL)
 		quit("Bleaching attribute group not found in input file %s.\n", fileName);
 
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rug_factor_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rug_erode_id);
 
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, rugosity_inc_id);
@@ -1347,6 +1348,7 @@ static void Read_Habitat_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pare
 		quit("Habitat attribute group not found in input file %s.\n", fileName);
 
 	bm->flaghabdepend = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flaghabdepend");
+    bm->flag_move_habdepend = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_move_habdepend");
 
 	/* Habitat degradation effects */
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Degradation");

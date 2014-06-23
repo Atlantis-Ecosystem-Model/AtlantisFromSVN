@@ -2284,7 +2284,8 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Habitat", "Habitat parameters", "", "");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flaghabdepend", "General vertebrate demersal habitat dependency", "", XML_TYPE_BOOLEAN,"0");
-
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_move_habdepend", "General vertebrate demersal habitat dependency that influences movement", "", XML_TYPE_BOOLEAN,"0");
+    
 	childGoupingNode = Util_XML_Create_Node( ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Habitat_Degradation",
 					"This represents effects on suitable bottom types used by macroalgae, seagrass and benthic filter feeders due to human activities (e.g. reef removal, dredging)",
 					"", "");
@@ -3002,8 +3003,9 @@ void createCoralXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 	/* Rugosity related */
 	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "RugosityModel", "Rugosity parameters", "", "");
 
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, rug_factor_id, "Rugosity surface area scalar", "", XML_TYPE_FLOAT, "");
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, rug_erode_id, "Cryptic coral erosion rate", "d-1", XML_TYPE_FLOAT, "");
-
+    
 	/*
 	Parse_File(bm, fp, fileName, childGroupingNode, "RugosityIncRate", "^rugosity_inc_",
 			"Rate of increase in rugosity", "d-1", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, FALSE, InitRugosityRateXML,

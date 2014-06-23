@@ -454,7 +454,11 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 					//		bm->dayt, FunctGroupArray[guildcase].groupCode, stage, boxin, bm->refuge_status[guildcase][boxin][stage], Rcap, Rscalar, step1, Rcoefft, LocalRugosity, Rconst);
 
 				} else {
-					// TODO: If still habitat dependent but not coral loving use a different habitat dependency function here
+					// If still habitat dependent but not coral loving use a different habitat dependency function here
+                    if (stage)
+                        bm->refuge_status[guildcase][boxin][stage] = Acov_ad * (exp(-Kcov_ad * cover + Bcov_ad) + 1.0 / Kcov_ad);
+                    else
+                        bm->refuge_status[guildcase][boxin][stage] = Acov_juv * (exp(-Kcov_juv * cover + Bcov_juv) + 1.0 / Kcov_juv);
 				}
 				break;
 			default:

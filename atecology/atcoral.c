@@ -399,7 +399,8 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
  *
  */
 void Calculate_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild, int cohort, FILE *llogfp){
-	double rug_growth, rug_erode;
+    int sp;
+	double rug_growth, rug_erode, rug_space;
 	double rate_rug_growth = FunctGroupArray[guild].cohortSpeciesParams[cohort][rugosity_inc_id];
     
     //fprintf(llogfp, "Time %e box%d-%d rate_rug_growth: %e\n", bm->dayt, bm->current_box, bm->current_layer, rate_rug_growth);
@@ -426,7 +427,23 @@ void Calculate_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild
 		    // Erosion by cryptic species (just related to area of coral cover) + any due to direct consumption
 			rug_erode =  FunctGroupArray[guild].speciesParams[rug_erode_id] * (1.0 - CORALREEF[guild].PropUnBleached[cohort][bm->current_box]) * (LocalRugosity - 1.0);
 
-		} else {
+		} else if ( bm->flag_rugosity_model == cover_sum_rugosity ){
+            rug_space = 0.0;
+            
+            for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+                if (FunctGroupArray[sp].isCover == TRUE) {
+                    if((FunctGroupArray[sp].groupType == PHYTOBEN) ||
+                        (FunctGroupArray[sp].groupType == SED_EP_FF) ||
+                        (FunctGroupArray[sp].groupType == CORAL) ||
+                        (FunctGroupArray[sp].groupType == SEAGRASS) ||
+                        (FunctGroupArray[sp].groupType == TURF)) {
+                            rug_space += bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box] * FunctGroupArray[guild].speciesParams[rug_factor_id];
+                        }
+                    }
+            }
+
+            boxLayerInfo->localWCFlux[Rugosity_i] = sqrt(rug_space);
+        } else {
 			quit("There is no such setting (%d) for flag_rugosity_model - if you are using rugosity you either need to use a mechanistic approach (1) or Blackwood's model (2)");
 		}
 

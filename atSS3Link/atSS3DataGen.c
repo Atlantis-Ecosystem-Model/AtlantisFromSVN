@@ -70,6 +70,7 @@ void FindWhichData(MSEBoxModel *bm, int groupIndex, int iyr) {
 	double tcatch, thiscatch, thisdiscard;
 	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
 	int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
+    int tier = (int) (FunctGroupArray[groupIndex].speciesParams[tier_id]);
 
     printf("Finding out which data for %s in yr %d (for %d fleets and %d regions)\n", FunctGroupArray[groupIndex].groupCode, iyr, Nfleets, Nregions);
 
@@ -90,16 +91,20 @@ void FindWhichData(MSEBoxModel *bm, int groupIndex, int iyr) {
 					}
                     
                     // CPUE to be stored for the current year? 1 = yes (possible if catch and effort exist and need CPUE data for the assessment)
-                    if((thiscatch > 0) && (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEfuture[f] != 0))
+                    //if((thiscatch > 0) && (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEfuture[f] != 0))
+                    if(thiscatch > 0)
                         bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEyears[f][r][iyr] = 1;
                     // Discards to be stored for the current year? 1 = yes (possible if discard data exists and need discards for the assessment)
-                    if ((thisdiscard > 0) && (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscFuture[f] != 0))
+                    //if ((thisdiscard > 0) && (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscFuture[f] != 0))
+                    if (thisdiscard > 0)
                         bm->RBCestimation.RBCspeciesArray[groupIndex].DiscYears[f][iyr] = 1;
                     tcatch += thiscatch;
                     bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch[f] += thiscatch;
                     
-                    fprintf(bm->logFile, "Time %e yr %d %s nf: %d nr: %d tcatch: %e sumcatch: %e CatchData: %e\n",
-                            bm->dayt, iyr, FunctGroupArray[groupIndex].groupCode, f, r, tcatch, bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch[f], bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr]);
+                    fprintf(bm->logFile, "Time %e yr %d %s nf: %d nr: %d tcatch: %e sumcatch: %e thiscatch: %e thisdiscard: %e CPUEyears: %d DiscYears: %d, CPUEfuture: %d, DiscFuture: %d\n",
+                            bm->dayt, iyr, FunctGroupArray[groupIndex].groupCode, f, r, tcatch, bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch[f], thiscatch, thisdiscard, bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEyears[f][r][iyr],
+                                bm->RBCestimation.RBCspeciesArray[groupIndex].DiscYears[f][iyr],
+                                bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEfuture[f], bm->RBCestimation.RBCspeciesArray[groupIndex].DiscFuture[f]);
 
 				}
 			}
@@ -112,19 +117,16 @@ void FindWhichData(MSEBoxModel *bm, int groupIndex, int iyr) {
 	// Find if need length and or age frequencies - yes if have catch data for the fisheries and need length/age frequencies for the assessment
 	if (tcatch > 0.0) {
 		for (it = 0; it < 3; it++){
-            
-            fprintf(bm->logFile, "Time %e yr %d %s it: %d LengthFuture: %d AgeFuture: %d\n",
-                    bm->dayt, iyr, FunctGroupArray[groupIndex].groupCode, it, bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFuture[it], bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFuture[it]);
-            
-            
-			if (bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFuture[it] != 0) {
+			//if (bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFuture[it] != 0) {
+            if ( tier == tier5 ) {
 				bm->RBCestimation.RBCspeciesArray[groupIndex].LengthYears[it][iyr] = 1;
 				for (f = 0; f < Nfleets; f++) {
 					if (bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch[f] > 0.0)
 						bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFltYr[it][f][iyr] = 1;
 				}
 			}
-			if (bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFuture[it] != 0) {
+			//if (bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFuture[it] != 0) {
+            if ( tier == tier3 ) {
 				bm->RBCestimation.RBCspeciesArray[groupIndex].AgeYears[it][iyr] = 1;
 				for (f = 0; f < Nfleets; f++) {
 					if (bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch[f] > 0.0)
@@ -249,6 +251,10 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
         if(find_SSB) {
             for (stock_id=0; stock_id < Nstocks; stock_id++) {
                 bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[stock_id][ij] = bm->tot_SSB[groupIndex] * bm->RBCestimation.RBCspeciesArray[groupIndex].propSR[ij][stock_id];
+                
+                fprintf(bm->logFile, "Time %e %s stock %d region %d SBzero: %e tot_SSB: %e, propSR: %e\n",
+                       bm->dayt, FunctGroupArray[groupIndex].groupCode, stock_id, ij, bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[stock_id][ij], bm->tot_SSB[groupIndex], bm->RBCestimation.RBCspeciesArray[groupIndex].propSR[ij][stock_id]);
+                
             }
             bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][ij] = bm->tot_SSB[groupIndex] * bm->RBCestimation.RBCspeciesArray[groupIndex].propR[ij];
             bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][Nregions] += bm->tot_SSB[groupIndex] * bm->RBCestimation.RBCspeciesArray[groupIndex].propR[ij];
@@ -556,7 +562,7 @@ void GetFishCPUEData(MSEBoxModel *bm, int groupIndex, int iyr) {
 	int Nfleets = (int) (bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
 	int Nregions = (int) (bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
 
-    printf("Now getting CPUE data for %s in yr %d\n", FunctGroupArray[groupIndex].groupCode, iyr);
+    fprintf(bm->logFile, "Now getting CPUE data for %s in yr %d\n", FunctGroupArray[groupIndex].groupCode, iyr);
 
 	// Get CPUE
 	for (f = 0; f < Nfleets; f++) {

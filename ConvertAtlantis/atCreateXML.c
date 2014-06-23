@@ -649,6 +649,17 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 					Print_Species_Param_Error(bm, fileName, paramID, guild);
 		}
 		break;
+    case SP_RUGOSITY:
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            if ((FunctGroupArray[guild].groupType == CORAL)
+                || (FunctGroupArray[guild].groupType == SED_EP_FF)
+                || (FunctGroupArray[guild].groupType == PHYTOBEN)
+                || (FunctGroupArray[guild].groupType == SEAGRASS)
+                || (FunctGroupArray[guild].groupType == TURF))
+                    if (guildCheck[guild] == FALSE)
+                        Print_Species_Param_Error(bm, fileName, paramID, guild);
+            }
+        break;
 	default:
 		quit("Check_Species_Param. Does not handle the speciesParamStructArray[index].paramType value %d\n", speciesParamStructArray[index].paramType);
 		break;
@@ -1094,6 +1105,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case FeedLightThresh_id:
 				case PropLightFeed_id:
 				case rug_erode_id:
+                case rug_factor_id:
 				case coral_overgrow_id:
 				case coral_compete_id:
 				case coral_max_accel_trans_id:

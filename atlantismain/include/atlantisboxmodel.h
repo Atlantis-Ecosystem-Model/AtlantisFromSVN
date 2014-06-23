@@ -536,6 +536,7 @@ typedef enum  {
 #define no_rugosity 0
 #define mechanistic_rugosity 1
 #define blackwood_rugosity 2
+#define cover_sum_rugosity 3
 
 /* Movement ids */
 #define no_ddepend_id 0
@@ -1655,6 +1656,7 @@ typedef enum {
 	FeedLightThresh_id,
 	PropLightFeed_id,
 	rug_erode_id,
+    rug_factor_id,
 	coral_overgrow_id,
 	coral_compete_id,
 	coral_max_accel_trans_id,
@@ -2496,7 +2498,7 @@ typedef struct {
 	int initHistFileDone;  /*Flag indicating whether the history file has been initialised or not */
 	//int Tier3_Fcalc;  /* Type of tier3 F calculation to use: 1 = catch-curve, 2 = ASPM, 3 = true F */
 	int PostRule;     /* Which post assessment rule to use use post-assessment - whether to use rule 1 or 2 (1) or not (0) */
-	int min_TACchange;
+	double min_TACchange;
 	int Use_TAC_mult; /* If want TAC multiplier (1) or not (0) */
 	int Nsims;	      /* Number of simulations */
 	int Tier_Max_Int;  /* Maximum number of iterations of downhill_simplex */
@@ -3541,6 +3543,7 @@ typedef struct {
 	int flagdegrade; /**< Flag indicating whether have habitat degradation */
 	int flaghabdepend; /**< Flag indicating whether habitat dependency (especially
 	 refugia from predation) */
+    int flag_move_habdepend; /**< Flag indicating whether habitat dependency (especially refugia from predation) influences movement */
 	int flagroc; /**< Flag indicating which forage dependency to use in movement routines */
 	int flaghomog_sp; /**< Flag indicating whether size is localised or smeared
 	 across entire domain */

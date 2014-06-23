@@ -1174,6 +1174,15 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									rocstage = Get_Cohort_Stage(bm, sp, n);
 									roc[ij][n] *= bm->refuge_status[sp][ij][rocstage];
 								}
+                                
+                                if (roc[ij][n] < 0.0) {
+                                    
+                                    fprintf (llogfp, "Time: %e, %s-%d (stage %d) in box %d has roc < 0 (%e) with refuge_status: %e roc_wgt: %e, flagroc: %d E1_sp: %e clear: %e\n",
+                                             bm->dayt, FunctGroupArray[sp].groupCode, n, rocstage, ij, roc[ij][n], bm->refuge_status[sp][ij][rocstage], roc_wgt, bm->flagroc, E1_sp, clear);
+                                    quit("Negative roc for %s-%d\n", FunctGroupArray[sp].groupCode, n);
+                                    
+                                    
+                                }
 
 								/* Calculate total potential growth across entire area for each species */
 								totroc[n] += roc[ij][n];
@@ -1429,6 +1438,11 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								else
 									newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp])
 											+ bm->distrib[ij][qrt][stage][sp]);
+                                    
+                                if (bm->flag_move_habdepend) {
+                                    newden[sp][n][k][ij] *= bm->refuge_status[sp][ij][stage];
+                                }
+    
 
 								/**
 								if(do_debug2){
@@ -1457,6 +1471,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									newden[sp][n][k][ij] += vertdistrib * bm->HomeRangeTotal[sp][n][rangeid] * bm->boxes[ij].HomeRangeInfo[sp].rangewgt[rij];
 								}
 
+                                if (bm->flag_move_habdepend) {
+                                    newden[sp][n][k][ij] *= bm->refuge_status[sp][ij][stage];
+                                }
+                                    
 								break;
 							default:
 								quit("No such ddepend flag value (%d) for %s\n", sp_ddepend_move, FunctGroupArray[sp].groupCode);
