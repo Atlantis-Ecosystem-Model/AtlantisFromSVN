@@ -656,20 +656,20 @@ static void Print_SPEAT_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habi
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++)
 				if (strcmp(FunctGroupArray[prey].name, "") != 0)
 					if(FunctGroupArray[guild].pSPEat[stage][prey][wc_id] > 0)
-						fprintf(llogfp, "wc %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode, FunctGroupArray[guild].pSPEat[cohort][prey][wc_id]);
+						fprintf(llogfp, "wc %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode, FunctGroupArray[guild].pSPEat[stage][prey][wc_id]);
 			break;
 		case sed_id:
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++)
 				if (strcmp(FunctGroupArray[prey].name, "") != 0)
 					if(FunctGroupArray[guild].pSPEat[stage][prey][sed_id] > 0)
-						fprintf(llogfp, "sed %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode,  FunctGroupArray[guild].pSPEat[cohort][prey][sed_id]);
+						fprintf(llogfp, "sed %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode,  FunctGroupArray[guild].pSPEat[stage][prey][sed_id]);
 
 			break;
 		case epi_id:
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 				if (strcmp(FunctGroupArray[prey].name, "") != 0)
 					if(FunctGroupArray[guild].pSPEat[stage][prey][epi_id] > 0)
-						fprintf(llogfp, "epi %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode, FunctGroupArray[guild].pSPEat[cohort][prey][epi_id]);
+						fprintf(llogfp, "epi %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode, FunctGroupArray[guild].pSPEat[stage][prey][epi_id]);
 			}
 			break;
 		}

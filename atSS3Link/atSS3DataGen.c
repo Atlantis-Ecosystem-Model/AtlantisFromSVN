@@ -476,6 +476,7 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
 			bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr] = bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch[f][r] * exp(norm - 0.5 * sigma * sigma);
 
             printf("Doing fleet%d region%d Catch data\n", f, r);
+            fprintf(bm->logFile, "Time: %e %s region: %d fleet : %d catch cv: %e norm: %e sigma: %e error: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, r, f, bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV[f], norm, sigma, exp(norm - 0.5 * sigma * sigma));
 
 			// Get the effort data - always required
 			sigma = sqrt(log(1 + bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV[f] * bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV[f])); //  log-normal sigma from cv
@@ -483,6 +484,7 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
 			bm->RBCestimation.RBCspeciesArray[groupIndex].EffortData[f][r][iyr] = bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort[f][r] * exp(norm - 0.5 * sigma * sigma);
 
             printf("Doing fleet%d region%d Effort data\n", f, r);
+            fprintf(bm->logFile, "Time: %e %s region: %d fleet : %d effort cv: %e norm: %e sigma: %e error: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, r, f, bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV[f], norm, sigma, exp(norm - 0.5 * sigma * sigma));
             
 			// Get the discard data and rate
 			sigma = sqrt(log(1 + bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[f] * bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[f])); //  log-normal sigma from cv
@@ -494,6 +496,7 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
 			}
             
             printf("Doing fleet%d region%d Discard data\n", f, r);
+            fprintf(bm->logFile, "Time: %e %s region: %d fleet : %d discards cv: %e norm: %e sigma: %e error: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, r, f, bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[f], norm, sigma, exp(norm - 0.5 * sigma * sigma));
 
 		}
 
@@ -577,6 +580,8 @@ void GetFishCPUEData(MSEBoxModel *bm, int groupIndex, int iyr) {
 				bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEdevs[f][r][iyr] = bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcorr[f]
 				        * bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEdevs[f][r][iyr-1]
 						+ norm * sqrt(1.0 - bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcorr[f] * bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcorr[f]);
+                if(!bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEdevs[f][r][iyr])
+                    bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEdevs[f][r][iyr] = 1.0;
 
 				// error on CPUE
 				sigma = sqrt(log(1 + bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcv[f] * bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcv[f])); //  log-normal sigma from cv
@@ -584,10 +589,10 @@ void GetFishCPUEData(MSEBoxModel *bm, int groupIndex, int iyr) {
 				cpue_dev = bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEdevs[f][r][iyr];
 				bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen[f][r][iyr] = actualCPUE * cpue_dev * exp(norm - 0.5 * sigma * sigma);
                 
-                fprintf(bm->logFile, "Time: %e %s f: %d r: %d iyr: %d CPUEgen: %e actualCPUE: %e (catch: %e effort: %e) cpue_dev: %e norm: %e sigma: %e exp: %e\n",
+                fprintf(bm->logFile, "Time: %e %s f: %d r: %d iyr: %d CPUEgen: %e actualCPUE: %e (catch: %e effort: %e) cpue_dev: %e norm: %e sigma: %e exp: %e, CPUEcv: %e\n",
                         bm->dayt, FunctGroupArray[groupIndex].groupCode, f, r, iyr, bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen[f][r][iyr],
                         bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr], this_Effort,
-                        actualCPUE, cpue_dev, norm, sigma, exp(norm - 0.5 * sigma * sigma));
+                        actualCPUE, cpue_dev, norm, sigma, exp(norm - 0.5 * sigma * sigma), bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcv[f]);
 
 			}
 		}

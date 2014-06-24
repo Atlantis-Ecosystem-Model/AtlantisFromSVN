@@ -208,7 +208,8 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	/******* Find total old TAC *******/
 	TAC_old = 0.0;
 	for (nf = 0; nf < bm->K_num_fisheries; nf++){
-		TAC_old += bm->TACamt[species][nf][now_id];  // This is "old" as new one not set yet (and so old_id one is year before last)
+        if (!bm->FISHERYprms[nf][flagrecfish_id])
+            TAC_old += bm->TACamt[species][nf][now_id];  // This is "old" as new one not set yet (and so old_id one is year before last)
 	}
 	bm->RBCestimation.RBCspeciesParam[species][TAC_old_id] = TAC_old;
 
@@ -308,9 +309,11 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 		TAC = 0.0;
         bm->RBCestimation.RBCspeciesParam[species][TACpost_id] = 0.0;
         for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-            RBC += bm->TACamt[species][nf][RBCold_id];
-            TAC += bm->TACamt[species][nf][old_id];
-            bm->RBCestimation.RBCspeciesParam[species][TACpost_id] += bm->TACamt[species][nf][old_id];
+            if (!bm->FISHERYprms[nf][flagrecfish_id]) {
+                RBC += bm->TACamt[species][nf][RBCold_id];
+                TAC += bm->TACamt[species][nf][old_id];
+                bm->RBCestimation.RBCspeciesParam[species][TACpost_id] += bm->TACamt[species][nf][old_id];
+            }
         }
 	} else {
 		//  if Tier 1 assessment and SS has not converged, ignore this assessment and set catches to
@@ -321,9 +324,11 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 			TAC = 0.0;
 			bm->RBCestimation.RBCspeciesParam[species][TACpost_id] = 0.0;
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-				RBC += bm->TACamt[species][nf][RBCold_id];
-				TAC += bm->TACamt[species][nf][old_id];
-				bm->RBCestimation.RBCspeciesParam[species][TACpost_id] += bm->TACamt[species][nf][old_id];
+                if (!bm->FISHERYprms[nf][flagrecfish_id]) {
+                    RBC += bm->TACamt[species][nf][RBCold_id];
+                    TAC += bm->TACamt[species][nf][old_id];
+                    bm->RBCestimation.RBCspeciesParam[species][TACpost_id] += bm->TACamt[species][nf][old_id];
+                }
 			}
             
             if (do_debug) {
@@ -411,17 +416,19 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 
 	bm->RBCestimation.RBCspeciesParam[species][TACest_id] = TAC;  // For reporting
 
-	// allocate retained catch to fleets and regions, based on previous relative allocation
+	// allocate retained catch to fleets and regions, based on previous relative allocation - for commercial fisheries only (for now)
 	for (nfishery = 0; nfishery < bm->K_num_fisheries; nfishery++) {
-		// Proportion of the total TAC to provide this fleet
-		TACnf = TAC * (bm->TACamt[species][nfishery][now_id] / (TAC_old + small_num));
-		RBCnf = RBC * (bm->TACamt[species][nfishery][now_id] / (TAC_old + small_num));
+        if (!bm->FISHERYprms[nfishery][flagrecfish_id]) {
+            // Proportion of the total TAC to provide this fleet
+            TACnf = TAC * (bm->TACamt[species][nfishery][now_id] / (TAC_old + small_num));
+            RBCnf = RBC * (bm->TACamt[species][nfishery][now_id] / (TAC_old + small_num));
 
-		// save TAC value so can compare to next year
-		bm->TACamt[species][nfishery][old_id] = bm->TACamt[species][nfishery][now_id];
-		bm->TACamt[species][nfishery][RBCold_id] = bm->TACamt[species][nfishery][RBCnow_id];
-		bm->TACamt[species][nfishery][now_id] = TACnf;
-		bm->TACamt[species][nfishery][RBCnow_id] = RBCnf;
+            // save TAC value so can compare to next year
+            bm->TACamt[species][nfishery][old_id] = bm->TACamt[species][nfishery][now_id];
+            bm->TACamt[species][nfishery][RBCold_id] = bm->TACamt[species][nfishery][RBCnow_id];
+            bm->TACamt[species][nfishery][now_id] = TACnf;
+            bm->TACamt[species][nfishery][RBCnow_id] = RBCnf;
+        }
 	}
 
 
@@ -2284,12 +2291,12 @@ void WriteResults(MSEBoxModel *bm, int species, int region, int year, FILE *llog
         bm->RBCestimation.RBCspeciesParam[species][TACest_id] * bm->X_CN * mg_2_tonne);
 
 	for (nf = 0; nf < Nfleets; nf++)
-		fprintf(fid, " %e", bm->RBCestimation.RBCspeciesArray[species].CatchData[nf][region][year]);
+		fprintf(fid, " %e", bm->RBCestimation.RBCspeciesArray[species].CatchData[nf][region][year] * bm->X_CN * mg_2_tonne);
     for (nf = Nfleets; nf < bm->K_num_fisheries; nf++)
         fprintf(fid, " 0");
 
 	for (nf = 0; nf < Nfleets; nf++)
-		fprintf(fid, " %e", bm->RBCestimation.RBCspeciesArray[species].DiscData[nf][region][year]);  // TODO: FIX I think this was real discards in Sally's code
+		fprintf(fid, " %e", bm->RBCestimation.RBCspeciesArray[species].DiscData[nf][region][year] * bm->X_CN * mg_2_tonne);  // TODO: FIX I think this was real discards in Sally's code
     for (nf = Nfleets; nf < bm->K_num_fisheries; nf++)
         fprintf(fid, " 0");
 
@@ -2355,7 +2362,7 @@ static FILE * Init_tierRBC_File(MSEBoxModel *bm) {
         quit("Init_tierRBC_File: Can't open %s\n",fname);
     
 	/** Column definitions **/
-	fprintf(fid, "Time Group year region sb0 SpawnBio RelSpawnBio AssessFail RBCest TACdisc TACpost TAC est");
+	fprintf(fid, "Time Group year region sb0 SpawnBio RelSpawnBio AssessFail RBCest TACdisc TACpost TACest");
     
     for (nf = 0; nf < Nfleets; nf++)
 		fprintf(fid, " fleet%d-catch", nf);
