@@ -293,6 +293,8 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
     
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
         
+        printf("%s has tier: %e assess_flag: %e\n", FunctGroupArray[groupIndex].groupCode, FunctGroupArray[groupIndex].speciesParams[tier_id], FunctGroupArray[groupIndex].speciesParams[assess_flag_id]);
+        
         if ((FunctGroupArray[groupIndex].speciesParams[tier_id] == 0) || (FunctGroupArray[groupIndex].speciesParams[assess_flag_id] == FALSE)) // Not needed as not assessed
             continue;
         
@@ -427,6 +429,8 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
         tier = (int) (FunctGroupArray[groupIndex].speciesParams[tier_id]);
+        
+        printf("Doing %s assess free\n", FunctGroupArray[groupIndex].groupCode);
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Future_catchprop)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Future_catchprop);
@@ -634,11 +638,15 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
         
 		//if (bm->RBCestimation.RBCspeciesArray[groupIndex].TransCol)
 		//	i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].TransCol);
+
+        printf("%s freeing arrays\n", FunctGroupArray[groupIndex].groupCode);
         
         if (bm->RBCestimation.RBCspeciesArray[groupIndex].propR)
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].propR);
         if (bm->RBCestimation.RBCspeciesArray[groupIndex].propSR)
             free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].propSR);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].propCount)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].propCount);
         
         if (bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch)
             free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch);

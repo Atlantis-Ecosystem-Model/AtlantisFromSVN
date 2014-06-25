@@ -350,8 +350,8 @@ void GetLengthWeightData(MSEBoxModel *bm, int groupIndex, int iyr) {
             }
         }
         
-        if ((bm->RBCestimation.RBCspeciesParam[groupIndex][flagWAdirect_id]) && (bm->RBCestimation.RBCspeciesArray[groupIndex].propCount[stock_id])){
-            for (stock_id = 0; stock_id < Nstocks; stock_id++) {
+        for (stock_id = 0; stock_id < Nstocks; stock_id++) {
+                if ((bm->RBCestimation.RBCspeciesParam[groupIndex][flagWAdirect_id]) && (bm->RBCestimation.RBCspeciesArray[groupIndex].propCount[stock_id])){
                 for (ij = 0; ij < bm->K_num_sexes; ij++) {
                     bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge[stock_id][FEMALE][ia][iyr] /= bm->RBCestimation.RBCspeciesArray[groupIndex].propCount[stock_id];
                 }

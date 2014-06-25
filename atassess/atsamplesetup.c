@@ -446,8 +446,8 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 		bm->annual_assess = 1;
 	}
 
-	printf("numsteps %d, floor: %e, bracket: %e, annual_assess: %d\n", numsteps, (double)floor(364.0 / bm->tassessinc + 0.5),
-			(double)floor(364.0 / bm->tassessinc + 0.5) - 1.0, bm->annual_assess);
+	//printf("numsteps %d, floor: %e, bracket: %e, annual_assess: %d\n", numsteps, (double)floor(364.0 / bm->tassessinc + 0.5),
+	//		(double)floor(364.0 / bm->tassessinc + 0.5) - 1.0, bm->annual_assess);
 
 	/** Set up random arrays - strating by defining actual arrays **/
 	numyears = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));

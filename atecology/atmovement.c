@@ -369,27 +369,27 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 					step1 = min(1.0, bm->pSPVERTeat[sp][prey][chrtstage][preystage] / (bm->refuge_status[prey][ij][preystage] + small_num));
 					VERTfoodAnim += step1 * preyamt[prey][ij][preystage] * prey_fits;
 
-					/**
-					if (sp == bm->which_check) {
+					/**/
+					if (VERTfoodAnim < 0) {
 						fprintf(llogfp, "Time %e %s-%d on %s-%d in box %d VERTfoodAnim: %e, prey_fits: %e, preyamt: %e, step1: %e pSPVERTeat: %e, refuge_status: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, cohort,
 								FunctGroupArray[prey].groupCode, preystage, ij, VERTfoodAnim, prey_fits,
 								preyamt[prey][ij][preystage], step1, bm->pSPVERTeat[sp][prey][chrtstage][preystage], bm->refuge_status[prey][ij][preystage]);
 					}
-					**/
+					/**/
 
 					continue;
 				case AGE_STRUCTURED_BIOMASS:
 					invertPreyAmount = preyavail * preyamt[preyID][ij][preychrtstage];
 					VERTfoodAnim += (preyFlag * preyavail * preyamt[preyID][ij][preychrtstage]);
 
-					/**
-                    if (sp == bm->which_check) {
+                    /**/
+                    if (VERTfoodAnim < 0) {
 						fprintf(llogfp, "Time %e %s-%d on %s-%d in box %d VERTfoodAnim: %e, preyavail: %e, preyamt: %e, preyFlag: %e\n",
 								bm->dayt, FunctGroupArray[sp].groupCode, cohort,
 								FunctGroupArray[preyID].groupCode, preystage, ij, VERTfoodAnim, preyavail,
 								preyamt[preyID][ij][preychrtstage], preyFlag);
 					}
-					**/
+					/**/
 
 					break;
 				case BIOMASS:
@@ -397,15 +397,6 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 					if (FunctGroupArray[preyID].habitatCoeffs[EPIFAUNA]  > 0) {
 						invertPreyAmount = invertPreyAmount / (KDEP_sp + small_num);
 					}
-
-					/**
-                     if (sp == bm->which_check) {
-						fprintf(llogfp, "Time %e %s-%d on %s-%d in box %d invertPreyAmount: %e, KDEP_sp: %e, preyavail: %e, preyamt: %e\n",
-								bm->dayt, FunctGroupArray[sp].groupCode, cohort,
-								FunctGroupArray[preyID].groupCode, preychrtstage, ij, invertPreyAmount, KDEP_sp,
-								preyavail, preyamt[preyID][ij][preychrtstage]);
-					}
-					**/
 
 					switch (FunctGroupArray[preyID].groupType) {
 						case LG_PHY:
@@ -431,6 +422,18 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 							VERTfoodAnim += invertPreyAmount;
 							break;
 					}
+                        
+                    /**/
+                    if ((VERTfoodAnim < 0) || (VERTfoodDead < 0) || (VERTfoodPlant < 0)){
+                         fprintf(llogfp, "Time %e %s-%d on %s-%d in box %d invertPreyAmount: %e, KDEP_sp: %e, preyavail: %e, preyamt: %e habCoeffs: %d\n",
+                         bm->dayt, FunctGroupArray[sp].groupCode, cohort,
+                         FunctGroupArray[preyID].groupCode, preychrtstage, ij, invertPreyAmount, KDEP_sp,
+                         preyavail, preyamt[preyID][ij][preychrtstage], FunctGroupArray[preyID].habitatCoeffs[EPIFAUNA]);
+                     }
+                    /**/
+    
+                        
+                        
 					break;
 				}
 			}
@@ -440,7 +443,8 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 	clear = (VERTfoodAnim + VERTfoodPlant + VERTfoodDead) * C_SP
 			/ (1.0 + (VERTfoodAnim * E1_sp + VERTfoodPlant * E2_sp + VERTfoodDead * E3_sp) * C_SP / mum_SP);
 
-	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+	//if ((clear < 0) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
+    if (clear < 0) {
 		fprintf(llogfp,
 				"Calculate_Species_Clearance_Rate sp = %s, cohort = %d, box = %d, VERTfoodAnim[ij][cohort] = %.20e, VERTfoodPlant[ij][cohort] = %.20e, VERTfoodDead[ij][cohort] = %.20e, clear = %.20e, E1_sp = %e, mum_SP: %.20e, C_sp: %.20e\n",
 				FunctGroupArray[sp].groupCode, cohort, ij, VERTfoodAnim, VERTfoodPlant, VERTfoodDead, clear, E1_sp, mum_SP, C_SP);
