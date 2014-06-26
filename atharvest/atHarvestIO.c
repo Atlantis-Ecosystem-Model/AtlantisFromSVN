@@ -131,7 +131,7 @@ FILE * initAnnCatchFile(MSEBoxModel *bm) {
 		quit("initAnnCatchFile: Can't open %s\n", fname);
 
 	/** Column definitions **/
-	fprintf(fid, "Time ");
+	fprintf(fid, "Time");
 
 	/* Species caught name */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -207,7 +207,7 @@ FILE * initAnnDiscardFile(MSEBoxModel *bm) {
 		quit("initAnnDiscardFile: Can't open %s\n", fname);
 
 	/** Column definitions **/
-	fprintf(fid, "Time ");
+	fprintf(fid, "Time");
 
 	/* Species caught name */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -272,7 +272,7 @@ FILE * initAnnDiscardPerFisheryFile(MSEBoxModel *bm)
 		quit("initAnnDiscardFile: Can't open %s\n", fname);
 
 	/** Column definitions **/
-	fprintf(fid, "Time Fishery ");
+	fprintf(fid, "Time Fishery");
 
 	/* Species caught name */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -305,7 +305,7 @@ FILE * initAnnEffortFile(MSEBoxModel *bm) {
 		quit("initAnnEffortFile: Can't open %s\n", fname);
 
 	/** Column definitions **/
-	fprintf(fid, "Time ");
+	fprintf(fid, "Time");
 
 	/* Fisheries name */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
@@ -334,7 +334,7 @@ FILE * initAnnTACFile(MSEBoxModel *bm) {
 		quit("initAnnTACFile: Can't open %s\n", fname);
 
 	/** Column definitions **/
-	fprintf(fid, "Time ");
+	fprintf(fid, "Time");
 
 	/* Species caught name */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
