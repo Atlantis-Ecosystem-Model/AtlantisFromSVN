@@ -118,11 +118,19 @@ void FindWhichData(MSEBoxModel *bm, int groupIndex, int iyr) {
 	if (tcatch > 0.0) {
 		for (it = 0; it < 3; it++){
 			//if (bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFuture[it] != 0) {
+            
+            fprintf(bm->logFile, "Time %e yr %d %s tier: %d\n", bm->dayt, iyr, FunctGroupArray[groupIndex].groupCode, tier);
+            
             if ( tier == tier5 ) {
 				bm->RBCestimation.RBCspeciesArray[groupIndex].LengthYears[it][iyr] = 1;
 				for (f = 0; f < Nfleets; f++) {
 					if (bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch[f] > 0.0)
 						bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFltYr[it][f][iyr] = 1;
+                    
+                    fprintf(bm->logFile, "Time %e yr %d %s tier: %d LengthYears: %d f: %d sumcatch: %e LengthFltYr: %d\n",
+                            bm->dayt, iyr, FunctGroupArray[groupIndex].groupCode, tier, bm->RBCestimation.RBCspeciesArray[groupIndex].LengthYears[it][iyr],
+                            f, bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch[f], bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFltYr[it][f][iyr]);
+
 				}
 			}
 			//if (bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFuture[it] != 0) {
@@ -131,6 +139,11 @@ void FindWhichData(MSEBoxModel *bm, int groupIndex, int iyr) {
 				for (f = 0; f < Nfleets; f++) {
 					if (bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch[f] > 0.0)
 						bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFltYr[it][f][iyr] = 1;
+                    
+                    fprintf(bm->logFile, "Time %e yr %d %s tier: %d AgeYears: %d f: %d sumcatch: %e AgeFltYr: %d\n",
+                            bm->dayt, iyr, FunctGroupArray[groupIndex].groupCode, tier, bm->RBCestimation.RBCspeciesArray[groupIndex].AgeYears[it][iyr],
+                            f, bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch[f], bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFltYr[it][f][iyr]);
+
 				}
 			}
 		}

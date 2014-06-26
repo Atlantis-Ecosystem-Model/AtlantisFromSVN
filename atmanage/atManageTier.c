@@ -2103,7 +2103,12 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 	nolen = totlen = 0;
 
 	/* Replaced Sally snippet EA here as wanted to generalise */
-	fleet = bm->RBCestimation.RBCspeciesParam[species][Tier5_flt_id];
+	fleet = (int)(bm->RBCestimation.RBCspeciesParam[species][Tier5_flt_id]);
+    
+    if (do_debug) {
+        fprintf(llogfp, "Time: %e %s fleet %d year %d, LengthFltYr: %d\n",
+                bm->dayt, FunctGroupArray[species].groupCode, fleet, year, bm->RBCestimation.RBCspeciesArray[species].LengthFltYr[it][fleet][year]);
+    }
 
 // calculate female avlen (above given length) of chosen fleet if have data
 	if (bm->RBCestimation.RBCspeciesArray[species].LengthFltYr[it][fleet][year] > 0){
