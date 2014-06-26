@@ -81,10 +81,16 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 	int variableIndex; /* The index of the point source variable in the change arrays. This allows for the
 	 fact that we are not going to scale the time variable - so there is no space for it in the change arrays */
 	double vol = 0;
-	double nut_scale = 0.0, end_date;
+	double nut_scale = 0.0, end_date, ask_t;
 	//static FILE *inpfp = NULL;
 	//static double *totinp;
 
+    if (bm->ts_on_hydro_time)
+        ask_t = bm->hd.t;
+    else
+        ask_t = bm->t;
+
+    
 	if (verbose)
 		fprintf(stderr, "Entering sourceSink\n");
 
@@ -111,7 +117,7 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 
 		if (pss->watertsid >= 0) {
 			/* Water is associated with this source/sink. */
-			double val = tsEvalR(&pss->ts, pss->watertsid, bm->hd.t, pss->rewindid);
+			double val = tsEvalR(&pss->ts, pss->watertsid, ask_t, pss->rewindid);
 
 			double wvol = bm->dt * val;
 
@@ -133,7 +139,7 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 					int n = pss->vid[i];
 					/* Add mass if it is a valid index */
 					if (n >= 0 && bm->tinfo[n].inwc && n != bm->waterid) {
-						double mass = wvol * tsEvalR(&pss->ts, i, bm->hd.t, pss->rewindid);
+						double mass = wvol * tsEvalR(&pss->ts, i, ask_t, pss->rewindid);
 						bm->atPhysicsModule->totinp[n] += mass;
 						newwattr[b][k][n] += mass / vol;
 					}
@@ -165,7 +171,7 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 				int n = pss->vid[i];
 				/* Add source/sink if it is a valid index */
 				if (n >= 0 && bm->tinfo[n].inwc && n != bm->waterid) {
-					double val = tsEvalR(&pss->ts, i, bm->hd.t, pss->rewindid);
+					double val = tsEvalR(&pss->ts, i, ask_t, pss->rewindid);
 
 					double mass = bm->dt * val;
 
@@ -208,8 +214,8 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 
 					/**
 					if(b == bm->checkbox){
-						fprintf(llogfp, "sourceSink - time:%e box:%d, layer:%d sourcesink %s (%s) scaling factor = %e. Unscaled mass = %e, scaled mass = %e, scaledMass/vol = %e\n",
-							bm->t, b, k, bm->pss[s].name, bm->pss[s].ts.varname[i], nut_scale, mass, (mass * nut_scale), (mass * nut_scale)/vol);
+						fprintf(llogfp, "sourceSink - time:%e box:%d layer:%d sourcesink %s (%s) scaling factor = %e Unscaled mass = %e scaled mass = %e scaledMass/vol = %e val = %e\n",
+							bm->t, b, k, bm->pss[s].name, bm->pss[s].ts.varname[i], nut_scale, mass, (mass * nut_scale), (mass * nut_scale)/vol, val);
 					}
 					**/
 
@@ -275,7 +281,7 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 			/* Loop over each tracer */
 			for (n = 0; n < bm->ntracer; n++) {
 				if (tsid[n] >= 0) {
-					double mass = a * bm->dt * tsEvalXY(bm->tr_areainp, tsid[n], bm->hd.t, x, y);
+					double mass = a * bm->dt * tsEvalXY(bm->tr_areainp, tsid[n], ask_t, x, y);
 					bm->atPhysicsModule->totinp[n] += mass;
 					newwattr[b][k][n] += mass / vol;
 				}
@@ -292,14 +298,14 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 		int b;
 		if (!bm->swr_rewindid) {
 			for (b = 0; b < bm->nbox; b++) {
-				bm->boxes[b].swr = tsEvalXY(bm->swr, bm->swr_id, bm->hd.t, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
+				bm->boxes[b].swr = tsEvalXY(bm->swr, bm->swr_id, ask_t, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
 				if (!(_finite(bm->boxes[b].swr))) {
 					quit("sourceSink - box: %d, Invalid value calculated for solar radiation.\n", b);
 				}
 			}
 		} else {
 			for (b = 0; b < bm->nbox; b++) {
-				bm->boxes[b].swr = tsEvalR(bm->swr, bm->swr_id, bm->hd.t, bm->swr_rewindid);
+				bm->boxes[b].swr = tsEvalR(bm->swr, bm->swr_id, ask_t, bm->swr_rewindid);
 				if (!(_finite(bm->boxes[b].swr))) {
 					quit("sourceSink - box: %d, Invalid value calculated for solar radiation.\n", b);
 				}
@@ -321,7 +327,13 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
  */
 double fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, double scale, double ***newwattr) {
 	int b;
-	double total = 0;
+	double total = 0, ask_t;
+    
+    if (bm->ts_on_hydro_time)
+        ask_t = bm->hd.t;
+    else
+        ask_t = bm->t;
+
 
 	/* Check that parameters are sensible */
 	if (!bm || !ts)
@@ -333,7 +345,7 @@ double fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, double scale, doub
 		double x = bp->inside.x;
 		double y = bp->inside.y;
 		double vol = bp->volume[k];
-		double wvol = bp->area * bm->dt * tsEvalXY(ts, id, bm->hd.t, x, y) * scale;
+		double wvol = bp->area * bm->dt * tsEvalXY(ts, id, ask_t, x, y) * scale;
 		int n;
 
 		/* Skip boundary boxes */
@@ -414,32 +426,38 @@ void freeSourceSink(MSEBoxModel *bm) {
  Initialisation routines for sources/sinks
  *********************************************************************/
 void sourcesink_init(MSEBoxModel *bm) {
-
+    char tunit[STRLEN];
+    
 	/* Set the gloabl variable */
 	setIndexBM(bm);
 
 	/* Read point source/sinks */
-	readPointSourceSink(bm->inputFolder,
-			bm->forceIfname, // input force file reference
-			bm->hd.t_units, // Time units to be unsed to time series
-			&bm->pss, // array of PointSourceSink structures
-			&bm->npss, // Returned number of point sources/sinks
-			NULL, // model data
-			ext_xyztoijk, // Pointer to function that convers (x,y,z) to (i,j,k)
-			ext_trIndex // Pointer to function which finds model index of tracer name.
-	);
+    if(bm->ts_on_hydro_time)
+        strcpy(tunit, bm->hd.t_units);
+    else
+        strcpy(tunit, bm->t_units);
+    
+    readPointSourceSink(bm->inputFolder,
+		bm->forceIfname, // input force file reference
+		tunit, // Time units to be unsed to time series
+		&bm->pss, // array of PointSourceSink structures
+		&bm->npss, // Returned number of point sources/sinks
+		NULL, // model data
+		ext_xyztoijk, // Pointer to function that convers (x,y,z) to (i,j,k)
+		ext_trIndex // Pointer to function which finds model index of tracer name.
+    );
 
 	/* Read precipitation time series, hydrodynamic time units */
-	read_bm_ts(bm, "Precipitation", &bm->precip, bm->hd.t_units, "precipitation", "mm day-1", &bm->precip_id, warn);
+	read_bm_ts(bm, "Precipitation", &bm->precip, tunit, "precipitation", "mm day-1", &bm->precip_id, warn);
 
 	/* Read evaporation time series, hydrodynamic time units */
-	read_bm_ts(bm, "Evaporation", &bm->evap, bm->hd.t_units, "evaporation", "mm day-1", &bm->evap_id, warn);
+	read_bm_ts(bm, "Evaporation", &bm->evap, tunit, "evaporation", "mm day-1", &bm->evap_id, warn);
 
 	/* Read area tracer inputs time series, model time units */
-	read_bm_ts(bm, "Tracer_area_inputs", &bm->tr_areainp, bm->hd.t_units, NULL, NULL, NULL, warn);
+	read_bm_ts(bm, "Tracer_area_inputs", &bm->tr_areainp, tunit, NULL, NULL, NULL, warn);
 
 	/* Read short wave radiation input */
-	read_bm_ts_rewind(bm, "Solar_radiation", &bm->swr, bm->hd.t_units, "swr", "W m-2", &bm->swr_id, &bm->swr_rewindid, warn);
+	read_bm_ts_rewind(bm, "Solar_radiation", &bm->swr, tunit, "swr", "W m-2", &bm->swr_id, &bm->swr_rewindid, warn);
 
 	/* Read recruitment forcing timeseries */
 	Ecology_Read_Recruit_TS(bm, "Recruitment_time_series", &bm->tsRecruit, bm->t_units, warn);
@@ -461,13 +479,20 @@ void sourcesink_init(MSEBoxModel *bm) {
     /* Store initial short wave radiation values */
     if( bm->swr ) {
 		int b;
+        double ask_t;
+        
+        if (bm->ts_on_hydro_time)
+            ask_t = bm->hd.t;
+        else
+            ask_t = bm->t;
+
 
 		/* Check that we have a valid time */
-		if (!(_finite(bm->hd.t))) {
-			quit("ERROR - sourceSink - Invalid value calculated for bm->hd.t.\n");
+		if (!(_finite(ask_t))) {
+			quit("ERROR - sourceSink - Invalid value calculated for bm->hd.t or bm->t\n");
 		}
 		for (b = 0; b < bm->nbox; b++) {
-			bm->boxes[b].swr = tsEvalXY(bm->swr, bm->swr_id, bm->hd.t, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
+			bm->boxes[b].swr = tsEvalXY(bm->swr, bm->swr_id, ask_t, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
 			if (!(_finite(bm->boxes[b].swr))) {
 				quit("ERROR - sourceSink - box: %d, Invalid value calculated for solar radiation.\n", b);
 			}

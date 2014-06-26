@@ -234,7 +234,7 @@ double tsEvalR(TimeSeries *ts, int id, double t, int rwindid) {
 
 	if (ts == NULL)
 		quit("tsEval: NULL TimeSeries pointer\n");
-
+    
 	v = dfGetVariable(ts->df, id);
 	if (v == NULL)
 		quit("tsEval: No variable corresponding to id = %d in file %s\n", id, ts->name);

@@ -3127,6 +3127,7 @@ typedef struct {
 	double toutfinc; /* output time increment for fisheries data */
 	double dt; /* time step */
 	double tburnday; /* day of run where burn-in conditions relaxed */
+    int ts_on_hydro_time;  /* whether forcing time series in physics file in terms of t or hd.t */
 
 	/* Physical  parameters */
 	int tidal; /* Whether model tidal or not - based on dt used (if dt < 43200) */

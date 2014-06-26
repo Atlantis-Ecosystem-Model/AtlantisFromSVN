@@ -74,7 +74,10 @@ void hydro_init(MSEBoxModel *bm)
     readkeyprm_i(fp,"nhdfiles",&bm->hd.nfiles);
     if( bm->hd.nfiles < 1 )
 		quit("hydro_init: Must be at least 1 hydrodynamic input file (%d in %s)\n",bm->hd.nfiles,bm->forceIfname);
-
+    
+    /* While here read what time reference the time series will be using */
+    readkeyprm_i(fp,"ts_on_hydro_time",&bm->ts_on_hydro_time);
+    
     /* Allocate memory for file names if necessary */
     if( !bm->hd.fname )
 		bm->hd.fname = c_alloc2d(BMSLEN,bm->hd.nfiles);
