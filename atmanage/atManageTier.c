@@ -467,9 +467,9 @@ void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *cur
 	double nyrs;
 
 	int do_debug = 0;
-	if((bm->debug == debug_quota) && (bm->which_check == species)){
+	//if((bm->debug == debug_quota) && (bm->which_check == species)){
 		do_debug = 1;
-	}
+	//}
 
 	sumregion = 0;  // region=0 is sum over regions
 
@@ -581,6 +581,10 @@ void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *cur
 				else if (DiscType == 2)
 					bm->RBCestimation.RBCspeciesArray[species].discrate[iy] = bm->RBCestimation.RBCspeciesArray[species].DiscData[nf][sumregion][iy];
 			}
+            
+            if(do_debug)
+                fprintf(llogfp,"Time: %e %s iy: %d DiscYears: %d, discrate: %e\n", bm->dayt, FunctGroupArray[species].groupCode, iy,
+                    bm->RBCestimation.RBCspeciesArray[species].DiscYears[nf][iy], bm->RBCestimation.RBCspeciesArray[species].discrate[iy]);
 		}
 		avrate = (8 * bm->RBCestimation.RBCspeciesArray[species].discrate[year] + 4 * bm->RBCestimation.RBCspeciesArray[species].discrate[year-1] + 2 * bm->RBCestimation.RBCspeciesArray[species].discrate[year-2] + bm->RBCestimation.RBCspeciesArray[species].discrate[year-3]) / 15.0;
 
@@ -598,7 +602,12 @@ void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *cur
 
 		ccurr = meancatch + avrate * meancatch / (1.0 - avrate);
 
-		curcatch = curcatch + ccurr;
+		curcatch += ccurr;
+        
+        if(do_debug)
+            fprintf(llogfp,"Time: %e %s curcatch: %e ccurr: %e meancatch: %e avrate: %e meancatch: %e\n",
+                bm->dayt, FunctGroupArray[species].groupCode, curcatch, ccurr, meancatch, avrate, meancatch);
+        
 	}
 	*current_catch = curcatch;
 
@@ -2137,10 +2146,29 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 	if (bm->RBCestimation.RBCspeciesArray[species].LengthFltYr[it][fleet][year] > 0){
 		for (l=0; l < bm->RBCestimation.RBCspeciesParam[species][Nlen_id]; l++){
 			len = bm->RBCestimation.RBCspeciesArray[species].LoLenBin[l] + bm->RBCestimation.RBCspeciesParam[species][Lbin_id] / 2.0;
-			totlen = totlen + bm->RBCestimation.RBCspeciesArray[species].LenComp[fleet][FEMALE][year][it][l];
+			totlen += bm->RBCestimation.RBCspeciesArray[species].LenComp[fleet][FEMALE][year][it][l];
+            
+            if (do_debug) {
+                fprintf(llogfp, "Time: %e %s it: %d year: %d, l: %d len: %e totlen: %e lencomp: %d, LoLenBin: %e, lbin: %e nlen: %e Tier5len: %e\n",
+                        bm->dayt, FunctGroupArray[species].groupCode, it, year, l, len, totlen,
+                        bm->RBCestimation.RBCspeciesArray[species].LenComp[fleet][FEMALE][year][it][l],
+                        bm->RBCestimation.RBCspeciesArray[species].LoLenBin[l],
+                        bm->RBCestimation.RBCspeciesParam[species][Lbin_id],
+                        bm->RBCestimation.RBCspeciesParam[species][Nlen_id],
+                        bm->RBCestimation.RBCspeciesParam[species][Tier5_length_id]);
+            }
+
+            
 			if (len >= bm->RBCestimation.RBCspeciesParam[species][Tier5_length_id]){
 				avlen += bm->RBCestimation.RBCspeciesArray[species].LenComp[fleet][FEMALE][year][it][l] * len;
 				nolen += bm->RBCestimation.RBCspeciesArray[species].LenComp[fleet][FEMALE][year][it][l];
+                
+                if (do_debug) {
+                    fprintf(llogfp, "Time: %e %s has avlen: %e nolen: %e len: %e lencomp: %d\n",
+                            bm->dayt, FunctGroupArray[species].groupCode, avlen, nolen, len,
+                            bm->RBCestimation.RBCspeciesArray[species].LenComp[fleet][FEMALE][year][it][l]);
+                }
+                
 			}
 		}
 		if (nolen > 0.00001)
@@ -2149,7 +2177,7 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 			avlen = 0.0;
         
         if (do_debug) {
-            fprintf(llogfp, "Time: %e %s year: %d avlen: %e no len: %e\n", bm->dayt, FunctGroupArray[species].groupCode, year, avlen, len);
+            fprintf(llogfp, "Time: %e %s year: %d avlen: %e nolen: %e len: %e\n", bm->dayt, FunctGroupArray[species].groupCode, year, avlen, nolen, len);
         }
 	} else {
 		//quit("No length data for the chosen fleet\n");
@@ -2168,13 +2196,14 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 
 	bm->RBCestimation.RBCspeciesParam[species][Avlen_id] = avlen;
 	bm->RBCestimation.RBCspeciesParam[species][Fcurr_id] = bm->RBCestimation.RBCspeciesArray[species].T5_Fval[i-1];
-	bm->RBCestimation.RBCspeciesParam[species][PropAvlen_id] = nolen / totlen;    // proportion of catch > reference length
+	bm->RBCestimation.RBCspeciesParam[species][PropAvlen_id] = nolen / (totlen + small_num);    // proportion of catch > reference length
     
     if (do_debug) {
-        fprintf(llogfp, "Time: %e %s year: %d avlen: %e Fcurr: %e nolen: %e totlen: %e PropAvlen: %e i: %d\n",
+        fprintf(llogfp, "Time: %e %s year: %d avlen: %e Fcurr: %e nolen: %e totlen: %e PropAvlen: %e i: %d T5_Avlen_atF: %e Nfint: %e\n",
                 bm->dayt, FunctGroupArray[species].groupCode, year,
                 bm->RBCestimation.RBCspeciesParam[species][Avlen_id], bm->RBCestimation.RBCspeciesParam[species][Fcurr_id],
-                nolen, totlen, bm->RBCestimation.RBCspeciesParam[species][PropAvlen_id], i);
+                nolen, totlen, bm->RBCestimation.RBCspeciesParam[species][PropAvlen_id], i,
+                bm->RBCestimation.RBCspeciesArray[species].T5_Avlen_atF[i], bm->RBCestimation.RBCspeciesParam[species][Nfint_id]);
     }
 
 

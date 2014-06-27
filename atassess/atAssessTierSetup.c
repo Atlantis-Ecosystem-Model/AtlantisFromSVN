@@ -313,6 +313,7 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
         tier = (int) (FunctGroupArray[groupIndex].speciesParams[tier_id]);
         Ncohorts = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
         nselage = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][AgeSel95_id]);
+        bm->RBCestimation.RBCspeciesParam[groupIndex][Nfint_id] = 1000 * bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxF_id];
         
         bm->RBCestimation.RBCspeciesArray[groupIndex].propR = Util_Alloc_Init_1D_Double(Nregions, 0.0);
         bm->RBCestimation.RBCspeciesArray[groupIndex].propSR = Util_Alloc_Init_2D_Double(Nstocks, Nregions, 0.0);
@@ -941,6 +942,8 @@ void getF20_40_48_init_len(MSEBoxModel *bm, int species){
 		YPRlen(bm, species, thisfval, bm->RBCestimation.RBCspeciesParam[species][Tier3_M_id], &spbpr, &avlen_atF, bm->RBCestimation.RBCspeciesArray[species].wt, bm->RBCestimation.RBCspeciesArray[species].len, bm->RBCestimation.RBCspeciesArray[species].mat, bm->RBCestimation.RBCspeciesArray[species].agesel, bm->RBCestimation.RBCspeciesArray[species].p_al);
 
         bm->RBCestimation.RBCspeciesArray[species].T5_Avlen_atF[i] = avlen_atF;
+        
+        fprintf(bm->logFile,"i: %d avlen_atF: %e\n", i, avlen_atF);
 
 		if (i == 0) spb0 = spbpr + small_num;
 		spfrac = spbpr / spb0;
