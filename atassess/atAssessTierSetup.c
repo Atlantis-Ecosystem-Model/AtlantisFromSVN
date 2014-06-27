@@ -168,11 +168,13 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift = Util_Alloc_Init_2D_Double(bm->K_num_reg+1, bm->K_num_stocks_per_sp+1, 0.0);// +1 for region and stock so can keep overall values
 		bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero = Util_Alloc_Init_2D_Double(bm->K_num_reg+1, bm->K_num_stocks_per_sp+1, 0.0);// +1 for region and stock so can keep overall values
 		bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg+1, bm->K_num_stocks_per_sp+1, 0.0); // +1 for region and stock so can keep overall values
-
+        
 		/* HSF implementation */
-		sp_maxAge = bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id];
-		sp_cCsel = bm->RBCestimation.RBCspeciesParam[groupIndex][CCsel_years_id];
+		sp_maxAge = (int) bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id];
+		sp_cCsel = (int) bm->RBCestimation.RBCspeciesParam[groupIndex][CCsel_years_id];
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Obsageprop = Util_Alloc_Init_2D_Double(sp_maxAge, sp_cCsel, 0.0);      /* Global used to pass information to minimisation routine in Tier 3 calculations */
+
+        printf("Created Obsageprop with dim sp_maxAge: %d sp_cCsel: %d\n", sp_maxAge, sp_cCsel);
         
         /* No longer needed as not using wayte population dynamics */
         // Recruitment

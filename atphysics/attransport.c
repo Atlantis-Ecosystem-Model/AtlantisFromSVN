@@ -336,6 +336,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 								fprintf(llogfp,
 										"transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
 										bm->tinfo[n].name, newwc[b][k][n], newwat, b, k, oldvol, newvol, dtr[b][k][n]);
+                                newwat = 0.0;
 							}
 
 							/**

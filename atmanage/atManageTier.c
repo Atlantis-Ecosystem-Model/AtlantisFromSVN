@@ -682,6 +682,7 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
     int s, a, ia, sn, rn, den, ij, k;
     int index1, index2;
     int do_debug = 1;
+    int maxage = (int)(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id]);
     
     // So got meaningful data as assessing as go here
     if(bm->RBCestimation.AssessDelay > 1) {
@@ -698,9 +699,9 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
     Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].agesel_bysex, FunctGroupArray[species].numCohorts, bm->K_num_sexes, 0.0);
     Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].fval, FunctGroupArray[species].numCohorts, bm->K_num_sexes, 0.0);
 
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].agesel, bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].mat, bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].wt, bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].agesel, maxage, 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].mat, maxage, 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].wt, maxage, 0.0);
 
     // Find the level of depletion
 	if ((bm->RBCestimation.RBCspeciesParam[species][Regime_year_id] > 0)
@@ -846,6 +847,7 @@ void TierThree_CC(MSEBoxModel *bm, int species, int year, double **propcatch, FI
 	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[species][NumFisheries_id]);
 	int AgeSel95 = (int)(bm->RBCestimation.RBCspeciesParam[species][AgeSel95_id]);
     int do_debug = 1;
+    int maxage = (int)(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id]);
 
 	if (do_debug)
 		fprintf(llogfp,"Tier 3 catch curve calculations for %s assessment in year %d\n", FunctGroupArray[species].groupCode, year);
@@ -854,9 +856,9 @@ void TierThree_CC(MSEBoxModel *bm, int species, int year, double **propcatch, FI
 	nselage = (int)(bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id] - bm->RBCestimation.RBCspeciesParam[species][AgeSel95_id]);
 	//region = 1;
     
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].agesel, bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].mat, bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].wt, bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].agesel, maxage, 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].mat, maxage, 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].wt, maxage, 0.0);
     
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].numatage, nselage, 0.0);
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].ages, nselage, 0.0);
@@ -1050,6 +1052,8 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 	int ok;
 	int do_debug = 0;
     int npar = 3;
+    int Tier3maxage = (int)(bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id]);
+    int CCselyr = (int)(bm->RBCestimation.RBCspeciesParam[species][CCsel_years_id]);
 
 	//if((bm->debug == debug_ss3) && (bm->which_check == species))
 		do_debug = 1;
@@ -1059,7 +1063,7 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 
 	/* Initialise */
 	ftol = 1.0e-4;
-    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].sel, Nfleets, bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id], 0.0);
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].sel, Nfleets, Tier3maxage, 0.0);
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].chi, Nfleets, 0.0);
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].fvalF, Nfleets, 0.0);
     
@@ -1070,9 +1074,9 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].scale, npar+1, 1.0);
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].func, npar+1, 0.0);
     
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].agesel, bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id], 0.0);
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].mat, bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id], 0.0);
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].wt, bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id], 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].agesel, Tier3maxage, 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].mat, Tier3maxage, 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].wt, Tier3maxage, 0.0);
 
 // average growth parameters over sexes
 	linf = 0.0;
@@ -1094,8 +1098,11 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 	nF = 0;
 	for (nf = 0; nf < Nfleets; nf++){
 		// Initalise
-        Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].totnumatage, bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id], 0.0);
-        Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].Obsageprop, bm->RBCestimation.RBCspeciesParam[species][CCsel_years_id], bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id], 0.0);
+        
+        fprintf(llogfp, "Time: %e Reinit Obsageprop with dim sp_maxAge: %d sp_cCsel: %d\n", bm->dayt, Tier3maxage, CCselyr);
+        
+        Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].totnumatage, Tier3maxage, 0.0);
+        Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].Obsageprop, CCselyr, Tier3maxage, 0.0);
 		bm->RBCestimation.RBCspeciesParam[species][Ncage_id] = 0;
 		
         for (iy = year - CCsel_years + 1; iy <= year; iy++){
@@ -1149,8 +1156,13 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 				for (j=0; j < npar; j++) {
 					bm->RBCestimation.RBCspeciesArray[species].xpar[j] = bm->RBCestimation.RBCspeciesArray[species].simplex[i][j];
 				}
+                
+                fprintf(llogfp, "Time: %e EquilF_Funk called i: %d npar: %d\n", bm->dayt, i, npar);
+                
 				bm->RBCestimation.RBCspeciesArray[species].func[i] = EquilF_Funk(bm, species, bm->RBCestimation.RBCspeciesArray[species].xpar, llogfp);
 			}
+
+            fprintf(llogfp, "Time: %e EquilF_Funk to be called by downhill\n", bm->dayt);
 
 			downhill_simplex(bm, EquilF_Funk_model, species, bm->RBCestimation.RBCspeciesArray[species].simplex, bm->RBCestimation.RBCspeciesArray[species].func, npar, ftol, iter, &ok, llogfp, bm->RBCestimation.RBCspeciesArray[species].xpar);
 			//powell(bm->RBCestimation.RBCspeciesArray[species].xpar,bm->RBCestimation.RBCspeciesArray[species].xunit,npar,ftol,&iter,&ss,EquilF_Funk);
@@ -1173,8 +1185,14 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 				for (i=0; i < npar+1; i++){
 					for (j=0; j < npar; j++)
 						bm->RBCestimation.RBCspeciesArray[species].xpar[j] = bm->RBCestimation.RBCspeciesArray[species].simplex[i][j];
+                    
+                    fprintf(llogfp, "Time: %e EquilF_Funk second loop called i: %d npar: %d\n", bm->dayt, i, npar);
+                    
 					bm->RBCestimation.RBCspeciesArray[species].func[i] = EquilF_Funk(bm, species, bm->RBCestimation.RBCspeciesArray[species].xpar, llogfp);
 				}
+                
+                fprintf(llogfp, "Time: %e EquilF_Funk to be called second time by downhill\n", bm->dayt);
+
 				downhill_simplex(bm, EquilF_Funk_model, species, bm->RBCestimation.RBCspeciesArray[species].simplex, bm->RBCestimation.RBCspeciesArray[species].func, npar, ftol, iter, &ok, llogfp, bm->RBCestimation.RBCspeciesArray[species].xpar);
 
 				bm->RBCestimation.RBCspeciesArray[species].fvalF[nF] = UnTransform(bm->RBCestimation.RBCspeciesArray[species].simplex[1][1], 0.01);
@@ -1307,6 +1325,7 @@ double EquilF_Funk(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp){
 	double fmort, sumyield, sel, ss;
 	double inF, inS95, inS50;
 	int do_debug = 0;
+    int Tier3maxage = (int)(bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id]);
 
 	//if((bm->debug == debug_ss3) && (bm->which_check == species))
 		do_debug = 1;
@@ -1315,11 +1334,11 @@ double EquilF_Funk(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp){
 	inS95 = xpar[1];
 	inS50 = xpar[2];
     
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].yield, bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id], 0.0);
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].exp_prop, bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id], 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].yield, Tier3maxage, 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].exp_prop, Tier3maxage, 0.0);
     
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].num, bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id], 0.0);
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].Funkz, bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id], 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].num, Tier3maxage, 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].Funkz, Tier3maxage, 0.0);
 
 
 	fmort = UnTransform(inF, 0.01);
@@ -1343,8 +1362,11 @@ double EquilF_Funk(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp){
 	ss = 0.0;
 	for (iy=0; iy < bm->RBCestimation.RBCspeciesParam[species][Ncage_id]; iy++){
 		for (a=0; a < bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id]; a++) {
+            
+            fprintf(llogfp, "Time: %e Now inside EquilF_Funk Obsageprop iy: %d a: %d\n", bm->dayt, iy, a);
+            
 			if (bm->RBCestimation.RBCspeciesArray[species].Obsageprop[iy][a] != 0.0)
-				ss = ss + bm->RBCestimation.RBCspeciesArray[species].Obsageprop[iy][a] * log( bm->RBCestimation.RBCspeciesArray[species].exp_prop[a] / bm->RBCestimation.RBCspeciesArray[species].Obsageprop[iy][a]);
+				ss += bm->RBCestimation.RBCspeciesArray[species].Obsageprop[iy][a] * log( bm->RBCestimation.RBCspeciesArray[species].exp_prop[a] / bm->RBCestimation.RBCspeciesArray[species].Obsageprop[iy][a]);
 		}
 	}
 
@@ -1373,10 +1395,11 @@ double TierThree_trueF(MSEBoxModel *bm, int species, int year, double agesel95, 
 {
 	int a;
 	double fmax;
+    int maxage = (int)(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id]);
     
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].agesel, bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].mat, bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].wt, bm->RBCestimation.RBCspeciesParam[species][MaxAge_id], 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].agesel, maxage, 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].mat, maxage, 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].wt, maxage, 0.0);
     
 	fmax = 0;
 	for (a=0; a < bm->RBCestimation.RBCspeciesParam[species][MaxAge_id]; a++){
