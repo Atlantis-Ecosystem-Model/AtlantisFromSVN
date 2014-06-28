@@ -397,7 +397,8 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 
 				//fprintf(bm->logFile, "FCpressure = %.20e, active_scale = %.20e\n",FCpressure, active_scale);
 				//fprintf(llogfp, "Fishery = %d, box - %d, FCpressure = %e, active_scale = %e, flagspeffortmodel = %d\n", fishery_id, ij, FCpressure, active_scale, flagspeffortmodel);
-				/* Store effort in terms of effort per active time step rather than per day per se.
+				
+                /* Store effort in terms of effort per active time step rather than per day per se.
 				 If only active in part of the day then only count that period
 				 */
 				bm->Effort[ij][fishery_id] += FCpressure * active_scale; /* this is the value thats actually used in the harvest code */

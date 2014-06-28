@@ -99,7 +99,7 @@ void FindWhichData(MSEBoxModel *bm, int groupIndex, int iyr) {
                     if (thisdiscard > 0)
                         bm->RBCestimation.RBCspeciesArray[groupIndex].DiscYears[f][iyr] = 1;
                     tcatch += thiscatch;
-                    bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch[f] += thiscatch;
+                    bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch[f] += thiscatch * bm->X_CN * mg_2_tonne;
                     
                     fprintf(bm->logFile, "Time %e yr %d %s nf: %d nr: %d tcatch: %e sumcatch: %e thiscatch: %e thisdiscard: %e CPUEyears: %d DiscYears: %d, CPUEfuture: %d, DiscFuture: %d\n",
                             bm->dayt, iyr, FunctGroupArray[groupIndex].groupCode, f, r, tcatch, bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch[f], thiscatch, thisdiscard, bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEyears[f][r][iyr],
@@ -465,9 +465,9 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
 			for(b=0; b<bm->nbox; b++) {
 				if (bm->RBCestimation.RBCspeciesArray[groupIndex].regID[b] == r) {
 					bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort[f][r] += bm->CumEffort[nf][b];
-					bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard[f][r] += bm->CumDiscards[groupIndex][nf][b];
+					bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard[f][r] += bm->CumDiscards[groupIndex][nf][b] * bm->X_CN * mg_2_tonne;
 					for(ij=0; ij<bm->boxes[b].nz; ij++) {
-						bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch[f][r] += bm->CumCatch[groupIndex][nf][b][ij];
+						bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch[f][r] += bm->CumCatch[groupIndex][nf][b][ij] * bm->X_CN * mg_2_tonne;
 					}
 				}
 			}
@@ -489,7 +489,7 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
 			bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr] = bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch[f][r] * exp(norm - 0.5 * sigma * sigma);
 
             printf("Doing fleet%d region%d Catch data\n", f, r);
-            fprintf(bm->logFile, "Time: %e %s region: %d fleet : %d catch cv: %e norm: %e sigma: %e error: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, r, f, bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV[f], norm, sigma, exp(norm - 0.5 * sigma * sigma));
+            fprintf(bm->logFile, "Time: %e %s region: %d fleet : %d catch cv: %e norm: %e sigma: %e error: %e actualcatch: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, r, f, bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV[f], norm, sigma, exp(norm - 0.5 * sigma * sigma), bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch[f][r]);
 
 			// Get the effort data - always required
 			sigma = sqrt(log(1 + bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV[f] * bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV[f])); //  log-normal sigma from cv
@@ -497,7 +497,7 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
 			bm->RBCestimation.RBCspeciesArray[groupIndex].EffortData[f][r][iyr] = bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort[f][r] * exp(norm - 0.5 * sigma * sigma);
 
             printf("Doing fleet%d region%d Effort data\n", f, r);
-            fprintf(bm->logFile, "Time: %e %s region: %d fleet : %d effort cv: %e norm: %e sigma: %e error: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, r, f, bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV[f], norm, sigma, exp(norm - 0.5 * sigma * sigma));
+            fprintf(bm->logFile, "Time: %e %s region: %d fleet : %d effort cv: %e norm: %e sigma: %e error: %e actual_effort: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, r, f, bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV[f], norm, sigma, exp(norm - 0.5 * sigma * sigma), bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort[f][r]);
             
 			// Get the discard data and rate
 			sigma = sqrt(log(1 + bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[f] * bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[f])); //  log-normal sigma from cv
@@ -509,7 +509,7 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
 			}
             
             printf("Doing fleet%d region%d Discard data\n", f, r);
-            fprintf(bm->logFile, "Time: %e %s region: %d fleet : %d discards cv: %e norm: %e sigma: %e error: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, r, f, bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[f], norm, sigma, exp(norm - 0.5 * sigma * sigma));
+            fprintf(bm->logFile, "Time: %e %s region: %d fleet : %d discards cv: %e norm: %e sigma: %e error: %e actual_discard: %e \n", bm->dayt, FunctGroupArray[groupIndex].groupCode, r, f, bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[f], norm, sigma, exp(norm - 0.5 * sigma * sigma), bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard[f][r]);
 
 		}
 
@@ -761,6 +761,9 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
                             GenMnomial(bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops, NlenVec, nlen_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp, &bm->RBCestimation.Iseedz, 0);
                     } else {
                         // Use method consistent with ecological indicators work
+                        
+                        fprintf(bm->logFile,"Time: %e %s nage_sample: %d nlen_sample: %d\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, nage_sample, nlen_sample);
+                        
                         if(nage_sample)
                             GenSample(bm, groupIndex, NageVec, f, r, s, it, nage_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp, bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata, bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata, &bm->RBCestimation.Iseedx);
                         if(nlen_sample)
@@ -774,8 +777,12 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
                         bm->RBCestimation.RBCspeciesArray[groupIndex].LFss[f][sex_samp][iyr][it] += nlen_sample;
 
                         // keep track of the final length data generated
-                        for (l = 0; l < Nlen; l++)
+                        for (l = 0; l < Nlen; l++) {
                             bm->RBCestimation.RBCspeciesArray[groupIndex].LenComp[f][sex_samp][iyr][it][l] += bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp[l];
+                            
+                            fprintf(bm->logFile, "Time: %e %s iyr: %d, it: %d, f: %d, l: %d sex_samp: %d LenComp: %d, lencomp: %e\n",
+                                    bm->dayt, FunctGroupArray[groupIndex].groupCode, iyr, it, f, l, sex_samp, bm->RBCestimation.RBCspeciesArray[groupIndex].LenComp[f][sex_samp][iyr][it][l], bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp[l]);
+                        }
                     }
                          
                     // Now store age data
@@ -784,8 +791,12 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
                         bm->RBCestimation.RBCspeciesArray[groupIndex].AFss[f][s][iyr][it] += nage_sample;
                             
                         // keep track of the final age data generated
-                        for (aa=0; aa < Nages + 1; aa++)
+                        for (aa=0; aa < Nages + 1; aa++) {
                             bm->RBCestimation.RBCspeciesArray[groupIndex].AgeComp[f][sex_samp][iyr][it][aa] += bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp[aa];
+                            
+                            fprintf(bm->logFile, "Time: %e %s iyr: %d, it: %d, f: %d, aa: %d sex_samp: %d AgeComp: %d, agecomp: %e\n",
+                                    bm->dayt, FunctGroupArray[groupIndex].groupCode, iyr, it, f, aa, sex_samp, bm->RBCestimation.RBCspeciesArray[groupIndex].AgeComp[f][sex_samp][iyr][it][aa], bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp[aa]);
+                        }
                     }
                 }
             }
@@ -1093,10 +1104,18 @@ void GenSample(MSEBoxModel *bm, int groupIndex, int vecsize, int nf, int r_id, i
     for (nc = 0; nc < Ncohorts; nc++) {
         bm->RBCestimation.RBCspeciesArray[groupIndex].props[nc] += rawnumdata[nf][r_id][s][nc][itype];
         totsum += rawnumdata[nf][r_id][s][nc][itype];
+        
+        fprintf(bm->logFile, "Time: %e %s-%d nf: %d s: %d r: %d props: %e rawnumdata: %e totsum: %e\n",
+                bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, nf, s, r_id, bm->RBCestimation.RBCspeciesArray[groupIndex].props[nc],
+                rawnumdata[nf][r_id][s][nc][itype], totsum);
     }
-    // Normaluse to get into proprtons
+    // Normal use to get into proprtons
     for (nc = 0; nc < Ncohorts; nc++) {
         bm->RBCestimation.RBCspeciesArray[groupIndex].props[nc] /= totsum;
+        
+        fprintf(bm->logFile, "Time: %e %s-%d props: %e\n",
+                bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, bm->RBCestimation.RBCspeciesArray[groupIndex].props[nc]);
+        
     }
     
     // Need samples per fishery, regions and sexes
@@ -1106,12 +1125,20 @@ void GenSample(MSEBoxModel *bm, int groupIndex, int vecsize, int nf, int r_id, i
         sum_p = 0.0;
         for (nc = 0; nc < Ncohorts; nc++) {
             sum_p += bm->RBCestimation.RBCspeciesArray[groupIndex].props[nc];
+            
+            fprintf(bm->logFile, "Time: %e %s-%d sum_p: %e props: %e p_a: %e\n",
+                    bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, sum_p, bm->RBCestimation.RBCspeciesArray[groupIndex].props[nc], p_a);
+            
             if (sum_p > p_a) {
                 // assign sample to the composition results
                 li = rawsizedata[nf][r_id][s][nc][itype];
                 l = floor(li / bin_size);
                 comp[l] += 1;
                 ns++;
+                
+                fprintf(bm->logFile, "Time: %e %s-%d li: %e l: %d, bin_size: %d comp: %e\n",
+                        bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, li, l, bin_size, comp[l]);
+                
                 break;
             }
         }
