@@ -119,7 +119,11 @@ static FILE *sizeDataFP;
 
 /* The sun light output file */
 static FILE *boxLightFP;
+
+
+static FILE *boxBiomassfp;
 /**
+ *
  * Function prototypes for functions that are 'private' to this file.
  */
 static FILE * Init_MortEst_File(MSEBoxModel *bm);
@@ -155,6 +159,11 @@ static void Output_Diet_Check(MSEBoxModel *bm);
 
 static FILE * Init_BoxLight_File(MSEBoxModel *bm);
 static void Write_BoxLight(FILE *fid, MSEBoxModel *bm);
+
+
+static FILE * Init_BoxBiomass_File(MSEBoxModel *bm) ;
+static void Write_BoxBiomass(FILE *fid, MSEBoxModel *bm);
+
 
 /**
  *	\brief Starvation Notice
@@ -250,6 +259,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						}else{
 							bm->totbiom[sp] += biomass;
 							bm->totagepop[sp][n] += biomass;
+							bm->boxBiomass[ij][sp] += biomass;
 
 							/**
 							if((sp == bm->which_check) && (bm->dayt >= bm->checkstart)){
@@ -330,13 +340,14 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						}else{
 							bm->totbiom[sp] += biomass;
 							bm->totagepop[sp][n] += biomass;
+							bm->boxBiomass[ij][sp] += biomass;
 
-							/**
+							/**/
 							if(sp == bm->which_check){
 								fprintf(llogfp, "Time: %e, in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, biom = %e, area = %e, dz = %e, WC = %d\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][pid], bm->boxes[ij].area, bm->boxes[ij].dz[k], FunctGroupArray[sp].habitatCoeffs[WC]);
 							}
-							**/
+							/**/
 
 							if (isInitPops == TRUE) {
 								bm->initreg_prop[sp][nreg] += biomass;
@@ -608,6 +619,9 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 				bm->totfishpop[sp] = 0.0;
 				tot_SSB[sp] = 0.0;
 
+				for(ij = 0; ij < bm->nbox; ij++)
+					bm->boxBiomass[ij][sp] = 0;;
+
 
 				for (nreg = 0; nreg < bm->K_num_active_reg; nreg++)
 					bm->reg_prop[sp][nreg] = 0.0;
@@ -868,6 +882,7 @@ void Open_Ecology_Output_Files(MSEBoxModel *bm) {
 		boxLightFP = Init_BoxLight_File(bm);
 	}
 
+	boxBiomassfp  = Init_BoxBiomass_File(bm);
 }
 
 void Close_Ecology_Output_Files(MSEBoxModel *bm) {
@@ -883,6 +898,7 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm) {
 	Util_Close_Output_File(dietCheckfp);
 	Util_Close_Output_File(migrationfp);
 	Util_Close_Output_File(sizeDataFP);
+	Util_Close_Output_File(boxBiomassfp);
 
 	if (bm->flag_macro_model)
 		Util_Close_Output_File(vbiomSfp);
@@ -934,6 +950,8 @@ static void Write_Biomass(MSEBoxModel *bm) {
 
 	Output_Size_Data(bm);
 	Output_Migration_Data(bm);
+
+	Write_BoxBiomass(boxBiomassfp, bm);
 
 	if(bm->flagdietcheck){
 		Output_Diet_Check(bm);
@@ -2309,3 +2327,70 @@ static void Write_BoxLight(FILE *fid, MSEBoxModel *bm) {
 
 	return;
 }
+
+
+/****************************************************************************************************************
+ *	\brief Routines to initialise the sun light information file.
+ */
+static FILE * Init_BoxBiomass_File(MSEBoxModel *bm) {
+	FILE *fid;
+	char fname[BMSLEN];
+	int sp;
+
+	/** Create filename **/
+	sprintf(fname, "%sBoxBiomass.txt", bm->startfname);
+	printf("Creating %s\n", fname);
+
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_BoxBiomass_File: Can't open %s\n",fname);
+
+
+	/** Column definitions **/
+	fprintf(fid, "Time Box");
+
+	/* Value per box. */
+
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
+			fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
+		}
+	}
+	fprintf(fid, "\n");
+
+
+	/* Return file pointer */
+	return (fid);
+}
+
+/**
+ *	\brief Routines to write sun light data output file.
+ *
+ */
+static void Write_BoxBiomass(FILE *fid, MSEBoxModel *bm) {
+	int b, sp;
+
+	if (verbose > 1)
+		fprintf(stderr, "Write box biomass information\n");
+
+	/* Write time */
+	//fprintf(fid, "%e", bm->dayt);
+
+	/* Value per box. */
+	for(b = 0; b < bm->nbox; b++){
+		fprintf(fid, "%e %d", bm->dayt, b);
+
+		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+			if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
+				fprintf(fid, " %e", bm->boxBiomass[b][sp] * bm->X_CN * mg_2_tonne);
+			}
+
+		}
+		fprintf(fid, "\n");
+	}
+
+
+	return;
+}
+
+
