@@ -3667,6 +3667,9 @@ typedef struct {
 	double *totfishpop; /**< Current per species biomasses */
 	double **totagepop; /**< Current per age group per species biomasses */
 
+
+	double **boxBiomass; /* Biomass per box */
+
 	double *totOldEffort; /**< Array of previous effort levels (for use when
 	 buffering effort changes) */
 	double *totNewEffort; /**< Array of near future effort levels (for use
