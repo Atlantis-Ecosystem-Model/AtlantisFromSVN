@@ -264,9 +264,19 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 								if (e > 0) {
 									bm->boxes[b].hdsource[startk]++;
 									bm->boxes[bb].hdsink[kk]++;
+                                    
+                                    // Work out flush_index here
+                                    bm->boxes[b].flush_in[startk] = bm->dayt;
+                                    bm->boxes[bb].flush_out[kk] = bm->dayt;
+
 								} else {
 									bm->boxes[bb].hdsource[kk]++;
 									bm->boxes[b].hdsink[startk]++;
+                                    
+                                    // Work out flush_index here
+                                    bm->boxes[bb].flush_in[kk] = bm->dayt;
+                                    bm->boxes[b].flush_out[startk] = bm->dayt;
+
 								}
 							}
 							if ((bb == b) && (kk != k)) {

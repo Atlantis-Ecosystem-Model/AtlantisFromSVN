@@ -73,7 +73,8 @@ void check_neg(MSEBoxModel *bm, double ***val, char *msg);
 void decayBM(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
 void Eddy_Strength_Update(MSEBoxModel *bm);
 void gasExchange(MSEBoxModel *bm, double ***newwctr);
-void hdiffBMwc(MSEBoxModel *bm, double ***newwctr);
+void hdiffBMwc(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
+void filler_hdiffBMwc(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
 void resuspendBM(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp);
 void Saturation_Check(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
 void settleBMwc(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp);
@@ -114,6 +115,7 @@ void freePhysics(MSEBoxModel *bm) {
 	free1d(bm->hc);
 	free1d(bm->hx);
 	free1d(bm->hk);
+    i_free1d(bm->hdone);
 
 
 	free_diffusion1d();
@@ -210,10 +212,12 @@ void initPhysics(MSEBoxModel *bm) {
 		if (bm->boxes[b].nconn > bm->max_nconn)
 			bm->max_nconn = bm->boxes[b].nconn;
 	}
+    bm->max_nconn += 1;  // For the box you start from
 
 	bm->hc = alloc1d(bm->max_nconn);
 	bm->hx = alloc1d(bm->max_nconn);
 	bm->hk = alloc1d(bm->max_nconn);
+    bm->hdone = i_alloc1d(bm->nbox);
 
 	/* Open parameter file */
 	if ((pfp = Open_Input_File(bm->inputFolder,bm->physprmIfname, "r")) == NULL)
@@ -233,10 +237,9 @@ void initPhysics(MSEBoxModel *bm) {
 		// Set the coefficent for each box layer.
 		for (k = 1; k < bp->nz; k++)
 			bp->kz[k] = bm->wc_kz;
-
-		for (k = 0; k < bm->max_nconn; k++) // TODO: Why is this in here? Shouldn't be here - will be run every loop.
-			bm->hk[k] = bm->wc_kz;
 	}
+    for (k = 0; k < bm->max_nconn; k++)
+        bm->hk[k] = bm->wc_kz;
 
 	/* Read dz tolerance - water column dz values will be
 	 * reset to nominal values whenever they go outside
@@ -343,6 +346,11 @@ void initPhysics(MSEBoxModel *bm) {
 		/* Read switch indicating whether or not to use transport model
 		 */
 		readkeyprm_i(pfp, "advect_diffusion", &bm->advect_diffusion);
+        
+        /* Read switch indicating whether or not to use fill_zero_exchange flag and associated triggering threshold
+		 */
+		readkeyprm_i(pfp, "fill_zero_exchange", &bm->fill_zero_exchange);
+		readkeyprm_d(pfp, "flush_threshold", &bm->flush_threshold);
 
 		/* Read switch indicating whether or not to use resuspension model
 		 */
@@ -599,7 +607,11 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogf
 	 * estuarine boxes use this rather than panic.
 	 */
 	if (bm->horiz_diffusion == 1)
-		hdiffBMwc(bm, newwctr);
+		hdiffBMwc(bm, newwctr, llogfp);
+    
+	/* Horizontal diffusion to fill holes in transport models. */
+    if (bm->fill_zero_exchange == 1)
+        filler_hdiffBMwc(bm, newwctr, llogfp);
 
 	/* Vertical diffusion within water column.
 	 * This process should be done after all other non-forced

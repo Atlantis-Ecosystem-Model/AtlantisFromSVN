@@ -2539,6 +2539,8 @@ typedef struct {
 	double *vflux; /**< net vertical exchange for the layer */
 	double *hdsource; /**< number of boxes feeding each layer */
 	double *hdsink; /**< number opf boxes fed by each layer */
+    double *flush_in; /**< count of days since inflow */
+    double *flush_out; /**< count of days since outflow */
 	double *dz; /**< thickness of box layers */
 	double *kz; /**< diffusion cfft at layer interfaces */
 	double **tr; /**< tracer values for each layer - note
@@ -2969,6 +2971,8 @@ typedef struct {
 	double *hc; /* Concentrations to diffuse */
 	double *hk; /* Diffusion coefficients */
 	double *hx; /* X-coordinates of boxes diffusing */
+    int *hdone; /* Whether a box already handled in diffusion calculations */
+
 
 	double a_wc; /* Water column diffusion scheme */
 	double a_sed; /* Sediment diffusion scheme */
@@ -3006,6 +3010,8 @@ typedef struct {
 	int vert_diffusion; /**< Vertical diffusion switch */
 	int vert_mix; /**< Forced vertical mixing switch */
 	int advect_diffusion;/**< Transport model (advection diffusion) switch */
+	int fill_zero_exchange; /**< Whether patching holes in advection model with horiz_diffusin */
+	double flush_threshold; /**< Theshold number of days without fluxes before force horizontal diffusion */
 	int decay_wc; /**< Decay in watercolumn switch */
 	int decay_sed; /**< Decay in sediments switch */
 	double decay_sed_scale; /**< Decay in sediments scalar */
