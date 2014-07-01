@@ -1436,7 +1436,7 @@ double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp) 
 			hO = 0.0;
 		break;
 	case O2_depth_id:
-		hO = O2depth / (O2depth + mD_sp);
+		hO = O2depth / (O2depth + mD_sp + small_num);
 		break;
 	case O2_IGBEM_id:
 		effect = 1.0;
@@ -1453,7 +1453,7 @@ double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp) 
 		 */
 		if (oxy < 0.0)
 			hO1 = 0.0;
-		hO2 = O2depth / (O2depth + mD_sp);
+		hO2 = O2depth / (O2depth + mD_sp + small_num);
 		hO = max(hO1, hO2);
 		break;
 	default:
