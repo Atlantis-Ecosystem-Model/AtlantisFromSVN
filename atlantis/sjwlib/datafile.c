@@ -254,7 +254,7 @@ int dfFindRecord(Datafile *df, double r, int *before, int *after, double *frac) 
 		*frac = 0.0;
 		return (0);
 	}
-
+    
 	/* first check whether t is within the table range */
 	if (r <= df->records[ilow]) {
 		*before = ilow;
@@ -302,6 +302,7 @@ int dfFindTime(Datafile *df, double r, int rwind, double *newt) {
 		*newt = r;
 		return (0);
 	}
+
 	/* Check whether t is within the table range */
 	if (r <= df->records[ilow]) {
 		*newt = r;
