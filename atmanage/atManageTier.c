@@ -438,12 +438,13 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 
 	bm->RBCestimation.RBCspeciesParam[species][TACest_id] = TAC;  // For reporting
 
+    // Convert back to mg for use in Atlantis
+    TAC /= (bm->X_CN * mg_2_tonne);
+    RBC /= (bm->X_CN * mg_2_tonne);
+    
 	// allocate retained catch to fleets and regions, based on previous relative allocation - for commercial fisheries only (for now)
 	for (nfishery = 0; nfishery < bm->K_num_fisheries; nfishery++) {
         if (!bm->FISHERYprms[nfishery][flagrecfish_id] && bm->inQuota[nfishery][species]) {
-            // Convert back to mg for use in Atlantis
-            TAC /= (bm->X_CN * mg_2_tonne);
-            RBC /= (bm->X_CN * mg_2_tonne);
             
             // Proportion of the total TAC to provide this fleet
             TACnf = TAC * (bm->TACamt[species][nfishery][now_id] / (TAC_old + small_num));
@@ -454,6 +455,9 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
             bm->TACamt[species][nfishery][RBCold_id] = bm->TACamt[species][nfishery][RBCnow_id];
             bm->TACamt[species][nfishery][now_id] = TACnf;
             bm->TACamt[species][nfishery][RBCnow_id] = RBCnf;
+            
+            fprintf(llogfp, "Time: %e %s fishery %d TAC %e (RBC %e) TAC_old: %e, RBC_old: %e\n",
+                    bm->dayt, FunctGroupArray[species].groupCode, nfishery, TACnf, RBCnf, TAC_old, bm->TACamt[species][nfishery][RBCold_id]);
         }
 	}
 
