@@ -371,7 +371,7 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
             bm->RBCestimation.RBCspeciesArray[groupIndex].chi = Util_Alloc_Init_1D_Double(Nfleets, 0.0);
             bm->RBCestimation.RBCspeciesArray[groupIndex].sel = Util_Alloc_Init_2D_Double(Tier3maxage, Nfleets, 0.0);
             
-            printf("Created sel with Tier3maxage: %d Nfleets: %d\n", Tier3maxage, Nfleets);
+            printf("Created sel with Tier3maxage: %d Nfleets: %d (sel[1][0]: %e)\n", Tier3maxage, Nfleets, bm->RBCestimation.RBCspeciesArray[groupIndex].sel[1][0]);
         }
         
         if ((tier == tier3) || (tier == tier5)){  // As only used in tier3 routines

@@ -814,8 +814,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 							grazeEaten = FunctGroupArray[guild].preyEaten[cohort][habitat_type];
 						}
 
-						boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]] = FunctGroupArray[guild].growth[cohort]
-								- FunctGroupArray[guild].mortality[cohort] - FunctGroupArray[guild].dead[cohort] - grazeEaten;
+                    ;
 
 						/**
 						//if( guild == bm->which_check ){

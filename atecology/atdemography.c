@@ -663,7 +663,7 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 					EMBRYO[species].EndDay[chrt][nq - 1] = EMBRYO[species].EndDay[chrt][nq];
 				}
 
-				/* Sanity checks - Recruit period only coutns for fully agestructured groups */
+				/* Sanity checks - Recruit period only counts for fully agestructured groups */
 				if (EMBRYO[species].wraps[chrt] && (EMBRYO[species].RecruitPeriod[expect_id] < 1)) {
 					fprintf(llogfp,"Doing %s-%d - How come the RecruitPeriod (%e) < 1?\n",
 						FunctGroupArray[species].groupCode, chrt, EMBRYO[species].RecruitPeriod[expect_id]);

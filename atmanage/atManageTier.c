@@ -108,9 +108,15 @@ void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
         fprintf(bm->logFile, "Year being done CallTierAssessment %d gendata bit\n", year);
 
         
+        if((int)(FunctGroupArray[species].speciesParams[tier_id]) == tier3)
+            printf("Time: %e %s has pre data gen sel[1][0]: %e\n", bm->dayt, FunctGroupArray[species].groupCode, bm->RBCestimation.RBCspeciesArray[species].sel[1][0]);
+        
 		// generate the appropriate data
 		GenData(bm, species, year);
 
+        if((int)(FunctGroupArray[species].speciesParams[tier_id]) == tier3)
+            printf("Time: %e %s has post data gen sel[1][0]: %e\n", bm->dayt, FunctGroupArray[species].groupCode, bm->RBCestimation.RBCspeciesArray[species].sel[1][0]);
+        
 		// As no actual assessment yet just roll over any TACs
 		TAC = 0.0;
 		RBC = 0.0;
@@ -126,6 +132,10 @@ void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 		bm->RBCestimation.RBCspeciesParam[species][TAC_old_id] = TAC;
 		bm->RBCestimation.RBCspeciesParam[species][TACpost_id] = TAC;
 		bm->RBCestimation.RBCspeciesParam[species][TACest_id] = TAC;
+        
+        if((int)(FunctGroupArray[species].speciesParams[tier_id]) == tier3)
+            printf("Time: %e %s has post TAC set sel[1][0]: %e\n", bm->dayt, FunctGroupArray[species].groupCode, bm->RBCestimation.RBCspeciesArray[species].sel[1][0]);
+        
 
 		// No actual assessment required so continue to the next species
 		return;
@@ -198,6 +208,11 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	if (FunctGroupArray[species].speciesParams[flagFonly_id])
 		return;
 
+    
+    if((int)(FunctGroupArray[species].speciesParams[tier_id]) == tier3)
+        printf("Time: %e %s has pre init sel[1][0]: %e\n", bm->dayt, FunctGroupArray[species].groupCode, bm->RBCestimation.RBCspeciesArray[species].sel[1][0]);
+ 
+    
 	bm->RBCestimation.RBCspeciesParam[species][AssessFail_id] = FALSE;  // For purposes of sending warning messages later
 
     Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].propcatch, Nfleets, nyears, 0.0);
@@ -220,10 +235,17 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 			lastHistCatch += bm->RBCestimation.RBCspeciesArray[species].CatchData[nf][nreg][year];
 		}
 	}
+    
+    if((int)(FunctGroupArray[species].speciesParams[tier_id]) == tier3)
+        printf("Time: %e %s has post past TAC sel[1][0]: %e\n", bm->dayt, FunctGroupArray[species].groupCode, bm->RBCestimation.RBCspeciesArray[species].sel[1][0]);
+    
 
 	/******* Calculate average current catch and discard rate - from catch data *******/
 	Tier_averages(bm, species, year, tier, &current_catch, &discard_rate, bm->RBCestimation.RBCspeciesArray[species].propcatch, bm->RBCestimation.RBCspeciesArray[species].avprop, bm->RBCestimation.RBCspeciesArray[species].propcatch_reg, bm->RBCestimation.RBCspeciesArray[species].avprop_reg, llogfp);
 
+    if((int)(FunctGroupArray[species].speciesParams[tier_id]) == tier3)
+        printf("Time: %e %s has post tier average sel[1][0]: %e\n", bm->dayt, FunctGroupArray[species].groupCode, bm->RBCestimation.RBCspeciesArray[species].sel[1][0]);
+    
 	/******* Do the tier analyses *******/
 	switch (tier){
 	case tier0: /* ----------- No future catches ---------- */
@@ -418,7 +440,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 
 	// allocate retained catch to fleets and regions, based on previous relative allocation - for commercial fisheries only (for now)
 	for (nfishery = 0; nfishery < bm->K_num_fisheries; nfishery++) {
-        if (!bm->FISHERYprms[nfishery][flagrecfish_id] && bm->inQuota[nf][species]) {
+        if (!bm->FISHERYprms[nfishery][flagrecfish_id] && bm->inQuota[nfishery][species]) {
             // Convert back to mg for use in Atlantis
             TAC /= (bm->X_CN * mg_2_tonne);
             RBC /= (bm->X_CN * mg_2_tonne);
@@ -621,9 +643,16 @@ void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *cur
 		for (iy = MinCyr; iy< MaxCyr+1; iy++) {
 			meancatch += bm->RBCestimation.RBCspeciesArray[species].CatchData[nf][sumregion][iy];
 			// meancatch += bm->RBCestimation.RBCspeciesArray[species].CatchData[nf][sumregion][iy]
-            //                + true_discards;  we would need to get this last term from Atlantis operating model array
+            //                + true_discards;  we would need to get this last term from Atlantis operating model array so getting using avrate
+            
+            fprintf(llogfp, "Time: %e %s iy: %d nf: %d, catch: %e meancatch: %e\n", bm->dayt, FunctGroupArray[species].groupCode, iy, nf,
+                    bm->RBCestimation.RBCspeciesArray[species].CatchData[nf][sumregion][iy], meancatch);
+            
 		}
 		meancatch = meancatch / nyrs;
+
+        fprintf(llogfp, "Time: %e %s iy: %d nf: %d, meancatch: %e nyrs: %e\n", bm->dayt, FunctGroupArray[species].groupCode, iy, nf,
+                meancatch, nyrs);
 
 		// ideally would use past discard rates to adjust these historic catches, but mostly don't have them
 		// so use recent av discard rate instead (could test this)
@@ -1122,6 +1151,7 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 	ftol = 1.0e-4;
     
     printf("Initialised sel with Tier3maxage: %d Nfleets: %d\n", Tier3maxage, Nfleets);
+    printf("Initialised sel with Tier3maxage: %d Nfleets: %d and sel[1][0]: %e\n", Tier3maxage, Nfleets, bm->RBCestimation.RBCspeciesArray[species].sel[1][0]);
     
     Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].sel, Nfleets, Tier3maxage, 0.0);
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].chi, Nfleets, 0.0);

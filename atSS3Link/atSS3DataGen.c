@@ -444,11 +444,14 @@ void GetLengthWeightData(MSEBoxModel *bm, int groupIndex, int iyr) {
  ******************************************************************************/
 void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
 	int f, r, b, ij, nf, cohort, basecohort, sn, rn, den, stock_id, r_id, diff, relk, k, s;
-	double expdisc, sumcatch, sigma, norm, this_SSB;
+	double expdisc, sumcatch, sigma, norm, this_SSB, step1;
 	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
 	int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
 	int sumregion = Nregions;  // sum over regions
     int Nstocks = FunctGroupArray[groupIndex].numStocks;
+    double toteffort = 0.0;
+    double totcatch = 0.0;
+    double totdisc = 0.0;
    
     printf("Finding catch and discard data for %s in yr %d\n", FunctGroupArray[groupIndex].groupCode, iyr);
     
@@ -479,6 +482,9 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
 	for (f = 0; f < Nfleets; f++) {
         expdisc = 0.0;
         sumcatch = 0.0;
+        toteffort = 0.0;
+        totcatch = 0.0;
+        totdisc = 0.0;
 		for (r = 0; r < Nregions; r++) {
             
             printf("Doing fleet%d region%d\n", f, r);
@@ -486,43 +492,59 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
 			// Get the catch data - always required
 			sigma = sqrt(log(1 + bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV[f] * bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV[f])); //  log-normal sigma from cv
 			norm = Util_xnorm(0.0, sigma, &bm->RBCestimation.Iseedz);
-			bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr] = bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch[f][r] * exp(norm - 0.5 * sigma * sigma);
+			step1 = bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch[f][r] * exp(norm - 0.5 * sigma * sigma);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr] = step1;
+            totcatch += step1;
 
             printf("Doing fleet%d region%d Catch data\n", f, r);
-            fprintf(bm->logFile, "Time: %e %s region: %d fleet : %d catch cv: %e norm: %e sigma: %e error: %e actualcatch: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, r, f, bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV[f], norm, sigma, exp(norm - 0.5 * sigma * sigma), bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch[f][r]);
+            fprintf(bm->logFile, "Time: %e %s region: %d fleet : %d catchdata: %e catch cv: %e norm: %e sigma: %e error: %e actualcatch: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, r, f, bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr], bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV[f], norm, sigma, exp(norm - 0.5 * sigma * sigma), bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch[f][r]);
 
 			// Get the effort data - always required
 			sigma = sqrt(log(1 + bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV[f] * bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV[f])); //  log-normal sigma from cv
 			norm = Util_xnorm(0.0, sigma, &bm->RBCestimation.Iseedz);
-			bm->RBCestimation.RBCspeciesArray[groupIndex].EffortData[f][r][iyr] = bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort[f][r] * exp(norm - 0.5 * sigma * sigma);
+			step1 = bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort[f][r] * exp(norm - 0.5 * sigma * sigma);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].EffortData[f][r][iyr] = step1;
+            toteffort += step1;
 
             printf("Doing fleet%d region%d Effort data\n", f, r);
-            fprintf(bm->logFile, "Time: %e %s region: %d fleet : %d effort cv: %e norm: %e sigma: %e error: %e actual_effort: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, r, f, bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV[f], norm, sigma, exp(norm - 0.5 * sigma * sigma), bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort[f][r]);
+            fprintf(bm->logFile, "Time: %e %s region: %d fleet : %d effortdata: %e effort cv: %e norm: %e sigma: %e error: %e actual_effort: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, r, f, bm->RBCestimation.RBCspeciesArray[groupIndex].EffortData[f][r][iyr], bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV[f], norm, sigma, exp(norm - 0.5 * sigma * sigma), bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort[f][r]);
             
 			// Get the discard data and rate
 			sigma = sqrt(log(1 + bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[f] * bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[f])); //  log-normal sigma from cv
 			norm = Util_xnorm(0.0, sigma, &bm->RBCestimation.Iseedz);
-			bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[f][r][iyr] = bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard[f][r] * exp(norm - 0.5 * sigma * sigma);
+			step1 = bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard[f][r] * exp(norm - 0.5 * sigma * sigma);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[f][r][iyr] = step1;
+            totdisc += step1;
+            
 			if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscYears[f][iyr]) {
 				expdisc += bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[f][r][iyr];
 				sumcatch += bm->RBCestimation.RBCspeciesArray[groupIndex].TotCatch[f][r][iyr];
 			}
             
             printf("Doing fleet%d region%d Discard data\n", f, r);
-            fprintf(bm->logFile, "Time: %e %s region: %d fleet : %d discards cv: %e norm: %e sigma: %e error: %e actual_discard: %e \n", bm->dayt, FunctGroupArray[groupIndex].groupCode, r, f, bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[f], norm, sigma, exp(norm - 0.5 * sigma * sigma), bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard[f][r]);
+            fprintf(bm->logFile, "Time: %e %s region: %d fleet : %d discarddata: %e discards cv: %e norm: %e sigma: %e error: %e actual_discard: %e \n", bm->dayt, FunctGroupArray[groupIndex].groupCode, r, f, bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[f][r][iyr], bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[f], norm, sigma, exp(norm - 0.5 * sigma * sigma), bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard[f][r]);
 
 		}
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscYears[f][iyr]) {
-			if (bm->RBCestimation.DiscType == 2)   // fraction of total
+        
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscYears[f][iyr]) {
+			if (bm->RBCestimation.DiscType == 2) {  // fraction of total
 				expdisc = expdisc / (sumcatch + 0.0001);
-			bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[f][sumregion][iyr] = expdisc
+                bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[f][sumregion][iyr] = expdisc
 					+ Util_xnorm(0.0, bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV[f] * expdisc, &bm->RBCestimation.Iseedz);
+            } else {
+                bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData[f][sumregion][iyr] = totdisc;   // Storing actual values
+            }
 		}
+        
+        bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][sumregion][iyr] = totcatch;
+        bm->RBCestimation.RBCspeciesArray[groupIndex].EffortData[f][sumregion][iyr] = toteffort;
         
         printf("Doing fleet%d sum\n", f);
 
 	}
+    
+    // Update total catch, effort and discard data
+    
     
     // Get explotation rates - base data
     for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes; cohort++) {
