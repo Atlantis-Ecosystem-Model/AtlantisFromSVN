@@ -525,6 +525,8 @@ void readAssessmentParamsXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 						FunctGroupArray[sp].groupCode);
 		}
 	}
+    
+    Util_XML_Read_Vert_Fishery_Param(bm, fileName, groupingNode, assess_nf_id);
 }
 
 /**
@@ -714,8 +716,6 @@ void readStockAssessTierXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr attr
             sprintf(str, "stock%d", nstock+1);
             sprintf(eString, "%s/%s/%s\n", errorString, FunctGroupArray[guild].groupCode, str);
             
-            printf("trying for '%s/%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, str, fileName);
-            
             if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, eString, speciesNode, checkType, str, &values, length) == FALSE) {
                 quit("Error: Unable to find parameter '%s/%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, str, fileName);
             }
@@ -729,7 +729,6 @@ void readStockAssessTierXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr attr
         // Copy to other stocks
         if (bm->assess_share_params) {
             for (nstock = nloop; nstock < bm->RBCestimation.RBCspeciesParam[guild][NumRegions_id]; nstock++) {
-                printf("doing stock %d\n", nstock);
                 for (index = 0; index < length; index++) {
                     array[nstock][index] = array[0][index];
                 }
@@ -1288,14 +1287,12 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
     // by sex and stock
 	attributeGroup = getParentNode(bm, fileName, groupingNode, "CvLA0", errorString);
     for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-        printf("Doing CvLA0 for %s\n", FunctGroupArray[guild].groupCode);
         if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
             readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CvLA0, no_checking, errorString, bm->K_num_sexes);
     }
 
 	attributeGroup = getParentNode(bm, fileName, groupingNode, "CvLAmax", errorString);
     for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-        printf("Doing CvLmax for %s\n", FunctGroupArray[guild].groupCode);
         if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
             readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].CvLAmax, no_checking, errorString, bm->K_num_sexes);
     }
@@ -1332,7 +1329,6 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 
     attributeGroup = getParentNode(bm, fileName, groupingNode, "Fecund", errorString);
     for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-        printf("Doing Fecund for %s\n", FunctGroupArray[guild].groupCode);
        if (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)
             readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].Fecund, no_checking, errorString, bm->RBCestimation.RBCspeciesParam[guild][MaxAge_id]);
     }

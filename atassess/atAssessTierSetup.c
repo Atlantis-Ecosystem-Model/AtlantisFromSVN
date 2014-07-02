@@ -174,8 +174,6 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		sp_cCsel = (int) bm->RBCestimation.RBCspeciesParam[groupIndex][CCsel_years_id];
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Obsageprop = Util_Alloc_Init_2D_Double(sp_maxAge, sp_cCsel, 0.0);      /* Global used to pass information to minimisation routine in Tier 3 calculations */
 
-        printf("Created Obsageprop with dim sp_maxAge: %d sp_cCsel: %d\n", sp_maxAge, sp_cCsel);
-        
         /* No longer needed as not using wayte population dynamics */
         // Recruitment
 		//bm->RBCestimation.RBCspeciesArray[groupIndex].SigmaR = Util_Alloc_Init_1D_Double(nYears, 0.0);         // sigmaR at time t
@@ -295,8 +293,6 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
     
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
         
-        printf("%s has tier: %e assess_flag: %e\n", FunctGroupArray[groupIndex].groupCode, FunctGroupArray[groupIndex].speciesParams[tier_id], FunctGroupArray[groupIndex].speciesParams[assess_flag_id]);
-        
         if ((FunctGroupArray[groupIndex].speciesParams[tier_id] == 0) || (FunctGroupArray[groupIndex].speciesParams[assess_flag_id] == FALSE)) // Not needed as not assessed
             continue;
         
@@ -370,8 +366,6 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
             bm->RBCestimation.RBCspeciesArray[groupIndex].fvalF = Util_Alloc_Init_1D_Double(Nfleets, 0.0);
             bm->RBCestimation.RBCspeciesArray[groupIndex].chi = Util_Alloc_Init_1D_Double(Nfleets, 0.0);
             bm->RBCestimation.RBCspeciesArray[groupIndex].sel = Util_Alloc_Init_2D_Double(Tier3maxage, Nfleets, 0.0);
-            
-            printf("Created sel with Tier3maxage: %d Nfleets: %d (sel[1][0]: %e)\n", Tier3maxage, Nfleets, bm->RBCestimation.RBCspeciesArray[groupIndex].sel[1][0]);
         }
         
         if ((tier == tier3) || (tier == tier5)){  // As only used in tier3 routines
@@ -1255,7 +1249,7 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 		totTAC = 0.0;
 		for (n = 0; n < bm->K_num_fisheries; n++){
 			totTAC += bm->TACamt[groupIndex][n][now_id];
-			if (bm->SP_FISHERYprms[groupIndex][n][assess_nf_id] > tot_nf)
+			if ((int)(bm->SP_FISHERYprms[groupIndex][n][assess_nf_id]) > tot_nf)
                 tot_nf = bm->SP_FISHERYprms[groupIndex][n][assess_nf_id];
 		}
         tot_nf++;
