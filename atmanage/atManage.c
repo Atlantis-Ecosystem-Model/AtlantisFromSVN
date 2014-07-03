@@ -70,6 +70,7 @@ static void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double 
 static void Check_CAP(MSEBoxModel *bm, FILE *llogfp);
 static void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);
 static void Update_Port_Population(MSEBoxModel *bm, FILE *llogfp);
+static void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp);
 /**
  * \brief Calculate the effort - this is run at each model timestep to determine what is the
  * current appropriate level of effort for each box for each fishery. Annual management options
@@ -95,6 +96,10 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 	if (verbose > 1)
 		printf("Determine total effort\n");
 
+    /* Store any CPUE information - do this before shift Effort values around */
+    if(bm->flagStoreShotCPUE)
+        GenerateCPUE(bm, llogfp);
+    
 	/* Initialise local arrays */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		Harvest_Set_Harvest_Index(bm, nf, checkdone_id, 0);
@@ -2369,3 +2374,13 @@ int Manage_Get_Max_Species_Fishery_Param(MSEBoxModel *bm, int paramIndex) {
 	return maxValue;
 }
 
+
+/**
+ *  \brief generate and store shot-by-shot cpue 
+ *
+ */
+void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
+    
+    return;
+    
+}

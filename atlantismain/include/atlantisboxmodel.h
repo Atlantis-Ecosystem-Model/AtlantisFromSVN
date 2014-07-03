@@ -875,7 +875,8 @@ typedef enum {
     FixedMinTax_id,                     /**< Fixed tax value */
     larger_extant_id,
     mFC_scale_id,
-    assess_nf_id,
+    assess_nf_id,                       /* Mapping of operating model fleets to assessment fleets */
+    flagPerShotCPUE_id,                 /* Flag indicating whether per shot cpue results stored */
     tot_sp_specif_fishing_prms
     /* The total number of values should always be last */
 } SPFISHERY_PARAMS;
@@ -3744,6 +3745,7 @@ typedef struct {
 
 	int conflict_id; /* ID number of gear conflict indicator in data structure */
 
+    int flagStoreShotCPUE; /* Flag indicating whether storing per shot CPUE */
 	int flagfinfish; /* Flag inficating fish fin-fish */
 	int flagincidmort; /* Flag indicating incidental mortality on */
 	int flagendangered; /* Flag indicating whether using management based on PET groups */

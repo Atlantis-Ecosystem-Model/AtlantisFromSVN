@@ -224,7 +224,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	TAC_old = 0.0;
 	for (nf = 0; nf < bm->K_num_fisheries; nf++){
         if (!bm->FISHERYprms[nf][flagrecfish_id] && bm->inQuota[nf][species])
-            TAC_old += bm->TACamt[species][nf][now_id] * bm->X_CN * mg_2_tonne;  // This is "old" as new one not set yet (and so old_id one is year before last)
+            TAC_old += bm->TACamt[species][nf][now_id];  // this value is in kg
 	}
 	bm->RBCestimation.RBCspeciesParam[species][TAC_old_id] = TAC_old;
 
@@ -332,9 +332,9 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
         bm->RBCestimation.RBCspeciesParam[species][TACpost_id] = 0.0;
         for (nf = 0; nf < bm->K_num_fisheries; nf++) {
             if (!bm->FISHERYprms[nf][flagrecfish_id] && bm->inQuota[nf][species]) {
-                RBC += bm->TACamt[species][nf][RBCold_id] * bm->X_CN * mg_2_tonne;
-                TAC += bm->TACamt[species][nf][old_id] * bm->X_CN * mg_2_tonne;
-                bm->RBCestimation.RBCspeciesParam[species][TACpost_id] += bm->TACamt[species][nf][old_id] * bm->X_CN * mg_2_tonne;
+                RBC += bm->TACamt[species][nf][RBCold_id];
+                TAC += bm->TACamt[species][nf][old_id];
+                bm->RBCestimation.RBCspeciesParam[species][TACpost_id] += bm->TACamt[species][nf][old_id];
             }
         }
 	} else {
@@ -347,9 +347,9 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 			bm->RBCestimation.RBCspeciesParam[species][TACpost_id] = 0.0;
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
                 if (!bm->FISHERYprms[nf][flagrecfish_id] && bm->inQuota[nf][species]) {
-                    RBC += bm->TACamt[species][nf][RBCold_id] * bm->X_CN * mg_2_tonne;
-                    TAC += bm->TACamt[species][nf][old_id] * bm->X_CN * mg_2_tonne;
-                    bm->RBCestimation.RBCspeciesParam[species][TACpost_id] += bm->TACamt[species][nf][old_id] * bm->X_CN * mg_2_tonne;
+                    RBC += bm->TACamt[species][nf][RBCold_id];
+                    TAC += bm->TACamt[species][nf][old_id];
+                    bm->RBCestimation.RBCspeciesParam[species][TACpost_id] += bm->TACamt[species][nf][old_id];
                 }
 			}
             
@@ -438,10 +438,6 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 
 	bm->RBCestimation.RBCspeciesParam[species][TACest_id] = TAC;  // For reporting
 
-    // Convert back to mg for use in Atlantis
-    TAC /= (bm->X_CN * mg_2_tonne);
-    RBC /= (bm->X_CN * mg_2_tonne);
-    
 	// allocate retained catch to fleets and regions, based on previous relative allocation - for commercial fisheries only (for now)
 	for (nfishery = 0; nfishery < bm->K_num_fisheries; nfishery++) {
         if (!bm->FISHERYprms[nfishery][flagrecfish_id] && bm->inQuota[nfishery][species]) {

@@ -216,19 +216,8 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 //				if(bm->CumCatch[sp][n][ij][nl] > 0)
 //					fprintf(bm->logFile, "bm->CumCatch[%s][%s][ij][nl] = %e\n", FunctGroupArray[sp].groupCode,  FisheryArray[n].fisheryCode, bm->CumCatch[sp][n][ij][nl]);
 				//fprintf(bm->logFile, "bm->TripCatch[%s][%d] = %e\n", FunctGroupArray[sp].groupCode, n, bm->TripCatch[sp][n]);
-
-				/**
-				 if(strcmp(FunctGroupArray[sp].groupCodesp, "BMD") == 0) &&  bm->Catch[ij][k][n][nl] > 0)
-				 fprintf(llogfp, "Time: %e, %s %s box-%d-%d uncorrectTotCumCatch: %e, TotCumCatch: %e TotCumBiCatch: %e, CumCatch: %e, Catch: %e\n",
-				 bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode,
-				 ij, nl,
-				 TotCumCatch[sp][n][bm->thisyear],
-				 TotCumCatch[sp][n][bm->thisyear] * bm->X_CN * mg_2_kg,
-				 bm->TotCumBiCatch[sp][n],
-				 bm->CumCatch[sp][n][ij][nl],
-				 bm->Catch[ij][sp][n][nl] * bm->X_CN * mg_2_kg);
-				 **/
-
+                
+                /* Re-initialise */
 				bm->Catch[ij][sp][n][nl] = 0.0;
 			}
 		}
@@ -600,7 +589,8 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		bm->Discards[bm->current_box][guildcase][nf] += bm->FishingResults[nf][Discards_result_id];
 
 		/* Update any impacts on rugosity */
-
+        
+        
 	}
 
 	/* Return total number dead */
