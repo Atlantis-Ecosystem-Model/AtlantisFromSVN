@@ -542,7 +542,9 @@ void readFisheryScenarioFlags(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 
 	Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "highgrade_thresh", &bm->highgrade_thresh);
 	Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, q_id);
-    Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, flagPerShotCPUE_id);
+    
+    if(bm->flagStoreShotCPUE)
+        Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, flagPerShotCPUE_id);
     
 }
 

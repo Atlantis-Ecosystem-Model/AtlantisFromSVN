@@ -331,7 +331,11 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "useRBCTiers", "Whether assessments is tiered (1) yes (0) no", "", XML_TYPE_BOOLEAN,"0");
 
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagfinfish", "1=finfish fisheries active, 0=off", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagStoreShotCPUE", "1=store shot level CPUE, 0=off", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagStoreShotCPUE", &bm->flagStoreShotCPUE);
+
+    
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagfinfish", "1=finfish fisheries active, 0=off", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagincidmort", "1=fisheries cause incidental mortality (take bycatch), 0=off ", "", XML_TYPE_BOOLEAN,"0");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flaghighgrading", "1=high grading, 0=no high grading", "", XML_TYPE_BOOLEAN,"0");

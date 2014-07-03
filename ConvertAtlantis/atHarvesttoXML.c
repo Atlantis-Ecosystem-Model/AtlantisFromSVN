@@ -436,7 +436,8 @@ void FisheryScenarioFlags(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 			"Proportion of catch which defines perferred target size (so if CatchTS value > highgrade_thresh this is preferred cohort)", "", XML_TYPE_FLOAT, "0.1");
 
 	Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, q_id, "Catchability per fished group per fishery", "", XML_TYPE_FLOATARRAY);
-	Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, flagPerShotCPUE_id, "Flag indicating whether to generate CPUE per shot (on=1, off=0)", "", XML_TYPE_FLOATARRAY);
+	if(bm->flagStoreShotCPUE)
+        Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, flagPerShotCPUE_id, "Flag indicating whether to generate CPUE per shot (on=1, off=0)", "", XML_TYPE_FLOATARRAY);
     
     
 }
