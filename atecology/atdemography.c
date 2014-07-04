@@ -1347,10 +1347,10 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 		enviro_force = tsEval(bm->env_force, envforceid, bm->t);
 		enviro_scalar *= enviro_force;
 
-		//if (do_debug && (bm->which_check == species)) {
+		if (do_debug && (bm->which_check == species)) {
 			fprintf(llogfp, "Time: %e, box%d-%d, species %s, enviro_force: %e\n", bm->dayt, bm->current_box, bm->current_layer,
 					FunctGroupArray[species].groupCode, enviro_force);
-		//}
+		}
 	}
 
 	if (bm->which_check == species){

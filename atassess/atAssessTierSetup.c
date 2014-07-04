@@ -1020,6 +1020,12 @@ void SetUpBiology(MSEBoxModel *bm, int species)
 			}
 		}
 	}
+
+    
+    for (j=0; j < 3; j++){
+        bm->RBCestimation.RBCspeciesArray[species].AgeN[j] = FunctGroupArray[species].speciesParams[samplesize_id];
+        bm->RBCestimation.RBCspeciesArray[species].LengthN[j] = FunctGroupArray[species].speciesParams[samplesize_id];
+    }
 }
 
 /*******************************************************************************

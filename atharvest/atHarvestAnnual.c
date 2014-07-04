@@ -172,6 +172,8 @@ void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp) {
 						bm->CumCatch[k][n][b][ij] = 0.0;
 					}
                     
+                    fprintf(llogfp, "Time: %e Reset CumCatch\n", bm->dayt);
+                    
                     if ((FunctGroupArray[k].speciesParams[flag_id] == TRUE) && (FunctGroupArray[k].groupAgeType == AGE_STRUCTURED)){
                         for (ij = 0; ij < FunctGroupArray[k].numCohorts * FunctGroupArray[k].numGeneTypes; ij++) {
                             FunctGroupArray[k].SizeCaught[ij][n][b] = 0.0;

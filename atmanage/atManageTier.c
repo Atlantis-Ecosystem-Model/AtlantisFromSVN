@@ -891,17 +891,17 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
                 yield += 0.0;
             }
             
-            /*
+            /**/
             if(do_debug) {
                 fprintf(llogfp, "Time: %e, %s sex: %d age: %d num: %e bodysize: %e rest: %e sel: %e natm: %e, sf: %e, ftarg: %e, yield: %e\n",
                         bm->dayt, FunctGroupArray[species].groupCode, s, a, num_individuals, bodysize, ((1.0 - exp(-(natm+sf))) * sf/(natm+sf)), bm->RBCestimation.RBCspeciesArray[species].agesel_bysex[s][ia], natm, sf, ftarg, yield);
             }
-            */
+            /**/
 		}
 	}
 
     if(do_debug)
-        fprintf(llogfp, "Time: %e, %s yield: %e\n", bm->dayt, FunctGroupArray[species].groupCode, yield);
+        fprintf(llogfp, "Time: %e, %s yield: %e (%e)\n", bm->dayt, FunctGroupArray[species].groupCode, yield, yield / 1000.0);
 
 
     bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = yield;
@@ -1787,7 +1787,7 @@ void TierFour (MSEBoxModel *bm, int species, int year, double current_catch, dou
 //******************************************************************************
 void newTierFour (MSEBoxModel *bm, int species, int year, double current_catch, double *avprop, FILE *llogfp){
 	int iy, region, r, nf;
-	double cpuesum, maxprop, mult, step1;
+	double cpuesum, maxprop, mult, step1, denom;
 	int do_debug = 0;
 	int fleetid, startyear;
 	int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[species][NumRegions_id]);
@@ -1848,7 +1848,11 @@ void newTierFour (MSEBoxModel *bm, int species, int year, double current_catch, 
         }
         
 	}
-	bm->RBCestimation.RBCspeciesParam[species][CPUEav_id] = cpuesum / bm->RBCestimation.RBCspeciesParam[species][Tier4_m_id];
+    if ((year - startyear) < (int)(bm->RBCestimation.RBCspeciesParam[species][Tier4_m_id]))
+        denom = (double)(year - startyear);
+    else
+        denom = bm->RBCestimation.RBCspeciesParam[species][Tier4_m_id];
+	bm->RBCestimation.RBCspeciesParam[species][CPUEav_id] = cpuesum / denom;
 
 	// RBC
 	if (bm->RBCestimation.RBCspeciesParam[species][CPUEav_id] < bm->RBCestimation.RBCspeciesParam[species][CPUElim_id]) {
@@ -2445,10 +2449,10 @@ void WriteResults(MSEBoxModel *bm, int species, int region, int year, FILE *llog
 		sb0, bm->RBCestimation.RBCspeciesArray[species].SpawnBio[Nstock][region][year],
 		bm->RBCestimation.RBCspeciesArray[species].SpawnBio[Nstock][region][year] / sb0,
 		bm->RBCestimation.RBCspeciesParam[species][AssessFail_id],
-		bm->RBCestimation.RBCspeciesParam[species][RBCest_id],
-		bm->RBCestimation.RBCspeciesParam[species][TACdisc_id],
-		bm->RBCestimation.RBCspeciesParam[species][TACpost_id],
-        bm->RBCestimation.RBCspeciesParam[species][TACest_id]);
+		bm->RBCestimation.RBCspeciesParam[species][RBCest_id] / 1000.0,
+		bm->RBCestimation.RBCspeciesParam[species][TACdisc_id] / 1000.0,
+		bm->RBCestimation.RBCspeciesParam[species][TACpost_id] / 1000.0,
+        bm->RBCestimation.RBCspeciesParam[species][TACest_id] / 1000.0);
 
 	for (nf = 0; nf < Nfleets; nf++)
 		fprintf(fid, " %e", bm->RBCestimation.RBCspeciesArray[species].CatchData[nf][region][year]);
