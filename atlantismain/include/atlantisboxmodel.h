@@ -1233,7 +1233,9 @@ typedef enum {
 	effortDiscount_id, 			// equivalent of Rich's effortDiscount
 	totcatch_saleprice_id, 		/* Sum of total price obtained for the groups landed by the subfleet */
 	totQuota_id, 				/* Total catch of all groups allowed (allocation + leased quota) */
-	ShotLength_id,
+	FishableLength_id,
+    ShotLength_id,
+    MaxShotVol_id,
 	OpUtility_id, 				/* Operators share of the utility (crew share taken from total) */
 	crewshare_id, 				/* Percentage of the profits that belong to the crew */
 	OldQuota_id, 				/* Last years total quota (owned and leased) */

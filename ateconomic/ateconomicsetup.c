@@ -163,7 +163,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 			/* Re4cord starting fleet size */
 			bm->SUBFLEET_ECONprms[nf][i][nboat_orig_id] = bm->SUBFLEET_ECONprms[nf][i][nboat_id];
 
-			bm->SUBFLEET_ECONprms[nf][i][ShotLength_id] = bm->SUBFLEET_ECONprms[nf][i][ShotLength_id] * divnumhr;
+			bm->SUBFLEET_ECONprms[nf][i][FishableLength_id] = bm->SUBFLEET_ECONprms[nf][i][FishableLength_id] * divnumhr;
 		}
 	}
 
@@ -1005,7 +1005,7 @@ void Init_Econ_Indicator_Names(MSEBoxModel *bm) {
 	sprintf(EconIndicatorInputNames[home_port_id], "%s", "home_port");
 	sprintf(EconIndicatorInputNames[FCwgtscale_id], "%s", "FCwgtscale");
 	sprintf(EconIndicatorInputNames[max_trip_length_id], "%s", "triplength(days)");
-	sprintf(EconIndicatorInputNames[ShotLength_id], "%s", "ShotLength");
+	sprintf(EconIndicatorInputNames[FishableLength_id], "%s", "FishableLength");
 	sprintf(EconIndicatorInputNames[down_time_id], "%s", "DownTime");
 	sprintf(EconIndicatorInputNames[choicebuffer_id], "%s", "choicebuffer");
 	sprintf(EconIndicatorInputNames[effortDiscount_id], "%s", "EffortDiscount");
@@ -1124,7 +1124,7 @@ void Init_Econ_Index_Names(MSEBoxModel *bm) {
 	sprintf(bm->SUBFLEETeconindxNAME[totPlanCatch_id], "%s", "PlanCatch");
 	sprintf(bm->SUBFLEETeconindxNAME[AnnualCatch_id], "%s", "AnnCatch");
 	sprintf(bm->SUBFLEETeconindxNAME[CurrentCatch_id], "%s", "CurrCatch");
-	sprintf(bm->SUBFLEETeconindxNAME[ShotLength_id], "%s", "ShotLength");
+	sprintf(bm->SUBFLEETeconindxNAME[FishableLength_id], "%s", "FishableLength");
 	sprintf(bm->SUBFLEETeconindxNAME[effortDiscount_id], "%s", "effortDiscount");
 	sprintf(bm->SUBFLEETeconindxNAME[bycatchDiscount_id], "%s", "bycatchDiscount");
 	sprintf(bm->SUBFLEETeconindxNAME[CurrentEffort_id], "%s", "CurrEffort");

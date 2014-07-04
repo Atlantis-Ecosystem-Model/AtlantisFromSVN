@@ -364,10 +364,18 @@ void Subfleet_Characteristics_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xml
 	Parse_File(bm, fp, fileName, subGroupingNode, "TripLength", "_triplength", "Trip length per subfleet", "d", XML_TYPE_INTEGERARRAY, bm->K_max_num_subfleet, TRUE,
 			Create_Fishery_XMLNodes, FisheryFirstXMLFunction);
 
+	Parse_File(bm, fp, fileName, subGroupingNode, "FishableLength", "_FishableLength",
+               "Length of average time actually fished per day (in hours) (assuming typical shot length and typical number of shots per day)", "d", XML_TYPE_INTEGERARRAY,
+               bm->K_max_num_subfleet, TRUE, Create_Fishery_XMLNodes, FisheryFirstXMLFunction);
+    
 	Parse_File(bm, fp, fileName, subGroupingNode, "ShotLength", "_ShotLength",
-			"Length of average time actually fished per day (in hours) (assuming typical shot length and typical number of shots per day)", "d", XML_TYPE_INTEGERARRAY,
+			"Length of average shot (in hours)", "hr", XML_TYPE_INTEGERARRAY,
 			bm->K_max_num_subfleet, TRUE, Create_Fishery_XMLNodes, FisheryFirstXMLFunction);
 
+	Parse_File(bm, fp, fileName, subGroupingNode, "MaxShotVol", "_MaxShotVol",
+               "Maximum volume of the shot (in tonnes)", "hr", XML_TYPE_INTEGERARRAY,
+               bm->K_max_num_subfleet, TRUE, Create_Fishery_XMLNodes, FisheryFirstXMLFunction);
+    
 	Parse_File(bm, fp, fileName, subGroupingNode, "MinDownTime", "_minDownTime",
 			"Down time per month - minimum proportion of month where need to be in port for maintenance", "", XML_TYPE_FLOATARRAY, bm->K_max_num_subfleet, TRUE,
 			Create_Fishery_XMLNodes, FisheryFirstXMLFunction);

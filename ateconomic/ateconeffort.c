@@ -800,7 +800,7 @@ void Multi_Plan_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 				if (toteffort > 0) {
 					for (ij = 0; ij < bm->nbox; ij++) {
 						if (bm->boxes[ij].type != BOUNDARY) {
-							FCpressure = bm->SUBFLEET_ECONprms[nf][ns][ShotLength_id] * (bm->EffortSchedule[nf][ns][bm->MofY][expect_id] / 30.0)
+							FCpressure = bm->SUBFLEET_ECONprms[nf][ns][FishableLength_id] * (bm->EffortSchedule[nf][ns][bm->MofY][expect_id] / 30.0)
 									* (bm->Effort_hdistrib[ij][nf][calc_effort] / (toteffort + small_num));
 							/* Effort_hdistrib - value per fishery not a subfleet value */
 							bm->Effort_hdistrib[ij][nf][new_today_effort] += FCpressure;
@@ -809,9 +809,9 @@ void Multi_Plan_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 							if (do_debug) {
 								fprintf(
 										llogfp,
-										"Time: %e %s-%d Effort_hdistrib-box%d: %e, level: %e, shotlength: %e, Effort_hdistrib: %e (effort per boat per day: %e - nboat: %e), this_effort: %e\n",
+										"Time: %e %s-%d Effort_hdistrib-box%d: %e, level: %e, fishablelength: %e, Effort_hdistrib: %e (effort per boat per day: %e - nboat: %e), this_effort: %e\n",
 										bm->dayt, FisheryArray[nf].fisheryCode, ns, ij, FCpressure, (bm->EffortSchedule[nf][ns][bm->MofY][expect_id] / 30.0),
-										bm->SUBFLEET_ECONprms[nf][ns][ShotLength_id], (bm->Effort_hdistrib[ij][nf][calc_effort] / (toteffort + small_num)),
+										bm->SUBFLEET_ECONprms[nf][ns][FishableLength_id], (bm->Effort_hdistrib[ij][nf][calc_effort] / (toteffort + small_num)),
 										((bm->EffortSchedule[nf][ns][bm->MofY][expect_id] / 30.0) / bm->SUBFLEET_ECONprms[nf][ns][nboat_id]),
 										bm->SUBFLEET_ECONprms[nf][ns][nboat_id], this_effort);
 							}
@@ -836,7 +836,7 @@ void Multi_Plan_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 						permisible_left = 0;
 					for (ij = 0; ij < bm->nbox; ij++) {
 						if (bm->boxes[ij].type != BOUNDARY) {
-							bm->Effort_hdistrib[ij][nf][today_effort] += bm->SUBFLEET_ECONprms[nf][ns][ShotLength_id]
+							bm->Effort_hdistrib[ij][nf][today_effort] += bm->SUBFLEET_ECONprms[nf][ns][FishableLength_id]
 									* (bm->EffortSchedule[nf][ns][bm->MofY][expect_id] / 30.0) * (bm->Effort_hdistrib[ij][nf][calc_effort] / (toteffort
 									+ small_num)) * permisible_left / (this_effort + small_num);
 

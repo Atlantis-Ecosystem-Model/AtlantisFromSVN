@@ -2380,6 +2380,36 @@ int Manage_Get_Max_Species_Fishery_Param(MSEBoxModel *bm, int paramIndex) {
  *
  */
 void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
+    int sp, nf, ij, k, ns;
+    
+ 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isFished == TRUE) {
+			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+                if (bm->SP_FISHERYprms[sp][nf][q_id] && bm->SP_FISHERYprms[sp][nf][flagPerShotCPUE_id]) {
+                    // Only continue of can actually catch the species
+                    for (ij = 0; ij < bm->nbox; ij++) {
+                        for (k = 0; k < bm->boxes[ij].nz; k++) {
+                            if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
+                                for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+                                    if (bm->SUBFLEET_ECONprms[nf][ns][nboat_id]) {
+                                        //bm->Catch[ij][sp][nf][k];
+                                        //bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id]
+                                        
+                                        // Have array that is ShotData[nf][ns][ij][shot][sp] with max_num_shot = fishablelength / shotlength
+                                        // random draw as to number of shots in the day and then possion to distrib catch over them
+                                        // length of shot = min_prop * length up to (catch_vol / max_vol) * shotlength 
+                                    }
+                                }
+                            } else {
+                                quit("Asked for CPUE per shot to be generated for %s caught by %s, but this is only possible for fisheries with effortmodel setting of %d. Reset effortfleet or add code\n",
+                                     FisheryArray[nf].name, FunctGroupArray[sp].groupCode);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
     
     return;
     

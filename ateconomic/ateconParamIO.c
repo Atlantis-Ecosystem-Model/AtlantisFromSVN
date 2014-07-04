@@ -28,7 +28,7 @@
 #include <atEconomic.h>
 
 
-#define numEconIndicators 32
+#define numEconIndicators 34
 SpeciesParamStruct econIndicatorInputs[numEconIndicators] =
 	{
 		{ "NumBoats", nboat_id, "_nboat", integer_check, 1.0, -1 },
@@ -38,6 +38,8 @@ SpeciesParamStruct econIndicatorInputs[numEconIndicators] =
 		{ "HomePort", home_port_id, "_home_port", integer_check, 1.0, -1 },
 		{ "FCWeightScale", FCwgtscale_id, "_FCwgtscale", integer_check, 1.0, -1 },
 		{ "TripLength", max_trip_length_id, "_triplength", integer_check, 1.0, -1 },
+		{ "FishableLength", FishableLength_id, "_FishableLength", integer_check, 1.0, -1 },
+		{ "MaxShotVol", MaxShotVol_id, "_MaxShotVol", integer_check, 1.0, -1 },
 		{ "ShotLength", ShotLength_id, "_ShotLength", integer_check, 1.0, -1 },
 		{ "MinDownTime", down_time_id, "_minDownTime", no_checking, 1.0, -1 },
 		{ "ChoiceBuffer", choicebuffer_id, "_choicebuffer", no_checking, 1.0, -1 },
@@ -490,6 +492,8 @@ void Read_Subfleet_Characteristics_XML(MSEBoxModel *bm, char *fileName, xmlNodeP
 
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, FCwgtscale_id);
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, max_trip_length_id);
+	readEconIndicatorParamXML(bm, fileName, subGroupingNode, FishableLength_id);
+	readEconIndicatorParamXML(bm, fileName, subGroupingNode, MaxShotVol_id);
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, ShotLength_id);
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, down_time_id);
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, choicebuffer_id);
