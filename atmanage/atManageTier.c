@@ -1194,7 +1194,7 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
         
         startyear = year - CCsel_years + 1;
         if(startyear < 0) startyear = 0;
-        bm->RBCestimation.RBCspeciesParam[species][Ncage_id] = 0;
+        bm->RBCestimation.RBCspeciesParam[species][Ncage_id] = -1;  // So then first entry is entry 0
         for (iy = startyear; iy <= year; iy++){
  			if((bm->RBCestimation.RBCspeciesArray[species].AgeFltYr[1][nf][iy]>0) && (propcatch[nf][iy]> 0.3)) {
 				bm->RBCestimation.RBCspeciesParam[species][Ncage_id] += 1;     // number of years of catch-at-age data for this fleet
