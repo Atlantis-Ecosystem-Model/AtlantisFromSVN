@@ -208,10 +208,12 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 			for (n = 0; n < bm->K_num_fisheries; n++) {
 
-				bm->TripCatch[sp][n] += bm->Catch[ij][sp][n][nl];
-				TotCumCatch[sp][n][bm->thisyear] += bm->Catch[ij][sp][n][nl];
-				bm->TotCumBiCatch[sp][n] += bm->Catch[ij][sp][n][nl];
-				bm->CumCatch[sp][n][ij][nl] += bm->Catch[ij][sp][n][nl];
+                if(bm->Catch[ij][sp][n][nl] > 0.0) {
+                    bm->TripCatch[sp][n] += bm->Catch[ij][sp][n][nl];
+                    TotCumCatch[sp][n][bm->thisyear] += bm->Catch[ij][sp][n][nl];
+                    bm->TotCumBiCatch[sp][n] += bm->Catch[ij][sp][n][nl];
+                    bm->CumCatch[sp][n][ij][nl] += bm->Catch[ij][sp][n][nl];
+                } 
 
 //				if(bm->CumCatch[sp][n][ij][nl] > 0)
 //					fprintf(bm->logFile, "bm->CumCatch[%s][%s][ij][nl] = %e\n", FunctGroupArray[sp].groupCode,  FisheryArray[n].fisheryCode, bm->CumCatch[sp][n][ij][nl]);
@@ -505,6 +507,8 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 				&SPtoFC, &mpa_losses, llogfp) < 0) {
 			continue;
 		}
+        if(SPtoFC < 0.0)
+            SPtoFC = 0.0;
 
 		if(do_debug){
 			//fprintf(llogfp, "Catch Outcomes %s:%d SPtoFC = %.20e\n", FunctGroupArray[sp].groupCode, chrt, SPtoFC);
@@ -520,9 +524,13 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 
 		/* Calculate total discards - minus any that are discarded and survive the experience */
 		FCtoDR = loadDetFC * SPtoFC * prop_dis_dead;
+        if(FCtoDR < 0.0)
+            FCtoDR = 0.0;
 
 		/* Calculate the proportion of the catch that is discarded that survive the experience */
 		survivors = loadDetFC * SPtoFC * (1.0 - prop_dis_dead);
+        if(survivors < 0.0)
+            survivors = 0.0;
 
 		/* Correct for those that survive discarding */
 		(*waste) += FCtoDR;

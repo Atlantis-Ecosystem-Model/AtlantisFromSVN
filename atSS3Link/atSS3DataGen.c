@@ -494,6 +494,8 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
     Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard, Nfleets, Nregions, 0.0);
     Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualbiom, Nregions, Nstocks, FunctGroupArray[groupIndex].numCohorts, 0.0);
     Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatchsize, Nregions, Nstocks, FunctGroupArray[groupIndex].numCohorts, 0.0);
+    
+    Util_Init_2D_Int(bm->RBCestimation.RBCspeciesArray[groupIndex].Ia, Nfleets, Nregions, 0.0);
   
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
         // map operating model fishery to assessment fishery for the species
@@ -534,9 +536,11 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
 			step1 = bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch[f][r] * exp(norm - 0.5 * sigma * sigma);
             bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr] = step1;
             totcatch += step1;
+            if(bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr] > 0)  // Indicate catch present because then can do length sampling calculations etc
+                bm->RBCestimation.RBCspeciesArray[groupIndex].Ia[f][r] = 1;
 
             printf("Doing fleet%d region%d Catch data\n", f, r);
-            fprintf(bm->logFile, "Time: %e %s region: %d fleet : %d catchdata: %e catch cv: %e norm: %e sigma: %e error: %e actualcatch: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, r, f, bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr], bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV[f], norm, sigma, exp(norm - 0.5 * sigma * sigma), bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch[f][r]);
+            fprintf(bm->logFile, "Time: %e %s region: %d fleet : %d catchdata: %e catch cv: %e norm: %e sigma: %e error: %e actualcatch: %e totcatch: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, r, f, bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr], bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV[f], norm, sigma, exp(norm - 0.5 * sigma * sigma), bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch[f][r], totcatch);
 
 			// Get the effort data - always required
 			sigma = sqrt(log(1 + bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV[f] * bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV[f])); //  log-normal sigma from cv
@@ -761,6 +765,8 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
     for (it = 0; it < 3; it++) {
         nage_sample = bm->RBCestimation.RBCspeciesArray[groupIndex].AgeN[it];
         nlen_sample = bm->RBCestimation.RBCspeciesArray[groupIndex].LengthN[it];
+        
+        fprintf(bm->logFile, "%s %d has AgeN: %d, LengthN: %d", FunctGroupArray [groupIndex].groupCode, it, bm->RBCestimation.RBCspeciesArray[groupIndex].AgeN[it], bm->RBCestimation.RBCspeciesArray[groupIndex].LengthN[it]);
         
         if(bm->useGenMnomial) {
             tempsum = 0.0;

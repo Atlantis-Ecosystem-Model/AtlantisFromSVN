@@ -736,9 +736,7 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
                 free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ages);
             if (bm->RBCestimation.RBCspeciesArray[groupIndex].propgt05)
                 i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].propgt05);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].z)
-                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].z);
-            
+           
             if (bm->RBCestimation.RBCspeciesArray[groupIndex].totnumatage)
                 free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].totnumatage);
             if (bm->RBCestimation.RBCspeciesArray[groupIndex].fvalF)
@@ -969,6 +967,7 @@ void SetUpBiology(MSEBoxModel *bm, int species)
 {
     int j, s, a, t, r;
     double step1, step2, step3;
+    int ssize = (int)(FunctGroupArray[species].speciesParams[samplesize_id]);
     
     int yr1 = 0;
     int yr2 = bm->RBCestimation.RBCspeciesParam[species][Nyears_id];
@@ -1023,8 +1022,10 @@ void SetUpBiology(MSEBoxModel *bm, int species)
 
     
     for (j=0; j < 3; j++){
-        bm->RBCestimation.RBCspeciesArray[species].AgeN[j] = FunctGroupArray[species].speciesParams[samplesize_id];
-        bm->RBCestimation.RBCspeciesArray[species].LengthN[j] = FunctGroupArray[species].speciesParams[samplesize_id];
+        bm->RBCestimation.RBCspeciesArray[species].AgeN[j] = ssize;
+        bm->RBCestimation.RBCspeciesArray[species].LengthN[j] = ssize;
+        
+        fprintf(bm->logFile, "%s %d has samplesize %d (AgeN: %d, LengthN: %d", FunctGroupArray [species].groupCode, j, ssize, bm->RBCestimation.RBCspeciesArray[species].AgeN[j], bm->RBCestimation.RBCspeciesArray[species].LengthN[j]);
     }
 }
 

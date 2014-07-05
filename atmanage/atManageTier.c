@@ -497,8 +497,8 @@ void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *cur
 		do_debug = 1;
 	//}
 
-	sumregion = 0;  // region=0 is sum over regions
-
+	sumregion = Nregions;  // sum over regions
+    
 	/* Sally deleted code snippet AA was here */
 
 	// work out proportion of catch taken by each fleet and region in each of last 5 years of data in the assessment
@@ -873,7 +873,7 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
             for (ij = 0; ij < bm->nbox; ij++) {
                 for (k = 0; k < bm->boxes[ij].nz; k++) {
                     if (bm->boxes[ij].tr[k][den] > bm->min_dens) {
-                        bodysize += bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn];
+                        bodysize += (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->X_CN * mg_2_kg;
                         num_individuals += bm->boxes[ij].tr[k][den];
                         totcount += 1;
                     }
@@ -1947,11 +1947,13 @@ void TierFive_SP(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid
 	int Tier5_flt = (int)(bm->RBCestimation.RBCspeciesParam[species][Tier5_flt_id]);
 	int Tier5_reg = (int)(bm->RBCestimation.RBCspeciesParam[species][Tier5_reg_id]);
 	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[species][NumFisheries_id]);
+    int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[species][NumRegions_id]);
 
 	if((bm->debug == debug_ss3) && (bm->which_check == species))
 		do_debug = 1;
 
-	sumregion = 0;
+	sumregion = Nregions;  // sum over regions
+    
 	// inputs for downhill simplex
 	// parameters are Bstart, K, r
 
