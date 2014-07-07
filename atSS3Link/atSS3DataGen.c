@@ -1232,6 +1232,12 @@ void GenSample(MSEBoxModel *bm, int groupIndex, int vecsize, int nf, int r_id, i
                 // assign sample to the composition results
                 li = rawsizedata[nf][r_id][s][nc][itype];
                 l = floor(li / bin_size);
+                
+                printf("Time: %e %s-%d li: %e l: %d, bin_size: %d\n",
+                        bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, li, l, bin_size);
+                fprintf(bm->logFile, "Time: %e %s-%d li: %e l: %d, bin_size: %d\n",
+                        bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, li, l, bin_size);
+                
                 comp[l] += 1;
                 ns++;
                 
