@@ -1143,7 +1143,6 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 		do_debug = 1;
 
 	if (do_debug) {
-		printf("Time: %e Tier 3 equilibrium F calculations for %s assessment\n", bm->dayt,FunctGroupArray[species].groupCode);
 		fprintf(llogfp, "Time: %e Tier 3 equilibrium F calculations for %s assessment\n", bm->dayt,FunctGroupArray[species].groupCode);
     }
     
@@ -1185,9 +1184,6 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 	nF = -1;  // As starting base zero
 	for (nf = 0; nf < Nfleets; nf++){
 		// Initalise
-        
-        fprintf(llogfp, "Time: %e Reinit Obsageprop with dim sp_maxAge: %d sp_cCsel: %d\n", bm->dayt, Tier3maxage, CCselyr);
-        
         Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].totnumatage, Tier3maxage, 0.0);
         Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[species].Obsageprop, CCselyr, Tier3maxage, 0.0);
 		bm->RBCestimation.RBCspeciesParam[species][Ncage_id] = 0;
@@ -1209,11 +1205,10 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 				for (a = 0; a < Tier3maxage; a++){
 					bm->RBCestimation.RBCspeciesArray[species].Obsageprop[NCA][a] = bm->RBCestimation.RBCspeciesArray[species].AgeComp[nf][FEMALE][iy][1][a] / (sumage + small_num);
 					if (do_debug){
-						fprintf(llogfp, "Time: %e, %s f: %d, iy: %d a: %d Obsageprop[%d][%d]: %e\n",
-								bm->dayt, FunctGroupArray[species].groupCode, nf, iy, a, NCA, a, bm->RBCestimation.RBCspeciesArray[species].Obsageprop[NCA][a]);
-						printf("Time: %e, %s f: %d, iy: %d a: %d Obsageprop[%d][%d]: %e\n",
-								bm->dayt, FunctGroupArray[species].groupCode, nf, iy, a, NCA, a, bm->RBCestimation.RBCspeciesArray[species].Obsageprop[NCA][a]);
-                    }
+						fprintf(llogfp, "Time: %e, %s f: %d, iy: %d a: %d Obsageprop[%d][%d]: %e sumage: %e (%e)\n",
+								bm->dayt, FunctGroupArray[species].groupCode, nf, iy, a, NCA, a, bm->RBCestimation.RBCspeciesArray[species].Obsageprop[NCA][a],
+                                sumage, bm->RBCestimation.RBCspeciesArray[species].totnumatage[a]);
+                   }
 				}
 			}
 		}
@@ -1221,10 +1216,7 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
         if (do_debug) {
             fprintf(llogfp, "Time %e %s NCA: %d\n",
                 bm->dayt, FunctGroupArray[species].groupCode, NCA);
-            printf("Time %e %s NCA: %d\n",
-                    bm->dayt, FunctGroupArray[species].groupCode, NCA);
-            
-        }
+       }
         
 		if (NCA > 0){    // only do the minimisation if have data from this fleet
 			// call powell to estimate, S50 and S95
@@ -1253,13 +1245,16 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
                 
  				bm->RBCestimation.RBCspeciesArray[species].func[i] = EquilF_Funk(bm, species, bm->RBCestimation.RBCspeciesArray[species].xpar, llogfp);
 			}
-            
-            fprintf(llogfp, "Time: %e EquilF_Funk to be called by downhill\n", bm->dayt);
 
 			downhill_simplex(bm, EquilF_Funk_model, species, bm->RBCestimation.RBCspeciesArray[species].simplex, bm->RBCestimation.RBCspeciesArray[species].func, npar, ftol, iter, &ok, llogfp, bm->RBCestimation.RBCspeciesArray[species].xpar);
 			//powell(bm->RBCestimation.RBCspeciesArray[species].xpar,bm->RBCestimation.RBCspeciesArray[species].xunit,npar,ftol,&iter,&ss,EquilF_Funk);
 
 			nF++;
+            
+            if (do_debug){
+                fprintf(llogfp, "Time: %e %s has nF %d\n", bm->dayt, FunctGroupArray[species].groupCode, nF);
+            }
+            
 			bm->RBCestimation.RBCspeciesArray[species].fvalF[nF] = UnTransform(bm->RBCestimation.RBCspeciesArray[species].simplex[0][0], 0.01);
 
 			if (bm->RBCestimation.RBCspeciesArray[species].fvalF[nF] < 0.05){
@@ -1280,9 +1275,6 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 						bm->RBCestimation.RBCspeciesArray[species].xpar[j] = bm->RBCestimation.RBCspeciesArray[species].simplex[i][j];
  					bm->RBCestimation.RBCspeciesArray[species].func[i] = EquilF_Funk(bm, species, bm->RBCestimation.RBCspeciesArray[species].xpar, llogfp);
 				}
- 
-                
-                fprintf(llogfp, "Time: %e EquilF_Funk to be called second time by downhill\n", bm->dayt);
 
 				downhill_simplex(bm, EquilF_Funk_model, species, bm->RBCestimation.RBCspeciesArray[species].simplex, bm->RBCestimation.RBCspeciesArray[species].func, npar, ftol, iter, &ok, llogfp, bm->RBCestimation.RBCspeciesArray[species].xpar);
 
@@ -1305,9 +1297,6 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 		}  // end - (if this fleet has data)
 	}  // end (fleets)
     
-    if (do_debug){
-        fprintf(llogfp, "Time: %e %s has nF %d\n", bm->dayt, FunctGroupArray[species].groupCode, nF);
-    }
     // average F values over  fleets that have agecomp data (because each F is estimating same thing)
     
     if(nF < 0) nF = 0;  // reset here to make sense for following calculations, a -1 is not useful and a 0 means a "nothing happened" response here
@@ -1463,19 +1452,13 @@ double EquilF_Funk(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp){
 	ss = 0.0;
 	for (iy=0; iy < bm->RBCestimation.RBCspeciesParam[species][Ncage_id]; iy++){
 		for (a=0; a < bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id]; a++) {
-            
-            printf("Time: %e Now inside EquilF_Funk Obsageprop iy: %d a: %d\n", bm->dayt, iy, a);
-            fprintf(llogfp, "Time: %e Now inside EquilF_Funk Obsageprop iy: %d a: %d\n", bm->dayt, iy, a);
-            
-			if (bm->RBCestimation.RBCspeciesArray[species].Obsageprop[iy][a] != 0.0)
+ 			if (bm->RBCestimation.RBCspeciesArray[species].Obsageprop[iy][a] != 0.0)
 				ss += bm->RBCestimation.RBCspeciesArray[species].Obsageprop[iy][a] * log( bm->RBCestimation.RBCspeciesArray[species].exp_prop[a] / bm->RBCestimation.RBCspeciesArray[species].Obsageprop[iy][a]);
 		}
 	}
 
 	if (do_debug) {
 		fprintf(llogfp,"Time: %e %s s50: %e s95: %e F: %e ss: %e\n",
-				bm->dayt, FunctGroupArray[species].groupCode, inS50, inS95, fmort, ss);
-		printf("Time: %e %s s50: %e s95: %e F: %e ss: %e\n",
 				bm->dayt, FunctGroupArray[species].groupCode, inS50, inS95, fmort, ss);
 	}
 
