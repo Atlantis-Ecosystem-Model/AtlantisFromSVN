@@ -962,7 +962,7 @@ void FindRawData(MSEBoxModel *bm, int itype, int iyr, int groupIndex, double ***
                             totnum += FunctGroupArray[groupIndex].SizeCaught[nc][nf][b];
                             
                             fprintf(bm->logFile, "Time: %e %s-%d %s box%d retained sizecaught: %e",
-                                    bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, FunctGroupArray[groupIndex].SizeCaught[nc][nf][b]);
+                                    bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, b, FunctGroupArray[groupIndex].SizeCaught[nc][nf][b]);
                            
                         }
 
@@ -979,7 +979,7 @@ void FindRawData(MSEBoxModel *bm, int itype, int iyr, int groupIndex, double ***
                             totnum += FunctGroupArray[groupIndex].SizeCaught[nc][nf][b] + FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b];
                             
                             fprintf(bm->logFile, "Time: %e %s-%d %s box%d whole sizecaught: %e sizediscarded: %e",
-                                    bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, FunctGroupArray[groupIndex].SizeCaught[nc][nf][b],
+                                    bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, b, FunctGroupArray[groupIndex].SizeCaught[nc][nf][b],
                                     FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b]);
                             
                         }
@@ -999,7 +999,7 @@ void FindRawData(MSEBoxModel *bm, int itype, int iyr, int groupIndex, double ***
                             
                             fprintf(bm->logFile, "Time: %e %s-%d %s box%d discarded sizediscarded: %e",
                                     bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name,
-                                    FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b]);
+                                    b, FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b]);
                             
                             
                             
