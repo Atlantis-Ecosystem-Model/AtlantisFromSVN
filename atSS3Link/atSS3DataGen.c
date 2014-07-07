@@ -831,6 +831,7 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
                         // Use method consistent with ecological indicators work
                         
                         fprintf(bm->logFile,"Time: %e %s nage_sample: %d nlen_sample: %d\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, nage_sample, nlen_sample);
+                        printf("Time: %e %s nage_sample: %d nlen_sample: %d\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, nage_sample, nlen_sample);
                         
                         if(nage_sample)
                             GenSample(bm, groupIndex, NageVec, f, r, s, it, nage_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp, bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata, bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata, &bm->RBCestimation.Iseedx);
@@ -923,7 +924,7 @@ void GetEnviroData(MSEBoxModel *bm, int groupIndex, int iyr) {
 //
 //*****************************************************************************
 void FindRawData(MSEBoxModel *bm, int itype, int iyr, int groupIndex, double ****tempcatch, double *****rawnumdata, double *****rawsizedata) {
-	int f, s, nc, r_id, nf, sn, rn, k, b, totnum;
+	int f, s, nc, r_id, nf, sn, rn, k, b, totnum, have_catch, have_discards;
 	int Nsexes = bm->K_num_sexes;
     int Ncohorts = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
     double step1, step2, new_mean_l, Wgt, li;
@@ -937,6 +938,12 @@ void FindRawData(MSEBoxModel *bm, int itype, int iyr, int groupIndex, double ***
             if (bm->boxes[b].type != BOUNDARY) {
                 // map the box to the assessment region
                 r_id = bm->regID[b];
+                have_catch = 0;
+                have_discards = 0;
+               
+                if( bm->CumDiscards[groupIndex][nf][b] > 0)
+                        have_discards = 1;
+                
                 for (s = 0; s < Nsexes; s++) {
                     for (nc = 0; nc < Ncohorts; nc++) {
                         sn = FunctGroupArray[groupIndex].structNTracers[nc];
@@ -946,62 +953,68 @@ void FindRawData(MSEBoxModel *bm, int itype, int iyr, int groupIndex, double ***
                             if ((bm->boxes[b].tr[k][sn] + bm->boxes[b].tr[k][rn]) > Wgt) {
                                 Wgt = bm->boxes[b].tr[k][sn] + bm->boxes[b].tr[k][rn];
                             }
+                            if( bm->CumCatch[groupIndex][nf][b][k] > 0 )
+                                have_catch = 1;
                         }
                         li = Ecology_Get_Size(bm, groupIndex, Wgt);
                     
                         // retained
-                        if (itype == retained_id) {
+                        if ((itype == retained_id) && have_catch) {
                             tempcatch[f][r_id][s][itype] += FunctGroupArray[groupIndex].SizeCaught[nc][nf][b];
                             
                             step1 = rawnumdata[f][r_id][s][nc][itype] * rawsizedata[f][r_id][s][nc][itype];
                             step2 = li * FunctGroupArray[groupIndex].SizeCaught[nc][nf][b];
-                            new_mean_l = (step1 + step2) / (rawnumdata[f][r_id][s][nc][itype] + FunctGroupArray[groupIndex].SizeCaught[nc][nf][b]);
+                            new_mean_l = (step1 + step2) / (rawnumdata[f][r_id][s][nc][itype] + FunctGroupArray[groupIndex].SizeCaught[nc][nf][b] + small_num);
                             
+                            fprintf(bm->logFile, "Time: %e %s-%d %s box%d region: %d, sex: %d retained sizecaught: %e step1: %e numdat: %e rawsize: %e step2: %e new_mean_l: %e li: %e Wgt: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, b, r_id, s, FunctGroupArray[groupIndex].SizeCaught[nc][nf][b], step1, rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype], step2,  new_mean_l , li, Wgt);
+                            printf("Time: %e %s-%d %s box%d region: %d, sex: %d retained sizecaught: %e step1: %e numdat: %e rawsize: %e step2: %e new_mean_l: %e li: %e Wgt: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, b, r_id, s, FunctGroupArray[groupIndex].SizeCaught[nc][nf][b], step1, rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype], step2,  new_mean_l , li, Wgt);
+
                             rawnumdata[f][r_id][s][nc][itype] += FunctGroupArray[groupIndex].SizeCaught[nc][nf][b];
                             rawsizedata[f][r_id][s][nc][itype] = new_mean_l;
                             totnum += FunctGroupArray[groupIndex].SizeCaught[nc][nf][b];
-                            
-                            fprintf(bm->logFile, "Time: %e %s-%d %s box%d retained sizecaught: %e",
-                                    bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, b, FunctGroupArray[groupIndex].SizeCaught[nc][nf][b]);
+                        
+                            fprintf(bm->logFile, "Time: %e %s-%d %s box%d retained sizecaught: %e numdat: %e rawsize: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, b, FunctGroupArray[groupIndex].SizeCaught[nc][nf][b], rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype]);
+                            printf("Time: %e %s-%d %s box%d retained sizecaught: %e numdat: %e rawsize: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, b, FunctGroupArray[groupIndex].SizeCaught[nc][nf][b], rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype]);
                            
                         }
 
                         // whole catch
-                        if (itype == whole_id) {
+                        if ((itype == whole_id) && (have_catch || have_discards)) {
                             tempcatch[f][r_id][s][itype] += FunctGroupArray[groupIndex].SizeCaught[nc][nf][b] + FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b];
 
                             step1 = rawnumdata[f][r_id][s][nc][itype] * rawsizedata[f][r_id][s][nc][itype];
                             step2 = li * (FunctGroupArray[groupIndex].SizeCaught[nc][nf][b] + FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b]);
-                            new_mean_l = (step1 + step2) / (rawnumdata[f][r_id][s][nc][itype] + FunctGroupArray[groupIndex].SizeCaught[nc][nf][b] + FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b]);
+                            new_mean_l = (step1 + step2) / (rawnumdata[f][r_id][s][nc][itype] + FunctGroupArray[groupIndex].SizeCaught[nc][nf][b] + FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b] + small_num);
                             
+                            fprintf(bm->logFile, "Time: %e %s-%d %s box%d region: %d, sex: %d whole sizecaught: %e sizedis: %e step1: %e numdat: %e rawsize: %e step2: %e new_mean_l: %e li: %e Wgt: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, b, r_id, s, FunctGroupArray[groupIndex].SizeCaught[nc][nf][b], FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b], step1, rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype], step2,  new_mean_l , li, Wgt);
+                            printf("Time: %e %s-%d %s box%d region: %d, sex: %d whole sizecaught: %e sizedis: %e step1: %e numdat: %e rawsize: %e step2: %e new_mean_l: %e li: %e Wgt: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, b, r_id, s, FunctGroupArray[groupIndex].SizeCaught[nc][nf][b], FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b], step1, rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype], step2,  new_mean_l , li, Wgt);
+
                             rawnumdata[f][r_id][s][nc][itype] += FunctGroupArray[groupIndex].SizeCaught[nc][nf][b] + FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b];
                             rawsizedata[f][r_id][s][nc][itype] = new_mean_l;
                             totnum += FunctGroupArray[groupIndex].SizeCaught[nc][nf][b] + FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b];
                             
-                            fprintf(bm->logFile, "Time: %e %s-%d %s box%d whole sizecaught: %e sizediscarded: %e",
-                                    bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, b, FunctGroupArray[groupIndex].SizeCaught[nc][nf][b],
-                                    FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b]);
-                            
+                            fprintf(bm->logFile, "Time: %e %s-%d %s box%d whole sizecaught: %e sizedisc: %e numdat: %e rawsize: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, b, FunctGroupArray[groupIndex].SizeCaught[nc][nf][b], FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b], rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype]);
+                            printf("Time: %e %s-%d %s box%d whole sizecaught: %e sizedisc: %e numdat: %e rawsize: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, b, FunctGroupArray[groupIndex].SizeCaught[nc][nf][b], FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b], rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype]);
+                           
                         }
 
                         // discarded
-                        if (itype == discarded_id) {
+                        if ((itype == discarded_id) && have_discards) {
                             tempcatch[f][r_id][s][itype] += FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b];
-                            
                             
                             step1 = rawnumdata[f][r_id][s][nc][itype] * rawsizedata[f][r_id][s][nc][itype];
                             step2 = li * FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b];
-                            new_mean_l = (step1 + step2) / (rawnumdata[f][r_id][s][nc][itype] + FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b]);
+                            new_mean_l = (step1 + step2) / (rawnumdata[f][r_id][s][nc][itype] + FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b] + small_num);
+ 
+                            fprintf(bm->logFile, "Time: %e %s-%d %s box%d region: %d, sex: %d discarded sizedis: %e step1: %e numdat: %e rawsize: %e step2: %e new_mean_l: %e li: %e Wgt: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, b, r_id, s, FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b], step1, rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype], step2,  new_mean_l , li, Wgt);
+                            printf("Time: %e %s-%d %s box%d region: %d, sex: %d discarded sizedis: %e step1: %e numdat: %e rawsize: %e step2: %e new_mean_l: %e li: %e Wgt: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, b, r_id, s, FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b], step1, rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype], step2,  new_mean_l , li, Wgt);
                             
                             rawnumdata[f][r_id][s][nc][itype] += FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b];
                             rawsizedata[f][r_id][s][nc][itype] = new_mean_l;
                             totnum += FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b];
                             
-                            fprintf(bm->logFile, "Time: %e %s-%d %s box%d discarded sizediscarded: %e",
-                                    bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name,
-                                    b, FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b]);
-                            
-                            
+                            fprintf(bm->logFile, "Time: %e %s-%d %s box%d discarded sizedisc: %e numdat: %e rawsize: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, b, FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b], rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype]);
+                            printf("Time: %e %s-%d %s box%d discarded sizedisc: %e numdat: %e rawsize: %e\n", bm->dayt, FunctGroupArray[groupIndex].groupCode, nc, FisheryArray[nf].name, b, FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b], rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype]);
                             
                         }
                     }
