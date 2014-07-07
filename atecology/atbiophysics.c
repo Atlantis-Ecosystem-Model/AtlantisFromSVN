@@ -454,7 +454,7 @@ void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox) {
 
 	if(O2_bottomH2O == 0) {
 		//quit("Oxygen is zero in bottom layer of box %d\n", pBox->n);
-        fprintf(llogfp,"Time %e box%d Oxygen is zero in bottom layer\n", bm->dayt, pBox->n);
+        fprintf(bm->logFile,"Time %e box%d Oxygen is zero in bottom layer\n", bm->dayt, pBox->n);
 		warn("Oxygen is zero in bottom layer of box %d\n", pBox->n);
         O2_bottomH2O = small_num;
     }
