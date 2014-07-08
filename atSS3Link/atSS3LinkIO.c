@@ -1,3 +1,8 @@
+/* Revisions:
+ * Beth Fulton - 8/7/2014
+ * Converted all MALE to FEMALE as not likely to have stored MALE data as single sex usually used in Atlantis and FEMALE = 0 be definition
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
@@ -924,11 +929,11 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 
 	if (Nsexes == 2) {
 		if (bm->RBCestimation.RBCspeciesParam[groupIndex][MG_offset_id] == 3) {
-			mval = log(fabs(bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort[0][MALE]) / fabs(bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort[0][FEMALE]));
+			mval = log(fabs(bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort[0][FEMALE]) / fabs(bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort[0][FEMALE]));
 			lo = -1.0;
 			hi = 1.0;
 		} else {
-			mval = fabs(bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort[0][MALE]);
+			mval = fabs(bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort[0][FEMALE]);
 			lo = mval / 2.0;
 			hi = mval * 2.0;
 		}
@@ -936,51 +941,51 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 		fprintf(fid, " %f %f %f %f 0 0.8 -3 0 0 0 0 0.5 0 0 # NatM_p_1_Male_GP_1\n", lo, hi, mval, mval);
 
 		if (bm->RBCestimation.RBCspeciesParam[groupIndex][MG_offset_id] == 3) {
-			lminm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[0][MALE]
-					* (1.0 - exp( -1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][MALE]
+			lminm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[0][FEMALE]
+					* (1.0 - exp( -1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][FEMALE]
                                     * (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L1_id]
-                                    - bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[0][MALE])));
+                                    - bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[0][FEMALE])));
 			lminm = log(lminm / lminf);
-			//lmin = log(MeanLenAge[0][MALE][Growthage_L1])/MeanLenAge[0][FEMALE][Growthage_L1]);
+			//lmin = log(MeanLenAge[0][FEMALE][Growthage_L1])/MeanLenAge[0][FEMALE][Growthage_L1]);
 			lo = -1.0;
 			hi = 1.0;
 		} else {
-			lminm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[0][MALE]
-					* (1.0 - exp( -1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][MALE]
+			lminm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[0][FEMALE]
+					* (1.0 - exp( -1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][FEMALE]
                                     * (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L1_id]
-                                    - bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[0][MALE])));
-			//lmin = MeanLenAge[0][MALE][Growthage_L1];
+                                    - bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[0][FEMALE])));
+			//lmin = MeanLenAge[0][FEMALE][Growthage_L1];
 			lo = lminm / 2.0;
 			hi = lminm * 2.0;
 		}
 		fprintf(fid, " %f %f %f %f 0 10 -3 0 0 0 0 0.5 0 0 # L_at_Amin_Male_GP_1\n", lo, hi, lminm, lminm);
 
 		if (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L2_id] < 999)
-			lmaxm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[0][MALE]
-					* (1.0 - exp(-1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][MALE]
+			lmaxm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[0][FEMALE]
+					* (1.0 - exp(-1.0 * bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][FEMALE]
                                     * (bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L2_id]
-                                    - bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[0][MALE])));
+                                    - bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0[0][FEMALE])));
 		else
-			lmaxm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[0][MALE];
+			lmaxm = bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf[0][FEMALE];
 
 		if (bm->RBCestimation.RBCspeciesParam[groupIndex][MG_offset_id] == 3) {
 			lmaxm = log(lmaxm / lmaxf);
-			//lmaxm = log(MeanLenAge[0][MALE][MaxAge][HistYrMin]/MeanLenAge[0][FEMALE][MaxAge][HistYrMin]);
+			//lmaxm = log(MeanLenAge[0][FEMALE][MaxAge][HistYrMin]/MeanLenAge[0][FEMALE][MaxAge][HistYrMin]);
 			lo = -1.0;
 			hi = 1.0;
 		} else {
-			//lmax = MeanLenAge[0][MALE][MaxAge][HistYrMin];
+			//lmax = MeanLenAge[0][FEMALE][MaxAge][HistYrMin];
 			lo = lmaxm / 2.0;
 			hi = lmaxm * 2.0;
 		}
 		fprintf(fid, " %f %f %f %f 0 10 -3 0 0 0 0 0.5 0 0 # L_at_Amax_Male_GP_1\n", lo, hi, lmaxm, lmaxm);
 
 		if (bm->RBCestimation.RBCspeciesParam[groupIndex][MG_offset_id] == 3) {
-			vbk = log(bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][MALE] / bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][FEMALE]);
+			vbk = log(bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][FEMALE] / bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][FEMALE]);
 			lo = -1.0;
 			hi = 1.0;
 		} else {
-			vbk = bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][MALE];
+			vbk = bm->RBCestimation.RBCspeciesArray[groupIndex].VBk[0][FEMALE];
 			lo = vbk / 2.0;
 			hi = vbk * 2.0;
 		}
@@ -1036,11 +1041,11 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 	fprintf(fid, " -3 3 0 0 0 10 -3 0 0 0 0 0.5 0 0 # Eggs/kg_slope_wt_Fem\n");
 
 	if (Nsexes > 1) {
-		fprintf(fid, " -3 3 %f %f  0 10 -3 0 0 0 0 0.5 0 0 # Wtlen_1_Fem\n", bm->RBCestimation.RBCspeciesArray[groupIndex].Wtlen_a[1][MALE],
-				bm->RBCestimation.RBCspeciesArray[groupIndex].Wtlen_a[1][MALE]);
+		fprintf(fid, " -3 3 %f %f  0 10 -3 0 0 0 0 0.5 0 0 # Wtlen_1_Fem\n", bm->RBCestimation.RBCspeciesArray[groupIndex].Wtlen_a[1][FEMALE],
+				bm->RBCestimation.RBCspeciesArray[groupIndex].Wtlen_a[1][FEMALE]);
 
-		fprintf(fid, " 0 6 %f %f  0 10 -3 0 0 0 0 0.5 0 0 # Wtlen_2_Fem\n", bm->RBCestimation.RBCspeciesArray[groupIndex].Wtlen_b[1][MALE],
-				bm->RBCestimation.RBCspeciesArray[groupIndex].Wtlen_b[1][MALE]);
+		fprintf(fid, " 0 6 %f %f  0 10 -3 0 0 0 0 0.5 0 0 # Wtlen_2_Fem\n", bm->RBCestimation.RBCspeciesArray[groupIndex].Wtlen_b[1][FEMALE],
+				bm->RBCestimation.RBCspeciesArray[groupIndex].Wtlen_b[1][FEMALE]);
 
 	}
 
