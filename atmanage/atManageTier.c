@@ -197,6 +197,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	if((bm->debug == debug_quota) && (bm->which_check == species)){
 		do_debug = 1;
 	}
+    do_debug = 1;
     
 
 	// Check to see if worth continuing
@@ -429,8 +430,8 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
             
             
             if (do_debug) {
-                fprintf(llogfp, "Time: %e, %s, year: %d TAC: %e tac_change: %e TAC_old: %e TACpost: %e  min_TACchange %e minCatch: %e MinCatch: %e lastHistCatch: %e\n",
-                        bm->dayt, FunctGroupArray[species].groupCode, year, TAC, tac_change, TAC_old, bm->RBCestimation.RBCspeciesParam[species][TACpost_id], bm->RBCestimation.min_TACchange, minCatch, FunctGroupArray[species].speciesParams[MinCatch_id], lastHistCatch);
+                fprintf(llogfp, "Time: %e, %s, year: %d TAC: %e tac_change: %e TAC_old: %e TACpost: %e  min_TACchange %e minCatch: %e MinCatch: %e lastHistCatch: %e inc_check: %e dec_check: %e prop_decTAC: %e min_TACchange: %e\n",
+                        bm->dayt, FunctGroupArray[species].groupCode, year, TAC, tac_change, TAC_old, bm->RBCestimation.RBCspeciesParam[species][TACpost_id], bm->RBCestimation.min_TACchange, minCatch, FunctGroupArray[species].speciesParams[MinCatch_id], lastHistCatch, inc_check, dec_check, bm->prop_decTAC, bm->RBCestimation.min_TACchange);
             }
             
 		}
@@ -1218,7 +1219,7 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
                 bm->dayt, FunctGroupArray[species].groupCode, NCA);
        }
         
-		if (NCA > 0){    // only do the minimisation if have data from this fleet
+		if (NCA >= 0){    // only do the minimisation if have data from this fleet
 			// call powell to estimate, S50 and S95
 
 			/* Sally deleted code snippet CA was here */
