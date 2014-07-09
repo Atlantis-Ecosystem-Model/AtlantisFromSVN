@@ -562,7 +562,7 @@ void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *cur
 			MinCyr = year-3;
 			MaxCyr = year;
 		}
-		else if (Tier3_time==2) {
+		else if (Tier3_time == 2) {
 			// CCsel_years/2.0 is subtracted because F is av over 5 most recent years CCs, want catch av to match
 			MinCyr = year - ((FunctGroupArray[species].numCohorts-1) - AgeSel50) - ceil(CCsel_years/2.0);
 			MaxCyr = year - ceil(CCsel_years/2.0);
@@ -596,6 +596,8 @@ void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *cur
     
 	nyears = MaxCyr - MinCyr + 1;
 	nyrs = (double)(nyears);
+    
+    if (MaxCyr == 1) MaxCyr = 2;  // Put here to trap case where start dat collection from run start so entry 0 is all zeroes so sets quote to zero as result, at least this way it will count the current years catch that first year
 
 // calculate average total catch (discard + retained) over last nyears years for each fleet, sum over fleets (for Tier 3 rule)
 	curcatch = 0.0;
