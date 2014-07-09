@@ -342,12 +342,12 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 							bm->totagepop[sp][n] += biomass;
 							bm->boxBiomass[ij][sp] += biomass;
 
-							/**/
+							/**
 							if(sp == bm->which_check){
 								fprintf(llogfp, "Time: %e, in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, biom = %e, area = %e, dz = %e, WC = %d\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][pid], bm->boxes[ij].area, bm->boxes[ij].dz[k], FunctGroupArray[sp].habitatCoeffs[WC]);
 							}
-							/**/
+							**/
 
 							if (isInitPops == TRUE) {
 								bm->initreg_prop[sp][nreg] += biomass;
@@ -439,7 +439,9 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 										}
 									}
 								}
-								//fprintf(llogfp, "SED %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass, bm->totbiom[sp]);
+                                
+                                //if(sp == bm->which_check)
+                                //    fprintf(llogfp, "SED %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass, bm->totbiom[sp]);
 							}
 							break;
 
@@ -463,6 +465,8 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 							pid = FunctGroupArray[sp].totNTracers[cohort];
 							/* Calculate the biomass of this group in this cell */
 							biomass = bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+                            
+                            
 
 							if(isDiagnostic == TRUE){
 								bm->diagnosticBiom[sp] += biomass;
@@ -480,8 +484,11 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 							}
 						}
 
-						//fprintf(llogfp, "EPI %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass, bm->totbiom[sp]);
-						break;
+                        //if(sp == bm->which_check)
+                        //    fprintf(llogfp, "EPI %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass, bm->totbiom[sp]);
+						
+
+                        break;
 
 					}
 				}

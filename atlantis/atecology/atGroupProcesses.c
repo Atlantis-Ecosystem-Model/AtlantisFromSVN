@@ -800,6 +800,11 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		realised_mum = FunctGroupArray[guild].mum[cohort];
 		if(bm->flag_benthos_sediment_link)
 			realised_mum *= area_hab;
+                
+        //if (guild == bm->which_check) {
+                fprintf(llogfp, "Time: %e box%d-%d %s has realised_mum: %e (%e) area_hab: %e flag_benthos_sediment_link: %d\n",
+                        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, realised_mum, FunctGroupArray[guild].mum[cohort], area_hab, bm->flag_benthos_sediment_link);
+        //}
 
 		Eat(bm, llogfp, (int) FunctGroupArray[guild].speciesParams[predcase_id], guild, cohort, eatBiomass, FunctGroupArray[guild].SP_C[cohort]
 				* hO_SP, realised_mum, FunctGroupArray[guild].speciesParams[KL_id],
@@ -1436,6 +1441,10 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 		realised_mum = FunctGroupArray[guild].mum[cohort];
 		if(bm->flag_benthos_sediment_link)
 			realised_mum *= area_hab;
+        
+        fprintf(llogfp, "Time: %e box%d-%d %s has realised_mum: %e (%e) area_hab: %e flag_benthos_sediment_link: %d\n",
+                bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, realised_mum, FunctGroupArray[guild].mum[cohort], area_hab, bm->flag_benthos_sediment_link);
+
 
 		/* All other feeding regimes */
 		Eat(bm, llogfp, predcase_sp, guild, cohort, eatBiomass, FunctGroupArray[guild].SP_C[cohort] * hO_SP * Crwd_Effect,
@@ -1544,8 +1553,8 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
  *
  */
 int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	int preyID, predcase_sp, sp, hab, prey, realised_mum, area_hab;
-	double biomass, eatBiomass, BB_scale, hO_SP, depth_scalar = 1.0, prey_avail = 0.0;
+	int preyID, predcase_sp, sp, hab, prey;
+	double biomass, eatBiomass, BB_scale, hO_SP, depth_scalar = 1.0, prey_avail = 0.0, area_hab, realised_mum;
 	int inv_feed_while_spawn = 1;
 	int inv_spawn_now = 0;
 	double inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
@@ -1603,6 +1612,9 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 		realised_mum = FunctGroupArray[guild].mum[cohort];
 		if(bm->flag_benthos_sediment_link)
 			realised_mum *= area_hab;
+        
+        fprintf(llogfp, "Time: %e box%d-%d %s has realised_mum: %e (%e) area_hab: %e flag_benthos_sediment_link: %d\n",
+                bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, realised_mum, FunctGroupArray[guild].mum[cohort], area_hab, bm->flag_benthos_sediment_link);
 
 		/* All other feeding regimes. The term (1. - BO / BOmax) is a crowding term to limit
 		 the total population size that benthic deposit feeders can grow to, as they are

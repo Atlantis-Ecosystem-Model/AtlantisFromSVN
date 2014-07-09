@@ -201,9 +201,11 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 						if ((bb < 0) || (kk < 0)) {
 							if(!bm->hd.exch[b][k][d])
 								continue;
-							else
-								quit("You have an exchange_amt of %e coming from cell box %d layer %d, destination entry %d, but you have destination box of %d and layer %d, which isn't valid\n",
-									bm->hd.exch[b][k][d], b, k, d, bb, kk);
+							else {
+                                //warn("You have an exchange_amt of %e coming from cell box %d layer %d, destination entry %d, but you have destination box of %d and layer %d, which isn't valid so not executing it\n", bm->hd.exch[b][k][d], b, k, d, bb, kk);
+                                quit("You have an exchange_amt of %e coming from cell box %d layer %d, destination entry %d, but you have destination box of %d and layer %d, which isn't valid\n", bm->hd.exch[b][k][d], b, k, d, bb, kk);
+                                continue;
+                            }
 
 						}
 

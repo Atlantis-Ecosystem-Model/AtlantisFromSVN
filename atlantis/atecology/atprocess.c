@@ -963,13 +963,13 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 
 
 //	if ((bm->which_check == guild) && (bm->current_box == bm->checkbox)) {
-	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
+    if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
 		fprintf(llogfp,
-				"Time: %e, Invert_Activities outcomes: sp_id = %s, SPgrazePB = %.20e, SPgrazeBB = %.20e, GrazeLive = %.20Le, mortality = %.20e, grazing = %.20e, growth = %.20e, releaseNH = %.20e, prodnDL = %.20e, prodnDR = %.20e\n",
+				"Time: %e, Invert_Activities outcomes: sp_id = %s, SPgrazePB = %.20e, SPgrazeBB = %.20e, GrazeLive = %.20Le, mortality = %.20e, grazing = %.20e, growth = %.20e, releaseNH = %.20e, prodnDL = %.20e, prodnDR = %.20e growth_scalar: %e\n",
 				bm->dayt, code, SPgrazePB, SPgrazeBB, FunctGroupArray[guild].GrazeLive[cohort],
 				FunctGroupArray[guild].mortality[cohort], FunctGroupArray[guild].grazing[cohort],
 				FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].releaseNH[cohort],
-				FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].prodnDR[cohort]);
+				FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].prodnDR[cohort], growth_scalar);
 	}
 
 
