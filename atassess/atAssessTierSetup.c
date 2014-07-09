@@ -869,6 +869,11 @@ void YPRlen(MSEBoxModel *bm, int species, double fval, double natM, double *spbp
 				for (a = 0; a < maxage + 1; a++){
 					yp += bm->RBCestimation.RBCspeciesArray[species].yield[a] * p_al[a][l];
 					ypl += bm->RBCestimation.RBCspeciesArray[species].yield[a] * p_al[a][l] * (bm->RBCestimation.RBCspeciesArray[species].LoLenBin[l] + (bm->RBCestimation.RBCspeciesParam[species][Lbin_id] / 2.0));
+                    
+                    fprintf(bm->logFile, "a: %d l: %d yp: %e yield: %e p_al: %e LoLen: %e Lbin: %e ypl: %e size: %e\n",
+                            a, l, yp, bm->RBCestimation.RBCspeciesArray[species].yield[a], p_al[a][l],
+                            bm->RBCestimation.RBCspeciesArray[species].LoLenBin[l], bm->RBCestimation.RBCspeciesParam[species][Lbin_id],
+                            ypl, (bm->RBCestimation.RBCspeciesArray[species].LoLenBin[l] + (bm->RBCestimation.RBCspeciesParam[species][Lbin_id] / 2.0)));
 				}
 			}
 		}
