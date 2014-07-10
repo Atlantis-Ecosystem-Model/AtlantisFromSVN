@@ -225,6 +225,15 @@ void initPhysics(MSEBoxModel *bm) {
 
 	/* Set decay routine */
 	decay = decay_exact;
+    
+    /* SGet atmospheric concentrations */
+	readkeyprm_d(pfp, "atmospheric_NH", &bm->atmospheric_NH);
+	readkeyprm_d(pfp, "atmospheric_NO", &bm->atmospheric_NO);
+	readkeyprm_d(pfp, "atmospheric_F", &bm->atmospheric_F);
+	readkeyprm_d(pfp, "atmospheric_O2", &bm->atmospheric_O2);
+	readkeyprm_d(pfp, "atmospheric_CO2", &bm->atmospheric_CO2);
+	readkeyprm_d(pfp, "atmospheric_P", &bm->atmospheric_P);
+	readkeyprm_d(pfp, "atmospheric_Si", &bm->atmospheric_Si);
 
 	/* Set vertical diffusion weights */
 	readkeyprm_d(pfp, "vdiffwt_wc", &bm->a_wc);
@@ -701,3 +710,203 @@ void Eddy_Strength_Update(MSEBoxModel *bm) {
 	}
 	return;
 }
+
+
+/*********************************************************************//**
+Routines to spit out value of specific group (or DIN if 
+which_check == bm->K_num_tot_sp) to help track conservation of mass
+ *
+void ConservationMatterCheck(MSEBoxModel *bm, int spotid) {
+	int ij, n, k, sn, rn, den, pid;
+    double biomass = 0.0, NH3biom = 0.0, NO3biom = 0.0, DONbiom = 0.0;
+    
+    // Set the thing to check
+    int sp = bm->which_check;
+    
+    if (!bm->masscheck)
+        return;
+    
+    
+    // Get toal value for the variable
+    
+	for (ij = 0; ij < bm->nbox; ij++) {
+        
+        // Water column contributions
+        for (k = 0; k < bm->boxes[ij].nz; k++) {
+            if (sp < bm->K_num_tot_sp){
+                if(FunctGroupArray[sp].speciesParams[flag_id]){
+                    for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+                        switch (FunctGroupArray[sp].groupAgeType) {
+                            case AGE_STRUCTURED:
+                                sn = FunctGroupArray[sp].structNTracers[n];
+                                rn = FunctGroupArray[sp].resNTracers[n];
+                                den = FunctGroupArray[sp].NumsTracers[n];
+                                biomass += (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
+                                break;
+                            case BIOMASS:				// Intentional follow through
+                            case AGE_STRUCTURED_BIOMASS:
+                                pid = FunctGroupArray[sp].totNTracers[n];
+                                biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+                                break;
+                        }
+                    }
+                }
+            } else {
+                pid = NH3_i;
+                NH3biom += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                pid = NO3_i;
+                NH3biom += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                pid = DON_i;
+                NH3biom += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+            }
+        }
+        
+        // Sediment contributions
+        if (bm->boxes[ij].botz >= bm->maxwcbotz) {
+            for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
+                if (sp < bm->K_num_tot_sp){
+                    if(FunctGroupArray[sp].speciesParams[flag_id]){
+                        for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+                            switch (FunctGroupArray[sp].groupAgeType) {
+                                case AGE_STRUCTURED:        // Nothng to do as yet
+                                    break;
+                                case BIOMASS:				// Intentional follow through
+                                case AGE_STRUCTURED_BIOMASS:
+ 									pid = FunctGroupArray[sp].totNTracers[n];
+									biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                                    break;
+                            }
+                        }
+                    }
+                } else {
+                    pid = NH3_i;
+                    NH3biom += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    pid = NO3_i;
+                    NO3biom += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    pid = DON_i;
+                    DONbiom += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                }
+            }
+        }
+        
+        // Epibenthic contributions
+        if ((sp < bm->K_num_tot_sp) && (FunctGroupArray[sp].habitatType == EPIFAUNA) && (FunctGroupArray[sp].speciesParams[flag_id])){
+            for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+                switch (FunctGroupArray[sp].groupAgeType) {
+                    case AGE_STRUCTURED:        // Nothng to do as yet
+                        break;
+                    case BIOMASS:				// Intentional follow through
+                    case AGE_STRUCTURED_BIOMASS:
+                        pid = FunctGroupArray[sp].totNTracers[n];
+                        // Calculate the biomass of this group in this cell
+                        biomass = bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+                        break;
+                }
+            }
+            
+        }
+        
+    }
+    
+    // Output results
+    fprintf(bm->logFile, "Time: %e spot %d has biomass: %f (and if relevant NH3biom: %f NO3biom: %f DONbiom: %f\n",
+            bm->dayt, spotid, biomass, NH3biom, NO3biom, DONbiom);
+    
+	return;
+}
+
+void NewMatterCheck(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, int spotid) {
+	int ij, n, k, sn, rn, den, pid;
+    double biomass = 0.0, NH3biom = 0.0, NO3biom = 0.0, DONbiom = 0.0;
+    
+    // Set the thing to check
+    int sp = bm->which_check;
+    
+    if (!bm->masscheck)
+        return;
+    
+    // Get toal value for the variable
+    
+	for (ij = 0; ij < bm->nbox; ij++) {
+        
+        // Water column contributions
+        for (k = 0; k < bm->boxes[ij].nz; k++) {
+            if (sp < bm->K_num_tot_sp){
+                if(FunctGroupArray[sp].speciesParams[flag_id]){
+                    for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+                        switch (FunctGroupArray[sp].groupAgeType) {
+                            case AGE_STRUCTURED:
+                                sn = FunctGroupArray[sp].structNTracers[n];
+                                rn = FunctGroupArray[sp].resNTracers[n];
+                                den = FunctGroupArray[sp].NumsTracers[n];
+                                biomass += (newwctr[ij][k][sn] + newwctr[ij][k][rn]) * newwctr[ij][k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
+                                break;
+                            case BIOMASS:				// Intentional follow through
+                            case AGE_STRUCTURED_BIOMASS:
+                                pid = FunctGroupArray[sp].totNTracers[n];
+                                biomass += newwctr[ij][k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+                                break;
+                        }
+                    }
+                }
+            } else {
+                pid = NH3_i;
+                NH3biom += newwctr[ij][k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                biomass += newwctr[ij][k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                pid = NO3_i;
+                NH3biom += newwctr[ij][k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                biomass += newwctr[ij][k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                pid = DON_i;
+                NH3biom += newwctr[ij][k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                biomass += newwctr[ij][k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+            }
+        }
+        
+        // Sediment contributions
+        if (bm->boxes[ij].botz >= bm->maxwcbotz) {
+            for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
+                if (sp < bm->K_num_tot_sp){
+                    if(FunctGroupArray[sp].speciesParams[flag_id]){
+                        for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+                            switch (FunctGroupArray[sp].groupAgeType) {
+                                case AGE_STRUCTURED:        // Nothng to do as yet
+                                    break;
+                                case BIOMASS:				// Intentional follow through
+                                case AGE_STRUCTURED_BIOMASS:
+ 									pid = FunctGroupArray[sp].totNTracers[n];
+									biomass += newsedtr[ij][k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                                    break;
+                            }
+                        }
+                    }
+                } else {
+                    pid = NH3_i;
+                    NH3biom += newsedtr[ij][k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    biomass += newsedtr[ij][k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    pid = NO3_i;
+                    NO3biom += newsedtr[ij][k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    biomass += newsedtr[ij][k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    pid = DON_i;
+                    DONbiom += newsedtr[ij][k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    biomass += newsedtr[ij][k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                }
+            }
+        }
+        
+        // Epibenthic contributions
+        
+    }
+    
+    // Output results
+    fprintf(bm->logFile, "Time: %e spot %d has newtr biomass: %f (and if relevant NH3biom: %f NO3biom: %f DONbiom: %f\n",
+            bm->dayt, spotid, biomass, NH3biom, NO3biom, DONbiom);
+    
+	return;
+}
+*/

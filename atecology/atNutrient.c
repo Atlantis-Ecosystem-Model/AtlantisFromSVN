@@ -305,6 +305,7 @@ void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, BoxLa
 void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
 
 	double gain, loss;
+    double dzz, numsec = 86400.0;
 
 	switch (habitatType) {
 	case WC:
@@ -370,6 +371,16 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 
 		break;
 	}
+    
+    /** Get NH3 values from atmosphare on the surface cell **/
+    if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
+        dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
+        if (dzz != 0.0) {
+            boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_NH / dzz) / numsec;
+            boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_NH / dzz) / numsec;
+        }
+    }
+
 
 }
 
@@ -462,6 +473,8 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
  */
 void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
 
+    double dzz, numsec = 86400.0;
+    
 	switch (habitatType) {
 	case WC:
 
@@ -487,6 +500,16 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int i
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->NutsLost[sed_id][NO_id];
 		break;
 	}
+    
+    /** Get NO3 values from atmosphare on the surface cell **/
+    if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
+        dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
+        if (dzz != 0.0) {
+            boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_NO / dzz) / numsec;
+            boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_NO / dzz) / numsec;
+        }
+    }
+
 }
 /**
  *  \brief The Micronutrient tracer flux calculation function.
@@ -497,6 +520,7 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int i
 void Micronutrient_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
 
 	double gain = 0.0;
+    double dzz, numsec = 86400.0;
 
 	if (bm->flagmicro) {
 		switch (habitatType) {
@@ -544,6 +568,16 @@ void Micronutrient_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType,
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][gain_id] = 0.0;
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = 0.0;
 	}
+    
+    /** Get atmosphare input on the surface cell **/
+    if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
+        dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
+        if (dzz != 0.0) {
+            boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_F / dzz) / numsec;
+            boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_F / dzz) / numsec;
+        }
+    }
+
 
 }
 /**
@@ -583,6 +617,8 @@ void DON_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index
  *
  */
 void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
+    
+    double dzz, temp_sq, added_o2, numsec = 86400.0;
 
 	switch (habitatType) {
 	case WC:
@@ -610,6 +646,21 @@ void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 		break;
 	}
 
+    /** Get O2 values from atmosphare on the surface cell. This uses a relationship for temperature dependent air-sea O2 flux
+     calculated off Figure 1 in Gruber et al Global Biogeochemical Cycles paper "Air-sea flux of oxygen estimated from bulk data:
+     Implications for the marine and atmospheric oxygen cycles" **/
+    if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
+        dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
+        temp_sq = H2Otemp * H2Otemp;
+        added_o2 = bm->atmospheric_O2 - 0.0008 * temp_sq * temp_sq + 0.0594 * temp_sq * H2Otemp - 1.1908 * temp_sq + 0.613 * H2Otemp;
+        if (dzz != 0.0) {
+            boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (added_o2 / dzz) / numsec;
+            boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (added_o2 / dzz) / numsec;
+        }
+    }
+    
+    //fprintf(bm->logFile, "Time: %e Added %e o2 to box%d-%d\n", bm->dayt, added_o2, bm->current_box, bm->current_layer);
+
 }
 /**
  *  \brief The Dissolved Silica tracer flux calculation function.
@@ -618,6 +669,7 @@ void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
 
 	double DSi;
+    double dzz, numsec = 86400.0;
 
 	switch (habitatType) {
 	case WC:
@@ -636,6 +688,16 @@ void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 
 		break;
 	}
+    
+    /** Get Si values from atmosphare on the surface cell **/
+    if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
+        dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
+        if (dzz != 0.0) {
+            boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_Si / dzz) / numsec;
+            boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_Si / dzz) / numsec;
+        }
+    }
+
 }
 
 /**
@@ -646,6 +708,7 @@ void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 void Carbon_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
 
 	double C_flux;
+    double dzz, numsec = 86400.0;
 
 	switch (habitatType) {
 	case WC:
@@ -672,6 +735,16 @@ void Carbon_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 		boxLayerInfo->localSEDFlux[C_i] += boxLayerInfo->NutsProd[sed_id][C_id];
 		break;
 	}
+    
+    /** Get CO2 values from atmosphare on the surface cell **/
+    if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
+        dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
+        if (dzz != 0.0) {
+            boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_CO2 / dzz) / numsec;
+            boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_CO2 / dzz) / numsec;
+        }
+    }
+
 
 }
 
@@ -733,6 +806,7 @@ void Carbon_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 void Phosphorus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
 
 	double PCM_flux;
+    double dzz, numsec = 86400.0;
 
 	if(bm->track_atomic_ratio == TRUE){
 		switch (habitatType) {
@@ -765,6 +839,16 @@ void Phosphorus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, in
 				break;
 		}
 	}
+    
+    /** Get P values from atmosphare on the surface cell **/
+    if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
+        dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
+        if (dzz != 0.0) {
+            boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_P / dzz) / numsec;
+            boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_P / dzz) / numsec;
+        }
+    }
+    
 }
 
 /*

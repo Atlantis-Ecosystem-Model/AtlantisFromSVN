@@ -540,9 +540,8 @@ double Get_Positional_Availability(MSEBoxModel *bm, int sp, int nf, int do_debug
 }
 
 double Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int nf, double q, int do_debug, FILE *llogfp) {
-	double scaler, p_fished;
+	double scaler, p_fished, k_patchcover, pop_prop;
 	int flagsphabitat;
-	double k_patchcover, pop_prop;
 
 	/* Availability - take account of area fished */
 	flagsphabitat = (int) (bm->SP_FISHERYprms[sp][nf][flaghabitat_id]);
@@ -568,6 +567,25 @@ double Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int nf, doub
 		pop_prop = p_fished * exp(-k_patchcover * log(1.0 + q * k_pattern) / (k_pattern + small_num)) + 1.0 - p_fished;
 		scaler = (1.0 - min(1.0, pow(pop_prop, k_patches)));
 		break;
+    case ep_habitat_pressure: /* Use Ellis and Pantus (2001, 2014) version of two stage model to determine proportion of population
+      fished (as assuming habitat and fishing can be patchy) where
+                                   
+      prop_removed = 1 - (EP_lambda)^k_patches
+                                   
+      with
+      EP_lambda = EP_d      if EP_beta = 0.0
+      EP_lambda = log(1 + EP_beta * EP_d) / EP_beta    if EP_beta != 0
+    
+      and EP_d = q
+                                   
+      p_fished = Probability that trawl point is within the population's area
+      k_patchcover = level of cover in the patch vs area fished
+      k_patches = total number of patches per box. Currently assumed to = 2 (fished and not fished)
+      */
+      k_patchcover = min(1.0, (k_cover[nf][bm->current_box] / (p_fished + small_num)));
+      if (k_pattern == 0) pop_prop = q * k_patchcover;
+      else pop_prop = log(1.0 + q * k_patchcover * k_pattern) / k_pattern;
+      scaler = (1.0 - min(1.0, pow(pop_prop, k_patches)));
 	default:
 		quit("No such habitat patchiness algorithm defined (%d) - value must be between 0 and 1 currently\n", flagsphabitat);
 		break;

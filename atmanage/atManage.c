@@ -2396,8 +2396,9 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                                         //bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id]
                                         
                                         // Have array that is ShotData[nf][ns][ij][shot][sp] with max_num_shot = fishablelength / shotlength
-                                        // random draw as to number of shots in the day and then possion to distrib catch over them
-                                        // length of shot = min_prop * length up to (catch_vol / max_vol) * shotlength 
+                                        // random draw as to number of shots in the day and then negative bionomial to distrib catch over them
+                                        // length of shot = min_prop * length up to (catch_vol / max_vol) * shotlength
+                                        // bring in vessel effectiveness to capture differential skill and reflect that in CPUE
                                     }
                                 }
                             } else {

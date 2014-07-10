@@ -333,6 +333,8 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
         bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops = Util_Alloc_Init_1D_Double(Nages + 1, 0.0);  // Plus group for .... ???
         bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp = Util_Alloc_Init_1D_Double(Nages + 1, 0.0);
         
+        fprintf(bm->logFile, "Creating propvec with dim vecsize: %d, 3\n", vecsize);
+        
         bm->RBCestimation.RBCspeciesArray[groupIndex].propvec = Util_Alloc_Init_2D_Double(vecsize, 3, 0.0);   // One entry for each data type and then another dimension to cover whether age or length being done
         bm->RBCestimation.RBCspeciesArray[groupIndex].newvec = Util_Alloc_Init_3D_Double(vecsize, 2, 3, 0.0);
         
@@ -1259,6 +1261,8 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 		for (n = 0; n < bm->K_num_size; n++) {
 			bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[n] = FunctGroupArray[groupIndex].speciesParams[allometic_bin_start_id]
 					+ FunctGroupArray[groupIndex].speciesParams[allometic_bin_size_id] * n;
+            
+            fprintf(bm->logFile, "n: %d, LoLenBin: %e bin_start: %e bin_size: %e\n", n, bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[n], FunctGroupArray[groupIndex].speciesParams[allometic_bin_start_id], FunctGroupArray[groupIndex].speciesParams[allometic_bin_size_id]);
 		}
 
 		// Find original TAC and number of active fisheries for the species

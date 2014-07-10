@@ -648,7 +648,10 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops, Nlen, 0.0);
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops, Nages+1, 0.0);
     
+    printf("Reinit propvec with dim 3 vecsize: %d\n", vecsize);
+    
     Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propvec, 3, vecsize, 0.0);   // One entry for each data type and then another dimension to cover whether age or length being done
+    
     Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].newvec, 3, 2, vecsize, 0.0);
     
    // Get the actual value - aggregate over boxes but record the number of

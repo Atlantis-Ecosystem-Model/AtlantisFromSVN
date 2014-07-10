@@ -593,6 +593,9 @@ void readFisheryHabitat(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	k_pattern = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, no_checking, "k_pattern");
 	k_patches = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, no_checking, "k_patches");
 	Util_XML_Read_Fishery_Param_Double(bm, fileName, childGroupingNode, "BoxHabitatProportion", no_checking, k_cover, bm->nbox);
+    
+    if(k_pattern <= -1.0)
+        quit("k_pattern must be > -1.0\n");
 }
 
 /*
