@@ -882,6 +882,11 @@ void YPRlen(MSEBoxModel *bm, int species, double fval, double natM, double *spbp
 			if (len[a] >= bm->RBCestimation.RBCspeciesParam[species][Tier5_length_id]){
 				yp += bm->RBCestimation.RBCspeciesArray[species].yield[a];
 				ypl += bm->RBCestimation.RBCspeciesArray[species].yield[a] * len[a];
+                
+                
+                fprintf(bm->logFile, "a: %d Tier5_length: %e yp: %e ypl: %e len: %e\n",
+                        a, bm->RBCestimation.RBCspeciesParam[species][Tier5_length_id], yp, ypl, len[a]);
+                
 			}
 		}
 	}
