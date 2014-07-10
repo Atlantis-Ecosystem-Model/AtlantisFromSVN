@@ -345,9 +345,8 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 							}
 
 							/**
-							 if(!strcmp(bm->tinfo[n].name, "NH3"))
-							 printf("transport: %s was %.10g, now %.10g at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
-							 bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
+							 if((b == bm->checkbox) && ((!strcmp(bm->tinfo[n].name, "NH3")) || (!strcmp(bm->tinfo[n].name, "NO3"))))
+                                 fprintf(bm->logFile, "Time: %e box%d-%d transport: %s was %.10g, now %.10g at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n", bm->dayt, b, k, bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
 							 **/
 						} else{
 							newwat = newwc[b][k][n];

@@ -1195,7 +1195,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	if (bm->ecotest > 1) {
 
 		wcFlux1 = boxLayerInfo->localWCFlux[NH3_i] + boxLayerInfo->localWCFlux[NO3_i] + boxLayerInfo->localWCFlux[DON_i];
-
+        
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE){
 				if (FunctGroupArray[guild].habitatCoeffs[WC] > 0) {
@@ -1883,7 +1883,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 		smFlux += (boxLayerInfo->localSEDFlux[NO3_i] * sporosity);
 		smFlux += (boxLayerInfo->localSEDFlux[DON_i] * sporosity);
 		smFlux += (boxLayerInfo->localSEDFlux[Denitrification_i]);
-
+        
 		if (fabs(smFlux) > Flux_tol) {
 
 			/* Figure out the culprit */
@@ -2793,7 +2793,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 		smFlux1 = (boxLayerInfo->localSEDFlux[NH3_i] + boxLayerInfo->localSEDFlux[NO3_i] + boxLayerInfo->localSEDFlux[DON_i]) * sporosity
 				+ boxLayerInfo->localSEDFlux[Denitrification_i];
-
+        
 		epiFlux1 = 0.0;
 		wcFlux2 = 0.0;
 		wcFlux3 = 0.0;

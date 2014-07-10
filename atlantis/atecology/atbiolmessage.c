@@ -384,6 +384,12 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 			} else {
 				bm->reg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 			}
+            
+            /*
+            if (nid == bm->DIN_id)
+                fprintf(llogfp, "Time: %e box%d-%d totbiom_DIN: %e NH3: %e dz: %e area: %e\n", bm->dayt, ij, k, bm->totbiom[nid], bm->boxes[ij].tr[k][pid], bm->boxes[ij].dz[k], bm->boxes[ij].area);
+             */
+
 		}
 
 		pid = NO3_i;
@@ -398,6 +404,12 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 			} else {
 				bm->reg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 			}
+            
+            /*
+            if (nid == bm->DIN_id)
+                fprintf(llogfp, "Time: %e box%d-%d totbiom_DIN: %e NO3: %e dz: %e area: %e\n", bm->dayt, ij, k, bm->totbiom[nid], bm->boxes[ij].tr[k][pid], bm->boxes[ij].dz[k], bm->boxes[ij].area);
+             */
+            
 		}
 
 	}
@@ -635,6 +647,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 
 				for (ij = 0; ij < bm->K_num_max_cohort; ij++)
 					bm->totagepop[sp][ij] = 0.0;
+                
 			}
 		}
 

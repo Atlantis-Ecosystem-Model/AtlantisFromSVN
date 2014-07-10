@@ -2973,7 +2973,14 @@ typedef struct {
 	double *hx; /* X-coordinates of boxes diffusing */
     int *hdone; /* Whether a box already handled in diffusion calculations */
 
-
+    double atmospheric_NH;  /* Ambient atmospheric concentration of NH3 */
+    double atmospheric_NO;  /* Ambient atmospheric concentration of NO3 */
+	double atmospheric_F;   /* Ambient atmospheric concentration of micronutrient - dust as source */
+	double atmospheric_O2;  /* Ambient atmospheric concentration of O2 */
+	double atmospheric_CO2;  /* Ambient atmospheric concentration of CO2 */
+	double atmospheric_P;   /* Ambient atmospheric concentration of P - dust as at least one source */
+	double atmospheric_Si;   /* Ambient atmospheric concentration of silica - dust as source */
+    
 	double a_wc; /* Water column diffusion scheme */
 	double a_sed; /* Sediment diffusion scheme */
 	double wc_kz; /* Water column mixing cfft PILOT MODEL */
@@ -3097,6 +3104,7 @@ typedef struct {
 	int checkNH; /**< Flag indicating want diagnostic output for NH */
 	int checkDL; /**< Flag indicating want diagnostic output for DL */
 	int checkDR; /**< Flag indicating want diagnostic output for DR */
+    int masscheck; /**< Flag indicating want mass check for the species identified by which_check */
 	int checkbox; /**< Current box of interest for printout */
 	int checkbiom; /**< Flag indicating whether want diagnostic biomass output */
 	double checkstart; /**< Start writing output as of this day */
@@ -4161,6 +4169,9 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
 void sedprops(MSEBoxModel *bm);
 void transfer_sed(SedModel *sm, int src_k, int dst_k, double a);
 void vertgeom(MSEBoxModel *bm, FILE *llogfp);
+
+//void ConservationMatterCheck(MSEBoxModel *bm, int spotid);
+//void NewMatterCheck(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, int spotid);
 
 /* Warning and testing prototypes */
 void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg);
