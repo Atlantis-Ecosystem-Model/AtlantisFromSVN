@@ -761,7 +761,15 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 			}
 
 			FunctGroupArray[sp].speciesParams[FrefA_id] = FrefAi[sp];
+            
+    /* Also check to see if shot-by-shot CPUE is needed */
+			for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
+                if (bm->SP_FISHERYprms[sp][fishery_id][q_id] && bm->SP_FISHERYprms[sp][fishery_id][flagPerShotCPUE_id]) {
+                    bm->FISHERYprms[fishery_id][flagneed_shots_id] = 1;
+                }
+            }
 		}
+
 	}
 
 	/* Check to see which (if any) stock based management routines are in play */

@@ -914,6 +914,9 @@ void Economic_Free(MSEBoxModel *bm) {
 
 	dfFree(bm->tsGDP->ts.df);
 	free(bm->tsGDP);
+    
+    free1d(bm->prop_hold);
+    
 	return;
 }
 
@@ -949,6 +952,7 @@ void Pre_Load_Array_Alloc(MSEBoxModel *bm) {
     
     bm->EffortReScale = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
     bm->CatchReScale = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+    
 }
 
 /**
@@ -994,6 +998,10 @@ void Post_Load_Array_Alloc(MSEBoxModel *bm) {
 	tot_cumcatch = Util_Alloc_Init_2D_Double(bm->K_num_reg, bm->K_num_tot_sp, 0.0);
 	totland = Util_Alloc_Init_2D_Double(bm->K_num_reg, bm->K_num_tot_sp, 0.0);
 	tot_marg_rent = Util_Alloc_Init_2D_Double(bm->K_max_num_subfleet, bm->K_num_fisheries, 0.0);
+    
+    // For CPUE gen purproses
+    bm->prop_hold = Util_Alloc_Init_1D_Double(bm->K_max_num_subfleet, 0.0);
+
 }
 
 void Init_Econ_Indicator_Names(MSEBoxModel *bm) {

@@ -2375,43 +2375,150 @@ int Manage_Get_Max_Species_Fishery_Param(MSEBoxModel *bm, int paramIndex) {
 }
 
 
-/**
- *  \brief generate and store shot-by-shot cpue 
+/***************************************************************************************************************************************************************************
+ *  \brief generate and store shot-by-shot cpue - this assumes units of effort are in days fished
  *
  */
 void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
-    int sp, nf, ij, k, ns;
+    /*
+    int sp, nf, ij, k, ns, nshot, this_shot, nc;
+    double tot_nboat, tot_hold, shotcount, step1, max_prob;
+    double hr_per_dt = (bm->dt / 86400) * 24.0;  // So converting dt in to per day rate and then multiple by 24 to see number of hours.
+    int num_shorts_per_day = (int)(ceil(24 / bm->K_min_shotlength));
+    int max_poss_shots = bm->K_max_num_subfleet * bm->K_max_num_boats * num_shots_per_day;
+    int gun_status;
     
- 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isFished == TRUE) {
-			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-                if (bm->SP_FISHERYprms[sp][nf][q_id] && bm->SP_FISHERYprms[sp][nf][flagPerShotCPUE_id]) {
-                    // Only continue of can actually catch the species
+ 	//for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+	//	if (FunctGroupArray[sp].isFished == TRUE) {
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+        if(bm->FISHERYprms[nf][flagneed_shots_id]) {
+            //Only continue of can actually need to
+            if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
+                * Find probability (based on realtive hold capacity per subfleet) that catch is in hold of boat in subfleet ns
+                    Also find min and max number of potential shots per day possible given number of boats, fishable time and
+                    minimum down time
+                *
+                Util_Init_3D_Double(bm->alloced_catch, bm->K_num_tot_sp, bm->nbox, bm->wcnz, 0.0);
+                tot_nboat = 0.0;
+                tot_hold = 0.0;
+                min_shots = 0.0;
+                max_shots = 0.0;
+                Util_Init_1D_Double(bm->prop_hold, bm->K_max_num_subfleet, 0.0);
+                for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+                    tot_nboat += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+                    bm->prop_hold[ns] += bm->SUBFLEET_ECONprms[nf][ns][hold_capacity_id] * bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+                    tot_hold += bm->SUBFLEET_ECONprms[nf][ns][hold_capacity_id];
+                    min_shots += bm->SUBFLEET_ECONprms[nf][ns][nboat_id] * bm->SUBFLEET_ECONprms[nf][ns][down_time_id] * bm->SUBFLEET_ECONprms[nf][ns][FishableLength_id] ;  // So a minimum of one shot each for active vessels
+                    max_shots += bm->SUBFLEET_ECONprms[nf][ns][nboat_id] * bm->SUBFLEET_ECONprms[nf][ns][down_time_id] * bm->SUBFLEET_ECONprms[nf][ns][FishableLength_id] * (hr_per_dt / (bm->SUBFLEET_ECONprms[nf][ns][ShotLength_id] + small_num));
+                }
+                if (min_shots > max_shots)
+                    max_shots = min_shots;
+                for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+                    bm->prop_hold[ns] /= (tot_hold + small_num);
+                }
+                            
+                // Find number of shots to take
+                shotcount = ceil(max_shots - min_shots);
+                if(shotcount)
+                    step1 = drandom(0.0, shotcount);
+                step1 += min_shots;
+                nshot = (int)ceil(step1);
+                
+                // Find the locaiton of the shots
+                tot_effort = 0.0;
+                Util_Init_1D_Double(bm->prop_effort, bm->nbox, 0.0);
+                Util_Init_1D_Int(bm->shot_loc, max_poss_shots, 0.0);
+                for (ij = 0; ij < bm->nbox; ij++) {
+                    bm->prop_effort[ij] += bm->Effort_hdistrib[ij][fishery_id][today_effort];
+                    tot_effort += bm->Effort_hdistrib[ij][fishery_id][today_effort];
+                }
+                for (ij = 0; ij < bm->nbox; ij++) {
+                    bm->prop_effort[ij] /= (tot_effort + small_num);
+                }
+                
+                this_shot = 0;
+                max_prob = 1.0;
+                while (this_shot < nshot) {  // Assume selection with replacement for now
+                    step1 = drandom(0.0, max_prob);
+                    sum_prob = 0.0;
                     for (ij = 0; ij < bm->nbox; ij++) {
-                        for (k = 0; k < bm->boxes[ij].nz; k++) {
-                            if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
-                                for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
-                                    if (bm->SUBFLEET_ECONprms[nf][ns][nboat_id]) {
-                                        //bm->Catch[ij][sp][nf][k];
-                                        //bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id]
-                                        
-                                        // Have array that is ShotData[nf][ns][ij][shot][sp] with max_num_shot = fishablelength / shotlength
-                                        // random draw as to number of shots in the day and then negative bionomial to distrib catch over them
-                                        // length of shot = min_prop * length up to (catch_vol / max_vol) * shotlength
-                                        // bring in vessel effectiveness to capture differential skill and reflect that in CPUE
-                                    }
-                                }
-                            } else {
-                                quit("Asked for CPUE per shot to be generated for %s caught by %s, but this is only possible for fisheries with effortmodel setting of %d. Reset effortfleet or add code\n",
-                                     FisheryArray[nf].name, FunctGroupArray[sp].groupCode);
-                            }
+                        sum_prob += bm->prop_effort[ij];
+                        if (step 1 < sum_prob) {
+                            bm->shot_loc[this_shot] = ij;
+                            break;
                         }
                     }
+                    this_shot++;
                 }
+                
+                // Calculate the contents of each shot - assumes "good" and "poor" fisherman - for now base it on flexweight
+                this_shot = 0;
+                while (this_shot < nshot) {
+                    ij = bm->shot_loc[this_shot];  // location of the shot
+                    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                        if ((FunctGroupArray[sp].isFished == FALSE) || (bm->SP_FISHERYprms[sp][nf][q_id] == FALSE))
+                            continue;  // As not taken by this fishery
+                        
+                        this_catch = 0;  // Get total catch (in kg) for the species in this box
+                        for (k = 0; k < bm->boxes[ij].nz; k++) {
+                            catch_left = (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg) - bm->alloced_catch[sp][ij][k];
+                            if (catch_left < 0.0) catch_left = 0.0;
+                            this_catch += catch_left;
+                        }
+                        
+                        // Find whether a gun skipper or a mediocre one - use flexweight with threshold at 0.2 >= this = gun less than = poor
+                        catch_contrib = 0.0;
+                        tot_catch_contrib = 0.0;
+                        for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+                            * If no boats in the subfleet currently skip ahead *
+                            if (!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]) {
+                                continue;
+                            }
+                            tot_catch_contrib += bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id];
+                            if (bm->SUBFLEET_ECONprms[nf][ns][flexweight_id] < bm->gun_flexthresh)
+                                catch_contrib += bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id];
+                        }
+                        catch_contrib /= tot_catch_contrib;
+                        step1 = drandom(0.0, 1.0);
+                        if (step1 < catch_contrib)  // Drawn someone who is not a gun skipper
+                            this_gun = 0;
+                        else                        // Gun skipper picked
+                            this_gun = 1;
+                        
+                        // Now get the size of the catch - draw from a negative bionomial
+                        step1 = drandom(0.0, 1.0);
+                        sum_prob = 0.0;
+                        this_catchbin = 0;
+                        for (nc = 0; nc < bm->K_num_catchbin; nc++){
+                            sum_prob += neg_binomial_cdf[nc][this_gun];
+                            if (step 1 < sum_prob) {
+                                this_catchbin = nc;
+                                break;
+                            }
+                        }
+                        min_catch = (this_catchbin - 1) * size_catchbin;  // in kg
+                        if(min_catch < 0.0) min_catch = 0.0;
+                        max_catch = this_catchbin * size_catchbin;
+                        diff_Catch = max_catch - min_catch;
+                        step1 = drandom(0.0, diff_Catch);
+                        final_shot_catch = step1 + min_catch;
+                        if(final_shot_catch > this_catch) final_shot_catch = this_catch;
+                        
+                        // Find corresponding discards
+                        
+                        // Find out how much effort used to get this catch
+                        
+                        // Report the results
+                    }
+                }
+ 
+            } else {
+                quit("Asked for CPUE per shot to be generated for %s caught by %s, but this is only possible for fisheries with effortmodel setting of %d. Reset effortfleet or add code\n", FisheryArray[nf].name, FunctGroupArray[sp].groupCode);
             }
         }
     }
-    
+
+*/
     return;
-    
+ 
 }

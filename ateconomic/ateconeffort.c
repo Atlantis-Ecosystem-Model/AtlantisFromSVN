@@ -866,6 +866,7 @@ void Multi_Plan_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 }
+
 /**
  * \brief Dan Holland effort model - originally developed for the northern california current
  */

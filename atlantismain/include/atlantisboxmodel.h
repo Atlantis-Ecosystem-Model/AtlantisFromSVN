@@ -979,6 +979,7 @@ typedef enum {
 	use_min_lever_id,
 	use_msy_effort_id,
 	rugosity_effect_id,   /* Effect of fishing activity on rugosity - rate at which it crumbles rugosity per unit biomass of rugosity generating species */
+    flagneed_shots_id,    /* Whether need to generate shot level CPUE for this fishery */
 	tot_fisheries_prms
 /* The total number of values should always be last */
 } FISHERY_PARAMS;
@@ -4186,9 +4187,9 @@ typedef struct {
 	double *FUELmonth; /**< Month specific fuel parameters - to capture seasonality in fuel prices */
 	int **Trades; /**< Record of number of trades per month */
 	int ***EffortTrades; /**< Record of number of effort trades per month at a fishery level */
-
-	double *****ECONexprice; /**< Region specific prices */
     
+	double *****ECONexprice; /**< Region specific prices */
+    double *prop_hold;      /**< Porportion of total hold capacity in each vessel size class */
     double *EffortReScale;  /**< Arrays for rescaling effort if doing depletion experiment after light depletion burn-in */
     double *CatchReScale;  /**< Arrays for rescaling catch if doing depletion experiment after light depletion burn-in */
 
