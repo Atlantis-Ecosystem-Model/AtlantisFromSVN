@@ -625,13 +625,14 @@ void GetFishCPUEData(MSEBoxModel *bm, int groupIndex, int iyr) {
  ******************************************************************************/
 void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
 	int it, f, r, s, l, jj, aa, vecsize, sex_samp, nage_sample, nlen_sample;
-    int NageVec, NlenVec;
-	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
+ 	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
 	int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
     int Nages = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id]);
 	int Nlen = (int) bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id];
     int Ncohorts = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
 	int Nsexes = bm->K_num_sexes;
+    int NageVec = Nages+1;
+    int NlenVec = Nlen;
 	double tempsum;
     int a_id = 0;  // For use with propvec and newvec
     int l_id = 1;
@@ -730,8 +731,6 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
                         // Save the new data
                         nage_sample = bm->RBCestimation.RBCspeciesArray[groupIndex].ndata[f][r][s][a_id];
                         nlen_sample = bm->RBCestimation.RBCspeciesArray[groupIndex].ndata[f][r][s][l_id];
-                        NageVec = Nages + 1;
-                        NlenVec = Nlen;
 
                         if(nage_sample)
                             GenMnomial(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops, NageVec, nage_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp, &bm->RBCestimation.Iseedx, 0);
