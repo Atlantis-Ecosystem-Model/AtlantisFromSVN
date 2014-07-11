@@ -576,6 +576,7 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
         Tier_Assessment_Setup(bm);
         Tier_Assessment_PostLoad_Allocate(bm);  // This creates arrays used in the assessments itself that were once created and freed within the routines
         
+        Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[17].propvec, 3, 8, 0.0);
         
         /* Just for testing purposes
         for(sp=0; sp<bm->K_num_tot_sp; sp++){

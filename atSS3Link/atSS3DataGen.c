@@ -44,26 +44,43 @@ void GenData(MSEBoxModel *bm, int groupIndex, int yearIndex) {
     
     if (FunctGroupArray[groupIndex].speciesParams[tier_id] > 0) {
 
+        Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[17].propvec, 3, 8, 0.0);
+
         // find out which data to generate
         FindWhichData(bm, groupIndex, yearIndex);
+
+        Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[17].propvec, 3, 8, 0.0);
 
         // spawning biomass data
         GetBiomassData(bm, groupIndex, yearIndex);
 
+        Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[17].propvec, 3, 8, 0.0);
+
         // length and weight at age data
         GetLengthWeightData(bm, groupIndex, yearIndex);
+
+        Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[17].propvec, 3, 8, 0.0);
 
         // fishery catch and discard data
         GetCatch_n_DiscardData(bm, groupIndex, yearIndex);
 
+        Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[17].propvec, 3, 8, 0.0);
+
         // fishery CPUE data
         GetFishCPUEData(bm, groupIndex, yearIndex);
 
+        Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[17].propvec, 3, 8, 0.0);
+
         // fishery length and age data
         GetFishLength_n_AgeData(bm, groupIndex, yearIndex);
-    
+
+        Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[17].propvec, 3, 8, 0.0);
+
         // get environmental data
         GetEnviroData(bm, groupIndex, yearIndex);
+        
+        Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[17].propvec, 3, 8, 0.0);
+
     } else {
         fprintf(bm->logFile, "No assessment done for %s as tier = 0\n", FunctGroupArray[groupIndex].groupCode);
     }
