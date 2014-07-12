@@ -935,6 +935,9 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Tier3_maxage_id);
 	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, CCsel_years_id);
     
+    bm->useGenMnomial = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "useGenMnomial"));
+
+    
 }
 
 
@@ -954,7 +957,6 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 		quit("readTierAssessmentManagementXML: Tier_Assessment attribute group not found in input file %s.\n", fileName);
     
     /* SS related flags */
-    bm->useGenMnomial = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "useGenMnomial"));
 	bm->RBCestimation.CPUElim = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "CPUElim");
 	bm->RBCestimation.num_avg_year = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "num_avg_year");
 	bm->RBCestimation.Tier1_cv = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "Tier1_cv");
