@@ -2382,22 +2382,20 @@ int Manage_Get_Max_Species_Fishery_Param(MSEBoxModel *bm, int paramIndex) {
 void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
     /*
     int sp, nf, ij, k, ns, nshot, this_shot, nc;
-    double tot_nboat, tot_hold, shotcount, step1, max_prob;
+    double tot_nboat, tot_hold, shotcount, step1, max_prob, weighted_depth, catch_unalloced, final_shot_catch, new_sum, abscatch, x;
     double hr_per_dt = (bm->dt / 86400) * 24.0;  // So converting dt in to per day rate and then multiple by 24 to see number of hours.
     int num_shorts_per_day = (int)(ceil(24 / bm->K_min_shotlength));
     int max_poss_shots = bm->K_max_num_subfleet * bm->K_max_num_boats * num_shots_per_day;
     int gun_status;
     
- 	//for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-	//	if (FunctGroupArray[sp].isFished == TRUE) {
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
         if(bm->FISHERYprms[nf][flagneed_shots_id]) {
             //Only continue of can actually need to
             if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
-                * Find probability (based on realtive hold capacity per subfleet) that catch is in hold of boat in subfleet ns
+                // Find probability (based on realtive hold capacity per subfleet) that catch is in hold of boat in subfleet ns
                     Also find min and max number of potential shots per day possible given number of boats, fishable time and
                     minimum down time
-                *
+      
                 Util_Init_3D_Double(bm->alloced_catch, bm->K_num_tot_sp, bm->nbox, bm->wcnz, 0.0);
                 tot_nboat = 0.0;
                 tot_hold = 0.0;
@@ -2451,39 +2449,55 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                     this_shot++;
                 }
                 
-                // Calculate the contents of each shot - assumes "good" and "poor" fisherman - for now base it on flexweight
+                // Get catch and effort
                 this_shot = 0;
+                Util_Init_1D_Int(bm->shot_loc, max_poss_shots, 0.0);
                 while (this_shot < nshot) {
+                    abscatch = 0.0;
                     ij = bm->shot_loc[this_shot];  // location of the shot
+                // Find whether a gun skipper or a mediocre one - assumes "good" and "poor" fisherman - for now base it on flexweight
+                // Use flexweight with threshold at 0.2 >= this = gun less than = poor
+                    effort_contrib = 0.0;
+                    tot_effort_contrib = 0.0;
+                    for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+                        // If no boats in the subfleet currently skip ahead
+                        if (!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]) {
+                            continue;
+                        }
+                        tot_effort_contrib += bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id];
+                        if (bm->SUBFLEET_ECONprms[nf][ns][flexweight_id] < bm->gun_flexthresh)
+                            effort_contrib += bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id];
+                    }
+                    effort_contrib /= tot_effort_contrib;
+                    step1 = drandom(0.0, 1.0);
+                    if (step1 < effort_contrib)  // Drawn someone who is not a gun skipper
+                        this_gun = 0;
+                    else                        // Gun skipper picked
+                        this_gun = 1;
+                    
+                // Calculate the contents of each shot
                     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-                        if ((FunctGroupArray[sp].isFished == FALSE) || (bm->SP_FISHERYprms[sp][nf][q_id] == FALSE))
+                        if ((FunctGroupArray[sp].isFished == FALSE) || (bm->SP_FISHERYprms[sp][nf][q_id] == FALSE) || (bm->SP_FISHERYprms[sp][nf][flagPerShotCPUE_id] < 1))
                             continue;  // As not taken by this fishery
                         
-                        this_catch = 0;  // Get total catch (in kg) for the species in this box
+                        // Get total catch (in kg) for the species in this box
+                        this_catch = 0;
+                        Util_Init_1D_Double(bm->prop_depth, bm->wcnz, 0.0);
                         for (k = 0; k < bm->boxes[ij].nz; k++) {
                             catch_left = (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg) - bm->alloced_catch[sp][ij][k];
-                            if (catch_left < 0.0) catch_left = 0.0;
+                            if (catch_left < 0.0)
+                                catch_left = 0.0;
                             this_catch += catch_left;
+                            bm->prop_depth[k] += catch_left;
                         }
-                        
-                        // Find whether a gun skipper or a mediocre one - use flexweight with threshold at 0.2 >= this = gun less than = poor
-                        catch_contrib = 0.0;
-                        tot_catch_contrib = 0.0;
-                        for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
-                            * If no boats in the subfleet currently skip ahead *
-                            if (!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]) {
-                                continue;
-                            }
-                            tot_catch_contrib += bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id];
-                            if (bm->SUBFLEET_ECONprms[nf][ns][flexweight_id] < bm->gun_flexthresh)
-                                catch_contrib += bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id];
+                        for (k = 0; k < bm->boxes[ij].nz; k++) {
+                            bm->prop_depth[k] /= (this_catch + small_num);
                         }
-                        catch_contrib /= tot_catch_contrib;
-                        step1 = drandom(0.0, 1.0);
-                        if (step1 < catch_contrib)  // Drawn someone who is not a gun skipper
-                            this_gun = 0;
-                        else                        // Gun skipper picked
-                            this_gun = 1;
+                        // Get total discards (in kg)
+                        this_discards = (bm->Discards[ij][sp][nf] * bm->X_CN * mg_2_kg) - bm->alloced_discard[sp][ij];
+                        if (this_discards < 0.0)
+                            this_discards = 0.0;
+                        prop_discard = this_discards / (this_catch + small_num);
                         
                         // Now get the size of the catch - draw from a negative bionomial
                         step1 = drandom(0.0, 1.0);
@@ -2497,19 +2511,87 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                             }
                         }
                         min_catch = (this_catchbin - 1) * size_catchbin;  // in kg
-                        if(min_catch < 0.0) min_catch = 0.0;
+                        if(min_catch < 0.0)
+                            min_catch = 0.0;
                         max_catch = this_catchbin * size_catchbin;
                         diff_Catch = max_catch - min_catch;
                         step1 = drandom(0.0, diff_Catch);
                         final_shot_catch = step1 + min_catch;
-                        if(final_shot_catch > this_catch) final_shot_catch = this_catch;
+                        if(final_shot_catch > this_catch)
+                            final_shot_catch = this_catch;
+                        abscatch += final_shot_catch;
                         
                         // Find corresponding discards
+                        step1 = final_shot_catch * prop_discard;
+                        final_shot_discards = Assess_Add_Error(flagdiscrd, step1, k_avgtdiscrd, k_vartdiscrd);
+                        if(final_shot_discards > this_discards)
+                            final_shot_discards = this_discards;
                         
-                        // Find out how much effort used to get this catch
+                        // Allocated catch and discards per depth so don't get double counting - also gives average depth for reporting
+                        bm->alloced_discard[sp][ij] -= final_shot_discards;
+                        weighted_depth = 0.0;
+                        catch_unalloced = final_shot_catch;
+                        sum_prob = 0.0;
+                        while (catch_unalloced > 0.0) {
+                            step1 = drandom(0.0, 1.0);
+                            for (k = 0; k < bm->boxes[ij].nz; k++) {
+                                sum_prob += bm->prop_depth[k];
+                                if (step 1 < sum_prob) {
+                                    catch_left = (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg) - bm->alloced_catch[sp][ij][k];
+                                    if (catch_left > 0.0) {
+                                        bm->alloced_catch[sp][ij][k] += catch_left;
+                                        catch_unalloced -= catch_left;
+                                        weighted_depth += bm->boxes[ij].dz[k] * catch_left;
+                                        prop_used = catch_left / this_catch;
+                                        bm->prop_depth[k] -= prop_used;
+                                        if (bm->prop_depth[k] < 0.0)
+                                            bm->prop_depth[k] = 0.0;
+                                        new_sum = 1.0 - prop_used;
+                                        if (new_sum > 0.0) {
+                                            for (ij = 0; ij < bm->nbox; ij++) {
+                                                bm->prop_effort[ij] /= (new_sum + small_num);
+                                            }
+                                        } else {
+                                            catch_unalloced = 0.0;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        weighted_depth /= (final_shot_catch + small_num);
                         
-                        // Report the results
+                        
+                        // Store results
+                        bm->ShotData[this_shot][sp][wdepth_id] = weighted_depth;
+                        bm->ShotData[this_shot][sp][tdiscard_id] = final_shot_discards;
+                        bm->ShotData[this_shot][sp][tcatch_id] = final_shot_catch;
+                        
                     }
+                    
+                    // Find out how much effort used per shot
+                    x = (abscatch / size_catchbin);
+                    min_effort = min_effort_coefft * x + min_effort_const;
+                    step1 = bm->Effort_hdistrib[ij][fishery_id][today_effort] / 24.0;  // As originally in days and want hours
+                    if ((min_effort > step1) && (step1 > 0.0))
+                        this_effort = step1;
+                    else
+                        this_effort = min_effort;
+                    
+                    TODO FINISH EFFORT CALC, OUTPUT, NEG-BINOMIAL CDF GENERATION
+                        
+                    
+                    
+
+
+            // Report the results
+                    // Initialise files if necessary
+                    if( !cpuefp )
+                        cpuefp = initAnnTACFile(bm);
+                    
+                    // Write output
+                    Write_CPUEreport(cpuefp, bm, llogfp);
+                    this_shot++;
+
                 }
  
             } else {
@@ -2518,7 +2600,7 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
         }
     }
 
-*/
     return;
  
+      */
 }
