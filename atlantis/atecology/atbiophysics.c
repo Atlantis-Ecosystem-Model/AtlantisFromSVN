@@ -561,6 +561,7 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclaye
 			T_scale = 1.0;
 		}
 
+
 		/* If appropriate use a regression to define the seasonal signal
 		 Note that would normally convert degrees to radians as 2pi/360, but as got 365 days
 		 in a revolution (one turn through the calendar) then divide by 365 instead. Also offset

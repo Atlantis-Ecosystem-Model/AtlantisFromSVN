@@ -1196,6 +1196,7 @@ void df_ascii_read(FILE *fp, Datafile *df) {
 		if ((df->variables[i].units = (char *) malloc(strlen(line) + 1))
 				== NULL)
 			quit("df_ascii_read: No memory for variable units\n");
+		trim(line);
 		strcpy(df->variables[i].units, line);
 
 		/* Missing values */
