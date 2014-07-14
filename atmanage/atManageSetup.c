@@ -852,6 +852,12 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	free1d(whichrefi);
 	free1d(FrefAi);
 	free1d(LeverUsei);
+    
+    /* Generate CPUE data negative biominal distributions */
+    if(bm->flagStoreShotCPUE){
+        GenerateCPUEDistribution(bm, llogfp);
+    }
+
 	return;
 }
 
@@ -990,7 +996,6 @@ void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-
 }
 
 /**
@@ -1397,4 +1402,32 @@ void Calculate_Flag_Impose(MSEBoxModel *bm) {
 		}
 	}
 
+}
+
+/***************************************************************************************************************************************************************
+ *
+ * \brief Generate the cdf for the distriibutiosn to be used in creating the shot level CPUE data
+ */
+void GenerateCPUEDistribution(MSEBoxModel *bm, FILE *llogfp) {
+    
+    int i;
+    int cdf_case = bm->PerShotCDFtype;
+    double step1, step2;
+    
+    for (i=0; i < bm->K_num_catchbin; i++) {
+        switch (cdf_case) {
+            case negbiom_type:
+                step1 = negbinomial_cdf_values(i, bm->cpue_cdf_poor_r, bm->cpue_cdf_poor_p);
+                step2 = negbinomial_cdf_values(i, bm->cpue_cdf_top_r, bm->cpue_cdf_top_p);
+                break;
+            default: quit("Other distributions are possible - refer to cdflib and instantiate\n");
+                break;
+        }
+        
+        cpue_cdf[i][0] = step1;        // Case for "poor" skippers
+        cpue_cdf[i][1] = step2;        // Case for "effective" skippers
+    }
+    
+    
+    return;
 }

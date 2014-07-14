@@ -36,6 +36,7 @@
 /* The file to report annual TAC set */
 FILE *anntacfp;
 FILE *annBrokenfp;
+FILE *cpuefp;
 
 /* Static prototypes delarations of private functions */
 static void Write_Annual_TAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
@@ -169,3 +170,56 @@ void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double FCurr
 	}
 	fprintf(annBrokenfp, "%e %s %s %e %e %e %e\n", bm->dayt, FunctGroupArray[species].groupCode,  FisheryArray[nf].fisheryCode, FCurr, FTARG, Bcurr, scaler);
 }
+
+
+/***************************************************************************************************************************************************************
+ *  \brief Routine to initialise generated CPUE data file
+ */
+FILE * initCPUEGenFile(MSEBoxModel *bm) {
+	FILE *fid;
+	char fname[BMSLEN];
+    
+	/** Create filename **/
+	sprintf(fname, "%sCPUEgen.txt", bm->startfname);
+	printf("Creating %s\n", fname);
+    
+	/** Create file **/
+	if ((fid = Util_fopen(bm, fname, "w")) == NULL)
+		quit("initCPUEGenFile: Can't open %s\n", fname);
+    
+	/** Column definitions **/
+	fprintf(fid, "Time Species ShotID Fishery Catch Discards Effort Depth\n");
+    
+	/* Return file pointer */
+	return (fid);
+}
+
+/***************************************************************************************************************************************************************
+ * \brief Write out the generated CPUE data
+ */
+void Write_CPUEreport(MSEBoxModel *bm, int nf, FILE *llogfp)
+{
+    int sp, ns, flag_sp;
+
+    
+    // Initialise files if necessary
+    if( !cpuefp )
+        cpuefp = initCPUEGenFile(bm);
+
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
+        if(!flag_sp || (FunctGroupArray[sp].isFished == FALSE) || (bm->SP_FISHERYprms[sp][nf][q_id] == FALSE) || (bm->SP_FISHERYprms[sp][nf][flagPerShotCPUE_id] < 1))
+           continue;  // As no data recorded
+        else {
+            for(ns=0; ns < nshot; ns++) {
+                fprintf(cpuefp,"%e %s %d %s %e %e %e %e\n",
+                    bm->dayt, FunctGroupArray[sp].groupCode, (int)(bm->ShotData[ns][sp][tloc_id]), FisheryArray[nf].name,
+                    bm->ShotData[ns][sp][tcatch_id], bm->ShotData[ns][sp][tdiscard_id],
+                    bm->ShotData[ns][sp][teffort_id], bm->ShotData[ns][sp][wdepth_id]);
+            }
+        }
+    }
+    
+    return;
+}
+

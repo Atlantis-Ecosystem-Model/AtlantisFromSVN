@@ -75,7 +75,8 @@ double k_proprecfish;
 extern double k_wetdry, X_CN;
 
 int POP_max_num_changes,
-	max_co_sp;
+	max_co_sp,
+    nshot;  // Used in shot-by-shot CPUE generation (needs to be global as used in generation and output writing)
 
 
 /** Model Performance Indicators
@@ -99,6 +100,10 @@ extern double **MPAoverfishedlist;         /* List of potential zoning (spatial 
 
 extern double ***LeverQueue;				/* MSY-based management queue */
 
+extern double **cpue_cdf;                  /* Cumulative distributions for the probabilty distribution associate
+                                     with catch in CPUE generation - typically a negative binomial
+                                     filled during set-up */
+
 
 /**************************************************************************
   Function prototypes
@@ -114,10 +119,9 @@ void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp);
 /* Initialisation routines */
 int Read_Manage_Paramaters(MSEBoxModel *bm, char *filename);
 void Open_Tiered_Output_File(MSEBoxModel *bm);
-
 void Close_Tiered_Output_Files(MSEBoxModel *bm);
-
 void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp);
+void GenerateCPUEDistribution(MSEBoxModel *bm, FILE *llogfp);
 
 void	Distance_to_Port(MSEBoxModel *bm);
 /* Index routines */
@@ -132,9 +136,11 @@ void Close_Manage_Output_Files(MSEBoxModel *bm);
 /* Record output prototypes */
 void Report_TACs(MSEBoxModel *bm, FILE *llogfp);
 void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double Fcurr, double FTARG, double Bcurr, double scaler);
+void Write_CPUEreport(MSEBoxModel *bm, int nf, FILE *llogfp);
 
 /* Output files */
 FILE * initAnnTACFile(MSEBoxModel *bm);
+FILE * initCPUEGenFile(MSEBoxModel *bm);
 
 /* The tiered assessment related routines */
 void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp);

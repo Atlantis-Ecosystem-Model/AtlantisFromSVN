@@ -1774,6 +1774,19 @@ typedef enum {
 #define coBRTACtrans_mgmt 9
 #define cumTACclosure_mgmt 10
 
+/******* CPUE shot-by-shot generation indices *********/
+#define tcatch_id 0
+#define tdiscard_id 1
+#define teffort_id 2
+#define wdepth_id 3
+#define tloc_id 4
+#define K_num_shot_data_entries 5
+
+/******* CDF types *********/
+#define negbiom_type 0
+
+// negative binomial here for now but could also have normal, gamma, poisson etc
+
 /******* Sampling model indices *******/
 // Put here as also called from atManageTier (for the downhill_simplex component of that code)
 /* Assessment types */
@@ -3758,7 +3771,6 @@ typedef struct {
 
 	int conflict_id; /* ID number of gear conflict indicator in data structure */
 
-    int flagStoreShotCPUE; /* Flag indicating whether storing per shot CPUE */
 	int flagfinfish; /* Flag inficating fish fin-fish */
 	int flagincidmort; /* Flag indicating incidental mortality on */
 	int flagendangered; /* Flag indicating whether using management based on PET groups */
@@ -3978,7 +3990,42 @@ typedef struct {
 	 maximum sale price then it will be discarded under market-driven
 	 discarding */
 
+    
 	/*@}*/
+    
+    /********** Shot per shot related parameters ***********/
+    
+    int flagStoreShotCPUE; /* Flag indicating whether storing per shot CPUE */
+    int PerShotCDFtype;  /**< Shape of cdf distribution for generating CPUE */
+    int CPUEshotfdis;   /**< Flag indicating what error type (normal etc) to use for discards when generating shot-by-shot CPUE data */
+    double CPUEshotavgdis;   /**< Bias (as proportion pf true value) parameter for discards when generating shot-by-shot CPUE data */
+    double CPUEshotvartdis;   /**< Variance (as proportion of the mean) parameter for discards when generating shot-by-shot CPUE data */
+    int CPUEshotfeff;   /**< Flag indicating what error type (normal etc) to use for effort when generating shot-by-shot CPUE data */
+    double CPUEshotavgeff;  /**< Bias (as proportion pf true value) parameter for effort when generating shot-by-shot CPUE data */
+    double CPUEshotvareff;   /**< Variance (as proportion of the mean) parameter for effort when generating shot-by-shot CPUE data */
+    double gun_flexthresh;  /**< Flex weight valiue that marks threshold from mediocre to "gun" (very effective) skippers */
+    double K_min_shotlength;  /**< Minimum length of a shot (in hours) */
+    int K_num_catchbin;     /**< Number of bins in catch size dstribution */
+    double size_catchbin;   /**< Size of catch bins used to create catch distribution (e.g. 50kg) */
+    double min_effort_coefft;  /**< Coefficient in linear relationship between atch taken and effort spent to obtain it */
+    double min_effort_const;  /**< Constant in linear relationship between atch taken and effort spent to obtain it */
+    int cpue_cdf_poor_r;   /** number of events for negative binomial cdf for poorer skippers */
+    double cpue_cdf_poor_p;   /** probabilty of an event for negative binomial cdf for poorer skippers */
+    int cpue_cdf_top_r;   /** number of events for negative binomial cdf for "gun" skippers */
+    double cpue_cdf_top_p;   /** probabilty of an event for negative binomial cdf for "gun" skippers */
+    
+    int K_max_num_boats;    /**< Absolute maximum number of boats in any one fishery based on current parameterisation */
+    int *box_done;          /**< Tracker to see if box already covered in identifying locations for shots */
+    int *shot_loc;          /**< Location of each shot */
+    double *alloced_effort; /**< Effort in each box already allocated in ShotData */
+    double ***alloced_catch;  /**< Catch in each layer of each box for each species already allocated in ShotData */
+    double **alloced_discard;   /**< Discard in each box for each species already allocated in ShotData */
+    double *prop_depth;     /**< Proportional remaining catch at each depth - for allocating shot */
+    double *prop_effort;     /**< Proportional remaining effort in each box - for allocating shot */
+    double ***ShotData;     /**< Final generated shot by shot data - written over for each fishery 
+                             at each time step, so needs to be written out as soon as generated */
+    
+    /********************/
 
 	int sample_now; /* flag indicating whether an sampling in this survey instance */
 	int annual_assess; /* flag indicating whether time for annual calculation and output of indicators */
@@ -4439,6 +4486,7 @@ void Harvest_Read_Time_Series(char *folderPath, char *name, char *tsname, char *
 /* Assessment related prototypes */
 // Used to be in atsample.h but put here as also called from atManageTier
 // (for the downhill_simplex component of that code)
+double Assess_Add_Error(int er_case, double true_val, double a, double v);
 double Funk(MSEBoxModel *bm, int funkflag, int sp, int nchrt, int ndim, int YrMax, double prm_sp, double *X, FILE *ofp, double *xpar);
 double EquilF_Funk(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp);
 double SurplusProduction(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp);
@@ -4448,7 +4496,6 @@ void Amoeba(MSEBoxModel *bm, int assessing, int sp, double dayt, char* speciesna
 void powell(MSEBoxModel *bm, int sp, double *xf, double **xunit, int npar, double ftol, int *iter, double *ss, int funkflag);
 
 /* Economics related prototypes */
-
 
 /* Log file definition */
 FILE * initLogFile(MSEBoxModel *bm);

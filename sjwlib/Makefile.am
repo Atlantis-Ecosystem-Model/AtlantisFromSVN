@@ -12,7 +12,8 @@ $(top_srcdir)/sjwlib/include/sjwlib.h \
 $(top_srcdir)/sjwlib/include/timeseries.h \
 $(top_srcdir)/sjwlib/include/txt_param.h \
 $(top_srcdir)/sjwlib/include/xytoij.h \
-$(top_srcdir)/sjwlib/include/colourtable.h
+$(top_srcdir)/sjwlib/include/colourtable.h \
+$(top_srcdir)/sjwlib/include/nrcdflib.h
 
 c_sources = cfft.c colourtable.c contour.c datafile.c decay.c dfcoords.c \
 	dfeval.c diffusion.c drandom.c ellipt_coord.c geodetic.c \
@@ -20,7 +21,7 @@ c_sources = cfft.c colourtable.c contour.c datafile.c decay.c dfcoords.c \
 	memory.c netcdf.c pointsourcesink.c polar_coord.c polyline.c \
 	ppbfetch.c ptrack.c quit.c rect_coord.c spline.c text_input.c \
 	time.c timeseries.c txt_param.c warn.c waterprops.c \
-	weight_fn.c xytoij.c convertFileFormats.c
+	weight_fn.c xytoij.c convertFileFormats.c nrcdflib.c
 
 lib_LIBRARIES=libsjwlib.a
 

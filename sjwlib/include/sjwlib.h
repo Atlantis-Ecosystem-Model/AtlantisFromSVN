@@ -96,6 +96,7 @@
 #include "ptrack.h"
 #include "xytoij.h"
 #include "gridlib.h"
+#include "nrcdflib.h"
 
 /* Prototypes */
 
