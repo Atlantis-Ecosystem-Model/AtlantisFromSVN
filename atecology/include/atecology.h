@@ -163,6 +163,7 @@ double Fben_den, FDL_wc, MB_wc, FDL_benth, FDL_fish, FDL_SG_roots, FDL_SG_leaves
 		k_DON, k_DL, k_IS, K_TUR_DEP, k_SED, K_addepth, K_conc, K_nit_T15, k_wetdry, KI_avail, KIOP_min, KIOP_shift, K_IRR, K_MAX_IRR, K_MAX_TUR, K_MIN_IRR,
 		K_TUR, Q10, RelTol, rec_sigma, rec_m, Flux_tol, k_migslow, XPB_DL, XPB_DR, XBB_DL, XBB_DR, k_PB, k_BB, FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad,
 		k_roc_food, k_refDL, k_refDR, k_refsDL;
+extern int *bleaching_has_occurred;
 
 extern double r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D;
 

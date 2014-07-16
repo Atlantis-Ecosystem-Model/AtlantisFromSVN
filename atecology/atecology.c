@@ -2684,7 +2684,6 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 					if (FunctGroupArray[guild].isOncePerDt == TRUE) {
 
 						if (it_count == 1) {
-
 							if(FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PWN) {
 								for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++){
 									wcFlux3 += boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]];
@@ -2693,7 +2692,9 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 							}
 							else{
 								if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
-									epiFlux2 += boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[0]];
+                                    if ((FunctGroupArray[guild].groupType != CORAL) || !bleaching_has_occurred[guild]) {
+                                        epiFlux2 += boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[0]];
+                                     }
 								} else {
 									wcFlux4 += boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[0]];
 									smFlux2 += boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[0]];
@@ -2707,9 +2708,11 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 						}
 					} else {
 						if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
-							/* allow for multiple seagrass cohorts */
-							for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++){
-								epiFlux1 += boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]];
+                            if ((FunctGroupArray[guild].groupType != CORAL) || !bleaching_has_occurred[guild]) {
+                                /* allow for multiple seagrass cohorts */
+                                for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++){
+                                    epiFlux1 += boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]];
+                                 }
 							}
 						} else {
 							wcFlux1 += boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[0]];

@@ -76,7 +76,13 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	bm->calcELinearMort[guild][current_id] += (mE_SP * sp_biom);
 	bm->calcMQuadMort[guild][current_id] += (mQ_SP * sp_biom * sp_biom);
 	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
-
+    
+    /*
+    fprintf(llogfp,"Time: %e box%d-%d %s has SP_zooxanth_mort: %e mL_SP: %e mE_SP: %e mQ_SP: %e zooxanth_biom: %e over_growth_rate: %e SP_polyp_mort: %e polyp_biom: %e totmort: %e\n",
+            bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, SP_zooxanth_mort, mL_SP, mE_SP, mQ_SP, zooxanth_biom, over_growth_rate, SP_polyp_mort, polyp_biom, (SP_polyp_mort + SP_zooxanth_mort));
+   
+     */
+    
 	/* Convert into useful units for handing to nutrient and detritus pools */
 	SPmortNH_zx = SP_zooxanth_mort / wcLayerThick;
 	SP_zooxanth_mort /= smLayerThick;
@@ -299,9 +305,9 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 	int time_since_last_shock = 0;
 	int recovery_periodA = (int)(FunctGroupArray[guild].speciesParams[bleach_periodA_id]);
 	int recovery_periodB = (int)(FunctGroupArray[guild].speciesParams[bleach_periodB_id]);
-	double amt_recovering, period_effect, local_bleach_rate, prop_bleaching, lost_biom, dead_biom;
-	double timestep_correction = 86400.0 / bm->dt;
-	double bleach_mort_rate = FunctGroupArray[guild].speciesParams[mBleach_id];
+    double timestep_correction = FunctGroupArray[guild].speciesParams[Mdt_id] / 86400;
+	double amt_recovering, period_effect, prop_bleaching, lost_biom, dead_biom;
+    double bleach_mort_rate = FunctGroupArray[guild].speciesParams[mBleach_id];
 	double bleach_rate = FunctGroupArray[guild].speciesParams[bleaching_rate_id];
 	double recovery_rate = FunctGroupArray[guild].speciesParams[bleach_recovery_rate_id];
 	double temp_shift_rate = FunctGroupArray[guild].speciesParams[bleach_tempshift_id];
@@ -309,16 +315,30 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 	double local_temp_thresh = FunctGroupArray[guild].speciesParams[bleach_temp_id] * CORALREEF[guild].TempShift[bm->current_box];
 	double zooxanth_biom = sp_biom * (FunctGroupArray[guild].speciesParams[prop_zooxanth_id] * CORALREEF[guild].PropUnBleached[cohort][bm->current_box]);
 	double polyp_biom = sp_biom - zooxanth_biom;
+    int day_part = bm->flagday; // 1 = day time, 0 = night time
+    int do_DHW_now = 1;
+    
+    if (bm->dt < 86400) {
+        if (!day_part)
+            do_DHW_now = 0;   // Don't do it at night - want it in the day time if have night and day
+    }
+    if (cohort || (it_count > 1)) {
+        // Only want it for the youngest and in the first iteration pof the adaptive
+        // timestep as don't need to do it for every age group as the answer is identical for all
+        do_DHW_now = 0;
+    }
 
 	/* Look at past week of temperatures - if 1-2 deg C above threshold temperature then
 	 * flag as "degree heating week", if get a month of those (i.e. 4 continuous weeks)
 	 * then bleach with associated mortality and biomass (non-terminal) losses.
 	 */
 
-	/** Update the current temperature status - only for youngest cohort as don't need to do it for every age group as the answer is identical for all **/
-	if(!cohort) {
+	/** Update the current temperature status **/
+	if(do_DHW_now) {
+        bleaching_has_occurred[guild] = 0; // Reinit
+        
 		//Update the sum by removing the first entry
-		CORALREEF[guild].DHWsum[bm->current_box] -= (CORALREEF[guild].DHWqueue[bm->current_box][0] * timestep_correction);  // so keeping the recorded value to whole days regardless of dt size;
+		CORALREEF[guild].DHWsum[bm->current_box] -= CORALREEF[guild].DHWqueue[bm->current_box][0];  // so keeping the recorded value to whole days regardless of dt size;
 
 		// Shuffle queue
 		for (d=0; d<(bm->K_max_num_DHW - 1); d++){
@@ -337,18 +357,21 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 		}
 
 		//Update the sum by adding the new entry
-		CORALREEF[guild].DHWsum[bm->current_box] += (CORALREEF[guild].DHWqueue[bm->current_box][d] * timestep_correction);
+		CORALREEF[guild].DHWsum[bm->current_box] += CORALREEF[guild].DHWqueue[bm->current_box][d];
 	}
-
+    
 	/* See if potential bleaching event triggered */
 	if(CORALREEF[guild].DHWsum[bm->current_box] > FunctGroupArray[guild].speciesParams[DHW_thresh_id]) {
 
 		/* Find proportion bleaching */
 		period_effect = CORALREEF[guild].DHWsum[bm->current_box] - FunctGroupArray[guild].speciesParams[DHW_thresh_id]; // i.e. how much it exceeds the threshold by
-		local_bleach_rate = bleach_rate * timestep_correction;  // so don't get huge rate in small timestep
-		prop_bleaching = local_bleach_rate * (1.0 + period_effect);
+		prop_bleaching = bleach_rate * (1.0 + period_effect) * timestep_correction;
 		CORALREEF[guild].PropUnBleached[cohort][bm->current_box] -= prop_bleaching;
-
+        
+       // Sanity check - could be much greater > 1.0 from calculations if super high temperature
+        if (prop_bleaching > 1.0)
+            prop_bleaching = 1.0;
+        
 		/* Eject zooxanthellae from those bleaching */
 		lost_biom = zooxanth_biom * prop_bleaching;
 
@@ -359,19 +382,21 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 		bm->calcMLinearMort[guild][current_id] += (lost_biom + dead_biom);
 		FunctGroupArray[guild].mortality[cohort] += (lost_biom + dead_biom);
 		bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += ((lost_biom + dead_biom) * FunctGroupArray[guild].speciesParams[Mdt_id]);
+        
+        bleaching_has_occurred[guild] = 1;
+
 	}
 
 	/* Deal with any recovery of zooxanthellae by host polys post bleaching */
 	if ((time_since_last_shock > 0) && (time_since_last_shock < recovery_periodA)) {
 		// Quick recover so thermal toleerance and growth rates uneffected as have taken back in the same zooxanthellae clade
 		CORALREEF[guild].PropUnBleached[cohort][bm->current_box] += recovery_rate * timestep_correction;
-	} else if (time_since_last_shock > recovery_periodB){
+ 	} else if (time_since_last_shock > recovery_periodB){
 		// Slow recovery so thermal toleerance and growth rates are affected as a different zooxanthellae clade is taken in
 		amt_recovering = (1.0 - CORALREEF[guild].PropUnBleached[cohort][bm->current_box]) * recovery_rate * timestep_correction;
 		CORALREEF[guild].GrowShift[bm->current_box] -= grow_shift_rate * amt_recovering;
 		CORALREEF[guild].TempShift[bm->current_box] += temp_shift_rate * amt_recovering;
 		CORALREEF[guild].PropUnBleached[cohort][bm->current_box] += amt_recovering;
-
 	}
 
 	/* Sanity check */
@@ -506,16 +531,19 @@ double Coral_Space_Competition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 			if(FunctGroupArray[sp].groupType == PHYTOBEN) {
 				compete_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[coral_compete_id]);
                 
-                //fprintf(llogfp, "Time: %e box%d-%d %s-%d compete_space %e as %s cover: %e coral_compete: %e\n",
-                //        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, compete_space, FunctGroupArray[sp].groupCode,
-                //        boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer], FunctGroupArray[sp].speciesParams[coral_compete_id]);
+                /*
+                fprintf(llogfp, "Time: %e box%d-%d %s-%d compete_space %e as %s cover: %e coral_compete: %e\n",
+                        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, compete_space, FunctGroupArray[sp].groupCode,
+                       boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer], FunctGroupArray[sp].speciesParams[coral_compete_id]);
+                 */
                 
 			} else if(bm->flag_competing_epiff && (bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID] <= 0.0)){
                 compete_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * fabs(bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID]));
 
-                //fprintf(llogfp, "Time: %e box%d-%d %s-%d compete_space %e as %s cover: %e splike: %e\n",
-                //        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, compete_space, FunctGroupArray[sp].groupCode, boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer], fabs(bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID]));
-                                  
+                /*
+                fprintf(llogfp, "Time: %e box%d-%d %s-%d compete_space %e as %s cover: %e splike: %e\n",
+                        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, compete_space, FunctGroupArray[sp].groupCode, boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer], fabs(bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID]));
+                */
             }
                 
             
@@ -523,17 +551,20 @@ double Coral_Space_Competition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 			if(bm->containsTurf && (FunctGroupArray[sp].groupType == TURF)) {
 				facilitate_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[coral_compete_id]);
                 
-                //fprintf(llogfp, "Time: %e box%d-%d %s-%d facilitate_space %e as %s cover: %e coral_compete: %e\n",
-                //        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, facilitate_space, FunctGroupArray[sp].groupCode,
-                //        boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer], FunctGroupArray[sp].speciesParams[coral_compete_id]);
+                /*
+                fprintf(llogfp, "Time: %e box%d-%d %s-%d facilitate_space %e as %s cover: %e coral_compete: %e\n",
+                        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, facilitate_space, FunctGroupArray[sp].groupCode,
+                        boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer], FunctGroupArray[sp].speciesParams[coral_compete_id]);
+                */
 
 			} else if(bm->flag_competing_epiff && (bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID] > 0.0)){
                 facilitate_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID]);
                 
-                //fprintf(llogfp, "Time: %e box%d-%d %s-%d facilitate_space %e as %s cover: %e splike: %e\n",
-                //        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, facilitate_space, FunctGroupArray[sp].groupCode,
-                //        boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer], bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID]);
-                
+                /*
+                fprintf(llogfp, "Time: %e box%d-%d %s-%d facilitate_space %e as %s cover: %e splike: %e\n",
+                        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, facilitate_space, FunctGroupArray[sp].groupCode,
+                        boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer], bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID]);
+                */
             }
 
 		}

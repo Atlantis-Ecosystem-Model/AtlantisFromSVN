@@ -1943,7 +1943,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free3d(shiftVERT);
     
     i_free1d(tsRecruitsid);
-
+    i_free1d(bleaching_has_occurred);
 
 	if (verbose > 0)
 		printf("freeing salt and pH change arrays\n");
@@ -2234,6 +2234,8 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp) {
 	LinearMortChange = Util_Alloc_Init_5D_Double(3, maxMortChange, bm->nbox, 2, bm->K_num_tot_sp, 0);
     
     tsRecruitsid = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
+    
+    bleaching_has_occurred = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);  // for use with corals
 
 	Ecology_Setup_Evolution(bm, llogfp);
 }

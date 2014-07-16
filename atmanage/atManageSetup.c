@@ -1414,6 +1414,10 @@ void GenerateCPUEDistribution(MSEBoxModel *bm, FILE *llogfp) {
     int cdf_case = bm->PerShotCDFtype;
     double step1, step2;
     
+    // First generate the relevant arrays
+    
+    
+    // Now populate the cdf
     for (i=0; i < bm->K_num_catchbin; i++) {
         switch (cdf_case) {
             case negbiom_type:
@@ -1431,3 +1435,33 @@ void GenerateCPUEDistribution(MSEBoxModel *bm, FILE *llogfp) {
     
     return;
 }
+
+/***************************************************************************************************************************************************************
+ *
+ * \brief Generate the cdf for the distriibutiosn to be used in creating the shot level CPUE data
+ *
+void CreateCPUEGenArrays(MSEBoxModel *bm) {
+    int num_shots_per_day = (int)(ceil(24 / bm->K_min_shotlength));
+    int max_poss_shots = bm->K_max_num_subfleet * bm->K_max_num_boats * num_shots_per_day + bm->nbox + 1;
+
+    bm-> K_max_num_boats = 0;
+    for (fleet = 0; fleet < bm->K_num_fisheries; fleet++) {
+        for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+            bm-> K_max_num_boats += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+        }
+    }
+    
+    box_done = Util_Alloc_Init_1D_Int(bm->nbox, 0);
+    shot_loc = Util_Alloc_Init_1D_Int(max_poss_shots, 0);
+
+    
+double *alloced_effort; 
+ double ***alloced_catch;
+double **alloced_discard;
+double *prop_depth;
+double *prop_effort;
+double ***ShotData;     
+
+    return;
+}
+*/

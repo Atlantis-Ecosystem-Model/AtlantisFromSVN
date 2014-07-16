@@ -179,6 +179,7 @@ double ****readinpopratio = 0;
 
 int   maxMortChange;
 int ***numMortChanges;
+int *bleaching_has_occurred;
 double *****LinearMortChange = 0;
 
 /**************************************************************************************
