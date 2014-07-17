@@ -79,8 +79,9 @@ void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 			eddy_scale = 0.0;
 
 		/* Calculate total mixing rate (m3 s-1) from lower layer up */
-		for (k = 0; k < bp->nz; k++)
+		for (k = 0; k < bp->nz; k++){
 			mrate[k] = bm->mix_injection * bp->vertmix * eddy_scale * seasonal_scale * bp->volume[k];
+		}
 
 		/* Reset bottom rate to zero as can't upwell from the sediments here */
 		mrate[0] = 0.0;

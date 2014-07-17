@@ -137,42 +137,45 @@ void Read_PSS_Change(MSEBoxModel *bm, FILE *pfp) {
 		/* Read the number of changes */
 		sprintf(str, "pss%d_numchanges", s);
 		readkeyprm_i(pfp, str, &bm->pss[s].numPssChanges);
-		//		fprintf(bm->logFile, "bm->pss[s].numPssChanges = %d\n", bm->pss[s].numPssChanges);
-		//		fprintf(bm->logFile, "bm->pss[s].ts.nv = %d\n", bm->pss[s].ts.nv);
 
-		/* Now allocate memory for each of these changes */
-		bm->pss[s].pssChange = Util_Alloc_Init_2D_Int(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
-		bm->pss[s].pssMult = Util_Alloc_Init_2D_Double(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0.0);
-		bm->pss[s].pssStart = Util_Alloc_Init_2D_Int(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
-		bm->pss[s].pssPeriod = Util_Alloc_Init_2D_Int(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
+		if(bm->pss[s].numPssChanges > 0){
+			//		fprintf(bm->logFile, "bm->pss[s].numPssChanges = %d\n", bm->pss[s].numPssChanges);
+			//		fprintf(bm->logFile, "bm->pss[s].ts.nv = %d\n", bm->pss[s].ts.nv);
 
-		for (i = 0; i < bm->pss[s].numPssChanges; i++) {
+			/* Now allocate memory for each of these changes */
+			bm->pss[s].pssChange = Util_Alloc_Init_2D_Int(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
+			bm->pss[s].pssMult = Util_Alloc_Init_2D_Double(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0.0);
+			bm->pss[s].pssStart = Util_Alloc_Init_2D_Int(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
+			bm->pss[s].pssPeriod = Util_Alloc_Init_2D_Int(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
 
-			/* Read the psschange list (pss - point source/sink) */
+			for (i = 0; i < bm->pss[s].numPssChanges; i++) {
 
-			sprintf(str, "pss%d_change%d", s, i);
-			readkeyprm_iarray_checked(pfp, integer_check, str, &bm->pss[s].pssChange[i], &counter, bm->pss[s].ts.nv - 1);
+				/* Read the psschange list (pss - point source/sink) */
 
-			/* Read the rest of the nutrient change parameters */
-			sprintf(str, "pss%d_mult%d", s, i);
-			readkeyprm_darray_checked(pfp, no_checking, str, &bm->pss[s].pssMult[i], &counter, bm->pss[s].ts.nv - 1);
+				sprintf(str, "pss%d_change%d", s, i);
+				readkeyprm_iarray_checked(pfp, integer_check, str, &bm->pss[s].pssChange[i], &counter, bm->pss[s].ts.nv - 1);
 
-			for (k = 0; k < bm->pss[s].ts.nv - 1; k++) {
-				//fprintf(bm->logFile, "bm->pss[s].pssMult[i][k] = %e\n", bm->pss[s].pssMult[i][k]);
+				/* Read the rest of the nutrient change parameters */
+				sprintf(str, "pss%d_mult%d", s, i);
+				readkeyprm_darray_checked(pfp, no_checking, str, &bm->pss[s].pssMult[i], &counter, bm->pss[s].ts.nv - 1);
 
-				if (bm->pss[s].pssChange[i][k] && bm->pss[s].pssMult[i][k] < 0)
-					quit("pss_mult values must be >0 for point sources that are being scaled.\n");
+				for (k = 0; k < bm->pss[s].ts.nv - 1; k++) {
+					//fprintf(bm->logFile, "bm->pss[s].pssMult[i][k] = %e\n", bm->pss[s].pssMult[i][k]);
+
+					if (bm->pss[s].pssChange[i][k] && bm->pss[s].pssMult[i][k] < 0)
+						quit("pss_mult values must be >0 for point sources that are being scaled.\n");
+				}
+
+				sprintf(str, "pss%d_period%d", s, i);
+				readkeyprm_iarray_checked(pfp, no_checking, str, &bm->pss[s].pssPeriod[i], &counter, bm->pss[s].ts.nv - 1);
+				for (k = 0; k < bm->pss[s].ts.nv - 1; k++) {
+					if (bm->pss[s].pssChange[i][k] && bm->pss[s].pssPeriod[i][k] <= 0)
+						quit("pss_period values must be >0 for point sources that are being scaled.\n");
+				}
+
+				sprintf(str, "pss%d_start%d", s, i);
+				readkeyprm_iarray_checked(pfp, no_checking, str, &bm->pss[s].pssStart[i], &counter, bm->pss[s].ts.nv - 1);
 			}
-
-			sprintf(str, "pss%d_period%d", s, i);
-			readkeyprm_iarray_checked(pfp, no_checking, str, &bm->pss[s].pssPeriod[i], &counter, bm->pss[s].ts.nv - 1);
-			for (k = 0; k < bm->pss[s].ts.nv - 1; k++) {
-				if (bm->pss[s].pssChange[i][k] && bm->pss[s].pssPeriod[i][k] <= 0)
-					quit("pss_period values must be >0 for point sources that are being scaled.\n");
-			}
-
-			sprintf(str, "pss%d_start%d", s, i);
-			readkeyprm_iarray_checked(pfp, no_checking, str, &bm->pss[s].pssStart[i], &counter, bm->pss[s].ts.nv - 1);
 		}
 	}
 }
