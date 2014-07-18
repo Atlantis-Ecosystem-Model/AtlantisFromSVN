@@ -166,6 +166,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	int nyears = year + 1;
 	int nf, nreg, CPUEfleet, assess_flag_sp, nfishery, index1, index2;
     int delay = bm->RBCestimation.AssessDelay;
+	int do_debug = 0;
     
     if (year - delay < 0)
         delay = year;  // So delay is long as possible even if not as long as desired
@@ -173,7 +174,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
     // Now reset year so its the final year of the assessment historical data series used
     year = year - delay;
         
-	int do_debug = 0;
+
 	if((bm->debug == debug_quota) && (bm->which_check == species)){
 		do_debug = 1;
 	}

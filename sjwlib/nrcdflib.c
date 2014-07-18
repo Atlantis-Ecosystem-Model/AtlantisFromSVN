@@ -1,12 +1,9 @@
-# include <stdlib.h>
-# include <stdio.h>
-# include <math.h>
-# include <time.h>
-# include <string.h>
-# include <float.h>
-#include <errno.h>
-
-
+#include <stdlib.h>
+#include <stdio.h>
+#include <math.h>
+#include <time.h>
+#include <string.h>
+#include <float.h>
 #include "sjwlib.h"
 
 

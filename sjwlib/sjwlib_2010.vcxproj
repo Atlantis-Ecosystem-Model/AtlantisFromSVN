@@ -102,6 +102,7 @@
     <ClCompile Include="diffusion.c" />
     <ClCompile Include="drandom.c" />
     <ClCompile Include="ellipt_coord.c" />
+    <ClCompile Include="erfc.c" />
     <ClCompile Include="geodetic.c" />
     <ClCompile Include="gridangle.c" />
     <ClCompile Include="gridmetric.c" />
@@ -110,6 +111,7 @@
     <ClCompile Include="mapproj.c" />
     <ClCompile Include="memory.c" />
     <ClCompile Include="netcdf.c" />
+    <ClCompile Include="nrcdflib.c" />
     <ClCompile Include="pointsourcesink.c" />
     <ClCompile Include="polar_coord.c" />
     <ClCompile Include="polyline.c" />

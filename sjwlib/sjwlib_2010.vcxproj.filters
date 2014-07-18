@@ -170,5 +170,11 @@
     <ClCompile Include="convertFileFormats.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="nrcdflib.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="erfc.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>
