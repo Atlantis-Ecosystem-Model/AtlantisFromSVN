@@ -4,6 +4,8 @@
 # include <time.h>
 # include <string.h>
 # include <float.h>
+#include <errno.h>
+
 
 #include "sjwlib.h"
 
