@@ -133,6 +133,9 @@
 				RelativePath=".\ellipt_coord.c">
 			</File>
 			<File
+				RelativePath=".\erfc.c">
+			</File>
+			<File
 				RelativePath=".\geodetic.c">
 			</File>
 			<File
@@ -155,6 +158,9 @@
 			</File>
 			<File
 				RelativePath=".\netcdf.c">
+			</File>
+			<File
+				RelativePath=".\nrcdflib.c">
 			</File>
 			<File
 				RelativePath=".\pointsourcesink.c">
@@ -223,6 +229,9 @@
 			</File>
 			<File
 				RelativePath=".\include\mapproj.h">
+			</File>
+			<File
+				RelativePath=".\include\nrcdflib.h">
 			</File>
 			<File
 				RelativePath=".\include\pointsourcesink.h">
