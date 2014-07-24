@@ -730,7 +730,7 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 								/* Calculate the new ratio */
 								newValue = elementValue + (elementflux * timeValue);
 								ratio = newValue / B;
-s
+
 								tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]] = ratio;
 
 
