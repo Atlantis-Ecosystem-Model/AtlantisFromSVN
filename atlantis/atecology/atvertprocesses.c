@@ -1377,6 +1377,8 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				/* Bec add - check with Beth */
 				boxLayerInfo->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[RefDetIndex][wc_id];
 				boxLayerInfo->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[LabDetIndex][wc_id];
+				boxLayerInfo->DetritusLost[SED][DRdet_id] += GRAZEinfo[RefDetIndex][SED];
+				boxLayerInfo->DetritusLost[SED][DLdet_id] += GRAZEinfo[LabDetIndex][SED];
 
 				if(bm->track_atomic_ratio == TRUE){
 
@@ -1398,6 +1400,9 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				boxLayerInfo->DetritusLostGlobal[level_id][wc_id][DRdet_id] += GRAZEinfo[RefDetIndex][wc_id];
 				boxLayerInfo->DetritusLostGlobal[level_id][wc_id][DLdet_id] += GRAZEinfo[LabDetIndex][wc_id];
 
+				boxLayerInfo->DetritusLostGlobal[level_id][SED][DRdet_id] += GRAZEinfo[RefDetIndex][SED];
+				boxLayerInfo->DetritusLostGlobal[level_id][SED][DLdet_id] += GRAZEinfo[LabDetIndex][SED];
+
 				boxLayerInfo->NutsProdGlobal[level_id][wc_id][NH_id] += VreleaseNHchrt;
 
 				/* Update the invertebrate eaten values  - the vertebrates have already been handled in Partition_Grazed_Fish. */
@@ -1418,10 +1423,11 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 							}
 							**/
 
-							if(bm->track_atomic_ratio == TRUE && GRAZEinfo[sp][habitat] > 0){
+
+							if(bm->track_atomic_ratio == TRUE && GRAZEinfo[sp][habitat] > 0){// && FunctGroupArray[sp].groupType != LAB_DET && FunctGroupArray[sp].groupType != REF_DET){
 
 								/* Only account for loss of element in prey - gain in predator is handled when we calculate the growth value. */
-								Loose_Element(bm, boxLayerInfo, habitat, sp, 0, GRAZEinfo[sp][habitat], level_id, isGlobal);
+								Loose_Element_From_Prey(bm, boxLayerInfo, habitat, sp, 0, GRAZEinfo[sp][habitat], level_id, isGlobal);
 							}
 
 						}
@@ -1467,6 +1473,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				TotSP += (spSPinfo[guildcase][cohort][SN_id] + spSPinfo[guildcase][cohort][RN_id]) * spSPinfo[guildcase][cohort][DEN_id] / bm->cell_vol;
 		}
 	}
+
 	if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
 		fprintf(llogfp, "Do_Vertebrate_Living %d\n", guildcase);
 		Print_Eat_Diagnostics(bm, logfp, guildcase, level_id, 2);

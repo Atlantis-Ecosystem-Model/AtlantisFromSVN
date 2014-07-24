@@ -913,14 +913,16 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 
 	/* Apply any scalars to growth at this stage now */
 	growth_scalar = Ecology_Get_Growth_Scalar(bm, guild, cohort);
+
+
 	FunctGroupArray[guild].growth[cohort] = growth_scalar * (E_SP * FunctGroupArray[guild].GrazeLive[cohort] + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth);
 
 	if(bm->track_atomic_ratio == TRUE){
 		if (FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType
 					== MOB_EP_OTHER)
-			scalar = smLayerThick;
+			scalar = growth_scalar *  smLayerThick;
 		else
-			scalar = 1.0;
+			scalar = growth_scalar * 1.0;
 
 		if (FunctGroupArray[guild].groupType == CEP)
 			Transfer_To_Pred(bm, boxLayerInfo, spGRAZEinfo, habitatType, guild, cohort, scalar, E_SP, EDR_SP, EDL_SP, WC);
@@ -2000,7 +2002,7 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 	/* Updating starting biomass for age structured invertebrate pools here */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
-			if ((FunctGroupArray[sp].isVertebrate == FALSE) && (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)) {
+			if ((FunctGroupArray[sp].isVertebrate == FALSE)){//&& (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)) {
 				bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
 				bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
 				bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];

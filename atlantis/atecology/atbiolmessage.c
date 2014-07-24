@@ -888,8 +888,10 @@ void Open_Ecology_Output_Files(MSEBoxModel *bm) {
 	/* Mortality estimates - per predator estimates */
 	mortppfp = Init_MortPerPredEst_File(bm);
 	specificmortppfp = Init_SpecificPredMortEst_File(bm);
-	/* Mortality estimates - simple overall estimates */
-	dietCheckfp = Init_DietCheck_File(bm);
+	if(bm->flagdietcheck){
+		/* Mortality estimates - simple overall estimates */
+		dietCheckfp = Init_DietCheck_File(bm);
+	}
 
 	if (bm->flag_macro_model)
 		vbiomSfp = Init_MacrophyteBiom_File(bm);
@@ -915,7 +917,9 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm) {
 	Util_Close_Output_File(mortppfp);
 	Util_Close_Output_File(specificmortfp);
 	Util_Close_Output_File(specificmortppfp);
-	Util_Close_Output_File(dietCheckfp);
+	if(bm->flagdietcheck){
+		Util_Close_Output_File(dietCheckfp);
+	}
 	Util_Close_Output_File(migrationfp);
 	Util_Close_Output_File(sizeDataFP);
 	Util_Close_Output_File(boxBiomassfp);
@@ -1886,7 +1890,7 @@ static void Write_DietCheck(FILE *fid, MSEBoxModel *bm) {
 	/* Write natural mortality values */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
-		if (flag_sp) {
+		if (flag_sp && FunctGroupArray[sp].isPredator == TRUE) {
 			for (habitat = wc_id; habitat <= epi_id; habitat++) {
 				fprintf(fid, "%e %s %s", bm->dayt, FunctGroupArray[sp].groupCode, HABITAT_NAMES[habitat]);
 

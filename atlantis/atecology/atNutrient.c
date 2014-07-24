@@ -208,8 +208,10 @@ void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		/**
 		 Labile detritus in the water column
 		 **/
+
 		boxLayerInfo->localWCFlux[FunctGroupArray[LabDetIndex].totNTracers[0]] += boxLayerInfo->DetritusProd[wc_id][DLdet_id]
 				- boxLayerInfo->DetritusLost[WC][DLdet_id];
+
 
 		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][epi_id][DiagnostDL_id] = boxLayerInfo->localWCFlux[FunctGroupArray[LabDetIndex].totNTracers[0]];
 
@@ -219,6 +221,7 @@ void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		/**
 		 Labile detritus in sediment.
 		 **/
+
 		boxLayerInfo->localSEDFlux[FunctGroupArray[LabDetIndex].totNTracers[0]] += boxLayerInfo->DetritusProd[sed_id][DLdet_id]
 				- boxLayerInfo->DetritusLost[SED][DLdet_id];
 
@@ -798,6 +801,7 @@ void Carbon_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 	case EPIFAUNA:
 		boxLayerInfo->localWCFlux[C_i] += boxLayerInfo->NutsProd[wc_id][C_id];
 		boxLayerInfo->localSEDFlux[C_i] += boxLayerInfo->NutsProd[sed_id][C_id];
+
 		break;
 	}
     
