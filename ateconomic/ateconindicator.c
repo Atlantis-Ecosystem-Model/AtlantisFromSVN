@@ -345,10 +345,10 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 	}
 
 	/* Average size of catch */
-	bm->SUBFLEET_ECONprms[nf][ns][size_ind_id] = Assess_Add_Error(flagcatch, Harvest_Get_Harvest_Index(bm, nf, avg_sze_id), k_avgcatch, k_varcatch);
+	bm->SUBFLEET_ECONprms[nf][ns][size_ind_id] = Assess_Add_Error(bm, flagcatch, Harvest_Get_Harvest_Index(bm, nf, avg_sze_id), k_avgcatch, k_varcatch);
 
 	/* Composition of catch */
-	bm->SUBFLEET_ECONprms[nf][ns][comp_ind_id] = Assess_Add_Error(flagcatch, Harvest_Get_Harvest_Index(bm, nf, sp_comp_id), k_avgcatch, k_varcatch);
+	bm->SUBFLEET_ECONprms[nf][ns][comp_ind_id] = Assess_Add_Error(bm, flagcatch, Harvest_Get_Harvest_Index(bm, nf, sp_comp_id), k_avgcatch, k_varcatch);
 
 	/* Extent of spatial management */
 	flagfcmpa = (int) (bm->FISHERYprms[nf][flagmpa_id]);

@@ -375,7 +375,8 @@ void Util_XML_Read_Impacted_Group_Param(MSEBoxModel *bm, char *fileName, xmlNode
 	if (attributeGroup == NULL)
 		quit("Util_XML_Read_Impacted_Group_Param - %s attribute group not found.\n", errorString);
 
-	printf("Read fisheries groups parameters %s\n", FisheryGroupParamsArray[index].tag);
+    if(verbose)
+        printf("Read fisheries groups parameters %s\n", FisheryGroupParamsArray[index].tag);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isImpacted == TRUE) {

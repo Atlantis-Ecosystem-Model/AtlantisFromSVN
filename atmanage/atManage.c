@@ -71,6 +71,8 @@ static void Check_CAP(MSEBoxModel *bm, FILE *llogfp);
 static void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);
 static void Update_Port_Population(MSEBoxModel *bm, FILE *llogfp);
 static void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp);
+static void allocate_catch(MSEBoxModel *bm, int sp, int nf, int ij, int k, double *catch_unalloced, double *weighted_depth, double this_catch, FILE *llogfp);
+
 /**
  * \brief Calculate the effort - this is run at each model timestep to determine what is the
  * current appropriate level of effort for each box for each fishery. Annual management options
@@ -2382,13 +2384,18 @@ int Manage_Get_Max_Species_Fishery_Param(MSEBoxModel *bm, int paramIndex) {
 void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
     
     int sp, nf, ij, k, ns, this_shot, nc, just_spotted, this_gun, this_catchbin;
-    double tot_nboat, tot_hold, shotcount, step1, max_prob, weighted_depth, catch_unalloced, final_shot_catch, new_sum, abscatch, x,
-        min_shots, max_shots, tot_effort, sum_prob, effort_contrib, tot_effort_contrib, this_catch, catch_left,
-        this_discards, prop_discard, min_catch, max_catch, diff_Catch, final_shot_discards, prop_used,
-        min_effort, this_effort, final_shot_effort;
+    double tot_nboat, tot_hold, shotcount, step1, max_prob, weighted_depth, catch_unalloced, final_shot_catch, abscatch, x, totC,
+        min_shots, max_shots, tot_effort, sum_prob, effort_contrib, tot_effort_contrib, this_catch, catch_left, this_discards,
+        prop_discard, min_catch, max_catch, diff_Catch, final_shot_discards, min_effort, this_effort, final_shot_effort, tot_alloced;
     double hr_per_dt = (bm->dt / 86400) * 24.0;  // So converting dt in to per day rate and then multiple by 24 to see number of hours.
     int num_shots_per_day = (int)(ceil(24 / bm->K_min_shotlength));
     int max_poss_shots = bm->K_max_num_subfleet * bm->K_max_num_boats * num_shots_per_day + bm->nbox + 1;
+    int step_tolerance = 10;
+    int numstep = 0;
+    int do_debug = 0;
+    
+    if(bm->dayt < 1.0)
+        return;
     
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
         if(bm->FISHERYprms[nf][flagneed_shots_id]) {
@@ -2442,18 +2449,19 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                 
                 this_shot = 0;
                 max_prob = 1.0;
+                Util_Init_1D_Int(bm->shot_loc, max_poss_shots, 0.0);
                 while (this_shot < nshot) {
                     step1 = drandom(0.0, max_prob);
                     sum_prob = 0.0;
                     for (ij = 0; ij < bm->nbox; ij++) {
                         sum_prob += bm->prop_effort[ij];
-                        if (step1 < sum_prob) {
+                        if (step1 <= sum_prob) {
                             bm->shot_loc[this_shot] = ij;
                             bm->box_done[ij] = 1;
+                            this_shot++;
                             break;
                         }
                     }
-                    this_shot++;
                 }
                 // Make sure all the boxes with catch are included - if not pad out the list now
                 for (ij = 0; ij < bm->nbox; ij++) {
@@ -2478,11 +2486,11 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                 
                 /* Get catch and effort */
                 this_shot = 0;
-                Util_Init_1D_Int(bm->shot_loc, max_poss_shots, 0.0);
                 while (this_shot < nshot) {
                     abscatch = 0.0;
                     ij = bm->shot_loc[this_shot];  // location of the shot
-                // Find whether a gun skipper or a mediocre one - assumes "good" and "poor" fisherman - for now base it on flexweight
+                    
+                 // Find whether a gun skipper or a mediocre one - assumes "good" and "poor" fisherman - for now base it on flexweight
                 // Use flexweight with threshold at 0.2 >= this = gun less than = poor
                     effort_contrib = 0.0;
                     tot_effort_contrib = 0.0;
@@ -2495,7 +2503,7 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                         if (bm->SUBFLEET_ECONprms[nf][ns][flexweight_id] < bm->gun_flexthresh)
                             effort_contrib += bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id];
                     }
-                    effort_contrib /= tot_effort_contrib;
+                    effort_contrib /= (tot_effort_contrib + small_num);
                     step1 = drandom(0.0, 1.0);
                     if (step1 < effort_contrib)  // Drawn someone who is not a gun skipper
                         this_gun = 0;
@@ -2516,6 +2524,10 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                                 catch_left = 0.0;
                             this_catch += catch_left;
                             bm->prop_depth[k] += catch_left;
+                            
+                            if(do_debug)
+                                fprintf(llogfp, "Time %e box%d-%d this_catch: %e catch_left: %e (catch %e allocated_catch: %e)\n",
+                                    bm->dayt, ij, k, this_catch, catch_left, (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg), bm->alloced_catch[sp][ij][k]);
                         }
                         for (k = 0; k < bm->boxes[ij].nz; k++) {
                             bm->prop_depth[k] /= (this_catch + small_num);
@@ -2548,9 +2560,12 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                             final_shot_catch = this_catch;
                         abscatch += final_shot_catch;
                         
+                        if(do_debug)
+                            fprintf(llogfp, "Time: %e %s shot %d box %d min_catch: %e max_catch: %e diff_catch: %e final_shot_catch: %e (step1: %e) this_catch: %e this_catchbin: %d size_catchbin: %e\n", bm->dayt, FisheryArray[nf].fisheryCode, this_shot, ij, min_catch, max_catch, diff_Catch, final_shot_catch, step1, this_catch, this_catchbin, bm->size_catchbin);
+                        
                         // Find corresponding discards
                         step1 = final_shot_catch * prop_discard;
-                        final_shot_discards = Assess_Add_Error(bm->CPUEshotfdis, step1, bm->CPUEshotavgdis, bm->CPUEshotvartdis);
+                        final_shot_discards = Assess_Add_Error(bm, bm->CPUEshotfdis, step1, bm->CPUEshotavgdis, bm->CPUEshotvartdis);
                         if(final_shot_discards > this_discards)
                             final_shot_discards = this_discards;
                         
@@ -2559,34 +2574,27 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                         weighted_depth = 0.0;
                         catch_unalloced = final_shot_catch;
                         sum_prob = 0.0;
-                        while (catch_unalloced > 0.0) {
+                        
+                        // Start with random allocation
+                        numstep = 0;
+                        while ((catch_unalloced > 0.0) && (numstep < step_tolerance)) {
                             step1 = drandom(0.0, 1.0);
                             for (k = 0; k < bm->boxes[ij].nz; k++) {
                                 sum_prob += bm->prop_depth[k];
                                 if (step1 < sum_prob) {
-                                    catch_left = (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg) - bm->alloced_catch[sp][ij][k];
-                                    if (catch_left > 0.0) {
-                                        bm->alloced_catch[sp][ij][k] += catch_left;
-                                        catch_unalloced -= catch_left;
-                                        weighted_depth += bm->boxes[ij].dz[k] * catch_left;
-                                        prop_used = catch_left / this_catch;
-                                        bm->prop_depth[k] -= prop_used;
-                                        if (bm->prop_depth[k] < 0.0)
-                                            bm->prop_depth[k] = 0.0;
-                                        new_sum = 1.0 - prop_used;
-                                        if (new_sum > 0.0) {
-                                            for (ij = 0; ij < bm->nbox; ij++) {
-                                                bm->prop_effort[ij] /= (new_sum + small_num);
-                                            }
-                                        } else {
-                                            catch_unalloced = 0.0;
-                                        }
-                                    }
+                                    allocate_catch(bm, sp, nf, ij, k, &catch_unalloced, &weighted_depth, this_catch, llogfp);
                                 }
                             }
+                            numstep++;
                         }
-                        weighted_depth /= (final_shot_catch + small_num);
+                        // Now iteratively allocate any remaining
+                        if (catch_unalloced > 0.0) {
+                            for (k = 0; k < bm->boxes[ij].nz; k++) {
+                                allocate_catch(bm, sp, nf, ij, k, &catch_unalloced, &weighted_depth, this_catch, llogfp);
+                            }
+                        }
                         
+                        weighted_depth /= (final_shot_catch + small_num);
                         
                         // Store results
                         bm->ShotData[this_shot][sp][wdepth_id] = weighted_depth;
@@ -2598,15 +2606,21 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                     // Find out how much effort used per shot
                     x = (abscatch / bm->size_catchbin);
                     min_effort = bm->min_effort_coefft * x + bm->min_effort_const;
-                    step1 = bm->Effort_hdistrib[ij][nf][today_effort] / 24.0;  // As originally in days and want hours
-                    if ((min_effort > step1) && (step1 > 0.0))
-                        this_effort = step1;
-                    else
-                        this_effort = min_effort;
+                    if(min_effort < 0.0)
+                        min_effort = 0.0;
+                    this_effort = bm->Effort_hdistrib[ij][nf][today_effort] * 24.0;  // As originally in days and want hours
                     step1 = this_effort - min_effort;
-                    final_shot_effort = Assess_Add_Error(bm->CPUEshotfeff, step1, bm->CPUEshotavgeff, bm->CPUEshotvareff) + min_effort;
+                    
+                    final_shot_effort = Assess_Add_Error(bm, bm->CPUEshotfeff, step1, bm->CPUEshotavgeff, bm->CPUEshotvareff) + min_effort;
                     if (final_shot_effort > this_effort)
                         final_shot_effort = this_effort;
+                    if (final_shot_effort < 0.0)
+                        final_shot_effort = 0.0;
+                    
+                    //if(do_debug)
+                    if(bm->newmonth)
+                        fprintf(llogfp, "Time: %e %s shot %d box %d min_effort: %e x: %e this_effort: %e final_shot_effort: %e\n",
+                                bm->dayt, FisheryArray[nf].fisheryCode, this_shot, ij, min_effort, x, this_effort, final_shot_effort);
 
                     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
                         bm->ShotData[this_shot][sp][teffort_id] = final_shot_effort;
@@ -2617,26 +2631,44 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                 }
             
                 /* Get the left overs */
-                for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-                    weighted_depth = 0.0;
-                    bm->ShotData[this_shot][sp][tcatch_id] = 0.0;
-                    for (ij=0; ij < bm->nbox; ij++) {
-                        bm->ShotData[this_shot][sp][tloc_id] = ij;
-                        bm->ShotData[this_shot][sp][teffort_id] += ((bm->Effort_hdistrib[ij][nf][today_effort] / 24.0 ) - bm->alloced_effort[ij]);
-                        for (k = 0; k < bm->boxes[ij].nz; k++) {
-                            bm->ShotData[this_shot][sp][wdepth_id] += (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg) - bm->alloced_catch[sp][ij][k];
-                            bm->ShotData[this_shot][sp][tcatch_id] += (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg) - bm->alloced_catch[sp][ij][k];
-                            bm->ShotData[this_shot][sp][tdiscard_id] += (bm->Discards[ij][sp][nf] * bm->X_CN * mg_2_kg) - bm->alloced_discard[sp][ij];
+                if(bm->flagfullCPUEreport){
+                    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                        weighted_depth = 0.0;
+                        bm->ShotData[this_shot][sp][tcatch_id] = 0.0;
+                        for (ij=0; ij < bm->nbox; ij++) {
+                            bm->ShotData[this_shot][sp][tloc_id] = ij;
+                            bm->ShotData[this_shot][sp][teffort_id] += ((bm->Effort_hdistrib[ij][nf][today_effort] / 24.0 ) - bm->alloced_effort[ij]);
+                            for (k = 0; k < bm->boxes[ij].nz; k++) {
+                                bm->ShotData[this_shot][sp][wdepth_id] += (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg) - bm->alloced_catch[sp][ij][k];
+                                bm->ShotData[this_shot][sp][tcatch_id] += (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg) - bm->alloced_catch[sp][ij][k];
+                                bm->ShotData[this_shot][sp][tdiscard_id] += (bm->Discards[ij][sp][nf] * bm->X_CN * mg_2_kg) - bm->alloced_discard[sp][ij];
+                            }
                         }
+                        bm->ShotData[this_shot][sp][wdepth_id] /= (bm->ShotData[this_shot][sp][tcatch_id] + small_num);
                     }
-                    bm->ShotData[this_shot][sp][wdepth_id] /= (bm->ShotData[this_shot][sp][tcatch_id] + small_num);
                 }
                 
+                /* Find amount allocated overall for repoprting purposes */
+                for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                    tot_alloced = 0.0;
+                    totC = 0.0;
+                    for (ij=0; ij < bm->nbox; ij++) {
+                        for (k = 0; k < bm->boxes[ij].nz; k++) {
+                            totC += (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg);
+                            tot_alloced += bm->alloced_catch[sp][ij][k];
+                        }
+                    }
+                }
+                if ( totC > 0.0 )
+                    tot_alloced /= totC;
+                else
+                    tot_alloced = 0.0;
+                
                 /* Report the results */
-                Write_CPUEreport(bm, nf, llogfp);
+                Write_CPUEreport(bm, nf, llogfp, tot_alloced);
                 
             } else {
-                quit("Asked for CPUE per shot to be generated for %s caught by %s, but this is only possible for fisheries with effortmodel setting of %d. Reset effortfleet or add code\n", FisheryArray[nf].name, FunctGroupArray[sp].groupCode);
+                quit("Asked for CPUE per shot to be generated for %s but this is only possible for fisheries with effortmodel setting >%d. Reset effortfleet or add code\n", FisheryArray[nf].name, rec_econ_model);
             }
         }
     }
@@ -2645,3 +2677,31 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
  
 }
 
+/*
+ * \brief Allocating geenrated catch to actual depths in selected box 
+ */
+void allocate_catch(MSEBoxModel *bm, int sp, int nf, int ij, int k, double *catch_unalloced, double *weighted_depth, double this_catch, FILE *llogfp) {
+    
+    double prop_used, new_sum;
+    double catch_left = (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg) - bm->alloced_catch[sp][ij][k];
+    
+    if (catch_left > 0.0) {
+        bm->alloced_catch[sp][ij][k] += catch_left;
+        *catch_unalloced -= catch_left;
+        *weighted_depth += bm->boxes[ij].dz[k] * catch_left;
+        prop_used = catch_left / (this_catch + small_num);
+        bm->prop_depth[k] -= prop_used;
+        if (bm->prop_depth[k] < 0.0)
+            bm->prop_depth[k] = 0.0;
+        new_sum = 1.0 - prop_used;
+        if (new_sum > 0.0) {
+            for (ij = 0; ij < bm->nbox; ij++) {
+                bm->prop_effort[ij] /= (new_sum + small_num);
+            }
+        } else {
+            *catch_unalloced = 0.0;
+        }
+    }
+    
+    return;
+}

@@ -84,6 +84,7 @@
 #include <atEconomic.h>
 #include <atEconomicSetup.h>
 #include "atHarvestLib.h"
+#include "atManageLib.h"
 #include <convertXML.h>
 
 void Pre_Load_Array_Alloc(MSEBoxModel *bm);
@@ -336,7 +337,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
-	/*Spatial CPUE and DisPUE - correct units (form pounds) for our American collegues */
+	/* Spatial CPUE and DisPUE - correct units (form pounds) for our American collegues */
 	if (flaglbs) {
 		for (b = 0; b < bm->nbox; b++) {
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
@@ -608,6 +609,12 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
+    /* If doing CPUE generation create the arrays - at some point this may need to be moved back to management lib */
+    if(bm->flagStoreShotCPUE){
+        CreateCPUEGenArrays(bm, llogfp);
+        GenerateCPUEDistribution(bm, llogfp);
+    }
+    
 	/* Setup the indicator strings */
 	Init_Econ_Index_Names(bm);
 	Init_Port_Index_Names(bm);

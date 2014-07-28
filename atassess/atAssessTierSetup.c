@@ -973,6 +973,7 @@ void getF20_40_48_init_len(MSEBoxModel *bm, int species){
 
 		thisfval = i / nfintt;
 	}
+
 }
 
 /******************************************************************************

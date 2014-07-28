@@ -179,6 +179,8 @@ FILE * initCPUEGenFile(MSEBoxModel *bm) {
 	FILE *fid;
 	char fname[BMSLEN];
     
+    printf("Actually creating CPUE file\n");
+    
 	/** Create filename **/
 	sprintf(fname, "%sCPUEgen.txt", bm->startfname);
 	printf("Creating %s\n", fname);
@@ -188,7 +190,7 @@ FILE * initCPUEGenFile(MSEBoxModel *bm) {
 		quit("initCPUEGenFile: Can't open %s\n", fname);
     
 	/** Column definitions **/
-	fprintf(fid, "Time Species ShotID Fishery Catch Discards Effort Depth\n");
+	fprintf(fid, "Time Species ShotID Box Fishery Catch Discards Effort Depth FinalPropAlloc\n");
     
 	/* Return file pointer */
 	return (fid);
@@ -197,14 +199,18 @@ FILE * initCPUEGenFile(MSEBoxModel *bm) {
 /***************************************************************************************************************************************************************
  * \brief Write out the generated CPUE data
  */
-void Write_CPUEreport(MSEBoxModel *bm, int nf, FILE *llogfp)
+void Write_CPUEreport(MSEBoxModel *bm, int nf, FILE *llogfp, double tot_alloced)
 {
     int sp, ns, flag_sp;
 
     
     // Initialise files if necessary
-    if( !cpuefp )
+    if( !cpuefp ) {
+        printf("Creating CPUE file\n");
+        
         cpuefp = initCPUEGenFile(bm);
+        
+    }
 
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
@@ -212,10 +218,11 @@ void Write_CPUEreport(MSEBoxModel *bm, int nf, FILE *llogfp)
            continue;  // As no data recorded
         else {
             for(ns=0; ns < nshot; ns++) {
-                fprintf(cpuefp,"%e %s %d %s %e %e %e %e\n",
-                    bm->dayt, FunctGroupArray[sp].groupCode, (int)(bm->ShotData[ns][sp][tloc_id]), FisheryArray[nf].name,
+                fprintf(cpuefp,"%e %s %d %d %s %e %e %e %e %e\n",
+                    bm->dayt, FunctGroupArray[sp].groupCode, ns, (int)(bm->ShotData[ns][sp][tloc_id]), FisheryArray[nf].fisheryCode,
                     bm->ShotData[ns][sp][tcatch_id], bm->ShotData[ns][sp][tdiscard_id],
-                    bm->ShotData[ns][sp][teffort_id], bm->ShotData[ns][sp][wdepth_id]);
+                    bm->ShotData[ns][sp][teffort_id], bm->ShotData[ns][sp][wdepth_id],
+                    tot_alloced);
             }
         }
     }

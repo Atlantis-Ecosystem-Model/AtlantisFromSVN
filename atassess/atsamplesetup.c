@@ -474,9 +474,9 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 			for (i = 0; i < bm->K_num_tot_sp; i++) {
 				if (FunctGroupArray[i].isFished == TRUE) {
 					for (b = 0; b < numyears; b++) {
-						bm->rand[i][startN_id][b] = Assess_Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
-						bm->rand[i][calcF_id][b] = Assess_Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
-						bm->rand[i][calcM_id][b] = Assess_Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
+						bm->rand[i][startN_id][b] = Assess_Add_Error(bm, flagprms, 1.0, k_avgprms, k_varprms);
+						bm->rand[i][calcF_id][b] = Assess_Add_Error(bm, flagprms, 1.0, k_avgprms, k_varprms);
+						bm->rand[i][calcM_id][b] = Assess_Add_Error(bm, flagprms, 1.0, k_avgprms, k_varprms);
 					}
 				}
 			}

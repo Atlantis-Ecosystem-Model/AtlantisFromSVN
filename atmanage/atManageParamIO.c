@@ -569,6 +569,37 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 
 	bm->useRBCTiers = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "useRBCTiers"));
     bm->do_assessing = 1;
+    
+    /* Load shot level CPUE params if necessary */
+    if(bm->flagStoreShotCPUE) {
+        bm->flagfullCPUEreport = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagfullCPUEreport"));
+
+        bm->PerShotCDFtype = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, integer_check, "PerShotCDFtype"));
+        bm->CPUEshotfdis = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, integer_check, "CPUEshotfdis"));
+        bm->CPUEshotavgdis = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "CPUEshotfdis");
+        bm->CPUEshotvartdis = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "CPUEshotvartdis");
+    
+        bm->CPUEshotfeff = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, integer_check, "CPUEshotfeff"));
+        bm->CPUEshotavgeff = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "CPUEshotavgeff");
+        bm->CPUEshotvareff = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "CPUEshotvareff");
+    
+        bm->gun_flexthresh = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "gun_flexthresh");
+        bm->K_min_shotlength = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "K_min_shotlength");
+    
+        bm->K_num_catchbin = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, integer_check, "K_num_catchbin"));
+        bm->size_catchbin = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "size_catchbin");
+        bm->min_effort_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "min_effort_coefft");
+        bm->min_effort_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "min_effort_const");
+    
+        bm->cpue_cdf_poor_r = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, integer_check, "cpue_cdf_poor_r"));
+        bm->cpue_cdf_poor_p = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "cpue_cdf_poor_p");
+        bm->cpue_cdf_top_r = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, integer_check, "cpue_cdf_top_r"));
+        bm->cpue_cdf_top_p = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "cpue_cdf_top_p");
+        
+        Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, flagPerShotCPUE_id);
+
+    }
+
 }
 
 void readManagementSenarioFlagsXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
@@ -1005,7 +1036,7 @@ int Read_Manage_Paramaters(MSEBoxModel *bm, char *filename) {
 	readManagementPerformanceIndicatorsXML(bm, filename, inputDoc->children);
 	readSpatialManagementXML(bm, filename, inputDoc->children);
 	readGearConflictXML(bm, filename, inputDoc->children);
-
+    
 	// Used to do tiered read-in here but moved to the assessment library
 
 	xmlFreeDoc(inputDoc);

@@ -2211,7 +2211,7 @@ static FILE * Init_AgeBiom_File(MSEBoxModel *bm) {
 }
 
 /**
- *	\brief Routines to write data to the Age structrured Biomass information file
+ *	\brief Routines to write data to the Age structrured Biomass information file - now in t, used to be in mg N
  *
  */
 static void Write_AgeBiomass(FILE *fid, MSEBoxModel *bm) {
@@ -2226,7 +2226,7 @@ static void Write_AgeBiomass(FILE *fid, MSEBoxModel *bm) {
 	/* Write absolute values */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-			fprintf(fid, " %e", bm->totagepop[sp][cohort]);
+			fprintf(fid, " %e", bm->totagepop[sp][cohort] * bm->X_CN * mg_2_tonne);
 
 		}
 	}

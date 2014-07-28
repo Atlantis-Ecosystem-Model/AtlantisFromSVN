@@ -198,7 +198,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp) {
 	int ns, nf, sp, month, nyr, num_moving, fishery_id, subf_id, this_fishery, this_subfleet, new_boats, porti, home_port, old_boats, nbuyout, do_rescale,
 			num_new, tot_new, debt_lost, do_debug_base, do_debug = 0;
 	int maxmonth = 12;
-    int orig_max_num_boats;
+    int orig_max_num_boats, boat_count;
 
 	if (((bm->debug == debug_econeffort) || (bm->debug == debug_econ)) && (bm->dayt > bm->checkstart)) {
 		do_debug_base = 1;
@@ -725,10 +725,14 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp) {
 		}
         
         // Check on max_num_boats
-        for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
-            bm-> K_max_num_boats += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+        boat_count = 0;
+        if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
+            for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+               boat_count += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+            }
+            if (boat_count > bm->K_max_num_boats )
+                bm->K_max_num_boats = boat_count;
         }
-
 	}
     
     // Sanity check on max_num_boats

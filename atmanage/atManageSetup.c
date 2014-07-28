@@ -266,7 +266,8 @@
 #include "atManage.h"
 #include "atManagePrivate.h"
 #include <convertXML.h>
-#include "atHarvestLib.h"
+#include "atAssessLib.h"
+#include "atHarvestLib.h"  // so can access error and cdf distribution types
 #include "atSS3LinkLib.h"
 
 static int Init_Manage_Flags(MSEBoxModel *bm, FILE *llogfp);
@@ -853,10 +854,12 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	free1d(FrefAi);
 	free1d(LeverUsei);
     
-    /* Generate CPUE data negative biominal distributions */
+    /* Generate CPUE data negative biominal distributions - moved to economics library as need subfleet array which not created here yet
     if(bm->flagStoreShotCPUE){
+        CreateCPUEGenArrays(bm, llogfp);
         GenerateCPUEDistribution(bm, llogfp);
     }
+    */
 
 	return;
 }
@@ -1339,6 +1342,19 @@ void Manage_Free(MSEBoxModel *bm) {
 	}
 	if (LeverQueue)
 		free3d(LeverQueue);
+    
+    if(bm->flagStoreShotCPUE) {
+        free2d(cpue_cdf);
+        i_free1d(bm->box_done);
+        i_free1d(bm->shot_loc);
+        free1d(bm->alloced_effort);
+        free3d(bm->alloced_catch);
+        free2d(bm->alloced_discard);
+        free1d(bm->prop_depth);
+        free1d(bm->prop_effort);
+        free3d(bm->ShotData);
+
+    }
 
 	/** Free the fisheries time series memory */
 	Harvest_Free_Time_Series(bm->tsResid, bm->ntsResid);
@@ -1415,7 +1431,7 @@ void GenerateCPUEDistribution(MSEBoxModel *bm, FILE *llogfp) {
     double step1, step2;
     
     // First generate the relevant arrays
-    
+    cpue_cdf = Util_Alloc_Init_2D_Double(2, bm->K_num_catchbin, 0.0);
     
     // Now populate the cdf
     for (i=0; i < bm->K_num_catchbin; i++) {
@@ -1439,29 +1455,34 @@ void GenerateCPUEDistribution(MSEBoxModel *bm, FILE *llogfp) {
 /***************************************************************************************************************************************************************
  *
  * \brief Generate the cdf for the distriibutiosn to be used in creating the shot level CPUE data
- *
-void CreateCPUEGenArrays(MSEBoxModel *bm) {
+ */
+void CreateCPUEGenArrays(MSEBoxModel *bm, FILE *llogfp) {
+    int nf, ns, boat_count;
     int num_shots_per_day = (int)(ceil(24 / bm->K_min_shotlength));
-    int max_poss_shots = bm->K_max_num_subfleet * bm->K_max_num_boats * num_shots_per_day + bm->nbox + 1;
+    int max_poss_shots;
 
-    bm-> K_max_num_boats = 0;
-    for (fleet = 0; fleet < bm->K_num_fisheries; fleet++) {
-        for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
-            bm-> K_max_num_boats += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+    bm->K_max_num_boats = 0;
+    for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+        boat_count = 0;
+        if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
+            for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+                boat_count += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+            }
+            if (boat_count > bm->K_max_num_boats )
+                bm->K_max_num_boats = boat_count;
         }
     }
     
-    box_done = Util_Alloc_Init_1D_Int(bm->nbox, 0);
-    shot_loc = Util_Alloc_Init_1D_Int(max_poss_shots, 0);
+    max_poss_shots = bm->K_max_num_subfleet * bm->K_max_num_boats * num_shots_per_day + bm->nbox + 1;
 
-    
-double *alloced_effort; 
- double ***alloced_catch;
-double **alloced_discard;
-double *prop_depth;
-double *prop_effort;
-double ***ShotData;     
+    bm->box_done = Util_Alloc_Init_1D_Int(bm->nbox, 0);
+    bm->shot_loc = Util_Alloc_Init_1D_Int(max_poss_shots, 0);
+    bm->alloced_effort = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+    bm->alloced_catch = Util_Alloc_Init_3D_Double(bm->wcnz, bm->nbox, bm->K_num_tot_sp, 0.0);
+    bm->alloced_discard = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_tot_sp, 0.0);
+    bm->prop_depth = Util_Alloc_Init_1D_Double(bm->wcnz, 0.0);
+    bm->prop_effort = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+    bm->ShotData = Util_Alloc_Init_3D_Double(5, bm->K_num_tot_sp, max_poss_shots, 0.0);
 
     return;
 }
-*/

@@ -1782,9 +1782,6 @@ typedef enum {
 #define tloc_id 4
 #define K_num_shot_data_entries 5
 
-/******* CDF types *********/
-#define negbiom_type 0
-
 // negative binomial here for now but could also have normal, gamma, poisson etc
 
 /******* Sampling model indices *******/
@@ -1857,11 +1854,6 @@ typedef enum {
 //#define est_msy_id 7
 //
 //#define num_est_prm 8
-
-///* Error types */
-//#define uniform_err 0
-//#define normal_err 1
-//#define lognorm_err 2
 
 ///* Sample types */
 //#define samplestock_id 0
@@ -3995,7 +3987,8 @@ typedef struct {
     
     /********** Shot per shot related parameters ***********/
     
-    int flagStoreShotCPUE; /* Flag indicating whether storing per shot CPUE */
+    int flagStoreShotCPUE; /**< Flag indicating whether storing per shot CPUE */
+    int flagfullCPUEreport; /**< Flag indicating whether to store "remaining to be allocated catch/effort data" or just the calculated shots only */
     int PerShotCDFtype;  /**< Shape of cdf distribution for generating CPUE */
     int CPUEshotfdis;   /**< Flag indicating what error type (normal etc) to use for discards when generating shot-by-shot CPUE data */
     double CPUEshotavgdis;   /**< Bias (as proportion pf true value) parameter for discards when generating shot-by-shot CPUE data */
@@ -4486,7 +4479,7 @@ void Harvest_Read_Time_Series(char *folderPath, char *name, char *tsname, char *
 /* Assessment related prototypes */
 // Used to be in atsample.h but put here as also called from atManageTier
 // (for the downhill_simplex component of that code)
-double Assess_Add_Error(int er_case, double true_val, double a, double v);
+double Assess_Add_Error(MSEBoxModel *bm, int er_case, double true_val, double a, double v);
 double Funk(MSEBoxModel *bm, int funkflag, int sp, int nchrt, int ndim, int YrMax, double prm_sp, double *X, FILE *ofp, double *xpar);
 double EquilF_Funk(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp);
 double SurplusProduction(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp);

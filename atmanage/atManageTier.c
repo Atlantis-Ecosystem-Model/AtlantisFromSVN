@@ -214,6 +214,9 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	}
     
 	/******* Calculate average current catch and discard rate - from catch data *******/
+    if (bm->dayt > 10584)
+        printf("About to do tier averages\n");
+
 	Tier_averages(bm, species, year, tier, &current_catch, &discard_rate, bm->RBCestimation.RBCspeciesArray[species].propcatch, bm->RBCestimation.RBCspeciesArray[species].avprop, bm->RBCestimation.RBCspeciesArray[species].propcatch_reg, bm->RBCestimation.RBCspeciesArray[species].avprop_reg, llogfp);
 
 	/******* Do the tier analyses *******/
@@ -275,6 +278,10 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 		}
 		break;
 	case tier5: //  ---------------- tier 5 --------------------
+            
+        if (bm->dayt > 10584)
+            printf("Entering tier5 calcs\n");
+            
 		if (tiertype == orig_tier_rule) {         // Surplus production
 			TierFive_SP(bm, species, year, llogfp, tier5fp);
 		} else if (tiertype == new_tier_rule) {    // av length
@@ -308,6 +315,10 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
             }
         }
 	} else {
+        
+        if (bm->dayt > 10584)
+            printf("Finished tier calculations and applying meta rules\n");
+        
 		//  if Tier 1 assessment and SS has not converged, ignore this assessment and set catches to
 		//  those used in previous year
 		// TODO: Ask Sally if AssessFail case should only apply to Tier1 as the note says
@@ -433,6 +444,10 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 				bm->dayt, FunctGroupArray[species].groupCode, current_catch,
 				bm->RBCestimation.RBCspeciesParam[species][Fcurr_id], RBC, discard_rate, TAC);
 	}
+    
+    if (bm->dayt > 10584)
+        printf("Assessment finished\n");
+
 
 	return;
 
@@ -1529,6 +1544,9 @@ void newTier3Rule(MSEBoxModel *bm, int species, int year, double current_catch, 
 	double frbc, step1;
 	int do_debug = 0;
 
+    if (bm->dayt > 10584)
+        printf("Applying final step of calc\n");
+
 	//if((bm->debug == debug_ss3) && (bm->which_check == species))
 		do_debug = 1;
 
@@ -2150,7 +2168,7 @@ void get_T5_F20_40_48(MSEBoxModel *bm, int species, double bstart, double k, dou
 	bm->RBCestimation.RBCspeciesArray[species].TSbiomass[0] = bstart;
 
 	nfint = (int)(1000 * bm->RBCestimation.RBCspeciesParam[species][Tier3_maxF_id]);   // max no of F's over which to calculate YPR
-	bm->RBCestimation.RBCspeciesParam[species][Nfint_id] = nfint;
+	//bm->RBCestimation.RBCspeciesParam[species][Nfint_id] = nfint;  // As set globally at the start
 	i = 0;
 
 	// loop over Fs until find F40 or get to max F
@@ -2194,6 +2212,7 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 	double avlen, nolen, totlen, len;
 	// double avlen1;
     int do_debug = 1;
+    int nfint = (int)(bm->RBCestimation.RBCspeciesParam[species][Nfint_id]);
 
 	it = 1;     // retained
 	avlen = 0.0;
@@ -2209,6 +2228,10 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 
 // calculate female avlen (above given length) of chosen fleet if have data
 	if (bm->RBCestimation.RBCspeciesArray[species].LengthFltYr[it][fleet][year] > 0){
+        if (bm->dayt > 10584)
+            printf("Working out avlen etc\n");
+
+        
 		for (l=0; l < bm->RBCestimation.RBCspeciesParam[species][Nlen_id]; l++){
 			len = bm->RBCestimation.RBCspeciesArray[species].LoLenBin[l] + (bm->RBCestimation.RBCspeciesParam[species][Lbin_id] / 2.0);
 			totlen += bm->RBCestimation.RBCspeciesArray[species].LenComp[fleet][FEMALE][year][it][l];
@@ -2252,10 +2275,14 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 	/* Removed Sally snippet EB here as wanted to generalise */
 
 // find the F that corresponds to this avlen
+    if (bm->dayt > 10584)
+        printf("Working out T5_avlen with Nfint: %d\n", nfint);
+
+    
 	i = 1;
 	do { i = i+1; }
 	while ((avlen < bm->RBCestimation.RBCspeciesArray[species].T5_Avlen_atF[i])
-			&& (i < bm->RBCestimation.RBCspeciesParam[species][Nfint_id]));
+			&& (i < nfint));
 
 	bm->RBCestimation.RBCspeciesParam[species][Avlen_id] = avlen;
 	bm->RBCestimation.RBCspeciesParam[species][Fcurr_id] = bm->RBCestimation.RBCspeciesArray[species].T5_Fval[i-1];
