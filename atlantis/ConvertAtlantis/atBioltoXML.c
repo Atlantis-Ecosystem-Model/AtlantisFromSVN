@@ -1303,20 +1303,22 @@ void KMIGXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *s
 
 
 /**
- *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
+ *	\brief Create the XML structure to hold the habitat preference data.
  */
 void InitHabitatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	xmlNodePtr groupNode;
 	int guild;
-	char *zeroString =  CreateZeroString(bm->K_num_cover_types);
+	char *zeroString = CreateZeroString(bm->K_num_cover_types);
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+
 		switch (FunctGroupArray[guild].groupAgeType) {
 		case BIOMASS: /* Do nothing */
 			//if(FunctGroupArray[guild].isImpacted == TRUE){
-				Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", zeroString);
+				//Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", zeroString);
+				Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 			//}
 			break;
 		case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */

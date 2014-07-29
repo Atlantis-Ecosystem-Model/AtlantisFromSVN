@@ -2471,7 +2471,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 								boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]] = FunctGroupArray[guild].growth[cohort]
 										- FunctGroupArray[guild].mortality[cohort] - dead - grazeEaten;
 
-								/*if(guild == 39){
+								/*if(guild == 45){
 									fprintf(bm->logFile, "epi flux = %e\n", boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]]);
 									fprintf(bm->logFile, "growth = %e, mort = %e, dead = %e, grazeEaten = %Le\n", FunctGroupArray[guild].growth[cohort],  FunctGroupArray[guild].mortality[cohort], dead, grazeEaten);
 								}*/
@@ -2848,19 +2848,17 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 					if (FunctGroupArray[guild].isOncePerDt == TRUE) {
 
 						if (it_count == 1) {
-
-							if(FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PWN) {
-								for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+							for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+								if(FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PWN) {
 									wcFlux3 += boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]];
-
 								}
-							}
-							else{
-								if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
-									epiFlux2 += boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[0]];
-								} else {
-									wcFlux4 += boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[0]];
-									smFlux2 += boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[0]];
+								else{
+									if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
+										epiFlux2 += boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]];
+									} else {
+										wcFlux4 += boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]];
+										smFlux2 += boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[cohort]];
+									}
 								}
 							}
 						} else {
