@@ -778,6 +778,9 @@ static void Read_Additional_Tracer_Values(MSEBoxModel *bm, char *fileName, xmlNo
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, C_concp_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, C_min_id);
 
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KP_id);
+
+
 	bm->atomicRatioInfo->K_Lc = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "K_Lc");
 }
 

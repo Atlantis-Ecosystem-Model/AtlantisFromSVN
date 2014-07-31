@@ -612,14 +612,15 @@ void Check_Layer_Initial_Biomass(MSEBoxModel *bm){
 				continue;
 
 			for (b = 0; b < bm->nbox; b++) {
-				/* Check to see if we have biomass in layers that are not active */
-				for (k = 0; k < bm->boxes[b].nz; k++) {
-					if(bm->boxes[b].tr[k][pid] < small_num){
-						warn("Nutrient %s is effectively 0 in box %d, layer %d in your initial conditions file. \n", PhysioChemArray[n].name, b, k);
+				if(pid != Det_Si_i){
+					/* Check to see if we have biomass in layers that are not active */
+					for (k = 0; k < bm->boxes[b].nz; k++) {
+						if(bm->boxes[b].tr[k][pid] < small_num){
+							warn("Nutrient %s is effectively 0 in box %d, layer %d in your initial conditions file. \n", PhysioChemArray[n].name, b, k);
+						}
 					}
 				}
 				/* Now check the sediments */
-
 				for (k = 0; k < bm->boxes[b].sm.nz; k++) {
 
 					if(bm->boxes[b].sm.tr[k][pid] < small_num){
