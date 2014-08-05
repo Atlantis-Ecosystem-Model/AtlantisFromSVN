@@ -100,7 +100,7 @@ double Calculate_Phosphorus_Uptake(MSEBoxModel *bm, int guild, double grow,  dou
 
 	/* Calculate uptake */
 	uptake = grow * FunctGroupArray[guild].speciesParams[P_max_uptake_id]
-	                  * ((1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCA)) -(1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCM)));
+	                  * ((1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCA)) - (1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCM)));
 
 	/* Calculate the change in the P value */
 	flux = uptake - production;
@@ -355,18 +355,14 @@ static int Calculate_Carbon_Respiration(MSEBoxModel *bm, BoxLayerValues *boxLaye
  * 		RLYS = phytoplankton decomposition rate in liter /mg day.
  *
  */
-static int Calculate_Phosphorus_Decomposition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, double *PCM_decomp, double *TOP_decomp) {
-
-	//double decomp;
-
-	//decomp = (double) boxLayerInfo->NutsProd[habitatType][P_id];
-
-	*PCM_decomp = 0;//decomp; // Already taken into account elsewhere. 
-	*TOP_decomp = 0;
-
-	return 0;
-
-}
+//static int Calculate_Phosphorus_Decomposition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, double *PCM_decomp, double *TOP_decomp) {
+//
+//	*PCM_decomp = 0;//decomp; // Already taken into account elsewhere.
+//	*TOP_decomp = 0;
+//
+//	return 0;
+//
+//}
 
 static int Calculate_Carbon_Decomposition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, double *C_decomp) {
 
@@ -482,7 +478,7 @@ int Calculate_Phosphorus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_
 	Calculate_Phosphorus_Respiration(bm, boxLayerInfo, habitatType, &bm->atomicRatioInfo->PCM_respiration, &bm->atomicRatioInfo->TOP_respiration);
 
 	/* Decomposition */
-	Calculate_Phosphorus_Decomposition(bm, boxLayerInfo, habitatType, &bm->atomicRatioInfo->PCM_decomp, &bm->atomicRatioInfo->TOP_decomp);
+	//Calculate_Phosphorus_Decomposition(bm, boxLayerInfo, habitatType, &bm->atomicRatioInfo->PCM_decomp, &bm->atomicRatioInfo->TOP_decomp);
 
 	/* Transformation */
 	Calculate_Phosphorus_Transformation(bm, boxLayerInfo, habitatType, &bm->atomicRatioInfo->P_trans);
