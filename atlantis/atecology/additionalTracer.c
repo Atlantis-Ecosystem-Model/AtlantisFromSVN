@@ -91,7 +91,6 @@ double Calculate_Phosphorus_Uptake(MSEBoxModel *bm, int guild, double grow,  dou
 	PSA = PRatio * biomass;
 
 	/* intracellular available phosphorus concentrations - this might not be right.*/
-	PCA = (PSA * 0.25e6) / FunctGroupArray[guild].speciesParams[P_concp_id];
 	PCA = (PSA) / FunctGroupArray[guild].speciesParams[P_concp_id];
 
 	//hI_sp = 1.0e-11;
@@ -100,39 +99,48 @@ double Calculate_Phosphorus_Uptake(MSEBoxModel *bm, int guild, double grow,  dou
 
 
 	/* Calculate uptake */
-	uptake = mult * FunctGroupArray[guild].speciesParams[P_max_uptake_id] * hN_sp * hI_sp * (0.322e-4)
-			* ((1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCA))
-					- (1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCM)));
-
 	uptake = grow * FunctGroupArray[guild].speciesParams[P_max_uptake_id]
-				* ((1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCA))
-						- (1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCM)));
+	                  * ((1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCA)) -(1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCM)));
 
 	/* Calculate the change in the P value */
-	flux = uptake;// - production;
+	flux = uptake - production;
 
 	/* Store change in P value - will be used in Integrate_Ratio_Tracers to calculate the new ratio */
 	FunctGroupArray[guild].addRatioFluxes[0][p_id] = flux;
 
-	if ((bm->debug == debug_atomic) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)
-			&& ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (guild == bm->which_check)) {
-
-
-		fprintf(bm->logFile, "PCM = %e\n", PCM);
-
-
-		fprintf(bm->logFile, "\n\n%d:%d, it_count = %d, - %s, prod = %e, mum = %e\n", bm->current_box, bm->current_layer, it_count,
-				FunctGroupArray[guild].groupCode, production, FunctGroupArray[guild].mum[0]);
-
-
-		fprintf(bm->logFile,
-				"%d:%d, it_count = %d, - %s PSA = %e, PCA = %e, PRatio = %e, uptake = %e, prod = %e, Pflux = %e, biomass = %e, hN_sp = %e, hI_sp = %e, eddy_strength = %e, eddy_scale = %e \n\n",
-				bm->current_box, bm->current_layer, it_count, FunctGroupArray[guild].groupCode, PSA, PCA, PRatio, uptake, production, flux, biomass, hN_sp,
-				hI_sp, eddy_strength, bm->eddy_scale);
-
-		fprintf(bm->logFile, "flux = %e,uptake= %e, production= %e\n\n\n",flux, uptake, production);
-
-	}
+//	if ((bm->debug == debug_atomic) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)
+//			&& ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (guild == bm->which_check)) {
+//	if(bm->current_box == 1 && bm->current_layer == 3){
+//
+//
+//		fprintf(bm->logFile, "FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCA = %e\n", FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCA);
+//		fprintf(bm->logFile, "FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCM = %e\n", FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCM);
+//
+//		if(bm->current_box == 1 && bm->current_layer == 3){
+//		//					fprintf(bm->logFile, "P flux = %e, rep = %e, decomp = %e, trans = %e, lost = %Le, prod = %Le\n", boxLayerInfo->localWCFlux[P_i],
+//		//							bm->atomicRatioInfo->PCM_respiration, bm->atomicRatioInfo->PCM_decomp, bm->atomicRatioInfo->P_trans, boxLayerInfo->NutsLost[wc_id][P_id], boxLayerInfo->NutsProd[habitatType][P_id] );
+//		//				}
+//		fprintf(bm->logFile, "PCM = %e\n", PCM);
+//		fprintf(bm->logFile, "FunctGroupArray[guild].speciesParams[P_concp_id] = %e\n", FunctGroupArray[guild].speciesParams[P_concp_id]);
+//		fprintf(bm->logFile, "grow= %e, uptake = %e\n", grow, FunctGroupArray[guild].speciesParams[P_max_uptake_id]);
+//		fprintf(bm->logFile, "Diff = %e\n", ((1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCA)) -  (1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCM))));
+//
+//		fprintf(bm->logFile, "value1 = %e\n", ((1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCA))));
+//		fprintf(bm->logFile, "value2 = %e\n", (1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCM)));
+//
+//
+//		fprintf(bm->logFile, "\n\n%d:%d, it_count = %d, - %s, prod = %e, mum = %e\n", bm->current_box, bm->current_layer, it_count,
+//				FunctGroupArray[guild].groupCode, production, FunctGroupArray[guild].mum[0]);
+//
+//
+//		fprintf(bm->logFile,
+//				"%d:%d, it_count = %d, - %s PSA = %e, PCA = %e, PRatio = %e, uptake = %e, prod = %e, Pflux = %e, biomass = %e, hN_sp = %e, hI_sp = %e, eddy_strength = %e, eddy_scale = %e \n\n",
+//				bm->current_box, bm->current_layer, it_count, FunctGroupArray[guild].groupCode, PSA, PCA, PRatio, uptake, production, flux, biomass, hN_sp,
+//				hI_sp, eddy_strength, bm->eddy_scale);
+//
+//		fprintf(bm->logFile, "flux = %e,uptake= %e, production= %e\n\n\n",flux, uptake, production);
+//
+//	}
 
 	/* Save the uptake value for later */
 	FunctGroupArray[guild].uptakeP = uptake;
@@ -241,7 +249,7 @@ double *TOP_respiration) {
 					PRatio = tracerArray[FunctGroupArray[sp].addRatioTracers[0][p_id]];
 
 					/* Calculate the existing amount of phosphorus */
-					PSA = PRatio * biomass; /* amount in mg/m^3 */
+					PSA = PRatio;
 
 					PSAMIN = FunctGroupArray[sp].speciesParams[Psa_min_id];
 
@@ -250,12 +258,12 @@ double *TOP_respiration) {
 
 					resp += (biomass * (PSA - PSAMIN) * RRESP * Tcorr) * 1 / 1000.0;
 
-					/*
+
 					 //if(strcmp(FunctGroupArray[sp].groupCode, "PL") == 0 &&
-					 if(bm->current_box == 5 && bm->current_layer == 5){
-					 fprintf(bm->logFile, "%s - resp = %e, biomass = %e, PRatio= %e, PSA= %e, PSAMIN= %e, RRESP= %e, Tcorr = %e\n",
-					 FunctGroupArray[sp].groupCode, resp, biomass, PRatio, PSA, PSAMIN,RRESP, Tcorr);
-					 }*/
+//					 if(bm->current_box == 1 && bm->current_layer == 3){
+//						 fprintf(bm->logFile, "%s - resp = %e, biomass = %e, PRatio= %e, PSA= %e, PSAMIN= %e, RRESP= %e, Tcorr = %e\n",
+//								 FunctGroupArray[sp].groupCode, resp, biomass, PRatio, PSA, PSAMIN, RRESP, Tcorr);
+//					 }
 					top_resp += (biomass * PSAMIN * RRESP * Tcorr) * 1 / 1000.0;
 
 //					if(bm->current_box == 1 && bm->current_layer == 1){
@@ -349,11 +357,11 @@ static int Calculate_Carbon_Respiration(MSEBoxModel *bm, BoxLayerValues *boxLaye
  */
 static int Calculate_Phosphorus_Decomposition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, double *PCM_decomp, double *TOP_decomp) {
 
-	double decomp;
+	//double decomp;
 
-	decomp = (double) boxLayerInfo->NutsProd[habitatType][P_id];
+	//decomp = (double) boxLayerInfo->NutsProd[habitatType][P_id];
 
-	*PCM_decomp = decomp;
+	*PCM_decomp = 0;//decomp; // Already taken into account elsewhere. 
 	*TOP_decomp = 0;
 
 	return 0;
@@ -391,7 +399,11 @@ static int Calculate_Phosphorus_Transformation(MSEBoxModel *bm, BoxLayerValues *
 	T = tracerArray[Temp_i];
 	TOP = tracerArray[TOP_i];
 
-	RTOP = bm->atomicRatioInfo->RTOP / 86400.0; /* divide to get rate per second */
+	RTOP = bm->atomicRatioInfo->RTOP / (24.0 * 86400.0); /* divide to get rate per second */
+
+//	if(bm->current_box == 1 && bm->current_layer == 3){
+//		fprintf(bm->logFile, "RTOP = %e, bm->atomicRatioInfo->RTOP= %e\n",RTOP, bm->atomicRatioInfo->RTOP);
+//	}
 
 	*trans = RTOP * TOP * pow(1.08, T - 20);
 
