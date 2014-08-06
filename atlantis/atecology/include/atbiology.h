@@ -91,7 +91,7 @@ char **DiagVarname;
 
 double   sporosity;
 double   surf_stress;   /* stress on bottom */
-double   wcLayerThick, smLayerThick;  /* depth of wc and sm layer */
+double   wcLayerThick, smLayerThick, iceLayerThick;  /* depth of wc and sm layer */
 
 
 
@@ -102,10 +102,10 @@ double   wcLayerThick, smLayerThick;  /* depth of wc and sm layer */
 double Susp_Sed, tot_model_area,
 	DRdepth, O2depth, newO2depth, Enviro_turb, current_layer_sed, eddy_strength,
 	BioirrigEnh, BioturbEnh, Turbatn_contribs, Irrig_contribs, cell_depth,
-	H2Otemp, Bact_stim,	current_depth, area_reef, area_flat,
+	H2Otemp, current_SALT, current_PH, Bact_stim,	current_depth, area_reef, area_flat,
 	area_canyon, area_box, area_soft;
 
-int numwcvar, numepivar, numdiagvar, numfstatvar, first_year, idum;
+int numwcvar, numepivar, numdiagvar, numfstatvar, numicevar, first_year, idum;
 
 /* defining sizes for arrays for preference and fish distribution parameters*/
 int BEDchange_max_num, Tchange_max_num, Schange_max_num, Vchange_max_num;
@@ -115,7 +115,7 @@ Model  Parameters
 double
 	Fben_den, FDL_wc,
 	MB_wc,	FDL_benth, FDL_fish, FDL_SG_roots, FDL_SG_leaves, FDL_top,
-	p_linePIN, p_netPIN, p_trawlPIN, p_mtrawlPIN, p_lineWHT, p_BBfish, p_BBben, p_PBwc, p_PBben,
+	p_linePIN, p_netPIN, p_trawlPIN, p_mtrawlPIN, p_lineWHT, p_BBfish, p_BBben, p_PBwc, p_PBben, p_IBice,
 	recover_span, recover_trigger, recover_subseq, lognorm_mu, p_lineWHS,
 	lognorm_sigma, roc_wgt, ref_chl, Kthresh1, Kthresh2, KHTD, KHTI,
 	Kthreshm, r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
@@ -130,7 +130,9 @@ double
 	XPB_DL, XPB_DR, XBB_DL, XBB_DR,
 	k_PB, k_BB,
 	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad, k_roc_food,
-	k_refDL, k_refDR, k_refsDL;
+	k_refDL, k_refDR, k_refsDL,
+	albedo_ice, k_bs, k_bi, k_rs, k_ri, R_bi, k_ice, ka_star;
+
 
 
 /* Parameters after Q10 adjustments */
@@ -240,6 +242,7 @@ int SedBactIndex;
 int LabDetIndex;
 int RefDetIndex;
 int CarrionIndex;
+int IceBactIndex;
 
 double ****spPreyAvail;	/** Information about prey availbility for predators. Calculated once at the start of the model and then used in Eat() */
 char **cohortParamStrings;

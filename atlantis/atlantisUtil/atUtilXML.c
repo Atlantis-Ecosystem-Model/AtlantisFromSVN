@@ -184,6 +184,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_Q10_METHOD", q10_method_id, "^q10_method_", integer_check, 1.0, SP_ALL },
 		{ "FLAG_Q10_OPTIMAL_TEMP", q10_optimal_temp_id, "^q10_optimal_temp_", no_checking, 1.0, SP_Q10 },
 		{ "FLAG_Q10_CORRECTION", q10_correction_id, "^q10_correction_", no_checking, 1.0, SP_Q10 },
+		{ "FLAG_TEMP_COEFFTA", temp_coefftA_id, "^temp_coefftA_", integer_check, 1.0, SP_Q10 },
+
 
 		/* Primary producer values */
 		{ "FLAG_KTUR", KTUR_id, "^KTUR_", no_checking, 1.0, SP_BIOTURB },
@@ -197,6 +199,9 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_Kext_SG", Kext_id, "^Kext_", no_checking, 1.0, SP_SG },
 		{ "FLAG_Ksub_SG", Ksub_id, "^Ksub_", no_checking, 1.0, SP_SG },
 		{ "FLAG_KNEPI_SG", KNepi_id, "^KN_epi_", no_checking, 1.0, SP_SG },
+		{ "FLAG_BETAD", Beta_D_id, "^Beta_D_", no_checking, 1.0, SP_PP },
+		{ "FLAG_PBMAX", PBmax_D_id, "^PBmax_D_", no_checking, 1.0, SP_PP },
+
 
 
 
@@ -292,7 +297,11 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "flag_prod_model", flag_prod_model_id, "flag_prod_model", no_checking, 1.0, SP_FISHED },
 		{ "top_pcnt", top_pcnt_id, "top_pcnt", no_checking, 1.0, SP_FISHED },
 		{ "bot_pcnt", bot_pcnt_id, "bot_pcnt", no_checking, 1.0, SP_FISHED },
-		{ "assess_datastream", assessDataStream_id, "assess_datastream", no_checking, 1.0, SP_FISHED }
+		{ "assess_datastream", assessDataStream_id, "assess_datastream", no_checking, 1.0, SP_FISHED },
+
+		/* Ice related parameters */
+		{ "ICE_KDEP_id", ICE_KDEP_id, "^ICE_KDEP_", no_checking, 1.0, SP_PREDATOR }
+
 
 	};
 
@@ -1662,9 +1671,12 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 					if (FunctGroupArray[guild].isVertebrate == FALSE) {
-						if (FunctGroupArray[guild].groupType == SED_BACT || FunctGroupArray[guild].groupType == PL_BACT || FunctGroupArray[guild].groupType
-								== MOB_EP_OTHER || FunctGroupArray[guild].groupType == LG_INF || FunctGroupArray[guild].groupType == SM_INF
-								|| FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType == SED_EP_FF) {
+						if (FunctGroupArray[guild].isBacteria == TRUE ||
+								FunctGroupArray[guild].groupType == MOB_EP_OTHER ||
+								FunctGroupArray[guild].groupType == LG_INF ||
+								FunctGroupArray[guild].groupType == SM_INF ||
+								FunctGroupArray[guild].groupType == SED_EP_OTHER ||
+								FunctGroupArray[guild].groupType == SED_EP_FF) {
 							FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 						}
 					}
@@ -1762,7 +1774,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 			break;
 		case SP_PREDATOR_OR_BACT:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-				if (FunctGroupArray[guild].isPredator == TRUE || FunctGroupArray[guild].groupType == SED_BACT || FunctGroupArray[guild].groupType == PL_BACT){
+				if (FunctGroupArray[guild].isPredator == TRUE || FunctGroupArray[guild].isBacteria == TRUE ){
 					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}

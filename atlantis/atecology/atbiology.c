@@ -252,10 +252,21 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 	if (bm->lim_sun_hours)
 		Calculate_Box_Light(bm, pBox, llogfp);
 
+	/* Need to do ice light calculations so we know how much light gets through to the water column under the ice */
+	if(bm->ice_on) {
+		Box_Ice_Light_Level(bm, pBox, llogfp);				// Light inside the ice
+	}
 	Box_Light_Process(bm, pBox, llogfp);
 
 	/* Calculate oxygen depth */
 	Box_O2_Depth_Process(bm, pBox);
+
+	/* Ice related biologically relevant physical ice properties */
+	if(bm->ice_on) {
+		Box_Ice_Flux(bm, pBox, llogfp);  					// Flux of dissolved properties into ice
+
+		Box_Ice_Temperature_Related(bm, pBox, llogfp);		// Temperature inside the ice
+	}
 
 	/* Run biological process */
 	Box_Bio_Process(bm, pBox, dt, llogfp);
@@ -275,6 +286,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	int totaldeep = pBox->nz;
 	int numwclayer = pBox->nz; /* Number of cells in WC */
 	int numsmlayer = pBox->sm.nz; /* Number of cells in Sm */
+	int numicelayer = pBox->ice.currentnz; /* Number of cells in ICE */
 	BoxLayerValues *boxLayerInfo = (BoxLayerValues *) malloc(sizeof(BoxLayerValues));
 	/* Set-up debugging arrays */
 	int totout = bm->K_num_tot_sp + 2; // Extra entries for remineralisation and final flux
@@ -282,14 +294,14 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	int totfluxout = bm->K_num_tot_sp + bm->K_num_physiochem;
 
 	/** Allocate memory to store all of the box layer information */
-	boxLayerInfo->NutsProd = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, epi_id, 0.0);
-	boxLayerInfo->NutsProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, epi_id, nlevel_id, 0.0);
-	boxLayerInfo->NutsLost = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, epi_id, 0.0);
-	boxLayerInfo->NutsLostGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, epi_id, nlevel_id, 0.0);
-	boxLayerInfo->DetritusProd = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, epi_id, 0.0);
-	boxLayerInfo->DetritusProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, epi_id, nlevel_id, 0.0);
-	boxLayerInfo->DetritusLost = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, epi_id, 0.0);
-	boxLayerInfo->DetritusLostGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, epi_id, nlevel_id, 0.0);
+	boxLayerInfo->NutsProd = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, bm->num_active_habitats, 0.0);
+	boxLayerInfo->NutsProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, bm->num_active_habitats, bm->num_active_habitats, 0.0);
+	boxLayerInfo->NutsLost = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, bm->num_active_habitats, 0.0);
+	boxLayerInfo->NutsLostGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, bm->num_active_habitats, bm->num_active_habitats, 0.0);
+	boxLayerInfo->DetritusProd = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, bm->num_active_habitats, 0.0);
+	boxLayerInfo->DetritusProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, bm->num_active_habitats, bm->num_active_habitats, 0.0);
+	boxLayerInfo->DetritusLost = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, bm->num_active_habitats, 0.0);
+	boxLayerInfo->DetritusLostGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, bm->num_active_habitats, bm->num_active_habitats, 0.0);
 
 	/** Allocate storage for the local copies of the tracers and flux values */
 	boxLayerInfo->localWCTracers = Util_Alloc_Init_1D_Double(2 * numwcvar + numepivar, 0.0);
@@ -301,14 +313,18 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	boxLayerInfo->localEPITracers = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
 	boxLayerInfo->localEPIFlux = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
 
+	/* Number of ice tracers is the same as the number of wc tracers as the tracers are added onto the end of tinfo.*/
+	boxLayerInfo->localICETracers = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
+	boxLayerInfo->localICEFlux = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
+
 	boxLayerInfo->localDiagTracers = Util_Alloc_Init_1D_Double(numdiagvar, 0.0);
 	boxLayerInfo->localDiagFlux = Util_Alloc_Init_1D_Double(numdiagvar, 0.0);
 
 	boxLayerInfo->localFishTracers = Util_Alloc_Init_1D_Double(numfstatvar, 0.0);
 	boxLayerInfo->localFishFlux = Util_Alloc_Init_1D_Double(numfstatvar, 0.0);
 
-	boxLayerInfo->DebugInfo = Util_Alloc_Init_3D_Double(Diagnostnlevel_id, nlevel_id, totout, 0.0);
-	boxLayerInfo->DebugFluxInfo = Util_Alloc_Init_3D_Double(2, 3, totfluxout, 0.0);
+	boxLayerInfo->DebugInfo = Util_Alloc_Init_3D_Double(Diagnostnlevel_id, bm->num_active_habitats, totout, 0.0);
+	boxLayerInfo->DebugFluxInfo = Util_Alloc_Init_3D_Double(2, bm->num_active_habitats, totfluxout, 0.0);
 
 	boxLayerInfo->BB_DL = 0.0;
 	boxLayerInfo->BB_DR = 0.0;
@@ -552,7 +568,6 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 		/* Spawning */
 		Vertebrate_Reproduction(bm, 0, maxdeep, totaldeep, numwclayer, boxLayerInfo->localWCTracers, llogfp);
-		//Invertebrate_Reproduction(bm, boxLayerInfo->localWCTracers, llogfp);
 		Invertebrate_Reproduction(bm, boxLayerInfo, llogfp);
 
 		/* Transfer all values in localWCTracers and localSed to the appropriate variables and
@@ -570,6 +585,35 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			pBox->diagnost[k] = boxLayerInfo->localDiagTracers[k]; /* To diagnostics */
 		for (k = 0; k < numfstatvar; k++)
 			pBox->fishstat[k] = boxLayerInfo->localFishTracers[k]; /* To fisheries statistics */
+
+
+		/** Now process ice layers. ****************************************************************************************/
+		if(bm->ice_on) {
+			FlagModel = 4;
+
+			for (ij = numicelayer - 1; ij >= 0; ij--) {
+				//if (verbose > 1)
+					fprintf(llogfp, "processing ice layer %d\n", ij);
+
+				bm->current_icelayer = ij;
+
+				/* Get temperature corrections to parameters for groups in the ice */
+				Box_Ice_Q10(bm, pBox, ij, llogfp);
+
+				/* TODO: Need to be able to harvest in the ice? */
+
+				/* Run Adaptive Difference Method */
+				Adapt_Diff_Method(bm, FlagModel, dt, boxLayerInfo, llogfp);
+
+				/* TODO Spawning and reproduction of ice dependent groups */
+
+				/* Transfer all the temporary values back to their final locations */
+				for (k = 0; k < numwcvar; k++) /* To epibenthic variables*/
+					pBox->ice.tr[ij][k] = boxLayerInfo->localICETracers[k];
+
+			}
+		}
+		/** Move on to other activities per box. **********************************************************************/
 	}
 
 	/* Calculate bioirrigation and bioturbation enhancements */
@@ -587,9 +631,11 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	free1d(boxLayerInfo->localWCTracers);
 	free1d(boxLayerInfo->localSEDTracers);
 	free1d(boxLayerInfo->localEPITracers);
+	free1d(boxLayerInfo->localICETracers);
 	free1d(boxLayerInfo->localWCFlux);
 	free1d(boxLayerInfo->localSEDFlux);
 	free1d(boxLayerInfo->localEPIFlux);
+	free1d(boxLayerInfo->localICEFlux);
 	free1d(boxLayerInfo->localDiagFlux);
 	free1d(boxLayerInfo->localDiagTracers);
 	free1d(boxLayerInfo->localFishFlux);
@@ -660,9 +706,9 @@ static void Get_Max_Flux_Change(MSEBoxModel *bm, double *tracerArray, double *fl
  *
  *
  */
-static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi, double *dtsz, double *time_left, BoxLayerValues *boxLayerInfo) {
-	double maxTracer_del, maxSed_del, maxEpi_del;
-	int tracer_ind_unstable_var, sed_ind_unstable_var, epi_ind_unstable_var;
+static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double *dtsz, double *time_left, BoxLayerValues *boxLayerInfo) {
+	double maxTracer_del, maxSed_del, maxEpi_del, maxIce_del;
+	int tracer_ind_unstable_var, sed_ind_unstable_var, epi_ind_unstable_var, ice_ind_unstable_var;
 	double fluxValue = 0.0, tracerValue = 0.0;
 	double del, max_del;
 	double old_time_left;
@@ -676,9 +722,12 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 	maxTracer_del = max_del;
 	maxSed_del = max_del;
 	maxEpi_del = max_del;
+	maxIce_del = max_del;
 	tracer_ind_unstable_var = 0;
 
-	if (doWC == TRUE) {
+	/* Always check WC values */
+	if(flagModel == WC || flagModel == SED || flagModel == EPIFAUNA){
+
 		/* Get the max change in the tracer variables */
 		Get_Max_Flux_Change(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, bm->ntracer, 0, del, &maxTracer_del, &tracer_ind_unstable_var, llogfp);
 		offset_int = 0;
@@ -690,7 +739,9 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 			unstable_offset = offset_int;
 		}
 	}
-	if (doSed == TRUE) {
+
+	if(flagModel == WC || flagModel == SED){
+	//if (doSed == TRUE) {
 		/* Get the max change in the sediment variables */
 		Get_Max_Flux_Change(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, del, &maxSed_del, &sed_ind_unstable_var,
 				llogfp);
@@ -704,7 +755,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 		}
 	}
 
-	if (doEpi == TRUE) {
+	if(flagModel == WC || flagModel == SED || flagModel == EPIFAUNA){
 		/* Get the max change in the epibenthic variables */
 		Get_Max_Flux_Change(bm, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux, bm->nepi, 2 * bm ->ntracer, del, &maxEpi_del, &epi_ind_unstable_var,
 				llogfp);
@@ -718,6 +769,19 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 		}
 	}
 
+	if(flagModel == ICE_BASED ){
+		/* Get the max change in the epibenthic variables */
+		Get_Max_Flux_Change(bm, boxLayerInfo->localICETracers, boxLayerInfo->localICEFlux, bm->ntracer, bm ->ntracer, del, &maxIce_del, &ice_ind_unstable_var,
+				llogfp);
+		offset_int = 2 * bm->ntracer;
+		if (maxIce_del > max_del) {
+			max_del = maxIce_del;
+			ind_unstable_var = ice_ind_unstable_var;
+			tracerValue = boxLayerInfo->localICETracers[ind_unstable_var];
+			fluxValue = boxLayerInfo->localICEFlux[ind_unstable_var];
+			unstable_offset = offset_int;
+		}
+	}
 	/* Set a new time step size */
 	*dtsz = RelTol / max_del;
 
@@ -930,6 +994,42 @@ static void Copy_EPI_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
 
 	}
 }
+
+/**
+ *	\brief Set the localICETracers and tracerFlux values.
+ *
+ */
+static void Copy_ICE_Tracers(MSEBoxModel *bm, double *localICETracers, double *localICEFlux) {
+	int i;
+//	int icestart = 3 * numwcvar;
+
+	for (i = 0; i < bm->ntracer; i++) {
+
+		/* If this is a diagnostic tracer then set to 0 - this means the values written to the output files is
+		 * actually the flux in this timestep
+		 */
+		if (Fluxflag[i] == 1)
+			localICETracers[i] = 0.0;
+		else{
+//			localICETracers[i] = bm->boxes[bm->current_box].tr[bm->current_icelayer][i];
+			localICETracers[i] = bm->boxes[bm->current_box].ice.tr[bm->current_icelayer][i];
+
+		}
+
+//		fprintf(bm->logFile, "%s - bm->atEcologyModule->localTracer[i] = %.20e\n",Varname[i], localWCTracers[i]);
+
+		if (!(_finite(localICETracers[i]))) {
+			printf("bm->boxes[%d].ice.tr[%d][%d] = %e\n", bm->current_box, bm->current_icelayer, i,  bm->boxes[bm->current_box].ice.tr[bm->current_icelayer][i]);
+
+			quit("Copy_ICE_Tracers - day: %e, box: %d, layer: %d %s (%d) localpool set to: %e.\n",
+					bm->dayt, bm->current_box, bm->current_icelayer, Varname[i], i,
+					localICETracers[i]);
+		}
+
+		localICEFlux[i] = 0;
+	}
+}
+
 /**
  *	\brief Set the localDiagTracers and localDiagFlux values.
  *
@@ -1032,17 +1132,29 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 	 * bm->boxes.tr arrays. In effect these are the values that were calculated at the
 	 * end of the previous time step.
 	 */
-	Copy_WC_Tracers(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux);
+	if(flagModel < 4){
+		Copy_WC_Tracers(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux);
 
-	if (flagModel > 1) {
-		Copy_SED_Tracers(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux);
-	}
-	if (flagModel > 2) {
-		Copy_EPI_Tracers(bm, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux);
-	}
+		if (flagModel > 1) {
+			Copy_SED_Tracers(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux);
+		}
 
-	Copy_Diag_Tracers(bm, boxLayerInfo->localDiagTracers, boxLayerInfo->localDiagFlux);
-	Copy_FishStat_Tracers(bm, boxLayerInfo->localFishTracers, boxLayerInfo->localFishFlux);
+		if (flagModel > 2) {
+			Copy_ICE_Tracers(bm, boxLayerInfo->localICETracers, boxLayerInfo->localICEFlux);
+			Copy_EPI_Tracers(bm, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux);
+		}
+		if(bm->ice_on){
+			/* If this is the top water column layers setup ice tracers so we can get predation */
+			if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
+				Copy_ICE_Tracers(bm, boxLayerInfo->localICETracers, boxLayerInfo->localICEFlux);
+			}
+		}
+
+		Copy_Diag_Tracers(bm, boxLayerInfo->localDiagTracers, boxLayerInfo->localDiagFlux);
+		Copy_FishStat_Tracers(bm, boxLayerInfo->localFishTracers, boxLayerInfo->localFishFlux);
+	}else{
+		Copy_ICE_Tracers(bm, boxLayerInfo->localICETracers, boxLayerInfo->localICEFlux);
+	}
 
 	it_count = 0;
 
@@ -1068,15 +1180,19 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 		switch (flagModel) {
 		case 1:
 			Water_Column_Box(bm, dtsz, boxLayerInfo, llogfp);
-			Get_Time_Change(bm, llogfp, TRUE, FALSE, FALSE, &dtsz, &time_left, boxLayerInfo);
+			Get_Time_Change(bm, llogfp, WC, &dtsz, &time_left, boxLayerInfo);
 			break;
 		case 2:
 			Sediment_Box(bm, dtsz, boxLayerInfo, llogfp);
-			Get_Time_Change(bm, llogfp, TRUE, TRUE, FALSE, &dtsz, &time_left, boxLayerInfo);
+			Get_Time_Change(bm, llogfp, SED, &dtsz, &time_left, boxLayerInfo);
 			break;
 		case 3:
 			Epibenthic_Box(bm, dtsz, boxLayerInfo, llogfp);
-			Get_Time_Change(bm, llogfp, TRUE, TRUE, TRUE, &dtsz, &time_left, boxLayerInfo);
+			Get_Time_Change(bm, llogfp, EPIFAUNA, &dtsz, &time_left, boxLayerInfo);
+			break;
+		case 4:
+			Ice_Box(bm, dtsz, boxLayerInfo, llogfp);
+			Get_Time_Change(bm, llogfp, ICE_BASED, &dtsz, &time_left, boxLayerInfo);
 			break;
 		default:
 			quit("FlagModel %d not recognised in Adapt_Diff_Method\n", flagModel);
@@ -1096,6 +1212,12 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 			if(bm->track_atomic_ratio == TRUE){
 				Integrate_Ratio_Variables(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, tsz, dtsz, WC);
 			}
+			if(bm->ice_on){
+				/* If this is the top water column layers setup ice tracers so we can get predation */
+				if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
+
+				}
+			}
 			break;
 		case 2:
 			Integrate_Tracer_Variables(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, tsz, dtsz, llogfp);
@@ -1113,6 +1235,13 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 				Integrate_Ratio_Variables(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, tsz, dtsz, SED);
 				Integrate_Ratio_Variables(bm, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux, tsz, dtsz, EPIFAUNA);
 			}
+			break;
+		case 4:
+			Integrate_Tracer_Variables(bm, boxLayerInfo->localICETracers, boxLayerInfo->localICEFlux, bm->ntracer, 0, tsz, dtsz, llogfp);
+
+			break;
+		default:
+			quit("FlagModel %d not recognised in Adapt_Diff_Method\n", flagModel);
 			break;
 		}
 
@@ -1209,6 +1338,9 @@ static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *l
 		} else {
 			for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 				bm->calcMnumPerPred[prey][pred][expect_id] += bm->calcMnumPerPred[prey][pred][current_id] * dtsz;
+				bm->calcMLinearMort[prey][expect_id] += bm->calcMLinearMort[prey][current_id] * bm->dt;
+				bm->calcELinearMort[prey][expect_id] += bm->calcELinearMort[prey][current_id] * bm->dt;
+
 				bm->calcMnumPerPred[prey][pred][current_id] = 0;
 			}
 

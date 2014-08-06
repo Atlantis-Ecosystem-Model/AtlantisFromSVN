@@ -58,6 +58,11 @@ int createBMSummaryDataFile(char *destFolder, char *name, MSEBoxModel *bm) {
 	ncdimdef(fid, "b", bm->nbox);
 	ncdimdef(fid, "z", bm->wcnz + bm->sednz);
 
+	if (bm->ice_on){
+		ncdimdef(fid, "icenz", bm->icenz);
+		ncdimdef(fid, "iz", bm->wcnz + bm->sednz + bm->icenz);
+	}
+
 	/* Global attributes */
 	ncattput(fid, NC_GLOBAL, "title", NC_CHAR, (int) strlen(bm->title) + 1, bm->title);
 	ncattput(fid, NC_GLOBAL, "geometry", NC_CHAR, (int) strlen(bm->geomIfname) + 1, bm->geomIfname);
@@ -82,6 +87,7 @@ void writeBMSummaryInfo(int fid, MSEBoxModel *bm) {
 	int i = 0;
 	nc_type dt;
 	int dim[3];
+	//int icedim[3];
 
 	/* set netCDF data type */
 	dt = NC_DOUBLE;
@@ -125,6 +131,13 @@ void writeBMSummaryInfo(int fid, MSEBoxModel *bm) {
 		/* Check to see which output stream being dealt with */
 		if (bm->tinfo[i].sumtype) {
 
+			/* Ice tracers are written out separately */
+			if(bm->ice_on){
+				/* If this tracer is ice only then ignore*/
+				if(bm->tinfo[i].inice ==TRUE && bm->tinfo[i].inwc == FALSE && bm->tinfo[i].insed == FALSE )
+					continue;
+			}
+
 			/* Define the variable */
 			vid = ncvardef(fid, bm->tinfo[i].name, dt, 2, dim);
 
@@ -156,6 +169,17 @@ void writeBMSummaryInfo(int fid, MSEBoxModel *bm) {
 
 			/* Define the variable */
 			vid = ncvardef(fid, bm->einfo[i].name, dt, 2, dim);
+
+//			if(bm->ice_on == TRUE){
+//				if(bm->tinfo[i].inice == TRUE){
+//					vid = ncvardef(fid, bm->tinfo[i].name, dt, 3, icedim);
+//				}else{
+//					vid = ncvardef(fid, bm->tinfo[i].name, dt, 3, dim);
+//				}
+//			}else{
+//				vid = ncvardef(fid, bm->tinfo[i].name, dt, 3, dim);
+//			}
+
 
 			/* Set the attributes */
 			ncattput(fid, vid, "bmtype", NC_CHAR, (int) strlen("epibenthos") + 1, "epibenthos");
@@ -264,14 +288,25 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm) {
 		topk[b] = bm->boxes[b].sm.topk;
 	ncvarput(fid, ncvarid(fid, "topk"), start, count, topk);
 
+
 	/* Loop over each tracer */
 	for (i = 0; i < bm->ntracer; i++) {
 		int vid;
 		int k;
 
+
+		/* Ice tracers are written out separately */
+		if(bm->ice_on){
+			/* If this tracer is ice only then ignore*/
+			if(bm->tinfo[i].inice ==TRUE && bm->tinfo[i].inwc == FALSE && bm->tinfo[i].insed == FALSE )
+				continue;
+		}
+
 		if (bm->tinfo[i].sumtype) {
+
 			/* Get netCDF variable id */
 			vid = ncvarid(fid, bm->tinfo[i].name);
+
 
 			/* Check double compatibility */
 			if ((sizen = ncvarsize(fid, vid)) != sizeof(doubleINPUT))

@@ -12,7 +12,7 @@ libatecology_a_SOURCES = atbiolUtil.c atannualbiology.c atbiolmessage.c atbiolog
 	atBuildTracer.c atGroupProcesses.c \
 	atBiologyXMLParamIO.c atNutrient.c atPhysChemIO.c atImposeRecruit.c \
     atbiology.h atbiolParamIO.h atbiolsetup.h atbiolUtil.h atecology.h atecologylib.h \
-    atecologyModule.h atlog.h atnamelist.h atNutrient.h attime.h additionalTracer.c atExternalScalar.c atExternalScalar.h
+    atecologyModule.h atlog.h atnamelist.h atNutrient.h attime.h additionalTracer.c atExternalScalar.c atExternalScalar.h atIceProcesses.c
     #\    atdemography.c
     
 #libatecology_a_HEADERS= atbiology.h atbiolParamIO.h atbiolsetup.h atbiolUtil.h atecology.h atecologylib.h \

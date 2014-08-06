@@ -373,6 +373,8 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 					case PHYTOBEN:
 					case SEAGRASS:
 					case MICROPHTYBENTHOS:
+					case ICE_DIATOMS:
+					case ICE_MIXOTROPHS:
 						VERTfoodPlant += (preyFlag * invertPreyAmount);
 						break;
 					case LAB_DET:
@@ -649,6 +651,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	double *totroc;
 	double migProp;
 	double migtime2;
+	double some_ice = 0.0, ice_effect;
+
 
 	counted = Util_Alloc_Init_2D_Int(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 
@@ -1445,6 +1449,14 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 									newden[sp][n][k][ij] = 0.0;
 								}
+
+								// If ice dependent and no ice present then not present
+								if(bm->ice_on) {
+									some_ice = Get_Ice_Presence(bm, sp, stage, ij, k, bm->ICE_HABITATlike);
+									if(!some_ice){
+										newden[sp][n][k][ij] = 0.0;
+									}
+								}
 							}
 
 							if (!bm->tidal && !enviro_depend) {
@@ -1604,10 +1616,18 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							if (bm->flagO2depend && (current_enviro < min_O2_sp))
 								o2_effect = 0.0;
 
+							// If ice dependent and no ice present then not present
+							ice_effect = 1.0;
+							if(bm->ice_on) {
+								some_ice = Get_Ice_Presence(bm, sp, stage, ij, k, bm->ICE_HABITATlike);
+								if(!some_ice){
+									ice_effect = 0.0;
+								}
+							}
 							for (n = age_mat; n < FunctGroupArray[sp].numCohorts; n++) {
 								/* Sum over current distribution of adult age groups */
-								bm->recruit_hdistrib[ij][sp] += newden[sp][n][k][ij] * temp_effect;
-								totad += newden[sp][n][k][ij] * temp_effect * salt_effect * o2_effect;
+								bm->recruit_hdistrib[ij][sp] += newden[sp][n][k][ij] * temp_effect * ice_effect * o2_effect;
+								totad += newden[sp][n][k][ij] * temp_effect * salt_effect * o2_effect * ice_effect;
 
 								/**
 								 if(sp == 27)
@@ -2039,6 +2059,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	double totboxden[invert_biosum + 1];
 	int enviro_depend = 0;
 	double ****currentden;
+	double some_ice;
+
 	currentden = Util_Alloc_Init_4D_Double(bm->nbox, bm->wcnz, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 
 	if (bm->debug && ((bm->debug == debug_migrate) || ((bm->debug > debug_eat) || ((bm->debug > debug_spawn) && (bm->debug < debug_biom)))) && (bm->dayt
@@ -2264,6 +2286,14 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 									current_enviro = bm->boxes[ij].tr[0][Oxygen_i];
 									if (bm->flagO2depend && (current_enviro < min_O2_sp)) {
 										newden[sp][cohort][0][ij] = 0.0;
+									}
+
+									// If ice dependent and no ice present then not present
+									if(bm->ice_on) {
+										some_ice = Get_Ice_Presence(bm, sp, cohort, ij, k, bm->ICE_HABITATlike);
+										if(!some_ice){
+											newden[sp][cohort][k][ij] = 0.0;
+										}
 									}
 								}
 

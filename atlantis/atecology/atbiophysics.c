@@ -225,9 +225,18 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	/*	Get light intensity on the surface of a box from transport module,
 	 or from a constant data Io.
 	 */
-	if (bm->flagseason == 1)
+	if (bm->flagseason == 1){
 		lighttop = pBox->swr;
-	else {
+
+		if(pBox->ice.nz > 0){
+
+//			printf("box %d - layer %d - lighttop = %e, bottom of ice = %e, ice prop = %e\n", bm->current_box, bm->current_layer, lighttop,  pBox->ice.bottom_light, pBox->tot_ice_prop);
+
+			if(bm->ice_on == TRUE){
+				lighttop = pBox->tot_ice_prop * pBox->ice.bottom_light + (1.0 - pBox->tot_ice_prop ) *lighttop;
+			}
+		}
+	}else {
 		/* Default light level - FIX put this in if required by some one */
 		quit("No non-seasonal light options available as yet. Either make the model seasonal (flagseason = 1 in biol.prm) or code in Io\n");
 		lighttop = Io;
@@ -241,6 +250,7 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 		 as prop_light_time will handle truncation of light
 		 hours for purposes of primary production */
 	}
+
 
 	lightsurf = lighttop;
 	/* Calculate thickness and light intensity on surfaces of water column cells */
@@ -494,7 +504,7 @@ void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox) {
  *	\brief Calculate current temperature at current depth at current time
  *
  */
-void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel,
+void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel,
 		double *ansH2Otemp, FILE *llogfp) {
 	int i, now_change = 0, past_change, checked_already;
 	double surfH2Otemp, deepH2Otemp, basetemp, end_date, TmultA, TmultB, Tstart, Tperiod, T_scale, base_salt, SmultA, SmultB, Sstart, Speriod, S_scale,
@@ -647,6 +657,11 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclaye
 
 		ansSalt = base_salt * S_scale;
 		Y1[Salinity_i] = ansSalt;
+		current_SALT = ansSalt;
+
+		/* TODO: */
+		current_PH = 1.0;
+
 
 		/* Update checked counter */
 		bm->checkedalready[pBox->n][clayer + flagmodel * bm->wcnz]++;

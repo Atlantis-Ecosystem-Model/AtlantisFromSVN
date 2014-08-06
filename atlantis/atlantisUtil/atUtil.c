@@ -251,7 +251,11 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[q10_method_id], "%s", "q10_method_");
 	sprintf(paramStrings[q10_optimal_temp_id], "%s", "q10_optimal_temp_");
 	sprintf(paramStrings[q10_correction_id], "%s", "q10_correction_");
+	sprintf(paramStrings[temp_coefftA_id], "%s", "temp_coefftA_");
+
+	sprintf(paramStrings[flagsensitive_id], "%s", "flagsensitive");
 	sprintf(paramStrings[flagtempsensitive_id], "%s", "flagtempsensitive");
+
 	sprintf(paramStrings[flagchannel_id], "%s", "flagchannel");
 
 	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
@@ -352,6 +356,10 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KF_id], "%s", "KF_");
 	sprintf(paramStrings[KP_id], "%s", "KP_");
 	sprintf(paramStrings[KI_T15_id], "%s", "KI_*_T15");
+	sprintf(paramStrings[Beta_D_id], "%s", "Beta_D_");
+	sprintf(paramStrings[PBmax_D_id], "%s", "PBmax_D_");
+	sprintf(paramStrings[ICE_KDEP_id], "%s", "ICE_KDEP_");
+
 	sprintf(paramStrings[KI_L_T15_id], "%s", "L_KI_*_T15");
 	sprintf(paramStrings[Kext_id], "%s", "Kext_");
 	sprintf(paramStrings[Ksub_id], "%s", "Ksub_");

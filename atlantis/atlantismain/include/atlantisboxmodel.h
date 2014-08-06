@@ -373,7 +373,10 @@ typedef enum {
 	ALBERS
 } PROJECTION;
 typedef enum {
-	WC, SED, EPIFAUNA
+	WC = 0,
+	SED,
+	EPIFAUNA,
+	ICE_BASED
 } HABITAT_TYPES;
 
 
@@ -448,6 +451,14 @@ typedef enum {
 typedef enum  {
 	no_checking, binary_check, proportion_check, probability_check, integer_check
 } ATLANTIS_CHECK_TYPES;
+
+/*********************************************************************
+ File types - so know what will be read in
+ */
+typedef enum {
+	ts_file = 0,
+	cdf_file
+} ICE_INPUT_TYPES;
 
 
 
@@ -872,6 +883,8 @@ typedef enum  {
 /* Light limitation ids */
 #define irr_adapt_off 0
 #define irr_adapt_on 1
+#define irr_ice 2
+
 
 /* Oxygen limitation ids */
 #define O2_ambient_id 0
@@ -959,7 +972,8 @@ typedef enum  {
 #define wc_id 0
 #define sed_id 1
 #define epi_id 2
-#define nlevel_id 3
+#define ice_id 3
+#define nlevel_id 4
 
 #define growth_id 4  /* growth_id and death_id are used with wc_id, sed_id and epi_id in MaxFluxCheck */
 #define death_id 5
@@ -1772,6 +1786,7 @@ typedef enum {
 	top_pcnt_id,
 	bot_pcnt_id,
 	flagtempsensitive_id,
+	flagsensitive_id,
 	temp_influence_id,
 	Ralpha_id,
 	Rbeta_id,
@@ -1917,8 +1932,16 @@ typedef enum {
 	hatch_rate_id,
 	encyst_period_id,
 	flagencyst_id,
+	temp_coefftA_id,
 	jack_b_id,
 	jack_a_id,
+	optimal_pH_id,
+	pH_correction_id,
+	KN_pH_id,
+	/* Ice related parameters */
+	Beta_D_id,
+	PBmax_D_id,
+	ICE_KDEP_id,
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -2162,6 +2185,10 @@ typedef enum {
 #define interpolate_id 0
 #define exact_id 1
 
+/******* Layer handing ids *******/
+#define shrinking -1
+#define expanding 1
+
 /**********************************************************************
  Performance Measure Ids
  */
@@ -2221,6 +2248,17 @@ enum{
 #define portpop_id 1
 
 #define K_num_port_indx 2
+
+
+/****************************************************************************
+ * Ice time series structure
+ */
+typedef struct {
+	int iceclass; /**< Ice class the time series is dealing with */
+	TimeSeries ts; /**< Time series of data for ice data in this box */
+	TimeSeries depthts; /**< Time series of depth data for ice in this box */
+} IceTimeSeries;
+
 
 /**
  * Fisheries time series structure
@@ -2340,6 +2378,7 @@ typedef struct {
 	int sumtype; /**< flag to indicate whether summary data type */
 	int inwc; /**< flag => exists in water, in water column */
 	int insed; /**< flag => exists in sediments, in sediment layer */
+	int inice; /**< flag => exists in ice, in ice layers */
 	double decay; /**< Decay rate */
 	int dissol; /**< flag => dissolved */
 	int partic; /**< flag => particulate */
@@ -2442,6 +2481,51 @@ typedef struct {
 	double *fisheries; /**< Fisheries statistics */
 /*@}*/
 } SedModel;
+
+/*******************************************************************//**
+ The Ice model structure
+
+ Note that for any arrays here which have vertical
+ extent, vertical indices (k values) start with 0 at the
+ layer closest to the water (lowermost layer).
+ *********************************************************************/
+typedef struct {
+	int nz; /**< Max number of ice layers */
+	int currentnz; /**< Current number of ice layers */
+	double maxdz; /**< Maximum uncompacted layer thickness */
+	double mindz; /**< Minimum layer thickness */
+	int ntr; /**< number of tracers */
+	int n_ice_types; /**< number of ice class types */
+	int is_freezing; /**< whether ice sheet is mainly freezing
+						 or melting - for flux purposes
+						 0 = no change
+						 1 = freezing
+						 -1 = melting */
+	double last_depth;  /**< Last depth the ice reached - so know if freezing or melting */
+	double ice_growth_rate; /**< Amount (m) that ice depth has changed in the last time step */
+
+	int max_ice_depth;
+	int fast_ice;
+	double *volume; /**< layer volumes */
+	double *dz; /**< Layer thicknesses */
+	double *gridz; /**< Layer interface z-coords, referenced
+	 * to the bottom of the water column and
+	 * progressing downwards.
+	 */
+	double *cellz; /**< Layer centre z-coords, referenced
+	 * as for gridz above
+	 */
+	double **ice_classes; /**< Proportional presence of different
+	 * classes of ice
+	 */
+	int *wc_layer_match; /**< Match of ice layer to water column layers */
+	double *porosity; /**< Porosity (fraction by volume which is water) */
+	double *er; /**< Erosion rate constant (ms-1) */
+	double **tr; /**< tracer values */
+
+	double bottom_light; /* The light at the bottom of all of the ice in the layer */
+/*@}*/
+} IceModel;
 
 
 /*******************************************************************//**
@@ -2549,6 +2633,12 @@ typedef struct {
 	 is tr[k][n] */
 	SedModel sm; /**< Sediment model for this box - see
 	 SedModel structure above for details */
+
+
+	IceModel ice; /**< Ice model for this box - see
+		 IceModel structure above for details */
+
+
 	double *epi; /**< Epibenthos variables - these
 	 are a special compartment in each
 	 box where the sediment surface biology
@@ -2596,6 +2686,17 @@ typedef struct {
 	/*@}*/
 
 	ExportInfo *export; /**< Export structure for linking to other models like EwE */
+
+	/*@}*/
+	/**@name
+	 * Ice related
+	 */
+	/*@{*/
+	int has_ice;
+	double tot_ice_prop;
+	double **ice_prop;
+	// Note quality of different ice types stored in ice_classes array
+
 
 } Box;
 
@@ -2856,6 +2957,80 @@ typedef struct {
 
 } EcologyScalarData;
 
+
+/*******************************************************************//**
+ The ice data input structure
+ *********************************************************************/
+typedef struct {
+	/**@name
+	 * Input file management
+	 */
+	/*@{*/
+	int nFiles;
+	char **fname; /**< File names */
+	int curFile; /**< Index of currently used file */
+	char **variableName;
+	char *depthName;
+	/*@}*/
+
+	/**@name
+	 * Time variables
+	 */
+	/*@{*/
+	double t; /**< Time */
+	char t_units[BMSLEN]; /**< Time units */
+	double dt; /**< Time step */
+	double tleft; /**< Time left in this time step.*/
+	/*@}*/
+
+	/**@name
+	 * Data buffers - these hold data for possibly several time steps
+	 */
+	/*@{*/
+	double *tbuf; /**< Buffer for time values */
+	double ***valuebuf; /**< Buffer for ice data */
+	double **dzvaluebuf; /**< Buffer for ice depth data */
+
+	/*@}*/
+
+	/**@name
+	 * Info used for accessing buffers
+	 */
+	/*@{*/
+	long nbuf; /**< Number of time steps in buffers */
+	long bufstart; /**< First time step in buffers */
+	long bufend; /**< Last time step in buffers */
+	long nextrec; /**< Next record to be used */
+	/*@}*/
+
+	/**@name
+	 * Info about input file
+	 */
+	/*@{*/
+	int fid; /**< netCDF id for temperature input file */
+	int t_did; /**< t dimension id for ice input file */
+	int b_did; /**< b dimension id for ice input file */
+
+	int *prop_vid; /**< property variable id */
+	int dz_vid; /**< depth variable id */
+	int t_vid; /**< time variable id */
+	long nstep; /**< Number of time steps in file */
+	/*@}*/
+
+	/**@name
+	 * Pointers to input data for 1 time step - these
+	 * will be set to point to data for one time step
+	 * contained in the input buffers above
+	 */
+	/*@{*/
+	double **dataBuffer; /**< Buffer for data */
+	double *dzBuffer; /**< Buffer for data */
+/*@}*/
+
+} IcePropertyData;
+
+
+
 /*******************************************************************//**
  The Box Model structure
  *********************************************************************/
@@ -2942,6 +3117,7 @@ typedef struct {
 	int nface; /**< number of open faces */
 	int wcnz; /**< number of layers in water column */
 	int sednz; /**< max number of layers in sediment */
+	int icenz; /**< max number of layers in ice */
 	int first_box; /**< index of first box (starting from zero and ascending) that is a
 	 non-boundary box */
 
@@ -3113,6 +3289,16 @@ typedef struct {
 	/*@{*/
 
 	/**@name
+	 * Flags indicating whether have ice or terrestrial components
+	 */
+	/*@{*/
+	int ice_on; /**< If ice components activated */
+	int terrestrial_on; /**< If terrestrial components allowed */
+
+	int num_active_habitats;	/* If we have ice and/or land then this will be increased past the normal epi_id value */
+
+
+	/**@name
 	 * Tracer info and data storage
 	 */
 	/*@{*/
@@ -3139,6 +3325,26 @@ typedef struct {
 	/*@}*/
 
 	/**@name
+	 * Ice info and data storage and relevant files
+	 */
+	/*@{*/
+	double ***icetr; /**< ice values */
+	int nicetracer; /**< number of ice specific tracers */
+	ICE_INPUT_TYPES kind_ice_model; /**< kind of ice data file to be loaded */
+	int K_num_ice_classes; /**< number of classes of ice */
+	IcePropertyData iceinput;
+	int maxicedz; /**< maximum width of ice layer */
+	int minicedz; /**< minimum width of ice layer */
+	int slush_id; /**< which is the ice class that is slush */
+	int snow_id; /**< which is the ice class that is actually snow cover - for the ice light model */
+	double **ts_ice_data_array; /**< buffer array to load in time series of ice class values */
+	double *ts_ice_dz_data; /**< buffer array to load in time series of ice class values */
+	int ***ICE_HABITATlike; /* Habitat preferences */
+	int ***ICE_HABITATlikeReprod;
+
+
+
+	/**@name
 	 * Diagnostic info and data storage
 	 */
 	/*@{*/
@@ -3162,6 +3368,7 @@ typedef struct {
 	/*@{*/
 	double **nom_dz; /**< Nominal cell thicknesses */
 	double **dz; /**< Time varying cell thicknesses */
+	double **icedz; /**< Time varying ice cell thicknesses */
 	double **vol; /**< Cell volumes */
 	double **por; /**< Porosity */
 	double **hddrain; /**< Hydrodynamicc exchanges (transports) sources */
@@ -3257,6 +3464,7 @@ typedef struct {
 	/* Model Space variables - so can reference arrays correctly and easily */
 	int current_box; /* Location tracking - current box */
 	int current_layer; /* Location tracking - current layer in current box */
+	int current_icelayer; /* Location reacking - current ice layer in current box */
 
 	double cell_vol; /* Volume of current cell */
 
@@ -4097,8 +4305,12 @@ void readBMEpiInfo(int fid, MSEBoxModel *bm);
 void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp);
 void readBMphysInfo(int fid, MSEBoxModel *bm);
 void readBMTracerData(int fid, int dump, MSEBoxModel *bm);
-void readBMTracerInfo(int fid, MSEBoxModel *bm);
+void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm);
 //void	readBMDiagInfo(int fid, MSEBoxModel *bm);
+void readBMIceData(int fid, int dump, MSEBoxModel *bm);
+void readBMIceInfo(int fid, char *fielName, MSEBoxModel *bm);
+
+
 void readBMFisheriesInfo(int fid, MSEBoxModel *bm);
 void read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char *varname, char *varunit, int *id, void(*err)(char *format, ...));
 void read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char *varname, char *varunit, int *id, int *rid, void(*err)(char *format,
@@ -4113,6 +4325,8 @@ void writeBMphysData(int fid, int dump, MSEBoxModel *bm, int dtype);
 void writeBMphysInfo(int fid, MSEBoxModel *bm, int dtype);
 void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype);
 void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype);
+void writeBMIceInfo(int fid, MSEBoxModel *bm, int dtype);
+void writeBMIceData(int fid, int dump, MSEBoxModel *bm, int dtype);
 void writeBMDiagInfo(int fid, MSEBoxModel *bm, int dtype);
 void writeBMDiagData(int fid, int dump, MSEBoxModel *bm, int dtype);
 void writeBMFisheriesInfo(int fid, MSEBoxModel *bm, int dtype);
@@ -4143,7 +4357,7 @@ void sourcesink_init(MSEBoxModel *bm);
 void freeSourceSink(MSEBoxModel *bm);
 
 /* Run time library call prototypes */
-void physics(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogfp);
+void physics(MSEBoxModel *bm, double ***newwc, double ***newsed,  double ***newicetr, FILE *llogfp);
 
 /* Box and layer accounting prototypes */
 int diagIndex(DiagInfo *dinfo, int n, char *name);
@@ -4155,11 +4369,14 @@ int sedzbtok(double z, Box *bp);
 int trIndex(TracerInfo *tinfo, int n, char *name);
 int wczbtok(double z, Box *bp);
 int xytobox(double x, double y, MSEBoxModel *bm);
-void boundaries(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogfp);
+void boundaries(MSEBoxModel *bm, double ***newwc, double ***newsed,  double ***newicetr,  FILE *llogfp);
 void dz_from_volume(MSEBoxModel *bm);
 void nz_from_nomdz(MSEBoxModel *bm);
 void layer_coords(MSEBoxModel *bm, FILE *llogfp);
 void sed_layer_coords(SedModel *sm);
+
+void ice_layer_coords(Box *bp, IceModel *ice);
+
 void setIndexBM(MSEBoxModel *bm);
 void volume_from_dz(MSEBoxModel *bm);
 
@@ -4168,6 +4385,8 @@ double bioprofile(MSEBoxModel *bm, double z, double scale);
 void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newsed, FILE *llogfp);
 void sedprops(MSEBoxModel *bm);
 void transfer_sed(SedModel *sm, int src_k, int dst_k, double a);
+void transfer_ice(IceModel *ice, int src_k, int dst_k, double a, int change_type);
+
 void vertgeom(MSEBoxModel *bm, FILE *llogfp);
 
 //void ConservationMatterCheck(MSEBoxModel *bm, int spotid);
@@ -4201,6 +4420,7 @@ void freeBMEpiInfo(MSEBoxModel *bm);
 void freeBMFisheriesInfo(MSEBoxModel *bm);
 void freeBMphysInfo(MSEBoxModel *bm);
 void freeBMTracerInfo(MSEBoxModel *bm);
+void freeBMIceInfo(MSEBoxModel *bm);
 
 
 void modelshutdown(MSEBoxModel *bm);

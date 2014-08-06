@@ -34,6 +34,7 @@ GroupTypesStruct groupTypes[] =
 		{ PWN, "PWN" },
 		{ PL_BACT, "PL_BACT" },
 		{ SED_BACT, "SED_BACT" },
+		{ ICE_BACT, "ICE_BACT" },
 		{ SM_INF, "SM_INF" },
 		{ LG_INF, "LG_INF" },
 		{ SED_EP_FF, "SED_EP_FF" },
@@ -45,6 +46,9 @@ GroupTypesStruct groupTypes[] =
 		{ REF_DET, "REF_DET" },
 		{ CARRION, "CARRION" },
 		{ DINOFLAG, "DINOFLAG" },
+		{ ICE_DIATOMS, "ICE_DIATOMS" },
+		{ ICE_MIXOTROPHS, "ICE_MIXOTROPHS" },
+		{ ICE_ZOOBIOTA, "ICE_ZOOBIOTA" },
 		{ SEAGRASS, "SEAGRASS" } };
 
 #endif /* ATGROUPTYPES_H_ */

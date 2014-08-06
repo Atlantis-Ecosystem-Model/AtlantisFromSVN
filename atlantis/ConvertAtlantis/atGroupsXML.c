@@ -141,6 +141,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "PWN", "Prawns");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "PL_BACT", "Pelagic Bacteria");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "SED_BACT", "Sediment Bacteria");
+				Util_XML_Create_Lookup_Value_Node(lookupNode, "ICE_BACT", "Ice Bacteria");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "SM_INF", "Small Infauna");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "LG_INF", "Large Infauna");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "SED_EP_FF", "Sediment Epibethic Filter Feeders");

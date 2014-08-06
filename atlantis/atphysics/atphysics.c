@@ -86,6 +86,8 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputDat
 void vdiffBMwc(MSEBoxModel *bm, double ***newwctr);
 void vertical_mixing(MSEBoxModel *bm, double ***newwctr);
 
+void Get_Ice(MSEBoxModel *bm, FILE *llogfp);
+
 /* Pointers to functions for various processes */
 extern double (*decay)(double c, double k, double dt);
 
@@ -555,6 +557,44 @@ void initPhysics(MSEBoxModel *bm) {
 		}
 	}
 
+	/* Ice related info */
+	//readkeyprm_i(pfp, "ice_on", &bm->ice_on);
+
+	if(bm->ice_on){
+		//readkeyprm_i(pfp, "icenz", &bm->icenz);
+		readkeyprm_i(pfp, "maxicedz", &bm->maxicedz);
+		readkeyprm_i(pfp, "minicedz", &bm->minicedz);
+		readkeyprm_i(pfp, "num_ice_classes", &bm->K_num_ice_classes);
+		readkeyprm_i(pfp, "slush", &bm->slush_id);
+		readkeyprm_i(pfp, "kind_ice_model", (int *) &bm->kind_ice_model);
+
+
+		// Set up ice info
+		for (b = 0; b < bm->nbox; b++) {
+			bm->boxes[b].ice.max_ice_depth = 0;
+			bm->boxes[b].ice.ice_growth_rate = 0;
+			bm->boxes[b].ice.is_freezing = 0;
+			bm->boxes[b].ice.n_ice_types = bm->K_num_ice_classes;
+			bm->boxes[b].ice.maxdz = bm->maxicedz;
+			bm->boxes[b].ice.mindz = bm->minicedz;
+			bm->boxes[b].ice_prop = Util_Alloc_Init_2D_Double(bm->K_num_ice_classes, bm->wcnz, 0.0);
+			bm->boxes[b].ice.wc_layer_match = Util_Alloc_Init_1D_Int(bm->icenz, 0);
+			bm->boxes[b].ice.last_depth = 0.0;
+			bm->boxes[b].has_ice = 0;
+			bm->boxes[b].ice.ice_classes = Util_Alloc_Init_2D_Double(bm->K_num_ice_classes, bm->icenz, 0.0);
+
+			bm->boxes[b].ice.fast_ice = FALSE;
+		}
+
+		Load_Ice_Timeseries(bm);
+		Get_Ice(bm, bm->logFile);
+	} else {
+		for (b = 0; b < bm->nbox; b++) {
+			bm->boxes[b].ice_prop = NULL;
+			bm->boxes[b].has_ice = 0;
+		}
+	}
+
 	/* Free local vectors */
 	free1d(bnd_type);
 	free1d(eddy_S);
@@ -566,7 +606,7 @@ void initPhysics(MSEBoxModel *bm) {
 /*******************************************************************//**
  Routine to implement physical processes for 1 timestep
  *********************************************************************/
-void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp) {
+void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***newicetr, FILE *llogfp) {
 
 	int tracerIndex;
     
@@ -674,6 +714,10 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogf
 	 is still in whack before continuing */
 	Saturation_Check(bm, newwctr, newsedtr);
 
+	/* Ice state check */
+	if(bm->ice_on){
+		Get_Ice(bm, llogfp);
+	}
 
 }
 

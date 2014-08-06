@@ -45,6 +45,7 @@ typedef enum {
     PWN,
     PL_BACT,
     SED_BACT,
+    ICE_BACT,
     SM_INF,
     LG_INF,
     SED_EP_FF,
@@ -56,6 +57,9 @@ typedef enum {
     CARRION,
     MICROPHTYBENTHOS,
     DINOFLAG,
+    ICE_DIATOMS, //(diatoms)
+    ICE_MIXOTROPHS, //(dinoflagellates)
+    ICE_ZOOBIOTA, 	//(small zooplankton)
     SEAGRASS,
     NUM_GROUP_TYPES
 }GROUP_TYPES;
@@ -103,8 +107,10 @@ typedef struct {
     HABITAT_TYPES habitatType;	               /**< The functional group habitat type */
     GROUP_TYPES groupType;		        /**< If this is a group if inverts then what type of invert is it.
 											This might be changed to allow for vert types if necessary */
-    double Tcorr;	/** Temperature correction value for this functional group */
-    int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
+	double Tcorr;	/** Temperature correction value for this functional group */
+	double Scorr;	/** Salinity correction value for this functional group */
+	double pHcorr;	/** pH correction value for this functional group */
+	int *habitatCoeffs; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
 
 	/************************************************************************************************/
     /* Invertebrate values */
@@ -225,6 +231,8 @@ typedef struct {
     double ***AGEnewden;
     double ***agingVERT;
     double ****boxVERTpopratio;
+
+    double iceBact_Scale;
 
 
 #ifdef LINK_ENABLED

@@ -497,7 +497,6 @@ void Remove_Temp_File(void) {
 #else
 	sprintf(tempFileName, "TempFile_%d.txt", getpid());
 #endif
-	printf("tempFileName = %s\n", tempFileName);
 	inputFile = fopen(tempFileName, "r");
 	if (inputFile) {
 		// exists

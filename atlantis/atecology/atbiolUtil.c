@@ -238,6 +238,9 @@ double Get_Biomass_Correction(MSEBoxModel *bm, int sp, HABITAT_TYPES habitatType
 		case EPIFAUNA:
 			biomass_correction = bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
 			break;
+		case ICE_BASED:
+			biomass_correction =  bm->boxes[bm->current_box].ice.dz[bm->current_icelayer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[ICE_BASED];
+			break;
 	}
 	return biomass_correction;
 }
@@ -262,6 +265,9 @@ double *getTracerArray(BoxLayerValues *boxLayerInfo, int habitatType) {
 		break;
 	case EPIFAUNA:
 		tracerArray = boxLayerInfo->localEPITracers;
+		break;
+	case ICE_BASED:
+		tracerArray = boxLayerInfo->localICETracers;
 		break;
 	}
 	return tracerArray;

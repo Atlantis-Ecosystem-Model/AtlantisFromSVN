@@ -72,6 +72,10 @@ int createBMDataFile(char *destFolder, char *name, MSEBoxModel *bm, int dtype) {
 	ncdimdef(fid, "t", NC_UNLIMITED);
 	ncdimdef(fid, "b", bm->nbox);
 	ncdimdef(fid, "z", bm->wcnz + bm->sednz);
+	if (bm->ice_on){
+		ncdimdef(fid, "icenz", bm->icenz);
+		ncdimdef(fid, "iz", bm->wcnz + bm->sednz + bm->icenz);
+	}
 
 	/* Global attributes */
 	ncattput(fid, NC_GLOBAL, "title", NC_CHAR, (int) strlen(bm->title) + 1, bm->title);
@@ -79,6 +83,8 @@ int createBMDataFile(char *destFolder, char *name, MSEBoxModel *bm, int dtype) {
 	ncattput(fid, NC_GLOBAL, "parameters", NC_CHAR, (int) strlen(bm->params) + 1, bm->params);
 	ncattput(fid, NC_GLOBAL, "wcnz", NC_LONG, 1, &bm->wcnz);
 	ncattput(fid, NC_GLOBAL, "sednz", NC_LONG, 1, &bm->sednz);
+
+
 
 	/* Variables and their attributes
 	 Note that dtype streaming will mean appropriate data entered in
@@ -90,6 +96,9 @@ int createBMDataFile(char *destFolder, char *name, MSEBoxModel *bm, int dtype) {
 	writeBMDiagInfo(fid, bm, dtype);
 	if (bm->flag_fisheries_on) {
 		writeBMFisheriesInfo(fid, bm, dtype);
+	}
+	if (bm->ice_on){
+		writeBMIceInfo(fid, bm, dtype);
 	}
 	/* Exit from netCDF define mode */
 	ncendef(fid);
@@ -158,7 +167,7 @@ int createBMDataFile(char *destFolder, char *name, MSEBoxModel *bm, int dtype) {
  are, allocates memory and reads the tracer information.
 
  *********************************************************************/
-void readBMTracerInfo(int fid, MSEBoxModel *bm) {
+void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 	int ndims = 0; /* Number of dimensions */
 	int nvars = 0; /* Number of variables */
 	int ngatts = 0; /* Number of global attributes */
@@ -166,12 +175,16 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm) {
 	int t_id = 0; /* Time dimension id */
 	int b_id = 0; /* Box dimension id */
 	int z_id = 0; /* Layer dimension id */
-	int dims[MAX_NC_DIMS];
+	int iz_id = 0;; /* Ice layers dimension */
+	//int dims[MAX_NC_DIMS];
 	int *idlist = 0;
 	long n = 0;
 	int i = 0;
 	int b = 0;
+	int nice = 0;
 	doubleINPUT value;
+	nc_type  t_type;   /* global attribute type */
+	int      t_len;    /* global attribute length */
 
 	if (verbose > 1)
 		fprintf(stderr, "Entering readBMTracerInfo\n");
@@ -198,6 +211,7 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm) {
 	if ((z_id = ncdimid(fid, "z")) == -1)
 		quit("readBMTracerInfo: no z dimension\n");
 
+
 	/* Get dimension sizes and check against geometry */
 	ncdiminq(fid, b_id, NULL, &n);
 	if (n != bm->nbox)
@@ -216,17 +230,26 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm) {
 	if (n != bm->sednz)
 		quit("readBMTracerInfo: Number of layers in sediment doesn't match geometry\n");
 
+	/* Check numbers of layers from attributes against geometry */
+	if(ncattinq(fid, NC_GLOBAL, "icenz", &t_type, &t_len) != -1){
+		bm->ice_on = TRUE;
+		if ((iz_id = ncdimid(fid, "iz")) == -1)
+			quit("readBMTracerInfo: no iz dimension\n");
+	}
+
 	/* Clear water id in model */
 	bm->waterid = -1;
 
 	/* Find and count tracer variables */
-	dims[0] = t_id;
-	dims[1] = b_id;
-	dims[2] = z_id;
+//	dims[0] = t_id;
+//	dims[1] = b_id;
+//	dims[2] = z_id;
 	idlist = i_alloc1d(nvars);
 
 	/* Get number of tracer variables */
-	n = ncvarfind(fid, 3, dims, "bmtype", "tracer", idlist);
+	//n = ncvarfind(fid, 3, dims, "bLmtype", "tracer", idlist);
+	n = ncvarfind(fid, 3, NULL, "bmtype", "tracer", idlist);
+
 	if (n < 1)
 		quit("readBMTracerInfo: No tracers in file\n");
 
@@ -253,6 +276,8 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm) {
 		bm->tinfo[i].isUsed = FALSE;	/* Assume variable is not used until its matched to a group */
 		/* Tracer name */
 		ncvarinq(fid, idlist[i], bm->tinfo[i].name, &dt, &nd, d, &na);
+
+
 
 		//if( verbose > 1 )
 		//	fprintf(stderr,"readBMTracerInfo: %s info reading\n",bm->tinfo[i].name);
@@ -306,6 +331,34 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm) {
 		if (nctypelen(dt) != sizeof(bm->tinfo[i].insed))
 			quit("readBMTracerInfo: insed attribute wrong type (%s)\n", bm->tinfo[i].name);
 		ncattget(fid, idlist[i], "insed", &bm->tinfo[i].insed);
+
+		/* if ice on and a species that can live in ice, water column and predator */
+		if(bm->ice_on){
+			if (verbose > 2)
+				fprintf(stderr, "readBMTracerInfo: reading inice\n");
+			ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "inice", &dt, &len);
+
+			if (nctypelen(dt) != sizeof(bm->tinfo[i].inice))
+				quit("readBMTracerInfo: inice attribute wrong type (%s)\n", bm->tinfo[i].name);
+			ncattget(fid, idlist[i], "inice", &bm->tinfo[i].inice);
+
+			nice++;
+		} else {
+			bm->tinfo[i].inice = 0;
+		}
+
+		/* First check the dimensions are what they should be - check we have ice data. */
+		if(d[0] != t_id)
+			quit("Tracer %s in file %s should have dimensions t, b, icenz\n", bm->tinfo[i].name, fileName);
+		if(d[1] != b_id)
+			quit("Tracer %s in file %s should have dimensions t, b, icenz\n", bm->tinfo[i].name, fileName);
+		if(bm->ice_on){
+			if(bm->tinfo[i].inice == TRUE){
+				if(d[2] != iz_id)
+					quit("Tracer %s in file %s should have dimensions t, b, iz\n", bm->tinfo[i].name, fileName);
+			}
+		}
+
 
 		/* Decay rate */
 		if (verbose > 2)
@@ -422,6 +475,7 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm) {
 	for (b = 0; b < bm->nbox; b++) {
 		bm->boxes[b].ntr = n;
 		bm->boxes[b].sm.ntr = n;
+		bm->boxes[b].ice.ntr = nice;
 	}
 
 	fprintf(stderr, "Read in %d tracers\n", bm->ntracer);
@@ -443,6 +497,7 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype) {
 	int i = 0;
 	nc_type dt;
 	int dim[3];
+	int icedim[3];
 	int vid;
 	doubleINPUT value;
 
@@ -454,16 +509,37 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype) {
 	dim[1] = ncdimid(fid, "b");
 	dim[2] = ncdimid(fid, "z");
 
+	if(bm->ice_on){
+		icedim[0] = ncdimid(fid, "t");
+		icedim[1] = ncdimid(fid, "b");
+		icedim[2] = ncdimid(fid, "iz");
+	}
+
 	/* Loop over the tracers */
 	for (i = 0; i < bm->ntracer; i++) {
 		/* Check to see which output stream being dealt with */
 		if (dtype == bm->tinfo[i].dtype && bm->tinfo[i].flagid && bm->tinfo[i].isUsed) {
 
+			/* Ice tracers are written out separately */
+			if(bm->ice_on){
+				/* If this tracer is ice only then ignore*/
+				if(bm->tinfo[i].inice ==TRUE && bm->tinfo[i].inwc == FALSE && bm->tinfo[i].insed == FALSE )
+					continue;
+			}
+
 			/* Define the variable */
 			if (verbose > 1)
 				printf("bm->tinfo[%d].name = %s\n", i, bm->tinfo[i].name);
 
-			vid = ncvardef(fid, bm->tinfo[i].name, dt, 3, dim);
+			if(bm->ice_on == TRUE){
+				if(bm->tinfo[i].inice == TRUE){
+					vid = ncvardef(fid, bm->tinfo[i].name, dt, 3, icedim);
+				}else{
+					vid = ncvardef(fid, bm->tinfo[i].name, dt, 3, dim);
+				}
+			}else{
+				vid = ncvardef(fid, bm->tinfo[i].name, dt, 3, dim);
+			}
 
 			/* Set the attributes */
 			ncattput(fid, vid, "bmtype", NC_CHAR, (int) strlen("tracer") + 1, "tracer");
@@ -541,6 +617,14 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 	for (i = 0; i < bm->ntracer; i++) {
 		int b;
 		int k;
+
+
+		if(bm->ice_on == TRUE){
+			/* If this is ice only don't read anything. */
+			if(bm->tinfo[i].inice == TRUE && bm->tinfo[i].inwc == FALSE && bm->tinfo[i].insed == FALSE ){
+				continue;
+			}
+		}
 
 		/* Read data */
 		ncvarread(fid, bm->tinfo[i].name, sizeof(doubleINPUT), start, count, val[0]);
@@ -665,6 +749,14 @@ void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 		int b;
 		int k;
 		int kdiff;
+
+		/* Ice tracers are written out seperately */
+		if(bm->ice_on){
+			if(bm->tinfo[i].inice ==TRUE && bm->tinfo[i].inwc == FALSE && bm->tinfo[i].insed == FALSE ){
+				continue;
+			}
+		}
+		//fprintf(bm->logFile, "writeBMTracerData - bm->tinfo[i].name = %s\n",bm->tinfo[i].name);
 
 		/* Check to see which output stream being dealt with */
 		if (dtype == bm->tinfo[i].dtype && bm->tinfo[i].flagid && bm->tinfo[i].isUsed) {

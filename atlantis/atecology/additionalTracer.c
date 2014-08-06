@@ -1165,7 +1165,7 @@ void Transfer_To_Pred(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, double **sp
 	 */
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 		if (FunctGroupArray[prey].isVertebrate == FALSE){// && FunctGroupArray[prey].isPrimaryProducer == FALSE) {
-			for (habitat = wc_id; habitat <= epi_id; habitat++) {
+			for (habitat = wc_id; habitat < bm->num_active_habitats; habitat++) {
 				if (FunctGroupArray[prey].groupType != LAB_DET && FunctGroupArray[prey].groupType != REF_DET && FunctGroupArray[prey].groupType != CARRION) {
 
 					amount = scalar * E_SP * spGRAZEinfo[prey][habitat];
@@ -1204,7 +1204,7 @@ void Vertebrates_Transfer_To_Pred(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo,
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 
 		if (FunctGroupArray[prey].isPrimaryProducer == TRUE) {
-			for (h = wc_id; h <= epi_id; h++) {
+			for (h = wc_id; h < bm->num_active_habitats; h++) {
 
 				/* so so fuggly  - In for testing with original code.*/
 				if(strcmp(FunctGroupArray[prey].groupCode, "MB") == 0){
@@ -1237,7 +1237,7 @@ void Vertebrates_Transfer_To_Pred(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo,
 	 */
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 		if (FunctGroupArray[prey].isVertebrate == FALSE && FunctGroupArray[prey].isPrimaryProducer == FALSE) {
-			for (habitat = wc_id; habitat <= epi_id; habitat++) {
+			for (habitat = wc_id; habitat < bm->num_active_habitats; habitat++) {
 				if (FunctGroupArray[prey].groupType != LAB_DET && FunctGroupArray[prey].groupType != REF_DET && FunctGroupArray[prey].groupType
 						!= CARRION) {
 

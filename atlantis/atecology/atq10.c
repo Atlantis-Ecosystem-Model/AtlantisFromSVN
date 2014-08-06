@@ -131,13 +131,11 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	int sp, sp_q10eff;
 	double current_temp, Tcorr, current_corr =0;
 	int cohort;
-	double step1, step2;
-	double opt_temp;
 
 	current_temp = 15.0;
 
 	/* get the temperature at this depth */
-	Temperature_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, &current_temp, llogfp);
+	Properties_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, &current_temp, llogfp);
 
 	/* Calculate the default Tcorr value and current temperature for the species Tcorr calculations*/
 	if (bm->flagq10) {
@@ -158,35 +156,14 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 
 	/* Calculate the TCorr value for each group */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		//	fprintf(llogfp, "bm->SP_prms[%d][q10_id] = %e, method = %d\n", sp, FunctGroupArray[sp].speciesParams[q10_id], (int)FunctGroupArray[sp].speciesParams[q10_method_id]);
-		if (bm->flagq10) {
-			if (FunctGroupArray[sp].speciesParams[flag_id] > 0){
-				/* Now check the type of q10 correction that we are doing for this group */
-				if (FunctGroupArray[sp].speciesParams[q10_method_id] > 0) {
 
-					// Equation from Gary G - Tdep_di=log(2)*0.851*(1.066.^T_i).*exp(-((abs(T_i-T_opt_nitzschia)).^3)./1000);
-					opt_temp = (double) FunctGroupArray[sp].speciesParams[q10_optimal_temp_id];
-					step1 = log(2) * 0.851 * pow(1.066,current_temp);
-					step2 = exp(-1.0 * (pow(fabs(current_temp - opt_temp), 3.0) / FunctGroupArray[sp].speciesParams[q10_correction_id]));
+		FunctGroupArray[sp].Tcorr = Get_Tcorr(bm, sp, H2Otemp, &current_corr);
 
-					FunctGroupArray[sp].Tcorr = step1 * step2;
+		/** Include pH and salinity modifiers if desired **/
+		//sensitive_sp = (int) (FunctGroupArray[sp].speciesParams[flagsensitive_id]);
+		FunctGroupArray[sp].Scorr = 1.0;
+		FunctGroupArray[sp].pHcorr = 1.0;
 
-
-				} else {
-					FunctGroupArray[sp].Tcorr = (double)pow(FunctGroupArray[sp].speciesParams[q10_id], current_corr);
-				}
-				if(!(_finite(FunctGroupArray[sp].Tcorr))){
-					fprintf(stderr, "FunctGroupArray[sp].Tcorr = %e\n", FunctGroupArray[sp].Tcorr);
-					fprintf(stderr, "current_temp = %e\n", current_temp);
-					fprintf(stderr, "Q10 method = %d\n", (int)FunctGroupArray[sp].speciesParams[q10_method_id]);
-					fprintf(stderr, "FunctGroupArray[sp].speciesParams[q10_id] = %e\n", FunctGroupArray[sp].speciesParams[q10_id]);
-					fprintf(stderr, "current_corr = %e\n", current_corr);
-					quit("Tcorr is not finite for species %s.\n", FunctGroupArray[sp].groupCode);
-				}
-			}
-		} else {
-			FunctGroupArray[sp].Tcorr = 1.0;
-		}
 	}
 
 	/** Parameter corrections **/
@@ -284,3 +261,111 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 
 	return;
 }
+
+
+/*
+ * \brief Get the temperature corrections to apply to ecophysiology given current water temperature
+ * Note that from Griffiths original model fitting exercise
+ * K_temp_const_A = 0.851
+ * K_temp_const_B = 1.066
+ *
+ * Equation from Gary G - Tdep_di=log(2)*0.851*(1.066.^T_i).*exp(-((abs(T_i-T_opt_nitzschia)).^3)./1000);
+ */
+double Get_Tcorr(MSEBoxModel *bm, int sp, double current_temp, double *current_corr) {
+	double ans = 1.0;
+	double step1, step2;
+	double opt_temp;
+
+//	fprintf(llogfp, "bm->SP_prms[%d][q10_id] = %e, method = %d\n", sp, FunctGroupArray[sp].speciesParams[q10_id], (int)FunctGroupArray[sp].speciesParams[q10_method_id]);
+
+	if (bm->flagq10) {
+		/* Now check the type of q10 correction that we are doing for this group */
+		if (FunctGroupArray[sp].speciesParams[q10_method_id] > 0) {
+
+
+			// Equation from Gary G - Tdep_di=log(2)*0.851*(1.066.^T_i).*exp(-((abs(T_i-T_opt_nitzschia)).^3)./1000);
+			opt_temp = (double) FunctGroupArray[sp].speciesParams[q10_optimal_temp_id];
+			step1 = log(2) * 0.851 * pow(1.066,current_temp);
+			step2 = exp(-1.0 * (pow(fabs(current_temp - opt_temp), 3.0) / FunctGroupArray[sp].speciesParams[q10_correction_id]));
+
+			ans = step1 * step2;
+
+//				fprintf(bm->logFile, "FunctGroupArray[sp].speciesParams[q10_correction_id] = %e, opt_temp = %e\n",FunctGroupArray[sp].speciesParams[q10_correction_id], opt_temp);
+//				fprintf(llogfp, "ParameterQ10 - opt_temp = %e, current_temp, = %e, FunctGroupArray[%d].Tcorr  = %e, step1 = %e, step2 = %e\n",opt_temp, current_temp, sp, FunctGroupArray[sp].Tcorr, step1, step2);
+
+		} else {
+			ans = (double)pow(FunctGroupArray[sp].speciesParams[q10_id], (*current_corr));
+		}
+	} else {
+		ans = 1.0;
+	}
+
+	return ans;
+}
+
+//
+///*
+// * \brief Get the salinity based corrections to apply to ecophysiology given current water temperature
+// *
+// */
+//double Get_Scorr(MSEBoxModel *bm, int sp, int sensitive_sp, double current_salt) {
+//	double ans = 1.0;
+//	double min_salt = FunctGroupArray[sp].speciesParams[min_move_salt_id];
+//	double max_salt = FunctGroupArray[sp].speciesParams[max_move_salt_id];
+//
+//	if(sensitive_sp){
+//		// TODO: Find out if knife edge vs humped optimum form
+//		// For now assume knife edge
+//
+//		if((current_salt < min_salt) || (current_salt > max_salt)) {
+//			ans = FunctGroupArray[sp].speciesParams[salt_correction_id];
+//		} else
+//			ans = 1.0;
+//	} else {
+//		ans = 1.0;
+//	}
+//
+//	return ans;
+//}
+//
+///*
+// * \brief Get the pH based corrections to apply to ecophysiology given current water temperature
+// * For the nonlinear case information is from Hinga using Griffiths temperature formulation form.
+// * Based on this form appropriate parameter forms to reproduce Hinga is
+// * pH_const_A  1.0
+// * pH_const_B  1.18
+// * optimal_pH  8.0
+// * pH_correction 15.0
+// *
+// */
+//double Get_pHcorr(MSEBoxModel *bm, int sp, int sensitive_sp, double current_pH) {
+//	double ans = 1.0;
+//	double step1, step2;
+//	double opt_pH;
+//	double KN_pH;
+//
+//	if(sensitive_sp){
+//		switch(bm->pH_sensitivity_model){
+//		case monod_pH_id:
+//			KN_pH = FunctGroupArray[sp].speciesParams[KN_pH_id];
+//			ans = current_pH / (KN_pH + current_pH);
+//			break;
+//		case nonlin_pH_id:
+//			// Equation from Hinga
+//			opt_pH = FunctGroupArray[sp].speciesParams[optimal_pH_id];
+//			step1 = log(2) * bm->pH_const_A * pow(bm->pH_const_B,current_pH);
+//			step2 = exp(-1.0 * (pow(fabs(current_pH - opt_pH), 3.0) / FunctGroupArray[sp].speciesParams[pH_correction_id]));
+//
+//			ans = step1 * step2;
+//			break;
+//		default:
+//			quit("No such pH model type (%d vs monod: %d, nonlinear: %d)\n", bm->pH_sensitivity_model, monod_pH_id, nonlin_pH_id);
+//		}
+//
+//	} else {
+//		ans = 1.0;
+//	}
+//
+//	return ans;
+//}
+

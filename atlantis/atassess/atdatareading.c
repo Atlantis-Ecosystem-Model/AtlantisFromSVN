@@ -387,6 +387,13 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 								biolbiom[sp][b][WC] += bm->wctr[b][k][FunctGroupArray[sp].totNTracers[0]] * bm->boxes[b].dz[k];
 						}
 						break;
+					case ICE_BACT:	/* Intentional follow throughs */
+					case ICE_DIATOMS:
+					case ICE_MIXOTROPHS:
+					case ICE_ZOOBIOTA:
+
+						/* TODO: How handle ice indices? */
+						break;
 					case SM_ZOO:
 					case LG_PHY:
 					case SM_PHY:
@@ -485,6 +492,9 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 						case EPIFAUNA:
 							biolprod[sp][b] += bm->diagnost[b][FunctGroupArray[sp].prodnTracers[0]];
 							break;
+						case ICE_BASED:
+							biolprod[sp][b] += bm->diagnost[b][FunctGroupArray[sp].prodnTracers[0]] * bm->boxes[b].ice.max_ice_depth;
+							break;
 						}
 					}
 				}
@@ -501,6 +511,9 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 							break;
 						case EPIFAUNA:
 							bioleat[sp][b] += bm->diagnost[b][FunctGroupArray[sp].GrazingTracers[0]];
+							break;
+						case ICE_BASED:
+							bioleat[sp][b] += bm->diagnost[b][FunctGroupArray[sp].GrazingTracers[0]] * bm->boxes[b].ice.max_ice_depth;
 							break;
 						}
 					}

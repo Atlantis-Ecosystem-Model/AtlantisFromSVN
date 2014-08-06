@@ -170,6 +170,8 @@ FILE *haltfp;
 
 double ***newwctr; /* new water column tracer */
 double ***newsedtr; /* new sediment tracer */
+double ***newicetr; /* new ice tracers */
+
 
 int verbose = 0;
 int fishtest = 0;
@@ -210,6 +212,10 @@ int runNextTimeStep(MSEBoxModel *bm){
 		writeBMphysData(bm->ncOfid, bm->ncOfdump, bm, 0);
 		writeBMTracerData(bm->ncOfid, bm->ncOfdump, bm, 0);
 		writeBMEpiData(bm->ncOfid, bm->ncOfdump, bm, 0);
+		if(bm->ice_on){
+			writeBMIceData(bm->ncOfid, bm->ncOfdump, bm, 0);
+		}
+
 		ncsync(bm->ncOfid);
 		bm->ncOfdump++;
 
@@ -260,6 +266,10 @@ int runNextTimeStep(MSEBoxModel *bm){
 	 */
 	memcpy(newwctr[0][0], bm->wctr[0][0], sizeof(double) * bm->nbox * bm->wcnz * bm->ntracer);
 	memcpy(newsedtr[0][0], bm->sedtr[0][0], sizeof(double) * bm->nbox * bm->sednz * bm->ntracer);
+	if(bm->ice_on){
+		memcpy(newicetr[0][0], bm->icetr[0][0], sizeof(double) * bm->nbox * bm->icenz * bm->ntracer);
+	}
+
 
 	if (verbose > 1)
 		printf("Call doing assessment \n");
@@ -328,7 +338,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Harvest_Skip_biology(bm, logfp);
 		}
 	}
-
 	if (do_biology) {
 
 		/* Annual biological events such as spawning and migration dates set */
@@ -404,7 +413,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 	/* Step physics */
 	if (do_physics)
-		physics(bm, newwctr, newsedtr, logfp);
+		physics(bm, newwctr, newsedtr, newicetr, logfp);
     
 	#ifdef CLAM_LINK_ENABLED
 	//if(do_CLAMLinkage){
@@ -420,11 +429,15 @@ int runNextTimeStep(MSEBoxModel *bm){
 		printf("Call dealing with boundaries\n");
 
 	/* Boundary stuff */
-	boundaries(bm, newwctr, newsedtr, logfp);
+	boundaries(bm, newwctr, newsedtr, newicetr, logfp);
     
 	/* Copy new values to MSEBoxModel */
 	memcpy(bm->wctr[0][0], newwctr[0][0], sizeof(double) * bm->nbox * bm->wcnz * bm->ntracer);
 	memcpy(bm->sedtr[0][0], newsedtr[0][0], sizeof(double) * bm->nbox * bm->sednz * bm->ntracer);
+
+	if(bm->ice_on == TRUE){
+		memcpy(bm->icetr[0][0], newicetr[0][0], sizeof(double) * bm->nbox * bm->icenz * bm->ntracer);
+	}
 
 	/* Perform any necessary vertical geometry adjustments */
 	vertgeom(bm, logfp);
@@ -483,6 +496,10 @@ int main(int argc, char *argv[]) {
 	/* Need to keep these */
 	newwctr = (double ***) alloc3d(bm.ntracer, bm.wcnz, bm.nbox);
 	newsedtr = (double ***) alloc3d(bm.ntracer, bm.sednz, bm.nbox);
+	if(bm.ice_on){
+		newicetr = (double ***) alloc3d(bm.ntracer, bm.icenz, bm.nbox);
+	}
+
 
 	/* Store model start time */
 	bm.tstart = bm.t;
@@ -499,7 +516,6 @@ int main(int argc, char *argv[]) {
 		halt = 0;
 		fclose(haltfp);
 	}
-
 	if(do_BrokerLinkage){
 #ifdef BROKER_LINK_ENABLED
 		/* If we are linking to the broker then we wait for the broker to tell us to start */
@@ -508,6 +524,7 @@ int main(int argc, char *argv[]) {
 		quit("You are trying to link to the broker but you must compile the code with the '--with-brokerlink' flag\n");
 #endif
 	}else{
+
 		/* Loop for each time step */
 		while (!killed && (bm.t < bm.tstop) && !halt) {
 			halt = runNextTimeStep(&bm);
@@ -517,6 +534,9 @@ int main(int argc, char *argv[]) {
 	/* Write final output dump and close the ouput files */
 	writeBMphysData(bm.ncOfid, bm.ncOfdump, &bm, 0);
 	writeBMTracerData(bm.ncOfid, bm.ncOfdump, &bm, 0);
+	if(bm.ice_on){
+		writeBMIceData(bm.ncOfid, bm.ncOfdump, &bm, 0);
+	}
 	writeBMEpiData(bm.ncOfid, bm.ncOfdump, &bm, 0);
 	ncclose(bm.ncOfid);
 	writeBMSummaryData(bm.ncOsumfid, bm.ncOsumdump, &bm);
@@ -826,8 +846,10 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	 * from the input netCDF file
 	 */
 	readBMphysInfo(fid, bm);
-	readBMTracerInfo(fid, bm);
+	readBMTracerInfo(fid,  bm->ncIfname, bm);
 	readBMEpiInfo(fid, bm);
+	readBMIceInfo(fid,  bm->ncIfname, bm);
+
 
 	/* Read in the functional group parameters. Need to have read in the number of layers and boxes to allocate arrays
 	 * of the correct size.
@@ -848,6 +870,10 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	bm->dz = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->wctr = (double ***) alloc3d(bm->ntracer, bm->wcnz, bm->nbox);
 	bm->sedtr = (double ***) alloc3d(bm->ntracer, bm->sednz, bm->nbox);
+	if(bm->ice_on){
+		bm->icedz = (double **) alloc2d(bm->icenz, bm->nbox);
+		bm->icetr = (double ***) alloc3d(bm->ntracer, bm->icenz, bm->nbox);
+	}
 	bm->epi = (double **) alloc2d(bm->nepi, bm->nbox);
 	bm->vol = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->por = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
@@ -888,6 +914,12 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
         bm->boxes[b].flush_in = Util_Alloc_Init_1D_Double(bm->wcnz, 0.0);
         bm->boxes[b].flush_out = Util_Alloc_Init_1D_Double(bm->wcnz, 0.0);
 
+
+        if(bm->ice_on){
+    		bm->boxes[b].ice.dz = bm->icedz[b];
+    		bm->boxes[b].ice.tr = bm->icetr[b];
+        }
+
 	}
 
 	totnz = bm->wcnz + bm->sednz;
@@ -896,6 +928,10 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	readBMphysData(fid, bm->ncIfdump, bm, logfp);
 	readBMTracerData(fid, bm->ncIfdump, bm);
 	readBMEpiData(fid, bm->ncIfdump, bm);
+	if(bm->ice_on){
+		readBMIceData(fid, bm->ncIfdump, bm);
+	}
+
 
 	/* Close input netCDF file */
 	ncclose(fid);
@@ -921,7 +957,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	/* Test to see if can open output files */
 	/* Open the general tracer output file */
-	printf("Create general output file\n");
+	printf("Creating general output file\n");
 	ncopts = 0;
 	fid =  Util_ncopen(bm->destFolder, bm->ncOfname, NC_WRITE);
 	if (fid == -1) {
@@ -957,7 +993,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	}
 
 	/* Open the summary output file */
-	printf("Create summary output file\n");
+	printf("Check summary output file %s\n", bm->ncOSumfname);
 	ncopts = 0;
 	fid3 =  Util_ncopen(bm->destFolder, bm->ncOSumfname, NC_WRITE);
 	if (fid3 == -1) {
@@ -1218,7 +1254,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	}
 
 	/* Open the summary output file */
-	printf("Create summary output file\n");
+	printf("Create summary output file %s\n", bm->ncOSumfname);
 	ncopts = 0;
 	if (fid3 == -1) {
 		fid3 = createBMSummaryDataFile(bm->destFolder, bm->ncOSumfname, bm);
@@ -1307,6 +1343,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	/* Check for cryptic biomass */
 	Ecology_Boundary_Check(bm, logfp);
+
 
 	/* Now everything initialised if you skip biology set do_biology and do_physics == 0 */
 	if (bm->flag_skip_biol) {
@@ -1428,6 +1465,10 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Larval dispersion information */
 	bm->HABITATlike = Util_Alloc_Init_3D_Double(bm->K_num_cover_types, 2, bm->K_num_tot_sp, 0);
+	if(bm->ice_on == TRUE){
+		bm->ICE_HABITATlike = Util_Alloc_Init_3D_Int(bm->K_num_ice_classes, 2, bm->K_num_tot_sp, 0);
+		bm->ICE_HABITATlikeReprod = Util_Alloc_Init_3D_Int(bm->K_num_ice_classes, 2, bm->K_num_tot_sp, 0);
+	}
 
 	/* Stock structure information */
 	bm->stock_struct = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, bm->nbox, 0);
@@ -1738,6 +1779,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	/* Free Memory for top level boxmodel arrays */
 	free2d((double**) bm->nom_dz);
 	free2d((double**) bm->dz);
+
 	free3d((double***) bm->wctr);
 	free3d((double***) bm->sedtr);
 	free2d((double**) bm->epi);
@@ -1750,6 +1792,11 @@ void modelshutdown(MSEBoxModel *bm) {
 	free4d((double****) bm->vvdistrib);
 	free3d((double***) newwctr);
 	free3d((double***) newsedtr);
+	if(bm->ice_on){
+		free3d((double***) newicetr);
+		free3d((double***) bm->icetr);
+		free2d((double**) bm->icedz);
+	}
 
 	i_free2d(bm->checkedalready);
 	free2d(dvol);
@@ -1778,6 +1825,10 @@ void modelshutdown(MSEBoxModel *bm) {
 	freeBMEpiInfo(bm);
 	freeBMDiagInfo(bm);
 
+	if(bm->ice_on){
+		freeBMIceInfo(bm);
+	}
+
 	/* Free library specific arrays */
 	if (do_assess)
 		Assess_Free(bm);
@@ -1799,6 +1850,7 @@ void modelshutdown(MSEBoxModel *bm) {
 		CLAM_Free(bm);
 	}
 #endif
+
 	/* Free memory allocated for the geometry. */
 	printf("Freeing box geometry\n");
 	freeMSEBoxModelGeom(bm);
@@ -1827,6 +1879,10 @@ void modelshutdown(MSEBoxModel *bm) {
 	i_free3d(bm->scaling_indices);
 
 	free3d(bm->HABITATlike);
+	if(bm->ice_on == TRUE){
+		i_free3d(bm->ICE_HABITATlike);
+		i_free3d(bm->ICE_HABITATlikeReprod);
+	}
 	i_free2d(bm->stock_struct);
 	free3d(bm->stock_struct_prop);
 	i_free2d(bm->v_stock_struct);
