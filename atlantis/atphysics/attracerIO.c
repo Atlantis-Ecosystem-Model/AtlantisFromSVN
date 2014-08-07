@@ -175,9 +175,8 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 	int t_id = 0; /* Time dimension id */
 	int b_id = 0; /* Box dimension id */
 	int z_id = 0; /* Layer dimension id */
-	int iz_id = 0;; /* Ice layers dimension */
-	//int dims[MAX_NC_DIMS];
-	int *idlist = 0;
+	int iz_id = 0; /* Ice layers dimension */
+	int *idlist;
 	long n = 0;
 	int i = 0;
 	int b = 0;

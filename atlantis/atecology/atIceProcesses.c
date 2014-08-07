@@ -539,8 +539,9 @@ double Get_Ice_Presence(MSEBoxModel *bm, int sp, int stage, int ij, int k, int *
 	double some_ice = 0.0;
 	double ans = 1.0;
 	double current_enviro;
+	int ii;
 
-	for(int ii=0; ii<bm->K_num_ice_classes; ii++){
+	for(ii=0; ii<bm->K_num_ice_classes; ii++){
 		sp_likeICE = HABlike[sp][stage][ii];
 		current_enviro = bm->boxes[ij].ice_prop[k][ii];
 
