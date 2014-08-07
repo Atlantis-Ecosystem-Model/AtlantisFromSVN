@@ -2995,7 +2995,9 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 	//createRecruitmentXML(bm, fp, fileName, doc, rootnode);
 	createStockStructureXML(bm, fp, fileName, doc, rootnode);
 
-	createIceXML(bm, fp, fileName, doc, rootnode);
+	if(bm->ice_on == TRUE){
+		createIceXML(bm, fp, fileName, doc, rootnode);
+	}
 
 	if(verbose > 0)
 		printf("Converting biol file - invading species\n");

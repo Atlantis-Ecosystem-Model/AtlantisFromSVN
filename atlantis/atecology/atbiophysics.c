@@ -228,12 +228,14 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	if (bm->flagseason == 1){
 		lighttop = pBox->swr;
 
-		if(pBox->ice.nz > 0){
+		if(bm->ice_on){
+			if(pBox->ice.nz > 0){
 
-//			printf("box %d - layer %d - lighttop = %e, bottom of ice = %e, ice prop = %e\n", bm->current_box, bm->current_layer, lighttop,  pBox->ice.bottom_light, pBox->tot_ice_prop);
+	//			printf("box %d - layer %d - lighttop = %e, bottom of ice = %e, ice prop = %e\n", bm->current_box, bm->current_layer, lighttop,  pBox->ice.bottom_light, pBox->tot_ice_prop);
 
-			if(bm->ice_on == TRUE){
-				lighttop = pBox->tot_ice_prop * pBox->ice.bottom_light + (1.0 - pBox->tot_ice_prop ) *lighttop;
+				if(bm->ice_on == TRUE){
+					lighttop = pBox->tot_ice_prop * pBox->ice.bottom_light + (1.0 - pBox->tot_ice_prop ) *lighttop;
+				}
 			}
 		}
 	}else {

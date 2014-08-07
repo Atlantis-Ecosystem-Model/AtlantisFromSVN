@@ -848,7 +848,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	readBMphysInfo(fid, bm);
 	readBMTracerInfo(fid,  bm->ncIfname, bm);
 	readBMEpiInfo(fid, bm);
-	readBMIceInfo(fid,  bm->ncIfname, bm);
+	if(bm->ice_on)
+		readBMIceInfo(fid,  bm->ncIfname, bm);
 
 
 	/* Read in the functional group parameters. Need to have read in the number of layers and boxes to allocate arrays

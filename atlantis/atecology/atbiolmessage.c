@@ -508,47 +508,50 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 		}
 
 
-		/* Ice layers  */
+		if(bm->ice_on){
 
-		for (k = 0; k < bm->boxes[ij].ice.nz; k++) { // Loop through each ice layer
-			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if(FunctGroupArray[sp].speciesParams[flag_id]){
-					if(FunctGroupArray[sp].habitatCoeffs[ICE_BASED] > 0){
-						switch (FunctGroupArray[sp].groupAgeType) {
-						case AGE_STRUCTURED:
-							/* Do nothing  - this is not yet supported.*/
-							break;
-						case AGE_STRUCTURED_BIOMASS: /* intentional follow through */
-						case BIOMASS:
-							for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
-								pid = FunctGroupArray[sp].totNTracers[n];
-								/* Calculate the biomass of this group in this cell */
-								biomass = bm->boxes[ij].ice.tr[k][pid] * bm->boxes[ij].ice.dz[k] * bm->boxes[ij].area;
+			/* Ice layers  */
+
+			for (k = 0; k < bm->boxes[ij].ice.nz; k++) { // Loop through each ice layer
+				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+					if(FunctGroupArray[sp].speciesParams[flag_id]){
+						if(FunctGroupArray[sp].habitatCoeffs[ICE_BASED] > 0){
+							switch (FunctGroupArray[sp].groupAgeType) {
+							case AGE_STRUCTURED:
+								/* Do nothing  - this is not yet supported.*/
+								break;
+							case AGE_STRUCTURED_BIOMASS: /* intentional follow through */
+							case BIOMASS:
+								for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+									pid = FunctGroupArray[sp].totNTracers[n];
+									/* Calculate the biomass of this group in this cell */
+									biomass = bm->boxes[ij].ice.tr[k][pid] * bm->boxes[ij].ice.dz[k] * bm->boxes[ij].area;
 
 
-								if(isDiagnostic == TRUE){
-									bm->diagnosticBiom[sp] += biomass;
-								}else{
+									if(isDiagnostic == TRUE){
+										bm->diagnosticBiom[sp] += biomass;
+									}else{
 
-									bm->totbiom[sp] += biomass;
-									bm->totagepop[sp][n] += biomass;
+										bm->totbiom[sp] += biomass;
+										bm->totagepop[sp][n] += biomass;
 
-									if (isInitPops == TRUE) {
-										if (FunctGroupArray[sp].isImpacted == TRUE)
-											bm->targetspbiom[sp][ij] += biomass;
-										bm->initreg_prop[sp][nreg] += biomass;
-									} else {
-										bm->reg_prop[sp][nreg] += biomass;
+										if (isInitPops == TRUE) {
+											if (FunctGroupArray[sp].isImpacted == TRUE)
+												bm->targetspbiom[sp][ij] += biomass;
+											bm->initreg_prop[sp][nreg] += biomass;
+										} else {
+											bm->reg_prop[sp][nreg] += biomass;
+										}
 									}
 								}
-							}
-							break;
+								break;
 
+							}
 						}
 					}
 				}
-			}
 
+			}
 		}
 
 	}

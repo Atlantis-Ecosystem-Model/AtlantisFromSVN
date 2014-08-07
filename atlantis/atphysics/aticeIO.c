@@ -113,6 +113,7 @@ void readBMIceInfo(int fid,char *fileName, MSEBoxModel *bm) {
 	/* Set netCDF library error handling */
 	ncopts = NC_VERBOSE;
 
+
 	/* Check numbers of layers from attributes against geometry */
 	if(ncattinq(fid, NC_GLOBAL, "icenz", &t_type, &t_len) == -1){
 		bm->ice_on = FALSE;
