@@ -1353,6 +1353,7 @@ void Manage_Free(MSEBoxModel *bm) {
         free1d(bm->prop_depth);
         free1d(bm->prop_effort);
         free3d(bm->ShotData);
+        free1d(tot_alloced);
 
     }
 
@@ -1483,6 +1484,7 @@ void CreateCPUEGenArrays(MSEBoxModel *bm, FILE *llogfp) {
     bm->prop_depth = Util_Alloc_Init_1D_Double(bm->wcnz, 0.0);
     bm->prop_effort = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
     bm->ShotData = Util_Alloc_Init_3D_Double(5, bm->K_num_tot_sp, max_poss_shots, 0.0);
+    tot_alloced = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
 
     return;
 }

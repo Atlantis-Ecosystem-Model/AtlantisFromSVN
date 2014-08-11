@@ -259,11 +259,14 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	calcification_scalar = current_calcification / calcif_ref_baseline;
 
 	/* Check for sediment smothering - energy going to cleaning self instead */
-	if(sed_level > 0.0)
-		smother_effect = -bm->Ksmother_coefft * log10(sed_level) + bm->Ksmother_const;
-	else
+	if(sed_level > 0.0) {
+        step1 = -1.0 * bm->Ksmother_coefft * log(sed_level) - bm->Ksmother_const;
+        smother_effect = 1.0 + step1;
+		//smother_effect = -bm->Ksmother_coefft * log10(sed_level) + bm->Ksmother_const;   // Old relationship
+	} else
 		smother_effect = 1.0;
-
+    
+    
 	if(smother_effect < 0.0)  // Sanity check
 		smother_effect = 0.0;
 	if(smother_effect > 1.0)

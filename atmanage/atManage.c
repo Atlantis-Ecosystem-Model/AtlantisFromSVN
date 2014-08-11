@@ -2384,9 +2384,9 @@ int Manage_Get_Max_Species_Fishery_Param(MSEBoxModel *bm, int paramIndex) {
 void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
     
     int sp, nf, ij, k, ns, this_shot, nc, just_spotted, this_gun, this_catchbin;
-    double tot_nboat, tot_hold, shotcount, step1, max_prob, weighted_depth, catch_unalloced, final_shot_catch, abscatch, x, totC,
+    double tot_nboat, tot_hold, shotcount, step1, max_prob, weighted_depth, catch_unalloced, final_shot_catch, abscatch, x,
         min_shots, max_shots, tot_effort, sum_prob, effort_contrib, tot_effort_contrib, this_catch, catch_left, this_discards,
-        prop_discard, min_catch, max_catch, diff_Catch, final_shot_discards, min_effort, this_effort, final_shot_effort, tot_alloced;
+        prop_discard, min_catch, max_catch, diff_Catch, final_shot_discards, min_effort, this_effort, final_shot_effort, totC;
     double hr_per_dt = (bm->dt / 86400) * 24.0;  // So converting dt in to per day rate and then multiple by 24 to see number of hours.
     int num_shots_per_day = (int)(ceil(24 / bm->K_min_shotlength));
     int max_poss_shots = bm->K_max_num_subfleet * bm->K_max_num_boats * num_shots_per_day + bm->nbox + 1;
@@ -2650,19 +2650,19 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                 
                 /* Find amount allocated overall for repoprting purposes */
                 for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-                    tot_alloced = 0.0;
+                    tot_alloced[sp] = 0.0;
                     totC = 0.0;
                     for (ij=0; ij < bm->nbox; ij++) {
                         for (k = 0; k < bm->boxes[ij].nz; k++) {
                             totC += (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg);
-                            tot_alloced += bm->alloced_catch[sp][ij][k];
+                            tot_alloced[sp] += bm->alloced_catch[sp][ij][k];
                         }
                     }
+                    if ( totC > 0.0 )
+                        tot_alloced[sp] /= totC;
+                    else
+                        tot_alloced[sp] = 0.0;
                 }
-                if ( totC > 0.0 )
-                    tot_alloced /= totC;
-                else
-                    tot_alloced = 0.0;
                 
                 /* Report the results */
                 Write_CPUEreport(bm, nf, llogfp, tot_alloced);

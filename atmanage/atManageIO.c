@@ -199,7 +199,7 @@ FILE * initCPUEGenFile(MSEBoxModel *bm) {
 /***************************************************************************************************************************************************************
  * \brief Write out the generated CPUE data
  */
-void Write_CPUEreport(MSEBoxModel *bm, int nf, FILE *llogfp, double tot_alloced)
+void Write_CPUEreport(MSEBoxModel *bm, int nf, FILE *llogfp, double *tot_alloced)
 {
     int sp, ns, flag_sp;
 
@@ -222,7 +222,7 @@ void Write_CPUEreport(MSEBoxModel *bm, int nf, FILE *llogfp, double tot_alloced)
                     bm->dayt, FunctGroupArray[sp].groupCode, ns, (int)(bm->ShotData[ns][sp][tloc_id]), FisheryArray[nf].fisheryCode,
                     bm->ShotData[ns][sp][tcatch_id], bm->ShotData[ns][sp][tdiscard_id],
                     bm->ShotData[ns][sp][teffort_id], bm->ShotData[ns][sp][wdepth_id],
-                    tot_alloced);
+                    tot_alloced[sp]);
             }
         }
     }

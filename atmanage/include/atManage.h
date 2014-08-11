@@ -103,6 +103,7 @@ extern double ***LeverQueue;				/* MSY-based management queue */
 extern double **cpue_cdf;                  /* Cumulative distributions for the probabilty distribution associate
                                      with catch in CPUE generation - typically a negative binomial
                                      filled during set-up */
+extern double *tot_alloced;
 
 
 /**************************************************************************
@@ -135,7 +136,7 @@ void Close_Manage_Output_Files(MSEBoxModel *bm);
 /* Record output prototypes */
 void Report_TACs(MSEBoxModel *bm, FILE *llogfp);
 void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double Fcurr, double FTARG, double Bcurr, double scaler);
-void Write_CPUEreport(MSEBoxModel *bm, int nf, FILE *llogfp, double tot_alloced);
+void Write_CPUEreport(MSEBoxModel *bm, int nf, FILE *llogfp, double *tot_alloced);
 
 /* Output files */
 FILE * initAnnTACFile(MSEBoxModel *bm);

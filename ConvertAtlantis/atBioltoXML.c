@@ -1852,7 +1852,7 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Karag_pH", "pH constant for Bjerrum plot", "", XML_TYPE_FLOAT,"0");
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Kca_const", "Constant scalar for for Bjerrum plot", "", XML_TYPE_FLOAT,"0");
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_Ks", "Aragonite constant", "", XML_TYPE_FLOAT,"0");
-		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Ksmother_coefft", "Sediment smothering coefficient", "", XML_TYPE_FLOAT,"0");
+		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Ksmother_coefft", "Sediment smothering coefficient A", "", XML_TYPE_FLOAT,"0");
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Ksmother_const", "Sediment smothering constant", "", XML_TYPE_FLOAT,"0");
 	}
 

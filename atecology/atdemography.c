@@ -1077,8 +1077,9 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 		case plank_recruit: /* Spawn is based on plankton levels (not just CHLa) */
 			EMBRYO[species].Larvae[stock_id][ngene][qid] += recSTOCK[species][stock_id] * PP_sp * plankton / ref_chl;
 			break;
-		case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship - so uses
+		case BevHolt_recruit: /* basical Atlantis Beverton-Holt stock-recruit relationship - so uses
 		 spawn calculated above */
+        case BevHolt_num_recruit: /* Beverton-Holt stock-recruit relationship using numbers only - uses spawn calculated above */
 		case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
 		 dependence on plankton levels  - so uses spawn calculated above */
 		case recover_recruit: /* Beverton-Holt stock-recruit relationship - so uses
@@ -1154,6 +1155,8 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 	double Rbeta_sp = FunctGroupArray[species].speciesParams[Rbeta_id];
 	double recover_mult_sp = FunctGroupArray[species].speciesParams[recover_mult_id];
 	double recover_start_sp = FunctGroupArray[species].speciesParams[recover_start_id];
+	double KWSR_sp = FunctGroupArray[species].speciesParams[KWSR_id];
+	double KWRR_sp = FunctGroupArray[species].speciesParams[KWRR_id];
 	int recruit_sp = (int) (FunctGroupArray[species].speciesParams[flagrecruit_id]);
 	int qid = EMBRYO[species].latest_in_larval_queue;
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
@@ -1181,7 +1184,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
         case multiple_ts_recruit: /* Read in timeseries of recruitment */
 			temprec = EMBRYO[species].Larvae[stock_id][ngene][qid];
 			break;
-		case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship */
+		case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship - Atlantis basic version (mix numebrs and biomass) */
 			temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species]
 					* stock_prop[species][stock_id]));
 
@@ -1194,6 +1197,9 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 						stock_prop[species][stock_id]);
 			}
 			break;
+        case BevHolt_num_recruit: /* Beverton-Holt stock-recruit relationship - numbers only case */
+            temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp * (KWRR_sp + KWSR_sp) * bm->X_CN * mg_2_tonne + recSTOCK[species][stock_id] * EMBRYO[species].Larvae[stock_id][ngene][qid]));
+            break;
 		case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
 		 dependence on plankton levels */
 			step1 = Util_Logx_Result(-lognorm_mu, lognorm_sigma);
@@ -1374,7 +1380,7 @@ void Find_Final_Recruit_Distribtuion(MSEBoxModel *bm, int species, double enviro
 	int ngene = 0;
 	int stage = 0;
 	int mid = 0;
-	double 	KWSR_sp = FunctGroupArray[species].speciesParams[KWSR_id];
+	double KWSR_sp = FunctGroupArray[species].speciesParams[KWSR_id];
 	double KWRR_sp = FunctGroupArray[species].speciesParams[KWRR_id];
 	double oldDEN, oldSN, oldRN;
 
@@ -3716,6 +3722,7 @@ void Ecology_Find_Invert_Spawn(MSEBoxModel *bm, int species, double spawning_bio
 		case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship */
 		case SSB_BevHolt_recruit:
 		case BevHolt_rand_recruit:
+        case BevHolt_num_recruit:
 		case recover_recruit:
 		case force_recover_recruit:
 		case Ricker_recruit: /* Ricker */
@@ -3831,6 +3838,7 @@ double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int
 		spawned_biomass = EMBRYO[species].Larvae[stock_id][ngene][qid];
 		break;
 	case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship */
+    case BevHolt_num_recruit:
 	case SSB_BevHolt_recruit:
 		spawned_biomass = (stock_scalar1 * BHalpha_sp * spawning_biomass) / (BHbeta_sp + pop_spawning_biomass);
 		break;

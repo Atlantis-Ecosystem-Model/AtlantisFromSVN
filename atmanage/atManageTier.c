@@ -374,14 +374,6 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 				else if (bm->RBCestimation.PostRule == 2)
 					tacPost = tacAss * (1.0 + bm->RBCestimation.RBCspeciesParam[species][CPUEmult_id] * log(cpue_ratio) / exp(1.0));
 
-				tac_change = (tacAss - tacPost) / tacAss;
-				if (tac_change > inc_check)
-					bm->RBCestimation.RBCspeciesParam[species][TACpost_id] = tacAss - inc_check * tacAss;
-				else if (tac_change < dec_check)
-					bm->RBCestimation.RBCspeciesParam[species][TACpost_id] = tacAss + dec_check * tacAss;
-				else
-					bm->RBCestimation.RBCspeciesParam[species][TACpost_id] = tacPost;
-
 				if (do_debug) {
 					fprintf(llogfp, "Time: %e, %s, year: %d, RBC: %e, tacAss: %e, tacPost: %e, TACpost: %e, CPUEfleet: %d\n",
 							bm->dayt, FunctGroupArray[species].groupCode, year, RBC, tacAss, tacPost, bm->RBCestimation.RBCspeciesParam[species][TACpost_id], CPUEfleet);
@@ -393,9 +385,9 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 			tac_change = (TAC_old - bm->RBCestimation.RBCspeciesParam[species][TACpost_id]) / TAC_old;
 
 			if (tac_change > inc_check)
-				TAC = TAC_old - inc_check * TAC_old;
+				TAC = TAC_old + inc_check * TAC_old;
 			else if (tac_change < bm->prop_decTAC)
-				TAC = TAC_old + dec_check * TAC_old;
+				TAC = TAC_old - dec_check * TAC_old;
 			else
 				TAC = bm->RBCestimation.RBCspeciesParam[species][TACpost_id];
 
