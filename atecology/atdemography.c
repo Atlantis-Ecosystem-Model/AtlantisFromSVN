@@ -396,6 +396,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				FunctGroupArray[species].speciesParams[need_recupdate_id] = need_recupdate;
 				FunctGroupArray[species].speciesParams[need_matupdate_id] = need_matupdate;
 
+				cohort = 0;
 				/* Update sizes of smallest age class - calculate new sn and rn */
 				for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
 					cohort = ngene;  // As all in youngest cohort here

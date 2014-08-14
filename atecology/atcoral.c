@@ -22,9 +22,9 @@
 
 Logic of the model was taken from work by Jess Melbourne-Thomas with additional turns elaborated as described below
 See Appendix of
-Melbourne-Thomas, J., Johnson, C.R., Fung, T., Seymour, R.M., ChŽrubin, L.M., Arias-Gonz‡lez, J.E. and Fulton, E.A., 2011.
+Melbourne-Thomas, J., Johnson, C.R., Fung, T., Seymour, R.M., Chï¿½rubin, L.M., Arias-Gonzï¿½lez, J.E. and Fulton, E.A., 2011.
 Regional-scale scenario modeling for coral reefs: a decision support tool to inform management of a complex system.
-Ecological Applications 21: 1380Ð1398.
+Ecological Applications 21: 1380ï¿½1398.
 
  */
 
@@ -417,7 +417,7 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
  *
  *	Calculated using
  *	Blackwood et al 2011. A model-based approach to determine the long-term effects
- *  of multiple interacting stressors on coral reefs. Ecological Applications, 21: 2722Ð2733
+ *  of multiple interacting stressors on coral reefs. Ecological Applications, 21: 2722ï¿½2733
  *
  *	equation d(rugosity)/dt = rate_rugosity_prod_by_growing_corals * living_coral_cover * (3.0 - rugosity)
  *	                          - rate_rugosity_lost_bioreosion * (1.0 - living_coral_cover) * (rugosity - 1.0)
@@ -433,6 +433,8 @@ void Calculate_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild
     
     //fprintf(llogfp, "Time %e box%d-%d rate_rug_growth: %e\n", bm->dayt, bm->current_box, bm->current_layer, rate_rug_growth);
 
+	rug_growth = 0;
+	rug_erode = 0;
 	if (!bm->current_layer) {
 		if( bm->flag_rugosity_model == mechanistic_rugosity ){
 			rate_rug_growth *= 86400.0;
