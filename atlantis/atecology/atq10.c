@@ -131,6 +131,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	int sp, sp_q10eff;
 	double current_temp, Tcorr, current_corr =0;
 	int cohort;
+	double growth_scalar;
 
 	current_temp = 15.0;
 
@@ -182,6 +183,11 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 
 				FunctGroupArray[sp].SP_C[cohort] = FunctGroupArray[sp].C_T15[cohort] * FunctGroupArray[sp].Tcorr;
 				FunctGroupArray[sp].mum[cohort] = FunctGroupArray[sp].mum_T15[cohort] * FunctGroupArray[sp].Tcorr;
+
+				growth_scalar = Ecology_Get_Growth_Scalar(bm, sp, cohort);
+
+				FunctGroupArray[sp].mum[cohort] = FunctGroupArray[sp].mum[cohort] * growth_scalar;
+
 
 				if(!(_finite(FunctGroupArray[sp].SP_C[cohort]))){
 					quit("SP_C is not finite for species %s cohort %d\n", FunctGroupArray[sp].groupCode, cohort);

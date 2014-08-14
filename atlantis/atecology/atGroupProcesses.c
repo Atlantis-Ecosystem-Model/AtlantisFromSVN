@@ -1080,13 +1080,10 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			 addition growth.*/
 			DFphagotroph = min(FunctGroupArray[guild].GrazeLive[cohort], FunctGroupArray[guild].maxPhagotrophy);
 
-			/* Apply any scalars to growth */
-			growth_scalar = Ecology_Get_Growth_Scalar(bm, guild, cohort);
-
-			FunctGroupArray[guild].growth[cohort] += growth_scalar * (FunctGroupArray[guild].speciesParams[E1_id] * DFphagotroph);
+			FunctGroupArray[guild].growth[cohort] += (FunctGroupArray[guild].speciesParams[E1_id] * DFphagotroph);
 
 			if(bm->track_atomic_ratio == TRUE){
-				Transfer_To_Pred(bm, boxLayerInfo, GRAZEinfo, habitatType, guild, cohort, growth_scalar, FunctGroupArray[guild].speciesParams[E1_id], 0, 0, habitatType);
+				Transfer_To_Pred(bm, boxLayerInfo, GRAZEinfo, habitatType, guild, cohort, 1.0, FunctGroupArray[guild].speciesParams[E1_id], 0, 0, habitatType);
 			}
 
 			/* Scale grazing to match what is actually required if could graze more than
@@ -1261,9 +1258,6 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 									+ XPB_DR * DR + small_num))), k_PB);
 		}
 
-		/* Apply any scalars to growth */
-		growth_scalar = Ecology_Get_Growth_Scalar(bm, guild, cohort);
-		potential_PB = potential_PB * growth_scalar;
 		FunctGroupArray[guild].growth[cohort] = max(0.0, potential_PB);
 
 		FunctGroupArray[guild].uptakeDL = FunctGroupArray[guild].growth[cohort] * boxLayerInfo->PB_DL / (PB
@@ -1385,9 +1379,6 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 					max(0.0,(1.0 - biomass / (Bact_stim * XBB_DL * DL * hO_SP + Bact_stim * XBB_DR * DR * hO_SP + small_num))), k_BB);
 		}
 
-		/* Apply growth scalars to potential growth */
-		growth_scalar = Ecology_Get_Growth_Scalar(bm, guild, cohort);
-		potential_BB = potential_BB * growth_scalar;
 		FunctGroupArray[guild].growth[cohort] = max(0.0, potential_BB);
 		FunctGroupArray[guild].uptakeDL = FunctGroupArray[guild].growth[cohort] * BB_DL / (biomass
 				* FunctGroupArray[guild].speciesParams[E3_id]);

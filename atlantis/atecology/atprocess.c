@@ -940,11 +940,7 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	/* Growth */
 	FunctGroupArray[guild].grazing[cohort] = FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL;
 
-	/* Apply any scalars to growth at this stage now */
-	growth_scalar = Ecology_Get_Growth_Scalar(bm, guild, cohort);
-
-
-	FunctGroupArray[guild].growth[cohort] = growth_scalar * (E_SP * FunctGroupArray[guild].GrazeLive[cohort] + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth);
+	FunctGroupArray[guild].growth[cohort] = (E_SP * FunctGroupArray[guild].GrazeLive[cohort] + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth);
 
 	if(bm->track_atomic_ratio == TRUE){
 		if (FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType
@@ -1121,10 +1117,6 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 		sp_grow = sp_biom * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale
 				* min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num))));
 	}
-
-	/* Apply any scalars to growth at this stage now */
-	growth_scalar = Ecology_Get_Growth_Scalar(bm, sp_id, 0);
-	sp_grow = sp_grow * growth_scalar;
 
 	/* Check for encystment
 	 *

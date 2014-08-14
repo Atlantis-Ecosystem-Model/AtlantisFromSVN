@@ -37,13 +37,10 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	double scale_uptake = 1.0;
 	double trans = FunctGroupArray[sp_id].speciesParams[Ktrans_id];
 	double this_mum = 0;
-	double mE_sp = 1.0, growth_scalar;
+	double mE_sp = 1.0;
 
 	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
 	IRR = IRR * prop_daylight;
-
-	/* Get growth scalar */
-	growth_scalar = Ecology_Get_Growth_Scalar(bm, sp_id, cohort);
 
 	/* do some checks of the values we have got */
 
@@ -83,7 +80,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		hSPACE_sp = (1.0 - exp(-FunctGroupArray[sp_id].speciesParams[Ksub_id]  * ratio)); //changed (1.0-trans) deleted
 
 		// Growth
-		FunctGroupArray[sp_id].growth[cohort] = growth_scalar * (this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp*(1.0-trans)); // changed (1-trans) added
+		FunctGroupArray[sp_id].growth[cohort] = (this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp*(1.0-trans)); // changed (1-trans) added
 
 		if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 			fprintf(bm->logFile, "Grow_Macrophytes, %s:%d, this_biom  = %.20e, this_mum =%.20e, hI_sp = %.20e, hN_sp = %.20e, hSPACE_sp = %.20e, trans = %.20e\n",
