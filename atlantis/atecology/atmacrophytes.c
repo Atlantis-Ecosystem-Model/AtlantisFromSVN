@@ -116,7 +116,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		hSPACE_sp = 1.0 - exp(-FunctGroupArray[sp_id].speciesParams[KsubEpi_id] * ratio);
 
 		// Growth
-		FunctGroupArray[sp_id].growth[cohort] = growth_scalar * (this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp);
+		FunctGroupArray[sp_id].growth[cohort] = (this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp);
 
 		break;
 	case below_ground_biomass_id:  /** Below ground biomass - i.e. Roots **/
@@ -132,7 +132,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 			hSPACE_sp = (fabs(1.0 - sp_biom_sed / FunctGroupArray[sp_id].speciesParams[max_id])); //changed trans deleted
 		}
 		/* Growth in the roots is related to growth of leaves - no max growth rate for roots */
-		FunctGroupArray[sp_id].growth[cohort] = growth_scalar * (this_biom * FunctGroupArray[sp_id].growth[main_biomass_id] * hI_sp * hN_sp * hSPACE_sp*trans/(1-trans));
+		FunctGroupArray[sp_id].growth[cohort] = (this_biom * FunctGroupArray[sp_id].growth[main_biomass_id] * hI_sp * hN_sp * hSPACE_sp*trans/(1-trans));
 		//changed trans added and also divided by (1-trans) because FunctGroupArray[sp_id].processProps[main_biomass_id].growth has this *(1-trans) component that we want to get rid of to calculate the root growth
 		break;
 

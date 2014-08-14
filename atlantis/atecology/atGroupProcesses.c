@@ -992,7 +992,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 	double mE_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
 	double uptakeNO, uptakeSi, uptakeFe, hN, uptakeP, uptakeC;
 	double biomass_correction = 0.0;
-	double PRatio, P, CRatio, C, growth_scalar;
+	double PRatio, P, CRatio, C;
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
 
@@ -1222,7 +1222,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
  */
 int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	double *tracerArray;
-	double NH, PB, DL, DR, O2, hO_SP, potential_PB, growth_scalar;
+	double NH, PB, DL, DR, O2, hO_SP, potential_PB;
 	double mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 	double mE_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
@@ -1346,7 +1346,7 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
  *
  */
 int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	double mL_sp, mE_sp, biomass, hO_SP, BB_DL, BB_DR, potential_BB, DL, DR, O2, growth_scalar;
+	double mL_sp, mE_sp, biomass, hO_SP, BB_DL, BB_DR, potential_BB, DL, DR, O2;
 	double *tracerArray = getTracerArray(boxLayerInfo, habitatType);
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 

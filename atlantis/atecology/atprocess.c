@@ -871,6 +871,9 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	int habitat;
 	double scalar;
 
+
+	growth_scalar = 1.0;
+
 	if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS && cohort == 0)
 		sprintf(code, "j%s", FunctGroupArray[guild].groupCode);
 	else
@@ -945,9 +948,9 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	if(bm->track_atomic_ratio == TRUE){
 		if (FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType
 					== MOB_EP_OTHER)
-			scalar = growth_scalar *  smLayerThick;
+			scalar = smLayerThick;
 		else
-			scalar = growth_scalar * 1.0;
+			scalar = 1.0;
 
 		if (FunctGroupArray[guild].groupType == CEP)
 			Transfer_To_Pred(bm, boxLayerInfo, spGRAZEinfo, habitatType, guild, cohort, scalar, E_SP, EDR_SP, EDL_SP, WC);
@@ -1070,7 +1073,6 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	double mE_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mE_id];
 	double cyst_transfer = 0.0;
 	double prop_daylight;
-	double growth_scalar;
 
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
