@@ -47,7 +47,7 @@ int Util_Read_Fisheries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 	if(strlen(fileName) == 0){
 		fprintf(
 					stderr,
-					"\n\nERROR. Util_Read_Fisheries_XML: Trying to read in the fishery information, but no file was provided.\n\n");
+					"\n\nERROR. Util_Read_Fisheries_XML: Trying to read in the fishery definition file, but no file was provided.\n\n See the -q option below.\n\n");
 			Util_Usage();
 			exit(-1);
 	}
