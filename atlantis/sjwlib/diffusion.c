@@ -91,7 +91,7 @@ double *xk, double dt, double a) {
 
 	/* Only 1 layer - simple calculation */
 	if (n == 1) {
-		c[0] += dt * (k[0] - k[1]) / (xk[1] - xk[0]);
+		c[0] += dt * (k[0] - k[1]) / (xk[1] - xk[0] + small_num);
 		return;
 	}
 
@@ -114,8 +114,8 @@ double *xk, double dt, double a) {
 
 	/* i=0 boundary */
 	i = 0;
-	dx = xk[i + 1] - xk[i];
-	v = dt * k[i + 1] / ((xc[i + 1] - xc[i]) * dx);
+	dx = xk[i + 1] - xk[i] + small_num;
+	v = dt * k[i + 1] / ((xc[i + 1] - xc[i] + small_num) * dx);
 	Cm1[i] = 0.0;
 	C[i] = 1 + a * v;
 	Cp1[i] = -a * v;
@@ -123,9 +123,9 @@ double *xk, double dt, double a) {
 
 	/* middle points */
 	for (i = 1; i < n - 1; i++) {
-		double dxi = xk[i + 1] - xk[i];
-		double vm = dt * k[i] / ((xc[i] - xc[i - 1]) * dxi);
-		double vp = dt * k[i + 1] / ((xc[i + 1] - xc[i]) * dxi);
+		double dxi = xk[i + 1] - xk[i] + small_num;
+		double vm = dt * k[i] / ((xc[i] - xc[i - 1] + small_num) * dxi);
+		double vp = dt * k[i + 1] / ((xc[i + 1] - xc[i] + small_num) * dxi);
 
 		Cm1[i] = -a * vm;
 		C[i] = 1.0 + a * (vm + vp);
@@ -135,8 +135,8 @@ double *xk, double dt, double a) {
 
 	/* i=n-1 boundary */
 	i = n - 1;
-	dx = xk[i + 1] - xk[i];
-	v = dt * k[i] / ((xc[i] - xc[i - 1]) * dx);
+	dx = xk[i + 1] - xk[i] + small_num;
+	v = dt * k[i] / ((xc[i] - xc[i - 1] + small_num) * dx);
 	Cm1[i] = -a * v;
 	C[i] = 1 + a * v;
 	Cp1[i] = 0.0;
