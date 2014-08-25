@@ -740,8 +740,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
 		}
 	}
 
-	if(flagModel == WC || flagModel == SED){
-	//if (doSed == TRUE) {
+	if(flagModel == SED || flagModel == EPIFAUNA){
 		/* Get the max change in the sediment variables */
 		Get_Max_Flux_Change(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, del, &maxSed_del, &sed_ind_unstable_var,
 				llogfp);
@@ -883,7 +882,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 					bm->current_layer, Varname[offset + ij], tracerArray[ij], old_local_pool, fluxArray[ij], dtstep);
 			}
 		}
-
+		
 		/* If pool is less than minimum value then set it to the minimum value */
 		if (tracerArray[ij] < bm->min_pool) {
 
@@ -929,12 +928,12 @@ static void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *loc
 		
 		
 		/*
-		if(it_count == 1 && localWCTracers[i] > 0)
-			fprintf(bm->logFile, "%d, box: %d, layer: %d, %s - bm->atEcologyModule->localTracer[i] = %.20e, fluxFlag = %d\n",
+		if(it_count == 1 && localWCTracers[i] > 0 && strcmp(Varname[i], "Carniv_Zoo_N in wc") == 0)
+			fprintf(bm->logFile, "WC - %d, box: %d, layer: %d, %s - bm->atEcologyModule->localTracer[i] = %.20e, fluxFlag = %d\n",
 					i, bm->current_box, bm->current_layer, Varname[i], localWCTracers[i], Fluxflag[i]);
 					*/
 		/*
-		if(localWCTracers[i] > 0)
+		if(localWCTracers[i] > 0 && bm->current_box == 1 && bm->current_layer == 1 && (i == 34 || i == 35))
 			fprintf(bm->logFile, "box: %d, layer: %d, %s - bm->atEcologyModule->localTracer[%d] = %.20e, fluxFlag = %d\n",bm->current_box, bm->current_layer, Varname[i], i, localWCTracers[i], Fluxflag[i]);
 		*/
 
@@ -984,7 +983,7 @@ static void Copy_EPI_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
 		localFlux[i] = 0;
 
 //		if(it_count == 1 && localTracers[i] > 0)
-//			fprintf(bm->logFile, "EPI - %s - bm->atEcologyModule->localEpi[i] = %.20e\n",Varname[i], localTracers[i]);
+//			fprintf(bm->logFile, "EPI - %s - bm->atEcologyModule->localEpi[%d] = %.20e\n",Varname[i + 2 * bm ->ntracer], i, localTracers[i]);
 
 
 		if (!(_finite(localTracers[i]))) {
