@@ -106,7 +106,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	DISCRD_num_changes = (int) (bm->SP_FISHERYprms[guildcase][nf][DISCRD_num_changes_id]);
 	if (flagchangeDISCRD && (bm->dayt >= DISCRDchange[guildcase][nf][0][start_id]) && (DISCRDchange[guildcase][nf][0][start_id] != 0)) {
 		for (i = 0; i < DISCRD_num_changes; i++) {
-			if (bm->dayt >= DISCRDchange[guildcase][nf][0][start_id])
+			if (bm->dayt >= DISCRDchange[guildcase][nf][i][start_id])
 				now_change = i;
 		}
 		discard_scale1 = DISCRDchange[guildcase][nf][now_change][thresh_mult_id];
@@ -120,7 +120,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	//discard_change_scale = discard_scale1 * discard_scale2 * discard_scale3;
 
 	/* Check to see if allowed to discard at all */
-	if (bm->FISHERYprms[nf][landallTAC_sp_id] && bm->SP_FISHERYprms[guildcase][i][flagquota_id])
+	if (bm->FISHERYprms[nf][landallTAC_sp_id] && bm->SP_FISHERYprms[guildcase][nf][flagquota_id])
 		mustkeep = 1;
 	else
 		mustkeep = 0;
