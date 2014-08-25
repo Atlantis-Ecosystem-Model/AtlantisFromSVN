@@ -754,7 +754,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
 		}
 	}
 
-	if(flagModel == WC || flagModel == SED || flagModel == EPIFAUNA){
+	if(flagModel == EPIFAUNA){
 		/* Get the max change in the epibenthic variables */
 		Get_Max_Flux_Change(bm, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux, bm->nepi, 2 * bm ->ntracer, del, &maxEpi_del, &epi_ind_unstable_var,
 				llogfp);
