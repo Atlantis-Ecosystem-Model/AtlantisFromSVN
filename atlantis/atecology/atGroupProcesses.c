@@ -1072,7 +1072,11 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 
 
 			FunctGroupArray[guild].GrazeLive[cohort] += GRAZEinfo[pelagicBactIndex][habitatType] + GRAZEinfo[LabDetIndex][habitatType]
-					+ GRAZEinfo[RefDetIndex][habitatType] + GRAZEinfo[IceBactIndex][habitatType];
+					+ GRAZEinfo[RefDetIndex][habitatType] ;
+
+            if(bm->ice_on){
+                FunctGroupArray[guild].GrazeLive[cohort] += GRAZEinfo[IceBactIndex][habitatType];
+            }
 
 			/* Phagotrophic growth tops photosynthetic growth up to the maximum possible
 			 if nutrients non-limiting unless this is more than could be physically grazed
