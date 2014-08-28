@@ -88,7 +88,7 @@ void filler_hdiffBMwc(MSEBoxModel *bm, double ***newval, FILE *llogfp)
 	int nnconn = 0;
     double dt = bm->dt;
     double flushin_days, flushout_days, totvol, tot_exvol, new_avg_val, added_tr, removed_tr;
-    double orig_newval;
+    double orig_newval, hmix;
 
 	if( verbose )
 		fprintf(stderr,"Entering filler_hdiffBMwc\n");
@@ -106,9 +106,9 @@ void filler_hdiffBMwc(MSEBoxModel *bm, double ***newval, FILE *llogfp)
                     continue;
 
                 if ((bm->do_availflag && !bm->tinfo[n].flagid) || (bm->tinfo[n].partic && !bm->tinfo[n].passive)) {
-                    // Can do these so let the code flow
-                } else
                     continue;  // As not allow to move it
+                } else
+                    // Can do these so let the code flow
 
                 /* Don't mix water variable! */
                 if( n==bm->waterid )
@@ -136,8 +136,15 @@ void filler_hdiffBMwc(MSEBoxModel *bm, double ***newval, FILE *llogfp)
                         bb = bm->boxes[b].ibox[nb];
                         if (!bm->hdone[bb] && (bm->boxes[bb].nz > k)) {
                             bm->hc[nnconn] = newval[bb][k][n];
-                            bm->hx[nnconn] = bm->boxes[bb].volume[k] * bm->wc_kz * bm->boxes[bb].horizmix * dt;
-                            tot_exvol += bm->boxes[bb].volume[k] * bm->wc_kz * bm->boxes[bb].horizmix * dt;
+                            
+                            if(bm->use_fill_horizmix) {
+                                hmix = bm->boxes[bb].horizmix;
+                            } else {
+                                hmix = 1.0;
+                            }
+                            
+                            bm->hx[nnconn] = bm->boxes[bb].volume[k] * bm->wc_kz * hmix * dt;
+                            tot_exvol += bm->boxes[bb].volume[k] * bm->wc_kz * hmix * dt;
                             nnconn++;
 
                         }
@@ -145,8 +152,14 @@ void filler_hdiffBMwc(MSEBoxModel *bm, double ***newval, FILE *llogfp)
                     }
                     // Add on local box
                     bm->hc[nnconn] = newval[b][k][n];
-                    bm->hx[nnconn] = bm->boxes[b].volume[k] * bm->wc_kz * bm->boxes[b].horizmix * dt;
-                    totvol = bm->boxes[b].volume[k] * bm->boxes[b].horizmix * bm->wc_kz * dt;  // As dictated by this box not all boxes or volumes get swamped
+                    
+                    if(bm->use_fill_horizmix) {
+                        hmix = bm->boxes[b].horizmix;
+                    } else {
+                        hmix = 1.0;
+                    }
+                    bm->hx[nnconn] = bm->boxes[b].volume[k] * bm->wc_kz * hmix * dt;
+                    totvol = bm->boxes[b].volume[k] * hmix * bm->wc_kz * dt;  // As dictated by this box not all boxes or volumes get swamped
                     nnconn++;
 
 					/* Rescale the exchange volumes (to proportions) as final flow dictated
@@ -172,6 +185,12 @@ void filler_hdiffBMwc(MSEBoxModel *bm, double ***newval, FILE *llogfp)
 
 							// New value is current value  + amount entering - amount exiting
                             newval[bb][k][n] = (newval[bb][k][n] * bm->boxes[bb].volume[k] + bm->hx[nnconn] * totvol * (newval[b][k][n] - bm->hc[nnconn])) / bm->boxes[bb].volume[k];
+                            
+                            /*
+                            if(bm->checkbox == b)
+                                fprintf(bm->logFile, "Time: %e n: %s b: %d bb: %d layer: %d nnconn: %d newval: %e volume: %e hx: %e totvol: %e newvalb: %e hc: %e\n", bm->dayt, bm->tinfo[n].name, b, bb, k, nnconn, newval[bb][k][n], bm->boxes[bb].volume[k], bm->hx[nnconn], totvol, newval[b][k][n], bm->hc[nnconn]);
+                            */
+                            
                             nnconn++;
 
                         }
@@ -180,9 +199,24 @@ void filler_hdiffBMwc(MSEBoxModel *bm, double ***newval, FILE *llogfp)
 					//orig_newval = newval[b][k][n];
                     new_avg_val = (newval[b][k][n] * bm->boxes[b].volume[k] + added_tr - removed_tr) / bm->boxes[b].volume[k];
 
-                    fprintf(bm->logFile, "current value [%d][%d][%s] = %e, new_avg_val= %e, added_tr= %e, removed_tr= %e\n", b, k, bm->tinfo[n].name, orig_newval, new_avg_val, added_tr, removed_tr);
+                    /*
+                    if(bm->checkbox == b)
+                        fprintf(bm->logFile, "Time: %e box: %d k: %d n: %s old_newval= %e, new_avg_val= %e, added_tr= %e, removed_tr= %e vol= %e\n", bm->dayt, b, k, bm->tinfo[n].name, orig_newval, new_avg_val, added_tr, removed_tr, bm->boxes[b].volume[k]);
 
+                    */
+                    
                     newval[b][k][n] = new_avg_val;  // Store local value
+                    
+                    if (newval[b][k][n] < 0) {
+                        warn("hdiff transport: %s negative (box: %d k: %d orig_newval= %e, new_avg_val= %e, added_tr= %e, removed_tr= %e vol= %e)\n",
+                             bm->tinfo[n].name, b, k, orig_newval, new_avg_val, added_tr, removed_tr, bm->boxes[b].volume[k]);
+                        fprintf(llogfp,
+                                "hdiff transport: %s negative (box: %d k: %d orig_newval= %e, new_avg_val= %e, added_tr= %e, removed_tr= %e vol= %e)\n",
+                                bm->tinfo[n].name, b, k, orig_newval, new_avg_val, added_tr, removed_tr, bm->boxes[b].volume[k]);
+
+                        
+                        newval[b][k][n] = 0;
+                    }
 
                 }
             }

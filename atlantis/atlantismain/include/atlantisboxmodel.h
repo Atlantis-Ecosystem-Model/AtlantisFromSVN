@@ -3195,6 +3195,7 @@ typedef struct {
 	int advect_diffusion;/**< Transport model (advection diffusion) switch */
 	int fill_zero_exchange; /**< Whether patching holes in advection model with horiz_diffusin */
 	double flush_threshold; /**< Theshold number of days without fluxes before force horizontal diffusion */
+    int use_fill_horizmix; /**< Flag indicating whether use horizmix scalar in filler fluxes */
 	int decay_wc; /**< Decay in watercolumn switch */
 	int decay_sed; /**< Decay in sediments switch */
 	double decay_sed_scale; /**< Decay in sediments scalar */

@@ -307,11 +307,21 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 			RBC_scale = 1.0; /* recommended biological catch*/
 			TACorig = FunctGroupArray[sp].speciesParams[TACorig_id];
 			tier = (int) (FunctGroupArray[sp].speciesParams[tier_id]);
-			BrefA = FunctGroupArray[sp].speciesParams[BrefA_id] * bm->estinitpop[sp];
-			BrefB = FunctGroupArray[sp].speciesParams[BrefB_id] * bm->estinitpop[sp];
-			BrefC = FunctGroupArray[sp].speciesParams[BrefC_id] * bm->estinitpop[sp];
-			BrefD = FunctGroupArray[sp].speciesParams[BrefD_id] * bm->estinitpop[sp];
-			Blim = FunctGroupArray[sp].speciesParams[Blim_id] * bm->estinitpop[sp];
+            
+            if (bm->estBo[sp] > 0) {
+                BrefA = FunctGroupArray[sp].speciesParams[BrefA_id] * bm->estBo[sp];
+                BrefB = FunctGroupArray[sp].speciesParams[BrefB_id] * bm->estBo[sp];
+                BrefC = FunctGroupArray[sp].speciesParams[BrefC_id] * bm->estBo[sp];
+                BrefD = FunctGroupArray[sp].speciesParams[BrefD_id] * bm->estBo[sp];
+                Blim = FunctGroupArray[sp].speciesParams[Blim_id] * bm->estBo[sp];
+            } else {
+                BrefA = FunctGroupArray[sp].speciesParams[BrefA_id] * bm->estinitpop[sp];
+                BrefB = FunctGroupArray[sp].speciesParams[BrefB_id] * bm->estinitpop[sp];
+                BrefC = FunctGroupArray[sp].speciesParams[BrefC_id] * bm->estinitpop[sp];
+                BrefD = FunctGroupArray[sp].speciesParams[BrefD_id] * bm->estinitpop[sp];
+                Blim = FunctGroupArray[sp].speciesParams[Blim_id] * bm->estinitpop[sp];
+            }
+            
 			Bcurr = bm->NAssess[sp][est_med_stock_id];
 			FrefA = bm->NAssess[sp][est_FrefA_id];
 			FrefC = bm->NAssess[sp][est_FrefC_id];

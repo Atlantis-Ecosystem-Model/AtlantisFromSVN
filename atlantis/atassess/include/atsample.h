@@ -143,6 +143,7 @@
 #define CAB_mimic 5
 #define qlinear_regress 6
 #define CPUE_linear_regress 7
+#define PerfectKnow 8
 
 /* Sample types */
 #define samplestock_id 0
