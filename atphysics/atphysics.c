@@ -359,8 +359,10 @@ void initPhysics(MSEBoxModel *bm) {
         /* Read switch indicating whether or not to use fill_zero_exchange flag and associated triggering threshold
 		 */
 		readkeyprm_i(pfp, "fill_zero_exchange", &bm->fill_zero_exchange);
-		readkeyprm_d(pfp, "flush_threshold", &bm->flush_threshold);
-
+        if(bm->fill_zero_exchange) {
+            readkeyprm_i(pfp, "use_fill_horizmix", &bm->use_fill_horizmix);
+            readkeyprm_d(pfp, "flush_threshold", &bm->flush_threshold);
+        }
 		/* Read switch indicating whether or not to use resuspension model
 		 */
 		readkeyprm_i(pfp, "resuspension", &bm->resuspension);

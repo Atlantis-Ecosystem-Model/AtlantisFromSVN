@@ -1249,8 +1249,8 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 				temprec = jack_a * jack_B;
 			break;
 		case baltic_ricker: /* Baltic version of the ricker */
-			temprec = recSTOCK[species][stock_id] * Ralpha_sp * bm->totfishpop[species] * stock_prop[species][stock_id]
-			          * exp( -1.0 * Rbeta_sp * bm->totfishpop[species] * stock_prop[species][stock_id]);
+            temprec = 1000 * recSTOCK[species][stock_id] * Ralpha_sp * bm->totfishpop[species] * bm->X_CN * mg_2_tonne
+                * stock_prop[species][stock_id] * exp( -1.0 * Rbeta_sp * bm->totfishpop[species] * bm->X_CN * mg_2_tonne * stock_prop[species][stock_id]);
 			break;
 		default:
 			quit("No such flagrecruit defined for vertebrates (%d) - value must be between 0 and 10 currently\n", recruit_sp);

@@ -1800,6 +1800,7 @@ typedef enum {
 #define SurplusProduction_model 9
 #define Equil_Rec_Funk_model 10
 #define SS3_model 11
+#define PerfectKnow 12
 
 ///* Sampling and attribute id */
 //#define sample_id 0
@@ -3192,8 +3193,9 @@ typedef struct {
 	int vert_diffusion; /**< Vertical diffusion switch */
 	int vert_mix; /**< Forced vertical mixing switch */
 	int advect_diffusion;/**< Transport model (advection diffusion) switch */
-    int fill_zero_exchange; /**< Whether patching holes in advection model with horiz_diffusin */
+    int fill_zero_exchange; /**< Whether patching holes in advection model with horiz_diffusion */
     double flush_threshold; /**< Theshold number of days without fluxes before force horizontal diffusion */
+    int use_fill_horizmix; /**< Flag indicating whether use horizmix scalar in filler fluxes */
 	int decay_wc; /**< Decay in watercolumn switch */
 	int decay_sed; /**< Decay in sediments switch */
 	double decay_sed_scale; /**< Decay in sediments scalar */
