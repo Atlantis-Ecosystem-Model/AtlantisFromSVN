@@ -978,8 +978,10 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
  *
  */
 void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
-	int sp, nf, update_date, tier, flagF;
-	double Bcurr, BrefA, BrefB, Blim, FrefA, FTARG, F_rescale, start_N, catch_N, mort_scale, Fcurr;
+	int sp, nf, tier, flagF, maxstock, nc, k;
+	double Bcurr, BrefA, BrefB, Blim, FrefA, FTARG, F_rescale, Fcurr, calcM, calcF, counter;
+    // double start_N, catch_N, mort_scale;
+    // int update_date;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
@@ -994,41 +996,65 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* Check to see that want to use a harvest control rule */
 			tier = (int) (FunctGroupArray[sp].speciesParams[tier_id]);
-
+            maxstock =(int) (FunctGroupArray[sp].speciesParams[numstock_id]);
+            
+            fprintf(llogfp, "Time: %e doing %s with tier %d\n", bm->dayt, FunctGroupArray[sp].groupCode, tier);
+            
 			if (tier != tier_orig) {
 				/* Calculate Fcurr and update using the harvest control rule */
-				update_date = (int) (FunctGroupArray[sp].speciesParams[calcupdate_date_id]);
 				Bcurr = bm->totfishpop[sp] * bm->X_CN * mg_2_tonne;
 				BrefA = FunctGroupArray[sp].speciesParams[BrefA_id] * bm->estBo[sp];
 				BrefB = FunctGroupArray[sp].speciesParams[BrefB_id] * bm->estBo[sp];
 				Blim = FunctGroupArray[sp].speciesParams[Blim_id] * bm->estBo[sp];
 				FrefA = FunctGroupArray[sp].speciesParams[FrefA_id];
 
-				/* Find Fcurr */
-				/* Start with mortality estimates */
+				/* Find Fcurr *
+                 update_date = (int) (FunctGroupArray[sp].speciesParams[calcupdate_date_id]);
+                 // Start with mortality estimates
+                
+                // This is the old method - not used anymore //
+                 
 				if (update_date > 182) {
-					/* If restarted records within last 6 months use previous
-					 year's records as more complete */
+					// If restarted records within last 6 months use previous year's records as more complete
 					start_N = bm->calcNstart[sp][hist_id];
 					catch_N = bm->calcFnum[sp][hist_id];
 					mort_scale = 1.0;
 				} else {
-					/* If restart records early each year then current records should be sufficent */
+					// If restart records early each year then current records should be sufficent
 					start_N = bm->calcNstart[sp][expect_id];
 					catch_N = bm->calcFnum[sp][expect_id];
 					mort_scale = 365.0 / (365.0 - update_date);
 				}
-
-				/* Sanity checks */
+                 
+                 // Sanity checks
 				if (start_N < 0)
 					start_N = 1;
 				if (catch_N < 0)
 					catch_N = 0;
-
+                
 				Fcurr = catch_N / (start_N + small_num);			// TODO: We may need to make this a direct read of mFC * mFC_scale rather than "estimate" F
-
-				/* Adjust for any partial year of data effects */
+                 
+                 // Adjust for any partial year of data effects
 				Fcurr *= mort_scale;
+                
+                */
+                
+                /** New perfect knowledge way of detmining M and F */
+                calcF = 0.0;
+                calcM = 0.0;
+                counter = 0.0;
+                for (nc = 0; nc < FunctGroupArray[sp].numCohorts; nc++) {
+                    for (k = 0; k < maxstock; k++) {
+                        calcM += (bm->calcTrackedMort[sp][nc][k][finalM1_id] + bm->calcTrackedMort[sp][nc][k][finalM2_id]);
+                        calcF += bm->calcTrackedMort[sp][nc][k][finalF_id];
+                        counter++;
+                    }
+                }
+                calcM /= counter;
+                calcF /= counter;
+                Fcurr = calcF;
+               
+                fprintf(llogfp, "Time: %e %s has Fcurr %e\n", bm->dayt, FunctGroupArray[sp].groupCode, Fcurr);
 
 				/* Tier 1 - Best quantitative assessment available */
 				if (Bcurr >= BrefA) {

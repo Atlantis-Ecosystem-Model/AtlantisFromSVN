@@ -1469,7 +1469,9 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 		eatBiomass = biomass;
 		area_hab = Get_Species_Area_Hab(bm, guild, cohort);
 
-		if (FunctGroupArray[guild].diagTol < 2) {
+		// Removed check that saw only groups with if FunctGroupArray[guild].diagTol < 2 have this check, that is now covered in read in instead
+        // This means this so all epibenthos can now trigger habitat limitation
+        if(FunctGroupArray[guild].speciesParams[habitat_dependent_id]){
 			if (!FunctGroupArray[guild].speciesParams[flag_lim_id]) {
 				eatBiomass = max(small_num, biomass * (1.0 - biomass / (FunctGroupArray[guild].speciesParams[max_id] * area_hab + small_num)));
 
@@ -1483,7 +1485,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 				}
 				eatBiomass = biomass;
 			}
-		}
+        }
 
 		/* Calculate the oxygen limitation */
 		hO_SP = Oxygen(bm->O2case, O2, FunctGroupArray[guild].speciesParams[KO2_id], FunctGroupArray[guild].speciesParams[KO2LIM_id],

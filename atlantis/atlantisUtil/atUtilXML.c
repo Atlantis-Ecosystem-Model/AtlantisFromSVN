@@ -97,7 +97,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_FSP", FSP_id, "^FSP_[A-Z]{2,3}$", no_checking, 1.0, SP_VERTS },
 
 		/** Habitat parameters */
-		{ "IsHabitat_Dependent_Flag", habitat_dependent_id, "_habdepend$", binary_check, 1.0, SP_VERTS },
+		{ "IsHabitat_Dependent_Flag", habitat_dependent_id, "_habdepend$", binary_check, 1.0, SP_NOT_DET_NOT_BACT },
 		{ "FLAG_KCOV_JUV", Kcov_juv_id, "^Kcov_juv_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_BCOV_JUV", Bcov_juv_id, "^Bcov_juv_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_ACOV_JUV", Acov_juv_id, "^Acov_juv_", no_checking, 1.0, SP_VERTS },
