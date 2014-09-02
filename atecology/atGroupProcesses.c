@@ -1439,7 +1439,9 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 		eatBiomass = biomass;
 		area_hab = Get_Species_Area_Hab(bm, guild, cohort, boxLayerInfo);
 
-		if (FunctGroupArray[guild].diagTol < 2) {
+		// Removed check that saw only groups with if FunctGroupArray[guild].diagTol < 2 have this check, that is now covered in read in instead
+        // This means this so all epibenthos can now trigger habitat limitation
+        if(FunctGroupArray[guild].isHabitatDependent){
 			if (!FunctGroupArray[guild].speciesParams[flag_lim_id]) {
 				eatBiomass = max(small_num, biomass * (1.0 - biomass / (FunctGroupArray[guild].speciesParams[max_id] * area_hab + small_num)));
 
@@ -1495,13 +1497,8 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 			}
 		}
 
-		if (FunctGroupArray[guild].diagTol < 2) {
-			/** BFS also take up DR, leading to transfer to the bay bed  **/
-			FunctGroupArray[guild].transDR[cohort] = DR * FunctGroupArray[guild].CLEAR[cohort]
-					* FunctGroupArray[guild].speciesParams[k_trans_id];
-		} else {
-			FunctGroupArray[guild].transDR[cohort] = 0.0;
-		}
+		/** BFS also take up DR, leading to transfer to the bay bed  **/
+        FunctGroupArray[guild].transDR[cohort] = DR * FunctGroupArray[guild].CLEAR[cohort] * FunctGroupArray[guild].speciesParams[k_trans_id];
 
 		/**
 		 Natural mortality.- Benthic filter feeders suffer quadratic mortality:

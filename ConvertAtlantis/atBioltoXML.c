@@ -2333,9 +2333,6 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Bcov_ad_id, "Coefft of refuge relationship with biogenic habitat - adult value", "", XML_TYPE_FLOAT, "0.01 - 0.6");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Acov_ad_id, "Scaling coefft of refuge relationship with biogenic habitat - adult value", "", XML_TYPE_FLOAT, "1.0");
 
-	Create_Species_ParamXML(bm, fileName, fp, groupingNode, habitat_dependent_id,
-			"This flag specifies whether the presence of any species is linked to presence of a geologic or biogenic habitat type", "", XML_TYPE_BOOLEAN,"0");
-
 	Parse_File(bm, fp,fileName, groupingNode, "Group_Habitat_Preference", "habitat",
 			"Vectors indicating which habitats each group prefers. 1=group lives on the habitat, 0=not present. The list of habitats are BFS, BFF, BFD, MA, SG, MB, reef, flat, soft, canyon",
 			"", XML_TYPE_BOOLEANARRAY, bm->K_num_cover_types, TRUE, InitHabitatXML, HabitatXMLFunction);

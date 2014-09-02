@@ -1423,7 +1423,6 @@ typedef enum {
 	FDL_id,
 	FSBDR_id,
 	FSP_id,
-	habitat_dependent_id,
 	hta_id,
 	htb_id,
 	KA_id,

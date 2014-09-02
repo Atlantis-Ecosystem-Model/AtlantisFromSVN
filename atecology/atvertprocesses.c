@@ -352,7 +352,7 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 
 	Box_Rugosity(bm, &bm->boxes[boxin], llogfp);
 
-	habitat_dependent = (int) (FunctGroupArray[guildcase].speciesParams[habitat_dependent_id]);
+	habitat_dependent = FunctGroupArray[guildcase].isHabitatDependent;
 	Kcov_juv = FunctGroupArray[guildcase].speciesParams[Kcov_juv_id];
 	Bcov_juv = FunctGroupArray[guildcase].speciesParams[Bcov_juv_id];
 	Acov_juv = FunctGroupArray[guildcase].speciesParams[Acov_juv_id];

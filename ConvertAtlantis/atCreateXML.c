@@ -416,7 +416,6 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		}
 
 		break;
-
 	case SP_PREDATOR:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
@@ -659,6 +658,14 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
                     if (guildCheck[guild] == FALSE)
                         Print_Species_Param_Error(bm, fileName, paramID, guild);
             }
+        break;
+    case SP_NOT_DET_NOT_BACT:
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].groupType != REF_DET) && (FunctGroupArray[guild].groupType!= LAB_DET) && (FunctGroupArray[guild].groupType != CARRION) && (FunctGroupArray[guild].isBacteria == FALSE)) {
+                if (guildCheck[guild] == FALSE)
+                        Print_Species_Param_Error(bm, fileName, paramID, guild);
+            }
+        }
         break;
 	default:
 		quit("Check_Species_Param. Does not handle the speciesParamStructArray[index].paramType value %d\n", speciesParamStructArray[index].paramType);
@@ -1041,7 +1048,6 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 					/* Note the different order of the sprintf - this is intentional. These
 					 * parameters have the format "FPS_habdepend"
 					 */
-				case habitat_dependent_id:
 				case ddepend_move_id:
 				case Recruit_Time_id:
 				case spawn_period_id:

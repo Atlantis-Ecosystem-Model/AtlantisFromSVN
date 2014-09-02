@@ -1384,9 +1384,6 @@ static void Read_Habitat_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pare
 		quit("Error: Unable to find parameters 'Habitat/Habitat_Change/Box_degraded' in input file %s\n", fileName);
 	}
 
-	if(bm->flaghabdepend)
-		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, habitat_dependent_id);
-
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Kcov_juv_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Bcov_juv_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Acov_juv_id);

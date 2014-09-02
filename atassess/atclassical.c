@@ -125,7 +125,7 @@ void Classical_Assessment(MSEBoxModel *bm, FILE *ofp) {
 				break;
 			}
 
-			if (assess_flag_sp < PerfectKnow)
+			if (assess_flag_sp && (assess_flag_sp < PerfectKnow))
 				Estimate_Other_AssessPrm(bm, sp, ofp);
 		}
 	}

@@ -363,7 +363,6 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[min_O2_id], "%s", "_min_O2");
 	sprintf(paramStrings[predcase_id], "%s", "predcase_");
 
-	sprintf(paramStrings[habitat_dependent_id], "%s", "_habdepend");
 	sprintf(paramStrings[ddepend_move_id], "%s", "_ddepend_move");
 
 	sprintf(paramStrings[vlb_id], "%s", "vlb_");
