@@ -520,8 +520,6 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 		for (b = 0; b < bm->nbox; b++)
 			for (i = 0; i < bm->wcnz + bm->sednz; i++) {
 				bm->dz[b][i] = array[b][i];
-				if(b == 1)
-				printf("bm->dz[b][%d]  = %e\n", i, bm->dz[b][i] );
 
 			}
 	} else {
