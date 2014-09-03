@@ -1685,6 +1685,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 						spawned_biomass = PP_sp * CHLa / ref_chl;
 						break;
 					case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship */
+					case BevHolt_num_recruit: /* Beverton-Holt stock-recruit relationship */
 					case SSB_BevHolt_recruit:
 						spawned_biomass = (BHalpha_sp * spawning_biomass) / (BHbeta_sp + spawning_biomass);
 						break;
@@ -1722,7 +1723,8 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 						spawned_biomass = Ralpha_sp * spawning_biomass * exp( -1.0 * Rbeta_sp * spawning_biomass);
 						break;
 					default:
-						quit("No such flagrecruit defined for invertebrates - value must be between %d and %d or %d\n", const_recruit, BevHolt_rand_recruit,
+						quit("Group %s - No such flagrecruit defined for invertebrates %d - value must be between %d and %d or %d\n",
+								FunctGroupArray[sp].groupCode, recruit_sp, const_recruit, BevHolt_rand_recruit,
 								Ricker_recruit);
 						break;
 					}

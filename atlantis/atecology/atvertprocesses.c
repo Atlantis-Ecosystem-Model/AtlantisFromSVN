@@ -2133,6 +2133,8 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						break;
 					case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship - so uses
 					 spawn calculated above */
+					case BevHolt_num_recruit: /* Beverton-Holt stock-recruit relationship - so uses
+										 spawn calculated above */
 					case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
 					 dependence on plankton levels  - so uses spawn calculated above */
 					case recover_recruit: /* Beverton-Holt stock-recruit relationship - so uses
@@ -2180,7 +2182,8 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 			            VERTembryo[species][stock_id] +=  Get_Imposed_MultRecruits(bm, species, do_debug, boxkey_id, llogfp);
 			            break;
 					default:
-						quit("No such flagrecruit defined for vertebrates (i.e. value must be between 1 ands 10 at present)\n");
+						quit("Group %s - No such flagrecruit (%d) defined for vertebrates (i.e. value must be between 1 ands 10 at present)\n",
+								FunctGroupArray[species].groupCode, recruit_sp);
 						break;
 					}
 
@@ -2279,9 +2282,13 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
                             temprec = 1000 * recSTOCK[species][stock_id] * Ralpha_sp * bm->totfishpop[species] * bm->X_CN * mg_2_tonne
                                 * stock_prop[species][stock_id] * exp( -1.0 * Rbeta_sp * bm->totfishpop[species] * bm->X_CN * mg_2_tonne * stock_prop[species][stock_id]);
 						break;
-					default:
-						quit("No such flagrecruit defined for vertebrates (%d) - value must be between 0 and 10 currently\n", recruit_sp);
+					case BevHolt_num_recruit: /* Beverton-Holt stock-recruit relationship */
+						//similar to BevHolt_recruit but turns beta into numbers and makes the whole denominator numbers instead
+						temprec = (recSTOCK[species][stock_id] * BHalpha_sp * VERTembryo[species][stock_id] / (BHbeta_sp* (KWRR_sp + KWSR_sp) * bm->X_CN * mg_2_tonne + recSTOCK[species][stock_id] * VERTembryo[species][stock_id]));
 						break;
+					default:
+						quit("Group %s - No such flagrecruit (%d) defined for vertebrates (i.e. value must be between 1 ands 10 at present)\n",
+														FunctGroupArray[species].groupCode, recruit_sp);						break;
 					}
 
 

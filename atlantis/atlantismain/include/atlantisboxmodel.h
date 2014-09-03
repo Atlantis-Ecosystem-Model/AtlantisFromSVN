@@ -921,6 +921,7 @@ typedef enum {
 #define coral_recruit 16
 #define baltic_ricker 17
 #define multiple_ts_recruit 18
+#define BevHolt_num_recruit 19
 
 #define independent_recruit_distrib 0
 #define at_parent_location 1
