@@ -204,11 +204,11 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 
 			/* IsCultured */
 			varStr = strtok(NULL, seps);
-			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "IsCultured", "", "", varStr);
+			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isCultured", "", "", varStr);
 
             /* IsHabDepend */
 			varStr = strtok(NULL, seps);
-			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "IsHabDepend", "", "", varStr);
+			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isHabDepend", "", "", varStr);
             
             printf("Just did isHabDepend\n");
             
