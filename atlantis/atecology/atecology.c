@@ -962,12 +962,14 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 								- dead
 								- FunctGroupArray[guild].preyEaten[0][habitat_type];
 
-						/*
-						if(guild == 34){
-							fprintf(bm->logFile, "flux = %e\n", boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]]);
-							fprintf(bm->logFile, "Growth = %e, mortality = %e, dead = %e, eaten = %Le\n", FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort], dead, FunctGroupArray[guild].preyEaten[0][habitat_type]);
-						}*/
 
+						/**
+						if(it_count == 1 && bm->current_box == 14 && bm->current_layer == 1){
+							if(guild == 47 && fabs(boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]]) > 0){
+								fprintf(bm->logFile, "Group %s - Box %d, layer %d, flux = %e\n", FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]]);
+								fprintf(bm->logFile, "Growth = %e, mortality = %e, dead due to fishing = %e, eaten = %Le\n", FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort], dead, FunctGroupArray[guild].preyEaten[0][habitat_type]);
+							}
+						}**/
 
 						if(bm->track_atomic_ratio == TRUE){
 
