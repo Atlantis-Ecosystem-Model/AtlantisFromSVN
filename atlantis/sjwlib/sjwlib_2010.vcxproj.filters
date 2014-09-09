@@ -167,8 +167,5 @@
     <ClCompile Include="xytoij.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="convertFileFormats.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
   </ItemGroup>
 </Project>

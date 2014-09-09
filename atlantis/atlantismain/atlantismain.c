@@ -557,7 +557,6 @@ int main(int argc, char *argv[]) {
 
 	/* Write out final comments to log and text files (so have summary of system state) */
 	Textfile_Dump(&bm, logfp);
-	Remove_Temp_File();
 
 	/* Close the log file */
 	fclose(logfp);
