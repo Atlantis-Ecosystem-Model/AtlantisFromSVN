@@ -767,7 +767,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
  *
  *
  */
-static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, double *fluxArray, int numVariables, int offset, double tsz, double dtsz,
+static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *tracerArray, double *fluxArray, int numVariables, int offset, double tsz, double dtsz,
 		FILE *llogfp) {
 	int ij;
 	double old_local_pool;
@@ -864,9 +864,8 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 		}
 		**/
 	}
-
 	// If appropriate make sure Rugosity hasn't exploded
-	if(bm->track_rugosity_arag == TRUE){
+	if(flagModel == WC && bm->track_rugosity_arag == TRUE){
 		BoundRugosity(bm, tracerArray);
 	}
 
@@ -949,11 +948,11 @@ static void Copy_EPI_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
 		localFlux[i] = 0;
 
 //		if(it_count == 1 && localTracers[i] > 0)
-//			fprintf(bm->logFile, "EPI - %s - bm->atEcologyModule->localEpi[i] = %.20e\n",Varname[i], localTracers[i]);
+//			fprintf(bm->logFile, "EPI -%d -  %s - bm->atEcologyModule->localEpi[i] = %.20e\n",i, Varname[i + 2 * numwcvar], localTracers[i]);
 
 
 		if (!(_finite(localTracers[i]))) {
-			quit("Copy_EPI_Tracers - day: %e, box: %d, layer: %d %s localpool set to: %e.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i],
+			quit("Copy_EPI_Tracers - day: %e, box: %d, layer: %d %s localpool set to: %e.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i + 2 * numwcvar],
 					localTracers[i]);
 		}
 
@@ -1128,21 +1127,21 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 		/** Dynamic variable integration **/
 		switch (flagModel) {
 		case 1:
-			Integrate_Tracer_Variables(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, bm->ntracer, 0, tsz, dtsz, llogfp);
+			Integrate_Tracer_Variables(bm, flagModel, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, bm->ntracer, 0, tsz, dtsz, llogfp);
 			if(bm->track_atomic_ratio == TRUE){
 				Integrate_Ratio_Variables(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, tsz, dtsz, WC);
 			}
 			break;
 		case 2:
-			Integrate_Tracer_Variables(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, tsz, dtsz, llogfp);
+			Integrate_Tracer_Variables(bm, flagModel,boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, tsz, dtsz, llogfp);
 			if(bm->track_atomic_ratio == TRUE){
 				Integrate_Ratio_Variables(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, tsz, dtsz, SED);
 			}
 			break;
 		case 3:
-			Integrate_Tracer_Variables(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, bm->ntracer, 0, tsz, dtsz, llogfp);
-			Integrate_Tracer_Variables(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, tsz, dtsz, llogfp);
-			Integrate_Tracer_Variables(bm, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux, bm->nepi, 2 * bm->ntracer, tsz, dtsz, llogfp);
+			Integrate_Tracer_Variables(bm, flagModel, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, bm->ntracer, 0, tsz, dtsz, llogfp);
+			Integrate_Tracer_Variables(bm, flagModel, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, tsz, dtsz, llogfp);
+			Integrate_Tracer_Variables(bm, flagModel, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux, bm->nepi, 2 * bm->ntracer, tsz, dtsz, llogfp);
 
 			if(bm->track_atomic_ratio == TRUE){
 				Integrate_Ratio_Variables(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, tsz, dtsz, WC);
