@@ -89,6 +89,7 @@
     <ClCompile Include="atgeomIO.c" />
     <ClCompile Include="athdiff.c" />
     <ClCompile Include="athydromod.c" />
+    <ClCompile Include="aticeIO.c" />
     <ClCompile Include="atindex.c" />
     <ClCompile Include="atparamIO.c" />
     <ClCompile Include="atphysics.c" />
