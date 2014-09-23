@@ -64,9 +64,9 @@ double Transform(double par, double constraint, FILE *llogfp);
 double UnTransform(double transpar, double constraint);
 
 /* Output files */
-static FILE *tierRBCfp;
-static FILE *histCPUEfp;
-static FILE *tier5fp;
+FILE *tierRBCfp;
+FILE *histCPUEfp;
+FILE *tier5fp;
 
 static FILE * Init_tierRBC_File(MSEBoxModel *bm);
 static FILE * Init_histCPUE_File(MSEBoxModel *bm);

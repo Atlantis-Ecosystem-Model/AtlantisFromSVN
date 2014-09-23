@@ -2392,7 +2392,7 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
     int max_poss_shots = bm->K_max_num_subfleet * bm->K_max_num_boats * num_shots_per_day + bm->nbox + 1;
     int step_tolerance = 10;
     int numstep = 0;
-    int do_debug = 0;
+    //int do_debug = 1;
     
     if(bm->dayt < 1.0)
         return;
@@ -2409,6 +2409,7 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                 Util_Init_1D_Int(bm->box_done, bm->nbox, 0);
                 Util_Init_1D_Double(bm->alloced_effort, bm->nbox, 0.0);
                 Util_Init_3D_Double(bm->alloced_catch, bm->K_num_tot_sp, bm->nbox, bm->wcnz, 0.0);
+                Util_Init_2D_Double(bm->alloced_discard, bm->K_num_tot_sp, bm->nbox, 0.0);
                 tot_nboat = 0.0;
                 tot_hold = 0.0;
                 min_shots = 0.0;
@@ -2525,7 +2526,8 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                             this_catch += catch_left;
                             bm->prop_depth[k] += catch_left;
                             
-                            if(do_debug)
+                            //if(do_debug)
+                            if(bm->newmonth)
                                 fprintf(llogfp, "Time %e box%d-%d this_catch: %e catch_left: %e (catch %e allocated_catch: %e)\n",
                                     bm->dayt, ij, k, this_catch, catch_left, (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg), bm->alloced_catch[sp][ij][k]);
                         }
@@ -2543,7 +2545,10 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                         sum_prob = 0.0;
                         this_catchbin = 0;
                         for (nc = 0; nc < bm->K_num_catchbin; nc++){
-                            sum_prob += cpue_cdf[nc][this_gun];   // Could use a calculated negative binomal cdf, but reding it in from file for now
+                            sum_prob = cpue_cdf[nc][this_gun];   // Could use a calculated negative binomal cdf, but reading it in from pre-generated set for now (as cpue_cdf is cumualtive then set sum_prob = not += )
+                            
+                            //fprintf(llogfp,"gun %d step1: %e nc: %d cpue_cdf: %e sum_prob %e\n", this_gun, step1, nc, cpue_cdf[nc][this_gun], sum_prob);
+                            
                             if (step1 < sum_prob) {
                                 this_catchbin = nc;
                                 break;
@@ -2560,7 +2565,8 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                             final_shot_catch = this_catch;
                         abscatch += final_shot_catch;
                         
-                        if(do_debug)
+                        //if(do_debug)
+                        if(bm->newmonth)
                             fprintf(llogfp, "Time: %e %s shot %d box %d min_catch: %e max_catch: %e diff_catch: %e final_shot_catch: %e (step1: %e) this_catch: %e this_catchbin: %d size_catchbin: %e\n", bm->dayt, FisheryArray[nf].fisheryCode, this_shot, ij, min_catch, max_catch, diff_Catch, final_shot_catch, step1, this_catch, this_catchbin, bm->size_catchbin);
                         
                         // Find corresponding discards
@@ -2601,6 +2607,11 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                         bm->ShotData[this_shot][sp][tdiscard_id] = final_shot_discards;
                         bm->ShotData[this_shot][sp][tcatch_id] = final_shot_catch;
                         
+                        //if(do_debug)
+                        if(bm->newmonth)
+                            fprintf(llogfp, "Time: %e %s shot %d %s tcatch: %e tdiscard: %e wdepth: %e\n", bm->dayt, FisheryArray[nf].fisheryCode, this_shot, FunctGroupArray[sp].groupCode, bm->ShotData[this_shot][sp][tcatch_id], bm->ShotData[this_shot][sp][tdiscard_id], bm->ShotData[this_shot][sp][wdepth_id]);
+                       
+                        
                     }
                     
                     // Find out how much effort used per shot
@@ -2625,6 +2636,11 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
                         bm->ShotData[this_shot][sp][teffort_id] = final_shot_effort;
                         bm->ShotData[this_shot][sp][tloc_id] = ij;
+                        
+                        //if(do_debug)
+                        if(bm->newmonth)
+                            fprintf(llogfp, "Time: %e %s shot %d %s teffort: %e tloc: %e\n", bm->dayt, FisheryArray[nf].fisheryCode, this_shot, FunctGroupArray[sp].groupCode, bm->ShotData[this_shot][sp][teffort_id], bm->ShotData[this_shot][sp][tloc_id]);
+                        
                     }
                     this_shot++;
 
@@ -2661,7 +2677,7 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                     if ( totC > 0.0 )
                         tot_alloced[sp] /= totC;
                     else
-                        tot_alloced[sp] = 0.0;
+                        tot_alloced[sp] = 1.0;  // As nocatch to allocate so all allocated
                 }
                 
                 /* Report the results */

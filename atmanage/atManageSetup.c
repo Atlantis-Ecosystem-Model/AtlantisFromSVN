@@ -1447,6 +1447,10 @@ void GenerateCPUEDistribution(MSEBoxModel *bm, FILE *llogfp) {
         
         cpue_cdf[i][0] = step1;        // Case for "poor" skippers
         cpue_cdf[i][1] = step2;        // Case for "effective" skippers
+        
+        fprintf(llogfp, "i: %d step1: %e, step2: %e\n", i, step1, step2);
+        
+        
     }
     
     
