@@ -95,17 +95,6 @@ void freePhysics(MSEBoxModel *bm) {
 	printf("Freeing physics specific arrays\n");
 
 	freeSourceSink(bm);
-	//free(bm->psschange);
-
-	//	if(bm->npss > 0){
-	//		free3d(bm->pss_mult);
-	//		i_free3d(bm->pss_period);
-	//		i_free3d(bm->pss_start);
-	//
-	////		free1d(bm->nut_mult2);
-	////		i_free1d(bm->pss_period2);
-	////		i_free1d(bm->pss_start2);
-	//	}
 
 	free2d(bm->eddy_seasonal);
 
@@ -440,87 +429,6 @@ void initPhysics(MSEBoxModel *bm) {
 		if (bm->nutrientChange) {
 			Read_PSS_Change(bm, pfp);
 		}
-		//		readkeyprm_i(pfp,"maxNumPssChanges",&bm->maxNumPssChanges);
-		//		printf("bm->maxNumPssChanges = %d\n", bm->maxNumPssChanges);
-
-		/* First allocate memory for the list of flags */
-		//		bm->psschange = Util_Alloc_Init_3D_Int(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0);
-		//
-		//		if(bm->npss > 0){
-		//			bm->pssNumChanges = Util_Alloc_Init_1D_Double(bm->npss, 0.0);
-		//			bm->pss_mult = Util_Alloc_Init_3D_Double(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0.0);
-		//			bm->pss_period = Util_Alloc_Init_3D_Int(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0);
-		//			bm->pss_start = Util_Alloc_Init_3D_Int(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0);
-		//		}
-
-		//		/* Read in information about each pss change */
-		//		Read_PSS_Change(bm, pfp);
-
-		//		for(i = 0; i < bm->numPssChanges; i++){
-		//			/* Read the psschange list (pss - point source/sink) */
-		//			counter = 0;
-		//			keyprm_verbose = 1;
-		//			readkeyprm_iarray_checked(pfp, binary_check, "psschange", &bm->psschange[i], &counter, bm->npss);
-		//
-		//			/* Read the rest of the nutrient change parameters */
-		//			readkeyprm_darray_checked(pfp, no_checking, "pss_mult", &bm->pss_mult[i], &counter, bm->npss);
-		//
-		//			for(k=0; k<bm->npss; k++){
-		//				if(bm->psschange[k] && bm->nut_mult[k] < 0)
-		//					quit("pss_mult values must be >0 for point sources that are being scaled.\n");
-		//			}
-		//
-		//			readkeyprm_iarray_checked(pfp, no_checking, "pss_period", &bm->pss_period[i], &counter, bm->npss);
-		//			for(k=0; k<bm->npss; k++){
-		//				if(bm->psschange[k] && bm->pss_period[k] <= 0)
-		//					quit("pss_period values must be >0 for point sources that are being scaled.\n");
-		//			}
-		//
-		//			readkeyprm_iarray_checked(pfp, no_checking, "pss_start", &bm->pss_start[i], &counter, bm->npss);
-		//		}
-
-
-		//		/* Read the psschange list (pss - point source/sink) */
-		//		counter = 0;
-		//		keyprm_verbose = 1;
-		//		readkeyprm_iarray_checked(pfp, binary_check, "psschange", &bm->psschange, &counter, bm->npss);
-		//
-		//		/* Read the rest of the nutrient change parameters */
-		//		readkeyprm_darray_checked(pfp, no_checking, "pss_mult", &bm->nut_mult, &counter, bm->npss);
-		//
-		//		for(k=0; k<bm->npss; k++){
-		//			if(bm->psschange[k] && bm->nut_mult[k] < 0)
-		//				quit("pss_mult values must be >0 for point sources that are being scaled.\n");
-		//		}
-		//
-		//		readkeyprm_iarray_checked(pfp, no_checking, "pss_period", &bm->pss_period, &counter, bm->npss);
-		//		for(k=0; k<bm->npss; k++){
-		//			if(bm->psschange[k] && bm->pss_period[k] <= 0)
-		//				quit("pss_period values must be >0 for point sources that are being scaled.\n");
-		//		}
-		//
-		//		readkeyprm_iarray_checked(pfp, no_checking, "pss_start", &bm->pss_start, &counter, bm->npss);
-		//
-		//		readkeyprm_i(pfp,"nutrientchange2",&bm->change2);
-		//		if(bm->change2){
-		//
-		//			readkeyprm_darray_checked(pfp, no_checking, "pss_mult2", &bm->nut_mult2, &counter, bm->npss);
-		//
-		//			for(k=0; k<bm->npss; k++){
-		//				printf("bm->psschange[%d] = %e\n", k, bm->nut_mult2[k] );
-		//				if(bm->psschange[k] && bm->nut_mult2[k] < 0)
-		//					quit("pss_mult2 values must be >0 for point sources that are being scaled.\n");
-		//			}
-		//
-		//			readkeyprm_darray_checked(pfp, no_checking, "pss_period2", &bm->pss_period2, &counter, bm->npss);
-		//			for(k=0; k<bm->npss; k++){
-		//				if(bm->psschange[k] && bm->pss_period2[k] <= 0)
-		//					quit("pss_period2 values must be >0 for point sources that are being scaled.\n");
-		//			}
-		//
-		//			readkeyprm_darray_checked(pfp, no_checking, "pss_start2", &bm->pss_start2, &counter, bm->npss);
-		//		}
-
 		/* Calculate initial sediment parameters such as
 		 * porosity and critical shear stress.
 		 */
