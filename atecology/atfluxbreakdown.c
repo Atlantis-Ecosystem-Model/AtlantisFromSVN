@@ -650,7 +650,7 @@ static void Print_SPEAT_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habi
 	int stage;
 
 	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
-		stage = Get_Cohort_Stage(bm, guild, cohort);
+		stage = FunctGroupArray[guild].cohort_stage[cohort];
 		switch (habitat) {
 		case wc_id:
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++)

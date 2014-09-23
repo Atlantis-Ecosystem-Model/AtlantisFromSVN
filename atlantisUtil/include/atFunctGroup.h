@@ -136,6 +136,7 @@ typedef struct {
     double *mum_T15;
     double *mum_T15_per_day;
     double *age_mat;   	// Activate this to allow for multiple stages not just juv, adult
+    int *cohort_stage;
 
     /* Additional properties */
     double uptakeDL;
@@ -398,6 +399,6 @@ typedef struct {
 CoralStruct *CORALREEF;
 
 /* Prototype for geting age of maturity */
-int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort);
+//int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort);
 
 #endif /* ATFUNCTGROUP_H_ */

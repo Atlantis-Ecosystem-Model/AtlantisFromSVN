@@ -309,8 +309,12 @@
 #define double double
 
 #ifndef WIN32
-int _isnan(double v);
-int _finite(double v);
+//int _isnan(double v);
+//int _finite(double v);
+
+#define _isnan( v ) (isnan( v ) )
+#define  _finite( v ) ( isfinite( v ) )
+
 /* Unbelievable that we have to do this. _inline is valid in VS not inline. */
 #define _inline inline
 #endif

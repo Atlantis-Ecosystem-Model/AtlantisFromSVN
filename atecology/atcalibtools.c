@@ -331,7 +331,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 						}
 
 						/* Migration check */
-						pid = Get_Cohort_Stage(bm, sp, n);
+						pid = FunctGroupArray[sp].cohort_stage[n];
 						for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
 							if (spmigrate && (((MIGRATION[sp].StartDay[pid][qid] > MIGRATION[sp].EndDay[pid][qid]) && (bm->TofY < MIGRATION[sp].Return_Now[qid][pid]))
 									|| ((MIGRATION[sp].StartDay[pid][qid] > MIGRATION[sp].EndDay[pid][qid]) && (bm->TofY > MIGRATION[sp].Leave_Now[qid][pid])))) {
@@ -383,7 +383,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
 					for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) { // Predator age groups
-						chrtstage = Get_Cohort_Stage(bm, sp, n);
+						chrtstage = FunctGroupArray[sp].cohort_stage[n];
 
 						/* Print output - predator name */
 						fprintf(llogfp, "Predator: %s cohort: %d, KLP: %e, KUP: %e\n", FunctGroupArray[sp].groupCode, n,
@@ -396,7 +396,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 							sprintf(keyless, " ");
 							for (prey = 0; prey < bm->K_num_tot_sp; prey++) { // Prey
 								if (FunctGroupArray[prey].isVertebrate == TRUE) {
-									preyage = Get_Cohort_Stage(bm, prey, preychrt);
+									preyage = FunctGroupArray[prey].cohort_stage[preychrt];
 
 									/* Check to see if groups are active and if link is non-zero */
 									if (FunctGroupArray[sp].speciesParams[flag_id] && FunctGroupArray[prey].speciesParams[flag_id]

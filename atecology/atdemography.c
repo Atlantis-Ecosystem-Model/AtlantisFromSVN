@@ -1427,7 +1427,7 @@ void Find_Final_Recruit_Distribtuion(MSEBoxModel *bm, int species, double enviro
 							check_now = (int) (floor(thisday + 0.5));
 						else
 							check_now = (int) (floor((thisday / 365.0 - floor(thisday / 365.0)) * 365.0 + 0.5));
-						stage = Get_Cohort_Stage(bm, species, cohort);
+						stage = FunctGroupArray[species].cohort_stage[cohort];
 
 						/* Migrate away and back within same calendar year */
 						if ((MIGRATION[species].Return_Now[stage][mid] >= check_now) && (MIGRATION[species].Leave_Now[stage][mid] <= check_now)) {
@@ -2068,7 +2068,7 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
 					continue;
 
 				/* See if even migrating at present */
-				stage = Get_Cohort_Stage(bm, species, cohort);
+				stage = FunctGroupArray[species].cohort_stage[cohort];
 				if ((MIGRATION[species].Period[stage][qid] > 0) && (bm->t / 86400.0 > 0.0)) {
 					// Check to see if actually migrating right now - either just leaving, fully away, or just returning
 					currently_migrating = 0;
@@ -2469,7 +2469,7 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 			 */
 
 			for (cohort = 0; cohort < NumCohort; cohort++) {
-				stage = Get_Cohort_Stage(bm, sp, cohort);
+				stage = FunctGroupArray[sp].cohort_stage[cohort];
 				for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
 					is_outside = 0;
 					// If all leave the arena then see if currently gone
@@ -2926,23 +2926,31 @@ void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call
  *
  *
  */
-int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort) {
-	int chrtstage = 0;
-	int chrt = floor(cohort / FunctGroupArray[guildcase].numGeneTypes);
-	int pid;
-
-	if ((FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED)
-			|| (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS)){
-
-		for (pid = 0; pid < FunctGroupArray[guildcase].numStages; pid++) {
-			if (chrt >= FunctGroupArray[guildcase].age_mat[pid])
-				chrtstage = pid;
-		}
-	} else {
-		chrtstage = chrt;
-	}
-	return chrtstage;
-}
+//inline int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort) {
+//	int chrtstage = 0;
+//	int chrt = floor(cohort / FunctGroupArray[guildcase].numGeneTypes);
+//	int pid;
+//
+//
+//	if ((FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED)
+//			|| (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS)){
+//
+//		for (pid = 0; pid < FunctGroupArray[guildcase].numStages; pid++) {
+//			if (chrt >= FunctGroupArray[guildcase].age_mat[pid]){
+//				chrtstage = pid;
+//			}
+//		}
+//	} else {
+//		chrtstage = chrt;
+//	}
+//
+//	if(chrtstage != FunctGroupArray[guildcase].cohort_stage[cohort]){
+//
+//		printf("group %s, cohort %d, cohort_stage = %d, chrtstage= %d\n", FunctGroupArray[guildcase].groupCode, cohort, FunctGroupArray[guildcase].cohort_stage[cohort], chrtstage);
+//		abort();
+//	}
+//	return chrtstage;
+//}
 
 /**
  *	\brief Routine to handle aging (and subsequent distribution of individuals into new age class
@@ -3064,7 +3072,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 									 */
 
 								}
-								this_stage = Get_Cohort_Stage(bm, sp, cohort);
+								this_stage = FunctGroupArray[sp].cohort_stage[cohort];
 								young_in_old_out = 0;
 								if(this_stage < (FunctGroupArray[sp].numStages - 1)){
 									if (mig_status[stage] && !mig_status[stage+1])
@@ -4052,7 +4060,7 @@ void Find_Final_Invert_Recruit_Distribtuion(MSEBoxModel *bm, int species, int ng
 							check_now = (int) (floor(thisday + 0.5));
 						else
 							check_now = (int) (floor((thisday / 365.0 - floor(thisday / 365.0)) * 365.0 + 0.5));
-						pid = Get_Cohort_Stage(bm, species, cohort);
+						pid = FunctGroupArray[species].cohort_stage[cohort];
 
 						/* Migrate away and back within same calendar year */
 						if ((MIGRATION[species].Return_Now[pid][mid] >= check_now) && (MIGRATION[species].Leave_Now[pid][mid] <= check_now)) {

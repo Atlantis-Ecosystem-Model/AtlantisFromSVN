@@ -746,7 +746,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			break;
 		}
 
-		stage = Get_Cohort_Stage(bm, guild, cohort);
+		stage = FunctGroupArray[guild].cohort_stage[cohort];
 		if ((FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) && (stage == adult_id)) {
 			if ((int) (EMBRYO[guild].Spawn_Now[cohort][expect_id] == TRUE))
 				//mat_pcnt = FunctGroupArray[guild].INVpopratio[juv_id][adult_id];

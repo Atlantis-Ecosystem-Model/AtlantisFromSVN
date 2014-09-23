@@ -341,7 +341,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							
 
 							/* Loop through each possible migration and calculate the migration dates */
-							stage = Get_Cohort_Stage(bm, sp, cohort);
+							stage = FunctGroupArray[sp].cohort_stage[cohort];
 
 							for (migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
 								Calculate_Migration_Dates(bm, llogfp, sp, stage, migrationID, do_debug);
@@ -551,7 +551,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 			cohort = (FunctGroupArray[sp].numGeneTypes * bcohort) + ngene;
 			basecohort = floor(cohort / FunctGroupArray[sp].numGeneTypes);
 			/* Start with Migrants */
-			stage = Get_Cohort_Stage(bm, sp, basecohort);
+			stage = FunctGroupArray[sp].cohort_stage[basecohort];
 			//printf("Currently doing calendar coordination for %s-%d\n", FunctGroupArray[sp].groupCode, cohort);
 
 			/* Find spawning date */

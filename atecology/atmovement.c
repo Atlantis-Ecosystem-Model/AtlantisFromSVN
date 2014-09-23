@@ -313,7 +313,7 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 	}
 
 	/* Get details of feeding preferences */
-	chrtstage = Get_Cohort_Stage(bm, sp, cohort);
+	chrtstage = FunctGroupArray[sp].cohort_stage[cohort];
 
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 		int preyID;
@@ -465,9 +465,9 @@ static void Get_Vert_Diet(MSEBoxModel *bm, double ***preyamt, int ij, int k, dou
 	int stock_id = Util_Get_Current_Stock_Index(bm, prey, ij, relk);
 
 	/* For each cohort */
-	for (n = 0; n < FunctGroupArray[prey].numCohorts * FunctGroupArray[prey].numGeneTypes; n++) {
+	for (n = 0; n < FunctGroupArray[prey].numCohortsXnumGenes; n++) {
 
-		preystage = Get_Cohort_Stage(bm, prey, n);
+		preystage = FunctGroupArray[prey].cohort_stage[n];
 		counted[prey][n] = 0;
 		/* Vertebrate numbers */
 		sn = FunctGroupArray[prey].structNTracers[n];
@@ -576,10 +576,11 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 				relk = k + diff;
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
+					/* Skip over groups not in the model */
+					if (!(int) (FunctGroupArray[sp].speciesParams[flag_id]))
+						continue;
+
 					if (FunctGroupArray[sp].habitatType == WC){
-						/* Skip over groups not in the model */
-						if (!(int) (FunctGroupArray[sp].speciesParams[flag_id]))
-							continue;
 
 						switch (FunctGroupArray[sp].groupAgeType) {
 						case AGE_STRUCTURED:
@@ -876,7 +877,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			/* Loop over each of the migrations for this group */
 			for (qid = 0; qid < spmigrate; qid++) {
 				for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
-					stage = Get_Cohort_Stage(bm, sp, n);
+					stage = FunctGroupArray[sp].cohort_stage[n];
 
 					/**
 					 if(do_debug2){
@@ -1175,7 +1176,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 								/* Scale outcome based on own refuge_status of local habitat */
 								if (bm->flaghabdepend) {
-									rocstage = Get_Cohort_Stage(bm, sp, n);
+									rocstage = FunctGroupArray[sp].cohort_stage[n];
 									roc[ij][n] *= bm->refuge_status[sp][ij][rocstage];
 								}
                                 
@@ -1219,7 +1220,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							} else if (sp_ddepend_move == sedentary_move) {
 								/* Sedentary apart from vertical movement determine current distribution */
 								if (!bm->t) { /* At startup read it in from fixed spatial distributions */
-									rocstage = Get_Cohort_Stage(bm, sp, n);
+									rocstage = FunctGroupArray[sp].cohort_stage[n];
 									boxden[ij][n] = bm->distrib[ij][0][rocstage][sp];
 								} else {
 									for (k = 0; k < bm->boxes[ij].nz; k++) {
@@ -1295,7 +1296,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							} else {
 								sp_spawn_now = 0;
 							}
-							stage = Get_Cohort_Stage(bm, sp, n);
+							stage = FunctGroupArray[sp].cohort_stage[n];
 
 							/* Update stored vertdistrib value - so can condition catch timeseries if need be */
 							bm->boxes[ij].vert_vdistrib[sp][stage][k] = tempdistrib[k][stage];
@@ -1548,7 +1549,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				 */
 				if (flagchannel) {
 					for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
-						stage = Get_Cohort_Stage(bm, sp, n);
+						stage = FunctGroupArray[sp].cohort_stage[n];
 						for (ij = 0; ij < bm->nbox; ij++) {
 							if (bm->boxes[ij].type != BOUNDARY) {
 
@@ -1789,7 +1790,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							den = FunctGroupArray[sp].NumsTracers[n];
 
 							if (spmigrate > 0) {
-								stage = Get_Cohort_Stage(bm, sp, n);
+								stage = FunctGroupArray[sp].cohort_stage[n];
 								for (qid = 0; qid < spmigrate; qid++) {
 
 									if (MIGRATION[sp].Period[stage][qid] > 0) {
@@ -2037,7 +2038,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					bm->boxes[0].tr[0][rn] = avgrn;
 					bm->boxes[0].tr[0][den] += finalmig;
 
-					stage = Get_Cohort_Stage(bm, sp, n);
+					stage = FunctGroupArray[sp].cohort_stage[n];
 
 					/**
 					if (do_debug2) {
@@ -2172,7 +2173,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 				}
 
 				pid = FunctGroupArray[fgIndex].totNTracers[cohort];
-				stage = Get_Cohort_Stage(bm, fgIndex, cohort);
+				stage = FunctGroupArray[fgIndex].cohort_stage[cohort];
 
 				spmigrate = 0;
 				migperiod = MAXDOUBLE;
@@ -2736,7 +2737,7 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
 	if ((species == bm->which_check) && (bm->dayt >= bm->checkstart) && (bm->debug == debug_move))
 		do_debug = 1;
 
-	stage = Get_Cohort_Stage(bm, species, cohort);
+	stage = FunctGroupArray[species].cohort_stage[cohort];
 	if(cohort <= -1){
 		// Doing adults and juveniles in bulk
 		tracker_id = adult_id;

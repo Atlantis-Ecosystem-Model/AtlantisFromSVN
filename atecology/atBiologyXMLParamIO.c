@@ -1954,9 +1954,8 @@ static void Read_KMIG_INVERT_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 
 static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, FILE *llogfp) {
 	xmlNodePtr attributeGroupNode;
-	int sp = 0, cohort = 0, stage = 0, b = 0, qid = 0, age_mat = 0, spmigrate = 0, maxnum = 0;
-	int done_it = 0;
-	double ngenes = 0;
+	int sp = 0, cohort = 0;
+	int maxnum;
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Migration");
 	if (attributeGroupNode == NULL)
@@ -2023,76 +2022,6 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 	Read_KMIG_XML(bm, fileName, attributeGroupNode, "KMIG_SN", SN_id, llogfp);
 
 	Read_KMIG_INVERT_XML(bm, fileName, attributeGroupNode, "KMIG_INVERT");
-
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isMobile == TRUE)
-			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
-				stage = Get_Cohort_Stage(bm, sp, cohort);
-				Check_Migration_Data(bm, sp, stage);
-			}
-	}
-
-	/* Set up Migration matrices for those starting outside model domain */
-	// Removed if(FunctGroupArray[sp].isVertebrate == TRUE) check as apply for all species
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		MIGRATION[sp].latest_in_queue = 0;
-		MIGRATION[sp].num_in_yr = FunctGroupArray[sp].speciesParams[num_migrate_id];
-		MIGRATION[sp].num_in_queue = FunctGroupArray[sp].speciesParams[num_migrate_id];
-
-		done_it = 0;
-		spmigrate = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
-		age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
-		ngenes = (double) (FunctGroupArray[sp].numGeneTypes);
- 
-		for (b = 0; b < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; b++) {
-			cohort = floor (b / FunctGroupArray[sp].numGeneTypes);
-			done_it = 0;
-			stage = Get_Cohort_Stage(bm, sp, b);
-
-			if (bm->debug && (bm->which_check == sp)) {
-				fprintf(llogfp, "%s cohort %d (pid: %d, age_mat: %d, spmigrate: %d)\n",
-						FunctGroupArray[sp].groupCode, b, stage, age_mat, spmigrate);
-			}
-
-			/* Check to make sure that the period is 1 if kmigslow is 0 */
-			if(k_migslow == 0){
-				for(qid = 0; qid < FunctGroupArray[sp].speciesParams[num_migrate_id]; qid++){
-					if( MIGRATION[sp].Period[stage][qid] > 1){
-						quit("Error: You have set the k_migslow to 0 indicating you want all your groups to migrate in a single day but the migration period for %s (ID %d), stage %d migration %d, is greater than 1 day (%d)\n", FunctGroupArray[sp].groupCode, sp, stage, qid, MIGRATION[sp].Period[stage][qid]);
-					}
-				}
-			}
-
-			/* Deal migrations spanning years end */
-			for(qid = 0; qid < FunctGroupArray[sp].speciesParams[num_migrate_id]; qid++){
-				if (bm->debug && (bm->which_check == sp)) {
-					fprintf(llogfp, "%s-%d TimeLeave: %d, Return: %d\n",
-							FunctGroupArray[sp].groupCode, b, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
-				}
-
-				if (spmigrate && (MIGRATION[sp].StartDay[stage][qid] > MIGRATION[sp].EndDay[stage][qid])) {
-					MIGRATION[sp].SN[b][qid] = MIGRATION[sp].InitSN[cohort][qid] / ngenes;
-					MIGRATION[sp].RN[b][qid] = MIGRATION[sp].InitRN[cohort][qid] / ngenes;
-					MIGRATION[sp].DEN[b][qid] = MIGRATION[sp].InitDEN[cohort][qid] / ngenes;
-
-					if (bm->debug && (bm->which_check == sp)) {
-						fprintf(llogfp, "%s-%d added %e (SN: %e RN: %e) to Migration array %d\n", FunctGroupArray[sp].groupCode, b,
-								MIGRATION[sp].InitDEN[b][qid], MIGRATION[sp].InitSN[b][qid], MIGRATION[sp].InitRN[b][qid], qid);
-					}
-
-					done_it++;
-
-				} else if ((MIGRATION[sp].InitDEN[cohort][qid] > 0) && (MIGRATION[sp].StartDay[stage][qid] <= MIGRATION[sp].EndDay[stage][qid])) {
-					warn("%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %d R: %d) say that it shouldn't be away at the start of the model run\n",
-							FunctGroupArray[sp].groupCode, b, MIGRATION[sp].InitDEN[cohort][qid], qid, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
-					fprintf(llogfp,
-							"%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %d R: %d) say that it shouldn't be away at the start of the model run\n",
-							FunctGroupArray[sp].groupCode, b, MIGRATION[sp].InitDEN[cohort][qid], qid, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
-				}
-			}
-		}
-	}
-
 }
 
 static void Read_Vert_Body_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {

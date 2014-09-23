@@ -501,14 +501,8 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 
 	if (FunctGroupArray[prey].isVertebrate == TRUE && FunctGroupArray[prey].speciesParams[flag_id]) {
 		if (SP[prey][bpreychrt][DEN_id] > 0) {
-			preyage = Get_Cohort_Stage(bm, prey, bpreychrt);
+			preyage = FunctGroupArray[prey].cohort_stage[bpreychrt];
 
-			pHsensitive_sp = (int) (FunctGroupArray[prey].speciesParams[flagpHsensitive_id]);
-			if(pHsensitive_sp){
-				pHscalar = FunctGroupArray[prey].pHcorr;   // Positive as assume availability being higher as pH drops
-			} else {
-				pHscalar = 1.0;
-			}
 
 			if (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] > 0.0) {
 
@@ -538,6 +532,13 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 							sizeScalar = 1.0;
 						if(sizeScalar < 0.0)
 							sizeScalar = 0.0;
+					}
+
+					pHsensitive_sp = (int) (FunctGroupArray[prey].speciesParams[flagpHsensitive_id]);
+					if(pHsensitive_sp){
+						pHscalar = FunctGroupArray[prey].pHcorr;   // Positive as assume availability being higher as pH drops
+					} else {
+						pHscalar = 1.0;
 					}
 
 					step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage]
@@ -599,7 +600,7 @@ double Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int 
 
 	preychrt = bpreychrt / FunctGroupArray[prey].numGeneTypes;
 	if (FunctGroupArray[prey].speciesParams[flag_id] == TRUE && FunctGroupArray[prey].isVertebrate == TRUE) {
-		preyage = Get_Cohort_Stage(bm, prey, bpreychrt);
+		preyage = FunctGroupArray[prey].cohort_stage[bpreychrt];
 		if (bm->pSPFCeat[guildcase][prey][chrtstage][preyage] > 0.0) {
 			if (SP[prey][bpreychrt][SN_id] >= FunctGroupArray[guildcase].speciesParams[KLP_id] * SN) {
 				if (SP[prey][bpreychrt][SN_id] <= FunctGroupArray[guildcase].speciesParams[KUP_id] * SN) {
@@ -667,7 +668,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	int stock_type = (int)(FunctGroupArray[guildcase].speciesParams[stockstruct_type_id]);
 	int diff = bm->wcnz - bm->boxes[bm->current_box].nz;
 	int relk = bm->current_layer + diff;
-	int stage = Get_Cohort_Stage(bm, guildcase, chrt);
+	int stage = FunctGroupArray[guildcase].cohort_stage[chrt];
 
 	FSBDR = FunctGroupArray[guildcase].speciesParams[FSBDR_id];
 
@@ -835,7 +836,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 			avail_BB = 0.0;
 
 		/* Do fish feeding and mortality processes */
-		for (cohort = 0; cohort < FunctGroupArray[guildcase].numCohorts * FunctGroupArray[guildcase].numGeneTypes; cohort++) {
+		for (cohort = 0; cohort < FunctGroupArray[guildcase].numCohortsXnumGenes; cohort++) {
 			if ((spSPinfo[guildcase][cohort][SN_id] > bm->min_pool) && (spSPinfo[guildcase][cohort][DEN_id] > bm->min_dens)) {
 
 				/* Note that only non-vertebrate prey read in here, vertebrate prey
