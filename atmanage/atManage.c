@@ -2394,6 +2394,8 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
     int numstep = 0;
     //int do_debug = 1;
     
+    fprintf(llogfp, "Now max num boats %d\n", bm->K_max_num_boats);
+    
     if(bm->dayt < 1.0)
         return;
     

@@ -1478,6 +1478,8 @@ void CreateCPUEGenArrays(MSEBoxModel *bm, FILE *llogfp) {
         }
     }
     
+    fprintf(llogfp, "Max num boats %d\n", bm->K_max_num_boats);
+    
     max_poss_shots = bm->K_max_num_subfleet * bm->K_max_num_boats * num_shots_per_day + bm->nbox + 1;
 
     bm->box_done = Util_Alloc_Init_1D_Int(bm->nbox, 0);
