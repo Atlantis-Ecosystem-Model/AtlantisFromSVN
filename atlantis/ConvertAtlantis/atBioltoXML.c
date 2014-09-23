@@ -1983,6 +1983,10 @@ void createAdditionalTracersXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDo
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_uptake_scale_id, "Affinity coefficient for phosphorus uptake mechanism", "", XML_TYPE_FLOAT, "0.518?");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_concp_id, "Internal concentration factor", "", XML_TYPE_FLOAT, "0.250e6");
 
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_min_internal_id, "Min internal phosphorus concentrations", "", XML_TYPE_FLOAT, "0.5");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_max_internal_id, "Max internal phosphorus concentrations", "", XML_TYPE_FLOAT, "0.5");
+
+
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, C_max_uptake_id, "Maximum carbon uptake rate per day.", "day-1", XML_TYPE_FLOAT, "0.5");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, C_uptake_scale_id, "Affinity coefficient for carbon uptake mechanism", "", XML_TYPE_FLOAT, "0.518?");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, C_concp_id, "Internal concentration factor", "", XML_TYPE_FLOAT, "0.250e6");

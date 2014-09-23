@@ -366,7 +366,6 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 	double FDL = 1.0;
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
-
 	flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 	if (flag_sp) {
 
@@ -522,6 +521,11 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 				NH = boxLayerInfo->localWCTracers[NH3_i];
 				NO = boxLayerInfo->localWCTracers[NO3_i];
 
+				if(bm->track_atomic_ratio == TRUE){
+					P =  boxLayerInfo->localSEDTracers[P_i];
+					C =  boxLayerInfo->localSEDTracers[C_i];
+				}
+
 				area_hab = Get_Species_Area_Hab(bm, guild, 0);
 				/* BEC CHANGED for CREAM TESTING */
 				//area_hab = 1;
@@ -595,6 +599,11 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 				NO = boxLayerInfo->localWCTracers[NO3_i];
 				area_hab = Get_Species_Area_Hab(bm, guild, 0);
 
+				if(bm->track_atomic_ratio == TRUE){
+					P =  boxLayerInfo->localWCTracers[P_i];
+					C =  boxLayerInfo->localWCTracers[C_i];
+				}
+
 				Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe, P, PRatio, C, CRatio, IRR, FunctGroupArray[guild].mum[0], 1.0,
 						FunctGroupArray[guild].speciesParams[mS_id] * surf_stress, FunctGroupArray[guild].speciesParams[max_id], area_hab,
 						&uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
@@ -637,7 +646,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 			if (FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
 				lim_case = bm->flagnut;
 
-			Ice_PrimaryProduction(bm, llogfp, guild, bm->flagmicro, lim_case, 0, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe, P, IRR, pH, 1.0, 0, 0, 0, &uptakeNO,
+			Ice_PrimaryProduction(bm, llogfp, guild, bm->flagmicro, lim_case, 0, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe, P, PRatio, IRR, pH, 1.0, 0, 0, 0, &uptakeNO,
 					&uptakeSi, &uptakeFe, &hN);
 
 			boxLayerInfo->NutsLost[habitatType][NH_id] += FunctGroupArray[guild].uptakeNH[cohort];

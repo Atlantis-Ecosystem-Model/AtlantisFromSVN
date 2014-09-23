@@ -789,13 +789,15 @@ static void Read_Additional_Tracer_Values(MSEBoxModel *bm, char *fileName, xmlNo
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Psa_min_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, phyto_resp_rate_id);
 
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, P_min_internal_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, P_max_internal_id);
+
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, C_max_uptake_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, C_uptake_scale_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, C_concp_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, C_min_id);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KP_id);
-
 
 	bm->atomicRatioInfo->K_Lc = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "K_Lc");
 }
@@ -2799,7 +2801,7 @@ static void Read_Popratio_Stock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 
 					sprintf(str, "stock%d", i + 1);
 
-					if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, cohortNode, no_checking, str, &values, counter) == FALSE) {
+					if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, cohortNode, proportion_check, str, &values, counter) == FALSE) {
 						quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
 					}
 

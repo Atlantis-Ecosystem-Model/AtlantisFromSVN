@@ -636,14 +636,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 				}
 			}
 			break;
-    case SP_NOT_DET_NOT_BACT:
-        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-            if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].groupType != REF_DET) && (FunctGroupArray[guild].groupType!= LAB_DET) && (FunctGroupArray[guild].groupType != CARRION) && (FunctGroupArray[guild].isBacteria == FALSE)) {
-                if (guildCheck[guild] == FALSE)
-                    Print_Species_Param_Error(bm, fileName, paramID, guild);
-            }
-        }
-        break;
+
 	default:
 		quit("Check_Species_Param. Does not handle the speciesParamStructArray[index].paramType value %d\n", speciesParamStructArray[index].paramType);
 		break;
@@ -919,6 +912,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	            case P_max_uptake_id:
 	            case P_uptake_scale_id:
 	            case P_concp_id:
+	            case P_min_internal_id:
+	            case P_max_internal_id:
 	            case C_max_uptake_id:
 				case C_uptake_scale_id:
 				case C_concp_id:

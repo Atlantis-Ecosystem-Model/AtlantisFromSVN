@@ -924,7 +924,6 @@ void Carbon_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 	case EPIFAUNA:
 		boxLayerInfo->localWCFlux[C_i] += boxLayerInfo->NutsProd[wc_id][C_id];
 		boxLayerInfo->localSEDFlux[C_i] += boxLayerInfo->NutsProd[sed_id][C_id];
-
 		break;
 
 	case ICE_BASED:

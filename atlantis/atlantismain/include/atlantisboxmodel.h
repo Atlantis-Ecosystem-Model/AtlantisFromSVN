@@ -1911,6 +1911,8 @@ typedef enum {
 	KsubEpi_id,
 	Ktrans_id,
 	P_max_uptake_id, 			//max phosphorus uptake rate per day
+	P_min_internal_id,
+	P_max_internal_id,
 	P_uptake_scale_id, 		//affinity coefficient for phosphorus uptake mechanism
 	P_concp_id, 				//internal concentration factor
 	Psa_min_id,				// PSAMIN - min quota of phosphorus in phytoplankton cells in moles/mg dry weight.
