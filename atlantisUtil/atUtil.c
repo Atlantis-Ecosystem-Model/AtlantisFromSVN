@@ -763,6 +763,39 @@ int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int rel
 	return stock_id;
 }
 
+void Util_Calculate_StockID(MSEBoxModel *bm){
+	int sp, box, layer;
+	int stock_type, diff, relk, stock;
+
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		stock_type = (int) (FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
+		for(box = 0; box < bm->nbox; box++){
+			diff = bm->wcnz - bm->boxes[bm->current_box].nz;
+
+			for(layer = 0; layer < bm->boxes[box].nz; layer++){
+				relk = layer + diff;
+				switch (stock_type) {
+				case horiz_only:
+					stock = bm->stock_struct[box][sp] - 1;
+					break;
+				case vert_only:
+					stock = bm->v_stock_struct[relk][sp] - 1;
+					break;
+				case mixed_stock:
+					stock = (bm->stock_struct[box][sp] - 1) + (bm->v_stock_struct[relk][sp] - 1)
+							* ((int) (FunctGroupArray[sp].speciesParams[hstockstruct_id]));
+					break;
+				default:
+					quit("No such stock structure case (%d) defined. Recode\n", stock_type);
+					break;
+				}
+				bm->group_stock[sp][box][layer] = stock;
+			}
+		}
+	}
+
+}
+
 /******** HELPER ROUTINES ************************************************************
 
  These general routines are used by all the modules, mainly to do with feeding

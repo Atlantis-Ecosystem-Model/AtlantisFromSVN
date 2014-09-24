@@ -875,10 +875,14 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
 					for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohorts * FunctGroupArray[preyID].numGeneTypes; prey_chrt++) {
                         if(bm->flagWCVert && (FunctGroupArray[preyID].groupAgeType == AGE_STRUCTURED)) {
-							UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, wc_id, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+                        	if(GRAZEinfo[preyID][prey_chrt][wc_id] > 0){
+                        		UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, wc_id, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+                        	}
 						} else {
 							for (hab = wc_id; hab <= epi_id; hab++) {
-								UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+								if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
+									UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+								}
 							}
 						}
 					}

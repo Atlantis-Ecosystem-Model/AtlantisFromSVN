@@ -256,6 +256,9 @@ int runNextTimeStep(MSEBoxModel *bm){
 	memcpy(newwctr[0][0], bm->wctr[0][0], sizeof(double) * bm->nbox * bm->wcnz * bm->ntracer);
 	memcpy(newsedtr[0][0], bm->sedtr[0][0], sizeof(double) * bm->nbox * bm->sednz * bm->ntracer);
 
+	/* Calculate stock values for each group */
+	Util_Calculate_StockID(bm);
+
 	if (verbose > 1)
 		printf("Call doing assessment \n");
 
@@ -424,6 +427,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 	/* Perform any necessary vertical geometry adjustments */
 	vertgeom(bm, logfp);
+
 
 	/* Calculate updated sediment properties */
 	sedprops(bm);
@@ -1424,6 +1428,9 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	/* Stock structure information */
 	bm->stock_struct = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, bm->nbox, 0);
 	bm->v_stock_struct = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, bm->wcnz, 0);
+	bm->group_stock = Util_Alloc_Init_3D_Int(bm->wcnz, bm->nbox, bm->K_num_tot_sp, 0);
+
+
 
 	bm->coveramt = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_cover_types, 0.0);
 
@@ -1808,6 +1815,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	i_free2d(bm->stock_struct);
 	free3d(bm->stock_struct_prop);
 	i_free2d(bm->v_stock_struct);
+	i_free3d(bm->group_stock);
 	free2d(bm->coveramt);
 	free4d(bm->tempPopRatio);
 	free1d(bm->totinitpop);
