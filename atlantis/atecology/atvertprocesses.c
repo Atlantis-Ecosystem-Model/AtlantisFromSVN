@@ -1030,18 +1030,21 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 							}
 							**/
 
+							/*if(guildcase == 25 && chrt == 0 && bm->current_box == 14 && bm->current_layer == 0){
+								fprintf(bm->logFile, "prey = %s, preychrt = %d, availfish = %e, eatthis = %e, ratio= %e, grazedfish= %e\n", FunctGroupArray[prey].groupCode, preychrt, availfish, eatthis,ratio, grazedfish);
+							}*/
 							if(bm->track_atomic_ratio == TRUE){// && step1 > 0){
 
 
 #if	!defined(VERTS_TURN_OFF_GROWTH) && !defined(TURN_OFF_EATING_VERTS)
 
-								if(FunctGroupArray[prey].isVertebrate == TRUE){
+								if(FunctGroupArray[guildcase].isVertebrate == TRUE){
 									Gain_Fish_Element(bm, boxLayerInfo, WC, prey, preychrt, guildcase, chrt,  (grazedfish * ratio), habitatType, isGlobal);
 
 
 								}else{
 									/* Gain in predator */
-									Gain_Fish_Element(bm, boxLayerInfo, WC, prey, preychrt, guildcase, chrt,  (grazedfish * ratio * bm->cell_vol), habitatType, isGlobal);
+									Gain_Fish_Element(bm, boxLayerInfo, WC, prey, preychrt, guildcase, chrt,  (grazedfish * ratio), habitatType, isGlobal);
 								}
 #endif
 							}
