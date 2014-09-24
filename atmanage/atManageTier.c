@@ -40,7 +40,7 @@ Tier 	Description																		Coded
 void Evaluation(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid);
 void getF20_40_48(MSEBoxModel *bm, int species, double *agesel, double *wt, double *mat, double natM, double hsteep, FILE *llogfp);
 void get_T5_F20_40_48(MSEBoxModel *bm, int species, double bstart, double k, double r, FILE *llogfp);
-void newTier3Rule(MSEBoxModel *bm, int species, int year, double current_catch, FILE *llogfp);
+void newTier3Rule(MSEBoxModel *bm, int species, int year, double current_catch, FILE *llogfp, FILE *fid);
 void newTierFour (MSEBoxModel *bm, int species, int year, double current_catch, double *avprop, FILE *llogfp);
 void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *current_catch, double *discard_rate,
 		double **propcatch, double *avprop, double ***propcatch_reg, double **avprop_reg, FILE *llogfp);
@@ -267,7 +267,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 		if (tiertype == orig_tier_rule) {   // original rule
 			Tier3Rule(bm, species, year, current_catch, llogfp);
 		} else if (tiertype == new_tier_rule) {    // Neils' new rule
-			newTier3Rule(bm, species, year, current_catch, llogfp);
+			newTier3Rule(bm, species, year, current_catch, llogfp, tier5fp);
 		}
 		break;
 	case tier4: // ----------------  tier 4 --------------------
@@ -286,7 +286,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 			TierFive_SP(bm, species, year, llogfp, tier5fp);
 		} else if (tiertype == new_tier_rule) {    // av length
 			TierFive_AvLen(bm, species, year, llogfp);
-			newTier3Rule(bm, species, year, current_catch, llogfp);
+			newTier3Rule(bm, species, year, current_catch, llogfp, tier5fp);
 		}
 		break;
 	case tier6: //  ---------------- tier 6 --------------------
@@ -1531,7 +1531,7 @@ void Tier3Rule(MSEBoxModel *bm, int species, int year, double current_catch, FIL
 // created  : May 2008 Sally
 //
 //******************************************************************************
-void newTier3Rule(MSEBoxModel *bm, int species, int year, double current_catch, FILE *llogfp)
+void newTier3Rule(MSEBoxModel *bm, int species, int year, double current_catch, FILE *llogfp, FILE *fid)
 {
 	double frbc, step1;
 	int do_debug = 0;
@@ -1567,6 +1567,14 @@ void newTier3Rule(MSEBoxModel *bm, int species, int year, double current_catch, 
 				bm->RBCestimation.RBCspeciesParam[species][Fcurr_id], frbc,
 				bm->RBCestimation.RBCspeciesParam[species][RBCest_id], current_catch);
 	}
+    
+    // Write the output to store the result
+    fprintf(fid,"%e %s %d %e %e %e %e %e %e %e %e %e %e\n",
+            bm->dayt, FunctGroupArray[species].groupCode, year, 0.0, 0.0, 0.0, 0.0,
+            bm->RBCestimation.RBCspeciesParam[species][F48_id], bm->RBCestimation.RBCspeciesParam[species][F40_id],
+            bm->RBCestimation.RBCspeciesParam[species][F20_id], frbc,
+            0.0, bm->RBCestimation.RBCspeciesParam[species][RBCest_id]);
+
 }
 
 //******************************************************************************
