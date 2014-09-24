@@ -652,6 +652,7 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 
 						/* Zero value*/
 						elementflux = 0;
+						ratio = 0;
 						
 						for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 							/* Get the new ratio for this group */
@@ -782,43 +783,43 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 																																FunctGroupArray[sp].groupCode, cohort, B, elementValue, elementflux, newValue, ratio);
 										abort();
 									}
+
+									if (ratio > 1.0 || ratio < 0) {
+										fprintf(stderr, "B = %e, Bflux = %e\n", B, Bflux);
+
+										printf("\n\nElement %s, %s:%d, box %d:%d, it_count = %d, habitat = %d, oldRatio = %e, newRatio = %e, elementFlux = %.20e, element = %e, (newElementValue = %e), Biomass = %e, Bflux = %e, T = %e\n",
+												bm->atomicRatioInfo->atomicName[tracerIndex], FunctGroupArray[sp].groupCode, cohort, bm->current_box,
+												bm->current_layer, it_count, habitat, oldRatio, ratio, elementflux, elementValue, newValue, B, Bflux, timeValue);
+
+										printf("Bflux = %.20e, B = %.20e, oldB = %.20e, oldB + Bflux*T = %.20e\n", Bflux, B, oldB, oldB + Bflux * timeValue);
+
+
+										quit("Integrate_Ratio_Variables - Other - Box %d:%d - Group %s:%d pRatio is greater than 1.0 (%e)\n", bm->current_box, bm->current_layer,
+												FunctGroupArray[sp].groupCode, cohort, ratio);
+									}
 								}
 							}
 
 
 #ifdef NO_RATIO
-								diff = (elementflux - Bflux);
+							diff = (elementflux - Bflux);
 
-								if(fabs(diff) > 1e-12){
-									fprintf(bm->logFile, "tracer = %d\n", FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]);
-									fprintf(bm->logFile,"\n\nElement %s, %s:%d, box %d:%d, it_count = %d, habitat = %d, oldRatio = %e, newRatio = %e, elementFlux = %.20e, element = %e, (newElementValue = %e), Biomass = %e, Bflux = %e, T = %e\n",
-											bm->atomicRatioInfo->atomicName[tracerIndex], FunctGroupArray[sp].groupCode, cohort, bm->current_box,
-											bm->current_layer, it_count, habitat, oldRatio, ratio, elementflux, elementValue, newValue, B, Bflux, timeValue);
+							if(fabs(diff) > 1e-12){
+								fprintf(bm->logFile, "tracer = %d\n", FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]);
+								fprintf(bm->logFile,"\n\nElement %s, %s:%d, box %d:%d, it_count = %d, habitat = %d, oldRatio = %e, newRatio = %e, elementFlux = %.20e, element = %e, (newElementValue = %e), Biomass = %e, Bflux = %e, T = %e\n",
+										bm->atomicRatioInfo->atomicName[tracerIndex], FunctGroupArray[sp].groupCode, cohort, bm->current_box,
+										bm->current_layer, it_count, habitat, oldRatio, ratio, elementflux, elementValue, newValue, B, Bflux, timeValue);
 
-									fprintf(bm->logFile, "Bflux = %.20e, B = %.20e, oldB = %.20e, oldB + Bflux*T = %.20e\n", Bflux, B, oldB, oldB + Bflux * timeValue);
+								fprintf(bm->logFile, "Bflux = %.20e, B = %.20e, oldB = %.20e, oldB + Bflux*T = %.20e\n", Bflux, B, oldB, oldB + Bflux * timeValue);
 
-									fprintf(bm->logFile, "diff = %.20e\n", diff);
+								fprintf(bm->logFile, "diff = %.20e\n", diff);
 
-									quit("");
-								}
-#else
-								if (ratio > 1.0 || ratio < 0) {
-									fprintf(stderr, "B = %e, Bflux = %e\n", B, Bflux);
-
-									printf("\n\nElement %s, %s:%d, box %d:%d, it_count = %d, habitat = %d, oldRatio = %e, newRatio = %e, elementFlux = %.20e, element = %e, (newElementValue = %e), Biomass = %e, Bflux = %e, T = %e\n",
-											bm->atomicRatioInfo->atomicName[tracerIndex], FunctGroupArray[sp].groupCode, cohort, bm->current_box,
-											bm->current_layer, it_count, habitat, oldRatio, ratio, elementflux, elementValue, newValue, B, Bflux, timeValue);
-
-									printf("Bflux = %.20e, B = %.20e, oldB = %.20e, oldB + Bflux*T = %.20e\n", Bflux, B, oldB, oldB + Bflux * timeValue);
-
-
-									quit("Integrate_Ratio_Variables - Other - Box %d:%d - Group %s:%d pRatio is greater than 1.0 (%e)\n", bm->current_box, bm->current_layer,
-											FunctGroupArray[sp].groupCode, cohort, ratio);
-								}
+								quit("");
+							}
 #endif
 
 
-							}
+						}
 
 					}
 				}
