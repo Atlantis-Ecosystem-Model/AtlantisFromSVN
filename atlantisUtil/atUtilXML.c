@@ -344,9 +344,9 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "TACResetPeriod", tac_resetperiod_id, "^tac_resetperiod", no_checking, 1.0, SP_FISHED },
         
         /** CPUE generation parameters **/
-		{ "CPUEcdfPR", cpue_cdf_poor_r_id, "^cpue_cdf_poor_r_", integer_check, 1.0, SP_FISHED },
+		{ "CPUEcdfPR", cpue_cdf_poor_r_id, "^cpue_cdf_poor_r_", no_checking, 1.0, SP_FISHED },
 		{ "CPUEcdfPP", cpue_cdf_poor_p_id, "^cpue_cdf_poor_p_", no_checking, 1.0, SP_FISHED },
-		{ "CPUEcdfTR", cpue_cdf_top_r_id, "^cpue_cdf_top_r_", integer_check, 1.0, SP_FISHED },
+		{ "CPUEcdfTR", cpue_cdf_top_r_id, "^cpue_cdf_top_r_", no_checking, 1.0, SP_FISHED },
 		{ "CPUEcdfTP", cpue_cdf_top_p_id, "^cpue_cdf_top_p_", no_checking, 1.0, SP_FISHED },
         
 		/* Assessment parameters */
