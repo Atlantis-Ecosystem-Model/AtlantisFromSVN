@@ -1436,13 +1436,15 @@ void GenerateCPUEDistribution(MSEBoxModel *bm, FILE *llogfp) {
     
     // Now populate the cdf
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        
         cdf_sp = 0;
         for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-            if(bm->FISHERYprms[nf][flagneed_shots_id]) {
+            if(bm->SP_FISHERYprms[sp][nf][flagPerShotCPUE_id]) {
                 cdf_sp = 1;
                 break;
             }
-        }
+        }        
+        
         if (cdf_sp) {
             for (i=0; i < bm->K_num_catchbin; i++) {
                 switch (cdf_case) {
