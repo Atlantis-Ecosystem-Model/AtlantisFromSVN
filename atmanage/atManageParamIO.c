@@ -593,10 +593,10 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
     
         Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, flagPerShotCPUE_id);
         
-        Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, cpue_cdf_poor_r_id);
-        Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, cpue_cdf_poor_p_id);
-        Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, cpue_cdf_top_r_id);
-        Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, cpue_cdf_top_p_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, cpue_cdf_poor_r_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, cpue_cdf_poor_p_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, cpue_cdf_top_r_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, cpue_cdf_top_p_id);
 
         
 
@@ -736,7 +736,8 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 		quit("Error: Unable to find parameter 'TAC_Parameters/Reference_Points/Fref' in input file %s\n",  fileName);
 	}
 
-	Util_XML_Read_Species_Param(bm, fileName, groupingNode, tier_id);
+	
+    Util_XML_Read_Species_Param(bm, fileName, groupingNode, tier_id);
 
 	Util_XML_Read_Fishery_Group_Param(bm, fileName, groupingNode, trip_lim_id);
 	Util_XML_Read_Fishery_Group_Param(bm, fileName, groupingNode, TAC_id);
