@@ -1427,7 +1427,7 @@ void Calculate_Flag_Impose(MSEBoxModel *bm) {
  */
 void GenerateCPUEDistribution(MSEBoxModel *bm, FILE *llogfp) {
     
-    int i, sp;
+    int i, sp, cdf_sp, nf;
     int cdf_case = bm->PerShotCDFtype;
     double step1, step2;
     
@@ -1436,20 +1436,28 @@ void GenerateCPUEDistribution(MSEBoxModel *bm, FILE *llogfp) {
     
     // Now populate the cdf
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-        for (i=0; i < bm->K_num_catchbin; i++) {
-            switch (cdf_case) {
-                case negbiom_type:
-                    step1 = negbinomial_cdf_values(i, FunctGroupArray[sp].speciesParams[cpue_cdf_poor_r_id], FunctGroupArray[sp].speciesParams[cpue_cdf_poor_p_id]);
-                    step2 = negbinomial_cdf_values(i, FunctGroupArray[sp].speciesParams[cpue_cdf_top_r_id], FunctGroupArray[sp].speciesParams[cpue_cdf_poor_p_id]);
-                    break;
-                default: quit("Other distributions are possible - refer to cdflib and instantiate\n");
-                    break;
+        cdf_sp = 0;
+        for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+            if(bm->FISHERYprms[nf][flagneed_shots_id]) {
+                cdf_sp = 1;
+                break;
             }
+        }
+        if (cdf_sp) {
+            for (i=0; i < bm->K_num_catchbin; i++) {
+                switch (cdf_case) {
+                    case negbiom_type:
+                        step1 = negbinomial_cdf_values(i, FunctGroupArray[sp].speciesParams[cpue_cdf_poor_r_id], FunctGroupArray[sp].speciesParams[cpue_cdf_poor_p_id]);
+                        step2 = negbinomial_cdf_values(i, FunctGroupArray[sp].speciesParams[cpue_cdf_top_r_id], FunctGroupArray[sp].speciesParams[cpue_cdf_poor_p_id]);
+                        break;
+                    default: quit("Other distributions are possible - refer to cdflib and instantiate\n");
+                        break;
+                }
         
-            cpue_cdf[sp][i][0] = step1;        // Case for "poor" skippers
-            cpue_cdf[sp][i][1] = step2;        // Case for "effective" skippers
+                cpue_cdf[sp][i][0] = step1;        // Case for "poor" skippers
+                cpue_cdf[sp][i][1] = step2;        // Case for "effective" skippers
         
-            //fprintf(llogfp, "i: %d step1: %e, step2: %e\n", i, step1, step2);
+            }
         }
         
     }
