@@ -483,7 +483,7 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 	double eatthis, step1;
 	double fish_available = 0.0;
 	double KLP_SN, KUP_SN, rel_size, Kmax_coefft, sizeScalar;
-	int preyage, boxin, /*maxstock_id, */preystock, diff, relk, pHsensitive_sp;
+	int preyage, boxin, /*maxstock_id, */preystock, pHsensitive_sp;
 	double pHscalar;
 	int do_test = 0;
 
@@ -501,14 +501,8 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 
 	if (FunctGroupArray[prey].isVertebrate == TRUE && FunctGroupArray[prey].speciesParams[flag_id]) {
 		if (SP[prey][bpreychrt][DEN_id] > 0) {
-			preyage = Get_Cohort_Stage(bm, prey, bpreychrt);
+			preyage = FunctGroupArray[prey].cohort_stage[bpreychrt];
 
-			pHsensitive_sp = (int) (FunctGroupArray[prey].speciesParams[flagpHsensitive_id]);
-			if(pHsensitive_sp){
-				pHscalar = FunctGroupArray[prey].pHcorr;   // Positive as assume availability being higher as pH drops
-			} else {
-				pHscalar = 1.0;
-			}
 
 			if (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] > 0.0) {
 
@@ -524,9 +518,8 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 				if (do_test) {
 
 					//initavailfish = (fish_available);   // needed for commented out bits below
-					diff = bm->wcnz - bm->boxes[bm->current_box].nz;
-					relk = bm->current_layer + diff;
-					preystock = Util_Get_Current_Stock_Index(bm, prey, bm->current_box, relk);
+
+					preystock = bm->group_stock[prey][bm->current_box][bm->current_layer];
 
 					if ( bm->UseHardFeedingWindow ){
 						sizeScalar = 1.0;
@@ -538,6 +531,13 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 							sizeScalar = 1.0;
 						if(sizeScalar < 0.0)
 							sizeScalar = 0.0;
+					}
+
+					pHsensitive_sp = (int) (FunctGroupArray[prey].speciesParams[flagpHsensitive_id]);
+					if(pHsensitive_sp){
+						pHscalar = FunctGroupArray[prey].pHcorr;   // Positive as assume availability being higher as pH drops
+					} else {
+						pHscalar = 1.0;
 					}
 
 					step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage]
@@ -599,7 +599,7 @@ double Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int 
 
 	preychrt = bpreychrt / FunctGroupArray[prey].numGeneTypes;
 	if (FunctGroupArray[prey].speciesParams[flag_id] == TRUE && FunctGroupArray[prey].isVertebrate == TRUE) {
-		preyage = Get_Cohort_Stage(bm, prey, bpreychrt);
+		preyage = FunctGroupArray[prey].cohort_stage[bpreychrt];
 		if (bm->pSPFCeat[guildcase][prey][chrtstage][preyage] > 0.0) {
 			if (SP[prey][bpreychrt][SN_id] >= FunctGroupArray[guildcase].speciesParams[KLP_id] * SN) {
 				if (SP[prey][bpreychrt][SN_id] <= FunctGroupArray[guildcase].speciesParams[KUP_id] * SN) {
@@ -664,10 +664,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	double mL, mQ, mE, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, opt_cond, starving, nat_mort, pred_mort, nums, mStarve,
         orig_mort, final_mort, mort_scalar;
 	int stock_id;
-	int stock_type = (int)(FunctGroupArray[guildcase].speciesParams[stockstruct_type_id]);
-	int diff = bm->wcnz - bm->boxes[bm->current_box].nz;
-	int relk = bm->current_layer + diff;
-	int stage = Get_Cohort_Stage(bm, guildcase, chrt);
+	int stage = FunctGroupArray[guildcase].cohort_stage[chrt];
 
 	FSBDR = FunctGroupArray[guildcase].speciesParams[FSBDR_id];
 
@@ -740,23 +737,8 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	bm->calcMQuadMort[guildcase][current_id] += (mQ * nums * nums) * mort_scalar;
 	bm->calcMPredMort[guildcase][current_id] += (pred_mort) * mort_scalar;
 
-	/* Get the specific mort to be tracked - which involves knowing the stock */
-	stock_id = 0;
-	switch(stock_type){
-	case horiz_only:
-		stock_id = bm->stock_struct[bm->current_box][guildcase] - 1;
-		break;
-	case vert_only:
-		stock_id = bm->v_stock_struct[relk][guildcase] - 1;
-		break;
-	case mixed_stock:
-		stock_id = (bm->stock_struct[bm->current_box][guildcase] - 1) +
-			(bm->v_stock_struct[relk][guildcase] - 1) * ((int)(FunctGroupArray[guildcase].speciesParams[hstockstruct_id]));
-		break;
-	default:
-		quit("No such stock structure case (%d) defined. Recode\n", stock_type);
-		break;
-	}
+
+	stock_id = bm->group_stock[guildcase][bm->current_box][bm->current_layer];
 
 	bm->calcTrackedMort[guildcase][chrt][stock_id][ongoingM1_id] += ((nat_mort + pred_mort) * FunctGroupArray[guildcase].speciesParams[Mdt_id]);
 
@@ -835,7 +817,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 			avail_BB = 0.0;
 
 		/* Do fish feeding and mortality processes */
-		for (cohort = 0; cohort < FunctGroupArray[guildcase].numCohorts * FunctGroupArray[guildcase].numGeneTypes; cohort++) {
+		for (cohort = 0; cohort < FunctGroupArray[guildcase].numCohortsXnumGenes; cohort++) {
 			if ((spSPinfo[guildcase][cohort][SN_id] > bm->min_pool) && (spSPinfo[guildcase][cohort][DEN_id] > bm->min_dens)) {
 
 				/* Note that only non-vertebrate prey read in here, vertebrate prey
@@ -874,10 +856,14 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
 					for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohorts * FunctGroupArray[preyID].numGeneTypes; prey_chrt++) {
                         if(bm->flagWCVert && (FunctGroupArray[preyID].groupAgeType == AGE_STRUCTURED)) {
-							UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, wc_id, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+                        	if(GRAZEinfo[preyID][prey_chrt][wc_id] > 0){
+                        		UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, wc_id, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+                        	}
 						} else {
 							for (hab = wc_id; hab <= epi_id; hab++) {
-								UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+								if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
+									UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+								}
 							}
 						}
 					}

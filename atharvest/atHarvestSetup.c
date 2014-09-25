@@ -588,7 +588,7 @@ void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp) {
 				age95 = FunctGroupArray[sp].numCohorts - 1;
 				for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
 					basechrt = chrt / FunctGroupArray[sp].numGeneTypes;
-					stage = Get_Cohort_Stage(bm, sp, chrt);
+					stage = FunctGroupArray[sp].cohort_stage[chrt];
 					sn = FunctGroupArray[sp].structNTracers[chrt];
 					rn = FunctGroupArray[sp].resNTracers[chrt];
 

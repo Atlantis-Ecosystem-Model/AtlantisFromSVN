@@ -292,7 +292,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 							/* Get initial young-of-the-year stock sizes - so can check
 							 for artifical reseeding */
-							stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
+							stock_id = bm->group_stock[sp][ij][k];
 
 							bm->stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
 							bm->calcTrackedMort[sp][n][stock_id][start_id] += bm->boxes[ij].tr[k][den];

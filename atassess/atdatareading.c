@@ -440,7 +440,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 							/* Store representative boxes */
 							if ((biolVERTinfo[bstruct_id][sp][cohort][b]) && (biolVERTinfo[bres_id][sp][cohort][b])
 									&& (biolVERTinfo[bstocknums_id][sp][cohort][b])) {
-								stage = Get_Cohort_Stage(bm, sp, cohort);
+								stage = FunctGroupArray[sp].cohort_stage[cohort];
 								bm->rep_box_of_zone[sp][z][stage] = b;
 							}
 						}

@@ -309,8 +309,12 @@
 #define double double
 
 #ifndef WIN32
-int _isnan(double v);
-int _finite(double v);
+//int _isnan(double v);
+//int _finite(double v);
+
+#define _isnan( v ) (isnan( v ) )
+#define  _finite( v ) ( isfinite( v ) )
+
 /* Unbelievable that we have to do this. _inline is valid in VS not inline. */
 #define _inline inline
 #endif
@@ -3686,6 +3690,7 @@ typedef struct {
 	double ***HABITATlike; /* Habitat preferences */
 	int **stock_struct; /* Array mapping stocks to boxes */
 	int **v_stock_struct; /* Array mapping stocks to layers */
+	int ***group_stock; /* Group stock value */
 
 	double ***HomeRangeTotal; /**< Array of total numbers of each species in each home range */
 	int ***scaling_indices; 	/** Array to store scaling indices - used for size, mum and efficency rates */

@@ -341,7 +341,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							
 
 							/* Loop through each possible migration and calculate the migration dates */
-							stage = Get_Cohort_Stage(bm, sp, cohort);
+							stage = FunctGroupArray[sp].cohort_stage[cohort];
 
 							for (migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
 								Calculate_Migration_Dates(bm, llogfp, sp, stage, migrationID, do_debug);
@@ -434,7 +434,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	int startTofY = 0;
 	int nspawn = 0;
 	int i, j, k, layerk, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, den, VarTime1,
-		VarTime2, stock_id = 0, diffdeep, cohort, flagdem, recruit_sp, diff, relk,
+		VarTime2, stock_id = 0, diffdeep, cohort, flagdem, recruit_sp, diff,
 		basecohort, stage, wrap_this, stid, countback, stepsize, num_steps,
 		newdim, olddim, temp_val, ngene, bcohort, nstk, sp_numGeneTypes;
 	int any_wrap = 0;
@@ -551,7 +551,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 			cohort = (FunctGroupArray[sp].numGeneTypes * bcohort) + ngene;
 			basecohort = floor(cohort / FunctGroupArray[sp].numGeneTypes);
 			/* Start with Migrants */
-			stage = Get_Cohort_Stage(bm, sp, basecohort);
+			stage = FunctGroupArray[sp].cohort_stage[basecohort];
 			//printf("Currently doing calendar coordination for %s-%d\n", FunctGroupArray[sp].groupCode, cohort);
 
 			/* Find spawning date */
@@ -752,10 +752,8 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 						den = FunctGroupArray[sp].NumsTracers[cohort];
 
 						for (i = 0; i < nboxes; i++) {
-							diff = bm->wcnz - bm->boxes[i].nz;
 							for (j = 0; j < bm->boxes[i].nz; j++) {
-								relk = j + diff;
-								stock_id = Util_Get_Current_Stock_Index(bm, sp, i, relk);
+								stock_id = bm->group_stock[sp][i][j];
 								adults_spawning[stock_id] += FunctGroupArray[sp].scaled_FSPB[cohort] * bm->boxes[i].tr[j][den];
 							}
 						}
@@ -802,8 +800,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 					} else
 						vertdistrib = recruit_vdistrib[j][sp];
 
-					relk = j + diff;
-					stock_id = Util_Get_Current_Stock_Index(bm, sp, i, relk);
+					stock_id = bm->group_stock[sp][i][j];
 
 					/* If not fixed_linear_recruit then adults_spawning = 1.0
 					so effectively just spreading recruits read-in via KDENR

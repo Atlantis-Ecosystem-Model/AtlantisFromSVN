@@ -73,6 +73,7 @@ int Util_Get_FG_Index_From_Token(MSEBoxModel *bm, char *speciesName, char *fileN
 int Util_Get_FG_Index(MSEBoxModel *bm, char *speciesName);
 int Util_Get_Detritus_Index(MSEBoxModel *bm, int detIndex);
 int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int relk);
+void Util_Calculate_StockID(MSEBoxModel *bm);
 
 /* Tracer lookup functions */
 int Util_Get_Tracer_ID(MSEBoxModel *bm, char *tracerName);

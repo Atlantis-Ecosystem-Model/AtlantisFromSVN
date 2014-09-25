@@ -528,7 +528,7 @@ double Coral_Space_Competition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 	double compete_space = 0.0;
 	double facilitate_space = 0.0;
 	int sp;
-    int stage = Get_Cohort_Stage(bm, guild, cohort);
+    int stage = FunctGroupArray[guild].cohort_stage[cohort];
     
 	/* Find macralgal competitors */
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){

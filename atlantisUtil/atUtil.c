@@ -738,10 +738,14 @@ void Util_Copy_Change_Values(MSEBoxModel *bm, double **originalArray, double **n
  * for other groups will be zeroed on initialisation. So to check against that
  * use max_id to make sure there is a stock map, if not default to stock_id 0
  */
-int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int relk) {
+int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int nzk) {
 	int sp_stock_type;
 	int stock_id = 0;
+	int relk, diffdz;
 
+
+	diffdz = bm->wcnz - bm->boxes[boxNumber].nz;
+	relk = nzk + diffdz;
 	sp_stock_type = (int) (FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
 	switch (sp_stock_type) {
 	case horiz_only:
@@ -758,13 +762,62 @@ int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int rel
 		break;
 	}
 
+
+
 	if(stock_id < 0) {
 		// Default to a value of zero - will be for biomass pools (age structured or otherwise)
 		stock_id = 0;
 		//quit("Stock_id %d is not a valid value for %s (stock type: %d)", stock_id, FunctGroupArray[sp].groupCode, sp_stock_type);
 	}
 
+	if(stock_id != bm->group_stock[sp][boxNumber][nzk]){
+			printf("bm->group_stock[%d][%d][%d] = %d,  stock_id = %d\n", sp, boxNumber, nzk, bm->group_stock[sp][boxNumber][nzk], stock_id);
+			abort();
+		}
 	return stock_id;
+}
+
+/**
+ * 
+ * Calculate the stock id for each group in each box/layer combination.
+ */
+void Util_Calculate_StockID(MSEBoxModel *bm){
+	int sp, box, layer;
+	int stock_type, diff, relk, stock;
+
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		stock_type = (int) (FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
+		for(box = 0; box < bm->nbox; box++){
+			diff = bm->wcnz - bm->boxes[bm->current_box].nz;
+
+			for(layer = 0; layer < bm->boxes[box].nz; layer++){
+				relk = layer + diff;
+				switch (stock_type) {
+				case horiz_only:
+					stock = bm->stock_struct[box][sp] - 1;
+					break;
+				case vert_only:
+					stock = bm->v_stock_struct[relk][sp] - 1;
+					break;
+				case mixed_stock:
+					stock = (bm->stock_struct[box][sp] - 1) + (bm->v_stock_struct[relk][sp] - 1)
+							* ((int) (FunctGroupArray[sp].speciesParams[hstockstruct_id]));
+					break;
+				default:
+					quit("No such stock structure case (%d) defined. Recode\n", stock_type);
+					break;
+				}
+				if(stock < 0) {
+					// Default to a value of zero - will be for biomass pools (age structured or otherwise)
+					stock = 0;
+					//quit("Stock_id %d is not a valid value for %s (stock type: %d)", stock_id, FunctGroupArray[sp].groupCode, sp_stock_type);
+				}
+
+				bm->group_stock[sp][box][layer] = stock;
+			}
+		}
+	}
+
 }
 
 /******** HELPER ROUTINES ************************************************************
@@ -872,9 +925,6 @@ int Util_ncopen(const char *destFolder, const char* name ,int mode){
 	}else{
 		strcpy(fileName, name);
 	}
-
-	updateFolderSeps(fileName);
-
 	/**
 	 *	Open the file to check that it exists if the mode is NC_NOWRITE.
 	 *	The netcdf library should return an error if the file

@@ -1098,7 +1098,7 @@ void FisheriesRecords(MSEBoxModel *bm, FILE *ofp) {
  * \brief Fisheries independent sampling and also estimates of biomass etc based on catch
  */
 void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
-	int chrt, z, b, bb, i, j, k, samplen1, samplen2, nsample, sp, diffdz, nzk, relk, ltc, cage, matage, fishery_id, sp_AgeClassSize, stock_id, ai;
+	int chrt, z, b, bb, i, j, k, samplen1, samplen2, nsample, sp, nzk, ltc, cage, matage, fishery_id, sp_AgeClassSize, stock_id, ai;
 	double rawn, sample, rawwgt, q, lngth, avail, bioms, wgt, rawlngth, vol, raw, sum, step1, eaten, min, raw1, raw2, contrib1, contrib2, correct_size;
 
 	int cmaxage = bm->K_max_agekey - 1;
@@ -1169,12 +1169,10 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 					/* If not already done this zone find current
 					 fine scale age distribution within each cohort
 					 */
-					diffdz = bm->wcnz - bm->boxes[b].nz;
 					for (nzk = 0; nzk < bm->boxes[b].nz; nzk++) {
 						if (!checkedz[z]) {
 							/* Determine relative depth */
-							relk = nzk + diffdz;
-							stock_id = Util_Get_Current_Stock_Index(bm, sp, b, relk);
+							stock_id = bm->group_stock[sp][b][nzk];
 
 							for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
 								for (ai = 0; ai < sp_AgeClassSize; ai++) {

@@ -82,7 +82,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 	double EFF_scale1, EFF_scale2, EFF_scale3, EFF_scale4, FCpressure, orig_FCpressure, fish_infringe, FCdisplaced, prop_pop_fish, localcell_vol,
 			FC_likeREEF, FC_likeFLAT, FC_likeSOFT, FC_dempel, reef_area, flat_area, soft_area, otherFC_likeREEF, otherFC_likeFLAT, totconflict,
 			otherFC_likeSOFT, otherFC_dempel, dempel_match, K_GearConflict, conflict_contrib, active_scale, step1_cpue, totcatch;
-	int ij, k, sp, nf, flagspeffortmodel, fishery_id, do_debug, flagmanage, end_trigger_tripped, diff = 0, relk, new_fish_loc, nstock,
+	int ij, k, sp, nf, flagspeffortmodel, fishery_id, do_debug, flagmanage, end_trigger_tripped, new_fish_loc, nstock,
 			crunch_id, do_debug_nf;
 	int ncells = bm->nbox;
 	double record_period = (bm->t - (bm->tfishout - bm->toutfinc)) + 1;
@@ -141,19 +141,16 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 				for (ij = 0; ij < bm->nbox; ij++) {
 					if (bm->boxes[ij].type != BOUNDARY) {
-						diff = bm->wcnz - bm->boxes[ij].nz;
 						for (k = 0; k < bm->boxes[ij].nz; k++) {
 							/* Identify appropriate stock */
 
 							if (!bm->flagecon_on || bm->MultiPlanEffort) {
 								/* Base model - regional management areas match stocks */
-								relk = k + diff;
-
 								if (FunctGroupArray[sp].isVertebrate == FALSE) {
 									/* No stock structure for invert stocks yet */
 									nstock = 0;
 								} else {
-									nstock = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
+									nstock = bm->group_stock[sp][ij][k];
 								}
 							} else {
 								/* Dan Holland's model where regional management areas needn't match stocks and is

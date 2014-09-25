@@ -416,7 +416,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 	flagspfish = (int) (FunctGroupArray[guildcase].speciesParams[flagfish_id]);
 
 	sp = guildcase;
-	stage = Get_Cohort_Stage(bm, guildcase, chrt);
+	stage = FunctGroupArray[guildcase].cohort_stage[chrt];
 
 	/* Convert model weight (mg AFDSW) into g wet weight and then length in cm */
 	if (FunctGroupArray[guildcase].isVertebrate == TRUE) {
@@ -1566,7 +1566,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 								sn = FunctGroupArray[sp].structNTracers[n];
 								rn = FunctGroupArray[sp].resNTracers[n];
 								den = FunctGroupArray[sp].NumsTracers[n];
-								stage = Get_Cohort_Stage(bm, sp, n);
+								stage = FunctGroupArray[sp].cohort_stage[n];
 
 								spbiom = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 

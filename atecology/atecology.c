@@ -2331,6 +2331,15 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 								boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]] = FunctGroupArray[guild].growth[cohort]
 										- FunctGroupArray[guild].mortality[cohort] - dead - grazeEaten;
 
+
+								/**
+								if(guild == 25 && it_count == 1 && bm->current_box == 1 ){
+									fprintf(bm->logFile, "it_count = %d, flux = %e\n", it_count, boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]]);
+									fprintf(bm->logFile, "Growth = %e, mortality = %e, dead = %e, eaten = %Le\n",
+											FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort], dead, grazeEaten);
+								}**/
+
+
 								/**
 								if(bm->which_check == guild){
 									fprintf(llogfp,"day: %f box%d-%d, %s-%d epiflux: %.20e grow: %.20e mort: %.20e dead: %.20e eaten: %Le preyEaten: %Le\n",
@@ -3123,7 +3132,7 @@ void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, Box
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].speciesParams[flag_id]){
 			if (habitat_type == wc_id || habitat_type == epi_id) {
-				for (kij = 0; kij < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; kij++) {
+				for (kij = 0; kij < FunctGroupArray[guild].numCohortsXnumGenes; kij++) {
 					FunctGroupArray[guild].dead[kij] = 0.0;
 					/* Initalise consumption, catch, detritus and nutrient flow arrays */
 					FunctGroupArray[guild].preyEaten[kij][wc_id] = 0.0;
@@ -3143,7 +3152,7 @@ void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, Box
 			}
 
 			for (hab = 0; hab <= epi_id; hab++) {
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 					PREYinfo[guild][cohort][hab] = 0.0;
 					FunctGroupArray[guild].preyEaten[cohort][hab] = 0.0;
 					/* Set the global value to zero on the first iteration in this time step */

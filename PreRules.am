@@ -24,6 +24,7 @@ WARN += -Wall -Wextra
 #WARN += -Wstrict-prototypes
 WARN += -Wno-unused-parameter  
 WARN += -Wformat 
+WARN += -Wno-unused-but-set-variable
 #WARN += -Wuninitialized
 
 #WARN += -Wno-unused-but-set-variable

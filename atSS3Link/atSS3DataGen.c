@@ -150,7 +150,7 @@ void FindWhichData(MSEBoxModel *bm, int groupIndex, int iyr) {
  *
  *****************************************************************************/
 void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
-    int ij, k, cohort, r_id, diff, sn, rn, den, relk, stock_id;
+    int ij, k, cohort, r_id, sn, rn, den, stock_id;
     int localised_recruit = (int) (FunctGroupArray[groupIndex].speciesParams[flaglocalrecruit_id]);
     int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
     int Nstocks = FunctGroupArray[groupIndex].numStocks;
@@ -193,10 +193,8 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
             thistot = 0.0;
             for (ij = 0; ij < bm->nbox; ij++) {
                 r_id = bm->regID[ij];
-                diff = bm->wcnz - bm->boxes[ij].nz;
                 for (k = 0; k < bm->boxes[ij].nz; k++) {
-                    relk = k + diff;
-					stock_id = Util_Get_Current_Stock_Index(bm, groupIndex, ij, relk);
+					stock_id = bm->group_stock[groupIndex][ij][k];
                     
                     this_SSB = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC] * bm->X_CN * mg_2_kg;
                     bm->tot_SSB[groupIndex] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
@@ -218,10 +216,9 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
         
             for (ij = 0; ij < bm->nbox; ij++) {
                 r_id = bm->regID[ij];
-                diff = bm->wcnz - bm->boxes[ij].nz;
                 for (k = 0; k < bm->boxes[ij].nz; k++) {
-                    relk = k + diff;
-                    stock_id = Util_Get_Current_Stock_Index(bm, groupIndex, ij, relk);
+
+                    stock_id = bm->group_stock[groupIndex][ij][k];
                 
                     this_SSB = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC] * bm->X_CN * mg_2_kg;
                     thistot += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
@@ -281,7 +278,7 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
  *
  *****************************************************************************/
 void GetLengthWeightData(MSEBoxModel *bm, int groupIndex, int iyr) {
-    int ij, k, cohort, diff, sn, rn, den, relk, stock_id, basecohort, ia, last_wtai, last_lai, next_ai;
+    int ij, k, cohort, sn, rn, den, stock_id, basecohort, ia, last_wtai, last_lai, next_ai;
     int Nstocks = FunctGroupArray[groupIndex].numStocks;
     int Nages = bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id];
     double Wgt, totnum, last_wtval, last_lval, nstep, diff_val, next_val;
@@ -312,10 +309,9 @@ void GetLengthWeightData(MSEBoxModel *bm, int groupIndex, int iyr) {
         
         totnum  = 0.0;
         for (ij = 0; ij < bm->nbox; ij++) {
-            diff = bm->wcnz - bm->boxes[ij].nz;
             for (k = 0; k < bm->boxes[ij].nz; k++) {
-                relk = k + diff;
-                stock_id = Util_Get_Current_Stock_Index(bm, groupIndex, ij, relk);
+                stock_id = bm->group_stock[groupIndex][ij][k];
+
                 if(bm->boxes[ij].tr[k][den] > bm->min_dens) {
                     Wgt = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]);
                     totnum += bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC];
@@ -418,7 +414,7 @@ void GetLengthWeightData(MSEBoxModel *bm, int groupIndex, int iyr) {
  *
  ******************************************************************************/
 void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
-	int f, r, b, ij, nf, cohort, basecohort, sn, rn, den, stock_id, r_id, diff, relk, k, s;
+	int f, r, b, ij, nf, cohort, basecohort, sn, rn, den, stock_id, r_id, k, s;
 	double expdisc, sumcatch, sigma, norm, this_SSB, step1;
 	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
 	int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
@@ -517,10 +513,9 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
         
         for (ij = 0; ij < bm->nbox; ij++) {
             r_id = bm->regID[ij];
-            diff = bm->wcnz - bm->boxes[ij].nz;
             for (k = 0; k < bm->boxes[ij].nz; k++) {
-                relk = k + diff;
-                stock_id = Util_Get_Current_Stock_Index(bm, groupIndex, ij, relk);
+                stock_id = bm->group_stock[groupIndex][ij][k];
+
                 
                 this_SSB = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC] * bm->X_CN * mg_2_kg;
                 bm->RBCestimation.RBCspeciesArray[groupIndex].actualbiom[r_id][stock_id][basecohort] += this_SSB;
