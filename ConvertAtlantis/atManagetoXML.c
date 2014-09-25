@@ -444,12 +444,14 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
         Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "size_catchbin", "Size of catch bins used to create catch distribution", "", XML_TYPE_FLOAT, "50.0");
         Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "min_effort_coefft", "Coefficient in linear relationship between atch taken and effort spent to obtain it", "", XML_TYPE_FLOAT, "");
         Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "min_effort_const", "Constant in linear relationship between atch taken and effort spent to obtain it", "", XML_TYPE_FLOAT, "");
-        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "cpue_cdf_poor_r", "Number of events for negative binomial cdf for poorer skippers", "", XML_TYPE_INTEGER, "2");
-        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "cpue_cdf_poor_p", "Probabilty of an event for negative binomial cdf for poorer skipper", "", XML_TYPE_FLOAT, "");
-        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "cpue_cdf_top_r", "Number of events for negative binomial cdf for top skippers", "", XML_TYPE_INTEGER, "");
-        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "cpue_cdf_top_p", "Probabilty of an event for negative binomial cdf for top skippers", "", XML_TYPE_FLOAT, "");
         
         Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, flagPerShotCPUE_id, "Flag indicating whether to generate CPUE per shot (on=1, off=0)", "", XML_TYPE_FLOATARRAY);
+        
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, cpue_cdf_poor_r_id, "Number of events for negative binomial cdf for poorer skippers", "", XML_TYPE_INTEGER,"0");
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, cpue_cdf_poor_p_id, "Probabilty of an event for negative binomial cdf for poorer skipper", "", XML_TYPE_FLOAT,"0");
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, cpue_cdf_top_r_id, "Number of events for negative binomial cdf for top skippers", "", XML_TYPE_INTEGER,"0");
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, cpue_cdf_top_p_id, "Probabilty of an event for negative binomial cdf for top skippers", "", XML_TYPE_FLOAT,"0");
+
 
 
     }
@@ -647,12 +649,7 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 			"Virgin biomasses for use with pseudo assessment (typically dynamically calculated in model instead)", "", XML_TYPE_FLOAT);
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Fref", "Fishing rate (F) that equates with BrefA (i.e.F to apply if B > Bref)", "", XML_TYPE_FLOAT);
 
-	node = Create_Species_ParamXML(
-				bm,
-				fileName,
-				fp,
-				groupingNode,
-				tier_id,
+	node = Create_Species_ParamXML(bm, fileName, fp, groupingNode, tier_id,
 				"Harvest strategy tier for RBC setting (only >0 if dynamically setting TACs). \n0 = whinging harvest strategy, 1-4 = tier 1-4, tier 5 = ecological indicator based",
 				"", XML_TYPE_LOOKUP, "0");
 

@@ -591,12 +591,14 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
         bm->min_effort_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "min_effort_coefft");
         bm->min_effort_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "min_effort_const");
     
-        bm->cpue_cdf_poor_r = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, integer_check, "cpue_cdf_poor_r"));
-        bm->cpue_cdf_poor_p = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "cpue_cdf_poor_p");
-        bm->cpue_cdf_top_r = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, integer_check, "cpue_cdf_top_r"));
-        bm->cpue_cdf_top_p = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "cpue_cdf_top_p");
-        
         Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, flagPerShotCPUE_id);
+        
+        Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, cpue_cdf_poor_r_id);
+        Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, cpue_cdf_poor_p_id);
+        Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, cpue_cdf_top_r_id);
+        Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, cpue_cdf_top_p_id);
+
+        
 
     }
 

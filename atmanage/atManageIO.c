@@ -190,7 +190,7 @@ FILE * initCPUEGenFile(MSEBoxModel *bm) {
 		quit("initCPUEGenFile: Can't open %s\n", fname);
     
 	/** Column definitions **/
-	fprintf(fid, "Time Species ShotID Box Fishery Catch Discards Effort Depth FinalPropAlloc\n");
+	fprintf(fid, "Time Species EffecClass Box Fishery Catch Discards Effort Depth FinalPropAlloc\n");
     
 	/* Return file pointer */
 	return (fid);
@@ -219,7 +219,7 @@ void Write_CPUEreport(MSEBoxModel *bm, int nf, FILE *llogfp, double *tot_alloced
         else {
             for(ns=0; ns < nshot; ns++) {
                 fprintf(cpuefp,"%e %s %d %d %s %e %e %e %e %e\n",
-                    bm->dayt, FunctGroupArray[sp].groupCode, ns, (int)(bm->ShotData[ns][sp][tloc_id]), FisheryArray[nf].fisheryCode,
+                    bm->dayt, FunctGroupArray[sp].groupCode, (int)(bm->ShotData[ns][sp][guru_id]), (int)(bm->ShotData[ns][sp][tloc_id]), FisheryArray[nf].fisheryCode,
                     bm->ShotData[ns][sp][tcatch_id], bm->ShotData[ns][sp][tdiscard_id],
                     bm->ShotData[ns][sp][teffort_id], bm->ShotData[ns][sp][wdepth_id],
                     tot_alloced[sp]);

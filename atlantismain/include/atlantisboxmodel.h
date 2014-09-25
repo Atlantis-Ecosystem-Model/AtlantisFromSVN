@@ -1528,6 +1528,10 @@ typedef enum {
 	BrefD_id,
 	Blim_id,
 	primary_fishery_id, /* Main fishery targeting a group - for use in assessment code */
+	cpue_cdf_poor_r_id, /** number of events for negative binomial cdf for poorer skippers */
+    cpue_cdf_poor_p_id, /** probabilty of an event for negative binomial cdf for poorer skippers */
+    cpue_cdf_top_r_id,  /** number of events for negative binomial cdf for "gun" skippers */
+    cpue_cdf_top_p_id,  /** probabilty of an event for negative binomial cdf for "gun" skippers */
 	flux_thresh_id,
 	flux_damp_id,
 	num_migrate_id,
@@ -1780,7 +1784,8 @@ typedef enum {
 #define teffort_id 2
 #define wdepth_id 3
 #define tloc_id 4
-#define K_num_shot_data_entries 5
+#define guru_id 5
+#define K_num_shot_data_entries 6
 
 // negative binomial here for now but could also have normal, gamma, poisson etc
 
@@ -4004,10 +4009,6 @@ typedef struct {
     double size_catchbin;   /**< Size of catch bins used to create catch distribution (e.g. 50kg) */
     double min_effort_coefft;  /**< Coefficient in linear relationship between atch taken and effort spent to obtain it */
     double min_effort_const;  /**< Constant in linear relationship between atch taken and effort spent to obtain it */
-    int cpue_cdf_poor_r;   /** number of events for negative binomial cdf for poorer skippers */
-    double cpue_cdf_poor_p;   /** probabilty of an event for negative binomial cdf for poorer skippers */
-    int cpue_cdf_top_r;   /** number of events for negative binomial cdf for "gun" skippers */
-    double cpue_cdf_top_p;   /** probabilty of an event for negative binomial cdf for "gun" skippers */
     
     int K_max_num_boats;    /**< Absolute maximum number of boats in any one fishery based on current parameterisation */
     int *box_done;          /**< Tracker to see if box already covered in identifying locations for shots */

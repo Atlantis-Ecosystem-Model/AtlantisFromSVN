@@ -962,6 +962,10 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case age_structured_prey_id:
 				case flagfish_id:
 				case access_thru_wc_id:
+                case cpue_cdf_poor_r_id:
+                case cpue_cdf_poor_p_id:
+                case cpue_cdf_top_r_id:
+                case cpue_cdf_top_p_id:
 				case tier_id:
 				case regionalSP_id:
 				case basketSP_id:

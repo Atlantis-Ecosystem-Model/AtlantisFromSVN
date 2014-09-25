@@ -479,6 +479,10 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[coType_id], "%s", "coType_");
 	sprintf(paramStrings[tac_resetperiod_id], "%s", "tac_resetperiod");
 	sprintf(paramStrings[aquacult_age_harvest_id], "%s", "_age_harvest");
+    sprintf(paramStrings[cpue_cdf_poor_r_id], "%s", "cpue_cdf_poor_r_");
+    sprintf(paramStrings[cpue_cdf_poor_p_id], "%s", "cpue_cdf_poor_p_");
+    sprintf(paramStrings[cpue_cdf_top_r_id], "%s", "cpue_cdf_top_r_");
+    sprintf(paramStrings[cpue_cdf_top_p_id], "%s", "cpue_cdf_top_p_");
 
 	bm->SP_FISHERYprmsName = (char **) c_alloc2d(50, tot_sp_specif_fishing_prms);
 	sprintf(bm->SP_FISHERYprmsName[sel_id], "%s", "sel_");
@@ -522,7 +526,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(bm->SP_FISHERYprmsName[deemedvalue_id], "%s", "deemed");
     sprintf(bm->SP_FISHERYprmsName[assess_nf_id], "%s", "assess_nf_");
     sprintf(bm->SP_FISHERYprmsName[flagPerShotCPUE_id], "%s", "flagPerShotCPUE_");
-
+    
 	//#define catch_allowed 23				/* Catch currently allowed to take (quota - cumulative catch) */
 	//#define flagquota_id 24
 	//#define marketwgt_id 25			    /* Market weighting for amount of fish feed to each market */

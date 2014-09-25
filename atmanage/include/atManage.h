@@ -100,7 +100,7 @@ extern double **MPAoverfishedlist;         /* List of potential zoning (spatial 
 
 extern double ***LeverQueue;				/* MSY-based management queue */
 
-extern double **cpue_cdf;                  /* Cumulative distributions for the probabilty distribution associate
+extern double ***cpue_cdf;                  /* Cumulative distributions for the probabilty distribution associate
                                      with catch in CPUE generation - typically a negative binomial
                                      filled during set-up */
 extern double *tot_alloced;

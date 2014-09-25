@@ -342,7 +342,13 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "BasketSize", basket_size_id, "^basket_size", integer_check, 1.0, SP_FISHED },
 		{ "CompanionTACType", coType_id, "^coType_", integer_check, 1.0, SP_FISHED },
 		{ "TACResetPeriod", tac_resetperiod_id, "^tac_resetperiod", no_checking, 1.0, SP_FISHED },
-
+        
+        /** CPUE generation parameters **/
+		{ "CPUEcdfPR", cpue_cdf_poor_r_id, "^cpue_cdf_poor_r_", integer_check, 1.0, SP_FISHED },
+		{ "CPUEcdfPP", cpue_cdf_poor_p_id, "^cpue_cdf_poor_p_", no_checking, 1.0, SP_FISHED },
+		{ "CPUEcdfTR", cpue_cdf_top_r_id, "^cpue_cdf_top_r_", integer_check, 1.0, SP_FISHED },
+		{ "CPUEcdfTP", cpue_cdf_top_p_id, "^cpue_cdf_top_p_", no_checking, 1.0, SP_FISHED },
+        
 		/* Assessment parameters */
 		{ "SampleSize", samplesize_id, "samplesize", integer_check, 1.0, SP_VERTS },
 		{ "Allometic_Coefficient", allometic_li_a_id, "li_a", no_checking, 1.0, SP_VERTS },

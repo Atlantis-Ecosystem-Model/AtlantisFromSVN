@@ -2408,7 +2408,7 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                     Also find min and max number of potential shots per day possible given number of boats, fishable time and
                     minimum down time
                 */
-                Util_Init_3D_Double(bm->ShotData, max_poss_shots, bm->K_num_tot_sp, 5, 0.0);
+                Util_Init_3D_Double(bm->ShotData, max_poss_shots, bm->K_num_tot_sp, K_num_shot_data_entries, 0.0);
                 Util_Init_1D_Int(bm->box_done, bm->nbox, 0);
                 Util_Init_1D_Double(bm->alloced_effort, bm->nbox, 0.0);
                 Util_Init_3D_Double(bm->alloced_catch, bm->K_num_tot_sp, bm->nbox, bm->wcnz, 0.0);
@@ -2426,13 +2426,15 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                     min_shots += bm->SUBFLEET_ECONprms[nf][ns][nboat_id] * bm->SUBFLEET_ECONprms[nf][ns][down_time_id] * bm->SUBFLEET_ECONprms[nf][ns][FishableLength_id] ;  // So a minimum of one shot each for active vessels
                     max_shots += bm->SUBFLEET_ECONprms[nf][ns][nboat_id] * bm->SUBFLEET_ECONprms[nf][ns][down_time_id] * bm->SUBFLEET_ECONprms[nf][ns][FishableLength_id] * (hr_per_dt / (bm->SUBFLEET_ECONprms[nf][ns][ShotLength_id] + small_num));
                 }
-                if (min_shots > max_shots)
-                    max_shots = min_shots;
                 for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
                     bm->prop_hold[ns] /= (tot_hold + small_num);
                 }
-                            
+                
                 // Find number of shots to take
+                if (min_shots > max_shots)
+                    max_shots = min_shots;
+                step1 = drandom(0.0, min_shots);  // As getting to many shots so reset starting point a bit lower
+                min_shots = step1;
                 shotcount = ceil(max_shots - min_shots);
                 if(shotcount)
                     step1 = drandom(0.0, shotcount);
@@ -2548,7 +2550,7 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                         sum_prob = 0.0;
                         this_catchbin = 0;
                         for (nc = 0; nc < bm->K_num_catchbin; nc++){
-                            sum_prob = cpue_cdf[nc][this_gun];   // Could use a calculated negative binomal cdf, but reading it in from pre-generated set for now (as cpue_cdf is cumualtive then set sum_prob = not += )
+                            sum_prob = cpue_cdf[sp][nc][this_gun];   // Could use a calculated negative binomal cdf, but reading it in from pre-generated set for now (as cpue_cdf is cumualtive then set sum_prob = not += )
                             
                             //fprintf(llogfp,"gun %d step1: %e nc: %d cpue_cdf: %e sum_prob %e\n", this_gun, step1, nc, cpue_cdf[nc][this_gun], sum_prob);
                             
@@ -2609,6 +2611,7 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                         bm->ShotData[this_shot][sp][wdepth_id] = weighted_depth;
                         bm->ShotData[this_shot][sp][tdiscard_id] = final_shot_discards;
                         bm->ShotData[this_shot][sp][tcatch_id] = final_shot_catch;
+                        bm->ShotData[this_shot][sp][guru_id] = this_gun;
                         
                         //if(do_debug)
                         if(bm->newmonth)

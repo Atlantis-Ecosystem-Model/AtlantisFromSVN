@@ -1344,7 +1344,7 @@ void Manage_Free(MSEBoxModel *bm) {
 		free3d(LeverQueue);
     
     if(bm->flagStoreShotCPUE) {
-        free2d(cpue_cdf);
+        free3d(cpue_cdf);
         i_free1d(bm->box_done);
         i_free1d(bm->shot_loc);
         free1d(bm->alloced_effort);
@@ -1427,29 +1427,30 @@ void Calculate_Flag_Impose(MSEBoxModel *bm) {
  */
 void GenerateCPUEDistribution(MSEBoxModel *bm, FILE *llogfp) {
     
-    int i;
+    int i, sp;
     int cdf_case = bm->PerShotCDFtype;
     double step1, step2;
     
     // First generate the relevant arrays
-    cpue_cdf = Util_Alloc_Init_2D_Double(2, bm->K_num_catchbin, 0.0);
+    cpue_cdf = Util_Alloc_Init_3D_Double(2, bm->K_num_catchbin, bm->K_num_tot_sp, 0.0);
     
     // Now populate the cdf
-    for (i=0; i < bm->K_num_catchbin; i++) {
-        switch (cdf_case) {
-            case negbiom_type:
-                step1 = negbinomial_cdf_values(i, bm->cpue_cdf_poor_r, bm->cpue_cdf_poor_p);
-                step2 = negbinomial_cdf_values(i, bm->cpue_cdf_top_r, bm->cpue_cdf_top_p);
-                break;
-            default: quit("Other distributions are possible - refer to cdflib and instantiate\n");
-                break;
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        for (i=0; i < bm->K_num_catchbin; i++) {
+            switch (cdf_case) {
+                case negbiom_type:
+                    step1 = negbinomial_cdf_values(i, FunctGroupArray[sp].speciesParams[cpue_cdf_poor_r_id], FunctGroupArray[sp].speciesParams[cpue_cdf_poor_p_id]);
+                    step2 = negbinomial_cdf_values(i, FunctGroupArray[sp].speciesParams[cpue_cdf_top_r_id], FunctGroupArray[sp].speciesParams[cpue_cdf_poor_p_id]);
+                    break;
+                default: quit("Other distributions are possible - refer to cdflib and instantiate\n");
+                    break;
+            }
+        
+            cpue_cdf[sp][i][0] = step1;        // Case for "poor" skippers
+            cpue_cdf[sp][i][1] = step2;        // Case for "effective" skippers
+        
+            //fprintf(llogfp, "i: %d step1: %e, step2: %e\n", i, step1, step2);
         }
-        
-        cpue_cdf[i][0] = step1;        // Case for "poor" skippers
-        cpue_cdf[i][1] = step2;        // Case for "effective" skippers
-        
-        fprintf(llogfp, "i: %d step1: %e, step2: %e\n", i, step1, step2);
-        
         
     }
     
@@ -1487,7 +1488,7 @@ void CreateCPUEGenArrays(MSEBoxModel *bm, FILE *llogfp) {
     bm->alloced_discard = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_tot_sp, 0.0);
     bm->prop_depth = Util_Alloc_Init_1D_Double(bm->wcnz, 0.0);
     bm->prop_effort = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
-    bm->ShotData = Util_Alloc_Init_3D_Double(5, bm->K_num_tot_sp, max_poss_shots, 0.0);
+    bm->ShotData = Util_Alloc_Init_3D_Double(K_num_shot_data_entries, bm->K_num_tot_sp, max_poss_shots, 0.0);
     tot_alloced = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
 
     return;
