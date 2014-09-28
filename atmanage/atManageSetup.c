@@ -1443,7 +1443,7 @@ void GenerateCPUEDistribution(MSEBoxModel *bm, FILE *llogfp) {
                 cdf_sp = 1;
                 break;
             }
-        }        
+        }
         
         if (cdf_sp) {
             for (i=0; i < bm->K_num_catchbin; i++) {

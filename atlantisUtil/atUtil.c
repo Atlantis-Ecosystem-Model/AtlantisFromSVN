@@ -788,9 +788,9 @@ void Util_Calculate_StockID(MSEBoxModel *bm){
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		stock_type = (int) (FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
 		for(box = 0; box < bm->nbox; box++){
-			diff = bm->wcnz - bm->boxes[bm->current_box].nz;
+			diff = bm->wcnz - bm->boxes[box].nz;
 
-			for(layer = 0; layer < bm->boxes[box].nz; layer++){
+            for(layer = 0; layer < bm->boxes[box].nz; layer++){
 				relk = layer + diff;
 				switch (stock_type) {
 				case horiz_only:
