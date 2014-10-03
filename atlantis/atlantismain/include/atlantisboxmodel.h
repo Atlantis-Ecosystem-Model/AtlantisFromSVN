@@ -3152,6 +3152,8 @@ typedef struct {
 	double *hx; /* X-coordinates of boxes diffusing */
     int *hdone; /* Whether a box already handled in diffusion calculations */
 
+    int include_atmosphere;
+
     double atmospheric_NH;  /* Ambient atmospheric concentration of NH3 */
     double atmospheric_NO;  /* Ambient atmospheric concentration of NO3 */
 	double atmospheric_F;   /* Ambient atmospheric concentration of micronutrient - dust as source */
