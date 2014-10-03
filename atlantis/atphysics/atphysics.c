@@ -220,6 +220,9 @@ void initPhysics(MSEBoxModel *bm) {
 	/* Set decay routine */
 	decay = decay_exact;
 
+
+	readkeyprm_i(pfp, "include_atmosphere", &bm->include_atmosphere);
+
     /* SGet atmospheric concentrations */
 	readkeyprm_d(pfp, "atmospheric_NH", &bm->atmospheric_NH);
 	readkeyprm_d(pfp, "atmospheric_NO", &bm->atmospheric_NO);
