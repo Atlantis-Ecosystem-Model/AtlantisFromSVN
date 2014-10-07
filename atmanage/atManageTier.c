@@ -102,6 +102,8 @@ void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 		// As Atlantis is providing the historical period then don't need HistProj()
 		// Generate historical dataset (to HistYrMax) - calls GenData for each historical year
         
+        printf("Generating data\n");
+        
 		// generate the appropriate data
 		GenData(bm, species, year);
 
@@ -120,6 +122,8 @@ void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 		bm->RBCestimation.RBCspeciesParam[species][TAC_old_id] = TAC;
 		bm->RBCestimation.RBCspeciesParam[species][TACpost_id] = TAC;
 		bm->RBCestimation.RBCspeciesParam[species][TACest_id] = TAC;
+        
+        printf("Finished data collection\n");
 
 		// No actual assessment required so continue to the next species
 		return;
