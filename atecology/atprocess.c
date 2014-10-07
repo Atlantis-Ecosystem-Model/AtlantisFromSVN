@@ -984,7 +984,7 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 		cyst_transfer = 0.0;
 	}
 
-    /* Get Aquaculture fry additions - cirrecting from total biomass to mg/m3 */
+    /* Get Aquaculture fry additions - correcting from total biomass to mg/m3 */
     if (FunctGroupArray[guild].isCultured){
         aquacult_fry = FunctGroupArray[guild].speciesParams[aquacult_fry_id] * bm->recruit_hdistrib[0][bm->current_box][guild] * tonne_2_mg / (bm->boxes[bm->current_box].area * wcLayerThick);
     }

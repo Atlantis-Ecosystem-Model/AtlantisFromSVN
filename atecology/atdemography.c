@@ -1453,10 +1453,14 @@ void Find_Final_Recruit_Distribtuion(MSEBoxModel *bm, int species, double enviro
 							MIGRATION[species].RN[ngene][mid] = (oldRN * oldDEN + KWRR_sp *	EMBRYO[species].BulkRecruits[ngene] * enviro_scalar) / (EMBRYO[species].BulkRecruits[ngene] * enviro_scalar + oldDEN + small_num);
 						}
 
+                        
 						//fprintf(llogfp, "Time: %e, %s had %e recruits arrive in Migration array\n", bm->dayt, FunctGroupArray[species].groupCode, EMBRYO[species].BulkRecruits[ngene]);
 
-					} else
+					} else {
 						MIGRATION[species].recruit[ngene][mid] = 0;
+                        EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = EMBRYO[species].BulkRecruits[ngene] * enviro_scalar * vertdistrib * bm->recruit_hdistrib[ngene][bm->current_box][species];
+                        totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
+                    }
 				}
 				totrecruit[species][stock_id][ngene] = 0.0;
 			}

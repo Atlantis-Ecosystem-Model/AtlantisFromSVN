@@ -494,7 +494,7 @@ void Calculate_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild
 }
 
 /**
- *	\brief Bound rugosity between 1 (flat) and 3 (highly branched - like branching coral)
+ *	\brief Bound rugosity between 1 (flat) and n (usually 3-5; highly branched - like branching coral)
  *
  */
 void BoundRugosity(MSEBoxModel *bm, double *tracerArray) {
