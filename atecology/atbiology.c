@@ -1127,21 +1127,21 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 		/** Dynamic variable integration **/
 		switch (flagModel) {
 		case 1:
-			Integrate_Tracer_Variables(bm, flagModel, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, bm->ntracer, 0, tsz, dtsz, llogfp);
+			Integrate_Tracer_Variables(bm, WC, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, bm->ntracer, 0, tsz, dtsz, llogfp);
 			if(bm->track_atomic_ratio == TRUE){
 				Integrate_Ratio_Variables(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, tsz, dtsz, WC);
 			}
 			break;
 		case 2:
-			Integrate_Tracer_Variables(bm, flagModel,boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, tsz, dtsz, llogfp);
+			Integrate_Tracer_Variables(bm, SED,boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, tsz, dtsz, llogfp);
 			if(bm->track_atomic_ratio == TRUE){
 				Integrate_Ratio_Variables(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, tsz, dtsz, SED);
 			}
 			break;
 		case 3:
-			Integrate_Tracer_Variables(bm, flagModel, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, bm->ntracer, 0, tsz, dtsz, llogfp);
-			Integrate_Tracer_Variables(bm, flagModel, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, tsz, dtsz, llogfp);
-			Integrate_Tracer_Variables(bm, flagModel, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux, bm->nepi, 2 * bm->ntracer, tsz, dtsz, llogfp);
+			Integrate_Tracer_Variables(bm, WC, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, bm->ntracer, 0, tsz, dtsz, llogfp);
+			Integrate_Tracer_Variables(bm, SED, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, tsz, dtsz, llogfp);
+			Integrate_Tracer_Variables(bm, EPIFAUNA, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux, bm->nepi, 2 * bm->ntracer, tsz, dtsz, llogfp);
 
 			if(bm->track_atomic_ratio == TRUE){
 				Integrate_Ratio_Variables(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, tsz, dtsz, WC);
