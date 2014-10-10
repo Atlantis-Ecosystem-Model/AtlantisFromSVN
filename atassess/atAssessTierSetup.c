@@ -1231,11 +1231,13 @@ void SetUpRecDevs(MSEBoxModel *bm, int species, int yr1, int yr2)
  *
  ******************************************************************************************/
 void PreAllocate_Index_Setting(MSEBoxModel *bm) {
+    /* Now read-in from file
     int groupIndex;
     
     for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
         bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id] = (int) (FunctGroupArray[groupIndex].numStocks);
     }
+    */
     
 }
 

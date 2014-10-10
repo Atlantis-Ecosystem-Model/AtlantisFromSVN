@@ -2157,6 +2157,7 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case RecDevFlag_id:
 				case AutoCorRecDev_id:
                 case AssessStart_id:
+                case NumRegions_id:
 					speciesStr = varStr + strlen(RBCParamStrings[paramID]);
 					break;
 				default:

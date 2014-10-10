@@ -545,6 +545,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[MinCatch_id], "%s", "MinCatch_");
 	sprintf(RBCParamStrings[Tier4_Cmaxmult_id], "%s", "Tier4_Cmaxmult_");
     sprintf(RBCParamStrings[AssessStart_id], "%s", "AssessStart_");
+    sprintf(RBCParamStrings[NumRegions_id], "%s", "NumRegions_");
 
 	sprintf(RBCParamStrings[Maturity_Inflect_id], "%s", "Maturity_Inflect_");
 	sprintf(RBCParamStrings[Maturity_Slope_id], "%s", "Maturity_Slope_");

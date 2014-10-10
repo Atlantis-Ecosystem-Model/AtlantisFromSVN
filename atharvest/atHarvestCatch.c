@@ -110,6 +110,13 @@ int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug
 		/* Dynamic catch */
 		returnValue = Get_Dynamic_Catch(bm, sp, chrt, stage, nf, do_debug, depend_dis, li, vert_scale, Biom, gear_change_scale, boxkey_id, SPtoFC, llogfp);
 	}
+    
+    // Sanity checks
+    if (*SPtoFC < 0.0)
+        *SPtoFC = 0.0;
+    
+    if (returnValue < 0.0)
+        returnValue = 0.0;
 
 	return returnValue;
 }
@@ -165,12 +172,12 @@ double Get_Aquaculture_Harvest(MSEBoxModel *bm, int sp, int chrt, int stage, int
 	// Calculate final amount caught - corrected to per second (as will be multipled up when integrate)
 	SPtoFC = Biom * prop_harvest * (FCpressure / 86400.0);
 
-    /*
-     if(sp == bm->which_check)
+    /**/
+     //if(sp == bm->which_check)
         fprintf(llogfp,"Time: %e box%d-%d %s-%d has SPtoFC: %e Biom: %e prop_harvest: %e FCpressure: %e\n",
 			bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, chrt,
-			SPtoFC, Biom, prop_harvest, FCpressure);
-    */
+			SPtoFC, Biom, prop_harvest, FCpressure / 86400);
+    /**/
 
 	return SPtoFC;
 }

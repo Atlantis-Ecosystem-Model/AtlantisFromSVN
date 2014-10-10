@@ -925,6 +925,7 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
     
 	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, MaxAge_id);
 	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Nlen_id);
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, NumRegions_id);
     
 	/** tier specific rules */
 	// tier 3
