@@ -1823,6 +1823,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	//free2d(bm->agingMIG);
 	free1d(bm->totbiom);
 	free2d(bm->groupTotCatch);
+	free1d(bm->diagnosticBiom);
 	i_free1d(bm->regID);
 	free2d(bm->reg_prop);
 	free2d(bm->initreg_prop);

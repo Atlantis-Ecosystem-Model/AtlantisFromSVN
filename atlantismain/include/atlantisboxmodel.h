@@ -3684,6 +3684,8 @@ typedef struct {
 	double *totbiom; /* Total biomass for each group */
 	double **groupTotCatch; /* Biomass array for use in eat */
 
+	double *diagnosticBiom; /* Diagnostic biomass value for each group */
+
 	double **reg_prop; /* Biomass split between reporting regions for reporting of biomass output */
 	double **initreg_prop; /* Inital split of biomasses between reporting regions for biomass output */
 	double **lastreg_prop; /* Inital split of biomasses between reporting regions for biomass output */
