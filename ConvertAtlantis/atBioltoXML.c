@@ -1088,7 +1088,7 @@ void InitMortalityRateXML(MSEBoxModel *bm, xmlNodePtr parent) {
 }
 
 /**
- *	\brief Create the XML structure to hold the vertical distribution data.
+ *	\brief Static seabird and mammal induced mortality of each fish group, per quarter d-1
  */
 void InitImplicitMortalityRateXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
@@ -2769,7 +2769,7 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	}
 
 	if(bm->containsMCPYr){
-		groupAttribute = Parse_File(bm, fp, fileName, groupingNode, "FLAG_TIME_AGE", "^Time_Age_", "Day of year that the group ages.", "day", XML_TYPE_FLOAT,
+		groupAttribute = Parse_File(bm, fp, fileName, groupingNode, "FLAG_TIME_AGE", "^Time_Age_", "Day of year that the group ages.", "day", XML_TYPE_FLOATARRAY,
 				bm->K_num_max_cohort, TRUE, InitAGESTRUCTUREDBIOMASSSpeciesXML, Species_Last_XMLFunction);
 	}
 
