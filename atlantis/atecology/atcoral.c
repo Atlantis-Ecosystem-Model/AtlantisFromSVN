@@ -477,17 +477,44 @@ double Coral_Space_Competition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 	double compete_space = 0.0;
 	double facilitate_space = 0.0;
 	int sp;
-
+    int stage = Get_Cohort_Stage(bm, guild, cohort);
+    
 	/* Find macralgal competitors */
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if (FunctGroupArray[sp].isCover == TRUE) {
 			if(FunctGroupArray[sp].groupType == PHYTOBEN) {
 				compete_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[coral_compete_id]);
-			}
+                
+                //fprintf(llogfp, "Time: %e box%d-%d %s-%d compete_space %e as %s cover: %e coral_compete: %e\n",
+                //        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, compete_space, FunctGroupArray[sp].groupCode,
+                //        boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer], FunctGroupArray[sp].speciesParams[coral_compete_id]);
+                
+			} else if(bm->flag_competing_epiff && (bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID] <= 0.0)){
+                compete_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * fabs(bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID]));
+
+                //fprintf(llogfp, "Time: %e box%d-%d %s-%d compete_space %e as %s cover: %e splike: %e\n",
+                //        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, compete_space, FunctGroupArray[sp].groupCode, boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer], fabs(bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID]));
+                                  
+            }
+                
+            
 	/* Turf facilitation */
 			if(bm->containsTurf && (FunctGroupArray[sp].groupType == TURF)) {
 				facilitate_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[coral_compete_id]);
-			}
+                
+                //fprintf(llogfp, "Time: %e box%d-%d %s-%d facilitate_space %e as %s cover: %e coral_compete: %e\n",
+                //        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, facilitate_space, FunctGroupArray[sp].groupCode,
+                //        boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer], FunctGroupArray[sp].speciesParams[coral_compete_id]);
+
+			} else if(bm->flag_competing_epiff && (bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID] > 0.0)){
+                facilitate_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID]);
+                
+                //fprintf(llogfp, "Time: %e box%d-%d %s-%d facilitate_space %e as %s cover: %e splike: %e\n",
+                //        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, facilitate_space, FunctGroupArray[sp].groupCode,
+                //        boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer], bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID]);
+                
+            }
+
 		}
 	}
 
