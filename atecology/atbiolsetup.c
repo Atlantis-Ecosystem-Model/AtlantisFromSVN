@@ -837,6 +837,10 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	if(max_stock < bm->K_num_stocks_per_sp)
 		warn("K_num_stocks_per_sp value in your run.prm file is too large. Should be %d\n", max_stock);
 
+	if(max_stock > bm->K_num_stocks_per_sp)
+		quit("K_num_stocks_per_sp value in your run.prm file is too small. Should be %d\n", max_stock);
+
+
 	// Leave in - loggin data.
 	//	sp = FVB_id;
 	//	b = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
