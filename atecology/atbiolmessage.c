@@ -2200,8 +2200,10 @@ static FILE * Init_AgeBiom_File(MSEBoxModel *bm) {
 
 	/* Absolute values */
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-		for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-			fprintf(fid, " %s-%d", FunctGroupArray[sp].groupCode, cohort);
+		if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
+			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+				fprintf(fid, " %s-%d", FunctGroupArray[sp].groupCode, cohort);
+			}
 		}
 	}
 	fprintf(fid, "\n");
@@ -2225,9 +2227,10 @@ static void Write_AgeBiomass(FILE *fid, MSEBoxModel *bm) {
 
 	/* Write absolute values */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-			fprintf(fid, " %e", bm->totagepop[sp][cohort] * bm->X_CN * mg_2_tonne);
-
+		if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
+			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+				fprintf(fid, " %e", bm->totagepop[sp][cohort] * bm->X_CN * mg_2_tonne);
+			}
 		}
 	}
 
