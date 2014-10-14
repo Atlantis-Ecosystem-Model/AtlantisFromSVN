@@ -1332,9 +1332,9 @@ static char *Replace_String_Entry(char *valueStr, char *replaceStr, int size, in
 	char *varStr;
 	char seps[] = " ";
 	int i;
-	char tempStr[100];
+	char tempStr[256];
 	char dummyString[100] = "0.0";
-	char *returnString = (char *) malloc(sizeof(char) * size * 10);
+	char *returnString = (char *) malloc(sizeof(char) * size * 50);
 
 	/* Read in value until size is reached. */
 	for (i = 0; i < size; ++i) {
