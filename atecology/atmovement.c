@@ -2730,12 +2730,13 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
 	if ((species == bm->which_check) && (bm->dayt >= bm->checkstart) && (bm->debug == debug_move))
 		do_debug = 1;
 
-	stage = FunctGroupArray[species].cohort_stage[cohort];
+
 	if(cohort <= -1){
 		// Doing adults and juveniles in bulk
 		tracker_id = adult_id;
 	} else {
 		// Doing a specific cohort
+		stage = FunctGroupArray[species].cohort_stage[cohort];
 		tracker_id = stage;
 	}
 
