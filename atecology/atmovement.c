@@ -2478,11 +2478,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 									amt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 								}
 								/* Get vertical distribution - fo any non-mobile groups */
-
 								for (k = 0; k < bm->boxes[ij].nz; k++){
-
 									currentden[fgIndex][cohort][k][ij] = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area / (amt + small_num);
-
 								}
 
 
@@ -2725,7 +2722,6 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
 	double min_O2_sp = FunctGroupArray[species].speciesParams[min_O2_id];
 	int totaldeep, first_id, second_id, stage;
 	int age_mat = (int) (FunctGroupArray[species].speciesParams[age_mat_id]);
-
 	int do_debug = 0;
 	if ((species == bm->which_check) && (bm->dayt >= bm->checkstart) && (bm->debug == debug_move))
 		do_debug = 1;
