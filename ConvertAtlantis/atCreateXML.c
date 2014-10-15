@@ -911,11 +911,9 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case predcase_id:
 				case recover_start_id:
 				case Recruit_Period_id:
-				case K_num_biogen_habjuv_id:
 				case Kcov_juv_id:
 				case Bcov_juv_id:
 				case Acov_juv_id:
-				case K_num_biogen_habad_id:
 				case Kcov_ad_id:
 				case Bcov_ad_id:
 				case Acov_ad_id:

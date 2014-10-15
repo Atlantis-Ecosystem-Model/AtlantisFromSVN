@@ -1390,8 +1390,6 @@ static void Read_Habitat_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pare
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Kcov_ad_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Bcov_ad_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Acov_ad_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, K_num_biogen_habad_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, K_num_biogen_habjuv_id);
 	if(bm->flag_adv_habitat) {
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RugCover_scalar_id);
 	}
