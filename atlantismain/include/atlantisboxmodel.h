@@ -334,6 +334,12 @@
 #define MAX_LOG_FILE_SIZE 1.024e5
 #endif
 
+#ifdef SMALL_NETCDF_FILES
+#define MAX_NETCDF_FILE_SIZE  1.024e7
+#else
+#define MAX_NETCDF_FILE_SIZE  1.024e12
+#endif
+
 #define FEMALE 0
 #define MALE 1
 

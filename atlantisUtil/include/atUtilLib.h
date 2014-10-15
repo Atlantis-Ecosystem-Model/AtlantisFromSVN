@@ -154,3 +154,5 @@ int **Util_ReAlloc_2D_Int(int newdim1, int olddim1, int newdim2, int olddim2, in
 /* Utility functions */
 void Util_GenMnorm(double *vec, double *means, int *iseed, int np, double **tt, double *sg);
 double Util_xnorm(double mean, double sigg, int *iiseed);
+int Util_Check_NetCDF_Size(MSEBoxModel *bm, int fid, int *dump, char *fileName, int *index, int type);
+

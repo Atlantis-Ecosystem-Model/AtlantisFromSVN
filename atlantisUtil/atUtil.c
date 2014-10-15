@@ -1013,3 +1013,55 @@ void Util_GenMnorm(double *vec, double *means, int *iseed, int np, double **tt, 
 
 	return;
 }
+
+int Util_Check_NetCDF_Size(MSEBoxModel *bm, int fid, int *dump, char *fileName, int *index, int type){
+	struct stat buffer;
+	char fname[STRLEN];
+	char endname[] = ".nc";
+	char tempStr[STRLEN];
+	char *pdest;
+	int newFid;
+
+	if(fid < 0)
+		return -1;
+
+	if((*index) > 0){
+		strcpy(tempStr, fileName);
+		pdest = strstr(tempStr, endname);
+		*pdest = '\0';
+
+		sprintf(fname, "%s%s%d.nc", bm->destFolder, tempStr, *index);
+	}else{
+		sprintf(fname, "%s%s", bm->destFolder, fileName);
+	}
+
+
+	/* Might need to close the file and then open it after we have checked its size */
+	/* Check the size of the diff file. */
+	if(stat(fname, &buffer) < 0){
+		quit("Unable to get information about file %s\n", fileName);
+	}
+
+	if (buffer.st_size > MAX_NETCDF_FILE_SIZE) {
+		strcpy(tempStr, fileName);
+		pdest = strstr(tempStr, endname);
+		*pdest = '\0';
+
+		(*index)++;
+		sprintf(fname, "%s%d.nc", tempStr, *index);
+		ncclose(fid);
+
+		/* Create file anew */
+		if(type == -1){
+			newFid = createBMSummaryDataFile(bm->destFolder, fname, bm);
+		}else{
+			newFid = createBMDataFile(bm->destFolder, fname, bm, type);
+		}
+		*dump = 0;
+
+
+		return newFid;
+
+	}
+	return fid;
+}
