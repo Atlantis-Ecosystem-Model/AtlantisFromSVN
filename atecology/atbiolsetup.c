@@ -372,6 +372,7 @@
 #include "atecology.h"
 #include "atnamelist.h"
 #include <netcdf.h>
+#include <atExternalScalar.h>
 
 /**
  * Function prototypes for functions that are 'private' to this file.
@@ -1041,7 +1042,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			Vertebrate_Assess_Enviro(bm, sp, b, bm->coveramt, bm->boxes[b].botz, llogfp);
 		}
 	}
-    
+
+	/* Read in external biology forcing netcdf data */
+	Init_External_Scalars(bm);
 
 	return;
 }
@@ -2009,6 +2012,11 @@ void Ecology_Free(MSEBoxModel *bm) {
 
 	// Free EMBRYO data structure
 	Free_Embryo(bm);
+	
+	/* Free up the external scaling memory */
+	if (bm->use_external_scaling) {
+		Free_Scalar_Prop(bm, bm->externalBiologyInput);
+	}
 
 	// Free MIGRATION data structure
 	Free_Migration(bm);

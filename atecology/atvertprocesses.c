@@ -366,7 +366,6 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 	if (bm->flaghabdepend && habitat_dependent) {
 
 		/* Determine coastal habitat degradation effects */
-
 		for (kij = 0; kij < bm->K_num_bed_types; kij++) {
 			if (Box_degradedi[boxin] && (cdepth < -250) && bm->flagdegrade) {
 				BED_scale[kij] = Util_Get_Accumulative_Change_Scale(bm, BEDchange_max_num, BEDchange[kij]);
@@ -668,9 +667,10 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 
 	FSBDR = FunctGroupArray[guildcase].speciesParams[FSBDR_id];
 
-	mL = FunctGroupArray[guildcase].cohortSpeciesParams[stage][mL_id];
+	mL = Ecology_Get_Linear_Mortality(bm, guildcase, chrt, stage);
 	mQ = FunctGroupArray[guildcase].cohortSpeciesParams[stage][mQ_id];
 	mE = FunctGroupArray[guildcase].cohortSpeciesParams[stage][mE_id];
+
 	mStarve = FunctGroupArray[guildcase].speciesParams[mStarve_id];
 
 	/* Pressures due to fish and seabirds not represented explicitly in the model*/
@@ -922,6 +922,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	double dummy = MAXDOUBLE;
 	double overwinter_leave = 0.0;
 	double overwinter_return = 0.0;
+	double growth_scalar = Ecology_Get_Growth_Scalar(bm, guildcase, chrt);
 
 	*Growth = 0;
 	*GrazeLive = 0;
@@ -1062,15 +1063,14 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 	*GrazeLive = FunctGroupArray[guildcase].GrazeLive[chrt];
 
-
 	/* Handle grazing of aquaculture feed */
 	if(FunctGroupArray[guildcase].isCultured)
 		sp_GrazeFeed = spGRAZEinfo[AquacultFeedIndex][0][wc_id];
 	else
 		sp_GrazeFeed = 0.0;
 
-	sp_Growth = E1_sp * ((FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + sp_GrazeFeed) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
-			* SPgrazeDR;
+	sp_Growth = growth_scalar * (E1_sp * ((FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + sp_GrazeFeed) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
+			* SPgrazeDR);
 
 	/**
 
@@ -1174,6 +1174,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 }
 
 /**
+
  * Static Functions.
  *
  */

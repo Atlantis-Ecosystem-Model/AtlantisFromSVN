@@ -408,3 +408,7 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 		double DIN, double NH, double NO, double Si, double Fe, double P, double PRatio, double C, double CRatio,
 		double IRR, double mum, double E_sp, double mL_other, double SPmax, double FDL_SP, double area_hab, double *spUptakeNO,
 		double *spUptakeSi, double *spUptakeFe, double *spUptakeP,  double *spUptakeC, double *sphN);
+
+double Ecology_Get_Growth_Scalar(MSEBoxModel *bm, int sp, int cohort);
+double Ecology_Get_Recruitment_Scalar(MSEBoxModel *bm, int sp);
+

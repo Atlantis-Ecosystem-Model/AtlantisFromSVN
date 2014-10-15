@@ -37,10 +37,13 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	double scale_uptake = 1.0;
 	double trans = FunctGroupArray[sp_id].speciesParams[Ktrans_id];
 	double this_mum = 0;
-	double mE_sp = 1.0;
+	double mE_sp = 1.0, growth_scalar;
 
 	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
 	IRR = IRR * prop_daylight;
+
+	/* Get growth scalar */
+	growth_scalar = Ecology_Get_Growth_Scalar(bm, sp_id, cohort);
 
 	/* do some checks of the values we have got */
 
@@ -80,7 +83,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		hSPACE_sp = (1.0 - exp(-FunctGroupArray[sp_id].speciesParams[Ksub_id]  * ratio)); //changed (1.0-trans) deleted
 
 		// Growth
-		FunctGroupArray[sp_id].growth[cohort] = this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp*(1.0-trans); // changed (1-trans) added
+		FunctGroupArray[sp_id].growth[cohort] = growth_scalar * (this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp*(1.0-trans)); // changed (1-trans) added
 
 		if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 			fprintf(bm->logFile, "Grow_Macrophytes, %s:%d, this_biom  = %.20e, this_mum =%.20e, hI_sp = %.20e, hN_sp = %.20e, hSPACE_sp = %.20e, trans = %.20e\n",
@@ -116,7 +119,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		hSPACE_sp = 1.0 - exp(-FunctGroupArray[sp_id].speciesParams[KsubEpi_id] * ratio);
 
 		// Growth
-		FunctGroupArray[sp_id].growth[cohort] = this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp;
+		FunctGroupArray[sp_id].growth[cohort] = growth_scalar * (this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp);
 
 		break;
 	case below_ground_biomass_id:  /** Below ground biomass - i.e. Roots **/
@@ -132,8 +135,8 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 			hSPACE_sp = (fabs(1.0 - sp_biom_sed / FunctGroupArray[sp_id].speciesParams[max_id])); //changed trans deleted
 		}
 		/* Growth in the roots is related to growth of leaves - no max growth rate for roots */
-		FunctGroupArray[sp_id].growth[cohort] = this_biom * FunctGroupArray[sp_id].growth[main_biomass_id] * hI_sp * hN_sp * hSPACE_sp*trans/(1-trans);
-//changed trans added and also divided by (1-trans) because FunctGroupArray[sp_id].processProps[main_biomass_id].growth has this *(1-trans) component that we want to get rid of to calculate the root growth
+		FunctGroupArray[sp_id].growth[cohort] = growth_scalar * (this_biom * FunctGroupArray[sp_id].growth[main_biomass_id] * hI_sp * hN_sp * hSPACE_sp*trans/(1-trans));
+		//changed trans added and also divided by (1-trans) because FunctGroupArray[sp_id].processProps[main_biomass_id].growth has this *(1-trans) component that we want to get rid of to calculate the root growth
 		break;
 
 	}

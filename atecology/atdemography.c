@@ -1382,9 +1382,19 @@ void Find_Final_Recruit_Distribtuion(MSEBoxModel *bm, int species, double enviro
 	double KWSR_sp = FunctGroupArray[species].speciesParams[KWSR_id];
 	double KWRR_sp = FunctGroupArray[species].speciesParams[KWRR_id];
 	double oldDEN, oldSN, oldRN;
+	double recruitment_scalar;
 
 	double hab_scalar = Get_Habitat_Mediated_Recruit_Scalar(bm, species, llogfp);
 	enviro_scalar *= hab_scalar;
+
+	/* Recruitment scaling due to external files - added for Cam for the GOC model */
+	recruitment_scalar = Ecology_Get_Recruitment_Scalar(bm, species);
+	if (bm->debug == debug_external_scaling && (bm->which_check == species)) {
+		fprintf(bm->logFile, "Time: %e, External recruitment scaling of group %s in box %d:%d. Scaling - %e. Spawning numbers before scaling = %e, after = %e\n",
+				bm->dayt, FunctGroupArray[species].groupCode, bm->current_box, bm->current_layer, recruitment_scalar, enviro_scalar, enviro_scalar * recruitment_scalar );
+	}
+	enviro_scalar *= recruitment_scalar;
+
 
 	for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
 
@@ -3408,6 +3418,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 	int cohort, qid, i;
 	int overall_checkday = (int) (floor(bm->dayt));
 	int basecohort;
+	double recruitment_scalar;
 
 	/* Local biomass values */
 	CHLa = localWCTracers[Chl_a_i];
@@ -3573,6 +3584,16 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 						vertdistrib = Get_Vertical_Recruit_Position(species, wclayer, maxdeep, totaldeep);
 					}
 					spawned_biomass *= vertdistrib;
+
+					/* Recruitment scaling due to external files - added for Cam for the GOC model */
+					recruitment_scalar = Ecology_Get_Recruitment_Scalar(bm, species);
+					if (bm->debug == debug_external_scaling && (bm->which_check == species)) {
+						fprintf(bm->logFile, "Time: %e, External recruitment scaling of group %s in box %d:%d. Scaling - %e. Spawning numbers before scaling = %e, after = %e\n",
+								bm->dayt, FunctGroupArray[species].groupCode, bm->current_box, bm->current_layer, recruitment_scalar, spawned_biomass, spawned_biomass * recruitment_scalar );
+					}
+					spawned_biomass *= recruitment_scalar;
+
+
 
 					//if(do_debug)
 					if (do_debug && (bm->which_check == species))

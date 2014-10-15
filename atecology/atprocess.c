@@ -922,8 +922,8 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 		double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR,
 		double DLsed, double DRsed, double ***spGRAZEinfo) {
 	int chrtstage = FunctGroupArray[guild].cohort_stage[cohort];
-	double SPmort, SPmortNH, SPgrazePB, SPgrazeBB, SPgrazeDR, SPgrazeDL, SPprodnDET;
-	double mL_SP = FunctGroupArray[guild].cohortSpeciesParams[chrtstage][mL_id] + mL_other;
+	double SPmort, SPmortNH, SPgrazePB, SPgrazeBB, SPgrazeDR, SPgrazeDL, SPprodnDET, growth_scalar;
+	double mL_SP = Ecology_Get_Linear_Mortality(bm, guild, cohort, chrtstage) + mL_other;
 	double mQ_SP = FunctGroupArray[guild].cohortSpeciesParams[chrtstage][mQ_id];
 	double mE_SP = FunctGroupArray[guild].cohortSpeciesParams[chrtstage][mE_id];
 	double FDM_SP = FunctGroupArray[guild].speciesParams[FDMort_id];
@@ -935,7 +935,6 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	double dummy = MAXDOUBLE;
 	double sp_GrazeFeed = 0.0;
     double aquacult_fry = 0.0;
-
 	char code[100];
 	int habitat;
 
@@ -1016,9 +1015,12 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	spGRAZEinfo[pelagicBactIndex][0][WC] = SPgrazePB;
 	spGRAZEinfo[SedBactIndex][0][SED] = SPgrazeBB;
 
+	/* Apply any scalars to growth at this stage now */
+	growth_scalar = Ecology_Get_Growth_Scalar(bm, guild, cohort);
+
 	/* Growth */
 	FunctGroupArray[guild].grazing[cohort] = FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL + sp_GrazeFeed;
-	FunctGroupArray[guild].growth[cohort] = E_SP * (FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth + aquacult_fry;
+	FunctGroupArray[guild].growth[cohort] = growth_scalar * (E_SP * (FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth + aquacult_fry);
 
 
 	/**
@@ -1128,12 +1130,14 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 		double *spUptakeSi, double *spUptakeFe, double *spUptakeP,  double *spUptakeC, double *sphN) {
 
 	double hN_sp, hI_sp, sp_grow, scale_uptake, uptakeNH, uptakeNO, uptakeSi, uptakeFe, uptakeP = 0, uptakeC = 0;
-	double mL_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mL_id] + mL_other;
+	double mL_sp = Ecology_Get_Linear_Mortality(bm, sp_id, 0, 0) + mL_other;
 	double mE_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mE_id];
 	double cyst_transfer = 0.0;
 	double prop_daylight;
 	double pH_lim;
 	//double k_pH;
+	double growth_scalar;
+
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(
@@ -1173,6 +1177,10 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 		sp_grow = sp_biom * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * pH_lim
 				* min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num))));
 	}
+
+	/* Apply any scalars to growth at this stage now */
+	growth_scalar = Ecology_Get_Growth_Scalar(bm, sp_id, 0);
+	sp_grow = sp_grow * growth_scalar;
 
 	/* Check for encystment
 	 *
@@ -1559,8 +1567,7 @@ double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp) 
 	}
 	return (hO);
 }
-
-/**
+/*
  *	\brief Biophysical activity in the sediment
  *
  */
