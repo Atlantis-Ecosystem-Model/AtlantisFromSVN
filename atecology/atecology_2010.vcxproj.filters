@@ -87,12 +87,18 @@
     <ClCompile Include="additionalTracer.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+<<<<<<< .working
     <ClCompile Include="atcoral.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="atImposeRecruit.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+=======
+    <ClCompile Include="atExternalScalar.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+>>>>>>> .merge-right.r4053
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\atbiology.h">
@@ -111,6 +117,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\atAdditionalTracer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\atExternalScalar.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

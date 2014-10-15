@@ -212,6 +212,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\atExternalScalar.c"
+				>
+			</File>
+			<File
 				RelativePath=".\atfluxbreakdown.c"
 				>
 			</File>
@@ -279,6 +283,10 @@
 			</File>
 			<File
 				RelativePath=".\include\atecologyModule.h"
+				>
+			</File>
+			<File
+				RelativePath=".\include\atExternalScalar.h"
 				>
 			</File>
 			<File
