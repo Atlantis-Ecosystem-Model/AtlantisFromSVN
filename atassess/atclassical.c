@@ -1386,7 +1386,7 @@ void Calc_Percentile(double *EstToSort, double *SortedResults, int *SortRank, in
 /**
  * \brief Pseudo assessent for use when not using full assessment survey code, but still want harvest rules in dynamic effort model
  */
-void Assess_Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp) {
+void Assess_Pseudo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp) {
 	int na, nc, nyr, not_done, nf, ij, ny, reset_yes, nreset1, nreset2, do_debug, nid, counter;
 	double tempF, spawn_biom2, weight, V, M, num_rec2, calcZ, calcF, spawn_biom1, num_rec1, calcB2, Fcurr, BrefA, reldiff, ratiodiff, diff, natDead_N, sp_SN,
 			sp_RN, calcB1, currentcatch, currenteffort, this_CPUE, current_slope, start_N, calcM, tbiom1, catch_N, temp,

@@ -238,9 +238,9 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* If doing pseudo assessments go do them now */
 	do_assess = 1;
-	if (bm->pseudo_assess || bm->useRBCTiers) {
+	if (bm->pseudo_assess || bm->useRBCTiers || bm->do_TACassessing) {
 		do_assess = 1;
-	} else if (!bm->do_assessing) {
+	} else if (!bm->do_TACassessing) {  // used to be "else if (!bm->do_assessing)" but can have the case where want science collection but not TAC setting
 		do_assess = 0;
 	}
 
@@ -593,7 +593,7 @@ void AMS_Tiered_Assessment(MSEBoxModel *bm, int sp, FILE *llogfp) {
 		 */
 		if (bm->pseudo_assess) {
 			if (FunctGroupArray[sp].isVertebrate == TRUE)
-				Assess_Psuedo_Estimate_Prm(bm, sp, llogfp);
+				Assess_Pseudo_Estimate_Prm(bm, sp, llogfp);
 			else
 				return;
 		}

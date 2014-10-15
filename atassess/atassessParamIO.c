@@ -482,6 +482,7 @@ void readAssessmentParamsXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 	Util_XML_Read_Species_Param(bm, fileName, groupingNode, assess_flag_id);
 
 	/* Now check these values and change if required */
+	bm->do_TACassessing = 0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 
@@ -499,6 +500,8 @@ void readAssessmentParamsXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 
 			case AGE_STRUCTURED:
 				/* Do nothing */
+				if (FunctGroupArray[sp].speciesParams[assess_flag_id] > 0)
+					bm->do_TACassessing = 1;
 				break;
 
 			}

@@ -93,7 +93,7 @@ double Assess_Get_Biomass_Sampled_Value(MSEBoxModel *bm, int sample, int b);
 
 /* Assessment model routines */
 void Assess_Resources(MSEBoxModel *bm, FILE *llogfp);
-void Assess_Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp);
+void Assess_Pseudo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp);
 
 /** Annual routines */
 void Assess_Annual_Schedule(MSEBoxModel *bm, FILE *llogfp);
