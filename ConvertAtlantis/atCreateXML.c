@@ -1169,6 +1169,17 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				//printf("speciesStr = %s\n", speciesStr);
 				/* Get the groupCode */
 				guild = Util_Get_FG_Index(bm, speciesStr);
+
+				if(paramID == flux_thresh_id){
+					if(FunctGroupArray[guild].groupType != SED_BACT)
+						continue;
+				}
+
+				if(paramID == thresh_id){
+					if(FunctGroupArray[guild].groupType == SED_BACT)
+						continue;
+				}
+
 				//printf("guild = %d\n", guild);
 				if (guild != -1) {
 

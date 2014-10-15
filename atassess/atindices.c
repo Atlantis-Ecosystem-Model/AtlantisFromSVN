@@ -975,61 +975,62 @@ void Calc_Reprod_Success(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 	double step1, step2, step3, newnums, scalarsum;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if(FunctGroupArray[sp].groupType == BIRD || FunctGroupArray[sp].groupType == MAMMAL){
-			/* Get young of year values */
-			if (!firstdata) {
-				step1 = oldbaby[sp][z][id];
-			} else {
-				if(FunctGroupArray[sp].groupType == BIRD){
-					step1 = stockinfo[sstocknums_id][sp][z][id] * individVERTinfo[istocknums_id][0][sp][z][id];
-					if (step1 == 0.0)
-						step1 = minpool;
+		if(FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
+			if(FunctGroupArray[sp].groupType == BIRD || FunctGroupArray[sp].groupType == MAMMAL){
+				/* Get young of year values */
+				if (!firstdata) {
+					step1 = oldbaby[sp][z][id];
 				} else {
-					step1 = 0.0;
-					/* Note: Using year classes so use agemat * age classsize */
-					matage = (int) floor(ROUNDGUARD + (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].ageClassSize));
-					if (matage > bm->K_max_agekey)
-						matage = bm->K_max_agekey;
-					for (jj = 0; jj < matage; jj++) {
-						scalarsum = 0;
-						for (k = 0; k < bm->K_num_size; k++) {
-							newnums = stockinfo[sstocknums_id][sp][z][id] * individVERTinfo[istocknums_id][k][sp][z][id] * agelengthkey[k][jj][sp][z][id];
-							scalarsum += individVERTinfo[istocknums_id][k][sp][z][id] * agelengthkey[k][jj][sp][z][id];
-							step1 += newnums;
+					if(FunctGroupArray[sp].groupType == BIRD){
+						step1 = stockinfo[sstocknums_id][sp][z][id] * individVERTinfo[istocknums_id][0][sp][z][id];
+						if (step1 == 0.0)
+							step1 = minpool;
+					} else {
+						step1 = 0.0;
+						/* Note: Using year classes so use agemat * age classsize */
+						matage = (int) floor(ROUNDGUARD + (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].ageClassSize));
+						if (matage > bm->K_max_agekey)
+							matage = bm->K_max_agekey;
+						for (jj = 0; jj < matage; jj++) {
+							scalarsum = 0;
+							for (k = 0; k < bm->K_num_size; k++) {
+								newnums = stockinfo[sstocknums_id][sp][z][id] * individVERTinfo[istocknums_id][k][sp][z][id] * agelengthkey[k][jj][sp][z][id];
+								scalarsum += individVERTinfo[istocknums_id][k][sp][z][id] * agelengthkey[k][jj][sp][z][id];
+								step1 += newnums;
+							}
 						}
+						if (step1 == 0.0)
+							step1 = minpool;
 					}
-					if (step1 == 0.0)
-						step1 = minpool;
 				}
+				/* Determine older groups (e.g. fledglings) */
+				if(FunctGroupArray[sp].groupType == BIRD){
+					step2 = stockinfo[sstocknums_id][sp][z][id] * individVERTinfo[istocknums_id][1][sp][z][id];
+					step3 = step2;
+				} else {
+					step2 = 0.0;
+					chrt = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].ageClassSize - 1);
+					if (chrt > bm->K_max_agekey)
+						chrt = bm->K_max_agekey;
+					for (k = 0; k < bm->K_num_size; k++) {
+						newnums = stockinfo[sstocknums_id][sp][z][id] * individVERTinfo[istocknums_id][k][sp][z][id] * agelengthkey[k][chrt][sp][z][id];
+						step2 += newnums;
+					}
+
+					step3 = 0.0;
+					chrt = 2;
+					for (k = 0; k < bm->K_num_size; k++) {
+						newnums = stockinfo[sstocknums_id][sp][z][id] * individVERTinfo[istocknums_id][k][sp][z][id] * agelengthkey[k][chrt][sp][z][id];
+						step3 += newnums;
+					}
+				}
+
+				fledge[sp][z] = step2 / (step1 + TINY);
+				fledge[sp + bm->K_num_tot_sp][z] = step3 / (step1 + TINY);
+				globalfledge[0][sp] += step1;
+				globalfledge[1][sp] += step2;
+				globalfledge[2][sp] += step3;
 			}
-			/* Determine older groups (e.g. fledglings) */
-			if(FunctGroupArray[sp].groupType == BIRD){
-				step2 = stockinfo[sstocknums_id][sp][z][id] * individVERTinfo[istocknums_id][1][sp][z][id];
-				step3 = step2;
-			} else {
-				step2 = 0.0;
-				chrt = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].ageClassSize - 1);
-				if (chrt > bm->K_max_agekey)
-					chrt = bm->K_max_agekey;
-				for (k = 0; k < bm->K_num_size; k++) {
-					newnums = stockinfo[sstocknums_id][sp][z][id] * individVERTinfo[istocknums_id][k][sp][z][id] * agelengthkey[k][chrt][sp][z][id];
-					step2 += newnums;
-				}
-
-				step3 = 0.0;
-				chrt = 2;
-				for (k = 0; k < bm->K_num_size; k++) {
-					newnums = stockinfo[sstocknums_id][sp][z][id] * individVERTinfo[istocknums_id][k][sp][z][id] * agelengthkey[k][chrt][sp][z][id];
-					step3 += newnums;
-				}
-			}
-
-			fledge[sp][z] = step2 / (step1 + TINY);
-			fledge[sp + bm->K_num_tot_sp][z] = step3 / (step1 + TINY);
-			globalfledge[0][sp] += step1;
-			globalfledge[1][sp] += step2;
-			globalfledge[2][sp] += step3;
-
 		}
 	}
 
