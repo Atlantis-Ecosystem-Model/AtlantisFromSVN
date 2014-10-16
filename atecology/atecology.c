@@ -2980,7 +2980,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 							quit("ERROR: Num dead is infinite\n");
 						}
 
-						/**
+						/**/
 						 //if(bm->newmonth && (bm->which_check == guild)){
 						if((bm->which_check == guild) && (bm->dayt > bm->checkstart)){
 							fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %Le dead: %.20e eaten: %Le SNgrow: %.20e RNgrow: %.20e\n",
@@ -2989,7 +2989,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 									FunctGroupArray[guild].dead[cohort], FunctGroupArray[guild].preyEaten[cohort][wc_id],
 									FunctGroupArray[guild].grow[cohort][SN_id], FunctGroupArray[guild].grow[cohort][RN_id]);
 						 }
-						**/
+						/**/
 					}
 				}
 			}
@@ -3041,7 +3041,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 							quit("ERROR: Number dead is infinite.\n");
 						}
 
-						/**
+						/**/
 						if(guild == bm->which_check){
                         //if((guild == bm->which_check) && (bm->current_box == bm->checkbox)){
 						//if((bm->which_check == guild) && (bm->dayt > bm->checkstart)){
@@ -3053,7 +3053,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 									FunctGroupArray[guild].grow[cohort][SN_id], FunctGroupArray[guild].grow[cohort][RN_id]);
                             fflush(llogfp);
 						 }
-						**/
+						/**/
 
 
 	//					fprintf(bm->logFile, "%s:%d - SN: %e, RN: %e, NUMS: %e\n",
