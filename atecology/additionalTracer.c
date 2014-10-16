@@ -26,6 +26,17 @@ void Ecology_Initialise_Atomic_Info(MSEBoxModel *bm){
 	bm->atomicRatioInfo = (AtomicRatioStructure *)malloc(sizeof(AtomicRatioStructure));
 
 	bm->atomicRatioInfo->atomicName = (char **) c_alloc2d(25, num_atomic_id);
+	bm->atomicRatioInfo->C_decomp = 0;
+	bm->atomicRatioInfo->C_trans = 0;
+	bm->atomicRatioInfo->C_respiration = 0;
+	bm->atomicRatioInfo->RTOP = 0;
+	bm->atomicRatioInfo->PCM_respiration = 0;
+	bm->atomicRatioInfo->TOP_respiration = 0;
+	bm->atomicRatioInfo->PCM_excretion = 0;
+	bm->atomicRatioInfo->TOP_excretion = 0;
+	bm->atomicRatioInfo->P_trans = 0;
+	bm->atomicRatioInfo->TOP_death = 0;
+	bm->atomicRatioInfo->K_Lc = 0;
 
 	sprintf(bm->atomicRatioInfo->atomicName[p_id], "Phosphorus");
 	sprintf(bm->atomicRatioInfo->atomicName[c_id], "Carbon");
@@ -466,7 +477,7 @@ int Calculate_Carbon(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPE
 }
 
 /**
- * For each additional tracer we need to work out how the prey eaten will effect the C:N:P ratios of predators.
+ *  For each additional tracer we need to work out how the prey eaten will effect the C:N:P ratios of predators.
  *
  *	Returns the weighted ratio of P:N (or C:N - determined by additionTracerIndex value) based on the prey of a group.
  *
@@ -585,7 +596,6 @@ _inline void Update_Weighted_Ratios(MSEBoxModel *bm, BoxLayerValues *boxLayerInf
 				FunctGroupArray[pred].totalSumGlobal[globalHabitatType][predchrt][tracerIndex] += (eaten);
 			}
 
-
 			/* bit of debug clutter */
 			if ((bm->debug == debug_atomic)
 				&& (bm->dayt >= bm->checkstart)
@@ -597,11 +607,33 @@ _inline void Update_Weighted_Ratios(MSEBoxModel *bm, BoxLayerValues *boxLayerInf
 
 				runningRatio = FunctGroupArray[pred].weightedRatio[predchrt][tracerIndex]/ FunctGroupArray[pred].totalSum[predchrt][tracerIndex];
 
-				fprintf(bm->logFile,"it_count = %d, weightedRatio = %e, totalEaten = %e, runningRatio= %e\n",
+				fprintf(bm->logFile,"it_count = %d, weightedRatio = %e, totalEaten = %e, runningRatio= %e\n\n",
 						it_count, FunctGroupArray[pred].weightedRatio[predchrt][tracerIndex], FunctGroupArray[pred].totalSum[predchrt][tracerIndex], runningRatio);
 			}
 		}
 	}
+}
+
+/**
+ * 
+ * Get the old value for the give tracer.
+ * 
+ */
+
+static double Get_Old_Tracer_Value(MSEBoxModel *bm, int tracerIndex, HABITAT_TYPES habitat){
+
+	switch(habitat){
+	case WC:
+		return bm->boxes[bm->current_box].tr[bm->current_layer][tracerIndex];
+		break;
+	case SED:
+		return bm->boxes[bm->current_box].sm.tr[bm->current_layer][tracerIndex];
+		break;
+	case EPIFAUNA:
+		return bm->boxes[bm->current_box].epi[tracerIndex];
+		break;
+	}
+	return 0;
 }
 
 /**
@@ -631,7 +663,8 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 
 							/* Get the new ratio for this group */
 							oldRatio = tracerArray[FunctGroupArray[sp].addRatioTracers[0][tracerIndex]];
-							oldB = bm->boxes[bm->current_box].tr[bm->current_layer][FunctGroupArray[sp].totNTracers[0]];
+							oldB = Get_Old_Tracer_Value(bm, FunctGroupArray[sp].totNTracers[0], habitat);
+
 							elementValue = oldRatio * oldB;
 
 							B = tracerArray[FunctGroupArray[sp].totNTracers[0]];
@@ -640,7 +673,7 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 							elementflux = FunctGroupArray[sp].addRatioFluxes[0][tracerIndex] ;
 
 							/* Calculate the new ratio */
-							ratio = ( elementValue + (elementflux * dtsz)) / (B);
+							ratio = ( elementValue + (elementflux * dtsz)) / (B + small_num);
 
 							newValue = elementValue + (elementflux * dtsz);
 
@@ -665,6 +698,7 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 							Bflux = fluxArray[FunctGroupArray[sp].totNTracers[0]];
 
 							oldRatio = tracerArray[FunctGroupArray[sp].addRatioTracers[0][tracerIndex]];
+
 							BFluxPercent = (Bflux * dtsz)/B;
 							elementflux = FunctGroupArray[sp].addRatioFluxes[0][tracerIndex];
 
@@ -734,6 +768,11 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 									}
 
 									tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]] = ratio;
+
+									if (!(_finite(tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]]))){
+										fprintf(stderr, "group %d, cohort %d, ratio = %e\n", sp, cohort, tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]]);
+										abort();
+									}
 
 									if ((bm->debug == debug_atomic) && (bm->dayt >= bm->checkstart)
 											&& (bm->dayt < bm->checkstop)
