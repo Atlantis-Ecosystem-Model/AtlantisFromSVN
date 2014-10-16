@@ -2474,7 +2474,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 									amt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 
 									if (!(_finite(bm->boxes[ij].tr[k][pid] ))) {
-										fprintf(stderr, "Tracer %s in Box %d, layer %d is infinite\n",
+										fprintf(stderr, "Ecology_Invert_Migration - Tracer %s in Box %d, layer %d is infinite\n",
 												Varname[pid], ij, k);
 										abort();
 									}
