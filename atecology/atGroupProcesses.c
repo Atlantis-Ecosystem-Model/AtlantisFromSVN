@@ -92,6 +92,9 @@
  * \brief Update the detritus flux values.
  */
 static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int habitatType, int guild, int processGuild, int cohort) {
+
+	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
+
 	switch (habitatType) {
 
 	case WC:
@@ -100,30 +103,31 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int h
 		bm->calcTrackedMort[pelagicBactIndex][0][0][ongoing_id] += (GRAZEinfo[pelagicBactIndex][0][wc_id] * bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[guild].habitatCoeffs[WC] * bm->dt);
 
 		if(bm->track_atomic_ratio == TRUE && GRAZEinfo[pelagicBactIndex][0][wc_id] > 0){
-			Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, guild, cohort,  pelagicBactIndex, 0, GRAZEinfo[pelagicBactIndex][0][wc_id], wc_id);
+			Loose_Element(bm, boxLayerInfo, habitatType, pelagicBactIndex, 0, GRAZEinfo[pelagicBactIndex][0][wc_id], wc_id, isGlobal);
+
 		}
 
 		bm->calcMnumPerPred[pelagicBactIndex][guild][current_id] += (GRAZEinfo[pelagicBactIndex][0][wc_id] * bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[guild].habitatCoeffs[WC]);
 		bm->calcTrackedMort[pelagicBactIndex][0][0][ongoingM2_id] += (GRAZEinfo[pelagicBactIndex][0][wc_id] * bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[guild].habitatCoeffs[WC] * FunctGroupArray[pelagicBactIndex].speciesParams[Mdt_id]);
 		bm->calcTrackedPredMort[pelagicBactIndex][0][0][guild][ongoing_id] += (GRAZEinfo[pelagicBactIndex][0][wc_id] * bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[guild].habitatCoeffs[WC] * FunctGroupArray[pelagicBactIndex].speciesParams[Mdt_id]);
 
+		/* These will have been added to the ratios with the other groups */
 		boxLayerInfo->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[RefDetIndex][0][wc_id];
 		boxLayerInfo->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[LabDetIndex][0][wc_id];
 
 		boxLayerInfo->DetritusProd[wc_id][DRdet_id] += FunctGroupArray[guild].prodnDR[cohort];
 		boxLayerInfo->DetritusProd[wc_id][DLdet_id] += FunctGroupArray[guild].prodnDL[cohort] + FunctGroupArray[guild].lysis[cohort];
-		boxLayerInfo->NutsProd[wc_id][NH_id] += FunctGroupArray[guild].releaseNH[cohort];
             
         if(bm->dayt > bm->checkstart)
             fprintf(bm->logFile, "Time: %e box%d-%d %s wcDLprod: %Lf DLlost: %Lf graze %e prodnDet: %e lysis: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[wc_id][DLdet_id], boxLayerInfo->DetritusLost[wc_id][DLdet_id], GRAZEinfo[LabDetIndex][0][wc_id], FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].lysis[cohort]);
 
-		if(bm->track_atomic_ratio == TRUE){
-			Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], wc_id);
-			Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, LabDetIndex, 0, guild, cohort,
-					(FunctGroupArray[guild].prodnDL[cohort] + FunctGroupArray[guild].lysis[cohort]), wc_id);
 
-			Calculate_Element_Release(bm, boxLayerInfo, guild, FunctGroupArray[guild].releaseNH[cohort], habitatType, wc_id);
+		if(bm->track_atomic_ratio == TRUE){
+			Gain_Element(bm, boxLayerInfo, wc_id, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], habitatType, isGlobal);
+			Gain_Element(bm, boxLayerInfo, wc_id, LabDetIndex, 0, guild, cohort, (FunctGroupArray[guild].prodnDL[cohort] + FunctGroupArray[guild].lysis[cohort]), habitatType, isGlobal);
 		}
+
+		boxLayerInfo->NutsProd[wc_id][NH_id] += FunctGroupArray[guild].releaseNH[cohort];
 
 		if (FunctGroupArray[guild].diagTol == 2 && it_count == 1) {
 
@@ -147,8 +151,8 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int h
 
 		FunctGroupArray[SedBactIndex].preyEaten[0][sed_id] += GRAZEinfo[SedBactIndex][0][sed_id];
 
-		if(bm->track_atomic_ratio == TRUE && GRAZEinfo[SedBactIndex][0][sed_id]){
-			Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, guild, cohort, SedBactIndex, 0, GRAZEinfo[SedBactIndex][0][sed_id], sed_id);
+		if(bm->track_atomic_ratio == TRUE){
+			Loose_Element(bm, boxLayerInfo, habitatType, SedBactIndex, 0, GRAZEinfo[SedBactIndex][0][sed_id], sed_id, isGlobal);
 		}
 
 		bm->calcMnumPerPred[SedBactIndex][guild][current_id] += (GRAZEinfo[SedBactIndex][0][sed_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[guild].habitatCoeffs[SED]);
@@ -168,10 +172,8 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int h
 
 
 		if(bm->track_atomic_ratio == TRUE){
-			Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], sed_id);
-			Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDL[cohort], sed_id);
-
-			Calculate_Element_Release(bm, boxLayerInfo, guild, FunctGroupArray[guild].releaseNH[cohort], habitatType, sed_id);
+			Gain_Element(bm, boxLayerInfo, habitatType, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], sed_id, isGlobal);
+			Gain_Element(bm, boxLayerInfo, habitatType, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDL[cohort], sed_id, isGlobal);
 
 		}
 
@@ -206,10 +208,8 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int h
 		bm->calcTrackedPredMort[SedBactIndex][0][0][guild][ongoing_id] += (GRAZEinfo[SedBactIndex][0][sed_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[guild].habitatCoeffs[SED] * FunctGroupArray[SedBactIndex].speciesParams[Mdt_id]);
 
 		if(bm->track_atomic_ratio == TRUE){
-			if(GRAZEinfo[pelagicBactIndex][0][wc_id] > 0)
-				Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, guild, cohort,  pelagicBactIndex, 0, GRAZEinfo[pelagicBactIndex][0][wc_id], epi_id);
-			if(GRAZEinfo[SedBactIndex][0][sed_id] > 0)
-				Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, guild, cohort,  SedBactIndex, 0, GRAZEinfo[SedBactIndex][0][sed_id], epi_id);
+			Loose_Element(bm, boxLayerInfo, wc_id, pelagicBactIndex, 0, GRAZEinfo[pelagicBactIndex][0][wc_id], epi_id, isGlobal);
+			Loose_Element(bm, boxLayerInfo, sed_id, SedBactIndex, 0, GRAZEinfo[SedBactIndex][0][sed_id], epi_id, isGlobal);
 		}
 
 		boxLayerInfo->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[RefDetIndex][0][wc_id];
@@ -218,28 +218,25 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int h
 		boxLayerInfo->DetritusLost[sed_id][DRdet_id] += GRAZEinfo[RefDetIndex][0][sed_id];
 		boxLayerInfo->DetritusLost[sed_id][DLdet_id] += GRAZEinfo[LabDetIndex][0][sed_id];
             
+
+
 		if (FunctGroupArray[processGuild].groupType == SED_EP_OTHER || FunctGroupArray[processGuild].groupType == SED_EP_FF
 				|| FunctGroupArray[processGuild].groupType == MOB_EP_OTHER) {
 
 			boxLayerInfo->DetritusProd[sed_id][DLdet_id] += FunctGroupArray[guild].prodnDL[cohort];
 			boxLayerInfo->DetritusProd[sed_id][DRdet_id] += FunctGroupArray[guild].prodnDR[cohort];
 
+
 			if(bm->track_atomic_ratio == TRUE){
-				Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], epi_id);
-				Update_Weighted_Ratios(bm, boxLayerInfo, habitatType,  LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDL[cohort], epi_id);
+				Gain_Element(bm, boxLayerInfo, sed_id, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], epi_id, isGlobal);
+				Gain_Element(bm, boxLayerInfo, sed_id, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDL[cohort], epi_id, isGlobal);
 			}
 
 			if (FunctGroupArray[guild].diagTol == 2 && it_count == 1){
 				boxLayerInfo->NutsProd[sed_id][NH_id] += FunctGroupArray[guild].releaseNH[cohort];
-				if(bm->track_atomic_ratio == TRUE){
-					Calculate_Element_Release(bm, boxLayerInfo, guild, FunctGroupArray[guild].releaseNH[cohort], sed_id, epi_id);
-				}
 
 			}else{
 				boxLayerInfo->NutsProd[wc_id][NH_id] += FunctGroupArray[guild].releaseNH[cohort];
-				if(bm->track_atomic_ratio == TRUE){
-					Calculate_Element_Release(bm, boxLayerInfo, guild, FunctGroupArray[guild].releaseNH[cohort], wc_id, epi_id);
-				}
 			}
 
 		} else {
@@ -247,10 +244,10 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int h
 			boxLayerInfo->DetritusProd[wc_id][DRdet_id] += FunctGroupArray[guild].prodnDR[cohort];
 			boxLayerInfo->NutsProd[wc_id][NH_id] += FunctGroupArray[guild].releaseNH[cohort];
 
+
 			if(bm->track_atomic_ratio == TRUE){
-				Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], epi_id);
-				Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDL[cohort], epi_id);
-				Calculate_Element_Release(bm, boxLayerInfo, guild, FunctGroupArray[guild].releaseNH[cohort], wc_id, epi_id);
+				Gain_Element(bm, boxLayerInfo, wc_id, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], epi_id, isGlobal);
+				Gain_Element(bm, boxLayerInfo, wc_id, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDL[cohort], epi_id, isGlobal);
 			}
 		}
             
@@ -269,6 +266,8 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int h
 			boxLayerInfo->DetritusLostGlobal[epi_id][wc_id][DLdet_id] += GRAZEinfo[LabDetIndex][0][wc_id];
 			boxLayerInfo->DetritusLostGlobal[epi_id][sed_id][DRdet_id] += GRAZEinfo[RefDetIndex][0][sed_id];
 			boxLayerInfo->DetritusLostGlobal[epi_id][sed_id][DLdet_id] += GRAZEinfo[LabDetIndex][0][sed_id];
+
+
 			if (FunctGroupArray[processGuild].groupType == SED_EP_OTHER || FunctGroupArray[processGuild].groupType == SED_EP_FF
 					|| FunctGroupArray[processGuild].groupType == MOB_EP_OTHER) {
 				boxLayerInfo->DetritusProdGlobal[epi_id][sed_id][DLdet_id] += FunctGroupArray[guild].prodnDL[cohort];
@@ -395,233 +394,266 @@ void Update_Debug_Info(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int habita
 int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	double NH, NO, NHs, NOs, Si, Fe, IRR, initialBiomass, initialSedBiomass, initialEpiPhyteBiomass, mL_sp, mE_sp, area_hab;
 	double *tracerArray;
-	int lim_case = one_nut_lim;
+	int lim_case = one_nut_lim, flag_sp;
 	double uptakeNO, uptakeSi, uptakeFe, hN, uptakeP, uptakeC;
 	double P, PRatio, C, CRatio;
 	double mum = FunctGroupArray[guild].mum[0];
 	double FDL = 1.0;
-
-	tracerArray = getTracerArray(boxLayerInfo, habitatType);
-
-	NH = tracerArray[NH3_i];
-	NO = tracerArray[NO3_i];
-	IRR = tracerArray[Light_i];
-	Si = tracerArray[Si_i];
-	Fe = tracerArray[MicroNut_i];
-	P = C = PRatio = CRatio = 0.0;
-
-	if(bm->track_atomic_ratio == TRUE){
-		PRatio = tracerArray[FunctGroupArray[guild].addRatioTracers[0][p_id]];
-		CRatio = tracerArray[FunctGroupArray[guild].addRatioTracers[0][c_id]];
-		P = tracerArray[P_i];
-		C = tracerArray[C_i];
-	}
-
-	if (bm->flag_macro_model && FunctGroupArray[guild].groupType == SEAGRASS) {
-		initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[main_biomass_id]];
-		initialSedBiomass = tracerArray[FunctGroupArray[guild].totNTracers[below_ground_biomass_id]];
-		initialEpiPhyteBiomass = tracerArray[FunctGroupArray[guild].totNTracers[epiphyte_biomass_id]];
-	} else {
-		initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[main_biomass_id]];
-		initialSedBiomass = 0.0;
-		initialEpiPhyteBiomass = 0.0;
-	}
-	switch (habitatType) {
-	case WC:
-		if (((FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)) && FunctGroupArray[guild].isSiliconDependant)
-			lim_case = bm->flagnut;
-
-		if(FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
-			mum = mum * MB_wc;
-
-		Primary_Production(bm, llogfp, guild, bm->flagmicro, lim_case, 0, initialBiomass,
-				boxLayerInfo->DIN, NH, NO, Si, Fe, P, PRatio, C, CRatio, IRR, mum, 1.0, 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
+	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
 
-		/* Zero out the mortality value so we can use generic rate of change equations later */
-		FunctGroupArray[guild].mortality[0] = 0.0;
+	flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
+	if (flag_sp) {
 
-		boxLayerInfo->NutsLost[habitatType][NH_id] += FunctGroupArray[guild].uptakeNH[cohort];
-		boxLayerInfo->NutsLost[habitatType][NO_id] += uptakeNO;
-		boxLayerInfo->NutsLost[habitatType][Si_id] += uptakeSi;
-		boxLayerInfo->NutsLost[habitatType][Fe_id] += uptakeFe;
-		boxLayerInfo->NutsLost[habitatType][P_id] += uptakeP;
-		boxLayerInfo->NutsLost[habitatType][C_id] += uptakeC;
+		tracerArray = getTracerArray(boxLayerInfo, habitatType);
 
-		boxLayerInfo->DetritusProd[habitatType][DLdet_id] += FunctGroupArray[guild].lysis[cohort];
-		FunctGroupArray[guild].chl = initialBiomass;
+		NH = tracerArray[NH3_i];
+		NO = tracerArray[NO3_i];
+		IRR = tracerArray[Light_i];
+		Si = tracerArray[Si_i];
+		Fe = tracerArray[MicroNut_i];
+		P = C = PRatio = CRatio = 0.0;
 
-		/* Diagnostic information storage */
-		boxLayerInfo->DebugInfo[guild][habitatType][DiagnostNH_id] = -FunctGroupArray[guild].uptakeNH[cohort];
-		boxLayerInfo->DebugInfo[guild][habitatType][DiagnostDL_id] = FunctGroupArray[guild].lysis[cohort];
+		if(bm->track_atomic_ratio == TRUE){
+			PRatio = tracerArray[FunctGroupArray[guild].addRatioTracers[0][p_id]];
+			CRatio = tracerArray[FunctGroupArray[guild].addRatioTracers[0][c_id]];
+			P = tracerArray[P_i];
+			C = tracerArray[C_i];
+		}
 
-		break;
-	case SED:
+		if (bm->flag_macro_model && FunctGroupArray[guild].groupType == SEAGRASS) {
+			initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[main_biomass_id]];
+			initialSedBiomass = tracerArray[FunctGroupArray[guild].totNTracers[below_ground_biomass_id]];
+			initialEpiPhyteBiomass = tracerArray[FunctGroupArray[guild].totNTracers[epiphyte_biomass_id]];
+		} else {
+			initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[main_biomass_id]];
+			initialSedBiomass = 0.0;
+			initialEpiPhyteBiomass = 0.0;
+		}
+		switch (habitatType) {
+		case WC:
+			if (((FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)) && FunctGroupArray[guild].isSiliconDependant)
+				lim_case = bm->flagnut;
 
-		if ((int) (FunctGroupArray[guild].speciesParams[flag_id])) {
+			if(FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
+				mum = mum * MB_wc;
 
-			//TODO: Comment why this is different.
-			if (FunctGroupArray[guild].groupType == MICROPHTYBENTHOS) {
-				/*
-				 * Microphytobenthos growth.
-				 * The specific growth rate mu is the product of a maximum growth rate, mum, a
-				 * light-limitation factor hI, and a nutrient limitation factor, hN.
-				 */
-				/* Nutrient limitation allows for N or Si limitation and calculate uptake of NO3, NH4
-				 */
-				Primary_Production(bm, llogfp, guild, bm->flagmicro, bm->flagnut, 0, initialBiomass,
-						boxLayerInfo->DIN, NH, NO, Si, Fe, P, PRatio,  C, CRatio, IRR, FunctGroupArray[guild].mum[0], 1.0, 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
+			Primary_Production(bm, llogfp, guild, bm->flagmicro, lim_case, 0, initialBiomass,
+					boxLayerInfo->DIN, NH, NO, Si, Fe, P, PRatio, C, CRatio, IRR, mum, 1.0, 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
 
-				boxLayerInfo->NutsLost[habitatType][NH_id] += FunctGroupArray[guild].uptakeNH[cohort];
-				boxLayerInfo->NutsLost[habitatType][NO_id] += uptakeNO;
-				boxLayerInfo->NutsLost[habitatType][Si_id] += uptakeSi;
-				boxLayerInfo->NutsLost[habitatType][Fe_id] += uptakeFe;
-				boxLayerInfo->NutsLost[habitatType][P_id] += uptakeP;
-				boxLayerInfo->NutsLost[habitatType][C_id] += uptakeC;
 
-				boxLayerInfo->DetritusProd[habitatType][DLdet_id] += FunctGroupArray[guild].lysis[cohort];
+			/* Zero out the mortality value so we can use generic rate of change equations later */
+			FunctGroupArray[guild].mortality[0] = 0.0;
 
-				if(bm->track_atomic_ratio == TRUE){
-					Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].lysis[cohort], sed_id);
-				}
+			boxLayerInfo->NutsLost[habitatType][NH_id] += FunctGroupArray[guild].uptakeNH[cohort];
+			boxLayerInfo->NutsLost[habitatType][NO_id] += uptakeNO;
+			boxLayerInfo->NutsLost[habitatType][Si_id] += uptakeSi;
+			boxLayerInfo->NutsLost[habitatType][Fe_id] += uptakeFe;
+			boxLayerInfo->NutsLost[habitatType][P_id] += uptakeP;
+			boxLayerInfo->NutsLost[habitatType][C_id] += uptakeC;
 
-				FunctGroupArray[guild].chl = initialBiomass;
+			boxLayerInfo->DetritusProd[habitatType][DLdet_id] += FunctGroupArray[guild].lysis[cohort];
+			FunctGroupArray[guild].chl = initialBiomass;
 
-				/* Diagnostic information storage */
-				boxLayerInfo->DebugInfo[guild][habitatType][DiagnostNH_id] = -FunctGroupArray[guild].uptakeNH[cohort];
-				boxLayerInfo->DebugInfo[guild][habitatType][DiagnostDL_id] = FunctGroupArray[guild].lysis[cohort];
+			/* Diagnostic information storage */
+			boxLayerInfo->DebugInfo[guild][habitatType][DiagnostNH_id] = -FunctGroupArray[guild].uptakeNH[cohort];
+			boxLayerInfo->DebugInfo[guild][habitatType][DiagnostDL_id] = FunctGroupArray[guild].lysis[cohort];
 
-			} else {
-				/*Phytoplankton suffer natural mortality in the sediment */
-				FunctGroupArray[guild].growth[cohort] = 0;
+			if(bm->track_atomic_ratio == TRUE){
+				/* Change in Biomass in phyto due to lysis handled in final flux calc so just need to account for gain in DL here */
+				Gain_Element(bm, boxLayerInfo, habitatType, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].lysis[cohort], wc_id, isGlobal);
 
-				mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
-				/* Not sure that we will need this but will include it for completeness */
-				mE_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
-
-				FunctGroupArray[guild].mortality[cohort] = (mL_sp + mE_sp)  * initialBiomass;
-				boxLayerInfo->DetritusProd[sed_id][DLdet_id] += FunctGroupArray[guild].mortality[cohort];
-
-				if(bm->track_atomic_ratio == TRUE){
-					Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].mortality[cohort], sed_id);
-				}
-
-				//bm->calcTrackedMort[guild][0][0][ongoingM1_id] += (mL_sp * initialBiomass) * bm->SP_prms[guild][Mdt_id]); - won't count this now as confusing when trying to get estimates for the active component
-				FunctGroupArray[guild].chl = initialBiomass;
-
-				/* Diagnostic information storage */
-				boxLayerInfo->DebugInfo[guild][sed_id][DiagnostDLsed_id] = FunctGroupArray[guild].mortality[cohort];
-
-				/* Kill off cysts too -TODO should we actually used the SED pool as the cyst storage facility rather than a cysts array? */
-				cysts[guild][bm->current_box][cystenter_id] = (1.0 - (mL_sp + mE_sp)) * cysts[guild][bm->current_box][cystenter_id];
+				/* Gain due to growth */
+				Gain_Element(bm, boxLayerInfo, habitatType, guild, 0, guild, 0, FunctGroupArray[guild].growth[0],  wc_id, isGlobal);
 			}
 
-		} else {
-			FunctGroupArray[guild].mortality[cohort] = 0.0;
-			FunctGroupArray[guild].chl = 0.0;
-		}
-		break;
-	case EPIFAUNA:
-		IRR = boxLayerInfo->localSEDTracers[Light_i];
+			break;
+		case SED:
 
-		//TODO: Need to find out why this is so different/.
-		if (FunctGroupArray[guild].groupType == SEAGRASS) {
+			if ((int) (FunctGroupArray[guild].speciesParams[flag_id])) {
 
-			NHs = boxLayerInfo->localSEDTracers[NH3_i];
-			NOs = boxLayerInfo->localSEDTracers[NO3_i];
-			NH = boxLayerInfo->localWCTracers[NH3_i];
-			NO = boxLayerInfo->localWCTracers[NO3_i];
+				//TODO: Comment why this is different.
+				if (FunctGroupArray[guild].groupType == MICROPHTYBENTHOS) {
+					/*
+					 * Microphytobenthos growth.
+					 * The specific growth rate mu is the product of a maximum growth rate, mum, a
+					 * light-limitation factor hI, and a nutrient limitation factor, hN.
+					 */
+					/* Nutrient limitation allows for N or Si limitation and calculate uptake of NO3, NH4
+					 */
+					Primary_Production(bm, llogfp, guild, bm->flagmicro, bm->flagnut, 0, initialBiomass,
+							boxLayerInfo->DIN, NH, NO, Si, Fe, P, PRatio,  C, CRatio, IRR, FunctGroupArray[guild].mum[0], 1.0, 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
 
-			area_hab = Get_Species_Area_Hab(bm, guild, 0, boxLayerInfo);
-			/* BEC CHANGED for CREAM TESTING */
-			//area_hab = 1;
+					boxLayerInfo->NutsLost[habitatType][NH_id] += FunctGroupArray[guild].uptakeNH[cohort];
+					boxLayerInfo->NutsLost[habitatType][NO_id] += uptakeNO;
+					boxLayerInfo->NutsLost[habitatType][Si_id] += uptakeSi;
+					boxLayerInfo->NutsLost[habitatType][Fe_id] += uptakeFe;
+					boxLayerInfo->NutsLost[habitatType][P_id] += uptakeP;
+					boxLayerInfo->NutsLost[habitatType][C_id] += uptakeC;
 
-			if (bm->flag_macro_model) {
-				Grow_Macrophytes(bm, llogfp, guild, cohort, 0, one_nut_lim, 1, initialBiomass, initialSedBiomass, initialEpiPhyteBiomass,
-						boxLayerInfo->DINs, NHs, NOs, boxLayerInfo->DIN, NH, NO, Si, Fe, P, C, IRR, 1.0,
-						FunctGroupArray[guild].speciesParams[mS_id] * boxLayerInfo->DIN, FunctGroupArray[guild].speciesParams[max_id], area_hab, &uptakeNO, &hN,
-						PRatio, CRatio, &uptakeP, &uptakeC);
+					boxLayerInfo->DetritusProd[habitatType][DLdet_id] += FunctGroupArray[guild].lysis[cohort];
 
-				switch(cohort){
-					case main_biomass_id:
-						FDL = FDL_SG_leaves;
-						break;
-					case epiphyte_biomass_id:
-						FDL = 1.0;
-						break;
-					case below_ground_biomass_id:
-						FDL = FDL_SG_roots;
-						break;
+					if(bm->track_atomic_ratio == TRUE){
+
+						/* Change in Biomass in phyto due to lysis handled in final flux calc so just need to account for gain in DL here */
+						Gain_Element(bm, boxLayerInfo, habitatType, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].lysis[cohort], sed_id, isGlobal);
+
+						/* Gain due to growth */
+						Gain_Element(bm, boxLayerInfo, habitatType, guild, 0, guild, 0, FunctGroupArray[guild].growth[0],  sed_id, isGlobal);
+					}
+					
+					FunctGroupArray[guild].chl = initialBiomass;
+
+					/* Diagnostic information storage */
+					boxLayerInfo->DebugInfo[guild][habitatType][DiagnostNH_id] = -FunctGroupArray[guild].uptakeNH[cohort];
+					boxLayerInfo->DebugInfo[guild][habitatType][DiagnostDL_id] = FunctGroupArray[guild].lysis[cohort];
+
+				} else {
+					/*Phytoplankton suffer natural mortality in the sediment */
+					FunctGroupArray[guild].growth[cohort] = 0;
+
+					mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
+					/* Not sure that we will need this but will include it for completeness */
+					mE_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
+
+					FunctGroupArray[guild].mortality[cohort] = (mL_sp + mE_sp)  * initialBiomass;
+					boxLayerInfo->DetritusProd[sed_id][DLdet_id] += FunctGroupArray[guild].mortality[cohort];
+
+					if(bm->track_atomic_ratio == TRUE){
+
+						/* Change in Biomass in phyto due to lysis handled in final flux calc so just need to account for gain in DL here */
+						Gain_Element(bm, boxLayerInfo, habitatType, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].mortality[cohort], sed_id, isGlobal);
+					}
+
+					//bm->calcTrackedMort[guild][0][0][ongoingM1_id] += (mL_sp * initialBiomass) * bm->SP_prms[guild][Mdt_id]); - won't count this now as confusing when trying to get estimates for the active component
+					FunctGroupArray[guild].chl = initialBiomass;
+
+					/* Diagnostic information storage */
+					boxLayerInfo->DebugInfo[guild][sed_id][DiagnostDLsed_id] = FunctGroupArray[guild].mortality[cohort];
+
+					/* Kill off cysts too -TODO should we actually used the SED pool as the cyst storage facility rather than a cysts array? */
+					cysts[guild][bm->current_box][cystenter_id] = (1.0 - (mL_sp + mE_sp)) * cysts[guild][bm->current_box][cystenter_id];
 				}
+
 			} else {
-				Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, boxLayerInfo->DINs, NHs, NOs, Si, Fe, P, PRatio, C, CRatio, IRR,
-						FunctGroupArray[guild].mum[0], 1.0,
-						FunctGroupArray[guild].speciesParams[mS_id] * boxLayerInfo->DIN, FunctGroupArray[guild].speciesParams[max_id], area_hab,
+				FunctGroupArray[guild].mortality[cohort] = 0.0;
+				FunctGroupArray[guild].chl = 0.0;
+			}
+			break;
+		case EPIFAUNA:
+			IRR = boxLayerInfo->localSEDTracers[Light_i];
+
+			//TODO: Need to find out why this is so different/.
+			if (FunctGroupArray[guild].groupType == SEAGRASS) {
+
+				NHs = boxLayerInfo->localSEDTracers[NH3_i];
+				NOs = boxLayerInfo->localSEDTracers[NO3_i];
+				NH = boxLayerInfo->localWCTracers[NH3_i];
+				NO = boxLayerInfo->localWCTracers[NO3_i];
+
+				area_hab = Get_Species_Area_Hab(bm, guild, 0, boxLayerInfo);
+				/* BEC CHANGED for CREAM TESTING */
+				//area_hab = 1;
+
+				if (bm->flag_macro_model) {
+					Grow_Macrophytes(bm, llogfp, guild, cohort, 0, one_nut_lim, 1, initialBiomass, initialSedBiomass, initialEpiPhyteBiomass,
+							boxLayerInfo->DINs, NHs, NOs, boxLayerInfo->DIN, NH, NO, Si, Fe, P, C, IRR, 1.0,
+							FunctGroupArray[guild].speciesParams[mS_id] * boxLayerInfo->DIN, FunctGroupArray[guild].speciesParams[max_id], area_hab, &uptakeNO, &hN,
+							PRatio, CRatio, &uptakeP, &uptakeC);
+
+					switch(cohort){
+						case main_biomass_id:
+							FDL = FDL_SG_leaves;
+							break;
+						case epiphyte_biomass_id:
+							FDL = 1.0;
+							break;
+						case below_ground_biomass_id:
+							FDL = FDL_SG_roots;
+							break;
+					}
+				} else {
+					Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, boxLayerInfo->DINs, NHs, NOs, Si, Fe, P, PRatio, C, CRatio, IRR,
+							FunctGroupArray[guild].mum[0], 1.0,
+							FunctGroupArray[guild].speciesParams[mS_id] * boxLayerInfo->DIN, FunctGroupArray[guild].speciesParams[max_id], area_hab,
+							&uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
+				}
+
+	//				if (bm->flag_macro_model && (cohort == epiphyte_biomass_id))  {
+	//					boxLayerInfo->NutsLost[wc_id][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / wcLayerThick;
+	//					boxLayerInfo->NutsLost[wc_id][NO_id] += uptakeNO / wcLayerThick;
+	//					boxLayerInfo->NutsLost[wc_id][P_id] += uptakeP / wcLayerThick;
+	//					boxLayerInfo->NutsLost[wc_id][C_id] += uptakeC / wcLayerThick;
+	//				} else {
+
+					boxLayerInfo->NutsLost[sed_id][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / (smLayerThick * sporosity);
+					boxLayerInfo->NutsLost[sed_id][NO_id] += uptakeNO / (smLayerThick * sporosity);
+					boxLayerInfo->NutsLost[sed_id][P_id] += uptakeP / (smLayerThick * sporosity);
+					boxLayerInfo->NutsLost[sed_id][C_id] += uptakeC / (smLayerThick * sporosity);
+				//}
+
+				boxLayerInfo->DetritusProd[sed_id][DLdet_id] += (FDL * FunctGroupArray[guild].mortality[cohort] / smLayerThick);
+				boxLayerInfo->DetritusProd[sed_id][DRdet_id] += ((1 - FDL) * FunctGroupArray[guild].mortality[cohort] / smLayerThick);
+
+
+				if(bm->track_atomic_ratio == TRUE){
+					/* Change in Biomass in phyto due to moratlity handled in final flux calc so just need to account for gain in DL here */
+					Gain_Element(bm, boxLayerInfo, sed_id, LabDetIndex, 0, guild, cohort, (FDL * FunctGroupArray[guild].mortality[cohort] / smLayerThick), epi_id, isGlobal);
+					Gain_Element(bm, boxLayerInfo, sed_id, RefDetIndex, 0, guild, cohort, ((1 - FDL) * FunctGroupArray[guild].mortality[cohort] / smLayerThick), epi_id, isGlobal);
+
+
+					/* Gain due to growth */
+					Gain_Element(bm, boxLayerInfo, habitatType, guild, 0, guild, 0, FunctGroupArray[guild].growth[0],  epi_id, isGlobal);
+				}
+
+				/* Diagnostic information storage */
+				boxLayerInfo->DebugInfo[guild][epi_id][DiagnostNHsed_id] = -FunctGroupArray[guild].uptakeNH[cohort] / (smLayerThick * sporosity);
+				boxLayerInfo->DebugInfo[guild][epi_id][DiagnostDLsed_id] = FunctGroupArray[guild].mortality[cohort] / smLayerThick;
+			} else {
+				NH = boxLayerInfo->localWCTracers[NH3_i];
+				NO = boxLayerInfo->localWCTracers[NO3_i];
+				area_hab = Get_Species_Area_Hab(bm, guild, 0, boxLayerInfo);
+
+				Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe, P, PRatio, C, CRatio, IRR, FunctGroupArray[guild].mum[0], 1.0,
+						FunctGroupArray[guild].speciesParams[mS_id] * surf_stress, FunctGroupArray[guild].speciesParams[max_id], area_hab,
 						&uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
-			}
 
-//				if (bm->flag_macro_model && (cohort == epiphyte_biomass_id))  {
-//					boxLayerInfo->NutsLost[wc_id][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / wcLayerThick;
-//					boxLayerInfo->NutsLost[wc_id][NO_id] += uptakeNO / wcLayerThick;
-//					boxLayerInfo->NutsLost[wc_id][P_id] += uptakeP / wcLayerThick;
-//					boxLayerInfo->NutsLost[wc_id][C_id] += uptakeC / wcLayerThick;
-//				} else {
-
-				boxLayerInfo->NutsLost[sed_id][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / (smLayerThick * sporosity);
-				boxLayerInfo->NutsLost[sed_id][NO_id] += uptakeNO / (smLayerThick * sporosity);
-				boxLayerInfo->NutsLost[sed_id][P_id] += uptakeP / (smLayerThick * sporosity);
-				boxLayerInfo->NutsLost[sed_id][C_id] += uptakeC / (smLayerThick * sporosity);
-			//}
-
-			boxLayerInfo->DetritusProd[sed_id][DLdet_id] += (FDL * FunctGroupArray[guild].mortality[cohort] / smLayerThick);
-			boxLayerInfo->DetritusProd[sed_id][DRdet_id] += ((1 - FDL) * FunctGroupArray[guild].mortality[cohort] / smLayerThick);
-
-			if(bm->track_atomic_ratio == TRUE){
-				Update_Weighted_Ratios(bm, boxLayerInfo, sed_id, LabDetIndex, 0, guild, cohort, (FunctGroupArray[guild].mortality[cohort] / smLayerThick), epi_id);
-			}
-
-			/* Diagnostic information storage */
-			boxLayerInfo->DebugInfo[guild][epi_id][DiagnostNHsed_id] = -FunctGroupArray[guild].uptakeNH[cohort] / (smLayerThick * sporosity);
-			boxLayerInfo->DebugInfo[guild][epi_id][DiagnostDLsed_id] = FunctGroupArray[guild].mortality[cohort] / smLayerThick;
-		} else {
-			NH = boxLayerInfo->localWCTracers[NH3_i];
-			NO = boxLayerInfo->localWCTracers[NO3_i];
-			area_hab = Get_Species_Area_Hab(bm, guild, 0, boxLayerInfo);
-
-			Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe, P, PRatio, C, CRatio, IRR, FunctGroupArray[guild].mum[0], 1.0,
-					FunctGroupArray[guild].speciesParams[mS_id] * surf_stress, FunctGroupArray[guild].speciesParams[max_id], area_hab,
-					&uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
-
-			boxLayerInfo->NutsLost[wc_id][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / wcLayerThick;
-			boxLayerInfo->NutsLost[wc_id][NO_id] += uptakeNO / wcLayerThick;
-			boxLayerInfo->NutsLost[wc_id][P_id] += uptakeP / wcLayerThick;
-			boxLayerInfo->NutsLost[wc_id][C_id] += uptakeC / wcLayerThick;
+				boxLayerInfo->NutsLost[wc_id][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / wcLayerThick;
+				boxLayerInfo->NutsLost[wc_id][NO_id] += uptakeNO / wcLayerThick;
+				boxLayerInfo->NutsLost[wc_id][P_id] += uptakeP / wcLayerThick;
+				boxLayerInfo->NutsLost[wc_id][C_id] += uptakeC / wcLayerThick;
 
 
-			if(bm->ecotest > 1){
-				if(!_finite(boxLayerInfo->NutsLost[wc_id][NH_id])){
-					printf("wcLayerThick = %e\n", wcLayerThick);
-					printf("FunctGroupArray[guild].uptakeNH[cohort] = %e\n", FunctGroupArray[guild].uptakeNH[cohort]);
-					quit("ERROR: uptakeNH is finite\n");
+				if(bm->ecotest > 1){
+					if(!_finite(boxLayerInfo->NutsLost[wc_id][NH_id])){
+						printf("wcLayerThick = %e\n", wcLayerThick);
+						printf("FunctGroupArray[guild].uptakeNH[cohort] = %e\n", FunctGroupArray[guild].uptakeNH[cohort]);
+						quit("ERROR: uptakeNH is finite\n");
 
+					}
 				}
+
+				boxLayerInfo->DetritusProd[wc_id][DLdet_id] += FunctGroupArray[guild].mortality[cohort] / wcLayerThick;
+
+				if(bm->track_atomic_ratio == TRUE){
+
+					/* Change in Biomass in phyto due to mortality handled in final flux calc so just need to account for gain in DL here */
+					Gain_Element(bm, boxLayerInfo, wc_id, LabDetIndex, 0, guild, cohort, (FunctGroupArray[guild].mortality[cohort] / wcLayerThick), epi_id, isGlobal);
+
+					/* Gain due to growth */
+					Gain_Element(bm, boxLayerInfo, habitatType, guild, 0, guild, 0, FunctGroupArray[guild].growth[0],  epi_id, isGlobal);
+				}
+
+				/* Diagnostic information storage */
+				boxLayerInfo->DebugInfo[guild][epi_id][DiagnostNH_id] = -FunctGroupArray[guild].uptakeNH[cohort] / wcLayerThick;
+				boxLayerInfo->DebugInfo[guild][epi_id][DiagnostDL_id] = FunctGroupArray[guild].mortality[cohort] / wcLayerThick;
 			}
 
-			boxLayerInfo->DetritusProd[wc_id][DLdet_id] += FunctGroupArray[guild].mortality[cohort] / wcLayerThick;
-
-			if(bm->track_atomic_ratio == TRUE){
-				Update_Weighted_Ratios(bm, boxLayerInfo, wc_id, LabDetIndex, 0, guild, cohort, (FunctGroupArray[guild].mortality[cohort] / wcLayerThick), epi_id);
-			}
-
-			/* Diagnostic information storage */
-			boxLayerInfo->DebugInfo[guild][epi_id][DiagnostNH_id] = -FunctGroupArray[guild].uptakeNH[cohort] / wcLayerThick;
-			boxLayerInfo->DebugInfo[guild][epi_id][DiagnostDL_id] = FunctGroupArray[guild].mortality[cohort] / wcLayerThick;
+			break;
+		default:
+			quit("Process type %d not recognised.\n", habitatType);
+			break;
 		}
-
-		break;
-	default:
-		quit("Process type %d not recognised.\n", habitatType);
-		break;
 	}
 
 	return TRUE;
@@ -724,8 +756,9 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			addGrazeInfo = TRUE;
 	}
 
-	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) && (current_depth <= (-1
-			* FunctGroupArray[guild].speciesParams[mindepth_id]) && current_depth >= (-1 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
+	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
+			(current_depth <= (-1 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
+			current_depth >= (-1 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
 
 
 		if (FunctGroupArray[guild].speciesParams[flag_lim_id] && habitatType == SED)
@@ -836,7 +869,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			FunctGroupArray[guild].GrazeLive[cohort] += GRAZEinfo[CarrionIndex][0][sed_id];
 		}
 
-		Invert_Activities(bm, habitatType, llogfp, guild, cohort, initialBiomass, FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id],
+		Invert_Activities(bm, boxLayerInfo, habitatType, llogfp, guild, cohort, initialBiomass, FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id],
 				FunctGroupArray[guild].speciesParams[E4_id], bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale, BB_scale, mL_other,
 				FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed, DRsed, GRAZEinfo);
 
@@ -1008,11 +1041,6 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		Update_Detritus(bm, boxLayerInfo, EPIFAUNA, guild, guild, cohort);
 		Update_Debug_Info(bm, boxLayerInfo, EPIFAUNA, guild, cohort);
 
-
-		if(bm->track_atomic_ratio == TRUE){
-			Update_Weighted_Ratios(bm, boxLayerInfo, sed_id, LabDetIndex, 0, guild, cohort, (FunctGroupArray[guild].mortality[cohort] / smLayerThick), epi_id);
-		}
-
 		if(bm->ecotest > 1){
 			if(!_finite(boxLayerInfo->NutsLost[wc_id][NH_id])){
 				printf("wcLayerThick = %e\n", wcLayerThick);
@@ -1054,6 +1082,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 	double uptakeNO, uptakeSi, uptakeFe, hN, uptakeP, uptakeC;
 	double PRatio, P, CRatio, C, growth_scalar;
 	double sp_GrazeFeed = 0.0;
+	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (current_depth <= (-1
 			* FunctGroupArray[guild].speciesParams[mindepth_id]) && current_depth >= (-1 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
@@ -1183,7 +1212,8 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			boxLayerInfo->DetritusProd[wc_id][DLdet_id] += FunctGroupArray[guild].lysis[cohort];
 
 			if(bm->track_atomic_ratio == TRUE){
-				Update_Weighted_Ratios(bm, boxLayerInfo, wc_id, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].lysis[cohort], wc_id);
+				/* Change in bysisiomass due to lysys handled in final flux calc so just need to account for gain in DL here */
+				Gain_Element(bm, boxLayerInfo, wc_id, LabDetIndex, 0, guild, cohort,FunctGroupArray[guild].lysis[cohort], wc_id, isGlobal);
 				boxLayerInfo->NutsLost[wc_id][P_id] += uptakeP;
 				boxLayerInfo->NutsLost[wc_id][C_id] += uptakeC;
 			}
@@ -1200,7 +1230,9 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			boxLayerInfo->DetritusProd[sed_id][DLdet_id] += FunctGroupArray[guild].mortality[cohort];
 
 			if(bm->track_atomic_ratio == TRUE){
-				Update_Weighted_Ratios(bm, boxLayerInfo, sed_id, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].mortality[cohort], sed_id);
+
+				/* Change in Biomass in phyto due to mortality handled in final flux calc so just need to account for gain in DL here */
+				Gain_Element(bm, boxLayerInfo, sed_id, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].mortality[cohort], sed_id, isGlobal);
 			}
 
 			FunctGroupArray[guild].chl = initialBiomass;
@@ -1250,6 +1282,8 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 	double NH, PB, DL, DR, O2, hO_SP, potential_PB, growth_scalar;
 	double mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 	double mE_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
+	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
+
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id])) {
 
@@ -1312,12 +1346,18 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 
 		if(bm->track_atomic_ratio == TRUE){
 
-			/* Keep track of ratios in bacteria */
-			Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, guild, cohort,  LabDetIndex, 0, FunctGroupArray[guild].uptakeDL, wc_id);
-			Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, guild, cohort,  RefDetIndex, 0, FunctGroupArray[guild].uptakeDR, wc_id);
+			/* This group looses due to mortality - this will be handled in the big flux calculation.*/
+			//Loose_Element(bm, boxLayerInfo, habitatType, guild, cohort, FunctGroupArray[guild].mortality[cohort],  wc_id, isGlobal);
 
-			/* Keep track of ratios in DR due to PB */
-			Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], wc_id);
+			/* Gain due to growth */
+			Gain_Element(bm, boxLayerInfo, habitatType, guild, cohort, guild, cohort, FunctGroupArray[guild].growth[cohort],  wc_id, isGlobal);
+
+			/* DR produced */
+			Gain_Element(bm, boxLayerInfo, habitatType, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort],  wc_id, isGlobal);
+
+			/* DR and DL loose element due to uptake */
+			Loose_Element(bm, boxLayerInfo, habitatType, LabDetIndex, 0, FunctGroupArray[guild].uptakeDL,  wc_id, isGlobal);
+			Loose_Element(bm, boxLayerInfo, habitatType, RefDetIndex, 0, FunctGroupArray[guild].uptakeDR,  wc_id, isGlobal);
 
 			/* Now keep track of ratios in PB broken down. */
 			Calculate_Element_Release(bm, boxLayerInfo, guild, (FunctGroupArray[guild].prodnDON + FunctGroupArray[guild].releaseNH[cohort]), habitatType, wc_id);
@@ -1371,6 +1411,8 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	double mL_sp, mE_sp, biomass, hO_SP, BB_DL, BB_DR, potential_BB, DL, DR, O2, growth_scalar;
 	double *tracerArray = getTracerArray(boxLayerInfo, habitatType);
+	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
+
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id])) {
 
@@ -1397,7 +1439,10 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 		if (flagkdrop) {
 			potential_BB = FunctGroupArray[guild].mum[cohort] * (BB_DL * (1.0 - pow(BB_DL / (XBB_DL * DL), 3.0)) + BB_DR * (1.0 - pow(BB_DR
 					/ (XBB_DR * DR), 3.0)));
-		} else {
+		} else {/* Gain due to growth */
+			if(bm->track_atomic_ratio == TRUE){
+				Gain_Element(bm, boxLayerInfo, habitatType, guild, cohort, guild, cohort, FunctGroupArray[guild].growth[cohort],  wc_id, isGlobal);
+			}
 			potential_BB = biomass * FunctGroupArray[guild].mum[cohort] * pow(
 					max(0.0,(1.0 - biomass / (Bact_stim * XBB_DL * DL * hO_SP + Bact_stim * XBB_DR * DR * hO_SP + small_num))), k_BB);
 		}
@@ -1428,12 +1473,15 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 
 		if(bm->track_atomic_ratio == TRUE){
 
-			/* Keep track of ratios in bacteria */
-			Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, guild, cohort,  LabDetIndex, 0, FunctGroupArray[guild].uptakeDL, sed_id);
-			Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, guild, cohort,  RefDetIndex, 0, FunctGroupArray[guild].uptakeDR, sed_id);
+			/* Gain due to growth */
+			Gain_Element(bm, boxLayerInfo, habitatType, guild, cohort, guild, cohort, FunctGroupArray[guild].growth[cohort],  wc_id, isGlobal);
 
-			/* Keep track of ratios in DR due to PB */
-			Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], sed_id);
+			/* DR and DL loose element due to uptake */
+			Loose_Element(bm, boxLayerInfo, habitatType, LabDetIndex, 0, FunctGroupArray[guild].uptakeDL,  wc_id, isGlobal);
+			Loose_Element(bm, boxLayerInfo, habitatType, RefDetIndex, 0, FunctGroupArray[guild].uptakeDR,  wc_id, isGlobal);
+
+			/* DR produced */
+			Gain_Element(bm, boxLayerInfo, habitatType, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort],  wc_id, isGlobal);
 
 			/* Now keep track of ratios in BB mortality*/
 			Calculate_Element_Release(bm, boxLayerInfo, guild, (FunctGroupArray[guild].prodnDON + FunctGroupArray[guild].releaseNH[cohort]), habitatType, sed_id);
@@ -1478,6 +1526,9 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 	int inv_spawn_now = 0;
 	double inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
 	int predcase_sp = (int) (FunctGroupArray[guild].speciesParams[predcase_id]);
+	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
+	double loss;
+
 
 	/* Check that we are within the acceptable depth range for this group */
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) && (current_depth <= (-1
@@ -1549,19 +1600,36 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 
 		/** BFS also take up DR, leading to transfer to the bay bed  **/
         FunctGroupArray[guild].transDR[cohort] = DR * FunctGroupArray[guild].CLEAR[cohort] * FunctGroupArray[guild].speciesParams[k_trans_id];
+		if (FunctGroupArray[guild].diagTol < 2) {
+			/** BFS also take up DR, leading to transfer to the bay bed  **/
+			FunctGroupArray[guild].transDR[cohort] = DR * FunctGroupArray[guild].CLEAR[cohort]
+					* FunctGroupArray[guild].speciesParams[k_trans_id];
+			if(bm->track_atomic_ratio == TRUE){
+
+				/* RF is lost in the water column */
+				loss = FunctGroupArray[guild].transDR[cohort]/wcLayerThick;
+				Loose_Element(bm, boxLayerInfo, wc_id,  RefDetIndex, 0, loss, epi_id, isGlobal);
+
+				loss = FunctGroupArray[guild].transDR[cohort]/smLayerThick;
+				Gain_Element(bm, boxLayerInfo, sed_id, RefDetIndex, 0,  guild, cohort, loss, epi_id, isGlobal);
+			}
+		} else {
+			FunctGroupArray[guild].transDR[cohort] = 0.0;
+		}
 
 		/**
 		 Natural mortality.- Benthic filter feeders suffer quadratic mortality:
 		 Production of detritus, release of NH3 - Benthic feeders produce both NH3 and
 		 labile detritus. There are different fractions for feeding on labile detritus.
 		 **/
-		Invert_Activities(bm, habitatType, llogfp, guild, cohort, biomass, FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id],
+		Invert_Activities(bm, boxLayerInfo, habitatType, llogfp, guild, cohort, biomass, FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id],
 				FunctGroupArray[guild].speciesParams[E4_id], boxLayerInfo->PB_DL, boxLayerInfo->PB_DR, boxLayerInfo->BB_DL, boxLayerInfo->BB_DR, p_PBben,
 				BB_scale, (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id], FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed
 						* boxLayerInfo->sDLscale, DRsed, GRAZEinfo);
 
 		/* Update the detritus arrays */
 		Update_Detritus(bm, boxLayerInfo, EPIFAUNA, guild, guild, cohort);
+
 		Update_Debug_Info(bm, boxLayerInfo, EPIFAUNA, guild, cohort);
 
 		if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
@@ -1666,7 +1734,7 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 		/* Done this way so we get the same result as the orginal code */
 		FunctGroupArray[guild].GrazeLive[cohort] += b;
 
-		Invert_Activities(bm, habitatType, llogfp, guild, cohort, biomass, FunctGroupArray[guild].speciesParams[E2_id], FunctGroupArray[guild].speciesParams[E3_id],
+		Invert_Activities(bm, boxLayerInfo, habitatType, llogfp, guild, cohort, biomass, FunctGroupArray[guild].speciesParams[E2_id], FunctGroupArray[guild].speciesParams[E3_id],
 				FunctGroupArray[guild].speciesParams[E4_id], boxLayerInfo->PB_DL, boxLayerInfo->PB_DR, boxLayerInfo->BB_DL, boxLayerInfo->BB_DR, p_PBben,
 				BB_scale, (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id], FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed
 						* boxLayerInfo->sDLscale, DRsed, GRAZEinfo);
@@ -1707,6 +1775,8 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
  */
 int Labile_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	double DL;
+	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
+
 
 	if (habitatType == WC)
 		DL = boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]];
@@ -1733,7 +1803,7 @@ int Labile_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 			Calculate_Element_Release(bm, boxLayerInfo, guild, (FunctGroupArray[guild].remin + FunctGroupArray[guild].solDON), habitatType, wc_id);
 
 			/* proportion of DL that break down to DR - keep track of P ratio in DR */
-			Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[0], wc_id);
+			Transfer_Element(bm, boxLayerInfo, habitatType, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[0], wc_id, isGlobal);
 		}
 
 
@@ -1802,6 +1872,7 @@ int Refractory_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES hab
 int Carrion_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	double DC;
 
+
 	if (habitatType == WC)
 		DC = boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]];
 	else
@@ -1816,8 +1887,8 @@ int Carrion_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, in
 		boxLayerInfo->DetritusProd[habitatType][DLdet_id] += FunctGroupArray[guild].prodnDL[0] ;
 
 		if(bm->track_atomic_ratio == TRUE){
-			Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[0], habitatType);
-			Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDL[0], habitatType);
+			Transfer_Element(bm, boxLayerInfo, habitatType, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[0], habitatType, TRUE);
+			Transfer_Element(bm, boxLayerInfo, habitatType, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDL[0], habitatType, TRUE);
 		}
 
 

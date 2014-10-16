@@ -918,7 +918,7 @@ void Do_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, int flagcase, do
  *	\brief Invertebrate metabolic, consumption and waste processes
  *
  */
-void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
+void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
 		double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR,
 		double DLsed, double DRsed, double ***spGRAZEinfo) {
 	int chrtstage = FunctGroupArray[guild].cohort_stage[cohort];
@@ -937,6 +937,7 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
     double aquacult_fry = 0.0;
 	char code[100];
 	int habitat;
+	double scalar;
 
 	if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS && cohort == 0)
 		sprintf(code, "j%s", FunctGroupArray[guild].groupCode);
@@ -1021,7 +1022,19 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	/* Growth */
 	FunctGroupArray[guild].grazing[cohort] = FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL + sp_GrazeFeed;
 	FunctGroupArray[guild].growth[cohort] = growth_scalar * (E_SP * (FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth + aquacult_fry);
+	if(bm->track_atomic_ratio == TRUE){
+		if (FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType
+					== MOB_EP_OTHER)
+			scalar = smLayerThick;
+		else
+			scalar = 1.0;
 
+		if (FunctGroupArray[guild].groupType == CEP)
+			Transfer_To_Pred(bm, boxLayerInfo, spGRAZEinfo, habitatType, guild, cohort, scalar, E_SP, EDR_SP, EDL_SP, WC);
+		else
+			Transfer_To_Pred(bm, boxLayerInfo, spGRAZEinfo, habitatType, guild, cohort, scalar, E_SP, EDR_SP, EDL_SP, habitatType);
+
+	}
 
 	/**
 	 Ammonia and detritus production by grazers.
@@ -1245,9 +1258,28 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 
 		/* Also take into account P and C values lost to mortality and lysis */
-		FunctGroupArray[sp_id].addRatioLost[0][p_id] = PRatio * FunctGroupArray[sp_id].lysis[0];
-		FunctGroupArray[sp_id].addRatioLost[0][c_id] =  CRatio * FunctGroupArray[sp_id].lysis[0];
 
+		if(FunctGroupArray[sp_id].groupType == SEAGRASS){
+			FunctGroupArray[sp_id].addRatioLost[0][p_id] = PRatio *  FunctGroupArray[sp_id].mortality[0];
+			FunctGroupArray[sp_id].addRatioLost[0][c_id] = CRatio * FunctGroupArray[sp_id].mortality[0];
+
+#ifdef NO_RATIO
+			FunctGroupArray[sp_id].addRatioLost[0][p_id] = 0;
+			FunctGroupArray[sp_id].addRatioLost[0][c_id] = 0;
+#endif
+
+
+		}else{
+
+			FunctGroupArray[sp_id].addRatioLost[0][p_id] = PRatio * (FunctGroupArray[sp_id].mortality[0] + FunctGroupArray[sp_id].lysis[0]);
+			FunctGroupArray[sp_id].addRatioLost[0][c_id] = CRatio * (FunctGroupArray[sp_id].mortality[0] + FunctGroupArray[sp_id].lysis[0]);
+
+#ifdef NO_RATIO
+			FunctGroupArray[sp_id].addRatioLost[0][p_id] = 0;
+			FunctGroupArray[sp_id].addRatioLost[0][c_id] = 0;
+#endif
+
+		}
 	}
 
 	if(bm->ecotest > 1){
@@ -1850,6 +1882,7 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 	double biomass_correction, step1;
 	int prey_stock_type, diff, relk, preystock, pred_stock_type, stock_id;
 	double scalar2 = (double)(global_contrib);
+	int isGlobal = (FunctGroupArray[guildcase].diagTol == 2 && it_count == 1);
 
 	if(GRAZEinfo[prey][prey_chrt][habitat] == 0)
 		return;
@@ -1891,14 +1924,15 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 	}
 	**/
 
-	if(bm->track_atomic_ratio == TRUE ){
+	if(bm->track_atomic_ratio == TRUE){
 		if(FunctGroupArray[guildcase].habitatType == EPIFAUNA) {
-			Update_Weighted_Ratios(bm, boxLayerInfo, level_id, guildcase, cohort,  prey, 0, GRAZEinfo[prey][prey_chrt][habitat], epi_id);
-		} else {
-			if ((FunctGroupArray[guildcase].groupType == CEP) || (FunctGroupArray[guildcase].groupType == DINOFLAG))
-				Update_Weighted_Ratios(bm, boxLayerInfo, level_id, guildcase, cohort,  prey, prey_chrt, (GRAZEinfo[prey][prey_chrt][habitat] * scalar), wc_id);
+			Loose_Element(bm, boxLayerInfo, habitat, guildcase, 0, GRAZEinfo[prey][prey_chrt][habitat], epi_id, isGlobal);
+		}else{
+			if (FunctGroupArray[guildcase].groupType == CEP)
+				/* Only account for loss in element in prey - gain in predator is handled when we calculate the growth value. */
+				Loose_Element(bm, boxLayerInfo, habitat, guildcase, 0, (GRAZEinfo[prey][prey_chrt][habitat] * scalar), wc_id, isGlobal);
 			else
-				Update_Weighted_Ratios(bm, boxLayerInfo, level_id, guildcase, cohort,  prey, prey_chrt, (GRAZEinfo[prey][prey_chrt][habitat] * scalar), level_id);
+				Loose_Element(bm, boxLayerInfo, habitat, guildcase, 0, (GRAZEinfo[prey][prey_chrt][habitat] * scalar), level_id, isGlobal);
 		}
 	}
 

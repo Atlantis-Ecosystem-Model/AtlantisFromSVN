@@ -771,6 +771,8 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 			VprodDLchrt, VprodDRchrt;
 	int flag_sp, active_sp, predcase_sp, cohort, preyID, prey_chrt, hab;
 	int do_level = 0;
+	int isGlobal = (FunctGroupArray[guildcase].diagTol == 2 && it_count == 1);
+
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(
@@ -819,6 +821,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 		for (cohort = 0; cohort < FunctGroupArray[guildcase].numCohortsXnumGenes; cohort++) {
 			if ((spSPinfo[guildcase][cohort][SN_id] > bm->min_pool) && (spSPinfo[guildcase][cohort][DEN_id] > bm->min_dens)) {
 
+
 				/* Note that only non-vertebrate prey read in here, vertebrate prey
 				 dealt with directly in the Vertebrate_Activities() subroutine */
 
@@ -837,13 +840,15 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				boxLayerInfo->DetritusProd[wc_id][DRdet_id] += VprodDRchrt;
 
 				if(bm->track_atomic_ratio == TRUE){
+
 					/* Keep track of P ratio in DR and DL */
-					Update_Weighted_Ratios(bm, boxLayerInfo, wc_id, RefDetIndex, 0, guildcase, cohort, VprodDRchrt, level_id);
-					Update_Weighted_Ratios(bm, boxLayerInfo, wc_id, LabDetIndex, 0, guildcase, cohort, VprodDLchrt, level_id);
+					Gain_Element(bm, boxLayerInfo, wc_id, RefDetIndex, 0, guildcase, cohort, VprodDRchrt, level_id, isGlobal);
+					Gain_Element(bm, boxLayerInfo, wc_id, LabDetIndex, 0, guildcase, cohort, VprodDLchrt, level_id, isGlobal);
 
 					/* P release due to respiration and excretion*/
 					//Calculate_Element_Release(bm, boxLayerInfo, guildcase, VreleaseNHchrt, wc_id, level_id);
 				}
+
 
 				boxLayerInfo->NutsProd[wc_id][NH_id] += VreleaseNHchrt;
 
@@ -880,6 +885,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				FunctGroupArray[guildcase].dead[cohort] += 0.0;
 				FunctGroupArray[guildcase].GrazeLive[cohort] = 0.0;
 			}
+
 		}
 	} else {
 		TotSP = 0.0;
@@ -1071,8 +1077,12 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	sp_Growth = growth_scalar * (E1_sp * ((FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + sp_GrazeFeed) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
 			* SPgrazeDR);
 
-	/**
+	/* Track growth due to non-vertebrates - vertebrates are handled in Partition_Grazed_fish */
+	if(bm->track_atomic_ratio == TRUE){
+		Vertebrates_Transfer_To_Pred(bm, boxLayerInfo, spGRAZEinfo, guildcase, chrt, growth_scalar, E1_sp, E2_sp, E3_sp, E4_sp, SPgrazeDL, SPgrazeDR, WC);
+	}
 
+	/**
 	//if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 	if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox) && (chrt == 0)) {
 		fprintf(bm->logFile, "%s:%d Vert Activities. GrazeLive = %.20Le, grazePlant = %.20e, grazeDL = %.20e, grazeDR = %.20e\n", FunctGroupArray[guildcase].groupCode,
