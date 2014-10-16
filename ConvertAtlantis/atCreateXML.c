@@ -1032,8 +1032,6 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 					break;
 
 	            case thresh_id:
-	            	if(strcmp(varStr, "BBthresh") == 0)
-	            		continue;
 				case low_id:
 				case max_id:
 				case sat_id:
@@ -1171,11 +1169,17 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				guild = Util_Get_FG_Index(bm, speciesStr);
 
 				if(paramID == flux_thresh_id){
+					if(guild == -1){
+						quit("Create_Species_ParamXML: Param %s, the species string has not been recognised. Check and try again\n", buf);
+					}
 					if(FunctGroupArray[guild].groupType != SED_BACT)
 						continue;
 				}
 
 				if(paramID == thresh_id){
+					if(guild == -1){
+						quit("Create_Species_ParamXML: Param %s, the species string has not been recognised. Check and try again\n", buf);
+					}
 					if(FunctGroupArray[guild].groupType == SED_BACT)
 						continue;
 				}
