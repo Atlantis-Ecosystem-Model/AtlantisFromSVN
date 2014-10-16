@@ -629,6 +629,9 @@ static void Get_Max_Flux_Change(MSEBoxModel *bm, double *tracerArray, double *fl
 
 	for (ij = 0; ij < numVariables; ij++) {
 
+		if(Fluxflag[offset + ij] == 2)
+			continue;
+
 		/* List fluxs and pools of every variable */
 		if ((bm->ecotest == 4) && (bm->dayt >= bm->checkstart)){
 			if(fluxArray[ij] > 0)
@@ -785,6 +788,8 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
 		}
 		**/
 
+		if(Fluxflag[offset + ij] == 2)
+			continue;
 
 		/* Check for those groups not active */
 		if (bm->do_availflag && Bioflag[offset + ij]) {
