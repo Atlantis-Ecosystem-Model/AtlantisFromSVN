@@ -81,6 +81,21 @@ void Util_Init_3D_Long_Double(long double ***array, int dim1, int dim2, int dim3
 	}
 }
 
+
+void Util_Init_4D_Long_Double(long double ****array, int dim1, int dim2, int dim3,  int dim4, long double value)
+{
+	int i,j, k, l;
+
+	for(i = 0; i < dim1; i++){
+		for(j = 0; j < dim2; j++){
+			for(k = 0; k < dim3; k++){
+				for(l = 0; l < dim4; l++){
+					array[i][j][k][l] = value;
+				}
+			}
+		}
+	}
+}
 void Util_Init_2D_Double(double **array, int dim1, int dim2,  double value)
 {
 	int i, j;
@@ -168,6 +183,16 @@ double ****Util_Alloc_Init_4D_Double(int dim1, int dim2, int dim3, int dim4, dou
 
 	array = (double ****)alloc4d(dim1, dim2, dim3, dim4);
 	Util_Init_4D_Double(array, dim4, dim3, dim2, dim1, value);
+
+	return array;
+}
+
+long double ****Util_Alloc_Init_4D_Long_Double(int dim1, int dim2, int dim3, int dim4, long double value)
+{
+	long double ****array;
+
+	array = (long double ****)d_alloc4longd(dim1, dim2, dim3, dim4);
+	Util_Init_4D_Long_Double(array, dim4, dim3, dim2, dim1, value);
 
 	return array;
 }

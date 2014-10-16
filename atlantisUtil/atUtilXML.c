@@ -265,7 +265,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_LOW", low_id, "_low$", no_checking, 1.0, SP_SED_EP_FF },
 		{ "FLAG_MAX", max_id, "[A-Z]{2,3}max$", no_checking, 1.0, SP_BASAL },
 		{ "FLAG_SAT", sat_id, "_sat$", no_checking, 1.0, SP_SED_EP_FF },
-		{ "FLAG_THRESH", thresh_id, "[A-Z]{2,3}thresh$", no_checking, 1.0, SP_SED_EP_FF },
+		{ "FLAG_THRESH", thresh_id, "[A-Z]{2,3}thresh$", no_checking, 1.0, SP_COVER_SED_EP_FF },
 
 		/** Movement values */
 		{ "FLAG_DEPEND_MOVE", ddepend_move_id, "_ddepend_move$", integer_check, 1.0, SP_HORIZONATAL_MOVE },

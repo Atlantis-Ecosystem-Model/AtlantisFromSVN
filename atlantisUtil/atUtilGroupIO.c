@@ -583,6 +583,13 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		}
 	}
 
+	if(bm->which_check < bm->K_num_tot_sp){
+		/* Check that this which check group isn't an epi group */
+		if(FunctGroupArray[bm->which_check].isEpiFauna == TRUE){
+			quit("The which_check group cannot be an epibethic group. Will will currentky break Atlantis.\n");
+		}
+	}
+
 	// Allocate the tracer array memory for each functional group.
 	//printf("Creating functional group arrays on read-in\n");
 
@@ -702,10 +709,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].addRatioTracers = Util_Alloc_Init_2D_Int(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0);
 			FunctGroupArray[i].addRatioFluxes = Util_Alloc_Init_2D_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 
-			FunctGroupArray[i].addRatioPred = Util_Alloc_Init_3D_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 0.0);
-			FunctGroupArray[i].addRatioPredGlobal = Util_Alloc_Init_4D_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 3, 0.0);
-			FunctGroupArray[i].addRatioPredGained = Util_Alloc_Init_3D_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 0.0);
-			FunctGroupArray[i].addRatioPredGainedGlobal = Util_Alloc_Init_4D_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 3, 0.0);
+			FunctGroupArray[i].addRatioPred = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 0.0);
+			FunctGroupArray[i].addRatioPredGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 3, 0.0);
+			FunctGroupArray[i].addRatioPredGained = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 0.0);
+			FunctGroupArray[i].addRatioPredGainedGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 3, 0.0);
 
 			FunctGroupArray[i].addRatioLost = Util_Alloc_Init_2D_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0);
 		}
@@ -1007,10 +1014,10 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		if(bm->track_atomic_ratio == TRUE){
 			i_free2d(FunctGroupArray[i].addRatioTracers);
 			d_free2d(FunctGroupArray[i].addRatioFluxes);
-			d_free3d(FunctGroupArray[i].addRatioPred);
-			d_free4d(FunctGroupArray[i].addRatioPredGlobal);
-			d_free3d(FunctGroupArray[i].addRatioPredGained);
-			d_free4d(FunctGroupArray[i].addRatioPredGainedGlobal);
+			d_free3longd(FunctGroupArray[i].addRatioPred);
+			d_free4longd(FunctGroupArray[i].addRatioPredGlobal);
+			d_free3longd(FunctGroupArray[i].addRatioPredGained);
+			d_free4longd(FunctGroupArray[i].addRatioPredGainedGlobal);
 			d_free2d(FunctGroupArray[i].addRatioLost);
 		}
 

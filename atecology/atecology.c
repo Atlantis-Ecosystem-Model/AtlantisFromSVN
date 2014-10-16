@@ -3104,7 +3104,7 @@ static void Reconcile_Global_Values(MSEBoxModel *bm, BoxLayerValues *boxLayerInf
 										&& ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox))
 										&& (guild == bm->which_check)){
 								fprintf(bm->logFile, "FunctGroupArray[guild].preyEaten[0][hab] = %Le\n", FunctGroupArray[guild].preyEaten[0][hab]);
-								fprintf(bm->logFile, "FunctGroupArray[guild].addRatioPred[%d][0][tracerIndex] = %e\n",
+								fprintf(bm->logFile, "FunctGroupArray[guild].addRatioPred[%d][0][tracerIndex] = %Le\n",
 									hab, FunctGroupArray[guild].addRatioPred[hab][0][tracerIndex]);
 							}
 
