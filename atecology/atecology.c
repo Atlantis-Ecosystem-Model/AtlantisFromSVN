@@ -814,8 +814,6 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 							grazeEaten = FunctGroupArray[guild].preyEaten[cohort][habitat_type];
 						}
 
-                    ;
-
 						/**
 						//if( guild == bm->which_check ){
 							fprintf(llogfp,"day: %f box%d-%d, %s-%d flux: %.20e grow: %.20e mort: %.20e dead: %.20e eaten: %Le preyEaten: %Le scalar: %.20e\n",
@@ -2969,8 +2967,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 									FunctGroupArray[guild].dead[cohort], FunctGroupArray[guild].preyEaten[cohort][wc_id],
 									FunctGroupArray[guild].grow[cohort][SN_id], FunctGroupArray[guild].grow[cohort][RN_id]);
 						 }
-						 **/
-
+						**/
 					}
 				}
 			}
@@ -3035,6 +3032,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
                             fflush(llogfp);
 						 }
 						**/
+
 
 	//					fprintf(bm->logFile, "%s:%d - SN: %e, RN: %e, NUMS: %e\n",
 	//						FunctGroupArray[guild].groupCode, cohort,

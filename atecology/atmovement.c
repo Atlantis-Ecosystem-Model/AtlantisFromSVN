@@ -335,7 +335,6 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 					preyavail = FunctGroupArray[sp].pSPEat[juv_id][prey][wc_id];  // What was in the old code - due to remapping that happens in Ecology_Init()
 				} else
 					preyavail = bm->pSPVERTeat[sp][prey][chrtstage][preystage];
-
 				switch (FunctGroupArray[preyID].groupAgeType) {
 				case AGE_STRUCTURED:
 					prey_fits = 0.0;
@@ -362,7 +361,7 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 								prey_fits = 1.0;  // Bingo, found a match and can stop looking
 								break;
 							}
-
+							
 						}
 					}
 
@@ -1447,7 +1446,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                     newden[sp][n][k][ij] *= bm->refuge_status[sp][ij][stage];
                                 }
     
-
 								/**
 								if(do_debug2){
 									fprintf(bm->logFile, "Time: %e (qrt: %d) %s-%d (stage %d) in box %d-%d newden %e, vertdistrib %e, bm->distrib %e\n",
@@ -1935,11 +1933,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									FunctGroupArray[sp].groupCode, n, ij, k, bm->boxes[ij].tr[k][den], totden[sp][n], newden[sp][n][k][ij]);
 								quit("Numbers of %s%d in box %d:%d are less than 0 or nan after movement.\n", FunctGroupArray[sp].groupCode, n, ij, k);
 							}
-
 							if (totden[sp][n] > bm->min_dens) {
 								FunctGroupArray[sp].allgone[n] = 0;
 							}
-
 
 							/**
 							//if((do_debug2) && (sp == bm->which_check)){

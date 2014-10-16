@@ -790,6 +790,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			if ((int) (EMBRYO[guild].Spawn_Now[cohort][expect_id] == TRUE))
 				//mat_pcnt = FunctGroupArray[guild].INVpopratio[juv_id][adult_id];
 				mat_pcnt = FunctGroupArray[guild].scaled_FSPB[stage];  // Should really be this as in the mature age class
+				//mat_pcnt = 1.0;
 		}
 
 		/* If scaling growth by available habitat - do so now */
