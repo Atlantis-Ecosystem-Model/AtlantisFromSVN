@@ -513,10 +513,11 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 				}
 
 				if (do_test) {
-
+				
 					//initavailfish = (fish_available);   // needed for commented out bits below
-
+					
 					preystock = bm->group_stock[prey][bm->current_box][bm->current_layer];
+					
 
 					if ( bm->UseHardFeedingWindow ){
 						sizeScalar = 1.0;
