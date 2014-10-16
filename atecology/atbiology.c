@@ -424,7 +424,6 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			pBox->diagnost[k] = boxLayerInfo->localDiagTracers[k]; /* To diagnostics */
 		for (k = 0; k < numfstatvar; k++)
 			pBox->fishstat[k] = boxLayerInfo->localFishTracers[k]; /* To fisheries statistics */
-
 	}
 
 	/** Now process sediment layers not in contact with water. **/
@@ -634,7 +633,7 @@ static void Get_Max_Flux_Change(MSEBoxModel *bm, double *tracerArray, double *fl
 
 		/* List fluxs and pools of every variable */
 		if ((bm->ecotest == 4) && (bm->dayt >= bm->checkstart)){
-			if(fluxArray[ij] > 0)
+			if(fabs(fluxArray[ij]) > 0)
 				fprintf(llogfp, "Box: %d-%d (it_count: %d) Vari ij: %d (%s) has Netflux %e and local pool is %e\n", bm->current_box, bm->current_layer, it_count,
 						ij, Varname[ij + offset], fluxArray[ij], tracerArray[ij]);
         }
@@ -905,7 +904,7 @@ static void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *loc
 			fprintf(bm->logFile, "box: %d, layer: %d, %s - bm->atEcologyModule->localTracer[%d] = %.20e, fluxFlag = %d\n",bm->current_box, bm->current_layer, Varname[i], i, localWCTracers[i], Fluxflag[i]);
 		**/
 
-		if (!(_finite(localWCTracers[i]))) {
+		if (!(_finite(localWCTracers[i])) || isnan(localWCTracers[i])) {
 			fprintf(llogfp,"Copy_WC_Tracers - day: %e, box: %d, layer: %d %s (%d) localpool set to: %e.\n",
 					bm->dayt, bm->current_box, bm->current_layer, Varname[i], i, localWCTracers[i]);
 			fflush(llogfp);
