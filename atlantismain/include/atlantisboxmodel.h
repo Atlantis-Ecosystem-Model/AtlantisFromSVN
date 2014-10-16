@@ -369,6 +369,11 @@
 	#define FALSE		0
 #endif
 
+
+//#define TURNOFFGROWTH_INVERTS 1
+//#define TURNOFFNUMS 1
+//#define TURNOFFGROWTH_VERTS 1
+//#define NO_RATIO
 /**
  * The possible model projections - used to calculate the proportaion of a timesteps day light.
  */
@@ -384,7 +389,7 @@ typedef enum {
 /**/
 //#if !defined(min)
 #ifndef min
-#define min(x,y)  ( (x) <= (y) ? (x) : (y) )
+#define min(x,y)  ( (x) <= (y) ? (x) : (y)
 #endif
 
 #if !defined(min)
