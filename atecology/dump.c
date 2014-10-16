@@ -287,7 +287,7 @@ void init_from_bm_dump(char* fname, tr2ex* e)
     NC_get_att_text(fname, fid, NC_GLOBAL, "geometry", buf);
 
     if ((f = Open_Input_File(bm->inputFolder,buf, "r")) == NULL)
-	quit("error: %s: %s\n", buf, strerror(errno));
+	quit("error: %s%s: %s\n", bm->inputFolder, buf, strerror(errno));
 
     if (verbose)
 	printf("geometry:\n  file = \"%s\"\n", buf);

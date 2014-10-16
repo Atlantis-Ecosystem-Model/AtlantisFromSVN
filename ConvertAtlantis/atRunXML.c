@@ -30,8 +30,8 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	xmlInitParser();
 	LIBXML_TEST_VERSION
 
-	if ((fp = Open_Input_File(bm->inputFolder,fileName, "rt")) == NULL) {
-		quit("Cannot open run input file %s. \n", fileName);
+	if ((fp = Open_Input_File(bm->inputFolder, fileName, "rt")) == NULL) {
+		quit("Cannot open run input file %s%s\n", bm->inputFolder, fileName);
 	}
 
 	doc = xmlNewDoc((unsigned char *) "1.0");

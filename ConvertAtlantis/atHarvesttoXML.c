@@ -773,7 +773,7 @@ void Convert_Harvest_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileNam
 	LIBXML_TEST_VERSION
 
 	if ((fp = Open_Input_File(bm->inputFolder,fileName, "rt")) == NULL) {
-		quit("Cannot open harvest input file %s. \n", fileName);
+		quit("Cannot open harvest input file %s%s\n", bm->inputFolder, fileName);
 	}
 
 	doc = xmlNewDoc((unsigned char *) "1.0");

@@ -38,7 +38,7 @@ static void Read_Ecology_Time_Series(MSEBoxModel *bm, char *key, TimeSeries **ts
 
 	/* Open the file */
 	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
-		quit("Read_Ecology_Time_Series: Can't open %s\n", bm->forceIfname);
+		quit("Read_Ecology_Time_Series: Can't open %s%s\n", bm->inputFolder, bm->forceIfname);
 
 	/** Get time series **/
 	/* Find time series name in parameter file */
@@ -84,7 +84,7 @@ void Ecology_Read_Recruit_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *
 
 	/* Open the file */
 	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
-		quit("Ecology_Read_Recruit_TS: Can't open %s\n", bm->forceIfname);
+		quit("Ecology_Read_Recruit_TS: Can't open %s%s\n", bm->inputFolder, bm->forceIfname);
 
 	/** Get recruitment time series **/
 	/* Find time series name in parameter file */
@@ -125,7 +125,7 @@ void Ecology_Read_Enviro_Forcing(MSEBoxModel *bm, char *key, TimeSeries **ts, ch
 
 	/* Open the file */
 	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
-		quit("Ecology_Read_Enviro_Forcing: Can't open %s\n", bm->forceIfname);
+		quit("Ecology_Read_Enviro_Forcing: Can't open %s%s\n", bm->inputFolder, bm->forceIfname);
 
 	/* Find time series name in parameter file */
 	set_keyprm_errfn(err);

@@ -520,7 +520,7 @@ void read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char
 
 	/* Open parameter file */
 	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
-		quit("read_bm_ts: Can't open %s\n", bm->forceIfname);
+		quit("read_bm_ts: Can't open %s%s\n", bm->inputFolder,bm->forceIfname);
 
 	/* Find time series name in parameter file */
 	set_keyprm_errfn(err);
@@ -576,7 +576,7 @@ void read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_unit
 
 	/* Open parameter file */
 	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
-		quit("read_bm_ts: Can't open %s\n", bm->forceIfname);
+		quit("read_bm_ts: Can't open %%s\n", bm->inputFolder, bm->forceIfname);
 
 	/* Find time series name in parameter file */
 	set_keyprm_errfn(err);

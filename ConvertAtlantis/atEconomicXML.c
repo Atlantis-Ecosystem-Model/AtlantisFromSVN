@@ -796,7 +796,7 @@ void Convert_Economic_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileNa
 	LIBXML_TEST_VERSION
 
 	if ((fp = Open_Input_File(bm->inputFolder,fileName, "rt")) == NULL) {
-		quit("Cannot open economic input file. \n");
+		quit("Cannot open economic input file %s%s\n", bm->inputFolder, fileName);
 	}
 
 	doc = xmlNewDoc((unsigned char *) "1.0");

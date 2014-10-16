@@ -3026,7 +3026,7 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm) {
 
 	/* Open the file */
 	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
-		quit("Ecology_Read_Larval_Matrix: Can't open %s\n", bm->forceIfname);
+		quit("Ecology_Read_Larval_Matrix: Can't open %s%s\n", bm->inputFolder, bm->forceIfname);
 
 	/* Set error routine to warn if parameters not found */
 	set_keyprm_errfn(warn);

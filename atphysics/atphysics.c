@@ -221,7 +221,7 @@ void initPhysics(MSEBoxModel *bm) {
 
 	/* Open parameter file */
 	if ((pfp = Open_Input_File(bm->inputFolder,bm->physprmIfname, "r")) == NULL)
-		quit("initPhysics: can't open parameter file %s\n", bm->physprmIfname);
+		quit("initPhysics: can't open parameter file %s%s\n", bm->inputFolder, bm->physprmIfname);
 
 	/* Set decay routine */
 	decay = decay_exact;
