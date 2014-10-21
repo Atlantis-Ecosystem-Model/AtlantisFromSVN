@@ -132,8 +132,6 @@ void dfRead(char *folderPath, char *name, Datafile *df) {
 	strcpy(df->name, name);
 
 
-	printf("dfread , folderPath= %s, name= %s\n", folderPath, name);
-
 	sprintf(tempFileName, "%s%s", folderPath, name);
 	/* Try to open the file */
 	if (nc_open(tempFileName, NC_NOWRITE, &fid) == NC_NOERR) {
@@ -304,7 +302,7 @@ int dfFindTime(Datafile *df, double r, int rwind, double *newt) {
 		*newt = r;
 		return (0);
 	}
-    
+
 	/* Check whether t is within the table range */
 	if (r <= df->records[ilow]) {
 		*newt = r;

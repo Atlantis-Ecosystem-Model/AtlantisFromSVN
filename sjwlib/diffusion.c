@@ -195,3 +195,19 @@ solvetri(double *Cm1, double *C, double *Cp1, double *rhs,
     for(i=imax-1; i>=imin; i--)
 	x[i] -= ud[i+1]*x[i+1];
 }
+
+/**
+ * Free up the diffusion arrays that have been allocated.
+ *
+ *
+ */
+void free_diffusion1d() {
+
+	if (Cm1 != NULL) {
+		free1d(Cm1);
+		free1d(C);
+		free1d(Cp1);
+		free1d(rhs);
+		free1d(ud);
+	}
+}
