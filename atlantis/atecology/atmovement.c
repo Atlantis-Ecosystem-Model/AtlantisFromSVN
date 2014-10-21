@@ -738,10 +738,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			if (bm->debug && (((bm->debug == debug_migrate) || (bm->debug == debug_age)) && (((sp == bm->which_check) && (bm->dayt > bm->checkstart))
 					|| (bm->which_check > bm->K_num_tot_sp)))) {
 				do_debug2 = 1;
-			} else
+			} else{
 				do_debug2 = 0;
-			if((bm->which_check == sp) && (bm->dayt >= bm->checkstart)){
-				do_debug2 = 1;
 			}
 
 			/* Skip over groups not in the model */
@@ -989,9 +987,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				do_debug2 = 1;
 			} else
 				do_debug2 = 0;
-			if((bm->which_check == sp) && (bm->dayt >= bm->checkstart)){
-				do_debug2 = 1;
-			}
 
 			/* Skip over groups not in the model */
 			if (!flagsp)
