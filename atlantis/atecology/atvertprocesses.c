@@ -1395,10 +1395,10 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				boxLayerInfo->DetritusProd[wc_id][DRdet_id] += VprodDRchrt;
 
 				/* Bec add - check with Beth */
-				boxLayerInfo->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[RefDetIndex][wc_id];
-				boxLayerInfo->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[LabDetIndex][wc_id];
-				boxLayerInfo->DetritusLost[SED][DRdet_id] += GRAZEinfo[RefDetIndex][SED];
-				boxLayerInfo->DetritusLost[SED][DLdet_id] += GRAZEinfo[LabDetIndex][SED];
+//				boxLayerInfo->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[RefDetIndex][wc_id];
+//				boxLayerInfo->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[LabDetIndex][wc_id];
+//				boxLayerInfo->DetritusLost[SED][DRdet_id] += GRAZEinfo[RefDetIndex][SED];
+//				boxLayerInfo->DetritusLost[SED][DLdet_id] += GRAZEinfo[LabDetIndex][SED];
 
 				if(bm->track_atomic_ratio == TRUE){
 
@@ -1417,52 +1417,54 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				boxLayerInfo->DetritusProdGlobal[level_id][wc_id][DLdet_id] += VprodDLchrt;
 				boxLayerInfo->DetritusProdGlobal[level_id][wc_id][DRdet_id] += VprodDRchrt;
 
-				boxLayerInfo->DetritusLostGlobal[level_id][wc_id][DRdet_id] += GRAZEinfo[RefDetIndex][wc_id];
-				boxLayerInfo->DetritusLostGlobal[level_id][wc_id][DLdet_id] += GRAZEinfo[LabDetIndex][wc_id];
-
-				boxLayerInfo->DetritusLostGlobal[level_id][SED][DRdet_id] += GRAZEinfo[RefDetIndex][SED];
-				boxLayerInfo->DetritusLostGlobal[level_id][SED][DLdet_id] += GRAZEinfo[LabDetIndex][SED];
+//				boxLayerInfo->DetritusLostGlobal[level_id][wc_id][DRdet_id] += GRAZEinfo[RefDetIndex][wc_id];
+//				boxLayerInfo->DetritusLostGlobal[level_id][wc_id][DLdet_id] += GRAZEinfo[LabDetIndex][wc_id];
+//
+//				boxLayerInfo->DetritusLostGlobal[level_id][SED][DRdet_id] += GRAZEinfo[RefDetIndex][SED];
+//				boxLayerInfo->DetritusLostGlobal[level_id][SED][DLdet_id] += GRAZEinfo[LabDetIndex][SED];
 
 				boxLayerInfo->NutsProdGlobal[level_id][wc_id][NH_id] += VreleaseNHchrt;
 
 				/* Update the invertebrate eaten values  - the vertebrates have already been handled in Partition_Grazed_Fish. */
 				for (habitat = wc_id; habitat < bm->num_active_habitats; habitat++) {
 					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-						if (FunctGroupArray[sp].isVertebrate == FALSE) {
-							FunctGroupArray[sp].preyEaten[0][habitat] += GRAZEinfo[sp][habitat];
-							FunctGroupArray[sp].preyEatenGlobal[0][level_id][habitat] += GRAZEinfo[sp][habitat];
+						if(GRAZEinfo[sp][habitat] > 0){
+							if (FunctGroupArray[sp].isVertebrate == FALSE) {
+								FunctGroupArray[sp].preyEaten[0][habitat] += GRAZEinfo[sp][habitat];
+								FunctGroupArray[sp].preyEatenGlobal[0][level_id][habitat] += GRAZEinfo[sp][habitat];
 
 
-							/**
-							if((sp == bm->which_check) && (GRAZEinfo[sp][habitat] > 0)){
-								fprintf(llogfp,"box%d-%d guildcase %s-%d eating %s-%d habitat: %d preyEaten: %Le, preyEatenGlobal: %Le grazeinfo: %.20e\n",
-										bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, cohort, FunctGroupArray[sp].groupCode, 0,
-										habitat, FunctGroupArray[sp].preyEaten[0][habitat],
-										FunctGroupArray[sp].preyEatenGlobal[0][level_id][habitat],
-										GRAZEinfo[sp][habitat]);
+								/**
+								if((sp == bm->which_check) && (GRAZEinfo[sp][habitat] > 0)){
+									fprintf(llogfp,"box%d-%d guildcase %s-%d eating %s-%d habitat: %d preyEaten: %Le, preyEatenGlobal: %Le grazeinfo: %.20e\n",
+											bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, cohort, FunctGroupArray[sp].groupCode, 0,
+											habitat, FunctGroupArray[sp].preyEaten[0][habitat],
+											FunctGroupArray[sp].preyEatenGlobal[0][level_id][habitat],
+											GRAZEinfo[sp][habitat]);
+								}
+								**/
+
+
+								if(bm->track_atomic_ratio == TRUE && FunctGroupArray[sp].groupType != LAB_DET && FunctGroupArray[sp].groupType != REF_DET){
+
+									/* Only account for loss of element in prey - gain in predator is handled when we calculate the growth value. */
+									Loose_Element_From_Prey(bm, boxLayerInfo, habitat, sp, 0, GRAZEinfo[sp][habitat], level_id, isGlobal);
+								}
+
 							}
-							**/
+							biomass_correction = Get_Biomass_Correction(bm, sp, level_id);
+							bm->calcMnumPerPred[sp][guildcase][current_id] += (GRAZEinfo[sp][habitat] * biomass_correction);
+							bm->calcTrackedMort[sp][0][0][ongoingM2_id] += (GRAZEinfo[sp][habitat] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
+							bm->calcTrackedPredMort[sp][0][0][guildcase][ongoing_id] += (GRAZEinfo[sp][habitat] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
 
-
-							if(bm->track_atomic_ratio == TRUE && GRAZEinfo[sp][habitat] > 0){// && FunctGroupArray[sp].groupType != LAB_DET && FunctGroupArray[sp].groupType != REF_DET){
-
-								/* Only account for loss of element in prey - gain in predator is handled when we calculate the growth value. */
-								Loose_Element_From_Prey(bm, boxLayerInfo, habitat, sp, 0, GRAZEinfo[sp][habitat], level_id, isGlobal);
-							}
+							/*
+							 if((bm->dayt > 100.0)& (bm->current_box == 7)){
+							 fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e bm->INVERT_PREYeaten: %e bm->INVERT_PREYeatenGlobal: %e (sp: %d, availfish: %d)\n",
+							 bm->dayt, it_count, FunctGroupArray[guild].groupCode[prey], FunctGroupArray[guildcase].groupCode, bm->calcMnumPerPred[prey][guildcase][current_id], GRAZEinfo[sp], bm->INVERT_PREYeaten[sp], bm->INVERT_PREYeatenGlobal[level_id][sp], sp, availfish_id);
+							 }
+							 */
 
 						}
-						biomass_correction = Get_Biomass_Correction(bm, sp, level_id);
-						bm->calcMnumPerPred[sp][guildcase][current_id] += (GRAZEinfo[sp][habitat] * biomass_correction);
-						bm->calcTrackedMort[sp][0][0][ongoingM2_id] += (GRAZEinfo[sp][habitat] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
-						bm->calcTrackedPredMort[sp][0][0][guildcase][ongoing_id] += (GRAZEinfo[sp][habitat] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
-
-						/*
-						 if((bm->dayt > 100.0)& (bm->current_box == 7)){
-						 fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e bm->INVERT_PREYeaten: %e bm->INVERT_PREYeatenGlobal: %e (sp: %d, availfish: %d)\n",
-						 bm->dayt, it_count, FunctGroupArray[guild].groupCode[prey], FunctGroupArray[guildcase].groupCode, bm->calcMnumPerPred[prey][guildcase][current_id], GRAZEinfo[sp], bm->INVERT_PREYeaten[sp], bm->INVERT_PREYeatenGlobal[level_id][sp], sp, availfish_id);
-						 }
-						 */
-
 					}
 				}
 
@@ -2066,6 +2068,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 								/* If semelparous reproduction */
 								if (flagmother < 0)
 									Migration[species][ij][cohort][DEN_id] *= (1.0 - FunctGroupArray[species].scaled_FSPB[cohort]);
+
 							}
 
 							/**/
@@ -2422,6 +2425,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 										recruit_outside = 1;
 									}
 								}
+
 								if (recruit_outside) {
 									Migration[species][ij][0][DEN_id] += temprec;
 									MIGrecruit[species][ij] = temprec;

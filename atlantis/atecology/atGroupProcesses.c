@@ -102,6 +102,8 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int h
 
 		if(bm->track_atomic_ratio == TRUE){
 			Loose_Element_From_Prey(bm, boxLayerInfo, habitatType, pelagicBactIndex, 0, GRAZEinfo[pelagicBactIndex][wc_id], wc_id, isGlobal);
+			Loose_Element_From_Prey(bm, boxLayerInfo, habitatType, RefDetIndex, 0, GRAZEinfo[RefDetIndex][wc_id], wc_id, isGlobal);
+			Loose_Element_From_Prey(bm, boxLayerInfo, habitatType, LabDetIndex, 0, GRAZEinfo[LabDetIndex][wc_id], wc_id, isGlobal);
 
 		}
 
@@ -141,7 +143,8 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int h
 
 		if(bm->track_atomic_ratio == TRUE){
 			Loose_Element_From_Prey(bm, boxLayerInfo, habitatType, SedBactIndex, 0, GRAZEinfo[SedBactIndex][sed_id], sed_id, isGlobal);
-
+			Loose_Element_From_Prey(bm, boxLayerInfo, habitatType, RefDetIndex, 0, GRAZEinfo[RefDetIndex][sed_id], sed_id, isGlobal);
+			Loose_Element_From_Prey(bm, boxLayerInfo, habitatType, LabDetIndex, 0, GRAZEinfo[LabDetIndex][sed_id], sed_id, isGlobal);
 		}
 
 		bm->calcMnumPerPred[SedBactIndex][guild][current_id] += (GRAZEinfo[SedBactIndex][sed_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[guild].habitatCoeffs[SED]);
@@ -186,6 +189,14 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int h
 		if(bm->track_atomic_ratio == TRUE){
 			Loose_Element_From_Prey(bm, boxLayerInfo, wc_id, pelagicBactIndex, 0, GRAZEinfo[pelagicBactIndex][wc_id], epi_id, isGlobal);
 			Loose_Element_From_Prey(bm, boxLayerInfo, sed_id, SedBactIndex, 0, GRAZEinfo[SedBactIndex][sed_id], epi_id, isGlobal);
+
+			Loose_Element_From_Prey(bm, boxLayerInfo, wc_id, RefDetIndex, 0, GRAZEinfo[RefDetIndex][wc_id], epi_id, isGlobal);
+			Loose_Element_From_Prey(bm, boxLayerInfo, sed_id, RefDetIndex, 0, GRAZEinfo[RefDetIndex][sed_id], epi_id, isGlobal);
+
+
+			Loose_Element_From_Prey(bm, boxLayerInfo, wc_id, LabDetIndex, 0, GRAZEinfo[LabDetIndex][wc_id], epi_id, isGlobal);
+			Loose_Element_From_Prey(bm, boxLayerInfo, sed_id, LabDetIndex, 0, GRAZEinfo[LabDetIndex][sed_id], epi_id, isGlobal);
+
 		}
 
 		boxLayerInfo->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[RefDetIndex][wc_id];
@@ -699,7 +710,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 	double DL = 0.0, DR = 0.0, mat_pcnt = 0.0, avail_fishfood = 0.0, area_hab = 1.0, realised_mum = 0.0;
 	double initialBiomass = 0;
 	int feed_while_spawn = 1, preyID, sp, hab;
-	/*int addGrazeInfo = FALSE;*/
+	int addGrazeInfo = FALSE;
 	int spawn_now = (int) (FunctGroupArray[guild].speciesParams[spawn_now_id]);
 	double PB_scale = p_PBwc;
 	double BB_scale = 0.0, mL_other = 0.0, DLsed = 0.0, DRsed = 0.0, avail_Ice_Bact= 0.0;
@@ -766,8 +777,8 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		 * */
 
 		// TODO: Get rid of this - pretty sure its a bug in the orginal code.
-		/*if (FunctGroupArray[guild].groupType == PWN && cohort == adult_id && habitatType != EPIFAUNA)
-			addGrazeInfo = TRUE;*/
+		if (FunctGroupArray[guild].groupType == PWN && cohort == adult_id && habitatType != EPIFAUNA)
+			addGrazeInfo = TRUE;
 	}
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
@@ -904,7 +915,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 						fprintf(bm->logFile, "eaten by %s, GRAZEinfo[sp][hab] = %e\n", FunctGroupArray[guild].groupCode, GRAZEinfo[sp][hab]);
 					}*/
 
-					if(bm->track_atomic_ratio == TRUE){
+					if(bm->track_atomic_ratio == TRUE && FunctGroupArray[sp].groupType != LAB_DET && FunctGroupArray[sp].groupType != REF_DET){
 						if (FunctGroupArray[guild].groupType == CEP)
 							/* Only account for loss in element in prey - gain in predator is handled when we calculate the growth value. */
 							Loose_Element_From_Prey(bm, boxLayerInfo, hab, sp, 0, GRAZEinfo[sp][hab], WC, isGlobal);
@@ -919,12 +930,12 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 					bm->calcTrackedPredMort[sp][0][0][guild][ongoing_id] += (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
 
 					/* If this is done the grazeLive values will have been calculated twice  - the grazelive values are added in eat?*/
-					/*if (addGrazeInfo == TRUE) {
+					if (addGrazeInfo == TRUE) {
 						if (FunctGroupArray[sp].groupType != LAB_DET && FunctGroupArray[sp].groupType != REF_DET && FunctGroupArray[sp].groupType
 								!= CARRION) {
 							FunctGroupArray[guild].GrazeLive[cohort] += GRAZEinfo[sp][hab];
 						}
-					}*/
+					}
 
 					if (FunctGroupArray[guild].diagTol == 2 && it_count == 1) {
 
@@ -935,7 +946,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 							FunctGroupArray[sp].preyEatenGlobal[0][wc_id][hab] += GRAZEinfo[sp][hab];
 						else
 							FunctGroupArray[sp].preyEatenGlobal[0][habitatType][hab] += GRAZEinfo[sp][hab];
-
+							
 					}
 				}
 			}
@@ -1572,7 +1583,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 					}
 					**/
 
-					if(bm->track_atomic_ratio == TRUE ){
+					if(bm->track_atomic_ratio == TRUE && FunctGroupArray[sp].groupType != LAB_DET && FunctGroupArray[sp].groupType != REF_DET){
 						/* Only account for loss in element in prey - gain in predator is handled when we calculate the growth value. */
 						Loose_Element_From_Prey(bm, boxLayerInfo, hab, sp, 0, GRAZEinfo[sp][hab], epi_id, isGlobal);
 					}
@@ -1584,7 +1595,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 
 					if (FunctGroupArray[guild].diagTol == 2 && it_count == 1){
 						FunctGroupArray[sp].preyEatenGlobal[0][epi_id][hab] += GRAZEinfo[sp][hab];
-
+						
 					}
 				}
 			}
@@ -1744,7 +1755,7 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 						}
 						**/
 
-						if(bm->track_atomic_ratio == TRUE){
+						if(bm->track_atomic_ratio == TRUE && FunctGroupArray[sp].groupType != LAB_DET && FunctGroupArray[sp].groupType != REF_DET){
 							/* Only account for loss in element in prey - gain in predator is handled when we calculate the growth value. */
 							Loose_Element_From_Prey(bm, boxLayerInfo, hab, sp, 0, GRAZEinfo[sp][hab], epi_id, isGlobal);
 						}
@@ -1763,7 +1774,7 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 				b += GRAZEinfo[sp][wc_id];
 				FunctGroupArray[sp].preyEaten[0][sed_id] += GRAZEinfo[sp][wc_id];
 
-				if(bm->track_atomic_ratio == TRUE ){
+				if(bm->track_atomic_ratio == TRUE && FunctGroupArray[sp].groupType != LAB_DET && FunctGroupArray[sp].groupType != REF_DET){
 				
 					/* Only account for loss in element in prey - gain in predator is handled when we calculate the growth value. */
 					Loose_Element_From_Prey(bm, boxLayerInfo, sed_id, sp, 0, GRAZEinfo[sp][wc_id], epi_id, isGlobal);
