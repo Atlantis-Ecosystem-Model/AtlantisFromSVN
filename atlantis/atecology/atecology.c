@@ -1718,21 +1718,11 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 						                           - FunctGroupArray[guild].dead[0]
 						                           - FunctGroupArray[guild].preyEaten[0][habitat_type];
 
-						/*if(guild == 26 && bm->current_box == 1 && bm->current_layer == 0){
-							fprintf(bm->logFile, "flux = %e\n", boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[0]]);
-							fprintf(bm->logFile, "Growth = %e, mortality = %e, dead = %e, eaten = %Le\n", FunctGroupArray[guild].growth[cohort],
-									FunctGroupArray[guild].mortality[cohort], FunctGroupArray[guild].dead[0], FunctGroupArray[guild].preyEaten[0][habitat_type]);
-						}*/
-
-						/*if(guild == 57){
-							fprintf(bm->logFile, "flux = %e\n", boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[0]]);
-							fprintf(bm->logFile, "Growth = %e, lysyis = %e, mortality = %e, dead = %e, eaten = %Le\n",
-									FunctGroupArray[guild].growth[0],
-									FunctGroupArray[guild].lysis[0],
-									FunctGroupArray[guild].mortality[0],
-									FunctGroupArray[guild].dead[0],
-									FunctGroupArray[guild].preyEaten[0][habitat_type]);
-						}*/
+						/**if(guild == 41 && bm->current_box == 1 ){
+							fprintf(bm->logFile, "it_count = %d, flux = %.20e\n", it_count, boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[0]]);
+							fprintf(bm->logFile, "Growth = %e, mortality = %e, lysis = %e, dead = %e, eaten = %Le\n", FunctGroupArray[guild].growth[0],
+									FunctGroupArray[guild].mortality[0], FunctGroupArray[guild].lysis[0], FunctGroupArray[guild].dead[0], FunctGroupArray[guild].preyEaten[0][habitat_type]);
+						}**/
 
 						if(bm->track_atomic_ratio == TRUE){
 
@@ -1753,10 +1743,6 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 										= boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[0]] * FunctGroupArray[guild].speciesParams[flux_damp_id];
 							}
 						}
-//						if(guild == 45){
-//							fprintf(bm->logFile, "flux = %e\n", boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[0]]);
-//
-//						}
 
 						boxLayerInfo->DebugFluxInfo[guild][habitat_type][gain_id] = FunctGroupArray[guild].growth[0];
 						boxLayerInfo->DebugFluxInfo[guild][habitat_type][loss_id] = FunctGroupArray[guild].mortality[0]
@@ -2637,18 +2623,10 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 									boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[cohort]] += -dead -grazeEaten;
 
-									/*if(guild == 26 && bm->current_box == 1 && bm->current_layer == 0){
-											fprintf(bm->logFile, "flux = %e\n", boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[cohort]]);
+									/**if(guild == 41 && bm->current_box == 1 && bm->current_layer == 0){
+											fprintf(bm->logFile, "flux = %.20e\n", boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[cohort]]);
 											fprintf(bm->logFile, " dead = %e, eaten = %Le\n", dead,grazeEaten);
-										}*/
-
-									/*if(guild == 57){
-										fprintf(bm->logFile, "epibenthic - epi - flux = %e\n", boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[0]]);
-										fprintf(bm->logFile, "dead = %e, eaten = %Le\n",
-												dead,
-												grazeEaten);
-									}*/
-
+										}**/
 
 									if(bm->track_atomic_ratio == TRUE){
 
