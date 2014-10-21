@@ -1067,6 +1067,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	}
 	/**/
 
+
 	*GrazeLive = FunctGroupArray[guildcase].GrazeLive[chrt];
 
 	/* Handle grazing of aquaculture feed */

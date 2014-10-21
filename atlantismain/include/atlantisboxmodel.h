@@ -370,6 +370,8 @@
 #endif
 
 //#define NO_RATIO
+//#define TURN_OFF_P_IN_VERTEBRATES 1
+
 /**
  * The possible model projections - used to calculate the proportaion of a timesteps day light.
  */
