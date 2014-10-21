@@ -718,7 +718,6 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].addRatioPredGainedGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 3, 0.0);
 
 			FunctGroupArray[i].addRatioLost = Util_Alloc_Init_2D_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0);
-			FunctGroupArray[i].addRatio_graze = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 3, 0.0);
 		}
 	}
 
@@ -1023,8 +1022,6 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			d_free3longd(FunctGroupArray[i].addRatioPredGained);
 			d_free4longd(FunctGroupArray[i].addRatioPredGainedGlobal);
 			d_free2d(FunctGroupArray[i].addRatioLost);
-
-			d_free3longd(FunctGroupArray[i].addRatio_graze);
 		}
 
 		if(bm->flag_macro_model)
