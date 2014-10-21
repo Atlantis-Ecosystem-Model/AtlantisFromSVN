@@ -1046,6 +1046,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Read in external biology forcing netcdf data */
 	Init_External_Scalars(bm);
 
+	if(verbose)
+		printf("Ecology initialisation done\n");
+
 	return;
 }
 
@@ -2207,14 +2210,15 @@ void Check_Input_Data(MSEBoxModel *bm, FILE *llogfp) {
 void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp) {
 	int totalNumberDiagVars, totalNumberDynVars;
 
-	//printf("Creating PreLoad arrays\n");
-
 	//totalNumberVars = 2 * numwcvar + numepivar + numdiagvar + numfstatvar;
 	totalNumberDynVars = 2 * numwcvar + numepivar;
 	totalNumberDiagVars = numdiagvar + numfstatvar;
 
 	/* Build global vectors ******************************************************************
 	 Using sjwlib routines for doubles and ints but spell it out in standard c for Name case */
+
+	if(verbose > 0)
+		printf("Allocate fluxes and flags\n");
 
 	/* Now those for the eco libraries */
 	Fluxflag = (int *) i_alloc1d(totalNumberDynVars);
@@ -2923,6 +2927,10 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 
 static void Set_Default_Species_Values(MSEBoxModel *bm, FILE *llogfp) {
 	int i;
+
+	if(verbose > 0)
+		printf("Setting default values\n");
+
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		FunctGroupArray[i].speciesParams[feed_while_spawn_id] = 1;
 	}

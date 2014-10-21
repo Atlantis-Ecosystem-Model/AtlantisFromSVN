@@ -43,6 +43,9 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 	int i, b, nf, sp;
 	char convertedXMLFileName[STRLEN];
 
+	if(verbose)
+		printf("Starting fisheries param read\n");
+
 	if (!bm->flag_fisheries_on) {
 
 		/* If assessment is on then we do need to read in the fishery definition file */
