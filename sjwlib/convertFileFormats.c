@@ -417,9 +417,6 @@ int Convert_File_Format(char *fileName, char *tempFileName) {
 	sprintf(tempFileName, "TempFile_%d.txt", getpid());
 #endif
 
-	printf("fileName = %s\n", fileName);
-	printf("tempFileName = %s\n", tempFileName);
-
 	if ((inputFile = fopen(fileName, "r")) == NULL)
 		return -1;
 	outputFile = fopen(tempFileName, "w");
@@ -476,7 +473,6 @@ FILE *Open_Input_File(const char *inputFolder, const char *name, const char *mod
 
 	sprintf(fileName, "%s%s", inputFolder, name);
 
-	printf("fileName = %s\n", fileName);
 	if (strstr(fileName, ".nc") != NULL) {
 		return fopen(fileName, mode);
 
