@@ -715,7 +715,7 @@ void Carbon_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 		C_flux = bm->atomicRatioInfo->C_respiration
 				+  bm->atomicRatioInfo->C_decomp
 				+ bm->atomicRatioInfo->C_trans
-				- boxLayerInfo->NutsLost[wc_id][C_id]
+				- boxLayerInfo->NutsLost[habitatType][C_id]
 				+ boxLayerInfo->NutsProd[habitatType][C_id];
 
 		boxLayerInfo->localWCFlux[C_i] = C_flux;
@@ -724,7 +724,7 @@ void Carbon_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 		C_flux = bm->atomicRatioInfo->C_respiration
 					+ bm->atomicRatioInfo->C_decomp
 					+ bm->atomicRatioInfo->C_trans
-					- boxLayerInfo->NutsLost[wc_id][C_id]
+					- boxLayerInfo->NutsLost[habitatType][C_id]
 					+ boxLayerInfo->NutsProd[habitatType][C_id];
 
 		boxLayerInfo->localSEDFlux[C_i] = C_flux;
