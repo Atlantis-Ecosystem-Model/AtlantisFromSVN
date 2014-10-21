@@ -599,7 +599,7 @@ void read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_unit
 
 	/* Check that variable has requested units */
 	if (id && varname && varunit && strcasecmp((*ts)->varunit[*id], varunit) != 0)
-		quit("read_cell_ts: %s units must be %s\n", varname, varunit);
+		quit("read_cell_ts: %s units must be '%s', values are '%s'\n", varname, varunit, (*ts)->varunit[*id]);
 
 	/* Convert time units if necessary */
 	if (strcmp(t_units, (*ts)->t_units) != 0)
