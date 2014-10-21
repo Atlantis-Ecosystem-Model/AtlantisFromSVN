@@ -93,6 +93,10 @@ void vdiffBMwc(MSEBoxModel *bm, double ***newval)
 				c[0] = bp->bottSi;
 			else if(!strcmp(bm->tinfo[n].name, "MicroNut"))
 				c[0] = bp->bottFe;
+			else if (bm->track_atomic_ratio && (strcmp(bm->tinfo[n].name, "Phosphorus") == 0))
+				c[0] = bp->bottP;
+			else if (bm->track_atomic_ratio && (strcmp(bm->tinfo[n].name, "Carbon") == 0))
+				c[0] = bp->bottC;
 
 		}
 

@@ -371,7 +371,9 @@
 
 //#define NO_RATIO
 //#define TURN_OFF_P_IN_VERTEBRATES 1
-
+//#define VERTS_TURN_OFF_GROWTH 1
+//#define VERTS_TURN_OFF_NUMS_CHANGE 1
+//#define TURN_OFF_EATING_VERTS 1	// Turn off growth in vertebrates due to eating vertebrates.
 /**
  * The possible model projections - used to calculate the proportaion of a timesteps day light.
  */
@@ -2868,6 +2870,13 @@ typedef struct {
 	double bottFe; /**< Original bottom Fe for use in resetting flux through open bottom boundary
 	 layer in open ocean boxes */
 
+	double bottP; /**< Original bottom P for use in resetting flux through open bottom boundary
+		 layer in open ocean boxes */
+
+	double bottC; /**< Original bottom C for use in resetting flux through open bottom boundary
+		 layer in open ocean boxes */
+
+
 	int zone; /**< Fishing zone the box is in */
 
 	double prop_light_time; /**< proportion of the time step that is daylight in this box */
@@ -4587,6 +4596,7 @@ double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt);
 /* Fisheries related prototypes */
 void setSPid(MSEBoxModel *bm);
 void Harvest_Read_Time_Series(char *folderPath, char *name, char *tsname, char *t_units, FisheryTimeSeries **ts, int *nts, int *typets);
+void Harvest_Free_Time_Series(FisheryTimeSeries *fts, int nnts);
 
 /* Assessment related prototypes */
 // Used to be in atsample.h but put here as also called from atManageTier
