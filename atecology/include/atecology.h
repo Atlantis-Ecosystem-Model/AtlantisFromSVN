@@ -376,6 +376,7 @@ double *getTracerArray(BoxLayerValues *boxLayerInfo, int habitatType);
 /* Functions related to larval dispersion */
 int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp);
 int Load_Imposed_Recruits(MSEBoxModel *bm, FILE *llogfp);
+void Free_Imposed_Recruits(MSEBoxModel *bm);
 
 double Get_Imposed_MultRecruits(MSEBoxModel *bm, int guildcase, int do_debug, int boxkey_id, FILE *llogfp);
 
