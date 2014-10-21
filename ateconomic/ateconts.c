@@ -110,14 +110,10 @@ void Read_Econ_Time_Series(char *folderPath, char *name, char *tsname, char *t_u
 	/* Data */
     sprintf(key,"%sts%d.data",tsname,i);
 
-	fprintf(stderr, "Loading %s\n", key);
-
 	readkeyprm_s(fp,key,buf);
     tsRead(folderPath, buf,&fts[i].ts);
 	if(verbose > 1)
 		tsPrintInfo(&fts[i].ts,stderr);
-
-	fprintf(stderr,"Loaded %s\n", fts[i].ts.df->name);
 
 	/* Check data time units */
 	if( strcmp(fts[i].ts.t_units,t_units) != 0 ) {

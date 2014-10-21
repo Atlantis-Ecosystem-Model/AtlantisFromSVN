@@ -2017,6 +2017,8 @@ void Ecology_Free(MSEBoxModel *bm) {
 	Free_Embryo(bm);
 	
 	/* Free up the external scaling memory */
+
+	Free_Imposed_Recruits(bm);
 	if (bm->use_external_scaling) {
 		Free_Scalar_Prop(bm, bm->externalBiologyInput);
 	}

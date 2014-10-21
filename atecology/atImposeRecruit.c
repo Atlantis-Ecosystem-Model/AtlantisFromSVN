@@ -136,3 +136,17 @@ double Get_Loaded_MultRecruits(MSEBoxModel *bm, int guildcase, int boxkey_id, in
 
 	return tsEvaled;
 }
+
+/**
+ * Free up the Imposed Recruits Time Series.
+ * 
+ * 
+ */
+void Free_Imposed_Recruits(MSEBoxModel *bm){
+
+	if(tsRecruits){
+		Harvest_Free_Time_Series(tsRecruits, ntsRecruits);
+
+
+	}
+}
