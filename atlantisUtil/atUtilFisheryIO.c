@@ -70,7 +70,6 @@ int Util_Read_Fisheries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 
 
 	}
-	inputDoc = xmlReadFileDestFolder(bm->destFolder, convertedXMLFileName, NULL, 0);
 
 	/*
 	if (strstr(fileName, ".csv") != NULL) {
