@@ -899,8 +899,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	totnz = bm->wcnz + bm->sednz;
 
 	/* Read data */
-	printf("Read in starting data\n");
-
 	readBMphysData(fid, bm->ncIfdump, bm, logfp);
 	readBMTracerData(fid, bm->ncIfdump, bm);
 	readBMEpiData(fid, bm->ncIfdump, bm);
@@ -1074,7 +1072,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	/* Initialise remaining BoxModel arrays */
 	AllocateArrayMemory(bm, logfp);
-
 
 	/* Initialise year (set -1 here so update to 0 by first Annual_Fisheries_Mgmt) */
 	bm->thisyear = -1;
