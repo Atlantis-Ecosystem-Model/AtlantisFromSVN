@@ -589,7 +589,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	if(bm->which_check < bm->K_num_tot_sp){
 		/* Check that this which check group isn't an epi group */
 		if(FunctGroupArray[bm->which_check].isEpiFauna == TRUE){
-			quit("The which_check group cannot be an epibethic group. Will will currentky break Atlantis.\n");
+			//quit("The which_check group cannot be an epibethic group. Will currently break Atlantis.\n");
 		}
 	}
 
