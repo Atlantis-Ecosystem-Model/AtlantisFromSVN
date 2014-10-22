@@ -281,7 +281,8 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	BoxLayerValues *boxLayerInfo = (BoxLayerValues *) malloc(sizeof(BoxLayerValues));
 	/* Set-up debugging arrays */
 	int totout = bm->K_num_tot_sp + 2; // Extra entries for remineralisation and final flux
-	int totfluxout = bm->K_num_tot_sp + num_nut_flux_id; // Extra entries for nutrient fluxes
+	//int totfluxout = bm->K_num_tot_sp + num_nut_flux_id; // Extra entries for nutrient fluxes
+	int totfluxout = bm->K_num_tot_sp + bm->K_num_physiochem;
 
 	if (verbose > 1)
 		printf("Doing Box_Bio_Process\n");
