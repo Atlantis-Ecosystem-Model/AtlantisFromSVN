@@ -518,7 +518,6 @@ void updateFolderSeps(char *s) {
 
 	for (j = 0; j < (int) strlen(s); j++) {
 		if (s[j] == FOLDER_SEP_WRONG_CHAR) {
-			printf("updating\n");
 			s[j] = FOLDER_SEP_CHAR;
 		}
 	}
