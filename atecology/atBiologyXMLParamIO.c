@@ -1275,31 +1275,34 @@ static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+
 			switch (FunctGroupArray[guild].groupAgeType) {
-			case BIOMASS: /* Intentional follow through */
-				//if(FunctGroupArray[guild].isImpacted == TRUE){
+			case BIOMASS:
 
-					// Read the data into a temp array.
-					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Group_Habitat_Preference", attributeGroup, no_checking, FunctGroupArray[guild].groupCode, &values,
-							bm->K_num_cover_types) == FALSE) {
-						quit("Error: Unable to find parameter Group_Habitat_Preference/%s in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
-					}
+					if(FunctGroupArray[guild].habitatType == EPIFAUNA || (FunctGroupArray[guild].habitatCoeffs[SED] > 0 && FunctGroupArray[guild].isGrazer == TRUE && FunctGroupArray[guild].isBacteria == FALSE) ){
 
-					sum_hab = 0.0;
-					for (b = 0; b < bm->K_num_cover_types; b++) {
-						bm->HABITATlike[guild][0][b] = values[b];
-						bm->HABITATlike[guild][1][b] = values[b];
-						sum_hab += values[b];
-					}
-					free(values);
+						// Read the data into a temp array.
+						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Group_Habitat_Preference", attributeGroup, no_checking, FunctGroupArray[guild].groupCode, &values,
+								bm->K_num_cover_types) == FALSE) {
+							quit("Error: Unable to find parameter Group_Habitat_Preference/%s in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+						}
 
-					sum_hab -= bm->HABITATlike[guild][0][bm->REEFcover_id];
-					sum_hab -= bm->HABITATlike[guild][0][bm->FLATcover_id];
-					sum_hab -= bm->HABITATlike[guild][0][bm->SOFTcover_id];
-					sum_hab -= bm->HABITATlike[guild][0][bm->CANYONcover_id];
-					FunctGroupArray[guild].speciesParams[K_num_biogen_habad_id] = sum_hab;
-					FunctGroupArray[guild].speciesParams[K_num_biogen_habjuv_id] = sum_hab;
-				//}
+						sum_hab = 0.0;
+						for (b = 0; b < bm->K_num_cover_types; b++) {
+							bm->HABITATlike[guild][0][b] = values[b];
+							bm->HABITATlike[guild][1][b] = values[b];
+							sum_hab += values[b];
+						}
+						free(values);
+
+						sum_hab -= bm->HABITATlike[guild][0][bm->REEFcover_id];
+						sum_hab -= bm->HABITATlike[guild][0][bm->FLATcover_id];
+						sum_hab -= bm->HABITATlike[guild][0][bm->SOFTcover_id];
+						sum_hab -= bm->HABITATlike[guild][0][bm->CANYONcover_id];
+						FunctGroupArray[guild].speciesParams[K_num_biogen_habad_id] = sum_hab;
+						FunctGroupArray[guild].speciesParams[K_num_biogen_habjuv_id] = sum_hab;
+				}
+
 				break;
 			case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
 			case AGE_STRUCTURED:

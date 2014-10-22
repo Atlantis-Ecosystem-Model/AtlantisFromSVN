@@ -574,18 +574,61 @@ void Check_Layer_Initial_Biomass(MSEBoxModel *bm){
 
 					pid = FunctGroupArray[sp].totNTracers[0];
 					for (b = 0; b < bm->nbox; b++) {
-						/* Check to see if we have biomass in layers that are not active */
-						for (k = bm->boxes[b].nz; k < bm->wcnz; k++) {
-							biomass = bm->boxes[b].tr[k][pid] * bm->boxes[b].dz[k] * bm->boxes[b].area * FunctGroupArray[sp].habitatCoeffs[WC];
 
-							if(biomass != 0){
-								fprintf(stderr, "WARN: Data for group %s in box %d, layer %d in your initial conditions file. There are only %d layers in this box. Please check and updated your initial conditions file.\n\n",
-									FunctGroupArray[sp].groupCode,  b, k, bm->boxes[b].nz);
+						if(FunctGroupArray[sp].habitatCoeffs[WC] > 0){
+						/* Check to see if we have biomass in layers that are not active */
+							for (k = bm->boxes[b].nz; k < bm->wcnz; k++) {
+								biomass = bm->boxes[b].tr[k][pid] * bm->boxes[b].dz[k] * bm->boxes[b].area;
+
+								if(biomass != 0){
+									fprintf(stderr, "WARN: Data for group %s in box %d, layer %d in your initial conditions file. There are only %d layers in this box. Please check and updated your initial conditions file.\n\n",
+										FunctGroupArray[sp].groupCode,  b, k, bm->boxes[b].nz);
+								}
 							}
+						}
+						if(FunctGroupArray[sp].habitatCoeffs[SED] > 0){
+							for (k = bm->boxes[b].sm.nz; k < bm->sednz; k++) {
+								biomass = bm->boxes[b].sm.tr[k][pid] * bm->boxes[b].sm.dz[k] * bm->boxes[b].area;
+
+								if(biomass != 0){
+									fprintf(stderr, "WARN: Data for group %s in box %d, sediment layer %d in your initial conditions file. There are only %d sediment layers in this box. Please check and updated your initial conditions file.\n\n",
+										FunctGroupArray[sp].groupCode,  b, k, bm->boxes[b].nz);
+								}
+							}
+
 						}
 					}
 				}
 				break;
+			}
+		}
+	}
+	/*
+	 * Check the nutrient values as well.
+	 */
+
+	for(n = 0; n < bm->K_num_physiochem; n++){
+		if(PhysioChemArray[n].ROCFunction != NULL){
+			pid = *PhysioChemArray[n].tracerIndex;
+
+			if(pid == MicroNut_i)	/* ignore */
+				continue;
+
+			for (b = 0; b < bm->nbox; b++) {
+				/* Check to see if we have biomass in layers that are not active */
+				for (k = 0; k < bm->boxes[b].nz; k++) {
+					if(bm->boxes[b].tr[k][pid] < small_num){
+						warn("Nutrient %s is effectively 0 in box %d, layer %d in your initial conditions file. \n", PhysioChemArray[n].name, b, k);
+					}
+				}
+				/* Now check the sediments */
+
+				for (k = 0; k < bm->boxes[b].sm.nz; k++) {
+
+					if(bm->boxes[b].sm.tr[k][pid] < small_num){
+						warn("Nutrient %s is effectively 0 in box %d, sediment layer %d in your initial conditions file. \n", PhysioChemArray[n].name, b, k);
+					}
+				}
 			}
 		}
 	}
