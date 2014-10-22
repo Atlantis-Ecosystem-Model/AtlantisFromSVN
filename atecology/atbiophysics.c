@@ -231,9 +231,11 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	if (bm->flagseason == 1){
 		lighttop = pBox->swr;
 
-		if(pBox->ice.nz > 0){
-			if(bm->ice_on == TRUE){
-				lighttop = pBox->tot_ice_prop * pBox->ice.bottom_light + (1.0 - pBox->tot_ice_prop ) *lighttop;
+		if(bm->ice_on){
+			if(pBox->ice.nz > 0){
+				if(bm->ice_on == TRUE){
+					lighttop = pBox->tot_ice_prop * pBox->ice.bottom_light + (1.0 - pBox->tot_ice_prop ) *lighttop;
+				}
 			}
 		}
 	}else {
