@@ -4060,6 +4060,8 @@ typedef struct {
 	double *totOldEffort; /**< Array of previous effort levels (for use when buffering effort changes) */
 	double *totNewEffort; /**< Array of near future effort levels (for use when buffering effort changes) */
 
+	double **boxBiomass; /* Biomass per box */
+
 	double *DAScalc; /**<Array for calculation new days-at-sea */
 
 	double ***POPchange; /**< Array storing human population change information */
