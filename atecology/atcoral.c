@@ -145,10 +145,10 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	if(bm->track_atomic_ratio == TRUE){
 
 		/* Calculate P uptake */
-		uptakeP = Calculate_Phosphorus_Uptake(bm, guild, hN_sp, hI_sp, P, PRatio, sp_biom);
+		uptakeP = Calculate_Phosphorus_Uptake(bm, guild, sp_grow, hN_sp, hI_sp, P, PRatio, sp_biom);
 
 		/* Now do carbon */
-		uptakeC = Calculate_Carbon_Uptake(bm, guild, hN_sp, hI_sp, C, CRatio, sp_biom);
+		uptakeC = Calculate_Carbon_Uptake(bm, guild, sp_grow, hN_sp, hI_sp, C, CRatio, sp_biom);
 	}
 
 	if(bm->ecotest > 1){

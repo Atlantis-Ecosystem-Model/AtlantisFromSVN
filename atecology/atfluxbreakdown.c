@@ -575,7 +575,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 		}
 
 		for (index = 0; index < bm->K_num_physiochem; index++) {
-			fprintf(llogfp, "epi %s N flux: %.20e\n", PhysioChemArray[index].name, localWCFlux[*PhysioChemArray[index].tracerIndex]);
+			fprintf(llogfp, "epi %s N wc flux: %.20e\n", PhysioChemArray[index].name, localWCFlux[*PhysioChemArray[index].tracerIndex]);
 		}
 
 		for (index = 0; index < bm->K_num_physiochem; index++) {

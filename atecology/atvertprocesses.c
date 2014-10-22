@@ -1076,15 +1076,21 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	else
 		sp_GrazeFeed = 0.0;
 
+#ifndef VERTS_TURN_OFF_GROWTH
+
 	sp_Growth = growth_scalar * (E1_sp * ((FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + sp_GrazeFeed) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
 			* SPgrazeDR);
 
 	/* Track growth due to non-vertebrates - vertebrates are handled in Partition_Grazed_fish */
 	if(bm->track_atomic_ratio == TRUE){
-		Vertebrates_Transfer_To_Pred(bm, boxLayerInfo, spGRAZEinfo, guildcase, chrt, growth_scalar, E1_sp, E2_sp, E3_sp, E4_sp, SPgrazeDL, SPgrazeDR, WC);
+		Vertebrates_Transfer_To_Pred(bm, boxLayerInfo, spGRAZEinfo, guildcase, chrt, growth_scalar, E1_sp, E2_sp, E3_sp, E4_sp, SPgrazeDL, SPgrazeDR, WC, Density);
 	}
 
-	/**
+#else
+	sp_Growth = growth_scalar *  0;
+
+#endif
+	/*
 	//if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 	if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox) && (chrt == 0)) {
 		fprintf(bm->logFile, "%s:%d Vert Activities. GrazeLive = %.20Le, grazePlant = %.20e, grazeDL = %.20e, grazeDR = %.20e\n", FunctGroupArray[guildcase].groupCode,
