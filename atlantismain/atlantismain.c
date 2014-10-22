@@ -203,7 +203,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 	dtscale = bm->dt / 86400.0; /* So that always output in daytime (so light has non-zero entry value) */
 
-	if (bm->t + dtscale * bm->dt / 2.0 > bm->tout) {
+ 	if (bm->t + dtscale * bm->dt / 2.0 > bm->tout) {
 		if (verbose > 0)
 			printf("writing general output\n");
 
@@ -253,6 +253,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		while (bm->tfishout < bm->t + bm->dt / 2.0)
 			bm->tfishout += bm->toutfinc;
 	}
+ 
 
 	/* Copy MSEBoxModel values to new values - I can use memcpy
 	 * here as the arrays are allocated with my routines which
@@ -273,8 +274,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Assess_Annual_Schedule(bm, logfp);
 		Assess_Resources(bm, logfp);
 	}
-
-	/* Annual fisheries management decisions (TACS and seasonal closure dates)
+    
+ 	/* Annual fisheries management decisions (TACS and seasonal closure dates)
 	 - has to occur after migrations as that's when total biomasses calculated
 	 when using perfect knowledge managers */
 	if (verbose > 1)
@@ -351,7 +352,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		/* Do any maturity updating */
 		Ecology_Update_Invert_Cohorts(bm, logfp);
 		Ecology_Update_Vertebrate_Cohorts(bm, logfp);
-
+        
 		/* Update any scaled values such as growth rates */
 		Ecology_Update_Scaled_Values(bm);
 
@@ -360,7 +361,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Ecology_Total_Verts_And_Migration(bm, bm->dt, logfp);
 
 		Ecology_Invading_Species(bm, bm->dt, logfp);
-
+        
 		if (fishtest) {
 			Ecology_Test_Fish_Total(bm, newwctr, use_bm, "After vertebrate movement", logfp);
 		}
@@ -392,10 +393,11 @@ int runNextTimeStep(MSEBoxModel *bm){
 					sprintf(keystrname, "After box %d", b);
 					Ecology_Test_Fish_Total(bm, newwctr, use_tr, keystrname, logfp);
 				}
-			}
+ 			}
 		}
 		Ecology_Starve_Notice(bm, logfp);
 		Harvest_Update_Temp_Catch_Array(bm, logfp);
+
 	}
 	/*
 	 check_vals(&bm,newwctr,bm->wcnz,"water, after biology\n");
@@ -408,8 +410,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	/* Step physics */
 	if (do_physics)
 		physics(bm, newwctr, newsedtr, logfp);
-
-
+    
 	#ifdef CLAM_LINK_ENABLED
 	//if(do_CLAMLinkage){
 	//    CLAM_Check_Indicators(&bm);
@@ -425,14 +426,14 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 	/* Boundary stuff */
 	boundaries(bm, newwctr, newsedtr, logfp);
-
+    
 	/* Copy new values to MSEBoxModel */
 	memcpy(bm->wctr[0][0], newwctr[0][0], sizeof(double) * bm->nbox * bm->wcnz * bm->ntracer);
 	memcpy(bm->sedtr[0][0], newsedtr[0][0], sizeof(double) * bm->nbox * bm->sednz * bm->ntracer);
 
 	/* Perform any necessary vertical geometry adjustments */
 	vertgeom(bm, logfp);
-
+    
 	/* Calculate updated sediment properties */
 	sedprops(bm);
 

@@ -1048,7 +1048,6 @@ static void Integrate_Diag_Variables(MSEBoxModel *bm, double *tracerArray, doubl
  */
 static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLayerValues *boxLayerInfo, FILE *llogfp) {
 	double dtsz, time_left;
-	double dzz, numsec = 86400.0;
 	int i;
 
 	if (verbose > 1) {
@@ -1072,12 +1071,6 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 	}
 	if (flagModel > 2) {
 		Copy_EPI_Tracers(bm, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux);
-		/** Get NO3 & NH3 values from atmosphare on the surface cell **/
-		dzz = bm->boxes[bm->current_box].dz[0];
-		if (dzz != 0.0) {
-			boxLayerInfo->localWCTracers[NO3_i] = boxLayerInfo->localWCTracers[NO3_i] + 0.685 / dzz * tsz / numsec;
-			boxLayerInfo->localWCTracers[NH3_i] = boxLayerInfo->localWCTracers[NH3_i] + 0.685 / dzz * tsz / numsec;
-		}
 	}
 
 	Copy_Diag_Tracers(bm, boxLayerInfo->localDiagTracers, boxLayerInfo->localDiagFlux);

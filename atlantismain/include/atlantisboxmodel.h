@@ -4588,6 +4588,9 @@ void sedprops(MSEBoxModel *bm);
 void transfer_sed(SedModel *sm, int src_k, int dst_k, double a);
 void vertgeom(MSEBoxModel *bm, FILE *llogfp);
 
+//void ConservationMatterCheck(MSEBoxModel *bm, int spotid);
+//void NewMatterCheck(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, int spotid);
+
 /* Warning and testing prototypes */
 void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg);
 

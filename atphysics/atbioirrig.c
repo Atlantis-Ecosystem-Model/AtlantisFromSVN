@@ -228,8 +228,9 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **n
 				newsed[k][n] = cs;
 
 				/**
-				if((bm->current_box == 14 || bm->current_box == 15) && !strcmp(bm->tinfo[n].name, "NH3"))
-					printf("new bioirrig2 %s, newwc[0]: %e\n", bm->tinfo[n].name, newwc[0][n]);
+				if((bm->current_box == bm->checkbox) && (!strcmp(bm->tinfo[n].name, "NH3") || !strcmp(bm->tinfo[n].name, "NO3")))
+					fprintf(bm->logFile, "Time: %e box %d new bioirrig2 %s newwc[0]: %e newsed[%d]: %e\n",
+                            bm->dayt, bm->current_box, bm->tinfo[n].name, newwc[0][n], k, newsed[k][n]);
 				**/
 
 			}
@@ -322,8 +323,8 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **
 	newwc[0][n] += (bconc*bvol-newwc[0][n]*irate*bm->dt)/bp->volume[0];
 
 	/**
-	if((bm->current_box == 14 || bm->current_box == 15) && !strcmp(bm->tinfo[n].name, "NH3"))
-		printf("new bioirrig3 %s, newwc[0]: %e\n", bm->tinfo[n].name, newwc[0][n]);
+	if((bm->current_box == bm->checkbox) && (!strcmp(bm->tinfo[n].name, "NH3") || !strcmp(bm->tinfo[n].name, "NO3")))
+		fprintf(bm->logFile, "Time %e box %d new bioirrig3 %s, newwc[0]: %e\n", bm->dayt, bm->current_box, bm->tinfo[n].name, newwc[0][n]);
 	**/
     }
 

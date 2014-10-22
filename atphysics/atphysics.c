@@ -237,7 +237,7 @@ void initPhysics(MSEBoxModel *bm) {
 	readkeyprm_d(pfp, "atmospheric_CO2", &bm->atmospheric_CO2);
 	readkeyprm_d(pfp, "atmospheric_P", &bm->atmospheric_P);
 	readkeyprm_d(pfp, "atmospheric_Si", &bm->atmospheric_Si);
-
+ 
 	/* Set vertical diffusion weights */
 	readkeyprm_d(pfp, "vdiffwt_wc", &bm->a_wc);
 	readkeyprm_d(pfp, "vdiffwt_sed", &bm->a_sed);
@@ -571,20 +571,20 @@ void initPhysics(MSEBoxModel *bm) {
 void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp) {
 
 	int tracerIndex;
-
+    
 	/* Add source/sink terms for this time */
 	if (bm->injection == 1)
 		sourceSink(bm, newwctr, llogfp);
 
-	/* Gas exchange with atmosphere */
+ 	/* Gas exchange with atmosphere */
 	if (bm->atmospherics == 1)
 		gasExchange(bm, newwctr);
-
-	/* Decay in water column and sediments */
+    
+ 	/* Decay in water column and sediments */
 	if (bm->decay_wc == 1 || bm->decay_sed == 1)
 		decayBM(bm, newwctr, newsedtr);
-
-	/* Resuspension, sediments.
+    
+ 	/* Resuspension, sediments.
 	 * This should be done before settling so that coarse
 	 * particles which are resuspended immediately fall
 	 * out again and are not transported elsewhere in
@@ -592,24 +592,24 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogf
 	 */
 	if (bm->resuspension == 1)
 		resuspendBM(bm, newwctr, newsedtr, llogfp);
-
+    
 	/* Settling, water column. This routine
 	 * calls the deposit() routine to
 	 * add material to the sediments.
 	 */
 	if (bm->settling == 1)
 		settleBMwc(bm, newwctr, newsedtr, llogfp);
-
+    
 	/* FIX - Compaction, sediments */
 
 	/* Bioirrigation */
 	if (bm->bioirrigation == 1)
 		bioirrig(bm, newwctr, newsedtr);
-
+    
 	/* Bioturbation - only do it if switched on */
 	if (bm->bioturbation == 1)
 		bioturb(bm, newwctr, newsedtr);
-
+    
 	/* FIX - There may be other non-biological processes,
 	 * such as pressure gradient driven flows, which cause
 	 * diffusion and exchange - see Ian Websters summary
@@ -623,11 +623,11 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogf
 	if (bm->horiz_diffusion == 1)
 		hdiffBMwc(bm, newwctr, llogfp);
     
-	/* Horizontal diffusion to fill holes in transport models. */
+ 	/* Horizontal diffusion to fill holes in transport models. */
     if (bm->fill_zero_exchange == 1)
         filler_hdiffBMwc(bm, newwctr, llogfp);
-
-	/* Vertical diffusion within water column.
+    
+ 	/* Vertical diffusion within water column.
 	 * This process should be done after all other non-forced
 	 * vertical processes, so that vertical gradients
 	 * introduced by sources and sinks (or other things)
@@ -636,7 +636,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogf
 	 */
 	if (bm->vert_diffusion == 1)
 		vdiffBMwc(bm, newwctr);
-
+    
 	/* Vertical mixing. This is forced mixing to compensate for
 	 * the lack of vertical mixing and exchange in some sets
 	 * of calculated exchanges in multilayed model geometries.
@@ -645,7 +645,6 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogf
 	if (bm->vert_mix == 1)
 		vertical_mixing(bm, newwctr);
 
-
 	/* Transport, water column.
 	 * This should be the last of the explicit physics processes
 	 * to be done.
@@ -653,29 +652,30 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogf
 
 	if (bm->advect_diffusion == 1)
 		transportBM(bm, newwctr, llogfp);
-
-	/* Temperature forcing in the water column.
+    
+ 	/* Temperature forcing in the water column.
 	 */
 	if (bm->use_tempfiles)
 		temperatureBM(bm, newwctr);
-
+    
 	/* Salinity forcing in the water column.
 	 */
 	if (bm->use_saltfiles)
 		salinityBM(bm, newwctr);
-
+    
 	if (bm->use_forceTracers) {
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
 			tracerForcingBM(bm, newwctr, &(bm->forceTracerInput[tracerIndex]));
 		}
 	}
-
+    
 	/* Update eddy values */
 	Eddy_Strength_Update(bm);
-
-	/* Saturation check - make sure everything
+    
+ 	/* Saturation check - make sure everything
 	 is still in whack before continuing */
 	Saturation_Check(bm, newwctr, newsedtr);
+
 
 }
 
@@ -719,7 +719,6 @@ void Eddy_Strength_Update(MSEBoxModel *bm) {
 	}
 	return;
 }
-
 
 /*********************************************************************//**
 Routines to spit out value of specific group (or DIN if 

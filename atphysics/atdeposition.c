@@ -90,7 +90,7 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
      * its initial deposit concentration (i_conc)
      */
     if( newpor < 0.0 || newpor > 1.0 )
-	quit("deposit: porosity outside range 0.0 to 1.0 (box %d, time %.10g)\n",bp->n, bm->t);
+        quit("deposit: porosity outside range 0.0 to 1.0 (box %d, time %.10g)\n",bp->n, bm->t);
 
     /* Add particulate material to sediment,
      * creating new layers as necessary
@@ -135,7 +135,7 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
 	newwatervol = oldwatervol + thisdepvol*newpor;
 
 	/* Update tracer concentrations */
-        for(n=0; n<bm->ntracer; n++) {
+    for(n=0; n<bm->ntracer; n++) {
 	    if( bm->tinfo[n].insed ) {
 		/* Calculate new concentration for particulates.
 		 * The terms here (in order of appearance) are:
@@ -172,7 +172,7 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
 	sm->filltime[tk] = bm->t;
 	sm->porosity[tk] = newwatervol/newvol;
 
-        /* Form new layer if necessary */
+    /* Form new layer if necessary */
 	depdz -= thisdz;
 	if( depdz > 0.0 ) {
 	    if( tk > 0 )
@@ -221,9 +221,13 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
     for(n=0; n<bm->ntracer; n++) {
 	if( bm->tinfo[n].inwc && !bm->tinfo[n].insed )
 	    newwc[0][n] *= bp->volume[0]/(bp->volume[0]-newpor*depvol);
+        
+ //       fprintf(bm->logFile, "Time: %e %s has new newwc: %e vol: %e newpor: %e depvol: %e scalar: %e\n",
+ //               bm->dayt, bm->tinfo[n].name, newwc[0][n], bp->volume[0], newpor, depvol, bp->volume[0]/(bp->volume[0]-newpor*depvol));
+        
     }
     bp->volume[0] -= newpor*depvol;
     if( bp->volume[0] <= 0.0 )
-	quit("deposit: Bottom water column layer filled with sediment, box %d, t = %.10g\n",bp->n, bm->t);
+        quit("deposit: Bottom water column layer filled with sediment, box %d, t = %.10g\n",bp->n, bm->t);
     bp->dz[0] = bp->volume[0]/bp->area;
 }

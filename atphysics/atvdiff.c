@@ -77,7 +77,7 @@ void vdiffBMwc(MSEBoxModel *bm, double ***newval)
 		/**
 		if(!strcmp(bm->tinfo[n].name, "Oxygen")){
 			for(k=0; k<bp->nz; k++){
-				printf("Time: %e, b%d-k%d %s start %e end %e (with kz: %e)\n",
+				fprintf(bm->logFile, "Time: %e, b%d-k%d %s start %e end %e (with kz: %e)\n",
 					bm->dayt, b, k, bm->tinfo[n].name, newval[b][k][n], c[k], bp->kz[k]);
 			}
 		}
