@@ -1025,9 +1025,9 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	if(bm->track_atomic_ratio == TRUE){
 		if (FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType
 					== MOB_EP_OTHER)
-			scalar = smLayerThick;
+			scalar = growth_scalar *  smLayerThick;
 		else
-			scalar = 1.0;
+			scalar = growth_scalar * 1.0;
 
 		if (FunctGroupArray[guild].groupType == CEP)
 			Transfer_To_Pred(bm, boxLayerInfo, spGRAZEinfo, habitatType, guild, cohort, scalar, E_SP, EDR_SP, EDL_SP, WC);
@@ -1901,13 +1901,13 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 
 	if(bm->track_atomic_ratio == TRUE){
 		if(FunctGroupArray[guildcase].habitatType == EPIFAUNA) {
-			Loose_Element(bm, boxLayerInfo, habitat, guildcase, 0, GRAZEinfo[prey][prey_chrt][habitat], epi_id, isGlobal);
+			Loose_Element_From_Prey(bm, boxLayerInfo, habitat, guildcase, 0, GRAZEinfo[prey][prey_chrt][habitat], epi_id, isGlobal);
 		}else{
 			if (FunctGroupArray[guildcase].groupType == CEP)
 				/* Only account for loss in element in prey - gain in predator is handled when we calculate the growth value. */
-				Loose_Element(bm, boxLayerInfo, habitat, guildcase, 0, (GRAZEinfo[prey][prey_chrt][habitat] * scalar), wc_id, isGlobal);
+				Loose_Element_From_Prey(bm, boxLayerInfo, habitat, guildcase, 0, (GRAZEinfo[prey][prey_chrt][habitat] * scalar), WC, isGlobal);
 			else
-				Loose_Element(bm, boxLayerInfo, habitat, guildcase, 0, (GRAZEinfo[prey][prey_chrt][habitat] * scalar), level_id, isGlobal);
+				Loose_Element_From_Prey(bm, boxLayerInfo, habitat, guildcase, 0, (GRAZEinfo[prey][prey_chrt][habitat] * scalar), level_id, isGlobal);
 		}
 	}
 

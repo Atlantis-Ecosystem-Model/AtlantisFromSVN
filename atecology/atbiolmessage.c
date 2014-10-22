@@ -1887,7 +1887,7 @@ static void Write_DietCheck(FILE *fid, MSEBoxModel *bm) {
 	/* Write diet values */
     for (sp=0; sp<totnum; sp++) {
         flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
-        if (flag_sp) {
+        if (flag_sp && FunctGroupArray[sp].isPredator == TRUE) {
             for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
         		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
                     /* Write time */

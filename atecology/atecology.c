@@ -885,15 +885,18 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 						else
 							dead = FunctGroupArray[guild].dead[0];
 
-						boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].growth[0]
-								- FunctGroupArray[guild].lysis[0] - FunctGroupArray[guild].mortality[0] - dead
+						boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[0]] =
+								FunctGroupArray[guild].growth[0]
+								- FunctGroupArray[guild].lysis[0]
+								- FunctGroupArray[guild].mortality[0]
+								- dead
 								- FunctGroupArray[guild].preyEaten[0][habitat_type];
 
 						if(bm->track_atomic_ratio == TRUE){
 
 							/* Predation and growth due to is handled separately */
 							Loose_Element(bm, boxLayerInfo, WC, guild, cohort,
-									(dead + FunctGroupArray[guild].lysis[0] + FunctGroupArray[guild].mortality[0]),
+									(FunctGroupArray[guild].lysis[0] + FunctGroupArray[guild].mortality[0] + dead),
 									WC, isGlobal);
 
 						}
@@ -1986,10 +1989,8 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	/* run water column bottom cell */
 	Water_Column_Box(bm, dtsz, boxLayerInfo, llogfp);
 
-
 	/* run top sediment cell */
 	Sediment_Box(bm, dtsz, boxLayerInfo, llogfp);
-
 
 	if ((verbose > 1) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)))
 		fprintf(llogfp, "\nEpibenthic processes running now (it_count = %d), box = %d, layer = %d, t = %e\n", it_count, bm->current_box, bm->current_layer,
@@ -3168,21 +3169,26 @@ static void Reconcile_Global_Values(MSEBoxModel *bm, BoxLayerValues *boxLayerInf
 
 					if(bm->track_atomic_ratio == TRUE){
 						for(tracerIndex = 0; tracerIndex < num_atomic_id; tracerIndex++){
-							FunctGroupArray[guild].addRatioPred[hab][cohort][tracerIndex] += FunctGroupArray[guild].addRatioPredGlobal[habitatType][hab][cohort][tracerIndex];
+							FunctGroupArray[guild].ratioLost[hab][cohort][tracerIndex] += FunctGroupArray[guild].ratioLostGlobal[habitatType][hab][cohort][tracerIndex];
+							FunctGroupArray[guild].ratioLostPred[hab][cohort][tracerIndex] += FunctGroupArray[guild].ratioLostPredGlobal[habitatType][hab][cohort][tracerIndex];
+
+
 							if(FunctGroupArray[guild].isDetritus == TRUE){
-								FunctGroupArray[guild].addRatioPredGained[hab][cohort][tracerIndex] += FunctGroupArray[guild].addRatioPredGainedGlobal[habitatType][hab][cohort][tracerIndex];
+								//FunctGroupArray[guild].ratioGainedPred[hab][cohort][tracerIndex] += FunctGroupArray[guild].ratioGainedPredGlobal[habitatType][hab][cohort][tracerIndex];
+								FunctGroupArray[guild].ratioGained[hab][cohort][tracerIndex] += FunctGroupArray[guild].ratioGainedGlobal[habitatType][hab][cohort][tracerIndex];
 							}
 
-//							if ((bm->debug == debug_atomic)
-//										&& (bm->dayt >= bm->checkstart)
-//										&& (bm->dayt < bm->checkstop)
-//										&& ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox))
-//										&& (guild == bm->which_check)){
-//								fprintf(bm->logFile, "FunctGroupArray[guild].preyEaten[0][hab] = %Le\n", FunctGroupArray[guild].preyEaten[0][hab]);
-//								fprintf(bm->logFile, "FunctGroupArray[guild].addRatioPred[%d][0][tracerIndex] = %Le\n",
-//									hab, FunctGroupArray[guild].addRatioPred[hab][0][tracerIndex]);
-//							}
 
+//
+//								if ((bm->debug == debug_atomic)
+//											&& (bm->dayt >= bm->checkstart)
+//											&& (bm->dayt < bm->checkstop)
+//											&& ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox))
+//											&& (guild == bm->which_check)){
+//									fprintf(bm->logFile, "FunctGroupArray[guild].ratioLost[%d][0][tracerIndex] = %.20Le, gained = %.20Le\n",
+//										hab, FunctGroupArray[guild].ratioLost[hab][0][tracerIndex],
+//										FunctGroupArray[guild].ratioGainedPred[hab][cohort][tracerIndex]);
+//								}
 						}
 					}
 				}
@@ -3302,11 +3308,18 @@ void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, Box
 					for (hab = 0; hab <= epi_id; hab++) {
 						for(tracerIndex = 0; tracerIndex < num_atomic_id; tracerIndex++){
 							if (it_count == 1){
-								FunctGroupArray[guild].addRatioPredGlobal[habitat_type][hab][cohort][tracerIndex] = 0;
-								FunctGroupArray[guild].addRatioPredGainedGlobal[habitat_type][hab][cohort][tracerIndex] = 0;
+								FunctGroupArray[guild].ratioLostGlobal[habitat_type][hab][cohort][tracerIndex] = 0;
+								FunctGroupArray[guild].ratioLostPredGlobal[habitat_type][hab][cohort][tracerIndex] = 0;
+
+								//FunctGroupArray[guild].ratioGainedPredGlobal[habitat_type][hab][cohort][tracerIndex] = 0;
+								FunctGroupArray[guild].ratioGainedGlobal[habitat_type][hab][cohort][tracerIndex] = 0;
+
 							}
-							FunctGroupArray[guild].addRatioPred[hab][cohort][tracerIndex] = 0;
-							FunctGroupArray[guild].addRatioPredGained[hab][cohort][tracerIndex] = 0;
+							FunctGroupArray[guild].ratioLostPred[hab][cohort][tracerIndex] = 0;
+							FunctGroupArray[guild].ratioLost[hab][cohort][tracerIndex] = 0;
+							FunctGroupArray[guild].ratioGainedPred[cohort][tracerIndex] = 0;
+							FunctGroupArray[guild].ratioGained[hab][cohort][tracerIndex] = 0;
+
 						}
 					}
 				}

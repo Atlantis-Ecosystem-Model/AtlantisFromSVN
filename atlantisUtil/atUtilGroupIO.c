@@ -712,12 +712,20 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].addRatioTracers = Util_Alloc_Init_2D_Int(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0);
 			FunctGroupArray[i].addRatioFluxes = Util_Alloc_Init_2D_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 
-			FunctGroupArray[i].addRatioPred = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 0.0);
-			FunctGroupArray[i].addRatioPredGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 3, 0.0);
-			FunctGroupArray[i].addRatioPredGained = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 0.0);
-			FunctGroupArray[i].addRatioPredGainedGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 3, 0.0);
+
+			FunctGroupArray[i].ratioLost = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 0.0);
+			FunctGroupArray[i].ratioLostGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 3, 0.0);
+			FunctGroupArray[i].ratioGainedPred = Util_Alloc_Init_2D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+			//FunctGroupArray[i].ratioGainedPredGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 3, 3, 0.0);
 
 			FunctGroupArray[i].addRatioLost = Util_Alloc_Init_2D_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0);
+
+			FunctGroupArray[i].ratioLostPred = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 3, 0.0);
+			FunctGroupArray[i].ratioLostPredGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 3, 3, 0.0);
+
+			FunctGroupArray[i].ratioGained = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 3, 0.0);
+			FunctGroupArray[i].ratioGainedGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 3, 3, 0.0);
+
 		}
 	}
 
@@ -1017,11 +1025,19 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		if(bm->track_atomic_ratio == TRUE){
 			i_free2d(FunctGroupArray[i].addRatioTracers);
 			d_free2d(FunctGroupArray[i].addRatioFluxes);
-			d_free3longd(FunctGroupArray[i].addRatioPred);
-			d_free4longd(FunctGroupArray[i].addRatioPredGlobal);
-			d_free3longd(FunctGroupArray[i].addRatioPredGained);
-			d_free4longd(FunctGroupArray[i].addRatioPredGainedGlobal);
+			d_free3longd(FunctGroupArray[i].ratioLost);
+			d_free4longd(FunctGroupArray[i].ratioLostGlobal);
+			d_free2longd(FunctGroupArray[i].ratioGainedPred);
+			//d_free4longd(FunctGroupArray[i].ratioGainedPredGlobal);
 			d_free2d(FunctGroupArray[i].addRatioLost);
+
+
+			d_free3longd(FunctGroupArray[i].ratioLostPred);
+			d_free4longd(FunctGroupArray[i].ratioLostPredGlobal);
+
+			d_free3longd(FunctGroupArray[i].ratioGained);
+			d_free4longd(FunctGroupArray[i].ratioGainedGlobal);
+
 		}
 
 		if(bm->flag_macro_model)
