@@ -26,6 +26,7 @@ WARN += -Wno-unused-parameter
 WARN += -Wformat 
 WARN += -Wno-unused-but-set-variable
 #WARN += -Wuninitialized
+WARN += -Warray-bounds
 
 #WARN += -Wno-unused-but-set-variable
 #-Wswitch-default
