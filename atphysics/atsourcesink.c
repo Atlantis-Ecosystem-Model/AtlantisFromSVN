@@ -412,11 +412,15 @@ void freeSourceSink(MSEBoxModel *bm) {
 		i_free1d(ps->vid);
 		tsFree(&ps->ts);
 		if (bm->nutrientChange) {
-			/* Free up the scaling arrays */
-			free2d(bm->pss[s].pssMult);
-			i_free2d(bm->pss[s].pssStart);
-			i_free2d(bm->pss[s].pssPeriod);
-			i_free2d(bm->pss[s].pssChange);
+			if(bm->pss[s].numPssChanges > 0){
+
+				/* Free up the scaling arrays */
+				if(bm->pss[s].pssMult)
+					free2d(bm->pss[s].pssMult);
+				i_free2d(bm->pss[s].pssStart);
+				i_free2d(bm->pss[s].pssPeriod);
+				i_free2d(bm->pss[s].pssChange);
+			}
 		}
 	}
 	free(bm->pss);
