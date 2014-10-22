@@ -746,10 +746,11 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 					bm->reg_prop[sp][nreg] = bm->reg_prop[sp][nreg] / (regtot + small_num);
 				}
 			}
-			/* Find BSS - numerator and denominator to be all in kg in calculation */
-			bm->ecolindx[BSSslope_id] = ((bm->totfishpop[bm->smallID] - bm->totfishpop[bm->largeID]) * bm->X_CN * mg_2_tonne) / (log(bm->smallsize) - log(
-					bm->largesize) + small_num);
-
+			if(bm->smallID != -1 && bm->largeID != -1){
+				/* Find BSS - numerator and denominator to be all in kg in calculation */
+				bm->ecolindx[BSSslope_id] = ((bm->totfishpop[bm->smallID] - bm->totfishpop[bm->largeID]) * bm->X_CN * mg_2_tonne) / (log(bm->smallsize) - log(
+						bm->largesize) + small_num);
+			}
 			if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 				fprintf(llogfp,
 						"BSSslope: %e, fishpop[small-%s]: %e, fishpop[large-%s]: %e, log(smallsize): %e, smallsize: %e, log(largesize): %e, largesize: %e\n",
@@ -2221,7 +2222,7 @@ static FILE * Init_AgeBiom_File(MSEBoxModel *bm) {
         quit("Init_AgeBiom_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
-	fprintf(fid, "Time ");
+	fprintf(fid, "Time");
 
 	/* Absolute values */
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
