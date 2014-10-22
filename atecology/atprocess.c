@@ -160,21 +160,32 @@ double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_di
 	PValue = amt_p/(KP_sp + amt_p);
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-		fprintf(bm->logFile, "nut_case = %d, micro_case = %d, amt_din = %.20e, amt_si = %.20e, amt_fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e\n",
-			nut_case, micro_case, amt_din, amt_si, amt_fe, KN_sp, KS_sp, KF_sp);
+		fprintf(bm->logFile, "nut_case = %d, micro_case = %d, amt_din = %.20e, amt_si = %.20e, amt_fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e,KP_sp= %e, PValue= %e\n",
+			nut_case, micro_case, amt_din, amt_si, amt_fe, KN_sp, KS_sp, KF_sp, KP_sp, PValue);
 	}
 	if (!micro_case) {
 		/* Si and N limitation only */
 		switch (nut_case) {
 		case leibig_id:
 			hN = min(amt_din/(KN_sp + amt_din), amt_si/(KS_sp + amt_si));
+			if(bm->track_atomic_ratio == TRUE){
+				hN = min(PValue, hN);
+			}
 			break;
 		case mult_nut_id:
 			xx = (amt_din / (KN_sp + amt_din)) * (amt_si / (KS_sp + amt_si));
+			if(bm->track_atomic_ratio == TRUE){
+				xx = xx * PValue;
+			}
 			hN = pow(xx, 0.5);
 			break;
 		case WQI_id:
+			if(bm->track_atomic_ratio == TRUE){
 			hN = 2.0 / ((KN_sp + amt_din) / amt_din + (KS_sp + amt_si) / amt_si);
+			}else{
+				hN = 2.0 / ((KN_sp + amt_din) / amt_din + (KS_sp + amt_si) / amt_si + 1.0/PValue);
+
+			}
 			break;
 		case monod_nut_id:
 			hN = amt_din / (KN_sp + amt_din);
@@ -1165,6 +1176,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	/* Loop over strata here */
 
 	/* Calculate limitation factors */
+	//P = 0;
 	hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, P,
 			FunctGroupArray[sp_id].speciesParams[KN_id], FunctGroupArray[sp_id].speciesParams[KS_id],
 			FunctGroupArray[sp_id].speciesParams[KF_id], FunctGroupArray[sp_id].speciesParams[KP_id]);
