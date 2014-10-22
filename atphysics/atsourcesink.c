@@ -76,7 +76,6 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 {
 	int s = 0;
 	int i = 0;
-	int n = 0;
 	int index;
 	int variableIndex; /* The index of the point source variable in the change arrays. This allows for the
 	 fact that we are not going to scale the time variable - so there is no space for it in the change arrays */
@@ -101,8 +100,8 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 	}
 
 	/* Set total inputs to zero */
-	for (n = 0; n < bm->ntracer; n++)
-		bm->atPhysicsModule->totinp[n] = 0;
+	for (i = 0; i < bm->ntracer; i++)
+		bm->atPhysicsModule->totinp[i] = 0;
 
 	/* Loop over point source/sinks */
 	for (s = 0; s < bm->npss; s++) {

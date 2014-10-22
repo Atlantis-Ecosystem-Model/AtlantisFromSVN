@@ -880,12 +880,17 @@ void Phosphorus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, in
 			case WC:
 
 				PCM_flux = bm->atomicRatioInfo->PCM_respiration
-						+  bm->atomicRatioInfo->PCM_decomp
+						//+  bm->atomicRatioInfo->PCM_decomp
 						+ bm->atomicRatioInfo->P_trans
 						- boxLayerInfo->NutsLost[wc_id][P_id]
 						+ boxLayerInfo->NutsProd[habitatType][P_id];
 
 				boxLayerInfo->localWCFlux[P_i] = PCM_flux;
+
+//				if(bm->current_box == 1 && bm->current_layer == 3){
+//					fprintf(bm->logFile, "P flux = %e, rep = %e, decomp = %e, trans = %e, lost = %Le, prod = %Le\n", boxLayerInfo->localWCFlux[P_i],
+//							bm->atomicRatioInfo->PCM_respiration, bm->atomicRatioInfo->PCM_decomp, bm->atomicRatioInfo->P_trans, boxLayerInfo->NutsLost[wc_id][P_id], boxLayerInfo->NutsProd[habitatType][P_id] );
+//				}
 
 				break;
 			case SED:
