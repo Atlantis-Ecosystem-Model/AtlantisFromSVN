@@ -214,6 +214,9 @@ void freeBMphysInfo(MSEBoxModel *bm) {
 		free1d(bm->boxes[n].sm.er);
 		free1d(bm->boxes[n].sm.dissol_kz);
 		free1d(bm->boxes[n].sm.partic_kz);
+//		if(bm->ice_on){
+//			free1d(bm->boxes[n].ice.gridz);
+//		}
 	}
 }
 
@@ -517,7 +520,6 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 		for (b = 0; b < bm->nbox; b++)
 			for (i = 0; i < bm->wcnz + bm->sednz; i++) {
 				bm->dz[b][i] = array[b][i];
-				;
 			}
 	} else {
 		ncvarread(fid, "nominal_dz", sizeof(doubleINPUT), &start[1], &count[1], (void *) array[0]);

@@ -191,6 +191,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	SedBactIndex = -1;
 	pelagicBactIndex = -1;
 	CarrionIndex = -1;
+	IceBactIndex = -1;
+
 	bm->containsCoral = 0;
 
 	if (strstr(fileName, ".csv") != NULL) {
@@ -369,6 +371,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 				if(CarrionIndex != -1)
 					quit("ERROR: There can only be a single carrion (CARRION) group\n");
 				CarrionIndex = groupIndex;
+			}else if(FunctGroupArray[groupIndex].groupType == ICE_BACT){
+				if(IceBactIndex != -1)
+					quit("ERROR: There can only be a single ice bacteria (ICE_BACT) group\n");
+				IceBactIndex = groupIndex;
 			}
 
 		}
@@ -487,11 +493,14 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					FunctGroupArray[guild].groupType == DINOFLAG ||
 					FunctGroupArray[guild].groupType == SEAGRASS ||
 					FunctGroupArray[guild].groupType == TURF ||
-					FunctGroupArray[guild].groupType == CORAL) {
+					FunctGroupArray[guild].groupType == CORAL ||
+					FunctGroupArray[guild].groupType == ICE_DIATOMS ||
+					FunctGroupArray[guild].groupType == ICE_MIXOTROPHS ) {
 				FunctGroupArray[guild].isPrimaryProducer = TRUE;
 			}
 
-			if (FunctGroupArray[guild].groupType == PL_BACT || FunctGroupArray[guild].groupType == SED_BACT) {
+			if (FunctGroupArray[guild].groupType == PL_BACT || FunctGroupArray[guild].groupType == SED_BACT
+					|| FunctGroupArray[guild].groupType == ICE_BACT) {
 				FunctGroupArray[guild].isBacteria = TRUE;
 			}
 			/* Set up the microfauna flags */
@@ -501,7 +510,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					FunctGroupArray[guild].groupType == LG_ZOO ||
 					FunctGroupArray[guild].groupType == MED_ZOO ||
 					FunctGroupArray[guild].groupType == SM_ZOO ||
-					FunctGroupArray[guild].groupType == SM_INF) {
+					FunctGroupArray[guild].groupType == SM_INF ||
+					FunctGroupArray[guild].groupType == ICE_DIATOMS ||
+					FunctGroupArray[guild].groupType == ICE_MIXOTROPHS
+) {
 				FunctGroupArray[guild].isMicroFauna = TRUE;
 			}
 			/* Set up the zooplankton flag */
@@ -667,16 +679,15 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 		FunctGroupArray[i].dead = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 		FunctGroupArray[i].deadGlobal = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-
-		FunctGroupArray[i].preyEaten = Util_Alloc_Init_2D_Long_Double(3, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-		FunctGroupArray[i].preyEatenGlobal = Util_Alloc_Init_3D_Long_Double(3, 3, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+		FunctGroupArray[i].preyEaten = Util_Alloc_Init_2D_Long_Double(bm->num_active_habitats, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+		FunctGroupArray[i].preyEatenGlobal = Util_Alloc_Init_3D_Long_Double(bm->num_active_habitats, bm->num_active_habitats, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 
 
 		switch (FunctGroupArray[i].groupAgeType) {
 		case AGE_STRUCTURED:
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numStages, 0.0);
 			FunctGroupArray[i].spawnSpeciesParams = Util_Alloc_Init_2D_Double(spawnDepParams, FunctGroupArray[i].numSpawns, 0.0);
-			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(nlevel_id, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
+			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(bm->num_active_habitats, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
 			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 			//TODO: Should really only allocate this is we are scaling - not really used yet?
 			FunctGroupArray[i].scaled_FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
@@ -688,7 +699,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		case AGE_STRUCTURED_BIOMASS:
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numStages, 0.0);
 			FunctGroupArray[i].spawnSpeciesParams = Util_Alloc_Init_2D_Double(spawnDepParams, FunctGroupArray[i].numSpawns, 0.0);
-			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(nlevel_id, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
+			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(bm->num_active_habitats, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
 
 			// Needed for generalised demography call
 			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
@@ -703,7 +714,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		case BIOMASS:
 			/* Allow a slot per cohort for seagrass. Most groups this will be cohort == 1*/
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numStages, 0.0);
-			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(nlevel_id, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
+			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(bm->num_active_habitats, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
 
 			break;
 		}
@@ -957,6 +968,9 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		printf("Free Functional Group memory\n");
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
+
+		i_free1d(FunctGroupArray[i].habitatCoeffs);
+
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
 			i_free1d(FunctGroupArray[i].structNTracers);
 			i_free1d(FunctGroupArray[i].resNTracers);
@@ -1178,9 +1192,13 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 	int guild;
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+
+		FunctGroupArray[guild].habitatCoeffs = Util_Alloc_Init_1D_Int(bm->num_active_habitats, 0);
+
 		FunctGroupArray[guild].habitatCoeffs[WC] = 0;
 		FunctGroupArray[guild].habitatCoeffs[SED] = 0;
 		FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 0;
+		FunctGroupArray[guild].habitatCoeffs[ICE_BASED] = 0;
 
 		switch (FunctGroupArray[guild].groupType) {
 		case NUM_GROUP_TYPES:
@@ -1233,6 +1251,13 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
 			FunctGroupArray[guild].habitatCoeffs[SED] = 1;
 			FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
+			break;
+		case ICE_BACT:
+		case ICE_DIATOMS: //(diatoms)
+		case ICE_MIXOTROPHS: //(dinoflagellates)
+		case ICE_ZOOBIOTA: 	//(small zooplankton)
+			FunctGroupArray[guild].habitatType = ICE_BASED;
+			FunctGroupArray[guild].habitatCoeffs[ICE_BASED] = 1;
 			break;
 
 		}

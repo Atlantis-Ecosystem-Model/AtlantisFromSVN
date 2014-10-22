@@ -76,7 +76,7 @@ void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp)
 
     /* Read the model variable info */
     readBMphysInfo(fid,bm);
-    readBMTracerInfo(fid,bm);
+    readBMTracerInfo(fid, name, bm);
     readBMEpiInfo(fid,bm);
 
     /* Allocate memory for variables. Note that the casts (double ***)

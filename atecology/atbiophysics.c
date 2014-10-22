@@ -228,9 +228,15 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	/*	Get light intensity on the surface of a box from transport module,
 	 or from a constant data Io.
 	 */
-	if (bm->flagseason == 1)
+	if (bm->flagseason == 1){
 		lighttop = pBox->swr;
-	else {
+
+		if(pBox->ice.nz > 0){
+			if(bm->ice_on == TRUE){
+				lighttop = pBox->tot_ice_prop * pBox->ice.bottom_light + (1.0 - pBox->tot_ice_prop ) *lighttop;
+			}
+		}
+	}else {
 		/* Default light level - FIX put this in if required by some one */
 		quit("No non-seasonal light options available as yet. Either make the model seasonal (flagseason = 1 in biol.prm) or code in Io\n");
 		lighttop = Io;
@@ -504,7 +510,6 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 	double surfH2Otemp, deepH2Otemp, basetemp, T_scale;
 	double base_salt, S_scale, ansSalt;
 	double ans_pH, base_pH, pH_scale;
-
 	double *Y1; /* Pointer to initial variables of a WC cell */
 
 	Y1 = (double*) pBox->tr[clayer];

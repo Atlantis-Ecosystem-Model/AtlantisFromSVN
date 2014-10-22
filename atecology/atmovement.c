@@ -404,6 +404,8 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 						case PHYTOBEN:
 						case SEAGRASS:
 						case MICROPHTYBENTHOS:
+						case ICE_DIATOMS:
+						case ICE_MIXOTROPHS:
 						case TURF:
 							VERTfoodPlant += (preyFlag * invertPreyAmount);
 							break;
@@ -698,6 +700,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	double migtime2;
 	double *totad;
 	double *newden_sum;
+	double some_ice = 0.0, ice_effect;
 
 	if (bm->debug && (((bm->debug > debug_eat) || ((bm->debug > debug_spawn) && (bm->debug < debug_biom))) && (bm->dayt >= bm->checkstart)))
 		do_debug = 1;
@@ -1525,6 +1528,13 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									newden[sp][n][k][ij] = 0.0;
 								}
 
+								// If ice dependent and no ice present then not present
+								if(bm->ice_on) {
+									some_ice = Get_Ice_Presence(bm, sp, stage, ij, k, bm->ICE_HABITATlike);
+									if(!some_ice){
+										newden[sp][n][k][ij] = 0.0;
+									}
+								}
 								/*
 								if((bm->dayt > bm->checkstart) && (sp == bm->which_check)){
 									fprintf(llogfp,"Time %e %s-%d box%d-%d enviro_depend: %d newden after enviro %e as current_enviro: %e min_O2_sp: %e",
@@ -1697,17 +1707,26 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								if (bm->flagO2depend && (current_enviro < min_O2_sp))
 									o2_effect = 0.0;
 
+								// If ice dependent and no ice present then not present
+								ice_effect = 1.0;
+								if(bm->ice_on) {
+									some_ice = Get_Ice_Presence(bm, sp, stage, ij, k, bm->ICE_HABITATlike);
+									if(!some_ice){
+										ice_effect = 0.0;
+									}
+								}
+
                                 if( update_larval_distrib ) {
                                     for(bcohort = age_mat; bcohort < FunctGroupArray[sp].numCohorts; bcohort++){
                                         n = (FunctGroupArray[sp].numGeneTypes * bcohort) + ngene;
 									
                                         /* Sum over current distribution of adult age groups */
-                                        bm->recruit_hdistrib[ngene][ij][sp] += newden[sp][n][k][ij] * temp_effect * salt_effect * o2_effect;
-                                        totad[ngene] += newden[sp][n][k][ij] * temp_effect * salt_effect * o2_effect;
+                                        bm->recruit_hdistrib[ngene][ij][sp] += newden[sp][n][k][ij] * temp_effect * salt_effect * o2_effect * ice_effect;
+                                        totad[ngene] += newden[sp][n][k][ij] * temp_effect * salt_effect * o2_effect * ice_effect;
                                     }
 								} else {
-                                    bm->recruit_hdistrib[ngene][ij][sp] =  bm->recruit_hdistrib_orig[ngene][ij][sp] * temp_effect * salt_effect * o2_effect;
-                                    totad[ngene] += bm->recruit_hdistrib_orig[ngene][ij][sp] * temp_effect * salt_effect * o2_effect;
+                                    bm->recruit_hdistrib[ngene][ij][sp] =  bm->recruit_hdistrib_orig[ngene][ij][sp] * temp_effect * salt_effect * o2_effect * ice_effect;
+                                    totad[ngene] += bm->recruit_hdistrib_orig[ngene][ij][sp] * temp_effect * salt_effect * o2_effect * ice_effect;
                                 }
                                 
                                 /**
@@ -2116,6 +2135,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	double totboxden[invert_biosum + 1];
 	int enviro_depend = 0;
 	double ****currentden;
+	double some_ice;
+
 
 	//printf("Creating invert migration arrays\n");
 
@@ -2351,6 +2372,14 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 									current_enviro = bm->boxes[ij].tr[0][Oxygen_i];
 									if (bm->flagO2depend && (current_enviro < min_O2_sp)) {
 										newden[sp][cohort][0][ij] = 0.0;
+									}
+
+									// If ice dependent and no ice present then not present
+									if(bm->ice_on) {
+										some_ice = Get_Ice_Presence(bm, sp, cohort, ij, k, bm->ICE_HABITATlike);
+										if(!some_ice){
+											newden[sp][cohort][k][ij] = 0.0;
+										}
 									}
 								}
 

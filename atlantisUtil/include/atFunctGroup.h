@@ -46,6 +46,7 @@ typedef enum {
     PWN,
     PL_BACT,
     SED_BACT,
+    ICE_BACT,
     SM_INF,
     LG_INF,
     SED_EP_FF,
@@ -58,6 +59,9 @@ typedef enum {
     CARRION,
     MICROPHTYBENTHOS,
     DINOFLAG,
+    ICE_DIATOMS, //(diatoms)
+    ICE_MIXOTROPHS, //(dinoflagellates)
+    ICE_ZOOBIOTA, 	//(small zooplankton)
     SEAGRASS,
     TURF,
     NUM_GROUP_TYPES
@@ -119,7 +123,7 @@ typedef struct {
     double Tcorr;	/** Temperature correction value for this functional group */
     double Scorr;	/** Salinity correction value for this functional group */
     double pHcorr;	/** pH correction value for this functional group */
-    int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
+	int *habitatCoeffs; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
 
     int* allgone;  /* Flag to indicate whether no remaining numbers for this cohort for the group - for use in aging steps */
 
@@ -241,6 +245,8 @@ typedef struct {
     double ***AGEnewden;
     double ***agingVERT;
     double ****boxPopRatio;
+
+    double iceBact_Scale;
 
 
 #ifdef LINK_ENABLED

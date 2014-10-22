@@ -43,6 +43,7 @@
 *********************************************************************/
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
@@ -50,10 +51,16 @@
 /* Local prototypes */
 void check_wc_dz(MSEBoxModel *bm, FILE *llogfp);
 void check_sed_dz(MSEBoxModel *bm, FILE *llogfp);
+void check_ice_dz(MSEBoxModel *bm, FILE *llogfp);
+
 void insert_sed_layer(SedModel *sm, int k);
 void delete_sed_layer(SedModel *sm, int k);
 void copy_sed_layer(SedModel *sm, int src_k, int dst_k);
 void clear_sed_layer(SedModel *sm, int k);
+void insert_ice_layer(IceModel *ice, int k);
+void delete_ice_layer(IceModel *ice, int k);
+void copy_ice_layer(IceModel *ice, int src_k, int dst_k);
+void clear_ice_layer(IceModel *ice, int k);
 
 
 void vertgeom(MSEBoxModel *bm, FILE *llogfp)
@@ -62,6 +69,12 @@ void vertgeom(MSEBoxModel *bm, FILE *llogfp)
     check_wc_dz(bm, llogfp);
     /* Check sediment dz values and re-grid if necessary */
     check_sed_dz(bm, llogfp);
+
+    if(bm->ice_on == TRUE){
+    	/* Check ice dz values and re-grid if necessary */
+    	check_ice_dz(bm, llogfp);
+    }
+
     /* Adjust layer coordinates to reflect changes in cell thicknesses */
     layer_coords(bm, llogfp);
     /* Re-calculate cell volumes */
@@ -76,17 +89,24 @@ void dz_from_volume(MSEBoxModel *bm)
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
-	Box *bp = &bm->boxes[b];
-	SedModel *sm = &bm->boxes[b].sm;
-	double a = bp->area;
+		Box *bp = &bm->boxes[b];
+		SedModel *sm = &bm->boxes[b].sm;
+		IceModel *ice = &bm->boxes[b].ice;
 
-	/* Loop over each water column layer */
-	for( k=0; k<bp->nz; k++)
-	    bp->dz[k] = bp->volume[k]/a;
+		double a = bp->area;
 
-	/* Loop over each sediment layer */
-	for( k=sm->topk; k<sm->nz; k++)
-	    sm->dz[k] = sm->volume[k]/a;
+		/* Loop over each water column layer */
+		for( k=0; k<bp->nz; k++)
+			bp->dz[k] = bp->volume[k]/a;
+
+		/* Loop over each sediment layer */
+		for( k=sm->topk; k<sm->nz; k++)
+			sm->dz[k] = sm->volume[k]/a;
+
+		/* No Loop over each ice layer */
+		for( k=0; k<ice->currentnz; k++){
+			ice->dz[k] = ice->volume[k]/a;
+		}
     }
 }
 
@@ -186,6 +206,8 @@ void volume_from_dz(MSEBoxModel *bm)
     for(b=0; b<bm->nbox; b++) {
 		Box *bp = &bm->boxes[b];
 		SedModel *sm = &bm->boxes[b].sm;
+		IceModel *ice = &bm->boxes[b].ice;
+
 		double a = bp->area;
 
 		/* Loop over each water column layer */
@@ -197,6 +219,13 @@ void volume_from_dz(MSEBoxModel *bm)
 		for( k=sm->topk; k<sm->nz; k++){
 			sm->volume[k] = sm->dz[k]*a;
         }
+		if(bm->ice_on){
+			/* Loop over each sediment layer */
+			for( k=0; k<ice->currentnz; k++){
+				ice->volume[k] = ice->dz[k]*a;
+			}
+		}
+
     }
 }
 
@@ -210,6 +239,7 @@ void layer_coords(MSEBoxModel *bm, FILE *llogfp)
     for(b=0; b<bm->nbox; b++) {
 		Box *bp = &bm->boxes[b];
 		SedModel *sm = &bm->boxes[b].sm;
+		IceModel *ice = &bm->boxes[b].ice;
 
 		/* Water column values */
 		bp->gridz[0] = bp->botz;
@@ -220,6 +250,12 @@ void layer_coords(MSEBoxModel *bm, FILE *llogfp)
 
 		/* Sediment values */
 		sed_layer_coords(sm);
+
+		if(bm->ice_on){
+			/* Ice values */
+			ice_layer_coords(bp, ice);
+		}
+
     }
 }
 
@@ -234,6 +270,19 @@ void sed_layer_coords(SedModel *sm)
     for(k=sm->topk; k<sm->nz; k++) {
     	sm->gridz[k+1] = sm->gridz[k] - sm->dz[k];
     	sm->cellz[k] = (sm->gridz[k] + sm->gridz[k+1])/2.0;
+    }
+
+}
+
+
+void ice_layer_coords(Box *bp, IceModel *ice)
+{
+    int k = 0;
+
+    ice->gridz[0] = ice->max_ice_depth;
+    for(k=0; k<ice->currentnz; k++) {
+    	ice->gridz[k+1] = ice->gridz[k] + ice->dz[k];
+    	ice->cellz[k] = (ice->gridz[k] + ice->gridz[k+1])/2.0;
     }
 }
 
@@ -470,4 +519,233 @@ void clear_sed_layer(SedModel *sm, int k)
     sm->dissol_kz[k] = 0.0;
     sm->partic_kz[k] = 0.0;
     /* sm->partic_kz[k] = 0.0;	- duplicate, remove ? */
+}
+
+
+
+/********************************************** Routines to handle ice layers *****************************************/
+/* Routine to check ice dz values.
+ * Ice layers will be re-distributed if necessary - so can deal with melt and expansion
+ * Ice starts with zero layer on top and work down vertically
+ */
+void check_ice_dz(MSEBoxModel *bm, FILE *llogfp)
+{
+    int b = 0;
+    int k = 0;
+
+    /* Loop over each box */
+    for(b=0; b<bm->nbox; b++) {
+		IceModel *ice = &bm->boxes[b].ice;
+		ice->n_ice_types = bm->K_num_ice_classes;
+
+		//Reinitialise maximum ice depth
+		ice->max_ice_depth = 0;
+		ice->is_freezing = 0;
+
+		/* Check for very thin layers */
+		for(k=0; k<ice->currentnz; k++) {
+			if( ice->dz[k] < ice->mindz ) {
+			/* Merge with next layer closer to surface */
+				fprintf(bm->logFile,"check_ice_dz: Merge with next layer down or up\n");
+
+				if( k > 0 ) {
+					// Shrink into layer closer to the surface
+					transfer_ice(ice,k,k-1,ice->dz[k],shrinking);
+					k--; // As now need to redo k as have sucked all the rest of ice layers up a layer
+				} else {
+					// Ice free now
+					ice->currentnz = 0;
+				}
+				ice->is_freezing = -1;
+			}
+		}
+
+		/* Check for layers becoming too thick */
+		if( ice->nz > 1 ) {
+			for(k=0; k<ice->currentnz; k++) {
+				if( ice->dz[k] > ice->maxdz ) {
+					/* Are any empty layers available */
+					if( ice->currentnz < ice->nz ) {
+						/* Use up an empty layer, inserting an empty layer
+						 * below the current layer, and then transferring
+						 * ice into it and also shuffle the rest of the layers along
+						 */
+						fprintf(bm->logFile,"check_ice_dz: Add ice layer - splitting thick layer\n");
+						insert_ice_layer(ice,k);
+						transfer_ice(ice,k,k+1,ice->maxdz-ice->mindz,expanding);
+						k++; // As don't want to check the next layer immediately as only just created it;
+					}
+					else {
+						fprintf(bm->logFile,"check_iced_dz: Could not create extra layer so thick layer remains\n");
+					}
+					ice->is_freezing = 1;
+				}
+			}
+		}
+		/* Update the max_ice_depth value */
+		for(k=0; k<ice->currentnz; k++) {
+			ice->max_ice_depth += ice->dz[k];
+		}
+
+		/* Check to see if we have fast ice in this box */
+		if(bm->boxes[b].nz == 0){
+			ice->fast_ice = TRUE;
+		}else{
+			ice->fast_ice = FALSE;
+
+		}
+    }
+}
+
+/* This subroutine transfers ice properties from one
+ * layer to another layer and tidies up the array.
+ * The source layer must be non-empty.
+ * The destination layer may be empty, but must be adjacent
+ * to a non-empty layer. If the entire contents of the source
+ * layer are transferred, it is deleted.
+ */
+void transfer_ice(IceModel *ice, int src_k, int dst_k, double a, int change_type)
+/* IcedModel *ice   pointer to ice model
+   src_k          index of source layer
+   dst_k          index of destination layer
+   a              thickness of material to transfer
+   change_type    whether shrinking or expanding */
+{
+    int n = 0;
+    double ddz = ice->dz[dst_k];
+
+    if( src_k < 0 || src_k >= ice->nz )
+    	quit("transfer_ice: Invalid source index (%d)\n",src_k);
+    if( a > ice->dz[src_k] )
+    	quit("transfer_ice: Too much material to transfer\n");  // Just a sanity check that something hasn't gone astray in the call
+    if( dst_k < 0 || dst_k >= ice->nz )
+    	quit("transfer_sed: Invalid destination index (%d)\n",dst_k);
+
+    ice->dz[src_k] -= a;
+    ice->dz[dst_k] += a;
+    // Draw in tracers by averaging over what's there and what's coming in
+    for(n=0; n<ice->ntr; n++)
+    	ice->tr[dst_k][n] = (ice->tr[src_k][n]*a+ice->tr[dst_k][n]*ddz)/(a+ddz);
+
+    // Specify classes of ice present
+    for(n=0; n<ice->n_ice_types; n++){
+    	ice->ice_classes[dst_k][n] = (ice->ice_classes[src_k][n]*a+ice->ice_classes[dst_k][n]*ddz)/(a+ddz);
+    }
+
+    /* In general, we don't need to worry about other
+     * variables here - they get re-calculated elsewhere.
+     * However, if the destination cell is initially
+     * empty, we might as well transfer sensible values
+     * across.
+     */
+    if( ddz == 0.0 ) {
+		ice->porosity[dst_k] = ice->porosity[src_k];
+       	for(n=0; n<ice->ntr; n++)
+			ice->tr[dst_k][n] = ice->tr[src_k][n];
+		for(n=0; n<ice->n_ice_types; n++)
+			ice->ice_classes[dst_k][n] = ice->ice_classes[src_k][n];
+	}
+
+    /* If we transferred the entire contents of the source layer,
+     * delete it
+     */
+	if( change_type < 0 )
+    	delete_ice_layer(ice,src_k);
+}
+
+/* This subroutine inserts an empty ice layer
+ * making the new layer the kth layer. You cannot insert
+ * a layer above the surface (i.e. id can't be < 0)
+ * or if the maximum number of possible layers are already
+ * present (or blow past the end of the allocated array).
+ * After a new layer is inserted, you need to shuffle things out of the way.
+ * Need to immediately insert attributes to the new layer so not
+ * removed in next iteration as empty.
+ */
+void insert_ice_layer(IceModel *ice, int k)
+/* IceModel *ice   pointer to sediment model
+   k              index  of layer to be created */
+{
+    int kk = 0;
+
+    if( k < 0 || k >= ice->nz )
+    	quit("insert_ice_layer: invalid layer number (%d)\n",k);
+    if( ice->currentnz == ice->nz)
+    	quit("insert_ice_layer: no room for insertion (%d)\n",k);
+
+    /* Move deeper layers down a slot */
+    for(kk=k; kk<ice->currentnz; kk++)
+    	copy_ice_layer(ice,kk,kk+1);
+    ice->currentnz++;
+
+    /* Clear new layer */
+    clear_ice_layer(ice,k);
+}
+
+/* This subroutine deletes the kth ice layer. Need to
+ * shuffle layers so all empty (non existent) layers = at deeper end of the list
+ */
+void delete_ice_layer(IceModel *ice, int k)
+/* IcedModel *ice    pointer to sediment model
+   k               index  of layer to be deleted */
+{
+    int kk = 0;
+
+    if( k <= 0 || k >= ice->nz )
+    	quit("delete_ice_layer: invalid layer number (%d)\n",k);
+    if( ice->dz[k] > ice->mindz )
+    	quit("delete_ice_layer: Cannot delete non-trivial layer (%d)\n",k);
+
+    /* Layer is empty, so all we need to do is clean up and
+     * shift any deeper layers up
+     */
+    for(kk=k+1; kk<ice->currentnz; kk++)
+       	copy_ice_layer(ice,kk,kk-1);
+
+    /* Clear old deepest layer, and point to new one */
+    clear_ice_layer(ice,ice->currentnz);
+    ice->currentnz--;
+}
+
+/* This routine copies the contents of one ice layer
+ * to another
+ */
+void copy_ice_layer(IceModel *ice, int src_k, int dst_k)
+{
+    int n = 0;
+
+    if( src_k < 0 || src_k >= ice->nz ||
+	dst_k < 0 || dst_k >= ice->nz )
+    	quit("copy_ice_layer: Invalid index (src=%d, dst=%d)\n",src_k,dst_k);
+
+    for(n=0; n<ice->ntr; n++)
+		ice->tr[dst_k][n] = ice->tr[src_k][n];
+	for(n=0; n<ice->n_ice_types; n++)
+		ice->ice_classes[dst_k][n] = ice->ice_classes[src_k][n];
+    ice->volume[dst_k] = ice->volume[src_k];
+    ice->dz[dst_k] = ice->dz[src_k];
+    ice->gridz[dst_k] = ice->gridz[src_k];
+    ice->cellz[dst_k] = ice->cellz[src_k];
+    ice->porosity[dst_k] = ice->porosity[src_k];
+}
+
+
+/* This routine clears the contents of one ice layer */
+void clear_ice_layer(IceModel *ice, int k)
+{
+    int n = 0;
+
+    if( k < 0 || k >= ice->nz )
+	quit("clear_sed_layer: Invalid index (%d)\n",k);
+
+    for(n=0; n<ice->ntr; n++)
+    	ice->tr[k][n] = 0.0;
+	for(n=0; n<ice->n_ice_types; n++)
+		ice->ice_classes[k][n] = 0.0;
+	ice->volume[k] = 0.0;
+    ice->dz[k] = 0.0;
+    ice->gridz[k] = 0.0;
+    ice->cellz[k] = 0.0;
+    ice->porosity[k] = 0.0;
+
 }

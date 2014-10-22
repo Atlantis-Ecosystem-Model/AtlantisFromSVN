@@ -118,6 +118,7 @@ typedef struct {
 	double *localWCTracers;
 	double *localSEDTracers;
 	double *localEPITracers;
+	double *localICETracers;
 	double *localWCFlux;
 	double *localSEDFlux;
 	double *localEPIFlux;
@@ -126,11 +127,16 @@ typedef struct {
 	double *localFishTracers;
 	double *localFishFlux;
 
+	double *localICEFlux;
+
     double PB_DL;
     double PB_DR;
 
 	double BB_DL;
 	double BB_DR;
+
+	double ICEB_DL;
+	double ICEB_DR;
 
     double sDLscale, sDRscale, sDCscale;
     double DLscale, DRscale, DCscale;

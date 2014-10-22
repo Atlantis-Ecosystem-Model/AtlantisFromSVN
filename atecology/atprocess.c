@@ -259,8 +259,10 @@ double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_di
  *
  */
 
-double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr, double prop_daylight) {
+double Light_Lim(MSEBoxModel *bm, int light_case, double amt_irr, double KI_sp, double opt_irr, double prop_daylight, double PBmax_D) {
 	double hI = 0;
+	double step1 = 0.0;
+	double step2 = 0.0;
 
 
 	switch (light_case) {
@@ -269,6 +271,22 @@ double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr, d
 		break;
 	case irr_adapt_on:
 		hI = min(amt_irr/(KI_sp+opt_irr), 1.0);
+		break;
+	case irr_ice:
+		/* From Griffith & Spitz 2009
+
+		aB_D = 0.035		Photosynthetic efficiency Lavoie Resolute Passage 2005 (or 0.05 Smith and Herman 1991 (In situ))
+							mapped to KI_sp here
+		PBmax_D = 0.285		Lavoie Resolute Passage 2005 (or 0.44 Smith and Herman 1991 (In situ))
+		Beta_D = 0.002		Photoinhibition  microg of C per mg of Chlorophyll a per hour per (Wm^-2)
+							mapped to opt_irr here
+
+		*/
+		step1 = -1.0 * KI_sp / bm->X_CN; 	// C to N
+		step2 = PBmax_D / bm->X_CN;
+
+		// Light limitation with photoadaptation
+		hI = (1.0 - exp(step1 * amt_irr / step2)) * exp(-1.0 * opt_irr * amt_irr / step2);
 		break;
 	default:
 		quit("No such light_case defined (%d) - value must be between 0 and 1 currently\n", light_case);
@@ -385,7 +403,7 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 
 	CATCHEATINGinfo[preyGuildID][prey_chrt] = 0; // incase never called again
 
-	max_hab = epi_id;
+	max_hab = bm->num_active_habitats;
 	if(FunctGroupArray[preyGuildID].isVertebrate == TRUE)
 		max_hab = wc_id;
 
@@ -577,7 +595,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 	for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
 		for (kij = 0; kij < FunctGroupArray[preyID].numCohortsXnumGenes; kij++) {
-			for (habitat = wc_id; habitat <= epi_id; habitat++){
+			for(habitat = 0; habitat < bm->num_active_habitats; habitat++){
 				spGRAZEinfo[preyID][kij][habitat] = 0.0;
 			}
 			spCATCHGRAZEinfo[preyID][kij] = 0.0;
@@ -611,7 +629,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			}
 
 			if(flagcase == eat_minmax){
-				max_hab = epi_id;
+				max_hab = bm->num_active_habitats;
 				if(FunctGroupArray[preyID].isVertebrate == TRUE)
 					max_hab = wc_id;
 				for (habitat = wc_id; habitat <= max_hab; habitat++) {
@@ -707,7 +725,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 			scaled_clear = pHscalar * CLEAR;
 
-			max_hab = epi_id;
+			max_hab = bm->num_active_habitats;;
 			if(FunctGroupArray[preyID].isVertebrate == TRUE)
 				max_hab = wc_id;
 
@@ -769,7 +787,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 					 At each simulation time step the program updates an estimate of the ratio of predator
 					 search time to total time (this ratio is given by Psj=1/(1+hjSiaijVij)  in the Holling
 					 formulation), using this update to provide an improved estimate of the Vij.
-
 					 */
 					break;
 				case eat_minmax:
@@ -808,7 +825,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 					break;
 
 				}
-
 
 				/* Corrections when dealing with epibenthic predators or prey */
 				/* if not epibenthic predator convert epibenthic prey back to m-2 */
@@ -967,7 +983,7 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	SPgrazeDR = 0.0;
 	SPgrazeDL = 0.0;
 
-	for (habitat = wc_id; habitat <= epi_id; habitat++) {
+	for (habitat = wc_id; habitat <  bm->num_active_habitats; habitat++) {
 		SPgrazeDR += spGRAZEinfo[RefDetIndex][0][habitat];
 		SPgrazeDL += spGRAZEinfo[LabDetIndex][0][habitat];
 	}
@@ -1191,7 +1207,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	*sphN = hN_sp;
 
 	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
-	hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].speciesParams[KI_id], FunctGroupArray[sp_id].SP_IRR, prop_daylight);
+	hI_sp = Light_Lim(bm, bm->flaglight, IRR, FunctGroupArray[sp_id].speciesParams[KI_id], FunctGroupArray[sp_id].SP_IRR, prop_daylight, 0.0);
 
 	/* Calculate pH limitation  - leave out for now as captured through changed growth rates
 	k_pH = FunctGroupArray[sp_id].speciesParams[KpH_id];
@@ -1292,6 +1308,10 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	*spUptakeP = uptakeP * scale_uptake;
 	*spUptakeC = uptakeC * scale_uptake;
 
+
+	bm->calcMLinearMort[sp_id][current_id] += (mL_sp * sp_biom + cyst_transfer);
+	bm->calcELinearMort[sp_id][current_id] += (mE_sp * sp_biom);
+	//bm->calcMQuadMort[sp_id][current_id] += (mQ_sp * sp_biom * sp_biom);
 
 	bm->calcTrackedMort[sp_id][0][0][ongoingM1_id] += (FunctGroupArray[sp_id].mortality[0] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
 
@@ -1429,20 +1449,21 @@ void Encystment(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_biom, double
  *	\brief Availability of sediment fauna to epibenthos and pelagos
  *
  */
-void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, double KDEP_sp, double ***spPREYinfo,
+void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild, double ***spPREYinfo,
 		double *avail_BB) {
 	double depth_scalar = 1.0;
 	double biomass, avail, corrected_avail;
 	int prey, prey_chrt;
+	double KDEP_sp = FunctGroupArray[guild].speciesParams[KDEP_id];
 
-	*avail_BB = 0;
+	*avail_BB = 0.0;
 	if (KDEP_sp < O2depth)
 		depth_scalar = (O2depth - KDEP_sp) / (O2depth + small_num);
 	else
 		depth_scalar = 1.0;
 
 	//	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-	//		fprintf(llogfp, "Prey_Avail parameters: guild = %d, KDEP_sp = %e, sDLscale = %e, sDRscale = %e, sDCscale = %e, depth_scalar = %e\n", guild, KDEP_sp,
+	//		fprintf(bm->logFile, "Prey_Avail parameters: guild = %d, KDEP_sp = %e, sDLscale = %e, sDRscale = %e, sDCscale = %e, depth_scalar = %e\n", guild, KDEP_sp,
 	//				boxLayerInfo->sDLscale, boxLayerInfo->sDRscale, boxLayerInfo->sDCscale, depth_scalar);
 	//	}
 
@@ -1851,21 +1872,6 @@ void Calculate_SedBact_Scale(MSEBoxModel *bm, HABITAT_TYPES habitatType, BoxLaye
 		boxLayerInfo->BB_DL = 0.0;
 		boxLayerInfo->BB_DR = 0.0;
 	}
-}
-
-/**
- * \brief Calculate the BB_scale value to pass to the Eat() function.
- *
- *
- */
-double calculateBBScale(MSEBoxModel *bm, FILE *llogfp, int guild, BoxLayerValues *boxLayerInfo) {
-
-	double avail_BB, BB_scale;
-
-	Calculate_Sediment_Prey_Avail(bm, boxLayerInfo, llogfp, guild, FunctGroupArray[guild].speciesParams[KDEP_id], PREYinfo, &avail_BB);
-
-	BB_scale = avail_BB * p_BBben;
-	return BB_scale;
 }
 
 /**

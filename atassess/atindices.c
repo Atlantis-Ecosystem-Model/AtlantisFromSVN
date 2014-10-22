@@ -513,6 +513,12 @@ void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id) {
 			case LAB_DET:
 				/* do nothing */
 				break;
+			case ICE_BACT:
+			case ICE_DIATOMS:
+			case ICE_MIXOTROPHS:
+			case ICE_ZOOBIOTA:
+				/* TODO: How handle ice indices? */
+				break;
 			}
 		} else {
 

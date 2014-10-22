@@ -450,6 +450,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	numepivar = bm->nepi;
 	numdiagvar = bm->ndiag;
 	numfstatvar = bm->nfstat;
+	numicevar = bm->nicetracer;
 	//bm->external_mortality = TRUE;
 
 	printf("Initialise biology\n");
@@ -674,6 +675,11 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 							FunctGroupArray[pred].pSPEat[cohort][prey][sed_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
 						}
 						FunctGroupArray[pred].pSPEat[cohort][prey][epi_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
+
+						if(bm->ice_on){
+							if(FunctGroupArray[pred].habitatCoeffs[ICE_BASED] > 0 || FunctGroupArray[prey].habitatCoeffs[ICE_BASED] > 0)
+								FunctGroupArray[pred].pSPEat[cohort][prey][ice_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
+						}
 					}
 				} else {
 					cohort = 0;
@@ -682,6 +688,11 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 						FunctGroupArray[pred].pSPEat[cohort][prey][sed_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
 					}
 					FunctGroupArray[pred].pSPEat[cohort][prey][epi_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
+
+					if(bm->ice_on){
+						if(FunctGroupArray[pred].habitatCoeffs[ICE_BASED] > 0 || FunctGroupArray[prey].habitatCoeffs[ICE_BASED] > 0)
+							FunctGroupArray[pred].pSPEat[cohort][prey][ice_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
+					}
 				}
 			}
 		}
@@ -707,6 +718,12 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 							//	fprintf(llogfp,"EcolInit: %s on %s chrtstage: %d, pSPeat: %.20e, pSPVERTeat: %e\n",
 							//			FunctGroupArray[pred].groupCode, FunctGroupArray[prey].groupCode, juv_id, FunctGroupArray[pred].pSPEat[juv_id][prey][wc_id], bm->pSPVERTeat[pred][prey][chrtstage][preyage]);
 							//}
+
+							if(bm->ice_on){
+								if(FunctGroupArray[pred].habitatCoeffs[ICE_BASED] > 0 || FunctGroupArray[prey].habitatCoeffs[ICE_BASED] > 0)
+									FunctGroupArray[pred].pSPEat[juv_id][prey][ice_id] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
+							}
+
 						}
 					}
 				}
@@ -1614,7 +1631,6 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			bm->calcNstart[sp][expect_id] = bm->calcNstart[sp][hist_id];
 			bm->calcNstartPerPred[sp][expect_id] = bm->calcNstartPerPred[sp][hist_id];
-
 			if (verbose)
 				fprintf(llogfp, "%s has startN = %e\n", FunctGroupArray[sp].groupCode, bm->calcNstart[sp][hist_id]);
 
@@ -2297,15 +2313,14 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
-	cysts = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 0.0);
+	cysts = Util_Alloc_Init_3D_Double(bm->num_active_habitats, bm->nbox, bm->K_num_tot_sp, 0.0);
 	CATCHEATINGinfo = (double **) alloc2d(ncohorts * ngenetypes, bm->K_num_tot_sp);
 	CATCHGRAZEinfo = (double **) alloc2d(ncohorts * ngenetypes, bm->K_num_tot_sp);
 	DIET_check = Util_Alloc_Init_5D_Double(2, bm->K_num_tot_sp, bm->K_num_stocks_per_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
     
-	EATINGinfo = (double ***) alloc3d(3, ncohorts * ngenetypes, bm->K_num_tot_sp + 1);  // The +1 is the slot for aquaculture feed
-
-	FEEDinfo = (double ***) alloc3d(3, ncohorts * ngenetypes, bm->K_num_tot_sp + 1);  // The +1 is the slot for aquaculture feed
-	GRAZEinfo = (double ***) alloc3d(3, ncohorts * ngenetypes, bm->K_num_tot_sp + 1);  // The +1 is the slot for aquaculture feed
+	EATINGinfo = (double ***) alloc3d(bm->num_active_habitats, ncohorts * ngenetypes, bm->K_num_tot_sp + 1);  // The +1 is the slot for aquaculture feed
+	FEEDinfo = (double ***) alloc3d(bm->num_active_habitats, ncohorts * ngenetypes, bm->K_num_tot_sp + 1);  // The +1 is the slot for aquaculture feed
+	GRAZEinfo = (double ***) alloc3d(bm->num_active_habitats, ncohorts * ngenetypes, bm->K_num_tot_sp + 1);  // The +1 is the slot for aquaculture feed
 
 	init_stock_struct_prop = Util_Alloc_Init_3D_Double(nstock, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 
@@ -2318,7 +2333,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	newden = Util_Alloc_Init_4D_Double(ncells, nlayer, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 	nSTOCK = (int **) i_alloc2d(bm->maxspage, nstock);
 
-	PREYinfo = (double ***) alloc3d(3, ncohorts * ngenetypes, bm->K_num_tot_sp);
+	PREYinfo = (double ***) alloc3d(bm->num_active_habitats, ncohorts * ngenetypes, bm->K_num_tot_sp);
 
 	recover_help = Util_Alloc_Init_2D_Int(2, bm->K_num_tot_sp, 0);
 	recover_help_set = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
@@ -2354,7 +2369,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	if(Vchange_max_num > 0)
 		Vchange = (double ***) alloc3d(2, bm->wcnz, Vchange_max_num);
 
-	spPreyAvail = Util_Alloc_Init_4D_Double(nlevel_id, bm->K_num_tot_sp, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
+	spPreyAvail = Util_Alloc_Init_4D_Double(bm->num_active_habitats, bm->K_num_tot_sp, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 
 	// Create CORAL data structure
 	Coral_Setup(bm, llogfp);
@@ -2881,7 +2896,7 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 		for (cohort = 0; cohort < FunctGroupArray[predatorGuildID].numCohorts * FunctGroupArray[predatorGuildID].numGeneTypes; cohort++) {
 			bcohort = floor (cohort / FunctGroupArray[predatorGuildID].numGeneTypes);
 			for (preyGuildID = 0; preyGuildID < bm->K_num_tot_sp; preyGuildID++) {
-				for (habitat = wc_id; habitat <= epi_id; habitat++) {
+				for (habitat = wc_id; habitat < bm->num_active_habitats; habitat++) {
 
 					prey_avail = 0.0;
 
@@ -2897,7 +2912,7 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 					prey_avail = FunctGroupArray[predatorGuildID].pSPEat[stage][preyGuildID][habitat];
 
 					/* don't do bacteria here as handled elsewhere */
-					if (FunctGroupArray[preyGuildID].groupType == PL_BACT || FunctGroupArray[preyGuildID].groupType == SED_BACT) {
+					if (FunctGroupArray[preyGuildID].isBacteria == TRUE){
 						prey_avail = 0.0;
 					}
 

@@ -37,7 +37,7 @@
  * values for all tracers stays constant at the value that
  * was read at the start of the model run.
  */
-void boundaries(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp)
+void boundaries(MSEBoxModel *bm, double ***newwctr, double ***newsedtr,  double ***newicetr,  FILE *llogfp)
 {
     int b = 0;
     int k = 0;
@@ -65,6 +65,16 @@ void boundaries(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *ll
 			for(k=0; k<bp->sm.nz; k++){
 				for(n=0; n<bm->ntracer; n++){
 					newsedtr[b][k][n] = bp->sm.tr[k][n];
+				}
+			}
+
+			if(bm->ice_on == TRUE){
+				/* Loop over each ice layer and tracer */
+				for(k=0; k<bp->ice.nz; k++){
+
+					for(n=0; n<bm->ntracer; n++){
+						newicetr[b][k][n] = bp->ice.tr[k][n];
+					}
 				}
 			}
 		}

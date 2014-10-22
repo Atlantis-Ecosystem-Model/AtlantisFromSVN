@@ -530,7 +530,8 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
-					if (FunctGroupArray[guild].groupType == SED_BACT || FunctGroupArray[guild].groupType == PL_BACT || FunctGroupArray[guild].groupType
+					if (FunctGroupArray[guild].isBacteria == TRUE ||
+							FunctGroupArray[guild].groupType
 							== MOB_EP_OTHER || FunctGroupArray[guild].groupType == LG_INF || FunctGroupArray[guild].groupType == SM_INF
 							|| FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType == SED_EP_FF) {
 						if (guildCheck[guild] == FALSE)
@@ -648,7 +649,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 	case SP_PREDATOR_OR_BACT:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-					if (FunctGroupArray[guild].isPredator == TRUE || FunctGroupArray[guild].groupType == SED_BACT || FunctGroupArray[guild].groupType == PL_BACT)
+					if (FunctGroupArray[guild].isPredator == TRUE || FunctGroupArray[guild].isBacteria == TRUE )
 						if (guildCheck[guild] == FALSE)
 							Print_Species_Param_Error(bm, fileName, paramID, guild);
 				}
@@ -695,7 +696,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 }
 
 void Print_Species_Cohort_Param_Error(MSEBoxModel *bm, char *fileName, int paramIndex, int guild, int cohort) {
-	fprintf(stderr, "ERROR: Failed to find species parameter %s in file %s for group %s, cohort %s", cohortParamStrings[paramIndex], fileName,
+	fprintf(stderr, "\n\nERROR: Failed to find species parameter %s in file %s for group %s, cohort %s", cohortParamStrings[paramIndex], fileName,
 			FunctGroupArray[guild].groupCode, cohortStrings[cohort]);
 	fflush(stderr);
 	fflush(stdout);
@@ -935,6 +936,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case Kmax_coefft_id:
 				case KLP_id:
 				case KDEP_id:
+				case ICE_KDEP_id:
 				case KWSR_id:
 				case KWRR_id:
 				case recover_mult_id:
@@ -1000,7 +1002,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	            case KNepi_id:
 	            case KsubEpi_id:
 	            case Ktrans_id:
-	            case temp_coefftA_id:
+	           	case temp_coefftA_id:
 	            case salt_correction_id:
 	            case flagfecundsensitive_id:
 	            case flagpHsensitive_id:
@@ -1040,6 +1042,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	            case inheritance_id:
 	            case trait_variance_id:
 	            case min_trait_variance_id:
+	            case Beta_D_id:
+	            case PBmax_D_id:
 					speciesStr = varStr + strlen(paramStrings[paramID]);
 					break;
 
@@ -1064,7 +1068,6 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 					strcpy(strPtr, varStr);
 					speciesStr = strPtr + strlen("L_KI_");
 					(*strstr(speciesStr, "_")) = '\0';
-					printf("speciesStr = %s\n", speciesStr);
 					break;
 
 					/* Note the different order of the sprintf - this is intentional. These

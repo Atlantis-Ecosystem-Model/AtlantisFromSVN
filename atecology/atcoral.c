@@ -99,7 +99,7 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	*sphN = hN_sp;
 
 	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
-	hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[guild].speciesParams[KI_id], FunctGroupArray[guild].SP_IRR, prop_daylight);
+	hI_sp = Light_Lim(bm, bm->flaglight, IRR, FunctGroupArray[guild].speciesParams[KI_id], FunctGroupArray[guild].SP_IRR, prop_daylight, 0.0);
 
 	/* TODO: Calculate pH limitation  - leave out for now as captured through changed growth rates
 	k_pH = FunctGroupArray[guild].speciesParams[KpH_id];

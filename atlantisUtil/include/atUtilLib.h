@@ -58,6 +58,8 @@ extern int *epiOrder;
 /* Storage for new values at each time step */
 extern double ***newwctr; /* new water column tracer */
 extern double ***newsedtr; /* new sediment tracer */
+extern double ***newicetr; /* new ice tracer */
+
 extern char **paramStrings;
 extern char **cohortParamStrings;
 extern char **spawnParamStrings;

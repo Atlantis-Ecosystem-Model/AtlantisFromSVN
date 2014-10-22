@@ -390,7 +390,7 @@ void Update_Debug_Info(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int habita
  *
  */
 int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	double NH, NO, NHs, NOs, Si, Fe, IRR, initialBiomass, initialSedBiomass, initialEpiPhyteBiomass, mL_sp, mE_sp, area_hab;
+	double NH, NO, NHs, NOs, Si, Fe, IRR, pH, initialBiomass, initialSedBiomass, initialEpiPhyteBiomass, mL_sp, mE_sp, area_hab;
 	double *tracerArray;
 	int lim_case = one_nut_lim, flag_sp;
 	double uptakeNO, uptakeSi, uptakeFe, hN, uptakeP, uptakeC;
@@ -411,6 +411,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 		Si = tracerArray[Si_i];
 		Fe = tracerArray[MicroNut_i];
 		P = C = PRatio = CRatio = 0.0;
+		pH = tracerArray[pH_i];
 
 		if(bm->track_atomic_ratio == TRUE){
 			PRatio = tracerArray[FunctGroupArray[guild].addRatioTracers[0][p_id]];
@@ -516,6 +517,8 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 
 					FunctGroupArray[guild].mortality[cohort] = (mL_sp + mE_sp)  * initialBiomass;
 					boxLayerInfo->DetritusProd[sed_id][DLdet_id] += FunctGroupArray[guild].mortality[cohort];
+					bm->calcMLinearMort[guild][current_id] += (mL_sp * initialBiomass);
+					bm->calcELinearMort[guild][current_id] += (mE_sp * initialBiomass);
 
 					if(bm->track_atomic_ratio == TRUE){
 
@@ -648,6 +651,27 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 			}
 
 			break;
+		case ICE_BASED: // Primary producers completely constrained to ice
+			IRR = boxLayerInfo->localICETracers[Light_i];
+
+			if (FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
+				lim_case = bm->flagnut;
+
+			Ice_PrimaryProduction(bm, llogfp, guild, bm->flagmicro, lim_case, 0, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe, P, IRR, pH, 1.0, 0, 0, 0, &uptakeNO,
+					&uptakeSi, &uptakeFe, &hN);
+
+			boxLayerInfo->NutsLost[habitatType][NH_id] += FunctGroupArray[guild].uptakeNH[cohort];
+			boxLayerInfo->NutsLost[habitatType][NO_id] += uptakeNO;
+
+//			boxLayerInfo->NutsLost[habitatType][Si_id] += uptakeSi;
+			boxLayerInfo->NutsLost[habitatType][Fe_id] += uptakeFe;
+			boxLayerInfo->DetritusProd[habitatType][DLdet_id] += (FunctGroupArray[guild].lysis[cohort] + FunctGroupArray[guild].mortality[0]);
+			FunctGroupArray[guild].chl = initialBiomass;
+
+			/* Diagnostic information storage */
+			boxLayerInfo->DebugInfo[guild][habitatType][DiagnostNH_id] = -FunctGroupArray[guild].uptakeNH[cohort];
+			boxLayerInfo->DebugInfo[guild][habitatType][DiagnostDL_id] = (FunctGroupArray[guild].lysis[cohort] + FunctGroupArray[guild].mortality[0]);
+			break;
 		default:
 			quit("Process type %d not recognised.\n", habitatType);
 			break;
@@ -690,7 +714,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 	int addGrazeInfo = FALSE;
 	int spawn_now = 0;
 	double PB_scale = p_PBwc;
-	double BB_scale = 0.0, mL_other = 0.0, DLsed = 0.0, DRsed = 0.0;
+	double BB_scale = 0.0, mL_other = 0.0, DLsed = 0.0, DRsed = 0.0, avail_Ice_Bact= 0.0;
 	double *tracerArray = getTracerArray(boxLayerInfo, habitatType);
 	double hO_SP = 1.0;
 	double O2 = tracerArray[Oxygen_i];
@@ -731,6 +755,13 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		DL = boxLayerInfo->localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
 		DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
 		break;
+	case ICE_BASED:
+		initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[cohort]];
+		bact_DL = boxLayerInfo->ICEB_DL;
+		bact_DR = boxLayerInfo->ICEB_DR;
+		DL = boxLayerInfo->localICETracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
+		DR = boxLayerInfo->localICETracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
+		break;
 	}
 
 	/* Calculate the linear mortality due to oxygen */
@@ -768,12 +799,22 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		area_hab = 1.0;
 		switch (habitatType) {
 		case WC:
+			/* If this is the top layer and ice is active allow grazing into the ice layer */
+			if(bm->ice_on == TRUE){
+				if(bm->current_layer == bm->boxes[bm->current_box].nz - 1){
+					Calculate_Ice_Prey_Avail(bm, boxLayerInfo, guild, PREYinfo, &avail_Ice_Bact);
+					/* for now ignoring the amount of ice bacteria available in ice - we are not scaling based on nutrient depth  so the avail_Ice_Bact value is ignore */
+				}
+			}
+
 			/* Do nothing */
 			break;
 
 		case SED:
 			/* Availability of sediment fauna */
-			BB_scale = calculateBBScale(bm, llogfp, guild, boxLayerInfo);
+			Calculate_Sediment_Prey_Avail(bm, boxLayerInfo, guild, PREYinfo, &BB_scale);
+			BB_scale = BB_scale * p_BBben;
+
 			PB_scale = 0;
 			area_hab = Get_Species_Area_Hab(bm, guild, 0, boxLayerInfo);
 			break;
@@ -789,13 +830,8 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 				E2_sp = 0.0;
 			}
 
-
-			// TODO - get rid of this Temp in to test other change.
-			//if (FunctGroupArray[guild].groupType == CEP) {
-			//	BB_scale = 0.0;
-			//} else {
-				BB_scale = calculateBBScale(bm, llogfp, guild, boxLayerInfo);
-			//}
+			Calculate_Sediment_Prey_Avail(bm, boxLayerInfo, guild, PREYinfo, &BB_scale);
+			BB_scale = BB_scale * p_BBben;
 
 			//TODO -  Get rid of the special case - will change output but differences should be small. - they are quite large
 			if (FunctGroupArray[guild].groupType == PWN) {
@@ -813,6 +849,12 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 				// should be used else should be using the water column value.
 				PB_scale = p_PBben;
 			}
+			break;
+			case ICE_BASED:
+
+				FunctGroupArray[guild].iceBact_Scale = 1.0;
+
+
 			break;
 		}
 
@@ -847,7 +889,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		 */
 		for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
 			for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohorts * FunctGroupArray[preyID].numGeneTypes; prey_chrt++) {
-				for (hab = wc_id; hab <= epi_id; hab++) {
+				for (hab = wc_id; hab <  bm->num_active_habitats; hab++) {
 					if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
 						if (bm->flag_olddiet && (FunctGroupArray[guild].diagTol == 2))
 							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
@@ -957,6 +999,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 	switch(habitatType){
 	case WC:
 	case SED:
+	case ICE_BASED:
 		quit("Coral can not be anything but an epibenthic (epifauna) group");
 		break;
 	case EPIFAUNA:
@@ -1008,7 +1051,8 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 			eatBiomass = initialBiomass;
 
 		/* All other feeding regimes */
-		BB_scale = calculateBBScale(bm, llogfp, guild, boxLayerInfo);
+		Calculate_Sediment_Prey_Avail(bm, boxLayerInfo, guild, PREYinfo, &BB_scale);
+		BB_scale = BB_scale * p_BBben;
 
 		/* Scale growth based on having suitable area - so can reflect for corals that need to grow over turf or epilithic algar not macroalgae */
 		scaled_mum = Coral_Space_Competition(bm, boxLayerInfo, llogfp, guild, cohort, FunctGroupArray[guild].mum[cohort]);
@@ -1097,6 +1141,8 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 
 		switch (habitatType) {
 		case WC:
+		case ICE_BASED:
+
 			predcase_sp = (int) (FunctGroupArray[guild].speciesParams[predcase_id]);
 
 			NH = tracerArray[NH3_i];
@@ -1152,11 +1198,17 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 					FunctGroupArray[guild].speciesParams[E2_id], FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id],
 					inv_feed_while_spawn, inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, CATCHGRAZEinfo, initialBiomass);
 
-			GRAZEinfo[pelagicBactIndex][0][habitatType] = (GRAZEinfo[LabDetIndex][0][habitatType] * boxLayerInfo->PB_DL / (DL + small_num)
+			if(habitatType == WC){
+				GRAZEinfo[pelagicBactIndex][0][habitatType] = (GRAZEinfo[LabDetIndex][0][habitatType] * boxLayerInfo->PB_DL / (DL + small_num)
 					+ GRAZEinfo[RefDetIndex][0][habitatType] * boxLayerInfo->PB_DR / (DR + small_num)) * p_PBwc;
+			}else{
+				/* DinoFlag in the ice */
+				GRAZEinfo[IceBactIndex][0][habitatType] = (GRAZEinfo[LabDetIndex][0][habitatType] * boxLayerInfo->ICEB_DL / (DL + small_num)
+						+ GRAZEinfo[RefDetIndex][0][habitatType] * boxLayerInfo->ICEB_DR / (DR + small_num)) * p_IBice;
+			}
 
 			FunctGroupArray[guild].GrazeLive[cohort] += GRAZEinfo[pelagicBactIndex][0][habitatType] + GRAZEinfo[LabDetIndex][0][habitatType]
-					+ GRAZEinfo[RefDetIndex][0][habitatType];
+					+ GRAZEinfo[RefDetIndex][0][habitatType] + GRAZEinfo[IceBactIndex][0][habitatType];
 
 			// Unlikely to be culturing a dinoflagellate phagotroph, but just in case
 			if(FunctGroupArray[guild].isCultured)
@@ -1185,7 +1237,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 
 			for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
 				for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohorts * FunctGroupArray[preyID].numGeneTypes; prey_chrt++) {
-					for (hab = wc_id; hab <= epi_id; hab++) {
+					for (hab = wc_id; hab <  bm->num_active_habitats; hab++) {
 						if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
 							if(bm->flag_olddiet)
 								UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, hab, preyID, prey_chrt, boxLayerInfo, DFscale, 1);
@@ -1222,7 +1274,6 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			boxLayerInfo->NutsLost[wc_id][NO_id] += uptakeNO;
 			boxLayerInfo->NutsLost[wc_id][Si_id] += uptakeSi;
 			boxLayerInfo->NutsLost[wc_id][Fe_id] += uptakeFe;
-			
 
 			boxLayerInfo->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[RefDetIndex][0][wc_id];
 			boxLayerInfo->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[LabDetIndex][0][wc_id];
@@ -1246,6 +1297,9 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 		case SED:
 			FunctGroupArray[guild].mortality[cohort] = (mL_sp + mE_sp) * initialBiomass;
 			boxLayerInfo->DetritusProd[sed_id][DLdet_id] += FunctGroupArray[guild].mortality[cohort];
+
+			bm->calcMLinearMort[guild][current_id] += (mL_sp * initialBiomass);
+			bm->calcELinearMort[guild][current_id] += (mE_sp * initialBiomass);
 
 			if(bm->track_atomic_ratio == TRUE){
 
@@ -1543,6 +1597,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 	int predcase_sp = (int) (FunctGroupArray[guild].speciesParams[predcase_id]);
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 	double loss;
+	double avail_Ice_Bact = 0.0;
 
 
 	/* Check that we are within the acceptable depth range for this group */
@@ -1585,7 +1640,16 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 		}
 
 		/* Calculate the availability of sediment fauna and thus the BB_scale value */
-		BB_scale = calculateBBScale(bm, llogfp, guild, boxLayerInfo);
+		Calculate_Sediment_Prey_Avail(bm, boxLayerInfo, guild, PREYinfo, &BB_scale);
+		BB_scale = BB_scale * p_BBben;
+
+		/* If this is the top layer and ice is active allow grazing into the ice layer */
+		if(bm->ice_on == TRUE){
+			if(bm->current_layer == bm->boxes[bm->current_box].nz - 1){
+				Calculate_Ice_Prey_Avail(bm, boxLayerInfo, guild, PREYinfo, &avail_Ice_Bact);
+				/* for now ignoring the amount of ice bacteria available in ice - we are not scaling based on nutrient depth  so the avail_Ice_Bact value is ignore */
+			}
+		}
 
 		/* If scaling growth by available habitat - do so now */
 		realised_mum = FunctGroupArray[guild].mum[cohort];
@@ -1607,7 +1671,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 		/* Update the prey eaten arrays so the prey biomass values can be adjusted accordingly */
 		for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
 			for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohorts * FunctGroupArray[preyID].numGeneTypes; prey_chrt++) {
-				for (hab = wc_id; hab <= epi_id; hab++) {
+				for (hab = wc_id; hab <  bm->num_active_habitats; hab++) {
 					if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
 						if (bm->flag_olddiet && (FunctGroupArray[guild].diagTol == 2))
 							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
@@ -1698,7 +1762,8 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 		hO_SP = Oxygen(bm->O2case, O2, FunctGroupArray[guild].speciesParams[KO2_id], FunctGroupArray[guild].speciesParams[KO2LIM_id],
 				FunctGroupArray[guild].speciesParams[mD_id]);
 
-		BB_scale = calculateBBScale(bm, llogfp, guild, boxLayerInfo);
+		Calculate_Sediment_Prey_Avail(bm, boxLayerInfo, guild, PREYinfo, &BB_scale);
+		BB_scale = BB_scale * p_BBben;
 
 		/* BG can access PS and PL in the sediment */
 		if (FunctGroupArray[guild].speciesParams[KDEP_id] < O2depth) {
@@ -1746,7 +1811,7 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 
 		for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
 			for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohorts * FunctGroupArray[preyID].numGeneTypes; prey_chrt++) {
-				for (hab = wc_id; hab <= epi_id; hab++) {
+				for (hab = 0; hab <  bm->num_active_habitats; hab++) {
 					if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
 						if(bm->flag_olddiet)
 							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
