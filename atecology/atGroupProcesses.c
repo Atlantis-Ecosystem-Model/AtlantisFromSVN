@@ -721,7 +721,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 	double DL = 0.0, DR = 0.0, mat_pcnt = 0.0, area_hab = 1.0, realised_mum = 0.0;
 	double initialBiomass = 0;
 	int feed_while_spawn = 1, preyID, hab, prey_chrt, stage;
-	int addGrazeInfo = FALSE;
+	/*int addGrazeInfo = FALSE;*/
 	int spawn_now = 0;
 	double PB_scale = p_PBwc;
 	double BB_scale = 0.0, mL_other = 0.0, DLsed = 0.0, DRsed = 0.0, avail_Ice_Bact= 0.0;
@@ -791,8 +791,8 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		 * */
 
 		// TODO: Get rid of this - pretty sure its a bug in the orginal code.
-		if (FunctGroupArray[guild].groupType == PWN && cohort == adult_id && habitatType != EPIFAUNA)
-			addGrazeInfo = TRUE;
+		/*if (FunctGroupArray[guild].groupType == PWN && cohort == adult_id && habitatType != EPIFAUNA)
+			addGrazeInfo = TRUE;*/
 	}
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
@@ -906,12 +906,12 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 						else
 							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 0);
 						/* If this is done the grazeLive values will have been calculated twice  - the grazelive values are added in eat?*/
-						if (addGrazeInfo == TRUE) {
+						/*if (addGrazeInfo == TRUE) {
 							if (FunctGroupArray[preyID].groupType != LAB_DET && FunctGroupArray[preyID].groupType != REF_DET && FunctGroupArray[preyID].groupType
 									!= CARRION) {
 								FunctGroupArray[guild].GrazeLive[cohort] += GRAZEinfo[preyID][prey_chrt][hab];
 							}
-						}
+						}*/
 					}
 				}
 			}
