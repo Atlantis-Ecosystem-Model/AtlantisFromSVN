@@ -8,14 +8,15 @@
 #ifndef ATADDITIONALTRACER_H_
 #define ATADDITIONALTRACER_H_
 
-double Calculate_Phosphorus_Uptake(MSEBoxModel *bm, int guild, double grow, double hN_sp, double hI_sp, double PCM, double PRatio, double biomass);
-double Calculate_Carbon_Uptake(MSEBoxModel *bm, int guild, double grow, double hN_sp, double hI_sp, double CCM, double CRatio, double biomass);
+double Calculate_Phosphorus_Uptake(MSEBoxModel *bm, int guild, double grow, double PRatio);
+double Calculate_Carbon_Uptake(MSEBoxModel *bm, int guild, double grow, double CRatio);
 int Calculate_Phosphorus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType);
 int Calculate_Carbon(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType);
 
 void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *fluxArray, double tsz, double dtsz, HABITAT_TYPES habitat);
 void Calculate_Element_Release(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild, double brokenDown, HABITAT_TYPES habitat, HABITAT_TYPES globalHabitat);
 void Calculate_Element_Flux(MSEBoxModel *bm, double *tracerArray, double *fluxArray, HABITAT_TYPES habitat, HABITAT_TYPES callHabitat);
+void PP_uptake(MSEBoxModel *bm, int sp, double uptakeN, double uptakeP, double uptakeC);
 
 void Transfer_Element(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, int toGuild, int toCohort, int fromGuild, int fromCohort, double amount, HABITAT_TYPES globalHabitatType, int isGlobal);
 void Loose_Element(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitat, int guild, int cohort, long double amount, HABITAT_TYPES globalHabitat, int isGlobal);

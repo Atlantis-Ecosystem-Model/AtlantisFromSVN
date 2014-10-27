@@ -239,8 +239,12 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_P_UPTAKE", P_max_uptake_id, "^P_uptake_.*", no_checking, 1.0, SP_PP },	//max phosphorus uptake rate per day
 		{ "FLAG_P_SCALE_UPTAKE", P_uptake_scale_id, "^P_scale_uptake_.*", no_checking, 1.0, SP_PP },	//affinity coefficient for phosphorus uptake mechanism
 		{ "FLAG_P_CONCP", P_concp_id, "^P_concp_.*", no_checking, 1.0, SP_PP },	//internal concentration factor
+		{ "FLAG_P_MIN", P_min_internal_id, "^P_min_internal_.*", no_checking, 1.0, SP_PP },	// min internal phosphorus concentrations
+		{ "FLAG_P_MAX", P_max_internal_id, "^P_max_internal_.*", no_checking, 1.0, SP_PP },	// max internal phosphorus concentrations
 
-		{ "FLAG_C_UPTAKE", C_max_uptake_id, "^C_uptake_.*", no_checking, 1.0, SP_PP },	//max carbon uptake rate per day
+
+		{ "FLAG_C_UPTAKE", C_max_uptake_id, "^C_uptake_.*", no_checking, 86400.0, SP_PP },	//max carbon uptake rate per day
+
 		{ "FLAG_C_SCALE_UPTAKE", C_uptake_scale_id, "^C_scale_uptake_.*", no_checking, 1.0, SP_PP },	//affinity coefficient for carbon uptake mechanism
 		{ "FLAG_C_CONCP", C_concp_id, "^C_concp_.*", no_checking, 1.0, SP_PP },	//internal concentration factor
 
@@ -1989,13 +1993,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
                     }
                 }
             //}
-			break;
-		case SP_NOT_DET_NOT_BACT:
-			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-				if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].groupType != REF_DET) && (FunctGroupArray[guild].groupType!= LAB_DET) && (FunctGroupArray[guild].groupType != CARRION) && (FunctGroupArray[guild].isBacteria == FALSE)) {
-					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
-				}
-			}
 			break;
 		default:
 			quit("Util_XML_Read_Species_Param: paramID %s is not found. Add to the switch statement in Util_XML_Read_Species_Param.\n",

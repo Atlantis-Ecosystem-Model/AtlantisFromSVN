@@ -387,13 +387,15 @@ void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp)
  *
  */
 void Ice_PrimaryProduction(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, int macro_producer, double sp, double DIN, double NH,
-		double NO, double Si, double Fe, double P, double IRR, double pH, double E_sp, double mL_other, double SPmax, double area_hab, double *spUptakeNO, double *spUptakeSi,
+		double NO, double Si, double Fe, double P, double PRatio, double IRR, double pH, double E_sp, double mL_other, double SPmax, double area_hab, double *spUptakeNO, double *spUptakeSi,
 		double *spUptakeFe, double *sphN) {
 
 	double hICE_sp, amt_irr;
 	double hN_sp, hI_sp, sp_grow, scale_uptake, uptakeNH, uptakeNO, uptakeSi, uptakeFe;
 	double mL_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mL_id] + mL_other;
 	double prop_daylight;
+	double P0 = FunctGroupArray[sp_id].speciesParams[P_min_internal_id];
+	double P1 = FunctGroupArray[sp_id].speciesParams[P_max_internal_id];
 
 	/* Check if enough light for photosynthesis
 	 *
@@ -411,7 +413,7 @@ void Ice_PrimaryProduction(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_c
 	/* Nutrient limitation
 	 * TODO: Add phosphorous limitation
 	 */
-	hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, P, FunctGroupArray[sp_id].speciesParams[KN_id], FunctGroupArray[sp_id].speciesParams[KS_id],
+	hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, P, PRatio, P0, P1, FunctGroupArray[sp_id].speciesParams[KN_id], FunctGroupArray[sp_id].speciesParams[KS_id],
 			FunctGroupArray[sp_id].speciesParams[KF_id], FunctGroupArray[sp_id].speciesParams[KP_id]);
 
 	*sphN = hN_sp;

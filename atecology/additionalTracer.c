@@ -38,6 +38,7 @@ void Ecology_Initialise_Atomic_Info(MSEBoxModel *bm) {
 	bm->atomicRatioInfo->P_trans = 0;
 	bm->atomicRatioInfo->TOP_death = 0;
 	bm->atomicRatioInfo->K_Lc = 0;
+	bm->atomicRatioInfo->PCM_decomp = 0;
 
 	sprintf(bm->atomicRatioInfo->atomicName[p_id], "Phosphorus");
 	sprintf(bm->atomicRatioInfo->atomicName[c_id], "Carbon");
@@ -81,68 +82,19 @@ void Ecology_Free_Atomic_Info(MSEBoxModel *bm) {
  *	Really need to be calculating the flux in the ratio of P:N.
  *
  **/
-double Calculate_Phosphorus_Uptake(MSEBoxModel *bm, int guild, double grow,  double hN_sp, double hI_sp, double PCM, double PRatio, double biomass) {
 
-	double PSA, PCA;
-	double production, uptake, flux;
-	double mult = 1e-11;
+double Calculate_Phosphorus_Uptake(MSEBoxModel *bm, int guild, double grow, double PRatio){
 
-	/* Calculate the existing amount of phosphorus, value calculated is P in mg/m^3. */
-	PSA = PRatio * biomass;
-
-	/* intracellular available phosphorus concentrations - this might not be right.*/
-	PCA = (PSA) / FunctGroupArray[guild].speciesParams[P_concp_id];
-
+	double  uptake;
+	//double P0 = FunctGroupArray[guild].speciesParams[P_min_internal_id];
+	//double P1 = FunctGroupArray[guild].speciesParams[P_max_internal_id];
+	//double PValue = biomass * PRatio;
+	//double growth =PValue * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
 
 	/* Calculate gross production - TODO: may need to add the ability to have multiple genetypes here */
-	//hI_sp = 1.0e-11;
-	/* Calculate gross production */
-	production = mult *  PSA * FunctGroupArray[guild].mum[0] * hN_sp * hI_sp * eddy_strength * bm->eddy_scale; /* Maybe this should be max growth rate */
 
-
-	/* Calculate uptake */
-	uptake = grow * FunctGroupArray[guild].speciesParams[P_max_uptake_id]
-	                  * ((1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCA)) - (1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCM)));
-
-	/* Calculate the change in the P value */
-	flux = uptake - production;
-
-	/* Store change in P value - will be used in Integrate_Ratio_Tracers to calculate the new ratio */
-	FunctGroupArray[guild].addRatioFluxes[0][p_id] = flux;
-
-//	if ((bm->debug == debug_atomic) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)
-//			&& ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (guild == bm->which_check)) {
-//	if(bm->current_box == 1 && bm->current_layer == 3){
-//
-//
-//		fprintf(bm->logFile, "FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCA = %e\n", FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCA);
-//		fprintf(bm->logFile, "FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCM = %e\n", FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCM);
-//
-//		if(bm->current_box == 1 && bm->current_layer == 3){
-//		//					fprintf(bm->logFile, "P flux = %e, rep = %e, decomp = %e, trans = %e, lost = %Le, prod = %Le\n", boxLayerInfo->localWCFlux[P_i],
-//		//							bm->atomicRatioInfo->PCM_respiration, bm->atomicRatioInfo->PCM_decomp, bm->atomicRatioInfo->P_trans, boxLayerInfo->NutsLost[wc_id][P_id], boxLayerInfo->NutsProd[habitatType][P_id] );
-//		//				}
-//		fprintf(bm->logFile, "PCM = %e\n", PCM);
-//		fprintf(bm->logFile, "FunctGroupArray[guild].speciesParams[P_concp_id] = %e\n", FunctGroupArray[guild].speciesParams[P_concp_id]);
-//		fprintf(bm->logFile, "grow= %e, uptake = %e\n", grow, FunctGroupArray[guild].speciesParams[P_max_uptake_id]);
-//		fprintf(bm->logFile, "Diff = %e\n", ((1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCA)) -  (1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCM))));
-//
-//		fprintf(bm->logFile, "value1 = %e\n", ((1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCA))));
-//		fprintf(bm->logFile, "value2 = %e\n", (1.0 / (1.0 + FunctGroupArray[guild].speciesParams[P_uptake_scale_id] * PCM)));
-//
-//
-//		fprintf(bm->logFile, "\n\n%d:%d, it_count = %d, - %s, prod = %e, mum = %e\n", bm->current_box, bm->current_layer, it_count,
-//				FunctGroupArray[guild].groupCode, production, FunctGroupArray[guild].mum[0]);
-//
-//
-//		fprintf(bm->logFile,
-//				"%d:%d, it_count = %d, - %s PSA = %e, PCA = %e, PRatio = %e, uptake = %e, prod = %e, Pflux = %e, biomass = %e, hN_sp = %e, hI_sp = %e, eddy_strength = %e, eddy_scale = %e \n\n",
-//				bm->current_box, bm->current_layer, it_count, FunctGroupArray[guild].groupCode, PSA, PCA, PRatio, uptake, production, flux, biomass, hN_sp,
-//				hI_sp, eddy_strength, bm->eddy_scale);
-//
-//		fprintf(bm->logFile, "flux = %e,uptake= %e, production= %e\n\n\n",flux, uptake, production);
-//
-//	}
+	uptake = grow * PRatio; //PValue * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
+	//uptake = growth * FunctGroupArray[guild].speciesParams[P_max_uptake_id] * ((P1 - PRatio)/(P1 - P0));// * PCM/( FunctGroupArray[guild].speciesParams[KP_id] + PCM);
 
 	/* Save the uptake value for later */
 	FunctGroupArray[guild].uptakeP = uptake;
@@ -150,63 +102,61 @@ double Calculate_Phosphorus_Uptake(MSEBoxModel *bm, int guild, double grow,  dou
 	return uptake;
 }
 
+//double Calculate_Phosphorus_Uptake(MSEBoxModel *bm, int guild, double grow, double hN_sp, double hI_sp, double PCM, double PRatio, double biomass) {
+//
+//	double  uptake;
+//	//double P0 = FunctGroupArray[guild].speciesParams[P_min_internal_id];
+//	//double P1 = FunctGroupArray[guild].speciesParams[P_max_internal_id];
+//	double PValue = biomass * PRatio;
+//	//double growth =PValue * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
+//
+//	uptake = grow * PRatio; //PValue * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
+//	//uptake = growth * FunctGroupArray[guild].speciesParams[P_max_uptake_id] * ((P1 - PRatio)/(P1 - P0));// * PCM/( FunctGroupArray[guild].speciesParams[KP_id] + PCM);
+//
+//	/* Save the uptake value for later */
+//	FunctGroupArray[guild].uptakeP = uptake;
+//
+//	return uptake;
+//}
+
 /**
  *  Calculate C uptake in phytoplankton.
  *
  *	Using same formulation as that used for P.
  *
  **/
-double Calculate_Carbon_Uptake(MSEBoxModel *bm, int guild, double grow, double hN_sp, double hI_sp, double CCM, double CRatio, double biomass) {
 
-	double CSA, CCA;
-	double production, uptake, flux;
-	double mult = 1e-11;
+double Calculate_Carbon_Uptake(MSEBoxModel *bm, int guild, double grow, double CRatio){
 
-
-	/* Calculate the existing amount of carbon, value calculated is C in mg/m^3. */
-	CSA = CRatio * biomass;
-
-	/* intracellular available carbon concentrations - this might not be right.*/
-	CCA = (CSA * 0.25e6) / FunctGroupArray[guild].speciesParams[C_concp_id];
-	CCA = (CSA) / FunctGroupArray[guild].speciesParams[C_concp_id];
-
-	/* Calculate gross production */
-	production = mult * CSA * FunctGroupArray[guild].mum[0] * hN_sp * hI_sp * eddy_strength * bm->eddy_scale; /* Maybe this should be max growth rate */
-
-	/* Calculate uptake */
-	uptake = mult *  FunctGroupArray[guild].speciesParams[C_max_uptake_id] * hN_sp * hI_sp * (0.322e-4)
-			* ((1.0 / (1.0 + FunctGroupArray[guild].speciesParams[C_uptake_scale_id] * CCA))
-					- (1.0 / (1.0 + FunctGroupArray[guild].speciesParams[C_uptake_scale_id] * CCM)));
-
-	uptake = grow * FunctGroupArray[guild].speciesParams[C_max_uptake_id]
-				* ((1.0 / (1.0 + FunctGroupArray[guild].speciesParams[C_uptake_scale_id] * CCA))
-						- (1.0 / (1.0 + FunctGroupArray[guild].speciesParams[C_uptake_scale_id] * CCM)));
-
-
-	/* Calculate the change in the C value */
-	flux = uptake;// - production;
-
-	/* Store change in C value - will be used in Integrate_Ratio_Tracers to calculate the new ratio */
-	FunctGroupArray[guild].addRatioFluxes[0][c_id] = flux;
-
-	if ((bm->debug == debug_atomic) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)
-			&& ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (guild == bm->which_check)) {
-		fprintf(bm->logFile, "CCM = %e\n", CCM);
-
-		fprintf(bm->logFile,
-				"%d:%d, it_count = %d, - %s CSA = %e, CCA = %e, CRatio = %e, uptake = %e, prod = %e, Cflux = %e, biomass = %e, hN_sp = %e, hI_sp = %e, eddy_strength = %e, eddy_scale = %e \n",
-				bm->current_box, bm->current_layer, it_count, FunctGroupArray[guild].groupCode, CSA, CCA, CRatio, uptake, production, flux, biomass, hN_sp,
-				hI_sp, eddy_strength, bm->eddy_scale);
-
-		fprintf(bm->logFile, "flux = %e,uptake= %e, production= %e\n\n\n",flux, uptake, production);
-
-	}
+	double uptake = grow * CRatio;
 
 	/* Save the uptake value for later */
 	FunctGroupArray[guild].uptakeC = uptake;
 
 	return uptake;
 }
+//
+//double Calculate_Carbon_Uptake(MSEBoxModel *bm, int guild, double grow, double hN_sp, double hI_sp, double CCM, double CRatio, double biomass) {
+//
+////	double CSA, CCA;
+////	double production, uptake, flux;
+////	double mult = 1e-11;
+//	double uptake;
+//
+//	double CValue = biomass * CRatio;
+//	//double growth =PValue * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
+//
+//	uptake = CValue * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
+//
+//#ifdef NO_RATIO
+//		//FunctGroupArray[guild].addRatioFluxes[0][c_id] = 0;
+//#endif
+//
+//	/* Save the uptake value for later */
+//	FunctGroupArray[guild].uptakeC = uptake;
+//
+//	return uptake;
+//}
 
 /**
  * 	Respiration of Phosphorus
@@ -316,6 +266,7 @@ static int Calculate_Carbon_Respiration(MSEBoxModel *bm, BoxLayerValues *boxLaye
 					biomass = tracerArray[FunctGroupArray[sp].totNTracers[main_biomass_id]];
 					PRatio = tracerArray[FunctGroupArray[sp].addRatioTracers[0][c_id]];
 
+
 					/* Calculate the existing amount of Carbon */
 					PSA = PRatio * biomass; /* amount in mg/m^3 */
 
@@ -323,7 +274,6 @@ static int Calculate_Carbon_Respiration(MSEBoxModel *bm, BoxLayerValues *boxLaye
 
 					/* Respiration rate per second */
 					RRESP = FunctGroupArray[sp].speciesParams[phyto_resp_rate_id];
-
 					resp += (biomass * (PSA - PSAMIN) * RRESP * Tcorr) * 1 / 1000.0;
 
 					/*
@@ -550,15 +500,17 @@ void Calculate_Element_Flux(MSEBoxModel *bm, double *tracerArray, double *fluxAr
 								eaten = (FunctGroupArray[sp].ratioLostPred[habitat][0][tracerIndex]
 									* tracerArray[FunctGroupArray[sp].totNTracers[cohort]]) / totalBiomass;
 
-								elementflux = FunctGroupArray[sp].ratioGainedPred[cohort][tracerIndex]
+								elementflux = FunctGroupArray[sp].ratioGained[habitat][cohort][tracerIndex] + FunctGroupArray[sp].ratioGainedPred[cohort][tracerIndex]
 									- FunctGroupArray[sp].ratioLost[habitat][cohort][tracerIndex] - eaten;
 
 
-//								if(sp == 35 && tracerIndex == p_id && cohort == 0){
+//								if(sp == 13 && tracerIndex == p_id && cohort == 0 && bm->current_box == 3 && bm->current_layer == 0){
+//
+//									fprintf(bm->logFile, "before add flux = %e\n",fluxArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]]);
 //									fprintf(bm->logFile, "FunctGroupArray[%d].ratioLostPred[%d][%d][%d] = %Le\n", sp, habitat, cohort, tracerIndex,  FunctGroupArray[sp].ratioLostPred[habitat][cohort][tracerIndex]);
-//									fprintf(bm->logFile, "%s - habitat %d, elementflux = %e, growth due to pred = %Le, lost due to being eaten %e, ratioLost (mortality, lysis and dead)= %Le\n",
+//									fprintf(bm->logFile, "%s - habitat %d, elementflux = %e, growth = %Le, growth due to pred = %Le, lost due to being eaten %e, ratioLost (mortality, lysis and dead)= %Le\n",
 //											FunctGroupArray[sp].groupCode, habitat, elementflux,
-//											FunctGroupArray[sp].ratioGainedPred[cohort][tracerIndex],
+//											FunctGroupArray[sp].ratioGained[habitat][cohort][tracerIndex], FunctGroupArray[sp].ratioGainedPred[cohort][tracerIndex],
 //											eaten,
 //											FunctGroupArray[sp].ratioLost[habitat][cohort][tracerIndex]);
 //								}
@@ -567,20 +519,24 @@ void Calculate_Element_Flux(MSEBoxModel *bm, double *tracerArray, double *fluxAr
 
 							case BIOMASS:
 								if (FunctGroupArray[sp].isPrimaryProducer == TRUE) {
-									elementflux = FunctGroupArray[sp].ratioGained[habitat][cohort][tracerIndex] +
-											FunctGroupArray[sp].ratioGainedPred[cohort][tracerIndex] +
-											FunctGroupArray[sp].addRatioFluxes[cohort][tracerIndex]
-											- (FunctGroupArray[sp].ratioLost[habitat][cohort][tracerIndex] + FunctGroupArray[sp].addRatioLost[cohort][tracerIndex] + FunctGroupArray[sp].ratioLostPred[habitat][cohort][tracerIndex]);
+//									elementflux = FunctGroupArray[sp].ratioGained[habitat][cohort][tracerIndex] +
+//											FunctGroupArray[sp].ratioGainedPred[cohort][tracerIndex] +
+//											FunctGroupArray[sp].addRatioFluxes[cohort][tracerIndex]
+//											- (FunctGroupArray[sp].ratioLost[habitat][cohort][tracerIndex]
+//											                                                  + FunctGroupArray[sp].addRatioLost[cohort][tracerIndex]
+//											                                                  + FunctGroupArray[sp].ratioLostPred[habitat][cohort][tracerIndex]);
 
 
-									/*if(sp == 42 && tracerIndex == p_id){
-										fprintf(bm->logFile, "Calculate_Element_Flux - %s - habitat %d, elementflux = %.20e, growth due to pred = %Le, lost due to being eaten %Le, ratioLost (mortality, lysis and dead)= %Le, gained by other means = %Le\n",
-												FunctGroupArray[sp].groupCode, habitat, elementflux,
-												FunctGroupArray[sp].ratioGainedPred[cohort][tracerIndex],
-												FunctGroupArray[sp].ratioLostPred[habitat][cohort][tracerIndex],
-												FunctGroupArray[sp].ratioLost[habitat][cohort][tracerIndex],
-												FunctGroupArray[sp].ratioGained[habitat][cohort][tracerIndex]);
-									}*/
+//
+//										fprintf(bm->logFile, "Calculate_Element_Flux - %s - habitat %d, elementflux = %.20e, growth due to pred = %Le, lost due to being eaten %Le, ratioLost (mortality, lysis and dead)= %Le, gained by other means = %Le\n",
+//												FunctGroupArray[sp].groupCode, habitat, elementflux,
+//												FunctGroupArray[sp].ratioGainedPred[cohort][tracerIndex],
+//												FunctGroupArray[sp].ratioLostPred[habitat][cohort][tracerIndex],
+//												FunctGroupArray[sp].ratioLost[habitat][cohort][tracerIndex],
+//												FunctGroupArray[sp].ratioGained[habitat][cohort][tracerIndex]);
+
+									elementflux = 0;
+
 
 								}else{
 									elementflux = FunctGroupArray[sp].ratioGained[habitat][cohort][tracerIndex] + FunctGroupArray[sp].ratioGainedPred[cohort][tracerIndex]
@@ -642,6 +598,38 @@ void Calculate_Element_Flux(MSEBoxModel *bm, double *tracerArray, double *fluxAr
 	}
 }
 
+
+//void Calculate_PP_Ratio(MSEBoxModel *bm, double *tracerArray, double *fluxArray, HABITAT_TYPES habitat, HABITAT_TYPES callHabitat) {
+//
+//	int sp;
+//	double uptakeN, uptakeP, uptakeC;
+//
+//
+//	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+//
+//
+//			if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE && (int) (FunctGroupArray[sp].speciesParams[active_id]) == TRUE && (FunctGroupArray[sp].isPrimaryProducer) {
+//
+//			}
+//
+//}
+
+
+void PP_uptake(MSEBoxModel *bm, int sp, double uptakeN, double uptakeP, double uptakeC){
+
+	FunctGroupArray[sp].addRatioFluxes[0][c_id] = uptakeC;
+	FunctGroupArray[sp].addRatioFluxes[0][p_id] = uptakeP;
+	FunctGroupArray[sp].addRatioFluxes[0][num_atomic_id] = uptakeN;
+
+
+	/*
+	if(sp == 20 && bm->current_box == 1){
+
+		fprintf(bm->logFile, "it_count = %d, Group %s, Nuptake = %e, Puptake = %e, Cuptake = %e\n",it_count, FunctGroupArray[sp].groupCode, uptakeN, uptakeP, uptakeC);
+		//abort();
+	}*/
+
+}
 /**
  * Called from Adapt_Diff_Method to calculate the new tracer values for the ratio tracers.
  *
@@ -652,7 +640,7 @@ void Calculate_Element_Flux(MSEBoxModel *bm, double *tracerArray, double *fluxAr
 void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *fluxArray, double tsz, double dtsz, HABITAT_TYPES habitat) {
 
 	int sp, cohort, tracerIndex;
-	double ratio, elementflux, elementValue, B, Bflux = 0;
+	double ratio, elementflux, elementValue, B, Bflux = 0, newN;
 	double oldB, oldRatio;
 	double newValue;
 	double timeValue;
@@ -677,34 +665,11 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 					for (tracerIndex = 0; tracerIndex < num_atomic_id; tracerIndex++) {
 
 						for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
-
 							/* Get the new ratio for this group */
 							oldRatio = tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]];
 
-							if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED) {
+							if(FunctGroupArray[sp].isPrimaryProducer == TRUE){
 
-								/* If the numbers are down to min school - don't bother changing ration */
-								if (tracerArray[FunctGroupArray[sp].NumsTracers[cohort]] <= bm->min_dens)
-									continue;
-
-								if(tracerArray[FunctGroupArray[sp].NumsTracers[cohort]] == 1e-16)
-									continue;
-
-								B = (tracerArray[FunctGroupArray[sp].structNTracers[cohort]] + tracerArray[FunctGroupArray[sp].resNTracers[cohort]]);
-
-								Bflux = (fluxArray[FunctGroupArray[sp].structNTracers[cohort]] + fluxArray[FunctGroupArray[sp].resNTracers[cohort]]);
-								oldB = B - Bflux * timeValue;
-
-//								if(tracerIndex == p_id && sp == 32 && cohort == 0 && bm->current_box == 1 && bm->current_layer == 0){
-//									fprintf(bm->logFile, "B = %.8e, oldB = %.8e, Bflux = %.8e\n", B, oldB, Bflux);
-//
-//									fprintf(bm->logFile, "fluxArray[FunctGroupArray[sp].resNTracers[cohort]]= %e\n",fluxArray[FunctGroupArray[sp].resNTracers[cohort]]);
-//									fprintf(bm->logFile, "fluxArray[FunctGroupArray[sp].structNTracers[cohort]]= %e\n",fluxArray[FunctGroupArray[sp].structNTracers[cohort]]);
-//
-//								}
-
-
-							} else {
 								if(tracerArray[FunctGroupArray[sp].totNTracers[cohort]] <= bm->min_pool)
 									continue;
 
@@ -712,47 +677,101 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 								Bflux = fluxArray[FunctGroupArray[sp].totNTracers[cohort]];
 								oldB = B - Bflux * timeValue;
 
-							}
-							if (B > 0 && fabs(Bflux) > 0) {
-
-								elementValue = oldRatio * oldB;
-								elementflux = fluxArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]];
-
-//								if (FunctGroupArray[sp].speciesParams[flux_thresh_id] > 0 && habitat == SED) {
-//									if (tracerArray[FunctGroupArray[sp].totNTracers[0]] > FunctGroupArray[sp].speciesParams[flux_thresh_id]) {
-//										elementflux = elementflux * FunctGroupArray[sp].speciesParams[flux_damp_id];
-//									}
-//
-//								}
-
-#ifdef TURN_OFF_P_IN_VERTEBRATES
-							if(FunctGroupArray[sp].isVertebrate == TRUE)
-								continue;
-#endif
-
-								if((elementValue + (elementflux * timeValue)) <= 0.0)
+								if(oldB <= bm->min_pool)
 									continue;
 
-								/* Calculate the new ratio */
-								newValue = elementValue + (elementflux * timeValue);
-								ratio = newValue / B;
 
+								elementValue = oldRatio * oldB;
+
+								newValue = elementValue + (FunctGroupArray[sp].addRatioFluxes[cohort][tracerIndex] * timeValue);
+
+								newN = oldB + (FunctGroupArray[sp].addRatioFluxes[cohort][num_atomic_id] * timeValue);
+								ratio = newValue / newN;
+
+								/**
+								if(tracerIndex == p_id  && sp == 20){
+
+									fprintf(bm->logFile, "Group %s, Box %d, layer %d, newN = %e, oldB = %e, newValue= %e, it_count = %d, ratio= %e, B = %e, habitat= %d\n",
+											FunctGroupArray[sp].groupCode, bm->current_box, bm->current_layer,  newN, oldB, newValue, it_count, ratio, B, habitat);
+								}*/
+
+
+								/* Think this is right */
 								tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]] = ratio;
 
+							}else{
 
-//								if(tracerIndex == p_id && sp == 32 && cohort == 0 && bm->current_box == 1 && bm->current_layer == 0){
-//									fprintf(bm->logFile, "B = %.8e, oldB = %.8e, Bflux = %.8e\n", B, oldB, Bflux);
-//
-//									fprintf(bm->logFile, "New ratio = %e\n", tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]]);
-//
-//								}
 
-								/*Check the tracers */
-								if (!(_finite(tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]]))) {
-									printf("Integrate_Ratio_Variables tracer is infinite. Group %s, cohort %d, B= %e, elementValue = %e, elementflux= %e, newValue= %e, ratio = %e\n",
-											FunctGroupArray[sp].groupCode, cohort, B, elementValue, elementflux, newValue, ratio);
-									abort();
+
+								if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED) {
+
+									/* If the numbers are down to min school - don't bother changing ration */
+									if (tracerArray[FunctGroupArray[sp].NumsTracers[cohort]] <= bm->min_dens)
+										continue;
+
+									if(tracerArray[FunctGroupArray[sp].NumsTracers[cohort]] == 1e-16)
+										continue;
+
+									B = (tracerArray[FunctGroupArray[sp].structNTracers[cohort]] + tracerArray[FunctGroupArray[sp].resNTracers[cohort]]);
+
+									Bflux = (fluxArray[FunctGroupArray[sp].structNTracers[cohort]] + fluxArray[FunctGroupArray[sp].resNTracers[cohort]]);
+									oldB = B - Bflux * timeValue;
+
+									/*
+									if(tracerIndex == p_id && sp == 32 && cohort == 0 && bm->current_box == 1 && bm->current_layer == 0){
+										fprintf(bm->logFile, "B = %.8e, oldB = %.8e, Bflux = %.8e\n", B, oldB, Bflux);
+
+										fprintf(bm->logFile, "fluxArray[FunctGroupArray[sp].resNTracers[cohort]]= %e\n",fluxArray[FunctGroupArray[sp].resNTracers[cohort]]);
+										fprintf(bm->logFile, "fluxArray[FunctGroupArray[sp].structNTracers[cohort]]= %e\n",fluxArray[FunctGroupArray[sp].structNTracers[cohort]]);
+
+									}*/
+
+
+								} else {
+									if(tracerArray[FunctGroupArray[sp].totNTracers[cohort]] <= bm->min_pool)
+										continue;
+
+									B = tracerArray[FunctGroupArray[sp].totNTracers[cohort]];
+									Bflux = fluxArray[FunctGroupArray[sp].totNTracers[cohort]];
+									oldB = B - Bflux * timeValue;
+
 								}
+								if (B > 0 && fabs(Bflux) > 0) {
+
+									elementValue = oldRatio * oldB;
+									elementflux = fluxArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]];
+
+	#ifdef TURN_OFF_P_IN_VERTEBRATES
+								if(FunctGroupArray[sp].isVertebrate == TRUE)
+									continue;
+	#endif
+
+									if((elementValue + (elementflux * timeValue)) <= 0.0)
+										continue;
+
+									/* Calculate the new ratio */
+									newValue = elementValue + (elementflux * timeValue);
+									ratio = newValue / B;
+
+									tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]] = ratio;
+
+
+									/*
+									if(tracerIndex == p_id && sp == 32 && cohort == 0 && bm->current_box == 1 && bm->current_layer == 0){
+										fprintf(bm->logFile, "B = %.8e, oldB = %.8e, Bflux = %.8e\n", B, oldB, Bflux);
+
+										fprintf(bm->logFile, "New ratio = %e\n", tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]]);
+
+									}*/
+
+									/*Check the tracers */
+									if (!(_finite(tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]]))) {
+										printf("Integrate_Ratio_Variables tracer is infinite. Group %s, cohort %d, B= %e, elementValue = %e, elementflux= %e, newValue= %e, ratio = %e\n",
+												FunctGroupArray[sp].groupCode, cohort, B, elementValue, elementflux, newValue, ratio);
+										abort();
+									}
+								}
+							}
 
 
 #ifdef NO_RATIO
@@ -792,7 +811,12 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 //									//quit("");
 //								}
 
-
+//								if (FunctGroupArray[sp].isPrimaryProducer == TRUE && it_count == 1) {
+//
+//									fprintf(bm->logFile, "\n\nElement %s, %s:%d, box %d:%d, it_count = %d, habitat = %d, oldRatio = %e, newRatio = %e, elementFlux = %.20e, element = %e, (newElementValue = %e), Biomass = %e, Bflux = %e, T = %e\n",
+//																			bm->atomicRatioInfo->atomicName[tracerIndex], FunctGroupArray[sp].groupCode, cohort, bm->current_box,
+//																			bm->current_layer, it_count, habitat, oldRatio, ratio, elementflux, elementValue, newValue, B, Bflux, timeValue);
+//								}
 								if (ratio > 1.0 || ratio < 0) {
 									fprintf(stderr, "B = %e, Bflux = %e\n", B, Bflux);
 
@@ -810,7 +834,7 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 
 
 							}
-						}
+
 					}
 				}
 			}
@@ -1132,10 +1156,11 @@ static void Gain_Element_Predation(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
 		/* Keep track of the element lost/gained due to toGuildation */
 		FunctGroupArray[toGuild].ratioGainedPred[toCohort][tracerIndex] += pLost;
 
-		/*if(toGuild == 39){
-			fprintf(bm->logFile, "FunctGroupArray[toGuild].ratioGainedPred[toCohort][tracerIndex] = %Le\n", FunctGroupArray[toGuild].ratioGainedPred[toCohort][tracerIndex]);
+		/**
+		if(tracerIndex == p_id && toGuild == 13 && toCohort == 0 && bm->current_box == 3 && bm->current_layer == 0){
+			fprintf(bm->logFile, "after %s, FunctGroupArray[toGuild].ratioGainedPred[toCohort][tracerIndex] = %Le\n", FunctGroupArray[fromGuild].groupCode, FunctGroupArray[toGuild].ratioGainedPred[toCohort][tracerIndex]);
 
-		}*/
+		}**/
 
 		/* Handle global values for later use */
 //		if(isGlobal){
@@ -1169,6 +1194,12 @@ void Transfer_To_Pred(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, double ***s
 					if (FunctGroupArray[prey].groupType != LAB_DET && FunctGroupArray[prey].groupType != REF_DET && FunctGroupArray[prey].groupType != CARRION) {
 						amount = scalar * E_SP * spGRAZEinfo[prey][kij][habitat];
 
+						if(habitat == epi_id){
+							if (FunctGroupArray[prey].groupType != MICROPHTYBENTHOS) {
+								amount = amount / smLayerThick;
+							}
+						}
+
 						if (FunctGroupArray[guild].groupType == CEP)
 							Gain_Element_Predation(bm, boxLayerInfo, currentHabitat, guild, cohort, prey, 0, amount, WC, isGlobal);
 						else
@@ -1179,6 +1210,7 @@ void Transfer_To_Pred(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, double ***s
 					}else if(FunctGroupArray[prey].groupType == REF_DET){
 						Gain_Element_Predation(bm, boxLayerInfo, currentHabitat, guild, cohort, RefDetIndex, 0, scalar * EDR_SP * spGRAZEinfo[prey][kij][habitat], globalHabitatType, isGlobal);
 					}
+
 				}
 			}
 		}

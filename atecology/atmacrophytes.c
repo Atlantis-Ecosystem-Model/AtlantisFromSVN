@@ -38,6 +38,8 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	double trans = FunctGroupArray[sp_id].speciesParams[Ktrans_id];
 	double this_mum = 0;
 	double mE_sp = 1.0;
+	double P0 = FunctGroupArray[sp_id].speciesParams[P_min_internal_id];
+	double P1 = FunctGroupArray[sp_id].speciesParams[P_max_internal_id];
 
 	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
 	IRR = IRR * prop_daylight;
@@ -69,7 +71,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		}
 
 		// Nutrient limitation
-		hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DINs, Si, Fe, P,
+		hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DINs, Si, Fe, P, PRatio, P0, P1,
 				FunctGroupArray[sp_id].speciesParams[KN_id], FunctGroupArray[sp_id].speciesParams[KS_id],
 				FunctGroupArray[sp_id].speciesParams[KF_id], FunctGroupArray[sp_id].speciesParams[KP_id]);
 		*sphN = hN_sp;
@@ -106,7 +108,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 
 		// Nutrient limitation
 
-		hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, P, FunctGroupArray[sp_id].speciesParams[KNepi_id], FunctGroupArray[sp_id].speciesParams[KS_id],
+		hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, P, PRatio, P0, P1, FunctGroupArray[sp_id].speciesParams[KNepi_id], FunctGroupArray[sp_id].speciesParams[KS_id],
 					FunctGroupArray[sp_id].speciesParams[KF_id], FunctGroupArray[sp_id].speciesParams[KP_id]);
 
 
@@ -184,8 +186,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		if(bm->track_atomic_ratio == TRUE){
 
 			/* Calculate P uptake */
-			uptakeP = Calculate_Phosphorus_Uptake(bm, sp_id, sp_grow, hN_sp, hI_sp, P, PRatio, sp_biom);
-
+			uptakeP = Calculate_Phosphorus_Uptake(bm, sp_id, sp_grow, PRatio);
 			/*
 			if(bm->current_box == 5 && bm->current_layer == 5){
 				fprintf(bm->logFile, "\n\nCalculate_Phosphorus_Uptake - %s - FunctGroupArray[guild].addRatioFluxes[0][p_id] = %e\n",
@@ -193,7 +194,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 			}*/
 
 			/* Now do carbon */
-			uptakeC = Calculate_Carbon_Uptake(bm, sp_id, sp_grow, hN_sp, hI_sp, C, CRatio, sp_biom);
+			uptakeC = Calculate_Carbon_Uptake(bm, sp_id, sp_grow,CRatio);
 
 		}
 	}
@@ -203,6 +204,10 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	*spUptakeNO = uptakeNO * scale_uptake;
 	*spUptakeP = uptakeP;
 	*spUptakeC = uptakeC;
+
+	if(bm->track_atomic_ratio == TRUE){
+		PP_uptake(bm, sp_id, FunctGroupArray[sp_id].uptakeNH[0], *spUptakeP , *spUptakeC);
+	}
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(bm->logFile, "Grow_Macrophytes outcomes. Group %s:%d, grow = %.20e, uptakeNH= %.20e, uptakeNO= %.20e, mortality= %.20e\n",

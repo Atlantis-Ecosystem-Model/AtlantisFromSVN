@@ -152,12 +152,27 @@
  *
  */
 double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_din, double amt_si,
-		double amt_fe, double amt_p, double KN_sp, double KS_sp, double KF_sp, double KP_sp) {
+		double amt_fe, double amt_p, double PRatio, double P0, double P1, double KN_sp, double KS_sp, double KF_sp, double KP_sp) {
 	double hN =0, xx;
 	double PValue;
 
 	/* Do the Phosphorus calculation once */
-	PValue = amt_p/(KP_sp + amt_p);
+	if(bm->track_atomic_ratio == TRUE){
+		if(PRatio < P0)
+			PValue = 0;
+		else if(PRatio > P1)
+			PValue = 0;
+		else
+			PValue = ((P1 - PRatio)/(P1 - P0)) * (amt_p/(KP_sp + amt_p));
+
+		if(PRatio == 0){
+			printf("nut_case = %d, micro_case = %d, amt_din = %.20e, amt_si = %.20e, amt_fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e,KP_sp= %e, PValue= %e\n",
+						nut_case, micro_case, amt_din, amt_si, amt_fe, KN_sp, KS_sp, KF_sp, KP_sp, PValue);
+
+			printf("P1 = %e, P0 = %e, PRatio = %e\n", P1, P0, PRatio);
+			abort();
+		}
+	}
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(bm->logFile, "nut_case = %d, micro_case = %d, amt_din = %.20e, amt_si = %.20e, amt_fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e,KP_sp= %e, PValue= %e\n",
@@ -181,10 +196,9 @@ double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_di
 			break;
 		case WQI_id:
 			if(bm->track_atomic_ratio == TRUE){
-			hN = 2.0 / ((KN_sp + amt_din) / amt_din + (KS_sp + amt_si) / amt_si);
-			}else{
 				hN = 2.0 / ((KN_sp + amt_din) / amt_din + (KS_sp + amt_si) / amt_si + 1.0/PValue);
-
+			}else{
+				hN = 2.0 / ((KN_sp + amt_din) / amt_din + (KS_sp + amt_si) / amt_si);
 			}
 			break;
 		case monod_nut_id:
@@ -1046,7 +1060,6 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	/* Growth */
 	FunctGroupArray[guild].grazing[cohort] = FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL + sp_GrazeFeed;
 	FunctGroupArray[guild].growth[cohort] = (E_SP * (FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth + aquacult_fry);
-
 	if(bm->track_atomic_ratio == TRUE){
 		if (FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType
 					== MOB_EP_OTHER)
@@ -1173,7 +1186,8 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	double cyst_transfer = 0.0;
 	double prop_daylight;
 	double pH_lim;
-
+	double P0 = FunctGroupArray[sp_id].speciesParams[P_min_internal_id];
+	double P1 = FunctGroupArray[sp_id].speciesParams[P_max_internal_id];
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(
@@ -1189,7 +1203,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 	/* Calculate limitation factors */
 	//P = 0;
-	hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, P,
+	hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, P, PRatio, P0, P1,
 			FunctGroupArray[sp_id].speciesParams[KN_id], FunctGroupArray[sp_id].speciesParams[KS_id],
 			FunctGroupArray[sp_id].speciesParams[KF_id], FunctGroupArray[sp_id].speciesParams[KP_id]);
 
@@ -1278,13 +1292,15 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	FunctGroupArray[sp_id].mortality[0] = (mL_sp + mE_sp) * sp_biom + cyst_transfer;
 	FunctGroupArray[sp_id].lysis[0] = FunctGroupArray[sp_id].speciesParams[KLYS_id] * sp_biom / (hN_sp + 0.1);
 
-	if(bm->track_atomic_ratio == TRUE){
+	if(bm->track_atomic_ratio == TRUE && sp_biom > bm->min_pool){
 
 		/* Calculate P uptake */
-		uptakeP = Calculate_Phosphorus_Uptake(bm, sp_id, sp_grow, hN_sp, hI_sp, P, PRatio, sp_biom);
+		uptakeP = Calculate_Phosphorus_Uptake(bm, sp_id, sp_grow, PRatio);
+
 
 		/* Now do carbon */
-		uptakeC = Calculate_Carbon_Uptake(bm, sp_id, sp_grow, hN_sp, hI_sp, C, CRatio, sp_biom);
+		uptakeC = Calculate_Carbon_Uptake(bm, sp_id, sp_grow, CRatio);
+
 	}
 
 	if(bm->ecotest > 1){
@@ -1300,6 +1316,9 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	*spUptakeP = uptakeP * scale_uptake;
 	*spUptakeC = uptakeC * scale_uptake;
 
+	if(bm->track_atomic_ratio == TRUE){
+		PP_uptake(bm, sp_id, FunctGroupArray[sp_id].uptakeNH[0] + *spUptakeNO, *spUptakeP , *spUptakeC);
+	}
 
 	bm->calcMLinearMort[sp_id][current_id] += (mL_sp * sp_biom + cyst_transfer);
 	bm->calcELinearMort[sp_id][current_id] += (mE_sp * sp_biom);

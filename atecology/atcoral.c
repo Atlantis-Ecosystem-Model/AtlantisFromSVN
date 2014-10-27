@@ -54,6 +54,8 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	int sp;
 	double zooxanth_biom;
 	double polyp_biom;
+	double P0 = FunctGroupArray[guild].speciesParams[P_min_internal_id];
+	double P1 = FunctGroupArray[guild].speciesParams[P_max_internal_id];
 
 	/* Find macralgal over_growth rate */
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
@@ -92,9 +94,10 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	/* Calculate limitation factors */
 	host_resp_N_for_symbiont = SPmortNH_polyp * (1.0 - FDM_SP) * Host_Resp_Remin_SP;
 	tot_N = DIN + host_resp_N_for_symbiont;
-	hN_sp = Nutrient_Lim(bm, lim_case, micro_case, tot_N, Si, Fe, P,
+	hN_sp = Nutrient_Lim(bm, lim_case, micro_case, tot_N, Si, Fe, P, PRatio, P0, P1,
 			FunctGroupArray[guild].speciesParams[KN_id], FunctGroupArray[guild].speciesParams[KS_id],
 			FunctGroupArray[guild].speciesParams[KF_id], FunctGroupArray[guild].speciesParams[KP_id]);
+
 
 	*sphN = hN_sp;
 
@@ -145,10 +148,10 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	if(bm->track_atomic_ratio == TRUE){
 
 		/* Calculate P uptake */
-		uptakeP = Calculate_Phosphorus_Uptake(bm, guild, sp_grow, hN_sp, hI_sp, P, PRatio, sp_biom);
+		uptakeP = Calculate_Phosphorus_Uptake(bm, guild, sp_grow, PRatio);
 
 		/* Now do carbon */
-		uptakeC = Calculate_Carbon_Uptake(bm, guild, sp_grow, hN_sp, hI_sp, C, CRatio, sp_biom);
+		uptakeC = Calculate_Carbon_Uptake(bm, guild, sp_grow, CRatio);
 	}
 
 	if(bm->ecotest > 1){

@@ -436,6 +436,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[C_uptake_scale_id], "%s", "C_scale_uptake_");
 	sprintf(paramStrings[C_concp_id], "%s", "C_concp_");
 
+	sprintf(paramStrings[P_min_internal_id], "%s", "P_min_internal_");
+	sprintf(paramStrings[P_max_internal_id], "%s", "P_max_internal_");
+
 	sprintf(paramStrings[Psa_min_id], "%s", "PSA_min_");
 	sprintf(paramStrings[C_min_id], "%s", "C_min_");
 	sprintf(paramStrings[phyto_resp_rate_id], "%s", "Phyto_Resp_Rate_");
@@ -1071,4 +1074,3 @@ int Util_Check_NetCDF_Size(MSEBoxModel *bm, int fid, int *dump, char *fileName, 
 	}
 	return fid;
 }
-

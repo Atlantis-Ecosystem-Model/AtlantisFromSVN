@@ -898,7 +898,6 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 								- dead
 								- FunctGroupArray[guild].preyEaten[0][habitat_type];
 
-
 						/**
 						if(it_count == 1 && bm->current_box == 14 && bm->current_layer == 1){
 							if(guild == 47 && fabs(boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]]) > 0){

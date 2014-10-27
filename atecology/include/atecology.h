@@ -309,8 +309,9 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		double *spUptakeNO, double *sphN, double PRatio, double CRatio, double *spUptakeP, double *spUptakeC);
 
 double Light_Lim(MSEBoxModel *bm,  int light_case, double amt_irr, double KI_sp, double opt_irr, double prop_daylight, double PBmax_D);
-double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_din, double amt_si, double amt_fe, double amt_p,
+double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_din, double amt_si, double amt_fe, double amt_p, double PRatio, double P0, double P1,
 		double KN_sp, double KS_sp, double KF_sp, double KP_sp);
+
 
 /* Feeding related subroutine prototypes */
 double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int prey, int bpreychrt, double SN, double ***SP, FILE *llogfp);
@@ -428,8 +429,9 @@ double Ecology_Get_Recruitment_Scalar(MSEBoxModel *bm, int sp);
 
 /* Ice related prototypes */
 void Ice_HabitatState(MSEBoxModel *bm, FILE *llogfp);
+
 void Ice_PrimaryProduction(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, int macro_producer, double sp, double DIN, double NH,
-		double NO, double Si, double Fe, double P, double IRR, double pH, double E_sp, double mL_other, double SPmax, double area_hab, double *spUptakeNO, double *spUptakeSi,
+		double NO, double Si, double Fe, double P, double PRatio, double IRR, double pH, double E_sp, double mL_other, double SPmax, double area_hab, double *spUptakeNO, double *spUptakeSi,
 		double *spUptakeFe, double *sphN);
 
 double 	Get_Ice_Presence(MSEBoxModel *bm, int sp, int stage, int ij, int k, int ***HABlike);
