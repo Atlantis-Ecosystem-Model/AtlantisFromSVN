@@ -62,7 +62,7 @@ static void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag,
 static void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp);
 static void MSVPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp);
 static void Integrated_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp);
-static void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp);
+static void Assessment_mimic(MSEBoxModel *bm, int sp, int assess_flag_sp, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp);
 static void PerfectKnowSummary(MSEBoxModel *bm, int sp, double assess_flag_sp, double top_pcnt, double bot_pcnt, FILE *ofp);
 static void CalculateFref(MSEBoxModel *bm, int sp, FILE *ofp, int typecall);
 
@@ -121,7 +121,7 @@ void Classical_Assessment(MSEBoxModel *bm, FILE *ofp) {
                 PerfectKnowSummary(bm, sp, assess_flag_sp, top_pcnt, bot_pcnt, ofp);
                 break;
 			default:
-				quit("No such assess_flag defined (i.e. value must be between %d and %d at present)\n", no_assess, CAB_mimic);
+				quit("No such assess_flag defined (i.e. value must be between %d and %d at present)\n", no_assess, PerfectKnow);
 				break;
 			}
 
@@ -329,8 +329,7 @@ void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bo
 				/* Upper x percentile */
 				bm->NAssess[sp][indxt] = ResultSorted[high_p];
 
-				fprintf(ofp, "Time %e, %s indxm: %d (%e), indxb: %d (%e), indxt: %d (%e)\n", bm->dayt, FunctGroupArray[sp].groupCode, indxm,
-						ResultSorted[med_p], indxb, ResultSorted[low_p], indxt, ResultSorted[high_p]);
+				fprintf(ofp, "Time %e, %s (i: %d vs est_B: %d) indxm: %d (%e), indxb: %d (%e), indxt: %d (%e)\n", bm->dayt, FunctGroupArray[sp].groupCode, i, est_B_id, indxm, ResultSorted[med_p], indxb, ResultSorted[low_p], indxt, ResultSorted[high_p]);
 			}
 
 			/* If Assessment failed don't update the values - use last valid set */
@@ -646,28 +645,33 @@ void Integrated_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap,
 
 /********************** CAB mimic (perfect knowledge with error) ***************/
 /**
- * \brief This is a time saving exercise - just uses perfect knowledge and adds lognormal error
+ * \brief This is a time saving exercise - just uses perfect knowledge and adds lognormal error (but using sampled data)
+ *
  */
-void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp) {
+void Assessment_mimic(MSEBoxModel *bm, int sp, int assess_flag_sp, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp) {
+    
 	int z, i;
 	double med_recruit, bot_recruit, top_recruit, med_biom, bot_biom, top_biom, biom_yoy;
 
-	/** Initialise estimates **/
+    if (!assess_flag_sp)
+        return;
+
+    /** Initialise estimates **/
 	med_recruit = 0;
 	bot_recruit = 0;
 	top_recruit = 0;
 	med_biom = 0;
 	bot_biom = 0;
 	top_biom = 0;
-
-	/** Find new recruitment and biomass estimates **/
+    
+    /** Find new recruitment and biomass estimates **/
 	for (z = 0; z < bm->nfzones + 1; z++) {
-
+        
 		/** Get biomass estimate **/
 		med_biom += stockinfo[sbiomass_id][sp][z][sample_id];
 		bot_biom += (bot_pcnt / 100.0) * stockinfo[sbiomass_id][sp][z][sample_id];
 		top_biom += (top_pcnt / 100.0) * stockinfo[sbiomass_id][sp][z][sample_id];
-
+        
 		/** Get recruitment estimate **/
 		/* Get Biomass of young-of-year */
 		biom_yoy = 0;
@@ -678,32 +682,33 @@ void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, doub
 		bot_recruit += (bot_pcnt / 100.0) * biom_yoy;
 		top_recruit += (top_pcnt / 100.0) * biom_yoy;
 	}
-
+    
 	/** Save recruitmemt **/
 	/* Median */
 	bm->NAssess[sp][est_med_recruit_id] = med_recruit;
-
+    
 	/* Lower x percentile */
 	bm->NAssess[sp][est_bot_recruit_id] = bot_recruit;
-
+    
 	/* Upper x percentile */
 	bm->NAssess[sp][est_top_recruit_id] = top_recruit;
-
+    
 	/** Set prm2 results to zero as nothing else to estimate as mimic only */
 	bm->NAssess[sp][est_med_prm2_id] = 0.0;
 	bm->NAssess[sp][est_top_prm2_id] = 0.0;
 	bm->NAssess[sp][est_bot_prm2_id] = 0.0;
 	bm->NAssess[sp][est_SS_id] = 0.0;
-
+    
 	/** Save biomasses **/
 	/* Median */
 	bm->NAssess[sp][est_med_stock_id] = med_biom;
-
+    
 	/* Lower x percentile */
 	bm->NAssess[sp][est_bot_stock_id] = bot_biom;
-
+    
 	/* Upper x percentile */
 	bm->NAssess[sp][est_top_stock_id] = top_biom;
+    
 
 	return;
 }
@@ -801,6 +806,7 @@ void PerfectKnowSummary(MSEBoxModel *bm, int sp, double assess_flag_sp, double t
 	return;
 }
 
+
 /********************** Estimating other assessment parameters *****************
  BFM
  FrefA
@@ -861,7 +867,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 	maxnc = 0;
 	max_remain = 0;
 
-	/* TODO: Check with Beth about these values - don;t think they are supposed to be 0.*/
+	/* TODO: Check with Beth about these values - don't think they are supposed to be 0.*/
 	size_nc = 0;
 	end_nc = 0;
 
@@ -937,12 +943,15 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 	if (start_N - end_N > 0) {
 		/* Easy case */
 		/* TODO: Check with Beth about this */
-		yrs_included = 0;
+		yrs_included = 1.0;
 		totDead_N = start_N - end_N;
 		calcZ = (1.0 / yrs_included) * (log(start_N / (start_N - catch_N - totDead_N + small_num)));
-		;
 		calcM = (1.0 / yrs_included) * (log(start_N / (start_N - totDead_N + small_num)));
 		calcF = calcZ - calcM;
+        
+        fprintf(bm->logFile, "Time %e %s calcZ: %e calcM: %e calcF: %e start_N: %e catch_N: %e totDead_N: %e yrs_included: %e\n",
+                bm->dayt, FunctGroupArray[sp].groupCode, calcZ, calcM, calcF, start_N, catch_N, totDead_N, yrs_included);
+        
 	} else {
 		/* More complex case - redo with smallest and largest ageclasses */
 		oldest_age = maxnc * sp_AgeClassSize + max_remain;
@@ -1011,10 +1020,9 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 					}
 				}
 			}
-			yrs_included = oldest_age - youngest_age;
+			yrs_included = (double)(oldest_age - youngest_age);
 			totDead_N = start_N - end_N;
 			calcZ = (1.0 / yrs_included) * (log(start_N / (start_N - catch_N - totDead_N + small_num)));
-			;
 			calcM = (1.0 / yrs_included) * (log(start_N / (start_N - totDead_N + small_num)));
 			calcF = calcZ - calcM;
 
@@ -1045,9 +1053,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 				calcB += individVERTinfo[istocknums_id][chrt_size][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
 				calcC += individVERTinfo[icatchnums_id][chrt_size][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
 
-				fprintf(
-						ofp,
-						"Time: %e %s b: %d, z: %d, chrt_size: %d, lngth: %e, wgt: %e (nc: %d, SN: %e, RN: %e), individVERTinfo: %e, stockinfo: %e, individCatch: %e, stockcatch: %e, popratio: %e, \n",
+				fprintf( bm->logFile, "Time: %e %s b: %d, z: %d, chrt_size: %d, lngth: %e, wgt: %e (nc: %d, SN: %e, RN: %e), individVERTinfo: %e, stockinfo: %e, individCatch: %e, stockcatch: %e, popratio: %e, \n",
 						bm->dayt, FunctGroupArray[sp].groupCode, b, z, chrt_size, lngth, wgt, nc, biolVERTinfo[bstruct_id][sp][nc][b],
 						biolVERTinfo[bres_id][sp][nc][b], individVERTinfo[istocknums_id][chrt_size][sp][z][sample_id],
 						stockinfo[sstocknums_id][sp][z][sample_id], individVERTinfo[icatchnums_id][chrt_size][sp][z][sample_id],
@@ -1083,8 +1089,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 			calcF = log(start_N / (start_N - calcC + small_num));
 			calcM = log(start_N / (start_N - calcE + small_num));
 
-			fprintf(ofp, "Time: %e, %s, start_N: %e (vs %e), calcC: %e, calcE: %e, calcB: %e, calcF: %e, calcM: %e\n", bm->dayt, FunctGroupArray[sp].groupCode,
-					start_N, bm->calcNstart[sp][expect_id], calcC, calcE, calcB, calcF, calcM);
+			fprintf(bm->logFile, "Time: %e, %s, start_N: %e (vs %e), calcC: %e, calcE: %e, calcB: %e, calcF: %e, calcM: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, start_N, bm->calcNstart[sp][expect_id], calcC, calcE, calcB, calcF, calcM);
 		}
 	}
 	bm->NAssess[sp][est_M_id] = calcM;
@@ -1169,7 +1174,7 @@ void CalculateFref(MSEBoxModel *bm, int sp, FILE *ofp, int typecall) {
 	while (not_done) {
 		/* Run model forward to see what biomass is reached with current F and M values and then scale F until
 		 end up with desired Fref points */
-        
+
         nc = (int) (floor(na / nasize));
         if(!typecall) {
             for (na = 0; na < nageclass; na++) {
@@ -1295,7 +1300,7 @@ void CalculateFref(MSEBoxModel *bm, int sp, FILE *ofp, int typecall) {
 	bm->NAssess[sp][est_FrefC_id] = tempF2;
     
     fprintf(bm->logFile, "Time: %e %s FrefA: %e FrefC: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, tempF, tempF2);
-    
+        
 	/** Estimate CPUE slope parameters **/
 	currentcatch = 0;
 	currenteffort = 0;
