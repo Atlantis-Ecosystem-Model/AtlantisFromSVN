@@ -1208,13 +1208,17 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			}
 
 			FunctGroupArray[guild].GrazeLive[cohort] += GRAZEinfo[pelagicBactIndex][0][habitatType] + GRAZEinfo[LabDetIndex][0][habitatType]
-					+ GRAZEinfo[RefDetIndex][0][habitatType] + GRAZEinfo[IceBactIndex][0][habitatType];
+					+ GRAZEinfo[RefDetIndex][0][habitatType];
 
 			// Unlikely to be culturing a dinoflagellate phagotroph, but just in case
 			if(FunctGroupArray[guild].isCultured)
 				sp_GrazeFeed = GRAZEinfo[AquacultFeedIndex][0][wc_id];
 			else
 				sp_GrazeFeed = 0.0;
+
+            if(bm->ice_on){
+                FunctGroupArray[guild].GrazeLive[cohort] += GRAZEinfo[IceBactIndex][habitatType];
+            }
 
 			/* Phagotrophic growth tops photosynthetic growth up to the maximum possible
 			 if nutrients non-limiting unless this is more than could be physically grazed
