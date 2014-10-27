@@ -1217,7 +1217,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 				sp_GrazeFeed = 0.0;
 
             if(bm->ice_on){
-                FunctGroupArray[guild].GrazeLive[cohort] += GRAZEinfo[IceBactIndex][habitatType];
+                FunctGroupArray[guild].GrazeLive[cohort] += GRAZEinfo[IceBactIndex][0][habitatType];
             }
 
 			/* Phagotrophic growth tops photosynthetic growth up to the maximum possible
