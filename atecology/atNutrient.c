@@ -470,16 +470,16 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		break;
 	}
     
-    /** Get NH3 values from atmosphare on the surface cell **/
-    if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
-        dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
-        if (dzz != 0.0) {
-            boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_NH / dzz) / numsec;
-            boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_NH / dzz) / numsec;
-        }
-    }
-
-
+	if(bm->include_atmosphere){
+		/** Get NH3 values from atmosphare on the surface cell **/
+		if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
+			dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
+			if (dzz != 0.0) {
+			   boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_NH / dzz) / numsec;
+			   boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_NH / dzz) / numsec;
+			}
+		}
+	}
 }
 
 /**
@@ -654,14 +654,16 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int i
 		break;
 	}
     
-    /** Get NO3 values from atmosphare on the surface cell **/
-    if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
-        dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
-        if (dzz != 0.0) {
-            boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_NO / dzz) / numsec;
-            boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_NO / dzz) / numsec;
-        }
-    }
+	if(bm->include_atmosphere){
+		/** Get NO3 values from atmosphare on the surface cell **/
+		if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
+			dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
+			if (dzz != 0.0) {
+				boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_NO / dzz) / numsec;
+				boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_NO / dzz) / numsec;
+			}
+		}
+	}
 
 }
 /**
@@ -737,15 +739,16 @@ void Micronutrient_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType,
 		}
 	}
     
-    /** Get atmosphare input on the surface cell **/
-    if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
-        dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
-        if (dzz != 0.0) {
-            boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_F / dzz) / numsec;
-            boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_F / dzz) / numsec;
-        }
-    }
-
+	if(bm->include_atmosphere){
+		/** Get atmosphare input on the surface cell **/
+		if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
+			dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
+			if (dzz != 0.0) {
+				boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_F / dzz) / numsec;
+				boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_F / dzz) / numsec;
+			}
+		}
+	}
 
 }
 /**
@@ -832,18 +835,20 @@ void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 		break;
 	}
     
-    /** Get O2 values from atmosphare on the surface cell. This uses a relationship for temperature dependent air-sea O2 flux
-     calculated off Figure 1 in Gruber et al Global Biogeochemical Cycles paper "Air-sea flux of oxygen estimated from bulk data:
-     Implications for the marine and atmospheric oxygen cycles" **/
-    if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
-        dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
-        temp_sq = H2Otemp * H2Otemp;
-        added_o2 = bm->atmospheric_O2 - 0.0008 * temp_sq * temp_sq + 0.0594 * temp_sq * H2Otemp - 1.1908 * temp_sq + 0.613 * H2Otemp;
-        if (dzz != 0.0) {
-            boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (added_o2 / dzz) / numsec;
-            boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (added_o2 / dzz) / numsec;
-        }
-    }
+	if(bm->include_atmosphere){
+		/** Get O2 values from atmosphare on the surface cell. This uses a relationship for temperature dependent air-sea O2 flux
+		 calculated off Figure 1 in Gruber et al Global Biogeochemical Cycles paper "Air-sea flux of oxygen estimated from bulk data:
+		 Implications for the marine and atmospheric oxygen cycles" **/
+		if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
+			dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
+			temp_sq = H2Otemp * H2Otemp;
+			added_o2 = bm->atmospheric_O2 - 0.0008 * temp_sq * temp_sq + 0.0594 * temp_sq * H2Otemp - 1.1908 * temp_sq + 0.613 * H2Otemp;
+			if (dzz != 0.0) {
+				boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (added_o2 / dzz) / numsec;
+				boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (added_o2 / dzz) / numsec;
+			}
+		}
+	}
     
     //fprintf(bm->logFile, "Time: %e Added %e o2 to box%d-%d\n", bm->dayt, added_o2, bm->current_box, bm->current_layer);
 
@@ -881,14 +886,17 @@ void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 		break;
 	}
     
-    /** Get Si values from atmosphare on the surface cell **/
-    if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
-        dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
-        if (dzz != 0.0) {
-            boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_Si / dzz) / numsec;
-            boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_Si / dzz) / numsec;
-        }
-    }
+	if(bm->include_atmosphere){
+
+		/** Get Si values from atmosphare on the surface cell **/
+		if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
+			dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
+			if (dzz != 0.0) {
+				boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_Si / dzz) / numsec;
+				boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_Si / dzz) / numsec;
+			}
+		}
+	}
 
 }
 
@@ -932,14 +940,16 @@ void Carbon_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 		break;
 	}
     
-    /** Get CO2 values from atmosphare on the surface cell **/
-    if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
-        dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
-        if (dzz != 0.0) {
-            boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_CO2 / dzz) / numsec;
-            boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_CO2 / dzz) / numsec;
-        }
-    }
+	if(bm->include_atmosphere){
+		/** Get CO2 values from atmosphare on the surface cell **/
+		if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
+			dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
+			if (dzz != 0.0) {
+				boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_CO2 / dzz) / numsec;
+				boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_CO2 / dzz) / numsec;
+			}
+		}
+	}
 }
 
 /**
@@ -1043,15 +1053,17 @@ void Phosphorus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, in
 		}
 	}
     
-    /** Get P values from atmosphare on the surface cell **/
-    if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
-        dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
-        if (dzz != 0.0) {
-            boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_P / dzz) / numsec;
-            boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_P / dzz) / numsec;
-        }
-    }
-    
+	if(bm->include_atmosphere){
+		/** Get P values from atmosphare on the surface cell **/
+		if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
+			dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
+			if (dzz != 0.0) {
+				boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_P / dzz) / numsec;
+				boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_P / dzz) / numsec;
+			}
+		}
+	}
+
 }
 
 /*
