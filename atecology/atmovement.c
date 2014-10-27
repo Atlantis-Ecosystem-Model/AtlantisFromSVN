@@ -810,7 +810,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 //					|| (bm->which_check > bm->K_num_tot_sp)))) {
 		/*	if((sp == bm->which_check) && (bm->dayt >= bm->checkstart)){
 				do_debug2 = 1;
-			} else */
+			} else{*/
 				do_debug2 = 0;
 
 			 this_tot_biom = 0.0;
