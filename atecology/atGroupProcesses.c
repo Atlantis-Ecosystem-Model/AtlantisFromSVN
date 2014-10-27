@@ -104,6 +104,8 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int h
 
 		if(bm->track_atomic_ratio == TRUE){
 			Loose_Element_From_Prey(bm, boxLayerInfo, habitatType, pelagicBactIndex, 0, GRAZEinfo[pelagicBactIndex][0][wc_id], wc_id, isGlobal);
+			Loose_Element_From_Prey(bm, boxLayerInfo, habitatType, RefDetIndex, 0, GRAZEinfo[RefDetIndex][0][wc_id], wc_id, isGlobal);
+			Loose_Element_From_Prey(bm, boxLayerInfo, habitatType, LabDetIndex, 0, GRAZEinfo[LabDetIndex][0][wc_id], wc_id, isGlobal);
 		}
 
 		bm->calcMnumPerPred[pelagicBactIndex][guild][current_id] += (GRAZEinfo[pelagicBactIndex][0][wc_id] * bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[guild].habitatCoeffs[WC]);
@@ -152,6 +154,8 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int h
 
 		if(bm->track_atomic_ratio == TRUE){
 			Loose_Element_From_Prey(bm, boxLayerInfo, habitatType, SedBactIndex, 0, GRAZEinfo[SedBactIndex][0][sed_id], sed_id, isGlobal);
+			Loose_Element_From_Prey(bm, boxLayerInfo, habitatType, RefDetIndex, 0, GRAZEinfo[RefDetIndex][0][sed_id], sed_id, isGlobal);
+			Loose_Element_From_Prey(bm, boxLayerInfo, habitatType, LabDetIndex, 0, GRAZEinfo[LabDetIndex][0][sed_id], sed_id, isGlobal);
 		}
 
 		bm->calcMnumPerPred[SedBactIndex][guild][current_id] += (GRAZEinfo[SedBactIndex][0][sed_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[guild].habitatCoeffs[SED]);
@@ -209,6 +213,14 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int h
 		if(bm->track_atomic_ratio == TRUE){
 			Loose_Element_From_Prey(bm, boxLayerInfo, wc_id, pelagicBactIndex, 0, GRAZEinfo[pelagicBactIndex][0][wc_id], epi_id, isGlobal);
 			Loose_Element_From_Prey(bm, boxLayerInfo, sed_id, SedBactIndex, 0, GRAZEinfo[SedBactIndex][0][sed_id], epi_id, isGlobal);
+
+			Loose_Element_From_Prey(bm, boxLayerInfo, wc_id, RefDetIndex, 0, GRAZEinfo[RefDetIndex][0][wc_id], epi_id, isGlobal);
+			Loose_Element_From_Prey(bm, boxLayerInfo, sed_id, RefDetIndex, 0, GRAZEinfo[RefDetIndex][0][sed_id], epi_id, isGlobal);
+
+
+			Loose_Element_From_Prey(bm, boxLayerInfo, wc_id, LabDetIndex, 0, GRAZEinfo[LabDetIndex][0][wc_id], epi_id, isGlobal);
+			Loose_Element_From_Prey(bm, boxLayerInfo, sed_id, LabDetIndex, 0, GRAZEinfo[LabDetIndex][0][sed_id], epi_id, isGlobal);
+
 		}
 
 		boxLayerInfo->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[RefDetIndex][0][wc_id];
@@ -721,7 +733,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 	double DL = 0.0, DR = 0.0, mat_pcnt = 0.0, area_hab = 1.0, realised_mum = 0.0;
 	double initialBiomass = 0;
 	int feed_while_spawn = 1, preyID, hab, prey_chrt, stage;
-	/*int addGrazeInfo = FALSE;*/
+	int addGrazeInfo = FALSE;
 	int spawn_now = 0;
 	double PB_scale = p_PBwc;
 	double BB_scale = 0.0, mL_other = 0.0, DLsed = 0.0, DRsed = 0.0, avail_Ice_Bact= 0.0;
@@ -791,8 +803,8 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		 * */
 
 		// TODO: Get rid of this - pretty sure its a bug in the orginal code.
-		/*if (FunctGroupArray[guild].groupType == PWN && cohort == adult_id && habitatType != EPIFAUNA)
-			addGrazeInfo = TRUE;*/
+		if (FunctGroupArray[guild].groupType == PWN && cohort == adult_id && habitatType != EPIFAUNA)
+			addGrazeInfo = TRUE;
 	}
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
@@ -903,15 +915,16 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 					if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
 						if (bm->flag_olddiet && (FunctGroupArray[guild].diagTol == 2))
 							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+
 						else
 							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 0);
 						/* If this is done the grazeLive values will have been calculated twice  - the grazelive values are added in eat?*/
-						/*if (addGrazeInfo == TRUE) {
+						if (addGrazeInfo == TRUE) {
 							if (FunctGroupArray[preyID].groupType != LAB_DET && FunctGroupArray[preyID].groupType != REF_DET && FunctGroupArray[preyID].groupType
 									!= CARRION) {
 								FunctGroupArray[guild].GrazeLive[cohort] += GRAZEinfo[preyID][prey_chrt][hab];
 							}
-						}*/
+						}
 					}
 				}
 			}
