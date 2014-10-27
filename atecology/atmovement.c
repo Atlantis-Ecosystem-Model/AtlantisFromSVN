@@ -2520,15 +2520,15 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								for (k = 0; k < bm->boxes[ij].nz; k++) {
 									/* Update stored vertdistrib value - so can condition catch timeseries if need be */
 									if (FunctGroupArray[sp].isImpacted == TRUE){
-										bm->boxes[ij].vert_vdistrib[sp][stage][k] = tempdistrib[k][0];
+										bm->boxes[ij].vert_vdistrib[sp][cohort][k] = tempdistrib[k][cohort];
 									}
 
 									/* Redistribute accordingly */
-									bm->boxes[ij].tr[k][pid] = amt * tempdistrib[k][0] / (bm->boxes[ij].dz[k] * bm->boxes[ij].area + small_num);
+									bm->boxes[ij].tr[k][pid] = amt * tempdistrib[k][cohort] / (bm->boxes[ij].dz[k] * bm->boxes[ij].area + small_num);
 
 									if (!(_finite(bm->boxes[ij].tr[k][pid] ))) {
 										printf("amt = %e,  tempdistrib[k][0] = %e, bm->boxes[ij].dz[k] = %e, bm->boxes[ij].area = %e \n",
-												amt,  tempdistrib[k][0], bm->boxes[ij].dz[k], bm->boxes[ij].area);
+												amt,  tempdistrib[k][cohort], bm->boxes[ij].dz[k], bm->boxes[ij].area);
 										quit("Ecology_Invert_Migration - day: %e, box: %d, layer: %d %s set to %e.\n",
 												bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode,
 												bm->boxes[ij].tr[k][pid] );
@@ -2537,7 +2537,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 									/**
 									if (sp_debug == 2) {
 										fprintf(llogfp, "Time: %e, sp %s in box: %d layer: %d, ends redistrib with %.20e (amt: %.20e tempdistrib: %.20e)\n",
-											bm->dayt, FunctGroupArray[sp].groupCode, ij, k, bm->boxes[ij].tr[k][pid], amt, tempdistrib[k][0]);
+											bm->dayt, FunctGroupArray[sp].groupCode, ij, k, bm->boxes[ij].tr[k][pid], amt, tempdistrib[k][cohort]);
 									}
 									**/
 
