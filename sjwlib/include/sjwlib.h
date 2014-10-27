@@ -174,10 +174,9 @@ void inv_spherical_rot(double alon, double alat, double plon, double plat,
                        double *elon, double *elat);
 
 void trim(char *s);
-void updateFolderSeps(char *s);
 
 
-void Remove_Temp_File(void) ;
+FILE *Open_Input_File(const char *inputFolder,const  char *name, const char *mode);
 
 
 /* External variables */
