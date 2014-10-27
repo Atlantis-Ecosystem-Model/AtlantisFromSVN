@@ -1989,7 +1989,14 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
                     }
                 }
             //}
-			break;           
+			break;
+		case SP_NOT_DET_NOT_BACT:
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].groupType != REF_DET) && (FunctGroupArray[guild].groupType!= LAB_DET) && (FunctGroupArray[guild].groupType != CARRION) && (FunctGroupArray[guild].isBacteria == FALSE)) {
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+				}
+			}
+			break;
 		default:
 			quit("Util_XML_Read_Species_Param: paramID %s is not found. Add to the switch statement in Util_XML_Read_Species_Param.\n",
 					speciesParamStructArray[index].tag);
