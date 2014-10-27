@@ -533,7 +533,8 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 					if (FunctGroupArray[guild].isBacteria == TRUE ||
 							FunctGroupArray[guild].groupType
 							== MOB_EP_OTHER || FunctGroupArray[guild].groupType == LG_INF || FunctGroupArray[guild].groupType == SM_INF
-							|| FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType == SED_EP_FF) {
+							|| FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType == SED_EP_FF
+							|| FunctGroupArray[guild].groupType == ICE_BACT) {
 						if (guildCheck[guild] == FALSE)
 							Print_Species_Param_Error(bm, fileName, paramID, guild);
 					}
