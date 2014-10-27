@@ -105,7 +105,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	DISCRD_num_changes = (int) (bm->SP_FISHERYprms[guildcase][nf][DISCRD_num_changes_id]);
 	if (flagchangeDISCRD && (bm->dayt >= DISCRDchange[guildcase][nf][0][start_id]) && (DISCRDchange[guildcase][nf][0][start_id] != 0)) {
 		for (i = 0; i < DISCRD_num_changes; i++) {
-			if (bm->dayt >= DISCRDchange[guildcase][nf][0][start_id])
+			if (bm->dayt >= DISCRDchange[guildcase][nf][i][start_id])
 				now_change = i;
 		}
 		discard_scale1 = DISCRDchange[guildcase][nf][now_change][thresh_mult_id];
