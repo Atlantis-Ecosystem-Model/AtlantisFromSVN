@@ -1129,7 +1129,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 	double mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 	double mE_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
 	double uptakeNO, uptakeSi, uptakeFe, hN, uptakeP, uptakeC;
-	double PRatio, P, CRatio, C, growth_scalar;
+	double PRatio, P, CRatio, C;
 	double sp_GrazeFeed = 0.0;
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
@@ -1222,13 +1222,10 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			 addition growth.*/
 			DFphagotroph = min((FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed), FunctGroupArray[guild].maxPhagotrophy);
 
-			/* Apply any scalars to growth */
-			growth_scalar = Ecology_Get_Growth_Scalar(bm, guild, cohort);
-
-			FunctGroupArray[guild].growth[cohort] += growth_scalar * (FunctGroupArray[guild].speciesParams[E1_id] * DFphagotroph);
+			FunctGroupArray[guild].growth[cohort] += (FunctGroupArray[guild].speciesParams[E1_id] * DFphagotroph);
 
 			if(bm->track_atomic_ratio == TRUE){
-				Transfer_To_Pred(bm, boxLayerInfo, GRAZEinfo, habitatType, guild, cohort, growth_scalar, FunctGroupArray[guild].speciesParams[E1_id], 0, 0, habitatType);
+				Transfer_To_Pred(bm, boxLayerInfo, GRAZEinfo, habitatType, guild, cohort, 1.0, FunctGroupArray[guild].speciesParams[E1_id], 0, 0, habitatType);
 			}
 
 			/* Scale grazing to match what is actually required if could graze more than
@@ -1351,7 +1348,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
  */
 int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	double *tracerArray;
-	double NH, PB, DL, DR, O2, hO_SP, potential_PB, growth_scalar;
+	double NH, PB, DL, DR, O2, hO_SP, potential_PB;
 	double mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 	double mE_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
@@ -1387,9 +1384,6 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 									+ XPB_DR * DR + small_num))), k_PB);
 		}
 
-		/* Apply any scalars to growth */
-		growth_scalar = Ecology_Get_Growth_Scalar(bm, guild, cohort);
-		potential_PB = potential_PB * growth_scalar;
 		FunctGroupArray[guild].growth[cohort] = max(0.0, potential_PB);
 
 		FunctGroupArray[guild].uptakeDL = FunctGroupArray[guild].growth[cohort] * boxLayerInfo->PB_DL / (PB
@@ -1478,7 +1472,7 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
  *
  */
 int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	double mL_sp, mE_sp, biomass, hO_SP, BB_DL, BB_DR, potential_BB, DL, DR, O2, growth_scalar;
+	double mL_sp, mE_sp, biomass, hO_SP, BB_DL, BB_DR, potential_BB, DL, DR, O2;
 	double *tracerArray = getTracerArray(boxLayerInfo, habitatType);
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
@@ -1516,9 +1510,6 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 					max(0.0,(1.0 - biomass / (Bact_stim * XBB_DL * DL * hO_SP + Bact_stim * XBB_DR * DR * hO_SP + small_num))), k_BB);
 		}
 
-		/* Apply growth scalars to potential growth */
-		growth_scalar = Ecology_Get_Growth_Scalar(bm, guild, cohort);
-		potential_BB = potential_BB * growth_scalar;
 		FunctGroupArray[guild].growth[cohort] = max(0.0, potential_BB);
 		FunctGroupArray[guild].uptakeDL = FunctGroupArray[guild].growth[cohort] * BB_DL / (biomass
 				* FunctGroupArray[guild].speciesParams[E3_id] + small_num);

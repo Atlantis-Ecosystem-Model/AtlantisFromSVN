@@ -966,6 +966,8 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	int habitat;
 	double scalar;
 
+	growth_scalar = 1.0;
+
 	if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS && cohort == 0)
 		sprintf(code, "j%s", FunctGroupArray[guild].groupCode);
 	else
@@ -1043,12 +1045,10 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	spGRAZEinfo[pelagicBactIndex][0][WC] = SPgrazePB;
 	spGRAZEinfo[SedBactIndex][0][SED] = SPgrazeBB;
 
-	/* Apply any scalars to growth at this stage now */
-	growth_scalar = Ecology_Get_Growth_Scalar(bm, guild, cohort);
-
 	/* Growth */
 	FunctGroupArray[guild].grazing[cohort] = FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL + sp_GrazeFeed;
-	FunctGroupArray[guild].growth[cohort] = growth_scalar * (E_SP * (FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth + aquacult_fry);
+	FunctGroupArray[guild].growth[cohort] = (E_SP * (FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth + aquacult_fry);
+
 	if(bm->track_atomic_ratio == TRUE){
 		if (FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType
 					== MOB_EP_OTHER)
@@ -1175,8 +1175,6 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	double cyst_transfer = 0.0;
 	double prop_daylight;
 	double pH_lim;
-	//double k_pH;
-	double growth_scalar;
 
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
@@ -1228,10 +1226,6 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 		sp_grow = sp_biom * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * pH_lim
 				* min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num))));
 	}
-
-	/* Apply any scalars to growth at this stage now */
-	growth_scalar = Ecology_Get_Growth_Scalar(bm, sp_id, 0);
-	sp_grow = sp_grow * growth_scalar;
 
 	/* Check for encystment
 	 *

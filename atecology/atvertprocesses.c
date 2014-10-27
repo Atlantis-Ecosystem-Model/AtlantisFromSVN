@@ -963,6 +963,9 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 		mum_sp = (SN + RN) * FunctGroupArray[guildcase].scaled_mum[chrt];
 	}
 
+	/* Apply growth scalar */
+	mum_sp = mum_sp * growth_scalar;
+
 	KL_sp = FunctGroupArray[guildcase].speciesParams[KL_id];
 	KU_sp = FunctGroupArray[guildcase].speciesParams[KU_id];
 	pR_sp = FunctGroupArray[guildcase].speciesParams[pR_id];
