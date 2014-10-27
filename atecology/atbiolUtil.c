@@ -291,10 +291,6 @@ double Ecology_Get_Linear_Mortality(MSEBoxModel *bm, int sp, int cohort, int isA
 		if(bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][MORT_INDEX_ID] != -1){
 			scalar = Get_Group_Scalar(bm, bm->externalBiologyInput, bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][MORT_INDEX_ID], bm->current_box, bm->current_layer);
 
-			if(bm->current_box == 1 && bm->current_layer == 0 && it_count == 1 && sp == 78)
-				fprintf(bm->logFile, "Mortality - time = %f, %s:%d, box %d:%d - scalar = %e,  it_count = %d, sp = %d\n",
-						bm->dayt, FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer, scalar, it_count, sp);
-
 			mL = mL * scalar;
 		}
 	}
