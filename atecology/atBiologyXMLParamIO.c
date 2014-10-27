@@ -2798,11 +2798,13 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 					FunctGroupArray[guild].mum_T15_per_day[cohort] = final_val;
 
 					// Sanity check otherwise get a divide by zero pretty quickly
-					if(values[b] == 0.0){
-						if (FunctGroupArray[guild].numCohorts > 1)
-							quit("You have a zero growth rate for %s cohort %d\n", FunctGroupArray[guild].groupCode, b);
-						else
-							quit("You have a zero growth rate for %s\n", FunctGroupArray[guild].groupCode);
+					if(FunctGroupArray[guild].speciesParams[flag_id]){
+						if(values[b] == 0.0){
+							if (FunctGroupArray[guild].numCohorts > 1)
+								quit("You have a zero growth rate for %s cohort %d\n", FunctGroupArray[guild].groupCode, b);
+							else
+								quit("You have a zero growth rate for %s\n", FunctGroupArray[guild].groupCode);
+						}
 					}
 				}
 				free(values);
