@@ -235,8 +235,9 @@ void Get_Group_Cohort_Value(MSEBoxModel *bm, char *str, int *group, int *cohort)
 	if (index != -1) {
 		cohortString = str + index;
 		*cohort = atoi(cohortString) - 1;
+		str[index] = '\0';
 	}
-	str[index] = '\0';
+	
 
 	*group = Util_Get_FG_Index(bm, str);
 }
