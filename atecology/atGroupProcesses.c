@@ -1620,7 +1620,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 				}
 				eatBiomass = biomass;
 			}
-		}
+        }
 
 		/* Calculate the oxygen limitation */
 		hO_SP = Oxygen(bm->O2case, O2, FunctGroupArray[guild].speciesParams[KO2_id], FunctGroupArray[guild].speciesParams[KO2LIM_id],

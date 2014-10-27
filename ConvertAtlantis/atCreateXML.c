@@ -551,7 +551,6 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 				}
 			}
 		break;
-
 	case SP_COVER_SED_EP_FF:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
