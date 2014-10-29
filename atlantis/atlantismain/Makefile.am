@@ -9,8 +9,9 @@ atlantisNew_LDADD = -latlantisutil -latassess -latphysics -latecology -lateconom
 
 SVNWCPATH = -D'ATLANTIS_WCPATH="$(shell svn info  ../| grep URL | sed  's/URL: //g')"'
 SVNWCDATE = -D'ATLANTIS_WCDATE="$(shell svn info  ../| grep "Last Changed Date:" | sed  's/Last Changed Date: //g')"'
-SVNDEV = -D'ATLANTIS_REVISION="$(shell svn info  ../| grep "Last Changed Rev:" | sed  's/Last Changed Rev: //g')"'
+#SVNDEV = -D'ATLANTIS_REVISION="$(shell svn info  ../| grep "Last Changed Rev:" | sed  's/Last Changed Rev: //g')"'
 
+SVNDEV = -D'ATLANTIS_REVISION="$(shell svnversion -n .)"'
 
     
 atlantismain.o:   .FORCE
