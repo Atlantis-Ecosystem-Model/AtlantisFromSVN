@@ -186,7 +186,7 @@ AC_CONFIG_FILES([Makefile
              ateconomic/Makefile
              atlantisUtil/Makefile
              atlantismain/Makefile 
-             atlantismain/atlantisDem.pc
+             atlantismain/atlantisMerged.pc
              atlink/Makefile
              atbrokerlink/Makefile
              atCLAMLink/Makefile    
