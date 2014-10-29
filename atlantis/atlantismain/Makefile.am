@@ -7,6 +7,11 @@ atlantisNew_SOURCES = atlantismain.c atlantisboxmodel.h
 atlantisNew_LDADD = -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage -latharvest \
     -latimplementation -latphysics -latConvertAtlantis -latlantisutil  -lsjwlib
 
+SVNWCPATH = -D'ATLANTIS_WCPATH="$(shell svn info  ../| grep URL | sed  's/URL: //g')"'
+SVNWCDATE = -D'ATLANTIS_WCDATE="$(shell svn info  ../| grep "Last Changed Date:" | sed  's/Last Changed Date: //g')"'
+SVNDEV = -D'ATLANTIS_REVISION="$(shell svn info  ../| grep "Last Changed Rev:" | sed  's/Last Changed Rev: //g')"'
+
+
     
 atlantismain.o:   .FORCE
 
@@ -63,13 +68,9 @@ pkgconfigdir = $(libdir)/pkgconfig
 pkgconfig_DATA = atlantisNew.pc
 
 
-SVNWCPATH = -D'ATLANTIS_WCPATH="$(shell svn info  ../| grep URL | sed  's/URL: //g')"'
-SVNWCDATE = -D'ATLANTIS_WCDATE="$(shell svn info  ../| grep "Last Changed Date:" | sed  's/Last Changed Date: //g')"'
-SVNDEV = -D'ATLANTIS_REVISION="$(shell svn info  ../| grep "Last Changed Rev:" | sed  's/Last Changed Rev: //g')"'
-
 
 # overide the -O2 flag
-CFLAGS= -B $(SVNWCPATH) $(SVNWCDATE) $(SVNDEV)
+CFLAGS= $(SVNWCPATH) $(SVNWCDATE) $(SVNDEV)
 
 WARN += -Wno-unused-parameter
 WARN += -Werror
