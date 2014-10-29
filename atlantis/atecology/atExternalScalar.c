@@ -221,8 +221,6 @@ void Get_Group_Cohort_Value(MSEBoxModel *bm, char *str, int *group, int *cohort)
 	int i, index = -1;
 	char *cohortString;
 
-	printf("Get_Group_Cohort_Value\n");
-
 	/* Get the cohort value */
 	*cohort = 0;
 
@@ -238,7 +236,6 @@ void Get_Group_Cohort_Value(MSEBoxModel *bm, char *str, int *group, int *cohort)
 		str[index] = '\0';
 	}
 	
-
 	*group = Util_Get_FG_Index(bm, str);
 }
 
