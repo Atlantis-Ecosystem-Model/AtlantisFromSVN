@@ -24,7 +24,7 @@
 			>
 			<Tool
 				Name="VCPreBuildEventTool"
-				CommandLine="buildSVNHeader.bat"
+				CommandLine=""
 			/>
 			<Tool
 				Name="VCCustomBuildTool"

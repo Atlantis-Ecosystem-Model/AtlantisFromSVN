@@ -25,6 +25,7 @@
 			>
 			<Tool
 				Name="VCPreBuildEventTool"
+				CommandLine="buildSVNHeader.bat"
 			/>
 			<Tool
 				Name="VCCustomBuildTool"
@@ -194,6 +195,10 @@
 			>
 			<File
 				RelativePath=".\include\atlantisboxmodel.h"
+				>
+			</File>
+			<File
+				RelativePath=".\include\atlantisSVN.h"
 				>
 			</File>
 		</Filter>
