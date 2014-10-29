@@ -47,7 +47,8 @@
 			<Tool
 				Name="VCPostBuildEventTool"/>
 			<Tool
-				Name="VCPreBuildEventTool"/>
+				Name="VCPreBuildEventTool"
+				CommandLine="buildSVNHeader.bat"/>
 			<Tool
 				Name="VCPreLinkEventTool"/>
 			<Tool
@@ -127,6 +128,9 @@
 			UniqueIdentifier="{93995380-89BD-4b04-88EB-625FBE52EBFB}">
 			<File
 				RelativePath=".\include\atlantisboxmodel.h">
+			</File>
+			<File
+				RelativePath=".\include\atlantisSVN.h">
 			</File>
 		</Filter>
 		<Filter
