@@ -1823,7 +1823,7 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
          */
         
         // Adjust the area_hab down to reflect the remaining open space
-        remaining_space = 1.0 - compete_space;
+        remaining_space = bm->max_available_habitat - compete_space;
         if ( remaining_space < 0.0 )
             remaining_space = 0.0;
         if ( area_hab > remaining_space )

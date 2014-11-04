@@ -3911,6 +3911,7 @@ typedef struct {
 	int flag_macro_model; /**< FLag indicates which macrophyte model to use */
 	int flag_benthos_sediment_link;  /**<Flag indicates whether growth of benthos is linked to the proportiona cover of specific kinds of sediment */
     int flag_competing_epiff;  /**< Flag indicating whether corals, filter feeders and macrophytes compete for space */
+    double max_available_habitat; /** The max available habitat - should normally be 1.0 but changed to allow people to allow overlaping habitats */
     int flag_invert_biohab;   /**< Flag indicating whether inverebrates use dynamic biohabitat to condition growth */
 	int flagOverwinter; /**< Flag whether have overwintering zooplankton or not */
 	int flag_fine_ontogenetic_diets; /**< Flag whether want finely detailed onotgenetic diets or not */
