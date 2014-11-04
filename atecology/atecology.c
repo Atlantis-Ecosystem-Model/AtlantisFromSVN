@@ -2421,7 +2421,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 								/**
 								if(guild == 25 && it_count == 1 && bm->current_box == 1 ){
-									fprintf(bm->logFile, "it_count = %d, flux = %e\n", it_count, boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]]);
+									fprintf(bm->logFile, "box %d, it_count = %d, flux = %e\n",  bm->current_box, it_count, boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]]);
 									fprintf(bm->logFile, "Growth = %e, mortality = %e, dead = %e, eaten = %Le\n",
 											FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort], dead, grazeEaten);
 								}**/
@@ -3555,7 +3555,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 		if (bm->debug && ((bm->debug > debug_biom) && (bm->which_check < bm->K_num_tot_sp) && (bm->current_box == bm->checkbox || bm->checkbox > bm->nbox)
 				&& (bm->dayt > bm->checkstart))) {
 			/* Check that we are interested in a vertebrate group */
-			if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED) {
+			if (FunctGroupArray[bm->which_check].groupAgeType == AGE_STRUCTURED) {
 				fprintf(llogfp, "day: %e, box: %d, layer %d, ", bm->dayt, bm->current_box, bm->current_layer);
 				for (cohort = 0; cohort < FunctGroupArray[bm->which_check].numCohorts * FunctGroupArray[bm->which_check].numGeneTypes; cohort++) {
 					fprintf(llogfp, "%s %s grow-SN%d %e growRN%d %e dead-%d %e eaten-%d %Le\n", ((habitatType == WC) ? "wc" : "epi"),

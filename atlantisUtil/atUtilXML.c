@@ -301,8 +301,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		/** Coral related bleaching parameters */
 		{ "FLAG_BLEACH_A", bleach_periodA_id, "_bleach_periodA$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_BLEACH_B", bleach_periodB_id, "_bleach_periodB$", no_checking, 1.0, SP_CORAL },
-		{ "FLAG_BLEACH_MORT", mBleach_id, "_mBleach$", no_checking, 1.0, SP_CORAL },
-		{ "FLAG_BLEACH_RATE", bleaching_rate_id, "_bleaching_rate$", no_checking, 1.0, SP_CORAL },
+		{ "FLAG_BLEACH_MORT", mBleach_id, "_mBleach$", no_checking, 86400.0, SP_CORAL },
+		{ "FLAG_BLEACH_RATE", bleaching_rate_id, "_bleaching_rate$", no_checking, 86400.0, SP_CORAL },
 		{ "FLAG_BLEACH_RECOVER", bleach_recovery_rate_id, "_bleach_recovery_rate$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_BLEACH_TEMPSH", bleach_tempshift_id, "_bleach_tempshift$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_BLEACH_GROW", bleach_growshift_id, "_bleach_growshift$", no_checking, 1.0, SP_CORAL },
