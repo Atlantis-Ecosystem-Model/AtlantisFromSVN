@@ -159,6 +159,12 @@
 	#ifndef ATLANTIS_REVISION
 		#define ATLANTIS_REVISION "Unknown"
 	#endif
+	#ifndef ATLANTIS_WCPATH
+		#define ATLANTIS_WCPATH "Unknown"
+	#endif
+	#ifndef ATLANTIS_WCDATE
+		#define ATLANTIS_WCDATE "Unknown"
+	#endif
 	#define FOLDER_SEP "/"
 #endif
 
