@@ -67,6 +67,14 @@ library_include_HEADERS = include/atlantisboxmodel.h
 pkgconfigdir = $(libdir)/pkgconfig
 pkgconfig_DATA = atlantisMerged.pc
 
+
+SVNWCPATH = -D'ATLANTIS_WCPATH="$(shell svn info  ../| grep URL | sed  's/URL: //g')"'
+SVNWCDATE = -D'ATLANTIS_WCDATE="$(shell svn info  ../| grep "Last Changed Date:" | sed  's/Last Changed Date: //g')"'
+SVNDEV = -D'ATLANTIS_REVISION="$(shell svn info  ../| grep "Last Changed Rev:" | sed  's/Last Changed Rev: //g')"'
+
+
+AM_CFLAGS+=$(SVNWCPATH) $(SVNWCDATE) $(SVNDEV)
+
 # overide the -O2 flag
 CFLAGS=
 
