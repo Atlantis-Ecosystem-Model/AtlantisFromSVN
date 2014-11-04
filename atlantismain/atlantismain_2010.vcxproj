@@ -49,8 +49,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <PreBuildEvent>
-      <Command>
-      </Command>
+      <Command>buildSVNHeader.bat</Command>
     </PreBuildEvent>
     <ClCompile>
       <Optimization>Disabled</Optimization>
@@ -68,7 +67,7 @@
     <Link>
       <AdditionalOptions> /out:"Debug/atlantismain.exe" /nodefaultlib:"libcmt.lib" %(AdditionalOptions)</AdditionalOptions>
       <AdditionalDependencies>WSock32.lib;$(SolutionDir)netcdf\lib\netcdf.lib;$(SolutionDir)externalLibs\tre\tre_VS2005.lib;msvcprt.lib;$(SolutionDir)atphysics\Debug\atphysics.lib;$(SolutionDir)atlantisUtil\Debug\atlantisUtil.lib;$(SolutionDir)atSS3Link\Debug\atSS3Link.lib;$(SolutionDir)atmanage\Debug\atmanage.lib;$(SolutionDir)ateconomic\Debug\ateconomic.lib;$(SolutionDir)atecology\Debug\atecology.lib;$(SolutionDir)atassess\Debug\atassess.lib;$(SolutionDir)atharvest\Debug\atharvest.lib;$(SolutionDir)atimplementation\Debug\atimplementation.lib;$(SolutionDir)ConvertAtlantis\Debug\ConvertAtlantis.lib;$(SolutionDir)sjwlib\Debug\sjwlib.lib;$(SolutionDir)externalLibs\libiconv\lib\iconv_a.lib;$(SolutionDir)externalLibs\libcsoap.lib;$(SolutionDir)externalLibs\libxml2_a.lib;$(SolutionDir)externalLibs\zlib.lib;$(SolutionDir)externalLibs\nanohttp.lib;$(SolutionDir)externalLibs\Proj4Static.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <ShowProgress>LinkVerboseLib</ShowProgress>
+      <ShowProgress>NotSet</ShowProgress>
       <OutputFile>$(OutDir)atlantismain.exe</OutputFile>
       <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -106,6 +105,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\atlantisboxmodel.h" />
+    <ClInclude Include="include\atlantisSVN.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\atassess\atassess_2010.vcxproj">
