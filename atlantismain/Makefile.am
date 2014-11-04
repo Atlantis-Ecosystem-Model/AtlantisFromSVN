@@ -7,8 +7,11 @@ atlantisMerged_SOURCES = atlantismain.c atlantisboxmodel.h
 atlantisMerged_LDADD = -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage -latharvest \
     -latimplementation -latphysics -latConvertAtlantis -latlantisutil  -lsjwlib  -latSS3Link 
 
-#
     
+atlantismain.o:   .FORCE
+
+.FORCE:
+
 LIBDIRS = -L$(top_srcdir)/atassess -L$(top_srcdir)/atecology \
 	-L$(top_srcdir)/ateconomic -L$(top_srcdir)/atlantisUtil -L$(top_srcdir)/atlantismain \
 	-L$(top_srcdir)/atmanage -L$(top_srcdir)/atharvest -L$(top_srcdir)/atimplementation \
@@ -73,10 +76,8 @@ SVNWCDATE = -D'ATLANTIS_WCDATE="$(shell svn info  ../| grep "Last Changed Date:"
 SVNDEV = -D'ATLANTIS_REVISION="$(shell svn info  ../| grep "Last Changed Rev:" | sed  's/Last Changed Rev: //g')"'
 
 
-AM_CFLAGS+=$(SVNWCPATH) $(SVNWCDATE) $(SVNDEV)
-
 # overide the -O2 flag
-CFLAGS=
+CFLAGS= -B $(SVNWCPATH) $(SVNWCDATE) $(SVNDEV)
 
 WARN += -Wno-unused-parameter
 WARN += -Werror
