@@ -1672,9 +1672,9 @@ FILE * initLogFile(MSEBoxModel *bm) {
 
 	bm->logFile = fp;
 
-	fprintf(fp, "#\n#Atlantis2 Version %s\n#\n#\n", ATLANTIS_REVISION);
+	fprintf(fp, "#\n#Atlantis2 Updated to Version %s\n#\n#\n", ATLANTIS_REVISION);
 	fprintf(fp, "#\n#Atlantis path %s\n#\n#\n", ATLANTIS_WCPATH);
-	fprintf(fp, "#\n#Atlantis SVN Date %s\n\n", ATLANTIS_WCDATE);
+	fprintf(fp, "#\n#Atlantis SVN Last Change Date %s\n\n", ATLANTIS_WCDATE);
 
 
 	/* File title */
@@ -2077,10 +2077,10 @@ void modelshutdown(MSEBoxModel *bm) {
 
 void Util_Usage() {
 
-	printf("\nAtlantis SVN Version %s\n", ATLANTIS_REVISION);
+	printf("\nAtlantis SVN Updated to Version %s\n", ATLANTIS_REVISION);
 	printf("Atlantis SVN Path %s\n", ATLANTIS_WCPATH);
 
-	printf("Atlantis SVN Date %s\n\n", ATLANTIS_WCDATE);
+	printf("Atlantis SVN Last Change Date %s\n\n", ATLANTIS_WCDATE);
 
 
 	printf("Util_Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm -s functionGroupFile.xml -q fisheries.xml [-d destinationFolder] [-t inputFolder]\n");
