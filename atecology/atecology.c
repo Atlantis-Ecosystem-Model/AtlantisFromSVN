@@ -825,8 +825,10 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 							grazeEaten = FunctGroupArray[guild].preyEaten[cohort][habitat_type];
 						}
 
-						if(bm->track_atomic_ratio == TRUE){
+						boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]] = FunctGroupArray[guild].growth[cohort]
+														- FunctGroupArray[guild].mortality[cohort] - FunctGroupArray[guild].dead[cohort] - grazeEaten;
 
+						if(bm->track_atomic_ratio == TRUE){
 							/* Predation and growth due to predation is handled seperately */
 							Loose_Element(bm, boxLayerInfo, WC, guild, cohort,
 									(FunctGroupArray[guild].dead[cohort] + FunctGroupArray[guild].mortality[cohort]),
