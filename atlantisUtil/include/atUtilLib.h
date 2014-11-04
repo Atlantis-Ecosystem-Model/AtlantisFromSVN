@@ -19,18 +19,6 @@
 #include <atlantisMem.h>
 #include <regex.h>
 
-#ifdef _WIN32
-	#ifdef ATLANTIS_SVN
-		#include "atlantisSVN.h"
-	#else
-		#define ATLANTIS_REVISION "Unknown"
-	#endif
-#else
-	#ifndef ATLANTIS_REVISION
-		#define ATLANTIS_REVISION "Unknown"
-	#endif
-#endif
-
 /*Global variables */
 extern int verbose;
 extern int fishtest;
