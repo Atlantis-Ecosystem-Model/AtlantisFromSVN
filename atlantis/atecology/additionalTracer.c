@@ -744,7 +744,7 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 									continue;
 	#endif
 
-									if((elementValue + (elementflux * timeValue)) <= 0.0)
+									if((elementValue + (elementflux * timeValue)) <= 0.0 || fabs(elementflux) < 1e-14)
 										continue;
 
 									/* Calculate the new ratio */
