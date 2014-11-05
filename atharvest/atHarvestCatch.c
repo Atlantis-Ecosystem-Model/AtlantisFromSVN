@@ -95,8 +95,7 @@ int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug
 	} else if (flagimposecatch) {
 
 		if (do_debug) {
-			fprintf(llogfp, "Calculate Catch - Time: %e, %s-%d (%d) box%d-%d %s flagimposecatch: %d, boxkey_id: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, chrt,
-					tscatchid[sp], bm->current_box, bm->current_layer, FisheryArray[nf].fisheryCode, flagimposecatch, boxkey_id);
+			fprintf(llogfp, "Calculate Catch - Time: %e, %s-%d (%d) box%d-%d %s flagimposecatch: %d, boxkey_id: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, chrt, tscatchid[sp], bm->current_box, bm->current_layer, FisheryArray[nf].fisheryCode, flagimposecatch, boxkey_id);
 		}
 		*loadFC = Get_Imposed_Catch(bm, sp, chrt, stage, nf, do_debug, vert_scale, Biom, boxkey_id, mpa_losses, llogfp);
 
@@ -111,6 +110,13 @@ int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug
 		/* Dynamic catch */
 		returnValue = Get_Dynamic_Catch(bm, sp, chrt, stage, nf, do_debug, depend_dis, li, vert_scale, Biom, gear_change_scale, boxkey_id, SPtoFC, llogfp);
 	}
+    
+    // Sanity checks
+    if (*SPtoFC < 0.0)
+        *SPtoFC = 0.0;
+    
+    if (returnValue < 0.0)
+        returnValue = 0.0;
 
 	return returnValue;
 }
@@ -166,11 +172,12 @@ double Get_Aquaculture_Harvest(MSEBoxModel *bm, int sp, int chrt, int stage, int
 	// Calculate final amount caught - corrected to per second (as will be multipled up when integrate)
 	SPtoFC = Biom * prop_harvest * (FCpressure / 86400.0);
 
-	/*
-	fprintf(llogfp,"Time: %e box%d-%d %s-%d has SPtoFC: %e Biom: %e prop_harvest: %e FCpressure: %e\n",
+    /**/
+     //if(sp == bm->which_check)
+        fprintf(llogfp,"Time: %e box%d-%d %s-%d has SPtoFC: %e Biom: %e prop_harvest: %e FCpressure: %e\n",
 			bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, chrt,
-			SPtoFC, Biom, prop_harvest, FCpressure);
-	*/
+			SPtoFC, Biom, prop_harvest, FCpressure / 86400);
+    /**/
 
 	return SPtoFC;
 }
@@ -211,7 +218,8 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 
 
 	if(FunctGroupArray[sp].isFished == FALSE){
-		quit("Get_Fishing_Mortality. Group %s, Fishery %s, Shouldn't be in here for impacted only groups. Some parameters including mFC_start_age_id will be undefined.\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode);
+		if ((FunctGroupArray[sp].groupAgeType == BIOMASS) && (mFC_start_age != 0))
+			quit("Get_Fishing_Mortality. Group %s, Fishery %s, Shouldn't be in here for impacted only groups. Some parameters including mFC_start_age_id will be undefined.\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode);
 
 	}
 	if(do_debug){
@@ -452,7 +460,7 @@ double Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
 			q *= prop_adjust;
 		}
 	}
-
+    
 	return q;
 }
 
@@ -539,9 +547,8 @@ double Get_Positional_Availability(MSEBoxModel *bm, int sp, int nf, int do_debug
 }
 
 double Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int nf, double q, int do_debug, FILE *llogfp) {
-	double scaler, p_fished;
+	double scaler, p_fished, k_patchcover, pop_prop;
 	int flagsphabitat;
-	double k_patchcover, pop_prop;
 
 	/* Availability - take account of area fished */
 	flagsphabitat = (int) (bm->SP_FISHERYprms[sp][nf][flaghabitat_id]);
@@ -567,6 +574,25 @@ double Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int nf, doub
 		pop_prop = p_fished * exp(-k_patchcover * log(1.0 + q * k_pattern) / (k_pattern + small_num)) + 1.0 - p_fished;
 		scaler = (1.0 - min(1.0, pow(pop_prop, k_patches)));
 		break;
+    case ep_habitat_pressure: /* Use Ellis and Pantus (2001, 2014) version of two stage model to determine proportion of population
+      fished (as assuming habitat and fishing can be patchy) where
+                                   
+      prop_removed = 1 - (EP_lambda)^k_patches
+                                   
+      with
+      EP_lambda = EP_d      if EP_beta = 0.0
+      EP_lambda = log(1 + EP_beta * EP_d) / EP_beta    if EP_beta != 0
+    
+      and EP_d = q
+                                   
+      p_fished = Probability that trawl point is within the population's area
+      k_patchcover = level of cover in the patch vs area fished
+      k_patches = total number of patches per box. Currently assumed to = 2 (fished and not fished)
+      */
+      k_patchcover = min(1.0, (k_cover[nf][bm->current_box] / (p_fished + small_num)));
+      if (k_pattern == 0) pop_prop = q * k_patchcover;
+      else pop_prop = log(1.0 + q * k_patchcover * k_pattern) / k_pattern;
+      scaler = (1.0 - min(1.0, pow(pop_prop, k_patches)));
 	default:
 		quit("No such habitat patchiness algorithm defined (%d) - value must be between 0 and 1 currently\n", flagsphabitat);
 		break;

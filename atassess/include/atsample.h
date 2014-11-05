@@ -453,9 +453,14 @@ void Close_Attribute_Files(MSEBoxModel *bm);
 void Close_Index_Files(MSEBoxModel *bm);
 void Write_Index_Out(MSEBoxModel *bm, int ij);
 
+/* Tiered assessment initialisation routines */
+int Tier_Assessment_Setup(MSEBoxModel *bm) ;
+int Tier_Assessment_Allocate(MSEBoxModel *bm);
+int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm);
+void PreAllocate_Index_Setting(MSEBoxModel *bm);
+
 /* Numerical matrix solution and minimisation routines */
-void AmoebaL(MSEBoxModel *bm, double **p, double *y, int ndim, double ftol, int itmax, int funkflag, int nchrt, int YrMax, double prm_sp, int sp, int *nfunk, int *ilow,
-		FILE *ofp, double *xpar);
+void AmoebaL(MSEBoxModel *bm, double **p, double *y, int ndim, double ftol, int itmax, int funkflag, int nchrt, int YrMax, double prm_sp, int sp, int *nfunk, int *ilow, FILE *ofp, double *xpar);
 
 /* Assessment routines */
 void Classical_Assessment(MSEBoxModel *bm, FILE *ofp);
@@ -466,7 +471,6 @@ void Write_Assess_Out(MSEBoxModel *bm, int ij);
 
 /* Writing out random numbers */
 void Write_Random_Numbers(MSEBoxModel *bm, int numyr, int numsamples);
-
 
 /* Diet functions  - used in the TL caclulations.*/
 void Normalise_AvailFood(MSEBoxModel *bm, double ****availfoodArray);

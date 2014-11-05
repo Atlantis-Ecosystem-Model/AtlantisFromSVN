@@ -96,7 +96,7 @@ int Load_Imposed_Catch(MSEBoxModel *bm, FILE *llogfp) {
 			if (bm->flagimposeglobal == 1) {
 				/* If a global entry then one entry for all */
 				for (b = 0; b < bm->nbox; b++) {
-					BoxKeyMap[b][catchkey_id] = 0;
+					bm->BoxKeyMap[b][catchkey_id] = 0;
 				}
 
 				if (ntsCatch > 1)
@@ -107,7 +107,7 @@ int Load_Imposed_Catch(MSEBoxModel *bm, FILE *llogfp) {
 				for (b = 0; b < bm->nbox; b++) {
 					for (sp = 0; sp < ntsCatch; sp++) {
 						if (b == tsCatch[sp].b) {
-							BoxKeyMap[b][catchkey_id] = sp;
+							bm->BoxKeyMap[b][catchkey_id] = sp;
 						}
 					}
 				}
@@ -119,7 +119,7 @@ int Load_Imposed_Catch(MSEBoxModel *bm, FILE *llogfp) {
 
 		/* Set to -1 all round so that don't accidently try and use it even if no catch imposed */
 		 for ( b=0; b<bm->nbox; b++ ){
-			 BoxKeyMap[b][catchkey_id] = -1;
+			 bm->BoxKeyMap[b][catchkey_id] = -1;
 		 }
 	}
 
@@ -164,14 +164,14 @@ int Load_Imposed_Discards(MSEBoxModel *bm) {
 			if (bm->flagimposeglobal == 1) {
 				/* If a global entry then one entry for all */
 				for (b = 0; b < bm->nbox; b++) {
-					BoxKeyMap[b][discardkey_id] = 0;
+					bm->BoxKeyMap[b][discardkey_id] = 0;
 				}
 			} else {
 				/* If explicit then have explicit IDs */
 				for (b = 0; b < bm->nbox; b++) {
 					for (sp = 0; sp < ntsDiscard; sp++) {
 						if (b == tsDiscard[sp].b) {
-							BoxKeyMap[b][discardkey_id] = sp;
+							bm->BoxKeyMap[b][discardkey_id] = sp;
 						}
 					}
 				}
@@ -274,21 +274,21 @@ double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 		tsEvaled = 0;
 		if (tsCatchtype == interpolate_id) {
 			for (i = 0; i < ntsCatch; i++) {
-				boxkey_id = BoxKeyMap[i][catchkey_id];
+				boxkey_id = bm->BoxKeyMap[i][catchkey_id];
 				this_tsCatch = &tsCatch[boxkey_id];
 				ts_id = tscatchid[guildcase];
 				tsEvaled += tsEval(&this_tsCatch->ts, ts_id, bm->t);
 			}
 		} else {
 			for (i = 0; i < ntsCatch; i++) {
-				boxkey_id = BoxKeyMap[i][catchkey_id];
+				boxkey_id = bm->BoxKeyMap[i][catchkey_id];
 				this_tsCatch = &tsCatch[boxkey_id];
 				ts_id = tscatchid[guildcase];
 				tsEvaled += tsEvalEx(&this_tsCatch->ts, ts_id, bm->t);
 
 				/**/
 				if (do_debug) {
-					fprintf(llogfp, "Time: %e, box%d, key: %d, tsid: %d, tsEval: %e\n", bm->dayt, i, boxkey_id, ts_id, tsEvaled);
+					fprintf(llogfp, "Time: %e, box%d, boxkey: %d, tsid: %d, tsEval: %e, guildcase= %s\n", bm->dayt, i, boxkey_id, ts_id, tsEvaled, FunctGroupArray[guildcase].groupCode);
 				}
 				/**/
 			}

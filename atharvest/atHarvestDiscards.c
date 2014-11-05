@@ -69,7 +69,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	int ts_id;
 	double ts_dtscale = 86400.0 / bm->dt; // As timeseries generating code assumes timestep of 86400 timestep
 	int flagmanage = (int) (bm->FISHERYprms[nf][flagmanage_id]);
-	int this_stock, diff, relk, desired_chrt, larger_extant;
+	int this_stock, desired_chrt, larger_extant;
 	int impose_catch_depend_discard = 0;
 	int basechrt = chrt / FunctGroupArray[guildcase].numGeneTypes;
 
@@ -93,9 +93,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		this_stock = 0;
 	} else {
 		/* Vertebrates can have stock structure */
-		diff = bm->wcnz - bm->boxes[bm->current_box].nz;
-		relk = bm->current_layer + diff;
-		this_stock = Util_Get_Current_Stock_Index(bm, guildcase, bm->current_box, relk);
+		this_stock = bm->group_stock[guildcase][bm->current_box][bm->current_layer];
 	}
 
 	/* Check for imposed catch and dependent discards */
@@ -107,7 +105,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	DISCRD_num_changes = (int) (bm->SP_FISHERYprms[guildcase][nf][DISCRD_num_changes_id]);
 	if (flagchangeDISCRD && (bm->dayt >= DISCRDchange[guildcase][nf][0][start_id]) && (DISCRDchange[guildcase][nf][0][start_id] != 0)) {
 		for (i = 0; i < DISCRD_num_changes; i++) {
-			if (bm->dayt >= DISCRDchange[guildcase][nf][0][start_id])
+			if (bm->dayt >= DISCRDchange[guildcase][nf][i][start_id])
 				now_change = i;
 		}
 		discard_scale1 = DISCRDchange[guildcase][nf][now_change][thresh_mult_id];
@@ -164,7 +162,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 			loadDetFC = FCwaste;
 		break;
 	case impose_discard: /* Read from time series */
-		boxkey_id = BoxKeyMap[bm->current_box][discardkey_id];
+		boxkey_id = bm->BoxKeyMap[bm->current_box][discardkey_id];
 
 		if (discardkey_id > -1) {
 			FisheryTimeSeries *this_tsDiscard = &tsDiscard[boxkey_id];

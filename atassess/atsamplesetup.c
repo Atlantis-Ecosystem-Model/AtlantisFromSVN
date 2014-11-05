@@ -223,8 +223,8 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 	stockinfo = (double ****) alloc4d(2, bm->nfzones, bm->K_num_tot_sp, 11);
 
 	/* Fisheries data */
-	agelengthkey = (double *****) alloc5d(2, bm->nfzones, bm->K_num_tot_sp, bm->maxage, bm->K_num_size);
-	agebins = (double *****) alloc5d(2, bm->K_num_size, bm->maxage, bm->nfzones, bm->K_num_tot_sp);
+	agelengthkey = (double *****) alloc5d(2, bm->nfzones, bm->K_num_tot_sp, bm->K_max_agekey, bm->K_num_size);
+	agebins = (double *****) alloc5d(2, bm->K_num_size, bm->K_max_agekey, bm->nfzones, bm->K_num_tot_sp);
 	fishery = (double *****) alloc5d(2, bm->nbox, bm->K_num_tot_sp, bm->K_num_fisheries, 3);
 	samplenums = (double **) alloc2d(3, bm->K_num_sampleage);
 	sizebins = (double ******) alloc6d(2, 2, bm->K_num_size, bm->nfzones, bm->K_num_tot_sp, 5);
@@ -257,11 +257,11 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 	for (nsp = 0; nsp < bm->K_num_tot_sp; nsp++) {
 		//if (FunctGroupArray[nsp].isVertebrate == TRUE ) {
 		if (FunctGroupArray[nsp].isVertebrate == TRUE && FunctGroupArray[nsp].speciesParams[flag_id]) {
-			if (!FunctGroupArray[nsp].speciesParams[AgeClassSize_id])
+			if (!FunctGroupArray[nsp].ageClassSize)
 				quit("%s ageclass size set to 0 in biology.prm correct this and restart (set to 1 if group not active)\n", FunctGroupArray[nsp].groupCode);
 
-			if (FunctGroupArray[nsp].speciesParams[AgeClassSize_id] > maxageclass)
-				maxageclass = (int) (FunctGroupArray[nsp].speciesParams[AgeClassSize_id]);
+			if (FunctGroupArray[nsp].ageClassSize > maxageclass)
+				maxageclass = FunctGroupArray[nsp].ageClassSize;
 		}
 	}
 	numageclass = maxageclass * bm->K_num_max_cohort * bm->K_num_max_genetypes;
@@ -399,7 +399,7 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 	ResultSorted = (double *) alloc1d(nk);
 	nbsSort = (int *) i_alloc1d(nk);
 
-	fprintf(llogfp, "nk: %d\n", nk);
+	//fprintf(llogfp, "nk: %d\n", nk);
 
 	/* Determine maximum vertebrate ageclass size */
 	zoneVERTpopratio = (double ****) alloc4d(bm->nfzones, bm->maxspage, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp);
@@ -427,7 +427,7 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 	numsteps = (int) (floor(364.0 / bm->tassessinc + 0.5));
 	numsteps_orig = numsteps;
 
-	fprintf(llogfp, "tassess: %e, numsteps: %d, tassessinc: %e, ratio: %e\n", bm->tassess, numsteps, bm->tassessinc, 364.0 / bm->tassessinc);
+	//fprintf(llogfp, "tassess: %e, numsteps: %d, tassessinc: %e, ratio: %e\n", bm->tassess, numsteps, bm->tassessinc, 364.0 / bm->tassessinc);
 
 	if (numsteps < 0) {
 		numsteps_orig = 0;
@@ -446,8 +446,8 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 		bm->annual_assess = 1;
 	}
 
-	printf("numsteps %d, floor: %e, bracket: %e, annual_assess: %d\n", numsteps, (double)floor(364.0 / bm->tassessinc + 0.5),
-			(double)floor(364.0 / bm->tassessinc + 0.5) - 1.0, bm->annual_assess);
+	//printf("numsteps %d, floor: %e, bracket: %e, annual_assess: %d\n", numsteps, (double)floor(364.0 / bm->tassessinc + 0.5),
+	//		(double)floor(364.0 / bm->tassessinc + 0.5) - 1.0, bm->annual_assess);
 
 	/** Set up random arrays - strating by defining actual arrays **/
 	numyears = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
@@ -474,9 +474,9 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 			for (i = 0; i < bm->K_num_tot_sp; i++) {
 				if (FunctGroupArray[i].isFished == TRUE) {
 					for (b = 0; b < numyears; b++) {
-						bm->rand[i][startN_id][b] = Assess_Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
-						bm->rand[i][calcF_id][b] = Assess_Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
-						bm->rand[i][calcM_id][b] = Assess_Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
+						bm->rand[i][startN_id][b] = Assess_Add_Error(bm, flagprms, 1.0, k_avgprms, k_varprms);
+						bm->rand[i][calcF_id][b] = Assess_Add_Error(bm, flagprms, 1.0, k_avgprms, k_varprms);
+						bm->rand[i][calcM_id][b] = Assess_Add_Error(bm, flagprms, 1.0, k_avgprms, k_varprms);
 					}
 				}
 			}
@@ -743,6 +743,8 @@ static void Setup_Biased_Sample_Values(MSEBoxModel *bm, FILE *llogfp) {
 
 	Set_Species_Biased_Value(spErrorStructure, PL_BACT, flaginvpbiom, k_avgpbact, k_varpbact, 0, 0, k_avgpbactp, k_varpbactp, k_avgpbacteat, k_varpbacteat);
 	Set_Species_Biased_Value(spErrorStructure, SED_BACT, flaginvpbiom, k_avgsbact, k_varsbact, 0, 0, k_avgsbactp, k_varsbactp, k_avgsbacteat, k_varsbacteat);
+	Set_Species_Biased_Value(spErrorStructure, ICE_BACT, flaginvpbiom, k_avgpbact, k_varpbact, 0, 0, k_avgpbactp, k_varpbactp, k_avgpbacteat, k_varpbacteat);
+	// Treat ice bacteria like pelagic bacteria for now
 
 	Set_Species_Biased_Value(spErrorStructure, SM_INF, flaginfbiom, k_avginfs, k_varinfs, 0, 0, k_avginfsp, k_varinfsp, k_avginfseat, k_varinfseat);
 	Set_Species_Biased_Value(spErrorStructure, LG_INF, flaginfbiom, k_avginfl, k_varinfl, 0, 0, k_avginflp, k_varinflp, k_avginfleat, k_varinfleat);
@@ -751,6 +753,11 @@ static void Setup_Biased_Sample_Values(MSEBoxModel *bm, FILE *llogfp) {
 	Set_Species_Biased_Value(spErrorStructure, MICROPHTYBENTHOS, flagepibiom, k_avgppben, k_varppben, 0, 0, k_avgbenpp, k_varbenpp, 0, 0);
 	Set_Species_Biased_Value(spErrorStructure, SEAGRASS, flagepibiom, k_avgppben, k_varppben, 0, 0, k_avgbenpp, k_varbenpp, 0, 0);
 	Set_Species_Biased_Value(spErrorStructure, TURF, flagepibiom, k_avgppben, k_varppben, 0, 0, k_avgbenpp, k_varbenpp, 0, 0);
+
+
+	Set_Species_Biased_Value(spErrorStructure, ICE_DIATOMS, flaginvpbiom, k_avgphytl, k_varphytl, 0, 0, k_avgpelpp, k_varpelpp, 0, 0);
+	Set_Species_Biased_Value(spErrorStructure, ICE_MIXOTROPHS, flagdetbiom, k_avgphyts, k_varphyts, 0, 0, k_avgpelpp, k_varpelpp, 0, 0);
+	Set_Species_Biased_Value(spErrorStructure, ICE_ZOOBIOTA, flaginvpbiom, k_avgzoops, k_varzoops, 0, 0, k_avgzoopp, k_varzoopp, k_avgzoopeat, k_varzoopeat);
 
 	Set_Species_Biased_Value(spErrorStructure, LAB_DET, flagdetbiom, k_avgldet, k_varldet, 0, 0, 0, 0, 0, 0);
 	Set_Species_Biased_Value(spErrorStructure, CARRION, flagdetbiom, k_avgldet, k_varldet, 0, 0, 0, 0, 0, 0);

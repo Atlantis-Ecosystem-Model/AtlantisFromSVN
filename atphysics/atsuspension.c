@@ -44,6 +44,7 @@ void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogf
 	double tleft = bm->dt;
 	double nxsbs = 0;
 	double er_limited;
+    double ask_t;
 
 	if( verbose )
 		fprintf(stderr,"Entering resuspendBM\n");
@@ -73,7 +74,13 @@ void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogf
 		 * Reg Uncles did during his visit to 
 		 * CSIRO Division of Oceanography in 1994.
 		 */
-		nxsbs = tsEvalXY(bm->stress,bm->stress_id,bm->hd.t,bp->inside.x,bp->inside.y);
+        
+        if (bm->ts_on_hydro_time)
+            ask_t = bm->hd.t;
+        else
+            ask_t = bm->t;
+
+		nxsbs = tsEvalXY(bm->stress,bm->stress_id,ask_t,bp->inside.x,bp->inside.y);
 		/*Store new stress values*/
 		bm->boxes[b].stress = nxsbs;
 	}

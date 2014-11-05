@@ -98,7 +98,7 @@ int (*trI) (void *, char *)
 
     /* Open the file */
     if( (fp=Open_Input_File(folderPath, name,"r")) == NULL )
-        quit("readPointSourceSink: Can't open %s\n",name);
+        quit("readPointSourceSink: Can't open %s%s\n", folderPath, name);
 
     if( verbose )
 	fprintf(stderr,"readPointSourceSink: reading from %s\n",name);
@@ -109,8 +109,7 @@ int (*trI) (void *, char *)
 
     /* Get the number of point inputs */
     readkeyprm_i(fp,"npointss",&npss);
-
-
+    
     /* Allocate memory for list of point inputs */
     if( (p=(PointSourceSink *)malloc(npss*sizeof(PointSourceSink))) == NULL )
         quit("readPointSourceSink: Can't allocate memory for point source/sink list\n");

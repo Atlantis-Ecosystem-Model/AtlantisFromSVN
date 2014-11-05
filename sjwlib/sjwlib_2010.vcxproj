@@ -47,7 +47,7 @@
     <ClCompile>
       <Optimization>Disabled</Optimization>
       <AdditionalIncludeDirectories>$(SolutionDir)\atCLAMLink\include;$(SolutionDir)\ConvertAtlantis\include;$(SolutionDir)\externalLibs\;$(SolutionDir)\externalLibs\libiconv\include;$(SolutionDir)\externalLibs\proj4;$(SolutionDir)\externalLibs\include;$(SolutionDir)\externalLibs\tre\include;$(SolutionDir)\atlantismain\include;$(SolutionDir)\atlantisUtil\include;$(SolutionDir)\ateconomic\include;$(SolutionDir)\atecology\include;$(SolutionDir)\netcdf\include;$(SolutionDir)\atlink\include;$(SolutionDir)\atimplementation\include;$(SolutionDir)\atharvest\include;$(SolutionDir)\atmanage\include;$(SolutionDir)\atassess\include;$(SolutionDir)\sjwlib\include;$(SolutionDir)\atphysics\include;$(SolutionDir)\atSS3Link\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;PROJ4;DLL_NETCDF;%(PreprocessorDefinitions); _CRT_SECURE_NO_DEPRECATE</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;PROJ4;DLL_NETCDF;%(PreprocessorDefinitions);_CRT_SECURE_NO_DEPRECATE</PreprocessorDefinitions>
       <MinimalRebuild>true</MinimalRebuild>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
@@ -94,7 +94,6 @@
     <ClCompile Include="cfft.c" />
     <ClCompile Include="colourtable.c" />
     <ClCompile Include="contour.c" />
-    <ClCompile Include="convertFileFormats.c" />
     <ClCompile Include="datafile.c" />
     <ClCompile Include="decay.c" />
     <ClCompile Include="dfcoords.c" />
@@ -102,6 +101,7 @@
     <ClCompile Include="diffusion.c" />
     <ClCompile Include="drandom.c" />
     <ClCompile Include="ellipt_coord.c" />
+    <ClCompile Include="erfc.c" />
     <ClCompile Include="geodetic.c" />
     <ClCompile Include="gridangle.c" />
     <ClCompile Include="gridmetric.c" />
@@ -110,6 +110,7 @@
     <ClCompile Include="mapproj.c" />
     <ClCompile Include="memory.c" />
     <ClCompile Include="netcdf.c" />
+    <ClCompile Include="nrcdflib.c" />
     <ClCompile Include="pointsourcesink.c" />
     <ClCompile Include="polar_coord.c" />
     <ClCompile Include="polyline.c" />

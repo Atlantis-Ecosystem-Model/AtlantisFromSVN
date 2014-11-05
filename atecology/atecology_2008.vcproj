@@ -212,11 +212,19 @@
 				>
 			</File>
 			<File
+				RelativePath=".\atExternalScalar.c"
+				>
+			</File>
+			<File
 				RelativePath=".\atfluxbreakdown.c"
 				>
 			</File>
 			<File
 				RelativePath=".\atGroupProcesses.c"
+				>
+			</File>
+			<File
+				RelativePath=".\atImposeRecruit.c"
 				>
 			</File>
 			<File
@@ -275,6 +283,10 @@
 			</File>
 			<File
 				RelativePath=".\include\atecologyModule.h"
+				>
+			</File>
+			<File
+				RelativePath=".\include\atExternalScalar.h"
 				>
 			</File>
 			<File

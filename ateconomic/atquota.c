@@ -1141,6 +1141,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 	if (!bm->sp_by_sp) {
 		itc = 0;
 		still_trading = 1;
+
 		while (still_trading) {
 			idp = 0;
 			/* See whose sale package is the closest match */
@@ -1205,6 +1206,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 									tot_match = 0;
 									//any_target = 3;
 									this_max_demand = 0;
+
 									for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 										if (FunctGroupArray[sp].isFished == TRUE) {
 											/* Weight based on inverse to targeting preference (as want to minimise
@@ -1215,18 +1217,18 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 
 											/* Buyer needs */
 											//sp_needed = Get_Buyer_Demand(bm, do_debug, itc, buyernf, buyerns, sp, &BUYERownQuota, &BUYERleaseQuota);
-																						BUYEReffortschedule = bm->EffortSchedule[buyernf][buyerns][bm->MofY][expect_id];
-																						BUYERexpectedCPUE = bm->BlackBook[buyernf][buyerns][sp][bm->MofY][expect_id]
-																								/ (bm->EffortSchedule[buyernf][buyerns][bm->MofY][hist_id] + small_num);
-																						BUYERexpectedCatch = BUYERexpectedCPUE * BUYEReffortschedule;
-																						BUYERcumCatch = bm->QuotaAlloc[buyernf][buyerns][sp][cumboatcatch_id];
-																						prop_olease = bm->QuotaAlloc[buyernf][buyerns][sp][permolease_id];
-																						prop_tlease = bm->QuotaAlloc[buyernf][buyerns][sp][templease_id];
-																						BUYERownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[buyernf][buyerns][sp][owned_id];
-																						BUYERleaseQuota = bm->QuotaAlloc[buyernf][buyerns][sp][leased_id];
-																						sp_needed = (BUYERexpectedCatch + BUYERcumCatch) - (BUYERownQuota + BUYERleaseQuota);
-																						if (sp_needed < 0)
-																							sp_needed = 0;
+											BUYEReffortschedule = bm->EffortSchedule[buyernf][buyerns][bm->MofY][expect_id];
+											BUYERexpectedCPUE = bm->BlackBook[buyernf][buyerns][sp][bm->MofY][expect_id]
+													/ (bm->EffortSchedule[buyernf][buyerns][bm->MofY][hist_id] + small_num);
+											BUYERexpectedCatch = BUYERexpectedCPUE * BUYEReffortschedule;
+											BUYERcumCatch = bm->QuotaAlloc[buyernf][buyerns][sp][cumboatcatch_id];
+											prop_olease = bm->QuotaAlloc[buyernf][buyerns][sp][permolease_id];
+											prop_tlease = bm->QuotaAlloc[buyernf][buyerns][sp][templease_id];
+											BUYERownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[buyernf][buyerns][sp][owned_id];
+											BUYERleaseQuota = bm->QuotaAlloc[buyernf][buyerns][sp][leased_id];
+											sp_needed = (BUYERexpectedCatch + BUYERcumCatch) - (BUYERownQuota + BUYERleaseQuota);
+											if (sp_needed < 0)
+												sp_needed = 0;
 
 											if (sp_needed > this_max_demand)
 												this_max_demand = sp_needed;
@@ -1249,16 +1251,16 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 											/* Seller extra holdings */
 
 											//sp_avail = Get_Seller_Supply(bm, sellernf, sellerns, sp, &SELLERownQuota, &SELLERleaseQuota);
-																						SELLEReffortschedule = bm->EffortSchedule[sellernf][sellerns][bm->MofY][expect_id];
-																						SELLERexpectedCPUE = bm->BlackBook[sellernf][sellerns][sp][bm->MofY][expect_id]
-																								/ (bm->EffortSchedule[sellernf][sellerns][bm->MofY][hist_id] + small_num);
-																						SELLERexpectedCatch = SELLERexpectedCPUE * SELLEReffortschedule;
-																						SELLERcumCatch = bm->QuotaAlloc[sellernf][sellerns][sp][cumboatcatch_id];
-																						prop_olease = bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id];
-																						prop_tlease = bm->QuotaAlloc[sellernf][sellerns][sp][templease_id];
-																						SELLERownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
-																						SELLERleaseQuota = bm->QuotaAlloc[sellernf][sellerns][sp][leased_id];
-																						sp_avail = (SELLERownQuota + SELLERleaseQuota) - (SELLERexpectedCatch + SELLERcumCatch);
+											SELLEReffortschedule = bm->EffortSchedule[sellernf][sellerns][bm->MofY][expect_id];
+											SELLERexpectedCPUE = bm->BlackBook[sellernf][sellerns][sp][bm->MofY][expect_id]
+													/ (bm->EffortSchedule[sellernf][sellerns][bm->MofY][hist_id] + small_num);
+											SELLERexpectedCatch = SELLERexpectedCPUE * SELLEReffortschedule;
+											SELLERcumCatch = bm->QuotaAlloc[sellernf][sellerns][sp][cumboatcatch_id];
+											prop_olease = bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id];
+											prop_tlease = bm->QuotaAlloc[sellernf][sellerns][sp][templease_id];
+											SELLERownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+											SELLERleaseQuota = bm->QuotaAlloc[sellernf][sellerns][sp][leased_id];
+											sp_avail = (SELLERownQuota + SELLERleaseQuota) - (SELLERexpectedCatch + SELLERcumCatch);
 											if ((sp_avail < 0) || (!bm->QuotaAlloc[sellernf][sellerns][sp][spare2sell_id])) {
 												sp_avail = 0;
 												sp_wgt = 1.0;
@@ -1395,18 +1397,18 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 						/* Find remaing supply and demand */
 						//demand = Get_Buyer_Demand(bm, do_debug, itc, buyernf, buyerns, sp, &BUYERownQuota, &BUYERleaseQuota);
 
-												BUYEReffortschedule = bm->EffortSchedule[buyernf][buyerns][bm->MofY][expect_id];
-												BUYERexpectedCPUE = bm->BlackBook[buyernf][buyerns][sp][bm->MofY][expect_id] / (bm->EffortSchedule[buyernf][buyerns][bm->MofY][hist_id]
-														+ small_num);
-												BUYERexpectedCatch = BUYERexpectedCPUE * BUYEReffortschedule;
-												BUYERcumCatch = bm->QuotaAlloc[buyernf][buyerns][sp][cumboatcatch_id];
-												prop_olease = bm->QuotaAlloc[buyernf][buyerns][sp][permolease_id];
-												prop_tlease = bm->QuotaAlloc[buyernf][buyerns][sp][templease_id];
-												BUYERownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[buyernf][buyerns][sp][owned_id];
-												BUYERleaseQuota = bm->QuotaAlloc[buyernf][buyerns][sp][leased_id];
-												demand = (BUYERexpectedCatch + BUYERcumCatch) - (BUYERownQuota + BUYERleaseQuota);
-												if (demand < 0)
-													demand = 0;
+						BUYEReffortschedule = bm->EffortSchedule[buyernf][buyerns][bm->MofY][expect_id];
+						BUYERexpectedCPUE = bm->BlackBook[buyernf][buyerns][sp][bm->MofY][expect_id] / (bm->EffortSchedule[buyernf][buyerns][bm->MofY][hist_id]
+								+ small_num);
+						BUYERexpectedCatch = BUYERexpectedCPUE * BUYEReffortschedule;
+						BUYERcumCatch = bm->QuotaAlloc[buyernf][buyerns][sp][cumboatcatch_id];
+						prop_olease = bm->QuotaAlloc[buyernf][buyerns][sp][permolease_id];
+						prop_tlease = bm->QuotaAlloc[buyernf][buyerns][sp][templease_id];
+						BUYERownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[buyernf][buyerns][sp][owned_id];
+						BUYERleaseQuota = bm->QuotaAlloc[buyernf][buyerns][sp][leased_id];
+						demand = (BUYERexpectedCatch + BUYERcumCatch) - (BUYERownQuota + BUYERleaseQuota);
+						if (demand < 0)
+							demand = 0;
 
 						if (do_debug) {
 							fprintf(
@@ -1427,19 +1429,19 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 						/* Seller extra holdings */
 						//supply = Get_Seller_Supply(bm, sellernf, sellerns, sp, &SELLERownQuota, &SELLERleaseQuota);
 
-												SELLEReffortschedule = bm->EffortSchedule[sellernf][sellerns][bm->MofY][expect_id];
-												SELLERexpectedCPUE = bm->BlackBook[sellernf][sellerns][sp][bm->MofY][expect_id]
-														/ (bm->EffortSchedule[sellernf][sellerns][bm->MofY][hist_id] + small_num);
-												SELLERexpectedCatch = SELLERexpectedCPUE * SELLEReffortschedule;
-												SELLERcumCatch = bm->QuotaAlloc[sellernf][sellerns][sp][cumboatcatch_id];
-												prop_olease = bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id];
-												prop_tlease = bm->QuotaAlloc[sellernf][sellerns][sp][templease_id];
-												SELLERownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
-												SELLERleaseQuota = bm->QuotaAlloc[sellernf][sellerns][sp][leased_id];
-												supply = (SELLERownQuota + SELLERleaseQuota) - (SELLERexpectedCatch + SELLERcumCatch);
-												if (supply < 0) {
-													supply = 0;
-												}
+						SELLEReffortschedule = bm->EffortSchedule[sellernf][sellerns][bm->MofY][expect_id];
+						SELLERexpectedCPUE = bm->BlackBook[sellernf][sellerns][sp][bm->MofY][expect_id]
+								/ (bm->EffortSchedule[sellernf][sellerns][bm->MofY][hist_id] + small_num);
+						SELLERexpectedCatch = SELLERexpectedCPUE * SELLEReffortschedule;
+						SELLERcumCatch = bm->QuotaAlloc[sellernf][sellerns][sp][cumboatcatch_id];
+						prop_olease = bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id];
+						prop_tlease = bm->QuotaAlloc[sellernf][sellerns][sp][templease_id];
+						SELLERownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+						SELLERleaseQuota = bm->QuotaAlloc[sellernf][sellerns][sp][leased_id];
+						supply = (SELLERownQuota + SELLERleaseQuota) - (SELLERexpectedCatch + SELLERcumCatch);
+						if (supply < 0) {
+							supply = 0;
+						}
 
 						/* Closer to end of year then more likely to sell what extra remains */
 						spareend = bm->prop_spareend + (((1.0 / bm->prop_spareend) - 1.0) * bm->prop_spareend - 1.0) * (bm->MofY / 12.0);

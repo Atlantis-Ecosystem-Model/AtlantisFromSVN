@@ -28,7 +28,7 @@
 #include <atEconomic.h>
 
 
-#define numEconIndicators 32
+#define numEconIndicators 34
 SpeciesParamStruct econIndicatorInputs[numEconIndicators] =
 	{
 		{ "NumBoats", nboat_id, "_nboat", integer_check, 1.0, -1 },
@@ -38,6 +38,8 @@ SpeciesParamStruct econIndicatorInputs[numEconIndicators] =
 		{ "HomePort", home_port_id, "_home_port", integer_check, 1.0, -1 },
 		{ "FCWeightScale", FCwgtscale_id, "_FCwgtscale", integer_check, 1.0, -1 },
 		{ "TripLength", max_trip_length_id, "_triplength", integer_check, 1.0, -1 },
+		{ "FishableLength", FishableLength_id, "_FishableLength", integer_check, 1.0, -1 },
+		{ "MaxShotVol", MaxShotVol_id, "_MaxShotVol", integer_check, 1.0, -1 },
 		{ "ShotLength", ShotLength_id, "_ShotLength", integer_check, 1.0, -1 },
 		{ "MinDownTime", down_time_id, "_minDownTime", no_checking, 1.0, -1 },
 		{ "ChoiceBuffer", choicebuffer_id, "_choicebuffer", no_checking, 1.0, -1 },
@@ -139,7 +141,7 @@ void readEconIndicatorParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 
 void Read_Economic_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
-	xmlNodePtr groupingNode;
+	xmlNodePtr groupingNode, childGroupingNode;
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Economic_Flags");
 	if (groupingNode == NULL)
 		quit("Read_Economic_Flags: Economic_Flags attribute group not found in input file %s.\n", fileName);
@@ -169,6 +171,7 @@ void Read_Economic_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 	bm->hist_only = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "hist_only");
 	bm->hist_only_timeout = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "hist_only_timeout");
+    bm->rescale_post_burnin = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "rescale_post_burnin");
 
 	bm->DVstart = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "DVstart");
 	bm->TaxStart = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "TaxStart");
@@ -192,6 +195,26 @@ void Read_Economic_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 		quit("Can not have zero minimum value for Newell quota model as will need to take the log, please set to a balue (e.g. 0.01)\n");
 
 	flaglbs = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "flaglbs");
+    
+    if(bm->rescale_post_burnin) {
+        printf("Attempting to read in rescaling\n");
+        
+        childGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Rescaling");
+        if (childGroupingNode == NULL)
+            quit("readEconXML: Rescaling attribute group not found in input file %s.\n", fileName);
+
+        
+        if(	Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Economic_Flags/Rescaling", childGroupingNode, no_checking, "ReScale_Eff", &bm->EffortReScale, bm->K_num_fisheries) == FALSE){
+            quit("Error: Unable to find parameter 'Economic_Flags/Rescaling/ReScale_Effort' in input file %s\n",  fileName);
+        }
+        
+        printf("Read in EffortReScale\n");
+
+        if(	Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Economic_Flags/Rescaling", childGroupingNode, no_checking, "ReScale_Cat", &bm->CatchReScale, bm->K_num_tot_sp) == FALSE){
+            quit("Error: Unable to find parameter 'Economic_Flags/Rescaling/ReScale_Catch' in input file %s\n",  fileName);
+        }
+    }
+    
 }
 
 void Read_Vessel_Characteristics_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
@@ -469,6 +492,8 @@ void Read_Subfleet_Characteristics_XML(MSEBoxModel *bm, char *fileName, xmlNodeP
 
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, FCwgtscale_id);
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, max_trip_length_id);
+	readEconIndicatorParamXML(bm, fileName, subGroupingNode, FishableLength_id);
+	readEconIndicatorParamXML(bm, fileName, subGroupingNode, MaxShotVol_id);
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, ShotLength_id);
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, down_time_id);
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, choicebuffer_id);

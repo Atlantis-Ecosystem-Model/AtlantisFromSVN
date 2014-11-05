@@ -75,7 +75,7 @@ void Read_Econ_Time_Series(char *folderPath, char *name, char *tsname, char *t_u
 
     /* Open the file */
     if( (fp=Open_Input_File(folderPath, name,"r")) == NULL )
-        quit("Read_Econ_Time_Series: Can't open %s\n",name);
+        quit("Read_Econ_Time_Series: Can't open %s%s\n",folderPath, name);
 
     /* Print a heading on stderr if verbose enough */
     if( verbose > 1)
@@ -110,14 +110,10 @@ void Read_Econ_Time_Series(char *folderPath, char *name, char *tsname, char *t_u
 	/* Data */
     sprintf(key,"%sts%d.data",tsname,i);
 
-	fprintf(stderr, "Loading %s\n", key);
-
 	readkeyprm_s(fp,key,buf);
     tsRead(folderPath, buf,&fts[i].ts);
 	if(verbose > 1)
 		tsPrintInfo(&fts[i].ts,stderr);
-
-	fprintf(stderr,"Loaded %s\n", fts[i].ts.df->name);
 
 	/* Check data time units */
 	if( strcmp(fts[i].ts.t_units,t_units) != 0 ) {

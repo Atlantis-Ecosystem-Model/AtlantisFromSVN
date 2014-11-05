@@ -24,7 +24,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	xmlNodePtr groupNode;
 	FILE *inputFP;
 	xmlNodePtr node, lookupNode;
-	int numExpectedTokens = 23;
+	int numExpectedTokens = 25;
 	int buflen = 2000;
 	char ch, buf[2000], seps[] = ",";
 	char *varStr;
@@ -35,7 +35,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	LIBXML_TEST_VERSION
 
 	if ((inputFP = Open_Input_File(bm->inputFolder,fileName, "rt")) == NULL) {
-		quit("Cannot open run input file %s. \n", fileName);
+		quit("Cannot open atlantis groups input file %s%s\n", bm->inputFolder, fileName);
 	}
 
 	doc = xmlNewDoc((unsigned char *) "1.0");
@@ -117,11 +117,15 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 			/* NumSpawns */
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "NumSpawns", "", "", varStr);
-
-			/*NumAgeClassSize */
+ 
+			/* NumAgeClassSize */
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "NumAgeClassSize", "", "", varStr);
 
+			/* NumStocks */
+			varStr = strtok(NULL, seps);
+			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "NumStocks", "", "", varStr);
+            
 			/* VerticallyMigrates */
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "VerticallyMigrates", "", "", varStr);
@@ -157,6 +161,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "PWN", "Prawns");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "PL_BACT", "Pelagic Bacteria");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "SED_BACT", "Sediment Bacteria");
+				Util_XML_Create_Lookup_Value_Node(lookupNode, "ICE_BACT", "Ice Bacteria");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "SM_INF", "Small Infauna");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "LG_INF", "Large Infauna");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "SED_EP_FF", "Sediment Epibethic Filter Feeders");
@@ -202,6 +207,10 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isCultured", "", "", varStr);
 
+            /* IsHabDepend */
+			varStr = strtok(NULL, seps);
+			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isHabDepend", "", "", varStr);
+            
 			count++;
 
 		}

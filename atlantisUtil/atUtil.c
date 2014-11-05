@@ -175,6 +175,8 @@ char **RBCParamStrings;
 char *cohortStrings[] =
 	{ "juv", "adult" };
 
+char *sexStrings[] =
+    { "F", "M" };
 
 void Util_Free(MSEBoxModel *bm){
 	Free_Fishery_Def_Memory(bm);
@@ -289,11 +291,10 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KL_id], "%s", "KL_");
 	sprintf(paramStrings[KU_id], "%s", "KU_");
 	sprintf(paramStrings[KUP_id], "%s", "KUP_");
-	sprintf(paramStrings[KUP_coefft_id], "%s", "KUP_coefft_");
 	sprintf(paramStrings[KLP_id], "%s", "KLP_");
-	sprintf(paramStrings[KLP_coefft_id], "%s", "KLP_coefft_");
+	sprintf(paramStrings[Kmax_coefft_id], "%s", "Kmax_coefft_");
 	sprintf(paramStrings[aquacult_feed_id], "%s", "_aquacult_feed");
-
+	
 	sprintf(paramStrings[KDEP_id], "%s", "KDEP_");
 	sprintf(paramStrings[KWSR_id], "%s", "KWSR_");
 	sprintf(paramStrings[KWRR_id], "%s", "KWRR_");
@@ -310,6 +311,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[prop_spawn_lost_id], "%s", "prop_spawn_lost_");
 	sprintf(paramStrings[jack_a_id], "%s", "jack_a_");
 	sprintf(paramStrings[jack_b_id], "%s", "jack_b_");
+	sprintf(paramStrings[aquacult_fry_id], "%s", "_aquacult_fry");
 
 	sprintf(paramStrings[li_a_id], "%s", "li_a_");
 	sprintf(paramStrings[li_b_id], "%s", "li_b_");
@@ -341,7 +343,6 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
 	sprintf(paramStrings[KSPA_id], "%s", "KSPA_");
 	sprintf(paramStrings[FSP_id], "%s", "FSP_");
-	sprintf(paramStrings[AgeClassSize_id], "%s", "_AgeClassSize");
 	sprintf(paramStrings[Recruit_Time_id], "%s", "_Recruit_Time");
 
 	sprintf(paramStrings[Recruit_Period_id], "%s", "Recruit_Period_");
@@ -362,7 +363,6 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[min_O2_id], "%s", "_min_O2");
 	sprintf(paramStrings[predcase_id], "%s", "predcase_");
 
-	sprintf(paramStrings[habitat_dependent_id], "%s", "_habdepend");
 	sprintf(paramStrings[ddepend_move_id], "%s", "_ddepend_move");
 
 	sprintf(paramStrings[vlb_id], "%s", "vlb_");
@@ -380,6 +380,10 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KF_id], "%s", "KF_");
 	sprintf(paramStrings[KP_id], "%s", "KP_");
 	sprintf(paramStrings[KI_T15_id], "%s", "KI_*_T15");
+	sprintf(paramStrings[Beta_D_id], "%s", "Beta_D_");
+	sprintf(paramStrings[PBmax_D_id], "%s", "PBmax_D_");
+	sprintf(paramStrings[ICE_KDEP_id], "%s", "ICE_KDEP_");
+
 	sprintf(paramStrings[KI_L_T15_id], "%s", "L_KI_*_T15");
 	sprintf(paramStrings[Kext_id], "%s", "Kext_");
 	sprintf(paramStrings[Ksub_id], "%s", "Ksub_");
@@ -409,6 +413,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[FeedLightThresh_id], "%s", "_FeedLightThresh");
 	sprintf(paramStrings[PropLightFeed_id], "%s", "_PropLightFeed");
 	sprintf(paramStrings[rug_erode_id], "%s", "_rug_erode");
+	sprintf(paramStrings[rug_factor_id], "%s", "_rug_factor");
 	sprintf(paramStrings[coral_overgrow_id], "%s", "_coral_overgrow");
 	sprintf(paramStrings[coral_compete_id], "%s", "_coral_compete");
 	sprintf(paramStrings[coral_max_accel_trans_id], "%s", "_coral_max_accel_trans");
@@ -430,6 +435,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[C_max_uptake_id], "%s", "C_uptake_");
 	sprintf(paramStrings[C_uptake_scale_id], "%s", "C_scale_uptake_");
 	sprintf(paramStrings[C_concp_id], "%s", "C_concp_");
+
+	sprintf(paramStrings[P_min_internal_id], "%s", "P_min_internal_");
+	sprintf(paramStrings[P_max_internal_id], "%s", "P_max_internal_");
 
 	sprintf(paramStrings[Psa_min_id], "%s", "PSA_min_");
 	sprintf(paramStrings[C_min_id], "%s", "C_min_");
@@ -478,6 +486,10 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[coType_id], "%s", "coType_");
 	sprintf(paramStrings[tac_resetperiod_id], "%s", "tac_resetperiod");
 	sprintf(paramStrings[aquacult_age_harvest_id], "%s", "_age_harvest");
+    sprintf(paramStrings[cpue_cdf_poor_r_id], "%s", "cpue_cdf_poor_r_");
+    sprintf(paramStrings[cpue_cdf_poor_p_id], "%s", "cpue_cdf_poor_p_");
+    sprintf(paramStrings[cpue_cdf_top_r_id], "%s", "cpue_cdf_top_r_");
+    sprintf(paramStrings[cpue_cdf_top_p_id], "%s", "cpue_cdf_top_p_");
 
 	bm->SP_FISHERYprmsName = (char **) c_alloc2d(50, tot_sp_specif_fishing_prms);
 	sprintf(bm->SP_FISHERYprmsName[sel_id], "%s", "sel_");
@@ -519,8 +531,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(bm->SP_FISHERYprmsName[saleprice_id], "%s", "saleprice");
 	sprintf(bm->SP_FISHERYprmsName[tax_id], "%s", "tax");
 	sprintf(bm->SP_FISHERYprmsName[deemedvalue_id], "%s", "deemed");
-
-
+    sprintf(bm->SP_FISHERYprmsName[assess_nf_id], "%s", "assess_nf_");
+    sprintf(bm->SP_FISHERYprmsName[flagPerShotCPUE_id], "%s", "flagPerShotCPUE_");
+    
 	//#define catch_allowed 23				/* Catch currently allowed to take (quota - cumulative catch) */
 	//#define flagquota_id 24
 	//#define marketwgt_id 25			    /* Market weighting for amount of fish feed to each market */
@@ -538,6 +551,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[Growthage_L2_id], "%s", "Growthage_L2_");
 	sprintf(RBCParamStrings[MinCatch_id], "%s", "MinCatch_");
 	sprintf(RBCParamStrings[Tier4_Cmaxmult_id], "%s", "Tier4_Cmaxmult_");
+    sprintf(RBCParamStrings[AssessStart_id], "%s", "AssessStart_");
+    sprintf(RBCParamStrings[NumRegions_id], "%s", "NumRegions_");
 
 	sprintf(RBCParamStrings[Maturity_Inflect_id], "%s", "Maturity_Inflect_");
 	sprintf(RBCParamStrings[Maturity_Slope_id], "%s", "Maturity_Slope_");
@@ -545,7 +560,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[Tier3_time_id], "%s", "Tier3_time_");
 	sprintf(RBCParamStrings[Tier3_maxage_id], "%s", "Tier3_maxage_");
 	sprintf(RBCParamStrings[T1_steep_phase_id], "%s", "T1_steep_phase_");
-	sprintf(RBCParamStrings[tiertype_id], "%s", "T1_steep_phase_");
+	sprintf(RBCParamStrings[tiertype_id], "%s", "tiertype_");
 	sprintf(RBCParamStrings[Tier3_M_id], "%s", "Tier3_M_");
 	sprintf(RBCParamStrings[Tier3_S25_id], "%s", "Tier3_S25_");
 	sprintf(RBCParamStrings[Tier3_S50_id], "%s", "Tier3_S50_");
@@ -577,7 +592,12 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[MG_offset_id], "%s", "MG_offset_");
 	sprintf(RBCParamStrings[RecDevBack_id], "%s", "RecDevBack_");
 	sprintf(RBCParamStrings[Regime_shift_assess_id], "%s", "Regime_shift_assess_");
-
+    sprintf(RBCParamStrings[BallParkF_id], "%s", "BallParkF_");
+	sprintf(RBCParamStrings[BallParkYr_id], "%s", "BallParkYr_");
+	sprintf(RBCParamStrings[NumChangeLambda_id], "%s", "NumChangeLambda_");
+    sprintf(RBCParamStrings[num_enviro_obs_id], "%s", "num_enviro_obs_");
+    sprintf(RBCParamStrings[num_growth_morphs_id], "%s", "num_growth_morphs_");
+    
 	sprintf(RBCParamStrings[Nsex_samp_id], "%s", "Nsex_samp_");
 	sprintf(RBCParamStrings[MaxAge_id], "%s", "MaxAge_");
 	sprintf(RBCParamStrings[Nyfuture_id], "%s", "Nyfuture_");
@@ -726,10 +746,14 @@ void Util_Copy_Change_Values(MSEBoxModel *bm, double **originalArray, double **n
  * for other groups will be zeroed on initialisation. So to check against that
  * use max_id to make sure there is a stock map, if not default to stock_id 0
  */
-int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int relk) {
+int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int nzk) {
 	int sp_stock_type;
 	int stock_id = 0;
+	int relk, diffdz;
 
+
+	diffdz = bm->wcnz - bm->boxes[boxNumber].nz;
+	relk = nzk + diffdz;
 	sp_stock_type = (int) (FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
 	switch (sp_stock_type) {
 	case horiz_only:
@@ -746,13 +770,62 @@ int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int rel
 		break;
 	}
 
+
+
 	if(stock_id < 0) {
 		// Default to a value of zero - will be for biomass pools (age structured or otherwise)
 		stock_id = 0;
 		//quit("Stock_id %d is not a valid value for %s (stock type: %d)", stock_id, FunctGroupArray[sp].groupCode, sp_stock_type);
 	}
 
+	if(stock_id != bm->group_stock[sp][boxNumber][nzk]){
+			printf("bm->group_stock[%d][%d][%d] = %d,  stock_id = %d\n", sp, boxNumber, nzk, bm->group_stock[sp][boxNumber][nzk], stock_id);
+			abort();
+		}
 	return stock_id;
+}
+
+/**
+ * 
+ * Calculate the stock id for each group in each box/layer combination.
+ */
+void Util_Calculate_StockID(MSEBoxModel *bm){
+	int sp, box, layer;
+	int stock_type, diff, relk, stock;
+
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		stock_type = (int) (FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
+		for(box = 0; box < bm->nbox; box++){
+			diff = bm->wcnz - bm->boxes[box].nz;
+
+            for(layer = 0; layer < bm->boxes[box].nz; layer++){
+				relk = layer + diff;
+				switch (stock_type) {
+				case horiz_only:
+					stock = bm->stock_struct[box][sp] - 1;
+					break;
+				case vert_only:
+					stock = bm->v_stock_struct[relk][sp] - 1;
+					break;
+				case mixed_stock:
+					stock = (bm->stock_struct[box][sp] - 1) + (bm->v_stock_struct[relk][sp] - 1)
+							* ((int) (FunctGroupArray[sp].speciesParams[hstockstruct_id]));
+					break;
+				default:
+					quit("No such stock structure case (%d) defined. Recode\n", stock_type);
+					break;
+				}
+				if(stock < 0) {
+					// Default to a value of zero - will be for biomass pools (age structured or otherwise)
+					stock = 0;
+					//quit("Stock_id %d is not a valid value for %s (stock type: %d)", stock_id, FunctGroupArray[sp].groupCode, sp_stock_type);
+				}
+
+				bm->group_stock[sp][box][layer] = stock;
+			}
+		}
+	}
+
 }
 
 /******** HELPER ROUTINES ************************************************************
@@ -860,8 +933,7 @@ int Util_ncopen(const char *destFolder, const char* name ,int mode){
 	}else{
 		strcpy(fileName, name);
 	}
-
-	updateFolderSeps(fileName);
+	trim(fileName);
 
 	/**
 	 *	Open the file to check that it exists if the mode is NC_NOWRITE.
@@ -949,4 +1021,56 @@ void Util_GenMnorm(double *vec, double *means, int *iseed, int np, double **tt, 
 	free1d(aa);
 
 	return;
+}
+
+int Util_Check_NetCDF_Size(MSEBoxModel *bm, int fid, int *dump, char *fileName, int *index, int type){
+	struct stat buffer;
+	char fname[STRLEN];
+	char endname[] = ".nc";
+	char tempStr[STRLEN];
+	char *pdest;
+	int newFid;
+
+	if(fid < 0)
+		return -1;
+
+	if((*index) > 0){
+		strcpy(tempStr, fileName);
+		pdest = strstr(tempStr, endname);
+		*pdest = '\0';
+
+		sprintf(fname, "%s%s%d.nc", bm->destFolder, tempStr, *index);
+	}else{
+		sprintf(fname, "%s%s", bm->destFolder, fileName);
+	}
+
+
+	/* Might need to close the file and then open it after we have checked its size */
+	/* Check the size of the diff file. */
+	if(stat(fname, &buffer) < 0){
+		quit("Unable to get information about file %s\n", fileName);
+	}
+
+	if (buffer.st_size > MAX_NETCDF_FILE_SIZE) {
+		strcpy(tempStr, fileName);
+		pdest = strstr(tempStr, endname);
+		*pdest = '\0';
+
+		(*index)++;
+		sprintf(fname, "%s%d.nc", tempStr, *index);
+		ncclose(fid);
+
+		/* Create file anew */
+		if(type == -1){
+			newFid = createBMSummaryDataFile(bm->destFolder, fname, bm);
+		}else{
+			newFid = createBMDataFile(bm->destFolder, fname, bm, type);
+		}
+		*dump = 0;
+
+
+		return newFid;
+
+	}
+	return fid;
 }

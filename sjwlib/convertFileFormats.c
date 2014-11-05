@@ -417,9 +417,6 @@ int Convert_File_Format(char *fileName, char *tempFileName) {
 	sprintf(tempFileName, "TempFile_%d.txt", getpid());
 #endif
 
-	printf("fileName = %s\n", fileName);
-	printf("tempFileName = %s\n", tempFileName);
-
 	if ((inputFile = fopen(fileName, "r")) == NULL)
 		return -1;
 	outputFile = fopen(tempFileName, "w");
@@ -476,7 +473,6 @@ FILE *Open_Input_File(const char *inputFolder, const char *name, const char *mod
 
 	sprintf(fileName, "%s%s", inputFolder, name);
 
-	printf("fileName = %s\n", fileName);
 	if (strstr(fileName, ".nc") != NULL) {
 		return fopen(fileName, mode);
 
@@ -490,42 +486,3 @@ FILE *Open_Input_File(const char *inputFolder, const char *name, const char *mod
 		//return fopen(newFileName, mode);
 	}
 }
-
-void Remove_Temp_File() {
-	FILE *inputFile;
-	char tempFileName[BMSLEN];
-	char tempStr[BMSLEN];
-
-#ifdef _WIN32
-	sprintf(tempFileName, "TempFile_%d.txt", _getpid());
-#else
-	sprintf(tempFileName, "TempFile_%d.txt", getpid());
-#endif
-	printf("tempFileName = %s\n", tempFileName);
-	inputFile = fopen(tempFileName, "r");
-	if (inputFile) {
-		// exists
-		fclose(inputFile);
-
-		/* remove the file */
-#ifdef _WIN32
-		sprintf(tempStr, "del %s", tempFileName);
-#else
-		sprintf(tempStr, "rm %s", tempFileName);
-#endif
-		system(tempStr);
-	}
-}
-
-void updateFolderSeps(char *s) {
-	// Trim spaces and tabs from beginning:
-	int j;
-
-	for (j = 0; j < (int) strlen(s); j++) {
-		if (s[j] == FOLDER_SEP_WRONG_CHAR) {
-			printf("updating\n");
-			s[j] = FOLDER_SEP_CHAR;
-		}
-	}
-}
-

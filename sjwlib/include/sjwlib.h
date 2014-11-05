@@ -96,6 +96,7 @@
 #include "ptrack.h"
 #include "xytoij.h"
 #include "gridlib.h"
+#include "nrcdflib.h"
 
 /* Prototypes */
 
@@ -138,8 +139,10 @@ double  decay_forward(double c,double k,double dt);
 double  decay_centered(double c,double k,double dt);
 double  decay_backward(double c,double k,double dt);
 double  decay_exact(double c,double k,double dt);
-void    diffusion1d(int n, double *c, double *xc,
-		    double *k, double *xk, double dt, double a);
+void    diffusion1d(int n, double *c, double *xc, double *k, double *xk, double dt, double a);
+
+void    free_diffusion1d(void);
+
 double  w_tophat(double x, double scale);
 double  w_linear(double x, double scale);
 double  w_parabolic(double x, double scale);
@@ -171,10 +174,9 @@ void inv_spherical_rot(double alon, double alat, double plon, double plat,
                        double *elon, double *elat);
 
 void trim(char *s);
-void updateFolderSeps(char *s);
+
 
 FILE *Open_Input_File(const char *inputFolder,const  char *name, const char *mode);
-void Remove_Temp_File() ;
 
 
 /* External variables */

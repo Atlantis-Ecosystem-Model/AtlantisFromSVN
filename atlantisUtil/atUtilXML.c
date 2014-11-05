@@ -79,8 +79,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "Group_Functioning_Flag", flag_id, "^flag(j[A-Z]{3}|[A-Z]{2,3})$", binary_check, 1.0, SP_TURNED_ON },
 		{ "Preferred_Location_Trend_Flag", flagdem_id, "^flagdem", binary_check, 1.0, SP_NOT_DET },
 		{"Flag_Planktivore", flagplankfish_id, "^flagplankfish", binary_check, 1.0, SP_VERTS },
-		{ "Flux_Threshhold", flux_thresh_id, "^BBthresh$", no_checking, 1.0, SP_SED_BACT },
-		{ "Flux_Damp", flux_damp_id, "BBdamp$", no_checking, 1.0, SP_SED_BACT },
+		{ "Flux_Threshhold", flux_thresh_id, "[A-Z]{2,3}thresh$", no_checking, 1.0, SP_SED_BACT },
+		{ "Flux_Damp", flux_damp_id, "damp$", no_checking, 1.0, SP_SED_BACT },
 
 		/** Reproduction parameters */
 		{ "Bearlive_Flag", flagbearlive_id, "^flagbearlive", binary_check, 1.0, SP_VERTS },
@@ -96,7 +96,6 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_FSP", FSP_id, "^FSP_[A-Z]{2,3}$", no_checking, 1.0, SP_AGE_STRUCTURED },
 
 		/** Habitat parameters */
-		{ "IsHabitat_Dependent_Flag", habitat_dependent_id, "_habdepend$", binary_check, 1.0, SP_VERTS },
 		{ "FLAG_KCOV_JUV", Kcov_juv_id, "^Kcov_juv_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_BCOV_JUV", Bcov_juv_id, "^Bcov_juv_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_ACOV_JUV", Acov_juv_id, "^Acov_juv_", no_checking, 1.0, SP_VERTS },
@@ -125,10 +124,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_JACKA", jack_a_id, "^jack_a_", no_checking, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_JACKB", jack_b_id, "^jack_b_", no_checking, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_SPAWN_RECHABDEP", rec_HabDepend_id, "rec_HabDepend$", no_checking, 1.0, SP_AGE_STRUCTURED },
-
-		//TODO: Change to allow for non integer age sizes.
-		{ "FLAG_AGECLASSSIZE", AgeClassSize_id, "_AgeClassSize$", no_checking, 1.0, SP_AGE_STRUCTURED },
-
+        
+        { "FLAG_AQUACULTFRY", aquacult_fry_id, "_aquacult_fry$", no_checking, 1.0, SP_CULTURED },
 		{ "FLAG_KA", KA_id, "^KA_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_KB", KB_id, "^KB_", no_checking, 1.0, SP_VERTS },
 
@@ -164,9 +161,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_KL", KL_id, "^KL_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
 		{ "FLAG_KU", KU_id, "^KU_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
 		{ "FLAG_KUP", KUP_id, "^KUP_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
-		{ "FLAG_KUP_COEFFT", KUP_coefft_id, "^KUP_coefft_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
 		{ "FLAG_KLP", KLP_id, "^KLP_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
-		{ "FLAG_KLP_COEFFT", KLP_coefft_id, "^KLP_coefft_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
+		{ "FLAG_KMAX_COEFFT", Kmax_coefft_id, "^Kmax_coefft_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
 		{ "FLAG_KDEP", KDEP_id, "^KDEP_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR }, //Sediment penetration depth
 		{ "FLAG_VLB", vlb_id, "^vlb_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_HTA", hta_id, "^hta_", no_checking, 1.0, SP_VERTS },
@@ -227,29 +223,35 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_DIN_HALF_SAT", KN_id, "^KN_", no_checking, 1.0, SP_KN },
 		{ "FLAG_SI_HALF_SAT", KS_id, "^KS_", no_checking, 1.0, SP_PP },
 		{ "FLAG_MICRONUTRIENT_HALF_SAT", KF_id, "^KF_", no_checking, 1.0, SP_PP },
-		{ "FLAG_LIM", flag_lim_id, "^flag.*lim$", no_checking, 1.0, SP_POP_LIM },
+		{ "FLAG_LIM", flag_lim_id, "^flag.*lim$", integer_check, 1.0, SP_POP_LIM },
 		{ "FLAG_KI_T15", KI_T15_id, "^KI_.*_T15$", no_checking, 1.0, SP_PP },
 		{ "FLAG_KI_L_T15", KI_L_T15_id, "^L_KI_.*_T15", no_checking, 1.0, SP_SG },
 		{ "FLAG_Kext_SG", Kext_id, "^Kext_", no_checking, 1.0, SP_SG },
 		{ "FLAG_Ksub_SG", Ksub_id, "^Ksub_", no_checking, 1.0, SP_SG },
 		{ "FLAG_KNEPI_SG", KNepi_id, "^KN_epi_", no_checking, 1.0, SP_SG },
+		{ "FLAG_BETAD", Beta_D_id, "^Beta_D_", no_checking, 1.0, SP_PP },
+		{ "FLAG_PBMAX", PBmax_D_id, "^PBmax_D_", no_checking, 1.0, SP_PP },
 
 		{ "FLAG_KsubEPI_SG", KsubEpi_id, "^KsubEpi_", no_checking, 1.0, SP_SG },
 		{ "FLAG_Ktrans_SG", Ktrans_id, "^Ktrans_", no_checking, 1.0, SP_SG },
 
 		/* primary producer phosphorus values */
-		{ "FLAG_P_UPTAKE", P_max_uptake_id, "^P_uptake_.*", no_checking, 86400.0, SP_PP },	//max phosphorus uptake rate per day
+		{ "FLAG_P_UPTAKE", P_max_uptake_id, "^P_uptake_.*", no_checking, 1.0, SP_PP },	//max phosphorus uptake rate per day
 		{ "FLAG_P_SCALE_UPTAKE", P_uptake_scale_id, "^P_scale_uptake_.*", no_checking, 1.0, SP_PP },	//affinity coefficient for phosphorus uptake mechanism
 		{ "FLAG_P_CONCP", P_concp_id, "^P_concp_.*", no_checking, 1.0, SP_PP },	//internal concentration factor
+		{ "FLAG_P_MIN", P_min_internal_id, "^P_min_internal_.*", no_checking, 1.0, SP_PP },	// min internal phosphorus concentrations
+		{ "FLAG_P_MAX", P_max_internal_id, "^P_max_internal_.*", no_checking, 1.0, SP_PP },	// max internal phosphorus concentrations
+
 
 		{ "FLAG_C_UPTAKE", C_max_uptake_id, "^C_uptake_.*", no_checking, 86400.0, SP_PP },	//max carbon uptake rate per day
+
 		{ "FLAG_C_SCALE_UPTAKE", C_uptake_scale_id, "^C_scale_uptake_.*", no_checking, 1.0, SP_PP },	//affinity coefficient for carbon uptake mechanism
 		{ "FLAG_C_CONCP", C_concp_id, "^C_concp_.*", no_checking, 1.0, SP_PP },	//internal concentration factor
 
 
 		{ "FLAG_PSA_MIN", Psa_min_id, "^PSA_min_.*", no_checking, 1.0, SP_PP },	//Min quota of phosphorus in phytoplankton cells in moles/mg dry weight
 		{ "FLAG_C_MIN", C_min_id, "^C_min_.*", no_checking, 1.0, SP_PP },	//Min quota of phosphorus in phytoplankton cells in moles/mg dry weight
-		{ "FLAG_PYHTO_RESP_RATE", phyto_resp_rate_id, "^Phyto_Resp_Rate_.*", no_checking, 86400.0, SP_PP },	//Phytoplankton respiration rate
+		{ "FLAG_PHYTO_RESP_RATE", phyto_resp_rate_id, "^Phyto_Resp_Rate_.*", no_checking, 86400.0, SP_PP },	//Phytoplankton respiration rate
 		{ "FLAG_P_HALF_SAT", KP_id, "^KP_", no_checking, 1.0, SP_PP },
 
 		/** Mortality parameters */
@@ -278,8 +280,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_MAX_MOVE_SALT", max_move_salt_id, "_max_move_salt$", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_MIN_MOVE_SALT", min_move_salt_id, "_min_move_salt$", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_SPEED", Speed_id, "^Speed_", no_checking, 3600.0, SP_VERTS },
-		{ "MIN_DEPTH", mindepth_id, "_mindepth$", no_checking, 1.0, SP_MOVEMENT },
-		{ "MAX_DEPTH", maxdepth_id, "_maxdepth$", no_checking, 1.0, SP_MOVEMENT },
+		{ "MIN_DEPTH", mindepth_id, "_mindepth$", no_checking, 1.0, SP_NOT_DET },
+		{ "MAX_DEPTH", maxdepth_id, "_maxdepth$", no_checking, 1.0, SP_NOT_DET },
 		{ "MIN_O2", min_O2_id, "_min_O2$", no_checking, 1.0, SP_VERTS },
 
 		/** Migration parameters */
@@ -299,8 +301,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		/** Coral related bleaching parameters */
 		{ "FLAG_BLEACH_A", bleach_periodA_id, "_bleach_periodA$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_BLEACH_B", bleach_periodB_id, "_bleach_periodB$", no_checking, 1.0, SP_CORAL },
-		{ "FLAG_BLEACH_MORT", mBleach_id, "_mBleach$", no_checking, 1.0, SP_CORAL },
-		{ "FLAG_BLEACH_RATE", bleaching_rate_id, "_bleaching_rate$", no_checking, 1.0, SP_CORAL },
+		{ "FLAG_BLEACH_MORT", mBleach_id, "_mBleach$", no_checking, 86400.0, SP_CORAL },
+		{ "FLAG_BLEACH_RATE", bleaching_rate_id, "_bleaching_rate$", no_checking, 86400.0, SP_CORAL },
 		{ "FLAG_BLEACH_RECOVER", bleach_recovery_rate_id, "_bleach_recovery_rate$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_BLEACH_TEMPSH", bleach_tempshift_id, "_bleach_tempshift$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_BLEACH_GROW", bleach_growshift_id, "_bleach_growshift$", no_checking, 1.0, SP_CORAL },
@@ -329,7 +331,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 		/** Rugosity related - from corals and their predators */
 		{ "FLAG_RUG_ERODE", rug_erode_id, "_rug_erode$", no_checking, 86400.0, SP_CORAL },
-		{ "FLAG_RUG_ERODE", rugFeedScalar_id, "_rugFeedScalar$", no_checking, 1.0, SP_PREDATOR },
+		{ "FLAG_RUG_FEEDSCALAR", rugFeedScalar_id, "_rugFeedScalar$", no_checking, 1.0, SP_PREDATOR },
+		{ "FLAG_RUG_FACTOR", rug_factor_id, "_rug_factor$", no_checking, 1.0, SP_RUGOSITY },
 
 		/** Fishery parameters - these are read in from harvest.xml file */
 		{ "GroupTargettingOptions", flagfish_id, "^flagfish", binary_check, 1.0, SP_FISHED },
@@ -345,7 +348,13 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "BasketSize", basket_size_id, "^basket_size", integer_check, 1.0, SP_FISHED },
 		{ "CompanionTACType", coType_id, "^coType_", integer_check, 1.0, SP_FISHED },
 		{ "TACResetPeriod", tac_resetperiod_id, "^tac_resetperiod", no_checking, 1.0, SP_FISHED },
-
+        
+        /** CPUE generation parameters **/
+		{ "CPUEcdfPR", cpue_cdf_poor_r_id, "^cpue_cdf_poor_r_", no_checking, 1.0, SP_FISHED },
+		{ "CPUEcdfPP", cpue_cdf_poor_p_id, "^cpue_cdf_poor_p_", no_checking, 1.0, SP_FISHED },
+		{ "CPUEcdfTR", cpue_cdf_top_r_id, "^cpue_cdf_top_r_", no_checking, 1.0, SP_FISHED },
+		{ "CPUEcdfTP", cpue_cdf_top_p_id, "^cpue_cdf_top_p_", no_checking, 1.0, SP_FISHED },
+        
 		/* Assessment parameters */
 		{ "SampleSize", samplesize_id, "samplesize", integer_check, 1.0, SP_VERTS },
 		{ "Allometic_Coefficient", allometic_li_a_id, "li_a", no_checking, 1.0, SP_VERTS },
@@ -363,7 +372,10 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "flag_prod_model", flag_prod_model_id, "flag_prod_model", no_checking, 1.0, SP_FISHED },
 		{ "top_pcnt", top_pcnt_id, "top_pcnt", no_checking, 1.0, SP_FISHED },
 		{ "bot_pcnt", bot_pcnt_id, "bot_pcnt", no_checking, 1.0, SP_FISHED },
-		{ "assess_datastream", assessDataStream_id, "assess_datastream", no_checking, 1.0, SP_FISHED }
+		{ "assess_datastream", assessDataStream_id, "assess_datastream", no_checking, 1.0, SP_FISHED },
+
+		/* Ice related parameters */
+		{ "ICE_KDEP_id", ICE_KDEP_id, "^ICE_KDEP_", no_checking, 1.0, SP_PREDATOR }
 
 	};
 
@@ -425,10 +437,12 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 
 	/** assessment specifications */
 		{ "FLAG_DISCTYPE", DiscType_id, "^DiscType_", integer_check, 1, SP_FISHED },
-		{ "FLAG_MAXH", DiscType_id, "^MaxH_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_MAXH", MaxH_id, "^MaxH_", no_checking, 1, SP_IMPACTED },
 		{ "FLAG_GROWAGEL1", Growthage_L1_id, "^Growthage_L1_", no_checking, 1, SP_FISHED },
 		{ "FLAG_GROWAGEL2", Growthage_L2_id, "^Growthage_L2_", no_checking, 1, SP_FISHED },
 		{ "FLAG_MINCATCH", MinCatch_id, "^MinCatch_", no_checking, 1, SP_FISHED },
+		{ "FLAG_SSSTART", AssessStart_id, "^AssessStart_", no_checking, 1, SP_FISHED },
+		{ "FLAG_NREG", NumRegions_id, "^NumRegions_", integer_check, 1, SP_FISHED },
 
 	/** reference levels */
 		{ "FLAG_MATINFLECT", Maturity_Inflect_id, "^Maturity_Inflect_", no_checking, 1, SP_FISHED },
@@ -478,7 +492,12 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 		{ "FLAG_HSTEEP", Hsteep_id, "^Hsteep_", no_checking, 1, SP_IMPACTED },
 		{ "FLAG_AGESELPAT", Agesel_Pattern_id, "^Agesel_Pattern_", no_checking, 1, SP_IMPACTED },
 		{ "FLAG_ASSESSFREQ", AssessFreq_id, "^AssessFreq_", no_checking, 1, SP_IMPACTED },
-
+		{ "FLAG_BALLPARKF", BallParkF_id, "^BallParkF_", no_checking, 1, SP_FISHED },
+		{ "FLAG_BALLPARKYR", BallParkYr_id, "^BallParkYr_", no_checking, 1, SP_FISHED },
+		{ "FLAG_NUMCHANGELAM", NumChangeLambda_id, "^NumChangeLambda_", integer_check, 1, SP_FISHED },
+		{ "FLAG_NUMCHANGELAM", num_enviro_obs_id, "^num_enviro_obs_", integer_check, 1, SP_FISHED },
+		{ "FLAG_NUMCHANGELAM", num_growth_morphs_id, "^num_growth_morphs_", integer_check, 1, SP_FISHED },
+        
 	// size parameters
 		{ "FLAG_NSEXSAMP", Nsex_samp_id, "Nsex_samp_", integer_check, 1, SP_IMPACTED },
 		{ "FLAG_MAXAGE", MaxAge_id, "MaxAge_", integer_check, 1, SP_IMPACTED },
@@ -514,6 +533,7 @@ char AtlantisXMLObjectNAMES[NUM_ATLANTIS_NODE_TYPES][3][100] =
 		{ "AgeClassValue", "AgeClassName", "AttributeValue" },
 		{ "TemporalValue", "AttributeName", "AttributeValue" },
 		{ "CohortValue", "CohortName", "AttributeValue" },
+		{ "SexValue", "SexName", "AttributeValue" },
 		{ "FisheryValue", "FisheryName", "AttributeValue" },
 		{ "FisheyGroupValue", "GroupName", "AttributeValue" } };
 
@@ -1321,9 +1341,9 @@ static char *Replace_String_Entry(char *valueStr, char *replaceStr, int size, in
 	char *varStr;
 	char seps[] = " ";
 	int i;
-	char tempStr[100];
+	char tempStr[256];
 	char dummyString[100] = "0.0";
-	char *returnString = (char *) malloc(sizeof(char) * size * 10);
+	char *returnString = (char *) malloc(sizeof(char) * size * 100);
 
 	/* Read in value until size is reached. */
 	for (i = 0; i < size; ++i) {
@@ -1592,6 +1612,7 @@ int Util_XML_Get_Param_Index(SpeciesParamStruct array[], int size, int paramID) 
 
 double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct) {
 
+	int result;
 	double value = -1;
 	xmlNodePtr attributeNode;
 
@@ -1602,12 +1623,12 @@ double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild
 				parent->doc->URL);
 
 	/* Sucessfully found parameter - convert to double, check and return.*/
-	if( Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode, &value) < 0){
+	if(( result = Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode, &value)) < 0){
 		quit("Util_XML_Get_Species_Node_Value. Error: Cannot find parameter %s/%s in file %s.\n", paramStruct[paramID].tag, FunctGroupArray[guild].groupCode,
 						parent->doc->URL);
 	}
 	else{
-		if(value == -1)
+		if(result == -1)
 			quit("Cannot find value %s for group %s\n", paramStruct[paramID].tag, FunctGroupArray[guild].groupCode);
 
 		value = value / paramStruct[paramID].divider;
@@ -1942,7 +1963,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 			break;
 		case SP_PREDATOR_OR_BACT:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-				if ((FunctGroupArray[guild].isPredator == TRUE) || (FunctGroupArray[guild].groupType == SED_BACT) || (FunctGroupArray[guild].groupType == PL_BACT)){
+				if (FunctGroupArray[guild].isPredator == TRUE || FunctGroupArray[guild].isBacteria == TRUE ){
 					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}
@@ -1960,6 +1981,18 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}
+			break;
+        case SP_RUGOSITY:
+ 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+				//if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+                if (FunctGroupArray[guild].isVertebrate == FALSE) {
+                    if ((FunctGroupArray[guild].groupType == PHYTOBEN) || (FunctGroupArray[guild].groupType == SEAGRASS)
+                        || (FunctGroupArray[guild].groupType == SED_EP_FF) || (FunctGroupArray[guild].groupType == TURF)
+                        || (FunctGroupArray[guild].groupType == CORAL)) {
+                            FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+                    }
+                }
+            //}
 			break;
 		default:
 			quit("Util_XML_Read_Species_Param: paramID %s is not found. Add to the switch statement in Util_XML_Read_Species_Param.\n",
@@ -2034,7 +2067,6 @@ int skipToKeyEndNoRewind(FILE *fp, char *key)
 
     return(1);
 }
-
 
 /**
  * Read the given fileName in the destFolder.

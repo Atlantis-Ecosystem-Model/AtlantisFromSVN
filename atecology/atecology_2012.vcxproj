@@ -94,6 +94,7 @@
     <ClCompile Include="atecologyts.c" />
     <ClCompile Include="atfluxbreakdown.c" />
     <ClCompile Include="atGroupProcesses.c" />
+    <ClCompile Include="atImposeRecruit.c" />
     <ClCompile Include="atmacrophytes.c" />
     <ClCompile Include="atmovement.c" />
     <ClCompile Include="atNutrient.c" />

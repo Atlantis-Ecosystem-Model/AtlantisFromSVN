@@ -38,6 +38,7 @@ typedef enum {
 	ATLANTIS_AGE_CLASS_ATTRIBUTE,		/* Attribute associated with an age class */
 	ATLANTIS_TEMPORAL_ATTRIBUTE,		/* Attribute that is related to time, eg season or month */
 	ATLANTIS_COHORT_ATTRIBUTE,			/* Attribute where there is a value per cohort */
+	ATLANTIS_SEX_ATTRIBUTE,			    /* Attribute where there is a value per sex */
 	ATLANTIS_FISHERY_ATTRIBUTE,			/* Attribute associated with a fishery */
 	ATLANTIS_FISHERY_GROUP_ATTRIBUTE	/* Attribute where there is a value per fishery and per group */
 } AtlantisXMLObjectType;
@@ -110,7 +111,9 @@ typedef enum {
 	SP_SG = 34,
 	SP_CORAL = 35,
 	SP_TIER_ASSESSMENT = 36,
-	SP_CULTURED = 37
+	SP_CULTURED = 37,
+	SP_RUGOSITY = 38,
+	SP_COVER_SED_EP_FF = 39
 } ATL_SPECIES_PARAM_TYPES;
 
 
@@ -127,7 +130,7 @@ typedef struct {
 	ATL_SPECIES_PARAM_TYPES paramType;	/* The ATL_SPECIES_PARAM_TYPES for this parameter. This is used to define which groups a value should be read in for */
 } SpeciesParamStruct;
 
-#define NUM_ATLANTIS_NODE_TYPES 9
+#define NUM_ATLANTIS_NODE_TYPES 10
 extern char AtlantisXMLObjectNAMES[NUM_ATLANTIS_NODE_TYPES][3][100];
 extern char AtlantisXMLAttributeTypeStrings[9][100];
 

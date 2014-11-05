@@ -88,6 +88,10 @@ void    Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp);
 void Ecology_Initialise_Atomic_Info(MSEBoxModel *bm);
 void Ecology_Free_Atomic_Info(MSEBoxModel *bm);
 
+
+double Ecology_Get_Linear_Mortality(MSEBoxModel *bm, int sp, int cohort, int isAdult);
+
+
 /**
  * Indices of specific functional groups - these just make things faster - it means we don't need to go searching for
  * particular groups.
@@ -98,5 +102,6 @@ extern int LabDetIndex;
 extern int RefDetIndex;
 extern int CarrionIndex;
 extern int AquacultFeedIndex;
+extern int IceBactIndex;
 
 #endif /*ATECOLOGYLIB_H_*/

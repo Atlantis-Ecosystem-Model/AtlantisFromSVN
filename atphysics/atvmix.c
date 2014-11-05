@@ -79,8 +79,9 @@ void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 			eddy_scale = 0.0;
 
 		/* Calculate total mixing rate (m3 s-1) from lower layer up */
-		for (k = 0; k < bp->nz; k++)
+		for (k = 0; k < bp->nz; k++){
 			mrate[k] = bm->mix_injection * bp->vertmix * eddy_scale * seasonal_scale * bp->volume[k];
+		}
 
 		/* Reset bottom rate to zero as can't upwell from the sediments here */
 		mrate[0] = 0.0;
@@ -154,23 +155,24 @@ void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 						bp->vflux[k - 1] -= cvol;
 
 						/**
-						 if(!strcmp(bm->tinfo[n].name, "NH3"))
-						 printf("day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, lvol: %e, wvol: %e, mrate: %e, \n",
-						 bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, lvol, wvol, mrate[k]);
-						 **/
+						 //if(!strcmp(bm->tinfo[n].name, "NH3"))
+                        if(b == bm->checkbox)
+                             fprintf(bm->logFile, "day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, lvol: %e, wvol: %e, mrate: %e, \n",
+                                    bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, lvol, wvol, mrate[k]);
+                         **/
+						 
 					}
 
 					/**
-					 //if(strcmp(bm->tinfo[n].name, "Ref_Det_N") == 0)
-					 printf("day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, mrate: %e, \n",
-					 bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, mrate[k]);
+					 if(b == bm->checkbox)
+                         fprintf(bm->logFile, "day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, mrate: %e, \n",
+                              bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, mrate[k]);
 					 **/
 
 				}
 
 				/* If mixing with deep ocean allow replenishment lowest water column box */
 				if (bm->mix_deep && (bm->mix_deep_depth > bm->boxes[b].botz)) {
-
 					if (!strcmp(bm->tinfo[n].name, "NH3"))
 						c[0] = bp->bottNH;
 					else if (!strcmp(bm->tinfo[n].name, "NO3"))
@@ -179,6 +181,10 @@ void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 						c[0] = bp->bottSi;
 					else if (!strcmp(bm->tinfo[n].name, "MicroNut"))
 						c[0] = bp->bottFe;
+					else if (bm->track_atomic_ratio && (strcmp(bm->tinfo[n].name, "Phosphorus") == 0))
+						c[0] = bp->bottP;
+					else if (bm->track_atomic_ratio && (strcmp(bm->tinfo[n].name, "Carbon") == 0))
+						c[0] = bp->bottC;
 
 					/* Old code - used to just reset the value without mixing, could lead to overaccumulation
 					 c[0] = newval[b][0][n];

@@ -27,7 +27,11 @@
 #include <math.h>
 #include <sjwlib.h>
 #include "atecology.h"
+#include "atExternalScalar.h"
 
+
+
+/* Bec test comment */
 
 /**
  * \brief Initialise the invertProps and processProps
@@ -237,6 +241,9 @@ double Get_Biomass_Correction(MSEBoxModel *bm, int sp, HABITAT_TYPES habitatType
 		case EPIFAUNA:
 			biomass_correction = bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
 			break;
+		case ICE_BASED:
+			biomass_correction =  bm->boxes[bm->current_box].ice.dz[bm->current_icelayer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[ICE_BASED];
+			break;
 	}
 	return biomass_correction;
 }
@@ -262,7 +269,75 @@ double *getTracerArray(BoxLayerValues *boxLayerInfo, int habitatType) {
 	case EPIFAUNA:
 		tracerArray = boxLayerInfo->localEPITracers;
 		break;
+	case ICE_BASED:
+		tracerArray = boxLayerInfo->localICETracers;
+		break;
 	}
 	return tracerArray;
 
+}
+
+
+/**
+ * Get the linear mortality of a group. If external scaling is enable then the returned value will be scaled.
+ * 
+ * 
+ */
+double Ecology_Get_Linear_Mortality(MSEBoxModel *bm, int sp, int cohort, int isAdult){
+	double mL = FunctGroupArray[sp].cohortSpeciesParams[isAdult][mL_id];
+	double scalar = 1.0;
+
+	if (bm->use_external_scaling) {
+		if(bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][MORT_INDEX_ID] != -1){
+			scalar = Get_Group_Scalar(bm, bm->externalBiologyInput, bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][MORT_INDEX_ID], bm->current_box, bm->current_layer);
+
+			mL = mL * scalar;
+		}
+	}
+	return mL;
+}
+
+/**
+ * Get the growth scalar for this group. If no external scaling is enabled the return value is 1.0.
+ * 
+ */
+double Ecology_Get_Growth_Scalar(MSEBoxModel *bm, int sp, int cohort){
+	double scalar = 1.0;
+
+	if (bm->use_external_scaling) {
+
+		if(bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][GROWTH_INDEX_ID] != -1){
+			scalar = Get_Group_Scalar(bm, bm->externalBiologyInput, bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][GROWTH_INDEX_ID], bm->current_box, bm->current_layer);
+
+			/*if(bm->current_box == 1 && bm->current_layer == 0 && it_count == 1 && sp == 78)
+				fprintf(bm->logFile, "growth rate scalar - time = %f, %s:%d, box %d:%d - scalar = %e,  it_count = %d\n",
+						bm->dayt, FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer, scalar, it_count);
+
+						*/
+
+		}
+	}
+	return scalar;
+}
+
+/**
+ * Get the recruitment scalar for this group. If no external scaling is enabled the return value is 1.0.
+ * 
+ */
+double Ecology_Get_Recruitment_Scalar(MSEBoxModel *bm, int sp){
+	double scalar = 1.0;
+
+	if (bm->use_external_scaling) {
+		if(bm->externalBiologyInput->Species_Cohort_Lookup[sp][0][RECRUITMENT_INDEX_ID] != -1){
+			scalar = Get_Group_Scalar(bm, bm->externalBiologyInput, bm->externalBiologyInput->Species_Cohort_Lookup[sp][0][RECRUITMENT_INDEX_ID], bm->current_box, bm->current_layer);
+
+			/*
+			if(bm->current_box == 1 && bm->current_layer == 0 && it_count == 1 && sp == 78)
+				fprintf(bm->logFile, "recruitment rate - time = %f, %s:%d, box %d:%d - scalar = %e,  it_count = %d\n",
+						bm->dayt, FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer, scalar, it_count);
+						*/
+
+		}
+	}
+	return scalar;
 }

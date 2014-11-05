@@ -84,6 +84,7 @@
 #include <atEconomic.h>
 #include <atEconomicSetup.h>
 #include "atHarvestLib.h"
+#include "atManageLib.h"
 #include <convertXML.h>
 
 void Pre_Load_Array_Alloc(MSEBoxModel *bm);
@@ -163,7 +164,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 			/* Re4cord starting fleet size */
 			bm->SUBFLEET_ECONprms[nf][i][nboat_orig_id] = bm->SUBFLEET_ECONprms[nf][i][nboat_id];
 
-			bm->SUBFLEET_ECONprms[nf][i][ShotLength_id] = bm->SUBFLEET_ECONprms[nf][i][ShotLength_id] * divnumhr;
+			bm->SUBFLEET_ECONprms[nf][i][FishableLength_id] = bm->SUBFLEET_ECONprms[nf][i][FishableLength_id] * divnumhr;
 		}
 	}
 
@@ -336,7 +337,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
-	/*Spatial CPUE and DisPUE - correct units (form pounds) for our American collegues */
+	/* Spatial CPUE and DisPUE - correct units (form pounds) for our American collegues */
 	if (flaglbs) {
 		for (b = 0; b < bm->nbox; b++) {
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
@@ -608,6 +609,12 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
+    /* If doing CPUE generation create the arrays - at some point this may need to be moved back to management lib */
+    if(bm->flagStoreShotCPUE){
+        CreateCPUEGenArrays(bm, llogfp);
+        GenerateCPUEDistribution(bm, llogfp);
+    }
+    
 	/* Setup the indicator strings */
 	Init_Econ_Index_Names(bm);
 	Init_Port_Index_Names(bm);
@@ -863,8 +870,17 @@ void Economic_Free(MSEBoxModel *bm) {
 	free2d(quota_left);
 	free2d(totland);
 	free1d(quota_check);
-
+    
 	printf("Freeing economics arrays\n");
+    
+    /* Likely already cleaned up so don't activate for now
+    // Clean up if haven't already
+    if(bm->EffortReScale)
+        free1d(bm->EffortReScale);
+    if(bm->CatchReScale)
+        free1d(bm->CatchReScale);
+    */
+    
 	free5d(bm->BlackBook);
 	free4d(bm->BoxAlloc);
 	free3d(bm->ECON_INDprms);
@@ -905,6 +921,9 @@ void Economic_Free(MSEBoxModel *bm) {
 
 	dfFree(bm->tsGDP->ts.df);
 	free(bm->tsGDP);
+    
+    free1d(bm->prop_hold);
+    
 	return;
 }
 
@@ -937,6 +956,10 @@ void Pre_Load_Array_Alloc(MSEBoxModel *bm) {
 	bm->EffortTrades = Util_Alloc_Init_3D_Int(bm->K_num_fisheries, 12, 2, 0);
 	friendship_netwk = Util_Alloc_Init_4D_Double(bm->K_max_num_subfleet, bm->K_max_num_subfleet, bm->K_num_fisheries, bm->K_num_fisheries, 1.0);
 	prop_tow_time = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_max_num_subfleet, bm->K_num_fisheries, 1.0);
+    
+    bm->EffortReScale = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
+    bm->CatchReScale = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+    
 }
 
 /**
@@ -982,6 +1005,10 @@ void Post_Load_Array_Alloc(MSEBoxModel *bm) {
 	tot_cumcatch = Util_Alloc_Init_2D_Double(bm->K_num_reg, bm->K_num_tot_sp, 0.0);
 	totland = Util_Alloc_Init_2D_Double(bm->K_num_reg, bm->K_num_tot_sp, 0.0);
 	tot_marg_rent = Util_Alloc_Init_2D_Double(bm->K_max_num_subfleet, bm->K_num_fisheries, 0.0);
+    
+    // For CPUE gen purproses
+    bm->prop_hold = Util_Alloc_Init_1D_Double(bm->K_max_num_subfleet, 0.0);
+
 }
 
 void Init_Econ_Indicator_Names(MSEBoxModel *bm) {
@@ -993,7 +1020,7 @@ void Init_Econ_Indicator_Names(MSEBoxModel *bm) {
 	sprintf(EconIndicatorInputNames[home_port_id], "%s", "home_port");
 	sprintf(EconIndicatorInputNames[FCwgtscale_id], "%s", "FCwgtscale");
 	sprintf(EconIndicatorInputNames[max_trip_length_id], "%s", "triplength(days)");
-	sprintf(EconIndicatorInputNames[ShotLength_id], "%s", "ShotLength");
+	sprintf(EconIndicatorInputNames[FishableLength_id], "%s", "FishableLength");
 	sprintf(EconIndicatorInputNames[down_time_id], "%s", "DownTime");
 	sprintf(EconIndicatorInputNames[choicebuffer_id], "%s", "choicebuffer");
 	sprintf(EconIndicatorInputNames[effortDiscount_id], "%s", "EffortDiscount");
@@ -1112,7 +1139,7 @@ void Init_Econ_Index_Names(MSEBoxModel *bm) {
 	sprintf(bm->SUBFLEETeconindxNAME[totPlanCatch_id], "%s", "PlanCatch");
 	sprintf(bm->SUBFLEETeconindxNAME[AnnualCatch_id], "%s", "AnnCatch");
 	sprintf(bm->SUBFLEETeconindxNAME[CurrentCatch_id], "%s", "CurrCatch");
-	sprintf(bm->SUBFLEETeconindxNAME[ShotLength_id], "%s", "ShotLength");
+	sprintf(bm->SUBFLEETeconindxNAME[FishableLength_id], "%s", "FishableLength");
 	sprintf(bm->SUBFLEETeconindxNAME[effortDiscount_id], "%s", "effortDiscount");
 	sprintf(bm->SUBFLEETeconindxNAME[bycatchDiscount_id], "%s", "bycatchDiscount");
 	sprintf(bm->SUBFLEETeconindxNAME[CurrentEffort_id], "%s", "CurrEffort");
@@ -1182,7 +1209,7 @@ int Read_FriendShip_Network(MSEBoxModel *bm, char *filePath){
 
 
 	if( (inputFP=Open_Input_File(bm->inputFolder, filePath, "r")) == NULL )
-		quit("Read_FriendShip_Network: Can't open %s\n",filePath);
+		quit("Read_FriendShip_Network: Can't open %s%s\n",bm->inputFolder,filePath);
 
 	/* This is a wee bit hard coded for this file structure due to time but would be
 	* easy to generalise if required later.

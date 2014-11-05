@@ -251,10 +251,9 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 								}
 
 								/**
-								 //if((bb == 9 || b == 9) && (!strcmp(bm->tinfo[n].name, "Diatom_N")))
-								 if(!strcmp(bm->tinfo[n].name, "NH3"))
-								 printf("exchanging %e (of %e => %e) %s from box %d layer %d to box %d layer %d with flowvol %e\n",
-								 e*newwc[b][startk][n], newwc[b][startk][n]*bp->volume[startk], newwc[b][startk][n], bm->tinfo[n].name, b, startk, bb, kk, e);
+								 if((bb == bm->checkbox || b == bm->checkbox))
+                                     fprintf(bm->logFile, "exchanging %e (of %e => %e) %s from box %d layer %d to box %d layer %d with flowvol %e\n",
+                                            e*newwc[b][startk][n], newwc[b][startk][n]*bp->volume[startk], newwc[b][startk][n], bm->tinfo[n].name, b, startk, bb, kk, e);
 								 **/
 
 							}
@@ -263,9 +262,19 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 								if (e > 0) {
 									bm->boxes[b].hdsource[startk]++;
 									bm->boxes[bb].hdsink[kk]++;
+                                    
+                                    // Work out flush_index here
+                                    bm->boxes[b].flush_in[startk] = bm->dayt;
+                                    bm->boxes[bb].flush_out[kk] = bm->dayt;
+
 								} else {
 									bm->boxes[bb].hdsource[kk]++;
 									bm->boxes[b].hdsink[startk]++;
+                                    
+                                    // Work out flush_index here
+                                    bm->boxes[bb].flush_in[kk] = bm->dayt;
+                                    bm->boxes[b].flush_out[startk] = bm->dayt;
+
 								}
 							}
 							if ((bb == b) && (kk != k)) {
@@ -309,7 +318,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 						double newwat = 0;
 
 						/* Check if flag sensitive and then if actually active */
-						if ((bm->do_availflag && !bm->tinfo[n].flagid) || (bm->tinfo[n].partic && !bm->tinfo[n].passive) || !bm->tinfo[n].isUsed)
+						if ((bm->do_availflag && !bm->tinfo[n].flagid) || (bm->tinfo[n].partic && !bm->tinfo[n].passive) || !bm->tinfo[n].can_be_moved || !bm->tinfo[n].isUsed)
 							can_be_moved = 0;
 
 						//if(strcmp(bm->tinfo[n].name, "MicroNut") == 0)
@@ -320,19 +329,20 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 							//	printf("transporting %s\n", bm->tinfo[n].name);
 
 							newwat = (newwc[b][k][n] * oldvol + dtr[b][k][n]) / newvol;
-							if (newwat < 0) {
+							if (newwat < 0 && newwc[b][k][n] != bm->min_pool) {
 								//printf("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
 								warn("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
 										bm->tinfo[n].name, newwc[b][k][n], newwat, b, k, oldvol, newvol, dtr[b][k][n]);
 								fprintf(llogfp,
 										"transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
 										bm->tinfo[n].name, newwc[b][k][n], newwat, b, k, oldvol, newvol, dtr[b][k][n]);
+                                newwat = 0.0;
 							}
 
 							/**
-							 if(!strcmp(bm->tinfo[n].name, "NH3"))
-							 printf("transport: %s was %.10g, now %.10g at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
-							 bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
+                            if(b == bm->checkbox)
+                                fprintf(bm->logFile, "transport: %s was %.10g, now %.10g at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g (can_be_moved: %d)\n",
+                                       bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n], bm->tinfo[n].can_be_moved);
 							 **/
 						} else{
 							newwat = newwc[b][k][n];

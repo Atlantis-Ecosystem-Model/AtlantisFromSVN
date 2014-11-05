@@ -167,7 +167,10 @@
     <ClCompile Include="xytoij.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="convertFileFormats.c">
+    <ClCompile Include="nrcdflib.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="erfc.c">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

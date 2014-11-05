@@ -77,7 +77,7 @@ void vdiffBMwc(MSEBoxModel *bm, double ***newval)
 		/**
 		if(!strcmp(bm->tinfo[n].name, "Oxygen")){
 			for(k=0; k<bp->nz; k++){
-				printf("Time: %e, b%d-k%d %s start %e end %e (with kz: %e)\n",
+				fprintf(bm->logFile, "Time: %e, b%d-k%d %s start %e end %e (with kz: %e)\n",
 					bm->dayt, b, k, bm->tinfo[n].name, newval[b][k][n], c[k], bp->kz[k]);
 			}
 		}
@@ -93,6 +93,10 @@ void vdiffBMwc(MSEBoxModel *bm, double ***newval)
 				c[0] = bp->bottSi;
 			else if(!strcmp(bm->tinfo[n].name, "MicroNut"))
 				c[0] = bp->bottFe;
+			else if (bm->track_atomic_ratio && (strcmp(bm->tinfo[n].name, "Phosphorus") == 0))
+				c[0] = bp->bottP;
+			else if (bm->track_atomic_ratio && (strcmp(bm->tinfo[n].name, "Carbon") == 0))
+				c[0] = bp->bottC;
 
 		}
 

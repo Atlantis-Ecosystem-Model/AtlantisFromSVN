@@ -72,5 +72,10 @@ double **MPAoverfishedlist;         /* List of potential zoning (spatial managem
 
 double ***LeverQueue;				/* MSY-based management queue */
 
+double ***cpue_cdf;                  /* Cumulative distributions for the probabilty distribution associate
+                                     with catch in CPUE generation - typically a negative binomial
+                                     filled during set-up */
+double *tot_alloced;
+
 
 

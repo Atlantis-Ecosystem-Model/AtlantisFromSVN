@@ -47,7 +47,7 @@ int Util_Read_Fisheries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 	if(strlen(fileName) == 0){
 		fprintf(
 					stderr,
-					"\n\nERROR. Util_Read_Fisheries_XML: Trying to read in the fishery information, but no file was provided.\n\n");
+					"\n\nERROR. Util_Read_Fisheries_XML: Trying to read in the fishery definition file, but no file was provided.\n\n See the -q option below.\n\n");
 			Util_Usage();
 			exit(-1);
 	}
@@ -60,11 +60,14 @@ int Util_Read_Fisheries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 		*(strstr(convertedXMLFileName, ".csv")) = '\0';
 		strcat(convertedXMLFileName, ".xml");
 
-		/* Convert the input file to XML */
+		/* Convert the input file to XML - the XML file will be stored in the destination folder if present.*/
 		Convert_Fisheries_To_XML(bm, fileName, convertedXMLFileName);
-		printf("convert\n");
+		inputDoc = xmlReadFileDestFolder(bm->destFolder, convertedXMLFileName, NULL, 0);
+
 	}else{
 		sprintf(convertedXMLFileName, "%s", fileName);
+		inputDoc = xmlReadFileDestFolder("", convertedXMLFileName, NULL, 0);
+
 
 	}
 
@@ -78,7 +81,6 @@ int Util_Read_Fisheries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 	}
 	*/
 
-	inputDoc = xmlReadFileDestFolder(bm->destFolder, convertedXMLFileName, NULL, 0);
 	if (!inputDoc) {
 		fprintf(
 				stderr,

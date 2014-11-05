@@ -19,18 +19,6 @@
 #include <atlantisMem.h>
 #include <regex.h>
 
-#ifdef _WIN32
-	#ifdef ATLANTIS_SVN
-		#include "atlantisSVN.h"
-	#else
-		#define ATLANTIS_REVISION "Unknown"
-	#endif
-#else
-	#ifndef ATLANTIS_REVISION
-		#define ATLANTIS_REVISION "Unknown"
-	#endif
-#endif
-
 /*Global variables */
 extern int verbose;
 extern int fishtest;
@@ -58,6 +46,8 @@ extern int *epiOrder;
 /* Storage for new values at each time step */
 extern double ***newwctr; /* new water column tracer */
 extern double ***newsedtr; /* new sediment tracer */
+extern double ***newicetr; /* new ice tracer */
+
 extern char **paramStrings;
 extern char **cohortParamStrings;
 extern char **spawnParamStrings;
@@ -73,6 +63,7 @@ int Util_Get_FG_Index_From_Token(MSEBoxModel *bm, char *speciesName, char *fileN
 int Util_Get_FG_Index(MSEBoxModel *bm, char *speciesName);
 int Util_Get_Detritus_Index(MSEBoxModel *bm, int detIndex);
 int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int relk);
+void Util_Calculate_StockID(MSEBoxModel *bm);
 
 /* Tracer lookup functions */
 int Util_Get_Tracer_ID(MSEBoxModel *bm, char *tracerName);
@@ -95,18 +86,20 @@ double Util_Mich_Ment(double x, double m);
 int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 
 /** Array functions **/
-void Util_Init_5D_Double(double ****array, int dim1, int dim2, int dim3, int dim4, int dim5, double value);
+void Util_Init_5D_Double(double *****array, int dim1, int dim2, int dim3, int dim4, int dim5, double value);
 void Util_Init_4D_Double(double ****array, int dim1, int dim2, int dim3, int dim4, double value);
 void Util_Init_3D_Double(double ***array, int dim1, int dim2, int dim3, double value);
 void Util_Init_2D_Double(double **array, int dim1, int dim2, double value);
 void Util_Init_1D_Double(double *array, int dim1, double value);
 
+void Util_Init_4D_Long_Double(long double ****array, int dim1, int dim2, int dim3, int dim4, long double value);
 void Util_Init_3D_Long_Double(long double ***array, int dim1, int dim2, int dim3, long double value);
 void Util_Init_2D_Long_Double(long double **array, int dim1, int dim2, long double value);
 
 long double *Util_Alloc_Init_1D_Long_Double(int dim1, long double value);
 long double **Util_Alloc_Init_2D_Long_Double(int dim1, int dim2, long double value);
 long double ***Util_Alloc_Init_3D_Long_Double(int dim1, int dim2, int dim3, long double value);
+long double ****Util_Alloc_Init_4D_Long_Double(int dim1, int dim2, int dim3, int dim4, long double value);
 
 double *Util_Alloc_Init_1D_Double(int dim1, double value);
 double **Util_Alloc_Init_2D_Double(int dim1, int dim2, double value);
@@ -153,3 +146,4 @@ int **Util_ReAlloc_2D_Int(int newdim1, int olddim1, int newdim2, int olddim2, in
 /* Utility functions */
 void Util_GenMnorm(double *vec, double *means, int *iseed, int np, double **tt, double *sg);
 double Util_xnorm(double mean, double sigg, int *iiseed);
+int Util_Check_NetCDF_Size(MSEBoxModel *bm, int fid, int *dump, char *fileName, int *index, int type);

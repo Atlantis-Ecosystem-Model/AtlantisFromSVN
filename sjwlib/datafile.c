@@ -132,8 +132,6 @@ void dfRead(char *folderPath, char *name, Datafile *df) {
 	strcpy(df->name, name);
 
 
-	printf("dfread , folderPath= %s, name= %s\n", folderPath, name);
-
 	sprintf(tempFileName, "%s%s", folderPath, name);
 	/* Try to open the file */
 	if (nc_open(tempFileName, NC_NOWRITE, &fid) == NC_NOERR) {
@@ -256,7 +254,7 @@ int dfFindRecord(Datafile *df, double r, int *before, int *after, double *frac) 
 		*frac = 0.0;
 		return (0);
 	}
-
+    
 	/* first check whether t is within the table range */
 	if (r <= df->records[ilow]) {
 		*before = ilow;
@@ -1198,6 +1196,7 @@ void df_ascii_read(FILE *fp, Datafile *df) {
 		if ((df->variables[i].units = (char *) malloc(strlen(line) + 1))
 				== NULL)
 			quit("df_ascii_read: No memory for variable units\n");
+		trim(line);
 		strcpy(df->variables[i].units, line);
 
 		/* Missing values */
@@ -1705,4 +1704,29 @@ void df_shift_data(Datafile *df, Variable *v, int nrecs) {
 		quit("df_shift_data: Attempt to shift more records that in buffer.\n");
 
 	v->start_record = nstart;
+}
+
+
+/**
+ * Open the input file with the name given in the given input folder.
+ *
+ */
+FILE *Open_Input_File(const char *inputFolder, const char *name, const char *mode) {
+	char fileName[BMSLEN];
+	//char newFileName[BMSLEN];
+
+	sprintf(fileName, "%s%s", inputFolder, name);
+
+	if (strstr(fileName, ".nc") != NULL) {
+		return fopen(fileName, mode);
+
+	} else {
+
+		//if (Convert_File_Format(fileName, newFileName) < 0) {
+		//	quit("Cannot open Atlantis input file %s. \n", fileName);
+		//	return NULL;
+		//}
+		return fopen(fileName, mode);
+		//return fopen(newFileName, mode);
+	}
 }

@@ -110,6 +110,10 @@
 
  21-04-2012 Beth Fulton
  Added overwintering and encystmewnt
+
+ 25-10-2013 Bec Gorton
+ Added support for external scaling values from netcdf file.
+
  *********************************************************************/
 
 #include <stdio.h>
@@ -143,6 +147,7 @@
 #endif
 
 
+
 #ifdef _WIN32
 	#ifdef ATLANTIS_SVN
 		#include "atlantisSVN.h"
@@ -154,18 +159,26 @@
 	#ifndef ATLANTIS_REVISION
 		#define ATLANTIS_REVISION "Unknown"
 	#endif
+	#ifndef ATLANTIS_WCPATH
+		#define ATLANTIS_WCPATH "Unknown"
+	#endif
+	#ifndef ATLANTIS_WCDATE
+		#define ATLANTIS_WCDATE "Unknown"
+	#endif
 	#define FOLDER_SEP "/"
 #endif
 
 
 static void set_up_vvdistrib(MSEBoxModel *bm);
 static void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm);
+static void checknetCDFFiles(MSEBoxModel *bm);
 
 FILE *logfp;
 FILE *haltfp;
 
 double ***newwctr; /* new water column tracer */
 double ***newsedtr; /* new sediment tracer */
+double ***newicetr; /* new ice tracers */
 
 int verbose = 0;
 int fishtest = 0;
@@ -192,13 +205,13 @@ int runNextTimeStep(MSEBoxModel *bm){
 	Ecology_Time_Check(bm, bm->t, bm->dt, logfp);
 
 	/* Print current time */
-	printf("t = %.10g, hd.t = %.10g, TofY: %d\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY);
+	printf("t = %.10g, hd.t = %.10g, TofY: %d, %% Done: %f\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY, 100.0 * bm->t/ bm->tstop);
 	if (verbose > 1)
 		fprintf(logfp, "t = %.10g, hd.t = %.10g, TofY: %d\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY);
 
 	dtscale = bm->dt / 86400.0; /* So that always output in daytime (so light has non-zero entry value) */
 
-	if (bm->t + dtscale * bm->dt / 2.0 > bm->tout) {
+ 	if (bm->t + dtscale * bm->dt / 2.0 > bm->tout) {
 		if (verbose > 0)
 			printf("writing general output\n");
 
@@ -206,6 +219,10 @@ int runNextTimeStep(MSEBoxModel *bm){
 		writeBMphysData(bm->ncOfid, bm->ncOfdump, bm, 0);
 		writeBMTracerData(bm->ncOfid, bm->ncOfdump, bm, 0);
 		writeBMEpiData(bm->ncOfid, bm->ncOfdump, bm, 0);
+		if(bm->ice_on){
+			writeBMIceData(bm->ncOfid, bm->ncOfdump, bm, 0);
+		}
+
 		ncsync(bm->ncOfid);
 		bm->ncOfdump++;
 
@@ -248,6 +265,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		while (bm->tfishout < bm->t + bm->dt / 2.0)
 			bm->tfishout += bm->toutfinc;
 	}
+ 
 
 	/* Copy MSEBoxModel values to new values - I can use memcpy
 	 * here as the arrays are allocated with my routines which
@@ -255,6 +273,12 @@ int runNextTimeStep(MSEBoxModel *bm){
 	 */
 	memcpy(newwctr[0][0], bm->wctr[0][0], sizeof(double) * bm->nbox * bm->wcnz * bm->ntracer);
 	memcpy(newsedtr[0][0], bm->sedtr[0][0], sizeof(double) * bm->nbox * bm->sednz * bm->ntracer);
+	if(bm->ice_on){
+		memcpy(newicetr[0][0], bm->icetr[0][0], sizeof(double) * bm->nbox * bm->icenz * bm->ntracer);
+	}
+
+	/* Calculate stock values for each group */
+	Util_Calculate_StockID(bm);
 
 	if (verbose > 1)
 		printf("Call doing assessment \n");
@@ -265,8 +289,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Assess_Annual_Schedule(bm, logfp);
 		Assess_Resources(bm, logfp);
 	}
-
-	/* Annual fisheries management decisions (TACS and seasonal closure dates)
+    
+ 	/* Annual fisheries management decisions (TACS and seasonal closure dates)
 	 - has to occur after migrations as that's when total biomasses calculated
 	 when using perfect knowledge managers */
 	if (verbose > 1)
@@ -324,7 +348,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Harvest_Skip_biology(bm, logfp);
 		}
 	}
-
 	if (do_biology) {
 
 		/* Annual biological events such as spawning and migration dates set */
@@ -343,7 +366,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		/* Do any maturity updating */
 		Ecology_Update_Invert_Cohorts(bm, logfp);
 		Ecology_Update_Vertebrate_Cohorts(bm, logfp);
-
+        
 		/* Update any scaled values such as growth rates */
 		Ecology_Update_Scaled_Values(bm);
 
@@ -352,7 +375,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Ecology_Total_Verts_And_Migration(bm, bm->dt, logfp);
 
 		Ecology_Invading_Species(bm, bm->dt, logfp);
-
+        
 		if (fishtest) {
 			Ecology_Test_Fish_Total(bm, newwctr, use_bm, "After vertebrate movement", logfp);
 		}
@@ -384,10 +407,11 @@ int runNextTimeStep(MSEBoxModel *bm){
 					sprintf(keystrname, "After box %d", b);
 					Ecology_Test_Fish_Total(bm, newwctr, use_tr, keystrname, logfp);
 				}
-			}
+ 			}
 		}
 		Ecology_Starve_Notice(bm, logfp);
 		Harvest_Update_Temp_Catch_Array(bm, logfp);
+
 	}
 	/*
 	 check_vals(&bm,newwctr,bm->wcnz,"water, after biology\n");
@@ -399,9 +423,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 	/* Step physics */
 	if (do_physics)
-		physics(bm, newwctr, newsedtr, logfp);
-
-
+		physics(bm, newwctr, newsedtr, newicetr, logfp);
+    
 	#ifdef CLAM_LINK_ENABLED
 	//if(do_CLAMLinkage){
 	//    CLAM_Check_Indicators(&bm);
@@ -416,15 +439,19 @@ int runNextTimeStep(MSEBoxModel *bm){
 		printf("Call dealing with boundaries\n");
 
 	/* Boundary stuff */
-	boundaries(bm, newwctr, newsedtr, logfp);
-
+	boundaries(bm, newwctr, newsedtr, newicetr, logfp);
+    
 	/* Copy new values to MSEBoxModel */
 	memcpy(bm->wctr[0][0], newwctr[0][0], sizeof(double) * bm->nbox * bm->wcnz * bm->ntracer);
 	memcpy(bm->sedtr[0][0], newsedtr[0][0], sizeof(double) * bm->nbox * bm->sednz * bm->ntracer);
 
+	if(bm->ice_on == TRUE){
+		memcpy(bm->icetr[0][0], newicetr[0][0], sizeof(double) * bm->nbox * bm->icenz * bm->ntracer);
+	}
+
 	/* Perform any necessary vertical geometry adjustments */
 	vertgeom(bm, logfp);
-
+    
 	/* Calculate updated sediment properties */
 	sedprops(bm);
 
@@ -441,6 +468,9 @@ int runNextTimeStep(MSEBoxModel *bm){
 		fclose(haltfp);
 
 	logfp = checkLogFileSize(logfp, bm);
+	/* Only check netcdf file size every 5 days */
+	if(bm->TofY % 5 == 0)
+		checknetCDFFiles(bm);
 	return halt;
 }
 /****************************************************************************
@@ -476,6 +506,9 @@ int main(int argc, char *argv[]) {
 	/* Need to keep these */
 	newwctr = (double ***) alloc3d(bm.ntracer, bm.wcnz, bm.nbox);
 	newsedtr = (double ***) alloc3d(bm.ntracer, bm.sednz, bm.nbox);
+	if(bm.ice_on){
+		newicetr = (double ***) alloc3d(bm.ntracer, bm.icenz, bm.nbox);
+	}
 
 	/* Store model start time */
 	bm.tstart = bm.t;
@@ -491,7 +524,6 @@ int main(int argc, char *argv[]) {
 		halt = 0;
 		fclose(haltfp);
 	}
-
 	if(do_BrokerLinkage){
 #ifdef BROKER_LINK_ENABLED
 		/* If we are linking to the broker then we wait for the broker to tell us to start */
@@ -509,6 +541,9 @@ int main(int argc, char *argv[]) {
 	/* Write final output dump and close the ouput files */
 	writeBMphysData(bm.ncOfid, bm.ncOfdump, &bm, 0);
 	writeBMTracerData(bm.ncOfid, bm.ncOfdump, &bm, 0);
+	if(bm.ice_on){
+		writeBMIceData(bm.ncOfid, bm.ncOfdump, &bm, 0);
+	}
 	writeBMEpiData(bm.ncOfid, bm.ncOfdump, &bm, 0);
 	
 	printf("Closing %s\n", bm.ncOfname);
@@ -532,7 +567,6 @@ int main(int argc, char *argv[]) {
 
 	/* Write out final comments to log and text files (so have summary of system state) */
 	Textfile_Dump(&bm, logfp);
-	Remove_Temp_File();
 
 	/* Close the log file */
 	fclose(logfp);
@@ -548,7 +582,7 @@ int main(int argc, char *argv[]) {
  Basic model initialisation
  */
 void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
-	double cellvol;
+	double cellvol, ask_t;
 	int ij, traceid, den, rn, sn, fgIndex, i;
 	int fid, fid2, fid3, fid4, fid5, b, k, totname, totnz;
 	long n = 0;
@@ -821,8 +855,11 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	 * from the input netCDF file
 	 */
 	readBMphysInfo(fid, bm);
-	readBMTracerInfo(fid, bm);
+	readBMTracerInfo(fid,  bm->ncIfname, bm);
 	readBMEpiInfo(fid, bm);
+	if(bm->ice_on)
+		readBMIceInfo(fid,  bm->ncIfname, bm);
+
 
 	/* Read in the functional group parameters. Need to have read in the number of layers and boxes to allocate arrays
 	 * of the correct size.
@@ -843,6 +880,10 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	bm->dz = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->wctr = (double ***) alloc3d(bm->ntracer, bm->wcnz, bm->nbox);
 	bm->sedtr = (double ***) alloc3d(bm->ntracer, bm->sednz, bm->nbox);
+	if(bm->ice_on){
+		bm->icedz = (double **) alloc2d(bm->icenz, bm->nbox);
+		bm->icetr = (double ***) alloc3d(bm->ntracer, bm->icenz, bm->nbox);
+	}
 	bm->epi = (double **) alloc2d(bm->nepi, bm->nbox);
 	bm->vol = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->por = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
@@ -878,21 +919,29 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		/* Set sediment porosity */
 		k = bm->boxes[b].sm.topk;
 		bm->boxes[b].sm.porosity = bm->por[b] + bm->wcnz;
+        
+        /* Set up flux counters */
+        bm->boxes[b].flush_in = Util_Alloc_Init_1D_Double(bm->wcnz, 0.0);
+        bm->boxes[b].flush_out = Util_Alloc_Init_1D_Double(bm->wcnz, 0.0);
+
+
+        if(bm->ice_on){
+    		bm->boxes[b].ice.dz = bm->icedz[b];
+    		bm->boxes[b].ice.tr = bm->icetr[b];
+        }
 
 	}
 
 	totnz = bm->wcnz + bm->sednz;
 
 	/* Read data */
-	printf("Read in starting data\n");
-
 	readBMphysData(fid, bm->ncIfdump, bm, logfp);
-
 	readBMTracerData(fid, bm->ncIfdump, bm);
-	printf("2\n");
 	readBMEpiData(fid, bm->ncIfdump, bm);
+	if(bm->ice_on){
+		readBMIceData(fid, bm->ncIfdump, bm);
+	}
 
-	printf("done\n");
 
 	/* Close input netCDF file */
 	ncclose(fid);
@@ -918,7 +967,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	/* Test to see if can open output files */
 	/* Open the general tracer output file */
-	printf("Create general output file\n");
+	printf("Creating general output file\n");
 	ncopts = 0;
 	fid =  Util_ncopen(bm->destFolder, bm->ncOfname, NC_WRITE);
 	if (fid == -1) {
@@ -954,7 +1003,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	}
 
 	/* Open the summary output file */
-	printf("Create summary output file\n");
+	printf("Check summary output file %s\n", bm->ncOSumfname);
 	ncopts = 0;
 	fid3 =  Util_ncopen(bm->destFolder, bm->ncOSumfname, NC_WRITE);
 	if (fid3 == -1) {
@@ -1015,10 +1064,18 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Read the bottom stress data, hydrodynamic time units, from timeseries unless supplied
 	 initial conditons file */
 	if (!bm->supplied_stress) {
-		if (bm->resuspension)
-			read_bm_ts(bm, "BottomStress", &bm->stress, bm->hd.t_units, "nxsbs", "1", &bm->stress_id, quit);
-		else
-			read_bm_ts(bm, "BottomStress", &bm->stress, bm->hd.t_units, "nxsbs", "1", &bm->stress_id, warn);
+        
+        if (bm->resuspension) {
+            if(bm->ts_on_hydro_time)
+                read_bm_ts(bm, "BottomStress", &bm->stress, bm->hd.t_units, "nxsbs", "1", &bm->stress_id, quit);
+            else
+                read_bm_ts(bm, "BottomStress", &bm->stress, bm->t_units, "nxsbs", "1", &bm->stress_id, quit);
+		} else {
+            if(bm->ts_on_hydro_time)
+                read_bm_ts(bm, "BottomStress", &bm->stress, bm->hd.t_units, "nxsbs", "1", &bm->stress_id, warn);
+            else
+                read_bm_ts(bm, "BottomStress", &bm->stress, bm->t_units, "nxsbs", "1", &bm->stress_id, warn);
+        }
 	}
 	bm->first_box = -1;
 	bm->last_box = -1;
@@ -1030,9 +1087,14 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 			 need to have it so that if stress file is there than
 			 read in otherwise set to zero  i.e. need to base it on
 			 outcome of above call. */
+            
+            if (bm->ts_on_hydro_time)
+                ask_t = bm->hd.t;
+            else
+                ask_t = bm->t;
 
 			if (bm->resuspension)
-				bm->boxes[b].stress = tsEvalXY(bm->stress, bm->stress_id, bm->hd.t, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
+				bm->boxes[b].stress = tsEvalXY(bm->stress, bm->stress_id, ask_t, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
 			else
 				bm->boxes[b].stress = 0.0;
 		}
@@ -1050,7 +1112,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	/* Initialise remaining BoxModel arrays */
 	AllocateArrayMemory(bm, logfp);
-
 
 	/* Initialise year (set -1 here so update to 0 by first Annual_Fisheries_Mgmt) */
 	bm->thisyear = -1;
@@ -1197,10 +1258,13 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		}
 		bm->ncOdetfishfid = fid5;
 		ncopts = NC_VERBOSE | NC_FATAL;
+	}else{
+		bm->ncOdetfishfid = -1;
+		bm->ncOfishfid = -1;
 	}
 
 	/* Open the summary output file */
-	printf("Create summary output file\n");
+	printf("Create summary output file %s\n", bm->ncOSumfname);
 	ncopts = 0;
 	if (fid3 == -1) {
 		fid3 = createBMSummaryDataFile(bm->destFolder, bm->ncOSumfname, bm);
@@ -1391,6 +1455,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	printf("flag_fine_ontogenetic_diets: %d initarray\n", bm->flag_fine_ontogenetic_diets);
 
 	/* Initialise MSEBoxModel arrays */
+    bm->BoxKeyMap = Util_Alloc_Init_2D_Int(3, bm->nbox, 0.0);
+    
 	bm->pSPageeat = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 	bm->pSPFCeat = Util_Alloc_Init_4D_Double(bm->K_num_max_stages, bm->K_num_max_stages, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	bm->pSPVERTeat = Util_Alloc_Init_4D_Double(bm->K_num_max_stages, bm->K_num_max_stages, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
@@ -1400,20 +1466,29 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->distrib = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
 	bm->mS = Util_Alloc_Init_3D_Double(2, 4, bm->K_num_tot_sp, 0.0);
 	bm->recruit_hdistrib = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->nbox, bm->K_num_max_genetypes, 0.0);
+	bm->recruit_hdistrib_orig = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->nbox, bm->K_num_max_genetypes, 0.0);
 	bm->refuge_status = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 1.0);
 	bm->scaling_indices = Util_Alloc_Init_3D_Int(bm->K_num_max_cohort * bm->K_num_max_genetypes * bm->K_num_max_stages, bm->K_num_tot_sp, num_scaling_indicies, -1);
 
 	bm->HABITATlike = Util_Alloc_Init_3D_Double(bm->K_num_cover_types, 2, bm->K_num_tot_sp, 0);
+	if(bm->ice_on == TRUE){
+		bm->ICE_HABITATlike = Util_Alloc_Init_3D_Int(bm->K_num_ice_classes, 2, bm->K_num_tot_sp, 0);
+		bm->ICE_HABITATlikeReprod = Util_Alloc_Init_3D_Int(bm->K_num_ice_classes, 2, bm->K_num_tot_sp, 0);
+	}
 
 	/* Stock structure information */
 	bm->stock_struct = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, bm->nbox, 0);
 	bm->v_stock_struct = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, bm->wcnz, 0);
+	bm->group_stock = Util_Alloc_Init_3D_Int(bm->wcnz, bm->nbox, bm->K_num_tot_sp, 0);
+
+
 
 	bm->coveramt = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_cover_types, 0.0);
 
 	bm->totinitpop = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp + 1, 0.0); // The +1 is for DIN
 	bm->totfishpop = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp + 1, 0.0); // The +1 is for DIN
 	bm->totagepop = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp + 1, 0.0);
+	bm->boxBiomass = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp + 1, bm->nbox, 0.0);
 
 	/* Set up group and fisheries name arrays - the 15 is the length of the string and would
 	 need to be increased if the fisheries or group code ids increased in size */
@@ -1440,9 +1515,9 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	/* Fishing results */
 	bm->FishingResults = Util_Alloc_Init_2D_Double(nid, bm->K_num_fisheries, 0.0);
 	bm->FCcaught = (double **) alloc2d(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp);
-	bm->FCdiscard = (double **) alloc2d(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp);
 	bm->FCcaughttemp = (double ***) alloc3d(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_fisheries, bm->K_num_tot_sp);
 	bm->FCcocatch = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
+	bm->FCdiscard = (double **) alloc2d(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp);
 	bm->FCtsCarryOver = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, 2, bm->nbox + 1 + bm->K_num_stocks_per_sp, 0.0);
 
 	/* Mortality tracking - used to generate the mort output files */
@@ -1597,7 +1672,10 @@ FILE * initLogFile(MSEBoxModel *bm) {
 
 	bm->logFile = fp;
 
-	fprintf(fp, "#\n#Atlantis2 Version %s\n#\n#\n", ATLANTIS_REVISION);
+	fprintf(fp, "#\n#Atlantis2 Updated to Version %s\n#\n#\n", ATLANTIS_REVISION);
+	fprintf(fp, "#\n#Atlantis path %s\n#\n#\n", ATLANTIS_WCPATH);
+	fprintf(fp, "#\n#Atlantis SVN Last Change Date %s\n\n", ATLANTIS_WCDATE);
+
 
 	/* File title */
 	fprintf(fp, "# Log file for run of Atlantis - only ecological errors and important events are recorded here #\n");
@@ -1658,6 +1736,25 @@ FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm) {
 	return llogfp;
 }
 
+void checknetCDFFiles(MSEBoxModel *bm) {
+
+	ncopts = NC_CLOBBER;
+
+	if(bm->t == 0){
+		bm->ncOfIndex = 0;
+		bm->ncOfishIndex = 0;
+		bm->ncOsumIndex = 0;
+		bm->ncOpcIndex = 0;
+		bm->ncOdetfishIndex = 0;
+	}
+
+	bm->ncOfid = Util_Check_NetCDF_Size(bm, bm->ncOfid, &bm->ncOfdump, bm->ncOfname, &bm->ncOfIndex, 0);
+	bm->ncOfishfid = Util_Check_NetCDF_Size(bm, bm->ncOfishfid, &bm->ncOfishdump, bm->ncOFishfname, &bm->ncOfishIndex, 1);
+	bm->ncOsumfid = Util_Check_NetCDF_Size(bm, bm->ncOsumfid, &bm->ncOsumdump, bm->ncOSumfname, &bm->ncOsumIndex, -1);
+	bm->ncOpcfid = Util_Check_NetCDF_Size(bm, bm->ncOpcfid, &bm->ncOpcdump, bm->ncOPCfname, &bm->ncOpcIndex, 2);
+	bm->ncOdetfishfid = Util_Check_NetCDF_Size(bm, bm->ncOdetfishfid, &bm->ncOdetfishdump, bm->ncODetFishfname, &bm->ncOdetfishIndex, 3);
+}
+
 /**
  * \brief Routine to initialise halt file
  *
@@ -1681,8 +1778,15 @@ void initHaltFile(MSEBoxModel *bm) {
  *
  */
 void modelshutdown(MSEBoxModel *bm) {
+    int b = 0;
 	printf("Freeing general box arrays\n");
 
+    /* Free flux trackers */
+    for (b = 0; b < bm->nbox; b++) {
+        free1d(bm->boxes[b].flush_in);
+        free1d(bm->boxes[b].flush_out);
+    }
+    
 	/* Free Memory for top level boxmodel arrays */
 	free2d((double**) bm->nom_dz);
 	free2d((double**) bm->dz);
@@ -1698,6 +1802,11 @@ void modelshutdown(MSEBoxModel *bm) {
 	free4d((double****) bm->vvdistrib);
 	free3d((double***) newwctr);
 	free3d((double***) newsedtr);
+	if(bm->ice_on){
+		free3d((double***) newicetr);
+		free3d((double***) bm->icetr);
+		free2d((double**) bm->icedz);
+	}
 
 	i_free2d(bm->checkedalready);
 	free2d(dvol);
@@ -1731,6 +1840,10 @@ void modelshutdown(MSEBoxModel *bm) {
 	freeBMEpiInfo(bm);
 	freeBMDiagInfo(bm);
 
+	if(bm->ice_on){
+		freeBMIceInfo(bm);
+	}
+
 	/* Free library specific arrays */
 	if (do_assess){
 		SS3Link_Free(bm);
@@ -1761,6 +1874,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	/* Free biological arrays */
 	printf("Freeing biological arrays\n");
 
+    i_free2d(bm->BoxKeyMap);
 	free3d(bm->pSPageeat);
 	free4d(bm->pSPFCeat);
 	free4d(bm->pSPVERTeat);
@@ -1776,21 +1890,29 @@ void modelshutdown(MSEBoxModel *bm) {
 		free4d(bm->connectivitymatrix);
 
 	free3d(bm->recruit_hdistrib);
+    free3d(bm->recruit_hdistrib_orig);
 	free3d(bm->refuge_status);
 	i_free3d(bm->scaling_indices);
 
 	free3d(bm->HABITATlike);
+	if(bm->ice_on == TRUE){
+		i_free3d(bm->ICE_HABITATlike);
+		i_free3d(bm->ICE_HABITATlikeReprod);
+	}
 	i_free2d(bm->stock_struct);
 	free3d(bm->stock_struct_prop);
 	i_free2d(bm->v_stock_struct);
+	i_free3d(bm->group_stock);
 	free2d(bm->coveramt);
 	free4d(bm->tempPopRatio);
 	free1d(bm->totinitpop);
 	free1d(bm->totfishpop);
+	free2d(bm->boxBiomass);
 	free2d(bm->totagepop);
 	//free2d(bm->agingMIG);
 	free1d(bm->totbiom);
 	free2d(bm->groupTotCatch);
+	free1d(bm->diagnosticBiom);
 	i_free1d(bm->regID);
 	free2d(bm->reg_prop);
 	free2d(bm->initreg_prop);
@@ -1955,7 +2077,12 @@ void modelshutdown(MSEBoxModel *bm) {
 
 void Util_Usage() {
 
-	printf("\nAtlantis version %s\n\n", ATLANTIS_REVISION);
+	printf("\nAtlantis SVN Updated to Version %s\n", ATLANTIS_REVISION);
+	printf("Atlantis SVN Path %s\n", ATLANTIS_WCPATH);
+
+	printf("Atlantis SVN Last Change Date %s\n\n", ATLANTIS_WCDATE);
+
+
 	printf("Util_Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm -s functionGroupFile.xml -q fisheries.xml [-d destinationFolder] [-t inputFolder]\n");
 	printf("\nDestinationFolder - An optional parameter. If provided a new folder with this name will be create and all output files generated by Atlantis will be placed in this folder.");
 	exit(0);

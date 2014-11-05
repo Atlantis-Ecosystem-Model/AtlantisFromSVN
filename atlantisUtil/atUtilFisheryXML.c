@@ -145,7 +145,8 @@ SpeciesParamStruct FisheryGroupParamsArray[numGroupFisheryParams] =
 		{ "GroupCatchability", q_id, "^q_", no_checking, 1.0, SP_FISHED },
 		{ "GroupFisheryStartDay", imposecatchstart_id, "^imposecatchstart_", integer_check, 1.0, SP_FISHED },
 		{ "GroupFisheryEndDay", imposecatchend_id, "^imposecatchend_", integer_check, 1.0, SP_FISHED },
-
+        { "FlagPerShotCPUE", flagPerShotCPUE_id, "^flagPerShotCPUE_", no_checking, 1.0, SP_FISHED },
+        
 		{ "CatchReportingScale", FC_reportscale_id, "^reportscale_", no_checking, 1.0, SP_FISHED },
 		{ "ForcedFishingMortality", mFC_id, "^mFC_", no_checking, 1.0, SP_FISHED },
 		{ "ForcedFishingAgeClass", mFC_start_age_id, "_mFC_startage$", integer_check, 1.0, SP_AGE_STRUCTURED },
@@ -183,6 +184,7 @@ SpeciesParamStruct FisheryGroupParamsArray[numGroupFisheryParams] =
 
 	/* Assessment parameters */
 		{ "StockAvailability", avail_id, "^avail_", proportion_check, 1.0, SP_VERTS },
+        { "FleetMapping", assess_nf_id, "^assess_nf_", integer_check, 1.0, SP_FISHED },
 
 	/* Economic parameters */
 		{ "FishSalePrice", saleprice_id, "saleprice", no_checking, 1.0, SP_FISHED },
@@ -373,7 +375,8 @@ void Util_XML_Read_Impacted_Group_Param(MSEBoxModel *bm, char *fileName, xmlNode
 	if (attributeGroup == NULL)
 		quit("Util_XML_Read_Impacted_Group_Param - %s attribute group not found.\n", errorString);
 
-	printf("Read fisheries groups parameters %s\n", FisheryGroupParamsArray[index].tag);
+    if(verbose)
+        printf("Read fisheries groups parameters %s\n", FisheryGroupParamsArray[index].tag);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isImpacted == TRUE) {

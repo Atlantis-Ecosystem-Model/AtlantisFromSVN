@@ -33,13 +33,10 @@ void quit(char *format, ...)
 {
     va_list args;
 
-    Remove_Temp_File();
     va_start(args,format);
     fprintf(stderr,"\n\n");
     vfprintf(stderr,format,args);
     va_end(args);
     fprintf(stderr,"\n\n");
-    //abort();
-  //  exit(1);
 	exit(0);
 }

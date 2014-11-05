@@ -198,7 +198,7 @@ void EconInputXMLFunction(MSEBoxModel *bm, char *fielName, xmlNodePtr parent, ch
 
 void economicFlagParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
-	xmlNodePtr groupingNode;
+	xmlNodePtr groupingNode, childGroupingNode;
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Economic_Flags", "", "", "");
 
 	/* General economic fleet dynamics flags */
@@ -225,7 +225,9 @@ void economicFlagParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "hist_only_timeout",
 			"Day of run with hist_only is set back to 0 (so more dynamic effort allocation used) - currently assumed to be around end/start of calendar year",
 			"", XML_TYPE_FLOAT, "1824");
-
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "rescale_post_burnin", "Whether to rescale effort, catch, quota after the end of the burn-in period (1) or not (0) - so can do rapid depletion experiment", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "rescale_post_burnin", &bm->rescale_post_burnin);
+    
 	Util_XML_Parse_Create_Node(
 			fp, fileName,
 			groupingNode,
@@ -255,6 +257,19 @@ void economicFlagParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseEconQuotaDefine", "Use the TAC as sety in harvest.prm (0) as in QuotaAlloc in this file (1)", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flaglbs", "catch and cpue is in lbs (1=yes, 0=no)", "", XML_TYPE_BOOLEAN,"0");
+    
+	
+    if(bm->rescale_post_burnin) {
+        printf("Attempting to write xml for rescaling\n");
+        
+        childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Rescaling", "Rescaling for hsitrocial depletion experiments", "", "");
+        
+        Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "ReScale_Eff", "Rescaling of effort for depletion experiement", "", XML_TYPE_FLOAT);
+        Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "ReScale_Cat", "Rescaling of catch for depletion experiement", "", XML_TYPE_FLOAT);
+        
+        printf("Done write\n");
+    }
+
 
 }
 
@@ -349,10 +364,18 @@ void Subfleet_Characteristics_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xml
 	Parse_File(bm, fp, fileName, subGroupingNode, "TripLength", "_triplength", "Trip length per subfleet", "d", XML_TYPE_INTEGERARRAY, bm->K_max_num_subfleet, TRUE,
 			Create_Fishery_XMLNodes, FisheryFirstXMLFunction);
 
+	Parse_File(bm, fp, fileName, subGroupingNode, "FishableLength", "_FishableLength",
+               "Length of average time actually fished per day (in hours) (assuming typical shot length and typical number of shots per day)", "d", XML_TYPE_INTEGERARRAY,
+               bm->K_max_num_subfleet, TRUE, Create_Fishery_XMLNodes, FisheryFirstXMLFunction);
+    
 	Parse_File(bm, fp, fileName, subGroupingNode, "ShotLength", "_ShotLength",
-			"Length of average time actually fished per day (in hours) (assuming typical shot length and typical number of shots per day)", "d", XML_TYPE_INTEGERARRAY,
+			"Length of average shot (in hours)", "hr", XML_TYPE_INTEGERARRAY,
 			bm->K_max_num_subfleet, TRUE, Create_Fishery_XMLNodes, FisheryFirstXMLFunction);
 
+	Parse_File(bm, fp, fileName, subGroupingNode, "MaxShotVol", "_MaxShotVol",
+               "Maximum volume of the shot (in tonnes)", "hr", XML_TYPE_INTEGERARRAY,
+               bm->K_max_num_subfleet, TRUE, Create_Fishery_XMLNodes, FisheryFirstXMLFunction);
+    
 	Parse_File(bm, fp, fileName, subGroupingNode, "MinDownTime", "_minDownTime",
 			"Down time per month - minimum proportion of month where need to be in port for maintenance", "", XML_TYPE_FLOATARRAY, bm->K_max_num_subfleet, TRUE,
 			Create_Fishery_XMLNodes, FisheryFirstXMLFunction);
@@ -773,7 +796,7 @@ void Convert_Economic_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileNa
 	LIBXML_TEST_VERSION
 
 	if ((fp = Open_Input_File(bm->inputFolder,fileName, "rt")) == NULL) {
-		quit("Cannot open economic input file. \n");
+		quit("Cannot open economic input file %s%s\n", bm->inputFolder, fileName);
 	}
 
 	doc = xmlNewDoc((unsigned char *) "1.0");

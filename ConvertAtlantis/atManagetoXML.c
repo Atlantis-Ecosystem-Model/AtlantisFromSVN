@@ -331,7 +331,10 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "useRBCTiers", "Whether assessments is tiered (1) yes (0) no", "", XML_TYPE_BOOLEAN,"0");
 
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagfinfish", "1=finfish fisheries active, 0=off", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagStoreShotCPUE", "1=store shot level CPUE, 0=off", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagStoreShotCPUE", &bm->flagStoreShotCPUE);
+    
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagfinfish", "1=finfish fisheries active, 0=off", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagincidmort", "1=fisheries cause incidental mortality (take bycatch), 0=off ", "", XML_TYPE_BOOLEAN,"0");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flaghighgrading", "1=high grading, 0=no high grading", "", XML_TYPE_BOOLEAN,"0");
@@ -423,6 +426,35 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "6", "Area closures when stock low (using changing mpa locations)");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "7", "Area closures when endangered groups depleted (using changing mpa locations)");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "8", "Area closures when stock low and/or when endangered groups depleted (using changing mpa locations)");
+    
+    if (bm->flagStoreShotCPUE) {
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagfullCPUEreport", "1=store all CPUE data including 'left overs', 0=just straight shots", "", XML_TYPE_BOOLEAN,"0");
+
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "PerShotCDFtype", "Shape of cdf distribution for generating CPUE", "", XML_TYPE_INTEGER, "");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "CPUEshotfdis", "Flag indicating what error type for generating CPUE", "", XML_TYPE_INTEGER, "");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "CPUEshotavgdis", "Bias in error for generating CPUE", "", XML_TYPE_FLOAT, "0.8");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "CPUEshotvartdis", "Variance in error for generating CPUE", "", XML_TYPE_FLOAT, "0.1");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "CPUEshotfeff", "Flag indicating what error type for effort when generating CPUE", "", XML_TYPE_INTEGER, "");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "CPUEshotavgeff", "Bias in effort error for generating CPUE", "", XML_TYPE_FLOAT, "1.0");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "CPUEshotvareff", "Variance in effort error for generating CPUE", "", XML_TYPE_FLOAT, "0.1");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "gun_flexthresh", "Flex weight valiue that marks threshold from mediocre to effective skipper", "", XML_TYPE_FLOAT, "0.22");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_min_shotlength", "Minimum length of a shot (in hours)", "", XML_TYPE_FLOAT, "0.25");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_catchbin", "Number of bins in catch size dstribution", "", XML_TYPE_INTEGER, "10");
+        
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "size_catchbin", "Size of catch bins used to create catch distribution", "", XML_TYPE_FLOAT, "50.0");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "min_effort_coefft", "Coefficient in linear relationship between atch taken and effort spent to obtain it", "", XML_TYPE_FLOAT, "");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "min_effort_const", "Constant in linear relationship between atch taken and effort spent to obtain it", "", XML_TYPE_FLOAT, "");
+        
+        Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, flagPerShotCPUE_id, "Flag indicating whether to generate CPUE per shot (on=1, off=0)", "", XML_TYPE_FLOATARRAY);
+        
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, cpue_cdf_poor_r_id, "Number of events for negative binomial cdf for poorer skippers", "", XML_TYPE_INTEGER,"0");
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, cpue_cdf_poor_p_id, "Probabilty of an event for negative binomial cdf for poorer skipper", "", XML_TYPE_FLOAT,"0");
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, cpue_cdf_top_r_id, "Number of events for negative binomial cdf for top skippers", "", XML_TYPE_INTEGER,"0");
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, cpue_cdf_top_p_id, "Probabilty of an event for negative binomial cdf for top skippers", "", XML_TYPE_FLOAT,"0");
+
+
+
+    }
 
 }
 
@@ -617,12 +649,7 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 			"Virgin biomasses for use with pseudo assessment (typically dynamically calculated in model instead)", "", XML_TYPE_FLOAT);
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Fref", "Fishing rate (F) that equates with BrefA (i.e.F to apply if B > Bref)", "", XML_TYPE_FLOAT);
 
-	node = Create_Species_ParamXML(
-				bm,
-				fileName,
-				fp,
-				groupingNode,
-				tier_id,
+	node = Create_Species_ParamXML(bm, fileName, fp, groupingNode, tier_id,
 				"Harvest strategy tier for RBC setting (only >0 if dynamically setting TACs). \n0 = whinging harvest strategy, 1-4 = tier 1-4, tier 5 = ecological indicator based",
 				"", XML_TYPE_LOOKUP, "0");
 
@@ -960,6 +987,7 @@ void SpatialManagementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 
 }
 
+
 void Convert_Management_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	xmlDocPtr doc;
 	xmlNodePtr rootnode;
@@ -970,7 +998,7 @@ void Convert_Management_To_XML(MSEBoxModel *bm, char *fileName, char *outputFile
 	LIBXML_TEST_VERSION
 
 	if ((fp = Open_Input_File(bm->inputFolder,fileName, "rt")) == NULL) {
-		quit("Cannot open harvest input file. \n");
+		quit("Cannot open harvest input file %s%s\n", bm->inputFolder, fileName);
 	}
 
 	doc = xmlNewDoc((unsigned char *) "1.0");

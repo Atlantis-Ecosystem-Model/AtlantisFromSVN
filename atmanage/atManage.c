@@ -70,6 +70,9 @@ static void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double 
 static void Check_CAP(MSEBoxModel *bm, FILE *llogfp);
 static void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);
 static void Update_Port_Population(MSEBoxModel *bm, FILE *llogfp);
+static void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp);
+static void allocate_catch(MSEBoxModel *bm, int sp, int nf, int ij, int k, double *catch_unalloced, double *weighted_depth, double this_catch, FILE *llogfp);
+
 /**
  * \brief Calculate the effort - this is run at each model timestep to determine what is the
  * current appropriate level of effort for each box for each fishery. Annual management options
@@ -79,7 +82,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 	double EFF_scale1, EFF_scale2, EFF_scale3, EFF_scale4, FCpressure, orig_FCpressure, fish_infringe, FCdisplaced, prop_pop_fish, localcell_vol,
 			FC_likeREEF, FC_likeFLAT, FC_likeSOFT, FC_dempel, reef_area, flat_area, soft_area, otherFC_likeREEF, otherFC_likeFLAT, totconflict,
 			otherFC_likeSOFT, otherFC_dempel, dempel_match, K_GearConflict, conflict_contrib, active_scale, step1_cpue, totcatch;
-	int ij, k, sp, nf, flagspeffortmodel, fishery_id, do_debug, flagmanage, end_trigger_tripped, diff = 0, relk, new_fish_loc, nstock,
+	int ij, k, sp, nf, flagspeffortmodel, fishery_id, do_debug, flagmanage, end_trigger_tripped, new_fish_loc, nstock,
 			crunch_id, do_debug_nf;
 	int ncells = bm->nbox;
 	double record_period = (bm->t - (bm->tfishout - bm->toutfinc)) + 1;
@@ -95,6 +98,10 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 	if (verbose > 1)
 		printf("Determine total effort\n");
 
+    /* Store any CPUE information - do this before shift Effort values around */
+    if(bm->flagStoreShotCPUE)
+        GenerateCPUE(bm, llogfp);
+    
 	/* Initialise local arrays */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		Harvest_Set_Harvest_Index(bm, nf, checkdone_id, 0);
@@ -127,26 +134,23 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* Initialise regional catch contributions */
 			totcatch = 0.0;
-			for (nstock = 0; nstock < bm->K_num_stocks_per_sp; nstock++)
+			for (nstock = 0; nstock < FunctGroupArray[sp].numStocks; nstock++)
 				bm->RegionalData[sp][nstock][reg_catch_id] = 0;
 
 			/* Get regional catch info */
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 				for (ij = 0; ij < bm->nbox; ij++) {
 					if (bm->boxes[ij].type != BOUNDARY) {
-						diff = bm->wcnz - bm->boxes[ij].nz;
 						for (k = 0; k < bm->boxes[ij].nz; k++) {
 							/* Identify appropriate stock */
 
 							if (!bm->flagecon_on || bm->MultiPlanEffort) {
 								/* Base model - regional management areas match stocks */
-								relk = k + diff;
-
 								if (FunctGroupArray[sp].isVertebrate == FALSE) {
 									/* No stock structure for invert stocks yet */
 									nstock = 0;
 								} else {
-									nstock = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
+									nstock = bm->group_stock[sp][ij][k];
 								}
 							} else {
 								/* Dan Holland's model where regional management areas needn't match stocks and is
@@ -164,7 +168,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 				}
 			}
 			/* Now normalise */
-			for (nstock = 0; nstock < bm->K_num_stocks_per_sp; nstock++) {
+			for (nstock = 0; nstock < FunctGroupArray[sp].numStocks; nstock++) {
 				bm->RegionalData[sp][nstock][reg_catch_id] /= (totcatch + small_num);
 			}
 		}
@@ -397,7 +401,8 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 
 				//fprintf(bm->logFile, "FCpressure = %.20e, active_scale = %.20e\n",FCpressure, active_scale);
 				//fprintf(llogfp, "Fishery = %d, box - %d, FCpressure = %e, active_scale = %e, flagspeffortmodel = %d\n", fishery_id, ij, FCpressure, active_scale, flagspeffortmodel);
-				/* Store effort in terms of effort per active time step rather than per day per se.
+				
+                /* Store effort in terms of effort per active time step rather than per day per se.
 				 If only active in part of the day then only count that period
 				 */
 				bm->Effort[ij][fishery_id] += FCpressure * active_scale; /* this is the value thats actually used in the harvest code */
@@ -785,7 +790,7 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 					if (bm->manage_reg)
 						nstock = bm->K_num_active_reg;
 					else
-						nstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
+						nstock = FunctGroupArray[sp].numStocks;
 
 					if (!in_quota || (!sp_reg && (nstock < 1))) /* Only include those groups under regional TACs with seperate stocks */
 						continue;
@@ -813,7 +818,7 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isTAC == TRUE) {
 					regtaccount = 0;
-					nstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
+					nstock = FunctGroupArray[sp].numStocks;
 					for (nreg = 0; nreg < nstock; nreg++) {
 						if (bm->TAC_over[sp][fishery_id][nreg])
 							regtaccount++;
@@ -911,7 +916,7 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 					if (bm->manage_reg)
 						nstock = bm->K_num_active_reg;
 					else
-						nstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
+						nstock = FunctGroupArray[sp].numStocks;
 
 					if (!sp_reg && (nstock < 1)) /* Only include those groups under regional TACs with seperate stocks */
 						continue;
@@ -955,8 +960,7 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isTAC == TRUE) {
 					regtaccount = 0;
-					nstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
-					for (nreg = 0; nreg < nstock; nreg++) {
+					for (nreg = 0; nreg < FunctGroupArray[sp].numStocks; nreg++) {
 						if (bm->TAC_over[sp][fishery_id][nreg])
 							regtaccount++;
 					}
@@ -2369,3 +2373,354 @@ int Manage_Get_Max_Species_Fishery_Param(MSEBoxModel *bm, int paramIndex) {
 	return maxValue;
 }
 
+
+/***************************************************************************************************************************************************************
+ *  \brief generate and store shot-by-shot cpue - this assumes units of effort are in days fished
+ *
+ */
+void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
+    
+    int sp, nf, ij, k, ns, this_shot, nc, just_spotted, this_gun, this_catchbin;
+    double tot_nboat, tot_hold, shotcount, step1, max_prob, weighted_depth, catch_unalloced, final_shot_catch, abscatch, x,
+        min_shots, max_shots, tot_effort, sum_prob, effort_contrib, tot_effort_contrib, this_catch, catch_left, this_discards,
+        prop_discard, min_catch, max_catch, diff_Catch, final_shot_discards, min_effort, this_effort, final_shot_effort, totC;
+    double hr_per_dt = (bm->dt / 86400) * 24.0;  // So converting dt in to per day rate and then multiple by 24 to see number of hours.
+    int num_shots_per_day = (int)(ceil(24 / bm->K_min_shotlength));
+    int max_poss_shots = bm->K_max_num_subfleet * bm->K_max_num_boats * num_shots_per_day + bm->nbox + 1;
+    int step_tolerance = 10;
+    int numstep = 0;
+    //int do_debug = 1;
+    
+    if(bm->dayt < 1.0)
+        return;
+    
+    if(!bm->K_max_num_boats)
+        quit("K_max_num_boats has been set to zero. Make sure that econ is turned on in run.prm\n");
+    
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+        if(bm->FISHERYprms[nf][flagneed_shots_id]) {
+            //Only continue of can actually need to
+            if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
+                /* Find probability (based on realtive hold capacity per subfleet) that catch is in hold of boat in subfleet ns
+                    Also find min and max number of potential shots per day possible given number of boats, fishable time and
+                    minimum down time
+                */
+                Util_Init_3D_Double(bm->ShotData, max_poss_shots, bm->K_num_tot_sp, K_num_shot_data_entries, 0.0);
+                Util_Init_1D_Int(bm->box_done, bm->nbox, 0);
+                Util_Init_1D_Double(bm->alloced_effort, bm->nbox, 0.0);
+                Util_Init_3D_Double(bm->alloced_catch, bm->K_num_tot_sp, bm->nbox, bm->wcnz, 0.0);
+                Util_Init_2D_Double(bm->alloced_discard, bm->K_num_tot_sp, bm->nbox, 0.0);
+                tot_nboat = 0.0;
+                tot_hold = 0.0;
+                min_shots = 0.0;
+                max_shots = 0.0;
+                nshot = 0;
+                Util_Init_1D_Double(bm->prop_hold, bm->K_max_num_subfleet, 0.0);
+                for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+                    tot_nboat += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+                    bm->prop_hold[ns] += bm->SUBFLEET_ECONprms[nf][ns][hold_capacity_id] * bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+                    tot_hold += bm->SUBFLEET_ECONprms[nf][ns][hold_capacity_id];
+                    min_shots += bm->SUBFLEET_ECONprms[nf][ns][nboat_id] * bm->SUBFLEET_ECONprms[nf][ns][down_time_id] * bm->SUBFLEET_ECONprms[nf][ns][FishableLength_id] ;  // So a minimum of one shot each for active vessels
+                    max_shots += bm->SUBFLEET_ECONprms[nf][ns][nboat_id] * bm->SUBFLEET_ECONprms[nf][ns][down_time_id] * bm->SUBFLEET_ECONprms[nf][ns][FishableLength_id] * (hr_per_dt / (bm->SUBFLEET_ECONprms[nf][ns][ShotLength_id] + small_num));
+                }
+                for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+                    bm->prop_hold[ns] /= (tot_hold + small_num);
+                }
+                
+                // Find number of shots to take
+                if (min_shots > max_shots)
+                    max_shots = min_shots;
+                step1 = drandom(0.0, min_shots);  // As getting to many shots so reset starting point a bit lower
+                min_shots = step1;
+                shotcount = ceil(max_shots - min_shots);
+                if(shotcount)
+                    step1 = drandom(0.0, shotcount);
+                step1 += min_shots;
+                nshot = (int)ceil(step1);
+                
+                // Find the locaiton of the shots
+                tot_effort = 0.0;
+                Util_Init_1D_Double(bm->prop_effort, bm->nbox, 0.0);
+                Util_Init_1D_Int(bm->shot_loc, max_poss_shots, 0.0);
+                for (ij = 0; ij < bm->nbox; ij++) {
+                    bm->prop_effort[ij] += bm->Effort_hdistrib[ij][nf][today_effort];
+                    tot_effort += bm->Effort_hdistrib[ij][nf][today_effort];
+                }
+                for (ij = 0; ij < bm->nbox; ij++) {
+                    bm->prop_effort[ij] /= (tot_effort + small_num);
+                }
+                
+                this_shot = 0;
+                max_prob = 1.0;
+                Util_Init_1D_Int(bm->shot_loc, max_poss_shots, 0.0);
+                while (this_shot < nshot) {
+                    step1 = drandom(0.0, max_prob);
+                    sum_prob = 0.0;
+                    for (ij = 0; ij < bm->nbox; ij++) {
+                        sum_prob += bm->prop_effort[ij];
+                        if (step1 <= sum_prob) {
+                            bm->shot_loc[this_shot] = ij;
+                            bm->box_done[ij] = 1;
+                            this_shot++;
+                            break;
+                        }
+                    }
+                }
+                // Make sure all the boxes with catch are included - if not pad out the list now
+                for (ij = 0; ij < bm->nbox; ij++) {
+                    if(bm->box_done[ij] < 1) {
+                        just_spotted = 0;
+                        for (k = 0; k < bm->boxes[ij].nz; k++) {
+                            if(!just_spotted) {
+                                for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                                    if (bm->Catch[ij][sp][nf][k] > 0.0) {
+                                        bm->shot_loc[this_shot] = ij;
+                                        this_shot++;
+                                        nshot++;
+                                        just_spotted++;
+                                        break;
+                                    }
+                                }
+                            } else
+                                break;
+                        }
+                    }
+                }
+                
+                /* Get catch and effort */
+                this_shot = 0;
+                while (this_shot < nshot) {
+                    abscatch = 0.0;
+                    ij = bm->shot_loc[this_shot];  // location of the shot
+                    
+                 // Find whether a gun skipper or a mediocre one - assumes "good" and "poor" fisherman - for now base it on flexweight
+                // Use flexweight with threshold at 0.2 >= this = gun less than = poor
+                    effort_contrib = 0.0;
+                    tot_effort_contrib = 0.0;
+                    for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+                        // If no boats in the subfleet currently skip ahead
+                        if (!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]) {
+                            continue;
+                        }
+                        tot_effort_contrib += bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id];
+                        if (bm->SUBFLEET_ECONprms[nf][ns][flexweight_id] < bm->gun_flexthresh)
+                            effort_contrib += bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id];
+                    }
+                    effort_contrib /= (tot_effort_contrib + small_num);
+                    step1 = drandom(0.0, 1.0);
+                    if (step1 < effort_contrib)  // Drawn someone who is not a gun skipper
+                        this_gun = 0;
+                    else                        // Gun skipper picked
+                        this_gun = 1;
+                    
+                // Calculate the contents of each shot
+                    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                        if ((FunctGroupArray[sp].isFished == FALSE) || (bm->SP_FISHERYprms[sp][nf][q_id] == FALSE) || (bm->SP_FISHERYprms[sp][nf][flagPerShotCPUE_id] < 1))
+                            continue;  // As not taken by this fishery
+                        
+                        // Get total catch (in kg) for the species in this box
+                        this_catch = 0;
+                        Util_Init_1D_Double(bm->prop_depth, bm->wcnz, 0.0);
+                        for (k = 0; k < bm->boxes[ij].nz; k++) {
+                            catch_left = (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg) - bm->alloced_catch[sp][ij][k];
+                            if (catch_left < 0.0)
+                                catch_left = 0.0;
+                            this_catch += catch_left;
+                            bm->prop_depth[k] += catch_left;
+                            
+                            //if(do_debug)
+                            if(bm->newmonth)
+                                fprintf(llogfp, "Time %e box%d-%d this_catch: %e catch_left: %e (catch %e allocated_catch: %e)\n",
+                                    bm->dayt, ij, k, this_catch, catch_left, (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg), bm->alloced_catch[sp][ij][k]);
+                        }
+                        for (k = 0; k < bm->boxes[ij].nz; k++) {
+                            bm->prop_depth[k] /= (this_catch + small_num);
+                        }
+                        // Get total discards (in kg)
+                        this_discards = (bm->Discards[ij][sp][nf] * bm->X_CN * mg_2_kg) - bm->alloced_discard[sp][ij];
+                        if (this_discards < 0.0)
+                            this_discards = 0.0;
+                        prop_discard = this_discards / (this_catch + small_num);
+                        
+                        // Now get the size of the catch - draw from a negative bionomial
+                        step1 = drandom(0.0, 1.0);
+                        sum_prob = 0.0;
+                        this_catchbin = 0;
+                        for (nc = 0; nc < bm->K_num_catchbin; nc++){
+                            sum_prob = cpue_cdf[sp][nc][this_gun];   // Could use a calculated negative binomal cdf, but reading it in from pre-generated set for now (as cpue_cdf is cumualtive then set sum_prob = not += )
+                            
+                            //fprintf(llogfp,"gun %d step1: %e nc: %d cpue_cdf: %e sum_prob %e\n", this_gun, step1, nc, cpue_cdf[nc][this_gun], sum_prob);
+                            
+                            if (step1 < sum_prob) {
+                                this_catchbin = nc;
+                                break;
+                            }
+                        }
+                        min_catch = (this_catchbin - 1) * bm->size_catchbin;  // in kg
+                        if(min_catch < 0.0)
+                            min_catch = 0.0;
+                        max_catch = this_catchbin * bm->size_catchbin;
+                        diff_Catch = max_catch - min_catch;
+                        step1 = drandom(0.0, diff_Catch);
+                        final_shot_catch = step1 + min_catch;
+                        if(final_shot_catch > this_catch)
+                            final_shot_catch = this_catch;
+                        abscatch += final_shot_catch;
+                        
+                        //if(do_debug)
+                        if(bm->newmonth)
+                            fprintf(llogfp, "Time: %e %s shot %d box %d min_catch: %e max_catch: %e diff_catch: %e final_shot_catch: %e (step1: %e) this_catch: %e this_catchbin: %d size_catchbin: %e\n", bm->dayt, FisheryArray[nf].fisheryCode, this_shot, ij, min_catch, max_catch, diff_Catch, final_shot_catch, step1, this_catch, this_catchbin, bm->size_catchbin);
+                        
+                        // Find corresponding discards
+                        step1 = final_shot_catch * prop_discard;
+                        final_shot_discards = Assess_Add_Error(bm, bm->CPUEshotfdis, step1, bm->CPUEshotavgdis, bm->CPUEshotvartdis);
+                        if(final_shot_discards > this_discards)
+                            final_shot_discards = this_discards;
+                        
+                        // Allocated catch and discards per depth so don't get double counting - also gives average depth for reporting
+                        bm->alloced_discard[sp][ij] -= final_shot_discards;
+                        weighted_depth = 0.0;
+                        catch_unalloced = final_shot_catch;
+                        sum_prob = 0.0;
+                        
+                        // Start with random allocation
+                        numstep = 0;
+                        while ((catch_unalloced > 0.0) && (numstep < step_tolerance)) {
+                            step1 = drandom(0.0, 1.0);
+                            for (k = 0; k < bm->boxes[ij].nz; k++) {
+                                sum_prob += bm->prop_depth[k];
+                                if (step1 < sum_prob) {
+                                    allocate_catch(bm, sp, nf, ij, k, &catch_unalloced, &weighted_depth, this_catch, llogfp);
+                                }
+                            }
+                            numstep++;
+                        }
+                        // Now iteratively allocate any remaining
+                        if (catch_unalloced > 0.0) {
+                            for (k = 0; k < bm->boxes[ij].nz; k++) {
+                                allocate_catch(bm, sp, nf, ij, k, &catch_unalloced, &weighted_depth, this_catch, llogfp);
+                            }
+                        }
+                        
+                        weighted_depth /= (final_shot_catch + small_num);
+                        
+                        // Store results
+                        bm->ShotData[this_shot][sp][wdepth_id] = weighted_depth;
+                        bm->ShotData[this_shot][sp][tdiscard_id] = final_shot_discards;
+                        bm->ShotData[this_shot][sp][tcatch_id] = final_shot_catch;
+                        bm->ShotData[this_shot][sp][guru_id] = this_gun;
+                        
+                        //if(do_debug)
+                        if(bm->newmonth)
+                            fprintf(llogfp, "Time: %e %s shot %d %s tcatch: %e tdiscard: %e wdepth: %e\n", bm->dayt, FisheryArray[nf].fisheryCode, this_shot, FunctGroupArray[sp].groupCode, bm->ShotData[this_shot][sp][tcatch_id], bm->ShotData[this_shot][sp][tdiscard_id], bm->ShotData[this_shot][sp][wdepth_id]);
+                       
+                        
+                    }
+                    
+                    // Find out how much effort used per shot
+                    x = (abscatch / bm->size_catchbin);
+                    min_effort = bm->min_effort_coefft * x + bm->min_effort_const;
+                    if(min_effort < 0.0)
+                        min_effort = 0.0;
+                    this_effort = bm->Effort_hdistrib[ij][nf][today_effort] * 24.0;  // As originally in days and want hours
+                    step1 = this_effort - min_effort;
+                    
+                    final_shot_effort = Assess_Add_Error(bm, bm->CPUEshotfeff, step1, bm->CPUEshotavgeff, bm->CPUEshotvareff) + min_effort;
+                    if (final_shot_effort > this_effort)
+                        final_shot_effort = this_effort;
+                    if (final_shot_effort < 0.0)
+                        final_shot_effort = 0.0;
+                    
+                    //if(do_debug)
+                    if(bm->newmonth)
+                        fprintf(llogfp, "Time: %e %s shot %d box %d min_effort: %e x: %e this_effort: %e final_shot_effort: %e\n",
+                                bm->dayt, FisheryArray[nf].fisheryCode, this_shot, ij, min_effort, x, this_effort, final_shot_effort);
+
+                    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                        bm->ShotData[this_shot][sp][teffort_id] = final_shot_effort;
+                        bm->ShotData[this_shot][sp][tloc_id] = ij;
+                        
+                        //if(do_debug)
+                        if(bm->newmonth)
+                            fprintf(llogfp, "Time: %e %s shot %d %s teffort: %e tloc: %e\n", bm->dayt, FisheryArray[nf].fisheryCode, this_shot, FunctGroupArray[sp].groupCode, bm->ShotData[this_shot][sp][teffort_id], bm->ShotData[this_shot][sp][tloc_id]);
+                        
+                    }
+                    this_shot++;
+
+                }
+            
+                /* Get the left overs */
+                if(bm->flagfullCPUEreport){
+                    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                        weighted_depth = 0.0;
+                        bm->ShotData[this_shot][sp][tcatch_id] = 0.0;
+                        for (ij=0; ij < bm->nbox; ij++) {
+                            bm->ShotData[this_shot][sp][tloc_id] = ij;
+                            bm->ShotData[this_shot][sp][teffort_id] += ((bm->Effort_hdistrib[ij][nf][today_effort] / 24.0 ) - bm->alloced_effort[ij]);
+                            for (k = 0; k < bm->boxes[ij].nz; k++) {
+                                bm->ShotData[this_shot][sp][wdepth_id] += (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg) - bm->alloced_catch[sp][ij][k];
+                                bm->ShotData[this_shot][sp][tcatch_id] += (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg) - bm->alloced_catch[sp][ij][k];
+                                bm->ShotData[this_shot][sp][tdiscard_id] += (bm->Discards[ij][sp][nf] * bm->X_CN * mg_2_kg) - bm->alloced_discard[sp][ij];
+                            }
+                        }
+                        bm->ShotData[this_shot][sp][wdepth_id] /= (bm->ShotData[this_shot][sp][tcatch_id] + small_num);
+                    }
+                }
+                
+                /* Find amount allocated overall for repoprting purposes */
+                for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                    tot_alloced[sp] = 0.0;
+                    totC = 0.0;
+                    for (ij=0; ij < bm->nbox; ij++) {
+                        for (k = 0; k < bm->boxes[ij].nz; k++) {
+                            totC += (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg);
+                            tot_alloced[sp] += bm->alloced_catch[sp][ij][k];
+                        }
+                    }
+                    if ( totC > 0.0 )
+                        tot_alloced[sp] /= totC;
+                    else
+                        tot_alloced[sp] = 1.0;  // As nocatch to allocate so all allocated
+                }
+                
+                /* Report the results */
+                Write_CPUEreport(bm, nf, llogfp, tot_alloced);
+                
+            } else {
+                quit("Asked for CPUE per shot to be generated for %s but this is only possible for fisheries with effortmodel setting >%d. Reset effortfleet or add code\n", FisheryArray[nf].name, rec_econ_model);
+            }
+        }
+    }
+
+    return;
+ 
+}
+
+/*
+ * \brief Allocating geenrated catch to actual depths in selected box 
+ */
+void allocate_catch(MSEBoxModel *bm, int sp, int nf, int ij, int k, double *catch_unalloced, double *weighted_depth, double this_catch, FILE *llogfp) {
+    
+    double prop_used, new_sum;
+    double catch_left = (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg) - bm->alloced_catch[sp][ij][k];
+    
+    if (catch_left > 0.0) {
+        bm->alloced_catch[sp][ij][k] += catch_left;
+        *catch_unalloced -= catch_left;
+        *weighted_depth += bm->boxes[ij].dz[k] * catch_left;
+        prop_used = catch_left / (this_catch + small_num);
+        bm->prop_depth[k] -= prop_used;
+        if (bm->prop_depth[k] < 0.0)
+            bm->prop_depth[k] = 0.0;
+        new_sum = 1.0 - prop_used;
+        if (new_sum > 0.0) {
+            for (ij = 0; ij < bm->nbox; ij++) {
+                bm->prop_effort[ij] /= (new_sum + small_num);
+            }
+        } else {
+            *catch_unalloced = 0.0;
+        }
+    }
+    
+    return;
+}

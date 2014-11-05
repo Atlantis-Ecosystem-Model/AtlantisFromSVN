@@ -1928,8 +1928,8 @@ int SS3_Test_Init(MSEBoxModel *bm) {
 							0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0,
 							1, 0, 0, 1 }, nYears * sizeof(int));
 
-	bm->RBCestimation.RBCspeciesArray[groupIndex].Mortality[0] = 0.22;
-	bm->RBCestimation.RBCspeciesArray[groupIndex].Mortality[1] = 0.22;
+	bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort[0][0] = 0.22;
+	bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort[0][1] = 0.22;
 
 	bm->RBCestimation.RBCspeciesArray[groupIndex].Start_SelInflect[0] = -31.8673;
 	bm->RBCestimation.RBCspeciesArray[groupIndex].Start_SelInflect[1] = 32.4;

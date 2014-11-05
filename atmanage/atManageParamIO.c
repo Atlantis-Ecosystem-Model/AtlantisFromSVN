@@ -524,7 +524,8 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 
 	/* Set flagfinfish and check it matches the flagfish settings read in from the harvest input file. */
 	bm->flagfinfish = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagfinfish"));
-
+    bm->flagStoreShotCPUE = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagStoreShotCPUE"));
+    
 	do_fish_prm = 0;
 	bm->flag_fisheries_on = 0;
 
@@ -567,6 +568,39 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 	Util_XML_Read_Fishery_Param(bm, fileName, attributeGroupNode, flagmpa_id);
 
 	bm->useRBCTiers = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "useRBCTiers"));
+    bm->do_assessing = 1;
+    
+    /* Load shot level CPUE params if necessary */
+    if(bm->flagStoreShotCPUE) {
+        bm->flagfullCPUEreport = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagfullCPUEreport"));
+
+        bm->PerShotCDFtype = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, integer_check, "PerShotCDFtype"));
+        bm->CPUEshotfdis = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, integer_check, "CPUEshotfdis"));
+        bm->CPUEshotavgdis = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "CPUEshotfdis");
+        bm->CPUEshotvartdis = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "CPUEshotvartdis");
+    
+        bm->CPUEshotfeff = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, integer_check, "CPUEshotfeff"));
+        bm->CPUEshotavgeff = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "CPUEshotavgeff");
+        bm->CPUEshotvareff = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "CPUEshotvareff");
+    
+        bm->gun_flexthresh = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "gun_flexthresh");
+        bm->K_min_shotlength = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "K_min_shotlength");
+    
+        bm->K_num_catchbin = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, integer_check, "K_num_catchbin"));
+        bm->size_catchbin = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "size_catchbin");
+        bm->min_effort_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "min_effort_coefft");
+        bm->min_effort_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, no_checking, "min_effort_const");
+    
+        Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, flagPerShotCPUE_id);
+        
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, cpue_cdf_poor_r_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, cpue_cdf_poor_p_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, cpue_cdf_top_r_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, cpue_cdf_top_p_id);
+
+        
+
+    }
 
 }
 
@@ -702,7 +736,8 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 		quit("Error: Unable to find parameter 'TAC_Parameters/Reference_Points/Fref' in input file %s\n",  fileName);
 	}
 
-	Util_XML_Read_Species_Param(bm, fileName, groupingNode, tier_id);
+	
+    Util_XML_Read_Species_Param(bm, fileName, groupingNode, tier_id);
 
 	Util_XML_Read_Fishery_Group_Param(bm, fileName, groupingNode, trip_lim_id);
 	Util_XML_Read_Fishery_Group_Param(bm, fileName, groupingNode, TAC_id);
@@ -1004,7 +1039,7 @@ int Read_Manage_Paramaters(MSEBoxModel *bm, char *filename) {
 	readManagementPerformanceIndicatorsXML(bm, filename, inputDoc->children);
 	readSpatialManagementXML(bm, filename, inputDoc->children);
 	readGearConflictXML(bm, filename, inputDoc->children);
-
+    
 	// Used to do tiered read-in here but moved to the assessment library
 
 	xmlFreeDoc(inputDoc);

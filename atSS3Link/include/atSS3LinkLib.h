@@ -18,5 +18,6 @@ void WriteHistory(MSEBoxModel *bm, int groupIndex);
 
 void FindWhichData(MSEBoxModel *bm, int groupIndex, int iyr);
 void GenData(MSEBoxModel *bm, int groupIndex, int yearIndex);
+void GetLengthWeightData(MSEBoxModel *bm, int groupIndex, int iyr);
 
 #endif /* ATSS3LINKLIB_H_ */

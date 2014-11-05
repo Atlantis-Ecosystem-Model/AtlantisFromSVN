@@ -104,7 +104,6 @@ void tsRead(char *folderName, char *name, TimeSeries *ts) {
 		quit("tsRead: Failed to allocate memory for Datafile.\n");
 	memset(df, 0, sizeof(Datafile));
 
-	printf("folderName = %sm name =%s\n", folderName, name);
 	dfRead(folderName, name, df);
 	if (df->records == NULL) {
 		index = dfIndex(df, "t");
@@ -234,7 +233,7 @@ double tsEvalR(TimeSeries *ts, int id, double t, int rwindid) {
 
 	if (ts == NULL)
 		quit("tsEval: NULL TimeSeries pointer\n");
-
+    
 	v = dfGetVariable(ts->df, id);
 	if (v == NULL)
 		quit("tsEval: No variable corresponding to id = %d in file %s\n", id, ts->name);

@@ -147,6 +147,10 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 		newnode = cur;
 	}
 
+	if(type != XML_TYPE_FLOATARRAY && type != XML_TYPE_INTEGERARRAY && type != XML_TYPE_BOOLEANARRAY && type != XML_TYPE_LOOKUPARRAY){
+		quit("Parse_File parameter %s type should be an array type not %d\n", tag, type);
+	}
+
 	/* Set some properties of the XML node */
 	Util_XML_Set_Node_Property(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
 	Util_XML_Set_Node_Property(newnode, "ArrayLength", lengthStr);
@@ -195,6 +199,10 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 				/* Check the value string is only numbers */
 				if(CheckIsDigits(buf) < 0)
 					quit("ERROR: Value for parameter %s in input file %s is not valid %s\n", tag, fileName, buf);
+
+
+				/* Check the length */
+				//Parse_Into_Array(fileName, tag, buf, length, no_checking);
 				fp(bm, fileName, newnode, varStr, buf);
 				found = TRUE;
 
@@ -416,7 +424,6 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		}
 
 		break;
-
 	case SP_PREDATOR:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
@@ -523,9 +530,11 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
-					if (FunctGroupArray[guild].groupType == SED_BACT || FunctGroupArray[guild].groupType == PL_BACT || FunctGroupArray[guild].groupType
+					if (FunctGroupArray[guild].isBacteria == TRUE ||
+							FunctGroupArray[guild].groupType
 							== MOB_EP_OTHER || FunctGroupArray[guild].groupType == LG_INF || FunctGroupArray[guild].groupType == SM_INF
-							|| FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType == SED_EP_FF) {
+							|| FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType == SED_EP_FF
+							|| FunctGroupArray[guild].groupType == ICE_BACT) {
 						if (guildCheck[guild] == FALSE)
 							Print_Species_Param_Error(bm, fileName, paramID, guild);
 					}
@@ -537,6 +546,17 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
 					if (FunctGroupArray[guild].groupType == SED_EP_FF) {
+						if (guildCheck[guild] == FALSE)
+							Print_Species_Param_Error(bm, fileName, paramID, guild);
+					}
+				}
+			}
+		break;
+	case SP_COVER_SED_EP_FF:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].isVertebrate == FALSE) {
+					if (FunctGroupArray[guild].groupType == SED_EP_FF || (FunctGroupArray[guild].isCover && FunctGroupArray[guild].speciesParams[flag_lim_id] == TRUE)) {
 						if (guildCheck[guild] == FALSE)
 							Print_Species_Param_Error(bm, fileName, paramID, guild);
 					}
@@ -629,7 +649,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 	case SP_PREDATOR_OR_BACT:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-					if (FunctGroupArray[guild].isPredator == TRUE || FunctGroupArray[guild].groupType == SED_BACT || FunctGroupArray[guild].groupType == PL_BACT)
+					if (FunctGroupArray[guild].isPredator == TRUE || FunctGroupArray[guild].isBacteria == TRUE )
 						if (guildCheck[guild] == FALSE)
 							Print_Species_Param_Error(bm, fileName, paramID, guild);
 				}
@@ -649,6 +669,17 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 					Print_Species_Param_Error(bm, fileName, paramID, guild);
 		}
 		break;
+    case SP_RUGOSITY:
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            if ((FunctGroupArray[guild].groupType == CORAL)
+                || (FunctGroupArray[guild].groupType == SED_EP_FF)
+                || (FunctGroupArray[guild].groupType == PHYTOBEN)
+                || (FunctGroupArray[guild].groupType == SEAGRASS)
+                || (FunctGroupArray[guild].groupType == TURF))
+                    if (guildCheck[guild] == FALSE)
+                        Print_Species_Param_Error(bm, fileName, paramID, guild);
+            }
+        break;
 	default:
 		quit("Check_Species_Param. Does not handle the speciesParamStructArray[index].paramType value %d\n", speciesParamStructArray[index].paramType);
 		break;
@@ -657,7 +688,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 }
 
 void Print_Species_Cohort_Param_Error(MSEBoxModel *bm, char *fileName, int paramIndex, int guild, int cohort) {
-	fprintf(stderr, "ERROR: Failed to find species parameter %s in file %s for group %s, cohort %s", cohortParamStrings[paramIndex], fileName,
+	fprintf(stderr, "\n\nERROR: Failed to find species parameter %s in file %s for group %s, cohort %s", cohortParamStrings[paramIndex], fileName,
 			FunctGroupArray[guild].groupCode, cohortStrings[cohort]);
 	fflush(stderr);
 	fflush(stdout);
@@ -894,10 +925,10 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case KL_id:
 				case KU_id:
 				case KUP_id:
-				case KUP_coefft_id:
+				case Kmax_coefft_id:
 				case KLP_id:
-				case KLP_coefft_id:
 				case KDEP_id:
+				case ICE_KDEP_id:
 				case KWSR_id:
 				case KWRR_id:
 				case recover_mult_id:
@@ -945,6 +976,10 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case age_structured_prey_id:
 				case flagfish_id:
 				case access_thru_wc_id:
+                case cpue_cdf_poor_r_id:
+                case cpue_cdf_poor_p_id:
+                case cpue_cdf_top_r_id:
+                case cpue_cdf_top_p_id:
 				case tier_id:
 				case regionalSP_id:
 				case basketSP_id:
@@ -959,7 +994,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	            case KNepi_id:
 	            case KsubEpi_id:
 	            case Ktrans_id:
-	            case temp_coefftA_id:
+	           	case temp_coefftA_id:
 	            case salt_correction_id:
 	            case flagfecundsensitive_id:
 	            case flagpHsensitive_id:
@@ -977,6 +1012,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	            case P_max_uptake_id:
 	            case P_uptake_scale_id:
 	            case P_concp_id:
+	            case P_min_internal_id:
+	            case P_max_internal_id:
 	            case C_max_uptake_id:
 				case C_uptake_scale_id:
 				case C_concp_id:
@@ -999,12 +1036,12 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	            case inheritance_id:
 	            case trait_variance_id:
 	            case min_trait_variance_id:
+	            case Beta_D_id:
+	            case PBmax_D_id:
 					speciesStr = varStr + strlen(paramStrings[paramID]);
 					break;
 
 	            case thresh_id:
-	            	if(strcmp(varStr, "BBthresh") == 0)
-	            		continue;
 				case low_id:
 				case max_id:
 				case sat_id:
@@ -1025,13 +1062,11 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 					strcpy(strPtr, varStr);
 					speciesStr = strPtr + strlen("L_KI_");
 					(*strstr(speciesStr, "_")) = '\0';
-					printf("speciesStr = %s\n", speciesStr);
 					break;
 
 					/* Note the different order of the sprintf - this is intentional. These
 					 * parameters have the format "FPS_habdepend"
 					 */
-				case habitat_dependent_id:
 				case ddepend_move_id:
 				case Recruit_Time_id:
 				case spawn_period_id:
@@ -1075,7 +1110,6 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case max_spawn_temp_id:
 				case min_spawn_salt_id:
 				case max_spawn_salt_id:
-				case AgeClassSize_id:
 				case bleach_periodA_id:
 				case bleach_periodB_id:
 				case mBleach_id:
@@ -1096,6 +1130,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case FeedLightThresh_id:
 				case PropLightFeed_id:
 				case rug_erode_id:
+                case rug_factor_id:
 				case coral_overgrow_id:
 				case coral_compete_id:
 				case coral_max_accel_trans_id:
@@ -1106,7 +1141,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case CrecruitC_id:
 				case rec_HabDepend_id:
 				case RugCover_scalar_id:
-				case aquacult_feed_id:
+                case aquacult_feed_id:
+                case aquacult_fry_id:
 				case aquacult_age_harvest_id:
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
@@ -1140,7 +1176,23 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				//printf("speciesStr = %s\n", speciesStr);
 				/* Get the groupCode */
 				guild = Util_Get_FG_Index(bm, speciesStr);
-				//printf("guild = %d\n", guild);
+
+				if(paramID == flux_thresh_id){
+					if(guild == -1){
+						quit("Create_Species_ParamXML: Param %s, the species string has not been recognised. Check and try again\n", buf);
+					}
+					if(FunctGroupArray[guild].groupType != SED_BACT)
+						continue;
+				}
+
+				if(paramID == thresh_id){
+					if(guild == -1){
+						quit("Create_Species_ParamXML: Param %s, the species string has not been recognised. Check and try again\n", buf);
+					}
+					if(FunctGroupArray[guild].groupType == SED_BACT)
+						continue;
+				}
+
 				if (guild != -1) {
 
 					guildCheck[guild] = TRUE;
@@ -1595,7 +1647,9 @@ xmlNodePtr Create_Harvest_Fishery_Group_ParamXML(MSEBoxModel *bm, FILE *inputFP,
 				case prop_spawn_close_id:
 				case TAC_id:
 				case FC_case_id:
-				case avail_id:
+                case avail_id:
+                case assess_nf_id:
+                case flagPerShotCPUE_id:
 					strcpy(strPtr, varStr);
 					speciesStr = strPtr + strlen(bm->SP_FISHERYprmsName[paramID]);
 					break;
@@ -1982,6 +2036,14 @@ int Check_RBC_Species_Param(MSEBoxModel *bm, char *fileName, int index, int para
 			}
 		}
 		break;
+        case SP_IMPACTED:
+            for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+                if (FunctGroupArray[guild].isImpacted == TRUE) {
+                    if (guildCheck[guild] == FALSE)
+                        Print_RBC_Species_Param_Error(bm, fileName, paramID, guild);
+                }
+            }
+            break;
 	default:
 		quit("Check_RBC_Species_Param - paramType %d not found\n", RBCSpeciesParamStructArray[index].paramType);
 		break;
@@ -2016,9 +2078,15 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 	regex_t regBuffer;
 	int *guildCheck = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, FALSE);
 
+    
+    //printf("Doing %s\n", comment);
+    
 	/* Get the index of this paramID in the speciesParamStructArray structure - done this way so the
 	 * values in speciesParamStructArray don't have to be in any particular order
 	 */
+    
+    
+    
 	index = Util_XML_Get_Param_Index(RBCSpeciesParamStructArray, num_rbc_species_params_id, paramID);
 
 	at_compileRegExpression(&regBuffer, RBCSpeciesParamStructArray[index].regEx);
@@ -2053,7 +2121,7 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
 
-				printf("varStr = %s\n",varStr);
+				//printf("varStr = %s\n",varStr);
 				/* Get the speciesName. */
 				switch (paramID) {
 				case DiscType_id:
@@ -2090,7 +2158,12 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case PostRule_id:
 				case CPUEmult_id:
 				case MaxChange_id:
-				case MG_offset_id:
+                case MG_offset_id:
+                case BallParkF_id:
+                case BallParkYr_id:
+                case NumChangeLambda_id:
+                case num_enviro_obs_id:
+                case num_growth_morphs_id:
 				case Regime_shift_assess_id:
 				case RecDevBack_id:
 				case Hsteep_id:
@@ -2114,6 +2187,8 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case RecDevMaxYr_id:
 				case RecDevFlag_id:
 				case AutoCorRecDev_id:
+                case AssessStart_id:
+                case NumRegions_id:
 					speciesStr = varStr + strlen(RBCParamStrings[paramID]);
 					break;
 				default:
@@ -2121,7 +2196,7 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 					break;
 				}
 
-				printf("speciesStr = %s\n", speciesStr);
+				//printf("speciesStr = %s\n", speciesStr);
 				/* Get the groupCode */
 				guild = Util_Get_FG_Index(bm, speciesStr);
 				if (guild != -1) {

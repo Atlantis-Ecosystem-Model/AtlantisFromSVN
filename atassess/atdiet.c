@@ -247,7 +247,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 		if (FunctGroupArray[pred].isVertebrate == TRUE) {
 			for (chrt = 0; chrt < FunctGroupArray[pred].numCohorts * FunctGroupArray[pred].numGeneTypes; chrt++) {
 				/* Note: Working with operating model-type age classes so use agemat */
-				predStage = Get_Cohort_Stage(bm, pred, chrt);
+				predStage = FunctGroupArray[pred].cohort_stage[chrt];
 				contribvert[pred][predStage] += biolVERTinfo[bstocknums_id][pred][chrt][b];
 			}
 		}
@@ -284,7 +284,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 //				double preyBiomass = (biolVERTinfo[bstruct_id][prey][chrt][b] + biolVERTinfo[bres_id][prey][chrt][b])
 //										* biolVERTinfo[bstocknums_id][prey][chrt][b];
 				/* Note: Working with operating model-type age classes so use agemat */
-				preyStage = Get_Cohort_Stage(bm, prey, chrt);
+				preyStage = FunctGroupArray[prey].cohort_stage[chrt];
 
 				/* Now look at the various predators */
 				for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
@@ -318,7 +318,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 
 							for (predChrt = 0; predChrt < FunctGroupArray[pred].numCohorts * FunctGroupArray[pred].numGeneTypes; predChrt++) {
 								/* Note: Working with operating model-type age classes so use agemat */
-								predStage = Get_Cohort_Stage(bm, pred, predChrt);
+								predStage = FunctGroupArray[pred].cohort_stage[predChrt];
 								contrib = biolVERTinfo[bstocknums_id][pred][predChrt][b] / (contribvert[pred][predStage] + TINY);
 
 								/* Determine biomass (m-2) of available food */

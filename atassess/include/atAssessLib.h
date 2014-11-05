@@ -7,10 +7,12 @@
  *
  **/
 
-/* Error types  - might be used by other models*/
+/* Error types  - might be used by other models */
 #define uniform_err 0
 #define normal_err 1
 #define lognorm_err 2
+#define negbiom_type 3   // currently only used for a cdf
+
 
 /* Assessment output */
 #define est_med_recruit_id 0
@@ -80,12 +82,10 @@
 void Assess_Init(MSEBoxModel *bm, FILE *llogfp);
 void Assess_Free(MSEBoxModel *bm);
 
-int Tier_Assessment_Setup(MSEBoxModel *bm) ;
 int Tier_Assessment_Free(MSEBoxModel *bm);
 
 /* Sampling error routines */
 //double Assess_errfun (double xlim);
-double Assess_Add_Error(int er_case, double true_val, double a, double v);
 double Assess_Get_Physical_Sampled_Value(MSEBoxModel *bm, int sample, int zone);
 double Assess_Get_Physical_Sampled_SD(MSEBoxModel *bm, int sample, int zone);
 double Assess_Get_Process_Sampled_Value(MSEBoxModel *bm, int sample, int b);
@@ -93,7 +93,7 @@ double Assess_Get_Biomass_Sampled_Value(MSEBoxModel *bm, int sample, int b);
 
 /* Assessment model routines */
 void Assess_Resources(MSEBoxModel *bm, FILE *llogfp);
-void Assess_Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp);
+void Assess_Pseudo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp);
 
 /** Annual routines */
 void Assess_Annual_Schedule(MSEBoxModel *bm, FILE *llogfp);

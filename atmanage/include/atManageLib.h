@@ -26,13 +26,11 @@ int Manage_Get_Max_Species_Fishery_Param ( MSEBoxModel *bm, int paramIndex );
 void Manage_Init(MSEBoxModel *bm, FILE *llogfp);
 void Manage_Free(MSEBoxModel *bm);
 
-
 int Manage_Get_Max_Fishery_Param(MSEBoxModel *bm, int paramIndex);
 int Manage_Get_Max_Species_Fishery_Param(MSEBoxModel *bm, int paramIndex);
 
 /* Effort calculations */
 void	Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp);
-
 
 /* Performance measures */
 void Manage_Set_Manage_Index(MSEBoxModel *bm, int nf, int index, double value);
@@ -44,3 +42,8 @@ void Manage_Output_Indices(MSEBoxModel *bm);
 extern double ***p_fishi, **k_cover, ***Effort_vdistrib, ****p_fish_origi,
 	**FC_hdistrib, **MPAendangered, **SEASONAL, **effort_scale,
 	*oldFishEndDay, *scale_effort, *prev_mult, **FC_case, *DistPeak, *FrefAi, *LeverUsei;
+
+/* Per shot CPUE generation initialisation */
+void GenerateCPUEDistribution(MSEBoxModel *bm, FILE *llogfp);
+void CreateCPUEGenArrays(MSEBoxModel *bm, FILE *llogfp);
+

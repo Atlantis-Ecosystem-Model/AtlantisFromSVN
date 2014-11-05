@@ -46,6 +46,7 @@ typedef enum {
     PWN,
     PL_BACT,
     SED_BACT,
+    ICE_BACT,
     SM_INF,
     LG_INF,
     SED_EP_FF,
@@ -58,6 +59,9 @@ typedef enum {
     CARRION,
     MICROPHTYBENTHOS,
     DINOFLAG,
+    ICE_DIATOMS, //(diatoms)
+    ICE_MIXOTROPHS, //(dinoflagellates)
+    ICE_ZOOBIOTA, 	//(small zooplankton)
     SEAGRASS,
     TURF,
     NUM_GROUP_TYPES
@@ -80,6 +84,7 @@ typedef struct {
     int numStages;						/**< The number of gross life history stages */
     int numSpawns;						/**< The number of spawnings per year */
     int ageClassSize;					/**< The number of annual age classes per age cohort */
+    int numStocks;                      /**< The number of biological stocks represented in the model in stock_struct arrays */
 
     int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
     int isMobile;						/**< TRUE if the group can move out of current layer (either horizontally or vertically) using movement and migration code */
@@ -107,6 +112,7 @@ typedef struct {
     int isSiliconDependant;             /**< If True then silicon is traced for this group */
     int isOverWinter;					/**< True if the group overwinters or encysts */
     int isCultured;						/**< True if the group is an aquaculture species */
+    int isHabDepend;                    /**< True if habitat dependent */
 
     double secondNutrient;
     int    secondNutrientTracerIndex;
@@ -117,7 +123,7 @@ typedef struct {
     double Tcorr;	/** Temperature correction value for this functional group */
     double Scorr;	/** Salinity correction value for this functional group */
     double pHcorr;	/** pH correction value for this functional group */
-    int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
+	int *habitatCoeffs; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
 
     int* allgone;  /* Flag to indicate whether no remaining numbers for this cohort for the group - for use in aging steps */
 
@@ -134,6 +140,7 @@ typedef struct {
     double *mum_T15;
     double *mum_T15_per_day;
     double *age_mat;   	// Activate this to allow for multiple stages not just juv, adult
+    int *cohort_stage;
 
     /* Additional properties */
     double uptakeDL;
@@ -202,14 +209,23 @@ typedef struct {
     int SpawnSizeTracer;
 
     /* Additional tracers - only allocated if bm->track_atomic_ratio is TRUE.*/
-    int **addRatioTracers;
-    double **addRatioFluxes;
-    /** Array used to keep track of P:N:C ratios of prey eaten */
-    double **weightedRatio;
-    double ***weightedRatioGlobal;
-    double **totalSum;
-    double ***totalSumGlobal;
+    int **addRatioTracers;		/** The index of the additinal ratio tracers. One tracer per cohort per additional element we are tracking */
+    double **addRatioFluxes;	/** The tracer flux. Allocated one tracer per cohort per additional element we are tracking */
+    long double ***ratioLost;			/** The amount of each element lost due to predation and other losses su. One value per cohort, element and habitat.*/
+    long double **ratioGainedPred;			/** The amount of each element gained due to predation. One value per cohort, element and habitat.*/
 
+    long double ****ratioLostGlobal;
+   // long double ****ratioGainedPredGlobal;
+
+
+    long double ***ratioLostPred;		/* Amount lost due to being eaten - stored separately to help debugging */
+    long double ****ratioLostPredGlobal; /* Amount lost due to being eaten - stored separately to help debugging */
+
+    long double ***ratioGained;		/* Amount gained not due to predation */
+    long double ****ratioGainedGlobal; /* Amount gained not due to predation */
+
+
+    double **addRatioLost;			/** The amount of each element lost. Only used for primary producers. */
 
     /** Used in the assessment module - moved here to save memory so we don't allocate huge arrays for groups where
      * there is no fishing.
@@ -229,6 +245,8 @@ typedef struct {
     double ***AGEnewden;
     double ***agingVERT;
     double ****boxPopRatio;
+
+    double iceBact_Scale;
 
 
 #ifdef LINK_ENABLED
@@ -294,7 +312,7 @@ typedef struct{
 	int **Spawn_Now;
 
 	/* Flags to trigger immediate action */
-	int readytospawn;
+	int *readytospawn;
 	int recruiting_now;
 	int next_spawn;
 	int next_age;
@@ -396,6 +414,6 @@ typedef struct {
 CoralStruct *CORALREEF;
 
 /* Prototype for geting age of maturity */
-int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort);
+//int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort);
 
 #endif /* ATFUNCTGROUP_H_ */

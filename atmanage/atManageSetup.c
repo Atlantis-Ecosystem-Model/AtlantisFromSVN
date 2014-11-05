@@ -266,7 +266,8 @@
 #include "atManage.h"
 #include "atManagePrivate.h"
 #include <convertXML.h>
-#include "atHarvestLib.h"
+#include "atAssessLib.h"
+#include "atHarvestLib.h"  // so can access error and cdf distribution types
 #include "atSS3LinkLib.h"
 
 static int Init_Manage_Flags(MSEBoxModel *bm, FILE *llogfp);
@@ -742,12 +743,19 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 				if (flagF) {
 					has_F = 1;
 				}
+                
+                fprintf(llogfp, "%s fleet %s has effortlevel %e\n", FunctGroupArray[sp].groupCode, FisheryArray[fishery_id].name, bm->FISHERYprms[fishery_id][EffortLevel_id]);
+
 
 				if (bm->FISHERYprms[fishery_id][EffortLevel_id] == 0) {
 					no_mEff = 1;
 					for (ij = 0; ij < 4; ij++) {
 						if (mEff[fishery_id][ij] > 0)
 							no_mEff = 0;
+                        
+                        
+                        fprintf(llogfp, "%s fleet %s qrt %d has meff %e\n", FunctGroupArray[sp].groupCode, FisheryArray[fishery_id].name,  ij, mEff[fishery_id][ij]);
+
 					}
 
 					if (no_mEff < 1)
@@ -759,9 +767,19 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 			if ((has_F) && (!has_effort)) {
 				FunctGroupArray[sp].speciesParams[flagFonly_id] = 1;
 			}
+            
+            fprintf(llogfp, "%s has flagFonly %d\n", FunctGroupArray[sp].groupCode, (int)(FunctGroupArray[sp].speciesParams[flagFonly_id]));
 
 			FunctGroupArray[sp].speciesParams[FrefA_id] = FrefAi[sp];
+            
+    /* Also check to see if shot-by-shot CPUE is needed */
+			for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
+                if (bm->SP_FISHERYprms[sp][fishery_id][q_id] && bm->SP_FISHERYprms[sp][fishery_id][flagPerShotCPUE_id]) {
+                    bm->FISHERYprms[fishery_id][flagneed_shots_id] = 1;
+                }
+            }
 		}
+
 	}
 
 	/* Check to see which (if any) stock based management routines are in play */
@@ -844,6 +862,14 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	free1d(whichrefi);
 	free1d(FrefAi);
 	free1d(LeverUsei);
+    
+    /* Generate CPUE data negative biominal distributions - moved to economics library as need subfleet array which not created here yet
+    if(bm->flagStoreShotCPUE){
+        CreateCPUEGenArrays(bm, llogfp);
+        GenerateCPUEDistribution(bm, llogfp);
+    }
+    */
+
 	return;
 }
 
@@ -948,7 +974,7 @@ void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp) {
 				}
 				/* Convert catch_allowed from tonnes to mg */
 				if (bm->SP_FISHERYprms[sp][i][catch_allowed] < no_quota) {
-					bm->SP_FISHERYprms[sp][i][catch_allowed] *= (t_2_mg / bm->X_CN);
+					bm->SP_FISHERYprms[sp][i][catch_allowed] *= (tonne_2_mg / bm->X_CN);
 					/* Identify fisheries participating in quotas (catch allowed set to TAC so use catch allowed here) */
 					bm->inQuota[i][sp] = 1;
 				}
@@ -982,7 +1008,6 @@ void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-
 }
 
 /**
@@ -1149,6 +1174,8 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	//printf("Creating management PostLoad arrays\n");
 
 	bm->TAC_over = Util_Alloc_Init_3D_Int(bm->K_num_basket, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
+    
+    Open_Tiered_Output_File(bm);
 }
 
 /* Memory rationalisation ************************************************************/
@@ -1263,6 +1290,11 @@ void Manage_Free(MSEBoxModel *bm) {
 
 		return;
 	}
+    
+    if (bm->useRBCTiers) {
+        Close_Tiered_Output_Files(bm);
+    }
+    
 
 	i_free1d(bm->reg_season);
 	free1d(bm->TotCumRecCatch);
@@ -1319,6 +1351,20 @@ void Manage_Free(MSEBoxModel *bm) {
 	}
 	if (LeverQueue)
 		free3d(LeverQueue);
+    
+    if(bm->flagStoreShotCPUE) {
+        free3d(cpue_cdf);
+        i_free1d(bm->box_done);
+        i_free1d(bm->shot_loc);
+        free1d(bm->alloced_effort);
+        free3d(bm->alloced_catch);
+        free2d(bm->alloced_discard);
+        free1d(bm->prop_depth);
+        free1d(bm->prop_effort);
+        free3d(bm->ShotData);
+        free1d(tot_alloced);
+
+    }
 
 	/** Free the fisheries time series memory */
 	Harvest_Free_Time_Series(bm->tsResid, bm->ntsResid);
@@ -1382,4 +1428,87 @@ void Calculate_Flag_Impose(MSEBoxModel *bm) {
 		}
 	}
 
+}
+
+/***************************************************************************************************************************************************************
+ *
+ * \brief Generate the cdf for the distriibutiosn to be used in creating the shot level CPUE data
+ */
+void GenerateCPUEDistribution(MSEBoxModel *bm, FILE *llogfp) {
+    
+    int i, sp, cdf_sp, nf;
+    int cdf_case = bm->PerShotCDFtype;
+    double step1, step2;
+    
+    // First generate the relevant arrays
+    cpue_cdf = Util_Alloc_Init_3D_Double(2, bm->K_num_catchbin, bm->K_num_tot_sp, 0.0);
+    
+    // Now populate the cdf
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        
+        cdf_sp = 0;
+        for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+            if(bm->SP_FISHERYprms[sp][nf][flagPerShotCPUE_id]) {
+                cdf_sp = 1;
+                break;
+            }
+        }
+        
+        if (cdf_sp) {
+            for (i=0; i < bm->K_num_catchbin; i++) {
+                switch (cdf_case) {
+                    case negbiom_type:
+                        step1 = negbinomial_cdf_values(i, FunctGroupArray[sp].speciesParams[cpue_cdf_poor_r_id], FunctGroupArray[sp].speciesParams[cpue_cdf_poor_p_id]);
+                        step2 = negbinomial_cdf_values(i, FunctGroupArray[sp].speciesParams[cpue_cdf_top_r_id], FunctGroupArray[sp].speciesParams[cpue_cdf_poor_p_id]);
+                        break;
+                    default: quit("Other distributions are possible - refer to cdflib and instantiate\n");
+                        break;
+                }
+        
+                cpue_cdf[sp][i][0] = step1;        // Case for "poor" skippers
+                cpue_cdf[sp][i][1] = step2;        // Case for "effective" skippers
+        
+            }
+        }
+        
+    }
+    
+    
+    return;
+}
+
+/***************************************************************************************************************************************************************
+ *
+ * \brief Generate the cdf for the distriibutiosn to be used in creating the shot level CPUE data
+ */
+void CreateCPUEGenArrays(MSEBoxModel *bm, FILE *llogfp) {
+    int nf, ns, boat_count;
+    int num_shots_per_day = (int)(ceil(24 / bm->K_min_shotlength));
+    int max_poss_shots;
+
+    bm->K_max_num_boats = 0;
+    for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+        boat_count = 0;
+        if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
+            for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+                boat_count += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+            }
+            if (boat_count > bm->K_max_num_boats )
+                bm->K_max_num_boats = boat_count;
+        }
+    }
+    
+    max_poss_shots = bm->K_max_num_subfleet * bm->K_max_num_boats * num_shots_per_day + bm->nbox + 1;
+
+    bm->box_done = Util_Alloc_Init_1D_Int(bm->nbox, 0);
+    bm->shot_loc = Util_Alloc_Init_1D_Int(max_poss_shots, 0);
+    bm->alloced_effort = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+    bm->alloced_catch = Util_Alloc_Init_3D_Double(bm->wcnz, bm->nbox, bm->K_num_tot_sp, 0.0);
+    bm->alloced_discard = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_tot_sp, 0.0);
+    bm->prop_depth = Util_Alloc_Init_1D_Double(bm->wcnz, 0.0);
+    bm->prop_effort = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+    bm->ShotData = Util_Alloc_Init_3D_Double(K_num_shot_data_entries, bm->K_num_tot_sp, max_poss_shots, 0.0);
+    tot_alloced = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+
+    return;
 }

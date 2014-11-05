@@ -80,7 +80,7 @@ void tempsalt_init(MSEBoxModel *bm) {
 
 	/* Open the file containing the list of hydro input files */
 	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
-		quit("tempsalt_init: Can't open %s\n", bm->forceIfname);
+		quit("tempsalt_init: Can't open %s%s\n", bm->inputFolder, bm->forceIfname);
 
 	/* Set error routine to quit if parameters not found */
 	set_keyprm_errfn(quit);
@@ -187,6 +187,9 @@ void tempsalt_init(MSEBoxModel *bm) {
 	if (bm->use_tempfiles) {
 		get_property(bm, &(bm->tempinput));
 	}
+	if (bm->use_saltfiles) {
+		get_property(bm, &(bm->saltinput));
+	}
 
 	if (bm->use_forceTracers) {
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
@@ -197,6 +200,11 @@ void tempsalt_init(MSEBoxModel *bm) {
 	}
 }
 
+/**
+ *	Read in information about the forcing tracer files.
+ *
+ *
+ */
 void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 
 	int i;
@@ -412,7 +420,7 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	char bmu[BMSLEN];
 	long bytes = 0;
 	doubleINPUT value;
-	//int status;
+	int status;
 
 	/* Set netCDF library error handling */
 	ncopts = NC_VERBOSE;
@@ -503,34 +511,49 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	propInput->nextrec = 0;
 
 	/* Get the missing value */
-	ncopts = NC_VERBOSE;
-//	status = ncattinq(propInput->fid, propInput->prop_vid, "missing_value", &daty, &len);
-//	if (nctypelen(daty) != sizeof(doubleINPUT))
-//		quit("open_phyprop: %s missing_value attribute wrong type\n", propInput->variableName);
-//
-//	if (status >= 0){
-//		/* go ahead and grab the value */
-//		status = ncattget(propInput->fid, propInput->prop_vid, "missing_value",&propInput->missing_value);
-//	}
-//
-//	status = ncattinq(propInput->fid, propInput->prop_vid, "valid_max", &daty, &len);
-//	if (nctypelen(daty) != sizeof(doubleINPUT))
-//		quit("open_phyprop: %s valid_max attribute wrong type\n", propInput->variableName);
-//
-//	if (status >= 0){
-//		/* go ahead and grab the value */
-//		status = ncattget(propInput->fid, propInput->prop_vid, "valid_max", &propInput->max_value);
-//	}
-//
-//
-//	status = ncattinq(propInput->fid, propInput->prop_vid, "valid_min", &daty, &len);
-//	if (nctypelen(daty) != sizeof(doubleINPUT))
-//		quit("open_phyprop: %s valid_min attribute wrong type\n", propInput->variableName);
-//
-//	if (status >= 0){
-//		/* go ahead and grab the value */
-//		status = ncattget(propInput->fid, propInput->prop_vid, "valid_min", &propInput->min_value);
-//	}
+
+	if(strcmp(propInput->variableName, "temperature") != 0 && strcmp(propInput->variableName, "salinity") != 0){
+		status = ncattinq(propInput->fid, propInput->prop_vid, "missing_value", &daty, &len);
+		if (nctypelen(daty) != sizeof(doubleINPUT))
+			quit("open_phyprop: %s missing_value attribute wrong type\n", propInput->variableName);
+		if (status >= 0){
+			/* go ahead and grab the value */
+			status = ncattget(propInput->fid, propInput->prop_vid, "missing_value",&propInput->missing_value);
+		}
+
+		status = ncattinq(propInput->fid, propInput->prop_vid, "valid_max", &daty, &len);
+		if (nctypelen(daty) != sizeof(doubleINPUT))
+			quit("open_phyprop: %s valid_max attribute wrong type\n", propInput->variableName);
+
+		if (status >= 0){
+			/* go ahead and grab the value */
+			status = ncattget(propInput->fid, propInput->prop_vid, "valid_max", &propInput->max_value);
+		}
+
+
+		status = ncattinq(propInput->fid, propInput->prop_vid, "valid_min", &daty, &len);
+		if (nctypelen(daty) != sizeof(doubleINPUT))
+			quit("open_phyprop: %s valid_min attribute wrong type\n", propInput->variableName);
+
+		if (status >= 0){
+			/* go ahead and grab the value */
+			status = ncattget(propInput->fid, propInput->prop_vid, "valid_min", &propInput->min_value);
+		}
+
+		/* Grab the units of the tracer and check that its the same as the units of the tracer in the model */
+
+		memset(propInput->tracer_units, 0, BMSLEN);
+		ncattget(propInput->fid, propInput->prop_vid, "units", propInput->tracer_units);
+
+
+		printf("propInput->tracer_units = %s\n",propInput->tracer_units);
+		if(strcmp(propInput->tracer_units, bm->tinfo[propInput->tracerID].units) != 0){
+			quit("open_phyprop: Incompatible units in tracer forcing file %s for tracer %s. Units for tracer are '%s' and units in forcing file are '%s'.",
+					propInput->fname[propInput->curFile], propInput->variableName,
+					bm->tinfo[propInput->tracerID].units, propInput->variableName);
+		}
+	}
+
 
 	/* Reset netCDF error handling */
 	ncopts = NC_VERBOSE | NC_FATAL;

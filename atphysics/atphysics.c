@@ -73,7 +73,8 @@ void check_neg(MSEBoxModel *bm, double ***val, char *msg);
 void decayBM(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
 void Eddy_Strength_Update(MSEBoxModel *bm);
 void gasExchange(MSEBoxModel *bm, double ***newwctr);
-void hdiffBMwc(MSEBoxModel *bm, double ***newwctr);
+void hdiffBMwc(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
+void filler_hdiffBMwc(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
 void resuspendBM(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp);
 void Saturation_Check(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
 void settleBMwc(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp);
@@ -85,6 +86,8 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputDat
 void vdiffBMwc(MSEBoxModel *bm, double ***newwctr);
 void vertical_mixing(MSEBoxModel *bm, double ***newwctr);
 
+void Get_Ice(MSEBoxModel *bm, FILE *llogfp);
+
 /* Pointers to functions for various processes */
 extern double (*decay)(double c, double k, double dt);
 
@@ -92,17 +95,6 @@ void freePhysics(MSEBoxModel *bm) {
 	printf("Freeing physics specific arrays\n");
 
 	freeSourceSink(bm);
-	//free(bm->psschange);
-
-	//	if(bm->npss > 0){
-	//		free3d(bm->pss_mult);
-	//		i_free3d(bm->pss_period);
-	//		i_free3d(bm->pss_start);
-	//
-	////		free1d(bm->nut_mult2);
-	////		i_free1d(bm->pss_period2);
-	////		i_free1d(bm->pss_start2);
-	//	}
 
 	free2d(bm->eddy_seasonal);
 
@@ -114,6 +106,10 @@ void freePhysics(MSEBoxModel *bm) {
 	free1d(bm->hc);
 	free1d(bm->hx);
 	free1d(bm->hk);
+    i_free1d(bm->hdone);
+
+
+	free_diffusion1d();
 
 	freePhysicsStruct(bm);
 
@@ -135,42 +131,45 @@ void Read_PSS_Change(MSEBoxModel *bm, FILE *pfp) {
 		/* Read the number of changes */
 		sprintf(str, "pss%d_numchanges", s);
 		readkeyprm_i(pfp, str, &bm->pss[s].numPssChanges);
-		//		fprintf(bm->logFile, "bm->pss[s].numPssChanges = %d\n", bm->pss[s].numPssChanges);
-		//		fprintf(bm->logFile, "bm->pss[s].ts.nv = %d\n", bm->pss[s].ts.nv);
 
-		/* Now allocate memory for each of these changes */
-		bm->pss[s].pssChange = Util_Alloc_Init_2D_Int(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
-		bm->pss[s].pssMult = Util_Alloc_Init_2D_Double(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0.0);
-		bm->pss[s].pssStart = Util_Alloc_Init_2D_Int(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
-		bm->pss[s].pssPeriod = Util_Alloc_Init_2D_Int(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
+		if(bm->pss[s].numPssChanges > 0){
+			//		fprintf(bm->logFile, "bm->pss[s].numPssChanges = %d\n", bm->pss[s].numPssChanges);
+			//		fprintf(bm->logFile, "bm->pss[s].ts.nv = %d\n", bm->pss[s].ts.nv);
 
-		for (i = 0; i < bm->pss[s].numPssChanges; i++) {
+			/* Now allocate memory for each of these changes */
+			bm->pss[s].pssChange = Util_Alloc_Init_2D_Int(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
+			bm->pss[s].pssMult = Util_Alloc_Init_2D_Double(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0.0);
+			bm->pss[s].pssStart = Util_Alloc_Init_2D_Int(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
+			bm->pss[s].pssPeriod = Util_Alloc_Init_2D_Int(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
 
-			/* Read the psschange list (pss - point source/sink) */
+			for (i = 0; i < bm->pss[s].numPssChanges; i++) {
 
-			sprintf(str, "pss%d_change%d", s, i);
-			readkeyprm_iarray_checked(pfp, integer_check, str, &bm->pss[s].pssChange[i], &counter, bm->pss[s].ts.nv - 1);
+				/* Read the psschange list (pss - point source/sink) */
 
-			/* Read the rest of the nutrient change parameters */
-			sprintf(str, "pss%d_mult%d", s, i);
-			readkeyprm_darray_checked(pfp, no_checking, str, &bm->pss[s].pssMult[i], &counter, bm->pss[s].ts.nv - 1);
+				sprintf(str, "pss%d_change%d", s, i);
+				readkeyprm_iarray_checked(pfp, integer_check, str, &bm->pss[s].pssChange[i], &counter, bm->pss[s].ts.nv - 1);
 
-			for (k = 0; k < bm->pss[s].ts.nv - 1; k++) {
-				//fprintf(bm->logFile, "bm->pss[s].pssMult[i][k] = %e\n", bm->pss[s].pssMult[i][k]);
+				/* Read the rest of the nutrient change parameters */
+				sprintf(str, "pss%d_mult%d", s, i);
+				readkeyprm_darray_checked(pfp, no_checking, str, &bm->pss[s].pssMult[i], &counter, bm->pss[s].ts.nv - 1);
 
-				if (bm->pss[s].pssChange[i][k] && bm->pss[s].pssMult[i][k] < 0)
-					quit("pss_mult values must be >0 for point sources that are being scaled.\n");
+				for (k = 0; k < bm->pss[s].ts.nv - 1; k++) {
+					//fprintf(bm->logFile, "bm->pss[s].pssMult[i][k] = %e\n", bm->pss[s].pssMult[i][k]);
+
+					if (bm->pss[s].pssChange[i][k] && bm->pss[s].pssMult[i][k] < 0)
+						quit("pss_mult values must be >0 for point sources that are being scaled.\n");
+				}
+
+				sprintf(str, "pss%d_period%d", s, i);
+				readkeyprm_iarray_checked(pfp, no_checking, str, &bm->pss[s].pssPeriod[i], &counter, bm->pss[s].ts.nv - 1);
+				for (k = 0; k < bm->pss[s].ts.nv - 1; k++) {
+					if (bm->pss[s].pssChange[i][k] && bm->pss[s].pssPeriod[i][k] <= 0)
+						quit("pss_period values must be >0 for point sources that are being scaled.\n");
+				}
+
+				sprintf(str, "pss%d_start%d", s, i);
+				readkeyprm_iarray_checked(pfp, no_checking, str, &bm->pss[s].pssStart[i], &counter, bm->pss[s].ts.nv - 1);
 			}
-
-			sprintf(str, "pss%d_period%d", s, i);
-			readkeyprm_iarray_checked(pfp, no_checking, str, &bm->pss[s].pssPeriod[i], &counter, bm->pss[s].ts.nv - 1);
-			for (k = 0; k < bm->pss[s].ts.nv - 1; k++) {
-				if (bm->pss[s].pssChange[i][k] && bm->pss[s].pssPeriod[i][k] <= 0)
-					quit("pss_period values must be >0 for point sources that are being scaled.\n");
-			}
-
-			sprintf(str, "pss%d_start%d", s, i);
-			readkeyprm_iarray_checked(pfp, no_checking, str, &bm->pss[s].pssStart[i], &counter, bm->pss[s].ts.nv - 1);
 		}
 	}
 }
@@ -210,18 +209,32 @@ void initPhysics(MSEBoxModel *bm) {
 		if (bm->boxes[b].nconn > bm->max_nconn)
 			bm->max_nconn = bm->boxes[b].nconn;
 	}
+    bm->max_nconn += 1;  // For the box you start from
 
 	bm->hc = alloc1d(bm->max_nconn);
 	bm->hx = alloc1d(bm->max_nconn);
 	bm->hk = alloc1d(bm->max_nconn);
+    bm->hdone = i_alloc1d(bm->nbox);
 
 	/* Open parameter file */
 	if ((pfp = Open_Input_File(bm->inputFolder,bm->physprmIfname, "r")) == NULL)
-		quit("initPhysics: can't open parameter file %s\n", bm->physprmIfname);
+		quit("initPhysics: can't open parameter file %s%s\n", bm->inputFolder, bm->physprmIfname);
 
 	/* Set decay routine */
 	decay = decay_exact;
+    
 
+	readkeyprm_i(pfp, "include_atmosphere", &bm->include_atmosphere);
+
+    /* SGet atmospheric concentrations */
+	readkeyprm_d(pfp, "atmospheric_NH", &bm->atmospheric_NH);
+	readkeyprm_d(pfp, "atmospheric_NO", &bm->atmospheric_NO);
+	readkeyprm_d(pfp, "atmospheric_F", &bm->atmospheric_F);
+	readkeyprm_d(pfp, "atmospheric_O2", &bm->atmospheric_O2);
+	readkeyprm_d(pfp, "atmospheric_CO2", &bm->atmospheric_CO2);
+	readkeyprm_d(pfp, "atmospheric_P", &bm->atmospheric_P);
+	readkeyprm_d(pfp, "atmospheric_Si", &bm->atmospheric_Si);
+ 
 	/* Set vertical diffusion weights */
 	readkeyprm_d(pfp, "vdiffwt_wc", &bm->a_wc);
 	readkeyprm_d(pfp, "vdiffwt_sed", &bm->a_sed);
@@ -233,10 +246,9 @@ void initPhysics(MSEBoxModel *bm) {
 		// Set the coefficent for each box layer.
 		for (k = 1; k < bp->nz; k++)
 			bp->kz[k] = bm->wc_kz;
-
-		for (k = 0; k < bm->max_nconn; k++) // TODO: Why is this in here? Shouldn't be here - will be run every loop.
-			bm->hk[k] = bm->wc_kz;
 	}
+    for (k = 0; k < bm->max_nconn; k++)
+        bm->hk[k] = bm->wc_kz;
 
 	/* Read dz tolerance - water column dz values will be
 	 * reset to nominal values whenever they go outside
@@ -343,7 +355,14 @@ void initPhysics(MSEBoxModel *bm) {
 		/* Read switch indicating whether or not to use transport model
 		 */
 		readkeyprm_i(pfp, "advect_diffusion", &bm->advect_diffusion);
-
+        
+        /* Read switch indicating whether or not to use fill_zero_exchange flag and associated triggering threshold
+		 */
+		readkeyprm_i(pfp, "fill_zero_exchange", &bm->fill_zero_exchange);
+        if(bm->fill_zero_exchange) {
+            readkeyprm_i(pfp, "use_fill_horizmix", &bm->use_fill_horizmix);
+            readkeyprm_d(pfp, "flush_threshold", &bm->flush_threshold);
+        }
 		/* Read switch indicating whether or not to use resuspension model
 		 */
 		readkeyprm_i(pfp, "resuspension", &bm->resuspension);
@@ -415,87 +434,6 @@ void initPhysics(MSEBoxModel *bm) {
 		if (bm->nutrientChange) {
 			Read_PSS_Change(bm, pfp);
 		}
-		//		readkeyprm_i(pfp,"maxNumPssChanges",&bm->maxNumPssChanges);
-		//		printf("bm->maxNumPssChanges = %d\n", bm->maxNumPssChanges);
-
-		/* First allocate memory for the list of flags */
-		//		bm->psschange = Util_Alloc_Init_3D_Int(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0);
-		//
-		//		if(bm->npss > 0){
-		//			bm->pssNumChanges = Util_Alloc_Init_1D_Double(bm->npss, 0.0);
-		//			bm->pss_mult = Util_Alloc_Init_3D_Double(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0.0);
-		//			bm->pss_period = Util_Alloc_Init_3D_Int(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0);
-		//			bm->pss_start = Util_Alloc_Init_3D_Int(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0);
-		//		}
-
-		//		/* Read in information about each pss change */
-		//		Read_PSS_Change(bm, pfp);
-
-		//		for(i = 0; i < bm->numPssChanges; i++){
-		//			/* Read the psschange list (pss - point source/sink) */
-		//			counter = 0;
-		//			keyprm_verbose = 1;
-		//			readkeyprm_iarray_checked(pfp, binary_check, "psschange", &bm->psschange[i], &counter, bm->npss);
-		//
-		//			/* Read the rest of the nutrient change parameters */
-		//			readkeyprm_darray_checked(pfp, no_checking, "pss_mult", &bm->pss_mult[i], &counter, bm->npss);
-		//
-		//			for(k=0; k<bm->npss; k++){
-		//				if(bm->psschange[k] && bm->nut_mult[k] < 0)
-		//					quit("pss_mult values must be >0 for point sources that are being scaled.\n");
-		//			}
-		//
-		//			readkeyprm_iarray_checked(pfp, no_checking, "pss_period", &bm->pss_period[i], &counter, bm->npss);
-		//			for(k=0; k<bm->npss; k++){
-		//				if(bm->psschange[k] && bm->pss_period[k] <= 0)
-		//					quit("pss_period values must be >0 for point sources that are being scaled.\n");
-		//			}
-		//
-		//			readkeyprm_iarray_checked(pfp, no_checking, "pss_start", &bm->pss_start[i], &counter, bm->npss);
-		//		}
-
-
-		//		/* Read the psschange list (pss - point source/sink) */
-		//		counter = 0;
-		//		keyprm_verbose = 1;
-		//		readkeyprm_iarray_checked(pfp, binary_check, "psschange", &bm->psschange, &counter, bm->npss);
-		//
-		//		/* Read the rest of the nutrient change parameters */
-		//		readkeyprm_darray_checked(pfp, no_checking, "pss_mult", &bm->nut_mult, &counter, bm->npss);
-		//
-		//		for(k=0; k<bm->npss; k++){
-		//			if(bm->psschange[k] && bm->nut_mult[k] < 0)
-		//				quit("pss_mult values must be >0 for point sources that are being scaled.\n");
-		//		}
-		//
-		//		readkeyprm_iarray_checked(pfp, no_checking, "pss_period", &bm->pss_period, &counter, bm->npss);
-		//		for(k=0; k<bm->npss; k++){
-		//			if(bm->psschange[k] && bm->pss_period[k] <= 0)
-		//				quit("pss_period values must be >0 for point sources that are being scaled.\n");
-		//		}
-		//
-		//		readkeyprm_iarray_checked(pfp, no_checking, "pss_start", &bm->pss_start, &counter, bm->npss);
-		//
-		//		readkeyprm_i(pfp,"nutrientchange2",&bm->change2);
-		//		if(bm->change2){
-		//
-		//			readkeyprm_darray_checked(pfp, no_checking, "pss_mult2", &bm->nut_mult2, &counter, bm->npss);
-		//
-		//			for(k=0; k<bm->npss; k++){
-		//				printf("bm->psschange[%d] = %e\n", k, bm->nut_mult2[k] );
-		//				if(bm->psschange[k] && bm->nut_mult2[k] < 0)
-		//					quit("pss_mult2 values must be >0 for point sources that are being scaled.\n");
-		//			}
-		//
-		//			readkeyprm_darray_checked(pfp, no_checking, "pss_period2", &bm->pss_period2, &counter, bm->npss);
-		//			for(k=0; k<bm->npss; k++){
-		//				if(bm->psschange[k] && bm->pss_period2[k] <= 0)
-		//					quit("pss_period2 values must be >0 for point sources that are being scaled.\n");
-		//			}
-		//
-		//			readkeyprm_darray_checked(pfp, no_checking, "pss_start2", &bm->pss_start2, &counter, bm->npss);
-		//		}
-
 		/* Calculate initial sediment parameters such as
 		 * porosity and critical shear stress.
 		 */
@@ -527,7 +465,49 @@ void initPhysics(MSEBoxModel *bm) {
 					bm->boxes[b].bottSi = bm->boxes[b].tr[0][i];
 				else if (!strcmp(bm->tinfo[i].name, "MicroNut"))
 					bm->boxes[b].bottFe = bm->boxes[b].tr[0][i];
+				else if (bm->track_atomic_ratio == TRUE && strcmp(bm->tinfo[i].name, "Phosphorus") == 0)
+					bm->boxes[b].bottP = bm->boxes[b].tr[0][i];
+				else if (bm->track_atomic_ratio == TRUE && strcmp(bm->tinfo[i].name, "Carbon") == 0)
+					bm->boxes[b].bottC = bm->boxes[b].tr[0][i];
 			}
+		}
+	}
+
+	/* Ice related info */
+	//readkeyprm_i(pfp, "ice_on", &bm->ice_on);
+
+	if(bm->ice_on){
+		//readkeyprm_i(pfp, "icenz", &bm->icenz);
+		readkeyprm_i(pfp, "maxicedz", &bm->maxicedz);
+		readkeyprm_i(pfp, "minicedz", &bm->minicedz);
+		readkeyprm_i(pfp, "num_ice_classes", &bm->K_num_ice_classes);
+		readkeyprm_i(pfp, "slush", &bm->slush_id);
+		readkeyprm_i(pfp, "kind_ice_model", (int *) &bm->kind_ice_model);
+
+
+		// Set up ice info
+		for (b = 0; b < bm->nbox; b++) {
+			bm->boxes[b].ice.max_ice_depth = 0;
+			bm->boxes[b].ice.ice_growth_rate = 0;
+			bm->boxes[b].ice.is_freezing = 0;
+			bm->boxes[b].ice.n_ice_types = bm->K_num_ice_classes;
+			bm->boxes[b].ice.maxdz = bm->maxicedz;
+			bm->boxes[b].ice.mindz = bm->minicedz;
+			bm->boxes[b].ice_prop = Util_Alloc_Init_2D_Double(bm->K_num_ice_classes, bm->wcnz, 0.0);
+			bm->boxes[b].ice.wc_layer_match = Util_Alloc_Init_1D_Int(bm->icenz, 0);
+			bm->boxes[b].ice.last_depth = 0.0;
+			bm->boxes[b].has_ice = 0;
+			bm->boxes[b].ice.ice_classes = Util_Alloc_Init_2D_Double(bm->K_num_ice_classes, bm->icenz, 0.0);
+
+			bm->boxes[b].ice.fast_ice = FALSE;
+		}
+
+		Load_Ice_Timeseries(bm);
+		Get_Ice(bm, bm->logFile);
+	} else {
+		for (b = 0; b < bm->nbox; b++) {
+			bm->boxes[b].ice_prop = NULL;
+			bm->boxes[b].has_ice = 0;
 		}
 	}
 
@@ -542,23 +522,23 @@ void initPhysics(MSEBoxModel *bm) {
 /*******************************************************************//**
  Routine to implement physical processes for 1 timestep
  *********************************************************************/
-void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp) {
+void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***newicetr, FILE *llogfp) {
 
 	int tracerIndex;
-
+    
 	/* Add source/sink terms for this time */
 	if (bm->injection == 1)
 		sourceSink(bm, newwctr, llogfp);
 
-	/* Gas exchange with atmosphere */
+ 	/* Gas exchange with atmosphere */
 	if (bm->atmospherics == 1)
 		gasExchange(bm, newwctr);
-
-	/* Decay in water column and sediments */
+    
+ 	/* Decay in water column and sediments */
 	if (bm->decay_wc == 1 || bm->decay_sed == 1)
 		decayBM(bm, newwctr, newsedtr);
-
-	/* Resuspension, sediments.
+    
+ 	/* Resuspension, sediments.
 	 * This should be done before settling so that coarse
 	 * particles which are resuspended immediately fall
 	 * out again and are not transported elsewhere in
@@ -566,24 +546,24 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogf
 	 */
 	if (bm->resuspension == 1)
 		resuspendBM(bm, newwctr, newsedtr, llogfp);
-
+    
 	/* Settling, water column. This routine
 	 * calls the deposit() routine to
 	 * add material to the sediments.
 	 */
 	if (bm->settling == 1)
 		settleBMwc(bm, newwctr, newsedtr, llogfp);
-
+    
 	/* FIX - Compaction, sediments */
 
 	/* Bioirrigation */
 	if (bm->bioirrigation == 1)
 		bioirrig(bm, newwctr, newsedtr);
-
+    
 	/* Bioturbation - only do it if switched on */
 	if (bm->bioturbation == 1)
 		bioturb(bm, newwctr, newsedtr);
-
+    
 	/* FIX - There may be other non-biological processes,
 	 * such as pressure gradient driven flows, which cause
 	 * diffusion and exchange - see Ian Websters summary
@@ -595,9 +575,13 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogf
 	 * estuarine boxes use this rather than panic.
 	 */
 	if (bm->horiz_diffusion == 1)
-		hdiffBMwc(bm, newwctr);
-
-	/* Vertical diffusion within water column.
+		hdiffBMwc(bm, newwctr, llogfp);
+    
+ 	/* Horizontal diffusion to fill holes in transport models. */
+    if (bm->fill_zero_exchange == 1)
+        filler_hdiffBMwc(bm, newwctr, llogfp);
+    
+ 	/* Vertical diffusion within water column.
 	 * This process should be done after all other non-forced
 	 * vertical processes, so that vertical gradients
 	 * introduced by sources and sinks (or other things)
@@ -606,7 +590,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogf
 	 */
 	if (bm->vert_diffusion == 1)
 		vdiffBMwc(bm, newwctr);
-
+    
 	/* Vertical mixing. This is forced mixing to compensate for
 	 * the lack of vertical mixing and exchange in some sets
 	 * of calculated exchanges in multilayed model geometries.
@@ -615,7 +599,6 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogf
 	if (bm->vert_mix == 1)
 		vertical_mixing(bm, newwctr);
 
-
 	/* Transport, water column.
 	 * This should be the last of the explicit physics processes
 	 * to be done.
@@ -623,29 +606,34 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogf
 
 	if (bm->advect_diffusion == 1)
 		transportBM(bm, newwctr, llogfp);
-
-	/* Temperature forcing in the water column.
+    
+ 	/* Temperature forcing in the water column.
 	 */
 	if (bm->use_tempfiles)
 		temperatureBM(bm, newwctr);
-
+    
 	/* Salinity forcing in the water column.
 	 */
 	if (bm->use_saltfiles)
 		salinityBM(bm, newwctr);
-
+    
 	if (bm->use_forceTracers) {
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
 			tracerForcingBM(bm, newwctr, &(bm->forceTracerInput[tracerIndex]));
 		}
 	}
-
+    
 	/* Update eddy values */
 	Eddy_Strength_Update(bm);
-
-	/* Saturation check - make sure everything
+    
+ 	/* Saturation check - make sure everything
 	 is still in whack before continuing */
 	Saturation_Check(bm, newwctr, newsedtr);
+
+	/* Ice state check */
+	if(bm->ice_on){
+		Get_Ice(bm, llogfp);
+	}
 
 }
 
@@ -689,3 +677,202 @@ void Eddy_Strength_Update(MSEBoxModel *bm) {
 	}
 	return;
 }
+
+/*********************************************************************//**
+Routines to spit out value of specific group (or DIN if 
+which_check == bm->K_num_tot_sp) to help track conservation of mass
+ *
+void ConservationMatterCheck(MSEBoxModel *bm, int spotid) {
+	int ij, n, k, sn, rn, den, pid;
+    double biomass = 0.0, NH3biom = 0.0, NO3biom = 0.0, DONbiom = 0.0;
+    
+    // Set the thing to check
+    int sp = bm->which_check;
+    
+    if (!bm->masscheck)
+        return;
+    
+    
+    // Get toal value for the variable
+    
+	for (ij = 0; ij < bm->nbox; ij++) {
+        
+        // Water column contributions
+        for (k = 0; k < bm->boxes[ij].nz; k++) {
+            if (sp < bm->K_num_tot_sp){
+                if(FunctGroupArray[sp].speciesParams[flag_id]){
+                    for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+                        switch (FunctGroupArray[sp].groupAgeType) {
+                            case AGE_STRUCTURED:
+                                sn = FunctGroupArray[sp].structNTracers[n];
+                                rn = FunctGroupArray[sp].resNTracers[n];
+                                den = FunctGroupArray[sp].NumsTracers[n];
+                                biomass += (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
+                                break;
+                            case BIOMASS:				// Intentional follow through
+                            case AGE_STRUCTURED_BIOMASS:
+                                pid = FunctGroupArray[sp].totNTracers[n];
+                                biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+                                break;
+                        }
+                    }
+                }
+            } else {
+                pid = NH3_i;
+                NH3biom += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                pid = NO3_i;
+                NH3biom += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                pid = DON_i;
+                NH3biom += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+            }
+        }
+        
+        // Sediment contributions
+        if (bm->boxes[ij].botz >= bm->maxwcbotz) {
+            for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
+                if (sp < bm->K_num_tot_sp){
+                    if(FunctGroupArray[sp].speciesParams[flag_id]){
+                        for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+                            switch (FunctGroupArray[sp].groupAgeType) {
+                                case AGE_STRUCTURED:        // Nothng to do as yet
+                                    break;
+                                case BIOMASS:				// Intentional follow through
+                                case AGE_STRUCTURED_BIOMASS:
+ 									pid = FunctGroupArray[sp].totNTracers[n];
+									biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                                    break;
+                            }
+                        }
+                    }
+                } else {
+                    pid = NH3_i;
+                    NH3biom += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    pid = NO3_i;
+                    NO3biom += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    pid = DON_i;
+                    DONbiom += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                }
+            }
+        }
+        
+        // Epibenthic contributions
+        if ((sp < bm->K_num_tot_sp) && (FunctGroupArray[sp].habitatType == EPIFAUNA) && (FunctGroupArray[sp].speciesParams[flag_id])){
+            for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+                switch (FunctGroupArray[sp].groupAgeType) {
+                    case AGE_STRUCTURED:        // Nothng to do as yet
+                        break;
+                    case BIOMASS:				// Intentional follow through
+                    case AGE_STRUCTURED_BIOMASS:
+                        pid = FunctGroupArray[sp].totNTracers[n];
+                        // Calculate the biomass of this group in this cell
+                        biomass = bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+                        break;
+                }
+            }
+            
+        }
+        
+    }
+    
+    // Output results
+    fprintf(bm->logFile, "Time: %e spot %d has biomass: %f (and if relevant NH3biom: %f NO3biom: %f DONbiom: %f\n",
+            bm->dayt, spotid, biomass, NH3biom, NO3biom, DONbiom);
+    
+	return;
+}
+
+void NewMatterCheck(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, int spotid) {
+	int ij, n, k, sn, rn, den, pid;
+    double biomass = 0.0, NH3biom = 0.0, NO3biom = 0.0, DONbiom = 0.0;
+    
+    // Set the thing to check
+    int sp = bm->which_check;
+    
+    if (!bm->masscheck)
+        return;
+    
+    // Get toal value for the variable
+    
+	for (ij = 0; ij < bm->nbox; ij++) {
+        
+        // Water column contributions
+        for (k = 0; k < bm->boxes[ij].nz; k++) {
+            if (sp < bm->K_num_tot_sp){
+                if(FunctGroupArray[sp].speciesParams[flag_id]){
+                    for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+                        switch (FunctGroupArray[sp].groupAgeType) {
+                            case AGE_STRUCTURED:
+                                sn = FunctGroupArray[sp].structNTracers[n];
+                                rn = FunctGroupArray[sp].resNTracers[n];
+                                den = FunctGroupArray[sp].NumsTracers[n];
+                                biomass += (newwctr[ij][k][sn] + newwctr[ij][k][rn]) * newwctr[ij][k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
+                                break;
+                            case BIOMASS:				// Intentional follow through
+                            case AGE_STRUCTURED_BIOMASS:
+                                pid = FunctGroupArray[sp].totNTracers[n];
+                                biomass += newwctr[ij][k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+                                break;
+                        }
+                    }
+                }
+            } else {
+                pid = NH3_i;
+                NH3biom += newwctr[ij][k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                biomass += newwctr[ij][k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                pid = NO3_i;
+                NH3biom += newwctr[ij][k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                biomass += newwctr[ij][k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                pid = DON_i;
+                NH3biom += newwctr[ij][k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                biomass += newwctr[ij][k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+            }
+        }
+        
+        // Sediment contributions
+        if (bm->boxes[ij].botz >= bm->maxwcbotz) {
+            for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
+                if (sp < bm->K_num_tot_sp){
+                    if(FunctGroupArray[sp].speciesParams[flag_id]){
+                        for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+                            switch (FunctGroupArray[sp].groupAgeType) {
+                                case AGE_STRUCTURED:        // Nothng to do as yet
+                                    break;
+                                case BIOMASS:				// Intentional follow through
+                                case AGE_STRUCTURED_BIOMASS:
+ 									pid = FunctGroupArray[sp].totNTracers[n];
+									biomass += newsedtr[ij][k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                                    break;
+                            }
+                        }
+                    }
+                } else {
+                    pid = NH3_i;
+                    NH3biom += newsedtr[ij][k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    biomass += newsedtr[ij][k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    pid = NO3_i;
+                    NO3biom += newsedtr[ij][k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    biomass += newsedtr[ij][k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    pid = DON_i;
+                    DONbiom += newsedtr[ij][k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                    biomass += newsedtr[ij][k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+                }
+            }
+        }
+        
+        // Epibenthic contributions
+        
+    }
+    
+    // Output results
+    fprintf(bm->logFile, "Time: %e spot %d has newtr biomass: %f (and if relevant NH3biom: %f NO3biom: %f DONbiom: %f\n",
+            bm->dayt, spotid, biomass, NH3biom, NO3biom, DONbiom);
+    
+	return;
+}
+*/

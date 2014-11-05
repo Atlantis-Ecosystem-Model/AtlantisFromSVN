@@ -228,9 +228,17 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	/*	Get light intensity on the surface of a box from transport module,
 	 or from a constant data Io.
 	 */
-	if (bm->flagseason == 1)
+	if (bm->flagseason == 1){
 		lighttop = pBox->swr;
-	else {
+
+		if(bm->ice_on){
+			if(pBox->ice.nz > 0){
+				if(bm->ice_on == TRUE){
+					lighttop = pBox->tot_ice_prop * pBox->ice.bottom_light + (1.0 - pBox->tot_ice_prop ) *lighttop;
+				}
+			}
+		}
+	}else {
 		/* Default light level - FIX put this in if required by some one */
 		quit("No non-seasonal light options available as yet. Either make the model seasonal (flagseason = 1 in biol.prm) or code in Io\n");
 		lighttop = Io;
@@ -452,8 +460,12 @@ void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox) {
 
 	O2_bottomH2O = Y1[Oxygen_i];
 
-	if(O2_bottomH2O == 0)
-		quit("Oxygen is zero in bottom layer of box %d\n", pBox->n);
+	if(O2_bottomH2O == 0) {
+		//quit("Oxygen is zero in bottom layer of box %d\n", pBox->n);
+        fprintf(bm->logFile,"Time %e box%d Oxygen is zero in bottom layer\n", bm->dayt, pBox->n);
+		warn("Oxygen is zero in bottom layer of box %d\n", pBox->n);
+        O2_bottomH2O = small_num;
+    }
 
 	/* Get value of oxygen in the sediment */
 	ij = pBox->sm.topk;
@@ -500,14 +512,11 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 	double surfH2Otemp, deepH2Otemp, basetemp, T_scale;
 	double base_salt, S_scale, ansSalt;
 	double ans_pH, base_pH, pH_scale;
-
 	double *Y1; /* Pointer to initial variables of a WC cell */
 
 	Y1 = (double*) pBox->tr[clayer];
 
 	checked_already = bm->checkedalready[pBox->n][clayer + flagmodel * bm->wcnz];
-
-	//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e\n", bm->dayt, pBox->n, basetemp);
 
 	/* Regression and southern hemisphere */
 	if ((bm->flagmodeltemp == 1) && (!bm->flaghemisphere)) {
@@ -524,9 +533,6 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 	} else {
 		basetemp = Y1[Temp_i];
 	}
-//	fprintf(llogfp,"Time: %e, box: %d:%d, basetemp: %e, flagmodeltemp: %d, flaghemisphere: %d (Y1: %e), checked_already = %d\n",
-//		bm->dayt, pBox->n, clayer, basetemp, bm->flagmodeltemp, bm->flaghemisphere, Y1[Temp_i], checked_already);
-
 
 	if (!checked_already) { /* Only do calculations if haven't already */
 		/* If general change in average base temperature through time (gradual change) calculate
@@ -723,7 +729,7 @@ void Box_Rugosity(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	int ij = 0;
 	double *Y1; /* Pointer to initial variables of a water column cell */
 
-	if (verbose > 1)
+	if (verbose > 3)
 		printf("Rugosity level assessed\n");
 
 	if(bm->track_rugosity_arag == FALSE) {

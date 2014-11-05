@@ -869,7 +869,7 @@ void Write_Ages(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			for (k = 0; k < bm->maxage; k++) {
+			for (k = 0; k < bm->K_max_agekey; k++) {
 				for (z = 0; z < bm->nfzones; z++) {
 					/* Write Time */
 					fprintf(fid, "%d ", ij);

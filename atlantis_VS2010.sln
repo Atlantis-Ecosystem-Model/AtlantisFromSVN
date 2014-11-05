@@ -11,6 +11,9 @@ EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atimplementation", "atimplementation\atimplementation_2010.vcxproj", "{9847A4B5-3766-4988-9AC9-9731D33FEE8A}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atlantismain", "atlantismain\atlantismain_2010.vcxproj", "{7F4D40AB-A1FB-4E0B-B336-8A4B3D22559D}"
+	ProjectSection(ProjectDependencies) = postProject
+		{0BAFE367-ED69-4EB4-8C4C-E0FE59E38B01} = {0BAFE367-ED69-4EB4-8C4C-E0FE59E38B01}
+	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atlantisUtil", "atlantisUtil\atlantisUtil_2010.vcxproj", "{E425BA46-290B-4731-9DD3-334B3412A653}"
 EndProject

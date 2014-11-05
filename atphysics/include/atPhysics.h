@@ -27,3 +27,6 @@ void freePhysicsStruct(MSEBoxModel *bm);
 
 
 void freeTempSalt(MSEBoxModel *bm);
+
+int Load_Ice_Timeseries(MSEBoxModel *bm);
+int CDF_iceBM(MSEBoxModel *bm);

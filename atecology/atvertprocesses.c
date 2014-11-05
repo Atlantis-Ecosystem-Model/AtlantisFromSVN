@@ -180,7 +180,10 @@
 
  17-04-2013 Bec Gorton
  ATL-346 - Added support of tracking P:N:C ratios in groups.
-
+ 
+ 8-05-2014 Beth Fulton
+ Changed the DIET_check array to store diet information rather than a simple on/off check.
+ 
  ***************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -349,7 +352,7 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 
 	Box_Rugosity(bm, &bm->boxes[boxin], llogfp);
 
-	habitat_dependent = (int) (FunctGroupArray[guildcase].speciesParams[habitat_dependent_id]);
+	habitat_dependent = FunctGroupArray[guildcase].isHabDepend;
 	Kcov_juv = FunctGroupArray[guildcase].speciesParams[Kcov_juv_id];
 	Bcov_juv = FunctGroupArray[guildcase].speciesParams[Bcov_juv_id];
 	Acov_juv = FunctGroupArray[guildcase].speciesParams[Acov_juv_id];
@@ -363,7 +366,6 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 	if (bm->flaghabdepend && habitat_dependent) {
 
 		/* Determine coastal habitat degradation effects */
-
 		for (kij = 0; kij < bm->K_num_bed_types; kij++) {
 			if (Box_degradedi[boxin] && (cdepth < -250) && bm->flagdegrade) {
 				BED_scale[kij] = Util_Get_Accumulative_Change_Scale(bm, BEDchange_max_num, BEDchange[kij]);
@@ -426,6 +428,14 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 			if(bm->flag_rel_cover)
 				cover /= (tot_habitats + small_num);
 
+			if(bm->ice_on){
+				// If use other habitat make ice a scalar
+				if(sp_likeREEF || sp_likeFLAT || sp_likeSOFT || sp_likeCANYON)
+					cover *= Get_Ice_Vertebrate_Habitat_Rating(bm, guildcase, stage, boxin);
+				else // Otherwise ice only
+					cover = Get_Ice_Vertebrate_Habitat_Rating(bm, guildcase, stage, boxin);
+			}
+
 			switch(bm->flag_refuge_model){
 			case no_refuge_model:
 				bm->refuge_status[guildcase][boxin][stage] = 1.0;
@@ -451,7 +461,11 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 					//		bm->dayt, FunctGroupArray[guildcase].groupCode, stage, boxin, bm->refuge_status[guildcase][boxin][stage], Rcap, Rscalar, step1, Rcoefft, LocalRugosity, Rconst);
 
 				} else {
-					// TODO: If still habitat dependent but not coral loving use a different habitat dependency function here
+					// If still habitat dependent but not coral loving use a different habitat dependency function here
+                    if (stage)
+                        bm->refuge_status[guildcase][boxin][stage] = Acov_ad * (exp(-Kcov_ad * cover + Bcov_ad) + 1.0 / Kcov_ad);
+                    else
+                        bm->refuge_status[guildcase][boxin][stage] = Acov_juv * (exp(-Kcov_juv * cover + Bcov_juv) + 1.0 / Kcov_juv);
 				}
 				break;
 			default:
@@ -472,11 +486,10 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
  *
  */
 double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int prey, int bpreychrt, double SN, double ***SP, FILE *llogfp) {
-	//double initavailfish, initstep1;
 	double eatthis, step1;
 	double fish_available = 0.0;
-	double KLP_SN, KUP_SN, rel_size, KLP_inflexion, KLP_coefft, KUP_inflexion, KUP_coefft, KLP_scalar, KUP_scalar, sizeScalar;
-	int preyage, boxin, /*maxstock_id, */preystock, diff, relk, pHsensitive_sp;
+	double KLP_SN, KUP_SN, rel_size, Kmax_coefft, sizeScalar;
+	int preyage, boxin, /*maxstock_id, */preystock, pHsensitive_sp;
 	double pHscalar;
 	int do_test = 0;
 
@@ -494,17 +507,10 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 
 	if (FunctGroupArray[prey].isVertebrate == TRUE && FunctGroupArray[prey].speciesParams[flag_id]) {
 		if (SP[prey][bpreychrt][DEN_id] > 0) {
-			preyage = Get_Cohort_Stage(bm, prey, bpreychrt);
+			preyage = FunctGroupArray[prey].cohort_stage[bpreychrt];
 
-			pHsensitive_sp = (int) (FunctGroupArray[prey].speciesParams[flagpHsensitive_id]);
-			if(pHsensitive_sp){
-				pHscalar = FunctGroupArray[prey].pHcorr;   // Positive as assume availability being higher as pH drops
-			} else {
-				pHscalar = 1.0;
-			}
 
 			if (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] > 0.0) {
-
 				do_test = 1;
 				if ( bm->UseHardFeedingWindow ){
 					if (SP[prey][bpreychrt][SN_id] >= KLP_SN && SP[prey][bpreychrt][SN_id] <= KUP_SN) {
@@ -515,23 +521,29 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 				}
 
 				if (do_test) {
-
+				
 					//initavailfish = (fish_available);   // needed for commented out bits below
-					diff = bm->wcnz - bm->boxes[bm->current_box].nz;
-					relk = bm->current_layer + diff;
-					preystock = Util_Get_Current_Stock_Index(bm, prey, bm->current_box, relk);
+					
+					preystock = bm->group_stock[prey][bm->current_box][bm->current_layer];
+					
 
 					if ( bm->UseHardFeedingWindow ){
 						sizeScalar = 1.0;
 					} else {
-						rel_size = SP[prey][bpreychrt][SN_id] / SN;
-						KLP_inflexion = FunctGroupArray[guildcase].speciesParams[KLP_id];
-						KLP_coefft = FunctGroupArray[guildcase].speciesParams[KLP_coefft_id];
-						KUP_inflexion = FunctGroupArray[guildcase].speciesParams[KUP_id];
-						KUP_coefft = FunctGroupArray[guildcase].speciesParams[KUP_coefft_id];
-						KLP_scalar = 1.0 / ( 1.0 + exp(-1.0 * KLP_coefft * (rel_size - KLP_inflexion)));
-						KUP_scalar = 1.0 / ( 1.0 + exp(KUP_coefft * (rel_size - KUP_inflexion)));
-						sizeScalar = KLP_scalar * KUP_scalar;
+						Kmax_coefft = FunctGroupArray[guildcase].speciesParams[Kmax_coefft_id];
+						rel_size = SP[prey][bpreychrt][SN_id] / (SN * KUP_SN);
+						sizeScalar = rel_size * exp(Kmax_coefft * (1.0 - rel_size));
+						if(sizeScalar > 1.0)
+							sizeScalar = 1.0;
+						if(sizeScalar < 0.0)
+							sizeScalar = 0.0;
+					}
+
+					pHsensitive_sp = (int) (FunctGroupArray[prey].speciesParams[flagpHsensitive_id]);
+					if(pHsensitive_sp){
+						pHscalar = FunctGroupArray[prey].pHcorr;   // Positive as assume availability being higher as pH drops
+					} else {
+						pHscalar = 1.0;
 					}
 
 					step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage]
@@ -544,9 +556,10 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 					eatthis = step1 * ((SP[prey][bpreychrt][SN_id] + SP[prey][bpreychrt][RN_id]) * SP[prey][bpreychrt][DEN_id] / (bm->cell_vol + small_num));
 					fish_available += eatthis;
 
+
 					/**
 					//if((guildcase == bm->which_check) && (bm->checkbox == bm->current_box)) {
-					if((guildcase == bm->which_check) || (prey == bm->which_check)) {
+					//if((guildcase == bm->which_check) || (prey == bm->which_check)) {
 						fprintf(llogfp,
 								"pred: %s, availfish: %.20e, chrtstage: %d, prey: %s, preychrt: %d, bm->cell_vol: %e, preySN: %.20e, preyRN: %.20e, preyDEN: %.20e, preyBiom: %.20e\n",
 								FunctGroupArray[guildcase].groupCode, fish_available, chrtstage, FunctGroupArray[prey].groupCode,
@@ -593,7 +606,7 @@ double Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int 
 
 	preychrt = bpreychrt / FunctGroupArray[prey].numGeneTypes;
 	if (FunctGroupArray[prey].speciesParams[flag_id] == TRUE && FunctGroupArray[prey].isVertebrate == TRUE) {
-		preyage = Get_Cohort_Stage(bm, prey, bpreychrt);
+		preyage = FunctGroupArray[prey].cohort_stage[bpreychrt];
 		if (bm->pSPFCeat[guildcase][prey][chrtstage][preyage] > 0.0) {
 			if (SP[prey][bpreychrt][SN_id] >= FunctGroupArray[guildcase].speciesParams[KLP_id] * SN) {
 				if (SP[prey][bpreychrt][SN_id] <= FunctGroupArray[guildcase].speciesParams[KUP_id] * SN) {
@@ -655,18 +668,17 @@ void Partition_Weight(int sp, double pR_SP, double SN, double RN, double *FRC_sp
  *
  */
 void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens, double Wgt, double *mort, double *waste, FILE *llogfp) {
-	double mL, mQ, mE, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, opt_cond, starving, nat_mort, pred_mort, nums, mStarve;
+	double mL, mQ, mE, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, opt_cond, starving, nat_mort, pred_mort, nums, mStarve,
+        orig_mort, final_mort, mort_scalar;
 	int stock_id;
-	int stock_type = (int)(FunctGroupArray[guildcase].speciesParams[stockstruct_type_id]);
-	int diff = bm->wcnz - bm->boxes[bm->current_box].nz;
-	int relk = bm->current_layer + diff;
-	int stage = Get_Cohort_Stage(bm, guildcase, chrt);
+	int stage = FunctGroupArray[guildcase].cohort_stage[chrt];
 
 	FSBDR = FunctGroupArray[guildcase].speciesParams[FSBDR_id];
 
-	mL = FunctGroupArray[guildcase].cohortSpeciesParams[stage][mL_id];
+	mL = Ecology_Get_Linear_Mortality(bm, guildcase, chrt, stage);
 	mQ = FunctGroupArray[guildcase].cohortSpeciesParams[stage][mQ_id];
 	mE = FunctGroupArray[guildcase].cohortSpeciesParams[stage][mE_id];
+
 	mStarve = FunctGroupArray[guildcase].speciesParams[mStarve_id];
 
 	/* Pressures due to fish and seabirds not represented explicitly in the model*/
@@ -718,30 +730,23 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 
 	/* Total mortality */
 	*mort = nat_mort + pred_mort;
+    orig_mort = *mort;
+    if (*mort > nums)
+        *mort = nums;
+    final_mort = *mort;
+    if(orig_mort > 0)
+        mort_scalar = final_mort / orig_mort;
+    else
+        mort_scalar = 1.0;
 
-	/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals */
-	bm->calcMLinearMort[guildcase][current_id] += (mL * nums);
-	bm->calcELinearMort[guildcase][current_id] += (mE * nums);
-	bm->calcMQuadMort[guildcase][current_id] += (mQ * nums * nums);
-	bm->calcMPredMort[guildcase][current_id] += (pred_mort);
+	/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals - pro-rata any corrections */
+	bm->calcMLinearMort[guildcase][current_id] += (mL * nums) * mort_scalar;
+	bm->calcELinearMort[guildcase][current_id] += (mE * nums) * mort_scalar;
+	bm->calcMQuadMort[guildcase][current_id] += (mQ * nums * nums) * mort_scalar;
+	bm->calcMPredMort[guildcase][current_id] += (pred_mort) * mort_scalar;
 
-	/* Get the specific mort to be tracked - which involves knowing the stock */
-	stock_id = 0;
-	switch(stock_type){
-	case horiz_only:
-		stock_id = bm->stock_struct[bm->current_box][guildcase] - 1;
-		break;
-	case vert_only:
-		stock_id = bm->v_stock_struct[relk][guildcase] - 1;
-		break;
-	case mixed_stock:
-		stock_id = (bm->stock_struct[bm->current_box][guildcase] - 1) +
-			(bm->v_stock_struct[relk][guildcase] - 1) * ((int)(FunctGroupArray[guildcase].speciesParams[hstockstruct_id]));
-		break;
-	default:
-		quit("No such stock structure case (%d) defined. Recode\n", stock_type);
-		break;
-	}
+
+	stock_id = bm->group_stock[guildcase][bm->current_box][bm->current_layer];
 
 	bm->calcTrackedMort[guildcase][chrt][stock_id][ongoingM1_id] += ((nat_mort + pred_mort) * FunctGroupArray[guildcase].speciesParams[Mdt_id]);
 
@@ -753,6 +758,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	 **/
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+    //if (guildcase == bm->which_check) {
 		fprintf(llogfp,
 				"Vert_Mortality outcomes: guildcase = %d, chrt = %d, stage = %d, nums = %e, starving = %e, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, SBtoDR = %.20e, FDStoDR = %.20e, waste = %.20e\n",
 				guildcase, chrt, stage, nums, starving, mL, mQ, pred_mort, nat_mort, *mort, SBtoDR, FDStoDR, *waste);
@@ -770,10 +776,12 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
  */
 double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int level_id, BoxLayerValues *boxLayerInfo, double DLsed, double DRsed, double DCsed,
 		double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double ***spSPinfo) {
-	double TotSP, E1_sp, E2_sp, E3_sp, E4_sp, avail_BB, KDEP_sp, PB_scale, BB_scale, VGrowth, VGrazelive, FRC_V, Vtotchrt, Vmortality, VreleaseNHchrt,
+	double TotSP, E1_sp, E2_sp, E3_sp, E4_sp, avail_BB, PB_scale, BB_scale, VGrowth, VGrazelive, FRC_V, Vtotchrt, Vmortality, VreleaseNHchrt,
 			VprodDLchrt, VprodDRchrt;
 	int flag_sp, active_sp, predcase_sp, cohort, preyID, prey_chrt, hab;
 	int do_level = 0;
+	int isGlobal = (FunctGroupArray[guildcase].diagTol == 2 && it_count == 1);
+	double avail_Ice_Bact;
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(
@@ -801,7 +809,6 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 		E3_sp = FunctGroupArray[guildcase].speciesParams[E3_id];
 		E4_sp = FunctGroupArray[guildcase].speciesParams[E4_id];
 
-		KDEP_sp = FunctGroupArray[guildcase].speciesParams[KDEP_id];
 		PB_scale = FunctGroupArray[guildcase].speciesParams[PBscale_id];
 		BB_scale = FunctGroupArray[guildcase].speciesParams[BBscale_id];
 
@@ -814,13 +821,22 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 
 		/* If in epibenthic layer find availability of benthic groups in sediment */
 		if (level_id != wc_id)
-			Calculate_Sediment_Prey_Avail(bm, boxLayerInfo, llogfp, guildcase, KDEP_sp, spPREYinfo, &avail_BB);
+			Calculate_Sediment_Prey_Avail(bm, boxLayerInfo, guildcase, spPREYinfo, &avail_BB);
 		else
 			avail_BB = 0.0;
 
+		/* If this is the top layer and ice is active allow grazing into the ice layer */
+		if(bm->ice_on == TRUE){
+			if(level_id == WC && bm->current_layer == bm->boxes[bm->current_box].nz - 1){
+				Calculate_Ice_Prey_Avail(bm, boxLayerInfo, guildcase, spPREYinfo, &avail_Ice_Bact);
+				/* for now ignoring the amount of ice bacteria available in ice - we are not scaling based on nutrient depth  so the avail_Ice_Bact value is ignore */
+			}
+		}
+
 		/* Do fish feeding and mortality processes */
-		for (cohort = 0; cohort < FunctGroupArray[guildcase].numCohorts * FunctGroupArray[guildcase].numGeneTypes; cohort++) {
+		for (cohort = 0; cohort < FunctGroupArray[guildcase].numCohortsXnumGenes; cohort++) {
 			if ((spSPinfo[guildcase][cohort][SN_id] > bm->min_pool) && (spSPinfo[guildcase][cohort][DEN_id] > bm->min_dens)) {
+
 
 				/* Note that only non-vertebrate prey read in here, vertebrate prey
 				 dealt with directly in the Vertebrate_Activities() subroutine */
@@ -840,29 +856,43 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				boxLayerInfo->DetritusProd[wc_id][DRdet_id] += VprodDRchrt;
 
 				if(bm->track_atomic_ratio == TRUE){
+
 					/* Keep track of P ratio in DR and DL */
-					Update_Weighted_Ratios(bm, boxLayerInfo, level_id, RefDetIndex, 0, guildcase, cohort, VprodDRchrt, level_id);
-					Update_Weighted_Ratios(bm, boxLayerInfo, level_id, LabDetIndex, 0, guildcase, cohort, VprodDLchrt, level_id);
+					Gain_Element(bm, boxLayerInfo, wc_id, RefDetIndex, 0, guildcase, cohort, VprodDRchrt, level_id, isGlobal);
+					Gain_Element(bm, boxLayerInfo, wc_id, LabDetIndex, 0, guildcase, cohort, VprodDLchrt, level_id, isGlobal);
 
 					/* P release due to respiration and excretion*/
 					//Calculate_Element_Release(bm, boxLayerInfo, guildcase, VreleaseNHchrt, wc_id, level_id);
 				}
+
 
 				boxLayerInfo->NutsProd[wc_id][NH_id] += VreleaseNHchrt;
 
 				/* Update global fluxes */
 				boxLayerInfo->DetritusProdGlobal[level_id][wc_id][DLdet_id] += VprodDLchrt;
 				boxLayerInfo->DetritusProdGlobal[level_id][wc_id][DRdet_id] += VprodDRchrt;
+
 				boxLayerInfo->NutsProdGlobal[level_id][wc_id][NH_id] += VreleaseNHchrt;
 
 				for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
 					for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohorts * FunctGroupArray[preyID].numGeneTypes; prey_chrt++) {
-						if(bm->flagWCVert && (FunctGroupArray[preyID].groupAgeType == AGE_STRUCTURED)) {
-							UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, wc_id, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+                        if(bm->flagWCVert && (FunctGroupArray[preyID].groupAgeType == AGE_STRUCTURED)) {
+                        	if(GRAZEinfo[preyID][prey_chrt][wc_id] > 0){
+                        		UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, wc_id, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+                        	}
 						} else {
-							for (hab = wc_id; hab <= epi_id; hab++) {
-								UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+							for (hab = wc_id; hab <= bm->num_active_habitats; hab++) {
+								if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
+									UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+								}
 							}
+							/*
+							 if((bm->dayt > 100.0)& (bm->current_box == 7)){
+							 fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e bm->INVERT_PREYeaten: %e bm->INVERT_PREYeatenGlobal: %e (sp: %d, availfish: %d)\n",
+							 bm->dayt, it_count, FunctGroupArray[guild].groupCode[prey], FunctGroupArray[guildcase].groupCode, bm->calcMnumPerPred[prey][guildcase][current_id], GRAZEinfo[sp], bm->INVERT_PREYeaten[sp], bm->INVERT_PREYeatenGlobal[level_id][sp], sp, availfish_id);
+							 }
+							 */
+
 						}
 					}
 				}
@@ -879,6 +909,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				FunctGroupArray[guildcase].dead[cohort] += 0.0;
 				FunctGroupArray[guildcase].GrazeLive[cohort] = 0.0;
 			}
+
 		}
 	} else {
 		TotSP = 0.0;
@@ -920,6 +951,8 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	double dummy = MAXDOUBLE;
 	double overwinter_leave = 0.0;
 	double overwinter_return = 0.0;
+	double growth_scalar = Ecology_Get_Growth_Scalar(bm, guildcase, chrt);
+	double eatIceBact;
 
 	*Growth = 0;
 	*GrazeLive = 0;
@@ -937,6 +970,9 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 		C_sp = (SN + RN) * FunctGroupArray[guildcase].scaled_C[chrt];
 		mum_sp = (SN + RN) * FunctGroupArray[guildcase].scaled_mum[chrt];
 	}
+
+	/* Apply growth scalar */
+	mum_sp = mum_sp * growth_scalar;
 
 	KL_sp = FunctGroupArray[guildcase].speciesParams[KL_id];
 	KU_sp = FunctGroupArray[guildcase].speciesParams[KU_id];
@@ -976,9 +1012,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	Biomass = Weight * Density;
 
 	if (Biomass < 0)
-		quit(
-				"biomass of vertebrate group %d, cohort %d is negative on day %e, in box %d with weight = %e (sn = %e, rn = %e) and density = %e (nums = %e, vol = %e) \n",
-				guildcase, chrt, bm->dayt, bm->current_box, Weight, SN, RN, Density, NUMS, bm->cell_vol);
+		quit("biomass of vertebrate group %d, cohort %d is negative on day %e, in box %d with weight = %e (sn = %e, rn = %e) and density = %e (nums = %e, vol = %e) \n", guildcase, chrt, bm->dayt, bm->current_box, Weight, SN, RN, Density, NUMS, bm->cell_vol);
 	*Tot_sp = Biomass;
 
 	/* Feeding */
@@ -1001,10 +1035,18 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 	eatBactPB = 0;
 	eatBactBB = 0.0;
+	eatIceBact = 0.0;
 
 	/* Add labile det */
 	eatBactPB += spGRAZEinfo[LabDetIndex][0][wc_id] * boxLayerInfo->PB_DL / (spPREYinfo[LabDetIndex][0][wc_id] + small_num);
 	eatBactBB += spGRAZEinfo[LabDetIndex][0][sed_id] * boxLayerInfo->BB_DL / (spPREYinfo[LabDetIndex][0][sed_id] + small_num);
+
+	if(bm->ice_on == TRUE){
+
+		/* Should we check the other habitats? Can ice bacteria be in the water column? What happens when we get melt? */
+		eatIceBact += spGRAZEinfo[LabDetIndex][0][ice_id] * boxLayerInfo->ICEB_DL / (spPREYinfo[LabDetIndex][0][ice_id] + small_num);
+		eatIceBact += spGRAZEinfo[RefDetIndex][0][ice_id] * boxLayerInfo->ICEB_DR / (spPREYinfo[RefDetIndex][0][ice_id] + small_num);
+	}
 
 	/* Add ref det */
 	eatBactPB += spGRAZEinfo[RefDetIndex][0][wc_id] * boxLayerInfo->PB_DR / (spPREYinfo[RefDetIndex][0][wc_id] + small_num);
@@ -1016,7 +1058,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	SPgrazeDR = 0.0;
 	SPgrazeDL = 0.0;
 
-	for (habitat = wc_id; habitat <= epi_id; habitat++) {
+	for (habitat = wc_id; habitat <  bm->num_active_habitats; habitat++) {
 		SPgrazeDR += spGRAZEinfo[RefDetIndex][0][habitat];
 		SPgrazeDL += spGRAZEinfo[LabDetIndex][0][habitat];
 	}
@@ -1033,7 +1075,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 	preyID = i;
 		if (FunctGroupArray[preyID].isPrimaryProducer == TRUE) {
-			for (h = wc_id; h <= epi_id; h++) {
+			for (h = wc_id; h <  bm->num_active_habitats; h++) {
 				habitat = h;
 
 				/* if this prey is epibenthic scale to get units in m^2 not m^3*/
@@ -1060,8 +1102,8 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	}
 	/**/
 
-	*GrazeLive = FunctGroupArray[guildcase].GrazeLive[chrt];
 
+	*GrazeLive = FunctGroupArray[guildcase].GrazeLive[chrt];
 
 	/* Handle grazing of aquaculture feed */
 	if(FunctGroupArray[guildcase].isCultured)
@@ -1069,11 +1111,21 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	else
 		sp_GrazeFeed = 0.0;
 
-	sp_Growth = E1_sp * ((FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + sp_GrazeFeed) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
-			* SPgrazeDR;
+#ifndef VERTS_TURN_OFF_GROWTH
 
-	/**
+	sp_Growth = growth_scalar * (E1_sp * ((FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + sp_GrazeFeed) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
+			* SPgrazeDR);
 
+	/* Track growth due to non-vertebrates - vertebrates are handled in Partition_Grazed_fish */
+	if(bm->track_atomic_ratio == TRUE){
+		Vertebrates_Transfer_To_Pred(bm, boxLayerInfo, spGRAZEinfo, guildcase, chrt, growth_scalar, E1_sp, E2_sp, E3_sp, E4_sp, SPgrazeDL, SPgrazeDR, WC, Density);
+	}
+
+#else
+	sp_Growth = growth_scalar *  0;
+
+#endif
+	/*
 	//if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 	if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox) && (chrt == 0)) {
 		fprintf(bm->logFile, "%s:%d Vert Activities. GrazeLive = %.20Le, grazePlant = %.20e, grazeDL = %.20e, grazeDR = %.20e\n", FunctGroupArray[guildcase].groupCode,
@@ -1144,7 +1196,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	*ProdnDR = ((FunctGroupArray[guildcase].GrazeLive[chrt] + sp_GrazeFeed) * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp + SPgrazeDL * (1.0
 			- E3_sp) * FDGDL_sp + SPgrazeDR * (1.0 - E4_sp) * FDGDR_sp + Mort_biomass * FDM_sp) * (1.0 - FDL_sp) + sp_Wastes;
 
-	/**/
+	/**
 	assert((_finite(*ReleaseNH)));
 	//if(!(_finite(*ReleaseNH)) || !(_finite(*Mort))){
 	if ((bm->dayt > bm->checkstart) && (bm->debug == debug_deposit) && ((strcmp(FunctGroupArray[guildcase].groupCode, "FMM") == 0) || (strcmp(
@@ -1157,15 +1209,14 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 				"%s Density: %.20e, sp_Growth: %.20e, E1_sp: %.20e, sp_GrazeLive: %Le, E2_sp: %.20e, sp_GrazePlant: %.20e, E3_sp: %.20e, eatlabdet: %.20e, E4_sp: %.20e, eatrefdet: %.20e, Resp: %.20e\n",
 				FunctGroupArray[guildcase].groupCode, Density, sp_Growth, E1_sp, FunctGroupArray[guildcase].GrazeLive[chrt], E2_sp, sp_GrazePlant,
 				E3_sp, SPgrazeDL, E4_sp, SPgrazeDR, Resp);
-		/* Print the diagnostic grazing information to the log file */
+		// Print the diagnostic grazing information to the log file
 		//Print_Diagnostic_Grazing(bm, llogfp, guildcase, spGRAZEinfo);
 
 	}
-	/**/
+	**/
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-		fprintf(
-				llogfp,
+		fprintf(llogfp,
 				"Vertebrate_Activities outcomes: guildcase = %d, chrt = %d, eatBactPB = %.20e, eatBactBB = %.20e, GrazeLive = %.20e, Growth = %.20e, FRCsp = %.20e, Mort = %.20e, ReleaseNH = %.20e, ProdnDL = %.20e, ProdnDR = %.20e\n",
 				guildcase, chrt, eatBactPB, eatBactBB, *GrazeLive, *Growth, *FRCsp, *Mort, *ReleaseNH, *ProdnDL, *ProdnDR);
 	}
@@ -1239,7 +1290,7 @@ static void Fish_Respiration(MSEBoxModel *bm, int guildcase, double SN, double R
 static void Print_Diagnostic_Grazing(MSEBoxModel *bm, FILE *llogfp, int guildcase, double ***spGRAZEinfo) {
 	int habitat, i, kij;
 
-	for (habitat = wc_id; habitat <= epi_id; habitat++) {
+	for (habitat = wc_id; habitat < bm->num_active_habitats; habitat++) {
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
 			for (kij = 0; kij < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; kij++) {
 				fprintf(llogfp, "%s grazes on %s = %e\n", FunctGroupArray[guildcase].groupCode, FunctGroupArray[i].groupCode, spGRAZEinfo[i][kij][habitat]);

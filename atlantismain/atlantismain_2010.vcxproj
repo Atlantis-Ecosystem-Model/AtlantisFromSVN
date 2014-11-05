@@ -42,15 +42,15 @@
     <_ProjectFileVersion>10.0.30319.1</_ProjectFileVersion>
     <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Debug\</OutDir>
     <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Debug\</IntDir>
-    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</LinkIncremental>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</LinkIncremental>
     <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Release\</OutDir>
     <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Release\</IntDir>
     <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</LinkIncremental>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <PreBuildEvent>
-      <Command>
-      </Command>
+      <Command>rm DEBUG\atlantismain.obj
+buildSVNHeader.bat</Command>
     </PreBuildEvent>
     <ClCompile>
       <Optimization>Disabled</Optimization>
@@ -68,7 +68,7 @@
     <Link>
       <AdditionalOptions> /out:"Debug/atlantismain.exe" /nodefaultlib:"libcmt.lib" %(AdditionalOptions)</AdditionalOptions>
       <AdditionalDependencies>WSock32.lib;$(SolutionDir)netcdf\lib\netcdf.lib;$(SolutionDir)externalLibs\tre\tre_VS2005.lib;msvcprt.lib;$(SolutionDir)atphysics\Debug\atphysics.lib;$(SolutionDir)atlantisUtil\Debug\atlantisUtil.lib;$(SolutionDir)atSS3Link\Debug\atSS3Link.lib;$(SolutionDir)atmanage\Debug\atmanage.lib;$(SolutionDir)ateconomic\Debug\ateconomic.lib;$(SolutionDir)atecology\Debug\atecology.lib;$(SolutionDir)atassess\Debug\atassess.lib;$(SolutionDir)atharvest\Debug\atharvest.lib;$(SolutionDir)atimplementation\Debug\atimplementation.lib;$(SolutionDir)ConvertAtlantis\Debug\ConvertAtlantis.lib;$(SolutionDir)sjwlib\Debug\sjwlib.lib;$(SolutionDir)externalLibs\libiconv\lib\iconv_a.lib;$(SolutionDir)externalLibs\libcsoap.lib;$(SolutionDir)externalLibs\libxml2_a.lib;$(SolutionDir)externalLibs\zlib.lib;$(SolutionDir)externalLibs\nanohttp.lib;$(SolutionDir)externalLibs\Proj4Static.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <ShowProgress>LinkVerboseLib</ShowProgress>
+      <ShowProgress>NotSet</ShowProgress>
       <OutputFile>$(OutDir)atlantismain.exe</OutputFile>
       <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -106,47 +106,41 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\atlantisboxmodel.h" />
+    <ClInclude Include="include\atlantisSVN.h" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\atassess\atassess_2008.vcxproj">
+    <ProjectReference Include="..\atassess\atassess_2010.vcxproj">
       <Project>{ece361a3-c242-41e0-b57a-3f94b51ff16e}</Project>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
-    <ProjectReference Include="..\atecology\atecology_2008.vcxproj">
+    <ProjectReference Include="..\atecology\atecology_2010.vcxproj">
       <Project>{d46aac37-4480-42ea-9137-7ea19bbc5ffe}</Project>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
-    <ProjectReference Include="..\ateconomic\ateconomic_2008.vcxproj">
+    <ProjectReference Include="..\ateconomic\ateconomic_2010.vcxproj">
       <Project>{52b56edb-f5e5-4035-af02-cc01b3ca43a8}</Project>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
-    <ProjectReference Include="..\atharvest\atharvest_2008.vcxproj">
+    <ProjectReference Include="..\atharvest\atharvest_2010.vcxproj">
       <Project>{189e4949-ad6e-4ee1-bb80-fb553421e071}</Project>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
-    <ProjectReference Include="..\atimplementation\atimplementation_2008.vcxproj">
+    <ProjectReference Include="..\atimplementation\atimplementation_2010.vcxproj">
       <Project>{9847a4b5-3766-4988-9ac9-9731d33fee8a}</Project>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
-    <ProjectReference Include="..\atlantisUtil\atlantisUtil_2008.vcxproj">
+    <ProjectReference Include="..\atlantisUtil\atlantisUtil_2010.vcxproj">
       <Project>{e425ba46-290b-4731-9dd3-334b3412a653}</Project>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
-    <ProjectReference Include="..\atmanage\atmanage_2008.vcxproj">
+    <ProjectReference Include="..\atmanage\atmanage_2010.vcxproj">
       <Project>{5b36266f-1547-45c4-8ecb-ce81851a3448}</Project>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
-    <ProjectReference Include="..\atphysics\atphysics_2008.vcxproj">
+    <ProjectReference Include="..\atphysics\atphysics_2010.vcxproj">
       <Project>{7cfe48a2-09c4-401e-81ae-0e5f67b5d804}</Project>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
-    <ProjectReference Include="..\ConvertAtlantis\ConvertAtlantis_2008.vcxproj">
+    <ProjectReference Include="..\atSS3Link\atSS3Link.vcxproj">
+      <Project>{0bafe367-ed69-4eb4-8c4c-e0fe59e38b01}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\ConvertAtlantis\ConvertAtlantis_2010.vcxproj">
       <Project>{334a4410-28d1-46b4-b23b-f651d9d3d873}</Project>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
-    <ProjectReference Include="..\sjwlib\sjwlib_2008.vcxproj">
+    <ProjectReference Include="..\sjwlib\sjwlib_2010.vcxproj">
       <Project>{3da42e62-3b74-43a3-885b-42aa9975903f}</Project>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

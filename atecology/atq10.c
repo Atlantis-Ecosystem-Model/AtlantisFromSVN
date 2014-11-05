@@ -151,7 +151,6 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	} else
 		Tcorr = 1.0;
 
-
 	/**
 	 if(verbose)
 	 fprintf(llogfp,"Checking for temperature corrections in box: %d, (day: %e) with temp %e\n",
@@ -319,6 +318,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, F
 	int pHsensitive_sp = 0;
 	int stage = 0;
 	double pHscalar = 1.0;
+	double growth_scalar;
 
 	/* Get pHCorr value - to apply to the nitrification - from Huesemann et al 2002 */
 	double pHCorr = -1.5 + 0.3 * current_PH;
@@ -348,6 +348,11 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, F
 
 					FunctGroupArray[sp].SP_C[cohort] = FunctGroupArray[sp].C_T15[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar;
 					FunctGroupArray[sp].mum[cohort] = FunctGroupArray[sp].mum_T15[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar;
+
+					growth_scalar = Ecology_Get_Growth_Scalar(bm, sp, cohort);
+
+					FunctGroupArray[sp].mum[cohort] = FunctGroupArray[sp].mum[cohort] * growth_scalar;
+
 
 					if(!(_finite(FunctGroupArray[sp].SP_C[cohort]))){
 						quit("SP_C is not finite for species %s cohort %d\n", FunctGroupArray[sp].groupCode, cohort);
@@ -413,7 +418,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, F
 				for(stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
 					FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
 					FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
-
+                    
 					/* Test values */
 					FunctGroupArray[sp].cohortSpeciesParams[stage][mE_id] = 0; //1e-05;
 				}

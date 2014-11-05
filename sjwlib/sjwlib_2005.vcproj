@@ -194,6 +194,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\erfc.c"
+				>
+			</File>
+			<File
 				RelativePath=".\geodetic.c"
 				>
 			</File>
@@ -223,6 +227,10 @@
 			</File>
 			<File
 				RelativePath=".\netcdf.c"
+				>
+			</File>
+			<File
+				RelativePath=".\nrcdflib.c"
 				>
 			</File>
 			<File

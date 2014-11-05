@@ -149,6 +149,7 @@ void Report_Annual_Harvest(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp) {
 	int k, n, b, ij;
+    //double totcumcatch = 0;
 
 	/* Reset catch and cumulative statistics for the year */
 	for (n = 0; n < bm->K_num_fisheries; n++) {
@@ -166,11 +167,26 @@ void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp) {
 			if (FunctGroupArray[k].isImpacted == TRUE) {
 				for (b = 0; b < bm->nbox; b++) {
 					bm->CumDiscards[k][n][b] = 0;
-
 					for (ij = 0; ij < bm->wcnz; ij++) {
+                        /*
+                        if( k == 17 ) {
+                            totcumcatch = Harvest_Get_TotCumCatch(k, n, bm->thisyear);
+                            fprintf(llogfp, "Time: %e %s %s in box %d-%d reset CumCatch of %e (ToCumCatch %e CatchSum: %e)\n", bm->dayt,
+                                    FunctGroupArray[k].groupCode, FisheryArray[n].name, b, ij, bm->CumCatch[k][n][b][ij], totcumcatch, CatchSum[k][tscocatch_id]);
+                        }
+                        */
+
 						bm->Catch[b][k][n][ij] = 0.0;
 						bm->CumCatch[k][n][b][ij] = 0.0;
 					}
+                    
+                    if ((FunctGroupArray[k].speciesParams[flag_id] == TRUE) && (FunctGroupArray[k].groupAgeType == AGE_STRUCTURED)){
+                        for (ij = 0; ij < FunctGroupArray[k].numCohorts * FunctGroupArray[k].numGeneTypes; ij++) {
+                            FunctGroupArray[k].SizeCaught[ij][n][b] = 0.0;
+                            FunctGroupArray[k].SizeDiscard[ij][n][b] = 0.0;
+                        }
+                    }
+
 				}
 				bm->TotCumDiscards[k][n] = 0.0;
 				if(bm->OldCatchReset){
@@ -186,6 +202,7 @@ void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp) {
 				bm->TripCatch[k][n] = 0.0; // Reset here incase economic module not on, but still want the behaviour
 				bm->TotCumRecCatch[k] = 0.0;
 			}
+            
 		}
 	}
 	return;

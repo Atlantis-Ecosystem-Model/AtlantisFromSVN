@@ -540,9 +540,9 @@ void readFisheryScenarioFlags(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 
 	readFisheryAgeDistrubutionXML(bm, fileName, attributeGroupNode, "CatchAgeDistributions", proportion_check, bm->CatchTS_agedistrib);
 
-	/* Depth restrictions */
 	Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "highgrade_thresh", &bm->highgrade_thresh);
 	Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, q_id);
+        
 }
 
 /**
@@ -590,6 +590,9 @@ void readFisheryHabitat(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	k_pattern = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, no_checking, "k_pattern");
 	k_patches = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, no_checking, "k_patches");
 	Util_XML_Read_Fishery_Param_Double(bm, fileName, childGroupingNode, "BoxHabitatProportion", no_checking, k_cover, bm->nbox);
+    
+    if(k_pattern <= -1.0)
+        quit("k_pattern must be > -1.0\n");
 }
 
 /*

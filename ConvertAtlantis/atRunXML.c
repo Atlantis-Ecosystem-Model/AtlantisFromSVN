@@ -30,8 +30,8 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	xmlInitParser();
 	LIBXML_TEST_VERSION
 
-	if ((fp = Open_Input_File(bm->inputFolder,fileName, "rt")) == NULL) {
-		quit("Cannot open run input file %s. \n", fileName);
+	if ((fp = Open_Input_File(bm->inputFolder, fileName, "rt")) == NULL) {
+		quit("Cannot open run input file %s%s\n", bm->inputFolder, fileName);
 	}
 
 	doc = xmlNewDoc((unsigned char *) "1.0");
@@ -105,10 +105,15 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flaggape", "Periodically list prey vs gape statistics (tuning diagnostic)", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagchecksize", "Periodically list relative size (tuning diagnostic)", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagagecheck", "Periodically list age structure per cohort (tuning diagnostic)", "", XML_TYPE_BOOLEAN,"0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagdietcheck", "Periodically list realised diet matchups (tuning diagnostic)", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkNH", "Give detailed logged output for NH in checkbox", "", XML_TYPE_BOOLEAN,"0");
+
+    //Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "masscheck", "Give conservation of mass check for species defined by which_check", "", XML_TYPE_BOOLEAN,"0");
+    
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkDL", "Give detailed logged output for DL in checkbox", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkDR", "Give detailed logged output for DR in checkbox", "", XML_TYPE_BOOLEAN,"0");
+    
+   // Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "masscheck", "Give conservation of mass check for species defined by which_check", "", XML_TYPE_BOOLEAN,"0");
+    
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkbiom", "Give detailed logged output for biomasses in checkbox", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "which_fleet",
 			"ID number of fleet to track (if don't want to track anything set to a value greater than the number of fleets)", "", XML_TYPE_INTEGER, "0");

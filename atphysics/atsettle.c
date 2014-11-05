@@ -70,13 +70,15 @@ void settleBMwc(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogfp
     for(n=0; n<bm->ntracer; n++) {
 		double v = bm->tinfo[n].svel + bm->tinfo[n].xvel;
 
-
+        //fprintf(bm->logFile,"Time: %e doing %s with v: %e\n", bm->dayt, bm->tinfo[n].name, v);
+        
+        
 		/* Skip diagnostic tracers */
 		if( !bm->tinfo[n].inwc && !bm->tinfo[n].insed )
 			continue;
 
 		/* Skip tracers with zero settling velocity */
-			if( v == 0.0 )
+        if( v == 0.0 )
 			continue;
 
 			/* If settling velocity is positive,

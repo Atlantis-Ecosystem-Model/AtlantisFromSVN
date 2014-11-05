@@ -102,7 +102,7 @@ void Start_CLAM(MSEBoxModel *bm, char *inputFileName) {
 		/* Terminate the process */
 		TerminateProcess(pi.hProcess, 0);
 		fclose(fp);
-		quit("There was an error with the CLAM model. Please check the error file %s for more information.\n", errorFileName);
+		quit("There was an error with the CLAM model. Please check the error file %s%s for more information.\n", bm->inputFolder, errorFileName);
 	}
 
 	printf("atCLAMLink: No CLAM error file found. Thats a good thing!\n");
@@ -111,7 +111,7 @@ void Start_CLAM(MSEBoxModel *bm, char *inputFileName) {
 	if( (fp = Open_Input_File(bm->inputFolder,finishedFileName, "r")) == NULL) {
 		/* Terminate the process */
 		TerminateProcess(pi.hProcess, 0);
-		quit("CLAM Model did not finish successfully. Please check the error file %s.\n", errorFileName);
+		quit("CLAM Model did not finish successfully. Please check the error file %s%s.\n", bm->inputFolder, errorFileName);
 	}
 	fclose(fp);
 
@@ -136,7 +136,6 @@ static void Create_CLAM_Input_File(MSEBoxModel *bm, char *inputFileName) {
 	int i;
 	FILE *fp;
 
-	printf("inputFileName = %s\n", inputFileName);
 	/* Create file */
 	if ((fp = fopen(inputFileName, "w")) == NULL)
 		quit("Create_CLAM_Input_File: Can't open input file '%s'\n", inputFileName);
@@ -210,7 +209,7 @@ void Parse_CLAM_OutputFile(MSEBoxModel *bm, int scenarioIndex, int strategyIndex
 
 	/* Create file */
 	if ((infile = Open_Input_File(bm->inputFolder,outputFileName, "r")) == NULL)
-		quit("createCLAMiniFile: Can't open %s\n", outputFileName);
+		quit("createCLAMiniFile: Can't open %s%s\n", bm->inputFolder, outputFileName);
 
 	/* Loop for all lines */
 	fseek(infile, 0L, 0);

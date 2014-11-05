@@ -208,27 +208,18 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 			for (n = 0; n < bm->K_num_fisheries; n++) {
 
-				bm->TripCatch[sp][n] += bm->Catch[ij][sp][n][nl];
-				TotCumCatch[sp][n][bm->thisyear] += bm->Catch[ij][sp][n][nl];
-				bm->TotCumBiCatch[sp][n] += bm->Catch[ij][sp][n][nl];
-				bm->CumCatch[sp][n][ij][nl] += bm->Catch[ij][sp][n][nl];
+                if(bm->Catch[ij][sp][n][nl] > 0.0) {
+                    bm->TripCatch[sp][n] += bm->Catch[ij][sp][n][nl];
+                    TotCumCatch[sp][n][bm->thisyear] += bm->Catch[ij][sp][n][nl];
+                    bm->TotCumBiCatch[sp][n] += bm->Catch[ij][sp][n][nl];
+                    bm->CumCatch[sp][n][ij][nl] += bm->Catch[ij][sp][n][nl];
+                } 
 
 //				if(bm->CumCatch[sp][n][ij][nl] > 0)
 //					fprintf(bm->logFile, "bm->CumCatch[%s][%s][ij][nl] = %e\n", FunctGroupArray[sp].groupCode,  FisheryArray[n].fisheryCode, bm->CumCatch[sp][n][ij][nl]);
 				//fprintf(bm->logFile, "bm->TripCatch[%s][%d] = %e\n", FunctGroupArray[sp].groupCode, n, bm->TripCatch[sp][n]);
-
-				/**
-				 if(strcmp(FunctGroupArray[sp].groupCodesp, "BMD") == 0) &&  bm->Catch[ij][k][n][nl] > 0)
-				 fprintf(llogfp, "Time: %e, %s %s box-%d-%d uncorrectTotCumCatch: %e, TotCumCatch: %e TotCumBiCatch: %e, CumCatch: %e, Catch: %e\n",
-				 bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode,
-				 ij, nl,
-				 TotCumCatch[sp][n][bm->thisyear],
-				 TotCumCatch[sp][n][bm->thisyear] * bm->X_CN * mg_2_kg,
-				 bm->TotCumBiCatch[sp][n],
-				 bm->CumCatch[sp][n][ij][nl],
-				 bm->Catch[ij][sp][n][nl] * bm->X_CN * mg_2_kg);
-				 **/
-
+                
+                /* Re-initialise */
 				bm->Catch[ij][sp][n][nl] = 0.0;
 			}
 		}
@@ -390,7 +381,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 	//fprintf(llogfp,"Time: %e, %s, do_debug_orig: %d (debug: %d which_check: %s, checkbox: %d, checkstart: %e, checkstop: %e\n",
 	//	bm->dayt, bm->spNAME[guildcase], do_debug_orig, bm->debug, bm->spNAME[bm->which_check], bm->checkbox, bm->checkstart, bm->checkstop);
 
-	if (verbose > 1)
+	if (verbose > 3)
 		printf("Fishing and Bycatch\n");
 
 	if (do_debug_orig || do_debug_dis_orig)
@@ -425,7 +416,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 	flagspfish = (int) (FunctGroupArray[guildcase].speciesParams[flagfish_id]);
 
 	sp = guildcase;
-	stage = Get_Cohort_Stage(bm, guildcase, chrt);
+	stage = FunctGroupArray[guildcase].cohort_stage[chrt];
 
 	/* Convert model weight (mg AFDSW) into g wet weight and then length in cm */
 	if (FunctGroupArray[guildcase].isVertebrate == TRUE) {
@@ -502,7 +493,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 			flagimposecatch = 0;
 
 		if (flagimposecatch || depend_dis)
-			boxkey_id = BoxKeyMap[bm->current_box][catchkey_id];
+			boxkey_id = bm->BoxKeyMap[bm->current_box][catchkey_id];
 		else
 			boxkey_id = 0;
 
@@ -516,6 +507,8 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 				&SPtoFC, &mpa_losses, llogfp) < 0) {
 			continue;
 		}
+        if(SPtoFC < 0.0)
+            SPtoFC = 0.0;
 
 		if(do_debug){
 			//fprintf(llogfp, "Catch Outcomes %s:%d SPtoFC = %.20e\n", FunctGroupArray[sp].groupCode, chrt, SPtoFC);
@@ -531,9 +524,13 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 
 		/* Calculate total discards - minus any that are discarded and survive the experience */
 		FCtoDR = loadDetFC * SPtoFC * prop_dis_dead;
+        if(FCtoDR < 0.0)
+            FCtoDR = 0.0;
 
 		/* Calculate the proportion of the catch that is discarded that survive the experience */
 		survivors = loadDetFC * SPtoFC * (1.0 - prop_dis_dead);
+        if(survivors < 0.0)
+            survivors = 0.0;
 
 		/* Correct for those that survive discarding */
 		(*waste) += FCtoDR;
@@ -600,11 +597,19 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		bm->Discards[bm->current_box][guildcase][nf] += bm->FishingResults[nf][Discards_result_id];
 
 		/* Update any impacts on rugosity */
-
+        
+        
 	}
 
 	/* Return total number dead */
 	*numsdead = deadnums;
+
+    /*
+	if(guildcase == bm->which_check) {
+		fprintf(llogfp,"time: %e box%d-%d sp: %s chrt: %d adding numsdead: %e\n",
+                bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, deadnums);
+    }
+    */
 
 	return TRUE;
 
@@ -1561,7 +1566,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 								sn = FunctGroupArray[sp].structNTracers[n];
 								rn = FunctGroupArray[sp].resNTracers[n];
 								den = FunctGroupArray[sp].NumsTracers[n];
-								stage = Get_Cohort_Stage(bm, sp, n);
+								stage = FunctGroupArray[sp].cohort_stage[n];
 
 								spbiom = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 
