@@ -212,14 +212,14 @@
 
  26-02-2010 Bec Gorton
  Removed the following arrays:
- bm->NutsProd = Util_Alloc_Init_2D_Double(K_num_global_nonliving, epi_id, 0.0);
- bm->NutsProdGlobal = Util_Alloc_Init_3D_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
- bm->NutsLost = Util_Alloc_Init_2D_Double(K_num_global_nonliving, epi_id, 0.0);
- bm->NutsLostGlobal = Util_Alloc_Init_3D_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
- bm->DetritusProd = Util_Alloc_Init_2D_Double(K_num_global_nonliving, epi_id, 0.0);
- bm->DetritusProdGlobal = Util_Alloc_Init_3D_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
- bm->DetritusLost = Util_Alloc_Init_2D_Double(K_num_global_nonliving, epi_id, 0.0);
- bm->DetritusLostGlobal = Util_Alloc_Init_3D_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+ bm->NutsProd = Util_Alloc_Init_2D_Double(K_num_global_nonliving, EPIFAUNA, 0.0);
+ bm->NutsProdGlobal = Util_Alloc_Init_3D_Double(K_num_global_nonliving, EPIFAUNA, nlevel_id, 0.0);
+ bm->NutsLost = Util_Alloc_Init_2D_Double(K_num_global_nonliving, EPIFAUNA, 0.0);
+ bm->NutsLostGlobal = Util_Alloc_Init_3D_Double(K_num_global_nonliving, EPIFAUNA, nlevel_id, 0.0);
+ bm->DetritusProd = Util_Alloc_Init_2D_Double(K_num_global_nonliving, EPIFAUNA, 0.0);
+ bm->DetritusProdGlobal = Util_Alloc_Init_3D_Double(K_num_global_nonliving, EPIFAUNA, nlevel_id, 0.0);
+ bm->DetritusLost = Util_Alloc_Init_2D_Double(K_num_global_nonliving, EPIFAUNA, 0.0);
+ bm->DetritusLostGlobal = Util_Alloc_Init_3D_Double(K_num_global_nonliving, EPIFAUNA, nlevel_id, 0.0);
 
  These are now stored in the BoxLayerValues structure that is allocated in Bio_Process - this
  stores values in the current box layer. Getting rid of the global arrays will assists us to
@@ -386,6 +386,8 @@ typedef enum {
 	ICE_BASED
 } HABITAT_TYPES;
 
+#define nlevel_id ICE_BASED + 1
+
 
 /* Useful macros */
 /**/
@@ -438,11 +440,6 @@ typedef enum {
 #define s_2_yr 31536000			 /* seconds in a year */
 #define per_m2_from_per_km2 0.000001
 #define per_km2_from_per_m2 1000000
-
-//TODO change to enum model_type (WATER_COLUMN, SEDIMENT, EPI_BENTHIC}
-#define wcModel 1
-#define sedModel 2
-#define epiModel 3
 
 #define one_dt 0
 #define two_dt 1
@@ -664,13 +661,8 @@ typedef enum {
  (i.e. ids for global arrays passing prey eaten, NH release etc from itcount == 1
  to later itcounts)
  */
-#define wc_id 0
-#define sed_id 1
-#define epi_id 2
-#define ice_id 3
-#define nlevel_id 4
 
-#define growth_id 4  /* growth_id and death_id are used with wc_id, sed_id and epi_id in MaxFluxCheck */
+#define growth_id 4  /* growth_id and death_id are used with WC, SED and EPIFAUNA in MaxFluxCheck */
 #define death_id 5
 
 #define DLdet_id 0
@@ -3585,7 +3577,7 @@ typedef struct {
 	int ice_on; /**< If ice components activated */
 	int terrestrial_on; /**< If terrestrial components allowed */
 
-	int num_active_habitats;	/* If we have ice and/or land then this will be increased past the normal epi_id value */
+	int num_active_habitats;	/* If we have ice and/or land then this will be increased past the normal EPIFAUNA value */
 
 
 	/**@name

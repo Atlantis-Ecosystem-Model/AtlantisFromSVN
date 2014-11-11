@@ -246,7 +246,7 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 	bm->current_box = pBox->n;
 
 	/* Calculate temperature sensitive parameters of models */
-	Parameter_Q10(bm, pBox, bm->dayt, 1, 0, pBox->nz - 1, midpoint, wc_id, llogfp);
+	Parameter_Q10(bm, pBox, bm->dayt, 1, 0, pBox->nz - 1, midpoint, WC, llogfp);
 
 	/* Calculate light intensity on surfaces or bottoms of water column cells */
 	if (bm->lim_sun_hours)
@@ -413,7 +413,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 		/* If need be determine depth specific biological parameters */
 		if (numwclayer > 1)
-			Parameter_Q10(bm, pBox, bm->dayt, numwclayer, current_depth, bm->current_layer, midpoint, wc_id, llogfp);
+			Parameter_Q10(bm, pBox, bm->dayt, numwclayer, current_depth, bm->current_layer, midpoint, WC, llogfp);
 
 		if(bm->flag_fisheries_on)
 			Harvest_Init_Layer_Arrays(bm, bm->current_box, bm->current_layer, llogfp);
@@ -451,7 +451,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		 if need be determine depth specific biological parameters */
 		cell_depth = cell_depth - pBox->dz[0];
 		if (numwclayer > 1)
-			Parameter_Q10(bm, pBox, bm->dayt, numwclayer, current_depth, 0, midpoint, sed_id, llogfp);
+			Parameter_Q10(bm, pBox, bm->dayt, numwclayer, current_depth, 0, midpoint, SED, llogfp);
 
 		/* From the second top cell to the last cell */
 		for (ij = pBox->sm.topk + 1; ij < numsmlayer; ij++) {
@@ -503,7 +503,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		 if need be determine depth specific biological parameters */
 		cell_depth = cell_depth - pBox->dz[bm->current_layer];
 		if (numwclayer > 1)
-			Parameter_Q10(bm, pBox, bm->dayt, numwclayer, current_depth, bm->current_layer, midpoint, wc_id, llogfp);
+			Parameter_Q10(bm, pBox, bm->dayt, numwclayer, current_depth, bm->current_layer, midpoint, WC, llogfp);
 
 		if(bm->flag_fisheries_on)
 			Harvest_Init_Layer_Arrays(bm, bm->current_box, bm->current_layer, llogfp);

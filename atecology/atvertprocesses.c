@@ -790,7 +790,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				guildcase, level_id, boxLayerInfo->PB_DL, boxLayerInfo->PB_DR, boxLayerInfo->BB_DL, boxLayerInfo->BB_DR, DLsed, DRsed, DCsed);
 	}
 
-	if (level_id == epi_id)
+	if (level_id == EPIFAUNA)
 		do_level = 1;
 	else if ((bm->current_layer != 0) || waterboundary)
 		do_level = 1;
@@ -820,7 +820,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 		boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDRsed_id] = 0.0;
 
 		/* If in epibenthic layer find availability of benthic groups in sediment */
-		if (level_id != wc_id)
+		if (level_id != WC)
 			Calculate_Sediment_Prey_Avail(bm, boxLayerInfo, guildcase, spPREYinfo, &avail_BB);
 		else
 			avail_BB = 0.0;
@@ -852,36 +852,36 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				FunctGroupArray[guildcase].dead[cohort] += Vmortality;
 				TotSP += Vtotchrt;
 
-				boxLayerInfo->DetritusProd[wc_id][DLdet_id] += VprodDLchrt;
-				boxLayerInfo->DetritusProd[wc_id][DRdet_id] += VprodDRchrt;
+				boxLayerInfo->DetritusProd[WC][DLdet_id] += VprodDLchrt;
+				boxLayerInfo->DetritusProd[WC][DRdet_id] += VprodDRchrt;
 
 				if(bm->track_atomic_ratio == TRUE){
 
 					/* Keep track of P ratio in DR and DL */
-					Gain_Element(bm, boxLayerInfo, wc_id, RefDetIndex, 0, guildcase, cohort, VprodDRchrt, level_id, isGlobal);
-					Gain_Element(bm, boxLayerInfo, wc_id, LabDetIndex, 0, guildcase, cohort, VprodDLchrt, level_id, isGlobal);
+					Gain_Element(bm, boxLayerInfo, WC, RefDetIndex, 0, guildcase, cohort, VprodDRchrt, level_id, isGlobal);
+					Gain_Element(bm, boxLayerInfo, WC, LabDetIndex, 0, guildcase, cohort, VprodDLchrt, level_id, isGlobal);
 
 					/* P release due to respiration and excretion*/
-					//Calculate_Element_Release(bm, boxLayerInfo, guildcase, VreleaseNHchrt, wc_id, level_id);
+					//Calculate_Element_Release(bm, boxLayerInfo, guildcase, VreleaseNHchrt, WC, level_id);
 				}
 
 
-				boxLayerInfo->NutsProd[wc_id][NH_id] += VreleaseNHchrt;
+				boxLayerInfo->NutsProd[WC][NH_id] += VreleaseNHchrt;
 
 				/* Update global fluxes */
-				boxLayerInfo->DetritusProdGlobal[level_id][wc_id][DLdet_id] += VprodDLchrt;
-				boxLayerInfo->DetritusProdGlobal[level_id][wc_id][DRdet_id] += VprodDRchrt;
+				boxLayerInfo->DetritusProdGlobal[level_id][WC][DLdet_id] += VprodDLchrt;
+				boxLayerInfo->DetritusProdGlobal[level_id][WC][DRdet_id] += VprodDRchrt;
 
-				boxLayerInfo->NutsProdGlobal[level_id][wc_id][NH_id] += VreleaseNHchrt;
+				boxLayerInfo->NutsProdGlobal[level_id][WC][NH_id] += VreleaseNHchrt;
 
 				for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
 					for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohorts * FunctGroupArray[preyID].numGeneTypes; prey_chrt++) {
                         if(bm->flagWCVert && (FunctGroupArray[preyID].groupAgeType == AGE_STRUCTURED)) {
-                        	if(GRAZEinfo[preyID][prey_chrt][wc_id] > 0){
-                        		UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, wc_id, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+                        	if(GRAZEinfo[preyID][prey_chrt][WC] > 0){
+                        		UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, WC, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
                         	}
 						} else {
-							for (hab = wc_id; hab <= bm->num_active_habitats; hab++) {
+							for (hab = WC; hab <= bm->num_active_habitats; hab++) {
 								if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
 									UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
 								}
@@ -899,10 +899,10 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 
 				/* Diagnostic information storage */
 				boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostNH_id] += VreleaseNHchrt;
-				boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDL_id] += VprodDLchrt - spGRAZEinfo[LabDetIndex][0][wc_id];
-				boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDR_id] += VprodDRchrt - spGRAZEinfo[RefDetIndex][0][wc_id];
-				boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDLsed_id] += -spGRAZEinfo[LabDetIndex][0][sed_id];
-				boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDRsed_id] += -spGRAZEinfo[RefDetIndex][0][sed_id];
+				boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDL_id] += VprodDLchrt - spGRAZEinfo[LabDetIndex][0][WC];
+				boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDR_id] += VprodDRchrt - spGRAZEinfo[RefDetIndex][0][WC];
+				boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDLsed_id] += -spGRAZEinfo[LabDetIndex][0][SED];
+				boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDRsed_id] += -spGRAZEinfo[RefDetIndex][0][SED];
 			} else {
 				FunctGroupArray[guildcase].grow[cohort][SN_id] = 0.0;
 				FunctGroupArray[guildcase].grow[cohort][RN_id] = 0.0;
@@ -1038,19 +1038,19 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	eatIceBact = 0.0;
 
 	/* Add labile det */
-	eatBactPB += spGRAZEinfo[LabDetIndex][0][wc_id] * boxLayerInfo->PB_DL / (spPREYinfo[LabDetIndex][0][wc_id] + small_num);
-	eatBactBB += spGRAZEinfo[LabDetIndex][0][sed_id] * boxLayerInfo->BB_DL / (spPREYinfo[LabDetIndex][0][sed_id] + small_num);
+	eatBactPB += spGRAZEinfo[LabDetIndex][0][WC] * boxLayerInfo->PB_DL / (spPREYinfo[LabDetIndex][0][WC] + small_num);
+	eatBactBB += spGRAZEinfo[LabDetIndex][0][SED] * boxLayerInfo->BB_DL / (spPREYinfo[LabDetIndex][0][SED] + small_num);
 
 	if(bm->ice_on == TRUE){
 
 		/* Should we check the other habitats? Can ice bacteria be in the water column? What happens when we get melt? */
-		eatIceBact += spGRAZEinfo[LabDetIndex][0][ice_id] * boxLayerInfo->ICEB_DL / (spPREYinfo[LabDetIndex][0][ice_id] + small_num);
-		eatIceBact += spGRAZEinfo[RefDetIndex][0][ice_id] * boxLayerInfo->ICEB_DR / (spPREYinfo[RefDetIndex][0][ice_id] + small_num);
+		eatIceBact += spGRAZEinfo[LabDetIndex][0][ICE_BASED] * boxLayerInfo->ICEB_DL / (spPREYinfo[LabDetIndex][0][ICE_BASED] + small_num);
+		eatIceBact += spGRAZEinfo[RefDetIndex][0][ICE_BASED] * boxLayerInfo->ICEB_DR / (spPREYinfo[RefDetIndex][0][ICE_BASED] + small_num);
 	}
 
 	/* Add ref det */
-	eatBactPB += spGRAZEinfo[RefDetIndex][0][wc_id] * boxLayerInfo->PB_DR / (spPREYinfo[RefDetIndex][0][wc_id] + small_num);
-	eatBactBB += spGRAZEinfo[RefDetIndex][0][sed_id] * boxLayerInfo->BB_DR / (spPREYinfo[RefDetIndex][0][sed_id] + small_num);
+	eatBactPB += spGRAZEinfo[RefDetIndex][0][WC] * boxLayerInfo->PB_DR / (spPREYinfo[RefDetIndex][0][WC] + small_num);
+	eatBactBB += spGRAZEinfo[RefDetIndex][0][SED] * boxLayerInfo->BB_DR / (spPREYinfo[RefDetIndex][0][SED] + small_num);
 
 	eatBactPB = eatBactPB * PB_scale;
 	eatBactBB = eatBactBB * BB_scale;
@@ -1058,13 +1058,13 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	SPgrazeDR = 0.0;
 	SPgrazeDL = 0.0;
 
-	for (habitat = wc_id; habitat <  bm->num_active_habitats; habitat++) {
+	for (habitat = WC; habitat <  bm->num_active_habitats; habitat++) {
 		SPgrazeDR += spGRAZEinfo[RefDetIndex][0][habitat];
 		SPgrazeDL += spGRAZEinfo[LabDetIndex][0][habitat];
 	}
 
-	spGRAZEinfo[pelagicBactIndex][0][wc_id] = eatBactPB;
-	spGRAZEinfo[SedBactIndex][0][sed_id] = eatBactBB;
+	spGRAZEinfo[pelagicBactIndex][0][WC] = eatBactPB;
+	spGRAZEinfo[SedBactIndex][0][SED] = eatBactBB;
 	eatBact = eatBactPB + eatBactBB;
 	FunctGroupArray[guildcase].GrazeLive[chrt] += eatBact;
 
@@ -1075,7 +1075,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 	preyID = i;
 		if (FunctGroupArray[preyID].isPrimaryProducer == TRUE) {
-			for (h = wc_id; h <  bm->num_active_habitats; h++) {
+			for (h = WC; h <  bm->num_active_habitats; h++) {
 				habitat = h;
 
 				/* if this prey is epibenthic scale to get units in m^2 not m^3*/
@@ -1093,9 +1093,9 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	/**/
 	if (_isnan(FunctGroupArray[guildcase].GrazeLive[chrt])) {
 	//if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox) && (chrt == 0)) {
-		fprintf(llogfp, "%s, sp_GrazeLive: %Le, spGRAZEinfo[DC][sed_id]: %.20e, spGRAZEinfo[DC][wc_id]: %.20e, eatBact: %.20e\n",
-				FunctGroupArray[guildcase].groupCode, FunctGroupArray[guildcase].GrazeLive[chrt], spGRAZEinfo[CarrionIndex][0][sed_id],
-				spGRAZEinfo[CarrionIndex][0][wc_id], eatBact);
+		fprintf(llogfp, "%s, sp_GrazeLive: %Le, spGRAZEinfo[DC][SED]: %.20e, spGRAZEinfo[DC][WC]: %.20e, eatBact: %.20e\n",
+				FunctGroupArray[guildcase].groupCode, FunctGroupArray[guildcase].GrazeLive[chrt], spGRAZEinfo[CarrionIndex][0][SED],
+				spGRAZEinfo[CarrionIndex][0][WC], eatBact);
 
 		/* Print the diagnostic grazing information to the log file */
 		Print_Diagnostic_Grazing(bm, llogfp, guildcase, spGRAZEinfo);
@@ -1107,7 +1107,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 	/* Handle grazing of aquaculture feed */
 	if(FunctGroupArray[guildcase].isCultured)
-		sp_GrazeFeed = spGRAZEinfo[AquacultFeedIndex][0][wc_id];
+		sp_GrazeFeed = spGRAZEinfo[AquacultFeedIndex][0][WC];
 	else
 		sp_GrazeFeed = 0.0;
 
@@ -1290,7 +1290,7 @@ static void Fish_Respiration(MSEBoxModel *bm, int guildcase, double SN, double R
 static void Print_Diagnostic_Grazing(MSEBoxModel *bm, FILE *llogfp, int guildcase, double ***spGRAZEinfo) {
 	int habitat, i, kij;
 
-	for (habitat = wc_id; habitat < bm->num_active_habitats; habitat++) {
+	for (habitat = WC; habitat < bm->num_active_habitats; habitat++) {
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
 			for (kij = 0; kij < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; kij++) {
 				fprintf(llogfp, "%s grazes on %s = %e\n", FunctGroupArray[guildcase].groupCode, FunctGroupArray[i].groupCode, spGRAZEinfo[i][kij][habitat]);

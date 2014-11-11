@@ -672,26 +672,26 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 				if (FunctGroupArray[pred].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 					for (cohort = 0; cohort < FunctGroupArray[pred].numStages; cohort++) {
 						if (FunctGroupArray[prey].isDetritus == FALSE) {
-							FunctGroupArray[pred].pSPEat[cohort][prey][sed_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
+							FunctGroupArray[pred].pSPEat[cohort][prey][SED] = FunctGroupArray[pred].pSPEat[cohort][prey][WC];
 						}
-						FunctGroupArray[pred].pSPEat[cohort][prey][epi_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
+						FunctGroupArray[pred].pSPEat[cohort][prey][EPIFAUNA] = FunctGroupArray[pred].pSPEat[cohort][prey][WC];
 
 						if(bm->ice_on){
 							if(FunctGroupArray[pred].habitatCoeffs[ICE_BASED] > 0 || FunctGroupArray[prey].habitatCoeffs[ICE_BASED] > 0)
-								FunctGroupArray[pred].pSPEat[cohort][prey][ice_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
+								FunctGroupArray[pred].pSPEat[cohort][prey][ICE_BASED] = FunctGroupArray[pred].pSPEat[cohort][prey][WC];
 						}
 					}
 				} else {
 					cohort = 0;
 
 					if (FunctGroupArray[prey].isDetritus == FALSE) {
-						FunctGroupArray[pred].pSPEat[cohort][prey][sed_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
+						FunctGroupArray[pred].pSPEat[cohort][prey][SED] = FunctGroupArray[pred].pSPEat[cohort][prey][WC];
 					}
-					FunctGroupArray[pred].pSPEat[cohort][prey][epi_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
+					FunctGroupArray[pred].pSPEat[cohort][prey][EPIFAUNA] = FunctGroupArray[pred].pSPEat[cohort][prey][WC];
 
 					if(bm->ice_on){
 						if(FunctGroupArray[pred].habitatCoeffs[ICE_BASED] > 0 || FunctGroupArray[prey].habitatCoeffs[ICE_BASED] > 0)
-							FunctGroupArray[pred].pSPEat[cohort][prey][ice_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
+							FunctGroupArray[pred].pSPEat[cohort][prey][ICE_BASED] = FunctGroupArray[pred].pSPEat[cohort][prey][WC];
 					}
 				}
 			}
@@ -705,23 +705,23 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 				for (chrtstage = 0; chrtstage < FunctGroupArray[pred].numStages; chrtstage++) {
 					for (preyage = 0; preyage < FunctGroupArray[prey].numStages; preyage++) {
 
-						if (!FunctGroupArray[pred].pSPEat[juv_id][prey][wc_id] && bm->pSPVERTeat[pred][prey][chrtstage][preyage] > 0) {
+						if (!FunctGroupArray[pred].pSPEat[juv_id][prey][WC] && bm->pSPVERTeat[pred][prey][chrtstage][preyage] > 0) {
 
 							/* If any of this groups cohorts each this prey then set the general pSPEat array to true */
-							FunctGroupArray[pred].pSPEat[juv_id][prey][wc_id] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
+							FunctGroupArray[pred].pSPEat[juv_id][prey][WC] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
 							if (FunctGroupArray[prey].isDetritus == FALSE) {
-								FunctGroupArray[pred].pSPEat[juv_id][prey][sed_id] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
+								FunctGroupArray[pred].pSPEat[juv_id][prey][SED] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
 							}
-							FunctGroupArray[pred].pSPEat[juv_id][prey][epi_id] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
+							FunctGroupArray[pred].pSPEat[juv_id][prey][EPIFAUNA] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
 
 							//if(bm->which_check == pred){
 							//	fprintf(llogfp,"EcolInit: %s on %s chrtstage: %d, pSPeat: %.20e, pSPVERTeat: %e\n",
-							//			FunctGroupArray[pred].groupCode, FunctGroupArray[prey].groupCode, juv_id, FunctGroupArray[pred].pSPEat[juv_id][prey][wc_id], bm->pSPVERTeat[pred][prey][chrtstage][preyage]);
+							//			FunctGroupArray[pred].groupCode, FunctGroupArray[prey].groupCode, juv_id, FunctGroupArray[pred].pSPEat[juv_id][prey][WC], bm->pSPVERTeat[pred][prey][chrtstage][preyage]);
 							//}
 
 							if(bm->ice_on){
 								if(FunctGroupArray[pred].habitatCoeffs[ICE_BASED] > 0 || FunctGroupArray[prey].habitatCoeffs[ICE_BASED] > 0)
-									FunctGroupArray[pred].pSPEat[juv_id][prey][ice_id] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
+									FunctGroupArray[pred].pSPEat[juv_id][prey][ICE_BASED] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
 							}
 
 						}
@@ -732,16 +732,16 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-		Print_Eat_Diagnostics(bm, llogfp, 0, wc_id, 3);
-		Print_Eat_Diagnostics(bm, llogfp, 0, sed_id, 3);
-		Print_Eat_Diagnostics(bm, llogfp, 0, epi_id, 3);
+		Print_Eat_Diagnostics(bm, llogfp, 0, WC, 3);
+		Print_Eat_Diagnostics(bm, llogfp, 0, SED, 3);
+		Print_Eat_Diagnostics(bm, llogfp, 0, EPIFAUNA, 3);
 	}
 
 	/* Work out if the group eats fish */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 		for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 			if (FunctGroupArray[prey].isVertebrate == TRUE) {
-				if (FunctGroupArray[pred].pSPEat[juv_id][prey][wc_id] > 0)
+				if (FunctGroupArray[pred].pSPEat[juv_id][prey][WC] > 0)
 					FunctGroupArray[pred].speciesParams[fisheater_id] = 1;
 			}
 		}
@@ -2896,7 +2896,7 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 		for (cohort = 0; cohort < FunctGroupArray[predatorGuildID].numCohorts * FunctGroupArray[predatorGuildID].numGeneTypes; cohort++) {
 			bcohort = floor (cohort / FunctGroupArray[predatorGuildID].numGeneTypes);
 			for (preyGuildID = 0; preyGuildID < bm->K_num_tot_sp; preyGuildID++) {
-				for (habitat = wc_id; habitat < bm->num_active_habitats; habitat++) {
+				for (habitat = WC; habitat < bm->num_active_habitats; habitat++) {
 
 					prey_avail = 0.0;
 

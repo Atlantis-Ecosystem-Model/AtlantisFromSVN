@@ -13,7 +13,7 @@
  Tried to bring the flux printouts into line with the new FunctGroupArray usage and loops
 
  02-02-2009 Beth Fulton
- Changed all use of wc_id, sed_id and epi_id to WC, SED and EPIFAUNA.
+ Changed all use of WC, SED and EPIFAUNA to WC, SED and EPIFAUNA.
  Changed the Max_Flux_Check and Print_Flux functions to no longer expect the NETflux, Sedflux and epiflux arrays
  and to use the bm->atEcologyModule tracer arrays instead.
 
@@ -69,7 +69,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 							fluxnum = WC;
 							fcnum = n;
 						}
-						valcheck = (FunctGroupArray[fgIndex].dead[n] + FunctGroupArray[fgIndex].preyEaten[n][wc_id]) * (VERTinfo[fgIndex][n][SN_id]
+						valcheck = (FunctGroupArray[fgIndex].dead[n] + FunctGroupArray[fgIndex].preyEaten[n][WC]) * (VERTinfo[fgIndex][n][SN_id]
 								+ VERTinfo[fgIndex][n][RN_id]) / bm->cell_vol;
 						if (fabs(valcheck) > maxflux) {
 							ans = -fgIndex;
@@ -191,7 +191,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 								fluxnum = WC;
 								fcnum = 0;
 							}
-							valcheck = (FunctGroupArray[fgIndex].dead[n] + FunctGroupArray[fgIndex].preyEaten[n][wc_id]) * (VERTinfo[fgIndex][n][SN_id]
+							valcheck = (FunctGroupArray[fgIndex].dead[n] + FunctGroupArray[fgIndex].preyEaten[n][WC]) * (VERTinfo[fgIndex][n][SN_id]
 									+ VERTinfo[fgIndex][n][RN_id]) / bm->cell_vol;
 							if (fabs(valcheck) > maxflux) {
 								ans = -fgIndex;
@@ -310,9 +310,9 @@ void Call_Diagnostics(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int level_i
 	char *loc3 = "epi";
 	char *location;
 
-	if (level_id == wc_id)
+	if (level_id == WC)
 		location = loc1;
-	else if (level_id == sed_id)
+	else if (level_id == SED)
 		location = loc2;
 	else
 		location = loc3;
@@ -403,8 +403,8 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 									(FunctGroupArray[fgIndex].grow[n][SN_id] + FunctGroupArray[fgIndex].grow[n][RN_id])
 											* spSPinfo[fgIndex][n][DEN_id] / bm->cell_vol);
 							fprintf(llogfp, "%s-%d mortality flux: %.20Le (eaten: %.20Le)\n", FunctGroupArray[fgIndex].fullName, n,
-									(FunctGroupArray[fgIndex].dead[n] + FunctGroupArray[fgIndex].preyEaten[n][wc_id]) * (spSPinfo[fgIndex][n][SN_id]
-											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol, FunctGroupArray[fgIndex].preyEaten[n][wc_id] * (spSPinfo[fgIndex][n][SN_id]
+									(FunctGroupArray[fgIndex].dead[n] + FunctGroupArray[fgIndex].preyEaten[n][WC]) * (spSPinfo[fgIndex][n][SN_id]
+											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol, FunctGroupArray[fgIndex].preyEaten[n][WC] * (spSPinfo[fgIndex][n][SN_id]
 											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol);
 							for (nf = 0; nf < bm->K_num_fisheries; nf++) {
                                 if (bm->Catch[bm->current_box][fgIndex][nf][bm->current_layer] > 0)
@@ -510,8 +510,8 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 									(FunctGroupArray[fgIndex].grow[n][SN_id] + FunctGroupArray[fgIndex].grow[n][RN_id])
 											* spSPinfo[fgIndex][n][DEN_id] / bm->cell_vol);
 							fprintf(llogfp, "%s-%d mortality epiflux: %.20Le (eaten: %.20Le)\n", FunctGroupArray[fgIndex].fullName, n,
-									(FunctGroupArray[fgIndex].dead[n] + FunctGroupArray[fgIndex].preyEaten[n][wc_id]) * (spSPinfo[fgIndex][n][SN_id]
-											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol, FunctGroupArray[fgIndex].preyEaten[n][wc_id] * (spSPinfo[fgIndex][n][SN_id]
+									(FunctGroupArray[fgIndex].dead[n] + FunctGroupArray[fgIndex].preyEaten[n][WC]) * (spSPinfo[fgIndex][n][SN_id]
+											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol, FunctGroupArray[fgIndex].preyEaten[n][WC] * (spSPinfo[fgIndex][n][SN_id]
 											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol);
 
 							fprintf(llogfp, "%s-%d epi wcflux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, localWCFlux[FunctGroupArray[fgIndex].NumsTracers[n]]);
@@ -652,24 +652,24 @@ static void Print_SPEAT_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habi
 	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
 		stage = FunctGroupArray[guild].cohort_stage[cohort];
 		switch (habitat) {
-		case wc_id:
+		case WC:
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++)
 				if (strcmp(FunctGroupArray[prey].name, "") != 0)
-					if(FunctGroupArray[guild].pSPEat[stage][prey][wc_id] > 0)
-						fprintf(llogfp, "wc %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode, FunctGroupArray[guild].pSPEat[stage][prey][wc_id]);
+					if(FunctGroupArray[guild].pSPEat[stage][prey][WC] > 0)
+						fprintf(llogfp, "wc %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode, FunctGroupArray[guild].pSPEat[stage][prey][WC]);
 			break;
-		case sed_id:
+		case SED:
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++)
 				if (strcmp(FunctGroupArray[prey].name, "") != 0)
-					if(FunctGroupArray[guild].pSPEat[stage][prey][sed_id] > 0)
-						fprintf(llogfp, "sed %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode,  FunctGroupArray[guild].pSPEat[stage][prey][sed_id]);
+					if(FunctGroupArray[guild].pSPEat[stage][prey][SED] > 0)
+						fprintf(llogfp, "sed %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode,  FunctGroupArray[guild].pSPEat[stage][prey][SED]);
 
 			break;
-		case epi_id:
+		case EPIFAUNA:
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 				if (strcmp(FunctGroupArray[prey].name, "") != 0)
-					if(FunctGroupArray[guild].pSPEat[stage][prey][epi_id] > 0)
-						fprintf(llogfp, "epi %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode, FunctGroupArray[guild].pSPEat[stage][prey][epi_id]);
+					if(FunctGroupArray[guild].pSPEat[stage][prey][EPIFAUNA] > 0)
+						fprintf(llogfp, "epi %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode, FunctGroupArray[guild].pSPEat[stage][prey][EPIFAUNA]);
 			}
 			break;
 		}
@@ -686,17 +686,17 @@ static void Print_PreyEaten_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int 
 
 	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++)
 		switch (habitat) {
-		case wc_id:
+		case WC:
 			fprintf(llogfp, "preyEaten %s (%d) wc %.14Le\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].preyEaten[cohort][habitat]);
 			fprintf(llogfp, "preyEatenGlobal %s (%d) wc %.14Le\n", FunctGroupArray[guild].groupCode, guild,
 					FunctGroupArray[guild].preyEatenGlobal[cohort][habitatType][habitat]);
 			break;
-		case sed_id:
+		case SED:
 			fprintf(llogfp, "preyEaten %s (%d) sed %.14Le\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].preyEaten[cohort][habitat]);
 			fprintf(llogfp, "preyEatenGlobal %s (%d) sed %.14Le\n", FunctGroupArray[guild].groupCode, guild,
 					FunctGroupArray[guild].preyEatenGlobal[cohort][habitatType][habitat]);
 			break;
-		case epi_id:
+		case EPIFAUNA:
 			fprintf(llogfp, "preyEaten %s (%d) epi %.14Le\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].preyEaten[cohort][habitat]);
 			fprintf(llogfp, "preyEatenGlobal %s (%d) epi %.14Le\n", FunctGroupArray[guild].groupCode, guild,
 					FunctGroupArray[guild].preyEatenGlobal[cohort][habitatType][habitat]);
@@ -714,13 +714,13 @@ static void Print_PreyInfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int h
 
 	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
 		switch (habitat) {
-		case wc_id:
+		case WC:
 			fprintf(llogfp, "preyValue %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, PREYinfo[guild][cohort][habitat]);
 			break;
-		case sed_id:
+		case SED:
 			fprintf(llogfp, "preyValue %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, PREYinfo[guild][cohort][habitat]);
 			break;
-		case epi_id:
+		case EPIFAUNA:
 			fprintf(llogfp, "preyValue %s (%d) epi %.14e\n", FunctGroupArray[guild].groupCode, guild, PREYinfo[guild][cohort][habitat]);
 			break;
 		}
@@ -737,13 +737,13 @@ void Print_VertPreyInfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habi
 
 	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
 		switch (habitat) {
-		case wc_id:
+		case WC:
 			fprintf(llogfp, "preyValue %s (%d:%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, cohort, VERTinfo[guild][cohort][habitat]);
 			break;
-		case sed_id:
+		case SED:
 			fprintf(llogfp, "preyValue %s (%d:%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, cohort, VERTinfo[guild][cohort][habitat]);
 			break;
-		case epi_id:
+		case EPIFAUNA:
 			fprintf(llogfp, "preyValue %s (%d:%d) epi %.14e\n", FunctGroupArray[guild].groupCode, guild, cohort, VERTinfo[guild][cohort][habitat]);
 			break;
 		}
@@ -760,13 +760,13 @@ static void Print_EATINGinfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int
 
 	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
 		switch (habitat) {
-		case wc_id:
+		case WC:
 			fprintf(llogfp, "preyAvailValue %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, EATINGinfo[guild][cohort][habitat]);
 			break;
-		case sed_id:
+		case SED:
 			fprintf(llogfp, "preyAvailValue %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, EATINGinfo[guild][cohort][habitat]);
 			break;
-		case epi_id:
+		case EPIFAUNA:
 			fprintf(llogfp, "preyAvailValue %s (%d) epi %.14e\n", FunctGroupArray[guild].groupCode, guild, EATINGinfo[guild][cohort][habitat]);
 			break;
 		}
@@ -817,14 +817,14 @@ void Print_Eat_Diagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, HABITAT_TYP
 	}
 
 	switch (habitatType) {
-	case wc_id:
+	case WC:
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].habitatCoeffs[WC] > 0) {
 				fp(bm, llogfp, sp, WC, habitatType);
 			}
 		}
 		break;
-	case sed_id:
+	case SED:
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].habitatCoeffs[SED] > 0) {
 				fp(bm, llogfp, sp, SED, habitatType);
@@ -832,7 +832,7 @@ void Print_Eat_Diagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, HABITAT_TYP
 		}
 		break;
 
-	case epi_id:
+	case EPIFAUNA:
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == FALSE) {
 				if (FunctGroupArray[sp].habitatCoeffs[WC] > 0) {
@@ -857,7 +857,7 @@ void Print_Eat_Diagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, HABITAT_TYP
 		}
 
 		break;
-	case ice_id:
+	case ICE_BASED:
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].habitatCoeffs[ICE_BASED] > 0) {
 				fp(bm, llogfp, sp, ICE_BASED, habitatType);
