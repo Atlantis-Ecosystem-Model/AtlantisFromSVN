@@ -775,11 +775,11 @@ void Set_Preference_Matrix(MSEBoxModel *bm, FILE *ofp) {
 						allStage = 0;
 						if (FunctGroupArray[prey].isDetritus == TRUE) {
 							/* allow for the sediment and wc values */
-							for (habitat = wc_id; habitat <= sed_id; habitat++) {
+							for (habitat = WC; habitat <= SED; habitat++) {
 								dietpref[pred][allStage][prey][habitat] = FunctGroupArray[pred].pSPEat[allStage][prey][habitat];
 							}
 						} else {
-							dietpref[pred][predStage][prey][wc_id] = FunctGroupArray[pred].pSPEat[predStage][prey][wc_id];
+							dietpref[pred][predStage][prey][WC] = FunctGroupArray[pred].pSPEat[predStage][prey][WC];
 						}
 
 						break;
@@ -809,7 +809,7 @@ void Set_Preference_Matrix(MSEBoxModel *bm, FILE *ofp) {
 					allStage = 0;
 					if (FunctGroupArray[prey].isDetritus == TRUE) {
 						/* allow for the sediment and wc values */
-						for (habitat = wc_id; habitat <= sed_id; habitat++) {
+						for (habitat = WC; habitat <= SED; habitat++) {
 							sum = 0.0;
 							/* Need to allow for the adult and juv age_sturctured_biomass prey values */
 							for (predStage = 0; predStage < FunctGroupArray[pred].numStages; predStage++) {
@@ -844,18 +844,18 @@ void Set_Preference_Matrix(MSEBoxModel *bm, FILE *ofp) {
 				case AGE_STRUCTURED: /* intentional follow through */
 				case AGE_STRUCTURED_BIOMASS:
 					predStage = 0;
-					dietpref[pred][predStage][prey][juv_id] = FunctGroupArray[pred].pSPEat[predStage][prey][wc_id];
-					dietpref[pred][predStage][prey][adult_id] = FunctGroupArray[pred].pSPEat[predStage][prey][wc_id];
+					dietpref[pred][predStage][prey][juv_id] = FunctGroupArray[pred].pSPEat[predStage][prey][WC];
+					dietpref[pred][predStage][prey][adult_id] = FunctGroupArray[pred].pSPEat[predStage][prey][WC];
 					break;
 				case BIOMASS:
 					predStage = 0;
 					if (FunctGroupArray[prey].isDetritus == TRUE) {
 						/* allow for the sediment and wc values */
-						for (habitat = wc_id; habitat <= sed_id; habitat++) {
+						for (habitat = WC; habitat <= SED; habitat++) {
 							dietpref[pred][predStage][prey][habitat] = FunctGroupArray[pred].pSPEat[predStage][prey][habitat];
 						}
 					} else {
-						dietpref[pred][predStage][prey][0] = FunctGroupArray[pred].pSPEat[predStage][prey][wc_id];
+						dietpref[pred][predStage][prey][0] = FunctGroupArray[pred].pSPEat[predStage][prey][WC];
 					}
 					break;
 				}

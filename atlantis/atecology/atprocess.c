@@ -373,7 +373,7 @@ double Get_Catch_Prey(MSEBoxModel *bm, FILE *llogfp, int predatorID, int cohort,
 	double SN, step1;
 	int fleet;
 
-	if(habitat == sed_id)
+	if(habitat == SED)
 		return 0.0; // As no fisheries inside the sediments
 
 	if(FunctGroupArray[predatorID].isVertebrate == TRUE){
@@ -419,7 +419,7 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 
 	max_hab = bm->num_active_habitats;
 	if(FunctGroupArray[preyGuildID].isVertebrate == TRUE)
-		max_hab = wc_id;
+		max_hab = WC;
 
 	/* for invertebrates and detritus need to include availability term */
 	prey_active = FunctGroupArray[preyGuildID].speciesParams[flag_id];
@@ -443,14 +443,14 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 	}
 
 	/* Piggy back on the habitat loops for the seagrass cohorts */
-	for (habitat = wc_id; habitat <= max_hab; habitat++) {
+	for (habitat = WC; habitat <= max_hab; habitat++) {
 
 
 		/* Get the prey availability for the pre calculated array */
 		prey_avail = Get_Gape_Lim_Prey(bm, llogfp, predatorGuildID, cohort, chrtstage, preyGuildID, prey_chrt, habitat, spPREYinfo);
 
 
-		if (habitat == wc_id && catcheater && bm->flag_fisheries_on){
+		if (habitat == WC && catcheater && bm->flag_fisheries_on){
 			catch_avail = Get_Catch_Prey(bm, llogfp, predatorGuildID, cohort, chrtstage, preyGuildID, prey_chrt, habitat);
 			catch_eat = catch_avail * pHscalar;
 			CATCHEATINGinfo[preyGuildID][prey_chrt] = catch_eat;
@@ -486,7 +486,7 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 			}
 
 			*plant_prey += (EATINGinfo[preyGuildID][prey_chrt][habitat] * pHscalar);
-			if (habitat == wc_id && catcheater && bm->flag_fisheries_on){
+			if (habitat == WC && catcheater && bm->flag_fisheries_on){
 				*plant_prey += (CATCHEATINGinfo[preyGuildID][prey_chrt] * pHscalar);
 			}
 			break;
@@ -503,7 +503,7 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 		default: /* All the rest */
 			*living_prey += EATINGinfo[preyGuildID][prey_chrt][habitat];
 			*living_prey_sq += (EATINGinfo[preyGuildID][prey_chrt][habitat] * EATINGinfo[preyGuildID][prey_chrt][habitat]);
-			if (habitat == wc_id && catcheater && bm->flag_fisheries_on){
+			if (habitat == WC && catcheater && bm->flag_fisheries_on){
 				*living_prey += CATCHEATINGinfo[preyGuildID][prey_chrt];
 				*living_prey_sq += (CATCHEATINGinfo[preyGuildID][prey_chrt] * CATCHEATINGinfo[preyGuildID][prey_chrt]);
 			}
@@ -522,13 +522,13 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 void Get_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_Biomass, int flagcase, double KL_sp, long double *living_prey,
 		long double *living_prey_sq, double *denom_step) {
 
-	EATINGinfo[AquacultFeedIndex][0][wc_id] = FunctGroupArray[sp_id].speciesParams[aquacult_feed_id] * sp_Biomass;
-	*living_prey += EATINGinfo[AquacultFeedIndex][0][wc_id];
-	*living_prey_sq += EATINGinfo[AquacultFeedIndex][0][wc_id] * EATINGinfo[AquacultFeedIndex][0][wc_id];
+	EATINGinfo[AquacultFeedIndex][0][WC] = FunctGroupArray[sp_id].speciesParams[aquacult_feed_id] * sp_Biomass;
+	*living_prey += EATINGinfo[AquacultFeedIndex][0][WC];
+	*living_prey_sq += EATINGinfo[AquacultFeedIndex][0][WC] * EATINGinfo[AquacultFeedIndex][0][WC];
 
 	if(flagcase == eat_minmax){
-		FEEDinfo[AquacultFeedIndex][0][wc_id] += EATINGinfo[AquacultFeedIndex][0][wc_id] * Util_Mich_Ment(EATINGinfo[AquacultFeedIndex][0][wc_id], KL_sp);
-		*denom_step += FEEDinfo[AquacultFeedIndex][0][wc_id];
+		FEEDinfo[AquacultFeedIndex][0][WC] += EATINGinfo[AquacultFeedIndex][0][WC] * Util_Mich_Ment(EATINGinfo[AquacultFeedIndex][0][WC], KL_sp);
+		*denom_step += FEEDinfo[AquacultFeedIndex][0][WC];
 	}
 
 	return;
@@ -631,7 +631,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 					Calculate_PreyAvail(bm, llogfp, sp_id, cohort, chrtstage, preyID, kij, spPREYinfo, &plant_prey, &living_prey, &living_prey_sq, &refdet, &labdet);
 				}
 			} else {
-				EATINGinfo[preyID][kij][wc_id] = 0.0;
+				EATINGinfo[preyID][kij][WC] = 0.0;
 			}
 
 			if (catcheater && bm->flag_fisheries_on){
@@ -645,9 +645,9 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			if(flagcase == eat_minmax){
 				max_hab = bm->num_active_habitats;
 				if(FunctGroupArray[preyID].isVertebrate == TRUE)
-					max_hab = wc_id;
-				for (habitat = wc_id; habitat <= max_hab; habitat++) {
-					if(habitat == wc_id){
+					max_hab = WC;
+				for (habitat = WC; habitat <= max_hab; habitat++) {
+					if(habitat == WC){
 						catch_addition = CATCHEATINGinfo[preyID][kij];
 					} else {
 						catch_addition = 0.0;
@@ -741,7 +741,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 			max_hab = bm->num_active_habitats;;
 			if(FunctGroupArray[preyID].isVertebrate == TRUE)
-				max_hab = wc_id;
+				max_hab = WC;
 
 			for (kij = 0; kij < FunctGroupArray[preyID].numCohortsXnumGenes; kij++) {
 
@@ -749,7 +749,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 				case eat_holling2:
 
 					/* calculate the biomass actually eaten of each prey group */
-					for (habitat = wc_id; habitat <= max_hab; habitat++) {
+					for (habitat = WC; habitat <= max_hab; habitat++) {
 						spGRAZEinfo[preyID][kij][habitat] = EATINGinfo[preyID][kij][habitat] * scaled_clear;
 
                         /**
@@ -770,7 +770,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 					if ((C_sp * tot_prey) > (mum_sp / E1_sp)) {
 
 						/* calculate the amount actually eaten of each prey group */
-						for (habitat = wc_id; habitat <= max_hab; habitat++) {
+						for (habitat = WC; habitat <= max_hab; habitat++) {
 							spGRAZEinfo[preyID][kij][habitat] = EATINGinfo[preyID][kij][habitat] * scaled_clear / tot_prey;
 						}
 						spCATCHGRAZEinfo[preyID][kij] = CATCHEATINGinfo[preyID][kij] * scaled_clear / tot_prey;
@@ -778,7 +778,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 					} else {
 
-						for (habitat = wc_id; habitat <= max_hab; habitat++) {
+						for (habitat = WC; habitat <= max_hab; habitat++) {
 							spGRAZEinfo[preyID][kij][habitat] = EATINGinfo[preyID][kij][habitat] * scaled_clear;
 						}
 						spCATCHGRAZEinfo[preyID][kij] = CATCHEATINGinfo[preyID][kij] * scaled_clear;
@@ -786,7 +786,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 					break;
 				case eat_holling3:
 
-					for (habitat = wc_id; habitat <= max_hab; habitat++) {
+					for (habitat = WC; habitat <= max_hab; habitat++) {
 						spGRAZEinfo[preyID][kij][habitat] = EATINGinfo[preyID][kij][habitat] * EATINGinfo[preyID][kij][habitat] * scaled_clear;
 					}
 					spCATCHGRAZEinfo[preyID][kij] = CATCHEATINGinfo[preyID][kij] * CATCHEATINGinfo[preyID][kij] * scaled_clear;
@@ -805,8 +805,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 					break;
 				case eat_minmax:
 
-					for (habitat = epi_id; habitat >= max_hab; habitat--) {
-						if(habitat == wc_id){
+					for (habitat = EPIFAUNA; habitat >= max_hab; habitat--) {
+						if(habitat == WC){
 							catch_addition = CATCHEATINGinfo[preyID][kij];
 						} else {
 							catch_addition = 0.0;
@@ -814,12 +814,12 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 						rel_scalar = EATINGinfo[preyID][kij][habitat] / (EATINGinfo[preyID][kij][habitat] + catch_addition);
 						spGRAZEinfo[preyID][kij][habitat] = EATINGinfo[preyID][kij][habitat] * scaled_clear * mum_sp * FEEDinfo[preyID][kij][habitat] * rel_scalar;
 					}
-					spCATCHGRAZEinfo[preyID][kij] = CATCHEATINGinfo[preyID][kij] * scaled_clear * mum_sp * FEEDinfo[preyID][kij][wc_id] * (1.0 - rel_scalar);
+					spCATCHGRAZEinfo[preyID][kij] = CATCHEATINGinfo[preyID][kij] * scaled_clear * mum_sp * FEEDinfo[preyID][kij][WC] * (1.0 - rel_scalar);
 					break;
 				case eat_holling3size:
 					/* calculate the amount actually eaten of each prey group */
 
-					for (habitat = wc_id; habitat <= max_hab; habitat++) {
+					for (habitat = WC; habitat <= max_hab; habitat++) {
 						spGRAZEinfo[preyID][kij][habitat] = EATINGinfo[preyID][kij][habitat] * scaled_clear / tot_prey;
 					}
 					spCATCHGRAZEinfo[preyID][kij] = CATCHEATINGinfo[preyID][kij] * scaled_clear / tot_prey;
@@ -844,15 +844,15 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 				/* if not epibenthic predator convert epibenthic prey back to m-2 */
 				if (FunctGroupArray[sp_id].habitatType != EPIFAUNA) {
 					if (FunctGroupArray[preyID].habitatType == EPIFAUNA) {
-						spGRAZEinfo[preyID][kij][epi_id] *= smLayerThick;
+						spGRAZEinfo[preyID][kij][EPIFAUNA] *= smLayerThick;
 					}
 				} else {
 					if (FunctGroupArray[preyID].groupType != REF_DET) { /* not 100% sure about this - might be a bug in the original code */
 
 						/* if epibenthic predator convert watercolumn and sediment prey */
 						if (FunctGroupArray[preyID].habitatType != EPIFAUNA) {
-							spGRAZEinfo[preyID][kij][wc_id] /= wcLayerThick;
-							spGRAZEinfo[preyID][kij][sed_id] /= smLayerThick;
+							spGRAZEinfo[preyID][kij][WC] /= wcLayerThick;
+							spGRAZEinfo[preyID][kij][SED] /= smLayerThick;
 						}
 
 					}
@@ -862,17 +862,17 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 				/* Add the epibenthic prey to graze_live in m-3 */
 				if (FunctGroupArray[preyID].groupType != MICROPHTYBENTHOS) {
-					graze_live += spGRAZEinfo[preyID][kij][epi_id] / smLayerThick;
+					graze_live += spGRAZEinfo[preyID][kij][EPIFAUNA] / smLayerThick;
 				}
 				if (FunctGroupArray[preyID].groupType != LAB_DET && FunctGroupArray[preyID].groupType != REF_DET && FunctGroupArray[preyID].groupType != CARRION) {
 					/* Add the wc and sed values */
-					graze_live += spGRAZEinfo[preyID][kij][wc_id];
-					graze_live += spGRAZEinfo[preyID][kij][sed_id];
+					graze_live += spGRAZEinfo[preyID][kij][WC];
+					graze_live += spGRAZEinfo[preyID][kij][SED];
 					graze_live += spCATCHGRAZEinfo[preyID][kij];
 				}
 
 				/** Check for effects on rugosity **/
-                for (habitat = wc_id; habitat <= epi_id; habitat++) {
+                for (habitat = WC; habitat <= EPIFAUNA; habitat++) {
                 	if(bm->flag_adv_habitat){
                 		if (spGRAZEinfo[preyID][kij][habitat] > 0) {
 							if (FunctGroupArray[preyID].groupType == CORAL) {
@@ -914,7 +914,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	if(FunctGroupArray[sp_id].isCultured)
 		Do_Aquacult_Feed(bm, llogfp, sp_id, flagcase, CLEAR, mum_sp, scalar, spGRAZEinfo);
 	else
-		spGRAZEinfo[AquacultFeedIndex][0][wc_id] = 0.0;
+		spGRAZEinfo[AquacultFeedIndex][0][WC] = 0.0;
 
 //	if (((bm->debug == debug_biology_process) && (bm->which_check == sp_id) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
 //		fprintf(llogfp,
@@ -934,16 +934,16 @@ void Do_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, int flagcase, do
 	case eat_holling2:
 	case eat_holling1:
 	case eat_holling3size:
-		spGRAZEinfo[AquacultFeedIndex][0][wc_id] = EATINGinfo[AquacultFeedIndex][0][wc_id] * CLEAR * scalar;
+		spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * scalar;
 		break;
 	case eat_holling3:
-		spGRAZEinfo[AquacultFeedIndex][0][wc_id] = EATINGinfo[AquacultFeedIndex][0][wc_id] * EATINGinfo[AquacultFeedIndex][0][wc_id] * CLEAR * scalar;
+		spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * scalar;
 		break;
 	case eat_ecosim: /* Not used at present */
 	case eat_ratio_dependent:
 		break;
 	case eat_minmax:
-		spGRAZEinfo[AquacultFeedIndex][0][wc_id] = EATINGinfo[AquacultFeedIndex][0][wc_id] * CLEAR * mum_sp * FEEDinfo[AquacultFeedIndex][0][wc_id] * scalar;
+		spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * mum_sp * FEEDinfo[AquacultFeedIndex][0][WC] * scalar;
 		break;
 	default:
 		quit("No such pred_case defined (%d) - value must be between 0 and 5 currently\n", flagcase);
@@ -997,22 +997,22 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	SPgrazeDR = 0.0;
 	SPgrazeDL = 0.0;
 
-	for (habitat = wc_id; habitat <  bm->num_active_habitats; habitat++) {
+	for (habitat = WC; habitat <  bm->num_active_habitats; habitat++) {
 		SPgrazeDR += spGRAZEinfo[RefDetIndex][0][habitat];
 		SPgrazeDL += spGRAZEinfo[LabDetIndex][0][habitat];
 	}
 
 	/* Start with grazing on bacteria - in m-3 */
-	SPgrazePB = (spGRAZEinfo[LabDetIndex][0][wc_id] * bact_DL / (DL + small_num) + spGRAZEinfo[RefDetIndex][0][wc_id] * bact_DR / (DR + small_num)) * PB_scale;
+	SPgrazePB = (spGRAZEinfo[LabDetIndex][0][WC] * bact_DL / (DL + small_num) + spGRAZEinfo[RefDetIndex][0][WC] * bact_DR / (DR + small_num)) * PB_scale;
 
-	SPgrazeBB = (spGRAZEinfo[LabDetIndex][0][sed_id] * sedbact_DL / (DLsed + small_num) + spGRAZEinfo[RefDetIndex][0][sed_id] * sedbact_DR / (DRsed + small_num))
+	SPgrazeBB = (spGRAZEinfo[LabDetIndex][0][SED] * sedbact_DL / (DLsed + small_num) + spGRAZEinfo[RefDetIndex][0][SED] * sedbact_DR / (DRsed + small_num))
 			* BB_scale;
 
 	FunctGroupArray[guild].GrazeLive[cohort] += SPgrazePB + SPgrazeBB;
 
 	/* Handle grazing of aquaculture feed */
 	if(FunctGroupArray[guild].isCultured)
-		sp_GrazeFeed = GRAZEinfo[AquacultFeedIndex][0][wc_id];
+		sp_GrazeFeed = GRAZEinfo[AquacultFeedIndex][0][WC];
 	else
 		sp_GrazeFeed = 0.0;
 
@@ -1508,20 +1508,20 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
 						continue;
 						break;
 					case CARRION:
-						spPREYinfo[prey][prey_chrt][sed_id] = avail * boxLayerInfo->sDCscale;
+						spPREYinfo[prey][prey_chrt][SED] = avail * boxLayerInfo->sDCscale;
 						break;
 					case LAB_DET:
-						spPREYinfo[prey][prey_chrt][sed_id] = avail * boxLayerInfo->sDLscale;
+						spPREYinfo[prey][prey_chrt][SED] = avail * boxLayerInfo->sDLscale;
 						break;
 					case REF_DET:
-						spPREYinfo[prey][prey_chrt][sed_id] = avail * boxLayerInfo->sDRscale;
+						spPREYinfo[prey][prey_chrt][SED] = avail * boxLayerInfo->sDRscale;
 						break;
 					default:
 						/* Depth correct */
 						corrected_avail = avail * depth_scalar;
 
 						/* Update prey availability */
-						spPREYinfo[prey][prey_chrt][sed_id] = corrected_avail;
+						spPREYinfo[prey][prey_chrt][SED] = corrected_avail;
 
 						break;
 					}
@@ -1730,7 +1730,7 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 		}
 	}
 	if (FunctGroupArray[guild].isVertebrate == FALSE) {
-		boxLayerInfo->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += biomassToDL / propSediment;
+		boxLayerInfo->DetritusProdGlobal[WC][WC][DLdet_id] += biomassToDL / propSediment;
 
 		if (FunctGroupArray[guild].groupAgeType == BIOMASS)
 			FunctGroupArray[guild].deadGlobal[cohort] = FunctGroupArray[guild].dead[cohort];
@@ -1941,7 +1941,7 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 
 	if(bm->track_atomic_ratio == TRUE){
 		if(FunctGroupArray[guildcase].habitatType == EPIFAUNA) {
-			Loose_Element_From_Prey(bm, boxLayerInfo, habitat, guildcase, 0, GRAZEinfo[prey][prey_chrt][habitat], epi_id, isGlobal);
+			Loose_Element_From_Prey(bm, boxLayerInfo, habitat, guildcase, 0, GRAZEinfo[prey][prey_chrt][habitat], EPIFAUNA, isGlobal);
 		}else{
 			if (FunctGroupArray[guildcase].groupType == CEP)
 				/* Only account for loss in element in prey - gain in predator is handled when we calculate the growth value. */

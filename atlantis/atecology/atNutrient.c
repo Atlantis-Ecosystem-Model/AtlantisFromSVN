@@ -52,14 +52,14 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			}
 		}
 
-		boxLayerInfo->localWCFlux[FunctGroupArray[RefDetIndex].totNTracers[0]] = gain - loss + boxLayerInfo->DetritusProd[wc_id][DRdet_id]
-				- boxLayerInfo->DetritusLost[wc_id][DRdet_id];
+		boxLayerInfo->localWCFlux[FunctGroupArray[RefDetIndex].totNTracers[0]] = gain - loss + boxLayerInfo->DetritusProd[WC][DRdet_id]
+				- boxLayerInfo->DetritusLost[WC][DRdet_id];
 
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][wc_id][DiagnostDR_id] = gain - loss;
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][wc_id][DiagnostDR_id] = boxLayerInfo->localWCFlux[FunctGroupArray[RefDetIndex].totNTracers[0]];
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][WC][DiagnostDR_id] = gain - loss;
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][WC][DiagnostDR_id] = boxLayerInfo->localWCFlux[FunctGroupArray[RefDetIndex].totNTracers[0]];
 
-		boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][gain_id] = gain + boxLayerInfo->DetritusProd[wc_id][DRdet_id];
-		boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][loss_id] = loss + boxLayerInfo->DetritusLost[wc_id][DRdet_id];
+		boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][gain_id] = gain + boxLayerInfo->DetritusProd[WC][DRdet_id];
+		boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][loss_id] = loss + boxLayerInfo->DetritusLost[WC][DRdet_id];
 
 #ifdef BROKER_LINK_ENABLED
 		if(do_BrokerLinkage){
@@ -83,13 +83,13 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			}
 		}
 
-		boxLayerInfo->localSEDFlux[FunctGroupArray[RefDetIndex].totNTracers[0]] = gain - loss + boxLayerInfo->DetritusProd[sed_id][DRdet_id]
+		boxLayerInfo->localSEDFlux[FunctGroupArray[RefDetIndex].totNTracers[0]] = gain - loss + boxLayerInfo->DetritusProd[SED][DRdet_id]
 				- boxLayerInfo->DetritusLost[SED][DRdet_id];
 
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][sed_id][DiagnostDRsed_id] = gain - loss;
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][sed_id][DiagnostDRsed_id] = boxLayerInfo->localSEDFlux[FunctGroupArray[RefDetIndex].totNTracers[0]];
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][SED][DiagnostDRsed_id] = gain - loss;
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][SED][DiagnostDRsed_id] = boxLayerInfo->localSEDFlux[FunctGroupArray[RefDetIndex].totNTracers[0]];
 
-		boxLayerInfo->DebugFluxInfo[RefDetIndex][SED][gain_id] = gain + boxLayerInfo->DetritusProd[sed_id][DRdet_id];
+		boxLayerInfo->DebugFluxInfo[RefDetIndex][SED][gain_id] = gain + boxLayerInfo->DetritusProd[SED][DRdet_id];
 
 		boxLayerInfo->DebugFluxInfo[RefDetIndex][SED][loss_id] = loss + boxLayerInfo->DetritusLost[SED][DRdet_id];
 
@@ -111,10 +111,10 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			}
 		}
 
-		boxLayerInfo->localWCFlux[FunctGroupArray[RefDetIndex].totNTracers[0]] += boxLayerInfo->DetritusProd[wc_id][DRdet_id]
+		boxLayerInfo->localWCFlux[FunctGroupArray[RefDetIndex].totNTracers[0]] += boxLayerInfo->DetritusProd[WC][DRdet_id]
 				- boxLayerInfo->DetritusLost[WC][DRdet_id] - loss / wcLayerThick;
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][epi_id][DiagnostDR_id] = -loss / wcLayerThick;
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][epi_id][DiagnostDR_id] = boxLayerInfo->localWCFlux[FunctGroupArray[RefDetIndex].totNTracers[0]];
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][EPIFAUNA][DiagnostDR_id] = -loss / wcLayerThick;
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][EPIFAUNA][DiagnostDR_id] = boxLayerInfo->localWCFlux[FunctGroupArray[RefDetIndex].totNTracers[0]];
 
 		boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][gain_id] = boxLayerInfo->DetritusProd[WC][DRdet_id];
 		boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][loss_id] = boxLayerInfo->DetritusLost[WC][DRdet_id] + loss / wcLayerThick;
@@ -123,13 +123,13 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		 Refractory Detritus in the sediment. Material from discarded benthic invertebrate and primary
 		 producer bycatch is deposited in refractory detritus as little available biomass involved.
 		 **/
-		boxLayerInfo->localSEDFlux[FunctGroupArray[RefDetIndex].totNTracers[0]] += loss / smLayerThick + boxLayerInfo->DetritusProd[sed_id][DRdet_id]
+		boxLayerInfo->localSEDFlux[FunctGroupArray[RefDetIndex].totNTracers[0]] += loss / smLayerThick + boxLayerInfo->DetritusProd[SED][DRdet_id]
 				- boxLayerInfo->DetritusLost[SED][DRdet_id];
 
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][epi_id][DiagnostDRsed_id] = loss / smLayerThick;
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][epi_id][DiagnostDRsed_id] = boxLayerInfo->localSEDFlux[FunctGroupArray[RefDetIndex].totNTracers[0]];
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][EPIFAUNA][DiagnostDRsed_id] = loss / smLayerThick;
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][EPIFAUNA][DiagnostDRsed_id] = boxLayerInfo->localSEDFlux[FunctGroupArray[RefDetIndex].totNTracers[0]];
 
-		boxLayerInfo->DebugFluxInfo[RefDetIndex][SED][gain_id] = boxLayerInfo->DetritusProd[sed_id][DRdet_id] + loss / smLayerThick;
+		boxLayerInfo->DebugFluxInfo[RefDetIndex][SED][gain_id] = boxLayerInfo->DetritusProd[SED][DRdet_id] + loss / smLayerThick;
 		boxLayerInfo->DebugFluxInfo[RefDetIndex][SED][loss_id] = boxLayerInfo->DetritusLost[SED][DRdet_id];
 
 		break;
@@ -144,14 +144,14 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			}
 		}
 
-		boxLayerInfo->localICEFlux[FunctGroupArray[RefDetIndex].totNTracers[0]] = gain - loss + boxLayerInfo->DetritusProd[ice_id][DRdet_id]
-				- boxLayerInfo->DetritusLost[ice_id][DRdet_id];
+		boxLayerInfo->localICEFlux[FunctGroupArray[RefDetIndex].totNTracers[0]] = gain - loss + boxLayerInfo->DetritusProd[ICE_BASED][DRdet_id]
+				- boxLayerInfo->DetritusLost[ICE_BASED][DRdet_id];
 
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][ice_id][DiagnostDR_id] = gain - loss;
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][ice_id][DiagnostDR_id] = boxLayerInfo->localICEFlux[FunctGroupArray[RefDetIndex].totNTracers[0]];
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][ICE_BASED][DiagnostDR_id] = gain - loss;
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][ICE_BASED][DiagnostDR_id] = boxLayerInfo->localICEFlux[FunctGroupArray[RefDetIndex].totNTracers[0]];
 
-		boxLayerInfo->DebugFluxInfo[RefDetIndex][ICE_BASED][gain_id] = gain + boxLayerInfo->DetritusProd[ice_id][DRdet_id];
-		boxLayerInfo->DebugFluxInfo[RefDetIndex][ICE_BASED][loss_id] = loss + boxLayerInfo->DetritusLost[ice_id][DRdet_id];
+		boxLayerInfo->DebugFluxInfo[RefDetIndex][ICE_BASED][gain_id] = gain + boxLayerInfo->DetritusProd[ICE_BASED][DRdet_id];
+		boxLayerInfo->DebugFluxInfo[RefDetIndex][ICE_BASED][loss_id] = loss + boxLayerInfo->DetritusLost[ICE_BASED][DRdet_id];
 
 		break;
 	}
@@ -171,22 +171,22 @@ void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 	case WC:
 		loss = FunctGroupArray[LabDetIndex].brokenDown + FunctGroupArray[pelagicBactIndex].uptakeDL;
 
-		boxLayerInfo->localWCFlux[FunctGroupArray[LabDetIndex].totNTracers[0]] = boxLayerInfo->DetritusProd[wc_id][DLdet_id]
-				- boxLayerInfo->DetritusLost[wc_id][DLdet_id] - FunctGroupArray[LabDetIndex].brokenDown - FunctGroupArray[pelagicBactIndex].uptakeDL;
+		boxLayerInfo->localWCFlux[FunctGroupArray[LabDetIndex].totNTracers[0]] = boxLayerInfo->DetritusProd[WC][DLdet_id]
+				- boxLayerInfo->DetritusLost[WC][DLdet_id] - FunctGroupArray[LabDetIndex].brokenDown - FunctGroupArray[pelagicBactIndex].uptakeDL;
 
 		/* The remin value */
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][wc_id][DiagnostDL_id] = -loss;
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][WC][DiagnostDL_id] = -loss;
 
 		/* The DL flux */
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][wc_id][DiagnostDL_id] = boxLayerInfo->localWCFlux[FunctGroupArray[LabDetIndex].totNTracers[0]];
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][WC][DiagnostDL_id] = boxLayerInfo->localWCFlux[FunctGroupArray[LabDetIndex].totNTracers[0]];
 
-		boxLayerInfo->DebugFluxInfo[LabDetIndex][WC][gain_id] = boxLayerInfo->DetritusProd[wc_id][DLdet_id];
-		boxLayerInfo->DebugFluxInfo[LabDetIndex][WC][loss_id] = boxLayerInfo->DetritusLost[wc_id][DLdet_id] + loss;
+		boxLayerInfo->DebugFluxInfo[LabDetIndex][WC][gain_id] = boxLayerInfo->DetritusProd[WC][DLdet_id];
+		boxLayerInfo->DebugFluxInfo[LabDetIndex][WC][loss_id] = boxLayerInfo->DetritusLost[WC][DLdet_id] + loss;
 
 		/*
 		fprintf(llogfp,"Time: %e box%d-%d DL ROC flux: %e prod: %Le, lost: %Le, brokenDown: %e, uptakeDL: %e\n",
 				bm->dayt, bm->current_box, bm->current_layer, boxLayerInfo->localWCFlux[FunctGroupArray[LabDetIndex].totNTracers[0]],
-				boxLayerInfo->DetritusProd[wc_id][DLdet_id],  boxLayerInfo->DetritusLost[wc_id][DLdet_id],
+				boxLayerInfo->DetritusProd[WC][DLdet_id],  boxLayerInfo->DetritusLost[WC][DLdet_id],
 				FunctGroupArray[LabDetIndex].brokenDown, FunctGroupArray[pelagicBactIndex].uptakeDL);
 		*/
 
@@ -207,14 +207,14 @@ void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 				loss += FunctGroupArray[guild].brokenDown + FunctGroupArray[guild].uptakeDL;
 			}
 		}
-		boxLayerInfo->localSEDFlux[FunctGroupArray[LabDetIndex].totNTracers[0]] = boxLayerInfo->DetritusProd[sed_id][DLdet_id]
+		boxLayerInfo->localSEDFlux[FunctGroupArray[LabDetIndex].totNTracers[0]] = boxLayerInfo->DetritusProd[SED][DLdet_id]
 				- boxLayerInfo->DetritusLost[SED][DLdet_id] - loss;
 
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][sed_id][DiagnostDLsed_id] = -loss;
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][SED][DiagnostDLsed_id] = -loss;
 
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][sed_id][DiagnostDLsed_id] = boxLayerInfo->localSEDFlux[FunctGroupArray[LabDetIndex].totNTracers[0]];
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][SED][DiagnostDLsed_id] = boxLayerInfo->localSEDFlux[FunctGroupArray[LabDetIndex].totNTracers[0]];
 
-		boxLayerInfo->DebugFluxInfo[LabDetIndex][SED][gain_id] = boxLayerInfo->DetritusProd[sed_id][DLdet_id];
+		boxLayerInfo->DebugFluxInfo[LabDetIndex][SED][gain_id] = boxLayerInfo->DetritusProd[SED][DLdet_id];
 		boxLayerInfo->DebugFluxInfo[LabDetIndex][SED][loss_id] = boxLayerInfo->DetritusLost[SED][DLdet_id] + loss;
 
 #ifdef BROKER_LINK_ENABLED
@@ -229,10 +229,10 @@ void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		/**
 		 Labile detritus in the water column
 		 **/
-		boxLayerInfo->localWCFlux[FunctGroupArray[LabDetIndex].totNTracers[0]] += boxLayerInfo->DetritusProd[wc_id][DLdet_id]
+		boxLayerInfo->localWCFlux[FunctGroupArray[LabDetIndex].totNTracers[0]] += boxLayerInfo->DetritusProd[WC][DLdet_id]
 				- boxLayerInfo->DetritusLost[WC][DLdet_id];
 
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][epi_id][DiagnostDL_id] = boxLayerInfo->localWCFlux[FunctGroupArray[LabDetIndex].totNTracers[0]];
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][EPIFAUNA][DiagnostDL_id] = boxLayerInfo->localWCFlux[FunctGroupArray[LabDetIndex].totNTracers[0]];
 
 		boxLayerInfo->DebugFluxInfo[LabDetIndex][WC][gain_id] = boxLayerInfo->DetritusProd[WC][DLdet_id];
 		boxLayerInfo->DebugFluxInfo[LabDetIndex][WC][loss_id] = boxLayerInfo->DetritusLost[WC][DLdet_id];
@@ -240,10 +240,10 @@ void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		/**
 		 Labile detritus in sediment.
 		 **/
-		boxLayerInfo->localSEDFlux[FunctGroupArray[LabDetIndex].totNTracers[0]] += boxLayerInfo->DetritusProd[sed_id][DLdet_id]
+		boxLayerInfo->localSEDFlux[FunctGroupArray[LabDetIndex].totNTracers[0]] += boxLayerInfo->DetritusProd[SED][DLdet_id]
 				- boxLayerInfo->DetritusLost[SED][DLdet_id];
 
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][epi_id][DiagnostDLsed_id] = boxLayerInfo->localSEDFlux[FunctGroupArray[LabDetIndex].totNTracers[0]];
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][EPIFAUNA][DiagnostDLsed_id] = boxLayerInfo->localSEDFlux[FunctGroupArray[LabDetIndex].totNTracers[0]];
 
 		boxLayerInfo->DebugFluxInfo[LabDetIndex][SED][gain_id] = boxLayerInfo->DetritusProd[SED][DLdet_id];
 		boxLayerInfo->DebugFluxInfo[LabDetIndex][SED][loss_id] = boxLayerInfo->DetritusLost[SED][DLdet_id];
@@ -252,17 +252,17 @@ void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 	case ICE_BASED:
 		loss = FunctGroupArray[LabDetIndex].brokenDown + FunctGroupArray[IceBactIndex].uptakeDL;
 
-		boxLayerInfo->localICEFlux[FunctGroupArray[LabDetIndex].totNTracers[0]] = boxLayerInfo->DetritusProd[ice_id][DLdet_id]
-				- boxLayerInfo->DetritusLost[ice_id][DLdet_id] - FunctGroupArray[LabDetIndex].brokenDown - FunctGroupArray[IceBactIndex].uptakeDL;
+		boxLayerInfo->localICEFlux[FunctGroupArray[LabDetIndex].totNTracers[0]] = boxLayerInfo->DetritusProd[ICE_BASED][DLdet_id]
+				- boxLayerInfo->DetritusLost[ICE_BASED][DLdet_id] - FunctGroupArray[LabDetIndex].brokenDown - FunctGroupArray[IceBactIndex].uptakeDL;
 
 		/* The remin value */
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][ice_id][DiagnostDL_id] = -loss;
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][ICE_BASED][DiagnostDL_id] = -loss;
 
 		/* The DL flux */
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][ice_id][DiagnostDL_id] = boxLayerInfo->localICEFlux[FunctGroupArray[LabDetIndex].totNTracers[0]];
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][ICE_BASED][DiagnostDL_id] = boxLayerInfo->localICEFlux[FunctGroupArray[LabDetIndex].totNTracers[0]];
 
-		boxLayerInfo->DebugFluxInfo[LabDetIndex][ICE_BASED][gain_id] = boxLayerInfo->DetritusProd[ice_id][DLdet_id];
-		boxLayerInfo->DebugFluxInfo[LabDetIndex][ICE_BASED][loss_id] = boxLayerInfo->DetritusLost[ice_id][DLdet_id] + loss;
+		boxLayerInfo->DebugFluxInfo[LabDetIndex][ICE_BASED][gain_id] = boxLayerInfo->DetritusProd[ICE_BASED][DLdet_id];
+		boxLayerInfo->DebugFluxInfo[LabDetIndex][ICE_BASED][loss_id] = boxLayerInfo->DetritusLost[ICE_BASED][DLdet_id] + loss;
 
 		break;
 	}
@@ -277,12 +277,12 @@ void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, BoxLa
 
 	switch (habitatType) {
 	case WC:
-		boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] = boxLayerInfo->DetritusProd[wc_id][DCdet_id]
+		boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] = boxLayerInfo->DetritusProd[WC][DCdet_id]
 				- FunctGroupArray[CarrionIndex].brokenDown - FunctGroupArray[CarrionIndex].preyEaten[0][WC];
 
 		//fprintf(bm->logFile, "boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] = %e\n",boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]]);
 
-		boxLayerInfo->DebugFluxInfo[CarrionIndex][WC][gain_id] = boxLayerInfo->DetritusProd[wc_id][DCdet_id];
+		boxLayerInfo->DebugFluxInfo[CarrionIndex][WC][gain_id] = boxLayerInfo->DetritusProd[WC][DCdet_id];
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][WC][loss_id] = FunctGroupArray[CarrionIndex].brokenDown
 				+ FunctGroupArray[CarrionIndex].preyEaten[0][WC];
 
@@ -312,10 +312,10 @@ void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, BoxLa
 		 Carrion in the water column (settling from above usually)
 		 **/
 
-		boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] += -FunctGroupArray[CarrionIndex].preyEaten[0][wc_id]
-				+ boxLayerInfo->DetritusProd[wc_id][DCdet_id] - boxLayerInfo->DetritusLost[WC][DCdet_id];
+		boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] += -FunctGroupArray[CarrionIndex].preyEaten[0][WC]
+				+ boxLayerInfo->DetritusProd[WC][DCdet_id] - boxLayerInfo->DetritusLost[WC][DCdet_id];
 
-		boxLayerInfo->DebugFluxInfo[CarrionIndex][WC][gain_id] = boxLayerInfo->DetritusProd[wc_id][DCdet_id];
+		boxLayerInfo->DebugFluxInfo[CarrionIndex][WC][gain_id] = boxLayerInfo->DetritusProd[WC][DCdet_id];
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][WC][loss_id] = FunctGroupArray[CarrionIndex].preyEaten[0][WC]
 				+ boxLayerInfo->DetritusLost[WC][DCdet_id];
 
@@ -323,18 +323,18 @@ void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, BoxLa
 		 Carrion in the sediments carcasses of discarded vertebrate and cephalopod bycatch is
 		 deposited here as sink quickly.
 		 **/
-		boxLayerInfo->localSEDFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] += -FunctGroupArray[CarrionIndex].preyEaten[0][sed_id]
-				+ boxLayerInfo->DetritusProd[sed_id][DCdet_id] - boxLayerInfo->DetritusLost[SED][DCdet_id];
+		boxLayerInfo->localSEDFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] += -FunctGroupArray[CarrionIndex].preyEaten[0][SED]
+				+ boxLayerInfo->DetritusProd[SED][DCdet_id] - boxLayerInfo->DetritusLost[SED][DCdet_id];
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][SED][gain_id] = boxLayerInfo->DetritusProd[SED][DCdet_id];
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][SED][loss_id] = boxLayerInfo->DetritusLost[SED][DCdet_id]
-				+ FunctGroupArray[CarrionIndex].preyEaten[0][sed_id];
+				+ FunctGroupArray[CarrionIndex].preyEaten[0][SED];
 
 		break;
 	case ICE_BASED:
-		boxLayerInfo->localICEFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] = boxLayerInfo->DetritusProd[ice_id][DCdet_id]
+		boxLayerInfo->localICEFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] = boxLayerInfo->DetritusProd[ICE_BASED][DCdet_id]
 				- FunctGroupArray[CarrionIndex].brokenDown - FunctGroupArray[CarrionIndex].preyEaten[0][ICE_BASED];
 
-		boxLayerInfo->DebugFluxInfo[CarrionIndex][ICE_BASED][gain_id] = boxLayerInfo->DetritusProd[ice_id][DCdet_id];
+		boxLayerInfo->DebugFluxInfo[CarrionIndex][ICE_BASED][gain_id] = boxLayerInfo->DetritusProd[ICE_BASED][DCdet_id];
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][ICE_BASED][loss_id] = FunctGroupArray[CarrionIndex].brokenDown
 				+ FunctGroupArray[CarrionIndex].preyEaten[0][ICE_BASED];
 
@@ -359,8 +359,8 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 				+ FunctGroupArray[pelagicBactIndex].releaseNH[0];
 		loss = FunctGroupArray[pelagicBactIndex].nitrif;
 
-		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] = gain - loss + boxLayerInfo->NutsProd[wc_id][NH_id]
-				- boxLayerInfo->NutsLost[wc_id][NH_id];
+		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] = gain - loss + boxLayerInfo->NutsProd[WC][NH_id]
+				- boxLayerInfo->NutsLost[WC][NH_id];
             
 		/* Check the values are finite */
 		if(!_finite(boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex])){
@@ -368,16 +368,16 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 			printf("FunctGroupArray[LabDetIndex].reminc = %e\n", FunctGroupArray[LabDetIndex].remin);
 			printf("FunctGroupArray[RefDetIndex].remin = %e\n", FunctGroupArray[RefDetIndex].remin);
 			printf("FunctGroupArray[pelagicBactIndex].releaseNH[0] = %e\n", FunctGroupArray[pelagicBactIndex].releaseNH[0]);
-			printf("boxLayerInfo->NutsProd[wc_id][NH_id] = %Le\n",boxLayerInfo->NutsProd[wc_id][NH_id]);
-			printf("boxLayerInfo->NutsLost[wc_id][NH_id] = %Le\n", boxLayerInfo->NutsLost[wc_id][NH_id]);
+			printf("boxLayerInfo->NutsProd[WC][NH_id] = %Le\n",boxLayerInfo->NutsProd[WC][NH_id]);
+			printf("boxLayerInfo->NutsLost[WC][NH_id] = %Le\n", boxLayerInfo->NutsLost[WC][NH_id]);
 			quit("ERROR: NH3 flux is infinite\n");
 
 		}
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][wc_id][DiagnostNH_id] = gain - loss;
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][wc_id][DiagnostNH_id] = boxLayerInfo->localWCFlux[NH3_i];
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][WC][DiagnostNH_id] = gain - loss;
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][WC][DiagnostNH_id] = boxLayerInfo->localWCFlux[NH3_i];
 
-		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] = gain + boxLayerInfo->NutsProd[wc_id][NH_id];
-		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = loss + boxLayerInfo->NutsLost[wc_id][NH_id];
+		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] = gain + boxLayerInfo->NutsProd[WC][NH_id];
+		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = loss + boxLayerInfo->NutsLost[WC][NH_id];
 
         /*
         if(bm->current_box == bm->checkbox){
@@ -387,8 +387,8 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
             fprintf(bm->logFile, "FunctGroupArray[RefDetIndex].remin = %e ", FunctGroupArray[RefDetIndex].remin);
             fprintf(bm->logFile, "FunctGroupArray[pelagicBactIndex].releaseNH[0] = %e ", FunctGroupArray[pelagicBactIndex].releaseNH[0]);
             fprintf(bm->logFile, "FunctGroupArray[pelagicBactIndex].nitrif = %e ", FunctGroupArray[pelagicBactIndex].nitrif);
-            fprintf(bm->logFile, "boxLayerInfo->NutsProd[wc_id][NH_id] = %Le ",boxLayerInfo->NutsProd[wc_id][NH_id]);
-            fprintf(bm->logFile, "boxLayerInfo->NutsLost[wc_id][NH_id] = %Le\n", boxLayerInfo->NutsLost[wc_id][NH_id]);
+            fprintf(bm->logFile, "boxLayerInfo->NutsProd[WC][NH_id] = %Le ",boxLayerInfo->NutsProd[WC][NH_id]);
+            fprintf(bm->logFile, "boxLayerInfo->NutsLost[WC][NH_id] = %Le\n", boxLayerInfo->NutsLost[WC][NH_id]);
                 
         }
         */
@@ -400,16 +400,16 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		 **/
 
 		boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex] = boxLayerInfo->Remin - boxLayerInfo->Nitrification
-				+ FunctGroupArray[SedBactIndex].releaseNH[0] + boxLayerInfo->NutsProd[sed_id][NH_id] -
-				boxLayerInfo->NutsLost[sed_id][NH_id];
+				+ FunctGroupArray[SedBactIndex].releaseNH[0] + boxLayerInfo->NutsProd[SED][NH_id] -
+				boxLayerInfo->NutsLost[SED][NH_id];
 
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][sed_id][DiagnostNHsed_id] = boxLayerInfo->Remin - boxLayerInfo->Nitrification
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][SED][DiagnostNHsed_id] = boxLayerInfo->Remin - boxLayerInfo->Nitrification
 				+ FunctGroupArray[SedBactIndex].releaseNH[0];
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][sed_id][DiagnostNHsed_id] = boxLayerInfo->localSEDFlux[NH3_i];
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][SED][DiagnostNHsed_id] = boxLayerInfo->localSEDFlux[NH3_i];
 
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][gain_id] = boxLayerInfo->Remin
-				+ FunctGroupArray[SedBactIndex].releaseNH[0] + boxLayerInfo->NutsProd[sed_id][NH_id];
-		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->Nitrification + boxLayerInfo->NutsLost[sed_id][NH_id];
+				+ FunctGroupArray[SedBactIndex].releaseNH[0] + boxLayerInfo->NutsProd[SED][NH_id];
+		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->Nitrification + boxLayerInfo->NutsLost[SED][NH_id];
 
         /*
         if(bm->current_box == bm->checkbox){
@@ -417,8 +417,8 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
                     boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex], boxLayerInfo->Remin);
             fprintf(bm->logFile, "FunctGroupArray[SedBactIndex].releaseNH[0] = %e ", FunctGroupArray[SedBactIndex].releaseNH[0]);
             fprintf(bm->logFile, "boxLayerInfo->Nitrification = %e ", boxLayerInfo->Nitrification);
-            fprintf(bm->logFile, "boxLayerInfo->NutsProd[sed_id][NH_id] = %Le ",boxLayerInfo->NutsProd[sed_id][NH_id]);
-            fprintf(bm->logFile, "boxLayerInfo->NutsLost[sed_id][NH_id] = %Le\n", boxLayerInfo->NutsLost[sed_id][NH_id]);
+            fprintf(bm->logFile, "boxLayerInfo->NutsProd[SED][NH_id] = %Le ",boxLayerInfo->NutsProd[SED][NH_id]);
+            fprintf(bm->logFile, "boxLayerInfo->NutsLost[SED][NH_id] = %Le\n", boxLayerInfo->NutsLost[SED][NH_id]);
                 
         }
         */
@@ -426,29 +426,29 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 	case EPIFAUNA:
 		/* Water Column*/
 
-		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += boxLayerInfo->NutsProd[wc_id][NH_id] - boxLayerInfo->NutsLost[wc_id][NH_id];
+		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += boxLayerInfo->NutsProd[WC][NH_id] - boxLayerInfo->NutsLost[WC][NH_id];
 
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][epi_id][DiagnostNH_id] = boxLayerInfo->localWCFlux[NH3_i];
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][EPIFAUNA][DiagnostNH_id] = boxLayerInfo->localWCFlux[NH3_i];
 
-		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] = boxLayerInfo->NutsProd[wc_id][NH_id];
-		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = boxLayerInfo->NutsLost[wc_id][NH_id];
+		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] = boxLayerInfo->NutsProd[WC][NH_id];
+		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = boxLayerInfo->NutsLost[WC][NH_id];
 
 		/* Sediment */
-		boxLayerInfo->localSEDFlux[NH3_i] += boxLayerInfo->NutsProd[sed_id][NH_id] - boxLayerInfo->NutsLost[sed_id][NH_id];
+		boxLayerInfo->localSEDFlux[NH3_i] += boxLayerInfo->NutsProd[SED][NH_id] - boxLayerInfo->NutsLost[SED][NH_id];
 
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][epi_id][DiagnostNHsed_id] = boxLayerInfo->localSEDFlux[NH3_i];
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][EPIFAUNA][DiagnostNHsed_id] = boxLayerInfo->localSEDFlux[NH3_i];
 
-		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][gain_id] = boxLayerInfo->NutsProd[sed_id][NH_id];
-		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->NutsLost[sed_id][NH_id];
+		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][gain_id] = boxLayerInfo->NutsProd[SED][NH_id];
+		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->NutsLost[SED][NH_id];
 
         /*
         if(bm->current_box == bm->checkbox){
             fprintf(bm->logFile, "Time: %e box %d-%d EPI wcNH flux %e sedNH flux %e ", bm->dayt, bm->current_box, bm->current_layer,
                     boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex], boxLayerInfo->localSEDFlux[NH3_i] );
-            fprintf(bm->logFile, "boxLayerInfo->NutsProd[wc_id][NH_id] = %Le ",boxLayerInfo->NutsProd[wc_id][NH_id]);
-            fprintf(bm->logFile, "boxLayerInfo->NutsLost[wc_id][NH_id] = %Le ", boxLayerInfo->NutsLost[wc_id][NH_id]);
-            fprintf(bm->logFile, "boxLayerInfo->NutsProd[sed_id][NH_id] = %Le ",boxLayerInfo->NutsProd[sed_id][NH_id]);
-            fprintf(bm->logFile, "boxLayerInfo->NutsLost[sed_id][NH_id] = %Le\n", boxLayerInfo->NutsLost[sed_id][NH_id]);
+            fprintf(bm->logFile, "boxLayerInfo->NutsProd[WC][NH_id] = %Le ",boxLayerInfo->NutsProd[WC][NH_id]);
+            fprintf(bm->logFile, "boxLayerInfo->NutsLost[WC][NH_id] = %Le ", boxLayerInfo->NutsLost[WC][NH_id]);
+            fprintf(bm->logFile, "boxLayerInfo->NutsProd[SED][NH_id] = %Le ",boxLayerInfo->NutsProd[SED][NH_id]);
+            fprintf(bm->logFile, "boxLayerInfo->NutsLost[SED][NH_id] = %Le\n", boxLayerInfo->NutsLost[SED][NH_id]);
                 
         }
         */
@@ -458,14 +458,14 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 				+ FunctGroupArray[IceBactIndex].releaseNH[0];
 		loss = FunctGroupArray[IceBactIndex].nitrif;
 
-		boxLayerInfo->localICEFlux[*PhysioChemArray[index].tracerIndex] = gain - loss + boxLayerInfo->NutsProd[ice_id][NH_id]
-				- boxLayerInfo->NutsLost[ice_id][NH_id];
+		boxLayerInfo->localICEFlux[*PhysioChemArray[index].tracerIndex] = gain - loss + boxLayerInfo->NutsProd[ICE_BASED][NH_id]
+				- boxLayerInfo->NutsLost[ICE_BASED][NH_id];
 
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][ice_id][DiagnostNH_id] = gain - loss;
-		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][ice_id][DiagnostNH_id] = boxLayerInfo->localICEFlux[NH3_i];
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][ICE_BASED][DiagnostNH_id] = gain - loss;
+		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][ICE_BASED][DiagnostNH_id] = boxLayerInfo->localICEFlux[NH3_i];
 
-		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][ICE_BASED][gain_id] = gain + boxLayerInfo->NutsProd[ice_id][NH_id];
-		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][ICE_BASED][loss_id] = loss + boxLayerInfo->NutsLost[ice_id][NH_id];
+		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][ICE_BASED][gain_id] = gain + boxLayerInfo->NutsProd[ICE_BASED][NH_id];
+		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][ICE_BASED][loss_id] = loss + boxLayerInfo->NutsLost[ICE_BASED][NH_id];
 
 		break;
 	}
@@ -593,27 +593,27 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int i
 	case WC:
 
 		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] = FunctGroupArray[pelagicBactIndex].nitrif
-				- boxLayerInfo->NutsLost[wc_id][NO_id];
+				- boxLayerInfo->NutsLost[WC][NO_id];
 
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] = FunctGroupArray[pelagicBactIndex].nitrif;
-		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = boxLayerInfo->NutsLost[wc_id][NO_id];
+		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = boxLayerInfo->NutsLost[WC][NO_id];
             
         /*
         if(bm->current_box == bm->checkbox){
             fprintf(bm->logFile, "Time: %e box %d-%d NO flux %e ", bm->dayt, bm->current_box, bm->current_layer,
                     boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex]);
             fprintf(bm->logFile, "FunctGroupArray[pelagicBactIndex].nitrif = %e ", FunctGroupArray[pelagicBactIndex].nitrif);
-            fprintf(bm->logFile, "boxLayerInfo->NutsLost[wc_id][NO_id] = %Le\n", boxLayerInfo->NutsLost[wc_id][NO_id]);
+            fprintf(bm->logFile, "boxLayerInfo->NutsLost[WC][NO_id] = %Le\n", boxLayerInfo->NutsLost[WC][NO_id]);
                 
         }
         */
 		break;
 	case SED:
 		boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex] = boxLayerInfo->Nitrification - boxLayerInfo->Denitrification
-				- boxLayerInfo->NutsLost[sed_id][NO_id];
+				- boxLayerInfo->NutsLost[SED][NO_id];
 
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][gain_id] = boxLayerInfo->Nitrification;
-		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->Denitrification + boxLayerInfo->NutsLost[sed_id][NO_id];
+		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->Denitrification + boxLayerInfo->NutsLost[SED][NO_id];
             
         /*
         if(bm->current_box == bm->checkbox){
@@ -621,25 +621,25 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int i
                         boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex]);
             fprintf(bm->logFile, "boxLayerInfo->Nitrification = %e ", boxLayerInfo->Nitrification);
             fprintf(bm->logFile, "boxLayerInfo->Denitrification = %e ", boxLayerInfo->Denitrification);
-            fprintf(bm->logFile, "boxLayerInfo->NutsLost[sed_id][NO_id] = %Le\n", boxLayerInfo->NutsLost[sed_id][NO_id]);
+            fprintf(bm->logFile, "boxLayerInfo->NutsLost[SED][NO_id] = %Le\n", boxLayerInfo->NutsLost[SED][NO_id]);
                 
         }
         */
 		break;
 	case EPIFAUNA:
-		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += -boxLayerInfo->NutsLost[wc_id][NO_id];
+		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += -boxLayerInfo->NutsLost[WC][NO_id];
 
-		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = boxLayerInfo->NutsLost[wc_id][NO_id];
+		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = boxLayerInfo->NutsLost[WC][NO_id];
 
-		boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex] += -boxLayerInfo->NutsLost[sed_id][NO_id];
-		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->NutsLost[sed_id][NO_id];
+		boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex] += -boxLayerInfo->NutsLost[SED][NO_id];
+		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->NutsLost[SED][NO_id];
           
         /*
         if(bm->current_box == bm->checkbox){
             fprintf(bm->logFile, "Time: %e box %d-%d EPI wcNO flux %e sedflux: %e ", bm->dayt, bm->current_box, bm->current_layer,
                     boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex], boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex]);
-            fprintf(bm->logFile, "boxLayerInfo->NutsLost[wc_id][NO_id] = %Le ", boxLayerInfo->NutsLost[wc_id][NO_id]);
-            fprintf(bm->logFile, "boxLayerInfo->NutsLost[sed_id][NO_id] = %Le\n", boxLayerInfo->NutsLost[sed_id][NO_id]);
+            fprintf(bm->logFile, "boxLayerInfo->NutsLost[WC][NO_id] = %Le ", boxLayerInfo->NutsLost[WC][NO_id]);
+            fprintf(bm->logFile, "boxLayerInfo->NutsLost[SED][NO_id] = %Le\n", boxLayerInfo->NutsLost[SED][NO_id]);
             
         }
         */
@@ -647,10 +647,10 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int i
 		break;
 	case ICE_BASED:
 		boxLayerInfo->localICEFlux[*PhysioChemArray[index].tracerIndex] = FunctGroupArray[IceBactIndex].nitrif
-				- boxLayerInfo->NutsLost[ice_id][NO_id];
+				- boxLayerInfo->NutsLost[ICE_BASED][NO_id];
 
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][ICE_BASED][gain_id] = FunctGroupArray[IceBactIndex].nitrif;
-		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][ICE_BASED][loss_id] = boxLayerInfo->NutsLost[ice_id][NO_id];
+		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][ICE_BASED][loss_id] = boxLayerInfo->NutsLost[ICE_BASED][NO_id];
 		break;
 	}
     
@@ -680,46 +680,46 @@ void Micronutrient_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType,
 	if (bm->flagmicro) {
 		switch (habitatType) {
 		case WC:
-			gain = (boxLayerInfo->localWCFlux[NH3_i] + FunctGroupArray[pelagicBactIndex].nitrif + boxLayerInfo->NutsLost[wc_id][NH_id]) * X_FeN;
+			gain = (boxLayerInfo->localWCFlux[NH3_i] + FunctGroupArray[pelagicBactIndex].nitrif + boxLayerInfo->NutsLost[WC][NH_id]) * X_FeN;
 
-			boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] = gain - boxLayerInfo->NutsLost[wc_id][Fe_id];
+			boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] = gain - boxLayerInfo->NutsLost[WC][Fe_id];
 
 			boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] = gain;
-			boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = boxLayerInfo->NutsLost[wc_id][Fe_id];
+			boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = boxLayerInfo->NutsLost[WC][Fe_id];
 
 			break;
 		case SED:
-			gain = (boxLayerInfo->localSEDFlux[NH3_i] + boxLayerInfo->Nitrification + boxLayerInfo->NutsLost[sed_id][NH_id]) * X_FeN;
+			gain = (boxLayerInfo->localSEDFlux[NH3_i] + boxLayerInfo->Nitrification + boxLayerInfo->NutsLost[SED][NH_id]) * X_FeN;
 
-			boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex] = gain - boxLayerInfo->NutsLost[sed_id][Fe_id];
+			boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex] = gain - boxLayerInfo->NutsLost[SED][Fe_id];
 
 			boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][gain_id] = gain;
-			boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->NutsLost[sed_id][Fe_id];
+			boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->NutsLost[SED][Fe_id];
 
 			break;
 		case EPIFAUNA:
 
-			gain = boxLayerInfo->NutsProd[wc_id][NH_id] * X_FeN;
-			boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += gain - boxLayerInfo->NutsLost[wc_id][Fe_id];
+			gain = boxLayerInfo->NutsProd[WC][NH_id] * X_FeN;
+			boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += gain - boxLayerInfo->NutsLost[WC][Fe_id];
 
 			boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] = gain;
-			boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = boxLayerInfo->NutsLost[wc_id][Fe_id];
+			boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = boxLayerInfo->NutsLost[WC][Fe_id];
 
-			gain = boxLayerInfo->NutsProd[sed_id][NH_id] * X_FeN;
-			boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex] += gain - boxLayerInfo->NutsLost[sed_id][Fe_id];
+			gain = boxLayerInfo->NutsProd[SED][NH_id] * X_FeN;
+			boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex] += gain - boxLayerInfo->NutsLost[SED][Fe_id];
 
 			boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][gain_id] = gain;
-			boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->NutsLost[sed_id][Fe_id];
+			boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->NutsLost[SED][Fe_id];
 
 			break;
 
 		case ICE_BASED:
-			gain = (boxLayerInfo->localICEFlux[NH3_i] + FunctGroupArray[IceBactIndex].nitrif + boxLayerInfo->NutsLost[ice_id][NH_id]) * X_FeN;
+			gain = (boxLayerInfo->localICEFlux[NH3_i] + FunctGroupArray[IceBactIndex].nitrif + boxLayerInfo->NutsLost[ICE_BASED][NH_id]) * X_FeN;
 
-			boxLayerInfo->localICEFlux[*PhysioChemArray[index].tracerIndex] = gain - boxLayerInfo->NutsLost[ice_id][Fe_id];
+			boxLayerInfo->localICEFlux[*PhysioChemArray[index].tracerIndex] = gain - boxLayerInfo->NutsLost[ICE_BASED][Fe_id];
 
 			boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][ICE_BASED][gain_id] = gain;
-			boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][ICE_BASED][loss_id] = boxLayerInfo->NutsLost[ice_id][Fe_id];
+			boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][ICE_BASED][loss_id] = boxLayerInfo->NutsLost[ICE_BASED][Fe_id];
 
 			break;
 		}
@@ -865,24 +865,24 @@ void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 	switch (habitatType) {
 	case WC:
 		DSi = boxLayerInfo->localWCTracers[Det_Si_i];
-		boxLayerInfo->localWCFlux[Si_i] = r_DSi * DSi - boxLayerInfo->NutsLost[wc_id][Si_id];
+		boxLayerInfo->localWCFlux[Si_i] = r_DSi * DSi - boxLayerInfo->NutsLost[WC][Si_id];
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] = r_DSi * DSi;
-		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = boxLayerInfo->NutsLost[wc_id][Si_id];
+		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = boxLayerInfo->NutsLost[WC][Si_id];
 		break;
 	case SED:
 		DSi = boxLayerInfo->localSEDTracers[Det_Si_i];
-		boxLayerInfo->localSEDFlux[Si_i] = r_DSi * DSi - boxLayerInfo->NutsLost[sed_id][Si_id];
+		boxLayerInfo->localSEDFlux[Si_i] = r_DSi * DSi - boxLayerInfo->NutsLost[SED][Si_id];
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][gain_id] = r_DSi * DSi;
-		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->NutsLost[sed_id][Si_id];
+		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->NutsLost[SED][Si_id];
 		break;
 	case EPIFAUNA:
 		/* Do nothing */
 		break;
 	case ICE_BASED:
 		DSi = boxLayerInfo->localICETracers[Det_Si_i];
-		boxLayerInfo->localICEFlux[Si_i] = r_DSi * DSi - boxLayerInfo->NutsLost[ice_id][Si_id];
+		boxLayerInfo->localICEFlux[Si_i] = r_DSi * DSi - boxLayerInfo->NutsLost[ICE_BASED][Si_id];
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][ICE_BASED][gain_id] = r_DSi * DSi;
-		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][ICE_BASED][loss_id] = boxLayerInfo->NutsLost[ice_id][Si_id];
+		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][ICE_BASED][loss_id] = boxLayerInfo->NutsLost[ICE_BASED][Si_id];
 		break;
 	}
     
@@ -931,8 +931,8 @@ void Carbon_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 
 		break;
 	case EPIFAUNA:
-		boxLayerInfo->localWCFlux[C_i] += boxLayerInfo->NutsProd[wc_id][C_id];
-		boxLayerInfo->localSEDFlux[C_i] += boxLayerInfo->NutsProd[sed_id][C_id];
+		boxLayerInfo->localWCFlux[C_i] += boxLayerInfo->NutsProd[WC][C_id];
+		boxLayerInfo->localSEDFlux[C_i] += boxLayerInfo->NutsProd[SED][C_id];
 		break;
 
 	case ICE_BASED:
@@ -1026,7 +1026,7 @@ void Phosphorus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, in
 
 //				if(bm->current_box == 1 && bm->current_layer == 3){
 //					fprintf(bm->logFile, "P flux = %e, rep = %e, decomp = %e, trans = %e, lost = %Le, prod = %Le\n", boxLayerInfo->localWCFlux[P_i],
-//							bm->atomicRatioInfo->PCM_respiration, bm->atomicRatioInfo->PCM_decomp, bm->atomicRatioInfo->P_trans, boxLayerInfo->NutsLost[wc_id][P_id], boxLayerInfo->NutsProd[habitatType][P_id] );
+//							bm->atomicRatioInfo->PCM_respiration, bm->atomicRatioInfo->PCM_decomp, bm->atomicRatioInfo->P_trans, boxLayerInfo->NutsLost[WC][P_id], boxLayerInfo->NutsProd[habitatType][P_id] );
 //				}
 
 				break;
@@ -1042,8 +1042,8 @@ void Phosphorus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, in
 
 				break;
 			case EPIFAUNA:
-				boxLayerInfo->localWCFlux[P_i] += (boxLayerInfo->NutsProd[wc_id][P_id] - boxLayerInfo->NutsLost[wc_id][P_id]);
-				boxLayerInfo->localSEDFlux[P_i] += (boxLayerInfo->NutsProd[sed_id][P_id] - boxLayerInfo->NutsLost[sed_id][P_id]);
+				boxLayerInfo->localWCFlux[P_i] += (boxLayerInfo->NutsProd[WC][P_id] - boxLayerInfo->NutsLost[WC][P_id]);
+				boxLayerInfo->localSEDFlux[P_i] += (boxLayerInfo->NutsProd[SED][P_id] - boxLayerInfo->NutsLost[SED][P_id]);
 
 				break;
 			case ICE_BASED:

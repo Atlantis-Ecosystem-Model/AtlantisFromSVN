@@ -650,10 +650,10 @@ int Ice_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		FunctGroupArray[guild].nitrif = K_nit * NH * Susp_Sed / (K_conc + small_num);
 
 		/* Diagnostic information storage */
-		boxLayerInfo->DebugInfo[guild][ice_id][DiagnostNH_id] = FunctGroupArray[guild].releaseNH[cohort]
+		boxLayerInfo->DebugInfo[guild][ICE_BASED][DiagnostNH_id] = FunctGroupArray[guild].releaseNH[cohort]
 				- FunctGroupArray[guild].nitrif;
-		boxLayerInfo->DebugInfo[guild][ice_id][DiagnostDL_id] = -FunctGroupArray[guild].uptakeDL;
-		boxLayerInfo->DebugInfo[guild][ice_id][DiagnostDR_id] = FunctGroupArray[guild].prodnDR[cohort]
+		boxLayerInfo->DebugInfo[guild][ICE_BASED][DiagnostDL_id] = -FunctGroupArray[guild].uptakeDL;
+		boxLayerInfo->DebugInfo[guild][ICE_BASED][DiagnostDR_id] = FunctGroupArray[guild].prodnDR[cohort]
 				- FunctGroupArray[guild].uptakeDR;
 
 		boxLayerInfo->DebugFluxInfo[guild][habitatType][gain_id] = FunctGroupArray[guild].growth[cohort];
@@ -731,7 +731,7 @@ void Calculate_Ice_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo,  in
 					biomass = boxLayerInfo->localICETracers[FunctGroupArray[prey].totNTracers[0]];
 
 					/* Find availability */
-					spPREYinfo[prey][0][ice_id] = Ice_Avail(bm, biomass, ICE_KDEP_sp);
+					spPREYinfo[prey][0][ICE_BASED] = Ice_Avail(bm, biomass, ICE_KDEP_sp);
 				}
 
 			}

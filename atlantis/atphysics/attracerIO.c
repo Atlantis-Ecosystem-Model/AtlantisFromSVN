@@ -232,13 +232,13 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 	/* Check numbers of layers from attributes against geometry */
 	if(ncattinq(fid, NC_GLOBAL, "icenz", &t_type, &t_len) != -1){
 		bm->ice_on = TRUE;
-		bm->num_active_habitats = ice_id + 1;
+		bm->num_active_habitats = ICE_BASED + 1;
 		if ((iz_id = ncdimid(fid, "iz")) == -1)
 			quit("readBMTracerInfo: no iz dimension\n");
 
 	}else{
 		bm->ice_on = FALSE;
-		bm->num_active_habitats = epi_id + 1;
+		bm->num_active_habitats = EPIFAUNA + 1;
 	}
 
 	ncopts = NC_VERBOSE | NC_FATAL;

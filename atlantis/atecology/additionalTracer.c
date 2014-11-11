@@ -1179,11 +1179,11 @@ void Transfer_To_Pred(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, double ***s
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 		if (FunctGroupArray[prey].isVertebrate == FALSE){// && FunctGroupArray[prey].isPrimaryProducer == FALSE) {
 			for (kij = 0; kij < FunctGroupArray[prey].numCohortsXnumGenes; kij++) {
-				for (habitat = wc_id; habitat < bm->num_active_habitats; habitat++) {
+				for (habitat = WC; habitat < bm->num_active_habitats; habitat++) {
 					if (FunctGroupArray[prey].groupType != LAB_DET && FunctGroupArray[prey].groupType != REF_DET && FunctGroupArray[prey].groupType != CARRION) {
 						amount = scalar * E_SP * spGRAZEinfo[prey][kij][habitat];
 
-						if(habitat == epi_id){
+						if(habitat == EPIFAUNA){
 							if (FunctGroupArray[prey].groupType != MICROPHTYBENTHOS) {
 								amount = amount / smLayerThick;
 							}
@@ -1223,14 +1223,14 @@ void Vertebrates_Transfer_To_Pred(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo,
 		if (FunctGroupArray[prey].isPrimaryProducer == TRUE) {
 			for (kij = 0; kij < FunctGroupArray[prey].numCohortsXnumGenes; kij++) {
 
-				for (h = wc_id; h < bm->num_active_habitats; h++) {
+				for (h = WC; h < bm->num_active_habitats; h++) {
 
 					/* so so fuggly  - In for testing with original code.*/
 					if(strcmp(FunctGroupArray[prey].groupCode, "MB") == 0){
-						if(h == wc_id){
-							habitat = sed_id;
-						}else if(h == sed_id){
-							habitat = wc_id;
+						if(h == WC){
+							habitat = SED;
+						}else if(h == SED){
+							habitat = WC;
 						}else{
 							habitat = h;
 						}
@@ -1258,7 +1258,7 @@ void Vertebrates_Transfer_To_Pred(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo,
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 		if (FunctGroupArray[prey].isVertebrate == FALSE && FunctGroupArray[prey].isPrimaryProducer == FALSE) {
 			for (kij = 0; kij < FunctGroupArray[prey].numCohortsXnumGenes; kij++) {
-				for (habitat = wc_id; habitat < bm->num_active_habitats; habitat++) {
+				for (habitat = WC; habitat < bm->num_active_habitats; habitat++) {
 					if (FunctGroupArray[prey].groupType != LAB_DET && FunctGroupArray[prey].groupType != REF_DET && FunctGroupArray[prey].groupType
 							!= CARRION) {
 

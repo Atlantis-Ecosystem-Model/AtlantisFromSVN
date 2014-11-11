@@ -221,22 +221,22 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	SPgrazeDR = 0.0;
 	SPgrazeDL = 0.0;
 
-	for (habitat = wc_id; habitat <= epi_id; habitat++) {
+	for (habitat = WC; habitat <= EPIFAUNA; habitat++) {
 		SPgrazeDR += spGRAZEinfo[RefDetIndex][0][habitat];
 		SPgrazeDL += spGRAZEinfo[LabDetIndex][0][habitat];
 	}
 
 	/* Start with grazing on bacteria - in m-3 */
-	SPgrazePB = (spGRAZEinfo[LabDetIndex][0][wc_id] * bact_DL / (DL + small_num) + spGRAZEinfo[RefDetIndex][0][wc_id] * bact_DR / (DR + small_num)) * PB_scale;
+	SPgrazePB = (spGRAZEinfo[LabDetIndex][0][WC] * bact_DL / (DL + small_num) + spGRAZEinfo[RefDetIndex][0][WC] * bact_DR / (DR + small_num)) * PB_scale;
 
-	SPgrazeBB = (spGRAZEinfo[LabDetIndex][0][sed_id] * sedbact_DL / (DLsed + small_num) + spGRAZEinfo[RefDetIndex][0][sed_id] * sedbact_DR / (DRsed + small_num))
+	SPgrazeBB = (spGRAZEinfo[LabDetIndex][0][SED] * sedbact_DL / (DLsed + small_num) + spGRAZEinfo[RefDetIndex][0][SED] * sedbact_DR / (DRsed + small_num))
 			* BB_scale;
 
 	FunctGroupArray[guild].GrazeLive[cohort] += SPgrazePB + SPgrazeBB;
 
 	/* Handle grazing of aquaculture feed - unlikely to be an aquaculture species, but just in case */
 	if(FunctGroupArray[guild].isCultured)
-		sp_GrazeFeed = spGRAZEinfo[AquacultFeedIndex][0][wc_id];
+		sp_GrazeFeed = spGRAZEinfo[AquacultFeedIndex][0][WC];
 	else
 		sp_GrazeFeed = 0.0;
 

@@ -331,8 +331,8 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 		if (FunctGroupArray[preyID].speciesParams[flag_id] == TRUE) {
 			for(preystage = 0; preystage < FunctGroupArray[prey].numStages; preystage++){
 				if(bm->flag_olddiet) {
-					//preyavail = FunctGroupArray[sp].pSPEat[chrtstage][prey][wc_id];  // Technically more correct
-					preyavail = FunctGroupArray[sp].pSPEat[juv_id][prey][wc_id];  // What was in the old code - due to remapping that happens in Ecology_Init()
+					//preyavail = FunctGroupArray[sp].pSPEat[chrtstage][prey][WC];  // Technically more correct
+					preyavail = FunctGroupArray[sp].pSPEat[juv_id][prey][WC];  // What was in the old code - due to remapping that happens in Ecology_Init()
 				} else
 					preyavail = bm->pSPVERTeat[sp][prey][chrtstage][preystage];
 				switch (FunctGroupArray[preyID].groupAgeType) {
@@ -506,7 +506,7 @@ static void Get_Vert_Diet(MSEBoxModel *bm, double ***preyamt, int ij, int k, dou
 				if(!counted[prey][n]){
 					for(predstage = 0; predstage < FunctGroupArray[pred].numStages; predstage++){
 						if(bm->flag_olddiet){
-							preyavail = FunctGroupArray[pred].pSPEat[juv_id][prey][wc_id];  // As only tested for the juvenile case originally - dumb decision!
+							preyavail = FunctGroupArray[pred].pSPEat[juv_id][prey][WC];  // As only tested for the juvenile case originally - dumb decision!
 						} else
 							preyavail = bm->pSPVERTeat[pred][prey][predstage][preystage];
 
@@ -720,7 +720,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	 about accidently calling a box that isn't in the geometry being used. */
 	midpoint = bm->boxes[1].inside.y;
 
-	Parameter_Q10(bm, &bm->boxes[1], ldayt, 1, 0, bm->boxes[1].nz - 1, midpoint, wc_id, llogfp);
+	Parameter_Q10(bm, &bm->boxes[1], ldayt, 1, 0, bm->boxes[1].nz - 1, midpoint, WC, llogfp);
 
 	day_part = bm->flagday; // 1 = day time, 0 = night time
 	qrt = bm->QofY;
