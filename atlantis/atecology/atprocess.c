@@ -556,8 +556,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	int zero_out = 0;
 	int catcheater = (int) (FunctGroupArray[sp_id].speciesParams[catcheater_id]);
 	double denom_step = 0.0;
-	double scalar = 1.0;
-	double scaled_clear;
+	long double scalar = 1.0;
+	long double scaled_clear;
 
 
 //	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
