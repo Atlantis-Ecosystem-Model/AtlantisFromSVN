@@ -3425,7 +3425,8 @@ typedef struct {
 	double *hx; /* X-coordinates of boxes diffusing */
     int *hdone; /* Whether a box already handled in diffusion calculations */
 
-    int include_atmosphere;
+    int include_atmosphere;	/* Flag to turn the atmospheric changes on/off - ensures modellers can 
+    							have backwards compatible model results */
 
     double atmospheric_NH;  /* Ambient atmospheric concentration of NH3 */
     double atmospheric_NO;  /* Ambient atmospheric concentration of NO3 */

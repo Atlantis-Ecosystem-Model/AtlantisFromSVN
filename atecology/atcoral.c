@@ -279,6 +279,11 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	FunctGroupArray[guild].growth[cohort] += (((E_SP * (FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL)
 			* prop_feeding * calcification_scalar * smother_effect) * smLayerThick);  // epibenthos need to set back to m-2
 
+
+	if(!isfinite(FunctGroupArray[guild].growth[cohort])){
+		printf("prop_feeding = %e, calcification_scalar= %e, smother_effect= %e\n", prop_feeding, calcification_scalar, smother_effect);
+		quit("Coral_Consumer_Activities - Coral Group %s has infinite growth\n", FunctGroupArray[guild].groupCode);
+	}
 		/**
 	 Ammonia and detritus production by the host - other than by mortality (which is dealt with under the symbiont's growth so its available for remineralisation).
 	 **/
@@ -497,6 +502,9 @@ void Calculate_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild
 		}
 
 		boxLayerInfo->localWCFlux[Rugosity_i] += (rug_growth - rug_erode);
+
+		if(!isfinite(boxLayerInfo->localWCFlux[Rugosity_i]))
+			quit("Calculate_Rugosity - Rugosity in box %d is infinite\n", bm->current_box);
 
 		/**
 		fprintf(llogfp, "Time %e box%d-%d rugosity: %e rug_growth: %e rug_erode: %e\n", bm->dayt, bm->current_box, bm->current_layer,
