@@ -319,8 +319,6 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			// Check if coral present
 			if(FunctGroupArray[groupIndex].groupType == CORAL){
 				bm->containsCoral = 1;
-				if(!bm->track_rugosity_arag)// || !bm->flagmodelArag)
-					quit("You can not have CORAL functional groups but no rugosity and aragonite tracking - either reset the functional group to something else, like SED_EP_FF, OR set track_rugosity_arag to 1 in run.prm\n");
 			}
 
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsPredator", &FunctGroupArray[groupIndex].isPredator);
