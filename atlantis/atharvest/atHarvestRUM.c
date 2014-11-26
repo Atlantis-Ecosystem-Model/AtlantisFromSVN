@@ -201,6 +201,8 @@ void Read_Rum(MSEBoxModel *bm) {
 		}
 		nf++;
 	}
+
+	fprintf(bm->logFile, "Read in RUM effort values\n");
 	fclose(fid);
 }
 
@@ -210,10 +212,16 @@ void Call_RUM(MSEBoxModel *bm) {
 
 	Write_Rum(bm);
 
+	fprintf(bm->logFile, "Calling RUM R script\n");
+
 #ifdef _WIN32
 
+	sprintf(callString, "C:\\\"Program Files\"\\R\\R-2.15.1\\bin\\R -f %sAtlantisRUM_coupling_updated.R --args %s", bm->RUM_Path, bm->RUM_Path);
+	printf("callString = %s\n",callString);
+	system(callString);
+
 #else
-	sprintf(callString, "R -f %s/AtlantisRUM_coupling_updated.R '--args %s'", bm->RUM_Path, bm->RUM_Path);
+	sprintf(callString, "R -f %s%sAtlantisRUM_coupling_updated.R '--args %s'", bm->RUM_Path, FOLDER_SEP, bm->RUM_Path);
 	printf("callString = %s\n",callString);
 	system(callString);
 
