@@ -18,48 +18,7 @@
 #include <atHarvest.h>
 #include <atHarvestPrivate.h>
 
-/**
- * 	Update the stats of the Catch data to be passed to the RUM R script.
- *
- * 	Called from Harvest_Init_Layer_Arrays();
- *
- *
- *
- */
-void Update_RUM_Catch(MSEBoxModel *bm, int layer) {
-	int nf, sp, b;
 
-	/* Reset catch and cumulative statistics for the year */
-	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			for (b = 0; b < bm->nbox; b++) {
-				bm->RUM_CumCatch[sp][nf][b][bm->MofY] += bm->Catch[b][sp][nf][layer];
-
-				//fprintf(bm->logFile, "bm->RUM_CumCatch[%d][%d][%d][%d] = %e\n", sp, nf, b, bm->MofY, bm->RUM_CumCatch[sp][nf][b][bm->MofY]);
-			}
-		}
-	}
-	abort();
-}
-
-/**
- * 	Update the stats of the effort data to be passed to the RUM R script.
- *
- * 	Called from Harvest_Init_Layer_Arrays();
- *
- */
-void Update_RUM_Effort(MSEBoxModel *bm) {
-	int nf, b;
-
-	/* Reset catch and cumulative statistics for the year */
-	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-		for (b = 0; b < bm->nbox; b++) {
-			bm->RUM_CumEffort[nf][b][bm->MofY] += bm->Effort[b][nf];
-			//fprintf(bm->logFile, "bm->RUM_CumEffort[%d][%d][%d] = %e\n", nf, b, bm->MofY, bm->RUM_CumEffort[nf][b][bm->MofY]);
-
-		}
-	}
-}
 
 /**
  * 	Allocate the RUM arrays.
