@@ -125,7 +125,8 @@ SpeciesParamStruct FisheryParamsArray[numFisheryParams] =
 			//{ "DeemedValueFlag", flagDV_id, integer_check, 1.0, -1 },
 				{ "DeemedValueFlag", flagDV_id, "_flagDV", integer_check, 1.0, -1 },
 			//{	"DeemedValue", deemedvalue_id,  "deemed$",integer_check, 1.0, -1},
-				{ "BuyBackDate", buybackdate_id, "_buybackdate", integer_check, 1.0, -1 }
+				{ "BuyBackDate", buybackdate_id, "_buybackdate", integer_check, 1.0, -1 },
+				{ "StartRUMEffortModel", start_RUM_effortModel_id, "_start_RUM_effortModel", integer_check, 1.0, -1 }
 
 	};
 

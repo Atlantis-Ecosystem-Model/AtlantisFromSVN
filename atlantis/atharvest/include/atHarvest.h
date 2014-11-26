@@ -144,3 +144,8 @@ double Get_Imposed_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, in
 
 int Load_Imposed_Catch(MSEBoxModel *bm, FILE *llogfp);
 int Load_Imposed_Discards(MSEBoxModel *bm);
+
+void Update_RUM_Catch(MSEBoxModel *bm, int layer);
+void Update_RUM_Effort(MSEBoxModel *bm);
+void Free_RUM_Arrays(MSEBoxModel *bm);
+void Allocate_RUM_Arrays(MSEBoxModel *bm);

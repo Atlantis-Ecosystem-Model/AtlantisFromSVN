@@ -213,6 +213,10 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 				bm->TotCumBiCatch[sp][n] += bm->Catch[ij][sp][n][nl];
 				bm->CumCatch[sp][n][ij][nl] += bm->Catch[ij][sp][n][nl];
 
+				if(bm->runRUM){
+					bm->RUM_CumCatch[sp][n][ij][bm->MofY] += bm->Catch[ij][sp][n][nl];
+				}
+
 //				if(bm->CumCatch[sp][n][ij][nl] > 0)
 //					fprintf(bm->logFile, "bm->CumCatch[%s][%s][ij][nl] = %e\n", FunctGroupArray[sp].groupCode,  FisheryArray[n].fisheryCode, bm->CumCatch[sp][n][ij][nl]);
 				//fprintf(bm->logFile, "bm->TripCatch[%s][%d] = %e\n", FunctGroupArray[sp].groupCode, n, bm->TripCatch[sp][n]);
@@ -231,6 +235,12 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 
 				bm->Catch[ij][sp][n][nl] = 0.0;
 			}
+		}
+	}
+	if(bm->runRUM){
+		for (n = 0; n < bm->K_num_fisheries; n++) {
+			bm->RUM_CumEffort[n][ij][bm->MofY] += bm->Effort[ij][n];
+
 		}
 	}
 	return;

@@ -1456,7 +1456,7 @@ void Print_Fishery_Param_Error(MSEBoxModel *bm, char *fileName, int paramID, int
 			FisheryArray[fisheryIndex].fisheryCode);
 	fflush(stderr);
 
-	quit("ERROR\n");
+	(*keyprm_errfn)("ERROR\n");
 }
 
 int Check_Fishery_Param(MSEBoxModel *bm, char *fileName, int index, int paramID, int *fisheryCheck) {
@@ -1475,7 +1475,7 @@ void Print_Fishery_Species_Param_Error(MSEBoxModel *bm, char *fileName, int para
 	fflush(stderr);
 	fflush(stdout);
 
-	quit("ERROR\n");
+	(*keyprm_errfn)("ERROR\n");
 }
 
 
@@ -1562,6 +1562,7 @@ xmlNodePtr Create_Fishery_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileNam
 				case CPUE_effort_scale_id: //CPUE scalar for effort shifts
 				case flagdempelfishery_id:
 				case flageffortmodel_id:
+				case start_RUM_effortModel_id:
 				case flagexplore_id:
 				case flagdropEFF_id:
 				case selcurve_id:

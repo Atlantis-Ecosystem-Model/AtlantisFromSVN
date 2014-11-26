@@ -6,7 +6,7 @@ libatharvest_adir=$(includedir)/atharvest
 
 libatharvest_a_SOURCES = atHarvestAnnual.c atHarvest.c atHarvestIndex.c atHarvestIO.c atHarvestTS.c \
 	atHarvest.h atHarvestLib.h atHarvestSetup.c atHarvestParamIO.c atHarvestDiscards.c atHarvestDiscards.h \
-	atHarvestIO.c atHarvestIO.h atHarvestCatch.c atHarvestImposedCatch.c atImposedCatch.h
+	atHarvestIO.c atHarvestIO.h atHarvestCatch.c atHarvestImposedCatch.c atImposedCatch.h atHarvestRUM.c
     
 #libatharvest_a_HEADERS= atHarvest.h atHarvestLib.h 
 

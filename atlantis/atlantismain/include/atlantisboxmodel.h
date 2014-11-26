@@ -1309,6 +1309,7 @@ typedef enum {
 	manage_on_id,
 	use_min_lever_id,
 	use_msy_effort_id,
+	start_RUM_effortModel_id,
 	tot_fisheries_prms
 /* The total number of values should always be last */
 } FISHERY_PARAMS;
@@ -1453,6 +1454,7 @@ typedef enum {
 #define readts_effort 11
 #define rec_econ_model 12
 #define econ_model_effort 13
+#define RUM_effort_model 14
 
 /* Spatial management type ids */
 #define no_mpa 0
@@ -3851,6 +3853,14 @@ typedef struct {
 	 per month */
 	//	double ***MPAendangeredlist;        /**< List of potential zoning (spatial management) based on
 	//								           PET species needs */
+
+
+	int runRUM; /**< Flag indicating that we are using the RUM R scripts. */
+	double ****RUM_CumCatch; /**< Cumulative fine scale catch statistics - used for RUM */
+	double ***RUM_CumEffort; /**< Cumulative fine scale catch statistics  - used for RUM*/
+	double **RUM_Effort; /**< Effort values returned from RUM */
+	char RUM_Path[2000];
+
 
 	double **MPAoverfishedlist; /* List of potential zoning (spatial management) based on
 	 overfished species (for US-like system) */

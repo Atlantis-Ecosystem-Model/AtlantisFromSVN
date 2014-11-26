@@ -478,6 +478,16 @@ void readFishingFlagValues(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode)
 	Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, flagescapement_id);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, access_thru_wc_id);
+
+	for (i = 0; i < bm->K_num_fisheries; i++) {
+		if((int) (bm->FISHERYprms[i][flageffortmodel_id]) == RUM_effort_model){
+			bm->runRUM = TRUE;
+		}
+	}
+	if(bm->runRUM == TRUE){
+		Util_XML_Read_Fishery_Param(bm, fileName, attributeGroupNode, start_RUM_effortModel_id);
+		Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, attributeGroupNode, "RUM_Path", bm->RUM_Path);
+	}
 }
 
 /**

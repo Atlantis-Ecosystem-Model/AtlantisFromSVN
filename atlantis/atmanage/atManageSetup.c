@@ -713,6 +713,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 		case readts_effort:
 		case rec_econ_model:
 		case econ_model_effort:
+		case RUM_effort_model:
 			bm->FISHERYprms[fishery_id][fisheries_need_port_id] = 0;
 			break;
 		case dist_effort:

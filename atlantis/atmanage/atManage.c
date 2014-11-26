@@ -330,7 +330,11 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 		for (ij = 0; ij < bm->nbox; ij++) {
 			if (bm->boxes[ij].type != BOUNDARY) {
 
-				if (flagspeffortmodel != readts_effort) {
+				if(bm->runRUM && (flagspeffortmodel == RUM_effort_model && bm->dayt > bm->FISHERYprms[fishery_id][start_RUM_effortModel_id])){
+
+					FCpressure = bm->RUM_Effort[fishery_id][ij];
+
+				}else if (flagspeffortmodel != readts_effort) {
 
 					FCpressure = Allocate_Immediate_Effort(bm, fishery_id, ij, flagspeffortmodel, prop_pop_fish, llogfp);
 
@@ -1245,6 +1249,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		}
 
 		break;
+	case RUM_effort_model:		/* Would only be getting in here is dayt is less than start RUM time - use array_effort until that time */
 	case array_effort: /* Prescribed spatial effort matrices */
 		if (bm->QofY < 3)
 			FCpressure = bm->HowFar * (bm->Effort_hdistrib[ij][fishery_id][bm->QofY + 1] - bm->Effort_hdistrib[ij][fishery_id][bm->QofY])

@@ -325,6 +325,12 @@ int runNextTimeStep(MSEBoxModel *bm){
 	if (verbose > 1)
 		printf("Call effort allocation and economics (if appropriate)\n");
 
+
+	/* If we are using the RUM R script and this is the start of the month rum it all */
+	if(bm->flag_fisheries_on && bm->DofM == 0 && bm->runRUM){
+		Harvest_Run_Rum(bm);
+	}
+
 	if (do_manage && bm->flag_fisheries_on) {
 		/* Reset bimonthly effort if need be */
 		if (bm->Council_needed)

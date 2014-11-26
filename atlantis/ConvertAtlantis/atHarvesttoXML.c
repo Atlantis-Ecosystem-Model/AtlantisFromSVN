@@ -332,6 +332,14 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 			"Access identifier - whether a species can be accessed throughout the water column regardless of respective vertical distributions of fishery and group (1=yes, 0=no) ",
 			"", XML_TYPE_BOOLEAN,"0");
 
+
+	/* Change the errfn to warning instead of error. Will quit if values not found later */
+	set_keyprm_errfn(warn);
+	node = Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, start_RUM_effortModel_id, "Start day of the RUM R script functionality.", "", XML_TYPE_LOOKUP, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RUM_Path", "Path to the RUM R script.", "", XML_TYPE_STRING, "1");
+	set_keyprm_errfn(quit);
+
+
 //	createHarvestGroupParamXML(
 //				bm,
 //				fp,

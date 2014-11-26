@@ -149,6 +149,9 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
+	if(bm->runRUM){
+		Allocate_RUM_Arrays(bm);
+	}
 
 }
 
@@ -189,6 +192,10 @@ void Harvest_Free(MSEBoxModel *bm) {
 	Harvest_Free_Time_Series(tsCatch, ntsCatch);
 	i_free1d(tscatchid);
 	i_free1d(tsdiscardid);
+
+	if(bm->runRUM){
+		Free_RUM_Arrays(bm);
+	}
 
 }
 
@@ -558,6 +565,11 @@ void Setup_Fishery_Param_Strings(MSEBoxModel *bm) {
 	sprintf(bm->fisheryParamNAME[nlicence_id], "%s", "_nlicence");
 	sprintf(bm->fisheryParamNAME[flagMultiSpEffort_id], "%s", "_flagMultiSpEffort");
 	sprintf(bm->fisheryParamNAME[buybackdate_id], "%s", "_buybackdate");
+
+	sprintf(bm->fisheryParamNAME[start_RUM_effortModel_id], "%s", "_start_RUM_effortModel");
+
+
+
 
 }
 /**

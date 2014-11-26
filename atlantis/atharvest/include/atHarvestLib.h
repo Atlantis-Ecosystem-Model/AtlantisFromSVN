@@ -76,3 +76,7 @@ void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp);
 void Harvest_Report_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp);
 void Harvest_Refresh_Fishing_Stats(MSEBoxModel *bm);
 void Harvest_Report_Annual_Stats(MSEBoxModel *bm, FILE *llogfp);
+
+/* Called onces per month to reset RUM arrays and called the RUM r code */
+void Harvest_Run_Rum(MSEBoxModel *bm);
+
