@@ -82,6 +82,7 @@
     <ClCompile Include="atHarvestIndex.c" />
     <ClCompile Include="atHarvestIO.c" />
     <ClCompile Include="atHarvestParamIO.c" />
+    <ClCompile Include="atHarvestRUM.c" />
     <ClCompile Include="atHarvestSetup.c" />
     <ClCompile Include="atHarvestTS.c" />
   </ItemGroup>
