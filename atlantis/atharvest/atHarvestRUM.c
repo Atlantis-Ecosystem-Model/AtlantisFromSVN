@@ -216,7 +216,7 @@ void Call_RUM(MSEBoxModel *bm) {
 
 #ifdef _WIN32
 
-	sprintf(callString, "C:\\\"Program Files\"\\R\\R-2.15.1\\bin\\R -f %sAtlantisRUM_coupling_updated.R --args %s", bm->RUM_Path, bm->RUM_Path);
+	sprintf(callString, "R -f %sAtlantisRUM_coupling_updated.R --args %s", bm->RUM_Path, bm->RUM_Path);
 	printf("callString = %s\n",callString);
 	system(callString);
 
