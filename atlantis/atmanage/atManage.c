@@ -333,6 +333,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 				if(bm->runRUM && (flagspeffortmodel == RUM_effort_model && bm->dayt > bm->FISHERYprms[fishery_id][start_RUM_effortModel_id])){
 
 					FCpressure = bm->RUM_Effort[fishery_id][ij];
+					FCdisplaced = 0;
 
 				}else if (flagspeffortmodel != readts_effort) {
 
@@ -406,7 +407,9 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 				 If only active in part of the day then only count that period
 				 */
 				bm->Effort[ij][fishery_id] += FCpressure * active_scale; /* this is the value thats actually used in the harvest code */
-				bm->Effort[new_fish_loc][fishery_id] += FCdisplaced * active_scale;
+
+				if( FCdisplaced > 0)
+					bm->Effort[new_fish_loc][fishery_id] += FCdisplaced * active_scale;
 
 				/* Keep track of effort units expended for individual effort quotas - so can use
 				 days-at-sea limit and differential effort costs per location as incentive-based

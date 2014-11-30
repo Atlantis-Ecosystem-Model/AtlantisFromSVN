@@ -177,6 +177,7 @@ void Call_RUM(MSEBoxModel *bm) {
 
 	sprintf(callString, "R -f %sAtlantisRUM_coupling_updated.R --args %s %d", bm->RUM_Path, bm->RUM_Path, bm->MofY);
 	fprintf(bm->logFile, "RUM callString = %s\n",callString);
+	printf("RUM callString = %s\n",callString);
 	system(callString);
 
 #else

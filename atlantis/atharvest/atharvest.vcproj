@@ -123,6 +123,9 @@
 				RelativePath=".\atHarvestParamIO.c">
 			</File>
 			<File
+				RelativePath=".\atHarvestRUM.c">
+			</File>
+			<File
 				RelativePath=".\atHarvestSetup.c">
 			</File>
 			<File

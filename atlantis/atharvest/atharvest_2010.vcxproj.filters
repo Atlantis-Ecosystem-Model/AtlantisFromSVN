@@ -45,6 +45,9 @@
     <ClCompile Include="atHarvestTS.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="atHarvestRUM.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\atHarvest.h">
