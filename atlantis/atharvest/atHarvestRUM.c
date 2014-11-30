@@ -175,13 +175,13 @@ void Call_RUM(MSEBoxModel *bm) {
 
 #ifdef _WIN32
 
-	sprintf(callString, "R -f %sAtlantisRUM_coupling_updated.R --args %s", bm->RUM_Path, bm->RUM_Path);
-	printf("callString = %s\n",callString);
+	sprintf(callString, "R -f %sAtlantisRUM_coupling_updated.R --args %s %d", bm->RUM_Path, bm->RUM_Path, bm->MofY);
+	fprintf(bm->logFile, "RUM callString = %s\n",callString);
 	system(callString);
 
 #else
-	sprintf(callString, "R -f %s%sAtlantisRUM_coupling_updated.R '--args %s'", bm->RUM_Path, FOLDER_SEP, bm->RUM_Path);
-	printf("callString = %s\n",callString);
+	sprintf(callString, "R -f %s%sAtlantisRUM_coupling_updated.R '--args %s %d'", bm->RUM_Path, FOLDER_SEP, bm->RUM_Path, bm->MofY);
+	fprintf(bm->logFile, "RUM callString = %s\n",callString);
 	system(callString);
 
 #endif
