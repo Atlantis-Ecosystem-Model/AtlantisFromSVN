@@ -101,6 +101,8 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
     /* Store any CPUE information - do this before shift Effort values around */
     if(bm->flagStoreShotCPUE)
         GenerateCPUE(bm, llogfp);
+    if(bm->flagStoreCPUE)
+        Write_CPUE(bm, llogfp);
     
 	/* Initialise local arrays */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {

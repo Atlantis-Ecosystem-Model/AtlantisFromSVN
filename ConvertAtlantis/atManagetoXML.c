@@ -333,6 +333,8 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagStoreShotCPUE", "1=store shot level CPUE, 0=off", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagStoreShotCPUE", &bm->flagStoreShotCPUE);
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagStoreCPUE", "1=store per time step level CPUE, 0=off", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagStoreCPUE", &bm->flagStoreCPUE);
     
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagfinfish", "1=finfish fisheries active, 0=off", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagincidmort", "1=fisheries cause incidental mortality (take bycatch), 0=off ", "", XML_TYPE_BOOLEAN,"0");
@@ -453,8 +455,10 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
         Create_Species_ParamXML(bm, fileName, fp, groupingNode, cpue_cdf_top_r_id, "Number of events for negative binomial cdf for top skippers", "", XML_TYPE_INTEGER,"0");
         Create_Species_ParamXML(bm, fileName, fp, groupingNode, cpue_cdf_top_p_id, "Probabilty of an event for negative binomial cdf for top skippers", "", XML_TYPE_FLOAT,"0");
 
-
-
+    }
+    
+    if(bm->flagStoreCPUE) {
+        Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, flagRecordCPUE_id, "Flag indicating want to store per time step general CPUE results (on=1, off=0)", "", XML_TYPE_FLOATARRAY);
     }
 
 }

@@ -145,7 +145,8 @@ SpeciesParamStruct FisheryGroupParamsArray[numGroupFisheryParams] =
 		{ "GroupCatchability", q_id, "^q_", no_checking, 1.0, SP_FISHED },
 		{ "GroupFisheryStartDay", imposecatchstart_id, "^imposecatchstart_", integer_check, 1.0, SP_FISHED },
 		{ "GroupFisheryEndDay", imposecatchend_id, "^imposecatchend_", integer_check, 1.0, SP_FISHED },
-        { "FlagPerShotCPUE", flagPerShotCPUE_id, "^flagPerShotCPUE_", no_checking, 1.0, SP_FISHED },
+        { "FlagPerShotCPUE", flagPerShotCPUE_id, "^flagPerShotCPUE_", binary_check, 1.0, SP_FISHED },
+        { "FlagRecordCPUE", flagRecordCPUE_id, "^flagRecordCPUE_", binary_check, 1.0, SP_FISHED },
         
 		{ "CatchReportingScale", FC_reportscale_id, "^reportscale_", no_checking, 1.0, SP_FISHED },
 		{ "ForcedFishingMortality", mFC_id, "^mFC_", no_checking, 1.0, SP_FISHED },
