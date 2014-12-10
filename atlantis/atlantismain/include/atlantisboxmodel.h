@@ -654,6 +654,11 @@ typedef enum {
 #define cystenter_id 0
 #define cystexit_id 1
 
+/* Evolution ids */
+#define complex_inheritance 0
+#define simple_inheritance 1
+#define straight_inheritance 2
+
 /******************************************************************************************
  Flux checking and global carry over of nutrient fluxes
 
@@ -3956,6 +3961,7 @@ typedef struct {
 	/** Evolution related information */
 	int flag_do_evolution;  /**< Whether doing full evolution with shifting genotype etc (1) or just allowing for multiple growth morphs (0) */
 	int flag_bound_change;  /**< Whether its the bound that are changing or another feature trait */
+    int flag_inheritance;  /**< Flag indicating inheritance model in use */
 	double evol_stdev_range; /**< Range of distribution represented by genotypes (in terms of number of stdev) */
 	double max_rate_evol;  /**< Maximum rate of evolution - proportion */
 

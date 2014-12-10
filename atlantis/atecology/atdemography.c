@@ -947,7 +947,7 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
             bm->tot_SSB[species] += FunctGroupArray[species].scaled_FSPB[cohort] * thisSSB;
 
 			if (bm->flag_do_evolution)
-				recieve_ngene = Do_Inheritance(bm, species, ngene, basecohort, cohort, llogfp);  // TODO: rather than hand off all babies to one gene type allow for a distribution
+				recieve_ngene = Do_Inheritance(bm, species, ngene, basecohort, cohort, llogfp);
 			EMBRYO[species].TotSpawn[recieve_ngene] += MigIndSpawn * MIGRATION[species].DEN[cohort][expect_id];
 			MIGRATION[species].RN[cohort][expect_id] -= MigIndSpawn; // Mass lost in spawning
 
@@ -1016,7 +1016,7 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
         bm->tot_SSB[species] += FunctGroupArray[species].scaled_FSPB[cohort] * thisSSB;
 
 		if(bm->flag_do_evolution)
-			recieve_ngene = Do_Inheritance(bm, species, ngene, basecohort, cohort, llogfp);  // TODO: rather than hand off all babies to one gene type allow for a distribution
+			recieve_ngene = Do_Inheritance(bm, species, ngene, basecohort, cohort, llogfp);
 		EMBRYO[species].TotSpawn[recieve_ngene] += EMBRYO[species].IndSpawn[cohort] * VERTinfo[species][cohort][DEN_id];
 
 		if (do_debug && (bm->which_check == species)) {
@@ -1056,6 +1056,9 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 	/* Update latest_in_larval_queue */
 
 	qid = EMBRYO[species].latest_in_larval_queue;
+    
+    if (bm->flag_do_evolution)
+        Evolution_Curve(bm, species, stock_id, do_debug, llogfp);
 
 	for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
 		switch (recruit_sp) {
