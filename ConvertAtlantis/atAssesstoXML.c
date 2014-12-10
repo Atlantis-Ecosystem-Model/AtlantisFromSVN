@@ -854,7 +854,7 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5_reg_id, "Which region's CPUE to use in SP model", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5_p_id, "Asymmetry parameter for surplus production model", "", XML_TYPE_FLOAT, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5sel_id, "Selecivity assumed in SAFE assessment model", "", XML_TYPE_FLOAT, "0");
-	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5_p_id, "Catchability assumed in SAFE assessment model", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5q_id, "Catchability assumed in SAFE assessment model", "", XML_TYPE_FLOAT, "0");
     
     // tier 6
     childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Tier6", "Tier6", "", "");
