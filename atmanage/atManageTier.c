@@ -2797,13 +2797,14 @@ void TierSevenRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
     int Ntriggers = bm->RBCestimation.NumTriggers;
     int iy, nt, sp, cosp, nf, b, fishhere, biomhere, ij, cohort, den;
     int startyear = year - bm->RBCestimation.tier7period;
-    if (startyear < 0) startyear = 0;
     double areafished = 0.0;
     double areasp = 0.0;
     double relarea = 0.0;
     double maxrelcatch = 0.0;
     double tot_co_catch = 0.0;
     double hist_co_catch = 0.0;
+
+	if (startyear < 0) startyear = 0;
 
     /* Check peak catch */
     for (sp = 0; sp < bm->K_max_co_sp; sp++) {

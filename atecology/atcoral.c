@@ -283,7 +283,7 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 			* prop_feeding * calcification_scalar * smother_effect) * smLayerThick);  // epibenthos need to set back to m-2
 
 
-	if(!isfinite(FunctGroupArray[guild].growth[cohort])){
+	if(!_finite(FunctGroupArray[guild].growth[cohort])){
 		printf("prop_feeding = %e, calcification_scalar= %e, smother_effect= %e\n", prop_feeding, calcification_scalar, smother_effect);
 		quit("Coral_Consumer_Activities - Coral Group %s has infinite growth\n", FunctGroupArray[guild].groupCode);
 	}
