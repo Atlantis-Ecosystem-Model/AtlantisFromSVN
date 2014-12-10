@@ -487,6 +487,8 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 		{ "FLAG_TIER5FLT", Tier5_flt_id, "^Tier5_flt_", no_checking, 1, SP_IMPACTED },
 		{ "FLAG_TIER5REG", Tier5_reg_id, "^Tier5_reg_", no_checking, 1, SP_IMPACTED },
 		{ "FLAG_TIER5P", Tier5_p_id, "^Tier5_p_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_TIER5SEL", Tier5sel_id, "^Tier5sel_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_TIER5Q", Tier5q_id, "^Tier5q_", no_checking, 1, SP_IMPACTED },
 		{ "FLAG_POSTRULE", PostRule_id, "^PostRule_", no_checking, 1, SP_IMPACTED },
 
 		{ "FLAG_CPUEMULT", CPUEmult_id, "^CPUEmult_", no_checking, 1, SP_IMPACTED },
@@ -494,7 +496,6 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 
     // tier 6
 		{ "FLAG_TRIGRESP", TriggerResponseScen_id, "TriggerResponseScen_", integer_check, 1, SP_IMPACTED },
-		{ "FLAG_NTRIG", NumTriggers_id, "NumTriggers_", integer_check, 1, SP_IMPACTED },
         
 	/** Other paremeters  */
 		{ "FLAG_MG_OFFSET", MG_offset_id, "^MG_offset_", integer_check, 1, SP_IMPACTED },

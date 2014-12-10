@@ -75,8 +75,7 @@ double k_proprecfish;
 extern double k_wetdry, X_CN;
 
 int POP_max_num_changes,
-	max_co_sp,
-    nshot;  // Used in shot-by-shot CPUE generation (needs to be global as used in generation and output writing)
+	nshot;  // Used in shot-by-shot CPUE generation (needs to be global as used in generation and output writing)
 
 
 /** Model Performance Indicators

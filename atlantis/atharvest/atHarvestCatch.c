@@ -37,7 +37,6 @@ static double 	Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stag
 static double 	Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf);
 static double 	Get_Catch_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, double *gear_change_scale, int *sel_curve);
 static double 	Get_Positional_Availability(MSEBoxModel *bm, int sp, int nf, int do_debug, FILE *llogfp);
-static double 	Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int nf, double q, int do_debug, FILE *llogfp);
 static double 	Get_addlsm_Scale(MSEBoxModel *bm, int guildcase, int nf, double addlsm, double addsigma, int sel_curve, double li);
 static double 	Get_Swept_Area(MSEBoxModel *bm, int nf, double *gear_change_scale);
 static double 	Get_Fisheries_Escapment(MSEBoxModel *bm, int sp, int nf, double li, int dp_debug, FILE *llogfp);
@@ -371,7 +370,7 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 	}
 
 	/* Availability - take account of area fished */
-	habitat_scale = Get_Habitat_Availability(bm, guildcase, stage, nf, q, do_debug, llogfp);
+	habitat_scale = Harvest_Get_Habitat_Availability(bm, guildcase, stage, nf, q, do_debug, llogfp);
 
 	FCpressure = FCpressure * habitat_scale;
 	if (do_debug && bm->newweek) {
@@ -553,7 +552,7 @@ double Get_Positional_Availability(MSEBoxModel *bm, int sp, int nf, int do_debug
 	return q_pos_scale;
 }
 
-double Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int nf, double q, int do_debug, FILE *llogfp) {
+double Harvest_Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int nf, double q, int do_debug, FILE *llogfp) {
 	double scaler, p_fished, k_patchcover, pop_prop;
 	int flagsphabitat;
 

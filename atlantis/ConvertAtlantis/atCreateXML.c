@@ -2161,6 +2161,8 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case Tier5_flt_id:
 				case Tier5_reg_id:
 				case Tier5_p_id:
+                case Tier5sel_id:
+                case Tier5q_id:
 				case PostRule_id:
 				case CPUEmult_id:
 				case MaxChange_id:
@@ -2196,7 +2198,6 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
                 case AssessStart_id:
                 case NumRegions_id:
                 case TriggerResponseScen_id:
-                case NumTriggers_id:
 					speciesStr = varStr + strlen(RBCParamStrings[paramID]);
 					break;
 				default:

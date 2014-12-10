@@ -2226,8 +2226,8 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 					catch_ratio = CumCatch / (TAC + small_num);
 					if (catch_ratio < 1.0) {
 						/* Rescaling necessary - but only if companion species would be worse off, so check companions.*/
-						co_sp = (int) (FunctGroupArray[sp].speciesParams[co_sp_id]);
-						co_sp2 = (int) (FunctGroupArray[sp].speciesParams[co_sp2_id]);
+						co_sp = (int) (FunctGroupArray[sp].co_sp[0]);
+						co_sp2 = (int) (FunctGroupArray[sp].co_sp[1]);
 
 						check_companion = 0;
 						if ((co_sp != -1 && FunctGroupArray[co_sp].isFished == TRUE) || (co_sp2 != -1 && FunctGroupArray[co_sp2].isFished == TRUE)) {

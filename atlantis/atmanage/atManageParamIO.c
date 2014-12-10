@@ -227,7 +227,7 @@ void readBasketTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
  *
  */
 void readCompanionSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
-	int guild, i, b;
+	int guild, i;
 	xmlNodePtr attributeGroup;
 	double *values = 0;
 	char errorString[STRLEN];
@@ -243,13 +243,12 @@ void readCompanionSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isFished == TRUE) {
 			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, integer_check, FunctGroupArray[guild].groupCode, &values,
-					max_co_sp) == FALSE) {
+					bm->K_max_co_sp) == FALSE) {
 				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
 			}
 
-			for (i = 0; i < max_co_sp; i++) {
-				b = co_sp_id + i;
-				FunctGroupArray[guild].speciesParams[b] = values[i];
+			for (i = 0; i < bm->K_max_co_sp; i++) {
+				FunctGroupArray[guild].co_sp[i] = values[i];
 			}
 			free(values);
 		}
@@ -774,7 +773,7 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 	readBasketTACXML(bm, fileName, groupingNode);
 
-	max_co_sp = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "max_co_sp");
+	bm->K_max_co_sp = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "max_co_sp");
 	//Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "max_co_sp", "Maximum number of companions in a companion TAC", "", XML_TYPE_INTEGER, "2");
 
 	readCompanionSpeciesXML(bm, fileName, groupingNode);
