@@ -27,7 +27,7 @@
 			>
 			<Tool
 				Name="VCPreBuildEventTool"
-				CommandLine=""
+				CommandLine="rm DEBUG\atlantismain.obj&#x0D;&#x0A;buildSVNHeader.bat"
 			/>
 			<Tool
 				Name="VCCustomBuildTool"
