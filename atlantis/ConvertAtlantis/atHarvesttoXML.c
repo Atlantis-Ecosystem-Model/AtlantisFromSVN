@@ -116,6 +116,25 @@ static void Target_SpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 
 }
 
+/**
+ *	\brief Create the XML structure to hold the vertebrate qstock data.
+ */
+void InitAJVertSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
+    
+	xmlNodePtr groupNode;
+	int guild;
+    
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
+			Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "adult", "", "", "");
+			Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "juv", "", "", "");
+		}
+	}
+}
+
+
 static void Proportional_Biomass_DiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
 	int speciesIndex;
@@ -207,6 +226,25 @@ void Group_Catch_Selectivity_XMLFunction(MSEBoxModel *bm, char *fileName, xmlNod
 	Util_XML_Set_Node_Value(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[cohort], valueStr);
 }
 
+void qStockXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
+        
+        char *speciesStr;
+        int juvIndex = adult_id;
+        xmlNodePtr speciesNode;
+        int speciesIndex;
+        
+        speciesStr = strchr(str, '_');
+        speciesStr++;
+        
+        // Check to see if this is a juv value.
+        if (*speciesStr == 'j') {
+            juvIndex = juv_id;
+            speciesStr++;
+        }
+        speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
+        speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
+        Util_XML_Set_Node_Value(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[juvIndex], valueStr);
+}
 
 
 void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -436,6 +474,10 @@ void FisheryScenarioFlags(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 			"Proportion of catch which defines perferred target size (so if CatchTS value > highgrade_thresh this is preferred cohort)", "", XML_TYPE_FLOAT, "0.1");
 
 	Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, q_id, "Catchability per fished group per fishery", "", XML_TYPE_FLOATARRAY);
+    
+    if(bm->K_num_stocks_per_sp > 1)
+        Parse_File(bm, fp, fileName, groupingNode, "qStock", "^qSTOCK_", "Variable catchability per stock. Array length of each group is the number of stocks.", "", XML_TYPE_FLOATARRAY, -1, TRUE, InitAJVertSpeciesXML, qStockXMLFunction);
+
     
     
 }

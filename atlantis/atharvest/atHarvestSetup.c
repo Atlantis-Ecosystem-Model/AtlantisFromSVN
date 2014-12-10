@@ -420,6 +420,7 @@ void Allocate_Harvest_Memory(MSEBoxModel *bm) {
 	checkedBox = (int *) i_alloc1d(bm->nbox);
 
     OldCatchSum = Util_Alloc_Init_2D_Double ( 3, bm->K_num_tot_sp , 0.0);
+    qSTOCK = Util_Alloc_Init_3D_Double(bm->K_num_max_stages, bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
 
 	/* Time series catch and discard data */
 	tscatchid = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);

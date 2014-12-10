@@ -2272,13 +2272,13 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp) {
 
 	recruit_vdistrib = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->wcnz, 0.0);
 
-	pSTOCK = Util_Alloc_Init_3D_Double(2, bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
+	pSTOCK = Util_Alloc_Init_3D_Double(bm->K_num_max_stages, bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
 	KDENR = Util_Alloc_Init_2D_Double(bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 0.0);
 	recSTOCK = Util_Alloc_Init_2D_Double(bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
 
 	maxMortChange = 1;
-	numMortChanges = Util_Alloc_Init_3D_Int(bm->nbox, 2, bm->K_num_tot_sp, 0);
-	LinearMortChange = Util_Alloc_Init_5D_Double(3, maxMortChange, bm->nbox, 2, bm->K_num_tot_sp, 0);
+	numMortChanges = Util_Alloc_Init_3D_Int(bm->nbox, bm->K_num_max_stages, bm->K_num_tot_sp, 0);
+	LinearMortChange = Util_Alloc_Init_5D_Double(3, maxMortChange, bm->nbox, bm->K_num_max_stages, bm->K_num_tot_sp, 0);
     
     tsRecruitsid = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
     
