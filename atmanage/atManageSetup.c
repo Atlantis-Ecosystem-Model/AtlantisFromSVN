@@ -1149,10 +1149,10 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 
 	oldFishEndDay = Util_Alloc_Init_1D_Double(nfleets, 0.0);
 
-	p_fishi = Util_Alloc_Init_3D_Double(nfleets, 2, bm->K_num_tot_sp, 0.0);
-	p_fish_origi = Util_Alloc_Init_4D_Double(nfleets, 2, bm->K_num_tot_sp, bm->nbox, 0.0);
-
+	p_fishi = Util_Alloc_Init_3D_Double(nfleets, bm->K_num_max_stages, bm->K_num_tot_sp, 0.0);
+	p_fish_origi = Util_Alloc_Init_4D_Double(nfleets, bm->K_num_max_stages, bm->K_num_tot_sp, bm->nbox, 0.0);
 	prev_mult = Util_Alloc_Init_1D_Double(nfleets, 1.0);
+    
 	scale_effort = Util_Alloc_Init_1D_Double(nfleets, 0.0);
 	SEASONAL = Util_Alloc_Init_2D_Double(2, nfleets, 0.0);
 
@@ -1340,6 +1340,9 @@ void Manage_Free(MSEBoxModel *bm) {
 	free3d(p_fishi);
 	free4d(p_fish_origi);
 	free1d(prev_mult);
+    
+    free3d(qSTOCK);
+    
 	free1d(scale_effort);
 	free2d(SEASONAL);
 

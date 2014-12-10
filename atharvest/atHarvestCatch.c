@@ -440,6 +440,7 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 double Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
 	double q, q_scale, prop_spawn, prop_adjust;
 	int flagfcmpa;
+    int stock_id = bm->group_stock[sp][bm->current_box][bm->current_layer];
 
 	q = 0.0;
 
@@ -447,6 +448,9 @@ double Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
 	q_scale = Get_Fishery_Group_Change_Scale(bm, nf, sp, flagQchange_id, Q_num_changes_id, Qchange[sp]);
 
 	q = bm->SP_FISHERYprms[sp][nf][q_id] * q_scale;
+    
+    /* Find the stock differential for catchability */
+    q *= qSTOCK[sp][stock_id][stage];
 
 	/* If have seasonal spawning spatial closures or trading off TAC and spatial closures
 	 and closures in place adjust q to mimic effects
@@ -466,6 +470,10 @@ double Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
 			q *= prop_adjust;
 		}
 	}
+    
+    /* Sanity check */
+    if (q > 1.0)
+        q = 1.0;
     
 	return q;
 }

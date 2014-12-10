@@ -165,7 +165,9 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_tot_sp", "Total number of groups in the model", "", XML_TYPE_INTEGER, "0");
 	//Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_vert_sp", "total number of vertebrate groups in the model", "", XML_TYPE_INTEGER, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_stocks_per_sp", "Maximum number of stocks per group in the model", "", XML_TYPE_INTEGER, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_detritus", "Total number of detritus groups in the model (labile and refractory; water column and sediments)", "", XML_TYPE_INTEGER, "0");
+	bm->K_num_stocks_per_sp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_stocks_per_sp");
+    
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_detritus", "Total number of detritus groups in the model (labile and refractory; water column and sediments)", "", XML_TYPE_INTEGER, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_bed_types", "Maximum number of seabed types (currently only reef, soft and flat)", "", XML_TYPE_INTEGER, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_cover_types", "Maximum number of habitat types", "", XML_TYPE_INTEGER, "0");
 
