@@ -935,6 +935,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
 	}
 	// If appropriate make sure Rugosity hasn't exploded
 	if(flagModel == WC && bm->track_rugosity_arag == TRUE){
+        tracerArray[Rugosity_i] = Calculate_Rugosity(bm, 0, 0, llogfp, 0);  // If do calculations based on empirical overall relationships rather than species by species
 		BoundRugosity(bm, tracerArray);
 	}
 

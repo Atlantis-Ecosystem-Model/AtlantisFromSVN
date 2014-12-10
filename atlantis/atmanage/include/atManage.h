@@ -137,10 +137,12 @@ void Close_Manage_Output_Files(MSEBoxModel *bm);
 void Report_TACs(MSEBoxModel *bm, FILE *llogfp);
 void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double Fcurr, double FTARG, double Bcurr, double scaler);
 void Write_CPUEreport(MSEBoxModel *bm, int nf, FILE *llogfp, double *tot_alloced);
+void Write_CPUE(MSEBoxModel *bm, FILE *llogfp);
 
 /* Output files */
 FILE * initAnnTACFile(MSEBoxModel *bm);
 FILE * initCPUEGenFile(MSEBoxModel *bm);
+FILE * initCPUEFile(MSEBoxModel *bm);
 
 /* The tiered assessment related routines */
 void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp);

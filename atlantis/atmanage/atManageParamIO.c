@@ -526,6 +526,7 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 	/* Set flagfinfish and check it matches the flagfish settings read in from the harvest input file. */
 	bm->flagfinfish = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagfinfish"));
     bm->flagStoreShotCPUE = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagStoreShotCPUE"));
+    bm->flagStoreCPUE = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagStoreCPUE"));
     
 	do_fish_prm = 0;
 	bm->flag_fisheries_on = 0;
@@ -601,6 +602,10 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 
         
 
+    }
+    
+    if(bm->flagStoreCPUE) {
+        Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, flagRecordCPUE_id);
     }
 
 }

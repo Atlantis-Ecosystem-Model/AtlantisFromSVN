@@ -1760,6 +1760,7 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
 
 	area_hab = (sp_likeREEF * area_reef * BED_scale[reef_id]) + (sp_likeFLAT * area_flat * BED_scale[flat_id]) + (sp_likeSOFT * area_soft * BED_scale[soft_id]);
 
+
     /*
      fprintf(bm->logFile,"Time: %e %s box%d-%d physical area_hab: %e\n",
             bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, area_hab);
@@ -1960,6 +1961,19 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 	bm->calcTrackedMort[prey][prey_chrt][preystock][ongoingM2_id] += (GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[prey].speciesParams[Mdt_id]);
 	bm->calcTrackedPredMort[prey][prey_chrt][preystock][guildcase][ongoing_id] += (GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[prey].speciesParams[Mdt_id]);
 	DIET_check[guildcase][cohort][stock_id][prey][ongoing_id] += (GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[guildcase].speciesParams[Mdt_id]);
+    
+    /**/
+     //if(prey == bm->which_check) {
+     //if ((FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS) && (bm->current_box == 1)){
+    if (!prey && (!prey_chrt) && (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED) && bm->newmonth) {
+     fprintf(llogfp,"Time: %e box%d-%d guildcase %s-%d eating %s-%d habitat: %d preyEaten: %Le preyEatenGlobal: %Le grazeinfo: %.20e step1: %.20e scalar: %.20e\n",
+     bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, cohort, FunctGroupArray[prey].groupCode, prey_chrt,
+     habitat, FunctGroupArray[prey].preyEaten[prey_chrt][habitat],
+     FunctGroupArray[prey].preyEatenGlobal[prey_chrt][level_id][habitat],
+     GRAZEinfo[prey][prey_chrt][habitat], step1, scalar);
+    }
+     /**/
+
     
 	return;
 }

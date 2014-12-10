@@ -215,6 +215,7 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 		break;
 	case rugosity_inc_id:
 	case rugosity_dec_id:
+    case colony_diam_id:
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].groupType == CORAL)) {
@@ -704,6 +705,7 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 
 	bm->min_rugosity = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "min_rugosity");
 	bm->max_rugosity = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "max_rugosity");
+    bm->rugosity_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "rugosity_const");
 
 	bm->flagmodelpH = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagmodelpH");
 	if(bm->flagmodelpH){
@@ -734,10 +736,11 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 		bm->K_Ks = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "K_Ks");
 		bm->Ksmother_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Ksmother_coefft");
 		bm->Ksmother_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Ksmother_const");
-	}
 
-	if(!bm->track_rugosity_arag|| !bm->flagmodelArag)
-		quit("You can not have CORAL functional groups but no rugosity and aragonite tracking - either reset the functional group to something else, like SED_EP_FF, OR set track_rugosity_arag to 1 in run.prm\n");
+        if(!bm->track_rugosity_arag|| !bm->flagmodelArag)
+            quit("You can not have CORAL functional groups but no rugosity and aragonite tracking - either reset the functional group to something else, like SED_EP_FF, OR set track_rugosity_arag to 1 in run.prm\n");
+        
+    }
 
 	/*** Do checking ***/
 	/* Check that the flag_macro-model value is ok*/
@@ -1259,9 +1262,12 @@ static void Read_Coral_Rugosity_Values(MSEBoxModel *bm, char *fileName, xmlNodeP
 
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rug_factor_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rug_erode_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rug_bleacherode_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, colony_ha_id);
 
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, rugosity_inc_id);
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, rugosity_dec_id);
+	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, colony_diam_id);
 
 }
 

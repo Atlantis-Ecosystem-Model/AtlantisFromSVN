@@ -55,6 +55,11 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
 			}
 		}
 
+        
+        // DO THIS ONLY FOR ADULT AGE CLASSES
+        
+        
+        
 		/* Step 1 of weighted average is to sum values over all individuals in that age group */
 		for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
 			base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
@@ -128,6 +133,10 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
 					DNA[species].trait[ntrait][cohort][evol_var_id] = min_var;
 			}
 		}
+        
+        
+        // ONCE HAVE NEW EVOLUTIONARY MEAN PER AGE CLASS DO CALCULATION OF LARVAL SHIFT AS WEIGHTED AVERAGE OF APPROPRIATE ADULT SHIFTS
+        // THIS WOULD GIVE NEW LARVAL MEAN AND THEN APPLY THAT (IN COMBO WITH FIXED LARVAL STDEV CURVE SPREAD) to get EVOL_SCALAR TO APPLY
 
 	}
 	return;
@@ -156,6 +165,12 @@ int Do_Inheritance(MSEBoxModel *bm, int species, int ngene, int basecohort, int 
 
 	if((!FunctGroupArray[species].speciesParams[flag_id]) || (!bm->flag_do_evolution) || (FunctGroupArray[species].numGeneTypes < 2))
 		return ngene;  // As not active or evolution not active
+    
+    
+    // FROM OBSERVATIONS KNOW THAT std-dev shape curve doesn't shift generation to generation, only the mean so instead of doing closest match just base or arpund mean - like when doing the initialisation... PERHAPS MAKE THIS ANOTHER OPTION SO CAN STILL ALLOW FOR BIODIV ASPECT?
+    
+    
+    
 
 	closest_match = 0;
 	for (ntrait = 0; ntrait < K_num_traits; ntrait++) {
@@ -171,7 +186,7 @@ int Do_Inheritance(MSEBoxModel *bm, int species, int ngene, int basecohort, int 
 		}
 		mean_param_val = mean_param_val / num_age_classes;
 		std_dev_param = std_dev_param / num_age_classes;
-		DNA[species].trait_shift[ntrait][0][0][evol_parent_var_id] = std_dev_param;
+		DNA[species].trait_shift[ntrait][0][0][evol_parent_var_id] = std_dev_param;      // Is this just being over written by final age class, do we need to make this an average across basecohorts?
 
 		// Match it to the larval distributions
 		larval_param_val = DNA[species].trait_shift[ntrait][0][0][evol_birth_shift_id];
@@ -293,7 +308,7 @@ void Do_Evolution(MSEBoxModel *bm, int species, FILE *llogfp) {
 		return;  // As not active or evolution not active
 
 	if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {  // As only want to do it once per event
-		/* Loop over traits - only first youngest age class so onlt have to loop through gene groups in that age group */
+		/* Loop over traits - only first youngest age class so only have to loop through gene groups in that age group */
 		for (ntrait = 0; ntrait < K_num_traits; ntrait++) {
 
 			if(DNA[species].trait_active[ntrait] < 1)
@@ -331,7 +346,7 @@ void Do_Evolution(MSEBoxModel *bm, int species, FILE *llogfp) {
 				abs_evol_change = (((mean_param_val - old_theoret_mean) / std_dev_parents) * heritability) * std_dev_param;
 
 				//evol_scalar =  1.0 + inherited_shift * mean_shift + std_dev_param * stdev_map;
-				evol_scalar = abs_evol_change / old_theoret_mean;
+				evol_scalar = 1.0 + abs_evol_change / old_theoret_mean;
 
 				// Check shift not too extreme
 				if( evol_scalar > (1.0 + bm->max_rate_evol))
@@ -422,12 +437,15 @@ void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp) {
 				new_val /= (numbers_entering[cohort] + numbers_already_present[cohort] + small_num);
 				evol_scalar = new_val / (current_val + small_num);
 				
+                /* This check is not needed as just transferring statistics and values not doing actual evolution
 				// Check shift not too extreme
 				if( evol_scalar > (1.0 + bm->max_rate_evol))
 					evol_scalar = (1.0 + bm->max_rate_evol);
 				if( evol_scalar < (1.0 - bm->max_rate_evol))
 					evol_scalar = (1.0 - bm->max_rate_evol);
 
+                */
+                 
 				Apply_Evol_Scalar(bm, species, cohort, ntrait, evol_scalar, llogfp);
 
 			}

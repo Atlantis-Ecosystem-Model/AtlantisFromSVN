@@ -1131,8 +1131,10 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case calcifLambda_id:
 				case FeedLightThresh_id:
 				case PropLightFeed_id:
-				case rug_erode_id:
+                case rug_erode_id:
+                case rug_bleacherode_id:
                 case rug_factor_id:
+                case colony_ha_id:
 				case coral_overgrow_id:
 				case coral_compete_id:
 				case coral_max_accel_trans_id:
@@ -1292,6 +1294,7 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 				case mQ_T15_id:
 				case rugosity_inc_id:
 				case rugosity_dec_id:
+                case colony_diam_id:
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
 					speciesStr = strPtr;
@@ -1652,6 +1655,7 @@ xmlNodePtr Create_Harvest_Fishery_Group_ParamXML(MSEBoxModel *bm, FILE *inputFP,
                 case avail_id:
                 case assess_nf_id:
                 case flagPerShotCPUE_id:
+                case flagRecordCPUE_id:
 					strcpy(strPtr, varStr);
 					speciesStr = strPtr + strlen(bm->SP_FISHERYprmsName[paramID]);
 					break;

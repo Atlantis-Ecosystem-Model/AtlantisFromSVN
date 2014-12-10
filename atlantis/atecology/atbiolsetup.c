@@ -1048,8 +1048,18 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			if(totavail > 0)
 				FunctGroupArray[sp].cohortSpeciesParams[cohort][flageat_id] = 1;
 			else
-				FunctGroupArray[sp].cohortSpeciesParams[cohort][flageat_id] = 0;
+			
+                FunctGroupArray[sp].cohortSpeciesParams[cohort][flageat_id] = 0;
 		}
+        
+        if ((FunctGroupArray[sp].isCover == TRUE) && (FunctGroupArray[sp].groupType == CORAL)) {
+            FunctGroupArray[sp].speciesParams[max_colony_diam_id] = 0.0;
+            
+            for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+                if ( FunctGroupArray[sp].cohortSpeciesParams[cohort][colony_diam_id] > FunctGroupArray[sp].speciesParams[max_colony_diam_id] )
+                    FunctGroupArray[sp].speciesParams[max_colony_diam_id] = FunctGroupArray[sp].cohortSpeciesParams[cohort][colony_diam_id];
+            }
+        }
 	}
 
 	/* Initialise refuge_status */

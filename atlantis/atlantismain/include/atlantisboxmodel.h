@@ -559,6 +559,7 @@ typedef enum {
 #define mechanistic_rugosity 1
 #define blackwood_rugosity 2
 #define cover_sum_rugosity 3
+#define bozec_rugosity 4
 
 /* Movement ids */
 #define no_ddepend_id 0
@@ -899,6 +900,7 @@ typedef enum {
     mFC_scale_id,
     assess_nf_id,                       /* Mapping of operating model fleets to assessment fleets */
     flagPerShotCPUE_id,                 /* Flag indicating whether per shot cpue results stored */
+    flagRecordCPUE_id,                  /* Flag indicating want to store per time step general CPUE results */
     tot_sp_specif_fishing_prms
     /* The total number of values should always be last */
 } SPFISHERY_PARAMS;
@@ -1698,7 +1700,10 @@ typedef enum {
 	FeedLightThresh_id,
 	PropLightFeed_id,
 	rug_erode_id,
+	rug_bleacherode_id,
     rug_factor_id,
+    colony_ha_id,
+    max_colony_diam_id,
 	coral_overgrow_id,
 	coral_compete_id,
 	coral_max_accel_trans_id,
@@ -1730,6 +1735,7 @@ typedef enum {
 	mE_id,			   /* External mortality */
 	rugosity_inc_id,   /* Rugosity increases due to size-specific coral growth */
 	rugosity_dec_id,   /* Predation induced decrease to size-specific rugosity */
+    colony_diam_id,    /* Reef colony diameter */
 	cohortDepParams
 
 } COHORT_SPECIES_PARAMS;
@@ -2903,7 +2909,7 @@ typedef struct {
 	int *ibox; /**< array of neighbour box indices
 	 (same order as iface) */
 	double botz; /**< z-coord of bottom (-depth) */
-	double current_botz; /**< Current bottom depth )only differs
+	double current_botz; /**< Current bottom depth (only differs
 	 to botz if tidal */
 	double *gridz; /**< nominal layer interface z-coords (nz+1
 	 values - includes eta) */
@@ -3945,6 +3951,7 @@ typedef struct {
 	double RugCover_Cap;
 	double min_rugosity;
 	double max_rugosity;
+    double rugosity_const;  // Bozec empirical rugosity relationship constant
 
 	/** Evolution related information */
 	int flag_do_evolution;  /**< Whether doing full evolution with shifting genotype etc (1) or just allowing for multiple growth morphs (0) */
@@ -4339,6 +4346,7 @@ typedef struct {
     /********** Shot per shot related parameters ***********/
     
     int flagStoreShotCPUE; /**< Flag indicating whether storing per shot CPUE */
+    int flagStoreCPUE; /**< Flag indicating whether storing per time step CPUE */
     int flagfullCPUEreport; /**< Flag indicating whether to store "remaining to be allocated catch/effort data" or just the calculated shots only */
     int PerShotCDFtype;  /**< Shape of cdf distribution for generating CPUE */
     int CPUEshotfdis;   /**< Flag indicating what error type (normal etc) to use for discards when generating shot-by-shot CPUE data */
