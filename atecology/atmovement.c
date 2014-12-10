@@ -782,7 +782,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	}
 
 	/**
-	if (bm->dayt > 309) {
+	//if (bm->dayt > 309) {
 		sp = bm->which_check;
 		for (ij = 0; ij < bm->nbox; ij++) {
 			if (bm->boxes[ij].type != BOUNDARY) {
@@ -798,7 +798,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				}
 			}
 		}
-	}
+	//}
 	**/
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {

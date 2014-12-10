@@ -494,11 +494,11 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
             
             for(sp = 0; sp < bm->K_num_tot_sp; sp++){
                 if ((FunctGroupArray[sp].isCover == TRUE) && (FunctGroupArray[sp].groupType == CORAL)) {
-                    pa_reef += bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box] * FunctGroupArray[guild].speciesParams[max_colony_diam_id];
+                    pa_reef += bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box] * FunctGroupArray[sp].speciesParams[max_colony_diam_id];
                     
                     for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-                        cheight_a = FunctGroupArray[guild].speciesParams[colony_ha_id];
-                        cdiam = FunctGroupArray[guild].cohortSpeciesParams[cohort][colony_diam_id];
+                        cheight_a = FunctGroupArray[sp].speciesParams[colony_ha_id];
+                        cdiam = FunctGroupArray[sp].cohortSpeciesParams[cohort][colony_diam_id];
                         cheight = cdiam * cheight_a;
                         
                         step1 = cdiam * cdiam / (16.0 * cheight);
