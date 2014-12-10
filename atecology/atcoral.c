@@ -56,6 +56,9 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	double polyp_biom;
 	double P0 = FunctGroupArray[guild].speciesParams[P_min_internal_id];
 	double P1 = FunctGroupArray[guild].speciesParams[P_max_internal_id];
+    
+    if (current_depth >= (-1 * FunctGroupArray[guild].speciesParams[threshdepth_id]))
+        local_mum *= FunctGroupArray[guild].speciesParams[depmum_scalar_id];
 
 	/* Find macralgal over_growth rate */
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){

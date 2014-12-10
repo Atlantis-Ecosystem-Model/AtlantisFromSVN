@@ -402,6 +402,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[bleach_temp_id], "%s", "_bleach_temp");
 	sprintf(paramStrings[prop_zooxanth_id], "%s", "_prop_zooxanth");
 	sprintf(paramStrings[DHW_thresh_id], "%s", "_DHW_thresh");
+    sprintf(paramStrings[threshdepth_id], "%s", "_threshdepth_id");
+    sprintf(paramStrings[depmum_scalar_id], "%s", "_depmum_scalar_id");
 
 	sprintf(paramStrings[rugFeedScalar_id], "%s", "_rugFeedScalar");
 	sprintf(paramStrings[HostRemin_id], "%s", "_HostRemin");
@@ -580,6 +582,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[Tier5_reg_id], "%s", "Tier5_reg_");
 	sprintf(RBCParamStrings[Tier5_p_id], "%s", "Tier5_p_");
 	sprintf(RBCParamStrings[PostRule_id], "%s", "PostRule_");
+    
+	sprintf(RBCParamStrings[TriggerResponseScen_id], "%s", "TriggerResponseScen_");
+	sprintf(RBCParamStrings[NumTriggers_id], "%s", "NumTriggers_");
 
 	sprintf(RBCParamStrings[CPUEmult_id], "%s", "CPUEmult_");
 	sprintf(RBCParamStrings[MaxChange_id], "%s", "MaxChange_");

@@ -1189,6 +1189,8 @@ static void Read_Coral_Bleaching_Values(MSEBoxModel *bm, char *fileName, xmlNode
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, bleach_growshift_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, bleach_temp_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, DHW_thresh_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, threshdepth_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, depmum_scalar_id);
 
 }
 

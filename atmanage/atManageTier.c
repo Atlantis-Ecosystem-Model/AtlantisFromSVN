@@ -52,6 +52,11 @@ void Tier3Rule(MSEBoxModel *bm, int species, int year, double current_catch, FIL
 void TierFour(MSEBoxModel *bm, int species, int year, double current_catch, double *avprop, FILE *llogfp);
 void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 void TierFive_SP(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid);
+void TierFiveDCAC(MSEBoxModel *bm, int species, int year, FILE *llogfp);
+void TierFiveSAFE(MSEBoxModel *bm, int species, int year, FILE *llogfp);
+void TierSixRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp);
+void TierSevenRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp);
+
 void WriteCPUE(MSEBoxModel *bm, int species, int region, FILE *fid);
 void WriteResults(MSEBoxModel *bm, int species, int region, int year, FILE *llogfp, FILE *fid);
 void YPR(MSEBoxModel *bm, int species, double fval, double natM, double *spbpr, double *wt, double *mat, double *sel, FILE *llogfp);
@@ -62,6 +67,9 @@ double getSlope(double *x, double *y, int n, FILE *llogfp);
 double TierThree_trueF(MSEBoxModel *bm, int species, int year, double agesel95, FILE *llogfp);
 double Transform(double par, double constraint, FILE *llogfp);
 double UnTransform(double transpar, double constraint);
+
+double DoCPUE(MSEBoxModel *bm, int species, int year, FILE *llogfp);
+double DoPrager(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 
 /* Output files */
 FILE *tierRBCfp;
@@ -221,7 +229,8 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
     if (bm->dayt > 10584)
         printf("About to do tier averages\n");
 
-	Tier_averages(bm, species, year, tier, &current_catch, &discard_rate, bm->RBCestimation.RBCspeciesArray[species].propcatch, bm->RBCestimation.RBCspeciesArray[species].avprop, bm->RBCestimation.RBCspeciesArray[species].propcatch_reg, bm->RBCestimation.RBCspeciesArray[species].avprop_reg, llogfp);
+    if (tier > tier0)
+        Tier_averages(bm, species, year, tier, &current_catch, &discard_rate, bm->RBCestimation.RBCspeciesArray[species].propcatch, bm->RBCestimation.RBCspeciesArray[species].avprop, bm->RBCestimation.RBCspeciesArray[species].propcatch_reg, bm->RBCestimation.RBCspeciesArray[species].avprop_reg, llogfp);
 
 	/******* Do the tier analyses *******/
 	switch (tier){
@@ -262,7 +271,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 			// if using true F use only final year's catch + true discard ***************
 			current_catch = 0.0;
 			for (nf = 0; nf < bm->K_num_fisheries; nf++)
-				for (nreg = 1; nreg < Nregions; nreg++)
+				for (nreg = 0; nreg < Nregions; nreg++)
 					current_catch += Harvest_Get_TotCumCatch(species, nf, bm->thisyear);   // True catchs and discards
 			break;
 		}
@@ -283,20 +292,23 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 		break;
 	case tier5: //  ---------------- tier 5 --------------------
             
-        if (bm->dayt > 10584)
-            printf("Entering tier5 calcs\n");
-            
 		if (tiertype == orig_tier_rule) {         // Surplus production
 			TierFive_SP(bm, species, year, llogfp, tier5fp);
 		} else if (tiertype == new_tier_rule) {    // av length
 			TierFive_AvLen(bm, species, year, llogfp);
 			newTier3Rule(bm, species, year, current_catch, llogfp, tier5fp);
-		}
+		} else if (tiertype == alt_tier_rule) {     // depletion corrected average catch
+            TierFiveDCAC(bm, species, year, llogfp);
+        } else if (tiertype == safe_tier_rule) {     // depletion corrected average catch
+            TierFiveSAFE(bm, species, year, llogfp);
+        }
 		break;
 	case tier6: //  ---------------- tier 6 --------------------
+        TierSixRUSS(bm, species, year, llogfp);
 		break;
 	case tier7: //  ---------------- tier 7 --------------------
-		break;
+        TierSevenRUSS(bm, species, year, llogfp);
+        break;
 	default:
 		printf("No such tier (%d)\n", tier);
 		fprintf(llogfp,"No such tier (%d)\n", tier);
@@ -1526,7 +1538,7 @@ void Tier3Rule(MSEBoxModel *bm, int species, int year, double current_catch, FIL
 //******************************************************************************
 //
 // Name:  newTier3rule
-//      newTier3rule:     calculate RBC using Neil's Tier 3 rule, given Fcurr, Ccur ,F20,F40
+//      newTier3rule:     calculate RBC using Neil's Tier 3 rule, given Fcurr, Ccur, F20, F40
 // Description: calculate RBC using Neil's Tier 3 rule, given Fcurr, Ccur ,F20,F40
 //
 //
@@ -1691,6 +1703,57 @@ void YPR(MSEBoxModel *bm, int species, double fval, double natM, double *spbpr, 
 	for (a=0; a< FunctGroupArray[species].numCohorts; a++)
 		*spbpr = *spbpr + bm->RBCestimation.RBCspeciesArray[species].num[a] * wt[a] * mat[a];
 
+}
+
+//******************************************************************************
+//
+// Name: Call_Tier3
+//
+// called by: Tiers 6-7 (RUSS style)
+// calls: tier3 routines
+// created: Oct 2014 Beth Fulton
+//
+//******************************************************************************
+void Call_Tier3(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
+    int AgeSel95 = bm->RBCestimation.RBCspeciesParam[species][AgeSel95_id];
+    int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[species][NumRegions_id]);
+	int tiertype = (int) (bm->RBCestimation.RBCspeciesParam[species][tiertype_id]);
+    double current_catch;
+    int nf, nreg;
+
+    bm->RBCestimation.RBCspeciesParam[species][True_F_id] = TierThree_trueF(bm, species, year, AgeSel95, llogfp);
+    bm->RBCestimation.RBCspeciesParam[species][True_F48_id] = bm->RBCestimation.RBCspeciesParam[species][F48_id];
+    //-------- calculate current F  (global Fcurr)
+    
+    switch ((int)(bm->RBCestimation.RBCspeciesParam[species][Tier3_Fcalc_id])){
+		case 1: // ----- catch curves (old T3)
+			if ( AgeSel95 > (FunctGroupArray[species].numCohorts-1)) {
+				quit("Catch curves will not work for this species because age at full selectivity > maximum age\n");
+			} else {
+				TierThree_CC(bm, species, year, bm->RBCestimation.RBCspeciesArray[species].propcatch, llogfp);
+			}
+			break;
+		case 2: // ----- catch curves with selectivity  (new T3)
+			TierThree_CCsel(bm, species, year, bm->RBCestimation.RBCspeciesArray[species].propcatch, llogfp);
+			break;
+		case 3:  // ----- true F
+			bm->RBCestimation.RBCspeciesParam[species][Fcurr_id] = bm->RBCestimation.RBCspeciesParam[species][True_F_id];
+			// if using true F use only final year's catch + true discard ***************
+			current_catch = 0.0;
+			for (nf = 0; nf < bm->K_num_fisheries; nf++)
+				for (nreg = 0; nreg < Nregions; nreg++)
+					current_catch += Harvest_Get_TotCumCatch(species, nf, bm->thisyear);   // True catchs and discards
+			break;
+    }
+    
+    // ---------  apply tier 3 rule to get RBC
+    if (tiertype == orig_tier_rule) {   // original rule
+        Tier3Rule(bm, species, year, current_catch, llogfp);
+    } else if (tiertype == new_tier_rule) {    // Neils' new rule
+        newTier3Rule(bm, species, year, current_catch, llogfp, tier5fp);
+    }
+    
+    return;
 }
 
 //******************************************************************************
@@ -2305,6 +2368,308 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 }
 
 
+//******************************************************************************
+//
+// Name:  TierFiveDCAC
+//      TierFiveDCAC:   do a tier 5 assessment using Alec McCall's
+//                        depletion corrected average catch
+//
+// called by : DoAssessment
+// calls :
+// created  : Oct 2014 Beth Fulton
+//
+//******************************************************************************
+void TierFiveDCAC(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
+
+    return;
+}
+
+//******************************************************************************
+//
+// Name:  TierFiveSAFE
+//      TierFiveSAFE:   do a tier 5 assessment using SAFE assessment methods
+//
+// called by : DoAssessment
+// calls :
+// created  : Oct 2014 Beth Fulton
+//
+//******************************************************************************
+void TierFiveSAFE(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
+    
+    return;
+}
+
+
+//******************************************************************************
+//
+// Name:  TierSixRUSS
+//      TierSizRUSS:   catch trigger - see
+//
+// called by : DoAssessment
+// calls :
+// created  : Oct 2014 Beth Fulton
+//
+//******************************************************************************
+void TierSixRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
+    
+	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[species][NumFisheries_id]);
+    int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[species][NumRegions_id]);
+	int nf, nreg, nt, ij, nd;
+    int TriggerScen = (int)(bm->RBCestimation.RBCspeciesParam[species][TriggerResponseScen_id]);
+    int MaxTrigger = 0;
+    int do_closure = 0;
+    int FisheryClosed = (int)(bm->RBCestimation.RBCspeciesParam[species][Closed_id]);
+    int Ntriggers = (int)(bm->RBCestimation.RBCspeciesParam[species][NumTriggers_id]);
+    double regsumcatch, totsumcatch, adjTAC, prev_RBC;
+    
+	// First, see if any triggers have been reached for any level in the previous year:
+    for (nreg = 0; nreg < Nregions; nreg++) {
+        regsumcatch = 0.0;
+        for (nf = 0; nf< Nfleets; nf++){
+            regsumcatch += bm->RBCestimation.RBCspeciesArray[species].CatchData[nf][nreg][year];
+        }
+        bm->RBCestimation.RBCspeciesParam[species][TriggerReached_id] = 0;
+        for (nt=0; nt < Ntriggers; nt++) {
+            if (regsumcatch > bm->RBCestimation.RBCspeciesArray[species].TriggerPoints[nt][nreg])
+                 bm->RBCestimation.RBCspeciesArray[species].TriggerReached[nreg] = nt;
+        }
+    }
+    totsumcatch = 0.0;
+    for (nf = 0; nf< Nfleets; nf++){
+        totsumcatch += bm->RBCestimation.RBCspeciesArray[species].CatchData[nf][Nregions][year];
+    }
+    for (nt=0; nt < Ntriggers; nt++) {
+        if (totsumcatch > bm->RBCestimation.RBCspeciesArray[species].TriggerPoints[nt][Nregions])
+             bm->RBCestimation.RBCspeciesArray[species].TriggerReached[Nregions] = nt;
+    }
+
+    // Find maximal response per zone or across the board (depending on trigger rule)
+    switch (TriggerScen) {
+        case NoTrigger:  // No adjustment to previous year's quota or spatial management
+        case TotTrigger:   // Trigger system independent of zone
+            MaxTrigger = bm->RBCestimation.RBCspeciesArray[species].TriggerReached[Nregions];
+            break;
+        case ZoneTrigger:  // Trigger by zone
+        case LaxZoneTrigger:  // Trigger by zone but no response to lowest level trigger being tripped
+        case TightZoneTrigger: // Trigger y zone and if Level 2 or 3 trigger reached in a zone then zone is closed
+            for (nreg = 0; nreg < Nregions; nreg++) {
+                if (bm->RBCestimation.RBCspeciesArray[species].TriggerReached[nreg] > MaxTrigger)
+                    MaxTrigger = bm->RBCestimation.RBCspeciesArray[species].TriggerReached[nreg];
+            }
+            break;
+        default:
+            quit("No such Trigger Response Scenario defined for Tier 6 please reset TriggerResponseScen for %s (currently %d)\n", FunctGroupArray[species].groupCode, TriggerScen);
+            break;
+    }
+    
+	
+    /* Now respond according to the highest trigger level reached in any zone and the trigger rules in place */
+    adjTAC = 1.0;
+    do_closure = 0;
+    prev_RBC = bm->RBCestimation.RBCspeciesParam[species][TAC_old_id];
+    switch (MaxTrigger) {
+        case 0:
+            if (FisheryClosed) {      // Do assessment if no trigger was because there was no fishing in previous year(s)
+                
+                if(bm->RBCestimation.tier6_to_tier4) {
+                    adjTAC = DoCPUE(bm, year, species, llogfp); // To get average CPUE
+                    adjTAC = DoPrager(bm, year, species, llogfp);
+
+                    // If we adjust from last existing level, we will likely end up at trigger level 3 again almost immediately so to be safe apply an addition reduction factor (RBCadjscalar = 0.3 in Nat's code)
+                    adjTAC *= (1.0 - bm->RBCestimation.RBCspeciesParam[species][RBCadjscalar_id]);
+                    prev_RBC = bm->RBCestimation.RBCspeciesParam[species][lastRBC_id];
+                
+                } else {
+                    // Do length based assessment
+                    Call_Tier3(bm, year, species, llogfp);
+                    
+                    // map back to local variables so don't need to make code below conditional on method used
+                    adjTAC = 1.0;
+                    prev_RBC = bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
+                }
+            }
+            break;
+        case 1:  // Level 1 trigger reached in at least one zone so react accordingly (unless not responding to level 1 triggers) - either with a CPUE-based empirical Tier 4 rule or a length-based Tier 3
+            if (TriggerScen != LaxZoneTrigger) {
+                if(bm->RBCestimation.tier6_to_tier4)
+                    // Do CPUE trend analysis
+                    adjTAC = DoCPUE(bm, year, species, llogfp);
+                else {
+                    // Do SAFE assessment
+                    TierFiveSAFE(bm, year, species, llogfp);
+                    
+                    // map back to local variables so don't need to make code below conditional on method used
+                    adjTAC = 1.0;
+                    prev_RBC = bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
+                }
+            }
+            
+            break;
+        case 2: // Level 2 trigger reached in at least one zone so do a stock assesssment
+            if(bm->RBCestimation.tier6_to_tier4) {
+                // do production assessment
+                adjTAC = DoCPUE(bm, year, species, llogfp); // To get average CPUE
+                adjTAC = DoPrager(bm, year, species, llogfp);  // Do Production estimate
+            } else {
+                // Do length based assessment
+                Call_Tier3(bm, year, species, llogfp);
+                
+                // map back to local variables so don't need to make code below conditional on method used
+                adjTAC = 1.0;
+                prev_RBC = bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
+            }
+            break;
+        case 3: // Level 3 trigger reached in at least one zone
+            // i.e. no fishing this year - store current TAC for later use and close fishery by zeroing TAC
+            adjTAC = 0.0;
+            bm->RBCestimation.RBCspeciesParam[species][lastRBC_id] = bm->RBCestimation.RBCspeciesParam[species][TAC_old_id];
+    }
+    bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = prev_RBC * adjTAC;
+    
+    
+    /* Now do spatial management */
+    switch (TriggerScen) {
+        case NoTrigger:  // No adjustment to previous year's quota or spatial management
+        case ZoneTrigger:  // Trigger by zone
+        case TotTrigger:   // Trigger system independent of zone
+        case LaxZoneTrigger:  // Trigger by zone but no response to lowest level trigger being tripped
+            // No extra spatial management to do as done via TAC or finer zone closures ignored
+            break;
+        case TightZoneTrigger: // If Level 2 or 3 trigger reached in a zone then zone is closed
+            for (ij=0; ij < bm->nbox; ij++) {
+                for (nreg = 0; nreg < Nregions; nreg++) {
+                    if ((Nregions == 1) || (bm->RBCestimation.RBCspeciesArray[species].regID[ij] == nreg)) {
+                        for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+                            // If target the species then close the fishery
+                            if(bm->FISHERYtarget[nf][species] || (bm->SP_FISHERYprms[species][nf][q_id] > bm->RBCestimation.RBCspeciesParam[species][trigq_id])) {
+                                for (nd = 0; nd < 365; nd++) {
+                                    bm->MPAlist[year+1][nd][ij][nf] = 0;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            break;
+        default:
+            quit("No such Trigger Response Scenario defined for Tier 6 please reset TriggerResponseScen for %s (currently %d)\n", FunctGroupArray[species].groupCode, TriggerScen);
+            break;
+    }
+
+    return;
+}
+
+//******************************************************************************
+//
+// Name: DoCPUE
+//
+// called by: Tiers 6
+// calls:
+// created: Oct 2014 Beth Fulton
+//
+//******************************************************************************
+double DoCPUE(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
+    double Adjust;
+	int iy, nyrs, f;
+    int is_done = 0;
+	int j = 0;
+	int Rnum = 0;
+	double Alpha, Beta, SumX, SumXX, SumXY, SumY, totEff, totC, AvgCPUE;
+    int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[species][NumFisheries_id]);
+	int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[species][NumRegions_id]);
+    
+	// Calculate CPUE for the last x years, beginning with latest non-zero effort year
+	for(iy = year-1; iy >= 0; iy++) { // establish most recent non-zero effort year
+        for (f = 0; f < Nfleets; f++) {
+            if (bm->RBCestimation.RBCspeciesArray[species].EffortData[f][Nregions][iy] > 0.0) {
+                is_done = 1;
+                break;
+            }
+        }
+        if (is_done) {
+            break;
+        } else {
+            j = iy;
+        }
+	}
+    
+    nyrs = 4;
+    if (j < nyrs)
+        nyrs = j;
+    
+	for (iy = nyrs; iy >= 0; iy--) {
+        totEff = 0.0;
+        totC = 0.0;
+        for (f = 0; f < Nfleets; f++) {
+            totEff += bm->RBCestimation.RBCspeciesArray[species].EffortData[f][Nregions][j-iy];
+            totC += bm->RBCestimation.RBCspeciesArray[species].CatchData[f][Nregions][j-iy];
+        }
+        bm->RBCestimation.RBCspeciesArray[species].AnnCPUE[5-iy] = totC / totEff;
+	}
+    
+	// Fit linear regression to the last five CPUE values
+	SumX = 0.0;
+	SumXX = 0.0;
+	SumXY = 0.0;
+	SumY = 0;
+	for (iy = 0; iy < 5; iy++) {
+		if (bm->RBCestimation.RBCspeciesArray[species].AnnCPUE[iy] > 0) {
+			Rnum ++;
+			SumX += iy;
+			SumXX += iy * iy;
+			SumY += bm->RBCestimation.RBCspeciesArray[species].AnnCPUE[iy];
+			SumXY += bm->RBCestimation.RBCspeciesArray[species].AnnCPUE[iy] * iy;
+		}
+	}
+    
+	AvgCPUE = SumY / Rnum;
+    
+	Beta = (SumXY - SumX * SumY / Rnum) / (SumXX - SumX * SumX / Rnum);
+	Alpha = SumY / Rnum - Beta * SumX / Rnum;
+    
+	Adjust = 1.0 +  bm->RBCestimation.delTAE * Beta;
+    
+	fprintf(llogfp, "Time: %e for %s: AvgCPUE = %9.4f  Alpha = %9.4f  Beta = %9.4f AdjTAE = %9.4f\n",
+           bm->dayt, FunctGroupArray[species].groupCode, AvgCPUE, Alpha, Beta, Adjust);
+	
+	return Adjust;
+
+}
+
+//******************************************************************************
+//
+// Name: DoPrager
+//
+// called by: Tiers 6-7 (RUSS style)
+// calls:
+// created: Oct 2014 Beth Fulton
+//
+//******************************************************************************
+double DoPrager(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
+    double ans = 0.0;
+
+    quit("Ask Beth to code this in as not yet complete - ask her to look at Nat Dowlings RUSS code\n");
+    
+    return ans;
+}
+
+
+//******************************************************************************
+//
+// Name:  TierSevenRUSS
+//      SevenRUSS:   group based assessment
+//
+// called by : DoAssessment
+// calls :
+// created  : Oct 2014 Beth Fulton
+//
+//******************************************************************************
+void TierSevenRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
+    
+    
+    
+    return;
+}
 
 //******************************************************************************
 //

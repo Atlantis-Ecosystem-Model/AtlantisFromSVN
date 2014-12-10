@@ -204,7 +204,7 @@ double Get_Aquaculture_Harvest(MSEBoxModel *bm, int sp, int chrt, int stage, int
  */
 double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, double Biom, double li, int do_debug, FILE *llogfp) {
 
-	double mFC, mFC_scale, mpa_scale, mpa_infringe, SPtoFC, sel;
+	double mFC, mFC_scale, mpa_scale, mpa_infringe, SPtoFC, sel, quota;
 	int mFC_start_age, flagfcmpa, sel_curve;
 	int basechrt = chrt / FunctGroupArray[sp].numGeneTypes;
 
@@ -268,6 +268,13 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 		}
 	}
 
+    
+    if ( bm->flag_stop_F_tac ) {
+        quota = bm->TACamt[sp][nf][now_id] * kg_2_mg / bm->X_CN;
+        if(((TotCumCatch[sp][nf][bm->thisyear] + bm->TotOldCumCatch[sp][nf]) > bm->prop_within * quota) || (bm->TripCatch[sp][nf] > bm->SP_FISHERYprms[sp][nf][catch_allowed]))
+            mFC = 0.0;
+    }
+    
 
 	/* Apply fishing mortality */
 	SPtoFC = mFC * mpa_scale * mFC_scale * Biom * sel;

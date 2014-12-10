@@ -2430,7 +2430,7 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                 // Find number of shots to take
                 if (min_shots > max_shots)
                     max_shots = min_shots;
-                step1 = drandom(0.0, min_shots);  // As getting to many shots so reset starting point a bit lower
+                step1 = drandom(0.0, min_shots);  // As getting too many shots so reset starting point a bit lower
                 min_shots = step1;
                 shotcount = ceil(max_shots - min_shots);
                 if(shotcount)
