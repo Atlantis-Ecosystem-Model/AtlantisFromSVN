@@ -358,7 +358,8 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagchangepop", "1=human population size changes, 0=remains constant", "", XML_TYPE_BOOLEAN,"0");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_sel_with_mFC", "Flag indicating whether use selectivity to indicate ages where fishing mortality applied", "", XML_TYPE_BOOLEAN,"0");
-
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_stop_F_tac", "Flag indicating whether use TAC to limit fishing where fishing mortality applied", "", XML_TYPE_BOOLEAN,"0");
+    
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "dynDAS", "Dynamic Days at Sea flag.", "", XML_TYPE_BOOLEAN,"0");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagreinitpop", "0=virgin biomass calc day 0, 1=calc on user specified day", "", XML_TYPE_BOOLEAN,"0");

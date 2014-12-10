@@ -1181,6 +1181,14 @@ typedef enum {
 
 #define orig_tier_rule 1
 #define new_tier_rule 2
+#define alt_tier_rule 3
+#define safe_tier_rule 4
+
+#define NoTrigger 0
+#define TotTrigger 1
+#define ZoneTrigger 2
+#define LaxZoneTrigger 3
+#define TightZoneTrigger 4
 
 /* Companion TAC ids */
 #define Weakest_Link 0
@@ -1677,6 +1685,8 @@ typedef enum {
 	bleach_temp_id,
 	prop_zooxanth_id,
 	DHW_thresh_id,
+    threshdepth_id,
+    depmum_scalar_id,
 	/* Other coral related parameters */
 	rugFeedScalar_id,
 	HostRemin_id,
@@ -2279,6 +2289,14 @@ typedef enum {
 	AssessStart_id,    // flag indicating which year to start assessments
 	TotHistCatch_id,   // Historic catch over all years
 	TotAltCatch_id,    // Alternative historic catch over all years (for tuning to low depletion)
+    
+    TriggerResponseScen_id,  // Tier 6 and 7 parameters
+    Closed_id,         // Whether fishery closed due to trigegr
+    NumTriggers_id,    // number of trigger points
+    TriggerReached_id, // Trigger level reached
+    RBCadjscalar_id,   // Adjsutment made due to tier6 assessment
+    lastRBC_id,        // Last RBC before closure in tier6
+    trigq_id,          // catchability marking a species as being targeted so close under tier6
 
 	num_rbc_species_params_id
 
@@ -2526,6 +2544,9 @@ typedef struct {
     
     double *TSbiomass;
     
+    double **TriggerPoints;
+    int *TriggerReached;
+    double *AnnCPUE;
 
 } RBCarrays;
 
@@ -2588,6 +2609,9 @@ typedef struct {
 	int RetDirect;    /* =1 if retention at length read directly, else 0 - TODO: does this need to be a species level parameter? */
 
 	int DiscType;
+    
+    int tier6_to_tier4;   /* Which tier tier6 and tier7 steps to once trigger tripped */
+    double delTAE;        /* Delta E for empirical harvest decision rule for tier 6 based on CPUE */
 
 } RBCstructure;
 
@@ -4094,6 +4118,7 @@ typedef struct {
 	int flagrollingmpa; /* Flag indicating whether have rolling spatial management or not */
 	int flaginfringe; /* Flag indicating whether there are management infringements */
 	int flag_sel_with_mFC;	/* Flag indicating whether use selectivity to indicate ages where fishing mortality applied */
+    int flag_stop_F_tac;  /* Flag indicating whether use TAC to limit fishing where fishing mortality applied */
 	int flagdisplace; /* Flag indicating whether effort displaced */
 	int flagbuffereffort; /* Flag indicating whether to buffer effort changes */
 	int flagchangeeffort; /* Flag indicating whether using "effort change" scenarios */

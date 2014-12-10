@@ -886,6 +886,9 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	bm->RBCestimation.HistYrMax = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "HistYrMax");
 	bm->RBCestimation.OverallMaxAge = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "OverallMaxAge");
     
+    bm->RBCestimation.tier6_to_tier4 = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "tier6_to_tier4");
+    bm->RBCestimation.delTAE = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "delTAE");
+
 	/* Now allocate the rest of the memory */
 	bm->RBCestimation.UseSS = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "UseSS"));
     bm->RBCestimation.AssessDelay = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "AssessDelay"));
@@ -941,6 +944,13 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
     
     bm->useGenMnomial = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "useGenMnomial"));
 
+    // tier 6
+    
+    childGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Tier6");
+	if (childGroupingNode == NULL)
+		quit("readTierAssessmentManagementXML: Tier6 attribute group not found in input file %s.\n", fileName);
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, NumTriggers_id);
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, TriggerResponseScen_id);
     
 }
 
@@ -1120,7 +1130,7 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Growthage_L2_id);
 	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, MinCatch_id);
     Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, AssessStart_id);
-
+    
 	/** Other paremeters  */
 	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, MG_offset_id);
 	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Regime_shift_assess_id);

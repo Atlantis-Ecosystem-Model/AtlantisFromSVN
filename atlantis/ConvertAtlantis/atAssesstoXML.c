@@ -696,6 +696,8 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "HistYrMax", "Last historical year", "", XML_TYPE_INTEGER, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "OverallMaxAge", "Greatest max age over all species", "", XML_TYPE_INTEGER, "0");
     
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier6_to_tier4", "Switch to tier 4 from tier 6 once triggered (1) or to tier 3 (0)", "", XML_TYPE_INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "delTAE", "Delta E for empirical CPUE rule used with tier 6", "", XML_TYPE_FLOAT, "0");
     
     childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "CVs", "CVs", "", "");
 	Parse_File(bm, fp, fileName, childGroupingNode, "DiscardCV", "^discard_cv_", "Discard cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE,
@@ -764,7 +766,6 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Lbin_id, "size of length bin (cm)", "", XML_TYPE_FLOAT, "0");
     Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, NumRegions_id, "flag indicating number of regions for tiered assessments", "", XML_TYPE_INTEGER, "0");
 
-    
 	// SS3 Biological parameters
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagLAdirect_id, "Flag showing whether length at age input directly (1) or not (0)", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagSLAdirect_id, "Flag showing if std dev of length at age input directly (1) or not (0)", "", XML_TYPE_INTEGER, "0");
@@ -840,6 +841,11 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5_reg_id, "Which region's CPUE to use in SP model", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5_p_id, "Asymmetry parameter for surplus production model", "", XML_TYPE_FLOAT, "0");
 
+    // tier 6
+    childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Tier6", "Tier6", "", "");
+    Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, TriggerResponseScen_id, "WHat to do if Tier 6 triggered", "", XML_TYPE_INTEGER, "0");
+    Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, NumTriggers_id, "Number of triggers to use in tier 6", "", XML_TYPE_INTEGER, "0");
+    
     /* General arrays */
 	Parse_File(bm, fp, fileName, groupingNode, "Ageing_error", "^Ageing_error_", "Ageing error", "", XML_TYPE_FLOATARRAY, bm->K_max_agekey, TRUE,
 			Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);

@@ -2983,6 +2983,9 @@ void createCoralXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, bleach_temp_id, "Bleaching temperature threshold", "degrees C", XML_TYPE_FLOAT, "25 - 40");
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, DHW_thresh_id, "Degree heating weeks threshold", "", XML_TYPE_FLOAT, "4.0 - 12.0");
 
+    Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, threshdepth_id, "Depth threshold for shifting growth state", "", XML_TYPE_FLOAT, "0.0 - 200.0");
+    Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, depmum_scalar_id, "Scalar for shifting growth state", "", XML_TYPE_FLOAT, "0.0 - 2.0");
+    
 	/* Other coral related */
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, prop_zooxanth_id, "Proportion of coral biomass that is zooxanthellae", "", XML_TYPE_FLOAT, "0.0 - 1.0");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, HostRemin_id, "Remineralisation rate of host respiration", "d-1", XML_TYPE_FLOAT, "0.0 - 1.0");

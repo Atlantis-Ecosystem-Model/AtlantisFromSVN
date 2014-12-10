@@ -1120,6 +1120,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case bleach_temp_id:
 				case prop_zooxanth_id:
 				case DHW_thresh_id:
+                case threshdepth_id:
+                case depmum_scalar_id:
 				case rugFeedScalar_id:
 				case HostRemin_id:
 				case calcifRefBaseline_id:
@@ -2175,7 +2177,7 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case Nyfuture_id:
 				case Nlen_id:
 				case Lbin_id:
-				case flagLAdirect_id:
+ 				case flagLAdirect_id:
 				case flagSLAdirect_id:
 				case flagWAdirect_id:
 				case SigmaR1_id:
@@ -2189,6 +2191,8 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case AutoCorRecDev_id:
                 case AssessStart_id:
                 case NumRegions_id:
+                case TriggerResponseScen_id:
+                case NumTriggers_id:
 					speciesStr = varStr + strlen(RBCParamStrings[paramID]);
 					break;
 				default:

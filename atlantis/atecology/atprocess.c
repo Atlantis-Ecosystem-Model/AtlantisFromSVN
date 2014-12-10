@@ -1234,11 +1234,14 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	if (!macro_producer){
 		sp_grow = sp_biom * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * pH_lim;
 	} else {
-		if(bm->ecotest > 1 && area_hab ==0 ){
-			warn("Group %s has no suitable substrate habitats in box %d, layer %d. Will result in 0 growth.\n", FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer);
-		}
 		sp_grow = sp_biom * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * pH_lim
 				* min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num))));
+
+		if(area_hab == 0  && it_count == 1){
+            if (bm->newmonth)
+                warn("Group %s has no suitable substrate habitats in box %d, layer %d. Will result in 0 growth.\n",
+					FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer);
+		}
 	}
 
 	/* Check for encystment
