@@ -54,7 +54,7 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		/* Length attributes */
 		//bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id] = bm->K_num_size;
 		nLen = (int)bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id];
-        Ntriggers = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumTriggers_id]);
+        Ntriggers = bm->RBCestimation.NumTriggers;
         
         if (FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].ageClassSize > bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id])
             bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].ageClassSize;
@@ -72,7 +72,7 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		/* Model structure */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Ia = Util_Alloc_Init_2D_Int(bm->K_num_reg, bm->K_num_fisheries, 0.0);
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Future_catchprop = Util_Alloc_Init_1D_Double(bm->K_num_reg, 0.0);
-		
+        
 		/* Biological parameters */
 		
 		/* Should be number of stock but in the SS3 info code the number of stock is always 1 */
@@ -407,6 +407,12 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
             bm->RBCestimation.RBCspeciesArray[groupIndex].expectq = Util_Alloc_Init_1D_Double(nYears, 0.0);
         }
         
+        if (tier == tier7) {
+            bm->RBCestimation.RBCspeciesArray[groupIndex].CatchComp = Util_Alloc_Init_2D_Double(nYears+2, bm->K_num_tot_sp, 0.0);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].relareafished = Util_Alloc_Init_2D_Double(nYears+2, bm->K_num_tot_sp, 0.0);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].cpue = Util_Alloc_Init_1D_Double(nYears+2, 0.0);
+        }
+        
         bm->RBCestimation.RBCspeciesArray[groupIndex].TSbiomass = Util_Alloc_Init_1D_Double(1000, 0.0);
         
         // Finalise array contents for use in tiered assessments
@@ -451,7 +457,7 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Future_catchprop)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Future_catchprop);
-
+        
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CvLA0)
 			free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].CvLA0);
         
@@ -790,9 +796,9 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
         
         if (tier == tier5) {  // As only used in tier5 routines
             if (bm->RBCestimation.RBCspeciesArray[groupIndex].expectB)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].expectB);
+             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].expectB);
             if (bm->RBCestimation.RBCspeciesArray[groupIndex].expectq)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].expectq);
+             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].expectq);
         }
         
         if (bm->RBCestimation.RBCspeciesArray[groupIndex].TSbiomass)
@@ -805,6 +811,15 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
                 i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].TriggerReached);
             if (bm->RBCestimation.RBCspeciesArray[groupIndex].AnnCPUE)
                 free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].AnnCPUE);
+        }
+                   
+        if (tier ==tier7) {
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].CatchComp)
+                free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].CatchComp);
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].relareafished)
+                free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].relareafished);
+            if (bm->RBCestimation.RBCspeciesArray[groupIndex].cpue)
+                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].cpue);
         }
 
 	}
@@ -1293,7 +1308,7 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
         
         //printf("Doing tier assessment setup for %s\n", FunctGroupArray[groupIndex].groupCode);
         
-        Ntriggers = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumTriggers_id]);
+        Ntriggers = bm->RBCestimation.NumTriggers;
         Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
         nLen = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id]);
         
@@ -1368,6 +1383,10 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
         totarea = 0.0;
         
         // Set up the area weighting for harvest strategies using triggers by fishery region (zone)
+        for (nt=0; nt < Ntriggers; nt++) {
+            bm->RBCestimation.RBCspeciesArray[groupIndex].TriggerPoints[nt][Nregions] = TrigPts[nt];
+        }
+        
         for (nreg = 0; nreg < Nregions; nreg++) {
             reg_area = 0.0;
             if (Nregions == 1) {

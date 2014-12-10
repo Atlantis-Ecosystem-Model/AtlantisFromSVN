@@ -1102,7 +1102,7 @@ void Calculate_Effort_Depth(MSEBoxModel *bm) {
 }
 
 void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
-
+    int i;
 	int nfleets = bm->K_num_fisheries;
 
 	//printf("Creating management PreLoad arrays\n");
@@ -1163,6 +1163,10 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	MPAoverfishedlist = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->nbox, 1.0);
 
 	origEffort_vdistrib = Util_Alloc_Init_2D_Double(bm->wcnz, bm->K_num_fisheries, 0.0);
+    
+    for (i = 0; i < bm->K_num_tot_sp; i++) {
+        FunctGroupArray[i].co_sp = Util_Alloc_Init_1D_Int(bm->K_max_co_sp, 0);
+    }
 
 }
 

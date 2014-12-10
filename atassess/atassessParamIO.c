@@ -949,9 +949,14 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
     childGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Tier6");
 	if (childGroupingNode == NULL)
 		quit("readTierAssessmentManagementXML: Tier6 attribute group not found in input file %s.\n", fileName);
-    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, NumTriggers_id);
     Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, TriggerResponseScen_id);
     
+    bm->RBCestimation.NumTriggers = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "NumTriggers"));
+    if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Tier_Assessment", groupingNode, no_checking, "TriggerPoints", &TrigPts, bm->RBCestimation.NumTriggers) == FALSE){
+		quit("Error: Unable to read parameter 'Tier6/TriggerPoints' from input file %s\n", fileName);
+	}
+
+
 }
 
 
@@ -981,7 +986,20 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->RBCestimation.tier3RuleD = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tier3RuleD");
 	bm->RBCestimation.tier3RuleE = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tier3RuleE");
 	bm->RBCestimation.tier3RuleF = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tier3RuleF");
+    
+	bm->RBCestimation.tier5JensenConst = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tier5JensenConst");
+	bm->RBCestimation.tier5limscalar = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tier5limscalar");
+	bm->RBCestimation.tier5omega = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tier5omega");
+	bm->RBCestimation.tier5DCACscalar = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tier5DCACscalar");
+	bm->RBCestimation.tier5DCACconst = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tier5DCACconst");
 
+ 	bm->RBCestimation.tier7areachange = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tier7areachange");
+	bm->RBCestimation.tier7relarea = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tier7relarea");
+	bm->RBCestimation.tier7cpuechange = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tier7cpuechange");
+	bm->RBCestimation.tier7maxcompchange = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tier7maxcompchange");
+	bm->RBCestimation.tier7maxannchange = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tier7maxannchange");
+	bm->RBCestimation.tier7period = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tier7period");
+    
 	bm->RBCestimation.Use_TAC_mult = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "Use_TAC_mult");
 	get_TAC_mult(bm,"TAC_mult", &bm->tsTACmult, bm->t_units, warn);
 
@@ -1241,6 +1259,8 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Tier5_flt_id);
 	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Tier5_reg_id);
 	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Tier5_p_id);
+	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Tier5sel_id);
+	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Tier5q_id);
     
 	attributeGroup = getParentNode(bm, fileName, childGroupingNode, "Tier5_Bstart", errorString);
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {

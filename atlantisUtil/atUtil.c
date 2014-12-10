@@ -585,10 +585,11 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[Tier5_flt_id], "%s", "Tier5_flt_");
 	sprintf(RBCParamStrings[Tier5_reg_id], "%s", "Tier5_reg_");
 	sprintf(RBCParamStrings[Tier5_p_id], "%s", "Tier5_p_");
+	sprintf(RBCParamStrings[Tier5sel_id], "%s", "Tier5sel_");
+	sprintf(RBCParamStrings[Tier5q_id], "%s", "Tier5q_");
 	sprintf(RBCParamStrings[PostRule_id], "%s", "PostRule_");
     
 	sprintf(RBCParamStrings[TriggerResponseScen_id], "%s", "TriggerResponseScen_");
-	sprintf(RBCParamStrings[NumTriggers_id], "%s", "NumTriggers_");
 
 	sprintf(RBCParamStrings[CPUEmult_id], "%s", "CPUEmult_");
 	sprintf(RBCParamStrings[MaxChange_id], "%s", "MaxChange_");

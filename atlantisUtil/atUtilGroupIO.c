@@ -1078,6 +1078,9 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free3d(FunctGroupArray[i].pSPEat);
 			break;
 		}
+        
+        if (FunctGroupArray[i].co_sp)
+            i_free1d(FunctGroupArray[i].co_sp);
 	}
 
 	free(FunctGroupArray);

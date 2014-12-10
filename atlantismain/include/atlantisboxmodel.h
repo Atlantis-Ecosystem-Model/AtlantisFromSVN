@@ -1553,8 +1553,6 @@ typedef enum {
 	Age50pcntV_id,
 	Age95pcntV_id,
 	regionalSP_id, /* Flag to indicate whether a regional quota member */
-	co_sp_id,
-	co_sp2_id,
 	calcupdate_date_id,
 	calcPerPredupdate_date_id,
 	TACorig_id,
@@ -2210,6 +2208,8 @@ typedef enum {
 	Tier5_flt_id,       // which fleet's CPUE to use in SP model
 	Tier5_reg_id,       // which region's CPUE to use in SP model
 	Tier5_p_id,         // asymmetry parameter for surplus production model
+    Tier5sel_id,        // selectivity assumed in SAFE assessment method
+    Tier5q_id,          // catchability assumed in SAFE assessment method
 	Nfint_id,           // no of Fs to do YPR
 	PostRule_id,        // use post-assessment rule 1 or 2 or not
 	MinCyr_id, MaxCyr_id, // years over which to calculate catch average
@@ -2224,7 +2224,7 @@ typedef enum {
 	//F20_phd_id,
 	//F40_phd_id,
 	//F48_phd_id,
-
+    
 	// estimated values at each assessment
 	RBCest_id,
 	RBC_old_id,
@@ -2302,10 +2302,9 @@ typedef enum {
 	TotAltCatch_id,    // Alternative historic catch over all years (for tuning to low depletion)
     
     TriggerResponseScen_id,  // Tier 6 and 7 parameters
-    Closed_id,         // Whether fishery closed due to trigegr
-    NumTriggers_id,    // number of trigger points
+    Closed_id,         // Whether fishery closed due to trigger
     TriggerReached_id, // Trigger level reached
-    RBCadjscalar_id,   // Adjsutment made due to tier6 assessment
+    RBCadjscalar_id,   // Adjustment made due to tier6 assessment
     lastRBC_id,        // Last RBC before closure in tier6
     trigq_id,          // catchability marking a species as being targeted so close under tier6
 
@@ -2558,6 +2557,11 @@ typedef struct {
     double **TriggerPoints;
     int *TriggerReached;
     double *AnnCPUE;
+    
+    double **CatchComp;
+    double **relareafished;
+    double *cpue;
+
 
 } RBCarrays;
 
@@ -2606,6 +2610,21 @@ typedef struct {
 	double tier3RuleD;
 	double tier3RuleE;
 	double tier3RuleF;
+    
+    double tier5JensenConst;
+    double tier5limscalar;
+    double tier5omega;
+    double tier5DCACscalar;
+    double tier5DCACconst;
+
+    double tier7areachange;
+    double tier7relarea;
+    double tier7cpuechange;
+    double tier7maxcompchange;
+    double tier7maxannchange;
+    double tier7period;
+    
+    int NumTriggers;
 
 	// SS3 assessment random number seeds
 	int Iseedz;   /* Seed for operating model selectivity */
@@ -4108,6 +4127,7 @@ typedef struct {
 	double Speed_boat; /* Speed of fishing boats */
 	double Speed_recboat; /* Speed of recreational fishing boats */
 
+    int K_max_co_sp;
 	int K_num_fisheries; /* Maximum number of fisheries in the model */
 	int K_max_num_subfleet;
 	int K_max_num_zoning; /* Maximum number of fisheries zonings in the model */

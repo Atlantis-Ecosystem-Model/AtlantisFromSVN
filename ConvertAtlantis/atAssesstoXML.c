@@ -690,6 +690,19 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier3RuleE", "tier3RuleE", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier3RuleF", "tier3RuleF", "", XML_TYPE_FLOAT, "0");
 
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier5JensenConst", "tier5JensenConst", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier5limscalar", "tier5limscalar", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier5omega", "tier5omega", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier5DCACscalar", "tier5DCACscalar", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier5DCACconst", "tier5DCACconst", "", XML_TYPE_FLOAT, "0");
+    
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier7areachange", "tier7areachange", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier7relarea", "tier7relarea", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier7cpuechange", "tier7cpuechange", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier7maxcompchange", "tier7maxcompchange", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier7maxannchange", "tier7maxannchange", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tier7period", "tier7period", "", XML_TYPE_FLOAT, "0");
+    
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RBC_TACchange_min", "RBC_TACchange_min", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Use_TAC_mult", "Use_TAC_mult", "", XML_TYPE_BOOLEAN, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "HistYrMin", "First historical year", "", XML_TYPE_INTEGER, "0");
@@ -840,12 +853,15 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5_flt_id, "Which fleet's CPUE to use in SP model", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5_reg_id, "Which region's CPUE to use in SP model", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5_p_id, "Asymmetry parameter for surplus production model", "", XML_TYPE_FLOAT, "0");
-
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5sel_id, "Selecivity assumed in SAFE assessment model", "", XML_TYPE_FLOAT, "0");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier5_p_id, "Catchability assumed in SAFE assessment model", "", XML_TYPE_FLOAT, "0");
+    
     // tier 6
     childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Tier6", "Tier6", "", "");
     Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, TriggerResponseScen_id, "WHat to do if Tier 6 triggered", "", XML_TYPE_INTEGER, "0");
-    Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, NumTriggers_id, "Number of triggers to use in tier 6", "", XML_TYPE_INTEGER, "0");
-    
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "NumTriggers", "NumTriggers", "", XML_TYPE_INTEGER, "0");
+	Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "TriggerPoints", "Trigger points versus historical catch levels", "", XML_TYPE_FLOAT);
+
     /* General arrays */
 	Parse_File(bm, fp, fileName, groupingNode, "Ageing_error", "^Ageing_error_", "Ageing error", "", XML_TYPE_FLOATARRAY, bm->K_max_agekey, TRUE,
 			Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);

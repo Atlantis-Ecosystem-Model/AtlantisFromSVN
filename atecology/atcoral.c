@@ -495,26 +495,44 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
             for(sp = 0; sp < bm->K_num_tot_sp; sp++){
                 if ((FunctGroupArray[sp].isCover == TRUE) && (FunctGroupArray[sp].groupType == CORAL)) {
                     pa_reef += bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box] * FunctGroupArray[sp].speciesParams[max_colony_diam_id];
+
+                    if(bm->newmonth)
+                        fprintf(llogfp, "Time: %e box %d %s pa_reef: %e coveramt: %e max_colony_diam: %e\n",
+                            bm->dayt, bm->current_box, FunctGroupArray[sp].groupCode, pa_reef, bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box], FunctGroupArray[sp].speciesParams[max_colony_diam_id]);
                     
                     for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
                         cheight_a = FunctGroupArray[sp].speciesParams[colony_ha_id];
                         cdiam = FunctGroupArray[sp].cohortSpeciesParams[cohort][colony_diam_id];
+                        
+                        if (cdiam > (bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box] * FunctGroupArray[sp].speciesParams[max_colony_diam_id]))
+                            cdiam = (bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box] * FunctGroupArray[sp].speciesParams[max_colony_diam_id]);
+                        
                         cheight = cdiam * cheight_a;
                         
-                        step1 = cdiam * cdiam / (16.0 * cheight);
-                        step2 = (16.0 * cheight * cheight / (cdiam * cdiam)) + 1.0;
+                        step1 = cdiam * cdiam / (16.0 * cheight + small_num);
+                        step2 = (16.0 * cheight * cheight / (cdiam * cdiam + small_num)) + 1.0;
                         step2 = pow(step2, 0.66) - 1.0;
                         step3 = (8.0 * 3.141592654 / 3.0) * step1 * step1 * step2;
                         sa_reef += step3;
+                        
+                        if(bm->newmonth)
+                            fprintf(llogfp, "Time: %e box %d %s-%d cheight_a: %e cheight: %e cdiam: %e step1 %e step2 %e step3 %e sa_reef: %e\n",
+                                bm->dayt, bm->current_box, FunctGroupArray[sp].groupCode, cohort, cheight_a, cheight, cdiam, step1, step2, step3, sa_reef);
+
                     }
                 }
             }
         
             // Get reef index (surface-area-index)
-            reef_index = sa_reef / pa_reef;
+            reef_index = sa_reef / (pa_reef + small_num);
             
             // Final rugosity relationship from reef_index - note will be directly setting the rugosity not handling it as a flux
             ans = bm->rugosity_const * reef_index;
+            
+            if(bm->newmonth)
+                fprintf(llogfp, "Time: %e box %d rugosity: %e rugosity_const: %e reef_index: %e sa_reef: %e pa_reef %e\n",
+                    bm->dayt, bm->current_box, ans, bm->rugosity_const, reef_index, sa_reef, pa_reef);
+            
         }
     } else {
         if (!bm->current_layer) {

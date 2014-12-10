@@ -31,6 +31,7 @@ int    *InOffshorei = 0;
 double **detrit_import = 0;
 double ****dietpref = 0;
 double **DiscardFate = 0;
+double *TrigPts = 0;
 
 /* Data storage arrays */
 double *samplearea = 0;
