@@ -652,6 +652,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	double migProp;
 	double migtime2;
 	double some_ice = 0.0, ice_effect;
+	int migrateNow;
 
 
 	counted = Util_Alloc_Init_2D_Int(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
@@ -811,13 +812,30 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 					/**/
 					 if(do_debug2){
-						fprintf(llogfp, "Species %s:%d. spmigrate = %d, MigrateIO[sp][pid][ij][Period_id] = %e.\n", FunctGroupArray[sp].groupCode, n, spmigrate, MigrateIO[sp][pid][ij][Period_id]);
+						fprintf(llogfp, "Time %d, Species %s:%d. spmigrate = %d, Period = %e, Back = %d\n",
+								bm->TofY, FunctGroupArray[sp].groupCode, n, spmigrate, MigrateIO[sp][pid][ij][Period_id],
+								MigrateBack[ij][pid][sp]);
 					 }
-					 /**/
+					/**/
+
+
+					migrateNow = 0;
+
+					if(MigrateIO[sp][pid][ij][Period_id] > 0){
+
+						if(((MigrateBack[ij][pid][sp] + MigrateIO[sp][pid][ij][Period_id]) > 365)
+								&& bm->TofY < (MigrateBack[ij][pid][sp] + MigrateIO[sp][pid][ij][Period_id] - 365.0))	{
+
+							if(bm->TofY >  MigrateBack[ij][pid][sp] || bm->TofY < (MigrateBack[ij][pid][sp] + MigrateIO[sp][pid][ij][Period_id]))
+								migrateNow = 1;
+						}else{
+							if((bm->TofY >= MigrateBack[ij][pid][sp]) && (bm->TofY < (MigrateBack[ij][pid][sp] + MigrateIO[sp][pid][ij][Period_id])))
+								migrateNow = 1;
+						}
+					}
 
 					/* Migrating species returing to the model */
-					if ((spmigrate && (MigrateIO[sp][pid][ij][Period_id] > 0)) && (bm->TofY >= MigrateBack[ij][pid][sp]) && (bm->TofY
-							< (MigrateBack[ij][pid][sp] + MigrateIO[sp][pid][ij][Period_id])) && (bm->t / 86400.0 > 0.0)) {
+					if (migrateNow && (bm->t / 86400.0 > 0.0)) {
 
 						/**
 						 if(do_debug2){
@@ -867,7 +885,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							 fprintf(llogfp, "Time: %e, sp %s (cohort %d), migration: %e, FSM: %e, mignum: %e, mignum_actual = %e\n",
 									 bm->dayt, FunctGroupArray[sp].groupCode, n, Migration[sp][ij][n][DEN_id], MigrateIO[sp][pid][ij][FSM_id], mignum, mignum_actual);
 
-							 }
+						 }
 						 **/
 
 						/* Split across stocks */
@@ -877,9 +895,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							maxstock = FunctGroupArray[sp].speciesParams[numstock_id];
 							for (k = 0; k < maxstock; k++)
 								init_stock_struct_prop[sp][n][k] += (mignum_actual / maxstock);
-						} else
+						} else{
 							/* Directed to a specific stock */
 							init_stock_struct_prop[sp][n][stock_id] += mignum_actual;
+						}
 
 						/**/
 						 if(do_debug2){
@@ -926,12 +945,25 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							Migration[sp][ij][n][DEN_id] = 0.0;
 						}
 
-						if ((bm->TofY + 1) > (MigrateBack[ij][pid][sp] + MigrateIO[sp][pid][ij][Period_id])) {
-							if (bm->flagavgmig) {
-								Migration[sp][ij][n][SN_id] = 0.0;
-								Migration[sp][ij][n][RN_id] = 0.0;
+						if((MigrateBack[ij][pid][sp] + MigrateIO[sp][pid][ij][Period_id]) > 365.0){
+
+							if(((bm->TofY + 1) < (MigrateBack[ij][pid][sp]) &&
+									(bm->TofY + 1) >= (MigrateBack[ij][pid][sp] + MigrateIO[sp][pid][ij][Period_id] - 365))){
+								if (bm->flagavgmig) {
+									Migration[sp][ij][n][SN_id] = 0.0;
+									Migration[sp][ij][n][RN_id] = 0.0;
+								}
+								Migration[sp][ij][n][DEN_id] = 0.0;
 							}
-							Migration[sp][ij][n][DEN_id] = 0.0;
+						}else{
+
+							if (((bm->TofY + 1) > (MigrateBack[ij][pid][sp] + MigrateIO[sp][pid][ij][Period_id]))){
+								if (bm->flagavgmig) {
+									Migration[sp][ij][n][SN_id] = 0.0;
+									Migration[sp][ij][n][RN_id] = 0.0;
+								}
+								Migration[sp][ij][n][DEN_id] = 0.0;
+							}
 						}
 
 						mig_done++;
@@ -1711,19 +1743,27 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 													 bm->dayt, bm->TofY, MigrateAway[i][pid][sp], MigrateAway[i][pid][sp]+MigrateIO[sp][pid][i][Period_id], MigrateIO[sp][pid][i][Period_id]);
 										 }
 										**/
-										if ((bm->TofY >= MigrateAway[i][pid][sp])
-												&& (bm->TofY < (MigrateAway[i][pid][sp] + MigrateIO[sp][pid][i][Period_id]))
-												&& (bm->t / 86400.0 > 0.0)) {
+										migrateNow = 0;
+										if(((MigrateAway[i][pid][sp] + MigrateIO[sp][pid][i][Period_id]) > 365))	{
+											if(bm->TofY >  MigrateAway[i][pid][sp] ||
+													bm->TofY < (MigrateAway[i][pid][sp] + MigrateIO[sp][pid][i][Period_id] - 365.0))
+												migrateNow = 1;
+										}else{
+											if((bm->TofY >= MigrateAway[i][pid][sp]) &&
+																		(bm->TofY < (MigrateAway[i][pid][sp] + MigrateIO[sp][pid][i][Period_id])))
+												migrateNow = 1;
+										}
+
+										if (migrateNow == 1 && (bm->t / 86400.0 > 0.0)) {
 
 											migtime2 = Calculate_Migration_Proportion(bm, llogfp, dt,
 													MigrateAway[i][pid][sp], MigrateIO[sp][pid][i][Period_id], MigIOBox[ij][i][pid][sp]);
 
 
-//											if(do_debug2){
-//												fprintf(bm->logFile, "%s, %d, migtemp = %e, MigIOBox = %e\n",
-//														FunctGroupArray[sp].groupCode, n, migtemp, MigIOBox[ij][i][pid][sp]);
-//											}
-
+											if(do_debug2){
+												fprintf(bm->logFile, "%s, %d, migtemp = %e, MigIOBox = %e\n",
+														FunctGroupArray[sp].groupCode, n, migtemp, MigIOBox[ij][i][pid][sp]);
+											}
 											/* Calculate proportion of the tot numbers that will
 											 migrate out of the system this timestep */
 
@@ -1780,7 +1820,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 											/**/
 											if(do_debug2){
-
 												 fprintf(llogfp, "Time: %e, sp %s (cohort %d), totmig = %e, totden[sp][n] = %e\n",bm->dayt, FunctGroupArray[sp].groupCode, n, totmig, totden[sp][n]);
 												 fprintf(bm->logFile, "migProp = %e, migration = %e, mignum = %e, totden[sp][n]= %e\n",
 														migProp, Migration[sp][i][n][DEN_id], mignum, totden[sp][n]);
@@ -1790,8 +1829,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 													 mignum * totden[sp][n], mignum, totden[sp][n],
 													 Migration[sp][i][n][DEN_id], Migration[sp][i][n][SN_id],
 													 Migration[sp][i][n][RN_id], finalmig, newden[sp][n][k][ij]);
-
-											 }
+											}
 											/**/
 
 											mig_done++;
