@@ -386,7 +386,6 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						bm->calcTrackedMort[sp][cohort][k][finalM1_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM1_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
 						bm->calcTrackedMort[sp][cohort][k][finalM2_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
 						bm->calcTrackedMort[sp][cohort][k][finalF_id] = bm->calcTrackedMort[sp][cohort][k][ongoingF_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
-
 						for(pred=0; pred < bm->K_num_tot_sp; pred++){
 							bm->calcTrackedPredMort[sp][cohort][k][pred][final_id] = bm->calcTrackedPredMort[sp][cohort][k][pred][ongoing_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
 							bm->calcTrackedPredMort[sp][cohort][k][pred][ongoing_id] = 0.0;
@@ -395,8 +394,8 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						bm->calcTrackedMort[sp][cohort][k][ongoingM1_id] = 0.0;
 						bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] = 0.0;
 						bm->calcTrackedMort[sp][cohort][k][ongoingF_id] = 0.0;
-						if(cohort > 0)  // Recruits done in reproduction step
-							bm->calcTrackedMort[sp][cohort][k][start_id] = FunctGroupArray[sp].agingVERT[cohort][k][DEN_id];
+						if(cohort > 0)// Recruits done in reproduction step
+							bm->calcTrackedMort[sp][cohort][k][start_id] = (FunctGroupArray[sp].agingVERT[cohort][k][DEN_id] + bm->agingMIG[sp][cohort]);
 						//fprintf(llogfp, "bm->agingVERT[%d][%d][%d][DEN_id] = %e\n", sp, cohort, k, bm->agingVERT[sp][cohort][k][DEN_id]);
 					}
 				}
@@ -2795,30 +2794,44 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 									else
 										pid = 1;
 
-									if ((MigrateIO[species][pid][ij][Period_id] > 0) && (bm->TofY >= MigrateBack[ij][pid][species]) && (bm->TofY
-											<= (MigrateBack[ij][pid][species] + MigrateIO[species][pid][ij][Period_id])) && (bm->t / 86400.0 > 0.0)) {
-										ok_to_go_on = 1;
-									} else
-										ok_to_go_on = 0;
+									ok_to_go_on = 0;
+
+									if(MigrateIO[species][pid][ij][Period_id] > 0){
+										if((MigrateAway[ij][pid][species] + MigrateIO[species][pid][ij][Period_id]) < 365){
+											if ((bm->TofY >= MigrateAway[ij][pid][species]) &&  (bm->TofY <= (MigrateBack[ij][pid][species] + MigrateIO[species][pid][ij][Period_id])))
+												ok_to_go_on = 1;
+										}else{
+											if(bm->TofY >= MigrateAway[i][pid][species] || bm->TofY < (MigrateBack[i][pid][species] + MigrateIO[species][pid][i][Period_id] - 365.0))
+												ok_to_go_on = 1;
+										}
+									}
 
 									if (!ok_to_go_on)
 										continue;
 
 									if ((cohort < age_mat) && (cohort + 1 >= age_mat)) {
 										/* Juvenile migration status (currently outside model domain?) */
-										if ((MigrateIO[species][juv_id][ij][Period_id] > 0) && (bm->TofY >= MigrateBack[ij][juv_id][species]) && (bm->TofY
-												<= (MigrateBack[ij][juv_id][species] + MigrateIO[species][juv_id][ij][Period_id])) && (bm->t / 86400.0 > 0.0)) {
-											juv_mig_status = 1;
-										} else
-											juv_mig_status = 0;
-										/* Adult migration status (currently outside model domain?) */
-										if ((MigrateIO[species][adult_id][ij][Period_id] > 0) && (bm->TofY >= MigrateBack[ij][adult_id][species]) && (bm->TofY
-												<= (MigrateBack[ij][adult_id][species] + MigrateIO[species][adult_id][ij][Period_id])) && (bm->t / 86400.0
-												> 0.0)) {
-											adult_mig_status = 1;
-										} else
-											adult_mig_status = 0;
+										juv_mig_status = 0;
+										if(MigrateIO[species][juv_id][ij][Period_id] > 0){
+											if((MigrateAway[ij][juv_id][species] + MigrateIO[species][juv_id][ij][Period_id]) < 365){
+												if ((bm->TofY >= MigrateAway[ij][juv_id][species]) &&  (bm->TofY <= (MigrateBack[ij][juv_id][species] + MigrateIO[species][juv_id][ij][Period_id])))
+													juv_mig_status = 1;
+											}else{
+												if(bm->TofY >= MigrateAway[i][juv_id][species] || bm->TofY < (MigrateBack[i][juv_id][species] + MigrateIO[species][juv_id][i][Period_id] - 365.0))
+													juv_mig_status = 1;
+											}
+										}
 
+										adult_mig_status = 0;
+										if(MigrateIO[species][adult_id][ij][Period_id] > 0){
+											if((MigrateAway[ij][adult_id][species] + MigrateIO[species][adult_id][ij][Period_id]) < 365){
+												if ((bm->TofY >= MigrateAway[ij][adult_id][species]) &&  (bm->TofY <= (MigrateBack[ij][adult_id][species] + MigrateIO[species][adult_id][ij][Period_id])))
+													adult_mig_status = 1;
+											}else{
+												if(bm->TofY >= MigrateAway[i][adult_id][species] || bm->TofY < (MigrateBack[i][adult_id][species] + MigrateIO[species][adult_id][i][Period_id] - 365.0))
+													adult_mig_status = 1;
+											}
+										}
 										if ((!juv_mig_status && !adult_mig_status) || (juv_mig_status && adult_mig_status)) {
 											/* If both adults and juveniles away then update as normal */
 											update_as_normal = 1;

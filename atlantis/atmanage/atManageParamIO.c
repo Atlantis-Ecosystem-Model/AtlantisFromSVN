@@ -250,6 +250,9 @@ void readCompanionSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 				b = co_sp_id + i;
 				FunctGroupArray[guild].speciesParams[b] = values[i];
 			}
+			if( max_co_sp < 2){
+				FunctGroupArray[guild].speciesParams[co_sp2_id] = -1;
+			}
 			free(values);
 		}
 	}

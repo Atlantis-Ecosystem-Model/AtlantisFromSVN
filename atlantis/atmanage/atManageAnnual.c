@@ -479,7 +479,8 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 			/* Convert RBC to kg from tonnes */
 			RBC *= 1000.0;
 
-			fprintf(bm->logFile, "RBC = %e\n", RBC);
+			fprintf(bm->logFile, "group %s, RBC = %e\n", FunctGroupArray[sp].groupCode, RBC);
+
 			/* Get total quota for the previous year */
 			totTAC = 0;
 			totcatch = 0;
@@ -705,7 +706,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 				fprintf(llogfp, "Time: %e, looking at %s vs co_sp: %s, co_sp2: %s, flagdyn_coupdate: %d\n", bm->dayt, FunctGroupArray[sp].groupCode,
 						FunctGroupArray[co_sp].groupCode, FunctGroupArray[co_sp2].groupCode, bm->flagdyn_coupdate);
 
-			} else {
+			} else if (co_sp > 0){
 				fprintf(llogfp, "Time: %e, looking at %s vs co_sp: %s, flagdyn_coupdate: %d\n", bm->dayt, FunctGroupArray[sp].groupCode,
 						FunctGroupArray[co_sp].groupCode, bm->flagdyn_coupdate);
 			}
@@ -1054,7 +1055,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
                 calcF /= counter;
                 Fcurr = calcF;
                
-                fprintf(llogfp, "Time: %e %s has Fcurr %e\n", bm->dayt, FunctGroupArray[sp].groupCode, Fcurr);
+                fprintf(llogfp, "Time: %e %s has Fcurr %e, Bcurr= %e, BrefA= %e, BrefB= %e, Blim= %e, FrefA= %e\n", bm->dayt, FunctGroupArray[sp].groupCode, Fcurr, Bcurr, BrefA, BrefB, Blim, FrefA);
 
 				/* Tier 1 - Best quantitative assessment available */
 				if (Bcurr >= BrefA) {
