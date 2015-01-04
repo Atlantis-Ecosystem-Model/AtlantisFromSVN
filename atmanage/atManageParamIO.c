@@ -776,6 +776,10 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	bm->K_max_co_sp = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "max_co_sp");
 	//Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "max_co_sp", "Maximum number of companions in a companion TAC", "", XML_TYPE_INTEGER, "2");
 
+	for (i = 0; i < bm->K_num_tot_sp; i++) {
+		FunctGroupArray[i].co_sp = Util_Alloc_Init_1D_Int(bm->K_max_co_sp, 0);
+	}
+
 	readCompanionSpeciesXML(bm, fileName, groupingNode);
 
 	Util_XML_Read_Species_Param(bm, fileName, groupingNode, coType_id);
