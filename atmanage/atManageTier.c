@@ -545,7 +545,9 @@ void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *cur
 	switch(tier){
 	case tier0:
 	case tier1:
-	case tier2: /* nothing to do */
+	case tier2:
+    case tier6:
+    case tier7:  /* nothing to do */
 		MinCyr = year - 4;  // ***** was year
 		MaxCyr = year;
 		break;
