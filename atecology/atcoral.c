@@ -260,7 +260,14 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	/* Check to see calcification effects (so can bring in acidification) */
 	step1 = calcif_Tconst - ((calcif_Tcoefft * (H2Otemp - calcifTopt) * (H2Otemp - calcifTopt)) / calcifTopt);
 	step2 = calcif_lambda * H2Otemp / calcifTopt;
-	step3 = pow((current_ARAG - 1.0), step2);
+	if(current_ARAG < 1.0) {
+	    step3 = small_num;
+	    if(bm->newmonth)
+	        warn("aragonite has dropped below 1.0 in box %d-%d\n", bm->current_box, bm->current_layer);
+	} else{
+	    step3 = pow((current_ARAG - 1.0), step2);
+	}
+
 	current_calcification = step1 * step3;
 	calcification_scalar = current_calcification / calcif_ref_baseline;
 
@@ -285,7 +292,7 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 
 	if(!_finite(FunctGroupArray[guild].growth[cohort])){
 		printf("prop_feeding = %e, calcification_scalar= %e, smother_effect= %e\n", prop_feeding, calcification_scalar, smother_effect);
-		quit("Coral_Consumer_Activities - Coral Group %s has infinite growth\n", FunctGroupArray[guild].groupCode);
+		quit("Coral_Consumer_Activities - Coral Group %s has infinite growth in box %d.\n", FunctGroupArray[guild].groupCode, bm->current_box);
 	}
 		/**
 	 Ammonia and detritus production by the host - other than by mortality (which is dealt with under the symbiont's growth so its available for remineralisation).
@@ -468,6 +475,7 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
     if(!sp_level_calc) {
         if ( bm->flag_rugosity_model == cover_sum_rugosity ) {  /* Simple empirical relationship based on area cover */
             rug_space = 0.0;
+            rug_correction = 0.0;
             for(sp = 0; sp < bm->K_num_tot_sp; sp++){
                 if (FunctGroupArray[sp].isCover == TRUE) {
                     if((FunctGroupArray[sp].groupType == PHYTOBEN) ||
@@ -482,10 +490,10 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
             }
             
             rug_correction /= bm->max_rugosity;
-            
+
             // Final rugosity relationship from area index - note will be directly setting the rugosity not handling it as a flux
-            ans = rug_space / rug_correction;
-            
+            ans = rug_space / (rug_correction + small_num);
+
         } else if (bm->flag_rugosity_model == bozec_rugosity ) { /* Based on equations from Bozec et al 2014 GCB */
 
             // Get 2D and 3D area of the reef(s) in the box
@@ -572,7 +580,6 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
     }
 
 	return ans;
-
 }
 
 /**
