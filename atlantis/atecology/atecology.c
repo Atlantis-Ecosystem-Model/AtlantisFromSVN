@@ -1213,7 +1213,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 									if(!FisheryArray[nf].isRec){
 										wcFishing += bm->Catch[bm->current_box][guild][nf][bm->current_layer] / (bm->cell_vol * bm->dt + small_num);
 									} else {
-										wcFishing += bm->RecCatch[bm->current_box][guild] / (bm->cell_vol * bm->dt + small_num);
+										wcFishing += bm->RecCatch[bm->current_box][guild][nf] / (bm->cell_vol * bm->dt + small_num);
 									}
 								}
 							}
@@ -2884,7 +2884,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 								if(!FisheryArray[nf].isRec){
 									epiFishing += bm->Catch[bm->current_box][guild][nf][bm->current_layer] / (bm->cell_vol * bm->dt + small_num);
 								} else {
-									epiFishing += bm->RecCatch[bm->current_box][guild] / (bm->cell_vol * bm->dt + small_num);
+									epiFishing += bm->RecCatch[bm->current_box][guild][nf] / (bm->cell_vol * bm->dt + small_num);
 								}
 							}
 						}

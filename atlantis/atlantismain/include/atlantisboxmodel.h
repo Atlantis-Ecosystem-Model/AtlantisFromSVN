@@ -4289,7 +4289,7 @@ typedef struct {
 	double *TotOldCumEffort; /**< Total of pervious year's cumulative effort statistics for each fishery */
 	double **Effort; /**< Current time-step effort statistics */
 	double **OldEffort; /**< Previous effort statistics */
-	double **RecCatch; /**< Recreational catch statistics */
+	double ***RecCatch; /**< Recreational catch statistics */
 	double **targetspbiom; /**< Biomass map to condition fisheries effort allocation
 	 and targeting of trips */
 
@@ -4299,7 +4299,7 @@ typedef struct {
 	double **TAC_trigger; /* Array of switches showing if TAC-based closures have been triggered */
 	double **TempCPUE; /* CPUE for use in conditioning fisheries effort allocation and targeting of trips */
 
-	double *TotCumRecCatch; /**< Total cumulative recreational catch over the entire region (or stock) */
+	double **TotCumRecCatch; /**< Total cumulative recreational catch over the entire region (or stock) */
 	double **TotOldCumCatch;  /**< Total cumulative catch over the entire region (or stock) for previous year(s) */
 
 	double **TotCumBiCatch; /**< Total cumulative bimonthly catch over the entire region (or stock) - per fishery */

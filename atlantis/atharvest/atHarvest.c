@@ -149,7 +149,7 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 			for (b = 0; b < bm->nbox; b++) {
 				for (n = 0; n < bm->K_num_fisheries; n++) {
 					if(FisheryArray[n].isRec == TRUE){
-						TotCumCatch[sp][n][bm->thisyear] += bm->RecCatch[b][sp];
+						TotCumCatch[sp][n][bm->thisyear] += bm->RecCatch[b][sp][n];
 					}
 				}
 
@@ -178,9 +178,11 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 	/* Rec-fisheries data */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isImpacted == TRUE) {
-			for (n = 0; n < bm->nbox; n++) {
-				bm->TotCumRecCatch[sp] += bm->RecCatch[n][sp];
-				bm->RecCatch[n][sp] = 0;
+			for (b = 0; b < bm->nbox; b++) {
+				for (n = 0; n < bm->K_num_fisheries; n++) {
+					bm->TotCumRecCatch[sp][n] += bm->RecCatch[b][sp][n];
+					bm->RecCatch[b][sp][n] = 0;
+				}
 			}
 		}
 	}
@@ -1846,14 +1848,14 @@ void Harvest_Update_Total_Catch(MSEBoxModel *bm, double *FishTracers, int habita
 					/* Catch by fishery tracers */
 					FishTracers[FunctGroupArray[guild].CaughtByFisheryTracers[nf]] += bm->Catch[bm->current_box][guild][nf][bm->current_layer] * bm->X_CN
 							* mg_2_tonne;
-				}
 
+
+					/* Total Rec Catch tracers */
+					//TODO: Sum over all rec fisheries.
+					FishTracers[FunctGroupArray[guild].totRecCatchTracer] += bm->RecCatch[bm->current_box][guild][nf] * bm->X_CN * mg_2_tonne;
+				}
 				/* Total Catch tracers */
 				FishTracers[FunctGroupArray[guild].totCatchTracer] += bm->totcatch[guild] * bm->X_CN * mg_2_tonne;
-
-				/* Total Rec Catch tracers */
-				//TODO: Sum over all rec fisheries.
-				FishTracers[FunctGroupArray[guild].totRecCatchTracer] += bm->RecCatch[bm->current_box][guild] * bm->X_CN * mg_2_tonne;
 			}
 			if (FunctGroupArray[guild].isImpacted == TRUE) {
 				for (nf = 0; nf < bm->K_num_fisheries; nf++) {

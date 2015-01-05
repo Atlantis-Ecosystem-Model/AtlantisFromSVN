@@ -1701,7 +1701,7 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 					FunctGroupArray[guild].SizeDiscard[cohort][nf][bm->current_box] += bm->FishingResults[nf][DiscardsAtAge_result_id];
 				}
 			} else {
-				bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id];
+				bm->RecCatch[bm->current_box][guild][nf] += bm->FishingResults[nf][Catch_result_id];
 			}
 
 			if (FunctGroupArray[guild].isVertebrate == TRUE) {
