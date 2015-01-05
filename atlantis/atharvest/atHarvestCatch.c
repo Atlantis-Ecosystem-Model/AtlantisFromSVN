@@ -163,9 +163,10 @@ double Get_Aquaculture_Harvest(MSEBoxModel *bm, int sp, int chrt, int stage, int
 	double SPtoFC = 0.0;
 	double prop_harvest = 0.0;
 	double FCpressure = bm->Effort[bm->current_box][nf];
+    int age_harvest = (int)(FunctGroupArray[sp].speciesParams[aquacult_age_harvest_id]);
 
 	// get proportion harvested if pen ready
-	if (chrt >= FunctGroupArray[sp].speciesParams[aquacult_age_harvest_id])
+	if (chrt >= age_harvest)
 		prop_harvest = Get_Catchability(bm, sp, chrt, stage, nf);
 
 	// Calculate final amount caught - corrected to per second (as will be multipled up when integrate)
@@ -173,9 +174,9 @@ double Get_Aquaculture_Harvest(MSEBoxModel *bm, int sp, int chrt, int stage, int
 
     /**/
      //if(sp == bm->which_check)
-        fprintf(llogfp,"Time: %e box%d-%d %s-%d has SPtoFC: %e Biom: %e prop_harvest: %e FCpressure: %e\n",
+        fprintf(llogfp,"Time: %e box%d-%d %s-%d has SPtoFC: %e Biom: %e prop_harvest: %e FCpressure: %e aquacult_age_harvest: %d\n",
 			bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, chrt,
-			SPtoFC, Biom, prop_harvest, FCpressure / 86400);
+			SPtoFC, Biom, prop_harvest, FCpressure / 86400, age_harvest);
     /**/
 
 	return SPtoFC;
@@ -451,6 +452,9 @@ double Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
     
     /* Find the stock differential for catchability */
     q *= qSTOCK[sp][stock_id][stage];
+    
+    if(!sp)
+        fprintf(bm->logFile,"Time: %e %s-%d q_id: %e q_scale: %e q: %e ", bm->dayt, FunctGroupArray[sp].groupCode, chrt, bm->SP_FISHERYprms[sp][nf][q_id], q_scale, q);
 
 	/* If have seasonal spawning spatial closures or trading off TAC and spatial closures
 	 and closures in place adjust q to mimic effects
@@ -475,6 +479,10 @@ double Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
     if (q > 1.0)
         q = 1.0;
     
+    if(!sp)
+        fprintf(bm->logFile,"after spawning closure q: %e\n", q);
+                                                                                            
+                                                                                                
 	return q;
 }
 
