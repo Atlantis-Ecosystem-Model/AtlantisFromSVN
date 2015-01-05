@@ -2984,7 +2984,12 @@ void TierSevenRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
         
         if (bm->RBCestimation.RBCspeciesArray[cosp].TriggerReached[Nregions] == 2)
             Call_Tier3(bm, year, species, llogfp);
+        
+        bm->RBCestimation.RBCspeciesParam[cosp][TriggerReached_id] = bm->RBCestimation.RBCspeciesArray[cosp].TriggerReached[Nregions];
+
     }
+    bm->RBCestimation.RBCspeciesParam[species][TriggerReached_id] = bm->RBCestimation.RBCspeciesArray[species].TriggerReached[Nregions];
+    
     
     return;
 }
@@ -3072,6 +3077,12 @@ void Evaluation(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid)
 			}
 		}
 		break;
+    case tier6:
+    case tier7:
+        fprintf(llogfp, "Time: %e %s year: %d trigeached: %e\n",
+					bm->dayt, FunctGroupArray[species].groupCode, year, bm->RBCestimation.RBCspeciesParam[species][TriggerReached_id]);
+            
+        break;
 	default:
 		printf("No such tier (%d)\n", tier);
 		fprintf(llogfp,"No such tier (%d)\n", tier);
