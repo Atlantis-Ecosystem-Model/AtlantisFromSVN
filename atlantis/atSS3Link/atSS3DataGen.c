@@ -651,12 +651,13 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
 	int Nsexes = bm->K_num_sexes;
     int NageVec = Nages+1;
     int NlenVec = Nlen;
+
 	double tempsum;
     int a_id = 0;  // For use with propvec and newvec
     int l_id = 1;
 	//double Nsex_samp = 1;
     vecsize = Nfleets * Nregions * Nsexes;
-
+    
     Util_Init_4D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata, Nfleets, Nregions, bm->K_num_sexes, 3, 0.0);   // So data type by sex by region by fleet
     Util_Init_5D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata, Nfleets, Nregions, bm->K_num_sexes, Ncohorts, 3, 0.0);   // So size data type by age by sex by region by fleet
     Util_Init_5D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata, Nfleets, Nregions, bm->K_num_sexes, Ncohorts, 3, 0.0);   // So matching numbers data type by age by sex by region by fleet
@@ -679,14 +680,11 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
     // First get the raw data in an easily accessible form for manipulation
     for (it = 0; it < 3; it++) {
         
-        printf("Doing iteration %d and about to Find Data\n", it);
+        //printf("Doing iteration %d and about to Find Data\n", it);
         
         FindRawData(bm, it, iyr, groupIndex, bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata, bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata, bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata);
     
         if(bm->useGenMnomial) { // If using GenMnomial - get expected proportions
-            
-            printf("Using GenMnomial? %d\n", bm->useGenMnomial);
-            
             for (f = 0; f < Nfleets; f++) {
                 for (r = 0; r < bm->nbox; r++) {
                     for (s=0; s < bm->K_num_sexes; s++){
@@ -705,9 +703,8 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
         Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp, Nlen, 0.0);
         Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp, Nages+1, 0.0);
         
-        printf("Doing iteration %d and about to Find Data\n", it);
-
-
+        //printf("Doing iteration %d and about to Find Data\n", it);
+ 
         if(bm->useGenMnomial) {
             tempsum = 0.0;
             jj = -1;  // as ++ before first use
@@ -744,7 +741,7 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
                 }
             }
         }
-    
+
     // Now get the samples
         for (f = 0; f < Nfleets; f++) {
             for (r = 0; r < Nregions; r++) {
@@ -766,12 +763,12 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
                     } else {
                         // Use method consistent with ecological indicators work
                         
-                        printf("Fleet %d region %d sex %d and generating %d age samples\n", f, r, s, nage_sample);
-
+                        //printf("Fleet %d region %d sex %d and generating %d age samples\n", f, r, s, nage_sample);
+ 
                         if(nage_sample)
                             GenSample(bm, groupIndex, NageVec, f, r, s, it, nage_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp, bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata, bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata, &bm->RBCestimation.Iseedx);
 
-                        printf("Fleet %d region %d sex %d and generating %d length samples\n", f, r, s, nlen_sample);
+                        //printf("Fleet %d region %d sex %d and generating %d length samples\n", f, r, s, nlen_sample);
                         
                         if(nlen_sample)
                             GenSample(bm, groupIndex, NlenVec, f, r, s, it, nlen_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp, bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata, bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata, &bm->RBCestimation.Iseedz);
@@ -779,9 +776,9 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
                 
                     // Store length data first
                     
-                    printf("Storing %d length samples in %d bins\n", nlen_sample, Nlen);
+                   // printf("Storing %d length samples in %d bins\n", nlen_sample, Nlen);
                     
-                    if (bm->RBCestimation.RBCspeciesArray[groupIndex].LengthYears[it][iyr] == 1) {
+                     if (bm->RBCestimation.RBCspeciesArray[groupIndex].LengthYears[it][iyr] == 1) {
                                 
                         // keep track of sample sizes of length records
                         bm->RBCestimation.RBCspeciesArray[groupIndex].LFss[f][sex_samp][iyr][it] += nlen_sample;
@@ -790,15 +787,14 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
                         for (l = 0; l < Nlen; l++) {
                             bm->RBCestimation.RBCspeciesArray[groupIndex].LenComp[f][sex_samp][iyr][it][l] += bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp[l];
                             
-                            fprintf(bm->logFile, "Time: %e %s iyr: %d, it: %d, f: %d, l: %d sex_samp: %d LenComp: %d, lencomp: %e\n",
-                                    bm->dayt, FunctGroupArray[groupIndex].groupCode, iyr, it, f, l, sex_samp, bm->RBCestimation.RBCspeciesArray[groupIndex].LenComp[f][sex_samp][iyr][it][l], bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp[l]);
+                            //fprintf(bm->logFile, "Time: %e %s iyr: %d, it: %d, f: %d, l: %d sex_samp: %d LenComp: %d, lencomp: %e\n",
+                            //        bm->dayt, FunctGroupArray[groupIndex].groupCode, iyr, it, f, l, sex_samp, bm->RBCestimation.RBCspeciesArray[groupIndex].LenComp[f][sex_samp][iyr][it][l], bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp[l]);
                         }
                     }
 
-                    printf("Storing %d length samples in %d bins\n", nage_sample, Nages);
+                    //printf("Storing %d length samples in %d bins\n", nage_sample, Nages);
 
-                    
-                    // Now store age data
+                     // Now store age data
                     if (bm->RBCestimation.RBCspeciesArray[groupIndex].AgeYears[it][iyr] == 1){
                         // keep track of sample sizes of age records
                         bm->RBCestimation.RBCspeciesArray[groupIndex].AFss[f][s][iyr][it] += nage_sample;
@@ -807,15 +803,15 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
                         for (aa=0; aa < Nages + 1; aa++) {
                             bm->RBCestimation.RBCspeciesArray[groupIndex].AgeComp[f][sex_samp][iyr][it][aa] += bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp[aa];
                             
-                            fprintf(bm->logFile, "Time: %e %s iyr: %d, it: %d, f: %d, aa: %d sex_samp: %d AgeComp: %d, agecomp: %e\n",
-                                    bm->dayt, FunctGroupArray[groupIndex].groupCode, iyr, it, f, aa, sex_samp, bm->RBCestimation.RBCspeciesArray[groupIndex].AgeComp[f][sex_samp][iyr][it][aa], bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp[aa]);
+                            //fprintf(bm->logFile, "Time: %e %s iyr: %d, it: %d, f: %d, aa: %d sex_samp: %d AgeComp: %d, agecomp: %e\n",
+                            //       bm->dayt, FunctGroupArray[groupIndex].groupCode, iyr, it, f, aa, sex_samp, bm->RBCestimation.RBCspeciesArray[groupIndex].AgeComp[f][sex_samp][iyr][it][aa], bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp[aa]);
                         }
                     }
+                    
                 }
             }
         }
     }
-    
 }
 
 //******************************************************************************
@@ -1147,17 +1143,17 @@ void GenSample(MSEBoxModel *bm, int groupIndex, int vecsize, int nf, int r_id, i
     
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].props, (FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes), 0.0);
     Util_Init_1D_Double(comp, vecsize, 0.0);
-    
+
     // Find proportions to act as probabilities of selection
     for (nc = 0; nc < Ncohorts; nc++) {
         bm->RBCestimation.RBCspeciesArray[groupIndex].props[nc] += rawnumdata[nf][r_id][s][nc][itype];
         totsum += rawnumdata[nf][r_id][s][nc][itype];
     }
+    
     // Normal use to get into proprtons
     for (nc = 0; nc < Ncohorts; nc++) {
         bm->RBCestimation.RBCspeciesArray[groupIndex].props[nc] /= (totsum + small_num);
     }
-    
     if (!totsum) {
         fprintf(bm->logFile, "No fish to sample for %s fishery class %d region %d sex %d itype %d - despite wanting to collect %d samples\n", FunctGroupArray[groupIndex].groupCode, nf, r_id, s, itype, sample_size);
         return;
@@ -1165,21 +1161,27 @@ void GenSample(MSEBoxModel *bm, int groupIndex, int vecsize, int nf, int r_id, i
     
     // Need samples per fishery, regions and sexes
     ns  = 0;
+    l = 0;
     while (ns < sample_size) {
         
-         printf("ns %d vs sample_size %d\n", ns, sample_size);
+        //printf("ns %d vs sample_size %d\n", ns, sample_size);
         
         p_a = ran3(iseed);
         sum_p = 0.0;
+        
         for (nc = 0; nc < Ncohorts; nc++) {
             sum_p += bm->RBCestimation.RBCspeciesArray[groupIndex].props[nc];
             
-             printf("Doing cohort %d p_a %e sum_p %e\n", nc, p_a, sum_p);
+             //printf("Doing cohort %d p_a %e sum_p %e\n", nc, p_a, sum_p);
 
             if (sum_p > p_a) {
                 // assign sample to the composition results
                 li = rawsizedata[nf][r_id][s][nc][itype];
                 l = floor(li / bin_size);
+                
+                // sanity check
+                if(l >= vecsize)
+                    l = vecsize - 1;
                 
                 comp[l] += 1;
                 ns++;

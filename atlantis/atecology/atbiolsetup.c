@@ -1401,6 +1401,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
+    
+    Util_Calculate_StockID(bm);  // So prepared when go through initial conditions
 
 	/* Determine total biomass for each group */
 	for (ij = 0; ij < ncells; ij++) {
@@ -1447,7 +1449,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
                                 stock_id = bm->group_stock[sp][ij][k];
 
                                 // This was not in new version, is that an over sight?
-                                // bm->stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
+                                bm->stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
 								bm->calcTrackedMort[sp][n][stock_id][start_id] += bm->boxes[ij].tr[k][den];
 
 								sp_abund += bm->boxes[ij].tr[k][den];

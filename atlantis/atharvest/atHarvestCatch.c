@@ -443,6 +443,8 @@ double Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
 	int flagfcmpa;
     int stock_id = bm->group_stock[sp][bm->current_box][bm->current_layer];
 
+    prop_spawn = 0.0;
+    prop_adjust = 0.0;
 	q = 0.0;
 
 	/* Calculate catchability */
