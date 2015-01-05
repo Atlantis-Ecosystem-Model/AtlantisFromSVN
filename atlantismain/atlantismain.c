@@ -1569,7 +1569,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->totPortContrib = Util_Alloc_Init_2D_Double(2, bm->K_num_fisheries, 0.0);
 
 	// Not initialised.
-	bm->RecCatch = (double **) alloc2d(bm->K_num_tot_sp, bm->nbox);
+	bm->RecCatch = Util_Alloc_Init_3D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, bm->nbox, 0.0);
 	bm->RegionalData = Util_Alloc_Init_3D_Double(2, nreg, bm->K_num_tot_sp, 1.0);
 
 	// The following are used but were never set.
@@ -1995,7 +1995,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	free3d(bm->PortContrib);
 	free2d(bm->totPortContrib);
 
-	free2d(bm->RecCatch);
+	free3d(bm->RecCatch);
 	free3d(bm->RegionalData);
 	free2d(bm->targetspbiom);
 	free2d(bm->TAC_trigger);

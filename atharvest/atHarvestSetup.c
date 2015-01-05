@@ -251,7 +251,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 	int diagIndex = 0;
 	char name[100];
 	char longName[100];
-	int FCindex;
+	int FCindex, recCount;
 
 	/* Allocate space for statistics info */
 	if ((bm->finfo = (FstatInfo *) malloc(bm->nfstat * sizeof(FstatInfo))) == NULL)
@@ -354,10 +354,23 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 
 	/* The total Effort catch tracer */
 	FCindex = 0;
+	/* If there is only one rec fishery then leave things as they are. Otherwise print out a tracer per rec fishery */
+	recCount = 0;
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+		if(FisheryArray[nf].isRec == TRUE){
+			recCount++;
+		}
+	}
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		if (FisheryArray[nf].isRec == TRUE) {
-			sprintf(name, "Tot_Effort_Recfish");
-			sprintf(longName, "Total effort of recreational fishery");
+			if(recCount > 1){
+				sprintf(name, "Tot_Effort_Recfish%d", FCindex + 1);
+				sprintf(longName, "Total effort of recreational fishery %d (%s)", FCindex + 1, FisheryArray[nf].fisheryCode);
+				FCindex++;
+			}else{
+				sprintf(name, "Tot_Effort_Recfish");
+				sprintf(longName, "Total effort of recreational fishery");
+			}
 		} else {
 			sprintf(name, "Tot_Effort_FC%d", FCindex + 1);
 			sprintf(longName, "Total effort of fishery %d (%s)", FCindex + 1, FisheryArray[nf].fisheryCode);
@@ -369,8 +382,14 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 	FCindex = 0;
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		if (FisheryArray[nf].isRec == TRUE) {
-			sprintf(name, "Avg_Catch_Sze_Recfish");
-			sprintf(longName, "Total effort of recreational fishery");
+			if(recCount > 1){
+				sprintf(name, "Avg_Catch_Sze_Recfish%d", FCindex + 1);
+				sprintf(longName, "Total effort of recreational fishery %d (%s)", FCindex + 1, FisheryArray[nf].fisheryCode);
+				FCindex++;
+			}else{
+				sprintf(name, "Avg_Catch_Sze_Recfish");
+				sprintf(longName, "Total effort of recreational fishery");
+			}
 		} else {
 			sprintf(name, "Avg_Catch_Sze_FC%d", FCindex + 1);
 
