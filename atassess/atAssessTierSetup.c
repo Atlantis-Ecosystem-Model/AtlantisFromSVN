@@ -41,7 +41,7 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 	/* Allocate the arrays in the RBCspeciesArray structure */
     bm->RBCestimation.nFuture = (int)(4 + (bm->tstop / 86400) / 365);  // As can't prohect beyond end of run but buffer for year+2 etc
     nFuture = bm->RBCestimation.nFuture;
-
+    
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
         
         //printf("Doing %s tier setup allocate\n", FunctGroupArray[groupIndex].groupCode);
@@ -297,8 +297,6 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
 	double Nsexes = (double)(bm->K_num_sexes);
     
 	/* Allocate the arrays used in the assessment itself */
-    bm->RBCestimation.nFuture = (int)(4 + bm->tstop / 86400);  // As can't prohect beyond end of run but buffer for year+2 etc
-    
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
         
         printf("Doing tier postload for %s\n", FunctGroupArray[groupIndex].groupCode);
@@ -306,7 +304,7 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
         if ((FunctGroupArray[groupIndex].speciesParams[tier_id] == 0) || (FunctGroupArray[groupIndex].speciesParams[assess_flag_id] == FALSE)) // Not needed as not assessed
             continue;
         
-		nPast = bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id] + 1;
+		nPast = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id]) + 1;
 		nYears = bm->RBCestimation.nFuture + nPast;
         
         /* Files from atSS3DataGen.c */
@@ -359,7 +357,7 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
         bm->RBCestimation.RBCspeciesArray[groupIndex].propcatch_reg = Util_Alloc_Init_3D_Double(nYears, Nregions, Nfleets, 0.0);
         bm->RBCestimation.RBCspeciesArray[groupIndex].avprop = Util_Alloc_Init_1D_Double(Nfleets, 0.0);
         bm->RBCestimation.RBCspeciesArray[groupIndex].avprop_reg = Util_Alloc_Init_2D_Double(Nregions, Nfleets, 0.0);
-
+        
         bm->RBCestimation.RBCspeciesArray[groupIndex].discrate = Util_Alloc_Init_1D_Double(nYears, 0.0);
         
         bm->RBCestimation.RBCspeciesArray[groupIndex].agesel_bysex = Util_Alloc_Init_2D_Double(bm->K_num_sexes, FunctGroupArray[groupIndex].numCohorts, 0.0);
@@ -435,8 +433,6 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
          }
          bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevStdev_id] = sqrt((ssq - sum * sum)/ ((bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevMaxYr_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][RecDevMinYr_id])));
          */
-        
-
         
 	}
         
