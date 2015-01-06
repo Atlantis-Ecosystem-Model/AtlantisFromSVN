@@ -255,13 +255,13 @@ static int Calculate_Carbon_Respiration(MSEBoxModel *bm, BoxLayerValues *boxLaye
 
 
 					/* Calculate the existing amount of Carbon */
-					PSA = PRatio * biomass; /* amount in mg/m^3 */
+					PSA = PRatio;
 
 					PSAMIN = FunctGroupArray[sp].speciesParams[C_min_id];
 
 					/* Respiration rate per second */
 					RRESP = FunctGroupArray[sp].speciesParams[phyto_resp_rate_id];
-					resp += (biomass * (PSA - PSAMIN) * RRESP * Tcorr) * 1 / 1000.0;
+					resp += (biomass * (PSA - PSAMIN) * RRESP * Tcorr) / 1000.0;
 
 					/*
 					 //if(strcmp(FunctGroupArray[sp].groupCode, "PL") == 0 &&
@@ -667,8 +667,8 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 								//if(tracerIndex == p_id  && sp == 20){
 
 									if(fabs(ratio - oldRatio) > 1e-8){
-										printf("Group %s, Box %d, layer %d, newN = %e, oldB = %e, newValue= %e, it_count = %d, ratio= %e, B = %e, habitat= %d\n",
-											FunctGroupArray[sp].groupCode, bm->current_box, bm->current_layer,  newN, oldB, newValue, it_count, ratio, B, habitat);
+										printf("Group %s, Box %d, layer %d, newN = %e, oldB = %e, newValue= %e, it_count = %d, ratio= %e, oldratio = %e, B = %e, habitat= %d\n",
+											FunctGroupArray[sp].groupCode, bm->current_box, bm->current_layer,  newN, oldB, newValue, it_count, ratio, oldRatio, B, habitat);
 										abort();
 									}
 
@@ -754,16 +754,16 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 									tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]] = ratio;
 
 #ifndef NO_RATIO
-
+									/*
 									if(tracerIndex == c_id){
 										if(fabs(ratio - 0.1754) > 1e-12){
-											printf("C - Group %s:%d, Box %d, layer %d, oldB = %e, newValue= %e, it_count = %d, ratio= %.20e, B = %e, habitat= %d\n",
-												FunctGroupArray[sp].groupCode, cohort,  bm->current_box, bm->current_layer, oldB, newValue, it_count, ratio, B, habitat);
+											printf("C - Group %s:%d, Box %d, layer %d, oldB = %e, newValue= %e, it_count = %d, ratio= %.20e, oldRatio = %e, B = %e, habitat= %d\n",
+												FunctGroupArray[sp].groupCode, cohort,  bm->current_box, bm->current_layer, oldB, newValue, it_count, ratio, oldRatio, B, habitat);
 											printf("Bflux = %.20e, elementflux = %.20e, flux ratio = %.20e\n", Bflux, elementflux, elementflux/Bflux);
 											abort();
 										}
 									}else{
-										if(fabs(ratio - 3e-05) > 1e-12){
+										if(fabs(ratio - 0.0625) > 1e-12){
 											printf("P - Group %s%d, Box %d, layer %d,  oldB = %e, newValue= %e, it_count = %d, ratio= %e, B = %e, habitat= %d\n",
 												FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer,   oldB, newValue, it_count, ratio, B, habitat);
 											abort();
@@ -775,7 +775,7 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 											FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer,   oldB, newValue, it_count, ratio, B, habitat);
 										abort();
 									}
-
+									*/
 
 									/*if(fabs(ratio - oldRatio) > 1e-5){
 										printf("Group %s, Box %d, layer %d, oldB = %e, newValue= %e, it_count = %d, ratio= %e, B = %e, habitat= %d\n",
