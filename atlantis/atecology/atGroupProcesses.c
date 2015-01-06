@@ -1854,6 +1854,9 @@ int Labile_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 			/* Not sure about actual value here should it be remin + solDON ?*/
 			Calculate_Element_Release(bm, boxLayerInfo, guild, (FunctGroupArray[guild].remin + FunctGroupArray[guild].solDON), habitatType, wc_id);
 
+			Loose_Element(bm, boxLayerInfo, habitatType, guild, cohort, (FunctGroupArray[guild].remin + FunctGroupArray[guild].solDON), wc_id, isGlobal);
+			Loose_Element(bm, boxLayerInfo, habitatType, RefDetIndex, cohort, (FunctGroupArray[guild].remin + FunctGroupArray[guild].solDON), wc_id, isGlobal);
+
 			/* proportion of DL that break down to DR - keep track of P ratio in DR */
 			Transfer_Element(bm, boxLayerInfo, habitatType, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[0], wc_id, isGlobal);
 		}
@@ -1883,6 +1886,7 @@ int Labile_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
  */
 int Refractory_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	double DR;
+	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
 	if (habitatType == WC)
 		DR = boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]];
@@ -1901,6 +1905,8 @@ int Refractory_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES hab
 		if(bm->track_atomic_ratio){
 
 			Calculate_Element_Release(bm, boxLayerInfo, guild, r_DR * DR, habitatType, wc_id);
+
+			Loose_Element(bm, boxLayerInfo, habitatType, RefDetIndex, cohort, ( r_DR * DR), wc_id, isGlobal);
 		}
 
 		if (habitatType == WC)

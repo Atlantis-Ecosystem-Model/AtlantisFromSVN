@@ -1114,8 +1114,8 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 		fprintf(bm->logFile, "group %s is nutrient limited in box %d, layer %d, DIN (NO + NH) = %e, Si = %e, Fe = %e, P = %e\n",  FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer,
 						DIN, Si, Fe, P);
-		warn("group %s is nutrient limited in box %d, layer %d, DIN (NO + NH) = %e, Si = %e, Fe = %e, P = %e\n",  FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer,
-				DIN, Si, Fe, P);
+		warn("group %s is nutrient limited in box %d, layer %d, DIN (NO + NH) = %e, Si = %e, Fe = %e, P = %e. lim_case = %d, micro_case= %d\n",  FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer,
+				DIN, Si, Fe, P, lim_case, micro_case);
 	}
 
 	*sphN = hN_sp;
