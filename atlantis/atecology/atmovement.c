@@ -1312,6 +1312,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							switch (sp_ddepend_move) {
 							case weight_ddepend:
 							case switch_ddepend:
+                            case only_ddepend:
 
 								/* If using weighted density dependent movement (weights slow movement but still drift
 								 as if ideal free distributed then determine ideal distribution */
@@ -1330,7 +1331,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									if(!sp_feed_while_spawn && !sp_spawn_now)
 										thiscase2 = 1;
 								}
-
+                                if (sp_ddepend_move == only_ddepend) {
+                                    thiscase2 = 1;
+                                    thiscase1 = 0;
+                                }
 
 								/* Find other migration pressure */
 								if (thiscase1 || (sp_ddepend_move != switch_ddepend)) {
