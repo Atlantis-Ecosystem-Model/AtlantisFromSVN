@@ -257,7 +257,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[q10_method_id], "%s", "q10_method_");
 	sprintf(paramStrings[q10_optimal_temp_id], "%s", "q10_optimal_temp_");
 	sprintf(paramStrings[q10_correction_id], "%s", "q10_correction_");
-	sprintf(paramStrings[q10_method_id], "%s", "temp_coefftA_");
+	sprintf(paramStrings[q10_method_id], "%s", "q10_method_");
 	sprintf(paramStrings[optimal_pH_id], "%s", "optimal_pH_");
 	sprintf(paramStrings[salt_correction_id], "%s", "salt_correction_");
 	sprintf(paramStrings[pH_correction_id], "%s", "pH_correction_");
