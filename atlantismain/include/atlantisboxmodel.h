@@ -628,6 +628,7 @@ typedef enum {
 #define no_move 4
 #define switch_ddepend 5
 #define homerange_move 6
+#define only_ddepend 7
 
 /* Invertebrate spawning and aging ids */
 #define updatespawn_id 0
