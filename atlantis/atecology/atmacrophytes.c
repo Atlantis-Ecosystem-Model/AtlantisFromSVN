@@ -186,7 +186,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		if(bm->track_atomic_ratio == TRUE){
 
 			/* Calculate P uptake */
-			uptakeP = Calculate_Phosphorus_Uptake(bm, sp_id, sp_grow, PRatio);
+			uptakeP = Calculate_Phosphorus_Uptake(bm, sp_id, sp_grow, PRatio, P, this_biom);
 			/*
 			if(bm->current_box == 5 && bm->current_layer == 5){
 				fprintf(bm->logFile, "\n\nCalculate_Phosphorus_Uptake - %s - FunctGroupArray[guild].addRatioFluxes[0][p_id] = %e\n",

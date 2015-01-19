@@ -396,7 +396,6 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						bm->calcTrackedMort[sp][cohort][k][ongoingF_id] = 0.0;
 						if(cohort > 0)// Recruits done in reproduction step
 							bm->calcTrackedMort[sp][cohort][k][start_id] = (FunctGroupArray[sp].agingVERT[cohort][k][DEN_id] + bm->agingMIG[sp][cohort]);
-						//fprintf(llogfp, "bm->agingVERT[%d][%d][%d][DEN_id] = %e\n", sp, cohort, k, bm->agingVERT[sp][cohort][k][DEN_id]);
 					}
 				}
 

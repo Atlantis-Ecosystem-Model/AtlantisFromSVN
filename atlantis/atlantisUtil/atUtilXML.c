@@ -209,9 +209,9 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_Ktrans_SG", Ktrans_id, "^Ktrans_", no_checking, 1.0, SP_SG },
 
 		/* primary producer phosphorus values */
-		{ "FLAG_P_UPTAKE", P_max_uptake_id, "^P_uptake_.*", no_checking, 1.0, SP_PP },	//max phosphorus uptake rate per day
+		{ "FLAG_P_UPTAKE", P_max_uptake_id, "^P_uptake_.*", no_checking, 86400.0, SP_PP },	//max phosphorus uptake rate per day
+		{ "FLAG_P_STORAGE_UPTAKE", P_max_storage_uptake_id, "^P_max_storage_uptake_.*", no_checking, 86400.0, SP_PP },	//max phosphorus uptake rate per day
 		{ "FLAG_P_SCALE_UPTAKE", P_uptake_scale_id, "^P_scale_uptake_.*", no_checking, 1.0, SP_PP },	//affinity coefficient for phosphorus uptake mechanism
-		{ "FLAG_P_CONCP", P_concp_id, "^P_concp_.*", no_checking, 1.0, SP_PP },	//internal concentration factor
 		{ "FLAG_P_MIN", P_min_internal_id, "^P_min_internal_.*", no_checking, 1.0, SP_PP },	// min internal phosphorus concentrations
 		{ "FLAG_P_MAX", P_max_internal_id, "^P_max_internal_.*", no_checking, 1.0, SP_PP },	// max internal phosphorus concentrations
 
@@ -220,8 +220,6 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_C_SCALE_UPTAKE", C_uptake_scale_id, "^C_scale_uptake_.*", no_checking, 1.0, SP_PP },	//affinity coefficient for carbon uptake mechanism
 		{ "FLAG_C_CONCP", C_concp_id, "^C_concp_.*", no_checking, 1.0, SP_PP },	//internal concentration factor
 
-
-		{ "FLAG_PSA_MIN", Psa_min_id, "^PSA_min_.*", no_checking, 1.0, SP_PP },	//Min quota of phosphorus in phytoplankton cells in moles/mg dry weight
 		{ "FLAG_C_MIN", C_min_id, "^C_min_.*", no_checking, 1.0, SP_PP },	//Min quota of phosphorus in phytoplankton cells in moles/mg dry weight
 		{ "FLAG_PYHTO_RESP_RATE", phyto_resp_rate_id, "^Phyto_Resp_Rate_.*", no_checking, 86400.0, SP_PP },	//Phytoplankton respiration rate
 		{ "FLAG_P_HALF_SAT", KP_id, "^KP_", no_checking, 1.0, SP_PP },

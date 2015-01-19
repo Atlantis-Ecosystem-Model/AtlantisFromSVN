@@ -784,9 +784,9 @@ static void Read_Additional_Tracer_Values(MSEBoxModel *bm, char *fileName, xmlNo
 
 	/* If we are tracking P then read in P primary producer values */
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, P_max_uptake_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, P_max_storage_uptake_id);
+
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, P_uptake_scale_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, P_concp_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Psa_min_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, phyto_resp_rate_id);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, P_min_internal_id);

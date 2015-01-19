@@ -1980,8 +1980,9 @@ void createAdditionalTracersXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDo
 
 	/* If we are tracking P then read in P primary producer values */
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_max_uptake_id, "Maximum phosphorus uptake rate per day.", "day-1", XML_TYPE_FLOAT, "0.5");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_max_storage_uptake_id, "Maximum phosphorus internal storage uptake rate per day.", "day-1", XML_TYPE_FLOAT, "0.5");
+
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_uptake_scale_id, "Affinity coefficient for phosphorus uptake mechanism", "", XML_TYPE_FLOAT, "0.518?");
-	Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_concp_id, "Internal concentration factor", "", XML_TYPE_FLOAT, "0.250e6");
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_min_internal_id, "Min internal phosphorus concentrations", "", XML_TYPE_FLOAT, "0.5");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_max_internal_id, "Max internal phosphorus concentrations", "", XML_TYPE_FLOAT, "0.5");
@@ -1991,7 +1992,6 @@ void createAdditionalTracersXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDo
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, C_uptake_scale_id, "Affinity coefficient for carbon uptake mechanism", "", XML_TYPE_FLOAT, "0.518?");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, C_concp_id, "Internal concentration factor", "", XML_TYPE_FLOAT, "0.250e6");
 
-	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Psa_min_id, "Min quota of phosphorus in phytoplankton cells in moles/mg dry weight", "", XML_TYPE_FLOAT, "1.2287");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, C_min_id, "Min quota of Carbon in phytoplankton cells in moles/mg dry weight", "", XML_TYPE_FLOAT, "1.2287");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, phyto_resp_rate_id, "Phytoplankton respiration rate", "", XML_TYPE_FLOAT, "0.05");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, KP_id, "Half-sat const for group growth on Phosphorus", "", XML_TYPE_FLOAT, "");

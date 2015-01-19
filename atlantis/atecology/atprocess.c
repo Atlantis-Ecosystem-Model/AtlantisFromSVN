@@ -155,28 +155,30 @@ double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_di
 		double amt_fe, double amt_p, double PRatio, double P0, double P1, double KN_sp, double KS_sp, double KF_sp, double KP_sp) {
 	double hN =0, xx;
 	double PValue;
+	double x,  Pmiddle;
 
 	/* Do the Phosphorus calculation once */
 	if(bm->track_atomic_ratio == TRUE){
-		if(PRatio < P0)
-			PValue = 0;
-		else if(PRatio > P1)
-			PValue = 0;
-		else
-			PValue = ((P1 - PRatio)/(P1 - P0)) * (amt_p/(KP_sp + amt_p));
+		Pmiddle = P0 + (P1 - P0)/2.0;
+		x = (PRatio - P0) / (Pmiddle - P0);
+
+		PValue = x * (amt_p/(KP_sp + amt_p));
+
+		PValue = (min(1.0, max(PValue, 0)));
+
 
 		if(PRatio == 0){
-			printf("nut_case = %d, micro_case = %d, amt_din = %.20e, amt_si = %.20e, amt_fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e,KP_sp= %e, PValue= %e\n",
-						nut_case, micro_case, amt_din, amt_si, amt_fe, KN_sp, KS_sp, KF_sp, KP_sp, PValue);
+			printf("nut_case = %d, micro_case = %d, amt_din = %.20e, amt_si = %.20e, amt_fe = %.20e, amt_p = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e,KP_sp= %e, PValue= %e\n",
+						nut_case, micro_case, amt_din, amt_si, amt_fe, amt_p, KN_sp, KS_sp, KF_sp, KP_sp, PValue);
 
-			printf("P1 = %e, P0 = %e, PRatio = %e\n", P1, P0, PRatio);
+
 			abort();
 		}
 	}
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-		fprintf(bm->logFile, "nut_case = %d, micro_case = %d, amt_din = %.20e, amt_si = %.20e, amt_fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e,KP_sp= %e, PValue= %e\n",
-			nut_case, micro_case, amt_din, amt_si, amt_fe, KN_sp, KS_sp, KF_sp, KP_sp, PValue);
+		fprintf(bm->logFile, "nut_case = %d, micro_case = %d, amt_din = %.20e, amt_si = %.20e, amt_fe = %.20e, amt_p = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e,KP_sp= %e, PValue= %e\n",
+			nut_case, micro_case, amt_din, amt_si, amt_fe, amt_p, KN_sp, KS_sp, KF_sp, KP_sp, PValue);
 	}
 	if (!micro_case) {
 		/* Si and N limitation only */
@@ -1194,7 +1196,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	if(bm->track_atomic_ratio == TRUE && sp_biom > bm->min_pool){
 
 		/* Calculate P uptake */
-		uptakeP = Calculate_Phosphorus_Uptake(bm, sp_id, sp_grow, PRatio);
+		uptakeP = Calculate_Phosphorus_Uptake(bm, sp_id, sp_grow, PRatio, P, sp_biom);
 
 
 		/* Now do carbon */
@@ -1215,7 +1217,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	*spUptakeP = uptakeP * scale_uptake;
 	*spUptakeC = uptakeC * scale_uptake;
 
-	if(bm->track_atomic_ratio == TRUE){
+	if(bm->track_atomic_ratio == TRUE && sp_biom > bm->min_pool){
 		PP_uptake(bm, sp_id, FunctGroupArray[sp_id].uptakeNH[0] + *spUptakeNO, *spUptakeP , *spUptakeC);
 	}
 

@@ -911,14 +911,13 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	            case KsubEpi_id:
 	            case Ktrans_id:
 	            case P_max_uptake_id:
-	            case P_uptake_scale_id:
-	            case P_concp_id:
+	            case P_max_storage_uptake_id:
+            	case P_uptake_scale_id:
 	            case P_min_internal_id:
 	            case P_max_internal_id:
 	            case C_max_uptake_id:
 				case C_uptake_scale_id:
 				case C_concp_id:
-	            case Psa_min_id:
 	            case C_min_id:
 	            case phyto_resp_rate_id:
 	            case KP_id:

@@ -8,7 +8,7 @@
 #ifndef ATADDITIONALTRACER_H_
 #define ATADDITIONALTRACER_H_
 
-double Calculate_Phosphorus_Uptake(MSEBoxModel *bm, int guild, double grow, double PRatio);
+double Calculate_Phosphorus_Uptake(MSEBoxModel *bm, int guild, double grow, double PRatio, double P, double Biomass);
 double Calculate_Carbon_Uptake(MSEBoxModel *bm, int guild, double grow, double CRatio);
 int Calculate_Phosphorus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType);
 int Calculate_Carbon(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType);

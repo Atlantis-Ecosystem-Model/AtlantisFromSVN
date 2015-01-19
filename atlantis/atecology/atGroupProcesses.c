@@ -1321,7 +1321,7 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			Loose_Element(bm, boxLayerInfo, habitatType, RefDetIndex, 0, FunctGroupArray[guild].uptakeDR,  wc_id, isGlobal);
 
 			/* Now keep track of ratios in PB broken down. */
-			Calculate_Element_Release(bm, boxLayerInfo, guild, (FunctGroupArray[guild].prodnDON + FunctGroupArray[guild].releaseNH[cohort]), habitatType, wc_id);
+			Calculate_Element_Release(bm, boxLayerInfo, guild, (FunctGroupArray[guild].mortality[cohort]), habitatType, wc_id);
 		}
 
 
@@ -1437,7 +1437,7 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 			Gain_Element(bm, boxLayerInfo, habitatType, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort],  wc_id, isGlobal);
 
 			/* Now keep track of ratios in BB mortality*/
-			Calculate_Element_Release(bm, boxLayerInfo, guild, (FunctGroupArray[guild].prodnDON + FunctGroupArray[guild].releaseNH[cohort]), habitatType, sed_id);
+			Calculate_Element_Release(bm, boxLayerInfo, guild, (FunctGroupArray[guild].mortality[cohort]), habitatType, sed_id);
 		}
 
 		/* Diagnostic information storage */

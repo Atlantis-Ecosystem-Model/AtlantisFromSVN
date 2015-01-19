@@ -2381,7 +2381,7 @@ static void Write_AgeBiomass(FILE *fid, MSEBoxModel *bm) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
 			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
-				fprintf(fid, " %e", bm->totagepop[sp][cohort]);
+				fprintf(fid, " %e", bm->totagepop[sp][cohort] * bm->X_CN * mg_2_tonne);
 
 			}
 		}

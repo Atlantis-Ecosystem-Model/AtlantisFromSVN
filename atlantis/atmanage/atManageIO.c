@@ -153,6 +153,12 @@ FILE * initAnnBrokenStickFile(MSEBoxModel *bm)
 
     fprintf(fid,"CurrentBiomass ");
 
+    fprintf(fid,"BrefA ");
+
+    fprintf(fid,"BrefB ");
+
+    fprintf(fid,"Blim ");
+
     fprintf(fid,"BrokenStickScaler ");
 
 	fprintf(fid,"\n");
@@ -162,10 +168,10 @@ FILE * initAnnBrokenStickFile(MSEBoxModel *bm)
 /**
  * \brief Write out info to the broken stick output file.
  */
-void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double FCurr, double FTARG, double Bcurr, double scaler)
+void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double FCurr, double FTARG, double Bcurr, double BrefA, double BrefB, double Blim, double scaler)
 {
 	if(annBrokenfp == NULL){
 		annBrokenfp = initAnnBrokenStickFile(bm);
 	}
-	fprintf(annBrokenfp, "%e %s %s %e %e %e %e\n", bm->dayt, FunctGroupArray[species].groupCode,  FisheryArray[nf].fisheryCode, FCurr, FTARG, Bcurr, scaler);
+	fprintf(annBrokenfp, "%e %s %s %e %e %e %e %e %e %e\n", bm->dayt, FunctGroupArray[species].groupCode,  FisheryArray[nf].fisheryCode, FCurr, FTARG, Bcurr, BrefA, BrefB, Blim, scaler);
 }
