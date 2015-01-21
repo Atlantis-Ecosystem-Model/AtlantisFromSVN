@@ -179,8 +179,8 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 		if(pHsensitive_sp) {
 			FunctGroupArray[sp].pHcorr = Get_pHcorr(bm, sp, current_PH);
 			/* Print out the start pHCorr to help tuning */
-			if(bm->dayt < 1)
-				fprintf(bm->logFile, "current PH = %e, FunctGroupArray[%s].pHcorr = %e\n", current_PH, FunctGroupArray[sp].groupCode, FunctGroupArray[sp].pHcorr);
+			if(FunctGroupArray[sp].pHcorr < 1e-08)
+				warn("Box %d, layer %d, current PH = %e, FunctGroupArray[%s].pHcorr = %e\n", pBox->n, clayer, current_PH, FunctGroupArray[sp].groupCode, FunctGroupArray[sp].pHcorr);
 			pHscalar = FunctGroupArray[sp].pHcorr;
 		} else {
 			pHscalar = 1.0;
@@ -230,8 +230,8 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 			FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr * (1.0 / pHscalar);
 
 			/* Test values */
-			FunctGroupArray[sp].cohortSpeciesParams[adult_id][mE_id] = 0; //1e-05;
-			FunctGroupArray[sp].cohortSpeciesParams[juv_id][mE_id] = 0; //1e-05;
+			FunctGroupArray[sp].cohortSpeciesParams[adult_id][mE_id] = 0;
+			FunctGroupArray[sp].cohortSpeciesParams[juv_id][mE_id] = 0;
 			break;
 		case BIOMASS: /* Intentional follow though */
 		case AGE_STRUCTURED_BIOMASS:
@@ -240,7 +240,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 				FunctGroupArray[sp].cohortSpeciesParams[cohort][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[cohort][mQ_T15_id] * FunctGroupArray[sp].Tcorr * (1.0 / pHscalar);
 
 				/* Test values */
-				FunctGroupArray[sp].cohortSpeciesParams[cohort][mE_id] = 0; //1e-05;
+				FunctGroupArray[sp].cohortSpeciesParams[cohort][mE_id] = 0;
 			}
 			break;
 		}
