@@ -704,7 +704,7 @@ void pHBM(MSEBoxModel *bm, double ***newwc) {
 				if (!_finite(newwc[b][k][bm->pHid])) {
 					quit("PH in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, newwc[b][k][bm->pHid]);
 				}
-				fprintf(bm->logFile, "%s in box %d:%d is set to %e\n", bm->pHinput.variableName, b, k, newwc[b][k][bm->pHinput.tracerID]);
+				//fprintf(bm->logFile, "%s in box %d:%d is set to %e\n", bm->pHinput.variableName, b, k, newwc[b][k][bm->pHinput.tracerID]);
 
 			}
 		}
