@@ -636,6 +636,18 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
+	for (b = 0; b < pHchange_max_num; b++) {
+		for (k = 0; k < bm->wcnz; k++) {
+			checkspot = b * bm->wcnz + k;
+			Vchange[b][k][pHscale_id] = vertpHchange_multi[checkspot];
+		}
+	}
+	for (b = pHchange_max_num; b < Vchange_max_num; b++) {
+		for (k = 0; k < bm->wcnz; k++) {
+			Vchange[b][k][pHscale_id] = 1.0;
+		}
+	}
+
 	/* Set up the diet matrix */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 		if (FunctGroupArray[pred].isVertebrate == FALSE) {

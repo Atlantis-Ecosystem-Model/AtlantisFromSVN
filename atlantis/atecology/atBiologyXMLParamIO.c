@@ -571,8 +571,10 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flag_rel_cover = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_rel_cover");
 	bm->flag_report_water_detritus = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_report_water_detritus");
 
-	printf("flag_fine_ontogenetic_diets: %d loaded\n", bm->flag_fine_ontogenetic_diets);
+	if(bm->use_pHfiles){
+		bm->flagpHchange = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagpHchange");
 
+	}
 	/* Check that the flag_macro-model value is ok*/
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].groupType == SEAGRASS && FunctGroupArray[sp].numCohorts > 1){
@@ -764,7 +766,57 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 	}else{
 		Schange_max_num = 0;
 	}
+
+	/* PH effects */
+	if(bm->use_pHfiles){
+		attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "pH_Effects");
+		if (attributeGroup == NULL)
+			quit("PH_Effects attribute group not found in input file %s.\n", fileName);
+
+		if(bm->flagpHchange){
+			pHchange_max_num = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "PHchange_max_num");
+
+			if(pHchange_max_num > 0)
+				pHchange = (double **) alloc2d(3, pHchange_max_num);
+			Read_Change_DataXML(bm, fileName, attributeGroup, "PHchange", pHchange, pHchange_max_num, no_checking);
+
+			counter = pHchange_max_num * bm->wcnz;
+
+			if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "PH_Effects", attributeGroup, no_checking, "vertPHchange_mult",
+						&vertpHchange_multi, pHchange_max_num * bm->wcnz) == FALSE) {
+				quit("Error: Unable to find parameter 'PhysicalChemical/PH_Effects/vertPHchange_mult' in input file %s\n", fileName);
+			}
+			nset = counter / bm->wcnz;
+			base = floor(nset);
+			diff = fabs(base - nset);
+			if (diff > 0) {
+				quit("Incomplete set of entries for vertPHchange_mult (says there are %e entries instead of %d = %d * %d (PHchange_num * wcnz)\n", nset, Vchange_max_num
+						* bm->wcnz, Vchange_max_num, bm->wcnz);
+			}
+
+		}else{
+			pHchange_max_num = 0;
+		}
+
+
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagpHsensitive_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagnutvaleffect_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagpredavaileffect_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagcontract_tol_id);
+
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, KN_pH_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pH_constA_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pH_constB_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, optimal_pH_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pH_correction_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, contract_tol_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHsensitive_model_id);
+
+
+
+	}
 	Vchange_max_num = max(Tchange_max_num, Schange_max_num);
+	Vchange_max_num = max(Vchange_max_num, pHchange_max_num);
 }
 
 

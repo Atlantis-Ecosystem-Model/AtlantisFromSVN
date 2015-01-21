@@ -186,6 +186,19 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_Q10_CORRECTION", q10_correction_id, "^q10_correction_", no_checking, 1.0, SP_Q10 },
 		{ "FLAG_TEMP_COEFFTA", temp_coefftA_id, "^temp_coefftA_", integer_check, 1.0, SP_Q10 },
 
+		/* PH related values */
+		{ "FLAG_PH_SENSITIVE", flagpHsensitive_id, "^flagpHsensitive", binary_check, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_SENSITIVEMODEL", pHsensitive_model_id, "^pHsensitive_model_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_CONSTA", pH_constA_id, "^pH_constA_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_CONSTB", pH_constB_id, "^pH_constB_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_KN", KN_pH_id, "KN_pH_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_OPTIMAL", optimal_pH_id, "^optimal_pH_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_CORRECTION", pH_correction_id, "^pH_correction_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_CONTRACT_TOL", contract_tol_id, "^contract_tol_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_FLAGCONTRACT_TOL", flagcontract_tol_id, "^flagcontract_tol_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_NUTVAL", flagnutvaleffect_id, "^flagnutvaleffect", binary_check, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_TROPHSENSITIVE", flagpredavaileffect_id, "^flagpredavaileffect", binary_check, 1.0, SP_NOT_DET },
+
 
 		/* Primary producer values */
 		{ "FLAG_KTUR", KTUR_id, "^KTUR_", no_checking, 1.0, SP_BIOTURB },

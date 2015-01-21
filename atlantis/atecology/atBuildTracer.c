@@ -148,6 +148,9 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 	/* work out the number of tracers that should be found */
 	size = bm->K_num_physiochem + 2 + 1;
+	if(bm->use_pHfiles){
+		size++;
+	}
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		// add the totNTracers
@@ -189,6 +192,9 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 	Add_Tracer(&trnamelist, index++, "water", &Water_i, 0, 0, 0);
 	Add_Tracer(&trnamelist, index++, "salt", &Salinity_i, 0, 0, 0);
 
+	if(bm->use_pHfiles){
+		Add_Tracer(&trnamelist, index++, "pH", &pH_i, 0, 0, 0);
+	}
 	/* Light adaptation tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		if (FunctGroupArray[fgIndex].groupType == SM_PHY || FunctGroupArray[fgIndex].groupType == LG_PHY

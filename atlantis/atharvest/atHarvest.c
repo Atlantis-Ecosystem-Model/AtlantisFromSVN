@@ -611,7 +611,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 
 		if (!flagrecfish) {
 			CatchSum[guildcase][tscocatch_id] += fishing * bm->cell_vol * bm->dt;
-			CatchSum[guildcase][tscodiscard_id] += discards * bm->cell_vol * bm->dt;
+			CatchSum[guildcase][tscodiscard_id] += (discards * bm->cell_vol * bm->dt);
 		}
 
 		/**

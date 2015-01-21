@@ -326,8 +326,21 @@ double Light_Lim(MSEBoxModel *bm, int light_case, double amt_irr, double KI_sp, 
  */
 static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuildID, int cohort, int preyGuildID, double **spPREYinfo, long double *plant_prey,
 		long double *living_prey, long double *living_prey_sq, long double *refdet, long double *labdet) {
-	int h, habitat;
+	int h, habitat, pHsensitive_sp, nut_val_sensitive_sp;
 	long double prey_eat, prey_active, prey_avail;
+	double pHscalar = 1.0;
+
+	/* pH effects on behaviour and exposure to predation - assume making
+	 * it more available but that pHCorr < 1.0 as growth etc is falling
+	 */
+	if(bm->use_pHfiles){
+		pHsensitive_sp = (int) (FunctGroupArray[preyGuildID].speciesParams[flagpredavaileffect_id]);
+		if(pHsensitive_sp){
+			pHscalar = (1.0 / FunctGroupArray[preyGuildID].pHcorr);
+		} else {
+			pHscalar = 1.0;
+		}
+	}
 
 	/* Piggy back on the habitat loops for the seagrass cohorts */
 	for (h = wc_id; h <  bm->num_active_habitats; h++) {
@@ -370,7 +383,7 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 		}
 
 		/* determine biomass available */
-		prey_eat = spPREYinfo[preyGuildID][habitat] * prey_avail * prey_active;
+		prey_eat = spPREYinfo[preyGuildID][habitat] * prey_avail * prey_active * pHscalar;
 		EATINGinfo[preyGuildID][habitat] = prey_eat;
 
 		/**
@@ -391,7 +404,19 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 		case PHYTOBEN:
 		case SEAGRASS:
 		case MICROPHTYBENTHOS:
-			*plant_prey += EATINGinfo[preyGuildID][habitat];
+
+
+			if(bm->use_pHfiles){
+				nut_val_sensitive_sp = (int) (FunctGroupArray[preyGuildID].speciesParams[flagnutvaleffect_id]);
+				if ( nut_val_sensitive_sp ) {
+					pHscalar = FunctGroupArray[preyGuildID].pHcorr;
+				} else {
+					pHscalar = 1.0;
+				}
+			}else{
+				pHscalar = 1.0;
+			}
+			*plant_prey += EATINGinfo[preyGuildID][habitat] * pHscalar;
 			break;
 		case LAB_DET:
 			*labdet += EATINGinfo[preyGuildID][habitat];

@@ -79,9 +79,6 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 
 	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Light", &Light_i, 0, 0, 0, NULL, NULL);
 	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Temp", &Temp_i, 0, 0, 0, NULL, NULL);
-	if (bm->use_pHfiles) {
-		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "pH", &pH_i, 0, 0, 0, NULL, NULL);
-	}
 	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Denitrifiction", &Denitrification_i, 1, 0, 0, NULL, NULL);
 	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Nitrification", &Nitrification_i, 1, 0, 0, NULL, NULL);
 	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Chl_a", &Chl_a_i, 1, 0, 0, NULL, NULL);

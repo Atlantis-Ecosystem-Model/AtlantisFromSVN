@@ -626,7 +626,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	int ij, k, n, qrt, sp, flagmother, diff, relk, flagsp, /*spjmin, spjmax, spamin =
 	 0, spamax,*/age_mat, sp_ddepend_move, day_part, localised_recruit, sn, rn, den, pid, mig_done, spmigrate, bearlive, stage,
 			flagimposecatch, stock_id = -1, spupdatemig, i, do_debug, recalc_needed, decdis, do_debug2, sp_feed_while_spawn, sp_spawn_now,
-			flagchannel, desired_chrt, nf;
+			flagchannel, desired_chrt, nf, flagcontract_sp;
 	double ldayt = bm->t / 86400.0;
 	double migtemp = 86400.0 / dt;
 	int maxij = bm->K_num_stocks_per_sp;
@@ -634,7 +634,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	double clear, E1_sp, spSpeed, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, totad, midpoint,
 			FSMG_grow, migtime, oldden, totdenom, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
 			avgsn, avgrn, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect,
-			o2_effect;
+			o2_effect, contract_sp, pH_scale;
 	int enviro_depend = 0;
 	int **counted;
 	int rij, rangeid;
@@ -1082,6 +1082,21 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			spupdatemig = 0;
 
 			spmigrate = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
+
+
+			/* Make parameter adjustments due to acidification */
+			if(bm->use_pHfiles){
+				flagcontract_sp = FunctGroupArray[sp].speciesParams[flagcontract_tol_id];
+				pH_scale = (FunctGroupArray[sp].pHcorr - 1.0);
+				if( flagcontract_sp  && (pH_scale > 0.0)) {
+					contract_sp = FunctGroupArray[sp].speciesParams[contract_tol_id];
+					min_temp_sp += contract_sp * pH_scale;
+					max_temp_sp -= contract_sp * pH_scale;
+					min_spawntemp_sp += contract_sp * pH_scale;
+					max_spawntemp_sp -= contract_sp * pH_scale;
+				}
+			}
+
 
 			/* For forage and density dependent movement determine ideal forage locations */
 			if (sp_ddepend_move > perscribed_move) {
@@ -2082,9 +2097,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int fgIndex;
-	int ij, k, day_part, pid, sp, flagsp, migij, sp_ddepend_move, sp_geo_move, spmigrate, cohort, do_debug;
+	int ij, k, day_part, pid, sp, flagsp, migij, sp_ddepend_move, sp_geo_move, spmigrate, cohort, do_debug, flagcontract_sp;
 	double amt, current_enviro, min_temp_sp, max_temp_sp, migperiod, FSM_sp, FSMG_sp, migtime,
-			migbiom, migbiom_basic, FSMG_grow, origamt, totamt, min_O2_sp, min_salt_sp, max_salt_sp;
+			migbiom, migbiom_basic, FSMG_grow, origamt, totamt, min_O2_sp, min_salt_sp, max_salt_sp, pH_scale, contract_sp;
 	//double min_spawnsalt_sp, max_spawnsalt_sp, min_spawntemp_sp, max_spawntemp_sp; - TODO: Shouldn't these be used?
 	double migtime2;
 	int qrt = bm->QofY;
@@ -2169,6 +2184,18 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
 				if (flagsp) {
 					totamt = 0;
+
+					/* Make parameter adjustments due to acidification */
+					if(bm->use_pHfiles){
+						flagcontract_sp = FunctGroupArray[sp].speciesParams[flagcontract_tol_id];
+						pH_scale = (FunctGroupArray[sp].pHcorr - 1.0);
+						if( flagcontract_sp  && (pH_scale > 0.0)) {
+							contract_sp = FunctGroupArray[sp].speciesParams[contract_tol_id];
+							min_temp_sp += contract_sp * pH_scale;
+							max_temp_sp -= contract_sp * pH_scale;
+						}
+					}
+
 					/* Starting biomass check */
 					for (ij = 0; ij < bm->nbox; ij++) {
 						if (bm->boxes[ij].type != BOUNDARY) {

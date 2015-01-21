@@ -1786,6 +1786,10 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_rel_cover", "Flag indicates whether using relative habitats (sum to 1) or cumulative (sum > 1, not as sensitive if lots of habitats).", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_report_water_detritus", "Flag indicates whether to report on detritus in water column as well as sediment.", "", XML_TYPE_BOOLEAN,"0");
 
+	if(bm->use_pHfiles){
+		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagpHchange", "Flag to indicate that the mean pH can change", "", XML_TYPE_BOOLEAN,"0");
+
+	}
 }
 
 void speciesXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -1945,22 +1949,35 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDoc
 	if(bm->use_pHfiles){
 		childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "pH_Effects", "pH effects", "", "");
 
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagpHsensitive_id, "Whether sensitive to pH", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagnutvaleffect_id, "Whether the species nutritional value is sensitive to salinity or pH (mainly an issue for phytoplankton)", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pH_constA_id, "Coefficient A of the pH effects function", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pH_constB_id, "Coefficient B of the pH effects function", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, KN_pH_id, "Inflection point in moond form of pH effects function", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, optimal_pH_id, "Optimal pH level for the group", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pH_correction_id, "pH correction factor in nonlinear effects function", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, contract_tol_id, "Amount that pH change contracts salinity or temperature tolerance", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagcontract_tol_id, "Whether the species growth or non predation mortality is sensitive to pH", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagpredavaileffect_id, "Whether the species availability to predators is sensitive to pH", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pHsensitive_model_id, "Which pH effects model to use", "", XML_TYPE_INTEGER, "0");
 		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, q10_optimal_temp_id, "Optimal temperature if use method 1.", "", XML_TYPE_FLOAT, "");
 		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, q10_correction_id, "Correction factor if using q10 method 1", "", XML_TYPE_FLOAT, "");
 		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, temp_coefftA_id, "Coefficient for nonlinear temperature scalar curve if using q10 method 1", "", XML_TYPE_FLOAT, "");
 
-		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, optimal_pH_id, "Optimal pH if using pH sensitivity", "", XML_TYPE_FLOAT, "");
-		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pH_correction_id, "Correction factor if using pH sensitivity", "", XML_TYPE_FLOAT, "");
+		attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupAttribute, "flagpHchange");
+		changeActive = Util_XML_Get_Node_Value_Int(fileName, ATLANTIS_ATTRIBUTE, attributeNode);
 
-		Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "PHchange_max_num", "Number of changes in average base pH", "", XML_TYPE_INTEGER, "1");
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "PHchange_start",
-				"Day changes in base pH begins (must have same number of entries as given by PHchange_max_num)", "", XML_TYPE_FLOATARRAY);
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "PHchange_period",
-				"Period of time changes in base pH take (must have same number of entries as given by PHchange_max_num)", "", XML_TYPE_FLOATARRAY);
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "PHchange_mult",
-				"Scale of change in base pH (must have same number of entries as given by PHchange_max_num)", "", XML_TYPE_FLOATARRAY);
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "vertPHchange_mult",
-				"Differential scaling with depth (must be as many entries as number of water column layers * number of changes)", "", XML_TYPE_FLOATARRAY);
+		if(changeActive){
+			Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "PHchange_max_num", "Number of changes in average base pH", "", XML_TYPE_INTEGER, "1");
+			Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "PHchange_start",
+					"Day changes in base pH begins (must have same number of entries as given by PHchange_max_num)", "", XML_TYPE_FLOATARRAY);
+			Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "PHchange_period",
+					"Period of time changes in base pH take (must have same number of entries as given by PHchange_max_num)", "", XML_TYPE_FLOATARRAY);
+			Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "PHchange_mult",
+					"Scale of change in base pH (must have same number of entries as given by PHchange_max_num)", "", XML_TYPE_FLOATARRAY);
+			Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "vertPHchange_mult",
+					"Differential scaling with depth (must be as many entries as number of water column layers * number of changes)", "", XML_TYPE_FLOATARRAY);
+		}
 	}
 }
 

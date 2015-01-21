@@ -141,29 +141,35 @@ void tempsalt_init(MSEBoxModel *bm) {
 		bm->saltinput.min_value = -10;
 		bm->saltinput.max_value = 50;
 	}
+	/* Change to not quit if this value is not read in - ensures backward compatibility */
+	set_keyprm_errfn(warn);
+	readkeyprm_i(fp, "use_phFiles", &bm->use_pHfiles);
+	set_keyprm_errfn(quit);
 
-//	readkeyprm_i(fp, "use_phFiles", &bm->use_pHfiles);
-//	if (bm->use_pHfiles) {
-//		if (bm->pHid == -1)
-//			quit("tempsalt_init: no pHid set\n");
-//
-//		/* Read the number of files */
-//		readkeyprm_i(fp, "npHfiles", &bm->pHinput.nFiles);
-//		if (bm->pHinput.nFiles < 1)
-//			quit("tempsalt_init: Must be at least 1 pH input file (%d in %s)\n", bm->pHinput.nFiles, bm->forceIfname);
-//
-//		/* Allocate memory for file names if necessary */
-//		bm->pHinput.fname = c_alloc2d(BMSLEN, bm->pHinput.nFiles);
-//		bm->pHinput.variableName = c_alloc1d(BMSLEN);
-//		sprintf(bm->pHinput.variableName, "pH");
-//
-//		/* Read the list of files */
-//		for (i = 0; i < bm->pHinput.nFiles; i++) {
-//			char key[BMSLEN];
-//			sprintf(key, "pH%d.name", i);
-//			readkeyprm_s(fp, key, bm->pHinput.fname[i]);
-//		}
-//	}
+	if (bm->use_pHfiles) {
+		if (bm->pHid == -1)
+			quit("tempsalt_init: no pHid set\n");
+
+		/* Read the number of files */
+		readkeyprm_i(fp, "npHfiles", &bm->pHinput.nFiles);
+		if (bm->pHinput.nFiles < 1)
+			quit("tempsalt_init: Must be at least 1 pH input file (%d in %s)\n", bm->pHinput.nFiles, bm->forceIfname);
+
+		/* Allocate memory for file names if necessary */
+		bm->pHinput.fname = c_alloc2d(BMSLEN, bm->pHinput.nFiles);
+		bm->pHinput.variableName = c_alloc1d(BMSLEN);
+		sprintf(bm->pHinput.variableName, "pH");
+		bm->pHinput.tracerID = bm->pHid;
+		bm->pHinput.min_value = 0;
+		bm->pHinput.max_value = 14;
+
+		/* Read the list of files */
+		for (i = 0; i < bm->pHinput.nFiles; i++) {
+			char key[BMSLEN];
+			sprintf(key, "pH%d.name", i);
+			readkeyprm_s(fp, key, bm->pHinput.fname[i]);
+		}
+	}
 
 	init_forceTracers(bm, fp);
 
@@ -182,6 +188,9 @@ void tempsalt_init(MSEBoxModel *bm) {
 	if (bm->use_saltfiles) {
 		open_phyprop(bm, &(bm->saltinput));
 	}
+	if (bm->use_pHfiles) {
+		open_phyprop(bm, &(bm->pHinput));
+	}
 
 	/* Read first set of data */
 	if (bm->use_tempfiles) {
@@ -189,6 +198,9 @@ void tempsalt_init(MSEBoxModel *bm) {
 	}
 	if (bm->use_saltfiles) {
 		get_property(bm, &(bm->saltinput));
+	}
+	if (bm->use_pHfiles) {
+		get_property(bm, &(bm->pHinput));
 	}
 
 	if (bm->use_forceTracers) {
@@ -545,8 +557,6 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		memset(propInput->tracer_units, 0, BMSLEN);
 		ncattget(propInput->fid, propInput->prop_vid, "units", propInput->tracer_units);
 
-
-		printf("propInput->tracer_units = %s\n",propInput->tracer_units);
 		if(strcmp(propInput->tracer_units, bm->tinfo[propInput->tracerID].units) != 0){
 			quit("open_phyprop: Incompatible units in tracer forcing file %s for tracer %s. Units for tracer are '%s' and units in forcing file are '%s'.",
 					propInput->fname[propInput->curFile], propInput->variableName,
@@ -662,6 +672,52 @@ void salinityBM(MSEBoxModel *bm, double ***newwc) {
 	if (bm->saltinput.tleft <= 0)
 		get_property(bm, &(bm->saltinput));
 
+}
+
+/*********************************************************************/
+void pHBM(MSEBoxModel *bm, double ***newwc) {
+	int b = 0;
+	int k = 0;
+	double tleft = bm->dt;
+	double dt;
+
+	if (verbose)
+		fprintf(stderr, "Entering phBM\n");
+
+	/* Loop while more time remains in this transport time step */
+	while (tleft > 0) {
+
+		/* Get more temperature data if necessary */
+		if (bm->pHinput.tleft <= 0)
+			get_property(bm, &(bm->pHinput));
+
+		/* Calculate time step allowed */
+		dt = min(tleft, bm->pHinput.tleft);
+
+		/* Loop over each box to check temperatures */
+		for (b = 0; b < bm->nbox; b++) {
+			Box *bp = &bm->boxes[b];
+			/* Loop through water column */
+			for (k = 0; k < bp->nz; k++) {
+				newwc[b][k][bm->pHid] = bm->pHinput.dataBuffer[b][k];
+
+				if (!_finite(newwc[b][k][bm->pHid])) {
+					quit("PH in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, newwc[b][k][bm->pHid]);
+				}
+				fprintf(bm->logFile, "%s in box %d:%d is set to %e\n", bm->pHinput.variableName, b, k, newwc[b][k][bm->pHinput.tracerID]);
+
+			}
+		}
+
+		bm->pHinput.tleft -= dt;
+		tleft -= dt;
+	}
+
+	/* Get more temperature data if necessary, so that temperature time
+	 * is updated appropriately
+	 */
+	if (bm->pHinput.tleft <= 0)
+		get_property(bm, &(bm->pHinput));
 }
 
 /*********************************************************************/

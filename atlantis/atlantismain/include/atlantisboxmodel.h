@@ -321,7 +321,7 @@ int _finite(double v);
 #define MAX_GROUPCODE_LENGTH 50 /* The max length of the group code to be read in from the functional group input file */
 #define MAX_FISHERYCODE_LENGTH 50 /* The max length of the group code to be read in from the functional group input file */
 #define MAX_XML_COMMENT_LENGTH 20000
-#define STRLEN 2000
+#define STRLEN 3000
 
 /** This allows for setting at compilation */
 #ifndef SMALL_LOG_FILE_SIZE
@@ -824,6 +824,13 @@ typedef enum {
 
 #define tempscale_id 0
 #define saltscale_id 1
+#define pHscale_id 2
+
+
+#define no_pH_effect_id 0
+#define monod_pH_id 1
+#define nonlin_pH_id 2
+#define lin_pH_id 3
 
 #define light_orig 0
 #define light_bott 1
@@ -1941,7 +1948,17 @@ typedef enum {
 	jack_a_id,
 	optimal_pH_id,
 	pH_correction_id,
+	flagpHsensitive_id,
+	pHsensitive_model_id,
+	flagSaltSensitive_id,
+	flagnutvaleffect_id,
+	flagpredavaileffect_id,
+	salt_correction_id,
 	KN_pH_id,
+	pH_constA_id,
+	pH_constB_id,
+	contract_tol_id,
+	flagcontract_tol_id,
 	/* Ice related parameters */
 	Beta_D_id,
 	PBmax_D_id,
@@ -2914,7 +2931,6 @@ typedef struct {
 	 * Data buffers - these hold data for possibly several time steps
 	 */
 	/*@{*/
-	double *tbuf; /**< Buffer for time values */
 	double ****valuebuf; /**< Buffer for cell exchange data */
 
 	/*@}*/
@@ -2927,6 +2943,7 @@ typedef struct {
 	long bufstart; /**< First time step in buffers */
 	long bufend; /**< Last time step in buffers */
 	long nextrec; /**< Next record to be used */
+	long current_nbuf;
 	/*@}*/
 
 	/**@name
@@ -3532,6 +3549,7 @@ typedef struct {
 	int flagmicro; /**< Flag indicating whether to use micro-nutrient limitation or not */
 	int flagtempchange; /**< Flag indicating whether baseline temperature is changing */
 	int flagsaltchange; /**< Flag indicating whether baseline salinity is changing */
+	int flagpHchange; /**< Flag indicating whether baseline [H is changing */
 	int flagstarve; /**< Flag indicating whether reporting starvation */
 	int flaggape; /**< Flag indicating whether reporting gape limitation */
 	int flagchecksize; /**< Flag indicating whether reporting current size vs

@@ -250,11 +250,22 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[q10_id], "%s", "q10_");
 	sprintf(paramStrings[q10_method_id], "%s", "q10_method_");
 	sprintf(paramStrings[q10_optimal_temp_id], "%s", "q10_optimal_temp_");
+	sprintf(paramStrings[flagtempsensitive_id], "%s", "flagtempsensitive");
+
 	sprintf(paramStrings[q10_correction_id], "%s", "q10_correction_");
 	sprintf(paramStrings[temp_coefftA_id], "%s", "temp_coefftA_");
 
-	sprintf(paramStrings[flagsensitive_id], "%s", "flagsensitive");
-	sprintf(paramStrings[flagtempsensitive_id], "%s", "flagtempsensitive");
+	sprintf(paramStrings[flagpHsensitive_id], "%s", "flagpHsensitive_");
+	sprintf(paramStrings[flagpredavaileffect_id], "%s", "flagpredavaileffect_");
+	sprintf(paramStrings[flagcontract_tol_id], "%s", "flagcontract_tol_");
+	sprintf(paramStrings[contract_tol_id], "%s", "contract_tol_");
+	sprintf(paramStrings[KN_pH_id], "%s", "KN_pH_");
+	sprintf(paramStrings[pH_constA_id], "%s", "pH_constA_");
+	sprintf(paramStrings[pH_constB_id], "%s", "pH_constB_");
+	sprintf(paramStrings[pHsensitive_model_id], "%s", "pHsensitive_model_");
+	sprintf(paramStrings[optimal_pH_id], "%s", "optimal_pH_");
+	sprintf(paramStrings[pH_correction_id], "%s", "pH_correction_");
+	sprintf(paramStrings[flagnutvaleffect_id], "%s", "flagnutvaleffect_");
 
 	sprintf(paramStrings[flagchannel_id], "%s", "flagchannel");
 

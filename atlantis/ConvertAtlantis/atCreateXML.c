@@ -770,6 +770,9 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	regex_t regBuffer;
 	int guild, index;
 	int *guildCheck = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, FALSE);
+#ifdef CHECK_DUPS
+	long filePosition;
+#endif
 
 	/* Get the index of this paramID in the speciesParamStructArray structure - done this way so the
 	 * values in speciesParamStructArray don't have to be in any particular order
@@ -814,6 +817,20 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 			// Get the first token in the line.
 			varStr = strtok(tempBuf, seps);
 
+#ifdef CHECK_DUPS
+
+			/* Store the current file pointer */
+			filePosition = ftell(inputFP);
+			/* Check we don't have any duplicate entries */
+			set_keyprm_errfn(quiet);
+			if(skipToKeyEndNoRewind(inputFP,varStr) > 0){
+				quit("Duplicate key found %s\n", varStr);
+				abort();
+			}
+			fseek(inputFP, filePosition, SEEK_SET);
+
+#endif
+
 			//printf("varStr  = %s\n", varStr);
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
 
@@ -835,6 +852,17 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case q10_optimal_temp_id:
 				case q10_correction_id:
 				case temp_coefftA_id:
+	            case flagpHsensitive_id:
+				case flagnutvaleffect_id:
+				case flagpredavaileffect_id:
+				case pHsensitive_model_id:
+				case pH_constA_id:
+				case pH_constB_id:
+				case KN_pH_id:
+				case optimal_pH_id:
+				case pH_correction_id:
+				case flagcontract_tol_id:
+				case contract_tol_id:
 				case predcase_id:
 				case recover_start_id:
 				case Recruit_Period_id:

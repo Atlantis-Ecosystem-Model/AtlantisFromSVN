@@ -111,7 +111,7 @@ extern double /******boxVERTpopratio,*/ ****readinpopratio,
 		***initVERTinfo, ***prop_mig, ***num_recruits, ***num_recruits_old, ***KMIG, ***BEDchange, ***Vchange, ***pSTOCK, **sumSTOCK, **Tchange, **roc,
 		**spSTOCKprop, *sizeMinMax, **stock_prop, **recSTOCK, **totden, **recruit_vdistrib, **tempdistrib, **totrecruit, **VERTembryo, **VERTembryoOld,
 		**KDENR, **VERTabund_check, **Schange, **tot_yoy, *adults_spawning, *tot_SSB, *recover_help_set, *BED_scale, **PREYinfo, **GRAZEinfo, **EATINGinfo,
-		**FEEDinfo, **step1distrib;
+		**FEEDinfo, **step1distrib, **pHchange;
 
 
 extern int   maxMortChange;
@@ -161,7 +161,7 @@ extern int flagtrecruitdistrib, flagresp, flagkdrop, flagbactstim, flagchangepop
  */
 
 extern double *FDM;
-extern int Tchange_max_num, Schange_max_num, BEDchange_max_num, Vchange_max_num;
+extern int Tchange_max_num, Schange_max_num, BEDchange_max_num, Vchange_max_num, pHchange_max_num;
 
 double Fben_den, FDL_wc, MB_wc, FDL_benth, FDL_fish, FDL_SG_roots, FDL_SG_leaves, FDL_top, p_linePIN, p_netPIN, p_trawlPIN, p_mtrawlPIN, p_lineWHT, p_BBfish, p_BBben, p_PBwc, p_PBben, p_IBice,
 		recover_span, recover_trigger, recover_subseq, lognorm_mu, p_lineWHS, lognorm_sigma, roc_wgt, ref_chl, Kthresh1, Kthresh2, KHTD, KHTI,
@@ -175,7 +175,7 @@ double Fben_den, FDL_wc, MB_wc, FDL_benth, FDL_fish, FDL_SG_roots, FDL_SG_leaves
 
 extern double r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D;
 
-extern double *vertTchange_multi, *vertSchange_multi, *Box_degradedi;
+extern double *vertTchange_multi, *vertSchange_multi, *vertpHchange_multi, *Box_degradedi;
 
 /* Flags and switches */
 extern int flagresp, flagkdrop;
@@ -282,8 +282,8 @@ void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox);
 
 
 /* General ecological subroutine prototypes */
-double Get_pHcorr(MSEBoxModel *bm, int sp, int sensitive_sp, double current_pH);
-double Get_Scorr(MSEBoxModel *bm, int sp, int sensitive_sp, double current_salt);
+double Get_pHcorr(MSEBoxModel *bm, int sp, double current_pH);
+double Get_Scorr(MSEBoxModel *bm, int sp,  double current_salt);
 double Get_Tcorr(MSEBoxModel *bm, int sp, double current_temp, double *current_corr);
 
 double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord);

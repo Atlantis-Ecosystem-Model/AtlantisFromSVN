@@ -108,7 +108,7 @@ double Susp_Sed, tot_model_area,
 int numwcvar, numepivar, numdiagvar, numfstatvar, numicevar, first_year, idum;
 
 /* defining sizes for arrays for preference and fish distribution parameters*/
-int BEDchange_max_num, Tchange_max_num, Schange_max_num, Vchange_max_num;
+int BEDchange_max_num, Tchange_max_num, Schange_max_num, Vchange_max_num, pHchange_max_num;
 /**************************************************************************
 Model  Parameters
 */
@@ -187,7 +187,7 @@ double	/******boxVERTpopratio = 0 , */
 	**sumSTOCK = 0, **Tchange = 0, **roc = 0, **spSTOCKprop = 0, **recSTOCK = 0, **tot_yoy = 0,
 	*sizeMinMax = 0,  **stock_prop = 0,
 	**totden = 0, **recruit_vdistrib = 0, **tempdistrib = 0,
-	**totrecruit = 0, **VERTembryo = 0, **VERTembryoOld = 0, **KDENR = 0, **VERTabund_check = 0, **Schange = 0,
+	**totrecruit = 0, **VERTembryo = 0, **VERTembryoOld = 0, **KDENR = 0, **VERTabund_check = 0, **Schange = 0, **pHchange = 0,
 	**MIGrecruit = 0, *adults_spawning = 0, *tot_SSB = 0,
 	*recover_help_set = 0, *BED_scale = 0,
 	**PREYinfo = 0, **GRAZEinfo = 0, **EATINGinfo = 0, **FEEDinfo = 0, **step1distrib = 0;
@@ -207,6 +207,7 @@ names in the parameter file but with an i on the end.
 double
 	*vertTchange_multi,
 	*vertSchange_multi,
+	*vertpHchange_multi,
 	*Box_degradedi, *regIDi;
 
 int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */

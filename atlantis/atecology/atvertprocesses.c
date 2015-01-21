@@ -808,8 +808,8 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
  *
  */
 void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SN, double *availfish, double ***SP) {
-	double eatthis, step1, fish_available;
-	int prey, preyage, boxin, chrtstage, preychrt, /*maxstock_id, */preystock, diff, relk;
+	double eatthis, step1, fish_available, pHscalar = 1.0;
+	int prey, preyage, boxin, chrtstage, preychrt, /*maxstock_id, */preystock, diff, relk, pHsensitive_sp;
 	char code[100];
 	double KLP_SN, KUP_SN, rel_size, Kmax_coefft, sizeScalar;
 	int do_test = 0;
@@ -886,8 +886,18 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 									sizeScalar = 0.0;
 							}
 
+							if(bm->use_pHfiles){
+								pHsensitive_sp = (int) (FunctGroupArray[prey].speciesParams[flagpHsensitive_id]);
+								if(pHsensitive_sp){
+									pHscalar = FunctGroupArray[prey].pHcorr;   // Positive as assume availability being higher as pH drops
+								} else {
+									pHscalar = 1.0;
+								}
+							}
+
+
 							step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage]
-									* bm->refuge_status[prey][boxin][preyage] * sizeScalar;
+									* bm->refuge_status[prey][boxin][preyage] * pHscalar * sizeScalar;
 
 
 
@@ -1927,7 +1937,6 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				do_debug = 1;
 			else
 				do_debug = 0;
-			do_debug = 1;
 
 			/* Define num_cohorts = FunctGroupArray[species].numCohorts so that when use it as index to call
 			 value from vector have already corrected for the fact index starts at 0 not 1.

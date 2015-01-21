@@ -81,6 +81,7 @@ void settleBMwc(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *ll
 void sourceSink(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
 void salinityBM(MSEBoxModel *bm, double ***newwctr);
 void temperatureBM(MSEBoxModel *bm, double ***newwctr);
+void pHBM(MSEBoxModel *bm, double ***newwctr);
 void transportBM(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
 void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputData);
 void vdiffBMwc(MSEBoxModel *bm, double ***newwctr);
@@ -617,6 +618,10 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	 */
 	if (bm->use_saltfiles)
 		salinityBM(bm, newwctr);
+
+	if (bm->use_pHfiles)
+		pHBM(bm, newwctr);
+
     
 	if (bm->use_forceTracers) {
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
