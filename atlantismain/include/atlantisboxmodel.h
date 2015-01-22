@@ -745,7 +745,7 @@ typedef enum{
 #define debug_FSPB 26		// debug FSPB additions
 #define debug_atomic 27     // debug C and P code
 #define debug_ss3 28        // debug SS3 tiered code
-#define debug_external_scaling 28
+#define debug_external_scaling 29
 
 /***************************************************************************************************
  For Fisheries

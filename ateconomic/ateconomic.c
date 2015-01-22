@@ -180,6 +180,8 @@ void Economics(MSEBoxModel *bm, FILE *llogfp) {
 		/* Trade catch quota */
 		if(bm->quota_trading)
 			Quota_trade(bm, llogfp);
+        else
+            Consolidate_Allowed_Catches(bm, llogfp);  // Or trip limits never reset
 
 		/** Calculate final realised effort allocation - distribute the spatial effort.
 		 * Aggregate the subfleet data to pass to the harvest module.
