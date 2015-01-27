@@ -180,7 +180,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 			FunctGroupArray[sp].pHcorr = Get_pHcorr(bm, sp, current_PH);
 			/* Print out the start pHCorr to help tuning */
 			if(FunctGroupArray[sp].pHcorr < 1e-08)
-				warn("Box %d, layer %d, current PH = %e, FunctGroupArray[%s].pHcorr = %e\n", pBox->n, clayer, current_PH, FunctGroupArray[sp].groupCode, FunctGroupArray[sp].pHcorr);
+				warn("Box %d, layer %d, current PH = %e, FunctGroupArray[%s].pHcorr = %e, This will result in very low growth and clearance rates and high mortality rates.\n", pBox->n, clayer, current_PH, FunctGroupArray[sp].groupCode, FunctGroupArray[sp].pHcorr);
 			pHscalar = FunctGroupArray[sp].pHcorr;
 		} else {
 			pHscalar = 1.0;
