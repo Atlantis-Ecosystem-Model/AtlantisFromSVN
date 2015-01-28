@@ -465,7 +465,7 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
 	double rug_growth, rug_erode, rug_space, rug_correction, step1, step2, step3, pa_reef, sa_reef, cdiam,
         cheight, cheight_a, reef_index, rate_rug_growth;
     
-    double ans;
+    double ans = 0;
     
     //fprintf(llogfp, "Time %e box%d-%d rate_rug_growth: %e\n", bm->dayt, bm->current_box, bm->current_layer, rate_rug_growth);
 
@@ -578,7 +578,7 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
             ans = (rug_growth - rug_erode);
         }
     }
-
+    
 	return ans;
 }
 
