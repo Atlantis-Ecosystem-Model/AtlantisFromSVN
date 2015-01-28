@@ -1830,7 +1830,9 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "None");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Mechanistic");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Blackwood empirical relationship");
-
+    
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_georugosity", "Whether there is a geological component to rugosity - assumed to be what is read in on initalisation", "", XML_TYPE_BOOLEAN,"0");
+    
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RugCover_Coefft", "Rugosity cover coefficient", "", XML_TYPE_FLOAT,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RugCover_Const", "Rugosity cover constant", "", XML_TYPE_FLOAT,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RugCover_Cap", "Rugosity cover cap", "", XML_TYPE_FLOAT,"0");

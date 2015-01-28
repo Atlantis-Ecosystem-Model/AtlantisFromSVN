@@ -2994,6 +2994,8 @@ typedef struct {
 	double flat; /**< Percent flat sediments */
 	double canyon; /**< Percentage area made up by canyons */
 	double eddy; /**< Strength of eddy in the box */
+    double base_rugosity; /**< Base rugosity - value read in which covers geology not reefs, which is then calculated dynamically */
+    
 	double bottNH; /**< Original bottom NH for use in resetting flux through open bottom boundary
 	 layer in open ocean boxes */
 	double bottNO; /**< Original bottom NO for use in resetting flux through open bottom boundary
@@ -3956,6 +3958,7 @@ typedef struct {
 	int flag_refuge_model; /**< Flag indicating refugia model being used - 0 = none, 1 = original, 2 = rugosity related */
 	int flag_adv_habitat; /**< Flag indicating whether using advanced habitat model with rugosity */
 	int flag_rugosity_model; /**< Which rugosity model to track */
+    int flag_georugosity; /**< Whether there is a geological component to rugosity - assumed to be what is read in on initalisation */
 	int flag_macro_model; /**< FLag indicates which macrophyte model to use */
 	int flag_benthos_sediment_link;  /**<Flag indicates whether growth of benthos is linked to the proportiona cover of specific kinds of sediment */
     int flag_competing_epiff;  /**< Flag indicating whether corals, filter feeders and macrophytes compete for space */

@@ -1067,6 +1067,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		for (b = 0; b < bm->nbox; b++) {
 			Box_Rugosity(bm, &bm->boxes[b], llogfp);
 			Vertebrate_Assess_Enviro(bm, sp, b, bm->coveramt, bm->boxes[b].botz, llogfp);
+            if(bm->track_rugosity_arag)
+                bm->boxes[b].base_rugosity = bm->boxes[b].tr[0][Rugosity_i];
 		}
 	}
 
