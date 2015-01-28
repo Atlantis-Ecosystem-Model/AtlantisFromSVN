@@ -493,6 +493,9 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
 
             // Final rugosity relationship from area index - note will be directly setting the rugosity not handling it as a flux
             ans = rug_space / (rug_correction + small_num);
+            
+            if (bm->flag_georugosity)
+                ans += bm->boxes[bm->current_box].base_rugosity;
 
         } else if (bm->flag_rugosity_model == bozec_rugosity ) { /* Based on equations from Bozec et al 2014 GCB */
 
@@ -537,6 +540,9 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
             // Final rugosity relationship from reef_index - note will be directly setting the rugosity not handling it as a flux
             ans = bm->rugosity_const * reef_index;
             
+            if (bm->flag_georugosity)
+                ans += bm->boxes[bm->current_box].base_rugosity;
+            
             if(bm->newmonth)
                 fprintf(llogfp, "Time: %e box %d rugosity: %e rugosity_const: %e reef_index: %e sa_reef: %e pa_reef %e\n",
                     bm->dayt, bm->current_box, ans, bm->rugosity_const, reef_index, sa_reef, pa_reef);
@@ -576,11 +582,13 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                 rug_erode =  FunctGroupArray[guild].speciesParams[rug_erode_id] * (1.0 - CORALREEF[guild].PropUnBleached[cohort][bm->current_box]) * (LocalRugosity - 1.0);
             }
             ans = (rug_growth - rug_erode);
+            
+            if (bm->flag_georugosity) {
+                if(ans < bm->boxes[bm->current_box].base_rugosity)
+                    ans = bm->boxes[bm->current_box].base_rugosity;
+            }
         }
     }
-
-    if (bm->flag_georugosity)
-        ans += bm->boxes[bm->current_box].base_rugosity;
 
 	return ans;
 }
