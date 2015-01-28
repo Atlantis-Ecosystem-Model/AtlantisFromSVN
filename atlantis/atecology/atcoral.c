@@ -578,7 +578,10 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
             ans = (rug_growth - rug_erode);
         }
     }
-    
+
+    if (bm->flag_georugosity)
+        ans += bm->boxes[bm->current_box].base_rugosity;
+
 	return ans;
 }
 
