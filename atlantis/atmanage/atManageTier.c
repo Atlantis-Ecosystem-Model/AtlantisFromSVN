@@ -2437,13 +2437,12 @@ void TierFiveSAFE(MSEBoxModel *bm, int species, int year, double current_catch, 
     double totfishedarea = 0.0;
     double Fest = 0.0;
     int do_debug = 0;
-    int b, fishhere, biomhere, cohort, den, ij, nf, stage;
+    int b, biomhere, cohort, den, ij, nf, stage;
     double fishedarea, maxsel, maxq, maxhab, habitat_scale, prop_dis_dead, t_agemat, nat_mort_est, frbc, step1;
     double areasp = 0.0;
     int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[species][NumRegions_id]);
     
     for(b=0; b<bm->nbox; b++) {
-        fishhere = 0;
         biomhere = 0;
         fishedarea = 0.0;
         for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
