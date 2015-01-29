@@ -73,8 +73,12 @@
 
 Namelist  *trnamelist;
 Namelist  *epinamelist;
+Namelist  *landnamelist;
+
 int nEpiSize;
 int nTrSize;
+int nLandSize;
+
 
 /*******************************************************************************
 Tracer indices
@@ -121,4 +125,5 @@ int
 	TOP_i,
 	CO2_i,			/* Pop this in for now */
     Rugosity_i,
-	AragoniteSat_i;
+	AragoniteSat_i,
+	Soil_i;

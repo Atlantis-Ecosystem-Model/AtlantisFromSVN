@@ -2526,7 +2526,6 @@ void TierSixRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 	int nf, nreg, nt, ij, nd, iy;
     int TriggerScen = (int)(bm->RBCestimation.RBCspeciesParam[species][TriggerResponseScen_id]);
     int MaxTrigger = 0;
-    int do_closure = 0;
     int FisheryClosed = (int)(bm->RBCestimation.RBCspeciesParam[species][Closed_id]);
     int Ntriggers = bm->RBCestimation.NumTriggers;
     double regsumcatch, totsumcatch, adjTAC, prev_RBC, localcatch;
@@ -2585,7 +2584,6 @@ void TierSixRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 	
     /* Now respond according to the highest trigger level reached in any zone and the trigger rules in place */
     adjTAC = 1.0;
-    do_closure = 0;
     prev_RBC = bm->RBCestimation.RBCspeciesParam[species][TAC_old_id];
     switch (MaxTrigger) {
         case 0:
@@ -2796,7 +2794,7 @@ void TierSevenRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
     double this_catch, last_catch, totcatch, localcatch, toteffort, HistCatch, CoHistCatch, diff;
     int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[species][NumRegions_id]);
     int Ntriggers = bm->RBCestimation.NumTriggers;
-    int iy, nt, sp, cosp, nf, b, fishhere, biomhere, ij, cohort, den;
+    int iy, nt, sp, cosp, nf, b, biomhere, ij, cohort, den;
     int startyear = year - bm->RBCestimation.tier7period;
     double areafished = 0.0;
     double areasp = 0.0;
@@ -2892,7 +2890,6 @@ void TierSevenRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
         relarea = 0.0;
         maxrelcatch = 0.0;
         for(b=0; b<bm->nbox; b++) {
-            fishhere = 0;
             biomhere = 0;
             totcatch = 0.0;
             for (nf = 0; nf < bm->K_num_fisheries; nf++){

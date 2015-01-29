@@ -113,6 +113,8 @@ typedef struct {
     int isOverWinter;					/**< True if the group overwinters or encysts */
     int isCultured;						/**< True if the group is an aquaculture species */
     int isHabDepend;                    /**< True if habitat dependent */
+    int isLandActive;					/**< True if the group is allowed on land */
+
 
     double secondNutrient;
     int    secondNutrientTracerIndex;

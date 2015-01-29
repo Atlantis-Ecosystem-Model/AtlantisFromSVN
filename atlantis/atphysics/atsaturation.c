@@ -49,7 +49,7 @@ void Saturation_Check(MSEBoxModel *bm, double ***newwc, double ***newsed) {
 		Box *bp = &bm->boxes[b];
 		SedModel *sm = &bm->boxes[b].sm;
 
-		if (bp->type != BOUNDARY) {
+		if (bp->type != BOUNDARY && bp->type != LAND) {
 			/* Check for saturation of oxygen levels */
 			/* Loop over each tracer */
 			for (n = 0; n < bm->ntracer; n++) {

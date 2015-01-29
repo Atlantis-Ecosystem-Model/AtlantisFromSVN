@@ -599,7 +599,7 @@ void Fisheries_Attributes(MSEBoxModel *bm, FILE *ofp) {
 	 */
 	if (bm->annual_sample == numsteps) {
 		for (b = 0; b < bm->nbox; b++) {
-			if (bm->boxes[b].type != BOUNDARY) {
+			if (bm->boxes[b].type != BOUNDARY && bm->boxes[b].type != LAND) {
 				for (k = 0; k < bm->K_num_tot_sp; k++) {
 					if (FunctGroupArray[k].isFished == TRUE) {
 						for (nf = 0; nf < bm->K_num_fisheries; nf++) {
@@ -634,7 +634,7 @@ void Fisheries_Attributes(MSEBoxModel *bm, FILE *ofp) {
 
 		/* Aggregate by zone */
 		for (b = 0; b < bm->nbox; b++) {
-			if (bm->boxes[b].type != BOUNDARY) {
+			if (bm->boxes[b].type != BOUNDARY  && bm->boxes[b].type != LAND) {
 				z = bm->boxes[b].zone - 1;
 				/* Aggregate by zone */
 

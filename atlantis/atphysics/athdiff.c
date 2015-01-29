@@ -40,7 +40,7 @@ void hdiffBMwc(MSEBoxModel *bm, double ***newval, FILE *llogfp)
     for(b=0; b<bm->nbox; b++) {
         Box *bp = &bm->boxes[b];
 
-	if( bp->type != BOUNDARY ) {
+	if( bp->type != BOUNDARY && bp->type != LAND) {
 	    /* Loop over each tracer */
         
 	    for(n=0; n<bm->ntracer; n++) {
@@ -95,7 +95,7 @@ void filler_hdiffBMwc(MSEBoxModel *bm, double ***newval, FILE *llogfp)
     for(b=0; b<bm->nbox; b++) {
         Box *bp = &bm->boxes[b];
         
-        if( bp->type != BOUNDARY ) {
+        if( bp->type != BOUNDARY && bp->type != LAND) {
             /* Loop over each tracer */
             
             for(n=0; n<bm->ntracer; n++) {

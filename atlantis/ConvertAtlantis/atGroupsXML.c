@@ -30,6 +30,10 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	char *varStr;
 	int count = 0;
 
+
+	if(bm->terrestrial_on)
+		numExpectedTokens = numExpectedTokens + 1;
+
 	/* Init libxml */
 	xmlInitParser();
 	LIBXML_TEST_VERSION
@@ -210,6 +214,12 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
             /* IsHabDepend */
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isHabDepend", "", "", varStr);
+
+			/* IsLandActive */
+			if(bm->terrestrial_on){
+				varStr = strtok(NULL, seps);
+				Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isLandActive", "", "", varStr);
+			}
             
 			count++;
 

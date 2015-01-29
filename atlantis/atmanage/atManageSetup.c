@@ -744,7 +744,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 					has_F = 1;
 				}
                 
-                fprintf(llogfp, "%s fleet %s has effortlevel %e\n", FunctGroupArray[sp].groupCode, FisheryArray[fishery_id].name, bm->FISHERYprms[fishery_id][EffortLevel_id]);
+               // fprintf(llogfp, "%s fleet %s has effortlevel %e\n", FunctGroupArray[sp].groupCode, FisheryArray[fishery_id].name, bm->FISHERYprms[fishery_id][EffortLevel_id]);
 
 
 				if (bm->FISHERYprms[fishery_id][EffortLevel_id] == 0) {
@@ -754,7 +754,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 							no_mEff = 0;
                         
                         
-                        fprintf(llogfp, "%s fleet %s qrt %d has meff %e\n", FunctGroupArray[sp].groupCode, FisheryArray[fishery_id].name,  ij, mEff[fishery_id][ij]);
+                    //    fprintf(llogfp, "%s fleet %s qrt %d has meff %e\n", FunctGroupArray[sp].groupCode, FisheryArray[fishery_id].name,  ij, mEff[fishery_id][ij]);
 
 					}
 
@@ -768,7 +768,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 				FunctGroupArray[sp].speciesParams[flagFonly_id] = 1;
 			}
             
-            fprintf(llogfp, "%s has flagFonly %d\n", FunctGroupArray[sp].groupCode, (int)(FunctGroupArray[sp].speciesParams[flagFonly_id]));
+           // fprintf(llogfp, "%s has flagFonly %d\n", FunctGroupArray[sp].groupCode, (int)(FunctGroupArray[sp].speciesParams[flagFonly_id]));
 
 			FunctGroupArray[sp].speciesParams[FrefA_id] = FrefAi[sp];
             

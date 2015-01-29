@@ -79,7 +79,7 @@ double Util_XML_Read_Value(char *fileName, int type, int localecotest, int isReq
 			quit("Util_XML_Read_Value. Error: Cannot find atlantis parameter '%s' in input file %s.\n", valueName, fileName);
 		return 0.0;
 	}
-	if (verbose > 1)
+	if (verbose > 2)
 		printf("value = %e\n", value);
 	Check_Value(valueName, value, entry_type, valueName);
 	if (localecotest > 2)

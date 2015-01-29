@@ -325,6 +325,9 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	boxLayerInfo->localICETracers = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
 	boxLayerInfo->localICEFlux = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
 
+	boxLayerInfo->localLANDTracers = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
+	boxLayerInfo->localLANDFlux = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
+
 	boxLayerInfo->localDiagTracers = Util_Alloc_Init_1D_Double(numdiagvar, 0.0);
 	boxLayerInfo->localDiagFlux = Util_Alloc_Init_1D_Double(numdiagvar, 0.0);
 
@@ -636,10 +639,14 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	free1d(boxLayerInfo->localSEDTracers);
 	free1d(boxLayerInfo->localEPITracers);
 	free1d(boxLayerInfo->localICETracers);
+	free1d(boxLayerInfo->localLANDTracers);
+
 	free1d(boxLayerInfo->localWCFlux);
 	free1d(boxLayerInfo->localSEDFlux);
 	free1d(boxLayerInfo->localEPIFlux);
 	free1d(boxLayerInfo->localICEFlux);
+	free1d(boxLayerInfo->localLANDFlux);
+	
 	free1d(boxLayerInfo->localDiagFlux);
 	free1d(boxLayerInfo->localDiagTracers);
 	free1d(boxLayerInfo->localFishFlux);
@@ -897,8 +904,8 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
 
 		if (!(_finite(tracerArray[ij]))) {
 			if(fabs(fluxArray[ij]) > 0){
-				fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %.20e (old_pool: %.20e, flux: %.20e, dt: %.20e)\n", bm->dayt, bm->current_box,
-					bm->current_layer, Varname[offset + ij], tracerArray[ij], old_local_pool, fluxArray[ij], dtstep);
+				fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %.20e (old_pool: %.20e, flux: %.20e, dt: %.20e), it_count = %d\n", bm->dayt, bm->current_box,
+					bm->current_layer, Varname[offset + ij], tracerArray[ij], old_local_pool, fluxArray[ij], dtstep, it_count);
 			}
 		}
 		
@@ -944,7 +951,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
  *	\brief Set the localWCTracers and tracerFlux values.
  *
  */
-static void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *localWCFlux, FILE *llogfp) {
+void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *localWCFlux, FILE *llogfp) {
 	int i;
 
 	for (i = 0; i < bm->ntracer; i++) {
@@ -957,8 +964,8 @@ static void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *loc
 		}else{
 			localWCTracers[i] = bm->boxes[bm->current_box].tr[bm->current_layer][i];
 		}
-		
-		
+
+
 		/*
 		if(it_count == 1 && localWCTracers[i] > 0 && strcmp(Varname[i], "Carniv_Zoo_N in wc") == 0)
 			fprintf(bm->logFile, "WC - %d, box: %d, layer: %d, %s - bm->atEcologyModule->localTracer[i] = %.20e, fluxFlag = %d\n",
@@ -994,8 +1001,8 @@ static void Copy_SED_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
 			localTracers[i] = bm->boxes[bm->current_box].sm.tr[bm->current_layer][i];
 		localFlux[i] = 0;
 
-//		if(it_count == 1 && localTracers[i] > 0)
-//			fprintf(bm->logFile, "SED - %s - bm->atEcologyModule->localSed[i] = %.20e\n",Varname[i], localTracers[i]);
+		/*if(it_count == 0 && localTracers[i] > 0)
+			fprintf(bm->logFile, "SED - %s - bm->atEcologyModule->localSed[%d] = %.20e\n",Varname[i], i, localTracers[i]);*/
 
 		if (!(_finite(localTracers[i]))) {
 			quit("Copy_SED_Tracers - day: %e, box: %d, layer: %d %s localpool set to: %e.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i],

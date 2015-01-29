@@ -173,6 +173,11 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
     for(i=0; i<bm->nbox; i++) {
 		bm->boxes[i].n = i;
 		readBoxGeom(fp,name, &bm->boxes[i]);
+
+		/* Check to see if we have land */
+		// if(!bm->terrestrial_on && bm->boxes[i].botz > 0.0 )
+	//	    	quit("readBoxGeom: Box %d has a botz of greater than 0 which indicates land but you do not have the land mode turned on (flagAllowLand = 0 in yout run.prm file)\n", i);
+
 		/* Decide on box type by checking whether point inside
 		* box is also inside the model boundary
 		*/
@@ -185,11 +190,25 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 			if( verbose > 1)
 				fprintf(stderr,"readMSEBoxModelGeom: box %d (%s) is a boundary box\n",i,bm->boxes[i].label);
 		}
+
 		if( bm->boxes[i].botz == 0.0 ){
 			bm->boxes[i].type = BOUNDARY;
 			bm->nboundary++;
 			if( verbose > 1)
 				fprintf(stderr,"readMSEBoxModelGeom: box %d (%s) is a boundary box as it has 0.0 depth\n",i,bm->boxes[i].label);
+		}
+
+		if( bm->boxes[i].botz > 0.0){
+			if(bm->terrestrial_on == TRUE){
+				bm->boxes[i].type = LAND;
+				if( verbose > 1)
+					fprintf(stderr,"readMSEBoxModelGeom: box %d (%s) is a land box as it has %f depth\n",i,bm->boxes[i].label, bm->boxes[i].botz);
+			}else{
+				bm->boxes[i].type = BOUNDARY;
+				bm->nboundary++;
+				if( verbose > 1)
+					fprintf(stderr,"readMSEBoxModelGeom: box %d (%s) is a boundary box as it has 0.0 depth\n",i,bm->boxes[i].label);
+			}
 		}
 	}
 
@@ -442,8 +461,11 @@ void readBoxGeom(FILE *fp, char *name, Box *b)
     /* Read the bottom z-coord for this box */
     sprintf(key,"box%d.botz",b->n);
     skipToKeyEnd(fp,key);
-    if( fscanf(fp,"%lf",&b->botz) != 1 || b->botz > 0.0 )
+    if( fscanf(fp,"%lf",&b->botz) != 1 )
 		quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
+
+
+
 	b->current_botz = b->botz;
 
 	/* Read box area */

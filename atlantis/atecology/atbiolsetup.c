@@ -381,9 +381,9 @@
 static void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp);
 static void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp);
 static void Set_Default_Species_Values(MSEBoxModel *bm, FILE *llogfp);
-//static void Set_Ecology_Function_Pointers(MSEBoxModel *bm);
 static void Set_Tracer_Index(MSEBoxModel *pbm, FILE *llogfp);
 static void Set_Epiben_Index(MSEBoxModel *pbm, FILE *llogfp);
+static void Set_Land_Index(MSEBoxModel* bm, FILE *llogfp);
 static void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp);
 static void Free_Biol_Param_Arrays(MSEBoxModel *bm);
 static void Check_Input_Data(MSEBoxModel *bm, FILE *llogfp);
@@ -451,6 +451,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	numdiagvar = bm->ndiag;
 	numfstatvar = bm->nfstat;
 	numicevar = bm->nicetracer;
+	numlandvar = bm->nland;
 	//bm->external_mortality = TRUE;
 
 	printf("Initialise biology\n");
@@ -583,9 +584,15 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Build_TrName_NameList(bm);
 	Build_EPI_NameList(bm);
 
+	if(bm->terrestrial_on)
+		Build_LAND_NameList(bm);
+
 	/* Now set the index of each tracer based on the position in the initial condition netcdf file */
 	Set_Tracer_Index(bm, llogfp);
 	Set_Epiben_Index(bm, llogfp);
+
+	if(bm->terrestrial_on)
+		Set_Land_Index(bm, llogfp);
 
 	/* Build the diagnostic bm->diag array */
 	Build_Diagnostic_NameList(bm);
@@ -596,8 +603,6 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Set_Active_Flag(bm, llogfp);
 
 	printf("Populate biological arrays\n");
-	//Set_Ecology_Function_Pointers(bm);
-
 	if (verbose > 1)
 		printf("Checking settings\n");
 
@@ -615,6 +620,17 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 						"Ecology_Init: Density- and food-based movement assumes Holling II feeding, but a different pred_case has been selected for %s\n",
 						FunctGroupArray[b].groupCode);
 				warn("Ecology_Init: Density- and food-based movement assumes Holling II feeding, but a different pred_case has been selected for %s\n",
+						FunctGroupArray[b].groupCode);
+			}
+		}
+	}
+
+	for (b = 0; b < bm->K_num_tot_sp; b++) {
+		if (FunctGroupArray[b].isVertebrate == TRUE) {
+			if ((FunctGroupArray[b].speciesParams[ddepend_move_id] > 1) && (FunctGroupArray[b].habitatCoeffs[LAND_BASED] > 0)){
+				fprintf(bm->logFile, "Ecology_Init: Land based group %s must use prescribed movement only.\n",
+											FunctGroupArray[b].groupCode);
+				quit("Ecology_Init: Land based group %s must use prescribed movement only.  %s\n",
 						FunctGroupArray[b].groupCode);
 			}
 		}
@@ -1065,8 +1081,10 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Initialise refuge_status */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++){
 		for (b = 0; b < bm->nbox; b++) {
-			Box_Rugosity(bm, &bm->boxes[b], llogfp);
-			Vertebrate_Assess_Enviro(bm, sp, b, bm->coveramt, bm->boxes[b].botz, llogfp);
+			if(bm->boxes[b].type != BOUNDARY && bm->boxes[b].type != LAND){
+				Box_Rugosity(bm, &bm->boxes[b], llogfp);
+				Vertebrate_Assess_Enviro(bm, sp, b, bm->coveramt, bm->boxes[b].botz, llogfp);
+			}
             if(bm->track_rugosity_arag)
                 bm->boxes[b].base_rugosity = bm->boxes[b].tr[0][Rugosity_i];
 		}
@@ -1148,7 +1166,6 @@ void Set_Tracer_Index(MSEBoxModel* bm, FILE *llogfp) {
 		Tolflag[id + numwcvar] = trnamelist[ij].Tol;
 		Bioflag[id + numwcvar] = trnamelist[ij].Bio;
 	}
-
 	fflush(stdout);
 	return;
 }
@@ -1180,6 +1197,39 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
 		Fluxflag[id + 2 * numwcvar] = epinamelist[ij].Flux;
 		Tolflag[id + 2 * numwcvar] = epinamelist[ij].Tol;
 		Bioflag[id + 2 * numwcvar] = epinamelist[ij].Bio;
+
+	}
+
+	return;
+}
+
+/**
+ *	This routine set indices of land variables
+ *	according to the order of their names in input
+ *	file in.nc. The structure land is defined in biology.h
+ *
+ */
+void Set_Land_Index(MSEBoxModel* bm, FILE *llogfp) {
+	int ij, id;
+
+	if (verbose > 0)
+		fprintf(llogfp, "Set land ids\n");
+
+	for (ij = 0; ij < nLandSize; ij++) {
+
+		id = landIndex(bm->landinfo, bm->nland, landnamelist[ij].name);
+		if (id < 0)
+			quit("Set_Land_Index: Can't find variable '%s'\n", landnamelist[ij].name);
+		*(landnamelist[ij].index) = id;
+
+		sprintf(Varname[id + 2 * numwcvar + numepivar], "%s %s", landnamelist[ij].name, "in land");
+
+		if (verbose > 1)
+			fprintf(bm->logFile, "Found %s, %d\n", landnamelist[ij].name, id);
+
+		Fluxflag[id + 2 * numwcvar + numepivar] = landnamelist[ij].Flux;
+		Tolflag[id + 2 * numwcvar + numepivar] = landnamelist[ij].Tol;
+		Bioflag[id + 2 * numwcvar + numepivar] = landnamelist[ij].Bio;
 
 	}
 
@@ -1732,6 +1782,9 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 						for (ij = 0; ij < bm->nbox; ij++) {
 							if (bm->boxes[ij].type != BOUNDARY) {
 								stock_id = bm->stock_struct[ij][sp] - 1;
+
+								if(stock_id < 0)
+									quit("Group %s, box %d horizontal stock is -1. Check your biology input file.\n", FunctGroupArray[sp].groupCode, ij);
 								init_stock_struct_prop[sp][n][stock_id] += bm->recruit_hdistrib[n][ij][sp];  // As assume all genetypes have teh same distribution initialy
 							}
 						}
@@ -1835,7 +1888,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 				Larval_Dispersal(bm, sp, llogfp);
 		}
 	}
-
+	
 	return;
 }
 
@@ -1928,6 +1981,8 @@ void Ecology_Free(MSEBoxModel *bm) {
 
 	Tracer_Array_Free(bm);
 	Epi_Tracer_Array_Free(bm);
+	if(bm->terrestrial_on == TRUE)
+		Land_Tracer_Array_Free(bm);
 
 	printf("Freeing the home range structures\n");
 	Free_HomeRange_Structures(bm);
@@ -2243,7 +2298,7 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp) {
 	int totalNumberDiagVars, totalNumberDynVars;
 
 	//totalNumberVars = 2 * numwcvar + numepivar + numdiagvar + numfstatvar;
-	totalNumberDynVars = 2 * numwcvar + numepivar;
+	totalNumberDynVars = 2 * numwcvar + numepivar + numlandvar;
 	totalNumberDiagVars = numdiagvar + numfstatvar;
 
 	/* Build global vectors ******************************************************************
