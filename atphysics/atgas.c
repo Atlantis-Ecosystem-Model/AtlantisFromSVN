@@ -109,7 +109,7 @@ void gasExchange(MSEBoxModel *bm, double ***newwc) {
 		double layerdz;
 		int i;
 
-		if (bp->type != BOUNDARY) {
+		if (bp->type != BOUNDARY && bp->type != LAND) {
 			/* Calculate surface layer depth */
 			layerdz = bp->gridz[bp->nz] - bp->gridz[bp->nz - 1];
 

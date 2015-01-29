@@ -524,13 +524,14 @@ void initPhysics(MSEBoxModel *bm) {
 /*******************************************************************//**
  Routine to implement physical processes for 1 timestep
  *********************************************************************/
-void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***newicetr, FILE *llogfp) {
+void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***newicetr, double **newlandtr, FILE *llogfp) {
 
 	int tracerIndex;
     
 	/* Add source/sink terms for this time */
 	if (bm->injection == 1)
 		sourceSink(bm, newwctr, llogfp);
+
 
  	/* Gas exchange with atmosphere */
 	if (bm->atmospherics == 1)
@@ -539,7 +540,8 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
  	/* Decay in water column and sediments */
 	if (bm->decay_wc == 1 || bm->decay_sed == 1)
 		decayBM(bm, newwctr, newsedtr);
-    
+
+
  	/* Resuspension, sediments.
 	 * This should be done before settling so that coarse
 	 * particles which are resuspended immediately fall
@@ -548,6 +550,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	 */
 	if (bm->resuspension == 1)
 		resuspendBM(bm, newwctr, newsedtr, llogfp);
+
     
 	/* Settling, water column. This routine
 	 * calls the deposit() routine to
@@ -561,11 +564,13 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	/* Bioirrigation */
 	if (bm->bioirrigation == 1)
 		bioirrig(bm, newwctr, newsedtr);
+
     
 	/* Bioturbation - only do it if switched on */
 	if (bm->bioturbation == 1)
 		bioturb(bm, newwctr, newsedtr);
-    
+
+
 	/* FIX - There may be other non-biological processes,
 	 * such as pressure gradient driven flows, which cause
 	 * diffusion and exchange - see Ian Websters summary
@@ -608,6 +613,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 
 	if (bm->advect_diffusion == 1)
 		transportBM(bm, newwctr, llogfp);
+
     
  	/* Temperature forcing in the water column.
 	 */

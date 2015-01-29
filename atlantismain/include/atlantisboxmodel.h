@@ -379,14 +379,18 @@
 typedef enum {
 	ALBERS
 } PROJECTION;
+
 typedef enum {
 	WC = 0,
 	SED,
 	EPIFAUNA,
+	LAND_BASED,
 	ICE_BASED
 } HABITAT_TYPES;
 
-#define nlevel_id ICE_BASED + 1
+#define nlevel_id (ICE_BASED + 1)
+#define growth_id (ICE_BASED + 1)  /* growth_id and death_id are used with WC, SED and EPIFAUNA in MaxFluxCheck */
+#define death_id (ICE_BASED + 2)
 
 
 /* Useful macros */
@@ -669,8 +673,7 @@ typedef enum {
  to later itcounts)
  */
 
-#define growth_id 4  /* growth_id and death_id are used with WC, SED and EPIFAUNA in MaxFluxCheck */
-#define death_id 5
+
 
 #define DLdet_id 0
 #define DRdet_id 1
@@ -2687,6 +2690,7 @@ typedef struct {
 	int dtype; /**< flag to indicate whether fisheries or general data type */
 	int sumtype; /**< flag to indicate whether summary data type */
 	int flagid; /**< flag indicating whether sensitive group is active */
+	int isUsed;
 /*@}*/
 
 } EpiInfo;
@@ -2859,6 +2863,25 @@ typedef struct {
 /*@}*/
 } IceModel;
 
+/*******************************************************************//**
+ The land model structure
+
+ No vertical structure, only 2D surface assumed (with botz in main
+ box to define "height"). Will grow as terrestrial components fleshed out
+
+ *********************************************************************/
+typedef struct {
+	int ntr; /**< number of tracers */
+	double *tr; /**< tracer values - only a single vector as effectively 2D surface */
+	double *exploitation; /**< Like fisheries statistics for other parts of the system
+	 * this may not be needed, but place holder for other industries to be developed in
+	 * future applications */
+/*@}*/
+
+	double surface_light; /* The light land surface. */
+
+} LandModel;
+
 
 /*******************************************************************//**
 	Parameters associated with tracking C:P:N ratios in functional groups.
@@ -2891,8 +2914,11 @@ typedef struct {
 } AtomicRatioStructure;
 
 /* Box types */
-#define  INTERNAL   (0)
-#define  BOUNDARY   (1)
+typedef enum {
+	INTERNAL = 0,
+	BOUNDARY,
+	LAND
+}BOX_TYPE;
 /*******************************************************************//**
  The box structure
 
@@ -2914,7 +2940,7 @@ typedef struct {
 typedef struct {
 
 	int n; /**< box number (starts at 0) */
-	int type; /**< box type (boundary or internal */
+	BOX_TYPE type; /**< box type (boundary or internal */
 	int edge_type; /**< switch to show whether boundary box is standard,
 	 absorptive or relfective */
 	int nz; /**< number of water column layers */
@@ -2971,6 +2997,9 @@ typedef struct {
 		 IceModel structure above for details */
 
 
+	LandModel land; /**< terrestrial model for this box - see
+			 LandModel structure above for details */
+
 	double *epi; /**< Epibenthos variables - these
 	 are a special compartment in each
 	 box where the sediment surface biology
@@ -3020,6 +3049,16 @@ typedef struct {
 	/*@}*/
 
 	ExportInfo *export; /**< Export structure for linking to other models like EwE */
+
+	/*@}*/
+	/**@name
+	 * Terrestrial related
+	 */
+	/*@{*/
+	int has_land;				/**< whether land in this box */
+	double land_habitat_qual;	/**< quality of land as habitat for terrestrial species
+									TODO: this may need to be a vector across terrestrial habitat types in the future */
+	/*@}*/
 
 	/*@}*/
 	/**@name
@@ -3663,6 +3702,17 @@ typedef struct {
 	EpiInfo *einfo; /**< array of epibenthos variable info */
 	double **epi; /**< epibenthos values */
 	/*@}*/
+
+
+	/**@name
+	 * Terrestrial info and data storage
+	 */
+	/*@{*/
+	int nland; /**< number of land variables */
+	EpiInfo *landinfo; /**< array of land variable info */
+	double **landtr; /**< land values */
+	/*@}*/
+
 
 	/**@name
 	 * Ice info and data storage and relevant files
@@ -4759,7 +4809,6 @@ extern int noudunits;
 /* MSEBoxModel handling prototypes */
 void freeMSEBoxModel(MSEBoxModel *bm);
 void freeMSEBoxModelGeom(MSEBoxModel *bm);
-void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp);
 void readBoxGeom(FILE *fp, char *name, Box *b);
 void readMSEBoxModelGeom(char *name, MSEBoxModel *bm);
 void readFaceGeom(FILE *fp, Face *f);
@@ -4782,6 +4831,8 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm);
 //void	readBMDiagInfo(int fid, MSEBoxModel *bm);
 void readBMIceData(int fid, int dump, MSEBoxModel *bm);
 void readBMIceInfo(int fid, char *fielName, MSEBoxModel *bm);
+void readBMLandInfo(int fid, MSEBoxModel *bm);
+void readBMLandData(int fid, int dump, MSEBoxModel *bm);
 
 
 void readBMFisheriesInfo(int fid, MSEBoxModel *bm);
@@ -4800,6 +4851,10 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype);
 void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype);
 void writeBMIceInfo(int fid, MSEBoxModel *bm, int dtype);
 void writeBMIceData(int fid, int dump, MSEBoxModel *bm, int dtype);
+
+void writeBMLandData(int fid, int dump, MSEBoxModel *bm, int dtype);
+void writeBMLandInfo(int fid, MSEBoxModel *bm, int dtype);
+
 void writeBMDiagInfo(int fid, MSEBoxModel *bm, int dtype);
 void writeBMDiagData(int fid, int dump, MSEBoxModel *bm, int dtype);
 void writeBMFisheriesInfo(int fid, MSEBoxModel *bm, int dtype);
@@ -4830,11 +4885,13 @@ void sourcesink_init(MSEBoxModel *bm);
 void freeSourceSink(MSEBoxModel *bm);
 
 /* Run time library call prototypes */
-void physics(MSEBoxModel *bm, double ***newwc, double ***newsed,  double ***newicetr, FILE *llogfp);
+void physics(MSEBoxModel *bm, double ***newwc, double ***newsed, double ***newicetr, double **newlandtr, FILE *llogfp);
 
 /* Box and layer accounting prototypes */
 int diagIndex(DiagInfo *dinfo, int n, char *name);
 int epiIndex(EpiInfo *einfo, int n, char *name);
+int landIndex(EpiInfo *landinfo, int n, char *name);
+
 int fstatIndex(FstatInfo *finfo, int n, char *name);
 int ext_trIndex(void *dummy, char *name);
 int ext_xyztoijk(void *dummy, double x, double y, double z, int *i, int *j, int *k);
@@ -4842,7 +4899,7 @@ int sedzbtok(double z, Box *bp);
 int trIndex(TracerInfo *tinfo, int n, char *name);
 int wczbtok(double z, Box *bp);
 int xytobox(double x, double y, MSEBoxModel *bm);
-void boundaries(MSEBoxModel *bm, double ***newwc, double ***newsed,  double ***newicetr,  FILE *llogfp);
+void boundaries(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***newicetr, double **newlandtr, FILE *llogfp);
 void dz_from_volume(MSEBoxModel *bm);
 void nz_from_nomdz(MSEBoxModel *bm);
 void layer_coords(MSEBoxModel *bm, FILE *llogfp);
@@ -4908,6 +4965,7 @@ void freeBMFisheriesInfo(MSEBoxModel *bm);
 void freeBMphysInfo(MSEBoxModel *bm);
 void freeBMTracerInfo(MSEBoxModel *bm);
 void freeBMIceInfo(MSEBoxModel *bm);
+void freeBMLandInfo(MSEBoxModel *bm);
 
 
 void modelshutdown(MSEBoxModel *bm);

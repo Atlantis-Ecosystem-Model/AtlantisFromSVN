@@ -1973,6 +1973,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	double Epifauna = 0, Infauna = 0;
 	int isGlobal;
 	double *initialIceBiomass;
+	double *initialLandBiomass;
 	//printf("Creating initialBiomass epi arrays\n");
 
 	double *initialSedBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
@@ -1980,6 +1981,9 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	double *initialWaterBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 	if(bm->ice_on == TRUE){
 		initialIceBiomass = Util_Alloc_Init_1D_Double(bm->nicetracer, 0.0);
+	}
+	if(bm->terrestrial_on){
+		initialLandBiomass = Util_Alloc_Init_1D_Double(bm->nland, 0.0);
 	}
 
 	/* Set pointers to sediment and epibenthic cells */
@@ -1993,6 +1997,11 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		initialSedBiomass[i] = boxLayerInfo->localSEDTracers[i];
 		initialEpiBiomass[i] = boxLayerInfo->localEPITracers[i];
 		initialWaterBiomass[i] = boxLayerInfo->localWCTracers[i];
+	}
+	if(bm->terrestrial_on){
+		for(i = 0; i < bm->nland; i++){
+			initialLandBiomass[i] = boxLayerInfo->localLANDTracers[i];
+		}
 	}
 	for (i = 0; i < bm->nicetracer; i++) {
 		initialWaterBiomass[i] = boxLayerInfo->localICETracers[i];
@@ -2157,7 +2166,8 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 						break;
 					case WC:
 					case ICE_BASED:
-						//do nothing.
+					case LAND_BASED:
+						// TODO: May need to change this for ice and land
 						break;
 					}
 				}
@@ -2733,6 +2743,14 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 					biomass += initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
 				}
 				break;
+			case LAND_BASED:
+			
+				quit("Not yet supporting land based habitats");
+				biomass = 0.0;
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+					biomass += initialLandBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+				}
+				break;
 			case ICE_BASED:
 				biomass = initialIceBiomass[FunctGroupArray[guild].totNTracers[cohort]];
 				break;
@@ -2933,6 +2951,13 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 					fprintf(llogfp, "Epibenthic_Box: biggest epibenthic flux was epiFlux[%s] = %e\n", FunctGroupArray[flux_sp].groupCode,
 							boxLayerInfo->localEPIFlux[max_flux_id]);
 					break;
+				case LAND_BASED:
+					fprintf(llogfp, "Epibenthic_Box: biggest land flux was landFlux[%s] = %e\n", FunctGroupArray[flux_sp].groupCode,
+							boxLayerInfo->localLANDFlux[max_flux_id]);
+					break;
+				case ICE_BASED:
+					/* Do nothing */
+					break;
 				case growth_id:
 					fprintf(llogfp, "Epibenthic_Box: biggest flux is due to the growth of %s-%d\n", FunctGroupArray[flux_sp].groupCode, fluxnum);
 					break;
@@ -2997,6 +3022,10 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	if(bm->ice_on == TRUE){
 		free1d(initialIceBiomass);
 	}
+	if(bm->terrestrial_on){
+		free1d(initialLandBiomass);
+	}
+
 }
 
 
@@ -3390,7 +3419,7 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 		if (fabs(iceFlux) > Flux_tol) {
 
 			/* Figure out the culprit */
-			Max_Flux_Check(bm, SED, &flux_sp, &max_flux_id, &flux_model_id, &fluxnum, boxLayerInfo->localICEFlux, boxLayerInfo->localICEFlux,
+			Max_Flux_Check(bm, ICE_BASED, &flux_sp, &max_flux_id, &flux_model_id, &fluxnum, boxLayerInfo->localICEFlux, boxLayerInfo->localICEFlux,
 					boxLayerInfo->localICEFlux, llogfp);
 			if (flux_model_id > 0) {
 				switch (flux_model_id) {
@@ -3400,6 +3429,7 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 					break;
 				case WC:
 				case EPIFAUNA:
+				case LAND_BASED:
 				case growth_id:
 				case death_id:
 					fprintf(llogfp, "ICE_Box: Can't give details of imbalance as flux location mis-set\n");
@@ -3418,7 +3448,7 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 			/* List all figures */
 			fprintf(llogfp, "ICE_Box\n");
 
-			Print_Flux(bm, SED, VERTinfo, noqnan_n_fail, 0, 0, 0, 0, 0, iceFlux, 0, iceFlux, 0, boxLayerInfo->localICEFlux, boxLayerInfo->localICEFlux,
+			Print_Flux(bm, ICE_BASED, VERTinfo, noqnan_n_fail, 0, 0, 0, 0, 0, iceFlux, 0, iceFlux, 0, boxLayerInfo->localICEFlux, boxLayerInfo->localICEFlux,
 					boxLayerInfo->localICEFlux, llogfp);
 			Textfile_Dump(bm, llogfp);
 			quit("Error of flux balance in ice box: %d on day: %e, iceflux: %e\n", bm->current_box, bm->dayt, iceFlux);

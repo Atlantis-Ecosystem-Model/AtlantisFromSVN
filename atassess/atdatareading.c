@@ -489,6 +489,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 							biolprod[sp][b] += bm->diagnost[b][FunctGroupArray[sp].prodnTracers[0]] * sed_dz;
 							break;
 						case EPIFAUNA:
+						case LAND_BASED:
 							biolprod[sp][b] += bm->diagnost[b][FunctGroupArray[sp].prodnTracers[0]];
 							break;
 						case ICE_BASED:
@@ -509,6 +510,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 							bioleat[sp][b] += bm->diagnost[b][FunctGroupArray[sp].GrazingTracers[0]] * sed_dz;
 							break;
 						case EPIFAUNA:
+						case LAND_BASED:
 							bioleat[sp][b] += bm->diagnost[b][FunctGroupArray[sp].GrazingTracers[0]];
 							break;
 						case ICE_BASED:

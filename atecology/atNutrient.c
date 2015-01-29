@@ -73,6 +73,7 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 
 		break;
 	case SED:
+	case LAND_BASED:
 		gain = 0.0;
 		loss = 0.0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -201,6 +202,7 @@ void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 
 		break;
 	case SED:
+	case LAND_BASED:
 		loss = 0.0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].groupType == LAB_DET || FunctGroupArray[guild].groupType == SED_BACT) {
@@ -295,6 +297,7 @@ void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, BoxLa
 
 		break;
 	case SED:
+	case LAND_BASED:
 		boxLayerInfo->localSEDFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] = -FunctGroupArray[CarrionIndex].brokenDown
 				- FunctGroupArray[CarrionIndex].preyEaten[0][SED];
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][SED][loss_id] = FunctGroupArray[CarrionIndex].brokenDown
@@ -395,6 +398,7 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
             
 		break;
 	case SED:
+	case LAND_BASED:
 		/**
 		 Ammonium in sediment
 		 **/
@@ -527,6 +531,7 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = r_DSi * DSi;
 		break;
 	case SED:
+	case LAND_BASED:
 
 		DSi = boxLayerInfo->localSEDTracers[*PhysioChemArray[index].tracerIndex];
 		Si_Flux = 0;
@@ -609,6 +614,8 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int i
         */
 		break;
 	case SED:
+	case LAND_BASED:
+
 		boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex] = boxLayerInfo->Nitrification - boxLayerInfo->Denitrification
 				- boxLayerInfo->NutsLost[SED][NO_id];
 
@@ -689,6 +696,8 @@ void Micronutrient_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType,
 
 			break;
 		case SED:
+		case LAND_BASED:
+
 			gain = (boxLayerInfo->localSEDFlux[NH3_i] + boxLayerInfo->Nitrification + boxLayerInfo->NutsLost[SED][NH_id]) * X_FeN;
 
 			boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex] = gain - boxLayerInfo->NutsLost[SED][Fe_id];
@@ -769,6 +778,7 @@ void DON_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = boxLayerInfo->DONremin;
 		break;
 	case SED:
+	case LAND_BASED:
 		boxLayerInfo->localSEDFlux[DON_i] = FunctGroupArray[LabDetIndex].solDON + FunctGroupArray[RefDetIndex].solDON
 				- boxLayerInfo->DONremin + FunctGroupArray[SedBactIndex].prodnDON;
 
@@ -807,6 +817,7 @@ void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 
 		break;
 	case SED:
+	case LAND_BASED:
 		boxLayerInfo->localSEDFlux[Oxygen_i] = -X_ON * (boxLayerInfo->localSEDFlux[NH3_i] + boxLayerInfo->localSEDFlux[NO3_i]);
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = X_ON * (boxLayerInfo->localSEDFlux[NH3_i]
 				+ boxLayerInfo->localSEDFlux[NO3_i]);
@@ -870,6 +881,7 @@ void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = boxLayerInfo->NutsLost[WC][Si_id];
 		break;
 	case SED:
+	case LAND_BASED:
 		DSi = boxLayerInfo->localSEDTracers[Det_Si_i];
 		boxLayerInfo->localSEDFlux[Si_i] = r_DSi * DSi - boxLayerInfo->NutsLost[SED][Si_id];
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][gain_id] = r_DSi * DSi;
@@ -921,6 +933,8 @@ void Carbon_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 		boxLayerInfo->localWCFlux[C_i] = C_flux;
 		break;
 	case SED:
+	case LAND_BASED:
+
 		C_flux = bm->atomicRatioInfo->C_respiration
 					+ bm->atomicRatioInfo->C_decomp
 					+ bm->atomicRatioInfo->C_trans
@@ -1031,6 +1045,8 @@ void Phosphorus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, in
 
 				break;
 			case SED:
+			case LAND_BASED:
+
 
 				PCM_flux = bm->atomicRatioInfo->PCM_respiration
 					+ bm->atomicRatioInfo->PCM_decomp
@@ -1094,6 +1110,7 @@ void TOP_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index
 		boxLayerInfo->localWCFlux[TOP_i] = TOP_flux;
 		break;
 	case SED:
+	case LAND_BASED:
 		boxLayerInfo->localSEDFlux[TOP_i] = TOP_flux;
 		break;
 	case EPIFAUNA:

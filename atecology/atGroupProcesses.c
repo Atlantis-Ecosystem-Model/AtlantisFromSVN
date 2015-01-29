@@ -702,6 +702,9 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 			boxLayerInfo->DebugInfo[guild][habitatType][DiagnostNH_id] = -FunctGroupArray[guild].uptakeNH[cohort];
 			boxLayerInfo->DebugInfo[guild][habitatType][DiagnostDL_id] = (FunctGroupArray[guild].lysis[cohort] + FunctGroupArray[guild].mortality[0]);
 			break;
+		case LAND_BASED: // Primary producers completely constrained to land
+			Land_PrimaryProduction(bm);
+			break;
 		default:
 			quit("Process type %d not recognised.\n", habitatType);
 			break;
@@ -792,6 +795,10 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		DL = boxLayerInfo->localICETracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
 		DR = boxLayerInfo->localICETracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
 		break;
+	case LAND_BASED:
+		// Nothing to do as yet
+		quit("Invert_Consumers_Process - no support for land based invert consumers yet \n");
+		break;
 	}
 
 	/* Calculate the linear mortality due to oxygen */
@@ -880,11 +887,10 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 				PB_scale = p_PBben;
 			}
 			break;
-			case ICE_BASED:
-
-				FunctGroupArray[guild].iceBact_Scale = 1.0;
-
-
+		case ICE_BASED:
+			FunctGroupArray[guild].iceBact_Scale = 1.0;
+			break;
+		case LAND_BASED:	/* Not supported */
 			break;
 		}
 
@@ -1031,6 +1037,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 	case WC:
 	case SED:
 	case ICE_BASED:
+	case LAND_BASED:
 		quit("Coral can not be anything but an epibenthic (epifauna) group");
 		break;
 	case EPIFAUNA:
@@ -1345,6 +1352,8 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			boxLayerInfo->DebugInfo[guild][SED][DiagnostDLsed_id] = FunctGroupArray[guild].mortality[cohort];
 			break;
 		case EPIFAUNA:
+		case LAND_BASED:
+			quit("Dinoflag_Process no support for epi or land based dinoflags\n");
 			/* Do nothing */
 			break;
 		}

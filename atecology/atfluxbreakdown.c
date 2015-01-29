@@ -864,6 +864,13 @@ void Print_Eat_Diagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, HABITAT_TYP
 			}
 		}
 		break;
+	case LAND_BASED:
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].habitatCoeffs[LAND_BASED] > 0) {
+				fp(bm, llogfp, sp, LAND_BASED, habitatType);
+			}
+		}
+		break;
 	}
 
 }

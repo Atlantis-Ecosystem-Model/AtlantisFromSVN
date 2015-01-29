@@ -47,6 +47,7 @@ extern int *epiOrder;
 extern double ***newwctr; /* new water column tracer */
 extern double ***newsedtr; /* new sediment tracer */
 extern double ***newicetr; /* new ice tracer */
+extern double **newlandtr; /* new land tracer */
 
 extern char **paramStrings;
 extern char **cohortParamStrings;

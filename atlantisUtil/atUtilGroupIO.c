@@ -338,6 +338,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					&FunctGroupArray[groupIndex].isCultured);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isHabDepend", &FunctGroupArray[groupIndex].isHabDepend);
 
+			if(bm->terrestrial_on){
+				Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLandActive", &FunctGroupArray[groupIndex].isLandActive);
+			}
+
 			// Check the lines
 			/* Is producer */
 			FunctGroupArray[groupIndex].isProducer = FALSE;
@@ -1193,6 +1197,11 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 		FunctGroupArray[guild].habitatCoeffs[SED] = 0;
 		FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 0;
 		FunctGroupArray[guild].habitatCoeffs[ICE_BASED] = 0;
+		FunctGroupArray[guild].habitatCoeffs[LAND_BASED] = 0;
+
+
+		if(FunctGroupArray[guild].isLandActive > 0)
+			FunctGroupArray[guild].habitatCoeffs[LAND_BASED]  = 1;
 
 		switch (FunctGroupArray[guild].groupType) {
 		case NUM_GROUP_TYPES:

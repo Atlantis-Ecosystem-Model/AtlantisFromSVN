@@ -51,7 +51,7 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp);
 void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp);
 
 /* Warning and testing prototypes */
-void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, int calltype, char *spotcall, FILE *llogfp);
+void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, int calltype, char *spotcall, FILE *llogfp);
 void Ecology_Starve_Notice(MSEBoxModel *bm, FILE *llogfp);
 
 double Ecology_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, double FSPB_SP, FILE *llogfp);
@@ -91,6 +91,7 @@ void Ecology_Free_Atomic_Info(MSEBoxModel *bm);
 
 double Ecology_Get_Linear_Mortality(MSEBoxModel *bm, int sp, int cohort, int isAdult);
 
+void Ecology_Land_Biology_Process(MSEBoxModel *bm, Box *pBox);
 
 /**
  * Indices of specific functional groups - these just make things faster - it means we don't need to go searching for

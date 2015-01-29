@@ -179,6 +179,7 @@ FILE *haltfp;
 double ***newwctr; /* new water column tracer */
 double ***newsedtr; /* new sediment tracer */
 double ***newicetr; /* new ice tracers */
+double **newlandtr; /* new land tracers */
 
 int verbose = 0;
 int fishtest = 0;
@@ -221,6 +222,9 @@ int runNextTimeStep(MSEBoxModel *bm){
 		writeBMEpiData(bm->ncOfid, bm->ncOfdump, bm, 0);
 		if(bm->ice_on){
 			writeBMIceData(bm->ncOfid, bm->ncOfdump, bm, 0);
+		}
+		if(bm->terrestrial_on){
+			writeBMLandData(bm->ncOfid, bm->ncOfdump, bm, 0);
 		}
 
 		ncsync(bm->ncOfid);
@@ -266,7 +270,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 			bm->tfishout += bm->toutfinc;
 	}
  
-
 	/* Copy MSEBoxModel values to new values - I can use memcpy
 	 * here as the arrays are allocated with my routines which
 	 * guarantee contiguous memory
@@ -275,6 +278,9 @@ int runNextTimeStep(MSEBoxModel *bm){
 	memcpy(newsedtr[0][0], bm->sedtr[0][0], sizeof(double) * bm->nbox * bm->sednz * bm->ntracer);
 	if(bm->ice_on){
 		memcpy(newicetr[0][0], bm->icetr[0][0], sizeof(double) * bm->nbox * bm->icenz * bm->ntracer);
+	}
+	if(bm->terrestrial_on){
+		memcpy(newlandtr[0], bm->landtr[0], sizeof(double) * bm->nbox * bm->nland);
 	}
 
 	/* Calculate stock values for each group */
@@ -348,6 +354,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Harvest_Skip_biology(bm, logfp);
 		}
 	}
+
 	if (do_biology) {
 
 		/* Annual biological events such as spawning and migration dates set */
@@ -377,7 +384,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		Ecology_Invading_Species(bm, bm->dt, logfp);
         
 		if (fishtest) {
-			Ecology_Test_Fish_Total(bm, newwctr, use_bm, "After vertebrate movement", logfp);
+			Ecology_Test_Fish_Total(bm, newwctr, newlandtr, use_bm, "After vertebrate movement", logfp);
 		}
 
 		Ecology_Calculate_Total_Abundance(bm, bm->dt, 0, logfp);
@@ -385,18 +392,25 @@ int runNextTimeStep(MSEBoxModel *bm){
 		if (verbose > 1)
 			printf("Call migration of invertebrates\n");
 
-
 		/* Perform invertebrate migrations */
 		Ecology_Invert_Migration(bm, bm->dt, logfp);
 		if (verbose > 1)
 			printf("Call ecology\n");
 
+
 		/* Do biological processes - step through biology for each box */
 		for (b = 0; b < bm->nbox; b++) {
-			if (bm->boxes[b].type != BOUNDARY) {
+			if(bm->boxes[b].type == LAND){
+
+				/* Do the land stuff */
+				/* Just want to allow groups that are present in the land to reproduce */
+
+				Ecology_Land_Biology_Process(bm, &bm->boxes[b]);
+
+			}else if (bm->boxes[b].type != BOUNDARY) {
 
 				/* Update overlap between group and fisheries distributions */
-				if (bm->flag_fisheries_on) {
+				if (bm->flag_fisheries_on ) {
 					Harvest_Update_Habitat_Overlap(bm, bm->boxes[b].n);
 				}
 
@@ -405,7 +419,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 				/* Check fish abundance */
 				if (fishtest && bm->checkbox) {
 					sprintf(keystrname, "After box %d", b);
-					Ecology_Test_Fish_Total(bm, newwctr, use_tr, keystrname, logfp);
+					Ecology_Test_Fish_Total(bm, newwctr, newlandtr, use_tr, keystrname, logfp);
 				}
  			}
 		}
@@ -423,7 +437,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 	/* Step physics */
 	if (do_physics)
-		physics(bm, newwctr, newsedtr, newicetr, logfp);
+		physics(bm, newwctr, newsedtr, newicetr, newlandtr, logfp);
     
 	#ifdef CLAM_LINK_ENABLED
 	//if(do_CLAMLinkage){
@@ -439,7 +453,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		printf("Call dealing with boundaries\n");
 
 	/* Boundary stuff */
-	boundaries(bm, newwctr, newsedtr, newicetr, logfp);
+	boundaries(bm, newwctr, newsedtr, newicetr, newlandtr, logfp);
     
 	/* Copy new values to MSEBoxModel */
 	memcpy(bm->wctr[0][0], newwctr[0][0], sizeof(double) * bm->nbox * bm->wcnz * bm->ntracer);
@@ -448,6 +462,10 @@ int runNextTimeStep(MSEBoxModel *bm){
 	if(bm->ice_on == TRUE){
 		memcpy(bm->icetr[0][0], newicetr[0][0], sizeof(double) * bm->nbox * bm->icenz * bm->ntracer);
 	}
+
+//	if(bm->terrestrial_on){
+//		memcpy(bm->landtr[0], newlandtr[0], sizeof(double) * bm->nbox * bm->nland);
+//	}
 
 	/* Perform any necessary vertical geometry adjustments */
 	vertgeom(bm, logfp);
@@ -509,6 +527,9 @@ int main(int argc, char *argv[]) {
 	if(bm.ice_on){
 		newicetr = (double ***) alloc3d(bm.ntracer, bm.icenz, bm.nbox);
 	}
+	if(bm.terrestrial_on){
+		newlandtr = (double **) alloc2d(bm.nland, bm.nbox);
+	}
 
 	/* Store model start time */
 	bm.tstart = bm.t;
@@ -546,7 +567,9 @@ int main(int argc, char *argv[]) {
 	}
 	writeBMEpiData(bm.ncOfid, bm.ncOfdump, &bm, 0);
 	
-	printf("Closing %s\n", bm.ncOfname);
+	if(bm.terrestrial_on){
+		writeBMLandData(bm.ncOfid, bm.ncOfdump, &bm, 0);
+	}
 	
 	ncclose(bm.ncOfid);
 	writeBMSummaryData(bm.ncOsumfid, bm.ncOsumdump, &bm);
@@ -860,6 +883,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	if(bm->ice_on)
 		readBMIceInfo(fid,  bm->ncIfname, bm);
 
+	if(bm->terrestrial_on)
+		readBMLandInfo(fid, bm);
 
 	/* Read in the functional group parameters. Need to have read in the number of layers and boxes to allocate arrays
 	 * of the correct size.
@@ -885,6 +910,11 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		bm->icetr = (double ***) alloc3d(bm->ntracer, bm->icenz, bm->nbox);
 	}
 	bm->epi = (double **) alloc2d(bm->nepi, bm->nbox);
+
+	if(bm->terrestrial_on){
+		bm->landtr = (double **) alloc2d(bm->nland, bm->nbox);
+	}
+
 	bm->vol = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->por = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->hddrain = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
@@ -899,6 +929,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		bm->boxes[b].tr = bm->wctr[b];
 		bm->boxes[b].sm.tr = bm->sedtr[b];
 		bm->boxes[b].epi = bm->epi[b];
+		if(bm->terrestrial_on)
+			bm->boxes[b].land.tr = bm->landtr[b];
+
 		bm->boxes[b].volume = bm->vol[b];
 		bm->boxes[b].sm.volume = bm->vol[b] + bm->wcnz;
 		bm->boxes[b].dz = bm->dz[b];
@@ -941,8 +974,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	if(bm->ice_on){
 		readBMIceData(fid, bm->ncIfdump, bm);
 	}
-
-
+	if(bm->terrestrial_on){
+		readBMLandData(fid, bm->ncIfdump, bm);
+	}
 	/* Close input netCDF file */
 	ncclose(fid);
 
@@ -1807,6 +1841,10 @@ void modelshutdown(MSEBoxModel *bm) {
 		free3d((double***) bm->icetr);
 		free2d((double**) bm->icedz);
 	}
+	if(bm->terrestrial_on){
+		free2d((double**) newlandtr);
+		free2d((double**) bm->landtr);
+	}
 
 	i_free2d(bm->checkedalready);
 	free2d(dvol);
@@ -1843,6 +1881,8 @@ void modelshutdown(MSEBoxModel *bm) {
 	if(bm->ice_on){
 		freeBMIceInfo(bm);
 	}
+	if(bm->terrestrial_on)
+		freeBMLandInfo(bm);
 
 	/* Free library specific arrays */
 	if (do_assess){

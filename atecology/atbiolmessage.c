@@ -235,14 +235,10 @@ void Ecology_Starve_Notice(MSEBoxModel *bm, FILE *llogfp) {
 void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int isInitPops, int isDiagnostic) {
 	int sp, sn, rn, den, pid, n, nid, cohort;
 	int k, fished_chrt, stock_id;
-	double biomass;
-	int diff, relk;
+	double biomass, nums;
 
-	diff = bm->wcnz - bm->boxes[ij].nz;
 	for (k = 0; k < bm->boxes[ij].nz; k++) { // loop through each layer in this box.
-		relk = k + diff;
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-
 			if(FunctGroupArray[sp].speciesParams[flag_id]){
 				switch (FunctGroupArray[sp].groupAgeType) {
 				case AGE_STRUCTURED:
@@ -514,7 +510,6 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 		if(bm->ice_on){
 
 			/* Ice layers  */
-
 			for (k = 0; k < bm->boxes[ij].ice.nz; k++) { // Loop through each ice layer
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 					if(FunctGroupArray[sp].speciesParams[flag_id]){
@@ -557,6 +552,102 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 			}
 		}
 
+	}
+
+	if(bm->terrestrial_on){
+		if(bm->boxes[ij].type == LAND){
+			/* The land layer */
+			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+				if(FunctGroupArray[sp].speciesParams[flag_id]){
+					if (FunctGroupArray[sp].habitatCoeffs[LAND_BASED] > 0){
+						switch (FunctGroupArray[sp].groupAgeType) {
+						case AGE_STRUCTURED:
+							for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+								sn = FunctGroupArray[sp].structNTracers[n];
+								rn = FunctGroupArray[sp].resNTracers[n];
+								den = FunctGroupArray[sp].NumsTracers[n];
+								biomass = (bm->boxes[ij].tr[0][sn] + bm->boxes[ij].tr[0][rn]) * bm->boxes[ij].tr[0][den];
+
+								nums = bm->boxes[ij].tr[0][den];
+
+								fprintf(bm->logFile, "land box %d, biomass = %e, sn = %e, rn = %e, den = %e\n", ij, biomass,
+										bm->boxes[ij].tr[0][sn], bm->boxes[ij].tr[0][rn], bm->boxes[ij].tr[0][den]);
+
+								if(isDiagnostic == TRUE){
+									bm->diagnosticBiom[sp] += biomass;
+								}else{
+									bm->totbiom[sp] += biomass;
+									bm->totagepop[sp][n] += biomass;
+									bm->boxBiomass[ij][sp] += biomass;
+
+									/**
+									if((sp == bm->which_check) && (bm->checkstart <= bm->dayt) && ((bm->checkbox == ij) || (bm->checkbox > bm->nbox))){
+										fprintf(llogfp, "TIme: %e in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %.20e, sn = %.20e, rn = %.20e, den = %.20e\n",
+											bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][sn],
+											bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
+									}
+									**/
+
+										if(bm->totbiom[sp] < 0){
+											printf("sn = %e, rn = %e, den = %e\n", bm->boxes[ij].tr[0][sn], bm->boxes[ij].tr[0][rn], nums);
+											quit("Biomass of %s:%d is less than zero after adding biomass from box%d:%d\n", FunctGroupArray[sp].groupCode, n, ij, k);
+										}
+
+									/* If this is the initPopulations call then do the extra steps */
+									if (isInitPops == FALSE) {
+										bm->reg_prop[sp][nreg] += biomass;
+									} else {
+										bm->initreg_prop[sp][nreg] += biomass;
+
+										/* Need to store target species biomass here so can be used in calculations for Dan Holland's
+										 economically based effort model (movement code not executed before Economics done, so need
+										 to do the first round of values here first, so don't just end up with zero values everywhere
+										 and no valid effort allocation).
+										 */
+										bm->targetspbiom[sp][ij] += biomass;
+
+										totden[sp][n] += nums;
+
+										bm->calcNstartPerPred[sp][hist_id] += nums;
+										/**/
+										if (bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))) {
+											fprintf(llogfp, "%s in land box %d contribs %.16f to totden:%d %e\n", FunctGroupArray[sp].groupCode, ij, nums, n,
+													totden[sp][n]);
+										}
+										/**/
+
+										/* Get initial young-of-the-year stock sizes - so can check
+										 for artifical reseeding */
+										stock_id = bm->group_stock[sp][ij][k];
+
+										bm->stock_struct_prop[sp][n][stock_id] += nums;
+										bm->calcTrackedMort[sp][n][stock_id][start_id] += nums;
+
+
+										if (bm->debug && ((bm->debug == debug_stock) && ((sp == bm->which_check) || (sp == bm->move_check)))) {
+											fprintf(llogfp, "sp: %s, adding: %e, stock-%d: %.12f, totden: %e\n", FunctGroupArray[sp].groupCode, nums,
+													stock_id, bm->stock_struct_prop[sp][n][stock_id], totden[sp][n]);
+										}
+
+										/* Starting YOY */
+										if (n < FunctGroupArray[sp].numGeneTypes)
+											tot_yoy[sp][stock_id] += (FunctGroupArray[sp].boxPopRatio[ij][k][0][0] * (bm->boxes[ij].tr[0][sn] + bm->boxes[ij].tr[0][rn])
+													* nums);
+									}
+
+								}
+							}
+
+							break;
+						case AGE_STRUCTURED_BIOMASS:
+						case BIOMASS:
+							quit("no support for land based inverts\n");
+							break;
+						}
+					}
+				}
+			}
+		}
 	}
 }
 

@@ -54,7 +54,7 @@ void bioturb(MSEBoxModel *bm, double ***newwc, double ***newsed)
         Box *bp = &bm->boxes[b];
 	SedModel *sm = &bm->boxes[b].sm;
 
-	if( bp->type != BOUNDARY ) {
+	if( bp->type != BOUNDARY && bp->type != LAND) {
 	    /* Diffusion - based on diffusion in bioirrigation */
 	    partic_diff(bm,bp,sm,newwc[b],newsed[b]);
 

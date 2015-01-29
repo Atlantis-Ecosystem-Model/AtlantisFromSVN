@@ -144,7 +144,7 @@ extern double Susp_Sed, cell_depth, DRdepth, O2depth, newO2depth, current_layer_
 
 extern double tot_model_area, Enviro_turb, BioirrigEnh, BioturbEnh;
 
-extern int numwcvar, numepivar, numdiagvar, numfstatvar, numicevar, first_year, idum;
+extern int numwcvar, numepivar, numlandvar, numdiagvar, numfstatvar, numicevar, first_year, idum;
 
 /* Flags and switches */
 extern int flagtrecruitdistrib, flagresp, flagkdrop, flagbactstim, flagchangepop, REEFchange_max_num, FLATchange_max_num, SOFTchange_max_num, readin_popratio;
@@ -346,9 +346,11 @@ void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp);
 /* Functions associated with building and freeing the tracer arrays */
 void Tracer_Array_Free(MSEBoxModel *bm);
 void Epi_Tracer_Array_Free(MSEBoxModel *bm);
+void Land_Tracer_Array_Free(MSEBoxModel *bm);
 void Build_TrName_NameList(MSEBoxModel *bm);
 void Build_Diagnostic_NameList(MSEBoxModel *bm);
 void Build_EPI_NameList(MSEBoxModel *bm);
+void Build_LAND_NameList(MSEBoxModel *bm);
 
 /* The biological process and change of equation function declarations */
 int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
@@ -440,3 +442,8 @@ double 	Get_Ice_Vertebrate_Habitat_Rating(MSEBoxModel *bm, int guildcase, int st
 void 	Calculate_IceBact_Scale(MSEBoxModel *bm, HABITAT_TYPES habitatType, BoxLayerValues *boxLayerInfo);
 void 	Calculate_Ice_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild, double ***spPREYinfo, double *avail_Ice_Bact);
 
+/* Land based processes */
+void Land_HabitatState(MSEBoxModel *bm);
+void Land_PrimaryProduction(MSEBoxModel *bm);
+void Land_Biology_Process(MSEBoxModel *bm);
+void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *localWCFlux, FILE *llogfp);

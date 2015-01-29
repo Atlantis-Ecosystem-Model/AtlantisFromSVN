@@ -457,7 +457,7 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 		}
 
 		/* determine biomass available */
-		prey_eat =  prey_avail * prey_active * pHscalar;
+		prey_eat =  prey_avail * pHscalar;
 		EATINGinfo[preyGuildID][prey_chrt][habitat] = prey_eat;
 
 		/**
@@ -1899,7 +1899,7 @@ void Calculate_SedBact_Scale(MSEBoxModel *bm, HABITAT_TYPES habitatType, BoxLaye
 void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort, int level_id, int habitat, int prey, int prey_chrt,
 		BoxLayerValues *boxLayerInfo, double scalar, int global_contrib) {
 	double biomass_correction, step1;
-	int prey_stock_type, diff, relk, preystock, pred_stock_type, stock_id;
+	int preystock, stock_id;
 	double scalar2 = (double)(global_contrib);
 	int isGlobal = (FunctGroupArray[guildcase].diagTol == 2 && it_count == 1);
 
@@ -1907,10 +1907,6 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 		return;
 
 	/* Update the invertebrate eaten values  - the vertebrates have already been handled in Partition_Grazed_Fish. */
-	prey_stock_type = (int) (FunctGroupArray[prey].speciesParams[stockstruct_type_id]);
-    pred_stock_type = (int) (FunctGroupArray[guildcase].speciesParams[stockstruct_type_id]);
-	diff = bm->wcnz - bm->boxes[bm->current_box].nz;
-	relk = bm->current_layer + diff;
 	preystock = 0;
     stock_id = 0;
 
@@ -1993,7 +1989,7 @@ void Construct_Prey_Info(MSEBoxModel *bm, FILE *llogfp, BoxLayerValues *boxLayer
 				/* Nothing to do here - it will be done as assessed in Calculate_PreyAvail() */
 				break;
 			case AGE_STRUCTURED_BIOMASS:
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 					PREYinfo[guild][cohort][habitat_type] = boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]] * FunctGroupArray[guild].habitatCoeffs[habitat_type];
 				}
 				break;

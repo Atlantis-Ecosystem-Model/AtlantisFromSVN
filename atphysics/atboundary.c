@@ -37,7 +37,7 @@
  * values for all tracers stays constant at the value that
  * was read at the start of the model run.
  */
-void boundaries(MSEBoxModel *bm, double ***newwctr, double ***newsedtr,  double ***newicetr,  FILE *llogfp)
+void boundaries(MSEBoxModel *bm, double ***newwctr, double ***newsedtr,  double ***newicetr, double **newlandtr,  FILE *llogfp)
 {
     int b = 0;
     int k = 0;
@@ -77,6 +77,14 @@ void boundaries(MSEBoxModel *bm, double ***newwctr, double ***newsedtr,  double 
 					}
 				}
 			}
+
+			if(bm->terrestrial_on){
+				/* Loop over each land tracer */
+				for(n=0; n<bm->nland; n++){
+					newlandtr[b][n] = bp->land.tr[n];
+				}
+			}
 		}
+
 	}
 }

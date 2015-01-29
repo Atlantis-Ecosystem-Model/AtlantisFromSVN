@@ -50,8 +50,10 @@
 
 extern Namelist *trnamelist;
 extern Namelist *epinamelist;
+extern Namelist  *landnamelist;
 extern int nEpiSize;
 extern int nTrSize;
+extern int nLandSize;
 
 /**
  *\brief Function to add a tracer to a given tracer array
@@ -104,6 +106,16 @@ void Epi_Tracer_Array_Free(MSEBoxModel *bm) {
 			free(epinamelist[index].name);
 	}
 	free(epinamelist);
+}
+
+/**
+ * \brief Free the trnamelist tracer array.
+ *
+ *
+ */
+void Land_Tracer_Array_Free(MSEBoxModel *bm) {
+
+	free(landnamelist);
 }
 
 /*
@@ -463,6 +475,23 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 
 	Add_Tracer(&epinamelist, index++, NULL, NULL, 0, 0, 0);
 
+}
+
+/**
+ * \brief Build the land tracer array based on the values loaded from the functional group input file.
+ *
+ *
+ */
+void Build_LAND_NameList(MSEBoxModel *bm) {
+	int size = 2;
+	int index = 0;
+
+	landnamelist = (Namelist *) malloc(size * sizeof(Namelist));
+
+	nLandSize = size - 1;
+
+	Add_Tracer(&landnamelist, index++, "Soil", &Soil_i, 0, 0, 0);
+	Add_Tracer(&landnamelist, index++, NULL, NULL, 0, 0, 0);
 }
 
 /**

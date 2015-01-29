@@ -54,7 +54,7 @@
  *   totden:	tot numbers for each vertebrate group in each cohort
  *
  */
-void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, int calltype, char *spotcall, FILE *llogfp) {
+void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, int calltype, char *spotcall, FILE *llogfp) {
 	int ij, k, n, sp, den;
 	double diff, buffsize, totold, totnew;
 
@@ -71,7 +71,16 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, int calltype, cha
 	if (!calltype) {
 		/* Use box model stored values */
 		for (ij = 0; ij < bm->nbox; ij++) {
-			if (bm->boxes[ij].type != BOUNDARY) {
+			if (bm->boxes[ij].type == LAND) {
+				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+					if (FunctGroupArray[sp].isVertebrate == TRUE && FunctGroupArray[sp].habitatCoeffs[LAND_BASED]) {
+						for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+							den = FunctGroupArray[sp].NumsTracers[n];
+							totden[sp][n] += bm->boxes[ij].tr[0][den];
+						}
+					}
+				}
+			}else if (bm->boxes[ij].type != BOUNDARY) {
 				for (k = 0; k < bm->boxes[ij].nz; k++) {
 					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 						if (FunctGroupArray[sp].isVertebrate == TRUE) {
@@ -87,7 +96,37 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, int calltype, cha
 	} else {
 		/* Use new updated values */
 		for (ij = 0; ij < bm->nbox; ij++) {
-			if (bm->boxes[ij].type != BOUNDARY) {
+			if (bm->boxes[ij].type == LAND) {
+				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+					if (FunctGroupArray[sp].isVertebrate == TRUE && FunctGroupArray[sp].habitatCoeffs[LAND_BASED] > 0) {
+						for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+							den = FunctGroupArray[sp].NumsTracers[n];
+
+							if (ij <= bm->current_box) {
+								/* piggy back on normal tracers */
+								totden[sp][n] += valtr[ij][0][den];
+
+								/*
+								 if(bm->debug && ((bm->debug > debug_stock) && bm->current_box == bm->checkbox && sp == bm->which_check && (bm->dayt > bm->checkstart))){
+								 fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n",
+								 FunctGroupArray[sp].groupCode, ij, k, valtr[ij][k][den], totden[sp][n]);
+								 }
+								 */
+
+							} else {
+								totden[sp][n] += bm->boxes[ij].tr[0][den];
+
+								/*
+								 if(bm->debug && ((bm->debug > debug_stock) && bm->current_box == bm->checkbox && sp == bm->which_check && (bm->dayt > bm->checkstart))){
+								 fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n",
+								 FunctGroupArray[sp].groupCode, ij, k, bm->boxes[ij].tr[k][den], totden[sp][n]);
+								 }
+								 */
+							}
+						}
+					}
+				}
+			}else if (bm->boxes[ij].type != BOUNDARY) {
 				for (k = 0; k < bm->boxes[ij].nz; k++) {
 					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 						if (FunctGroupArray[sp].isVertebrate == TRUE) {

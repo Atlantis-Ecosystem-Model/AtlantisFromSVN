@@ -89,7 +89,7 @@ void settleBMwc(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogfp
 		else if( v > 0.0 ) {
 			/* Loop over each box */
 			for(b=0; b<bm->nbox; b++)
-			if( bm->boxes[b].type != BOUNDARY )
+			if( bm->boxes[b].type != BOUNDARY && bm->boxes[b].type)
 				advect_up(&bm->boxes[b],v*bm->dt,n,newwc[b]);
 		}
 
@@ -109,7 +109,7 @@ void settleBMwc(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogfp
 		else if( v < 0.0 ) {  /* Sinking particles */
 			/* Loop over each box */
 			for(b=0; b<bm->nbox; b++) {
-			if( bm->boxes[b].type != BOUNDARY ) {
+			if( bm->boxes[b].type != BOUNDARY && bm->boxes[b].type != LAND) {
 				double m = advect_down(&bm->boxes[b],-v*bm->dt,n,newwc[b]);
 
 
@@ -131,7 +131,7 @@ void settleBMwc(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogfp
 
 	 /* Loop over each box, depositing material to sediments */
     for(b=0; b<bm->nbox; b++)
-		if( bm->boxes[b].type != BOUNDARY )
+		if( bm->boxes[b].type != BOUNDARY && bm->boxes[b].type != LAND)
 			deposit(bm,&bm->boxes[b],bm->atPhysicsModule->masstosed[b],newwc[b],newsed[b],llogfp);
 
     /* Re-calculate layer coordinates */

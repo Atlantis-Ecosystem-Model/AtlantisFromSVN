@@ -111,7 +111,7 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 		Box *bp = &bm->boxes[b];
 		double vol = bp->volume[k];
 
-		if (bp->type == BOUNDARY)
+		if (bp->type == BOUNDARY || bp->type == LAND)
 			continue;
 
 		if (pss->watertsid >= 0) {
@@ -274,7 +274,7 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 			double a = bm->boxes[b].area;
 
 			/* Skip boundary boxes */
-			if (bm->boxes[b].type == BOUNDARY)
+			if (bm->boxes[b].type == BOUNDARY || bm->boxes[b].type == LAND)
 				continue;
 
 			/* Loop over each tracer */
@@ -348,7 +348,7 @@ double fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, double scale, doub
 		int n;
 
 		/* Skip boundary boxes */
-		if (bm->boxes[b].type == BOUNDARY)
+		if (bm->boxes[b].type == BOUNDARY || bm->boxes[b].type == LAND)
 			continue;
 
 		/* Check for complete drying of top layer */

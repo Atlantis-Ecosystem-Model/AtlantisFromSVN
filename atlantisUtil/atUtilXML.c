@@ -926,7 +926,7 @@ xmlXPathObjectPtr Util_XML_Get_Node_List(int type, xmlNodePtr parent, char *attr
 	 */
 	Build_Node_XPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
 
-	if (verbose > 0)
+	if (verbose > 2)
 		printf("Util_XML_Get_Node_List: xpath = %s\n", xpath);
 
 	attributeNode = Execute_Xpath_Expression(parent->doc, (unsigned char *) xpath, NULL);
@@ -989,7 +989,7 @@ void Util_XML_Set_Node_Value(int type, xmlNodePtr parent, char *attributeName, c
 
 	Build_Node_XPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
 	
-	if (verbose > 0)
+	if (verbose > 2)
 		printf("Util_XML_Set_Node_Value: xpath = %s with value %s\n", xpath, value);
 
 	
@@ -1012,7 +1012,7 @@ void Util_XML_Replace_Node_Value(int type, xmlNodePtr parent, char *attributeNam
 
 	Build_Node_XPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
 
-	if (verbose > 0)
+	if (verbose > 2)
 		printf("Util_XML_Replace_Node_Value: xpath = %s with value %s\n", xpath, value);
 
 	attributeNode = Execute_Xpath_Expression(parent->doc, (unsigned char *) xpath, NULL);
@@ -1111,7 +1111,7 @@ int Util_XML_Get_Value_Double(char *fileName, int type, int localecotest, int is
 		*returnValue = 0.0;
 		return FALSE;
 	}
-	if (verbose > 1)
+	if (verbose > 2)
 		printf("value = %e\n", value);
 	Check_Value(valueName, value, entry_type, valueName);
 	if (localecotest > 2)
@@ -1148,7 +1148,7 @@ int Util_XML_Get_Value_Integer(char *fileName, int type, int localecotest, int i
 	/* Sucessfully found parameter - convert to double, check and return.*/
 	value = Util_XML_Get_Node_Value_Int(fileName, ATLANTIS_ATTRIBUTE, attributeNode);
 
-	if (verbose > 1)
+	if (verbose > 2)
 		printf("value = %d\n", value);
 
 	/* Check the values */
@@ -1186,7 +1186,7 @@ int Util_XML_Get_Value_String(char *fileName, int type, int isRequired, xmlNodeP
 	/* Sucessfully found parameter - convert to double, check and return.*/
 	value = Util_XML_Get_Node_Value_String(ATLANTIS_ATTRIBUTE, attributeNode);
 
-	if (verbose > 1)
+	if (verbose > 2)
 		printf("Util_XML_Get_Value_String: Read in value %s for variable %s\n", value, valueName);
 
 	if (value == NULL && isRequired == TRUE) {
@@ -1649,7 +1649,7 @@ double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild
 	if (!(_finite(value)) || !(_finite(value))) {
 		quit("Util_XML_Get_Species_Node_Value value is undefined for group %s value = %e", FunctGroupArray[guild].groupCode, value);
 	}
-	if (verbose > 1)
+	if (verbose > 2)
 		printf("Ecosystem parameter: %s = %e\n", FunctGroupArray[guild].groupCode, value);
 	Check_Value(FunctGroupArray[guild].groupCode, value, paramStruct[paramID].checkType, paramStruct[paramID].tag);
 
@@ -1672,7 +1672,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	 */
 	index = Util_XML_Get_Param_Index(speciesParamStructArray, tot_prms, paramID);
 
-	if (verbose > 1)
+	if (verbose > 2)
 		printf("Read species parameters %s\n", speciesParamStructArray[index].tag);
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, speciesParamStructArray[index].tag);

@@ -86,7 +86,7 @@ void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 		/* Reset bottom rate to zero as can't upwell from the sediments here */
 		mrate[0] = 0.0;
 
-		if (bp->type != BOUNDARY) {
+		if (bp->type != BOUNDARY && bp->type != LAND) {
 			/* Loop over each tracer */
 			for (n = 0; n < bm->ntracer; n++) {
 				/* Skip tracers not in water column and not dissolved */

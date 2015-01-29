@@ -1218,22 +1218,36 @@ void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
 						rn = FunctGroupArray[sp].resNTracers[cohort];
 
 						for(b = 0; b < bm->nbox; b++){
-							if(bm->boxes[b].type != BOUNDARY){
-								/* Cover the wc tracers first */
 
-								// Loop through each wc layer
-								for (k=0; k<bm->boxes[b].nz; k++) {
-									fprintf(llogfp, "Before - sizeScaler = %e\n", sizeScaler);
-									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
-									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
-									bm->boxes[b].tr[k][sn] = bm->boxes[b].tr[k][sn] * sizeScaler;
-									bm->boxes[b].tr[k][rn] = bm->boxes[b].tr[k][rn] * sizeScaler;
-									fprintf(llogfp, "After\n");
-									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
-									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
-								}
+							if(bm->boxes[b].type == LAND && FunctGroupArray[sp].habitatCoeffs[LAND_BASED] > 0){
+								/* Cover the wc tracers first */
+								fprintf(llogfp, "Before - sizeScaler = %e\n", sizeScaler);
+								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[0][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, bm->boxes[b].tr[0][sn]);
+								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[0][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, bm->boxes[b].tr[0][rn]);
+								bm->boxes[b].tr[0][sn] = bm->boxes[b].tr[0][sn] * sizeScaler;
+								bm->boxes[b].tr[0][rn] = bm->boxes[b].tr[0][rn] * sizeScaler;
+								fprintf(llogfp, "After\n");
+								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[0][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, bm->boxes[b].tr[0][sn]);
+								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[0][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, bm->boxes[b].tr[0][rn]);
+
 								/* No support for SED or EPI yet */
-							}
+
+							}else if(bm->boxes[b].type != BOUNDARY){
+									/* Cover the wc tracers first */
+
+									// Loop through each wc layer
+									for (k=0; k<bm->boxes[b].nz; k++) {
+										fprintf(llogfp, "Before - sizeScaler = %e\n", sizeScaler);
+										fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
+										fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
+										bm->boxes[b].tr[k][sn] = bm->boxes[b].tr[k][sn] * sizeScaler;
+										bm->boxes[b].tr[k][rn] = bm->boxes[b].tr[k][rn] * sizeScaler;
+										fprintf(llogfp, "After\n");
+										fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
+										fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
+									}
+									/* No support for SED or EPI yet */
+								}
 						}
 					}
 				}

@@ -105,7 +105,7 @@ double Susp_Sed, tot_model_area,
 	H2Otemp,current_SALT, current_PH,  Bact_stim,	current_depth, area_reef, area_flat, LocalRugosity,
 	area_canyon, area_box, area_soft, current_SALT, current_PH, current_ARAG;
 
-int numwcvar, numepivar, numdiagvar, numfstatvar, numicevar, first_year, idum;
+int numwcvar, numepivar, numlandvar, numdiagvar, numfstatvar, numicevar, first_year, idum;
 
 /* defining sizes for arrays for preference and fish distribution parameters*/
 int BEDchange_max_num, Tchange_max_num, Schange_max_num, PHchange_max_num, Vchange_max_num;
