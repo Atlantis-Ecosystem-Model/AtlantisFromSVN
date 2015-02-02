@@ -202,7 +202,7 @@ extern double wcLayerThick, smLayerThick; /* depth of wc and sm layer */
 //extern int RefDetIndex;
 //extern int CarrionIndex;
 
-extern int ***DIET_check;
+extern double ***DIET_check;
 
 /*
  *

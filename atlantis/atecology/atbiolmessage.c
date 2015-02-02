@@ -1991,7 +1991,7 @@ static void Write_DietCheck(FILE *fid, MSEBoxModel *bm) {
 				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 					flag_sp = (int) (FunctGroupArray[prey].speciesParams[flag_id]);
 					if (flag_sp) {
-						fprintf(fid, " %d", DIET_check[sp][prey][habitat]);
+						fprintf(fid, " %e", DIET_check[sp][prey][habitat]);
 					}
 				}
 				fprintf(fid, "\n");

@@ -2052,8 +2052,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 	i_free3d(numMortChanges);
 
 	free4d(spPreyAvail);
-
-	i_free3d(DIET_check);
+	free3d(DIET_check);
 
 
 	Free_Imposed_Recruits(bm);
@@ -2184,7 +2183,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	}
 
 	cysts = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 0.0);
-	DIET_check = Util_Alloc_Init_3D_Int(bm->num_active_habitats, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
+	DIET_check = Util_Alloc_Init_3D_Double(bm->num_active_habitats, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	EndDay = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	EndDayOld = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	EATINGinfo = (double **) alloc2d(bm->num_active_habitats, bm->K_num_tot_sp + 2);

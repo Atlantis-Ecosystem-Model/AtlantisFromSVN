@@ -220,7 +220,7 @@ int		*DiagBioflag;   /* Diagnostics - Flag vector for flag_id checking variables
 int		*DiagActiveflag; /* Diagnostics - Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
 
 
-int ***DIET_check;
+double ***DIET_check;
 /*******************************************************************
 Defining keys to arrays for preference and fish distribution parameters.
 These are exactly the same as the names used in the parameter file.
