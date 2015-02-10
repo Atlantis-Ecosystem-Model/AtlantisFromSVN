@@ -2339,12 +2339,12 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 			/**/
 		}
 	}
-		if (FunctGroupArray[guild].isVertebrate == FALSE) {
-			boxLayerInfo->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += biomassToDL / propSediment;
+	if (FunctGroupArray[guild].isVertebrate == FALSE) {
+		boxLayerInfo->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += biomassToDL / propSediment;
 
-			if (FunctGroupArray[guild].groupAgeType == BIOMASS)
-				FunctGroupArray[guild].deadGlobal[cohort] = FunctGroupArray[guild].dead[cohort];
-		}
+		if (FunctGroupArray[guild].groupAgeType == BIOMASS)
+			FunctGroupArray[guild].deadGlobal[cohort] = FunctGroupArray[guild].dead[cohort];
+	}
 
 }
 
