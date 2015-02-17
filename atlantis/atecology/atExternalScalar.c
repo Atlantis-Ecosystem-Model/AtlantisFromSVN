@@ -53,6 +53,7 @@ void Init_External_Scalars(MSEBoxModel *bm) {
 
 		/* Read the list of files */
 		readkeyprm_s(fp, "externalBiologyForcingFile", bm->externalBiologyInput->fname);
+		readkeyprm_i(fp, "externalBiologyForcingFile_rewind", &bm->externalBiologyInput->rewind);
 
 		/* Allocate memory for the species lookup data */
 		bm->externalBiologyInput->Species_Cohort_Lookup = Util_Alloc_Init_3D_Int(NUM_BIOLOGY_SCALAR, bm->K_num_max_cohort, bm->K_num_tot_sp, -1);
@@ -181,14 +182,9 @@ void Open_Scalar_Prop(MSEBoxModel *bm, EcologyScalarData *propInput) {
 	/* Find out how many time steps are in the file */
 	ncdiminq(propInput->fid, propInput->t_did, NULL, &propInput->nstep);
 
-	printf("MAXBUFMEM = %ld\n",MAXBUFMEM);
-	printf("propInput->nstep = %ld\n", propInput->nstep);
-
 	propInput->nbuf = min(MAXBUFMEM/bytes, propInput->nstep);
 	if (propInput->nbuf < 1)
 		propInput->nbuf = 1;
-
-	printf("propInput->nbuf = %ld\n", propInput->nbuf);
 
 	/* allocate memory for the time data and read it all in */
 	propInput->timeDataBuffer = (double *) alloc1d(propInput->nbuf);
@@ -207,6 +203,7 @@ void Open_Scalar_Prop(MSEBoxModel *bm, EcologyScalarData *propInput) {
 	propInput->bufstart = -1;
 	propInput->bufend = -1;
 	propInput->nextrec = 0;
+	propInput->rewindCount = 0;
 
 	/* Reset netCDF error handling */
 	ncopts = NC_VERBOSE | NC_FATAL;
@@ -357,7 +354,7 @@ void Get_Scalar_Property(MSEBoxModel *bm, EcologyScalarData *propInput) {
 	double ***array;
 	long start[3];
 	long count[3];
-	long numTimeValues =  min(propInput->nbuf, propInput->nstep-tstepnum);
+	long numTimeValues =  min(propInput->nbuf, propInput->nstep-tstepnum);	/* min of total values, and values we have yet to load */
 
 	propInput->current_nbuf = numTimeValues;
 	ncopts = NC_VERBOSE | NC_FATAL;
@@ -421,8 +418,27 @@ void Calc_Scalar_Values(MSEBoxModel *bm, EcologyScalarData *propInput) {
 	if (verbose)
 		fprintf(stderr, "Entering calcScalarValues\n");
 
-	if(bm->t > propInput->timeDataBuffer[propInput->current_nbuf - 1] && propInput->bufend < propInput->nstep){
-		Get_Scalar_Property(bm, propInput);
+	/* Are we at the end of our data? */
+	if(bm->t > propInput->timeDataBuffer[propInput->current_nbuf - 1]){
+		/* Do we have more data to load? */
+		if( propInput->bufend < (propInput->nstep - 1)){
+			Get_Scalar_Property(bm, propInput);
+		}else{
+			/* Are we rewinding? */
+			if(propInput->rewind == TRUE){
+				/* Reset back to the start */
+				propInput->bufstart = -1;
+				propInput->bufend = -1;
+				propInput->nextrec = 0;
+
+				Get_Scalar_Property(bm, propInput);
+				propInput->rewindCount++;
+
+				for(index = 0; index< propInput->current_nbuf; index++){
+					propInput->timeDataBuffer[index] = propInput->timeDataBuffer[index] + propInput->nstep * propInput->rewindCount * propInput->dt;
+				}
+			}
+		}
 	}
 
 	/* Work out what timestep we should be using. If there isn't a match then interpolate between two time steps */

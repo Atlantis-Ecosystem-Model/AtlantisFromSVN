@@ -2973,6 +2973,8 @@ typedef struct {
 	int currentTimeIndex;
 
 	int ***Species_Cohort_Lookup;
+	int rewind;
+	int rewindCount;
 
 /*@}*/
 
