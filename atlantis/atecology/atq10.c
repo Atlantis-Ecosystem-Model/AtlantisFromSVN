@@ -254,10 +254,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 
 			sp_q10eff = (int) FunctGroupArray[sp].speciesParams[flagq10eff_id];
 
-			if((FunctGroupArray[sp].Tcorr * pHscalar) < 1.0)
-				Tscalar = FunctGroupArray[sp].Tcorr * pHscalar;
-			else
-				Tscalar = 1.0 / (FunctGroupArray[sp].Tcorr * pHscalar);
+			Tscalar = FunctGroupArray[sp].Tcorr * pHscalar;
 
 			if (sp_q10eff == 1) {
 				FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * Tscalar;
@@ -265,10 +262,10 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 				FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * Tscalar;
 				FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * Tscalar;
 			} else if (sp_q10eff == 2) {
-				FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * Tscalar;
-				FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] * Tscalar;
-				FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * Tscalar;
-				FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * Tscalar;
+				FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] / Tscalar;
+				FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] / Tscalar;
+				FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] / Tscalar;
+				FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] / Tscalar;
 			}
 		}
 	}
