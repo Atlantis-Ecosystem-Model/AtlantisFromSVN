@@ -334,7 +334,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 
 							newwat = (newwc[b][k][n] * oldvol + dtr[b][k][n]) / newvol;
 
-						if (newwat < 0 && newwc[b][k][n] != bm->min_pool) {
+							if (newwat < 0 && newwc[b][k][n] != bm->min_pool) {
 								//printf("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
 								warn("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
 										bm->tinfo[n].name, newwc[b][k][n], newwat, b, k, oldvol, newvol, dtr[b][k][n]);
