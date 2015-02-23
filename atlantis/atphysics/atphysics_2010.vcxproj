@@ -89,6 +89,7 @@
     <ClCompile Include="athydromod.c" />
     <ClCompile Include="aticeIO.c" />
     <ClCompile Include="atindex.c" />
+    <ClCompile Include="atLandIO.c" />
     <ClCompile Include="atparamIO.c" />
     <ClCompile Include="atphysics.c" />
     <ClCompile Include="atPhysicsModule.c" />
