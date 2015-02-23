@@ -29,6 +29,7 @@
     <ClCompile Include="attime.c" />
     <ClCompile Include="atvertprocesses.c" />
     <ClCompile Include="atIceProcesses.c" />
+    <ClCompile Include="atLandProcess.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\atAdditionalTracer.h" />

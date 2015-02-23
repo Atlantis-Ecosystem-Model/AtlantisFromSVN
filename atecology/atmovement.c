@@ -455,12 +455,13 @@ static void Get_Vert_Diet(MSEBoxModel *bm, double ***preyamt, int ij, int k, int
 	double upper, lower;
 	double *boxLayerTracers;
 	int habitat;
+	int stock_id = bm->group_stock[prey][ij][k];
 
 	boxLayerTracers = bm->boxes[ij].tr[k];
 	habitat = WC;
 
 	/* Identify the stock under consideration */
-	int stock_id = bm->group_stock[prey][ij][k];
+	
 
 	/* For each cohort */
 	for (n = 0; n < FunctGroupArray[prey].numCohortsXnumGenes; n++) {
