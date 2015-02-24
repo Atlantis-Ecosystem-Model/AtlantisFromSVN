@@ -500,7 +500,7 @@ static void Get_Vert_Diet(MSEBoxModel *bm, double ***preyamt, int ij, int k, int
 		/** Prey and refuges available **/
 		/* Vertebrate prey */
 		for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-			if (FunctGroupArray[prey].speciesParams[flag_id] == TRUE) {
+			if (FunctGroupArray[pred].speciesParams[flag_id] == TRUE) {
 				if(!counted[prey][n]){
 					for(predstage = 0; predstage < FunctGroupArray[pred].numStages; predstage++){
 						if(bm->flag_olddiet){

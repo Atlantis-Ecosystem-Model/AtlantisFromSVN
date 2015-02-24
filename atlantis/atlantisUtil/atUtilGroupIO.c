@@ -1076,6 +1076,10 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free3d(FunctGroupArray[i].AGEnewden);
 			free3d(FunctGroupArray[i].agingVERT);
 			free4d(FunctGroupArray[i].boxPopRatio);
+			free1d(FunctGroupArray[i].FSPB);
+			free1d(FunctGroupArray[i].scaled_FSPB);
+			
+			
 			break;
 		case BIOMASS:
 			free2d(FunctGroupArray[i].cohortSpeciesParams);
@@ -1200,8 +1204,10 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 		FunctGroupArray[guild].habitatCoeffs[LAND_BASED] = 0;
 
 
-		if(FunctGroupArray[guild].isLandActive > 0)
-			FunctGroupArray[guild].habitatCoeffs[LAND_BASED]  = 1;
+		if(bm->terrestrial_on){
+			if(FunctGroupArray[guild].isLandActive > 0)
+				FunctGroupArray[guild].habitatCoeffs[LAND_BASED]  = 1;
+		}
 
 		switch (FunctGroupArray[guild].groupType) {
 		case NUM_GROUP_TYPES:
