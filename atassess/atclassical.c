@@ -730,6 +730,7 @@ void PerfectKnowSummary(MSEBoxModel *bm, int sp, double assess_flag_sp, double t
 	med_biom = 0;
 	bot_biom = 0;
 	top_biom = 0;
+	biom_yoy = 0;
     
 	/** Find new recruitment and biomass estimates **/
 	for (b = 0; b < bm->nbox; b++) {
@@ -787,6 +788,7 @@ void PerfectKnowSummary(MSEBoxModel *bm, int sp, double assess_flag_sp, double t
     
     /** Work out M and F */
     calcM = 0.0;
+	calcF = 0.0;
     counter = 0.0;
     for (nc = 0; nc < Ncohorts; nc++) {
         for (k = 0; k < maxstock; k++) {

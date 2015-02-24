@@ -2530,6 +2530,8 @@ void TierSixRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
     int Ntriggers = bm->RBCestimation.NumTriggers;
     double regsumcatch, totsumcatch, adjTAC, prev_RBC, localcatch;
     double HistCatch = 0.0;
+
+	localcatch = 0.0;
     
     // Get historical level of catch
     for (iy = 0; iy < bm->RBCestimation.RBCspeciesParam[species][HistYrMax_id]; iy++){

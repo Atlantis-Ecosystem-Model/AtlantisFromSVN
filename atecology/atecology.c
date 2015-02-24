@@ -1982,10 +1982,14 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	if(bm->ice_on == TRUE){
 		initialIceBiomass = Util_Alloc_Init_1D_Double(bm->nicetracer, 0.0);
 	}
-	if(bm->terrestrial_on){
-		initialLandBiomass = Util_Alloc_Init_1D_Double(bm->nland, 0.0);
+	else{
+		initialIceBiomass = NULL;
 	}
-
+	if (bm->terrestrial_on){
+		initialLandBiomass = Util_Alloc_Init_1D_Double(bm->nland, 0.0);
+	}	else{
+		initialLandBiomass = NULL;
+	}
 	/* Set pointers to sediment and epibenthic cells */
 
 	/***/
@@ -2752,7 +2756,9 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 				}
 				break;
 			case ICE_BASED:
-				biomass = initialIceBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+					biomass = initialIceBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+				}
 				break;
 			}
 
@@ -3078,7 +3084,7 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 	int i, hab;
 	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 	int isGlobal;
-	double iceFlux;
+	double iceFlux = 0.0;
 
 	boxLayerInfo->sDLscale = 1.0;
 	boxLayerInfo->sDRscale = 1.0;
