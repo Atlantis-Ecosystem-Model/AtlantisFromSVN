@@ -2229,6 +2229,11 @@ typedef enum {
 	//F40_phd_id,
 	//F48_phd_id,
     
+    // US tier scalars
+    USsig1_id,
+    USsig2_id,
+    USsig3_id,
+    
 	// estimated values at each assessment
 	RBCest_id,
 	RBC_old_id,
@@ -2576,6 +2581,7 @@ typedef struct {
     
     // SS relevant parameters
     int UseSS;	         /* Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0) */
+    int UseUSTiers;      /* Flag indicating whether US tiers in play */
     int AssessDelay;     /* Length of delay in the assessment process (years from data collection to RBC setting) */
 	int SSForecastType;  /* SS Forecast type */
     double SSFscalar;    /* SS F scalar */
@@ -2595,7 +2601,6 @@ typedef struct {
 
 	int initHistFileDone;  /*Flag indicating whether the history file has been initialised or not */
 	//int Tier3_Fcalc;  /* Type of tier3 F calculation to use: 1 = catch-curve, 2 = ASPM, 3 = true F */
-	int PostRule;     /* Which post assessment rule to use use post-assessment - whether to use rule 1 or 2 (1) or not (0) */
 	double min_TACchange;
 	int Use_TAC_mult; /* If want TAC multiplier (1) or not (0) */
 	int Nsims;	      /* Number of simulations */

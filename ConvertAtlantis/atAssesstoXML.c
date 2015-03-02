@@ -653,6 +653,7 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseSS", "Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0)", "",
 			XML_TYPE_BOOLEAN, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "AssessDelay", "Length of delay in the assessment process (years from data collection to RBC setting)", "", XML_TYPE_INTEGER, "2");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseUSTiers", "Flag indicating whether using US tier scalars (1) or not (0)", "", XML_TYPE_BOOLEAN, "0");
 
 	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Seeds", "Seeds", "", "");
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Iseedz",
@@ -895,6 +896,12 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
     
     Parse_File(bm, fp, fileName, groupingNode, "SSMort", "_SSMortStock[0-9]{0,2}$", "M for SS control file", "", XML_TYPE_FLOATARRAY, bm->K_num_sexes, TRUE, InitAssessSexXML, AssessSexXMLFunction);
 
+    // US tiers
+    childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "USsigma", "USsigma", "", "");
+    
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, USsig1_id, "Scalar to apply when taking OFL to ABC (RBC to TAC) - tier 1", "", XML_TYPE_FLOAT, "0.9");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, USsig2_id, "Scalar to apply when taking OFL to ABC (RBC to TAC) - tier 2", "", XML_TYPE_FLOAT, "0.85");
+	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, USsig3_id, "Scalar to apply when taking OFL to ABC (RBC to TAC) - tier 3", "", XML_TYPE_FLOAT, "0.7");
 
 }
 

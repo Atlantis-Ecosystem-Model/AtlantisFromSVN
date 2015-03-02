@@ -2163,6 +2163,9 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case Tier5_p_id:
                 case Tier5sel_id:
                 case Tier5q_id:
+                case USsig1_id:
+                case USsig2_id:
+                case USsig3_id:
 				case PostRule_id:
 				case CPUEmult_id:
 				case MaxChange_id:

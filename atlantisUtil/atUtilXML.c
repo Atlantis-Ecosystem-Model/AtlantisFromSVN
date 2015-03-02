@@ -451,6 +451,10 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 		{ "FLAG_SSSTART", AssessStart_id, "^AssessStart_", no_checking, 1, SP_FISHED },
 		{ "FLAG_NREG", NumRegions_id, "^NumRegions_", integer_check, 1, SP_FISHED },
         
+        { "FLAG_USSIG1", USsig1_id, "^USsig1_", no_checking, 1, SP_IMPACTED },
+        { "FLAG_USSIG2", USsig2_id, "^USsig2_", no_checking, 1, SP_IMPACTED },
+        { "FLAG_USSIG3", USsig3_id, "^USsig3_", no_checking, 1, SP_IMPACTED },
+        
 	/** reference levels */
 		{ "FLAG_MATINFLECT", Maturity_Inflect_id, "^Maturity_Inflect_", no_checking, 1, SP_FISHED },
 		{ "FLAG_MATSLOPE", Maturity_Slope_id, "^Maturity_Slope_", no_checking, 1, SP_FISHED },

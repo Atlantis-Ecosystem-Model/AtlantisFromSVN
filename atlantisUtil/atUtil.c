@@ -589,6 +589,10 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[Tier5q_id], "%s", "Tier5q_");
 	sprintf(RBCParamStrings[PostRule_id], "%s", "PostRule_");
     
+	sprintf(RBCParamStrings[USsig1_id], "%s", "USsig1_");
+	sprintf(RBCParamStrings[USsig2_id], "%s", "USsig2_");
+	sprintf(RBCParamStrings[USsig3_id], "%s", "USsig3_");    
+    
 	sprintf(RBCParamStrings[TriggerResponseScen_id], "%s", "TriggerResponseScen_");
 
 	sprintf(RBCParamStrings[CPUEmult_id], "%s", "CPUEmult_");
