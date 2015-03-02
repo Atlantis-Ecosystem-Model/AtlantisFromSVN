@@ -892,6 +892,7 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	/* Now allocate the rest of the memory */
 	bm->RBCestimation.UseSS = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "UseSS"));
     bm->RBCestimation.AssessDelay = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "AssessDelay"));
+    bm->RBCestimation.UseUSTiers = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "UseUSTiers"));
     
 	childGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Seeds");
 	if (childGroupingNode == NULL)
@@ -1374,6 +1375,13 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
             readStockAssessTierXMLData(bm, fileName, attributeGroup, guild, bm->RBCestimation.RBCspeciesArray[guild].SSMort, no_checking, errorString, bm->K_num_sexes);
 
 	}
-
+    
+    // US tiers
+    childGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "USsigma");
+	if (childGroupingNode == NULL)
+		quit("readTierAssessmentManagementXML: US sigma attribute group not found in input file %s.\n", fileName);
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, USsig1_id);
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, USsig2_id);
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, USsig3_id);
 
 }

@@ -55,6 +55,7 @@ void TierFiveDCAC(MSEBoxModel *bm, int species, int year, double current_catch, 
 void TierFiveSAFE(MSEBoxModel *bm, int species, int year, double current_catch, FILE *llogfp);
 void TierSixRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 void TierSevenRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp);
+void Calculate_US_RBC(MSEBoxModel *bm, int species, FILE *llogfp);
 
 void WriteCPUE(MSEBoxModel *bm, int species, int region, FILE *fid);
 void WriteResults(MSEBoxModel *bm, int species, int region, int year, FILE *llogfp, FILE *fid);
@@ -318,7 +319,12 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 
 	}
 	RBC = bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
-
+    
+    /******* Apply US rules to get to RBC ******/
+    if (bm->RBCestimation.UseUSTiers) {
+        Calculate_US_RBC(bm, species, llogfp);
+    }
+    
 	/******* Now calculate TAC from RBC *******/
 	if (tier == tier0 ) { //------------- no change in future catches ---------------
 		RBC = 0.0;
@@ -364,7 +370,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 				bm->RBCestimation.RBCspeciesParam[species][TACdisc_id] = RBC - discard_rate * RBC;
 
 			// apply post-assessment CPUE indicator rule, use CPUE from next year of data
-			if (bm->RBCestimation.PostRule > 0) {
+			if (bm->RBCestimation.RBCspeciesParam[species][PostRule_id] > 0) {
 				tacAss = bm->RBCestimation.RBCspeciesParam[species][TACdisc_id];
 				// which fleet has highest proportion of catch (av over last 5 years) ?
 				maxprop = 0;
@@ -386,9 +392,9 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
                 
 				cpue_ratio = bm->RBCestimation.RBCspeciesArray[species].CPUEgen[CPUEfleet][0][index2] / bm->RBCestimation.RBCspeciesArray[species].CPUEgen[CPUEfleet][0][index1];
 
-				if (bm->RBCestimation.PostRule == 1)
+				if (bm->RBCestimation.RBCspeciesParam[species][PostRule_id] == 1)
 					tacPost = tacAss * (1.0 + bm->RBCestimation.RBCspeciesParam[species][CPUEmult_id] * (cpue_ratio - 1));
-				else if (bm->RBCestimation.PostRule == 2)
+				else if (bm->RBCestimation.RBCspeciesParam[species][PostRule_id] == 2)
 					tacPost = tacAss * (1.0 + bm->RBCestimation.RBCspeciesParam[species][CPUEmult_id] * log(cpue_ratio) / exp(1.0));
 
 				if (do_debug) {
@@ -3261,4 +3267,46 @@ static FILE * Init_tier5_File(MSEBoxModel *bm) {
     
 	/* Return file pointer */
 	return (fid);
+}
+
+/*************************************************************************************
+ *	\brief Routines to implement US tier buffering between OFL (RBC) and ABC/AFL (TAC)
+ *  Updates the RBC calculated by the tier assessment (so don't need to change the other code
+ */
+void Calculate_US_RBC(MSEBoxModel *bm, int species, FILE *llogfp) {
+    int tier = (int) (FunctGroupArray[species].speciesParams[tier_id]);
+    double sig1 = FunctGroupArray[species].speciesParams[USsig1_id];
+    double sig2 = FunctGroupArray[species].speciesParams[USsig2_id];
+    double sig3 = FunctGroupArray[species].speciesParams[USsig3_id];
+    double RBC = bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
+    
+	switch (tier){
+        case tier1: /* ----------- Tier 1 --------------------- */
+            RBC = sig1 * bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
+            break;
+        case tier2: /* ----------- Tier 2 --------------------- */
+            RBC = sig2 * bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
+            break;
+        case tier3: /* ------------ Tier 3 --------------------- */
+            RBC = sig3 * bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
+            break;
+        case tier4: // ----------------  tier 4 --------------------
+            RBC = sig3 * bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
+            break;
+        case tier0: /* ----------- No future catches ---------- */
+        case tier5: //  ---------------- tier 5 --------------------
+        case tier6: //  ---------------- tier 6 --------------------
+        case tier7: //  ---------------- tier 7 --------------------
+            // Nothing to do for these cases as yet
+            break;
+        default:
+            printf("No such tier (%d)\n", tier);
+            fprintf(llogfp,"No such tier (%d)\n", tier);
+            quit("");
+            break;
+            
+	}
+    bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = RBC;
+    
+    return;
 }
