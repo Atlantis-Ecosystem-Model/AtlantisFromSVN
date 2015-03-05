@@ -322,7 +322,7 @@ double Ecology_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, doub
  */
 void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 	int ij, k, stock_id, diff, relk, sp, cohort, age_mat, sn, rn, den, maxstock, need_update, sp_mignum, fished_chrt, juv_mig_status, adult_mig_status, wk,
-			do_debug, pred;
+			do_debug, pred, pid;
 	double dennow, denup, snnow, rnnow, nextden, sp_AgeSize, oldden, oldSN, oldRN, finalmig, avgsn, avgrn, totmig;
 	double *tot_new_mat;
 	double *totprop_mig;
@@ -383,6 +383,14 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 
 					/* Sort out the mortality estimates and initialise for next year */
 					for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+						
+						/* if this is the first year then we have probably under recorded fishing. Scale accordingly */
+						if(bm->useOldMFC == FALSE){
+							if(bm->thisyear == 0){
+								bm->calcTrackedMort[sp][cohort][k][ongoingF_id]*= 365.0/bm->dayt;
+							}
+						}
+
 						bm->calcTrackedMort[sp][cohort][k][finalM1_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM1_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
 						bm->calcTrackedMort[sp][cohort][k][finalM2_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
 						bm->calcTrackedMort[sp][cohort][k][finalF_id] = bm->calcTrackedMort[sp][cohort][k][ongoingF_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
@@ -394,8 +402,15 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						bm->calcTrackedMort[sp][cohort][k][ongoingM1_id] = 0.0;
 						bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] = 0.0;
 						bm->calcTrackedMort[sp][cohort][k][ongoingF_id] = 0.0;
-						if(cohort > 0)// Recruits done in reproduction step
-							bm->calcTrackedMort[sp][cohort][k][start_id] = (FunctGroupArray[sp].agingVERT[cohort][k][DEN_id] + bm->agingMIG[sp][cohort]);
+						
+						if(bm->useOldMFC == TRUE){
+							if(cohort > 0)// Recruits done in reproduction step
+								bm->calcTrackedMort[sp][cohort][k][start_id] = (FunctGroupArray[sp].agingVERT[cohort][k][DEN_id] + bm->agingMIG[sp][cohort]);
+					
+						}else{
+							bm->calcTrackedMort[sp][cohort][k][start_id] = 0;
+						}
+
 					}
 				}
 
@@ -537,6 +552,27 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								bm->boxes[0].tr[wk][den] = finalmig;
 							}
 						}
+						if(bm->useOldMFC == FALSE){
+							/* Update the start biomass so we get an accurate fishing rate for the MFC code - Cohort 0 is updated in */
+							for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+								for (ij = 0; ij < sp_mignum; ij++) {
+									/* See if even migrating at present */
+									if (cohort < age_mat)
+										pid = 0;
+									else
+										pid = 1;
+									stock_id = (int) (MigrateIO[sp][pid][ij][returnstock_id]) - 1;
+									if (stock_id < 0){
+										/* Homogeneously spread across stocks */
+										for (k = 0; k < maxstock; k++) {
+											bm->calcTrackedMort[sp][cohort][k][start_id] += (Migration[sp][ij][cohort][DEN_id]/maxstock);
+										}
+									}else{
+										bm->calcTrackedMort[sp][cohort][stock_id][start_id] += Migration[sp][ij][cohort][DEN_id];
+									}
+								}
+							}
+						}
 
 						if (do_debug && (bm->which_check == sp)) {
 							fprintf(llogfp, "Time: %e, %s-%d had prop %e of population update to migration box\n", bm->dayt, FunctGroupArray[sp].groupCode,
@@ -605,6 +641,9 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								}
 								bm->boxes[ij].tr[k][den] = nextden;
 
+								if(bm->useOldMFC == FALSE){
+									bm->calcTrackedMort[sp][cohort][stock_id][start_id] += nextden;
+								}
 
 								if(bm->ecotest > 1){
 									if(!_finite(nextden)){

@@ -598,6 +598,9 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "forage_refD", "Forage target reference point - tier4", "", XML_TYPE_FLOAT, "");
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "forage_lim_ref", "Forage limit reference point", "", XML_TYPE_FLOAT, "");
 
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "flag_useOldMFC", "Use old MFC code. Old models should set to 1.", "", XML_TYPE_FLOAT, "");
+
+
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "whichref",
 			"Flag to indicate which set of reference points to use. Enter a 1 to use targ_ref reference points or 0 to use forage reference points", "",
 			XML_TYPE_BOOLEAN);

@@ -321,7 +321,7 @@ int _finite(double v);
 #define MAX_GROUPCODE_LENGTH 50 /* The max length of the group code to be read in from the functional group input file */
 #define MAX_FISHERYCODE_LENGTH 50 /* The max length of the group code to be read in from the functional group input file */
 #define MAX_XML_COMMENT_LENGTH 20000
-#define STRLEN 3000
+#define STRLEN 5000
 
 /** This allows for setting at compilation */
 #ifndef SMALL_LOG_FILE_SIZE
@@ -3788,6 +3788,7 @@ typedef struct {
 	int flagForceRec; /* Flag indicating whether using forced recreational fishing or economically driven version */
 	int flagTradeTACvsMPA; /* Flag indicating whether trade spatial closures for reduction in TAC */
 
+	int useOldMFC;
 	int manage_reg; /* Whether using management region or stocks as defining regional TACs */
 
 	int *reg_season; /* Flag of whether seasonal closures are only applied in specific regions */
