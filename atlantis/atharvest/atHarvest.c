@@ -545,7 +545,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 			boxkey_id = 0;
 
 		if (flagimposecatch && FunctGroupArray[sp].isFished == FALSE) {
-			quit("%s can not have catch imposed, use another option or recode\n", FunctGroupArray[sp].groupCode);
+			quit("%s can not have catch imposed, use another option or recode. You have isFished turned off in your groups def file for this group but you are trying to impose a catch.\n", FunctGroupArray[sp].groupCode);
 		}
 
 		mpa_losses = 0.0;
