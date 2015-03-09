@@ -240,6 +240,8 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 									llogfp,
 									"WARNING - trying to advect water (amt: %e) to nonexistent box-layer combination (%d, %d) from box-layer (%d, %d) at time: %e (TofY: %d)\n",
 									exchange_amt, bb, kk, b, k, bm->dayt, bm->TofY);
+							warn("WARNING - trying to advect water (amt: %e) to nonexistent box-layer combination (%d, %d) from box-layer (%d, %d) at time: %e (TofY: %d)\n",
+																exchange_amt, bb, kk, b, k, bm->dayt, bm->TofY);
 						} else {
 							dvol[bb][kk] += e;
 							dvol[b][startk] -= e;

@@ -816,7 +816,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			/* See if we need to check the diet for this combination */
 			for (habitat = wc_id; habitat < bm->num_active_habitats; habitat++){
 				if (spGRAZEinfo[i][habitat] > 0) {
-					DIET_check[sp_id][i][habitat] = spGRAZEinfo[i][habitat];
+					DIET_check[sp_id][i][habitat] += spGRAZEinfo[i][habitat];
 				}
 			}
 

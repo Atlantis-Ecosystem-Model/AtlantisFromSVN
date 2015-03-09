@@ -1119,7 +1119,7 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 							**/
 							if (FunctGroupArray[prey].preyEaten[preychrt][wc_id] > 0) {
-								DIET_check[guildcase][prey][wc_id] = FunctGroupArray[prey].preyEaten[preychrt][wc_id];
+								DIET_check[guildcase][prey][wc_id] += FunctGroupArray[prey].preyEaten[preychrt][wc_id];
 							}
 						}
 					}

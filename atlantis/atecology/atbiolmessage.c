@@ -683,6 +683,28 @@ void Check_Layer_Initial_Biomass(MSEBoxModel *bm){
 }
 
 /**
+ * Initialise the DietCheck values at the start of the timestep so we get accurate values.
+ * 
+ * 
+ */
+void Init_TimeStep_Values(MSEBoxModel *bm){
+	int pred, prey, habitat, flag_sp;
+
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+		flag_sp = (int) (FunctGroupArray[pred].speciesParams[flag_id]);
+		if (flag_sp && FunctGroupArray[pred].isPredator == TRUE) {
+			for (habitat = wc_id; habitat < bm->num_active_habitats; habitat++) {
+				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+					flag_sp = (int) (FunctGroupArray[prey].speciesParams[flag_id]);
+					if (flag_sp) {
+						DIET_check[pred][prey][habitat] = 0;
+					}
+				}
+			}
+		}
+	}
+}
+/**
  * \brief Routine to determine current overall biomass per group
  *
  *	Assumes that call_type of 0 wants info across the model domain, and
@@ -956,6 +978,9 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 			}
 		}
 	}
+
+	/* Zero the diet check values for this timestep */
+	Init_TimeStep_Values(bm);
 	return;
 }
 
