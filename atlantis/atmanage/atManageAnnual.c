@@ -987,11 +987,9 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 
-			if(bm->useOldMFC == TRUE){
-				/* Set the mFC scale value to 1.0 just in case */
-				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-					bm->SP_FISHERYprms[sp][nf][mFC_scale_id] = 1.0;
-				}
+			/* Set the mFC scale value to 1.0 just in case */
+			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+				bm->SP_FISHERYprms[sp][nf][mFC_scale_id] = 1.0;
 			}
 			/* If not resetting (but doing TAC reset etc) skip ahead now */
 			if (!FunctGroupArray[sp].speciesParams[flagFonly_id])
@@ -1089,27 +1087,13 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 						/* Only change management in fisheries where management active */
 						if (bm->FISHERYprms[nf][manage_on_id] < 1){
-							if(bm->useOldMFC == FALSE){							
-								bm->SP_FISHERYprms[sp][nf][mFC_scale_id] = 1.0;
-							}
 							continue;
 						}
 
 						flagF = (int) (bm->SP_FISHERYprms[sp][nf][flagF_id]);
 						if (flagF) {
 
-							if(bm->useOldMFC == TRUE){
-								bm->SP_FISHERYprms[sp][nf][mFC_scale_id] = F_rescale;
-							}else{
-								if(Fcurr == 0 && FTARG > 0){
-									bm->SP_FISHERYprms[sp][nf][mFC_scale_id] = 1.0;
-								}else if(bm->SP_FISHERYprms[sp][nf][mFC_scale_id] > 0 && bm->useOldMFC == FALSE){
-									bm->SP_FISHERYprms[sp][nf][mFC_scale_id] *= F_rescale;
-								}else{
-									bm->SP_FISHERYprms[sp][nf][mFC_scale_id] = F_rescale;
-								}
-							}
-
+							bm->SP_FISHERYprms[sp][nf][mFC_scale_id] = F_rescale;
 
 							if(k == 0)
 								WriteAnnBrokenStickFile(bm, sp, Fcurr, FTARG, Bcurr, BrefA, BrefB, Blim, bm->SP_FISHERYprms[sp][nf][mFC_scale_id]);
