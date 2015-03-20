@@ -37,6 +37,7 @@
 FILE *anntacfp;
 FILE *annBrokenfp;
 FILE *cpuefp;
+FILE *grosscpuefp;
 
 /* Static prototypes delarations of private functions */
 static void Write_Annual_TAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
@@ -229,4 +230,82 @@ void Write_CPUEreport(MSEBoxModel *bm, int nf, FILE *llogfp, double *tot_alloced
     
     return;
 }
+
+/***************************************************************************************************************************************************************
+ *  \brief Routine to initialise per time step CPUE data file
+ */
+FILE * initCPUEFile(MSEBoxModel *bm) {
+	FILE *fid;
+	char fname[BMSLEN];
+    
+    printf("Creating CPUE file\n");
+    
+	/** Create filename **/
+	sprintf(fname, "%sCPUE.txt", bm->startfname);
+	printf("Creating %s\n", fname);
+    
+	/** Create file **/
+	if ((fid = Util_fopen(bm, fname, "w")) == NULL)
+		quit("initCPUEFile: Can't open %s\n", fname);
+    
+	/** Column definitions **/
+	fprintf(fid, "Time Species Box Depth Fishery Catch DiscardRate Effort\n");
+    
+	/* Return file pointer */
+	return (fid);
+}
+
+/***************************************************************************************************************************************************************
+ * \brief Write out the per time step CPUE data
+ */
+void Write_CPUE(MSEBoxModel *bm, FILE *llogfp)
+{
+    int sp, ij, nf, k, flag_sp;
+    double totcatch, discard_rate, botz;
+    
+    
+    // Initialise files if necessary
+    if( !grosscpuefp ) {
+        printf("Calling create CPUE file\n");
+        
+        grosscpuefp = initCPUEFile(bm);
+        
+    }
+    
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+            flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
+            if(!flag_sp || (FunctGroupArray[sp].isFished == FALSE) || (bm->SP_FISHERYprms[sp][nf][q_id] == FALSE) || (bm->SP_FISHERYprms[sp][nf][flagRecordCPUE_id] < 1))
+                continue;  // As no data recorded
+            else {
+                for (ij = 0; ij < bm->nbox; ij++) {
+                    if (bm->Effort[ij][nf] > 0.0) {
+                        totcatch = 0.0;
+                        discard_rate = 0.0;
+                        for (k = 0; k < bm->boxes[ij].nz; k++) {
+                            totcatch += bm->Catch[ij][sp][nf][k];
+                        }
+                        discard_rate = bm->Discards[ij][sp][nf] / (totcatch + bm->Discards[ij][sp][nf] + small_num);
+                        botz = bm->boxes[ij].botz;
+                        if (botz < bm->maxwcbotz)
+                            botz = bm->maxwcbotz;  // Open water boundary for deep boxes
+                        botz = -1.0 * botz; // So a =ve number for recording purposes
+                        for (k = 0; k < bm->boxes[ij].nz; k++) {
+                            if((bm->Effort[ij][nf] * Effort_vdistrib[ij][k][nf]) > 0.0) {
+                                fprintf(grosscpuefp,"%e %s %d %e %s %e %e %e\n",
+                                        bm->dayt, FunctGroupArray[sp].groupCode, ij, botz, FisheryArray[nf].fisheryCode, bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg, discard_rate, bm->Effort[ij][nf] * Effort_vdistrib[ij][k][nf]);
+                            }
+                            botz -= (bm->boxes[ij].dz[k]);   // Update for next layer - assuming all fishing at the bottom of each layer
+                            if( botz < 0.0)  // Sanity check
+                                botz = 0.0;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    return;
+}
+
 

@@ -210,6 +210,7 @@ extern int *InOffshorei;
 extern double **detrit_import;
 extern double ****dietpref;
 extern double **DiscardFate;
+extern double *TrigPts;
 
 /* Data storage arrays */
 extern double *samplearea;

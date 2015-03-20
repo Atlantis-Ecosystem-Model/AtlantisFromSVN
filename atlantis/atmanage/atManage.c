@@ -101,6 +101,8 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
     /* Store any CPUE information - do this before shift Effort values around */
     if(bm->flagStoreShotCPUE)
         GenerateCPUE(bm, llogfp);
+    if(bm->flagStoreCPUE)
+        Write_CPUE(bm, llogfp);
     
 	/* Initialise local arrays */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
@@ -2224,8 +2226,8 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 					catch_ratio = CumCatch / (TAC + small_num);
 					if (catch_ratio < 1.0) {
 						/* Rescaling necessary - but only if companion species would be worse off, so check companions.*/
-						co_sp = (int) (FunctGroupArray[sp].speciesParams[co_sp_id]);
-						co_sp2 = (int) (FunctGroupArray[sp].speciesParams[co_sp2_id]);
+						co_sp = (int) (FunctGroupArray[sp].co_sp[0]);
+						co_sp2 = (int) (FunctGroupArray[sp].co_sp[1]);
 
 						check_companion = 0;
 						if ((co_sp != -1 && FunctGroupArray[co_sp].isFished == TRUE) || (co_sp2 != -1 && FunctGroupArray[co_sp2].isFished == TRUE)) {
@@ -2430,7 +2432,7 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                 // Find number of shots to take
                 if (min_shots > max_shots)
                     max_shots = min_shots;
-                step1 = drandom(0.0, min_shots);  // As getting to many shots so reset starting point a bit lower
+                step1 = drandom(0.0, min_shots);  // As getting too many shots so reset starting point a bit lower
                 min_shots = step1;
                 shotcount = ceil(max_shots - min_shots);
                 if(shotcount)

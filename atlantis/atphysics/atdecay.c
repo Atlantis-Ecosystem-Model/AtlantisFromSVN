@@ -61,7 +61,7 @@ void decayBM(MSEBoxModel *bm, double ***newwc, double ***newsed)
 				Box *bp = &bm->boxes[b];
 				SedModel *sm = &bm->boxes[b].sm;
 
-				if( bp->type != BOUNDARY ) {
+				if( bp->type != BOUNDARY && bp->type != LAND ) {
 					/* Loop through water column */
 					if( inwc && allowwc ){ 
 						for(k=0; k<bp->nz; k++)

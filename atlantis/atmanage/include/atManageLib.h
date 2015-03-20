@@ -40,7 +40,7 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp);
 void Manage_Output_Indices(MSEBoxModel *bm);
 
 extern double ***p_fishi, **k_cover, ***Effort_vdistrib, ****p_fish_origi,
-	**FC_hdistrib, **MPAendangered, **SEASONAL, **effort_scale,
+	**FC_hdistrib, **MPAendangered, **SEASONAL, **effort_scale, ***qSTOCK,
 	*oldFishEndDay, *scale_effort, *prev_mult, **FC_case, *DistPeak, *FrefAi, *LeverUsei;
 
 /* Per shot CPUE generation initialisation */

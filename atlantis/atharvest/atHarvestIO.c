@@ -355,7 +355,8 @@ FILE * initAnnTACFile(MSEBoxModel *bm) {
  *
  */
 void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llogfp) {
-	int sp, flag_sp;
+	int sp, flag_sp, fishery_id;
+	double catch;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write total catch information\n");
@@ -400,8 +401,13 @@ void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llo
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isImpacted == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
-			if (flag_sp)
-				fprintf(fid3, " %f", bm->TotCumRecCatch[sp] * bm->X_CN * mg_2_tonne);
+			if (flag_sp){
+				catch = 0;
+				for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
+					catch = catch + bm->TotCumRecCatch[sp][fishery_id];
+				}
+				fprintf(fid3, " %f", catch * bm->X_CN * mg_2_tonne);
+			}
 		}
 	}
 	fprintf(fid3, "\n");
@@ -428,7 +434,7 @@ void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 						catch_2_print = TotCumCatch[sp][fishery_id][bm->thisyear] * bm->X_CN * mg_2_tonne;
 						fprintf(fid, " %e", catch_2_print);
 					} else {
-						catch_2_print = bm->TotCumRecCatch[sp] * bm->X_CN * mg_2_tonne;
+						catch_2_print = bm->TotCumRecCatch[sp][fishery_id] * bm->X_CN * mg_2_tonne;
 						fprintf(fid, " %e", catch_2_print);
 					}
 				}

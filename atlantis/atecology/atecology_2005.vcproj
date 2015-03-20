@@ -210,11 +210,19 @@
 				>
 			</File>
 			<File
+				RelativePath=".\atExternalScalar.c"
+				>
+			</File>
+			<File
 				RelativePath=".\atfluxbreakdown.c"
 				>
 			</File>
 			<File
 				RelativePath=".\atGroupProcesses.c"
+				>
+			</File>
+			<File
+				RelativePath=".\atIceProcesses.c"
 				>
 			</File>
 			<File
@@ -299,11 +307,11 @@
 			>
 		</Filter>
 		<File
-			RelativePath=".\ReadMe.txt"
+			RelativePath="..\atassess\ReadMe.txt"
 			>
 		</File>
 		<File
-			RelativePath="..\atassess\ReadMe.txt"
+			RelativePath=".\ReadMe.txt"
 			>
 		</File>
 	</Files>

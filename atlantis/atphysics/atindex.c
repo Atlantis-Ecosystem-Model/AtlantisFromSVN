@@ -127,6 +127,26 @@ int epiIndex(EpiInfo *einfo, int n, char *name)
 }
 
 /*******************************************************************//**
+Routine to find land variable index
+    einfo - array of landInfo structures
+    n     - number of elements in array
+    name  - name of variable to search for
+*********************************************************************/
+int landIndex(EpiInfo *landinfo, int n, char *name)
+{
+    int i = 0;
+    int index = 0;
+
+    index = -1;
+    for(i=0; i<n && index<0; i++) {
+		if( strcmp(name,landinfo[i].name) == 0 )
+		   index = landinfo[i].n;
+    }
+
+    return(index);
+}
+
+/*******************************************************************//**
 Routine to find diagnostic variable index
     @param dinfo - array of DiagInfo structures
     @param n     - number of elements in array

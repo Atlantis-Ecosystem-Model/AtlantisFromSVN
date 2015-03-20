@@ -37,7 +37,6 @@ static double 	Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stag
 static double 	Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf);
 static double 	Get_Catch_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, double *gear_change_scale, int *sel_curve);
 static double 	Get_Positional_Availability(MSEBoxModel *bm, int sp, int nf, int do_debug, FILE *llogfp);
-static double 	Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int nf, double q, int do_debug, FILE *llogfp);
 static double 	Get_addlsm_Scale(MSEBoxModel *bm, int guildcase, int nf, double addlsm, double addsigma, int sel_curve, double li);
 static double 	Get_Swept_Area(MSEBoxModel *bm, int nf, double *gear_change_scale);
 static double 	Get_Fisheries_Escapment(MSEBoxModel *bm, int sp, int nf, double li, int dp_debug, FILE *llogfp);
@@ -164,9 +163,10 @@ double Get_Aquaculture_Harvest(MSEBoxModel *bm, int sp, int chrt, int stage, int
 	double SPtoFC = 0.0;
 	double prop_harvest = 0.0;
 	double FCpressure = bm->Effort[bm->current_box][nf];
+    int age_harvest = (int)(FunctGroupArray[sp].speciesParams[aquacult_age_harvest_id]);
 
 	// get proportion harvested if pen ready
-	if (chrt >= FunctGroupArray[sp].speciesParams[aquacult_age_harvest_id])
+	if (chrt >= age_harvest)
 		prop_harvest = Get_Catchability(bm, sp, chrt, stage, nf);
 
 	// Calculate final amount caught - corrected to per second (as will be multipled up when integrate)
@@ -174,9 +174,9 @@ double Get_Aquaculture_Harvest(MSEBoxModel *bm, int sp, int chrt, int stage, int
 
     /**/
      //if(sp == bm->which_check)
-        fprintf(llogfp,"Time: %e box%d-%d %s-%d has SPtoFC: %e Biom: %e prop_harvest: %e FCpressure: %e\n",
+        fprintf(llogfp,"Time: %e box%d-%d %s-%d has SPtoFC: %e Biom: %e prop_harvest: %e FCpressure: %e aquacult_age_harvest: %d\n",
 			bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, chrt,
-			SPtoFC, Biom, prop_harvest, FCpressure / 86400);
+			SPtoFC, Biom, prop_harvest, FCpressure / 86400, age_harvest);
     /**/
 
 	return SPtoFC;
@@ -204,7 +204,7 @@ double Get_Aquaculture_Harvest(MSEBoxModel *bm, int sp, int chrt, int stage, int
  */
 double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, double Biom, double li, int do_debug, FILE *llogfp) {
 
-	double mFC, mFC_scale, mpa_scale, mpa_infringe, SPtoFC, sel;
+	double mFC, mFC_scale, mpa_scale, mpa_infringe, SPtoFC, sel, quota;
 	int mFC_start_age, flagfcmpa, sel_curve;
 	int basechrt = chrt / FunctGroupArray[sp].numGeneTypes;
 
@@ -268,6 +268,13 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 		}
 	}
 
+    
+    if ( bm->flag_stop_F_tac ) {
+        quota = bm->TACamt[sp][nf][now_id] * kg_2_mg / bm->X_CN;
+        if(((TotCumCatch[sp][nf][bm->thisyear] + bm->TotOldCumCatch[sp][nf]) > bm->prop_within * quota) || (bm->TripCatch[sp][nf] > bm->SP_FISHERYprms[sp][nf][catch_allowed]))
+            mFC = 0.0;
+    }
+    
 
 	/* Apply fishing mortality */
 	SPtoFC = mFC * mpa_scale * mFC_scale * Biom * sel;
@@ -364,7 +371,7 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 	}
 
 	/* Availability - take account of area fished */
-	habitat_scale = Get_Habitat_Availability(bm, guildcase, stage, nf, q, do_debug, llogfp);
+	habitat_scale = Harvest_Get_Habitat_Availability(bm, guildcase, stage, nf, q, do_debug, llogfp);
 
 	FCpressure = FCpressure * habitat_scale;
 	if (do_debug && bm->newweek) {
@@ -434,13 +441,22 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 double Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
 	double q, q_scale, prop_spawn, prop_adjust;
 	int flagfcmpa;
+    int stock_id = bm->group_stock[sp][bm->current_box][bm->current_layer];
 
+    prop_spawn = 0.0;
+    prop_adjust = 0.0;
 	q = 0.0;
 
 	/* Calculate catchability */
 	q_scale = Get_Fishery_Group_Change_Scale(bm, nf, sp, flagQchange_id, Q_num_changes_id, Qchange[sp]);
 
 	q = bm->SP_FISHERYprms[sp][nf][q_id] * q_scale;
+    
+    /* Find the stock differential for catchability */
+    q *= qSTOCK[sp][stock_id][stage];
+    
+    if(!sp)
+        fprintf(bm->logFile,"Time: %e %s-%d q_id: %e q_scale: %e q: %e ", bm->dayt, FunctGroupArray[sp].groupCode, chrt, bm->SP_FISHERYprms[sp][nf][q_id], q_scale, q);
 
 	/* If have seasonal spawning spatial closures or trading off TAC and spatial closures
 	 and closures in place adjust q to mimic effects
@@ -461,6 +477,14 @@ double Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
 		}
 	}
     
+    /* Sanity check */
+    if (q > 1.0)
+        q = 1.0;
+    
+    if(!sp)
+        fprintf(bm->logFile,"after spawning closure q: %e\n", q);
+                                                                                            
+                                                                                                
 	return q;
 }
 
@@ -546,7 +570,7 @@ double Get_Positional_Availability(MSEBoxModel *bm, int sp, int nf, int do_debug
 	return q_pos_scale;
 }
 
-double Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int nf, double q, int do_debug, FILE *llogfp) {
+double Harvest_Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int nf, double q, int do_debug, FILE *llogfp) {
 	double scaler, p_fished, k_patchcover, pop_prop;
 	int flagsphabitat;
 
@@ -612,7 +636,7 @@ double Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int nf, doub
 
 double Get_addlsm_Scale(MSEBoxModel *bm, int guildcase, int nf, double addlsm, double addsigma, int sel_curve, double li) {
 
-	double sel_b, sel_lsm, sel_temp, sel, sel_sigma;
+	double sel_b, sel_lsm, sel_temp, sel, sel_sigma, sel_ampli;
 	double step1, step2, sel_temp1, sel_temp2, sel1, sel2;
 	double returnValue = addlsm;
 
@@ -670,7 +694,7 @@ double Get_addlsm_Scale(MSEBoxModel *bm, int guildcase, int nf, double addlsm, d
 				sel = pow((li / sel_lsm), (sel_lsm / step2)) * exp((sel_lsm - li) / step2);
 				returnValue = sel - sel_temp;
 				break;
-			case q_bimodal_id: /* Bimodal "normal" selectivity curve based on size */
+			case q_bimodal_id: /* Bimodal assymetric "normal" selectivity curve based on size */
 				sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id];
 				sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id];
 				step1 = li - sel_lsm;
@@ -692,6 +716,32 @@ double Get_addlsm_Scale(MSEBoxModel *bm, int guildcase, int nf, double addlsm, d
 				sel2 = exp(step2);
 				sel = max(sel1, sel2);
 				returnValue = sel - sel_temp;
+            case q_binormal_id: /* Bimodal assymetric "normal" selectivity curve based on size */
+                sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id];
+                sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id];
+                step1 = li - sel_lsm;
+                step2 = -(step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
+                sel_temp1 = exp(step2);
+                sel_lsm = bm->FISHERYprms[nf][sel_bilsm2_id] + addlsm;
+                sel_sigma = bm->FISHERYprms[nf][sel_bisigma2_id] + addsigma;
+                sel_ampli = bm->FISHERYprms[nf][sel_ampli_id];
+                step1 = li - sel_lsm;
+                step2 = -(step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
+                sel_temp2 = sel_ampli * exp(step2);
+                sel_temp = max(sel_temp1, sel_temp2);
+                sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id] + addlsm;
+                sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id] + addsigma;
+                step1 = li - sel_lsm;
+                step2 = -(step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
+                sel1 = exp(step2);
+                sel_lsm = bm->FISHERYprms[nf][sel_bilsm2_id] + addlsm;
+                sel_sigma = bm->FISHERYprms[nf][sel_bisigma2_id] + addsigma;
+                sel_ampli = bm->FISHERYprms[nf][sel_ampli_id];
+                step1 = li - sel_lsm;
+                step2 = -(step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
+                sel2 = sel_ampli * exp(step2);
+                sel = max(sel1, sel2);
+                returnValue = sel - sel_temp;
 				break;
 			default:
 				quit("No such selectivity curve defined (%d) - value must be between 0 and 6 currently\n", sel_curve);

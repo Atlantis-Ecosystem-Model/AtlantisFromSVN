@@ -227,7 +227,7 @@ void readBasketTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
  *
  */
 void readCompanionSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
-	int guild, i, b;
+	int guild, i;
 	xmlNodePtr attributeGroup;
 	double *values = 0;
 	char errorString[STRLEN];
@@ -243,13 +243,12 @@ void readCompanionSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isFished == TRUE) {
 			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, integer_check, FunctGroupArray[guild].groupCode, &values,
-					max_co_sp) == FALSE) {
+					bm->K_max_co_sp) == FALSE) {
 				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
 			}
 
-			for (i = 0; i < max_co_sp; i++) {
-				b = co_sp_id + i;
-				FunctGroupArray[guild].speciesParams[b] = values[i];
+			for (i = 0; i < bm->K_max_co_sp; i++) {
+				FunctGroupArray[guild].co_sp[i] = values[i];
 			}
 			free(values);
 		}
@@ -504,7 +503,8 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 
 	bm->flagreinitpop = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagreinitpop"));
 	bm->pseudo_assess = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "pseudo_assess"));
-
+    
+    
 	/* Scenario painting switches */
 	bm->flagbuffereffort = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagbuffereffort"));
 	bm->flagchangeeffort = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagchangeeffort"));
@@ -518,6 +518,7 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 	bm->flagnewport = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagnewport"));
 	bm->flagchangepop = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagchangepop"));
 	bm->flag_sel_with_mFC =  (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flag_sel_with_mFC"));
+    bm->flag_stop_F_tac =  (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flag_stop_F_tac"));
 
 	/** Fisheries flags **/
 	bm->DynDAS = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "dynDAS"));
@@ -525,6 +526,7 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 	/* Set flagfinfish and check it matches the flagfish settings read in from the harvest input file. */
 	bm->flagfinfish = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagfinfish"));
     bm->flagStoreShotCPUE = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagStoreShotCPUE"));
+    bm->flagStoreCPUE = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagStoreCPUE"));
     
 	do_fish_prm = 0;
 	bm->flag_fisheries_on = 0;
@@ -570,6 +572,15 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 	bm->useRBCTiers = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "useRBCTiers"));
     bm->do_assessing = 1;
     
+    /* How handling MPAs */
+    bm->flagSimpleStartStopMPAs = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagSimpleStartStopMPAs"));
+    
+    if (bm->flagSimpleStartStopMPAs) {
+        bm->MPAstartyr = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "MPAstartyr"));
+        bm->MPAendyr = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "MPAendyr"));
+    }
+    
+    
     /* Load shot level CPUE params if necessary */
     if(bm->flagStoreShotCPUE) {
         bm->flagfullCPUEreport = (int)(Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagfullCPUEreport"));
@@ -600,6 +611,10 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 
         
 
+    }
+    
+    if(bm->flagStoreCPUE) {
+        Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, flagRecordCPUE_id);
     }
 
 }
@@ -768,8 +783,12 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 	readBasketTACXML(bm, fileName, groupingNode);
 
-	max_co_sp = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "max_co_sp");
+	bm->K_max_co_sp = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "max_co_sp");
 	//Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "max_co_sp", "Maximum number of companions in a companion TAC", "", XML_TYPE_INTEGER, "2");
+
+	for (i = 0; i < bm->K_num_tot_sp; i++) {
+		FunctGroupArray[i].co_sp = Util_Alloc_Init_1D_Int(bm->K_max_co_sp, 0);
+	}
 
 	readCompanionSpeciesXML(bm, fileName, groupingNode);
 

@@ -53,7 +53,7 @@ void vdiffBMwc(MSEBoxModel *bm, double ***newval)
     for(b=0; b<bm->nbox; b++) {
         Box *bp = &bm->boxes[b];
 
-	if( bp->type != BOUNDARY ) {
+	if( bp->type != BOUNDARY && bp->type != LAND ) {
 	    /* Loop over each tracer */
 	    for(n=0; n<bm->ntracer; n++) {
 		/* Skip tracers not in water column */

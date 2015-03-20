@@ -344,8 +344,8 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 	double Kcov_juv, Bcov_juv, Acov_juv, Kcov_ad, Bcov_ad, Acov_ad, cover;
 	double sp_num_biogen_hab_juv, sp_num_biogen_hab_ad, sp_num_biogen_hab, geo_habitats, tot_habitats;
 	double 	Rcoefft, Rconst, Rcap, Rscalar;
-	int sp_likeREEF, sp_likeFLAT, sp_likeCANYON, stage, kij, sp_likeSOFT;
-	int habitat_dependent;
+	double sp_likeREEF, sp_likeFLAT, sp_likeCANYON, sp_likeSOFT;
+	int habitat_dependent, stage, kij;
 	int sp;
 	int like_coral = 0;
 	double sp_like, step1;
@@ -422,7 +422,7 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 			}
 			if (sp_likeCANYON)
 				cover *= (1.0 + sp_likeCANYON * cover_info[bm->CANYONcover_id][boxin]);
-
+            
 			tot_habitats = geo_habitats + sp_num_biogen_hab;
 
 			if(bm->flag_rel_cover)

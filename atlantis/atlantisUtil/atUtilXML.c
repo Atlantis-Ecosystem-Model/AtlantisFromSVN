@@ -309,7 +309,9 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_BLEACH_TEMP", bleach_temp_id, "_bleach_temp$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_PROP_ZOOXANTH", prop_zooxanth_id, "_prop_zooxanth$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_DHW_THRESH", DHW_thresh_id, "_DHW_thresh$", no_checking, 1.0, SP_CORAL },
-
+		{ "FLAG_CDEPTH_THRESH", threshdepth_id, "_threshdepth$", no_checking, 1.0, SP_CORAL },
+        { "FLAG_DEPMUM", depmum_scalar_id, "_depmum_scalar$", no_checking, 1.0, SP_CORAL },
+        
 		/** Coral related parameters */
 		{ "FLAG_HOST_REMIN", HostRemin_id, "_HostRemin$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_CALCIF_REF", calcifRefBaseline_id, "_calcifRefBaseline$", no_checking, 1.0, SP_CORAL },
@@ -331,9 +333,11 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 		/** Rugosity related - from corals and their predators */
 		{ "FLAG_RUG_ERODE", rug_erode_id, "_rug_erode$", no_checking, 86400.0, SP_CORAL },
+		{ "FLAG_RUG_BLEACHERODE", rug_bleacherode_id, "_rug_bleacherode$", no_checking, 86400.0, SP_CORAL },
 		{ "FLAG_RUG_FEEDSCALAR", rugFeedScalar_id, "_rugFeedScalar$", no_checking, 1.0, SP_PREDATOR },
 		{ "FLAG_RUG_FACTOR", rug_factor_id, "_rug_factor$", no_checking, 1.0, SP_RUGOSITY },
-
+		{ "FLAG_COLH", colony_ha_id, "_colony_ha$", no_checking, 1.0, SP_CORAL },
+        
 		/** Fishery parameters - these are read in from harvest.xml file */
 		{ "GroupTargettingOptions", flagfish_id, "^flagfish", binary_check, 1.0, SP_FISHED },
 		{ "GroupWCAccess", access_thru_wc_id, "^flag_access_thru_wc_", binary_check, 1.0, SP_FISHED },
@@ -419,7 +423,9 @@ SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams] =
 
 	/** Rugosity related */
 		{ "FLAG_RUG_INC", rugosity_inc_id, "_rugosity_inc$", no_checking, 86400.0, SP_CORAL },
-		{ "FLAG_RUG_DEC", rugosity_dec_id, "_rugosity_dec$", no_checking, 86400.0, SP_CORAL }
+		{ "FLAG_RUG_DEC", rugosity_dec_id, "_rugosity_dec$", no_checking, 86400.0, SP_CORAL },
+		{ "FLAG_DIAM", colony_diam_id, "_colony_diam", no_checking, 1.0, SP_CORAL }
+        
 	};
 
 SpeciesParamStruct spawnSpeciesParamStructArray[spawnDepParams] =
@@ -428,7 +434,8 @@ SpeciesParamStruct spawnSpeciesParamStructArray[spawnDepParams] =
 		{ "FLAG_TIME_SPAWN", Time_Spawn_id, "_Time_Spawn$", integer_check, 1, SP_TIME },
 
 	/** Recruitment */
-		{ "FLAG_TIME_AGE", Time_Age_id, "^Time_Age_", integer_check, 1, SP_TIME_AGE } };
+		{ "FLAG_TIME_AGE", Time_Age_id, "^Time_Age_", integer_check, 1, SP_TIME_AGE }
+    };
 
 
 
@@ -443,7 +450,11 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 		{ "FLAG_MINCATCH", MinCatch_id, "^MinCatch_", no_checking, 1, SP_FISHED },
 		{ "FLAG_SSSTART", AssessStart_id, "^AssessStart_", no_checking, 1, SP_FISHED },
 		{ "FLAG_NREG", NumRegions_id, "^NumRegions_", integer_check, 1, SP_FISHED },
-
+        
+        { "FLAG_USSIG1", USsig1_id, "^USsig1_", no_checking, 1, SP_IMPACTED },
+        { "FLAG_USSIG2", USsig2_id, "^USsig2_", no_checking, 1, SP_IMPACTED },
+        { "FLAG_USSIG3", USsig3_id, "^USsig3_", no_checking, 1, SP_IMPACTED },
+        
 	/** reference levels */
 		{ "FLAG_MATINFLECT", Maturity_Inflect_id, "^Maturity_Inflect_", no_checking, 1, SP_FISHED },
 		{ "FLAG_MATSLOPE", Maturity_Slope_id, "^Maturity_Slope_", no_checking, 1, SP_FISHED },
@@ -480,11 +491,16 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 		{ "FLAG_TIER5FLT", Tier5_flt_id, "^Tier5_flt_", no_checking, 1, SP_IMPACTED },
 		{ "FLAG_TIER5REG", Tier5_reg_id, "^Tier5_reg_", no_checking, 1, SP_IMPACTED },
 		{ "FLAG_TIER5P", Tier5_p_id, "^Tier5_p_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_TIER5SEL", Tier5sel_id, "^Tier5sel_", no_checking, 1, SP_IMPACTED },
+		{ "FLAG_TIER5Q", Tier5q_id, "^Tier5q_", no_checking, 1, SP_IMPACTED },
 		{ "FLAG_POSTRULE", PostRule_id, "^PostRule_", no_checking, 1, SP_IMPACTED },
 
 		{ "FLAG_CPUEMULT", CPUEmult_id, "^CPUEmult_", no_checking, 1, SP_IMPACTED },
 		{ "FLAG_MAXCHANGE", MaxChange_id, "^MaxChange_", no_checking, 1, SP_IMPACTED },
 
+    // tier 6
+		{ "FLAG_TRIGRESP", TriggerResponseScen_id, "TriggerResponseScen_", integer_check, 1, SP_IMPACTED },
+        
 	/** Other paremeters  */
 		{ "FLAG_MG_OFFSET", MG_offset_id, "^MG_offset_", integer_check, 1, SP_IMPACTED },
 		{ "FLAG_SHIFTASSESS", Regime_shift_assess_id, "^Regime_shift_assess_", integer_check, 1, SP_IMPACTED },
@@ -504,7 +520,7 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 		{ "FLAG_NYFUT", Nyfuture_id, "Nyfuture_", integer_check, 1, SP_IMPACTED },
 		{ "FLAG_NLEN", Nlen_id, "Nlen_", integer_check, 1, SP_IMPACTED },
 		{ "FLAG_LBIN", Lbin_id, "Lbin_", integer_check, 1, SP_IMPACTED },
-
+        
 	// SS3 Biological parameters
 		{ "FLAG_LADIRECT", flagLAdirect_id, "flagLAdirect_", integer_check, 1, SP_IMPACTED },
 		{ "FLAG_SLADIRECT", flagSLAdirect_id, "flagSLAdirect_", integer_check, 1, SP_IMPACTED },
@@ -914,7 +930,7 @@ xmlXPathObjectPtr Util_XML_Get_Node_List(int type, xmlNodePtr parent, char *attr
 	 */
 	Build_Node_XPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
 
-	if (verbose > 0)
+	if (verbose > 2)
 		printf("Util_XML_Get_Node_List: xpath = %s\n", xpath);
 
 	attributeNode = Execute_Xpath_Expression(parent->doc, (unsigned char *) xpath, NULL);
@@ -977,7 +993,7 @@ void Util_XML_Set_Node_Value(int type, xmlNodePtr parent, char *attributeName, c
 
 	Build_Node_XPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
 	
-	if (verbose > 0)
+	if (verbose > 2)
 		printf("Util_XML_Set_Node_Value: xpath = %s with value %s\n", xpath, value);
 
 	
@@ -1000,7 +1016,7 @@ void Util_XML_Replace_Node_Value(int type, xmlNodePtr parent, char *attributeNam
 
 	Build_Node_XPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
 
-	if (verbose > 0)
+	if (verbose > 2)
 		printf("Util_XML_Replace_Node_Value: xpath = %s with value %s\n", xpath, value);
 
 	attributeNode = Execute_Xpath_Expression(parent->doc, (unsigned char *) xpath, NULL);
@@ -1099,7 +1115,7 @@ int Util_XML_Get_Value_Double(char *fileName, int type, int localecotest, int is
 		*returnValue = 0.0;
 		return FALSE;
 	}
-	if (verbose > 1)
+	if (verbose > 2)
 		printf("value = %e\n", value);
 	Check_Value(valueName, value, entry_type, valueName);
 	if (localecotest > 2)
@@ -1136,7 +1152,7 @@ int Util_XML_Get_Value_Integer(char *fileName, int type, int localecotest, int i
 	/* Sucessfully found parameter - convert to double, check and return.*/
 	value = Util_XML_Get_Node_Value_Int(fileName, ATLANTIS_ATTRIBUTE, attributeNode);
 
-	if (verbose > 1)
+	if (verbose > 2)
 		printf("value = %d\n", value);
 
 	/* Check the values */
@@ -1174,7 +1190,7 @@ int Util_XML_Get_Value_String(char *fileName, int type, int isRequired, xmlNodeP
 	/* Sucessfully found parameter - convert to double, check and return.*/
 	value = Util_XML_Get_Node_Value_String(ATLANTIS_ATTRIBUTE, attributeNode);
 
-	if (verbose > 1)
+	if (verbose > 2)
 		printf("Util_XML_Get_Value_String: Read in value %s for variable %s\n", value, valueName);
 
 	if (value == NULL && isRequired == TRUE) {
@@ -1637,7 +1653,7 @@ double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild
 	if (!(_finite(value)) || !(_finite(value))) {
 		quit("Util_XML_Get_Species_Node_Value value is undefined for group %s value = %e", FunctGroupArray[guild].groupCode, value);
 	}
-	if (verbose > 1)
+	if (verbose > 2)
 		printf("Ecosystem parameter: %s = %e\n", FunctGroupArray[guild].groupCode, value);
 	Check_Value(FunctGroupArray[guild].groupCode, value, paramStruct[paramID].checkType, paramStruct[paramID].tag);
 
@@ -1660,7 +1676,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	 */
 	index = Util_XML_Get_Param_Index(speciesParamStructArray, tot_prms, paramID);
 
-	if (verbose > 1)
+	if (verbose > 2)
 		printf("Read species parameters %s\n", speciesParamStructArray[index].tag);
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, speciesParamStructArray[index].tag);

@@ -744,7 +744,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 					has_F = 1;
 				}
                 
-                fprintf(llogfp, "%s fleet %s has effortlevel %e\n", FunctGroupArray[sp].groupCode, FisheryArray[fishery_id].name, bm->FISHERYprms[fishery_id][EffortLevel_id]);
+               // fprintf(llogfp, "%s fleet %s has effortlevel %e\n", FunctGroupArray[sp].groupCode, FisheryArray[fishery_id].name, bm->FISHERYprms[fishery_id][EffortLevel_id]);
 
 
 				if (bm->FISHERYprms[fishery_id][EffortLevel_id] == 0) {
@@ -754,7 +754,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 							no_mEff = 0;
                         
                         
-                        fprintf(llogfp, "%s fleet %s qrt %d has meff %e\n", FunctGroupArray[sp].groupCode, FisheryArray[fishery_id].name,  ij, mEff[fishery_id][ij]);
+                    //    fprintf(llogfp, "%s fleet %s qrt %d has meff %e\n", FunctGroupArray[sp].groupCode, FisheryArray[fishery_id].name,  ij, mEff[fishery_id][ij]);
 
 					}
 
@@ -768,7 +768,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 				FunctGroupArray[sp].speciesParams[flagFonly_id] = 1;
 			}
             
-            fprintf(llogfp, "%s has flagFonly %d\n", FunctGroupArray[sp].groupCode, (int)(FunctGroupArray[sp].speciesParams[flagFonly_id]));
+           // fprintf(llogfp, "%s has flagFonly %d\n", FunctGroupArray[sp].groupCode, (int)(FunctGroupArray[sp].speciesParams[flagFonly_id]));
 
 			FunctGroupArray[sp].speciesParams[FrefA_id] = FrefAi[sp];
             
@@ -1102,7 +1102,6 @@ void Calculate_Effort_Depth(MSEBoxModel *bm) {
 }
 
 void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
-
 	int nfleets = bm->K_num_fisheries;
 
 	//printf("Creating management PreLoad arrays\n");
@@ -1114,7 +1113,7 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	bm->BiTACamt = Util_Alloc_Init_4D_Double(6, 2, nfleets, bm->K_num_tot_sp, 0.0);
 	bm->TACamt = Util_Alloc_Init_3D_Double(K_num_TAC_entries, nfleets, bm->K_num_tot_sp, 0.0);
 	bm->TripCatch = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 0.0);
-	bm->TotCumRecCatch = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+	bm->TotCumRecCatch = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 0.0);
 	// bm->TotCumCatch = Util_Alloc_Init_3D_Double(max_years, nfleets, bm->K_num_tot_sp, 0.0 );
     bm->TotOldCumCatch = Util_Alloc_Init_2D_Double( nfleets, bm->K_num_tot_sp, 0.0 );
 	bm->TotCumBiCatch = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 0.0);
@@ -1149,10 +1148,10 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 
 	oldFishEndDay = Util_Alloc_Init_1D_Double(nfleets, 0.0);
 
-	p_fishi = Util_Alloc_Init_3D_Double(nfleets, 2, bm->K_num_tot_sp, 0.0);
-	p_fish_origi = Util_Alloc_Init_4D_Double(nfleets, 2, bm->K_num_tot_sp, bm->nbox, 0.0);
-
+	p_fishi = Util_Alloc_Init_3D_Double(nfleets, bm->K_num_max_stages, bm->K_num_tot_sp, 0.0);
+	p_fish_origi = Util_Alloc_Init_4D_Double(nfleets, bm->K_num_max_stages, bm->K_num_tot_sp, bm->nbox, 0.0);
 	prev_mult = Util_Alloc_Init_1D_Double(nfleets, 1.0);
+    
 	scale_effort = Util_Alloc_Init_1D_Double(nfleets, 0.0);
 	SEASONAL = Util_Alloc_Init_2D_Double(2, nfleets, 0.0);
 
@@ -1163,7 +1162,7 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	MPAoverfishedlist = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->nbox, 1.0);
 
 	origEffort_vdistrib = Util_Alloc_Init_2D_Double(bm->wcnz, bm->K_num_fisheries, 0.0);
-
+    
 }
 
 void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
@@ -1175,7 +1174,8 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 
 	bm->TAC_over = Util_Alloc_Init_3D_Int(bm->K_num_basket, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
     
-    Open_Tiered_Output_File(bm);
+	if(bm->useRBCTiers)
+		Open_Tiered_Output_File(bm);
 }
 
 /* Memory rationalisation ************************************************************/
@@ -1297,7 +1297,7 @@ void Manage_Free(MSEBoxModel *bm) {
     
 
 	i_free1d(bm->reg_season);
-	free1d(bm->TotCumRecCatch);
+	free2d(bm->TotCumRecCatch);
 
 	free2d(bm->phased_out);
 	free3d(bm->TACamt);
@@ -1336,6 +1336,9 @@ void Manage_Free(MSEBoxModel *bm) {
 	free3d(p_fishi);
 	free4d(p_fish_origi);
 	free1d(prev_mult);
+    
+    free3d(qSTOCK);
+    
 	free1d(scale_effort);
 	free2d(SEASONAL);
 

@@ -1120,6 +1120,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case bleach_temp_id:
 				case prop_zooxanth_id:
 				case DHW_thresh_id:
+                case threshdepth_id:
+                case depmum_scalar_id:
 				case rugFeedScalar_id:
 				case HostRemin_id:
 				case calcifRefBaseline_id:
@@ -1129,8 +1131,10 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case calcifLambda_id:
 				case FeedLightThresh_id:
 				case PropLightFeed_id:
-				case rug_erode_id:
+                case rug_erode_id:
+                case rug_bleacherode_id:
                 case rug_factor_id:
+                case colony_ha_id:
 				case coral_overgrow_id:
 				case coral_compete_id:
 				case coral_max_accel_trans_id:
@@ -1290,6 +1294,7 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 				case mQ_T15_id:
 				case rugosity_inc_id:
 				case rugosity_dec_id:
+                case colony_diam_id:
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
 					speciesStr = strPtr;
@@ -1650,6 +1655,7 @@ xmlNodePtr Create_Harvest_Fishery_Group_ParamXML(MSEBoxModel *bm, FILE *inputFP,
                 case avail_id:
                 case assess_nf_id:
                 case flagPerShotCPUE_id:
+                case flagRecordCPUE_id:
 					strcpy(strPtr, varStr);
 					speciesStr = strPtr + strlen(bm->SP_FISHERYprmsName[paramID]);
 					break;
@@ -1849,7 +1855,9 @@ xmlNodePtr Create_Fishery_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileNam
 				case sel_lognormlsm_id:
 				case sel_gammasigma_id:
 				case sel_gammalsm_id:
-				case sel_bisigma_id:
+                case sel_bisigma_id:
+                case sel_bisigma2_id:
+                case sel_ampli_id:
 				case sel_bilsm1_id:
 				case sel_bilsm2_id:
 				case maxsaleprice_id: //Initialising max prices per fishery
@@ -2155,6 +2163,11 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case Tier5_flt_id:
 				case Tier5_reg_id:
 				case Tier5_p_id:
+                case Tier5sel_id:
+                case Tier5q_id:
+                case USsig1_id:
+                case USsig2_id:
+                case USsig3_id:
 				case PostRule_id:
 				case CPUEmult_id:
 				case MaxChange_id:
@@ -2175,7 +2188,7 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case Nyfuture_id:
 				case Nlen_id:
 				case Lbin_id:
-				case flagLAdirect_id:
+ 				case flagLAdirect_id:
 				case flagSLAdirect_id:
 				case flagWAdirect_id:
 				case SigmaR1_id:
@@ -2189,6 +2202,7 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case AutoCorRecDev_id:
                 case AssessStart_id:
                 case NumRegions_id:
+                case TriggerResponseScen_id:
 					speciesStr = varStr + strlen(RBCParamStrings[paramID]);
 					break;
 				default:

@@ -50,7 +50,7 @@ void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogf
 		fprintf(stderr,"Entering resuspendBM\n");
 
 	/* Skip boundary boxes */
-	if( bp->type == BOUNDARY )
+	if( bp->type == BOUNDARY || bp->type == LAND)
 	    continue;
 
 	/* Check that there is some sediment present */

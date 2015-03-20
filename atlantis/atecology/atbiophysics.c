@@ -742,6 +742,13 @@ void Box_Rugosity(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	/* Get rugosity in the bottom water */
 	Y1 = (double*) pBox->tr[ij];
 	LocalRugosity = Y1[Rugosity_i];
+    
+    // Make sure the epibenthic layer Rugosity is reflected in all other water column layers (just in case)
+    for(ij = 1; ij < pBox->nz; ij++){
+        Y1 = (double *)pBox->tr[ij];
+        Y1[Rugosity_i] = LocalRugosity;
+    }
+        
 
 	return;
 

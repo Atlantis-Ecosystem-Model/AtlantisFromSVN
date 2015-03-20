@@ -279,8 +279,12 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 			if (FunctGroupArray[sp].speciesParams[flagFonly_id])
 				continue;
 
-			co_sp = (int) (FunctGroupArray[sp].speciesParams[co_sp_id]);
-			co_sp2 = (int) (FunctGroupArray[sp].speciesParams[co_sp2_id]);
+			co_sp = (int) (FunctGroupArray[sp].co_sp[0]);
+			co_sp2 = (int) (FunctGroupArray[sp].co_sp[1]);
+            
+            if ((bm->K_max_co_sp > 2) && bm->newmonth)
+                warn("Only first 2 compantions species being considered\n");
+            
 			co_TYPE = (int) (FunctGroupArray[sp].speciesParams[coType_id]);
 
 			/* If neither of the companion groups is fished then do nothing */
@@ -1139,7 +1143,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
  *****************************************************************************/
 
 void Check_Ecosystem_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp){
-	int sp, i, b, tier, nf, flagF, co_sp;
+	int sp, i, tier, nf, flagF, co_sp;
 	double FC_thresh, fishnowpop, F_rescale;
 
 	if(bm->flagendangered){
@@ -1159,9 +1163,11 @@ void Check_Ecosystem_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp){
 
 						// If species of concern less than threshold value down scale effort of relevant fisheries
 						if(fishnowpop < FC_thresh){
-							for(i=0; i<max_co_sp; i++){
-								b = co_sp_id + i;	/* TODO: CHeck this */
-								co_sp = (int)(FunctGroupArray[sp].speciesParams[b]);
+							for(i=0; i<bm->K_max_co_sp; i++){
+								co_sp = (int)(FunctGroupArray[sp].co_sp[i]);
+                                
+                                if ((co_sp < 0) || (co_sp > bm->K_num_tot_sp))
+                                    continue;
 
 								/* Check to see that want to use a harvest control rule */
 								tier = (int)(FunctGroupArray[co_sp].speciesParams[tier_id]);

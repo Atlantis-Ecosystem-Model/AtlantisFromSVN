@@ -251,7 +251,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 	int diagIndex = 0;
 	char name[100];
 	char longName[100];
-	int FCindex;
+	int FCindex, recCount;
 
 	/* Allocate space for statistics info */
 	if ((bm->finfo = (FstatInfo *) malloc(bm->nfstat * sizeof(FstatInfo))) == NULL)
@@ -354,10 +354,23 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 
 	/* The total Effort catch tracer */
 	FCindex = 0;
+	/* If there is only one rec fishery then leave things as they are. Otherwise print out a tracer per rec fishery */
+	recCount = 0;
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+		if(FisheryArray[nf].isRec == TRUE){
+			recCount++;
+		}
+	}
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		if (FisheryArray[nf].isRec == TRUE) {
-			sprintf(name, "Tot_Effort_Recfish");
-			sprintf(longName, "Total effort of recreational fishery");
+			if(recCount > 1){
+				sprintf(name, "Tot_Effort_Recfish%d", FCindex + 1);
+				sprintf(longName, "Total effort of recreational fishery %d (%s)", FCindex + 1, FisheryArray[nf].fisheryCode);
+				FCindex++;
+			}else{
+				sprintf(name, "Tot_Effort_Recfish");
+				sprintf(longName, "Total effort of recreational fishery");
+			}
 		} else {
 			sprintf(name, "Tot_Effort_FC%d", FCindex + 1);
 			sprintf(longName, "Total effort of fishery %d (%s)", FCindex + 1, FisheryArray[nf].fisheryCode);
@@ -369,8 +382,14 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 	FCindex = 0;
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		if (FisheryArray[nf].isRec == TRUE) {
-			sprintf(name, "Avg_Catch_Sze_Recfish");
-			sprintf(longName, "Total effort of recreational fishery");
+			if(recCount > 1){
+				sprintf(name, "Avg_Catch_Sze_Recfish%d", FCindex + 1);
+				sprintf(longName, "Total effort of recreational fishery %d (%s)", FCindex + 1, FisheryArray[nf].fisheryCode);
+				FCindex++;
+			}else{
+				sprintf(name, "Avg_Catch_Sze_Recfish");
+				sprintf(longName, "Total effort of recreational fishery");
+			}
 		} else {
 			sprintf(name, "Avg_Catch_Sze_FC%d", FCindex + 1);
 
@@ -420,6 +439,7 @@ void Allocate_Harvest_Memory(MSEBoxModel *bm) {
 	checkedBox = (int *) i_alloc1d(bm->nbox);
 
     OldCatchSum = Util_Alloc_Init_2D_Double ( 3, bm->K_num_tot_sp , 0.0);
+    qSTOCK = Util_Alloc_Init_3D_Double(bm->K_num_max_stages, bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
 
 	/* Time series catch and discard data */
 	tscatchid = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
@@ -527,6 +547,8 @@ void Setup_Fishery_Param_Strings(MSEBoxModel *bm) {
 	sprintf(bm->fisheryParamNAME[sel_gammasigma_id], "%s", "sel_gammasigma");
 	sprintf(bm->fisheryParamNAME[sel_gammalsm_id], "%s", "sel_gammalsm");
 	sprintf(bm->fisheryParamNAME[sel_bisigma_id], "%s", "sel_bisigma");
+	sprintf(bm->fisheryParamNAME[sel_bisigma2_id], "%s", "sel_bisigma2");
+	sprintf(bm->fisheryParamNAME[sel_ampli_id], "%s", "sel_ampli_id");
 
 	sprintf(bm->fisheryParamNAME[sel_bilsm1_id], "%s", "sel_bilsm1");
 	sprintf(bm->fisheryParamNAME[sel_bilsm2_id], "%s", "sel_bilsm2");

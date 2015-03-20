@@ -298,7 +298,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 		for (b = 0; b < bm->nbox; b++) {
 			Box *bp = &bm->boxes[b];
 			/* Skip boundary boxes */
-			if (bp->type == BOUNDARY)
+			if (bp->type == BOUNDARY || bp->type == LAND)
 				continue;
 			/* Otherwise loop over each water column layer */
 			if (bm->tidal)

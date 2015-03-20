@@ -144,7 +144,7 @@ extern double Susp_Sed, cell_depth, DRdepth, O2depth, newO2depth, current_layer_
 
 extern double tot_model_area, Enviro_turb, BioirrigEnh, BioturbEnh;
 
-extern int numwcvar, numepivar, numdiagvar, numfstatvar, numicevar, first_year, idum;
+extern int numwcvar, numepivar, numlandvar, numdiagvar, numfstatvar, numicevar, first_year, idum;
 
 /* Flags and switches */
 extern int flagtrecruitdistrib, flagresp, flagkdrop, flagbactstim, flagchangepop, REEFchange_max_num, FLATchange_max_num, SOFTchange_max_num, readin_popratio;
@@ -230,6 +230,7 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
 void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp);
 void Do_Evolution(MSEBoxModel *bm, int species, FILE *llogfp);
 void Do_Phenotyic_Expression(MSEBoxModel *bm, int species, FILE *llogfp);
+void Evolution_Curve(MSEBoxModel *bm, int species, int stock_id, int do_debug, FILE *llogfp);
 void Find_Evolution_Shift(MSEBoxModel *bm, int sp, FILE *llogfp);
 void Set_VERTinfo(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp);
 void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, int nz, double *localWCTracers, FILE *llogfp);
@@ -345,9 +346,11 @@ void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp);
 /* Functions associated with building and freeing the tracer arrays */
 void Tracer_Array_Free(MSEBoxModel *bm);
 void Epi_Tracer_Array_Free(MSEBoxModel *bm);
+void Land_Tracer_Array_Free(MSEBoxModel *bm);
 void Build_TrName_NameList(MSEBoxModel *bm);
 void Build_Diagnostic_NameList(MSEBoxModel *bm);
 void Build_EPI_NameList(MSEBoxModel *bm);
+void Build_LAND_NameList(MSEBoxModel *bm);
 
 /* The biological process and change of equation function declarations */
 int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
@@ -410,10 +413,10 @@ void Write_Evolution(FILE *fid, MSEBoxModel *bm);
 /* Coral related routines */
 void Box_Rugosity(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void BoundRugosity(MSEBoxModel *bm, double *tracerArray);
-void Calculate_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild, int cohort, FILE *llogfp);
 void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double SPmax, double IRR,
 		double area_hab, double E_SP, double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, double sedbact_DL, double sedbact_DR,
 		double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR, double DLsed, double DRsed, double sed_level, double ***spGRAZEinfo);
+double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, int sp_level_calc);
 double Coral_Space_Competition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double mum);
 double Coral_Variable_Transitions(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp);
 void Destroy_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, int fishery, double dead_biom);
@@ -439,3 +442,8 @@ double 	Get_Ice_Vertebrate_Habitat_Rating(MSEBoxModel *bm, int guildcase, int st
 void 	Calculate_IceBact_Scale(MSEBoxModel *bm, HABITAT_TYPES habitatType, BoxLayerValues *boxLayerInfo);
 void 	Calculate_Ice_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild, double ***spPREYinfo, double *avail_Ice_Bact);
 
+/* Land based processes */
+void Land_HabitatState(MSEBoxModel *bm);
+void Land_PrimaryProduction(MSEBoxModel *bm);
+void Land_Biology_Process(MSEBoxModel *bm);
+void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *localWCFlux, FILE *llogfp);

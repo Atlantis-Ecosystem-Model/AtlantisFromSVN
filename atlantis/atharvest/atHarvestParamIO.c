@@ -442,6 +442,60 @@ void readDiscardChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 }
 
 /**
+ *	\brief Read the data into the recruit_vdistrib array from the input XML file.
+ */
+static void Read_QStock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+    
+	double *values = 0;
+	int guild, b, cohort;
+	int counter;
+	char errorString[STRLEN];
+	xmlNodePtr attributeNode, specieNode;
+    
+    if (bm->K_num_stocks_per_sp > 1) {
+    
+        if (verbose)
+            printf("Reading qStock values\n");
+    
+        attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "qStock");
+        if (attributeNode == NULL)
+            quit("Fishing_Scenario_Flags/qStock attribute group not found in input file %s.\n", fileName);
+    
+        /* Create a node for each functional group*/
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            if (FunctGroupArray[guild].isVertebrate == TRUE) {
+            
+                sprintf(errorString, "Fishing_Scenario_Flags/qStock/%s", FunctGroupArray[guild].groupCode);
+                specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+                if (specieNode == NULL)
+                    quit("%s species attribute group not found.\n", errorString);
+            
+                for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+                
+                    counter = FunctGroupArray[guild].numStocks;
+                    if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, cohortStrings[cohort], &values, counter) == FALSE) {
+                        quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, cohortStrings[cohort],
+                         fileName);
+                    }
+                
+                    for (b = 0; b < counter; b++) {
+                        qSTOCK[guild][b][cohort] = values[b];
+                    }
+                    free(values);
+                }
+			}
+		}
+	} else {
+        for (b = 0; b < bm->K_num_tot_sp; b++) {
+             for (cohort = 0; cohort < FunctGroupArray[b].numStages; cohort++) {
+                 qSTOCK[b][0][cohort] = 1.0;
+             }
+        }
+    }
+}
+
+
+/**
  * \brief Read in the fishery flag parameters from the input file.
  *
  */
@@ -542,6 +596,7 @@ void readFisheryScenarioFlags(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 
 	Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "highgrade_thresh", &bm->highgrade_thresh);
 	Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, q_id);
+    Read_QStock_XML(bm, fileName, attributeGroupNode);
         
 }
 
@@ -662,6 +717,8 @@ void readFishingSelectivityXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootn
 	Util_XML_Read_Fishery_Param(bm, fileName, selGroupNode, sel_gammasigma_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, selGroupNode, sel_gammalsm_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, selGroupNode, sel_bisigma_id);
+	Util_XML_Read_Fishery_Param(bm, fileName, selGroupNode, sel_bisigma2_id);
+	Util_XML_Read_Fishery_Param(bm, fileName, selGroupNode, sel_ampli_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, selGroupNode, sel_bilsm1_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, selGroupNode, sel_bilsm2_id);
 }

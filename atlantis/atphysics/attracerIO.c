@@ -98,6 +98,9 @@ int createBMDataFile(char *destFolder, char *name, MSEBoxModel *bm, int dtype) {
 	if (bm->ice_on){
 		writeBMIceInfo(fid, bm, dtype);
 	}
+	if (bm->terrestrial_on){
+		writeBMLandInfo(fid, bm, dtype);
+	}
 	/* Exit from netCDF define mode */
 	ncendef(fid);
 	ncsync(fid);
@@ -240,6 +243,7 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 		bm->ice_on = FALSE;
 		bm->num_active_habitats = EPIFAUNA + 1;
 	}
+
 
 	ncopts = NC_VERBOSE | NC_FATAL;
 
@@ -791,6 +795,10 @@ void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 						val[b][k] = 0.0;
 					else
 						val[b][k] = (double)(bm->wctr[b][k - kdiff][i]);
+				}
+
+				if(bm->boxes[b].type == LAND){
+					val[b][bm->wcnz - 1] = (double)(bm->wctr[b][0][i]);
 				}
 			}
 

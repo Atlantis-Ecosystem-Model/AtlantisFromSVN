@@ -1,123 +1,43 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Source Files">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
-    </Filter>
-    <Filter Include="Header Files">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hpp;hxx;hm;inl;inc;xsd</Extensions>
-    </Filter>
-    <Filter Include="Resource Files">
-      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx</Extensions>
-    </Filter>
+    <ClCompile Include="additionalTracer.c" />
+    <ClCompile Include="atannualbiology.c" />
+    <ClCompile Include="atbiolmessage.c" />
+    <ClCompile Include="atbiology.c" />
+    <ClCompile Include="atBiologyXMLParamIO.c" />
+    <ClCompile Include="atbiolsetup.c" />
+    <ClCompile Include="atbiolUtil.c" />
+    <ClCompile Include="atbiophysics.c" />
+    <ClCompile Include="atBuildTracer.c" />
+    <ClCompile Include="atcalibtools.c" />
+    <ClCompile Include="atcoral.c" />
+    <ClCompile Include="atdemography.c" />
+    <ClCompile Include="atdiversity.c" />
+    <ClCompile Include="atecology.c" />
+    <ClCompile Include="atecologyts.c" />
+    <ClCompile Include="atExternalScalar.c" />
+    <ClCompile Include="atfluxbreakdown.c" />
+    <ClCompile Include="atGroupProcesses.c" />
+    <ClCompile Include="atImposeRecruit.c" />
+    <ClCompile Include="atmacrophytes.c" />
+    <ClCompile Include="atmovement.c" />
+    <ClCompile Include="atNutrient.c" />
+    <ClCompile Include="atPhysChemIO.c" />
+    <ClCompile Include="atprocess.c" />
+    <ClCompile Include="atq10.c" />
+    <ClCompile Include="attime.c" />
+    <ClCompile Include="atvertprocesses.c" />
+    <ClCompile Include="atIceProcesses.c" />
+    <ClCompile Include="atLandProcess.c" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="atannualbiology.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atbiolmessage.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atbiology.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atBiologyXMLParamIO.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atbiolsetup.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atbiolUtil.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atbiophysics.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atBuildTracer.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atcalibtools.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atecology.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atecologyts.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atfluxbreakdown.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atGroupProcesses.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atmacrophytes.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atmovement.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atNutrient.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atPhysChemIO.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atprocess.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atq10.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="attime.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atvertprocesses.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atdemography.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atdiversity.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="additionalTracer.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atcoral.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atImposeRecruit.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="atExternalScalar.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="include\atbiology.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\atecology.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\atEcologyLib.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\atecologyModule.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\atnamelist.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\atAdditionalTracer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\atExternalScalar.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
+    <ClInclude Include="include\atAdditionalTracer.h" />
+    <ClInclude Include="include\atbiology.h" />
+    <ClInclude Include="include\atecology.h" />
+    <ClInclude Include="include\atEcologyLib.h" />
+    <ClInclude Include="include\atecologyModule.h" />
+    <ClInclude Include="include\atExternalScalar.h" />
+    <ClInclude Include="include\atnamelist.h" />
   </ItemGroup>
 </Project>

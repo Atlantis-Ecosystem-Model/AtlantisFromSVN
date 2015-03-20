@@ -379,14 +379,18 @@
 typedef enum {
 	ALBERS
 } PROJECTION;
+
 typedef enum {
 	WC = 0,
 	SED,
 	EPIFAUNA,
+	LAND_BASED,
 	ICE_BASED
 } HABITAT_TYPES;
 
-#define nlevel_id ICE_BASED + 1
+#define nlevel_id (ICE_BASED + 1)
+#define growth_id (ICE_BASED + 1)  /* growth_id and death_id are used with WC, SED and EPIFAUNA in MaxFluxCheck */
+#define death_id (ICE_BASED + 2)
 
 
 /* Useful macros */
@@ -559,6 +563,7 @@ typedef enum {
 #define mechanistic_rugosity 1
 #define blackwood_rugosity 2
 #define cover_sum_rugosity 3
+#define bozec_rugosity 4
 
 /* Movement ids */
 #define no_ddepend_id 0
@@ -627,6 +632,7 @@ typedef enum {
 #define no_move 4
 #define switch_ddepend 5
 #define homerange_move 6
+#define only_ddepend 7
 
 /* Invertebrate spawning and aging ids */
 #define updatespawn_id 0
@@ -653,6 +659,11 @@ typedef enum {
 #define cystenter_id 0
 #define cystexit_id 1
 
+/* Evolution ids */
+#define complex_inheritance 0
+#define simple_inheritance 1
+#define straight_inheritance 2
+
 /******************************************************************************************
  Flux checking and global carry over of nutrient fluxes
 
@@ -662,8 +673,7 @@ typedef enum {
  to later itcounts)
  */
 
-#define growth_id 4  /* growth_id and death_id are used with WC, SED and EPIFAUNA in MaxFluxCheck */
-#define death_id 5
+
 
 #define DLdet_id 0
 #define DRdet_id 1
@@ -738,7 +748,7 @@ typedef enum{
 #define debug_FSPB 26		// debug FSPB additions
 #define debug_atomic 27     // debug C and P code
 #define debug_ss3 28        // debug SS3 tiered code
-#define debug_external_scaling 28
+#define debug_external_scaling 29
 
 /***************************************************************************************************
  For Fisheries
@@ -899,6 +909,7 @@ typedef enum {
     mFC_scale_id,
     assess_nf_id,                       /* Mapping of operating model fleets to assessment fleets */
     flagPerShotCPUE_id,                 /* Flag indicating whether per shot cpue results stored */
+    flagRecordCPUE_id,                  /* Flag indicating want to store per time step general CPUE results */
     tot_sp_specif_fishing_prms
     /* The total number of values should always be last */
 } SPFISHERY_PARAMS;
@@ -954,6 +965,8 @@ typedef enum {
 	sel_bilsm1_id,
 	sel_bilsm2_id,
 	sel_bisigma_id,
+	sel_bisigma2_id,
+    sel_ampli_id,
 	flagdempelfishery_id,
 	nvessel_id,
 	flagconflict_id,
@@ -1109,6 +1122,7 @@ typedef enum {
 #define q_gamma_id 5
 #define q_knife_id 6
 #define q_bimodal_id 7
+#define q_binormal_id 8
 
 /* Habitat - fishing pressure type ids */
 #define homog_habitat_pressure 0
@@ -1181,6 +1195,14 @@ typedef enum {
 
 #define orig_tier_rule 1
 #define new_tier_rule 2
+#define alt_tier_rule 3
+#define safe_tier_rule 4
+
+#define NoTrigger 0
+#define TotTrigger 1
+#define ZoneTrigger 2
+#define LaxZoneTrigger 3
+#define TightZoneTrigger 4
 
 /* Companion TAC ids */
 #define Weakest_Link 0
@@ -1538,8 +1560,6 @@ typedef enum {
 	Age50pcntV_id,
 	Age95pcntV_id,
 	regionalSP_id, /* Flag to indicate whether a regional quota member */
-	co_sp_id,
-	co_sp2_id,
 	calcupdate_date_id,
 	calcPerPredupdate_date_id,
 	TACorig_id,
@@ -1677,6 +1697,8 @@ typedef enum {
 	bleach_temp_id,
 	prop_zooxanth_id,
 	DHW_thresh_id,
+    threshdepth_id,
+    depmum_scalar_id,
 	/* Other coral related parameters */
 	rugFeedScalar_id,
 	HostRemin_id,
@@ -1688,7 +1710,10 @@ typedef enum {
 	FeedLightThresh_id,
 	PropLightFeed_id,
 	rug_erode_id,
+	rug_bleacherode_id,
     rug_factor_id,
+    colony_ha_id,
+    max_colony_diam_id,
 	coral_overgrow_id,
 	coral_compete_id,
 	coral_max_accel_trans_id,
@@ -1720,6 +1745,7 @@ typedef enum {
 	mE_id,			   /* External mortality */
 	rugosity_inc_id,   /* Rugosity increases due to size-specific coral growth */
 	rugosity_dec_id,   /* Predation induced decrease to size-specific rugosity */
+    colony_diam_id,    /* Reef colony diameter */
 	cohortDepParams
 
 } COHORT_SPECIES_PARAMS;
@@ -2189,6 +2215,8 @@ typedef enum {
 	Tier5_flt_id,       // which fleet's CPUE to use in SP model
 	Tier5_reg_id,       // which region's CPUE to use in SP model
 	Tier5_p_id,         // asymmetry parameter for surplus production model
+    Tier5sel_id,        // selectivity assumed in SAFE assessment method
+    Tier5q_id,          // catchability assumed in SAFE assessment method
 	Nfint_id,           // no of Fs to do YPR
 	PostRule_id,        // use post-assessment rule 1 or 2 or not
 	MinCyr_id, MaxCyr_id, // years over which to calculate catch average
@@ -2203,7 +2231,12 @@ typedef enum {
 	//F20_phd_id,
 	//F40_phd_id,
 	//F48_phd_id,
-
+    
+    // US tier scalars
+    USsig1_id,
+    USsig2_id,
+    USsig3_id,
+    
 	// estimated values at each assessment
 	RBCest_id,
 	RBC_old_id,
@@ -2279,6 +2312,13 @@ typedef enum {
 	AssessStart_id,    // flag indicating which year to start assessments
 	TotHistCatch_id,   // Historic catch over all years
 	TotAltCatch_id,    // Alternative historic catch over all years (for tuning to low depletion)
+    
+    TriggerResponseScen_id,  // Tier 6 and 7 parameters
+    Closed_id,         // Whether fishery closed due to trigger
+    TriggerReached_id, // Trigger level reached
+    RBCadjscalar_id,   // Adjustment made due to tier6 assessment
+    lastRBC_id,        // Last RBC before closure in tier6
+    trigq_id,          // catchability marking a species as being targeted so close under tier6
 
 	num_rbc_species_params_id
 
@@ -2526,6 +2566,14 @@ typedef struct {
     
     double *TSbiomass;
     
+    double **TriggerPoints;
+    int *TriggerReached;
+    double *AnnCPUE;
+    
+    double **CatchComp;
+    double **relareafished;
+    double *cpue;
+
 
 } RBCarrays;
 
@@ -2536,6 +2584,7 @@ typedef struct {
     
     // SS relevant parameters
     int UseSS;	         /* Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0) */
+    int UseUSTiers;      /* Flag indicating whether US tiers in play */
     int AssessDelay;     /* Length of delay in the assessment process (years from data collection to RBC setting) */
 	int SSForecastType;  /* SS Forecast type */
     double SSFscalar;    /* SS F scalar */
@@ -2555,7 +2604,6 @@ typedef struct {
 
 	int initHistFileDone;  /*Flag indicating whether the history file has been initialised or not */
 	//int Tier3_Fcalc;  /* Type of tier3 F calculation to use: 1 = catch-curve, 2 = ASPM, 3 = true F */
-	int PostRule;     /* Which post assessment rule to use use post-assessment - whether to use rule 1 or 2 (1) or not (0) */
 	double min_TACchange;
 	int Use_TAC_mult; /* If want TAC multiplier (1) or not (0) */
 	int Nsims;	      /* Number of simulations */
@@ -2574,6 +2622,21 @@ typedef struct {
 	double tier3RuleD;
 	double tier3RuleE;
 	double tier3RuleF;
+    
+    double tier5JensenConst;
+    double tier5limscalar;
+    double tier5omega;
+    double tier5DCACscalar;
+    double tier5DCACconst;
+
+    double tier7areachange;
+    double tier7relarea;
+    double tier7cpuechange;
+    double tier7maxcompchange;
+    double tier7maxannchange;
+    double tier7period;
+    
+    int NumTriggers;
 
 	// SS3 assessment random number seeds
 	int Iseedz;   /* Seed for operating model selectivity */
@@ -2588,6 +2651,9 @@ typedef struct {
 	int RetDirect;    /* =1 if retention at length read directly, else 0 - TODO: does this need to be a species level parameter? */
 
 	int DiscType;
+    
+    int tier6_to_tier4;   /* Which tier tier6 and tier7 steps to once trigger tripped */
+    double delTAE;        /* Delta E for empirical harvest decision rule for tier 6 based on CPUE */
 
 } RBCstructure;
 
@@ -2632,6 +2698,7 @@ typedef struct {
 	int dtype; /**< flag to indicate whether fisheries or general data type */
 	int sumtype; /**< flag to indicate whether summary data type */
 	int flagid; /**< flag indicating whether sensitive group is active */
+	int isUsed;
 /*@}*/
 
 } EpiInfo;
@@ -2804,6 +2871,25 @@ typedef struct {
 /*@}*/
 } IceModel;
 
+/*******************************************************************//**
+ The land model structure
+
+ No vertical structure, only 2D surface assumed (with botz in main
+ box to define "height"). Will grow as terrestrial components fleshed out
+
+ *********************************************************************/
+typedef struct {
+	int ntr; /**< number of tracers */
+	double *tr; /**< tracer values - only a single vector as effectively 2D surface */
+	double *exploitation; /**< Like fisheries statistics for other parts of the system
+	 * this may not be needed, but place holder for other industries to be developed in
+	 * future applications */
+/*@}*/
+
+	double surface_light; /* The light land surface. */
+
+} LandModel;
+
 
 /*******************************************************************//**
 	Parameters associated with tracking C:P:N ratios in functional groups.
@@ -2836,8 +2922,11 @@ typedef struct {
 } AtomicRatioStructure;
 
 /* Box types */
-#define  INTERNAL   (0)
-#define  BOUNDARY   (1)
+typedef enum {
+	INTERNAL = 0,
+	BOUNDARY,
+	LAND
+}BOX_TYPE;
 /*******************************************************************//**
  The box structure
 
@@ -2859,7 +2948,7 @@ typedef struct {
 typedef struct {
 
 	int n; /**< box number (starts at 0) */
-	int type; /**< box type (boundary or internal */
+	BOX_TYPE type; /**< box type (boundary or internal */
 	int edge_type; /**< switch to show whether boundary box is standard,
 	 absorptive or relfective */
 	int nz; /**< number of water column layers */
@@ -2879,7 +2968,7 @@ typedef struct {
 	int *ibox; /**< array of neighbour box indices
 	 (same order as iface) */
 	double botz; /**< z-coord of bottom (-depth) */
-	double current_botz; /**< Current bottom depth )only differs
+	double current_botz; /**< Current bottom depth (only differs
 	 to botz if tidal */
 	double *gridz; /**< nominal layer interface z-coords (nz+1
 	 values - includes eta) */
@@ -2916,6 +3005,9 @@ typedef struct {
 		 IceModel structure above for details */
 
 
+	LandModel land; /**< terrestrial model for this box - see
+			 LandModel structure above for details */
+
 	double *epi; /**< Epibenthos variables - these
 	 are a special compartment in each
 	 box where the sediment surface biology
@@ -2939,6 +3031,8 @@ typedef struct {
 	double flat; /**< Percent flat sediments */
 	double canyon; /**< Percentage area made up by canyons */
 	double eddy; /**< Strength of eddy in the box */
+    double base_rugosity; /**< Base rugosity - value read in which covers geology not reefs, which is then calculated dynamically */
+    
 	double bottNH; /**< Original bottom NH for use in resetting flux through open bottom boundary
 	 layer in open ocean boxes */
 	double bottNO; /**< Original bottom NO for use in resetting flux through open bottom boundary
@@ -2963,6 +3057,16 @@ typedef struct {
 	/*@}*/
 
 	ExportInfo *export; /**< Export structure for linking to other models like EwE */
+
+	/*@}*/
+	/**@name
+	 * Terrestrial related
+	 */
+	/*@{*/
+	int has_land;				/**< whether land in this box */
+	double land_habitat_qual;	/**< quality of land as habitat for terrestrial species
+									TODO: this may need to be a vector across terrestrial habitat types in the future */
+	/*@}*/
 
 	/*@}*/
 	/**@name
@@ -3607,6 +3711,17 @@ typedef struct {
 	double **epi; /**< epibenthos values */
 	/*@}*/
 
+
+	/**@name
+	 * Terrestrial info and data storage
+	 */
+	/*@{*/
+	int nland; /**< number of land variables */
+	EpiInfo *landinfo; /**< array of land variable info */
+	double **landtr; /**< land values */
+	/*@}*/
+
+
 	/**@name
 	 * Ice info and data storage and relevant files
 	 */
@@ -3901,6 +4016,7 @@ typedef struct {
 	int flag_refuge_model; /**< Flag indicating refugia model being used - 0 = none, 1 = original, 2 = rugosity related */
 	int flag_adv_habitat; /**< Flag indicating whether using advanced habitat model with rugosity */
 	int flag_rugosity_model; /**< Which rugosity model to track */
+    int flag_georugosity; /**< Whether there is a geological component to rugosity - assumed to be what is read in on initalisation */
 	int flag_macro_model; /**< FLag indicates which macrophyte model to use */
 	int flag_benthos_sediment_link;  /**<Flag indicates whether growth of benthos is linked to the proportiona cover of specific kinds of sediment */
     int flag_competing_epiff;  /**< Flag indicating whether corals, filter feeders and macrophytes compete for space */
@@ -3921,10 +4037,12 @@ typedef struct {
 	double RugCover_Cap;
 	double min_rugosity;
 	double max_rugosity;
+    double rugosity_const;  // Bozec empirical rugosity relationship constant
 
 	/** Evolution related information */
 	int flag_do_evolution;  /**< Whether doing full evolution with shifting genotype etc (1) or just allowing for multiple growth morphs (0) */
 	int flag_bound_change;  /**< Whether its the bound that are changing or another feature trait */
+    int flag_inheritance;  /**< Flag indicating inheritance model in use */
 	double evol_stdev_range; /**< Range of distribution represented by genotypes (in terms of number of stdev) */
 	double max_rate_evol;  /**< Maximum rate of evolution - proportion */
 
@@ -4071,6 +4189,7 @@ typedef struct {
 	double Speed_boat; /* Speed of fishing boats */
 	double Speed_recboat; /* Speed of recreational fishing boats */
 
+    int K_max_co_sp;
 	int K_num_fisheries; /* Maximum number of fisheries in the model */
 	int K_max_num_subfleet;
 	int K_max_num_zoning; /* Maximum number of fisheries zonings in the model */
@@ -4094,6 +4213,7 @@ typedef struct {
 	int flagrollingmpa; /* Flag indicating whether have rolling spatial management or not */
 	int flaginfringe; /* Flag indicating whether there are management infringements */
 	int flag_sel_with_mFC;	/* Flag indicating whether use selectivity to indicate ages where fishing mortality applied */
+    int flag_stop_F_tac;  /* Flag indicating whether use TAC to limit fishing where fishing mortality applied */
 	int flagdisplace; /* Flag indicating whether effort displaced */
 	int flagbuffereffort; /* Flag indicating whether to buffer effort changes */
 	int flagchangeeffort; /* Flag indicating whether using "effort change" scenarios */
@@ -4107,9 +4227,7 @@ typedef struct {
 	int flagnewport; /* Flag indicating whether new ports come on line */
 	int flagchangepop; /* Flag indicating whether using "human poopulation change" scenarios */
 	int forcedTACchange; /* FLag indicating whether using "forced TAC changes" scenarios */
-	int flagreinitpop; /* Flag indicating whether use alternative (non zero)
-
-	 date for specifiying virgin biomasses */
+	int flagreinitpop; /* Flag indicating whether use alternative (non zero) date for specifiying virgin biomasses */
 	int flagdepend_dis;		/**< Flag at least one fishery uses density dependent discards */
 	int flagimposeglobal; /**< Flag indicating whether single global or individually spatially explicit
 	 historical catch time series are in use */
@@ -4120,6 +4238,10 @@ typedef struct {
 	 TAC calculations */
 	int dynanyway; /**< Flag indicating whether want dynamic effort allocation and pseudo assessment or
 	 pseudo movement to go with the pseudo assessment */
+    
+    int flagSimpleStartStopMPAs; /**< Flag indicating simple start and stop dates for MPAs un use */
+    int MPAstartyr; /**< Run day that MPAs start */
+    int MPAendyr; /**< Run day that MPAs end */
 
 	int DynDAS; /**< Flag indicating whether using dynamic days-at-sea */
 
@@ -4231,7 +4353,7 @@ typedef struct {
 	double *TotOldCumEffort; /**< Total of pervious year's cumulative effort statistics for each fishery */
 	double **Effort; /**< Current time-step effort statistics */
 	double **OldEffort; /**< Previous effort statistics */
-	double **RecCatch; /**< Recreational catch statistics */
+	double ***RecCatch; /**< Recreational catch statistics */
 	double **targetspbiom; /**< Biomass map to condition fisheries effort allocation
 	 and targeting of trips */
 
@@ -4241,7 +4363,7 @@ typedef struct {
 	double **TAC_trigger; /* Array of switches showing if TAC-based closures have been triggered */
 	double **TempCPUE; /* CPUE for use in conditioning fisheries effort allocation and targeting of trips */
 
-	double *TotCumRecCatch; /**< Total cumulative recreational catch over the entire region (or stock) */
+	double **TotCumRecCatch; /**< Total cumulative recreational catch over the entire region (or stock) */
 	double **TotOldCumCatch;  /**< Total cumulative catch over the entire region (or stock) for previous year(s) */
 
 	double **TotCumBiCatch; /**< Total cumulative bimonthly catch over the entire region (or stock) - per fishery */
@@ -4314,6 +4436,7 @@ typedef struct {
     /********** Shot per shot related parameters ***********/
     
     int flagStoreShotCPUE; /**< Flag indicating whether storing per shot CPUE */
+    int flagStoreCPUE; /**< Flag indicating whether storing per time step CPUE */
     int flagfullCPUEreport; /**< Flag indicating whether to store "remaining to be allocated catch/effort data" or just the calculated shots only */
     int PerShotCDFtype;  /**< Shape of cdf distribution for generating CPUE */
     int CPUEshotfdis;   /**< Flag indicating what error type (normal etc) to use for discards when generating shot-by-shot CPUE data */
@@ -4696,7 +4819,6 @@ extern int noudunits;
 /* MSEBoxModel handling prototypes */
 void freeMSEBoxModel(MSEBoxModel *bm);
 void freeMSEBoxModelGeom(MSEBoxModel *bm);
-void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp);
 void readBoxGeom(FILE *fp, char *name, Box *b);
 void readMSEBoxModelGeom(char *name, MSEBoxModel *bm);
 void readFaceGeom(FILE *fp, Face *f);
@@ -4719,6 +4841,8 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm);
 //void	readBMDiagInfo(int fid, MSEBoxModel *bm);
 void readBMIceData(int fid, int dump, MSEBoxModel *bm);
 void readBMIceInfo(int fid, char *fielName, MSEBoxModel *bm);
+void readBMLandInfo(int fid, MSEBoxModel *bm);
+void readBMLandData(int fid, int dump, MSEBoxModel *bm);
 
 
 void readBMFisheriesInfo(int fid, MSEBoxModel *bm);
@@ -4737,6 +4861,10 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype);
 void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype);
 void writeBMIceInfo(int fid, MSEBoxModel *bm, int dtype);
 void writeBMIceData(int fid, int dump, MSEBoxModel *bm, int dtype);
+
+void writeBMLandData(int fid, int dump, MSEBoxModel *bm, int dtype);
+void writeBMLandInfo(int fid, MSEBoxModel *bm, int dtype);
+
 void writeBMDiagInfo(int fid, MSEBoxModel *bm, int dtype);
 void writeBMDiagData(int fid, int dump, MSEBoxModel *bm, int dtype);
 void writeBMFisheriesInfo(int fid, MSEBoxModel *bm, int dtype);
@@ -4767,11 +4895,13 @@ void sourcesink_init(MSEBoxModel *bm);
 void freeSourceSink(MSEBoxModel *bm);
 
 /* Run time library call prototypes */
-void physics(MSEBoxModel *bm, double ***newwc, double ***newsed,  double ***newicetr, FILE *llogfp);
+void physics(MSEBoxModel *bm, double ***newwc, double ***newsed, double ***newicetr, double **newlandtr, FILE *llogfp);
 
 /* Box and layer accounting prototypes */
 int diagIndex(DiagInfo *dinfo, int n, char *name);
 int epiIndex(EpiInfo *einfo, int n, char *name);
+int landIndex(EpiInfo *landinfo, int n, char *name);
+
 int fstatIndex(FstatInfo *finfo, int n, char *name);
 int ext_trIndex(void *dummy, char *name);
 int ext_xyztoijk(void *dummy, double x, double y, double z, int *i, int *j, int *k);
@@ -4779,7 +4909,7 @@ int sedzbtok(double z, Box *bp);
 int trIndex(TracerInfo *tinfo, int n, char *name);
 int wczbtok(double z, Box *bp);
 int xytobox(double x, double y, MSEBoxModel *bm);
-void boundaries(MSEBoxModel *bm, double ***newwc, double ***newsed,  double ***newicetr,  FILE *llogfp);
+void boundaries(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***newicetr, double **newlandtr, FILE *llogfp);
 void dz_from_volume(MSEBoxModel *bm);
 void nz_from_nomdz(MSEBoxModel *bm);
 void layer_coords(MSEBoxModel *bm, FILE *llogfp);
@@ -4845,6 +4975,7 @@ void freeBMFisheriesInfo(MSEBoxModel *bm);
 void freeBMphysInfo(MSEBoxModel *bm);
 void freeBMTracerInfo(MSEBoxModel *bm);
 void freeBMIceInfo(MSEBoxModel *bm);
+void freeBMLandInfo(MSEBoxModel *bm);
 
 
 void modelshutdown(MSEBoxModel *bm);

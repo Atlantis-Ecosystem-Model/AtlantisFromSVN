@@ -149,7 +149,7 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 			for (b = 0; b < bm->nbox; b++) {
 				for (n = 0; n < bm->K_num_fisheries; n++) {
 					if(FisheryArray[n].isRec == TRUE){
-						TotCumCatch[sp][n][bm->thisyear] += bm->RecCatch[b][sp];
+						TotCumCatch[sp][n][bm->thisyear] += bm->RecCatch[b][sp][n];
 					}
 				}
 
@@ -178,9 +178,11 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 	/* Rec-fisheries data */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isImpacted == TRUE) {
-			for (n = 0; n < bm->nbox; n++) {
-				bm->TotCumRecCatch[sp] += bm->RecCatch[n][sp];
-				bm->RecCatch[n][sp] = 0;
+			for (b = 0; b < bm->nbox; b++) {
+				for (n = 0; n < bm->K_num_fisheries; n++) {
+					bm->TotCumRecCatch[sp][n] += bm->RecCatch[b][sp][n];
+					bm->RecCatch[b][sp][n] = 0;
+				}
 			}
 		}
 	}
@@ -224,6 +226,19 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 			}
 		}
 	}
+    
+    if(bm->flagecon_on && bm->newweek) {
+        if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)){ // So only done once per week
+            for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                for (n = 0; n < bm->K_num_fisheries; n++) {
+                    bm->TripCatch[sp][n] = 0.0;
+                }
+            }
+        }
+        
+    }
+        
+    
 	return;
 }
 /**
@@ -1653,7 +1668,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 
 double Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, int sel_curve, double addlsm, double addsigma) {
 
-	double sel, sel_b, sel_lsm, step1, step2;
+	double sel, sel_b, sel_lsm, step1, step2, sel_ampli;
 	double sel_sigma, sel1, sel2;
 
 	switch (sel_curve) {
@@ -1713,6 +1728,20 @@ double Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, in
 		sel2 = exp(step2);
 		sel = max(sel1, sel2);
 		break;
+    case q_binormal_id: /* Bimodal "normal" selectivity curve based on size */
+        sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id] + addlsm;
+        sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id] + addsigma;
+        step1 = li - sel_lsm;
+        step2 = -(step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
+        sel1 = exp(step2);
+        sel_lsm = bm->FISHERYprms[nf][sel_bilsm2_id] + addlsm;
+        sel_sigma = bm->FISHERYprms[nf][sel_bisigma2_id] + addsigma;
+        sel_ampli = bm->FISHERYprms[nf][sel_ampli_id];
+        step1 = li - sel_lsm;
+        step2 = -(step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
+        sel2 = sel_ampli * exp(step2);
+        sel = max(sel1, sel2);
+        break;
 	default:
 		quit("No such selectivity curve defined (%d) - value must be between 0 and 6 currently\n", sel_curve);
 		break;
@@ -1846,14 +1875,14 @@ void Harvest_Update_Total_Catch(MSEBoxModel *bm, double *FishTracers, int habita
 					/* Catch by fishery tracers */
 					FishTracers[FunctGroupArray[guild].CaughtByFisheryTracers[nf]] += bm->Catch[bm->current_box][guild][nf][bm->current_layer] * bm->X_CN
 							* mg_2_tonne;
-				}
 
+
+					/* Total Rec Catch tracers */
+					//TODO: Sum over all rec fisheries.
+					FishTracers[FunctGroupArray[guild].totRecCatchTracer] += bm->RecCatch[bm->current_box][guild][nf] * bm->X_CN * mg_2_tonne;
+				}
 				/* Total Catch tracers */
 				FishTracers[FunctGroupArray[guild].totCatchTracer] += bm->totcatch[guild] * bm->X_CN * mg_2_tonne;
-
-				/* Total Rec Catch tracers */
-				//TODO: Sum over all rec fisheries.
-				FishTracers[FunctGroupArray[guild].totRecCatchTracer] += bm->RecCatch[bm->current_box][guild] * bm->X_CN * mg_2_tonne;
 			}
 			if (FunctGroupArray[guild].isImpacted == TRUE) {
 				for (nf = 0; nf < bm->K_num_fisheries; nf++) {

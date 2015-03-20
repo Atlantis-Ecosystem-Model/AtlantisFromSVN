@@ -11,7 +11,7 @@ OPT = -msse2 -mfpmath=sse
 
 #CC = gcc
 DBG = -g
-# -pg
+#-pg
 # if you don't want small log files get rid of the definition of SMALL_LOG_FILE_SIZE
 
 DEFINES = -D PROJ4

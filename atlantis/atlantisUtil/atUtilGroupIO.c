@@ -338,6 +338,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					&FunctGroupArray[groupIndex].isCultured);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isHabDepend", &FunctGroupArray[groupIndex].isHabDepend);
 
+			if(bm->terrestrial_on){
+				Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLandActive", &FunctGroupArray[groupIndex].isLandActive);
+			}
+
 			// Check the lines
 			/* Is producer */
 			FunctGroupArray[groupIndex].isProducer = FALSE;
@@ -1072,12 +1076,19 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free3d(FunctGroupArray[i].AGEnewden);
 			free3d(FunctGroupArray[i].agingVERT);
 			free4d(FunctGroupArray[i].boxPopRatio);
+			free1d(FunctGroupArray[i].FSPB);
+			free1d(FunctGroupArray[i].scaled_FSPB);
+			
+			
 			break;
 		case BIOMASS:
 			free2d(FunctGroupArray[i].cohortSpeciesParams);
 			free3d(FunctGroupArray[i].pSPEat);
 			break;
 		}
+        
+        if (FunctGroupArray[i].co_sp)
+            i_free1d(FunctGroupArray[i].co_sp);
 	}
 
 	free(FunctGroupArray);
@@ -1190,6 +1201,13 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 		FunctGroupArray[guild].habitatCoeffs[SED] = 0;
 		FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 0;
 		FunctGroupArray[guild].habitatCoeffs[ICE_BASED] = 0;
+		FunctGroupArray[guild].habitatCoeffs[LAND_BASED] = 0;
+
+
+		if(bm->terrestrial_on){
+			if(FunctGroupArray[guild].isLandActive > 0)
+				FunctGroupArray[guild].habitatCoeffs[LAND_BASED]  = 1;
+		}
 
 		switch (FunctGroupArray[guild].groupType) {
 		case NUM_GROUP_TYPES:

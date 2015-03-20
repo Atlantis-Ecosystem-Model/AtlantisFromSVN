@@ -177,6 +177,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				do_debug = 1;
 			else
 				do_debug = 0;
+            //do_debug = 1;
 
 			/** Initialisation **/
 			/* Define num_cohorts = FunctGroupArray[species].numCohorts so that when use it as index to call
@@ -947,7 +948,7 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
             bm->tot_SSB[species] += FunctGroupArray[species].scaled_FSPB[cohort] * thisSSB;
 
 			if (bm->flag_do_evolution)
-				recieve_ngene = Do_Inheritance(bm, species, ngene, basecohort, cohort, llogfp);  // TODO: rather than hand off all babies to one gene type allow for a distribution
+				recieve_ngene = Do_Inheritance(bm, species, ngene, basecohort, cohort, llogfp);
 			EMBRYO[species].TotSpawn[recieve_ngene] += MigIndSpawn * MIGRATION[species].DEN[cohort][expect_id];
 			MIGRATION[species].RN[cohort][expect_id] -= MigIndSpawn; // Mass lost in spawning
 
@@ -1016,7 +1017,7 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
         bm->tot_SSB[species] += FunctGroupArray[species].scaled_FSPB[cohort] * thisSSB;
 
 		if(bm->flag_do_evolution)
-			recieve_ngene = Do_Inheritance(bm, species, ngene, basecohort, cohort, llogfp);  // TODO: rather than hand off all babies to one gene type allow for a distribution
+			recieve_ngene = Do_Inheritance(bm, species, ngene, basecohort, cohort, llogfp);
 		EMBRYO[species].TotSpawn[recieve_ngene] += EMBRYO[species].IndSpawn[cohort] * VERTinfo[species][cohort][DEN_id];
 
 		if (do_debug && (bm->which_check == species)) {
@@ -1056,6 +1057,9 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 	/* Update latest_in_larval_queue */
 
 	qid = EMBRYO[species].latest_in_larval_queue;
+    
+    if (bm->flag_do_evolution)
+        Evolution_Curve(bm, species, stock_id, do_debug, llogfp);
 
 	for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
 		switch (recruit_sp) {
@@ -1167,6 +1171,8 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
     
     if((bm->dayt >= bm->checkstart) && (bm->which_check == species))
 		do_debug = 1;
+    
+    //do_debug = 1;
 
 	for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
 		switch (recruit_sp) {
@@ -2810,7 +2816,32 @@ void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
 
 	/* Get spatial distributions */
 	for (ij = 0; ij < bm->nbox; ij++) {
-		if (bm->boxes[ij].type != BOUNDARY) {
+		if (bm->boxes[ij].type == LAND) {
+			/* Identify the stock under consideration */
+			stock_id = bm->group_stock[sp][ij][0];
+
+			/* Update density and current stock distribution */
+			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+
+				switch (FunctGroupArray[sp].groupAgeType) {
+					case AGE_STRUCTURED:
+						den = FunctGroupArray[sp].NumsTracers[cohort];
+						break;
+					case AGE_STRUCTURED_BIOMASS:
+					case BIOMASS:
+						/* Do nothing */
+						quit("How did we get here for a biomass or age structured group only group?\n");
+						break;
+				}
+				totden[sp][cohort] += bm->boxes[ij].tr[0][den];
+				AGE_stock_struct_prop[sp][cohort][stock_id] += bm->boxes[ij].tr[0][den];
+
+				/* Begin constructing spatial distribution */
+				FunctGroupArray[sp].AGEnewden[cohort][0][ij] = bm->boxes[ij].tr[0][den];
+
+			}
+		}
+		else if (bm->boxes[ij].type != BOUNDARY) {
 			for (k = 0; k < bm->boxes[ij].nz; k++) {
 
 				/* Identify the stock under consideration */
@@ -2845,8 +2876,13 @@ void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
 	/* Normalise distributions */
 	for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
 		for (ij = 0; ij < bm->nbox; ij++) {
-			for (k = 0; k < bm->boxes[ij].nz; k++) {
-				FunctGroupArray[sp].AGEnewden[cohort][k][ij] /= (totden[sp][cohort] + small_num);
+
+			if (bm->boxes[ij].type == LAND) {
+				FunctGroupArray[sp].AGEnewden[cohort][0][ij] /= (totden[sp][cohort] + small_num);
+			}else{
+				for (k = 0; k < bm->boxes[ij].nz; k++) {
+					FunctGroupArray[sp].AGEnewden[cohort][k][ij] /= (totden[sp][cohort] + small_num);
+				}
 			}
 		}
 	}
@@ -3156,7 +3192,58 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					den = FunctGroupArray[sp].NumsTracers[cohort];
 
 					for (ij = 0; ij < bm->nbox; ij++) {
-						if (bm->boxes[ij].type != BOUNDARY) {
+						if (bm->boxes[ij].type == LAND) {
+							/* Identify the stock under consideration */
+							stock_id = bm->group_stock[sp][ij][0];
+
+							denup = (1.0 - MIGRATION[sp].totprop_mig[cohort]) * FunctGroupArray[sp].agingVERT[cohort][stock_id][DEN_id]
+									* FunctGroupArray[sp].AGEnewden[cohort][0][ij] * spSTOCKprop[stock_id][cohort]
+									/ AGE_stock_struct_prop[sp][cohort][stock_id];
+
+							nextden = bm->boxes[ij].tr[0][den] + denup + small_num;
+							dennow = bm->boxes[ij].tr[0][den];
+							snnow = bm->boxes[ij].tr[0][sn];
+							rnnow = bm->boxes[ij].tr[0][rn];
+
+							if (nextden > 0 && MIGRATION[sp].totprop_mig[cohort] < 0.99) {
+								bm->boxes[ij].tr[0][sn] = (dennow * snnow + FunctGroupArray[sp].agingVERT[cohort][stock_id][SN_id] * denup) / nextden;
+								bm->boxes[ij].tr[0][rn] = (dennow * rnnow + FunctGroupArray[sp].agingVERT[cohort][stock_id][RN_id] * denup) / nextden;
+							}
+							bm->boxes[ij].tr[0][den] = nextden;
+
+							if ((do_debug && (bm->which_check == sp)) || (!_finite(bm->boxes[ij].tr[0][den]))) {
+								fprintf(llogfp, "Time: %e, box%d-%d %s-chrt%d, dennow: %e, snnow: %e, aging-stock%d-SN: %e, denup: %e, nextden: %e\n",
+										bm->dayt, ij, 0, FunctGroupArray[sp].groupCode, cohort, dennow, snnow, stock_id,
+										FunctGroupArray[sp].agingVERT[cohort][stock_id][SN_id], denup, nextden);
+								fprintf(llogfp, "Time: %e, box: %d-%d %s-chrt%d den: %e (dennow: %e, agingDEN: %e, AGEnewden: %e, stockratio: %e)\n",
+										bm->dayt, ij, 0, FunctGroupArray[sp].groupCode, cohort, bm->boxes[ij].tr[0][den], dennow,
+										FunctGroupArray[sp].agingVERT[cohort][stock_id][DEN_id], FunctGroupArray[sp].AGEnewden[cohort][0][ij],
+										spSTOCKprop[stock_id][cohort] / AGE_stock_struct_prop[sp][cohort][stock_id]);
+								fprintf(llogfp, "Time: %e, box%d-%d %s-chrt%d, denratio: %e, snratio: %e, rnratio: %e\n", bm->dayt, ij, 0,
+										FunctGroupArray[sp].groupCode, cohort, bm->boxes[ij].tr[0][den] / (dennow + small_num), bm->boxes[ij].tr[0][sn]
+												/ snnow, bm->boxes[ij].tr[0][rn] / rnnow);
+							}
+							if((!_finite(bm->boxes[ij].tr[0][den]))){
+								quit("%s-%d has nan numbers in box %d-%d\n", FunctGroupArray[sp].groupCode, cohort, ij, 0);
+							}
+
+
+							/* For those groups where the age class is less than a year long, for
+							 those age records where there would be a "zero" entry (the individuals
+							 aging out to the next phase already) keep the structural and reserve
+							 weights of the previous members for record keeping purposes (avoid
+							 zigzag netcdf files). This should have little effect on the aging calcs
+							 as multiple by density (very close to zero) so negligible effect
+							 when are actually aging things rather than "fiddling with zeros" */
+							if (sp_AgeSize < 1 && bm->boxes[ij].tr[0][sn] < bm->min_pool * 10.0)
+								bm->boxes[ij].tr[0][sn] = snnow;
+							if (sp_AgeSize < 1 && bm->boxes[ij].tr[0][rn] < bm->min_pool * 10.0)
+								bm->boxes[ij].tr[0][rn] = rnnow;
+
+							/* Note that age distributions have already been updated in Vertebrate_Reproduction */
+
+						}
+						else if (bm->boxes[ij].type != BOUNDARY) {
 							for (k = 0; k < bm->boxes[ij].nz; k++) {
 
 								/* Identify the stock under consideration */

@@ -333,6 +333,8 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagStoreShotCPUE", "1=store shot level CPUE, 0=off", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagStoreShotCPUE", &bm->flagStoreShotCPUE);
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagStoreCPUE", "1=store per time step level CPUE, 0=off", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagStoreCPUE", &bm->flagStoreCPUE);
     
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagfinfish", "1=finfish fisheries active, 0=off", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagincidmort", "1=fisheries cause incidental mortality (take bycatch), 0=off ", "", XML_TYPE_BOOLEAN,"0");
@@ -358,7 +360,8 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagchangepop", "1=human population size changes, 0=remains constant", "", XML_TYPE_BOOLEAN,"0");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_sel_with_mFC", "Flag indicating whether use selectivity to indicate ages where fishing mortality applied", "", XML_TYPE_BOOLEAN,"0");
-
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_stop_F_tac", "Flag indicating whether use TAC to limit fishing where fishing mortality applied", "", XML_TYPE_BOOLEAN,"0");
+    
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "dynDAS", "Dynamic Days at Sea flag.", "", XML_TYPE_BOOLEAN,"0");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagreinitpop", "0=virgin biomass calc day 0, 1=calc on user specified day", "", XML_TYPE_BOOLEAN,"0");
@@ -406,8 +409,7 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, flagseasonal_id,
 			"Flag indicating whether the fishery is seasonal. 0=no seasonal closures, 1=fishery has seasonal closures.", "", XML_TYPE_BOOLEAN,"0");
 
-	node
-			= Create_Fishery_ParamXML(
+	node = Create_Fishery_ParamXML(
 					bm,
 					fp,
 					fileName,
@@ -426,6 +428,13 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "6", "Area closures when stock low (using changing mpa locations)");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "7", "Area closures when endangered groups depleted (using changing mpa locations)");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "8", "Area closures when stock low and/or when endangered groups depleted (using changing mpa locations)");
+    
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagSimpleStartStopMPAs", " 0=use more complicated MPAs, 1=open/close all MPAs on single set day", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagSimpleStartStopMPAs", &bm->flagSimpleStartStopMPAs);
+	if (bm->flagSimpleStartStopMPAs) {
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "MPAstartyr", "day of run to open MPAs", "", XML_TYPE_INTEGER,"0");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "MPAendyr", "day of run to close MPAs", "", XML_TYPE_INTEGER,"0");
+    }
     
     if (bm->flagStoreShotCPUE) {
         Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagfullCPUEreport", "1=store all CPUE data including 'left overs', 0=just straight shots", "", XML_TYPE_BOOLEAN,"0");
@@ -452,8 +461,10 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
         Create_Species_ParamXML(bm, fileName, fp, groupingNode, cpue_cdf_top_r_id, "Number of events for negative binomial cdf for top skippers", "", XML_TYPE_INTEGER,"0");
         Create_Species_ParamXML(bm, fileName, fp, groupingNode, cpue_cdf_top_p_id, "Probabilty of an event for negative binomial cdf for top skippers", "", XML_TYPE_FLOAT,"0");
 
-
-
+    }
+    
+    if(bm->flagStoreCPUE) {
+        Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, flagRecordCPUE_id, "Flag indicating want to store per time step general CPUE results (on=1, off=0)", "", XML_TYPE_FLOATARRAY);
     }
 
 }
@@ -715,7 +726,7 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 			"", XML_TYPE_FLOATARRAY, -1, TRUE, Create_Fished_Species_XMLNodes, Fix_Not_Fished_Species_Last_XMLFunction);
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "max_co_sp", "Maximum number of companions in a companion TAC", "", XML_TYPE_INTEGER, "2");
-
+	bm->K_max_co_sp = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "max_co_sp");
 
 	Parse_File(
 			bm,

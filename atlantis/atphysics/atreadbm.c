@@ -96,13 +96,17 @@ void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp)
 
     /* Set up pointers to data from each box */
     for(b=0; b<bm->nbox; b++) {
-	bm->boxes[b].tr = bm->wctr[b];
-	bm->boxes[b].sm.tr = bm->sedtr[b];
-	bm->boxes[b].epi = bm->epi[b];
-	bm->boxes[b].volume = bm->vol[b];
-	bm->boxes[b].sm.volume = bm->vol[b]+bm->wcnz;
-	bm->boxes[b].dz = bm->dz[b];
-	bm->boxes[b].sm.dz = bm->dz[b]+bm->wcnz;
+		bm->boxes[b].tr = bm->wctr[b];
+		bm->boxes[b].sm.tr = bm->sedtr[b];
+		bm->boxes[b].epi = bm->epi[b];
+		bm->boxes[b].volume = bm->vol[b];
+		bm->boxes[b].sm.volume = bm->vol[b]+bm->wcnz;
+		bm->boxes[b].dz = bm->dz[b];
+		bm->boxes[b].sm.dz = bm->dz[b]+bm->wcnz;
+
+		if(bm->terrestrial_on && bm->boxes[b].type == LAND){
+			bm->boxes[b].land.tr = bm->landtr[b];
+		}
     }
 
     /* Read data */

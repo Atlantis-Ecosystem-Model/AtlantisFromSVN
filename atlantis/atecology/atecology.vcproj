@@ -145,13 +145,22 @@
 				RelativePath=".\atecologyts.c">
 			</File>
 			<File
+				RelativePath=".\atExternalScalar.c">
+			</File>
+			<File
 				RelativePath=".\atfluxbreakdown.c">
 			</File>
 			<File
 				RelativePath=".\atGroupProcesses.c">
 			</File>
 			<File
+				RelativePath=".\atIceProcesses.c">
+			</File>
+			<File
 				RelativePath=".\atImposeRecruit.c">
+			</File>
+			<File
+				RelativePath=".\atLandProcess.c">
 			</File>
 			<File
 				RelativePath=".\atmacrophytes.c">

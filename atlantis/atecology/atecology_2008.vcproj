@@ -224,7 +224,15 @@
 				>
 			</File>
 			<File
+				RelativePath=".\atIceProcesses.c"
+				>
+			</File>
+			<File
 				RelativePath=".\atImposeRecruit.c"
+				>
+			</File>
+			<File
+				RelativePath=".\atLandProcess.c"
 				>
 			</File>
 			<File

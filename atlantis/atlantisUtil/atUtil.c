@@ -257,7 +257,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[q10_method_id], "%s", "q10_method_");
 	sprintf(paramStrings[q10_optimal_temp_id], "%s", "q10_optimal_temp_");
 	sprintf(paramStrings[q10_correction_id], "%s", "q10_correction_");
-	sprintf(paramStrings[q10_method_id], "%s", "temp_coefftA_");
+	sprintf(paramStrings[q10_method_id], "%s", "q10_method_");
 	sprintf(paramStrings[optimal_pH_id], "%s", "optimal_pH_");
 	sprintf(paramStrings[salt_correction_id], "%s", "salt_correction_");
 	sprintf(paramStrings[pH_correction_id], "%s", "pH_correction_");
@@ -402,6 +402,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[bleach_temp_id], "%s", "_bleach_temp");
 	sprintf(paramStrings[prop_zooxanth_id], "%s", "_prop_zooxanth");
 	sprintf(paramStrings[DHW_thresh_id], "%s", "_DHW_thresh");
+    sprintf(paramStrings[threshdepth_id], "%s", "_threshdepth_id");
+    sprintf(paramStrings[depmum_scalar_id], "%s", "_depmum_scalar_id");
 
 	sprintf(paramStrings[rugFeedScalar_id], "%s", "_rugFeedScalar");
 	sprintf(paramStrings[HostRemin_id], "%s", "_HostRemin");
@@ -413,7 +415,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[FeedLightThresh_id], "%s", "_FeedLightThresh");
 	sprintf(paramStrings[PropLightFeed_id], "%s", "_PropLightFeed");
 	sprintf(paramStrings[rug_erode_id], "%s", "_rug_erode");
+	sprintf(paramStrings[rug_bleacherode_id], "%s", "_rug_bleacherode");
 	sprintf(paramStrings[rug_factor_id], "%s", "_rug_factor");
+	sprintf(paramStrings[colony_ha_id], "%s", "_colony_ha");
 	sprintf(paramStrings[coral_overgrow_id], "%s", "_coral_overgrow");
 	sprintf(paramStrings[coral_compete_id], "%s", "_coral_compete");
 	sprintf(paramStrings[coral_max_accel_trans_id], "%s", "_coral_max_accel_trans");
@@ -427,6 +431,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
 	sprintf(cohortParamStrings[rugosity_inc_id], "%s", "_rugosity_inc");
 	sprintf(cohortParamStrings[rugosity_dec_id], "%s", "_rugosity_dec");
+	sprintf(cohortParamStrings[colony_diam_id], "%s", "_colony_diam");
 
 	/* Primary producer P variables */
 	sprintf(paramStrings[P_max_uptake_id], "%s", "P_uptake_");
@@ -533,6 +538,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(bm->SP_FISHERYprmsName[deemedvalue_id], "%s", "deemed");
     sprintf(bm->SP_FISHERYprmsName[assess_nf_id], "%s", "assess_nf_");
     sprintf(bm->SP_FISHERYprmsName[flagPerShotCPUE_id], "%s", "flagPerShotCPUE_");
+    sprintf(bm->SP_FISHERYprmsName[flagRecordCPUE_id], "%s", "flagRecordCPUE_");
     
 	//#define catch_allowed 23				/* Catch currently allowed to take (quota - cumulative catch) */
 	//#define flagquota_id 24
@@ -579,7 +585,15 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[Tier5_flt_id], "%s", "Tier5_flt_");
 	sprintf(RBCParamStrings[Tier5_reg_id], "%s", "Tier5_reg_");
 	sprintf(RBCParamStrings[Tier5_p_id], "%s", "Tier5_p_");
+	sprintf(RBCParamStrings[Tier5sel_id], "%s", "Tier5sel_");
+	sprintf(RBCParamStrings[Tier5q_id], "%s", "Tier5q_");
 	sprintf(RBCParamStrings[PostRule_id], "%s", "PostRule_");
+    
+	sprintf(RBCParamStrings[USsig1_id], "%s", "USsig1_");
+	sprintf(RBCParamStrings[USsig2_id], "%s", "USsig2_");
+	sprintf(RBCParamStrings[USsig3_id], "%s", "USsig3_");    
+    
+	sprintf(RBCParamStrings[TriggerResponseScen_id], "%s", "TriggerResponseScen_");
 
 	sprintf(RBCParamStrings[CPUEmult_id], "%s", "CPUEmult_");
 	sprintf(RBCParamStrings[MaxChange_id], "%s", "MaxChange_");

@@ -536,13 +536,13 @@ double Get_Ice_Vertebrate_Habitat_Rating(MSEBoxModel *bm, int guildcase, int sta
  *
  */
 double Get_Ice_Presence(MSEBoxModel *bm, int sp, int stage, int ij, int k, int ***HABlike){
-	int like_ice = 0;
+	int like_ice = 0, ii;
 	int sp_likeICE = 0;
 	double some_ice = 0.0;
 	double ans = 1.0;
 	double current_enviro;
 
-	for(int ii=0; ii<bm->K_num_ice_classes; ii++){
+	for(ii=0; ii<bm->K_num_ice_classes; ii++){
 		sp_likeICE = HABlike[sp][stage][ii];
 		current_enviro = bm->boxes[ij].ice_prop[k][ii];
 

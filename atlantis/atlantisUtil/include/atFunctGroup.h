@@ -113,6 +113,8 @@ typedef struct {
     int isOverWinter;					/**< True if the group overwinters or encysts */
     int isCultured;						/**< True if the group is an aquaculture species */
     int isHabDepend;                    /**< True if habitat dependent */
+    int isLandActive;					/**< True if the group is allowed on land */
+
 
     double secondNutrient;
     int    secondNutrientTracerIndex;
@@ -267,6 +269,7 @@ typedef struct {
     double *speciesParams;
     double **cohortSpeciesParams;
     double **spawnSpeciesParams;
+    int *co_sp;
 
     long double **preyEaten;			/** Prey eaten in each habitat type */
     long double ***preyEatenGlobal;

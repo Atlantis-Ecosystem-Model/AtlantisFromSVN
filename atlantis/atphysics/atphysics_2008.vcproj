@@ -200,7 +200,15 @@
 				>
 			</File>
 			<File
+				RelativePath=".\aticeIO.c"
+				>
+			</File>
+			<File
 				RelativePath=".\atindex.c"
+				>
+			</File>
+			<File
+				RelativePath=".\atLandIO.c"
 				>
 			</File>
 			<File
