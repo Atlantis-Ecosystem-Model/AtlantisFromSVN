@@ -53,7 +53,9 @@ SpeciesParamStruct FisheryParamsArray[numFisheryParams] =
 				{ "GammaCurveSpread", sel_gammasigma_id, "sel_gammasigma$", no_checking, 1.0, -1 },
 				{ "GammaCurveModalLength", sel_gammalsm_id, "sel_gammalsm$", no_checking, 1.0, -1 },
 				{ "biModalCurveSpread", sel_bisigma_id, "sel_bisigma$", no_checking, 1.0, -1 },
-				{ "BimodalCurveLeftModalLength", sel_bilsm1_id, "sel_bilsm1$", no_checking, 1.0, -1 },
+                { "biModalCurveSpread2", sel_bisigma2_id, "sel_bisigma2$", no_checking, 1.0, -1 },
+                { "biModalCurveAmplitude", sel_ampli_id, "sel_ampli$", no_checking, 1.0, -1 },
+                { "BimodalCurveLeftModalLength", sel_bilsm1_id, "sel_bilsm1$", no_checking, 1.0, -1 },
 				{ "BimodalCurveRightModalLength", sel_bilsm2_id, "sel_bilsm2$", no_checking, 1.0, -1 },
 
 				{ "MaxSalePrice", maxsaleprice_id, "_maxsaleprice$", no_checking, 1.0, -1 },

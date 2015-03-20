@@ -717,6 +717,8 @@ void readFishingSelectivityXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootn
 	Util_XML_Read_Fishery_Param(bm, fileName, selGroupNode, sel_gammasigma_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, selGroupNode, sel_gammalsm_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, selGroupNode, sel_bisigma_id);
+	Util_XML_Read_Fishery_Param(bm, fileName, selGroupNode, sel_bisigma2_id);
+	Util_XML_Read_Fishery_Param(bm, fileName, selGroupNode, sel_ampli_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, selGroupNode, sel_bilsm1_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, selGroupNode, sel_bilsm2_id);
 }

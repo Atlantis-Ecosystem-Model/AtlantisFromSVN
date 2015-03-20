@@ -1668,7 +1668,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 
 double Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, int sel_curve, double addlsm, double addsigma) {
 
-	double sel, sel_b, sel_lsm, step1, step2;
+	double sel, sel_b, sel_lsm, step1, step2, sel_ampli;
 	double sel_sigma, sel1, sel2;
 
 	switch (sel_curve) {
@@ -1728,6 +1728,20 @@ double Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, in
 		sel2 = exp(step2);
 		sel = max(sel1, sel2);
 		break;
+    case q_binormal_id: /* Bimodal "normal" selectivity curve based on size */
+        sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id] + addlsm;
+        sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id] + addsigma;
+        step1 = li - sel_lsm;
+        step2 = -(step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
+        sel1 = exp(step2);
+        sel_lsm = bm->FISHERYprms[nf][sel_bilsm2_id] + addlsm;
+        sel_sigma = bm->FISHERYprms[nf][sel_bisigma2_id] + addsigma;
+        sel_ampli = bm->FISHERYprms[nf][sel_ampli_id];
+        step1 = li - sel_lsm;
+        step2 = -(step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
+        sel2 = sel_ampli * exp(step2);
+        sel = max(sel1, sel2);
+        break;
 	default:
 		quit("No such selectivity curve defined (%d) - value must be between 0 and 6 currently\n", sel_curve);
 		break;
