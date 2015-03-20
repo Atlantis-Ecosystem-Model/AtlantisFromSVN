@@ -1855,7 +1855,9 @@ xmlNodePtr Create_Fishery_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileNam
 				case sel_lognormlsm_id:
 				case sel_gammasigma_id:
 				case sel_gammalsm_id:
-				case sel_bisigma_id:
+                case sel_bisigma_id:
+                case sel_bisigma2_id:
+                case sel_ampli_id:
 				case sel_bilsm1_id:
 				case sel_bilsm2_id:
 				case maxsaleprice_id: //Initialising max prices per fishery

@@ -602,6 +602,8 @@ void FishingSelectivityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	Create_Fishery_ParamXML(bm, fp, fileName, selGroupNode, sel_gammasigma_id, "Measure of spread of gamma selectivity curve", "", XML_TYPE_FLOAT, "0.0 - 400.0");
 	Create_Fishery_ParamXML(bm, fp, fileName, selGroupNode, sel_gammalsm_id, "Modal length of the gamma selectivity curvee", "", XML_TYPE_FLOAT, "0.0 - 120.0");
 	Create_Fishery_ParamXML(bm, fp, fileName, selGroupNode, sel_bisigma_id, "Measure of spread of bi-modal 'normal' selectivity curve", "", XML_TYPE_FLOAT, "0.0");
+	Create_Fishery_ParamXML(bm, fp, fileName, selGroupNode, sel_bisigma2_id, "Measure of spread of second peak in assymetric bi-modal 'normal' selectivity curve", "", XML_TYPE_FLOAT, "0.0");
+	Create_Fishery_ParamXML(bm, fp, fileName, selGroupNode, sel_ampli_id, "Amplitude of second peak in assymetric bi-modal 'normal' selectivity curve", "", XML_TYPE_FLOAT, "0.0");
 	Create_Fishery_ParamXML(bm, fp, fileName, selGroupNode, sel_bilsm1_id, "Leftside modal length of the bimodal 'normal' selectivity curve", "", XML_TYPE_FLOAT, "0.0");
 	Create_Fishery_ParamXML(bm, fp, fileName, selGroupNode, sel_bilsm2_id, "Rightside modal length of the bimodal 'normal' selectivity curve", "", XML_TYPE_FLOAT, "0.0");
 

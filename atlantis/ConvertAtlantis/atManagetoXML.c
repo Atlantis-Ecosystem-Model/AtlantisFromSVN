@@ -409,8 +409,7 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, flagseasonal_id,
 			"Flag indicating whether the fishery is seasonal. 0=no seasonal closures, 1=fishery has seasonal closures.", "", XML_TYPE_BOOLEAN,"0");
 
-	node
-			= Create_Fishery_ParamXML(
+	node = Create_Fishery_ParamXML(
 					bm,
 					fp,
 					fileName,
@@ -429,6 +428,13 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "6", "Area closures when stock low (using changing mpa locations)");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "7", "Area closures when endangered groups depleted (using changing mpa locations)");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "8", "Area closures when stock low and/or when endangered groups depleted (using changing mpa locations)");
+    
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagSimpleStartStopMPAs", " 0=use more complicated MPAs, 1=open/close all MPAs on single set day", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagSimpleStartStopMPAs", &bm->flagSimpleStartStopMPAs);
+	if (bm->flagSimpleStartStopMPAs) {
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "MPAstartyr", "day of run to open MPAs", "", XML_TYPE_INTEGER,"0");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "MPAendyr", "day of run to close MPAs", "", XML_TYPE_INTEGER,"0");
+    }
     
     if (bm->flagStoreShotCPUE) {
         Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagfullCPUEreport", "1=store all CPUE data including 'left overs', 0=just straight shots", "", XML_TYPE_BOOLEAN,"0");

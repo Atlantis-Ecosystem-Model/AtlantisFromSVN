@@ -547,6 +547,8 @@ void Setup_Fishery_Param_Strings(MSEBoxModel *bm) {
 	sprintf(bm->fisheryParamNAME[sel_gammasigma_id], "%s", "sel_gammasigma");
 	sprintf(bm->fisheryParamNAME[sel_gammalsm_id], "%s", "sel_gammalsm");
 	sprintf(bm->fisheryParamNAME[sel_bisigma_id], "%s", "sel_bisigma");
+	sprintf(bm->fisheryParamNAME[sel_bisigma2_id], "%s", "sel_bisigma2");
+	sprintf(bm->fisheryParamNAME[sel_ampli_id], "%s", "sel_ampli_id");
 
 	sprintf(bm->fisheryParamNAME[sel_bilsm1_id], "%s", "sel_bilsm1");
 	sprintf(bm->fisheryParamNAME[sel_bilsm2_id], "%s", "sel_bilsm2");

@@ -965,6 +965,8 @@ typedef enum {
 	sel_bilsm1_id,
 	sel_bilsm2_id,
 	sel_bisigma_id,
+	sel_bisigma2_id,
+    sel_ampli_id,
 	flagdempelfishery_id,
 	nvessel_id,
 	flagconflict_id,
@@ -1120,6 +1122,7 @@ typedef enum {
 #define q_gamma_id 5
 #define q_knife_id 6
 #define q_bimodal_id 7
+#define q_binormal_id 8
 
 /* Habitat - fishing pressure type ids */
 #define homog_habitat_pressure 0
@@ -4224,9 +4227,7 @@ typedef struct {
 	int flagnewport; /* Flag indicating whether new ports come on line */
 	int flagchangepop; /* Flag indicating whether using "human poopulation change" scenarios */
 	int forcedTACchange; /* FLag indicating whether using "forced TAC changes" scenarios */
-	int flagreinitpop; /* Flag indicating whether use alternative (non zero)
-
-	 date for specifiying virgin biomasses */
+	int flagreinitpop; /* Flag indicating whether use alternative (non zero) date for specifiying virgin biomasses */
 	int flagdepend_dis;		/**< Flag at least one fishery uses density dependent discards */
 	int flagimposeglobal; /**< Flag indicating whether single global or individually spatially explicit
 	 historical catch time series are in use */
@@ -4237,6 +4238,10 @@ typedef struct {
 	 TAC calculations */
 	int dynanyway; /**< Flag indicating whether want dynamic effort allocation and pseudo assessment or
 	 pseudo movement to go with the pseudo assessment */
+    
+    int flagSimpleStartStopMPAs; /**< Flag indicating simple start and stop dates for MPAs un use */
+    int MPAstartyr; /**< Run day that MPAs start */
+    int MPAendyr; /**< Run day that MPAs end */
 
 	int DynDAS; /**< Flag indicating whether using dynamic days-at-sea */
 

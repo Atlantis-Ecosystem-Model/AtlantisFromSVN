@@ -636,7 +636,7 @@ double Harvest_Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int 
 
 double Get_addlsm_Scale(MSEBoxModel *bm, int guildcase, int nf, double addlsm, double addsigma, int sel_curve, double li) {
 
-	double sel_b, sel_lsm, sel_temp, sel, sel_sigma;
+	double sel_b, sel_lsm, sel_temp, sel, sel_sigma, sel_ampli;
 	double step1, step2, sel_temp1, sel_temp2, sel1, sel2;
 	double returnValue = addlsm;
 
@@ -694,7 +694,7 @@ double Get_addlsm_Scale(MSEBoxModel *bm, int guildcase, int nf, double addlsm, d
 				sel = pow((li / sel_lsm), (sel_lsm / step2)) * exp((sel_lsm - li) / step2);
 				returnValue = sel - sel_temp;
 				break;
-			case q_bimodal_id: /* Bimodal "normal" selectivity curve based on size */
+			case q_bimodal_id: /* Bimodal assymetric "normal" selectivity curve based on size */
 				sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id];
 				sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id];
 				step1 = li - sel_lsm;
@@ -716,6 +716,32 @@ double Get_addlsm_Scale(MSEBoxModel *bm, int guildcase, int nf, double addlsm, d
 				sel2 = exp(step2);
 				sel = max(sel1, sel2);
 				returnValue = sel - sel_temp;
+            case q_binormal_id: /* Bimodal assymetric "normal" selectivity curve based on size */
+                sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id];
+                sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id];
+                step1 = li - sel_lsm;
+                step2 = -(step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
+                sel_temp1 = exp(step2);
+                sel_lsm = bm->FISHERYprms[nf][sel_bilsm2_id] + addlsm;
+                sel_sigma = bm->FISHERYprms[nf][sel_bisigma2_id] + addsigma;
+                sel_ampli = bm->FISHERYprms[nf][sel_ampli_id];
+                step1 = li - sel_lsm;
+                step2 = -(step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
+                sel_temp2 = sel_ampli * exp(step2);
+                sel_temp = max(sel_temp1, sel_temp2);
+                sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id] + addlsm;
+                sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id] + addsigma;
+                step1 = li - sel_lsm;
+                step2 = -(step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
+                sel1 = exp(step2);
+                sel_lsm = bm->FISHERYprms[nf][sel_bilsm2_id] + addlsm;
+                sel_sigma = bm->FISHERYprms[nf][sel_bisigma2_id] + addsigma;
+                sel_ampli = bm->FISHERYprms[nf][sel_ampli_id];
+                step1 = li - sel_lsm;
+                step2 = -(step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
+                sel2 = sel_ampli * exp(step2);
+                sel = max(sel1, sel2);
+                returnValue = sel - sel_temp;
 				break;
 			default:
 				quit("No such selectivity curve defined (%d) - value must be between 0 and 6 currently\n", sel_curve);

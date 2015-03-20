@@ -49,11 +49,14 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp) {
 	int nfleets = bm->K_num_fisheries;
 	int ncells = bm->nbox;
 	int fishery_id, flagfcmpa, thisday, ij, nyr, nyears, loading_done;
+    int startyr = 0;
+    int endyr;
 
 	//if(verbose > 0)
 		printf("Allocating MPA arrays");
 
 	nyears = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
+    endyr = nyears;
 
 	/* Allocate and init memory for default MPAs and read-in MPA arrays */
 	bm->MPAlist = Util_Alloc_Init_4D_Double(nfleets, ncells, 365, nyears, 1.0);
@@ -96,6 +99,13 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp) {
 			break;
 		}
 	}
+    
+    /* In case of simple start-stop durartion definition */
+    if (bm->flagSimpleStartStopMPAs ) {
+        startyr = bm->MPAstartyr;
+        endyr = bm->MPAendyr;
+    }
+    
 
 	/* Populate full lists of MPAs */
 	loading_done = 0;
@@ -125,7 +135,7 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp) {
 		 through bulk of year until management action tripped and use another list) */
 		case council_stock_mpa: /* US-like closures (but based on biom distrib of groups) triggered when TAC exceeded
 		 (so use general MPAs through bulk of year until management action tripped and use another list) */
-			for (nyr = 0; nyr < nyears; nyr++) {
+			for (nyr = startyr; nyr < endyr; nyr++) {
 				for (thisday = 0; thisday < 365; thisday++) {
 					for (ij = 0; ij < bm->nbox; ij++) {
 						bm->MPAlist[nyr][thisday][ij][fishery_id] = bm->MPA[ij][fishery_id];
@@ -148,7 +158,7 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp) {
 			break;
 		case mix_fix_rolling_mpa: /* Rolling and fixed closure mix */
 		case mix_f_r_spawn_mpa: /* Mix of fixed, rolling and seasonal spawning closures used in management */
-			for (nyr = 0; nyr < nyears; nyr++) {
+			for (nyr = startyr; nyr < endyr; nyr++) {
 				for (thisday = 0; thisday < 365; thisday++) {
 					for (ij = 0; ij < bm->nbox; ij++) {
 						bm->MPAlist[nyr][thisday][ij][fishery_id] = bm->MPA[ij][fishery_id];
