@@ -992,7 +992,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	check_for_ts = 0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if ((int) (FunctGroupArray[sp].speciesParams[flagrecruit_id]) == ts_recruit) {
+			if (((int) (FunctGroupArray[sp].speciesParams[flagrecruit_id]) == ts_recruit) || ((int) (FunctGroupArray[sp].speciesParams[flagstocking_id] > 0))) {
 				check_for_ts++;
 				break;
 			}
