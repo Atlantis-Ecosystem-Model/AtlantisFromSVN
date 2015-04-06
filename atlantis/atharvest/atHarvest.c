@@ -227,7 +227,8 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 		}
 	}
     
-    if(bm->flagecon_on && bm->newweek) {
+    //if(bm->flagecon_on && bm->newweek) {
+    if(bm->newweek) {
         if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)){ // So only done once per week
             for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
                 for (n = 0; n < bm->K_num_fisheries; n++) {
