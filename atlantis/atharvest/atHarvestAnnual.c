@@ -180,11 +180,10 @@ void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp) {
 			}
 
 			if (FunctGroupArray[k].isTAC == TRUE) {
-
 				TotCumCatch[k][n] = 0.0;
-				bm->TripCatch[k][n] = 0.0; // Reset here incase economic module not on, but still want the behaviour
 				bm->TotCumRecCatch[k] = 0.0;
 			}
+			bm->TripCatch[k][n] = 0.0; // Reset here incase economic module not on, but still want the behaviour
 		}
 	}
 	return;
