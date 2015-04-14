@@ -263,6 +263,8 @@ double Get_pHcorr(MSEBoxModel *bm, int sp, double current_ph) {
 	double KN_pH = 0;
 	double pH_const_A = 0;
 	double pH_const_B = 0;
+    double min_pH = 0;
+    double max_pH = 0;
 
 	int pH_sensitivity_model = (int) (FunctGroupArray[sp].speciesParams[pHsensitive_model_id]);
 	switch(pH_sensitivity_model){
