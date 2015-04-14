@@ -1005,6 +1005,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	            case pHsensitive_model_id:
 	            case pH_constA_id:
 	            case pH_constB_id:
+                case min_pH_id:
+                case max_pH_id:
 	            case KN_pH_id:
 	            case optimal_pH_id:
 	            case pH_correction_id:

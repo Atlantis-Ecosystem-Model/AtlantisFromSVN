@@ -274,6 +274,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KN_pH_id], "%s", "KN_pH_");
 	sprintf(paramStrings[pH_constA_id], "%s", "pH_constA_");
 	sprintf(paramStrings[pH_constB_id], "%s", "pH_constB_");
+	sprintf(paramStrings[min_pH_id], "%s", "min_pH_");
+	sprintf(paramStrings[max_pH_id], "%s", "max_pH_");
 	sprintf(paramStrings[pHsensitive_model_id], "%s", "pHsensitive_model_");
 	sprintf(paramStrings[flagchannel_id], "%s", "flagchannel");
 

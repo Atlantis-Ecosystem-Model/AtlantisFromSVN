@@ -3151,6 +3151,8 @@ static void Read_Q10_Information_Values(MSEBoxModel *bm, char *fileName, xmlNode
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, optimal_pH_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pH_correction_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, contract_tol_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, min_pH_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, max_pH_id);
 
 }
 
