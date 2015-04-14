@@ -2716,6 +2716,12 @@ void createQ10XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
 
 	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_CONTRACT_TOL", "Amount that pH change contracts salinity or temperature tolerance", "", "");
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, contract_tol_id, "", "", XML_TYPE_FLOAT, "");
+    
+    Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_MINPH", "Minimum pH for piece wise shape", "", "");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, min_pH_id, "", "", XML_TYPE_FLOAT, "");
+
+    Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_MAXPH", "Maximum pH for piece wise shape", "", "");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, max_pH_id, "", "", XML_TYPE_FLOAT, "");
 
 	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_FLAGCONTRACT_TOL", "Whether the species growth or non predation mortality is sensitive to pH", "", "");
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagcontract_tol_id, "", "", XML_TYPE_FLOAT, "");

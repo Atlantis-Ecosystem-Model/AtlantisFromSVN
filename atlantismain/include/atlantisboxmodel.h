@@ -511,6 +511,7 @@ typedef enum {
 #define monod_pH_id 1
 #define nonlin_pH_id 2
 #define lin_pH_id 3
+#define piecewise_pH_id 4
 
 #define no_arag 0
 #define ts_arag 1
@@ -1529,6 +1530,8 @@ typedef enum {
 	min_spawn_salt_id,
 	max_spawn_salt_id,
 	min_O2_id,
+    min_pH_id,
+    max_pH_id,
 	need_update_id,
 	E4_id,
 	PBscale_id,
