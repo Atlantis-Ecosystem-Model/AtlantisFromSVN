@@ -1107,6 +1107,9 @@ void trim(char *s)
 {
 	// Trim spaces and tabs from beginning:
 	int i=0,j;
+	if(strlen(s) == 0)
+		return;
+
 	while((s[i]==' ')||(s[i]=='\t') ||(s[i]=='\n')) {
 		i++;
 	}
@@ -1117,9 +1120,10 @@ void trim(char *s)
 		s[j]='\0';
 	}
 
+	if(strlen(s) == 0)
+		return;
 	// Trim spaces and tabs from end:
 	i=strlen(s)-1;
-
 	while((s[i]==' ')||(s[i]=='\t') || (s[i]=='\n')|| (s[i]=='\r')) {
 		i--;
 	}
