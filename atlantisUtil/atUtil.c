@@ -278,6 +278,10 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[max_pH_id], "%s", "max_pH_");
 	sprintf(paramStrings[pHsensitive_model_id], "%s", "pHsensitive_model_");
 	sprintf(paramStrings[flagchannel_id], "%s", "flagchannel");
+	sprintf(paramStrings[pHmortstart_id], "%s", "pHmortstart_");
+	sprintf(paramStrings[pHmortA_id], "%s", "pHmortA_");
+	sprintf(paramStrings[pHmortB_id], "%s", "pHmortB_");
+	sprintf(paramStrings[pHmortmid_id], "%s", "pHmortmid_");
 
 	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
 	sprintf(paramStrings[num_migrate_id], "%s", "Migrate");
@@ -314,6 +318,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[prop_spawn_lost_id], "%s", "prop_spawn_lost_");
 	sprintf(paramStrings[jack_a_id], "%s", "jack_a_");
 	sprintf(paramStrings[jack_b_id], "%s", "jack_b_");
+	sprintf(paramStrings[intersp_depend_recruit_id], "%s", "intersp_depend_recruit_");
+	sprintf(paramStrings[intersp_depend_sp_id], "%s", "intersp_depend_sp_");
+	sprintf(paramStrings[intersp_depend_scale_id], "%s", "intersp_depend_scale_");
 	sprintf(paramStrings[aquacult_fry_id], "%s", "_aquacult_fry");
 
 	sprintf(paramStrings[li_a_id], "%s", "li_a_");

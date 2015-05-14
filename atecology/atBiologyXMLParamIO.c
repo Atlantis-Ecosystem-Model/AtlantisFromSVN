@@ -3154,6 +3154,11 @@ static void Read_Q10_Information_Values(MSEBoxModel *bm, char *fileName, xmlNode
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, min_pH_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, max_pH_id);
 
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortstart_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortA_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortB_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortmid_id);
+    
 }
 
 static void Read_Encystment(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
@@ -3578,6 +3583,10 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, jack_a_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, jack_b_id);
+
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, intersp_depend_recruit_id);
+ 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, intersp_depend_sp_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, intersp_depend_scale_id);
     
     /* Aquaculture fry */
 	if (bm->flag_aquacult_on) {

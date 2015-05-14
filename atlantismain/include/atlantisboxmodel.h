@@ -625,6 +625,9 @@ typedef enum {
 #define external_reprod 2
 #define larval_dispersal 3
 
+#define intersp_linear 1
+#define intersp_inverse 2
+
 /* Movement type ids */
 #define perscribed_move 0
 #define sedentary_move 1
@@ -1622,6 +1625,9 @@ typedef enum {
 	prop_spawn_lost_id,
 	jack_b_id,
 	jack_a_id,
+    intersp_depend_recruit_id,
+    intersp_depend_sp_id,
+    intersp_depend_scale_id,    
 	/* Assessment params */
 	samplesize_id,
 	allometic_li_a_id, /* lwprm[0] */
@@ -1644,7 +1650,11 @@ typedef enum {
 	pH_constA_id,
 	pH_constB_id,
 	KN_pH_id,
-	optimal_pH_id,
+	optimal_pH_id,    
+    pHmortstart_id,
+    pHmortA_id,
+    pHmortB_id,
+    pHmortmid_id,
 	//min_spawn_pH_id,
 	//max_spawn_pH_id,
 	pH_correction_id,

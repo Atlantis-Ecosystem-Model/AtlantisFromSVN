@@ -83,6 +83,7 @@ double Get_Invert_Settlers(MSEBoxModel *bm, int species, int ngene, int wclayer,
 double Get_Proportion_Aging(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp);
 double Get_Vertical_Recruit_Position(int species, int wclayer, int maxdeep, int totaldeep);
 double Get_Numbers_Aging(MSEBoxModel *bm, int species, int cohort, int *active_den, double *lostden_zero, int do_debug, FILE *llogfp);
+double Larval_Mortality(MSEBoxModel *bm, int species, int stock_id, FILE *llogfp);
 
 int Ecology_Sp_Active(MSEBoxModel *bm, int species, FILE *llogfp);
 
@@ -1158,7 +1159,7 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
  *
  */
 void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, FILE *llogfp) {
-	double step1, step2, jack_SSB, jack_B, jack_a;
+	double step1, step2, jack_SSB, jack_B, jack_a, larval_scalar;
 	double temprec = 0.0;
 	double BHalpha_sp = FunctGroupArray[species].speciesParams[BHalpha_id];
 	double BHbeta_sp = FunctGroupArray[species].speciesParams[BHbeta_id];
@@ -1268,18 +1269,46 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 			quit("No such flagrecruit defined for vertebrates (%d) - value must be between 0 and 10 currently\n", recruit_sp);
 			break;
 		}
-		EMBRYO[species].BulkRecruits[ngene] = temprec;
 
+        // Check for any larval processes
+        if ( FunctGroupArray[species].speciesParams[intersp_depend_recruit_id] > 0) {
+            larval_scalar = Larval_Mortality(bm, species, stock_id, llogfp);
+            temprec *= larval_scalar;
+        }
+        
+        // Store the final number of recruits
+		EMBRYO[species].BulkRecruits[ngene] = temprec;
+        
 		if (do_debug && (bm->which_check == species)) {
 			fprintf( llogfp,
-				"Time: %e, box%d-%d, species %s, ngene: %d, qid: %d, recruit_sp case: %d, BulkRecruits: %e, temprec: %e, Larvae: %e)\n",
-					bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, ngene, qid, recruit_sp, 
+                    "Time: %e, box%d-%d, species %s, ngene: %d, qid: %d, recruit_sp case: %d, BulkRecruits: %e, temprec: %e, Larvae: %e)\n",
+					bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, ngene, qid, recruit_sp,
 					EMBRYO[species].BulkRecruits[ngene], temprec, EMBRYO[species].Larvae[stock_id][ngene][qid]);
 		}
-
+        
 	}
-
+    
 	return;
+}
+
+/**
+ * \brief Apply any effects that happen during the larval period
+ *
+ */
+double Larval_Mortality(MSEBoxModel *bm, int species, int stock_id, FILE *llogfp) {
+    int depend_type = (int)(FunctGroupArray[species].speciesParams[intersp_depend_recruit_id]);
+    int dependsp_id = (int)(FunctGroupArray[species].speciesParams[intersp_depend_sp_id]);
+    double dependbiom = bm->totfishpop[dependsp_id];
+    double depend_scalar = FunctGroupArray[species].speciesParams[intersp_depend_scale_id];
+    double ans;
+    
+    if (depend_type == intersp_linear) {  // Directly proportional
+        ans = depend_scalar * dependbiom;
+    } else if (depend_type == intersp_inverse) { // Indirectly proportional
+        ans = depend_scalar / (dependbiom + small_num);
+    }
+
+    return ans;
 }
 
 /**

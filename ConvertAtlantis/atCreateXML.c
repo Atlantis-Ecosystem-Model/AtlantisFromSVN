@@ -944,6 +944,9 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case htb_id:
 				case pR_id:
 				case prop_spawn_lost_id:
+                case intersp_depend_recruit_id:
+                case intersp_depend_sp_id:
+                case intersp_depend_scale_id:
 				case li_a_id:
 				case li_b_id:
 				case min_li_mat_id:
@@ -1009,6 +1012,10 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
                 case max_pH_id:
 	            case KN_pH_id:
 	            case optimal_pH_id:
+                case pHmortstart_id:
+                case pHmortA_id:
+                case pHmortB_id:
+                case pHmortmid_id:
 	            case pH_correction_id:
 	            case flagcontract_tol_id:
 	            case contract_tol_id:
