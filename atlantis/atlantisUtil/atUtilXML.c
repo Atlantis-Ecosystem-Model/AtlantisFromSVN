@@ -125,6 +125,9 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_JACKA", jack_a_id, "^jack_a_", no_checking, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_JACKB", jack_b_id, "^jack_b_", no_checking, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_SPAWN_RECHABDEP", rec_HabDepend_id, "rec_HabDepend$", no_checking, 1.0, SP_AGE_STRUCTURED },
+        { "FLAG_INTERSP", intersp_depend_recruit_id, "^intersp_depend_recruit_", integer_check, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_INTERSPID", intersp_depend_sp_id, "^intersp_depend_sp_", integer_check, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_INTERSPK", intersp_depend_scale_id, "^intersp_depend_scale_", no_checking, 1.0, SP_AGE_STRUCTURED },
         
         { "FLAG_AQUACULTFRY", aquacult_fry_id, "_aquacult_fry$", no_checking, 1.0, SP_CULTURED },
 		{ "FLAG_KA", KA_id, "^KA_", no_checking, 1.0, SP_VERTS },
@@ -215,10 +218,12 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_PH_CORRECTION", pH_correction_id, "^pH_correction_", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_CONTRACT_TOL", contract_tol_id, "^contract_tol_", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_FLAGCONTRACT_TOL", flagcontract_tol_id, "^flagcontract_tol_", no_checking, 1.0, SP_NOT_DET },
-		
 		{ "FLAG_PH_TROPHSENSITIVE", flagpredavaileffect_id, "^flagpredavaileffect", binary_check, 1.0, SP_NOT_DET },
-
 		{ "FLAG_PH_NUTVAL", flagnutvaleffect_id, "^flagnutvaleffect", binary_check, 1.0, SP_NOT_DET },
+        { "FLAG_PH_MORTSTART", pHmortstart_id, "^pHmortstart_", no_checking, 1.0, SP_NOT_DET },
+        { "FLAG_PH_MORTA", pHmortA_id, "^pHmortA_", no_checking, 1.0, SP_NOT_DET },
+        { "FLAG_PH_MORTB", pHmortB_id, "^pHmortB_", no_checking, 1.0, SP_NOT_DET },
+        { "FLAG_PH_MORTMID", pHmortmid_id, "^pHmortmid_", no_checking, 1.0, SP_NOT_DET },
 
 		/* Primary producer values */
 		{ "FLAG_KTUR", KTUR_id, "^KTUR_", no_checking, 1.0, SP_BIOTURB },

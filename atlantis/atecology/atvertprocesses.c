@@ -668,7 +668,7 @@ void Partition_Weight(int sp, double pR_SP, double SN, double RN, double *FRC_sp
  *
  */
 void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens, double Wgt, double *mort, double *waste, FILE *llogfp) {
-	double mL, mQ, mE, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, opt_cond, starving, nat_mort, pred_mort, nums, mStarve,
+	double mL, mQ, mE, mS, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, opt_cond, starving, nat_mort, pred_mort, nums, mStarve,
         orig_mort, final_mort, mort_scalar;
 	int stock_id;
 	int stage = FunctGroupArray[guildcase].cohort_stage[chrt];
@@ -678,6 +678,8 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	mL = Ecology_Get_Linear_Mortality(bm, guildcase, chrt, stage);
 	mQ = FunctGroupArray[guildcase].cohortSpeciesParams[stage][mQ_id];
 	mE = FunctGroupArray[guildcase].cohortSpeciesParams[stage][mE_id];
+    mS = Acidif_Mort(bm, guildcase);
+
 
 	mStarve = FunctGroupArray[guildcase].speciesParams[mStarve_id];
 
@@ -722,7 +724,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	}
 
 	nums = Dens * bm->cell_vol;
-	nat_mort = (starving + mL + mE + mQ * nums) * nums;
+	nat_mort = (starving + mL + mE + mS + mQ * nums) * nums;
 
 	/* Explicit static predation (due to seabirds and mammals,
 	 fishing and large demersal fish) */
@@ -741,7 +743,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 
 	/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals - pro-rata any corrections */
 	bm->calcMLinearMort[guildcase][current_id] += (mL * nums) * mort_scalar;
-	bm->calcELinearMort[guildcase][current_id] += (mE * nums) * mort_scalar;
+	bm->calcELinearMort[guildcase][current_id] += ((mE + mS) * nums) * mort_scalar;
 	bm->calcMQuadMort[guildcase][current_id] += (mQ * nums * nums) * mort_scalar;
 	bm->calcMPredMort[guildcase][current_id] += (pred_mort) * mort_scalar;
 

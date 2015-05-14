@@ -56,6 +56,7 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	double polyp_biom;
 	double P0 = FunctGroupArray[guild].speciesParams[P_min_internal_id];
 	double P1 = FunctGroupArray[guild].speciesParams[P_max_internal_id];
+    double mS_SP = Acidif_Mort(bm, guild);
     
     if (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[threshdepth_id]))
         local_mum *= FunctGroupArray[guild].speciesParams[depmum_scalar_id];
@@ -74,11 +75,11 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	/* Do mortality - zooxanthellae and polyp (ignoring bleaching as done explicitly below)
 	 * For the purposes of tracking fate to detritus and nutrients need to keep polyp and zooxanthellae
 	 * separate as some of the host is recycled */
-	SP_zooxanth_mort = (mL_SP + mE_SP + mQ_SP * zooxanth_biom + over_growth_rate) * zooxanth_biom;
+	SP_zooxanth_mort = (mS_SP + mL_SP + mE_SP + mQ_SP * zooxanth_biom + over_growth_rate) * zooxanth_biom;
 	SP_polyp_mort = (mL_SP + mE_SP + mQ_SP * polyp_biom + over_growth_rate) * polyp_biom;
 	FunctGroupArray[guild].mortality[cohort] = SP_polyp_mort + SP_zooxanth_mort;   // As zooxanthellae stored inside the host tissue slot not differentiated
 	bm->calcMLinearMort[guild][current_id] += (mL_SP * sp_biom);
-	bm->calcELinearMort[guild][current_id] += (mE_SP * sp_biom);
+	bm->calcELinearMort[guild][current_id] += ((mS_SP + mE_SP) * sp_biom);
 	bm->calcMQuadMort[guild][current_id] += (mQ_SP * sp_biom * sp_biom);
 	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
     

@@ -38,6 +38,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	double trans = FunctGroupArray[sp_id].speciesParams[Ktrans_id];
 	double this_mum = 0;
 	double mE_sp = 1.0;
+    double mS_sp = Acidif_Mort(bm, sp_id);
 	double P0 = FunctGroupArray[sp_id].speciesParams[P_min_internal_id];
 	double P1 = FunctGroupArray[sp_id].speciesParams[P_max_internal_id];
 
@@ -153,7 +154,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	}
 
 	// Mortality
-	FunctGroupArray[sp_id].mortality[cohort] = (mL_sp + mE_sp) * this_biom;
+	FunctGroupArray[sp_id].mortality[cohort] = (mL_sp + mE_sp + mS_sp) * this_biom;
 	bm->calcTrackedMort[sp_id][cohort][0][ongoingM1_id] += (FunctGroupArray[sp_id].mortality[cohort] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
 
 	/** Handle total nutrient uptake **/
