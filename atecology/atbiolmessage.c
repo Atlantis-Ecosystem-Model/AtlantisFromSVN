@@ -826,7 +826,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 				bm->totfishpop[sp] = 0.0;
 
 				for(ij = 0; ij < bm->nbox; ij++)
-					bm->boxBiomass[ij][sp] = 0;;
+					bm->boxBiomass[ij][sp] = 0;
 
 				for (nreg = 0; nreg < bm->K_num_active_reg; nreg++)
 					bm->reg_prop[sp][nreg] = 0.0;
