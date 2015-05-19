@@ -653,7 +653,8 @@ typedef enum {
 /* Invading species model ids */
 #define no_invader 0
 #define simple_invader 1
-#define complex_invader 2
+#define conditional_invader 2
+#define complex_invader 3
 
 /* Overwintering ids */
 #define no_overwintering 0
@@ -4164,6 +4165,7 @@ typedef struct {
 	int InvaderPID; /**< Invading species tracer index */
 	double Invadedt; /**< Number of days marking time between invading species spreading distribution snapshots */
 	double **InvadeArray; /**< Array mapping invading species spread */
+    double **invader_spread_scalars;
 
 	/*@}*/
 
