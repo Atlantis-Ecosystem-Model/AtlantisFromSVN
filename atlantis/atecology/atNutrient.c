@@ -27,9 +27,6 @@
 #include "atecology.h"
 
 
-
-
-
 /**
  * \brief Calculate the Refractory Detritus flux.
  *

@@ -109,7 +109,9 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 							case MAMMAL:
 							case SHARK:
 							case FISH:
-								/* ignore the vertebrates */
+                            case MANGROVES:
+                            case MARSHES:
+								/* ignore the vertebrates and forests */
 								break;
 
 							case LG_PHY:
@@ -143,7 +145,8 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 							case CEP: /* Cephalopods */
 							case PWN: /* and Squid */
 							case LG_INF:
-							case CORAL:
+                            case CORAL:
+                            case BENTHOS:
 							case SED_EP_FF:
 							case SED_EP_OTHER:
 							case MOB_EP_OTHER: /* and benthos */

@@ -546,7 +546,7 @@ void Get_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_Bioma
 void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, double sp, double C_sp, double mum_sp, double KL_sp, double KU_sp, double vl_sp,
 		double ht_sp, double E1_sp, double E2_sp, double EDL_sp, double EDR_sp, int sp_feed_while_spawn, int sp_spawn_now, double chrt_mat,
 		double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double sp_Biomass) {  // sp_Biomass is only used for aquaculture, sp is used for everything else
-	int preyID, max_hab, prey_active;
+	int preyID, max_hab, prey_active, thisID;
 	int kij = 0, fleet = 0;
 	int habitat,  eat_amt;
 	long double living_prey, tot_prey, living_prey_sq,  labdet, refdet, CLEAR, step1, plant_prey, graze_live, pHscalar;
@@ -876,7 +876,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
                 	if(bm->flag_adv_habitat){
                 		if (spGRAZEinfo[preyID][kij][habitat] > 0) {
 							if (FunctGroupArray[preyID].groupType == CORAL) {
-								CORALREEF[preyID].RugosityEaten[kij][bm->current_box] += FunctGroupArray[preyID].cohortSpeciesParams[kij][rugosity_dec_id] * spGRAZEinfo[preyID][kij][habitat] * FunctGroupArray[sp_id].speciesParams[rugFeedScalar_id];
+                                thisID = (int) (FunctGroupArray[preyID].speciesParams[coralID_id]);
+								CORALREEF[thisID].RugosityEaten[kij][bm->current_box] += FunctGroupArray[thisID].cohortSpeciesParams[kij][rugosity_dec_id] * spGRAZEinfo[preyID][kij][habitat] * FunctGroupArray[sp_id].speciesParams[rugFeedScalar_id];
 								// TODO: Potentially make this a nonlinear or other function of predator feeding type rather than a linear scalar
 							}
 						}
@@ -967,6 +968,7 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	double mL_SP = Ecology_Get_Linear_Mortality(bm, guild, cohort, chrtstage) + mL_other;
 	double mQ_SP = FunctGroupArray[guild].cohortSpeciesParams[chrtstage][mQ_id];
 	double mE_SP = FunctGroupArray[guild].cohortSpeciesParams[chrtstage][mE_id];
+    double mS_SP = Acidif_Mort(bm, guild);
 	double FDM_SP = FunctGroupArray[guild].speciesParams[FDMort_id];
 	double FDG_SP = FunctGroupArray[guild].speciesParams[FDG_id];
 	double FDGDL_SP = FunctGroupArray[guild].speciesParams[FDGDL_id];
@@ -1032,9 +1034,9 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
     
 	/* Do mortality */
 	bm->calcMLinearMort[guild][current_id] += (mL_SP * SP + cyst_transfer);
-	bm->calcELinearMort[guild][current_id] += (mE_SP * SP);
+	bm->calcELinearMort[guild][current_id] += ((mS_SP + mE_SP) * SP);
 	bm->calcMQuadMort[guild][current_id] += (mQ_SP * SP * SP);
-	SPmort = (mL_SP + mE_SP + mQ_SP * SP) * SP + cyst_transfer;
+	SPmort = (mS_SP + mL_SP + mE_SP + mQ_SP * SP) * SP + cyst_transfer;
 	FunctGroupArray[guild].mortality[cohort] = SPmort;
 	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
@@ -1183,6 +1185,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	double hN_sp, hI_sp, sp_grow, scale_uptake, uptakeNH, uptakeNO, uptakeSi, uptakeFe, uptakeP = 0, uptakeC = 0;
 	double mL_sp = Ecology_Get_Linear_Mortality(bm, sp_id, 0, 0) + mL_other;
 	double mE_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mE_id];
+    double mS_sp = Acidif_Mort(bm, sp_id);
 	double cyst_transfer = 0.0;
 	double prop_daylight;
 	double pH_lim;
@@ -1294,7 +1297,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	FunctGroupArray[sp_id].uptakeNH[0] = uptakeNH * scale_uptake;
 
 	/* Calculate mortality and lysis - do before P and C calcs.*/
-	FunctGroupArray[sp_id].mortality[0] = (mL_sp + mE_sp) * sp_biom + cyst_transfer;
+	FunctGroupArray[sp_id].mortality[0] = (mS_sp + mL_sp + mE_sp) * sp_biom + cyst_transfer;
 	FunctGroupArray[sp_id].lysis[0] = FunctGroupArray[sp_id].speciesParams[KLYS_id] * sp_biom / (hN_sp + 0.1);
 
 	if(bm->track_atomic_ratio == TRUE && sp_biom > bm->min_pool){
@@ -2003,4 +2006,23 @@ void Construct_Prey_Info(MSEBoxModel *bm, FILE *llogfp, BoxLayerValues *boxLayer
 	}
 
 	return;
+}
+
+/**
+ * \brief Get mortality due to acidification
+ *
+ */
+double Acidif_Mort(MSEBoxModel *bm, int species) {
+    double ans = 0.0;
+    double sp_pHmortstart = FunctGroupArray[pelagicBactIndex].speciesParams[pHmortstart_id];
+    double sp_pHmortA = FunctGroupArray[pelagicBactIndex].speciesParams[pHmortA_id];
+    double sp_pHmortB = FunctGroupArray[pelagicBactIndex].speciesParams[pHmortB_id];
+    double sp_pHmortmid = FunctGroupArray[pelagicBactIndex].speciesParams[pHmortmid_id];
+    
+    if (current_PH < sp_pHmortstart ) {
+        ans = sp_pHmortA / ( 1.0 + exp(-1.0 * sp_pHmortB * (sp_pHmortmid - current_PH)));
+    }
+    
+    return ans;
+    
 }

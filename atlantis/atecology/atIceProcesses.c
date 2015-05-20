@@ -393,6 +393,7 @@ void Ice_PrimaryProduction(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_c
 	double hICE_sp, amt_irr;
 	double hN_sp, hI_sp, sp_grow, scale_uptake, uptakeNH, uptakeNO, uptakeSi, uptakeFe;
 	double mL_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mL_id] + mL_other;
+    double mS_sp = Acidif_Mort(bm, sp_id);
 	double prop_daylight;
 	double P0 = FunctGroupArray[sp_id].speciesParams[P_min_internal_id];
 	double P1 = FunctGroupArray[sp_id].speciesParams[P_max_internal_id];
@@ -467,7 +468,7 @@ void Ice_PrimaryProduction(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_c
 	*spUptakeFe = uptakeFe * scale_uptake;
 
 	/* Calculate mortality and lysis */
-	FunctGroupArray[sp_id].mortality[0] = mL_sp * sp;
+	FunctGroupArray[sp_id].mortality[0] = (mS_sp + mL_sp) * sp;
 	FunctGroupArray[sp_id].lysis[0] = FunctGroupArray[sp_id].speciesParams[KLYS_id] * sp / (hN_sp + 0.1);
 
 	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
@@ -594,7 +595,7 @@ int Ice_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 	double *tracerArray;
 	double NH, PB, DL, DR, O2, hO_SP, potential_PB;
 	double mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
-
+    double mS_sp = Acidif_Mort(bm, guild);
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id])) {
 
@@ -632,7 +633,7 @@ int Ice_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 				* FunctGroupArray[guild].speciesParams[E3_id] + small_num);
 		FunctGroupArray[guild].uptakeDR = FunctGroupArray[guild].growth[cohort] * boxLayerInfo->ICEB_DR / (PB
 				* FunctGroupArray[guild].speciesParams[E4_id] + small_num);
-		FunctGroupArray[guild].mortality[cohort] = (mL_sp + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * PB;
+		FunctGroupArray[guild].mortality[cohort] = (mS_sp + mL_sp + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * PB;
 
 		FunctGroupArray[guild].prodnDR[cohort] = (FunctGroupArray[guild].uptakeDL * (1.0
 				- FunctGroupArray[guild].speciesParams[E3_id]) + FunctGroupArray[guild].mortality[cohort]

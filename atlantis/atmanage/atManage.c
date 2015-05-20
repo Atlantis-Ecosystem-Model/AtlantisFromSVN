@@ -64,8 +64,7 @@ static double Forced_Effort_Change(MSEBoxModel *bm, int fishery_id, int flagspef
 static double Season_Check(MSEBoxModel *bm, int fishery_id, int ij, FILE *llogfp);
 static double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int flagspeffortmodel, double prop_pop_fish, FILE *llogfp);
 
-static void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double orig_FCpressure, double *FCpressure, double *FCdisplaced, int *new_fish_loc,
-		FILE *llogfp);
+static void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double orig_FCpressure, double *FCpressure, double *FCdisplaced, int *new_fish_loc, FILE *llogfp);
 
 static void Check_CAP(MSEBoxModel *bm, FILE *llogfp);
 static void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);

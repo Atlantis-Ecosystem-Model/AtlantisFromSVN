@@ -59,11 +59,14 @@ typedef enum {
     CARRION,
     MICROPHTYBENTHOS,
     DINOFLAG,
-    ICE_DIATOMS, //(diatoms)
-    ICE_MIXOTROPHS, //(dinoflagellates)
-    ICE_ZOOBIOTA, 	//(small zooplankton)
+    ICE_DIATOMS,    // (ice dwelling diatoms)
+    ICE_MIXOTROPHS, // (ice dwelling dinoflagellates)
+    ICE_ZOOBIOTA, 	// (ice dwelling small zooplankton)
     SEAGRASS,
     TURF,
+    MANGROVES,
+    MARSHES,        // salt marshes
+    BENTHOS,
     NUM_GROUP_TYPES
 }GROUP_TYPES;
 
@@ -415,6 +418,92 @@ typedef struct {
 
 } CoralStruct;
 CoralStruct *CORALREEF;
+
+/* Data strcuture for mangroves */
+typedef struct {
+    // Cohort parameters
+    double *forest_prop_age;
+    double *tree_diameter;
+    double *tree_height;
+    double *persist_rate;
+    double *age_up;
+    double *mort_rate;
+    double *harvest_rate;
+    double *forest_cover;
+    double *leaf_cover;
+
+    // Box level values
+    double *Mangrove_Recruitment;
+    double *flood_effect;
+    double *restore_num;
+    
+}MangroveStruct;
+MangroveStruct *MangrovePrm;
+
+/* Data structure for InVitro style benthos */
+typedef struct {
+    // General properties - parameters to load
+    double reltotbencover;      // Calaculted in the model
+    double kirr_base;
+    double clearing_damage_rate;
+    double competitor_crowding_scalar;
+    double faciltator_crowding_scalar;
+    double RD_b;
+    double RD_a;
+    int flag_enable_irradiance;
+    int flag_explicit_feeding;
+    
+    // Box specific properties
+    double *crit_recruit_depth;   // Parameter that needs to be loaded
+    double *cat_scalar;
+    double *frag;
+    double *damage_total;
+    double *trawl_damage;
+    double *cell_height;
+    double *reltotbencover_prop; // Set initial values based on iniital conditions for cover per box
+    double **prop_cover;          // Needs to be initiliased from original initial conditions
+    double ***A;
+    
+    // stage and age based properties - all parameters that need to be loaded (unless otherwise stated)
+    double *nsgrow;                // Calculated from cover
+    double *prob_grow_big;
+    double *spread_grow;
+    double *middle_grow;
+    double *spread_die;
+    double *middle_die;
+    double *spread_big;
+    double *middle_big;
+    double *biomass;                // Calculated from cover
+    double *depth_coefft;
+    double *sediment_coefft;
+    double *area_clearance_rate;
+    double *assim_efficiency;
+    double *max_spread_rate;
+    double *recruitconstK;
+    double *recruitconstB;
+    double *recruitscale1;
+    double *recruitscale2;
+    double *qchange;                // Calculated in model
+    double *mass_per_area;
+    double *height_per_area;
+    int *graduation_target;
+    int *mortflag;
+    int *n_graduation_targets;
+    int *sed_model;
+    int *numages;
+    
+}BenthosStruct;
+BenthosStruct *BenthosPrm;
+
+/* Data structure for acid sulphate soils */
+typedef struct {
+    double local_pop;
+    double expiry_time;
+    double time_to_expire;
+    int enabled;
+} AcidSoilStruct;
+AcidSoilStruct *Acid_sulphates;
+
 
 /* Prototype for geting age of maturity */
 //int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort);

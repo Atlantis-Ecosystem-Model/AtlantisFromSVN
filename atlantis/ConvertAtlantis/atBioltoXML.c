@@ -211,6 +211,38 @@ xmlNodePtr InitMammalXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, cha
 }
 
 /**
+ *	\brief Create the XML structure to hold the mangrove data.
+ */
+void Init_Mangroves_Zero_ValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
+    
+	int guild;
+    
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == MANGROVES) {
+			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0.0");
+		}
+	}
+}
+
+
+/**
+ *	\brief Create the XML structure to hold the benthos data.
+ */
+void Init_Benthos_Zero_ValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
+    
+	int guild;
+    
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0.0");
+		}
+	}
+}
+
+
+/**
  *	\brief Create the XML structure to hold the invertebrate predator data.
  */
 xmlNodePtr InitInvertPredatorXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, char *comment, char *units) {
@@ -1882,14 +1914,7 @@ void speciesXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNod
 
 	/* Create the species param nodes */
 	//Create_Species_ParamXML(bm, fileName, fp, groupingNode, flag_id, "Groups functioning", "", XML_TYPE_BOOLEAN,"");
-	Create_Species_ParamXML(
-			bm,
-			fileName,
-			fp,
-			groupingNode,
-			flagdem_id,
-			"Preferred location trend (whether to weight vertical distributions towards surface or bottom layers when in depths where there were less than complete set of depth layers)",
-			"", XML_TYPE_BOOLEAN,"1");
+	Create_Species_ParamXML( bm, fileName, fp, groupingNode, flagdem_id, "Preferred location trend (whether to weight vertical distributions towards surface or bottom layers when in depths where there were less than complete set of depth layers)", "", XML_TYPE_BOOLEAN,"1");
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, flagplankfish_id, "Identification of planktivores.", "", XML_TYPE_BOOLEAN,"1");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, flag_lim_id, "Flag to turn on population limitation for biomass groups.", "", XML_TYPE_BOOLEAN,"1");
@@ -2356,7 +2381,7 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 
 	Parse_File(bm, fp,fileName, groupingNode, "Group_Habitat_Preference", "habitat_",
 			"Vectors indicating which habitats each group prefers. 1=group lives on the habitat, 0=not present. The list of habitats are BFS, BFF, BFD, MA, SG, MB, reef, flat, soft, canyon",
-			"", XML_TYPE_BOOLEANARRAY, bm->K_num_cover_types, TRUE, InitHabitatXML, HabitatXMLFunction);
+			"", XML_TYPE_FLOATARRAY, bm->K_num_cover_types, TRUE, InitHabitatXML, HabitatXMLFunction);
 
 	if(bm->flag_adv_habitat) {
 		Create_Species_ParamXML(bm, fileName, fp, groupingNode, RugCover_scalar_id, "Rugosity based habitat dependency scalar", "", XML_TYPE_FLOAT, "");
@@ -2717,11 +2742,32 @@ void createQ10XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
 	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_CONTRACT_TOL", "Amount that pH change contracts salinity or temperature tolerance", "", "");
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, contract_tol_id, "", "", XML_TYPE_FLOAT, "");
 
+    Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_MINPH", "Minimum pH for piece wise shape", "", "");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, min_pH_id, "", "", XML_TYPE_FLOAT, "");
+    
+    Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_MAXPH", "Maximum pH for piece wise shape", "", "");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, max_pH_id, "", "", XML_TYPE_FLOAT, "");
+    
 	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_FLAGCONTRACT_TOL", "Whether the species growth or non predation mortality is sensitive to pH", "", "");
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagcontract_tol_id, "", "", XML_TYPE_FLOAT, "");
 
 	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_TROPHSENSITIVE", "Whether the species availability to predators is sensitive to pH", "", "");
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagpredavaileffect_id, "", "", XML_TYPE_FLOAT, "");
+    
+    Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_ACID_SENSITIVE", "Whether senstive to acid sulphate soils", "", "");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagacidsensitive_id, "", "", XML_TYPE_FLOAT, "");
+
+	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_MORTSTART", "pH level where acidification induced mortality begins", "", "");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pHmortstart_id, "", "", XML_TYPE_FLOAT, "");
+    
+	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_MORTA", "maximum acidification mortality rate", "", "");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pHmortA_id, "", "", XML_TYPE_FLOAT, "");
+    
+	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_MORTB", "steepness of the acidification mortality curve", "", "");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pHmortB_id, "", "", XML_TYPE_FLOAT, "");
+    
+	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_MORTMID", "pH of midpoint of acidification mortality curve", "", "");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pHmortmid_id, "", "", XML_TYPE_FLOAT, "");
 
 }
 
@@ -2751,6 +2797,10 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, jack_a_id, "Slope in Jack-knife recruitment", "", XML_TYPE_FLOAT, "");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, jack_b_id, "Threshold biomass in Jack-knife recruitment", "", XML_TYPE_FLOAT, "");
 
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, intersp_depend_recruit_id, "Flag indicating interspecies dependence of recruitment: 0 = none, 1 = linear, 2 = inverse", "", XML_TYPE_INTEGER, "");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, intersp_depend_sp_id, "ID of species recruitment dependent on", "", XML_TYPE_INTEGER, "");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, intersp_depend_scale_id, "Scalar for dependency of recruitment", "", XML_TYPE_FLOAT, "");
+    
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, rec_HabDepend_id, "If recruitment is habitat dependent", "", XML_TYPE_FLOAT, "");
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, prop_spawn_lost_id, "Proportion of age structured biomass pool lost in spawning process", "", XML_TYPE_FLOAT, "0-1");
@@ -2858,6 +2908,8 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "independent distribution");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "demersal and piscivorous fish recruit at parental locations");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "external reproduction");
+
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, flagstocking_id, "Flag indicating whether stocking recruits or not", "", XML_TYPE_BOOLEAN, "0");
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, flagbearlive_id, "Flag indicating whether the vertebrate group bears live young", "", XML_TYPE_BOOLEAN,"");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, feed_while_spawn_id, "Flag indicating whether feed during the spawning period", "", XML_TYPE_BOOLEAN,"0");
@@ -3043,6 +3095,198 @@ void createCoralXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
     
 }
 
+void createMangroveXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+	xmlNodePtr groupingNode;
+    
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Mangroves", "Mangroves related information", "", "");
+    
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, size_coefft_id, "mangrove_size_coefft", "", XML_TYPE_FLOAT, "");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, size_exp_id, "mangrove_exponent", "", XML_TYPE_FLOAT, "");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, mass_per_area_wood_id, "mass_per_area_wood", "", XML_TYPE_FLOAT, "");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, area_per_mass_id, "mangrove_area_per_mass", "", XML_TYPE_FLOAT, "");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, rel_density_id, "mangrove_rel_density", "", XML_TYPE_FLOAT, "");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, seed_pred_prop_id, "mangrove_seed_pred_prop", "", XML_TYPE_FLOAT, "");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, salt_const_id, "mangrove_salt_const", "", XML_TYPE_FLOAT, "");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, k_salt_id, "mangrove_k_salt", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, mangrove_max_prod_id, "mangrove_max_prod", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, Pmin_id, "mangrove_Pmin", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, k_P_id, "mangrove_k_P", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, Pmax_id, "mangrove_Pmax", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, nut_const_id, "mangrove_nut_const", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, nut_coefftA_id, "mangrove_nut_coefftA", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, nut_coefftB_id, "mangrove_nut_coefftB", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_mangrove_temp_id, "mangrove_min_temp", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, k_attenuation_canopy_id, "mangrove_k_canopy", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, shade_tol_id, "mangrove_shade_tol", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, k_lightA_id, "mangrove_k_lightA", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, k_lightB_id, "mangrove_k_lightB", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, fecund_coefft_id, "mangrove_fecund_coefft", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, seed_spread_id, "mangrove_seed_spread", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, lim_light_coefft_id, "mangrove_light_coefft", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, litter_prod_const_id, "litter_prod_const", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, litter_prod_coefft_id, "litter_prod_coefft", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, leaf_2_tot_litter_id, "leaf_2_litter", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, litter_export_rate_id, "litter_export_rate", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, litter_P_id, "litter_P", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, wood_turnover_rate_id, "wood_turnover_rate", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, ref_resid_litter_id, "ref_resid_litter", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, sed_deposit_rate_id, "soil_deposit_rate", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, root_atten_rate_id, "root_atten_rate", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, root_surface_id, "root_surface", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, fine_root_rate_id, "fine_root_rate", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, wood_decay_rate_id, "wood_decay_rate", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, lignin_content_id, "lignin_content", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, twig_decay_rate_id, "twig_decay_rate", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, resp_loss_id, "soil_resp_loss", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, ash_id, "soil_ash", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, soil_horizon_id, "soil_horizon", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, fine_ref_id, "soil_fine_ref", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, large_ref_id, "soil_large_ref", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, ref_det_decay_id, "soil_ref_det_decay", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, k_DL_2_DR_id, "soil_k_DL_2_DR", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, leaf_ref_id, "soil_leaf_ref", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, ref_litter_id, "soil_ref_litter", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, input_ref_id, "soil_input_ref", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, nut_input_id, "soil_nut_input", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, remin_rate_id, "soil_remin_rate", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_deposit_id, "soil_P_deposit", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, loss_rate_id, "soil_loss_rate", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, resid_time_id, "soil_resid_time", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_N_remin_id, "soil_P_N_remin", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_light_id, "soil_min_light", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, root_nut_id, "soil_root_nut", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, lab_det_decay_surf_id, "lab_det_decay_surf", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, lab_det_decay_deep_id, "lab_det_decay_deep", "", XML_TYPE_FLOAT, "");
+    
+    // Cohort parameters
+    Parse_File(bm, fp, fileName, groupingNode, "ForestProp", "^forest_prop_age_[A-Z]{2,3}$", "Starting forest proportion age per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "TreeDiameter", "^tree_diameter_[A-Z]{2,3}$", "Tree diameter age per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "TreeHeight", "^tree_height_[A-Z]{2,3}$", "Tree height age per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "PersistRate", "^persist_rate_[A-Z]{2,3}$", "Proportion of trees remaining the same size per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "AgeUp", "^age_up_[A-Z]{2,3}$", "Proportion aging up per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "MortRate", "^mort_rate_[A-Z]{2,3}$", "Mortality rate per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "HarvestRate", "^harvest_rate_[A-Z]{2,3}$", "Harvest rate per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "ForestCover", "^forest_cover_[A-Z]{2,3}$", "Forest cover per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "LeafCover", "^leaf_cover_[A-Z]{2,3}$", "Leaf cover per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    // Box level values
+    Parse_File(bm, fp, fileName, groupingNode, "RestoreNum", "^restore_num_[A-Z]{2,3}$", "Restoration per box.", "", XML_TYPE_FLOATARRAY, bm->nbox, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
+ 
+    // Soil layer info
+    Parse_File(bm, fp, fileName, groupingNode, "SoilDz", "^soil_layer_dz_[A-Z]{2,3}$", "Soil layer thickness per soil layer.", "", XML_TYPE_FLOATARRAY, bm->K_num_soil_layers, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "SoilRoots", "^soil_rootmass_[A-Z]{2,3}$", "Root mass per soil layer.", "", XML_TYPE_FLOATARRAY, bm->K_num_soil_layers, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
+
+    
+}
+
+void createMarshXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+	xmlNodePtr groupingNode;
+    
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Marshes", "Marsh related information", "", "");
+    
+    // Marsh species parameters
+    if(!bm->containsMangroves)
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, litter_prod_coefft_id, "Litter production coefficient", "", XML_TYPE_FLOAT, "");
+
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, crit_depth_id, "Critical transition depth for marsh growth", "m", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, erosion_rateA_id, "Marsh erosiion rate A", "d-1", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, erosion_rateB_id, "Marsh erosiion rate B", "d-1", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, erosion_rate_base_id, "Marsh erosiion base rate", "d-1", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, flux_alpha_id, "Sediment flux constant", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, flux_beta_id, "Sediment flux exponent", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, marsh_growth_const_id, "Marsh growth constant", "d-1", XML_TYPE_FLOAT, "");
+
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "sed_density", "Sediment particle density - for marsh erosion/deposition", "", XML_TYPE_FLOAT,"");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "rate_sealevel_rise", "Rate of sea level rise", "m d-1", XML_TYPE_FLOAT,"0");
+
+}
+
+void createBenthosXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+	xmlNodePtr groupingNode;
+
+    groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Benthos", "Bentho related information", "", "");
+
+    // Benthos params
+    if(!bm->containsCoral){
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, bleach_temp_id, "Bleaching temperature threshold", "degrees C", XML_TYPE_FLOAT, "25 - 40");
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, mBleach_id, "Slow recovery period (regain new zooxanthellae)", "days", XML_TYPE_FLOAT, "10 - 200");
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, bleaching_rate_id, "Bleaching rate", "d-1", XML_TYPE_FLOAT, "");
+    }
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, acidsoil_growth_lim_id, "Acid sulphate soil growth limitation", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, acidif_growth_lim_id, "Acidification growth limitation", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, pH_threshold_id, "pH threshold", "", XML_TYPE_FLOAT, "");
+
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, kirr_base_id, "Base coefficent for irradiance limitation for benthos", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, clearing_damage_rate_id, "Mortality rate associate with damage due to clearing", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, competitor_crowding_K_id, "Crowding scalar due to overgrowth by competitors", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, faciltator_crowding_K_id, "Crowding scalar due to faciltation of growth by facilitating species", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, RD_b_id, "Constant in benthos recruitment curve", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, RD_a_id, "Coefficient in benthos recruitment curve", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, flag_enable_irrad_id, "Flag to enable light limitation: 0 = off, 1 = on", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, flag_explicit_feed_id, "Flag to enable explicit feeding by benthis: 0 = off, 1 = on", "", XML_TYPE_FLOAT, "");
+    
+    Parse_File(bm, fp, fileName, groupingNode, "GradGroupOrder", "^num_grad_target_[A-Z]{2,3}$", "Number of age groups can skip due to rapid growth", "", XML_TYPE_INTEGERARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "GraduationTargets", "^grad_target_[A-Z]{2,3}$", "Probability matrix for skipping size groups due to rapid growth", "", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "ProbabilityGrowBig", "^prob_grow_big_[A-Z]{2,3}$", "Probability age up", "", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "SpreadGrow", "^spread_grow_[A-Z]{2,3}$", "Breadth of benthos growth curve", "", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "MiddleGrow", "^middle_grow_[A-Z]{2,3}$", "Inflection point of benthos growth curve", "", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "SpreadDie", "^spread_die_[A-Z]{2,3}$", "Breadth of benthos mortality curve", "", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "MiddleDie", "^middle_die_[A-Z]{2,3}$", "Inflection point of benthos mortality curve", "", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "SpreadBig", "^spread_big_[A-Z]{2,3}$", "Breadth of benthos aging transition curve to largest size classes", "", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "MiddleBig", "^middle_big_[A-Z]{2,3}$", "Inflection point of benthos aging transition to largest size classes", "", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "DepthCoefficient", "^depth_coefft_[A-Z]{2,3}$", "Benthos growth depth coefficient", "", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "SedCoefficient", "^sediment_coefft_[A-Z]{2,3}$", "Benthos growth sediment coefficient", "", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "AreaClearRate", "^area_clearance_rate_[A-Z]{2,3}$", "Benthos search rate for feeding", "m2 d-1", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "AssimEfficiency", "^assim_efficiency_[A-Z]{2,3}$", "Benthos assimilation efficiency", "", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "MaxSpreadRate", "^max_spread_rate_[A-Z]{2,3}$", "Benthos maximum spread rate for benthos growth", "d-1", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "RecruitConstK", "^recruitconstK_[A-Z]{2,3}$", "Benthos recruitment base constant", "", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "RecruitConstB", "^recruitconstB_[A-Z]{2,3}$", "Benthos recruitment constant - for benthos cover term", "", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "RecruitScale1", "^recruitscale1_[A-Z]{2,3}$", "Benthos recruitment scalar - for environmental status term", "", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "RecruitScale2", "^recruitscale2_[A-Z]{2,3}$", "Benthos recruitment scalar - for benthos cover term", "", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "MassPerArea", "^mass_per_area_[A-Z]{2,3}$", "Benthos average mass per area per stage", "kg/m", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "HeightPerArea", "^height_per_area_[A-Z]{2,3}$", "Benthos average height per stage, scales with area in species area curve like way", "m", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "SedModelType", "^benthos_sedmodel_[A-Z]{2,3}$", "Benthos sediment model flag: 0 = depth based, 1 = location dependent recruitment scalar, 2 = substrate based", "", XML_TYPE_INTEGERARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "NumBenAges", "^benthos_numages_[A-Z]{2,3}$", "Benthos number of ages per stage", "", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+
+    Parse_File(bm, fp, fileName, groupingNode, "MortFlag", "^mortflag_[A-Z]{2,3}$", "Benthos mortality model flag: 0 = additive, 1 = exponential", "", XML_TYPE_INTEGERARRAY, bm->K_num_max_stages, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "CritRecruitDepth", "^crit_recruit_depth_[A-Z]{2,3}$", "Benthos critical recruitment depths per box.", "m", XML_TYPE_FLOATARRAY, bm->nbox, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+    
+    Parse_File(bm, fp, fileName, groupingNode, "PropCover", "^prop_cover_[A-Z]{2,3}$", "Benthos proportional cover.", "", XML_TYPE_FLOATARRAY, bm->nbox, TRUE, Init_Benthos_Zero_ValuesXML, Species_Last_XMLFunction);
+
+}
+
+
 void createIceXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
 
@@ -3053,10 +3297,30 @@ void createIceXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
 
 }
 
+void createInvaderXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+	xmlNodePtr groupingNode;
+    
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Invading_Species", "Parameters associated with invading species", "", "");
+    
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "invading_sp_model", "", "", XML_TYPE_INTEGER, "");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderIndex", "", "", XML_TYPE_INTEGER, "");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "minInvaderAge", "", "", XML_TYPE_INTEGER, "");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "maxInvaderAge", "", "", XML_TYPE_INTEGER, "");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderEntryBox", "", "", XML_TYPE_INTEGER, "");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderMinDepth", "", "", XML_TYPE_FLOAT, "");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderMaxDepth", "", "", XML_TYPE_FLOAT, "");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderStartDay", "", "", XML_TYPE_FLOAT, "");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderEndDay", "", "", XML_TYPE_FLOAT, "");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderScalar", "", "", XML_TYPE_FLOAT, "");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderSpeed", "", "", XML_TYPE_FLOAT, "");
+    
+    
+}
+
+
 void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	xmlDocPtr doc;
 	xmlNodePtr rootnode;
-	xmlNodePtr groupingNode;
 	FILE *fp;
 
 	/* Init libxml */
@@ -3133,20 +3397,17 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 	/* Coral Related */
 	if(bm->containsCoral)
 		createCoralXML(bm, fp, fileName, doc, rootnode);
+    
+    /* Mangroves Related */
+    if(bm->containsMangroves)
+        createMangroveXML(bm, fp, fileName, doc, rootnode);
+    
+    /* Marsh Related */
+    if(bm->containsMarshes)
+        createMarshXML(bm, fp, fileName, doc, rootnode);
 
-	/* ONvading species related */
-	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Invading_Species", "Parameters associated with invading species", "", "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "invading_sp_model", "", "", XML_TYPE_INTEGER, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderIndex", "", "", XML_TYPE_INTEGER, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "minInvaderAge", "", "", XML_TYPE_INTEGER, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "maxInvaderAge", "", "", XML_TYPE_INTEGER, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderEntryBox", "", "", XML_TYPE_INTEGER, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderMinDepth", "", "", XML_TYPE_FLOAT, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderMaxDepth", "", "", XML_TYPE_FLOAT, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderStartDay", "", "", XML_TYPE_FLOAT, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderEndDay", "", "", XML_TYPE_FLOAT, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderScalar", "", "", XML_TYPE_FLOAT, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderSpeed", "", "", XML_TYPE_FLOAT, "");
+	/* Invading species related */
+    createInvaderXML(bm, fp, fileName, doc, rootnode);
 
 	/* Save to the output file */
 	xmlSaveFormatFileDestFolder(bm->destFolder, outputFileName, doc, 1);

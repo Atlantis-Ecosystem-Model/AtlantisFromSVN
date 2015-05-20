@@ -618,6 +618,8 @@ void PortIndexXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "ports_end", "Time port last used (days from model start time)", "d", XML_TYPE_INTEGER);
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "ports_pop", "Population of each port (numbers as of 2001)", "People", XML_TYPE_INTEGER);
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "ports_markets", "Which market is feed by each port (for economic model)", "", XML_TYPE_BOOLEAN);
+	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "ports_radius", "Radius of influence of the mort", "m", XML_TYPE_BOOLEAN);
+        
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_proprecfish", "The proportion of the population who fish recreationally", "", XML_TYPE_FLOAT, "0.20");
 
 }

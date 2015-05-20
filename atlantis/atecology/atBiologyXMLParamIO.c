@@ -143,8 +143,7 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].isDetritus == FALSE)) {
 				if(FunctGroupArray[guild].numStages > 1){
-					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
-							FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
 						quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
 								FunctGroupArray[guild].groupCode, fileName);
 					}
@@ -165,8 +164,7 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 			if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].isDetritus == FALSE)
 					&& (FunctGroupArray[guild].isPrimaryProducer == FALSE) && (FunctGroupArray[guild].isBacteria == FALSE)) {
 				if(FunctGroupArray[guild].numStages > 1){
-					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
-							FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
 						quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
 								FunctGroupArray[guild].groupCode, fileName);
 					}
@@ -199,8 +197,7 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 								cohortSpeciesParamStructArray);
 					} else if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 						/* We need to read in the array of values and then store then in the cohort slots */
-						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
-								FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
 							quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
 									FunctGroupArray[guild].groupCode, fileName);
 						}
@@ -292,8 +289,7 @@ static void Read_Spawn_Species_Param_Values(MSEBoxModel *bm, char *fileName, xml
 							spawnSpeciesParamStructArray);
 					} else {
 						/* We need to read in the array of values and then store then in the slots*/
-						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, spawnSpeciesParamStructArray[index].checkType,
-								FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numSpawns) == FALSE) {
+						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, spawnSpeciesParamStructArray[index].checkType, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numSpawns) == FALSE) {
 							quit("Error: Unable to read parameter %s/%s from input file %s\n", spawnSpeciesParamStructArray[index].tag,
 									FunctGroupArray[guild].groupCode, fileName);
 						}
@@ -3151,6 +3147,15 @@ static void Read_Q10_Information_Values(MSEBoxModel *bm, char *fileName, xmlNode
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, optimal_pH_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pH_correction_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, contract_tol_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, min_pH_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, max_pH_id);
+   
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagacidsensitive_id);
+        
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortstart_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortA_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortB_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortmid_id);
 
 }
 
@@ -3309,6 +3314,7 @@ static void Read_Mortality_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	FFDDR = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "FFDDR");
 
 }
+
 static void Read_Detritus_Conversion_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode;
 	int sp;
@@ -3417,8 +3423,7 @@ static void Read_KDENR_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 			free(values);
 			break;
 		case AGE_STRUCTURED_BIOMASS:
-			FunctGroupArray[guild].speciesParams[KDENR_id] = Util_XML_Read_Value(fileName, ATLANTIS_GROUP_ATTRIBUTE, bm->ecotest, 1, attributeNode, no_checking,
-					FunctGroupArray[guild].groupCode);
+			FunctGroupArray[guild].speciesParams[KDENR_id] = Util_XML_Read_Value(fileName, ATLANTIS_GROUP_ATTRIBUTE, bm->ecotest, 1, attributeNode, no_checking, FunctGroupArray[guild].groupCode);
 			for (b = 0; b < FunctGroupArray[guild].numStocks; b++) {
 				KDENR[guild][b] = FunctGroupArray[guild].speciesParams[KDENR_id];
 			}
@@ -3577,6 +3582,10 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, jack_a_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, jack_b_id);
     
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, intersp_depend_recruit_id);
+ 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, intersp_depend_sp_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, intersp_depend_scale_id);
+    
     /* Aquaculture fry */
 	if (bm->flag_aquacult_on) {
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, aquacult_fry_id);
@@ -3633,6 +3642,7 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagrecruit_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagrecpeak_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flaglocalrecruit_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagstocking_id);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagbearlive_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, feed_while_spawn_id);
@@ -3725,6 +3735,820 @@ static void Read_Ice_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) 
 
 
 }
+
+/**
+ *	\brief Read data into the 2 d Array. Assumes the guild is the first index in the array.
+ */
+static void Read_Mangrove_Arrays_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+    
+	double *values = 0;
+	int guild, b, k, cohort;
+	xmlNodePtr attributeNode;
+    
+	if (verbose)
+		printf("Reading Mangrove values\n");
+    
+	/* Create a node for each functional group */
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "ForestProp");
+	if (attributeNode == NULL)
+		quit("Mangroves/ForestProp attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == MANGROVES) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Mangroves/ForestProp", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+				quit("Error: Unable to find parameter 'Mangroves/ForestProp/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				b = floor(cohort / FunctGroupArray[guild].numGeneTypes);
+				MangrovePrm[guild].forest_prop_age[cohort] = values[b];
+			}
+            
+			free(values);
+		}
+	}
+    
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "TreeDiameter");
+	if (attributeNode == NULL)
+		quit("Mangroves/TreeDiameter attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == MANGROVES) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Mangroves/TreeDiameter", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+				quit("Error: Unable to find parameter 'Mangroves/TreeDiameter/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				b = floor(cohort / FunctGroupArray[guild].numGeneTypes);
+				MangrovePrm[guild].tree_diameter[cohort] = values[b];
+			}
+            
+			free(values);
+		}
+	}
+    
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "TreeHeight");
+	if (attributeNode == NULL)
+		quit("Mangroves/TreeHeight attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == MANGROVES) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Mangroves/TreeHeight", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+				quit("Error: Unable to find parameter 'Mangroves/TreeHeight/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				b = floor(cohort / FunctGroupArray[guild].numGeneTypes);
+				MangrovePrm[guild].tree_height[cohort] = values[b];
+			}
+            
+			free(values);
+		}
+	}
+    
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "PersistRate");
+	if (attributeNode == NULL)
+		quit("Mangroves/PersistRate attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == MANGROVES) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Mangroves/PersistRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+				quit("Error: Unable to find parameter 'Mangroves/PersistRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				b = floor(cohort / FunctGroupArray[guild].numGeneTypes);
+				MangrovePrm[guild].persist_rate[cohort] = values[b];
+			}
+            
+			free(values);
+		}
+	}
+    
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "AgeUp");
+	if (attributeNode == NULL)
+		quit("Mangroves/AgeUp attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == MANGROVES) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Mangroves/AgeUp", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+				quit("Error: Unable to find parameter 'Mangroves/AgeUp/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				b = floor(cohort / FunctGroupArray[guild].numGeneTypes);
+				MangrovePrm[guild].age_up[cohort] = values[b];
+			}
+            
+			free(values);
+		}
+	}
+    
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "MortRate");
+	if (attributeNode == NULL)
+		quit("Mangroves/MortRate attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == MANGROVES) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Mangroves/MortRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+				quit("Error: Unable to find parameter 'Mangroves/MortRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				b = floor(cohort / FunctGroupArray[guild].numGeneTypes);
+				MangrovePrm[guild].mort_rate[cohort] = values[b];
+			}
+            
+			free(values);
+		}
+	}
+    
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "HarvestRate");
+	if (attributeNode == NULL)
+		quit("Mangroves/HarvestRate attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == MANGROVES) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Mangroves/HarvestRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+				quit("Error: Unable to find parameter 'Mangroves/HarvestRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				b = floor(cohort / FunctGroupArray[guild].numGeneTypes);
+				MangrovePrm[guild].harvest_rate[cohort] = values[b];
+			}
+            
+			free(values);
+		}
+	}
+    
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "ForestCover");
+	if (attributeNode == NULL)
+		quit("Mangroves/ForestCover attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == MANGROVES) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Mangroves/ForestCover", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+				quit("Error: Unable to find parameter 'Mangroves/ForestCover/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				b = floor(cohort / FunctGroupArray[guild].numGeneTypes);
+				MangrovePrm[guild].forest_cover[cohort] = values[b];
+			}
+            
+			free(values);
+		}
+	}
+    
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "LeafCover");
+	if (attributeNode == NULL)
+		quit("Mangroves/LeafCover attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == MANGROVES) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Mangroves/LeafCover", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+				quit("Error: Unable to find parameter 'Mangroves/LeafCover/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				b = floor(cohort / FunctGroupArray[guild].numGeneTypes);
+				MangrovePrm[guild].leaf_cover[cohort] = values[b];
+			}
+            
+			free(values);
+		}
+	}
+    
+    /* Create a node for each box */
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "RestoreNum");
+	if (attributeNode == NULL)
+		quit("Mangroves/RestoreNum attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == MANGROVES) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Mangroves/RestoreNum", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+				quit("Error: Unable to find parameter 'Mangroves/RestoreNum/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (b = 0; b < bm->nbox; b++) {
+				MangrovePrm[guild].restore_num[b] = values[b];
+			}
+            
+			free(values);
+		}
+	}
+    
+    /* Create a node for each soil layer */
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "SoilDz");
+	if (attributeNode == NULL)
+		quit("Mangroves/SoilDz attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == MANGROVES) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Mangroves/SoilDz", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+				quit("Error: Unable to find parameter 'Mangroves/SoilDz/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (b = 0; b < bm->nbox; b++) {
+                for ( k = 0; k < bm->K_num_soil_layers; k++ ){
+                    bm->boxes[b].soil_layer_dz[k] = values[k];
+                }
+			}
+            
+			free(values);
+		}
+	}
+    
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "SoilRoots");
+	if (attributeNode == NULL)
+		quit("Mangroves/SoilRoots attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == MANGROVES) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Mangroves/SoilRoots", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+				quit("Error: Unable to find parameter 'Mangroves/SoilRoots/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (b = 0; b < bm->nbox; b++) {
+                for ( k = 0; k < bm->K_num_soil_layers; k++ ){
+                    bm->boxes[b].soil_rootmass[k] = values[k];
+                }
+			}
+            
+			free(values);
+		}
+	}
+    
+}
+
+/**
+ * \brief Read in the mangrove parameters.
+ *
+ */
+static void Read_Mangrove_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+    xmlNodePtr attributeGroupNode;
+    
+    attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Mangroves");
+    if (attributeGroupNode == NULL)
+        quit("Mangroves attribute group not found in input file %s.\n", fileName);
+    
+    // Mangrove species parameters
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, size_coefft_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, size_exp_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mass_per_area_wood_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, area_per_mass_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rel_density_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, seed_pred_prop_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, salt_const_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, k_salt_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mangrove_max_prod_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Pmin_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, k_P_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Pmax_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, nut_const_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, nut_coefftA_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, nut_coefftB_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_mangrove_temp_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, k_attenuation_canopy_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, shade_tol_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, k_lightA_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, k_lightB_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, fecund_coefft_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, seed_spread_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, lim_light_coefft_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, litter_prod_const_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, litter_prod_coefft_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, leaf_2_tot_litter_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, litter_export_rate_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, wood_turnover_rate_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, sed_deposit_rate_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, ash_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, root_atten_rate_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, root_surface_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, fine_root_rate_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, wood_decay_rate_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, lignin_content_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, resp_loss_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, twig_decay_rate_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, soil_horizon_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, lab_det_decay_surf_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, lab_det_decay_deep_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, fine_ref_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, large_ref_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, ref_det_decay_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, k_DL_2_DR_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, leaf_ref_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, ref_litter_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, input_ref_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, nut_input_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, ref_resid_litter_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, remin_rate_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, P_deposit_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, litter_P_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, loss_rate_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, resid_time_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, P_N_remin_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_light_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, root_nut_id);
+    
+    Read_Mangrove_Arrays_XML(bm, fileName, attributeGroupNode);
+}
+
+/**
+ * \brief Read in the marsh parameters.
+ *
+ */
+static void Read_Marsh_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+    xmlNodePtr attributeGroupNode;
+    
+    attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Marsh");
+    if (attributeGroupNode == NULL)
+        quit("Mangroves attribute group not found in input file %s.\n", fileName);
+    
+    // Mangrove species parameters
+    if(!bm->containsMangroves)
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, litter_prod_coefft_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, crit_depth_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, erosion_rateA_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, erosion_rateB_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, erosion_rate_base_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flux_alpha_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flux_beta_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, marsh_growth_const_id);
+    
+    bm->sed_density = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "sed_density");
+    bm->rate_sealevel_rise = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "rate_sealevel_rise");
+    
+}
+
+/**
+ *	\brief Read data into the 2 d Array. Assumes the guild is the first index in the array.
+ */
+static void Read_Benthos_Arrays_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+    
+	double *values = 0;
+    char key[MAXLINELEN];
+	int guild, b, cohort;
+	xmlNodePtr attributeNode;
+    
+	if (verbose)
+		printf("Reading Benthos values\n");
+    
+	/* Create a node for each functional group with stage and age based properties */
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "GradGroupOrder");
+	if (attributeNode == NULL)
+		quit("Benthos/GradGroupOrder attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/GradGroupOrder", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/GradGroupOrder/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].n_graduation_targets[cohort] = (int)values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "GraduationTargets");
+	if (attributeNode == NULL)
+		quit("Benthos/GraduationTargets attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/GraduationTargets", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/GraduationTargets/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].graduation_target[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "ProbabilityGrowBig");
+	if (attributeNode == NULL)
+		quit("Benthos/ProbabilityGrowBig attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/ProbabilityGrowBig", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/ProbabilityGrowBig/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].prob_grow_big[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "SpreadGrow");
+	if (attributeNode == NULL)
+		quit("Benthos/SpreadGrow attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/SpreadGrow", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/SpreadGrow/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].spread_grow[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "MiddleGrow");
+	if (attributeNode == NULL)
+		quit("Benthos/MiddleGrow attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/MiddleGrow", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/MiddleGrow/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].middle_grow[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "SpreadDie");
+	if (attributeNode == NULL)
+		quit("Benthos/SpreadDie attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/SpreadDie", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/SpreadDie/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].spread_die[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "MiddleDie");
+	if (attributeNode == NULL)
+		quit("Benthos/MiddleDie attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/MiddleDie", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/MiddleDie/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].middle_die[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "SpreadBig");
+	if (attributeNode == NULL)
+		quit("Benthos/SpreadBig attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/SpreadBig", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/SpreadBig/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].spread_big[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "MiddleBig");
+	if (attributeNode == NULL)
+		quit("Benthos/MiddleBig attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/MiddleBig", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/MiddleBig/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].middle_big[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+    
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "DepthCoefficient");
+	if (attributeNode == NULL)
+		quit("Benthos/DepthCoefficient attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/DepthCoefficient", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/DepthCoefficient/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].depth_coefft[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "SedCoefficient");
+	if (attributeNode == NULL)
+		quit("Benthos/SedCoefficient attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/SedCoefficient", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/SedCoefficient/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].sediment_coefft[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "AreaClearRate");
+	if (attributeNode == NULL)
+		quit("Benthos/AreaClearRate attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/AreaClearRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/AreaClearRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].area_clearance_rate[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "AssimEfficiency");
+	if (attributeNode == NULL)
+		quit("Benthos/AssimEfficiency attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/AssimEfficiency", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/AssimEfficiency/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].assim_efficiency[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "MaxSpreadRate");
+	if (attributeNode == NULL)
+		quit("Benthos/MaxSpreadRate attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/MaxSpreadRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/MaxSpreadRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].max_spread_rate[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "RecruitConstK");
+	if (attributeNode == NULL)
+		quit("Benthos/RecruitConstK attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/RecruitConstK", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/RecruitConstK/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].recruitconstK[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "RecruitConstB");
+	if (attributeNode == NULL)
+		quit("Benthos/RecruitConstB attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/RecruitConstB", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/RecruitConstB/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].recruitconstB[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "RecruitScale1");
+	if (attributeNode == NULL)
+		quit("Benthos/RecruitScale1 attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/RecruitScale1", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/RecruitScale1/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].recruitscale1[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "RecruitScale2");
+	if (attributeNode == NULL)
+		quit("Benthos/RecruitScale2 attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/RecruitScale2", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/RecruitScale2/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].recruitscale2[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "MassPerArea");
+	if (attributeNode == NULL)
+		quit("Benthos/MassPerArea attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/MassPerArea", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/MassPerArea/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].mass_per_area[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "HeightPerArea");
+	if (attributeNode == NULL)
+		quit("Benthos/HeightPerArea attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/HeightPerArea", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/HeightPerArea/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].height_per_area[cohort] = values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "SedModelType");
+	if (attributeNode == NULL)
+		quit("Benthos/SedModelType attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/SedModelType", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/SedModelType/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].sed_model[cohort] = (int)values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "NumBenAges");
+	if (attributeNode == NULL)
+		quit("Benthos/NumBenAges attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/NumBenAges", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/NumBenAges/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].numages[cohort] = (int)values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "MortFlag");
+	if (attributeNode == NULL)
+		quit("Benthos/MortFlag attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/MortFlag", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/MortFlag/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+				BenthosPrm[guild].mortflag[cohort] = (int)values[cohort];
+			}
+            
+			free(values);
+		}
+	}
+
+    // Box specific properties
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "CritRecruitDepth");
+	if (attributeNode == NULL)
+		quit("Benthos/CritRecruitDepth attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Benthos/CritRecruitDepth", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, bm->nbox) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/CritRecruitDepth/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+            
+			for (b = 0; b < bm->nbox; b++) {
+				BenthosPrm[guild].crit_recruit_depth[b] = values[b];
+			}
+            
+			free(values);
+		}
+	}
+
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "PropCover");
+	if (attributeNode == NULL)
+		quit("Benthos/PropCover attribute group not found in input file %s.\n", fileName);
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupType == BENTHOS) {
+            for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+                sprintf(key,"PropCover%d", cohort);
+                
+                if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, key, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, bm->nbox) == FALSE) {
+				quit("Error: Unable to find parameter 'Benthos/PropCover/%s-%d' in input file %s\n", FunctGroupArray[guild].groupCode, cohort, fileName);
+                }
+            
+                for (b = 0; b < bm->nbox; b++) {
+                    BenthosPrm[guild].prop_cover[cohort][b] = values[b];
+                }
+            
+                free(values);
+            }
+		}
+	}
+    
+}
+
+/**
+ * \brief Read in the mangrove parameters.
+ *
+ */
+static void Read_Benthos_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+    xmlNodePtr attributeNode;
+    
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Benthos");
+    if (attributeNode == NULL)
+        quit("Benthos attribute group not found in input file %s.\n", fileName);
+    
+    // Benthos species parameters
+    if(!bm->containsCoral){
+        Util_XML_Read_Species_Param(bm, fileName, attributeNode, bleach_temp_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeNode, mBleach_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeNode, bleaching_rate_id);
+    }
+    Util_XML_Read_Species_Param(bm, fileName, attributeNode, acidsoil_growth_lim_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeNode, acidif_growth_lim_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeNode, pH_threshold_id);    
+    Util_XML_Read_Species_Param(bm, fileName, attributeNode, kirr_base_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeNode, clearing_damage_rate_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeNode, competitor_crowding_K_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeNode, faciltator_crowding_K_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeNode, RD_b_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeNode, RD_a_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeNode, flag_enable_irrad_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeNode, flag_explicit_feed_id);
+
+    Read_Benthos_Arrays_XML(bm, fileName, attributeNode);
+}
+
+
 /**
  *	This routine reads all parameters of the ecological models
  *
@@ -3783,6 +4607,12 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp) {
 	Read_Migration_Information(bm, filename, inputDoc->children, llogfp);
 	if(bm->containsCoral)
 		Read_Coral_Species_Values(bm, filename, inputDoc->children, llogfp);
+    if(bm->containsMangroves)
+        Read_Mangrove_Values(bm, filename, inputDoc->children);
+    if(bm->containsMarshes)
+        Read_Marsh_Values(bm, filename, inputDoc->children);
+    if(bm->containsBenthos)
+        Read_Benthos_Values(bm, filename, inputDoc->children);
 	
 	// Check number of spawnings per year - if age structured groups
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {

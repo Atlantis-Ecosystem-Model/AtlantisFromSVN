@@ -701,6 +701,7 @@ void readPortIndexXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	readPortXMLData(bm, fileName, childGroupingNode, "ports_end", port_end_id);
 	readPortXMLData(bm, fileName, childGroupingNode, "ports_pop", population_id);
 	readPortXMLData(bm, fileName, childGroupingNode, "ports_markets", prime_market_id);
+    readPortXMLData(bm, fileName, childGroupingNode, "ports_radius", portradius_id);
 
 	k_proprecfish = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, no_checking, "k_proprecfish");
 }

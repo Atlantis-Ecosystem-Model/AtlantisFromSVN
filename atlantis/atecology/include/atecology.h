@@ -139,8 +139,7 @@ extern double *regIDi;
 
 extern char *pFCPIN, *pFCWHT, *pFCWHS, *Box_degraded, *regids;
 
-extern double Susp_Sed, cell_depth, DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs, H2Otemp, current_SALT, current_PH, Bact_stim, current_depth,
-		area_reef, area_flat, area_canyon, area_box, area_soft, eddy_strength, current_SALT, current_PH, LocalRugosity, current_ARAG;
+extern double Susp_Sed, cell_depth, DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs, H2Otemp, current_SALT, current_PH, Bact_stim, current_depth, AIRtemp, area_reef, area_flat, area_canyon, area_box, area_soft, eddy_strength, current_SALT, current_PH, LocalRugosity, current_ARAG;
 
 extern double tot_model_area, Enviro_turb, BioirrigEnh, BioturbEnh;
 
@@ -267,7 +266,9 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm);
 void Free_CoralReef(MSEBoxModel *bm);
 void Free_Embryo(MSEBoxModel *bm);
 void Free_Evolution(MSEBoxModel *bm);
+void Free_Mangroves(MSEBoxModel *bm);
 void Free_Migration(MSEBoxModel *bm);
+void Free_Benthos(MSEBoxModel *bm);
 
 /* Biophysics */
 double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp);
@@ -293,9 +294,14 @@ double Get_Tcorr(MSEBoxModel *bm, int sp, double current_temp, double *current_c
 double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord);
 double Projection_GetLongitude(MSEBoxModel *bm, double x_coord, double y_coord);
 
+double Acidif_Mort(MSEBoxModel *bm, int species);
+
 /* General biophysical subroutine prototypes */
 void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int isInitPops, int isDiagnostic);
 void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel, FILE *llogfp);
+
+void Map_Soil_Output(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp);
+void Soil_Dynamics(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 
 /* Growth subroutine prototypes */
 void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, int macro_producer, double sp_biom,
@@ -354,16 +360,19 @@ void Build_LAND_NameList(MSEBoxModel *bm);
 
 /* The biological process and change of equation function declarations */
 int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
-int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
 int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
 int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
 
 int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
 int Ice_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
-
 int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+
 int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
 int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int InVitroBenthos_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Mangrove_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Marsh_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
 
 int Labile_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
 int Refractory_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
@@ -430,6 +439,12 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 double Ecology_Get_Growth_Scalar(MSEBoxModel *bm, int sp, int cohort);
 double Ecology_Get_Recruitment_Scalar(MSEBoxModel *bm, int sp);
 
+void Benthos_Behaviour(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double light_level);
+double GetSubstrate(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int cohort, int box);
+void check_acid_sulphates(MSEBoxModel *bm, int box, double *do_damage, double *acid_lim);
+void check_acidification(MSEBoxModel *bm, int box, double *acid_lim);
+void check_bleaching(MSEBoxModel *bm, int box, double *bleach_mort);
+
 /* Ice related prototypes */
 void Ice_HabitatState(MSEBoxModel *bm, FILE *llogfp);
 
@@ -447,3 +462,5 @@ void Land_HabitatState(MSEBoxModel *bm);
 void Land_PrimaryProduction(MSEBoxModel *bm);
 void Land_Biology_Process(MSEBoxModel *bm);
 void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *localWCFlux, FILE *llogfp);
+void Grow_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double sp_biom, double light_level);
+void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double sp_biom, double light_level);

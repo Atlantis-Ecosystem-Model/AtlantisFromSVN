@@ -107,6 +107,12 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Rugosity", &Rugosity_i, 0, 0, 0, NULL, NULL);
 		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "AragoniteSaturation", &AragoniteSat_i, 0, 0, 0, NULL, NULL);
 	}
+    
+    if(bm->soil_model_active == TRUE) {
+		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "SoilP", &SoilP_i, 0, 1, 0, NULL, NULL);
+        Add_Phyio_Chem_Tracer(bm, llogfp, i++, "tot_soilOM_i", &tot_soilOM_i, 0, 1, 0, NULL, NULL);
+        Add_Phyio_Chem_Tracer(bm, llogfp, i++, "tot_soilnut_i", &tot_soilnut_i, 0, 1, 0, NULL, NULL);
+    }
 
 	return;
 }

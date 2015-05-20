@@ -251,6 +251,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[flagbearlive_id], "%s", "flagbearlive");
 	sprintf(paramStrings[flagmother_id], "%s", "flagmother");
 	sprintf(paramStrings[feed_while_spawn_id], "%s", "feed_while_spawn");
+	sprintf(paramStrings[flagstocking_id], "%s", "flagstocking");
 	
 	sprintf(paramStrings[flagq10eff_id], "%s", "flagq10eff");
 	sprintf(paramStrings[q10_id], "%s", "q10_");
@@ -273,9 +274,16 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KN_pH_id], "%s", "KN_pH_");
 	sprintf(paramStrings[pH_constA_id], "%s", "pH_constA_");
 	sprintf(paramStrings[pH_constB_id], "%s", "pH_constB_");
+	sprintf(paramStrings[min_pH_id], "%s", "min_pH_");
+	sprintf(paramStrings[max_pH_id], "%s", "max_pH_");
 	sprintf(paramStrings[pHsensitive_model_id], "%s", "pHsensitive_model_");
 	sprintf(paramStrings[flagchannel_id], "%s", "flagchannel");
-
+    sprintf(paramStrings[flagacidsensitive_id], "%s", "flagacidsensitive_");
+	sprintf(paramStrings[pHmortstart_id], "%s", "pHmortstart_");
+	sprintf(paramStrings[pHmortA_id], "%s", "pHmortA_");
+	sprintf(paramStrings[pHmortB_id], "%s", "pHmortB_");
+	sprintf(paramStrings[pHmortmid_id], "%s", "pHmortmid_");
+    
 	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
 	sprintf(paramStrings[num_migrate_id], "%s", "Migrate");
 	sprintf(paramStrings[flagactive_id], "%s", "day");
@@ -311,6 +319,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[prop_spawn_lost_id], "%s", "prop_spawn_lost_");
 	sprintf(paramStrings[jack_a_id], "%s", "jack_a_");
 	sprintf(paramStrings[jack_b_id], "%s", "jack_b_");
+	sprintf(paramStrings[intersp_depend_recruit_id], "%s", "intersp_depend_recruit_");
+	sprintf(paramStrings[intersp_depend_sp_id], "%s", "intersp_depend_sp_");
+	sprintf(paramStrings[intersp_depend_scale_id], "%s", "intersp_depend_scale_");    
 	sprintf(paramStrings[aquacult_fry_id], "%s", "_aquacult_fry");
 
 	sprintf(paramStrings[li_a_id], "%s", "li_a_");
@@ -400,10 +411,23 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[bleach_tempshift_id], "%s", "_bleach_tempshift");
 	sprintf(paramStrings[bleach_growshift_id], "%s", "_bleach_growshift");
 	sprintf(paramStrings[bleach_temp_id], "%s", "_bleach_temp");
+	sprintf(paramStrings[min_bleach_temp_id], "%s", "_min_bleach_temp");
 	sprintf(paramStrings[prop_zooxanth_id], "%s", "_prop_zooxanth");
 	sprintf(paramStrings[DHW_thresh_id], "%s", "_DHW_thresh");
     sprintf(paramStrings[threshdepth_id], "%s", "_threshdepth_id");
     sprintf(paramStrings[depmum_scalar_id], "%s", "_depmum_scalar_id");
+    sprintf(paramStrings[acidsoil_growth_lim_id], "%s", "_acidsoil_growth_lim");
+    sprintf(paramStrings[acidif_growth_lim_id], "%s", "_acidif_growth_lim");
+    sprintf(paramStrings[pH_threshold_id], "%s", "_pH_threshold");
+
+    sprintf(paramStrings[kirr_base_id], "%s", "_kirr_base");
+    sprintf(paramStrings[clearing_damage_rate_id], "%s", "_clearing_damage_rate");
+    sprintf(paramStrings[competitor_crowding_K_id], "%s", "_competitor_crowding_K");
+    sprintf(paramStrings[faciltator_crowding_K_id], "%s", "_faciltator_crowding_K");
+    sprintf(paramStrings[RD_b_id], "%s", "_RD_b");
+    sprintf(paramStrings[RD_a_id], "%s", "_RD_a");
+    sprintf(paramStrings[flag_enable_irrad_id], "%s", "_flag_enable_irrad");
+    sprintf(paramStrings[flag_explicit_feed_id], "%s", "_flag_explicit_feed");
 
 	sprintf(paramStrings[rugFeedScalar_id], "%s", "_rugFeedScalar");
 	sprintf(paramStrings[HostRemin_id], "%s", "_HostRemin");
@@ -432,6 +456,73 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(cohortParamStrings[rugosity_inc_id], "%s", "_rugosity_inc");
 	sprintf(cohortParamStrings[rugosity_dec_id], "%s", "_rugosity_dec");
 	sprintf(cohortParamStrings[colony_diam_id], "%s", "_colony_diam");
+    
+    /* Mangrove and marsh variables */
+	sprintf(paramStrings[size_coefft_id], "%s", "_mangrove_size_coefft");
+	sprintf(paramStrings[size_exp_id], "%s", "_mangrove_size_exp");
+	sprintf(paramStrings[mass_per_area_wood_id], "%s", "_mass_per_area_wood");
+	sprintf(paramStrings[area_per_mass_id], "%s", "_area_per_mass");
+	sprintf(paramStrings[rel_density_id], "%s", "_rel_density");
+	sprintf(paramStrings[seed_pred_prop_id], "%s", "_seed_pred_prop");
+	sprintf(paramStrings[salt_const_id], "%s", "_salt_const");
+	sprintf(paramStrings[k_salt_id], "%s", "_k_salt");
+	sprintf(paramStrings[mangrove_max_prod_id], "%s", "_mangrove_max_prod");
+	sprintf(paramStrings[Pmin_id], "%s", "_mangrove_Pmin");
+	sprintf(paramStrings[k_P_id], "%s", "_mangrove_k_P");
+	sprintf(paramStrings[Pmax_id], "%s", "_mangrove_Pmax");
+	sprintf(paramStrings[nut_const_id], "%s", "_nut_const");
+	sprintf(paramStrings[nut_coefftA_id], "%s", "_nut_coefftA");
+	sprintf(paramStrings[nut_coefftB_id], "%s", "_nut_coefftB");
+	sprintf(paramStrings[min_mangrove_temp_id], "%s", "_min_mangrove_temp");
+	sprintf(paramStrings[k_attenuation_canopy_id], "%s", "_k_attenuation_canopy");
+	sprintf(paramStrings[shade_tol_id], "%s", "_shade_tol");
+	sprintf(paramStrings[k_lightA_id], "%s", "_k_lightA");
+	sprintf(paramStrings[k_lightB_id], "%s", "_k_lightB");
+	sprintf(paramStrings[fecund_coefft_id], "%s", "_fecund_coefft");
+	sprintf(paramStrings[seed_spread_id], "%s", "_seed_spread");
+	sprintf(paramStrings[lim_light_coefft_id], "%s", "_lim_light_coefft");
+	sprintf(paramStrings[litter_prod_const_id], "%s", "_litter_prod_const");
+	sprintf(paramStrings[litter_prod_coefft_id], "%s", "_litter_prod_coefft");
+	sprintf(paramStrings[leaf_2_tot_litter_id], "%s", "_leaf_2_tot_litter");
+	sprintf(paramStrings[litter_export_rate_id], "%s", "_litter_export_rate");
+	sprintf(paramStrings[wood_turnover_rate_id], "%s", "_wood_turnover_rate");
+	sprintf(paramStrings[sed_deposit_rate_id], "%s", "_sed_deposit_rate");
+	sprintf(paramStrings[ash_id], "%s", "_ash");
+	sprintf(paramStrings[root_atten_rate_id], "%s", "_root_atten_rate");
+	sprintf(paramStrings[root_surface_id], "%s", "_root_surface");
+	sprintf(paramStrings[fine_root_rate_id], "%s", "_fine_root_rate");
+	sprintf(paramStrings[wood_decay_rate_id], "%s", "_wood_decay_rate");
+	sprintf(paramStrings[lignin_content_id], "%s", "_lignin_content");
+	sprintf(paramStrings[resp_loss_id], "%s", "_resp_loss");
+	sprintf(paramStrings[twig_decay_rate_id], "%s", "_twig_decay_rate");
+	sprintf(paramStrings[soil_horizon_id], "%s", "_soil_horizon");
+	sprintf(paramStrings[lab_det_decay_surf_id], "%s", "_lab_det_decay_surf");
+	sprintf(paramStrings[lab_det_decay_deep_id], "%s", "_lab_det_decay_deep");
+	sprintf(paramStrings[fine_ref_id], "%s", "_fine_ref");
+	sprintf(paramStrings[large_ref_id], "%s", "_large_ref");
+	sprintf(paramStrings[ref_det_decay_id], "%s", "_ref_det_decay");
+	sprintf(paramStrings[k_DL_2_DR_id], "%s", "_k_DL_2_DR");
+	sprintf(paramStrings[leaf_ref_id], "%s", "_leaf_ref");
+	sprintf(paramStrings[ref_litter_id], "%s", "_ref_litter");
+	sprintf(paramStrings[input_ref_id], "%s", "_input_ref");
+	sprintf(paramStrings[nut_input_id], "%s", "_nut_input");
+	sprintf(paramStrings[ref_resid_litter_id], "%s", "_ref_resid_litter");
+	sprintf(paramStrings[remin_rate_id], "%s", "_remin_rate");
+	sprintf(paramStrings[P_deposit_id], "%s", "_P_deposit");
+	sprintf(paramStrings[litter_P_id], "%s", "_litter_P");
+	sprintf(paramStrings[loss_rate_id], "%s", "_loss_rate");
+	sprintf(paramStrings[resid_time_id], "%s", "_resid_time");
+	sprintf(paramStrings[P_N_remin_id], "%s", "_P_N_remin");
+	sprintf(paramStrings[min_light_id], "%s", "_min_light");
+	sprintf(paramStrings[root_nut_id], "%s", "_root_nut");
+    
+    sprintf(paramStrings[crit_depth_id], "%s", "_crit_depth");
+    sprintf(paramStrings[erosion_rateA_id], "%s", "_erosion_rateA");
+    sprintf(paramStrings[erosion_rateB_id], "%s", "_erosion_rateB");
+    sprintf(paramStrings[erosion_rate_base_id], "%s", "_erosion_rate_base");
+    sprintf(paramStrings[flux_alpha_id], "%s", "_flux_alpha");
+    sprintf(paramStrings[flux_beta_id], "%s", "_flux_beta");
+    sprintf(paramStrings[marsh_growth_const_id], "%s", "_marsh_growth_const");
 
 	/* Primary producer P variables */
 	sprintf(paramStrings[P_max_uptake_id], "%s", "P_uptake_");
@@ -480,7 +571,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[homerangerad_id], "%s", "_homerangerad");
 	sprintf(paramStrings[rangeoverlap_id], "%s", "_overlap");
 	sprintf(paramStrings[Speed_id], "%s", "Speed_");
-
+    
 	/* The fisheries params */
 	sprintf(paramStrings[flagfish_id], "%s", "flagfish");
 	sprintf(paramStrings[access_thru_wc_id], "%s", "flag_access_thru_wc_");

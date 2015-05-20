@@ -662,6 +662,42 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 					Print_Species_Param_Error(bm, fileName, paramID, guild);
 		}
 		break;
+    case SP_CORALBEN:
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            if ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == BENTHOS))
+                if (guildCheck[guild] == FALSE)
+                    Print_Species_Param_Error(bm, fileName, paramID, guild);
+        }
+        break;
+    case SP_BENTHOS:
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            if (FunctGroupArray[guild].groupType == BENTHOS)
+                if (guildCheck[guild] == FALSE)
+                    Print_Species_Param_Error(bm, fileName, paramID, guild);
+        }
+        break;
+    case SP_MANGROVE:
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            if (FunctGroupArray[guild].groupType == MANGROVES)
+                if (guildCheck[guild] == FALSE)
+                    Print_Species_Param_Error(bm, fileName, paramID, guild);
+            }
+        break;
+    case SP_MARSH:
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            if (FunctGroupArray[guild].groupType == MARSHES)
+                if (guildCheck[guild] == FALSE)
+                    Print_Species_Param_Error(bm, fileName, paramID, guild);
+        }
+        break;
+    case SP_WETLAND:
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            if ((FunctGroupArray[guild].groupType == MARSHES) || (FunctGroupArray[guild].groupType == MANGROVES)) {
+                if (guildCheck[guild] == FALSE)
+                    Print_Species_Param_Error(bm, fileName, paramID, guild);
+            }
+        }
+        break;
 	case SP_CULTURED:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isCultured == TRUE)
@@ -703,7 +739,7 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 
 	case SP_MORT:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isDetritus == FALSE) {
+			if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].isDetritus == FALSE)) {
 				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
 						if (guildCheck[guild][cohort] == FALSE)
@@ -720,8 +756,7 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 		break;
 	case SP_MORT_NOT_PP:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isDetritus == FALSE && FunctGroupArray[guild].isPrimaryProducer
-					== FALSE && FunctGroupArray[guild].isBacteria == FALSE) {
+			if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].isDetritus == FALSE) && (FunctGroupArray[guild].isPrimaryProducer == FALSE) && (FunctGroupArray[guild].isBacteria == FALSE)) {
 				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
 						if (guildCheck[guild][cohort] == FALSE)
@@ -738,7 +773,7 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 		break;
 	case SP_CORAL:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].groupType == CORAL) {
+			if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].groupType == CORAL)) {
 				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
 						if (guildCheck[guild][cohort] == FALSE)
@@ -753,6 +788,40 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 			}
 		}
 		break;
+    case SP_CORALBEN:
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == BENTHOS))) {
+                if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
+                    for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+                        if (guildCheck[guild][cohort] == FALSE)
+                                Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
+                    }
+                } else {
+                    cohort = juv_id;
+                    if (guildCheck[guild][cohort] == FALSE)
+                        Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
+                        
+                }
+            }
+        }
+        break;
+    case SP_BENTHOS:
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].groupType == BENTHOS)) {
+                if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
+                    for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+                        if (guildCheck[guild][cohort] == FALSE)
+                                Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
+                    }
+                } else {
+                    cohort = juv_id;
+                    if (guildCheck[guild][cohort] == FALSE)
+                        Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
+                        
+                }
+            }
+        }
+        break;
 	default:
 		quit("Check_Species_Cohort_Param - paramType %d not found\n", cohortSpeciesParamStructArray[index].paramType);
 		/* Do nothing */
@@ -906,6 +975,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case flagtempsensitive_id:
 				case flagmother_id:
 				case flagrecruit_id:
+                case flagstocking_id:
 				case flagrecpeak_id:
 				case flaglocalrecruit_id:
 				case flagq10eff_id:
@@ -943,6 +1013,9 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case htb_id:
 				case pR_id:
 				case prop_spawn_lost_id:
+                case intersp_depend_recruit_id:
+                case intersp_depend_sp_id:
+                case intersp_depend_scale_id:
 				case li_a_id:
 				case li_b_id:
 				case min_li_mat_id:
@@ -999,13 +1072,20 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	            case flagfecundsensitive_id:
 	            case flagpHsensitive_id:
 	            case flagSaltSensitive_id:
+                case flagacidsensitive_id:
 	            case flagnutvaleffect_id:
 	            case flagpredavaileffect_id:
 	            case pHsensitive_model_id:
 	            case pH_constA_id:
 	            case pH_constB_id:
+                case min_pH_id:
+                case max_pH_id:
 	            case KN_pH_id:
 	            case optimal_pH_id:
+                case pHmortstart_id:
+                case pHmortA_id:
+                case pHmortB_id:
+                case pHmortmid_id:
 	            case pH_correction_id:
 	            case flagcontract_tol_id:
 	            case contract_tol_id:
@@ -1078,6 +1158,13 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case rangeoverlap_id:
 				case sp_remin_contrib_id:
 				case min_O2_id:
+                case crit_depth_id:
+                case erosion_rateA_id:
+                case erosion_rateB_id:
+                case erosion_rate_base_id:
+                case flux_alpha_id:
+                case flux_beta_id:
+                case marsh_growth_const_id:
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
 					speciesStr = strPtr;
@@ -1118,6 +1205,18 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case bleach_tempshift_id:
 				case bleach_growshift_id:
 				case bleach_temp_id:
+                case min_bleach_temp_id:
+                case pH_threshold_id:
+                case acidif_growth_lim_id:
+                case acidsoil_growth_lim_id:
+                case kirr_base_id:
+                case clearing_damage_rate_id:
+                case competitor_crowding_K_id:
+                case faciltator_crowding_K_id:
+                case RD_b_id:
+                case RD_a_id:
+                case flag_enable_irrad_id:
+                case flag_explicit_feed_id:
 				case prop_zooxanth_id:
 				case DHW_thresh_id:
                 case threshdepth_id:
@@ -1148,6 +1247,64 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
                 case aquacult_feed_id:
                 case aquacult_fry_id:
 				case aquacult_age_harvest_id:
+				case size_coefft_id:
+				case size_exp_id:
+				case mass_per_area_wood_id:
+				case area_per_mass_id:
+				case rel_density_id:
+				case seed_pred_prop_id:
+				case salt_const_id:
+				case k_salt_id:
+				case mangrove_max_prod_id:
+				case Pmin_id:
+				case k_P_id:
+				case Pmax_id:
+				case nut_const_id:
+				case nut_coefftA_id:
+				case nut_coefftB_id:
+				case min_mangrove_temp_id:
+				case k_attenuation_canopy_id:
+				case shade_tol_id:
+				case k_lightA_id:
+				case k_lightB_id:
+				case fecund_coefft_id:
+				case seed_spread_id:
+				case lim_light_coefft_id:
+				case litter_prod_const_id:
+				case litter_prod_coefft_id:
+				case leaf_2_tot_litter_id:
+				case litter_export_rate_id:
+				case wood_turnover_rate_id:
+				case sed_deposit_rate_id:
+				case ash_id:
+				case root_atten_rate_id:
+				case root_surface_id:
+				case fine_root_rate_id:
+				case wood_decay_rate_id:
+				case lignin_content_id:
+				case resp_loss_id:
+				case twig_decay_rate_id:
+				case soil_horizon_id:
+				case lab_det_decay_surf_id:
+				case lab_det_decay_deep_id:
+				case fine_ref_id:
+				case large_ref_id:
+				case ref_det_decay_id:
+				case k_DL_2_DR_id:
+				case leaf_ref_id:
+				case ref_litter_id:
+				case input_ref_id:
+				case nut_input_id:
+				case ref_resid_litter_id:
+				case remin_rate_id:
+				case P_deposit_id:
+				case litter_P_id:
+				case loss_rate_id:
+				case resid_time_id:
+				case P_N_remin_id:
+				case min_light_id:
+				case root_nut_id:
+                        
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
 					speciesStr = strPtr;

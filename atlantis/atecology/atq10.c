@@ -263,6 +263,8 @@ double Get_pHcorr(MSEBoxModel *bm, int sp, double current_ph) {
 	double KN_pH = 0;
 	double pH_const_A = 0;
 	double pH_const_B = 0;
+    double min_pH = 0;
+    double max_pH = 0;
 
 	int pH_sensitivity_model = (int) (FunctGroupArray[sp].speciesParams[pHsensitive_model_id]);
 	switch(pH_sensitivity_model){
@@ -295,6 +297,31 @@ double Get_pHcorr(MSEBoxModel *bm, int sp, double current_ph) {
 		pH_const_B = FunctGroupArray[sp].speciesParams[pH_constB_id];
 		ans = pH_const_A + current_ph * pH_const_B;
 		break;
+    case piecewise_pH_id:
+        // Equation based on piece-wise linear functional shape
+        /* So shape produced is:
+               ______
+              /
+             /
+        ____/
+             
+        Where pH_const_A if less then left hand inflection at min_pH,
+        and pH_const_B if greater than right hand inflection at max_pH
+             
+        */
+        pH_const_A = FunctGroupArray[sp].speciesParams[pH_constA_id];
+        pH_const_B = FunctGroupArray[sp].speciesParams[pH_constB_id];
+        min_pH = FunctGroupArray[sp].speciesParams[min_pH_id];
+        max_pH = FunctGroupArray[sp].speciesParams[max_pH_id];
+            
+        if(current_ph <= min_pH){
+            ans = pH_const_A;
+        } else if (current_ph >= max_pH){
+            ans = pH_const_B;
+        } else {
+            ans = pH_const_A + current_ph * (pH_const_B - pH_const_A) / (max_pH - min_pH);
+        }
+        break;
 	default:
 		quit("No such pH model type (%d vs monod: %d, nonlinear: %d or linear: %d)\n", pH_sensitivity_model, monod_pH_id, nonlin_pH_id, lin_pH_id);
 		break;

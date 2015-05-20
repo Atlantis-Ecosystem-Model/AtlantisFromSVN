@@ -316,7 +316,9 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 					case MAMMAL:
 					case SHARK:
 					case FISH:
-						/* ignore the vertebrates */
+                    case MANGROVES:
+                    case MARSHES:
+						/* ignore the vertebrates and forests */
 						break;
 					case SED_BACT:
 					case SM_INF:
@@ -369,7 +371,8 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 						break;
 					case SED_EP_FF:
 					case CORAL:
-					case MOB_EP_OTHER:
+                    case BENTHOS:
+                    case MOB_EP_OTHER:
 					case SED_EP_OTHER:
 						/* Epibenthic biomass data */
 						sum = 0;

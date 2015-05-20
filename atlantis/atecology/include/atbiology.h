@@ -101,7 +101,7 @@ double   wcLayerThick, smLayerThick, iceLayerThick;  /* depth of wc and sm layer
 
 double Susp_Sed, tot_model_area,
 	DRdepth, O2depth, newO2depth, Enviro_turb, current_layer_sed, eddy_strength,
-	BioirrigEnh, BioturbEnh, Turbatn_contribs, Irrig_contribs, cell_depth,
+	BioirrigEnh, BioturbEnh, Turbatn_contribs, Irrig_contribs, cell_depth, AIRtemp,
 	H2Otemp,current_SALT, current_PH,  Bact_stim,	current_depth, area_reef, area_flat, LocalRugosity,
 	area_canyon, area_box, area_soft, current_SALT, current_PH, current_ARAG;
 

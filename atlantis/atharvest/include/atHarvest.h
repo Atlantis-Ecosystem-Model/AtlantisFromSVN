@@ -57,7 +57,7 @@ extern double ***p_fishi, ***Effort_vdistrib, ****p_fish_origi, ***MPAchange, **
 
 extern double ****RegCatch; // From economics library
 
-extern double H2Otemp, tot_model_area;
+extern double H2Otemp, AIRtemp, tot_model_area;
 extern double wcLayerThick, smLayerThick;
 
 /*************************************************************************************

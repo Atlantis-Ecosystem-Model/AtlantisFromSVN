@@ -511,6 +511,7 @@ typedef enum {
 #define monod_pH_id 1
 #define nonlin_pH_id 2
 #define lin_pH_id 3
+#define piecewise_pH_id 4
 
 #define no_arag 0
 #define ts_arag 1
@@ -623,6 +624,9 @@ typedef enum {
 #define at_parent_location 1
 #define external_reprod 2
 #define larval_dispersal 3
+
+#define intersp_linear 1
+#define intersp_inverse 2
 
 /* Movement type ids */
 #define perscribed_move 0
@@ -1071,8 +1075,9 @@ typedef enum {
 #define old_act_id 8
 #define new_act_id 9
 #define prime_market_id 10
+#define portradius_id 11
 
-#define K_num_port_prm 11
+#define K_num_port_prm 12
 
 /* Portcontrib id numbers */
 #define pvalue_id 0
@@ -1461,6 +1466,7 @@ typedef enum {
 	flagplankfish_id,
 	fisheater_id,
 	flagrecruit_id,
+    flagstocking_id,
 	FDMort_id,
 	FDG_id,
 	FDL_id,
@@ -1511,6 +1517,7 @@ typedef enum {
 	flagtempsensitive_id,
 	flagfecundsensitive_id,
 	flagpHsensitive_id,
+    flagacidsensitive_id,
 	flagSaltSensitive_id,
 	flagnutvaleffect_id,
 	flagpredavaileffect_id,
@@ -1528,6 +1535,8 @@ typedef enum {
 	min_spawn_salt_id,
 	max_spawn_salt_id,
 	min_O2_id,
+    min_pH_id,
+    max_pH_id,
 	need_update_id,
 	E4_id,
 	PBscale_id,
@@ -1618,6 +1627,9 @@ typedef enum {
 	prop_spawn_lost_id,
 	jack_b_id,
 	jack_a_id,
+    intersp_depend_recruit_id,
+    intersp_depend_sp_id,
+    intersp_depend_scale_id,
 	/* Assessment params */
 	samplesize_id,
 	allometic_li_a_id, /* lwprm[0] */
@@ -1641,6 +1653,10 @@ typedef enum {
 	pH_constB_id,
 	KN_pH_id,
 	optimal_pH_id,
+    pHmortstart_id,
+    pHmortA_id,
+    pHmortB_id,
+    pHmortmid_id,
 	//min_spawn_pH_id,
 	//max_spawn_pH_id,
 	pH_correction_id,
@@ -1695,6 +1711,7 @@ typedef enum {
 	bleach_tempshift_id,
 	bleach_growshift_id,
 	bleach_temp_id,
+    min_bleach_temp_id,
 	prop_zooxanth_id,
 	DHW_thresh_id,
     threshdepth_id,
@@ -1724,13 +1741,96 @@ typedef enum {
 	CrecruitC_id,
 	rec_HabDepend_id,
 	RugCover_scalar_id,
-	aquacult_feed_id,		// Aquaculture related
+    coralID_id,
+    /* Aquaculture related */
+	aquacult_feed_id,
 	aquacult_fry_id,
 	aquacult_age_harvest_id,
 	/* Ice related parameters */
 	Beta_D_id,
 	PBmax_D_id,
 	ICE_KDEP_id,
+	/* Mangrove related parameters */
+    marshID_id,
+    mangroveID_id,
+    benthosID_id,
+    size_coefft_id,
+    size_exp_id,
+    mass_per_area_wood_id,
+    area_per_mass_id,
+    rel_density_id,
+    seed_pred_prop_id,
+    salt_const_id,
+    k_salt_id,
+    mangrove_max_prod_id,
+    Pmin_id,
+    k_P_id,
+    Pmax_id,
+    nut_const_id,
+    nut_coefftA_id,
+    nut_coefftB_id,
+    min_mangrove_temp_id,
+    k_attenuation_canopy_id,
+    shade_tol_id,
+    k_lightA_id,
+    k_lightB_id,
+    fecund_coefft_id,
+    seed_spread_id,
+    lim_light_coefft_id,
+    litter_prod_const_id,
+    litter_prod_coefft_id,
+    leaf_2_tot_litter_id,
+    litter_export_rate_id,
+    wood_turnover_rate_id,
+    sed_deposit_rate_id,
+    ash_id,
+    root_atten_rate_id,
+    root_surface_id,
+    fine_root_rate_id,
+    wood_decay_rate_id,
+    lignin_content_id,
+    resp_loss_id,
+    twig_decay_rate_id,
+    soil_horizon_id,
+    lab_det_decay_surf_id,
+    lab_det_decay_deep_id,
+    fine_ref_id,
+    large_ref_id,
+    ref_det_decay_id,
+    k_DL_2_DR_id,
+    leaf_ref_id,
+    ref_litter_id,
+    input_ref_id,
+    nut_input_id,
+    ref_resid_litter_id,
+    remin_rate_id,
+    P_deposit_id,
+    litter_P_id,
+    loss_rate_id,
+    resid_time_id,
+    P_N_remin_id,
+    min_light_id,
+    root_nut_id,
+    /* Marsh related parameter */
+    crit_depth_id,
+    erosion_rateA_id,
+    erosion_rateB_id,
+    erosion_rate_base_id,
+    flux_alpha_id,
+    flux_beta_id,
+    marsh_growth_const_id,
+    /* Invitro style benthos related parameters */
+    acidsoil_growth_lim_id,
+    acidif_growth_lim_id,
+    pH_threshold_id,
+    kirr_base_id,
+    clearing_damage_rate_id,
+    competitor_crowding_K_id,
+    faciltator_crowding_K_id,
+    RD_b_id,
+    RD_a_id,
+    flag_enable_irrad_id,
+    flag_explicit_feed_id,
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -3068,6 +3168,17 @@ typedef struct {
 									TODO: this may need to be a vector across terrestrial habitat types in the future */
 	/*@}*/
 
+    
+    /**@name
+     * Arrays for terrestrial components liek soil
+     */
+    /*@{*/
+    double *soil_layer_dz;
+    double *soil_rootmass;
+    double soil_tot_nut;
+    double soil_tot_OM;
+	/*@}*/
+    
 	/*@}*/
 	/**@name
 	 * Ice related
@@ -3545,6 +3656,8 @@ typedef struct {
 	double wc_kz; /* Water column mixing cfft PILOT MODEL */
 	double resusp; /* Resuspension rate PILOT MODEL */
 	double wc_dz_tol; /* Fractional dz change allowed in water column */
+    double sed_density; /* Sediment density */
+    double rate_sealevel_rise; /* Rate of sea level rise */
 
 	/* Vertical mixing rate due to upwelling */
 	double mix_injection; /* Upwelling injection (mixing) rate; */
@@ -3683,7 +3796,6 @@ typedef struct {
 	int terrestrial_on; /**< If terrestrial components allowed */
 
 	int num_active_habitats;	/* If we have ice and/or land then this will be increased past the normal EPIFAUNA value */
-
 
 	/**@name
 	 * Tracer info and data storage
@@ -3915,9 +4027,12 @@ typedef struct {
 	int do_TACassessing; /**< Flag indicating whether doing single species management adjustments (1) or just ecological sampling (0) */
 	int do_availflag; /**< Flag indicating whether want to use Activeflag code */
 	int flagrandom; /**< Flag indicating whether or not have small non-zero random fluctuation in
-	 dates of recruitment and migration */
+	 dates of recruitmen, migration and land suitability for land use */
 	int track_rugosity_arag; /**< Flag indicating wheher need rugosity or aragonite saturation related information */
 	int track_pH; /**< A flag to indicate that need a pH variable even if not reading it in from data file */
+
+    int K_num_soil_layers;  /**< Number of soil layers */
+    int soil_model_active;  /* Flag indicating whether soil model associated with mangroves active */
 
 	int K_num_bed_types; /**< Total number of seabed types in the model */
 	int K_num_cover_types; /**< Total number of benthic habitat (cover) types in the model */
@@ -3925,10 +4040,17 @@ typedef struct {
 	int K_num_migout; /**< Total number of migrant groups in the model */
 	int K_num_tot_sp; /**< Total number of groups in the model with no juvenile invertebrates */
 	int K_num_vert_sp; /**< Total number of vertebrate groups in the model */
-	int K_num_stocks_per_sp; /**< Maximum number of stocks per vertebrate group in the model */
-
+	int K_num_coral_sp; /**< Total number of coral groups in the model */
+	int K_num_mangrove_sp; /**< Total number of coral groups in the model */
+	int K_num_marsh_sp; /**< Total number of coral groups in the model */
+    int K_num_benthos_sp; /**< Total number of benthos groups in the model */
+    int K_max_num_benthosages; /**< Total number of age groups in the stage with most age division for InVitro style benthos in the model */
+	
+    int K_num_stocks_per_sp; /**< Maximum number of stocks per vertebrate group in the model */
 	int K_num_sexes;  /**< Number of sexes covered - TODO: Need to generalise
 							code because at present effectively assumes 1 sex */
+    
+    
 
 	// invertebrates like cephalopods and prawns */
 	int K_num_physiochem; /**<Total number of physiochemical properties */
@@ -3947,9 +4069,6 @@ typedef struct {
 	int DIN_id; /* ID of entry in totbiom and totfishpop arrays for DIN */
 
 	int flag_age_output;  /* If want age structured output */
-	int containsMammals;	/* TRUE if the model contains at least one mammal */
-	int containsBirds;		/* TRUE if the model contains at least one bird */
-	int containsTurf;		/* TRUE if the model contains at least one turf group */
 	int containsMCPYr;      /* TRUE if the model contains at least one group with multiple cohorts per year */
 	int flagWCVert;			/* TRUE if the model only contains AGE_STRUCTURED groups in habitat WC */
 
@@ -3960,7 +4079,13 @@ typedef struct {
 	 * Ecosystem model parameters and flags
 	 */
 	/*@{*/
+	int containsMammals;	/* TRUE if the model contains at least one mammal */
+	int containsBirds;		/* TRUE if the model contains at least one bird */
+	int containsTurf;		/* TRUE if the model contains at least one turf group */
 	int containsCoral; /**< Flag indicating whether coral groups in play or not */
+    int containsMangroves; /**< Flag indicating whether mangrove groups in play or not */
+    int containsMarshes; /**< Flag indicating whether marsh groups in play or not */
+    int containsBenthos;  /**< Flag indicating InVitro style benthos groups in play or not */
 
 	int O2case; /**< Flag indicating oxygen limitation case */
 	int flagtrackpops; /**< Flag indicating whether to store information on overall

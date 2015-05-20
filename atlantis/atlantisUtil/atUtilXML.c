@@ -89,6 +89,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "Recruitment_Function", flagrecruit_id, "^flagrecruit", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_RECPEAK", flagrecpeak_id, "^flagrecpeak", integer_check, 1.0, SP_VERTS },
 		{ "FLAG_LOCALRECRUIT", flaglocalrecruit_id, "^flaglocalrecruit", integer_check, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_Stocking", flagstocking_id, "^flagstocking", binary_check, 1.0, SP_AGE_STRUCTURED },
 		{ "Recruitment_Function_PERIOD", Recruit_Period_id, "^Recruit_Period", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "Recruitment_Function_TIME", Recruit_Time_id, "_Recruit_Time$", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_SPAWN_PERIOD", spawn_period_id, "_spawn_period$", integer_check, 1.0, SP_AGE_STRUCTURED },
@@ -124,6 +125,9 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_JACKA", jack_a_id, "^jack_a_", no_checking, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_JACKB", jack_b_id, "^jack_b_", no_checking, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_SPAWN_RECHABDEP", rec_HabDepend_id, "rec_HabDepend$", no_checking, 1.0, SP_AGE_STRUCTURED },
+        { "FLAG_INTERSP", intersp_depend_recruit_id, "^intersp_depend_recruit_", integer_check, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_INTERSPID", intersp_depend_sp_id, "^intersp_depend_sp_", integer_check, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_INTERSPK", intersp_depend_scale_id, "^intersp_depend_scale_", no_checking, 1.0, SP_AGE_STRUCTURED },
         
         { "FLAG_AQUACULTFRY", aquacult_fry_id, "_aquacult_fry$", no_checking, 1.0, SP_CULTURED },
 		{ "FLAG_KA", KA_id, "^KA_", no_checking, 1.0, SP_VERTS },
@@ -207,16 +211,21 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_PH_SENSITIVEMODEL", pHsensitive_model_id, "^pHsensitive_model_", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_CONSTA", pH_constA_id, "^pH_constA_", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_CONSTB", pH_constB_id, "^pH_constB_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_MIN", min_pH_id, "^min_pH_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_MAX", max_pH_id, "^max_pH_", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_KN", KN_pH_id, "KN_pH_", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_OPTIMAL", optimal_pH_id, "^optimal_pH_", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_CORRECTION", pH_correction_id, "^pH_correction_", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_CONTRACT_TOL", contract_tol_id, "^contract_tol_", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_FLAGCONTRACT_TOL", flagcontract_tol_id, "^flagcontract_tol_", no_checking, 1.0, SP_NOT_DET },
-		
 		{ "FLAG_PH_TROPHSENSITIVE", flagpredavaileffect_id, "^flagpredavaileffect", binary_check, 1.0, SP_NOT_DET },
-
 		{ "FLAG_PH_NUTVAL", flagnutvaleffect_id, "^flagnutvaleffect", binary_check, 1.0, SP_NOT_DET },
-
+        { "FLAG_PH_MORTSTART", pHmortstart_id, "^pHmortstart_", no_checking, 1.0, SP_NOT_DET },
+        { "FLAG_PH_MORTA", pHmortA_id, "^pHmortA_", no_checking, 1.0, SP_NOT_DET },
+        { "FLAG_PH_MORTB", pHmortB_id, "^pHmortB_", no_checking, 1.0, SP_NOT_DET },
+        { "FLAG_PH_MORTMID", pHmortmid_id, "^pHmortmid_", no_checking, 1.0, SP_NOT_DET },
+        { "FLAG_ACID_SENSITIVE", flagacidsensitive_id, "^flagacidsensitive", binary_check, 1.0, SP_NOT_DET },
+        
 		/* Primary producer values */
 		{ "FLAG_KTUR", KTUR_id, "^KTUR_", no_checking, 1.0, SP_BIOTURB },
 		{ "FLAG_KIRR", KIRR_id, "^KIRR_", no_checking, 1.0, SP_INF },
@@ -296,22 +305,36 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "K_TRANS", k_trans_id, "k_trans", no_checking, 1.0, SP_SED_EP_FF },
 
 		/** sp_remin_contrib value */
-		{"REMIN_CONTRIB", sp_remin_contrib_id, "_remin_contrib$", binary_check, 1.0, SP_INF},
+		{ "REMIN_CONTRIB", sp_remin_contrib_id, "_remin_contrib$", binary_check, 1.0, SP_INF},
 
-		/** Coral related bleaching parameters */
+		/** Coral and benthos related bleaching parameters */
 		{ "FLAG_BLEACH_A", bleach_periodA_id, "_bleach_periodA$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_BLEACH_B", bleach_periodB_id, "_bleach_periodB$", no_checking, 1.0, SP_CORAL },
-		{ "FLAG_BLEACH_MORT", mBleach_id, "_mBleach$", no_checking, 86400.0, SP_CORAL },
-		{ "FLAG_BLEACH_RATE", bleaching_rate_id, "_bleaching_rate$", no_checking, 86400.0, SP_CORAL },
+		{ "FLAG_BLEACH_MORT", mBleach_id, "_mBleach$", no_checking, 86400.0, SP_CORALBEN },
+		{ "FLAG_BLEACH_RATE", bleaching_rate_id, "_bleaching_rate$", no_checking, 86400.0, SP_CORALBEN },
 		{ "FLAG_BLEACH_RECOVER", bleach_recovery_rate_id, "_bleach_recovery_rate$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_BLEACH_TEMPSH", bleach_tempshift_id, "_bleach_tempshift$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_BLEACH_GROW", bleach_growshift_id, "_bleach_growshift$", no_checking, 1.0, SP_CORAL },
-		{ "FLAG_BLEACH_TEMP", bleach_temp_id, "_bleach_temp$", no_checking, 1.0, SP_CORAL },
+		{ "FLAG_BLEACH_TEMP", bleach_temp_id, "_bleach_temp$", no_checking, 1.0, SP_CORALBEN },
+        { "FLAG_MINBLEACH_TEMP", min_bleach_temp_id, "_min_bleach_temp$", no_checking, 1.0, SP_BENTHOS },
 		{ "FLAG_PROP_ZOOXANTH", prop_zooxanth_id, "_prop_zooxanth$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_DHW_THRESH", DHW_thresh_id, "_DHW_thresh$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_CDEPTH_THRESH", threshdepth_id, "_threshdepth$", no_checking, 1.0, SP_CORAL },
         { "FLAG_DEPMUM", depmum_scalar_id, "_depmum_scalar$", no_checking, 1.0, SP_CORAL },
         
+        { "FLAG_ACIDSOIL_LIM", acidsoil_growth_lim_id, "_acidsoil_growth_lim$", no_checking, 86400.0, SP_BENTHOS },
+		{ "FLAG_ACIDGROW_LIM", acidif_growth_lim_id, "_acidif_growth_lim$", no_checking, 86400.0, SP_BENTHOS },
+		{ "FLAG_PH_THRESH", pH_threshold_id, "_pH_threshold$", no_checking, 86400.0, SP_BENTHOS },
+
+		{ "FLAG_KIRRBASE", kirr_base_id, "_kirr_base$", no_checking, 1.0, SP_BENTHOS },
+		{ "FLAG_CLEARMORT", clearing_damage_rate_id, "_clearing_damage_rate$", no_checking, 1.0, SP_BENTHOS },
+		{ "FLAG_COMP_K", competitor_crowding_K_id, "_competitor_crowding_K$", no_checking, 1.0, SP_BENTHOS },
+		{ "FLAG_FACIL_K", faciltator_crowding_K_id, "_faciltator_crowding_K$", no_checking, 1.0, SP_BENTHOS },
+		{ "FLAG_RD_B", RD_b_id, "_RD_b$", no_checking, 1.0, SP_BENTHOS },
+		{ "FLAG_RD_A", RD_a_id, "_RD_a$", no_checking, 1.0, SP_BENTHOS },
+		{ "FLAG_ENABLE_IRRAD", flag_enable_irrad_id, "_flag_enable_irrad$", binary_check, 1.0, SP_BENTHOS },
+		{ "FLAG_ENABLE_FEED", flag_explicit_feed_id, "_flag_explicit_feed$", binary_check, 1.0, SP_BENTHOS },
+		
 		/** Coral related parameters */
 		{ "FLAG_HOST_REMIN", HostRemin_id, "_HostRemin$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_CALCIF_REF", calcifRefBaseline_id, "_calcifRefBaseline$", no_checking, 1.0, SP_CORAL },
@@ -338,6 +361,74 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_RUG_FACTOR", rug_factor_id, "_rug_factor$", no_checking, 1.0, SP_RUGOSITY },
 		{ "FLAG_COLH", colony_ha_id, "_colony_ha$", no_checking, 1.0, SP_CORAL },
         
+        /** Mangrove and wetlands related */
+		{ "FLAG_MANG_SIZECOEFFT", size_coefft_id, "_mangrove_size_coefft$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_SIZEEXP", size_exp_id, "_mangrove_size_exp$", no_checking, 1.0, SP_MANGROVE },
+
+        { "FLAG_MASS_WOOD", mass_per_area_wood_id, "_mass_per_area_wood$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_AREA_WOOD", area_per_mass_id, "_area_per_mass$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_RELDEN", rel_density_id, "_rel_density$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_SEED_PRED", seed_pred_prop_id, "_seed_pred_prop$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_SALT_CONST", salt_const_id, "_salt_const$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_KSALT", k_salt_id, "_k_salt$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_MAXPROD", mangrove_max_prod_id, "_mangrove_max_prod$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_PMIN", Pmin_id, "_mangrove_Pmin$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_KP", k_P_id, "_mangrove_k_P$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_PMAX", Pmax_id, "_mangrove_Pmax$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_NUTCONST", nut_const_id, "_nut_const$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_NUTCOEFA", nut_coefftA_id, "_nut_coefftA$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_NUTCOEFB", nut_coefftB_id, "_nut_coefftB$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_MINTEMP", min_mangrove_temp_id, "_min_mangrove_temp_id$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_CANOPY", k_attenuation_canopy_id, "_k_attenuation_canopy$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_SHADE", shade_tol_id, "_shade_tol$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_KIRRA", k_lightA_id, "_k_lightA$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_KIRRB", k_lightB_id, "_k_lightB$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_FECUND", fecund_coefft_id, "_fecund_coefft$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_SEEDS", seed_spread_id, "_seed_spread$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_IRRLIM", lim_light_coefft_id, "_lim_light_coefft$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_LITTER_PRODA", litter_prod_const_id, "_litter_prod_const$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_LITTER_PRODB", litter_prod_coefft_id, "_litter_prod_coefft$", no_checking, 1.0, SP_WETLAND },
+		{ "FLAG_LITTER_LEAF", leaf_2_tot_litter_id, "_leaf_2_tot_litter$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_LITTER_EXPORT", litter_export_rate_id, "_litter_export_rate$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_WOOD_RATE", wood_turnover_rate_id, "_wood_turnover_rate$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_SED_DEPRATE", sed_deposit_rate_id, "_sed_deposit_rate$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_ASH", ash_id, "_ash$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_ROOT_RATE", root_atten_rate_id, "_root_atten_rate$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_ROOT_SURF", root_surface_id, "_root_surface$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_ROOT_FINE", fine_root_rate_id, "_fine_root_rate$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_WOOD_DECAY", wood_decay_rate_id, "_wood_decay_rate$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_LIGNIN", lignin_content_id, "_lignin_content$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_RESP_LOSS", resp_loss_id, "_resp_loss$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_TWIG_RATE", twig_decay_rate_id, "_twig_decay_rate_id$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_SOIL_HORIZON", soil_horizon_id, "_soil_horizon$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_SOIL_DLSURF", lab_det_decay_surf_id, "_lab_det_decay_surf$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_SOIL_DLDEEP", lab_det_decay_deep_id, "_lab_det_decay_deep$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_FINE_REF", fine_ref_id, "_fine_ref$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_LG_REF", large_ref_id, "_large_ref$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_DR_DECAY", ref_det_decay_id, "_ref_det_decay$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_K_DLDR", k_DL_2_DR_id, "_k_DL_2_DR$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_LEAF_REF", leaf_ref_id, "_leaf_ref$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_LITTER_REF", ref_litter_id, "_ref_litter$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_INPUT_REF", input_ref_id, "_input_ref$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_INPUT_NUT", nut_input_id, "_nut_input$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_LITTER_RESID", ref_resid_litter_id, "_ref_resid_litter$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_LITTER_REMIN", remin_rate_id, "_remin_rate$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_P_DEPOSIT", P_deposit_id, "_P_deposit$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_LITTER_P", litter_P_id, "_litter_P$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_LOSS_RATE", loss_rate_id, "_loss_rate$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_RESID_TIME", resid_time_id, "_resid_time$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_PN_REMIN", P_N_remin_id, "_P_N_remin$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MIN_LIGHT", min_light_id, "_min_light$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_ROOT_NUT", root_nut_id, "_root_nut$", no_checking, 1.0, SP_MANGROVE },
+        
+        { "CRIT_DEPTH", crit_depth_id, "_crit_depth$", no_checking, 1.0, SP_MARSH },
+        { "FLAG_EROSIONA", erosion_rateA_id, "_erosion_rateA$", no_checking, 86400.0, SP_MARSH },
+        { "FLAG_EROSIONB", erosion_rateB_id, "_erosion_rateB$", no_checking, 86400.0, SP_MARSH },
+        { "FLAG_EROSIONBASE", erosion_rate_base_id, "_erosion_rate_base$", no_checking, 86400.0, SP_MARSH },
+        { "FLAG_FLUX_ALPHA", flux_alpha_id, "_flux_alpha$", no_checking, 1.0, SP_MARSH },
+        { "FLAG_FLUX_BETA", flux_beta_id, "_flux_beta$", no_checking, 1.0, SP_MARSH },
+        { "MARSH_GROWTH", marsh_growth_const_id, "_marsh_growth_const$", no_checking, 86400.0, SP_MARSH },
+
 		/** Fishery parameters - these are read in from harvest.xml file */
 		{ "GroupTargettingOptions", flagfish_id, "^flagfish", binary_check, 1.0, SP_FISHED },
 		{ "GroupWCAccess", access_thru_wc_id, "^flag_access_thru_wc_", binary_check, 1.0, SP_FISHED },
@@ -1987,6 +2078,20 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 		case SP_CORAL:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 				if (FunctGroupArray[guild].groupType == CORAL){
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+				}
+			}
+			break;
+		case SP_CORALBEN:
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == BENTHOS)){
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+				}
+			}
+			break;
+		case SP_BENTHOS:
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if (FunctGroupArray[guild].groupType == BENTHOS){
 					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}

@@ -307,6 +307,18 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int h
             
 		}
 		break;
+    case LAND_BASED:
+        boxLayerInfo->DetritusProd[SED][DLdet_id] += FunctGroupArray[guild].prodnDL[cohort];
+		boxLayerInfo->DetritusProd[SED][DRdet_id] += FunctGroupArray[guild].prodnDR[cohort];
+        boxLayerInfo->DetritusProdGlobal[LAND_BASED][SED][DLdet_id] += FunctGroupArray[guild].prodnDL[cohort];
+        boxLayerInfo->DetritusProdGlobal[LAND_BASED][SED][DRdet_id] += FunctGroupArray[guild].prodnDR[cohort];
+            
+        if(bm->track_atomic_ratio == TRUE){
+            Gain_Element(bm, boxLayerInfo, SED, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], LAND_BASED, isGlobal);
+			Gain_Element(bm, boxLayerInfo, SED, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDL[cohort], LAND_BASED, isGlobal);
+        }
+        
+        break;
 	}
 }
 
@@ -388,12 +400,16 @@ void Update_Debug_Info(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int habita
 			boxLayerInfo->DebugInfo[guild][EPIFAUNA][DiagnostDRsed_id] += FunctGroupArray[guild].transDR[cohort] / wcLayerThick;
 		}
 		break;
+    case LAND_BASED:
+        boxLayerInfo->DebugInfo[guild][LAND_BASED][DiagnostDL_id] = FunctGroupArray[guild].prodnDL[cohort];
+        boxLayerInfo->DebugInfo[guild][LAND_BASED][DiagnostDR_id] = FunctGroupArray[guild].prodnDR[cohort];
+        break;
 	}
 }
 
 /**
  *
- * Phytoplankton growth:
+ * Primary producer growth (as called Phytoplankton growth):
  * The specific growth rate mu is the product of a maximum growth rate, mum, a
  * light-limitation factor hI, and a nutrient limitation factor, hN. The
  * formulation is identical for large and small phytoplankton, and suspended
@@ -409,7 +425,7 @@ void Update_Debug_Info(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int habita
  *  the sediment
  *
  */
-int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
+int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	double NH, NO, NHs, NOs, Si, Fe, IRR, pH, initialBiomass, initialSedBiomass, initialEpiPhyteBiomass, mL_sp, mE_sp, area_hab;
 	double *tracerArray;
 	int lim_case = one_nut_lim, flag_sp;
@@ -533,11 +549,12 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 					mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 					/* Not sure that we will need this but will include it for completeness */
 					mE_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
+                    mS_sp = Acidif_Mort(bm, guild);
 
-					FunctGroupArray[guild].mortality[cohort] = (mL_sp + mE_sp)  * initialBiomass;
+					FunctGroupArray[guild].mortality[cohort] = (mS_sp + mL_sp + mE_sp)  * initialBiomass;
 					boxLayerInfo->DetritusProd[SED][DLdet_id] += FunctGroupArray[guild].mortality[cohort];
 					bm->calcMLinearMort[guild][current_id] += (mL_sp * initialBiomass);
-					bm->calcELinearMort[guild][current_id] += (mE_sp * initialBiomass);
+					bm->calcELinearMort[guild][current_id] += ((mS_sp + mE_sp) * initialBiomass);
 
 					if(bm->track_atomic_ratio == TRUE){
 
@@ -552,7 +569,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 					boxLayerInfo->DebugInfo[guild][SED][DiagnostDLsed_id] = FunctGroupArray[guild].mortality[cohort];
 
 					/* Kill off cysts too -TODO should we actually used the SED pool as the cyst storage facility rather than a cysts array? */
-					cysts[guild][bm->current_box][cystenter_id] = (1.0 - (mL_sp + mE_sp)) * cysts[guild][bm->current_box][cystenter_id];
+					cysts[guild][bm->current_box][cystenter_id] = (1.0 - (mS_sp + mL_sp + mE_sp)) * cysts[guild][bm->current_box][cystenter_id];
 				}
 
 			} else {
@@ -1166,6 +1183,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 	double inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
 	double mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 	double mE_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
+    double mS_sp = Acidif_Mort(bm, guild);
 	double uptakeNO, uptakeSi, uptakeFe, hN, uptakeP, uptakeC;
 	double PRatio, P, CRatio, C;
 	double sp_GrazeFeed = 0.0;
@@ -1334,11 +1352,11 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 
 			break;
 		case SED:
-			FunctGroupArray[guild].mortality[cohort] = (mL_sp + mE_sp) * initialBiomass;
+			FunctGroupArray[guild].mortality[cohort] = (mS_sp + mL_sp + mE_sp) * initialBiomass;
 			boxLayerInfo->DetritusProd[SED][DLdet_id] += FunctGroupArray[guild].mortality[cohort];
 
 			bm->calcMLinearMort[guild][current_id] += (mL_sp * initialBiomass);
-			bm->calcELinearMort[guild][current_id] += (mE_sp * initialBiomass);
+			bm->calcELinearMort[guild][current_id] += ((mS_sp + mE_sp) * initialBiomass);
 
 			if(bm->track_atomic_ratio == TRUE){
 
@@ -1395,6 +1413,7 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 	double NH, PB, DL, DR, O2, hO_SP, potential_PB;
 	double mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 	double mE_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
+    double mS_sp = Acidif_Mort(bm, guild);
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
 
@@ -1436,7 +1455,7 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		FunctGroupArray[guild].uptakeDR = FunctGroupArray[guild].growth[cohort] * boxLayerInfo->PB_DR / (PB
 				* FunctGroupArray[guild].speciesParams[E4_id] + small_num);
 
-		FunctGroupArray[guild].mortality[cohort] = ((mE_sp + mL_sp) + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * PB;
+		FunctGroupArray[guild].mortality[cohort] = ((mS_sp + mE_sp + mL_sp) + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * PB;
 
 		FunctGroupArray[guild].prodnDR[cohort] = (FunctGroupArray[guild].uptakeDL * (1.0
 				- FunctGroupArray[guild].speciesParams[E3_id]) + FunctGroupArray[guild].mortality[cohort]
@@ -1516,7 +1535,7 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
  *
  */
 int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	double mL_sp, mE_sp, biomass, hO_SP, BB_DL, BB_DR, potential_BB, DL, DR, O2;
+	double mL_sp, mE_sp, mS_sp, biomass, hO_SP, BB_DL, BB_DR, potential_BB, DL, DR, O2;
 	double *tracerArray = getTracerArray(boxLayerInfo, habitatType);
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
@@ -1525,6 +1544,7 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 
 		mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 		mE_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
+        mS_sp = Acidif_Mort(bm, guild);
 		DL = tracerArray[FunctGroupArray[LabDetIndex].totNTracers[0]];
 		DR = tracerArray[FunctGroupArray[RefDetIndex].totNTracers[0]];
 		O2 = tracerArray[Oxygen_i];
@@ -1559,7 +1579,7 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 				* FunctGroupArray[guild].speciesParams[E3_id] + small_num);
 		FunctGroupArray[guild].uptakeDR = FunctGroupArray[guild].growth[cohort] * BB_DR / (biomass
 				* FunctGroupArray[guild].speciesParams[E4_id] + small_num);
-		FunctGroupArray[guild].mortality[cohort] = ((mL_sp + mE_sp) + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * biomass;
+		FunctGroupArray[guild].mortality[cohort] = ((mS_sp + mL_sp + mE_sp) + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * biomass;
 
 		bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
@@ -1764,6 +1784,111 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 
 	return TRUE;
 }
+
+/**
+ *
+ *	Benthos processes - taken from InVitro and the routine is detailed in atbenthos.c
+ *
+ */
+int InVitroBenthos_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
+    double *tracerArray;
+	//double biomass = boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]];
+    double IRR, FDL;
+    int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
+    
+	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) && (current_depth <= (-1 * FunctGroupArray[guild].speciesParams[mindepth_id]) && current_depth >= (-1 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
+        
+        tracerArray = getTracerArray(boxLayerInfo, habitatType);
+		IRR = tracerArray[Light_i];
+        FDL = FunctGroupArray[guild].speciesParams[FDL_id];
+        
+        Benthos_Behaviour(bm, boxLayerInfo, llogfp, guild, cohort, IRR);
+        
+		/* Diagnostic and detrtitus information storage */
+		Update_Detritus(bm, boxLayerInfo, EPIFAUNA, guild, guild, cohort);
+        Update_Debug_Info(bm, boxLayerInfo, EPIFAUNA, guild, cohort);
+        
+        boxLayerInfo->DetritusProd[SED][DLdet_id] += (FDL * FunctGroupArray[guild].mortality[0] / smLayerThick);
+        boxLayerInfo->DetritusProd[SED][DRdet_id] += ((1 - FDL) * FunctGroupArray[guild].mortality[0] / smLayerThick);
+        
+		// Diagnostic and detrtitus information storage
+        if(bm->track_atomic_ratio == TRUE){
+            /* Change in Biomass in phyto due to moratlity handled in final flux calc so just need to account for gain in DL here */
+            Gain_Element(bm, boxLayerInfo, SED, LabDetIndex, 0, guild, cohort, (FDL * FunctGroupArray[guild].mortality[cohort] / smLayerThick), EPIFAUNA, isGlobal);
+            Gain_Element(bm, boxLayerInfo, SED, RefDetIndex, 0, guild, cohort, ((1 - FDL) * FunctGroupArray[guild].mortality[cohort] / smLayerThick), EPIFAUNA, isGlobal);
+        }
+        
+	}
+    
+    
+    return TRUE;
+}
+
+/**
+ *
+ *	Mangrove processes - all explict activities covered in atwetland.c
+ *
+ */
+int Mangrove_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
+    double *tracerArray;
+	double biomass = boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]];
+    double IRR;
+    
+	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) && (current_depth <= (-1
+        * FunctGroupArray[guild].speciesParams[mindepth_id]) && current_depth >= (-1 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
+        
+        tracerArray = getTracerArray(boxLayerInfo, habitatType);
+		IRR = tracerArray[Light_i];
+
+        Grow_Mangroves(bm, boxLayerInfo, llogfp, guild, cohort, biomass, IRR);
+        
+		/* Diagnostic and detrtitus information storage */
+		Update_Detritus(bm, boxLayerInfo, LAND_BASED, guild, guild, cohort);
+        Update_Debug_Info(bm, boxLayerInfo, LAND_BASED, guild, cohort);
+        
+	}
+    
+    
+    return TRUE;
+}
+
+/**
+ *
+ *	Mangrove processes - all explict activities covered in atwetland.c
+ *
+ */
+int Marsh_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
+	double *tracerArray;
+	double biomass = boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]];
+    double IRR, FDL;
+    int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
+    
+	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) && (current_depth <= (-1 * FunctGroupArray[guild].speciesParams[mindepth_id]) && current_depth >= (-1 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
+        
+        tracerArray = getTracerArray(boxLayerInfo, habitatType);
+		IRR = tracerArray[Light_i];
+        FDL = FunctGroupArray[guild].speciesParams[FDL_id];
+        
+        Grow_Marshes(bm, boxLayerInfo, llogfp, guild, cohort, biomass, IRR);
+        
+        boxLayerInfo->DetritusProd[SED][DLdet_id] += (FDL * FunctGroupArray[guild].mortality[0] / smLayerThick);
+        boxLayerInfo->DetritusProd[SED][DRdet_id] += ((1 - FDL) * FunctGroupArray[guild].mortality[0] / smLayerThick);
+
+		// Diagnostic and detrtitus information storage
+        if(bm->track_atomic_ratio == TRUE){
+            /* Change in Biomass in phyto due to moratlity handled in final flux calc so just need to account for gain in DL here */
+            Gain_Element(bm, boxLayerInfo, SED, LabDetIndex, 0, guild, cohort, (FDL * FunctGroupArray[guild].mortality[cohort] / smLayerThick), LAND_BASED, isGlobal);
+            Gain_Element(bm, boxLayerInfo, SED, RefDetIndex, 0, guild, cohort, ((1 - FDL) * FunctGroupArray[guild].mortality[cohort] / smLayerThick), LAND_BASED, isGlobal);
+            
+            /* Gain due to growth */
+            Gain_Element(bm, boxLayerInfo, habitatType, guild, 0, guild, 0, FunctGroupArray[guild].growth[0],  LAND_BASED, isGlobal);
+        }
+        
+	}
+    
+    return TRUE;
+}
+
 
 /**
  * \brief The Function to perform the process calculations for the SED_EP_OTHER functional groups.

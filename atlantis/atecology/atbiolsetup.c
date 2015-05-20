@@ -402,6 +402,8 @@ static int Ecology_Read_Larval_Matrix(MSEBoxModel *bm);
 static void Ecology_Setup_Reproduction(MSEBoxModel *bm);
 static void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp);
 static void Coral_Setup(MSEBoxModel *bm, FILE *llogfp);
+static void Mangrove_Setup(MSEBoxModel *bm, FILE *llogfp);
+static void Benthos_Setup(MSEBoxModel *bm, FILE *llogfp);
 static void Check_Migration(MSEBoxModel *bm);
 
 /**
@@ -992,7 +994,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	check_for_ts = 0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if ((int) (FunctGroupArray[sp].speciesParams[flagrecruit_id]) == ts_recruit) {
+			if (((int) (FunctGroupArray[sp].speciesParams[flagrecruit_id]) == ts_recruit) || ((int) (FunctGroupArray[sp].speciesParams[flagstocking_id] > 0))) {
 				check_for_ts++;
 				break;
 			}
@@ -2116,6 +2118,12 @@ void Ecology_Free(MSEBoxModel *bm) {
 
 	// Free Coral Reef data structure
 	Free_CoralReef(bm);
+    
+    // Free mangrove data structure
+    Free_Mangroves(bm);
+    
+    // Free benthos data structure
+    Free_Benthos(bm);
 
 	return;
 }
@@ -2132,31 +2140,30 @@ void Free_Migration(MSEBoxModel *bm) {
 		printf("Free Migration info\n");
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        free1d(MIGRATION[sp].aging);
+        i_free2d(MIGRATION[sp].EndDay);
+        i_free2d(MIGRATION[sp].StartDay);
+        i_free2d(MIGRATION[sp].Leave_Now);
+        i_free2d(MIGRATION[sp].Return_Now);
+        i_free2d(MIGRATION[sp].Period);
+        i_free2d(MIGRATION[sp].returnstock);
+        i_free2d(MIGRATION[sp].all_go);
+        free2d(MIGRATION[sp].mortality);
+        free2d(MIGRATION[sp].growth);
+        
+        free2d(MIGRATION[sp].prop_mig);
+        free1d(MIGRATION[sp].totprop_mig);
+        free2d(MIGRATION[sp].recruit);
 
-				free1d(MIGRATION[sp].aging);
-				i_free2d(MIGRATION[sp].EndDay);
-				i_free2d(MIGRATION[sp].StartDay);
-				i_free2d(MIGRATION[sp].Leave_Now);
-				i_free2d(MIGRATION[sp].Return_Now);
-				i_free2d(MIGRATION[sp].Period);
-				i_free2d(MIGRATION[sp].returnstock);
-				i_free2d(MIGRATION[sp].all_go);
-				free2d(MIGRATION[sp].mortality);
-				free2d(MIGRATION[sp].growth);
+        free2d(MIGRATION[sp].DEN);
+        free2d(MIGRATION[sp].SN);
+        free2d(MIGRATION[sp].RN);
 
-				free2d(MIGRATION[sp].prop_mig);
-				free1d(MIGRATION[sp].totprop_mig);
-				free2d(MIGRATION[sp].recruit);
+        free3d(MIGRATION[sp].Box);
 
-				free2d(MIGRATION[sp].DEN);
-				free2d(MIGRATION[sp].SN);
-				free2d(MIGRATION[sp].RN);
-
-				free3d(MIGRATION[sp].Box);
-
-				free2d(MIGRATION[sp].InitDEN);
-				free2d(MIGRATION[sp].InitSN);
-				free2d(MIGRATION[sp].InitRN);
+        free2d(MIGRATION[sp].InitDEN);
+        free2d(MIGRATION[sp].InitSN);
+        free2d(MIGRATION[sp].InitRN);
 
 	}
 
@@ -2239,7 +2246,7 @@ void Free_Evolution(MSEBoxModel *bm) {
  *	Frees up each of the tracer arrays and then the CORALREEF array.
  */
 void Free_CoralReef(MSEBoxModel *bm) {
-	int sp;
+	int sp, id;
 
 	if(!bm->containsCoral)  // Nothing to do
 		return;
@@ -2248,13 +2255,15 @@ void Free_CoralReef(MSEBoxModel *bm) {
 
 		if(FunctGroupArray[sp].groupType != CORAL)
 			continue;
+        
+        id = (int)(FunctGroupArray[sp].speciesParams[coralID_id]);
 
-		free1d(CORALREEF[sp].DHWsum);  // Used if there are multiple growth curves
-		free2d(CORALREEF[sp].DHWqueue);
-		free1d(CORALREEF[sp].TempShift);
-		free1d(CORALREEF[sp].GrowShift);
-		free2d(CORALREEF[sp].PropUnBleached);
-		free2d(CORALREEF[sp].RugosityEaten);
+		free1d(CORALREEF[id].DHWsum);  // Used if there are multiple growth curves
+		free2d(CORALREEF[id].DHWqueue);
+		free1d(CORALREEF[id].TempShift);
+		free1d(CORALREEF[id].GrowShift);
+		free2d(CORALREEF[id].PropUnBleached);
+		free2d(CORALREEF[id].RugosityEaten);
 	}
 	free(CORALREEF);
 
@@ -2262,6 +2271,115 @@ void Free_CoralReef(MSEBoxModel *bm) {
 
 
 }
+
+/**
+ *\brief Free up the MangrovePrm memory.
+ *
+ *	Frees up each of the tracer arrays and then the MangrovePrm array.
+ */
+void Free_Mangroves(MSEBoxModel *bm) {
+	int sp, id, b;
+    
+	if(!bm->containsMangroves)  // Nothing to do
+		return;
+    
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        
+		if(FunctGroupArray[sp].groupType != MANGROVES)
+			continue;
+        
+        id = (int)(FunctGroupArray[sp].speciesParams[mangroveID_id]);
+        
+		free1d(MangrovePrm[id].forest_prop_age);
+		free1d(MangrovePrm[id].tree_diameter);
+		free1d(MangrovePrm[id].tree_height);
+        free1d(MangrovePrm[id].persist_rate);
+        free1d(MangrovePrm[id].age_up);
+        free1d(MangrovePrm[id].mort_rate);
+        free1d(MangrovePrm[id].harvest_rate);
+        free1d(MangrovePrm[id].forest_cover);
+        free1d(MangrovePrm[id].leaf_cover);
+        
+        free1d(MangrovePrm[id].Mangrove_Recruitment);
+        free1d(MangrovePrm[id].flood_effect);
+        free1d(MangrovePrm[id].restore_num);
+    }
+    for (b=0; b<bm->nbox; b++) {
+        free1d(bm->boxes[b].soil_layer_dz);
+        free1d(bm->boxes[b].soil_rootmass);
+	}
+	free(MangrovePrm);
+    
+	return;
+    
+    
+}
+
+/**
+ *\brief Free up the MangrovePrm memory.
+ *
+ *	Frees up each of the tracer arrays and then the MangrovePrm array.
+ */
+void Free_Benthos(MSEBoxModel *bm) {
+	int sp, id;
+    
+	if(!bm->containsMangroves)  // Nothing to do
+		return;
+    
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        
+		if(FunctGroupArray[sp].groupType != BENTHOS)
+			continue;
+        
+        id = (int)(FunctGroupArray[sp].speciesParams[benthosID_id]);
+        
+		free1d(BenthosPrm[id].crit_recruit_depth);
+        free1d(BenthosPrm[id].cat_scalar);
+        free1d(BenthosPrm[id].frag);
+        free1d(BenthosPrm[id].damage_total);
+        free1d(BenthosPrm[id].trawl_damage);
+        free1d(BenthosPrm[id].cell_height);
+        free2d(BenthosPrm[id].prop_cover);
+        free1d(BenthosPrm[id].reltotbencover_prop);
+        free3d(BenthosPrm[id].A);
+        
+        // Cohort (size class) variables
+        free1d(BenthosPrm[id].nsgrow);
+        free1d(BenthosPrm[id].prob_grow_big);
+        free1d(BenthosPrm[id].spread_grow);
+        free1d(BenthosPrm[id].middle_grow);
+        free1d(BenthosPrm[id].spread_die);
+        free1d(BenthosPrm[id].middle_die);
+        free1d(BenthosPrm[id].spread_big);
+        free1d(BenthosPrm[id].middle_big);
+        free1d(BenthosPrm[id].biomass);
+        free1d(BenthosPrm[id].depth_coefft);
+        free1d(BenthosPrm[id].sediment_coefft);
+        free1d(BenthosPrm[id].area_clearance_rate);
+        free1d(BenthosPrm[id].assim_efficiency);
+        free1d(BenthosPrm[id].recruitconstK);
+        free1d(BenthosPrm[id].recruitconstB);
+        free1d(BenthosPrm[id].recruitscale1);
+        free1d(BenthosPrm[id].recruitscale2);
+        free1d(BenthosPrm[id].max_spread_rate);
+        free1d(BenthosPrm[id].qchange);
+        free1d(BenthosPrm[id].mass_per_area);
+        free1d(BenthosPrm[id].height_per_area);
+        i_free1d(BenthosPrm[id].graduation_target);
+        i_free1d(BenthosPrm[id].mortflag);
+        i_free1d(BenthosPrm[id].n_graduation_targets);
+        i_free1d(BenthosPrm[id].sed_model);
+        i_free1d(BenthosPrm[id].numages);
+        
+    }
+
+	free(BenthosPrm);
+    
+	return;
+    
+    
+}
+
 
 /**
  *
@@ -2440,8 +2558,10 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 
 	spPreyAvail = Util_Alloc_Init_4D_Double(bm->num_active_habitats, bm->K_num_tot_sp, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 
-	// Create CORAL data structure
+	// Create other data structures
 	Coral_Setup(bm, llogfp);
+    Mangrove_Setup(bm, llogfp);
+    Benthos_Setup(bm, llogfp);
 
 
 }
@@ -3309,31 +3429,152 @@ void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Coral_Setup(MSEBoxModel *bm, FILE *llogfp) {
 	int sp;
+    int id = 0;
 
 	if(!bm->containsCoral)
 		return;
 
 	//printf("Creating CORAL arrays\n");
 
-	CORALREEF = (CoralStruct *) malloc(sizeof(CoralStruct) * (bm->K_num_tot_sp + 1));
+	CORALREEF = (CoralStruct *) malloc(sizeof(CoralStruct) * (bm->K_num_mangrove_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-
+        FunctGroupArray[sp].speciesParams[coralID_id] = -1;
+        
 		if(FunctGroupArray[sp].groupType != CORAL)
 			continue;
-
-		CORALREEF[sp].DHWsum = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
-		CORALREEF[sp].DHWqueue = Util_Alloc_Init_2D_Double(bm->K_max_num_DHW, bm->nbox, 0.0);
-
-		CORALREEF[sp].TempShift = Util_Alloc_Init_1D_Double(bm->nbox, 1.0);
-		CORALREEF[sp].GrowShift = Util_Alloc_Init_1D_Double(bm->nbox, 1.0);
-
-		CORALREEF[sp].PropUnBleached = Util_Alloc_Init_2D_Double(bm->nbox, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), 1.0);
-		CORALREEF[sp].RugosityEaten = Util_Alloc_Init_2D_Double(bm->nbox, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), 0.0);
+        
+		CORALREEF[id].DHWsum = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+		CORALREEF[id].DHWqueue = Util_Alloc_Init_2D_Double(bm->K_max_num_DHW, bm->nbox, 0.0);
+        
+		CORALREEF[id].TempShift = Util_Alloc_Init_1D_Double(bm->nbox, 1.0);
+		CORALREEF[id].GrowShift = Util_Alloc_Init_1D_Double(bm->nbox, 1.0);
+        
+		CORALREEF[id].PropUnBleached = Util_Alloc_Init_2D_Double(bm->nbox, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), 1.0);
+		CORALREEF[id].RugosityEaten = Util_Alloc_Init_2D_Double(bm->nbox, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), 0.0);
+        
+        FunctGroupArray[sp].speciesParams[coralID_id] = id;
+        id++;
 
 	}
 
 	return;
 
+}
+
+/**
+ *
+ * \brief Setup Mangrove data structure
+ *
+ */
+void Mangrove_Setup(MSEBoxModel *bm, FILE *llogfp) {
+	int sp, b;
+    int id = 0;
+    
+	if(!bm->containsMangroves)
+		return;
+    
+	//printf("Creating MANGROVE arrays\n");
+    
+	MangrovePrm = (MangroveStruct *) malloc(sizeof(MangroveStruct) * (bm->K_num_tot_sp + 1));
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        FunctGroupArray[sp].speciesParams[mangroveID_id] = -1;
+        
+		if(FunctGroupArray[sp].groupType != MANGROVES)
+			continue;
+        
+        // Cohort (size class) variables
+        MangrovePrm[id].forest_prop_age = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, 0.0);
+        MangrovePrm[id].tree_diameter = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, 0.0);
+        MangrovePrm[id].tree_height = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, 0.0);
+        MangrovePrm[id].persist_rate = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, 0.0);
+        MangrovePrm[id].age_up = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, 0.0);
+        MangrovePrm[id].mort_rate = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, 0.0);
+        MangrovePrm[id].harvest_rate = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, 0.0);
+        MangrovePrm[id].forest_cover = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, 0.0);
+        MangrovePrm[id].leaf_cover = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, 0.0);
+
+        // Box level values
+        MangrovePrm[id].Mangrove_Recruitment = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+        MangrovePrm[id].flood_effect = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+        MangrovePrm[id].restore_num = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+        
+        FunctGroupArray[sp].speciesParams[mangroveID_id] = id;
+        id++;
+	}
+    
+    for (b=0; b<bm->nbox; b++) {
+        bm->boxes[b].soil_layer_dz = Util_Alloc_Init_1D_Double(bm->K_num_soil_layers, 0.0);
+        bm->boxes[b].soil_rootmass = Util_Alloc_Init_1D_Double(bm->K_num_soil_layers, 0.0);
+    }
+    
+	return;
+    
+}
+
+/**
+ *
+ * \brief Setup InVitro style benthos data structure
+ *
+ */
+void Benthos_Setup(MSEBoxModel *bm, FILE *llogfp) {
+	int sp;
+    int id = 0;
+    
+	if(!bm->containsBenthos)
+		return;
+    
+	BenthosPrm = (BenthosStruct *) malloc(sizeof(BenthosStruct) * (bm->K_num_tot_sp + 1));
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        FunctGroupArray[sp].speciesParams[benthosID_id] = -1;
+        
+		if(FunctGroupArray[sp].groupType != BENTHOS)
+			continue;
+        
+        // Box level values
+        BenthosPrm[id].crit_recruit_depth = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+        BenthosPrm[id].cat_scalar = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+        BenthosPrm[id].frag = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+        BenthosPrm[id].damage_total = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+        BenthosPrm[id].trawl_damage = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+        BenthosPrm[id].cell_height = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+        BenthosPrm[id].reltotbencover_prop = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+        BenthosPrm[id].prop_cover = Util_Alloc_Init_2D_Double(bm->nbox, FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].A = Util_Alloc_Init_3D_Double(bm->nbox, FunctGroupArray[sp].numStages, bm->K_max_num_benthosages, 0.0);
+        
+        // Cohort (size class) variables
+        BenthosPrm[id].nsgrow = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].prob_grow_big = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].spread_grow = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].middle_grow = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].spread_die = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].middle_die = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].spread_big = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].middle_big = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].biomass = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].depth_coefft = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].sediment_coefft = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].area_clearance_rate = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].assim_efficiency = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].recruitconstK = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].recruitconstB = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].recruitscale1 = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].recruitscale2 = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].max_spread_rate = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].qchange = Util_Alloc_Init_1D_Double(bm->K_max_num_benthosages, 0.0);
+        BenthosPrm[id].mass_per_area = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].height_per_area = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].mortflag = Util_Alloc_Init_1D_Int(FunctGroupArray[sp].numStages, 0);
+        BenthosPrm[id].graduation_target = Util_Alloc_Init_1D_Int(FunctGroupArray[sp].numStages, 0.0);
+        BenthosPrm[id].n_graduation_targets = Util_Alloc_Init_1D_Int(FunctGroupArray[sp].numStages, 0);
+        BenthosPrm[id].sed_model = Util_Alloc_Init_1D_Int(FunctGroupArray[sp].numStages, 0);
+        BenthosPrm[id].numages = Util_Alloc_Init_1D_Int(FunctGroupArray[sp].numStages, 0);
+        
+        FunctGroupArray[sp].speciesParams[benthosID_id] = id;
+        id++;
+	}
+    
+	return;
+    
 }
 
 /**

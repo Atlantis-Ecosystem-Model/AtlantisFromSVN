@@ -61,7 +61,7 @@ extern int /***catchind, */*flagdropeffort, *MPAKeyMap, *checkedbox;
 
 
 /* External parameters */
-extern double H2Otemp, tot_model_area;
+extern double H2Otemp, AIRtemp, tot_model_area;
 
 extern int it_count, waterboundary;
 

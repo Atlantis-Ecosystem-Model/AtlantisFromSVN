@@ -194,6 +194,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	IceBactIndex = -1;
 
 	bm->containsCoral = 0;
+    bm->containsMangroves = 0;
+    bm->containsMarshes = 0;
+    bm->containsBenthos = 0;
 
 	if (strstr(fileName, ".csv") != NULL) {
 
@@ -317,10 +320,29 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 				FunctGroupArray[groupIndex].isVertebrate = FALSE;
 
 			// Check if coral present
-			if(FunctGroupArray[groupIndex].groupType == CORAL){
+			if (FunctGroupArray[groupIndex].groupType == CORAL){
 				bm->containsCoral = 1;
+                bm->K_num_coral_sp++;
 			}
+            
+			// Check if mangroves present
+            if (FunctGroupArray[groupIndex].groupType == MANGROVES){
+                bm->containsMangroves = 1;
+                bm->K_num_mangrove_sp++;
+            }
 
+			// Check if marshes present
+            if (FunctGroupArray[groupIndex].groupType == MARSHES){
+                bm->containsMarshes = 1;
+                bm->K_num_marsh_sp++;
+            }
+            
+			// Check if Invitro style benthos present
+            if (FunctGroupArray[groupIndex].groupType == BENTHOS){
+                bm->containsBenthos = 1;
+                bm->K_num_benthos_sp++;
+            }
+            
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsPredator", &FunctGroupArray[groupIndex].isPredator);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCover", &FunctGroupArray[groupIndex].isCover);
 
@@ -1243,7 +1265,8 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 		case PHYTOBEN:
 		case SEAGRASS:
 		case TURF:
-		case CORAL:
+        case CORAL:
+        case BENTHOS:
 			FunctGroupArray[guild].habitatType = EPIFAUNA;
 			FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
 			break;
@@ -1268,7 +1291,11 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 			FunctGroupArray[guild].habitatType = ICE_BASED;
 			FunctGroupArray[guild].habitatCoeffs[ICE_BASED] = 1;
 			break;
-
+        case MANGROVES:
+        case MARSHES:
+            FunctGroupArray[guild].habitatType = LAND_BASED;
+            FunctGroupArray[guild].habitatCoeffs[LAND_BASED] = 1;
+            break;
 		}
 
 		/* Check to see if phytoplankton - */
