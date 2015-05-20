@@ -2949,7 +2949,7 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
                             sp_likeFLAT = bm->HABITATlike[bm->InvaderIndex][chrtstage][bm->FLATcover_id];
                             sp_likeSOFT = bm->HABITATlike[bm->InvaderIndex][chrtstage][bm->SOFTcover_id];
                             sp_likeCANYON = bm->HABITATlike[bm->InvaderIndex][chrtstage][bm->CANYONcover_id];
-                            if ((sp_likeREEF > 0.0) || (sp_likeREEF > 0.0) || (sp_likeREEF > 0.0) || (sp_likeREEF > 0.0))
+                            if ((sp_likeREEF > 0.0) || (sp_likeFLAT > 0.0) || (sp_likeSOFT > 0.0) || (sp_likeCANYON > 0.0))
                                 sp_like = 1;
                             
                             if(!sp_like) {
