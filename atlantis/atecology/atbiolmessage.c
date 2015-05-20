@@ -259,7 +259,9 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						}else{
 							bm->totbiom[sp] += biomass;
 							bm->totagepop[sp][n] += biomass;
-							bm->boxBiomass[ij][sp] += biomass;
+
+							if (biomass > bm->min_pool)
+								bm->boxBiomass[ij][sp] += biomass;
 
 							/**
 							if((sp == bm->which_check) && (bm->dayt >= bm->checkstart)){
@@ -340,7 +342,8 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						}else{
 							bm->totbiom[sp] += biomass;
 							bm->totagepop[sp][n] += biomass;
-							bm->boxBiomass[ij][sp] += biomass;
+							if (bm->boxes[ij].tr[k][pid] > bm->min_pool)
+								bm->boxBiomass[ij][sp] += biomass;
 
 							/**
 							if(sp == bm->which_check){

@@ -547,14 +547,14 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		break;
 	case SP_BASAL:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
-			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+			//if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
 					if (FunctGroupArray[guild].isInfauna || FunctGroupArray[guild].isEpiFauna == TRUE) {
 						if (guildCheck[guild] == FALSE)
 							Print_Species_Param_Error(bm, fileName, paramID, guild);
 					}
 				}
-			}
+			//}
 		break;
 	case SP_HORIZONATAL_MOVE:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)

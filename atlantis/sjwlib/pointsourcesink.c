@@ -135,6 +135,7 @@ int (*trI) (void *, char *)
         /* Data */
         sprintf(key,"pss%d.data",i);
 		readkeyprm_s(fp,key,buf);
+		trim(buf);
 		/* Read in the data */
         tsRead(folderPath, buf,&p[i].ts);
 		if(verbose > 1)
