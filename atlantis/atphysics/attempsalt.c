@@ -163,6 +163,11 @@ void tempsalt_init(MSEBoxModel *bm) {
 			sprintf(key, "pH%d.name", i);
 			readkeyprm_s(fp, key, bm->pHinput.fname[i]);
 		}
+
+		/* Set the min and max values */
+		bm->pHinput.min_value = -10;
+		bm->pHinput.max_value = 10;
+
 	}
 
 	init_forceTracers(bm, fp);
@@ -182,6 +187,9 @@ void tempsalt_init(MSEBoxModel *bm) {
 	if (bm->use_saltfiles) {
 		open_phyprop(bm, &(bm->saltinput));
 	}
+	if (bm->use_pHfiles) {
+		open_phyprop(bm, &(bm->pHinput));
+	}
 
 	/* Read first set of data */
 	if (bm->use_tempfiles) {
@@ -189,6 +197,9 @@ void tempsalt_init(MSEBoxModel *bm) {
 	}
 	if (bm->use_saltfiles) {
 		get_property(bm, &(bm->saltinput));
+	}
+	if (bm->use_pHfiles) {
+		get_property(bm, &(bm->pHinput));
 	}
 
 	if (bm->use_forceTracers) {
@@ -661,6 +672,53 @@ void salinityBM(MSEBoxModel *bm, double ***newwc) {
 	if (bm->saltinput.tleft <= 0)
 		get_property(bm, &(bm->saltinput));
 
+}
+
+
+/*********************************************************************/
+void pHBM(MSEBoxModel *bm, double ***newwc) {
+	int b = 0;
+	int k = 0;
+	double tleft = bm->dt;
+	double dt;
+
+	if (verbose)
+		fprintf(stderr, "Entering phBM\n");
+
+	/* Loop while more time remains in this transport time step */
+	while (tleft > 0) {
+
+		/* Get more temperature data if necessary */
+		if (bm->pHinput.tleft <= 0)
+			get_property(bm, &(bm->pHinput));
+
+		/* Calculate time step allowed */
+		dt = min(tleft, bm->pHinput.tleft);
+
+		/* Loop over each box to check temperatures */
+		for (b = 0; b < bm->nbox; b++) {
+			Box *bp = &bm->boxes[b];
+			/* Loop through water column */
+			for (k = 0; k < bp->nz; k++) {
+				newwc[b][k][bm->pHid] = bm->pHinput.dataBuffer[b][k];
+
+				if (!_finite(newwc[b][k][bm->pHid])) {
+					quit("PH in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, newwc[b][k][bm->pHid]);
+				}
+				fprintf(bm->logFile, "%s in box %d:%d is set to %e\n", bm->pHinput.variableName, b, k, newwc[b][k][bm->pHid]);
+
+			}
+		}
+
+		bm->pHinput.tleft -= dt;
+		tleft -= dt;
+	}
+
+	/* Get more temperature data if necessary, so that temperature time
+	 * is updated appropriately
+	 */
+	if (bm->pHinput.tleft <= 0)
+		get_property(bm, &(bm->pHinput));
 }
 
 /*********************************************************************/
