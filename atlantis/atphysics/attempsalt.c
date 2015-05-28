@@ -523,7 +523,7 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 
 	/* Get the missing value */
 
-	if(strcmp(propInput->variableName, "temperature") != 0 && strcmp(propInput->variableName, "salinity") != 0){
+	if(strcmp(propInput->variableName, "temperature") != 0 && strcmp(propInput->variableName, "salinity") != 0 && strcmp(propInput->variableName, "pH") != 0){
 		status = ncattinq(propInput->fid, propInput->prop_vid, "missing_value", &daty, &len);
 		if (nctypelen(daty) != sizeof(doubleINPUT))
 			quit("open_phyprop: %s missing_value attribute wrong type\n", propInput->variableName);
