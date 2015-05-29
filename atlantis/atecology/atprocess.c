@@ -326,8 +326,13 @@ double Get_Gape_Lim_Prey(MSEBoxModel *bm, FILE *llogfp, int predatorID, int coho
 	double SN;
     int preystage = FunctGroupArray[preyID].cohort_stage[prey_chrt];
 
-	if(FunctGroupArray[preyID].isVertebrate == TRUE) {
+	if(FunctGroupArray[predatorID].isVertebrate == TRUE){
 		SN = VERTinfo[predatorID][cohort][SN_id];
+	} else {
+		SN = FunctGroupArray[predatorID].sn[cohort];
+	}
+
+	if(FunctGroupArray[preyID].isVertebrate == TRUE) {
 		if(SN > 0.0)
 			prey_avail = Avail_Fish(bm, predatorID, cohort, chrtstage, preyID, prey_chrt, SN, VERTinfo, llogfp);
 	} else {
