@@ -751,7 +751,7 @@ void PerfectKnowSummary(MSEBoxModel *bm, int sp, double assess_flag_sp, double t
     }
     
     /** Get biomass estimate **/
-    med_biom = med_biom;
+    //med_biom = med_biom;
     bot_biom += (bot_pcnt / 100.0) * med_biom;
     top_biom += (top_pcnt / 100.0) * med_biom;
     
