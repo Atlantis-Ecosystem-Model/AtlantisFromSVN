@@ -3523,7 +3523,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 
 						if (!(_finite(FunctGroupArray[guild].grow[cohort][RN_id])) ||
 								!(_finite(FunctGroupArray[guild].grow[cohort][SN_id])) || !(_finite(FunctGroupArray[guild].dead[cohort]))
-								|| !(_finite(FunctGroupArray[guild].preyEaten[cohort][WC]))) {
+								|| !(_finite((double)FunctGroupArray[guild].preyEaten[cohort][WC]))) {
 							quit("day: %e box-%d-%d %s-%d has growSN: %e, growRN: %e dead: %e, eaten: %e\n", bm->dayt, bm->current_box, bm->current_layer,
 									FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].grow[cohort][SN_id],
 									FunctGroupArray[guild].grow[cohort][RN_id], FunctGroupArray[guild].dead[cohort],

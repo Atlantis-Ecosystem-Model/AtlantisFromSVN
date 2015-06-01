@@ -1406,8 +1406,8 @@ static void Read_Ice_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
 				for (b = 0; b < bm->K_num_ice_classes; b++) {
-					bm->ICE_HABITATlike[guild][cohort][b] = 0.0;
-					bm->ICE_HABITATlikeReprod[guild][cohort][b] = 0.0;
+					bm->ICE_HABITATlike[guild][cohort][b] = 0;
+					bm->ICE_HABITATlikeReprod[guild][cohort][b] = 0;
 				}
 			}
 		}

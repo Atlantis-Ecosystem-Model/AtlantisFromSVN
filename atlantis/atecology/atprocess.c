@@ -671,6 +671,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 	tot_prey = living_prey + plant_prey + labdet + refdet + small_num;
 
+	CLEAR = 0.0;
 	/* Now calculate the clearance rate - not dependant on prey so does not need to be in the prey loop */
 	switch (flagcase) {
 	case eat_holling2:
@@ -711,7 +712,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		CLEAR = sp * vl_sp * tot_prey / (1.0 + vl_sp * ht_sp);
 		break;
 	case eat_ratio_dependent:
-		CLEAR = 0.0;
 		quit("Ask Beth to finish coding this\n");
 		/*
 		 Put in ratio dependent + all functional responses from Kinzey paper - interference, pre-emption, Hassell-Varley, Ecosim
@@ -721,7 +721,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		 */
 		break;
 	default:
-		CLEAR = 0.0;
 		quit("No such pred_case defined (%d) - value must be between 0 and 5 currently\n", flagcase);
 		break;
 
