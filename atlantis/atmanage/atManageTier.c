@@ -2799,7 +2799,7 @@ double DoPrager(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 //
 //******************************************************************************
 void TierSevenRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
-    double this_catch, last_catch, totcatch, localcatch, toteffort, HistCatch, CoHistCatch, diff;
+    double this_catch, last_catch, totcatch, localcatch, toteffort = 0.0, HistCatch, CoHistCatch, diff;
     int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[species][NumRegions_id]);
     int Ntriggers = bm->RBCestimation.NumTriggers;
     int iy, nt, sp, cosp, nf, b, biomhere, ij, cohort, den;
@@ -2876,6 +2876,7 @@ void TierSevenRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
         bm->RBCestimation.RBCspeciesArray[species].CatchComp[cosp][year] /= (tot_co_catch + small_num);
         // Check against previous tier7period (e.g. 3) years
         nt = 0;
+        last_catch = 0.0;
         for (iy = startyear; iy < year; iy++) {
             diff = fabs(bm->RBCestimation.RBCspeciesArray[species].CatchComp[cosp][year] - bm->RBCestimation.RBCspeciesArray[species].CatchComp[cosp][iy]);
             this_catch = bm->RBCestimation.RBCspeciesArray[species].CatchComp[cosp][iy];
