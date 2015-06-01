@@ -336,7 +336,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					Do_Phenotyic_Expression(bm, species, llogfp);
 					Do_Aging_Update_Trait(bm, species, llogfp);
 					for (cohort = (int)floor((FunctGroupArray[species].numCohorts * sp_numGeneTypes) - 1); cohort >= 0; cohort--) {
-						basecohort = floor (cohort / sp_numGeneTypes);
+						basecohort = (int)floor (cohort / sp_numGeneTypes);
 
 						if (do_debug && (bm->which_check == species)) {
 							fprintf(llogfp, "Time: %e, %s-%d, overall_checkday: %d Age_Now: %d\n", 
@@ -990,7 +990,7 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 	int overall_checkday = (int)(floor(bm->dayt));
 
 	for (cohort = ((FunctGroupArray[species].numCohorts * sp_numGeneTypes) - 1); cohort >= 0; cohort--) {
-		basecohort = floor (cohort / sp_numGeneTypes);
+		basecohort = (int)floor (cohort / sp_numGeneTypes);
 		ngene = cohort - (basecohort * sp_numGeneTypes);
 		recieve_ngene = ngene;
 
@@ -1955,7 +1955,7 @@ double Get_Numbers_Aging(MSEBoxModel *bm, int species, int cohort, int *active_d
 	double lostden = 0.0;
 	int ng;
 	int sp_numGeneTypes = (int)(FunctGroupArray[species].numGeneTypes);
-	int basecohort = floor (cohort / sp_numGeneTypes);
+	int basecohort = (int)floor (cohort / sp_numGeneTypes);
 	ng = cohort - basecohort;
 
 	/* Find numbers shifting and shift numbers lost - ones added done in aging update */
@@ -4492,7 +4492,7 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxst
  *
  */
 double Get_Habitat_Mediated_Recruit_Scalar(MSEBoxModel *bm, int species, FILE *llogfp) {
-	int flag_recruit_habdepend = FunctGroupArray[species].speciesParams[rec_HabDepend_id];
+	int flag_recruit_habdepend = (int)FunctGroupArray[species].speciesParams[rec_HabDepend_id];
 	int rec_stage = FunctGroupArray[species].numStages;  // As recruit stage stored after all other stages (as usually implict not explicit)
 	int sp;
 	int like_coral = 0;

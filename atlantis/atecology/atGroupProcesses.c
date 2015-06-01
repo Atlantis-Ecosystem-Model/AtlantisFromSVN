@@ -1264,7 +1264,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			 if nutrients non-limiting unless this is more than could be physically grazed
 			 (as that's where the extra nutrient is coming from) and then grazing sets the
 			 addition growth.*/
-			DFphagotroph = min((FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed), FunctGroupArray[guild].maxPhagotrophy);
+			DFphagotroph = min(((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed), FunctGroupArray[guild].maxPhagotrophy);
 
 			FunctGroupArray[guild].growth[cohort] += (FunctGroupArray[guild].speciesParams[E1_id] * DFphagotroph);
 
@@ -1274,7 +1274,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 
 			/* Scale grazing to match what is actually required if could graze more than
 			 is needed to match potential nutrient non-limited phototrophic growth */
-			DFscale = DFphagotroph / (FunctGroupArray[guild].GrazeLive[cohort] + small_num);
+			DFscale = DFphagotroph / ((double)FunctGroupArray[guild].GrazeLive[cohort] + small_num);
 
 			for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
 				for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohorts * FunctGroupArray[preyID].numGeneTypes; prey_chrt++) {

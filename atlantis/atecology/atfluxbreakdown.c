@@ -69,7 +69,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 							fluxnum = WC;
 							fcnum = n;
 						}
-						valcheck = (FunctGroupArray[fgIndex].dead[n] + FunctGroupArray[fgIndex].preyEaten[n][WC]) * (VERTinfo[fgIndex][n][SN_id]
+						valcheck = (FunctGroupArray[fgIndex].dead[n] + (double)FunctGroupArray[fgIndex].preyEaten[n][WC]) * (VERTinfo[fgIndex][n][SN_id]
 								+ VERTinfo[fgIndex][n][RN_id]) / bm->cell_vol;
 						if (fabs(valcheck) > maxflux) {
 							ans = -fgIndex;
@@ -191,7 +191,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 								fluxnum = WC;
 								fcnum = 0;
 							}
-							valcheck = (FunctGroupArray[fgIndex].dead[n] + FunctGroupArray[fgIndex].preyEaten[n][WC]) * (VERTinfo[fgIndex][n][SN_id]
+							valcheck = (FunctGroupArray[fgIndex].dead[n] + (double)FunctGroupArray[fgIndex].preyEaten[n][WC]) * (VERTinfo[fgIndex][n][SN_id]
 									+ VERTinfo[fgIndex][n][RN_id]) / bm->cell_vol;
 							if (fabs(valcheck) > maxflux) {
 								ans = -fgIndex;

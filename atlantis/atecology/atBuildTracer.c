@@ -196,7 +196,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 		}
 	}
 
-	trnamelist = (Namelist *) malloc(size * sizeof(Namelist));
+	trnamelist = (Namelist *) malloc((size_t)size * sizeof(Namelist));
 	nTrSize = size - 1;
 
 	Add_Tracer(&trnamelist, index++, "water", &Water_i, 0, 0, 0);
@@ -408,7 +408,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 			}
 		}
 	}
-	epinamelist = (Namelist *) malloc(size * sizeof(Namelist));
+	epinamelist = (Namelist *) malloc((size_t)size * sizeof(Namelist));
 	nEpiSize = size - 1;
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
@@ -486,7 +486,7 @@ void Build_LAND_NameList(MSEBoxModel *bm) {
 	int size = 2;
 	int index = 0;
 
-	landnamelist = (Namelist *) malloc(size * sizeof(Namelist));
+	landnamelist = (Namelist *) malloc((size_t)size * sizeof(Namelist));
 
 	nLandSize = size - 1;
 
@@ -580,11 +580,11 @@ void Build_Diagnostic_NameList(MSEBoxModel *bm) {
 	char longName[100];
 
 	/* Allocate space for diagnostic info */
-	if ((bm->dinfo = (DiagInfo *) malloc(bm->ndiag * sizeof(DiagInfo))) == NULL)
+	if ((bm->dinfo = (DiagInfo *) malloc((size_t)bm->ndiag * sizeof(DiagInfo))) == NULL)
 		quit("readBMDiagInfo: Can't allocate memory for info\n");
 
 	/*Clear tracer info */
-	memset(bm->dinfo, 0, bm->ndiag * sizeof(DiagInfo));
+	memset(bm->dinfo, 0, (size_t)bm->ndiag * sizeof(DiagInfo));
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		// add the production Tracers
