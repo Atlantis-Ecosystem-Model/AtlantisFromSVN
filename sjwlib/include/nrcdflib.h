@@ -24,3 +24,5 @@ double gser(double a, double x);
 double gcf(double a, double x);
 double gammpapprox(double a, double x, int psig);
 double gammln(double xx);
+double erfc(double x);
+double erf(double x);

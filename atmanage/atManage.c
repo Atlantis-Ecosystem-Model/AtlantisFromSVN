@@ -2443,7 +2443,7 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                 // Find the locaiton of the shots
                 tot_effort = 0.0;
                 Util_Init_1D_Double(bm->prop_effort, bm->nbox, 0.0);
-                Util_Init_1D_Int(bm->shot_loc, max_poss_shots, 0.0);
+                Util_Init_1D_Int(bm->shot_loc, max_poss_shots, 0);
                 for (ij = 0; ij < bm->nbox; ij++) {
                     bm->prop_effort[ij] += bm->Effort_hdistrib[ij][nf][today_effort];
                     tot_effort += bm->Effort_hdistrib[ij][nf][today_effort];
@@ -2454,7 +2454,7 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                 
                 this_shot = 0;
                 max_prob = 1.0;
-                Util_Init_1D_Int(bm->shot_loc, max_poss_shots, 0.0);
+                Util_Init_1D_Int(bm->shot_loc, max_poss_shots, 0);
                 while (this_shot < nshot) {
                     step1 = drandom(0.0, max_prob);
                     sum_prob = 0.0;

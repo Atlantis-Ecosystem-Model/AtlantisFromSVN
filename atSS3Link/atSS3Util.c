@@ -98,7 +98,7 @@ void INVM(double **A, double **AI, int n){
     int *INDEX;
 	double *col;
 
-	INDEX = Util_Alloc_Init_1D_Int(n, 0.0);
+	INDEX = Util_Alloc_Init_1D_Int(n, 0);
 	col = Util_Alloc_Init_1D_Double(n, 0.0);
 
 	for( i=0 ; i < n; i++)

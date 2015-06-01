@@ -299,8 +299,8 @@ int i=0;
     }
 
     if (*size > 0) {
-       int val = 0.0;
-       int lastval = 0.0;
+       int val = 0;
+       int lastval = 0;
 
 /* allocate memory for the array if required */
 

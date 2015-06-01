@@ -1495,7 +1495,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	printf("flag_fine_ontogenetic_diets: %d initarray\n", bm->flag_fine_ontogenetic_diets);
 
 	/* Initialise MSEBoxModel arrays */
-    bm->BoxKeyMap = Util_Alloc_Init_2D_Int(3, bm->nbox, 0.0);
+    bm->BoxKeyMap = Util_Alloc_Init_2D_Int(3, bm->nbox, 0);
     
 	bm->pSPageeat = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 	bm->pSPFCeat = Util_Alloc_Init_4D_Double(bm->K_num_max_stages, bm->K_num_max_stages, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
@@ -2125,7 +2125,6 @@ void Util_Usage() {
 
 	printf("\nAtlantis SVN Updated to Version %s\n", ATLANTIS_REVISION);
 	printf("Atlantis SVN Path %s\n", ATLANTIS_WCPATH);
-
 	printf("Atlantis SVN Last Change Date %s\n\n", ATLANTIS_WCDATE);
 
 

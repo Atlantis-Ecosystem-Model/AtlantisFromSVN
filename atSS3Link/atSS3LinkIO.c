@@ -15,6 +15,7 @@
 #include <atUtilLib.h>
 #ifdef _WIN32
 #include <windows.h>
+#include <direct.h>
 #else
 #include <unistd.h>
 
@@ -49,7 +50,7 @@ double Read_SS3_Report_File(MSEBoxModel *bm, int species, char *folderName) {
 	double catch;
 	double RBC;
 
-	getcwd(buf, STRLEN);
+	getcwd(buf, (int)STRLEN);
 	printf("getcwd = %s\n", buf);
 
 	if ((fid = fopen(outputFileName, "r")) == NULL)

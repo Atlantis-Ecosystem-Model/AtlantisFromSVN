@@ -462,27 +462,3 @@ int Convert_File_Format(char *fileName, char *tempFileName) {
 
 	return TRUE;
 }
-
-/**
- * Open the input file with the name given in the given input folder.
- *
- */
-FILE *Open_Input_File(const char *inputFolder, const char *name, const char *mode) {
-	char fileName[BMSLEN];
-	//char newFileName[BMSLEN];
-
-	sprintf(fileName, "%s%s", inputFolder, name);
-
-	if (strstr(fileName, ".nc") != NULL) {
-		return fopen(fileName, mode);
-
-	} else {
-
-		//if (Convert_File_Format(fileName, newFileName) < 0) {
-		//	quit("Cannot open Atlantis input file %s. \n", fileName);
-		//	return NULL;
-		//}
-		return fopen(fileName, mode);
-		//return fopen(newFileName, mode);
-	}
-}

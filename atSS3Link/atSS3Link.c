@@ -18,6 +18,7 @@
 #include <atUtilLib.h>
 #ifdef _WIN32
 #include <windows.h>
+#include <direct.h>
 #else
 #include <unistd.h>
 #endif
