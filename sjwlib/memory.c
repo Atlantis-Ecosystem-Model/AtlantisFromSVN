@@ -46,7 +46,7 @@ d_alloc1longd(long int n1) {
 		quit("alloc1d: you have asked to allocate an array of size %d\n", n1);
 
 	/* allocate storage */
-	size = n1 * sizeof(long double);
+	size = (size_t)n1 * sizeof(long double);
 	if ((p = (long double *) malloc(size)) == NULL)
 		quit("alloc1d: Not enough memory size = %d\n", size);
 	for (i = 0; i < n1; i++)
@@ -86,14 +86,14 @@ d_alloc2longd(long int n1, long int n2) {
 		quit("alloc2longd: you have asked to allocate an array of size %d, %d\n", n1, n2);
 
 	/* first allocate main storage */
-	size = n1 * n2 * sizeof(long double);
+	size = (size_t)n1 * (size_t)n2 * sizeof(long double);
 	if ((p = (long double *) malloc(size)) == NULL)
 		quit("alloc2d: Not enough memory\n");
 	for (i = 0; i < n1 * n2; i++)
 		p[i] = 0.0;
 
 	/* now allocate row pointers */
-	size = n2 * sizeof(long double *);
+	size = (size_t)n2 * sizeof(long double *);
 	if ((pp = (long double **) malloc(size)) == NULL)
 		quit("alloc2d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -150,14 +150,14 @@ d_alloc3longd(long int n1, long int n2, long int n3) {
 		quit("alloc3longd: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
 
 	/* first allocate main storage */
-	size = n1 * n2 * n3 * sizeof(long double);
+	size = (size_t)(n1 * n2 * n3) * sizeof(long double);
 	if ((p = (long double *) malloc(size)) == NULL)
 		quit("alloc3d: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3; i++)
 		p[i] = 0.0;
 
 	/* now allocate row pointers */
-	size = n2 * n3 * sizeof(long double *);
+	size = (size_t)(n2 * n3) * sizeof(long double *);
 	if ((pp = (long double **) malloc(size)) == NULL)
 		quit("alloc3d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -165,7 +165,7 @@ d_alloc3longd(long int n1, long int n2, long int n3) {
 		pp[i] = p + i * n1;
 
 	/* now allocate the plane pointers */
-	size = n3 * sizeof(long double **);
+	size = (size_t)n3 * sizeof(long double **);
 	if ((ppp = (long double ***) malloc(size)) == NULL)
 		quit("alloc3d: Can't allocate plane pointers\n");
 	/* point to the planes */
@@ -232,14 +232,14 @@ d_alloc4longd(long int n1, long int n2, long int n3, long int n4) {
 		quit("alloc4longd: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
 
 	/* first allocate main storage */
-	size = n1 * n2 * n3 * n4 * sizeof(long double);
+	size = (size_t)(n1 * n2 * n3 * n4) * sizeof(long double);
 	if ((p = (long double *) malloc(size)) == NULL)
 		quit("alloc4d: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3 * n4; i++)
 		p[i] = 0.0;
 
 	/* now allocate row pointers */
-	size = n2 * n3 * n4 * sizeof(long double *);
+	size = (size_t)(n2 * n3 * n4) * sizeof(long double *);
 	if ((pp = (long double **) malloc(size)) == NULL)
 		quit("alloc4d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -247,7 +247,7 @@ d_alloc4longd(long int n1, long int n2, long int n3, long int n4) {
 		pp[i] = p + i * n1;
 
 	/* now allocate the plane pointers */
-	size = n3 * n4 * sizeof(long double **);
+	size = (size_t)(n3 * n4) * sizeof(long double **);
 	if ((ppp = (long double ***) malloc(size)) == NULL)
 		quit("alloc4d: Can't allocate plane pointers\n");
 	/* point to the planes */
@@ -255,7 +255,7 @@ d_alloc4longd(long int n1, long int n2, long int n3, long int n4) {
 		ppp[i] = pp + i * n2;
 
 	/* now allocate the cube pointers */
-	size = n4 * sizeof(long double *);
+	size = (size_t)n4 * sizeof(long double *);
 	if ((pppp = (long double ****) malloc(size)) == NULL)
 		quit("alloc4d: Can't allocate cube pointers\n");
 	/* point to the cubes */
@@ -336,14 +336,14 @@ d_alloc5longd(long int n1, long int n2, long int n3, long int n4, long int n5) {
 		quit("alloc5longd: you have asked to allocate an array of size %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5);
 
 	/* first allocate main storage */
-	size = n1 * n2 * n3 * n4 * n5 * sizeof(long double);
+	size = (size_t)(n1 * n2 * n3 * n4 * n5) * sizeof(long double);
 	if ((p = (long double *) malloc(size)) == NULL)
 		quit("alloc5longd: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3 * n4 * n5; i++)
 		p[i] = 0.0;
 
 	/* now allocate row pointers */
-	size = n2 * n3 * n4 * n5 * sizeof(long double *);
+	size = (size_t)(n2 * n3 * n4 * n5) * sizeof(long double *);
 	if ((pp = (long double **) malloc(size)) == NULL)
 		quit("alloc5longd: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -351,7 +351,7 @@ d_alloc5longd(long int n1, long int n2, long int n3, long int n4, long int n5) {
 		pp[i] = p + i * n1;
 
 	/* now allocate the plane pointers */
-	size = n3 * n4 * n5 * sizeof(long double **);
+	size = (size_t)(n3 * n4 * n5) * sizeof(long double **);
 	if ((ppp = (long double ***) malloc(size)) == NULL)
 		quit("alloc5longd: Can't allocate plane pointers\n");
 	/* point to the planes */
@@ -359,7 +359,7 @@ d_alloc5longd(long int n1, long int n2, long int n3, long int n4, long int n5) {
 		ppp[i] = pp + i * n2;
 
 	/* now allocate the cube pointers */
-	size = n4 * n5 * sizeof(long double *);
+	size = (size_t)(n4 * n5) * sizeof(long double *);
 	if ((pppp = (long double ****) malloc(size)) == NULL)
 		quit("alloc5longd: Can't allocate cube pointers\n");
 	/* point to the cubes */
@@ -367,7 +367,7 @@ d_alloc5longd(long int n1, long int n2, long int n3, long int n4, long int n5) {
 		pppp[i] = ppp + i * n3;
 
 	/* now allocate the hypercube pointers */
-	size = n5 * sizeof(long double *);
+	size = (size_t)n5 * sizeof(long double *);
 	if ((ppppp = (long double *****) malloc(size)) == NULL)
 		quit("alloc5longd: Can't allocate hypercube pointers\n");
 	/* point to hypercubes */
@@ -456,14 +456,14 @@ d_alloc6longd(long int n1, long int n2, long int n3, long int n4, long int n5, l
 		quit("alloc6longd: you have asked to allocate an array of size %d, %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5, n6);
 
 	/* first allocate main storage */
-	size = n1 * n2 * n3 * n4 * n5 * n6 * sizeof(long double);
+	size = (size_t)( n1 * n2 * n3 * n4 * n5 * n6) * sizeof(long double);
 	if ((p = (long double *) malloc(size)) == NULL)
 		quit("alloc6longd: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3 * n4 * n5 * n6; i++)
 		p[i] = 0.0;
 
 	/* now allocate row pointers */
-	size = n2 * n3 * n4 * n5 * n6 * sizeof(long double *);
+	size = (size_t)( n2 * n3 * n4 * n5 * n6) * sizeof(long double *);
 	if ((pp = (long double **) malloc(size)) == NULL)
 		quit("alloc6longd: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -471,7 +471,7 @@ d_alloc6longd(long int n1, long int n2, long int n3, long int n4, long int n5, l
 		pp[i] = p + i * n1;
 
 	/* now allocate the plane pointers */
-	size = n3 * n4 * n5 * n6 * sizeof(long double **);
+	size = (size_t)( n3 * n4 * n5 * n6) * sizeof(long double **);
 	if ((ppp = (long double ***) malloc(size)) == NULL)
 		quit("alloc6longd: Can't allocate plane pointers\n");
 	/* point to the planes */
@@ -479,7 +479,7 @@ d_alloc6longd(long int n1, long int n2, long int n3, long int n4, long int n5, l
 		ppp[i] = pp + i * n2;
 
 	/* now allocate the cube pointers */
-	size = n4 * n5 * n6 * sizeof(long double ***);
+	size = (size_t)( n4 * n5 * n6) * sizeof(long double ***);
 	if ((pppp = (long double ****) malloc(size)) == NULL)
 		quit("alloc6longd: Can't allocate cube pointers\n");
 	/* point to the cubes */
@@ -487,7 +487,7 @@ d_alloc6longd(long int n1, long int n2, long int n3, long int n4, long int n5, l
 		pppp[i] = ppp + i * n3;
 
 	/* now allocate the hypercube pointers */
-	size = n5 * n6 * sizeof(long double **);
+	size = (size_t)( n5 * n6) * sizeof(long double **);
 	if ((ppppp = (long double *****) malloc(size)) == NULL)
 		quit("alloc6longd: Can't allocate hypercube pointers\n");
 	/* point to hypercubes */
@@ -495,7 +495,7 @@ d_alloc6longd(long int n1, long int n2, long int n3, long int n4, long int n5, l
 		ppppp[i] = pppp + i * n4;
 
 	/* now allocate the hypercube pointers */
-	size = n6 * sizeof(long double *);
+	size = (size_t)( n6) * sizeof(long double *);
 	if ((pppppp = (long double ******) malloc(size)) == NULL)
 		quit("alloc6longd: Can't allocate higher hypercube pointers\n");
 	/* point to hypercubes */
@@ -574,7 +574,7 @@ d_alloc1d(long int n1) {
 		quit("alloc1d: you have asked to allocate an array of size %d\n", n1);
 
 	/* allocate storage */
-	size = n1 * sizeof(double);
+	size = (size_t)(n1) *sizeof(double);
 	if ((p = (double *) malloc(size)) == NULL)
 		quit("alloc1d: Not enough memory size = %d\n", size);
 	for (i = 0; i < n1; i++)
@@ -616,14 +616,14 @@ d_alloc2d(long int n1, long int n2) {
 		quit("alloc2d: you have asked to allocate an array of size %d, %d\n", n1, n2);
 
 	/* first allocate main storage */
-	size = n1 * n2 * sizeof(double);
+	size = (size_t)(n1 * n2) *sizeof(double);
 	if ((p = (double *) malloc(size)) == NULL)
 		quit("alloc2d: Not enough memory\n");
 	for (i = 0; i < n1 * n2; i++)
 		p[i] = 0.0;
 
 	/* now allocate row pointers */
-	size = n2 * sizeof(double *);
+	size = (size_t)(n2) *sizeof(double *);
 	if ((pp = (double **) malloc(size)) == NULL)
 		quit("alloc2d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -680,14 +680,14 @@ d_alloc3d(long int n1, long int n2, long int n3) {
 		quit("alloc3d: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
 
 	/* first allocate main storage */
-	size = n1 * n2 * n3 * sizeof(double);
+	size = (size_t)(n1 * n2 * n3) *sizeof(double);
 	if ((p = (double *) malloc(size)) == NULL)
 		quit("alloc3d: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3; i++)
 		p[i] = 0.0;
 
 	/* now allocate row pointers */
-	size = n2 * n3 * sizeof(double *);
+	size = (size_t)(n2 * n3) *sizeof(double *);
 	if ((pp = (double **) malloc(size)) == NULL)
 		quit("alloc3d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -695,7 +695,7 @@ d_alloc3d(long int n1, long int n2, long int n3) {
 		pp[i] = p + i * n1;
 
 	/* now allocate the plane pointers */
-	size = n3 * sizeof(double **);
+	size = (size_t)(n3) *sizeof(double **);
 	if ((ppp = (double ***) malloc(size)) == NULL)
 		quit("alloc3d: Can't allocate plane pointers\n");
 	/* point to the planes */
@@ -762,14 +762,14 @@ d_alloc4d(long int n1, long int n2, long int n3, long int n4) {
 		quit("alloc4d: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
 
 	/* first allocate main storage */
-	size = n1 * n2 * n3 * n4 * sizeof(double);
+	size = (size_t)(n1 * n2 * n3 * n4) *sizeof(double);
 	if ((p = (double *) malloc(size)) == NULL)
 		quit("alloc4d: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3 * n4; i++)
 		p[i] = 0.0;
 
 	/* now allocate row pointers */
-	size = n2 * n3 * n4 * sizeof(double *);
+	size = (size_t)(n2 * n3 * n4) *sizeof(double *);
 	if ((pp = (double **) malloc(size)) == NULL)
 		quit("alloc4d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -777,7 +777,7 @@ d_alloc4d(long int n1, long int n2, long int n3, long int n4) {
 		pp[i] = p + i * n1;
 
 	/* now allocate the plane pointers */
-	size = n3 * n4 * sizeof(double **);
+	size = (size_t)(n3 * n4) *sizeof(double **);
 	if ((ppp = (double ***) malloc(size)) == NULL)
 		quit("alloc4d: Can't allocate plane pointers\n");
 	/* point to the planes */
@@ -785,7 +785,7 @@ d_alloc4d(long int n1, long int n2, long int n3, long int n4) {
 		ppp[i] = pp + i * n2;
 
 	/* now allocate the cube pointers */
-	size = n4 * sizeof(double *);
+	size = (size_t)(n4) *sizeof(double *);
 	if ((pppp = (double ****) malloc(size)) == NULL)
 		quit("alloc4d: Can't allocate cube pointers\n");
 	/* point to the cubes */
@@ -865,14 +865,14 @@ d_alloc5d(long int n1, long int n2, long int n3, long int n4, long int n5) {
 		quit("alloc5d: you have asked to allocate an array of size %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5);
 
 	/* first allocate main storage */
-	size = n1 * n2 * n3 * n4 * n5 * sizeof(double);
+	size = (size_t)(n1 * n2 * n3 * n4 * n5) * sizeof(double);
 	if ((p = (double *) malloc(size)) == NULL)
 		quit("alloc5d: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3 * n4 * n5; i++)
 		p[i] = 0.0;
 
 	/* now allocate row pointers */
-	size = n2 * n3 * n4 * n5 * sizeof(double *);
+	size = (size_t)(n2 * n3 * n4 * n5) * sizeof(double *);
 	if ((pp = (double **) malloc(size)) == NULL)
 		quit("alloc5d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -880,7 +880,7 @@ d_alloc5d(long int n1, long int n2, long int n3, long int n4, long int n5) {
 		pp[i] = p + i * n1;
 
 	/* now allocate the plane pointers */
-	size = n3 * n4 * n5 * sizeof(double **);
+	size = (size_t)(n3 * n4 * n5) * sizeof(double **);
 	if ((ppp = (double ***) malloc(size)) == NULL)
 		quit("alloc5d: Can't allocate plane pointers\n");
 	/* point to the planes */
@@ -888,7 +888,7 @@ d_alloc5d(long int n1, long int n2, long int n3, long int n4, long int n5) {
 		ppp[i] = pp + i * n2;
 
 	/* now allocate the cube pointers */
-	size = n4 * n5 * sizeof(double *);
+	size = (size_t)(n4 * n5) * sizeof(double *);
 	if ((pppp = (double ****) malloc(size)) == NULL)
 		quit("alloc5d: Can't allocate cube pointers\n");
 	/* point to the cubes */
@@ -896,7 +896,7 @@ d_alloc5d(long int n1, long int n2, long int n3, long int n4, long int n5) {
 		pppp[i] = ppp + i * n3;
 
 	/* now allocate the hypercube pointers */
-	size = n5 * sizeof(double *);
+	size = (size_t)(n5) * sizeof(double *);
 	if ((ppppp = (double *****) malloc(size)) == NULL)
 		quit("alloc5d: Can't allocate hypercube pointers\n");
 	/* point to hypercubes */
@@ -985,14 +985,14 @@ d_alloc6d(long int n1, long int n2, long int n3, long int n4, long int n5, long 
 		quit("alloc6d: you have asked to allocate an array of size %d, %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5, n6);
 
 	/* first allocate main storage */
-	size = n1 * n2 * n3 * n4 * n5 * n6 * sizeof(double);
+	size = (size_t)( n1 * n2 * n3 * n4 * n5 * n6) * sizeof(double);
 	if ((p = (double *) malloc(size)) == NULL)
 		quit("alloc6d: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3 * n4 * n5 * n6; i++)
 		p[i] = 0.0;
 
 	/* now allocate row pointers */
-	size = n2 * n3 * n4 * n5 * n6 * sizeof(double *);
+	size = (size_t)( n2 * n3 * n4 * n5 * n6) * sizeof(double *);
 	if ((pp = (double **) malloc(size)) == NULL)
 		quit("alloc6d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -1000,7 +1000,7 @@ d_alloc6d(long int n1, long int n2, long int n3, long int n4, long int n5, long 
 		pp[i] = p + i * n1;
 
 	/* now allocate the plane pointers */
-	size = n3 * n4 * n5 * n6 * sizeof(double **);
+	size = (size_t)( n3 * n4 * n5 * n6) * sizeof(double **);
 	if ((ppp = (double ***) malloc(size)) == NULL)
 		quit("alloc6d: Can't allocate plane pointers\n");
 	/* point to the planes */
@@ -1008,7 +1008,7 @@ d_alloc6d(long int n1, long int n2, long int n3, long int n4, long int n5, long 
 		ppp[i] = pp + i * n2;
 
 	/* now allocate the cube pointers */
-	size = n4 * n5 * n6 * sizeof(double ***);
+	size = (size_t)( n4 * n5 * n6) * sizeof(double ***);
 	if ((pppp = (double ****) malloc(size)) == NULL)
 		quit("alloc6d: Can't allocate cube pointers\n");
 	/* point to the cubes */
@@ -1016,7 +1016,7 @@ d_alloc6d(long int n1, long int n2, long int n3, long int n4, long int n5, long 
 		pppp[i] = ppp + i * n3;
 
 	/* now allocate the hypercube pointers */
-	size = n5 * n6 * sizeof(double **);
+	size = (size_t)( n5 * n6) * sizeof(double **);
 	if ((ppppp = (double *****) malloc(size)) == NULL)
 		quit("alloc6d: Can't allocate hypercube pointers\n");
 	/* point to hypercubes */
@@ -1024,7 +1024,7 @@ d_alloc6d(long int n1, long int n2, long int n3, long int n4, long int n5, long 
 		ppppp[i] = pppp + i * n4;
 
 	/* now allocate the hypercube pointers */
-	size = n6 * sizeof(double *);
+	size = (size_t)( n6) * sizeof(double *);
 	if ((pppppp = (double ******) malloc(size)) == NULL)
 		quit("alloc6d: Can't allocate higher hypercube pointers\n");
 	/* point to hypercubes */
@@ -1104,7 +1104,7 @@ f_alloc1d(long int n1) {
 		quit("f_alloc1d: you have asked to allocate an array of size %d\n", n1);
 
 	/* allocate storage */
-	size = n1 * sizeof(float);
+	size = (size_t)(n1) *sizeof(float);
 	if ((p = (float *) malloc(size)) == NULL)
 		quit("f_alloc1d: Not enough memory\n");
 	for (i = 0; i < n1; i++)
@@ -1145,14 +1145,14 @@ float **f_alloc2d(long int n1, long int n2) {
 		quit("f_alloc2d: you have asked to allocate an array of size %d, %d\n", n1, n2);
 
 	/* first allocate main storage */
-	size = n1 * n2 * sizeof(float);
+	size = (size_t)(n1 * n2) *sizeof(float);
 	if ((p = (float *) malloc(size)) == NULL)
 		quit("f_alloc2d: Not enough memory\n");
 	for (i = 0; i < n1 * n2; i++)
 		p[i] = 0;
 
 	/* now allocate row pointers */
-	size = n2 * sizeof(float *);
+	size = (size_t)(n2) *sizeof(float *);
 	if ((pp = (float **) malloc(size)) == NULL)
 		quit("f_alloc2d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -1210,14 +1210,14 @@ f_alloc3d(long int n1, long int n2, long int n3) {
 		quit("f_alloc3d: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
 
 	/* first allocate main storage */
-	size = n1 * n2 * n3 * sizeof(float);
+	size = (size_t)(n1 * n2 * n3) *sizeof(float);
 	if ((p = (float *) malloc(size)) == NULL)
 		quit("f_alloc3d: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3; i++)
 		p[i] = 0;
 
 	/* now allocate row pointers */
-	size = n2 * n3 * sizeof(float *);
+	size = (size_t)(n2 * n3) *sizeof(float *);
 	if ((pp = (float **) malloc(size)) == NULL)
 		quit("f_alloc3d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -1225,7 +1225,7 @@ f_alloc3d(long int n1, long int n2, long int n3) {
 		pp[i] = p + i * n1;
 
 	/* now allocate the plane pointers */
-	size = n3 * sizeof(float **);
+	size = (size_t)(n3) *sizeof(float **);
 	if ((ppp = (float ***) malloc(size)) == NULL)
 		quit("f_alloc3d: Can't allocate plane pointers\n");
 	/* point to the planes */
@@ -1291,14 +1291,14 @@ f_alloc4d(long int n1, long int n2, long int n3, long int n4) {
 		quit("f_alloc4d: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
 
 	/* first allocate main storage */
-	size = n1 * n2 * n3 * n4 * sizeof(float);
+	size = (size_t)(n1 * n2 * n3 * n4) *sizeof(float);
 	if ((p = (float *) malloc(size)) == NULL)
 		quit("f_alloc4d: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3 * n4; i++)
 		p[i] = 0;
 
 	/* now allocate row pointers */
-	size = n2 * n3 * n4 * sizeof(float *);
+	size = (size_t)(n2 * n3 * n4) *sizeof(float *);
 	if ((pp = (float **) malloc(size)) == NULL)
 		quit("f_alloc4d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -1306,7 +1306,7 @@ f_alloc4d(long int n1, long int n2, long int n3, long int n4) {
 		pp[i] = p + i * n1;
 
 	/* now allocate the plane pointers */
-	size = n3 * n4 * sizeof(float **);
+	size = (size_t)(n3 * n4) *sizeof(float **);
 	if ((ppp = (float ***) malloc(size)) == NULL)
 		quit("f_alloc4d: Can't allocate plane pointers\n");
 	/* point to the planes */
@@ -1314,7 +1314,7 @@ f_alloc4d(long int n1, long int n2, long int n3, long int n4) {
 		ppp[i] = pp + i * n2;
 
 	/* now allocate the cube pointers */
-	size = n4 * sizeof(float *);
+	size = (size_t)(n4) *sizeof(float *);
 	if ((pppp = (float ****) malloc(size)) == NULL)
 		quit("f_alloc4d: Can't allocate cube pointers\n");
 	/* point to the cubes */
@@ -1384,7 +1384,7 @@ l_alloc1d(long int n1) {
 		quit("l_alloc1d: you have asked to allocate an array of size %d\n", n1);
 
 	/* allocate storage */
-	size = n1 * sizeof(long);
+	size = (size_t)(n1) *sizeof(long);
 	if ((p = (long *) malloc(size)) == NULL)
 		quit("l_alloc1d: Not enough memory\n");
 	for (i = 0; i < n1; i++)
@@ -1426,14 +1426,14 @@ l_alloc2d(long int n1, long int n2) {
 		quit("l_alloc2d: you have asked to allocate an array of size %d, %d\n", n1, n2);
 
 	/* first allocate main storage */
-	size = n1 * n2 * sizeof(long);
+	size = (size_t)(n1 * n2) *sizeof(long);
 	if ((p = (long *) malloc(size)) == NULL)
 		quit("l_alloc2d: Not enough memory\n");
 	for (i = 0; i < n1 * n2; i++)
 		p[i] = 0;
 
 	/* now allocate row pointers */
-	size = n2 * sizeof(long *);
+	size = (size_t)(n2) *sizeof(long *);
 	if ((pp = (long **) malloc(size)) == NULL)
 		quit("l_alloc2d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -1490,14 +1490,14 @@ l_alloc3d(long int n1, long int n2, long int n3) {
 		quit("l_alloc3d: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
 
 	/* first allocate main storage */
-	size = n1 * n2 * n3 * sizeof(long);
+	size = (size_t)(n1 * n2 * n3) *sizeof(long);
 	if ((p = (long *) malloc(size)) == NULL)
 		quit("l_alloc3d: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3; i++)
 		p[i] = 0;
 
 	/* now allocate row pointers */
-	size = n2 * n3 * sizeof(long *);
+	size = (size_t)(n2 * n3) *sizeof(long *);
 	if ((pp = (long **) malloc(size)) == NULL)
 		quit("l_alloc3d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -1505,7 +1505,7 @@ l_alloc3d(long int n1, long int n2, long int n3) {
 		pp[i] = p + i * n1;
 
 	/* now allocate the plane pointers */
-	size = n3 * sizeof(long **);
+	size = (size_t)(n3) *sizeof(long **);
 	if ((ppp = (long ***) malloc(size)) == NULL)
 		quit("l_alloc3d: Can't allocate plane pointers\n");
 	/* point to the planes */
@@ -1564,7 +1564,7 @@ i_alloc1d(long int n1) {
 		quit("i_alloc1d: you have asked to allocate an array of size %d\n", n1);
 
 	/* allocate storage */
-	size = n1 * sizeof(int);
+	size = (size_t)(n1) *sizeof(int);
 	if ((p = (int *) malloc(size)) == NULL)
 		quit("i_alloc1d: Not enough memory\n");
 	for (i = 0; i < n1; i++)
@@ -1606,14 +1606,14 @@ int **i_alloc2d(long int n1, long int n2) {
 		quit("i_alloc2d: you have asked to allocate an array of size %d, %d\n", n1, n2);
 
 	/* first allocate main storage */
-	size = n1 * n2 * sizeof(int);
+	size = (size_t)(n1 * n2) *sizeof(int);
 	if ((p = (int *) malloc(size)) == NULL)
 		quit("i_alloc2d: Not enough memory\n");
 	for (i = 0; i < n1 * n2; i++)
 		p[i] = 0;
 
 	/* now allocate row pointers */
-	size = n2 * sizeof(int *);
+	size = (size_t)(n2) *sizeof(int *);
 	if ((pp = (int **) malloc(size)) == NULL)
 		quit("i_alloc2d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -1669,14 +1669,14 @@ i_alloc3d(long int n1, long int n2, long int n3) {
 		quit("i_alloc3d: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
 
 	/* first allocate main storage */
-	size = n1 * n2 * n3 * sizeof(int);
+	size = (size_t)(n1 * n2 * n3) *sizeof(int);
 	if ((p = (int *) malloc(size)) == NULL)
 		quit("i_alloc3d: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3; i++)
 		p[i] = 0;
 
 	/* now allocate row pointers */
-	size = n2 * n3 * sizeof(int *);
+	size = (size_t)(n2 * n3) *sizeof(int *);
 	if ((pp = (int **) malloc(size)) == NULL)
 		quit("i_alloc3d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -1684,7 +1684,7 @@ i_alloc3d(long int n1, long int n2, long int n3) {
 		pp[i] = p + i * n1;
 
 	/* now allocate the plane pointers */
-	size = n3 * sizeof(int **);
+	size = (size_t)(n3) *sizeof(int **);
 	if ((ppp = (int ***) malloc(size)) == NULL)
 		quit("alloc3d: Can't allocate plane pointers\n");
 	/* point to the planes */
@@ -1751,14 +1751,14 @@ i_alloc4d(long int n1, long int n2, long int n3, long int n4) {
 		quit("i_alloc4d: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
 
 	/* first allocate main storage */
-	size = n1 * n2 * n3 * n4 * sizeof(int);
+	size = (size_t)(n1 * n2 * n3 * n4) *sizeof(int);
 	if ((p = (int *) malloc(size)) == NULL)
 		quit("i_alloc4d: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3 * n4; i++)
 		p[i] = 0;
 
 	/* now allocate row pointers */
-	size = n2 * n3 * n4 * sizeof(int *);
+	size = (size_t)(n2 * n3 * n4) *sizeof(int *);
 	if ((pp = (int **) malloc(size)) == NULL)
 		quit("i_alloc4d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -1766,7 +1766,7 @@ i_alloc4d(long int n1, long int n2, long int n3, long int n4) {
 		pp[i] = p + i * n1;
 
 	/* now allocate the plane pointers */
-	size = n3 * n4 * sizeof(int **);
+	size = (size_t)(n3 * n4) *sizeof(int **);
 	if ((ppp = (int ***) malloc(size)) == NULL)
 		quit("i_alloc4d: Can't allocate plane pointers\n");
 	/* point to the planes */
@@ -1774,7 +1774,7 @@ i_alloc4d(long int n1, long int n2, long int n3, long int n4) {
 		ppp[i] = pp + i * n2;
 
 	/* now allocate the cube pointers */
-	size = n4 * sizeof(int *);
+	size = (size_t)(n4) *sizeof(int *);
 	if ((pppp = (int ****) malloc(size)) == NULL)
 		quit("i_alloc4d: Can't allocate cube pointers\n");
 	/* point to the cubes */
@@ -1845,7 +1845,7 @@ s_alloc1d(long int n1) {
 		quit("s_alloc1d: you have asked to allocate an array of size %d\n", n1);
 
 	/* allocate storage */
-	size = n1 * sizeof(short);
+	size = (size_t)(n1) *sizeof(short);
 	if ((p = (short *) malloc(size)) == NULL)
 		quit("s_alloc1d: Not enough memory\n");
 	for (i = 0; i < n1; i++)
@@ -1885,14 +1885,14 @@ s_alloc2d(long int n1, long int n2) {
 		quit("s_alloc2d: you have asked to allocate an array of size %d, %d\n", n1, n2);
 
 	/* first allocate main storage */
-	size = n1 * n2 * sizeof(short);
+	size = (size_t)(n1 * n2) *sizeof(short);
 	if ((p = (short *) malloc(size)) == NULL)
 		quit("s_alloc2d: Not enough memory\n");
 	for (i = 0; i < n1 * n2; i++)
 		p[i] = 0;
 
 	/* now allocate row pointers */
-	size = n2 * sizeof(short *);
+	size = (size_t)(n2) *sizeof(short *);
 	if ((pp = (short **) malloc(size)) == NULL)
 		quit("s_alloc2d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -1948,14 +1948,14 @@ s_alloc3d(long int n1, long int n2, long int n3) {
 		quit("s_alloc3d: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
 
 	/* first allocate main storage */
-	size = n1 * n2 * n3 * sizeof(short);
+	size = (size_t)(n1 * n2 * n3) *sizeof(short);
 	if ((p = (short *) malloc(size)) == NULL)
 		quit("s_alloc3d: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3; i++)
 		p[i] = 0;
 
 	/* now allocate row pointers */
-	size = n2 * n3 * sizeof(short *);
+	size = (size_t)(n2 * n3) *sizeof(short *);
 	if ((pp = (short **) malloc(size)) == NULL)
 		quit("s_alloc3d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -1963,7 +1963,7 @@ s_alloc3d(long int n1, long int n2, long int n3) {
 		pp[i] = p + i * n1;
 
 	/* now allocate the plane pointers */
-	size = n3 * sizeof(short **);
+	size = (size_t)(n3) *sizeof(short **);
 	if ((ppp = (short ***) malloc(size)) == NULL)
 		quit("s_alloc3d: Can't allocate plane pointers\n");
 	/* point to the planes */
@@ -2024,14 +2024,14 @@ s_alloc4d(long int n1, long int n2, long int n3, long int n4) {
 		quit("s_alloc4d: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
 
 	/* first allocate main storage */
-	size = n1 * n2 * n3 * n4 * sizeof(short);
+	size = (size_t)(n1 * n2 * n3 * n4) *sizeof(short);
 	if ((p = (short *) malloc(size)) == NULL)
 		quit("s_alloc4d: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3 * n4; i++)
 		p[i] = 0;
 
 	/* now allocate row pointers */
-	size = n2 * n3 * n4 * sizeof(short *);
+	size = (size_t)(n2 * n3 * n4) *sizeof(short *);
 	if ((pp = (short **) malloc(size)) == NULL)
 		quit("s_alloc4d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -2039,7 +2039,7 @@ s_alloc4d(long int n1, long int n2, long int n3, long int n4) {
 		pp[i] = p + i * n1;
 
 	/* now allocate the plane pointers */
-	size = n3 * n4 * sizeof(short **);
+	size = (size_t)(n3 * n4) *sizeof(short **);
 	if ((ppp = (short ***) malloc(size)) == NULL)
 		quit("s_alloc4d: Can't allocate plane pointers\n");
 	/* point to the planes */
@@ -2047,7 +2047,7 @@ s_alloc4d(long int n1, long int n2, long int n3, long int n4) {
 		ppp[i] = pp + i * n2;
 
 	/* now allocate the cube pointers */
-	size = n4 * sizeof(short *);
+	size = (size_t)(n4) *sizeof(short *);
 	if ((pppp = (short ****) malloc(size)) == NULL)
 		quit("s_alloc4d: Can't allocate cube pointers\n");
 	/* point to the cubes */
@@ -2110,7 +2110,7 @@ c_alloc1d(long int n1) {
 		quit("c_alloc1d: you have asked to allocate an array of size %d\n", n1);
 
 	/* allocate storage */
-	size = n1 * sizeof(char);
+	size = (size_t)(n1) *sizeof(char);
 	if ((p = (char *) malloc(size)) == NULL)
 		quit("c_alloc1d: Not enough memory\n");
 	for (i = 0; i < n1; i++)
@@ -2149,14 +2149,14 @@ char **c_alloc2d(long int n1, long int n2) {
 		quit("c_alloc2d: you have asked to allocate an array of size %d, %d\n", n1, n2);
 
 	/* first allocate main storage */
-	size = n1 * n2 * sizeof(char);
+	size = (size_t)(n1 * n2) *sizeof(char);
 	if ((p = (char *) malloc(size)) == NULL)
 		quit("c_alloc2d: Not enough memory\n");
 	for (i = 0; i < n1 * n2; i++)
 		p[i] = 0;
 
 	/* now allocate row pointers */
-	size = n2 * sizeof(char *);
+	size = (size_t)(n2) *sizeof(char *);
 	if ((pp = (char **) malloc(size)) == NULL)
 		quit("c_alloc2d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -2212,14 +2212,14 @@ c_alloc3d(long int n1, long int n2, long int n3) {
 		quit("c_alloc3d: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
 
 	/* first allocate main storage */
-	size = n1 * n2 * n3 * sizeof(char);
+	size = (size_t)(n1 * n2 * n3) *sizeof(char);
 	if ((p = (char *) malloc(size)) == NULL)
 		quit("c_alloc3d: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3; i++)
 		p[i] = 0;
 
 	/* now allocate row pointers */
-	size = n2 * n3 * sizeof(char *);
+	size = (size_t)(n2 * n3) *sizeof(char *);
 	if ((pp = (char **) malloc(size)) == NULL)
 		quit("c_alloc3d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -2227,7 +2227,7 @@ c_alloc3d(long int n1, long int n2, long int n3) {
 		pp[i] = p + i * n1;
 
 	/* now allocate the plane pointers */
-	size = n3 * sizeof(char **);
+	size = (size_t)(n3) *sizeof(char **);
 	if ((ppp = (char ***) malloc(size)) == NULL)
 		quit("c_alloc3d: Can't allocate plane pointers\n");
 	/* point to the planes */
@@ -2288,14 +2288,14 @@ c_alloc4d(long int n1, long int n2, long int n3, long int n4) {
 		quit("c_alloc4d: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
 
 	/* first allocate main storage */
-	size = n1 * n2 * n3 * n4 * sizeof(char);
+	size = (size_t)(n1 * n2 * n3 * n4) *sizeof(char);
 	if ((p = (char *) malloc(size)) == NULL)
 		quit("c_alloc4d: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3 * n4; i++)
 		p[i] = 0;
 
 	/* now allocate row pointers */
-	size = n2 * n3 * n4 * sizeof(char *);
+	size = (size_t)(n2 * n3 * n4) *sizeof(char *);
 	if ((pp = (char **) malloc(size)) == NULL)
 		quit("c_alloc4d: Can't allocate row pointers\n");
 	/* point to the rows */
@@ -2303,7 +2303,7 @@ c_alloc4d(long int n1, long int n2, long int n3, long int n4) {
 		pp[i] = p + i * n1;
 
 	/* now allocate the plane pointers */
-	size = n3 * n4 * sizeof(char **);
+	size = (size_t)(n3 * n4) *sizeof(char **);
 	if ((ppp = (char ***) malloc(size)) == NULL)
 		quit("c_alloc4d: Can't allocate plane pointers\n");
 	/* point to the planes */
@@ -2311,7 +2311,7 @@ c_alloc4d(long int n1, long int n2, long int n3, long int n4) {
 		ppp[i] = pp + i * n2;
 
 	/* now allocate the cube pointers */
-	size = n4 * sizeof(char *);
+	size = (size_t)(n4) *sizeof(char *);
 	if ((pppp = (char ****) malloc(size)) == NULL)
 		quit("c_alloc4d: Can't allocate cube pointers\n");
 	/* point to the cubes */

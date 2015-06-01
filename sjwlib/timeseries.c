@@ -146,9 +146,9 @@ void tsRead(char *folderName, char *name, TimeSeries *ts) {
 	ts->nv = df->nv;
 
 	/* Copy variables */
-	if ((ts->varname = (char **) malloc(sizeof(char *) * df->nv)) == NULL)
+	if ((ts->varname = (char **) malloc(sizeof(char *) * (size_t)df->nv)) == NULL)
 		quit("tsRead: Failed to allocate memory for variable names.\n");
-	memset(ts->varname, 0, sizeof(char *) * df->nv);
+	memset(ts->varname, 0, sizeof(char *) * (size_t)df->nv);
 	for (i = 0; i < df->nv; ++i) {
 		ts->varname[i] = (char *) malloc(sizeof(char) * (strlen(df->variables[i].name) + 1));
 		if (ts->varname[i] == NULL)
@@ -156,9 +156,9 @@ void tsRead(char *folderName, char *name, TimeSeries *ts) {
 		strcpy(ts->varname[i], df->variables[i].name);
 	}
 
-	if ((ts->varunit = (char **) malloc(sizeof(char *) * df->nv)) == NULL)
+	if ((ts->varunit = (char **) malloc(sizeof(char *) * (size_t)df->nv)) == NULL)
 		quit("tsRead: Failed to allocate memory for variable units.\n");
-	memset(ts->varunit, 0, sizeof(char *) * df->nv);
+	memset(ts->varunit, 0, sizeof(char *) * (size_t)df->nv);
 	for (i = 0; i < df->nv; ++i) {
 		if (df->variables[i].units != NULL) {
 			ts->varunit[i] = (char *) malloc(sizeof(char) * (strlen(df->variables[i].units) + 1));
@@ -328,8 +328,8 @@ double tsEvalXYR(TimeSeries *ts, int id, double t, double x, double y, int rwind
 				 * provide analytic attributes if these already exist
 				 * in the file as global attributes. */
 				else if ((vx->nd == 2) && (vy->nd == 2)) {
-					int dim1size = df->dimensions[vx->dimids[0]].size;
-					int dim2size = df->dimensions[vx->dimids[1]].size;
+					int dim1size = (int)df->dimensions[vx->dimids[0]].size;
+					int dim2size = (int)df->dimensions[vx->dimids[1]].size;
 
 					Attribute *gt = dfGetGlobalAttribute(df, "gridtype");
 					if (gt != NULL) {
@@ -601,7 +601,7 @@ int tsIndex(TimeSeries *ts, char *name) {
 void tsNewTimeUnits(TimeSeries *ts, char *newunits) {
 	Datafile *df = ts->df;
 
-	ChangeTimeUnits(ts->t_units, newunits, df->records, df->nrecords);
+	ChangeTimeUnits(ts->t_units, newunits, df->records, (int)df->nrecords);
 
 	/* Store new units in time series */
 	if ((ts->t_units = (char *) realloc((void *) ts->t_units, strlen(newunits) + 1)) == NULL)

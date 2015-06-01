@@ -283,7 +283,7 @@ pointinpoly(dpoint p, polyline pl)
 	/* divide by 2 to get the actual number of crossings -
 	 * if odd, the point is inside
 	 */
-        return( (cnum/2)%2 );
+        return(int)( (cnum/2)%2 );
 }
 
 
@@ -513,7 +513,7 @@ smoothpolyline(polyline *pl, long int ns)
     /* loop to evaluate interpolated x values */
     for(i=0; i<ns; i++) {
 	/* calculate distance, evaluate spline */
-	if( i< ns-1 ) dist = i*d[pl->np -1] / (ns-1);
+	if( i< ns-1 ) dist = (double)i*d[pl->np -1] / (double)(ns-1);
 	else dist = d[pl->np -1];
 	dsplint(d,x1,ydd,np,dist,&x2[i]);
     }
@@ -523,7 +523,7 @@ smoothpolyline(polyline *pl, long int ns)
     /* loop to evaluate interpolated y values */
     for(i=0; i<ns; i++) {
 	/* calculate distance, evaluate spline */
-	if( i< ns-1) dist = i*d[pl->np -1] / (ns-1);
+	if( i< ns-1) dist = (double)i*d[pl->np -1] / (double)(ns-1);
 	else dist = d[pl->np -1];
 	dsplint(d,y1,ydd,np,dist,&y2[i]);
     }
@@ -1097,7 +1097,7 @@ polyclip(rect *clipWindow, polyline *pl, polyline ***outputList) {
     if (numPolys) {
         /* We've found at least one intersection polygon; package
          * it/them up into outputList and we're done. */
-        *outputList = malloc(numPolys * sizeof(polyline *));
+        *outputList = malloc((size_t)numPolys * sizeof(polyline *));
         for (i = 0, aux = root; i < numPolys; i++, aux = aux->nextPoly)
             (*outputList)[i] = polylineFromWaNode(aux);
     }

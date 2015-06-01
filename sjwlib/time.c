@@ -88,17 +88,17 @@ caldat(long int julian, int *mm, int *id, int *iyyy)
 
 	if (julian >= IGREG) {
 		jalpha = (long)(((float) (julian-1867216)-0.25)/36524.25);
-		ja = julian+1+jalpha-(long) (0.25*jalpha);
+		ja = julian+1+jalpha-(long) (0.25*(double)jalpha);
 	} else
 		ja = julian;
 	jb = ja+1524;
 	jc = (long)(6680.0+((float) (jb-2439870)-122.1)/365.25);
-	jd = (long)(365*jc+(0.25*jc));
-	je = (long)((jb-jd)/30.6001);
-	*id = jb-jd-(int) (30.6001*je);
-	*mm = je-1;
+	jd = (long)(365*(double)jc+(0.25*(double)jc));
+	je = (long)((double)(jb-jd)/30.6001);
+	*id = (int)(jb-jd)-(int) (30.6001*(double)je);
+	*mm = (int)je-1;
 	if (*mm > 12) *mm -= 12;
-	*iyyy = jc-4715;
+	*iyyy = (int)jc-4715;
 	if (*mm > 2) --(*iyyy);
 	if (*iyyy <= 0) --(*iyyy);
 }
@@ -119,7 +119,7 @@ double tojul(int y, int mo, int d, int h, int mi, int s)
 	double j;
 	double frac;
 
-	j = julday(mo,d,y);
+	j = (double)julday(mo,d,y);
 	frac = ((h*60.0 + mi)*60.0 + s)/86400.0;
 	return(j+frac-0.5);
 }
@@ -142,7 +142,7 @@ void todat(double j, int *y, int *mo, int *d, int *h, int *mi, int *s)
 	ij = (long)(floor(j+0.5));
 	caldat(ij,mo,d,y);
 
-	sec = (j + 0.5 - ij) * 86400.0;
+	sec = (j + 0.5 - (double)ij) * 86400.0;
 	*h = (int)floor(sec/3600.0);
 	sec -= *h * 3600.0;
 	*mi = (int)floor(sec/60.0);
@@ -219,9 +219,9 @@ int strtosecs(char *str, double *sec)
 
 	/* Convert units to lower case */
 	for(i=0; i<strlen(u); i++)
-	    u[i] = tolower(u[i]);
+	    u[i] = (char)tolower(u[i]);
 	/* Strip plural trailing s */
-	if( (i=strlen(u)) > 2 && u[i-1] == 's' )
+	if( (i=(unsigned int)strlen(u)) > 2 && u[i-1] == 's' )
 	    u[i-1] = 0;
 	/* Search through list for matching units */
 	for(i=0; sec_conv[i].unit; i++)

@@ -81,7 +81,7 @@ long int nsimm	/* number of symmetric cells in e2 reflected about sigma = 1 */
     costh = cos(th);
 
     /* tau spacing */
-    dtau = (taumax - taumin)/nce1;
+    dtau = (taumax - taumin)/(double)nce1;
     sigma = 1.0;
     for(j=0; j<nce2+1; j++) {
 	for(i=0; i<nce1+1; i++) {
@@ -96,7 +96,7 @@ long int nsimm	/* number of symmetric cells in e2 reflected about sigma = 1 */
     }
 
     /* shift and reflect as necessary for symmetric cells */
-    for(j=nce2; j>=nsimm; j--)
+    for(j=(int)nce2; j>=(int)nsimm; j--)
 	for(i=0; i<nce1+1; i++) {
 	    x[j][i] = x[j-nsimm][i];
 	    y[j][i] = y[j-nsimm][i];

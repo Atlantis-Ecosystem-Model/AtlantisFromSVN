@@ -196,7 +196,7 @@ void dfSetRecord(Datafile *df, int varid) {
 		free(data);
 	}
 	rv->start_record = 0;
-	rv->nrecords = df->dimensions[recdimid].size;
+	rv->nrecords = (int)df->dimensions[recdimid].size;
 
 	/* Copy over the record information. */
 	df->records = rv->data;
@@ -219,7 +219,7 @@ void dfSetRecord(Datafile *df, int varid) {
 			v->dim_as_record = 1;
 			if (v->data != NULL) {
 				v->start_record = 0;
-				v->nrecords = df->nrecords;
+				v->nrecords = (int)df->nrecords;
 			} else {
 				v->start_record = 0;
 				v->nrecords = 0;
@@ -246,7 +246,7 @@ void dfSetRecord(Datafile *df, int varid) {
 int dfFindRecord(Datafile *df, double r, int *before, int *after, double *frac) {
 	int imid;
 	int ilow = 0;
-	int ihigh = df->nrecords - 1;
+	int ihigh = (int)df->nrecords - 1;
 
 	if (df->records == NULL) {
 		*before = 0;
@@ -296,7 +296,7 @@ int dfFindRecord(Datafile *df, double r, int *before, int *after, double *frac) 
  */
 int dfFindTime(Datafile *df, double r, int rwind, double *newt) {
 	int ilow = 0;
-	int ihigh = df->nrecords - 1;
+	int ihigh = (int)df->nrecords - 1;
 
 	if (df->records == NULL) {
 		*newt = r;
@@ -668,8 +668,8 @@ void dfAddTextAttribute(Datafile *df, Variable *v, const char *name, const char 
 	int na = v->na + 1;
 	Attribute *atts = NULL;
 
-	atts = (Attribute*) malloc(na * sizeof(Attribute));
-	memset(atts, 0, na * sizeof(Attribute));
+	atts = (Attribute*) malloc((size_t)na * sizeof(Attribute));
+	memset(atts, 0, (size_t)na * sizeof(Attribute));
 
 	/* Copy over the attribute information to the new atts array */
 	for (i = 0; i < v->na; ++i) {
@@ -683,9 +683,9 @@ void dfAddTextAttribute(Datafile *df, Variable *v, const char *name, const char 
 	 * table. */
 	atts[v->na].name = (char *) malloc((strlen(name) + 1) * sizeof(char));
 	strcpy(atts[v->na].name, name);
-	atts[v->na].n = strlen(text);
+	atts[v->na].n = (int)strlen(text);
 	atts[v->na].type = AT_TEXT;
-	atts[v->na].value = (void*) malloc(sizeof(char) * (atts[v->na].n + 1));
+	atts[v->na].value = (void*) malloc(sizeof(char) * (size_t)(atts[v->na].n + 1));
 	strcpy((char*) atts[v->na].value, text);
 
 	/* Swizzle the old for the new, and free the old. */
@@ -715,7 +715,7 @@ void dfCheckRecords(Datafile *df) {
 	}
 
 	if (failed) {
-		for (i = df->nrecords - 1; i > 0; i--) {
+		for (i = (int)df->nrecords - 1; i > 0; i--) {
 			if (df->records[i] >= df->records[i - 1]){
 				quit("tsCheckRecords: Records out of order, %s, record=%g\n", df->name, df->records[i]);
 			}
@@ -732,7 +732,7 @@ void dfCheckRecords(Datafile *df) {
  * @see quit() If anything goes wrong.
  */
 void dfPrintInfo(Datafile *df, FILE *fp, int level) {
-	int last = df->nrecords - 1;
+	int last = (int)df->nrecords - 1;
 	int i, j, n;
 
 	fprintf(fp, "Data file: %s\n", df->name);
@@ -973,8 +973,8 @@ void df_netcdf_read(int fid, Datafile *df) {
 	df->ri = -1;
 	nc_inq_ndims(df->ncid, &df->nd);
 	if (df->nd > 0) {
-		df->dimensions = (Dimension *) malloc(df->nd * sizeof(Dimension));
-		memset(df->dimensions, 0, df->nd * sizeof(Dimension));
+		df->dimensions = (Dimension *) malloc((size_t)df->nd * sizeof(Dimension));
+		memset(df->dimensions, 0, (size_t)df->nd * sizeof(Dimension));
 		for (i = 0; i < df->nd; ++i) {
 			df->dimensions[i].dimid = i;
 			nc_inq_dim(df->ncid, i, line, &df->dimensions[i].size);
@@ -994,8 +994,8 @@ void df_netcdf_read(int fid, Datafile *df) {
 	 * and allocate the array */
 	nc_inq_nvars(df->ncid, &df->nv);
 	if (df->nv > 0) {
-		df->variables = (Variable *) malloc(df->nv * sizeof(Variable));
-		memset(df->variables, 0, df->nv * sizeof(Variable));
+		df->variables = (Variable *) malloc((size_t)df->nv * sizeof(Variable));
+		memset(df->variables, 0, (size_t)df->nv * sizeof(Variable));
 		for (i = 0; i < df->nv; ++i) {
 			Variable *v = &df->variables[i];
 
@@ -1011,7 +1011,7 @@ void df_netcdf_read(int fid, Datafile *df) {
 
 			/* Extract the dimension information for each variable */
 			nc_inq_varndims(df->ncid, v->varid, &v->nd);
-			v->dimids = (int *) malloc(v->nd * sizeof(int));
+			v->dimids = (int *) malloc((size_t)v->nd * sizeof(int));
 			nc_inq_vardimid(df->ncid, v->varid, v->dimids);
 
 			/* Loop through all of the attributes. Take special care to
@@ -1019,8 +1019,8 @@ void df_netcdf_read(int fid, Datafile *df) {
 			 * coord type.  Coordinates are checked later. */
 			nc_inq_varnatts(df->ncid, v->varid, &v->na);
 			if (v->na > 0) {
-				v->attributes = (Attribute*) malloc(v->na * sizeof(Attribute));
-				memset(v->attributes, 0, v->na * sizeof(Attribute));
+				v->attributes = (Attribute*) malloc((size_t)v->na * sizeof(Attribute));
+				memset(v->attributes, 0, (size_t)v->na * sizeof(Attribute));
 				for (j = 0; j < v->na; ++j) {
 					Attribute *a = &v->attributes[j];
 
@@ -1051,8 +1051,8 @@ void df_netcdf_read(int fid, Datafile *df) {
 		/* Read the global attributes */
 		nc_inq_natts(df->ncid, &df->na);
 		if (df->na > 0) {
-			df->attributes = (Attribute*) malloc(df->na * sizeof(Attribute));
-			memset(df->attributes, 0, df->na * sizeof(Attribute));
+			df->attributes = (Attribute*) malloc((size_t)df->na * sizeof(Attribute));
+			memset(df->attributes, 0, (size_t)df->na * sizeof(Attribute));
 			for (j = 0; j < df->na; ++j)
 				df_netcdf_read_attrib(df, NC_GLOBAL, j, &df->attributes[j]);
 		}
@@ -1118,7 +1118,7 @@ void trim(char *s)
 	}
 
 	// Trim spaces and tabs from end:
-	i=strlen(s)-1;
+	i=(int)strlen(s)-1;
 
 	while((s[i]==' ')||(s[i]=='\t') || (s[i]=='\n')|| (s[i]=='\r')) {
 		i--;
@@ -1160,8 +1160,8 @@ void df_ascii_read(FILE *fp, Datafile *df) {
 	skipToKeyEnd(fp, "## COLUMNS");
 	fscanf(fp, "%d", &n);
 
-	df->variables = (Variable*) malloc(n * sizeof(Variable));
-	memset(df->variables, 0, n * sizeof(Variable));
+	df->variables = (Variable*) malloc((size_t)n * sizeof(Variable));
+	memset(df->variables, 0, (size_t)n * sizeof(Variable));
 
 	/* Populate the arrays with meta data */
 	if (n < 1)
@@ -1220,12 +1220,12 @@ void df_ascii_read(FILE *fp, Datafile *df) {
 		/* loop */;
 	if (n < 1)
 		quit("df_ascii_read: No data in file\n");
-	df->dimensions[0].size = n;
+	df->dimensions[0].size = (size_t)n;
 
 	/* Allocate data memory and store pointer to record value (if applic) */
 	for (i = 0; i < df->nv; ++i) {
 		df->variables[i].nd = 1;
-		df->variables[i].dimids = malloc(sizeof(int) * df->variables[i].nd);
+		df->variables[i].dimids = malloc(sizeof(int) * (size_t)df->variables[i].nd);
 		df->variables[i].dimids[0] = 0;
 		df->variables[i].start_record = 0;
 		df->variables[i].nrecords = 1;
@@ -1308,8 +1308,8 @@ void df_netcdf_read_attrib(Datafile *df, int varid, int attnum, Attribute *a) {
 	/* Get the attribute type and length */
 	nc_inq_att(df->ncid, varid, a->name, &type, (size_t *) &a->n);
 	if (type == NC_CHAR) {
-		a->value = (void*) malloc(sizeof(char) * (a->n + 1));
-		memset(a->value, 0, sizeof(char) * (a->n + 1));
+		a->value = (void*) malloc(sizeof(char) * (size_t)(a->n + 1));
+		memset(a->value, 0, sizeof(char) * (size_t)(a->n + 1));
 		nc_get_att_text(df->ncid, varid, a->name, (char*) a->value);
 		a->type = AT_TEXT;
 	}
@@ -1317,13 +1317,13 @@ void df_netcdf_read_attrib(Datafile *df, int varid, int attnum, Attribute *a) {
 	else if (a->n > 0) {
 		switch (type) {
 		case NC_BYTE:
-			a->value = (void*) malloc(sizeof(char) * a->n);
+			a->value = (void*) malloc(sizeof(char) * (size_t)a->n);
 			nc_get_att_schar(df->ncid, varid, a->name, (signed char*) a->value);
 			a->type = AT_BYTE;
 			break;
 
 		case NC_FLOAT:
-			a->value = (void*) malloc(sizeof(float) * a->n);
+			a->value = (void*) malloc(sizeof(float) * (size_t)a->n);
 			nc_get_att_float(df->ncid, varid, a->name, (float*) a->value);
 			a->type = AT_FLOAT;
 			break;
@@ -1331,19 +1331,19 @@ void df_netcdf_read_attrib(Datafile *df, int varid, int attnum, Attribute *a) {
 		case NC_DOUBLE:
 //			a->value = (void*) malloc(sizeof(double) * a->n);
 //			nc_get_att_double(df->ncid, varid, a->name, (double*) a->value);
-			a->value = (void*) malloc(sizeof(double) * a->n);
+			a->value = (void*) malloc(sizeof(double) *(size_t)a->n);
 			nc_get_att_double(df->ncid, varid, a->name, (double*) a->value);
 			a->type = AT_DOUBLE;
 			break;
 
 		case NC_SHORT:
-			a->value = (void*) malloc(sizeof(short) * a->n);
+			a->value = (void*) malloc(sizeof(short) * (size_t)a->n);
 			nc_get_att_short(df->ncid, varid, a->name, (short*) a->value);
 			a->type = AT_SHORT;
 			break;
 
 		case NC_INT:
-			a->value = (void*) malloc(sizeof(int) * a->n);
+			a->value = (void*) malloc(sizeof(int) * (size_t)a->n);
 			nc_get_att_int(df->ncid, varid, a->name, (int*) a->value);
 			a->type = AT_INT;
 			break;
@@ -1366,28 +1366,28 @@ void df_alloc_data_record(Datafile *df, Variable *v, int r) {
 		break;
 
 	case 1:
-		e1 = df->dimensions[v->dimids[0]].size;
+		e1 = (int)df->dimensions[v->dimids[0]].size;
 		VAR_1D(v)[r] = alloc1d(e1);
 		break;
 
 	case 2:
-		e1 = df->dimensions[v->dimids[0]].size;
-		e2 = df->dimensions[v->dimids[1]].size;
+		e1 = (int)df->dimensions[v->dimids[0]].size;
+		e2 = (int)df->dimensions[v->dimids[1]].size;
 		VAR_2D(v)[r] = alloc2d(e2, e1);
 		break;
 
 	case 3:
-		e1 = df->dimensions[v->dimids[0]].size;
-		e2 = df->dimensions[v->dimids[1]].size;
-		e3 = df->dimensions[v->dimids[2]].size;
+		e1 = (int)df->dimensions[v->dimids[0]].size;
+		e2 = (int)df->dimensions[v->dimids[1]].size;
+		e3 = (int)df->dimensions[v->dimids[2]].size;
 		VAR_3D(v)[r] = alloc3d(e3, e2, e1);
 		break;
 
 	case 4:
-		e1 = df->dimensions[v->dimids[0]].size;
-		e2 = df->dimensions[v->dimids[1]].size;
-		e3 = df->dimensions[v->dimids[2]].size;
-		e4 = df->dimensions[v->dimids[3]].size;
+		e1 = (int)df->dimensions[v->dimids[0]].size;
+		e2 = (int)df->dimensions[v->dimids[1]].size;
+		e3 = (int)df->dimensions[v->dimids[2]].size;
+		e4 = (int)df->dimensions[v->dimids[3]].size;
 		VAR_4D(v)[r] = alloc4d(e4, e3, e2, e1);
 		break;
 
@@ -1404,14 +1404,14 @@ double* df_alloc_data(Datafile *df, Variable *v) {
 
 	switch (v->nd) {
 	case 0:
-		data = (double*) malloc(sizeof(double) * v->nrecords);
+		data = (double*) malloc(sizeof(double) * (size_t)v->nrecords);
 		break;
 
 	case 1:
 	case 2:
 	case 3:
 	case 4:
-		data = (double*) malloc(sizeof(double *) * v->nrecords);
+		data = (double*) malloc(sizeof(double *) * (size_t)v->nrecords);
 		break;
 
 	default:
@@ -1499,7 +1499,7 @@ void df_read_data(Datafile *df, Variable *v, int r) {
 				v->name);
 
 	if (v->dim_as_record) {
-		start[i] = r;
+		start[i] = (size_t)r;
 		count[i++] = 1;
 	}
 
@@ -1645,8 +1645,8 @@ void df_shift_data(Datafile *df, Variable *v, int nrecs) {
 		nrecs += nstart;
 		nstart = 0;
 	} else if ((nstart + v->nrecords) > df->nrecords) {
-		nrecs -= (df->nrecords - (nstart + v->nrecords));
-		nstart = df->nrecords - v->nrecords - 1;
+		nrecs -= ((int)df->nrecords - (nstart + (int)v->nrecords));
+		nstart = (int)df->nrecords - (int)v->nrecords - 1;
 	}
 
 	if (nrecs < v->nrecords) {
