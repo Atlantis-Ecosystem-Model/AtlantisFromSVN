@@ -88,7 +88,7 @@ void Read_Econ_Time_Series(char *folderPath, char *name, char *tsname, char *t_u
 	i = nnts - 1;
 
 	/* Allocate memory for list of time series */
-    if( (fts=(FisheryTimeSeries *)malloc(nnts*sizeof(FisheryTimeSeries))) == NULL )
+    if( (fts=(FisheryTimeSeries *)malloc((size_t)nnts*sizeof(FisheryTimeSeries))) == NULL )
         quit("Read_Econ_Time_Series: Can't allocate memory for economic %s time series list\n", tsname);
 
     readkeyprm_i(fp,"nEconts",&nEconts);
