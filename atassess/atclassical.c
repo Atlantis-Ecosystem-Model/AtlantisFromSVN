@@ -1177,9 +1177,9 @@ void CalculateFref(MSEBoxModel *bm, int sp, FILE *ofp, int typecall) {
 		/* Run model forward to see what biomass is reached with current F and M values and then scale F until
 		 end up with desired Fref points */
 
-        nc = (int) (floor(na / nasize));
         if(!typecall) {
             for (na = 0; na < nageclass; na++) {
+            	nc = (int) (floor(na / nasize));
                 num_nyr[na][est1_id] = initVERTinfo[sp][nc][DEN_id] / nasize;
                 num_nyr[na][est2_id] = initVERTinfo[sp][nc][DEN_id] / nasize;
             }
