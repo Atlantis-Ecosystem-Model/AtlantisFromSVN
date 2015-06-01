@@ -449,7 +449,7 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
     Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualbiom, Nregions, Nstocks, FunctGroupArray[groupIndex].numCohorts, 0.0);
     Util_Init_3D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatchsize, Nregions, Nstocks, FunctGroupArray[groupIndex].numCohorts, 0.0);
     
-    Util_Init_2D_Int(bm->RBCestimation.RBCspeciesArray[groupIndex].Ia, Nfleets, Nregions, 0.0);
+    Util_Init_2D_Int(bm->RBCestimation.RBCspeciesArray[groupIndex].Ia, Nfleets, Nregions, 0);
   
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
         // map operating model fishery to assessment fishery for the species
