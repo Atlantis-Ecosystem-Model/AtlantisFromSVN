@@ -37,34 +37,34 @@ typedef enum {
 	SHARK,
 	FISH,
 	LG_PHY,
-    SM_PHY,
-    SM_ZOO,
-    MED_ZOO,
-    LG_ZOO,
-    //JELLY,
-    CEP,
-    PWN,
-    PL_BACT,
-    SED_BACT,
-    ICE_BACT,
-    SM_INF,
-    LG_INF,
-    SED_EP_FF,
-    SED_EP_OTHER,
-    MOB_EP_OTHER,
-    CORAL,
-    PHYTOBEN,
-    LAB_DET,
-    REF_DET,
-    CARRION,
-    MICROPHTYBENTHOS,
-    DINOFLAG,
-    ICE_DIATOMS, //(diatoms)
-    ICE_MIXOTROPHS, //(dinoflagellates)
-    ICE_ZOOBIOTA, 	//(small zooplankton)
-    SEAGRASS,
-    TURF,
-    NUM_GROUP_TYPES
+	SM_PHY,
+	SM_ZOO,
+	MED_ZOO,
+	LG_ZOO,
+	//JELLY,
+	CEP,
+	PWN,
+	PL_BACT,
+	SED_BACT,
+	ICE_BACT,
+	SM_INF,
+	LG_INF,
+	SED_EP_FF,
+	SED_EP_OTHER,
+	MOB_EP_OTHER,
+	CORAL,
+	PHYTOBEN,
+	LAB_DET,
+	REF_DET,
+	CARRION,
+	MICROPHTYBENTHOS,
+	DINOFLAG,
+	ICE_DIATOMS,    // (ice dwelling diatoms)
+	ICE_MIXOTROPHS, // (ice dwelling dinoflagellates)
+	ICE_ZOOBIOTA, 	// (ice dwelling small zooplankton)
+	SEAGRASS,
+	TURF,
+	NUM_GROUP_TYPES
 }GROUP_TYPES;
 
 

@@ -104,7 +104,7 @@ int Util_Read_Fisheries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 					numFisheries, fileName, bm->K_num_fisheries);
 		}
 
-		FisheryArray = (FisheryStruct *) malloc(sizeof(FisheryStruct) * (bm->K_num_fisheries + 1));
+		FisheryArray = (FisheryStruct *) malloc(sizeof(FisheryStruct) * (size_t)(bm->K_num_fisheries + 1));
 
 
 		/* Now read in the groups. */

@@ -236,7 +236,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					numGroups, convertedXMLFileName, bm->K_num_tot_sp);
 		}
 
-		FunctGroupArray = (FunctionalGroupStruct *) malloc(sizeof(FunctionalGroupStruct) * (bm->K_num_tot_sp + 1));
+		FunctGroupArray = (FunctionalGroupStruct *) malloc(sizeof(FunctionalGroupStruct) * (size_t)(bm->K_num_tot_sp + 1));
 
 #ifdef ORIGINAL_GROUP_ORDER
 		if(numGroups > 62)
