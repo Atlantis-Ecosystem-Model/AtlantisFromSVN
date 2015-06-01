@@ -280,13 +280,13 @@ int runNextTimeStep(MSEBoxModel *bm){
 	 * here as the arrays are allocated with my routines which
 	 * guarantee contiguous memory
 	 */
-	memcpy(newwctr[0][0], bm->wctr[0][0], sizeof(double) * bm->nbox * bm->wcnz * bm->ntracer);
-	memcpy(newsedtr[0][0], bm->sedtr[0][0], sizeof(double) * bm->nbox * bm->sednz * bm->ntracer);
+	memcpy(newwctr[0][0], bm->wctr[0][0], sizeof(double) * (long unsigned int)bm->nbox * (long unsigned int)bm->wcnz * (long unsigned int)bm->ntracer);
+	memcpy(newsedtr[0][0], bm->sedtr[0][0], sizeof(double) * (long unsigned int)bm->nbox * (long unsigned int)bm->sednz * (long unsigned int)bm->ntracer);
 	if(bm->ice_on){
-		memcpy(newicetr[0][0], bm->icetr[0][0], sizeof(double) * bm->nbox * bm->icenz * bm->ntracer);
+		memcpy(newicetr[0][0], bm->icetr[0][0], sizeof(double) * (long unsigned int)bm->nbox * (long unsigned int)bm->icenz * (long unsigned int)bm->ntracer);
 	}
 	if(bm->terrestrial_on){
-		memcpy(newlandtr[0], bm->landtr[0], sizeof(double) * bm->nbox * bm->nland);
+		memcpy(newlandtr[0], bm->landtr[0], sizeof(double) * (long unsigned int)bm->nbox * (long unsigned int)bm->nland);
 	}
 
 	/* Calculate stock values for each group */
@@ -462,11 +462,11 @@ int runNextTimeStep(MSEBoxModel *bm){
 	boundaries(bm, newwctr, newsedtr, newicetr, newlandtr, logfp);
     
 	/* Copy new values to MSEBoxModel */
-	memcpy(bm->wctr[0][0], newwctr[0][0], sizeof(double) * bm->nbox * bm->wcnz * bm->ntracer);
-	memcpy(bm->sedtr[0][0], newsedtr[0][0], sizeof(double) * bm->nbox * bm->sednz * bm->ntracer);
+	memcpy(bm->wctr[0][0], newwctr[0][0], sizeof(double) * (long unsigned int)bm->nbox * (long unsigned int)bm->wcnz * (long unsigned int)bm->ntracer);
+	memcpy(bm->sedtr[0][0], newsedtr[0][0], sizeof(double) * (long unsigned int)bm->nbox * (long unsigned int)bm->sednz * (long unsigned int)bm->ntracer);
 
 	if(bm->ice_on == TRUE){
-		memcpy(bm->icetr[0][0], newicetr[0][0], sizeof(double) * bm->nbox * bm->icenz * bm->ntracer);
+		memcpy(bm->icetr[0][0], newicetr[0][0], sizeof(double) * (long unsigned int)bm->nbox * (long unsigned int)bm->icenz * (long unsigned int)bm->ntracer);
 	}
 
 //	if(bm->terrestrial_on){
@@ -799,14 +799,14 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	pdest = strstr(tempStr, endname);
 	*pdest = '\0';
 
-	strncpy(bm->ncOSumfname, bm->ncOfname, totname);
+	strncpy(bm->ncOSumfname, bm->ncOfname, (size_t)totname);
 	sprintf(bm->startfname, "%s", bm->ncOSumfname);
 	sprintf(bm->ncOSumfname, "%sTOT.nc", bm->ncOSumfname);
-	strncpy(bm->ncOPCfname, bm->ncOfname, totname);
+	strncpy(bm->ncOPCfname, bm->ncOfname, (size_t)totname);
 	sprintf(bm->ncOPCfname, "%sPROD.nc", bm->ncOPCfname);
-	strncpy(bm->ncOFishfname, bm->ncOfname, totname);
+	strncpy(bm->ncOFishfname, bm->ncOfname, (size_t)totname);
 	sprintf(bm->ncOFishfname, "%sTOTCATCH.nc", bm->ncOFishfname);
-	strncpy(bm->ncODetFishfname, bm->ncOfname, totname);
+	strncpy(bm->ncODetFishfname, bm->ncOfname, (size_t)totname);
 	sprintf(bm->ncODetFishfname, "%sCATCH.nc", bm->ncODetFishfname);
 
 	/* Check that all required arguments were present */
@@ -1222,7 +1222,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 		/* Find out highest dump so far */
 		ncdiminq(fid, ncdimid(fid, "t"), NULL, &n);
-		bm->ncOfdump = n;
+		bm->ncOfdump = (int)n;
 	} else {
 		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOfname);
 	}
@@ -1259,7 +1259,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 			/* Find out highest dump so far */
 			ncdiminq(fid2, ncdimid(fid2, "t"), NULL, &n);
-			bm->ncOfishdump = n;
+			bm->ncOfishdump = (int)n;
 		} else {
 			quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOFishfname);
 		}
@@ -1292,7 +1292,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 			}
 			/* Find out highest dump so far */
 			ncdiminq(fid5, ncdimid(fid5, "t"), NULL, &n);
-			bm->ncOdetfishdump = n;
+			bm->ncOdetfishdump = (int)n;
 		} else {
 			quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncODetFishfname);
 		}
@@ -1338,7 +1338,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 		/* Find out highest dump so far */
 		ncdiminq(fid3, ncdimid(fid3, "t"), NULL, &n);
-		bm->ncOsumdump = n;
+		bm->ncOsumdump = (int)n;
 	} else {
 		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOSumfname);
 	}
@@ -1384,7 +1384,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 		/* Find out highest dump so far */
 		ncdiminq(fid4, ncdimid(fid4, "t"), NULL, &n);
-		bm->ncOpcdump = n;
+		bm->ncOpcdump = (int)n;
 	} else {
 		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOPCfname);
 	}

@@ -2406,7 +2406,7 @@ typedef struct {
 
 	// Retention
 	//double *****AgeRetain;  /* Fraction of fish of each sex retained by age for each fleet,stock and year */
-	double *DiscardType;    /* For each fleet, type of discards (and no of gammas) : 1 = market-based, 2 = size-based, 3 = both */
+	int *DiscardType;    /* For each fleet, type of discards (and no of gammas) : 1 = market-based, 2 = size-based, 3 = both */
 	double ***LenRetain;    /* Fraction of fish retained by length for each fleet and year */
 	//double *RetGamma;       /* Retention parameters (up to 3) by fleet and year */
 
@@ -2863,7 +2863,7 @@ typedef struct {
 	double last_depth;  /**< Last depth the ice reached - so know if freezing or melting */
 	double ice_growth_rate; /**< Amount (m) that ice depth has changed in the last time step */
 
-	int max_ice_depth;
+	double max_ice_depth;
 	int fast_ice;
 	double *volume; /**< layer volumes */
 	double *dz; /**< Layer thicknesses */
