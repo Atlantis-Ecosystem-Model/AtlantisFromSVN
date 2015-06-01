@@ -143,11 +143,11 @@ void readBMEpiInfo(int fid, MSEBoxModel *bm) {
 		fprintf(stderr, "readBMEpiInfo: %ld epibenthos variables\n", n);
 
 	/* Allocate space for epi info */
-	if ((bm->einfo = (EpiInfo *) malloc(n * sizeof(EpiInfo))) == NULL)
+	if ((bm->einfo = (EpiInfo *) malloc((size_t)n * sizeof(EpiInfo))) == NULL)
 		quit("readBMEpiInfo: Can't allocate memory for info\n");
 
 	/* Clear tracer info */
-	memset(bm->einfo, 0, n * sizeof(EpiInfo));
+	memset(bm->einfo, 0, (size_t)n * sizeof(EpiInfo));
 
 	/* Loop over the epi variables to read info */
 	for (i = 0; i < n; i++) {
@@ -191,7 +191,7 @@ void readBMEpiInfo(int fid, MSEBoxModel *bm) {
 	}
 
 	/* Store number of epis */
-	bm->nepi = n;
+	bm->nepi = (int)n;
 
 	fprintf(stderr, "Read in %d epibenthic variables\n", bm->nepi);
 

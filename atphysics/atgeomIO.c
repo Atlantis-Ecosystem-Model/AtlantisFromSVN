@@ -154,13 +154,13 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 		quit("readBoxGeom: Can't read maxwcbotz\n");
 
     /* allocate box and face arrays */
-    bm->boxes = (Box *)malloc(bm->nbox*sizeof(Box));
+    bm->boxes = (Box *)malloc((size_t)bm->nbox*sizeof(Box));
 
     if( bm->boxes==NULL )
 		quit("readMSEBoxModelGeom: No memory for box array\n");
 
     if( bm->nface > 0 ) {
-		bm->faces = (Face *)malloc(bm->nface*sizeof(Face));
+		bm->faces = (Face *)malloc((size_t)bm->nface*sizeof(Face));
 		if( bm->faces==NULL )
 			quit("readMSEBoxModelGeom: No memory for face array\n");
     }
@@ -439,8 +439,8 @@ void readBoxGeom(FILE *fp, char *name, Box *b)
     	warn("Box %d has 0 connections with other boxes. Please check this is correct.\n", b->n);
 
     /* Allocate memory for face and neighbour box lists */
-    b->iface = (int *)malloc(b->nconn*sizeof(int));
-    b->ibox = (int *)malloc(b->nconn*sizeof(int));
+    b->iface = (int *)malloc((size_t)b->nconn*sizeof(int));
+    b->ibox = (int *)malloc((size_t)b->nconn*sizeof(int));
     if( b->iface==NULL || b->ibox==NULL )
 		quit("readBoxGeom: Can't allocate memory for iface or ibox\n");
 

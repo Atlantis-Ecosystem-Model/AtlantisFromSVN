@@ -110,11 +110,11 @@ void readBMLandInfo(int fid, MSEBoxModel *bm) {
 
 
 	/* Allocate space for land info */
-	if ((bm->landinfo = (EpiInfo *) malloc(n * sizeof(EpiInfo))) == NULL)
+	if ((bm->landinfo = (EpiInfo *) malloc((size_t)n * sizeof(EpiInfo))) == NULL)
 		quit("readBMLandInfo: Can't allocate memory for info\n");
 
 	/* Clear tracer info */
-	memset(bm->landinfo, 0, n * sizeof(EpiInfo));
+	memset(bm->landinfo, 0, (size_t)n * sizeof(EpiInfo));
 
 	/* Loop over the terrestrial (land) variables to read info */
 	for (i = 0; i < n; i++) {
@@ -157,7 +157,7 @@ void readBMLandInfo(int fid, MSEBoxModel *bm) {
 	}
 
 	/* Store number of land tracers */
-	bm->nland = n;
+	bm->nland = (int)n;
 
 	/* Free land variable id array */
 	i_free1d(idlist);

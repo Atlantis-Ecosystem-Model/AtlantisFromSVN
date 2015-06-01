@@ -242,7 +242,7 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 		readkeyprm_sarray(fp, "tracerNames", &buf, &size);
 
 
-		bm->forceTracerInput = (PhyPropertyData *) malloc(sizeof(PhyPropertyData) * bm->numForceTracers);
+		bm->forceTracerInput = (PhyPropertyData *) malloc(sizeof(PhyPropertyData) * (long unsigned int)bm->numForceTracers);
 
 		/* Now read in the files for each tracer */
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
@@ -507,7 +507,7 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	/* Calculate a reasonable number of time steps
 	 * to store in buffers in memory
 	 */
-	bytes = sizeof(double) * bm->nbox * bm->wcnz;
+	bytes = (long int)sizeof(double) * (long int)bm->nbox * (long int)bm->wcnz;
 	propInput->nbuf = min(MAXBUFMEM/bytes, propInput->nstep);
 	if (propInput->nbuf < 1)
 		propInput->nbuf = 1;

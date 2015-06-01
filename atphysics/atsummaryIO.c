@@ -285,7 +285,7 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm) {
 	//ncvarput(fid,ncvarid(fid,"volume"),start,count,bm->vol[0]);
 
 	for (b = 0; b < bm->nbox; b++)
-		topk[b] = bm->boxes[b].sm.topk;
+		topk[b] = (short)bm->boxes[b].sm.topk;
 	ncvarput(fid, ncvarid(fid, "topk"), start, count, topk);
 
 	/* Loop over each tracer */
