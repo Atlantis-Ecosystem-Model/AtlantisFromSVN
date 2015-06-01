@@ -248,7 +248,7 @@ void readCompanionSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 			}
 
 			for (i = 0; i < bm->K_max_co_sp; i++) {
-				FunctGroupArray[guild].co_sp[i] = values[i];
+				FunctGroupArray[guild].co_sp[i] = (int)values[i];
 			}
 			free(values);
 		}
