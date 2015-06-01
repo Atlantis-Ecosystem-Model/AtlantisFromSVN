@@ -728,7 +728,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp) {
         boat_count = 0;
         if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
             for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
-               boat_count += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+               boat_count += (int)bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
             }
             if (boat_count > bm->K_max_num_boats )
                 bm->K_max_num_boats = boat_count;

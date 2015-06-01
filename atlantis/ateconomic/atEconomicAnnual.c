@@ -658,7 +658,7 @@ void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bound
 	double rndmax, rndnum, cum_pi, lost_pi, new_bound, expectedCatch, ExpExposure;
 	double totneweffort, totoldeffort, totallpi, totppi, allocedeffort, remain_effort, totpi;
 	double TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];
-	int ntarg = bm->FISHERYprms[nf][ntargets_id];
+	int ntarg = (int)bm->FISHERYprms[nf][ntargets_id];
 
 	last_sp = -1;
 	for (nt = 0; nt < ntarg; nt++) { // TO FIX - This may need to change to species loop if targetting is off
