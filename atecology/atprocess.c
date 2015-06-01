@@ -154,7 +154,7 @@
 double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_din, double amt_si,
 		double amt_fe, double amt_p, double PRatio, double P0, double P1, double KN_sp, double KS_sp, double KF_sp, double KP_sp) {
 	double hN =0, xx;
-	double PValue;
+	double PValue = 0.0;
 
 	/* Do the Phosphorus calculation once */
 	if(bm->track_atomic_ratio == TRUE){
@@ -705,13 +705,13 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		 */
 		break;
 	case eat_minmax:
-
 		CLEAR = sp * C_sp / (denom_step + KU_sp);
 		break;
 	case eat_holling3size:
 		CLEAR = sp * vl_sp * tot_prey / (1.0 + vl_sp * ht_sp);
 		break;
 	case eat_ratio_dependent:
+		CLEAR = 0.0;
 		quit("Ask Beth to finish coding this\n");
 		/*
 		 Put in ratio dependent + all functional responses from Kinzey paper - interference, pre-emption, Hassell-Varley, Ecosim
@@ -721,6 +721,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		 */
 		break;
 	default:
+		CLEAR = 0.0;
 		quit("No such pred_case defined (%d) - value must be between 0 and 5 currently\n", flagcase);
 		break;
 
@@ -810,6 +811,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 					break;
 				case eat_minmax:
 
+					rel_scalar = 0.0;
 					for (habitat = EPIFAUNA; habitat >= max_hab; habitat--) {
 						if(habitat == WC){
 							catch_addition = CATCHEATINGinfo[preyID][kij];

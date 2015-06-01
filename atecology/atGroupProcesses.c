@@ -1009,7 +1009,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 	double E2_sp = FunctGroupArray[guild].speciesParams[E2_id];
 	double bact_DL = 0, bact_DR = 0, sedbact_DL = 0, sedbact_DR = 0;
 	double eatBiomass = -1;
-	double NH, NO, Si, Fe, IRR, initialBiomass, area_hab;
+	double NH, NO, Si, Fe, IRR, initialBiomass = 0.0, area_hab;
 	int lim_case = one_nut_lim;
 	double uptakeNO, uptakeSi, uptakeFe, hN, uptakeP, uptakeC;
 	double P, PRatio, C, CRatio;
