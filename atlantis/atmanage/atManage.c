@@ -70,7 +70,7 @@ static void Check_CAP(MSEBoxModel *bm, FILE *llogfp);
 static void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);
 static void Update_Port_Population(MSEBoxModel *bm, FILE *llogfp);
 static void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp);
-static void allocate_catch(MSEBoxModel *bm, int sp, int nf, int ij, int k, double *catch_unalloced, double *weighted_depth, double this_catch, FILE *llogfp);
+static void allocate_catch(MSEBoxModel *bm, int sp, int nf, int ij, int k, double this_depth, double *catch_unalloced, double *weighted_depth, double this_catch, FILE *llogfp);
 
 /**
  * \brief Calculate the effort - this is run at each model timestep to determine what is the
@@ -2382,7 +2382,7 @@ int Manage_Get_Max_Species_Fishery_Param(MSEBoxModel *bm, int paramIndex) {
 void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
     
     int sp, nf, ij, k, ns, this_shot, nc, just_spotted, this_gun, this_catchbin;
-    double tot_nboat, tot_hold, shotcount, step1, max_prob, weighted_depth, catch_unalloced, final_shot_catch, abscatch, x,
+    double tot_nboat, tot_hold, shotcount, step1, max_prob, weighted_depth, catch_unalloced, final_shot_catch, abscatch, x, this_depth,
         min_shots, max_shots, tot_effort, sum_prob, effort_contrib, tot_effort_contrib, this_catch, catch_left, this_discards,
         prop_discard, min_catch, max_catch, diff_Catch, final_shot_discards, min_effort, this_effort, final_shot_effort, totC;
     double hr_per_dt = (bm->dt / 86400) * 24.0;  // So converting dt in to per day rate and then multiple by 24 to see number of hours.
@@ -2588,18 +2588,22 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
                         numstep = 0;
                         while ((catch_unalloced > 0.0) && (numstep < step_tolerance)) {
                             step1 = drandom(0.0, 1.0);
+                            this_depth = 0.0;
                             for (k = 0; k < bm->boxes[ij].nz; k++) {
+                                this_depth += bm->boxes[ij].dz[k];
                                 sum_prob += bm->prop_depth[k];
                                 if (step1 < sum_prob) {
-                                    allocate_catch(bm, sp, nf, ij, k, &catch_unalloced, &weighted_depth, this_catch, llogfp);
+                                    allocate_catch(bm, sp, nf, ij, k, this_depth, &catch_unalloced, &weighted_depth, this_catch, llogfp);
                                 }
                             }
                             numstep++;
                         }
                         // Now iteratively allocate any remaining
                         if (catch_unalloced > 0.0) {
+                            this_depth = 0.0;
                             for (k = 0; k < bm->boxes[ij].nz; k++) {
-                                allocate_catch(bm, sp, nf, ij, k, &catch_unalloced, &weighted_depth, this_catch, llogfp);
+                                this_depth += bm->boxes[ij].dz[k];
+                                allocate_catch(bm, sp, nf, ij, k, this_depth, &catch_unalloced, &weighted_depth, this_catch, llogfp);
                             }
                         }
                         
@@ -2700,7 +2704,7 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
 /*
  * \brief Allocating geenrated catch to actual depths in selected box 
  */
-void allocate_catch(MSEBoxModel *bm, int sp, int nf, int ij, int k, double *catch_unalloced, double *weighted_depth, double this_catch, FILE *llogfp) {
+void allocate_catch(MSEBoxModel *bm, int sp, int nf, int ij, int k, double this_depth, double *catch_unalloced, double *weighted_depth, double this_catch, FILE *llogfp) {
     
     double prop_used, new_sum;
     double catch_left = (bm->Catch[ij][sp][nf][k] * bm->X_CN * mg_2_kg) - bm->alloced_catch[sp][ij][k];
@@ -2708,7 +2712,7 @@ void allocate_catch(MSEBoxModel *bm, int sp, int nf, int ij, int k, double *catc
     if (catch_left > 0.0) {
         bm->alloced_catch[sp][ij][k] += catch_left;
         *catch_unalloced -= catch_left;
-        *weighted_depth += bm->boxes[ij].dz[k] * catch_left;
+        *weighted_depth += this_depth * catch_left;
         prop_used = catch_left / (this_catch + small_num);
         bm->prop_depth[k] -= prop_used;
         if (bm->prop_depth[k] < 0.0)

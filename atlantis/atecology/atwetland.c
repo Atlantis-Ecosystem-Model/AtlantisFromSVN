@@ -382,7 +382,7 @@ void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, i
     // Find space competition
     for ( sp = 0; sp < bm->K_num_tot_sp; sp++ ) {
         if (FunctGroupArray[sp].groupType == MANGROVES){
-            sp_id = (int)(FunctGroupArray[guild].speciesParams[mangroveID_id]);
+            sp_id = (int)(FunctGroupArray[sp].speciesParams[mangroveID_id]);
             for (nc = 0; nc < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; nc++) {
                 compete_space += MangrovePrm[sp_id].forest_cover[nc];
             }

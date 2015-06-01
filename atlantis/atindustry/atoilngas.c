@@ -917,6 +917,12 @@ double OilNGas::Behaviour(double t, double dt)
         
 		//printf("Time: %f %s revenue: %f, price: %f, consumption: %f, production: %f (new_prod: %f, new_demand: %f, tot_prod: %f, tot_demand: %f)\n", subjective_time, name, OilCo[i].revenue, OilCo[i].whole_sale_price, OilCo[i].market_consumption_of_product, OilCo[i].production, new_prod, new_demand, tot_production, tot_demand);
 		//printf("Time: %f %s consumption: %f, coefft: %f, price: %f, econ: %f, demand: %f, nat_dem: %f, exports: %f\n", subjective_time, name, OilCo[i].market_consumption_of_product, market_coefft, OilCo[i].whole_sale_price, consumption_econ_coefft, OilCo[i].prop_national_demand, national_demand, exports);
+        
+        // Emission rates
+        bm->boxes[b].land.atm_emissions[job_heavyindustry_id] = bm->boxes[b].land.indust_prod[job_heavyindustry_id] * IndustryArray[job_heavyindustry_id].params[emission_rate_id];
+        bm->boxes[b].land.solid_waste[job_heavyindustry_id] = bm->boxes[b].land.indust_prod[job_heavyindustry_id] * IndustryArray[job_heavyindustry_id].params[solidwaste_rate_id];
+        bm->boxes[b].land.liquid_waste[job_heavyindustry_id] = bm->boxes[b].land.indust_prod[job_heavyindustry_id] * IndustryArray[job_heavyindustry_id].params[liquidwaste_rate_id];
+
 	}
     
 	/* Update reserve demand ratio records */

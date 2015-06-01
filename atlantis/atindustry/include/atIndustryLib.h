@@ -22,11 +22,15 @@
 #define land_urban_id 7
 #define land_tourism_id 8
 #define land_mining_id 9
-#define land_services_id 10
-#define land_other_id 11
-#define land_fish_id 12
+#define land_oil_id 10
+#define land_energy_id 11
+#define land_port_id 12
+#define land_heavyindustry_id 13
+#define land_services_id 14
+#define land_other_id 15
+#define land_fish_id 16
 
-#define tot_num_land_uses 13
+#define tot_num_land_uses 17
 
 /* Industry types */
 
@@ -35,12 +39,22 @@
 #define job_agricult_id 2
 #define job_aquacult_id 3
 #define job_forestry_id 4
-#define job_mining_id 5
-#define job_plantation_id 6
-#define job_services_id 7
-#define job_govt_id 8
+#define job_plantation_id 5
+#define job_mining_id 6
+#define job_oil_id 7
+#define job_energy_id 8
+#define job_heavyindustry_id 9
+#define job_shipping_id 10
+#define job_services_id 11
+#define job_govt_id 12
 
-#define job_gen_commmunity 9   // extra slot on top of actual occupations so = K_max_num_occupations if all occupations on
+#define job_gen_commmunity 13   // extra slot on top of actual occupations so = K_max_num_occupations if all occupations on
+
+/* Tourism types */
+#define no_tourist_id 0
+#define eco_tourist_id 1
+#define van_tourist_id 2
+#define mass_tourist_id 3
 
 /* Vegetation state */
 #define no_vege_id 0
