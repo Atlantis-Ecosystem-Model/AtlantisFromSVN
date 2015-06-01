@@ -521,6 +521,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			if ((FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED)
 					|| (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)){
 
+				chrtstage = 0;
 				for (pid = 0; pid < FunctGroupArray[sp].numStages; pid++) {
 					if (chrt >= FunctGroupArray[sp].age_mat[pid]){
 						chrtstage = pid;
@@ -796,7 +797,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 				for (b = 0; b < bm->nbox; b++) {
 					for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++){
 						for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
-							fprintf(llogfp, "MigBox%s-%d-%d-%d %e\n", FunctGroupArray[sp].groupCode, k, i, b, MIGRATION[sp].Box[b][stage][qid]);
+							fprintf(llogfp, "MigBox%s-%d %e\n", FunctGroupArray[sp].groupCode, b, MIGRATION[sp].Box[b][stage][qid]);
 						}
 					}
 					for (k = 0; k < 4; k++) {

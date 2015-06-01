@@ -702,7 +702,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale, orig_newden;
 	int enviro_depend = 0, sp_enviro_depend = 0;
 	int **counted;
-	int rij, rangeid, rocstage, thiscase1, thiscase2;
+	int rij, rangeid, rocstage = -1, thiscase1, thiscase2;
 	double nbox_spread;
 	int adbox, chkbox;
 	double prop_range;
@@ -1201,12 +1201,18 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 
                                 if (roc[ij][n] < 0.0) {
                                     
-                                    fprintf (llogfp, "Time: %e, %s-%d (stage %d) in box %d has roc < 0 (%e) with refuge_status: %e roc_wgt: %e, flagroc: %d E1_sp: %e clear: %e\n",
-                                             bm->dayt, FunctGroupArray[sp].groupCode, n, rocstage, ij, roc[ij][n], bm->refuge_status[sp][ij][rocstage], roc_wgt, bm->flagroc, E1_sp, clear);
+                                    fprintf (llogfp, "Time: %e, %s-%d  in box %d has roc < 0 (%e) with roc_wgt: %e, flagroc: %d E1_sp: %e clear: %e\n",
+                                             bm->dayt, FunctGroupArray[sp].groupCode, n, ij, roc[ij][n], roc_wgt, bm->flagroc, E1_sp, clear);
+
+                                    if (rocstage >= 0){
+                                    	fprintf (llogfp, "Time: %e, %s-%d (stage %d) in box %d has roc < 0 (%e) with refuge_status: %e roc_wgt: %e, flagroc: %d E1_sp: %e clear: %e\n",
+                                    		bm->dayt, FunctGroupArray[sp].groupCode, n, rocstage, ij, roc[ij][n], bm->refuge_status[sp][ij][rocstage], roc_wgt, bm->flagroc, E1_sp, clear);
+                                    }
                                     quit("Negative roc for %s-%d\n", FunctGroupArray[sp].groupCode, n);
                                     
                                     
                                 }
+
 
 								/* Calculate total potential growth across entire area for each species */
 								totroc[n] += roc[ij][n];
@@ -1841,7 +1847,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								// If ice dependent and no ice present then not present
 								ice_effect = 1.0;
 								if(bm->ice_on) {
-									some_ice = Get_Ice_Presence(bm, sp, stage, ij, k, bm->ICE_HABITATlike);
+									some_ice = Get_Ice_Presence(bm, sp, adult_id, ij, k, bm->ICE_HABITATlike);
 									if(!some_ice){
 										ice_effect = 0.0;
 									}
@@ -2622,9 +2628,9 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
 									// If ice dependent and no ice present then not present
 									if(bm->ice_on) {
-										some_ice = Get_Ice_Presence(bm, sp, cohort, ij, k, bm->ICE_HABITATlike);
+										some_ice = Get_Ice_Presence(bm, sp, cohort, ij, 0, bm->ICE_HABITATlike);
 										if(!some_ice){
-											newden[sp][cohort][k][ij] = 0.0;
+											newden[sp][cohort][0][ij] = 0.0;
 										}
 									}
 								}
@@ -2969,8 +2975,8 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
                             for (k = 0; k < bm->boxes[nb].nz; k++) {
                                 // Then check the environment
                                 go_there = Invade_Spread(bm, bm->InvaderIndex, llogfp, b, nb, k, &dist);
+                                found_food = 0;
                                 if (go_there) {  // Conditions suitable so check prey
-                                    found_food = 0;
                                     for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
                                         if (FunctGroupArray[prey].habitatType == WC){
                                             switch (FunctGroupArray[prey].groupAgeType) {
@@ -3046,7 +3052,7 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
                         } else {
                             /* Invading species is an invertebrate so scale biomass in first cell
                                 and spill it to adjacent cells through time */
-                            bm->boxes[b].tr[k][bm->InvaderPID] += this_scalar * bm->boxes[b].tr[bk][den];
+                            bm->boxes[b].tr[k][bm->InvaderPID] += this_scalar * bm->boxes[b].tr[bk][bm->InvaderPID];
                         }
                     }
                 }

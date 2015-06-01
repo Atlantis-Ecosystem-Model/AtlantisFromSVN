@@ -453,7 +453,7 @@ int Calculate_Carbon(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPE
 
 void Calculate_Element_Flux(MSEBoxModel *bm, double *tracerArray, double *fluxArray, HABITAT_TYPES habitat, HABITAT_TYPES callHabitat) {
 	int sp, cohort, tracerIndex, c;
-	double elementflux, Density, eaten, totalBiomass;
+	double elementflux = 0.0, Density, eaten, totalBiomass;
 
 	//Finalise_GrazeLive_Gain(bm, habitat, callHabitat);
 

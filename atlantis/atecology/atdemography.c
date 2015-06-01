@@ -2548,14 +2548,15 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 												bm->tempPopRatio[s_id][sp][cohort][k] += (FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b-1] * MIGRATION[sp].DEN[cohort][qid]);
 												if(rec_related)
 													recVERTpopratio[stock_id][sp][cohort][k] += (FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b-1] * MIGRATION[sp].DEN[cohort][qid]);
+
+												if((!_finite(FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b])) || (!_finite(bm->tempPopRatio[s_id][sp][cohort][k]))){
+													quit("tempPopRatio for %s-%d in box%d-%d is NAN for stock_id %d as boxPopRatio[%d] %e, MIGRATIONden[%d]: %e\n",
+															FunctGroupArray[sp].groupCode, cohort, ij, k, s_id, b-1, FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b-1],
+															qid, MIGRATION[sp].DEN[cohort][qid]);
+												}
+
 											} // Note boxPopRatio itself is never updated as assumed constant through time for now
 											stock_done[s_id] = 1;
-										}
-
-										if((!_finite(FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b])) || (!_finite(bm->tempPopRatio[s_id][sp][cohort][k]))){
-											quit("tempPopRatio for %s-%d in box%d-%d is NAN for stock_id %d as boxPopRatio[%d] %e, MIGRATIONden[%d]: %e\n",
-													FunctGroupArray[sp].groupCode, cohort, ij, k, s_id, b-1, FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b-1],
-													qid, MIGRATION[sp].DEN[cohort][qid]);
 										}
 									}
 								}
@@ -2834,7 +2835,7 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
  *
  */
 void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
-	int ij, k, stock_id, cohort, den;
+	int ij, k, stock_id, cohort, den = -1;
 
 	int maxstock = FunctGroupArray[sp].numStocks;
 

@@ -1709,7 +1709,7 @@ static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
 	double *values = 0;
-	int cohort, guild, b, season, readcase;
+	int cohort, guild, b, season, readcase = 0;
 	xmlNodePtr attributeNode, specieNode, cohortNode;
 	char str[100];
 	char errorString[STRLEN];
