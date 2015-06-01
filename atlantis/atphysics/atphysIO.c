@@ -809,11 +809,11 @@ void writeBMphysData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 	}
 
 	for (b = 0; b < bm->nbox; b++)
-		topk[b] = bm->boxes[b].sm.topk;
+		topk[b] = (short) bm->boxes[b].sm.topk;
 	ncvarput(fid, ncvarid(fid, "topk"), start, count, topk);
 
 	for (b = 0; b < bm->nbox; b++)
-		numnz[b] = bm->boxes[b].numlayers;
+		numnz[b] = (short)bm->boxes[b].numlayers;
 	ncvarput(fid, ncvarid(fid, "numlayers"), start, count, numnz);
 
 	if (!dtype) {

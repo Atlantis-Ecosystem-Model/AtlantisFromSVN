@@ -285,14 +285,14 @@ void initPhysics(MSEBoxModel *bm) {
 		 * bio-irrigation and bio-turbation processes
 		 */
 		readkeyprm_s(pfp, "biosedprofile", buf);
-		bm->biosedprofile = tolower(buf[0]);
+		bm->biosedprofile = (char)tolower((int)buf[0]);
 		//TODO: Put in error checking here.
 
 		/* Read functional form of depth dependence of
 		 * oxygen distribution
 		 */
 		readkeyprm_s(pfp, "biooxprofile", buf);
-		bm->biooxprofile = tolower(buf[0]);
+		bm->biooxprofile = (char)tolower((int)buf[0]);
 		//TODO: Put in error checking here.
 
 		/* Read coefficient used to set baseline temperature for the model

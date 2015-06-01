@@ -371,7 +371,7 @@ void open_hydro(MSEBoxModel *bm, char *name)
     /* Calculate a reasonable number of time steps
      * to store in buffers in memory
      */
-    bytes = sizeof(double)*bm->nbox*bm->wcnz*bm->hd.dsize;
+    bytes = (long int)sizeof(double)*bm->nbox*bm->wcnz*bm->hd.dsize;
     bm->hd.nbuf = min(MAXBUFMEM/bytes, bm->hd.nstep);
     if( bm->hd.nbuf < 1 )
 		bm->hd.nbuf = 1;
