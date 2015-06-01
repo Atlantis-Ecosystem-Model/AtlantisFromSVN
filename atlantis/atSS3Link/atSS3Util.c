@@ -70,7 +70,7 @@ void GenMnomial(double *prop, int ndim, int tc, double *c, int *iseed, int withr
 	for (i=0;i<tc;i++){
         a = 0;
 		do{
-			a1 = (int) (ran3(iseed)*np+1);
+			a1 = (int) (ran3(iseed)*(float)np+1);
 			a = dum[a1];
 		} while (a<=0 && withrep);
 		if (a>0) c[a] += 1;   // add if (a>0) -  a can be 0 if proportion=0 8.Apr.08

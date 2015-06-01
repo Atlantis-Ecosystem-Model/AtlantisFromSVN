@@ -48,12 +48,12 @@ void SS3Link_Free(MSEBoxModel *bm){
    passed as the program's argument list.  Returns the process id of
    the spawned process.  */
 
-int spawn (char* program, int timeout, int startTime, int sleepTime, char** arg_list) {
+int spawn (char* program, unsigned int timeout, unsigned int startTime, unsigned int sleepTime, char** arg_list) {
 #ifndef _WIN32
   pid_t child_pid;
   int started = FALSE;
 
-  int time = 0;
+  unsigned int time = 0;
 
   sleep(2);
 
@@ -109,9 +109,9 @@ int spawn (char* program, int timeout, int startTime, int sleepTime, char** arg_
 
 //void Start_SS3_Link(MSEBoxModel *bm, char *folderName) {
 void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
-	static int timeout = 60;
-	static int sleepTime = 1;
-	static int startTime = 10;
+	static unsigned int timeout = 60;
+	static unsigned int sleepTime = 1;
+	static unsigned int startTime = 10;
 	int result;
 	char *folderName = "SS3LinkFolder";
 	char dataFileName[STRLEN];
