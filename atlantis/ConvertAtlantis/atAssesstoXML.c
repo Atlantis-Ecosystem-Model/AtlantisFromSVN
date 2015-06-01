@@ -509,10 +509,10 @@ void AssessStockXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 	secondlastLetter = step1Str + strlen(step1Str) - 2;
     
     // Assumes string has the form FXXi_STRStockj where STR is the parameter name, i is the sex (either 0 or 1) and j is the stock number 1+
-    i = strcspn (speciesStr, keys);  // location of first number
+    i = (int)strcspn (speciesStr, keys);  // location of first number
     sexnum = strpbrk (speciesStr, keys);
     ns = atoi(sexnum);
-    strncpy ( strPtr, speciesStr, i);
+    strncpy ( strPtr, speciesStr, (size_t)i);
 	strPtr[i] = '\0';  // null character added manually
 	speciesIndex = Util_Get_FG_Index_From_Token(bm, strPtr, fileName, str, TRUE);
 
@@ -593,8 +593,8 @@ void AssessSexXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	secondlastLetter = step1Str + strlen(step1Str) - 2;
     
     // Assumes string has the form FXX_STRStockj where STR is the parameter name and j is the stock number 1+
-    i = strcspn (speciesStr, keys);  // location of first number
-    strncpy ( strPtr, speciesStr, i );  
+    i = (int)strcspn (speciesStr, keys);  // location of first number
+    strncpy ( strPtr, speciesStr, (size_t)i );
 	strPtr[i] = '\0';  // null character added manually
 	speciesIndex = Util_Get_FG_Index_From_Token(bm, strPtr, fileName, str, TRUE);
     

@@ -93,7 +93,7 @@ xmlNodePtr Create_Species_Spawn_ParamXML(MSEBoxModel *bm, char *fileName, FILE *
 
 static char *CreateZeroString(int size){
 	int i;
-	char *zeroString = (char *) malloc(sizeof(char) * 3 * size);
+	char *zeroString = (char *) malloc(sizeof(char) * (unsigned int long)3 * (unsigned int long)size);
 
 
 	strcpy(zeroString, "");
@@ -596,7 +596,7 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	int size = bm->K_num_tot_sp + bm->K_num_detritus;
 	double *p;
 	double *tempArray;
-	double *sedimentArray = (double *)malloc(sizeof(double) * bm->K_num_detritus);
+	double *sedimentArray = (double *)malloc(sizeof(double) * (unsigned int long)bm->K_num_detritus);
 	char lengthStr[50];
     
 	sprintf(lengthStr, "%d", bm->K_num_tot_sp);
