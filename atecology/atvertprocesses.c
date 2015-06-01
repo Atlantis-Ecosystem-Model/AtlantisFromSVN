@@ -1093,7 +1093,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	}
 
 	/**/
-	if (_isnan(FunctGroupArray[guildcase].GrazeLive[chrt])) {
+	if (_isnan((double)FunctGroupArray[guildcase].GrazeLive[chrt])) {
 	//if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox) && (chrt == 0)) {
 		fprintf(llogfp, "%s, sp_GrazeLive: %Le, spGRAZEinfo[DC][SED]: %.20e, spGRAZEinfo[DC][WC]: %.20e, eatBact: %.20e\n",
 				FunctGroupArray[guildcase].groupCode, FunctGroupArray[guildcase].GrazeLive[chrt], spGRAZEinfo[CarrionIndex][0][SED],

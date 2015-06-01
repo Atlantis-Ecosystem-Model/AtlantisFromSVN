@@ -657,7 +657,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 
 
 				if(bm->ecotest > 1){
-					if(!_finite(boxLayerInfo->NutsLost[WC][NH_id])){
+					if(!_finite((double)boxLayerInfo->NutsLost[WC][NH_id])){
 						printf("wcLayerThick = %e\n", wcLayerThick);
 						printf("FunctGroupArray[guild].uptakeNH[cohort] = %e\n", FunctGroupArray[guild].uptakeNH[cohort]);
 						quit("ERROR: uptakeNH is finite\n");
@@ -1130,7 +1130,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		Update_Debug_Info(bm, boxLayerInfo, EPIFAUNA, guild, cohort);
 
 		if(bm->ecotest > 1){
-			if(!_finite(boxLayerInfo->NutsLost[WC][NH_id])){
+			if(!_finite((double)boxLayerInfo->NutsLost[WC][NH_id])){
 				printf("wcLayerThick = %e\n", wcLayerThick);
 				printf("FunctGroupArray[guild].uptakeNH[cohort] = %e\n", FunctGroupArray[guild].uptakeNH[cohort]);
 				quit("ERROR: uptakeNH is infinite in Coral_Processes\n");
@@ -1305,7 +1305,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			boxLayerInfo->NutsLost[WC][NH_id] += FunctGroupArray[guild].uptakeNH[cohort];
 
 			if(bm->ecotest > 1){
-				if(!_finite(boxLayerInfo->NutsLost[WC][NH_id])){
+				if(!_finite((double)boxLayerInfo->NutsLost[WC][NH_id])){
 					printf("FunctGroupArray[guild].uptakeNH[cohort] = %e\n", FunctGroupArray[guild].uptakeNH[cohort]);
 					quit("ERROR - updateNH is infinite\n");
 

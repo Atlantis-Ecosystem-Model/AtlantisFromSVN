@@ -116,7 +116,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 	double lostden = 0, dennow, CHLa, KWSR_sp, KWRR_sp, enviro_scalar,
 			plankton, vertdistrib, starting_num, new_num, amt, sp_AgeClassSize;
 	double *lostden_zero = Util_Alloc_Init_1D_Double(bm->K_num_max_genetypes, 0.0);
-	int *active_den = Util_Alloc_Init_1D_Int((bm->K_num_max_cohort * bm->K_num_max_genetypes), 0.0);
+	int *active_den = Util_Alloc_Init_1D_Int((bm->K_num_max_cohort * bm->K_num_max_genetypes), 0);
 
 	//printf("Created Vertebrate Reproduction arrays\n");
 
@@ -1300,7 +1300,7 @@ double Larval_Mortality(MSEBoxModel *bm, int species, int stock_id, FILE *llogfp
     int dependsp_id = (int)(FunctGroupArray[species].speciesParams[intersp_depend_sp_id]);
     double dependbiom = bm->totfishpop[dependsp_id];
     double depend_scalar = FunctGroupArray[species].speciesParams[intersp_depend_scale_id];
-    double ans;
+    double ans = 0.0;
     
     if (depend_type == intersp_linear) {  // Directly proportional
         ans = depend_scalar * dependbiom;
