@@ -71,7 +71,7 @@ static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int spe
 	double *mL;
 
 	mL = &FunctGroupArray[speciesIndex].cohortSpeciesParams[ageClass][mL_id];
-	mL_scale_index = FunctGroupArray[speciesIndex].cohortSpeciesParams[ageClass][mL_scale_id];
+	mL_scale_index = (int)FunctGroupArray[speciesIndex].cohortSpeciesParams[ageClass][mL_scale_id];
 
 	//printf("sp = %d, cohort = %d, mL_scale_index = %d\n", speciesIndex, ageClass, mL_scale_index);
 	/* Apply environmental forcing to this group */

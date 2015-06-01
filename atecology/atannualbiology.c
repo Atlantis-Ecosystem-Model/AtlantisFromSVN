@@ -201,8 +201,8 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					for (i=0; i < EMBRYO[sp].num_in_larval_queue; i++){
 						EMBRYO[sp].RecruitPeriod[i] = (int) (FunctGroupArray[sp].speciesParams[Recruit_Period_id]);
 						for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-							EMBRYO[sp].StartDay[cohort][i] = (int) (FunctGroupArray[sp].spawnSpeciesParams[nspawn][Time_Spawn_id] + FunctGroupArray[sp].speciesParams[Recruit_Time_id]);
-							EMBRYO[sp].EndDay[cohort][i] = EMBRYO[sp].StartDay[cohort][i] + EMBRYO[sp].RecruitPeriod[i];
+							EMBRYO[sp].StartDay[cohort][i] = (int) (FunctGroupArray[sp].spawnSpeciesParams[nspawn][Time_Spawn_id] + (int)FunctGroupArray[sp].speciesParams[Recruit_Time_id]);
+							EMBRYO[sp].EndDay[cohort][i] = EMBRYO[sp].StartDay[cohort][i] + (int)EMBRYO[sp].RecruitPeriod[i];
 						}
 					}
 				}
@@ -213,8 +213,8 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 				for( nt=0; nt < FunctGroupArray[sp].numSpawns; nt++){
 
 					/* Get base parameter values */
-					Time_Age_sp = FunctGroupArray[sp].spawnSpeciesParams[nt][Time_Age_id];
-					Time_Spawn_sp = FunctGroupArray[sp].spawnSpeciesParams[nt][Time_Spawn_id];
+					Time_Age_sp =(int) FunctGroupArray[sp].spawnSpeciesParams[nt][Time_Age_id];
+					Time_Spawn_sp = (int)FunctGroupArray[sp].spawnSpeciesParams[nt][Time_Spawn_id];
 					Recruit_Period_sp = (int) (FunctGroupArray[sp].speciesParams[Recruit_Period_id]);
 					Recruit_Time_sp = (int) (FunctGroupArray[sp].speciesParams[Recruit_Time_id]);
 
@@ -300,7 +300,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							if (EMBRYO[sp].StartDay[cohort][lid] < EMBRYO[sp].Spawn_Now[cohort][qid])
 								EMBRYO[sp].StartDay[cohort][lid] = EMBRYO[sp].Spawn_Now[cohort][qid];
 							EMBRYO[sp].RecruitPeriod[lid] = Recruit_Period_sp;
-							EMBRYO[sp].EndDay[cohort][lid] = EMBRYO[sp].StartDay[cohort][lid] + EMBRYO[sp].RecruitPeriod[lid];
+							EMBRYO[sp].EndDay[cohort][lid] = EMBRYO[sp].StartDay[cohort][lid] + (int)EMBRYO[sp].RecruitPeriod[lid];
 
 							EMBRYO[sp].wraps[cohort] = 0;
 							if (EMBRYO[sp].EndDay[cohort][lid] > 364){
@@ -463,7 +463,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 				EMBRYO[sp].Spawn_Now[cohort][i] = (int)(FunctGroupArray[sp].spawnSpeciesParams[nspawn][Time_Spawn_id]) + (i * 365);
 				EMBRYO[sp].StartDay[cohort][i] = (int) (FunctGroupArray[sp].spawnSpeciesParams[nspawn][Time_Spawn_id] + FunctGroupArray[sp].speciesParams[Recruit_Time_id]);
 				EMBRYO[sp].StartDay[cohort][i] += i * 365;
-				EMBRYO[sp].EndDay[cohort][i] = EMBRYO[sp].StartDay[cohort][i] + EMBRYO[sp].RecruitPeriod[i] + i * 365;
+				EMBRYO[sp].EndDay[cohort][i] = EMBRYO[sp].StartDay[cohort][i] + (int)EMBRYO[sp].RecruitPeriod[i] + i * 365;
 				EMBRYO[sp].Age_Now[cohort][i] = EMBRYO[sp].StartDay[cohort][i] - 1;
 			}
 		}
@@ -548,7 +548,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 		
 		for(bcohort = 0; bcohort < FunctGroupArray[sp].numCohorts; bcohort++){
 			cohort = (FunctGroupArray[sp].numGeneTypes * bcohort) + ngene;
-			basecohort = floor(cohort / FunctGroupArray[sp].numGeneTypes);
+			basecohort = (int)floor(cohort / FunctGroupArray[sp].numGeneTypes);
 			/* Start with Migrants */
 			stage = FunctGroupArray[sp].cohort_stage[basecohort];
 			//printf("Currently doing calendar coordination for %s-%d\n", FunctGroupArray[sp].groupCode, cohort);
@@ -586,7 +586,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 				EMBRYO[sp].StartDay[cohort][lid] = EMBRYO[sp].Spawn_Now[cohort][qid];
 
 			EMBRYO[sp].RecruitPeriod[lid] = Recruit_Period_sp;
-			EMBRYO[sp].EndDay[cohort][lid] = EMBRYO[sp].StartDay[cohort][lid] + EMBRYO[sp].RecruitPeriod[lid];
+			EMBRYO[sp].EndDay[cohort][lid] = EMBRYO[sp].StartDay[cohort][lid] + (int)EMBRYO[sp].RecruitPeriod[lid];
 
 			if (do_debug && (bm->which_check == sp)) {
 				fprintf(llogfp, "%s-%d lid: %d, EndDay: %d, StartDay: %d, RecPeriod: %f\n", FunctGroupArray[sp].groupCode, cohort,
@@ -845,7 +845,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	// TODO: ALLOW FOR MULTIPLE SPAWNING PER YEAR
 	for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
 		ngene = FunctGroupArray[sp].numGeneTypes;
-		basecohort = floor (cohort / ngene);
+		basecohort = (int)floor (cohort / ngene);
 		ngene = cohort - (basecohort * FunctGroupArray[sp].numGeneTypes);
 
 		if (AgeClassSize_sp >= 1.0) {

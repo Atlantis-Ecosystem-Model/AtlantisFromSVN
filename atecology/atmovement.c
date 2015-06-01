@@ -1107,10 +1107,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			spmigrate = (int) (MIGRATION[sp].num_in_queue);
 
 			/* Make parameter adjustments due to acidification */
-			flagcontract_sp = FunctGroupArray[sp].speciesParams[flagcontract_tol_id];
+			flagcontract_sp = (int)FunctGroupArray[sp].speciesParams[flagcontract_tol_id];
 			pH_scale = (FunctGroupArray[sp].pHcorr - 1.0);
 			if( flagcontract_sp  && (pH_scale > 0.0)) {
-				contract_sp = FunctGroupArray[sp].speciesParams[contract_tol_id];
+				contract_sp = (int)FunctGroupArray[sp].speciesParams[contract_tol_id];
 				min_temp_sp += contract_sp * pH_scale;
 				max_temp_sp -= contract_sp * pH_scale;
 				min_spawntemp_sp += contract_sp * pH_scale;
@@ -1347,7 +1347,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						stock_id = bm->group_stock[sp][ij][k];
 
 						for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
-							spawn_date = (double)(EMBRYO[sp].Spawn_Now[n][expect_id]);
+							spawn_date = EMBRYO[sp].Spawn_Now[n][expect_id];
 							spawn_period = (int) (FunctGroupArray[sp].speciesParams[spawn_period_id]);
 
 							if((overall_checkday >= spawn_date) && (overall_checkday <= (spawn_date + spawn_period))){
@@ -2457,10 +2457,10 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 							FunctGroupArray[sp].groupCode);
 
 				if (flagsp) {
-					totamt = 0;
+					totamt = 0.0;
 
 					/* Make parameter adjustments due to acidification */
-					flagcontract_sp = FunctGroupArray[sp].speciesParams[flagcontract_tol_id];
+					flagcontract_sp = (int)FunctGroupArray[sp].speciesParams[flagcontract_tol_id];
 					pH_scale = (FunctGroupArray[sp].pHcorr - 1.0);
 
 					if( flagcontract_sp  && (pH_scale > 0.0)) {
@@ -3139,7 +3139,7 @@ int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp) {
 
 	int ngene;
 	int ij;
-	int year = (bm->t / 86400.0) / 365.0;
+	int year = (int)((bm->t / 86400.0) / 365.0);
 	double totlarvae = 0;
 	int recipientbox, donorbox;
 	ij = 0;

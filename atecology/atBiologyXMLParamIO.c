@@ -528,7 +528,7 @@ static void Read_Vert_FSPBXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 			}
 
 			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
-				b = floor(cohort / FunctGroupArray[guild].numGeneTypes); 
+				b = (int)floor(cohort / FunctGroupArray[guild].numGeneTypes);
 				ngene = cohort - (b * FunctGroupArray[guild].numGeneTypes);
 				final_val = values[b];
 				if((bm->flag_do_evolution || bm->flag_mult_grow_curves) && (DNA[guild].trait_active[reproduce_trait_id] > 0)){
@@ -1058,7 +1058,7 @@ static void Calculate_stdev_gene_map(MSEBoxModel *bm, FILE *llogfp) {
 	double diff_gene, mgene, range_gene, gene_per_std_dev;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		midgene = FunctGroupArray[sp].numGeneTypes / 2.0;
+		midgene = FunctGroupArray[sp].numGeneTypes / 2;
 		mgene = (double)(midgene);
 		range_gene = FunctGroupArray[sp].numGeneTypes - mgene;
 		gene_per_std_dev = bm->evol_stdev_range / range_gene;
@@ -1080,13 +1080,13 @@ static void Read_Evolution_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	if (attributeGroupNode == NULL)
 		quit("Evolution attribute group not found in input file %s.\n", fileName);
 
-	bm->flag_do_evolution = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_do_evolution");
-	bm->flag_bound_change = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_bound_change");
-	bm->flag_inheritance = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_inheritance");
+	bm->flag_do_evolution = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_do_evolution");
+	bm->flag_bound_change = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_bound_change");
+	bm->flag_inheritance = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_inheritance");
 	bm->evol_stdev_range = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "evol_stdev_range");
 	bm->max_rate_evol = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "max_rate_evol");
 
-	bm->flag_mult_grow_curves = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_mult_grow_curves");
+	bm->flag_mult_grow_curves = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_mult_grow_curves");
 
 	if((bm->K_num_max_genetypes > 1) && !bm->flag_do_evolution && !bm->flag_mult_grow_curves)
 		quit("Have at least one group with multiple genotypes (max num = %d) but do not have evolution or multiple growth curves activated\n", bm->K_num_max_genetypes);
@@ -1435,8 +1435,8 @@ static void Read_Ice_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				}
 
 				for (b = 0; b < bm->K_num_ice_classes; b++) {
-					bm->ICE_HABITATlike[guild][juv_id][b] = values[b];
-					bm->ICE_HABITATlike[guild][adult_id][b] = values[b];
+					bm->ICE_HABITATlike[guild][juv_id][b] = (int)values[b];
+					bm->ICE_HABITATlike[guild][adult_id][b] = (int)values[b];
 				}
 				free(values);
 				break;
@@ -1456,7 +1456,7 @@ static void Read_Ice_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 								cohortString[cohort], fileName);
 					}
 					for (b = 0; b < bm->K_num_ice_classes; b++) {
-						bm->ICE_HABITATlike[guild][cohort][b] = values[b];
+						bm->ICE_HABITATlike[guild][cohort][b] = (int)values[b];
 					}
 					free(values);
 				}
@@ -1481,8 +1481,8 @@ static void Read_Ice_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				}
 
 				for (b = 0; b < bm->K_num_ice_classes; b++) {
-					bm->ICE_HABITATlikeReprod[guild][juv_id][b] = values[b];
-					bm->ICE_HABITATlikeReprod[guild][adult_id][b] = values[b];
+					bm->ICE_HABITATlikeReprod[guild][juv_id][b] = (int)values[b];
+					bm->ICE_HABITATlikeReprod[guild][adult_id][b] = (int)values[b];
 				}
 				free(values);
 				break;
@@ -1502,7 +1502,7 @@ static void Read_Ice_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 								cohortString[cohort], fileName);
 					}
 					for (b = 0; b < bm->K_num_ice_classes; b++) {
-						bm->ICE_HABITATlikeReprod[guild][cohort][b] = values[b];
+						bm->ICE_HABITATlikeReprod[guild][cohort][b] = (int)values[b];
 					}
 					free(values);
 				}
@@ -2064,7 +2064,7 @@ static void Read_KMIG_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
 			}
 			for (b = 0; b < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; b++){
-				basechrt = floor(b / FunctGroupArray[guild].numGeneTypes);
+				basechrt = (int)floor(b / FunctGroupArray[guild].numGeneTypes);
 				switch(parameterIndex){
 					case DEN_id:
 						MIGRATION[guild].InitDEN[b][qid] = values[basechrt];
@@ -2118,7 +2118,7 @@ static void Read_KMIG_INVERT_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
 				}
 				for (b = 0; b < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; b++){
-					basechrt = floor(b / FunctGroupArray[guild].numGeneTypes);
+					basechrt = (int)floor(b / FunctGroupArray[guild].numGeneTypes);
 					MIGRATION[guild].InitDEN[b][qid] = values[basechrt];
 				}
 				free(values);
@@ -2142,17 +2142,17 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].sp_geo_move){
 			if(FunctGroupArray[sp].speciesParams[num_migrate_id] > bm->K_max_num_migration)
-				bm->K_max_num_migration = FunctGroupArray[sp].speciesParams[num_migrate_id];
+				bm->K_max_num_migration = (int)FunctGroupArray[sp].speciesParams[num_migrate_id];
 		}
 	}
 
 	// Create MIGRATION data structure
 	//printf("Creating MIGRATION arrays\n");
 
-	MIGRATION = (MigrationStruct *) malloc(sizeof(MigrationStruct) * (bm->K_num_tot_sp + 1));
+	MIGRATION = (MigrationStruct *) malloc(sizeof(MigrationStruct) * (size_t)(bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
-		maxnum = FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;
+		maxnum = (int)FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;
 		MIGRATION[sp].aging = Util_Alloc_Init_1D_Double(cohort, 0.0);
 		MIGRATION[sp].EndDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
 		MIGRATION[sp].StartDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
@@ -2710,7 +2710,7 @@ static void Read_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 			}
 
 			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
-				b = floor(cohort / FunctGroupArray[guild].numGeneTypes); 
+				b = (int)floor(cohort / FunctGroupArray[guild].numGeneTypes);
 				ngene = cohort - (b * FunctGroupArray[guild].numGeneTypes);
 				final_val = values[b];
 				if((bm->flag_do_evolution || bm->flag_mult_grow_curves) && (DNA[guild].trait_active[growth_trait_id] > 0)){
@@ -2754,7 +2754,7 @@ static void Read_Invert_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xml
 				}
 
 				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
-					b = floor(cohort / FunctGroupArray[guild].numGeneTypes); 
+					b = (int)floor(cohort / FunctGroupArray[guild].numGeneTypes);
 					FunctGroupArray[guild].C_T15[cohort] = values[b] / numsec;
 					FunctGroupArray[guild].C_T15_per_day[cohort] = values[b];
 
@@ -2803,7 +2803,7 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 				}
 
 				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
-					b = floor(cohort / FunctGroupArray[guild].numGeneTypes); 
+					b = (int)floor(cohort / FunctGroupArray[guild].numGeneTypes);
 					ngene = cohort - (b * FunctGroupArray[guild].numGeneTypes);
 					final_val = values[b];
 					if((bm->flag_do_evolution || bm->flag_mult_grow_curves) && (DNA[guild].trait_active[consumption_trait_id] > 0)){
@@ -2858,7 +2858,7 @@ static void Read_Vert_Growth_Rate_XML(MSEBoxModel *bm, char *fileName, xmlNodePt
 			}
 
 			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
-				b = floor(cohort / FunctGroupArray[guild].numGeneTypes); 
+				b = (int)floor(cohort / FunctGroupArray[guild].numGeneTypes);
 				ngene = cohort - (b * FunctGroupArray[guild].numGeneTypes);
 				final_val = values[b];
 				if((bm->flag_do_evolution || bm->flag_mult_grow_curves) && (DNA[guild].trait_active[growth_trait_id] > 0)){

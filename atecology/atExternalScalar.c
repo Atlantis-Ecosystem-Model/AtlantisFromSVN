@@ -178,7 +178,7 @@ void Open_Scalar_Prop(MSEBoxModel *bm, EcologyScalarData *propInput) {
 	 * to store in buffers in memory
 	 */
 
-	bytes = sizeof(double) * propInput->nvariables * bm->nbox * bm->wcnz;
+	bytes = (long int)sizeof(double) * (propInput->nvariables * bm->nbox * bm->wcnz);
 
 	/* Find out how many time steps are in the file */
 	ncdiminq(propInput->fid, propInput->t_did, NULL, &propInput->nstep);
@@ -217,7 +217,7 @@ void Open_Scalar_Prop(MSEBoxModel *bm, EcologyScalarData *propInput) {
  *
  */
 void Get_Group_Cohort_Value(MSEBoxModel *bm, char *str, int *group, int *cohort) {
-	int length = strlen(str);
+	int length = (int)strlen(str);
 	int i, index = -1;
 	char *cohortString;
 
@@ -415,7 +415,7 @@ void Calc_Scalar_Values(MSEBoxModel *bm, EcologyScalarData *propInput) {
 	if (bm->t <= propInput->timeDataBuffer[0]) {
 		bm->externalBiologyInput->currentTimeIndex = 0;
 	} else if (bm->t >= propInput->timeDataBuffer[propInput->nstep - 1]) {
-		bm->externalBiologyInput->currentTimeIndex = propInput->nstep - 1;
+		bm->externalBiologyInput->currentTimeIndex = (int)propInput->nstep - 1;
 	} else {
 		/* Else assume that the time is after the current time */
 		for (index = bm->externalBiologyInput->currentTimeIndex; index < propInput->nstep; index++) {

@@ -516,7 +516,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
-			chrt = floor(cohort / FunctGroupArray[sp].numGeneTypes);
+			chrt = (int)floor(cohort / FunctGroupArray[sp].numGeneTypes);
 
 			if ((FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED)
 					|| (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)){
@@ -2706,7 +2706,7 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 	/* Initialise home range related counters */
 	bm->K_num_homerange = 0;
 	for (b = 0; b < bm->nbox; b++) {
-		if ((bm->boxes[b].HomeRangeInfo = (HomeRange *) malloc(bm->K_num_tot_sp * sizeof(HomeRange))) == NULL)
+		if ((bm->boxes[b].HomeRangeInfo = (HomeRange *) malloc((size_t)bm->K_num_tot_sp * sizeof(HomeRange))) == NULL)
 			quit("Setup_HomeRanges: Can't allocate memory for HomeRangeInfo in box %d\n", b);
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			bm->boxes[b].HomeRangeInfo[sp].n = 0;
@@ -2967,7 +2967,7 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 		 shifts for this group */
 		sppred_id = (int) FunctGroupArray[predatorGuildID].speciesParams[age_structured_prey_id];
 		for (cohort = 0; cohort < FunctGroupArray[predatorGuildID].numCohorts * FunctGroupArray[predatorGuildID].numGeneTypes; cohort++) {
-			bcohort = floor (cohort / FunctGroupArray[predatorGuildID].numGeneTypes);
+			bcohort = (int)floor (cohort / FunctGroupArray[predatorGuildID].numGeneTypes);
 			for (preyGuildID = 0; preyGuildID < bm->K_num_tot_sp; preyGuildID++) {
 				for (habitat = WC; habitat < bm->num_active_habitats; habitat++) {
 
@@ -3169,7 +3169,7 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm) {
 
 		/* Read the number of years that there is dispersion data */
 		ncdiminq(fid, t_id, NULL, &n);
-		bm->larvalYears = n;
+		bm->larvalYears = (int)n;
 		printf("bm->larvalYears = %d\n", bm->larvalYears);
 
 		start[0] = 0;
@@ -3225,7 +3225,7 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 	// Create EMBRYO data structure
 	//printf("Creating EMBRYO arrays\n");
 
-	EMBRYO = (DemographicStruct *) malloc(sizeof(DemographicStruct) * (bm->K_num_tot_sp + 1));
+	EMBRYO = (DemographicStruct *) malloc(sizeof(DemographicStruct) * (size_t)(bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
 		if(FunctGroupArray[sp].groupAgeType == BIOMASS) // If not age structured then don't need to worry about spawning queues
@@ -3278,7 +3278,7 @@ void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp) {
 	// Create DNA data structure
 	//printf("Creating DNA arrays\n");
 
-	DNA = (EvolutionStruct *) malloc(sizeof(EvolutionStruct) * (bm->K_num_tot_sp + 1));
+	DNA = (EvolutionStruct *) malloc(sizeof(EvolutionStruct) * (size_t)(bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
 		gene_cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
@@ -3319,7 +3319,7 @@ void Coral_Setup(MSEBoxModel *bm, FILE *llogfp) {
 
 	//printf("Creating CORAL arrays\n");
 
-	CORALREEF = (CoralStruct *) malloc(sizeof(CoralStruct) * (bm->K_num_tot_sp + 1));
+	CORALREEF = (CoralStruct *) malloc(sizeof(CoralStruct) * (size_t)(bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
 		if(FunctGroupArray[sp].groupType != CORAL)
@@ -3361,8 +3361,8 @@ void Check_Migration(MSEBoxModel *bm){
 	// Removed if(FunctGroupArray[sp].isVertebrate == TRUE) check as apply for all species
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		MIGRATION[sp].latest_in_queue = 0;
-		MIGRATION[sp].num_in_yr = FunctGroupArray[sp].speciesParams[num_migrate_id];
-		MIGRATION[sp].num_in_queue = FunctGroupArray[sp].speciesParams[num_migrate_id];
+		MIGRATION[sp].num_in_yr = (int)FunctGroupArray[sp].speciesParams[num_migrate_id];
+		MIGRATION[sp].num_in_queue = (int)FunctGroupArray[sp].speciesParams[num_migrate_id];
 
 		done_it = 0;
 		spmigrate = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
@@ -3370,7 +3370,7 @@ void Check_Migration(MSEBoxModel *bm){
 		ngenes = (double) (FunctGroupArray[sp].numGeneTypes);
 
 		for (b = 0; b < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; b++) {
-			cohort = floor (b / FunctGroupArray[sp].numGeneTypes);
+			cohort = (int)floor (b / FunctGroupArray[sp].numGeneTypes);
 			done_it = 0;
 			stage = FunctGroupArray[sp].cohort_stage[b];
 
