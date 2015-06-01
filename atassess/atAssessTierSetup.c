@@ -70,7 +70,7 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
         AccumAge = (int)bm->RBCestimation.RBCspeciesParam[groupIndex][AccumAge_id];
 
 		/* Model structure */
-		bm->RBCestimation.RBCspeciesArray[groupIndex].Ia = Util_Alloc_Init_2D_Int(bm->K_num_reg, bm->K_num_fisheries, 0.0);
+		bm->RBCestimation.RBCspeciesArray[groupIndex].Ia = Util_Alloc_Init_2D_Int(bm->K_num_reg, bm->K_num_fisheries, 0);
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Future_catchprop = Util_Alloc_Init_1D_Double(bm->K_num_reg, 0.0);
         
 		/* Biological parameters */
@@ -106,18 +106,18 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin = Util_Alloc_Init_1D_Double(nLen, 0.0);
 
 		/* Retention */
-		bm->RBCestimation.RBCspeciesArray[groupIndex].DiscardType = Util_Alloc_Init_1D_Int(nLen, 0.0);
+		bm->RBCestimation.RBCspeciesArray[groupIndex].DiscardType = Util_Alloc_Init_1D_Int(nLen, 0);
 		bm->RBCestimation.RBCspeciesArray[groupIndex].LenRetain = Util_Alloc_Init_3D_Double(nYears, nLen, bm->K_num_fisheries, 0.0);
 
 		/* Data generation */
-        bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFuture = Util_Alloc_Init_1D_Int(3, 0.0);          /* Flag for  future age  data (retained, whole, discard) */
-        bm->RBCestimation.RBCspeciesArray[groupIndex].AgeN = Util_Alloc_Init_1D_Int(3, 0.0);               /* Sample size of age comps  (retained, whole, discard) */
-		bm->RBCestimation.RBCspeciesArray[groupIndex].AgeYears = Util_Alloc_Init_2D_Int(3, nYears, 0.0);          /* Flags which years for which to generate age comps (retained, whole, discard) */
-		bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFltYr = Util_Alloc_Init_3D_Int(nYears, bm->K_num_fisheries, 3, 0.0);         /* Flags AF years, fleets in past (r,w,d) */
+        bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFuture = Util_Alloc_Init_1D_Int(3, 0);          /* Flag for  future age  data (retained, whole, discard) */
+        bm->RBCestimation.RBCspeciesArray[groupIndex].AgeN = Util_Alloc_Init_1D_Int(3, 0);               /* Sample size of age comps  (retained, whole, discard) */
+		bm->RBCestimation.RBCspeciesArray[groupIndex].AgeYears = Util_Alloc_Init_2D_Int(3, nYears, 0);          /* Flags which years for which to generate age comps (retained, whole, discard) */
+		bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFltYr = Util_Alloc_Init_3D_Int(nYears, bm->K_num_fisheries, 3, 0);         /* Flags AF years, fleets in past (r,w,d) */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].AgeComp = Util_Alloc_Init_5D_Int(bm->RBCestimation.OverallMaxAge, 4, nYears, bm->K_num_sexes, bm->K_num_fisheries, 0);        /* Generated age composition data */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].AFss = Util_Alloc_Init_4D_Int(4, nYears, bm->K_num_sexes, bm->K_num_fisheries, 0);
 
-        bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEfuture = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0.0);         /* Flag for future CPUE by fleet */
+        bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEfuture = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0);         /* Flag for future CPUE by fleet */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEyears = Util_Alloc_Init_3D_Int(nYears, bm->K_num_reg, bm->K_num_fisheries, 0);    /* Flags which years (by fleet, region) for which to generate cpue */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcv = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
 		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEvar = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
@@ -126,14 +126,14 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEdevs = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_fisheries, 0.0);
 		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
 		bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEq = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_fisheries, 0.0);
-        bm->RBCestimation.RBCspeciesArray[groupIndex].DiscFuture = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0.0);	     /* Flag for future discard by fleet */
+        bm->RBCestimation.RBCspeciesArray[groupIndex].DiscFuture = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0);	     /* Flag for future discard by fleet */
 
 		bm->RBCestimation.RBCspeciesArray[groupIndex].TotCatch = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg, bm->K_num_fisheries, 0.0);
 		bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg+1, bm->K_num_fisheries, 0.0);  // +1 so can have sum over all regions
 		bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
 		bm->RBCestimation.RBCspeciesArray[groupIndex].DiscYears = Util_Alloc_Init_2D_Int(nYears, bm->K_num_fisheries, 0);		/* Flags which years (by fleet) for which to generate discards to feed to/from SS3 */
 		
-        bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFuture = Util_Alloc_Init_1D_Int(4, 0.0);       /* Flag for future length data (retained, whole, discard) */
+        bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFuture = Util_Alloc_Init_1D_Int(4, 0);       /* Flag for future length data (retained, whole, discard) */
         bm->RBCestimation.RBCspeciesArray[groupIndex].LengthN = Util_Alloc_Init_1D_Int(4, 0);					  /* Sample size of length comps  (retained, whole, discard) */
 		bm->RBCestimation.RBCspeciesArray[groupIndex].LengthYears = Util_Alloc_Init_2D_Int(nYears, 4, 0);
 		bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFltYr = Util_Alloc_Init_3D_Int(nYears, bm->K_num_fisheries, 4, 0);
@@ -178,7 +178,7 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		bm->RBCestimation.RBCspeciesArray[groupIndex].Obsageprop = Util_Alloc_Init_2D_Double(sp_maxAge, sp_cCsel, 0.0);      /* Global used to pass information to minimisation routine in Tier 3 calculations */
         
         bm->RBCestimation.RBCspeciesArray[groupIndex].TriggerPoints = Util_Alloc_Init_2D_Double(bm->K_num_reg+1, Ntriggers, 0.0);
-        bm->RBCestimation.RBCspeciesArray[groupIndex].TriggerReached = Util_Alloc_Init_1D_Int(bm->K_num_reg+1, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].TriggerReached = Util_Alloc_Init_1D_Int(bm->K_num_reg+1, 0);
         bm->RBCestimation.RBCspeciesArray[groupIndex].AnnCPUE = Util_Alloc_Init_1D_Double(5, 0.0);  // As 5 years for the regression
         
 
@@ -375,7 +375,7 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
             
             bm->RBCestimation.RBCspeciesArray[groupIndex].numatage = Util_Alloc_Init_1D_Double(nselage, 0.0);
             bm->RBCestimation.RBCspeciesArray[groupIndex].ages = Util_Alloc_Init_1D_Double(nselage, 0.0);
-            bm->RBCestimation.RBCspeciesArray[groupIndex].propgt05 = Util_Alloc_Init_1D_Int(nselage, 0.0);
+            bm->RBCestimation.RBCspeciesArray[groupIndex].propgt05 = Util_Alloc_Init_1D_Int(nselage, 0);
             bm->RBCestimation.RBCspeciesArray[groupIndex].totnumatage = Util_Alloc_Init_1D_Double(Tier3maxage, 0.0);
             bm->RBCestimation.RBCspeciesArray[groupIndex].fvalF = Util_Alloc_Init_1D_Double(Nfleets, 0.0);
             bm->RBCestimation.RBCspeciesArray[groupIndex].chi = Util_Alloc_Init_1D_Double(Nfleets, 0.0);
