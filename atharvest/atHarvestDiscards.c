@@ -334,7 +334,7 @@ void Do_Dependent_Discards(MSEBoxModel *bm, int impose_catch_depend_discard, int
 	} else {
 		for(i=0; i<bm->K_num_tot_sp; i++){
 			for(bcohort=0; bcohort<FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; bcohort++){
-				icohort = floor(bcohort / FunctGroupArray[i].numGeneTypes);
+				icohort = (int)floor(bcohort / FunctGroupArray[i].numGeneTypes);
 				bm->DependDiscardsTot[nf][i][bcohort] += Calc_Dependent_Discards_For_Other_Species(bm, i, icohort, guildcase, chrt, nf, vert_scale, base_catch_sp, llogfp);
 			}
 		}
