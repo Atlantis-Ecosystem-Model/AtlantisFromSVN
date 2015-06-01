@@ -258,8 +258,8 @@ xytoij(tree *partition, double x, double y, int *ival, int *jval)
 			currleaf = currleaf->half2;
 	}
 
-	*ival = currleaf->mini;
-	*jval = currleaf->minj;
+	*ival = (int)currleaf->mini;
+	*jval = (int)currleaf->minj;
 	partition->lastcell = currleaf->boundary;
 	return(1);
 }

@@ -75,7 +75,7 @@ double rmin	/* minimum grid radius */
     th0 = rotn*DEG2RAD;
     if( th0 > 2.0*M_PI ) th0 -= 2.0*M_PI;
     if( th0 < 0.0 ) th0 += 2.0*M_PI;
-    dth = (arc/nce1)*DEG2RAD;
+    dth = (arc/(double)nce1)*DEG2RAD;
 
     /* initialise r and r scaling */
     r = rmin;

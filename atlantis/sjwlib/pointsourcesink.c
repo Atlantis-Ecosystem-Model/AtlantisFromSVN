@@ -111,7 +111,7 @@ int (*trI) (void *, char *)
     readkeyprm_i(fp,"npointss",&npss);
     
     /* Allocate memory for list of point inputs */
-    if( (p=(PointSourceSink *)malloc(npss*sizeof(PointSourceSink))) == NULL )
+    if( (p=(PointSourceSink *)malloc((size_t)npss*sizeof(PointSourceSink))) == NULL )
         quit("readPointSourceSink: Can't allocate memory for point source/sink list\n");
 
     /* Read each point input */

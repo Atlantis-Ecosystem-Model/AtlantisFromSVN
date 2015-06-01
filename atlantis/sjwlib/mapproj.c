@@ -548,7 +548,7 @@ static int find_argument(char *tag, int nargs, char *args[]) {
 	int i;
 
 	for (i = 0; i < nargs; ++i) {
-		if (strncasecmp(tag, args[i], (int) strlen(tag)) == 0)
+		if (strncasecmp(tag, args[i], strlen(tag)) == 0)
 			return i;
 	}
 
@@ -578,7 +578,7 @@ static char** add_argument(char *arg, int nargs, char *args[], int *new_nargs, i
 //		free(args);
 //	}
 
-    new_args = (char**)malloc(sizeof(char*)*(*new_nargs));
+    new_args = (char**)malloc(sizeof(char*)*(size_t)(*new_nargs));
     new_args[0] = (char *)malloc(sizeof(char *)*strlen(arg)+1);
     strcpy(new_args[0], arg);
 

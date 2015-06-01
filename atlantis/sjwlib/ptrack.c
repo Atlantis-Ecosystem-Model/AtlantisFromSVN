@@ -140,7 +140,7 @@ readparticles(char *name, int rec, long int *np, Particle **p,
     /* Allocate space, if not already done */
     if( *p == NULL ) {
 	*np = (long)n;
-	if( (*p=(Particle *)malloc((*np)*sizeof(Particle))) == NULL )
+	if( (*p=(Particle *)malloc((size_t)(*np)*sizeof(Particle))) == NULL )
 	    quit("readparticles: not enough memory for particles\n");
     }
     else if( *np != (int)n )
@@ -149,7 +149,7 @@ readparticles(char *name, int rec, long int *np, Particle **p,
     b = alloc1dInput(*np);
 
     /* Read time information if required */
-    start[0] = rec;
+    start[0] = (size_t)rec;
     count[0] = 1;
     if( t )
 	nc_get_vara_double(fid,t_vid,start,count, (doubleINPUT *)b);
@@ -162,8 +162,8 @@ readparticles(char *name, int rec, long int *np, Particle **p,
     /* Read the particle data */
    // b = alloc1dInput(*np);
     f = s_alloc1d(*np);
-    start[0] = rec; start[1] = 0;
-    count[0] = 1; count[1] = *np;
+    start[0] = (size_t)rec; start[1] = 0;
+    count[0] = 1; count[1] = (size_t)*np;
     nc_get_vara_double(fid,x_vid,start,count, (doubleINPUT *)b);
     for(n=0; n<*np; n++)
 	(*p)[n].e1 = (double)b[n];
@@ -206,7 +206,7 @@ int createptfile(char *name, long int np, char *t_units)
 
    /* define dimensions */
    nc_def_dim(ncid, "t", NC_UNLIMITED, &t_dim);
-   nc_def_dim(ncid, "n", np, &n_dim);
+   nc_def_dim(ncid, "n", (size_t)np, &n_dim);
 
    /* define variables */
    dims[0] = t_dim;
@@ -246,12 +246,12 @@ writeparticles(int fid, int rec, double t, long int np, Particle *p)
     long n;
 
     /* Write time value */
-    start[0] = rec;
+    start[0] = (size_t)rec;
     count[0] = 1;
     nc_put_vara_double(fid,nc_varid(fid,"t"),start,count,(void *)&t);
 
     start[1] = 0;
-    count[1] = np;
+    count[1] = (size_t)np;
 
     /* Allocate buffers */
     b = alloc1dInput(np);

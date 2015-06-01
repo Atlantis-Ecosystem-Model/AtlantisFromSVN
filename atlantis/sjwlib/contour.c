@@ -132,7 +132,7 @@ double badval
 	    despike(&seglist[n],1e-6);
      
     /* sort contour lines into length order, longest first */
-    qsort(seglist,nseg,sizeof(polyline),lencmp);
+    qsort(seglist,(size_t)nseg,sizeof(polyline),lencmp);
 
     /* Loop over the contour lines, plotting, and labelling */
     for(n=0; n<nseg; n++) {
@@ -307,7 +307,7 @@ labelcontour(polyline pl, char *cval)
 	return;
     
     /* find the position of the segment to be labelled */
-    mid = pos*pl.np/4 - 1;
+    mid = pos*(int)pl.np/4 - 1;
     for(ptr=pl.start, i=0; ptr!=NULL && i++<mid; ptr = ptr->next) /* loop */;
 
     x1 = ptr->p.x;

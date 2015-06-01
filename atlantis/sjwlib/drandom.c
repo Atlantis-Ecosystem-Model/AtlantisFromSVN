@@ -32,7 +32,7 @@ double drandom(double min, double max)
 {
 	int initValue;
 	float ran3(int *idum);
-	float ret;
+	double ret;
 
 	/* ran3() initialises itself automatically,
 	 * so we don't ever need to do this
@@ -81,17 +81,17 @@ float ran1(int *idum)
 		for (j=1;j<=97;j++) {
 			ix1=(IA1*ix1+IC1) % M1;
 			ix2=(IA2*ix2+IC2) % M2;
-			r[j]=(float)((ix1+ix2*RM2)*RM1);
+			r[j]=(float)(((float)ix1+(float)ix2*RM2)*RM1);
 		}
 		*idum=1;
 	}
 	ix1=(IA1*ix1+IC1) % M1;
 	ix2=(IA2*ix2+IC2) % M2;
 	ix3=(IA3*ix3+IC3) % M3;
-	j=1 + ((97*ix3)/M3);
+	j=1 + ((97*(int)ix3)/M3);
 	if (j > 97 || j < 1) quit("RAN1: This cannot happen.");
 	temp=r[j];
-	r[j]=(float)((ix1+ix2*RM2)*RM1);
+	r[j]=(float)(((float)ix1+(float)ix2*RM2)*RM1);
 	return temp;
 }
 
@@ -135,7 +135,7 @@ float ran2(long int *idum)
 		*idum=(IA*(*idum)+IC) % M;
 		iy=(*idum);
 	}
-	j= (int)(1 + 97.0*iy/M);
+	j= (int)(1 + 97.0*(int)iy/M);
 	if (j > 97 || j < 1) quit("RAN2: This cannot happen.");
 	iy=ir[j];
 	*idum=(IA*(*idum)+IC) % M;
@@ -192,7 +192,7 @@ float ran3(int *idum)
 	mj=ma[inext]-ma[inextp];
 	if (mj < MZ) mj += MBIG;
 	ma[inext]=mj;
-	return( (float)(mj*FAC) );
+	return( (float)((float)mj*FAC) );
 }
 
 #undef MBIG

@@ -132,14 +132,14 @@ dparam(FILE *fp, char *label, double *p, double min, double max)
 		return(-1);
 	}
 
-	ll = (int)strlen(label);
+	ll = (short)strlen(label);
 	/* loop to read each line */
 	for(;;) {
 		temppos = ftell(fp);
 		if( fgets(line,MAXLINELEN,fp) == NULL )
 			break;
 		/* check for label match, plus following space */
-		if( strncmp(label,line,ll)==0 && isspace(line[ll]) ) {
+		if( strncmp(label,line,(size_t)ll)==0 && isspace(line[ll]) ) {
 			if( sscanf(line+ll,"%lf",&val) != 1 ) {
 				sprintf(msg,"Parameter %s format bad on line>> %s",label,line);
 				param_error(msg);
@@ -195,14 +195,14 @@ fparam(FILE *fp, char *label, float *p, double min, double max)
 		return(-1);
 	}
 
-	ll = (int)strlen(label);
+	ll = (short)strlen(label);
 	/* loop to read each line */
 	for(;;) {
 		temppos = ftell(fp);
 		if( fgets(line,MAXLINELEN,fp) == NULL )
 			break;
 		/* check for label match, plus following space */
-		if( strncmp(label,line,ll)==0 && isspace(line[ll]) ) {
+		if( strncmp(label,line,(size_t)ll)==0 && isspace(line[ll]) ) {
 			if( sscanf(line+ll,"%lf",&val) != 1 ) {
 				sprintf(msg,"Parameter %s format bad on line>> %s",label,line);
 				param_error(msg);
@@ -258,14 +258,14 @@ lparam(FILE *fp, char *label, long int *p, long int min, long int max)
 		return(-1);
 	}
 
-	ll = (int)strlen(label);
+	ll = (short)strlen(label);
 	/* loop to read each line */
 	for(;;) {
 		temppos = ftell(fp);
 		if( fgets(line,MAXLINELEN,fp) == NULL )
 			break;
 		/* check for label match, plus following space */
-		if( strncmp(label,line,ll)==0 && isspace(line[ll]) ) {
+		if( strncmp(label,line,(size_t)ll)==0 && isspace(line[ll]) ) {
 			if( sscanf(line+ll,"%ld",&val) != 1 ) {
 				sprintf(msg,"Parameter %s format bad on line>> %s",label,line);
 				param_error(msg);
@@ -328,7 +328,7 @@ iparam(FILE *fp, char *label, int *p, int min, int max)
 		if( fgets(line,MAXLINELEN,fp) == NULL )
 			break;
 		/* check for label match, plus following space */
-		if( strncmp(label,line,ll)==0 && isspace(line[ll]) ) {
+		if( strncmp(label,line,(size_t)ll)==0 && isspace(line[ll]) ) {
 			if( sscanf(line+ll,"%d",&val) != 1 ) {
 				sprintf(msg,"Parameter %s format bad on line>> %s",label,line);
 				param_error(msg);
@@ -390,7 +390,7 @@ sparam(FILE *fp, char *label, short int *p, int min, int max)
 		if( fgets(line,MAXLINELEN,fp) == NULL )
 			break;
 		/* check for label match, plus following space */
-		if( strncmp(label,line,ll)==0 && isspace(line[ll]) ) {
+		if( strncmp(label,line,(size_t)ll)==0 && isspace(line[ll]) ) {
 			if( sscanf(line+ll,"%d",&val) != 1 ) {
 				sprintf(msg,"Parameter %s format bad on line>> %s",label,line);
 				param_error(msg);
@@ -444,14 +444,14 @@ cparam(FILE *fp, char *label, char *p, char *chset)
 		return(-1);
 	}
 
-	ll = strlen(label);
+	ll = (int)strlen(label);
 	/* loop to read each line */
 	for(;;) {
 		temppos = ftell(fp);
 		if( fgets(line,MAXLINELEN,fp) == NULL )
 			break;
 		/* check for label match, plus following space */
-		if( strncmp(label,line,ll)==0 && isspace(line[ll]) ) {
+		if( strncmp(label,line,(size_t)ll)==0 && isspace(line[ll]) ) {
 			/* skip empty space on line after label */
 			s = line+ll;
 			while( *s && isspace(*s) ) s++;
@@ -510,14 +510,14 @@ strparam(FILE *fp, char *label, char *p, long int maxlen)
 		return(-1);
 	}
 
-	ll = strlen(label);
+	ll = (int)strlen(label);
 	/* loop to read each line */
 	for(;;) {
 		temppos = ftell(fp);
 		if( fgets(line,MAXLINELEN,fp) == NULL )
 			break;
 		/* check for label match, plus following space */
-		if( strncmp(label,line,ll)==0 && isspace(line[ll]) ) {
+		if( strncmp(label,line,(size_t)ll)==0 && isspace(line[ll]) ) {
 			/* skip to beginning of string */
 			s = line+ll;
 			while( *s && isspace(*s) ) s++;
@@ -588,14 +588,14 @@ dparamarray(FILE *fp, char *label, double **p, double min, double max, long int 
 	return(-1);
     }
 
-    ll = strlen(label);
+    ll = (int)strlen(label);
     /* loop to read each line and find last occurrence of parameter */
     for(;;) {
 	temppos = ftell(fp);
 	if( fgets(line,MAXLINELEN,fp) == NULL )
 	    break;
 	/* check for label match, plus following space */
-	if( strncmp(label,line,ll)==0 && isspace(line[ll]) ) {
+	if( strncmp(label,line,(size_t)ll)==0 && isspace(line[ll]) ) {
 	    if( sscanf(line+ll,"%ld",size) != 1 || *size < 0L ) {
 		sprintf(msg,"dparamarray: Parameter %s array size format bad on line>> %s",label,line);
 		param_error(msg);
@@ -618,7 +618,7 @@ dparamarray(FILE *fp, char *label, double **p, double min, double max, long int 
 
     if( (*size) > 0L ) {
     /* allocate memory for array if required */
-	if( *p==NULL && (*p=(double *)malloc((*size)*sizeof(double))) == NULL ) {
+	if( *p==NULL && (*p=(double *)malloc((size_t)(*size)*sizeof(double))) == NULL ) {
 	    sprintf(msg,"dparamarray: %s: Can't read array value\n",label);
 	    param_error(msg);
 	    return(-1);

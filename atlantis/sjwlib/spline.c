@@ -56,7 +56,7 @@ double *ydd		/* output second derivative values */
 	    if( x[i+1] <= x[i] )
 		quit("dspline: x values not monotonic increasing\n");
 
-	if( (u=(double *)malloc((n-1)*sizeof(double))) == NULL )
+	if( (u=(double *)malloc((size_t)(n-1)*sizeof(double))) == NULL )
 	    quit("dspline: Can't allocate memory\n");
 	if( !derivspec )
 		ydd[0]=u[0]=0.0;
@@ -114,7 +114,7 @@ double *y		/* pointer to returned y value */
 	    quit("dsplint: not enough points\n");
 	    
 	lo=0;
-	hi=n-1;
+	hi=(int)n-1;
 	if( x < xa[lo] || x > xa[hi] )
 	    quit("dsplint: evaluation point outside original data\n");
 

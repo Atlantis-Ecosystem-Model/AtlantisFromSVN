@@ -235,7 +235,7 @@ double logistic_cdf_values ( double x, double mu, double sigma )
     if (sigma <= 0)
         quit("You can not specify a negative or zero sigma when requesting logistic cdf value\n");
 
-    p = exp(-abs(1.81379936423421785 * (x - mu) / sigma));
+    p = exp(-fabs(1.81379936423421785 * (x - mu) / sigma));
     if (x >= mu) return (1.0 / (1.0 + p));    //Because we used abs to control overelse
     return (p / (1.0 + p));
     

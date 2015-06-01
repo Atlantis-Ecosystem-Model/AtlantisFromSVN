@@ -71,7 +71,7 @@ void set_keyprm_case(int c)
 int skipToKeyStart(FILE *fp, char *key)
 {
     char buf[MAXLINELEN];
-    int len = (int)strlen(key);
+    size_t len = strlen(key);
     long fpos;
     char *s;
     int rewound = 0;
@@ -111,7 +111,7 @@ int skipToKeyStart(FILE *fp, char *key)
 int skipToKeyEnd(FILE *fp, char *key)
 {
     int i;
-    int len = strlen(key);
+    size_t len = strlen(key);
     long fpos;
     char *s;
     int rewound = 0;
@@ -130,7 +130,7 @@ int skipToKeyEnd(FILE *fp, char *key)
 
 /* Truncate the string at the first space after the key length.
  */
-	for (i=len; s && i<(int)strlen(buf); ++i)
+	for (i=(int)len; s && i<(int)strlen(buf); ++i)
 	   if (isspace(buf[i])) {
 	      buf[i]='\000';
 	      break;
@@ -144,7 +144,7 @@ int skipToKeyEnd(FILE *fp, char *key)
     }
 
     /* seek to character after key */
-    if( fseek(fp,fpos+len,0) < 0 )
+    if( fseek(fp,fpos+(int)len,0) < 0 )
 	return(0);
 
     return(1);
@@ -229,7 +229,7 @@ int i=0;
 
 /* allocate memory for the array if required */
 
-       if( *p==NULL && (*p=(double *)malloc((*size)*sizeof(double))) == NULL ) {
+       if( *p==NULL && (*p=(double *)malloc((size_t)(*size)*sizeof(double))) == NULL ) {
            keyprm_errfn("readkeyprm_darray: %s: Can't read array value\n",key);
            return(-1);
        }
@@ -304,7 +304,7 @@ int i=0;
 
 /* allocate memory for the array if required */
 
-       if( *p==NULL && (*p=(int *)malloc((*size)*sizeof(int))) == NULL ) {
+       if( *p==NULL && (*p=(int *)malloc((size_t)(*size)*sizeof(int))) == NULL ) {
            keyprm_errfn("readkeyprm_iarray: %s: Can't read array value\n",key);
            return(-1);
        }
@@ -374,7 +374,7 @@ readkeyprm_sarray(FILE *fp, char *key, char ***p, int *size)
 
 /* allocate memory for the array if required */
 
-       if((*p=(char **)malloc((*size)*sizeof(char *))) == NULL ) {
+       if((*p=(char **)malloc((size_t)(*size)*sizeof(char *))) == NULL ) {
            keyprm_errfn("readkeyprm_sarray: %s: Can't read array value\n",key);
            return(-1);
        }

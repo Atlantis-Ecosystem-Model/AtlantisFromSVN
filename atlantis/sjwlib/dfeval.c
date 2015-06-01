@@ -219,7 +219,7 @@ double dfEvalCoords(Datafile *df, Variable *v, double r, double coords[]) {
  */
 double df_interp_1d_inv_weight(Datafile *df, Variable *v, int record, double coords[]) {
 	int i, j;
-	int dsize = df->dimensions[v->dimids[0]].size;
+	int dsize = (int)df->dimensions[v->dimids[0]].size;
 	int nc = dfGetNumCoordinates(df, v);
 	int *coordids = dfGetCoordIds(df, v);
 	double div = 0.0;
@@ -280,7 +280,7 @@ double df_interp_linear(Datafile *df, Variable *v, int record, double coords[]) 
 		/* Compute the fraction indices and integer indicies.
 		 * Trim at boundaries if necessary. */
 		for (i = 0; i < nd; ++i) {
-			dsize[i] = df->dimensions[dimids[i]].size - 1;
+			dsize[i] = (int)df->dimensions[dimids[i]].size - 1;
 			findices[i] = indices[i];
 			if (findices[i] < 0)
 				findices[i] = 0.0;
