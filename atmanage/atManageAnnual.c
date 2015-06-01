@@ -226,7 +226,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	int sp, nf, flag_sp, co_sp, co_sp2, co_TYPE, dont_scale, dont_scale2, do_assess, flagrecfish, in_quota, bim;
 	double totTAC, FC_ratio, FC2_ratio, spA_TAC, spB_TAC, spC_TAC, expect_spB, expect_spC, avg_DAS, num_DAS;
 	double spTotCumCatch, co_sp_TotCumCatch, co_sp2_TotCumCatch;
-	int year = ceil(bm->dayt / 365);
+	int year = (int)ceil(bm->dayt / 365);
     
     fprintf(llogfp,"Time: %e year %d\n", bm->dayt, year);
 
