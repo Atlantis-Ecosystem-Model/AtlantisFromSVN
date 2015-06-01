@@ -254,11 +254,11 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 	int FCindex, recCount;
 
 	/* Allocate space for statistics info */
-	if ((bm->finfo = (FstatInfo *) malloc(bm->nfstat * sizeof(FstatInfo))) == NULL)
+	if ((bm->finfo = (FstatInfo *) malloc((long unsigned int)bm->nfstat * sizeof(FstatInfo))) == NULL)
 		quit("atHarvest - Build_Fishery_Tracers: Can't allocate memory for info\n");
 
 	/* Clear tracer info */
-	memset(bm->finfo, 0, bm->nfstat * sizeof(FstatInfo));
+	memset(bm->finfo, 0, (long unsigned int)bm->nfstat * (int)sizeof(FstatInfo));
 
 	/* Catch tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
