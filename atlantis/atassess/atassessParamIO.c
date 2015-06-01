@@ -686,7 +686,9 @@ void readStockAgeAssessTierXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr a
         // Copy to other stocks
         if ((bm->assess_share_params) && (FunctGroupArray[guild].speciesParams[assess_flag_id] > 0)) {
             for (nstock = nloop; nstock < bm->RBCestimation.RBCspeciesParam[guild][NumRegions_id]; nstock++) {
-                array[nstock][ns][index] = array[0][ns][index];
+            	for (index = 0; index < length; index++) {
+            		array[nstock][ns][index] = array[0][ns][index];
+            	}
             }
         }
 	}
