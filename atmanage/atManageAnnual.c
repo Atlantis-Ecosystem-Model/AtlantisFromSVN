@@ -224,7 +224,7 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	int sp, nf, flag_sp, co_sp, co_sp2, co_TYPE, dont_scale, dont_scale2, do_assess, flagrecfish, in_quota, bim;
-	double totTAC, FC_ratio, FC2_ratio, spA_TAC, spB_TAC, spC_TAC, expect_spB, expect_spC, avg_DAS, num_DAS;
+	double totTAC, FC_ratio, FC2_ratio, spA_TAC, spB_TAC = 0, spC_TAC = 0, expect_spB = 0, expect_spC = 0, avg_DAS, num_DAS;
 	double spTotCumCatch, co_sp_TotCumCatch, co_sp2_TotCumCatch;
 	int year = (int)ceil(bm->dayt / 365);
     
@@ -1201,7 +1201,7 @@ void Check_Ecosystem_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp){
  * All relevant info stored in LeverQueue.
  */
 void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp) {
-	int sp, nf, use_lever, update_scale, update_season, fishstartday, fishendday, season_length, newfishendday, tempendday;
+	int sp, nf, use_lever, update_scale = 0, update_season = 0, fishstartday, fishendday, season_length, newfishendday, tempendday;
 	double new_scale = 0.0, avg_scale = 0.0, num_scale = 0.0, min_scale = 0.0, lever_scale = 0.0;
 
 	/* If not doing MSY related management leave routine */
