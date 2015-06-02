@@ -438,6 +438,12 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	/* Initialise the arrays */
 	Reset_Arrays(bm, WC, it_count, boxLayerInfo, llogfp);
 
+	if(bm->track_contaminants){
+		Calculate_Species_Contaminant_Mortality(bm, bm->current_box, bm->current_layer, dtsz, WC);
+		Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, WC);
+		Apply_Q10_Corrections(bm);
+	}
+
 	/* Initialise diagnostic tracer */
 	if (it_count == 1) {
 		boxLayerInfo->localWCTracers[DiagNGain_i] = 0;
@@ -763,6 +769,15 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 		Calculate_Carbon(bm, boxLayerInfo, WC);
 	}
 
+	if(bm->track_contaminants){
+		Species_Contaminant_Uptake(bm, boxLayerInfo, WC, dtsz);
+
+		Degrade_Contaminants(bm, boxLayerInfo, WC, dtsz);
+
+		Calculate_Contaminants_Flux(bm, boxLayerInfo, WC);
+	}
+
+
 	/** Benthic returns needed for open lower boundary in offshore (deep water) boxes
 	 would be needed if model runs were on scale of 1000 years otherwise too negligible
 	 to worry about (on advice of John Parslow) **/
@@ -901,8 +916,8 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 								- (double)FunctGroupArray[guild].preyEaten[0][habitat_type];
 
 						/**
-						if(it_count == 1 && bm->current_box == 14 && bm->current_layer == 1){
-							if(guild == 47 && fabs(boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]]) > 0){
+						if(it_count == 1){
+							if(guild == 51 && fabs(boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]]) > 0){
 								fprintf(bm->logFile, "Group %s - Box %d, layer %d, flux = %e\n", FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]]);
 								fprintf(bm->logFile, "Growth = %e, mortality = %e, dead due to fishing = %e, eaten = %Le\n", FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort], dead, FunctGroupArray[guild].preyEaten[0][habitat_type]);
 							}
@@ -1387,6 +1402,11 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 		fprintf(llogfp, "\nSediment processes running now (it_count = %d), box = %d, layer = %d, t = %e\n", it_count, bm->current_box, bm->current_layer,
 				bm->dayt);
 
+	if(bm->track_contaminants){
+		Calculate_Species_Contaminant_Mortality(bm, bm->current_box, bm->current_layer, dtsz, SED);
+		Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, SED);
+		Apply_Q10_Corrections(bm);
+	}
 	/**
 	 Begin by transferring tracer values from array argument to local variables
 	 (see Table above):
@@ -1728,6 +1748,26 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	 Refractory detritus in sediment
 	 **/
 	Refractory_Detritus_ROC(bm, llogfp, SED, boxLayerInfo);
+
+	/*if(bm->current_box == 1 && bm->dayt > 10)
+		fprintf(bm->logFile, "before track_contaminants - Arsenic in sed flux 1:0 = %e\n", boxLayerInfo->localSEDFlux[1499]);*/
+
+	/* Uptake of contaminants */
+	if(bm->track_contaminants){
+		Species_Contaminant_Uptake(bm, boxLayerInfo, SED, dtsz);
+		/*if(bm->current_box == 1 && bm->dayt > 10)
+			fprintf(bm->logFile, "after Species_Contaminant_Uptake - Arsenic in sed flux 1:0 = %e\n", boxLayerInfo->localSEDFlux[1499]);*/
+
+		Degrade_Contaminants(bm, boxLayerInfo, SED, dtsz);
+		/*if(bm->current_box == 1 && bm->dayt > 10)
+			fprintf(bm->logFile, "after Species_Contaminant_Uptake - Arsenic in sed flux 1:0 = %e\n", boxLayerInfo->localSEDFlux[1499]);*/
+
+		Calculate_Contaminants_Flux(bm, boxLayerInfo, SED);
+	}
+
+	/*if(bm->current_box == 1 && bm->dayt > 10)
+		fprintf(bm->logFile, "after track_contaminants - Arsenic in sed flux 1:0 = %e\n", boxLayerInfo->localSEDFlux[1499]);*/
+
 	/**
 	 *  Nutrients in the water column
 	 *
@@ -2033,6 +2073,13 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 				bm->dayt);
 
 	Reset_Arrays(bm, EPIFAUNA, it_count, boxLayerInfo, llogfp);
+
+
+	if(bm->track_contaminants){
+		Calculate_Species_Contaminant_Mortality(bm, bm->current_box, bm->current_layer, dtsz, EPIFAUNA);
+		Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, EPIFAUNA);
+		Apply_Q10_Corrections(bm);
+	}
 
 	/* Initialise the invert properties */
 	Init_Invert_Properties(bm);
@@ -2346,6 +2393,14 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		Calculate_Phosphorus(bm, boxLayerInfo, EPIFAUNA);
 		Calculate_Carbon(bm, boxLayerInfo, EPIFAUNA);
 	}*/
+
+	if(bm->track_contaminants){
+		Species_Contaminant_Uptake(bm, boxLayerInfo, EPIFAUNA, dtsz);
+
+		Degrade_Contaminants(bm, boxLayerInfo, EPIFAUNA, dtsz);
+
+		Calculate_Contaminants_Flux(bm, boxLayerInfo, EPIFAUNA);
+	}
 
 	/*******************************************************************************************
 	 Reconcile global consumption for adaptive timestep
@@ -3724,6 +3779,10 @@ static void Reconcile_Global_Values(MSEBoxModel *bm, BoxLayerValues *boxLayerInf
 
 			}
 		}
+
+		if(bm->track_contaminants){
+			Reconcile_Global_Contaminant_Values(bm, habitatType);
+		}
 	}
 }
 
@@ -3847,5 +3906,9 @@ void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, Box
 				}
 			}
 		}
+	}
+
+	if(bm->track_contaminants){
+		Init_Contaminant_Transfer_Values(bm);
 	}
 }

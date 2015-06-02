@@ -209,9 +209,9 @@ void filler_hdiffBMwc(MSEBoxModel *bm, double ***newval, FILE *llogfp)
                     if (newval[b][k][n] < 0) {
                         warn("hdiff transport: %s negative (box: %d k: %d orig_newval= %e, new_avg_val= %e, added_tr= %e, removed_tr= %e vol= %e)\n",
                              bm->tinfo[n].name, b, k, orig_newval, new_avg_val, added_tr, removed_tr, bm->boxes[b].volume[k]);
-                        fprintf(llogfp,
+                       /* fprintf(llogfp,
                                 "hdiff transport: %s negative (box: %d k: %d orig_newval= %e, new_avg_val= %e, added_tr= %e, removed_tr= %e vol= %e)\n",
-                                bm->tinfo[n].name, b, k, orig_newval, new_avg_val, added_tr, removed_tr, bm->boxes[b].volume[k]);
+                                bm->tinfo[n].name, b, k, orig_newval, new_avg_val, added_tr, removed_tr, bm->boxes[b].volume[k]);*/
                         
                         
                         newval[b][k][n] = 0;

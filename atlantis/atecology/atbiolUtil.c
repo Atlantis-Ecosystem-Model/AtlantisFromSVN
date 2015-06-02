@@ -259,7 +259,7 @@ double Get_Biomass_Correction(MSEBoxModel *bm, int sp, HABITAT_TYPES habitatType
  *
  *
  */
-double *getTracerArray(BoxLayerValues *boxLayerInfo, int habitatType) {
+double *getTracerArray(BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType) {
 	double *tracerArray = NULL;
 
 	switch (habitatType) {
@@ -290,9 +290,15 @@ double *getTracerArray(BoxLayerValues *boxLayerInfo, int habitatType) {
  * 
  */
 double Ecology_Get_Linear_Mortality(MSEBoxModel *bm, int sp, int cohort, int isAdult){
-	double mL = FunctGroupArray[sp].cohortSpeciesParams[isAdult][mL_id];
 	double scalar = 1.0;
+	double mL = FunctGroupArray[sp].cohortSpeciesParams[isAdult][mL_id];
 
+	if(bm->track_contaminants){
+		mL = mL + FunctGroupArray[sp].contaminantSpMort[cohort];
+		/*if(FunctGroupArray[sp].contaminantSpMort[cohort] != 0)
+			fprintf(bm->logFile, "FunctGroupArray[%s].contaminantSpMort[%d] = %e\n", FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].contaminantSpMort[cohort]);*/
+		
+	}
 	if (bm->use_external_scaling) {
 		if(bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][MORT_INDEX_ID] != -1){
 			scalar = Get_Group_Scalar(bm, bm->externalBiologyInput, bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][MORT_INDEX_ID], bm->current_box, bm->current_layer);

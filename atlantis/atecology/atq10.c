@@ -134,10 +134,8 @@ static void Scale_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int boxID) {
  */
 void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint,
 		int flagmodel, FILE *llogfp) {
-	int sp;
-	double Tcorr = 0;
-	double current_corr = 0;
 
+	int sp;
 	if (verbose > 0)
 		printf("Doing param Q10\n");
 
@@ -146,10 +144,10 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 
 	/* Calculate the default Tcorr value and current temperature for the species Tcorr calculations*/
 	if (bm->flagq10) {
-		current_corr = (H2Otemp - 15.0) / 10.0;
-		Tcorr = pow(Q10, current_corr);
+		bm->current_corr = (H2Otemp - 15.0) / 10.0;
+		bm->Tcorr = pow(Q10, bm->current_corr);
 	} else
-		Tcorr = 1.0;
+		bm->Tcorr = 1.0;
 
 	/**
 	 if(verbose)
@@ -158,11 +156,11 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 
 	 **/
 	/* Temperature influence on recruitment */
-	bm->temp_influence = Tcorr;
+	bm->temp_influence = bm->Tcorr;
 
 	/* Calculate the TCorr value for each group */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		FunctGroupArray[sp].Tcorr = Get_Tcorr(bm, sp, H2Otemp, &current_corr);
+		FunctGroupArray[sp].Tcorr = Get_Tcorr(bm, sp, H2Otemp, &bm->current_corr);
 
 		/** Include pH and salinity modifiers if desired **/
 		FunctGroupArray[sp].Scorr = Get_Scorr(bm, sp, current_SALT);
@@ -170,7 +168,10 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	}
 
 	/** Apply parameter corrections **/
-	Apply_Q10_Corrections(bm, Tcorr, current_corr, llogfp);
+	/* If we are not tracking contaminants then do q10 calcs now - otherwise they will be done in WaterColumnBox etc each iteration to allow for changes in contaminant levels */
+	if(bm->track_contaminants == FALSE){
+		Apply_Q10_Corrections(bm);
+	}
 
 	/* Now also allow for other factors that effect mortality such as changes due to environmental forcing
 	 * and any changes specified in the change array
@@ -337,14 +338,14 @@ double Get_pHcorr(MSEBoxModel *bm, int sp, double current_ph) {
  * \brief update parameters given the combined environmental scalars
  *
  */
-void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, FILE *llogfp) {
+void Apply_Q10_Corrections(MSEBoxModel *bm) {
 	int sp, cohort, sp_q10eff;
 	double Tscalar = 1.0;
 	int sensitive_sp = 0;
 	int pHsensitive_sp = 0;
 	int stage = 0;
 	double pHscalar = 1.0;
-	double growth_scalar;
+	double growth_scalar, contamScalar = 1.0;
 
 	/* Get pHCorr value - to apply to the nitrification - from Huesemann et al 2002 */
 	double pHCorr = -1.5 + 0.3 * current_PH;
@@ -361,9 +362,12 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, F
 				pHscalar = 1.0;
 			}
 
+			if(bm->track_contaminants){
+				contamScalar = FunctGroupArray[sp].Ccorr;
+			}
 			/* Primary producers */
 			if (FunctGroupArray[sp].isPrimaryProducer == TRUE){
-				FunctGroupArray[sp].speciesParams[KI_id] = FunctGroupArray[sp].speciesParams[KI_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar;
+				FunctGroupArray[sp].speciesParams[KI_id] = FunctGroupArray[sp].speciesParams[KI_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamScalar;
 				// TODO: May need to allow for different irradiance params for epiphytes in macrophyte model
 				// FunctGroupArray[sp].speciesParams[KIepi_id] = FunctGroupArray[sp].speciesParams[KIepi_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar;
 			}
@@ -372,8 +376,8 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, F
 			if (FunctGroupArray[sp].isVertebrate == FALSE) {
 				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
 
-					FunctGroupArray[sp].SP_C[cohort] = FunctGroupArray[sp].C_T15[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar;
-					FunctGroupArray[sp].mum[cohort] = FunctGroupArray[sp].mum_T15[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar;
+					FunctGroupArray[sp].SP_C[cohort] = FunctGroupArray[sp].C_T15[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamScalar;
+					FunctGroupArray[sp].mum[cohort] = FunctGroupArray[sp].mum_T15[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamScalar;
 
 					growth_scalar = Ecology_Get_Growth_Scalar(bm, sp, cohort);
 
@@ -390,7 +394,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, F
 				}
 			} else {
 			/* Vertebrate parameters */
-				FunctGroupArray[sp].speciesParams[vla_id] = FunctGroupArray[sp].speciesParams[vla_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar;
+				FunctGroupArray[sp].speciesParams[vla_id] = FunctGroupArray[sp].speciesParams[vla_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamScalar;
 
 				sp_q10eff = (int) FunctGroupArray[sp].speciesParams[flagq10eff_id];
 				if((FunctGroupArray[sp].Tcorr * pHscalar) < 1.0)
@@ -398,16 +402,16 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, F
 				else
 					Tscalar = 1.0 / (FunctGroupArray[sp].Tcorr * pHscalar);
 
-				if ((sp_q10eff == 1) && (current_corr < 0.0)) {
-					FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
-					FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
-					FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
-					FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
-				} else if ((sp_q10eff == 2) && (current_corr > 0.0)) {
-					FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
-					FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
-					FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
-					FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
+				if ((sp_q10eff == 1) && (bm->current_corr < 0.0)) {
+					FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * Tscalar * FunctGroupArray[sp].Scorr * contamScalar;
+					FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] * Tscalar * FunctGroupArray[sp].Scorr * contamScalar;
+					FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * Tscalar * FunctGroupArray[sp].Scorr * contamScalar;
+					FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * Tscalar * FunctGroupArray[sp].Scorr * contamScalar;
+				} else if ((sp_q10eff == 2) && (bm->current_corr > 0.0)) {
+					FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * Tscalar * FunctGroupArray[sp].Scorr * contamScalar;
+					FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] * Tscalar * FunctGroupArray[sp].Scorr * contamScalar;
+					FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * Tscalar * FunctGroupArray[sp].Scorr * contamScalar;
+					FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * Tscalar * FunctGroupArray[sp].Scorr * contamScalar;
 				}
 
 
@@ -419,8 +423,8 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, F
 					}
 
 					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
-						FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar);
-						FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar);
+						FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar  * contamScalar);
+						FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar  * contamScalar);
 					}
 				} else {
 					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
@@ -485,13 +489,13 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, F
 	}
 	
 	/* Physical parameters */
-	r_DL = r_DL_T15 * Tcorr;
-	r_DC = r_DC_T15 * Tcorr;
-	r_DR = r_DR_T15 * Tcorr;
-	r_DON = r_DON_T15 * Tcorr;
-	r_DSi = r_DSi_T15 * Tcorr;
+	r_DL = r_DL_T15 * bm->Tcorr;
+	r_DC = r_DC_T15 * bm->Tcorr;
+	r_DR = r_DR_T15 * bm->Tcorr;
+	r_DON = r_DON_T15 * bm->Tcorr;
+	r_DSi = r_DSi_T15 * bm->Tcorr;
 
-	K_nit = K_nit_T15 * Tcorr * pHCorr;
+	K_nit = K_nit_T15 * bm->Tcorr * pHCorr;
 
 	R_0 = R_0_T15;
 	R_D = R_D_T15;

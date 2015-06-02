@@ -454,6 +454,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	numlandvar = bm->nland;
 	//bm->external_mortality = TRUE;
 
+	if(bm->track_contaminants){
+		Allocate_Contaiminants(bm);
+	}
 	printf("Initialise biology\n");
 
 	Set_Default_Species_Values(bm, llogfp);
@@ -1193,7 +1196,7 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
 		sprintf(Varname[id + 2 * numwcvar], "%s %s", epinamelist[ij].name, "in epi");
 
 		//	if (verbose > 1)
-		//		fprintf(llogfp, "Found %s, %d\n", Varname[id + 2 * numwcvar], id);
+		//	fprintf(llogfp, "Found %s, %d\n", Varname[id + 2 * numwcvar], id);
 
 		Fluxflag[id + 2 * numwcvar] = epinamelist[ij].Flux;
 		Tolflag[id + 2 * numwcvar] = epinamelist[ij].Tol;
@@ -2119,6 +2122,10 @@ void Ecology_Free(MSEBoxModel *bm) {
 
 	// Free Coral Reef data structure
 	Free_CoralReef(bm);
+
+	if(bm->track_contaminants){
+		Free_Contaiminants(bm);
+	}
 
 	return;
 }

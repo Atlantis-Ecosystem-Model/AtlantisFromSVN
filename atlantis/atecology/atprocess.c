@@ -1045,6 +1045,11 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	FunctGroupArray[guild].mortality[cohort] = SPmort;
 	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
+
+	if(bm->track_contaminants){
+		Contaminant_Record_Death(bm, guild, cohort, SP);
+	}
+
 	/* If epibenthos need to get in m-3 for the rest of detritus and NH release calculations */
 	if (FunctGroupArray[guild].groupType == SED_EP_FF) {
 		SPmortNH = SPmort / wcLayerThick;
@@ -1210,12 +1215,10 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	/* Loop over strata here */
 
 	/* Calculate limitation factors */
-	//P = 0;
 	hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, P, PRatio, P0, P1,
 			FunctGroupArray[sp_id].speciesParams[KN_id], FunctGroupArray[sp_id].speciesParams[KS_id],
 			FunctGroupArray[sp_id].speciesParams[KF_id], FunctGroupArray[sp_id].speciesParams[KP_id]);
 
-	//if(bm->ecotest > 1 && hN_sp <= small_num){
 	if(hN_sp <= small_num){
 
 		fprintf(bm->logFile, "group %s is nutrient limited in box %d, layer %d, DIN (NO + NH) = %e, Si = %e, Fe = %e, P = %e\n",  FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer,
@@ -1262,10 +1265,6 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	if (FunctGroupArray[sp_id].speciesParams[overwintering_id] > 0){
 		Encystment(bm, llogfp, sp_id, sp_biom, DIN, &sp_grow, &cyst_transfer);
 	}
-//	else {
-//		cyst_growth = 0.0;
-//		cyst_transfer = 0.0;
-//	}
 
 	FunctGroupArray[sp_id].growth[0] = sp_grow;
 
@@ -1310,10 +1309,8 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 		/* Calculate P uptake */
 		uptakeP = Calculate_Phosphorus_Uptake(bm, sp_id, sp_grow, PRatio);
 
-
 		/* Now do carbon */
 		uptakeC = Calculate_Carbon_Uptake(bm, sp_id, sp_grow, CRatio);
-
 	}
 
 	if(bm->ecotest > 1){
@@ -1338,6 +1335,10 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	//bm->calcMQuadMort[sp_id][current_id] += (mQ_sp * sp_biom * sp_biom);
 
 	bm->calcTrackedMort[sp_id][0][0][ongoingM1_id] += (FunctGroupArray[sp_id].mortality[0] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
+
+	if(bm->track_contaminants){
+		Contaminant_Record_Death(bm, sp_id, 0, sp_biom);
+	}
 
 	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
 	if (FunctGroupArray[sp_id].groupType == DINOFLAG){
@@ -1957,6 +1958,11 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 			else
 				Loose_Element_From_Prey(bm, boxLayerInfo, habitat, guildcase, 0, (GRAZEinfo[prey][prey_chrt][habitat] * scalar), level_id, isGlobal);
 		}
+	}
+
+	if(bm->track_contaminants){
+		Group_Transfer_Contaminant(bm, boxLayerInfo, habitat, habitat, guildcase, cohort, prey, prey_chrt, (GRAZEinfo[prey][prey_chrt][habitat] * scalar));
+
 	}
 
 	biomass_correction = Get_Biomass_Correction(bm, prey, level_id);

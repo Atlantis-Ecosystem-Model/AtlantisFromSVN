@@ -747,6 +747,9 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	bm->calcMQuadMort[guildcase][current_id] += (mQ * nums * nums) * mort_scalar;
 	bm->calcMPredMort[guildcase][current_id] += (pred_mort) * mort_scalar;
 
+	if(bm->track_contaminants){
+		Contaminant_Record_Death(bm, guildcase, chrt, nums);
+	}
 
 	stock_id = bm->group_stock[guildcase][bm->current_box][bm->current_layer];
 
@@ -867,6 +870,15 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 					//Calculate_Element_Release(bm, boxLayerInfo, guildcase, VreleaseNHchrt, WC, level_id);
 				}
 
+				/* Contaminants transfer */
+				if(bm->track_contaminants){
+					/* Gains in DL and DR due to mortality */
+					Group_Transfer_Contaminant(bm, boxLayerInfo, WC, WC, LabDetIndex, 0, guildcase, cohort, VprodDLchrt);
+					Group_Transfer_Contaminant(bm, boxLayerInfo, WC, WC, RefDetIndex, 0, guildcase, cohort, VprodDRchrt);
+
+					/* Release contaminants back into the water column */
+					Gain_Contaminants(bm, boxLayerInfo, WC, WC, guildcase, cohort, VreleaseNHchrt);
+				}
 
 				boxLayerInfo->NutsProd[WC][NH_id] += VreleaseNHchrt;
 

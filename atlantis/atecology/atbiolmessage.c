@@ -1120,6 +1120,9 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm) {
 	if(bm->lim_sun_hours){
 		Util_Close_Output_File(boxLightFP);
 	}
+	if(bm->track_contaminants){
+		Contaminant_Close_Contact_Record(bm);
+	}
 
 }
 /**
@@ -1175,7 +1178,10 @@ static void Write_Biomass(MSEBoxModel *bm) {
 	/* Write out evolution */
 	if(bm->flag_do_evolution){
 		Write_Evolution(evolfp, bm);
+	}
 
+	if(bm->track_contaminants){
+		Contaminant_Write_Contact_Record(bm);
 	}
 
 	return;
@@ -1765,7 +1771,7 @@ static void Write_SpecificMort(FILE *fid, MSEBoxModel *bm)
         	}
         }
     }
-	/* Write natural mortality values */
+	/* Write predation mortality values */
     for (sp=0; sp<totnum; sp++) {
     	flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
