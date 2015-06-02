@@ -115,7 +115,7 @@ void Allocate_Contaiminants(MSEBoxModel *bm) {
  */
 void Init_Contaminants(MSEBoxModel *bm) {
 
-	int found;
+	int found = FALSE;
 	int cIndex, tracerIndex;
 
 	/* Check that the netcdf files are provided for the contaminant tracers */
@@ -217,7 +217,7 @@ static void Calculate_Containinant_Flux_Habitat(MSEBoxModel *bm, double *fluxArr
  */
 int Calculate_Contaminants_Flux(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType){
 
-	double *groupFluxArray;
+	double *groupFluxArray = NULL;
 	double flux;
 	int cIndex, groupIndex, cohort;
 
@@ -335,7 +335,7 @@ int Gain_Contaminants(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYP
 int Species_Contaminant_Uptake(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitat, double dtsz) {
 
 	int cIndex, sp, cohort = 0;
-	double cLevel, uptake_rate, cUptake, cGroupLevel, Cnew;
+	double cLevel, uptake_rate, cUptake = 0, cGroupLevel, Cnew;
 	double *tracerArray;
 	CONTAMINANT_UPTAKE_OPTION uptake_option;
 
@@ -356,7 +356,7 @@ int Species_Contaminant_Uptake(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
 				/* Contact can occur for all active groups that are present in this habitat */
 				if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].habitatCoeffs[habitat] > 0) {
 
-					uptake_option = bm->contaminantStructure[cIndex]->sp_uptake_option[sp];
+					uptake_option = (CONTAMINANT_UPTAKE_OPTION)bm->contaminantStructure[cIndex]->sp_uptake_option[sp];
 					uptake_rate = bm->contaminantStructure[cIndex]->sp_uptake_rate[sp];
 
 					/* The current concentration in the group */

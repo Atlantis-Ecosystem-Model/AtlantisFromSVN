@@ -1441,7 +1441,7 @@ void GenerateCPUEDistribution(MSEBoxModel *bm, FILE *llogfp) {
     
     int i, sp, cdf_sp, nf;
     int cdf_case = bm->PerShotCDFtype;
-    double step1, step2;
+    double step1 = 0, step2 = 0;
     
     // First generate the relevant arrays
     cpue_cdf = Util_Alloc_Init_3D_Double(2, bm->K_num_catchbin, bm->K_num_tot_sp, 0.0);

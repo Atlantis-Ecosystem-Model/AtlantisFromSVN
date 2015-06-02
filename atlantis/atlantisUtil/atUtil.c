@@ -668,7 +668,7 @@ int Util_Get_Tracer_ID(MSEBoxModel *bm, char *tracerName) {
  */
 double Util_Get_Change_Scale(MSEBoxModel *bm, int num_changes, double **changeArray) {
 
-	int now_change, past_change, i;
+	int now_change = 0, past_change, i;
 	double scale = 0.0, end_date, multB, multA, start, period;
 
 	if ((bm->dayt >= changeArray[0][start_id]) && (changeArray[0][start_id] != 0)) {
@@ -815,7 +815,7 @@ int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int nzk
  */
 void Util_Calculate_StockID(MSEBoxModel *bm){
 	int sp, box, layer;
-	int stock_type, diff, relk, stock;
+	int stock_type, diff, relk, stock = 0;
 
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		stock_type = (int) (FunctGroupArray[sp].speciesParams[stockstruct_type_id]);

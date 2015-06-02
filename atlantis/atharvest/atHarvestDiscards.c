@@ -65,7 +65,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	double age_scale_catch, active_scale, tsEvaled;
 	double saleprice, maxsaleprice;
 	double catch_step = 0.0;
-	int flagchangeDISCRD, DISCRD_num_changes, i, now_change, mustkeep, flagspdiscard;
+	int flagchangeDISCRD, DISCRD_num_changes, i, now_change = 0, mustkeep, flagspdiscard;
 	int ts_id;
 	double ts_dtscale = 86400.0 / bm->dt; // As timeseries generating code assumes timestep of 86400 timestep
 	int flagmanage = (int) (bm->FISHERYprms[nf][flagmanage_id]);
@@ -462,7 +462,7 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 		double li, double vert_scale, double Biom, int boxkey_id, double loadFC, double tsDetFC, double loadDetFC, double *SPtoFC, double mpa_losses,
 		FILE *llogfp) {
 
-	double step1, step2, FCdiff, step3, biomCarryOver = 0.0, disCarryOver;
+	double step1, step2, FCdiff, step3, biomCarryOver = 0.0, disCarryOver = 0.0;
 	int flagspdiscard, adbox, chkbox;
 
 	flagspdiscard = (int) (bm->SP_FISHERYprms[guildcase][nf][flagdiscard_id]);

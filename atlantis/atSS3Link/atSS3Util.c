@@ -157,7 +157,7 @@ void MULTMV(double **AA, double *B, double *C, int n, int m){
 //
 // ******************************************************************************
 void LUDCMP (double **AA, int n, int *INDX, double *d){
-    int i, j, k, imax;
+    int i, j, k, imax = 0;
     double tiny = 1.0e-20;
     double big, dum, sum, temp;
     double *VV;
