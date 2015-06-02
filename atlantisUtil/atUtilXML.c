@@ -1241,6 +1241,7 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 	char *unitTypes[] =  { "us", "usec",  "ms",  "msec",  "s",  "sec",  "second",  "min", "minute",  "h",  "hr", "hour",  "d",  "day",  "week"};
 	int numUnits = 15;
 	int i;
+	void (*fn)(char *format, ...) = keyprm_errfn;
 
 	/* Loop for all lines */
 	fseek(infile, 0L, 0);
@@ -1286,7 +1287,7 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 				Util_XML_Add_Node_Property(returnNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
 				Util_XML_Add_Node_Property(returnNode, "AttributeRecommendedValue", recommendedValue);
 
-				set_keyprm_errfn(quit);
+				set_keyprm_errfn(fn);
 
 				return returnNode;
 			}
@@ -1585,7 +1586,7 @@ int Util_XML_Read_Array_Double(int type, char *fileName, char *errorPath, xmlNod
  * \brief Read in string array.
  *
  */
-int Util_XML_Read_Array_String(int type, char *fileName, char *errorPath, xmlNodePtr parent, int entry_type, char *key, char ***p, int size) {
+int Util_XML_Read_Array_String(int type, char *fileName, char *errorPath, xmlNodePtr parent, char *key, char ***p, int size) {
 	xmlNodePtr attributeNode;
 	char *values;
 	char xpath[1000];

@@ -118,8 +118,9 @@ int Util_Read_Run_XML(MSEBoxModel *bm, char *fileName) {
  */
 static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	xmlDocPtr inputDoc = NULL;
-	int dt_scale;
+	int dt_scale, cIndex;
 	xmlNodePtr groupingNode;
+	char **values;
 
 	inputDoc = xmlReadFileDestFolder(bm->destFolder, fileName, NULL, 0);
 
@@ -281,11 +282,54 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	/* In case of emergencies (such as emocc) have vertebrate density scalar
 	 to bring values in cdf up to actual values intended */
 
-	//bm->init_scalar = (double *) alloc1d(bm->K_num_tot_sp);
-
 	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "ScaleGroupDensities", groupingNode, no_checking, "init_scalar", &bm->init_scalar, bm->K_num_tot_sp) == FALSE) {
 		quit("Error: Unable to read parameter 'ScaleGroupDensities/init_scalar' from input file %s\n", fileName);
 	}
+
+	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, inputDoc->children, "ContaminantSettings");
+	if (groupingNode == NULL)
+		quit("ContaminantSettings attribute group not found in input file %s.\n", fileName);
+
+	/* Read in the contaminant values */
+	bm->track_contaminants = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "track_contaminants");
+
+	if(bm->track_contaminants == TRUE){
+
+		bm->num_contaminants = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "num_contaminants");
+
+		bm->contaminantStructure = (ContaminantStructure **)malloc(sizeof(ContaminantStructure *));
+		for(cIndex = 0; cIndex < bm->num_contaminants; cIndex++){
+			bm->contaminantStructure[cIndex] = (ContaminantStructure *)malloc(sizeof(ContaminantStructure ));
+		}
+
+		/* Read in the names */
+		if(Util_XML_Read_Array_String(ATLANTIS_ATTRIBUTE, fileName, "contaminant_names", groupingNode, "contaminant_names", &values,
+						bm->num_contaminants) == FALSE){
+			quit("Error: Unable to read parameter 'Contaminant_Names' from input file %s\n", fileName);
+		}
+
+		for(cIndex = 0; cIndex < bm->num_contaminants ; cIndex ++){
+			strcpy(bm->contaminantStructure[cIndex]->contaminant_name, values[cIndex]);
+
+			printf("name = %s, value = %s\n", values[cIndex], bm->contaminantStructure[cIndex]->contaminant_name);
+		}
+		c_free2d(values);
+
+		printf("value = %s\n", bm->contaminantStructure[0]->contaminant_name);
+
+		/* Read in the units */
+		if(Util_XML_Read_Array_String(ATLANTIS_ATTRIBUTE, fileName, "contaminant_units", groupingNode, "contaminant_units", &values,
+								bm->num_contaminants) == FALSE){
+					quit("Error: Unable to read parameter 'Contaminant_Units' from input file %s\n", fileName);
+				}
+
+		for(cIndex = 0; cIndex < bm->num_contaminants ; cIndex ++){
+			strcpy(bm->contaminantStructure[cIndex]->contaminant_unit , values[cIndex]);
+		}
+
+		c_free2d(values);
+	}
+
 
 	/* Print a heading on stdout if verbose enough */
 	if (verbose > 1) {

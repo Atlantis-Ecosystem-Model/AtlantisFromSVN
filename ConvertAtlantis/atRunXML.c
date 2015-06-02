@@ -74,6 +74,24 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "mirror_invalid", "Flag to indicate how to deal with invalid hydrodynamic exchanges.", "", XML_TYPE_BOOLEAN,"0");
 
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "ContaminantSettings", "Contaminant Settings", "", "");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "track_contaminants", "Flag to turn on tracking of contaminants..", "", XML_TYPE_BOOLEAN,"0");
+	bm->track_contaminants = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "track_contaminants");
+	printf("bm->track_contaminants  = %d\n",bm->track_contaminants );
+
+	if(bm->track_contaminants == TRUE){
+		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "num_contaminants", "The number of contaminants to track.", "", XML_TYPE_INTEGER,"0");
+
+		Parse_File( bm, fp, fileName, groupingNode, "Contaminant_Names", "^contaminant_names",
+					"The names of the contaminant tracers.",
+					"", XML_TYPE_STRINGARRAY, -1, FALSE, NULL, NULL);
+
+		Parse_File( bm, fp, fileName, groupingNode, "Contaminant_Units", "^contaminant_units",
+					"The units of the contaminant tracers.",
+					"", XML_TYPE_STRINGARRAY, -1, FALSE, NULL, NULL);
+	}
+
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "OutputOptions", "Model Output Settings", "", "");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "toutstart", "Output start day", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "toutinc", "Write output with this periodicity", "", XML_TYPE_FLOAT, "0");
@@ -83,7 +101,6 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tsumout", "Write stock state summary with this periodicity", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "fishout", "Switch to turn fisheries output on = 1, off = 0", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_age_output", "Age structured outputt on = 1, off = 0", "", XML_TYPE_BOOLEAN, "0");
-
 
 	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagreusefile", "Switch to show want to append output file no = 0, yes = 1, replace = 2", "",
 			XML_TYPE_LOOKUP, "0");

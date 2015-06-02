@@ -461,6 +461,9 @@ int runNextTimeStep(MSEBoxModel *bm){
 	/* Boundary stuff */
 	boundaries(bm, newwctr, newsedtr, newicetr, newlandtr, logfp);
     
+	//fprintf(bm->logFile, "end of boundaries - Arsenic in wc 1:0 = %e\n", newwctr[1][0][1499]);
+	//fprintf(bm->logFile, "end of boundaries - Arsenic in sed 1:0 = %e\n", newsedtr[1][0][1499]);
+
 	/* Copy new values to MSEBoxModel */
 	memcpy(bm->wctr[0][0], newwctr[0][0], sizeof(double) * (long unsigned int)bm->nbox * (long unsigned int)bm->wcnz * (long unsigned int)bm->ntracer);
 	memcpy(bm->sedtr[0][0], newsedtr[0][0], sizeof(double) * (long unsigned int)bm->nbox * (long unsigned int)bm->sednz * (long unsigned int)bm->ntracer);

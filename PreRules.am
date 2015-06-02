@@ -9,7 +9,7 @@ INCLUDES = $(shell pkg-config --cflags libxml-2.0) \
 # -I$(top_srcdir)/atlink/include  -I$(top_srcdir)/atCLAMLink/include
 OPT = -msse2 -mfpmath=sse
 
-#CC = gcc
+#CC = clang
 DBG = -g
 #-pg
 # if you don't want small log files get rid of the definition of SMALL_LOG_FILE_SIZE
@@ -27,6 +27,7 @@ WARN += -Wformat
 #WARN += -Wno-unused-but-set-variable
 #WARN += -Wuninitialized
 WARN += -Warray-bounds
+#WARN += -Wmaybe-uninitialized
 
 #WARN += -Wno-unused-but-set-variable
 #-Wswitch-default

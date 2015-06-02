@@ -1390,6 +1390,12 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 			enviro_scalar *= 0.0;
 	}
 
+	/* If we have contaminant then take them into account as well. */
+	if(bm->track_contaminants){
+		/* Contaminant effects */
+		enviro_scalar *= FunctGroupArray[species].Ccorr;
+	}
+
 	/* Environmental forcing */
 	if ((bm->flagtsforcerecruit) && (envforceid > -1)) {
 		enviro_force = tsEval(bm->env_force, envforceid, bm->t);
@@ -1684,6 +1690,11 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
 	// Now initialise the calcN and starting numbers in bm->calcTrackedMort
 	biomass = 0.0;
 	for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
+
+		if(bm->track_contaminants){
+			Contaminant_Update_ContactMort_Record(bm, species, ngene);
+		}
+
 		for (k = 0; k < maxstock_id; k++) {
 			/* Sort out the mortality estimates and initialise for next year */
 			bm->calcTrackedMort[species][ngene][k][finalM1_id] = bm->calcTrackedMort[species][ngene][k][ongoingM1_id] / (bm->calcTrackedMort[species][ngene][k][start_id] + small_num);
@@ -3446,6 +3457,11 @@ void Reset_Mortality(MSEBoxModel *bm, int sp) {
 	/* For purposes of PerPred calculations sum on all these new individuals too */
 	biomass = 0;
 	for(cohort=(FunctGroupArray[sp].numGeneTypes + 1); cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+
+		if(bm->track_contaminants){
+			Contaminant_Update_ContactMort_Record(bm, sp, cohort);
+		}
+
 		for (k = 0; k < maxstock; k++) {
 			/* Sort out the mortality estimates and initialise for next year */
 			bm->calcTrackedMort[sp][cohort][k][finalM1_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM1_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
@@ -4077,6 +4093,11 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 				biomass = 0;
 				for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
 					pid = FunctGroupArray[sp].totNTracers[n];
+
+					if(bm->track_contaminants){
+						Contaminant_Update_ContactMort_Record(bm, sp, n);
+					}
+
 					for (k = 0; k < maxstock; k++) {
 						bm->calcTrackedMort[sp][n][k][finalM1_id] = bm->calcTrackedMort[sp][n][k][ongoingM1_id] / (bm->calcTrackedMort[sp][n][k][start_id] + small_num);
 						bm->calcTrackedMort[sp][n][k][finalM2_id] = bm->calcTrackedMort[sp][n][k][ongoingM2_id] / (bm->calcTrackedMort[sp][n][k][start_id] + small_num);

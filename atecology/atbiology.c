@@ -858,7 +858,6 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
 				bm->current_layer, Varname[ij], tracerArray[ij], fluxArray[ij], it_count, old_local_pool, fluxArray[ij], dtstep);
 		}
 		**/
-
 		if(Fluxflag[offset + ij] == 2)
 			continue;
 
@@ -866,15 +865,16 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
 		if (bm->do_availflag && Bioflag[offset + ij]) {
 
 			if ((!Activeflag[offset + ij] && tracerArray[ij])) {
-				//fprintf(llogfp, "tracer %s set to minPool 0\n",  Varname[offset + ij]);
 				/* Checkif non-zero flux */
 				if (fluxArray[ij] != 0) {
-					quit("Non-zero flux of %s (%d) in box %d layer %d on day %e, it_count = %d\n", Varname[ij + offset], offset + ij, bm->current_box, bm->current_layer, bm->dayt,
-							it_count);
+					printf("ij = %d, fluxArray[ij] = %e\n", ij, fluxArray[ij]);
+					quit("Non-zero flux of %s (%d) in box %d layer %d on day %e, it_count = %d, flagModel= %d\n", Varname[ij + offset], offset + ij, bm->current_box, bm->current_layer, bm->dayt,
+							it_count, flagModel);
 				}
 				/* Reset pool */
 				tracerArray[ij] = 0.0;
 				/* Skip to next variable */
+
 				continue;
 			}
 		}
@@ -966,8 +966,8 @@ void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *localWCFlu
 		}
 
 
-		/*
-		if(it_count == 1 && localWCTracers[i] > 0 && strcmp(Varname[i], "Carniv_Zoo_N in wc") == 0)
+		/**
+		if(it_count == 1 && strcmp(Varname[i], "Arsenic in wc") == 0)
 			fprintf(bm->logFile, "WC - %d, box: %d, layer: %d, %s - bm->atEcologyModule->localTracer[i] = %.20e, fluxFlag = %d\n",
 					i, bm->current_box, bm->current_layer, Varname[i], localWCTracers[i], Fluxflag[i]);
 		*/

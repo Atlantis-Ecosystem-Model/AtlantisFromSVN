@@ -3270,6 +3270,10 @@ typedef struct {
 	int tracerID; /* link to the tracer in the model */
 	double missing_value;
 	char tracer_units[BMSLEN]; /**< tracer units */
+
+	/* Rewind option */
+	int rewind;
+	int atEnd;
 /*@}*/
 
 } PhyPropertyData;
@@ -3425,6 +3429,53 @@ typedef struct {
 
 } IcePropertyData;
 
+/*******************************************************************
+ * Structure that contains information about the contaminants.
+ *
+ *
+ *********************************************************************/
+
+typedef struct {
+	char contaminant_name[STRLEN];	/** The name of the contaminant */
+	char contaminant_unit[STRLEN];	/** The units string of the contaminant */
+
+	int contaminant_tracer;			/** The index of the contaminant tracer in the tracer array */
+	double half_life;				/** The half life of the contaminant in seconds */
+	double amount_decayed;
+
+	//double *lost;
+	double *gained;
+
+	//double **lostGlobal;
+	double **gainedGlobal;
+
+	/* Information about how this contaminant affects species */
+	int *sp_uptake_option;		/* For each species for each contaminant there is an uptake option. */
+	double *sp_uptake_rate; 	/* For each species for each contaminant there is an uptake rate. */
+	double **sp_uptake;			/* The uptake calculated for the group */
+
+	/* Transfer of the contaiminant from one group to another */
+	double ***sp_transfer;		/* transfer of contaminant due to predation */
+	double ****sp_transfer_global;
+
+	/* Affect of the contaiminant on species */
+	double *sp_LD50;
+	double *sp_LD100;
+
+	double *sp_maxDoseToDate;	/* Max dose to date of each contaminant */
+	double *sp_maxConcentration;	/* Max concentration each contaminant */
+	int *sp_instantDoseMortality;
+
+	double *sp_TimeToLD50;
+	double *sp_Cx;
+	double *sp_Cy;
+
+
+	double **sp_point; // point in the population hypercube
+
+	double **speciesMort;
+
+}ContaminantStructure;
 
 /*******************************************************************//**
  The Box Model structure
@@ -3991,6 +4042,9 @@ typedef struct {
 	int flagmodeltemp; /**< Flag indicating which seasonal temperature variation
 	 formulation to use */
 	int flagq10; /**< Flag indicating whether q10 considerations on */
+	double Tcorr;
+	double current_corr;
+
 	int flaghemisphere; /**< Flag indicating hemisphere model is in (so get
 	 seasonal temperature sequence correct */
 	int flagmodelArag; /**<Flag indicating whether aragonite note needed (0) provided from time series (1) or calculated using an empirical proxy (2) */
@@ -4066,6 +4120,10 @@ typedef struct {
 	/** Additional tracer information */
 	int track_atomic_ratio;
 	AtomicRatioStructure *atomicRatioInfo;
+
+	int track_contaminants;	/* Are we tracking contaminants in the model */
+	int num_contaminants;
+	ContaminantStructure **contaminantStructure;
 
 	double X_CN; /**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
 

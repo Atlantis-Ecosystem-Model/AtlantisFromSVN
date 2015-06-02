@@ -125,6 +125,7 @@ typedef struct {
     double Tcorr;	/** Temperature correction value for this functional group */
     double Scorr;	/** Salinity correction value for this functional group */
     double pHcorr;	/** pH correction value for this functional group */
+    double Ccorr; 	/** Contaminantion correction value for this functional group */
 	int *habitatCoeffs; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
 
     int* allgone;  /* Flag to indicate whether no remaining numbers for this cohort for the group - for use in aging steps */
@@ -209,6 +210,15 @@ typedef struct {
     int *CatchTracers;
     int *DiscardTracers;
     int SpawnSizeTracer;
+
+    /**
+     * The contaminant tracers.
+     *
+     * One per contaminant per cohort.
+     */
+    int **contaminantTracers;
+    double *contaminantSpMort;	/* Mortality of each group/cohort due to all contaminants - calculated for each timestep */
+    double **calcCLinearMort;	/* Mortality of each group/cohort due to this contaminant - calculated for each timestep */
 
     /* Additional tracers - only allocated if bm->track_atomic_ratio is TRUE.*/
     int **addRatioTracers;		/** The index of the additinal ratio tracers. One tracer per cohort per additional element we are tracking */
