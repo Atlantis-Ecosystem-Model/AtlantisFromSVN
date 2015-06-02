@@ -252,11 +252,11 @@ int Calculate_Contaminants_Flux(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, H
 				for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohorts; cohort++) {
 					flux = bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][habitatType] + bm->contaminantStructure[cIndex]->sp_transfer[groupIndex][cohort][habitatType];
 					if (isnan(flux)) {
-						fprintf(bm->logFile, "Group %s, cohort %d, in box %d, layer %d, contaiminant %s flux is nan (uptake = %e, transfer = %e)\n",
+						fprintf(bm->logFile, "Calculate_Contaminants_Flux - Group %s, cohort %d, in box %d, layer %d, contaiminant %s flux is nan (uptake = %e, transfer = %e)\n",
 								FunctGroupArray[groupIndex].groupCode, cohort, bm->current_box, bm->current_layer,
 								bm->contaminantStructure[cIndex]->contaminant_name, bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][habitatType],
 								bm->contaminantStructure[cIndex]->sp_transfer[groupIndex][cohort][habitatType]);
-						fprintf(stderr, "Group %s, cohort %d, in box %d, layer %d, contaiminant %s flux is nan (uptake = %e, transfer = %e)\n",
+						fprintf(stderr, "Calculate_Contaminants_Flux - Group %s, cohort %d, in box %d, layer %d, contaiminant %s flux is nan (uptake = %e, transfer = %e)\n",
 								FunctGroupArray[groupIndex].groupCode, cohort, bm->current_box, bm->current_layer,
 								bm->contaminantStructure[cIndex]->contaminant_name, bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][habitatType],
 								bm->contaminantStructure[cIndex]->sp_transfer[groupIndex][cohort][habitatType]);
@@ -442,10 +442,10 @@ int Group_Transfer_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
 	/* Work out the proportion eaten */
 	if (FunctGroupArray[prey].groupAgeType == AGE_STRUCTURED) {
 		totalBiomass = (VERTinfo[prey][prey_chrt][SN_id] + VERTinfo[prey][prey_chrt][RN_id]) * VERTinfo[prey][prey_chrt][DEN_id] / bm->cell_vol;
-		propEaten = amountEaten / totalBiomass;
+		propEaten = amountEaten / (totalBiomass + small_num);
 	} else {
 		totalBiomass = tracerArray[FunctGroupArray[prey].totNTracers[prey_chrt]];
-		propEaten = amountEaten / totalBiomass;
+		propEaten = amountEaten / (totalBiomass + small_num);
 	}
 
 	if (isnan(propEaten)) {
@@ -465,6 +465,11 @@ int Group_Transfer_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
 			quit("");
 		}
 		transfer = cGroupLevel * propEaten;
+
+		if(isnan(transfer)){
+			quit("Group_Transfer_Contaminant - pred group %s, pred cohort %d, prey group %s, prey cohort %d, transfer is nan, cGroupLevel= %e, propEaten= %e\n",
+					FunctGroupArray[prey].groupCode, prey_chrt, FunctGroupArray[pred].groupCode, pred_chrt, cGroupLevel, propEaten);
+		}
 
 		bm->contaminantStructure[cIndex]->sp_transfer[pred][pred_chrt][habitat] += transfer;
 		bm->contaminantStructure[cIndex]->sp_transfer[prey][prey_chrt][habitat] -= transfer;
@@ -524,6 +529,11 @@ int Group_Loose_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 
 		bm->contaminantStructure[cIndex]->sp_transfer[toSpecies][toCohort][habitat] -= transfer;
 
+		if(isnan(transfer)){
+			quit("Group_Loose_Contaminant - fromSpecies group %s, fromSpecies cohort %d, toSpecies group %s, toSpecies cohort %d, transfer is nan\n",
+					FunctGroupArray[fromSpecies].groupCode, fromSpecies, FunctGroupArray[toSpecies].groupCode, toSpecies);
+		}
+
 		if (isGlobal == TRUE) {
 			bm->contaminantStructure[cIndex]->sp_transfer_global[toSpecies][toCohort][globalHabitat][habitat] -= transfer;
 		}
@@ -566,6 +576,11 @@ int Group_Gain_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 		transfer = cGroupLevel * propEaten;
 
 		bm->contaminantStructure[cIndex]->sp_transfer[toSpecies][toCohort][habitat] += transfer;
+
+		if(isnan(transfer)){
+			quit("Group_Gain_Contaminant - fromSpecies group %s, fromSpecies cohort %d, toSpecies group %s, toSpecies cohort %d, transfer is nan\n",
+					FunctGroupArray[fromSpecies].groupCode, fromSpecies, FunctGroupArray[toSpecies].groupCode, toSpecies);
+		}
 
 		if (isGlobal == TRUE) {
 			bm->contaminantStructure[cIndex]->sp_transfer_global[toSpecies][toCohort][globalHabitat][habitat] += transfer;
@@ -795,6 +810,7 @@ int Calculate_Species_Contaminant_Mortality(MSEBoxModel *bm, int box, int clayer
 	int cIndex, species, cohort;
 	double *tracerArray;
 	double cEnvLevel, cGroupLevel, maxLevel, delta, contamDelta;
+	double sp_mort = 0;
 
 	switch (habitatType) {
 	case WC:
@@ -816,6 +832,7 @@ int Calculate_Species_Contaminant_Mortality(MSEBoxModel *bm, int box, int clayer
 		if (FunctGroupArray[species].speciesParams[flag_id] == TRUE && FunctGroupArray[species].isDetritus == FALSE && FunctGroupArray[species].habitatCoeffs[habitatType] > 0) {
 			for(cohort = 0; cohort < FunctGroupArray[species].numCohorts; cohort++){
 				delta = 1.0;
+				sp_mort = 0.0;
 
 				for (cIndex = 0; cIndex < bm->num_contaminants; cIndex++) {
 
@@ -828,7 +845,6 @@ int Calculate_Species_Contaminant_Mortality(MSEBoxModel *bm, int box, int clayer
 					if (cGroupLevel == 0)
 						continue;
 					maxLevel = bm->contaminantStructure[cIndex]->sp_maxConcentration[species];
-
 
 					//if(cEnvLevel > 0 && cGroupLevel > 0)
 					//fprintf(bm->logFile, "Group %s, cGroupLevel = %e, cEnvLevel= %e, habitatType= %d, maxLevel= %e\n", FunctGroupArray[species].groupCode, cGroupLevel, cEnvLevel, habitatType, maxLevel);
@@ -862,12 +878,13 @@ int Calculate_Species_Contaminant_Mortality(MSEBoxModel *bm, int box, int clayer
 					}
 
 					if (contamDelta < 1e-10)
-						contamDelta = 0; // too small for us to track
+						contamDelta = 0.0; // too small for us to track
 
+					delta = delta - (1.0 - sp_mort);
 					//#warning# This means that plonking a thing in the ld50 concentration will give you the correct number of dead in ldT, and exponentially decaying  death rates
-					delta = delta * contamDelta;
+					sp_mort += delta;
 				}
-				FunctGroupArray[species].contaminantSpMort[cohort] = delta;
+				FunctGroupArray[species].contaminantSpMort[cohort] = sp_mort;
 			}
 		}
 	}
