@@ -50,7 +50,7 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp) {
 	int ncells = bm->nbox;
 	int fishery_id, flagfcmpa, thisday, ij, nyr, nyears, loading_done;
     int startyr = 0;
-    int endyr;
+    int endyr, orig_endyr;
     
 	//if(verbose > 0)
     printf("Allocating MPA arrays");
@@ -98,10 +98,13 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp) {
 	}
     
     /* In case of simple start-stop durartion definition */
+    orig_endyr = endyr;
     if (bm->flagSimpleStartStopMPAs ) {
         startyr = bm->MPAstartyr;
         endyr = bm->MPAendyr;
     }
+    if (endyr > orig_endyr)
+        endyr = orig_endyr;  // So don't try and read in a set of values larger than array size.
 
 	/* Populate full lists of MPAs */
 	loading_done = 0;
