@@ -567,6 +567,15 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 	Util_XML_Read_Fishery_Param(bm, fileName, attributeGroupNode, flaguseall_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, attributeGroupNode, flagseasonal_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, attributeGroupNode, flagmpa_id);
+    
+    /* How handling MPAs */
+    bm->flagSimpleStartStopMPAs = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagSimpleStartStopMPAs"));
+    
+    if (bm->flagSimpleStartStopMPAs) {
+        bm->MPAstartyr = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "MPAstartyr"));
+        bm->MPAendyr = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "MPAendyr"));
+    }
+    
 }
 
 void readManagementSenarioFlagsXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
