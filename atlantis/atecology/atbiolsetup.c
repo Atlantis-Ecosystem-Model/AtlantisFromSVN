@@ -2260,7 +2260,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	//totroc = Util_Alloc_Init_1D_Double(ncohorts, 0.0);
 
 	if(Vchange_max_num > 0)
-		Vchange = (double ***) alloc3d(2, bm->wcnz, Vchange_max_num);
+		Vchange = (double ***) alloc3d(K_num_env_scales, bm->wcnz, Vchange_max_num);
 
 	Wrap = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	WrapOld = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
@@ -2810,6 +2810,14 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 						}
 					}
 
+                    
+                    /*
+                    fprintf(bm->logFile, "pred: %s-%d prey %s prey_avail: %e pSPEat: %e, pSPageat: %e\n",
+                            FunctGroupArray[predatorGuildID].groupCode, cohort, FunctGroupArray[preyGuildID].groupCode, prey_avail,
+                            FunctGroupArray[predatorGuildID].pSPEat[cohort][preyGuildID][habitat],
+                            bm->pSPageeat[predatorGuildID][cohort][preyGuildID]);
+                    */
+                    
 					spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat] = prey_avail;
 
 					/* If the group eats detritus then set the isDetritusEater flag to true */
