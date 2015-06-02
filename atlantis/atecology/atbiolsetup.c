@@ -2446,7 +2446,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	tot_yoy = (double **) alloc2d(nstock, bm->K_num_tot_sp);
 
 	if(Vchange_max_num > 0)
-		Vchange = (double ***) alloc3d(2, bm->wcnz, Vchange_max_num);
+		Vchange = (double ***) alloc3d(K_num_env_scales, bm->wcnz, Vchange_max_num);
 
 	spPreyAvail = Util_Alloc_Init_4D_Double(bm->num_active_habitats, bm->K_num_tot_sp, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 
