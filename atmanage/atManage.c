@@ -79,14 +79,14 @@ static void allocate_catch(MSEBoxModel *bm, int sp, int nf, int ij, int k, doubl
  * are carried out in Annual_Fisheries_Mgmt()
  */
 void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
-	double EFF_scale1, EFF_scale2, EFF_scale3, EFF_scale4, FCpressure, orig_FCpressure, fish_infringe, FCdisplaced, prop_pop_fish, localcell_vol,
+	double EFF_scale1 = 0.0, EFF_scale2 = 0.0, EFF_scale3 = 0.0, EFF_scale4, FCpressure, orig_FCpressure, fish_infringe, FCdisplaced, prop_pop_fish = 0.0, localcell_vol,
 			FC_likeREEF, FC_likeFLAT, FC_likeSOFT, FC_dempel, reef_area, flat_area, soft_area, otherFC_likeREEF, otherFC_likeFLAT, totconflict,
 			otherFC_likeSOFT, otherFC_dempel, dempel_match, K_GearConflict, conflict_contrib, active_scale, step1_cpue, totcatch;
-	int ij, k, sp, nf, flagspeffortmodel, fishery_id, do_debug, flagmanage, end_trigger_tripped, new_fish_loc, nstock,
+	int ij, k, sp, nf, flagspeffortmodel, fishery_id, do_debug, flagmanage, end_trigger_tripped, new_fish_loc = 0, nstock,
 			crunch_id, do_debug_nf;
 	int ncells = bm->nbox;
 	double record_period = (bm->t - (bm->tfishout - bm->toutfinc)) + 1;
-	double EFF_scale0;
+	double EFF_scale0 = 0.0;
 	int trigger_tripped;
 
 	if (bm->debug == debug_effort) {
@@ -237,8 +237,8 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 					 **/
 
 					if (do_debug && (bm->which_fleet == nf)) {
-						fprintf(llogfp, "Time: %e, %s tempCPUE-%d in %d = %e catch: %e, OldEffort: %e\n", bm->dayt,
-								FisheryArray[nf].fisheryCode, ij, k, bm->TempCPUE[ij][nf], step1_cpue, bm->OldEffort[ij][nf]);
+						fprintf(llogfp, "Time: %e, %s tempCPUE-%d, %e catch: %e, OldEffort: %e\n", bm->dayt,
+								FisheryArray[nf].fisheryCode, ij, bm->TempCPUE[ij][nf], step1_cpue, bm->OldEffort[ij][nf]);
 					}
 				}
 
@@ -605,9 +605,9 @@ double Effort_Restrict_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, in
  * @return Returns a scalar to adjust realised effort by to take into account TAC issues
  */
 double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) {
-	int sp, nstock, max_sp, taccount, sp_basket_mem, regtaccount, nreg, co_basket_sp, flagTACparticipate, sp_reg, sp_TAC_mgmt, sp_coTAC_mgmt, nf,
+	int sp, nstock = 0, max_sp, taccount, sp_basket_mem, regtaccount, nreg, co_basket_sp, flagTACparticipate, sp_reg, sp_TAC_mgmt, sp_coTAC_mgmt, nf,
 			cumTripLim_mgmt, Right_To_Count, sp_basketTAC_mgmt, sp_regionalTAC_mgmt, flag_commonpool_TAC, in_quota, do_debug;
-	double TAC, basketCatch, regTAC_scale, regC_scale, baseEFF_scale1, baskEFF_scale1, regEFF_scale1, CumCatch, totCumCatch;
+	double TAC, basketCatch, regTAC_scale, regC_scale, baseEFF_scale1 = 0.0, baskEFF_scale1, regEFF_scale1, CumCatch, totCumCatch;
 	double EFF_scale1 = 1.0;
 
 	sp_TAC_mgmt = 0;
@@ -1055,7 +1055,7 @@ double Endangered_Check(MSEBoxModel *bm, int fishery_id, double EFF_scale1, int 
  * @return Returns scalar scaling effort to represent "drawn scenario" changes
  */
 double Forced_Effort_Change(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp) {
-	int flagspchangeEFF, EFF_num_changes, i, past_change, flagpulsefish, now_change, flag_use_preveffortmodel;
+	int flagspchangeEFF, EFF_num_changes, i, past_change, flagpulsefish, now_change = 0, flag_use_preveffortmodel;
 	double step1, EFFperiod, EFFmultB, EFFmultA, EFFstart, end_date;
 	double EFF_scale3 = 1.0;
 
@@ -1919,7 +1919,7 @@ void Check_CAP(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Update_Port_Population(MSEBoxModel *bm, FILE *llogfp) {
 	int porti, flagchangePOP, POP_num_changes;
-	double POP_scale, start_pop;
+	double POP_scale = 1.0, start_pop;
 
 	for (porti = 0; porti < bm->K_num_ports; porti++) {
 		/* No check if active here as needn't be a commerical port to have recreational fishing pressure */
@@ -2056,8 +2056,8 @@ void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmod
 void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 	int do_stuff, nf, nreg, sp, tripped, overfished_sp, delay, implement_BiM, bim, ij, correct_reg, nd, QuarterOfYear, in_box, flagTACparticipate, co_sp,
 			co_sp2, check_companion, companion_ok, do_sp1, do_sp2, min_delay, flagfcmpa, Kreg;
-	double regTAC_scale, regC_scale, biom_ratio, FCperiod, other_biTAC_reg, TAC, CumCatch, catch_ratio, regTAC_scale_cosp, regTAC_scale_cosp2, regC_scale_cosp,
-			regC_scale_cosp2, TAC_cosp1, TAC_cosp2, CumCatch_cosp1, CumCatch_cosp2, prop_yr_changed, catch_ratio_cosp, catch_ratio_cosp2;
+	double regTAC_scale, regC_scale, biom_ratio, FCperiod, other_biTAC_reg, TAC, CumCatch, catch_ratio, regTAC_scale_cosp = 0, regTAC_scale_cosp2  = 0, regC_scale_cosp = 0,
+			regC_scale_cosp2 = 0, TAC_cosp1, TAC_cosp2, CumCatch_cosp1, CumCatch_cosp2, prop_yr_changed, catch_ratio_cosp, catch_ratio_cosp2;
 
 	do_stuff = 0;
 	TAC_cosp1 = 0;

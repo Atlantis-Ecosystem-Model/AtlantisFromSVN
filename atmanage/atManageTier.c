@@ -164,8 +164,8 @@ void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
  *  final year of data being collected and year-delay is used in assessment
  */
 void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
-	double current_catch, tac_change, cpue_ratio;
-	double maxprop, tacAss, tacPost, TAC, RBC, minCatch, lastHistCatch;
+	double current_catch = 0, tac_change, cpue_ratio;
+	double maxprop, tacAss, tacPost = 0, TAC, RBC, minCatch, lastHistCatch;
 	double TAC_old, TACnf, RBCnf;
 	double discard_rate = FunctGroupArray[species].speciesParams[est_discard_rate_id];
 	double inc_check = (bm->prop_incTAC - 1.0);
@@ -477,9 +477,9 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 
 void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *current_catch, double *discard_rate, FILE *llogfp)
 {
-	int nf, iy, sumregion, nreg, MinCyr = 0, MaxCyr = 0, DiscType, nyears, startyear;
+	int nf, iy, sumregion, nreg, MinCyr = 0, MaxCyr = 0, DiscType = 0, nyears, startyear;
 	double ccurr, meancatch, avrate, curcatch, sumcatch, indexcount;
-	double fltdiscbio, totdiscbio, totretbio;
+	double fltdiscbio = 0, totdiscbio, totretbio;
 	int CCsel_years = (int)bm->RBCestimation.RBCspeciesParam[species][CCsel_years_id];
 	int AgeSel50 = (int)bm->RBCestimation.RBCspeciesParam[species][AgeSel50_id];
 	int Tier3_time = (int)bm->RBCestimation.RBCspeciesParam[species][Tier3_time_id];
@@ -928,7 +928,7 @@ void TierThree_CC(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 {
 	int s, nf, a, i, iy, nz, ia, isum05, sumnum;
 	// int region;
-	double sumz, meanz, step1, sp_a, sp_b;
+	double sumz, meanz = 0, step1, sp_a, sp_b;
 	int nselage, this_nselage;
 	double age, len, temp;
 	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[species][NumFisheries_id]);
@@ -1118,7 +1118,7 @@ double getSlope(double *x, double *y, int n, FILE *llogfp){
 //******************************************************************************
 void TierThree_CCsel(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 
-	int s, a, iy, i, j, nF, nf, NCA;
+	int s, a, iy, i, j, nF, nf, NCA = 0;
 	int iter = bm->RBCestimation.Tier_Max_Int;
 	double sumage, init_S95, init_S50, step1;
 	double ftol;
@@ -1618,7 +1618,7 @@ void getF20_40_48(MSEBoxModel *bm, int species, double *agesel, double *wt, doub
 	double alpha, beta;
 	double fval, spbpr;
 	int i, nfint, a;
-	double spb0, spfrac, spbf, spbf0, rec_prog;
+	double spb0 = 0, spfrac, spbf, spbf0 = 0, rec_prog;
 	//double rec_phd;
 	int do_debug = 0;
 
@@ -1726,7 +1726,7 @@ void Call_Tier3(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
     int AgeSel95 = (int)bm->RBCestimation.RBCspeciesParam[species][AgeSel95_id];
     int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[species][NumRegions_id]);
 	int tiertype = (int) (bm->RBCestimation.RBCspeciesParam[species][tiertype_id]);
-    double current_catch;
+    double current_catch = 0;
     int nf, nreg;
 
     bm->RBCestimation.RBCspeciesParam[species][True_F_id] = TierThree_trueF(bm, species, year, AgeSel95, llogfp);
@@ -2284,7 +2284,7 @@ void get_T5_F20_40_48(MSEBoxModel *bm, int species, double bstart, double k, dou
 void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 {
 	int i, it, l, fleet;
-	double avlen, nolen, totlen, len;
+	double avlen, nolen, totlen, len = 0;
 	// double avlen1;
     int do_debug = 1;
     int nfint = (int)(bm->RBCestimation.RBCspeciesParam[species][Nfint_id]);

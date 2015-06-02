@@ -1496,7 +1496,7 @@ double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr, int si
 	double *values = (double *) malloc((size_t)size * sizeof(double));
 	char *varStr;
 	char seps[] = " ,\t";
-	double val, lastval;
+	double val, lastval = 0.0;
 	char *valueCopy = (char *)malloc(sizeof(char) *STRLEN);
 
 	valueCopy  = strcpy(valueCopy, valueStr);

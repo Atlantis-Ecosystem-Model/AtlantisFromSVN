@@ -229,7 +229,7 @@ void WriteHistory(MSEBoxModel *bm, int groupIndex) {
 
 void WriteHistoryFile(FILE *fid, MSEBoxModel *bm)
 {
-	int iy, f, groupIndex, region, Nfleets, Nstocks;
+	int iy, f, groupIndex, region, Nfleets = 0, Nstocks;
 	double totcatch, totdisc, sb0;
 
 	for (iy = bm->RBCestimation.HistYrMin; iy < bm->RBCestimation.HistYrMax; iy++){

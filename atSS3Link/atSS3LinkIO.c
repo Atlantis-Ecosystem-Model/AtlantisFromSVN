@@ -140,7 +140,7 @@ double Read_SS3_Par_File(MSEBoxModel *bm, char *folderName) {
     char str[STRLEN];
 	char seps[] = " ";
 	char *varStr;
-	double ans;
+	double ans = 0.0;
     
 	getcwd(buf, STRLEN);
 	printf("getcwd = %s\n", buf);
@@ -351,7 +351,7 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	int Nsexes = bm->K_num_sexes;
 	int AccumAge = (int)FunctGroupArray[groupIndex].speciesParams[AccumAge_id];  // TODO: Or should this be bm->RBCestimation.RBCspeciesParam[groupIndex][AccumAge_id] ?
 	int HistYrMin;
-	int numYears, allregion, nf, num, it, s, part, gender, l, ageIndex;
+	int numYears, allregion, nf, num, it, s, part = 0, gender, l, ageIndex;
 	double cpcv, disccv;
 	char *emptySex;
 	double Nsex_samp = 1;

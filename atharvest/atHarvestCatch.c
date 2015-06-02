@@ -492,7 +492,7 @@ double Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
 double Get_Catch_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, double *gear_change_scale, int *sel_curve) {
 
 	double sel, addlsm, addsigma;
-	int flagchangeSEL, SEL_num_changes, i, now_change, past_change, sel_curveB;
+	int flagchangeSEL, SEL_num_changes, i, now_change = 0, past_change, sel_curveB;
 
 	/* Calculate selectivity - size based only applies to vertebrates not
 	 the biomass pool invertebrates */

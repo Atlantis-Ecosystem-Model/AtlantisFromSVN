@@ -1487,7 +1487,7 @@ struct CoordinateTransform *df_create_geo_transform(int int_geotype,
  */
 void geo_forward(void *d, int n, double from[], double to[]) {
 	struct GeoTransformData *data = (struct GeoTransformData *) d;
-	double lat, lon;
+	double lat = 0, lon = 0;
 
 	/* User to lat/long */
 	switch (data->ext_geotype) {
@@ -1516,7 +1516,7 @@ void geo_forward(void *d, int n, double from[], double to[]) {
 
 void geo_inverse(void *d, int n, double from[], double to[]) {
 	struct GeoTransformData *data = (struct GeoTransformData *) d;
-	double lat, lon;
+	double lat = 0, lon = 0;
 
 	/* File to lat/long */
 	switch (data->int_geotype) {

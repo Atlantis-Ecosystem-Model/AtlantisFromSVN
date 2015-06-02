@@ -297,10 +297,10 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
  *
  *****************************************************************************/
 void GetLengthWeightData(MSEBoxModel *bm, int groupIndex, int iyr) {
-    int ij, k, cohort, sn, rn, den, stock_id, basecohort, ia, last_wtai, last_lai, next_ai;
+    int ij, k, cohort, sn, rn, den, stock_id = 0, basecohort, ia, last_wtai = 0, last_lai = 0, next_ai;
     int Nstocks = FunctGroupArray[groupIndex].numStocks;
     int Nages = (int)bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id];
-    double Wgt, totnum, last_wtval, last_lval, nstep, diff_val, next_val;
+    double Wgt, totnum, last_wtval = 0, last_lval = 0, nstep, diff_val, next_val;
     double nAgeCor = (double) (FunctGroupArray[groupIndex].ageClassSize);
     
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propCount, Nstocks, 0.0);
@@ -433,7 +433,7 @@ void GetLengthWeightData(MSEBoxModel *bm, int groupIndex, int iyr) {
  *
  ******************************************************************************/
 void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
-	int f, r, b, ij, nf, cohort, basecohort, sn, rn, den, stock_id, r_id, k, s;
+	int f, r, b, ij, nf, cohort, basecohort, sn, rn, den, stock_id = 0, r_id, k, s;
 	double expdisc, sumcatch, sigma, norm, this_SSB, step1;
 	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
 	int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
