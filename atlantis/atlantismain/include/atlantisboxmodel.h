@@ -826,6 +826,7 @@ typedef enum {
 #define saltscale_id 1
 #define pHscale_id 2
 
+#define K_num_env_scales 3
 
 #define no_pH_effect_id 0
 #define monod_pH_id 1
