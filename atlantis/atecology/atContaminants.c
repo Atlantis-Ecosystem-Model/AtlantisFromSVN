@@ -808,7 +808,7 @@ double CurrentPop(MSEBoxModel *bm, int species, int cohort) {
 int Calculate_Species_Contaminant_Mortality(MSEBoxModel *bm, int box, int clayer, double dtsz, HABITAT_TYPES habitatType) {
 
 	int cIndex, species, cohort;
-	double *tracerArray;
+	double *tracerArray = NULL;
 	double cEnvLevel, cGroupLevel, maxLevel, delta, contamDelta;
 	double sp_mort = 0;
 

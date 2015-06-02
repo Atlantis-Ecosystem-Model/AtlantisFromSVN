@@ -60,18 +60,18 @@ double **h2		/* storage for h2 values */
 	    for(i=1; i<nce1; i++) {
 	        dx = x[j][i+1] - x[j][i-1];
 	        dy = y[j][i+1] - y[j][i-1];
-	        h1[j][i] = hypot(dx,dy)/2.0;
+	        h1[j][i] = _hypot(dx,dy)/2.0;
 	    }
         /* boundary h1 values */
         for(j=0; j<nce2+1; j++) {
 	    /* h1 value when i == 0 */
 	    dx = x[j][1] - x[j][0];
 	    dy = y[j][1] - y[j][0];
-            h1[j][0] = hypot(dx,dy);
+            h1[j][0] = _hypot(dx,dy);
 	    /* h1 value when i == nce1 */
 	    dx = x[j][nce1] - x[j][nce1-1];
 	    dy = y[j][nce1] - y[j][nce1-1];
-            h1[j][nce1] = hypot(dx,dy);
+            h1[j][nce1] = _hypot(dx,dy);
         }
     }
 
@@ -81,18 +81,18 @@ double **h2		/* storage for h2 values */
 	    for(i=0; i<nce1+1; i++) {
 	        dx = x[j+1][i] - x[j-1][i];
 	        dy = y[j+1][i] - y[j-1][i];
-	        h2[j][i] = hypot(dx,dy)/2.0;
+	        h2[j][i] = _hypot(dx,dy)/2.0;
 	    }
         /* boundary h2 values */
         for(i=0; i<nce1+1; i++) {
 	    /* h2 value when j == 0 */
 	    dx = x[1][i] - x[0][i];
 	    dy = y[1][i] - y[0][i];
-	    h2[0][i] = hypot(dx,dy);
+	    h2[0][i] = _hypot(dx,dy);
 	    /* h2 value when j == nce2 */
 	    dx = x[nce2][i] - x[nce2-1][i];
 	    dy = y[nce2][i] - y[nce2-1][i];
-	    h2[nce2][i] = hypot(dx,dy);
+	    h2[nce2][i] = _hypot(dx,dy);
         }
     }
 }

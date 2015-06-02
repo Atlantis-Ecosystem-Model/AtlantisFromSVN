@@ -164,7 +164,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	case impose_discard: /* Read from time series */
 		boxkey_id = bm->BoxKeyMap[bm->current_box][discardkey_id];
 
-		if (discardkey_id > -1) {
+		if (boxkey_id > -1) {
 			FisheryTimeSeries *this_tsDiscard = &tsDiscard[boxkey_id];
 			ts_id = tsdiscardid[guildcase];
 
