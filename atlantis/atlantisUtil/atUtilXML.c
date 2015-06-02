@@ -2019,6 +2019,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
                 }
             //}
 			break;
+        case NOT_USED:	/* Intentional follow through */
 		default:
 			quit("Util_XML_Read_Species_Param: paramID %s is not found. Add to the switch statement in Util_XML_Read_Species_Param.\n",
 					speciesParamStructArray[index].tag);

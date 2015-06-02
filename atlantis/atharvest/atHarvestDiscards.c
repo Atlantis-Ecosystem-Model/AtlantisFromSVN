@@ -462,7 +462,7 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 		double li, double vert_scale, double Biom, int boxkey_id, double loadFC, double tsDetFC, double loadDetFC, double *SPtoFC, double mpa_losses,
 		FILE *llogfp) {
 
-	double step1, step2, FCdiff, step3, biomCarryOver, disCarryOver;
+	double step1, step2, FCdiff, step3, biomCarryOver = 0.0, disCarryOver;
 	int flagspdiscard, adbox, chkbox;
 
 	flagspdiscard = (int) (bm->SP_FISHERYprms[guildcase][nf][flagdiscard_id]);
@@ -591,7 +591,7 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 
 	if (biomCarryOver > 0) {
 		step1 = Biom - (*SPtoFC);
-		/**/
+		/****/
 		if (do_debug) {
 			fprintf(llogfp, "Time %e %s-%d box%d %e catch to catchup from spare %e biom\n", bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, bm->current_box,
 					biomCarryOver, step1);

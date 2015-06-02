@@ -1668,7 +1668,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 
 double Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, int sel_curve, double addlsm, double addsigma) {
 
-	double sel, sel_b, sel_lsm, step1, step2, sel_ampli;
+	double sel = 0.0, sel_b, sel_lsm, step1, step2, sel_ampli;
 	double sel_sigma, sel1, sel2;
 
 	switch (sel_curve) {

@@ -571,7 +571,7 @@ double Get_Positional_Availability(MSEBoxModel *bm, int sp, int nf, int do_debug
 }
 
 double Harvest_Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int nf, double q, int do_debug, FILE *llogfp) {
-	double scaler, p_fished, k_patchcover, pop_prop;
+	double scaler = 0.0, p_fished, k_patchcover, pop_prop;
 	int flagsphabitat;
 
 	/* Availability - take account of area fished */
@@ -617,6 +617,8 @@ double Harvest_Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int 
       if (k_pattern == 0) pop_prop = q * k_patchcover;
       else pop_prop = log(1.0 + q * k_patchcover * k_pattern) / k_pattern;
       scaler = (1.0 - min(1.0, pow(pop_prop, k_patches)));
+      break;
+
 	default:
 		quit("No such habitat patchiness algorithm defined (%d) - value must be between 0 and 1 currently\n", flagsphabitat);
 		break;
@@ -768,7 +770,7 @@ double Get_Swept_Area(MSEBoxModel *bm, int nf, double *gear_change_scale) {
 
 double Get_Fisheries_Escapment(MSEBoxModel *bm, int sp, int nf, double li, int do_debug, FILE *llogfp) {
 	int flagspescapement;
-	double FCescape, Ka_escape, Kb_escape;
+	double FCescape = 0, Ka_escape, Kb_escape;
 
 	/* Fisheries escapement - those fish that escape alive and so are effectively
 	 never caught */

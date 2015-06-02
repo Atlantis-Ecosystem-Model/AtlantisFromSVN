@@ -91,7 +91,7 @@
 /**
  * \brief Update the detritus flux values.
  */
-static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int habitatType, int guild, int processGuild, int cohort) {
+static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, int guild, int processGuild, int cohort) {
 
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
@@ -375,6 +375,10 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int h
 			Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, SED, guild, cohort, RefDetIndex, 0, GRAZEinfo[RefDetIndex][0][SED]);
 			Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, SED, guild, cohort, LabDetIndex, 0, GRAZEinfo[LabDetIndex][0][SED]);
 		}
+		break;
+	case ICE_BASED:	/* Intentional follow through */
+	case LAND_BASED:
+		/* Do nothing yet */
 		break;
 	}
 }
@@ -1034,10 +1038,10 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 				for (hab = WC; hab <  bm->num_active_habitats; hab++) {
 					if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
 						if (bm->flag_olddiet && (FunctGroupArray[guild].diagTol == 2))
-							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, (HABITAT_TYPES)hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
 
 						else
-							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 0);
+							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, (HABITAT_TYPES)hab, preyID, prey_chrt, boxLayerInfo, 1.0, 0);
 						/* If this is done the grazeLive values will have been calculated twice  - the grazelive values are added in eat?*/
 						if (addGrazeInfo == TRUE) {
 							if (FunctGroupArray[preyID].groupType != LAB_DET && FunctGroupArray[preyID].groupType != REF_DET && FunctGroupArray[preyID].groupType
@@ -1125,9 +1129,6 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 	else
 		spawn_now = (int) (EMBRYO[guild].Spawn_Now[cohort][expect_id]);
 
-	NH = tracerArray[NH3_i];
-	NO = tracerArray[NO3_i];
-	IRR = tracerArray[Light_i];
 	Si = tracerArray[Si_i];
 	Fe = tracerArray[MicroNut_i];
 	P = C = PRatio = CRatio = 0.0;
@@ -1216,9 +1217,9 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 					if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
 
 						if (bm->flag_olddiet && (FunctGroupArray[guild].diagTol == 2))
-							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, (HABITAT_TYPES)hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
 						else
-							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 0);
+							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, (HABITAT_TYPES)hab, preyID, prey_chrt, boxLayerInfo, 1.0, 0);
 					}
 				}
 			}
@@ -1386,9 +1387,9 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 					for (hab = WC; hab <  bm->num_active_habitats; hab++) {
 						if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
 							if(bm->flag_olddiet)
-								UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, hab, preyID, prey_chrt, boxLayerInfo, DFscale, 1);
+								UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, (HABITAT_TYPES)hab, preyID, prey_chrt, boxLayerInfo, DFscale, 1);
 							else
-								UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, hab, preyID, prey_chrt, boxLayerInfo, DFscale, 0);
+								UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, (HABITAT_TYPES)hab, preyID, prey_chrt, boxLayerInfo, DFscale, 0);
 						}
 					}
 				}
@@ -1833,9 +1834,9 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 				for (hab = WC; hab <  bm->num_active_habitats; hab++) {
 					if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
 						if (bm->flag_olddiet && (FunctGroupArray[guild].diagTol == 2))
-							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, (HABITAT_TYPES)hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
 						else
-							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 0);
+							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, (HABITAT_TYPES)hab, preyID, prey_chrt, boxLayerInfo, 1.0, 0);
 					}
 				}
 			}
@@ -1973,9 +1974,9 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 				for (hab = 0; hab <  bm->num_active_habitats; hab++) {
 					if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
 						if(bm->flag_olddiet)
-							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, (HABITAT_TYPES)hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
 						else
-							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 0);
+							UpdateTrackedMort(bm, llogfp, guild, cohort, habitatType, (HABITAT_TYPES)hab, preyID, prey_chrt, boxLayerInfo, 1.0, 0);
 					}
 				}
 			}

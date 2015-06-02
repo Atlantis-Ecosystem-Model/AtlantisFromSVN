@@ -219,7 +219,7 @@ double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 
 	FisheryTimeSeries *this_tsCatch = &tsCatch[boxkey_id];
 	int ts_id;
-	double age_scale_catch, active_scale, distrib_scale, tsEvaled, mgmt_scale, report_scale, mpa_scale;
+	double age_scale_catch, active_scale, distrib_scale, tsEvaled = 0.0, mgmt_scale, report_scale, mpa_scale;
 	double ts_dtscale = 86400.0 / bm->dt; // As timeseries generating code assumes timestep of 86400 timestep
 	double loadFC;
 	int flagimposecatch = (int) (bm->SP_FISHERYprms[guildcase][nf][flagimposecatch_id]);
@@ -249,6 +249,7 @@ double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 	switch (flagimposecatch) {
 	case no_impose:
 		distrib_scale = 0.0;
+		tsEvaled = 0.0;
 		break;
 	case spatial_impose:
 	case stock_impose:
@@ -295,6 +296,8 @@ double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 		}
 		break;
 	default:
+		tsEvaled = 0.0;
+		distrib_scale = 0.0;	/* Deal with compiler warnings */
 		quit("No such case (%d) for flagimposecatch for %s - reset to 0, 1 or 2\n", flagimposecatch, FunctGroupArray[guildcase].groupCode);
 		break;
 	}

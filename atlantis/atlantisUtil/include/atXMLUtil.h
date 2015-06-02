@@ -75,6 +75,7 @@ typedef enum {
  *
  */
 typedef enum {
+	NOT_USED = -1,
 	SP_TURNED_ON = 0,
 	SP_ALL = 1,
 	SP_VERTS = 2,
@@ -111,7 +112,7 @@ typedef enum {
 	SP_PREDATOR_OR_BACT = 33,  /* All consumer groups plus bacteria */
 	SP_SG = 34,
 	SP_CORAL = 35,
-	SP_TIER_ASSESSMENT = 36,
+	//SP_TIER_ASSESSMENT = 36,
 	SP_CULTURED = 37,
 	SP_RUGOSITY = 38,
 	SP_COVER_SED_EP_FF = 39

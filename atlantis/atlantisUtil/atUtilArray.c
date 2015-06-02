@@ -319,7 +319,7 @@ int ***Util_Alloc_Init_3D_Int(int dim1, int dim2, int dim3, int value)
 	return array;
 }
 
-int **Util_Alloc_Init_2D_Int(int dim1, int dim2,  int value)
+int **Util_Alloc_Init_2D_Int(int dim1, int dim2, int value)
 {
 	int **array;
 

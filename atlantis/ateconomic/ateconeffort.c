@@ -102,10 +102,8 @@ static void Holland_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp);
  */
 void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 	int nf, ns, month, sp, ij, nt, do_debug_base, do_debug, boats_tied_up, boats_semi_active, redo_needed = 0, ntarg;
-	double max_eff_ratio, max_month_effort, cumcatch, tolerable_debt, expectedcatch, eff_ratio, effort_adjust, down_time, choice_buffer,
-			effort_correction, check_time, step1 = 0, ans, ExpEffort, oldtotpi = 0, this_profit, totppi, TripCost, potential_totppi, stepE;
-
-	nt = 0; /* Checking with Beth about this - think it should use the targetting order calculated in the yearly effort schedule*/
+	double max_eff_ratio, max_month_effort, cumcatch, tolerable_debt = 0, expectedcatch, eff_ratio, effort_adjust, down_time, choice_buffer,
+			effort_correction, check_time, step1 = 0, ans, ExpEffort, oldtotpi = 0, this_profit, totppi, TripCost, potential_totppi = 0, stepE;
 
 	/* If no monthly effort plan skip ahead */
 	if (!bm->MultiPlanEffort)
@@ -871,7 +869,7 @@ void Multi_Plan_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
  * \brief Dan Holland effort model - originally developed for the northern california current
  */
 void Holland_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
-	int nf, ij, ns, sp, do_debug_base, do_debug, regid, trip_length, do_biTAC, mth, nss, use_history, need_to_init;
+	int nf, ij, ns, sp, do_debug_base, do_debug = 0, regid, trip_length, do_biTAC, mth, nss, use_history, need_to_init;
 	double cumcatch, toteffort, FCpressure, spbiom, q, tolerable_debt, TotCC, use_minprob, minprob, maxprob, totallowedcatch, totscore, max_hold, regTAC_scale,
 			totTAC, catchleft, totcatch, regcatch_nf, regcatch, diff_catch, max_quota_left, totmaxland, totland_overall, maxland, catch_here, hold_size;
 
