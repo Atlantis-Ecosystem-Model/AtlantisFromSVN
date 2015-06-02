@@ -3782,6 +3782,10 @@ typedef struct {
 	int dynanyway; /**< Flag indicating whether want dynamic effort allocation and pseudo assessment or
 	 pseudo movement to go with the pseudo assessment */
 
+    int flagSimpleStartStopMPAs; /**< Flag indicating simple start and stop dates for MPAs un use */
+    int MPAstartyr; /**< Run day that MPAs start */
+    int MPAendyr; /**< Run day that MPAs end */
+        
 	int DynDAS; /**< Flag indicating whether using dynamic days-at-sea */
 
 	int TradeEffort; /**< Flag indicating whether using ITE tradable effort model */
