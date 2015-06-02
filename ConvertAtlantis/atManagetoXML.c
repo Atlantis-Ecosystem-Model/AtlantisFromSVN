@@ -432,8 +432,8 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagSimpleStartStopMPAs", " 0=use more complicated MPAs, 1=open/close all MPAs on single set day", "", XML_TYPE_BOOLEAN,"0");
     Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagSimpleStartStopMPAs", &bm->flagSimpleStartStopMPAs);
 	if (bm->flagSimpleStartStopMPAs) {
-        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "MPAstartyr", "day of run to open MPAs", "", XML_TYPE_INTEGER,"0");
-        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "MPAendyr", "day of run to close MPAs", "", XML_TYPE_INTEGER,"0");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "All_MPAstartyr", "day of run to open MPAs", "", XML_TYPE_INTEGER,"0");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "All_MPAendyr", "day of run to close MPAs", "", XML_TYPE_INTEGER,"0");
     }
     
     if (bm->flagStoreShotCPUE) {
