@@ -2040,7 +2040,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	int fgIndex, cohort, habitat_type = epi_id, hab, index;
 	double Epifauna = 0, Infauna = 0;
 	int isGlobal;
-	double *initialIceBiomass;
+	double *initialIceBiomass = NULL;
 	double *initialSedBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 	double *initialEpiBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 	double *initialWaterBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
@@ -3117,7 +3117,7 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 	int i, hab;
 	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 	int isGlobal;
-	double iceFlux;
+	double iceFlux = 0;
 
 	boxLayerInfo->sDLscale = 1.0;
 	boxLayerInfo->sDRscale = 1.0;
@@ -3512,7 +3512,7 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 		Call_Diagnostics(bm, boxLayerInfo, sed_id, llogfp, 1);
 
 		/* List all figures */
-		Print_Flux(bm, iceFlux, VERTinfo, qnancheck, 0, 0, 0, 0, 0, iceFlux, 0, iceFlux, 0, boxLayerInfo->localWCFlux, boxLayerInfo->localSEDFlux,
+		Print_Flux(bm, ICE_BASED, VERTinfo, qnancheck, 0, 0, 0, 0, 0, iceFlux, 0, iceFlux, 0, boxLayerInfo->localWCFlux, boxLayerInfo->localSEDFlux,
 				boxLayerInfo->localEPIFlux, llogfp);
 
 		Textfile_Dump(bm, llogfp);

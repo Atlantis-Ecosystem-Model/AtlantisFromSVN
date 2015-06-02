@@ -110,7 +110,7 @@ int Read_FriendShip_Network(MSEBoxModel *bm, char *filePath);
  */
 void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 	char convertedXMLFileName[50];
-	double this_catch = 0.0, this_effort, max_month_effort, down_time, tot_quota_owned, tot_TAC, loadDetFC;
+	double this_catch = 0.0, this_effort, max_month_effort, down_time, tot_quota_owned, tot_TAC, loadDetFC = 0;
 	double divnumhr = 1.0 / 24.0;
 	int i, b, nf, ns, porti, home_port, mth, sp, quitcheck, in_quota, flagspdiscard, chrt;
 	/*int trade_sp; */

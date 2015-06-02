@@ -271,7 +271,7 @@ void ncvarread(int fid, char *name, int size, long int *start, long int *count, 
     int n;
     nc_type datatype;
     int vid = nc_varid(fid, name);
-    int returnValue;
+    int returnValue = 0;
 
     if( (n=ncvarsize(fid,vid)) != size )
         quit("ncvarread: %s has %d bytes per value in file, code expects %d\n",n,size);

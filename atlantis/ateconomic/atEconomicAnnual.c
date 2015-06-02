@@ -275,7 +275,7 @@ void Initialise_Annual_Effort(MSEBoxModel *bm, FILE *llogfp) {
  */
 double Calculate_Projected_Income(MSEBoxModel *bm, int nf, int ns, int do_debug, FILE *llogfp) {
 	int ntarg, month, sp;
-	double ExpEffort, ans, totexpect_return, calcTax;
+	double ExpEffort = 0, ans, totexpect_return, calcTax;
 	double TripCost = bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id];
 	//TripCost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];	replaced with pereffort_costs as multiply by exepcted effort later on
 
@@ -648,7 +648,7 @@ void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bound
 		FILE *llogfp) {
 
 	int last_sp, nt, sp, month, itc, checkmonth, do_extra;
-	double prop_olease, prop_tlease, quota_avail, cumcatch, pi_bound, final_toteffort;
+	double prop_olease, prop_tlease, quota_avail, cumcatch, pi_bound = 0, final_toteffort;
 	double rndmax, rndnum, cum_pi, lost_pi, new_bound, expectedCatch, ExpExposure;
 	double totneweffort, totoldeffort, totallpi, totppi, allocedeffort, remain_effort, totpi;
 	double TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];

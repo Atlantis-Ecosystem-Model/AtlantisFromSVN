@@ -774,16 +774,16 @@ double Get_Seller_Supply(MSEBoxModel *bm, int sellernf, int sellerns, int sp, do
  *
  */
 void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
-	int nf, ns, sp, month, quota_sp, b, s, step1, buyernf, buyerns, buyermonth, sellernf, sellerns, sellermonth, m,
+	int nf, ns, sp, month, quota_sp, b, s, step1, buyernf = 0, buyerns = 0, buyermonth = 0, sellernf = 0, sellerns = 0, sellermonth = 0, m,
 		within_min, any_spare, itc, idd, nsort, idp, still_trading, found_any, do_debug, do_debug_base;
 	int tnf = bm->K_num_fisheries;
 	int maxmonth = 12;
 	int nm = maxmonth - bm->MofY;
 	int ascendflag = 0;
 	int totpi = bm->K_max_num_subfleet * bm->K_num_fisheries * maxmonth;
-	double scheduledEffort, TripLength, TripCost, cumCatch, expectedCatch, ownQuota, leaseQuota, priceQuota, fishprice, expectedCPUE, aggDemand, aggSupply,
+	double scheduledEffort, TripLength, TripCost, cumCatch, expectedCatch = 0, ownQuota, leaseQuota, priceQuota, fishprice, expectedCPUE, aggDemand, aggSupply,
 			demand, supply, ExpCatch, ExpEffort, expectedIncreasedCatch, expectedDecreaseCatch, remainderQ, sp_wgt, totPlannedEffort, totPlannedCatch,
-			effThresh, max_month_effort, prop_olease, prop_tlease, friend_weight, tot_match, this_max_demand, BUYERexpectedCatch, BUYERcumCatch, BUYERownQuota,
+			effThresh, max_month_effort = 0, prop_olease, prop_tlease, friend_weight, tot_match, this_max_demand, BUYERexpectedCatch, BUYERcumCatch, BUYERownQuota,
 			BUYERleaseQuota, sp_needed, SELLERexpectedCatch, SELLERcumCatch, SELLERownQuota, SELLERleaseQuota, sp_avail, spareend, remain_demand,
 			remain_supply, down_time, BUYEReffortschedule, BUYERexpectedCPUE, SELLEReffortschedule, SELLERexpectedCPUE;
 
@@ -1149,7 +1149,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 				/* won't attempt to trade non-dynamic fisheries */
 				if (bm->FISHERYprms[buyernf][flageffortmodel_id] > rec_econ_model) { /* Only commerical fisheries trade quota */
 
-					if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet >= bm->K_num_fisheries))) {
+					if (do_debug_base && ((bm->which_fleet == buyernf) || (bm->which_fleet >= bm->K_num_fisheries))) {
 						do_debug = 1;
 					} else
 						do_debug = 0;
@@ -1561,7 +1561,7 @@ void Trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sel
 	double NRA_thresh = -100.0;
 	//int nosupply;
 	//double expectCPUE_s, seller_scheduledEffort;
-	int nodemand;
+	int nodemand = 0;
 	int do_debug;
 
 	if ((bm->debug == debug_quota) && ((bm->which_fleet == buyernf) || (bm->which_fleet == sellernf) || (bm->which_fleet >= bm->K_num_fisheries))) {

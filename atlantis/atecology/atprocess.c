@@ -154,7 +154,7 @@
 double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_din, double amt_si,
 		double amt_fe, double amt_p, double PRatio, double P0, double P1, double KN_sp, double KS_sp, double KF_sp, double KP_sp) {
 	double hN =0, xx;
-	double PValue;
+	double PValue = 0;
 	double x,  Pmiddle;
 
 	/* Do the Phosphorus calculation once */
@@ -2093,7 +2093,7 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 	/* Updating starting biomass for age structured invertebrate pools here */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
-			if ((FunctGroupArray[sp].isVertebrate == FALSE)){//&& (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)) {
+			if (FunctGroupArray[sp].isVertebrate == FALSE){//&& (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)) {
 				bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
 				bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
 				bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
@@ -2273,7 +2273,7 @@ void Irrig_and_Turb(MSEBoxModel *bm, double *Irrig, double *Turb) {
 void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double SN, double RN, double NUMS,
 		double propSediment, double propWater) {
 	double biomassToDL, numDead;
-	int nf, diff, relk, stock_type, stock_id;
+	int nf, diff, relk, stock_type, stock_id = 0;
 
 	FunctGroupArray[guild].dead[cohort] = 0.0;
 

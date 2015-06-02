@@ -990,6 +990,7 @@ void PerfectKnowSummary(MSEBoxModel *bm, int sp, double assess_flag_sp, double t
 	med_biom = 0;
 	bot_biom = 0;
 	top_biom = 0;
+	biom_yoy = 0;
     
 	/** Find new recruitment and biomass estimates **/
 	for (b = 0; b < bm->nbox; b++) {
@@ -1010,7 +1011,7 @@ void PerfectKnowSummary(MSEBoxModel *bm, int sp, double assess_flag_sp, double t
     }
     
     /** Get biomass estimate **/
-    med_biom = med_biom;
+   // med_biom = med_biom;
     bot_biom += (bot_pcnt / 100.0) * med_biom;
     top_biom += (top_pcnt / 100.0) * med_biom;
     
@@ -1047,6 +1048,7 @@ void PerfectKnowSummary(MSEBoxModel *bm, int sp, double assess_flag_sp, double t
     
     /** Work out M and F */
     calcM = 0.0;
+    calcF = 0.0;
     counter = 0.0;
     for (nc = 0; nc < Ncohorts; nc++) {
         for (k = 0; k < maxstock; k++) {
@@ -1422,9 +1424,9 @@ void CalculateFref(MSEBoxModel *bm, int sp, FILE *ofp, int typecall) {
 		/* Run model forward to see what biomass is reached with current F and M values and then scale F until
 		 end up with desired Fref points */
         
-        nc = (int) (floor(na / FunctGroupArray[sp].speciesParams[AgeClassSize_id]));
         if(!typecall) {
             for (na = 0; na < nageclass; na++) {
+                nc = (int) (floor(na / FunctGroupArray[sp].speciesParams[AgeClassSize_id]));
                 num_nyr[na][est1_id] = initVERTinfo[sp][nc][DEN_id] / FunctGroupArray[sp].speciesParams[AgeClassSize_id];
                 num_nyr[na][est2_id] = initVERTinfo[sp][nc][DEN_id] / FunctGroupArray[sp].speciesParams[AgeClassSize_id];
             }

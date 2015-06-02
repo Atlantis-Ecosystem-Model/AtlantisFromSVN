@@ -75,7 +75,7 @@ void Economic_Response(MSEBoxModel *bm, FILE *llogfp)
  *
  */
 void Port_Growth(MSEBoxModel *bm, FILE *llogfp) {
-	int porti, nf, ns, home_port, flagfishhere, flagchangePOP, POP_num_changes, i, now_change, past_change;
+	int porti, nf, ns, home_port, flagfishhere, flagchangePOP, POP_num_changes, i, now_change = 0, past_change;
 	double POP_active_scale, pop_num, end_date, POPmultA, POPmultB, POPstart, POPperiod, POP_scale;
 
 	flagfishhere = 0;
@@ -193,8 +193,8 @@ void Port_Growth(MSEBoxModel *bm, FILE *llogfp) {
 void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp) {
 	double max_marg_rent, tot_net_return1, avg_net_return1, final_net_return1, resale1, crew_size, final_VNR1, p_decom, switch_cost, p_md, p_switch, rndnum,
 			totportweight, totmarketwgt, marketwgt, rndnum2, step2, new_cost, p_new, overshot, months_of_debt, bank_vault, prop_buyback, final_VNR,
-			tot_net_return0, avg_net_return0, final_net_return0, final_VNR0, resale0, supp_cost, rent_ratio, max_rent_ratio, p_supp, boats_switching,
-			maxp_flexgear, p_flexgear;
+			tot_net_return0, avg_net_return0, final_net_return0, final_VNR0, resale0, supp_cost = 0, rent_ratio, max_rent_ratio, p_supp, boats_switching,
+			maxp_flexgear = 0, p_flexgear;
 	int ns, nf, sp, month, nyr, num_moving, fishery_id, subf_id, this_fishery, this_subfleet, new_boats, porti, home_port, old_boats, nbuyout, do_rescale,
 			num_new, tot_new, debt_lost, do_debug_base, do_debug = 0;
 	int maxmonth = 12;

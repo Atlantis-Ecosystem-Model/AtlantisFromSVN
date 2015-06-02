@@ -1655,7 +1655,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 				FCpressure = bm->Effort[ij][nf] * vertdistrib / 86400.0;
 
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-					if (FunctGroupArray[n].habitatType == EPIFAUNA) {
+					if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
 						for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
 							pid = FunctGroupArray[sp].totNTracers[n];
 							spbiom = bm->boxes[ij].epi[pid];
@@ -1697,7 +1697,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 
 double Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, int sel_curve, double addlsm, double addsigma) {
 
-	double sel, sel_b, sel_lsm, step1, step2;
+	double sel = 0, sel_b, sel_lsm, step1, step2;
 	double sel_sigma, sel1, sel2;
 
 	switch (sel_curve) {

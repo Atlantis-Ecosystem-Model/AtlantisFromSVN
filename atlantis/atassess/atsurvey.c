@@ -1642,9 +1642,11 @@ double Selectivity(MSEBoxModel *bm, double li, int i, double av, int err, FILE *
 	q_sigma = bm->FISHERYprms[i][q_sigma_id];
 
 	if (err) {
-		if (flagcurve == 4)
-			q_curve = q_curve;
-		else {
+		if (flagcurve == 4){
+			//q_curve = q_curve;
+			/* Do nothing */
+		}else {
+
 			raw = q_curve;
 			sample = Assess_Add_Error(flagcurve, raw, k_avgcurve, k_varcurve);
 			q_curve = (int) (floor(sample + 0.5));

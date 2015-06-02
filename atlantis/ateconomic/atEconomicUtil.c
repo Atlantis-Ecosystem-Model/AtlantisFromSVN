@@ -7,7 +7,7 @@
 
 double Get_Deemed_Value_Scale(MSEBoxModel *bm, int sp, int nf) {
 	int fdv;
-	double DVscale;
+	double DVscale = 0;
 
 	fdv = (int) (bm->FISHERYprms[nf][flagDV_id]);
 	switch (fdv) {
@@ -38,7 +38,7 @@ double Get_Deemed_Value_Scale(MSEBoxModel *bm, int sp, int nf) {
 }
 
 double Get_Expected_Profit(MSEBoxModel *bm, int nf, int ns, int sp, int month, int ntarg, double ExpEffort, char *checkName, int do_debug, FILE *llogfp) {
-	double ExpCatch, ExpExposure, ans, calcTax, DVscale, DVprice;
+	double ExpCatch, ExpExposure, ans, calcTax = 0, DVscale, DVprice = 0;
 	double TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];
 	double TripCost = bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id];;
 

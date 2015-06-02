@@ -27,6 +27,10 @@ WARN += -Wformat
 WARN += -Wuninitialized
 WARN += -Warray-bounds
 
+# if using clang then turn this on and use the Wconditional-uninitialized warning.
+CC = clang
+WARN += -Wconditional-uninitialized
+
 #WARN += -Wno-unused-but-set-variable
 #-Wswitch-default
 #WARN += -Werror

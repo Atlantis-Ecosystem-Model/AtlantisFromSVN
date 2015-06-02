@@ -221,10 +221,10 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
  *	knowledge in management
  */
 void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
-	int sp, sp_basket_mem, tier, nf, flag_sp, flagrecfish, co_sp, co_sp2, co_TYPE, dont_scale, dont_scale2, do_assess, assess_flag_sp, cue_spatial_closure,
+	int sp, sp_basket_mem, tier, nf, flag_sp, flagrecfish, co_sp, co_sp2, co_TYPE, dont_scale, dont_scale2, do_assess = 0, assess_flag_sp, cue_spatial_closure,
 			bim, in_quota, use_lever, yr_id;
-	double RBC_scale, BrefA, BrefB, BrefC, BrefD, Bcurr, FrefA, Fcurr, M, Ccurr, Cslope, Num_yr, CPUE_now, CPUE_start, CPUE_ratio, FTARG, RBC, Blim, FrefC,
-			totTAC, TACorig, TAC_prop, TAC_scale, RBC_alloc, olddiff, newdiff, FC_ratio, FC2_ratio, spA_TAC, spB_TAC, spC_TAC, expect_spB, expect_spC,
+	double RBC_scale, BrefA, BrefB, BrefC, BrefD, Bcurr, FrefA, Fcurr, M, Ccurr, Cslope, Num_yr, CPUE_now, CPUE_start, CPUE_ratio, FTARG, RBC = 0, Blim, FrefC,
+			totTAC, TACorig, TAC_prop, TAC_scale, RBC_alloc, olddiff, newdiff, FC_ratio, FC2_ratio, spA_TAC, spB_TAC = 0, spC_TAC = 0, expect_spB = 0, expect_spC = 0,
 			end_date, start_date, period, totcatch, avg_DAS, num_DAS, FC_restrict, Fratio, K_est, r_est;
 	double spTotCumCatch, co_sp_TotCumCatch, co_sp2_TotCumCatch;
 	if (verbose)
@@ -1175,7 +1175,7 @@ void Check_Ecosystem_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp){
  * All relevant info stored in LeverQueue.
  */
 void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp) {
-	int sp, nf, use_lever, update_scale, update_season, fishstartday, fishendday, season_length, newfishendday, tempendday;
+	int sp, nf, use_lever, update_scale = 1.0, update_season = 0, fishstartday, fishendday, season_length, newfishendday, tempendday;
 	double new_scale = 0.0, avg_scale = 0.0, num_scale = 0.0, min_scale = 0.0, lever_scale = 0.0;
 
 	/* If not doing MSY related management leave routine */

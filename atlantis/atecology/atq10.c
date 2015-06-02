@@ -139,7 +139,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	int sp, sp_q10eff;
 	double current_temp, Tcorr, current_corr =0;
 	int cohort, pHsensitive_sp;
-	double growth_scalar, pHscalar, Tscalar;
+	double growth_scalar, pHscalar = 1.0, Tscalar;
 
 	/* Get pHCorr value - to apply to the nitrification - from Huesemann et al 2002 */
 	double pHCorr = 1.0;

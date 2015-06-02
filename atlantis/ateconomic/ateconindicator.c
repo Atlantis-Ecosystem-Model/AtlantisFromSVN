@@ -252,7 +252,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 	int flagfcmpa, ij, tierid, sp, do_debug;
 	double totMPA, numMPA, gear_change, numTAC, tier, reswork, fuel_cost_scalar, fuel_cost, capital_cost, gear_cost, fixed_cost, var_cost, revenue, gvp,
 			current_catch, cost, trade_extent, numexchange, prop_olease, prop_tlease, lease_cost, quota_avail, invest, big_expenditure, fuel_intercept,
-			in_quota, trend_coefft, month_coefft, auto_coefft, resid, unload_cost, catch_in_hold, maxlease_cost, minrevenue, tax_revenue, quota, catch_count,
+			in_quota, trend_coefft, month_coefft, auto_coefft, resid, unload_cost, catch_in_hold, maxlease_cost = 0, minrevenue, tax_revenue, quota, catch_count,
 			dv_sum, dvprice;
 
 	int key_id = 0; // As only one economic property time series thus far - FIX make this read from array if get multiple time series
@@ -350,9 +350,9 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 
 	/* Extent of spatial management */
 	flagfcmpa = (int) (bm->FISHERYprms[nf][flagmpa_id]);
+	totMPA = 0;
+	numMPA = 0;
 	if (flagfcmpa) {
-		totMPA = 0;
-		numMPA = 0;
 		for (ij = 0; ij < bm->nbox; ij++) {
 			totMPA += bm->MPA[ij][nf];
 			if (bm->MPA[ij][nf] < 1.0)

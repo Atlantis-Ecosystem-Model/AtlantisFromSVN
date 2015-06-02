@@ -763,7 +763,7 @@ void VERTXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *s
  */
 void InitVertDistributionXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupNode;
+	xmlNodePtr groupNode = NULL;
 	xmlNodePtr tempNode;
 	int guild;
 
@@ -790,6 +790,9 @@ void InitVertDistributionXML(MSEBoxModel *bm, xmlNodePtr parent) {
 		}
 		/* If overwinter add that in too */
 		if (FunctGroupArray[guild].isOverWinter == TRUE ){
+			if(groupNode == NULL){
+				groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
+			}
 			tempNode = Util_XML_Create_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, groupNode, "overwinter", "", "", "");
 			/* If this is a vertebrate group add the adult and juv nodes*/
 			if (FunctGroupArray[guild].isVertebrate) {

@@ -163,6 +163,9 @@
 	#ifndef ATLANTIS_WCPATH
 		#define ATLANTIS_WCPATH "Unknown"
 	#endif
+	#ifndef ATLANTIS_WCDATE
+		#define ATLANTIS_WCDATE "Unknown"
+	#endif
 	#define FOLDER_SEP "/"
 #endif
 
@@ -586,7 +589,7 @@ int main(int argc, char *argv[]) {
 void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	double cellvol, ask_t;
 	int ij, traceid, den, rn, sn, fgIndex, i;
-	int fid, fid2, fid3, fid4, fid5, b, k, totname, totnz;
+	int fid, fid2 = -1, fid3, fid4, fid5 = -1, b, k, totname, totnz;
 	long n = 0;
 	char *progname = argv[0];
 	char endname[] = ".nc";
