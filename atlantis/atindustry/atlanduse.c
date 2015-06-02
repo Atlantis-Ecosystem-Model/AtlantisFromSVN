@@ -2940,7 +2940,7 @@ void do_shipping(MSEBoxModel *bm, int FILE *llogfp) {
     
     // Initialise transits
     for ( b = 0; b < bm->nbox; b++ ) {
-        for ( sz = 0; sz < IndustryArray[shipping_id].params[num_vessel_size_id]; sz++ ) {
+        for ( sz = 0; sz < ShippingArray.num_vessel_size; sz++ ) {
             bm->boxes[b].land.ship_transits[sz] = 0.0;
             bm->boxes[b].land.new_ship_num[sz] = 0.0;
         }
@@ -2948,8 +2948,13 @@ void do_shipping(MSEBoxModel *bm, int FILE *llogfp) {
     
     // Find transits
     for ( b = 0; b < bm->nbox; b++ ) {
-        
-        
+        for ( sz = 0; sz < ShippingArray.num_vessel_size; sz++ ) {
+            num_ships = bm->boxes[b].land.ship_num[sz];
+            for ( otherb = 0; otherb < bm->nbox; otherb++ ) {
+                bm->boxes[b].land.ship_transits[sz] += ShippingArray.TransitMatrix[sz][b][otherb] * num_ships;
+                bm->boxes[b].land.new_ship_num[sz] += ShippingArray.DestMatrix[sz][b][otherb] * num_ships;
+            }
+        }
     }
     
     // Once have all the transits then do impacts and get emissions (except for invading species which done via invasion code instead)
@@ -2970,16 +2975,46 @@ void do_shipping(MSEBoxModel *bm, int FILE *llogfp) {
         }
         
         // Collision with other boats and ships
+        shipping_area = 0.0;
+        for ( sz = 0; sz < ShippingArray.num_vessel_size; sz++ ) {
+            shipping_area += bm->boxes[b].land.ship_transits[sz] * ShippingArray.vessel_size[sz];
+        }
+        
+        crash_chance = shipping_area * ShippingArray.collision_scalar / bm->boxes[b].area;
+        crast_test = drandom(0.0,1.0);
+        if ( crash_test < crash_chance ) {  // Potential collision
+            bm->boxes[b].land.near_miss++;
+            avoid_chance = bm->boxes[b].area / (shipping_area * ShippingArray.avoid_scalar + small_num);
+            avoid_test = drandom(0.0,1.0);
+            if ( avoid_test > avoid_chance ) { // Collision occurs as avoidance fails
+                bm->boxes[b].land.num_collision++
+                // Find size of ships colliding - starting with largest vessel sizes, as they are most likely to be involved
+                // Assumes triangular array of probabilities (so don't repeat match-ups that have already failed in reverse order (i.e. don't do medium-large as means large-medium already failed)
+                collision_done = 0;
+                sz = (ShippingArray.num_vessel_size - 1);
+                while (collision_done < 1) {
+                    // Look at chance vessel of size sz hits a ship of the other sizes - do probabilisitc draw to see what happen
+                    
+                    
+                    // All other options done so must have been two small vessels
+                    if (!sz) {
+                        collision_done = 1;
+                        sz_hit = 0;
+                    }
+                    sz--;
+                }
+            }
+        }
         
         
         // Contaminant injections - release of coal dust, rubbish, sewage, anti-fouling agents and non-synthetic compounds such as oil and heavy metals
-        
+        // TODO: Put in contaminant injection from spills etc
         
         // Emissions
         tot_emmissions = 0.0;
         tot_litter = 0.0;
         tot_leakage = 0.0;
-        for ( sz = 0; sz < IndustryArray[shipping_id].params[num_vessel_size_id]; sz++ ) {
+        for ( sz = 0; sz < ShippingArray.num_vessel_size; sz++ ) {
             tot_emmissions += bm->boxes[b].land.ship_transits[sz] * IndustryArray[shipping_id].transport_emissions[sz];
             tot_litter += bm->boxes[b].land.ship_transits[sz] * IndustryArray[shipping_id].params[solidwaste_rate_id];
             tot_leakage += bm->boxes[b].land.ship_transits[sz] * IndustryArray[shipping_id].params[liquidwaste_rate_id];
@@ -2993,6 +3028,8 @@ void do_shipping(MSEBoxModel *bm, int FILE *llogfp) {
      Introduction of vessels that are wider and shallower (result in less environmental impact than existing deep draught ships).
      Integrated monitoring program near major shipping routes, to measure the chronic impacts of shipping on species and habitats.
      Implement the proposed vessel strike and noise level controls to minimise harm to marine wildlife.
+     
+     TODO: Put in management responses
     */
 
 
@@ -3001,8 +3038,8 @@ void do_shipping(MSEBoxModel *bm, int FILE *llogfp) {
 
 
 //damage_done = 0.0;
-//for ( sz = 0; sz < IndustryArray[shipping_id].params[num_vessel_size_id]; sz++ ) {
-//    damage_done += IndustryArray[shipping_id].damage_rate[sz][sp] * bm->boxes[b].land.ship_transits[sz];
+//for ( sz = 0; sz < ShippingArray.num_vessel_size; sz++ ) {
+//    damage_done += ShippingArray.damage_rate[sz][sp] * bm->boxes[b].land.ship_transits[sz];
 //}
 //FunctGroupArray[sp].indust_dead[cohort][b] = damage_done;
 

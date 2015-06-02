@@ -497,6 +497,8 @@ typedef enum {
 #define saltscale_id 1
 #define pHscale_id 2
 
+#define K_num_env_scales 3
+
 #define light_orig 0
 #define light_bott 1
 #define light_top 2
