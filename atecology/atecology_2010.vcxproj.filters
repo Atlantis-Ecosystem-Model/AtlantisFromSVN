@@ -30,6 +30,7 @@
     <ClCompile Include="atvertprocesses.c" />
     <ClCompile Include="atIceProcesses.c" />
     <ClCompile Include="atLandProcess.c" />
+    <ClCompile Include="atContaminants.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\atAdditionalTracer.h" />
@@ -39,5 +40,6 @@
     <ClInclude Include="include\atecologyModule.h" />
     <ClInclude Include="include\atExternalScalar.h" />
     <ClInclude Include="include\atnamelist.h" />
+    <ClInclude Include="include\atContaminants.h" />
   </ItemGroup>
 </Project>
