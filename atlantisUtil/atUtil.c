@@ -672,6 +672,7 @@ double Util_Get_Change_Scale(MSEBoxModel *bm, int num_changes, double **changeAr
 	double scale = 0.0, end_date, multB, multA, start, period;
 
 	if ((bm->dayt >= changeArray[0][start_id]) && (changeArray[0][start_id] != 0)) {
+		now_change = 0;
 		for (i = 0; i < num_changes; i++) {
 			if (bm->dayt >= changeArray[i][start_id])
 				now_change = i;

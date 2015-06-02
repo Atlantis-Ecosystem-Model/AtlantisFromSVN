@@ -22,7 +22,7 @@
 #include <stdio.h>
 #include <math.h>
 
-main(void)
+int main(void)
 {
     int n;
     int nl;
@@ -55,6 +55,7 @@ main(void)
 	z = a*k*k + b*k + c;
 	printf("%d %e\n",k,z);
     }
+	return 0;
 }
 
 

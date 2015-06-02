@@ -13,15 +13,15 @@
 #include <ctype.h>
 #include <time.h>
 #include <string.h>
-#include <sjwlib.h>
-#include <atlantisboxmodel.h>
-#include <atUtilLib.h>
 #ifdef _WIN32
 #include <windows.h>
 #include <direct.h>
 #else
 #include <unistd.h>
 #endif
+#include <sjwlib.h>
+#include <atlantisboxmodel.h>
+#include <atUtilLib.h>
 #include <atSS3LinkPrivate.h>
 
 static FILE *histfp;
@@ -123,12 +123,12 @@ void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	sprintf(controlFileName, "%sControlFile.ctl", FunctGroupArray[species].groupCode);
 
 	/* First rm all the contents of the folder */
-	result = chdir(folderName);
+	result = _chdir(folderName);
 
 	if(result >=0){
 		system("rm *.*");
 
-		chdir("..");
+		_chdir("..");
 
 		//system("cp Simple/simple.dat TestFolder");
 		//system("cp Simple/simple.ctl TestFolder");
@@ -148,13 +148,13 @@ void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	//abort();
 	spawn("./child", timeout, startTime, sleepTime, NULL);
 
-	result = chdir(folderName);
+	result = _chdir(folderName);
 
 	if(result >=0){
 		bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = Read_SS3_Report_File(bm, species, folderName);
 		printf("RBC = %e\n", bm->RBCestimation.RBCspeciesParam[species][RBCest_id]);
         bm->RBCestimation.RBCspeciesParam[species][MaxConvergCrit_id] = Read_SS3_Par_File(bm, folderName);
-		chdir("..");
+		_chdir("..");
 	}
 
 	printf("got to here\n");

@@ -49,7 +49,7 @@
       <MinimalRebuild>true</MinimalRebuild>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
-      <WarningLevel>Level3</WarningLevel>
+      <WarningLevel>Level4</WarningLevel>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
       <PreprocessorDefinitions>WIN32;_MBCS;%(PreprocessorDefinitions); _CRT_SECURE_NO_DEPRECATE;</PreprocessorDefinitions>
       <AdditionalOptions>/wd4100  /wd4244 %(AdditionalOptions)</AdditionalOptions>

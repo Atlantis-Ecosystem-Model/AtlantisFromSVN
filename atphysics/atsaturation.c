@@ -72,6 +72,8 @@ void Saturation_Check(MSEBoxModel *bm, double ***newwc, double ***newsed) {
 			for (k = 0; k < bp->nz; k++) {
 				DIN = 0.0;
 				do_break = 0;
+				NH = 0;
+				NO = 0;
 				for (n = 0; n < bm->ntracer && do_break < 2; n++) {
 					/* Find ammonium and nitrate */
 					if (strcmp(bm->tinfo[n].name, "NH3") == 0) {
@@ -108,6 +110,8 @@ void Saturation_Check(MSEBoxModel *bm, double ***newwc, double ***newsed) {
 			for (k = 0; k < sm->nz; k++) {
 				DIN = 0.0;
 				do_break = 0;
+				NH = 0;
+				NO = 0;
 				for (n = 0; n < bm->ntracer && do_break < 2; n++) {
 					/* Find ammonium and nitrate */
 					if (strcmp(bm->tinfo[n].name, "NH3") == 0) {

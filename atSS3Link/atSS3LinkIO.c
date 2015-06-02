@@ -10,16 +10,18 @@
 #include <ctype.h>
 #include <time.h>
 #include <string.h>
-#include <sjwlib.h>
-#include <atlantisboxmodel.h>
-#include <atUtilLib.h>
+
 #ifdef _WIN32
 #include <windows.h>
 #include <direct.h>
 #else
 #include <unistd.h>
-
 #endif
+
+#include <sjwlib.h>
+#include <atlantisboxmodel.h>
+#include <atUtilLib.h>
+
 /* Assessment and fisheries data storage */
 #define commerical_id 0
 #define survey_id 1
@@ -50,7 +52,7 @@ double Read_SS3_Report_File(MSEBoxModel *bm, int species, char *folderName) {
 	double catch;
 	double RBC;
 
-	getcwd(buf, (int)STRLEN);
+	_getcwd(buf, (int)STRLEN);
 	printf("getcwd = %s\n", buf);
 
 	if ((fid = fopen(outputFileName, "r")) == NULL)
@@ -142,7 +144,7 @@ double Read_SS3_Par_File(MSEBoxModel *bm, char *folderName) {
 	char *varStr;
 	double ans = 0.0;
     
-	getcwd(buf, STRLEN);
+	_getcwd(buf, STRLEN);
 	printf("getcwd = %s\n", buf);
     
 	if ((fid = fopen(outputFileName, "r")) == NULL)
