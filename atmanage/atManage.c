@@ -1569,6 +1569,8 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		}
 		break;
 	case readts_effort: /* Effort time series read-in */
+
+		FCpressure = 0.0; /* Deal with compiler warnings */
 		quit("Don't calculate effort, read it from time series so should never get here, check code path\n");
 		break;
 	case econ_model_effort: /* Effort time series as calculated in the economics model (in atecon.lib) */
@@ -1606,6 +1608,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 		break;
 	default:
+		FCpressure = 0.0; /* Deal with compiler warnings */
 		quit("No such effort model defined (%d) - value must be between 0 and 7 currently\n", flagspeffortmodel);
 		break;
 	}

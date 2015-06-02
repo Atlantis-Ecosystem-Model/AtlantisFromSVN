@@ -288,7 +288,7 @@
 
 static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, BoxLayerValues *boxLayerInfo);
 static void Reconcile_Global_Values(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp);
-static void Check_Prey_Is_Finite(MSEBoxModel *bm, FILE *llogfp, int habitat_type);
+static void Check_Prey_Is_Finite(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat_type);
 static void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 
 
@@ -404,7 +404,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	int flux_sp = -1;
 	int fluxnum = -1;
 	int fgIndex;
-	int habitat_type = WC;
+	HABITAT_TYPES habitat_type = WC;
 	int index;
 	int isGlobal;
 
@@ -1377,7 +1377,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	int flux_model_id = -1;
 	int flux_sp = -1;
 	int fluxnum = -1;
-	int habitat_type = SED;
+	HABITAT_TYPES habitat_type = SED;
 	int i, hab;
 
 	//printf("Creating initialBiomass sed arrays\n");
@@ -2009,7 +2009,8 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	int flux_model_id = -1;
 	int flux_sp = -1;
 	int fluxnum = -1;
-	int fgIndex, cohort, habitat_type = EPIFAUNA, hab, index;
+	int fgIndex, cohort, hab, index;
+	HABITAT_TYPES habitat_type = EPIFAUNA;
 	double Epifauna = 0, Infauna = 0;
 	int isGlobal;
 	double *initialIceBiomass;
@@ -3135,7 +3136,7 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 	//int flux_model_id = -1;
 	//int flux_sp = -1;
 	//int fluxnum = -1;
-	int habitat_type = ICE_BASED;
+	HABITAT_TYPES habitat_type = ICE_BASED;
 	int i, hab;
 	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 	int isGlobal;
@@ -3791,7 +3792,7 @@ static void Reconcile_Global_Values(MSEBoxModel *bm, BoxLayerValues *boxLayerInf
  * If any values are not finite a warning message is printed to the given log file.
  *
  */
-static void Check_Prey_Is_Finite(MSEBoxModel *bm, FILE *llogfp, int habitat_type) {
+static void Check_Prey_Is_Finite(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat_type) {
 	int hab, guild, cohort;
 
 	for (hab = 0; hab < bm->num_active_habitats; hab++) {

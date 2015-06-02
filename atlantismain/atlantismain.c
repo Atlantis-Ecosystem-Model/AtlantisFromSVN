@@ -934,7 +934,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	/* Set up pointers to data from each box */
 	for (b = 0; b < bm->nbox; b++) {
-		int k;
 		bm->boxes[b].tr = bm->wctr[b];
 		bm->boxes[b].sm.tr = bm->sedtr[b];
 		bm->boxes[b].epi = bm->epi[b];

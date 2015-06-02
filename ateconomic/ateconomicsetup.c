@@ -279,6 +279,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 					/* Get expected discards */
 					if (bm->TemporalBycatchAvoid || bm->SpatialBycatchAvoid) {
+						loadDetFC = 0.0; /* Deal with compiler warning */
 						flagspdiscard = (int) (bm->SP_FISHERYprms[sp][nf][flagdiscard_id]);
 						chrt = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
 						switch (flagspdiscard) {

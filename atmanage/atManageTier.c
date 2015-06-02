@@ -477,7 +477,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 
 void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *current_catch, double *discard_rate, FILE *llogfp)
 {
-	int nf, iy, sumregion, nreg, MinCyr, MaxCyr, DiscType, nyears, startyear;
+	int nf, iy, sumregion, nreg, MinCyr = 0, MaxCyr = 0, DiscType, nyears, startyear;
 	double ccurr, meancatch, avrate, curcatch, sumcatch, indexcount;
 	double fltdiscbio, totdiscbio, totretbio;
 	int CCsel_years = (int)bm->RBCestimation.RBCspeciesParam[species][CCsel_years_id];

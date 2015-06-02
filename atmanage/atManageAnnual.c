@@ -666,6 +666,8 @@ void AMS_Tiered_Assessment(MSEBoxModel *bm, int sp, FILE *llogfp) {
 				RBC_scale = bm->prop_decTAC;
 				bm->NAssess[sp][est_numyr_id] = 0;
 			}
+
+			RBC = 0.0; /* Deal with compiler warnings - RBC will be set later.*/
 			break;
 		case tier1: /* Tier 1 - Best quantitative assessment available */
 			if (Bcurr >= BrefA) {
@@ -734,6 +736,7 @@ void AMS_Tiered_Assessment(MSEBoxModel *bm, int sp, FILE *llogfp) {
 			RBC = (1.0 + bm->RBCalpha * Cslope) * Ccurr;
 			break;
 		case tier5: /* Tier 5 - ERA-like analysis only. FIX - Finish (using ecological indicators) */
+			RBC = 0.0; /* Deal with comiler warnings */
 			quit("No actual code for this tier yet - %s tier5", FunctGroupArray[sp].groupCode);
 			break;
 		case tier6: /* US management system - based on Bmsy and Fmsy */
@@ -789,9 +792,11 @@ void AMS_Tiered_Assessment(MSEBoxModel *bm, int sp, FILE *llogfp) {
 			}
 			break;
 		case tier7:
+			RBC = 0.0;	/* Deal with comiler warnings - RBC will be used uninitialized later.*/
 					// Do nothing as its for cross species rules see Check_Ecosystem_F_Harvest_Control_Rule();
 			break;
 		default:
+			RBC = 0.0; /* Deal with comiler warnings */
 			quit("No such management tier (%d) currently defined - species %s\n", tier, FunctGroupArray[sp].groupCode);
 			break;
 		}
@@ -799,7 +804,6 @@ void AMS_Tiered_Assessment(MSEBoxModel *bm, int sp, FILE *llogfp) {
 		/* Convert RBC to kg from tonnes */
 		RBC *= 1000.0;
 
-		fprintf(bm->logFile, "RBC = %e\n", RBC);
 		/* Get total quota for the previous year */
 		totTAC = 0;
 		totcatch = 0;

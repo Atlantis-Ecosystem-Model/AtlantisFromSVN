@@ -684,6 +684,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
                         Print_Species_Param_Error(bm, fileName, paramID, guild);
             }
         break;
+    case NOT_USED:	/* Intentional follow through */
 	default:
 		quit("Check_Species_Param. Does not handle the speciesParamStructArray[index].paramType value %d\n", speciesParamStructArray[index].paramType);
 		break;
