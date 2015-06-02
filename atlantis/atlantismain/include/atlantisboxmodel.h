@@ -316,7 +316,7 @@
 #define  _finite( v ) ( isfinite( v ) )
 #define  _getcwd( buf, strlen ) ( getcwd( buf, strlen ) )
 #define _chdir(str) ( chdir(str) )
-#define _hypot( x, y ) (hypot( x,y ) )
+
 
 /* Unbelievable that we have to do this. _inline is valid in VS not inline. */
 #define _inline inline
