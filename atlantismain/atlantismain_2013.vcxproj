@@ -110,9 +110,6 @@ buildSVNHeader.bat</Command>
     <ClInclude Include="include\atlantisboxmodel.h" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\atassess\atassess_2012.vcxproj">
-      <Project>{ece361a3-c242-41e0-b57a-3f94b51ff16e}</Project>
-    </ProjectReference>
     <ProjectReference Include="..\atecology\atecology_2012.vcxproj">
       <Project>{d46aac37-4480-42ea-9137-7ea19bbc5ffe}</Project>
     </ProjectReference>
