@@ -2,8 +2,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Express 2013 for Windows Desktop
 VisualStudioVersion = 12.0.31101.0
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atassess", "atassess\atassess_2013.vcxproj", "{ECE361A3-C242-41E0-B57A-3F94B51FF16E}"
-EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atecology", "atecology\atecology_2013.vcxproj", "{D46AAC37-4480-42EA-9137-7EA19BBC5FFE}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atharvest", "atharvest\atharvest_2013.vcxproj", "{189E4949-AD6E-4EE1-BB80-FB553421E071}"
@@ -24,16 +22,14 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sjwlib", "sjwlib\sjwlib_201
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ateconomic", "ateconomic\ateconomic_2013.vcxproj", "{52B56EDB-F5E5-4035-AF02-CC01B3CA43A8}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atassess", "atassess\atassess_2013.vcxproj", "{ECE361A3-C242-41E0-B57A-3F94B51FF16E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Win32 = Debug|Win32
 		Release|Win32 = Release|Win32
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{ECE361A3-C242-41E0-B57A-3F94B51FF16E}.Debug|Win32.ActiveCfg = Debug|Win32
-		{ECE361A3-C242-41E0-B57A-3F94B51FF16E}.Debug|Win32.Build.0 = Debug|Win32
-		{ECE361A3-C242-41E0-B57A-3F94B51FF16E}.Release|Win32.ActiveCfg = Release|Win32
-		{ECE361A3-C242-41E0-B57A-3F94B51FF16E}.Release|Win32.Build.0 = Release|Win32
 		{D46AAC37-4480-42EA-9137-7EA19BBC5FFE}.Debug|Win32.ActiveCfg = Debug|Win32
 		{D46AAC37-4480-42EA-9137-7EA19BBC5FFE}.Debug|Win32.Build.0 = Debug|Win32
 		{D46AAC37-4480-42EA-9137-7EA19BBC5FFE}.Release|Win32.ActiveCfg = Release|Win32
@@ -74,6 +70,10 @@ Global
 		{52B56EDB-F5E5-4035-AF02-CC01B3CA43A8}.Debug|Win32.Build.0 = Debug|Win32
 		{52B56EDB-F5E5-4035-AF02-CC01B3CA43A8}.Release|Win32.ActiveCfg = Release|Win32
 		{52B56EDB-F5E5-4035-AF02-CC01B3CA43A8}.Release|Win32.Build.0 = Release|Win32
+		{ECE361A3-C242-41E0-B57A-3F94B51FF16E}.Debug|Win32.ActiveCfg = Debug|Win32
+		{ECE361A3-C242-41E0-B57A-3F94B51FF16E}.Debug|Win32.Build.0 = Debug|Win32
+		{ECE361A3-C242-41E0-B57A-3F94B51FF16E}.Release|Win32.ActiveCfg = Release|Win32
+		{ECE361A3-C242-41E0-B57A-3F94B51FF16E}.Release|Win32.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
