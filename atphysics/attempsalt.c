@@ -337,7 +337,7 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 
 	/* Have we finished this file? */
 	if(strcmp(propInput->variableName, "Arsenic") == 0)
-	fprintf(bm->logFile, "tstepnum = %ld, propInput->nstep = %ld, propInput->curFile= %d, propInput->nFiles= %d\n", tstepnum, propInput->nstep, propInput->curFile, propInput->nFiles);
+		fprintf(bm->logFile, "tstepnum = %ld, propInput->nstep = %ld, propInput->curFile= %d, propInput->nFiles= %d\n", tstepnum, propInput->nstep, propInput->curFile, propInput->nFiles);
 
 
 	if (tstepnum >= propInput->nstep) {
@@ -345,13 +345,12 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		/* Are we at the end of the files  - check to see if we should be rewinding*/
 		if((propInput->curFile + 1 >= propInput->nFiles) && propInput->rewind == FALSE){
 			fprintf(bm->logFile, "Returning prop %s\n",  propInput->variableName);
-			 propInput->atEnd = TRUE;
+			propInput->atEnd = TRUE;
 			return;
 		}
 
 		/* Yes - close it and open the next one */
 		close_phyprop(bm, propInput);
-
 
 		propInput->curFile = (propInput->curFile + 1) % propInput->nFiles;
 
@@ -618,12 +617,18 @@ void temperatureBM(MSEBoxModel *bm, double ***newwc) {
 	if (verbose)
 		fprintf(stderr, "Entering temperatureBM\n");
 
+	if(bm->tempinput.atEnd== TRUE)
+		return;
+
 	/* Loop while more time remains in this transport time step */
 	while (tleft > 0) {
 
 		/* Get more temperature data if necessary */
-		if (bm->tempinput.tleft <= 0)
+		if (bm->tempinput.tleft <= 0){
 			get_property(bm, &(bm->tempinput));
+			if(bm->tempinput.atEnd == TRUE)
+				return;
+		}
 
 		/* Calculate time step allowed */
 		dt = min(tleft, bm->tempinput.tleft);
@@ -642,6 +647,9 @@ void temperatureBM(MSEBoxModel *bm, double ***newwc) {
 
 		bm->tempinput.tleft -= dt;
 		tleft -= dt;
+
+		if(dt == 0)
+			break;
 	}
 
 	/* Get more temperature data if necessary, so that temperature time
@@ -661,12 +669,18 @@ void salinityBM(MSEBoxModel *bm, double ***newwc) {
 	if (verbose)
 		fprintf(stderr, "Entering salinityBM\n");
 
+	if(bm->saltinput.atEnd == TRUE)
+		return;
+
 	/* Loop while more time remains in this transport time step */
 	while (tleft > 0) {
 
 		/* Get more temperature data if necessary */
-		if (bm->saltinput.tleft <= 0)
+		if (bm->saltinput.tleft <= 0){
 			get_property(bm, &(bm->saltinput));
+			if(bm->saltinput.atEnd == TRUE)
+				return;
+		}
 
 		/* Calculate time step allowed */
 		dt = min(tleft, bm->saltinput.tleft);
@@ -707,12 +721,18 @@ void pHBM(MSEBoxModel *bm, double ***newwc) {
 	if (verbose)
 		fprintf(stderr, "Entering phBM\n");
 
+	if(bm->pHinput.atEnd == TRUE)
+		return;
+
 	/* Loop while more time remains in this transport time step */
 	while (tleft > 0) {
 
 		/* Get more temperature data if necessary */
-		if (bm->pHinput.tleft <= 0)
+		if (bm->pHinput.tleft <= 0){
 			get_property(bm, &(bm->pHinput));
+			if(bm->pHinput.atEnd == TRUE)
+				return;
+		}
 
 		/* Calculate time step allowed */
 		dt = min(tleft, bm->pHinput.tleft);
@@ -727,8 +747,7 @@ void pHBM(MSEBoxModel *bm, double ***newwc) {
 				if (!_finite(newwc[b][k][bm->pHid])) {
 					quit("PH in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, newwc[b][k][bm->pHid]);
 				}
-				fprintf(bm->logFile, "%s in box %d:%d is set to %e\n", bm->pHinput.variableName, b, k, newwc[b][k][bm->pHid]);
-
+				//fprintf(bm->logFile, "%s in box %d:%d is set to %e\n", bm->pHinput.variableName, b, k, newwc[b][k][bm->pHid]);
 			}
 		}
 
@@ -762,7 +781,6 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputDat
 		/* Get more data if necessary */
 		if (inputData->tleft <= 0){
 			get_property(bm, inputData);
-
 			if(inputData->atEnd == TRUE)
 				return;
 		}
@@ -795,6 +813,7 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputDat
 	/* Get more data if necessary, so that time
 	 * is updated appropriately
 	 */
+
 	if(inputData->rewind == TRUE){
 		if (inputData->tleft <= 0)
 			get_property(bm, inputData);
