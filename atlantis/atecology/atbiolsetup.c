@@ -1504,9 +1504,9 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
                                 stock_id = bm->group_stock[sp][ij][k];
 
-                                // This was not in new version, is that an over sight?
-                                bm->stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
-								bm->calcTrackedMort[sp][n][stock_id][start_id] += bm->boxes[ij].tr[k][den];
+                                // This was not in new version, is that an over sight? - This is done in Calculate_Box_Biomass(). Adding here doubles values.
+                                //bm->stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
+								//bm->calcTrackedMort[sp][n][stock_id][start_id] += bm->boxes[ij].tr[k][den];
 
 								sp_abund += bm->boxes[ij].tr[k][den];
 
