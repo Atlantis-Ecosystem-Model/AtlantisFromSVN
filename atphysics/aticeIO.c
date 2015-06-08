@@ -903,7 +903,7 @@ void ice_cdf_init(MSEBoxModel *bm) {
 	int i = 0;
 
 	/* Open the file containing the list of hydro input files */
-	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
+	if ((fp = Open_Input_File(bm->inputFolder, bm->forceIfname, "r")) == NULL)
 		quit("ice_cdf_init: Can't open %s\n", bm->forceIfname);
 
 	/* Set error routine to quit if parameters not found */

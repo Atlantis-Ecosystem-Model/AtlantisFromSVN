@@ -607,7 +607,7 @@ double Effort_Restrict_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, in
 double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) {
 	int sp, nstock = 0, max_sp, taccount, sp_basket_mem, regtaccount, nreg, co_basket_sp, flagTACparticipate, sp_reg, sp_TAC_mgmt, sp_coTAC_mgmt, nf,
 			cumTripLim_mgmt, Right_To_Count, sp_basketTAC_mgmt, sp_regionalTAC_mgmt, flag_commonpool_TAC, in_quota, do_debug;
-	double TAC, basketCatch, regTAC_scale, regC_scale, baseEFF_scale1 = 0.0, baskEFF_scale1, regEFF_scale1, CumCatch, totCumCatch;
+	double TAC, basketCatch, regTAC_scale, regC_scale, baseEFF_scale1 = 1.0, baskEFF_scale1, regEFF_scale1, CumCatch, totCumCatch;
 	double EFF_scale1 = 1.0;
 
 	sp_TAC_mgmt = 0;

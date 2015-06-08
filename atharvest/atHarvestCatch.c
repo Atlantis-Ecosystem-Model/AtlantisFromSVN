@@ -571,7 +571,7 @@ double Get_Positional_Availability(MSEBoxModel *bm, int sp, int nf, int do_debug
 }
 
 double Harvest_Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int nf, double q, int do_debug, FILE *llogfp) {
-	double scaler = 0.0, p_fished, k_patchcover, pop_prop;
+	double scaler = 1.0, p_fished, k_patchcover, pop_prop;
 	int flagsphabitat;
 
 	/* Availability - take account of area fished */
