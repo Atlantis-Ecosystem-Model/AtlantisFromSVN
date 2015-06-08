@@ -39,7 +39,7 @@ void Init_External_Scalars(MSEBoxModel *bm) {
 	FILE *fp;
 
 	/* Open the file containing the list of hydro input files */
-	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
+	if ((fp = Open_Input_File(bm->inputFolder, bm->forceIfname, "r")) == NULL)
 		quit("init_externalScalars: Can't open %s%s\n", bm->inputFolder, bm->forceIfname);
 
 	/* Read the list of files */
