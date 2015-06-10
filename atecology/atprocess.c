@@ -2025,13 +2025,34 @@ void Construct_Prey_Info(MSEBoxModel *bm, FILE *llogfp, BoxLayerValues *boxLayer
  */
 double Acidif_Mort(MSEBoxModel *bm, int species) {
     double ans = 0.0;
-    double sp_pHmortstart = FunctGroupArray[pelagicBactIndex].speciesParams[pHmortstart_id];
-    double sp_pHmortA = FunctGroupArray[pelagicBactIndex].speciesParams[pHmortA_id];
-    double sp_pHmortB = FunctGroupArray[pelagicBactIndex].speciesParams[pHmortB_id];
-    double sp_pHmortmid = FunctGroupArray[pelagicBactIndex].speciesParams[pHmortmid_id];
-    
+    double sp_pHmortstart = FunctGroupArray[species].speciesParams[pHmortstart_id];
+    double sp_pHmortA = FunctGroupArray[species].speciesParams[pHmortA_id];
+    double sp_pHmortB = FunctGroupArray[species].speciesParams[pHmortB_id];
+    double sp_pHmortmid = FunctGroupArray[species].speciesParams[pHmortmid_id];
+    double annualSurvivalNoAcid, scalarOfSurvival, annualSurvivalScaled, annualSurvivalDecrement, mortDueToAcidPerDay;
+    int pHmortcase = bm->flagPHmortcase;
+
     if (current_PH < sp_pHmortstart ) {
-        ans = sp_pHmortA / ( 1.0 + exp(-1.0 * sp_pHmortB * (sp_pHmortmid - current_PH)));
+        switch (pHmortcase) {
+            case ph_no_mort:
+                ans = 0.0;
+                break;
+            case ph_sigmoid_mort:
+                sp_pHmortA /= 86400.0;  // Converting to per second as not corrected on read in due to overloading for the other case
+                ans = sp_pHmortA / ( 1.0 + exp(-1.0 * sp_pHmortB * (sp_pHmortmid - current_PH)));
+                break;
+            case ph_McElhany_Bush_mort:
+                annualSurvivalNoAcid = exp(-sp_pHmortB); // This is exp(-PB) if using Ecopath PB estimate
+                scalarOfSurvival = 1.0 - sp_pHmortA * (sp_pHmortstart - current_PH); // Apply slope from Paul and shallin. Gives a value between 0 and 1.
+                annualSurvivalScaled = annualSurvivalNoAcid * scalarOfSurvival;     // get new annual survival rate under acidification
+                annualSurvivalDecrement =  (annualSurvivalNoAcid - annualSurvivalScaled);   // will be some small positive value, annual decline in survival.
+                mortDueToAcidPerDay = -1.0 * (log(1.0 - annualSurvivalDecrement)) / 86400.0;  // convert to per second rate. Note log is natural log.
+                ans = mortDueToAcidPerDay;
+                break;
+            default:
+                quit("No such pH mortality case\n");
+                break;
+        }
     }
     
     return ans;
