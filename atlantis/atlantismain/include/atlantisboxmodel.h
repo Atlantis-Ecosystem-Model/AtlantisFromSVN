@@ -518,6 +518,10 @@ typedef enum {
 #define lin_pH_id 3
 #define piecewise_pH_id 4
 
+#define ph_no_mort 0
+#define ph_sigmoid_mort 1
+#define ph_McElhany_Bush_mort 2
+
 #define no_arag 0
 #define ts_arag 1
 #define model_arag 2
@@ -3989,6 +3993,7 @@ typedef struct {
 	 dates of recruitment and migration */
 	int track_rugosity_arag; /**< Flag indicating wheher need rugosity or aragonite saturation related information */
 	int track_pH; /**< A flag to indicate that need a pH variable even if not reading it in from data file */
+    int flagPHmortcase; /**< What kind of pH related mortality to use */
 
 	int K_num_bed_types; /**< Total number of seabed types in the model */
 	int K_num_cover_types; /**< Total number of benthic habitat (cover) types in the model */
