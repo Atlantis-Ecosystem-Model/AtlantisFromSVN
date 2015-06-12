@@ -572,8 +572,10 @@ void Multi_Plan_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 		days_left = 30 - bm->DofM;
 		if (days_left < 0)
 			days_left = 1;
-	} else
+	} else {
 		end_run = 0;
+        days_left = 0;
+    }
 
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
