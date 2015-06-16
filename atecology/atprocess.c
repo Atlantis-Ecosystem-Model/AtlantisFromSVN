@@ -1972,7 +1972,7 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 	bm->calcTrackedPredMort[prey][prey_chrt][preystock][guildcase][ongoing_id] += (GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[prey].speciesParams[Mdt_id]);
 	DIET_check[guildcase][cohort][stock_id][prey][ongoing_id] += (GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[guildcase].speciesParams[Mdt_id]);
     
-    /**/
+    /**
      //if(prey == bm->which_check) {
      //if ((FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS) && (bm->current_box == 1)){
     if (!prey && (!prey_chrt) && (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED) && bm->newmonth) {
@@ -1982,7 +1982,7 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
      FunctGroupArray[prey].preyEatenGlobal[prey_chrt][level_id][habitat],
      GRAZEinfo[prey][prey_chrt][habitat], step1, scalar);
     }
-     /**/
+     **/
 
     
 	return;
