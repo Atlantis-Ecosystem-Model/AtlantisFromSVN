@@ -94,8 +94,8 @@ void Grow_Complex_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE 
     
     // Leaf mass, basal area and woody biomass
     double base_area = ( 3.1415926 * (tree_diam * 0.5) * (tree_diam * 0.5)) * sp_biom;
-    //double leaf_mass = ( FunctGroupArray[guild].speciesParams[size_coefft * pow(tree_diam, FunctGroupArray[guild].speciesParams[size_exp) ) * sp_biom;
-    //double tree_mass = base_area * height * FunctGroupArray[guild].speciesParams[mass_per_area_wood * FunctGroupArray[guild].speciesParams[rel_density;
+    //double leaf_mass = ( FunctGroupArray[guild].speciesParams[size_coefft * pow(tree_diam, FunctGroupArray[guild].speciesParams[size_exp]) ) * sp_biom;
+    //double tree_mass = base_area * height * FunctGroupArray[guild].speciesParams[mass_per_area_wood] * FunctGroupArray[guild].speciesParams[rel_density];
 
     // Calculate cover
     mangrove_cover = base_area / (bm->boxes[bm->current_box].area * FunctGroupArray[guild].speciesParams[rel_density_id]);

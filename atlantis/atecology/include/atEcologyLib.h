@@ -34,7 +34,6 @@ void Ecology_Add_FStat_Tracer(MSEBoxModel *bm, int index, char *name, char *long
 		int bio);
 
 /* IO Functions */
-
 void Ecology_Output_Mort_Estimates(MSEBoxModel *bm, FILE *llogfp);
 void Ecology_Output_Mort_Per_Pred_Estimates(MSEBoxModel *bm, FILE *llogfp);
 
@@ -58,19 +57,19 @@ double Ecology_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, doub
 
 void Ecology_Set_Index_Name_ID(MSEBoxModel *bm);
 
-void    Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp);
+void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp);
 
 /* Warning and testing prototypes */
 void	Ecology_Boundary_Check(MSEBoxModel *bm, FILE *llogfp);
 
 /* Reading in forcing files */
-void	Ecology_Read_Recruit_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
-void	Ecology_Read_Enviro_Forcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
-void 	Ecology_Read_LinearMortality_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...)) ;
-void 	Ecology_Read_Size_Change_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...)) ;
-void 	Ecology_Read_Growth_Rate_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...));
-void 	Ecology_Read_FSPB_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...));
-void    Ecology_Read_pCO2_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...));
+void Ecology_Read_Recruit_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
+void Ecology_Read_Enviro_Forcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
+void Ecology_Read_LinearMortality_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...)) ;
+void Ecology_Read_Size_Change_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...)) ;
+void Ecology_Read_Growth_Rate_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...));
+void Ecology_Read_FSPB_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...));
+void Ecology_Read_pCO2_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...));
 
 /* PhysioChem tracers */
 void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp);
@@ -83,15 +82,17 @@ void Ecology_Update_Scaled_Values(MSEBoxModel *bm);
 /* Time related prototypes */
 void    Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp);
 
-
 /* Functions related to P:N:C tracking */
 void Ecology_Initialise_Atomic_Info(MSEBoxModel *bm);
 void Ecology_Free_Atomic_Info(MSEBoxModel *bm);
 
 
+/* Other prototypes */
+void Get_LocalBio_and_Size(MSEBoxModel *bm, int species, int cohort, int boxes, *double local_biomass, *double this_li)
+void Ecology_Land_Biology_Process(MSEBoxModel *bm, Box *pBox);
+
 double Ecology_Get_Linear_Mortality(MSEBoxModel *bm, int sp, int cohort, int isAdult);
 
-void Ecology_Land_Biology_Process(MSEBoxModel *bm, Box *pBox);
 
 /**
  * Indices of specific functional groups - these just make things faster - it means we don't need to go searching for

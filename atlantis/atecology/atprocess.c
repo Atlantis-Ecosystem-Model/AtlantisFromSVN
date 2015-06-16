@@ -2026,3 +2026,57 @@ double Acidif_Mort(MSEBoxModel *bm, int species) {
     return ans;
     
 }
+
+/**
+ * \brief Get local biomass and maximum size for that age
+ *
+ */
+
+void Get_LocalBio_and_Size(MSEBoxModel *bm, int species, int cohort, int boxes, *double local_biomass, *double this_li) {
+    double biomass = 0.0;
+    double li = 0.0;
+    
+    // Water column animals
+    if (FunctGroupArray[sp].habitatCoeffs[WC] > 0) {
+        for (k=0; k<bm->boxes[b].nz; k++) {
+            switch (FunctGroupArray[sp].groupAgeType) {
+                case AGE_STRUCTURED:
+                    sn = FunctGroupArray[sp].structNTracers[cohort];
+                    rn = FunctGroupArray[sp].resNTracers[cohort];
+                    den = FunctGroupArray[sp].NumsTracers[cohort];
+                    Wgt = bm->boxes[b].tr[k][sn] + bm->boxes[b].tr[k][rn] * FunctGroupArray[sp].habitatCoeffs[WC];
+                    biomass += Wgt * bm->boxes[ij].tr[k][den];
+                    li = Ecology_Get_Size(bm, sp, Wgt);
+                    if (li > max_li)
+                        max_li = li;
+                    break;
+                case BIOMASS:				/* Intentional follow through */
+                case AGE_STRUCTURED_BIOMASS:
+                    pid = FunctGroupArray[sp].totNTracers[n];
+                    biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[b].dz[k] * bm->boxes[b].area * FunctGroupArray[sp].habitatCoeffs[WC];
+                    max_li = 1.0;
+                    break;
+            }
+        }
+    }
+    
+    // Sediment animals
+    if(FunctGroupArray[sp].habitatCoeffs[SED] > 0){
+        pid = FunctGroupArray[sp].totNTracers[cohort];
+        for (k = bm->boxes[b].sm.nz; k < bm->sednz; k++) {
+            biomass += bm->boxes[b].sm.tr[k][pid] * bm->boxes[b].sm.dz[k] * bm->boxes[b].area * FunctGroupArray[sp].habitatCoeffs[SED];
+        }
+    }
+    
+    // Epibenthos
+    if (FunctGroupArray[species].habitatCoeffs[EPIFAUNA] > 0) {
+        pid = FunctGroupArray[sp].totNTracers[cohort];
+        biomass += bm->boxes[i].epi[pid] * bm->boxes[i].area * FunctGroupArray[species].habitatCoeffs[EPIFAUNA];
+    }
+    
+    // Get values to return
+    *local_biomass = biomass;
+    *this_li = max_li;
+        
+    return;
+}

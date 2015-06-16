@@ -443,7 +443,7 @@ typedef enum {
 
 #define s_2_yr 31536000			 /* seconds in a year */
 #define per_m2_from_per_km2 0.000001
-#define per_km2_from_per_m2 1000000
+#define per_km2_from_per_m2 1000000.0
 
 #define one_dt 0
 #define two_dt 1
@@ -3128,6 +3128,7 @@ typedef struct {
 	double erosion_rate; /**< Erosion rate (m s-1) */
 	double swr; /**< Short-wave radiation input */
 	double stress; /**< Bottom stress input*/
+    double init_stress; /**< Initial bottom stress input - before shipping impacts */
 	double reef; /**< Percent rocky bottom */
 	double soft; /**< Percent soft sediments */
 	double flat; /**< Percent flat sediments */

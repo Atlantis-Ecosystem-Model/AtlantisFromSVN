@@ -717,6 +717,7 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 			if (strcmp(bm->tinfo[i].name, "Stress") == 0) {
 				if (bm->sedtr[b][0][i] > 0) {
 					bm->boxes[b].stress = bm->sedtr[b][0][i];
+                    bm->boxes[b].init_stress = bm->sedtr[b][0][i];
 					bm->supplied_stress = 1;
 				}
 			}

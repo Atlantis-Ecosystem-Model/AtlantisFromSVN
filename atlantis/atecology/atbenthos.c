@@ -98,7 +98,7 @@ void Benthos_Behaviour(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llog
         new_cell_biomass = 0;
         new_cell_height = 0;
             
-		for (n = 0; n < FunctGroupArray[guild].numStages; n++) {
+		for (n = 0; n < s; n++) {
             BenthosPrm[guild].nsgrow[n] = 0;
         }
             

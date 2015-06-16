@@ -778,7 +778,7 @@ double Get_Enviro_Scalar(MSEBoxModel *bm, double **Xchange, int Xchange_max_num,
 		if (now_change > 0)
 			XmultB = Xchange[past_change][mult_id];
 		else
-			XmultB = 1;
+			XmultB = 1.0;
 		Xstart = Xchange[now_change][start_id];
 		Xperiod = Xchange[now_change][period_id] + small_num;
 

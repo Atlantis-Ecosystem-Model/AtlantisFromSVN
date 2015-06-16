@@ -455,8 +455,8 @@ double Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
     /* Find the stock differential for catchability */
     q *= qSTOCK[sp][stock_id][stage];
     
-    if(!sp)
-        fprintf(bm->logFile,"Time: %e %s-%d q_id: %e q_scale: %e q: %e ", bm->dayt, FunctGroupArray[sp].groupCode, chrt, bm->SP_FISHERYprms[sp][nf][q_id], q_scale, q);
+    //if(!sp)
+    //    fprintf(bm->logFile,"Time: %e %s-%d q_id: %e q_scale: %e q: %e ", bm->dayt, FunctGroupArray[sp].groupCode, chrt, bm->SP_FISHERYprms[sp][nf][q_id], q_scale, q);
 
 	/* If have seasonal spawning spatial closures or trading off TAC and spatial closures
 	 and closures in place adjust q to mimic effects

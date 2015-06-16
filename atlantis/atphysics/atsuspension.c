@@ -59,6 +59,11 @@ void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogf
 	    continue;
 
 	if(!bm->supplied_stress){
+        Shipping_stress_ratio = 1.0;
+        if(bm->containsShipping) {
+            Shipping_stress_ratio = bm->boxes[b].stress / bm->boxes[b].init_stress;
+        }
+        
 		/* Read the normalised excess bottom stress value.
 		 * Here we assume that this represents the value
 		 * appropriately integrated over the time step, and including
@@ -82,7 +87,8 @@ void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogf
 
 		nxsbs = tsEvalXY(bm->stress,bm->stress_id,ask_t,bp->inside.x,bp->inside.y);
 		/*Store new stress values*/
-		bm->boxes[b].stress = nxsbs;
+		bm->boxes[b].stress = nxsbs * Shipping_stress_ratio;  // So don't loose any recent shipping movement effects
+        bm->boxes[b].init_stress = nxsbs;
 	}
 	bp->erosion_rate = bm->boxes[b].stress * sm->er[sm->topk];
 	er_limited = bp->erosion_rate;
