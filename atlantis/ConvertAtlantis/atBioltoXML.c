@@ -1829,7 +1829,7 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	else
 		bm->flag_adv_habitat = 0;
 
-	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_rugosity_model", "Flag indicating which rugosity model to use", "", XML_TYPE_BOOLEAN,"0");
+	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_rugosity_model", "Flag indicating which rugosity model to use", "", XML_TYPE_INTEGER,"0");
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "None");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Mechanistic");
@@ -1847,7 +1847,21 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
     
 
 	if(bm->flagmodelpH){
-		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_surface_depth", "Depth of surface layer", "m", XML_TYPE_FLOAT,"200");
+        node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagPHmortcase", "Which pH mortality method to use", "", XML_TYPE_INTEGER,"0");
+        lookupNode = Util_XML_Create_Lookup_Node(node);
+        Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "None");
+        Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Sigmoid");
+        Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "McElhany and Bush style");
+        
+        node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_sensitivity_model", "Form of pH sensitivity model", "", XML_TYPE_INTEGER,"0");
+        lookupNode = Util_XML_Create_Lookup_Node(node);
+        Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "None");
+        Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Monod");
+        Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Non-linear");
+        Util_XML_Create_Lookup_Value_Node(lookupNode, "3", "Linear");
+        Util_XML_Create_Lookup_Value_Node(lookupNode, "4", "Piecewise");
+        
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_surface_depth", "Depth of surface layer", "m", XML_TYPE_FLOAT,"200");
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_mid_depth", "Depth of midwater layer", "m", XML_TYPE_FLOAT,"1600");
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_surface_coefft_T", "Temperature term coefficient for surface waters", "", XML_TYPE_FLOAT,"0");
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_surface_coefft_S", "Salinity term coefficient for surface waters", "", XML_TYPE_FLOAT,"0");

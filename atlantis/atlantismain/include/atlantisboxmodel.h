@@ -3950,6 +3950,9 @@ typedef struct {
 	double pH_deep_coefft_O;
 	double pH_deep_const;
 
+    int flagPHmortcase; /**< What kind of pH related mortality to use */
+    int pH_sensitivity_model; /**< What kind of pH sensitivity model to use */
+
 	/* And Aragonite parameterisation - needed for coral reefs in particular
 	 * Values for coefficients from proxy fitting exercise - from data
 	 * given in Bjerrum plot from Zeebe & Wolf Ocean Chem encyclopedia */
@@ -3993,8 +3996,7 @@ typedef struct {
 	 dates of recruitment and migration */
 	int track_rugosity_arag; /**< Flag indicating wheher need rugosity or aragonite saturation related information */
 	int track_pH; /**< A flag to indicate that need a pH variable even if not reading it in from data file */
-    int flagPHmortcase; /**< What kind of pH related mortality to use */
-
+    
 	int K_num_bed_types; /**< Total number of seabed types in the model */
 	int K_num_cover_types; /**< Total number of benthic habitat (cover) types in the model */
 	int K_num_max_cohort; /**< The maximum number of cohorts in the model */
