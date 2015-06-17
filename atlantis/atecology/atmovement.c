@@ -331,14 +331,9 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 		}
 	}
 
-	//fprintf(bm->logFile, "after verts VERTfoodAnim = %.20e\n", VERTfoodAnim);
-
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-
-
 		int preyID;
 		double preyFlag;
-
 
 #ifdef ORIGINAL_GROUP_ORDER
 		preyID = groupMovementOrder[prey];
