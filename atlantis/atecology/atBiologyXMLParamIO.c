@@ -571,6 +571,11 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flag_rel_cover = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_rel_cover");
 	bm->flag_report_water_detritus = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_report_water_detritus");
 
+    bm->flagmodelpH = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagmodelpH");
+	if(bm->flagmodelpH){
+        bm->pH_sensitivity_model = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "pH_sensitivity_model");
+    }
+                                                             
 	if(bm->use_pHfiles){
 		bm->flagpHchange = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagpHchange");
 
@@ -760,8 +765,7 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 		base = floor(nset);
 		diff = fabs(base - nset);
 		if (diff > 0) {
-			quit("Incomplete set of entries for vertSchange_mult (says there are %e entries instead of %d = %d * %d (Vchange_num * wcnz)\n", nset, Vchange_max_num
-					* bm->wcnz, Vchange_max_num, bm->wcnz);
+			quit("Incomplete set of entries for vertSchange_mult (says there are %e entries instead of %d = %d * %d (Vchange_num * wcnz)\n", nset, Vchange_max_num * bm->wcnz, Vchange_max_num, bm->wcnz);
 		}
 	}else{
 		Schange_max_num = 0;
@@ -790,8 +794,7 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 			base = floor(nset);
 			diff = fabs(base - nset);
 			if (diff > 0) {
-				quit("Incomplete set of entries for vertPHchange_mult (says there are %e entries instead of %d = %d * %d (PHchange_num * wcnz)\n", nset, Vchange_max_num
-						* bm->wcnz, Vchange_max_num, bm->wcnz);
+				quit("Incomplete set of entries for vertPHchange_mult (says there are %e entries instead of %d = %d * %d (PHchange_num * wcnz)\n", nset, Vchange_max_num * bm->wcnz, Vchange_max_num, bm->wcnz);
 			}
 
 		}else{

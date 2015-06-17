@@ -999,7 +999,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 			tier = (int) (FunctGroupArray[sp].speciesParams[tier_id]);
             maxstock =(int) (FunctGroupArray[sp].speciesParams[numstock_id]);
             
-            fprintf(llogfp, "Time: %e doing %s with tier %d\n", bm->dayt, FunctGroupArray[sp].groupCode, tier);
+            //fprintf(llogfp, "Time: %e doing %s with tier %d\n", bm->dayt, FunctGroupArray[sp].groupCode, tier);
             
 			if (tier != tier_orig) {
 				/* Calculate Fcurr and update using the harvest control rule */
@@ -1055,7 +1055,8 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
                 calcF /= counter;
                 Fcurr = calcF;
                
-                fprintf(llogfp, "Time: %e %s has Fcurr %e, Bcurr= %e, BrefA= %e, BrefB= %e, Blim= %e, FrefA= %e\n", bm->dayt, FunctGroupArray[sp].groupCode, Fcurr, Bcurr, BrefA, BrefB, Blim, FrefA);
+                //fprintf(llogfp, "Time: %e %s has Fcurr %e\n", bm->dayt, FunctGroupArray[sp].groupCode, Fcurr);
+                //fprintf(llogfp, "Time: %e %s has Fcurr %e, Bcurr= %e, BrefA= %e, BrefB= %e, Blim= %e, FrefA= %e\n", bm->dayt, FunctGroupArray[sp].groupCode, Fcurr, Bcurr, BrefA, BrefB, Blim, FrefA);
 
 				/* Tier 1 - Best quantitative assessment available */
 				if (Bcurr >= BrefA) {

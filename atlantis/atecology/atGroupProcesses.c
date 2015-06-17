@@ -1305,6 +1305,7 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 				+ FunctGroupArray[guild].uptakeDR * (1.0 - FunctGroupArray[guild].speciesParams[E4_id]) * (1.0 - FPB_DON * (1.0 - FPB_DR))
 				+ FunctGroupArray[guild].mortality[cohort] * (1.0 - FunctGroupArray[guild].speciesParams[FDMort_id] * FPB_DR
 						- FunctGroupArray[guild].speciesParams[FDMort_id] * FPB_DON * (1.0 - FPB_DR));
+    
 
 		FunctGroupArray[guild].nitrif = K_nit * NH * Susp_Sed / (K_conc + small_num);
 
@@ -1423,7 +1424,7 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 				* (1.0 - FunctGroupArray[guild].speciesParams[E4_id]) * (1.0 - FBB_DON * (1.0 - FBB_DR))
 				+ FunctGroupArray[guild].mortality[cohort] * (1.0 - FunctGroupArray[guild].speciesParams[FDMort_id] * FBB_DR
 						- FunctGroupArray[guild].speciesParams[FDMort_id] * FBB_DON * (1.0 - FBB_DR));
-
+        
 		if(bm->track_atomic_ratio == TRUE){
 
 			/* Gain due to growth */

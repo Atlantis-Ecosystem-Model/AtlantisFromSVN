@@ -1006,7 +1006,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
 					speciesStr = strPtr;
-					break;
+  					break;
 
 				case flagactive_id:
 					strcpy(strPtr, varStr);
@@ -1085,8 +1085,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 					if(FunctGroupArray[guild].groupType == SED_BACT)
 						continue;
 				}
-
-				if (guild != -1) {
+                
+                if (guild != -1) {
 
 					guildCheck[guild] = TRUE;
 					/* Get the next token. */

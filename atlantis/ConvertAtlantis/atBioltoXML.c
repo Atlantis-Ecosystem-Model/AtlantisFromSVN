@@ -1737,8 +1737,19 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "From Data");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Regression");
-
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagq10", "Switch to turn on Q10 corrections in the model", "", XML_TYPE_BOOLEAN,"1");
+	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "flagmodelpH", &bm->flagmodelpH);
+    
+ 	if(bm->flagmodelpH) {
+        node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_sensitivity_model", "Form of pH sensitivity model", "", XML_TYPE_INTEGER,"0");
+        lookupNode = Util_XML_Create_Lookup_Node(node);
+        Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "None");
+        Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Monod");
+        Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Non-linear");
+        Util_XML_Create_Lookup_Value_Node(lookupNode, "3", "Linear");
+        Util_XML_Create_Lookup_Value_Node(lookupNode, "4", "Piecewise");
+    }
+    
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagq10", "Switch to turn on Q10 corrections in the model", "", XML_TYPE_BOOLEAN,"1");
 	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "O2case", "Oxygen limitation equation used", "", XML_TYPE_LOOKUP, "3");
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Ambient");

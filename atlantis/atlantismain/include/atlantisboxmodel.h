@@ -3550,6 +3550,7 @@ typedef struct {
 	int flagq10; /**< Flag indicating whether q10 considerations on */
 	int flaghemisphere; /**< Flag indicating hemisphere model is in (so get
 	 seasonal temperature sequence correct */
+	int flagmodelpH; /**< Flag indicating whether using pH data or algorithm related to salinity */
 	int flagnut; /**< Flag indicating what form of nutrient limitation to use */
 	int flagmicro; /**< Flag indicating whether to use micro-nutrient limitation or not */
 	int flagtempchange; /**< Flag indicating whether baseline temperature is changing */
@@ -3592,6 +3593,8 @@ typedef struct {
 	int flag_fine_ontogenetic_diets; /**< Flag whether want finely detailed onotgenetic diets or not */
 	int flag_report_water_detritus; /* Flag whether to include detritus in the water column in reporting numbers. Traditionallty we have only counted DR and DL in the sediment */
 
+    int flagPHmortcase; /**< What kind of pH related mortality to use */
+    int pH_sensitivity_model; /**< What kind of pH sensitivity model to use */
 
 	int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
 

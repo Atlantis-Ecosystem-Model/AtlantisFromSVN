@@ -336,5 +336,8 @@ double Ecology_Get_Recruitment_Scalar(MSEBoxModel *bm, int sp){
 
 		}
 	}
+    
+    
+    
 	return scalar;
 }

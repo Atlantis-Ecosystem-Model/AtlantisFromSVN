@@ -1649,6 +1649,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 //					ReminNet += (FunctGroupArray[guild].releaseNH[cohort] * Fben_den);
 //				}else if (FunctGroupArray[guild].groupType == SED_BACT){
 //					ReminNet += FunctGroupArray[guild].releaseNH[cohort];
+                    
 				}
 			}
 		}
