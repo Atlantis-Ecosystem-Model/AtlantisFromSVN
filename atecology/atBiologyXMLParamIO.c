@@ -3141,28 +3141,30 @@ static void Read_Q10_Information_Values(MSEBoxModel *bm, char *fileName, xmlNode
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagSaltSensitive_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, salt_correction_id);
 
-	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "pH_Effects");
-	if (attributeGroup == NULL)
-		quit("pH_Effects attribute group not found in input file %s.\n", fileName);
+    if(bm->flagmodelpH){
+        attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "pH_Effects");
+        if (attributeGroup == NULL)
+            quit("pH_Effects attribute group not found in input file %s.\n", fileName);
 
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagpHsensitive_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagnutvaleffect_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagpredavaileffect_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagcontract_tol_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagpHsensitive_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagnutvaleffect_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagpredavaileffect_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagcontract_tol_id);
 	
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, KN_pH_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pH_constA_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pH_constB_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, optimal_pH_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pH_correction_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, contract_tol_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, min_pH_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, max_pH_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, KN_pH_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pH_constA_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pH_constB_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, optimal_pH_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pH_correction_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, contract_tol_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, min_pH_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, max_pH_id);
 
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortstart_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortA_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortB_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortmid_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortstart_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortA_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortB_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortmid_id);
+    }
     
 }
 
