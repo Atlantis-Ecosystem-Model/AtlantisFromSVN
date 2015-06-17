@@ -879,8 +879,6 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
 			}
 		}
 
-		if(!fluxArray[ij])
-			continue;
 
 		/* Do once per day first */
 		old_local_pool = tracerArray[ij];
