@@ -526,6 +526,10 @@ typedef enum {
 #define ts_arag 1
 #define model_arag 2
 
+#define ph_disabled 0
+#define ph_data 1
+#define ph_regression 2
+
 /* min and max ids for gape check */
 #define min_SN_id 0
 #define max_SN_id 1
