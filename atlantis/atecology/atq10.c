@@ -348,7 +348,9 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 	double growth_scalar, contamScalar = 1.0;
 
 	/* Get pHCorr value - to apply to the nitrification - from Huesemann et al 2002 */
-	double pHCorr = -1.5 + 0.3 * current_PH;
+	double pHCorr = 1.0;
+    if(bm->flagmodelpH)
+        pHCorr = -1.5 + 0.3 * current_PH;
 
 	/* Update parameters */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
