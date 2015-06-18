@@ -10,7 +10,7 @@ int Group_Transfer_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
 int Degrade_Contaminants(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitat,  double dtsz);
 //int Calculate_Contaminants_Flux(MSEBoxModel *bm,  double *tracerArray, double *fluxArray, HABITAT_TYPES habitat);
 int Calculate_Contaminants_Flux(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType);
-int Calculate_Species_Contaminant_Mortality(MSEBoxModel *bm, int box, int clayer, double dtsz, HABITAT_TYPES habitatType);
+int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, double dtsz, HABITAT_TYPES habitatType);
 
 void Contaminant_Record_Death(MSEBoxModel *bm, int sp, int cohort, double amount);
 void Contaminant_Write_Contact_Record(MSEBoxModel *bm);

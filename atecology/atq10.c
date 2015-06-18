@@ -345,7 +345,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 	int pHsensitive_sp = 0;
 	int stage = 0;
 	double pHscalar = 1.0;
-	double growth_scalar, contamScalar = 1.0;
+	double growth_scalar, contamScalar = 1.0, contamGrowthScalar = 1.0;
 
 	/* Get pHCorr value - to apply to the nitrification - from Huesemann et al 2002 */
 	double pHCorr = 1.0;
@@ -366,6 +366,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 
 			if(bm->track_contaminants){
 				contamScalar = FunctGroupArray[sp].Ccorr;
+                contamGrowthScalar = FunctGroupArray[sp].C_growth_corr;
 			}
 			/* Primary producers */
 			if (FunctGroupArray[sp].isPrimaryProducer == TRUE){
@@ -379,7 +380,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
 
 					FunctGroupArray[sp].SP_C[cohort] = FunctGroupArray[sp].C_T15[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamScalar;
-					FunctGroupArray[sp].mum[cohort] = FunctGroupArray[sp].mum_T15[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamScalar;
+					FunctGroupArray[sp].mum[cohort] = FunctGroupArray[sp].mum_T15[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamGrowthScalar;
 
 					growth_scalar = Ecology_Get_Growth_Scalar(bm, sp, cohort);
 
@@ -426,7 +427,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 
 					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
 						FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar  * contamScalar);
-						FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar  * contamScalar);
+						FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar  * contamGrowthScalar);
 					}
 				} else {
 					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
@@ -435,7 +436,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 				}
 			}
 
-			/* Mortality */
+			/* Mortality - no additional contaminant mortality here as added directly in linear mortality call */
 			FunctGroupArray[sp].speciesParams[mS_id] = FunctGroupArray[sp].speciesParams[mS_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
 			switch (FunctGroupArray[sp].groupAgeType) {
 			case AGE_STRUCTURED_BIOMASS:

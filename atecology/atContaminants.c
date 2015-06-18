@@ -54,6 +54,9 @@ void Free_Contaiminants(MSEBoxModel *bm) {
 		free(bm->contaminantStructure[cIndex]->gained);
 		free2d(bm->contaminantStructure[cIndex]->sp_point);
 
+        free(bm->contaminantStructure[cIndex]->sp_GrowthThresh);
+        free(bm->contaminantStructure[cIndex]->sp_GrowthEffect);
+        
 		free(bm->contaminantStructure[cIndex]->sp_instantDoseMortality);
 		free(bm->contaminantStructure[cIndex]->sp_maxDoseToDate);
 		free(bm->contaminantStructure[cIndex]->sp_maxConcentration);
@@ -95,7 +98,10 @@ void Allocate_Contaiminants(MSEBoxModel *bm) {
 		bm->contaminantStructure[cIndex]->gainedGlobal = Util_Alloc_Init_2D_Double(bm->num_active_habitats, bm->num_active_habitats, 0.0);
 		bm->contaminantStructure[cIndex]->sp_point = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 
-		bm->contaminantStructure[cIndex]->sp_instantDoseMortality = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
+		bm->contaminantStructure[cIndex]->sp_GrowthThresh = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+        bm->contaminantStructure[cIndex]->sp_GrowthEffect = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+        
+        bm->contaminantStructure[cIndex]->sp_instantDoseMortality = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 		bm->contaminantStructure[cIndex]->sp_maxDoseToDate = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
 		bm->contaminantStructure[cIndex]->sp_maxConcentration = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
 
@@ -805,7 +811,7 @@ double CurrentPop(MSEBoxModel *bm, int species, int cohort) {
  *
  */
 
-int Calculate_Species_Contaminant_Mortality(MSEBoxModel *bm, int box, int clayer, double dtsz, HABITAT_TYPES habitatType) {
+int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, double dtsz, HABITAT_TYPES habitatType) {
 
 	int cIndex, species, cohort;
 	double *tracerArray = NULL;
@@ -883,6 +889,11 @@ int Calculate_Species_Contaminant_Mortality(MSEBoxModel *bm, int box, int clayer
 					delta = delta - (1.0 - sp_mort);
 					//#warning# This means that plonking a thing in the ld50 concentration will give you the correct number of dead in ldT, and exponentially decaying  death rates
 					sp_mort += delta;
+                    
+                    // Now do growth effects
+                    if (cGroupLevel > bm->contaminantStructure[cIndex]->sp_GrowthThresh[species]) {
+                        FunctGroupArray[species].C_growth_corr = bm->contaminantStructure[cIndex]->sp_GrowthEffect[species];
+                    }
 				}
 				FunctGroupArray[species].contaminantSpMort[cohort] = sp_mort;
 			}
@@ -903,22 +914,17 @@ int Calculate_Species_Contaminant_Mortality(MSEBoxModel *bm, int box, int clayer
 
 
 void Calculate_Contaminant_Q10_Corrections(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitat) {
-	int sp, cohort;
-	double sum;
-
+	int sp;
+    //int cohort;
+	//double sum;
 
 	/* Update parameters */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		/* check group is active and present in this habitat.*/
 		if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].habitatCoeffs[habitat] > 0 ){
 
-			sum = 0.0;
-
-			/* don't think this is going to work - need to work out a better way to do this */
-			for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
-				sum = sum + FunctGroupArray[sp].contaminantSpMort[cohort];
-			}
-			FunctGroupArray[sp].Ccorr = sum/FunctGroupArray[sp].numCohorts;
+			// TODO: Finish this as mortality and growth already added directly so what else to do?
+            FunctGroupArray[sp].Ccorr = 1.0;
 
 		}
 	}

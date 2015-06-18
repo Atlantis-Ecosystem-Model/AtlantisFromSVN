@@ -3475,6 +3475,9 @@ typedef struct {
 	double *sp_LD50;
 	double *sp_LD100;
 
+    double *sp_GrowthThresh;  /* Threshold tissue level where get growth effects */
+    double *sp_GrowthEffect;  /* Effect size */
+    
 	double *sp_maxDoseToDate;	/* Max dose to date of each contaminant */
 	double *sp_maxConcentration;	/* Max concentration each contaminant */
 	int *sp_instantDoseMortality;
