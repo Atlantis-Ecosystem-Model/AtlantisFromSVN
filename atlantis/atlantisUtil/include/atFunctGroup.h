@@ -125,7 +125,9 @@ typedef struct {
     double Tcorr;	/** Temperature correction value for this functional group */
     double Scorr;	/** Salinity correction value for this functional group */
     double pHcorr;	/** pH correction value for this functional group */
-    double Ccorr; 	/** Contaminantion correction value for this functional group */
+    double Ccorr; 	/** General contaminantion correction value for this functional group */
+    double C_growth_corr; 	/** Growth contaminantion correction value for this functional group */
+    
 	int *habitatCoeffs; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
 
     int* allgone;  /* Flag to indicate whether no remaining numbers for this cohort for the group - for use in aging steps */

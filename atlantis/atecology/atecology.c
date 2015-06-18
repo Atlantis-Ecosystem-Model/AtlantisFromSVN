@@ -439,7 +439,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	Reset_Arrays(bm, WC, it_count, boxLayerInfo, llogfp);
 
 	if(bm->track_contaminants){
-		Calculate_Species_Contaminant_Mortality(bm, bm->current_box, bm->current_layer, dtsz, WC);
+		Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, WC);
 		Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, WC);
 		Apply_Q10_Corrections(bm);
 	}
@@ -1403,7 +1403,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 				bm->dayt);
 
 	if(bm->track_contaminants){
-		Calculate_Species_Contaminant_Mortality(bm, bm->current_box, bm->current_layer, dtsz, SED);
+		Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, SED);
 		Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, SED);
 		Apply_Q10_Corrections(bm);
 	}
@@ -2077,7 +2077,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 
 	if(bm->track_contaminants){
-		Calculate_Species_Contaminant_Mortality(bm, bm->current_box, bm->current_layer, dtsz, EPIFAUNA);
+		Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, EPIFAUNA);
 		Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, EPIFAUNA);
 		Apply_Q10_Corrections(bm);
 	}
