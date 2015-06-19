@@ -2872,9 +2872,9 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int ij, k, den, n, curr_ind, last_ind, b, chkbox, nb, chrtstage, habsp, go_there, found_food, prey, pn, preystage, bk;
 	double InvadeScalar = 0.0, InvadeHowFar = 0.0, step1 = 0.0, tot_scalar = 0.0, this_depth = 0.0,
-        sp_like = 0.0;
+        sp_like = 0.0, dist_scalar = 1.0;
     double sp_likeREEF, sp_likeFLAT, sp_likeSOFT, sp_likeCANYON, preyamt, this_scalar, dist;
-
+    
 	if ((bm->dayt < bm->InvaderStartDay) || (bm->dayt > bm->InvaderEndDay))
 		return;
 
@@ -2899,7 +2899,6 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
 			 and spill it to adjacent cells through time, if not explicitly
 			 migrating already (done via InvadingArray, which is set up on read-in).
 			 */
-
 			step1 = (bm->dayt - bm->InvaderStartDay) / bm->Invadedt;
 			InvadeHowFar = (bm->dayt - bm->InvaderStartDay) / (bm->InvaderSatDay - bm->InvaderStartDay);
 			curr_ind = (int) (ceil(step1));
@@ -2922,25 +2921,34 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
 		}
 		break;
     case conditional_invader:  /* Based on depth, temperature and salinity preferences, habitat and prey */
-        Util_Init_2D_Double(bm->invader_spread_scalars, bm->wcnz, bm->max_nconn + 1, 0.0);
-        // First get new entrants
+        Util_Init_2D_Double(bm->invader_spread_scalars, bm->nbox, bm->wcnz, 0.0);
         for (b = 0; b < bm->nbox; b++) {
-            for (k = 0; k < bm->boxes[b].nz; k++) {
-                if (FunctGroupArray[bm->InvaderIndex].isVertebrate == TRUE) {
-                    /* Invading species is a vertebrate so scale numbers in appropriate cohorts. */
-                    for (n = bm->minInvaderAge; n < bm->maxInvaderAge; n++) {
-                        den = FunctGroupArray[bm->InvaderIndex].NumsTracers[n];
-                        bm->boxes[bm->InvaderEntryBox].tr[k][den] *= (1.0 + bm->InvaderScalar);
+        /* First get new entrants */
+            if (b == bm->InvaderEntryBox) {
+                for (k = 0; k < bm->boxes[b].nz; k++) {
+                    if (FunctGroupArray[bm->InvaderIndex].isVertebrate == TRUE) {
+                        /* Invading species is a vertebrate so scale numbers in appropriate cohorts. */
+                        for (n = bm->minInvaderAge; n < bm->maxInvaderAge; n++) {
+                            den = FunctGroupArray[bm->InvaderIndex].NumsTracers[n];
+                            bm->boxes[bm->InvaderEntryBox].tr[k][den] *= (1.0 + bm->InvaderScalar);
+                        }
+                    } else {
+                        /* Invading species is an invertebrate so scale biomass in first cell
+                         and spill it to adjacent cells through time */
+                        bm->boxes[b].tr[k][bm->InvaderPID] *= (1.0 + InvadeScalar);
                     }
-                } else {
-                    /* Invading species is an invertebrate so scale biomass in first cell
-                     and spill it to adjacent cells through time */
-                    bm->boxes[b].tr[k][bm->InvaderPID] *= (1.0 + InvadeScalar);
                 }
             }
             
-        // Now spread to nearby boxes with correct conditions
+        /* Now spread to nearby boxes with correct conditions */
             tot_scalar = 0.0;
+            
+            // Need to have one entry for the local box so they don't all bleed away
+            this_scalar = bm->InvaderScalar;  // As a place holder for now - is just a relative weighting versus what flows to other boxes, which will be downscaled by distance to be moved
+            bm->invader_spread_scalars[b][k] = this_scalar;
+            tot_scalar += this_scalar;
+            
+            // Now do neighbouring boxes
             for (chkbox = 0; chkbox < bm->boxes[b].nconn; chkbox++) {
                 nb = bm->boxes[b].ibox[chkbox];
                 this_depth = bm->boxes[nb].botz;
@@ -2951,13 +2959,15 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
                         // Depth ok so check habitat
                         sp_like = 0;
                         if (FunctGroupArray[bm->InvaderIndex].isHabDepend > 0){
-                            sp_likeREEF = bm->HABITATlike[bm->InvaderIndex][chrtstage][bm->REEFcover_id];
-                            sp_likeFLAT = bm->HABITATlike[bm->InvaderIndex][chrtstage][bm->FLATcover_id];
-                            sp_likeSOFT = bm->HABITATlike[bm->InvaderIndex][chrtstage][bm->SOFTcover_id];
+                            // Check geological habitats
+                            sp_likeREEF = bm->HABITATlike[bm->InvaderIndex][chrtstage][bm->REEFcover_id] * bm->boxes[nb].reef;
+                            sp_likeFLAT = bm->HABITATlike[bm->InvaderIndex][chrtstage][bm->FLATcover_id] * bm->boxes[nb].flat;
+                            sp_likeSOFT = bm->HABITATlike[bm->InvaderIndex][chrtstage][bm->SOFTcover_id] * bm->boxes[nb].soft;
                             sp_likeCANYON = bm->HABITATlike[bm->InvaderIndex][chrtstage][bm->CANYONcover_id];
                             if ((sp_likeREEF > 0.0) || (sp_likeFLAT > 0.0) || (sp_likeSOFT > 0.0) || (sp_likeCANYON > 0.0))
                                 sp_like = 1;
                             
+                            // If that not enough check biogenic habitats
                             if(!sp_like) {
                                 for(habsp = 0; habsp < bm->K_num_tot_sp; habsp++){
                                     if (FunctGroupArray[habsp].isCover == TRUE) {
@@ -3017,8 +3027,11 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
                                 }
                          
                                 if (found_food ) {  // All a go so lets find out how much moves
-                                    this_scalar = bm->InvaderScalar * bm->InvaderSpeed / dist;   // dt already taken into account in calculation of bm->InvaderScalar
-                                    bm->invader_spread_scalars[chkbox][k] = this_scalar;
+                                    dist_scalar = bm->InvaderSpeed / dist;
+                                    if(dist_scalar > 1.0)
+                                        dist_scalar = 1.0;  // So can't all evacuate the box in one go as establishing in current box and spreading not just teleporting around the map
+                                    this_scalar = bm->InvaderScalar * dist_scalar;   // dt already taken into account in calculation of bm->InvaderScalar
+                                    bm->invader_spread_scalars[nb][k] = this_scalar;
                                     tot_scalar += this_scalar;
                                 }
                             }
@@ -3026,13 +3039,11 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
                     }
                 }
             }
-            bm->invader_spread_scalars[chkbox][k] = bm->InvaderScalar;  // Actually current source box
-            tot_scalar += bm->InvaderScalar;
             
             // Normalise the scalars
             if (tot_scalar > 0.0) {
-                for (chkbox = 0; chkbox < bm->boxes[b].nconn; chkbox++) {
-                    bm->invader_spread_scalars[chkbox][k] /= tot_scalar;
+                for (nb = 0; nb < bm->nbox; nb++) {
+                    bm->invader_spread_scalars[nb][k] /= tot_scalar;
                 }
                 
             // Now do the invader dispersal
@@ -3042,23 +3053,20 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
                         bk = k;
                         if(bk >= bm->boxes[b].nz)
                             bk = bm->boxes[b].nz - 1;
-                        this_scalar = bm->invader_spread_scalars[chkbox][k];
+                        this_scalar = bm->invader_spread_scalars[nb][k];
+                        // Proportion of numbers or biomass in local box b dispersing to destinaiton box nb
                         if (FunctGroupArray[bm->InvaderIndex].isVertebrate == TRUE) {
-                            /* Invading species is a vertebrate so scale numbers in appropriate cohorts. */
                             for (n = bm->minInvaderAge; n < bm->maxInvaderAge; n++) {
                                 den = FunctGroupArray[bm->InvaderIndex].NumsTracers[n];
-                                bm->boxes[nb].tr[k][den] += this_scalar * bm->boxes[b].tr[bk][den];
-                            }
+                                bm->boxes[nb].tr[k][den] += this_scalar * bm->boxes[b].tr[bk][den];                              }
                         } else {
-                            /* Invading species is an invertebrate so scale biomass in first cell
-                                and spill it to adjacent cells through time */
                             bm->boxes[b].tr[k][bm->InvaderPID] += this_scalar * bm->boxes[b].tr[bk][bm->InvaderPID];
                         }
                     }
                 }
                 // Reset local numbers or biomass to reflect those that dispersed
                 for (k = 0; k < bm->boxes[b].nz; k++) {
-                    this_scalar = bm->invader_spread_scalars[b][k];
+                    this_scalar = bm->invader_spread_scalars[nb][k];
                     if (FunctGroupArray[bm->InvaderIndex].isVertebrate == TRUE) {
                         /* Invading species is a vertebrate so scale numbers in appropriate cohorts. */
                         for (n = bm->minInvaderAge; n < bm->maxInvaderAge; n++) {

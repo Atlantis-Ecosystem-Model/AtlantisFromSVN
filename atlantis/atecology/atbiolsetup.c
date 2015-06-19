@@ -2569,8 +2569,8 @@ static void Setup_Invade(MSEBoxModel *bm) {
 	if ((bm->invading_sp_model == no_invader) || (!bm->InvaderSpeed))
 		return;
     
-    bm->invader_spread_scalars = Util_Alloc_Init_2D_Double(bm->max_nconn + 1, bm->wcnz, 0.0);
-
+    bm->invader_spread_scalars = Util_Alloc_Init_2D_Double(bm->wcnz, bm->nbox, 0.0);  // Just make in nbox so don't have to try to map chbox to box_id etc (just easier even if slightly higher memory footprint)
+    
 	/* Rescale InvaderScalar to a per bm->dt rate */
 	nsteps = 365.0 * 86400.0 / bm->dt;
 	bm->InvaderScalar = (bm->InvaderScalar - 1.0) / nsteps;
@@ -2669,6 +2669,10 @@ static void Setup_Invade(MSEBoxModel *bm) {
 			bm->InvadeArray[bm->InvaderEntryBox][k] = bm->InvaderScalar;
 		}
 	}
+    
+    printf("With send setup value of invader_spread_scalars[10][0]: %e\n", bm->invader_spread_scalars[10][0]);
+
+    
 	return;
 }
 
