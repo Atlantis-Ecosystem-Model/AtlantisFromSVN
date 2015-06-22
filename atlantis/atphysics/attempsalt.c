@@ -519,7 +519,7 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	/* Check variable types and dimensions */
 	ncvarinq(propInput->fid, propInput->prop_vid, NULL, &daty, &ndims, dims, &natts);
 	if (nctypelen(daty) != sizeof(doubleINPUT))
-		quit("open_phyprop: Type of temperature variable doesn't match model\n");
+		quit("open_phyprop: Type of %s variable doesn't match model\n",  propInput->variableName);
 	if (ndims != 3 || dims[0] != propInput->t_did || dims[1] != propInput->b_did || dims[2] != propInput->z_did)
 		quit("open_phyprop: %s variable has incorrect dimensions\n", propInput->variableName);
 
@@ -582,7 +582,7 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		if(strcmp(propInput->tracer_units, bm->tinfo[propInput->tracerID].units) != 0){
 			quit("open_phyprop: Incompatible units in tracer forcing file %s for tracer %s. Units for tracer are '%s' and units in forcing file are '%s'.",
 					propInput->fname[propInput->curFile], propInput->variableName,
-					bm->tinfo[propInput->tracerID].units, propInput->variableName);
+					bm->tinfo[propInput->tracerID].units, propInput->tracer_units);
 		}
 	}
 
