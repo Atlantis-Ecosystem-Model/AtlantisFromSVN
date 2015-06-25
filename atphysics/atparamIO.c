@@ -175,6 +175,9 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	bm->track_pH = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "track_pH");
     bm->mirror_invalid = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "mirror_invalid");
     
+	bm->flag_replicated_old = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_replicated_old");
+
+
 	if (!bm->fishmove)
 		warn("Vertebrate movement has been turned off (fishmove set to 0)\n");
 
@@ -190,6 +193,9 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 
 	bm->flag_age_output = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_age_output");
 	bm->fishout = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "fishout");
+
+
+
 
 	if(bm->fishout && !bm->flag_fisheries_on){
 		warn("Can't have fishout turned on without the fishery model on. Have turned off fishout\n");

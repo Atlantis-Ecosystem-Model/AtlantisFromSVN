@@ -1089,12 +1089,13 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			temp_sensitive_sp = (int)(FunctGroupArray[sp].speciesParams[flagtempsensitive_id]);
 			salt_sensitive_sp = (int)(FunctGroupArray[sp].speciesParams[flagSaltSensitive_id]);
 
-#ifndef REPLICATE_OLD_RESULTS
-			if(salt_sensitive_sp || temp_sensitive_sp)
-				sp_enviro_depend = 1;
-			else
-				sp_enviro_depend = 0;
-#endif
+			/* Replicate old bec_dev results on existing models. We will remove this asap! */
+			if(bm->flag_replicated_old == FALSE){
+				if(salt_sensitive_sp || temp_sensitive_sp)
+					sp_enviro_depend = 1;
+				else
+					sp_enviro_depend = 0;
+			}
 
 			localised_recruit = (int) (FunctGroupArray[sp].speciesParams[flaglocalrecruit_id]);
 			bearlive = (int) (FunctGroupArray[sp].speciesParams[flagbearlive_id]);
@@ -1690,12 +1691,13 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						}
 					}
 				}
-#ifndef REPLICATE_OLD_RESULTS
-				/* Normalise new stock prop */
-				for (k = 0; k < FunctGroupArray[sp].numStocks; k++) {
-					init_stock_struct_prop[sp][n][k] /= (totboxden[n] + small_num);
+				/* Replicate old bec_dev results on existing models. We will remove this asap! */
+				if(bm->flag_replicated_old == FALSE){
+					/* Normalise new stock prop */
+					for (k = 0; k < FunctGroupArray[sp].numStocks; k++) {
+						init_stock_struct_prop[sp][n][k] /= (totboxden[n] + small_num);
+					}
 				}
-#endif
 
 				/* Normalise final distributions */
 				totboxden[n] = 0;
