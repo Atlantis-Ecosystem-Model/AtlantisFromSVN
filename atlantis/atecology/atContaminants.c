@@ -635,6 +635,15 @@ int Calculate_Species_Contaminant_Decay(MSEBoxModel *bm, int species) {
 
 //#define Tmortality(conc, ld, mc, ldt, dt) min(1.0, max(((log(ld/mc)/ldt)*(dt)/(2.0*log(conc/mc))), 0.0))
 
+/**
+ * Conc = Concentration in environment or group.
+ * ld = LD50
+ * mc = Max concentration - LD100
+ * ldt = time to LD50
+ * dt = current dt
+ *
+ */
+
 double Tmortality(MSEBoxModel *bm, double conc, double ld, double mc, double ldt, double dt){
 	double x;
 
@@ -896,6 +905,7 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
                     }
 				}
 				FunctGroupArray[species].contaminantSpMort[cohort] = sp_mort;
+				//FunctGroupArray[species].contaminantSpMort[cohort] = 0;
 			}
 		}
 	}
@@ -915,8 +925,8 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
 
 void Calculate_Contaminant_Q10_Corrections(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitat) {
 	int sp;
-    //int cohort;
-	//double sum;
+    int cohort;
+	double sum;
 
 	/* Update parameters */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -926,10 +936,26 @@ void Calculate_Contaminant_Q10_Corrections(MSEBoxModel *bm, BoxLayerValues *boxL
 			// TODO: Finish this as mortality and growth already added directly so what else to do?
             FunctGroupArray[sp].Ccorr = 1.0;
 
+			/* don't think this is going to work - need to work out a better way to do this */
+			for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+				sum = sum + FunctGroupArray[sp].contaminantSpMort[cohort];
+			}
+			FunctGroupArray[sp].Ccorr = sum/FunctGroupArray[sp].numCohorts;
+			FunctGroupArray[sp].Ccorr = 1.0;
 		}
 	}
 }
 
+/**
+ * Placeholder for calculating the scalar to apply to settlers to take into account effect of contaminants
+ * on the number of settlers.
+ *
+ * This might be a function that returns the scalar for a given group or we could calculate it for all groups.
+ *
+ */
+void Calculate_Contaminant_Repro_Scalar(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitat) {
+
+}
 /**************************************************************************************************************************************************************
  *
  *
@@ -995,7 +1021,6 @@ void Contaminant_Update_ContactMort_Record(MSEBoxModel *bm, int sp, int cohort){
 		totstock += (bm->calcTrackedMort[sp][cohort][k][start_id]);
 	}
 
-	fprintf(bm->logFile, "%s - totstock = %e\n", FunctGroupArray[sp].groupCode, totstock);
 	FunctGroupArray[sp].calcCLinearMort[cohort][finalC_id] += (FunctGroupArray[sp].calcCLinearMort[cohort][ongoingC_id]/totstock);
 	FunctGroupArray[sp].calcCLinearMort[cohort][ongoingC_id] = 0.0;
 

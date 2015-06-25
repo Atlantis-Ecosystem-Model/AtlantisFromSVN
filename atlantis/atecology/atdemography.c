@@ -1374,12 +1374,19 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 		}
 
 		/* Other temperature effects */
-		if (H2Otemp < min_spawntemp_sp)
+		if (H2Otemp < min_spawntemp_sp){
 			enviro_scalar *= 0.0;
-		else if (H2Otemp > max_spawntemp_sp)
+			 fprintf(llogfp,"Time: %e, box%d-%d, species %s, temprec set to 0.0 H2Otemp = %e, min_spawntemp_sp = %e\n",
+				bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, H2Otemp, min_spawntemp_sp);
+		}
+		else if (H2Otemp > max_spawntemp_sp){
 			enviro_scalar *= 0.0;
+			fprintf(llogfp,"Time: %e, box%d-%d, species %s, temprec set to 0.0 H2Otemp = %e, min_spawntemp_sp = %e\n",
+						bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, H2Otemp, min_spawntemp_sp);
+		}
 	}
 
+#ifndef REPLICATE_OLD_RESULTS
 	if (salt_sensitive_sp){
 		/* Salinity effects */
 		enviro_scalar *= FunctGroupArray[species].Scorr;
@@ -1389,6 +1396,7 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 		else if ( current_SALT > max_spawnsalt_sp)
 			enviro_scalar *= 0.0;
 	}
+#endif
 
 	/* If we have contaminant then take them into account as well. */
 	if(bm->track_contaminants){

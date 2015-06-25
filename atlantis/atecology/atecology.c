@@ -438,6 +438,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	/* Initialise the arrays */
 	Reset_Arrays(bm, WC, it_count, boxLayerInfo, llogfp);
 
+	/* If we are tracking contaminants then work out q10 type corrections now and apply */
 	if(bm->track_contaminants){
 		Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, WC);
 		Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, WC);
@@ -1402,6 +1403,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 		fprintf(llogfp, "\nSediment processes running now (it_count = %d), box = %d, layer = %d, t = %e\n", it_count, bm->current_box, bm->current_layer,
 				bm->dayt);
 
+	/* If we are tracking contaminants then work out q10 type corrections now and apply */
 	if(bm->track_contaminants){
 		Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, SED);
 		Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, SED);
@@ -2076,6 +2078,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	Reset_Arrays(bm, EPIFAUNA, it_count, boxLayerInfo, llogfp);
 
 
+	/* If we are tracking contaminants then work out q10 type corrections now and apply */
 	if(bm->track_contaminants){
 		Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, EPIFAUNA);
 		Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, EPIFAUNA);
@@ -3593,6 +3596,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 						if (habitatType == WC) {
 							boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]] = -(FunctGroupArray[guild].dead[cohort]
 									+ (double)FunctGroupArray[guild].preyEaten[cohort][WC]);
+
                             
                             /**
                             if((guild == bm->which_check) && (bm->current_box == bm->checkbox)){

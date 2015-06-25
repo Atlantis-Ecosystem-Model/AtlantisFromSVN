@@ -1911,7 +1911,10 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 	int preystock, stock_id;
 	double scalar2 = (double)(global_contrib);
 	int isGlobal = (FunctGroupArray[guildcase].diagTol == 2 && it_count == 1);
-
+#ifdef REPLICATE_OLD_RESULTS
+	double KUP_SN, KLP_SN, Kmax_coefft, rel_size, sizeScalar = 1.0, SN;
+#endif
+	int test = 1;
 	if(GRAZEinfo[prey][prey_chrt][habitat] == 0)
 		return;
 
@@ -1930,8 +1933,63 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 	if(FunctGroupArray[prey].groupAgeType == AGE_STRUCTURED){
 		/* Sort out numbers eaten for age structured (e.g. vertebrate) groups */
 		step1 = GRAZEinfo[prey][prey_chrt][habitat] * bm->cell_vol / (VERTinfo[prey][prey_chrt][SN_id] + VERTinfo[prey][prey_chrt][RN_id] + small_num);
-		FunctGroupArray[prey].preyEaten[prey_chrt][habitat] += step1 * scalar;
-		FunctGroupArray[prey].preyEatenGlobal[prey_chrt][level_id][habitat] += step1 * scalar2;
+
+/*
+ * This very ugly code has been added to help people that were using the old bec_dev code to migrate to the new trunk code.
+ * Turning this on will hopefully result in very similar results.
+ */
+#ifdef REPLICATE_OLD_RESULTS
+
+		/**
+		 * The bec-dev code was checking the UseHardFeedingWindow flag in the Avail_Fish function only - it was not checking again in Partition_Grazed_Fish().
+		 * If UseHardFeedingWindow was set to 0 then the sizeScalar is being used in the Avail_Fish code but not in the Partition_Grazed_Fish code. So the amount of fish eaten
+		 * was being scaled incorrectly.
+		 *
+		 * As we can't change the bec_dev version of the code we need to replicate these values here - so we divide the step1 value by the sizeScalar value and we get the same
+		 * value as the bec_dev code. NOT good but it works.
+		 *
+		 *
+		 */
+		if(bm->UseHardFeedingWindow == 0){
+			if(FunctGroupArray[guildcase].isVertebrate == TRUE){
+				SN = VERTinfo[guildcase][cohort][SN_id];
+			} else {
+				SN = FunctGroupArray[guildcase].sn[cohort];
+			}
+
+			KUP_SN = FunctGroupArray[guildcase].speciesParams[KUP_id] * SN;
+			KLP_SN = FunctGroupArray[guildcase].speciesParams[KLP_id] * SN;
+			Kmax_coefft = FunctGroupArray[guildcase].speciesParams[Kmax_coefft_id];
+			rel_size = VERTinfo[prey][prey_chrt][SN_id] / ((SN * KUP_SN) + small_num);
+			sizeScalar = rel_size * exp(Kmax_coefft * (1.0 - rel_size));
+			if(sizeScalar > 1.0)
+				sizeScalar = 1.0;
+			if(sizeScalar < 0.0)
+				sizeScalar = 0.0;
+			step1 = step1 / sizeScalar;
+
+
+			/* The bec_dev code was checking the UseHardFeedingWindow flag in the avail_fish function but not in the Partition_Grazed_Fish function.
+			 * So atlantis was saying some groups could be eaten and added them to avail_fish but then when it was time to divy up the amount of fish eaten
+			 * into the actual fish groups to set the preyEaten values the code was saying thet were not in the correct size range.
+			 * The UseHardFeedingWindow flag should be checked in both Avail_Fish and Partition_Grazed_Fish to get the same results as the trunk code.
+			 * This will not impact on models where the UseHardFeedingWindow flag is set to 1.
+			 */
+			if(FunctGroupArray[prey].isVertebrate == TRUE){
+				if (VERTinfo[prey][prey_chrt][SN_id] >= KLP_SN &&  VERTinfo[prey][prey_chrt][SN_id] <= KUP_SN) {
+					test = 1;
+				}else{
+					test = 0;
+				}
+			}
+		}
+
+#endif
+
+		if(test){
+			FunctGroupArray[prey].preyEaten[prey_chrt][habitat] += step1 * scalar;
+			FunctGroupArray[prey].preyEatenGlobal[prey_chrt][level_id][habitat] += step1 * scalar2;
+		}
 	} else {
 		FunctGroupArray[prey].preyEaten[prey_chrt][habitat] += GRAZEinfo[prey][prey_chrt][habitat] * scalar;
 		FunctGroupArray[prey].preyEatenGlobal[prey_chrt][level_id][habitat] += GRAZEinfo[prey][prey_chrt][habitat] * scalar2;
