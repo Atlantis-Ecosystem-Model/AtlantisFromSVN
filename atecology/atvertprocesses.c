@@ -732,6 +732,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 
 	/* Total mortality */
 	*mort = nat_mort + pred_mort;
+
     orig_mort = *mort;
     if (*mort > nums)
         *mort = nums;

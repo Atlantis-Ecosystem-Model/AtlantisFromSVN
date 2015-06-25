@@ -366,9 +366,8 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 								FunctGroupArray[prey].groupCode, preystage, ij, VERTfoodAnim, prey_fits,
 								preyamt[prey][ij][preystage], step1, bm->pSPVERTeat[sp][prey][chrtstage][preystage], bm->refuge_status[prey][ij][preystage]);
 					}
-					/**/
+					break;
 
-					continue;
 				case AGE_STRUCTURED_BIOMASS:
 					invertPreyAmount = preyavail * preyamt[prey][ij][preychrtstage];
 					VERTfoodAnim += (preyFlag * preyavail * preyamt[prey][ij][preychrtstage]);
@@ -1089,10 +1088,13 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 			temp_sensitive_sp = (int)(FunctGroupArray[sp].speciesParams[flagtempsensitive_id]);
 			salt_sensitive_sp = (int)(FunctGroupArray[sp].speciesParams[flagSaltSensitive_id]);
+
+#ifndef REPLICATE_OLD_RESULTS
 			if(salt_sensitive_sp || temp_sensitive_sp)
 				sp_enviro_depend = 1;
 			else
 				sp_enviro_depend = 0;
+#endif
 
 			localised_recruit = (int) (FunctGroupArray[sp].speciesParams[flaglocalrecruit_id]);
 			bearlive = (int) (FunctGroupArray[sp].speciesParams[flagbearlive_id]);
@@ -1688,11 +1690,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						}
 					}
 				}
-
+#ifndef REPLICATE_OLD_RESULTS
 				/* Normalise new stock prop */
 				for (k = 0; k < FunctGroupArray[sp].numStocks; k++) {
 					init_stock_struct_prop[sp][n][k] /= (totboxden[n] + small_num);
 				}
+#endif
 
 				/* Normalise final distributions */
 				totboxden[n] = 0;
@@ -1927,12 +1930,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								 and any skew due to temperature effects is desired and shouldn't be normalised away,
 								 but just to be safe for now */
 
-								fprintf(bm->logFile, "before - bm->recruit_hdistrib[%d][%d][%d] = %e\n", n, ij, sp, bm->recruit_hdistrib[n][ij][sp]);
-
-
 								bm->recruit_hdistrib[n][ij][sp] = bm->recruit_hdistrib[n][ij][sp] / (totad[n] + small_num);
-
-								fprintf(bm->logFile, "bm->recruit_hdistrib[%d][%d][%d] = %e, totad[n] = %e\n", n, ij, sp, bm->recruit_hdistrib[n][ij][sp], totad[n]);
 							}
 						}
 
