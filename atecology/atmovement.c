@@ -2870,7 +2870,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
  *
  */
 void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
-	int ij, k, den, n, curr_ind, last_ind, b, chkbox, nb, chrtstage, habsp, go_there, found_food, prey, pn, preystage, bk;
+	int ij, k, sk, den, n, curr_ind, last_ind, b, chkbox, nb, chrtstage, habsp, go_there, found_food, prey, pn, preystage, bk;
 	double InvadeScalar = 0.0, InvadeHowFar = 0.0, step1 = 0.0, tot_scalar = 0.0, this_depth = 0.0,
         sp_like = 0.0, dist_scalar = 1.0;
     double sp_likeREEF, sp_likeFLAT, sp_likeSOFT, sp_likeCANYON, preyamt, this_scalar, dist;
@@ -3005,19 +3005,27 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
                                                     break;
                                             }
                                         }
-                                        if (FunctGroupArray[prey].habitatType == SED){
-                                            preyamt = bm->boxes[nb].sm.tr[k][FunctGroupArray[prey].totNTracers[0]];
-                                            if (preyamt) {
-                                                found_food = 1;
+                                        
+                                        if(!found_food) {  // On bother looking for other prey if haven't found anything already
+                                            if (FunctGroupArray[prey].habitatType == SED){
+                                                for (sk = 0; sk < bm->boxes[nb].sm.nz; sk++) {  // loop over sediment layers
+                                                    preyamt = bm->boxes[nb].sm.tr[sk][FunctGroupArray[prey].totNTracers[0]];
+                                                    if (preyamt) {
+                                                        found_food = 1;
+                                                        break;
+                                                    }
+                                                }
                                             }
                                         }
-                                        if (FunctGroupArray[prey].habitatType == EPIFAUNA){
-                                            for (pn = 0; pn < FunctGroupArray[prey].numCohorts * FunctGroupArray[prey].numGeneTypes; pn++) {
-                                                preystage = FunctGroupArray[prey].cohort_stage[pn];
-                                                preyamt = bm->boxes[nb].epi[FunctGroupArray[prey].totNTracers[pn]];
-                                                if (preyamt) {
-                                                    found_food = 1;
-                                                    break;
+                                        if (!found_food) {
+                                            if (FunctGroupArray[prey].habitatType == EPIFAUNA){
+                                                for (pn = 0; pn < FunctGroupArray[prey].numCohorts * FunctGroupArray[prey].numGeneTypes; pn++) {
+                                                    preystage = FunctGroupArray[prey].cohort_stage[pn];
+                                                    preyamt = bm->boxes[nb].epi[FunctGroupArray[prey].totNTracers[pn]];
+                                                    if (preyamt) {
+                                                        found_food = 1;
+                                                        break;
+                                                    }
                                                 }
                                             }
                                         }
