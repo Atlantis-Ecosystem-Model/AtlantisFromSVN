@@ -3703,6 +3703,8 @@ typedef struct {
 	 print out in case of chaining */
 	/*@}*/
 
+
+	int flag_replicated_old; /* Flag ti allow modellers to replicate the results of the old bec_dev version of the code. We will remove this asap. */
 	/**@name
 	 * Model Time variables
 	 */

@@ -74,6 +74,8 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "mirror_invalid", "Flag to indicate how to deal with invalid hydrodynamic exchanges.", "", XML_TYPE_BOOLEAN,"0");
 
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_replicated_old", "Flag to replicate old model results before the trunk code was merged.", "", XML_TYPE_BOOLEAN,"0");
+
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "ContaminantSettings", "Contaminant Settings", "", "");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "track_contaminants", "Flag to turn on tracking of contaminants..", "", XML_TYPE_BOOLEAN,"0");
@@ -205,6 +207,8 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 
 	Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "init_scalar", "Scale the vertebrate groups in the model. Only values for the vertebrate groups are used- other groups should just be 1.0", "",
 			XML_TYPE_FLOATARRAY);
+
+
 
 
 	/* Save to the output file */

@@ -424,12 +424,14 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 					if(bm->tsGrowthRateChange != NULL) {
 						quit("Code can't have temperature rescaling growth and time series rescaling growth - please contact Atlantis development team for code fix\n");
 					}
-#ifndef REPLICATE_OLD_RESULTS
-					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
-						FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar  * contamScalar);
-						FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar  * contamGrowthScalar);
+					/* Replicate old bec_dev results - these will be removed asap */
+					if(bm->flag_replicated_old == FALSE){
+						for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+							FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar  * contamScalar);
+							FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar  * contamGrowthScalar);
+						}
 					}
-#endif
+
 				} else {
 					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
 						FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort];

@@ -1386,17 +1386,19 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 		}
 	}
 
-#ifndef REPLICATE_OLD_RESULTS
-	if (salt_sensitive_sp){
-		/* Salinity effects */
-		enviro_scalar *= FunctGroupArray[species].Scorr;
+	/* Replicate old bec_dev results on existing models. We will remove this asap! */
+	if(bm->flag_replicated_old == FALSE){
 
-		if ( current_SALT < min_spawnsalt_sp)
-			enviro_scalar *= 0.0;
-		else if ( current_SALT > max_spawnsalt_sp)
-			enviro_scalar *= 0.0;
+		if (salt_sensitive_sp){
+			/* Salinity effects */
+			enviro_scalar *= FunctGroupArray[species].Scorr;
+
+			if ( current_SALT < min_spawnsalt_sp)
+				enviro_scalar *= 0.0;
+			else if ( current_SALT > max_spawnsalt_sp)
+				enviro_scalar *= 0.0;
+		}
 	}
-#endif
 
 	/* If we have contaminant then take them into account as well. */
 	if(bm->track_contaminants){
