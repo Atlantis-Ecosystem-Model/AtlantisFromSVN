@@ -434,7 +434,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 							sprintf(keymore, " ");
 							sprintf(keyless, " ");
 							for (prey = 0; prey < bm->K_num_tot_sp; prey++) { // Prey
-								if (FunctGroupArray[prey].isVertebrate == TRUE) {
+								if (FunctGroupArray[prey].isVertebrate == TRUE && preychrt < FunctGroupArray[prey].numCohortsXnumGenes) {
 									preyage = FunctGroupArray[prey].cohort_stage[preychrt];
 
 									/* Check to see if groups are active and if link is non-zero */
