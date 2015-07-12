@@ -851,7 +851,7 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 	// now apply the 20:35:48 harvest control rule
 	if (depgen < 0.2)
 		ftarg = 0.0;
-	else if (depgen<0.35)
+	else if (depgen < 0.35)
 		ftarg = bm->RBCestimation.RBCspeciesParam[species][F40_id] * (depgen/0.2 - 1.0);
 	else
 		ftarg = bm->RBCestimation.RBCspeciesParam[species][F48_id];
