@@ -117,7 +117,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
 			}
 
 		/* Step 2 calculate the standard deviation */
-			for (cohort = age_mat; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
+			for (cohort = startage; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
 				base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
 
 				param_value = Get_Trait_value(bm, species, cohort, ntrait, llogfp);
