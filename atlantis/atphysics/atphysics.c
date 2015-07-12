@@ -625,9 +625,12 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->use_saltfiles)
 		salinityBM(bm, newwctr);
     
+    /* pH forcing */
 	if(bm->use_pHfiles){
 		pHBM(bm, newwctr);
 	}
+    
+    /* Force other tracers */
 	if (bm->use_forceTracers) {
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
 			tracerForcingBM(bm, newwctr, &(bm->forceTracerInput[tracerIndex]));

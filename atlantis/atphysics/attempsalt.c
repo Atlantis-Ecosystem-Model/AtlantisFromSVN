@@ -130,7 +130,7 @@ void tempsalt_init(MSEBoxModel *bm) {
 		bm->saltinput.variableName = c_alloc1d(BMSLEN);
 		sprintf(bm->saltinput.variableName, "salinity");
 
-		readkeyprm_i(fp, "salt_rewind", &bm->tempinput.rewind);
+		readkeyprm_i(fp, "salt_rewind", &bm->saltinput.rewind);
 		// readkeyprm_s(fp,"Temperature",bm->tsinput.tempfname);
 
 		/* Read the list of files */
@@ -158,7 +158,7 @@ void tempsalt_init(MSEBoxModel *bm) {
 		bm->pHinput.fname = c_alloc2d(BMSLEN, bm->pHinput.nFiles);
 		bm->pHinput.variableName = c_alloc1d(BMSLEN);
 		sprintf(bm->pHinput.variableName, "pH");
-		readkeyprm_i(fp, "pH_rewind", &bm->tempinput.rewind);
+		readkeyprm_i(fp, "pH_rewind", &bm->pHinput.rewind);
 
 
 		/* Read the list of files */

@@ -3916,7 +3916,6 @@ typedef struct {
 	PhyPropertyData saltinput;
 	PhyPropertyData pHinput;
 
-
 	int tempid; /**< Tracer id for temperature */
 	int saltid; /**< Tracer id for salinity */
 	int pHid; /**< Tracer id for salinity */
