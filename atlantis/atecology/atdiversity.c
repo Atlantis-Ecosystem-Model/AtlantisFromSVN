@@ -240,7 +240,7 @@ int Do_Inheritance(MSEBoxModel *bm, int species, int ngene, int basecohort, int 
  *	\brief Evolution_Curve
  *
  *	Impose a Gaussian normal curve on the number of offspring per geneotype 
- * (distributed symmetricall around mid-point, which is assumed to equate to mean trait value)
+ * (distributed symmetrically around mid-point, which is assumed to equate to mean trait value)
  *
  */
 void Evolution_Curve(MSEBoxModel *bm, int species, int stock_id, int do_debug, FILE *llogfp) {

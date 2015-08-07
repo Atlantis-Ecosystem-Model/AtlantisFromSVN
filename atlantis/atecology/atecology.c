@@ -2766,7 +2766,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 				break;
 			case ICE_BASED:
 				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
-					biomass = initialIceBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+					biomass += initialIceBiomass[FunctGroupArray[guild].totNTracers[cohort]];
 				}
 				break;
 			}

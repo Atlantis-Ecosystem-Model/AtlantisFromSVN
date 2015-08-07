@@ -50,6 +50,7 @@ void Grow_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp,
  *
  */
 void Grow_Simple_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double sp_biom, double light_level) {
+    double harvest, capacity_check, growth;
     int sp_id = (int)(FunctGroupArray[guild].speciesParams[mangroveID_id]);
     sp_biom = MangrovePrm[sp_id].forest_cover[cohort] * FunctGroupArray[guild].speciesParams[mass_per_area_wood_id];
     
@@ -64,10 +65,10 @@ void Grow_Simple_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
                    
     // Calculate new biomass
     capacity_check = pow(MangrovePrm[sp_id].forest_cover[cohort], MangrovePrm[sp_id].mangrove_prod_mu);   // As mangrove_cover of 1.0 is max possible you don't need an explicit carrying_capacity
-    growth_rate = MangrovePrm[sp_id].mang_growth_rate * ( 1.0 - capacity_check ));
+    growth = MangrovePrm[sp_id].mang_growth_rate * ( 1.0 - capacity_check );
     growth *= MangrovePrm[sp_id].forest_cover[cohort];
     MangrovePrm[sp_id].forest_cover[cohort] += (growth - harvest) * bm->dt;
-    FunctGroupArray[guild].growth[cohort] = growth_rate * sp_biom;
+    FunctGroupArray[guild].growth[cohort] = growth * sp_biom;
                    
     // Sanity check
     if ( MangrovePrm[sp_id].forest_cover[cohort] < 0.0 )

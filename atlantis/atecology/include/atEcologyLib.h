@@ -88,7 +88,7 @@ void Ecology_Free_Atomic_Info(MSEBoxModel *bm);
 
 
 /* Other prototypes */
-void Get_LocalBio_and_Size(MSEBoxModel *bm, int species, int cohort, int boxes, *double local_biomass, *double this_li)
+void Get_LocalBio_and_Size(MSEBoxModel *bm, int species, int cohort, int boxes, double *local_biomass, double *this_li);
 void Ecology_Land_Biology_Process(MSEBoxModel *bm, Box *pBox);
 
 double Ecology_Get_Linear_Mortality(MSEBoxModel *bm, int sp, int cohort, int isAdult);

@@ -462,5 +462,7 @@ void Land_HabitatState(MSEBoxModel *bm);
 void Land_PrimaryProduction(MSEBoxModel *bm);
 void Land_Biology_Process(MSEBoxModel *bm);
 void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *localWCFlux, FILE *llogfp);
-void Grow_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double sp_biom, double light_level);
 void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double sp_biom, double light_level);
+void Grow_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double sp_biom, double light_level);
+void Grow_Simple_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double sp_biom, double light_level);
+void Grow_Complex_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double sp_biom, double light_level);

@@ -1055,7 +1055,7 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 	double ng = (double)(sp_numGeneTypes);
 	int ngene = 0, cohort = 0, qid = 0, bcohort = 0, boxkey_id;
     int stocking_sp;
-    double step1, step2;
+    //double step1, step2;
 
 	/* Update latest_in_larval_queue */
 

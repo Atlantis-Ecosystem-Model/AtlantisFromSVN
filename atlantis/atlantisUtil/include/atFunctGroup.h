@@ -300,6 +300,7 @@ typedef struct {
 
     double *dead; 			/* Death due to fishing. Need to list units*/
     double *deadGlobal;
+    double **indust_dead;   /* As need to store value per species per box */
 
     /* Vertical distribution */
     double ***distrib_VERTICAL;
@@ -421,6 +422,10 @@ CoralStruct *CORALREEF;
 
 /* Data strcuture for mangroves */
 typedef struct {
+    // Base parameters
+    double mang_growth_rate;
+    double mangrove_prod_mu;
+    
     // Cohort parameters
     double *forest_prop_age;
     double *tree_diameter;

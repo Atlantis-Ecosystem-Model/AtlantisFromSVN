@@ -1774,8 +1774,9 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 
 	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagmodelpH", "The pH model used.", "", XML_TYPE_LOOKUP, "1");
 	lookupNode = Util_XML_Create_Lookup_Node(node);
-	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "From Data");
-	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Regression");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Disabled");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "From data");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Regression");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "flagmodelpH", &bm->flagmodelpH);
 
 	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagmodelArag", "The agaonite saturation model used.", "", XML_TYPE_LOOKUP, "1");
@@ -2162,7 +2163,7 @@ void createMortalityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
 	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KLYS_id, "Mircoalgae groups lysis rate", "d-1", XML_TYPE_FLOAT, "0.01 - 0.0001");
 
 	// Extra macrophyte mortality (based on physical environment)
-		Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, mS_T15_id, "Extra macrophyte mortality (based on physical environment)", "d-1", XML_TYPE_FLOAT, "0.0 - 180");
+    Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, mS_T15_id, "Extra macrophyte mortality (based on physical environment)", "d-1", XML_TYPE_FLOAT, "0.0 - 180");
 
 	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGoupingNode, mL_T15_id, "Linear mortality rate", "d-1", XML_TYPE_FLOATARRAY, "0 - 1.0", SpeciesXMLFunction);
 	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGoupingNode, mQ_T15_id, "Quadratic mortality rate", "d-1", XML_TYPE_FLOATARRAY, "0 - 1.0", SpeciesXMLFunction);

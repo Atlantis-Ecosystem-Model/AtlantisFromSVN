@@ -44,7 +44,7 @@ void Benthos_Behaviour(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llog
 	int pHsensitive_sp = (int) (FunctGroupArray[guild].speciesParams[flagpHsensitive_id]);
 	double step1, step2, ngrow, propage, fromyounger, nage, damcontrib, totgrowth, enviro_mod, depth,
         sediments, totbio, inhibition, overgrowth, feeding_mod, search_rate, AE, GR, orig_cover, this_cover,
-        here_depth, prey_biom, fragin, fraglap, horiz_growth, new_growth, spawn, do_damage;
+        here_depth, prey_biom, fragin, fraglap, horiz_growth, new_growth, spawn, do_damage, mS;
 	double sed = 0;
 	double qstart = 0;
 	double qfrag = 0;
@@ -98,7 +98,7 @@ void Benthos_Behaviour(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llog
         new_cell_biomass = 0;
         new_cell_height = 0;
             
-		for (n = 0; n < s; n++) {
+		for (n = 0; n < FunctGroupArray[guild].numStages; n++) {
             BenthosPrm[guild].nsgrow[n] = 0;
         }
             

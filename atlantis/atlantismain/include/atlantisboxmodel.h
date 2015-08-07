@@ -3169,6 +3169,7 @@ typedef struct {
 	int has_land;				/**< whether land in this box */
 	double land_habitat_qual;	/**< quality of land as habitat for terrestrial species
 									TODO: this may need to be a vector across terrestrial habitat types in the future */
+    double temp_offset;         /**< offset from ST to air temperature */
 	/*@}*/
 
     
@@ -3989,6 +3990,8 @@ typedef struct {
 	double pH_deep_coefft_S;
 	double pH_deep_coefft_O;
 	double pH_deep_const;
+    int pH_sensitivity_model;
+    int flagPHmortcase;
 
 	/* And Aragonite parameterisation - needed for coral reefs in particular
 	 * Values for coefficients from proxy fitting exercise - from data
@@ -4089,6 +4092,11 @@ typedef struct {
     int containsMangroves; /**< Flag indicating whether mangrove groups in play or not */
     int containsMarshes; /**< Flag indicating whether marsh groups in play or not */
     int containsBenthos;  /**< Flag indicating InVitro style benthos groups in play or not */
+    
+    int containsShipping; /**< Flag indicating whetehr or not the model contains shipping explicitly or not */
+    
+    int flag_wetlands_model;  /* What kind of wetlands model to include - off (0), simple (1) or complex (2) */
+    
 
 	int O2case; /**< Flag indicating oxygen limitation case */
 	int flagtrackpops; /**< Flag indicating whether to store information on overall

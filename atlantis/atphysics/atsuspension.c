@@ -44,7 +44,7 @@ void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogf
 	double tleft = bm->dt;
 	double nxsbs = 0;
 	double er_limited;
-    double ask_t;
+    double ask_t, Shipping_stress_ratio;
 
 	if( verbose )
 		fprintf(stderr,"Entering resuspendBM\n");

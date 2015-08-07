@@ -2032,28 +2032,30 @@ double Acidif_Mort(MSEBoxModel *bm, int species) {
  *
  */
 
-void Get_LocalBio_and_Size(MSEBoxModel *bm, int species, int cohort, int boxes, *double local_biomass, *double this_li) {
+void Get_LocalBio_and_Size(MSEBoxModel *bm, int species, int cohort, int b, double *local_biomass, double *this_li) {
     double biomass = 0.0;
     double li = 0.0;
+    double Wgt, max_li;
+    int k, sn, rn, den, pid;
     
     // Water column animals
-    if (FunctGroupArray[sp].habitatCoeffs[WC] > 0) {
+    if (FunctGroupArray[species].habitatCoeffs[WC] > 0) {
         for (k=0; k<bm->boxes[b].nz; k++) {
-            switch (FunctGroupArray[sp].groupAgeType) {
+            switch (FunctGroupArray[species].groupAgeType) {
                 case AGE_STRUCTURED:
-                    sn = FunctGroupArray[sp].structNTracers[cohort];
-                    rn = FunctGroupArray[sp].resNTracers[cohort];
-                    den = FunctGroupArray[sp].NumsTracers[cohort];
-                    Wgt = bm->boxes[b].tr[k][sn] + bm->boxes[b].tr[k][rn] * FunctGroupArray[sp].habitatCoeffs[WC];
-                    biomass += Wgt * bm->boxes[ij].tr[k][den];
-                    li = Ecology_Get_Size(bm, sp, Wgt);
+                    sn = FunctGroupArray[species].structNTracers[cohort];
+                    rn = FunctGroupArray[species].resNTracers[cohort];
+                    den = FunctGroupArray[species].NumsTracers[cohort];
+                    Wgt = bm->boxes[b].tr[k][sn] + bm->boxes[b].tr[k][rn] * FunctGroupArray[species].habitatCoeffs[WC];
+                    biomass += Wgt * bm->boxes[b].tr[k][den];
+                    li = Ecology_Get_Size(bm, species, Wgt);
                     if (li > max_li)
                         max_li = li;
                     break;
                 case BIOMASS:				/* Intentional follow through */
                 case AGE_STRUCTURED_BIOMASS:
-                    pid = FunctGroupArray[sp].totNTracers[n];
-                    biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[b].dz[k] * bm->boxes[b].area * FunctGroupArray[sp].habitatCoeffs[WC];
+                    pid = FunctGroupArray[species].totNTracers[cohort];
+                    biomass += bm->boxes[b].tr[k][pid] * bm->boxes[b].dz[k] * bm->boxes[b].area * FunctGroupArray[species].habitatCoeffs[WC];
                     max_li = 1.0;
                     break;
             }
@@ -2061,17 +2063,17 @@ void Get_LocalBio_and_Size(MSEBoxModel *bm, int species, int cohort, int boxes, 
     }
     
     // Sediment animals
-    if(FunctGroupArray[sp].habitatCoeffs[SED] > 0){
-        pid = FunctGroupArray[sp].totNTracers[cohort];
+    if(FunctGroupArray[species].habitatCoeffs[SED] > 0){
+        pid = FunctGroupArray[species].totNTracers[cohort];
         for (k = bm->boxes[b].sm.nz; k < bm->sednz; k++) {
-            biomass += bm->boxes[b].sm.tr[k][pid] * bm->boxes[b].sm.dz[k] * bm->boxes[b].area * FunctGroupArray[sp].habitatCoeffs[SED];
+            biomass += bm->boxes[b].sm.tr[k][pid] * bm->boxes[b].sm.dz[k] * bm->boxes[b].area * FunctGroupArray[species].habitatCoeffs[SED];
         }
     }
     
     // Epibenthos
     if (FunctGroupArray[species].habitatCoeffs[EPIFAUNA] > 0) {
-        pid = FunctGroupArray[sp].totNTracers[cohort];
-        biomass += bm->boxes[i].epi[pid] * bm->boxes[i].area * FunctGroupArray[species].habitatCoeffs[EPIFAUNA];
+        pid = FunctGroupArray[species].totNTracers[cohort];
+        biomass += bm->boxes[b].epi[pid] * bm->boxes[b].area * FunctGroupArray[species].habitatCoeffs[EPIFAUNA];
     }
     
     // Get values to return

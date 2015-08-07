@@ -120,50 +120,53 @@ void Init_Land_Values(MSEBoxModel *bm, FILE *llogfp) {
  */
 
 /*
- * \brief Create popualtions for brand new settlements
+ * \brief Populate the new settlements
  *
  */
-void create_populations(MSEBoxModel *bm, int this_city, FILE *llogfp) {
+void populate_sprawl(MSEBoxModel *bm, int this_city, FILE *llogfp, int new_sprawl) {
     double num_in_work = 0.0;
+    double unemployment_to_fill = 0.0;
+    double new_local_pop = 0.0;
     
     for (njobs = 0; njobs < bm->K_max_num_occupations; njobs++) {
-        step1 = 0.0;
-        nops = IndustryArray[njobs].num_operators[this_city];
-        for (nt = 0; nt < nops; nt++) {
-            step1 += IndustryArray[njobs][this_city].operations[nt].crew;
+        // Initialise
+        Settlements[this_city].job[njobs].unemployed = 0.0;
+        Settlements[this_city].job[njobs].employed = 0.0;
+
+        if (new_sprawl) {
+            // Start with employed
+            move_pop = Settlements[this_city].transfer_pop[njobs][employed_id];
+            Settlements[this_city].job[njobs].employed += move_pop;
+        
+            // Now the unemployed
+            move_pop = Settlements[this_city].transfer_pop[njobs][jobless_id];
+            Settlements[this_city].job[njobs].unemployed += move_pop;
         }
         
+        step1 = Settlements[this_city].job[njobs].employed;
         step2 = 1.0 - IndustryArray[njobs].tot_rel_employment_orig;
         prop_jobless = drandom (0.0, step2);
-        number_jobless = (step1 * prop_jobless) / ( 1.0 - prop_jobless)
+        number_jobless = (step1 * prop_jobless) / ( 1.0 - prop_jobless); // Bring in potential drifters
+        // Sanity check vs who said would come
+        if (number_jobless > Settlements[this_city].job[njobs].unemployed)  // Who said move in populate_sprawl()
+            step3 = number_jobless - Settlements[this_city].job[njobs].unemployed;  // So difference = extra drifters coming in
+        else
+            step3 = Settlements[this_city].job[njobs].unemployed;  // So not inconstent with actions in populate_sprawl()
         
         Settlements[this_city].job[njobs].income = IndustryArray[njobs].avg_income * bm->humandt;
-        Settlements[this_city].job[njobs].employed = step1;
         Settlements[this_city].job[njobs].unemployed = step3;
         Settlements[this_city].tot_employment += step1;
-    }
-
-    return;
-}
-
-/*
- * \brief Get sprawling population from nearby settlement - so that new populations make sense
- * So handling "sub-city" inside broader city area, but so can get creep spatially
- *
- */
-void populate_sprawl(MSEBoxModel *bm, int this_city, FILE *llogfp) {
-
-    for (njobs = 0; njobs < bm->K_max_num_occupations; njobs++) {
-        // Start with employed
-        move_pop = Settlements[this_city].transfer_pop[njobs][employed_id];
-        Settlements[this_city].job[njobs].employed += move_pop;
+        unemployment_to_fill += Settlements[this_city].job[njobs].unemployed;
+        new_local_pop += Settlements[this_city].job[njobs].employed + Settlements[this_city].job[njobs].unemployed;
         
-        // Now the unemployed
-        move_pop = Settlements[this_city].transfer_pop[njobs][jobless_id];
-        Settlements[this_city].job[njobs].unemployed += move_pop;
-
     }
 
+    Settlements[this_city].tot_unemployment_to_fill = unemployment_to_fill;
+    Settlements[this_city].population += new_local_pop;
+    
+    // Get rest of the family
+    Settlements[this_city].population += extended_family;
+    
     return;
 }
 
@@ -186,9 +189,19 @@ void do_development(MSEBoxModel *bm, int FILE *llogfp) {
                 this_city = bm->max_active_cities;
                 bm->max_active_cities++;
                 
-                if ( HumanPopPrms.estab_pop[ethnic_grp] > HumanPopPrms.max_pop_density) {
+                // Start new businesses so new residents can get a job
+                Settlements[this_city].tot_jobs_avail = 0;
+
+                // Bring in those moving from elsewhere
+                populate_sprawl(bm, this_city, llogfp), 1;
+                
+                // Allocate to ethnic groups
+                if ( Settlements[this_city].population  > HumanPopPrms.max_pop_density) {
                     Settlements[this_city].population = HumanPopPrms.max_pop_density;
-                    ratio_settling = HumanPopPrms.max_pop_density / HumanPopPrms.estab_pop[ethnic_grp];
+
+                
+                    ratio_settling = HumanPopPrms.max_pop_density /  Settlements[this_city].population ;
+                    
                     HumanPopPrms.estab_pop[ethnic_grp] -= HumanPopPrms.max_pop_density;
                 } else {
                     Settlements[this_city].population = HumanPopPrms.estab_pop[ethnic_grp];
@@ -202,30 +215,43 @@ void do_development(MSEBoxModel *bm, int FILE *llogfp) {
                 for ( ethnic_grp = 0; ethnic_grp < bm->max_num_ethnic_groups; ethnic_grp++ ) {
                     Settlements[this_city].pop_segments[ethnic_grp] = Settlements[this_city].pop_prop[ethnic_grp] * Settlements[this_city].population;
                 }
+                }
 
-                // Start new businesses so new residents can get a job
-                //nops = IndustryArray[njobs].num_operators[this_city];
-                //for (nt = 0; nt < nops; nt++) {
-                //    step1 += IndustryArray[njobs][this_city].operations[nt].crew;
-                //}
-                //jobs_avail = step1;
-                                      jobs_avail_to_fill 0
-                                      tot_unemployment_to_fill 0
-                                      out-migration 0
-                                      in-migration 0
-                                      job-adds matrix:make-constant 8 1 0.0
                 
-                                      area-of-influence
+                // Allocate to operators
+                for (njobs = 0; njobs < bm->K_max_num_occupations; njobs++) {
                 
-                // Get new settlers a job
-                create_populations(bm, this_city, llogfp);
-                populate_sprawl(bm, this_city, llogfp);
-
+                    // Get operators moving in from elsewhere
+                    IndustryArray[njobs].num_operators[this_city] += Settlements[this_city].transfer_pop[njobs][num_ops_id];
+                
+                    nops = IndustryArray[njobs].num_operators[this_city];
+                    for (nt = 0; nt < nops; nt++) {
+                        step1 = IndustryArray[njobs].std_crew;
+                        if (step1 > Settlements[this_city].transfer_pop[njobs][employed_id])
+                            step1 = Settlements[this_city].transfer_pop[njobs][employed_id];
+                        
+                        IndustryArray[njobs][this_city].operations[nt].crew = step1;
+                        
+                        // Take away allocated from general ones moving
+                        Settlements[this_city].transfer_pop[njobs][employed_id] -= step1;
+                        
+                        // Sanity check
+                        if ( Settlements[this_city].transfer_pop[njobs][employed_id] < 0.0)
+                            Settlements[this_city].transfer_pop[njobs][employed_id] = 0.0;
+                    }
+                }
+                
+                // Initialise the other properties
+                Settlements[this_city].tot_out_migration = 0.0;
+                
+                // Initialise area of influence of this settlement
+                area_of_influence(bm, this_city, llogfp);
+                
             }
         }
     }
     
-    ; Decay of urban areas
+    // Decay of urban areas
     ask settlements with [population < min_pop_density][
                                                         current-place self
                                                         ask patch-here
@@ -270,7 +296,7 @@ void do_development(MSEBoxModel *bm, int FILE *llogfp) {
  * \brief Areas of influnce for urban areas
  *
  */
-void area_of_influence(MSEBoxModel *bm, int FILE *llogfp) {
+void area_of_influence(MSEBoxModel *bm, int this_city, int FILE *llogfp) {
     
     pop-scaled-dist (population / pop-grad-denom)
     if (pop-scaled-dist > influence_dist) [pop-scaled-dist influence_dist] 

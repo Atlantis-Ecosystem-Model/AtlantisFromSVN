@@ -697,6 +697,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 		FunctGroupArray[i].dead = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 		FunctGroupArray[i].deadGlobal = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+        FunctGroupArray[i].indust_dead = Util_Alloc_Init_2D_Double(bm->nbox, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 		FunctGroupArray[i].preyEaten = Util_Alloc_Init_2D_Long_Double(bm->num_active_habitats, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 		FunctGroupArray[i].preyEatenGlobal = Util_Alloc_Init_3D_Long_Double(bm->num_active_habitats, bm->num_active_habitats, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 
@@ -1039,6 +1040,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 
 		free1d(FunctGroupArray[i].dead);
 		free1d(FunctGroupArray[i].deadGlobal);
+        free2d(FunctGroupArray[i].indust_dead);
 
 		d_free2longd(FunctGroupArray[i].preyEaten);
 		d_free3longd(FunctGroupArray[i].preyEatenGlobal);
