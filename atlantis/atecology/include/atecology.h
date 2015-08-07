@@ -82,6 +82,8 @@
 #include <atUtilLib.h>
 #include <atEcologyLib.h>
 #include <atAdditionalTracer.h>
+#include "atContaminants.h"
+
 
 
 /**********************************************************************************
@@ -235,7 +237,7 @@ void Set_VERTinfo(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp);
 void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, int nz, double *localWCTracers, FILE *llogfp);
 void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info, double cdepth, FILE *llogfp);
 
-double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int level_id, BoxLayerValues *boxLayerInfo, double DLsed, double DRsed, double DCsed,
+double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITAT_TYPES level_id, BoxLayerValues *boxLayerInfo, double DLsed, double DRsed, double DCsed,
 		double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double ***spSPinfo);
 
 int Do_Inheritance(MSEBoxModel *bm, int species, int ngene, int basecohort, int cohort, FILE *llogfp);
@@ -274,7 +276,7 @@ void Free_Benthos(MSEBoxModel *bm);
 double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp);
 double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer,
 		double midpoint, int flagmodel, FILE *llogfp);
-void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, FILE *llogfp);
+void Apply_Q10_Corrections(MSEBoxModel *bm);
 void Avail(int aerob_case, double sp, double Depth, double *avail_sp);
 void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint,
 		int flagmodel, FILE *llogfp);
@@ -336,7 +338,7 @@ void Get_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_Bioma
 		long double *living_prey_sq, double *denom_step);
 void Update_GrazeInfo(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, int preyID, int kij, int catcheater,
 		long double *graze_live, double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo);
-void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort, int level_id, int habitat, int prey, int prey_chrt,
+void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort, HABITAT_TYPES level_id, HABITAT_TYPES habitat, int prey, int prey_chrt,
 		BoxLayerValues *boxLayerInfo, double scalar, int global_contrib);
 
 void Encystment(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_biom, double DIN, double *sp_grow, double *cyst_transfer);
@@ -397,7 +399,7 @@ void Carbon_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 void Phosphorus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) ;
 void TOP_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) ;
 
-double *getTracerArray(BoxLayerValues *boxLayerInfo, int habitatType);
+double *getTracerArray(BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType);
 
 /* Functions related to larval dispersion */
 int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp);
@@ -410,7 +412,6 @@ void 	Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) ;
 void 	Setup_Size_Change_Indicies(MSEBoxModel *bm) ;
 void 	Setup_Change_Indicies(MSEBoxModel *bm, TimeSeries *ts, int index);
 double  Get_Biomass_Correction(MSEBoxModel *bm, int sp, HABITAT_TYPES habitatType);
-double *getTracerArray(BoxLayerValues *boxLayerInfo, int habitatType) ;
 void 	Check_Layer_Initial_Biomass(MSEBoxModel *bm);
 
 void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int stageIndex);

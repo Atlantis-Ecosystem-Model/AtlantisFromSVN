@@ -668,7 +668,7 @@ void Partition_Weight(int sp, double pR_SP, double SN, double RN, double *FRC_sp
  *
  */
 void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens, double Wgt, double *mort, double *waste, FILE *llogfp) {
-	double mS, mL, mQ, mE, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, opt_cond, starving, nat_mort, pred_mort, nums, mStarve,
+	double mL, mQ, mE, mS, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, opt_cond, starving, nat_mort, pred_mort, nums, mStarve,
         orig_mort, final_mort, mort_scalar;
 	int stock_id;
 	int stage = FunctGroupArray[guildcase].cohort_stage[chrt];
@@ -679,6 +679,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	mQ = FunctGroupArray[guildcase].cohortSpeciesParams[stage][mQ_id];
 	mE = FunctGroupArray[guildcase].cohortSpeciesParams[stage][mE_id];
     mS = Acidif_Mort(bm, guildcase);
+
 
 	mStarve = FunctGroupArray[guildcase].speciesParams[mStarve_id];
 
@@ -723,7 +724,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	}
 
 	nums = Dens * bm->cell_vol;
-	nat_mort = (starving + mL + mS + mE + mQ * nums) * nums;
+	nat_mort = (starving + mL + mE + mS + mQ * nums) * nums;
 
 	/* Explicit static predation (due to seabirds and mammals,
 	 fishing and large demersal fish) */
@@ -731,6 +732,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 
 	/* Total mortality */
 	*mort = nat_mort + pred_mort;
+
     orig_mort = *mort;
     if (*mort > nums)
         *mort = nums;
@@ -746,6 +748,9 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	bm->calcMQuadMort[guildcase][current_id] += (mQ * nums * nums) * mort_scalar;
 	bm->calcMPredMort[guildcase][current_id] += (pred_mort) * mort_scalar;
 
+	if(bm->track_contaminants){
+		Contaminant_Record_Death(bm, guildcase, chrt, nums);
+	}
 
 	stock_id = bm->group_stock[guildcase][bm->current_box][bm->current_layer];
 
@@ -775,7 +780,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
  *assignments here instead of Water_Column_Box and Epibenthic_Box()
  *
  */
-double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int level_id, BoxLayerValues *boxLayerInfo, double DLsed, double DRsed, double DCsed,
+double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITAT_TYPES level_id, BoxLayerValues *boxLayerInfo, double DLsed, double DRsed, double DCsed,
 		double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double ***spSPinfo) {
 	double TotSP, E1_sp, E2_sp, E3_sp, E4_sp, avail_BB, PB_scale, BB_scale, VGrowth, VGrazelive, FRC_V, Vtotchrt, Vmortality, VreleaseNHchrt,
 			VprodDLchrt, VprodDRchrt;
@@ -866,6 +871,15 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 					//Calculate_Element_Release(bm, boxLayerInfo, guildcase, VreleaseNHchrt, WC, level_id);
 				}
 
+				/* Contaminants transfer */
+				if(bm->track_contaminants){
+					/* Gains in DL and DR due to mortality */
+					Group_Transfer_Contaminant(bm, boxLayerInfo, WC, WC, LabDetIndex, 0, guildcase, cohort, VprodDLchrt);
+					Group_Transfer_Contaminant(bm, boxLayerInfo, WC, WC, RefDetIndex, 0, guildcase, cohort, VprodDRchrt);
+
+					/* Release contaminants back into the water column */
+					Gain_Contaminants(bm, boxLayerInfo, WC, WC, guildcase, cohort, VreleaseNHchrt);
+				}
 
 				boxLayerInfo->NutsProd[WC][NH_id] += VreleaseNHchrt;
 
@@ -884,7 +898,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 						} else {
 							for (hab = WC; hab <= bm->num_active_habitats; hab++) {
 								if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
-									UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
+									UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, (HABITAT_TYPES)hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
 								}
 							}
 							/*
@@ -1092,7 +1106,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	}
 
 	/**/
-	if (_isnan(FunctGroupArray[guildcase].GrazeLive[chrt])) {
+	if (_isnan((double)FunctGroupArray[guildcase].GrazeLive[chrt])) {
 	//if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox) && (chrt == 0)) {
 		fprintf(llogfp, "%s, sp_GrazeLive: %Le, spGRAZEinfo[DC][SED]: %.20e, spGRAZEinfo[DC][WC]: %.20e, eatBact: %.20e\n",
 				FunctGroupArray[guildcase].groupCode, FunctGroupArray[guildcase].GrazeLive[chrt], spGRAZEinfo[CarrionIndex][0][SED],
@@ -1104,7 +1118,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	/**/
 
 
-	*GrazeLive = FunctGroupArray[guildcase].GrazeLive[chrt];
+	*GrazeLive = (double)FunctGroupArray[guildcase].GrazeLive[chrt];
 
 	/* Handle grazing of aquaculture feed */
 	if(FunctGroupArray[guildcase].isCultured)
@@ -1114,7 +1128,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 #ifndef VERTS_TURN_OFF_GROWTH
 
-	sp_Growth = growth_scalar * (E1_sp * ((FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + sp_GrazeFeed) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
+	sp_Growth = growth_scalar * (E1_sp * (((double)FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + sp_GrazeFeed) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
 			* SPgrazeDR);
 
 	/* Track growth due to non-vertebrates - vertebrates are handled in Partition_Grazed_fish */
@@ -1190,11 +1204,11 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	}
 	**/
 
-	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + (FunctGroupArray[guildcase].GrazeLive[chrt] + sp_GrazeFeed) * (1.0 - E1_sp) * (1.0 - FDG_sp) + sp_GrazePlant
+	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + ((double)FunctGroupArray[guildcase].GrazeLive[chrt] + sp_GrazeFeed) * (1.0 - E1_sp) * (1.0 - FDG_sp) + sp_GrazePlant
 			* (1.0 - E2_sp) * (1.0 - FDG_sp) + SPgrazeDL * (1.0 - E3_sp) * (1.0 - FDGDL_sp) + SPgrazeDR * (1.0 - E4_sp) * (1.0 - FDGDR_sp) + Resp;
-	*ProdnDL = ((FunctGroupArray[guildcase].GrazeLive[chrt] + sp_GrazeFeed) * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp + SPgrazeDL * (1.0
+	*ProdnDL = (((double)FunctGroupArray[guildcase].GrazeLive[chrt] + sp_GrazeFeed) * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp + SPgrazeDL * (1.0
 			- E3_sp) * FDGDL_sp + SPgrazeDR * (1.0 - E4_sp) * FDGDR_sp + Mort_biomass * FDM_sp) * FDL_sp;
-	*ProdnDR = ((FunctGroupArray[guildcase].GrazeLive[chrt] + sp_GrazeFeed) * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp + SPgrazeDL * (1.0
+	*ProdnDR = (((double)FunctGroupArray[guildcase].GrazeLive[chrt] + sp_GrazeFeed) * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp + SPgrazeDL * (1.0
 			- E3_sp) * FDGDL_sp + SPgrazeDR * (1.0 - E4_sp) * FDGDR_sp + Mort_biomass * FDM_sp) * (1.0 - FDL_sp) + sp_Wastes;
 
 	/**

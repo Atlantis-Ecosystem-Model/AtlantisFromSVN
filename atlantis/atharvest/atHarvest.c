@@ -227,7 +227,8 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 		}
 	}
     
-    if(bm->flagecon_on && bm->newweek) {
+    //if(bm->flagecon_on && bm->newweek) {
+    if(bm->newweek) {
         if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)){ // So only done once per week
             for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
                 for (n = 0; n < bm->K_num_fisheries; n++) {
@@ -633,8 +634,8 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, int check1, int check2, int check3, int check4) {
 
 	double newvalue;
-	int sp_likeREEF, sp_likeFLAT, sp_likeSOFT, sp_likeCANYON;
-	int FC_likeREEF, FC_likeFLAT, FC_likeSOFT, FC_likeCANYON;
+	double sp_likeREEF, sp_likeFLAT, sp_likeSOFT, sp_likeCANYON;
+	double FC_likeREEF, FC_likeFLAT, FC_likeSOFT, FC_likeCANYON;
 
 	/* Group's habitat preferences */
 	sp_likeREEF = bm->HABITATlike[sp][stage][bm->REEFcover_id];
@@ -1405,9 +1406,8 @@ int Harvest_Update_CatchSum(MSEBoxModel *bm){
  *	Potential total area effected by fishing.
  */
 void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp) {
-	int stage, nf, sp_likeREEF, sp_likeFLAT, sp_likeCANYON, FC_likeREEF, FC_likeFLAT, FC_likeCANYON, sp, check1, check2, check3, check4, sp_likeSOFT,
-			FC_likeSOFT;
-	double prop_reef, prop_flat, prop_soft, prop_canyon, prop_access;
+	int stage, nf, sp, check1, check2, check3, check4;
+	double prop_reef, prop_flat, prop_soft, prop_canyon, prop_access, sp_likeREEF, sp_likeFLAT, sp_likeCANYON, FC_likeREEF, FC_likeFLAT, FC_likeCANYON, FC_likeSOFT, sp_likeSOFT;
 
 	if (verbose > 1)
 		printf("Determine basic habitat overlap\n");
@@ -1427,13 +1427,13 @@ void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp) {
 		prop_canyon = bm->coveramt[bm->CANYONcover_id][b];
 
 		prop_access = 0.0;
-		if (FC_likeREEF)
+		if (FC_likeREEF > 0.0)
 			prop_access += prop_reef;
-		if (FC_likeFLAT)
+		if (FC_likeFLAT > 0.0)
 			prop_access += prop_flat;
-		if (FC_likeSOFT)
+		if (FC_likeSOFT > 0.0)
 			prop_access += prop_soft;
-		if (FC_likeCANYON)
+		if (FC_likeCANYON > 0.0)
 			prop_access += prop_canyon;
 
 		if (prop_access > 1.0)
@@ -1467,24 +1467,24 @@ void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp) {
 
 					/* Compare preferences */
 					/* Both the group and the fishery operate over reefs */
-					if (sp_likeREEF && FC_likeREEF)
+					if (sp_likeREEF > 0.0 && FC_likeREEF > 0.0)
 						check1 = 1;
 					else
 						check1 = 0;
 
 					/* Both the group and the fishery operate over flat ground */
-					if (sp_likeFLAT && FC_likeFLAT)
+					if (sp_likeFLAT > 0.0 && FC_likeFLAT > 0.0)
 						check2 = 1;
 					else
 						check2 = 0;
 
-					if (sp_likeSOFT && FC_likeSOFT)
+					if (sp_likeSOFT > 0.0 && FC_likeSOFT > 0.0)
 						check3 = 1;
 					else
 						check3 = 0;
 
 					/* Both the group and the fishery aggregate on canyons */
-					if (sp_likeCANYON && FC_likeCANYON)
+					if (sp_likeCANYON > 0.0 && FC_likeCANYON > 0.0)
 						check4 = 1;
 					else
 						check4 = 0;
@@ -1626,7 +1626,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 				FCpressure = bm->Effort[ij][nf] * vertdistrib / 86400.0;
 
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-					if (FunctGroupArray[n].habitatType == EPIFAUNA) {
+					if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
 						for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
 							pid = FunctGroupArray[sp].totNTracers[n];
 							spbiom = bm->boxes[ij].epi[pid];
@@ -1668,7 +1668,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 
 double Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, int sel_curve, double addlsm, double addsigma) {
 
-	double sel, sel_b, sel_lsm, step1, step2, sel_ampli;
+	double sel = 0.0, sel_b, sel_lsm, step1, step2, sel_ampli;
 	double sel_sigma, sel1, sel2;
 
 	switch (sel_curve) {
@@ -1951,7 +1951,7 @@ void Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, double start, do
 	tempArray = Util_Alloc_Init_4D_Double(3, Q_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	/* Now insert the new value in the correct place */
-	Util_Copy_Change_Values(bm, Qchange[species][fishery], tempArray[species][fishery], bm->SP_FISHERYprms[species][fishery][Q_num_changes_id], start, period,
+	Util_Copy_Change_Values(bm, Qchange[species][fishery], tempArray[species][fishery], (int)bm->SP_FISHERYprms[species][fishery][Q_num_changes_id], start, period,
 			mult);
 
 	/* Now do some pointer magic and free up the 'old' array*/
@@ -1992,7 +1992,7 @@ void Harvest_Scale_mFC(MSEBoxModel *bm, int species, int fishery, double start, 
 	tempArray = Util_Alloc_Init_4D_Double(3, Q_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	/* Now insert the new value in the correct place */
-	Util_Copy_Change_Values(bm, mFCchange[species][fishery], tempArray[species][fishery], bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id], start,
+	Util_Copy_Change_Values(bm, mFCchange[species][fishery], tempArray[species][fishery], (int)bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id], start,
 			period, mult);
 
 	/* Now do some pointer magic and free up the 'old' array*/

@@ -93,7 +93,7 @@ xmlNodePtr Create_Species_Spawn_ParamXML(MSEBoxModel *bm, char *fileName, FILE *
 
 static char *CreateZeroString(int size){
 	int i;
-	char *zeroString = (char *) malloc(sizeof(char) * 3 * size);
+	char *zeroString = (char *) malloc(sizeof(char) * (unsigned int long)3 * (unsigned int long)size);
 
 
 	strcpy(zeroString, "");
@@ -489,7 +489,7 @@ void InitspSeagrassXML(MSEBoxModel *bm, xmlNodePtr parent) {
 */
 void SeagrassPreyXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
-	char *preyString;// = (char *)malloc(sizeof(char) * 500);
+	//char *preyString;// = (char *)malloc(sizeof(char) * 500);
 	char *predatorString= (char *)malloc(sizeof(char) * 500);
 	char *tempstr;
 	int predatorIndex;
@@ -500,12 +500,12 @@ void SeagrassPreyXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent,
 	//strcpy(preyString, str);
 
 	sscanf(str, "Seagrass_%s_pPREY", predatorString);
-	preyString = strstr(predatorString, "pPREY");
+	//preyString = strstr(predatorString, "pPREY");
 
 	tempstr = strstr(predatorString, "_");
 	*tempstr = '\0';
 
-	preyString = preyString + strlen("pPREY");
+	//preyString = preyString + strlen("pPREY");
 
 	//preyIndex = Util_Get_FG_Index_From_Token(bm, preyString, fileName, str, TRUE);
 
@@ -628,7 +628,7 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	int size = bm->K_num_tot_sp + bm->K_num_detritus;
 	double *p;
 	double *tempArray;
-	double *sedimentArray = (double *)malloc(sizeof(double) * bm->K_num_detritus);
+	double *sedimentArray = (double *)malloc(sizeof(double) * (unsigned int long)bm->K_num_detritus);
 	char lengthStr[50];
     
 	sprintf(lengthStr, "%d", bm->K_num_tot_sp);
@@ -832,7 +832,7 @@ void VERTXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *s
  */
 void InitVertDistributionXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupNode;
+	xmlNodePtr groupNode = NULL;
 	xmlNodePtr tempNode;
 	int guild;
 
@@ -859,6 +859,10 @@ void InitVertDistributionXML(MSEBoxModel *bm, xmlNodePtr parent) {
 		}
 		/* If overwinter add that in too */
 		if (FunctGroupArray[guild].isOverWinter == TRUE ){
+
+			if(groupNode == NULL){
+				groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
+			}
 			tempNode = Util_XML_Create_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, groupNode, "overwinter", "", "", "");
 			/* If this is a vertebrate group add the adult and juv nodes*/
 			if (FunctGroupArray[guild].isVertebrate) {
@@ -1858,7 +1862,7 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	else
 		bm->flag_adv_habitat = 0;
 
-	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_rugosity_model", "Flag indicating which rugosity model to use", "", XML_TYPE_BOOLEAN,"0");
+	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_rugosity_model", "Flag indicating which rugosity model to use", "", XML_TYPE_INTEGER,"0");
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "None");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Mechanistic");
@@ -1874,7 +1878,6 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "max_rugosity", "Maximum rugosity", "", XML_TYPE_FLOAT,"0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "rugosity_const", "Bozec empirical rugosity relationship constant", "", XML_TYPE_FLOAT,"0");
     
-
 	if(bm->flagmodelpH){
         node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagPHmortcase", "Which pH mortality method to use", "", XML_TYPE_INTEGER,"0");
         lookupNode = Util_XML_Create_Lookup_Node(node);
@@ -1904,6 +1907,23 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_deep_coefft_S", "Salinity term coefficient for deep waters", "", XML_TYPE_FLOAT,"0");
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_deep_coefft_O", "Oxygen term coefficient for deep waters", "", XML_TYPE_FLOAT,"0");
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_deep_const", "Constant term coefficient for deep waters", "", XML_TYPE_FLOAT,"0");
+
+        if (bm->flagmodelpH == ph_regression) {
+            Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_surface_depth", "Depth of surface layer", "m", XML_TYPE_FLOAT,"200");
+            Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_mid_depth", "Depth of midwater layer", "m", XML_TYPE_FLOAT,"1600");
+            Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_surface_coefft_T", "Temperature term coefficient for surface waters", "", XML_TYPE_FLOAT,"0");
+            Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_surface_coefft_S", "Salinity term coefficient for surface waters", "", XML_TYPE_FLOAT,"0");
+            Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_surface_coefft_O", "Oxygen term coefficient for surface waters", "", XML_TYPE_FLOAT,"0");
+            Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_surface_const", "Constant term coefficient for surface waters", "", XML_TYPE_FLOAT,"0");
+            Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_mid_coefft_T", "Temperature term coefficient for mid-level waters", "", XML_TYPE_FLOAT,"0");
+            Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_mid_coefft_S", "Salinity term coefficient for mid-level waters", "", XML_TYPE_FLOAT,"0");
+            Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_mid_coefft_O", "Oxygen term coefficient for mid-level waters", "", XML_TYPE_FLOAT,"0");
+            Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_mid_const", "Constant term coefficient for mid-level waters", "", XML_TYPE_FLOAT,"0");
+            Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_deep_coefft_T", "Temperature term coefficient for deep waters", "", XML_TYPE_FLOAT,"0");
+            Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_deep_coefft_S", "Salinity term coefficient for deep waters", "", XML_TYPE_FLOAT,"0");
+            Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_deep_coefft_O", "Oxygen term coefficient for deep waters", "", XML_TYPE_FLOAT,"0");
+            Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_deep_const", "Constant term coefficient for deep waters", "", XML_TYPE_FLOAT,"0");
+        }
 	}
 
 	if(bm->containsCoral){
@@ -2728,62 +2748,63 @@ void createQ10XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, salt_correction_id, "", "", XML_TYPE_FLOAT, "");
 
 	/* pH Effects */
-	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "pH_Effects", "Environmental influence values for pH", "", "");
+    if(bm->flagmodelpH){
+        childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "pH_Effects", "Environmental influence values for pH", "", "");
 
-	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_SENSITIVE", "Whether senstive to pH", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagpHsensitive_id, "", "", XML_TYPE_FLOAT, "");
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_SENSITIVE", "Whether senstive to pH", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagpHsensitive_id, "", "", XML_TYPE_FLOAT, "");
 
-	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_SENSITIVEMODEL", "Which pH effects model to use", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pHsensitive_model_id, "", "", XML_TYPE_FLOAT, "");
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_SENSITIVEMODEL", "Which pH effects model to use", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pHsensitive_model_id, "", "", XML_TYPE_FLOAT, "");
 
-	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_NUTVAL", "Whether the species nutritional value is sensitive to salinity or pH (mainly an issue for phytoplankton)", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagnutvaleffect_id, "", "", XML_TYPE_FLOAT, "");
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_NUTVAL", "Whether the species nutritional value is sensitive to salinity or pH (mainly an issue for phytoplankton)", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagnutvaleffect_id, "", "", XML_TYPE_FLOAT, "");
 
-	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_CONSTA", "Coefficient A of the pH effects function", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pH_constA_id, "", "", XML_TYPE_FLOAT, "");
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_CONSTA", "Coefficient A of the pH effects function", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pH_constA_id, "", "", XML_TYPE_FLOAT, "");
 
-	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_CONSTB", "Coefficient B of the pH effects function", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pH_constB_id, "", "", XML_TYPE_FLOAT, "");
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_CONSTB", "Coefficient B of the pH effects function", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pH_constB_id, "", "", XML_TYPE_FLOAT, "");
 
-	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_KN", "Inflection point in moond form of pH effects function", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, KN_pH_id, "", "", XML_TYPE_FLOAT, "");
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_KN", "Inflection point in moond form of pH effects function", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, KN_pH_id, "", "", XML_TYPE_FLOAT, "");
 
-	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_OPTIMAL", "Optimal pH level for the group", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, optimal_pH_id, "", "", XML_TYPE_FLOAT, "");
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_OPTIMAL", "Optimal pH level for the group", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, optimal_pH_id, "", "", XML_TYPE_FLOAT, "");
 
-	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_CORRECTION", "pH correction factor in nonlinear effects function", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pH_correction_id, "", "", XML_TYPE_FLOAT, "");
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_CORRECTION", "pH correction factor in nonlinear effects function", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pH_correction_id, "", "", XML_TYPE_FLOAT, "");
 
-	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_CONTRACT_TOL", "Amount that pH change contracts salinity or temperature tolerance", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, contract_tol_id, "", "", XML_TYPE_FLOAT, "");
-
-    Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_MINPH", "Minimum pH for piece wise shape", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, min_pH_id, "", "", XML_TYPE_FLOAT, "");
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_CONTRACT_TOL", "Amount that pH change contracts salinity or temperature tolerance", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, contract_tol_id, "", "", XML_TYPE_FLOAT, "");
     
-    Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_MAXPH", "Maximum pH for piece wise shape", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, max_pH_id, "", "", XML_TYPE_FLOAT, "");
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_MINPH", "Minimum pH for piece wise shape", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, min_pH_id, "", "", XML_TYPE_FLOAT, "");
     
-	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_FLAGCONTRACT_TOL", "Whether the species growth or non predation mortality is sensitive to pH", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagcontract_tol_id, "", "", XML_TYPE_FLOAT, "");
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_MAXPH", "Maximum pH for piece wise shape", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, max_pH_id, "", "", XML_TYPE_FLOAT, "");
+    
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_FLAGCONTRACT_TOL", "Whether the species growth or non predation mortality is sensitive to pH", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagcontract_tol_id, "", "", XML_TYPE_FLOAT, "");
+    
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_ACID_SENSITIVE", "Whether senstive to acid sulphate soils", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagacidsensitive_id, "", "", XML_TYPE_FLOAT, "");
 
-	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_TROPHSENSITIVE", "Whether the species availability to predators is sensitive to pH", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagpredavaileffect_id, "", "", XML_TYPE_FLOAT, "");
-    
-    Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_ACID_SENSITIVE", "Whether senstive to acid sulphate soils", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagacidsensitive_id, "", "", XML_TYPE_FLOAT, "");
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_TROPHSENSITIVE", "Whether the species availability to predators is sensitive to pH", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagpredavaileffect_id, "", "", XML_TYPE_FLOAT, "");
 
-	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_MORTSTART", "pH level where acidification induced mortality begins", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pHmortstart_id, "", "", XML_TYPE_FLOAT, "");
-    
-	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_MORTA", "maximum acidification mortality rate", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pHmortA_id, "", "", XML_TYPE_FLOAT, "");
-    
-	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_MORTB", "steepness of the acidification mortality curve", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pHmortB_id, "", "", XML_TYPE_FLOAT, "");
-    
-	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_MORTMID", "pH of midpoint of acidification mortality curve", "", "");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pHmortmid_id, "", "", XML_TYPE_FLOAT, "");
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_MORTSTART", "pH level where acidification induced mortality begins", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pHmortstart_id, "", "", XML_TYPE_FLOAT, "");
 
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_MORTA", "maximum acidification mortality rate", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pHmortA_id, "", "", XML_TYPE_FLOAT, "");
+
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_MORTB", "steepness of the acidification mortality curve", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pHmortB_id, "", "", XML_TYPE_FLOAT, "");
+
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_MORTMID", "pH of midpoint of acidification mortality curve", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pHmortmid_id, "", "", XML_TYPE_FLOAT, "");
+    }
 }
 
 
@@ -2815,7 +2836,7 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
     Create_Species_ParamXML(bm, fileName, fp, groupingNode, intersp_depend_recruit_id, "Flag indicating interspecies dependence of recruitment: 0 = none, 1 = linear, 2 = inverse", "", XML_TYPE_INTEGER, "");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, intersp_depend_sp_id, "ID of species recruitment dependent on", "", XML_TYPE_INTEGER, "");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, intersp_depend_scale_id, "Scalar for dependency of recruitment", "", XML_TYPE_FLOAT, "");
-    
+
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, rec_HabDepend_id, "If recruitment is habitat dependent", "", XML_TYPE_FLOAT, "");
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, prop_spawn_lost_id, "Proportion of age structured biomass pool lost in spawning process", "", XML_TYPE_FLOAT, "0-1");
@@ -2849,10 +2870,10 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_spawn_temp_id, "Minimum spawning temperature", "deg C", XML_TYPE_FLOAT, "4.0 - 22.0");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, max_spawn_temp_id, "Maximum spawning temperature", "deg C", XML_TYPE_FLOAT, "21.0 - 25.0");
 
-	if (bm->flagsaltdepend) {
+	//if (bm->flagsaltdepend) {
 		Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_spawn_salt_id, "Minimum spawning salinity", "", XML_TYPE_FLOAT, "");
 		Create_Species_ParamXML(bm, fileName, fp, groupingNode, max_spawn_salt_id, "Maximum spawning salinity", "", XML_TYPE_FLOAT, "");
-	}
+	//}
 
 	if(bm->containsMCPYr){
 		groupAttribute = Parse_File(bm, fp, fileName, groupingNode, "FLAG_TIME_AGE", "^Time_Age_", "Day of year that the group ages.", "day", XML_TYPE_FLOATARRAY,
@@ -3312,6 +3333,7 @@ void createIceXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
 
 }
 
+
 void createInvaderXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
     
@@ -3330,6 +3352,75 @@ void createInvaderXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderSpeed", "", "", XML_TYPE_FLOAT, "");
     
     
+}
+
+/**
+ * Create the contaminant XML.
+ *
+ *
+ *
+ */
+void createContaminantsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+	xmlNodePtr groupingNode;
+	int cIndex, sp;
+	char varStr[STRLEN];
+	char longStr[STRLEN];
+
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Contaminant_Related", "Contaminant related values", "", "");
+
+	for(cIndex = 0; cIndex < bm->num_contaminants; cIndex++){
+		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].isDetritus == FALSE){
+				sprintf(varStr, "%s_%s_uptake_rate", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				sprintf(longStr, "Uptake rate of group %s of contaminant %s.", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOAT, "");
+
+				sprintf(varStr, "%s_%s_uptake_option", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				sprintf(longStr, "Uptake option of group %s of contaminant %s.", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_INTEGER, "");
+
+				sprintf(varStr, "%s_%s_LD50", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				sprintf(longStr, "LD50 value of group %s of contaminant %s.", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOAT, "");
+
+				sprintf(varStr, "%s_%s_LD100", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				sprintf(longStr, "LD100 value of group %s of contaminant %s.", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOAT, "");
+
+				sprintf(varStr, "%s_%s_TimeToLD50", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				sprintf(longStr, "Time to LD50 value of group %s of contaminant %s.", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOAT, "");
+
+				set_keyprm_errfn(warn);
+				sprintf(varStr, "%s_%s_Cx", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				sprintf(longStr, "Cx value of group %s of contaminant %s.", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOAT, "");
+
+				sprintf(varStr, "%s_%s_Cy", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				sprintf(longStr, "Cy value of group %s of contaminant %s.", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOAT, "");
+
+				set_keyprm_errfn(quit);
+				sprintf(varStr, "%s_%s_InstantDoseMortality", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				sprintf(longStr, "Instant Dose Mortality value of group %s of contaminant %s.", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_INTEGER, "");
+                
+				set_keyprm_errfn(quit);
+				sprintf(varStr, "%s_%s_GrowthThresh", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				sprintf(longStr, "Threshold value of contaminant %s when %s sees growth effects ", bm->contaminantStructure[cIndex]->contaminant_name, FunctGroupArray[sp].groupCode);
+				Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOAT, "");
+
+                set_keyprm_errfn(quit);
+				sprintf(varStr, "%s_%s_GrowthEffect", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				sprintf(longStr, "Growth effect for group %s once contaminant %s above the threshold", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+				Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOAT, "");
+			}
+		}
+
+		sprintf(varStr, "%s_half_life", bm->contaminantStructure[cIndex]->contaminant_name);
+		sprintf(longStr, "Half life of contaminant %s.", bm->contaminantStructure[cIndex]->contaminant_name);
+		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOAT, "");
+	}
 }
 
 
@@ -3423,6 +3514,10 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 
 	/* Invading species related */
     createInvaderXML(bm, fp, fileName, doc, rootnode);
+    
+	/* Contaminants values */
+	if(bm->track_contaminants)
+		createContaminantsXML(bm, fp, fileName, doc, rootnode);
 
 	/* Save to the output file */
 	xmlSaveFormatFileDestFolder(bm->destFolder, outputFileName, doc, 1);

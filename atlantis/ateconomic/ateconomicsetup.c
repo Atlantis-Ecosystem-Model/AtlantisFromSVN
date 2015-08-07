@@ -211,7 +211,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 					   /* If using Bulk TAC then scale up allocation accordingly - so goes from annual to the multi-year period length */
 					   if( bm->bulkTAC && (FunctGroupArray[sp].speciesParams[tac_resetperiod_id] > 1.0)) {
-						   bm->QuotaAlloc[i][b][sp][owned_id] *= FunctGroupArray[sp].speciesParams[tac_resetperiod_id];
+						   bm->QuotaAlloc[nf][b][sp][owned_id] *= FunctGroupArray[sp].speciesParams[tac_resetperiod_id];
 					   }
 
 					   // Get final sum
@@ -279,6 +279,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 					/* Get expected discards */
 					if (bm->TemporalBycatchAvoid || bm->SpatialBycatchAvoid) {
+						loadDetFC = 0.0; /* Deal with compiler warning */
 						flagspdiscard = (int) (bm->SP_FISHERYprms[sp][nf][flagdiscard_id]);
 						chrt = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
 						switch (flagspdiscard) {

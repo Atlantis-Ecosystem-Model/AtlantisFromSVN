@@ -117,7 +117,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
 			}
 
 		/* Step 2 calculate the standard deviation */
-			for (cohort = age_mat; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
+			for (cohort = startage; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
 				base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
 
 				param_value = Get_Trait_value(bm, species, cohort, ntrait, llogfp);
@@ -387,7 +387,7 @@ void Do_Phenotyic_Expression(MSEBoxModel *bm, int species, FILE *llogfp) {
 			}
 
 			for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++){
-				basecohort = floor (cohort / sp_numGeneTypes);
+				basecohort = (int)floor (cohort / sp_numGeneTypes);
 				ng = cohort - (basecohort * sp_numGeneTypes);
 				p_ageup = FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i];
 				dennow = VERTinfo[species][cohort][DEN_id] * p_ageup;
@@ -551,7 +551,7 @@ void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp) {
 		}
 
 		for (cohort = ((FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes) - 1); cohort >= 0; cohort--){
-			basecohort = floor (cohort / sp_numGeneTypes);
+			basecohort = (int)floor (cohort / sp_numGeneTypes);
 			ng = cohort - (basecohort * sp_numGeneTypes);
 			stdev_map = DNA[species].stdev_gene_map[ng];
 			if (basecohort < 1)

@@ -10,15 +10,18 @@
 #include <ctype.h>
 #include <time.h>
 #include <string.h>
+
+#ifdef _WIN32
+#include <windows.h>
+#include <direct.h>
+#else
+#include <unistd.h>
+#endif
+
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
-#ifdef _WIN32
-#include <windows.h>
-#else
-#include <unistd.h>
 
-#endif
 /* Assessment and fisheries data storage */
 #define commerical_id 0
 #define survey_id 1
@@ -49,7 +52,7 @@ double Read_SS3_Report_File(MSEBoxModel *bm, int species, char *folderName) {
 	double catch;
 	double RBC;
 
-	getcwd(buf, STRLEN);
+	_getcwd(buf, (int)STRLEN);
 	printf("getcwd = %s\n", buf);
 
 	if ((fid = fopen(outputFileName, "r")) == NULL)
@@ -139,9 +142,9 @@ double Read_SS3_Par_File(MSEBoxModel *bm, char *folderName) {
     char str[STRLEN];
 	char seps[] = " ";
 	char *varStr;
-	double ans;
+	double ans = 0.0;
     
-	getcwd(buf, STRLEN);
+	_getcwd(buf, STRLEN);
 	printf("getcwd = %s\n", buf);
     
 	if ((fid = fopen(outputFileName, "r")) == NULL)
@@ -348,18 +351,18 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	int nseas = 1;
 	int nAgeBins;
 	int Nsexes = bm->K_num_sexes;
-	int AccumAge = FunctGroupArray[groupIndex].speciesParams[AccumAge_id];  // TODO: Or should this be bm->RBCestimation.RBCspeciesParam[groupIndex][AccumAge_id] ?
+	int AccumAge = (int)FunctGroupArray[groupIndex].speciesParams[AccumAge_id];  // TODO: Or should this be bm->RBCestimation.RBCspeciesParam[groupIndex][AccumAge_id] ?
 	int HistYrMin;
-	int numYears, allregion, nf, num, it, s, part, gender, l, ageIndex;
+	int numYears, allregion, nf, num, it, s, part = 0, gender, l, ageIndex;
 	double cpcv, disccv;
 	char *emptySex;
 	double Nsex_samp = 1;
 
 	if (bm->RBCestimation.RBCspeciesArray[groupIndex].CurrentYear == (bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] - 1))
-		HistYrMin = bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id];
+		HistYrMin = (int)bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id];
         //HistYrMin = 0;
 	else
-		HistYrMin = bm->RBCestimation.RBCspeciesArray[groupIndex].CurrentYear + 1 - bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id];
+		HistYrMin = (int)bm->RBCestimation.RBCspeciesArray[groupIndex].CurrentYear + 1 - (int)bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id];
 
 	printf("maxyr = %d\n", maxyr);
 	numYears = maxyr + 1;	// - HistYrMin + 1;
@@ -542,7 +545,7 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	fprintf(fid, "0 #_N_meanbodywt_obs\n");
 	fprintf(fid, "30 #_DF_for_meanbodywt_T-distribution_like\n");
 
-	emptySex = (char *) malloc(sizeof(char) * 2 * (int) bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id]);
+	emptySex = (char *) malloc(sizeof(char) * 2 * (size_t) bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id]);
 	//strcpy(emptySex, "");
 
 	for (index = 0; index < (int) bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id]; index++) {
@@ -657,7 +660,7 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	fprintf(fid, "\n");
 
 	free(emptySex);
-	emptySex = (char *) malloc(sizeof(char) * 2 * (int) bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id]);
+	emptySex = (char *) malloc(sizeof(char) * 2 * (size_t) bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id]);
 	strcpy(emptySex, "");
 
 	for (index = 0; index < (int) bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id]; index++) {
@@ -668,7 +671,7 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	}
 
 	/* Need high resolution age sampling data */
-	nAgeBins = bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id];
+	nAgeBins = (int)bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id];
 
 	fprintf(fid, "%d #_N_age_bins\n", (int) (bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id]));
 
@@ -813,15 +816,15 @@ void Write_SS_Control_File(MSEBoxModel *bm, char *dirName, char *fileName, int m
 	int HistYrMin;
     //int Growthage_L1 = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][Growthage_L1_id]);
 	double Nsexes = (double) (bm->K_num_sexes);
-	int *dflt = malloc(sizeof(int) * bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
+	int *dflt = malloc(sizeof(int) * (size_t)bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
 	int allregion = 0;    // uses weighted sum over regions, assume assessment doesn't know about regions
 	int recruit_sp;
 
 	if (bm->RBCestimation.RBCspeciesArray[groupIndex].CurrentYear == (bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMax_id] - 1))
-		HistYrMin = bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id];
+		HistYrMin = (int)bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id];
         //HistYrMin = 0;
 	else
-		HistYrMin = bm->RBCestimation.RBCspeciesArray[groupIndex].CurrentYear + 1 - bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id];
+		HistYrMin = (int)bm->RBCestimation.RBCspeciesArray[groupIndex].CurrentYear + 1 - (int)bm->RBCestimation.RBCspeciesParam[groupIndex][HistYrMin_id];
 
 	sscanf(bm->t_units, "seconds since %d-%s", &startYear, str);
 

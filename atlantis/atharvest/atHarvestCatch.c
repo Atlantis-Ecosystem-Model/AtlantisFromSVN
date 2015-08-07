@@ -114,8 +114,8 @@ int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug
     if (*SPtoFC < 0.0)
         *SPtoFC = 0.0;
     
-    if (returnValue < 0.0)
-        returnValue = 0.0;
+    if (returnValue < 0)
+        returnValue = 0;
 
 	return returnValue;
 }
@@ -492,7 +492,7 @@ double Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
 double Get_Catch_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, double *gear_change_scale, int *sel_curve) {
 
 	double sel, addlsm, addsigma;
-	int flagchangeSEL, SEL_num_changes, i, now_change, past_change, sel_curveB;
+	int flagchangeSEL, SEL_num_changes, i, now_change = 0, past_change, sel_curveB;
 
 	/* Calculate selectivity - size based only applies to vertebrates not
 	 the biomass pool invertebrates */
@@ -571,7 +571,7 @@ double Get_Positional_Availability(MSEBoxModel *bm, int sp, int nf, int do_debug
 }
 
 double Harvest_Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int nf, double q, int do_debug, FILE *llogfp) {
-	double scaler, p_fished, k_patchcover, pop_prop;
+	double scaler = 1.0, p_fished, k_patchcover, pop_prop;
 	int flagsphabitat;
 
 	/* Availability - take account of area fished */
@@ -617,6 +617,8 @@ double Harvest_Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int 
       if (k_pattern == 0) pop_prop = q * k_patchcover;
       else pop_prop = log(1.0 + q * k_patchcover * k_pattern) / k_pattern;
       scaler = (1.0 - min(1.0, pow(pop_prop, k_patches)));
+      break;
+
 	default:
 		quit("No such habitat patchiness algorithm defined (%d) - value must be between 0 and 1 currently\n", flagsphabitat);
 		break;
@@ -768,7 +770,7 @@ double Get_Swept_Area(MSEBoxModel *bm, int nf, double *gear_change_scale) {
 
 double Get_Fisheries_Escapment(MSEBoxModel *bm, int sp, int nf, double li, int do_debug, FILE *llogfp) {
 	int flagspescapement;
-	double FCescape, Ka_escape, Kb_escape;
+	double FCescape = 0, Ka_escape, Kb_escape;
 
 	/* Fisheries escapement - those fish that escape alive and so are effectively
 	 never caught */

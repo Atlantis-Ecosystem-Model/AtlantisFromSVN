@@ -424,7 +424,7 @@ void Ecology_Read_pCO2_TS(MSEBoxModel *bm, char *key, TimeSeries **ts,
 		fprintf(bm->logFile, "Reading in pCO2 time series forcing file\n");
 
 	/* Open the file */
-	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
+	if ((fp = Open_Input_File(bm->inputFolder, bm->forceIfname, "r")) == NULL)
 		quit("readpCO2TimeSeries: Can't open %s\n", bm->forceIfname);
 
 	/** Get time series **/

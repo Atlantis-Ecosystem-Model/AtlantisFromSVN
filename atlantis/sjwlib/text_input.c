@@ -49,7 +49,7 @@ int nextline(char *line, long int n, FILE *fp)
     char *s;
 
     do {
-	s = fgets(line, n, fp);
+	s = fgets(line, (int)n, fp);
     } while( s && (iscommentline(line)||isblankline(line)) );
 
     if( s == NULL )

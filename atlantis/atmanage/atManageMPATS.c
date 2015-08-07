@@ -108,7 +108,6 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp) {
     }
     if (endyr > orig_endyr)
         endyr = orig_endyr;  // So don't try and read in a set of values larger than array size.
-    
 
 	/* Populate full lists of MPAs */
 	loading_done = 0;

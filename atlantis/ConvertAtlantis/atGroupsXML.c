@@ -82,7 +82,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 
 		ch = buf[0];
 
-		if (ch != '\t' && ch != '\n' && ch != '#') {
+		if (ch != '\t' && ch != '\n' && ch != '#' && ch != ',') {
 
 			/* Create the node for the group */
 			groupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "FunctionalGroup", "The defintion of a functional group", "", "");

@@ -28,7 +28,8 @@
 				UsePrecompiledHeader="0"
 				WarningLevel="4"
 				Detect64BitPortabilityProblems="TRUE"
-				DebugInformationFormat="4"/>
+				DebugInformationFormat="4"
+				DisableSpecificWarnings="4100"/>
 			<Tool
 				Name="VCCustomBuildTool"/>
 			<Tool
@@ -130,6 +131,9 @@
 				RelativePath=".\atcalibtools.c">
 			</File>
 			<File
+				RelativePath=".\atContaminants.c">
+			</File>
+			<File
 				RelativePath=".\atcoral.c">
 			</File>
 			<File
@@ -205,6 +209,9 @@
 			</File>
 			<File
 				RelativePath=".\include\atbiolUtil.h">
+			</File>
+			<File
+				RelativePath=".\include\atContaminants.h">
 			</File>
 			<File
 				RelativePath=".\include\atecology.h">

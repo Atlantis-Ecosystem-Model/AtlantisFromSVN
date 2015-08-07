@@ -42,9 +42,9 @@ int strcasecmp(const char *s1, const char *s2) {
 	return(0);
 }
 
-int strncasecmp(const char *s1, const char *s2, int n) {
+int strncasecmp(const char *s1, const char *s2, size_t n) {
 
-	int i;
+	unsigned int i;
 
 
 	if (n > (int) min(strlen(s1),strlen(s2)) ) return(-1);

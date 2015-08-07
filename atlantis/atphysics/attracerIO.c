@@ -267,11 +267,11 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 		fprintf(stderr, "readBMTracerInfo: %ld tracers in file\n", n);
 
 	/* Allocate space for tracer info */
-	if ((bm->tinfo = (TracerInfo *) malloc(n * sizeof(TracerInfo))) == NULL)
+	if ((bm->tinfo = (TracerInfo *) malloc((size_t)n * sizeof(TracerInfo))) == NULL)
 		quit("readBMTracerInfo: Can't allocate memory for info\n");
 
 	/* Clear tracer info */
-	memset(bm->tinfo, 0, n * sizeof(TracerInfo));
+	memset(bm->tinfo, 0, (size_t)n * sizeof(TracerInfo));
 
 	/* Loop over the tracer variables to read info */
 	for (i = 0; i < n; i++) {
@@ -488,10 +488,10 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 	}
 
 	/* Store number of tracers */
-	bm->ntracer = n;
+	bm->ntracer = (int)n;
 	for (b = 0; b < bm->nbox; b++) {
-		bm->boxes[b].ntr = n;
-		bm->boxes[b].sm.ntr = n;
+		bm->boxes[b].ntr = (int)n;
+		bm->boxes[b].sm.ntr = (int)n;
 		bm->boxes[b].ice.ntr = nice;
 	}
 

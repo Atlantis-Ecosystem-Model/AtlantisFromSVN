@@ -1120,7 +1120,7 @@ void Util_XML_Replace_Node_Value(int type, xmlNodePtr parent, char *attributeNam
 		free(newNodeValue);
 
 	} else {
-		currentValue = (char *) malloc(sizeof(char) * size * 10);
+		currentValue = (char *) malloc(sizeof(char) * (size_t)(size * 10));
 		strcpy(currentValue, "0.0");
 		for (i = 1; i < size; i++)
 			strcat(currentValue, " 0.0");
@@ -1324,6 +1324,7 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 	char *unitTypes[] =  { "us", "usec",  "ms",  "msec",  "s",  "sec",  "second",  "min", "minute",  "h",  "hr", "hour",  "d",  "day",  "week"};
 	int numUnits = 15;
 	int i;
+	void (*fn)(char *format, ...) = keyprm_errfn;
 
 	/* Loop for all lines */
 	fseek(infile, 0L, 0);
@@ -1369,7 +1370,7 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 				Util_XML_Add_Node_Property(returnNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
 				Util_XML_Add_Node_Property(returnNode, "AttributeRecommendedValue", recommendedValue);
 
-				set_keyprm_errfn(quit);
+				set_keyprm_errfn(fn);
 
 				return returnNode;
 			}
@@ -1450,7 +1451,7 @@ static char *Replace_String_Entry(char *valueStr, char *replaceStr, int size, in
 	int i;
 	char tempStr[256];
 	char dummyString[100] = "0.0";
-	char *returnString = (char *) malloc(sizeof(char) * size * 100);
+	char *returnString = (char *) malloc(sizeof(char) * (size_t)(size * 100));
 
 	/* Read in value until size is reached. */
 	for (i = 0; i < size; ++i) {
@@ -1490,7 +1491,7 @@ static char *Replace_String_Entry(char *valueStr, char *replaceStr, int size, in
  */
 static int *Parse_Into_Int_Array(char *fileName, char *paramName, char *valueStr, int size, int entry_type) {
 	int i;
-	int *values = (int *) malloc(size * sizeof(int));
+	int *values = (int *) malloc((size_t)size * sizeof(int));
 	char *varStr;
 	char seps[] = " ,\t";
 	int val;
@@ -1575,10 +1576,10 @@ int Util_XML_Read_Array_Integer(int type, char *fileName, xmlNodePtr parent, int
 //static
 double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr, int size, int entry_type) {
 	int i;
-	double *values = (double *) malloc(size * sizeof(double));
+	double *values = (double *) malloc((size_t)size * sizeof(double));
 	char *varStr;
 	char seps[] = " ,\t";
-	double val, lastval;
+	double val, lastval = 0.0;
 	char *valueCopy = (char *)malloc(sizeof(char) *STRLEN);
 
 	valueCopy  = strcpy(valueCopy, valueStr);
@@ -1668,7 +1669,7 @@ int Util_XML_Read_Array_Double(int type, char *fileName, char *errorPath, xmlNod
  * \brief Read in string array.
  *
  */
-int Util_XML_Read_Array_String(int type, char *fileName, char *errorPath, xmlNodePtr parent, int entry_type, char *key, char ***p, int size) {
+int Util_XML_Read_Array_String(int type, char *fileName, char *errorPath, xmlNodePtr parent, char *key, char ***p, int size) {
 	xmlNodePtr attributeNode;
 	char *values;
 	char xpath[1000];
@@ -2115,6 +2116,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
                 }
             //}
 			break;
+        case NOT_USED:	/* Intentional follow through */
 		default:
 			quit("Util_XML_Read_Species_Param: paramID %s is not found. Add to the switch statement in Util_XML_Read_Species_Param.\n",
 					speciesParamStructArray[index].tag);

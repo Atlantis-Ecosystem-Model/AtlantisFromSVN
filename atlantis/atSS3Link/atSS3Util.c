@@ -70,7 +70,7 @@ void GenMnomial(double *prop, int ndim, int tc, double *c, int *iseed, int withr
 	for (i=0;i<tc;i++){
         a = 0;
 		do{
-			a1 = (int) (ran3(iseed)*np+1);
+			a1 = (int) (ran3(iseed)*(float)np+1);
 			a = dum[a1];
 		} while (a<=0 && withrep);
 		if (a>0) c[a] += 1;   // add if (a>0) -  a can be 0 if proportion=0 8.Apr.08
@@ -98,7 +98,7 @@ void INVM(double **A, double **AI, int n){
     int *INDEX;
 	double *col;
 
-	INDEX = Util_Alloc_Init_1D_Int(n, 0.0);
+	INDEX = Util_Alloc_Init_1D_Int(n, 0);
 	col = Util_Alloc_Init_1D_Double(n, 0.0);
 
 	for( i=0 ; i < n; i++)
@@ -157,7 +157,7 @@ void MULTMV(double **AA, double *B, double *C, int n, int m){
 //
 // ******************************************************************************
 void LUDCMP (double **AA, int n, int *INDX, double *d){
-    int i, j, k, imax;
+    int i, j, k, imax = 0;
     double tiny = 1.0e-20;
     double big, dum, sum, temp;
     double *VV;

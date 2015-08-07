@@ -13,14 +13,15 @@
 #include <ctype.h>
 #include <time.h>
 #include <string.h>
-#include <sjwlib.h>
-#include <atlantisboxmodel.h>
-#include <atUtilLib.h>
 #ifdef _WIN32
 #include <windows.h>
+#include <direct.h>
 #else
 #include <unistd.h>
 #endif
+#include <sjwlib.h>
+#include <atlantisboxmodel.h>
+#include <atUtilLib.h>
 #include <atSS3LinkPrivate.h>
 
 static FILE *histfp;
@@ -48,12 +49,12 @@ void SS3Link_Free(MSEBoxModel *bm){
    passed as the program's argument list.  Returns the process id of
    the spawned process.  */
 
-int spawn (char* program, int timeout, int startTime, int sleepTime, char** arg_list) {
+int spawn (char* program, unsigned int timeout, unsigned int startTime, unsigned int sleepTime, char** arg_list) {
 #ifndef _WIN32
   pid_t child_pid;
   int started = FALSE;
 
-  int time = 0;
+  unsigned int time = 0;
 
   sleep(2);
 
@@ -109,9 +110,9 @@ int spawn (char* program, int timeout, int startTime, int sleepTime, char** arg_
 
 //void Start_SS3_Link(MSEBoxModel *bm, char *folderName) {
 void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
-	static int timeout = 60;
-	static int sleepTime = 1;
-	static int startTime = 10;
+	static unsigned int timeout = 60;
+	static unsigned int sleepTime = 1;
+	static unsigned int startTime = 10;
 	int result;
 	char *folderName = "SS3LinkFolder";
 	char dataFileName[STRLEN];
@@ -122,12 +123,12 @@ void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	sprintf(controlFileName, "%sControlFile.ctl", FunctGroupArray[species].groupCode);
 
 	/* First rm all the contents of the folder */
-	result = chdir(folderName);
+	result = _chdir(folderName);
 
 	if(result >=0){
 		system("rm *.*");
 
-		chdir("..");
+		_chdir("..");
 
 		//system("cp Simple/simple.dat TestFolder");
 		//system("cp Simple/simple.ctl TestFolder");
@@ -147,13 +148,13 @@ void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	//abort();
 	spawn("./child", timeout, startTime, sleepTime, NULL);
 
-	result = chdir(folderName);
+	result = _chdir(folderName);
 
 	if(result >=0){
 		bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = Read_SS3_Report_File(bm, species, folderName);
 		printf("RBC = %e\n", bm->RBCestimation.RBCspeciesParam[species][RBCest_id]);
         bm->RBCestimation.RBCspeciesParam[species][MaxConvergCrit_id] = Read_SS3_Par_File(bm, folderName);
-		chdir("..");
+		_chdir("..");
 	}
 
 	printf("got to here\n");
@@ -228,7 +229,7 @@ void WriteHistory(MSEBoxModel *bm, int groupIndex) {
 
 void WriteHistoryFile(FILE *fid, MSEBoxModel *bm)
 {
-	int iy, f, groupIndex, region, Nfleets, Nstocks;
+	int iy, f, groupIndex, region, Nfleets = 0, Nstocks;
 	double totcatch, totdisc, sb0;
 
 	for (iy = bm->RBCestimation.HistYrMin; iy < bm->RBCestimation.HistYrMax; iy++){

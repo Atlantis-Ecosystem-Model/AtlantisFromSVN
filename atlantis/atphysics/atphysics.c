@@ -80,6 +80,7 @@ void Saturation_Check(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
 void settleBMwc(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp);
 void sourceSink(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
 void salinityBM(MSEBoxModel *bm, double ***newwctr);
+void pHBM(MSEBoxModel *bm, double ***newwc);
 void temperatureBM(MSEBoxModel *bm, double ***newwctr);
 void transportBM(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
 void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputData);
@@ -284,14 +285,14 @@ void initPhysics(MSEBoxModel *bm) {
 		 * bio-irrigation and bio-turbation processes
 		 */
 		readkeyprm_s(pfp, "biosedprofile", buf);
-		bm->biosedprofile = tolower(buf[0]);
+		bm->biosedprofile = (char)tolower((int)buf[0]);
 		//TODO: Put in error checking here.
 
 		/* Read functional form of depth dependence of
 		 * oxygen distribution
 		 */
 		readkeyprm_s(pfp, "biooxprofile", buf);
-		bm->biooxprofile = tolower(buf[0]);
+		bm->biooxprofile = (char)tolower((int)buf[0]);
 		//TODO: Put in error checking here.
 
 		/* Read coefficient used to set baseline temperature for the model
@@ -541,8 +542,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->decay_wc == 1 || bm->decay_sed == 1)
 		decayBM(bm, newwctr, newsedtr);
 
-
- 	/* Resuspension, sediments.
+	/* Resuspension, sediments.
 	 * This should be done before settling so that coarse
 	 * particles which are resuspended immediately fall
 	 * out again and are not transported elsewhere in
@@ -625,6 +625,12 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->use_saltfiles)
 		salinityBM(bm, newwctr);
     
+    /* pH forcing */
+	if(bm->use_pHfiles){
+		pHBM(bm, newwctr);
+	}
+    
+    /* Force other tracers */
 	if (bm->use_forceTracers) {
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
 			tracerForcingBM(bm, newwctr, &(bm->forceTracerInput[tracerIndex]));

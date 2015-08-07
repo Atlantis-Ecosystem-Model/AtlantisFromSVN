@@ -65,7 +65,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	double age_scale_catch, active_scale, tsEvaled;
 	double saleprice, maxsaleprice;
 	double catch_step = 0.0;
-	int flagchangeDISCRD, DISCRD_num_changes, i, now_change, mustkeep, flagspdiscard;
+	int flagchangeDISCRD, DISCRD_num_changes, i, now_change = 0, mustkeep, flagspdiscard;
 	int ts_id;
 	double ts_dtscale = 86400.0 / bm->dt; // As timeseries generating code assumes timestep of 86400 timestep
 	int flagmanage = (int) (bm->FISHERYprms[nf][flagmanage_id]);
@@ -164,7 +164,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	case impose_discard: /* Read from time series */
 		boxkey_id = bm->BoxKeyMap[bm->current_box][discardkey_id];
 
-		if (discardkey_id > -1) {
+		if (boxkey_id > -1) {
 			FisheryTimeSeries *this_tsDiscard = &tsDiscard[boxkey_id];
 			ts_id = tsdiscardid[guildcase];
 
@@ -334,7 +334,7 @@ void Do_Dependent_Discards(MSEBoxModel *bm, int impose_catch_depend_discard, int
 	} else {
 		for(i=0; i<bm->K_num_tot_sp; i++){
 			for(bcohort=0; bcohort<FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; bcohort++){
-				icohort = floor(bcohort / FunctGroupArray[i].numGeneTypes);
+				icohort = (int)floor(bcohort / FunctGroupArray[i].numGeneTypes);
 				bm->DependDiscardsTot[nf][i][bcohort] += Calc_Dependent_Discards_For_Other_Species(bm, i, icohort, guildcase, chrt, nf, vert_scale, base_catch_sp, llogfp);
 			}
 		}
@@ -462,7 +462,7 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 		double li, double vert_scale, double Biom, int boxkey_id, double loadFC, double tsDetFC, double loadDetFC, double *SPtoFC, double mpa_losses,
 		FILE *llogfp) {
 
-	double step1, step2, FCdiff, step3, biomCarryOver, disCarryOver;
+	double step1, step2, FCdiff, step3, biomCarryOver = 0.0, disCarryOver = 0.0;
 	int flagspdiscard, adbox, chkbox;
 
 	flagspdiscard = (int) (bm->SP_FISHERYprms[guildcase][nf][flagdiscard_id]);
@@ -591,7 +591,7 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 
 	if (biomCarryOver > 0) {
 		step1 = Biom - (*SPtoFC);
-		/**/
+		/****/
 		if (do_debug) {
 			fprintf(llogfp, "Time %e %s-%d box%d %e catch to catchup from spare %e biom\n", bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, bm->current_box,
 					biomCarryOver, step1);

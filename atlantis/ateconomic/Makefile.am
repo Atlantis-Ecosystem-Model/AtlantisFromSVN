@@ -16,4 +16,4 @@ libateconomic_a_SOURCES = ateconhelp.c  ateconindicator.c ateconomic.c ateconomi
 CFLAGS=
 
 WARN += -Wno-unused-parameter
-WARN += -Werror
+#WARN += -Werror

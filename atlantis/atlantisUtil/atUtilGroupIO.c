@@ -239,7 +239,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					numGroups, convertedXMLFileName, bm->K_num_tot_sp);
 		}
 
-		FunctGroupArray = (FunctionalGroupStruct *) malloc(sizeof(FunctionalGroupStruct) * (bm->K_num_tot_sp + 1));
+		FunctGroupArray = (FunctionalGroupStruct *) malloc(sizeof(FunctionalGroupStruct) * (size_t)(bm->K_num_tot_sp + 1));
 
 #ifdef ORIGINAL_GROUP_ORDER
 		if(numGroups > 62)
@@ -362,6 +362,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 			if(bm->terrestrial_on){
 				Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLandActive", &FunctGroupArray[groupIndex].isLandActive);
+			}else{
+				FunctGroupArray[groupIndex].isLandActive = 0;
 			}
 
 			// Check the lines
@@ -627,6 +629,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	//printf("Creating functional group arrays on read-in\n");
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
+
+		/* Set to Null now so we can work out if its allocated later */
+		FunctGroupArray[i].co_sp = NULL;
+
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
 			FunctGroupArray[i].structNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
 			FunctGroupArray[i].resNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
@@ -754,6 +760,13 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 			FunctGroupArray[i].ratioGained = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 3, 0.0);
 			FunctGroupArray[i].ratioGainedGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 3, 3, 0.0);
+
+		}
+
+		if(bm->track_contaminants){
+			FunctGroupArray[i].contaminantTracers = Util_Alloc_Init_2D_Int(bm->num_contaminants, FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].contaminantSpMort = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].calcCLinearMort = Util_Alloc_Init_2D_Double(3, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 
 		}
 	}
@@ -1073,6 +1086,12 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 
 		}
 
+		if(bm->track_contaminants){
+			i_free2d(FunctGroupArray[i].contaminantTracers);
+			free(FunctGroupArray[i].contaminantSpMort);
+			free2d(FunctGroupArray[i].calcCLinearMort);
+		}
+
 		if(bm->flag_macro_model)
 			free1d(FunctGroupArray[i].pSP_SG_eat);
 
@@ -1102,8 +1121,6 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free4d(FunctGroupArray[i].boxPopRatio);
 			free1d(FunctGroupArray[i].FSPB);
 			free1d(FunctGroupArray[i].scaled_FSPB);
-			
-			
 			break;
 		case BIOMASS:
 			free2d(FunctGroupArray[i].cohortSpeciesParams);

@@ -92,7 +92,7 @@ void readEconIndicatorParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
 
 		if(Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, errorString, attributeGroup, econIndicatorInputs[index].checkType, FisheryArray[fisheryIndex].fisheryCode,
-				&values, bm->FISHERYprms[fisheryIndex][nsubfleets_id]) == FALSE){
+				&values, (int)bm->FISHERYprms[fisheryIndex][nsubfleets_id]) == FALSE){
 			quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,  FisheryArray[fisheryIndex].fisheryCode, fileName);
 		}
 
@@ -171,7 +171,7 @@ void Read_Economic_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 	bm->hist_only = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "hist_only");
 	bm->hist_only_timeout = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "hist_only_timeout");
-    bm->rescale_post_burnin = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "rescale_post_burnin");
+    bm->rescale_post_burnin = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "rescale_post_burnin");
 
 	bm->DVstart = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "DVstart");
 	bm->TaxStart = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "TaxStart");

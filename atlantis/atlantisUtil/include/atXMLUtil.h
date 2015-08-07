@@ -56,7 +56,8 @@ typedef enum {
 	XML_TYPE_LOOKUP = 5,
 	XML_TYPE_BOOLEANARRAY = 6,
 	XML_TYPE_LOOKUPARRAY = 7,
-	XML_TYPE_STRING = 8
+	XML_TYPE_STRING = 8,
+	XML_TYPE_STRINGARRAY = 9
 } ATL_XML_ATTRIBUTE_TYPES;
 
 
@@ -74,6 +75,7 @@ typedef enum {
  *
  */
 typedef enum {
+	NOT_USED = -1,
 	SP_TURNED_ON = 0,
 	SP_ALL = 1,
 	SP_VERTS = 2,
@@ -110,7 +112,7 @@ typedef enum {
 	SP_PREDATOR_OR_BACT = 33,  /* All consumer groups plus bacteria */
 	SP_SG = 34,
 	SP_CORAL = 35,
-	SP_TIER_ASSESSMENT = 36,
+	//SP_TIER_ASSESSMENT = 36,
 	SP_CULTURED = 37,
 	SP_RUGOSITY = 38,
 	SP_COVER_SED_EP_FF = 39,
@@ -152,7 +154,7 @@ xmlNodePtr Util_XML_Create_Node_Next_Line(FILE *infile, char *fileName, xmlNodeP
 
 int Util_XML_Read_Array_Integer(int type, char *fileName, xmlNodePtr parent, int entry_type, char *key, int **p, int size);
 int Util_XML_Read_Array_Double(int type, char *fileName, char *errorPath, xmlNodePtr parent, int entry_type, char *key, double **p, int size);
-int Util_XML_Read_Array_String(int type, char *fileName, char *errorPath, xmlNodePtr parent, int entry_type, char *key, char ***p, int size);
+int Util_XML_Read_Array_String(int type, char *fileName, char *errorPath, xmlNodePtr parent, char *key, char ***p, int size);
 
 void Util_XML_Set_Node_Property(xmlNodePtr attributeNode, char *attributeName, char *attributeValue);
 void Util_XML_Add_Node_Property(xmlNodePtr attributeNode, char *attributeName, char *attributeValue);

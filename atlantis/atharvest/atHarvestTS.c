@@ -79,7 +79,7 @@ void Harvest_Read_Time_Series(char *folderPath, char *name, char *tsname, char *
 	readkeyprm_i(fp, keyn, &typts);
 
 	/* Allocate memory for list of time series */
-	if ((fts = (FisheryTimeSeries *) malloc(nnts * sizeof(FisheryTimeSeries))) == NULL)
+	if ((fts = (FisheryTimeSeries *) malloc((size_t)nnts * sizeof(FisheryTimeSeries))) == NULL)
 		quit("read%sTimeSeries: Can't allocate memory for %s time series list\n", tsname);
 
 	/* Read each fisheries time series input */

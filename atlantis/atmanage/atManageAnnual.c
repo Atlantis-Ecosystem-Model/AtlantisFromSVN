@@ -224,9 +224,9 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	int sp, nf, flag_sp, co_sp, co_sp2, co_TYPE, dont_scale, dont_scale2, do_assess, flagrecfish, in_quota, bim;
-	double totTAC, FC_ratio, FC2_ratio, spA_TAC, spB_TAC, spC_TAC, expect_spB, expect_spC, avg_DAS, num_DAS;
+	double totTAC, FC_ratio, FC2_ratio, spA_TAC, spB_TAC = 0, spC_TAC = 0, expect_spB = 0, expect_spC = 0, avg_DAS, num_DAS;
 	double spTotCumCatch, co_sp_TotCumCatch, co_sp2_TotCumCatch;
-	int year = ceil(bm->dayt / 365);
+	int year = (int)ceil(bm->dayt / 365);
     
     fprintf(llogfp,"Time: %e year %d\n", bm->dayt, year);
 
@@ -666,6 +666,8 @@ void AMS_Tiered_Assessment(MSEBoxModel *bm, int sp, FILE *llogfp) {
 				RBC_scale = bm->prop_decTAC;
 				bm->NAssess[sp][est_numyr_id] = 0;
 			}
+
+			RBC = 0.0; /* Deal with compiler warnings - RBC will be set later.*/
 			break;
 		case tier1: /* Tier 1 - Best quantitative assessment available */
 			if (Bcurr >= BrefA) {
@@ -734,6 +736,7 @@ void AMS_Tiered_Assessment(MSEBoxModel *bm, int sp, FILE *llogfp) {
 			RBC = (1.0 + bm->RBCalpha * Cslope) * Ccurr;
 			break;
 		case tier5: /* Tier 5 - ERA-like analysis only. FIX - Finish (using ecological indicators) */
+			RBC = 0.0; /* Deal with comiler warnings */
 			quit("No actual code for this tier yet - %s tier5", FunctGroupArray[sp].groupCode);
 			break;
 		case tier6: /* US management system - based on Bmsy and Fmsy */
@@ -789,9 +792,11 @@ void AMS_Tiered_Assessment(MSEBoxModel *bm, int sp, FILE *llogfp) {
 			}
 			break;
 		case tier7:
+			RBC = 0.0;	/* Deal with comiler warnings - RBC will be used uninitialized later.*/
 					// Do nothing as its for cross species rules see Check_Ecosystem_F_Harvest_Control_Rule();
 			break;
 		default:
+			RBC = 0.0; /* Deal with comiler warnings */
 			quit("No such management tier (%d) currently defined - species %s\n", tier, FunctGroupArray[sp].groupCode);
 			break;
 		}
@@ -799,7 +804,6 @@ void AMS_Tiered_Assessment(MSEBoxModel *bm, int sp, FILE *llogfp) {
 		/* Convert RBC to kg from tonnes */
 		RBC *= 1000.0;
 
-		fprintf(bm->logFile, "RBC = %e\n", RBC);
 		/* Get total quota for the previous year */
 		totTAC = 0;
 		totcatch = 0;
@@ -1197,7 +1201,7 @@ void Check_Ecosystem_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp){
  * All relevant info stored in LeverQueue.
  */
 void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp) {
-	int sp, nf, use_lever, update_scale, update_season, fishstartday, fishendday, season_length, newfishendday, tempendday;
+	int sp, nf, use_lever, update_scale = 0, update_season = 0, fishstartday, fishendday, season_length, newfishendday, tempendday;
 	double new_scale = 0.0, avg_scale = 0.0, num_scale = 0.0, min_scale = 0.0, lever_scale = 0.0;
 
 	/* If not doing MSY related management leave routine */

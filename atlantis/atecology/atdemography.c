@@ -116,7 +116,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 	double lostden = 0, dennow, CHLa, KWSR_sp, KWRR_sp, enviro_scalar,
 			plankton, vertdistrib, starting_num, new_num, amt, sp_AgeClassSize;
 	double *lostden_zero = Util_Alloc_Init_1D_Double(bm->K_num_max_genetypes, 0.0);
-	int *active_den = Util_Alloc_Init_1D_Int((bm->K_num_max_cohort * bm->K_num_max_genetypes), 0.0);
+	int *active_den = Util_Alloc_Init_1D_Int((bm->K_num_max_cohort * bm->K_num_max_genetypes), 0);
 
 	//printf("Created Vertebrate Reproduction arrays\n");
 
@@ -336,7 +336,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					Do_Phenotyic_Expression(bm, species, llogfp);
 					Do_Aging_Update_Trait(bm, species, llogfp);
 					for (cohort = (int)floor((FunctGroupArray[species].numCohorts * sp_numGeneTypes) - 1); cohort >= 0; cohort--) {
-						basecohort = floor (cohort / sp_numGeneTypes);
+						basecohort = (int)floor (cohort / sp_numGeneTypes);
 
 						if (do_debug && (bm->which_check == species)) {
 							fprintf(llogfp, "Time: %e, %s-%d, overall_checkday: %d Age_Now: %d\n", 
@@ -990,7 +990,7 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 	int overall_checkday = (int)(floor(bm->dayt));
 
 	for (cohort = ((FunctGroupArray[species].numCohorts * sp_numGeneTypes) - 1); cohort >= 0; cohort--) {
-		basecohort = floor (cohort / sp_numGeneTypes);
+		basecohort = (int)floor (cohort / sp_numGeneTypes);
 		ngene = cohort - (basecohort * sp_numGeneTypes);
 		recieve_ngene = ngene;
 
@@ -1301,14 +1301,14 @@ double Larval_Mortality(MSEBoxModel *bm, int species, int stock_id, FILE *llogfp
     int dependsp_id = (int)(FunctGroupArray[species].speciesParams[intersp_depend_sp_id]);
     double dependbiom = bm->totfishpop[dependsp_id];
     double depend_scalar = FunctGroupArray[species].speciesParams[intersp_depend_scale_id];
-    double ans;
+    double ans = 0.0;
     
     if (depend_type == intersp_linear) {  // Directly proportional
         ans = depend_scalar * dependbiom;
     } else if (depend_type == intersp_inverse) { // Indirectly proportional
         ans = depend_scalar / (dependbiom + small_num);
     }
-    
+
     return ans;
 }
 
@@ -1375,20 +1375,36 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 		}
 
 		/* Other temperature effects */
-		if (H2Otemp < min_spawntemp_sp)
+		if (H2Otemp < min_spawntemp_sp){
 			enviro_scalar *= 0.0;
-		else if (H2Otemp > max_spawntemp_sp)
+			 fprintf(llogfp,"Time: %e, box%d-%d, species %s, temprec set to 0.0 H2Otemp = %e, min_spawntemp_sp = %e\n",
+				bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, H2Otemp, min_spawntemp_sp);
+		}
+		else if (H2Otemp > max_spawntemp_sp){
 			enviro_scalar *= 0.0;
+			fprintf(llogfp,"Time: %e, box%d-%d, species %s, temprec set to 0.0 H2Otemp = %e, min_spawntemp_sp = %e\n",
+						bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, H2Otemp, min_spawntemp_sp);
+		}
 	}
 
-	if (salt_sensitive_sp){
-		/* Salinity effects */
-		enviro_scalar *= FunctGroupArray[species].Scorr;
+	/* Replicate old bec_dev results on existing models. We will remove this asap! */
+	if(bm->flag_replicated_old == FALSE){
 
-		if ( current_SALT < min_spawnsalt_sp)
-			enviro_scalar *= 0.0;
-		else if ( current_SALT > max_spawnsalt_sp)
-			enviro_scalar *= 0.0;
+		if (salt_sensitive_sp){
+			/* Salinity effects */
+			enviro_scalar *= FunctGroupArray[species].Scorr;
+
+			if ( current_SALT < min_spawnsalt_sp)
+				enviro_scalar *= 0.0;
+			else if ( current_SALT > max_spawnsalt_sp)
+				enviro_scalar *= 0.0;
+		}
+	}
+
+	/* If we have contaminant then take them into account as well. */
+	if(bm->track_contaminants){
+		/* Contaminant effects */
+		enviro_scalar *= FunctGroupArray[species].Ccorr;
 	}
 
 	/* Environmental forcing */
@@ -1685,6 +1701,11 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
 	// Now initialise the calcN and starting numbers in bm->calcTrackedMort
 	biomass = 0.0;
 	for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
+
+		if(bm->track_contaminants){
+			Contaminant_Update_ContactMort_Record(bm, species, ngene);
+		}
+
 		for (k = 0; k < maxstock_id; k++) {
 			/* Sort out the mortality estimates and initialise for next year */
 			bm->calcTrackedMort[species][ngene][k][finalM1_id] = bm->calcTrackedMort[species][ngene][k][ongoingM1_id] / (bm->calcTrackedMort[species][ngene][k][start_id] + small_num);
@@ -1956,7 +1977,7 @@ double Get_Numbers_Aging(MSEBoxModel *bm, int species, int cohort, int *active_d
 	double lostden = 0.0;
 	int ng;
 	int sp_numGeneTypes = (int)(FunctGroupArray[species].numGeneTypes);
-	int basecohort = floor (cohort / sp_numGeneTypes);
+	int basecohort = (int)floor (cohort / sp_numGeneTypes);
 	ng = cohort - basecohort;
 
 	/* Find numbers shifting and shift numbers lost - ones added done in aging update */
@@ -2549,14 +2570,15 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 												bm->tempPopRatio[s_id][sp][cohort][k] += (FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b-1] * MIGRATION[sp].DEN[cohort][qid]);
 												if(rec_related)
 													recVERTpopratio[stock_id][sp][cohort][k] += (FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b-1] * MIGRATION[sp].DEN[cohort][qid]);
+
+												if((!_finite(FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b])) || (!_finite(bm->tempPopRatio[s_id][sp][cohort][k]))){
+													quit("tempPopRatio for %s-%d in box%d-%d is NAN for stock_id %d as boxPopRatio[%d] %e, MIGRATIONden[%d]: %e\n",
+															FunctGroupArray[sp].groupCode, cohort, ij, k, s_id, b-1, FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b-1],
+															qid, MIGRATION[sp].DEN[cohort][qid]);
+												}
+
 											} // Note boxPopRatio itself is never updated as assumed constant through time for now
 											stock_done[s_id] = 1;
-										}
-
-										if((!_finite(FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b])) || (!_finite(bm->tempPopRatio[s_id][sp][cohort][k]))){
-											quit("tempPopRatio for %s-%d in box%d-%d is NAN for stock_id %d as boxPopRatio[%d] %e, MIGRATIONden[%d]: %e\n",
-													FunctGroupArray[sp].groupCode, cohort, ij, k, s_id, b-1, FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b-1],
-													qid, MIGRATION[sp].DEN[cohort][qid]);
 										}
 									}
 								}
@@ -2835,7 +2857,7 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
  *
  */
 void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
-	int ij, k, stock_id, cohort, den;
+	int ij, k, stock_id, cohort, den = -1;
 
 	int maxstock = FunctGroupArray[sp].numStocks;
 
@@ -3446,6 +3468,11 @@ void Reset_Mortality(MSEBoxModel *bm, int sp) {
 	/* For purposes of PerPred calculations sum on all these new individuals too */
 	biomass = 0;
 	for(cohort=(FunctGroupArray[sp].numGeneTypes + 1); cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+
+		if(bm->track_contaminants){
+			Contaminant_Update_ContactMort_Record(bm, sp, cohort);
+		}
+
 		for (k = 0; k < maxstock; k++) {
 			/* Sort out the mortality estimates and initialise for next year */
 			bm->calcTrackedMort[sp][cohort][k][finalM1_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM1_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
@@ -3893,6 +3920,13 @@ void Ecology_Find_Invert_Spawn(MSEBoxModel *bm, int species, double spawning_bio
             EMBRYO[species].Larvae[stock_id][ngene][qid] +=  Get_Imposed_MultRecruits(bm, species, do_debug, boxkey_id, llogfp);
         }
 
+        stocking_sp = (int) (FunctGroupArray[species].speciesParams[flagstocking_id]);
+        if (stocking_sp) {
+            /* Read in timeseries of number of recruits added due to stocking - assume all genotypes get the same number of recruits */
+            boxkey_id = bm->BoxKeyMap[bm->current_box][rects_key_id];
+            EMBRYO[species].Larvae[stock_id][ngene][qid] +=  Get_Imposed_MultRecruits(bm, species, do_debug, boxkey_id, llogfp);
+        }
+        
 		if (localised_recruit)
 			EMBRYO[species].Larvae[stock_id][ngene][qid] = local_spawn_biomass; // Local biomass sets the number of recruits
 		else
@@ -4077,6 +4111,11 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 				biomass = 0;
 				for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
 					pid = FunctGroupArray[sp].totNTracers[n];
+
+					if(bm->track_contaminants){
+						Contaminant_Update_ContactMort_Record(bm, sp, n);
+					}
+
 					for (k = 0; k < maxstock; k++) {
 						bm->calcTrackedMort[sp][n][k][finalM1_id] = bm->calcTrackedMort[sp][n][k][ongoingM1_id] / (bm->calcTrackedMort[sp][n][k][start_id] + small_num);
 						bm->calcTrackedMort[sp][n][k][finalM2_id] = bm->calcTrackedMort[sp][n][k][ongoingM2_id] / (bm->calcTrackedMort[sp][n][k][start_id] + small_num);
@@ -4493,7 +4532,7 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxst
  *
  */
 double Get_Habitat_Mediated_Recruit_Scalar(MSEBoxModel *bm, int species, FILE *llogfp) {
-	int flag_recruit_habdepend = FunctGroupArray[species].speciesParams[rec_HabDepend_id];
+	int flag_recruit_habdepend = (int)FunctGroupArray[species].speciesParams[rec_HabDepend_id];
 	int rec_stage = FunctGroupArray[species].numStages;  // As recruit stage stored after all other stages (as usually implict not explicit)
 	int sp;
 	int like_coral = 0;

@@ -27,14 +27,15 @@
 				BasicRuntimeChecks="3"
 				RuntimeLibrary="2"
 				UsePrecompiledHeader="0"
-				WarningLevel="3"
+				WarningLevel="4"
 				Detect64BitPortabilityProblems="TRUE"
-				DebugInformationFormat="4"/>
+				DebugInformationFormat="4"
+				DisableSpecificWarnings="4100"/>
 			<Tool
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalOptions=" /out:&quot;Debug/atlantismain.exe&quot; /nodefaultlib:&quot;libcmt.lib&quot;"
+				AdditionalOptions=" /out:&quot;Debug/atlantismain.exe&quot; /nodefaultlib:&quot;libcmt.lib&quot; /ignore:4204"
 				AdditionalDependencies="WSock32.lib tre.lib msvcprt.lib $(SolutionDir)atphysics\Debug\atphysics.lib $(SolutionDir)atlantisUtil\Debug\atlantisUtil.lib $(SolutionDir)atmanage\Debug\atmanage.lib $(SolutionDir)atharvest\Debug\atharvest.lib $(SolutionDir)atimplementation\Debug\atimplementation.lib $(SolutionDir)ateconomic\Debug\ateconomic.lib $(SolutionDir)atecology\Debug\atecology.lib $(SolutionDir)atassess\Debug\atassess.lib $(SolutionDir)ConvertAtlantis\Debug\ConvertAtlantis.lib $(SolutionDir)sjwlib\Debug\sjwlib.lib $(SolutionDir)atSS3Link\Debug\atSS3Link.lib $(SolutionDir)netcdf\lib\netcdf.lib $(SolutionDir)externalLibs\libiconv\lib\iconv_a.lib $(SolutionDir)externalLibs\libcsoap.lib $(SolutionDir)externalLibs\libxml2_a.lib $(SolutionDir)externalLibs\zlib.lib $(SolutionDir)externalLibs\nanohttp.lib $(SolutionDir)externalLibs\proj4Lib.lib"
 				OutputFile="$(OutDir)/atlantismain.exe"
 				LinkIncremental="2"

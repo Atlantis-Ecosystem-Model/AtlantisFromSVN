@@ -69,9 +69,9 @@ double yinc	/* cell size in y direction */
     sinth = sin(rotn*DEG2RAD);
     costh = cos(rotn*DEG2RAD);
     for(j=0; j<nce2+1; j++) {
-	yval = j*yinc;
+	yval = (double)j*yinc;
         for(i=0; i<nce1+1; i++) {
-	    xval = i*xinc;
+	    xval = (double)i*xinc;
             x[j][i] = x00 + xval*costh - yval*sinth;
             y[j][i] = y00 + xval*sinth + yval*costh;
 	    /***** Analytic calculation deleted

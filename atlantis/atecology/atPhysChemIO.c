@@ -70,7 +70,7 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 		bm->K_num_physiochem += 2;
 	}
 
-	PhysioChemArray = (PhysioChemStruct *)malloc(sizeof(PhysioChemStruct) * bm->K_num_physiochem);
+	PhysioChemArray = (PhysioChemStruct *)malloc(sizeof(PhysioChemStruct) * (size_t)bm->K_num_physiochem);
 
     Add_Phyio_Chem_Tracer(bm, llogfp, i++, "NH3", &NH3_i, 0, 1, 0, NULL, Ammonium_ROC);
 	if(bm->flagIsEstuary)

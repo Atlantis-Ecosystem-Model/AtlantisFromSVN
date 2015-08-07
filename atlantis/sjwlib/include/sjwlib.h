@@ -70,6 +70,7 @@
 //#if !defined(max)
 #define max(x,y) ((x)>(y) ? (x) : (y) )
 #define min(x,y) ((x)<(y) ? (x) : (y) )
+#define _hypot( x, y ) (hypot( x,y ) )
 #endif
 
 //#if !defined(min)

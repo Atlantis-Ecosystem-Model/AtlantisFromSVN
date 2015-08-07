@@ -314,6 +314,9 @@
 
 #define _isnan( v ) (isnan( v ) )
 #define  _finite( v ) ( isfinite( v ) )
+#define  _getcwd( buf, strlen ) ( getcwd( buf, strlen ) )
+#define _chdir(str) ( chdir(str) )
+
 
 /* Unbelievable that we have to do this. _inline is valid in VS not inline. */
 #define _inline inline
@@ -515,9 +518,17 @@ typedef enum {
 #define lin_pH_id 3
 #define piecewise_pH_id 4
 
+#define ph_no_mort 0
+#define ph_sigmoid_mort 1
+#define ph_McElhany_Bush_mort 2
+
 #define no_arag 0
 #define ts_arag 1
 #define model_arag 2
+
+#define ph_disabled 0
+#define ph_data 1
+#define ph_regression 2
 
 /* min and max ids for gape check */
 #define min_SN_id 0
@@ -655,7 +666,8 @@ typedef enum {
 /* Invading species model ids */
 #define no_invader 0
 #define simple_invader 1
-#define complex_invader 2
+#define conditional_invader 2
+#define complex_invader 3
 
 /* Overwintering ids */
 #define no_overwintering 0
@@ -1654,7 +1666,11 @@ typedef enum {
 	pH_constA_id,
 	pH_constB_id,
 	KN_pH_id,
-	optimal_pH_id,
+	optimal_pH_id,    
+    pHmortstart_id,
+    pHmortA_id,
+    pHmortB_id,
+    pHmortmid_id,
     pHmortstart_id,
     pHmortA_id,
     pHmortB_id,
@@ -2493,7 +2509,7 @@ typedef struct {
 
 	// Retention
 	//double *****AgeRetain;  /* Fraction of fish of each sex retained by age for each fleet,stock and year */
-	double *DiscardType;    /* For each fleet, type of discards (and no of gammas) : 1 = market-based, 2 = size-based, 3 = both */
+	int *DiscardType;    /* For each fleet, type of discards (and no of gammas) : 1 = market-based, 2 = size-based, 3 = both */
 	double ***LenRetain;    /* Fraction of fish retained by length for each fleet and year */
 	//double *RetGamma;       /* Retention parameters (up to 3) by fleet and year */
 
@@ -2950,7 +2966,7 @@ typedef struct {
 	double last_depth;  /**< Last depth the ice reached - so know if freezing or melting */
 	double ice_growth_rate; /**< Amount (m) that ice depth has changed in the last time step */
 
-	int max_ice_depth;
+	double max_ice_depth;
 	int fast_ice;
 	double *volume; /**< layer volumes */
 	double *dz; /**< Layer thicknesses */
@@ -3370,6 +3386,10 @@ typedef struct {
 	int tracerID; /* link to the tracer in the model */
 	double missing_value;
 	char tracer_units[BMSLEN]; /**< tracer units */
+
+	/* Rewind option */
+	int rewind;
+	int atEnd;
 /*@}*/
 
 } PhyPropertyData;
@@ -3525,6 +3545,56 @@ typedef struct {
 
 } IcePropertyData;
 
+/*******************************************************************
+ * Structure that contains information about the contaminants.
+ *
+ *
+ *********************************************************************/
+
+typedef struct {
+	char contaminant_name[STRLEN];	/** The name of the contaminant */
+	char contaminant_unit[STRLEN];	/** The units string of the contaminant */
+
+	int contaminant_tracer;			/** The index of the contaminant tracer in the tracer array */
+	double half_life;				/** The half life of the contaminant in seconds */
+	double amount_decayed;
+
+	//double *lost;
+	double *gained;
+
+	//double **lostGlobal;
+	double **gainedGlobal;
+
+	/* Information about how this contaminant affects species */
+	int *sp_uptake_option;		/* For each species for each contaminant there is an uptake option. */
+	double *sp_uptake_rate; 	/* For each species for each contaminant there is an uptake rate. */
+	double **sp_uptake;			/* The uptake calculated for the group */
+
+	/* Transfer of the contaiminant from one group to another */
+	double ***sp_transfer;		/* transfer of contaminant due to predation */
+	double ****sp_transfer_global;
+
+	/* Affect of the contaiminant on species */
+	double *sp_LD50;
+	double *sp_LD100;
+
+    double *sp_GrowthThresh;  /* Threshold tissue level where get growth effects */
+    double *sp_GrowthEffect;  /* Effect size */
+    
+	double *sp_maxDoseToDate;	/* Max dose to date of each contaminant */
+	double *sp_maxConcentration;	/* Max concentration each contaminant */
+	int *sp_instantDoseMortality;
+
+	double *sp_TimeToLD50;
+	double *sp_Cx;
+	double *sp_Cy;
+
+
+	double **sp_point; // point in the population hypercube
+
+	double **speciesMort;
+
+}ContaminantStructure;
 
 /*******************************************************************//**
  The Box Model structure
@@ -3738,6 +3808,8 @@ typedef struct {
 	 print out in case of chaining */
 	/*@}*/
 
+
+	int flag_replicated_old; /* Flag ti allow modellers to replicate the results of the old bec_dev version of the code. We will remove this asap. */
 	/**@name
 	 * Model Time variables
 	 */
@@ -3948,7 +4020,6 @@ typedef struct {
 	PhyPropertyData saltinput;
 	PhyPropertyData pHinput;
 
-
 	int tempid; /**< Tracer id for temperature */
 	int saltid; /**< Tracer id for salinity */
 	int pHid; /**< Tracer id for salinity */
@@ -3993,6 +4064,9 @@ typedef struct {
     int pH_sensitivity_model;
     int flagPHmortcase;
 
+    int flagPHmortcase; /**< What kind of pH related mortality to use */
+    int pH_sensitivity_model; /**< What kind of pH sensitivity model to use */
+
 	/* And Aragonite parameterisation - needed for coral reefs in particular
 	 * Values for coefficients from proxy fitting exercise - from data
 	 * given in Bjerrum plot from Zeebe & Wolf Ocean Chem encyclopedia */
@@ -4036,7 +4110,7 @@ typedef struct {
 	 dates of recruitmen, migration and land suitability for land use */
 	int track_rugosity_arag; /**< Flag indicating wheher need rugosity or aragonite saturation related information */
 	int track_pH; /**< A flag to indicate that need a pH variable even if not reading it in from data file */
-
+    
     int K_num_soil_layers;  /**< Number of soil layers */
     int soil_model_active;  /* Flag indicating whether soil model associated with mangroves active */
 
@@ -4112,6 +4186,9 @@ typedef struct {
 	int flagmodeltemp; /**< Flag indicating which seasonal temperature variation
 	 formulation to use */
 	int flagq10; /**< Flag indicating whether q10 considerations on */
+	double Tcorr;
+	double current_corr;
+
 	int flaghemisphere; /**< Flag indicating hemisphere model is in (so get
 	 seasonal temperature sequence correct */
 	int flagmodelArag; /**<Flag indicating whether aragonite note needed (0) provided from time series (1) or calculated using an empirical proxy (2) */
@@ -4187,6 +4264,10 @@ typedef struct {
 	/** Additional tracer information */
 	int track_atomic_ratio;
 	AtomicRatioStructure *atomicRatioInfo;
+
+	int track_contaminants;	/* Are we tracking contaminants in the model */
+	int num_contaminants;
+	ContaminantStructure **contaminantStructure;
 
 	double X_CN; /**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
 
@@ -4286,6 +4367,7 @@ typedef struct {
 	int InvaderPID; /**< Invading species tracer index */
 	double Invadedt; /**< Number of days marking time between invading species spreading distribution snapshots */
 	double **InvadeArray; /**< Array mapping invading species spread */
+    double **invader_spread_scalars;
 
 	/*@}*/
 

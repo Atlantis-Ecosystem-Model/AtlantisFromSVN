@@ -20,7 +20,7 @@ typedef struct {
  * definitions in the code.
  */
 GroupTypesStruct groupTypes[] =
-	{
+{
 		{ BIRD, "BIRD" },
 		{ MAMMAL, "MAMMAL" },
 		{ SHARK, "SHARK" },
@@ -52,6 +52,7 @@ GroupTypesStruct groupTypes[] =
 		{ ICE_MIXOTROPHS, "ICE_MIXOTROPHS" },
 		{ ICE_ZOOBIOTA, "ICE_ZOOBIOTA" },
 		{ SEAGRASS, "SEAGRASS" },
-		{ TURF, "TURF" } };
+		{ TURF, "TURF" }
+};
 
 #endif /* ATGROUPTYPES_H_ */

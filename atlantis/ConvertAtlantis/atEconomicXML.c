@@ -63,7 +63,7 @@ void MarketXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, ch
 
 	int index;
 	char paramStr[200];
-	xmlNodePtr groupingNode;
+	xmlNodePtr groupingNode = NULL;
 	char *lastLetter;
 
 	lastLetter = str + strlen(str) - 1;

@@ -175,7 +175,7 @@ void readBMIceInfo(int fid,char *fileName, MSEBoxModel *bm) {
 	ntr = bm->ntracer;
 	ntr += (int)(n);
 
-	if ((bm->tinfo = (TracerInfo *)realloc(bm->tinfo, sizeof(TracerInfo)*(ntr + 1))) == NULL)
+	if ((bm->tinfo = (TracerInfo *)realloc(bm->tinfo, sizeof(TracerInfo)*(size_t)(ntr + 1))) == NULL)
 		quit("readBMIceInfo: Can't allocate memory for info\n");
 
 	/* Loop over the tracer variables to read info */
@@ -383,7 +383,7 @@ void readBMIceInfo(int fid,char *fileName, MSEBoxModel *bm) {
 		printf("dbm->boxes[%d].ice.currentnz = %d\n",b, bm->boxes[b].ice.currentnz);
 	}
 
-	bm->nicetracer = n;
+	bm->nicetracer = (int)n;
 	fprintf(stderr, "Read in %d (%d) extra ice tracers (total tracers %d)\n", (int)(n), ntr, bm->ntracer);
 
 	/* Free tracer id array */
@@ -815,7 +815,7 @@ void Ice_Read_Time_Series(MSEBoxModel *bm, char *name, char *tsname, char *t_uni
 	readkeyprm_i(fp, keyn, &typts);
 
 	/* Allocate memory for list of time series */
-	if ((fts = (IceTimeSeries *) malloc(nnts * sizeof(IceTimeSeries))) == NULL)
+	if ((fts = (IceTimeSeries *) malloc((size_t)nnts * sizeof(IceTimeSeries))) == NULL)
 		quit("read%sTimeSeries: Can't allocate memory for %s time series list\n", tsname);
 
 	/* Read each fisheries time series input */
@@ -903,7 +903,7 @@ void ice_cdf_init(MSEBoxModel *bm) {
 	int i = 0;
 
 	/* Open the file containing the list of hydro input files */
-	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
+	if ((fp = Open_Input_File(bm->inputFolder, bm->forceIfname, "r")) == NULL)
 		quit("ice_cdf_init: Can't open %s\n", bm->forceIfname);
 
 	/* Set error routine to quit if parameters not found */
@@ -1177,7 +1177,7 @@ void open_iceprop(MSEBoxModel *bm, IcePropertyData *propInput) {
 	/* Calculate a reasonable number of time steps
 	 * to store in buffers in memory
 	 */
-	bytes = sizeof(double) * bm->nbox * bm->icenz;
+	bytes = (long int)sizeof(double) * bm->nbox * bm->icenz;
 	propInput->nbuf = min(MAXBUFMEM/bytes, propInput->nstep);
 	if (propInput->nbuf < 1)
 		propInput->nbuf = 1;

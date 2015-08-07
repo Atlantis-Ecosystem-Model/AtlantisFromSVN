@@ -1441,7 +1441,7 @@ void GenerateCPUEDistribution(MSEBoxModel *bm, FILE *llogfp) {
     
     int i, sp, cdf_sp, nf;
     int cdf_case = bm->PerShotCDFtype;
-    double step1, step2;
+    double step1 = 0, step2 = 0;
     
     // First generate the relevant arrays
     cpue_cdf = Util_Alloc_Init_3D_Double(2, bm->K_num_catchbin, bm->K_num_tot_sp, 0.0);
@@ -1461,8 +1461,8 @@ void GenerateCPUEDistribution(MSEBoxModel *bm, FILE *llogfp) {
             for (i=0; i < bm->K_num_catchbin; i++) {
                 switch (cdf_case) {
                     case negbiom_type:
-                        step1 = negbinomial_cdf_values(i, FunctGroupArray[sp].speciesParams[cpue_cdf_poor_r_id], FunctGroupArray[sp].speciesParams[cpue_cdf_poor_p_id]);
-                        step2 = negbinomial_cdf_values(i, FunctGroupArray[sp].speciesParams[cpue_cdf_top_r_id], FunctGroupArray[sp].speciesParams[cpue_cdf_poor_p_id]);
+                        step1 = negbinomial_cdf_values(i, (int)FunctGroupArray[sp].speciesParams[cpue_cdf_poor_r_id], FunctGroupArray[sp].speciesParams[cpue_cdf_poor_p_id]);
+                        step2 = negbinomial_cdf_values(i, (int)FunctGroupArray[sp].speciesParams[cpue_cdf_top_r_id], FunctGroupArray[sp].speciesParams[cpue_cdf_poor_p_id]);
                         break;
                     default: quit("Other distributions are possible - refer to cdflib and instantiate\n");
                         break;
@@ -1494,7 +1494,7 @@ void CreateCPUEGenArrays(MSEBoxModel *bm, FILE *llogfp) {
         boat_count = 0;
         if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
             for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
-                boat_count += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+                boat_count += (int)bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
             }
             if (boat_count > bm->K_max_num_boats )
                 bm->K_max_num_boats = boat_count;

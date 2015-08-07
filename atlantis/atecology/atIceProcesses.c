@@ -280,7 +280,7 @@ void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp)
 	int sp, cohort;
 	int sp_q10eff;
 	double current_temp = 0.0;
-	double current_corr = 1.0;
+	double local_current_corr = 1.0;
 	double Tscalar = 0.0;
 	IceModel *ice = &pBox->ice;
 
@@ -290,7 +290,7 @@ void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp)
 	/* Set ice dwelling species parameters - starting with the algae */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if ((FunctGroupArray[sp].habitatType == ICE_BASED) && (FunctGroupArray[sp].speciesParams[flag_id] == TRUE)){
-			FunctGroupArray[sp].Tcorr = Get_Tcorr(bm, sp, current_temp, &current_corr);
+			FunctGroupArray[sp].Tcorr = Get_Tcorr(bm, sp, current_temp, &local_current_corr);
 
 			/* Include pH and salinity modifiers if desired
 			 *
@@ -335,12 +335,12 @@ void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp)
 				else
 					Tscalar = 1.0 / FunctGroupArray[sp].Tcorr;
 
-				if ((sp_q10eff == 1) && (current_corr < 0.0)) {
+				if ((sp_q10eff == 1) && (local_current_corr < 0.0)) {
 					FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * Tscalar * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
 					FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] * Tscalar * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
 					FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * Tscalar * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
 					FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * Tscalar * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
-				} else if ((sp_q10eff == 2) && (current_corr > 0.0)) {
+				} else if ((sp_q10eff == 2) && (local_current_corr > 0.0)) {
 					FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * Tscalar * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
 					FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] * Tscalar * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
 					FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * Tscalar * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
@@ -468,7 +468,7 @@ void Ice_PrimaryProduction(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_c
 	*spUptakeFe = uptakeFe * scale_uptake;
 
 	/* Calculate mortality and lysis */
-	FunctGroupArray[sp_id].mortality[0] = (mS_sp + mL_sp) * sp;
+	FunctGroupArray[sp_id].mortality[0] = (mL_sp + mS_sp) * sp;
 	FunctGroupArray[sp_id].lysis[0] = FunctGroupArray[sp_id].speciesParams[KLYS_id] * sp / (hN_sp + 0.1);
 
 	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
@@ -633,7 +633,7 @@ int Ice_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 				* FunctGroupArray[guild].speciesParams[E3_id] + small_num);
 		FunctGroupArray[guild].uptakeDR = FunctGroupArray[guild].growth[cohort] * boxLayerInfo->ICEB_DR / (PB
 				* FunctGroupArray[guild].speciesParams[E4_id] + small_num);
-		FunctGroupArray[guild].mortality[cohort] = (mS_sp + mL_sp + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * PB;
+		FunctGroupArray[guild].mortality[cohort] = ((mL_sp + mS_sp) + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * PB;
 
 		FunctGroupArray[guild].prodnDR[cohort] = (FunctGroupArray[guild].uptakeDL * (1.0
 				- FunctGroupArray[guild].speciesParams[E3_id]) + FunctGroupArray[guild].mortality[cohort]

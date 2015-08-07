@@ -120,8 +120,8 @@ int dfSetCoordSystem(Datafile *df, Variable *v, int ncm,
 	/* Recast the coordinate identifiers and types into single arrays.
 	 * This makes it easier to check for duplicates, check for
 	 * existance of variables, and defines the order */
-	coordids = (int *) malloc(sizeof(int) * nc);
-	coordtypes = (int *) malloc(sizeof(int) * nc);
+	coordids = (int *) malloc(sizeof(int) * (size_t)nc);
+	coordtypes = (int *) malloc(sizeof(int) * (size_t)nc);
 	for (i = 0, k = 0; i < ncm; ++i) {
 		for (j = 0; j < cmaps[i].nc; ++j, ++k) {
 			coordids[k] = cmaps[i].coordids[j];
@@ -178,7 +178,7 @@ int dfSetCoordSystem(Datafile *df, Variable *v, int ncm,
 	 * Non-coordinate dimensions are currently NOT supported.
 	 */
 	v->nncd = 0;
-	v->ncdimids = (int *) malloc(v->nd * sizeof(int));
+	v->ncdimids = (int *) malloc((size_t)v->nd * sizeof(int));
 
 	for (i = 0; i < v->nd; ++i) {
 		int found = 0;
@@ -232,9 +232,9 @@ int dfSetCoordSystem(Datafile *df, Variable *v, int ncm,
 		CoordinateMapping* mp = &cmaps[i];
 		Variable *fv = &df->variables[mp->coordids[0]];
 		mp->nd = 0;
-		mp->dimids = (int *) malloc(sizeof(int) * fv->nd);
+		mp->dimids = (int *) malloc(sizeof(int) * (size_t)fv->nd);
 		mp->ndepd = 0;
-		mp->depdimids = (int *) malloc(sizeof(int) * fv->nd);
+		mp->depdimids = (int *) malloc(sizeof(int) * (size_t)fv->nd);
 
 		/* For each dimension find the coordinate map that
 		 * can resolve this dimension. */
@@ -277,14 +277,14 @@ int dfSetCoordSystem(Datafile *df, Variable *v, int ncm,
 	v->csystem->ncm = ncm;
 	/* Duplicate the requests */
 	v->csystem->cmaps = (CoordinateMapping*) malloc(sizeof(CoordinateMapping)
-			* ncm);
-	memset(v->csystem->cmaps, 0, sizeof(CoordinateMapping) * ncm);
+			* (size_t)ncm);
+	memset(v->csystem->cmaps, 0, sizeof(CoordinateMapping) * (size_t)ncm);
 
 	for (i = 0; i < ncm; ++i) {
 		CoordinateMapping *cm = &v->csystem->cmaps[i];
 		cm->nc = cmaps[i].nc;
-		cm->coordids = (int *) malloc(sizeof(int) * cm->nc);
-		cm->coordtypes = (int *) malloc(sizeof(VariableType) * cm->nc);
+		cm->coordids = (int *) malloc(sizeof(int) * (size_t)cm->nc);
+		cm->coordtypes = (int *) malloc(sizeof(VariableType) * (size_t)cm->nc);
 		for (j = 0; j < cm->nc; ++j) {
 			cm->coordids[j] = cmaps[i].coordids[j];
 			cm->coordtypes[j] = cmaps[i].coordtypes[j];
@@ -335,7 +335,7 @@ int dfSetCoordSystem(Datafile *df, Variable *v, int ncm,
 
 	/* Define the order in which the coordinate mappings should
 	 * be evaluated. */
-	v->csystem->cmorder = (int*) malloc(sizeof(int) * ncm);
+	v->csystem->cmorder = (int*) malloc(sizeof(int) * (size_t)ncm);
 	j = 0;
 	for (i = 0; i < ncm; ++i) {
 		if (!v->csystem->cmaps[i].ndepd)
@@ -455,7 +455,7 @@ int dfInferAndSetCoordSystem(Datafile *df, Variable *v) {
 	 * currently not supported.
 	 */
 	nncd = 0;
-	ncdimids = (int *) malloc(v->nd * sizeof(int));
+	ncdimids = (int *) malloc((size_t)v->nd * sizeof(int));
 	for (i = 0; i < v->nd; ++i) {
 		int found = 0;
 		for (j = 0; (j < nc) && (!found); ++j) {
@@ -683,7 +683,7 @@ int dfCoordsToIndices(Datafile *df, Variable *v, const double coords[],
 		k = 0;
 		for (j = 0; (j < v->nd) && (k < cm->ndepd); ++j) {
 			if (v->dimids[j] == cm->depdimids[k])
-				depindices[k++] = indices[j];
+				depindices[k++] = (int)indices[j];
 		}
 
 		/* Copy the coordinate system coords into the correct positions
@@ -751,7 +751,7 @@ int dfIndicesToCoords(Datafile *df, Variable *v, const double indices[],
 		k = 0;
 		for (j = 0; (j < v->nd) && (k < cm->ndepd); ++j) {
 			if (v->dimids[j] == cm->depdimids[k])
-				depindices[k++] = indices[j];
+				depindices[k++] = (int)indices[j];
 		}
 
 		/* Copy the coordinate map indices into the correct positions
@@ -811,7 +811,7 @@ void df_decode_coords(Datafile *df, Variable *v, char *coords) {
 	/* Copy the coordinate line, nullify all punctuation,
 	 * and count the number of expected names. */
 	if (coords != NULL) {
-		length = strlen(coords);
+		length = (int)strlen(coords);
 		strcpy(line, coords);
 		for (i = 0; i < length; ++i) {
 			/* If space,tab or comma then delimits a variable */
@@ -825,8 +825,8 @@ void df_decode_coords(Datafile *df, Variable *v, char *coords) {
 	}
 
 	/* Allocate the array, and copy the charaters */
-	coordids = (int *) malloc(maxnc * sizeof(int));
-	memset(coordids, 0, maxnc * sizeof(int));
+	coordids = (int *) malloc((size_t)maxnc * sizeof(int));
+	memset(coordids, 0, (size_t)maxnc * sizeof(int));
 
 	/* Now check and match the coordinates specified in the
 	 * string against variable names. Warn if the variable is
@@ -905,25 +905,25 @@ void df_decode_coord_type(char *ctype, VariableType *type, char **coord_domain) 
 	*type = VT_UNKNOWN_COORD;
 	length = (sep > 0) ? sep : (int)strlen(ctype);
 
-	if (strncasecmp(ctype, "time", length) == 0)
+	if (strncasecmp(ctype, "time", (size_t)length) == 0)
 		*type = VT_TIME;
 
-	else if (strncasecmp(ctype, "t", length) == 0)
+	else if (strncasecmp(ctype, "t", (size_t)length) == 0)
 		*type = VT_TIME;
 
-	else if (strncasecmp(ctype, "x", length) == 0)
+	else if (strncasecmp(ctype, "x", (size_t)length) == 0)
 		*type = VT_X;
 
-	else if (strncasecmp(ctype, "y", length) == 0)
+	else if (strncasecmp(ctype, "y", (size_t)length) == 0)
 		*type = VT_Y;
 
-	else if (strncasecmp(ctype, "z", length) == 0)
+	else if (strncasecmp(ctype, "z", (size_t)length) == 0)
 		*type = VT_Z;
 
-	else if (strncasecmp(ctype, "latitude", length) == 0)
+	else if (strncasecmp(ctype, "latitude", (size_t)length) == 0)
 		*type = VT_LATITUDE;
 
-	else if (strncasecmp(ctype, "longitude", length) == 0)
+	else if (strncasecmp(ctype, "longitude", (size_t)length) == 0)
 		*type = VT_LONGITUDE;
 
 	if (*type == VT_UNKNOWN_COORD)
@@ -992,8 +992,8 @@ void df_get_1d_coords(Datafile *df, int nc, int *coordids, int *nc_1d,
 	int *oned, *multi;
 	int nc1d = 0, ncm = 0;
 
-	oned = (int *) malloc(nc * sizeof(int));
-	multi = (int *) malloc(nc * sizeof(int));
+	oned = (int *) malloc((size_t)nc * sizeof(int));
+	multi = (int *) malloc((size_t)nc * sizeof(int));
 	*nc_1d = *nc_m = 0;
 
 	for (i = 0; i < nc; ++i) {
@@ -1065,8 +1065,8 @@ int df_map_dependent_coords(Datafile *df, CoordinateMapping *cm, int nc,
 			/* Check if XYZT */
 			if ((t_id >= 0) && df_same_dims(df, x_id, t_id)) {
 				cm->nc = 4;
-				cm->coordids = (int *) malloc(sizeof(int) * cm->nc);
-				cm->coordtypes = (int *) malloc(sizeof(int) * cm->nc);
+				cm->coordids = (int *) malloc(sizeof(int) * (size_t)cm->nc);
+				cm->coordtypes = (int *) malloc(sizeof(int) * (size_t)cm->nc);
 				cm->coordids[0] = x_id;
 				cm->coordids[1] = y_id;
 				cm->coordids[2] = z_id;
@@ -1076,8 +1076,8 @@ int df_map_dependent_coords(Datafile *df, CoordinateMapping *cm, int nc,
 				return 1;
 			} else {
 				cm->nc = 3;
-				cm->coordids = (int *) malloc(sizeof(int) * cm->nc);
-				cm->coordtypes = (int *) malloc(sizeof(int) * cm->nc);
+				cm->coordids = (int *) malloc(sizeof(int) * (size_t)cm->nc);
+				cm->coordtypes = (int *) malloc(sizeof(int) * (size_t)cm->nc);
 				cm->coordids[0] = x_id;
 				cm->coordids[1] = y_id;
 				cm->coordids[2] = z_id;
@@ -1090,8 +1090,8 @@ int df_map_dependent_coords(Datafile *df, CoordinateMapping *cm, int nc,
 		/* Check of XYT */
 		else if ((t_id >= 0) && df_same_dims(df, x_id, t_id)) {
 			cm->nc = 3;
-			cm->coordids = (int *) malloc(sizeof(int) * cm->nc);
-			cm->coordtypes = (int *) malloc(sizeof(int) * cm->nc);
+			cm->coordids = (int *) malloc(sizeof(int) * (size_t)cm->nc);
+			cm->coordtypes = (int *) malloc(sizeof(int) * (size_t)cm->nc);
 			cm->coordids[0] = x_id;
 			cm->coordids[1] = y_id;
 			cm->coordids[2] = t_id;
@@ -1103,8 +1103,8 @@ int df_map_dependent_coords(Datafile *df, CoordinateMapping *cm, int nc,
 		/* Just XY */
 		else {
 			cm->nc = 2;
-			cm->coordids = (int *) malloc(sizeof(int) * cm->nc);
-			cm->coordtypes = (int *) malloc(sizeof(int) * cm->nc);
+			cm->coordids = (int *) malloc(sizeof(int) * (size_t)cm->nc);
+			cm->coordtypes = (int *) malloc(sizeof(int) * (size_t)cm->nc);
 			cm->coordids[0] = x_id;
 			cm->coordids[1] = y_id;
 			for (i = 0; i < cm->nc; ++i)
@@ -1169,10 +1169,10 @@ int cm_1d_ctoi(Datafile * df, CoordinateMapping *cm, const int depindicies[],
 	int ihigh = -1;
 
 	if (v->dim_as_record) {
-		ihigh = df->nrecords - 1;
+		ihigh = (int)df->nrecords - 1;
 		data = v->data;
 	} else {
-		ihigh = df->dimensions[v->dimids[0]].size - 1;
+		ihigh = (int)df->dimensions[v->dimids[0]].size - 1;
 		data = VAR_1D(v)[0];
 	}
 
@@ -1213,10 +1213,10 @@ int cm_1d_itoc(Datafile * df, CoordinateMapping *cm, const int depindicies[],
 	int ihigh = -1;
 
 	if (v->dim_as_record) {
-		ihigh = df->nrecords - 1;
+		ihigh = (int)df->nrecords - 1;
 		data = v->data;
 	} else {
-		ihigh = df->dimensions[v->dimids[0]].size - 1;
+		ihigh = (int)df->dimensions[v->dimids[0]].size - 1;
 		data = VAR_1D(v)[0];
 	}
 
@@ -1252,7 +1252,7 @@ void cm_1d_multi_free(Datafile *df, CoordinateMapping *cm) {
 
 int cm_1d_multi_ctoi(Datafile * df, CoordinateMapping *cm,
 		const int depindicies[], const double coords[], double indices[]) {
-	int dsize = df->dimensions[cm->dimids[cm->nd - 1]].size;
+	int dsize = (int)df->dimensions[cm->dimids[cm->nd - 1]].size;
 	double smalldist = 0.0;
 	Variable *vars = df->variables;
 	int i, j;
@@ -1278,7 +1278,7 @@ int cm_1d_multi_ctoi(Datafile * df, CoordinateMapping *cm,
 
 int cm_1d_multi_itoc(Datafile * df, CoordinateMapping *cm,
 		const int depindicies[], const double indices[], double coords[]) {
-	int dsize = df->dimensions[cm->dimids[cm->nd - 1]].size;
+	int dsize = (int)df->dimensions[cm->dimids[cm->nd - 1]].size;
 	Variable *vars = df->variables;
 	int i, j;
 
@@ -1391,8 +1391,8 @@ void df_set_2d_coords(Datafile *df, Variable *v, CoordinateMapping *cm) {
 			cm->indices_to_coords = cm_bilinear_2d_itoc;
 			dfReadRecord(df, coordvar0, 0);
 			dfReadRecord(df, coordvar1, 0);
-			cm->special_data = xytoij_init(VAR_2D(coordvar0)[0], VAR_2D(coordvar1)[0], df->dimensions[coordvar0->dimids[1]].size
-					- 1, df->dimensions[coordvar0->dimids[0]].size - 1);
+			cm->special_data = xytoij_init(VAR_2D(coordvar0)[0], VAR_2D(coordvar1)[0], (int)df->dimensions[coordvar0->dimids[1]].size
+					- 1, (int)df->dimensions[coordvar0->dimids[0]].size - 1);
 			df_set_geo_transform(df, cm);
 		} else
 			quit(
@@ -1487,7 +1487,7 @@ struct CoordinateTransform *df_create_geo_transform(int int_geotype,
  */
 void geo_forward(void *d, int n, double from[], double to[]) {
 	struct GeoTransformData *data = (struct GeoTransformData *) d;
-	double lat, lon;
+	double lat = 0, lon = 0;
 
 	/* User to lat/long */
 	switch (data->ext_geotype) {
@@ -1516,7 +1516,7 @@ void geo_forward(void *d, int n, double from[], double to[]) {
 
 void geo_inverse(void *d, int n, double from[], double to[]) {
 	struct GeoTransformData *data = (struct GeoTransformData *) d;
-	double lat, lon;
+	double lat = 0, lon = 0;
 
 	/* File to lat/long */
 	switch (data->int_geotype) {

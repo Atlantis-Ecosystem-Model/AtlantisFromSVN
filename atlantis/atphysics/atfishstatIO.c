@@ -113,11 +113,11 @@ void readBMFisheriesInfo(int fid, MSEBoxModel *bm) {
 		fprintf(stderr, "readBMFisheriesInfo: %ld fisheries statistics\n", n);
 
 	/* Allocate space for statistics info */
-	if ((bm->finfo = (FstatInfo *) malloc(n * sizeof(FstatInfo))) == NULL)
+	if ((bm->finfo = (FstatInfo *) malloc((size_t)n * sizeof(FstatInfo))) == NULL)
 		quit("readBMFisheriesInfo: Can't allocate memory for info\n");
 
 	/* Clear tracer info */
-	memset(bm->finfo, 0, n * sizeof(FstatInfo));
+	memset(bm->finfo, 0, (size_t)n * sizeof(FstatInfo));
 
 	/* Loop over the fisheries statistics to read info */
 	for (i = 0; i < n; i++) {
@@ -155,7 +155,7 @@ void readBMFisheriesInfo(int fid, MSEBoxModel *bm) {
 	}
 
 	/* Store number of statistics */
-	bm->nfstat = n;
+	bm->nfstat = (int)n;
 
 	fprintf(stderr, "Read in %d fisheries statistics\n", bm->nfstat);
 

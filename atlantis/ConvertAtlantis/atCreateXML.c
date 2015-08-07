@@ -147,7 +147,7 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 		newnode = cur;
 	}
 
-	if(type != XML_TYPE_FLOATARRAY && type != XML_TYPE_INTEGERARRAY && type != XML_TYPE_BOOLEANARRAY && type != XML_TYPE_LOOKUPARRAY){
+	if(type != XML_TYPE_FLOATARRAY && type != XML_TYPE_INTEGERARRAY && type != XML_TYPE_BOOLEANARRAY && type != XML_TYPE_LOOKUPARRAY && type != XML_TYPE_STRINGARRAY){
 		quit("Parse_File parameter %s type should be an array type not %d\n", tag, type);
 	}
 
@@ -197,13 +197,17 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 					quit("ERROR: No value found in input file %s for parameter %s\n", fileName, tag);
 				}
 				/* Check the value string is only numbers */
-				if(CheckIsDigits(buf) < 0)
+				if(type != XML_TYPE_STRINGARRAY && CheckIsDigits(buf) < 0)
 					quit("ERROR: Value for parameter %s in input file %s is not valid %s\n", tag, fileName, buf);
 
 
 				/* Check the length */
-				//Parse_Into_Array(fileName, tag, buf, length, no_checking);
-				fp(bm, fileName, newnode, varStr, buf);
+				/* Check the length */
+				if(fp == NULL){
+					Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, newnode, varStr, buf);
+				}else{
+					fp(bm, fileName, newnode, varStr, buf);
+				}
 				found = TRUE;
 
 				/* Preprocessor that will check for duplicate values in the input file. Makes loading files lots slower */
@@ -716,6 +720,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
                         Print_Species_Param_Error(bm, fileName, paramID, guild);
             }
         break;
+    case NOT_USED:	/* Intentional follow through */
 	default:
 		quit("Check_Species_Param. Does not handle the speciesParamStructArray[index].paramType value %d\n", speciesParamStructArray[index].paramType);
 		break;

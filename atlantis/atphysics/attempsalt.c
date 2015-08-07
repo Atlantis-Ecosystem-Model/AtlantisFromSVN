@@ -101,6 +101,7 @@ void tempsalt_init(MSEBoxModel *bm) {
 		bm->tempinput.variableName = c_alloc1d(BMSLEN);
 		sprintf(bm->tempinput.variableName, "temperature");
 
+		readkeyprm_i(fp, "temp_rewind", &bm->tempinput.rewind);
 		// readkeyprm_s(fp,"Temperature",bm->tsinput.tempfname);
 
 		/* Read the list of files */
@@ -129,6 +130,7 @@ void tempsalt_init(MSEBoxModel *bm) {
 		bm->saltinput.variableName = c_alloc1d(BMSLEN);
 		sprintf(bm->saltinput.variableName, "salinity");
 
+		readkeyprm_i(fp, "salt_rewind", &bm->saltinput.rewind);
 		// readkeyprm_s(fp,"Temperature",bm->tsinput.tempfname);
 
 		/* Read the list of files */
@@ -156,6 +158,8 @@ void tempsalt_init(MSEBoxModel *bm) {
 		bm->pHinput.fname = c_alloc2d(BMSLEN, bm->pHinput.nFiles);
 		bm->pHinput.variableName = c_alloc1d(BMSLEN);
 		sprintf(bm->pHinput.variableName, "pH");
+		readkeyprm_i(fp, "pH_rewind", &bm->pHinput.rewind);
+
 
 		/* Read the list of files */
 		for (i = 0; i < bm->pHinput.nFiles; i++) {
@@ -163,6 +167,11 @@ void tempsalt_init(MSEBoxModel *bm) {
 			sprintf(key, "pH%d.name", i);
 			readkeyprm_s(fp, key, bm->pHinput.fname[i]);
 		}
+
+		/* Set the min and max values */
+		bm->pHinput.min_value = -10;
+		bm->pHinput.max_value = 10;
+
 	}
 
 	init_forceTracers(bm, fp);
@@ -182,6 +191,9 @@ void tempsalt_init(MSEBoxModel *bm) {
 	if (bm->use_saltfiles) {
 		open_phyprop(bm, &(bm->saltinput));
 	}
+	if (bm->use_pHfiles) {
+		open_phyprop(bm, &(bm->pHinput));
+	}
 
 	/* Read first set of data */
 	if (bm->use_tempfiles) {
@@ -189,6 +201,9 @@ void tempsalt_init(MSEBoxModel *bm) {
 	}
 	if (bm->use_saltfiles) {
 		get_property(bm, &(bm->saltinput));
+	}
+	if (bm->use_pHfiles) {
+		get_property(bm, &(bm->pHinput));
 	}
 
 	if (bm->use_forceTracers) {
@@ -231,16 +246,13 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 		readkeyprm_sarray(fp, "tracerNames", &buf, &size);
 
 
-		bm->forceTracerInput = (PhyPropertyData *) malloc(sizeof(PhyPropertyData) * bm->numForceTracers);
+		bm->forceTracerInput = (PhyPropertyData *) malloc(sizeof(PhyPropertyData) * (long unsigned int)bm->numForceTracers);
 
 		/* Now read in the files for each tracer */
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
 
-			//bm->forceTracerInput[tracerIndex] = (PhyPropertyData **) malloc(sizeof(PhyPropertyData *) * bm->numForceTracers);
-
 			bm->forceTracerInput[tracerIndex].fname = c_alloc2d(BMSLEN, bm->tempinput.nFiles);
 			bm->forceTracerInput[tracerIndex].variableName = c_alloc1d(BMSLEN);
-
 
 			strcpy(bm->forceTracerInput[tracerIndex].variableName, buf[tracerIndex]);
 
@@ -255,7 +267,6 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 				quit("Unable to find tracer %s from forcing file %s\n", bm->forceTracerInput[tracerIndex].variableName, bm->forceIfname);
 			}
 
-
 			sprintf(key, "%s_nFiles", bm->forceTracerInput[tracerIndex].variableName);
 
 			readkeyprm_i(fp, key, &bm->forceTracerInput[tracerIndex].nFiles);
@@ -265,6 +276,10 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 				sprintf(key, "%s_File%d.name", bm->forceTracerInput[tracerIndex].variableName, i);
 				readkeyprm_s(fp, key, bm->forceTracerInput[tracerIndex].fname[i]);
 			}
+
+			sprintf(key, "%s_rewind", bm->forceTracerInput[tracerIndex].variableName);
+
+			readkeyprm_i(fp, key, &bm->forceTracerInput[tracerIndex].rewind);
 
 			bm->forceTracerInput[tracerIndex].curFile = 0;
 
@@ -323,12 +338,26 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	doubleINPUT ***array;
 
 	ncopts = NC_VERBOSE | NC_FATAL;
-	/* Have we finished this temperature file? */
+
+	/* Have we finished this file? */
+	if(strcmp(propInput->variableName, "Arsenic") == 0)
+		fprintf(bm->logFile, "tstepnum = %ld, propInput->nstep = %ld, propInput->curFile= %d, propInput->nFiles= %d\n", tstepnum, propInput->nstep, propInput->curFile, propInput->nFiles);
+
+
 	if (tstepnum >= propInput->nstep) {
+
+		/* Are we at the end of the files  - check to see if we should be rewinding*/
+		if((propInput->curFile + 1 >= propInput->nFiles) && propInput->rewind == FALSE){
+			fprintf(bm->logFile, "Returning prop %s\n",  propInput->variableName);
+			propInput->atEnd = TRUE;
+			return;
+		}
+
 		/* Yes - close it and open the next one */
 		close_phyprop(bm, propInput);
 
 		propInput->curFile = (propInput->curFile + 1) % propInput->nFiles;
+
 		open_phyprop(bm, propInput);
 		tstepnum = propInput->nextrec;
 	}
@@ -363,6 +392,10 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 			for (j = 0; j < count[1]; j++) {
 				for (k = 0; k < count[2]; k++) {
 					propInput->valuebuf[i][j][k] = (double) array[i][j][k];
+
+					if(propInput->valuebuf[i][j][k] != propInput->missing_value && (strcmp(propInput->variableName, "Arsenic") == 0))
+						printf("propInput->valuebuf[%d][%d][%d]  = %e\n", i, j, k, propInput->valuebuf[i][j][k]);
+
 					/* Check the value */
 					if (propInput->valuebuf[i][j][k] != propInput->missing_value && ( propInput->valuebuf[i][j][k] > propInput->max_value || propInput->valuebuf[i][j][k] < propInput->min_value)) {
 						quit("Hydro property %s value %f, is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName,
@@ -378,6 +411,7 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 
 	/* Data must now be in buffers, so adjust pointers */
 	offset = tstepnum - propInput->bufstart;
+
 	propInput->dataBuffer = propInput->valuebuf[offset];
 
 	/* Store hydrodynamic time value */
@@ -489,14 +523,14 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	/* Check variable types and dimensions */
 	ncvarinq(propInput->fid, propInput->prop_vid, NULL, &daty, &ndims, dims, &natts);
 	if (nctypelen(daty) != sizeof(doubleINPUT))
-		quit("open_phyprop: Type of temperature variable doesn't match model\n");
+		quit("open_phyprop: Type of %s variable doesn't match model\n",  propInput->variableName);
 	if (ndims != 3 || dims[0] != propInput->t_did || dims[1] != propInput->b_did || dims[2] != propInput->z_did)
 		quit("open_phyprop: %s variable has incorrect dimensions\n", propInput->variableName);
 
 	/* Calculate a reasonable number of time steps
 	 * to store in buffers in memory
 	 */
-	bytes = sizeof(double) * bm->nbox * bm->wcnz;
+	bytes = (long int)sizeof(double) * (long int)bm->nbox * (long int)bm->wcnz;
 	propInput->nbuf = min(MAXBUFMEM/bytes, propInput->nstep);
 	if (propInput->nbuf < 1)
 		propInput->nbuf = 1;
@@ -509,10 +543,12 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	propInput->bufstart = -1;
 	propInput->bufend = -1;
 	propInput->nextrec = 0;
+	propInput->atEnd = FALSE;
+
 
 	/* Get the missing value */
 
-	if(strcmp(propInput->variableName, "temperature") != 0 && strcmp(propInput->variableName, "salinity") != 0){
+	if(strcmp(propInput->variableName, "temperature") != 0 && strcmp(propInput->variableName, "salinity") != 0 && strcmp(propInput->variableName, "pH") != 0){
 		status = ncattinq(propInput->fid, propInput->prop_vid, "missing_value", &daty, &len);
 		if (nctypelen(daty) != sizeof(doubleINPUT))
 			quit("open_phyprop: %s missing_value attribute wrong type\n", propInput->variableName);
@@ -550,7 +586,7 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		if(strcmp(propInput->tracer_units, bm->tinfo[propInput->tracerID].units) != 0){
 			quit("open_phyprop: Incompatible units in tracer forcing file %s for tracer %s. Units for tracer are '%s' and units in forcing file are '%s'.",
 					propInput->fname[propInput->curFile], propInput->variableName,
-					bm->tinfo[propInput->tracerID].units, propInput->variableName);
+					bm->tinfo[propInput->tracerID].units, propInput->tracer_units);
 		}
 	}
 
@@ -585,12 +621,18 @@ void temperatureBM(MSEBoxModel *bm, double ***newwc) {
 	if (verbose)
 		fprintf(stderr, "Entering temperatureBM\n");
 
+	if(bm->tempinput.atEnd== TRUE)
+		return;
+
 	/* Loop while more time remains in this transport time step */
 	while (tleft > 0) {
 
 		/* Get more temperature data if necessary */
-		if (bm->tempinput.tleft <= 0)
+		if (bm->tempinput.tleft <= 0){
 			get_property(bm, &(bm->tempinput));
+			if(bm->tempinput.atEnd == TRUE)
+				return;
+		}
 
 		/* Calculate time step allowed */
 		dt = min(tleft, bm->tempinput.tleft);
@@ -609,6 +651,9 @@ void temperatureBM(MSEBoxModel *bm, double ***newwc) {
 
 		bm->tempinput.tleft -= dt;
 		tleft -= dt;
+
+		if(dt == 0)
+			break;
 	}
 
 	/* Get more temperature data if necessary, so that temperature time
@@ -628,12 +673,18 @@ void salinityBM(MSEBoxModel *bm, double ***newwc) {
 	if (verbose)
 		fprintf(stderr, "Entering salinityBM\n");
 
+	if(bm->saltinput.atEnd == TRUE)
+		return;
+
 	/* Loop while more time remains in this transport time step */
 	while (tleft > 0) {
 
 		/* Get more temperature data if necessary */
-		if (bm->saltinput.tleft <= 0)
+		if (bm->saltinput.tleft <= 0){
 			get_property(bm, &(bm->saltinput));
+			if(bm->saltinput.atEnd == TRUE)
+				return;
+		}
 
 		/* Calculate time step allowed */
 		dt = min(tleft, bm->saltinput.tleft);
@@ -663,6 +714,58 @@ void salinityBM(MSEBoxModel *bm, double ***newwc) {
 
 }
 
+
+/*********************************************************************/
+void pHBM(MSEBoxModel *bm, double ***newwc) {
+	int b = 0;
+	int k = 0;
+	double tleft = bm->dt;
+	double dt;
+
+	if (verbose)
+		fprintf(stderr, "Entering phBM\n");
+
+	if(bm->pHinput.atEnd == TRUE)
+		return;
+
+	/* Loop while more time remains in this transport time step */
+	while (tleft > 0) {
+
+		/* Get more temperature data if necessary */
+		if (bm->pHinput.tleft <= 0){
+			get_property(bm, &(bm->pHinput));
+			if(bm->pHinput.atEnd == TRUE)
+				return;
+		}
+
+		/* Calculate time step allowed */
+		dt = min(tleft, bm->pHinput.tleft);
+
+		/* Loop over each box to check temperatures */
+		for (b = 0; b < bm->nbox; b++) {
+			Box *bp = &bm->boxes[b];
+			/* Loop through water column */
+			for (k = 0; k < bp->nz; k++) {
+				newwc[b][k][bm->pHid] = bm->pHinput.dataBuffer[b][k];
+
+				if (!_finite(newwc[b][k][bm->pHid])) {
+					quit("PH in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, newwc[b][k][bm->pHid]);
+				}
+				//fprintf(bm->logFile, "%s in box %d:%d is set to %e\n", bm->pHinput.variableName, b, k, newwc[b][k][bm->pHid]);
+			}
+		}
+
+		bm->pHinput.tleft -= dt;
+		tleft -= dt;
+	}
+
+	/* Get more temperature data if necessary, so that temperature time
+	 * is updated appropriately
+	 */
+	if (bm->pHinput.tleft <= 0)
+		get_property(bm, &(bm->pHinput));
+}
+
 /*********************************************************************/
 void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputData) {
 	int b = 0;
@@ -673,17 +776,24 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputDat
 	if (verbose)
 		fprintf(stderr, "Entering tracerForcingBM\n");
 
+	if(inputData->atEnd)
+		return;
+
 	/* Loop while more time remains in this transport time step */
 	while (tleft > 0) {
 
-		/* Get more temperature data if necessary */
-		if (inputData->tleft <= 0)
+		/* Get more data if necessary */
+		if (inputData->tleft <= 0){
 			get_property(bm, inputData);
+			if(inputData->atEnd == TRUE)
+				return;
+		}
+
 
 		/* Calculate time step allowed */
 		dt = min(tleft, inputData->tleft);
 
-		/* Loop over each box to check temperatures */
+		/* Loop over each box to check the values */
 		for (b = 0; b < bm->nbox; b++) {
 			Box *bp = &bm->boxes[b];
 			/* Loop through water column */
@@ -694,7 +804,8 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputDat
 					if (!_finite(newwc[b][k][inputData->tracerID])) {
 						quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][k][inputData->tracerID]);
 					}
-					fprintf(bm->logFile, "%s in box %d:%d is set to %e\n", inputData->variableName, b, k, newwc[b][k][inputData->tracerID]);
+					fprintf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n",
+							bm->dayt, inputData->variableName, b, k, newwc[b][k][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);
 				}
 			}
 		}
@@ -703,10 +814,13 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputDat
 		tleft -= dt;
 	}
 
-	/* Get more temperature data if necessary, so that temperature time
+	/* Get more data if necessary, so that time
 	 * is updated appropriately
 	 */
-	if (inputData->tleft <= 0)
-		get_property(bm, inputData);
+
+	if(inputData->rewind == TRUE){
+		if (inputData->tleft <= 0)
+			get_property(bm, inputData);
+	}
 }
 

@@ -283,7 +283,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[pHmortA_id], "%s", "pHmortA_");
 	sprintf(paramStrings[pHmortB_id], "%s", "pHmortB_");
 	sprintf(paramStrings[pHmortmid_id], "%s", "pHmortmid_");
-    
+
 	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
 	sprintf(paramStrings[num_migrate_id], "%s", "Migrate");
 	sprintf(paramStrings[flagactive_id], "%s", "day");
@@ -321,7 +321,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[jack_b_id], "%s", "jack_b_");
 	sprintf(paramStrings[intersp_depend_recruit_id], "%s", "intersp_depend_recruit_");
 	sprintf(paramStrings[intersp_depend_sp_id], "%s", "intersp_depend_sp_");
-	sprintf(paramStrings[intersp_depend_scale_id], "%s", "intersp_depend_scale_");    
+	sprintf(paramStrings[intersp_depend_scale_id], "%s", "intersp_depend_scale_");
 	sprintf(paramStrings[aquacult_fry_id], "%s", "_aquacult_fry");
 
 	sprintf(paramStrings[li_a_id], "%s", "li_a_");
@@ -749,10 +749,11 @@ int Util_Get_Tracer_ID(MSEBoxModel *bm, char *tracerName) {
  */
 double Util_Get_Change_Scale(MSEBoxModel *bm, int num_changes, double **changeArray) {
 
-	int now_change, past_change, i;
+	int now_change = 0, past_change, i;
 	double scale = 0.0, end_date, multB, multA, start, period;
 
 	if ((bm->dayt >= changeArray[0][start_id]) && (changeArray[0][start_id] != 0)) {
+		now_change = 0;
 		for (i = 0; i < num_changes; i++) {
 			if (bm->dayt >= changeArray[i][start_id])
 				now_change = i;
@@ -896,7 +897,7 @@ int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int nzk
  */
 void Util_Calculate_StockID(MSEBoxModel *bm){
 	int sp, box, layer;
-	int stock_type, diff, relk, stock;
+	int stock_type, diff, relk, stock = 0;
 
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		stock_type = (int) (FunctGroupArray[sp].speciesParams[stockstruct_type_id]);

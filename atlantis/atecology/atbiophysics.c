@@ -627,7 +627,7 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	 Note don't need to correct end_date to seconds here as bm->dayt
 	 is in days too */
 
-	if(bm->flagmodelpH){
+	if(bm->flagmodelpH == ph_regression){
 		if(bm->tspCO2 == NULL) {
 			quit("You can not use the setting flagmodelpH = 1 and fail to supply the pCO2 time series\n");
 		}
@@ -693,10 +693,12 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 
 		//fprintf(llogfp, "Time: %e box%d-%d pH: %e CO2: %e\n", bm->dayt, bm->current_box, bm->current_layer, ans_pH, read_pCO2);
 
-	} else {
+	} else if (bm->flagmodelpH == ph_data) {
 		/* Read from file with salinity and temperature */
 		ans_pH = Y1[pH_i];
-	}
+	} else if (bm->flagmodelpH == ph_disabled) {
+        ans_pH = 8.0;
+    }
 
 	switch(bm->flagmodelArag) {
 	case no_arag:
