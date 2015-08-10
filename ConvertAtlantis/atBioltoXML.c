@@ -464,18 +464,19 @@ void SeagrassPreyXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent,
 	int preyIndex;
 	xmlNodePtr speciesNode;
 
-	strcpy(preyString, str);
-
+	/* Strip off the 'Seagrass_ bit from the front and store in the preyString variable. */
 	sscanf(str, "Seagrass_%s_pPREY", preyString);
-	predatorString  = strstr(preyString, "pPREY");
 
+	/* Get the predator code from the end */
+	predatorString  = strstr(preyString, "pPREY") + strlen("pPREY");
+
+	/* terminate the prey string so we are just left with the group code */
 	tempstr = strstr(preyString, "_");
 	*tempstr = '\0';
 
 
-	predatorString = predatorString + strlen("pPREY");
+	/* Get the indicies of each group */
 	predatorIndex = Util_Get_FG_Index_From_Token(bm, predatorString, fileName, str, TRUE);
-
 	preyIndex = Util_Get_FG_Index_From_Token(bm, preyString, fileName, str, TRUE);
 
 	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[preyIndex].groupCode);
