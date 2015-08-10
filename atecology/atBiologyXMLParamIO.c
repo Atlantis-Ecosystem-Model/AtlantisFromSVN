@@ -2583,8 +2583,11 @@ static void Read_Age_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 static void Read_Seagrass_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
 	double *values = 0;
-	int sp, b;
+	int sp, b, pred;
 	xmlNodePtr attributeNode;
+	xmlNodePtr specieNode;
+	char errorString[STRLEN];
+
 
 	if (verbose)
 		printf("Reading AgeDietAvail values\n");
@@ -2594,15 +2597,25 @@ static void Read_Seagrass_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNod
 		quit("Diet/SeagrassFoodAvail attribute group not found in input file %s.\n", fileName);
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if(FunctGroupArray[sp].isPredator == TRUE){
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/SeagrassFoodAvail", attributeNode, no_checking, FunctGroupArray[sp].groupCode, &values,
-					bm->K_num_detritus) == FALSE) {
-				quit("Error: Unable to find parameter 'Diet/SeagrassFoodAvail/%s' in input file %s\n", FunctGroupArray[sp].groupCode, fileName);
-			}
+		if(FunctGroupArray[sp].groupType == SEAGRASS){
 
-			for (b = 0; b < num_macrophyte_indices; b++)
-				FunctGroupArray[sp].pSP_SG_eat[b] = values[b];
-			free(values);
+			sprintf(errorString, "Diet/SeagrassFoodAvail/%s", FunctGroupArray[sp].groupCode);
+			specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[sp].groupCode);
+			if (specieNode == NULL)
+				quit("%s species attribute group not found.\n", errorString);
+			for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+				if(FunctGroupArray[pred].isPredator == TRUE){
+					if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, FunctGroupArray[pred].groupCode, &values,
+							bm->K_num_detritus) == FALSE) {
+						quit("Error: Unable to find parameter 'Diet/SeagrassFoodAvail/%s' in input file %s\n", FunctGroupArray[pred].groupCode, fileName);
+					}
+
+					/* Actually need a different array for this */
+					for (b = 0; b < num_macrophyte_indices; b++)
+						FunctGroupArray[pred].pSP_SG_eat[b] = values[b];
+					free(values);
+				}
+			}
 		}
 	}
 }

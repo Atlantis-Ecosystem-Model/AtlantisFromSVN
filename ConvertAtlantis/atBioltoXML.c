@@ -457,33 +457,31 @@ void InitspSeagrassXML(MSEBoxModel *bm, xmlNodePtr parent) {
 */
 void SeagrassPreyXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
-	//char *preyString;// = (char *)malloc(sizeof(char) * 500);
-	char *predatorString= (char *)malloc(sizeof(char) * 500);
+	char *preyString = (char *)malloc(sizeof(char) * 500);
+	char *predatorString;
 	char *tempstr;
 	int predatorIndex;
-	//int preyIndex
-	//xmlNodePtr speciesNode;
+	int preyIndex;
+	xmlNodePtr speciesNode;
 
-	strcpy(predatorString, str);
-	//strcpy(preyString, str);
+	strcpy(preyString, str);
 
-	sscanf(str, "Seagrass_%s_pPREY", predatorString);
-	//preyString = strstr(predatorString, "pPREY");
+	sscanf(str, "Seagrass_%s_pPREY", preyString);
+	predatorString  = strstr(preyString, "pPREY");
 
-	tempstr = strstr(predatorString, "_");
+	tempstr = strstr(preyString, "_");
 	*tempstr = '\0';
 
-	//preyString = preyString + strlen("pPREY");
 
-	//preyIndex = Util_Get_FG_Index_From_Token(bm, preyString, fileName, str, TRUE);
-
+	predatorString = predatorString + strlen("pPREY");
 	predatorIndex = Util_Get_FG_Index_From_Token(bm, predatorString, fileName, str, TRUE);
 
-	//speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[preyIndex].groupCode);
+	preyIndex = Util_Get_FG_Index_From_Token(bm, preyString, fileName, str, TRUE);
 
-	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[predatorIndex].groupCode, valueStr);
-	//free(preyString);
-	free(predatorString);
+	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[preyIndex].groupCode);
+
+	Util_XML_Set_Node_Value(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, FunctGroupArray[predatorIndex].groupCode, valueStr);
+	free(preyString);
 }
 
 
