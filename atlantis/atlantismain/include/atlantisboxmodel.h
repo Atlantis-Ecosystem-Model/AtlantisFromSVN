@@ -3282,6 +3282,7 @@ typedef struct {
 
 	int tracerID; /* link to the tracer in the model */
 	double missing_value;
+	int missing_value_set;
 	char tracer_units[BMSLEN]; /**< tracer units */
 
 	/* Rewind option */
