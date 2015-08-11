@@ -844,6 +844,10 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
 	}
 
 	for (species = 0; species < bm->K_num_tot_sp; species++) {
+
+		/* Set the growth scalar to 1.0 just in case */
+		FunctGroupArray[species].C_growth_corr = 1.0;
+
 		if (FunctGroupArray[species].speciesParams[flag_id] == TRUE && FunctGroupArray[species].isDetritus == FALSE && FunctGroupArray[species].habitatCoeffs[habitatType] > 0) {
 			for(cohort = 0; cohort < FunctGroupArray[species].numCohorts; cohort++){
 				delta = 1.0;
@@ -930,6 +934,10 @@ void Calculate_Contaminant_Q10_Corrections(MSEBoxModel *bm, BoxLayerValues *boxL
 
 	/* Update parameters */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+
+		/* Set the default value to 1.0 in case we don't set it otherwise. */
+		FunctGroupArray[sp].Ccorr = 1.0;
+
 		/* check group is active and present in this habitat.*/
 		if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].habitatCoeffs[habitat] > 0 ){
 
