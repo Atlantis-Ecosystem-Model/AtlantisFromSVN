@@ -393,11 +393,14 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 				for (k = 0; k < count[2]; k++) {
 					propInput->valuebuf[i][j][k] = (double) array[i][j][k];
 
-					if(propInput->valuebuf[i][j][k] != propInput->missing_value && (strcmp(propInput->variableName, "Arsenic") == 0))
-						printf("propInput->valuebuf[%d][%d][%d]  = %e\n", i, j, k, propInput->valuebuf[i][j][k]);
-
 					/* Check the value */
-					if (propInput->valuebuf[i][j][k] != propInput->missing_value && ( propInput->valuebuf[i][j][k] > propInput->max_value || propInput->valuebuf[i][j][k] < propInput->min_value)) {
+					if(propInput->missing_value_set){
+						if (propInput->valuebuf[i][j][k] != propInput->missing_value){
+							quit("Hydro property %s value %f, is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName,
+								propInput->valuebuf[i][j][k], propInput->min_value, propInput->max_value, j, k, i);
+						}
+					}
+					if (propInput->valuebuf[i][j][k] > propInput->max_value || propInput->valuebuf[i][j][k] < propInput->min_value) {
 						quit("Hydro property %s value %f, is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName,
 								propInput->valuebuf[i][j][k], propInput->min_value, propInput->max_value, j, k, i);
 					}
@@ -555,6 +558,9 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		if (status >= 0){
 			/* go ahead and grab the value */
 			status = ncattget(propInput->fid, propInput->prop_vid, "missing_value",&propInput->missing_value);
+			propInput->missing_value_set = 1;
+		}else{
+			propInput->missing_value_set = 0;
 		}
 
 		status = ncattinq(propInput->fid, propInput->prop_vid, "valid_max", &daty, &len);
