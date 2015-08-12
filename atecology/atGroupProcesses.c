@@ -503,7 +503,11 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 		Si = tracerArray[Si_i];
 		Fe = tracerArray[MicroNut_i];
 		P = C = PRatio = CRatio = 0.0;
-		pH = tracerArray[pH_i];
+		if (bm->track_pH == TRUE) {
+			pH = tracerArray[pH_i];
+		}else{
+			pH = 1.0;
+		}
 
 		if(bm->track_atomic_ratio == TRUE){
 			PRatio = tracerArray[FunctGroupArray[guild].addRatioTracers[0][p_id]];

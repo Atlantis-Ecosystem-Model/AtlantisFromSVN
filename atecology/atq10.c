@@ -142,6 +142,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	/* get the temperature at this depth */
 	Properties_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, llogfp);
 
+
 	/* Calculate the default Tcorr value and current temperature for the species Tcorr calculations*/
 	if (bm->flagq10) {
 		bm->current_corr = (H2Otemp - 15.0) / 10.0;
