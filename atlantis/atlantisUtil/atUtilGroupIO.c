@@ -314,7 +314,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 			/* If we haven't found any invert type then it must be a vertebrate */
 			if (FunctGroupArray[groupIndex].groupType == BIRD || FunctGroupArray[groupIndex].groupType == FISH 
-				|| FunctGroupArray[groupIndex].groupType == MAMMAL || FunctGroupArray[groupIndex].groupType == SHARK)
+				|| FunctGroupArray[groupIndex].groupType == MAMMAL || FunctGroupArray[groupIndex].groupType == SHARK
+                || FunctGroupArray[groupIndex].groupType == REPTILE)
 				FunctGroupArray[groupIndex].isVertebrate = TRUE;
 			else
 				FunctGroupArray[groupIndex].isVertebrate = FALSE;
@@ -469,16 +470,20 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					}
 					if(FunctGroupArray[guild].groupType == SEAGRASS){
 						FunctGroupArray[guild].groupAgeType = BIOMASS;
-					}else{
+					} else {
 						FunctGroupArray[guild].groupAgeType = AGE_STRUCTURED_BIOMASS;
-						bm->containsMCPYr = TRUE;
 					}
 				} else {
 					FunctGroupArray[guild].groupAgeType = BIOMASS;
 				}
 			//}
 		}
+        
+        if (FunctGroupArray[guild].numSpawns > 1)
+            bm->containsMCPYr = TRUE;
+
 	}
+    
 
 	/* Set the additional flags */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -507,7 +512,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					FunctGroupArray[guild].groupType == MICROPHTYBENTHOS ||
 					FunctGroupArray[guild].groupType == SEAGRASS ||
 					FunctGroupArray[guild].groupType == TURF ||
-					FunctGroupArray[guild].groupType == CORAL) {
+                    FunctGroupArray[guild].groupType == CORAL ||
+                    FunctGroupArray[guild].groupType == MARSHES ||
+                    FunctGroupArray[guild].groupType == MANGROVES) {
 				FunctGroupArray[guild].isEpiFauna = TRUE;
 			}
 
@@ -521,7 +528,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					FunctGroupArray[guild].groupType == TURF ||
 					FunctGroupArray[guild].groupType == CORAL ||
 					FunctGroupArray[guild].groupType == ICE_DIATOMS ||
-					FunctGroupArray[guild].groupType == ICE_MIXOTROPHS ) {
+                    FunctGroupArray[guild].groupType == ICE_MIXOTROPHS ||
+                    FunctGroupArray[guild].groupType == MARSHES ||
+                    FunctGroupArray[guild].groupType == MANGROVES ||
+                    FunctGroupArray[guild].groupType == TRICHO ) {
 				FunctGroupArray[guild].isPrimaryProducer = TRUE;
 			}
 
@@ -538,8 +548,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					FunctGroupArray[guild].groupType == SM_ZOO ||
 					FunctGroupArray[guild].groupType == SM_INF ||
 					FunctGroupArray[guild].groupType == ICE_DIATOMS ||
-					FunctGroupArray[guild].groupType == ICE_MIXOTROPHS
-) {
+                    FunctGroupArray[guild].groupType == ICE_MIXOTROPHS ||
+                    FunctGroupArray[guild].groupType == TRICHO
+            ) {
 				FunctGroupArray[guild].isMicroFauna = TRUE;
 			}
 			/* Set up the zooplankton flag */
@@ -892,6 +903,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	eatIndex = 0;
 
 	setInvertTypeIndex(bm, PHYTOBEN, epiOrder, &eatIndex);
+	setInvertTypeIndex(bm, MARSHES, epiOrder, &eatIndex);
+	setInvertTypeIndex(bm, MANGROVES, epiOrder, &eatIndex);
 	setInvertTypeIndex(bm, SEAGRASS, epiOrder, &eatIndex);
 	setInvertTypeIndex(bm, SED_EP_FF, epiOrder, &eatIndex);
 	setInvertTypeIndex(bm, MOB_EP_OTHER, epiOrder, &eatIndex);
@@ -1256,7 +1269,7 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 			break;
 		case BIRD:
 		case MAMMAL:
-		case SHARK:
+        case SHARK:
 		case FISH:
 		case CEP:
 		case PWN:
@@ -1269,7 +1282,8 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 			break;
 		case DINOFLAG:
 		case LG_PHY:
-		case SM_PHY:
+        case SM_PHY:
+        case TRICHO:
 		case LAB_DET:
 		case REF_DET:
 		case CARRION:
@@ -1282,21 +1296,19 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 		case MOB_EP_OTHER:
 		case SED_EP_OTHER:
 		case PHYTOBEN:
-		case SEAGRASS:
+        case SEAGRASS:
 		case TURF:
         case CORAL:
         case BENTHOS:
 			FunctGroupArray[guild].habitatType = EPIFAUNA;
 			FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
 			break;
-
 		case LG_INF:
 		case SM_INF:
 		case SED_BACT:
 			FunctGroupArray[guild].habitatType = SED;
 			FunctGroupArray[guild].habitatCoeffs[SED] = 1;
 			break;
-
 		case MICROPHTYBENTHOS:
 			FunctGroupArray[guild].habitatType = SED;
 			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
@@ -1313,6 +1325,12 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
         case MANGROVES:
         case MARSHES:
             FunctGroupArray[guild].habitatType = LAND_BASED;
+            FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
+                FunctGroupArray[guild].habitatCoeffs[LAND_BASED] = 1;
+            break;
+        case REPTILE:
+            FunctGroupArray[guild].habitatType = WC;
+            FunctGroupArray[guild].habitatCoeffs[WC] = 1;
             FunctGroupArray[guild].habitatCoeffs[LAND_BASED] = 1;
             break;
 		}
@@ -1320,7 +1338,7 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 		/* Check to see if phytoplankton - */
 		FunctGroupArray[guild].isWCActiveOnly = FALSE;
 		if (FunctGroupArray[guild].habitatType == WC && (FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType
-				== SM_PHY)) {
+            == SM_PHY || FunctGroupArray[guild].groupType == TRICHO)) {
 			FunctGroupArray[guild].isWCActiveOnly = TRUE;
 		}
 	}

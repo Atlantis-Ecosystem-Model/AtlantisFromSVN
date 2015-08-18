@@ -191,7 +191,8 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_detritus", "Total number of detritus groups in the model (labile and refractory; water column and sediments)", "", XML_TYPE_INTEGER, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_bed_types", "Maximum number of seabed types (currently only reef, soft and flat)", "", XML_TYPE_INTEGER, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_cover_types", "Maximum number of habitat types", "", XML_TYPE_INTEGER, "0");
-
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_soil_layers", "", "", XML_TYPE_INTEGER, "0");
+    
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "FishingOptions", "Parameters the number of fleets.", "", "");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_catchqueue", "Length of the catch queue in days for use in running average of recent catch (typically a week or month)", "", XML_TYPE_INTEGER, "1");

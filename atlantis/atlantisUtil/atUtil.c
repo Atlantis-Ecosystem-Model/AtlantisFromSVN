@@ -478,9 +478,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[shade_tol_id], "%s", "_shade_tol");
 	sprintf(paramStrings[k_lightA_id], "%s", "_k_lightA");
 	sprintf(paramStrings[k_lightB_id], "%s", "_k_lightB");
-	sprintf(paramStrings[fecund_coefft_id], "%s", "_fecund_coefft");
 	sprintf(paramStrings[seed_spread_id], "%s", "_seed_spread");
-	sprintf(paramStrings[lim_light_coefft_id], "%s", "_lim_light_coefft");
 	sprintf(paramStrings[litter_prod_const_id], "%s", "_litter_prod_const");
 	sprintf(paramStrings[litter_prod_coefft_id], "%s", "_litter_prod_coefft");
 	sprintf(paramStrings[leaf_2_tot_litter_id], "%s", "_leaf_2_tot_litter");

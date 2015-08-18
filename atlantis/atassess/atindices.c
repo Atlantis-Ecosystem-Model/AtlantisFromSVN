@@ -441,7 +441,8 @@ void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id) {
 			case BIRD:
 			case MAMMAL:
 			case SHARK:
-			case FISH:
+            case REPTILE:
+            case FISH:
             case MANGROVES:
             case MARSHES:
 				/* ignore the vertebrates */
@@ -453,7 +454,8 @@ void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id) {
 				break;
 			case LG_PHY:
 			case DINOFLAG:
-			case SM_PHY:
+            case SM_PHY:
+            case TRICHO:
 				pelbin[1][0][z] += samplebiom[sp][z][id];
 				pelbin[1][1][z] += samplebiom[sp][z][id] / (FunctGroupArray[sp].speciesParams[avg_inv_size_id] + TINY);
 				break;

@@ -107,15 +107,15 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 								break;
 							case BIRD:
 							case MAMMAL:
-							case SHARK:
+                            case REPTILE:
+                            case SHARK:
 							case FISH:
-                            case MANGROVES:
-                            case MARSHES:
 								/* ignore the vertebrates and forests */
 								break;
 
 							case LG_PHY:
-							case SM_PHY:
+                            case SM_PHY:
+                            case TRICHO:
 							case MICROPHTYBENTHOS:
 							case DINOFLAG: /* Phytoplankton and Microphytobenthos */
 
@@ -160,12 +160,12 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 								biomnetwk[sp + 1][stage][z] = samplebiom[sp][z][id];
 								exportnetwk[sp + 1][stage][z] = invstockinfo[fcatch_id][sp][z][id] / (zonearea[z] + TINY);
 								importnetwk[sp + 1][stage][z] = 0.0;
-
 								break;
-
 							case PHYTOBEN: /* Macrophytes */
 							case SEAGRASS:
-							case TURF:
+                            case TURF:
+                            case MANGROVES:
+                            case MARSHES:
 								eatnetwk[sp + 1][stage][z] = 0;
 								prodnetwk[sp + 1][stage][z] = sampleprod[sp][z][id];
 								biomnetwk[sp + 1][stage][z] = samplebiom[sp][z][id];

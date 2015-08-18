@@ -378,14 +378,12 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_MANG_NUTCONST", nut_const_id, "_nut_const$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_MANG_NUTCOEFA", nut_coefftA_id, "_nut_coefftA$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_MANG_NUTCOEFB", nut_coefftB_id, "_nut_coefftB$", no_checking, 1.0, SP_MANGROVE },
-		{ "FLAG_MANG_MINTEMP", min_mangrove_temp_id, "_min_mangrove_temp_id$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_MANG_MINTEMP", min_mangrove_temp_id, "_min_mangrove_temp$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_MANG_CANOPY", k_attenuation_canopy_id, "_k_attenuation_canopy$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_MANG_SHADE", shade_tol_id, "_shade_tol$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_MANG_KIRRA", k_lightA_id, "_k_lightA$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_MANG_KIRRB", k_lightB_id, "_k_lightB$", no_checking, 1.0, SP_MANGROVE },
-		{ "FLAG_MANG_FECUND", fecund_coefft_id, "_fecund_coefft$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_MANG_SEEDS", seed_spread_id, "_seed_spread$", no_checking, 1.0, SP_MANGROVE },
-		{ "FLAG_MANG_IRRLIM", lim_light_coefft_id, "_lim_light_coefft$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_LITTER_PRODA", litter_prod_const_id, "_litter_prod_const$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_LITTER_PRODB", litter_prod_coefft_id, "_litter_prod_coefft$", no_checking, 1.0, SP_WETLAND },
 		{ "FLAG_LITTER_LEAF", leaf_2_tot_litter_id, "_leaf_2_tot_litter$", no_checking, 1.0, SP_MANGROVE },
@@ -399,7 +397,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_WOOD_DECAY", wood_decay_rate_id, "_wood_decay_rate$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_LIGNIN", lignin_content_id, "_lignin_content$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_RESP_LOSS", resp_loss_id, "_resp_loss$", no_checking, 1.0, SP_MANGROVE },
-		{ "FLAG_TWIG_RATE", twig_decay_rate_id, "_twig_decay_rate_id$", no_checking, 1.0, SP_MANGROVE },
+		{ "FLAG_TWIG_RATE", twig_decay_rate_id, "_twig_decay_rate$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_SOIL_HORIZON", soil_horizon_id, "_soil_horizon$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_SOIL_DLSURF", lab_det_decay_surf_id, "_lab_det_decay_surf$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_SOIL_DLDEEP", lab_det_decay_deep_id, "_lab_det_decay_deep$", no_checking, 1.0, SP_MANGROVE },
@@ -507,15 +505,10 @@ SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams] =
 		{ "FLAG_MQ_T15", mQ_T15_id, "_mQ$", proportion_check, 86400.0, SP_MORT_NOT_PP }, /* Divide by the number of seconds in a day*/
 		{ "FLAG_ML_T15", mL_T15_id, "_mL$", proportion_check, 86400.0, SP_MORT },
 
-//		/** Mortality values */
-//		{ "FLAG_MQ_T15", mQ_T15_id, "^mQ_|^jmQ_", proportion_check, 86400.0, SP_MORT_NOT_PP }, /* Divide by the number of seconds in a day*/
-//		{ "FLAG_ML_T15", mL_T15_id, "^mL_|^jmL_|^epimL_", proportion_check, 86400.0, SP_MORT },
-
-
 	/** Rugosity related */
 		{ "FLAG_RUG_INC", rugosity_inc_id, "_rugosity_inc$", no_checking, 86400.0, SP_CORAL },
 		{ "FLAG_RUG_DEC", rugosity_dec_id, "_rugosity_dec$", no_checking, 86400.0, SP_CORAL },
-		{ "FLAG_DIAM", colony_diam_id, "_colony_diam", no_checking, 1.0, SP_CORAL }
+		{ "FLAG_DIAM", colony_diam_id, "_colony_diam", no_checking, 1.0, SP_CORAL },
         
 	};
 
@@ -1783,7 +1776,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 
 			break;
-
 		/* All functional groups */
 		case SP_ALL:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
@@ -1800,21 +1792,18 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				}
 			}
 			break;
-
 		case SP_Q10:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				if (FunctGroupArray[guild].speciesParams[q10_method_id])
 					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 
 			break;
-
 		/* Deal with all the vertebrate only params first */
 		case SP_VERTS:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].isVertebrate == TRUE))
 					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 			break;
-
 		/* Home range movers */
 		case SP_VERTS_HOME_RANGE:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
@@ -1822,9 +1811,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 								&& ((int) (FunctGroupArray[guild].speciesParams[ddepend_move_id]) == homerange_move)) {
 					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
-
 			break;
-
 		/* Vertebrates and age structured biomass groups */
 		case SP_AGE_STRUCTURED:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
@@ -1833,7 +1820,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			break;
-
 			/* Age structured biomass groups */
 		case SP_AGE_STRUCTURED_BIOMASS:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
@@ -1842,8 +1828,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			break;
-
-
 			/* Predators paramaters*/
 		case SP_PREDATOR:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
@@ -1853,7 +1837,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 					}
 				}
 			break;
-
 		/* Everything but detritus - which is everywhere */
 		case SP_NOT_DET:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
@@ -1864,8 +1847,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 					}
 				}
 			break;
-
-
 		/* Invertebrate predators paramaters*/
 		case SP_INVERT_PREDATORS:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
@@ -1879,7 +1860,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 					}
 				}
 			break;
-
 		case SP_AGE_DIET:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
@@ -1891,7 +1871,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				}
 			}
 			break;
-
 		case SP_HORIZONATAL_MOVE:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
@@ -1899,7 +1878,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			break;
-
 		case SP_BIOTURB:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
@@ -1915,7 +1893,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			break;
-
 		case SP_PP:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
@@ -1926,7 +1903,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 					}
 				}
 			break;
-
 		case SP_SG:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
@@ -1935,7 +1911,33 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 					}
 				}
 			break;
-
+        case SP_MANGROVE:
+            for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+                    if (FunctGroupArray[guild].groupType == MANGROVES) {
+                        FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+                    }
+                }
+            }
+            break;
+        case SP_MARSH:
+            for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+                    if (FunctGroupArray[guild].groupType == MARSHES) {
+                        FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+                    }
+                }
+            }
+            break;
+        case SP_WETLAND:
+            for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+                    if ((FunctGroupArray[guild].groupType == MARSHES) || (FunctGroupArray[guild].groupType == MANGROVES)) {
+                        FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+                    }
+                }
+            }
+            break;
 		case SP_KN:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
@@ -1947,7 +1949,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 					}
 				}
 			break;
-
 		case SP_MICROALGAE:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
@@ -1959,7 +1960,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				}
 
 			break;
-
 		/* Read in the oxygen values */
 		case SP_OXYGEN:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
@@ -1975,7 +1975,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				}
 
 			break;
-
 		case SP_SED_EP_FF:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				//if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
@@ -1986,7 +1985,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 						}
 					}
 				//}
-
 			break;
 		case SP_BASAL:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
@@ -1996,13 +1994,21 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 								|| (FunctGroupArray[guild].groupType == MICROPHTYBENTHOS) || (FunctGroupArray[guild].groupType == SED_EP_FF)
 								|| (FunctGroupArray[guild].groupType == SED_EP_OTHER) || (FunctGroupArray[guild].groupType == LG_INF)
 								|| (FunctGroupArray[guild].groupType == SM_INF) || (FunctGroupArray[guild].groupType == TURF)
-								|| (FunctGroupArray[guild].groupType == CORAL)) {
+								|| (FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == MARSHES)
+                                || (FunctGroupArray[guild].groupType == MANGROVES)) {
 							FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 						}
 					}
 				//}
 			break;
-
+        case SP_LANDPLANT:
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+					if ((FunctGroupArray[guild].groupType == MARSHES) || (FunctGroupArray[guild].groupType == MANGROVES)) {
+						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+					}
+				}
+			}
 		case SP_MACROPHYTE:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
@@ -2031,7 +2037,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				}
 			}
 			break;
-
 		case SP_POP_LIM:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 				//if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
@@ -2052,7 +2057,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				}
 			}
 			break;
-
 			/* Impacted species variables */
 		case SP_IMPACTED:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -2061,7 +2065,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				}
 			}
 			break;
-
 		case SP_OVERWINTER:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 				if (FunctGroupArray[guild].isOverWinter == TRUE) {
@@ -2110,7 +2113,8 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
                 if (FunctGroupArray[guild].isVertebrate == FALSE) {
                     if ((FunctGroupArray[guild].groupType == PHYTOBEN) || (FunctGroupArray[guild].groupType == SEAGRASS)
                         || (FunctGroupArray[guild].groupType == SED_EP_FF) || (FunctGroupArray[guild].groupType == TURF)
-                        || (FunctGroupArray[guild].groupType == CORAL)) {
+                        || (FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == MARSHES)
+                        || (FunctGroupArray[guild].groupType == MANGROVES)) {
                             FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
                     }
                 }

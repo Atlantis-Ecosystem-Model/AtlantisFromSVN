@@ -843,7 +843,7 @@ void Print_Eat_Diagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, HABITAT_TYP
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == FALSE) {
 				if (FunctGroupArray[sp].habitatCoeffs[SED] > 0 && FunctGroupArray[sp].groupType != LG_PHY && FunctGroupArray[sp].groupType != SM_PHY
-						&& FunctGroupArray[sp].groupType != DINOFLAG) {
+						&& FunctGroupArray[sp].groupType != DINOFLAG && FunctGroupArray[sp].groupType != TRICHO) {
 					fp(bm, llogfp, sp, SED, habitatType);
 				}
 			}

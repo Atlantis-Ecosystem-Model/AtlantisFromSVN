@@ -140,12 +140,25 @@ void InitAGESTRUCTUREDBIOMASSSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
  *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
  */
 void InitInvertSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
-
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE) {
+			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0");
+		}
+	}
+}
+
+/**
+ *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
+ */
+void InitNonAgeSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
+	int guild;
+    
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].numCohorts == 1) {
 			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0");
 		}
 	}
@@ -310,7 +323,7 @@ void Init_Cultured_Zero_ValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 }
 
 /**
- *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
+ *	\brief Create the XML structure to hold the vertebrate age structured data.
  */
 void Init_Vert_Species_Zero_ValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
@@ -319,6 +332,21 @@ void Init_Vert_Species_Zero_ValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0.0");
+		}
+	}
+}
+
+/**
+ *	\brief Create the XML structure to hold basic age structured data.
+ */
+void Init_AgeStruct_Species_Zero_ValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
+    
+	int guild;
+    
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].numCohorts > 1) {
 			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0.0");
 		}
 	}
@@ -1027,7 +1055,6 @@ void InvertebrateClearanceRateXMLFunction(MSEBoxModel *bm, char *fileName, xmlNo
 
 	char speciesStr[50];
 	char *strPtr;
-	int cohort = adult_id;
 	int speciesIndex;
 
 	strcpy(speciesStr, str);
@@ -1037,40 +1064,10 @@ void InvertebrateClearanceRateXMLFunction(MSEBoxModel *bm, char *fileName, xmlNo
 	if (strstr(strPtr, "_T15") != NULL)
 		strPtr[strlen(strPtr) - 4] = '\0';
 
-	if (strstr(speciesStr, "j") != NULL) {
-		strPtr++;
-		cohort = juv_id;
-	}
-
-	if(bm->flag_macro_model){
-		/* Allow for seagrass cohorts as well */
-		if (strstr(speciesStr, "Epi_") != NULL) {
-			strPtr+= 4;
-			cohort = epiphyte_biomass_id;
-		}
-		else if (strstr(speciesStr, "Root_") != NULL) {
-			strPtr+= 5;
-			cohort = below_ground_biomass_id;
-		}
-		else{
-			cohort = main_biomass_id;
-		}
-	}
-
 	speciesIndex = Util_Get_FG_Index_From_Token(bm, strPtr, fileName, str, TRUE);
 
-	if(bm->flag_macro_model && FunctGroupArray[speciesIndex].groupType == SEAGRASS){
-		Util_XML_Replace_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr, num_macrophyte_indices, cohort);
-	}else{
-
-		/** if this group is an age structured biomass group then we want to either replace the juv or adult value with the new value */
-		if (FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS)
-			Util_XML_Replace_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr, 2, cohort);
-		else{
-			//if(cohort != juv_id)
-				Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
-		}
-	}
+    // Should be called for those that are not age structured
+    Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 }
 
 /**
@@ -1834,6 +1831,12 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_macro_model", "Flag indicates which macrophyte model to use", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_macro_model", &bm->flag_macro_model);
 
+	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_wetlands_model", "Flag indicates which mangrove model to use.", "", XML_TYPE_LOOKUP, "0");
+	lookupNode = Util_XML_Create_Lookup_Node(node);
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "None");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Simple");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Complex");
+    
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_benthos_sediment_link", "Flag indicates whether growth of benthos is linked to the proportional cover of specific kinds of sediment", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_competing_epiff", "Flag indicating whether corals, filter feeders and macrophytes compete for space", "", XML_TYPE_BOOLEAN,"0");
 
@@ -2276,11 +2279,13 @@ void createFishRespirationXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocP
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "KST_shark", "Factor respiration reduced by when sharks are starved", "", XML_TYPE_FLOAT, "0.3");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "KST_bird", "Factor respiration reduced by when seabirds are starved", "", XML_TYPE_FLOAT, "0.3");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "KST_mammal", "Factor respiration reduced by when mammals are starved", "", XML_TYPE_FLOAT, "0.3");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "KST_reptile", "Factor respiration reduced by when reptiles are starved", "", XML_TYPE_FLOAT, "0.3");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Ktmp_fish", "Factor relating temperature to respiration for fish", "", XML_TYPE_FLOAT, "0.08");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Ktmp_shark", "Factor relating temperature to respiration for sharks", "", XML_TYPE_FLOAT, "0.075");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Ktmp_bird", "Factor relating temperature to respiration for seabirds", "", XML_TYPE_FLOAT, "0.08");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Ktmp_mammal", "Factor relating temperature to respiration for mammals", "", XML_TYPE_FLOAT, "0.08");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Ktmp_reptile", "Factor relating temperature to respiration for reptiles", "", XML_TYPE_FLOAT, "0.08");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, KA_id, "Fish respiration - Scaling coefft in allometry of resp vs weight for groups", "", XML_TYPE_FLOAT,
 			"0.01 - 0.025");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, KB_id, "Fish respiration - Exponent in respiration vs weight for groups", "", XML_TYPE_FLOAT, "0.8 - 0.85");
@@ -2540,10 +2545,12 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 
 
 	if(bm->flag_macro_model){
+        /* TODO: Read in predation on seagrass
 		Parse_File(bm, fp, fileName, groupingNode, "SeagrassFoodAvail", "^Seagrass_[A-Z]{2,3}_pPREY[A-Z]", "Seagrass food availability", "", XML_TYPE_FLOATARRAY, num_macrophyte_indices, TRUE,
 				InitspSeagrassXML, SeagrassPreyXMLFunction);
+         */
 	}
-		//newnode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, "Cohort_Prey_Avail_Flag",  "Flag to indicate that the group uses age structured prey.", "", "");
+    //newnode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, "Cohort_Prey_Avail_Flag",  "Flag to indicate that the group uses age structured prey.", "", "");
 
 
 	//Init_Vert_Species_Zero_ValuesXML(bm, newnode);
@@ -2632,21 +2639,20 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagfishrates",
 			"Switch to show whether vertebrate clearance and growth rates are absolute=TRUE, or as proportion of body mass=FALSE", "", XML_TYPE_BOOLEAN,"0");
 
-	Parse_File(bm, fp, fileName, groupingNode, "ClearanceRate", "^C_[A-Z]{2,3}$", "Clearance Rate", "mg3(mg N)-1 d-1", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Vert_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+	Parse_File(bm, fp, fileName, groupingNode, "ClearanceRate", "^C_[A-Z]{2,3}$", "Clearance Rate", "mg3(mg N)-1 d-1", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_AgeStruct_Species_Zero_ValuesXML, Species_Last_XMLFunction);
 
 	Parse_File_Single_Line(bm, fp, fileName, groupingNode, "InvertebrateClearanceRate", "^C_.*_T15$", "Invertebrate Clearance Rate", "mg3(mg N)-1 d-1",
-			XML_TYPE_FLOATARRAY, "0.0002 - 0.4", TRUE, InitInvertSpeciesZeroValuesXML, InvertebrateClearanceRateXMLFunction);
+			XML_TYPE_FLOATARRAY, "0.0002 - 0.4", TRUE, InitNonAgeSpeciesZeroValuesXML, InvertebrateClearanceRateXMLFunction);
 
 	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Growth_Rates",
 			"Consumer growth - this is used by Holling type feeding (predcase 0, 1, 2)", "", "");
 
 	Parse_File(bm, fp, fileName, childGroupingNode, "VertebrateGrowthRate", "^mum_[A-Z]{2,3}$",
-				"Vertebrate Growth Rate. These are not corrected for temperature before use. Array length is the number of age groups.", "mg N d-1", XML_TYPE_FLOATARRAY,
-				bm->K_num_max_cohort, TRUE, Init_Vert_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+				"Vertebrate Growth Rate. These are not corrected for temperature before use. Array length is the number of age groups.", "mg N d-1", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_AgeStruct_Species_Zero_ValuesXML, Species_Last_XMLFunction);
 
 	Parse_File_Single_Line(bm, fp, fileName, childGroupingNode, "InvertebrateGrowthRate", "^mum_.*_T15$",
 			"Invertebrate Growth Rate. These are corrected for temperature before use.", "mg N d-1", XML_TYPE_FLOATARRAY, "0.001 - 2.5", TRUE,
-			InitInvertSpeciesZeroValuesXML, InvertebrateClearanceRateXMLFunction);
+			InitNonAgeSpeciesZeroValuesXML, InvertebrateClearanceRateXMLFunction);
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, KL_id, "Seed bank/population refuge based on consumer intake if available food below this feeding slows/stops so can't eat out all food. This is used by min-max feeding (predcase 4)",
 			"mg N m-3", XML_TYPE_FLOAT, "0.05 - 4000");
@@ -2876,8 +2882,8 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	//}
 
 	if(bm->containsMCPYr){
-		groupAttribute = Parse_File(bm, fp, fileName, groupingNode, "FLAG_TIME_AGE", "^Time_Age_", "Day of year that the group ages.", "day", XML_TYPE_FLOATARRAY,
-				bm->K_num_max_cohort, TRUE, InitAGESTRUCTUREDBIOMASSSpeciesXML, Species_Last_XMLFunction);
+        printf("Converting Time_Age as containsMCPYr: %d\n", bm->containsMCPYr);
+		groupAttribute = Parse_File(bm, fp, fileName, groupingNode, "FLAG_TIME_AGE", "^Time_Age_", "Day of year that the group ages.", "day", XML_TYPE_FLOATARRAY, bm->K_num_max_spawns, TRUE, InitAGESTRUCTUREDBIOMASSSpeciesXML, Species_Last_XMLFunction);
 	}
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, age_mat_id, "First mature age class", "", XML_TYPE_INTEGER, "1 - 4");
@@ -3125,9 +3131,9 @@ void createCoralXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 			"Rate at which rugosity drops as coral is degraded", "d-1", XML_TYPE_FLOATARRAY, bm->K_num_max_stages, FALSE, InitRugosityRateXML,
 			Species_Last_XMLFunction);
 	*/
-	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGroupingNode, rugosity_inc_id, "Rate of increase in rugosity", "d-1", XML_TYPE_FLOATARRAY, "0 - 1.0", Species_Last_XMLFunction);
-	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGroupingNode, rugosity_dec_id, "Rate at which rugosity drops as coral is degraded", "d-1", XML_TYPE_FLOATARRAY, "0 - 1.0", Species_Last_XMLFunction);
-	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGroupingNode, colony_diam_id, "Colony diameter", "cm", XML_TYPE_FLOATARRAY, "1.0 - 150.0", Species_Last_XMLFunction);
+	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGroupingNode, rugosity_inc_id, "Rate of increase in rugosity", "d-1", XML_TYPE_FLOATARRAY, "0 - 1.0", SpeciesXMLFunction);
+	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGroupingNode, rugosity_dec_id, "Rate at which rugosity drops as coral is degraded", "d-1", XML_TYPE_FLOATARRAY, "0 - 1.0", SpeciesXMLFunction);
+	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGroupingNode, colony_diam_id, "Colony diameter", "cm", XML_TYPE_FLOATARRAY, "1.0 - 150.0", SpeciesXMLFunction);
     
 }
 
@@ -3156,9 +3162,7 @@ void createMangroveXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
     Create_Species_ParamXML(bm, fileName, fp, groupingNode, shade_tol_id, "mangrove_shade_tol", "", XML_TYPE_FLOAT, "");
     Create_Species_ParamXML(bm, fileName, fp, groupingNode, k_lightA_id, "mangrove_k_lightA", "", XML_TYPE_FLOAT, "");
     Create_Species_ParamXML(bm, fileName, fp, groupingNode, k_lightB_id, "mangrove_k_lightB", "", XML_TYPE_FLOAT, "");
-    Create_Species_ParamXML(bm, fileName, fp, groupingNode, fecund_coefft_id, "mangrove_fecund_coefft", "", XML_TYPE_FLOAT, "");
     Create_Species_ParamXML(bm, fileName, fp, groupingNode, seed_spread_id, "mangrove_seed_spread", "", XML_TYPE_FLOAT, "");
-    Create_Species_ParamXML(bm, fileName, fp, groupingNode, lim_light_coefft_id, "mangrove_light_coefft", "", XML_TYPE_FLOAT, "");
     Create_Species_ParamXML(bm, fileName, fp, groupingNode, litter_prod_const_id, "litter_prod_const", "", XML_TYPE_FLOAT, "");
     Create_Species_ParamXML(bm, fileName, fp, groupingNode, litter_prod_coefft_id, "litter_prod_coefft", "", XML_TYPE_FLOAT, "");
     Create_Species_ParamXML(bm, fileName, fp, groupingNode, leaf_2_tot_litter_id, "leaf_2_litter", "", XML_TYPE_FLOAT, "");
@@ -3195,9 +3199,7 @@ void createMangroveXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
     Create_Species_ParamXML(bm, fileName, fp, groupingNode, lab_det_decay_deep_id, "lab_det_decay_deep", "", XML_TYPE_FLOAT, "");
     
     // Cohort parameters
-    Parse_File(bm, fp, fileName, groupingNode, "ForestProp", "^forest_prop_age_[A-Z]{2,3}$", "Starting forest proportion age per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
-
-    Parse_File(bm, fp, fileName, groupingNode, "TreeDiameter", "^tree_diameter_[A-Z]{2,3}$", "Tree diameter age per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
+    Parse_File(bm, fp, fileName, groupingNode, "TreeDiameter", "^tree_diameter_[A-Z]{2,3}$", "Tree diameter (cm) per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
 
     Parse_File(bm, fp, fileName, groupingNode, "TreeHeight", "^tree_height_[A-Z]{2,3}$", "Tree height age per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
 
@@ -3207,11 +3209,11 @@ void createMangroveXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 
     Parse_File(bm, fp, fileName, groupingNode, "MortRate", "^mort_rate_[A-Z]{2,3}$", "Mortality rate per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
 
+    /* TODO: Move this to land industry file
     Parse_File(bm, fp, fileName, groupingNode, "HarvestRate", "^harvest_rate_[A-Z]{2,3}$", "Harvest rate per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
+    */
 
-    Parse_File(bm, fp, fileName, groupingNode, "ForestCover", "^forest_cover_[A-Z]{2,3}$", "Forest cover per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
-
-    Parse_File(bm, fp, fileName, groupingNode, "LeafCover", "^leaf_cover_[A-Z]{2,3}$", "Leaf cover per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
+    Parse_File(bm, fp, fileName, groupingNode, "FecundCoefficient", "^fecund_coefft_[A-Z]{2,3}$", "Tree fecundity coefficient per cohort.", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);
     
     // Box level values
     Parse_File(bm, fp, fileName, groupingNode, "RestoreNum", "^restore_num_[A-Z]{2,3}$", "Restoration per box.", "", XML_TYPE_FLOATARRAY, bm->nbox, TRUE, Init_Mangroves_Zero_ValuesXML, Species_Last_XMLFunction);

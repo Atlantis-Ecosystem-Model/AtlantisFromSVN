@@ -2876,7 +2876,7 @@ void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
 
 	/* Get spatial distributions */
 	for (ij = 0; ij < bm->nbox; ij++) {
-		if (bm->boxes[ij].type == LAND) {
+		if ((bm->boxes[ij].type == LAND) && (FunctGroupArray[sp].habitatCoeffs[LAND_BASED] > 0)) {
 			/* Identify the stock under consideration */
 			stock_id = bm->group_stock[sp][ij][0];
 
@@ -2888,9 +2888,11 @@ void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
 						den = FunctGroupArray[sp].NumsTracers[cohort];
 						break;
 					case AGE_STRUCTURED_BIOMASS:
+                        den = FunctGroupArray[sp].totNTracers[cohort];
+                        break;
 					case BIOMASS:
 						/* Do nothing */
-						quit("How did we get here for a biomass or age structured group only group?\n");
+						quit("Dealing with %s - How did we get here for a biomass or age structured biomass only group?\n", FunctGroupArray[sp].name);
 						break;
 				}
 				totden[sp][cohort] += bm->boxes[ij].tr[0][den];

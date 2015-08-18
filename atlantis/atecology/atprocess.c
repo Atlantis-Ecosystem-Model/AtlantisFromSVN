@@ -478,9 +478,12 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 		switch (FunctGroupArray[preyGuildID].groupType) {
 		case LG_PHY:
 		case SM_PHY:
-		case DINOFLAG:
+        case DINOFLAG:
+        case TRICHO:
 		case PHYTOBEN:
-		case SEAGRASS:
+        case SEAGRASS:
+        case MARSHES:
+        case MANGROVES:
 		case MICROPHTYBENTHOS:
 		case TURF:
 			nut_val_sensitive_sp = (int) (FunctGroupArray[preyGuildID].speciesParams[flagnutvaleffect_id]);
@@ -551,7 +554,7 @@ void Get_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_Bioma
 void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, double sp, double C_sp, double mum_sp, double KL_sp, double KU_sp, double vl_sp,
 		double ht_sp, double E1_sp, double E2_sp, double EDL_sp, double EDR_sp, int sp_feed_while_spawn, int sp_spawn_now, double chrt_mat,
 		double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double sp_Biomass) {  // sp_Biomass is only used for aquaculture, sp is used for everything else
-	int preyID, max_hab, prey_active, thisID;
+	int preyID, max_hab, prey_active, thisID, stage = 0;
 	int kij = 0, fleet = 0;
 	int habitat;
 	long double living_prey, tot_prey, living_prey_sq,  labdet, refdet, CLEAR, step1, plant_prey, graze_live, pHscalar;
@@ -749,6 +752,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 				max_hab = WC;
 
 			for (kij = 0; kij < FunctGroupArray[preyID].numCohortsXnumGenes; kij++) {
+                stage = FunctGroupArray[preyID].cohort_stage[kij];
 
 				switch (flagcase) {
 				case eat_holling2:
@@ -883,7 +887,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
                 		if (spGRAZEinfo[preyID][kij][habitat] > 0) {
 							if (FunctGroupArray[preyID].groupType == CORAL) {
                                 thisID = (int) (FunctGroupArray[preyID].speciesParams[coralID_id]);
-								CORALREEF[thisID].RugosityEaten[kij][bm->current_box] += FunctGroupArray[thisID].cohortSpeciesParams[kij][rugosity_dec_id] * spGRAZEinfo[preyID][kij][habitat] * FunctGroupArray[sp_id].speciesParams[rugFeedScalar_id];
+								CORALREEF[thisID].RugosityEaten[kij][bm->current_box] += FunctGroupArray[thisID].cohortSpeciesParams[stage][rugosity_dec_id] * spGRAZEinfo[preyID][kij][habitat] * FunctGroupArray[sp_id].speciesParams[rugFeedScalar_id];
 								// TODO: Potentially make this a nonlinear or other function of predator feeding type rather than a linear scalar
 							}
 						}
@@ -1792,6 +1796,8 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
         if((FunctGroupArray[guild].groupType == PHYTOBEN) ||
               (FunctGroupArray[guild].groupType == SED_EP_FF) ||
               (FunctGroupArray[guild].groupType == SEAGRASS) ||
+              (FunctGroupArray[guild].groupType == MARSHES) ||
+              (FunctGroupArray[guild].groupType == MANGROVES) ||
               (FunctGroupArray[guild].groupType == TURF))
             do_competition = 1;
         for(sp = 0; sp < bm->K_num_tot_sp; sp++){
@@ -1801,6 +1807,8 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
                        (FunctGroupArray[sp].groupType == SED_EP_FF) ||
                        (FunctGroupArray[sp].groupType == CORAL) ||
                        (FunctGroupArray[sp].groupType == SEAGRASS) ||
+                       (FunctGroupArray[sp].groupType == MANGROVES) ||
+                       (FunctGroupArray[sp].groupType == MARSHES) ||
                        (FunctGroupArray[sp].groupType == TURF)) {
                         compete_space += bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box];
                         

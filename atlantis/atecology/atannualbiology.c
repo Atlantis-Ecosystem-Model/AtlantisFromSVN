@@ -1219,7 +1219,7 @@ void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
 
 						for(b = 0; b < bm->nbox; b++){
 
-							if(bm->boxes[b].type == LAND && FunctGroupArray[sp].habitatCoeffs[LAND_BASED] > 0){
+							if((bm->boxes[b].type == LAND) && (FunctGroupArray[sp].habitatCoeffs[LAND_BASED] > 0)){
 								/* Cover the wc tracers first */
 								fprintf(llogfp, "Before - sizeScaler = %e\n", sizeScaler);
 								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[0][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, bm->boxes[b].tr[0][sn]);

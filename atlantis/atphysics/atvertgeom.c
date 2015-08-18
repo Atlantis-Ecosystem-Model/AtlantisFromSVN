@@ -126,66 +126,71 @@ void nz_from_nomdz(MSEBoxModel *bm)
 		int k = 0;
 		double totdz = 0.0;
 		double totnomdz = 0.0;
+        
+        if ((bm->terrestrial_on) && (z >= 0.0)) {
+            bp->nz = 1;
+            bp->numlayers = bp->nz;
+        } else {
+            /* Check if bottom depth greater than allowed */
+            if(z < bm->maxwcbotz){
+                warn("Box %d has a depth %e greater than the maxwcbotz. Please adjust your bgm file and try again\n", b, z);
+                z = bm->maxwcbotz;
+            }
 
-		/* Check if bottom depth greater than allowed */
-		if(z < bm->maxwcbotz){
-			warn("Box %d has a depth %e greater than the maxwcbotz. Please adjust your bgm file and try again\n", b, z);
-			z = bm->maxwcbotz;
-		}
+            /* Loop over the nominal_dz values until we reach the surface */
+            while( z < -0.001 && k < bm->wcnz ) {
+                z += bm->nom_dz[b][k];
+                k++;
+            }
+            bp->nz = k;
 
-		/* Loop over the nominal_dz values until we reach the surface */
-		while( z < -0.001 && k < bm->wcnz ) {
-			z += bm->nom_dz[b][k];
-			k++;
-		}
-		bp->nz = k;
+            if(z < -0.001){
+                fprintf(stderr, "Box %d botz is %e\n", b, bp->botz);
+                for(k = 0; k < bp->nz; k++){
+                    fprintf(stderr, "Nominal_dz for layer %d is %e\n", k, bm->nom_dz[b][k]);
+                }
+                quit("box %d doesn't have enough layers. The sum of your nominal_dz (diff = %e) values should be greater than botz. Check your initial conditions netcdf file.\n", b, z);
+            }
 
-		if(z < -0.001){
-			fprintf(stderr, "Box %d botz is %e\n", b, bp->botz);
-			for(k = 0; k < bp->nz; k++){
-				fprintf(stderr, "Nominal_dz for layer %d is %e\n", k, bm->nom_dz[b][k]);
-			}
-			quit("box %d doesn't have enough layers. The sum of your nominal_dz (diff = %e) values should be greater than botz. Check your initial conditions netcdf file.\n", b, z);
-		}
+            totdz = 0.0;
+            totnomdz = 0.0;
 
-		totdz = 0.0;
-		totnomdz = 0.0;
+            /* Check whether sum of dz > maxwcbotz */
+            for(k=0; k<bp->nz; k++){
+                totdz += bp->dz[k];
+                totnomdz += bm->nom_dz[b][k];
+            }
+            if(fabs(totdz - (- 1.0 * bp->botz)) > buffer_rounding){
+                diff = totdz - (- 1.0 * bp->botz);
 
-		/* Check whether sum of dz > maxwcbotz */
-		for(k=0; k<bp->nz; k++){
-			totdz += bp->dz[k];
-			totnomdz += bm->nom_dz[b][k];
-		}
-		if(fabs(totdz - (- 1.0 * bp->botz)) > buffer_rounding){
-			diff = totdz - (- 1.0 * bp->botz);
+                warn("Sum of dz (%e) in box %d is greater than botz (%e) for that box in bgm file. Difference = %e - correct and retry\n", totdz, b, - 1.0 * bp->botz, diff);
+                fprintf(bm->logFile, "WARNING - Sum of dz (%e) in box %d is greater than botz (%e) for that box in bgm file. Difference = %e - correct and retry\n", totdz, b, - 1.0 * bp->botz, diff);
 
-			warn("Sum of dz (%e) in box %d is greater than botz (%e) for that box in bgm file. Difference = %e - correct and retry\n", totdz, b, - 1.0 * bp->botz, diff);
-			fprintf(bm->logFile, "WARNING - Sum of dz (%e) in box %d is greater than botz (%e) for that box in bgm file. Difference = %e - correct and retry\n", totdz, b, - 1.0 * bp->botz, diff);
+            }
+            if(fabs(totnomdz - (- 1.0 * bp->botz)) > buffer_rounding){
+                warn("Sum of nominal_dz (%e) in box %d is greater than botz (%e) for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", totnomdz, b, - 1.0 * bp->botz);
+                fprintf(bm->logFile, "WARNING - Sum of nominal_dz (%e) in box %d is greater than botz (%e) for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", totnomdz, b, - 1.0 * bp->botz);
+            }
 
-		}
-		if(fabs(totnomdz - (- 1.0 * bp->botz)) > buffer_rounding){
-			warn("Sum of nominal_dz (%e) in box %d is greater than botz (%e) for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", totnomdz, b, - 1.0 * bp->botz);
-			fprintf(bm->logFile, "WARNING - Sum of nominal_dz (%e) in box %d is greater than botz (%e) for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", totnomdz, b, - 1.0 * bp->botz);
-		}
+            if(bp->nz != bp->numlayers){
+                warn("The numLayers value for box %d is %d but the number of layers calculated based on nominal_dz is %d - check and retry.\n", b, bp->numlayers, bp->nz);
+                fprintf(bm->logFile, "WARNING - The numLayers value for box %d is %d but the number of layers calculated based on nominal_dz is %d - check and retry.\n", b, bp->numlayers, bp->nz);
+            }
+            bp->numlayers = bp->nz;
 
-		if(bp->nz != bp->numlayers){
-			warn("The numLayers value for box %d is %d but the number of layers calculated based on nominal_dz is %d - check and retry.\n", b, bp->numlayers, bp->nz);
-			fprintf(bm->logFile, "WARNING - The numLayers value for box %d is %d but the number of layers calculated based on nominal_dz is %d - check and retry.\n", b, bp->numlayers, bp->nz);
-		}
-		bp->numlayers = bp->nz;
+            /* Check whether sum of dz > maxwcbotz */
+            /*for(k=0; k<bp->nz; k++){
+                totdz += bp->dz[k];
+                totnomdz += bm->nom_dz[b][k];
+             }
+             if(totdz > (- 1.0 * bp->botz))
+                quit("Sum of dz in box %d is greater than botz for that box in bgm file - correct and retry\n", b);
 
-		/* Check whether sum of dz > maxwcbotz */
-		/*for(k=0; k<bp->nz; k++){
-			totdz += bp->dz[k];
-			totnomdz += bm->nom_dz[b][k];
-		}
-		if(totdz > (- 1.0 * bp->botz))
-			quit("Sum of dz in box %d is greater than botz for that box in bgm file - correct and retry\n", b);
+             if(totnomdz > (- 1.0 * bp->botz))
+                quit("Sum of nominal_dz in box %d is greater than botz for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", b);
 
-		if(totnomdz > (- 1.0 * bp->botz))
-			quit("Sum of nominal_dz in box %d is greater than botz for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", b);
-
-		*/
+             */
+        }
     }
 
 //    for(b=0; b<bm->nbox; b++) {

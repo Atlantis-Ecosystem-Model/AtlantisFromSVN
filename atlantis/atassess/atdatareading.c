@@ -312,12 +312,11 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 					case NUM_GROUP_TYPES:
 						/* Ignore - added to make sure we cover all groups */
 						break;
-					case BIRD:
+                    case BIRD:
+                    case REPTILE:
 					case MAMMAL:
 					case SHARK:
 					case FISH:
-                    case MANGROVES:
-                    case MARSHES:
 						/* ignore the vertebrates and forests */
 						break;
 					case SED_BACT:
@@ -332,7 +331,6 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 						break;
 
 					case SEAGRASS:
-
 						if (bm->flag_macro_model) {
 							/* Epibenthic biomass data */
 							biolbiom[sp][b][WC] += bm->epi[b][FunctGroupArray[sp].totNTracers[main_biomass_id]];
@@ -344,7 +342,9 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 						break;
 
 					case PHYTOBEN:
-					case TURF:
+                    case TURF:
+                    case MARSHES:
+                    case MANGROVES:
 						if (bm->flagecosysassess) {
 							if (FunctGroupArray[sp].habitatType == SED)
 								/* Sediment biomass data */
@@ -401,7 +401,8 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 						break;
 					case SM_ZOO:
 					case LG_PHY:
-					case SM_PHY:
+                    case SM_PHY:
+                    case TRICHO:
 					case PL_BACT:
 					case DINOFLAG:
 						if (bm->flagecosysassess) {

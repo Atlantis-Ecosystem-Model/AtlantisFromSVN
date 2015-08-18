@@ -181,6 +181,10 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "FISH", "Fish");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "MAMMAL", "Mammal");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "SHARK", "Shark");
+				Util_XML_Create_Lookup_Value_Node(lookupNode, "REPTILE", "Reptile");
+				Util_XML_Create_Lookup_Value_Node(lookupNode, "MANGROVES", "Mangroves");
+				Util_XML_Create_Lookup_Value_Node(lookupNode, "MARSHES", "Marshes");
+				Util_XML_Create_Lookup_Value_Node(lookupNode, "TRICHO", "Tricho");
 			}
 
 			/* IsPredator */

@@ -267,7 +267,7 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if(FunctGroupArray[guild].speciesParams[flag_id]){
 				if (FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType == SM_PHY || FunctGroupArray[guild].groupType == DINOFLAG
-						|| FunctGroupArray[guild].groupType == MICROPHTYBENTHOS) {
+						|| FunctGroupArray[guild].groupType == MICROPHTYBENTHOS || FunctGroupArray[guild].groupType == TRICHO) {
 					phytoBiomass += Y1[FunctGroupArray[guild].totNTracers[0]];
 					if(!(_finite(Y1[FunctGroupArray[guild].totNTracers[0]]))){
 						fprintf(bm->logFile, "Box_Light_Process - box: %d, layer: %d Phyto biomass value is not finite. Group %s\n",
@@ -335,7 +335,7 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if(FunctGroupArray[guild].speciesParams[flag_id]){
 					if (FunctGroupArray[sp].groupType == MICROPHTYBENTHOS || FunctGroupArray[sp].groupType == DINOFLAG || FunctGroupArray[sp].groupType
-							== LG_PHY || FunctGroupArray[sp].groupType == SM_PHY) {
+							== LG_PHY || FunctGroupArray[sp].groupType == SM_PHY || FunctGroupArray[sp].groupType == TRICHO) {
 						KI_aint = derivative - Y1[FunctGroupArray[sp].Light_Adaptn_TracerID];
 						Y1[FunctGroupArray[sp].Light_Adaptn_TracerID] += KIOP_shift * KI_aint;
 					}

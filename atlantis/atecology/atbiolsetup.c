@@ -434,7 +434,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	int nstock = bm->K_num_stocks_per_sp;
 	int cohort, chrt, pid;
 	int sp, b, sp_active, i, spage, k, pred, prey, chrtstage, preyage, check_for_ts, checkspot, hab,
-	stage, qid;
+        stage, qid;
 	double sum = 0.0;
 	char convertedXMLFileName[50];
 	double totavail = 0.0;
@@ -535,7 +535,13 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			} else {
 				chrtstage = chrt;
 			}
+            
+            // Sanity check
+            if (chrtstage >= FunctGroupArray[sp].numStages)
+                chrtstage = FunctGroupArray[sp].numStages - 1;
+            
 			FunctGroupArray[sp].cohort_stage[cohort] = chrtstage;
+
 		}
 	}
 
@@ -1070,7 +1076,6 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			if(totavail > 0)
 				FunctGroupArray[sp].cohortSpeciesParams[cohort][flageat_id] = 1;
 			else
-			
                 FunctGroupArray[sp].cohortSpeciesParams[cohort][flageat_id] = 0;
 		}
         
@@ -1078,8 +1083,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
             FunctGroupArray[sp].speciesParams[max_colony_diam_id] = 0.0;
             
             for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-                if ( FunctGroupArray[sp].cohortSpeciesParams[cohort][colony_diam_id] > FunctGroupArray[sp].speciesParams[max_colony_diam_id] )
-                    FunctGroupArray[sp].speciesParams[max_colony_diam_id] = FunctGroupArray[sp].cohortSpeciesParams[cohort][colony_diam_id];
+                stage = FunctGroupArray[sp].cohort_stage[cohort];
+                if ( FunctGroupArray[sp].cohortSpeciesParams[stage][colony_diam_id] > FunctGroupArray[sp].speciesParams[max_colony_diam_id] )
+                    FunctGroupArray[sp].speciesParams[max_colony_diam_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][colony_diam_id];
             }
         }
 	}
@@ -2309,6 +2315,7 @@ void Free_Mangroves(MSEBoxModel *bm) {
         free1d(MangrovePrm[id].harvest_rate);
         free1d(MangrovePrm[id].forest_cover);
         free1d(MangrovePrm[id].leaf_cover);
+        free1d(MangrovePrm[id].fecund_coefft);
         
         free1d(MangrovePrm[id].Mangrove_Recruitment);
         free1d(MangrovePrm[id].flood_effect);
@@ -2471,6 +2478,10 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp) {
     
     bleaching_has_occurred = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);  // for use with corals
 
+    // Create other data structures
+    Mangrove_Setup(bm, llogfp);
+    Benthos_Setup(bm, llogfp);
+
 	Ecology_Setup_Evolution(bm, llogfp);
 }
 
@@ -2570,8 +2581,6 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 
 	// Create other data structures
 	Coral_Setup(bm, llogfp);
-    Mangrove_Setup(bm, llogfp);
-    Benthos_Setup(bm, llogfp);
 
 
 }
@@ -3491,7 +3500,7 @@ void Mangrove_Setup(MSEBoxModel *bm, FILE *llogfp) {
     
 	//printf("Creating MANGROVE arrays\n");
     
-	MangrovePrm = (MangroveStruct *) malloc(sizeof(MangroveStruct) * (bm->K_num_tot_sp + 1));
+	MangrovePrm = (MangroveStruct *) malloc(sizeof(MangroveStruct) * (bm->K_num_mangrove_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         FunctGroupArray[sp].speciesParams[mangroveID_id] = -1;
         
@@ -3508,6 +3517,7 @@ void Mangrove_Setup(MSEBoxModel *bm, FILE *llogfp) {
         MangrovePrm[id].harvest_rate = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, 0.0);
         MangrovePrm[id].forest_cover = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, 0.0);
         MangrovePrm[id].leaf_cover = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, 0.0);
+        MangrovePrm[id].fecund_coefft = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, 0.0);
 
         // Box level values
         MangrovePrm[id].Mangrove_Recruitment = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
@@ -3522,6 +3532,8 @@ void Mangrove_Setup(MSEBoxModel *bm, FILE *llogfp) {
         bm->boxes[b].soil_layer_dz = Util_Alloc_Init_1D_Double(bm->K_num_soil_layers, 0.0);
         bm->boxes[b].soil_rootmass = Util_Alloc_Init_1D_Double(bm->K_num_soil_layers, 0.0);
     }
+    
+   // printf("Created MangrovePrm for %d mangrove species\n", id);
     
 	return;
     
@@ -3539,7 +3551,7 @@ void Benthos_Setup(MSEBoxModel *bm, FILE *llogfp) {
 	if(!bm->containsBenthos)
 		return;
     
-	BenthosPrm = (BenthosStruct *) malloc(sizeof(BenthosStruct) * (bm->K_num_tot_sp + 1));
+	BenthosPrm = (BenthosStruct *) malloc(sizeof(BenthosStruct) * (bm->K_num_benthos_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         FunctGroupArray[sp].speciesParams[benthosID_id] = -1;
         

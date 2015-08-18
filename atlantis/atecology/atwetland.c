@@ -52,7 +52,7 @@ void Grow_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp,
 void Grow_Simple_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double sp_biom, double light_level) {
     double harvest, capacity_check, growth;
     int sp_id = (int)(FunctGroupArray[guild].speciesParams[mangroveID_id]);
-    sp_biom = MangrovePrm[sp_id].forest_cover[cohort] * FunctGroupArray[guild].speciesParams[mass_per_area_wood_id];
+    MangrovePrm[sp_id].forest_cover[cohort] = sp_biom / FunctGroupArray[guild].speciesParams[mass_per_area_wood_id];
     
     if ( verbose > 2 )
         printf("Do mangroves\n");
@@ -83,14 +83,15 @@ void Grow_Simple_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
  */
 void Grow_Complex_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double sp_biom, double light_level) {
     int ns;
-    double mangrove_cover, prop_area, cum_leaf_area, lim_salt, mangrove_prod, rel_nut_surf, lim_nut, lim_temp, lim_scalar, light_pen_new,
+    double mangrove_cover, cum_leaf_area, lim_salt, mangrove_prod, rel_nut_surf, lim_nut, lim_temp, lim_scalar, light_pen_new,
         floor_light, light_new, light_lim_new, seeds, rec, new_sp_biom;
+    // double prop_area;
     double seed_pred_effect = 0.0;
     double herbinvert_biomass = 0.0;
     int sp_id = (int)(FunctGroupArray[guild].speciesParams[mangroveID_id]);
-    double mang_prop = MangrovePrm[sp_id].forest_prop_age[cohort];
     double tree_diam = MangrovePrm[sp_id].tree_diameter[cohort];
     //double height = MangrovePrm[sp_id].tree_height[cohort];
+    //double mang_prop = MangrovePrm[sp_id].forest_prop_age[cohort];
     double Pavail = bm->boxes[bm->current_box].sm.tr[0][SoilP_i];
     
     // Leaf mass, basal area and woody biomass
@@ -106,7 +107,7 @@ void Grow_Complex_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE 
         mangrove_cover = 0.0;
     MangrovePrm[sp_id].forest_cover[cohort] = mangrove_cover;
     MangrovePrm[sp_id].leaf_cover[cohort] = sp_biom * FunctGroupArray[guild].speciesParams[area_per_mass_id];
-    prop_area = mangrove_cover * mang_prop * bm->boxes[bm->current_box].area * FunctGroupArray[guild].speciesParams[rel_density_id];
+    //prop_area = mangrove_cover * mang_prop * bm->boxes[bm->current_box].area * FunctGroupArray[guild].speciesParams[rel_density_id];
 
     // Find level of local herbivores
     herbinvert_biomass = Get_Local_Herbivore_Biomass(bm, boxLayerInfo, llogfp);
@@ -145,7 +146,7 @@ void Grow_Complex_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE 
     light_lim_new = FunctGroupArray[guild].speciesParams[shade_tol_id] * ( 1.0 - exp(-1.0 * FunctGroupArray[guild].speciesParams[k_lightA_id] * (light_new - FunctGroupArray[guild].speciesParams[k_lightB_id])));
     if (light_lim_new < 0.0)
         light_lim_new = 0.0;
-    seeds = sp_biom * FunctGroupArray[guild].speciesParams[fecund_coefft_id] * FunctGroupArray[guild].FSPB[cohort];
+    seeds = sp_biom * MangrovePrm[sp_id].fecund_coefft[cohort] * FunctGroupArray[guild].FSPB[cohort];
     MangrovePrm[sp_id].Mangrove_Recruitment[bm->current_box] += (seeds * floor_light * floor_light * ( 1.0 - MangrovePrm[sp_id].flood_effect[bm->current_box]) * ( 1.0 - seed_pred_effect ) + FunctGroupArray[guild].speciesParams[seed_spread_id] + MangrovePrm[sp_id].restore_num[bm->current_box]);
     
     // Deal with mangrove growth
@@ -153,7 +154,7 @@ void Grow_Complex_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE 
         rec = MangrovePrm[sp_id].Mangrove_Recruitment[bm->current_box];
         MangrovePrm[sp_id].Mangrove_Recruitment[bm->current_box] = 0.0; // Reset for next time
     }
-    new_sp_biom = rec + sp_biom * (MangrovePrm[sp_id].persist_rate[cohort] + MangrovePrm[sp_id].age_up[cohort] * lim_scalar * FunctGroupArray[guild].speciesParams[lim_light_coefft_id]);
+    new_sp_biom = rec + sp_biom * (MangrovePrm[sp_id].persist_rate[cohort] + MangrovePrm[sp_id].age_up[cohort] * lim_scalar * light_lim_new);
     FunctGroupArray[guild].growth[cohort] = new_sp_biom;
     
     // Mortality
@@ -207,15 +208,17 @@ static double Get_Local_Herbivore_Biomass(MSEBoxModel *bm, BoxLayerValues *boxLa
 }
 
 /*
- * \brief Doing soil calculations
+ * \brief Doing soil calculations - largely based on Chen and Twilley 1999
  *
  */
 void Soil_Dynamics(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp) {
-    int ns, pid, soillayer, guild, sp_id;
+    int ns, soillayer, guild, sp_id;
     double tot_tree_mass = 0.0;
     double tot_leaf_mass = 0.0;
     double tot_base_area = 0.0;
-    double this_biom, this_tree_diam, this_base_area, this_height, mangrove_above_biom, litter_prod, net_dead_leaves, net_dead_twigs, net_dead_wood,inorganic_surf, old_lab_det, old_ref_det, old_fine_prod, old_large_prod, old_sed_depth, old_nut_lab, old_nut_ref, old_nut_P, old_nut_remin, prev_nut_remin, Pavail, sed_depth, root_mass_new, root_mass, fine_root_prod, large_root_prod, lab_detrit_new, ref_detrit_new, lab_det_decay, nut_lab_new, nut_ref_new, nut_remin_new, nut_P_new, tot_soil_OM, tot_soil_nut;
+    double this_biom, this_tree_diam, this_base_area, this_height, mangrove_above_biom, litter_prod, net_dead_leaves, net_dead_twigs, net_dead_wood, old_lab_det, old_ref_det, old_fine_prod, old_large_prod, old_sed_depth, old_nut_lab, old_nut_ref, old_nut_P, old_nut_remin, prev_nut_remin, Pavail, sed_depth, root_mass_new, root_mass, fine_root_prod, large_root_prod, lab_detrit_new, ref_detrit_new, lab_det_decay, nut_lab_new, nut_ref_new, nut_remin_new, nut_P_new, tot_soil_OM, tot_soil_nut;
+    //double inorganic_surf;
+    //int pid;
     
     // Initialisation of soil layer local variables
     old_lab_det = 0.0;
@@ -237,7 +240,7 @@ void Soil_Dynamics(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp) 
         if (FunctGroupArray[guild].groupType == MANGROVES){
             sp_id = (int)(FunctGroupArray[guild].speciesParams[mangroveID_id]);
             for ( ns = 0; ns < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; ns++ ) {
-                pid = FunctGroupArray[guild].totNTracers[ns];
+                //pid = FunctGroupArray[guild].totNTracers[ns];
                 this_biom = boxLayerInfo->localLANDTracers[FunctGroupArray[guild].totNTracers[ns]];
                 tot_leaf_mass += this_biom * FunctGroupArray[guild].speciesParams[area_per_mass_id];
                 this_tree_diam = MangrovePrm[sp_id].tree_diameter[ns];
@@ -254,17 +257,19 @@ void Soil_Dynamics(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp) 
             net_dead_leaves = FunctGroupArray[guild].speciesParams[leaf_2_tot_litter_id] * litter_prod * ( 1.0 - FunctGroupArray[guild].speciesParams[litter_export_rate_id]);
             net_dead_twigs = ( 1.0 - FunctGroupArray[guild].speciesParams[leaf_2_tot_litter_id] ) * litter_prod * ( 1.0 - FunctGroupArray[guild].speciesParams[litter_export_rate_id] );
             net_dead_wood = FunctGroupArray[guild].speciesParams[wood_turnover_rate_id] * mangrove_above_biom * ( 1.0 - FunctGroupArray[guild].speciesParams[litter_export_rate_id] );
-            inorganic_surf = FunctGroupArray[guild].speciesParams[sed_deposit_rate_id] - FunctGroupArray[guild].speciesParams[ash_id] * ( litter_prod + FunctGroupArray[guild].speciesParams[wood_turnover_rate_id] * mangrove_above_biom);
+            //inorganic_surf = FunctGroupArray[guild].speciesParams[sed_deposit_rate_id] - FunctGroupArray[guild].speciesParams[ash_id] * ( litter_prod + FunctGroupArray[guild].speciesParams[wood_turnover_rate_id] * mangrove_above_biom);
 
 
             // Soil calculations
+            sed_depth = 0.0;
             for ( soillayer = 0; soillayer < bm->K_num_soil_layers; soillayer++ ){
-                sed_depth = bm->boxes[bm->current_box].soil_layer_dz[soillayer];
+                sed_depth += bm->boxes[bm->current_box].soil_layer_dz[soillayer];
                 root_mass_new = FunctGroupArray[guild].speciesParams[root_surface_id];
                 if ( soillayer > 0 ) {
-                    root_mass_new = FunctGroupArray[guild].speciesParams[root_surface_id] * (exp( -1.0 * FunctGroupArray[guild].speciesParams[root_atten_rate_id] * old_sed_depth ) - exp( -1.0 * FunctGroupArray[guild].speciesParams[root_atten_rate_id] * sed_depth )) / (-1.0 * FunctGroupArray[guild].speciesParams[root_atten_rate_id]);
+                    root_mass_new = FunctGroupArray[guild].speciesParams[root_surface_id] * (exp( -1.0 * FunctGroupArray[guild].speciesParams[root_atten_rate_id] * old_sed_depth ) - exp( -1.0 * FunctGroupArray[guild].speciesParams[root_atten_rate_id] * sed_depth )) / (FunctGroupArray[guild].speciesParams[root_atten_rate_id]);  // was (-1.0 * root_atten_rate) in Chen and Twilley 1999 but that gives negative root mass
                 }
                 root_mass = bm->boxes[bm->current_box].soil_rootmass[soillayer];
+                bm->boxes[bm->current_box].soil_rootmass[soillayer] = root_mass_new;
                 fine_root_prod = FunctGroupArray[guild].speciesParams[fine_root_rate_id] * root_mass;
                 large_root_prod = FunctGroupArray[guild].speciesParams[wood_decay_rate_id] * root_mass;
                 
@@ -342,13 +347,14 @@ void Map_Soil_Output(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 
 /**********************************************************************************************************
 *
-* Marsh routines 
+* Marsh routines - using Marani et al 2010 (in River, Coastal and Estuarine Morphodynamics)
 *
 **********************************************************************************************************/
 void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double sp_biom, double light_level) {
-    double sed_por = bm->boxes[bm->current_box].sm.porosity[0];
+    //double sed_por = bm->boxes[bm->current_box].sm.porosity[0];
     double sed_conc, settling_flux, trapping_flux, erosion_flux, vege_buffer, erosion_theshold, depth_based_growth, compete_scalar,
-        depth_based_mort, change_in_depth, thresh_depth, comparison_depth, flux_marsh_biom, sed_flux, sp_grow, sp_mort;
+        depth_based_mort, thresh_depth, comparison_depth, sed_flux, sp_grow, sp_mort;
+    //double flux_marsh_biom, change_in_depth;
     double mum = FunctGroupArray[guild].mum[0];
     double mumB = FunctGroupArray[guild].speciesParams[marsh_growth_const_id];
     double mL = FunctGroupArray[guild].speciesParams[mL_id];
@@ -378,7 +384,8 @@ void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, i
     trapping_flux = (1.0 / bm->sed_density) * sed_conc * FunctGroupArray[guild].speciesParams[flux_alpha_id] * pow(sp_biom, FunctGroupArray[guild].speciesParams[flux_beta_id]);
     erosion_flux = (FunctGroupArray[guild].speciesParams[erosion_rate_base_id] / bm->sed_density) * (1.0 - vege_buffer) * ((bm->boxes[bm->current_box].stress - erosion_theshold) / erosion_theshold);
     
-    change_in_depth = (settling_flux / (1.0 - sed_por)) + (trapping_flux / (1.0 - sed_por)) + FunctGroupArray[guild].speciesParams[litter_prod_coefft_id] * sp_biom - (erosion_flux / (1.0 - sed_por)) - bm->rate_sealevel_rise;
+    // TODO: Use change_in_depth somehow
+    //change_in_depth = (settling_flux / (1.0 - sed_por)) + (trapping_flux / (1.0 - sed_por)) + FunctGroupArray[guild].speciesParams[litter_prod_coefft_id] * sp_biom - (erosion_flux / (1.0 - sed_por)) - (bm->rate_sealevel_rise * bm->dt);
     
     // Find space competition
     for ( sp = 0; sp < bm->K_num_tot_sp; sp++ ) {
@@ -406,7 +413,7 @@ void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, i
     
     sp_grow = (compete_scalar * depth_based_growth * sp_biom / FunctGroupArray[guild].speciesParams[max_id]) * (FunctGroupArray[guild].speciesParams[max_id] - sp_biom);
     sp_mort = depth_based_mort * sp_biom;
-    flux_marsh_biom = sp_grow - depth_based_mort * sp_biom;
+    //flux_marsh_biom = sp_grow - depth_based_mort * sp_biom;   //TODO: Needed in a calcualtion?
     
     // Record keeping
     if (bm->settling == 1)

@@ -239,11 +239,15 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 		if ((iz_id = ncdimid(fid, "iz")) == -1)
 			quit("readBMTracerInfo: no iz dimension\n");
 
-	}else{
+	} else {
 		bm->ice_on = FALSE;
 		bm->num_active_habitats = EPIFAUNA + 1;
 	}
 
+    if (bm->terrestrial_on) {
+        if (bm->ice_on == FALSE)
+            bm->num_active_habitats = LAND_BASED + 1;  // Don't do it if ice_on == TRUE as ICE_BASED index > LAND_BASED
+    }
 
 	ncopts = NC_VERBOSE | NC_FATAL;
 

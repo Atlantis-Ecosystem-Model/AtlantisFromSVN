@@ -67,6 +67,8 @@ typedef enum {
     MANGROVES,
     MARSHES,        // salt marshes
     BENTHOS,
+    REPTILE,
+    TRICHO,
     NUM_GROUP_TYPES
 }GROUP_TYPES;
 
@@ -448,6 +450,7 @@ typedef struct {
     double *harvest_rate;
     double *forest_cover;
     double *leaf_cover;
+    double *fecund_coefft;
 
     // Box level values
     double *Mangrove_Recruitment;

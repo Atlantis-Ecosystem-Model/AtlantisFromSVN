@@ -1671,10 +1671,6 @@ typedef enum {
     pHmortA_id,
     pHmortB_id,
     pHmortmid_id,
-    pHmortstart_id,
-    pHmortA_id,
-    pHmortB_id,
-    pHmortmid_id,
 	//min_spawn_pH_id,
 	//max_spawn_pH_id,
 	pH_correction_id,
@@ -1792,9 +1788,7 @@ typedef enum {
     shade_tol_id,
     k_lightA_id,
     k_lightB_id,
-    fecund_coefft_id,
     seed_spread_id,
-    lim_light_coefft_id,
     litter_prod_const_id,
     litter_prod_coefft_id,
     leaf_2_tot_litter_id,
@@ -4061,8 +4055,6 @@ typedef struct {
 	double pH_deep_coefft_S;
 	double pH_deep_coefft_O;
 	double pH_deep_const;
-    int pH_sensitivity_model;
-    int flagPHmortcase;
 
     int flagPHmortcase; /**< What kind of pH related mortality to use */
     int pH_sensitivity_model; /**< What kind of pH sensitivity model to use */

@@ -120,7 +120,8 @@ typedef enum {
     SP_MARSH = 41,
     SP_WETLAND = 42,
     SP_BENTHOS = 43,
-    SP_CORALBEN = 44
+    SP_CORALBEN = 44,
+    SP_LANDPLANT = 45
 } ATL_SPECIES_PARAM_TYPES;
 
 

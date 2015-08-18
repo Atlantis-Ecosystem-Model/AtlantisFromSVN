@@ -715,7 +715,17 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
                 || (FunctGroupArray[guild].groupType == SED_EP_FF)
                 || (FunctGroupArray[guild].groupType == PHYTOBEN)
                 || (FunctGroupArray[guild].groupType == SEAGRASS)
-                || (FunctGroupArray[guild].groupType == TURF))
+                || (FunctGroupArray[guild].groupType == TURF)
+                || (FunctGroupArray[guild].groupType == MANGROVES)
+                || (FunctGroupArray[guild].groupType == MARSHES))
+                    if (guildCheck[guild] == FALSE)
+                        Print_Species_Param_Error(bm, fileName, paramID, guild);
+            }
+        break;
+    case SP_LANDPLANT:
+            for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+                if ((FunctGroupArray[guild].groupType == MANGROVES)
+                    || (FunctGroupArray[guild].groupType == MARSHES))
                     if (guildCheck[guild] == FALSE)
                         Print_Species_Param_Error(bm, fileName, paramID, guild);
             }
@@ -851,7 +861,6 @@ int Check_Species_Spawn_Param(MSEBoxModel *bm, char *fileName, int index, int pa
 	switch (spawnSpeciesParamStructArray[index].paramType) {
 
 	case SP_TIME:
-
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE){
 				switch(FunctGroupArray[guild].groupAgeType){
@@ -872,7 +881,6 @@ int Check_Species_Spawn_Param(MSEBoxModel *bm, char *fileName, int index, int pa
 
 		break;
 	case SP_TIME_AGE:
-
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS ){
@@ -1272,9 +1280,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case shade_tol_id:
 				case k_lightA_id:
 				case k_lightB_id:
-				case fecund_coefft_id:
 				case seed_spread_id:
-				case lim_light_coefft_id:
 				case litter_prod_const_id:
 				case litter_prod_coefft_id:
 				case leaf_2_tot_litter_id:
@@ -1478,7 +1484,9 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 				if (FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS
 						|| FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED){
 					size = FunctGroupArray[speciesIndex].numStages;
-				} else {
+				} else if ((FunctGroupArray[speciesIndex].groupType == SEAGRASS) && (FunctGroupArray[speciesIndex].numStages > 1)) {
+					size = FunctGroupArray[speciesIndex].numStages;
+                } else {
 					size = 1;
 				}
 
@@ -1633,8 +1641,8 @@ xmlNodePtr Create_Species_Spawn_ParamXML(MSEBoxModel *bm, char *fileName, FILE *
 				} else {
 					size = 1;
 				}
-
-				/* Put the values in */
+                
+                /* Put the values in */
 				if(size > 1){
 					/* Check the length */
 					lengthString = strtok(NULL, seps);

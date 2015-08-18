@@ -424,7 +424,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						case AGE_STRUCTURED_BIOMASS: /* intentional follow through */
 						case BIOMASS:
 							//TODO: Fix this.
-							if (FunctGroupArray[sp].groupType != LG_PHY && FunctGroupArray[sp].groupType != SM_PHY) {
+							if (FunctGroupArray[sp].groupType != LG_PHY && FunctGroupArray[sp].groupType != SM_PHY && FunctGroupArray[sp].groupType != TRICHO) {
 								for(n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++){
 									pid = FunctGroupArray[sp].totNTracers[n];
 									/* Calculate the biomass of this group in this cell */
@@ -570,8 +570,8 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 								nums = bm->boxes[ij].tr[0][den];
 
-								fprintf(bm->logFile, "land box %d, biomass = %e, sn = %e, rn = %e, den = %e\n", ij, biomass,
-										bm->boxes[ij].tr[0][sn], bm->boxes[ij].tr[0][rn], bm->boxes[ij].tr[0][den]);
+								//fprintf(bm->logFile, "land box %d, biomass = %e, sn = %e, rn = %e, den = %e\n", ij, biomass,
+								//		bm->boxes[ij].tr[0][sn], bm->boxes[ij].tr[0][rn], bm->boxes[ij].tr[0][den]);
 
 								if(isDiagnostic == TRUE){
 									bm->diagnosticBiom[sp] += biomass;
@@ -588,10 +588,10 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 									}
 									**/
 
-										if(bm->totbiom[sp] < 0){
-											printf("sn = %e, rn = %e, den = %e\n", bm->boxes[ij].tr[0][sn], bm->boxes[ij].tr[0][rn], nums);
-											quit("Biomass of %s:%d is less than zero after adding biomass from box%d:%d\n", FunctGroupArray[sp].groupCode, n, ij, k);
-										}
+                                    if(bm->totbiom[sp] < 0){
+                                        printf("sn = %e, rn = %e, den = %e\n", bm->boxes[ij].tr[0][sn], bm->boxes[ij].tr[0][rn], nums);
+                                        quit("Biomass of %s:%d is less than zero after adding biomass from box%d:%d\n", FunctGroupArray[sp].groupCode, n, ij, k);
+                                    }
 
 									/* If this is the initPopulations call then do the extra steps */
 									if (isInitPops == FALSE) {
@@ -631,8 +631,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 										/* Starting YOY */
 										if (n < FunctGroupArray[sp].numGeneTypes)
-											tot_yoy[sp][stock_id] += (FunctGroupArray[sp].boxPopRatio[ij][k][0][0] * (bm->boxes[ij].tr[0][sn] + bm->boxes[ij].tr[0][rn])
-													* nums);
+											tot_yoy[sp][stock_id] += (FunctGroupArray[sp].boxPopRatio[ij][k][0][0] * (bm->boxes[ij].tr[0][sn] + bm->boxes[ij].tr[0][rn]) * nums);
 									}
 
 								}
@@ -641,7 +640,8 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 							break;
 						case AGE_STRUCTURED_BIOMASS:
 						case BIOMASS:
-							quit("no support for land based inverts\n");
+                            // TODO: Add code for land based invertebrates
+							//quit("no support for land based inverts - doing %s\n", FunctGroupArray[sp].name);
 							break;
 						}
 					}

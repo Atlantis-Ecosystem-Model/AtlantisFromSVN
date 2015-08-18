@@ -391,6 +391,7 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 					switch (FunctGroupArray[prey].groupType) {
 						case LG_PHY:
 						case SM_PHY:
+						case TRICHO:
 						case DINOFLAG:
 						case PHYTOBEN:
 						case SEAGRASS:
@@ -398,6 +399,8 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 						case ICE_DIATOMS:
 						case ICE_MIXOTROPHS:
 						case TURF:
+						case MARSHES:
+						case MANGROVES:
 							VERTfoodPlant += (preyFlag * invertPreyAmount);
 							break;
 						case LAB_DET:
@@ -575,7 +578,8 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 					case AGE_STRUCTURED_BIOMASS:	/* Intentional follow through */
 					case BIOMASS:
 						/* ignore - will not get here */
-						quit("Calculate_Prey_Values - no support for land based inverts.\n");
+                        //TODO: Calculate for land based invertebrates
+						//quit("Calculate_Prey_Values - no support for land based inverts.\n");
 						break;
 					}
 				}

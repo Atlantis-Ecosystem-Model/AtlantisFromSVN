@@ -23,7 +23,8 @@ GroupTypesStruct groupTypes[] =
 {
 		{ BIRD, "BIRD" },
 		{ MAMMAL, "MAMMAL" },
-		{ SHARK, "SHARK" },
+        { SHARK, "SHARK" },
+        { REPTILE, "REPTILE" },
 		{ FISH, "FISH" },
 		{ LG_PHY, "LG_PHY" },
 		{ SM_PHY, "SM_PHY" },
@@ -52,7 +53,10 @@ GroupTypesStruct groupTypes[] =
 		{ ICE_MIXOTROPHS, "ICE_MIXOTROPHS" },
 		{ ICE_ZOOBIOTA, "ICE_ZOOBIOTA" },
 		{ SEAGRASS, "SEAGRASS" },
-		{ TURF, "TURF" }
+        { TURF, "TURF" },
+        { MANGROVES, "MANGROVES" },
+        { MARSHES, "MARSHES" },
+        { TRICHO, "TRICHO" }
 };
 
 #endif /* ATGROUPTYPES_H_ */
