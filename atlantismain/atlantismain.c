@@ -1469,7 +1469,7 @@ static void set_up_vvdistrib(MSEBoxModel *bm) {
 						}
 					}
 					/* Now the rest of the cohort slots are set to 0 just in case */
-					for (ij = FunctGroupArray[sp].numStages; ij < bm->K_num_max_cohort; ij++) {
+					for (ij = FunctGroupArray[sp].numStages; ij < bm->K_num_max_stages; ij++) {
 						bm->boxes[b].vert_vdistrib[sp][ij][k] = 0;
 					}
 				} else {

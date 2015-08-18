@@ -2773,7 +2773,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								for (k = 0; k < bm->boxes[ij].nz; k++) {
 									/* Update stored vertdistrib value - so can condition catch timeseries if need be */
 									if (FunctGroupArray[sp].isImpacted == TRUE){
-										bm->boxes[ij].vert_vdistrib[sp][cohort][k] = tempdistrib[k][cohort];
+										bm->boxes[ij].vert_vdistrib[sp][stage][k] = tempdistrib[k][stage];
 									}
 
 									/* Redistribute accordingly */

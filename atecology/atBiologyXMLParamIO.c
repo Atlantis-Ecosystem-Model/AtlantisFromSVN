@@ -1088,7 +1088,8 @@ static void Read_Evolution_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	bm->flag_do_evolution = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_do_evolution");
 	bm->flag_bound_change = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_bound_change");
 	bm->flag_inheritance = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_inheritance");
-	bm->evol_stdev_range = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "evol_stdev_range");
+	bm->flag_evolvar_capped = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_evolvar_capped");
+    bm->evol_stdev_range = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "evol_stdev_range");
 	bm->max_rate_evol = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "max_rate_evol");
 
 	bm->flag_mult_grow_curves = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_mult_grow_curves");
@@ -2581,7 +2582,7 @@ static void Read_Age_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
  *	all functional groups.
  */
 static void Read_Seagrass_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
-
+    /*
 	double *values = 0;
 	int sp, b, pred;
 	xmlNodePtr attributeNode;
@@ -2610,7 +2611,7 @@ static void Read_Seagrass_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNod
 						quit("Error: Unable to find parameter 'Diet/SeagrassFoodAvail/%s' in input file %s\n", FunctGroupArray[pred].groupCode, fileName);
 					}
 
-					/* Actually need a different array for this */
+					// Actually need a different array for this 
 					for (b = 0; b < num_macrophyte_indices; b++)
 						FunctGroupArray[pred].pSP_SG_eat[b] = values[b];
 					free(values);
@@ -2618,6 +2619,7 @@ static void Read_Seagrass_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNod
 			}
 		}
 	}
+     */
 }
 
 /**
@@ -2736,6 +2738,7 @@ static void Read_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 					sp_std_dev = FunctGroupArray[guild].speciesParams[trait_variance_id];
 					final_val = values[b] + sp_std_dev * stdev_map_param * values[b];
 				}
+				FunctGroupArray[guild].C_T15[cohort] = final_val / numsec; // Add so can store original values for use in evolution
 				FunctGroupArray[guild].SP_C[cohort] = final_val / numsec;
 				FunctGroupArray[guild].SP_C_per_day[cohort] = final_val;
 			}
@@ -2773,8 +2776,12 @@ static void Read_Invert_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xml
 
 				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
 					b = (int)floor(cohort / FunctGroupArray[guild].numGeneTypes);
-					FunctGroupArray[guild].C_T15[cohort] = values[b] / numsec;
+					FunctGroupArray[guild].C_T15[cohort] = values[b] / numsec;  // Retained for use in evolution
 					FunctGroupArray[guild].C_T15_per_day[cohort] = values[b];
+                    FunctGroupArray[guild].SP_C[cohort] = values[b] / numsec;   // Invertebrates now use this as well
+
+                    
+                    printf("Reading clearance rate for %s cohort %d - value %e\n", FunctGroupArray[guild].name, b, values[b]);
 
 					// Sanity check otherwise get a divide by zero pretty quickly
 					if(values[b] == 0.0){
@@ -2830,6 +2837,7 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 						final_val = values[b] + sp_std_dev * stdev_map_param * values[b];
 					}
 
+                    FunctGroupArray[guild].mum[cohort] = final_val / numsec;  // Added - was not originall tracked, now tracked so that can store original values in mum_T15 for evolution
 					FunctGroupArray[guild].mum_T15[cohort] = final_val / numsec;
 					FunctGroupArray[guild].mum_T15_per_day[cohort] = final_val;
 
@@ -2885,6 +2893,7 @@ static void Read_Vert_Growth_Rate_XML(MSEBoxModel *bm, char *fileName, xmlNodePt
 					final_val = values[b] + sp_std_dev * stdev_map_param * values[b];
 				}
 				FunctGroupArray[guild].mum[cohort] = final_val / numsec;
+                FunctGroupArray[guild].mum_T15[cohort] = final_val / numsec;  // To store original values in case of evolution
 				FunctGroupArray[guild].mum_per_day[cohort] = final_val;
 
 			}
