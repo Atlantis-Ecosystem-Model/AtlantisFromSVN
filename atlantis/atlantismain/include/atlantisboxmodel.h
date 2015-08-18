@@ -1818,6 +1818,7 @@ typedef enum {
 	evol_mean_id = 0,
 	evol_var_id,
 	evol_theoretmean_id,
+    evol_relvaldiff_id,
 	K_num_evol_prop
 } EVOL_PROP_INDICES;
 
@@ -4133,6 +4134,7 @@ typedef struct {
 	int flag_do_evolution;  /**< Whether doing full evolution with shifting genotype etc (1) or just allowing for multiple growth morphs (0) */
 	int flag_bound_change;  /**< Whether its the bound that are changing or another feature trait */
     int flag_inheritance;  /**< Flag indicating inheritance model in use */
+    int flag_evolvar_capped;  /**< Flag indicating whether variabilty of evolution is capped or not */
 	double evol_stdev_range; /**< Range of distribution represented by genotypes (in terms of number of stdev) */
 	double max_rate_evol;  /**< Maximum rate of evolution - proportion */
 

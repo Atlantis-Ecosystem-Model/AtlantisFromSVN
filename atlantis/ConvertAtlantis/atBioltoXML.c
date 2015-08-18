@@ -453,38 +453,37 @@ void InitspSeagrassXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 
 
-/**
-*/
+/**/
 void SeagrassPreyXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
-	char *preyString = (char *)malloc(sizeof(char) * 500);
+    char *preyString = (char *)malloc(sizeof(char) * 500);
 	char *predatorString;
 	char *tempstr;
 	int predatorIndex;
 	int preyIndex;
 	xmlNodePtr speciesNode;
-
+    
 	/* Strip off the 'Seagrass_ bit from the front and store in the preyString variable. */
 	sscanf(str, "Seagrass_%s_pPREY", preyString);
-
+    
 	/* Get the predator code from the end */
 	predatorString  = strstr(preyString, "pPREY") + strlen("pPREY");
-
+    
 	/* terminate the prey string so we are just left with the group code */
 	tempstr = strstr(preyString, "_");
 	*tempstr = '\0';
-
-
+    
+    
 	/* Get the indicies of each group */
 	predatorIndex = Util_Get_FG_Index_From_Token(bm, predatorString, fileName, str, TRUE);
 	preyIndex = Util_Get_FG_Index_From_Token(bm, preyString, fileName, str, TRUE);
-
+    
 	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[preyIndex].groupCode);
-
+    
 	Util_XML_Set_Node_Value(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, FunctGroupArray[predatorIndex].groupCode, valueStr);
 	free(preyString);
+    
 }
-
 
 
 /**
@@ -519,7 +518,7 @@ void spInvertEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 
 	if(cohort == juv_id && FunctGroupArray[speciesIndex].numCohorts < FunctGroupArray[speciesIndex].numStages){
-		quit("spInvertEatXMLFunction - %s - Found a value for a juv cohort but %s only has less cohorts than stages\n", str, FunctGroupArray[speciesIndex].groupCode);
+		quit("spInvertEatXMLFunction - %s - Found a value for a juv cohort but %s has less cohorts than stages\n", str, FunctGroupArray[speciesIndex].groupCode);
 	}
 
 	/* Split the last 5 values off the end - ignore the last two values.*/
@@ -2207,6 +2206,8 @@ void createEvolutionXML (MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_do_evolution", &bm->flag_do_evolution);
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_bound_change", "Whether evolution is effecting bound (1) or impact (0)", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_inheritance", "Flag indicating whether using complex (0) simple (1) or straight (2) inheritance model", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_evolvar_capped", "Flag indicating whether evolution variability capped (1) or not (0)", "", XML_TYPE_FLOAT, "0");
+    
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "evol_stdev_range", "Range of genotypes in terms of stdev", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "max_rate_evol", "Maxium proportional rate of evolution", "", XML_TYPE_FLOAT, "0");
 
@@ -2499,12 +2500,9 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 
 
 	if(bm->flag_macro_model){
-		Parse_File(bm, fp, fileName, groupingNode, "SeagrassFoodAvail", "^Seagrass_[A-Z]{2,3}_pPREY[A-Z]", "Seagrass food availability", "", XML_TYPE_FLOATARRAY, num_macrophyte_indices, TRUE,
-				InitspSeagrassXML, SeagrassPreyXMLFunction);
+		Parse_File(bm, fp, fileName, groupingNode, "SeagrassFoodAvail", "^pSGPREY[A-Z]", "Seagrass food availability", "", XML_TYPE_FLOATARRAY, num_macrophyte_indices, TRUE, InitspSeagrassXML, SeagrassPreyXMLFunction);
 	}
-		//newnode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, "Cohort_Prey_Avail_Flag",  "Flag to indicate that the group uses age structured prey.", "", "");
-
-
+    //newnode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, "Cohort_Prey_Avail_Flag",  "Flag to indicate that the group uses age structured prey.", "", "");
 	//Init_Vert_Species_Zero_ValuesXML(bm, newnode);
 
 	if(bm->flag_fine_ontogenetic_diets){

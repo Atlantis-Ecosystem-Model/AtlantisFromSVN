@@ -297,6 +297,8 @@ double Projection_GetLongitude(MSEBoxModel *bm, double x_coord, double y_coord);
 
 double Acidif_Mort(MSEBoxModel *bm, int species);
 
+double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, double FSPB_SP, FILE *llogfp);
+
 /* General biophysical subroutine prototypes */
 void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int isInitPops, int isDiagnostic);
 void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel, FILE *llogfp);

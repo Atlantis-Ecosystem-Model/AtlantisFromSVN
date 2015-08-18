@@ -485,7 +485,7 @@ void readBoxGeom(FILE *fp, char *name, Box *b)
     	quit("Vertmix value for box %d is nan in bgm file %s\n", b->n, name);
     }
 
-    if(b->vertmix == 0){
+    if((b->vertmix == 0) && (b->botz < 0.0)){
     	warn("Vertmix value for box %d is 0 in bgm file %s> This means you will have no vertical mixing in this box.\n", b->n, name);
 
     }
@@ -501,7 +501,7 @@ void readBoxGeom(FILE *fp, char *name, Box *b)
 		quit("horizmix value for box %d is nan in bgm file %s\n", b->n, name);
 	}
 
-	 if(b->horizmix == 0){
+	 if((b->horizmix == 0) && (b->botz < 0.0)){
 		warn("Horizmix value for box %d is 0 in bgm file %s> This means you will have no horizontal mixing in this box.\n", b->n, name);
 	}
 

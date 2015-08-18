@@ -322,12 +322,11 @@ static void Scale_Growth_Rate(MSEBoxModel *bm){
 		printf("Scale_Growth_Rate\n");
 	if(bm->tsGrowthRateChange != NULL){
 		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-			if(FunctGroupArray[sp].isVertebrate == TRUE){
+			if(FunctGroupArray[sp].isVertebrate == TRUE){  // So far only doing scaling for verebrate groups, but in theory could be for any group
 				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
 					scale_index = bm->scaling_indices[mum_scale_id][sp][cohort];
 					if(scale_index != -1){
 						scalar = tsEval(bm->tsGrowthRateChange, scale_index, bm->t);
-
 						if(fabs(scalar - 1.0) > 1e-100){
 							FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * scalar;
 							if((bm->dayt > bm->checkstart) && (bm->debug == debug_mum)){
