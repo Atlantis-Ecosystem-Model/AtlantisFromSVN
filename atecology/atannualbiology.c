@@ -291,9 +291,9 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							else if (EMBRYO[sp].Spawn_Now[cohort][qid] >= 364)
 								EMBRYO[sp].Spawn_Now[cohort][qid] = 363;
 
-							//if (do_debug && (sp == bm->which_check)) {
+							if (do_debug && (sp == bm->which_check)) {
 								fprintf(llogfp, "%s-%d SpawnNow = %d (%d)", FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].Spawn_Now[cohort][qid], Time_Spawn_sp);
-							//}
+							}
 
 							/* Find dates of recruitment (beginning and end) - now compatible with handling of fully age structured groups */
 							EMBRYO[sp].StartDay[cohort][lid] = EMBRYO[sp].Spawn_Now[cohort][qid] + Recruit_Time_sp + VarTime2;
@@ -322,9 +322,9 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 									EMBRYO[sp].Age_Now[cohort][aid] = 363;
 							}
 
-							//if (do_debug && (sp == bm->which_check)) {
+							if (do_debug && (sp == bm->which_check)) {
 								fprintf(llogfp, " AgeNow%d = %d (%d) \n", aid, EMBRYO[sp].Age_Now[cohort][aid], Time_Age_sp);
-							//}
+							}
 
 							EMBRYO[sp].Spawn_Now[cohort][qid] += this_day;
 							EMBRYO[sp].StartDay[cohort][lid] += this_day;
@@ -350,9 +350,9 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							if(EMBRYO[sp].next_age > EMBRYO[sp].Age_Now[cohort][expect_id])
 								EMBRYO[sp].next_age = EMBRYO[sp].Age_Now[cohort][expect_id];
 
-							//if (do_debug && (sp == bm->which_check)){
+							if (do_debug && (sp == bm->which_check)){
 								fprintf(llogfp,"%s annual setting next_spawn to %d, next_age to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_spawn, EMBRYO[sp].next_age);
-							//}
+							}
 						}
 					}
 				}
