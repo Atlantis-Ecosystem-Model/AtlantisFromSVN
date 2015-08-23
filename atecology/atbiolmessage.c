@@ -1123,6 +1123,9 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm) {
 	if(bm->track_contaminants){
 		Contaminant_Close_Contact_Record(bm);
 	}
+	if(bm->flag_do_evolution){
+		Util_Close_Output_File(evolfp);
+	}
 
 }
 /**
