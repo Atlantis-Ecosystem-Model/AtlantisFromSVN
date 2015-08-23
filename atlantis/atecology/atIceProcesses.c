@@ -314,13 +314,13 @@ void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp)
 			if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].speciesParams[flag_id] == TRUE) {
 				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 
-					FunctGroupArray[sp].SP_C[cohort] = FunctGroupArray[sp].C_T15[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
-					FunctGroupArray[sp].mum[cohort] = FunctGroupArray[sp].mum_T15[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
+					FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].scaled_C[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
+					FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].scaled_mum[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
 
-					if(!(_finite(FunctGroupArray[sp].SP_C[cohort]))){
+					if(!(_finite(FunctGroupArray[sp].scaled_C[cohort]))){
 						quit("SP_C is not finite for species %s cohort %d\n", FunctGroupArray[sp].groupCode, cohort);
 					}
-					if(isnan(FunctGroupArray[sp].SP_C[cohort])){
+					if(isnan(FunctGroupArray[sp].scaled_C[cohort])){
 						quit("SP_C is NaN for species %s cohort %d\n", FunctGroupArray[sp].groupCode, cohort);
 					}
 				}
@@ -350,7 +350,7 @@ void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp)
 //				sensitive_sp = (int) (FunctGroupArray[sp].speciesParams[flagsensitive_id]);
 //				if(sensitive_sp) {
 //					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
-//						FunctGroupArray[sp].SP_C[cohort] *= (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr);
+//						FunctGroupArray[sp].scaled_C[cohort] *= (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr);
 //						FunctGroupArray[sp].scaled_mum[cohort] *= (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr);
 //					}
 //				}
@@ -427,7 +427,7 @@ void Ice_PrimaryProduction(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_c
 	 * Eddy_scale is an input parameter from the input biology file
 	 */
 	/* Calculate resulting growth */
-	sp_grow = sp * FunctGroupArray[sp_id].mum[0] * hN_sp * hI_sp * hICE_sp;
+	sp_grow = sp * FunctGroupArray[sp_id].scaled_mum[0] * hN_sp * hI_sp * hICE_sp;
 
 	//*sp_growth = sp_grow;
 	FunctGroupArray[sp_id].growth[0] = sp_grow;
@@ -470,7 +470,7 @@ void Ice_PrimaryProduction(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_c
 
 	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
 	if (FunctGroupArray[sp_id].groupType == DINOFLAG)
-		FunctGroupArray[sp_id].maxPhagotrophy = sp * (FunctGroupArray[sp_id].mum[0] / E_sp) * hI_sp * (1.0 - hN_sp);
+		FunctGroupArray[sp_id].maxPhagotrophy = sp * (FunctGroupArray[sp_id].scaled_mum[0] / E_sp) * hI_sp * (1.0 - hN_sp);
 	else
 		FunctGroupArray[sp_id].maxPhagotrophy = 0.0;
 }
@@ -617,10 +617,10 @@ int Ice_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 
 
 		if (flagkdrop)
-			potential_PB = FunctGroupArray[guild].mum[cohort] * (boxLayerInfo->ICEB_DL * (1.0 - pow(boxLayerInfo->ICEB_DL / (XPB_DL * DL), 3.0))
+			potential_PB = FunctGroupArray[guild].scaled_mum[cohort] * (boxLayerInfo->ICEB_DL * (1.0 - pow(boxLayerInfo->ICEB_DL / (XPB_DL * DL), 3.0))
 					+ boxLayerInfo->ICEB_DR * (1.0 - pow(boxLayerInfo->ICEB_DR / (XPB_DR * DR), 3.0)));
 		else {
-			potential_PB = FunctGroupArray[guild].mum[cohort] * PB * pow(max(0.0,(1.0 - PB / (XPB_DL * DL
+			potential_PB = FunctGroupArray[guild].scaled_mum[cohort] * PB * pow(max(0.0,(1.0 - PB / (XPB_DL * DL
 									+ XPB_DR * DR + small_num))), k_PB);
 		}
 

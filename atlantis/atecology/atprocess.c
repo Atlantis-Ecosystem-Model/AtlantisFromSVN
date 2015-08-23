@@ -602,6 +602,15 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			|| is_overwintering || (mum_sp == 0.0)){
 		zero_out = 1;
 		if(zero_out){
+
+			for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
+				for (kij = 0; kij < FunctGroupArray[preyID].numCohortsXnumGenes; kij++) {
+					for(habitat = 0; habitat < bm->num_active_habitats; habitat++){
+						spGRAZEinfo[preyID][kij][habitat] = 0.0;
+					}
+				}
+			}
+
 			FunctGroupArray[sp_id].CLEAR[cohort] = 0.0;
 			FunctGroupArray[sp_id].GrazeLive[cohort] = 0.0;
 			return;

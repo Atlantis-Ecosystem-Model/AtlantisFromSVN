@@ -1087,7 +1087,8 @@ static void Read_Evolution_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	bm->flag_do_evolution = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_do_evolution");
 	bm->flag_bound_change = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_bound_change");
 	bm->flag_inheritance = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_inheritance");
-	bm->evol_stdev_range = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "evol_stdev_range");
+	bm->flag_evolvar_capped = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_evolvar_capped");
+    bm->evol_stdev_range = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "evol_stdev_range");
 	bm->max_rate_evol = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "max_rate_evol");
 
 	bm->flag_mult_grow_curves = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_mult_grow_curves");
@@ -2580,9 +2581,13 @@ static void Read_Age_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
  */
 static void Read_Seagrass_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
     /* TODO: Read in predation on seagrass
-	double *values = 0;
-	int sp, b;
+
+    double *values = 0;
+	int sp, b, pred;
 	xmlNodePtr attributeNode;
+	xmlNodePtr specieNode;
+	char errorString[STRLEN];
+
 
 	if (verbose)
 		printf("Reading AgeDietAvail values\n");
@@ -2592,15 +2597,25 @@ static void Read_Seagrass_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNod
 		quit("Diet/SeagrassFoodAvail attribute group not found in input file %s.\n", fileName);
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if(FunctGroupArray[sp].isPredator == TRUE){
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/SeagrassFoodAvail", attributeNode, no_checking, FunctGroupArray[sp].groupCode, &values,
-					bm->K_num_detritus) == FALSE) {
-				quit("Error: Unable to find parameter 'Diet/SeagrassFoodAvail/%s' in input file %s\n", FunctGroupArray[sp].groupCode, fileName);
-			}
+		if(FunctGroupArray[sp].groupType == SEAGRASS){
 
-			for (b = 0; b < num_macrophyte_indices; b++)
-				FunctGroupArray[sp].pSP_SG_eat[b] = values[b];
-			free(values);
+			sprintf(errorString, "Diet/SeagrassFoodAvail/%s", FunctGroupArray[sp].groupCode);
+			specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[sp].groupCode);
+			if (specieNode == NULL)
+				quit("%s species attribute group not found.\n", errorString);
+			for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+				if(FunctGroupArray[pred].isPredator == TRUE){
+					if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, FunctGroupArray[pred].groupCode, &values,
+							bm->K_num_detritus) == FALSE) {
+						quit("Error: Unable to find parameter 'Diet/SeagrassFoodAvail/%s' in input file %s\n", FunctGroupArray[pred].groupCode, fileName);
+					}
+
+					// Actually need a different array for this 
+					for (b = 0; b < num_macrophyte_indices; b++)
+						FunctGroupArray[pred].pSP_SG_eat[b] = values[b];
+					free(values);
+				}
+			}
 		}
 	}
      */
@@ -2720,6 +2735,7 @@ static void Read_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 					sp_std_dev = FunctGroupArray[guild].speciesParams[trait_variance_id];
 					final_val = values[b] + sp_std_dev * stdev_map_param * values[b];
 				}
+				FunctGroupArray[guild].C_T15[cohort] = final_val / numsec; // Add so can store original values for use in evolution
 				FunctGroupArray[guild].SP_C[cohort] = final_val / numsec;
 				FunctGroupArray[guild].SP_C_per_day[cohort] = final_val;
 			}
@@ -2757,8 +2773,12 @@ static void Read_Invert_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xml
 
 				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
 					b = (int)floor(cohort / FunctGroupArray[guild].numGeneTypes);
-					FunctGroupArray[guild].C_T15[cohort] = values[b] / numsec;
+					FunctGroupArray[guild].C_T15[cohort] = values[b] / numsec;  // Retained for use in evolution
 					FunctGroupArray[guild].C_T15_per_day[cohort] = values[b];
+                    FunctGroupArray[guild].SP_C[cohort] = values[b] / numsec;   // Invertebrates now use this as well
+
+                    
+                    printf("Reading clearance rate for %s cohort %d - value %e\n", FunctGroupArray[guild].name, b, values[b]);
 
 					// Sanity check otherwise get a divide by zero pretty quickly
 					if(values[b] == 0.0){
@@ -2813,6 +2833,7 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 						final_val = values[b] + sp_std_dev * stdev_map_param * values[b];
 					}
 
+                    FunctGroupArray[guild].mum[cohort] = final_val / numsec;  // Added - was not originall tracked, now tracked so that can store original values in mum_T15 for evolution
 					FunctGroupArray[guild].mum_T15[cohort] = final_val / numsec;
 					FunctGroupArray[guild].mum_T15_per_day[cohort] = final_val;
 
@@ -2867,6 +2888,7 @@ static void Read_Vert_Growth_Rate_XML(MSEBoxModel *bm, char *fileName, xmlNodePt
 					final_val = values[b] + sp_std_dev * stdev_map_param * values[b];
 				}
 				FunctGroupArray[guild].mum[cohort] = final_val / numsec;
+                FunctGroupArray[guild].mum_T15[cohort] = final_val / numsec;  // To store original values in case of evolution
 				FunctGroupArray[guild].mum_per_day[cohort] = final_val;
 
 			}
@@ -4597,10 +4619,10 @@ static void Read_Contaminant_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 				bm->contaminantStructure[cIndex]->sp_instantDoseMortality[sp] = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, varStr);
                 
 				sprintf(varStr, "%s_%s_GrowthThresh", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
-				bm->contaminantStructure[cIndex]->sp_GrowthThresh[sp] = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, varStr);
+				bm->contaminantStructure[cIndex]->sp_GrowthThresh[sp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, varStr);
                 
 				sprintf(varStr, "%s_%s_GrowthEffect", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
-				bm->contaminantStructure[cIndex]->sp_GrowthEffect[sp] = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, varStr);
+				bm->contaminantStructure[cIndex]->sp_GrowthEffect[sp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, varStr);
 			}
 		}
 

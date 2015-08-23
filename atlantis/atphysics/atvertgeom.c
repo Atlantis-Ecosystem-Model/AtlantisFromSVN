@@ -118,6 +118,7 @@ void nz_from_nomdz(MSEBoxModel *bm)
 {
     int b = 0;
     double diff;
+    int done_warn = 0;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
@@ -137,6 +138,25 @@ void nz_from_nomdz(MSEBoxModel *bm)
                 z = bm->maxwcbotz;
             }
 
+            /* Loop over the nominal_dz values until we reach the surface */
+            while( z < -0.001 && k < bm->wcnz ) {
+                z += bm->nom_dz[b][k];
+                k++;
+            }
+            bp->nz = k;
+        
+        if ((bm->terrestrial_on) && (z > 0)) {
+            /** For land assume one layer **/
+            bp->numlayers = 1;
+            bp->nz = 1;
+            
+            if(!done_warn) {
+                warn("Acting on land layers - will assume one layer for land only at present\n");
+                done_warn++;
+            }
+        } else {
+            /** Check layers the water boxes only **/
+        
             /* Loop over the nominal_dz values until we reach the surface */
             while( z < -0.001 && k < bm->wcnz ) {
                 z += bm->nom_dz[b][k];
@@ -178,8 +198,9 @@ void nz_from_nomdz(MSEBoxModel *bm)
             }
             bp->numlayers = bp->nz;
 
-            /* Check whether sum of dz > maxwcbotz */
-            /*for(k=0; k<bp->nz; k++){
+            /* 
+             // Check whether sum of dz > maxwcbotz
+             for(k=0; k<bp->nz; k++){
                 totdz += bp->dz[k];
                 totnomdz += bm->nom_dz[b][k];
              }

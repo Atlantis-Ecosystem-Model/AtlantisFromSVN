@@ -512,7 +512,7 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 	int lim_case = one_nut_lim, flag_sp;
 	double uptakeNO, uptakeSi, uptakeFe, hN, uptakeP, uptakeC;
 	double P, PRatio, C, CRatio;
-	double mum = FunctGroupArray[guild].mum[0];
+	double mum = FunctGroupArray[guild].scaled_mum[0];
 	double FDL = 1.0;
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
     int stage = FunctGroupArray[guild].cohort_stage[cohort];
@@ -532,7 +532,11 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 		Si = tracerArray[Si_i];
 		Fe = tracerArray[MicroNut_i];
 		P = C = PRatio = CRatio = 0.0;
-		pH = tracerArray[pH_i];
+		if (bm->track_pH == TRUE) {
+			pH = tracerArray[pH_i];
+		}else{
+			pH = 1.0;
+		}
 
 		if(bm->track_atomic_ratio == TRUE){
 			PRatio = tracerArray[FunctGroupArray[guild].addRatioTracers[0][p_id]];
@@ -607,7 +611,7 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 					/* Nutrient limitation allows for N or Si limitation and calculate uptake of NO3, NH4
 					 */
 					Primary_Production(bm, llogfp, guild, bm->flagmicro, bm->flagnut, 0, initialBiomass,
-							boxLayerInfo->DIN, NH, NO, Si, Fe, P, PRatio,  C, CRatio, IRR, FunctGroupArray[guild].mum[0], 1.0, 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
+							boxLayerInfo->DIN, NH, NO, Si, Fe, P, PRatio,  C, CRatio, IRR, FunctGroupArray[guild].scaled_mum[0], 1.0, 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
 
 					boxLayerInfo->NutsLost[habitatType][NH_id] += FunctGroupArray[guild].uptakeNH[cohort];
 					boxLayerInfo->NutsLost[habitatType][NO_id] += uptakeNO;
@@ -724,7 +728,7 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 					}
 				} else {
 					Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, boxLayerInfo->DINs, NHs, NOs, Si, Fe, P, PRatio, C, CRatio, IRR,
-							FunctGroupArray[guild].mum[0], 1.0,
+							FunctGroupArray[guild].scaled_mum[0], 1.0,
 							FunctGroupArray[guild].speciesParams[mS_id] * boxLayerInfo->DIN, FunctGroupArray[guild].speciesParams[max_id], area_hab,
 							&uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
 				}
@@ -774,7 +778,7 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 					C =  boxLayerInfo->localWCTracers[C_i];
 				}
 
-				Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe, P, PRatio, C, CRatio, IRR, FunctGroupArray[guild].mum[0], 1.0,
+				Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe, P, PRatio, C, CRatio, IRR, FunctGroupArray[guild].scaled_mum[0], 1.0,
 						FunctGroupArray[guild].speciesParams[mS_id] * surf_stress, FunctGroupArray[guild].speciesParams[max_id], area_hab,
 						&uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
 
@@ -1045,18 +1049,18 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		}
 
 		/* If scaling growth by available habitat - do so now */
-		realised_mum = FunctGroupArray[guild].mum[cohort];
+		realised_mum = FunctGroupArray[guild].scaled_mum[cohort];
 		if(bm->flag_benthos_sediment_link)
 			realised_mum *= area_hab;
         
         /*
         if (guild == bm->which_check) {
                 fprintf(llogfp, "Time: %e box%d-%d %s has realised_mum: %e (%e) area_hab: %e flag_benthos_sediment_link: %d\n",
-                        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, realised_mum, FunctGroupArray[guild].mum[cohort], area_hab, bm->flag_benthos_sediment_link);
+                        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, realised_mum, FunctGroupArray[guild].scaled_mum[cohort], area_hab, bm->flag_benthos_sediment_link);
         }
          */
 
-		Eat(bm, llogfp, (int) FunctGroupArray[guild].speciesParams[predcase_id], guild, cohort, eatBiomass, FunctGroupArray[guild].SP_C[cohort]
+		Eat(bm, llogfp, (int) FunctGroupArray[guild].speciesParams[predcase_id], guild, cohort, eatBiomass, FunctGroupArray[guild].scaled_C[cohort]
 				* hO_SP, realised_mum, FunctGroupArray[guild].speciesParams[KL_id],
 				FunctGroupArray[guild].speciesParams[KU_id], FunctGroupArray[guild].speciesParams[vl_id], FunctGroupArray[guild].speciesParams[ht_id],
 				FunctGroupArray[guild].speciesParams[E1_id], E2_sp, FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id],
@@ -1211,7 +1215,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		// Note don't scale potential consumer growth by the available habitat here as specifically dealt with under facilitation and overgrowth in Coral_Space_Competition()
 
 		Grow_Coral_Symbionts(bm, boxLayerInfo, llogfp, guild, cohort, lim_case, bm->flagmicro, initialBiomass, boxLayerInfo->DIN,
-				NH, NO, Si, Fe, P, PRatio, C, CRatio, IRR, FunctGroupArray[guild].mum[cohort], 1.0,
+				NH, NO, Si, Fe, P, PRatio, C, CRatio, IRR, FunctGroupArray[guild].scaled_mum[cohort], 1.0,
 				FunctGroupArray[guild].speciesParams[mS_id] * surf_stress, FunctGroupArray[guild].speciesParams[max_id],
 				FunctGroupArray[guild].speciesParams[FDL_id], area_hab, &uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
 
@@ -1235,9 +1239,9 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		BB_scale = BB_scale * p_BBben;
 
 		/* Scale growth based on having suitable area - so can reflect for corals that need to grow over turf or epilithic algar not macroalgae */
-		scaled_mum = Coral_Space_Competition(bm, boxLayerInfo, llogfp, guild, cohort, FunctGroupArray[guild].mum[cohort]);
+		scaled_mum = Coral_Space_Competition(bm, boxLayerInfo, llogfp, guild, cohort, FunctGroupArray[guild].scaled_mum[cohort]);
 
-		Eat(bm, llogfp, (int) FunctGroupArray[guild].speciesParams[predcase_id], guild, cohort, eatBiomass, FunctGroupArray[guild].SP_C[cohort]
+		Eat(bm, llogfp, (int) FunctGroupArray[guild].speciesParams[predcase_id], guild, cohort, eatBiomass, FunctGroupArray[guild].scaled_C[cohort]
 				* hO_SP, scaled_mum, FunctGroupArray[guild].speciesParams[KL_id],
 				FunctGroupArray[guild].speciesParams[KU_id], FunctGroupArray[guild].speciesParams[vl_id], FunctGroupArray[guild].speciesParams[ht_id],
 				FunctGroupArray[guild].speciesParams[E1_id], E2_sp, FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id],
@@ -1357,7 +1361,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			}
 
 			Primary_Production(bm, llogfp, guild, bm->flagmicro, one_nut_lim, 0, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe, P, PRatio, C, CRatio,
-					FunctGroupArray[guild].SP_IRR, FunctGroupArray[guild].mum[0], FunctGroupArray[guild].speciesParams[E1_id], 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
+					FunctGroupArray[guild].SP_IRR, FunctGroupArray[guild].scaled_mum[0], FunctGroupArray[guild].speciesParams[E1_id], 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
 
 			if(bm->track_atomic_ratio == TRUE){
 				/* Change in Biomass in phyto due to lysis handled in final flux calc so just need to account for gain in DL here */
@@ -1377,8 +1381,8 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			 flagellates, diatoms, bacteria and cryptophytes */
 
 			/* All other feeding regimes */
-			Eat(bm, llogfp, predcase_sp, guild, cohort, initialBiomass, FunctGroupArray[guild].SP_C[cohort],
-					FunctGroupArray[guild].mum[cohort], FunctGroupArray[guild].speciesParams[KL_id], FunctGroupArray[guild].speciesParams[KU_id],
+			Eat(bm, llogfp, predcase_sp, guild, cohort, initialBiomass, FunctGroupArray[guild].scaled_C[cohort],
+					FunctGroupArray[guild].scaled_mum[cohort], FunctGroupArray[guild].speciesParams[KL_id], FunctGroupArray[guild].speciesParams[KU_id],
 					FunctGroupArray[guild].speciesParams[vl_id], FunctGroupArray[guild].speciesParams[ht_id], FunctGroupArray[guild].speciesParams[E1_id],
 					FunctGroupArray[guild].speciesParams[E2_id], FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id],
 					inv_feed_while_spawn, inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, CATCHGRAZEinfo, initialBiomass);
@@ -1587,10 +1591,10 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 
 
 		if (flagkdrop)
-			potential_PB = FunctGroupArray[guild].mum[cohort] * (boxLayerInfo->PB_DL * (1.0 - pow(boxLayerInfo->PB_DL / (XPB_DL * DL), 3.0))
+			potential_PB = FunctGroupArray[guild].scaled_mum[cohort] * (boxLayerInfo->PB_DL * (1.0 - pow(boxLayerInfo->PB_DL / (XPB_DL * DL), 3.0))
 					+ boxLayerInfo->PB_DR * (1.0 - pow(boxLayerInfo->PB_DR / (XPB_DR * DR), 3.0)));
 		else {
-			potential_PB = FunctGroupArray[guild].mum[cohort] * PB * pow(max(0.0,(1.0 - PB / (XPB_DL * DL
+			potential_PB = FunctGroupArray[guild].scaled_mum[cohort] * PB * pow(max(0.0,(1.0 - PB / (XPB_DL * DL
 									+ XPB_DR * DR + small_num))), k_PB);
 		}
 
@@ -1714,13 +1718,13 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 		BB_DR = biomass * Bact_stim * XBB_DR * DR * hO_SP / (Bact_stim * XBB_DL * DL * hO_SP + Bact_stim * XBB_DR * DR * hO_SP + small_num);
 
 		if (flagkdrop) {
-			potential_BB = FunctGroupArray[guild].mum[cohort] * (BB_DL * (1.0 - pow(BB_DL / (XBB_DL * DL), 3.0)) + BB_DR * (1.0 - pow(BB_DR
+			potential_BB = FunctGroupArray[guild].scaled_mum[cohort] * (BB_DL * (1.0 - pow(BB_DL / (XBB_DL * DL), 3.0)) + BB_DR * (1.0 - pow(BB_DR
 					/ (XBB_DR * DR), 3.0)));
 		} else {/* Gain due to growth */
 			if(bm->track_atomic_ratio == TRUE){
 				Gain_Element(bm, boxLayerInfo, habitatType, guild, cohort, guild, cohort, FunctGroupArray[guild].growth[cohort],  WC, isGlobal);
 			}
-			potential_BB = biomass * FunctGroupArray[guild].mum[cohort] * pow(
+			potential_BB = biomass * FunctGroupArray[guild].scaled_mum[cohort] * pow(
 					max(0.0,(1.0 - biomass / (Bact_stim * XBB_DL * DL * hO_SP + Bact_stim * XBB_DR * DR * hO_SP + small_num))), k_BB);
 		}
 
@@ -1862,18 +1866,18 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 		}
 
 		/* If scaling growth by available habitat - do so now */
-		realised_mum = FunctGroupArray[guild].mum[cohort];
+		realised_mum = FunctGroupArray[guild].scaled_mum[cohort];
 		if(bm->flag_benthos_sediment_link)
 			realised_mum *= area_hab;
         /*
         if(guild == bm->which_check)
             fprintf(llogfp, "Time: %e box%d-%d %s has realised_mum: %e (%e) area_hab: %e flag_benthos_sediment_link: %d\n",
-                bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, realised_mum, FunctGroupArray[guild].mum[cohort], area_hab, bm->flag_benthos_sediment_link);
+                bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, realised_mum, FunctGroupArray[guild].scaled_mum[cohort], area_hab, bm->flag_benthos_sediment_link);
          */
 
 		/* All other feeding regimes */
-		Eat(bm, llogfp, predcase_sp, guild, cohort, eatBiomass, FunctGroupArray[guild].SP_C[cohort] * hO_SP * Crwd_Effect,
-				FunctGroupArray[guild].mum[cohort], FunctGroupArray[guild].speciesParams[KL_id], FunctGroupArray[guild].speciesParams[KU_id],
+		Eat(bm, llogfp, predcase_sp, guild, cohort, eatBiomass, FunctGroupArray[guild].scaled_C[cohort] * hO_SP * Crwd_Effect,
+				FunctGroupArray[guild].scaled_mum[cohort], FunctGroupArray[guild].speciesParams[KL_id], FunctGroupArray[guild].speciesParams[KU_id],
 				FunctGroupArray[guild].speciesParams[vl_id], FunctGroupArray[guild].speciesParams[ht_id], FunctGroupArray[guild].speciesParams[E1_id],
 				FunctGroupArray[guild].speciesParams[E2_id], FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id],
 				inv_feed_while_spawn, inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, CATCHGRAZEinfo, eatBiomass);
@@ -2119,21 +2123,21 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 
 		/* If scaling growth by available habitat - do so now */
 		area_hab = Get_Species_Area_Hab(bm, guild, cohort, boxLayerInfo);
-		realised_mum = FunctGroupArray[guild].mum[cohort];
+		realised_mum = FunctGroupArray[guild].scaled_mum[cohort];
 		if(bm->flag_benthos_sediment_link)
 			realised_mum *= area_hab;
        
         /*
         if(guild == bm->which_check)
             fprintf(llogfp, "Time: %e box%d-%d %s has realised_mum: %e (%e) area_hab: %e flag_benthos_sediment_link: %d\n",
-                bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, realised_mum, FunctGroupArray[guild].mum[cohort], area_hab, bm->flag_benthos_sediment_link);
+                bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, realised_mum, FunctGroupArray[guild].scaled_mum[cohort], area_hab, bm->flag_benthos_sediment_link);
          */
 
 		/* All other feeding regimes. The term (1. - BO / BOmax) is a crowding term to limit
 		 the total population size that benthic deposit feeders can grow to, as they are
 		 restricted to the oxygenated zone and so have a limited habitat  */
-		Eat(bm, llogfp, predcase_sp, guild, cohort, eatBiomass, FunctGroupArray[guild].SP_C[cohort] * hO_SP,
-				FunctGroupArray[guild].mum[cohort], FunctGroupArray[guild].speciesParams[KL_id], FunctGroupArray[guild].speciesParams[KU_id],
+		Eat(bm, llogfp, predcase_sp, guild, cohort, eatBiomass, FunctGroupArray[guild].scaled_C[cohort] * hO_SP,
+				FunctGroupArray[guild].scaled_mum[cohort], FunctGroupArray[guild].speciesParams[KL_id], FunctGroupArray[guild].speciesParams[KU_id],
 				FunctGroupArray[guild].speciesParams[vl_id], FunctGroupArray[guild].speciesParams[ht_id], FunctGroupArray[guild].speciesParams[E1_id],
 				FunctGroupArray[guild].speciesParams[E2_id], FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id],
 				inv_feed_while_spawn, inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, CATCHGRAZEinfo, eatBiomass);

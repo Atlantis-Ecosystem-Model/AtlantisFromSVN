@@ -50,7 +50,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	switch (cohort ) {
 	case main_biomass_id:  /** Above-ground biomass - i.e. Leaves **/
 		this_biom = sp_biom;
-		this_mum = FunctGroupArray[sp_id].mum[cohort];
+		this_mum = FunctGroupArray[sp_id].scaled_mum[cohort];
 		mL_sp = FunctGroupArray[sp_id].cohortSpeciesParams[main_biomass_id][mL_id];
 		mE_sp = FunctGroupArray[sp_id].cohortSpeciesParams[main_biomass_id][mE_id];
 
@@ -101,7 +101,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	case epiphyte_biomass_id:  /** Epiphytes **/
 		ratio = sp_biom / (sp_biom_epi + small_num);
 		this_biom = sp_biom_epi;
-		this_mum = FunctGroupArray[sp_id].mum[cohort];
+		this_mum = FunctGroupArray[sp_id].scaled_mum[cohort];
 
 		mL_sp = ( FunctGroupArray[sp_id].cohortSpeciesParams[epiphyte_biomass_id][mL_id] + FunctGroupArray[sp_id].cohortSpeciesParams[main_biomass_id][mL_id] );
 		mE_sp = ( FunctGroupArray[sp_id].cohortSpeciesParams[epiphyte_biomass_id][mE_id] + FunctGroupArray[sp_id].cohortSpeciesParams[main_biomass_id][mE_id] );

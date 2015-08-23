@@ -409,6 +409,9 @@ typedef struct {
 	double *stdev_gene_map;
 	double *tot_num;
 	double *num;
+    double *sn;
+    double *rn;
+    double *scaled_change;
 	double *phenotype_aging_up;
 	double **phenotype_transition;
 	double ***trait;

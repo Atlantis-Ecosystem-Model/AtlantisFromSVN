@@ -1029,13 +1029,12 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Setup_Change_Indicies(bm, bm->tsGrowthRateChange, mum_scale_id);
 	Setup_Change_Indicies(bm, bm->tsFSPBChange, FSPB_scale_id);
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-		if(FunctGroupArray[sp].isVertebrate == TRUE){
-			for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
-				FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort];
-				FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort];
-				FunctGroupArray[sp].scaled_FSPB[cohort] = FunctGroupArray[sp].FSPB[cohort];
-			}
-		}
+		// No longer just vertebrates so do for all
+        for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+            FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort];
+            FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort];
+            FunctGroupArray[sp].scaled_FSPB[cohort] = FunctGroupArray[sp].FSPB[cohort];
+        }
 	}
 
 	bm->predayt = -2.0;
@@ -2241,8 +2240,11 @@ void Free_Evolution(MSEBoxModel *bm) {
 			continue;
 
 		free1d(DNA[sp].tot_num);
+		free1d(DNA[sp].sn);
+		free1d(DNA[sp].rn);
 		free1d(DNA[sp].num);
 		free1d(DNA[sp].phenotype_aging_up);
+        free1d(DNA[sp].scaled_change);
 		free3d(DNA[sp].trait);
 		free2d(DNA[sp].phenotype_transition);
 		free4d(DNA[sp].trait_shift);
@@ -3428,7 +3430,10 @@ void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp) {
 		DNA[sp].stdev_gene_map = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numGeneTypes, 0);  // This is used if there are multiple growth curves
 
 		DNA[sp].tot_num = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numCohorts, 0);
+		DNA[sp].sn = Util_Alloc_Init_1D_Double(gene_cohort, 0);
+		DNA[sp].rn = Util_Alloc_Init_1D_Double(gene_cohort, 0);
 		DNA[sp].num = Util_Alloc_Init_1D_Double(gene_cohort, 0);
+        DNA[sp].scaled_change = Util_Alloc_Init_1D_Double(K_num_traits, 0);
 		DNA[sp].trait = Util_Alloc_Init_3D_Double(K_num_evol_prop, FunctGroupArray[sp].numCohorts, K_num_traits, 0.0);
 		DNA[sp].phenotype_aging_up = Util_Alloc_Init_1D_Double(gene_cohort, 0);
 		DNA[sp].phenotype_transition = Util_Alloc_Init_2D_Double(FunctGroupArray[sp].numGeneTypes, gene_cohort, 0.0);
