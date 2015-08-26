@@ -129,23 +129,6 @@ void nz_from_nomdz(MSEBoxModel *bm)
 		double totnomdz = 0.0;
         
         if ((bm->terrestrial_on) && (z >= 0.0)) {
-            bp->nz = 1;
-            bp->numlayers = bp->nz;
-        } else {
-            /* Check if bottom depth greater than allowed */
-            if(z < bm->maxwcbotz){
-                warn("Box %d has a depth %e greater than the maxwcbotz. Please adjust your bgm file and try again\n", b, z);
-                z = bm->maxwcbotz;
-            }
-
-            /* Loop over the nominal_dz values until we reach the surface */
-            while( z < -0.001 && k < bm->wcnz ) {
-                z += bm->nom_dz[b][k];
-                k++;
-            }
-            bp->nz = k;
-        
-        if ((bm->terrestrial_on) && (z > 0)) {
             /** For land assume one layer **/
             bp->numlayers = 1;
             bp->nz = 1;
@@ -155,6 +138,12 @@ void nz_from_nomdz(MSEBoxModel *bm)
                 done_warn++;
             }
         } else {
+            /* Check if bottom depth greater than allowed */
+            if(z < bm->maxwcbotz){
+                warn("Box %d has a depth %e greater than the maxwcbotz. Please adjust your bgm file and try again\n", b, z);
+                z = bm->maxwcbotz;
+            }
+
             /** Check layers the water boxes only **/
         
             /* Loop over the nominal_dz values until we reach the surface */

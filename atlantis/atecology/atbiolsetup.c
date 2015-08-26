@@ -1033,10 +1033,14 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
         for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
             FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort];
             FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort];
-            FunctGroupArray[sp].scaled_FSPB[cohort] = FunctGroupArray[sp].FSPB[cohort];
+            
+        }
+        if( FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED ||FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+        	for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+        		FunctGroupArray[sp].scaled_FSPB[cohort] = FunctGroupArray[sp].FSPB[cohort];
+        	}
         }
 	}
-
 	bm->predayt = -2.0;
 	bm->DofW = 6; /* So that newweek flag tripped for first step of run */
 
