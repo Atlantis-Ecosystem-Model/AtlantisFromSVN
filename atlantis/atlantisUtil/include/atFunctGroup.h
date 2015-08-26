@@ -405,11 +405,11 @@ typedef struct {
 	double *num;
     double *sn;
     double *rn;
-    double *scaled_change;
+    long double *scaled_change;
 	double *phenotype_aging_up;
 	double **phenotype_transition;
-	double ***trait;
-	double ****trait_shift;
+	long double ***trait;
+	long double ****trait_shift;
 
 	/* Flag of whether trait evolving or not */
 	int *trait_active;
