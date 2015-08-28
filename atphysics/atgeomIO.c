@@ -758,7 +758,8 @@ void parseProjectionString(MSEBoxModel *bm, FILE *fp)
 
 	 /* read in the line from the input file */
 	 fgets(buf, buflen, fp);
-	 if(buf == NULL )
+     if (strcmp(buf, "") == 0)
+//	 if(buf == NULL )  // This was tripping Wtautological-pointer-compare error
 		 quit("Box Model Projection format is incorrect.\n The format must be like: \nprojection proj=aec lon_0=134. lat_1=-36. lat_2=-18. x_0=3000000. y_0=6000000\n");
 
 	 /* Make sure the projction isn't longlat*/

@@ -1640,7 +1640,7 @@ void df_shift_data(Datafile *df, Variable *v, int nrecs) {
 	int dir = (nrecs < 0) ? 1 : -1;
 	int nstart = v->start_record;
 
-	nrecs = (int) fabs(nrecs);
+	nrecs = (int) abs(nrecs);  // This was fabs but it was tripping a compile warning as nrecs is an int so chaned it to abs
 	/* Only scroll if necessary */
 	if ((nrecs == 0) || (!v->dim_as_record) || (v->data == NULL))
 		return;
