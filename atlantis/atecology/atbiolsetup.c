@@ -1096,11 +1096,14 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
             if(bm->track_rugosity_arag)
                 bm->boxes[b].base_rugosity = bm->boxes[b].tr[0][Rugosity_i];
 		}
+        
+    /* Initialise evolution stats */
+        Find_Evolution_Stats(bm, sp, llogfp, 1);
 	}
 
 	/* Read in external biology forcing netcdf data */
 	Init_External_Scalars(bm);
-
+    
 	if(verbose)
 		printf("Ecology initialisation done\n");
 
