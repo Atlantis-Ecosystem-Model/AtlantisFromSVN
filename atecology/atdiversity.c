@@ -25,29 +25,25 @@ void Apply_Evol_Scalar(MSEBoxModel *bm, int species, int cohort, int ntrait, dou
 double Get_Trait_value(MSEBoxModel *bm, int species, int cohort, int ntrait, FILE *llogfp);
 double Get_Orig_Trait_value(MSEBoxModel *bm, int species, int cohort, int ntrait, FILE *llogfp);
 double Get_Mean_Orig_Value(MSEBoxModel *bm, int species, int age_class, int ntrait, FILE *llogfp);
+double Get_Mean_Value(MSEBoxModel *bm, int species, int age_class, int ntrait, FILE *llogfp);
 
 /*****************************************************************************************************************
  * Evolution routines
  */
 
 /**
- *	\brief Find trait shift
+ *	\brief Find evolutionary relevant values
  */
-void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
+void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_case) {
 	int cohort, base_chrt, ntrait, np, den, b, k, sn, rn;
-	long double param_value, val_diff, min_var, tot_abund, larval_mean, spawn_abund, heritability, stdev_trait,
-        step1, step2, step3, orig_value, old_value, stdev;
+	long double param_value, val_diff, min_var, tot_abund;
 	double ngene = (double)(FunctGroupArray[species].numGeneTypes);
     double size_count = 0.0;
-    int age_mat = (int) (FunctGroupArray[species].speciesParams[age_mat_id]);
-    int startage = age_mat * FunctGroupArray[species].numGeneTypes;
-	double KSPA_sp = FunctGroupArray[species].speciesParams[KSPA_id];
-	double FSP_sp = FunctGroupArray[species].speciesParams[FSP_id];
 
 	if((!FunctGroupArray[species].speciesParams[flag_id]) || (!bm->flag_do_evolution) || (FunctGroupArray[species].numGeneTypes < 2))
 		return;  // As not active or evolution not active
 
-	if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
+	if (init_case || ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer))) { // Get values if starting model or doing reproduction
 		/* Compare mean of realised distribution of size-at-age vs theoretical
 		 * value would have got if mean evenly distributed across all
 		 * genetic_type-age-bins
@@ -60,12 +56,17 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
 				for (np = 0; np < K_num_evol_prop; np++) {
 					DNA[species].trait[ntrait][cohort][np] = 0.0;
 				}
-			}
+            
+                if(!bm->dayt) { // Initialise the base value at start of the run
+                    DNA[species].trait[ntrait][cohort][evol_theoretmean_id] = Get_Mean_Orig_Value(bm, species, cohort, ntrait, llogfp);
+                    DNA[species].trait_shift[ntrait][cohort][0][evol_birth_var_id] = FunctGroupArray[species].speciesParams[trait_variance_id] * DNA[species].trait[ntrait][cohort][evol_theoretmean_id];  // Set initial variability levels
+                }
+            }
 		}
         
 		/* Step 1 of weighted average is to sum values over all individuals in that age group (adult age groups only) */
         tot_abund = 0.0;
-        for (cohort = startage; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
+        for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
 			base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
 			DNA[species].num[cohort] = 0.0;  // Need nums per gene_by_cohort_bin for doing the weighted average step1
             DNA[species].sn[cohort] = 0.0;
@@ -153,7 +154,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
 			if(DNA[species].trait_active[ntrait] < 1)
 				continue;  // As not active so don't do anything
 
-			for (cohort = age_mat; cohort < FunctGroupArray[species].numCohorts; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[species].numCohorts; cohort++) {
 
 				if(DNA[species].trait_active[ntrait] < 1)
 					continue;  // As not active so don't do anything
@@ -168,7 +169,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
 			}
 
 		/* Step 2 calculate the standard deviation */
-			for (cohort = startage; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
 				base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
 
                 param_value = Get_Trait_value(bm, species, cohort, ntrait, llogfp);
@@ -184,7 +185,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
 
 		/* Laugh check the standard deviation */
             if (bm->flag_evolvar_capped) {
-                for (cohort = age_mat; cohort < FunctGroupArray[species].numCohorts; cohort++) {
+                for (cohort = 0; cohort < FunctGroupArray[species].numCohorts; cohort++) {
                     base_chrt = cohort * FunctGroupArray[species].numGeneTypes;
                     param_value = Get_Trait_value(bm, species, base_chrt, ntrait, llogfp);
                     min_var = FunctGroupArray[species].speciesParams[min_trait_variance_id] * FunctGroupArray[species].speciesParams[min_trait_variance_id] * param_value;
@@ -192,7 +193,68 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
                         DNA[species].trait[ntrait][cohort][evol_var_id] = min_var;
                 }
             }
+        }
+    }
+    
+    return;
+}
+
+/**
+ *	\brief Find trait shift during reproduction
+ */
+void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
+    int cohort, base_chrt, ntrait, den, b, k;
+    long double val_diff, tot_abund, larval_mean, spawn_abund, heritability, stdev_trait,
+        step1, step2, step3, orig_value, old_value, stdev;
+    double ngene = (double)(FunctGroupArray[species].numGeneTypes);
+    int age_mat = (int) (FunctGroupArray[species].speciesParams[age_mat_id]);
+    int startage = age_mat * FunctGroupArray[species].numGeneTypes;
+    double KSPA_sp = FunctGroupArray[species].speciesParams[KSPA_id];
+    double FSP_sp = FunctGroupArray[species].speciesParams[FSP_id];
+        
+    if((!FunctGroupArray[species].speciesParams[flag_id]) || (!bm->flag_do_evolution) || (FunctGroupArray[species].numGeneTypes < 2))
+        return;  // As not active or evolution not active
+        
+    if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
+        /* Get total numbers */
+        tot_abund = 0.0;
+        for (cohort = startage; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
+			base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
             
+            switch (FunctGroupArray[species].groupAgeType) {
+                case AGE_STRUCTURED:
+                    den = FunctGroupArray[species].NumsTracers[cohort];
+                    break;
+                case BIOMASS:				/* Intentional follow through - base on total biomass rather than numbers for these biomass pool groups */
+                case AGE_STRUCTURED_BIOMASS:
+                    den = FunctGroupArray[species].totNTracers[cohort];
+                    break;
+            }
+            
+			// Add numbers per box and layer
+			for ( b = 0 ; b < bm->nbox; b++ ){
+				if (bm->boxes[b].type != BOUNDARY){
+					for (k = 0; k < bm->boxes[b].nz; k++) {
+						switch (FunctGroupArray[species].groupAgeType) {
+                            case AGE_STRUCTURED:
+                                tot_abund += bm->boxes[b].tr[k][den] * FunctGroupArray[species].habitatCoeffs[WC];
+                                break;
+                            case BIOMASS:				/* Intentional follow through - base on total biomass rather than numbers for these biomass pool groups */
+                            case AGE_STRUCTURED_BIOMASS:
+                                if (FunctGroupArray[species].habitatType == EPIFAUNA){
+                                    tot_abund += bm->boxes[b].epi[den] * bm->boxes[b].area * FunctGroupArray[species].habitatCoeffs[EPIFAUNA];
+                                } else {
+                                    tot_abund += bm->boxes[b].tr[k][den] * bm->boxes[b].dz[k] * bm->boxes[b].area * FunctGroupArray[species].habitatCoeffs[WC];
+                                }
+                                break;
+						}
+					}
+				}
+			}
+        }
+        
+        
+        for (ntrait = 0; ntrait < K_num_traits; ntrait++) {
         /* Find relative val_diff in stdev units */
             for (cohort = age_mat; cohort < FunctGroupArray[species].numCohorts; cohort++) {
                 val_diff = (DNA[species].trait[ntrait][cohort][evol_mean_id] - DNA[species].trait[ntrait][cohort][evol_theoretmean_id]);
@@ -219,8 +281,11 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
                 // Find spawn contribution - external to model domain
                 step3 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, MIGRATION[species].SN[cohort][expect_id], MIGRATION[species].RN[cohort][expect_id], FunctGroupArray[species].scaled_FSPB[cohort], llogfp);
                 step2 += (FunctGroupArray[species].scaled_FSPB[cohort] * step3 * MIGRATION[species].DEN[cohort][expect_id]);
-                spawn_abund += FunctGroupArray[species].scaled_FSPB[cohort] * (DNA[species].num[cohort] + MIGRATION[species].DEN[cohort][expect_id]);
                 DNA[species].scaled_change[ntrait] += DNA[species].trait[ntrait][base_chrt][evol_relvaldiff_id] * step2;
+                
+                //spawn_abund += FunctGroupArray[species].scaled_FSPB[cohort] * (DNA[species].num[cohort] + MIGRATION[species].DEN[cohort][expect_id]);  // Use this if only basing relative weighting on number of reproducing adults
+                spawn_abund += step2;  // Use this if basing weighting on total spawn contributed
+				DNA[species].scaled_change[ntrait] += DNA[species].trait[ntrait][base_chrt][evol_relvaldiff_id] * step2;
                 
                 fprintf(llogfp,"Time: %e %s trait: %d cohort: %d step1: %Le step2: %Le step3: %Le num: %e scaled_FSPB: %e MIGden: %e spawn_abund: %Le evol_relvaldiff: %Le scaled_change: %Le\n",
                         bm->dayt, FunctGroupArray[species].groupCode, ntrait, cohort, step1, step2, step3, DNA[species].num[cohort], FunctGroupArray[species].scaled_FSPB[cohort], MIGRATION[species].DEN[cohort][expect_id], spawn_abund, DNA[species].trait[ntrait][base_chrt][evol_relvaldiff_id], DNA[species].scaled_change[ntrait]);
@@ -234,8 +299,9 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
             if(bm->flag_inheritance) { // Using Asta method
                 step1 = 0.0;
                 for (cohort = 0; cohort < FunctGroupArray[species].numGeneTypes; cohort++) {
-                    orig_value = Get_Orig_Trait_value(bm, species, cohort, ntrait, llogfp);
-                    old_value = Get_Trait_value(bm, species, cohort, ntrait, llogfp);
+                    orig_value = Get_Trait_value(bm, species, cohort, ntrait, llogfp);
+                    old_value = Get_Mean_Value(bm, species, 0, ntrait, llogfp);
+                    
                     val_diff = (orig_value - old_value) * (orig_value - old_value);
                     step1 += (val_diff / (ngene - 1.0));
                     
@@ -244,7 +310,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
                     
                 }
                 stdev = sqrt(step1);
-                orig_value = Get_Mean_Orig_Value(bm, species, 0, ntrait, llogfp);
+                orig_value = Get_Mean_Value(bm, species, 0, ntrait, llogfp);
 
                 heritability = FunctGroupArray[species].speciesParams[inheritance_id];
                 step2 = heritability * DNA[species].scaled_change[ntrait];
@@ -296,7 +362,7 @@ int Do_Inheritance(MSEBoxModel *bm, int species, int ngene, int basecohort, int 
 		return ngene;  // As not active or evolution not active
     
     if(bm->flag_inheritance) {
-        /* Eitehr simple transference or case where assume the same distribution through time (whcih dealt with later) */
+        /* Either simple transference or case where assume the same distribution through time (whcih dealt with later) */
         return ngene;
     } else {
         closest_match = 0;
@@ -368,8 +434,12 @@ void Evolution_Curve(MSEBoxModel *bm, int species, int stock_id, int do_debug, F
     int ng;
     
     if(bm->flag_inheritance != simple_inheritance)
-        return;
+        return;  // As not being used
     
+    if((bm->current_box != bm->last_box) || (bm->current_layer > 0))
+        return; // As only have to do it once
+        
+        
     /* From inheritance observations know that the std-dev shape curve doesn't shift generation to generation,
      only the mean shifts. So instead of doing closest match (like below option) just assume the same distribution as for
      initialisation so ngene -> ngene
@@ -665,7 +735,8 @@ void Do_Evolution(MSEBoxModel *bm, int species, FILE *llogfp) {
  */
 void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp) {
 	int cohort, basecohort, ng, ntrait, b, k, last_cohort, den, last_den;
-	double evol_scalar, mean_param_val, std_dev_param, p_ageup, current_val, val_shift, new_val, stdev_map;
+	long double evol_scalar, mean_param_val, std_dev_param, p_ageup, current_val, val_shift, new_val;
+    double stdev_map;
 	double *numbers_entering;
 	double *numbers_already_present;
 
@@ -738,6 +809,10 @@ void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp) {
 					evol_scalar = (1.0 - bm->max_rate_evol);
 
                 */
+                
+                fprintf(llogfp,"Time: %e %s trait: %d cohort %d new_evol_shift: %Le new_evol_var: %Le mean_param_val: %Le std_dev_param: %Le stdev_map: %e numbers_entering: %e numbers_already_present: %e val_shift: %Le current_val: %Le new_val: %Le (before normalise: %Le) denom: %e evol_scalar: %Le\n",
+                        bm->dayt, FunctGroupArray[species].groupCode, ntrait, cohort, DNA[species].trait_shift[ntrait][basecohort][0][evol_birth_shift_id], DNA[species].trait_shift[ntrait][basecohort][0][evol_birth_var_id], mean_param_val, std_dev_param, stdev_map, numbers_entering[cohort], numbers_already_present[cohort], val_shift, current_val, new_val, (current_val * val_shift * numbers_entering[cohort] + current_val * numbers_already_present[cohort]), (numbers_entering[cohort] + numbers_already_present[cohort] + small_num), evol_scalar);
+                
                  
 				Apply_Evol_Scalar(bm, species, cohort, ntrait, evol_scalar, llogfp);
 
@@ -884,6 +959,22 @@ double Get_Trait_value(MSEBoxModel *bm, int species, int cohort, int ntrait, FIL
 	}
 
 	return param_value;
+}
+
+double Get_Mean_Value(MSEBoxModel *bm, int species, int age_class, int ntrait, FILE *llogfp) {
+    double param_value = 0.0;
+    int cohort;
+    int startage = age_class;
+    int endage = age_class + FunctGroupArray[species].numGeneTypes;
+    double ngene = (double)(FunctGroupArray[species].numGeneTypes);
+    
+    double step1 = 0.0;
+    for (cohort = startage; cohort < endage; cohort++) {
+        step1 += Get_Trait_value(bm, species, cohort, ntrait, llogfp);
+    }
+    param_value = step1 / ngene;
+    
+    return param_value;
 }
 
 double Get_Orig_Trait_value(MSEBoxModel *bm, int species, int cohort, int ntrait, FILE *llogfp) {

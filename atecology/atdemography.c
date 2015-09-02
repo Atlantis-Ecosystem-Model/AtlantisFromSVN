@@ -232,6 +232,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						EMBRYO[species].TotSpawn[ngene] = 0.0;
 
 					/* Start evolution */
+					Find_Evolution_Stats(bm, species, llogfp, 0);
 					Find_Evolution_Shift(bm, species, llogfp);
 					Do_Evolution(bm, species, llogfp);
 
