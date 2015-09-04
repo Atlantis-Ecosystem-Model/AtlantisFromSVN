@@ -4696,7 +4696,7 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp) {
         Read_Marsh_Values(bm, filename, inputDoc->children);
     if(bm->containsBenthos)
         Read_Benthos_Values(bm, filename, inputDoc->children);
-	
+    
 	// Check number of spawnings per year - if age structured groups
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED) {

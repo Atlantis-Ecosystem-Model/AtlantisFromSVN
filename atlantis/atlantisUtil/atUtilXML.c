@@ -423,7 +423,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
         { "FLAG_EROSIONA", erosion_rateA_id, "_erosion_rateA$", no_checking, 86400.0, SP_MARSH },
         { "FLAG_EROSIONB", erosion_rateB_id, "_erosion_rateB$", no_checking, 86400.0, SP_MARSH },
         { "FLAG_EROSIONBASE", erosion_rate_base_id, "_erosion_rate_base$", no_checking, 86400.0, SP_MARSH },
-        { "FLAG_FLUX_ALPHA", flux_alpha_id, "_flux_alpha$", no_checking, 1.0, SP_MARSH },
+        { "FLAG_FLUX_ALPHA", flux_alpha_id, "_flux_alpha$", no_checking, 86400.0, SP_MARSH },
         { "FLAG_FLUX_BETA", flux_beta_id, "_flux_beta$", no_checking, 1.0, SP_MARSH },
         { "MARSH_GROWTH", marsh_growth_const_id, "_marsh_growth_const$", no_checking, 86400.0, SP_MARSH },
 

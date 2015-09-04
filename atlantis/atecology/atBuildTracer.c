@@ -443,7 +443,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 	int size = 1, fgIndex, index = 0, cohort, contamIndex;
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-        if ((FunctGroupArray[fgIndex].habitatType == EPIFAUNA) && (FunctGroupArray[fgIndex].habitatType == LAND_BASED)) {
+        if ((FunctGroupArray[fgIndex].habitatType == EPIFAUNA) || (FunctGroupArray[fgIndex].habitatType == LAND_BASED)) {
 			size += FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes;
 		}
 
@@ -454,7 +454,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 	if(bm->track_atomic_ratio == TRUE){
 		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 			if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
-				if ((FunctGroupArray[fgIndex].habitatType == EPIFAUNA) && (FunctGroupArray[fgIndex].habitatType == LAND_BASED)) {
+				if ((FunctGroupArray[fgIndex].habitatType == EPIFAUNA) || (FunctGroupArray[fgIndex].habitatType == LAND_BASED)) {
 					size += (FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes * 2);
 				}
 			}
@@ -463,7 +463,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 	if (bm->track_contaminants == TRUE) {
 		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 			if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
-				if ((FunctGroupArray[fgIndex].habitatType == EPIFAUNA) && (FunctGroupArray[fgIndex].habitatType == LAND_BASED)) {
+				if ((FunctGroupArray[fgIndex].habitatType == EPIFAUNA) || (FunctGroupArray[fgIndex].habitatType == LAND_BASED)) {
 					size += (FunctGroupArray[fgIndex].numCohorts * bm->num_contaminants);
 				}
 			}
@@ -475,7 +475,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		FunctGroupArray[fgIndex].CoverTracer = -1;
-        if ((FunctGroupArray[fgIndex].habitatType == EPIFAUNA) && (FunctGroupArray[fgIndex].habitatType == LAND_BASED)) {
+        if ((FunctGroupArray[fgIndex].habitatType == EPIFAUNA) || (FunctGroupArray[fgIndex].habitatType == LAND_BASED)) {
 			switch (FunctGroupArray[fgIndex].groupAgeType) {
 			case AGE_STRUCTURED_BIOMASS:
 				// Allow for multiple cohorts so can have age structure reefs and multiple macrophyte pools
@@ -512,7 +512,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 	if(bm->track_atomic_ratio == TRUE){
 		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 			if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
-				if ((FunctGroupArray[fgIndex].habitatType == EPIFAUNA) && (FunctGroupArray[fgIndex].habitatType == LAND_BASED)) {
+				if ((FunctGroupArray[fgIndex].habitatType == EPIFAUNA) || (FunctGroupArray[fgIndex].habitatType == LAND_BASED)) {
 
 					if((FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes) > 1){
 						for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++){
@@ -538,7 +538,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 		for(contamIndex = 0; contamIndex < bm->num_contaminants; contamIndex++){
 			for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 				if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
-                    if ((FunctGroupArray[fgIndex].habitatType == EPIFAUNA) && (FunctGroupArray[fgIndex].habitatType == LAND_BASED)) {
+                    if ((FunctGroupArray[fgIndex].habitatType == EPIFAUNA) || (FunctGroupArray[fgIndex].habitatType == LAND_BASED)) {
                         if (FunctGroupArray[fgIndex].numCohorts > 1) {
 
                             for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {

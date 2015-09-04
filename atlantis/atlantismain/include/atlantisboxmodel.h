@@ -4164,7 +4164,6 @@ typedef struct {
     int containsShipping; /**< Flag indicating whetehr or not the model contains shipping explicitly or not */
     
     int flag_wetlands_model;  /* What kind of wetlands model to include - off (0), simple (1) or complex (2) */
-    
 
 	int O2case; /**< Flag indicating oxygen limitation case */
 	int flagtrackpops; /**< Flag indicating whether to store information on overall

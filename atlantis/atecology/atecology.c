@@ -724,8 +724,8 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 
 		if (flag_sp && (FunctGroupArray[guild].isOncePerDt == FALSE || (it_count == 1 && FunctGroupArray[guild].isOncePerDt == TRUE))) {
             
-            if (FunctGroupArray[guild].habitatCoeffs[WC] > 0)
-             fprintf(llogfp,"In wc of %d-%d doing %s\n", bm->current_box, bm->current_layer, FunctGroupArray[index].name);
+            //if (FunctGroupArray[guild].habitatCoeffs[WC] > 0)
+            // fprintf(llogfp,"In wc of %d-%d doing %s\n", bm->current_box, bm->current_layer, FunctGroupArray[index].name);
 
 			switch (FunctGroupArray[guild].groupAgeType) {
 
@@ -1516,8 +1516,8 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 
 		if (flag_sp && (FunctGroupArray[guild].isOncePerDt == FALSE || (it_count == 1 && FunctGroupArray[guild].isOncePerDt == TRUE))) {
             
-            if (FunctGroupArray[guild].habitatCoeffs[SED] > 0)
-                fprintf(llogfp,"In sed %d-%d doing %s\n", bm->current_box, bm->current_layer, FunctGroupArray[index].name);
+            //if (FunctGroupArray[guild].habitatCoeffs[SED] > 0)
+            //    fprintf(llogfp,"In sed %d-%d doing %s\n", bm->current_box, bm->current_layer, FunctGroupArray[index].name);
 
 			switch (FunctGroupArray[guild].groupAgeType) {
 
@@ -2369,8 +2369,8 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 		if (flag_sp && (FunctGroupArray[guild].isOncePerDt == FALSE || (it_count == 1 && FunctGroupArray[guild].isOncePerDt == TRUE))) {
             
-            if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0 )
-                fprintf(llogfp,"In epiben %d-%d doing %s\n", bm->current_box, bm->current_layer, FunctGroupArray[index].name);
+            //if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0 )
+            //    fprintf(llogfp,"In epiben %d-%d doing %s\n", bm->current_box, bm->current_layer, FunctGroupArray[index].name);
             
 			switch (FunctGroupArray[guild].groupAgeType) {
 
@@ -2525,15 +2525,15 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 								}**/
 
 
-								/**
-								if(bm->which_check == guild){
+								/**/
+                                if ((guild == bm->which_check) && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 									fprintf(llogfp,"day: %f box%d-%d, %s-%d epiflux: %.20e grow: %.20e mort: %.20e dead: %.20e eaten: %Le preyEaten: %Le\n",
 										bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort,
 										boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]],
 										FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort],
 										dead, grazeEaten, FunctGroupArray[guild].preyEaten[0][habitat_type]);
 								}
-								**/
+								/**/
 
 								boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] = FunctGroupArray[guild].growth[cohort];
 								boxLayerInfo->DebugFluxInfo[guild][WC][loss_id] = FunctGroupArray[guild].mortality[cohort] + dead;
@@ -3307,9 +3307,8 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 
 			if (flag_sp && (FunctGroupArray[guild].isOncePerDt == FALSE || (it_count == 1 && FunctGroupArray[guild].isOncePerDt == TRUE))) {
                 
-                if (FunctGroupArray[guild].habitatCoeffs[ICE_BASED] > 0 )
-                    fprintf(llogfp,"In ice %d-%d doing %s\n", bm->current_box, bm->current_layer, FunctGroupArray[guild].name);
-
+                //if (FunctGroupArray[guild].habitatCoeffs[ICE_BASED] > 0 )
+                //    fprintf(llogfp,"In ice %d-%d doing %s\n", bm->current_box, bm->current_layer, FunctGroupArray[guild].name);
                 
 				switch (FunctGroupArray[guild].groupAgeType) {
 
@@ -3696,7 +3695,7 @@ void Land_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *
             
 			if (flag_sp && ((FunctGroupArray[guild].isOncePerDt == FALSE) || ((it_count == 1) && (FunctGroupArray[guild].isOncePerDt == TRUE))) && (FunctGroupArray[guild].habitatCoeffs[LAND_BASED] > 0)) {
                 
-                fprintf(llogfp,"In land %d-%d doing %s\n", bm->current_box, bm->current_layer, FunctGroupArray[guild].name);
+                //fprintf(llogfp,"In land %d-%d doing %s\n", bm->current_box, bm->current_layer, FunctGroupArray[guild].name);
 
 				switch (FunctGroupArray[guild].groupAgeType) {
                     case BIOMASS:

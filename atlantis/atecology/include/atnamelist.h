@@ -93,6 +93,7 @@ int
 	Si_i,
 	Det_Si_i,
 	Light_i,
+    DayLight_i,
 	Temp_i,
 	pH_i,
 	SED_i,

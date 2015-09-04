@@ -689,8 +689,7 @@ static void Get_Max_Flux_Change(MSEBoxModel *bm, double *tracerArray, double *fl
 		/* List fluxs and pools of every variable */
 		if ((bm->ecotest == 4) && (bm->dayt >= bm->checkstart)){
 			if(fabs(fluxArray[ij]) > 0)
-				fprintf(llogfp, "Box: %d-%d (it_count: %d) Vari ij: %d (%s) has Netflux %e and local pool is %e\n", bm->current_box, bm->current_layer, it_count,
-						ij, Varname[ij + offset], fluxArray[ij], tracerArray[ij]);
+				fprintf(llogfp, "Box: %d-%d (it_count: %d) Vari ij: %d (%s) has Netflux %e and local pool is %e\n", bm->current_box, bm->current_layer, it_count, ij, Varname[ij + offset], fluxArray[ij], tracerArray[ij]);
         }
 
 		/* Find the most unstable variable and its maximum change rate */
@@ -1023,12 +1022,10 @@ static void Copy_EPI_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
 		localFlux[i] = 0;
 
 //		if(it_count == 1 && localTracers[i] > 0)
-//			fprintf(bm->logFile, "EPI -%d -  %s - bm->atEcologyModule->localEpi[i] = %.20e\n",i, Varname[i + 2 * numwcvar], localTracers[i]);
-
+//			fprintf(bm->logFile, "EPI -%d - %s - bm->atEcologyModule->localEpi[i] = %.20e\n", i, Varname[i + 2 * numwcvar], localTracers[i]);
 
 		if (!(_finite(localTracers[i]))) {
-			quit("Copy_EPI_Tracers - day: %e, box: %d, layer: %d %s localpool set to: %e.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i + 2 * numwcvar],
-					localTracers[i]);
+			quit("Copy_EPI_Tracers - day: %e, box: %d, layer: %d %s localpool set to: %e.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i + 2 * numwcvar], localTracers[i]);
 		}
 
 	}

@@ -383,6 +383,8 @@ void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, i
     settling_flux = (1.0 / bm->sed_density) * sed_conc * bm->tinfo[SED_i].svel;
     trapping_flux = (1.0 / bm->sed_density) * sed_conc * FunctGroupArray[guild].speciesParams[flux_alpha_id] * pow(sp_biom, FunctGroupArray[guild].speciesParams[flux_beta_id]);
     erosion_flux = (FunctGroupArray[guild].speciesParams[erosion_rate_base_id] / bm->sed_density) * (1.0 - vege_buffer) * ((bm->boxes[bm->current_box].stress - erosion_theshold) / erosion_theshold);
+
+    fprintf(llogfp,"Time %e box %d trapping_flux: %e 1/sed_dens: %e sed_conc: %e alpha: %e pow: %e\n", bm->dayt, bm->current_box, trapping_flux, (1.0 / bm->sed_density), sed_conc, FunctGroupArray[guild].speciesParams[flux_alpha_id], pow(sp_biom, FunctGroupArray[guild].speciesParams[flux_beta_id]));
     
     // TODO: Use change_in_depth somehow
     //change_in_depth = (settling_flux / (1.0 - sed_por)) + (trapping_flux / (1.0 - sed_por)) + FunctGroupArray[guild].speciesParams[litter_prod_coefft_id] * sp_biom - (erosion_flux / (1.0 - sed_por)) - (bm->rate_sealevel_rise * bm->dt);
@@ -421,7 +423,7 @@ void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, i
     if (bm->resuspension == 1)
         erosion_flux = 0;   // As erision covered in resuspendBM()
     sed_flux = trapping_flux + settling_flux - erosion_flux;
-    
+
     FunctGroupArray[guild].growth[0] = sp_grow;
     FunctGroupArray[guild].mortality[0] = sp_mort;
 	bm->calcMLinearMort[guild][current_id] += sp_mort;
@@ -429,6 +431,8 @@ void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, i
     
     // Sediments assumed to happen once per time step
     bm->boxes[bm->current_box].sm.dz[0] += sed_flux * bm->dt;
+    
+    fprintf(llogfp,"Time %e box %d marsh reset smlayerthick: %e (sed_flux: %e, dt: %e\n", bm->dayt, bm->current_box, bm->boxes[bm->current_box].sm.dz[0], sed_flux, bm->dt);
 
 
 }

@@ -1204,10 +1204,10 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
 			quit("Set_Epiben_Index: Can't find variable '%s'\n", epinamelist[ij].name);
 		*(epinamelist[ij].index) = id;
 
-		sprintf(Varname[id + 2 * numwcvar], "%s %s", epinamelist[ij].name, "in epi");
+		sprintf(Varname[id + 2 * numwcvar], "Varname %s %s", epinamelist[ij].name, "in epi");
 
 		//	if (verbose > 1)
-		//	fprintf(llogfp, "Found %s, %d\n", Varname[id + 2 * numwcvar], id);
+		fprintf(llogfp, "Found %s, %d\n", Varname[id + 2 * numwcvar], id);
 
 		Fluxflag[id + 2 * numwcvar] = epinamelist[ij].Flux;
 		Tolflag[id + 2 * numwcvar] = epinamelist[ij].Tol;
@@ -1363,7 +1363,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 			guild = -1;
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].habitatType == EPIFAUNA){// && FunctGroupArray[sp].speciesParams[flag_id] == TRUE) {
+				if ((FunctGroupArray[sp].habitatType == EPIFAUNA) || (FunctGroupArray[sp].habitatType == LAND_BASED)){// && FunctGroupArray[sp].speciesParams[flag_id] == TRUE) {
 
 					for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
 						if (id == FunctGroupArray[sp].totNTracers[cohort]) {

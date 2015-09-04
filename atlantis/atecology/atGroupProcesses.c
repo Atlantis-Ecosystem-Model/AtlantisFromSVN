@@ -124,7 +124,7 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
             
         /**/
         //if(bm->dayt > bm->checkstart)
-            fprintf(bm->logFile, "WC Time: %e box%d-%d %s wcDLprod: %Lf DLlost: %Lf graze %e prodnDet: %e lysis: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[WC][DLdet_id], boxLayerInfo->DetritusLost[WC][DLdet_id], GRAZEinfo[LabDetIndex][0][WC], FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].lysis[cohort]);
+            //fprintf(bm->logFile, "WC Time: %e box%d-%d %s wcDLprod: %Lf DLlost: %Lf graze %e prodnDet: %e lysis: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[WC][DLdet_id], boxLayerInfo->DetritusLost[WC][DLdet_id], GRAZEinfo[LabDetIndex][0][WC], FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].lysis[cohort]);
         /**/
 
 
@@ -192,8 +192,7 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
             
         /**/
         //if(bm->dayt > bm->checkstart)
-            fprintf(bm->logFile, "SED Time: %e box%d-%d %s sedDLprod: %Lf DLlost: %Lf graze %e prodnDet: %e\n",
-                bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[SED][DLdet_id], boxLayerInfo->DetritusLost[SED][DLdet_id], GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
+            //fprintf(bm->logFile, "SED Time: %e box%d-%d %s sedDLprod: %Lf DLlost: %Lf graze %e prodnDet: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[SED][DLdet_id], boxLayerInfo->DetritusLost[SED][DLdet_id], GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
         /**/
 
 
@@ -303,10 +302,7 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 		}
             
         //if((bm->dayt > bm->checkstart) && (bm->checkbox == bm->current_box))
-            fprintf(bm->logFile, "EPI Time: %e box%d-%d %s epiDLprod: %Lf (%Lf) DLlost: %Lf (%Lf) graze %e (%e) prodnDet: %e\n",
-                bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[WC][DLdet_id], boxLayerInfo->DetritusProd[SED][DLdet_id],
-                boxLayerInfo->DetritusLost[WC][DLdet_id], boxLayerInfo->DetritusLost[SED][DLdet_id],
-                GRAZEinfo[LabDetIndex][0][WC], GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
+            // fprintf(bm->logFile, "EPI Time: %e box%d-%d %s epiDLprod: %Lf (%Lf) DLlost: %Lf (%Lf) graze %e (%e) prodnDet: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[WC][DLdet_id], boxLayerInfo->DetritusProd[SED][DLdet_id], boxLayerInfo->DetritusLost[WC][DLdet_id], boxLayerInfo->DetritusLost[SED][DLdet_id], GRAZEinfo[LabDetIndex][0][WC], GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
 
 
 		/* Update global fluxes */
@@ -332,11 +328,7 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 			}
             
             //if((bm->dayt > bm->checkstart) && (bm->checkbox == bm->current_box))
-                fprintf(bm->logFile, "EPI Time: %e box%d-%d %s epiDLprodGLOBAL: %Lf (%Lf) DLlostGLOBAL: %Lf (%Lf) grazeGLOBAL %e (%e) prodnGLOBAL: %e\n",
-                    bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode,
-                    boxLayerInfo->DetritusProdGlobal[EPIFAUNA][WC][DLdet_id], boxLayerInfo->DetritusProdGlobal[EPIFAUNA][SED][DLdet_id],
-                    boxLayerInfo->DetritusLostGlobal[EPIFAUNA][WC][DLdet_id], boxLayerInfo->DetritusLostGlobal[EPIFAUNA][SED][DLdet_id],
-                    GRAZEinfo[LabDetIndex][0][WC], GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
+               // fprintf(bm->logFile, "EPI Time: %e box%d-%d %s epiDLprodGLOBAL: %Lf (%Lf) DLlostGLOBAL: %Lf (%Lf) grazeGLOBAL %e (%e) prodnGLOBAL: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProdGlobal[EPIFAUNA][WC][DLdet_id], boxLayerInfo->DetritusProdGlobal[EPIFAUNA][SED][DLdet_id], boxLayerInfo->DetritusLostGlobal[EPIFAUNA][WC][DLdet_id], boxLayerInfo->DetritusLostGlobal[EPIFAUNA][SED][DLdet_id], GRAZEinfo[LabDetIndex][0][WC], GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
             
 		}
 
@@ -384,8 +376,7 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
         boxLayerInfo->DetritusProdGlobal[LAND_BASED][SED][DLdet_id] += FunctGroupArray[guild].prodnDL[cohort];
         boxLayerInfo->DetritusProdGlobal[LAND_BASED][SED][DRdet_id] += FunctGroupArray[guild].prodnDR[cohort];
             
-        fprintf(bm->logFile, "LAND Time: %e box%d-%d %s-%d sedDLprod: %Lf DRprod: %Lf prodDL: %e prodDR: %e\n",
-                bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->DetritusProd[SED][DLdet_id], boxLayerInfo->DetritusProd[SED][DRdet_id], FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].prodnDR[cohort]);
+        //fprintf(bm->logFile, "LAND Time: %e box%d-%d %s-%d sedDLprod: %Lf DRprod: %Lf prodDL: %e prodDR: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->DetritusProd[SED][DLdet_id], boxLayerInfo->DetritusProd[SED][DRdet_id], FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].prodnDR[cohort]);
 
             
         if(bm->track_atomic_ratio == TRUE){
@@ -554,6 +545,11 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 			initialSedBiomass = 0.0;
 			initialEpiPhyteBiomass = 0.0;
 		}
+        
+        if(bm->which_check == guild)
+            fprintf(llogfp, "Time: %e box%d-%d %s biom: %e habitatType: %d\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].name, initialBiomass, habitatType);
+        
+        
 		switch (habitatType) {
 		case WC:
 			if (((FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)) && FunctGroupArray[guild].isSiliconDependant)
@@ -1749,7 +1745,7 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 				+ FunctGroupArray[guild].mortality[cohort] * (1.0 - FunctGroupArray[guild].speciesParams[FDMort_id] * FBB_DR
 						- FunctGroupArray[guild].speciesParams[FDMort_id] * FBB_DON * (1.0 - FBB_DR));
         
-        fprintf(llogfp, "Time: %e %s-%d in box %d-%d DRprod: %e uptakeDL: %e E3: %e mort: %e FDMort: %e FBB_DR: %e\n", bm->dayt, FunctGroupArray[guild].name, cohort, bm->current_box, bm->current_layer, FunctGroupArray[guild].prodnDR[cohort], FunctGroupArray[guild].uptakeDL, FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].mortality[cohort], FunctGroupArray[guild].speciesParams[FDMort_id], FBB_DR);
+        //fprintf(llogfp, "Time: %e %s-%d in box %d-%d DRprod: %e uptakeDL: %e E3: %e mort: %e FDMort: %e FBB_DR: %e\n", bm->dayt, FunctGroupArray[guild].name, cohort, bm->current_box, bm->current_layer, FunctGroupArray[guild].prodnDR[cohort], FunctGroupArray[guild].uptakeDL, FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].mortality[cohort], FunctGroupArray[guild].speciesParams[FDMort_id], FBB_DR);
 
         
 		if(bm->track_atomic_ratio == TRUE){
@@ -1845,7 +1841,8 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 		hO_SP = Oxygen(bm->O2case, O2, FunctGroupArray[guild].speciesParams[KO2_id], FunctGroupArray[guild].speciesParams[KO2LIM_id],
 				FunctGroupArray[guild].speciesParams[mD_id]);
 
-		if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+		//if ((bm->debug == debug_prey_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+        if ((guild == bm->which_check) && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 			fprintf(llogfp, "EpibenthicInvert process: %s - hO_SP = %e, Crwd_Effect = %e, low = %e, area_hab = %e, sat = %e, thresh = %e\n",
 					FunctGroupArray[guild].groupCode, hO_SP, Crwd_Effect,
 					FunctGroupArray[guild].speciesParams[low_id], area_hab, FunctGroupArray[guild].speciesParams[sat_id],
@@ -1869,11 +1866,13 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 		realised_mum = FunctGroupArray[guild].scaled_mum[cohort];
 		if(bm->flag_benthos_sediment_link)
 			realised_mum *= area_hab;
-        /*
-        if(guild == bm->which_check)
+
+        /**/
+        if ((guild == bm->which_check) && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
             fprintf(llogfp, "Time: %e box%d-%d %s has realised_mum: %e (%e) area_hab: %e flag_benthos_sediment_link: %d\n",
                 bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, realised_mum, FunctGroupArray[guild].scaled_mum[cohort], area_hab, bm->flag_benthos_sediment_link);
-         */
+        }
+        /**/
 
 		/* All other feeding regimes */
 		Eat(bm, llogfp, predcase_sp, guild, cohort, eatBiomass, FunctGroupArray[guild].scaled_C[cohort] * hO_SP * Crwd_Effect,
@@ -1920,17 +1919,16 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 		 Production of detritus, release of NH3 - Benthic feeders produce both NH3 and
 		 labile detritus. There are different fractions for feeding on labile detritus.
 		 **/
-		Invert_Activities(bm, boxLayerInfo, habitatType, llogfp, guild, cohort, biomass, FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id],
-				FunctGroupArray[guild].speciesParams[E4_id], boxLayerInfo->PB_DL, boxLayerInfo->PB_DR, boxLayerInfo->BB_DL, boxLayerInfo->BB_DR, p_PBben,
-				BB_scale, (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id], FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed
+		Invert_Activities(bm, boxLayerInfo, habitatType, llogfp, guild, cohort, biomass, FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id], boxLayerInfo->PB_DL, boxLayerInfo->PB_DR, boxLayerInfo->BB_DL, boxLayerInfo->BB_DR, p_PBben,BB_scale, (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id], FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed
 						* boxLayerInfo->sDLscale, DRsed, GRAZEinfo);
 
 		/* Update the detritus arrays */
 		Update_Detritus(bm, boxLayerInfo, EPIFAUNA, guild, guild, cohort, llogfp);
 		Update_Debug_Info(bm, boxLayerInfo, EPIFAUNA, guild, cohort, llogfp);
 
-		if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
-			Print_Eat_Diagnostics(bm, logfp, guild, habitatType, 1);
+		//if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+        if ((guild == bm->which_check) && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+			//Print_Eat_Diagnostics(bm, logfp, guild, habitatType, 1);
 			fprintf(llogfp, "Epibenthic_Invert_Process outcome %s DetritusProd[SED][DLdet_id = %.20Le, NutsProd[SED][NH_id] = %.20Le\n",
 					FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[SED][DLdet_id], boxLayerInfo->NutsProd[SED][NH_id]);
 		}
@@ -2030,7 +2028,7 @@ int Marsh_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
     if(verbose)
         fprintf(llogfp,"Doing Marsh_Process\n");
     
-    fprintf(llogfp, "Time: %e %s flag: %e active: %e current_depth: %e, min_depth: %e, max_depth: %e\n", bm->dayt, FunctGroupArray[guild].name, FunctGroupArray[guild].speciesParams[flag_id], FunctGroupArray[guild].speciesParams[active_id], current_depth, FunctGroupArray[guild].speciesParams[mindepth_id], FunctGroupArray[guild].speciesParams[maxdepth_id]);
+    //fprintf(llogfp, "Time: %e %s flag: %e active: %e current_depth: %e, min_depth: %e, max_depth: %e\n", bm->dayt, FunctGroupArray[guild].name, FunctGroupArray[guild].speciesParams[flag_id], FunctGroupArray[guild].speciesParams[active_id], current_depth, FunctGroupArray[guild].speciesParams[mindepth_id], FunctGroupArray[guild].speciesParams[maxdepth_id]);
     
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) && (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) && current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
         

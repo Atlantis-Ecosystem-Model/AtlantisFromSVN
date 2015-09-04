@@ -185,9 +185,9 @@ void readBMEpiInfo(int fid, MSEBoxModel *bm) {
 
 		if (verbose > 1)
 			fprintf(stderr, "readBMEpiInfo: %s info read\n", bm->einfo[i].name);
-		/*	fprintf(stderr,"with units: %s\n",bm->einfo[i].units);
-		 fprintf(stderr,"and long name: %s\n",bm->einfo[i].long_name);
-		 */
+        
+        //printf("readBMEpiInfo: %s info read with units: %s and long name: %s\n", bm->einfo[i].name, bm->einfo[i].units, bm->einfo[i].long_name);
+
 	}
 
 	/* Store number of epis */
@@ -238,9 +238,8 @@ void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype) {
 
 			if (verbose > 1)
 				fprintf(stderr, "writeBMEpiInfo: %s info written\n", bm->einfo[i].name);
-			/*		fprintf(stderr,"with units: %s\n",bm->einfo[i].units);
-			 fprintf(stderr,"and long name: %s\n",bm->einfo[i].long_name);
-			 */
+
+            //printf("writeBMEpiInfo: %s info written with units: %s and long name: %s\n", bm->einfo[i].name, bm->einfo[i].units, bm->einfo[i].long_name);
 
 		}
 	}
@@ -288,7 +287,8 @@ void readBMEpiData(int fid, int dump, MSEBoxModel *bm) {
 		/* Move data to model storage */
 		for (b = 0; b < bm->nbox; b++) {
 			bm->epi[b][i] = (doubleINPUT) val[b];
-			//printf("box: %d id: %d (%s) epi: %e\n", b, i, bm->einfo[i].name, bm->epi[b][i]);
+			
+            //printf("box: %d id: %d (%s) epi: %e\n", b, i, bm->einfo[i].name, bm->epi[b][i]);
 		}
 	}
 	/* Free temporary storage */

@@ -376,6 +376,13 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 					pBox->n, ij);
 		}
 		lighttop = lightbot;
+        
+        if(bm->flagday)
+            Y1[DayLight_i] = Y1[Light_i];  // Store DayLight values
+        
+       // fprintf(bm->logFile, "Box_Light_Process - box: %d, layer: %d light: %e flaglightopt: %d, lighttop: %e, lightbot: %e Kd: %e dz: %e\n",
+       //         pBox->n, ij, Y1[Light_i], bm->flaglightopt, lighttop, lightbot, Kd, dz);
+
 	}
 
 	/* Save light intensity on surface of the first sediment cell. */
