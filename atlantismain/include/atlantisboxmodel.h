@@ -4131,6 +4131,7 @@ typedef struct {
     double rugosity_const;  // Bozec empirical rugosity relationship constant
 
 	/** Evolution related information */
+    int flag_do_var_express; /**< Whether having variable phenotypic expression (1) or not (0) */
 	int flag_do_evolution;  /**< Whether doing full evolution with shifting genotype etc (1) or just allowing for multiple growth morphs (0) */
 	int flag_bound_change;  /**< Whether its the bound that are changing or another feature trait */
     int flag_inheritance;  /**< Flag indicating inheritance model in use */

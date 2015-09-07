@@ -68,6 +68,8 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_c
         tot_abund = 0.0;
         for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
 			base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
+            
+            /* Initialise */
 			DNA[species].num[cohort] = 0.0;  // Need nums per gene_by_cohort_bin for doing the weighted average step1
             DNA[species].sn[cohort] = 0.0;
             DNA[species].rn[cohort] = 0.0;
@@ -142,7 +144,7 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_c
 				DNA[species].trait[ntrait][base_chrt][evol_mean_id] += (DNA[species].num[cohort] * param_value);
 				DNA[species].trait[ntrait][base_chrt][evol_theoretmean_id] += param_value;
                 
-                fprintf(llogfp,"Time: %e %s trait: %d base_chrt: %d cohort: %d evol_mean: %Le num: %e param_value: %Le theoret_mean: %Le\n",
+                fprintf(llogfp,"STATS Time: %e %s trait: %d base_chrt: %d cohort: %d evol_mean: %Le num: %e param_value: %Le theoret_mean: %Le\n",
                         bm->dayt, FunctGroupArray[species].groupCode, ntrait, base_chrt, cohort, DNA[species].trait[ntrait][base_chrt][evol_mean_id],
                         DNA[species].num[cohort], param_value, DNA[species].trait[ntrait][base_chrt][evol_theoretmean_id]);
 
@@ -162,7 +164,7 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_c
 				DNA[species].trait[ntrait][cohort][evol_mean_id] /= DNA[species].tot_num[cohort];
 				DNA[species].trait[ntrait][cohort][evol_theoretmean_id] /= ngene;
                 
-                fprintf(llogfp,"Time: %e %s trait: %d base_chrt: %d cohort: %d evol_mean: %Le tot_num: %e theoret_mean: %Le\n",
+                fprintf(llogfp,"STATS Time: %e %s trait: %d base_chrt: %d cohort: %d evol_mean: %Le tot_num: %e theoret_mean: %Le\n",
                         bm->dayt, FunctGroupArray[species].groupCode, ntrait, base_chrt, cohort, DNA[species].trait[ntrait][base_chrt][evol_mean_id],
                         DNA[species].tot_num[cohort], DNA[species].trait[ntrait][base_chrt][evol_theoretmean_id]);
 
@@ -177,7 +179,7 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_c
 				val_diff *= val_diff;  // squaring it step
 				DNA[species].trait[ntrait][base_chrt][evol_var_id] += (val_diff / (ngene - 1.0));
                 
-                fprintf(llogfp,"Time: %e %s trait: %d base_chrt: %d cohort: %d evol_var: %Le param_value: %Le theoret_mean: %Le val_diff: %Le ngene: %e\n",
+                fprintf(llogfp,"STATS Time: %e %s trait: %d base_chrt: %d cohort: %d evol_var: %Le param_value: %Le theoret_mean: %Le val_diff: %Le ngene: %e\n",
                         bm->dayt, FunctGroupArray[species].groupCode, ntrait, base_chrt, cohort, DNA[species].trait[ntrait][base_chrt][evol_var_id],
                         param_value, DNA[species].trait[ntrait][base_chrt][evol_theoretmean_id], val_diff, ngene);
                 
@@ -255,13 +257,16 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
         
         
         for (ntrait = 0; ntrait < K_num_traits; ntrait++) {
+        /* Initialise */
+            DNA[species].scaled_change[ntrait] = 0.0;
+            
         /* Find relative val_diff in stdev units */
             for (cohort = age_mat; cohort < FunctGroupArray[species].numCohorts; cohort++) {
                 val_diff = (DNA[species].trait[ntrait][cohort][evol_mean_id] - DNA[species].trait[ntrait][cohort][evol_theoretmean_id]);
                 stdev_trait = sqrt(DNA[species].trait[ntrait][cohort][evol_var_id]);
                 DNA[species].trait[ntrait][cohort][evol_relvaldiff_id] = val_diff / (stdev_trait + small_num);
                 
-                fprintf(llogfp,"Time: %e %s trait: %d cohort: %d val_diff: %Le stdev_trait: %Le evol_relvaldiff: %Le\n",
+                fprintf(llogfp,"SHIFT Time: %e %s trait: %d cohort: %d val_diff: %Le stdev_trait: %Le evol_relvaldiff: %Le\n",
                         bm->dayt, FunctGroupArray[species].groupCode, ntrait, cohort, val_diff, stdev_trait, DNA[species].trait[ntrait][cohort][evol_relvaldiff_id]);
                 
             }
@@ -287,13 +292,13 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
                 spawn_abund += step2;  // Use this if basing weighting on total spawn contributed
 				DNA[species].scaled_change[ntrait] += DNA[species].trait[ntrait][base_chrt][evol_relvaldiff_id] * step2;
                 
-                fprintf(llogfp,"Time: %e %s trait: %d cohort: %d step1: %Le step2: %Le step3: %Le num: %e scaled_FSPB: %e MIGden: %e spawn_abund: %Le evol_relvaldiff: %Le scaled_change: %Le\n",
+                fprintf(llogfp,"SHIFT Time: %e %s trait: %d cohort: %d step1: %Le step2: %Le step3: %Le num: %e scaled_FSPB: %e MIGden: %e spawn_abund: %Le evol_relvaldiff: %Le scaled_change: %Le\n",
                         bm->dayt, FunctGroupArray[species].groupCode, ntrait, cohort, step1, step2, step3, DNA[species].num[cohort], FunctGroupArray[species].scaled_FSPB[cohort], MIGRATION[species].DEN[cohort][expect_id], spawn_abund, DNA[species].trait[ntrait][base_chrt][evol_relvaldiff_id], DNA[species].scaled_change[ntrait]);
                 
             }
             DNA[species].scaled_change[ntrait] /= (spawn_abund + small_num);
 
-            fprintf(llogfp,"Time: %e %s trait: %d scaled_change: %Le spawn_abund: %Le\n",
+            fprintf(llogfp,"SHIFT Time: %e %s trait: %d scaled_change: %Le spawn_abund: %Le\n",
                     bm->dayt, FunctGroupArray[species].groupCode, ntrait, DNA[species].scaled_change[ntrait], spawn_abund);
             
             if(bm->flag_inheritance) { // Using Asta method
@@ -305,7 +310,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
                     val_diff = (orig_value - old_value) * (orig_value - old_value);
                     step1 += (val_diff / (ngene - 1.0));
                     
-                    fprintf(llogfp,"Time: %e %s trait: %d cohort: %d step1: %Le val_diff: %Le old_value: %Le orig_value: %Le ngene: %e\n",
+                    fprintf(llogfp,"SHIFT Time: %e %s trait: %d cohort: %d step1: %Le val_diff: %Le old_value: %Le orig_value: %Le ngene: %e\n",
                             bm->dayt, FunctGroupArray[species].groupCode, ntrait, cohort, step1, val_diff, old_value, orig_value, ngene);
                     
                 }
@@ -316,10 +321,10 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
                 step2 = heritability * DNA[species].scaled_change[ntrait];
                 
                 larval_mean = orig_value + step2 * stdev;
-                DNA[species].trait_shift[ntrait][0][0][evol_birth_shift_id] = larval_mean;
+                DNA[species].trait_shift[ntrait][0][0][evol_birth_shift_id] = larval_mean / (DNA[species].trait[ntrait][0][evol_theoretmean_id] + small_num); // Make this a scalar as have to scale trait parameters when do aging
                 DNA[species].trait[ntrait][0][evol_mean_id] = larval_mean;
                 
-                fprintf(llogfp,"Time: %e %s trait: %d evol_birth_shift: %Le larval_mean: %Le stdev: %Le step1: %Le step2: %Le orig_value: %Le heritability: %Le scaled_change: %Le\n",
+                fprintf(llogfp,"SHIFT Time: %e %s trait: %d evol_birth_shift: %Le larval_mean: %Le stdev: %Le step1: %Le step2: %Le orig_value: %Le heritability: %Le scaled_change: %Le\n",
                         bm->dayt, FunctGroupArray[species].groupCode, ntrait, DNA[species].trait_shift[ntrait][0][0][evol_birth_shift_id], larval_mean, stdev, step1, step2, orig_value, heritability, DNA[species].scaled_change[ntrait]);
 
             } else {
@@ -447,7 +452,7 @@ void Evolution_Curve(MSEBoxModel *bm, int species, int stock_id, int do_debug, F
     for(ng=0; ng < FunctGroupArray[species].numGeneTypes; ng++){
         TotEmbryoes += EMBRYO[species].TotSpawn[ng];
 
-        fprintf(llogfp,"Time: %e %s ng: %d TotEmbryoes: %e TotSpawn: %e\n",
+        fprintf(llogfp,"CURVE Time: %e %s ng: %d TotEmbryoes: %e TotSpawn: %e\n",
                 bm->dayt, FunctGroupArray[species].groupCode, ng, TotEmbryoes, EMBRYO[species].TotSpawn[ng]);
         
     }
@@ -547,7 +552,7 @@ void Evolution_Curve(MSEBoxModel *bm, int species, int stock_id, int do_debug, F
     }
     
     for(ng=0; ng < FunctGroupArray[species].numGeneTypes; ng++){
-        fprintf(llogfp,"Time: %e %s ng: %d updated TotSpawn: %e\n",
+        fprintf(llogfp,"CURVE Time: %e %s ng: %d updated TotSpawn: %e\n",
                 bm->dayt, FunctGroupArray[species].groupCode, ng, EMBRYO[species].TotSpawn[ng]);
         
     }
@@ -571,7 +576,7 @@ void Do_Phenotyic_Expression(MSEBoxModel *bm, int species, FILE *llogfp) {
 	int i = FunctGroupArray[species].ageClassSize - 1;
 	if (i < 0)
 		i = 0;
-
+    
 	if (bm->flag_do_evolution) {  // So want full evolutionary change and phenotype expression variance
 		if (!bm->flagagestruct) {
 			// There should be a warning that this is a potentially non-sensical combination during start-up
@@ -593,21 +598,27 @@ void Do_Phenotyic_Expression(MSEBoxModel *bm, int species, FILE *llogfp) {
 				p_ageup = FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i];
 				dennow = VERTinfo[species][cohort][DEN_id] * p_ageup;
 				DNA[species].phenotype_aging_up[cohort] = dennow;  // Store numbers aging out of this age-gene combo
-				// Now find the gene-age combos they will go to (don't put straight to age+1 as that will happen in Update_Aging_Numbers()
-				for (ngene = 0; ngene < FunctGroupArray[species].numGeneTypes; ngene++){
-					if (ngene != ng) { // work out who wanders away first
-						if (ngene < (FunctGroupArray[species].numGeneTypes - 1))
-							scalar = drandom(0.0, max_prop_shift);  // So get random re-assortment between phenotypes (from each gene type)
-						else
-							scalar = 1.0;
-						num_here = scalar * dennow;
-						DNA[species].phenotype_transition[cohort][ngene] += num_here;
-						dennow -= num_here;
-						if (dennow < 0.0) dennow = 0.0;  // All already allocated to a gene type so no more to sort
-					}
-				}
-				// Those who don't vary from genetic determinism now get passed on
-				DNA[species].phenotype_transition[cohort][ng] += dennow;
+                
+                if (!bm->flag_do_var_express) {
+                    // All just make a straight aging transition as no variation in phenotypic expression
+                    DNA[species].phenotype_transition[cohort][ng] += dennow;
+                } else {
+                    // Allowing for variable expression - find the gene-age combos they will go to (don't put straight to age+1 as that will happen in Update_Aging_Numbers()
+                    for (ngene = 0; ngene < FunctGroupArray[species].numGeneTypes; ngene++){
+                        if (ngene != ng) { // work out who wanders away first
+                            if (ngene < (FunctGroupArray[species].numGeneTypes - 1))
+                                scalar = drandom(0.0, max_prop_shift);  // So get random re-assortment between phenotypes (from each gene type)
+                            else
+                                scalar = 1.0;
+                            num_here = scalar * dennow;
+                            DNA[species].phenotype_transition[cohort][ngene] += num_here;
+                            dennow -= num_here;
+                            if (dennow < 0.0) dennow = 0.0;  // All already allocated to a gene type so no more to sort
+                        }
+                    }
+                    // Those who don't vary from genetic determinism now get passed on
+                    DNA[species].phenotype_transition[cohort][ng] += dennow;
+                }
 			}
 		}
 	}
@@ -651,7 +662,7 @@ void Do_Evolution(MSEBoxModel *bm, int species, FILE *llogfp) {
                     Apply_Evol_Scalar(bm, species, cohort, ntrait, evol_scalar, llogfp);
                 }
                 
-                fprintf(llogfp,"Time: %e %s trait: %d orig_value: %Le evol_scalar: %Le\n",
+                fprintf(llogfp,"DOEVOL Time: %e %s trait: %d orig_value: %Le evol_scalar: %Le\n",
                         bm->dayt, FunctGroupArray[species].groupCode, ntrait, orig_value, evol_scalar);
                 
 
@@ -663,7 +674,7 @@ void Do_Evolution(MSEBoxModel *bm, int species, FILE *llogfp) {
                     val_diff = (orig_value - old_value) * (orig_value - old_value);
                     step1 += (val_diff / (ngene - 1.0));
                     
-                    fprintf(llogfp,"Time: %e %s trait: %d cohort %d orig_value: %Le old_value: %Le val_diff: %Le step1: %Le evol_mean: %Le ngene: %e\n",
+                    fprintf(llogfp,"DOEVOL Time: %e %s trait: %d cohort %d orig_value: %Le old_value: %Le val_diff: %Le step1: %Le evol_mean: %Le ngene: %e\n",
                             bm->dayt, FunctGroupArray[species].groupCode, ntrait, cohort, orig_value, old_value, val_diff, step1, DNA[species].trait[ntrait][0][evol_mean_id], ngene);
 
                 }
@@ -672,7 +683,7 @@ void Do_Evolution(MSEBoxModel *bm, int species, FILE *llogfp) {
                 DNA[species].trait_shift[ntrait][0][0][evol_birth_var_id] = stdev;  // not sqrt() as stdev assumed to be stored
 
                 
-                fprintf(llogfp,"Time: %e %s trait: %d evol_birth_shift: %Le stdev: %Le step1: %Le\n",
+                fprintf(llogfp,"DOEVOL Time: %e %s trait: %d evol_birth_shift: %Le stdev: %Le step1: %Le\n",
                         bm->dayt, FunctGroupArray[species].groupCode, ntrait, DNA[species].trait_shift[ntrait][0][0][evol_birth_var_id], stdev, step1);
                 
             } else {
@@ -734,9 +745,8 @@ void Do_Evolution(MSEBoxModel *bm, int species, FILE *llogfp) {
  *  Apply the shift to get the value to apply in the calculations
  */
 void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp) {
-	int cohort, basecohort, ng, ntrait, b, k, last_cohort, den, last_den;
-	long double evol_scalar, mean_param_val, std_dev_param, p_ageup, current_val, val_shift, new_val;
-    double stdev_map;
+	int cohort, basecohort, ntrait, b, k, last_cohort, den, last_den;
+	long double evol_scalar, p_ageup, current_val, val_shift, new_val;
 	double *numbers_entering;
 	double *numbers_already_present;
 
@@ -776,8 +786,6 @@ void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp) {
 
 		for (cohort = ((FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes) - 1); cohort >= 0; cohort--){
 			basecohort = (int)floor (cohort / sp_numGeneTypes);
-			ng = cohort - (basecohort * sp_numGeneTypes);
-			stdev_map = DNA[species].stdev_gene_map[ng];
 			if (basecohort < 1)
 				continue;  // As no need to update the youngest age classes
 
@@ -791,11 +799,8 @@ void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp) {
 				DNA[species].trait_shift[ntrait][basecohort][0][evol_birth_shift_id] = DNA[species].trait_shift[ntrait][basecohort-1][i][evol_birth_shift_id];
 				DNA[species].trait_shift[ntrait][basecohort][0][evol_birth_var_id] = DNA[species].trait_shift[ntrait][basecohort-1][i][evol_birth_var_id];
 
-				mean_param_val = DNA[species].trait_shift[ntrait][basecohort][0][evol_birth_shift_id];
-				std_dev_param = DNA[species].trait_shift[ntrait][basecohort][0][evol_birth_var_id];
-
 				// Find final scalar for this genotype
-				val_shift = mean_param_val + std_dev_param * stdev_map;
+				val_shift = DNA[species].trait_shift[ntrait][basecohort][0][evol_birth_shift_id];
 				current_val = Get_Trait_value(bm, species, cohort, ntrait, llogfp);
 				new_val = current_val * val_shift * numbers_entering[cohort] + current_val * numbers_already_present[cohort];
 				new_val /= (numbers_entering[cohort] + numbers_already_present[cohort] + small_num);
@@ -810,8 +815,7 @@ void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp) {
 
                 */
                 
-                fprintf(llogfp,"Time: %e %s trait: %d cohort %d new_evol_shift: %Le new_evol_var: %Le mean_param_val: %Le std_dev_param: %Le stdev_map: %e numbers_entering: %e numbers_already_present: %e val_shift: %Le current_val: %Le new_val: %Le (before normalise: %Le) denom: %e evol_scalar: %Le\n",
-                        bm->dayt, FunctGroupArray[species].groupCode, ntrait, cohort, DNA[species].trait_shift[ntrait][basecohort][0][evol_birth_shift_id], DNA[species].trait_shift[ntrait][basecohort][0][evol_birth_var_id], mean_param_val, std_dev_param, stdev_map, numbers_entering[cohort], numbers_already_present[cohort], val_shift, current_val, new_val, (current_val * val_shift * numbers_entering[cohort] + current_val * numbers_already_present[cohort]), (numbers_entering[cohort] + numbers_already_present[cohort] + small_num), evol_scalar);
+                fprintf(llogfp,"AGING Time: %e %s trait: %d cohort %d new_evol_shift: %Le numbers_entering: %e numbers_already_present: %e val_shift: %Le current_val: %Le new_val: %Le (before normalise: %Le) denom: %e evol_scalar: %Le\n", bm->dayt, FunctGroupArray[species].groupCode, ntrait, cohort, DNA[species].trait_shift[ntrait][basecohort][0][evol_birth_shift_id], numbers_entering[cohort], numbers_already_present[cohort], val_shift, current_val, new_val, (current_val * val_shift * numbers_entering[cohort] + current_val * numbers_already_present[cohort]), (numbers_entering[cohort] + numbers_already_present[cohort] + small_num), evol_scalar);
                 
                  
 				Apply_Evol_Scalar(bm, species, cohort, ntrait, evol_scalar, llogfp);
@@ -1104,11 +1108,14 @@ FILE * Init_Evol_File(MSEBoxModel *bm)
  *   tracked mortality file
  *
  */
-void Write_Evolution(FILE *fid, MSEBoxModel *bm) {
+void Write_Evolution(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 	int sp, cohort, ntrait;
-
+    
 	/* Write absolute values */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        // Update stats just in case
+        Find_Evolution_Stats(bm, sp, llogfp, 0);
+
 		for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 			for (ntrait = 0; ntrait < K_num_traits; ntrait++) {
 				if(DNA[sp].trait_active[ntrait] < 1)  // Don't report if not active
