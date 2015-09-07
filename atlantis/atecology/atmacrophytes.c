@@ -82,7 +82,12 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		ratio = sp_biom_sed / (sp_biom + small_num);
 		hSPACE_sp = (1.0 - exp(-FunctGroupArray[sp_id].speciesParams[Ksub_id]  * ratio)); //changed (1.0-trans) deleted
 
-		// Growth
+        // If allow for extra space limitation not just due to roots vs leaves
+        if (FunctGroupArray[sp_id].speciesParams[flag_lim_id]) {
+            hSPACE_sp *= min(1.0, max(0.0, (1.0 - sp_biom / (SPmax * area_hab + small_num))));
+        }
+            
+        // Growth
 		FunctGroupArray[sp_id].growth[cohort] = (this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp*(1.0-trans)); // changed (1-trans) added
 
 		if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {

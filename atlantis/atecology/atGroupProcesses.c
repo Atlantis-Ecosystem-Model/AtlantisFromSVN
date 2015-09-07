@@ -729,18 +729,18 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 							&uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
 				}
 
-	//				if (bm->flag_macro_model && (cohort == epiphyte_biomass_id))  {
-	//					boxLayerInfo->NutsLost[WC][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / wcLayerThick;
-	//					boxLayerInfo->NutsLost[WC][NO_id] += uptakeNO / wcLayerThick;
-	//					boxLayerInfo->NutsLost[WC][P_id] += uptakeP / wcLayerThick;
-	//					boxLayerInfo->NutsLost[WC][C_id] += uptakeC / wcLayerThick;
-	//				} else {
+				if (bm->flag_macro_model && (cohort == epiphyte_biomass_id))  {
+					boxLayerInfo->NutsLost[WC][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / wcLayerThick;
+					boxLayerInfo->NutsLost[WC][NO_id] += uptakeNO / wcLayerThick;
+					boxLayerInfo->NutsLost[WC][P_id] += uptakeP / wcLayerThick;
+					boxLayerInfo->NutsLost[WC][C_id] += uptakeC / wcLayerThick;
+				} else {
 
 					boxLayerInfo->NutsLost[SED][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / (smLayerThick * sporosity);
 					boxLayerInfo->NutsLost[SED][NO_id] += uptakeNO / (smLayerThick * sporosity);
 					boxLayerInfo->NutsLost[SED][P_id] += uptakeP / (smLayerThick * sporosity);
 					boxLayerInfo->NutsLost[SED][C_id] += uptakeC / (smLayerThick * sporosity);
-				//}
+				}
 
 				boxLayerInfo->DetritusProd[SED][DLdet_id] += (FDL * FunctGroupArray[guild].mortality[cohort] / smLayerThick);
 				boxLayerInfo->DetritusProd[SED][DRdet_id] += ((1 - FDL) * FunctGroupArray[guild].mortality[cohort] / smLayerThick);
