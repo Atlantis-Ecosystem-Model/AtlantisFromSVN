@@ -472,8 +472,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					}
 
 					Update_Age_Distrib(bm, species, stock_id, sp_ddepend_move, 1, llogfp);  // 1 flag to indicate recreuitment related
-				}
-
+				}                
 			}
 		}
 	}
@@ -1384,8 +1383,8 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 		}
 		else if (H2Otemp > max_spawntemp_sp){
 			enviro_scalar *= 0.0;
-			fprintf(llogfp,"Time: %e, box%d-%d, species %s, temprec set to 0.0 H2Otemp = %e, min_spawntemp_sp = %e\n",
-						bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, H2Otemp, min_spawntemp_sp);
+			fprintf(llogfp,"Time: %e, box%d-%d, species %s, temprec set to 0.0 H2Otemp = %e, max_spawntemp_sp = %e\n",
+						bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, H2Otemp, max_spawntemp_sp);
 		}
 	}
 

@@ -2201,7 +2201,8 @@ void createEvolutionXML (MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	xmlNodePtr groupingNode;
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Evolution", "Evolution", "", "");
-
+    
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_do_var_express", "Whether do variable phenotypic expression (1) or not (0)", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_do_evolution", "Whether do evolution (1) or not (0)", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_do_evolution", &bm->flag_do_evolution);
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_bound_change", "Whether evolution is effecting bound (1) or impact (0)", "", XML_TYPE_FLOAT, "0");

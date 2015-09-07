@@ -1085,6 +1085,7 @@ static void Read_Evolution_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	if (attributeGroupNode == NULL)
 		quit("Evolution attribute group not found in input file %s.\n", fileName);
 
+    bm->flag_do_var_express = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_do_var_express");
 	bm->flag_do_evolution = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_do_evolution");
 	bm->flag_bound_change = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_bound_change");
 	bm->flag_inheritance = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_inheritance");

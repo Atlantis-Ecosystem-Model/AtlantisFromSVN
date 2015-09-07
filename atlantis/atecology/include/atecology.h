@@ -414,7 +414,7 @@ void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int stageIndex);
 
 /* Evolution reporting functions */
 FILE * Init_Evol_File(MSEBoxModel *bm);
-void Write_Evolution(FILE *fid, MSEBoxModel *bm);
+void Write_Evolution(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 
 /* Coral related routines */
 void Box_Rugosity(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
