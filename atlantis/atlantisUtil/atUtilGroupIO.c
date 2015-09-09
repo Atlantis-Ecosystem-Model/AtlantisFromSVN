@@ -492,73 +492,142 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		FunctGroupArray[guild].isPrimaryProducer = FALSE;
 		FunctGroupArray[guild].isBacteria = FALSE;
 		FunctGroupArray[guild].isMicroFauna = FALSE;
+        FunctGroupArray[guild].isMacroFauna = FALSE;
 		FunctGroupArray[guild].isZooPlankton = FALSE;
+        FunctGroupArray[guild].isDetritus = FALSE;
 
-		if (FunctGroupArray[guild].isVertebrate == FALSE) {
-
+        if(FunctGroupArray[guild].isVertebrate == TRUE) {
+            FunctGroupArray[guild].isMacroFauna = TRUE;
+            FunctGroupArray[guild].diagTol = 2;
+        }
+        
+        if (FunctGroupArray[guild].isVertebrate == FALSE) {
+            
 			/* Cover groups must be in the epibethic layer */
 			if(FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] == FALSE && FunctGroupArray[guild].isCover == TRUE){
 				quit("ERROR: Cover groups must be active in the epibenthic layer. You have specified %s as a Cover group (isCover) but its not found in the epibenthic layer", FunctGroupArray[guild].groupCode);
 			}
+            
+            switch (FunctGroupArray[guild].groupType) {
+                    /** Vertebrates **/
+                case BIRD:
+                case MAMMAL:
+                case SHARK:
+                case FISH:
+                case REPTILE:
+                    /* Nothing to do as vertebrates */
+                    break;
+                    
+                    /** Planktonic primary producers **/
+                case LG_PHY:
+                case SM_PHY:
+                case DINOFLAG:
+                case TRICHO:
+                case ICE_DIATOMS:
+                case ICE_MIXOTROPHS:
+                    FunctGroupArray[guild].isPrimaryProducer = TRUE;
+                    FunctGroupArray[guild].isMicroFauna = TRUE;
+                    FunctGroupArray[guild].diagTol = 1;
+                    break;
+                    
+                    /** Zooplankton **/
+                case SM_ZOO:
+                case MED_ZOO:
+                    FunctGroupArray[guild].isMicroFauna = TRUE;
+                    FunctGroupArray[guild].isZooPlankton = TRUE;
+                    FunctGroupArray[guild].diagTol = 1;
+                    break;
+                case LG_ZOO:
+                case ICE_ZOOBIOTA:
+                    FunctGroupArray[guild].isMicroFauna = TRUE;
+                    FunctGroupArray[guild].isZooPlankton = TRUE;
+                    FunctGroupArray[guild].diagTol = 2;
+                    break;
+                    
+                    /** Other pelagic invertebrates **/
+                //case JELLY:
+                case CEP:
+                case PWN:
+                    FunctGroupArray[guild].isMacroFauna = TRUE;
+                    FunctGroupArray[guild].diagTol = 2;
+                    break;
+                    
+                    /** Bacteria **/
+                case PL_BACT:
+                case SED_BACT:
+                case ICE_BACT:
+                    FunctGroupArray[guild].isBacteria = TRUE;
+                    FunctGroupArray[guild].diagTol = 1;
+                    break;
+                    
+                    /** Infauna **/
+                case SM_INF:
+                    FunctGroupArray[guild].isInfauna = TRUE;
+                    FunctGroupArray[guild].isMicroFauna = TRUE;
+                    FunctGroupArray[guild].diagTol = 1;
+                    break;
+                case LG_INF:
+                    FunctGroupArray[guild].isInfauna = TRUE;
+                    FunctGroupArray[guild].isMacroFauna = TRUE;
+                    FunctGroupArray[guild].diagTol = 2;
+                    break;
+                    
+                    /** Consumer epifauna **/
+                case SED_EP_FF:
+                    FunctGroupArray[guild].isEpiFauna = TRUE;
+                    FunctGroupArray[guild].isMacroFauna = TRUE;
+                    FunctGroupArray[guild].diagTol = 1;
+                    break;
+                case SED_EP_OTHER:
+                case MOB_EP_OTHER:
+                case BENTHOS:
+                    FunctGroupArray[guild].isEpiFauna = TRUE;
+                    FunctGroupArray[guild].isMacroFauna = TRUE;
+                    FunctGroupArray[guild].diagTol = 2;
+                    break;
 
-			if (FunctGroupArray[guild].groupType == SM_INF || FunctGroupArray[guild].groupType == LG_INF) {
-				FunctGroupArray[guild].isInfauna = TRUE;
-			}
+                    /** Coral **/
+                case CORAL:
+                    FunctGroupArray[guild].isEpiFauna = TRUE;
+                    FunctGroupArray[guild].isPrimaryProducer = TRUE;
+                    FunctGroupArray[guild].diagTol = 1;
+                    break;
 
-			if (FunctGroupArray[guild].groupType == SED_EP_FF ||
-					FunctGroupArray[guild].groupType == SED_EP_OTHER ||
-					FunctGroupArray[guild].groupType == MOB_EP_OTHER ||
-					FunctGroupArray[guild].groupType == PHYTOBEN ||
-					FunctGroupArray[guild].groupType == MICROPHTYBENTHOS ||
-					FunctGroupArray[guild].groupType == SEAGRASS ||
-					FunctGroupArray[guild].groupType == TURF ||
-                    FunctGroupArray[guild].groupType == CORAL ||
-                    FunctGroupArray[guild].groupType == MARSHES ||
-                    FunctGroupArray[guild].groupType == MANGROVES) {
-				FunctGroupArray[guild].isEpiFauna = TRUE;
-			}
+                    /** Primary producer epifauna **/
+                case PHYTOBEN:
+                case MICROPHTYBENTHOS:
+                case SEAGRASS:
+                case TURF:
+                    FunctGroupArray[guild].isEpiFauna = TRUE;
+                    FunctGroupArray[guild].isPrimaryProducer = TRUE;
+                    FunctGroupArray[guild].diagTol = 1;
+                    break;
+                case MANGROVES:
+                case MARSHES:
+                    FunctGroupArray[guild].isEpiFauna = TRUE;
+                    FunctGroupArray[guild].isPrimaryProducer = TRUE;
+                    FunctGroupArray[guild].diagTol = 2;
+                    break;
+                    
+                    /** Detritus **/
+                case LAB_DET:
+                case REF_DET:
+                    FunctGroupArray[guild].isDetritus = TRUE;
+                    FunctGroupArray[guild].diagTol = 1;
+                    break;
+                case CARRION:
+                    FunctGroupArray[guild].isDetritus = TRUE;
+                    FunctGroupArray[guild].diagTol = 3;
+                    break;
+                default:
+                    quit("No such group type\n");
+                    
+            }
+            
+            /* So all phytoplankton, small zooplankton and filter feeders set the adaptive time step - diagTol = 1 */
+            if(FunctGroupArray[guild].isCultured) // Except if an aquaculture species then just have it inflicted upon them
+                FunctGroupArray[guild].diagTol = 0;
 
-			/* Set the primary producer flag */
-			if (FunctGroupArray[guild].groupType == SM_PHY ||
-					FunctGroupArray[guild].groupType == LG_PHY ||
-					FunctGroupArray[guild].groupType == PHYTOBEN ||
-					FunctGroupArray[guild].groupType == MICROPHTYBENTHOS ||
-					FunctGroupArray[guild].groupType == DINOFLAG ||
-					FunctGroupArray[guild].groupType == SEAGRASS ||
-					FunctGroupArray[guild].groupType == TURF ||
-					FunctGroupArray[guild].groupType == CORAL ||
-					FunctGroupArray[guild].groupType == ICE_DIATOMS ||
-                    FunctGroupArray[guild].groupType == ICE_MIXOTROPHS ||
-                    FunctGroupArray[guild].groupType == MARSHES ||
-                    FunctGroupArray[guild].groupType == MANGROVES ||
-                    FunctGroupArray[guild].groupType == TRICHO ) {
-				FunctGroupArray[guild].isPrimaryProducer = TRUE;
-			}
-
-			if (FunctGroupArray[guild].groupType == PL_BACT || FunctGroupArray[guild].groupType == SED_BACT
-					|| FunctGroupArray[guild].groupType == ICE_BACT) {
-				FunctGroupArray[guild].isBacteria = TRUE;
-			}
-			/* Set up the microfauna flags */
-			if (FunctGroupArray[guild].groupType == SM_PHY ||
-					FunctGroupArray[guild].groupType == LG_PHY ||
-					FunctGroupArray[guild].groupType == DINOFLAG ||
-					FunctGroupArray[guild].groupType == LG_ZOO ||
-					FunctGroupArray[guild].groupType == MED_ZOO ||
-					FunctGroupArray[guild].groupType == SM_ZOO ||
-					FunctGroupArray[guild].groupType == SM_INF ||
-					FunctGroupArray[guild].groupType == ICE_DIATOMS ||
-                    FunctGroupArray[guild].groupType == ICE_MIXOTROPHS ||
-                    FunctGroupArray[guild].groupType == TRICHO
-            ) {
-				FunctGroupArray[guild].isMicroFauna = TRUE;
-			}
-			/* Set up the zooplankton flag */
-			if (FunctGroupArray[guild].groupType == LG_ZOO ||
-					FunctGroupArray[guild].groupType == MED_ZOO ||
-					FunctGroupArray[guild].groupType == SM_ZOO) {
-				FunctGroupArray[guild].isZooPlankton = TRUE;
-			}
 			/* Add in a check to make sure that Dinaflag groups are also predators. Otherwise spit a warning */
 			if(FunctGroupArray[guild].groupType == DINOFLAG && FunctGroupArray[guild].isPredator == FALSE){
 				warn("You have created a DINOFLAG group %s that isn't a predator. The Assimilation efficiency for this group will not be read in\n", FunctGroupArray[guild].groupCode);
@@ -569,49 +638,11 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[guild].isGrazer = TRUE;
 		else
 			FunctGroupArray[guild].isGrazer = FALSE;
-
-
-
-		if(FunctGroupArray[guild].isVertebrate == TRUE){
-			FunctGroupArray[guild].diagTol = 2;
-		} else {
-			if (FunctGroupArray[guild].groupType == CARRION)
-				FunctGroupArray[guild].diagTol = 3;
-			else if (FunctGroupArray[guild].groupType == SED_EP_OTHER ||
-					FunctGroupArray[guild].groupType == MOB_EP_OTHER	||
-					FunctGroupArray[guild].groupType == PWN ||
-					FunctGroupArray[guild].groupType == CEP ||
-					FunctGroupArray[guild].groupType == LG_ZOO ||
-					FunctGroupArray[guild].groupType == LG_INF)
-				FunctGroupArray[guild].diagTol = 2;
-			else {
-				FunctGroupArray[guild].diagTol = 1;  // So all phytoplankton, small zooplankton and filter feeders set the adaptive time step
-				if(FunctGroupArray[guild].isCultured) // Except if an aquaculture species then just have it inflicted upon them
-					FunctGroupArray[guild].diagTol = 0;
-			}
-		}
-
+        
 		FunctGroupArray[guild].isOncePerDt = TRUE;
 		if (FunctGroupArray[guild].diagTol < 2)
 			FunctGroupArray[guild].isOncePerDt = FALSE;
 
-	}
-
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		FunctGroupArray[guild].isMacroFauna = FALSE;
-		if (FunctGroupArray[guild].isVertebrate == TRUE || FunctGroupArray[guild].groupType == LG_INF || FunctGroupArray[guild].groupType == CEP
-				|| FunctGroupArray[guild].groupType == PWN || FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType
-				== SED_EP_OTHER || FunctGroupArray[guild].groupType == MOB_EP_OTHER) {
-			FunctGroupArray[guild].isMacroFauna = TRUE;
-		}
-	}
-
-	/* Set the isDetritus flag */
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		FunctGroupArray[guild].isDetritus = FALSE;
-		if (FunctGroupArray[guild].groupType == LAB_DET || FunctGroupArray[guild].groupType == REF_DET || FunctGroupArray[guild].groupType == CARRION) {
-			FunctGroupArray[guild].isDetritus = TRUE;
-		}
 	}
 
 	/* Check all the counts in the paramIO file are correct */
@@ -621,9 +652,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			count++;
 	}
 	if(count != bm->K_num_detritus){
-		quit(
-				"Util_Read_Functional_Group_XML: Number of detritus groups specified (%d) in your group definition file %s does not match the K_num_detritus value (%d) in your run file\n",
-				count, fileName, bm->K_num_detritus);
+		quit("Util_Read_Functional_Group_XML: Number of detritus groups specified (%d) in your group definition file %s does not match the K_num_detritus value (%d) in your run file\n", count, fileName, bm->K_num_detritus);
 	}
 
 	detIndex = 0;

@@ -136,12 +136,15 @@ void Grow_Complex_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE 
     }
     
     // Get light limitation
+    floor_light = MangrovePrm[sp_id].FloorLight[bm->current_box];
     light_pen_new = light_level * exp(-1.0 * FunctGroupArray[guild].speciesParams[k_attenuation_canopy_id] * cum_leaf_area );
     if (light_pen_new < FunctGroupArray[guild].speciesParams[min_light_id]) {
         light_pen_new = FunctGroupArray[guild].speciesParams[min_light_id];
     }
-    if (!cohort)
+    if (!cohort) {
+        MangrovePrm[sp_id].FloorLight[bm->current_box] = light_pen_new;
         floor_light = light_pen_new;
+    }
     light_new = light_pen_new / light_level;
     light_lim_new = FunctGroupArray[guild].speciesParams[shade_tol_id] * ( 1.0 - exp(-1.0 * FunctGroupArray[guild].speciesParams[k_lightA_id] * (light_new - FunctGroupArray[guild].speciesParams[k_lightB_id])));
     if (light_lim_new < 0.0)
@@ -150,6 +153,7 @@ void Grow_Complex_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE 
     MangrovePrm[sp_id].Mangrove_Recruitment[bm->current_box] += (seeds * floor_light * floor_light * ( 1.0 - MangrovePrm[sp_id].flood_effect[bm->current_box]) * ( 1.0 - seed_pred_effect ) + FunctGroupArray[guild].speciesParams[seed_spread_id] + MangrovePrm[sp_id].restore_num[bm->current_box]);
     
     // Deal with mangrove growth
+    rec = 0.0;
     if (!cohort) {
         rec = MangrovePrm[sp_id].Mangrove_Recruitment[bm->current_box];
         MangrovePrm[sp_id].Mangrove_Recruitment[bm->current_box] = 0.0; // Reset for next time
@@ -384,7 +388,7 @@ void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, i
     trapping_flux = (1.0 / bm->sed_density) * sed_conc * FunctGroupArray[guild].speciesParams[flux_alpha_id] * pow(sp_biom, FunctGroupArray[guild].speciesParams[flux_beta_id]);
     erosion_flux = (FunctGroupArray[guild].speciesParams[erosion_rate_base_id] / bm->sed_density) * (1.0 - vege_buffer) * ((bm->boxes[bm->current_box].stress - erosion_theshold) / erosion_theshold);
 
-    fprintf(llogfp,"Time %e box %d trapping_flux: %e 1/sed_dens: %e sed_conc: %e alpha: %e pow: %e\n", bm->dayt, bm->current_box, trapping_flux, (1.0 / bm->sed_density), sed_conc, FunctGroupArray[guild].speciesParams[flux_alpha_id], pow(sp_biom, FunctGroupArray[guild].speciesParams[flux_beta_id]));
+    //fprintf(llogfp,"Time %e box %d trapping_flux: %e 1/sed_dens: %e sed_conc: %e alpha: %e pow: %e\n", bm->dayt, bm->current_box, trapping_flux, (1.0 / bm->sed_density), sed_conc, FunctGroupArray[guild].speciesParams[flux_alpha_id], pow(sp_biom, FunctGroupArray[guild].speciesParams[flux_beta_id]));
     
     // TODO: Use change_in_depth somehow
     //change_in_depth = (settling_flux / (1.0 - sed_por)) + (trapping_flux / (1.0 - sed_por)) + FunctGroupArray[guild].speciesParams[litter_prod_coefft_id] * sp_biom - (erosion_flux / (1.0 - sed_por)) - (bm->rate_sealevel_rise * bm->dt);
@@ -430,7 +434,7 @@ void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, i
 	bm->calcTrackedMort[guild][0][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[0] * FunctGroupArray[guild].speciesParams[Mdt_id]);
     
     // Sediments assumed to happen once per time step
-    bm->boxes[bm->current_box].sm.dz[0] += sed_flux * bm->dt;
+    bm->boxes[bm->current_box].sm.dz[0] += (sed_flux * bm->dt) / bm->boxes[bm->current_box].area;
     
     fprintf(llogfp,"Time %e box %d marsh reset smlayerthick: %e (sed_flux: %e, dt: %e\n", bm->dayt, bm->current_box, bm->boxes[bm->current_box].sm.dz[0], sed_flux, bm->dt);
 

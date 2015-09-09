@@ -2248,10 +2248,10 @@ void Free_Evolution(MSEBoxModel *bm) {
 		free1d(DNA[sp].rn);
 		free1d(DNA[sp].num);
 		free1d(DNA[sp].phenotype_aging_up);
-        free1d(DNA[sp].scaled_change);
-		free3d(DNA[sp].trait);
+        d_free1longd(DNA[sp].scaled_change);
+		d_free3longd(DNA[sp].trait);
 		free2d(DNA[sp].phenotype_transition);
-		free4d(DNA[sp].trait_shift);
+		d_free4longd(DNA[sp].trait_shift);
 
 		i_free1d(DNA[sp].trait_active);
 
@@ -2324,6 +2324,7 @@ void Free_Mangroves(MSEBoxModel *bm) {
         free1d(MangrovePrm[id].fecund_coefft);
         
         free1d(MangrovePrm[id].Mangrove_Recruitment);
+        free1d(MangrovePrm[id].FloorLight);
         free1d(MangrovePrm[id].flood_effect);
         free1d(MangrovePrm[id].restore_num);
     }
@@ -3437,11 +3438,11 @@ void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp) {
 		DNA[sp].sn = Util_Alloc_Init_1D_Double(gene_cohort, 0);
 		DNA[sp].rn = Util_Alloc_Init_1D_Double(gene_cohort, 0);
 		DNA[sp].num = Util_Alloc_Init_1D_Double(gene_cohort, 0);
-        DNA[sp].scaled_change = Util_Alloc_Init_1D_Double(K_num_traits, 0);
-		DNA[sp].trait = Util_Alloc_Init_3D_Double(K_num_evol_prop, FunctGroupArray[sp].numCohorts, K_num_traits, 0.0);
+        DNA[sp].scaled_change = Util_Alloc_Init_1D_Long_Double(K_num_traits, 0);
+		DNA[sp].trait = Util_Alloc_Init_3D_Long_Double(K_num_evol_prop, FunctGroupArray[sp].numCohorts, K_num_traits, 0.0);
 		DNA[sp].phenotype_aging_up = Util_Alloc_Init_1D_Double(gene_cohort, 0);
 		DNA[sp].phenotype_transition = Util_Alloc_Init_2D_Double(FunctGroupArray[sp].numGeneTypes, gene_cohort, 0.0);
-		DNA[sp].trait_shift = Util_Alloc_Init_4D_Double(K_num_evol_shift, num_ages, FunctGroupArray[sp].numCohorts, K_num_traits, 0);
+		DNA[sp].trait_shift = Util_Alloc_Init_4D_Long_Double(K_num_evol_shift, num_ages, FunctGroupArray[sp].numCohorts, K_num_traits, 0);
 
 		DNA[sp].trait_active = Util_Alloc_Init_1D_Int(K_num_traits, 0);
 
@@ -3530,6 +3531,7 @@ void Mangrove_Setup(MSEBoxModel *bm, FILE *llogfp) {
 
         // Box level values
         MangrovePrm[id].Mangrove_Recruitment = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+        MangrovePrm[id].FloorLight = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
         MangrovePrm[id].flood_effect = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
         MangrovePrm[id].restore_num = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
         

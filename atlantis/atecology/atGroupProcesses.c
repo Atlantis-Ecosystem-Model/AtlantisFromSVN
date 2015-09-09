@@ -546,10 +546,6 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 			initialEpiPhyteBiomass = 0.0;
 		}
         
-        if(bm->which_check == guild)
-            fprintf(llogfp, "Time: %e box%d-%d %s biom: %e habitatType: %d\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].name, initialBiomass, habitatType);
-        
-        
 		switch (habitatType) {
 		case WC:
 			if (((FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)) && FunctGroupArray[guild].isSiliconDependant)
@@ -732,14 +728,25 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 				if (bm->flag_macro_model && (cohort == epiphyte_biomass_id))  {
 					boxLayerInfo->NutsLost[WC][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / wcLayerThick;
 					boxLayerInfo->NutsLost[WC][NO_id] += uptakeNO / wcLayerThick;
-					boxLayerInfo->NutsLost[WC][P_id] += uptakeP / wcLayerThick;
-					boxLayerInfo->NutsLost[WC][C_id] += uptakeC / wcLayerThick;
+                    
+                    if(bm->track_atomic_ratio == TRUE){
+                        boxLayerInfo->NutsLost[WC][P_id] += uptakeP / wcLayerThick;
+                        boxLayerInfo->NutsLost[WC][C_id] += uptakeC / wcLayerThick;
+                    }
 				} else {
-
 					boxLayerInfo->NutsLost[SED][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / (smLayerThick * sporosity);
 					boxLayerInfo->NutsLost[SED][NO_id] += uptakeNO / (smLayerThick * sporosity);
-					boxLayerInfo->NutsLost[SED][P_id] += uptakeP / (smLayerThick * sporosity);
-					boxLayerInfo->NutsLost[SED][C_id] += uptakeC / (smLayerThick * sporosity);
+                    
+                    if(bm->current_box == bm->checkbox) {
+                        fprintf(llogfp, "Time: %e %d-%d %s-%d growing with uptake: %e smLayerThick: %e NutsLost: %Le\n",
+                                bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].uptakeNH[cohort], smLayerThick, boxLayerInfo->NutsLost[SED][NH_id]);
+                    }
+                    
+                    if(bm->track_atomic_ratio == TRUE){
+                        boxLayerInfo->NutsLost[SED][P_id] += uptakeP / (smLayerThick * sporosity);
+                        boxLayerInfo->NutsLost[SED][C_id] += uptakeC / (smLayerThick * sporosity);
+                    }
+                    
 				}
 
 				boxLayerInfo->DetritusProd[SED][DLdet_id] += (FDL * FunctGroupArray[guild].mortality[cohort] / smLayerThick);
@@ -2041,7 +2048,7 @@ int Marsh_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
         boxLayerInfo->DetritusProd[SED][DLdet_id] += (FDL * FunctGroupArray[guild].mortality[0] / smLayerThick);
         boxLayerInfo->DetritusProd[SED][DRdet_id] += ((1 - FDL) * FunctGroupArray[guild].mortality[0] / smLayerThick);
         
-        //fprintf(llogfp, "Time: %e %s in box %d-%d DLprod: %Lf FDL: %e mort: %e, smLayerThick: %e DRprod: %Lf\n", bm->dayt, FunctGroupArray[guild].name, bm->current_box, bm->current_layer, boxLayerInfo->DetritusProd[SED][DLdet_id], FDL, FunctGroupArray[guild].mortality[0], smLayerThick, boxLayerInfo->DetritusProd[SED][DRdet_id]);
+        fprintf(llogfp, "Time: %e %s in box %d-%d DLprod: %Lf FDL: %e mort: %e, smLayerThick: %e DRprod: %Lf\n", bm->dayt, FunctGroupArray[guild].name, bm->current_box, bm->current_layer, boxLayerInfo->DetritusProd[SED][DLdet_id], FDL, FunctGroupArray[guild].mortality[0], smLayerThick, boxLayerInfo->DetritusProd[SED][DRdet_id]);
 
 		// Diagnostic and detrtitus information storage
         if(bm->track_atomic_ratio == TRUE){

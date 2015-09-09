@@ -1623,8 +1623,13 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 
 	/** Nitrification = Remin * Nitrific_eff;     **/
 	boxLayerInfo->Nitrification = ReminNet * Nitrific_eff;
-	Denitrific_eff = min (ReminNet * smLayerThick/ R_D, 1.0);
+    
+    if ( bm->current_box == bm->checkbox ) {
+        fprintf(llogfp, "Time: %e %d-%d Nitrification: %e ReminNet: %e Nitrific_eff: %e Dmax: %e smLayerThick: %e R_0: %e\n", bm->dayt, bm->current_box, bm->current_layer, boxLayerInfo->Nitrification, ReminNet, Nitrific_eff, Dmax, smLayerThick, R_0);
+    }
 
+    /** Denitrification **/
+	Denitrific_eff = min (ReminNet * smLayerThick/ R_D, 1.0);
 	boxLayerInfo->Denitrification = boxLayerInfo->Nitrification * Denitrific_eff;
 
 	ReminNet = boxLayerInfo->Remin;
@@ -1643,6 +1648,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 		Calculate_Carbon(bm, boxLayerInfo, SED);
 	}
 
+    
 	/*******************************************************************************************
 	 Reconcile global consumption for adaptive timestep
 	 */

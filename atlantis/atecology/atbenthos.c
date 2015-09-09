@@ -42,8 +42,8 @@ void Benthos_Behaviour(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llog
     int temp_sensitive_sp = (int) (FunctGroupArray[guild].speciesParams[flagtempsensitive_id]);
 	int acid_sensitive_sp = (int)(FunctGroupArray[guild].speciesParams[flagacidsensitive_id]);
 	int pHsensitive_sp = (int) (FunctGroupArray[guild].speciesParams[flagpHsensitive_id]);
-	double step1, step2, ngrow, propage, fromyounger, nage, damcontrib, totgrowth, enviro_mod, depth,
-        sediments, totbio, inhibition, overgrowth, feeding_mod, search_rate, AE, GR, orig_cover, this_cover,
+	double step1, step2, ngrow, propage, fromyounger, nage, damcontrib, enviro_mod, depth,
+        sediments, inhibition, overgrowth, feeding_mod, search_rate, AE, GR, orig_cover,
         here_depth, prey_biom, fragin, fraglap, horiz_growth, new_growth, spawn, do_damage, mS;
 	double sed = 0;
 	double qstart = 0;
@@ -64,6 +64,9 @@ void Benthos_Behaviour(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llog
     double acidif_lim = 1.0;
     double bleach_mort = 0.0;
     double clearing_damage = 0.0;
+    double this_cover = 0.0;
+    double totbio = 0.0;
+    double totgrowth = 0.0;
     double npts = (double) (bm->nbox);
     double holling_n = 1.0;
     double sp_kirr_base = FunctGroupArray[guild].speciesParams[kirr_base_id];
@@ -121,6 +124,7 @@ void Benthos_Behaviour(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llog
             check_bleaching(bm, guild, &bleach_mort);
         
         // Check for acid sulphate soils
+        do_damage = 0.0;
 		if (acid_sensitive_sp)
             check_acid_sulphates(bm, guild, &do_damage, &acidif_lim);
         clearing_damage = do_damage * sp_clearing_damage_rate;
