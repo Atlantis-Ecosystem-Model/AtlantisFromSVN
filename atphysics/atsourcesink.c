@@ -319,9 +319,9 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 			swrForcingBM(bm, &(bm->swrinput));
 		}
 	}
-	for (i = 0; i < bm->nbox; i++) {
+	/*for (i = 0; i < bm->nbox; i++) {
 		fprintf(bm->logFile, "bm->boxes[b = %d].swr  = %e\n", i, bm->boxes[i].swr );
-	}
+	}*/
 
 	/* Re-calculate layer coordinates */
 	layer_coords(bm, llogfp);

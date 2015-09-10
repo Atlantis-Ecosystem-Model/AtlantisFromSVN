@@ -31,7 +31,7 @@ void swrForcingBM(MSEBoxModel *bm, PhyPropertyData *inputData) {
 	if(inputData->atEnd)
 		return;
 
-	fprintf(bm->logFile, "in swrForcingBM\n");
+	//fprintf(bm->logFile, "in swrForcingBM\n");
 
 	/* Loop while more time remains in this transport time step */
 	while (tleft > 0) {
@@ -55,8 +55,8 @@ void swrForcingBM(MSEBoxModel *bm, PhyPropertyData *inputData) {
 				if (!_finite(bp->swr)) {
 					quit("%s in %d at time %e is not finite %e\n", b, bm->dayt, inputData->variableName, bp->swr);
 				}
-				fprintf(bm->logFile, "Time %e: %s in box %d is set to %e, inputData->tleft= %e, rewind = %d\n",
-						bm->dayt, inputData->variableName, b, bp->swr, inputData->tleft, bm->tempinput.rewind);
+				/*fprintf(bm->logFile, "Time %e: %s in box %d is set to %e, inputData->tleft= %e, rewind = %d\n",
+						bm->dayt, inputData->variableName, b, bp->swr, inputData->tleft, bm->tempinput.rewind);*/
 			}
 
 		}
