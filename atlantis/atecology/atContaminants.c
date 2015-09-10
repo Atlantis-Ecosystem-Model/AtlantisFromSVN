@@ -944,6 +944,7 @@ void Calculate_Contaminant_Q10_Corrections(MSEBoxModel *bm, BoxLayerValues *boxL
 			// TODO: Finish this as mortality and growth already added directly so what else to do?
             FunctGroupArray[sp].Ccorr = 1.0;
 
+			sum= 0;
 			/* don't think this is going to work - need to work out a better way to do this */
 			for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
 				sum = sum + FunctGroupArray[sp].contaminantSpMort[cohort];

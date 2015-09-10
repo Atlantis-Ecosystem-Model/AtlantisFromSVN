@@ -114,6 +114,9 @@
     <ClCompile Include="atLandIO.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="atswr.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\atPhysics.h">
