@@ -232,7 +232,7 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
 void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp);
 void Do_Evolution(MSEBoxModel *bm, int species, FILE *llogfp);
 void Do_Phenotyic_Expression(MSEBoxModel *bm, int species, FILE *llogfp);
-void Evolution_Curve(MSEBoxModel *bm, int species, int stock_id, int do_debug, FILE *llogfp);
+void Evolution_Curve(MSEBoxModel *bm, int species, int stock_id, int qid, int do_debug, FILE *llogfp);
 void Find_Evolution_Stats(MSEBoxModel *bm, int sp, FILE *llogfp, int init_case);
 void Find_Evolution_Shift(MSEBoxModel *bm, int sp, FILE *llogfp);
 void Set_VERTinfo(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp);
