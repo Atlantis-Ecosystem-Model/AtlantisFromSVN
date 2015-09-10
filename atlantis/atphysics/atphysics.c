@@ -79,9 +79,6 @@ void resuspendBM(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *l
 void Saturation_Check(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
 void settleBMwc(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp);
 void sourceSink(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
-void salinityBM(MSEBoxModel *bm, double ***newwctr);
-void pHBM(MSEBoxModel *bm, double ***newwc);
-void temperatureBM(MSEBoxModel *bm, double ***newwctr);
 void transportBM(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
 void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputData);
 void vdiffBMwc(MSEBoxModel *bm, double ***newwctr);
@@ -617,17 +614,19 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
     
  	/* Temperature forcing in the water column.
 	 */
-	if (bm->use_tempfiles)
-		temperatureBM(bm, newwctr);
+	if (bm->use_tempfiles){
+		tracerForcingBM(bm, newwctr, &(bm->tempinput));
+	}
     
 	/* Salinity forcing in the water column.
 	 */
-	if (bm->use_saltfiles)
-		salinityBM(bm, newwctr);
+	if (bm->use_saltfiles){
+		tracerForcingBM(bm, newwctr, &(bm->saltinput));
+	}
     
     /* pH forcing */
 	if(bm->use_pHfiles){
-		pHBM(bm, newwctr);
+		tracerForcingBM(bm, newwctr, &(bm->pHinput));
 	}
     
     /* Force other tracers */

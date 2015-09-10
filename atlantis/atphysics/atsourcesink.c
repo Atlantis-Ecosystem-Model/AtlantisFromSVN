@@ -70,6 +70,9 @@
 double fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, double scale, double ***newwattr);
 FILE *initInputsFile(MSEBoxModel *bm);
 void writeInputs(FILE *fp, MSEBoxModel *bm, double *inp);
+void readSolar(MSEBoxModel *bm, char *tunit);
+void freeSolar(MSEBoxModel *bm);
+void swrForcingBM(MSEBoxModel *bm, PhyPropertyData *inputData);
 
 void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 /* double ***newwattr      new water column tracer values */
@@ -311,6 +314,14 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 			}
 		}
 	}
+	else{
+		if(bm->swrinput.nFiles > 0){
+			swrForcingBM(bm, &(bm->swrinput));
+		}
+	}
+	for (i = 0; i < bm->nbox; i++) {
+		fprintf(bm->logFile, "bm->boxes[b = %d].swr  = %e\n", i, bm->boxes[i].swr );
+	}
 
 	/* Re-calculate layer coordinates */
 	layer_coords(bm, llogfp);
@@ -383,10 +394,7 @@ void freeSourceSink(MSEBoxModel *bm) {
 	}
 	//tsFree(bm->tr_areainp);
 
-	if(bm->swr != NULL){
-		tsFree(bm->swr);
-		free(bm->swr);
-	}
+	freeSolar(bm);
 
 	if (bm->env_force != NULL){
 		tsFree(bm->env_force);
@@ -460,7 +468,8 @@ void sourcesink_init(MSEBoxModel *bm) {
 	read_bm_ts(bm, "Tracer_area_inputs", &bm->tr_areainp, tunit, NULL, NULL, NULL, warn);
 
 	/* Read short wave radiation input */
-	read_bm_ts_rewind(bm, "Solar_radiation", &bm->swr, tunit, "swr", "W m-2", &bm->swr_id, &bm->swr_rewindid, warn);
+	//read_bm_ts_rewind(bm, "Solar_radiation", &bm->swr, tunit, "swr", "W m-2", &bm->swr_id, &bm->swr_rewindid, warn);
+	readSolar(bm, tunit);
 
 	/* Read recruitment forcing timeseries */
 	Ecology_Read_Recruit_TS(bm, "Recruitment_time_series", &bm->tsRecruit, bm->t_units, warn);

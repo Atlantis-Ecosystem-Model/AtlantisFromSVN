@@ -1073,11 +1073,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	hydro_init(bm);
 
-	/* Read the water and tracer source/sink data */
-	sourcesink_init(bm);
-
-	/** Initialise the temperature and salinity inputs **/
-	printf("Initialise temperature and salinity forcing\n");
 
 	/* Create checking array */
 	bm->checkedalready = (int **) i_alloc2d(totnz, bm->nbox);
@@ -1086,6 +1081,13 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 			bm->checkedalready[b][k] = 0;
 		}
 	}
+
+	/* Read the water and tracer source/sink data */
+	sourcesink_init(bm);
+
+	/** Initialise the temperature and salinity inputs **/
+	printf("Initialise temperature and salinity forcing\n");
+
 	tempsalt_init(bm);
 	printf("Initialise physics\n");
 
