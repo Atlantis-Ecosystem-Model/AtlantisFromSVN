@@ -270,7 +270,7 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
  */
 void free_PhyPropertyData(MSEBoxModel *bm,PhyPropertyData *propInput){
 	c_free2d(propInput->fname);
-	c_free1d(propInput.variableName);
+	c_free1d(propInput->variableName);
 	close_phyprop(bm, propInput);
 }
 /**
@@ -283,17 +283,17 @@ void freeTempSalt(MSEBoxModel *bm) {
 	int tracerIndex;
 
 	if (bm->use_pHfiles) {
-		free_PhyPropertyData(bm, bm->pHinput);
+		free_PhyPropertyData(bm, &bm->pHinput);
 	}
 	if (bm->use_saltfiles) {
-		free_PhyPropertyData(bm, bm->saltinput);
+		free_PhyPropertyData(bm, &bm->saltinput);
 	}
 	if (bm->use_tempfiles) {
-		free_PhyPropertyData(bm, bm->tempinput);
+		free_PhyPropertyData(bm, &bm->tempinput);
 	}
 	if (bm->use_forceTracers) {
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
-			free_PhyPropertyData(bm, bm->forceTracerInput[tracerIndex]);
+			free_PhyPropertyData(bm, &bm->forceTracerInput[tracerIndex]);
 		}
 		free(bm->forceTracerInput);
 	}
@@ -342,6 +342,8 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 
 	/* Is the requested data already in the memory buffers? */
 	if (tstepnum < propInput->bufstart || tstepnum > propInput->bufend) {
+		long start[3];
+		long count[3];
 
 		/* only allocate the data array that we are going to use */
 		if(propInput->is_valid_z == TRUE){
@@ -355,9 +357,7 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		 * record number (ensuring, of course, that we don't try
 		 * to read past the last record in the file).
 		 */
-		long start[3];
-		long count[3];
-
+		
 		start[0] = tstepnum;
 		start[1] = 0;
 		start[2] = 0;
