@@ -140,7 +140,7 @@ void freeSolar(MSEBoxModel *bm){
 			tsFree(bm->swr);
 			free(bm->swr);
 	}else if (bm->swrinput.nFiles > 0){
-		free_PhyPropertyData(bm, bm->swrinput);
+		free_PhyPropertyData(bm, &bm->swrinput);
 	}
 
 }
