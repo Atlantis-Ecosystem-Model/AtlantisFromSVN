@@ -444,7 +444,7 @@ int Do_Inheritance(MSEBoxModel *bm, int species, int ngene, int basecohort, int 
  * (distributed symmetricall around mid-point, which is assumed to equate to mean trait value)
  *
  */
-void Evolution_Curve(MSEBoxModel *bm, int species, int stock_id, int do_debug, FILE *llogfp) {
+void Evolution_Curve(MSEBoxModel *bm, int species, int stock_id, int qid, int do_debug, FILE *llogfp) {
     double TotEmbryoes = 0.0;
     int ng;
     
@@ -476,9 +476,7 @@ void Evolution_Curve(MSEBoxModel *bm, int species, int stock_id, int do_debug, F
      */
     
     // TODO: Make this nicer, hard coded hack for now
-    
-    EMBRYO[species].Larvae[stock_id][ng][qid]
-    
+        
     switch (FunctGroupArray[species].numGeneTypes) {
         case 0:
         case 1:
