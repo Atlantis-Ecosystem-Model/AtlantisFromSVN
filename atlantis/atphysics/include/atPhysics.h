@@ -30,3 +30,6 @@ void freeTempSalt(MSEBoxModel *bm);
 
 int Load_Ice_Timeseries(MSEBoxModel *bm);
 int CDF_iceBM(MSEBoxModel *bm);
+
+void init_PhyPropertyData(MSEBoxModel *bm, FILE *fp, PhyPropertyData *propInput, char *variableName, char *shortName, char *longName, double minValue, double maxValue, int is_valid_z);
+void get_property(MSEBoxModel *bm, PhyPropertyData *propInput);

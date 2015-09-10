@@ -260,6 +260,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\atswr.c"
+				>
+			</File>
+			<File
 				RelativePath=".\attempsalt.c"
 				>
 			</File>

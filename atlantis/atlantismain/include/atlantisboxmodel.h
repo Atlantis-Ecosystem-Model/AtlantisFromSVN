@@ -3321,6 +3321,7 @@ typedef struct {
 	char **fname; /**< File names */
 	int curFile; /**< Index of currently used file */
 	char *variableName;
+	int is_valid_z;	/* true if there is layer data - otherwise this is box data */
 	/*@}*/
 
 	/**@name
@@ -4015,6 +4016,7 @@ typedef struct {
 	PhyPropertyData tempinput;
 	PhyPropertyData saltinput;
 	PhyPropertyData pHinput;
+	PhyPropertyData swrinput;
 
 	int tempid; /**< Tracer id for temperature */
 	int saltid; /**< Tracer id for salinity */

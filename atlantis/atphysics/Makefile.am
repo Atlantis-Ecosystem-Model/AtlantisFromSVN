@@ -10,7 +10,7 @@ libatphysics_a_SOURCES = atbioirrig.c atbioturb.c atboundary.c atdecay.c atdepos
 	atprofile.c  atsaturation.c atsedprops.c atsettle.c \
 	atsourcesink.c atsummaryIO.c atsuspension.c attempsalt.c \
 	attracerIO.c attransport.c atvdiff.c atvertgeom.c atvmix.c \
-	athdiff.c atPhysicsModule.c atPhysics.h atPhysicsModule.h aticeIO.c atLandIO.c 
+	athdiff.c atPhysicsModule.c atPhysics.h atPhysicsModule.h aticeIO.c atLandIO.c atswr.c
     
 #libatphysics_a_HEADERS = atPhysics.h atPhysicsModule.h
 

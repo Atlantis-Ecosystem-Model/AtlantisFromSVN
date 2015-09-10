@@ -662,7 +662,7 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 
 
 	/* Add a check to make sure we have loaded solar radiation files if lim_sun_hours is false */
-	if( bm->lim_sun_hours == 0 && bm->swr == NULL) {
+	if( bm->lim_sun_hours == 0 && bm->swr == NULL && bm->swrinput.nFiles == 0) {
 		quit("ERROR - You have set lim_sun_hours in your biology file (%s) to 0 but you haven't provided a solar radiation file in your forcing file.\n", fileName);
 	}
 
