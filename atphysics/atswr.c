@@ -119,16 +119,17 @@ void readSolar(MSEBoxModel *bm, char *tunit){
 
 	if(strstr(buf, ".ts") != NULL){
 		read_bm_ts_rewind(bm, "Solar_radiation", &bm->swr, tunit, "swr", "W m-2", &bm->swr_id, &bm->swr_rewindid, warn);
-	}else{
+        printf("Loaded solar time series from ts file\n");
+	} else if(strstr(buf, ".nc") != NULL){
 		if(strcmp(buf, ".nc")){
 			init_SolarData(bm, fp, &bm->swrinput, "swr", "swr","swr", 0, 1000);
 			bm->swrinput.curFile = 0;
 			open_phyprop(bm, &(bm->swrinput));
 			get_property(bm, &(bm->swrinput));
-
-		}else{
-			quit("ERROR: readSolar: Unrecognised format of solar radiation input file %s\n", buf);
-		}
+            printf("Loaded solar time series from nc file\n");
+        }
+    } else {
+        warn("readSolar: No recognised format of solar radiation input file %s in forcing prm file. This assume that Atlantis wil claculate light based on location\n", buf);
 	}
 	fclose(fp);
 }
