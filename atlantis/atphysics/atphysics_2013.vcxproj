@@ -104,6 +104,7 @@
     <ClCompile Include="atsourcesink.c" />
     <ClCompile Include="atsummaryIO.c" />
     <ClCompile Include="atsuspension.c" />
+    <ClCompile Include="atswr.c" />
     <ClCompile Include="attempsalt.c" />
     <ClCompile Include="attracerIO.c" />
     <ClCompile Include="attransport.c" />
