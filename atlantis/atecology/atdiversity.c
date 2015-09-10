@@ -460,10 +460,9 @@ void Evolution_Curve(MSEBoxModel *bm, int species, int stock_id, int do_debug, F
      initialisation so ngene -> ngene
      */
     for(ng=0; ng < FunctGroupArray[species].numGeneTypes; ng++){
-        TotEmbryoes += EMBRYO[species].TotSpawn[ng];
+        TotEmbryoes += EMBRYO[species].Larvae[stock_id][ng][qid];
 
-        fprintf(llogfp,"CURVE %s Time: %e ng: %d TotEmbryoes: %e TotSpawn: %e\n",
-                FunctGroupArray[species].groupCode, bm->dayt, ng, TotEmbryoes, EMBRYO[species].TotSpawn[ng]);
+        //fprintf(llogfp,"CURVE %s Time: %e ng: %d TotEmbryoes: %e Larve: %e\n", FunctGroupArray[species].groupCode, bm->dayt, ng, TotEmbryoes, EMBRYO[species].Larvae[stock_id][ng][qid]);
         
     }
     
@@ -478,95 +477,107 @@ void Evolution_Curve(MSEBoxModel *bm, int species, int stock_id, int do_debug, F
     
     // TODO: Make this nicer, hard coded hack for now
     
+    EMBRYO[species].Larvae[stock_id][ng][qid]
+    
     switch (FunctGroupArray[species].numGeneTypes) {
         case 0:
         case 1:
-            EMBRYO[species].TotSpawn[0] = TotEmbryoes;
+            EMBRYO[species].Larvae[stock_id][0][qid] = TotEmbryoes;
             break;
         case 2:
-            EMBRYO[species].TotSpawn[0] = TotEmbryoes * 0.5;
-            EMBRYO[species].TotSpawn[1] = TotEmbryoes * 0.5;
+            EMBRYO[species].Larvae[stock_id][0][qid] = TotEmbryoes * 0.5;
+            EMBRYO[species].Larvae[stock_id][1][qid] = TotEmbryoes * 0.5;
             break;
         case 3:
-            EMBRYO[species].TotSpawn[0] = TotEmbryoes * 0.16;
-            EMBRYO[species].TotSpawn[1] = TotEmbryoes * 0.68;
-            EMBRYO[species].TotSpawn[2] = TotEmbryoes * 0.16;
+            EMBRYO[species].Larvae[stock_id][0][qid] = TotEmbryoes * 0.16;
+            EMBRYO[species].Larvae[stock_id][1][qid] = TotEmbryoes * 0.68;
+            EMBRYO[species].Larvae[stock_id][2][qid] = TotEmbryoes * 0.16;
             break;
         case 4:
-            EMBRYO[species].TotSpawn[0] = TotEmbryoes * 0.16;
-            EMBRYO[species].TotSpawn[1] = TotEmbryoes * 0.34;
-            EMBRYO[species].TotSpawn[2] = TotEmbryoes * 0.34;
-            EMBRYO[species].TotSpawn[3] = TotEmbryoes * 0.16;
+            EMBRYO[species].Larvae[stock_id][0][qid] = TotEmbryoes * 0.16;
+            EMBRYO[species].Larvae[stock_id][1][qid] = TotEmbryoes * 0.34;
+            EMBRYO[species].Larvae[stock_id][2][qid] = TotEmbryoes * 0.34;
+            EMBRYO[species].Larvae[stock_id][3][qid] = TotEmbryoes * 0.16;
             break;
         case 5:
-            EMBRYO[species].TotSpawn[0] = TotEmbryoes * 0.025;
-            EMBRYO[species].TotSpawn[1] = TotEmbryoes * 0.135;
-            EMBRYO[species].TotSpawn[2] = TotEmbryoes * 0.68;
-            EMBRYO[species].TotSpawn[3] = TotEmbryoes * 0.135;
-            EMBRYO[species].TotSpawn[4] = TotEmbryoes * 0.025;
+            /* Old version
+            EMBRYO[species].Larvae[stock_id][0][qid] = TotEmbryoes * 0.025;
+            EMBRYO[species].Larvae[stock_id][1][qid] = TotEmbryoes * 0.135;
+            EMBRYO[species].Larvae[stock_id][2][qid] = TotEmbryoes * 0.68;
+            EMBRYO[species].Larvae[stock_id][3][qid] = TotEmbryoes * 0.135;
+            EMBRYO[species].Larvae[stock_id][4][qid] = TotEmbryoes * 0.025;
+             
+            Asta version
+            */
+            EMBRYO[species].Larvae[stock_id][0][qid] = TotEmbryoes * 0.08;
+            EMBRYO[species].Larvae[stock_id][1][qid] = TotEmbryoes * 0.2;
+            EMBRYO[species].Larvae[stock_id][2][qid] = TotEmbryoes * 0.44;
+            EMBRYO[species].Larvae[stock_id][3][qid] = TotEmbryoes * 0.2;
+            EMBRYO[species].Larvae[stock_id][4][qid] = TotEmbryoes * 0.08;
             break;
         case 6:
-            EMBRYO[species].TotSpawn[0] = TotEmbryoes * 0.025;
-            EMBRYO[species].TotSpawn[1] = TotEmbryoes * 0.135;
-            EMBRYO[species].TotSpawn[2] = TotEmbryoes * 0.34;
-            EMBRYO[species].TotSpawn[3] = TotEmbryoes * 0.34;
-            EMBRYO[species].TotSpawn[4] = TotEmbryoes * 0.025;
-            EMBRYO[species].TotSpawn[5] = TotEmbryoes * 0.135;
+            EMBRYO[species].Larvae[stock_id][0][qid] = TotEmbryoes * 0.025;
+            EMBRYO[species].Larvae[stock_id][1][qid] = TotEmbryoes * 0.135;
+            EMBRYO[species].Larvae[stock_id][2][qid] = TotEmbryoes * 0.34;
+            EMBRYO[species].Larvae[stock_id][3][qid] = TotEmbryoes * 0.34;
+            EMBRYO[species].Larvae[stock_id][4][qid] = TotEmbryoes * 0.025;
+            EMBRYO[species].Larvae[stock_id][5][qid] = TotEmbryoes * 0.135;
             break;
         case 7:
-            EMBRYO[species].TotSpawn[0] = TotEmbryoes * 0.005;
-            EMBRYO[species].TotSpawn[1] = TotEmbryoes * 0.02;
-            EMBRYO[species].TotSpawn[2] = TotEmbryoes * 0.135;
-            EMBRYO[species].TotSpawn[3] = TotEmbryoes * 0.68;
-            EMBRYO[species].TotSpawn[4] = TotEmbryoes * 0.135;
-            EMBRYO[species].TotSpawn[5] = TotEmbryoes * 0.02;
-            EMBRYO[species].TotSpawn[6] = TotEmbryoes * 0.005;
+            EMBRYO[species].Larvae[stock_id][0][qid] = TotEmbryoes * 0.005;
+            EMBRYO[species].Larvae[stock_id][1][qid] = TotEmbryoes * 0.02;
+            EMBRYO[species].Larvae[stock_id][2][qid] = TotEmbryoes * 0.135;
+            EMBRYO[species].Larvae[stock_id][3][qid] = TotEmbryoes * 0.68;
+            EMBRYO[species].Larvae[stock_id][4][qid] = TotEmbryoes * 0.135;
+            EMBRYO[species].Larvae[stock_id][5][qid] = TotEmbryoes * 0.02;
+            EMBRYO[species].Larvae[stock_id][6][qid] = TotEmbryoes * 0.005;
             break;
         case 8:
-            EMBRYO[species].TotSpawn[0] = TotEmbryoes * 0.005;
-            EMBRYO[species].TotSpawn[1] = TotEmbryoes * 0.02;
-            EMBRYO[species].TotSpawn[2] = TotEmbryoes * 0.135;
-            EMBRYO[species].TotSpawn[3] = TotEmbryoes * 0.34;
-            EMBRYO[species].TotSpawn[4] = TotEmbryoes * 0.34;
-            EMBRYO[species].TotSpawn[5] = TotEmbryoes * 0.135;
-            EMBRYO[species].TotSpawn[6] = TotEmbryoes * 0.02;
-            EMBRYO[species].TotSpawn[7] = TotEmbryoes * 0.005;
+            EMBRYO[species].Larvae[stock_id][0][qid] = TotEmbryoes * 0.005;
+            EMBRYO[species].Larvae[stock_id][1][qid] = TotEmbryoes * 0.02;
+            EMBRYO[species].Larvae[stock_id][2][qid] = TotEmbryoes * 0.135;
+            EMBRYO[species].Larvae[stock_id][3][qid] = TotEmbryoes * 0.34;
+            EMBRYO[species].Larvae[stock_id][4][qid] = TotEmbryoes * 0.34;
+            EMBRYO[species].Larvae[stock_id][5][qid] = TotEmbryoes * 0.135;
+            EMBRYO[species].Larvae[stock_id][6][qid] = TotEmbryoes * 0.02;
+            EMBRYO[species].Larvae[stock_id][7][qid] = TotEmbryoes * 0.005;
             break;
         case 9:
-            EMBRYO[species].TotSpawn[0] = TotEmbryoes * 0.001;
-            EMBRYO[species].TotSpawn[1] = TotEmbryoes * 0.004;
-            EMBRYO[species].TotSpawn[2] = TotEmbryoes * 0.02;
-            EMBRYO[species].TotSpawn[3] = TotEmbryoes * 0.135;
-            EMBRYO[species].TotSpawn[4] = TotEmbryoes * 0.68;
-            EMBRYO[species].TotSpawn[5] = TotEmbryoes * 0.135;
-            EMBRYO[species].TotSpawn[6] = TotEmbryoes * 0.02;
-            EMBRYO[species].TotSpawn[7] = TotEmbryoes * 0.004;
-            EMBRYO[species].TotSpawn[8] = TotEmbryoes * 0.001;
+            EMBRYO[species].Larvae[stock_id][0][qid] = TotEmbryoes * 0.001;
+            EMBRYO[species].Larvae[stock_id][1][qid] = TotEmbryoes * 0.004;
+            EMBRYO[species].Larvae[stock_id][2][qid] = TotEmbryoes * 0.02;
+            EMBRYO[species].Larvae[stock_id][3][qid] = TotEmbryoes * 0.135;
+            EMBRYO[species].Larvae[stock_id][4][qid] = TotEmbryoes * 0.68;
+            EMBRYO[species].Larvae[stock_id][5][qid] = TotEmbryoes * 0.135;
+            EMBRYO[species].Larvae[stock_id][6][qid] = TotEmbryoes * 0.02;
+            EMBRYO[species].Larvae[stock_id][7][qid] = TotEmbryoes * 0.004;
+            EMBRYO[species].Larvae[stock_id][8][qid] = TotEmbryoes * 0.001;
             break;
         case 10:
-            EMBRYO[species].TotSpawn[0] = TotEmbryoes * 0.001;
-            EMBRYO[species].TotSpawn[1] = TotEmbryoes * 0.004;
-            EMBRYO[species].TotSpawn[2] = TotEmbryoes * 0.02;
-            EMBRYO[species].TotSpawn[3] = TotEmbryoes * 0.135;
-            EMBRYO[species].TotSpawn[4] = TotEmbryoes * 0.34;
-            EMBRYO[species].TotSpawn[5] = TotEmbryoes * 0.34;
-            EMBRYO[species].TotSpawn[6] = TotEmbryoes * 0.135;
-            EMBRYO[species].TotSpawn[7] = TotEmbryoes * 0.02;
-            EMBRYO[species].TotSpawn[8] = TotEmbryoes * 0.004;
-            EMBRYO[species].TotSpawn[9] = TotEmbryoes * 0.001;
+            EMBRYO[species].Larvae[stock_id][0][qid] = TotEmbryoes * 0.001;
+            EMBRYO[species].Larvae[stock_id][1][qid] = TotEmbryoes * 0.004;
+            EMBRYO[species].Larvae[stock_id][2][qid] = TotEmbryoes * 0.02;
+            EMBRYO[species].Larvae[stock_id][3][qid] = TotEmbryoes * 0.135;
+            EMBRYO[species].Larvae[stock_id][4][qid] = TotEmbryoes * 0.34;
+            EMBRYO[species].Larvae[stock_id][5][qid] = TotEmbryoes * 0.34;
+            EMBRYO[species].Larvae[stock_id][6][qid] = TotEmbryoes * 0.135;
+            EMBRYO[species].Larvae[stock_id][7][qid] = TotEmbryoes * 0.02;
+            EMBRYO[species].Larvae[stock_id][8][qid] = TotEmbryoes * 0.004;
+            EMBRYO[species].Larvae[stock_id][9][qid] = TotEmbryoes * 0.001;
             break;
         default:
             quit("This inheritance case for numGeneTypes %d\n", FunctGroupArray[species].numGeneTypes);
             break;
     
     }
-    
+ 
+    /*
     for(ng=0; ng < FunctGroupArray[species].numGeneTypes; ng++){
-        fprintf(llogfp,"CURVE %s Time: %e ng: %d updated TotSpawn: %e\n",
-                FunctGroupArray[species].groupCode, bm->dayt, ng, EMBRYO[species].TotSpawn[ng]);
+        fprintf(llogfp,"CURVE %s Time: %e ng: %d updated Larvae: %e\n",
+                FunctGroupArray[species].groupCode, bm->dayt, ng, EMBRYO[species].Larvae[stock_id][ng][qid]);
         
     }
-
+    */
     
 }
 
