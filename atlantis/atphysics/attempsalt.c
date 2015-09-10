@@ -686,8 +686,8 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputDat
 						if (!_finite(newwc[b][k][inputData->tracerID])) {
 							quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][k][inputData->tracerID]);
 						}
-						fprintf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n",
-								bm->dayt, inputData->variableName, b, k, newwc[b][k][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);
+						/*fprintf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n",
+								bm->dayt, inputData->variableName, b, k, newwc[b][k][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);*/
 					}
 				}
 			}else{
@@ -696,8 +696,8 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputDat
 					if (!_finite(newwc[b][0][inputData->tracerID])) {
 						quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][0][inputData->tracerID]);
 					}
-					fprintf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n",
-							bm->dayt, inputData->variableName, b, 0, newwc[b][0][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);
+					/*printf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n",
+							bm->dayt, inputData->variableName, b, 0, newwc[b][0][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);*/
 				}
 			}
 		}
