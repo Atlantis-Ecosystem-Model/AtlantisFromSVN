@@ -2793,6 +2793,7 @@ void createQ10XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
 
         Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_MORTMID", "pH of midpoint of acidification mortality curve", "", "");
         Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pHmortmid_id, "", "", XML_TYPE_FLOAT, "");
+    }
 
 }
 

@@ -422,6 +422,8 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 							biolbiom[sp][b][WC] += sum * bm->boxes[b].dz[k];
 						}
 						break;
+                    default:
+                        break;
 					}
 				}
 			}

@@ -232,7 +232,7 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
 void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp);
 void Do_Evolution(MSEBoxModel *bm, int species, FILE *llogfp);
 void Do_Phenotyic_Expression(MSEBoxModel *bm, int species, FILE *llogfp);
-void Evolution_Curve(MSEBoxModel *bm, int species, int stock_id, int do_debug, FILE *llogfp);
+void Evolution_Curve(MSEBoxModel *bm, int species, int stock_id, int qid, int do_debug, FILE *llogfp);
 void Find_Evolution_Shift(MSEBoxModel *bm, int sp, FILE *llogfp);
 void Set_VERTinfo(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp);
 void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, int nz, double *localWCTracers, FILE *llogfp);
@@ -421,7 +421,7 @@ void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int stageIndex);
 
 /* Evolution reporting functions */
 FILE * Init_Evol_File(MSEBoxModel *bm);
-void Write_Evolution(FILE *fid, MSEBoxModel *bm);
+void Write_Evolution(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 
 /* Coral related routines */
 void Box_Rugosity(MSEBoxModel *bm, Box *pBox, FILE *llogfp);

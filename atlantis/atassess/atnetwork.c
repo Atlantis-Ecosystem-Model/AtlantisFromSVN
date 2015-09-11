@@ -194,6 +194,7 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 							case ICE_DIATOMS:
 							case ICE_MIXOTROPHS:
 							case ICE_ZOOBIOTA:
+                            default:
 								/* TODO: How handle ice indices? */
 								break;
 							}

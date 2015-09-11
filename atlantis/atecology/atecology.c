@@ -332,6 +332,7 @@ static void Call_Group_Process_Function(MSEBoxModel *bm, FILE *llogfp, HABITAT_T
 	case CEP:
 	case PWN:
 	case ICE_ZOOBIOTA:
+    case JELLY:
 		Invert_Consumers_Process(bm, llogfp, habitat, guild, cohort, boxLayerInfo);
 		break;
 	case CORAL:

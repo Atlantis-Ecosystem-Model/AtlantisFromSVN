@@ -1180,7 +1180,7 @@ static void Write_Biomass(MSEBoxModel *bm) {
 
 	/* Write out evolution */
 	if(bm->flag_do_evolution){
-		Write_Evolution(evolfp, bm);
+		Write_Evolution(evolfp, bm, bm->logFile);
 	}
 
 	if(bm->track_contaminants){

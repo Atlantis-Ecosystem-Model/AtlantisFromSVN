@@ -1062,9 +1062,6 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 
 	qid = EMBRYO[species].latest_in_larval_queue;
     
-    if (bm->flag_do_evolution)
-        Evolution_Curve(bm, species, stock_id, do_debug, llogfp);
-
 	for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
 		switch (recruit_sp) {
 		case no_recruit:
@@ -1152,6 +1149,10 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 				EMBRYO[species].Larvae[stock_id][ngene][qid], EMBRYO[species].TotSpawn[ngene]);
 		}
 	}
+    
+    if (bm->flag_do_evolution)
+        Evolution_Curve(bm, species, stock_id, qid, do_debug, llogfp);
+    
 
 	return;
 }

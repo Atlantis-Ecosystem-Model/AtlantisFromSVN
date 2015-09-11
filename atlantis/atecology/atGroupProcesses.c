@@ -191,8 +191,8 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 		boxLayerInfo->NutsProd[SED][NH_id] += FunctGroupArray[guild].releaseNH[cohort];
             
         /**/
-        //if(bm->dayt > bm->checkstart)
-            //fprintf(bm->logFile, "SED Time: %e box%d-%d %s sedDLprod: %Lf DLlost: %Lf graze %e prodnDet: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[SED][DLdet_id], boxLayerInfo->DetritusLost[SED][DLdet_id], GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
+        if(bm->current_box == bm->checkbox)
+            fprintf(bm->logFile, "SED Time: %e box%d-%d %s sedDLprod: %Lf DLlost: %Lf graze %e prodnDet: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[SED][DLdet_id], boxLayerInfo->DetritusLost[SED][DLdet_id], GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
         /**/
 
 
@@ -211,13 +211,13 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 			boxLayerInfo->DetritusProdGlobal[SED][SED][DRdet_id] += FunctGroupArray[guild].prodnDR[cohort];
 			boxLayerInfo->NutsProdGlobal[SED][SED][NH_id] += FunctGroupArray[guild].releaseNH[cohort];
             
-            /*
-            if(bm->dayt > bm->checkstart)
+            /**/
+            if(bm->current_box == bm->checkbox)
                 fprintf(bm->logFile, "Time: %e box%d-%d %s sedDLprodGLOBAL: %Lf DLlostGLOBAL: %Lf grazeGLOBAL %e prodnGLOBAL: %e\n",
                     bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProdGlobal[SED][SED][DLdet_id],
                     boxLayerInfo->DetritusLostGlobal[SED][SED][DLdet_id],
                     GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
-             */
+             /**/
             
 		}
 
@@ -1318,7 +1318,6 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 	double mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 	double mE_sp = FunctGroupArray[guild].cohortSpeciesParams[stage][mE_id];
     double mS_sp = Acidif_Mort(bm, guild);
-    double mS_sp = Acidif_Mort(bm, guild);
 	double uptakeNO, uptakeSi, uptakeFe, hN, uptakeP, uptakeC;
 	double PRatio, P, CRatio, C;
 	double sp_GrazeFeed = 0.0;
@@ -1567,7 +1566,6 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
     int stage = FunctGroupArray[guild].cohort_stage[cohort];
 	double mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 	double mE_sp = FunctGroupArray[guild].cohortSpeciesParams[stage][mE_id];
-    double mS_sp = Acidif_Mort(bm, guild);
     double mS_sp = Acidif_Mort(bm, guild);
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
@@ -2284,9 +2282,11 @@ int Refractory_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES hab
 		FunctGroupArray[guild].remin = r_DR * DR * (1.0 - FDON_D);
 		FunctGroupArray[guild].solDON = r_DR * DR * FDON_D;
 
+        if(bm->current_box == bm->checkbox)
+            fprintf(bm->logFile,"Time %e %d-%d remin: %e r_DR: %e DR: %e FDON_D: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].remin, r_DR, DR,  FDON_D);
+        
 		/* If we are tracking ratios keep track of amount breaking down */
 		if(bm->track_atomic_ratio){
-
 			Calculate_Element_Release(bm, boxLayerInfo, guild, r_DR * DR, habitatType, WC);
 		}
 

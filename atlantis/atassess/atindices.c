@@ -522,6 +522,7 @@ void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id) {
 			case ICE_DIATOMS:
 			case ICE_MIXOTROPHS:
 			case ICE_ZOOBIOTA:
+            default:
 				/* TODO: How handle ice indices? */
 				break;
 			}
