@@ -1057,7 +1057,6 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 	double ng = (double)(sp_numGeneTypes);
 	int ngene = 0, cohort = 0, qid = 0, bcohort = 0, boxkey_id;
     int stocking_sp;
-    //double step1, step2;
 
 	/* Update latest_in_larval_queue */
 
@@ -3848,7 +3847,9 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 				}
 				if (overall_checkday == (sp_spawnday + (additional_day * 2.0))) {
 					if ((bm->current_box == bm->last_box) && (!bm->current_layer)){
-						Store_Recruitment_Diagnostics(bm, species, localised_recruit, llogfp);
+						if(cohort == (FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes - 1) ){
+							Store_Recruitment_Diagnostics(bm, species, localised_recruit, llogfp);
+						}
 
 						/*
 						fprintf(llogfp, "At %e species %s has %e YOY (avgbiom = %e)\n", bm->dayt,

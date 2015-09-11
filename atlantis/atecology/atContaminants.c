@@ -7,7 +7,8 @@
  *  or it will quit.
  *
  *	Values of contaminants in the environment due to the following:
- *	 - concentration in the water etc - due to values read in from forcing netcdf files.
+ *	 - concentration in the water etc - due to valu<<
+ es read in from forcing netcdf files.
  *	 - dispersal, which comes for free with Hydro routines already
  *
  *

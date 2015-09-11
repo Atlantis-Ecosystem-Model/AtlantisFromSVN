@@ -388,7 +388,6 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
                     
 					if ((FunctGroupArray[fgIndex].habitatType != EPIFAUNA) && (FunctGroupArray[fgIndex].habitatType != LAND_BASED)) {
 						if (FunctGroupArray[fgIndex].numCohorts > 1) {
-
 							for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 								sprintf(str, "%s%d_%s", FunctGroupArray[fgIndex].name, cohort + 1, bm->contaminantStructure[contamIndex]->contaminant_name);
 								Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0);
@@ -470,7 +469,6 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 		}
 	}
 	epinamelist = (Namelist *) malloc((size_t)size * sizeof(Namelist));
-
 	nEpiSize = size - 1;
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
@@ -540,7 +538,6 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 				if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
                     if ((FunctGroupArray[fgIndex].habitatType == EPIFAUNA) || (FunctGroupArray[fgIndex].habitatType == LAND_BASED)) {
                         if (FunctGroupArray[fgIndex].numCohorts > 1) {
-
                             for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
                                 sprintf(str, "%s%d_%s", FunctGroupArray[fgIndex].name, cohort + 1, bm->contaminantStructure[contamIndex]->contaminant_name);
                                 Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0);
@@ -554,7 +551,6 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 			}
 		}
 	}
-
 
 	Add_Tracer(&epinamelist, index++, NULL, NULL, 0, 0, 0);
 

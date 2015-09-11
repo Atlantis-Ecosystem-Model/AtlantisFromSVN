@@ -643,6 +643,7 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 					/* Not sure that we will need this but will include it for completeness */
 					mE_sp = FunctGroupArray[guild].cohortSpeciesParams[stage][mE_id];
                     mS_sp = Acidif_Mort(bm, guild);
+                    mS_sp = Acidif_Mort(bm, guild);
 
 					FunctGroupArray[guild].mortality[cohort] = (mS_sp + mL_sp + mE_sp) * initialBiomass;
 					boxLayerInfo->DetritusProd[SED][DLdet_id] += FunctGroupArray[guild].mortality[cohort];
@@ -1317,6 +1318,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 	double mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 	double mE_sp = FunctGroupArray[guild].cohortSpeciesParams[stage][mE_id];
     double mS_sp = Acidif_Mort(bm, guild);
+    double mS_sp = Acidif_Mort(bm, guild);
 	double uptakeNO, uptakeSi, uptakeFe, hN, uptakeP, uptakeC;
 	double PRatio, P, CRatio, C;
 	double sp_GrazeFeed = 0.0;
@@ -1566,6 +1568,7 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 	double mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 	double mE_sp = FunctGroupArray[guild].cohortSpeciesParams[stage][mE_id];
     double mS_sp = Acidif_Mort(bm, guild);
+    double mS_sp = Acidif_Mort(bm, guild);
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
     if(verbose)
@@ -1701,6 +1704,7 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 
 		mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 		mE_sp = FunctGroupArray[guild].cohortSpeciesParams[stage][mE_id];
+        mS_sp = Acidif_Mort(bm, guild);
         mS_sp = Acidif_Mort(bm, guild);
 		DL = tracerArray[FunctGroupArray[LabDetIndex].totNTracers[0]];
 		DR = tracerArray[FunctGroupArray[RefDetIndex].totNTracers[0]];

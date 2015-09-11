@@ -41,7 +41,7 @@ typedef enum {
     SM_ZOO,
     MED_ZOO,
     LG_ZOO,
-    //JELLY,
+    JELLY,
     CEP,
     PWN,
     PL_BACT,
@@ -412,6 +412,7 @@ typedef struct {
     double *sn;
     double *rn;
     long double *scaled_change;
+
 	double *phenotype_aging_up;
 	double **phenotype_transition;
 	long double ***trait;

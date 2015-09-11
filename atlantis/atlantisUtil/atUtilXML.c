@@ -225,7 +225,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
         { "FLAG_PH_MORTB", pHmortB_id, "^pHmortB_", no_checking, 1.0, SP_NOT_DET },
         { "FLAG_PH_MORTMID", pHmortmid_id, "^pHmortmid_", no_checking, 1.0, SP_NOT_DET },
         { "FLAG_ACID_SENSITIVE", flagacidsensitive_id, "^flagacidsensitive", binary_check, 1.0, SP_NOT_DET },
-        
+
 		/* Primary producer values */
 		{ "FLAG_KTUR", KTUR_id, "^KTUR_", no_checking, 1.0, SP_BIOTURB },
 		{ "FLAG_KIRR", KIRR_id, "^KIRR_", no_checking, 1.0, SP_INF },

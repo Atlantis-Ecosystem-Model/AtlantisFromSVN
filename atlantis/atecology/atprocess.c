@@ -1081,7 +1081,6 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	spGRAZEinfo[SedBactIndex][0][SED] = SPgrazeBB;
 
 	/* Growth */
-	FunctGroupArray[guild].grazing[cohort] = (double)FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL + sp_GrazeFeed;
 	FunctGroupArray[guild].growth[cohort] = (E_SP * ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth + aquacult_fry);
     
     if ((guild == bm->which_check) && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
@@ -2180,6 +2179,6 @@ void Get_LocalBio_and_Size(MSEBoxModel *bm, int species, int cohort, int b, doub
     // Get values to return
     *local_biomass = biomass;
     *this_li = max_li;
-        
+    
     return;
 }
