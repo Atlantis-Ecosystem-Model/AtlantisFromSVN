@@ -479,8 +479,8 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 		}
 
 		for (index = 0; index < bm->K_num_physiochem; index++) {
-			fprintf(llogfp, "%s N sedflux: %.20e, %s*spor = %.20e\n", PhysioChemArray[index].name, localSEDFlux[*PhysioChemArray[index].tracerIndex],
-					PhysioChemArray[index].name, localSEDFlux[*PhysioChemArray[index].tracerIndex] * sporosity);
+			fprintf(llogfp, "%s N sedflux: %.20e, %s*spor = %.20e sporosity: %e\n", PhysioChemArray[index].name, localSEDFlux[*PhysioChemArray[index].tracerIndex],
+					PhysioChemArray[index].name, localSEDFlux[*PhysioChemArray[index].tracerIndex] * sporosity, sporosity);
 		}
 
 		fprintf(llogfp, "sporosity: %.20e\n", sporosity);
@@ -579,8 +579,8 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 		}
 
 		for (index = 0; index < bm->K_num_physiochem; index++) {
-			fprintf(llogfp, "epi %s N sedflux: %.20e, %s*spor = %.20e\n", PhysioChemArray[index].name, localSEDFlux[*PhysioChemArray[index].tracerIndex],
-					PhysioChemArray[index].name, localSEDFlux[*PhysioChemArray[index].tracerIndex] * sporosity);
+			fprintf(llogfp, "epi %s N sedflux: %.20e, %s*spor = %.20e sporosity: %e\n", PhysioChemArray[index].name, localSEDFlux[*PhysioChemArray[index].tracerIndex],
+					PhysioChemArray[index].name, localSEDFlux[*PhysioChemArray[index].tracerIndex] * sporosity, sporosity);
 		}
 
 		if (vert_note) {

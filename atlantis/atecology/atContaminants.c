@@ -237,7 +237,6 @@ int Calculate_Contaminants_Flux(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, H
 	case SED:
 		Calculate_Containinant_Flux_Habitat(bm, boxLayerInfo->localSEDFlux, SED, 0);
 		groupFluxArray = boxLayerInfo->localSEDFlux;
-
 		break;
 	case EPIFAUNA:
 		Calculate_Containinant_Flux_Habitat(bm, boxLayerInfo->localWCFlux, WC, 1);

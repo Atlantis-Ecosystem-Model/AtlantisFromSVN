@@ -1362,6 +1362,8 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
             FunctGroupArray[guild].habitatCoeffs[WC] = 1;
             FunctGroupArray[guild].habitatCoeffs[LAND_BASED] = 1;
             break;
+        default:
+            break;
 		}
 
 		/* Check to see if phytoplankton - */

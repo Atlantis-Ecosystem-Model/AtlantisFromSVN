@@ -1103,11 +1103,14 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
             if(bm->track_rugosity_arag)
                 bm->boxes[b].base_rugosity = bm->boxes[b].tr[0][Rugosity_i];
 		}
+        
+    /* Initialise evolution stats */
+        Find_Evolution_Stats(bm, sp, llogfp, 1);
 	}
 
 	/* Read in external biology forcing netcdf data */
 	Init_External_Scalars(bm);
-
+    
 	if(verbose)
 		printf("Ecology initialisation done\n");
 
@@ -1206,8 +1209,8 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
 
 		sprintf(Varname[id + 2 * numwcvar], "Varname %s %s", epinamelist[ij].name, "in epi");
 
-		//	if (verbose > 1)
-		fprintf(llogfp, "Found %s, %d\n", Varname[id + 2 * numwcvar], id);
+		if (verbose > 1)
+            fprintf(llogfp, "Found %s, %d\n", Varname[id + 2 * numwcvar], id);
 
 		Fluxflag[id + 2 * numwcvar] = epinamelist[ij].Flux;
 		Tolflag[id + 2 * numwcvar] = epinamelist[ij].Tol;

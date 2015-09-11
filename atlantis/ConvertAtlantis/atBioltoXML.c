@@ -1764,7 +1764,10 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Assume 12 hours of sunlight");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Calculate light based on latitude");
-
+    Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "lim_sun_hours", &bm->lim_sun_hours);
+    if(bm->lim_sun_hours)
+        warn("lim_sun_hours set >0 so will calculate light rather than rading it in. If you wish to read in solar time series set lim_sun_hours to 0\n");
+    
 	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagmodeltemp", "The temperature model used.", "", XML_TYPE_LOOKUP, "1");
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "From Data");
@@ -2229,7 +2232,8 @@ void createEvolutionXML (MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	xmlNodePtr groupingNode;
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Evolution", "Evolution", "", "");
-
+    
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_do_var_express", "Whether do variable phenotypic expression (1) or not (0)", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_do_evolution", "Whether do evolution (1) or not (0)", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_do_evolution", &bm->flag_do_evolution);
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_bound_change", "Whether evolution is effecting bound (1) or impact (0)", "", XML_TYPE_FLOAT, "0");

@@ -128,30 +128,11 @@ void nz_from_nomdz(MSEBoxModel *bm)
 		double totdz = 0.0;
 		double totnomdz = 0.0;
         
-        if ((bm->terrestrial_on) && (z >= 0.0)) {
-            /** For land assume one layer **/
-            bp->numlayers = 1;
-            bp->nz = 1;
-            
-            if(!done_warn) {
-                warn("Acting on land layers - will assume one layer for land only at present\n");
-                done_warn++;
-            }
-        } else {
-            /* Check if bottom depth greater than allowed */
-            if(z < bm->maxwcbotz){
-                warn("Box %d has a depth %e greater than the maxwcbotz. Please adjust your bgm file and try again\n", b, z);
-                z = bm->maxwcbotz;
-            }
-
-            /** Check layers the water boxes only **/
-        
-            /* Loop over the nominal_dz values until we reach the surface */
-            while( z < -0.001 && k < bm->wcnz ) {
-                z += bm->nom_dz[b][k];
-                k++;
-            }
-            bp->nz = k;
+        /* Check if bottom depth greater than allowed */
+        if(z < bm->maxwcbotz){
+            warn("Box %d has a depth %e greater than the maxwcbotz. Please adjust your bgm file and try again\n", b, z);
+            z = bm->maxwcbotz;
+        }
         
         if ((bm->terrestrial_on) && (z > 0)) {
             /** For land assume one layer **/
@@ -164,14 +145,14 @@ void nz_from_nomdz(MSEBoxModel *bm)
             }
         } else {
             /** Check layers the water boxes only **/
-        
+            
             /* Loop over the nominal_dz values until we reach the surface */
             while( z < -0.001 && k < bm->wcnz ) {
                 z += bm->nom_dz[b][k];
                 k++;
             }
             bp->nz = k;
-
+            
             if(z < -0.001){
                 fprintf(stderr, "Box %d botz is %e\n", b, bp->botz);
                 for(k = 0; k < bp->nz; k++){
@@ -179,10 +160,10 @@ void nz_from_nomdz(MSEBoxModel *bm)
                 }
                 quit("box %d doesn't have enough layers. The sum of your nominal_dz (diff = %e) values should be greater than botz. Check your initial conditions netcdf file.\n", b, z);
             }
-
+            
             totdz = 0.0;
             totnomdz = 0.0;
-
+            
             /* Check whether sum of dz > maxwcbotz */
             for(k=0; k<bp->nz; k++){
                 totdz += bp->dz[k];
@@ -190,44 +171,44 @@ void nz_from_nomdz(MSEBoxModel *bm)
             }
             if(fabs(totdz - (- 1.0 * bp->botz)) > buffer_rounding){
                 diff = totdz - (- 1.0 * bp->botz);
-
+                
                 warn("Sum of dz (%e) in box %d is greater than botz (%e) for that box in bgm file. Difference = %e - correct and retry\n", totdz, b, - 1.0 * bp->botz, diff);
                 fprintf(bm->logFile, "WARNING - Sum of dz (%e) in box %d is greater than botz (%e) for that box in bgm file. Difference = %e - correct and retry\n", totdz, b, - 1.0 * bp->botz, diff);
-
+                
             }
             if(fabs(totnomdz - (- 1.0 * bp->botz)) > buffer_rounding){
                 warn("Sum of nominal_dz (%e) in box %d is greater than botz (%e) for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", totnomdz, b, - 1.0 * bp->botz);
                 fprintf(bm->logFile, "WARNING - Sum of nominal_dz (%e) in box %d is greater than botz (%e) for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", totnomdz, b, - 1.0 * bp->botz);
             }
-
+            
             if(bp->nz != bp->numlayers){
                 warn("The numLayers value for box %d is %d but the number of layers calculated based on nominal_dz is %d - check and retry.\n", b, bp->numlayers, bp->nz);
                 fprintf(bm->logFile, "WARNING - The numLayers value for box %d is %d but the number of layers calculated based on nominal_dz is %d - check and retry.\n", b, bp->numlayers, bp->nz);
             }
             bp->numlayers = bp->nz;
-
-            /* 
+            
+            /*
              // Check whether sum of dz > maxwcbotz
              for(k=0; k<bp->nz; k++){
-                totdz += bp->dz[k];
-                totnomdz += bm->nom_dz[b][k];
+             totdz += bp->dz[k];
+             totnomdz += bm->nom_dz[b][k];
              }
              if(totdz > (- 1.0 * bp->botz))
-                quit("Sum of dz in box %d is greater than botz for that box in bgm file - correct and retry\n", b);
-
+             quit("Sum of dz in box %d is greater than botz for that box in bgm file - correct and retry\n", b);
+             
              if(totnomdz > (- 1.0 * bp->botz))
-                quit("Sum of nominal_dz in box %d is greater than botz for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", b);
-
+             quit("Sum of nominal_dz in box %d is greater than botz for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", b);
+             
              */
         }
     }
-
-//    for(b=0; b<bm->nbox; b++) {
-//    	Box *bp = &bm->boxes[b];
-//    	fprintf(bm->logFile, "%d ", bp->numlayers );
-//    }
-//    fprintf(bm->logFile, "\n");
-//    abort();
+    
+    //    for(b=0; b<bm->nbox; b++) {
+    //    	Box *bp = &bm->boxes[b];
+    //    	fprintf(bm->logFile, "%d ", bp->numlayers );
+    //    }
+    //    fprintf(bm->logFile, "\n");
+    //    abort();
 }
 
 /* Routine to calculate layer volumes from layer thicknesses */

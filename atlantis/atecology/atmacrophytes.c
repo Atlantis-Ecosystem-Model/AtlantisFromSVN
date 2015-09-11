@@ -31,7 +31,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		double *spUptakeNO, double *sphN, double PRatio, double CRatio, double *spUptakeP, double *spUptakeC) {
 
 	double mL_sp = 0.0, this_biom = 0.0, step1 = 0.0, step2 = 0.0, hI_sp = 0.0, hN_sp = 0.0, hSPACE_sp = 0.0,
-			sp_grow = 0.0, uptakeNH = 0.0, uptakeNO = 0.0, uptakeP = 0.0, uptakeC = 0.0;
+			sp_grow = 0.0, uptakeNH = 0.0, uptakeNO = 0.0, uptakeP = 0.0, uptakeC = 0.0, KN_term = 0.0;
 	double ratio = 1.0;
 	double prop_daylight = 1.0;
 	double scale_uptake = 1.0;
@@ -78,21 +78,22 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		*sphN = hN_sp;
 
 		// Space limitation
-		//ratio = sp_biom_sed / sp_biom;
 		ratio = sp_biom_sed / (sp_biom + small_num);
 		hSPACE_sp = (1.0 - exp(-FunctGroupArray[sp_id].speciesParams[Ksub_id]  * ratio)); //changed (1.0-trans) deleted
-
+        
         // If allow for extra space limitation not just due to roots vs leaves
         if (FunctGroupArray[sp_id].speciesParams[flag_lim_id]) {
             hSPACE_sp *= min(1.0, max(0.0, (1.0 - sp_biom / (SPmax * area_hab + small_num))));
         }
             
         // Growth
-		FunctGroupArray[sp_id].growth[cohort] = (this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp*(1.0-trans)); // changed (1-trans) added
+		FunctGroupArray[sp_id].growth[cohort] = (this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp * (1.0-trans)); // changed (1-trans) added
 
 		if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 			fprintf(bm->logFile, "Grow_Macrophytes, %s:%d, this_biom  = %.20e, this_mum =%.20e, hI_sp = %.20e, hN_sp = %.20e, hSPACE_sp = %.20e, trans = %.20e\n",
 					FunctGroupArray[sp_id].groupCode, cohort, this_biom , this_mum, hI_sp, hN_sp, hSPACE_sp, trans);
+            fprintf(bm->logFile, "Ksub = %e, ratio = %e, trans = %e area_hab: %e SPmax: %e fract: %e\n",
+                    FunctGroupArray[sp_id].speciesParams[Ksub_id], ratio, trans, SPmax, area_hab, sp_biom / (SPmax * area_hab + small_num));
 		}
 
 		if(!_finite(hSPACE_sp) || isnan(hSPACE_sp)){
@@ -114,9 +115,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 
 		// Nutrient limitation
 
-		hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, P, PRatio, P0, P1, FunctGroupArray[sp_id].speciesParams[KNepi_id], FunctGroupArray[sp_id].speciesParams[KS_id],
-					FunctGroupArray[sp_id].speciesParams[KF_id], FunctGroupArray[sp_id].speciesParams[KP_id]);
-
+		hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, P, PRatio, P0, P1, FunctGroupArray[sp_id].speciesParams[KNepi_id], FunctGroupArray[sp_id].speciesParams[KS_id], FunctGroupArray[sp_id].speciesParams[KF_id], FunctGroupArray[sp_id].speciesParams[KP_id]);
 
 		// Space limitation (from Bartleson et al)
 		// Alternatively (from Plus et al)
@@ -151,9 +150,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	if(!_finite(FunctGroupArray[sp_id].growth[cohort]) || isnan(FunctGroupArray[sp_id].growth[cohort])){
 		fprintf(bm->logFile, "cohort = %d, this_biom = %e, this_mum = %e, hI_sp = %e, hN_sp = %e, hSPACE_s p= %e\n",
 				cohort, this_biom, this_mum, hI_sp, hN_sp, hSPACE_sp);
-
 		fprintf(bm->logFile, "FunctGroupArray[sp_id].processProps[cohort].growth = %e\n", FunctGroupArray[sp_id].growth[cohort]);
-
 		quit("Seagrass growth is out of control!.");
 
 	}
@@ -165,9 +162,10 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	/** Handle total nutrient uptake **/
 	if (cohort != epiphyte_biomass_id) {
 		/* Calculate sediment nutrient uptake - sediment nutrients */
-		uptakeNH = sp_grow * (NHs / (FunctGroupArray[sp_id].speciesParams[KN_id] + NHs)) * ((FunctGroupArray[sp_id].speciesParams[KN_id] + DINs) / DINs);
-		uptakeNO = sp_grow * (NOs / (FunctGroupArray[sp_id].speciesParams[KN_id] + DINs)) * (FunctGroupArray[sp_id].speciesParams[KN_id]
-				/ (FunctGroupArray[sp_id].speciesParams[KN_id] + NHs)) * (1.0 + FunctGroupArray[sp_id].speciesParams[KN_id] / DINs);
+        KN_term = FunctGroupArray[sp_id].speciesParams[KN_id] * sp_biom_sed / (sp_biom + sp_biom_sed + small_num);
+        
+		uptakeNH = sp_grow * (NHs / (KN_term + NHs)) * ((KN_term + DINs) / DINs);
+		uptakeNO = sp_grow * (NOs / (KN_term + DINs)) * (KN_term / (KN_term + NHs)) * (1.0 + KN_term / DINs);
 
 		/* Cap nutrient uptake to what is available */
 		scale_uptake = 1.0;
@@ -176,6 +174,10 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		if (uptakeNO > NOs)
 			scale_uptake = max(scale_uptake, NOs / uptakeNO);
 
+        
+        
+        
+        
 	} else {
 		/* Calculate nutrient uptake - water column nutrients */
 		uptakeNH = sp_grow * (NH / (FunctGroupArray[sp_id].speciesParams[KN_id] + NH)) * ((FunctGroupArray[sp_id].speciesParams[KN_id] + DIN) / DIN);

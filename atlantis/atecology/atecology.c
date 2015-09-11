@@ -1689,7 +1689,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 						                           - (double)FunctGroupArray[guild].preyEaten[0][habitat_type]
                                                    - FunctGroupArray[guild].indust_dead[0][bm->current_box];
 
-						/**/
+						/**
 						if(guild == bm->which_check){
 							fprintf(llogfp,"Time: %e box%d-%d %s biom: %.20e, sedflux: %.20e, growth: %.20e, lysis: %.20e, mort: %.20e, dead: %.20e, eaten: %Le\n",
 									bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode,
@@ -1698,7 +1698,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 									FunctGroupArray[guild].growth[0], FunctGroupArray[guild].lysis[0],
 									FunctGroupArray[guild].mortality[0], FunctGroupArray[guild].dead[0], FunctGroupArray[guild].preyEaten[0][habitat_type]);
 						}
-						/**/
+						**/
 
 						if(bm->track_atomic_ratio == TRUE){
 
@@ -1822,7 +1822,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	boxLayerInfo->localSEDFlux[Oxygen_i] = boxLayerInfo->localSEDFlux[Oxygen_i] / sporosity;
 
 	boxLayerInfo->localSEDFlux[Si_i] = boxLayerInfo->localSEDFlux[Si_i] / sporosity;
-
+    
 	/**
 	 Temperature
 	 **/
@@ -2658,7 +2658,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 												EPIFAUNA, isGlobal);
 									}
 
-									/**/
+									/**
 									if(guild == bm->which_check){
 										fprintf(llogfp,"Time: %e box%d-%d %s biom: %.20e, sedepiflux: %.20e, dead: %.20e, eaten: %Le\n",
 												bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode,
@@ -2666,7 +2666,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 												boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[0]],
 												dead, grazeEaten);
 									}
-									/**/
+									**/
 
 									if (FunctGroupArray[guild].secondNutrientTracerIndex > 0) {
 										boxLayerInfo->localSEDFlux[FunctGroupArray[guild].secondNutrientTracerIndex]
@@ -2720,7 +2720,6 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	Refractory_Detritus_ROC(bm, llogfp, EPIFAUNA, boxLayerInfo);
 
 	if (it_count == 1) {
-
 		Carrion_ROC(bm, llogfp, EPIFAUNA, boxLayerInfo);
 
 		/**
