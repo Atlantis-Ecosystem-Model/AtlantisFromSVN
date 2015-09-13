@@ -382,6 +382,9 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 
 					FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamScalar;
 					FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamGrowthScalar;
+                    
+                    //if(bm->newmonth)
+                    //    fprintf(bm->logFile,"Time: %e box %d-%d %s-%d has scaled_mum: %e with mum %e Tcorr: %e Scorr: %e pHscalar: %e contamGrowthScalar: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].scaled_mum[cohort], FunctGroupArray[sp].mum[cohort], FunctGroupArray[sp].Tcorr, FunctGroupArray[sp].Scorr, pHscalar, contamGrowthScalar);
 
 					growth_scalar = Ecology_Get_Growth_Scalar(bm, sp, cohort);
 

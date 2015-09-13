@@ -882,7 +882,13 @@ void Apply_Evol_Scalar(MSEBoxModel *bm, int species, int cohort, int ntrait, dou
 	case growth_trait_id:  		/* Growth rate */
 		switch (FunctGroupArray[species].groupAgeType) {
 		case AGE_STRUCTURED:
+            
+            //fprintf(llogfp, "Time: %e %s-%d updating mum trait from %e by evol_scalar: %e", bm->dayt, FunctGroupArray[species].groupCode, cohort, FunctGroupArray[species].mum[cohort], evol_scalar);
+
 			FunctGroupArray[species].mum[cohort] *= evol_scalar;
+                
+            //fprintf(llogfp, " mum now %e\n", FunctGroupArray[species].mum[cohort]);
+                
 			break;
 		case BIOMASS:
 		case AGE_STRUCTURED_BIOMASS:
