@@ -2219,10 +2219,10 @@ void createEvolutionXML (MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_mult_grow_curves", &bm->flag_mult_grow_curves);
 
 	if(bm->flag_do_evolution){
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, max_prop_shift_id, "Maximum proportional change in a parameter", "", XML_TYPE_INTEGER, "0-1");
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, inheritance_id, "Proportional inheritance index", "", XML_TYPE_INTEGER, "0-1");
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, trait_variance_id, "Variance in a trait across genotypes", "", XML_TYPE_INTEGER, "0-1");
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_trait_variance_id, "Minimum variance in a trait across genotypes", "", XML_TYPE_INTEGER, "0-1");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, max_prop_shift_id, "Maximum proportional change in a parameter", "", XML_TYPE_FLOAT, "0-1");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, inheritance_id, "Proportional inheritance index", "", XML_TYPE_FLOAT, "0-1");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, trait_variance_id, "Variance in a trait across genotypes", "", XML_TYPE_FLOAT, "0-1");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_trait_variance_id, "Minimum variance in a trait across genotypes", "", XML_TYPE_FLOAT, "0-1");
 
 		Parse_File(bm, fp, fileName, groupingNode, "ActiveTrait", "^trait_active_[A-Z]{2,3}$", "Trait status", "", XML_TYPE_FLOATARRAY, K_num_traits, TRUE,
 				Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
