@@ -913,6 +913,9 @@ void Apply_Evol_Scalar(MSEBoxModel *bm, int species, int cohort, int ntrait, dou
 			FunctGroupArray[species].speciesParams[min_li_mat_id] *= evol_scalar;
 		} else {
 			FunctGroupArray[species].scaled_FSPB[cohort] *= evol_scalar;
+            
+            if (FunctGroupArray[species].scaled_FSPB[cohort] > 1.0)
+                FunctGroupArray[species].scaled_FSPB[cohort] = 1.0;
 		}
 		break;
 	case reproduce_trait_id:  	/* Reproductive investment - TODO: Will need to make this have a genetic component */
