@@ -261,6 +261,10 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 
 			bm->forceTracerInput[tracerIndex].curFile = 0;
 
+			/* property to specify if this is a 2D or 3D property -assume for now all are 3D.*/
+			/* if required in the future we can allow users to specify */
+			bm->forceTracerInput[tracerIndex].is_valid_z = TRUE;
+
 			free(buf[tracerIndex]);
 		}
 		free(buf);
