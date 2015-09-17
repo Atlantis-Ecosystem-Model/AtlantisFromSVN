@@ -96,7 +96,10 @@ void init_SolarData(MSEBoxModel *bm, FILE *fp, PhyPropertyData *propInput, char 
 	sprintf(buf, "%s_rewind", shortName);
 	readkeyprm_i(fp, buf, &propInput->rewind);
 
-
+    if(propInput->rewind == FALSE) {  // Just inc case looking for swr_rewind and its Solar_radiation_rewind
+        sprintf(buf, "Solar_radiation_rewind");
+        readkeyprm_i(fp, buf, &propInput->rewind);
+    }
 
 	/* Set the min and max values */
 	propInput->min_value = minValue;
