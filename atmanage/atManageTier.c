@@ -1618,8 +1618,9 @@ void getF20_40_48(MSEBoxModel *bm, int species, double *agesel, double *wt, doub
 	double alpha, beta;
 	double fval, spbpr;
 	int i, nfint, a;
-	double spb0 = 0, spfrac, spbf, spbf0 = 0, rec_prog;
-	//double rec_phd;
+    double spb0 = 0, spfrac, spbf, spbf0 = 0;
+    //double rec_prog;
+	double rec_phd;
 	int do_debug = 0;
 
 	//if((bm->debug == debug_ss3) && (bm->which_check == species))
@@ -1645,11 +1646,11 @@ void getF20_40_48(MSEBoxModel *bm, int species, double *agesel, double *wt, doub
 		if (i == 0) spb0 = spbpr;
 		spfrac = spbpr / spb0;
 
-		rec_prog = spfrac / (alpha + beta * spfrac);
-		//rec_phd = (spfrac - alpha) / (beta * spfrac);
+		// rec_prog = spfrac / (alpha + beta * spfrac); // Used 2008 - 2015
+		rec_phd = (spfrac - alpha) / (beta * spfrac);
 
-		spbf = spbpr * rec_prog;
-		//spbf = spbpr * rec_phd;  // Old method prior to 2008
+		// spbf = spbpr * rec_prog; // Used 2008 - 2015
+		spbf = spbpr * rec_phd;
 
 		if (i == 0) spbf0 = spbf;
 
