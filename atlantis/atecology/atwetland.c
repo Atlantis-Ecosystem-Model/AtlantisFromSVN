@@ -349,6 +349,29 @@ void Map_Soil_Output(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
     return;
 }
 
+/*
+ * \brief Get Mangrove cover
+ *
+ */
+double Get_Mangrove_Cover(MSEBoxModel *bm, int sp_id, double sp_biom, double base_area, FILE *llogfp){
+    double ans = 0.0;
+    
+    switch (bm->flag_wetlands_model) { // 0 = off, 1 = simple, 2 = complex
+        case 0:
+            quit ("How ask for growth if not actually active?\n");
+            break;
+        case 1: // Simple forest
+            ans = sp_biom / FunctGroupArray[sp_id].speciesParams[mass_per_area_wood_id];
+            break;
+        case 2: // Leaves and trunks - complicated model
+            ans = base_area / (bm->boxes[bm->current_box].area * FunctGroupArray[sp_id].speciesParams[rel_density_id]);
+            break;
+    }
+    
+    return ans;
+}
+
+
 /**********************************************************************************************************
 *
 * Marsh routines - using Marani et al 2010 (in River, Coastal and Estuarine Morphodynamics)
@@ -434,9 +457,11 @@ void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, i
 	bm->calcTrackedMort[guild][0][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[0] * FunctGroupArray[guild].speciesParams[Mdt_id]);
     
     // Sediments assumed to happen once per time step
+    fprintf(llogfp,"Time %e it_count: %d box %d start smlayerthick: %e ", bm->dayt, it_count, bm->current_box, bm->boxes[bm->current_box].sm.dz[0]);
+
     bm->boxes[bm->current_box].sm.dz[0] += (sed_flux * bm->dt) / bm->boxes[bm->current_box].area;
     
-    fprintf(llogfp,"Time %e box %d marsh reset smlayerthick: %e (sed_flux: %e, dt: %e\n", bm->dayt, bm->current_box, bm->boxes[bm->current_box].sm.dz[0], sed_flux, bm->dt);
+    fprintf(llogfp," reset to: %e (sed_flux: %e, dt: %e area: %e)\n", bm->boxes[bm->current_box].sm.dz[0], sed_flux, bm->dt, bm->boxes[bm->current_box].area);
 
 
 }

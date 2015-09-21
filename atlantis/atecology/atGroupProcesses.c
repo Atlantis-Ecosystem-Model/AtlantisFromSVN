@@ -123,8 +123,10 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 		boxLayerInfo->DetritusProd[WC][DLdet_id] += FunctGroupArray[guild].prodnDL[cohort] + FunctGroupArray[guild].lysis[cohort];
             
         /**/
-        //if(bm->dayt > bm->checkstart)
-            //fprintf(bm->logFile, "WC Time: %e box%d-%d %s wcDLprod: %Lf DLlost: %Lf graze %e prodnDet: %e lysis: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[WC][DLdet_id], boxLayerInfo->DetritusLost[WC][DLdet_id], GRAZEinfo[LabDetIndex][0][WC], FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].lysis[cohort]);
+        if(bm->current_box == bm->checkbox){
+            fprintf(bm->logFile, "WC Time: %e box%d-%d %s wcDLprod: %Lf DLlost: %Lf graze %e prodnDL: %e lysis: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[WC][DLdet_id], boxLayerInfo->DetritusLost[WC][DLdet_id], GRAZEinfo[LabDetIndex][0][WC], FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].lysis[cohort]);
+            fprintf(bm->logFile, "WC Time: %e box%d-%d %s wcDRprod: %Lf DRlost: %Lf graze %e prodnDR: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[WC][DRdet_id], boxLayerInfo->DetritusLost[WC][DRdet_id], GRAZEinfo[RefDetIndex][0][WC], FunctGroupArray[guild].prodnDR[cohort]);
+        }
         /**/
 
 
@@ -144,13 +146,14 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 			boxLayerInfo->DetritusProdGlobal[WC][WC][DRdet_id] += FunctGroupArray[guild].prodnDR[cohort];
 			boxLayerInfo->NutsProdGlobal[WC][WC][NH_id] += FunctGroupArray[guild].releaseNH[cohort];
             
-            /*
-            if(bm->dayt > bm->checkstart)
-                fprintf(bm->logFile, "Time: %e box%d-%d %s wcDLprodGLOBAL: %Lf DLlostGLOBAL: %Lf grazeGLOBAL %e prodnGLOBAL: %e\n",
+            /**/
+            if(bm->current_box == bm->checkbox){
+                fprintf(bm->logFile, "WC Time: %e box%d-%d %s wcDLprodGLOBAL: %Lf DLlostGLOBAL: %Lf grazeGLOBAL %e prodnGLOBAL: %e\n",
                     bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProdGlobal[WC][WC][DLdet_id],
                     boxLayerInfo->DetritusLostGlobal[WC][WC][DLdet_id],
                     GRAZEinfo[LabDetIndex][0][WC], FunctGroupArray[guild].prodnDL[cohort]);
-             */
+            }
+            /**/
 
 		}
 
@@ -191,8 +194,10 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 		boxLayerInfo->NutsProd[SED][NH_id] += FunctGroupArray[guild].releaseNH[cohort];
             
         /**/
-        if(bm->current_box == bm->checkbox)
-            fprintf(bm->logFile, "SED Time: %e box%d-%d %s sedDLprod: %Lf DLlost: %Lf graze %e prodnDet: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[SED][DLdet_id], boxLayerInfo->DetritusLost[SED][DLdet_id], GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
+        if(bm->current_box == bm->checkbox){
+            fprintf(bm->logFile, "SED Time: %e box%d-%d %s sedDLprod: %Lf DLlost: %Lf grazeDL %e prodnDL: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[SED][DLdet_id], boxLayerInfo->DetritusLost[SED][DLdet_id], GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
+            fprintf(bm->logFile, "SED Time: %e box%d-%d %s sedDRprod: %Lf DRlost: %Lf grazeDR %e prodnDR: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[SED][DRdet_id], boxLayerInfo->DetritusLost[SED][DRdet_id], GRAZEinfo[RefDetIndex][0][SED], FunctGroupArray[guild].prodnDR[cohort]);
+        }
         /**/
 
 
@@ -212,11 +217,14 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 			boxLayerInfo->NutsProdGlobal[SED][SED][NH_id] += FunctGroupArray[guild].releaseNH[cohort];
             
             /**/
-            if(bm->current_box == bm->checkbox)
-                fprintf(bm->logFile, "Time: %e box%d-%d %s sedDLprodGLOBAL: %Lf DLlostGLOBAL: %Lf grazeGLOBAL %e prodnGLOBAL: %e\n",
+            if(bm->current_box == bm->checkbox) {
+                fprintf(bm->logFile, "Time: %e box%d-%d %s sedDLprodGLOBAL: %Lf DLlostGLOBAL: %Lf grazeDLGLOBAL %e prodnDLGLOBAL: %e\n",
                     bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProdGlobal[SED][SED][DLdet_id],
-                    boxLayerInfo->DetritusLostGlobal[SED][SED][DLdet_id],
-                    GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
+                    boxLayerInfo->DetritusLostGlobal[SED][SED][DLdet_id],GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
+                fprintf(bm->logFile, "Time: %e box%d-%d %s sedDLRprodGLOBAL: %Lf DRlostGLOBAL: %Lf grazeDRGLOBAL %e prodnDRGLOBAL: %e\n",
+                        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProdGlobal[SED][SED][DRdet_id],
+                        boxLayerInfo->DetritusLostGlobal[SED][SED][DRdet_id],GRAZEinfo[RefDetIndex][0][SED], FunctGroupArray[guild].prodnDR[cohort]);
+            }
              /**/
             
 		}

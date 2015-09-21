@@ -31,7 +31,7 @@ void swrForcingBM(MSEBoxModel *bm, PhyPropertyData *inputData) {
 	if(inputData->atEnd)
 		return;
 
-	//fprintf(bm->logFile, "in swrForcingBM\n");
+	//fprintf(bm->logFile, "LIGHT Time in swrForcingBM\n");
 
 	/* Loop while more time remains in this transport time step */
 	while (tleft > 0) {
@@ -55,23 +55,26 @@ void swrForcingBM(MSEBoxModel *bm, PhyPropertyData *inputData) {
 				if (!_finite(bp->swr)) {
 					quit("%s in %d at time %e is not finite %e\n", b, bm->dayt, inputData->variableName, bp->swr);
 				}
-				/*fprintf(bm->logFile, "Time %e: %s in box %d is set to %e, inputData->tleft= %e, rewind = %d\n",
-						bm->dayt, inputData->variableName, b, bp->swr, inputData->tleft, bm->tempinput.rewind);*/
-			}
+				/**
+                 fprintf(bm->logFile, " LIGHT Time %e: %s in box %d is set to %e, inputData->tleft = %e, rewind = %d\n",
+						bm->dayt, inputData->variableName, b, bp->swr, inputData->tleft, bm->swr_rewindid);
+                 **/
+            }
 
 		}
 
 		inputData->tleft -= dt;
 		tleft -= dt;
 	}
-
-	/* Get more data if necessary, so that time
+    
+    /* Get more data if necessary, so that time
 	 * is updated appropriately
 	 */
 
 	if(inputData->rewind == TRUE){
 		if (inputData->tleft <= 0)
 			get_property(bm, inputData);
+        
 	}
 }
 
@@ -96,7 +99,11 @@ void init_SolarData(MSEBoxModel *bm, FILE *fp, PhyPropertyData *propInput, char 
 	sprintf(buf, "%s_rewind", shortName);
 	readkeyprm_i(fp, buf, &propInput->rewind);
 
-
+    if(propInput->rewind == FALSE) {  // Just inc case looking for swr_rewind and its Solar_radiation_rewind
+        sprintf(buf, "Solar_radiation_rewind");
+        readkeyprm_i(fp, buf, &propInput->rewind);
+        bm->swr_rewindid = propInput->rewind;
+    }
 
 	/* Set the min and max values */
 	propInput->min_value = minValue;

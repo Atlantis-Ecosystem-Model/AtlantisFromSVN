@@ -1984,6 +1984,20 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										bm->dayt, FunctGroupArray[sp].groupCode, n, bm->current_box, bm->current_layer,
 										bm->boxes[ij].tr[0][sn], bm->boxes[ij].tr[0][rn], currentden[sp][n][0][ij],
 										VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], totden[sp][n], newden[sp][n][0][ij], totdenom);
+                                
+                                fprintf(llogfp, "LAND ERROR Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
+                                        FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
+                                        newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
+                                        newden[sp][n][k][ij], n, bm->boxes[ij].tr[k][sn], n,
+                                        bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
+                                
+                                printf("LAND ERROR Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
+                                        FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
+                                        newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
+                                        newden[sp][n][k][ij], n, bm->boxes[ij].tr[k][sn], n,
+                                        bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
+                                
+                                
 
 								quit("%s-%d had negative size or numbers after movement\n", FunctGroupArray[sp].groupCode, n);
 							}
@@ -2004,16 +2018,16 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								FunctGroupArray[sp].allgone[n] = 0;
 							}
 
-							/**
+							/**/
 							//if((do_debug2) && (sp == bm->which_check)){
 							if(sp == bm->which_check){
-								fprintf(llogfp, "END Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
+								fprintf(llogfp, "LAND END Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
 										FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
 										newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
 										newden[sp][n][k][ij], n, bm->boxes[ij].tr[k][sn], n,
 										bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
 							}
-							**/
+							/**/
 
 							init_stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[0][den];
 
@@ -2184,6 +2198,19 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										bm->dayt, FunctGroupArray[sp].groupCode, n, bm->current_box, bm->current_layer,
 										bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], currentden[sp][n][k][ij],
 										VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], totden[sp][n], newden[sp][n][k][ij], totdenom);
+                                
+                                fprintf(llogfp, "ERROR Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
+                                        FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
+                                        newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
+                                        newden[sp][n][k][ij], n, bm->boxes[ij].tr[k][sn], n,
+                                        bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
+                                
+                                printf("ERROR Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
+                                       FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
+                                       newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
+                                       newden[sp][n][k][ij], n, bm->boxes[ij].tr[k][sn], n,
+                                       bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
+                                
 								quit("%s-%d had negative size or numbers after movement\n", FunctGroupArray[sp].groupCode, n);
 							}
 
@@ -2203,7 +2230,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								FunctGroupArray[sp].allgone[n] = 0;
 							}
 
-							/**
+							/**/
 							//if((do_debug2) && (sp == bm->which_check)){
                             if(sp == bm->which_check){
 								fprintf(llogfp, "END Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
@@ -2212,7 +2239,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										newden[sp][n][k][ij], n, bm->boxes[ij].tr[k][sn], n,
 										bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
 							}
-							**/
+							/**/
 
 							/* Update home range information for those species using home ranges */
 							if (sp_ddepend_move == homerange_move) {

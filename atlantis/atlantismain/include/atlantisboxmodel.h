@@ -3685,7 +3685,8 @@ typedef struct {
 
 	int top_layer; /* top layer of first box */
 	int last_box; /* index of last box that is a non-boundary box */
-	double maxwcbotz; /* depth at which water column becomes open lower boundary  (if not hit bottom yet) */
+    int maintain_sedlayer; /* Switch indicating whether the sediment layer is maintained between bounds or not - only used if sednz = 1 */
+    double maxwcbotz; /* depth at which water column becomes open lower boundary  (if not hit bottom yet) */
 	double maxseddz; /* Max thickness for any sediment layer */
 	double minseddz; /* Min thickness for any sediment layer */
 	double max_erosion;/* Max erosion thickness per timestep */
@@ -3778,9 +3779,11 @@ typedef struct {
 	double temp_const_D; /**< Exponent in second step of nonlinear temperature */
 	double **eddy_seasonal; /**< Eddy arrays */
 
+    int dynamic_stress; /**< Flag whether dynamically updating stress due to environmental conditions and shipping activity etc */
 	int supplied_stress; /**< Flag showing whether stress values must be read from
 	 time series file or supplied in initial conditions netcdf file */
 	double min_channel_depth; /**< Minimum channel depth when still counted as flowing vs dry (as tidally emptied) */
+    double stress_silt_thresh; /**< Threshold stress level below which silt deposition is possible (so erosion stops) */
 
 	/**@name
 	 * Run Time variables
@@ -4004,6 +4007,7 @@ typedef struct {
 	 * Temperature and salinity model data input structure
 	 */
 	/*@{*/
+    int use_stressfiles; /**< Flag to indicate whether using shear stress forcing files */
 	int use_tempfiles; /**< Flag to indicate whether using temperature forcing files */
 	int use_saltfiles; /**< Flag to indicate whether using salinity forcing files */
 	int use_pHfiles; /**< Flag to indicate whether using salinity forcing files */
@@ -5059,7 +5063,7 @@ void readBMIceInfo(int fid, char *fielName, MSEBoxModel *bm);
 void readBMLandInfo(int fid, MSEBoxModel *bm);
 void readBMLandData(int fid, int dump, MSEBoxModel *bm);
 
-
+void ReadStress(MSEBoxModel *bm, FILE *llogfp);
 void readBMFisheriesInfo(int fid, MSEBoxModel *bm);
 void read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char *varname, char *varunit, int *id, void(*err)(char *format, ...));
 void read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char *varname, char *varunit, int *id, int *rid, void(*err)(char *format,

@@ -100,8 +100,12 @@ void dz_from_volume(MSEBoxModel *bm)
 			bp->dz[k] = bp->volume[k]/a;
 
 		/* Loop over each sediment layer */
-		for( k=sm->topk; k<sm->nz; k++)
+        for( k=sm->topk; k<sm->nz; k++) {
 			sm->dz[k] = sm->volume[k]/a;
+            
+            if(bp->n == bm->checkbox)
+                fprintf(bm->logFile, "Time: %e %d has smdz: %e as vol: %e and area: %e\n", bm->dayt, bp->n, sm->dz[k], sm->volume[k], a);
+        }
 
 		/* No Loop over each ice layer */
 		for( k=0; k<ice->currentnz; k++){

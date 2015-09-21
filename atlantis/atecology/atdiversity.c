@@ -877,67 +877,77 @@ void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp) {
  *
  */
 void Apply_Evol_Scalar(MSEBoxModel *bm, int species, int cohort, int ntrait, double evol_scalar, FILE *llogfp) {
-    
-    switch (ntrait) {
-        case growth_trait_id:  		/* Growth rate */
-            switch (FunctGroupArray[species].groupAgeType) {
-                case AGE_STRUCTURED:
-                    FunctGroupArray[species].mum[cohort] *= evol_scalar;
-                    break;
-                case BIOMASS:
-                case AGE_STRUCTURED_BIOMASS:
-                    FunctGroupArray[species].mum[cohort] *= evol_scalar;
-                    break;
-            }
-            break;
-        case consumption_trait_id:
-            switch (FunctGroupArray[species].groupAgeType) {
-                case AGE_STRUCTURED:
-                    FunctGroupArray[species].SP_C[cohort] *= evol_scalar;
-                    break;
-                case BIOMASS:
-                case AGE_STRUCTURED_BIOMASS:
-                    FunctGroupArray[species].SP_C[cohort] *= evol_scalar;
-                    break;
-            }
-            break;
-        case maturation_trait_id: 	/* Size of maturity */
-            if(FunctGroupArray[species].speciesParams[min_li_mat_id] > 0) {
-                // If using explicit size at maturation parameter - TODO: Will need to make this have a genetic component
-                FunctGroupArray[species].speciesParams[min_li_mat_id] *= evol_scalar;
-            } else {
-                FunctGroupArray[species].scaled_FSPB[cohort] *= evol_scalar;
-            }
-            break;
-        case reproduce_trait_id:  	/* Reproductive investment - TODO: Will need to make this have a genetic component */
-            FunctGroupArray[species].speciesParams[FSP_id] *= evol_scalar;
-            break;
-        case temp_trait_id:  		/* Temperature tolerance - will need to cover range and effect */
-            // TODO: Need to diversify how these traits work or have co-evolution of traits; and allow options for bounds to expand (i.e. not just one end of window of tolerance to move but both)
-            if (bm->flag_bound_change)
-                FunctGroupArray[species].speciesParams[max_move_temp_id] *= evol_scalar;
-            else
-                FunctGroupArray[species].speciesParams[q10_optimal_temp_id] *= evol_scalar;
-            break;
-        case pH_trait_id:  			/* pH tolerance and level of impact - will need to cover range and effect  */
-            // TODO: As with temperature will need to make this have a genetic component and deal with more aspects of the traits
-            if (bm->flag_bound_change)
-                FunctGroupArray[species].speciesParams[pH_constB_id] *= evol_scalar;
-            else
-                FunctGroupArray[species].speciesParams[pH_constA_id] *= evol_scalar;
-            break;
-        case salt_trait_id:			/* Salinity tolerance - will need to cover range and effect  */
-            // TODO: As with temperature will need to make this have a genetic component and deal with more aspects of the traits
-            if (bm->flag_bound_change)
-                FunctGroupArray[species].speciesParams[min_move_salt_id] *= evol_scalar;
-            else
-                FunctGroupArray[species].speciesParams[salt_correction_id] *= evol_scalar;
-            break;
-        default:
-            quit(" No such trait as yet\n");
-            break;
-    }
-    return;
+
+	switch (ntrait) {
+	case growth_trait_id:  		/* Growth rate */
+		switch (FunctGroupArray[species].groupAgeType) {
+		case AGE_STRUCTURED:
+            
+            //fprintf(llogfp, "Time: %e %s-%d updating mum trait from %e by evol_scalar: %e", bm->dayt, FunctGroupArray[species].groupCode, cohort, FunctGroupArray[species].mum[cohort], evol_scalar);
+
+			FunctGroupArray[species].mum[cohort] *= evol_scalar;
+                
+            //fprintf(llogfp, " mum now %e\n", FunctGroupArray[species].mum[cohort]);
+                
+			break;
+		case BIOMASS:
+		case AGE_STRUCTURED_BIOMASS:
+			FunctGroupArray[species].mum[cohort] *= evol_scalar;
+			break;
+		}
+		break;
+	case consumption_trait_id:
+		switch (FunctGroupArray[species].groupAgeType) {
+		case AGE_STRUCTURED:
+			FunctGroupArray[species].SP_C[cohort] *= evol_scalar;
+			break;
+		case BIOMASS:
+		case AGE_STRUCTURED_BIOMASS:
+			FunctGroupArray[species].SP_C[cohort] *= evol_scalar;
+			break;
+		}
+		break;
+	case maturation_trait_id: 	/* Size of maturity */
+		if(FunctGroupArray[species].speciesParams[min_li_mat_id] > 0) {
+			// If using explicit size at maturation parameter - TODO: Will need to make this have a genetic component
+			FunctGroupArray[species].speciesParams[min_li_mat_id] *= evol_scalar;
+		} else {
+			FunctGroupArray[species].scaled_FSPB[cohort] *= evol_scalar;
+            
+            if (FunctGroupArray[species].scaled_FSPB[cohort] > 1.0)
+                FunctGroupArray[species].scaled_FSPB[cohort] = 1.0;
+		}
+		break;
+	case reproduce_trait_id:  	/* Reproductive investment - TODO: Will need to make this have a genetic component */
+		FunctGroupArray[species].speciesParams[FSP_id] *= evol_scalar;
+		break;
+	case temp_trait_id:  		/* Temperature tolerance - will need to cover range and effect */
+		// TODO: Need to diversify how these traits work or have co-evolution of traits; and allow options for bounds to expand (i.e. not just one end of window of tolerance to move but both)
+		if (bm->flag_bound_change)
+			FunctGroupArray[species].speciesParams[max_move_temp_id] *= evol_scalar;
+		else
+			FunctGroupArray[species].speciesParams[q10_optimal_temp_id] *= evol_scalar;
+		break;
+	case pH_trait_id:  			/* pH tolerance and level of impact - will need to cover range and effect  */
+		// TODO: As with temperature will need to make this have a genetic component and deal with more aspects of the traits
+		if (bm->flag_bound_change)
+			FunctGroupArray[species].speciesParams[pH_constB_id] *= evol_scalar;
+		else
+			FunctGroupArray[species].speciesParams[pH_constA_id] *= evol_scalar;
+		break;
+	case salt_trait_id:			/* Salinity tolerance - will need to cover range and effect  */
+		// TODO: As with temperature will need to make this have a genetic component and deal with more aspects of the traits
+		if (bm->flag_bound_change)
+			FunctGroupArray[species].speciesParams[min_move_salt_id] *= evol_scalar;
+		else
+			FunctGroupArray[species].speciesParams[salt_correction_id] *= evol_scalar;
+		break;
+	default:
+		quit(" No such trait as yet\n");
+		break;
+	}
+	return;
+
 }
 
 double Get_Trait_value(MSEBoxModel *bm, int species, int cohort, int ntrait, FILE *llogfp) {

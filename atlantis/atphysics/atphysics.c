@@ -258,9 +258,15 @@ void initPhysics(MSEBoxModel *bm) {
 
 	/* Read sediment related parameters if necessary */
 	if (bm->sednz > 0) {
+        /* Read in flag as to whether maintain sediment layer thickness or not */
+        readkeyprm_i(pfp, "maintain_sedlayer", &bm->maintain_sedlayer);
+        if(bm->maintain_sedlayer && (bm->sednz > 1))
+            quit("Should only really use maintain_sedlayer if there is only 1 sediment layer. You have %d layers so please set maintain_sedlayer to 0 in force.prm\n", bm->sednz);
+        
 		/* Read maximum and minimum sediment layer thickness */
 		readkeyprm_d(pfp, "maxseddz", &bm->maxseddz);
 		readkeyprm_d(pfp, "minseddz", &bm->minseddz);
+        readkeyprm_d(pfp, "stress_silt_thresh", &bm->stress_silt_thresh);
 
 		for (b = 0; b < bm->nbox; b++) {
 			bm->boxes[b].sm.maxdz = bm->maxseddz;
@@ -366,6 +372,10 @@ void initPhysics(MSEBoxModel *bm) {
 		/* Read switch indicating whether or not to use resuspension model
 		 */
 		readkeyprm_i(pfp, "resuspension", &bm->resuspension);
+        
+        /* Read switch indicating whether or not to use dynamic stress calculations
+         */
+        readkeyprm_i(pfp, "dynamic_stress", &bm->dynamic_stress);
 
 		/* Read switch indicating whether or not to use decay model in water column
 		 */

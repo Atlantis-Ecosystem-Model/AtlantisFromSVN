@@ -129,6 +129,9 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 
 		boxLayerInfo->DebugFluxInfo[RefDetIndex][SED][gain_id] = (double)boxLayerInfo->DetritusProd[SED][DRdet_id] + loss / smLayerThick;
 		boxLayerInfo->DebugFluxInfo[RefDetIndex][SED][loss_id] = (double)boxLayerInfo->DetritusLost[SED][DRdet_id];
+            
+        if(bm->current_box == bm->checkbox)
+            fprintf(llogfp,"Time: %e box %d epiDRreminDiagflux: %e loss: %e smLayerThick: %e\n", bm->dayt, bm->current_box, boxLayerInfo->DebugInfo[bm->K_num_tot_sp][EPIFAUNA][DiagnostDRsed_id], loss, smLayerThick);
 
 		break;
 	case ICE_BASED:
@@ -505,7 +508,6 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 					Si_Flux += (FunctGroupArray[guild].mortality[cohort] + FunctGroupArray[guild].lysis[cohort]
 							+ (double)FunctGroupArray[guild].preyEaten[cohort][habitatType]);
 
-	//				Si_Flux += (FunctGroupArray[guild].lysis[0] + FunctGroupArray[guild].preyEaten[cohort][habitatType]);  // TODO: Why was this only lysis and consumed?
                     /*
                     if (bm->dayt >= bm->checkstart) {
                         fprintf(llogfp,"FunctGroupArray[%s].lysis[%d] = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].lysis[cohort]);
@@ -619,7 +621,7 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int i
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][gain_id] = boxLayerInfo->Nitrification;
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->Denitrification + (double)boxLayerInfo->NutsLost[SED][NO_id];
             
-        /*
+        
         if(bm->current_box == bm->checkbox){
             fprintf(bm->logFile, "Time: %e box %d-%d SED NO flux %e ", bm->dayt, bm->current_box, bm->current_layer,
                         boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex]);
@@ -628,7 +630,7 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int i
             fprintf(bm->logFile, "boxLayerInfo->NutsLost[SED][NO_id] = %Le\n", boxLayerInfo->NutsLost[SED][NO_id]);
                 
         }
-        */
+        
 		break;
 	case EPIFAUNA:
 		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += -(double)boxLayerInfo->NutsLost[WC][NO_id];
@@ -817,7 +819,7 @@ void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 		boxLayerInfo->localSEDFlux[Oxygen_i] = -X_ON * (boxLayerInfo->localSEDFlux[NH3_i] + boxLayerInfo->localSEDFlux[NO3_i]);
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = X_ON * (boxLayerInfo->localSEDFlux[NH3_i]
 				+ boxLayerInfo->localSEDFlux[NO3_i]);
-
+            
 		break;
 	case EPIFAUNA:
 

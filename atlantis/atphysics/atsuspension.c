@@ -36,6 +36,7 @@
 void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogfp)
 {
     int b = 0;
+    double step1;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
@@ -58,7 +59,7 @@ void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogf
 	    /* No - skip this box */
 	    continue;
 
-	if(!bm->supplied_stress){
+	if(bm->dynamic_stress){
         Shipping_stress_ratio = 1.0;
         if(bm->containsShipping) {
             Shipping_stress_ratio = bm->boxes[b].stress / bm->boxes[b].init_stress;
@@ -85,17 +86,37 @@ void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogf
         else
             ask_t = bm->t;
 
-		nxsbs = tsEvalXY(bm->stress,bm->stress_id,ask_t,bp->inside.x,bp->inside.y);
+        if(bm->use_stressfiles)
+            nxsbs = tsEvalXY(bm->stress,bm->stress_id,ask_t,bp->inside.x,bp->inside.y);
+        else {
+            /* Using from Mitchener and Torfs, 1996 relationship */
+            step1 = (1.0 - bm->boxes[bm->current_box].soft) * 300.0;
+            nxsbs = 0.0012 * pow(step1, 1.2);
+        }
+        
 		/*Store new stress values*/
 		bm->boxes[b].stress = nxsbs * Shipping_stress_ratio;  // So don't loose any recent shipping movement effects
         bm->boxes[b].init_stress = nxsbs;
+
+        if (bp->n == bm->checkbox)
+            fprintf(llogfp, " supplied_stress: %d stress: %e nxsbs: %e Shipping_stress_ratio: %e\n", bm->supplied_stress, bm->boxes[b].stress, nxsbs, Shipping_stress_ratio);
 	}
-	bp->erosion_rate = bm->boxes[b].stress * sm->er[sm->topk];
+    
+    if (bm->boxes[b].stress < bm->stress_silt_thresh)
+        bp->erosion_rate = 0.0;
+    else
+        bp->erosion_rate = bm->boxes[b].stress * sm->er[sm->topk];
 	er_limited = bp->erosion_rate;
 
+    if (bp->n == bm->checkbox)
+        fprintf(llogfp, "Time: %e box %d erosion_rate: %e stress: %e smer: %e er_limited: %e tleft: %e test: %e vs max_erosion: %e\n", bm->dayt, bp->n, bp->erosion_rate, bm->boxes[b].stress, sm->er[sm->topk], er_limited, tleft, er_limited*tleft, bm->max_erosion);
+        
 	/* Limit maximum erosion depth in any one time step */
 	if( er_limited*tleft > bm->max_erosion )
 	    er_limited = bm->max_erosion/tleft;
+        
+    if (bp->n == bm->checkbox)
+        fprintf(llogfp, "Time: %e box %d now er_limited: %e", bm->dayt, bp->n, er_limited);
 
 	/* Loop while erosion will occur and more time remains for this step */
 	while( nxsbs > 0.0 && tleft > 0.0 ) {
@@ -113,10 +134,16 @@ void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogf
 	    double pwv = ervol*sm->porosity[tk];
 	    /* New bottom water layer volume */
 	    double newwcvol = bp->volume[0]+pwv;
+        
+        if (bp->n == bm->checkbox)
+            fprintf(llogfp, "Time: %e box %d tleft: %e er: %e erdz: %e", bm->dayt, bp->n, tleft, er, erdz);
 
 	    /* Subtract erosion time for this layer */
 		tleft -= erdz/er;
 
+        if (bp->n == bm->checkbox)
+            fprintf(llogfp, "Time: %e box %d now tleft: %e", bm->dayt, bp->n, tleft);
+        
 	    /* Erode tracers and calculate new water column concentrations */
 	    for(n=0; n<sm->ntr; n++) {
 		if( bm->tinfo[n].insed && bm->tinfo[n].partic ) {
@@ -138,6 +165,17 @@ void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogf
 	    /* Adjust sediment thickness */
 	    sm->dz[tk] -= erdz;
 	    sm->volume[tk] = sm->dz[tk]*bp->area;
+        
+        if(bp->n == bm->checkbox)
+            fprintf(bm->logFile, "Time: %e %d has smdz: %e as erdz: %e\n", bm->dayt, bp->n, sm->dz[tk], erdz);
+        
+        if(bm->maintain_sedlayer) {
+            if (sm->dz[tk] < sm->mindz)
+                sm->dz[tk] = sm->mindz;
+            if (sm->dz[tk] > sm->maxdz)
+                sm->dz[tk] = sm->maxdz;
+        }
+            
 
 	    /* If layer fully eroded, shift to next layer */
 	    if( sm->dz[tk] <= 0.0 ) {

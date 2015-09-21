@@ -672,3 +672,71 @@ void writeInputs(FILE *fp, MSEBoxModel *bm, double *inp) {
 	fprintf(fp, "\n");
 }
 
+
+/*****************************************************************************************************************//***
+ Routine to deal with read-in of stress data
+ 
+ Read the bottom stress data, hydrodynamic time units, from timeseries unless supplied
+ initial conditons file
+
+***//******************************************************************************************************************/
+/* Read the bottom stress data, hydrodynamic time units, from timeseries unless supplied
+ initial conditons file */
+
+void ReadStress(MSEBoxModel *bm, FILE *llogfp) {
+    FILE *fp;
+    int b;
+    double ask_t, step1;
+    
+    /* Open parameter file */
+    if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
+        quit("read_force: Can't open %s%s\n", bm->inputFolder,bm->forceIfname);
+    
+    readkeyprm_i(fp, "use_stressfiles", &bm->use_stressfiles);
+    
+    if (!bm->supplied_stress && bm->use_stressfiles) {
+        
+        if (bm->resuspension) {
+            if(bm->ts_on_hydro_time)
+                read_bm_ts(bm, "BottomStress", &bm->stress, bm->hd.t_units, "nxsbs", "1", &bm->stress_id, quit);
+            else
+                read_bm_ts(bm, "BottomStress", &bm->stress, bm->t_units, "nxsbs", "1", &bm->stress_id, quit);
+        } else {
+            if(bm->ts_on_hydro_time)
+                read_bm_ts(bm, "BottomStress", &bm->stress, bm->hd.t_units, "nxsbs", "1", &bm->stress_id, warn);
+            else
+                read_bm_ts(bm, "BottomStress", &bm->stress, bm->t_units, "nxsbs", "1", &bm->stress_id, warn);
+        }
+    
+        for (b = 0; b < bm->nbox; b++) {
+            /* Store initial stress values if not already loaded */
+    
+            /* FIX - if not supplied in initial conditions file then
+             need to have it so that if stress file is there than
+             read in otherwise set to zero  i.e. need to base it on
+             outcome of above call. */
+        
+            if (bm->ts_on_hydro_time)
+                ask_t = bm->hd.t;
+            else
+                ask_t = bm->t;
+        
+            if (bm->resuspension)
+                bm->boxes[b].stress = tsEvalXY(bm->stress, bm->stress_id, ask_t, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
+            else
+                bm->boxes[b].stress = 0.0;
+        }
+    } else {
+        /* Otherwise use a relationship with mud - from Mitchener and Torfs, 1996. Erosion of mud/sand mixtures. Coastal Engineering. V29. 1-25. */
+        for (b = 0; b < bm->nbox; b++) {
+            step1 = (1.0 - bm->boxes[bm->current_box].soft) * 300.0;
+            bm->boxes[b].stress = 0.0012 * pow(step1, 1.2);
+        }
+    }
+    
+    /* Close parameter file */
+    fclose(fp);
+
+    return;
+}
+

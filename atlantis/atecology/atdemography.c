@@ -493,15 +493,17 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
  */
 double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, double FSPB_SP, FILE *llogfp) {
 	double WforS, Wgt, Spwn, Wgtcheck;
-
+    double RN_buf = 0.999999999;
+    
 	WforS = (1.0 + X_RS) * SN;
 	Wgt = SN + RN;
 	Spwn = FSP_SP * WforS - KSPA_SP;
 	Wgtcheck = FSPB_SP * RN;
-	if (Wgt < WforS)
+    if (Wgt < WforS)
 		Spwn = Spwn - (WforS - Wgt);
-	if (Spwn < 0.0)
+    if (Spwn < 0.0)
 		Spwn = 0.0;
+
 	if (Wgtcheck > RN) {
 		/* This was adopted from ERSEM way back when, it should never actually happen
 		 as FSPB_SP <= 1 (or should be at any rate!!!!) */
@@ -510,7 +512,11 @@ double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, 
 		else
 			Spwn = RN;
 	}
-
+    
+    // Sanity check
+    if (Spwn > RN)
+        Spwn = RN * RN_buf;
+    
 	return (Spwn);
 }
 
@@ -1024,9 +1030,9 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 		EMBRYO[species].TotSpawn[recieve_ngene] += EMBRYO[species].IndSpawn[cohort] * VERTinfo[species][cohort][DEN_id];
 
 		if (do_debug && (bm->which_check == species)) {
-			fprintf(llogfp, "Time: %e, %s TotSpawn: %e, IndSpawn[%d]: %e, DEN: %e, FSPB: %e, SN: %e, RN: %e, FSP: %e, KSPA: %e\n", bm->dayt,
+			fprintf(llogfp, "Time: %e, %s TotSpawn: %e, IndSpawn[%d]: %e, DEN: %e, FSPB: %e, SN: %e, RN: %e, FSP: %e, KSPA: %e step1: %e\n", bm->dayt,
 					FunctGroupArray[species].groupCode, EMBRYO[species].TotSpawn[ngene], cohort, EMBRYO[species].IndSpawn[cohort], VERTinfo[species][cohort][DEN_id],
-					FunctGroupArray[species].scaled_FSPB[cohort], VERTinfo[species][cohort][SN_id], VERTinfo[species][cohort][RN_id], FSP_sp, KSPA_sp);
+					FunctGroupArray[species].scaled_FSPB[cohort], VERTinfo[species][cohort][SN_id], VERTinfo[species][cohort][RN_id], FSP_sp, KSPA_sp, step1);
 		}
 
 		/* If semelparous reproduction */

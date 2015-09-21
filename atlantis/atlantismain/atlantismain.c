@@ -614,7 +614,7 @@ int main(int argc, char *argv[]) {
  Basic model initialisation
  */
 void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
-	double cellvol, ask_t;
+	double cellvol;
 	int ij, traceid, den, rn, sn, fgIndex, i;
 	int fid, fid2 = -1, fid3, fid4, fid5  =-1, b, k, totname, totnz;
 	long n = 0;
@@ -1105,55 +1105,25 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		dtr = Util_Alloc_Init_3D_Double(bm->ntracer, bm->wcnz, bm->nbox, 0.0);
 	}
 
-	/* Read the bottom stress data, hydrodynamic time units, from timeseries unless supplied
-	 initial conditons file */
-	if (!bm->supplied_stress) {
-        
-        if (bm->resuspension) {
-            if(bm->ts_on_hydro_time)
-                read_bm_ts(bm, "BottomStress", &bm->stress, bm->hd.t_units, "nxsbs", "1", &bm->stress_id, quit);
-            else
-                read_bm_ts(bm, "BottomStress", &bm->stress, bm->t_units, "nxsbs", "1", &bm->stress_id, quit);
-		} else {
-            if(bm->ts_on_hydro_time)
-                read_bm_ts(bm, "BottomStress", &bm->stress, bm->hd.t_units, "nxsbs", "1", &bm->stress_id, warn);
-            else
-                read_bm_ts(bm, "BottomStress", &bm->stress, bm->t_units, "nxsbs", "1", &bm->stress_id, warn);
+    /* Deal with stress data */
+    ReadStress(bm, logfp);
+    
+    /* Get first and last box ids - for executing once per model purposes */
+    bm->first_box = -1;
+    bm->last_box = -1;
+    for (b = 0; b < bm->nbox; b++) {
+        /* Get box id number for first non-boundasry box of the model */
+        if ((bm->boxes[b].type != BOUNDARY) && (bm->first_box < 0)) {
+            bm->first_box = b;
+            bm->top_layer = bm->boxes[b].nz - 1;
         }
-	}
-	bm->first_box = -1;
-	bm->last_box = -1;
-	for (b = 0; b < bm->nbox; b++) {
-		/* Store initial stress values if not already loaded */
+        /* And id od last box */
+        if ((bm->boxes[b].type != BOUNDARY) && (b > bm->last_box)) {
+            bm->last_box = b;
+        }
+    }
 
-		if (!bm->supplied_stress) {
-			/* FIX - if not supplied in initial conditions file then
-			 need to have it so that if stress file is there than
-			 read in otherwise set to zero  i.e. need to base it on
-			 outcome of above call. */
-            
-            if (bm->ts_on_hydro_time)
-                ask_t = bm->hd.t;
-            else
-                ask_t = bm->t;
-
-			if (bm->resuspension)
-				bm->boxes[b].stress = tsEvalXY(bm->stress, bm->stress_id, ask_t, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
-			else
-				bm->boxes[b].stress = 0.0;
-		}
-
-		/* Get box id number for first non-boundasry box of the model */
-		if ((bm->boxes[b].type != BOUNDARY) && (bm->first_box < 0)) {
-			bm->first_box = b;
-			bm->top_layer = bm->boxes[b].nz - 1;
-		}
-
-		if ((bm->boxes[b].type != BOUNDARY) && (b > bm->last_box)) {
-			bm->last_box = b;
-		}
-	}
-
+    
 	/* Initialise remaining BoxModel arrays */
 	AllocateArrayMemory(bm, logfp);
 

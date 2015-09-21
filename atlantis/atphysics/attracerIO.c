@@ -717,7 +717,7 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 			for (k = 0; k < bm->sednz; k++)
 				bm->sedtr[b][k][i] = (double) val[b][k + bm->wcnz];
 
-			/* If the stress tracer then store in box stress attribute */
+			/* If the stress tracer then store in box stress attribute */            
 			if (strcmp(bm->tinfo[i].name, "Stress") == 0) {
 				if (bm->sedtr[b][0][i] > 0) {
 					bm->boxes[b].stress = bm->sedtr[b][0][i];

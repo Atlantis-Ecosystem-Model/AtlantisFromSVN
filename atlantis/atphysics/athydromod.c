@@ -171,9 +171,6 @@ void get_hydro(MSEBoxModel *bm)
 		ncvarget(bm->hd.fid,bm->hd.b_vid,start,count,bm->hd.bbuf[0][0][0]);
 		ncvarget(bm->hd.fid,bm->hd.k_vid,start,count,bm->hd.kbuf[0][0][0]);
 
-
-
-
 		bm->hd.bufstart = stepnum;
 		bm->hd.bufend = stepnum + count[0] - 1;
 		free4dInput(array);

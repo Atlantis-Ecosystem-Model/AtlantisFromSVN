@@ -518,10 +518,10 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 		if (!bm->supplied_stress)
 			surf_stress = (double) pBox->stress / 1000.0;
-		else
+		else  // Used if supplied as initial condition or using relationship from Mitchener and Torfs, 1996 */
 			surf_stress = (double) pBox->stress;
 
-		/* Note pBox->stress are the surface stresses from the hydrodunamic model
+		/* Note pBox->stress are the surface stresses from the hydrodynamic model
 		 and the division by 1000 just gets them into the correct
 		 units (i.e. its a unit conversion constant) - based on the
 		 same conversion made in the transport model. */

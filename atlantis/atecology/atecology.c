@@ -2032,7 +2032,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 			epiFishing = 0, TotFlux = 0;
 
 	double sp_scalar = 0.0, Wgt = 1.0;
-	int guild, kij, i, flag_sp, nf, ct, flagimposecatch;
+	int guild, kij, i, flag_sp, nf, ct, flagimposecatch, mg_id;
 	int max_flux_id = -1;
 	int flux_model_id = -1;
 	int flux_sp = -1;
@@ -2040,6 +2040,8 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	int fgIndex, cohort, hab, index;
 	HABITAT_TYPES habitat_type = EPIFAUNA;
 	double Epifauna = 0, Infauna = 0;
+    double biomass = 0, base_area, tree_diam;
+    
 	int isGlobal;
 	double *initialIceBiomass;
 	double *initialLandBiomass;
@@ -2820,41 +2822,55 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	 **/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isCover == TRUE) {
-			double biomass = 0;
-			/* If the habitat type is epifauna use the that biomass - else if its sediment use sediment (covers the MB case) */
-			switch (FunctGroupArray[guild].habitatType) {
-			case WC:
-				biomass = initialWaterBiomass[FunctGroupArray[guild].totNTracers[0]];
-				break;
-			case SED:
-				biomass = initialSedBiomass[FunctGroupArray[guild].totNTracers[0]];
-				break;
-			case EPIFAUNA:
-				biomass = 0.0;
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
-					biomass += initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
-				}
-				break;
-			case LAND_BASED:
-				biomass = 0.0;
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
-					biomass += initialLandBiomass[FunctGroupArray[guild].totNTracers[cohort]];
-				}
-				break;
-			case ICE_BASED:
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
-					biomass += initialIceBiomass[FunctGroupArray[guild].totNTracers[cohort]];
-				}
-				break;
-			}
 
-			if (FunctGroupArray[guild].speciesParams[flag_lim_id] == FALSE){
-				boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = min(1.0, biomass / FunctGroupArray[guild].speciesParams[max_id]);
-			}else{
-				boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer]
-						= min(1.0, biomass / (50.0 * FunctGroupArray[guild].speciesParams[thresh_id]));
+            /* If the habitat type is epifauna use the that biomass - else if its sediment use sediment (covers the MB case) */
+            switch (FunctGroupArray[guild].habitatType) {
+                case WC:
+                    biomass = initialWaterBiomass[FunctGroupArray[guild].totNTracers[0]];
+                    break;
+                case SED:
+                    biomass = initialSedBiomass[FunctGroupArray[guild].totNTracers[0]];
+                    break;
+                case EPIFAUNA:
+                    biomass = 0.0;
+                    for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+                        biomass += initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+                    }
+                    break;
+                case LAND_BASED:
+                    biomass = 0.0;
+                    for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+                        biomass += initialLandBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+                    }
+                    break;
+                case ICE_BASED:
+                    for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+                        biomass += initialIceBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+                    }
+                    break;
+            }
+            
 
-			}
+            if (FunctGroupArray[guild].speciesParams[flag_lim_id] == FALSE){
+                boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = min(1.0, biomass / FunctGroupArray[guild].speciesParams[max_id]);
+            } else {
+                boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = min(1.0, biomass / (50.0 * FunctGroupArray[guild].speciesParams[thresh_id]));
+            }
+            
+            /* For Mangroves this needs to be done in a slightly different way */
+            if (FunctGroupArray[guild].groupType == MANGROVES ){
+                biomass = 0.0;
+                base_area = 0.0;
+                mg_id = (int)(FunctGroupArray[guild].speciesParams[mangroveID_id]);
+                
+                for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+                    tree_diam = MangrovePrm[mg_id].tree_diameter[cohort];
+                    biomass += initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+                    base_area += ( 3.1415926 * (tree_diam * 0.5) * (tree_diam * 0.5)) * initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+                }
+                boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = Get_Mangrove_Cover(bm, guild, biomass, base_area, llogfp);
+            }
+
 		}
 	}
 
