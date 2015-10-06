@@ -431,7 +431,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	int sp, b, sp_active, i, spage, k, pid, pred, prey, chrtstage, preyage,
 	spmigrate, age_mat, check_for_ts, checkspot, done_it, done_itA, hab;
 	double sum = 0.0;
-	char convertedXMLFileName[50];
+	char convertedXMLFileName[STRLEN];
 	double totavail = 0.0;
 	int ncohort;
 	int max_stock;

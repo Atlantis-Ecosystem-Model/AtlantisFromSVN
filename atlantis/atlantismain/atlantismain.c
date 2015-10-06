@@ -1610,8 +1610,10 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Set-up market arrays */
-	bm->MARKETprms = Util_Alloc_Init_3D_Double(K_num_market_prm, bm->K_num_tot_sp, bm->K_num_markets, 0.0);
-	bm->MARKETmonth = Util_Alloc_Init_3D_Double(12, bm->K_num_tot_sp, bm->K_num_markets, 0.0);
+	if(bm->K_num_markets > 0){
+		bm->MARKETprms = Util_Alloc_Init_3D_Double(K_num_market_prm, bm->K_num_tot_sp, bm->K_num_markets, 0.0);
+		bm->MARKETmonth = Util_Alloc_Init_3D_Double(12, bm->K_num_tot_sp, bm->K_num_markets, 0.0);
+	}
 
 	/* Set-up fuel arrays */
 	bm->FUELprms = Util_Alloc_Init_1D_Double(K_num_fuel_prm, 0.0);
@@ -2016,8 +2018,10 @@ void modelshutdown(MSEBoxModel *bm) {
 	/* Free market arrays */
 	printf("Freeing market arrays\n");
 
-	free3d(bm->MARKETprms);
-	free3d(bm->MARKETmonth);
+	if(bm->K_num_markets > 0){
+		free3d(bm->MARKETprms);
+		free3d(bm->MARKETmonth);
+	}
 
 	/* Free market arrays */
 	printf("Freeing fuel arrays\n");

@@ -18,7 +18,7 @@
  */
 void Implementation_Init(MSEBoxModel *bm, FILE *llogfp){
 
-	char convertedXMLFileName[50];
+	char convertedXMLFileName[STRLEN];
 
 	if ( !bm->flag_fisheries_on ){
 		return;
