@@ -293,8 +293,8 @@ static void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp);
  */
 void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 
-	char fisheriesfile[120];
-	char convertedXMLFileName[50];
+	char fisheriesfile[STRLEN];
+	char convertedXMLFileName[STRLEN];
 
 	double totTAC = 0;
 	int fishery_id, guild, flagimposeeffort, sp, b, i, flagrecruit_sp, nf, count_it, ij, flagF, flagfcmpa,
