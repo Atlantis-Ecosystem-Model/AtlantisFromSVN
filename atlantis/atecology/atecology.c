@@ -3978,7 +3978,7 @@ void Land_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *
                    boxLayerInfo->localEPIFlux, llogfp);
         
 		Textfile_Dump(bm, llogfp);
-		quit("Got an QNAN result box: %d, layer: %d on day: %e, iceflux: %e\n", bm->current_box, bm->current_layer, bm->dayt, landFlux);
+		quit("Got an QNAN result box: %d, layer: %d on day: %e, landflux: %e\n", bm->current_box, bm->current_layer, bm->dayt, landFlux);
 	}
     
 	free1d(initialBiomass);

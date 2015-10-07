@@ -251,6 +251,6 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
     }
     bp->volume[0] -= newpor*depvol;
     if( bp->volume[0] <= 0.0 )
-        quit("deposit: Bottom water column layer filled with sediment, box %d, t = %.10g\n",bp->n, bm->t);
+        quit("deposit: Bottom water column layer filled with sediment, box %d, t = %.10g (newpor: %e depvol: %e latest_add: %e)\n",bp->n, bm->t, newpor, depvol, newpor*depvol);
     bp->dz[0] = bp->volume[0]/bp->area;
 }

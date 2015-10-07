@@ -1199,8 +1199,7 @@ double Check_OverWintering(MSEBoxModel *bm, FILE *llogfp, int sp_id)
  */
 void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, int macro_producer, double sp_biom,
 		double DIN, double NH, double NO, double Si, double Fe, double P, double PRatio, double C, double CRatio,
-		double IRR, double mum, double E_sp, double mL_other, double SPmax,
-		double area_hab, double *spUptakeNO,
+		double IRR, double mum, double E_sp, double mL_other, double SPmax, double area_hab, double *spUptakeNO,
 		double *spUptakeSi, double *spUptakeFe, double *spUptakeP,  double *spUptakeC, double *sphN) {
 
 	double hN_sp, hI_sp, sp_grow, scale_uptake, uptakeNH, uptakeNO, uptakeSi, uptakeFe, uptakeP = 0, uptakeC = 0;
@@ -1213,7 +1212,8 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	double P0 = FunctGroupArray[sp_id].speciesParams[P_min_internal_id];
 	double P1 = FunctGroupArray[sp_id].speciesParams[P_max_internal_id];
 
-	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+	//if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+    if ( bm->current_box == bm->checkbox ) {
 		fprintf(
 			llogfp,
 			"Primary_Production parameters: sp_id = %d, micro_case = %d, lim_case = %d, macro_producer = %d, sp = %.20e, DIN = %.20e, NH = %.20e, NO = %.20e, Si = %.20e, Fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e, KI_sp = %.20e, IRR = %.20e, OPT_IRR_sp = %.20e, mum_sp = %.20e, E_sp = %.20e, KLYS_sp = %.20e, mL_other = %.20e, SPmax = %.20e, area_hab = %.20e, mL_sp = %.20e\n",
@@ -1232,10 +1232,11 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 	if(hN_sp <= small_num){
 
-		fprintf(bm->logFile, "group %s is nutrient limited in box %d, layer %d, DIN (NO + NH) = %e, Si = %e, Fe = %e, P = %e\n",  FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer,
-						DIN, Si, Fe, P);
-		warn("group %s is nutrient limited in box %d, layer %d, DIN (NO + NH) = %e, Si = %e, Fe = %e, P = %e\n",  FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer,
-				DIN, Si, Fe, P);
+        //if(bm->newmonth){
+        if ( bm->current_box == bm->checkbox ) {
+            fprintf(bm->logFile, "group %s is nutrient limited in box %d, layer %d, DIN (NO + NH) = %e, Si = %e, Fe = %e, P = %e\n",  FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer, DIN, Si, Fe, P);
+            warn("group %s is nutrient limited in box %d, layer %d, DIN (NO + NH) = %e, Si = %e, Fe = %e, P = %e\n",  FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer, DIN, Si, Fe, P);
+        }
 	}
 
 	*sphN = hN_sp;
@@ -1264,6 +1265,13 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
                 warn("Group %s has no suitable substrate habitats in box %d, layer %d. Will result in 0 growth.\n",
 					FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer);
 		}
+        
+        //if ((sp_id == bm->which_check) && ( bm->current_box == bm->checkbox )) {
+        if ( bm->current_box == bm->checkbox ) {
+                fprintf(bm->logFile, "Time: %e group %s box %d-%d area_hab: %e SPmax: %e sp_biom: %e minmax: %e\n", bm->dayt, FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer, area_hab, SPmax, sp_biom, min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num)))));
+            }
+
+        //}
 	}
 
 	/* Check for encystment
@@ -1299,13 +1307,13 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 	/* Cap nutrient uptake to what is available */
 	scale_uptake = 1.0;
-	if (uptakeNH > NH)
+	if ((uptakeNH > NH) && (uptakeNH > 0.0))
 		scale_uptake = NH / uptakeNH;
-	if (uptakeNO > NO)
+	if ((uptakeNO > NO) && (uptakeNO > 0.0))
 		scale_uptake = max(scale_uptake, NO / uptakeNO);
-	if (uptakeSi > Si)
+	if ((uptakeSi > Si) && (uptakeSi > 0.0))
 		scale_uptake = max(scale_uptake, Si / uptakeSi);
-	if (uptakeFe > Fe)
+	if ((uptakeFe > Fe) && (uptakeFe > 0.0))
 		scale_uptake = max(scale_uptake, Fe / uptakeFe);
 
 	/* Assign uptake */
@@ -1372,9 +1380,10 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	 **/
 	//if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
     //if (((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox))  && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop) && (bm->which_check == sp_id)){
-    if (((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox))  && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
-		fprintf(llogfp, "Primary_Production outcomes Time: %e %s box%d-%d, growth: %.20e, uptakeNH: %.20e, uptakeNO: %.20e, uptakeSi: %.20e, uptakeFe: %.20e, mortality: %.20e, lysis: %.20e, maxPhagotrophy: %.20e, hN_sp: %.20e\n",
-			bm->dayt, FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].growth[0], FunctGroupArray[sp_id].uptakeNH[0], *spUptakeNO, *spUptakeSi, *spUptakeFe, FunctGroupArray[sp_id].mortality[0], FunctGroupArray[sp_id].lysis[0], FunctGroupArray[sp_id].maxPhagotrophy, *sphN);
+    //if (((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox))  && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
+    if ( bm->current_box == bm->checkbox || bm->current_box == 38) {
+		fprintf(llogfp, "Primary_Production outcomes Time: %e %s box%d-%d, growth: %.20e, uptakeNH: %.20e, uptakeNO: %.20e, uptakeSi: %.20e, uptakeFe: %.20e, mortality: %.20e, lysis: %.20e, maxPhagotrophy: %.20e, hN_sp: %.20e DIN: %e NH: %e, scale_uptake: %e\n",
+			bm->dayt, FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].growth[0], FunctGroupArray[sp_id].uptakeNH[0], *spUptakeNO, *spUptakeSi, *spUptakeFe, FunctGroupArray[sp_id].mortality[0], FunctGroupArray[sp_id].lysis[0], FunctGroupArray[sp_id].maxPhagotrophy, *sphN, DIN, NH, scale_uptake);
 
 		fprintf(llogfp,"%s sp_grow: %e, sp: %e, mum: %e, hN_sp: %e, hI_sp: %e, eddy_strength: %e, eddy_scale: %e, min: %e, (SPmax = %e, area_hab = %e)\n",
 				FunctGroupArray[sp_id].groupCode, sp_grow, sp_biom, mum, hN_sp,
@@ -1777,10 +1786,11 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
 
 	area_hab = (sp_likeREEF * area_reef * BED_scale[reef_id]) + (sp_likeFLAT * area_flat * BED_scale[flat_id]) + (sp_likeSOFT * area_soft * BED_scale[soft_id]);
 
-    /*
+    /**/
+    if ((bm->which_check == guild) && (bm->current_box == bm->checkbox))
      fprintf(bm->logFile,"Time: %e %s box%d-%d physical area_hab: %e\n",
             bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, area_hab);
-    */
+    /**/
     
     if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
     	fprintf(bm->logFile, "Group %s cohort %d area_hab = %e\n", FunctGroupArray[guild].groupCode, cohort, area_hab);
@@ -1853,10 +1863,11 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
         if ( area_hab > remaining_space )
             area_hab = remaining_space;
 
-        /*
+        /**/
+        if ((bm->which_check == guild) && (bm->current_box == bm->checkbox))
             fprintf(bm->logFile,"Time: %e %s box%d-%d physical area_hab: %e remaining_space: %e compete_space: %e\n",
                 bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, area_hab, remaining_space, compete_space);
-         */
+         /**/
     }
 
 	return area_hab;

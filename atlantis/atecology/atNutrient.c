@@ -382,7 +382,7 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] = gain + (double)boxLayerInfo->NutsProd[WC][NH_id];
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = loss + (double)boxLayerInfo->NutsLost[WC][NH_id];
 
-        /*
+        /**/
         if(bm->current_box == bm->checkbox){
             fprintf(bm->logFile, "Time: %e box %d-%d NH flux %e boxLayerInfo->DONremin = %e ", bm->dayt, bm->current_box, bm->current_layer,
                     boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex], boxLayerInfo->DONremin);
@@ -394,7 +394,7 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
             fprintf(bm->logFile, "boxLayerInfo->NutsLost[WC][NH_id] = %Le\n", boxLayerInfo->NutsLost[WC][NH_id]);
                 
         }
-        */
+        /**/
             
 		break;
 	case SED:

@@ -608,10 +608,13 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 					 * The specific growth rate mu is the product of a maximum growth rate, mum, a
 					 * light-limitation factor hI, and a nutrient limitation factor, hN.
 					 */
+                    
 					/* Nutrient limitation allows for N or Si limitation and calculate uptake of NO3, NH4
 					 */
-					Primary_Production(bm, llogfp, guild, bm->flagmicro, bm->flagnut, 0, initialBiomass,
-							boxLayerInfo->DIN, NH, NO, Si, Fe, P, PRatio,  C, CRatio, IRR, FunctGroupArray[guild].scaled_mum[0], 1.0, 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
+                    area_hab = Get_Species_Area_Hab(bm, guild, 0, boxLayerInfo);
+                    
+					Primary_Production(bm, llogfp, guild, bm->flagmicro, bm->flagnut, bm->flag_arealim_MPB, initialBiomass,
+							boxLayerInfo->DIN, NH, NO, Si, Fe, P, PRatio,  C, CRatio, IRR, FunctGroupArray[guild].scaled_mum[0], 1.0, 0, FunctGroupArray[guild].speciesParams[max_id], area_hab, &uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
 
 					boxLayerInfo->NutsLost[habitatType][NH_id] += FunctGroupArray[guild].uptakeNH[cohort];
 					boxLayerInfo->NutsLost[habitatType][NO_id] += uptakeNO;
@@ -736,6 +739,11 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 					boxLayerInfo->NutsLost[WC][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / wcLayerThick;
 					boxLayerInfo->NutsLost[WC][NO_id] += uptakeNO / wcLayerThick;
                     
+                    if(bm->current_box == bm->checkbox) {
+                        fprintf(llogfp, "Time: %e %d-%d %s-%d growing with uptake: %e wcLayerThick: %e NutsLost: %Le\n",
+                                bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].uptakeNH[cohort], wcLayerThick, boxLayerInfo->NutsLost[WC][NH_id]);
+                    }
+                    
                     if(bm->track_atomic_ratio == TRUE){
                         boxLayerInfo->NutsLost[WC][P_id] += uptakeP / wcLayerThick;
                         boxLayerInfo->NutsLost[WC][C_id] += uptakeC / wcLayerThick;
@@ -797,6 +805,11 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 				boxLayerInfo->NutsLost[WC][NO_id] += uptakeNO / wcLayerThick;
 				boxLayerInfo->NutsLost[WC][P_id] += uptakeP / wcLayerThick;
 				boxLayerInfo->NutsLost[WC][C_id] += uptakeC / wcLayerThick;
+
+                if(bm->current_box == bm->checkbox) {
+                    fprintf(llogfp, "Time: %e %d-%d %s-%d algal version growing with uptake: %e wcLayerThick: %e NutsLost: %Le\n",
+                            bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].uptakeNH[cohort], wcLayerThick, boxLayerInfo->NutsLost[WC][NH_id]);
+                }
 
 				if(bm->ecotest > 1){
 					if(!_finite((double)boxLayerInfo->NutsLost[WC][NH_id])){
@@ -1233,6 +1246,12 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		boxLayerInfo->NutsLost[WC][NO_id] += uptakeNO / wcLayerThick;
 		boxLayerInfo->NutsLost[WC][P_id] += uptakeP / wcLayerThick;
 		boxLayerInfo->NutsLost[WC][C_id] += uptakeC / wcLayerThick;
+        
+        if(bm->current_box == bm->checkbox) {
+            fprintf(llogfp, "Time: %e %d-%d %s-%d coral growing with uptake: %e wcLayerThick: %e NutsLost: %Le\n",
+                    bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].uptakeNH[cohort], wcLayerThick, boxLayerInfo->NutsLost[WC][NH_id]);
+        }
+
 
 		/* Do bleaching and recovery - here as a zooxanethllae related activity not a consumer activity */
 		Do_Bleaching(bm, llogfp, guild, cohort, initialBiomass);
@@ -1462,6 +1481,12 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			 phagotrophy. */
 
 			boxLayerInfo->NutsLost[WC][NH_id] += FunctGroupArray[guild].uptakeNH[cohort];
+                
+            if(bm->current_box == bm->checkbox) {
+                fprintf(llogfp, "Time: %e %d-%d %s-%d DF growing with uptake: %e NutsLost: %Le\n",
+                        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].uptakeNH[cohort], boxLayerInfo->NutsLost[WC][NH_id]);
+            }
+
 
 			if(bm->ecotest > 1){
 				if(!_finite((double)boxLayerInfo->NutsLost[WC][NH_id])){

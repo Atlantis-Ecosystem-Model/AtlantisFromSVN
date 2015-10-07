@@ -4194,6 +4194,7 @@ typedef struct {
 	int flagmodelpH; /**< Flag indicating whether using pH data or algorithm related to salinity */
 	int flagnut; /**< Flag indicating what form of nutrient limitation to use */
 	int flagmicro; /**< Flag indicating whether to use micro-nutrient limitation or not */
+    int flag_arealim_MPB; /**< Flag indicating whether microphytobenthos is area limited or not */
 	int flagtempchange; /**< Flag indicating whether baseline temperature is changing */
 	int flagsaltchange; /**< Flag indicating whether baseline salinity is changing */
 	int flagpHchange; /**< Flag indicating whether baseline salinity is changing */

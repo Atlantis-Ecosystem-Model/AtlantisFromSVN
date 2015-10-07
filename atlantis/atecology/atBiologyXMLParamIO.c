@@ -670,7 +670,8 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->O2case = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "O2case");
 	bm->flagnut = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagnut");
 	bm->flagmicro = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagmicro");
-	bm->flagtempchange = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagtempchange");
+	bm->flag_arealim_MPB = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flag_arealim_MPB");
+    bm->flagtempchange = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagtempchange");
 	bm->flagsaltchange = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagsaltchange");
 	bm->flagpHchange = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagpHchange");
 	bm->flagstarve = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagstarve");
@@ -1329,8 +1330,7 @@ static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 
 			switch (FunctGroupArray[guild].groupAgeType) {
 			case BIOMASS:
-
-					if(FunctGroupArray[guild].habitatType == EPIFAUNA || (FunctGroupArray[guild].habitatCoeffs[SED] > 0 && FunctGroupArray[guild].isGrazer == TRUE && FunctGroupArray[guild].isBacteria == FALSE) ){
+					if(FunctGroupArray[guild].habitatType == EPIFAUNA || ((FunctGroupArray[guild].habitatCoeffs[SED] > 0) && (FunctGroupArray[guild].isGrazer == TRUE) && (FunctGroupArray[guild].isBacteria == FALSE)) || (FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)){
 
 						// Read the data into a temp array.
 						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Group_Habitat_Preference", attributeGroup, no_checking, FunctGroupArray[guild].groupCode, &values,
@@ -1352,6 +1352,7 @@ static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 						sum_hab -= bm->HABITATlike[guild][0][bm->CANYONcover_id];
 						FunctGroupArray[guild].speciesParams[K_num_biogen_habad_id] = sum_hab;
 						FunctGroupArray[guild].speciesParams[K_num_biogen_habjuv_id] = sum_hab;
+                        
 				}
 
 				break;

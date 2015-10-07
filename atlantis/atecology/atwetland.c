@@ -450,6 +450,12 @@ void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, i
     if (bm->resuspension == 1)
         erosion_flux = 0;   // As erision covered in resuspendBM()
     sed_flux = trapping_flux + settling_flux - erosion_flux;
+    
+    // Sanity check based on depth
+    if (bm->boxes[bm->current_box].botz < 0.0){
+        sp_grow = 0.0;
+        sp_mort = sp_biom;  // i.e. 100% mortality
+    }
 
     FunctGroupArray[guild].growth[0] = sp_grow;
     FunctGroupArray[guild].mortality[0] = sp_mort;
