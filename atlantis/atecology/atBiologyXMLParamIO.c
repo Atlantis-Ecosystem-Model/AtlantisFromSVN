@@ -2970,6 +2970,7 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagrecruit_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagrecpeak_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flaglocalrecruit_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagstocking_id);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagbearlive_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, feed_while_spawn_id);

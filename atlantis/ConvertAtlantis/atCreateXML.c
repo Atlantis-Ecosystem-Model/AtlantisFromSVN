@@ -844,6 +844,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case flagtempsensitive_id:
 				case flagmother_id:
 				case flagrecruit_id:
+                case flagstocking_id:
 				case flagrecpeak_id:
 				case flaglocalrecruit_id:
 				case flagq10eff_id:

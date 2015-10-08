@@ -40,13 +40,14 @@ int Load_Imposed_Recruits(MSEBoxModel *bm, FILE *llogfp) {
 
 	int sp, b;
 	int flagimposerec;
-    int recruit_sp;
+    int recruit_sp, stocking_sp;
 
 	/* Initialise recruitment timeseries - start with checking if needed */
 	flagimposerec = 0;
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         recruit_sp = (int) (FunctGroupArray[sp].speciesParams[flagrecruit_id]);
-        if (recruit_sp == multiple_ts_recruit) {
+        stocking_sp = (int) (FunctGroupArray[sp].speciesParams[flagstocking_id]);
+        if ((recruit_sp == multiple_ts_recruit) || (stocking_sp)){
             flagimposerec = 1;
 		}
 	}

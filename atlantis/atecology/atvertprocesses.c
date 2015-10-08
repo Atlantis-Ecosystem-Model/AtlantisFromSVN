@@ -1910,6 +1910,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 	double *IndSpawn = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort, 0.0);
 	int pred;
+    int stocking_sp;
 
 	if (verbose > 1)
 		printf("Doing vertebrate reproduction\n");
@@ -2238,6 +2239,14 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 								FunctGroupArray[species].groupCode, recruit_sp);
 						break;
 					}
+
+			        stocking_sp = (int) (FunctGroupArray[species].speciesParams[flagstocking_id]);
+			        if (stocking_sp) {
+			            /* Read in timeseries of number of recruits added due to stocking - assume all genotypes get the same number of recruits */
+			            boxkey_id = bm->BoxKeyMap[bm->current_box][rects_key_id];
+			            VERTembryo[species][stock_id] +=  Get_Imposed_MultRecruits(bm, species, do_debug, boxkey_id, llogfp);
+
+			        }
 
 					if (do_debug && (bm->which_check == species)) {
 						fprintf(llogfp, "species %s, case: %d, VERTembryo[%d][%d]: %e, totspawn: %e\n", FunctGroupArray[species].groupCode, recruit_sp,

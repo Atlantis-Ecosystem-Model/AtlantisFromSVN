@@ -1749,6 +1749,7 @@ typedef enum {
 	flagdem_id,
 	flagplankfish_id,
 	fisheater_id,
+	flagstocking_id,
 	flagrecruit_id,
 	FDMort_id,
 	FDG_id,

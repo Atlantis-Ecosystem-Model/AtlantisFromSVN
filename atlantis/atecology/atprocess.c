@@ -1570,7 +1570,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 	int sp, sp_Spawn_Now, sp_Age_Now, spawnchrt, agechrt, recruit_sp, temp_sensitive_sp, sp_active, flagSP,  do_debug;
 	int ij = bm->current_box;
 	int k = bm->current_layer;
-	int cohort;
+	int cohort, stocking_sp, boxkey_id;
 	double *tracerArray;
 	double *localWCTracers = getTracerArray(boxLayerInfo, WC);
 	double areaScalar, recruitment_scalar;
@@ -1778,6 +1778,13 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 								Ricker_recruit);
 						break;
 					}
+
+			        stocking_sp = (int) (FunctGroupArray[sp].speciesParams[flagstocking_id]);
+			        if (stocking_sp) {
+			            /* Read in timeseries of number of recruits added due to stocking - assume all genotypes get the same number of recruits */
+			            boxkey_id = bm->BoxKeyMap[bm->current_box][rects_key_id];
+			            spawned_biomass += Get_Imposed_MultRecruits(bm, sp, do_debug, boxkey_id, llogfp);
+			        }
 
 					if (temp_sensitive_sp)
 						spawned_biomass *= FunctGroupArray[sp].Tcorr;
