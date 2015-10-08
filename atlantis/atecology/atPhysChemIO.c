@@ -46,8 +46,6 @@ static void Add_Phyio_Chem_Tracer(MSEBoxModel *bm, FILE *llogfp, int index,
 		*debugIndex = index + bm->K_num_tot_sp;
 
     PhysioChemArray[index].ROCFunction = fp;
-
-
 }
 
 /*
@@ -57,7 +55,7 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 {
 	int  i = 0;
 
-	bm->K_num_physiochem = 16;
+	bm->K_num_physiochem = 17;
 	if(bm->flagIsEstuary)
 		bm->K_num_physiochem++;
 	if (bm->track_pH) {
@@ -68,6 +66,10 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 	}
 	if(bm->track_rugosity_arag) {
 		bm->K_num_physiochem += 2;
+
+	}
+	if(bm->soil_model_active == TRUE) {
+		bm->K_num_physiochem += 3;
 	}
 
 	PhysioChemArray = (PhysioChemStruct *)malloc(sizeof(PhysioChemStruct) * (size_t)bm->K_num_physiochem);
