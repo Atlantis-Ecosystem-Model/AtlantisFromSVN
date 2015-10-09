@@ -422,7 +422,7 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 
 	CATCHEATINGinfo[preyGuildID][prey_chrt] = 0; // incase never called again
 
-	max_hab = bm->num_active_habitats;
+	max_hab = bm->num_active_habitats - 1;
 	if(FunctGroupArray[preyGuildID].isVertebrate == TRUE)
 		max_hab = WC;
 

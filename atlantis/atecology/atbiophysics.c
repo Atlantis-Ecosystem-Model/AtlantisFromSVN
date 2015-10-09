@@ -575,6 +575,9 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 
 			H2Otemp = deepH2Otemp;
 		}
+
+		/* This value is never set */
+		pBox->temp_offset = 0.0;
         AIRtemp = H2Otemp + pBox->temp_offset;  // TO DO - FIX this so have real air temperature
 
 		/* Save water temperature */

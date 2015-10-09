@@ -756,7 +756,7 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 			}
 		}
 		if(bm->flag_macro_model == TRUE){
-			FunctGroupArray[sp].pSP_SG_eat = Util_Alloc_Init_1D_Double(3, 0.0);
+			FunctGroupArray[sp].pSP_SG_eat = Util_Alloc_Init_1D_Double(bm->num_active_habitats, 0.0);
 		}
 	}
 

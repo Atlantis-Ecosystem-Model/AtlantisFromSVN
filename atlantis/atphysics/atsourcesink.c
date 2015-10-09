@@ -509,6 +509,10 @@ void sourcesink_init(MSEBoxModel *bm) {
 				quit("ERROR - sourceSink - box: %d, Invalid value calculated for solar radiation.\n", b);
 			}
 		}
+	}else{
+		if(bm->swrinput.nFiles > 0){
+			swrForcingBM(bm, &(bm->swrinput));
+		}
 	}
 }
 

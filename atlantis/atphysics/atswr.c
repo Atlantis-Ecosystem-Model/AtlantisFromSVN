@@ -58,7 +58,7 @@ void swrForcingBM(MSEBoxModel *bm, PhyPropertyData *inputData) {
 				/**
                  fprintf(bm->logFile, " LIGHT Time %e: %s in box %d is set to %e, inputData->tleft = %e, rewind = %d\n",
 						bm->dayt, inputData->variableName, b, bp->swr, inputData->tleft, bm->swr_rewindid);
-                 **/
+                **/
             }
 
 		}
@@ -78,7 +78,10 @@ void swrForcingBM(MSEBoxModel *bm, PhyPropertyData *inputData) {
 	}
 }
 
-
+/*
+ * Initialise the solar data - will handle either nc or ts files.
+ *
+ */
 void init_SolarData(MSEBoxModel *bm, FILE *fp, PhyPropertyData *propInput, char *variableName, char *shortName, char *longName, double minValue, double maxValue){
 	char buf[200];
 
@@ -111,6 +114,11 @@ void init_SolarData(MSEBoxModel *bm, FILE *fp, PhyPropertyData *propInput, char 
 
 }
 
+
+/*
+ * Read in the actual solar data.
+ *
+ */
 void readSolar(MSEBoxModel *bm, char *tunit){
 	char buf[STRLEN];
 	FILE *fp;
@@ -141,6 +149,10 @@ void readSolar(MSEBoxModel *bm, char *tunit){
 	fclose(fp);
 }
 
+/**
+ * Clean up memory.
+ *
+ */
 void freeSolar(MSEBoxModel *bm){
 
 
