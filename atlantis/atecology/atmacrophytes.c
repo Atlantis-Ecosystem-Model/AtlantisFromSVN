@@ -83,9 +83,12 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		hSPACE_sp = (1.0 - exp(-FunctGroupArray[sp_id].speciesParams[Ksub_id]  * ratio)); //changed (1.0-trans) deleted
         
         // If allow for extra space limitation not just due to roots vs leaves
-        if (FunctGroupArray[sp_id].speciesParams[flag_lim_id]) {
+        if (FunctGroupArray[sp_id].speciesParams[flag_lim_id] == simple_ben_lim) {
             hSPACE_sp *= min(1.0, max(0.0, (1.0 - sp_biom / (SPmax * area_hab + small_num))));
+        } else if (FunctGroupArray[sp_id].speciesParams[flag_lim_id] == ersem_ben_lim) {
+            quit("This is not coded for %s group types as yet - see Beth for a fix or change type of %s\n", FunctGroupArray[sp_id].groupType, FunctGroupArray[sp_id].groupCode);
         }
+
             
         // Growth
 		FunctGroupArray[sp_id].growth[cohort] = (this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp * (1.0-trans)); // changed (1-trans) added
@@ -93,8 +96,8 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		//if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
         if( bm->current_box == bm->checkbox ) {
 			fprintf(bm->logFile, "Grow_Macrophytes main %s:%d, this_biom  %.20e, this_mum =%.20e, hI_sp %.20e, hN_sp %.20e, hSPACE_sp %.20e, trans %.20e\n", FunctGroupArray[sp_id].groupCode, cohort, this_biom , this_mum, hI_sp, hN_sp, hSPACE_sp, trans);
-            fprintf(bm->logFile, "Ksub = %e, ratio = %e, trans = %e area_hab: %e SPmax: %e fract: %e max_term: %e, flag_lim: %e\n",
-                    FunctGroupArray[sp_id].speciesParams[Ksub_id], ratio, trans, area_hab, SPmax, sp_biom / (SPmax * area_hab + small_num), max(0.0, (1.0 - sp_biom / (SPmax * area_hab + small_num))), FunctGroupArray[sp_id].speciesParams[flag_lim_id]);
+            fprintf(bm->logFile, "sp_biom_sed: %e, sp_biom: %e, Ksub = %e, ratio = %e, trans = %e area_hab: %e SPmax: %e fract: %e max_term: %e, flag_lim: %e\n",
+                    sp_biom_sed, sp_biom, FunctGroupArray[sp_id].speciesParams[Ksub_id], ratio, trans, area_hab, SPmax, sp_biom / (SPmax * area_hab + small_num), max(0.0, (1.0 - sp_biom / (SPmax * area_hab + small_num))), FunctGroupArray[sp_id].speciesParams[flag_lim_id]);
 		}
 
 		if(!_finite(hSPACE_sp) || isnan(hSPACE_sp)){

@@ -2020,6 +2020,7 @@ double Get_Proportion_Aging(MSEBoxModel *bm, int species, int cohort, int do_deb
 	int i = 0;
 	double p_ageup = 1.0;
 	double sp_AgeSize = (double)(FunctGroupArray[species].ageClassSize);
+    double step1;
 
 	/* Proportion to age on, uniform distribution case */
 	if (!bm->flagagestruct) {
@@ -2033,8 +2034,18 @@ double Get_Proportion_Aging(MSEBoxModel *bm, int species, int cohort, int do_deb
 			i = 0;
 		p_ageup = FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i];
 
+        if (p_ageup > 1) {
+            fprintf(llogfp, "box: %d p_ageup: %e, sp: %s, cohort: %d, i: %d is > 1.0 (boxPopRatio: %e)\n", bm->current_box, p_ageup, FunctGroupArray[species].groupCode, cohort, i, FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i]);
+        }
+        
 		if(FunctGroupArray[species].groupType == CORAL) {
-			p_ageup += Coral_Variable_Transitions(bm, species, cohort, do_debug, llogfp);
+            step1 = Coral_Variable_Transitions(bm, species, cohort, do_debug, llogfp);
+			p_ageup += step1;
+            
+            if (p_ageup > 1) {
+                fprintf(llogfp, "reset needed as box: %d p_ageup: %e, sp: %s, cohort: %d, i: %d is > 1.0 (step1: %e, p_ageup: %e)\n", bm->current_box, p_ageup, FunctGroupArray[species].groupCode, cohort, i, step1, p_ageup);
+            }
+            
 		}
 
 		if (do_debug && (bm->which_check == species)) {
@@ -2043,10 +2054,8 @@ double Get_Proportion_Aging(MSEBoxModel *bm, int species, int cohort, int do_deb
 		}
 
 		if ((p_ageup < 0) || (!_finite(p_ageup)) || (p_ageup > 1)){
-			fprintf(llogfp, "p_ageup: %e, sp: %s, cohort: %d, i: %d is IMPOSSIBLE?! (boxPopRatio: %e)\n", p_ageup, FunctGroupArray[species].groupCode, cohort, i,
-					FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i]);
-			quit("p_ageup: %e, sp: %s, cohort: %d, i: %d is IMPOSSIBLE?!  (boxPopRatio: %e)\n", p_ageup, FunctGroupArray[species].groupCode, cohort, i,
-					FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i]);
+			fprintf(llogfp, "box: %d p_ageup: %e, sp: %s, cohort: %d, i: %d is IMPOSSIBLE?! (boxPopRatio: %e)\n", bm->current_box, p_ageup, FunctGroupArray[species].groupCode, cohort, i, FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i]);
+			quit("box: %d p_ageup: %e, sp: %s, cohort: %d, i: %d is IMPOSSIBLE?!  (boxPopRatio: %e)\n", bm->current_box, p_ageup, FunctGroupArray[species].groupCode, cohort, i, FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i]);
 		}
 	}
 

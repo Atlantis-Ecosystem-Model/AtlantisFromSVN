@@ -2850,10 +2850,9 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
                     break;
             }
             
-
-            if (FunctGroupArray[guild].speciesParams[flag_lim_id] == FALSE){
+            if (FunctGroupArray[guild].speciesParams[flag_lim_id] == simple_ben_lim){
                 boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = min(1.0, biomass / FunctGroupArray[guild].speciesParams[max_id]);
-            } else {
+            } else if (FunctGroupArray[guild].speciesParams[flag_lim_id] == ersem_ben_lim){
                 boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = min(1.0, biomass / (50.0 * FunctGroupArray[guild].speciesParams[thresh_id]));
             }
             

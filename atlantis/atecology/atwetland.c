@@ -463,11 +463,7 @@ void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, i
 	bm->calcTrackedMort[guild][0][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[0] * FunctGroupArray[guild].speciesParams[Mdt_id]);
     
     // Sediments assumed to happen once per time step
-    fprintf(llogfp,"Time %e it_count: %d box %d start smlayerthick: %e ", bm->dayt, it_count, bm->current_box, bm->boxes[bm->current_box].sm.dz[0]);
-
     bm->boxes[bm->current_box].sm.dz[0] += (sed_flux * bm->dt) / bm->boxes[bm->current_box].area;
-    
-    fprintf(llogfp," reset to: %e (sed_flux: %e, dt: %e area: %e)\n", bm->boxes[bm->current_box].sm.dz[0], sed_flux, bm->dt, bm->boxes[bm->current_box].area);
 
 
 }

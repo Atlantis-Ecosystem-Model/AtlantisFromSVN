@@ -572,6 +572,11 @@ typedef enum {
 #define orig_refuge_model 1
 #define rugosity_refuge_model 2
 
+/* Benthic space limitation model ids */
+#define no_ben_lim 0
+#define simple_ben_lim 1
+#define ersem_ben_lim 2
+
 /* Rugosity model type */
 #define no_rugosity 0
 #define mechanistic_rugosity 1
@@ -594,7 +599,6 @@ typedef enum {
 #define irr_adapt_off 0
 #define irr_adapt_on 1
 #define irr_ice 2
-
 
 /* Oxygen limitation ids */
 #define O2_ambient_id 0

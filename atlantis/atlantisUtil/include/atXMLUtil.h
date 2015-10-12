@@ -94,7 +94,7 @@ typedef enum {
 	SP_MACROPHYTE = 15,
 	SP_OXYGEN = 16,
 	SP_SED_EP_FF = 17,
-	SP_BASAL = 18,
+	SP_BASAL = 18,      /* infauna, epifauna, benthic primary produces - those spatially constrained */
 	SP_HORIZONATAL_MOVE = 19,
 	SP_MOVEMENT = 20,
 	SP_FISHED = 21,
@@ -104,24 +104,23 @@ typedef enum {
 	SP_TIME_AGE = 25,
 	SP_MORT_NOT_PP = 26,
 	SP_NOT_PP = 27,/* All groups except primary producers and detritus */
-	SP_POP_LIM = 28,	/* infauna and filter feeders */
-	SP_AGE_DIET = 29,
-	SP_VERTS_HOME_RANGE = 30,
-	SP_AGE_STRUCTURED_BIOMASS = 31,
-	SP_OVERWINTER = 32,
-	SP_PREDATOR_OR_BACT = 33,  /* All consumer groups plus bacteria */
-	SP_SG = 34,
-	SP_CORAL = 35,
-	//SP_TIER_ASSESSMENT = 36,
-	SP_CULTURED = 37,
-	SP_RUGOSITY = 38,
-	SP_COVER_SED_EP_FF = 39,
-	SP_MANGROVE = 40,
-    SP_MARSH = 41,
-    SP_WETLAND = 42,
-    SP_BENTHOS = 43,
-    SP_CORALBEN = 44,
-    SP_LANDPLANT = 45
+	SP_AGE_DIET = 28,
+	SP_VERTS_HOME_RANGE = 29,
+	SP_AGE_STRUCTURED_BIOMASS = 30,
+	SP_OVERWINTER = 31,
+	SP_PREDATOR_OR_BACT = 32,  /* All consumer groups plus bacteria */
+	SP_SG = 33,
+	SP_CORAL = 34,
+	//SP_TIER_ASSESSMENT = 35,
+	SP_CULTURED = 36,
+	SP_RUGOSITY = 37,
+	SP_COVER_SED_EP_FF = 38,
+	SP_MANGROVE = 39,
+    SP_MARSH = 40,
+    SP_WETLAND = 41,
+    SP_BENTHOS = 42,
+    SP_CORALBEN = 43,
+    SP_LANDPLANT = 44
 } ATL_SPECIES_PARAM_TYPES;
 
 

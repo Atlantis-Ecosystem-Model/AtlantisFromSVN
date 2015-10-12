@@ -571,7 +571,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
-					if (FunctGroupArray[guild].isInfauna || FunctGroupArray[guild].isEpiFauna == TRUE) {
+					if (FunctGroupArray[guild].isInfauna == TRUE || FunctGroupArray[guild].isEpiFauna == TRUE ) {
 						if (guildCheck[guild] == FALSE)
 							Print_Species_Param_Error(bm, fileName, paramID, guild);
 					}
@@ -616,14 +616,6 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 	case SP_NOT_PP:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isPrimaryProducer == FALSE && FunctGroupArray[guild].isDetritus == FALSE) {
-				if (guildCheck[guild] == FALSE)
-					Print_Species_Param_Error(bm, fileName, paramID, guild);
-			}
-		}
-		break;
-	case SP_POP_LIM:
-		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].isInfauna == TRUE || FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType == SED_EP_FF) {
 				if (guildCheck[guild] == FALSE)
 					Print_Species_Param_Error(bm, fileName, paramID, guild);
 			}

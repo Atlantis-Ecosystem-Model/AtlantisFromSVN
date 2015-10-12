@@ -232,7 +232,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_DIN_HALF_SAT", KN_id, "^KN_", no_checking, 1.0, SP_KN },
 		{ "FLAG_SI_HALF_SAT", KS_id, "^KS_", no_checking, 1.0, SP_PP },
 		{ "FLAG_MICRONUTRIENT_HALF_SAT", KF_id, "^KF_", no_checking, 1.0, SP_PP },
-		{ "FLAG_LIM", flag_lim_id, "^flag.*lim$", integer_check, 1.0, SP_POP_LIM },
+		{ "FLAG_LIM", flag_lim_id, "^flag.*lim$", integer_check, 1.0, SP_BASAL },
 		{ "FLAG_KI_T15", KI_T15_id, "^KI_.*_T15$", no_checking, 1.0, SP_PP },
 		{ "FLAG_KI_L_T15", KI_L_T15_id, "^L_KI_.*_T15", no_checking, 1.0, SP_SG },
 		{ "FLAG_Kext_SG", Kext_id, "^Kext_", no_checking, 1.0, SP_SG },
@@ -1990,12 +1990,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				//if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 					if (FunctGroupArray[guild].isVertebrate == FALSE) {
-						if ((FunctGroupArray[guild].groupType == PHYTOBEN) || (FunctGroupArray[guild].groupType == SEAGRASS)
-								|| (FunctGroupArray[guild].groupType == MICROPHTYBENTHOS) || (FunctGroupArray[guild].groupType == SED_EP_FF)
-								|| (FunctGroupArray[guild].groupType == SED_EP_OTHER) || (FunctGroupArray[guild].groupType == LG_INF)
-								|| (FunctGroupArray[guild].groupType == SM_INF) || (FunctGroupArray[guild].groupType == TURF)
-								|| (FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == MARSHES)
-                                || (FunctGroupArray[guild].groupType == MANGROVES)) {
+                        if (FunctGroupArray[guild].isInfauna == TRUE || FunctGroupArray[guild].isEpiFauna == TRUE ) {
 							FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 						}
 					}
@@ -2035,16 +2030,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].groupType == SED_BACT)) {
 					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
-			}
-			break;
-		case SP_POP_LIM:
-			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-				//if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-					if((FunctGroupArray[guild].isInfauna == TRUE) || (FunctGroupArray[guild].groupType == SED_EP_OTHER)
-							|| (FunctGroupArray[guild].groupType == SED_EP_FF) || (FunctGroupArray[guild].groupType == CORAL)) {
-						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
-					}
-				//}
 			}
 			break;
 			/* The fishing input variables */
