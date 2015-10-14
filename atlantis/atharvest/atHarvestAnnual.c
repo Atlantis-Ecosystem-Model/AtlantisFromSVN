@@ -78,10 +78,6 @@ void Report_Annual_Harvest(MSEBoxModel *bm, FILE *llogfp) {
 	if (verbose > 0)
 		printf("Annual fisheries management\n");
 
-	/* Update year of run */
-	bm->thisyear++;
-	bm->renewTrade++;
-
 	/* Report catches in log file */
 	Harvest_Report_Fisheries_Stats(bm, llogfp);
 
@@ -142,6 +138,10 @@ void Report_Annual_Harvest(MSEBoxModel *bm, FILE *llogfp) {
 			CatchSum[sp][tsactcatch_id] = 0;
 		}
 	}
+
+	/* Update year of run */
+	bm->thisyear++;
+	bm->renewTrade++;
 }
 
 /**

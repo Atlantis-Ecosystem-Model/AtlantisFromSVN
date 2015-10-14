@@ -1648,7 +1648,8 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 			/* Update catch per fishery records */
 			for (k = 0; k < bm->boxes[ij].nz; k++) {
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-					if (FunctGroupArray[sp].isTAC == TRUE) {
+					//if (FunctGroupArray[sp].isTAC == TRUE) {
+					if (FunctGroupArray[sp].isImpacted == TRUE) {
 						for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 							TotCumCatch[sp][nf][bm->thisyear] += bm->Catch[ij][sp][nf][k];
 						}
