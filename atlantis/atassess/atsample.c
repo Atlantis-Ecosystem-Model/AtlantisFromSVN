@@ -158,7 +158,7 @@ void Assess_Resources(MSEBoxModel *bm, FILE *llogfp) {
 
 	if ((bm->dayt == bm->tassess) && bm->annual_assess && (bm->dayt > bm->tClassicalAssessStart)) {
 
-		fprintf(llogfp, "Doing classical assessment");
+		fprintf(llogfp, "Doing classical assessment\n");
 
 		Classical_Assessment(bm, llogfp);
 		Write_Assess_Out(bm, nt);

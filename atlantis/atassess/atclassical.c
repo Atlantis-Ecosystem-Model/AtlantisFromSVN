@@ -1101,7 +1101,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 	int sp_AgeClassSize = (int) (FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
 	int cmaxsize = bm->K_num_size - 1;
 
-	nagemat *= sp_AgeClassSize;
+	//nagemat *= sp_AgeClassSize;
 
 	/** Natural mortality (M) and current fishing mortality (Fcurr) estimation **/
 
@@ -1324,8 +1324,11 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 						step1 = bm->pSPVERTeat[pred][sp][adult_id][adult_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
 						//	clear = bm->C_spVERT[sp][nagemat] / (1.0 + step1 * E1_sp * bm->C_spVERT[sp][nagemat] / bm->mum_spVERT[sp][nagemat]);
 						/* Don't worry about the numsec in the later part of the equation as they will cancel out */
+
+						printf("nagemat = %d, FunctGroupArray[sp].SP_C[nagemat]  = %e\n", nagemat, FunctGroupArray[sp].SP_C[nagemat] );
 						clear = FunctGroupArray[sp].SP_C[nagemat] * numsec / (1.0 + step1 * E1_sp * FunctGroupArray[sp].SP_C[nagemat]
 								/ FunctGroupArray[sp].scaled_mum[nagemat]);
+
 						calcE += clear * step1;
 					}
 
