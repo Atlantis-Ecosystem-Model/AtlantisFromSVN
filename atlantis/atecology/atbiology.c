@@ -425,10 +425,14 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		smLayerThick = -pBox->sm.dz[0];
 
 		/* Give index of amount of suspended sediment in the water column */
-		if (oceanic_only || !bm->resuspension || bm->cell_vol / pBox->area > 25)
-			Susp_Sed = 1.0;
-		else
-			Susp_Sed = pBox->stress * pBox->area / bm->cell_vol;
+        if (bm->flagIsEstuary){
+            Susp_Sed = pBox->tr[bm->current_layer][SED_i];
+        } else {
+            if (oceanic_only || !bm->resuspension || bm->cell_vol / pBox->area > 25)
+                Susp_Sed = 1.0;
+            else
+                Susp_Sed = pBox->stress * pBox->area / bm->cell_vol;
+        }
 
 		/* Run Adaptive Difference Method */
 		Adapt_Diff_Method(bm, FlagModel, dt, boxLayerInfo, llogfp);
@@ -536,10 +540,14 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		/* Give index of amount of suspended sediment in the water column */
 		/* If no resuspension inmodel then this means no nitrifcation potential
 		 in the watercolumn sogive a default valueof 1.0 inthat case */
-		if (!bm->resuspension)
-			Susp_Sed = 1.0;
-		else
-			Susp_Sed = pBox->stress * pBox->area / bm->cell_vol;
+        if (bm->flagIsEstuary){
+            Susp_Sed = pBox->tr[bm->current_layer][SED_i];
+        } else {
+            if (!bm->resuspension)
+                Susp_Sed = 1.0;
+            else
+                Susp_Sed = pBox->stress * pBox->area / bm->cell_vol;
+        }
 
 		/** Set benthos stimulation of bacteria - compound of current
 		 bioturbation levels and sediment porosity effect, the

@@ -297,7 +297,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 	/* Do assessments if required */
 	if (do_assess) {
-		if ((bm->TofY == 0) && bm->flagday)
+		if ((bm->TofY == 0) && bm->first_timestep_day)
 			Assess_Annual_Schedule(bm, logfp);
 		Assess_Resources(bm, logfp);
 	}
@@ -308,7 +308,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	if (verbose > 1)
 		printf("Annual management and economics \n");
 
-	if ((bm->TofY == 0) && bm->flagday) {
+	if ((bm->TofY == 0) && bm->first_timestep_day) {
 
 		if (verbose > 1)
 			printf("Call annual fisheries, management and economics related things (if appropriate)\n");
@@ -364,7 +364,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	if (do_biology) {
 
 		/* Annual biological events such as spawning and migration dates set */
-		if ((bm->TofY == 0) && bm->flagday) {
+		if ((bm->TofY == 0) && bm->first_timestep_day) {
 
 			if (verbose > 1)
 				printf("Call annual biological activities");

@@ -330,12 +330,14 @@
 #define MAX_XML_COMMENT_LENGTH 20000
 #define STRLEN 2000
 
-/** This allows for setting at compilation */
+/** This allows for setting at compilation *
 #ifndef SMALL_LOG_FILE_SIZE
 #define MAX_LOG_FILE_SIZE 1.024e9
 #else
 #define MAX_LOG_FILE_SIZE 1.024e5
 #endif
+*/
+#define MAX_LOG_FILE_SIZE 5.024e8
 
 #ifdef SMALL_NETCDF_FILES
 #define MAX_NETCDF_FILE_SIZE  1.024e7
@@ -3838,6 +3840,7 @@ typedef struct {
 	int LastBiM; /**< previous bimonthly period of the year */
 	int flagday; /**< flag identifying whether day or night: 0 = night, 1 = day */
 	int thisyear; /**< year in model time */
+    int first_timestep_day; /**< Flag indicating that in first timestep of the day (used to use flagday, but not reliable when time step < 12 hours long */
 
 	/*@}*/
 

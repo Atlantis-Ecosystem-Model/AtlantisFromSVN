@@ -296,7 +296,7 @@ void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp)
 			 *
 			 * TODO: Once know how to get salinity and alkalinity in the ice
 
-			sensitive_sp = (int) (FunctGroupArray[sp].speciesParams[flagsensitive_id]);
+			sensitive_sp = (int) (FunctGroupArray[sp].speciesParams[flagpHsensitive_id]);
 			FunctGroupArray[sp].Scorr = Get_Scorr(bm, sp, sensitive_sp, current_SALT);
 			FunctGroupArray[sp].pHcorr = Get_pHcorr(bm, sp, sensitive_sp, current_PH);
 
@@ -347,7 +347,7 @@ void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp)
 					FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * Tscalar * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
 				}
 
-//				sensitive_sp = (int) (FunctGroupArray[sp].speciesParams[flagsensitive_id]);
+//				sensitive_sp = (int) (FunctGroupArray[sp].speciesParams[flagpHsensitive_id]);
 //				if(sensitive_sp) {
 //					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
 //						FunctGroupArray[sp].scaled_C[cohort] *= (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr);

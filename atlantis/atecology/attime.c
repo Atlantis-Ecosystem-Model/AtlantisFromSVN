@@ -72,10 +72,12 @@ void Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp) {
 
 	/* Calculate time of day, time of year and temperature sensitive parameters of models */
 	thisday = ht / 86400.0;
-
+    bm->first_timestep_day = 0;
 	if (thisday >= (lastday + 1.0)) {
 		lastday = thisday;
 		Time_OYr(bm, thisday);
+
+        bm->first_timestep_day = 1;  // For all those processes you want to happen at the start of a day (i.e. before other things take off
 
 		/* Reset the checked array */
 		for (i = 0; i < bm->nbox; i++) {

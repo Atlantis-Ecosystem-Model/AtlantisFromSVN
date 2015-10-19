@@ -88,12 +88,12 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	if(bm->track_contaminants)
 		Contaminant_Record_Death(bm, guild, cohort, sp_biom);
     
-    /**/
+    /**
     if (bm->current_box == bm->checkbox)
         fprintf(llogfp,"Time: %e box%d-%d %s has SP_zooxanth_mort: %e mL_SP: %e mE_SP: %e mQ_SP: %e zooxanth_biom: %e over_growth_rate: %e SP_polyp_mort: %e polyp_biom: %e totmort: %e\n",
             bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, SP_zooxanth_mort, mL_SP, mE_SP, mQ_SP, zooxanth_biom, over_growth_rate, SP_polyp_mort, polyp_biom, (SP_polyp_mort + SP_zooxanth_mort));
    
-    /**/
+    **/
     
 	/* Convert into useful units for handing to nutrient and detritus pools */
 	SPmortNH_zx = SP_zooxanth_mort / wcLayerThick;
@@ -176,11 +176,13 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	*spUptakeFe = uptakeFe * scale_uptake;
 	*spUptakeP = uptakeP * scale_uptake;
 	*spUptakeC = uptakeC * scale_uptake;
-    
+   
+    /*
     if (bm->current_box == bm->checkbox)
         fprintf(llogfp, "Time %e box %d-%d group %s - uptakeNH: %e, uptakeNO: %e, uptakeSi: %e, uptakeFe: %e, scale_uptake: %e, DIN: %e, NH: %e, sp_grow: %e\n",
                bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, uptakeNH, uptakeNO, uptakeSi, uptakeFe, scale_uptake, DIN, NH, sp_grow);
-
+     */
+    
 	/* Make sure all diagnostics done */
 	FunctGroupArray[guild].growth[cohort] = sp_grow;  /* Zooxanethellae only (host growth added below) - already in m-2 so no need to *smLayerThick
 													      and zooxanthellae stored inside the host tissue slot not differentiated*/

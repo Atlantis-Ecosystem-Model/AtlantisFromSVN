@@ -38,6 +38,7 @@
 
 #include <stdio.h>
 #include <math.h>
+#include <string.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 
@@ -48,6 +49,8 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
     double solidvol = 0;
     double depdz = 0;
     double newpor = 0;
+    double oldval = 0.0;
+    
     SedModel *sm = &bp->sm;
 
     /* Loop over each tracer to calculate total volume,
@@ -68,11 +71,11 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
 			depvol += m[n]/bm->tinfo[n].i_conc;
 			solidvol += m[n]/bm->tinfo[n].b_dens;
 
-			//if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart)){
-            if(bp->n == bm->checkbox)
+			if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart)){
+            //if(bp->n == bm->checkbox)
 				fprintf(llogfp, "Time: %e, box%d %s depvol: %e (m: %e, i_conc: %e) and solidvol: %e, b_dens: %e\n",
 					bm->dayt, bp->n, bm->tinfo[n].name, depvol, m[n], bm->tinfo[n].i_conc, solidvol, bm->tinfo[n].b_dens);
-			//}
+			}
 		}
     }
 
@@ -93,8 +96,8 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
     if( newpor < 0.0 || newpor > 1.0 )
         quit("deposit: porosity outside range 0.0 to 1.0 (box %d, time %.10g)\n",bp->n, bm->t);
     
-    if(bp->n == bm->checkbox)
-        fprintf(bm->logFile, "Time: %e %d start smdz: %e ", bm->dayt, bp->n, sm->dz[sm->topk]);
+    //if(bp->n == bm->checkbox)
+    //    fprintf(bm->logFile, "Time: %e %d start smdz: %e ", bm->dayt, bp->n, sm->dz[sm->topk]);
 
     /* Add particulate material to sediment,
      * creating new layers as necessary
@@ -113,10 +116,6 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
 	double newvol;
 	double newwatervol;
         
-        if(bp->n == bm->checkbox)
-            fprintf(bm->logFile, " thisdz: %e depdz: %e maxdz: %e smdz: %e", thisdz, depdz, sm->maxdz, sm->dz[tk]);
-
-
 	/* If this layer is already too thick, don't deposit any material in it
 	 * The code at the end of the loop will then form a new layer
 	 */
@@ -131,9 +130,6 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
 	 * between layers if new layers are created as needed here.
 	 */
         
-        if(bp->n == bm->checkbox)
-            fprintf(bm->logFile, " mindz: %e diff: %e", sm->mindz, depdz-thisdz);
-
 	if( tk == 0 || depdz-thisdz < sm->mindz )
 	    thisdz = depdz;
 
@@ -164,17 +160,23 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
 		 * so that the initial deposit density may be slightly higher than
 		 * specified. This should not otherwise cause a problem.
 		 */
-		if( bm->tinfo[n].partic )
-		    newsed[tk][n] = ( newsed[tk][n]*oldvol
+            if( bm->tinfo[n].partic ) {
+                oldval = newsed[tk][n];
+                newsed[tk][n] = ( newsed[tk][n]*oldvol
 				     +frac*m[n]
 				     +newwc[0][n]*thisdepvol*newpor )/newvol;
+                
+                if ((bp->n == bm->checkbox) && (strcmp(bm->tinfo[n].name, "MicroPB_N") == 0)) {
+                    fprintf(bm->logFile, "Time %e box%d %s in sed layer %d has oldval: %e newval: %e oldvol: %e frac: %e m: %e newwc: %.20e thisdepvol: %e newpor: %e newvol: %e\n", bm->dayt, bp->n, bm->tinfo[n].name, tk, oldval, newsed[tk][n], oldvol, frac, m[n], newwc[0][n], thisdepvol, newpor, newvol);
+                }
 		/* Calculate new concentration for dissolved tracers,
 		 * including entrained water from the bottom of
 		 * the water column.
 		 */
-		else if( bm->tinfo[n].dissol )
-		    newsed[tk][n] = (newsed[tk][n]*oldwatervol
+            } else if( bm->tinfo[n].dissol ) {
+                newsed[tk][n] = (newsed[tk][n]*oldwatervol
 			      +newwc[0][n]*thisdepvol*newpor)/newwatervol;
+            }
 	    }
 	}
 
@@ -184,9 +186,6 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
 	sm->filltime[tk] = bm->t;
 	sm->porosity[tk] = newwatervol/newvol;
         
-        if(bp->n == bm->checkbox)
-            fprintf(bm->logFile, " final smdz: %e as increment %e\n", sm->dz[tk], thisdz);
-
     if(bm->maintain_sedlayer) {
         if (sm->dz[tk] < sm->mindz)
             sm->dz[tk] = sm->mindz;

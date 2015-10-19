@@ -810,10 +810,12 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 				boxLayerInfo->NutsLost[WC][P_id] += uptakeP / wcLayerThick;
 				boxLayerInfo->NutsLost[WC][C_id] += uptakeC / wcLayerThick;
 
+                /*
                 if(bm->current_box == bm->checkbox) {
                     fprintf(llogfp, "Time: %e %d-%d %s-%d algal version growing with uptake: %e wcLayerThick: %e NutsLost: %Le\n",
                             bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].uptakeNH[cohort], wcLayerThick, boxLayerInfo->NutsLost[WC][NH_id]);
                 }
+                 */
 
 				if(bm->ecotest > 1){
 					if(!_finite((double)boxLayerInfo->NutsLost[WC][NH_id])){
@@ -1252,11 +1254,12 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		boxLayerInfo->NutsLost[WC][P_id] += uptakeP / wcLayerThick;
 		boxLayerInfo->NutsLost[WC][C_id] += uptakeC / wcLayerThick;
         
+        /*
         if(bm->current_box == bm->checkbox) {
             fprintf(llogfp, "Time: %e %d-%d %s-%d coral growing with uptake: %e wcLayerThick: %e NutsLost: %Le\n",
                     bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].uptakeNH[cohort], wcLayerThick, boxLayerInfo->NutsLost[WC][NH_id]);
         }
-
+         */
 
 		/* Do bleaching and recovery - here as a zooxanethllae related activity not a consumer activity */
 		Do_Bleaching(bm, llogfp, guild, cohort, initialBiomass);
@@ -2088,7 +2091,7 @@ int Marsh_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
         boxLayerInfo->DetritusProd[SED][DLdet_id] += (FDL * FunctGroupArray[guild].mortality[0] / smLayerThick);
         boxLayerInfo->DetritusProd[SED][DRdet_id] += ((1 - FDL) * FunctGroupArray[guild].mortality[0] / smLayerThick);
         
-        fprintf(llogfp, "Time: %e %s in box %d-%d DLprod: %Lf FDL: %e mort: %e, smLayerThick: %e DRprod: %Lf\n", bm->dayt, FunctGroupArray[guild].name, bm->current_box, bm->current_layer, boxLayerInfo->DetritusProd[SED][DLdet_id], FDL, FunctGroupArray[guild].mortality[0], smLayerThick, boxLayerInfo->DetritusProd[SED][DRdet_id]);
+        //fprintf(llogfp, "Time: %e %s in box %d-%d DLprod: %Lf FDL: %e mort: %e, smLayerThick: %e DRprod: %Lf\n", bm->dayt, FunctGroupArray[guild].name, bm->current_box, bm->current_layer, boxLayerInfo->DetritusProd[SED][DLdet_id], FDL, FunctGroupArray[guild].mortality[0], smLayerThick, boxLayerInfo->DetritusProd[SED][DRdet_id]);
 
 		// Diagnostic and detrtitus information storage
         if(bm->track_atomic_ratio == TRUE){

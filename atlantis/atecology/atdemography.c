@@ -670,7 +670,20 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 						EMBRYO[species].RecruitPeriod[nq - 1] = EMBRYO[species].RecruitPeriod[nq];
 					EMBRYO[species].StartDay[chrt][nq - 1] = EMBRYO[species].StartDay[chrt][nq];
 					EMBRYO[species].EndDay[chrt][nq - 1] = EMBRYO[species].EndDay[chrt][nq];
+                    
+                    if (species == bm->which_check) {
+                        fprintf(llogfp,"Time: %e, %s-%d, nq: %d, now EndDay: %d, StartDay[nq-1]: %d, StartDay[nq]: %d, EndDay[nq-1]: %d, EndDay[nq]: %d, RecruitPeriod[nq-1]: %e, RecruitPeriod[nq]: %e\n",
+                                bm->dayt, FunctGroupArray[species].groupCode, chrt, nq, EMBRYO[species].EndDay[chrt][expect_id],
+                                EMBRYO[species].StartDay[chrt][nq - 1], EMBRYO[species].StartDay[chrt][nq],
+                                EMBRYO[species].EndDay[chrt][nq - 1], EMBRYO[species].EndDay[chrt][nq],
+                                EMBRYO[species].RecruitPeriod[nq - 1], EMBRYO[species].RecruitPeriod[nq]);
+                    }
 				}
+                
+                if (species == bm->which_check) {
+                    fprintf(llogfp,"Time: %e, %s-%d, expected StartDay: %d, EndDay: %d\n",
+                        bm->dayt, FunctGroupArray[species].groupCode, chrt, EMBRYO[species].StartDay[chrt][expect_id], EMBRYO[species].EndDay[chrt][expect_id]);
+                }
 
 				/* Sanity checks - Recruit period only counts for fully agestructured groups */
 				if (EMBRYO[species].wraps[chrt] && (EMBRYO[species].RecruitPeriod[expect_id] < 1)) {
@@ -3677,7 +3690,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 	plankton = Ecology_Get_Plankton(bm, localWCTracers, llogfp);
 
 	for (species = 0; species < bm->K_num_tot_sp; species++) {
-		if ((FunctGroupArray[species].speciesParams[flag_id] == TRUE) && (FunctGroupArray[species].groupAgeType == AGE_STRUCTURED_BIOMASS)) {
+		if ((FunctGroupArray[species].speciesParams[flag_id] == TRUE) && (FunctGroupArray[species].groupAgeType == AGE_STRUCTURED_BIOMASS) && (!FunctGroupArray[species].isPrimaryProducer)) {
 			/* Define num_cohorts = FunctGroupArray[species].numCohorts so that when use it as index to call
 			 value from vector have already corrected for the fact index starts at 0 not 1.
 			 */

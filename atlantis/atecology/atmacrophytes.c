@@ -60,9 +60,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		step2 = step1 / FunctGroupArray[sp_id].speciesParams[KI_L_id];
 		hI_sp = min(step2,1.0);
 
-		//if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-
-        if( bm->current_box == bm->checkbox ) {
+		if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 				fprintf(bm->logFile, "sp_biom_epi %.20e, sp_biom %.20e\n", sp_biom_epi, sp_biom);
 
 				fprintf(bm->logFile, "Grow_Macrophytes, %s:%d, ratio %.20e, step1 %.20e, step2 %.20e, hI_sp %.20e\n",
@@ -93,8 +91,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
         // Growth
 		FunctGroupArray[sp_id].growth[cohort] = (this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp * (1.0-trans)); // changed (1-trans) added
 
-		//if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-        if( bm->current_box == bm->checkbox ) {
+		if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 			fprintf(bm->logFile, "Grow_Macrophytes main %s:%d, this_biom  %.20e, this_mum =%.20e, hI_sp %.20e, hN_sp %.20e, hSPACE_sp %.20e, trans %.20e\n", FunctGroupArray[sp_id].groupCode, cohort, this_biom , this_mum, hI_sp, hN_sp, hSPACE_sp, trans);
             fprintf(bm->logFile, "sp_biom_sed: %e, sp_biom: %e, Ksub = %e, ratio = %e, trans = %e area_hab: %e SPmax: %e fract: %e max_term: %e, flag_lim: %e\n",
                     sp_biom_sed, sp_biom, FunctGroupArray[sp_id].speciesParams[Ksub_id], ratio, trans, area_hab, SPmax, sp_biom / (SPmax * area_hab + small_num), max(0.0, (1.0 - sp_biom / (SPmax * area_hab + small_num))), FunctGroupArray[sp_id].speciesParams[flag_lim_id]);
@@ -129,7 +126,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		// Growth
 		FunctGroupArray[sp_id].growth[cohort] = (this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp);
         
-        if( bm->current_box == bm->checkbox ) {
+        if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
             fprintf(bm->logFile, "Grow_Macrophytes epi %s:%d, this_biom  %.20e, this_mum =%.20e, hI_sp %.20e, hN_sp %.20e, hSPACE_sp %.20e\n", FunctGroupArray[sp_id].groupCode, cohort, this_biom , this_mum, hI_sp, hN_sp, hSPACE_sp);
         }
 
@@ -150,7 +147,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		FunctGroupArray[sp_id].growth[cohort] = (this_biom * FunctGroupArray[sp_id].growth[main_biomass_id] * hI_sp * hN_sp * hSPACE_sp*trans/(1-trans));
 		//changed trans added and also divided by (1-trans) because FunctGroupArray[sp_id].processProps[main_biomass_id].growth has this *(1-trans) component that we want to get rid of to calculate the root growth
             
-        if( bm->current_box == bm->checkbox ) {
+        if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
             fprintf(bm->logFile, "Grow_Macrophytes root %s:%d, this_biom  %.20e main_bio =%.20e, hI_sp %.20e, hN_sp %.20e, hSPACE_sp %.20e trans %.20e\n", FunctGroupArray[sp_id].groupCode, cohort, this_biom , this_mum, hI_sp, hN_sp, hSPACE_sp, trans);
         }
     
@@ -241,8 +238,8 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		PP_uptake(bm, sp_id, FunctGroupArray[sp_id].uptakeNH[0], *spUptakeP , *spUptakeC);
 	}
 
-	//if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-    if( bm->current_box == bm->checkbox ) {
+	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+    //if( bm->current_box == bm->checkbox ) {
 		fprintf(bm->logFile, "Grow_Macrophytes outcomes. Group %s:%d, sp_grow %.20e, uptakeNH %.20e, uptakeNO %.20e, mortality %.20e, final uptake: %.20e\n",
 				FunctGroupArray[sp_id].groupCode, cohort, sp_grow, uptakeNH, uptakeNO, FunctGroupArray[sp_id].mortality[cohort], FunctGroupArray[sp_id].uptakeNH[cohort]);
         fprintf(bm->logFile, "Grow_Macrophytes NH %.20e, NHs %.20e, DIN %.20e, DINs: %.20e, NO: %.20e, NOs: %.20e, KN %.20e, KN_term: %.20e, scale_uptake: %.20e\n",

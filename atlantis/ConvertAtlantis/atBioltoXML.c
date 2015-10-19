@@ -498,51 +498,83 @@ void InitspInvertEatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 void InitspSeagrassXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	xmlNodePtr groupNode;
-	int guild, pred;
+ 	int guild, stage;
+    char stageString[10];
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if(FunctGroupArray[guild].groupType == SEAGRASS){
 			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
-			for(pred = 0; pred < bm->K_num_tot_sp; pred++){
-				Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, FunctGroupArray[pred].groupCode, "", "", "");
+			for(stage = 0; stage < FunctGroupArray[guild].numStages; stage++){
+                sprintf(stageString, "stage%d", stage);
+                Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, stageString, "", "", "");
 			}
 		}
 	}
+
 }
 
 
-
-/**/
+/**
+ Want the XML for these parameter to be:
+ <SeagrassFoodAvail>
+ <SG>
+ <stage>
+ </stage>
+ </SG>
+ </VertebrateFoodAvail>
+**/
 void SeagrassPreyXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
+    char seps[] = " ,\t";
     char *preyString = (char *)malloc(sizeof(char) * 500);
-	char *predatorString;
-	char *tempstr;
-	int predatorIndex;
-	int preyIndex;
-	xmlNodePtr speciesNode;
+    char stageString[10];
+    char finalValues[1000];
+	int stageIndex = 0;
+	int preyIndex = 0;
+    int sp;
+    char *varStr;
+    xmlNodePtr speciesNode;
+    xmlNodePtr cohortNode;
     
 	/* Strip off the 'Seagrass_ bit from the front and store in the preyString variable. */
-	sscanf(str, "Seagrass_%s_pPREY", preyString);
+	sscanf(str, "Seagrass_pPREY%s", preyString);
     
-	/* Get the predator code from the end */
-	predatorString  = strstr(preyString, "pPREY") + strlen("pPREY");
+    /* See if there is a cohort value on the end */
+    if (isdigit(preyString[strlen(preyString) - 1])) {
+        stageIndex = atoi(preyString + strlen(preyString) - 1) - 1;
+        preyString[strlen(preyString) - 1] = '\0';
+    } else {
+        quit("No stage string found for seagrass predation\n");
+    }
+    sprintf(stageString, "stage%d", stageIndex);
     
-	/* terminate the prey string so we are just left with the group code */
-	tempstr = strstr(preyString, "_");
-	*tempstr = '\0';
+    /* Get values */
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        
+        if (sp == 0)
+            varStr = strtok(valueStr, seps);
+        else
+            varStr = strtok(NULL, seps);
+        
+        if(varStr == NULL){
+            quit("spSeagrassPreyXMLFunction: Found %d values instead of the required %d for parameter %s\n", sp, (bm->K_num_tot_sp + bm->K_num_detritus), str);
+        }
+        strcat(finalValues, " ");
+        strcat(finalValues, varStr);
+    }
+    trim(finalValues);
     
     
 	/* Get the indicies of each group */
-	predatorIndex = Util_Get_FG_Index_From_Token(bm, predatorString, fileName, str, TRUE);
-	preyIndex = Util_Get_FG_Index_From_Token(bm, preyString, fileName, str, TRUE);
+    preyIndex = Util_Get_FG_Index_From_Token(bm, preyString, fileName, str, TRUE);
+    speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[preyIndex].groupCode);
+    cohortNode = Util_XML_Get_Or_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, stageString);
     
-	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[preyIndex].groupCode);
+    Util_XML_Set_Node_Value(ATLANTIS_AGE_CLASS_ATTRIBUTE, cohortNode, stageString, finalValues);
     
-	Util_XML_Set_Node_Value(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, FunctGroupArray[predatorIndex].groupCode, valueStr);
-	free(preyString);
-    
+    free(preyString);
+
 }
 
 
@@ -2535,10 +2567,8 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 
 
 	if(bm->flag_macro_model){
-        /* TODO: Read in predation on seagrass
-		Parse_File(bm, fp, fileName, groupingNode, "SeagrassFoodAvail", "^Seagrass_[A-Z]{2,3}_pPREY[A-Z]", "Seagrass food availability", "", XML_TYPE_FLOATARRAY, num_macrophyte_indices, TRUE,
-				InitspSeagrassXML, SeagrassPreyXMLFunction);
-         */
+        /* Read in predation on seagrass */
+		Parse_File(bm, fp, fileName, groupingNode, "SeagrassFoodAvail", "^Seagrass_pPREY[A-Z]", "Seagrass food availability", "", XML_TYPE_FLOATARRAY, bm->K_num_tot_sp, TRUE, InitspSeagrassXML, SeagrassPreyXMLFunction);
 	}
     //newnode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, "Cohort_Prey_Avail_Flag",  "Flag to indicate that the group uses age structured prey.", "", "");
 	//Init_Vert_Species_Zero_ValuesXML(bm, newnode);

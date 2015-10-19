@@ -979,7 +979,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 
 				/* Determine whether stock so depressed would trigger "recovery pulse" in stock
 				 recruitment model 7 - Beverton Holt with "encouraged recovery" */
-				if ((bm->TofY == 0) && bm->flagday) {
+				if ((bm->TofY == 0) && bm->first_timestep_day) {
 					fprintf(llogfp, "\n");
 				}
 
@@ -1034,7 +1034,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 		if (!call_type) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isVertebrate == TRUE) {
-					if ((bm->TofY == 0) && bm->flagday) {
+					if ((bm->TofY == 0) && bm->first_timestep_day) {
 						if ((recover_trigger * bm->totinitpop[sp]) < bm->totfishpop[sp])
 							recover_help[sp][0] = 0;
 						else {

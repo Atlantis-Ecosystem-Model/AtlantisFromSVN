@@ -163,15 +163,16 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 		if (ch == '#' || !isalpha(ch))
 			continue;
 
-		//printf("tempBuf = %s\n", tempBuf);
+		printf("tempBuf = %s\n", tempBuf);
 
 		if ((ch != '#') && (ch != ' ') && (ch != '\n') && (ch != '\t')) {
 			/* it's a parameter line */
 
 			/* Get the first token in the line. */
 			varStr = strtok(tempBuf, seps);
-
-			//printf("varStr = %s\n", varStr);
+            
+            printf("varStr = %s\n",varStr);
+            
 
 			/* Does it match the regular expression given */
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
@@ -190,7 +191,6 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 
 				/* Get the next line - this contains the values array */
 				//fgets(buf, STRLEN, inputFP);
-				//printf("varStr = %s\n",varStr);
 				Get_Next_Line(bm, inputFP, buf);
 				trim(buf);
 				if(strlen(buf) == 0){

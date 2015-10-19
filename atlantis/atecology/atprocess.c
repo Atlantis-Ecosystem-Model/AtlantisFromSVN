@@ -1270,6 +1270,11 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
                 fprintf(bm->logFile, "Time: %e group %s box %d-%d area_hab: %e SPmax: %e sp_biom: %e minmax: %e\n", bm->dayt, FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer, area_hab, SPmax, sp_biom, min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num)))));
         }
          */
+        
+        
+        if ((sp_biom > SPmax) && sp_grow) {
+            fprintf(bm->logFile, "Time: %e group %s box %d-%d area_hab: %e SPmax: %e sp_biom: %e minmax: %e\n", bm->dayt, FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer, area_hab, SPmax, sp_biom, min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num)))));
+        }
 
 	}
 

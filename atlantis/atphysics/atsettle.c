@@ -37,13 +37,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <string.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
 
 /* Prototypes for routines used here */
-void    advect_up(Box *bp, double dist, int n, double **newwc);
-double  advect_down(Box *bp, double dist, int n, double **newwc);
+void    advect_up(MSEBoxModel *bm, Box *bp, double dist, int n, double **newwc);
+double  advect_down(MSEBoxModel *bm, Box *bp, double dist, int n, double **newwc);
 
 void settleBMwc(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogfp)
 {
@@ -90,7 +91,7 @@ void settleBMwc(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogfp
 			/* Loop over each box */
 			for(b=0; b<bm->nbox; b++)
 			if( bm->boxes[b].type != BOUNDARY && bm->boxes[b].type)
-				advect_up(&bm->boxes[b],v*bm->dt,n,newwc[b]);
+				advect_up(bm, &bm->boxes[b],v*bm->dt,n,newwc[b]);
 		}
 
 			/* If settling velocity is negative,
@@ -110,7 +111,7 @@ void settleBMwc(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogfp
 			/* Loop over each box */
 			for(b=0; b<bm->nbox; b++) {
 			if( bm->boxes[b].type != BOUNDARY && bm->boxes[b].type != LAND) {
-				double m = advect_down(&bm->boxes[b],-v*bm->dt,n,newwc[b]);
+				double m = advect_down(bm, &bm->boxes[b],-v*bm->dt,n,newwc[b]);
 
 
 				if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart)){
@@ -143,10 +144,10 @@ void settleBMwc(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogfp
  * distance traversed in a single time step may be greater
  * than a single layer thickness
  */
-void advect_up(Box *bp, double dist, int n, double **newwc)
+void advect_up(MSEBoxModel *bm, Box *bp, double dist, int n, double **newwc)
 {
     double tm = 0;    /* Total mass through top of each layer */
-    double bm = 0;    /* Total mass through bottom of each layer */
+    double botm = 0;    /* Total mass through bottom of each layer */
     double botz = bp->botz;
     int k = 0;
 
@@ -158,16 +159,16 @@ void advect_up(Box *bp, double dist, int n, double **newwc)
 	int kk;
 
 	/* Calculate total mass through bottom of this layer */
-	bm = 0.0;
+	botm = 0.0;
 	for(kk=k-1; d>0.0 && kk>=0; kk--) {
 	    double dz = min(d, bp->gridz[kk+1]-bp->gridz[kk]);
-	    bm += newwc[kk][n]*dz*bp->area;
+	    botm += newwc[kk][n]*dz*bp->area;
 	    d -= dz;
 	}
 	/* Change in tracer concentration */
-	newwc[k][n] += (bm-tm)/bp->volume[k];
+	newwc[k][n] += (botm-tm)/bp->volume[k];
 	/* Transfer bottom flux to top of next cell down */
-	tm = bm;
+	tm = botm;
     }
     /* Calculation for bottom layer */
     newwc[0][n] += (0.0-tm)/bp->volume[0];
@@ -180,10 +181,10 @@ void advect_up(Box *bp, double dist, int n, double **newwc)
  * mass of tracer which should be deposited to the
  * uppermost sediment layer.
  */
-double advect_down(Box *bp, double dist, int n, double **newwc)
+double advect_down(MSEBoxModel *bm, Box *bp, double dist, int n, double **newwc)
 {
     double tm = 0;    /* Total mass through top of each layer */
-    double bm = 0;    /* Total mass through bottom of each layer */
+    double botm = 0;    /* Total mass through bottom of each layer */
     double topz = bp->gridz[bp->nz];
     double botz = bp->gridz[0];
     double masstosed = 0;
@@ -192,14 +193,14 @@ double advect_down(Box *bp, double dist, int n, double **newwc)
 
     /* Calculate mass through bottom of water column */
     d = min(dist, topz-botz);
-    bm = 0.0;
+    botm = 0.0;
     for(k=0; d>0.0 && k<bp->nz; k++) {
         double dz = min(d, bp->dz[k]);
-        bm -= newwc[k][n]*dz*bp->area;
+        botm -= newwc[k][n]*dz*bp->area;
         d -= dz;
     }
     /* Store return value */
-    masstosed = -bm;
+    masstosed = -botm;
 
     /* Loop up through water column */
     for(k=0; k<bp->nz; k++) {
@@ -215,13 +216,19 @@ double advect_down(Box *bp, double dist, int n, double **newwc)
 	    d -= dz;
 	}
 	/* Change in tracer concentration */
-	newwc[k][n] += (bm-tm)/bp->volume[k];
+	newwc[k][n] += (botm-tm)/bp->volume[k];
+   
+    /*
+    if ((bp->n == bm->checkbox) && (strcmp(bm->tinfo[n].name, "MicroPB_N") == 0)) {
+        fprintf(bm->logFile,"Time: %e box%d layer %d has %s newwc: %e as botm: %.20e tm: %.20e vol: %e\n", bm->dayt, bp->n, k, bm->tinfo[n].name, newwc[k][n], botm, tm, bp->volume[k]);
+    }
+    */
 
 	/* FIX - Avoid rounding error */
 	if( newwc[k][n] < 0.0 ) newwc[k][n] = 0;
 
 	/* Transfer top flux to bottom of next cell up */
-	bm = tm;
+	botm = tm;
     }
 
     /* Return mass of tracer which should be added to top sediment layer */

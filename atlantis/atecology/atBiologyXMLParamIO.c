@@ -2581,13 +2581,12 @@ static void Read_Age_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
  *	all functional groups.
  */
 static void Read_Seagrass_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
-    /* TODO: Read in predation on seagrass
-
 	double *values = 0;
-	int sp, b, pred;
+	int sp, b, cohort;
 	xmlNodePtr attributeNode;
-	xmlNodePtr specieNode;
-	char errorString[STRLEN];
+	xmlNodePtr specieNode, cohortNode;
+    char errorString[STRLEN];
+    char stageString[10];
 
 
 	if (verbose)
@@ -2604,22 +2603,26 @@ static void Read_Seagrass_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNod
 			specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[sp].groupCode);
 			if (specieNode == NULL)
 				quit("%s species attribute group not found.\n", errorString);
-			for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-				if(FunctGroupArray[pred].isPredator == TRUE){
-					if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, FunctGroupArray[pred].groupCode, &values,
-							bm->K_num_detritus) == FALSE) {
-						quit("Error: Unable to find parameter 'Diet/SeagrassFoodAvail/%s' in input file %s\n", FunctGroupArray[pred].groupCode, fileName);
-					}
-
-					// Actually need a different array for this 
-					for (b = 0; b < num_macrophyte_indices; b++)
-						FunctGroupArray[pred].pSP_SG_eat[b] = values[b];
-					free(values);
-				}
-			}
+            
+            for (cohort = 0; cohort < FunctGroupArray[sp].numStages; cohort++) {
+                sprintf(stageString, "stage%d", cohort);
+                sprintf(errorString, "Diet/SeagrassFoodAvail/%s/stage%d", FunctGroupArray[sp].groupCode, cohort);
+                cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, stageString);
+                if (cohortNode == NULL)
+                    quit("%s cohort attribute group not found.\n", errorString);
+                
+                if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, cohortNode, proportion_check, stageString, &values, bm->K_num_tot_sp) == FALSE) {
+                    quit("Error: Unable to find parameter 'Diet/SeagrassFoodAvail/%s' in input file %s\n", errorString, stageString, fileName);
+                }
+                
+                // Store the values
+                for (b = 0; b < bm->K_num_tot_sp; b++){
+                    FunctGroupArray[b].pSP_SG_eat[cohort] = values[b];
+                }
+                free(values);
+            }
 		}
 	}
-     */
 }
 
 /**

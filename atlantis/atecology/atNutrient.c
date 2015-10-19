@@ -129,10 +129,12 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 
 		boxLayerInfo->DebugFluxInfo[RefDetIndex][SED][gain_id] = (double)boxLayerInfo->DetritusProd[SED][DRdet_id] + loss / smLayerThick;
 		boxLayerInfo->DebugFluxInfo[RefDetIndex][SED][loss_id] = (double)boxLayerInfo->DetritusLost[SED][DRdet_id];
-            
+         
+        /*
         if(bm->current_box == bm->checkbox)
             fprintf(llogfp,"Time: %e box %d epiDRreminDiagflux: %e loss: %e smLayerThick: %e\n", bm->dayt, bm->current_box, boxLayerInfo->DebugInfo[bm->K_num_tot_sp][EPIFAUNA][DiagnostDRsed_id], loss, smLayerThick);
-
+         */
+            
 		break;
 	case ICE_BASED:
 		gain = 0.0;
@@ -382,7 +384,7 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] = gain + (double)boxLayerInfo->NutsProd[WC][NH_id];
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = loss + (double)boxLayerInfo->NutsLost[WC][NH_id];
 
-        /**/
+        /**
         if(bm->current_box == bm->checkbox){
             fprintf(bm->logFile, "Time: %e box %d-%d NH flux %e boxLayerInfo->DONremin = %e ", bm->dayt, bm->current_box, bm->current_layer,
                     boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex], boxLayerInfo->DONremin);
@@ -394,7 +396,7 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
             fprintf(bm->logFile, "boxLayerInfo->NutsLost[WC][NH_id] = %Le\n", boxLayerInfo->NutsLost[WC][NH_id]);
                 
         }
-        /**/
+        **/
             
 		break;
 	case SED:
@@ -415,7 +417,7 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 				+ FunctGroupArray[SedBactIndex].releaseNH[0] + (double)boxLayerInfo->NutsProd[SED][NH_id];
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->Nitrification + (double)boxLayerInfo->NutsLost[SED][NH_id];
 
-        /**/
+        /**
         if(bm->current_box == bm->checkbox){
             fprintf(bm->logFile, "Time: %e box %d-%d SED NH flux %e boxLayerInfo->Remin = %e ", bm->dayt, bm->current_box, bm->current_layer,
                     boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex], boxLayerInfo->Remin);
@@ -425,7 +427,7 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
             fprintf(bm->logFile, "boxLayerInfo->NutsLost[SED][NH_id] = %Le\n", boxLayerInfo->NutsLost[SED][NH_id]);
                 
         }
-        /**/
+        **/
 		break;
 	case EPIFAUNA:
 		/* Water Column*/
@@ -445,7 +447,7 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][gain_id] = (double)boxLayerInfo->NutsProd[SED][NH_id];
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = (double)boxLayerInfo->NutsLost[SED][NH_id];
 
-        /**/
+        /**
         if(bm->current_box == bm->checkbox){
             fprintf(bm->logFile, "Time: %e box %d-%d EPI wcNH flux %e sedNH flux %e ", bm->dayt, bm->current_box, bm->current_layer,
                     boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex], boxLayerInfo->localSEDFlux[NH3_i] );
@@ -455,7 +457,7 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
             fprintf(bm->logFile, "boxLayerInfo->NutsLost[SED][NH_id] = %Le\n", boxLayerInfo->NutsLost[SED][NH_id]);
                 
         }
-        /**/
+        **/
 		break;
 	case ICE_BASED:
 		gain = boxLayerInfo->DONremin + FunctGroupArray[LabDetIndex].remin + FunctGroupArray[RefDetIndex].remin
@@ -621,7 +623,7 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int i
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][gain_id] = boxLayerInfo->Nitrification;
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->Denitrification + (double)boxLayerInfo->NutsLost[SED][NO_id];
             
-        
+        /*
         if(bm->current_box == bm->checkbox){
             fprintf(bm->logFile, "Time: %e box %d-%d SED NO flux %e ", bm->dayt, bm->current_box, bm->current_layer,
                         boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex]);
@@ -630,7 +632,8 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int i
             fprintf(bm->logFile, "boxLayerInfo->NutsLost[SED][NO_id] = %Le\n", boxLayerInfo->NutsLost[SED][NO_id]);
                 
         }
-        
+        */
+            
 		break;
 	case EPIFAUNA:
 		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += -(double)boxLayerInfo->NutsLost[WC][NO_id];

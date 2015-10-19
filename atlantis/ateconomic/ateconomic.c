@@ -135,7 +135,7 @@ void Economics(MSEBoxModel *bm, FILE *llogfp) {
 	 **/
 
 	/* Call indicator calculations */
-	if ((!bm->TofY || bm->newmonth) && bm->flagday) {
+	if ((!bm->TofY || bm->newmonth) && bm->first_timestep_day) {
 		Economic_Indicators(bm, llogfp);
 
 		/* Update other economic and social concerns - not needed in first month as already done
@@ -149,7 +149,7 @@ void Economics(MSEBoxModel *bm, FILE *llogfp) {
 		bm->reset_month_val = 1;
 	}
 	/* Allocate effort accordingly  - where are we at against our plan for the year.*/
-	if (bm->newmonth && bm->flagday)
+	if (bm->newmonth && bm->first_timestep_day)
 		Monthly_Effort_Schedule(bm, llogfp);
 
 	/** Fine scale economic decisions
@@ -169,10 +169,7 @@ void Economics(MSEBoxModel *bm, FILE *llogfp) {
 		trip_on = 0;
 	}
 
-	//	fprintf(llogfp,"TIme: %e, trip_on: %d, bm->newweek: %d, bm->flagday: %d\n",
-	//		bm->dayt, trip_on, bm->newweek, bm->flagday);
-
-	if ((trip_on || bm->newweek) && bm->flagday) {
+	if ((trip_on || bm->newweek) && bm->first_timestep_day) {
 		/* If using ITE then trade effort */
 		if (bm->TradeEffort)
 			Effort_Quota_trade(bm, llogfp);
