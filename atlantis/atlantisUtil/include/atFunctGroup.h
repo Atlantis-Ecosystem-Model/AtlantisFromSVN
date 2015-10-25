@@ -43,7 +43,7 @@ typedef enum {
     LG_ZOO,
     JELLY,
     CEP,
-    PWN,
+    PRAWN,
     PL_BACT,
     SED_BACT,
     ICE_BACT,

@@ -460,7 +460,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		} else {
 
 			/* Check for CREAM model */
-//			if(FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PWN){
+//			if(FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PRAWN){
 //				FunctGroupArray[guild].groupAgeType = AGE_STRUCTURED_BIOMASS;
 //			}else{
 				if (FunctGroupArray[guild].numCohorts > 1 ){
@@ -547,7 +547,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
                     /** Other pelagic invertebrates **/
                 //case JELLY:
                 case CEP:
-                case PWN:
+                case PRAWN:
                     FunctGroupArray[guild].isMacroFauna = TRUE;
                     FunctGroupArray[guild].diagTol = 2;
                     break;
@@ -940,7 +940,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	setInvertTypeIndex(bm, SED_EP_OTHER, epiOrder, &eatIndex);
 	setInvertTypeIndex(bm, CEP, epiOrder, &eatIndex);
 
-	setInvertTypeIndex(bm, PWN, epiOrder, &eatIndex);
+	setInvertTypeIndex(bm, PRAWN, epiOrder, &eatIndex);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED)
@@ -1301,7 +1301,7 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
         case SHARK:
 		case FISH:
 		case CEP:
-		case PWN:
+		case PRAWN:
 		case LG_ZOO:
 		case SM_ZOO:
 		case MED_ZOO:

@@ -166,9 +166,6 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
 				     +frac*m[n]
 				     +newwc[0][n]*thisdepvol*newpor )/newvol;
                 
-                if ((bp->n == bm->checkbox) && (strcmp(bm->tinfo[n].name, "MicroPB_N") == 0)) {
-                    fprintf(bm->logFile, "Time %e box%d %s in sed layer %d has oldval: %e newval: %e oldvol: %e frac: %e m: %e newwc: %.20e thisdepvol: %e newpor: %e newvol: %e\n", bm->dayt, bp->n, bm->tinfo[n].name, tk, oldval, newsed[tk][n], oldvol, frac, m[n], newwc[0][n], thisdepvol, newpor, newvol);
-                }
 		/* Calculate new concentration for dissolved tracers,
 		 * including entrained water from the bottom of
 		 * the water column.

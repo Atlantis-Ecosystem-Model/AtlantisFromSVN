@@ -83,7 +83,7 @@ void transportBM(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
 void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputData);
 void vdiffBMwc(MSEBoxModel *bm, double ***newwctr);
 void vertical_mixing(MSEBoxModel *bm, double ***newwctr);
-
+void Tracer_Sanity_Check(MSEBoxModel *bm, double ***newwc, double ***newsed);
 void Get_Ice(MSEBoxModel *bm, FILE *llogfp);
 
 /* Pointers to functions for various processes */
@@ -657,6 +657,9 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if(bm->ice_on){
 		Get_Ice(bm, llogfp);
 	}
+    
+    /* Sanity check on tracer state */
+    Tracer_Sanity_Check(bm, newwctr, newsedtr);
 
 }
 
@@ -699,6 +702,39 @@ void Eddy_Strength_Update(MSEBoxModel *bm) {
 
 	}
 	return;
+}
+
+/*********************************************************************//**
+Routines to do sanity check on tracers after fluxes 
+*/
+void Tracer_Sanity_Check(MSEBoxModel *bm, double ***newwc, double ***newsed) {
+    int b, n, k ;
+    
+    for (b = 0; b < bm->nbox; b++) {
+        
+        /* Water column tracers */
+        for (n = 0; n < bm->ntracer; n++) {
+            if (bm->tinfo[n].inwc) {
+                for (k = 0; k < bm->boxes[b].nz; k++) {
+                    if (newwc[b][k][n] < 0.0) {
+                        newwc[b][k][n] = bm->min_pool;
+                    }
+                }
+            }
+        
+        
+            if( bm->tinfo[n].insed ) {
+                for (k = 0; k < bm->boxes[b].sm.nz; k++) {
+                    if (newsed[b][k][n] < 0.0) {
+                        newsed[b][k][n] = bm->min_pool;
+                    }
+                }
+            }
+        }
+        
+    }
+    
+    return;
 }
 
 /*********************************************************************//**

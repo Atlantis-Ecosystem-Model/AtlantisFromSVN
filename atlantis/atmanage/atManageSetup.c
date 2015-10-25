@@ -218,40 +218,40 @@
  Skates and rays                 SSK special
  Seabirds                        SB  special
  Penguins                        SP  special
- Reptiles						REP special
+ Reptiles						 REP special
  Pinnipeds                       PIN special
  Baleen whales                   WHB special
  Small toothed whales            WHS special
  Toothed whales                  WHT special
  Dugongs                         WDG special
- Prawns                          PWN mg N m-3
+ Prawns                          PRAWN mg N m-3
  Cephalopods                     CEP mg N m-3
- Gelatinous zooplankton			ZG	mg N m-3
- Large carnivorous zooplankton	ZL	mg N m-3
- Mesozooplankton					ZM	mg N m-3
- Small zooplankton				ZS	mg N m-3
- Pelagic associated bacteria		PB	mg N m-2
- Sedimentary bacteria			BB	mg N m-2
- Meiobenthos						BO	mg N m-2
- Deposit feeders					BD	mg N m-2
- Benthic infaunal carnivores		BC	mg N m-2
- Benthic grazers					BG	mg N m-2
- Benthic filter feeders shallow	BFS	mg N m-2
- Benthic filter feeders deep		BFD	mg N m-2
- Other benthic filter feeders	BFF	mg N m-2
- Macrozoobenthos	shallow			BMS	mg N m-2
- Macrozoobenthos	deep			BMD	mg N m-2
- Megazoobenthos      			BML	mg N m-2
- Labile detritus					DL	mg N m-3
- Refractory detritus				DR	mg N m-3
- Carrion							DC	mg N m-3
- Dissolved organic nitrogen		DON	mg N m-3
- Ammonia							NH	mg N m-3
- Nitrate							NO	mg N m-3
- Dissolved silica				Si	mg Si m-3
- Biogenic silica					DSi	mg Si m-3
- Dissolved oxygen				O2	mg O m-3
- Light							IRR	W m-2
+ Gelatinous zooplankton			 ZG	mg N m-3
+ Large carnivorous zooplankton	 ZL	mg N m-3
+ Mesozooplankton				 ZM	mg N m-3
+ Small zooplankton				 ZS	mg N m-3
+ Pelagic associated bacteria	 PB	mg N m-2
+ Sedimentary bacteria			 BB	mg N m-2
+ Meiobenthos					 BO	mg N m-2
+ Deposit feeders				 BD	mg N m-2
+ Benthic infaunal carnivores	 BC	mg N m-2
+ Benthic grazers				 BG	mg N m-2
+ Benthic filter feeders shallow	 BFS mg N m-2
+ Benthic filter feeders deep	 BFD mg N m-2
+ Other benthic filter feeders	 BFF mg N m-2
+ Macrozoobenthos shallow		 BMS mg N m-2
+ Macrozoobenthos deep            BMD mg N m-2
+ Megazoobenthos      			 BML mg N m-2
+ Labile detritus				 DL mg N m-3
+ Refractory detritus			 DR mg N m-3
+ Carrion						 DC mg N m-3
+ Dissolved organic nitrogen		 DON mg N m-3
+ Ammonia						 NH mg N m-3
+ Nitrate						 NO	mg N m-3
+ Dissolved silica				 Si mg Si m-3
+ Biogenic silica                 DSi mg Si m-3
+ Dissolved oxygen				 O2 mg O m-3
+ Light							 IRR W m-2
 
  Those marked with a + also have Si pool too.
  Those marked special have three pools, a sructural N (mg N individual-1),

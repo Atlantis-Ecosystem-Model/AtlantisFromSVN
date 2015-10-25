@@ -275,7 +275,7 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	step2 = calcif_lambda * H2Otemp / calcifTopt;
 	if(current_ARAG < 1.0) {
 	    step3 = small_num;
-	    if(bm->newmonth)
+	    if(bm->cont_warn || bm->newmonth)
 	        warn("aragonite has dropped below 1.0 in box %d-%d\n", bm->current_box, bm->current_layer);
 	} else{
 	    step3 = pow((current_ARAG - 1.0), step2);

@@ -3390,7 +3390,7 @@ static void Read_Detritus_Conversion_Values(MSEBoxModel *bm, char *fileName, xml
 			if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
 				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_benth;
 			}else{
-				if(FunctGroupArray[sp].groupType == CEP || FunctGroupArray[sp].groupType == PWN
+				if(FunctGroupArray[sp].groupType == CEP || FunctGroupArray[sp].groupType == PRAWN
 						|| FunctGroupArray[sp].habitatType == SED || FunctGroupArray[sp].habitatType == EPIFAUNA){
 					FunctGroupArray[sp].speciesParams[FDL_id] = FDL_benth;
 				}else{

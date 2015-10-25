@@ -3614,7 +3614,7 @@ typedef struct {
 	char logFileName[100];
 	int logFileIndex;
 	FILE *logFile;
-
+    
 	/**@name
 	 * Flags indicating which libraries are in active use - biology and physics are
 	 * always assumed to be in use
@@ -3868,6 +3868,9 @@ typedef struct {
 	int checkbiom; /**< Flag indicating whether want diagnostic biomass output */
 	double checkstart; /**< Start writing output as of this day */
 	double checkstop; /**< Stop writing output as of this day */
+    
+    int cont_warn; /**< Flag to indicate whether want continuous or once per month warnings output */
+
 
 	/*@{*/
 

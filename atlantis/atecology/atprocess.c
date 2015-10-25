@@ -1790,7 +1790,8 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
 	area_hab = (sp_likeREEF * area_reef * BED_scale[reef_id]) + (sp_likeFLAT * area_flat * BED_scale[flat_id]) + (sp_likeSOFT * area_soft * BED_scale[soft_id]);
 
     /**/
-    if ((bm->which_check == guild) && (bm->current_box == bm->checkbox))
+    //if ((bm->which_check == guild) && (bm->current_box == bm->checkbox))
+    if (bm->newmonth && (33 == guild))
      fprintf(bm->logFile,"Time: %e %s box%d-%d physical area_hab: %e\n",
             bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, area_hab);
     /**/
@@ -1827,10 +1828,11 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
                        (FunctGroupArray[sp].groupType == TURF)) {
                         compete_space += bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box];
                         
-                        /* fprintf(bm->logFile,"Time: %e %s box%d-%d compete with %s cover %e compete_space: %e\n",
+                        if (bm->newmonth && (33 == guild))
+                            fprintf(bm->logFile,"Time: %e %s box%d-%d compete with %s cover %e compete_space: %e\n",
                                 bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer,
                                 FunctGroupArray[sp].groupCode, bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box], compete_space);
-                         */
+                        
                         
                     }
                 }
@@ -1840,11 +1842,10 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
                     if (sp_like > 0.0) {
                         area_hab += (sp_like * bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box]);
                         
-                        /*
+                        if (bm->newmonth && (33 == guild))
                             fprintf(bm->logFile,"Time: %e %s box%d-%d physical area_hab: %e as %s has cover %e and sp_like: %e \n",
                                 bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, area_hab,
                                 FunctGroupArray[sp].groupCode, bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box], sp_like);
-                         */
                         
                     }
                 }
@@ -1854,10 +1855,9 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
         if (bm->flag_invert_biohab)
             area_hab *= (1.0 + sp_likeCANYON * bm->boxes[bm->current_box].canyon);
 
-        /*
+        if (bm->newmonth && (33 == guild))
             fprintf(bm->logFile,"Time: %e %s box%d-%d physical area_hab: %e after canyons\n",
                 bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, area_hab);
-         */
         
         // Adjust the area_hab down to reflect the remaining open space
         remaining_space = bm->max_available_habitat - compete_space;
@@ -1867,7 +1867,8 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
             area_hab = remaining_space;
 
         /**/
-        if ((bm->which_check == guild) && (bm->current_box == bm->checkbox))
+        //if ((bm->which_check == guild) && (bm->current_box == bm->checkbox))
+        if (bm->newmonth && (33 == guild))
             fprintf(bm->logFile,"Time: %e %s box%d-%d physical area_hab: %e remaining_space: %e compete_space: %e\n",
                 bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, area_hab, remaining_space, compete_space);
          /**/

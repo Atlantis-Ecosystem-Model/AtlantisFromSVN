@@ -32,7 +32,7 @@ GroupTypesStruct groupTypes[] =
 		{ MED_ZOO, "MED_ZOO" },
 		{ LG_ZOO, "LG_ZOO" },
 		{ CEP, "CEP" },
-		{ PWN, "PWN" },
+		{ PRAWN, "PRAWN" },
 		{ PL_BACT, "PL_BACT" },
 		{ SED_BACT, "SED_BACT" },
 		{ ICE_BACT, "ICE_BACT" },

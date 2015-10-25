@@ -143,7 +143,7 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 								break;
 
 							case CEP: /* Cephalopods */
-							case PWN: /* and Squid */
+							case PRAWN: /* and Prawns */
 							case LG_INF:
                             case CORAL:
                             case BENTHOS:

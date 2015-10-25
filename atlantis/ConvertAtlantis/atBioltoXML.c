@@ -1079,7 +1079,7 @@ void AgeDietXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char
  </FPL>
  </ClearanceRate>
 
- NOTE: This will only work if the adult values for CEP and PWN are before the j values.
+ NOTE: This will only work if the adult values for CEP and PRAWN are before the j values.
  */
 void InvertebrateClearanceRateXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 

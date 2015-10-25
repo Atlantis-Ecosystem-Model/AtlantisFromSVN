@@ -163,7 +163,7 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 		if (ch == '#' || !isalpha(ch))
 			continue;
 
-		printf("tempBuf = %s\n", tempBuf);
+		//printf("tempBuf = %s\n", tempBuf);
 
 		if ((ch != '#') && (ch != ' ') && (ch != '\n') && (ch != '\t')) {
 			/* it's a parameter line */
@@ -171,7 +171,7 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 			/* Get the first token in the line. */
 			varStr = strtok(tempBuf, seps);
             
-            printf("varStr = %s\n",varStr);
+            //printf("varStr = %s\n",varStr);
             
 
 			/* Does it match the regular expression given */
@@ -631,7 +631,8 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		}
 		break;
 	case SP_MORT:
-	case SP_MORT_NOT_PP:
+    case SP_MORT_NOT_PP:
+    case SP_MORT_NOT_BACT:
 	case SP_TIME:
 	case SP_TIME_AGE:
 		break;
@@ -778,6 +779,23 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 			}
 		}
 		break;
+    case SP_MORT_NOT_BACT:
+            for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+                if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].isDetritus == FALSE) && (FunctGroupArray[guild].isBacteria == FALSE)) {
+                    if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
+                        for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+                            if (guildCheck[guild][cohort] == FALSE)
+                                Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
+                        }
+                    } else {
+                        cohort = juv_id;
+                        if (guildCheck[guild][cohort] == FALSE)
+                            Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
+                        
+                    }
+                }
+            }
+            break;
 	case SP_CORAL:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].groupType == CORAL)) {

@@ -659,6 +659,13 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 					FunctGroupArray[guild].mortality[cohort] = (mS_sp + mL_sp + mE_sp) * initialBiomass;
 					boxLayerInfo->DetritusProd[SED][DLdet_id] += FunctGroupArray[guild].mortality[cohort];
 
+                    /*
+                    if( bm->current_box == bm->checkbox ){
+                        fprintf(llogfp,"Time: %e box%d sm %s-%d has DLprod: %Le mort: %e\n", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->DetritusProd[SED][DLdet_id], FunctGroupArray[guild].mortality[cohort]);
+                        
+                    }
+                    */
+                    
 					/* Contaminants transfer into detritus */
 					if(bm->track_contaminants){
 						Group_Transfer_Contaminant(bm, boxLayerInfo, SED, SED, LabDetIndex, 0, guild, cohort,  FunctGroupArray[guild].mortality[cohort]);
@@ -954,7 +961,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		initialBiomass = boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]];
 		bact_DL = boxLayerInfo->PB_DL;
 		bact_DR = boxLayerInfo->PB_DR;
-		if(FunctGroupArray[guild].groupType == PWN){
+		if(FunctGroupArray[guild].groupType == PRAWN){
 			sedbact_DL = boxLayerInfo->BB_DL;
 			sedbact_DR = boxLayerInfo->BB_DR;
 			DLsed = boxLayerInfo->localSEDTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
@@ -993,7 +1000,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		 * */
 
 		// TODO: Get rid of this - pretty sure its a bug in the orginal code.
-		if (FunctGroupArray[guild].groupType == PWN && cohort == adult_id && habitatType != EPIFAUNA)
+		if (FunctGroupArray[guild].groupType == PRAWN && cohort == adult_id && habitatType != EPIFAUNA)
 			addGrazeInfo = TRUE;
 	}
 
@@ -1047,7 +1054,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			BB_scale = BB_scale * p_BBben;
 
 			//TODO -  Get rid of the special case - will change output but differences should be small. - they are quite large
-			if (FunctGroupArray[guild].groupType == PWN) {
+			if (FunctGroupArray[guild].groupType == PRAWN) {
 
 				/* The prey availability value has already been scaled by sDLscale in atecology.
 				 * Multiplying here actually results in a cancelling of the value when used in the calculations
@@ -1083,12 +1090,12 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		if(bm->flag_benthos_sediment_link)
 			realised_mum *= area_hab;
         
-        /*
+        /**/
         if (guild == bm->which_check) {
                 fprintf(llogfp, "Time: %e box%d-%d %s has realised_mum: %e (%e) area_hab: %e flag_benthos_sediment_link: %d\n",
                         bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, realised_mum, FunctGroupArray[guild].scaled_mum[cohort], area_hab, bm->flag_benthos_sediment_link);
         }
-         */
+        /**/
 
 		Eat(bm, llogfp, (int) FunctGroupArray[guild].speciesParams[predcase_id], guild, cohort, eatBiomass, FunctGroupArray[guild].scaled_C[cohort]
 				* hO_SP, realised_mum, FunctGroupArray[guild].speciesParams[KL_id],
@@ -1539,7 +1546,14 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 		case SED:
 			FunctGroupArray[guild].mortality[cohort] = (mS_sp + mL_sp + mE_sp) * initialBiomass;
 			boxLayerInfo->DetritusProd[SED][DLdet_id] += FunctGroupArray[guild].mortality[cohort];
-
+            
+            /*
+            if( bm->current_box == bm->checkbox ){
+                fprintf(llogfp,"Time: %e box%d sm %s-%d has DLprod: %Le mort: %e\n", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->DetritusProd[SED][DLdet_id], FunctGroupArray[guild].mortality[cohort]);
+                    
+            }
+            */
+                
 			bm->calcMLinearMort[guild][current_id] += (mL_sp * initialBiomass);
 			bm->calcELinearMort[guild][current_id] += ((mS_sp + mE_sp) * initialBiomass);
 
@@ -1704,13 +1718,8 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 #endif
 
 		if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
-			fprintf(
-					llogfp,
-					"Pelagic_Bacteria_Process outcomes: growth = %e, uptakeDL = %e, uptakeDR = %e, mortality = %e, prodnDR = %e, prodnDON = %e, releaseNH = %e, nitrif = %e \n",
-					FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].uptakeDL,
-					FunctGroupArray[guild].uptakeDR, FunctGroupArray[guild].mortality[cohort],
-					FunctGroupArray[guild].prodnDR[cohort], FunctGroupArray[guild].prodnDON,
-					FunctGroupArray[guild].releaseNH[cohort], FunctGroupArray[guild].nitrif);
+        //if ( bm->checkbox == bm->current_box ) {
+			fprintf(llogfp, "Pelagic_Bacteria_Process outcomes: growth = %e, uptakeDL = %e, uptakeDR = %e, mortality = %e, prodnDR = %e, prodnDON = %e, releaseNH = %e, nitrif = %e \n", FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].uptakeDL, FunctGroupArray[guild].uptakeDR, FunctGroupArray[guild].mortality[cohort], FunctGroupArray[guild].prodnDR[cohort], FunctGroupArray[guild].prodnDON, FunctGroupArray[guild].releaseNH[cohort], FunctGroupArray[guild].nitrif);
 		}
 
 	}
@@ -2091,7 +2100,10 @@ int Marsh_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
         boxLayerInfo->DetritusProd[SED][DLdet_id] += (FDL * FunctGroupArray[guild].mortality[0] / smLayerThick);
         boxLayerInfo->DetritusProd[SED][DRdet_id] += ((1 - FDL) * FunctGroupArray[guild].mortality[0] / smLayerThick);
         
-        //fprintf(llogfp, "Time: %e %s in box %d-%d DLprod: %Lf FDL: %e mort: %e, smLayerThick: %e DRprod: %Lf\n", bm->dayt, FunctGroupArray[guild].name, bm->current_box, bm->current_layer, boxLayerInfo->DetritusProd[SED][DLdet_id], FDL, FunctGroupArray[guild].mortality[0], smLayerThick, boxLayerInfo->DetritusProd[SED][DRdet_id]);
+        if( bm->current_box == bm->checkbox ){
+            fprintf(llogfp, "Time: %e %s in box %d-%d DLprod: %Lf FDL: %e mort: %e, smLayerThick: %e DRprod: %Lf\n", bm->dayt, FunctGroupArray[guild].name, bm->current_box, bm->current_layer, boxLayerInfo->DetritusProd[SED][DLdet_id], FDL, FunctGroupArray[guild].mortality[0], smLayerThick, boxLayerInfo->DetritusProd[SED][DRdet_id]);
+            
+        }
 
 		// Diagnostic and detrtitus information storage
         if(bm->track_atomic_ratio == TRUE){

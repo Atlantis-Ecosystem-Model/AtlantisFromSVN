@@ -638,7 +638,7 @@ void FishingDiscardingXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 			"", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Age_Structured_SpeciesXML, Age_Discard_DistributionXML);
 
 	Parse_File(bm, fp, fileName, groupingNode, "ProportionDiscarding", "^FCcocatch",
-			"Proportional discarding of biomass of a species based on catch of another species (e.g. ratio of kg of FPS discarded for each kg of PWN landed",
+			"Proportional discarding of biomass of a species based on catch of another species (e.g. ratio of kg of FPS discarded for each kg of PRAWN landed",
 			"", XML_TYPE_FLOATARRAY, bm->K_num_tot_sp, TRUE, Create_Impacted_Species_XMLNodes, Proportional_Biomass_DiscardingXML);
 
 	Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, FFCDR_id, "Fixed proportion of the catch discarded for each group.", "", XML_TYPE_FLOATARRAY);

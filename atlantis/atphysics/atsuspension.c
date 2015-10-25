@@ -98,8 +98,10 @@ void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogf
 		bm->boxes[b].stress = nxsbs * Shipping_stress_ratio;  // So don't loose any recent shipping movement effects
         bm->boxes[b].init_stress = nxsbs;
 
+        /*
         if (bp->n == bm->checkbox)
             fprintf(llogfp, "Time: %e box%d final stress: %e supplied_stress: %d stress: %e nxsbs: %e Shipping_stress_ratio: %e\n", bm->dayt, b, bm->boxes[b].stress, bm->supplied_stress, bm->boxes[b].stress, nxsbs, Shipping_stress_ratio);
+         */
 	}
     
     if (bm->boxes[b].stress < bm->stress_silt_thresh)

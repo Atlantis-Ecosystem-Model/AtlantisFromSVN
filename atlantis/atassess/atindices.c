@@ -486,7 +486,7 @@ void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id) {
 					pelbin[j][1][z] += prop_bin * samplebiom[sp][z][id] / (FunctGroupArray[sp].speciesParams[avg_inv_size_id] + TINY);
 				}
 				break;
-			case PWN:
+			case PRAWN:
 				pelbin[5][0][z] += samplebiom[sp][z][id];
 				pelbin[5][1][z] += samplebiom[sp][z][id] / (FunctGroupArray[sp].speciesParams[avg_inv_size_id] + TINY);
 				break;

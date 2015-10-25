@@ -413,7 +413,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 
 						break;
 					case CEP:
-					case PWN:
+					case PRAWN:
 						for (k = 0; k < bm->wcnz; k++) {
 							sum = 0;
 							for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {

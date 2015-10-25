@@ -362,7 +362,6 @@ double Calc_Dependent_Discards_For_Species(MSEBoxModel *bm, int sp, int boxkey_i
 	fisheries,	FIX - will need to allow for this to be fishery specific
 	(by doing (i*j + i) kind of index allocation) */
 	if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)
-	//if((sp < bm->K_num_vert_sp) || (sp == CEPguild_id) || (sp == PWNguild_id))
 		age_scale_catch = bm->DiscardTS_agedistrib[nf][guildcase][basechrt];
 	else
 		age_scale_catch = 1.0;

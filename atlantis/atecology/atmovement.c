@@ -171,7 +171,7 @@
  Skates and rays                 SSK special
  Seabirds                        SB  special
  Penguins                        SP  special
- Reptiles						REP special
+ Reptiles						 REP special
  Pinnipeds                       PIN special
  Baleen whales                   WHB special
  Small toothed whales            WHS special

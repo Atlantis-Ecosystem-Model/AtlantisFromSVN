@@ -259,7 +259,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 			case BIOMASS:
 
 				/* Bit of a hack for now so older models will work */
-				//				if (FunctGroupArray[fgIndex].groupType == CEP || FunctGroupArray[fgIndex].groupType == PWN){
+				//				if (FunctGroupArray[fgIndex].groupType == CEP || FunctGroupArray[fgIndex].groupType == PRAWN){
 				//					sprintf(str, "%s_N2", FunctGroupArray[fgIndex].name);
 				//					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
 				//
