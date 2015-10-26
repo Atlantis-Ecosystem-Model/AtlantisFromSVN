@@ -117,8 +117,10 @@ void Report_Annual_Harvest(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
-	/* Report annual catch statistics */
-	Harvest_Report_Annual_Stats(bm, llogfp);
+	if(bm->thisyear >= 0){
+		/* Report annual catch statistics */
+		Harvest_Report_Annual_Stats(bm, llogfp);
+	}
 
 	/* Reset annual catch statistics */
 	bm->OldCatchReset = 0;
