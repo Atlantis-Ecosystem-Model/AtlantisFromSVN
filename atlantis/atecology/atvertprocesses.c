@@ -2382,12 +2382,14 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 					/* Environmental forcing */
 					if (bm->flagtsforcerecruit) {
-						enviro_force = tsEval(bm->env_force, envforceid, bm->t);
-						temprec *= enviro_force;
+						if(envforceid != -1){
+							enviro_force = tsEval(bm->env_force, envforceid, bm->t);
+							temprec *= enviro_force;
 
-						if (do_debug && (bm->which_check == species)) {
-							fprintf(llogfp, "Time: %e, box%d-%d, species %s, temprec: %e, enviro_force: %e\n", bm->dayt, bm->current_box, bm->current_layer,
-									FunctGroupArray[species].groupCode, temprec, enviro_force);
+							if (do_debug && (bm->which_check == species)) {
+								fprintf(llogfp, "Time: %e, box%d-%d, species %s, temprec: %e, enviro_force: %e\n", bm->dayt, bm->current_box, bm->current_layer,
+										FunctGroupArray[species].groupCode, temprec, enviro_force);
+							}
 						}
 
 					}
