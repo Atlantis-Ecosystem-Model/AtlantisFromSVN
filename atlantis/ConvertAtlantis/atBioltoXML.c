@@ -529,7 +529,7 @@ void SeagrassPreyXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent,
     char seps[] = " ,\t";
     char *preyString = (char *)malloc(sizeof(char) * 500);
     char stageString[10];
-    char finalValues[1000];
+    char finalValues[STRLEN];
 	int stageIndex = 0;
 	int preyIndex = 0;
     int sp;
@@ -549,6 +549,8 @@ void SeagrassPreyXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent,
     }
     sprintf(stageString, "stage%d", stageIndex);
     
+    strcpy(finalValues, "");
+
     /* Get values */
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         
@@ -590,8 +592,8 @@ void spInvertEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 	char seps[] = " ,\t";
 	char speciesStr[20];
 	int cohort = -1;
-	char sedimentValues[1000];
-	char finalValues[1000];
+	char sedimentValues[STRLEN];
+	char finalValues[STRLEN];
 	int sp;
 	char *varStr;
 	int speciesIndex;
