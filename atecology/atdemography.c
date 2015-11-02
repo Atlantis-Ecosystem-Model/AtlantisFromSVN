@@ -4565,6 +4565,7 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxst
 					totsum = small_num;
 					//quit("%s-%d had ltotsum = 0\n", FunctGroupArray[species].groupCode, cohort);
 				}
+				fprintf(bm->logFile, "species %s, totsum = %e\n",FunctGroupArray[species].groupCode, totsum);
 
 				/* Normalise and find maximum entry */
 				maxvalue = -MAXDOUBLE;
@@ -4586,8 +4587,10 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxst
 				 equally fast so some will sneak ahead/lag behind anyway */
 				totksum = 0;
 				for (k = 0; k < classize; k++) {
-					if ((cohort || (!cohort && k)) && (bm->tempPopRatio[stock_id][species][cohort][k] < (maxvalue / sp_recruitRange))) {
-						bm->tempPopRatio[stock_id][species][cohort][k] = maxvalue / sp_recruitRange;
+					if(bm->flag_replicated_old == FALSE){
+						if ((cohort || (!cohort && k)) && (bm->tempPopRatio[stock_id][species][cohort][k] < (maxvalue / sp_recruitRange))) {
+							bm->tempPopRatio[stock_id][species][cohort][k] = maxvalue / sp_recruitRange;
+						}
 					}
 					totksum += bm->tempPopRatio[stock_id][species][cohort][k];
 				}

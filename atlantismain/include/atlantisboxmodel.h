@@ -3107,6 +3107,10 @@ typedef struct {
 	double **ice_prop;
 	// Note quality of different ice types stored in ice_classes array
 
+	/* Unique adjacent boxes */
+	int nUniqueAdj;
+	int *uniqueAdjBoxes;
+
 
 } Box;
 

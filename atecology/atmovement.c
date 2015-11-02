@@ -1097,6 +1097,11 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					sp_enviro_depend = 0;
 			}
 
+			/* If we have no movement for this group then continue to next group */
+			if(sp_ddepend_move == no_move){
+				continue;
+			}
+
 			localised_recruit = (int) (FunctGroupArray[sp].speciesParams[flaglocalrecruit_id]);
 			bearlive = (int) (FunctGroupArray[sp].speciesParams[flagbearlive_id]);
 			flagmother = (int) (FunctGroupArray[sp].speciesParams[flagmother_id]);
@@ -2950,7 +2955,9 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
     case conditional_invader:  /* Based on depth, temperature and salinity preferences, habitat and prey */
         Util_Init_2D_Double(bm->invader_spread_scalars, bm->nbox, bm->wcnz, 0.0);
         for (b = 0; b < bm->nbox; b++) {
-        /* First get new entrants */
+
+        	Util_Init_2D_Double(bm->invader_spread_scalars, bm->nbox, bm->wcnz, 0.0);
+        	/* First get new entrants */
             if (b == bm->InvaderEntryBox) {
                 for (k = 0; k < bm->boxes[b].nz; k++) {
                     if (FunctGroupArray[bm->InvaderIndex].isVertebrate == TRUE) {
@@ -2967,17 +2974,19 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
                 }
             }
             
-        /* Now spread to nearby boxes with correct conditions */
+            /* Now spread to nearby boxes with correct conditions */
             tot_scalar = 0.0;
             
             // Need to have one entry for the local box so they don't all bleed away
             this_scalar = bm->InvaderScalar;  // As a place holder for now - is just a relative weighting versus what flows to other boxes, which will be downscaled by distance to be moved
-            bm->invader_spread_scalars[b][k] = this_scalar;
+            for (k = 0; k < bm->boxes[b].nz; k++) {
+            	bm->invader_spread_scalars[b][k] = this_scalar;
+            }
             tot_scalar += this_scalar;
             
             // Now do neighbouring boxes
-            for (chkbox = 0; chkbox < bm->boxes[b].nconn; chkbox++) {
-                nb = bm->boxes[b].ibox[chkbox];
+            for (chkbox = 0; chkbox < bm->boxes[b].nUniqueAdj; chkbox++) {
+                nb = bm->boxes[b].uniqueAdjBoxes[chkbox];
                 this_depth = bm->boxes[nb].botz;
                 if ((this_depth <= (-1.0 * FunctGroupArray[bm->InvaderIndex].speciesParams[mindepth_id])) && (this_depth >= (-1.0 * bm->InvaderMaxDepth))) {
                     for (n = bm->minInvaderAge; n < bm->maxInvaderAge; n++) {
@@ -3077,31 +3086,35 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
             
             // Normalise the scalars
             if (tot_scalar > 0.0) {
-                for (nb = 0; nb < bm->nbox; nb++) {
-                    bm->invader_spread_scalars[nb][k] /= tot_scalar;
+            	for (nb = 0; nb < bm->nbox; nb++) {
+                	for (k = 0; k < bm->boxes[nb].nz; k++) {
+                		bm->invader_spread_scalars[nb][k] /= tot_scalar;
+                	}
                 }
                 
-            // Now do the invader dispersal
-                for (chkbox = 0; chkbox < bm->boxes[b].nconn; chkbox++) {
-                    nb = bm->boxes[b].ibox[chkbox];
+                // Now do the invader dispersal
+                for (chkbox = 0; chkbox < bm->boxes[b].nUniqueAdj; chkbox++) {
+                    nb = bm->boxes[b].uniqueAdjBoxes[chkbox];
                     for (k = 0; k < bm->boxes[nb].nz; k++) {
                         bk = k;
                         if(bk >= bm->boxes[b].nz)
                             bk = bm->boxes[b].nz - 1;
                         this_scalar = bm->invader_spread_scalars[nb][k];
+
                         // Proportion of numbers or biomass in local box b dispersing to destinaiton box nb
                         if (FunctGroupArray[bm->InvaderIndex].isVertebrate == TRUE) {
                             for (n = bm->minInvaderAge; n < bm->maxInvaderAge; n++) {
                                 den = FunctGroupArray[bm->InvaderIndex].NumsTracers[n];
-                                bm->boxes[nb].tr[k][den] += this_scalar * bm->boxes[b].tr[bk][den];                              }
+                                bm->boxes[nb].tr[k][den] += this_scalar * bm->boxes[b].tr[bk][den];
+                            }
                         } else {
-                            bm->boxes[b].tr[k][bm->InvaderPID] += this_scalar * bm->boxes[b].tr[bk][bm->InvaderPID];
+                            bm->boxes[nb].tr[k][bm->InvaderPID] += this_scalar * bm->boxes[b].tr[bk][bm->InvaderPID];
                         }
                     }
                 }
                 // Reset local numbers or biomass to reflect those that dispersed
                 for (k = 0; k < bm->boxes[b].nz; k++) {
-                    this_scalar = bm->invader_spread_scalars[nb][k];
+                    this_scalar = bm->invader_spread_scalars[b][k];
                     if (FunctGroupArray[bm->InvaderIndex].isVertebrate == TRUE) {
                         /* Invading species is a vertebrate so scale numbers in appropriate cohorts. */
                         for (n = bm->minInvaderAge; n < bm->maxInvaderAge; n++) {
