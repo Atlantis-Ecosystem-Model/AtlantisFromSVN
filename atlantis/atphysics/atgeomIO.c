@@ -43,6 +43,7 @@
 #include <atlantisboxmodel.h>
 
 void parseProjectionString(MSEBoxModel *bm, FILE *fp);
+static int getUniqueIBox( MSEBoxModel *bm, Box *b);
 
 static void CopyBGMFile(MSEBoxModel *bm, char *name){
 
@@ -173,6 +174,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
     for(i=0; i<bm->nbox; i++) {
 		bm->boxes[i].n = i;
 		readBoxGeom(fp,name, &bm->boxes[i]);
+	    getUniqueIBox(bm, &bm->boxes[i]);
 
 		/* Check to see if we have land */
 		// if(!bm->terrestrial_on && bm->boxes[i].botz > 0.0 )
@@ -775,4 +777,37 @@ void parseProjectionString(MSEBoxModel *bm, FILE *fp)
 		 quit("ERROR:Projection initialisation failed. Please check the projection string in your bgm file.\n\n\n");
 }
 
+/**
+ * Get the unqiue adjacent boxes.
+ *
+ *
+ */
+static int getUniqueIBox( MSEBoxModel *bm, Box *b){
+	int i, count, nb;
+	int *checkBox = (int *)malloc(sizeof(int) * bm->nbox);
 
+	for(i = 0; i < bm->nbox; i++){
+		checkBox[i] = 0;
+	}
+	count = 0;
+	for(i = 0; i < b->nconn; i++){
+		nb = b->ibox[i];
+		if(checkBox[nb] == 0){
+			checkBox[nb] = 1;
+			count++;
+		}
+	}
+
+	b->uniqueAdjBoxes = (int *)malloc(sizeof(int) * count);
+	b->nUniqueAdj = count;
+
+	count = 0;
+	for(i = 0; i < bm->nbox; i++){
+		if(checkBox[i] != 0){
+			b->uniqueAdjBoxes[count] = i;
+			count++;
+		}
+	}
+	b->nUniqueAdj = count;
+	return 1;
+}
