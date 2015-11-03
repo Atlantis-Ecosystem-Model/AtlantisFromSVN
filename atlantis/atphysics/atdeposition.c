@@ -49,7 +49,7 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
     double solidvol = 0;
     double depdz = 0;
     double newpor = 0;
-    double oldval = 0.0;
+    //double oldval = 0.0;
     
     SedModel *sm = &bp->sm;
 
@@ -161,11 +161,13 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
 		 * specified. This should not otherwise cause a problem.
 		 */
             if( bm->tinfo[n].partic ) {
-                oldval = newsed[tk][n];
+                //oldval = newsed[tk][n];
                 newsed[tk][n] = ( newsed[tk][n]*oldvol
 				     +frac*m[n]
 				     +newwc[0][n]*thisdepvol*newpor )/newvol;
                 
+
+
 		/* Calculate new concentration for dissolved tracers,
 		 * including entrained water from the bottom of
 		 * the water column.
