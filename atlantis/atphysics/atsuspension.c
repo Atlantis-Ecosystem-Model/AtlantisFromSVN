@@ -44,7 +44,8 @@ void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogf
 	SedModel *sm = &bm->boxes[b].sm;
 	double tleft = bm->dt;
 	double nxsbs = 0;
-	double er_limited, oldval;
+	double er_limited;
+	//oldval;
     double ask_t, Shipping_stress_ratio;
 
 	if( verbose )
@@ -151,7 +152,7 @@ void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogf
 		if( bm->tinfo[n].insed && bm->tinfo[n].partic ) {
 
 		    /* Particulate  tracers */
-            oldval = newwc[b][0][n];
+            //oldval = newwc[b][0][n];
 		    newwc[b][0][n] = (newwc[b][0][n]*bp->volume[0] +
 				      newsed[b][tk][n]*ervol)/newwcvol;
             newsed[b][tk][n] -= newsed[b][tk][n]*ervol/(sm->dz[tk]*bp->area);  // Adjust the sediment values accordingly
