@@ -1176,8 +1176,8 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 	double Rbeta_sp = FunctGroupArray[species].speciesParams[Rbeta_id];
 	double recover_mult_sp = FunctGroupArray[species].speciesParams[recover_mult_id];
 	double recover_start_sp = FunctGroupArray[species].speciesParams[recover_start_id];
-	double KWSR_sp = FunctGroupArray[species].speciesParams[KWSR_id];
-	double KWRR_sp = FunctGroupArray[species].speciesParams[KWRR_id];
+	//double KWSR_sp = FunctGroupArray[species].speciesParams[KWSR_id];
+	//double KWRR_sp = FunctGroupArray[species].speciesParams[KWRR_id];
 	int recruit_sp = (int) (FunctGroupArray[species].speciesParams[flagrecruit_id]);
 	int qid = EMBRYO[species].latest_in_larval_queue;
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);

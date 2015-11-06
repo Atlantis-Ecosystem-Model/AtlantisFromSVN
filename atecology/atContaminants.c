@@ -257,6 +257,12 @@ int Calculate_Contaminants_Flux(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, H
 			if (FunctGroupArray[groupIndex].speciesParams[flag_id] == TRUE && FunctGroupArray[groupIndex].habitatCoeffs[habitatType] > 0) {
 				for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohorts; cohort++) {
 					flux = bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][habitatType] + bm->contaminantStructure[cIndex]->sp_transfer[groupIndex][cohort][habitatType];
+
+					if(groupIndex == 47){
+						fprintf(bm->logFile, "flux = %e\n", flux);
+						fprintf(bm->logFile, "uptake = %e, transfer = %e\n",
+						bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][habitatType], bm->contaminantStructure[cIndex]->sp_transfer[groupIndex][cohort][habitatType]);
+					}
 					if (isnan(flux)) {
 						fprintf(bm->logFile, "Calculate_Contaminants_Flux - Group %s, cohort %d, in box %d, layer %d, contaiminant %s flux is nan (uptake = %e, transfer = %e)\n",
 								FunctGroupArray[groupIndex].groupCode, cohort, bm->current_box, bm->current_layer,
@@ -378,14 +384,27 @@ int Species_Contaminant_Uptake(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
 						/* The sigmoidal uptake formula */
 					case sigmoidal_uptake_id:
 
+						if(sp == 47){
+							fprintf(bm->logFile, "\n\n\ncLevel = %e, cGroupLevel= %e, uptake_rate= %e, dtsz= %e\n", cLevel, cGroupLevel, uptake_rate, dtsz);
+						}
+
 						/* Have the calculate the actual new tracer value and from this we calculate the flux values */
 						Cnew = cLevel / (cGroupLevel + (cLevel - cGroupLevel) * exp(-uptake_rate * dtsz));
 						cUptake = (Cnew - cGroupLevel) / dtsz;
+						if(sp == 47){
+
+							fprintf(bm->logFile, "\n\ncGroupLevel = %e, Cnew= %e\n",cGroupLevel, Cnew);
+							//cUptake = 0;
+						}
+						//cUptake = 0;
 						break;
 
 					case piecewise_linear_id:
 						quit("No idea what the Invitro code did here. Doco doesn't make much sense. Code if required.");
 						break;
+					}
+					if(sp == 47){
+						fprintf(bm->logFile, "uptake_rate = %e, cLevel = %e\n", uptake_rate, cLevel);
 					}
 
 					bm->contaminantStructure[cIndex]->sp_uptake[sp][habitat] = cUptake;
