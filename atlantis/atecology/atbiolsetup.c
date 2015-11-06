@@ -626,6 +626,11 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 				warn("Ecology_Init: Density- and food-based movement assumes Holling II feeding, but a different pred_case has been selected for %s\n",
 						FunctGroupArray[b].groupCode);
 			}
+
+			if (FunctGroupArray[b].speciesParams[ddepend_move_id] == no_move){
+				warn("You have selected no movement for a vertebrate group. This is not recommended. Better to select sedentary movement instead as this will still take into account environmental factors");
+				quit("'");
+			}
 		}
 	}
 
