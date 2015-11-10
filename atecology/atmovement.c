@@ -2949,10 +2949,10 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
 		}
 		break;
     case conditional_invader:  /* Based on depth, temperature and salinity preferences, habitat and prey */
-        Util_Init_2D_Double(bm->invader_spread_scalars, bm->nbox, bm->wcnz, 0.0);
+        //Util_Init_2D_Double(bm->invader_spread_scalars, bm->nbox, bm->wcnz, 0.0);
         for (b = 0; b < bm->nbox; b++) {
 
-        	//Util_Init_2D_Double(bm->invader_spread_scalars, bm->nbox, bm->wcnz, 0.0);
+        	Util_Init_2D_Double(bm->invader_spread_scalars, bm->nbox, bm->wcnz, 0.0);
         	/* First get new entrants */
             if (b == bm->InvaderEntryBox) {
                 for (k = 0; k < bm->boxes[b].nz; k++) {
@@ -3073,6 +3073,8 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
                                     this_scalar = bm->InvaderScalar * dist_scalar;   // dt already taken into account in calculation of bm->InvaderScalar
                                     bm->invader_spread_scalars[nb][k] = this_scalar;
                                     tot_scalar += this_scalar;
+                                }else{
+                                	bm->invader_spread_scalars[nb][k] = 0;
                                 }
                             }
                         }
@@ -3087,21 +3089,21 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
                 		bm->invader_spread_scalars[nb][k] /= tot_scalar;
                 	}
                 }
-                
+
                 // Now do the invader dispersal
                 for (chkbox = 0; chkbox < bm->boxes[b].nUniqueAdj; chkbox++) {
                     nb = bm->boxes[b].uniqueAdjBoxes[chkbox];
                     for (k = 0; k < bm->boxes[nb].nz; k++) {
                         bk = k;
-                        if(bk >= bm->boxes[b].nz)
-                            bk = bm->boxes[b].nz - 1;
+                        if(bk >= bm->boxes[nb].nz)
+                            bk = bm->boxes[nb].nz - 1;
                         this_scalar = bm->invader_spread_scalars[nb][k];
 
                         // Proportion of numbers or biomass in local box b dispersing to destinaiton box nb
                         if (FunctGroupArray[bm->InvaderIndex].isVertebrate == TRUE) {
                             for (n = bm->minInvaderAge; n < bm->maxInvaderAge; n++) {
                                 den = FunctGroupArray[bm->InvaderIndex].NumsTracers[n];
-                                bm->boxes[nb].tr[k][den] += this_scalar * bm->boxes[b].tr[bk][den];
+                                bm->boxes[nb].tr[k][den] += (this_scalar * bm->boxes[b].tr[bk][den]);
                             }
                         } else {
                             bm->boxes[nb].tr[k][bm->InvaderPID] += this_scalar * bm->boxes[b].tr[bk][bm->InvaderPID];
