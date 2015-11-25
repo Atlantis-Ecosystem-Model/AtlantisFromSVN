@@ -809,5 +809,7 @@ static int getUniqueIBox( MSEBoxModel *bm, Box *b){
 		}
 	}
 	b->nUniqueAdj = count;
+
+	free(checkBox);
 	return 1;
 }
