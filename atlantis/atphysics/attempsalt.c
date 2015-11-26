@@ -595,6 +595,7 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 			propInput->missing_value_set = 1;
 		}else{
 			propInput->missing_value_set = 0;
+			propInput->missing_value = -1; /* Set so we are not referencing invalid memory */
 		}
 
 		status = ncattinq(propInput->fid, propInput->prop_vid, "valid_max", &daty, &len);
@@ -685,7 +686,7 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputDat
 				/* Loop through water column */
 				for (k = 0; k < bp->nz; k++) {
 
-					if(inputData->dataBuffer[b][k] != inputData->missing_value){
+					if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][k] != inputData->missing_value){
 						newwc[b][k][inputData->tracerID] = inputData->dataBuffer[b][k];
 						if (!_finite(newwc[b][k][inputData->tracerID])) {
 							quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][k][inputData->tracerID]);
@@ -695,7 +696,7 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputDat
 					}
 				}
 			}else{
-				if(inputData->dataBuffer[b][0] != inputData->missing_value){
+				if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][0] != inputData->missing_value){
 					newwc[b][0][inputData->tracerID] = inputData->dataBuffer[b][0];
 					if (!_finite(newwc[b][0][inputData->tracerID])) {
 						quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][0][inputData->tracerID]);

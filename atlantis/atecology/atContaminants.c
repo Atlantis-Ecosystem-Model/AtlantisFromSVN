@@ -843,19 +843,24 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
 
 	int cIndex, species, cohort;
 	double *tracerArray = NULL;
+	double *elementTracerArray = NULL;
 	double cEnvLevel, cGroupLevel, maxLevel, delta, contamDelta;
 	double sp_mort = 0;
 
 	switch (habitatType) {
 	case WC:
 		tracerArray = (double*) bm->boxes[box].tr[clayer];
+		elementTracerArray = tracerArray;
 		break;
 	case SED:
 		tracerArray = (double*) bm->boxes[box].sm.tr[clayer];
+		elementTracerArray = tracerArray;
+
 		break;
 	case EPIFAUNA:
 		tracerArray = (double*) bm->boxes[box].epi;
 		//tracerArray = (double*) bm->boxes[box].tr[0];
+		elementTracerArray = (double*) bm->boxes[box].tr[0];
 		break;
 	default:
 		abort();
@@ -875,7 +880,7 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
 				for (cIndex = 0; cIndex < bm->num_contaminants; cIndex++) {
 
 					/* Grab the level in the water column or the sediment */
-					cEnvLevel = tracerArray[bm->contaminantStructure[cIndex]->contaminant_tracer];
+					cEnvLevel = elementTracerArray[bm->contaminantStructure[cIndex]->contaminant_tracer];
 
 					/* The current concentration in the group */
 					cGroupLevel = tracerArray[FunctGroupArray[species].contaminantTracers[cohort][cIndex]];
