@@ -587,6 +587,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[Tier4_avtime_id], "%s", "Tier4_avtime_");
 	sprintf(RBCParamStrings[Tier4_CPUEyrmin_id], "%s", "Tier4_CPUEyrmin_");
 	sprintf(RBCParamStrings[Tier4_CPUEyrmax_id], "%s", "Tier4_CPUEyrmax_");
+    sprintf(RBCParamStrings[Tier4_Bo_correct_id], "%s", "Tier4_Bo_correct_");    
 	sprintf(RBCParamStrings[Tier4_m_id], "%s", "Tier4_m_");
 	sprintf(RBCParamStrings[Tier4_alpha_id], "%s", "Tier4_alpha_");
 	sprintf(RBCParamStrings[Tier5_length_id], "%s", "Tier5_length_");

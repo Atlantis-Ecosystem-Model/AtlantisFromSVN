@@ -2951,8 +2951,6 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
     case conditional_invader:  /* Based on depth, temperature and salinity preferences, habitat and prey */
         //Util_Init_2D_Double(bm->invader_spread_scalars, bm->nbox, bm->wcnz, 0.0);
         for (b = 0; b < bm->nbox; b++) {
-
-        	Util_Init_2D_Double(bm->invader_spread_scalars, bm->nbox, bm->wcnz, 0.0);
         	/* First get new entrants */
             if (b == bm->InvaderEntryBox) {
                 for (k = 0; k < bm->boxes[b].nz; k++) {

@@ -2235,6 +2235,7 @@ typedef enum {
 	Tier4_avtime_id,    // time period for calc Ccurr : 1 = 4 years, 2 = same as years for CPUE target
 	Tier4_CPUEyrmin_id, // year in which to start averaging CPUE target
 	Tier4_CPUEyrmax_id, // no years over which to calc CPUE target
+    Tier4_Bo_correct_id, // correct scalar based on whether at Bo in reference cpue period or not
 	Tier4_m_id,         // average CPUE over last m years
 	Tier4_alpha_id,     // alpha value for use in Tier 4 calculations
 	Tier5_length_id,    // ref. length of full selection  for avlen method
