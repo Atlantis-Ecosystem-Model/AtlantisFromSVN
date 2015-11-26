@@ -195,7 +195,8 @@ AC_CONFIG_FILES([Makefile
              atharvest/Makefile
              atimplementation/Makefile
              atphysics/Makefile
-             sjwlib/Makefile])
+             atindustry/Makefile
+                ])
 
 
 AC_OUTPUT

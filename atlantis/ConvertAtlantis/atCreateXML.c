@@ -545,6 +545,15 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 				}
 			}
 		break;
+    case SP_OXYGENMORT:
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+            if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+                if (( FunctGroupArray[guild].isDetritus == FALSE ) && (FunctGroupArray[guild].isPrimaryProducer == FALSE)) {
+                        if (guildCheck[guild] == FALSE)
+                            Print_Species_Param_Error(bm, fileName, paramID, guild);
+                }
+            }
+        break;
 	case SP_SED_EP_FF:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
@@ -1181,6 +1190,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case rangeoverlap_id:
 				case sp_remin_contrib_id:
 				case min_O2_id:
+                case lethal_O2_id:
                 case crit_depth_id:
                 case erosion_rateA_id:
                 case erosion_rateB_id:
@@ -2333,7 +2343,8 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case Tier3_maxF_id:
 				case Tier4_avtime_id:
 				case Tier4_CPUEyrmin_id:
-				case Tier4_CPUEyrmax_id:
+                case Tier4_CPUEyrmax_id:
+                case Tier4_Bo_correct_id:
 				case Tier4_m_id:
 				case Tier4_alpha_id:
 				case Tier4_Cmaxmult_id:

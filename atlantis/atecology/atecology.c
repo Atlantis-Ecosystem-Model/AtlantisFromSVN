@@ -491,8 +491,8 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	DON = boxLayerInfo->localWCTracers[DON_i];
 	NH = boxLayerInfo->localWCTracers[NH3_i];
 	NO = boxLayerInfo->localWCTracers[NO3_i];
-
-	/* Initialise the invert properties */
+    
+    /* Initialise the invert properties */
 	Init_Invert_Properties(bm);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -1829,6 +1829,8 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	 Temperature
 	 **/
 	boxLayerInfo->localSEDTracers[Temp_i] = H2Otemp;
+    boxLayerInfo->localSEDTracers[Salinity_i] = current_SALT;
+    boxLayerInfo->localSEDTracers[pH_i] = current_PH;
 
 	/**
 	 Diagnostic variables and ecological indicators
@@ -2087,7 +2089,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	DL = boxLayerInfo->localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
 	DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
 	NH = boxLayerInfo->localWCTracers[NH3_i];
-	NO = boxLayerInfo->localWCTracers[NO3_i];
+    NO = boxLayerInfo->localWCTracers[NO3_i];
 
 	NHs = boxLayerInfo->localSEDTracers[NH3_i];
 	NOs = boxLayerInfo->localSEDTracers[NO3_i];

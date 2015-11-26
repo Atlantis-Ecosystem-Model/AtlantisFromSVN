@@ -26,6 +26,7 @@ void Convert_Harvest_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileNam
 void Convert_Management_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Convert_Assess_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Convert_Implementation_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
+void Convert_Industry_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Convert_Economic_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);

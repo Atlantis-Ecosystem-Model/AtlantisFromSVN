@@ -165,6 +165,10 @@ void Grow_Complex_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE 
     FunctGroupArray[guild].mortality[cohort] = MangrovePrm[sp_id].mort_rate[cohort] * sp_biom;
     FunctGroupArray[guild].dead[cohort] = MangrovePrm[sp_id].harvest_rate[cohort] * sp_biom;
     
+    if (bm->current_box == 164)
+        fprintf(llogfp, "Time: %e %s-%d in box%d-%d has starting biomass: %e and growth: %e, mort: %e dead: %e\n", bm->dayt,  FunctGroupArray[guild].groupCode, cohort, bm->current_box, bm->current_layer, sp_biom, FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort], FunctGroupArray[guild].dead[cohort]);
+
+    
 	return;
 }
 
@@ -465,6 +469,9 @@ void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, i
     // Sediments assumed to happen once per time step
     bm->boxes[bm->current_box].sm.dz[0] += (sed_flux * bm->dt) / bm->boxes[bm->current_box].area;
 
-
+    if (bm->current_box == 164)
+        fprintf(llogfp, "Time: %e %s box%d-%d has starting biomass: %e and growth: %e, mort: %e\n", bm->dayt,  FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, sp_biom, sp_grow, sp_mort);
+    
+    return;
 }
 

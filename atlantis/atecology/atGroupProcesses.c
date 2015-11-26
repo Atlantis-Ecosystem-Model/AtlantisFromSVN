@@ -1090,12 +1090,12 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		if(bm->flag_benthos_sediment_link)
 			realised_mum *= area_hab;
         
-        /**/
+        /**
         if (guild == bm->which_check) {
                 fprintf(llogfp, "Time: %e box%d-%d %s has realised_mum: %e (%e) area_hab: %e flag_benthos_sediment_link: %d\n",
                         bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, realised_mum, FunctGroupArray[guild].scaled_mum[cohort], area_hab, bm->flag_benthos_sediment_link);
         }
-        /**/
+        **/
 
 		Eat(bm, llogfp, (int) FunctGroupArray[guild].speciesParams[predcase_id], guild, cohort, eatBiomass, FunctGroupArray[guild].scaled_C[cohort]
 				* hO_SP, realised_mum, FunctGroupArray[guild].speciesParams[KL_id],
@@ -1926,12 +1926,12 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 		if(bm->flag_benthos_sediment_link)
 			realised_mum *= area_hab;
 
-        /**/
+        /**
         if ((guild == bm->which_check) && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
             fprintf(llogfp, "Time: %e box%d-%d %s has realised_mum: %e (%e) area_hab: %e flag_benthos_sediment_link: %d\n",
                 bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, realised_mum, FunctGroupArray[guild].scaled_mum[cohort], area_hab, bm->flag_benthos_sediment_link);
         }
-        /**/
+        **/
 
 		/* All other feeding regimes */
 		Eat(bm, llogfp, predcase_sp, guild, cohort, eatBiomass, FunctGroupArray[guild].scaled_C[cohort] * hO_SP * Crwd_Effect,
@@ -2087,9 +2087,13 @@ int Marsh_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
     if(verbose)
         fprintf(llogfp,"Doing Marsh_Process\n");
     
-    //fprintf(llogfp, "Time: %e %s flag: %e active: %e current_depth: %e, min_depth: %e, max_depth: %e\n", bm->dayt, FunctGroupArray[guild].name, FunctGroupArray[guild].speciesParams[flag_id], FunctGroupArray[guild].speciesParams[active_id], current_depth, FunctGroupArray[guild].speciesParams[mindepth_id], FunctGroupArray[guild].speciesParams[maxdepth_id]);
+    if (bm->dayt < 2)
+        fprintf(llogfp, "Time: %e %s box %d-%d flag: %e active: %e current_depth: %e, min_depth: %e, max_depth: %e box type: %d\n", bm->dayt, FunctGroupArray[guild].name, bm->current_box, bm->current_layer, FunctGroupArray[guild].speciesParams[flag_id], FunctGroupArray[guild].speciesParams[active_id], current_depth, FunctGroupArray[guild].speciesParams[mindepth_id], FunctGroupArray[guild].speciesParams[maxdepth_id], bm->boxes[bm->current_box].type);
     
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) && (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) && current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
+        
+        if (bm->dayt < 2)
+            fprintf(llogfp, "Time: %e trying to grow marshes in box%d-%d\n", bm->dayt, bm->current_box, bm->current_layer);
         
         tracerArray = getTracerArray(boxLayerInfo, habitatType);
 		IRR = tracerArray[Light_i];
@@ -2099,11 +2103,6 @@ int Marsh_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
         
         boxLayerInfo->DetritusProd[SED][DLdet_id] += (FDL * FunctGroupArray[guild].mortality[0] / smLayerThick);
         boxLayerInfo->DetritusProd[SED][DRdet_id] += ((1 - FDL) * FunctGroupArray[guild].mortality[0] / smLayerThick);
-        
-        if( bm->current_box == bm->checkbox ){
-            fprintf(llogfp, "Time: %e %s in box %d-%d DLprod: %Lf FDL: %e mort: %e, smLayerThick: %e DRprod: %Lf\n", bm->dayt, FunctGroupArray[guild].name, bm->current_box, bm->current_layer, boxLayerInfo->DetritusProd[SED][DLdet_id], FDL, FunctGroupArray[guild].mortality[0], smLayerThick, boxLayerInfo->DetritusProd[SED][DRdet_id]);
-            
-        }
 
 		// Diagnostic and detrtitus information storage
         if(bm->track_atomic_ratio == TRUE){

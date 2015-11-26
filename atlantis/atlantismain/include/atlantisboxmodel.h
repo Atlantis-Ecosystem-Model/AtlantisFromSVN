@@ -1555,6 +1555,7 @@ typedef enum {
 	min_spawn_salt_id,
 	max_spawn_salt_id,
 	min_O2_id,
+    lethal_O2_id,
     min_pH_id,
     max_pH_id,
 	need_update_id,
@@ -1777,6 +1778,7 @@ typedef enum {
     size_coefft_id,
     size_exp_id,
     mass_per_area_wood_id,
+    harvest_per_area_wood_id,
     area_per_mass_id,
     rel_density_id,
     seed_pred_prop_id,
@@ -1849,8 +1851,9 @@ typedef enum {
     RD_a_id,
     flag_enable_irrad_id,
     flag_explicit_feed_id,
+    influence_area_id,
+    rel_small_tree_size_id,
 	tot_prms
-
 } SPECIES_PARAMS;
 
 typedef enum {
@@ -2325,6 +2328,7 @@ typedef enum {
 	Tier4_avtime_id,    // time period for calc Ccurr : 1 = 4 years, 2 = same as years for CPUE target
 	Tier4_CPUEyrmin_id, // year in which to start averaging CPUE target
 	Tier4_CPUEyrmax_id, // no years over which to calc CPUE target
+    Tier4_Bo_correct_id, // correct scalar based on whether at Bo in reference cpue period or not
 	Tier4_m_id,         // average CPUE over last m years
 	Tier4_alpha_id,     // alpha value for use in Tier 4 calculations
 	Tier5_length_id,    // ref. length of full selection  for avlen method
@@ -3006,6 +3010,112 @@ typedef struct {
 /*@}*/
 
 	double surface_light; /* The light land surface. */
+    
+    double cropping_value;
+    double ag_suit;
+    double ag_yield;
+    double use_impact;
+    double forest_value;
+    double tourism_visits;
+    double tourism_infrastructure;
+    double nonrenewable_resources;
+    double reserve_demand;
+    double days_operating;
+    double service_capital;
+    double aquacult_cover;
+    double forest_cover;
+    double wetland_cover;
+    double crop_cover;
+    double port_cover;
+    double beach_cover;
+    double plantation_cover;
+    double urban_cover;
+    double tot_mangrove_cover;
+    double fishing_effort;
+    double foregone_effort;
+    double foregone_logging;
+    double coastal_protection;
+    double pop_gradient;
+    double avg_annual_rain;
+    double temp;
+    double npp;
+    double npp_multiplier;
+    double flow;
+    double flow_rate;
+    double env_degrade;
+    double water_value;
+    double rain_value;
+    double ecoservices_value;
+    double blue_econ;
+    double bluebiom_C;
+    double forest_C;
+    double soil_C;
+    double plantation_C;
+    double harvestable_forest;
+    double ecosystem_state;
+    double soil_prod_orig;
+    double ag_suit_npp;
+    double soil_prod;
+    double slope;
+    double forest_use_age;
+    double pen_use_age;
+    double tourism_effort;
+    double init_nonrenewable_resources;
+    double reserve;
+    double prop_undiscovered;
+    double harvestable_resources;
+    double blueC_value;
+    double forestC_value;
+    double total_C;
+    double biodiversity;
+    double foregone_indust;
+    
+    int transition_done;
+    int urban;
+    int coastal;
+    int road;
+    int new_city;
+    int restore_num;
+    int num_pens;
+    int num_forestry;
+    int num_farms;
+    int num_city_influence;
+    int num_mine_present;
+    int num_service_present;
+    int num_tourism_present;
+    int aquacult_present;
+    int city_id;
+    int is_crop;
+    int city_edgepatch;
+    int is_vacant;
+    int forest_state;
+    int zoning_index;
+    int capacity_index;
+    int rain_index;
+    int succession_counter;
+    int max_beds_hit;
+    int tourism_state;
+    int hvyindust_days_op;
+    int hvyindust_period_closed;
+    int near_miss;
+    int num_collision;
+    int oil_op_id;
+    
+    double *indust_profit;
+    double *indust_prod;
+    double *damage_rate;
+    double *infrastruct;
+    double *demand;
+    double *atm_emissions;
+    double *solid_waste;
+    double *liquid_waste;
+    double *noise;
+    
+    int *num_indust_sites;
+    int *ship_transits;
+    int *influencing_cities;
+    int *new_ship_num;
+    int *ship_num;
 
 } LandModel;
 
@@ -3103,6 +3213,7 @@ typedef struct {
 	 * readBMphysData() and writeBMphysData().
 	 */
 	/*@{*/
+    double cell_width; /**< Width of the cell */
 	double *volume; /**< volume of box layers */
 	double *eflux; /**< net horizontal exchange for the layer */
 	double *vflux; /**< net vertical exchange for the layer */
@@ -3161,14 +3272,13 @@ typedef struct {
 	 layer in open ocean boxes */
 	double bottFe; /**< Original bottom Fe for use in resetting flux through open bottom boundary
 	 layer in open ocean boxes */
-
 	double bottP; /**< Original bottom P for use in resetting flux through open bottom boundary
 		 layer in open ocean boxes */
-
 	double bottC; /**< Original bottom C for use in resetting flux through open bottom boundary
 		 layer in open ocean boxes */
 
-
+    double rainfall; /**< Box level rainfall for use by land use model */
+    
 	int zone; /**< Fishing zone the box is in */
 
 	double prop_light_time; /**< proportion of the time step that is daylight in this box */
@@ -3187,6 +3297,7 @@ typedef struct {
 	double land_habitat_qual;	/**< quality of land as habitat for terrestrial species
 									TODO: this may need to be a vector across terrestrial habitat types in the future */
     double temp_offset;         /**< offset from ST to air temperature */
+    double mean_npp;            /**< Mean net primary production across all land boxes */
 	/*@}*/
 
     
@@ -3198,6 +3309,7 @@ typedef struct {
     double *soil_rootmass;
     double soil_tot_nut;
     double soil_tot_OM;
+    
 	/*@}*/
     
 	/*@}*/
@@ -3720,7 +3832,6 @@ typedef struct {
 
     int include_atmosphere;	/* Flag to turn the atmospheric changes on/off - ensures modellers can 
     							have backwards compatible model results */
-
     double atmospheric_NH;  /* Ambient atmospheric concentration of NH3 */
     double atmospheric_NO;  /* Ambient atmospheric concentration of NO3 */
 	double atmospheric_F;   /* Ambient atmospheric concentration of micronutrient - dust as source */
@@ -3728,6 +3839,13 @@ typedef struct {
 	double atmospheric_CO2;  /* Ambient atmospheric concentration of CO2 */
 	double atmospheric_P;   /* Ambient atmospheric concentration of P - dust as at least one source */
 	double atmospheric_Si;   /* Ambient atmospheric concentration of silica - dust as source */
+
+    int include_outgas; /* Flag to allow for outgasing of saturted gases */
+    double outgas_prop; /* Proportion of saturation when out gasing begins */
+    double outgas_NH;  /* Outgas rate of NH3 */
+    double outgas_NO;  /* Outgas rate of NO3 */
+    double outgas_O2;  /* Outgas rate of O2 */
+    double outgas_CO2;  /* Outgas rate of CO2 */
     
 	double a_wc; /* Water column diffusion scheme */
 	double a_sed; /* Sediment diffusion scheme */
@@ -3840,8 +3958,10 @@ typedef struct {
 	int LastBiM; /**< previous bimonthly period of the year */
 	int flagday; /**< flag identifying whether day or night: 0 = night, 1 = day */
 	int thisyear; /**< year in model time */
-    int first_timestep_day; /**< Flag indicating that in first timestep of the day (used to use flagday, but not reliable when time step < 12 hours long */
-
+    int first_timestep_day; /**< Flag indicating that in first timestep of the day (used to use flagday, but not reliable when time step < 12 hours long) */
+    int first_daylight_dt; /**< Flag indicating that in first daylight timestep of the day (used to use flagactive, but not reliable when time step < 12 hours long) */
+    int first_night_dt; /**< Flag indicating that in first night timestep of the day (used to use flagactive, but not reliable when time step < 12 hours long) */
+    
 	/*@}*/
 
 	/**@name
@@ -3917,6 +4037,33 @@ typedef struct {
 	int nland; /**< number of land variables */
 	EpiInfo *landinfo; /**< array of land variable info */
 	double **landtr; /**< land values */
+    /*@}*/
+    
+    /**@name
+     * Human industry related parameters
+     */
+    /*@{*/
+    
+    int K_max_num_occupations;  /**< Maximum number of occupations being considered dynamically in the model */
+    
+    double **Inter_Box_distance;  /**< Distance between boxes for calculating human interactions etc */
+    double mean_npp;
+    double num_land_boxes;
+    double humandt;  /* Rime step for landuse and industry model */
+    
+    int flag_simple_climate;  /**< Whether using simple climate for land use model */
+    int max_num_ethnic_groups;
+    int max_active_cities;
+    int last_land_box; /**< id of the box that is the last land box to execute */
+    int flag_land_rnd_type;
+    int flag_explict_forest;  /**< Flag indicating whether explict fnctional group for forest (1) or whether need implicit landscape forest model (0) */
+    int forest_guild_id;
+    int mangrove_guild_id;
+    
+    TimeSeries *terrestrialts;
+    TimeSeries *export_ts_file;
+
+
 	/*@}*/
 
 
@@ -5016,6 +5163,7 @@ typedef struct {
 	int useRBCTiers;    /**< Whether doing tiered assessments or not */
     int useGenMnomial;  /**< How generate the length and age data - whether with GenMnomial or standard in atassess */
 
+    
 /*@}*/
 
 } MSEBoxModel;

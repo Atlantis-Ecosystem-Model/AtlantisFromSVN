@@ -350,8 +350,11 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 	double local_temp_thresh = FunctGroupArray[guild].speciesParams[bleach_temp_id] * CORALREEF[sp_id].TempShift[bm->current_box];
 	double zooxanth_biom = sp_biom * (FunctGroupArray[guild].speciesParams[prop_zooxanth_id] * CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box]);
 	double polyp_biom = sp_biom - zooxanth_biom;
+    double min_spawnsalt_sp = FunctGroupArray[sp].speciesParams[min_spawn_salt_id];
+    double max_spawnsalt_sp = FunctGroupArray[sp].speciesParams[max_spawn_salt_id];
     int day_part = bm->flagday; // 1 = day time, 0 = night time
     int do_DHW_now = 1;
+    
     
     if (bm->dt < 86400) {
         if (!day_part)
@@ -437,6 +440,36 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
         bleaching_has_occurred[guild] = 1;
 
 	}
+    
+    /* Salinity related bleaching 
+     
+     TODO: Refine this based on literature
+     
+     */
+    if ((current_SALT < min_spawnsalt_sp) || (current_SALT > max_spawnsalt_sp)) {
+
+        /* Find proportion bleaching */
+        prop_bleaching = bleach_rate;
+        CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] -= prop_bleaching;
+        
+        // Sanity check - could be much greater > 1.0 from calculations if super high temperature
+        if (prop_bleaching > 1.0)
+            prop_bleaching = 1.0;
+        
+        /* Eject zooxanthellae from those bleaching */
+        lost_biom = zooxanth_biom * prop_bleaching;
+        
+        /* Kill off some of the host colonies - killing living tissue not effecting rugosity */
+        dead_biom = polyp_biom * prop_bleaching * bleach_mort_rate;
+        
+        /* Update diagnostics - so sum of effects of host cohort plus an zooxanthellae lost from within it */
+        bm->calcMLinearMort[guild][current_id] += (lost_biom + dead_biom);
+        FunctGroupArray[guild].mortality[cohort] += (lost_biom + dead_biom);
+        bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += ((lost_biom + dead_biom) * FunctGroupArray[guild].speciesParams[Mdt_id]);
+        
+        bleaching_has_occurred[guild] = 1;
+        
+    }
 
 	/* Deal with any recovery of zooxanthellae by host polys post bleaching */
 	if ((time_since_last_shock > 0) && (time_since_last_shock < recovery_periodA)) {

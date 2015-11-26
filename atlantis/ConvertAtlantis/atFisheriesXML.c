@@ -2,7 +2,7 @@
  * atFisheriesXML.c
  *
  *  Created on: Dec 9, 2011
- *      Author: bec
+ *      Author: Bec Gorton
  */
 
 

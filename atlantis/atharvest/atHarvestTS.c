@@ -109,8 +109,7 @@ void Harvest_Read_Time_Series(char *folderPath, char *name, char *tsname, char *
 		if (strcmp(fts[i].ts.t_units, t_units) != 0) {
 
 			warn("TS file %s time data units (%s) does not match the initial conditions units (%s). If this is correct then ignore but please check.\n",
-					tsname, fts[i].ts.t_units,
-					t_units);
+					tsname, fts[i].ts.t_units, t_units);
 			if (verbose > 1) {
 				fprintf(stderr, "Converting %s time series time units\n", tsname);
 				fprintf(stderr, "    Was %s\n", fts[i].ts.t_units);

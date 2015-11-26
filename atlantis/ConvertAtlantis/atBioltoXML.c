@@ -2179,7 +2179,9 @@ void createMovementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	}
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "flagO2depend", &flagdepend);
 	if (flagdepend) {
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_O2_id, "Maximum tolerated O2", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_O2_id, "Minimum tolerated O2", "", XML_TYPE_FLOAT, "");
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, lethal_O2_id, "Lethal O2 level", "", XML_TYPE_FLOAT, "");
+
 	}
 	node = Create_Species_ParamXML(bm, fileName, fp, groupingNode, ddepend_move_id, "Vertebrate density dependent movement related flags.", "", XML_TYPE_LOOKUP, "0");
 	lookupNode = Util_XML_Create_Lookup_Node(node);

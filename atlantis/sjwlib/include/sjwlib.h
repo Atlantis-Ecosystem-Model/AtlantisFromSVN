@@ -11,6 +11,8 @@
 
     Revisions:      18/06/97 JRW
 		    Added dumfile.h
+                    15/11/15 BF
+            Added sort.h
 
     $Id: sjwlib.h 3377 2012-08-29 23:35:53Z gor171 $
 
@@ -98,6 +100,7 @@
 #include "xytoij.h"
 #include "gridlib.h"
 #include "nrcdflib.h"
+#include "sort.h"
 
 /* Prototypes */
 

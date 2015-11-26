@@ -1242,6 +1242,7 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Tier4_m_id);
 	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Tier4_alpha_id);
 	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Tier4_Cmaxmult_id);
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Tier4_Bo_correct_id);
     
     // tier 4 reference levels
 	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Maturity_Inflect_id);

@@ -2,7 +2,7 @@
  * atGroupsXML.c
  *
  *  Created on: 23/08/2011
- *      Author: bec
+ *      Author: Bec Gorton
  */
 
 #include <stdio.h>

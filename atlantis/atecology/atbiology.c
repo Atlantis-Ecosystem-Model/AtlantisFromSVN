@@ -423,6 +423,9 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 		/* Get sediment depth in case need it for fisheries statistics calculations */
 		smLayerThick = -pBox->sm.dz[0];
+        
+        if (smLayerThick < 0.0)
+            smLayerThick = small_num;
 
 		/* Give index of amount of suspended sediment in the water column */
         if (bm->flagIsEstuary){
@@ -564,6 +567,10 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		/* Get layer thicknesses */
 		smLayerThick = -pBox->sm.gridz[1];
 		wcLayerThick = -pBox->gridz[0] - (-pBox->gridz[1]);
+        
+        if (smLayerThick < 0.0)
+            smLayerThick = small_num;
+
 		/* Use this if get model anomalies with nutrients in water <1m due to epibenthos */
 		if (bm->constrain_wc)
 			wcLayerThick = max(wcLayerThick, 1.0);
@@ -621,6 +628,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 				Adapt_Diff_Method(bm, FlagModel, dt, boxLayerInfo, llogfp);
 
 				/* TODO Spawning and reproduction of ice dependent groups */
+                
 
 				/* Transfer all the temporary values back to their final locations */
 				for (k = 0; k < numwcvar; k++) /* To epibenthic variables*/
@@ -628,7 +636,35 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 			}
 		}
-		/** Move on to other activities per box. **********************************************************************/
+
+        /** Now process ice layers. ****************************************************************************************/
+        if(bm->terrestrial_on) {
+            FlagModel = 5;
+            
+            for (ij = numlandlayer - 1; ij >= 0; ij--) {
+                //if (verbose > 1)
+                fprintf(llogfp, "processing terrestrial layer %d\n", ij);
+                
+                bm->current_landlayer = ij;
+                
+                /* Get temperature corrections to parameters for groups in the ice */
+                Parameter_Land_Q10(bm, pBox, ij, 0, llogfp);
+                
+                /* Run Adaptive Difference Method */
+                Adapt_Diff_Method(bm, FlagModel, dt, boxLayerInfo, llogfp);
+                
+                /* TODO: Spawning and reproduction of terrestrial groups */
+                
+                /* TODO: Transfer all the temporary values back to their final locations */
+                
+                
+                FINISH THIS AND DO ICE REPRODUCTION TOO AS SHOUDL BE GENERALISABLE
+                
+            }
+        }
+        
+        
+        /** Move on to other activities per box. **********************************************************************/
 	}
 
 	/* Calculate bioirrigation and bioturbation enhancements */

@@ -51,11 +51,10 @@ void Saturation_Check(MSEBoxModel *bm, double ***newwc, double ***newsed) {
 
 		if (bp->type != BOUNDARY && bp->type != LAND) {
 			/* Check for saturation of oxygen levels */
-			/* Loop over each tracer */
+            /* Loop over each relevant tracer -loop through layers and check for saturation */
 			for (n = 0; n < bm->ntracer; n++) {
 				/* Find oxygen */
 				if (strcmp(bm->tinfo[n].name, "Oxygen") == 0) {
-					/* Loop through layers and check for saturation */
 					for (k = 0; k < bp->nz; k++) {
 						if (newwc[b][k][n] > 8000.0)
 							newwc[b][k][n] = 8000.0;
@@ -65,7 +64,19 @@ void Saturation_Check(MSEBoxModel *bm, double ***newwc, double ***newsed) {
 							newsed[b][k][n] = 8000.0;
 					}
 					break;
-				}
+                } else if (strcmp(bm->tinfo[n].name, "Si") == 0) {
+                    for (k = 0; k < bp->nz; k++) {
+                        if (newwc[b][k][n] > 120000.0)
+                            newwc[b][k][n] = 120000.0;
+                    }
+                    for (k = 0; k < sm->nz; k++) {
+                        if (newsed[b][k][n] > 120000.0)
+                            newsed[b][k][n] = 120000.0;
+                    }
+                    break;
+                }
+                
+                // TODO: Add C and P if used
 			}
 
 			/* Check Nutrients in the watercolumn */

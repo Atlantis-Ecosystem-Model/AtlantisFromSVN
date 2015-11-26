@@ -448,21 +448,16 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 			/* Mortality - no additional contaminant mortality here as added directly in linear mortality call */
 			FunctGroupArray[sp].speciesParams[mS_id] = FunctGroupArray[sp].speciesParams[mS_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
 			switch (FunctGroupArray[sp].groupAgeType) {
-			case AGE_STRUCTURED_BIOMASS:
-				for(stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
-					FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
-					FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
-					FunctGroupArray[sp].cohortSpeciesParams[stage][mE_id] = 0; //1e-05;
-				}
-				break;
-			case BIOMASS: /* Intentional follow though */
+            case AGE_STRUCTURED_BIOMASS: /* Intentional follow though */
+			case BIOMASS:
 			case AGE_STRUCTURED: 
 				for(stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
 					FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
-					FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
+                    FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
                     
 					/* Test values */
 					FunctGroupArray[sp].cohortSpeciesParams[stage][mE_id] = 0; //1e-05;
+                    
 				}
 				break;
 			}

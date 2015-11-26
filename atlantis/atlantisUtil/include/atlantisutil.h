@@ -86,6 +86,7 @@
 
 #include "atFunctGroup.h"
 #include "atFisheryStruct.h"
+#include "atIndustryStruct.h"
 
 /* Prototypes for routines used in this file */
 int 	Check_Value(char *paramString, double value, int checkType, char *typeName);

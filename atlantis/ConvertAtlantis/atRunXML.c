@@ -2,7 +2,7 @@
  * atRunXML.c
  *
  *  Created on: 06/05/2011
- *      Author: bec
+ *      Author: Bec Gorton
  */
 
 #include <stdio.h>

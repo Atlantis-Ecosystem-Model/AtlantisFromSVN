@@ -707,6 +707,7 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	} else if (bm->flagmodelpH == ph_disabled) {
         ans_pH = 8.0;
     }
+    current_PH = ans_pH;
 
 	switch(bm->flagmodelArag) {
 	case no_arag:

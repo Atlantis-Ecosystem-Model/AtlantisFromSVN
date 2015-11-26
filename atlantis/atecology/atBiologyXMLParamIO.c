@@ -171,7 +171,6 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 
 					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
 						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
-                        
                         if(values[cohort] > 1.0)
                             quit("It does not make sense to have a mortality greater than 1.0 (%e) for %s stage %d\n", values[cohort], FunctGroupArray[guild].groupCode, cohort);
                         
@@ -283,10 +282,7 @@ static void Read_Spawn_Species_Param_Values(MSEBoxModel *bm, char *fileName, xml
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS)){
 					if(FunctGroupArray[guild].numSpawns == 1) {
-                        
-                        printf("Trying to read Time_Spawn for %s\n", FunctGroupArray[guild].name);
-                        
-						FunctGroupArray[guild].spawnSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, 
+						FunctGroupArray[guild].spawnSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
 							spawnSpeciesParamStructArray);
 					} else {
 						/* We need to read in the array of values and then store then in the slots*/
@@ -1833,8 +1829,10 @@ static void Read_Movement_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mindepth_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, maxdepth_id);
-	if (bm->flagO2depend)
+    if (bm->flagO2depend){
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_O2_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, lethal_O2_id);
+    }
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, homerangerad_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rangeoverlap_id);
@@ -2780,9 +2778,8 @@ static void Read_Invert_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xml
 					FunctGroupArray[guild].C_T15[cohort] = values[b] / numsec;  // Retained for use in evolution
 					FunctGroupArray[guild].C_T15_per_day[cohort] = values[b];
                     FunctGroupArray[guild].SP_C[cohort] = values[b] / numsec;   // Invertebrates now use this as well
-
                     
-                    printf("Reading clearance rate for %s cohort %d - value %e\n", FunctGroupArray[guild].name, b, values[b]);
+                    //printf("Reading clearance rate for %s cohort %d - value %e\n", FunctGroupArray[guild].name, b, values[b]);
 
 					// Sanity check otherwise get a divide by zero pretty quickly
 					if(values[b] == 0.0){

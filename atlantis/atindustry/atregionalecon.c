@@ -23,15 +23,7 @@
 
 /*************************************************************************//**/
 
-/*
- * \brief Main mangrove routine (covers growth, aging, recruitment and mortality)
- *
- */
-void Land_Boxes(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp) {
-    
-    
-		return;
-}
+
 
 /***************************************************** History **********************************************************************/
 /* Simple input-output economic table to act as the regional macroeconomics model that is fed by the dynamic industries and sets

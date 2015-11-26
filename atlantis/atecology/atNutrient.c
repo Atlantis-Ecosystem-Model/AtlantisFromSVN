@@ -478,14 +478,30 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
     
 	if(bm->include_atmosphere){
 		/** Get NH3 values from atmosphare on the surface cell **/
+        
+        /*
+        if (bm->current_box == 243)
+            fprintf(llogfp,"Time: %e box%d-%d has numlayers %d and layer checkdz: %d and has NH %e and so should outgas vs test %e\n", bm->dayt, bm->current_box, bm->current_layer, bm->boxes[bm->current_box].numlayers, (bm->boxes[bm->current_box].nz - 1), boxLayerInfo->localWCTracers[NH3_i], (bm->outgas_prop * 12500.0));
+        */
+        
 		if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
 			dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
 			if (dzz != 0.0) {
 			   boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_NH / dzz) / numsec;
 			   boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_NH / dzz) / numsec;
-			}
-		}
-	}
+        
+                if (bm->include_outgas) {
+                    if (boxLayerInfo->localWCTracers[NH3_i] > (bm->outgas_prop * 12500.0)) { // Where 12500.0 is the saturation point
+                        boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] -= (bm->outgas_NH / dzz) / numsec;
+                        boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] -= (bm->atmospheric_NH / dzz) / numsec;
+                        
+                       //if (bm->current_box == 243)
+                       //     fprintf(llogfp,"Time: %e box%d-%d outgassed\n", bm->dayt, bm->current_box, bm->current_layer);
+                    }
+                }
+            }
+        }
+    }
 }
 
 /**
@@ -670,6 +686,14 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int i
 			if (dzz != 0.0) {
 				boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_NO / dzz) / numsec;
 				boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_NO / dzz) / numsec;
+                
+                if (bm->include_outgas) {
+                    if (boxLayerInfo->localWCTracers[NO3_i] > (bm->outgas_prop * 12500.0)) { // Where 12500.0 is the saturation point
+                        boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] -= (bm->outgas_NO / dzz) / numsec;
+                        boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] -= (bm->atmospheric_NO / dzz) / numsec;
+                    }
+                }
+                
 			}
 		}
 	}
@@ -858,6 +882,14 @@ void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 			if (dzz != 0.0) {
 				boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (added_o2 / dzz) / numsec;
 				boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (added_o2 / dzz) / numsec;
+                
+                if (bm->include_outgas) {
+                    if (boxLayerInfo->localWCTracers[Oxygen_i] > (bm->outgas_prop * 8000.0)) { // Where 8000.0 is the saturation point
+                        boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] -= (bm->outgas_O2 / dzz) / numsec;
+                        boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] -= (bm->atmospheric_O2 / dzz) / numsec;
+                    }
+                }
+
 			}
 		}
 	}
@@ -900,7 +932,6 @@ void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 	}
     
 	if(bm->include_atmosphere){
-
 		/** Get Si values from atmosphare on the surface cell **/
 		if (bm->current_layer == (bm->boxes[bm->current_box].nz - 1)) {
 			dzz = bm->boxes[bm->current_box].dz[bm->current_layer];
@@ -962,6 +993,14 @@ void Carbon_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 			if (dzz != 0.0) {
 				boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += (bm->atmospheric_CO2 / dzz) / numsec;
 				boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] += (bm->atmospheric_CO2 / dzz) / numsec;
+                
+                if (bm->include_outgas) { /* TODO: Check what saturation point of CO2 is */
+                    if (boxLayerInfo->localWCTracers[CO2_i] > (bm->outgas_prop * 15000.0)) { // Where 15000.0 is the saturation point
+                        boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] -= (bm->outgas_CO2 / dzz) / numsec;
+                        boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] -= (bm->atmospheric_CO2 / dzz) / numsec;
+                    }
+                }
+                
 			}
 		}
 	}

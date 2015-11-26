@@ -235,7 +235,7 @@ void Ecology_Starve_Notice(MSEBoxModel *bm, FILE *llogfp) {
 void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int isInitPops, int isDiagnostic) {
 	int sp, sn, rn, den, pid, n, nid, cohort;
 	int k, fished_chrt, stock_id;
-	double biomass, nums;
+	double biomass, nums, this_dz;
 
 	for (k = 0; k < bm->boxes[ij].nz; k++) { // loop through each layer in this box.
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -329,6 +329,9 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 					}
 
 					for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+                        
+                        //if (bm->newmonth && ((sp == 36) || (sp == 37)))
+                        //    fprintf(llogfp,"Updating totbiom for %s-%d in box %d-%d\n", FunctGroupArray[sp].name, n, ij, k);
 
 						pid = FunctGroupArray[sp].totNTracers[n];
 						biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
@@ -508,7 +511,6 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 
 		if(bm->ice_on){
-
 			/* Ice layers  */
 			for (k = 0; k < bm->boxes[ij].ice.nz; k++) { // Loop through each ice layer
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -554,8 +556,10 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 	}
 
-	if(bm->terrestrial_on){
+	if(bm->terrestrial_on){        
 		if(bm->boxes[ij].type == LAND){
+            k = 0;
+
 			/* The land layer */
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if(FunctGroupArray[sp].speciesParams[flag_id]){
@@ -569,6 +573,12 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 								biomass = (bm->boxes[ij].tr[0][sn] + bm->boxes[ij].tr[0][rn]) * bm->boxes[ij].tr[0][den];
 
 								nums = bm->boxes[ij].tr[0][den];
+                                
+                                // As land need to allow for it being a surface layer rather than true depth
+                                if(!bm->boxes[ij].dz[0])
+                                    this_dz = 1.0;
+                                else
+                                    this_dz = bm->boxes[ij].dz[0];
 
 								//fprintf(bm->logFile, "land box %d, biomass = %e, sn = %e, rn = %e, den = %e\n", ij, biomass,
 								//		bm->boxes[ij].tr[0][sn], bm->boxes[ij].tr[0][rn], bm->boxes[ij].tr[0][den]);
@@ -639,10 +649,43 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 							break;
 						case AGE_STRUCTURED_BIOMASS:
-						case BIOMASS:
-                            // TODO: Add code for land based invertebrates
-							//quit("no support for land based inverts - doing %s\n", FunctGroupArray[sp].name);
-							break;
+                        case BIOMASS:
+                            for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+                                
+                                //if (bm->newmonth && (sp == 36))
+                                //    fprintf(llogfp,"Updating totbiom on land for %s-%d in box %d\n", FunctGroupArray[sp].name, n, ij);
+
+                                // As land need to allow for it being a surface layer rather than true depth
+                                if(!bm->boxes[ij].dz[0])
+                                    this_dz = 1.0;
+                                else
+                                    this_dz = bm->boxes[ij].dz[0];
+                                
+                                pid = FunctGroupArray[sp].totNTracers[n];
+                                if (FunctGroupArray[sp].habitatCoeffs[EPIFAUNA]) {
+                                    biomass = bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+                                } else {
+                                    biomass = bm->boxes[ij].tr[0][pid] * this_dz * bm->boxes[ij].area;
+                                }
+                                
+                                if(isDiagnostic == TRUE){
+                                    bm->diagnosticBiom[sp] += biomass;
+                                } else {
+                                    bm->totbiom[sp] += biomass;
+                                    bm->totagepop[sp][n] += biomass;
+                                    bm->boxBiomass[ij][sp] += biomass;
+                                        
+                                    if (isInitPops == TRUE) {
+                                        bm->initreg_prop[sp][nreg] += biomass;
+                                        if (FunctGroupArray[sp].isImpacted == TRUE)
+                                            bm->targetspbiom[sp][ij] += biomass;
+                                    } else {
+                                        bm->reg_prop[sp][nreg] += biomass;
+                                    }
+                                }
+                            }
+    
+                            break;
 						}
 					}
 				}
@@ -943,7 +986,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 			/* Current total population size */
 			for (sp = 0; sp < totnum; sp++) {
 				bm->totfishpop[sp] = bm->totbiom[sp];
-
+                
 				/** Regional contributions **/
 				/* As no migrators considered for the regional proportions - as yet - then
 				 sum here as regtot may not equal totbiom (which includes migrators)

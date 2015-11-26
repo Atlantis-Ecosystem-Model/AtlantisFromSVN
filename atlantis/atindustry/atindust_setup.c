@@ -24,14 +24,10 @@
 /*************************************************************************//**/
 
 /*
- * \brief Main mangrove routine (covers growth, aging, recruitment and mortality)
+ * \brief load information
  *
  */
-void Land_Boxes(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp) {
-    
-    
-		return;
-}
+
 
 
 

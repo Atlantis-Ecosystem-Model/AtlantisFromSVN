@@ -285,9 +285,6 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 			}
 		}
-        
-        
-
 	}
 
 	/* Add the silicon tracers */

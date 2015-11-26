@@ -372,6 +372,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[min_move_salt_id], "%s", "_min_move_salt");
 	sprintf(paramStrings[max_move_salt_id], "%s", "_max_move_salt");
 	sprintf(paramStrings[min_O2_id], "%s", "_min_O2");
+    sprintf(paramStrings[lethal_O2_id], "%s", "_lethal_O2");
 	sprintf(paramStrings[predcase_id], "%s", "predcase_");
 
 	sprintf(paramStrings[ddepend_move_id], "%s", "_ddepend_move");
@@ -666,6 +667,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[Tier4_avtime_id], "%s", "Tier4_avtime_");
 	sprintf(RBCParamStrings[Tier4_CPUEyrmin_id], "%s", "Tier4_CPUEyrmin_");
 	sprintf(RBCParamStrings[Tier4_CPUEyrmax_id], "%s", "Tier4_CPUEyrmax_");
+    sprintf(RBCParamStrings[Tier4_Bo_correct_id], "%s", "Tier4_Bo_correct_");
 	sprintf(RBCParamStrings[Tier4_m_id], "%s", "Tier4_m_");
 	sprintf(RBCParamStrings[Tier4_alpha_id], "%s", "Tier4_alpha_");
 	sprintf(RBCParamStrings[Tier5_length_id], "%s", "Tier5_length_");

@@ -117,10 +117,10 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_RALPHA", Ralpha_id, "^Ralpha_", no_checking, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_PP", PP_id, "^PP_", no_checking, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_LOG_MULT", log_mult_id, "_log_mult$", no_checking, 1.0, SP_AGE_STRUCTURED },
-		{ "FLAG_MIN_SPAWN_TEMP", min_spawn_temp_id, "_min_spawn_temp$", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_MAX_SPAWN_TEMP", max_spawn_temp_id, "_max_spawn_temp$", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_MIN_SPAWN_SALT", min_spawn_salt_id, "_min_spawn_salt$", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_MAX_SPAWN_SALT", max_spawn_salt_id, "_max_spawn_salt$", no_checking, 1.0, SP_VERTS },
+        { "FLAG_MIN_SPAWN_TEMP", min_spawn_temp_id, "_min_spawn_temp$", no_checking, 1.0, SP_AGE_STRUCTURED },
+        { "FLAG_MAX_SPAWN_TEMP", max_spawn_temp_id, "_max_spawn_temp$", no_checking, 1.0, SP_AGE_STRUCTURED },
+        { "FLAG_MIN_SPAWN_SALT", min_spawn_salt_id, "_min_spawn_salt$", no_checking, 1.0, SP_AGE_STRUCTURED },
+        { "FLAG_MAX_SPAWN_SALT", max_spawn_salt_id, "_max_spawn_salt$", no_checking, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_PROP_SPAWNLOST", prop_spawn_lost_id, "^prop_spawn_lost_", no_checking, 1.0, SP_AGE_STRUCTURED_BIOMASS },
 		{ "FLAG_JACKA", jack_a_id, "^jack_a_", no_checking, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_JACKB", jack_b_id, "^jack_b_", no_checking, 1.0, SP_AGE_STRUCTURED },
@@ -272,7 +272,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 		/** Oxygen_Mortality parameters */
 		{ "FLAG_DEPTH_OXYGEN_MORTALITY", mD_id, "^mD_", proportion_check, 86400.0, SP_OXYGEN },
-		{ "FLAG_OXYGEN_DEP_MORTALITY", mO_id, "^mO_", proportion_check, 86400.0, SP_OXYGEN },
+		{ "FLAG_OXYGEN_DEP_MORTALITY", mO_id, "^mO_", proportion_check, 86400.0, SP_OXYGENMORT },
 		{ "FLAG_LETHAL_OXYGEN", KO2_id, "^KO2_", no_checking, 1.0, SP_OXYGEN },
 		{ "FLAG_LIMITING_OXYGEN", KO2LIM_id, "^KO2LIM_", no_checking, 1.0, SP_OXYGEN },
 
@@ -284,15 +284,16 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 		/** Movement values */
 		{ "FLAG_DEPEND_MOVE", ddepend_move_id, "_ddepend_move$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
-		{ "FLAG_MAX_MOVE_TEMP", max_move_temp_id, "_max_move_temp$", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_MIN_MOVE_TEMP", min_move_temp_id, "_min_move_temp$", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_MAX_MOVE_SALT", max_move_salt_id, "_max_move_salt$", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_MIN_MOVE_SALT", min_move_salt_id, "_min_move_salt$", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_SPEED", Speed_id, "^Speed_", no_checking, 3600.0, SP_VERTS },
+		{ "FLAG_MAX_MOVE_TEMP", max_move_temp_id, "_max_move_temp$", no_checking, 1.0, SP_HORIZONATAL_MOVE },
+		{ "FLAG_MIN_MOVE_TEMP", min_move_temp_id, "_min_move_temp$", no_checking, 1.0, SP_HORIZONATAL_MOVE },
+		{ "FLAG_MAX_MOVE_SALT", max_move_salt_id, "_max_move_salt$", no_checking, 1.0, SP_HORIZONATAL_MOVE },
+		{ "FLAG_MIN_MOVE_SALT", min_move_salt_id, "_min_move_salt$", no_checking, 1.0, SP_HORIZONATAL_MOVE },
+		{ "FLAG_SPEED", Speed_id, "^Speed_", no_checking, 3600.0, SP_HORIZONATAL_MOVE },
 		{ "MIN_DEPTH", mindepth_id, "_mindepth$", no_checking, 1.0, SP_NOT_DET },
 		{ "MAX_DEPTH", maxdepth_id, "_maxdepth$", no_checking, 1.0, SP_NOT_DET },
 		{ "MIN_O2", min_O2_id, "_min_O2$", no_checking, 1.0, SP_VERTS },
-
+		{ "LETHAL_O2", lethal_O2_id, "_lethal_O2$", no_checking, 1.0, SP_VERTS },
+        
 		/** Migration parameters */
 		{ "NUM_MIGRATIONS", num_migrate_id, "Migrate$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
 
@@ -567,6 +568,7 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 		{ "FLAG_TIER4M", Tier4_m_id, "^Tier4_m_", no_checking, 1, SP_FISHED },
 		{ "FLAG_TIER4ALPHA", Tier4_alpha_id, "^Tier4_alpha_", no_checking, 1, SP_FISHED },
 		{ "FLAG_TIER4CMAX", Tier4_Cmaxmult_id, "^Tier4_Cmaxmult_", no_checking, 1, SP_FISHED },
+        { "FLAG_TIER4BOCORR", Tier4_Bo_correct_id, "^Tier4_Bo_correct_", no_checking, 1, SP_FISHED },
 
 	//tier 5
 		{ "FLAG_TIER5LEN", Tier5_length_id, "^Tier5_length_", no_checking, 1, SP_IMPACTED },
@@ -1975,7 +1977,15 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				}
 
 			break;
-		case SP_SED_EP_FF:
+        case SP_OXYGENMORT:
+            for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+                if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+                    if ((FunctGroupArray[guild].isDetritus == FALSE) && (FunctGroupArray[guild].isPrimaryProducer == FALSE)) {
+                         FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+                    }
+                }
+            break;
+        case SP_SED_EP_FF:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				//if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 					if (FunctGroupArray[guild].isVertebrate == FALSE) {

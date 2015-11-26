@@ -735,8 +735,6 @@ void ReadStress(MSEBoxModel *bm, FILE *llogfp) {
         for (b = 0; b < bm->nbox; b++) {
             step1 = (1.0 - bm->boxes[b].soft) * 300.0;
             bm->boxes[b].stress = 0.0012 * pow(step1, 1.2);
-            
-            fprintf(bm->logFile,"ReadStress box%d stress: %e as soft %.20e\n", b, bm->boxes[b].stress, bm->boxes[b].soft);
         }
     }
     

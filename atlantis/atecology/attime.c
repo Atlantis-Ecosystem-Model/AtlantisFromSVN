@@ -85,6 +85,10 @@ void Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp) {
 				bm->checkedalready[i][j] = 0;
 			}
 		}
+        
+        /* Reset for next Time_ODay check on whether first daylight or night step of the 24 hour period */
+        bm->first_daylight_dt = 0;
+        bm->first_night_dt = 0;
 	}
 
 	PointInYear = (thisday / 365.0 - floor(thisday / 365.0)) * 365.0;
@@ -100,7 +104,7 @@ void Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp) {
 	/* Determine activitiy states of dynamic components */
 	Bio_Active(bm, llogfp);
 	Harvest_Set_Fishery_Active(bm, llogfp);
-
+    
 	return;
 }
 
@@ -262,15 +266,19 @@ int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
 	case one_dt: /* One timestep per day, assume always day (noon) */
 		daytime = 1;
 		bm->timeleft = 0.5;
+        bm->first_daylight_dt = 1;
+        bm->first_night_dt = 1;
 		break;
 	case two_dt: /* Two timesteps per day, assume 12 hours each
 	 of day and night, starting with day */
 		if (bm->timeleft > 0.5) {
 			daytime = 1;
-			bm->timeleft = 0.5;
+            bm->timeleft = 0.5;
+            bm->first_daylight_dt = 1;
 		} else {
 			daytime = 0;
-			bm->timeleft = 0.0;
+            bm->timeleft = 0.0;
+            bm->first_night_dt = 1;
 		}
 		break;
 	case other_dt:
@@ -279,8 +287,23 @@ int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
 		 */
 		if ((bm->timeleft > 0.75) || (bm->timeleft < 0.25)) {
 			daytime = 0;
+            
+            // As each time step will start "at night" so first timestep of the day will be night
+            // and thus first_night_dt (any later dt will thus not be the first night dt)
+            if(bm->first_timestep_day) {
+                bm->first_night_dt = 1;
+            } else {
+                bm->first_night_dt = 0;
+            }
+            
 		} else {
 			daytime = 1;
+            
+            if(!bm->first_daylight_dt){
+                bm->first_daylight_dt = 1;  // As reset each day so this must be the first time its been checked
+            } else {
+                bm->first_daylight_dt = -1; // So can still do simple > 0 check when used
+            }
 		}
 		break;
 	default:
@@ -294,7 +317,6 @@ int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
 	if (bm->lim_sun_hours)
 		Calculate_Prop_Light_Time(bm, bm->timeleft, modeldt);
 
-	// quit("");
 	return daytime;
 }
 

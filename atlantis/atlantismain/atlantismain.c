@@ -134,6 +134,7 @@
 #include <atImplementationLib.h>
 #include <atAssessLib.h>
 #include <atEconomicLib.h>
+#include <atIndustryLib.h>
 #include <atSS3LinkLib.h>
 #ifdef LINK_ENABLED
 #include <atComms.h>

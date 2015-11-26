@@ -1249,9 +1249,7 @@ void df_ascii_read(FILE *fp, Datafile *df) {
 		/* Loop over each value */
 		for (i = 0; i < df->nv; i++) {
 			if (sscanf(str[i], "%lf", &df->variables[i].data[n]) != 1)
-				quit(
-						"df_ascii_read: Can't read data value for column %d, line %d\n",
-						i + 1, n);
+				quit("df_ascii_read: Can't read data value for column %d, line %d\n",i + 1, n);
 		}
 	}
 

@@ -551,24 +551,28 @@ double Ecology_Get_Plankton(MSEBoxModel *bm, double *localWCTracers, FILE *llogf
 int Ecology_Sp_Active(MSEBoxModel *bm, int species, FILE *llogfp) {
 	int sp_active = (int) (FunctGroupArray[species].speciesParams[flagactive_id]);
 
-	/* If species has no temporal preference then spawn and age update in day */
-	if (sp_active == 2) {
-		if (bm->flagday)
-			sp_active = 1;
-		else
-			sp_active = 0;
-	} else {
-		/* Base it on when active */
-		if(FunctGroupArray[species].groupAgeType == AGE_STRUCTURED) {
-			if ((sp_active == bm->flagday) || (bm->dt >= 86400.0)) {
-				sp_active = 1; // Or spawn when active
-			} else {
-				sp_active = 0;
-			}
-		} else if(FunctGroupArray[species].groupAgeType == AGE_STRUCTURED_BIOMASS) {
-			sp_active = bm->flagday;
-		}	
-	}
+    if (bm->flag_replicated_old) {
+        /* If species has no temporal preference then spawn and age update in day */
+        if (sp_active == 2) {
+            if (bm->flagday)
+                sp_active = 1;
+            else
+                sp_active = 0;
+        } else {
+            /* Base it on when active */
+            if(FunctGroupArray[species].groupAgeType == AGE_STRUCTURED) {
+                if ((sp_active == bm->flagday) || (bm->dt >= 86400.0)) {
+                    sp_active = 1; // Or spawn when active
+                } else {
+                    sp_active = 0;
+                }
+            } else if(FunctGroupArray[species].groupAgeType == AGE_STRUCTURED_BIOMASS) {
+                sp_active = bm->flagday;
+            }
+        }
+    } else {
+        sp_active = (int)(FunctGroupArray[species].speciesParams[active_id]);
+    }
 	return sp_active;
 }
 
@@ -3679,7 +3683,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 	int ij = bm->current_box;
 	int cohort, qid, i;
 	int overall_checkday = (int) (floor(bm->dayt));
-	int basecohort;
+	int basecohort, let_action_happen;
 	double recruitment_scalar;
 
 	/* Local biomass values */
@@ -3702,7 +3706,8 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 				do_debug = 0;
 			
 			//if(((bm->current_box == bm->checkbox) || (bm->dayt >= bm->checkstart)) && (bm->which_check == species))
-			//	do_debug = 1;
+            if(bm->which_check == species)
+				do_debug = 1;
 
 			/******************** Initialisation ********************/
 			if (FunctGroupArray[species].speciesParams[flag_id] == TRUE) {
@@ -3715,7 +3720,6 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 
 			/* Get parameters */
 			flagSP = (int) (FunctGroupArray[species].speciesParams[flag_id]);
-			sp_active = (int) (FunctGroupArray[species].speciesParams[flagactive_id]);
 			spawn_active = FunctGroupArray[species].speciesParams[FSP_id];
 			localised_recruit = (int) (FunctGroupArray[species].speciesParams[flaglocalrecruit_id]);
 			maxstock_id = FunctGroupArray[species].numStocks;
@@ -3732,6 +3736,29 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 				/* Not active now so move onto next group*/
 				continue;
 			}
+            
+            let_action_happen = 1;
+            if ((FunctGroupArray[species].speciesParams[flagactive_id] > 1) || (bm->dt/86400.0 > 2.0)) {
+                let_action_happen = 0;
+                
+                /* Chance could spawn or age more than once in a day which is nonsensical given the formulations so trap it to first time its true */
+                if(FunctGroupArray[species].speciesParams[flagactive_id] > 1) {
+                    if(bm->first_daylight_dt > 0) {
+                        let_action_happen = 1;   // As will now only happen once per timestep in first daylight event
+                    }
+                } else if (bm->dt/86400.0 > 2.0) {
+                    // For those not active all the time just check activity period again whether first daylight or night dt
+                    if(FunctGroupArray[species].speciesParams[flagactive_id] && bm->first_daylight_dt) {
+                        let_action_happen = 1;
+                    } else if(!FunctGroupArray[species].speciesParams[flagactive_id] && bm->first_night_dt) {
+                        let_action_happen = 1;
+                    }
+                }
+            }
+            
+            // This check so things only happen once per day
+            if (!let_action_happen)
+                continue;
 
 			/* Initialisation */
 			sp_Spawn_Now = 0;
@@ -3774,7 +3801,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 				}
 
 				//if(do_debug)
-				if (do_debug && (bm->which_check == species))
+				if (do_debug && (bm->which_check == species) && stuff_to_do)
 					fprintf(llogfp, "day %d, %s-%d box: %d-%d starting_biom: %e, sp_Spawn_Now = %d, sp_Age_Now: %d, spawn_day: %d, age_day: %d, overall_checkday: %d, sp_spawnday: %d, additional_day: %d, stuff_to_do: %d\n", 
 						overall_checkday, FunctGroupArray[species].groupCode, cohort, bm->current_box, bm->current_layer, this_biom, sp_Spawn_Now, sp_Age_Now, EMBRYO[species].Spawn_Now[cohort][expect_id], EMBRYO[species].Age_Now[cohort][expect_id], overall_checkday, sp_spawnday, additional_day, stuff_to_do);
 
@@ -3940,6 +3967,9 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 				}
 
 				if (did_something) {
+                    if (do_debug && (bm->which_check == species))
+                        fprintf(llogfp, "Time %e %s doing something\n", bm->dayt, FunctGroupArray[species].groupCode);
+                    
 					/** Update Pools - shifting biomass agins and lost to reproduction and adding in any new recruits **/
 					Update_Invert_Aging(bm, localWCTracers, species, cohort, sp_Age_Now, stock_id, ij, wclayer, do_debug, llogfp);
 
@@ -3951,6 +3981,9 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 				}
 
 				if (sp_Age_Now ){
+                    if (do_debug && (bm->which_check == species))
+                        fprintf(llogfp, "Time %e %s start aging queue\n", bm->dayt, FunctGroupArray[species].groupCode);
+
 					/* Update the aging queue */
 					Update_Age_Queue(bm, species, cohort, do_debug, llogfp);
 				}

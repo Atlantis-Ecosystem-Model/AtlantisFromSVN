@@ -1295,8 +1295,6 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 		switch (FunctGroupArray[guild].groupType) {
 		case NUM_GROUP_TYPES:
 			/* Ignore - added to make sure we cover all groups */
-			break;
-		case BIRD:
 		case MAMMAL:
         case SHARK:
 		case FISH:
@@ -1308,19 +1306,24 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 		case PL_BACT:
 			FunctGroupArray[guild].habitatType = WC;
 			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
+            FunctGroupArray[guild].habitatCoeffs[LAND_BASED] = 0;
 			break;
 		case DINOFLAG:
 		case LG_PHY:
         case SM_PHY:
         case TRICHO:
-		case LAB_DET:
+            FunctGroupArray[guild].habitatType = WC;
+            FunctGroupArray[guild].habitatCoeffs[WC] = 1;
+            FunctGroupArray[guild].habitatCoeffs[SED] = 1;
+            FunctGroupArray[guild].habitatCoeffs[LAND_BASED] = 0;
+            break;
+        case LAB_DET:
 		case REF_DET:
 		case CARRION:
 			FunctGroupArray[guild].habitatType = WC;
 			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
 			FunctGroupArray[guild].habitatCoeffs[SED] = 1;
 			break;
-
 		case SED_EP_FF:
 		case MOB_EP_OTHER:
 		case SED_EP_OTHER:
@@ -1331,6 +1334,7 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
         case BENTHOS:
 			FunctGroupArray[guild].habitatType = EPIFAUNA;
 			FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
+            FunctGroupArray[guild].habitatCoeffs[LAND_BASED] = 0;
 			break;
 		case LG_INF:
 		case SM_INF:
@@ -1350,13 +1354,17 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 		case ICE_ZOOBIOTA: 	//(small zooplankton)
 			FunctGroupArray[guild].habitatType = ICE_BASED;
 			FunctGroupArray[guild].habitatCoeffs[ICE_BASED] = 1;
+            FunctGroupArray[guild].habitatCoeffs[LAND_BASED] = 0;
 			break;
         case MANGROVES:
         case MARSHES:
             FunctGroupArray[guild].habitatType = LAND_BASED;
             FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
-                FunctGroupArray[guild].habitatCoeffs[LAND_BASED] = 1;
+            FunctGroupArray[guild].habitatCoeffs[LAND_BASED] = 1;
+                
+            fprintf(bm->logFile,"Setting habcoeffts for MARSH and MANGROVE to 1\n");
             break;
+        case BIRD:
         case REPTILE:
             FunctGroupArray[guild].habitatType = WC;
             FunctGroupArray[guild].habitatCoeffs[WC] = 1;

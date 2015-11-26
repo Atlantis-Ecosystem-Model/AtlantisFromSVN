@@ -225,7 +225,7 @@ void initPhysics(MSEBoxModel *bm) {
 	readkeyprm_i(pfp, "include_atmosphere", &bm->include_atmosphere);
 
 	if(bm->include_atmosphere){
-		/* SGet atmospheric concentrations */
+		/* Get atmospheric concentrations */
 		readkeyprm_d(pfp, "atmospheric_NH", &bm->atmospheric_NH);
 		readkeyprm_d(pfp, "atmospheric_NO", &bm->atmospheric_NO);
 		readkeyprm_d(pfp, "atmospheric_F", &bm->atmospheric_F);
@@ -234,6 +234,16 @@ void initPhysics(MSEBoxModel *bm) {
 		readkeyprm_d(pfp, "atmospheric_P", &bm->atmospheric_P);
 		readkeyprm_d(pfp, "atmospheric_Si", &bm->atmospheric_Si);
 	}
+    
+    readkeyprm_i(pfp, "include_outgas", &bm->include_outgas);
+    
+    if (bm->include_outgas) {
+        readkeyprm_d(pfp, "outgas_prop", &bm->outgas_prop);
+        readkeyprm_d(pfp, "outgas_NH", &bm->outgas_NH);
+        readkeyprm_d(pfp, "outgas_NO", &bm->outgas_NO);
+        readkeyprm_d(pfp, "outgas_O2", &bm->outgas_O2);
+        readkeyprm_d(pfp, "outgas_CO2", &bm->outgas_CO2);
+    }
 
 	/* Set vertical diffusion weights */
 	readkeyprm_d(pfp, "vdiffwt_wc", &bm->a_wc);

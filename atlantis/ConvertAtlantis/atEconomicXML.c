@@ -2,7 +2,7 @@
  * atEconomicXML.c
  *
  *  Created on: 03/03/2010
- *      Author: bec
+ *      Author: Bec Gorton
  */
 
 /*  Open library routines */
@@ -821,7 +821,7 @@ void Convert_Economic_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileNa
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode->doc->children, "Economic_Flags");
 	if (attributeGroupNode == NULL)
-		quit("Chemical_Limitation attribute group not found in input file %s.\n", fileName);
+		quit("Economic_Flags attribute group not found in input file %s.\n", fileName);
 
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "MultiPlanEffort", &MultiPlanEffort);
 

@@ -320,7 +320,7 @@ void check_wc_dz(MSEBoxModel *bm, FILE *llogfp)
 			if( bp->dz[k] > bm->nom_dz[b][k]*(1.0+bm->wc_dz_tol) || bp->dz[k] < bm->nom_dz[b][k]*(1.0-bm->wc_dz_tol) ) {
 				if( verbose > 1 )
 					fprintf(stderr,"check_wc_dz: Resetting dz in box %d, layer %d from %g to %g\n",b,k,bp->dz[k],bm->nom_dz[b][k]);
-				fprintf(bm->logFile,"check_wc_dz: Resetting dz in box %d, layer %d from %g to %g\n",b,k,bp->dz[k],bm->nom_dz[b][k]);
+				//fprintf(bm->logFile,"check_wc_dz: Resetting dz in box %d, layer %d from %g to %g\n",b,k,bp->dz[k],bm->nom_dz[b][k]);
 				bp->dz[k] = bm->nom_dz[b][k];
 			}
 		}

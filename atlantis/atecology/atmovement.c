@@ -727,6 +727,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		do_debug = 1;
 	else
 		do_debug = 0;
+    
 
 	if (bm->flagtempdepend || bm->flagsaltdepend || bm->flagO2depend)
 		enviro_depend = 1;
@@ -1168,7 +1169,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							for (k = 0; k < bm->boxes[ij].nz; k++) {
 								currentden[sp][n][k][ij] = bm->boxes[ij].tr[k][den] / (totden[sp][n] + small_num);
 							}
-							if (sp_ddepend_move > sedentary_move) {
+							if ((sp_ddepend_move > sedentary_move) && (sp_ddepend_move != no_move)){
 
 								/* Calculate potential growth as an index of habitat suitability */
 								clear = Calculate_Species_Clearance_Rate(bm, llogfp, sp, n, ij, preyamt);
@@ -2474,6 +2475,10 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 				if (do_debug && (((bm->move_check < no_move_check) && (bm->move_check > bm->K_num_tot_sp - 1)) || (sp == bm->move_check))) {
 					sp_debug = 2;
 				}
+                
+                if (( bm->dayt < 10.0 ) && ( fgIndex == bm->which_check))
+                    sp_debug = 2;
+                
 
 				flagsp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				sp_ddepend_move = (int) (FunctGroupArray[sp].speciesParams[ddepend_move_id]);
