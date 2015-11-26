@@ -491,6 +491,7 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 		{ "FLAG_TIER4M", Tier4_m_id, "^Tier4_m_", no_checking, 1, SP_FISHED },
 		{ "FLAG_TIER4ALPHA", Tier4_alpha_id, "^Tier4_alpha_", no_checking, 1, SP_FISHED },
 		{ "FLAG_TIER4CMAX", Tier4_Cmaxmult_id, "^Tier4_Cmaxmult_", no_checking, 1, SP_FISHED },
+        { "FLAG_TIER4BOCORR", Tier4_Bo_correct_id, "^Tier4_Bo_correct_", no_checking, 1, SP_FISHED },
 
 	//tier 5
 		{ "FLAG_TIER5LEN", Tier5_length_id, "^Tier5_length_", no_checking, 1, SP_IMPACTED },

@@ -2168,7 +2168,8 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case Tier3_maxF_id:
 				case Tier4_avtime_id:
 				case Tier4_CPUEyrmin_id:
-				case Tier4_CPUEyrmax_id:
+                case Tier4_CPUEyrmax_id:
+                case Tier4_Bo_correct_id:
 				case Tier4_m_id:
 				case Tier4_alpha_id:
 				case Tier4_Cmaxmult_id:

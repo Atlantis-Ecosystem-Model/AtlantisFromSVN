@@ -832,6 +832,7 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier4_CPUEyrmax_id, "Number of years over which to calc CPUE target", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier4_alpha_id, "Alpha value for use in Tier 4 calculations", "", XML_TYPE_FLOAT, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier4_m_id, "Average CPUE over last m yearsin Tier 4 calculations", "", XML_TYPE_FLOAT, "0");
+    Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Tier4_Bo_correct_id, "Scalar for Tier 4 calculations to correct for whether at B0 in reference period or not", "", XML_TYPE_FLOAT, "0");
     
     // reference levels for new Tier 4 rule
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Maturity_Inflect_id, "Maturity inflection for SS control file", "", XML_TYPE_FLOAT, "0");
