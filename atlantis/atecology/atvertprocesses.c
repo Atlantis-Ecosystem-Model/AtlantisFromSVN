@@ -2552,7 +2552,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						yoysum = 0;
 						for (i = 0; i < maxstock_id; i++) {
 							yoysum += VERTembryo[species][i];
-							tot_yoy[species][i] = VERTembryo[species][i];
+							tot_yoy[species][i] = (VERTembryo[species][i] * (KWRR_sp + KWSR_sp));
 						}
 
 //						fprintf(llogfp, "At %e species %s has %e YOY (biom = %e) which should arrive %d to %d (wrap? %d wrapold: %d)\n", bm->dayt,
