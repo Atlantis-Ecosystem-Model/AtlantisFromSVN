@@ -1481,7 +1481,7 @@ static void Write_YOY(FILE *fid, MSEBoxModel *bm) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp) {
 				for (stock = 0; stock < FunctGroupArray[sp].numStocks; stock++) {
-					/* Write YOY values */
+					/* Write YOY values - biomass values.*/
 					fprintf(fid, " %f", tot_yoy[sp][stock] * bm->X_CN * mg_2_tonne);
 				}
 			}
