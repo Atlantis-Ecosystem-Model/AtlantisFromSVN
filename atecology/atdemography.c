@@ -1730,7 +1730,7 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
 			if (use_aggregate) {
 				// Do nothing its stored already
 			} else {
-				tot_yoy[species][i] = EMBRYO[species].Larvae[i][ngene][qid];
+				tot_yoy[species][i] = (EMBRYO[species].Larvae[i][ngene][qid] * (KWRR_sp + KWSR_sp));
 			}
 		}
 	}
