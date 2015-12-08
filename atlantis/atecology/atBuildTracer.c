@@ -102,7 +102,7 @@ void Epi_Tracer_Array_Free(MSEBoxModel *bm) {
 	int index;
 
 	for (index = 0; index <= bm->nepi; index++) {
-		if (!epinamelist[index].name)
+		if (epinamelist[index].name)
 			free(epinamelist[index].name);
 	}
 	free(epinamelist);
@@ -703,6 +703,10 @@ void Build_Diagnostic_NameList(MSEBoxModel *bm) {
 				sprintf(longName, "Consumption of age class %d %s", cohort + 1, FunctGroupArray[fgIndex].name);
 				Add_Diagnostic_Tracer(bm, diagIndex++, name, longName, "mg N d-1", 0, 2, &FunctGroupArray[fgIndex].EatTracers[cohort], 0,
 						FunctGroupArray[fgIndex].diagTol, 0);
+
+				if(fgIndex == 2){
+					fprintf(bm->logFile, "FunctGroupArray[fgIndex = %d].EatTracers[cohort = %d] = %d\n", fgIndex, cohort, FunctGroupArray[fgIndex].EatTracers[cohort]);
+				}
 
 			}
 
