@@ -126,6 +126,7 @@ void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp)
  ****/
 void freeMSEBoxModel(MSEBoxModel *bm)
 {
+    i_free1d((int*)bm->is_boundary);
 	free2d((double**)bm->nom_dz);
 	free2d((double**)bm->dz);
 	free3d((double***)bm->wctr);

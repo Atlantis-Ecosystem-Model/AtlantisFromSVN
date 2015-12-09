@@ -352,7 +352,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 									for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 										switch (FunctGroupArray[guild].groupAgeType) {
 										case AGE_STRUCTURED:
-											for (n = 0; n < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; n++) {
+											for (n = 0; n < FunctGroupArray[guild].numCohortsXnumGenes; n++) {
 												sn = FunctGroupArray[guild].structNTracers[n];
 												rn = FunctGroupArray[guild].resNTracers[n];
 												den = FunctGroupArray[guild].NumsTracers[n];
@@ -366,7 +366,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 										case AGE_STRUCTURED_BIOMASS:
 										case BIOMASS:
 											if (FunctGroupArray[guild].groupType != REF_DET && FunctGroupArray[guild].groupType != LAB_DET) {
-												for (n = 0; n < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; n++) {
+												for (n = 0; n < FunctGroupArray[guild].numCohortsXnumGenes; n++) {
 													pid = FunctGroupArray[guild].totNTracers[n];
 													biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area
 															* FunctGroupArray[guild].habitatCoeffs[WC];
@@ -422,7 +422,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 									case AGE_STRUCTURED_BIOMASS:	/* Intentional */
 									case BIOMASS:
 										// Allow for multiple cohorts so that can have age structured reefs and multiple biomass pools in macrophytes
-										for (n = 0; n < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; n++) {
+										for (n = 0; n < FunctGroupArray[guild].numCohortsXnumGenes; n++) {
 											pid = FunctGroupArray[guild].totNTracers[n];
 											/* Calculate the biomass of this group in this cell */
 											if (FunctGroupArray[guild].habitatType == EPIFAUNA){
@@ -455,8 +455,8 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 						nstock = FunctGroupArray[sp].numStocks;
 						for (nreg = 0; nreg < nstock; nreg++) {
 							/* Get regional scaling */
-							for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
-								bm->RegionalData[sp][nreg][reg_tac_id] += bm->stock_struct_prop[sp][chrt][nreg] / (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes);
+							for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
+								bm->RegionalData[sp][nreg][reg_tac_id] += bm->stock_struct_prop[sp][chrt][nreg] / (FunctGroupArray[sp].numCohortsXnumGenes);
 							}
 						}
 					}

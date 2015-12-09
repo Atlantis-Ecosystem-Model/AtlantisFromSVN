@@ -120,7 +120,7 @@ void WeightedAvg(MSEBoxModel *bm)
 					if(FunctGroupArray[fgIndex].groupAgeType == BIOMASS){
 						switch(FunctGroupArray[fgIndex].exportType){
 							case TYPE_BIOMASS:  /* Create biomass array */
-								for(cohort=0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++){
+								for(cohort=0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++){
 
 									bid = FunctGroupArray[fgIndex].totNTracers[cohort];
 									for(b=0; b<bm->nbox; b++){
@@ -156,7 +156,7 @@ void WeightedAvg(MSEBoxModel *bm)
 								layer++;
 								break;
 							case TYPE_PRODUCTION:  /* Create production array - actually P/B */
-								for(cohort=0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++){
+								for(cohort=0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++){
 									bid = FunctGroupArray[fgIndex].totNTracers[cohort];
 									pid = FunctGroupArray[fgIndex].prodnTracers[cohort];
 

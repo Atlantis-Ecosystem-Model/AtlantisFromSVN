@@ -168,7 +168,7 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+			for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 				bm->FCcaught[sp][n] = 0.0;
 				bm->FCdiscard[sp][n] = 0.0;
 			}
@@ -204,7 +204,7 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 
 	if (verbose > 1)
 		printf("Initialise fisheries arrays\n");
-
+    
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		/* really shouldn't be including impacted species but had to to get vicMPA WDG to work */
 		if (FunctGroupArray[sp].isFished == TRUE) {
@@ -535,8 +535,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		/* Fisheries discarding - assumes all discards are dead
 		 * This is the proportion caught that is discarded
 		 */
-		loadDetFC = Get_Discards(bm, guildcase, chrt, stage, nf, do_debug, do_debug_econ, do_debug_dis, flagimposecatch, boxkey_id, Biom, li, vert_scale, loadFC, &SPtoFC,
-				&quota, mpa_losses, depend_dis, llogfp);
+		loadDetFC = Get_Discards(bm, guildcase, chrt, stage, nf, do_debug, do_debug_econ, do_debug_dis, flagimposecatch, boxkey_id, Biom, li, vert_scale, loadFC, &SPtoFC, &quota, mpa_losses, depend_dis, llogfp);
 
 		/* Calculate total discards - minus any that are discarded and survive the experience */
 		FCtoDR = loadDetFC * SPtoFC * prop_dis_dead;
@@ -588,9 +587,10 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 			CatchSum[guildcase][tscocatch_id] += fishing * bm->cell_vol * bm->dt;
 			CatchSum[guildcase][tscodiscard_id] += discards * bm->cell_vol * bm->dt;
 		}
+        
 
-		/**
-		if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
+        /**
+         if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
 			fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e (vs quota: %e), DiscardSum: %e\n",
 				bm->dayt, FunctGroupArray[sp].groupCode, chrt, FisheryArray[nf].fisheryCode, bm->current_box, bm->current_layer, CatchSum[sp][tscocatch_id], bm->TACamt[sp][nf][now_id] * kg_2_mg / bm->X_CN, CatchSum[sp][tscodiscard_id]);
 			fprintf(llogfp,"time: %e, fishres: %e, totbiom: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e, survivors: %e, FCtoDR: %e\n",
@@ -1388,7 +1388,7 @@ int Harvest_Update_CatchSum(MSEBoxModel *bm){
 		flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 		if (flag_sp) {
 
-			for(cohort=0; cohort<FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++){
+			for(cohort=0; cohort<FunctGroupArray[guild].numCohortsXnumGenes; cohort++){
 
 				for(nf=0; nf<bm->K_num_fisheries; nf++){
 					/* Also add in discards to other species due to catch of this species  - not sure if we should do this here or in another location */
@@ -1577,7 +1577,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 						switch (FunctGroupArray[sp].groupAgeType) {
 						case AGE_STRUCTURED:
-							for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+							for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 								sn = FunctGroupArray[sp].structNTracers[n];
 								rn = FunctGroupArray[sp].resNTracers[n];
 								den = FunctGroupArray[sp].NumsTracers[n];
@@ -1596,7 +1596,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 							}
 							break;
 						case AGE_STRUCTURED_BIOMASS:
-							for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+							for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 								pid = FunctGroupArray[sp].totNTracers[n];
 								spbiom = bm->boxes[ij].tr[k][pid];
 
@@ -1627,7 +1627,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 					if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
-						for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+						for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 							pid = FunctGroupArray[sp].totNTracers[n];
 							spbiom = bm->boxes[ij].epi[pid];
 
@@ -1835,7 +1835,6 @@ int Harvest_Get_Num_Gear_Changes(MSEBoxModel *bm, int nf, FILE *llogfp) {
  *
  */
 void Harvest_Update_Total_Catch(MSEBoxModel *bm, double *FishTracers, int habitat, FILE *llogfp) {
-
 	int guild, nf, cohort;
 
 	/*** Update total catch and discards ***/
@@ -1856,7 +1855,7 @@ void Harvest_Update_Total_Catch(MSEBoxModel *bm, double *FishTracers, int habita
 			}
 		}
 	}
-
+    
 	/**
 	 Fishery landings - record catch, discards and bycatch and age profiles here for CEP, PWN, ZG, ZL and vertebrates.
 	 All the rest are done in epibenthic layer (as sediment associated).
@@ -1874,10 +1873,8 @@ void Harvest_Update_Total_Catch(MSEBoxModel *bm, double *FishTracers, int habita
 			if (FunctGroupArray[guild].isFished == TRUE) {
 				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 					/* Catch by fishery tracers */
-					FishTracers[FunctGroupArray[guild].CaughtByFisheryTracers[nf]] += bm->Catch[bm->current_box][guild][nf][bm->current_layer] * bm->X_CN
-							* mg_2_tonne;
-
-
+					FishTracers[FunctGroupArray[guild].CaughtByFisheryTracers[nf]] += bm->Catch[bm->current_box][guild][nf][bm->current_layer] * bm->X_CN * mg_2_tonne;
+                    
 					/* Total Rec Catch tracers */
 					//TODO: Sum over all rec fisheries.
 					FishTracers[FunctGroupArray[guild].totRecCatchTracer] += bm->RecCatch[bm->current_box][guild][nf] * bm->X_CN * mg_2_tonne;
@@ -1897,7 +1894,7 @@ void Harvest_Update_Total_Catch(MSEBoxModel *bm, double *FishTracers, int habita
 			}
 		}
 	}
-	if (habitat == WC) {
+	if (!bm->current_layer && (habitat == WC)) {  // So read in at the end of every box as FCcaught reinitialised before new box calculations done
 		/* Total Effort tracers */
 		for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 			FishTracers[FisheryArray[nf].totalEffortTracer] += bm->Effort[bm->current_box][nf];
@@ -1908,12 +1905,16 @@ void Harvest_Update_Total_Catch(MSEBoxModel *bm, double *FishTracers, int habita
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isVertebrate) {
 				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
-					FishTracers[FunctGroupArray[guild].CatchTracers[cohort]] += bm->FCcaught[guild][cohort] * bm->dt;
-					FishTracers[FunctGroupArray[guild].DiscardTracers[cohort]] += bm->FCdiscard[guild][cohort] * bm->dt;
-				}
-			}
-		}
-	}
+					FishTracers[FunctGroupArray[guild].CatchTracers[cohort]] += bm->FCcaught[guild][cohort]; // Already * dt in Harvest_Do_Fishing_And_ByCatch when first calculated as FishingRes, which becomes FCcaughttemp, which becomes FCcaught
+					FishTracers[FunctGroupArray[guild].DiscardTracers[cohort]] += bm->FCdiscard[guild][cohort]; // As for FCcaught
+                    
+                    if (guild == 2) {
+                        fprintf(llogfp,"Time: %e box%d-%d %s-%d has CatchTracers: %e FCcaught: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FishTracers[FunctGroupArray[guild].CatchTracers[cohort]], bm->FCcaught[guild][cohort]);
+                    }
+                }
+            }
+        }
+    }
 }
 
 /**
@@ -2001,3 +2002,4 @@ void Harvest_Scale_mFC(MSEBoxModel *bm, int species, int fishery, double start, 
 	mFCchange = tempArray;
 	free4d(tempArrayPointer);
 }
+

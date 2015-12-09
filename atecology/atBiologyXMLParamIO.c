@@ -527,7 +527,7 @@ static void Read_Vert_FSPBXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 				quit("Error: Unable to find parameter SpawningProportion/%s in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
 			}
 
-			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 				b = (int)floor(cohort / FunctGroupArray[guild].numGeneTypes);
 				ngene = cohort - (b * FunctGroupArray[guild].numGeneTypes);
 				final_val = values[b];
@@ -2069,7 +2069,7 @@ static void Read_KMIG_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 					bm->K_num_max_cohort) == FALSE) {
 				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
 			}
-			for (b = 0; b < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; b++){
+			for (b = 0; b < FunctGroupArray[guild].numCohortsXnumGenes; b++){
 				basechrt = (int)floor(b / FunctGroupArray[guild].numGeneTypes);
 				switch(parameterIndex){
 					case DEN_id:
@@ -2123,7 +2123,7 @@ static void Read_KMIG_INVERT_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 						FunctGroupArray[guild].numCohorts) == FALSE) {
 					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
 				}
-				for (b = 0; b < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; b++){
+				for (b = 0; b < FunctGroupArray[guild].numCohortsXnumGenes; b++){
 					basechrt = (int)floor(b / FunctGroupArray[guild].numGeneTypes);
 					MIGRATION[guild].InitDEN[b][qid] = values[basechrt];
 				}
@@ -2157,7 +2157,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 
 	MIGRATION = (MigrationStruct *) malloc(sizeof(MigrationStruct) * (size_t)(bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
+		cohort = FunctGroupArray[sp].numCohortsXnumGenes;
 		maxnum = (int)FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;
 		MIGRATION[sp].aging = Util_Alloc_Init_1D_Double(cohort, 0.0);
 		MIGRATION[sp].EndDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
@@ -2178,7 +2178,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 		MIGRATION[sp].SN = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
 		MIGRATION[sp].RN = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
 
-		MIGRATION[sp].Box = Util_Alloc_Init_3D_Double(maxnum, cohort, bm->nbox, 0);
+		MIGRATION[sp].Box = Util_Alloc_Init_3D_Double(maxnum, FunctGroupArray[sp].numStages, bm->nbox, 0);
 
 		MIGRATION[sp].InitDEN = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numCohorts, 0.0);
 		MIGRATION[sp].InitSN = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numCohorts, 0.0);
@@ -2729,7 +2729,7 @@ static void Read_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 				quit("Error: Unable to find parameter 'Diet/ClearanceRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
 			}
 
-			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 				b = (int)floor(cohort / FunctGroupArray[guild].numGeneTypes);
 				ngene = cohort - (b * FunctGroupArray[guild].numGeneTypes);
 				final_val = values[b];
@@ -2774,7 +2774,7 @@ static void Read_Invert_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xml
 					quit("Error: Unable to find parameter 'Diet/InvertebrateClearanceRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
 				}
 
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 					b = (int)floor(cohort / FunctGroupArray[guild].numGeneTypes);
 					FunctGroupArray[guild].C_T15[cohort] = values[b] / numsec;  // Retained for use in evolution
 					FunctGroupArray[guild].C_T15_per_day[cohort] = values[b];
@@ -2827,7 +2827,7 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 					quit("Error: Unable to find parameter 'Diet/InvertebrateGrowthRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
 				}
 
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 					b = (int)floor(cohort / FunctGroupArray[guild].numGeneTypes);
 					ngene = cohort - (b * FunctGroupArray[guild].numGeneTypes);
 					final_val = values[b];
@@ -2883,7 +2883,7 @@ static void Read_Vert_Growth_Rate_XML(MSEBoxModel *bm, char *fileName, xmlNodePt
 				quit("Error: Unable to find parameter 'Diet/VertebrateGrowthRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
 			}
 
-			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 				b = (int)floor(cohort / FunctGroupArray[guild].numGeneTypes);
 				ngene = cohort - (b * FunctGroupArray[guild].numGeneTypes);
 				final_val = values[b];

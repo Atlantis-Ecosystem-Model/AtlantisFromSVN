@@ -247,7 +247,7 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm) {
 	count[2] = bm->wcnz + bm->sednz;
 
 	/* Write physical variables */
-	ncvarput(fid, ncvarid(fid, "nominal_dz"), &start[1], &count[1], bm->nom_dz[0]);
+    ncvarput(fid, ncvarid(fid, "nominal_dz"), &start[1], &count[1], bm->nom_dz[0]);
 	ncvarput(fid, ncvarid(fid, "dz"), start, count, bm->dz[0]);
 	ncvarput(fid, ncvarid(fid, "volume"), start, count, bm->vol[0]);
 

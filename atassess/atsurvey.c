@@ -277,7 +277,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp) {
 			k_var = k_varfish;
 			for (i = 0; i < bm->K_num_tot_sp; i++) {
 				if (FunctGroupArray[i].isVertebrate == TRUE) {
-					for (chrt = 0; chrt < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; chrt++) {
+					for (chrt = 0; chrt < FunctGroupArray[i].numCohortsXnumGenes; chrt++) {
 						raw = (biolVERTinfo[bstruct_id][i][chrt][b] + biolVERTinfo[bres_id][i][chrt][b]) * biolVERTinfo[bstocknums_id][i][chrt][b]
 								/ (bm->boxes[b].area + TINY);
 						sample = Assess_Add_Error(bm, flag, raw, k_avg, k_var);
@@ -450,7 +450,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 					if (FunctGroupArray[sp].isVertebrate == TRUE) {
 						if(FunctGroupArray[sp].groupType == BIRD){
-							for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+							for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 
 								/* Get information for nestlings, newly fledged and adult seabirds */
 								switch (chrt) {
@@ -502,7 +502,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isVertebrate == TRUE) {
 					if(FunctGroupArray[sp].groupType == BIRD){
-						for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+						for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 							/* Bird stock biomass */
 							stockinfo[sbiomass_id][sp][z][sample_id] += individVERTinfo[ibiomass_id][chrt][sp][z][sample_id];
 
@@ -512,7 +512,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 							/* Bird catch numbers */
 							stockinfo[scatchnums_id][sp][z][sample_id] += individVERTinfo[icatchnums_id][chrt][sp][z][sample_id];
 						}
-						for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+						for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 							/* Normalise individual bird numbers */
 							individVERTinfo[istocknums_id][chrt][sp][z][sample_id] /= (stockinfo[sstocknums_id][sp][z][sample_id] + TINY);
 							individVERTinfo[icatchnums_id][chrt][sp][z][sample_id] /= (stockinfo[scatchnums_id][sp][z][sample_id] + TINY);
@@ -530,7 +530,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isVertebrate == TRUE) {
 					if(FunctGroupArray[sp].groupType == BIRD){
-						for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+						for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 							/* Bird production */
 							raw = biolVERTinfo[bprod_id][sp][chrt][b];
 							sample = Assess_Add_Error(bm, flagprod, raw, k_avgprodn, k_varprodn);
@@ -589,7 +589,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 					for (chrt = 0; chrt < 3; chrt++)
 						totn[chrt] = 0;
 
-					for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+					for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 						rawn = biolVERTinfo[bstocknums_id][sp][chrt][b];
 						sample = Assess_Add_Error(bm, flagcount, rawn, k_avgcount, k_varcount);
 						samplenums[chrt][samplestock_id] = ceil(sample);
@@ -603,7 +603,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 						samplenums[chrt][samplediscard_id] = ceil(sample);
 						totn[samplediscard_id] += samplenums[chrt][samplediscard_id];
 					}
-					for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+					for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 						for (i = samplestock_id; i < samplediscard_id + 1; i++) {
 							samplenums[chrt][i] /= (totn[i] + TINY);
 						}
@@ -611,7 +611,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 
 					/* Sampling mammal size structure per zone */
 					fishery_id = (int) (FunctGroupArray[sp].speciesParams[primary_fishery_id]);
-					for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+					for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 						if (verbose > 1)
 							fprintf(stderr, "Box: %d mammal sampling %s cohort: %d\n", b, FunctGroupArray[sp].groupCode, chrt);
 
@@ -932,7 +932,7 @@ void FisheriesRecords(MSEBoxModel *bm, FILE *ofp) {
 					for (chrt = 0; chrt < 3; chrt++)
 						totn[chrt] = 0.0;
 
-					for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+					for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 						/* Numbers in catch */
 						raw = biolVERTinfo[bcatchnums_id][sp][chrt][b];
 						sample = Assess_Add_Error(bm, flagcount, raw, k_avgcobs, k_varcobs);
@@ -952,13 +952,13 @@ void FisheriesRecords(MSEBoxModel *bm, FILE *ofp) {
 						/* Collect assessment data */
 						bm->CatchRecord[Yr][sp][chrt][commerical_id] += sample;
 					}
-					for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+					for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 						for (k = samplecatch_id; k < samplediscard_id + 1; k++) {
 							samplenums[chrt][k] /= (totn[k] + TINY);
 						}
 					}
 					fishery_id = (int) (FunctGroupArray[sp].speciesParams[primary_fishery_id]);
-					for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+					for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 						if (verbose > 1)
 							fprintf(stderr, "Box: %d Fisheries sampling %s cohort: %d\n", b, FunctGroupArray[sp].groupCode, chrt);
 
@@ -1174,7 +1174,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 							/* Determine relative depth */
 							stock_id = bm->group_stock[sp][b][nzk];
 
-							for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+							for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 								for (ai = 0; ai < sp_AgeClassSize; ai++) {
 									zoneVERTpopratio[sp][chrt][ai][z] = bm->tempPopRatio[stock_id][sp][chrt][ai];
 								}

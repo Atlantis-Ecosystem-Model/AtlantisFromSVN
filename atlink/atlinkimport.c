@@ -50,7 +50,7 @@ void UnpackArrays(MSEBoxModel *bm)
 					if(FunctGroupArray[fgIndex].groupAgeType == BIOMASS){
 						switch(bm->eweLinkModule->ImportArray[layer].dataType){
 							case TYPE_BIOMASS:  /* Create biomass array */
-								for(cohort=0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++){
+								for(cohort=0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++){
 									bid = FunctGroupArray[fgIndex].totNTracers[cohort];
 									for(b=0; b<bm->nbox; b++){
 										for(nr=0; nr<bm->boxes[b].export->numrows; nr++){

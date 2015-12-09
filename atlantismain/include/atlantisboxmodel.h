@@ -2049,9 +2049,15 @@ typedef enum {
 #define interpolate_id 0
 #define exact_id 1
 
-/******* Layer handing ids *******/
+/******* Layer handling ids *******/
 #define shrinking -1
 #define expanding 1
+
+/******* Output handling ids *******/
+#define out_nums_id 0
+#define out_size_id 1
+#define out_catch_id 2
+#define out_discards_id 3
 
 /**********************************************************************
  Performance Measure Ids
@@ -3540,24 +3546,36 @@ typedef struct {
 	char ncOSumfname[BMSLEN]; /**< fisheries output file name */
 	char ncOPCfname[BMSLEN]; /**< growth and consumption output file name */
 	char ncODetFishfname[BMSLEN]; /**< detailed fisheries data output file name */
-	char ncIDfname[BMSLEN]; /**< diagnostics input file name */
+    char ncOAAfname[BMSLEN]; /**< annual age structured output file name */
+    char ncOAACfname[BMSLEN]; /**< annual age structured catch and discards output file name */
+    char ncODIETfname[BMSLEN]; /**< spatial diet output file name */
+    char ncIDfname[BMSLEN]; /**< diagnostics input file name */
 	char ncIDfsname[BMSLEN]; /**< fisheries statistics input file name */
 	int ncOfdump; /**< number of next output dump for biological and physics data */
 	int ncOfishdump; /**< number of next output dump for fisheries data */
 	int ncOsumdump; /**< number of next output dump for summary data */
 	int ncOpcdump; /**< number of next output dump for growth/consumption data */
-	int ncOdetfishdump; /**< number of next output dump for detailed fisheries data */
+    int ncOaadump; /**< number of next output dump for age structured data */
+    int ncOaacdump; /**< number of next output dump for age structured catch and discard data */
+    int ncOdetfishdump; /**< number of next output dump for detailed fisheries data */
+    int ncOdietdump; /**< number of next output dump for spatial diet data */
 	int ncOfid; /**< netCDF id for general output file */
 	int ncOfishfid; /**< netCDF id for fisheries output file */
 	int ncOsumfid; /**< netCDF id for summary output file */
-	int ncOpcfid; /**< nonetCDF id for growth/consumption output file */
+	int ncOpcfid; /**< netCDF id for growth/consumption output file */
+    int ncOaafid; /**< netCDF id for age structured output file */
+    int ncOaacfid; /**< netCDF id for age structured catch and discards output file */
 	int ncOdetfishfid; /**< netCDF id for detailed fisheries output file */
+    int ncOdietfid; /**< netCDF id for spatial dietoutput file */
 
 	int ncOfIndex; /**< File index for the general output file */
 	int ncOfishIndex; /**< File index for the fisheries output file */
 	int ncOsumIndex; /**< File index for the summary output file */
-	int ncOpcIndex; /**< File index for the growth/consumption output file */
+    int ncOpcIndex; /**< File index for the growth/consumption output file */
+    int ncOaaIndex; /**< File index for the age structured output file */
+    int ncOaacIndex; /**< File index for the age structured catch and discards output file */
 	int ncOdetfishIndex; /**< File index for the detailed fisheries output file */
+    int ncOdietIndex; /**< File index for the spatial structured diet output file */
 
 	char runprmIfname[BMSLEN]; /**< run parameter file */
 	char physprmIfname[BMSLEN]; /**< physics parameter file */
@@ -3832,8 +3850,6 @@ typedef struct {
 	int ***ICE_HABITATlike; /* Habitat preferences */
 	int ***ICE_HABITATlikeReprod;
 
-
-
 	/**@name
 	 * Diagnostic info and data storage
 	 */
@@ -3841,6 +3857,8 @@ typedef struct {
 	int ndiag; /**< number of diagnostic variables */
 	DiagInfo *dinfo; /**< array of diagnostic variable info */
 	double **diagnost; /**< diagnostic values */
+    double *****totDiet; /**< water column diet values */
+
 	/*@}*/
 
 	/**@name
@@ -3856,6 +3874,7 @@ typedef struct {
 	 * Physical data storage
 	 */
 	/*@{*/
+    int *is_boundary; /**< Flag indicating whether a boundary box or not **/
 	double **nom_dz; /**< Nominal cell thicknesses */
 	double **dz; /**< Time varying cell thicknesses */
 	double **icedz; /**< Time varying ice cell thicknesses */
@@ -4088,6 +4107,7 @@ typedef struct {
 	int flagchecksize; /**< Flag indicating whether reporting current size vs
 	 initial conditions */
 	int flagagecheck; /**< Flag check age structure when reporting on size of vertebrates (flagchecksize) */
+    int flagdietcheck; /**< Flag indicating whether want to output detailed diets */
 	int flagdegrade; /**< Flag indicating whether have habitat degradation */
 	int flaghabdepend; /**< Flag indicating whether habitat dependency (especially
 	 refugia from predation) */
@@ -4534,7 +4554,6 @@ typedef struct {
 	double salethresh; /**< If a group has a saleprice less than this proportion of the
 	 maximum sale price then it will be discarded under market-driven
 	 discarding */
-
     
 	/*@}*/
     
@@ -4932,7 +4951,10 @@ void writeMSEBoxModelGeom(FILE *fp, MSEBoxModel *bm);
 void writeFaceGeom(FILE *fp, Face *f);
 
 /* Parameter and tracer IO prototypes */
+int createBMAnnAgeBioDataFile(char *destFolder, char *name, MSEBoxModel *bm);
+int createBMAnnAgeCatDataFile(char *destFolder, char *name, MSEBoxModel *bm);
 int createBMDataFile(char *destFolder, char *name, MSEBoxModel *bm, int dtype);
+int createBMDietDataFile(char *destFolder, char *name, MSEBoxModel *bm);
 int createBMSummaryDataFile(char *destFolder, char *name, MSEBoxModel *bm);
 int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, int *size, int verifsize);
 int readkeyprm_iarray_checked(FILE *fp, int entry_type, char *key, int **p, int *size, int verifsize);
@@ -4970,8 +4992,14 @@ void writeBMIceData(int fid, int dump, MSEBoxModel *bm, int dtype);
 void writeBMLandData(int fid, int dump, MSEBoxModel *bm, int dtype);
 void writeBMLandInfo(int fid, MSEBoxModel *bm, int dtype);
 
+void writeBMAnnAgeBioInfo(int fid, MSEBoxModel *bm);
+void writeBMAnnAgeBioData(int fid, int dump, MSEBoxModel *bm);
+void writeBMAnnAgeCatInfo(int fid, MSEBoxModel *bm);
+void writeBMAnnAgeCatData(int fid, int dump, MSEBoxModel *bm);
 void writeBMDiagInfo(int fid, MSEBoxModel *bm, int dtype);
 void writeBMDiagData(int fid, int dump, MSEBoxModel *bm, int dtype);
+void writeBMDietData(int fid, int dump, MSEBoxModel *bm);
+void writeBMDietInfo(int fid, MSEBoxModel *bm);
 void writeBMFisheriesInfo(int fid, MSEBoxModel *bm, int dtype);
 void writeBMFisheriesData(int fid, int dump, MSEBoxModel *bm, int dtype);
 void writeBMSummaryEpiData(int fid, int dump, MSEBoxModel *bm);
@@ -5001,6 +5029,10 @@ void freeSourceSink(MSEBoxModel *bm);
 
 /* Run time library call prototypes */
 void physics(MSEBoxModel *bm, double ***newwc, double ***newsed, double ***newicetr, double **newlandtr, FILE *llogfp);
+void ReInitDietData(MSEBoxModel *bm, int b);
+
+double Harvest_How_Much_Fishery_Access(MSEBoxModel *bm, int species, int cohort, int nf, double Wgt);
+
 
 /* Box and layer accounting prototypes */
 int diagIndex(DiagInfo *dinfo, int n, char *name);

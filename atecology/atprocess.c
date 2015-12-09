@@ -393,7 +393,7 @@ double Get_Catch_Prey(MSEBoxModel *bm, FILE *llogfp, int predatorID, int cohort,
 	} else {
 		step1 = 0;
 		for (fleet = 0; fleet < bm->K_num_fisheries; fleet++) {
-			step1 += bm->FCcaughttemp[preyID][fleet][prey_chrt] * bm->pFLEET[predatorID][fleet];
+			step1 += bm->FCcaughttemp[preyID][fleet][prey_chrt] * bm->pFLEET[predatorID][fleet] / (bm->cell_vol + small_num);
 		}
 
 		if(!bm->flag_olddiet)
@@ -911,12 +911,24 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 						ratio = bm->FCcaughttemp[preyID][fleet][kij] * bm->pFLEET[sp_id][fleet] / (bm->groupTotCatch[preyID][kij] + small_num);
 						if(!bm->flag_olddiet)
 							ratio *= bm->pSPFCeat[sp_id][preyID][cohort][kij];
-						if(FunctGroupArray[preyID].isVertebrate == TRUE)
-							bm->FCcaughttemp[preyID][fleet][kij] -= spCATCHGRAZEinfo[preyID][kij] * (double)ratio * bm->cell_vol / (VERTinfo[preyID][kij][SN_id] + VERTinfo[preyID][kij][RN_id]);
-						else
+                        if(FunctGroupArray[preyID].isVertebrate == TRUE) {
+							bm->FCcaughttemp[preyID][fleet][kij] -= spCATCHGRAZEinfo[preyID][kij] * (double)ratio * bm->cell_vol / (VERTinfo[preyID][kij][SN_id] + VERTinfo[preyID][kij][RN_id]);  // as divide by bm->cell_vol in calculating CATCHEATINFO which SPCATCHGRAZEinfo comes from
+                            if(!bm->flag_replicated_old) {
+                                bm->Catch[bm->current_box][preyID][fleet][bm->current_layer] -= spCATCHGRAZEinfo[preyID][kij] * (double)ratio * bm->cell_vol;
+                            }
+                            
+                            if(preyID == 2)
+                                fprintf(bm->logFile,"Time: %e %s-%d in %s catch - eaten: %e pFLEET: %e\n", bm->dayt, FunctGroupArray[preyID].groupCode, kij, FisheryArray[fleet].fisheryCode, (spCATCHGRAZEinfo[preyID][kij] * (double)ratio * bm->cell_vol / (VERTinfo[preyID][kij][SN_id] + VERTinfo[preyID][kij][RN_id])), bm->pFLEET[sp_id][fleet]);
+                        } else {
 							bm->FCcaughttemp[preyID][fleet][kij] -= spCATCHGRAZEinfo[preyID][kij] * (double)ratio;
+                        }
 						if (bm->FCcaughttemp[preyID][fleet][kij] < 0.0)
 							bm->FCcaughttemp[preyID][fleet][kij] = 0.0;
+                        
+                        if(!bm->flag_replicated_old) {
+                            if(bm->Catch[bm->current_box][preyID][fleet][bm->current_layer] < 0.0)
+                                bm->Catch[bm->current_box][preyID][fleet][bm->current_layer] = 0.0;
+                        }
 					}
 				}
 			}
@@ -1071,8 +1083,7 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	}
 
 	/* Do detritus production */
-	SPprodnDET = ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) * (1.0 - E_SP) * FDG_SP + SPgrazeDR * (1.0 - EDR_SP) * FDGDR_SP + SPgrazeDL * (1.0
-			- EDL_SP) * FDGDL_SP + SPmort * FDM_SP;
+	SPprodnDET = ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) * (1.0 - E_SP) * FDG_SP + SPgrazeDR * (1.0 - EDR_SP) * FDGDR_SP + SPgrazeDL * (1.0 - EDL_SP) * FDGDL_SP + SPmort * FDM_SP;
 
  	/* Return the final growth, waste etc values */
 	spGRAZEinfo[pelagicBactIndex][0][WC] = SPgrazePB;
@@ -1504,7 +1515,7 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 		if (FunctGroupArray[prey].speciesParams[flag_id] == TRUE) {
 
-			for (prey_chrt = 0; prey_chrt < FunctGroupArray[prey].numCohorts * FunctGroupArray[prey].numGeneTypes; prey_chrt++) {
+			for (prey_chrt = 0; prey_chrt < FunctGroupArray[prey].numCohortsXnumGenes; prey_chrt++) {
 
 				if (FunctGroupArray[prey].groupType == LG_INF ||
 						FunctGroupArray[prey].groupType == SM_INF ||
@@ -1712,7 +1723,6 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 		for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 			if (!FisheryArray[nf].isRec) {
 				bm->Catch[bm->current_box][guild][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
-
 				bm->FCcaughttemp[guild][nf][cohort] += bm->FishingResults[nf][CatchAtAge_result_id];
 				if (FunctGroupArray[guild].isVertebrate == TRUE) {
 					FunctGroupArray[guild].SizeCaught[cohort][nf][bm->current_box] += bm->FishingResults[nf][CatchAtAge_result_id];
@@ -1742,8 +1752,7 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 			/**/
 			if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 				if(bm->FishingResults[nf][Catch_result_id] > 0){
-					fprintf(llogfp, "Group %s:%d - bm->FishingResults[%s][Catch_result_id] = %.20e\n", FunctGroupArray[guild].groupCode, cohort, FisheryArray[nf].fisheryCode,
-							bm->FishingResults[nf][Catch_result_id]);
+					fprintf(llogfp, "Group %s:%d - bm->FishingResults[%s][Catch_result_id] = %.20e\n", FunctGroupArray[guild].groupCode, cohort, FisheryArray[nf].fisheryCode, bm->FishingResults[nf][Catch_result_id]);
 					fprintf(llogfp, "bm->FishingResults[%s][Discards_result_id] = %e\n", FisheryArray[nf].fisheryCode, bm->FishingResults[nf][Discards_result_id]);
 				}
 			}
@@ -1916,11 +1925,13 @@ void Calculate_SedBact_Scale(MSEBoxModel *bm, HABITAT_TYPES habitatType, BoxLaye
 void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort, HABITAT_TYPES level_id, HABITAT_TYPES habitat, int prey, int prey_chrt,
 		BoxLayerValues *boxLayerInfo, double scalar, int global_contrib) {
 	double biomass_correction, step1;
-	int preystock, stock_id;
+    int preystock, stock_id, this_layer;
+    //int sn, rn, den;
 	double scalar2 = (double)(global_contrib);
 	int isGlobal = (FunctGroupArray[guildcase].diagTol == 2 && it_count == 1);
 	/* Replicate old bec_dev results on existing models. We will remove this asap! */
-	double KUP_SN, KLP_SN, Kmax_coefft, rel_size, sizeScalar = 1.0, SN;
+    double KUP_SN, KLP_SN, Kmax_coefft, rel_size, sizeScalar = 1.0, SN;
+    // double pred_bio;
 	int test = 1;
 	if(GRAZEinfo[prey][prey_chrt][habitat] == 0)
 		return;
@@ -2037,17 +2048,35 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 	bm->calcTrackedPredMort[prey][prey_chrt][preystock][guildcase][ongoing_id] += (GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[prey].speciesParams[Mdt_id]);
 	DIET_check[guildcase][cohort][stock_id][prey][ongoing_id] += (GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[guildcase].speciesParams[Mdt_id]);
     
-    /**
-     //if(prey == bm->which_check) {
-     //if ((FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS) && (bm->current_box == 1)){
-    if (!prey && (!prey_chrt) && (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED) && bm->newmonth) {
-     fprintf(llogfp,"Time: %e box%d-%d guildcase %s-%d eating %s-%d habitat: %d preyEaten: %Le preyEatenGlobal: %Le grazeinfo: %.20e step1: %.20e scalar: %.20e\n",
-     bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, cohort, FunctGroupArray[prey].groupCode, prey_chrt,
-     habitat, FunctGroupArray[prey].preyEaten[prey_chrt][habitat],
-     FunctGroupArray[prey].preyEatenGlobal[prey_chrt][level_id][habitat],
-     GRAZEinfo[prey][prey_chrt][habitat], step1, scalar);
+    if(bm->flagdietcheck) {
+        if (habitat == SED) {
+            this_layer = bm->current_layer + bm->wcnz;
+        } else {
+            this_layer = bm->current_layer;
+        }
+
+        bm->totDiet[bm->current_box][this_layer][guildcase][cohort][prey] += (GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[guildcase].speciesParams[Mdt_id]);
+        
+        
+        /*
+        if (guildcase == 2) {
+            sn = FunctGroupArray[guildcase].structNTracers[cohort];
+            rn = FunctGroupArray[guildcase].resNTracers[cohort];
+            den = FunctGroupArray[guildcase].NumsTracers[cohort];
+
+            pred_bio = (bm->boxes[bm->current_box].tr[bm->current_layer][sn] + bm->boxes[bm->current_box].tr[bm->current_layer][rn]) * bm->boxes[bm->current_box].tr[bm->current_layer][den] * bm->X_CN * mg_2_tonne;
+
+            fprintf(llogfp,"Time: %e box%d-%d %s-%d eating %s totDiet: %e vs %e (ratio: %e)\n", bm->dayt, bm->current_box, this_layer, FunctGroupArray[guildcase].groupCode, cohort, FunctGroupArray[prey].groupCode, bm->totDiet[bm->current_box][this_layer][guildcase][cohort][prey] * mg_2_tonne * bm->X_CN, pred_bio, (bm->totDiet[bm->current_box][this_layer][guildcase][cohort][prey] * mg_2_tonne * bm->X_CN) / pred_bio);
+            
+        }
+        */
     }
-     **/
+    
+    /**
+     if (!prey && (!prey_chrt) && (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED) && bm->newmonth) {
+         fprintf(llogfp,"Time: %e box%d-%d guildcase %s-%d eating %s-%d habitat: %d preyEaten: %Le preyEatenGlobal: %Le grazeinfo: %.20e step1: %.20e scalar: %.20e\n",bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, cohort, FunctGroupArray[prey].groupCode, prey_chrt,habitat, FunctGroupArray[prey].preyEaten[prey_chrt][habitat], FunctGroupArray[prey].preyEatenGlobal[prey_chrt][level_id][habitat], GRAZEinfo[prey][prey_chrt][habitat], step1, scalar);
+    }
+    **/
 
     
 	return;

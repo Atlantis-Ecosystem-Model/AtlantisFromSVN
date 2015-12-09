@@ -76,6 +76,11 @@ void Ecology_Land_Biology_Process(MSEBoxModel *bm, Box *pBox) {
 
 	/* Set current box */
 	bm->current_box = pBox->n;
+    
+    // Initialise diet data content - if required
+    if (bm->flagdietcheck) {
+        ReInitDietData(bm, pBox->n);
+    }
 
 	Copy_WC_Tracers(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, bm->logFile);
 

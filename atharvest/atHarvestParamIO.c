@@ -236,7 +236,7 @@ void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodeP
 			}
 
 			// Not using "* FunctGroupArray[guild].numGeneTypes" here as harvest code refers back to age classes only for this parameter 
-			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 				basecohort = (int)floor(cohort / FunctGroupArray[guild].numGeneTypes);
 				for (b = 0; b < bm->K_num_fisheries; b++) {
 					if (bm->SP_FISHERYprms[guild][b][FC_case_id] == 0 && isA == 0) {
@@ -258,7 +258,7 @@ void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodeP
 				}
 
 			// Not using "* FunctGroupArray[guild].numGeneTypes" here as harvest code refers back to age classes only for this parameter 
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 					basecohort = (int)floor(cohort / FunctGroupArray[guild].numGeneTypes);
 					for (b = 0; b < bm->K_num_fisheries; b++) {
 						FFCDR[guild][b][cohort] = values[basecohort];

@@ -1027,13 +1027,13 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Setup_Change_Indicies(bm, bm->tsFSPBChange, FSPB_scale_id);
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		// No longer just vertebrates so do for all
-        for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+        for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
             FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort];
             FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort];
 
         }
         if( FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED ||FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
-        	for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+        	for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
         		FunctGroupArray[sp].scaled_FSPB[cohort] = FunctGroupArray[sp].FSPB[cohort];
         	}
         }
@@ -1084,7 +1084,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
         if ((FunctGroupArray[sp].isCover == TRUE) && (FunctGroupArray[sp].groupType == CORAL)) {
             FunctGroupArray[sp].speciesParams[max_colony_diam_id] = 0.0;
             
-            for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+            for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
                 if ( FunctGroupArray[sp].cohortSpeciesParams[cohort][colony_diam_id] > FunctGroupArray[sp].speciesParams[max_colony_diam_id] )
                     FunctGroupArray[sp].speciesParams[max_colony_diam_id] = FunctGroupArray[sp].cohortSpeciesParams[cohort][colony_diam_id];
             }
@@ -1273,7 +1273,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].habitatType != EPIFAUNA) {
 					if (checkdone < 0) {
-						for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+						for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 							if (checkdone < 0) {
 								if (FunctGroupArray[sp].isVertebrate == TRUE) {
 									if (id == FunctGroupArray[sp].structNTracers[chrt] || id == FunctGroupArray[sp].resNTracers[chrt] || id
@@ -1366,7 +1366,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].habitatType == EPIFAUNA){// && FunctGroupArray[sp].speciesParams[flag_id] == TRUE) {
 
-					for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+					for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
 						if (id == FunctGroupArray[sp].totNTracers[cohort]) {
 							guild = sp;
 							break;
@@ -1462,7 +1462,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			totden[sp][0] = 0;
 
 			/* Initialise stock sums */
-			for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+			for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 				for (ij = 0; ij < bm->K_num_stocks_per_sp; ij++) {
 					bm->stock_struct_prop[sp][n][ij] = 0.0; //Array of proportional stock structure (here so fisheries code can access for use in setting regional TACs.
 				}
@@ -1486,14 +1486,14 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			fished_chrt = (int) (FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
-			if (fished_chrt < ((FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes) / 2))
-				fished_chrt = ((FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes) / 2);
+			if (fished_chrt < ((FunctGroupArray[sp].numCohortsXnumGenes) / 2))
+				fished_chrt = ((FunctGroupArray[sp].numCohortsXnumGenes) / 2);
 
 			/* For those that haven't migrated in yet */
 			/* Include any migration into the model after the model starts */
 			if (flag_sp) {
 				vertebratesActive = TRUE;
-				for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 					anycounted = 0;
 					stage = FunctGroupArray[sp].cohort_stage[n];
 
@@ -1675,7 +1675,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 					}
 
 					/* Get size spectra info - in kg */
-					if (flag_sp && (n == ((FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes) - 1))) {
+					if (flag_sp && (n == ((FunctGroupArray[sp].numCohortsXnumGenes) - 1))) {
 						if ((initVERTinfo[sp][n][SN_id] + initVERTinfo[sp][n][RN_id]) < bm->smallsize) {
 							bm->smallID = sp;
 							bm->smallsize = (initVERTinfo[sp][n][SN_id] + initVERTinfo[sp][n][RN_id]);
@@ -1738,7 +1738,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		if (FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isMobile == TRUE && FunctGroupArray[fgIndex].sp_geo_move == TRUE) {
-			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 				stage = FunctGroupArray[fgIndex].cohort_stage[cohort];
 				for (qid = 0; qid < MIGRATION[fgIndex].num_in_queue; qid++) {
 					bm->totbiom[fgIndex] += MIGRATION[fgIndex].mortality[stage][qid] * MIGRATION[fgIndex].DEN[cohort][qid];
@@ -2403,7 +2403,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if ((FunctGroupArray[i].groupAgeType == AGE_STRUCTURED_BIOMASS) || (FunctGroupArray[i].groupAgeType == AGE_STRUCTURED)){  // Used to be for vertebrates only but now needed for any age structured due to demography code
-			FunctGroupArray[i].boxPopRatio = Util_Alloc_Init_4D_Double(FunctGroupArray[i].ageClassSize, (FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes), nlayer, ncells, 0.0);
+			FunctGroupArray[i].boxPopRatio = Util_Alloc_Init_4D_Double(FunctGroupArray[i].ageClassSize, (FunctGroupArray[i].numCohortsXnumGenes), nlayer, ncells, 0.0);
 		}
 	}
 
@@ -2488,7 +2488,7 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 			if(FunctGroupArray[sp].speciesParams[flag_id]){
 				sp_ageClassSize = FunctGroupArray[sp].ageClassSize;
 				if ((FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) || (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED)) {
-					for (b = 0; b < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; b++) {
+					for (b = 0; b < FunctGroupArray[sp].numCohortsXnumGenes; b++) {
 						for (i = 0; i < FunctGroupArray[sp].ageClassSize; i++) {
 							/* Population age distributions */
 							for (ij = 0; ij < bm->nbox; ij++) {
@@ -2542,7 +2542,7 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 					for (k = 0; k < bm->boxes[ij].nz; k++) {
 						stock_id = bm->group_stock[sp][ij][k];
 						/* Local population age distributions */
-						for (b = 0; b < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; b++) {
+						for (b = 0; b < FunctGroupArray[sp].numCohortsXnumGenes; b++) {
 							for (i = 0; i < FunctGroupArray[sp].ageClassSize; i++) {
 								FunctGroupArray[sp].boxPopRatio[ij][k][b][i] = readinpopratio[stock_id][sp][b][i];
 							}
@@ -2552,7 +2552,7 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 
 				/* Initialise stock summaries of age distributions */
 				for (stock_id = 0; stock_id < FunctGroupArray[sp].numStocks; stock_id++) {
-					for (b = 0; b < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; b++) {
+					for (b = 0; b < FunctGroupArray[sp].numCohortsXnumGenes; b++) {
 						for (i = 0; i < FunctGroupArray[sp].ageClassSize; i++) {
 							bm->tempPopRatio[stock_id][sp][b][i] = readinpopratio[stock_id][sp][b][i];
 
@@ -2901,7 +2901,7 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 	/* Set up the rest of the home range arrays - and populate them */
 	bm->HomeRangeTotal = Util_Alloc_Init_3D_Double(bm->K_num_homerange, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+		for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 			for (rij = 0; rij < bm->K_num_homerange; rij++) {
 				bm->HomeRangeTotal[sp][n][rij] = 0;
 			}
@@ -2911,13 +2911,13 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 	for (b = 0; b < bm->nbox; b++) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			bm->boxes[b].HomeRangeInfo[sp].rangewgt = (double *) alloc1d(bm->boxes[b].HomeRangeInfo[sp].n);
-			bm->boxes[b].HomeRangeInfo[sp].rangenum = (double **) alloc2d(bm->boxes[b].HomeRangeInfo[sp].n, FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes);
+			bm->boxes[b].HomeRangeInfo[sp].rangenum = (double **) alloc2d(bm->boxes[b].HomeRangeInfo[sp].n, FunctGroupArray[sp].numCohortsXnumGenes);
 
 			if (bm->boxes[b].type != BOUNDARY) {
 				/* Initialise the arrays */
 				for (rij = 0; rij < bm->boxes[b].HomeRangeInfo[sp].n; rij++) {
 					bm->boxes[b].HomeRangeInfo[sp].rangewgt[rij] = 0;
-					for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+					for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 						bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij] = 0.0;
 					}
 				}
@@ -2944,7 +2944,7 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 							}
 						}
 						bm->boxes[b].HomeRangeInfo[sp].rangewgt[rij] = bm->boxes[b].area / totarea;
-						for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+						for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 							bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij] = 0.0;
 						}
 						fprintf(llogfp, "Box: %d homerange-%d (%d) has wgt: %e\n", b, rij, idnum, bm->boxes[b].HomeRangeInfo[sp].rangewgt[rij]);
@@ -2953,7 +2953,7 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 					/* Work out numbers in each home range */
 					sp_ddepend_move = (int) (FunctGroupArray[sp].speciesParams[ddepend_move_id]);
 					if (sp_ddepend_move == homerange_move) {
-						for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+						for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 							den = FunctGroupArray[sp].NumsTracers[n];
 							for (k = 0; k < bm->boxes[b].nz; k++) {
 								for (rij = 0; rij < bm->boxes[b].HomeRangeInfo[sp].n; rij++) {
@@ -2993,7 +2993,7 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 		/* Determine if use age structured prey availability to represent ontogenetic feeding
 		 shifts for this group */
 		sppred_id = (int) FunctGroupArray[predatorGuildID].speciesParams[age_structured_prey_id];
-		for (cohort = 0; cohort < FunctGroupArray[predatorGuildID].numCohorts * FunctGroupArray[predatorGuildID].numGeneTypes; cohort++) {
+		for (cohort = 0; cohort < FunctGroupArray[predatorGuildID].numCohortsXnumGenes; cohort++) {
 			bcohort = (int)floor (cohort / FunctGroupArray[predatorGuildID].numGeneTypes);
 			for (preyGuildID = 0; preyGuildID < bm->K_num_tot_sp; preyGuildID++) {
 				for (habitat = WC; habitat < bm->num_active_habitats; habitat++) {
@@ -3078,7 +3078,7 @@ static void Set_spMinMax_Values(MSEBoxModel *bm) {
 				FunctGroupArray[sp].spMinMax[0] = FunctGroupArray[sp].structNTracers[0];
 				FunctGroupArray[sp].spMinMax[1] = FunctGroupArray[sp].structNTracers[nage];
 				FunctGroupArray[sp].spMinMax[2] = FunctGroupArray[sp].structNTracers[nmat];
-				FunctGroupArray[sp].spMinMax[3] = FunctGroupArray[sp].structNTracers[(FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes) - 1];
+				FunctGroupArray[sp].spMinMax[3] = FunctGroupArray[sp].structNTracers[(FunctGroupArray[sp].numCohortsXnumGenes) - 1];
 				break;
 			case AGE_STRUCTURED_BIOMASS: /* Done a different way, but may refer to totNTracers */
 			case BIOMASS:
@@ -3258,7 +3258,7 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 		if(FunctGroupArray[sp].groupAgeType == BIOMASS) // If not age structured then don't need to worry about spawning queues
 			continue;
 
-		cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
+		cohort = FunctGroupArray[sp].numCohortsXnumGenes;
 		EMBRYO[sp].num_in_yr = (int)(FunctGroupArray[sp].numSpawns);
 		max_num = (EMBRYO[sp].num_in_yr + 1) * 2;  // Multiplied by 2 as need it for the first year to cover larvae from the previous year
 		num_stocks = FunctGroupArray[sp].numStocks;
@@ -3308,7 +3308,7 @@ void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp) {
 	DNA = (EvolutionStruct *) malloc(sizeof(EvolutionStruct) * (size_t)(bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
-		gene_cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
+		gene_cohort = FunctGroupArray[sp].numCohortsXnumGenes;
 		num_ages = FunctGroupArray[sp].ageClassSize;
 
 		DNA[sp].stdev_gene_map = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numGeneTypes, 0);  // This is used if there are multiple growth curves
@@ -3361,8 +3361,8 @@ void Coral_Setup(MSEBoxModel *bm, FILE *llogfp) {
 		CORALREEF[sp].TempShift = Util_Alloc_Init_1D_Double(bm->nbox, 1.0);
 		CORALREEF[sp].GrowShift = Util_Alloc_Init_1D_Double(bm->nbox, 1.0);
 
-		CORALREEF[sp].PropUnBleached = Util_Alloc_Init_2D_Double(bm->nbox, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), 1.0);
-		CORALREEF[sp].RugosityEaten = Util_Alloc_Init_2D_Double(bm->nbox, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), 0.0);
+		CORALREEF[sp].PropUnBleached = Util_Alloc_Init_2D_Double(bm->nbox, (FunctGroupArray[sp].numCohortsXnumGenes), 1.0);
+		CORALREEF[sp].RugosityEaten = Util_Alloc_Init_2D_Double(bm->nbox, (FunctGroupArray[sp].numCohortsXnumGenes), 0.0);
 
 	}
 
@@ -3399,7 +3399,7 @@ void Check_Migration(MSEBoxModel *bm){
 		age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
 		ngenes = (double) (FunctGroupArray[sp].numGeneTypes);
 
-		for (b = 0; b < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; b++) {
+		for (b = 0; b < FunctGroupArray[sp].numCohortsXnumGenes; b++) {
 			cohort = (int)floor (b / FunctGroupArray[sp].numGeneTypes);
 			done_it = 0;
 			stage = FunctGroupArray[sp].cohort_stage[b];

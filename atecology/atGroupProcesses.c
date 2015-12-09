@@ -1035,7 +1035,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		 * Add up the grazeLive values in the eat order.
 		 */
 		for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
-			for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohorts * FunctGroupArray[preyID].numGeneTypes; prey_chrt++) {
+			for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohortsXnumGenes; prey_chrt++) {
 				for (hab = WC; hab <  bm->num_active_habitats; hab++) {
 					if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
 						if (bm->flag_olddiet && (FunctGroupArray[guild].diagTol == 2))
@@ -1213,7 +1213,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		 * Add up the grazeLive values in the eat order.
 		 */
 		for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
-			for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohorts * FunctGroupArray[preyID].numGeneTypes; prey_chrt++) {
+			for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohortsXnumGenes; prey_chrt++) {
 				for (hab = WC; hab <= EPIFAUNA; hab++) {
 					if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
 
@@ -1384,7 +1384,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			DFscale = DFphagotroph / ((double)FunctGroupArray[guild].GrazeLive[cohort] + small_num);
 
 			for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
-				for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohorts * FunctGroupArray[preyID].numGeneTypes; prey_chrt++) {
+				for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohortsXnumGenes; prey_chrt++) {
 					for (hab = WC; hab <  bm->num_active_habitats; hab++) {
 						if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
 							if(bm->flag_olddiet)
@@ -1831,7 +1831,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 
 		/* Update the prey eaten arrays so the prey biomass values can be adjusted accordingly */
 		for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
-			for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohorts * FunctGroupArray[preyID].numGeneTypes; prey_chrt++) {
+			for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohortsXnumGenes; prey_chrt++) {
 				for (hab = WC; hab <  bm->num_active_habitats; hab++) {
 					if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
 						if (bm->flag_olddiet && (FunctGroupArray[guild].diagTol == 2))
@@ -1971,7 +1971,7 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 				inv_feed_while_spawn, inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo, CATCHGRAZEinfo, eatBiomass);
 
 		for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
-			for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohorts * FunctGroupArray[preyID].numGeneTypes; prey_chrt++) {
+			for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohortsXnumGenes; prey_chrt++) {
 				for (hab = 0; hab <  bm->num_active_habitats; hab++) {
 					if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
 						if(bm->flag_olddiet)
@@ -2006,7 +2006,7 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if(FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
 			if (FunctGroupArray[sp].groupType == LG_PHY || FunctGroupArray[sp].groupType == DINOFLAG || FunctGroupArray[sp].groupType == SM_PHY) {
-				for (prey_chrt = 0; prey_chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; prey_chrt++) {
+				for (prey_chrt = 0; prey_chrt < FunctGroupArray[sp].numCohortsXnumGenes; prey_chrt++) {
 					PREYinfo[sp][prey_chrt][WC] = boxLayerInfo->localWCTracers[FunctGroupArray[sp].totNTracers[prey_chrt]];
 				}
 			}

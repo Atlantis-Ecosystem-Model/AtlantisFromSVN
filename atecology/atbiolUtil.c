@@ -64,7 +64,7 @@ void Init_Invert_Properties(MSEBoxModel *bm){
 			FunctGroupArray[guild].solDON = 0.0;
 
 			/* Cohort dependant properties */
-			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++){
+			for(cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++){
 				FunctGroupArray[guild].CLEAR[cohort] = 0.0;
 				FunctGroupArray[guild].dead[cohort] = 0.0;
 				FunctGroupArray[guild].GrazeLive[cohort]= 0.0;
@@ -99,7 +99,7 @@ void Set_VERTinfo(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp)
     for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
     	if(FunctGroupArray[fgIndex].speciesParams[flag_id]){
 			if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
-				for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++){
+				for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++){
 					VERTinfo[fgIndex][cohort][SN_id] = localWCTracers[FunctGroupArray[fgIndex].structNTracers[cohort]];
 					VERTinfo[fgIndex][cohort][RN_id] = localWCTracers[FunctGroupArray[fgIndex].resNTracers[cohort]];
 					VERTinfo[fgIndex][cohort][DEN_id] = localWCTracers[FunctGroupArray[fgIndex].NumsTracers[cohort]];

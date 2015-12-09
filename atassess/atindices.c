@@ -1614,7 +1614,7 @@ void Calc_Div(MSEBoxModel *bm, FILE *ofp) {
 					}
 				}
 				/* Note: Working with operating model-type age classes so use agemat */
-				for (chrt = nagemat_sp; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+				for (chrt = nagemat_sp; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 					sample = (biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b]) * biolVERTinfo[bstocknums_id][sp][chrt][b];
 					if ((sample > minpool) && (!divsp[sp][z])) {
 						divsp[sp][z]++;

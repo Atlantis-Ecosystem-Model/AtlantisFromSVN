@@ -156,6 +156,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 
     /* allocate box and face arrays */
     bm->boxes = (Box *)malloc((size_t)bm->nbox*sizeof(Box));
+    bm->is_boundary = (int *)i_alloc1d(bm->nbox);
 
     if( bm->boxes==NULL )
 		quit("readMSEBoxModelGeom: No memory for box array\n");
@@ -183,6 +184,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 		/* Decide on box type by checking whether point inside
 		* box is also inside the model boundary
 		*/
+        bm->is_boundary[i] = 0;
 		if( pointinpoly(bm->boxes[i].inside, *bm->bnd) ) {
 			bm->boxes[i].type = INTERNAL;
 		}
@@ -191,6 +193,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 			bm->nboundary++;
 			if( verbose > 1)
 				fprintf(stderr,"readMSEBoxModelGeom: box %d (%s) is a boundary box\n",i,bm->boxes[i].label);
+            bm->is_boundary[i] = 1;
 		}
 
 		if( bm->boxes[i].botz == 0.0 ){
@@ -198,6 +201,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 			bm->nboundary++;
 			if( verbose > 1)
 				fprintf(stderr,"readMSEBoxModelGeom: box %d (%s) is a boundary box as it has 0.0 depth\n",i,bm->boxes[i].label);
+            bm->is_boundary[i] = 1;
 		}
 
 		if( bm->boxes[i].botz > 0.0){
@@ -205,11 +209,12 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 				bm->boxes[i].type = LAND;
 				if( verbose > 1)
 					fprintf(stderr,"readMSEBoxModelGeom: box %d (%s) is a land box as it has %f depth\n",i,bm->boxes[i].label, bm->boxes[i].botz);
-			}else{
+			} else {
 				bm->boxes[i].type = BOUNDARY;
 				bm->nboundary++;
 				if( verbose > 1)
 					fprintf(stderr,"readMSEBoxModelGeom: box %d (%s) is a boundary box as it has 0.0 depth\n",i,bm->boxes[i].label);
+                bm->is_boundary[i] = 1;
 			}
 		}
 	}

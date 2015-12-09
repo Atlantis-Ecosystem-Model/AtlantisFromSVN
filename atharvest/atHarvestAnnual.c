@@ -164,7 +164,7 @@ void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp) {
 		for (b = 0; b < K_num_harvest_indx; b++) {
 			harvestindx[n][b] = 0;
 		}
-
+        
 		for (k = 0; k < bm->K_num_tot_sp; k++) {
 			if (FunctGroupArray[k].isImpacted == TRUE) {
 				for (b = 0; b < bm->nbox; b++) {
@@ -183,7 +183,7 @@ void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp) {
 					}
                     
                     if ((FunctGroupArray[k].speciesParams[flag_id] == TRUE) && (FunctGroupArray[k].groupAgeType == AGE_STRUCTURED)){
-                        for (ij = 0; ij < FunctGroupArray[k].numCohorts * FunctGroupArray[k].numGeneTypes; ij++) {
+                        for (ij = 0; ij < FunctGroupArray[k].numCohortsXnumGenes; ij++) {
                             FunctGroupArray[k].SizeCaught[ij][n][b] = 0.0;
                             FunctGroupArray[k].SizeDiscard[ij][n][b] = 0.0;
                         }
