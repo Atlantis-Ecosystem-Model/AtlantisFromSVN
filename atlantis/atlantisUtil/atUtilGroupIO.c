@@ -277,7 +277,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 				quit("%s has less than one genetype - which is not possible, please set to 1 or more (in the groups.csv file)\n", FunctGroupArray[groupIndex].groupCode);
 			if(FunctGroupArray[groupIndex].numStages < 1)
 				quit("%s has less than one stage - which is not possible, please set to 1 or more (in the groups.csv file)\n", FunctGroupArray[groupIndex].groupCode);
-
+            
 			//printf("Loaded %s with numCohorts: %d, numGeneTypes: %d, numStages: %d, numSpawns: %d\n", FunctGroupArray[groupIndex].groupCode, FunctGroupArray[groupIndex].numCohorts, FunctGroupArray[groupIndex].numGeneTypes, FunctGroupArray[groupIndex].numStages, FunctGroupArray[groupIndex].numSpawns);
 
 			/* See if this is the max number of cohorts so far */
@@ -612,21 +612,21 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		FunctGroupArray[i].co_sp = NULL;
 
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
-			FunctGroupArray[i].structNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
-			FunctGroupArray[i].resNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
-			FunctGroupArray[i].NumsTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
-			FunctGroupArray[i].GrowthTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
-			FunctGroupArray[i].EatTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
-			FunctGroupArray[i].CatchTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
-			FunctGroupArray[i].DiscardTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
-			FunctGroupArray[i].totNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
-			FunctGroupArray[i].grow = Util_Alloc_Init_2D_Double((RN_id + 1), FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
-			FunctGroupArray[i].allgone = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0);
+			FunctGroupArray[i].structNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohortsXnumGenes, -1);
+			FunctGroupArray[i].resNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohortsXnumGenes, -1);
+			FunctGroupArray[i].NumsTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohortsXnumGenes, -1);
+			FunctGroupArray[i].GrowthTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohortsXnumGenes, -1);
+			FunctGroupArray[i].EatTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohortsXnumGenes, -1);
+			FunctGroupArray[i].CatchTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohortsXnumGenes, -1);
+			FunctGroupArray[i].DiscardTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohortsXnumGenes, -1);
+			FunctGroupArray[i].totNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohortsXnumGenes, -1);
+			FunctGroupArray[i].grow = Util_Alloc_Init_2D_Double((RN_id + 1), FunctGroupArray[i].numCohortsXnumGenes, -1);
+			FunctGroupArray[i].allgone = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohortsXnumGenes, 0);
 
 		} else {
-			FunctGroupArray[i].totNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
-			FunctGroupArray[i].prodnTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
-			FunctGroupArray[i].GrazingTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
+			FunctGroupArray[i].totNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohortsXnumGenes, -1);
+			FunctGroupArray[i].prodnTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohortsXnumGenes, -1);
+			FunctGroupArray[i].GrazingTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohortsXnumGenes, -1);
 			FunctGroupArray[i].SP_IRR = 0.0;
 			FunctGroupArray[i].Light_Adaptn_TracerID = -1;
 
@@ -635,16 +635,16 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].uptakeDR = 0.0;
 			FunctGroupArray[i].prodnDON = 0.0;
 
-			FunctGroupArray[i].releaseNH = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-			FunctGroupArray[i].uptakeNH = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-			FunctGroupArray[i].prodnDR = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-			FunctGroupArray[i].prodnDL = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-			FunctGroupArray[i].growth = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-			FunctGroupArray[i].mortality = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-			FunctGroupArray[i].grazing = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-			FunctGroupArray[i].lysis = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-			FunctGroupArray[i].sn = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-			FunctGroupArray[i].transDR = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+			FunctGroupArray[i].releaseNH = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			FunctGroupArray[i].uptakeNH = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			FunctGroupArray[i].prodnDR = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			FunctGroupArray[i].prodnDL = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			FunctGroupArray[i].growth = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			FunctGroupArray[i].mortality = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			FunctGroupArray[i].grazing = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			FunctGroupArray[i].lysis = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			FunctGroupArray[i].sn = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			FunctGroupArray[i].transDR = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		}
 
 		if (FunctGroupArray[i].isMobile) {
@@ -663,26 +663,26 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		FunctGroupArray[i].DiscardedByFisheryTracers = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0);
 
 		FunctGroupArray[i].age_mat = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numStages, 0.0);
-		FunctGroupArray[i].cohort_stage = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0);
+		FunctGroupArray[i].cohort_stage = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohortsXnumGenes, 0);
 
-		FunctGroupArray[i].C_T15 = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-		FunctGroupArray[i].C_T15_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-		FunctGroupArray[i].SP_C = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-		FunctGroupArray[i].SP_C_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-		FunctGroupArray[i].scaled_C = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-		FunctGroupArray[i].mum_T15 = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-		FunctGroupArray[i].mum_T15_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-		FunctGroupArray[i].mum = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-		FunctGroupArray[i].scaled_mum = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-		FunctGroupArray[i].mum_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-		FunctGroupArray[i].CLEAR = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-		//FunctGroupArray[i].GrazeLive = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-		FunctGroupArray[i].GrazeLive = Util_Alloc_Init_1D_Long_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+		FunctGroupArray[i].C_T15 = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+		FunctGroupArray[i].C_T15_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+		FunctGroupArray[i].SP_C = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+		FunctGroupArray[i].SP_C_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+		FunctGroupArray[i].scaled_C = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+		FunctGroupArray[i].mum_T15 = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+		FunctGroupArray[i].mum_T15_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+		FunctGroupArray[i].mum = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+		FunctGroupArray[i].scaled_mum = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+		FunctGroupArray[i].mum_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+		FunctGroupArray[i].CLEAR = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+		//FunctGroupArray[i].GrazeLive = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+		FunctGroupArray[i].GrazeLive = Util_Alloc_Init_1D_Long_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 
-		FunctGroupArray[i].dead = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-		FunctGroupArray[i].deadGlobal = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-		FunctGroupArray[i].preyEaten = Util_Alloc_Init_2D_Long_Double(bm->num_active_habitats, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-		FunctGroupArray[i].preyEatenGlobal = Util_Alloc_Init_3D_Long_Double(bm->num_active_habitats, bm->num_active_habitats, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+		FunctGroupArray[i].dead = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+		FunctGroupArray[i].deadGlobal = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+		FunctGroupArray[i].preyEaten = Util_Alloc_Init_2D_Long_Double(bm->num_active_habitats, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+		FunctGroupArray[i].preyEatenGlobal = Util_Alloc_Init_3D_Long_Double(bm->num_active_habitats, bm->num_active_habitats, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 
 
 		switch (FunctGroupArray[i].groupAgeType) {
@@ -690,13 +690,13 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numStages, 0.0);
 			FunctGroupArray[i].spawnSpeciesParams = Util_Alloc_Init_2D_Double(spawnDepParams, FunctGroupArray[i].numSpawns, 0.0);
 			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(bm->num_active_habitats, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
-			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			//TODO: Should really only allocate this is we are scaling - not really used yet?
-			FunctGroupArray[i].scaled_FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-			FunctGroupArray[i].AGEnewden = Util_Alloc_Init_3D_Double(ncells, nlayer, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-			FunctGroupArray[i].agingVERT = Util_Alloc_Init_3D_Double(3, nstock, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-			FunctGroupArray[i].SizeDiscard = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-			FunctGroupArray[i].SizeCaught = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+			FunctGroupArray[i].scaled_FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			FunctGroupArray[i].AGEnewden = Util_Alloc_Init_3D_Double(ncells, nlayer, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			FunctGroupArray[i].agingVERT = Util_Alloc_Init_3D_Double(3, nstock, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			FunctGroupArray[i].SizeDiscard = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			FunctGroupArray[i].SizeCaught = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			break;
 		case AGE_STRUCTURED_BIOMASS:
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numStages, 0.0);
@@ -704,14 +704,14 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(bm->num_active_habitats, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
 
 			// Needed for generalised demography call
-			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-			FunctGroupArray[i].scaled_FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 1.0);
-			FunctGroupArray[i].AGEnewden = Util_Alloc_Init_3D_Double(ncells, nlayer, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
-			FunctGroupArray[i].agingVERT = Util_Alloc_Init_3D_Double(3, nstock, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			FunctGroupArray[i].scaled_FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 1.0);
+			FunctGroupArray[i].AGEnewden = Util_Alloc_Init_3D_Double(ncells, nlayer, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			FunctGroupArray[i].agingVERT = Util_Alloc_Init_3D_Double(3, nstock, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			
 			/* Initialise invertebrate cohort sizes */
-			FunctGroupArray[i].INVpopratio = Util_Alloc_Init_2D_Double(FunctGroupArray[i].numCohorts, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 1.0/((double)FunctGroupArray[i].numCohorts));
-			FunctGroupArray[i].tempINVpopratio = Util_Alloc_Init_2D_Double(invert_reprod_prm, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+			FunctGroupArray[i].INVpopratio = Util_Alloc_Init_2D_Double(FunctGroupArray[i].numCohorts, FunctGroupArray[i].numCohortsXnumGenes, 1.0/((double)FunctGroupArray[i].numCohorts));
+			FunctGroupArray[i].tempINVpopratio = Util_Alloc_Init_2D_Double(invert_reprod_prm, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			break;
 		case BIOMASS:
 			/* Allow a slot per cohort for seagrass. Most groups this will be cohort == 1*/
@@ -722,15 +722,15 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		}
 		/* Allocate memory for additional tracers */
 		if(bm->track_atomic_ratio == TRUE){
-			FunctGroupArray[i].addRatioTracers = Util_Alloc_Init_2D_Int(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0);
-			FunctGroupArray[i].addRatioFluxes = Util_Alloc_Init_2D_Double(num_atomic_id + 1, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+			FunctGroupArray[i].addRatioTracers = Util_Alloc_Init_2D_Int(num_atomic_id, FunctGroupArray[i].numCohortsXnumGenes, 0);
+			FunctGroupArray[i].addRatioFluxes = Util_Alloc_Init_2D_Double(num_atomic_id + 1, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 
-			FunctGroupArray[i].ratioLost = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 0.0);
-			FunctGroupArray[i].ratioLostGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 3, 0.0);
-			FunctGroupArray[i].ratioGainedPred = Util_Alloc_Init_2D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+			FunctGroupArray[i].ratioLost = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohortsXnumGenes, 3, 0.0);
+			FunctGroupArray[i].ratioLostGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohortsXnumGenes, 3, 3, 0.0);
+			FunctGroupArray[i].ratioGainedPred = Util_Alloc_Init_2D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			//FunctGroupArray[i].ratioGainedPredGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 3, 3, 0.0);
 
-			FunctGroupArray[i].addRatioLost = Util_Alloc_Init_2D_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0);
+			FunctGroupArray[i].addRatioLost = Util_Alloc_Init_2D_Double(num_atomic_id, FunctGroupArray[i].numCohortsXnumGenes, 0);
 
 			FunctGroupArray[i].ratioLostPred = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 3, 0.0);
 			FunctGroupArray[i].ratioLostPredGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 3, 3, 0.0);
@@ -743,7 +743,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		if(bm->track_contaminants){
 			FunctGroupArray[i].contaminantTracers = Util_Alloc_Init_2D_Int(bm->num_contaminants, FunctGroupArray[i].numCohorts, 0);
 			FunctGroupArray[i].contaminantSpMort = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
-			FunctGroupArray[i].calcCLinearMort = Util_Alloc_Init_2D_Double(3, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+			FunctGroupArray[i].calcCLinearMort = Util_Alloc_Init_2D_Double(3, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 
 		}
 	}
@@ -1132,39 +1132,39 @@ void Output_Tracer_Arrays(MSEBoxModel *bm, FILE *fp) {
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohortsXnumGenes; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].totNTracers = %d\n", i, FunctGroupArray[i].totNTracers[cohort]);
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohortsXnumGenes; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].structNTracers = %d\n", i, FunctGroupArray[i].structNTracers[cohort]);
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohortsXnumGenes; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].resNTracers = %d\n", i, FunctGroupArray[i].resNTracers[cohort]);
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohortsXnumGenes; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].NumsTracers = %d\n", i, FunctGroupArray[i].NumsTracers[cohort]);
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohortsXnumGenes; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].GrowthTracers = %d\n", i, FunctGroupArray[i].GrowthTracers[cohort]);
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohortsXnumGenes; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].EatTracers = %d\n", i, FunctGroupArray[i].EatTracers[cohort]);
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohortsXnumGenes; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].CatchTracers = %d\n", i, FunctGroupArray[i].CatchTracers[cohort]);
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohortsXnumGenes; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].DiscardTracers = %d\n", i, FunctGroupArray[i].DiscardTracers[cohort]);
 		} else {
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohortsXnumGenes; cohort++) {
 				fprintf(fp, "FunctGroupArray[%d].totNTracers = %d\n", i, FunctGroupArray[i].totNTracers[cohort]);
 			}
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohortsXnumGenes; cohort++) {
 				fprintf(fp, "FunctGroupArray[%d].prodnTracers = %d\n", i, FunctGroupArray[i].prodnTracers[cohort]);
 			}
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohortsXnumGenes; cohort++) {
 				fprintf(fp, "FunctGroupArray[%d].GrazingTracers = %d\n", i, FunctGroupArray[i].GrazingTracers[cohort]);
 			}
 

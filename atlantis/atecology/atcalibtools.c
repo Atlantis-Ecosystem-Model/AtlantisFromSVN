@@ -61,7 +61,7 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, 
 	/* Initialise the totden matrix */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+			for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 				totden[sp][n] = 0.0;
 			}
 		}
@@ -74,7 +74,7 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, 
 			if (bm->boxes[ij].type == LAND) {
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 					if (FunctGroupArray[sp].isVertebrate == TRUE && FunctGroupArray[sp].habitatCoeffs[LAND_BASED]) {
-						for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+						for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 							den = FunctGroupArray[sp].NumsTracers[n];
 							totden[sp][n] += bm->boxes[ij].tr[0][den];
 						}
@@ -84,7 +84,7 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, 
 				for (k = 0; k < bm->boxes[ij].nz; k++) {
 					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 						if (FunctGroupArray[sp].isVertebrate == TRUE) {
-							for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+							for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 								den = FunctGroupArray[sp].NumsTracers[n];
 								totden[sp][n] += bm->boxes[ij].tr[k][den];
 							}
@@ -99,7 +99,7 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, 
 			if (bm->boxes[ij].type == LAND) {
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 					if (FunctGroupArray[sp].isVertebrate == TRUE && FunctGroupArray[sp].habitatCoeffs[LAND_BASED] > 0) {
-						for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+						for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 							den = FunctGroupArray[sp].NumsTracers[n];
 
 							if (ij <= bm->current_box) {
@@ -130,7 +130,7 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, 
 				for (k = 0; k < bm->boxes[ij].nz; k++) {
 					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 						if (FunctGroupArray[sp].isVertebrate == TRUE) {
-							for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+							for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 								den = FunctGroupArray[sp].NumsTracers[n];
 
 								if (ij <= bm->current_box) {
@@ -169,7 +169,7 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, 
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			totold = 0; // Not sure if this is the correct place for these to get set.
 			totnew = 0;
-			for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+			for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 				totold += VERTabund_check[sp][n];
 				totnew += totden[sp][n];
 
@@ -216,7 +216,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 	/* Initialise VERTinfo array */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+			for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 				for (ij = 0; ij < 3; ij++) {
 					VERTinfo[sp][n][ij] = 0.0;
 				}
@@ -230,7 +230,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp) {
 
-				for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 
 					sn = FunctGroupArray[sp].structNTracers[n];
 					rn = FunctGroupArray[sp].resNTracers[n];
@@ -353,7 +353,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 					totrec = 0;
 					totrecold = 0;
 					qid = EMBRYO[sp].latest_in_larval_queue;
-					for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+					for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 						if (n < FunctGroupArray[sp].numGeneTypes) {
 							for (k = 0; k < FunctGroupArray[sp].numStocks; k++) {
 								totrec += EMBRYO[sp].Larvae[k][n][qid];
@@ -390,7 +390,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 					if (bm->flagagecheck || bm->coming_to_end) {
 						qid = EMBRYO[sp].latest_in_larval_queue;
 
-						for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+						for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 							recdate = EMBRYO[sp].StartDay[n][qid];
 							fprintf(llogfp, "Current TofY: %d, AgeDate: %d, SpawnDate: %d, RecruitDate:%d ageclass_size: %e\n", bm->TofY,
 									EMBRYO[sp].Age_Now[n][expect_id], EMBRYO[sp].Spawn_Now[n][expect_id], recdate, sp_AgeClassSize);
@@ -421,7 +421,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
-					for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) { // Predator age groups
+					for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) { // Predator age groups
 						chrtstage = FunctGroupArray[sp].cohort_stage[n];
 
 						/* Print output - predator name */

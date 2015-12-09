@@ -1089,7 +1089,13 @@ int Util_Check_NetCDF_Size(MSEBoxModel *bm, int fid, int *dump, char *fileName, 
 		/* Create file anew */
 		if(type == -1){
 			newFid = createBMSummaryDataFile(bm->destFolder, fname, bm);
-		}else{
+		} else if (type == 4) {
+            newFid = createBMAnnAgeBioDataFile(bm->destFolder, fname, bm);
+        } else if (type == 5) {
+            newFid = createBMAnnAgeCatDataFile(bm->destFolder, fname, bm);
+        } else if (type == 6) {
+            newFid = createBMDietDataFile(bm->destFolder, fname, bm);
+        } else {
 			newFid = createBMDataFile(bm->destFolder, fname, bm, type);
 		}
 		*dump = 0;

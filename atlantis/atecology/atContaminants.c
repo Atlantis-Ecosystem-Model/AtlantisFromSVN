@@ -1018,7 +1018,7 @@ void Contaminant_Init_Contact_Record(MSEBoxModel *bm){
 	 */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].speciesParams[flag_id]) {
-			for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+			for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
 				fprintf(contaminantContactFile, " %s-%d", FunctGroupArray[sp].groupCode, cohort);
 			}
 		}
@@ -1051,7 +1051,7 @@ void Contaminant_Write_Contact_Record(MSEBoxModel *bm){
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].speciesParams[flag_id]) {
-			for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+			for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
 				fprintf(contaminantContactFile, " %e", FunctGroupArray[sp].calcCLinearMort[cohort][finalC_id]);
 			}
 

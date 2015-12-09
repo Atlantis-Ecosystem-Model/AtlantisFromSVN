@@ -864,7 +864,7 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 	// now calculate RBC - assume 1 region
 	yield = 0;
 	for (s=0 ; s < bm->K_num_sexes; s++){
-		for (a=0; a < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; a++){
+		for (a=0; a < FunctGroupArray[species].numCohortsXnumGenes; a++){
             ia = (int)(a / FunctGroupArray[species].numGeneTypes);
             sn = FunctGroupArray[species].structNTracers[a];
             rn = FunctGroupArray[species].resNTracers[a];
@@ -2452,7 +2452,7 @@ void TierFiveSAFE(MSEBoxModel *bm, int species, int year, double current_catch, 
     for(b=0; b<bm->nbox; b++) {
         biomhere = 0;
         fishedarea = 0.0;
-        for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
+        for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
             den = FunctGroupArray[species].NumsTracers[cohort];
             for(ij=0; ij<bm->boxes[b].nz; ij++) {
                 if ( bm->boxes[b].tr[ij][den] > bm->min_dens)

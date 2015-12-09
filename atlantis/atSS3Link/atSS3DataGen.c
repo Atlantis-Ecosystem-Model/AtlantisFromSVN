@@ -190,7 +190,7 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
         bm->tot_SSB[groupIndex] = 0.0;
         
         // Find SSB from scatch
-        for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes; cohort++) {
+        for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohortsXnumGenes; cohort++) {
             // Biomass outside the model domain
             if (localised_recruit == external_reprod) {
                 for (ij = 0; ij < MIGRATION[groupIndex].num_in_queue; ij++) {
@@ -225,7 +225,7 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
         thistot = 0.0;
         // Find regional breakdown
         
-        for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes; cohort++) {
+        for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohortsXnumGenes; cohort++) {
             sn = FunctGroupArray[groupIndex].structNTracers[cohort];
             rn = FunctGroupArray[groupIndex].resNTracers[cohort];
             den = FunctGroupArray[groupIndex].NumsTracers[cohort];
@@ -309,7 +309,7 @@ void GetLengthWeightData(MSEBoxModel *bm, int groupIndex, int iyr) {
     }
     
     // Get size if appropriate
-    for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes; cohort++) {
+    for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohortsXnumGenes; cohort++) {
         sn = FunctGroupArray[groupIndex].structNTracers[cohort];
         rn = FunctGroupArray[groupIndex].resNTracers[cohort];
         den = FunctGroupArray[groupIndex].NumsTracers[cohort];
@@ -524,7 +524,7 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
     
     
     // Get explotation rates - base data
-    for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes; cohort++) {
+    for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohortsXnumGenes; cohort++) {
         basecohort = (int)floor (cohort / FunctGroupArray[groupIndex].numGeneTypes);
         sn = FunctGroupArray[groupIndex].structNTracers[cohort];
         rn = FunctGroupArray[groupIndex].resNTracers[cohort];
@@ -647,7 +647,7 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
 	int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
     int Nages = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id]);
 	int Nlen = (int) bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id];
-    int Ncohorts = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
+    int Ncohorts = FunctGroupArray[groupIndex].numCohortsXnumGenes;
 	int Nsexes = bm->K_num_sexes;
     int NageVec = Nages+1;
     int NlenVec = Nlen;
@@ -864,7 +864,7 @@ void GetEnviroData(MSEBoxModel *bm, int groupIndex, int iyr) {
 void FindRawData(MSEBoxModel *bm, int itype, int iyr, int groupIndex, double ****tempcatch, double *****rawnumdata, double *****rawsizedata) {
 	int f, s, nc, r_id, nf, sn, rn, k, b, totnum, have_catch, have_discards;
 	int Nsexes = bm->K_num_sexes;
-    int Ncohorts = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
+    int Ncohorts = FunctGroupArray[groupIndex].numCohortsXnumGenes;
 	int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
     double step1, step2, new_mean_l, Wgt, li;
     int sampsize = (int)(FunctGroupArray[groupIndex].speciesParams[samplesize_id]);
@@ -979,7 +979,7 @@ void GetLenProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int 
 	double sumlen;
 	int l, b, k, nc, sn, rn;
 	int Nlen = (int) bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id];
-	int Ncohorts = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
+	int Ncohorts = FunctGroupArray[groupIndex].numCohortsXnumGenes;
     int bin_size = (int)(FunctGroupArray[groupIndex].speciesParams[allometic_bin_size_id]);
     double li, Wgt, samplecatch, samplediscard;
     
@@ -1050,7 +1050,7 @@ void GetLenProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int 
 void GetAgeProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int r, int s, int iyr, double *ageprops, int *iseed){
 	double sumage, p_agestep, p_a, max_prop, samplecatch, samplediscard;
     int Nages = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] + 1);
-	int Ncohorts = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
+	int Ncohorts = FunctGroupArray[groupIndex].numCohortsXnumGenes;
     int sp_AgeSize = FunctGroupArray[groupIndex].ageClassSize;
     double num_ann_class = (double)(FunctGroupArray[groupIndex].ageClassSize);
     int a, nc, aa, b, k;
@@ -1136,12 +1136,12 @@ void GetAgeProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int 
 //*****************************************************************************
 void GenSample(MSEBoxModel *bm, int groupIndex, int vecsize, int nf, int r_id, int s, int itype, int sample_size, double *comp, double *****rawnumdata, double *****rawsizedata, int *iseed){
     int ns, nc, l;
-    int Ncohorts = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
+    int Ncohorts = FunctGroupArray[groupIndex].numCohortsXnumGenes;
     int bin_size = (int)(FunctGroupArray[groupIndex].speciesParams[allometic_bin_size_id]);
     double totsum = 0.0;
     double p_a, sum_p, li;
     
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].props, (FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes), 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].props, (FunctGroupArray[groupIndex].numCohortsXnumGenes), 0.0);
     Util_Init_1D_Double(comp, vecsize, 0.0);
 
     // Find proportions to act as probabilities of selection

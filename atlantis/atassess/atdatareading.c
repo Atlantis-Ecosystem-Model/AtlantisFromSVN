@@ -96,7 +96,7 @@ void Init_Data_Array(MSEBoxModel *bm) {
 
 		for (k = 0; k < bm->K_num_tot_sp; k++) {
 			if (FunctGroupArray[k].isVertebrate == TRUE) {
-				for (chrt = 0; chrt < FunctGroupArray[k].numCohorts * FunctGroupArray[k].numGeneTypes; chrt++) {
+				for (chrt = 0; chrt < FunctGroupArray[k].numCohortsXnumGenes; chrt++) {
 					for (j = 0; j < 7; j++) {
 						biolVERTinfo[j][k][chrt][b] = 0.0;
 					}
@@ -373,7 +373,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 					case SED_EP_OTHER:
 						/* Epibenthic biomass data */
 						sum = 0;
-						for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+						for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
 							sum += bm->epi[b][FunctGroupArray[sp].totNTracers[cohort]];
 						}
 						biolbiom[sp][b][WC] = sum;
@@ -412,7 +412,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 					case PWN:
 						for (k = 0; k < bm->wcnz; k++) {
 							sum = 0;
-							for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+							for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
 								sum += bm->wctr[b][k][FunctGroupArray[sp].totNTracers[cohort]];
 							}
 							biolbiom[sp][b][WC] += sum * bm->boxes[b].dz[k];
@@ -428,7 +428,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 				/* Vertebrates */
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 					if (FunctGroupArray[sp].isVertebrate == TRUE) {
-						for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+						for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
 
 							biolVERTinfo[bstruct_id][sp][cohort][b] += bm->wctr[b][k][FunctGroupArray[sp].structNTracers[cohort]]
 									* (bm->boxes[b].dz[k] / (phys[wc_depth_id][b] + TINY));
@@ -466,7 +466,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 
 				for (k = 0; k < bm->K_num_tot_sp; k++) {
 					if (FunctGroupArray[k].isVertebrate == TRUE) {
-						for (z = 0; z < FunctGroupArray[k].numCohorts * FunctGroupArray[k].numGeneTypes; z++)
+						for (z = 0; z < FunctGroupArray[k].numCohortsXnumGenes; z++)
 							for (ij = 0; ij < 7; ij++)
 								fprintf(ofp, "biolVERT[%d][%d][%d][%d]: %e\n", ij, k, z, b, biolVERTinfo[ij][k][z][b]);
 					}
@@ -521,7 +521,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 				}
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 					if (FunctGroupArray[sp].isVertebrate == TRUE) {
-						for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+						for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
 							biolVERTinfo[bprod_id][sp][cohort][b] += bm->diagnost[b][FunctGroupArray[sp].GrowthTracers[cohort]]
 									* biolVERTinfo[bstocknums_id][sp][cohort][b] * (-1.0 * bm->boxes[b].botz);
 							biolVERTinfo[beat_id][sp][cohort][b] += bm->diagnost[b][FunctGroupArray[sp].EatTracers[cohort]] * (-1.0 * bm->boxes[b].botz);
@@ -556,7 +556,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 				for (k = 0; k < bm->K_num_tot_sp; k++) {
 					if (FunctGroupArray[k].isVertebrate == TRUE) {
 
-						for (ij = 0; ij < FunctGroupArray[k].numCohorts * FunctGroupArray[k].numGeneTypes; ij++) {
+						for (ij = 0; ij < FunctGroupArray[k].numCohortsXnumGenes; ij++) {
 							for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 								/* Cumulative catch size data  */
 								biolVERTinfo[bcatchnums_id][k][ij][b] += FunctGroupArray[k].SizeCaught[ij][nf][b];

@@ -270,6 +270,11 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 
 		Box_Ice_Temperature_Related(bm, pBox, llogfp);		// Temperature inside the ice
 	}
+    
+    // Initialise diet data content - if required
+    if (bm->flagdietcheck) {
+        ReInitDietData(bm, pBox->n);
+    }
 
 	/* Run biological process */
 	Box_Bio_Process(bm, pBox, dt, llogfp);
@@ -282,7 +287,7 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
  *
  */
 static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
-	int ij, FlagModel, k, oceanic_only, stopij;
+	int ij, FlagModel, k, stopij, oceanic_only;
 	double midpoint = pBox->inside.y;
 	double sedC, ratioC;
 	int maxdeep = bm->wcnz;
@@ -397,7 +402,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	for (ij = numwclayer - 1; ij > stopij; ij--) {
 		if (verbose > 1)
 			fprintf(llogfp, "processing water column layer %d\n", ij);
-
+        
 		/* Get layer's physical characteristics */
 		bm->current_layer = ij;
 		cell_depth = cell_depth - pBox->dz[ij];
@@ -592,7 +597,6 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			pBox->diagnost[k] = boxLayerInfo->localDiagTracers[k]; /* To diagnostics */
 		for (k = 0; k < numfstatvar; k++)
 			pBox->fishstat[k] = boxLayerInfo->localFishTracers[k]; /* To fisheries statistics */
-
 
 		/** Now process ice layers. ****************************************************************************************/
 		if(bm->ice_on) {
@@ -1410,4 +1414,24 @@ static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *l
 	}
 
 	return;
+}
+
+/*******************************************************************//**
+Routine to re-initialise the diet data per box.
+*********************************************************************/
+void ReInitDietData(MSEBoxModel *bm, int b) {
+    int k, sp, cohort, prey;
+    
+    for (k = 0; k < bm->wcnz+bm->sednz; k++) {
+        for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+            if(FunctGroupArray[sp].speciesParams[active_id]) {
+                for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes * FunctGroupArray[sp].numStocks; cohort++) {
+                    for (prey=0; prey < bm->K_num_tot_sp; prey++) {
+                        bm->totDiet[b][k][sp][cohort][prey] = 0.0;
+                    }
+                }
+            }
+        }
+    }
+    
 }

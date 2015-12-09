@@ -24,8 +24,6 @@
 void allocatePhysicsModule(MSEBoxModel *bm);
 void freePhysicsStruct(MSEBoxModel *bm);
 
-
-
 void freeTempSalt(MSEBoxModel *bm);
 
 int Load_Ice_Timeseries(MSEBoxModel *bm);

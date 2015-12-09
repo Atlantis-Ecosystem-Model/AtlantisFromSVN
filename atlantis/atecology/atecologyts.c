@@ -285,7 +285,7 @@ void Setup_Change_Indicies(MSEBoxModel *bm, TimeSeries *ts, int index) {
 	char str[50];
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		for(n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++){
+		for(n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++){
 			/* By default values are set to -1 so we can easily determine it values are not in the ts file */
 			bm->scaling_indices[index][sp][n] = -1;
 		}
@@ -294,7 +294,7 @@ void Setup_Change_Indicies(MSEBoxModel *bm, TimeSeries *ts, int index) {
 		/* Set up the indexing on the names in the forcing file */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == TRUE) {
-				for(n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++){
+				for(n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++){
 					sprintf(str, "%s_%d", FunctGroupArray[sp].groupCode, n);
 					for (b = 0; b < ts->nv; b++) {
 						if (strcmp(str, ts->varname[b]) == 0){
@@ -323,7 +323,7 @@ static void Scale_Growth_Rate(MSEBoxModel *bm){
 	if(bm->tsGrowthRateChange != NULL){
 		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 			if(FunctGroupArray[sp].isVertebrate == TRUE){  // So far only doing scaling for verebrate groups, but in theory could be for any group
-				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+				for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
 					scale_index = bm->scaling_indices[mum_scale_id][sp][cohort];
 					if(scale_index != -1){
 						scalar = tsEval(bm->tsGrowthRateChange, scale_index, bm->t);
@@ -364,7 +364,7 @@ static void Scale_FSPB_Rate(MSEBoxModel *bm){
 	if(bm->tsFSPBChange != NULL){
 		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 			if(FunctGroupArray[sp].isVertebrate == TRUE){
-				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+				for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
 					scale_index = bm->scaling_indices[FSPB_scale_id][sp][cohort];
 					if(scale_index != -1){
 						scalar = tsEval(bm->tsFSPBChange, scale_index, bm->t);

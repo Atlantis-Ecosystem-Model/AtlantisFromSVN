@@ -75,7 +75,7 @@ int Link_SetBiomass(MSEBoxModel *bm, char *groupCode, int numBoxes, int *boxInde
 	 * same proportions.  For safety, if there is no biomass
 	 * left in that box (ie, a total of 0) we initialise to 0
 	 * to avoid NaN or div-by-zero errors. */
-	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+	for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 		bid = FunctGroupArray[guild].totNTracers[cohort];
 
 		for (i = 0; i < numBoxes; i++) {
@@ -113,7 +113,7 @@ int Link_SetBiomass(MSEBoxModel *bm, char *groupCode, int numBoxes, int *boxInde
 	}
 
 	/* Now divide up the biomass given into each column based on columnFraction values */
-	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+	for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 		bid = FunctGroupArray[guild].totNTracers[cohort];
 
 		for (i = 0; i < numBoxes; i++) {
@@ -208,7 +208,7 @@ int Link_GetBiomass(MSEBoxModel *bm, char *groupCode, int numBoxes, int *boxInde
 		quit("Link_GetBiomass boxValues array given is NULL\n");
 	}
 
-	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+	for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 		bid = FunctGroupArray[guild].totNTracers[cohort];
 		for (i = 0; i < numBoxes; i++) {
 			b = boxIndexValues[i];
@@ -391,7 +391,7 @@ int Link_SetMortality(MSEBoxModel *bm, char *groupCode, int numBoxes, int *boxIn
 		quit("");
 	}
 
-	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+	for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 		bid = FunctGroupArray[guild].totNTracers[cohort];
 
 		for (i = 0; i < numBoxes; i++) {

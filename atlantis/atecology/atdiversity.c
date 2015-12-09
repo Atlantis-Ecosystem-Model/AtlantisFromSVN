@@ -73,7 +73,7 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_c
         
 		/* Step 1 of weighted average is to sum values over all individuals in that age group (adult age groups only) */
         tot_abund = 0.0;
-        for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
+        for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
 			base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
             
             /* Initialise */
@@ -178,7 +178,7 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_c
 			}
 
 		/* Step 2 calculate the standard deviation */
-			for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
 				base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
 
                 param_value = Get_Trait_value(bm, species, cohort, ntrait, llogfp);
@@ -227,7 +227,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
     if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
         /* Get total numbers */
         tot_abund = 0.0;
-        for (cohort = startage; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
+        for (cohort = startage; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
 			base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
             
             switch (FunctGroupArray[species].groupAgeType) {
@@ -286,7 +286,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
            applied in Do_Evolution (in combo with the fixed larval std-dev curve spread) to get the evol_scalar to apply
            to evolve the parameter value */
             spawn_abund = 0.0;
-            for (cohort = startage; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
+            for (cohort = startage; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
                 base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
                 
                 // Find spawn contribution - internal to model domain
@@ -339,7 +339,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
 
             } else {
                 larval_mean = 0.0;
-                for (cohort = startage; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
+                for (cohort = startage; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
                     base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
                     larval_mean += DNA[species].trait[ntrait][base_chrt][evol_mean_id] * DNA[species].num[cohort];
                 }
@@ -605,13 +605,13 @@ void Do_Phenotyic_Expression(MSEBoxModel *bm, int species, FILE *llogfp) {
 			 * each gene type of next age class (don't need all age-gene bin x all age-gene bin as can't skip
 			 * ages and can't age backwards so only map to ngene possibilities
 			 */
-			for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++){
+			for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++){
 				for (ngene = 0; ngene < FunctGroupArray[species].numGeneTypes; ngene++){
 					DNA[species].phenotype_transition[cohort][ngene] = 0.0;
 				}
 			}
 
-			for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++){
+			for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++){
 				basecohort = (int)floor (cohort / sp_numGeneTypes);
 				ng = cohort - (basecohort * sp_numGeneTypes);
 				p_ageup = FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i];
@@ -799,7 +799,7 @@ void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp) {
 	if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) { // As only want to do it once per event
 		// Find relative weightings based on numbers in cohort and aging into it - so can do weighted average for the property
 
-		for (cohort = ((FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes) - 1); cohort >= 0; cohort--){
+		for (cohort = ((FunctGroupArray[species].numCohortsXnumGenes) - 1); cohort >= 0; cohort--){
 			last_cohort = cohort - sp_numGeneTypes;
 			if(last_cohort < 0)
 				last_cohort = 0;
@@ -817,7 +817,7 @@ void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp) {
 			}
 		}
 
-		for (cohort = ((FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes) - 1); cohort >= 0; cohort--){
+		for (cohort = ((FunctGroupArray[species].numCohortsXnumGenes) - 1); cohort >= 0; cohort--){
 			basecohort = (int)floor (cohort / sp_numGeneTypes);
 			if (basecohort < 1)
 				continue;  // As no need to update the youngest age classes
