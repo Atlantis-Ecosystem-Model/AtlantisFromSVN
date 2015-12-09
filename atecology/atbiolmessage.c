@@ -677,6 +677,18 @@ void Check_Layer_Initial_Biomass(MSEBoxModel *bm){
 					den = FunctGroupArray[sp].NumsTracers[n];
 
 					for (b = 0; b < bm->nbox; b++) {
+
+						/* Check to see if we have negative biomass */
+						for (k = 0; k < bm->boxes[b].nz; k++){
+							biomass = (bm->boxes[b].tr[k][sn] + bm->boxes[b].tr[k][rn]) * bm->boxes[b].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
+
+							if(biomass < 0){
+								fprintf(stderr, "ERROR: Data for group %s, cohort %d in box %d, layer %d in your initial conditions file. This biomass is NEGATIVE! = %e. Please update your initial conditions and try again.\n\n",
+									FunctGroupArray[sp].groupCode, n, b, k, biomass);
+								quit("");
+							}
+
+						}
 						/* Check to see if we have biomass in layers that are not active */
 						for (k = bm->boxes[b].nz; k < bm->wcnz; k++) {
 							biomass = (bm->boxes[b].tr[k][sn] + bm->boxes[b].tr[k][rn]) * bm->boxes[b].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
@@ -695,6 +707,17 @@ void Check_Layer_Initial_Biomass(MSEBoxModel *bm){
 
 						pid = FunctGroupArray[sp].totNTracers[n];
 						for (b = 0; b < bm->nbox; b++) {
+
+							/* Check to see if we have negative biomass */
+							for (k = 0; k < bm->boxes[b].nz; k++){
+								biomass = bm->boxes[b].tr[k][pid] * bm->boxes[b].dz[k] * bm->boxes[b].area * FunctGroupArray[sp].habitatCoeffs[WC];
+
+								if(biomass < 0){
+									fprintf(stderr, "ERROR: Data for group %s, cohort %d in box %d, layer %d in your initial conditions file. This biomass is NEGATIVE! = %e. Please update your initial conditions and try again.\n\n",
+										FunctGroupArray[sp].groupCode, n, b, k, biomass);
+									quit("");
+								}
+							}
 							/* Check to see if we have biomass in layers that are not active */
 							for (k = bm->boxes[b].nz; k < bm->wcnz; k++) {
 								biomass = bm->boxes[b].tr[k][pid] * bm->boxes[b].dz[k] * bm->boxes[b].area * FunctGroupArray[sp].habitatCoeffs[WC];
@@ -715,6 +738,16 @@ void Check_Layer_Initial_Biomass(MSEBoxModel *bm){
 					for (b = 0; b < bm->nbox; b++) {
 
 						if(FunctGroupArray[sp].habitatCoeffs[WC] > 0){
+
+							/* Check to see if we have negative biomass */
+							for (k = 0; k < bm->boxes[b].nz; k++){
+								biomass = bm->boxes[b].tr[k][pid] * bm->boxes[b].dz[k] * bm->boxes[b].area;
+								if(biomass < 0){
+									fprintf(stderr, "ERROR: Data for group %s in box %d, layer %d in your initial conditions file. This biomass is NEGATIVE! = %e. Please update your initial conditions and try again.\n\n",
+										FunctGroupArray[sp].groupCode, b, k, biomass);
+									quit("");
+								}
+							}
 						/* Check to see if we have biomass in layers that are not active */
 							for (k = bm->boxes[b].nz; k < bm->wcnz; k++) {
 								biomass = bm->boxes[b].tr[k][pid] * bm->boxes[b].dz[k] * bm->boxes[b].area;
@@ -726,6 +759,17 @@ void Check_Layer_Initial_Biomass(MSEBoxModel *bm){
 							}
 						}
 						if(FunctGroupArray[sp].habitatCoeffs[SED] > 0){
+
+							/* Check to see if we have negative biomass */
+							for (k = 0; k < bm->boxes[b].sm.nz; k++){
+								biomass = bm->boxes[b].sm.tr[k][pid] * bm->boxes[b].sm.dz[k] * bm->boxes[b].area;
+								if(biomass < 0){
+									fprintf(stderr, "ERROR: Data for group %s in box %d, sediment layer %d in your initial conditions file. This biomass is NEGATIVE! = %e. Please update your initial conditions and try again.\n\n",
+										FunctGroupArray[sp].groupCode, b, k, biomass);
+									quit("");
+								}
+							}
+
 							for (k = bm->boxes[b].sm.nz; k < bm->sednz; k++) {
 								biomass = bm->boxes[b].sm.tr[k][pid] * bm->boxes[b].sm.dz[k] * bm->boxes[b].area;
 
