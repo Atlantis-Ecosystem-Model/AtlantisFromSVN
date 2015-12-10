@@ -117,6 +117,12 @@
     <ClCompile Include="atswr.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="atdietIO.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="atagetracerIO.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\atPhysics.h">

@@ -75,12 +75,14 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="atagetracerIO.c" />
     <ClCompile Include="atbioirrig.c" />
     <ClCompile Include="atbioturb.c" />
     <ClCompile Include="atboundary.c" />
     <ClCompile Include="atdecay.c" />
     <ClCompile Include="atdeposition.c" />
     <ClCompile Include="atdiagIO.c" />
+    <ClCompile Include="atdietIO.c" />
     <ClCompile Include="atepiIO.c" />
     <ClCompile Include="atfishstatIO.c" />
     <ClCompile Include="atgas.c" />
