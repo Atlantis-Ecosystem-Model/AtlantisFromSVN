@@ -1043,8 +1043,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	if (flagdem)
 		vl_sp = vl_sp * 0.5;
 
-	Eat(bm, llogfp, predcase, guildcase, chrt, Density, C_sp, mum_sp, KL_sp, KU_sp, vl_sp, ht_sp, E1_sp, E2_sp, E3_sp, E4_sp, sp_feed_while_spawn,
-			sp_spawn_now, sp_mat_pcnt, spPREYinfo, spGRAZEinfo, spCATCHGRAZEinfo, Biomass);
+	Eat(bm, llogfp, predcase, guildcase, chrt, Density, C_sp, mum_sp, KL_sp, KU_sp, vl_sp, ht_sp, E1_sp, E2_sp, E3_sp, E4_sp, sp_feed_while_spawn, sp_spawn_now, sp_mat_pcnt, spPREYinfo, spGRAZEinfo, spCATCHGRAZEinfo, Biomass);
 
 	//fprintf(llogfp,"Time: %e box%d-%d %s-%d\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt);
 

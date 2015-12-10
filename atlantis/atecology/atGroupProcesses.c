@@ -932,11 +932,17 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		if (FunctGroupArray[guild].groupType == PWN && cohort == adult_id && habitatType != EPIFAUNA)
 			addGrazeInfo = TRUE;
 	}
-
+    
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
 			(current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
 			current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]) &&
-            ((-1.0 * bm->boxes[bm->current_box].botz) < FunctGroupArray[guild].speciesParams[maxtotdepth_id]))) {
+            ((-1.0 * bm->boxes[bm->current_box].botz) <= FunctGroupArray[guild].speciesParams[maxtotdepth_id]))) {
+    //if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
+    //        (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
+    //        current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
+                
+                fprintf(llogfp,"Doing calculation for Invert_Consumers_Process for %s-%d\n", FunctGroupArray[guild].groupCode, cohort);
+                
 
 		if (FunctGroupArray[guild].speciesParams[flag_lim_id] && habitatType == SED)
 			eatBiomass = max(small_num, initialBiomass * (1.0 - initialBiomass / (FunctGroupArray[guild].speciesParams[max_id] * (area_flat + area_soft) + small_num)));
@@ -1025,11 +1031,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
         }
          */
 
-		Eat(bm, llogfp, (int) FunctGroupArray[guild].speciesParams[predcase_id], guild, cohort, eatBiomass, FunctGroupArray[guild].scaled_C[cohort]
-				* hO_SP, realised_mum, FunctGroupArray[guild].speciesParams[KL_id],
-				FunctGroupArray[guild].speciesParams[KU_id], FunctGroupArray[guild].speciesParams[vl_id], FunctGroupArray[guild].speciesParams[ht_id],
-				FunctGroupArray[guild].speciesParams[E1_id], E2_sp, FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id],
-				feed_while_spawn, spawn_now, mat_pcnt, PREYinfo, GRAZEinfo, CATCHGRAZEinfo, eatBiomass);
+		Eat(bm, llogfp, (int) FunctGroupArray[guild].speciesParams[predcase_id], guild, cohort, eatBiomass, FunctGroupArray[guild].scaled_C[cohort] * hO_SP, realised_mum, FunctGroupArray[guild].speciesParams[KL_id], FunctGroupArray[guild].speciesParams[KU_id], FunctGroupArray[guild].speciesParams[vl_id], FunctGroupArray[guild].speciesParams[ht_id], FunctGroupArray[guild].speciesParams[E1_id], E2_sp, FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id], feed_while_spawn, spawn_now, mat_pcnt, PREYinfo, GRAZEinfo, CATCHGRAZEinfo, eatBiomass);
 
 		/**
 		 * Add up the grazeLive values in the eat order.
@@ -1165,11 +1167,16 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 	 * in Imvertebrate_activites*/
 	mL_other = (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id];
 
-	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
-            (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
-             current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]) &&
-             ((-1.0 * bm->boxes[bm->current_box].botz) < FunctGroupArray[guild].speciesParams[maxtotdepth_id]))) {
+    if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
+    		(current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
+    		current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]) &&
+            ((-1.0 * bm->boxes[bm->current_box].botz) <= FunctGroupArray[guild].speciesParams[maxtotdepth_id]))) {
+    //if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
+    //    (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
+    //     current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
         
+            fprintf(llogfp,"Doing calculation for Coral_Process for %s-%d\n", FunctGroupArray[guild].groupCode, cohort);
+            
 		/**** Autotrophic processes ****/
 		IRR = boxLayerInfo->localSEDTracers[Light_i];
 		NH = boxLayerInfo->localWCTracers[NH3_i];
@@ -1283,9 +1290,15 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
     if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
-        (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
-         current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]) &&
-         ((-1.0 * bm->boxes[bm->current_box].botz) < FunctGroupArray[guild].speciesParams[maxtotdepth_id]))) {
+    		(current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
+    		current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]) &&
+            ((-1.0 * bm->boxes[bm->current_box].botz) <= FunctGroupArray[guild].speciesParams[maxtotdepth_id]))) {
+    //if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
+    //    (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
+    //     current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
+            
+            fprintf(llogfp,"Doing calculation for Dinoflag_Process for %s-%d\n", FunctGroupArray[guild].groupCode, cohort);
+
 
 		tracerArray = getTracerArray(boxLayerInfo, habitatType);
 		initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[main_biomass_id]];
@@ -1764,13 +1777,19 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 	double loss;
 	double avail_Ice_Bact = 0.0;
 
+    fprintf(llogfp,"Time: %e box%d-%d %s-%d current_depth: %e mindepth: %e maxdepth: %e botz: %e maxtotdepth: %e\n",bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, current_depth, (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]), (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]), (-1.0 * bm->boxes[bm->current_box].botz), FunctGroupArray[guild].speciesParams[maxtotdepth_id]);
 
 	/* Check that we are within the acceptable depth range for this group */
     if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
-        (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
-         current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]) &&
-         ((-1.0 * bm->boxes[bm->current_box].botz) < FunctGroupArray[guild].speciesParams[maxtotdepth_id]))) {
+    		(current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
+    		current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]) &&
+            ((-1.0 * bm->boxes[bm->current_box].botz) <= FunctGroupArray[guild].speciesParams[maxtotdepth_id]))) {
+    //if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
+    //    (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
+    //     current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
 
+            fprintf(llogfp,"Doing calculation for Epibenthic_Invert_Process for %s-%d\n", FunctGroupArray[guild].groupCode, cohort);
+            
 		biomass = tracerArray[FunctGroupArray[guild].totNTracers[cohort]];
 		eatBiomass = biomass;
 		area_hab = Get_Species_Area_Hab(bm, guild, cohort, boxLayerInfo);
@@ -1919,9 +1938,14 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 	predcase_sp = (int) (FunctGroupArray[guild].speciesParams[predcase_id]);
 
     if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
-        (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
-         current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]) &&
-         ((-1.0 * bm->boxes[bm->current_box].botz) < FunctGroupArray[guild].speciesParams[maxtotdepth_id]))) {
+    		(current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
+    		current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]) &&
+            ((-1.0 * bm->boxes[bm->current_box].botz) <= FunctGroupArray[guild].speciesParams[maxtotdepth_id]))) {
+    //if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
+    //    (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
+    //     current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
+            
+            fprintf(llogfp,"Doing calculation for Sediment_Epi_Other_Process for %s-%d\n", FunctGroupArray[guild].groupCode, cohort);
 
 		if (FunctGroupArray[guild].speciesParams[flag_lim_id])
 			eatBiomass = max(small_num, biomass * (1.0 - biomass / FunctGroupArray[guild].speciesParams[max_id]));

@@ -1170,9 +1170,17 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								/* Calculate potential growth as an index of habitat suitability */
 								clear = Calculate_Species_Clearance_Rate(bm, llogfp, sp, n, ij, preyamt);
 
-                                if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) && (int) (FunctGroupArray[sp].speciesParams[active_id]) && (current_depth <= (-1.0 * FunctGroupArray[sp].speciesParams[mindepth_id]) &&
-                                     current_depth >= (-1.0 * FunctGroupArray[sp].speciesParams[maxdepth_id]) &&
-                                     ((-1.0 * bm->boxes[ij].botz) < FunctGroupArray[sp].speciesParams[maxtotdepth_id]))) {
+                                if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) && (int) (FunctGroupArray[sp].speciesParams[active_id]) &&
+                                		(current_depth <= (-1.0 * FunctGroupArray[sp].speciesParams[mindepth_id]) &&
+                                		current_depth >= (-1.0 * FunctGroupArray[sp].speciesParams[maxdepth_id]) &&
+                                        ((-1.0 * bm->boxes[bm->current_box].botz) <= FunctGroupArray[sp].speciesParams[maxtotdepth_id]))) {
+                                //if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) && (int) (FunctGroupArray[sp].speciesParams[active_id]) &&
+                                //    (current_depth <= (-1.0 * FunctGroupArray[sp].speciesParams[mindepth_id]) &&
+                                //     current_depth >= (-1.0 * FunctGroupArray[sp].speciesParams[maxdepth_id]))) {
+                                        
+                                        fprintf(llogfp,"Doing movement for %s-%d\n", FunctGroupArray[sp].groupCode, n);
+                                        
+                                        
 									roc[ij][n] = E1_sp * clear;
 								} else {
 									roc[ij][n] = 0.0;
@@ -2950,8 +2958,9 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
 		}
 		break;
     case conditional_invader:  /* Based on depth, temperature and salinity preferences, habitat and prey */
-        //Util_Init_2D_Double(bm->invader_spread_scalars, bm->nbox, bm->wcnz, 0.0);
         for (b = 0; b < bm->nbox; b++) {
+            Util_Init_2D_Double(bm->invader_spread_scalars, bm->nbox, bm->wcnz, 0.0); // has to be here because the normalisation is over all boxes not just neigbouring boxes and then use that value to immediately go round and scale all the tracers
+            
         	/* First get new entrants */
             if (b == bm->InvaderEntryBox) {
                 for (k = 0; k < bm->boxes[b].nz; k++) {

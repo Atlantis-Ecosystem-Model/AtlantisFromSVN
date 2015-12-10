@@ -2761,7 +2761,7 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 					//		FunctGroupArray[sp].speciesParams[mindepth_id], FunctGroupArray[sp].speciesParams[maxdepth_id]);
 
 					if (((-1.0 * bm->boxes[ij].botz) > FunctGroupArray[sp].speciesParams[mindepth_id]) && ((-1.0 * bm->boxes[ij].botz)
-							< FunctGroupArray[sp].speciesParams[maxtotdepth_id])) {
+							<= FunctGroupArray[sp].speciesParams[maxtotdepth_id])) {
 						/* Need to calculate a home range so calculate connection network */
 						for (b = 0; b < bm->nbox; b++) {
 							connected[b] = 0;
@@ -2801,7 +2801,7 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 													fprintf(llogfp, "botz: %e vs mindepth: %e, maxtotdepth: %e\n", -1.0 * bm->boxes[chkbox].botz,
 															FunctGroupArray[sp].speciesParams[mindepth_id], FunctGroupArray[sp].speciesParams[maxtotdepth_id]);
 
-													if (((-1.0 * bm->boxes[chkbox].botz) > FunctGroupArray[sp].speciesParams[mindepth_id]) && ((-1.0 * bm->boxes[chkbox].botz) < FunctGroupArray[sp].speciesParams[maxtotdepth_id])) {
+													if (((-1.0 * bm->boxes[chkbox].botz) > FunctGroupArray[sp].speciesParams[mindepth_id]) && ((-1.0 * bm->boxes[chkbox].botz) <= FunctGroupArray[sp].speciesParams[maxtotdepth_id])) {
 														/* For no-overlap case check whether home-range already exists in this cell */
 
 														fprintf(llogfp, "%s overlap: %e and chkbox-homrange-n: %d\n", FunctGroupArray[sp].groupCode,
