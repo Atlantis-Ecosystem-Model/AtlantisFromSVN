@@ -1908,9 +1908,11 @@ void Harvest_Update_Total_Catch(MSEBoxModel *bm, double *FishTracers, int habita
 					FishTracers[FunctGroupArray[guild].CatchTracers[cohort]] += bm->FCcaught[guild][cohort]; // Already * dt in Harvest_Do_Fishing_And_ByCatch when first calculated as FishingRes, which becomes FCcaughttemp, which becomes FCcaught
 					FishTracers[FunctGroupArray[guild].DiscardTracers[cohort]] += bm->FCdiscard[guild][cohort]; // As for FCcaught
                     
+                    /*
                     if (guild == 2) {
                         fprintf(llogfp,"Time: %e box%d-%d %s-%d has CatchTracers: %e FCcaught: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FishTracers[FunctGroupArray[guild].CatchTracers[cohort]], bm->FCcaught[guild][cohort]);
                     }
+                    */
                 }
             }
         }

@@ -614,6 +614,8 @@ typedef enum {
 #define eat_std_holling2 8
 #define eat_std_holling3 9
 #define eat_std_holling4 10
+#define eat_hassel_varley 11
+#define eat_crowley_martin 12
 
 /* Recruitment type ids */
 #define no_recruit 0
@@ -4150,7 +4152,9 @@ typedef struct {
 	int flag_report_water_detritus; /* Flag whether to include detritus in the water column in reporting numbers. Traditionallty we have only counted DR and DL in the sediment */
 	int flag_olddiet; /**< Whether want to reproduce the old way of mapping diets or not - best not to, but just in case */
 	int UseHardFeedingWindow; /**< Whether using heaviside step function for feeding or smoother curves */
-	int flag_aquacult_on;  /**<Flag indicating whether aquaculture is on in model */
+    int flag_satiation; /**< Flag to indicate whether using satiation of feeding functions - especially for standard form of functional responses */ 
+    
+    int flag_aquacult_on;  /**<Flag indicating whether aquaculture is on in model */
 
 	int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
 
