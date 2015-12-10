@@ -487,6 +487,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
 	sprintf(paramStrings[mindepth_id], "%s", "_mindepth");
 	sprintf(paramStrings[maxdepth_id], "%s", "_maxdepth");
+    sprintf(paramStrings[maxtotdepth_id], "%s", "_maxtotdepth");
 	sprintf(paramStrings[homerangerad_id], "%s", "_homerangerad");
 	sprintf(paramStrings[rangeoverlap_id], "%s", "_overlap");
 	sprintf(paramStrings[Speed_id], "%s", "Speed_");

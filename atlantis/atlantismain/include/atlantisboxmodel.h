@@ -603,13 +603,17 @@ typedef enum {
 #define O2_quad_id 3
 
 /* Functional response ids */
-#define eat_holling2 0
-#define eat_holling1 1
-#define eat_holling3 2
+#define eat_parslow_holling2 0
+#define eat_parslow_holling1 1
+#define eat_parslow_holling3 2
 #define eat_ecosim 3
 #define eat_minmax 4
 #define eat_holling3size 5
 #define eat_ratio_dependent 6
+#define eat_std_holling1 7
+#define eat_std_holling2 8
+#define eat_std_holling3 9
+#define eat_std_holling4 10
 
 /* Recruitment type ids */
 #define no_recruit 0
@@ -1623,7 +1627,8 @@ typedef enum {
 	thresh_id,
 	sat_id,
 	mindepth_id,
-	maxdepth_id,
+    maxdepth_id,
+    maxtotdepth_id,
 	flagchannel_id,
 	homerangerad_id,
 	rangeoverlap_id,

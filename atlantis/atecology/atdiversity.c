@@ -220,6 +220,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
     int startage = age_mat * FunctGroupArray[species].numGeneTypes;
     double KSPA_sp = FunctGroupArray[species].speciesParams[KSPA_id];
     double FSP_sp = FunctGroupArray[species].speciesParams[FSP_id];
+    
         
     if((!FunctGroupArray[species].speciesParams[flag_id]) || (!bm->flag_do_evolution) || (FunctGroupArray[species].numGeneTypes < 2))
         return;  // As not active or evolution not active
@@ -292,6 +293,9 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
                 // Find spawn contribution - internal to model domain
                 step1 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, DNA[species].sn[cohort], DNA[species].rn[cohort], FunctGroupArray[species].scaled_FSPB[cohort], llogfp);
                 step2 = FunctGroupArray[species].scaled_FSPB[cohort] * step1 * DNA[species].num[cohort];
+                
+                
+                VERTinfo[species][cohort][SN_id], VERTinfo[species][cohort][RN_id]
                 
                 // Find spawn contribution - external to model domain
                 step3 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, MIGRATION[species].SN[cohort][expect_id], MIGRATION[species].RN[cohort][expect_id], FunctGroupArray[species].scaled_FSPB[cohort], llogfp);

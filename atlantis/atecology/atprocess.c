@@ -683,7 +683,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	CLEAR = 0.0;
 	/* Now calculate the clearance rate - not dependant on prey so does not need to be in the prey loop */
 	switch (flagcase) {
-	case eat_holling2:
+	case eat_parslow_holling2:
 		/* Calculate the clearance rate */
 		step1 = 1.0 + (living_prey * E1_sp + plant_prey * E2_sp + labdet * EDL_sp + refdet * EDR_sp) * C_sp / mum_sp;
 		if(!step1) step1 = small_num;
@@ -691,7 +691,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		CLEAR  = sp * C_sp / step1;
 		break;
 
-	case eat_holling1:
+	case eat_parslow_holling1:
 		if ((C_sp * tot_prey) > (mum_sp / E1_sp)) {
 			CLEAR = sp * mum_sp / E1_sp;
 
@@ -699,7 +699,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			CLEAR = C_sp * sp;
 		}
 		break;
-	case eat_holling3:
+	case eat_parslow_holling3:
 		CLEAR = sp * C_sp / (1.0 + (living_prey_sq * E1_sp + plant_prey * plant_prey * E2_sp + labdet * labdet * EDL_sp + refdet * refdet * EDR_sp) * C_sp / mum_sp);
 		break;
 	case eat_ecosim: /* Not used at present */
@@ -729,6 +729,14 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 		 */
 		break;
+    case eat_std_holling1:
+        break;
+    case eat_std_holling2:
+        break;
+    case eat_std_holling3:
+        break;
+    case eat_std_holling4:
+        break;
 	default:
 		quit("No such pred_case defined (%d) - value must be between 0 and 5 currently\n", flagcase);
 		break;
@@ -760,7 +768,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			for (kij = 0; kij < FunctGroupArray[preyID].numCohortsXnumGenes; kij++) {
 
 				switch (flagcase) {
-				case eat_holling2:
+				case eat_parslow_holling2:
 
 					/* calculate the biomass actually eaten of each prey group */
 					for (habitat = WC; habitat <= max_hab; habitat++) {
@@ -780,7 +788,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 					spCATCHGRAZEinfo[preyID][kij] = CATCHEATINGinfo[preyID][kij] * (double)scaled_clear;
 					break;
 
-				case eat_holling1:
+				case eat_parslow_holling1:
 					if ((C_sp * tot_prey) > (mum_sp / E1_sp)) {
 
 						/* calculate the amount actually eaten of each prey group */
@@ -798,7 +806,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 						spCATCHGRAZEinfo[preyID][kij] = CATCHEATINGinfo[preyID][kij] * (double)scaled_clear;
 					}
 					break;
-				case eat_holling3:
+				case eat_parslow_holling3:
 
 					for (habitat = WC; habitat <= max_hab; habitat++) {
 						spGRAZEinfo[preyID][kij][habitat] = EATINGinfo[preyID][kij][habitat] * EATINGinfo[preyID][kij][habitat] * (double)scaled_clear;
@@ -849,6 +857,14 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 					 */
 					break;
+                case eat_std_holling1:
+                    break;
+                case eat_std_holling2:
+                    break;
+                case eat_std_holling3:
+                    break;
+                case eat_std_holling4:
+                    break;
 				default:
 					quit("No such pred_case defined (%d) - value must be between 0 and 5 currently\n", flagcase);
 					break;
@@ -958,12 +974,12 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
  */
 void Do_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, int flagcase, double CLEAR, double mum_sp, double scalar, double ***spGRAZEinfo) {
 	switch (flagcase) {
-	case eat_holling2:
-	case eat_holling1:
+	case eat_parslow_holling2:
+	case eat_parslow_holling1:
 	case eat_holling3size:
 		spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * scalar;
 		break;
-	case eat_holling3:
+	case eat_parslow_holling3:
 		spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * scalar;
 		break;
 	case eat_ecosim: /* Not used at present */
@@ -972,6 +988,14 @@ void Do_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, int flagcase, do
 	case eat_minmax:
 		spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * mum_sp * FEEDinfo[AquacultFeedIndex][0][WC] * scalar;
 		break;
+    case eat_std_holling1:
+        break;
+    case eat_std_holling2:
+        break;
+    case eat_std_holling3:
+        break;
+    case eat_std_holling4:
+        break;
 	default:
 		quit("No such pred_case defined (%d) - value must be between 0 and 5 currently\n", flagcase);
 		break;

@@ -2757,11 +2757,11 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 			for (ij = 0; ij < bm->nbox; ij++) {
 				if (bm->boxes[ij].type != BOUNDARY) {
 
-					fprintf(llogfp, "%s depth: %e vs mindepth: %e, maxdepth: %e\n", FunctGroupArray[sp].groupCode, -1.0 * bm->boxes[ij].botz,
-							FunctGroupArray[sp].speciesParams[mindepth_id], FunctGroupArray[sp].speciesParams[maxdepth_id]);
+					//fprintf(llogfp, "%s depth: %e vs mindepth: %e, maxdepth: %e\n", FunctGroupArray[sp].groupCode, -1.0 * bm->boxes[ij].botz,
+					//		FunctGroupArray[sp].speciesParams[mindepth_id], FunctGroupArray[sp].speciesParams[maxdepth_id]);
 
 					if (((-1.0 * bm->boxes[ij].botz) > FunctGroupArray[sp].speciesParams[mindepth_id]) && ((-1.0 * bm->boxes[ij].botz)
-							< FunctGroupArray[sp].speciesParams[maxdepth_id])) {
+							< FunctGroupArray[sp].speciesParams[maxtotdepth_id])) {
 						/* Need to calculate a home range so calculate connection network */
 						for (b = 0; b < bm->nbox; b++) {
 							connected[b] = 0;
@@ -2798,10 +2798,10 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 												if (dist < FunctGroupArray[sp].speciesParams[homerangerad_id]) {
 													/* Check if in appropriate depth range */
 
-													fprintf(llogfp, "botz: %e vs mindepth: %e, maxdepth: %e\n", -1.0 * bm->boxes[chkbox].botz,
-															FunctGroupArray[sp].speciesParams[mindepth_id], FunctGroupArray[sp].speciesParams[maxdepth_id]);
+													fprintf(llogfp, "botz: %e vs mindepth: %e, maxtotdepth: %e\n", -1.0 * bm->boxes[chkbox].botz,
+															FunctGroupArray[sp].speciesParams[mindepth_id], FunctGroupArray[sp].speciesParams[maxtotdepth_id]);
 
-													if (((-1.0 * bm->boxes[chkbox].botz) > FunctGroupArray[sp].speciesParams[mindepth_id]) && ((-1.0 * bm->boxes[chkbox].botz) < FunctGroupArray[sp].speciesParams[maxdepth_id])) {
+													if (((-1.0 * bm->boxes[chkbox].botz) > FunctGroupArray[sp].speciesParams[mindepth_id]) && ((-1.0 * bm->boxes[chkbox].botz) < FunctGroupArray[sp].speciesParams[maxtotdepth_id])) {
 														/* For no-overlap case check whether home-range already exists in this cell */
 
 														fprintf(llogfp, "%s overlap: %e and chkbox-homrange-n: %d\n", FunctGroupArray[sp].groupCode,
