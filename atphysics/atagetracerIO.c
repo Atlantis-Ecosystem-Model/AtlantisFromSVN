@@ -396,10 +396,11 @@ void writeBMAnnAgeCatData(int fid, int dump, MSEBoxModel *bm) {
     long start[2];
     long count[2];
     int sp, cohort, this_cohort, ai, propit, sn, rn, did, id, k, nf, tid, numAges;
-    double totlayer, totden, rel_access, tot, dummy;
+    double totlayer, totden, rel_access, tot;
     double *avgpopratio;
     double *avgsze;
     
+    /* double dummy*/
     if (verbose > 0)
         fprintf(stderr, "Entering writeBMAnnAgeCatData\n");
     
@@ -502,9 +503,8 @@ void writeBMAnnAgeCatData(int fid, int dump, MSEBoxModel *bm) {
                                     
                                         val[b] = (doubleINPUT)(avgpopratio[b] * bm->fishstat[b][id] * (rel_access * bm->fishstat[b][tid] / tot));
                                         
-                                        dummy = val[b] * (avgsze[b] * bm->X_CN * mg_2_tonne);
-                                    
-                                        /**
+                                        /** dummy = val[b] * (avgsze[b] * bm->X_CN * mg_2_tonne);
+
                                         if(sp == 2)
                                             fprintf(bm->logFile,"Time: %e printing out fishstats %s-%d (%d) fishery: %d box%d val: %e avgpopratio: %e rel_access: %e fishstatDEN: %e fishstatTIDratio: %e (equivalent to %e t as avgsze: %e X_CN: %e mg_2_tonne: %e)\n", bm->dayt, FunctGroupArray[sp].groupCode, cohort, ai, nf, b, val[b], avgpopratio[b], rel_access, bm->fishstat[b][id], bm->fishstat[b][tid] / tot, dummy, avgsze[b], bm->X_CN, mg_2_tonne);
                                        **/
