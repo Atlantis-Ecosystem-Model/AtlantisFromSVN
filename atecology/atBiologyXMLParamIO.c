@@ -1832,7 +1832,9 @@ static void Read_Movement_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Speed_id);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mindepth_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, maxdepth_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, maxdepth_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, maxtotdepth_id);
+
 	if (bm->flagO2depend)
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_O2_id);
 
@@ -3857,6 +3859,7 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp) {
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		FunctGroupArray[guild].speciesParams[mindepth_id] = 0;
 		FunctGroupArray[guild].speciesParams[maxdepth_id] = 1000000; /* Just a large number */
+        FunctGroupArray[guild].speciesParams[maxtotdepth_id] = 1000000; /* Just a large number */
 	}
 
 	Read_Setup_Values(bm, filename, inputDoc->children);

@@ -1089,6 +1089,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case catcheater_id:
 				case mindepth_id:
 				case maxdepth_id:
+                case maxtotdepth_id:
 				case homerangerad_id:
 				case rangeoverlap_id:
 				case sp_remin_contrib_id:
