@@ -3100,6 +3100,7 @@ typedef struct {
     int near_miss;
     int num_collision;
     int oil_op_id;
+    int reforest;
     
     double *indust_profit;
     double *indust_prod;
@@ -4044,6 +4045,7 @@ typedef struct {
      */
     /*@{*/
     
+    int flagindustry_on;    /**< flag indicating whether industries on or not */
     int K_max_num_occupations;  /**< Maximum number of occupations being considered dynamically in the model */
     
     double **Inter_Box_distance;  /**< Distance between boxes for calculating human interactions etc */

@@ -270,10 +270,8 @@ double *getTracerArray(BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType) 
 		tracerArray = boxLayerInfo->localSEDTracers;
 		break;
 	case EPIFAUNA:
+    case LAND_BASED:
 		tracerArray = boxLayerInfo->localEPITracers;
-		break;
-	case LAND_BASED:
-		tracerArray = boxLayerInfo->localLANDTracers;
 		break;
 	case ICE_BASED:
 		tracerArray = boxLayerInfo->localICETracers;

@@ -601,7 +601,7 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		current_SALT = ansSalt;
 
 		/* Get pH values */
-		base_pH = pH_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, llogfp);
+		base_pH = pH_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, llogfp);
 		pH_scale = Get_Enviro_Scalar(bm, PHchange, PHchange_max_num, bm->flagpHchange, pHscale_id, clayer);
 		ans_pH = base_pH * pH_scale;
 		Y1[pH_i] = ans_pH;
@@ -620,7 +620,7 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
  *
  */
 double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer,
-		double midpoint, int flagmodel, FILE *llogfp) {
+		double midpoint, FILE *llogfp) {
 	int depth_class = -1;
     double ans_pH = 8.0;
     double step1, pCO2, ans_carbonate, ans_arag_sat,

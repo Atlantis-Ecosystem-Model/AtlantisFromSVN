@@ -215,13 +215,14 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp);
 int Read_Biology_Stock_Parameters(MSEBoxModel *bm, char *filename);
 
 /*  For main biology code and daily migration code */
+void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 void Check_Gape(MSEBoxModel *bm, FILE *llogfp);
 
 void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
-
+void Land_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 
 void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double SN, double RN, double NUMS, double propSediment, double propWater);
 void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****currentden, int enviro_depend, int day_part, int cohort, FILE *llogfp);
@@ -277,7 +278,7 @@ void Free_Benthos(MSEBoxModel *bm);
 /* Biophysics */
 double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp);
 double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer,
-		double midpoint, int flagmodel, FILE *llogfp);
+		double midpoint, FILE *llogfp);
 void Apply_Q10_Corrections(MSEBoxModel *bm);
 void Avail(int aerob_case, double sp, double Depth, double *avail_sp);
 void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint,

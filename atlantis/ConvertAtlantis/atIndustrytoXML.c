@@ -26,62 +26,13 @@ void economicFlagParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
     
     /* General economic fleet dynamics flags *
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "MultiPlanEffort", "Whether use base (Fulton) economic model (1) or Dan Holland model (0)", "", XML_TYPE_BOOLEAN,"1");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "econweekly", "Whether use weekly step as finest step in economic model (1) or based on trip length (0)", "", XML_TYPE_BOOLEAN,"1");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "quota_trading", "Whether allow quota trading (1) or not (0)", "", XML_TYPE_BOOLEAN,"1");
-    
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "fish_withoutQ", "Whether fishing allowed without quota in hand (1) or not (0)", "", XML_TYPE_BOOLEAN,"0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "stochastic_effort", "Whether stochastic (1) or deterministic (0) effort allocation routines used with economic drivers", "",
-                               XML_TYPE_BOOLEAN, "0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagallmonths",
-                               "Whether readjust effort for all months (1) or only current month (0) when responding to size of actual catches", "", XML_TYPE_BOOLEAN,"0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagswitch", "Whether allowed to switch fleets at will (1) or not (0)", "", XML_TYPE_BOOLEAN,"0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagslowsell", "Whether a boat must leave everytime decomission trigger tripped (0) or not (1) if a marginal case", "",
-                               XML_TYPE_BOOLEAN, "1");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagsupp_allowed", "Allows flexible gear use (1) or not (0)", "", XML_TYPE_BOOLEAN,"0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagnewboat", "Allows new boats to enter subfleets", "", XML_TYPE_BOOLEAN,"1");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "sp_by_sp", "Which quota trading model is used: 0 = packages, 1=species-by-species", "", XML_TYPE_BOOLEAN,"0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagLease", "Which lease price model to use: 0=Rich Little, 1=Newell", "", XML_TYPE_BOOLEAN,"0");
+
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "yr_horizon", "Time horizon of which long term depreciation etc considered over", "", XML_TYPE_INTEGER, "10");
+
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "interest_rate", "Interest rate", "", XML_TYPE_FLOAT, "5.5");
     
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "hist_only", "Whether use historic effort distribution (1) or dynamic based on economics (0)", "", XML_TYPE_BOOLEAN,"1");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "hist_only_timeout",
-                               "Day of run with hist_only is set back to 0 (so more dynamic effort allocation used) - currently assumed to be around end/start of calendar year",
-                               "", XML_TYPE_FLOAT, "1824");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "rescale_post_burnin", "Whether to rescale effort, catch, quota after the end of the burn-in period (1) or not (0) - so can do rapid depletion experiment", "", XML_TYPE_BOOLEAN,"0");
     Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "rescale_post_burnin", &bm->rescale_post_burnin);
-    
-    Util_XML_Parse_Create_Node(
-                               fp, fileName,
-                               groupingNode,
-                               "immed_cost_only",
-                               "Use only variable (immediate) costs in effort allocation calculations (1) or use all costs (including fixed and capital costs) when determining effort levels (0)",
-                               "", XML_TYPE_BOOLEAN,"0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "EconLimDemand", "Whether to limit trading based on potential effort levels vs days left in month (1) or not (0)", "",
-                               XML_TYPE_BOOLEAN, "0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "month_scalar", "Scalar to indicate number of days per month to apply when calculating max_month_effort", "", XML_TYPE_FLOAT, "40.0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "minValue", "Minimum price per kg of fish", "", XML_TYPE_FLOAT, "0.01");
-    
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "DVstart",
-                               "Day of run when management using deemed values starts, Use a very large value if deemed values shouldn't be used.", "", XML_TYPE_INTEGER, "800000000");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "TaxStart", "Day of run when management using taxes starts", "", XML_TYPE_INTEGER, "366666666660");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseVPUE", "Flag to indicate whether using CPUE (0) or VPUE (1) to dictate effort distributions", "", XML_TYPE_BOOLEAN,"0");
-    
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "prop_leave", "Proportion of the fleet that can leave in any one month", "", XML_TYPE_FLOAT, "0.02");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "prop_switch", "Proportion of the fleet that can switch gears in any one month", "", XML_TYPE_FLOAT, "0.1");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "prop_supp", "Proportion of the fleet that can flexibility supplement gears in any one month", "", XML_TYPE_FLOAT, "0.0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "prop_boatbound", "Lower bound on proportion of large fleets that remain through length of simulated period", "", XML_TYPE_FLOAT, "0.3");
-    
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseConstPrice", "Whether use base (Fulton) economic model (1) or Dan Holland model (0)", "", XML_TYPE_BOOLEAN,"0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseMinValue", "Set price coefficients to zero in Newell model for species that have no landed price", "", XML_TYPE_FLOAT, "0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "OrigEconCalc", "Whether to use the original economic driver calculation (1) or use one that is total price - total cost ",
-                               "", XML_TYPE_BOOLEAN,"0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseEconQuotaDefine", "", "", XML_TYPE_BOOLEAN,"1");
-    
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseEconQuotaDefine", "Use the TAC as sety in harvest.prm (0) as in QuotaAlloc in this file (1)", "", XML_TYPE_BOOLEAN,"0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flaglbs", "catch and cpue is in lbs (1=yes, 0=no)", "", XML_TYPE_BOOLEAN,"0");
-    
-    
+ 
     if(bm->rescale_post_burnin) {
         printf("Attempting to write xml for rescaling\n");
         
@@ -93,23 +44,499 @@ void economicFlagParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
         printf("Done write\n");
     }
     
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, size_coefft_id, "mangrove_size_coefft", "", XML_TYPE_FLOAT, "");
+
+}
+ */
+
+void IndustryFlagParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+    xmlNodePtr groupingNode, subGroupNode;
+    groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Industry_Properties", "", "", "");
+    
+    subGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Selectivity_Curve", "Selectivity curve parameters", "", "");
+
+    Create_Fishery_ParamXML(bm, fp, fileName, industGroupNode, sel_b_id, "Logistic selectivity curve parameters - the b parameter", "", XML_TYPE_FLOAT, "0.0 - 0.2");
+    Create_Fishery_ParamXML(bm, fp, fileName, selGroupNode, sel_lsm_id, "Inflexion point of the logistic selectivity curve", "", XML_TYPE_FLOAT, "0.0 - 40.0");
+    Create_Fishery_ParamXML(bm, fp, fileName, selGroupNode, sel_normsigma_id, "Measure of spread of normal selectivity curve", "", XML_TYPE_FLOAT, "0.0 - 70.0");
+    
+    
+    vesselsize_id,          // These must be first as indices reused in change array for painting scenarios
+    emission_rate_id,       // These must be first as indices reused in change array
+    solidwaste_rate_id,     // These must be first as indices reused in change array
+    liquidwaste_rate_id,    // These must be first as indices reused in change array
+    old_demand_id,
+    demand_id,
+    temp_coefft_id,
+    infrastructure_invest_id,
+    infrastruct_invest_orig_id,
+    op_per_area_id,
+    resource_price_id,
+    infrastruct_cost_id,
+    extraction_rate_id,
+    cost_id,
+    op_per_worker_id,
+    degrade_rate_id,
+    site_area_id,
+    op_capacity_id,
+    constA_id,
+    constB_id,
+    stocking_rate_id,
+    prop_waste_id,
+    max_op_per_box_id,
+    visits_per_op_eco_id,
+    crowding_factor_eco_id,
+    emissions_eco_id,
+    landfill_eco_id,
+    sewage_eco_id,
+    visits_per_op_van_id,
+    crowding_factor_van_id,
+    emissions_van_id,
+    landfill_van_id,
+    sewage_van_id,
+    emissions_mass_id,
+    visits_per_op_mass_id,
+    crowding_factor_mass_id,
+    landfill_mass_id,
+    sewage_mass_id,
+    depreciation_rate_id,
+    env_coefft_id,
+    infrastruct_coefft_id,
+    env_expectation_id,
+    infrastruct_expectation_id,
+    CV_id,
+    competition_coefft_id,
+    state_change_id,
+    reserve_coefft_id,
+    reserve_explore_coefft_id,
+    price_coefft_id,
+    short_run_coefft_id,
+    var_id,
+    operational_coefft_id,
+    adjust_speed_id,
+    base_op_cost_id,
+    prod_coefft_id,
+    explore_cost_id,
+    damage_cost_id,
+    crew_per_prod_id,
+    avg_annual_salary_id,
+    prop_localhousing_id,
+    reserve_prod_coefft_id,
+    export_ts_id,
+    init_demand_id,
+    market_coefft_id,
+    consume_coefft_id,
+    prop_national_demand_id,
+    demand_growth_rate_id,
+    tech_effeciency_rate_id,
+    bias_id,
+    flag_tradeable_id,
+    prop_capacity_util_id,
+    avg_life_capital_id,
+    noise_rate_id,
+    domestic_k_id,
+    wealth_coeffts_id,
+    domestic_coeffts_id,
+    max_econ_growrate_id,
+    import_coefft_id,
+    sector_import_id,
+    tot_imports_id,
+    employ_coefft_id,
+    tot_num_jobs_id,
+    tot_employed_id,
+    tot_jobs_avail_id,
+    landuse_id,
+    max_tot_suit_id,
+    use_density_id,
+    
+    
+    /*
+
+    char useCode[20];
+    char name[200];
+    int index;
+
+    OperatorStruct **operations;
+    
+    int *num_operators;
+    
+    double sector_prod;
+    double sector_profit;
+    double sector_demand;
+    double proved_reserves;
+    double tot_rel_employment_orig;
+    double tot_rel_employment;
+    double tot_employed;
+    double tot_unemployed;
+    double avg_income;
+    double std_crew;
+    double max_op_employees;
+    double effort_per_operator;
+    double infrastruct_damage_rate;
+    double op_damage_rate;
+    double tourism_effort;
+    double activity_damage_rate;
+    double trades_weighting;
+    double prop_indust_2_services;
+    double service_cap_ratio;
+    double indust_grp_weighting;
+    
+    int tot_num_operators;
+    int K_num_hitclass;
+    
+    double *params;
+    double *orig_params;
+    double *prop_bed_per_region;
+    double *reserve_demand_ratio;
+    double *production_ratio;
+    double *transport_emissions;
+    double *hitclass_thresh;
+    double *demand_coeff;
+    double *consump_coefft;
+    double *demand_coefft;
+     
+     Create_Industry_ParamXML
+
+    */
+    
     
 }
- 
- void ByCatch_Incentives_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
- 
-	xmlNodePtr groupingNode;
-	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Bycatch_Incentives", "Bycatch incentives flags", "", "");
- 
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UsingEffortIncentive",
- "Whether using effort-based incentives (0=no, 1=yes) - i.e. using ITE and effort penalties if fish in certain places etc", "", XML_TYPE_BOOLEAN,"0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "BycatchCountDiscards", " Whether bycatch counted in discards (0=no, 1-yes)", "", XML_TYPE_BOOLEAN,"0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "TemporalBycatchAvoid",
- "Whether taking temporal exposure to bycatch species (and discards) into account when scheduling effort (0=no, 1=yes)", "", XML_TYPE_BOOLEAN,"0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SpatialBycatchAvoid",
- "Whether using non-penalty/non-cap incentives to steer fleets away from areas where they discard the most (0=no, 1=yes)", "", XML_TYPE_BOOLEAN,"0");
- }
-*/
+
+void HumanPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+    
+    /*
+     char **group_name;
+     
+     double *gdp_per_cap;
+     double *gdp_per_cap_orig;
+     double *max_death_rate;
+     double *min_death_rate;
+     double *tot_population;
+     double *estab_pop;
+     double *in_migration;
+     double *birthrate;
+     double *max_unemployed_mig_rate;
+     double *C_payout;
+     double *employed;
+     double *unemployed;
+     double *rel_employed;
+     double **PopToMove;
+     
+     double max_pop_density;
+     double min_pop_density;
+     double pop_grad_denom;
+     double influence_dist;
+     double prop_edge;
+     double exp_pop;
+     double min_mig_rate;
+     double max_mig_rate;
+     double starve_scalar;
+     double econ_multiplier;
+     double max_unemployment;
+     double prop_urban;
+     double overall_tot_population;
+     double tot_population_orig;
+     double avg_family_size;
+     double prop_family_travelling;
+     double tot_unemployment;
+     double tot_employment;
+     double local_income;
+     double indust_income;
+     double avg_rel_employed;
+     double tot_prop_urban_inc;
+     double prop_maturing;
+     double urban_thresh;
+     double urban_use_density;
+     
+     int flag_stochastic;
+     int indigenous_id;
+     int rural_ethnic_id;
+     int fisher_ethnic_id;
+     int fishfarm_ethnic_grp;
+     int flag_ethnic_migration;
+     int community_id;
+     int max_iterations;
+     int mig_ethnic_grp;
+     */
+
+    
+}
+
+void TerrestrialPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+    
+    /*
+    
+    int *IndustryIds;
+    int *demand_key;
+    
+    double *external_demand;
+    
+    double base_tourism;
+    double beach_alpha;
+    double beach_beta;
+    double edge_prod;
+    double rel_trunk_density;
+    double prop_selective;
+    double ag_suit_npp;
+    double ag_suit_slope;
+    double ag_suit_flow;
+    double ag_suit_soils;
+    double max_ag_suit;
+    double npp_temp_const;
+    double npp_tempA;
+    double npp_tempB;
+    double npp_thresh;
+    double disturb_rate_pop;
+    double growrate_farmedfish;
+    double forest_growth_rate;
+    double forest_mort_rate;
+    double ecoservice_deg_factor;
+    double water_value_param;
+    double max_ecoservice_value;
+    double min_ecoservice_value;
+    double prop_land_harvested;
+    double processing_loss;
+    double origin_shift;
+    double slope_yield;
+    double C_value;
+    double prop_C;
+    double used_blue_econ_thresh;
+    double used_blue_econ_opt;
+    double max_prod_per_area;
+    double min_prod_per_area;
+    double age_fully_mature;
+    double age_harvest;
+    double shipload_thresh_inc;
+    double tot_mangrove_cover;
+    double avg_mangrove_cover;
+    double avg_coastal_protection;
+    double tot_C_bluebiom;
+    double tot_C_forest;
+    double tot_C_soil;
+    double tot_C;
+    double tot_blueC_value;
+    double tot_forestC_value;
+    double tot_C_value;
+    double foregone_effort;
+    double foregone_logging;
+    double foregone_indust;
+    double urban_cells_required;
+    double mining_truck_radius;
+    double tot_temp_inc;
+    double Rain_coefftA;
+    double Rain_coefftB;
+    double Rain_coefftC;
+    double avg_rain_per_storm;
+    double avg_rainfall;
+    double disturb_rate_climate;
+    double food_cost;
+    double C_price;
+    double interest_rate;
+    double blue_econ_thresh;
+    double blue_econ_opt;
+    double Tour_temp_Const;
+    double Tour_temp_Coefft;
+    double Tour_temp_Exp;
+    double Tour_rain_thresh;
+    double Tour_rain_pow;
+    double Tour_rain_effectA;
+    double Tour_rain_effectB;
+    double Tour_rain_effectC;
+    double npp_rain_const;
+    double npp_rain_coefft;
+    double npp_multiplier;
+    double min_forest_cover;
+    double state3_num_neigh_thresh;
+    double soil_deg_rate;
+    double soil_regen_rate;
+    double min_use_impact;
+    double ecoserv_value;
+    double max_yield;
+    double cruise_distance;
+    double prop_harvest;
+    double processing_efficiency;
+    double harvest_per_area_wood;
+    double farmedfish_mort;
+    double age_harvest_pen;
+    double prop_guts;
+    double harvest_buffer;
+    double fish_growth_rate;
+    double carrying_capacity;
+    double fish_production_mu;
+    double logo_min_cpue;
+    double logo_max_cpue;
+    double prop_effort_shift;
+    double effort_per_fisher;
+    double fuel_effect;
+    double tour_distance;
+    double dwindling_mineral_level;
+    double well_head_price;
+    double thresh_undiscovered;
+    double avg_biodiversity;
+    double max_density_inc_rate;
+    double harvestable;
+    double tot_harvest;
+    
+    int tot_ship_moves;
+    int forest_state_change;
+    int forest_state_change2;
+    int forest_state_change3;
+    int num_marine_spot_orig;
+    int num_water;
+    int perturb_id;
+    int foodcost_id;
+    int Cprice_id;
+    int interest_rate_id;
+    int num_spot_saved;
+    int blue_econ_on;
+    int stochastic_harvest;
+    int selective_logging;
+    int non_lethal_harvest;
+    int logo_aquaculture;
+    int logo_fishery_id;
+    int logo_use_quota;
+    int memory_period;
+    int gdp_demand;
+    
+     */
+    
+}
+
+void SuitabilitiesPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+    
+    /*
+    
+    int num_slopes;
+    int num_rain_class;
+    int num_elev_levels;
+    int elev_bands;
+    int suit_curve_type;
+    
+    // Suitability matrices
+    double **suitability_atlas;
+    double **suitability_actual;
+    double **suitability_tenure;
+    double **suitability_cap;
+    double **suitability_biozone;
+    double **suitability_rainfall;
+    double **suitability_slope;
+    double **suitability_elev;
+    double **suitability_factor;
+    double **tot_suitability;
+    double **suitability_curve;
+    double **suitability;
+    
+    double **suit_factor;
+    double **suit_atlas;
+    double **suit_actual;
+    double **suit_tenure;
+    double **suit_cap;
+    double **suit_biozone;
+    double *suit_slope;
+    double *suit_elev;
+    double *suit_combo;
+    
+    double *slope_thresh;
+    double *slope_index;
+    double *rain_thresh;
+    double *rain_index;
+    double *suit_weights;
+    double *current_use;
+    double *suitability_demand;
+    double *num_suitable_boxes;
+    double *land_density_sensitivity;
+    double *land_qual_sensitivity;
+    double *sector_use_density;
+    double **cells_required;
+    
+    double suit_curve_a;
+    double suit_curve_b;
+    double suit_curve_c;
+    double suit_curve_d;
+    double neighbour_radius;
+    double max_suitability;
+    double prop_comply;
+    double wetland_thresh_depth;
+     */
+    
+}
+
+void ShippingPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+    
+    /*
+     char useCode[20];
+     char name[200];
+     int index;
+     
+     double ***TransitMatrix;
+     double ***DestMatrix;
+     double **changes;
+     double **changeStart;
+     double **changePeriod;
+     double *vessel_size;
+     double *avoid_animal_scalar;
+     double *light_pollute;
+     double *vessel_noise;
+     double **damage_rate;
+     double *mixing_rate;
+     
+     int *changing_prms;
+     int *new_ship_num;
+     int *numchange;
+     int **change_done;
+     
+     int num_vessel_size;
+     
+     double collision_scalar;
+     double avoid_scalar;
+     
+     
+     */
+    
+}
+
+void SettlementPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+    
+    /*
+     char useCode[20];
+     char name[200];
+     int index;
+     int box_id;
+     
+     int mining_town;
+     
+     double **transfer_pop;
+     double *pop_prop;
+     double *pop_segments;
+     double *tot_GDP;
+     double *trade_GDP;
+     double *service_GDP;
+     double *ecoserv_GDP;
+     double *blue_GDP;
+     double *gdp_per_cap;
+     
+     int *job_adds;
+     
+     int fishing_village;
+     
+     double employed;
+     double unemployed;
+     double tot_employed;
+     double tot_unemployment_to_fill;
+     double population;
+     double tot_jobs_avail;
+     double tot_out_migration;
+     double tot_income;
+     double indust_income;
+     double drifters;
+     double tot_gdp_per_cap;
+     
+     jobStruct
+     double employed;
+     double unemployed;
+     double income;
+     */
+    
+}
 
 
 void Convert_Industry_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {

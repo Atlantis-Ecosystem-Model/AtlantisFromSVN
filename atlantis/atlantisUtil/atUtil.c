@@ -181,6 +181,11 @@ char *sexStrings[] =
 void Util_Free(MSEBoxModel *bm){
 	Free_Fishery_Def_Memory(bm);
 	Free_Functional_Group_Memory(bm);
+    
+    if( bm->flagindustry_on ) {
+        //Free_Industry_Def_Memory(bm);
+        //Free_Settlements_Def_Memory(bm);
+    }
 }
 /**
  *	\brief These functions are to get around the issue that the economic input files
@@ -228,6 +233,27 @@ int Util_Get_Fishery_Index(MSEBoxModel *bm, char *strPtr) {
 		quit("Util_Get_Fishery_Name - fishery code '%s' not recognised", strPtr);
 
 	return returnValue;
+}
+
+/**
+ * \brief Return the index of the given industry code.
+ *
+ * This function will quit if the given string is not recognised.
+ *
+ */
+int Util_Get_Industry_Index(MSEBoxModel *bm, char *strPtr) {
+    int returnValue = -1;
+    int njobs;
+
+    for (njobs = 0; njobs < bm->K_max_num_occupations; njobs++) {
+        if (strcmp(strPtr, IndustryArray[njobs].industryCode) == 0)
+            return njobs;
+    }
+    
+    if (returnValue == -1)
+        quit("Util_Get_Industry_Name - fishery code '%s' not recognised", strPtr);
+    
+    return returnValue;
 }
 
 /**

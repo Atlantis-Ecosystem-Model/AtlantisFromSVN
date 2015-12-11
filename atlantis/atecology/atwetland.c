@@ -132,7 +132,7 @@ void Grow_Complex_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE 
     // So to get cumulative leaf area by summing up over trees larger than current size bin
     cum_leaf_area = 0.0;
     for ( ns = cohort; ns < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; ns++ ) {
-        cum_leaf_area += boxLayerInfo->localLANDTracers[FunctGroupArray[guild].totNTracers[ns]];
+        cum_leaf_area += boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[ns]];
     }
     
     // Get light limitation
@@ -159,15 +159,22 @@ void Grow_Complex_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE 
         MangrovePrm[sp_id].Mangrove_Recruitment[bm->current_box] = 0.0; // Reset for next time
     }
     new_sp_biom = rec + sp_biom * (MangrovePrm[sp_id].persist_rate[cohort] + MangrovePrm[sp_id].age_up[cohort] * lim_scalar * light_lim_new);
+    
+    /*
+    if (bm->current_box == 57)
+        fprintf(llogfp, "Time: %e %s-%d in box%d-%d has biomass: %e rec: %e, persist: %e age_up: %e lim_scalar: %e light_lim_new: %e mort_rate: %e harvest: %e\n", bm->dayt, FunctGroupArray[guild].groupCode, cohort, bm->current_box, bm->current_layer, sp_biom, rec, MangrovePrm[sp_id].persist_rate[cohort], MangrovePrm[sp_id].age_up[cohort], lim_scalar, light_lim_new, MangrovePrm[sp_id].mort_rate[cohort], MangrovePrm[sp_id].harvest_rate[cohort]);
+    */
+    
     FunctGroupArray[guild].growth[cohort] = new_sp_biom;
     
     // Mortality
     FunctGroupArray[guild].mortality[cohort] = MangrovePrm[sp_id].mort_rate[cohort] * sp_biom;
     FunctGroupArray[guild].dead[cohort] = MangrovePrm[sp_id].harvest_rate[cohort] * sp_biom;
     
-    if (bm->current_box == 164)
+    /*
+    if ((bm->current_box == 57) && bm->newmonth)
         fprintf(llogfp, "Time: %e %s-%d in box%d-%d has starting biomass: %e and growth: %e, mort: %e dead: %e\n", bm->dayt,  FunctGroupArray[guild].groupCode, cohort, bm->current_box, bm->current_layer, sp_biom, FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort], FunctGroupArray[guild].dead[cohort]);
-
+     */
     
 	return;
 }
@@ -249,7 +256,7 @@ void Soil_Dynamics(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp) 
             sp_id = (int)(FunctGroupArray[guild].speciesParams[mangroveID_id]);
             for ( ns = 0; ns < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; ns++ ) {
                 //pid = FunctGroupArray[guild].totNTracers[ns];
-                this_biom = boxLayerInfo->localLANDTracers[FunctGroupArray[guild].totNTracers[ns]];
+                this_biom = boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[ns]];
                 tot_leaf_mass += this_biom * FunctGroupArray[guild].speciesParams[area_per_mass_id];
                 this_tree_diam = MangrovePrm[sp_id].tree_diameter[ns];
                 this_base_area = ( 3.1415926 * (this_tree_diam * 0.5) * (this_tree_diam * 0.5)) * this_biom;
@@ -469,8 +476,10 @@ void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, i
     // Sediments assumed to happen once per time step
     bm->boxes[bm->current_box].sm.dz[0] += (sed_flux * bm->dt) / bm->boxes[bm->current_box].area;
 
-    if (bm->current_box == 164)
+    /*
+    if ((bm->current_box == 164) && bm->newmonth)
         fprintf(llogfp, "Time: %e %s box%d-%d has starting biomass: %e and growth: %e, mort: %e\n", bm->dayt,  FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, sp_biom, sp_grow, sp_mort);
+     */
     
     return;
 }

@@ -414,7 +414,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 				Ecology_Land_Biology_Process(bm, &bm->boxes[b]);
 
-			}else if (bm->boxes[b].type != BOUNDARY) {
+			} else if (bm->boxes[b].type != BOUNDARY) {
 
 				/* Update overlap between group and fisheries distributions */
 				if (bm->flag_fisheries_on ) {
@@ -1157,6 +1157,11 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 			/* Initialise economics model */
 			Economic_Init(bm, logfp);
 		}
+        
+        if(bm->flagindustry_on){
+            /* Initialise industry model */
+            //Industry_Init(bm, logfp);
+        }
 	}
 
 	/* Open the general tracer output file */
@@ -1878,7 +1883,8 @@ void modelshutdown(MSEBoxModel *bm) {
 #endif
 	Ecology_Free(bm);
 	Manage_Free(bm);
-	Harvest_Free(bm);
+    Harvest_Free(bm);
+    //Industry_Free(bm);
 	freePhysics(bm);
 	Economic_Free(bm);
 	Implementation_Free(bm);

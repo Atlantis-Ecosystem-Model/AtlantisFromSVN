@@ -495,7 +495,7 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
                         boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] -= (bm->outgas_NH / dzz) / numsec;
                         boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] -= (bm->atmospheric_NH / dzz) / numsec;
                         
-                       //if (bm->current_box == 243)
+                       //if ((bm->current_box == 165) && bm->newmonth)
                        //     fprintf(llogfp,"Time: %e box%d-%d outgassed\n", bm->dayt, bm->current_box, bm->current_layer);
                     }
                 }

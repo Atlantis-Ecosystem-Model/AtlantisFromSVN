@@ -350,8 +350,8 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 	double local_temp_thresh = FunctGroupArray[guild].speciesParams[bleach_temp_id] * CORALREEF[sp_id].TempShift[bm->current_box];
 	double zooxanth_biom = sp_biom * (FunctGroupArray[guild].speciesParams[prop_zooxanth_id] * CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box]);
 	double polyp_biom = sp_biom - zooxanth_biom;
-    double min_spawnsalt_sp = FunctGroupArray[sp].speciesParams[min_spawn_salt_id];
-    double max_spawnsalt_sp = FunctGroupArray[sp].speciesParams[max_spawn_salt_id];
+    double min_spawnsalt_sp = FunctGroupArray[guild].speciesParams[min_spawn_salt_id];
+    double max_spawnsalt_sp = FunctGroupArray[guild].speciesParams[max_spawn_salt_id];
     int day_part = bm->flagday; // 1 = day time, 0 = night time
     int do_DHW_now = 1;
     

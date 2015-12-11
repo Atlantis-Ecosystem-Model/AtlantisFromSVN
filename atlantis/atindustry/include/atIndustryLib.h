@@ -11,45 +11,46 @@
 #define ATINDUSTRYLIB_H_
 
 /* Land use type indices */
-
-#define land_water_id 0     // not possible on land patches
-#define land_beach_id 1         // only coastal
-#define land_wetland_id 2       // only coastal
-#define land_forest_id 3        // natural forests, state 1 = grassland
-#define land_plantation_id 4    // forest (state 4)
-#define land_crop_id 5          // forest state 1
-#define land_aquaculture_id 6   // assumed to only occur in marine or coastal locations
-#define land_urban_id 7
-#define land_tourism_id 8
-#define land_mining_id 9
-#define land_oil_id 10
-#define land_energy_id 11
-#define land_port_id 12
-#define land_heavyindustry_id 13
-#define land_services_id 14
-#define land_other_id 15
-#define land_fish_id 16
-
-#define tot_num_land_uses 17
+typedef enum {
+    land_water_id = 0,
+    land_beach_id,
+    land_wetland_id,
+    land_forest_id,
+    land_plantation_id,
+    land_crop_id,
+    land_aquaculture_id,
+    land_urban_id,
+    land_tourism_id,
+    land_mining_id,
+    land_oil_id,
+    land_energy_id,
+    land_port_id,
+    land_heavyindustry_id,
+    land_services_id,
+    land_other_id,
+    land_fish_id,
+    tot_num_land_uses
+} LANDUSE_TYPES;
 
 /* Industry types */
-
-#define job_tourism_id 0
-#define job_fisheries_id 1
-#define job_agricult_id 2
-#define job_aquacult_id 3
-#define job_forestry_id 4
-#define job_plantation_id 5
-#define job_mining_id 6
-#define job_oil_id 7
-#define job_energy_id 8
-#define job_heavyindustry_id 9
-#define job_shipping_id 10
-#define job_services_id 11
-#define job_govt_id 12
-
-#define job_gen_commmunity 13   // extra slot on top of actual occupations so = K_max_num_occupations if all occupations on
-
+typedef enum {
+    job_tourism_id = 0,
+    job_fisheries_id,
+    job_agricult_id,
+    job_aquacult_id,
+    job_forestry_id,
+    job_plantation_id,
+    job_mining_id,
+    job_oil_id,
+    job_energy_id,
+    job_heavyindustry_id,
+    job_shipping_id,
+    job_services_id,
+    job_govt_id,
+    job_gen_commmunity_id,   // extra slot on top of actual occupations so = K_max_num_occupations if all occupations on
+    tot_num_job_types
+} JOB_TYPES;
+    
 /* Tourism types */
 #define no_tourist_id 0
 #define eco_tourist_id 1

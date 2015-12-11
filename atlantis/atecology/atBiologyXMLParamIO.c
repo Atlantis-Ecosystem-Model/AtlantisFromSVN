@@ -3835,7 +3835,7 @@ static void Read_Mangrove_Arrays_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
             
 			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
 				b = floor(cohort / FunctGroupArray[guild].numGeneTypes);
-				MangrovePrm[sp_id].persist_rate[cohort] = values[b];
+				MangrovePrm[sp_id].persist_rate[cohort] = values[b] / 86400.0;  // Get to per second rate
 			}
             
 			free(values);
@@ -3854,7 +3854,7 @@ static void Read_Mangrove_Arrays_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
             
 			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
 				b = floor(cohort / FunctGroupArray[guild].numGeneTypes);
-				MangrovePrm[sp_id].age_up[cohort] = values[b];
+				MangrovePrm[sp_id].age_up[cohort] = values[b] / 86400.0;  // Get to per second rate
 			}
             
 			free(values);

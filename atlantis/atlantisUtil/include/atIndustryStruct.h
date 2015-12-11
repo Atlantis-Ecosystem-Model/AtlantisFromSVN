@@ -35,7 +35,9 @@ typedef struct {
  *	The structure that is used to store city information in the model.
  */
 typedef struct {
-	char name[200];						/**< The verbose name */
+    char cityCode[20];					/**< The code used to identify this settlement in the input files */
+    char name[200];						/**< The verbose name */
+    int index;
 	int box_id;
     
     int mining_town;
@@ -77,10 +79,6 @@ SettlementStruct *Settlements;
  *	in the model.
  */
 typedef struct {
-    char useCode[20];					/**< The code used to identify this fishery in the input files */
-	char name[200];						/**< The verbose name */
-	int index;
-    
     int num_slopes;
     int num_rain_class;
     int num_elev_levels;
@@ -140,7 +138,6 @@ SuitabilityStruct *SuitabilityArray;
  *	The structure that is used to store shipping data
  */
 typedef struct {
-    
     double ***TransitMatrix;
     double ***DestMatrix;
     double **changes;
@@ -164,7 +161,7 @@ typedef struct {
     double avoid_scalar;
     
 } ShippingStruct;
-ShippingStruct *ShippingArray;
+ShippingStruct ShippingArray;
 
 
 /**
@@ -172,10 +169,6 @@ ShippingStruct *ShippingArray;
  *	in the model.
  */
 typedef struct {
-    char useCode[20];					/**< The code used to identify this fishery in the input files */
-    char name[200];						/**< The verbose name */
-    int index;
-
     int *IndustryIds;
     int *demand_key;
     
@@ -387,11 +380,14 @@ typedef struct {
  * The structure that is used to store the industry related information in the model
  */
 typedef struct {
+    char industryCode[20];					/**< The code used to identify this industry in the input files */
     char name[200];						/**< The verbose name */
+    int index;
 
     OperatorStruct **operations;
 
     int *num_operators;
+    int *indust_type;
 
     double sector_prod;
     double sector_profit;
@@ -424,7 +420,6 @@ typedef struct {
     double *production_ratio;
     double *transport_emissions;
     double *hitclass_thresh;
-    double *demand_coeff;
     double *consump_coefft;
     double *demand_coefft;
 

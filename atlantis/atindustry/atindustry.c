@@ -25,7 +25,7 @@
 
 void Industry_Processes(MSEBoxModel *bm, FILE *llogfp) {
 
-    Land_Boxes(bm, llogfp);
+    LandUse_Boxes(bm, llogfp);
     
     return;
 }

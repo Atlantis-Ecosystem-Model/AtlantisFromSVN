@@ -180,7 +180,12 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				do_debug = 0;
             //do_debug = 1;
 
-			/** Initialisation **/
+            /** Check that should even be here **/
+            if (((bm->current_box != bm->first_box) && (bm->current_box != bm->last_box)) && ((FunctGroupArray[species].habitatCoeffs[LAND_BASED] < 1) && (bm->boxes[bm->current_box].type == LAND))) {
+                continue;  // Nothing to do as not the first/last box, where updtaing done, nor a terrestrial species
+            }
+
+            /** Initialisation **/
 			/* Define num_cohorts = FunctGroupArray[species].numCohorts so that when use it as index to call
 			 value from vector have already corrected for the fact index starts at 0 not 1.
 			 */
@@ -661,8 +666,7 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 
 			if (overall_checkday == (EMBRYO[species].EndDay[chrt][expect_id] + 1)) {
 				for (nq = 1; nq < EMBRYO[species].num_in_larval_queue; nq++) {
-					//if (do_debug && (species == bm->which_check)) {
-					if (species == bm->which_check) {
+					if (do_debug && (species == bm->which_check)) {
 						fprintf(llogfp,"Time: %e, %s-%d, nq: %d, overall_checkday: %d, EndDay: %d, StartDay[nq-1]: %d, StartDay[nq]: %d, EndDay[nq-1]: %d, EndDay[nq]: %d, RecruitPeriod[nq-1]: %e, RecruitPeriod[nq]: %e\n",
 						bm->dayt, FunctGroupArray[species].groupCode, chrt, nq, overall_checkday, EMBRYO[species].EndDay[chrt][expect_id],
 						EMBRYO[species].StartDay[chrt][nq - 1], EMBRYO[species].StartDay[chrt][nq],
@@ -675,7 +679,7 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 					EMBRYO[species].StartDay[chrt][nq - 1] = EMBRYO[species].StartDay[chrt][nq];
 					EMBRYO[species].EndDay[chrt][nq - 1] = EMBRYO[species].EndDay[chrt][nq];
                     
-                    if (species == bm->which_check) {
+                    if (do_debug && (species == bm->which_check)) {
                         fprintf(llogfp,"Time: %e, %s-%d, nq: %d, now EndDay: %d, StartDay[nq-1]: %d, StartDay[nq]: %d, EndDay[nq-1]: %d, EndDay[nq]: %d, RecruitPeriod[nq-1]: %e, RecruitPeriod[nq]: %e\n",
                                 bm->dayt, FunctGroupArray[species].groupCode, chrt, nq, EMBRYO[species].EndDay[chrt][expect_id],
                                 EMBRYO[species].StartDay[chrt][nq - 1], EMBRYO[species].StartDay[chrt][nq],
@@ -684,7 +688,7 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
                     }
 				}
                 
-                if (species == bm->which_check) {
+                if (do_debug && (species == bm->which_check)) {
                     fprintf(llogfp,"Time: %e, %s-%d, expected StartDay: %d, EndDay: %d\n",
                         bm->dayt, FunctGroupArray[species].groupCode, chrt, EMBRYO[species].StartDay[chrt][expect_id], EMBRYO[species].EndDay[chrt][expect_id]);
                 }
@@ -714,7 +718,7 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 				EMBRYO[species].RecruitPeriod[nq] = 1.0;
 				
 				/*
-				if (bm->which_check == species) {
+				if (do_debug && (species == bm->which_check)) {
 					fprintf(llogfp,"Time: %e, %s-%d thinks the end day (%d is next entry) has come so shuffling the recruits forward in the queue (num in spawn queue now: %d)\n",
 						bm->dayt, FunctGroupArray[species].groupCode, chrt, EMBRYO[species].EndDay[chrt][expect_id], nq);
 				}
@@ -3717,6 +3721,11 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
                 }
                 shiftVERTON[species] = 0;
 			}
+
+            /** Check that should even be here **/
+            if (((bm->current_box != bm->first_box) && (bm->current_box != bm->last_box)) && ((FunctGroupArray[species].habitatCoeffs[LAND_BASED] < 1) && (bm->boxes[bm->current_box].type == LAND))) {
+                continue;  // Nothing to do as not the first/last box, where updtaing done, nor a terrestrial species
+            }
 
 			/* Get parameters */
 			flagSP = (int) (FunctGroupArray[species].speciesParams[flag_id]);

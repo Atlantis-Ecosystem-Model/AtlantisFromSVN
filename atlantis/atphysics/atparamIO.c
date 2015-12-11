@@ -133,6 +133,8 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	bm->flag_skip_biol = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_skip_biol");
 	bm->flag_skip_phys = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_skip_phys");
 
+    bm->flagindustry_on = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagindustry_on");
+
 	if (!bm->flagecon_on)
 		warn("flagecon_on in %s set to zero - assume economics model disabled\n", fileName);
 
@@ -163,7 +165,6 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	printf("tstop: %f\n", bm->tstop/86400.0);
 
 	bm->flagIsEstuary = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagIsEstuary");
-
 	bm->terrestrial_on = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagAllowLand");
 
 	bm->fishmove = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "fishmove");

@@ -31,7 +31,7 @@ static void Write_LandUse_Indices(FILE *fid, MSEBoxModel *bm);
  * \brief Main land use routine
  *
  */
-void Land_Boxes(MSEBoxModel *bm, FILE *llogfp) {
+void LandUse_Boxes(MSEBoxModel *bm, FILE *llogfp) {
     int b;
     
     // Suitabilities
@@ -297,8 +297,8 @@ void do_development(MSEBoxModel *bm, int b, FILE *llogfp) {
         }
         
         // If settlements shrink allow for forest regeneration - unlikely to occur
-        // TODO: need to allow for intentional release too
-        if ((bm->boxes[b].land.is_crop == TRUE) && (!bm->boxes[b].land.num_city_influence)){
+        // Allow for intentional regenerational/replanting too
+        if (((bm->boxes[b].land.is_crop == TRUE) && (!bm->boxes[b].land.num_city_influence)) || (bm->boxes[b].land.reforest)) {
             bm->boxes[b].land.is_crop = FALSE;
         }
         if(bm->boxes[b].land.city_edgepatch == TRUE) {
@@ -1685,8 +1685,8 @@ void do_employment(MSEBoxModel *bm, FILE *llogfp) {
         
         // Deal with new jobs
         max_active_occupations = bm->K_max_num_occupations;
-        if ( max_active_occupations > job_gen_commmunity )
-            max_active_occupations = job_gen_commmunity;
+        if ( max_active_occupations > job_gen_commmunity_id )
+            max_active_occupations = job_gen_commmunity_id;
         
         Settlements[this_city].tot_jobs_avail = 0.0;
         for (njobs = 0; njobs < bm->K_max_num_occupations; njobs++) {
@@ -1867,6 +1867,7 @@ void do_use_transition(MSEBoxModel *bm, FILE *llogfp) {
     // Retransition check
     for ( b = 0; b < bm->nbox; b++ ) {
         bm->boxes[b].land.transition_done = 0;
+        bm->boxes[b].land.reforest = 0;
    
     // Check how many cells of each type needed and if enough of that already exist
         num_aquacult += bm->boxes[b].land.num_pens;
@@ -2008,6 +2009,7 @@ void do_use_transition(MSEBoxModel *bm, FILE *llogfp) {
                                     step2 = 0;
                                 SuitabilityArray->current_use[nu] += step2;
                             }
+                            // TODO: Allow for reforest to happen here too
                             break;
                     }
                 }
@@ -3290,7 +3292,7 @@ void do_shipping(MSEBoxModel *bm, FILE *llogfp) {
     
     // Initialise transits
     for ( b = 0; b < bm->nbox; b++ ) {
-        for ( sz = 0; sz < ShippingArray->num_vessel_size; sz++ ) {
+        for ( sz = 0; sz < ShippingArray.num_vessel_size; sz++ ) {
             bm->boxes[b].land.ship_transits[sz] = 0.0;
             bm->boxes[b].land.new_ship_num[sz] = 0.0;
         }
@@ -3299,11 +3301,11 @@ void do_shipping(MSEBoxModel *bm, FILE *llogfp) {
     // Find transits
     // TODO: Set volume of shipping dependent on production levels other industries
     for ( b = 0; b < bm->nbox; b++ ) {
-        for ( sz = 0; sz < ShippingArray->num_vessel_size; sz++ ) {
+        for ( sz = 0; sz < ShippingArray.num_vessel_size; sz++ ) {
             num_ships = bm->boxes[b].land.ship_num[sz];
             for ( otherb = 0; otherb < bm->nbox; otherb++ ) {
-                bm->boxes[b].land.ship_transits[sz] += ShippingArray->TransitMatrix[sz][b][otherb] * num_ships;
-                bm->boxes[b].land.new_ship_num[sz] += ShippingArray->DestMatrix[sz][b][otherb] * num_ships;
+                bm->boxes[b].land.ship_transits[sz] += ShippingArray.TransitMatrix[sz][b][otherb] * num_ships;
+                bm->boxes[b].land.new_ship_num[sz] += ShippingArray.DestMatrix[sz][b][otherb] * num_ships;
             }
         }
     }
@@ -3312,8 +3314,8 @@ void do_shipping(MSEBoxModel *bm, FILE *llogfp) {
     for ( b = 0; b < bm->nbox; b++ ) {
         // Get vessel transits
         shipping_area = 0.0;
-        for ( sz = 0; sz < ShippingArray->num_vessel_size; sz++ ) {
-            shipping_area += bm->boxes[b].land.ship_transits[sz] * ShippingArray->vessel_size[sz];
+        for ( sz = 0; sz < ShippingArray.num_vessel_size; sz++ ) {
+            shipping_area += bm->boxes[b].land.ship_transits[sz] * ShippingArray.vessel_size[sz];
         }
 
         // Impacts - physical benthic damage from propellers (scouring and the resuspension of sediment) and anchors
@@ -3356,7 +3358,7 @@ void do_shipping(MSEBoxModel *bm, FILE *llogfp) {
         tot_litter = 0.0;
         tot_leakage = 0.0;
         tot_noise = 0.0;
-        for ( sz = 0; sz < ShippingArray->num_vessel_size; sz++ ) {
+        for ( sz = 0; sz < ShippingArray.num_vessel_size; sz++ ) {
             tot_emmissions += bm->boxes[b].land.ship_transits[sz] * IndustryArray[shipping_id].transport_emissions[sz];
             tot_litter += bm->boxes[b].land.ship_transits[sz] * IndustryArray[shipping_id].params[solidwaste_rate_id];
             tot_leakage += bm->boxes[b].land.ship_transits[sz] * IndustryArray[shipping_id].params[liquidwaste_rate_id];
@@ -3375,27 +3377,27 @@ void do_shipping(MSEBoxModel *bm, FILE *llogfp) {
     */
     
     // Change vessel types so less bottom impact
-    for ( sz = 0; sz < ShippingArray->num_vessel_size; sz++ ) {
-        ShippingArray->vessel_size[sz] = Shipping_Scalar(bm, vesselsize_id, 1, sz, llogfp);
+    for ( sz = 0; sz < ShippingArray.num_vessel_size; sz++ ) {
+        ShippingArray.vessel_size[sz] = Shipping_Scalar(bm, vesselsize_id, 1, sz, llogfp);
     }
     
     // Change vessel characteritstics so less emissions
     IndustryArray[shipping_id].params[solidwaste_rate_id] = Shipping_Scalar(bm, solidwaste_rate_id, 0, 0, llogfp);  // litter
     IndustryArray[shipping_id].params[liquidwaste_rate_id] = Shipping_Scalar(bm, liquidwaste_rate_id, 0, 0, llogfp);  // low level leakage
     IndustryArray[shipping_id].params[noise_rate_id] = Shipping_Scalar(bm, noise_rate_id, 0, 0, llogfp);
-    for ( sz = 0; sz < ShippingArray->num_vessel_size; sz++ ) {
+    for ( sz = 0; sz < ShippingArray.num_vessel_size; sz++ ) {
         IndustryArray[shipping_id].transport_emissions[sz] = Shipping_Scalar(bm, transport_id, 1, sz, llogfp);
     }
     // TODO: Add in change parameters for loading spills and anti-fouling leak etc
     
     // Additional shipping channels and port infrastructure to reduce collision risks
-    for ( nt = 0; nt < ShippingArray->numchange[channel_id]; nt++) {
-        if (ShippingArray->change_done[channel_id][nt] == FALSE) {
-            if (( bm->dayt + bm->humandt) > ShippingArray->changeStart[channel_id][nt]) {  // Not gradual as just have an opening day
-                for ( sz = 0; sz < ShippingArray->num_vessel_size; sz++ ) {
-                    ShippingArray->vessel_size[sz] /= ShippingArray->changes[nt][channel_id];  // Assumes denominator = number new channels
+    for ( nt = 0; nt < ShippingArray.numchange[channel_id]; nt++) {
+        if (ShippingArray.change_done[channel_id][nt] == FALSE) {
+            if (( bm->dayt + bm->humandt) > ShippingArray.changeStart[channel_id][nt]) {  // Not gradual as just have an opening day
+                for ( sz = 0; sz < ShippingArray.num_vessel_size; sz++ ) {
+                    ShippingArray.vessel_size[sz] /= ShippingArray.changes[nt][channel_id];  // Assumes denominator = number new channels
                 }
-                ShippingArray->change_done[channel_id][nt] = TRUE;
+                ShippingArray.change_done[channel_id][nt] = TRUE;
             }
         }
     }
@@ -3413,8 +3415,8 @@ void Find_Shipping_Resuspension(MSEBoxModel *bm, int b, double shipping_area, FI
     int sz;
     
     if (bm->resuspension) {
-        for ( sz = 0; sz < ShippingArray->num_vessel_size; sz++ ) {
-            stress_inc += ShippingArray->mixing_rate[sz] * bm->boxes[b].land.ship_transits[sz];
+        for ( sz = 0; sz < ShippingArray.num_vessel_size; sz++ ) {
+            stress_inc += ShippingArray.mixing_rate[sz] * bm->boxes[b].land.ship_transits[sz];
         }
         bm->boxes[b].init_stress = bm->boxes[b].stress * stress_inc;
     }
@@ -3438,8 +3440,8 @@ void Find_Shipping_Damage(MSEBoxModel *bm, int sp, int cohort, int b, double shi
         abundance = bm->boxes[b].epi[den];
     }
     
-    for ( sz = 0; sz < ShippingArray->num_vessel_size; sz++ ) {
-        damage_done += ShippingArray->damage_rate[sz][sp] * bm->boxes[b].land.ship_transits[sz] * abundance;
+    for ( sz = 0; sz < ShippingArray.num_vessel_size; sz++ ) {
+        damage_done += ShippingArray.damage_rate[sz][sp] * bm->boxes[b].land.ship_transits[sz] * abundance;
     }
     FunctGroupArray[sp].indust_dead[cohort][b] += damage_done / num_steps;   // Smoothly over the humandt not all in one hit in first dt of each humandt
     
@@ -3450,7 +3452,7 @@ void Find_Shipping_Damage(MSEBoxModel *bm, int sp, int cohort, int b, double shi
  *
  */
 void Vessel_Strikes(MSEBoxModel *bm, int sp, int cohort, int b, double shipping_area, FILE *llogfp) {
-    double crash_chance = shipping_area * ShippingArray->collision_scalar / bm->boxes[b].area;
+    double crash_chance = shipping_area * ShippingArray.collision_scalar / bm->boxes[b].area;
     double crash_test = drandom(0.0,1.0);
     int num_steps = ceil(bm->humandt / bm->dt);
     double strike_mort, animal_area, avoid_chance, avoid_test;
@@ -3463,7 +3465,7 @@ void Vessel_Strikes(MSEBoxModel *bm, int sp, int cohort, int b, double shipping_
                 // Use sn to get size to see if bother dodging
                 animal_area = FunctGroupArray[sp].speciesParams[influence_area_id];  // effective swept area by the animal exposing it to the collision
                 anim_sz = Get_animal_collision_size(bm, sp, cohort, b, llogfp);
-                avoid_chance = bm->boxes[b].area / (animal_area * ShippingArray->avoid_animal_scalar[anim_sz] + small_num);
+                avoid_chance = bm->boxes[b].area / (animal_area * ShippingArray.avoid_animal_scalar[anim_sz] + small_num);
                 avoid_test = drandom(0.0,1.0);
                 if ( avoid_test > avoid_chance ) { // Vessel strike hits
                     strike_mort += min(1.0, (avoid_test - 1.0));
@@ -3520,12 +3522,12 @@ void Vessel_Disturbance(MSEBoxModel *bm, int sp, int cohort, int b, double shipp
     double noise_footprint = 0.0;
     int sz;
     
-    for ( sz = 0; sz < ShippingArray->num_vessel_size; sz++ ) {
+    for ( sz = 0; sz < ShippingArray.num_vessel_size; sz++ ) {
     // Noise induced effects
-        noise_footprint += bm->boxes[b].land.ship_transits[sz] * ShippingArray->vessel_noise[sz];
+        noise_footprint += bm->boxes[b].land.ship_transits[sz] * ShippingArray.vessel_noise[sz];
     
     // Light effects
-        noise_footprint += bm->boxes[b].land.ship_transits[sz] * ShippingArray->light_pollute[sz];
+        noise_footprint += bm->boxes[b].land.ship_transits[sz] * ShippingArray.light_pollute[sz];
     }
     
     // Apply effect
@@ -3538,7 +3540,7 @@ void Vessel_Disturbance(MSEBoxModel *bm, int sp, int cohort, int b, double shipp
  */
 int Collision_Risk(MSEBoxModel *bm, int b, double shipping_area, FILE *llogfp) {
     int sz_hit = -1;
-    double crash_chance = shipping_area * ShippingArray->collision_scalar / bm->boxes[b].area;
+    double crash_chance = shipping_area * ShippingArray.collision_scalar / bm->boxes[b].area;
     double crash_test = drandom(0.0,1.0);
     double avoid_chance, avoid_test, cum_sz_prop, this_sz_prop;
     int collision_done = 0;
@@ -3546,26 +3548,26 @@ int Collision_Risk(MSEBoxModel *bm, int b, double shipping_area, FILE *llogfp) {
     
     if ( crash_test < crash_chance ) {  // Potential collision
         bm->boxes[b].land.near_miss++;
-        avoid_chance = bm->boxes[b].area / (shipping_area * ShippingArray->avoid_scalar + small_num);
+        avoid_chance = bm->boxes[b].area / (shipping_area * ShippingArray.avoid_scalar + small_num);
         avoid_test = drandom(0.0,1.0);
         if ( avoid_test > avoid_chance ) { // Collision occurs as avoidance fails
             bm->boxes[b].land.num_collision++;
             // Find size of ships colliding - starting with largest vessel sizes, as they are most likely to be involved
             // Assumes triangular array of probabilities (so don't repeat match-ups that have already failed in reverse order (i.e. don't do medium-large as means large-medium already failed)
             collision_done = 0;
-            sz = (ShippingArray->num_vessel_size - 1);
+            sz = (ShippingArray.num_vessel_size - 1);
             cum_sz_prop = 0.0;
             while (collision_done < 1) {
                 // Look at chance vessel of size sz hits a ship of the other sizes - do probabilisitc draw to see what happen
-                this_sz_prop = bm->boxes[b].land.ship_transits[sz] * ShippingArray->vessel_size[sz] / shipping_area;
+                this_sz_prop = bm->boxes[b].land.ship_transits[sz] * ShippingArray.vessel_size[sz] / shipping_area;
                 cum_sz_prop += this_sz_prop;
                 crash_test = drandom(0.0,1.0);
                 if (crash_test < cum_sz_prop) {
                     sz_hit = sz; // Size of the largest ship, now find the size of the other ship
-                    sz = (ShippingArray->num_vessel_size - 1);
+                    sz = (ShippingArray.num_vessel_size - 1);
                     cum_sz_prop = 0.0;
                     while (collision_done < 1) {
-                        this_sz_prop = bm->boxes[b].land.ship_transits[sz] * ShippingArray->vessel_size[sz] / shipping_area;
+                        this_sz_prop = bm->boxes[b].land.ship_transits[sz] * ShippingArray.vessel_size[sz] / shipping_area;
                         cum_sz_prop += this_sz_prop;
                         crash_test = drandom(0.0,1.0);
                         if (crash_test < cum_sz_prop) {
@@ -3599,7 +3601,7 @@ double Shipping_Scalar(MSEBoxModel *bm, int change_id, int size_based_case, int 
 	int nt;
 	int now_change = 0;
 	double end_date, XmultA, XmultB, Xstart, Xperiod;
-    int X_may_change = ShippingArray->changing_prms[change_id];
+    int X_may_change = ShippingArray.changing_prms[change_id];
     double ans = 0.0;
     int shipping_id = TerrestrialPrms.IndustryIds[job_shipping_id];
     double Vmult = 1.0;  // TODO: Make this depth specific
@@ -3607,7 +3609,7 @@ double Shipping_Scalar(MSEBoxModel *bm, int change_id, int size_based_case, int 
     if ( size_based_case ) {
         switch (change_id) {
             case vesselsize_id:
-                ans = ShippingArray->vessel_size[sz];
+                ans = ShippingArray.vessel_size[sz];
                 break;
             case transport_id:
                 ans = IndustryArray[shipping_id].transport_emissions[sz];
@@ -3622,14 +3624,14 @@ double Shipping_Scalar(MSEBoxModel *bm, int change_id, int size_based_case, int 
     }
     
 	if ( X_may_change ) {
-        for ( nt = 0; nt < ShippingArray->numchange[change_id]; nt++) {
-            if ((ShippingArray->change_done[change_id][nt] == FALSE) && (( bm->dayt + bm->humandt) > ShippingArray->changeStart[change_id][nt])) {
-                end_date = (ShippingArray->changeStart[change_id][nt] + ShippingArray->changePeriod[change_id][nt]);
-                XmultA = ShippingArray->changes[change_id][nt];
-                Xstart = ShippingArray->changeStart[change_id][nt];
-                Xperiod = ShippingArray->changePeriod[change_id][nt] + small_num;
+        for ( nt = 0; nt < ShippingArray.numchange[change_id]; nt++) {
+            if ((ShippingArray.change_done[change_id][nt] == FALSE) && (( bm->dayt + bm->humandt) > ShippingArray.changeStart[change_id][nt])) {
+                end_date = (ShippingArray.changeStart[change_id][nt] + ShippingArray.changePeriod[change_id][nt]);
+                XmultA = ShippingArray.changes[change_id][nt];
+                Xstart = ShippingArray.changeStart[change_id][nt];
+                Xperiod = ShippingArray.changePeriod[change_id][nt] + small_num;
                 if (now_change > 0)
-                    XmultB = ShippingArray->changes[change_id][nt-1];
+                    XmultB = ShippingArray.changes[change_id][nt-1];
                 else
                     XmultB = 1.0;
 

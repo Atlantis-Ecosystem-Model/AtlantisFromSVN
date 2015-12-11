@@ -1125,8 +1125,9 @@ void Open_Ecology_Output_Files(MSEBoxModel *bm) {
 	if (bm->flag_macro_model)
 		vbiomSfp = Init_MacrophyteBiom_File(bm);
 
-	if (bm->flag_age_output)
+    if (bm->flag_age_output) {
 		vbiomAgefp = Init_AgeBiom_File(bm);
+    }
 
 	/* If the sun light hours flag is set to true then print out sun hours info to help people */
 	if(bm->lim_sun_hours){
@@ -1158,8 +1159,9 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm) {
 
 	if (bm->flag_macro_model)
 		Util_Close_Output_File(vbiomSfp);
-	if (bm->flag_age_output)
+    if (bm->flag_age_output){
 		Util_Close_Output_File(vbiomAgefp);
+    }
 	if(bm->lim_sun_hours){
 		Util_Close_Output_File(boxLightFP);
 	}
@@ -2531,6 +2533,7 @@ static void Write_AgeBiomass(FILE *fid, MSEBoxModel *bm) {
 
 	return;
 }
+
 
 /****************************************************************************************************************
  *	\brief Routines to initialise the sun light information file.

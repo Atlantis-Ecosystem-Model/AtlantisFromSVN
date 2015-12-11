@@ -2430,3 +2430,188 @@ void xmlSaveFormatFileDestFolder(char *destFolder, char *fileName, xmlDocPtr doc
 	xmlSaveFormatFile(finalFile, doc, number);
 }
 
+/**
+ *
+xmlNodePtr Create_Industry_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr parent, int paramID, char *comment, char *units, int type,
+                                   char *recommendedValue) {
+    
+    char *industryStr = NULL;
+    int buflen = STRLEN;
+    char ch, buf[STRLEN], seps[] = " ,\t\n";
+    char *varStr, *valuestr;
+    char strPtr[50];
+    char tempBuf[STRLEN];
+    xmlNodePtr newNode;
+    regex_t regBuffer;
+    int index;
+    int paramIndex;
+    int *industryCheck = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, FALSE);
+    
+    paramIndex = Util_XML_Get_Param_Index(IndustryParamsArray, tot_industry_prms, paramID);
+    
+    at_compileRegExpression(&regBuffer, IndustryParamsArray[paramIndex].regEx);
+    
+    if (verbose > 0)
+        printf("Reading in %s values\n", IndustryParamsArray[paramIndex].tag);
+    
+    fseek(inputFP, 0L, 0);
+    
+    * Check to see if the parent node already exists
+     * If not create the new node.
+     * This allows for cases when we want to pre fill have values in the tree.
+     * *
+    
+    newNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, IndustryParamsArray[paramIndex].tag);
+    if (newNode == NULL)
+        newNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, IndustryParamsArray[paramIndex].tag, comment, units, "");
+    
+    while (fgets(buf, buflen, inputFP) != NULL) {
+        
+        strcpy(tempBuf, buf);
+        ch = tempBuf[0];
+        
+        if (ch == '#') {
+            continue;
+        }
+        
+        if (!isalpha(ch)) {
+            continue;
+        }
+        
+        if ((ch != '#') && (ch != ' ') && (ch != '\n') && (ch != '\t')) {
+            // it's a parameter line
+            
+            // Get the first token in the line.
+            varStr = strtok(tempBuf, seps);
+            
+            if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
+                switch (paramID) {
+                    case vesselsize_id:
+                    case emission_rate_id:
+                    case solidwaste_rate_id:
+                    case liquidwaste_rate_id:
+                    case old_demand_id:
+                    case demand_id:
+                    case temp_coefft_id:
+                    case infrastructure_invest_id:
+                    case infrastruct_invest_orig_id:
+                    case op_per_area_id:
+                    case resource_price_id:
+                    case infrastruct_cost_id:
+                    case extraction_rate_id:
+                    case cost_id:
+                    case op_per_worker_id:
+                    case degrade_rate_id:
+                    case site_area_id:
+                    case op_capacity_id:
+                    case constA_id:
+                    case constB_id:
+                    case stocking_rate_id:
+                    case prop_waste_id:
+                    case max_op_per_box_id:
+                    case visits_per_op_eco_id:
+                    case crowding_factor_eco_id:
+                    case emissions_eco_id:
+                    case landfill_eco_id:
+                    case sewage_eco_id:
+                    case visits_per_op_van_id:
+                    case crowding_factor_van_id:
+                    case emissions_van_id:
+                    case landfill_van_id:
+                    case sewage_van_id:
+                    case emissions_mass_id:
+                    case visits_per_op_mass_id:
+                    case crowding_factor_mass_id:
+                    case landfill_mass_id:
+                    case sewage_mass_id:
+                    case depreciation_rate_id:
+                    case env_coefft_id:
+                    case infrastruct_coefft_id:
+                    case env_expectation_id:
+                    case infrastruct_expectation_id:
+                    case CV_id:
+                    case competition_coefft_id:
+                    case state_change_id:
+                    case reserve_coefft_id:
+                    case reserve_explore_coefft_id:
+                    case price_coefft_id:
+                    case short_run_coefft_id:
+                    case var_id:
+                    case operational_coefft_id:
+                    case adjust_speed_id:
+                    case base_op_cost_id:
+                    case prod_coefft_id:
+                    case explore_cost_id:
+                    case damage_cost_id:
+                    case crew_per_prod_id:
+                    case avg_annual_salary_id:
+                    case prop_localhousing_id:
+                    case reserve_prod_coefft_id:
+                    case export_ts_id:
+                    case init_demand_id:
+                    case market_coefft_id:
+                    case consume_coefft_id:
+                    case prop_national_demand_id:
+                    case demand_growth_rate_id:
+                    case tech_effeciency_rate_id:
+                    case bias_id:
+                    case flag_tradeable_id:
+                    case prop_capacity_util_id:
+                    case avg_life_capital_id:
+                    case noise_rate_id:
+                    case domestic_k_id:
+                    case wealth_coeffts_id:
+                    case domestic_coeffts_id:
+                    case max_econ_growrate_id:
+                    case import_coefft_id:
+                    case sector_import_id:
+                    case tot_imports_id:
+                    case employ_coefft_id:
+                    case tot_num_jobs_id:
+                    case tot_employed_id:
+                    case tot_jobs_avail_id:
+                    case landuse_id:
+                    case max_tot_suit_id:
+                    case use_density_id:
+                        strcpy(strPtr: varStr);
+                        //printf("strPtr = %s\n", strPtr);
+                        (*strstr(strPtr, bm->industryParamNAME[paramID])) = '\0';
+                        industryStr = strPtr;
+                        break;
+                    default:
+                        quit("Create_Industry_ParamXML fishery param %d not recognised. Tag = %s in file %s.\n", paramID, IndustryParamsArray[paramIndex].tag, fileName);
+                        break;
+                        
+                }
+                
+                if (industryStr == NULL) {
+                    quit("Create_Industry_ParamXML - industryStr = NULL");
+                }
+                // Get the industryCode *
+                index = Util_Get_Industry_Index(bm, industryStr);
+                if (index != -1) {
+                    
+                    industryCheck[index] = TRUE;
+                    // Get the next token.
+                    valuestr = strtok(NULL, seps);
+                    // Set the group attribute - if the node does not already exist it will be created
+                    Util_XML_Set_Node_Value(ATLANTIS_INDUSTRY_ATTRIBUTE, newNode, IndustryArray[index].industryCode, valuestr);
+                } else {
+                    //					printf("varStr = %s\n", varStr);
+                    //					printf("bm->fisheryParamNAME[paramID] = %s\n", bm->fisheryParamNAME[paramID]);
+                    quit("Industry string not recognised %s\n", industryStr);
+                }
+            }
+        }
+    }
+    
+    // Check that we read in all of the required values
+    Check_Industry_Param(bm, fileName, paramIndex, paramID, industryCheck);
+    regfree(&(regBuffer));
+    Util_XML_Add_Node_Property(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+    Util_XML_Add_Node_Property(newNode, "AttributeRecommendedValue", recommendedValue);
+    free(industryCheck);
+    return newNode;
+}
+*/
+

@@ -1658,8 +1658,11 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 									+ XPB_DR * DR + small_num))), k_PB);
 		}
 
-		FunctGroupArray[guild].growth[cohort] = max(0.0, potential_PB);
+        if (potential_PB > FunctGroupArray[guild].speciesParams[flux_thresh_id])  // Only grow as quickly as there are seconds in the day (so this is cap as then * dt)
+            potential_PB = FunctGroupArray[guild].speciesParams[flux_thresh_id];
 
+		FunctGroupArray[guild].growth[cohort] = max(0.0, potential_PB);
+        
 		FunctGroupArray[guild].uptakeDL = FunctGroupArray[guild].growth[cohort] * boxLayerInfo->PB_DL / (PB
 				* FunctGroupArray[guild].speciesParams[E3_id] + small_num);
 
@@ -2087,13 +2090,7 @@ int Marsh_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
     if(verbose)
         fprintf(llogfp,"Doing Marsh_Process\n");
     
-    if (bm->dayt < 2)
-        fprintf(llogfp, "Time: %e %s box %d-%d flag: %e active: %e current_depth: %e, min_depth: %e, max_depth: %e box type: %d\n", bm->dayt, FunctGroupArray[guild].name, bm->current_box, bm->current_layer, FunctGroupArray[guild].speciesParams[flag_id], FunctGroupArray[guild].speciesParams[active_id], current_depth, FunctGroupArray[guild].speciesParams[mindepth_id], FunctGroupArray[guild].speciesParams[maxdepth_id], bm->boxes[bm->current_box].type);
-    
-	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) && (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) && current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
-        
-        if (bm->dayt < 2)
-            fprintf(llogfp, "Time: %e trying to grow marshes in box%d-%d\n", bm->dayt, bm->current_box, bm->current_layer);
+    if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) && (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) && current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
         
         tracerArray = getTracerArray(boxLayerInfo, habitatType);
 		IRR = tracerArray[Light_i];
