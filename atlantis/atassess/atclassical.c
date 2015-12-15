@@ -1101,7 +1101,6 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 	int sp_AgeClassSize = (int) (FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
 	int cmaxsize = bm->K_num_size - 1;
 
-	nagemat *= sp_AgeClassSize;
 
 	/** Natural mortality (M) and current fishing mortality (Fcurr) estimation **/
 
