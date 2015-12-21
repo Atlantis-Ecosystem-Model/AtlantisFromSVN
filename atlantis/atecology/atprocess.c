@@ -956,8 +956,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
                                 bm->Catch[bm->current_box][preyID][fleet][bm->current_layer] -= spCATCHGRAZEinfo[preyID][kij] * (double)ratio * bm->cell_vol;
                             }
                             
-                            if(preyID == 2)
-                                fprintf(bm->logFile,"Time: %e %s-%d in %s catch - eaten: %e pFLEET: %e\n", bm->dayt, FunctGroupArray[preyID].groupCode, kij, FisheryArray[fleet].fisheryCode, (spCATCHGRAZEinfo[preyID][kij] * (double)ratio * bm->cell_vol / (VERTinfo[preyID][kij][SN_id] + VERTinfo[preyID][kij][RN_id])), bm->pFLEET[sp_id][fleet]);
                         } else {
 							bm->FCcaughttemp[preyID][fleet][kij] -= spCATCHGRAZEinfo[preyID][kij] * (double)ratio;
                         }
