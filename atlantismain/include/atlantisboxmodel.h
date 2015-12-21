@@ -3308,6 +3308,7 @@ typedef struct {
 	/* Rewind option */
 	int rewind;
 	int atEnd;
+
 /*@}*/
 
 } PhyPropertyData;
@@ -3950,6 +3951,11 @@ typedef struct {
 	PhyPropertyData saltinput;
 	PhyPropertyData pHinput;
 	PhyPropertyData swrinput;
+
+	double *TempLayerScalar;
+	double *SaltLayerScalar;
+	double *pHLayerScalar;
+
 
 	int tempid; /**< Tracer id for temperature */
 	int saltid; /**< Tracer id for salinity */

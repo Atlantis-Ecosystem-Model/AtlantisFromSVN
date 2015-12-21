@@ -2045,6 +2045,10 @@ void modelshutdown(MSEBoxModel *bm) {
     for (b = 0; b < bm->nbox; b++) {
         free1d(bm->boxes[b].flush_in);
         free1d(bm->boxes[b].flush_out);
+
+        if(bm->boxes[b].uniqueAdjBoxes){
+        	free(bm->boxes[b].uniqueAdjBoxes);
+        }
     }
     
 	/* Free Memory for top level boxmodel arrays */

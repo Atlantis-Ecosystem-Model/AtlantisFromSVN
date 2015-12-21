@@ -65,6 +65,7 @@
 #include <atlantisboxmodel.h>
 #include <atPhysics.h>
 #include <atUtilLib.h>
+#include <atEcologyLib.h>
 
 /* Prototypes for physical routines */
 void bioturb(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
@@ -80,7 +81,7 @@ void Saturation_Check(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
 void settleBMwc(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp);
 void sourceSink(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
 void transportBM(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
-void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputData);
+void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPropertyData *inputData);
 void vdiffBMwc(MSEBoxModel *bm, double ***newwctr);
 void vertical_mixing(MSEBoxModel *bm, double ***newwctr);
 
@@ -615,26 +616,29 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
  	/* Temperature forcing in the water column.
 	 */
 	if (bm->use_tempfiles){
-		tracerForcingBM(bm, newwctr, &(bm->tempinput));
+		tracerForcingBM(bm, newwctr,newsedtr,  &(bm->tempinput));
 	}
     
 	/* Salinity forcing in the water column.
 	 */
 	if (bm->use_saltfiles){
-		tracerForcingBM(bm, newwctr, &(bm->saltinput));
+		tracerForcingBM(bm, newwctr, newsedtr, &(bm->saltinput));
 	}
     
     /* pH forcing */
 	if(bm->use_pHfiles){
-		tracerForcingBM(bm, newwctr, &(bm->pHinput));
+		tracerForcingBM(bm, newwctr, newsedtr, &(bm->pHinput));
 	}
     
     /* Force other tracers */
 	if (bm->use_forceTracers) {
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
-			tracerForcingBM(bm, newwctr, &(bm->forceTracerInput[tracerIndex]));
+			tracerForcingBM(bm, newwctr, newsedtr, &(bm->forceTracerInput[tracerIndex]));
 		}
 	}
+
+	/* Apply the scalars */
+	Ecology_Apply_Environ_Scalars(bm, newwctr);
     
 	/* Update eddy values */
 	Eddy_Strength_Update(bm);
@@ -690,6 +694,8 @@ void Eddy_Strength_Update(MSEBoxModel *bm) {
 	}
 	return;
 }
+
+
 
 /*********************************************************************//**
 Routines to spit out value of specific group (or DIN if 
