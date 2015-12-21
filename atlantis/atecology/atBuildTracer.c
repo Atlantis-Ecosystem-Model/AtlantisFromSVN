@@ -704,10 +704,6 @@ void Build_Diagnostic_NameList(MSEBoxModel *bm) {
 				Add_Diagnostic_Tracer(bm, diagIndex++, name, longName, "mg N m-3 d-1", 0, 2, &FunctGroupArray[fgIndex].EatTracers[cohort], 0,
 						FunctGroupArray[fgIndex].diagTol, 0);
 
-				if(fgIndex == 2){
-					fprintf(bm->logFile, "FunctGroupArray[fgIndex = %d].EatTracers[cohort = %d] = %d\n", fgIndex, cohort, FunctGroupArray[fgIndex].EatTracers[cohort]);
-				}
-
 			}
 
 			/* Add the Spawn Size */
