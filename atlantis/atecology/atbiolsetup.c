@@ -1025,6 +1025,10 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 	if (check_for_ts) {
+		if(bm->tsRecruit == NULL){
+			quit("ERROR: You have a group in your biolgy file with ts recruitment set to true but your have not provided a Recruitment_time_series in the physics.prm file.");
+		}
+
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == TRUE) {
 				for (b = 0; b < bm->tsRecruit->nv; b++) {
