@@ -221,7 +221,7 @@ void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype) {
 	dim[1] = ncdimid(fid, "b");
     
     /* Note that nominal_dz is not time dependent */
-    i = ncvardef(fid, "is_boundary", dt, 2, dim);
+    i = ncvardef(fid, "is_boundary", NC_INT, 2, dim);
     ncattput(fid, i, "bmtype", NC_CHAR, (int) strlen("epibenthos") + 1, "epibenthos");
     ncattput(fid, i, "units", NC_CHAR, (int) strlen("") + 1, "");
     ncattput(fid, i, "long_name", NC_CHAR, (int) strlen("Whether box is a boundary box") + 1, "Whether box is a boundary box");
