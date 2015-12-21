@@ -285,9 +285,6 @@ void Calculate_Box_Light(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox);
 
-double Get_Enviro_Scalar(MSEBoxModel *bm, double **Xchange, int Xchange_max_num, int X_may_change, int scale_id, int clayer);
-
-
 /* General ecological subroutine prototypes */
 double Get_pHcorr(MSEBoxModel *bm, int sp, double current_pH);
 double Get_Scorr(MSEBoxModel *bm, int sp, double current_salt);
