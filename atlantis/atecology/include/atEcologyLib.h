@@ -89,6 +89,7 @@ void Ecology_Free_Atomic_Info(MSEBoxModel *bm);
 
 
 double Ecology_Get_Linear_Mortality(MSEBoxModel *bm, int sp, int cohort, int isAdult);
+void Ecology_Apply_Environ_Scalars(MSEBoxModel *bm, double ***newwc, double ***newsedtr);
 
 
 /**

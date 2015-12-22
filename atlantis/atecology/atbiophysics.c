@@ -122,9 +122,6 @@
 #include <sjwlib.h>
 #include "atecology.h"
 
-double Get_Enviro_Scalar(MSEBoxModel *bm, double **Xchange, int Xchange_max_num, int X_may_change, int scale_id, int clayer);
-
-
 /**
  *
  * \brief Light calculations - Note that all degrees must be in radians
@@ -512,11 +509,15 @@ void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox) {
 void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel,
 		double *ansH2Otemp, FILE *llogfp) {
 	int  checked_already;
-	double surfH2Otemp, deepH2Otemp, basetemp, base_salt, S_scale, ansSalt, T_scale;
-	double base_pH, pH_scale, ans_pH;
+	double surfH2Otemp, deepH2Otemp, basetemp, T_scale;
+	double base_pH;
 	double *Y1; /* Pointer to initial variables of a WC cell */
 
-	Y1 = (double*) pBox->tr[clayer];
+	/* make sure we grab the tracers for the correct layer type */
+	if(flagmodel == WC)
+		Y1 = (double*) pBox->tr[clayer];
+	else
+		Y1 = (double*) pBox->sm.tr[clayer];
 
 	checked_already = bm->checkedalready[pBox->n][clayer + flagmodel * bm->wcnz];
 	*ansH2Otemp = 15.0;
@@ -538,10 +539,14 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 	}
 
 	if (!checked_already) { /* Only do calculations if haven't already */
-		/* If general change in average base temperature through time (gradual change) calculate
-		 new levels here. Note don't need to correct end_date to seconds here as bm->dayt
-		 is in days too */
-		T_scale = Get_Enviro_Scalar(bm, Tchange, Tchange_max_num, bm->flagtempchange, tempscale_id, clayer);
+		/* if this is the sediment use the Tchange value in the first water column layer */
+		if(flagmodel == SED){
+			T_scale = bm->TempLayerScalar[0];
+		}else{
+			T_scale = bm->TempLayerScalar[clayer];
+		}
+
+		//fprintf(bm->logFile, "Time %e, box %d, layer %d, T_scale = %e\n", bm->dayt, pBox->n, clayer, T_scale);
 
 		/* If appropriate use a regression to define the seasonal signal
 		 Note that would normally convert degrees to radians as 2pi/360, but as got 365 days
@@ -551,12 +556,19 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		 */
 		if (bm->flagseason && bm->flagmodeltemp > 0) {
 			if (!bm->flaghemisphere) // Southern hemisphere
-				surfH2Otemp = (bm->temp_amplitude * cos(2.0 * 3.1415926 * (dayt - 31.0) / 365.0) + basetemp) * T_scale;
+				surfH2Otemp = (bm->temp_amplitude * cos(2.0 * 3.1415926 * (dayt - 31.0) / 365.0) + basetemp);
 			else
 				// Northern hemisphere - allow for variation in season.
-				surfH2Otemp = (bm->temp_amplitude * sin(2.0 * 3.1415926 * (dayt - 124.0) / 365.0) + basetemp) * T_scale;
+				surfH2Otemp = (bm->temp_amplitude * sin(2.0 * 3.1415926 * (dayt - 124.0) / 365.0) + basetemp);
+
+			/* Scale these values - data values are scaled on read-in */
+			surfH2Otemp = surfH2Otemp * T_scale;
 		} else { // From data
-			surfH2Otemp = basetemp * T_scale;
+			/* If we are using flagmodeltemp == 0 then the temperature data should be read in from data files - any temperature scaling is done then */
+			if(bm->flagmodeltemp == 0)
+				surfH2Otemp = basetemp ;
+			else
+				surfH2Otemp = basetemp * T_scale;
 		}
 
 //		fprintf(llogfp,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
@@ -564,6 +576,8 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 
 
 		H2Otemp = surfH2Otemp;
+
+		//fprintf(bm->logFile, "Time %e, box %d, layer %d, H2Otemp = %e\n", bm->dayt, pBox->n, clayer, H2Otemp);
 
 		/* If need be determine correction for depth */
 		if ((numwclayer > 1)  && (bm->flagmodeltemp > 0)){
@@ -579,33 +593,21 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		Y1[Temp_i] = H2Otemp;
 
 		if(Y1[Temp_i] > 40){
-			fprintf(stderr,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
-			bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
+			fprintf(stderr,"Time: %e, box: %d, layer %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
+			bm->dayt, pBox->n, clayer, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
 
 			warn("Your ocean is a bit warm. Time %e, box %d, Temperature is %e\n", bm->dayt, pBox->n, H2Otemp);
 		}
 
-		/* Scale salinity to represent environmental change through time (gradual change).
-		 Note don't need to correct end_date to seconds here as bm->dayt
-		 is in days too */
-
-		base_salt = Y1[Salinity_i];
-		S_scale = Get_Enviro_Scalar(bm, Schange, Schange_max_num, bm->flagsaltchange, saltscale_id, clayer);
-
-		ansSalt = base_salt * S_scale;
-		Y1[Salinity_i] = ansSalt;
-		current_SALT = ansSalt;
+		/* Salinity is no longer scaled now - this is done when its read in */
+		current_SALT = Y1[Salinity_i];
 
 		/* TODO: */
 		if(bm->use_pHfiles){
 
 			/* Read from file with salinity and temperature */
-			base_pH = Y1[pH_i];
-			pH_scale = Get_Enviro_Scalar(bm, pHchange, pHchange_max_num, bm->flagpHchange, pHscale_id, clayer);
-
-			ans_pH = base_pH * pH_scale;
-			Y1[pH_i] = ans_pH;
-			current_PH = ans_pH;
+			/* pH is no longer scaled now - this is done when its read in */
+			current_PH =  Y1[pH_i];
 
 		} else {
 			/* Calculated using an empirical relationship */
@@ -628,15 +630,15 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
  * \brief Get environment scalar
  *
  */
-double Get_Enviro_Scalar(MSEBoxModel *bm, double **Xchange, int Xchange_max_num, int X_may_change, int scale_id, int clayer){
+double Get_Enviro_Scalar(MSEBoxModel *bm, double **Xchange, int Xchange_max_num, int X_may_change, int scale_id, int clayer, double timeNow){
 	double X_scale = 1.0;
 	int i, past_change;
 	int now_change = 0;
 	double end_date, XmultA, XmultB, Vmult, Xstart, Xperiod;
 
-	if (X_may_change && (bm->dayt >= Xchange[0][start_id]) && (Xchange[0][start_id] != 0)) {
+	if (X_may_change && (timeNow >= Xchange[0][start_id]) && (Xchange[0][start_id] != 0)) {
 		for (i = 0; i < Xchange_max_num; i++) {
-			if (bm->dayt >= Xchange[i][start_id])
+			if (timeNow >= Xchange[i][start_id])
 				now_change = i;
 		}
 		end_date = (Xchange[now_change][start_id] + Xchange[now_change][period_id]);
@@ -650,16 +652,16 @@ double Get_Enviro_Scalar(MSEBoxModel *bm, double **Xchange, int Xchange_max_num,
 		Xstart = Xchange[now_change][start_id];
 		Xperiod = Xchange[now_change][period_id] + small_num;
 
-		if (end_date < bm->dayt) {
+		if (end_date < timeNow) {
 			/* Change over */
 			X_scale = XmultA;
 		} else {
 			/* Change still underway - calculate scaling based on time elapsed
 			 since change started */
 			if (XmultA >= XmultB) {
-				X_scale = XmultB + (XmultA - XmultB) * (bm->dayt - Xstart) / Xperiod;
+				X_scale = XmultB + (XmultA - XmultB) * (timeNow - Xstart) / Xperiod;
 			} else {
-				X_scale = XmultB - (XmultB - XmultA) * (bm->dayt - Xstart) / Xperiod;
+				X_scale = XmultB - (XmultB - XmultA) * (timeNow - Xstart) / Xperiod;
 			}
 		}
 
@@ -672,4 +674,105 @@ double Get_Enviro_Scalar(MSEBoxModel *bm, double **Xchange, int Xchange_max_num,
 
 	return X_scale;
 
+}
+
+/**
+ * Apply the Temp, salinity and PH scalars.
+ *
+ * This is now called by the physics code instead of inside the biology code.
+ * This means the scald values are visible in the output netcdf file.
+ *
+ *
+ */
+void Ecology_Apply_Environ_Scalars(MSEBoxModel *bm, double ***newwc, double ***newsedtr){
+	int b = 0, k = 0, sed_k;
+	double T_scale, S_scale, pH_scale;
+	/* Add dt so we get the time scalar used at the start of the next timestep */
+	double timeNow = bm->dayt + (bm->dt/86400.0);
+
+
+	//timeNow = bm->dayt;
+	for(k = 0; k < bm->wcnz; k++){
+
+		/* If general change in average base temperature through time (gradual change) calculate
+		 new levels here. Note don't need to correct end_date to seconds here as bm->dayt
+		 is in days too */
+		T_scale = Get_Enviro_Scalar(bm, Tchange, Tchange_max_num, bm->flagtempchange, tempscale_id, k, timeNow);
+
+
+		bm->TempLayerScalar[k] = T_scale;
+
+		/* If the tempertature data has been read in from data files scale it now - otherwise its scaled later */
+		if(bm->flagmodeltemp == 0 && T_scale != 1.0){
+			for (b = 0; b < bm->nbox; b++) {
+
+				if(k < bm->boxes[b].nz){
+					newwc[b][k][bm->tempid]*= T_scale;
+
+					fprintf(bm->logFile, "Ecology_Apply_Environ_Scalars- newwc[b = %d][k = %d][bm->tempinput.tracerID] = %e, T_scale= %e\n", b, k, newwc[b][k][bm->tempid], T_scale);
+				}
+			}
+			/* Deal with the sediment scaling */
+			if (k == 0){
+				for(sed_k = 0; sed_k < bm->sednz; sed_k++){
+					for (b = 0; b < bm->nbox; b++) {
+						newsedtr[b][sed_k][bm->tempid]*= T_scale;
+
+						fprintf(bm->logFile, "newsedtr[b = %d][sed_k = %d][bm->tempinput.tracerID] = %e\n", b, sed_k, newsedtr[b][sed_k][bm->tempid]);
+					}
+				}
+			}
+		}
+
+
+		/* Scale salinity to represent environmental change through time (gradual change).
+		 Note don't need to correct end_date to seconds here as bm->dayt
+		 is in days too */
+		S_scale = Get_Enviro_Scalar(bm, Schange, Schange_max_num, bm->flagsaltchange, saltscale_id, k, timeNow);
+		bm->SaltLayerScalar[k] = S_scale;
+
+		if(S_scale != 1.0){
+			for (b = 0; b < bm->nbox; b++) {
+				newwc[b][k][bm->saltid]*= S_scale;
+			}
+			/* Deal with the sediment scaling */
+			if (k == 0){
+				for(sed_k = 0; sed_k < bm->sednz; sed_k++){
+					for (b = 0; b < bm->nbox; b++) {
+						newsedtr[b][sed_k][bm->saltid]*= S_scale;
+
+						fprintf(bm->logFile, "newsedtr[b][sed_k][bm->saltid] = %e\n", newsedtr[b][sed_k][bm->saltid]);
+					}
+				}
+			}
+		}
+
+
+		/* Scale pH to represent environmental change through time (gradual change).
+		 Note don't need to correct end_date to seconds here as bm->dayt
+		 is in days too */
+		pH_scale = Get_Enviro_Scalar(bm, pHchange, pHchange_max_num, bm->flagpHchange, pHscale_id, k, timeNow);
+		/* Store the scaling value for this layer so it can be used for pH models that don't reply on data */
+		bm->pHLayerScalar[k] = pH_scale;
+
+
+		if(pH_scale != 1.0){
+			if (bm->use_pHfiles) {
+				for (b = 0; b < bm->nbox; b++) {
+					newwc[b][k][bm->pHid]*= pH_scale;
+				}
+				/* Deal with the sediment scaling */
+				if (k == 0){
+					for(sed_k = 0; sed_k < bm->sednz; sed_k++){
+						for (b = 0; b < bm->nbox; b++) {
+							newsedtr[b][sed_k][bm->pHid]*= pH_scale;
+
+							fprintf(bm->logFile, "newsedtr[b][sed_k][bm->pHid] = %e\n", newsedtr[b][sed_k][bm->pHid]);
+						}
+					}
+				}
+			}
+		}
+
+	}
 }

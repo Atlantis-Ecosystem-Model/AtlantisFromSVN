@@ -64,6 +64,13 @@ void tempsalt_init(MSEBoxModel *bm) {
 	bm->saltid = -1;
 	bm->pHid = -1;
 
+
+	/* Allocate the memory for the change arrays */
+	bm->TempLayerScalar = Util_Alloc_Init_1D_Double(bm->wcnz, 1.0);
+	bm->SaltLayerScalar = Util_Alloc_Init_1D_Double(bm->wcnz, 1.0);
+	bm->pHLayerScalar = Util_Alloc_Init_1D_Double(bm->wcnz, 1.0);
+
+
 	for (i = 0; i < bm->ntracer; i++) {
 		if (strcmp(bm->tinfo[i].name, "Temp") == 0)
 			bm->tempid = bm->tinfo[i].n;
@@ -295,6 +302,10 @@ void freeTempSalt(MSEBoxModel *bm) {
 
 	int tracerIndex;
 
+	free(bm->TempLayerScalar);
+	free(bm->SaltLayerScalar);
+	free(bm->pHLayerScalar);
+
 	if (bm->use_pHfiles) {
 		c_free2d(bm->pHinput.fname);
 		c_free1d(bm->pHinput.variableName);
@@ -345,7 +356,7 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		tstepnum = propInput->nextrec;
 	}
 
-	array = alloc3dInput(bm->wcnz, bm->nbox, min(propInput->nbuf, propInput->nstep-tstepnum));
+	array = alloc3dInput(totnz, bm->nbox, min(propInput->nbuf, propInput->nstep-tstepnum));
 	value = alloc1dInput(propInput->nbuf);
 
 	/* Is the requested data already in the memory buffers? */
@@ -364,7 +375,7 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		start[2] = 0;
 		count[0] = min(propInput->nbuf, propInput->nstep-tstepnum);
 		count[1] = bm->nbox;
-		count[2] = bm->wcnz;
+		count[2] = totnz;
 
 		ncvarget(propInput->fid, propInput->t_vid, start, count, value);
 		for (i = 0; i < propInput->nbuf; i++)
@@ -515,7 +526,7 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 
 	/* Allocate memory for data buffers */
 	propInput->tbuf = alloc1d(propInput->nbuf);
-	propInput->valuebuf = (double ***) alloc3d(bm->wcnz, bm->nbox, propInput->nbuf);
+	propInput->valuebuf = (double ***) alloc3d(bm->wcnz + bm->sednz, bm->nbox, propInput->nbuf);
 
 	/* Signify that buffers are empty */
 	propInput->bufstart = -1;
@@ -587,7 +598,7 @@ void close_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 }
 
 /*********************************************************************/
-void temperatureBM(MSEBoxModel *bm, double ***newwc) {
+void temperatureBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr) {
 	int b = 0;
 	int k = 0;
 	double tleft = bm->dt;
@@ -612,10 +623,25 @@ void temperatureBM(MSEBoxModel *bm, double ***newwc) {
 			/* Loop through water column */
 			for (k = 0; k < bp->nz; k++) {
 				newwc[b][k][bm->tempid] = bm->tempinput.dataBuffer[b][k];
+
+				//fprintf(bm->logFile, "newwc[b = %d][k = %d][bm->tempid] = %e\n", b, k, newwc[b][k][bm->tempid]);
 				if (!_finite(newwc[b][k][bm->tempid])) {
 					quit("Temperature in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, newwc[b][k][bm->tempid]);
 				}
 			}
+			/* Loop through sediment columns */
+			for (k = 0; k < bp->sm.nz; k++) {
+
+				newsedtr[b][k][bm->tempid] = bm->tempinput.dataBuffer[b][k + bm->wcnz];
+
+				if (!_finite(newsedtr[b][k][bm->tempid])) {
+					quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, bm->tempinput.variableName, newsedtr[b][k][bm->tempid]);
+				}
+				/*fprintf(bm->logFile, "Time %e: %s in box %d:sediment layer %d is set to %e, bm->tempinput->tleft= %e\n",
+						bm->dayt, bm->tempinput.variableName, b, k, newsedtr[b][k][bm->tempid], bm->tempinput.tleft);*/
+
+			}
+
 		}
 
 		bm->tempinput.tleft -= dt;
@@ -630,7 +656,7 @@ void temperatureBM(MSEBoxModel *bm, double ***newwc) {
 }
 
 /*********************************************************************/
-void salinityBM(MSEBoxModel *bm, double ***newwc) {
+void salinityBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr) {
 	int b = 0;
 	int k = 0;
 	double dt;
@@ -659,6 +685,17 @@ void salinityBM(MSEBoxModel *bm, double ***newwc) {
 					quit("Salinity in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, newwc[b][k][bm->saltid]);
 				}
 			}
+			/* Loop through sediment columns */
+			for (k = 0; k < bp->sm.nz; k++) {
+
+				newsedtr[b][k][bm->saltid] = bm->saltinput.dataBuffer[b][k + bm->wcnz];
+
+				if (!_finite(newsedtr[b][k][bm->saltid])) {
+					quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, bm->saltinput.variableName, newsedtr[b][k][bm->saltid]);
+				}
+				/*fprintf(bm->logFile, "Time %e: %s in box %d:sediment layer %d is set to %e, bm->saltinput->tleft= %e\n",
+						bm->dayt, bm->saltinput.variableName, b, k, newsedtr[b][k][bm->saltid], bm->saltinput.tleft);*/
+			}
 		}
 
 		bm->saltinput.tleft -= dt;
@@ -675,7 +712,7 @@ void salinityBM(MSEBoxModel *bm, double ***newwc) {
 }
 
 /*********************************************************************/
-void pHBM(MSEBoxModel *bm, double ***newwc) {
+void pHBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr) {
 	int b = 0;
 	int k = 0;
 	double tleft = bm->dt;
@@ -706,6 +743,18 @@ void pHBM(MSEBoxModel *bm, double ***newwc) {
 				}
 				//fprintf(bm->logFile, "%s in box %d:%d is set to %e\n", bm->pHinput.variableName, b, k, newwc[b][k][bm->pHinput.tracerID]);
 
+				/* Loop through sediment columns */
+				for (k = 0; k < bp->sm.nz; k++) {
+
+					newsedtr[b][k][bm->pHid] = bm->pHinput.dataBuffer[b][k + bm->wcnz];
+
+					if (!_finite(newsedtr[b][k][bm->pHid])) {
+						quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, bm->pHinput.variableName, newsedtr[b][k][bm->pHid]);
+					}
+					/*fprintf(bm->logFile, "Time %e: %s in box %d:sediment layer %d is set to %e, bm->pHinput->tleft= %e\n",
+							bm->dayt, bm->pHinput.variableName, b, k, newsedtr[b][k][bm->pHid], bm->pHinput.tleft);*/
+				}
+
 			}
 		}
 
@@ -721,7 +770,7 @@ void pHBM(MSEBoxModel *bm, double ***newwc) {
 }
 
 /*********************************************************************/
-void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputData) {
+void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPropertyData *inputData) {
 	int b = 0;
 	int k = 0;
 	double tleft = bm->dt;
@@ -752,6 +801,20 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputDat
 						quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][k][inputData->tracerID]);
 					}
 					fprintf(bm->logFile, "%s in box %d:%d is set to %e\n", inputData->variableName, b, k, newwc[b][k][inputData->tracerID]);
+				}
+			}
+			/* Loop through sediment columns */
+			for (k = 0; k < bp->sm.nz; k++) {
+
+				if(inputData->dataBuffer[b][k + bm->wcnz] != inputData->missing_value){
+					newsedtr[b][k][inputData->tracerID] = inputData->dataBuffer[b][k + bm->wcnz];
+
+
+					if (!_finite(newsedtr[b][k][inputData->tracerID])) {
+						quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newsedtr[b][k][inputData->tracerID]);
+					}
+					/*fprintf(bm->logFile, "Time %e: %s in box %d:sediment layer %d is set to %e, inputData->tleft= %e, rewind = %d\n",
+							bm->dayt, inputData->variableName, b, k, newsedtr[b][k][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);*/
 				}
 			}
 		}

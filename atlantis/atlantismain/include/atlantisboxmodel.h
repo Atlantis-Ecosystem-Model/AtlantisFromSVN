@@ -3464,6 +3464,11 @@ typedef struct {
 	PhyPropertyData saltinput;
 	PhyPropertyData pHinput;
 
+	/* Arrays to store scalars to apply to physical properties */
+	double *TempLayerScalar;
+	double *SaltLayerScalar;
+	double *pHLayerScalar;
+
 
 	int tempid; /**< Tracer id for temperature */
 	int saltid; /**< Tracer id for salinity */
