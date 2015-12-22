@@ -95,7 +95,7 @@ double Ecology_Get_Linear_Mortality(MSEBoxModel *bm, int sp, int cohort, int isA
 
 void Ecology_Land_Biology_Process(MSEBoxModel *bm, Box *pBox);
 
-void Ecology_Apply_Environ_Scalars(MSEBoxModel *bm, double ***newwc);
+void Ecology_Apply_Environ_Scalars(MSEBoxModel *bm, double ***newwc, double ***newsedtr);
 
 /**
  * Indices of specific functional groups - these just make things faster - it means we don't need to go searching for

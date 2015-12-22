@@ -638,7 +638,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	}
 
 	/* Apply the scalars */
-	Ecology_Apply_Environ_Scalars(bm, newwctr);
+	Ecology_Apply_Environ_Scalars(bm, newwctr, newsedtr);
     
 	/* Update eddy values */
 	Eddy_Strength_Update(bm);
