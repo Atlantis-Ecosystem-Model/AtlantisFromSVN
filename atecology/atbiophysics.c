@@ -846,8 +846,8 @@ double Get_Enviro_Scalar(MSEBoxModel *bm, double **Xchange, int Xchange_max_num,
  *
  *
  */
-void Ecology_Apply_Environ_Scalars(MSEBoxModel *bm, double ***newwc){
-	int b = 0, k = 0;
+void Ecology_Apply_Environ_Scalars(MSEBoxModel *bm, double ***newwc, double ***newsedtr){
+	int b = 0, k = 0, sed_k;
 	double T_scale, S_scale, pH_scale;
 	/* Add dt so we get the time scalar used at the start of the next timestep */
 	double timeNow = bm->dayt + (bm->dt/86400.0);
@@ -869,7 +869,18 @@ void Ecology_Apply_Environ_Scalars(MSEBoxModel *bm, double ***newwc){
 			for (b = 0; b < bm->nbox; b++) {
 				newwc[b][k][bm->tempinput.tracerID]*= T_scale;
 
-				fprintf(bm->logFile, "newwc[b][k][bm->tempinput.tracerID] = %e\n", newwc[b][k][bm->tempinput.tracerID]);
+				//fprintf(bm->logFile, "newwc[b][k][bm->tempinput.tracerID] = %e\n", newwc[b][k][bm->tempinput.tracerID]);
+			}
+
+			/* Deal with the sediment scaling */
+			if (k == 0){
+				for(sed_k = 0; sed_k < bm->sednz; sed_k++){
+					for (b = 0; b < bm->nbox; b++) {
+						newsedtr[b][sed_k][bm->tempinput.tracerID]*= T_scale;
+
+						//fprintf(bm->logFile, "newsedtr[b][sed_k][bm->tempinput.tracerID] = %e\n", newsedtr[b][sed_k][bm->tempinput.tracerID]);
+					}
+				}
 			}
 		}
 
@@ -884,6 +895,18 @@ void Ecology_Apply_Environ_Scalars(MSEBoxModel *bm, double ***newwc){
 			for (b = 0; b < bm->nbox; b++) {
 				newwc[b][k][bm->saltinput.tracerID]*= S_scale;
 			}
+
+			/* Deal with the sediment scaling */
+			if (k == 0){
+				for(sed_k = 0; sed_k < bm->sednz; sed_k++){
+					for (b = 0; b < bm->nbox; b++) {
+						newsedtr[b][sed_k][bm->saltinput.tracerID]*= S_scale;
+
+						//fprintf(bm->logFile, "newsedtr[b][sed_k][bm->saltinput.tracerID] = %e\n", newsedtr[b][sed_k][bm->saltinput.tracerID]);
+					}
+				}
+			}
+
 		}
 
 
@@ -900,8 +923,18 @@ void Ecology_Apply_Environ_Scalars(MSEBoxModel *bm, double ***newwc){
 				for (b = 0; b < bm->nbox; b++) {
 					newwc[b][k][bm->pHinput.tracerID]*= pH_scale;
 				}
+				/* Deal with the sediment scaling */
+				if (k == 0){
+					for(sed_k = 0; sed_k < bm->sednz; sed_k++){
+						for (b = 0; b < bm->nbox; b++) {
+							newsedtr[b][sed_k][bm->pHinput.tracerID]*= pH_scale;
+
+							//fprintf(bm->logFile, "newsedtr[b][sed_k][bm->pHinput.tracerID] = %e\n", newsedtr[b][sed_k][bm->pHinput.tracerID]);
+						}
+					}
+				}
+
 			}
 		}
-
 	}
 }
