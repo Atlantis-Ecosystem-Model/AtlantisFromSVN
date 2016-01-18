@@ -3112,7 +3112,6 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 
 //DON	double DON;
 	/* Define nutrient and primary producer names */
-	double DIN;	/* DISSOLVED INORGANIC NITROGEN */
 
 	/* Define detritus names */
 	//double   DONremin;
@@ -3238,12 +3237,12 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 
 	/****************************** ECOLOGICAL PROCESSES *********************************/
 	/**
-	 DIN
+	 DIN - store here so we can use it later in the group process functions
 	 **/
-	DIN = NO + NH;
+	boxLayerInfo->DIN = NO + NH;
 
-	if (!DIN) {
-		DIN = bm->min_pool;
+	if (!boxLayerInfo->DIN) {
+		boxLayerInfo->DIN = bm->min_pool;
 		fprintf(llogfp, "Time: %e, box: %d, layer: %d had to reset DIN in ice to minpool as was = 0\n", bm->dayt, bm->current_box, bm->current_layer);
 		warn("Time: %e, box: %d, layer: %d had to reset DIN in ice to minpool as was = 0\n", bm->dayt, bm->current_box, bm->current_layer);
 	}
