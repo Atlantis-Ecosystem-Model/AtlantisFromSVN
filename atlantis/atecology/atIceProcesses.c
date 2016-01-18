@@ -434,7 +434,7 @@ void Ice_PrimaryProduction(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_c
 	/* Calculate resulting growth */
 	sp_grow = sp * FunctGroupArray[sp_id].scaled_mum[0] * hN_sp * hI_sp * hICE_sp;
 
-/	//*sp_growth = sp_grow;
+	//*sp_growth = sp_grow;
 	FunctGroupArray[sp_id].growth[0] = sp_grow;
 
 	/* Calculate nutrient uptake */
