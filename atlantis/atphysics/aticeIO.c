@@ -88,7 +88,6 @@ void readBMIceInfo(int fid,char *fileName, MSEBoxModel *bm) {
 	int t_id = 0; /* Time dimension id */
 	int b_id = 0; /* Box dimension id */
 	int icenz_id = 0; /* Layer dimension id */
-	//int iz_id = 0; /* Number of ice layers - without any water column layers */
 	int dims[MAX_NC_DIMS];
 	int *idlist = 0;
 	long n = 0;
@@ -163,7 +162,6 @@ void readBMIceInfo(int fid,char *fileName, MSEBoxModel *bm) {
 	/* Get number of tracer variables */
 	n = ncvarfind(fid, 3, dims, "bmtype", "icetracer", idlist);
 
-	fprintf(bm->logFile, "n = %ld\n", n);
 	if (n < 1)
 		quit("readBMIceInfo: No tracers in file\n");
 
@@ -183,7 +181,6 @@ void readBMIceInfo(int fid,char *fileName, MSEBoxModel *bm) {
 
 
 		i = index + bm->ntracer;
-		fprintf(bm->logFile, "index = %d\n", index);
 
 		bm->tinfo[i].isUsed = FALSE;	/* Assume variable is not used until its matched to a group */
 
@@ -323,7 +320,7 @@ void readBMIceInfo(int fid,char *fileName, MSEBoxModel *bm) {
 
 			if (nctypelen(dt) != sizeof(doubleINPUT))
 				quit("readBMIceInfo: psize attribute wrong type (%s)\n", bm->tinfo[i].name);
-			ncattget(fid, idlist[i], "psize", &value);
+			ncattget(fid, ncvarid(fid, bm->tinfo[i].name), "psize", &value);
 			bm->tinfo[i].psize = (double) value;
 
 			/* Particle bulk density */
@@ -509,7 +506,7 @@ void readBMIceData(int fid, int dump, MSEBoxModel *bm) {
 
 	icestart[0] = dump;
 	icestart[1] = 0;
-	icestart[2] = bm->wcnz + bm->sednz;
+	icestart[2] = 0;
 
 	count[0] = 1;
 	count[1] = bm->nbox;
@@ -616,7 +613,7 @@ void writeBMIceData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 
 	icestart[0] = dump;
 	icestart[1] = 0;
-	icestart[2] = bm->wcnz + bm->sednz;
+	icestart[2] = 0;
 
 	/* Loop over each tracer */
 	for (i = 0; i < bm->ntracer; i++) {
@@ -1253,7 +1250,8 @@ void Enter_IceBM(MSEBoxModel *bm, double **ice_data_array, double *dzData) {
 		if(ice_depth > 0.0){
 			z = 0;
 			slush_allowed = 1;
-			while(ice_depth > tot_depth){
+
+			while(ice_depth > tot_depth && z < bm->icenz){
 				last_depth = tot_depth;
 
 				// Sort out the ice entry
@@ -1265,14 +1263,13 @@ void Enter_IceBM(MSEBoxModel *bm, double **ice_data_array, double *dzData) {
 				tot_depth += ice->dz[z];
 
 				z++;
-				// Make sure don't exceed max possible depth
-				if(tot_depth > (max_possible_ice)){
-					tot_depth = ice_depth - 1.0;
-					z = bm->icenz - 1;
-					slush_allowed = 0;
-				}
 			}
-
+			// Make sure don't exceed max possible depth
+			if(tot_depth > (max_possible_ice)){
+				tot_depth = ice_depth - 1.0;
+				z = bm->icenz - 1;
+				slush_allowed = 0;
+			}
 			if(z >= bm->icenz) {
 				// Nothing else to do as all ice full
 			} else {
