@@ -74,7 +74,6 @@ int createBMDataFile(char *destFolder, char *name, MSEBoxModel *bm, int dtype) {
 	ncdimdef(fid, "z", bm->wcnz + bm->sednz);
 	if (bm->ice_on){
 		ncdimdef(fid, "icenz", bm->icenz);
-		ncdimdef(fid, "iz", bm->wcnz + bm->sednz + bm->icenz);
 	}
 
 	/* Global attributes */
