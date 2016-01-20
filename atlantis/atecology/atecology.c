@@ -771,6 +771,9 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	}
 
 	if(bm->track_contaminants){
+
+		Calculate_Species_Contaminant_Decay(bm, boxLayerInfo, WC, dtsz);
+
 		Species_Contaminant_Uptake(bm, boxLayerInfo, WC, dtsz);
 
 		Degrade_Contaminants(bm, boxLayerInfo, WC, dtsz);
@@ -1755,6 +1758,9 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 
 	/* Uptake of contaminants */
 	if(bm->track_contaminants){
+
+		Calculate_Species_Contaminant_Decay(bm, boxLayerInfo, SED, dtsz);
+
 		Species_Contaminant_Uptake(bm, boxLayerInfo, SED, dtsz);
 		/*if(bm->current_box == 1 && bm->dayt > 10)
 			fprintf(bm->logFile, "after Species_Contaminant_Uptake - Arsenic in sed flux 1:0 = %e\n", boxLayerInfo->localSEDFlux[1499]);*/
@@ -2398,6 +2404,9 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	}*/
 
 	if(bm->track_contaminants){
+
+		Calculate_Species_Contaminant_Decay(bm, boxLayerInfo, EPIFAUNA, dtsz);
+
 		Species_Contaminant_Uptake(bm, boxLayerInfo, EPIFAUNA, dtsz);
 
 		Degrade_Contaminants(bm, boxLayerInfo, EPIFAUNA, dtsz);
