@@ -1178,9 +1178,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 //    (current_depth <= (-1.0 * FunctGroupArray[sp].speciesParams[mindepth_id]) &&
                                 //     current_depth >= (-1.0 * FunctGroupArray[sp].speciesParams[maxdepth_id]))) {
                                         
-                                        fprintf(llogfp,"Doing movement for %s-%d\n", FunctGroupArray[sp].groupCode, n);
                                         
-                                        
+
 									roc[ij][n] = E1_sp * clear;
 								} else {
 									roc[ij][n] = 0.0;
