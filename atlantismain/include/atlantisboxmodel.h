@@ -3477,6 +3477,7 @@ typedef struct {
 	int contaminant_tracer;			/** The index of the contaminant tracer in the tracer array */
 	double half_life;				/** The half life of the contaminant in seconds */
 	double amount_decayed;
+	double **sp_amount_decayed;
 
 	//double *lost;
 	double *gained;
@@ -3487,7 +3488,7 @@ typedef struct {
 	/* Information about how this contaminant affects species */
 	int *sp_uptake_option;		/* For each species for each contaminant there is an uptake option. */
 	double *sp_uptake_rate; 	/* For each species for each contaminant there is an uptake rate. */
-	double **sp_uptake;			/* The uptake calculated for the group */
+	double ***sp_uptake;			/* The uptake calculated for the cohort/group */
 
 	/* Transfer of the contaiminant from one group to another */
 	double ***sp_transfer;		/* transfer of contaminant due to predation */
