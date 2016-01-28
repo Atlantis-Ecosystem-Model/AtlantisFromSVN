@@ -56,6 +56,9 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_skip_phys",
 			"Flag showing whether want physics loaded and submodel run (1) or not (0). Should only be used for debugging.", "", XML_TYPE_BOOLEAN,"1");
 
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "check_dups",
+				"Turn on to check for duplicates in prm files. Turning on will significantly slow down prm file read in - only use from time to time.", "", XML_TYPE_BOOLEAN,"1");
+
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "ScenarioOptions", "The diagnostic output settings", "", "");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "title", "ScenarioName", "", XML_TYPE_STRING, "");

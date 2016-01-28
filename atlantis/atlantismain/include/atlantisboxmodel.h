@@ -3074,6 +3074,9 @@ typedef struct {
 	int logFileIndex;
 	FILE *logFile;
 
+	/** True if we are checking duplicates in the input prm files - turning this on will make readin very slow */
+	int check_dups;
+
 	/**@name
 	 * Flags indicating which libraries are in active use - biology and physics are
 	 * always assumed to be in use

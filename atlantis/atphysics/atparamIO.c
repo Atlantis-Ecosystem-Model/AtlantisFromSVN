@@ -131,6 +131,8 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	bm->flag_fisheries_on = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_fisheries_on");
 	bm->flag_skip_biol = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_skip_biol");
 	bm->flag_skip_phys = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_skip_phys");
+	bm->check_dups = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "check_dups");
+
 
 	if (!bm->flagecon_on)
 		warn("flagecon_on in %s set to zero - assume economics model disabled\n", fileName);
@@ -146,6 +148,10 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 
 	if (bm->flag_skip_phys)
 		warn("flag_skip_phys in %s set to one - physics is disabled\n", fileName);
+
+	if(bm->check_dups  == TRUE){
+		warn("check_dups in %s set to one - prm read in will be very very slow. Turn off once no duplicates are found.\n", fileName);
+	}
 
 	if(!do_economics && bm->flagecon_on){
 		quit("Can't have economic model (flagecon_on) active without providing an economics input file.\n");
