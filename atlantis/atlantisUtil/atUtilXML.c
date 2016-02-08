@@ -1058,8 +1058,8 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 
 				/* Check there isn't a duplicate value */
 				set_keyprm_errfn(quiet);
-				if(skipToKeyEndNoRewind(infile,varstr) < 0){
-					quit("Duplicate key found %s\n", varstr);
+				if(skipToKeyEndNoRewind(infile,fileName, varstr) < 0){
+					quit("Duplicate key found %s in file %s\n", varstr, fileName);
 				}
 
 				valuestr = strtok(NULL, seps);
@@ -1826,7 +1826,7 @@ char *Util_Get_Node_Name(xmlNodePtr node){
   * @param key keyname to locate in file.
   * @return non-zero if successful.
   */
-int skipToKeyEndNoRewind(FILE *fp, char *key)
+int skipToKeyEndNoRewind(FILE *fp, char *fileName, char *key)
 {
     int i;
     int len = (int)strlen(key);
@@ -1863,7 +1863,7 @@ int skipToKeyEndNoRewind(FILE *fp, char *key)
 		return(0);
 
 
-    quit("Duplicate key found %s\n", key);
+    quit("Duplicate key found %s in file %s\n", key, fileName);
 
 
     return(1);
