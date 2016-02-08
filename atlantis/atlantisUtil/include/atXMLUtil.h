@@ -170,7 +170,7 @@ int
 char *Util_Get_Node_Name(xmlNodePtr node);
 
 double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr, int size, int entry_type) ;
-int skipToKeyEndNoRewind(FILE *fp, char *key);
+int skipToKeyEndNoRewind(FILE *fp, char *fileName, char *key);
 xmlDocPtr xmlReadFileDestFolder(char *destFolder, char *fileName,  const char *encoding, int options);
 
 
