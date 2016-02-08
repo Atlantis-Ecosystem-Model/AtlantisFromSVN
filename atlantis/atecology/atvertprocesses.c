@@ -987,7 +987,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
  *
  */
 void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, int guildcase, int chrt, double SN, double availfish, double grazedfish, double ***SP, FILE *llogfp) {
-	double ratio, eatthis, step1;
+	double ratio, eatthis, step1, mortality_scalar;
 	int prey, preyage, boxin, chrtstage, preychrt, /*maxstock_id, */prey_stock_type, preystock, diff, relk;
 	char code[100];
 	int isGlobal = (FunctGroupArray[guildcase].diagTol == 2 && it_count == 1);
@@ -1061,8 +1061,16 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 							ratio = eatthis / (availfish + small_num);
 
+							/* If there is a scalar to apply then grab it now */
+							if(bm->scale_all_mortality == TRUE){
+								mortality_scalar = Ecology_Get_Mortality_Scalar(bm, prey, preychrt);
+							}else{
+								mortality_scalar = 1.0;
+							}
+
+
 							/* Calculate the number eaten */
-							step1 = grazedfish * ratio * bm->cell_vol / (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id] + small_num);
+							step1 = mortality_scalar * (grazedfish * ratio * bm->cell_vol / (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id] + small_num));
 
 							FunctGroupArray[prey].preyEaten[preychrt][wc_id] += step1;
 							bm->calcMnumPerPred[prey][guildcase][current_id] += step1;
@@ -1245,6 +1253,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	int stock_type = (int)(FunctGroupArray[guildcase].speciesParams[stockstruct_type_id]);
 	int diff = bm->wcnz - bm->boxes[bm->current_box].nz;
 	int relk = bm->current_layer + diff;
+	double mortality_scalar;
 
 	FSBDR = FunctGroupArray[guildcase].speciesParams[FSBDR_id];
 
@@ -1308,14 +1317,23 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	 fishing and large demersal fish) */
 	pred_mort = (SPtoSB + SPtoFDS) * bm->cell_vol / Wgt;
 
+	/* If there is a scalar to apply then grab it now */
+	if(bm->scale_all_mortality == TRUE){
+		mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guildcase, chrt);
+	}else{
+		mortality_scalar = 1.0;
+	}
+
+
 	/* Total mortality */
-	*mort = nat_mort + pred_mort;
+	*mort = (mortality_scalar * (nat_mort + pred_mort));
+
 
 	/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals */
-	bm->calcMLinearMort[guildcase][current_id] += (mL * nums);
-	bm->calcELinearMort[guildcase][current_id] += (mE * nums);
-	bm->calcMQuadMort[guildcase][current_id] += (mQ * nums * nums);
-	bm->calcMPredMort[guildcase][current_id] += (pred_mort);
+	bm->calcMLinearMort[guildcase][current_id] += (mortality_scalar * (mL * nums));
+	bm->calcELinearMort[guildcase][current_id] += (mortality_scalar * (mE * nums));
+	bm->calcMQuadMort[guildcase][current_id] += (mortality_scalar * (mQ * nums * nums));
+	bm->calcMPredMort[guildcase][current_id] += (mortality_scalar * (pred_mort));
 
 	/* Get the specific mort to be tracked - which involves knowing the stock */
 	switch(stock_type){
@@ -1334,7 +1352,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 		break;
 	}
 
-	bm->calcTrackedMort[guildcase][chrt][stock_id][ongoingM1_id] += ((nat_mort + pred_mort) * FunctGroupArray[guildcase].speciesParams[Mdt_id]);
+	bm->calcTrackedMort[guildcase][chrt][stock_id][ongoingM1_id] += (mortality_scalar * ((nat_mort + pred_mort) * FunctGroupArray[guildcase].speciesParams[Mdt_id]));
 
 	/**
 	 if((bm->dayt > bm->checkstart) && ((guildcase == FMM_id) || (guildcase == FMN_id)) && bm->newweek){

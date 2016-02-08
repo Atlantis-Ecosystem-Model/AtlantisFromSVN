@@ -911,6 +911,16 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	char code[100];
 	int habitat;
 	double scalar;
+	double mortality_scalar;
+
+
+	/* If there is a scalar to apply then grab it now */
+	if(bm->scale_all_mortality == TRUE){
+		mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
+	}else{
+		mortality_scalar = 1.0;
+	}
+
 
 
 	growth_scalar = 1.0;
@@ -955,10 +965,11 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	}
 
 	/* Do mortality */
-	bm->calcMLinearMort[guild][current_id] += (mL_SP * SP + cyst_transfer);
-	bm->calcELinearMort[guild][current_id] += (mE_SP * SP);
-	bm->calcMQuadMort[guild][current_id] += (mQ_SP * SP * SP);
-	SPmort = (mL_SP + mE_SP + mQ_SP * SP) * SP + cyst_transfer;
+	bm->calcMLinearMort[guild][current_id] += (mortality_scalar * (mL_SP * SP + cyst_transfer));
+	bm->calcELinearMort[guild][current_id] += (mortality_scalar * (mE_SP * SP));
+	bm->calcMQuadMort[guild][current_id] += (mortality_scalar * (mQ_SP * SP * SP));
+
+	SPmort = mortality_scalar * ((mL_SP + mE_SP + mQ_SP * SP) * SP + cyst_transfer);
 	FunctGroupArray[guild].mortality[cohort] = SPmort;
 	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
@@ -1115,7 +1126,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	double prop_daylight;
 	double P0 = FunctGroupArray[sp_id].speciesParams[P_min_internal_id];
 	double P1 = FunctGroupArray[sp_id].speciesParams[P_max_internal_id];
-
+	double mortality_scalar;
 
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
@@ -1214,9 +1225,16 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	/* Assign uptake */
 	FunctGroupArray[sp_id].uptakeNH[0] = uptakeNH * scale_uptake;
 
+	/* If there is a scalar to apply then grab it now */
+	if(bm->scale_all_mortality == TRUE){
+		mortality_scalar = Ecology_Get_Mortality_Scalar(bm, sp_id, 0);
+	}else{
+		mortality_scalar = 1.0;
+	}
+
 	/* Calculate mortality and lysis - do before P and C calcs.*/
-	FunctGroupArray[sp_id].mortality[0] = (mL_sp + mE_sp) * sp_biom + cyst_transfer;
-	FunctGroupArray[sp_id].lysis[0] = FunctGroupArray[sp_id].speciesParams[KLYS_id] * sp_biom / (hN_sp + 0.1);
+	FunctGroupArray[sp_id].mortality[0] = mortality_scalar * ((mL_sp + mE_sp) * sp_biom + cyst_transfer);
+	FunctGroupArray[sp_id].lysis[0] = mortality_scalar * (FunctGroupArray[sp_id].speciesParams[KLYS_id] * sp_biom / (hN_sp + 0.1));
 
 	if(bm->track_atomic_ratio == TRUE && sp_biom > bm->min_pool){
 
@@ -1246,11 +1264,11 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 		PP_uptake(bm, sp_id, FunctGroupArray[sp_id].uptakeNH[0] + *spUptakeNO, *spUptakeP , *spUptakeC);
 	}
 
-	bm->calcMLinearMort[sp_id][current_id] += (mL_sp * sp_biom + cyst_transfer);
-	bm->calcELinearMort[sp_id][current_id] += (mE_sp * sp_biom);
+	bm->calcMLinearMort[sp_id][current_id] += (mortality_scalar * (mL_sp * sp_biom + cyst_transfer));
+	bm->calcELinearMort[sp_id][current_id] += (mortality_scalar * (mE_sp * sp_biom));
 	//bm->calcMQuadMort[sp_id][current_id] += (mQ_sp * sp_biom * sp_biom);
 
-	bm->calcTrackedMort[sp_id][0][0][ongoingM1_id] += (FunctGroupArray[sp_id].mortality[0] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
+	bm->calcTrackedMort[sp_id][0][0][ongoingM1_id] += (mortality_scalar * (FunctGroupArray[sp_id].mortality[0] * FunctGroupArray[sp_id].speciesParams[Mdt_id]));
 
 	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
 	if (FunctGroupArray[sp_id].groupType == DINOFLAG){

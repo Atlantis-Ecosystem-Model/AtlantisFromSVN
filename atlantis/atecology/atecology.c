@@ -290,7 +290,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 static void Reconcile_Global_Values(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp);
 static void Check_Prey_Is_Finite(MSEBoxModel *bm, FILE *llogfp, int habitat_type);
 static void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, BoxLayerValues *boxLayerInfo);
-
+void Scale_Detritus_Mortality(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo);
 
 /**
  * \brief Call the process function for the given group.
@@ -404,7 +404,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	int habitat_type = WC;
 	int index;
 	int isGlobal;
-
+	double mortality_scalar = 1.0;
 	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 
 	int i;
@@ -632,6 +632,20 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 			}
         }
 	}
+
+	/* Do scaling of dead due to fishing in one go now */
+	if(bm->scale_all_mortality == TRUE){
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			for(cohort=0; cohort<FunctGroupArray[guild].numCohorts; cohort++){
+				/* If there is a scalar to apply then grab it now */
+				mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
+
+				FunctGroupArray[guild].dead[cohort] = FunctGroupArray[guild].dead[cohort] * mortality_scalar;
+
+			}
+		}
+	}
+
 
 	/********************** ECOLOGICAL INDICATORS *******************************/
 
@@ -883,11 +897,19 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 						grazeEaten = (FunctGroupArray[guild].preyEaten[0][habitat_type]
 								* boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]]) / totalBiomass;
 
+						/* If there is a scalar to apply then grab it now */
+						/* As the amount eaten for these groups is the total per group instead of cohort we need to scale now - can't do it with the other groups */
+						if(bm->scale_all_mortality == TRUE){
+							mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
+						}else{
+							mortality_scalar = 1.0;
+						}
+
 						boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]] =
 									FunctGroupArray[guild].growth[cohort] -
 									FunctGroupArray[guild].mortality[cohort] -
-									FunctGroupArray[guild].dead[cohort] -
-									grazeEaten;
+								    FunctGroupArray[guild].dead[cohort] -
+								    (mortality_scalar * grazeEaten);
 
 
 						/*
@@ -919,7 +941,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 						/* Do an add to take into account the cohorts */
 						boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] += FunctGroupArray[guild].growth[cohort];
 						boxLayerInfo->DebugFluxInfo[guild][WC][loss_id] += FunctGroupArray[guild].mortality[cohort]
-								+ FunctGroupArray[guild].dead[cohort] + grazeEaten;
+								+ FunctGroupArray[guild].dead[cohort] + (mortality_scalar * grazeEaten);
 
 						/* Save growth and grazing values */
 
@@ -982,7 +1004,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 
 							/* Predation and growth due to is handled separately */
 							Loose_Element(bm, boxLayerInfo, WC, guild, cohort,
-									(FunctGroupArray[guild].lysis[0] + FunctGroupArray[guild].mortality[0] + dead),
+									FunctGroupArray[guild].lysis[0] + FunctGroupArray[guild].mortality[0] + dead,
 									WC, isGlobal);
 
 						}
@@ -1041,6 +1063,11 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 				break;
 			}
 		}
+	}
+
+	/* if scaling mortality values handle the detritus groups now - just do it in one go */
+	if(bm->scale_all_mortality == TRUE){
+		Scale_Detritus_Mortality(bm, boxLayerInfo);
 	}
 
 	/* These are separate as the order is important to get the same output files */
@@ -1785,6 +1812,11 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 		}
 	}
 
+	/* if scaling mortality values handle the detritus groups now - just do it in one go */
+	if(bm->scale_all_mortality == TRUE){
+		Scale_Detritus_Mortality(bm, boxLayerInfo);
+	}
+
 	/**
 	 Labile detritus in sediment
 	 **/
@@ -2040,6 +2072,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	int fluxnum = -1;
 	int fgIndex, cohort, habitat_type = epi_id, hab, index;
 	double Epifauna = 0, Infauna = 0;
+	double mortality_scalar = 1.0;
 	int isGlobal;
 	double *initialIceBiomass = NULL;
 	double *initialSedBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
@@ -2274,6 +2307,20 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
         }
 	}
 
+	/* Do scaling of dead due to fishing in one go now */
+	if(bm->scale_all_mortality == TRUE){
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			for(cohort=0; cohort<FunctGroupArray[guild].numCohorts; cohort++){
+				/* If there is a scalar to apply then grab it now */
+				mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
+
+				FunctGroupArray[guild].dead[cohort] = FunctGroupArray[guild].dead[cohort] * mortality_scalar;
+
+			}
+		}
+	}
+
+
 	/****************************** ECOLOGICAL INDICATORS *******************************/
 	if (it_count == 1) {
 		DivHere = 0;
@@ -2505,8 +2552,18 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 								if(FunctGroupArray[guild].groupType == SEAGRASS && bm->flag_macro_model == TRUE){
 									grazeEaten =  FunctGroupArray[guild].preyEaten[0][cohort];
 								}
+
+								/* If there is a scalar to apply then grab it now */
+								if(bm->scale_all_mortality == TRUE && FunctGroupArray[guild].numCohorts > 1){
+									mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
+								}else{
+									mortality_scalar = 1.0;
+								}
+
 								boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]] = FunctGroupArray[guild].growth[cohort]
-										- FunctGroupArray[guild].mortality[cohort] - dead - grazeEaten;
+										- FunctGroupArray[guild].mortality[cohort]
+										- dead
+										- (mortality_scalar * grazeEaten);
 
 								/*if(guild == 45){
 									fprintf(bm->logFile, "epi flux = %e\n", boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]]);
@@ -2563,9 +2620,17 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 										grazeEaten = FunctGroupArray[guild].preyEaten[cohort][wc_id];
 									}
 
+
+									/* If there is a scalar to apply then grab it now */
+									if(bm->scale_all_mortality == TRUE && FunctGroupArray[guild].numCohorts > 1){
+										mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
+									}else{
+										mortality_scalar = 1.0;
+									}
+
 									boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]] +=
 											FunctGroupArray[guild].growth[cohort] - FunctGroupArray[guild].mortality[cohort]
-											- grazeEaten;
+											- (mortality_scalar * grazeEaten);
 
 									/**if(guild == 13 && cohort == 0 && bm->current_box == 3 && bm->current_layer == 0){
 										fprintf(bm->logFile, "flux = %e\n", boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]]);
@@ -2578,7 +2643,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 										/* Predation and growth due to predation is handled separately */
 										Loose_Element(bm, boxLayerInfo, WC, guild, cohort,
-											(FunctGroupArray[guild].mortality[cohort]),
+												(FunctGroupArray[guild].mortality[cohort]),
 											EPIFAUNA, isGlobal);
 									}
 
@@ -2588,7 +2653,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 									}
 #endif
 									boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] += FunctGroupArray[guild].growth[cohort];
-									boxLayerInfo->DebugFluxInfo[guild][WC][loss_id] += FunctGroupArray[guild].mortality[cohort] + grazeEaten;
+									boxLayerInfo->DebugFluxInfo[guild][WC][loss_id] += FunctGroupArray[guild].mortality[cohort] + (mortality_scalar * grazeEaten);
 								}
 
 								/* Don't allow multi cohort second nutrient tracers  at this stage*/
@@ -2622,7 +2687,15 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 										grazeEaten = FunctGroupArray[guild].preyEaten[cohort][sed_id];
 									}
 
-									boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[cohort]] += -dead -grazeEaten;
+									/* If there is a scalar to apply then grab it now */
+									if(bm->scale_all_mortality == TRUE && FunctGroupArray[guild].numCohorts > 1){
+										mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
+									}else{
+										mortality_scalar = 1.0;
+									}
+
+
+									boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[cohort]] += -(dead) - (mortality_scalar * grazeEaten);
 
 									/**if(guild == 41 && bm->current_box == 1 && bm->current_layer == 0){
 											fprintf(bm->logFile, "flux = %.20e\n", boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[cohort]]);
@@ -2677,6 +2750,11 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 			}
 
 		}
+	}
+
+	/* if scaling mortality values handle the detritus groups now - just do it in one go */
+	if(bm->scale_all_mortality == TRUE){
+		Scale_Detritus_Mortality(bm, boxLayerInfo);
 	}
 
 	/**
@@ -3878,4 +3956,41 @@ void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, Box
 			}
 		}
 	}
+}
+
+/**
+ * If we are using external spatial mortality and we are scaling all mortality not just linear mortality
+ * we need to scale the detritus groups if requested.
+ *
+ * If the group has not been included we will just be scaling by 1.0 so no change.
+ *
+ *
+ */
+
+void Scale_Detritus_Mortality(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo){
+
+	int kij;
+	double mortality_scalar;
+
+	/* If there is a scalar to apply then grab it now */
+	mortality_scalar = Ecology_Get_Mortality_Scalar(bm, RefDetIndex, 0);
+
+	for (kij = 0; kij < bm->num_active_habitats; kij++) {
+		boxLayerInfo->DetritusLost[kij][DRdet_id] = mortality_scalar * boxLayerInfo->DetritusLost[kij][DRdet_id];
+	}
+
+	/* If there is a scalar to apply then grab it now */
+	mortality_scalar = Ecology_Get_Mortality_Scalar(bm, LabDetIndex, 0);
+
+	for (kij = 0; kij < bm->num_active_habitats; kij++) {
+		boxLayerInfo->DetritusLost[kij][DLdet_id] = mortality_scalar * boxLayerInfo->DetritusLost[kij][DLdet_id];
+	}
+
+	/* If there is a scalar to apply then grab it now */
+	mortality_scalar = Ecology_Get_Mortality_Scalar(bm, CarrionIndex, 0);
+
+	for (kij = 0; kij < bm->num_active_habitats; kij++) {
+		boxLayerInfo->DetritusLost[kij][DCdet_id] = mortality_scalar * boxLayerInfo->DetritusLost[kij][DCdet_id];
+	}
+
 }

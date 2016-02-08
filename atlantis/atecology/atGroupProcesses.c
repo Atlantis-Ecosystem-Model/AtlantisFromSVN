@@ -707,7 +707,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
  *
  */
 int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	double DL = 0.0, DR = 0.0, mat_pcnt = 0.0, avail_fishfood = 0.0, area_hab = 1.0, realised_mum = 0.0;
+	double DL = 0.0, DR = 0.0, mat_pcnt = 0.0, avail_fishfood = 0.0, area_hab = 1.0, realised_mum = 0.0, mortality_scalar;
 	double initialBiomass = 0;
 	int feed_while_spawn = 1, preyID, sp, hab;
 	//int addGrazeInfo = FALSE;
@@ -899,9 +899,21 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 
 			if (FunctGroupArray[sp].isVertebrate == FALSE) {
 
+				/* If there is a scalar to apply then grab it now */
+				if(bm->scale_all_mortality == TRUE){
+					mortality_scalar = Ecology_Get_Mortality_Scalar(bm, sp, 0);
+				}else{
+					mortality_scalar = 1.0;
+				}
+
+
 				for (hab = wc_id; hab <  bm->num_active_habitats; hab++) {
 					/* Update the amount of the prey eaten so that groups biomass will reflect how much of it has been eaten */
-					FunctGroupArray[sp].preyEaten[0][hab] += GRAZEinfo[sp][hab];
+					if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+						FunctGroupArray[sp].preyEaten[0][hab] += GRAZEinfo[sp][hab];
+					}else{
+						FunctGroupArray[sp].preyEaten[0][hab] += (mortality_scalar * GRAZEinfo[sp][hab]);
+					}
 
 					/**
 					if((sp == bm->which_check) && (GRAZEinfo[sp][hab] > 0)){
@@ -925,9 +937,9 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 
 					biomass_correction = Get_Biomass_Correction(bm, sp, habitatType);
 
-					bm->calcMnumPerPred[sp][guild][current_id] += (GRAZEinfo[sp][hab] * biomass_correction);
-					bm->calcTrackedMort[sp][0][0][ongoingM2_id] += (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
-					bm->calcTrackedPredMort[sp][0][0][guild][ongoing_id] += (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
+					bm->calcMnumPerPred[sp][guild][current_id] += (mortality_scalar * (GRAZEinfo[sp][hab] * biomass_correction));
+					bm->calcTrackedMort[sp][0][0][ongoingM2_id] += (mortality_scalar * (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]));
+					bm->calcTrackedPredMort[sp][0][0][guild][ongoing_id] += (mortality_scalar * (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]));
 
 					/* If this is done the grazeLive values will have been calculated twice  - the grazelive values are added in eat?*/
 					/*if (addGrazeInfo == TRUE) {
@@ -942,10 +954,19 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 						//TODO: Get rid of the special case - value should just be added to the process type - might change output.
 						//	FunctGroupArray[sp].preyEatenGlobal[0][habitatType][hab] += GRAZEinfo[sp][hab];
 
-						if (FunctGroupArray[guild].groupType == CEP)
-							FunctGroupArray[sp].preyEatenGlobal[0][wc_id][hab] += GRAZEinfo[sp][hab];
-						else
-							FunctGroupArray[sp].preyEatenGlobal[0][habitatType][hab] += GRAZEinfo[sp][hab];
+						if (FunctGroupArray[guild].groupType == CEP){
+							if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+								FunctGroupArray[sp].preyEatenGlobal[0][wc_id][hab] += GRAZEinfo[sp][hab];
+							}else{
+								FunctGroupArray[sp].preyEatenGlobal[0][wc_id][hab] += (mortality_scalar * GRAZEinfo[sp][hab]);
+							}
+						}else{
+							if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+								FunctGroupArray[sp].preyEatenGlobal[0][habitatType][hab] += GRAZEinfo[sp][hab];
+							}else{
+								FunctGroupArray[sp].preyEatenGlobal[0][habitatType][hab] += (mortality_scalar * GRAZEinfo[sp][hab]);
+							}
+						}
 							
 					}
 				}
@@ -1003,7 +1024,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
  */
 
 int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	double NH, NO, Si, Fe, IRR, initialBiomass, DL, DR, DFscale, DFphagotroph;
+	double NH, NO, Si, Fe, IRR, initialBiomass, DL, DR, DFscale, DFphagotroph, mortality_scalar;
 	//double DFgrazeTot; Set but never used.
 	double *tracerArray;
 	int sp, predcase_sp, inv_feed_while_spawn = 1, inv_spawn_now = 0, hab;
@@ -1116,8 +1137,22 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
+
+					/* If there is a scalar to apply then grab it now */
+					if(bm->scale_all_mortality == TRUE){
+						mortality_scalar = Ecology_Get_Mortality_Scalar(bm, sp, 0);
+					}else{
+						mortality_scalar = 1.0;
+					}
+
+
 					for (hab = wc_id; hab <  bm->num_active_habitats; hab++) {
-						FunctGroupArray[sp].preyEaten[0][hab] += GRAZEinfo[sp][hab] * DFscale;
+
+						if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+							FunctGroupArray[sp].preyEaten[0][hab] += GRAZEinfo[sp][hab] * DFscale;
+						}else{
+							FunctGroupArray[sp].preyEaten[0][hab] += (mortality_scalar * GRAZEinfo[sp][hab] * DFscale);
+						}
 
 
 						/**
@@ -1135,11 +1170,18 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 						}
 
 						biomass_correction = Get_Biomass_Correction(bm, sp, habitatType);
-						bm->calcMnumPerPred[sp][guild][current_id] += (GRAZEinfo[sp][hab] * DFscale * biomass_correction);
-						bm->calcTrackedMort[sp][0][0][ongoingM2_id] += (GRAZEinfo[sp][hab] * DFscale * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
-						bm->calcTrackedPredMort[sp][0][0][guild][ongoing_id] += (GRAZEinfo[sp][hab] * DFscale * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
+						bm->calcMnumPerPred[sp][guild][current_id] += (mortality_scalar * (GRAZEinfo[sp][hab] * DFscale * biomass_correction));
+						bm->calcTrackedMort[sp][0][0][ongoingM2_id] += (mortality_scalar * (GRAZEinfo[sp][hab] * DFscale * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]));
+						bm->calcTrackedPredMort[sp][0][0][guild][ongoing_id] += (mortality_scalar * (GRAZEinfo[sp][hab] * DFscale * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]));
 					}
 				}
+			}
+
+			/* If there is a scalar to apply then grab it now */
+			if(bm->scale_all_mortality == TRUE){
+				mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
+			}else{
+				mortality_scalar = 1.0;
 			}
 
 			//DFgrazeTot = FunctGroupArray[guild].GrazeLive[cohort] * DFscale;
@@ -1149,8 +1191,8 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			 what's needed to garner nutrients for photosynthesis then as if hN = 1.0
 			 otherwise have contribution of hN = the proportion of photosynthetic nutrient
 			 need made up by the grazing. */
-			FunctGroupArray[guild].lysis[cohort] = FunctGroupArray[guild].speciesParams[KLYS_id] * initialBiomass / (hN + DFscale * (1.0 - hN)
-					+ 0.1);
+			FunctGroupArray[guild].lysis[cohort] = (mortality_scalar * (FunctGroupArray[guild].speciesParams[KLYS_id] * initialBiomass / (hN + DFscale * (1.0 - hN)
+					+ 0.1)));
 
 			/* Unlike other consumers there is no excretion (production of NH) as
 			 assimilation efficiency not growth was used in determining N obtained by
@@ -1246,7 +1288,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
  */
 int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	double *tracerArray;
-	double NH, PB, DL, DR, O2, hO_SP, potential_PB;
+	double NH, PB, DL, DR, O2, hO_SP, potential_PB, mortality_scalar;
 	double mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 	double mE_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
@@ -1282,6 +1324,13 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 									+ XPB_DR * DR + small_num))), k_PB);
 		}
 
+		/* If there is a scalar to apply then grab it now */
+		if(bm->scale_all_mortality == TRUE){
+			mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
+		}else{
+			mortality_scalar = 1.0;
+		}
+
 		FunctGroupArray[guild].growth[cohort] = max(0.0, potential_PB);
 
 		FunctGroupArray[guild].uptakeDL = FunctGroupArray[guild].growth[cohort] * boxLayerInfo->PB_DL / (PB
@@ -1290,7 +1339,7 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		FunctGroupArray[guild].uptakeDR = FunctGroupArray[guild].growth[cohort] * boxLayerInfo->PB_DR / (PB
 				* FunctGroupArray[guild].speciesParams[E4_id] + small_num);
 
-		FunctGroupArray[guild].mortality[cohort] = ((mE_sp + mL_sp) + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * PB;
+		FunctGroupArray[guild].mortality[cohort] = mortality_scalar * (((mE_sp + mL_sp) + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * PB);
 
 		FunctGroupArray[guild].prodnDR[cohort] = (FunctGroupArray[guild].uptakeDL * (1.0
 				- FunctGroupArray[guild].speciesParams[E3_id]) + FunctGroupArray[guild].mortality[cohort]
@@ -1371,7 +1420,7 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
  *
  */
 int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	double mL_sp, mE_sp, biomass, hO_SP, BB_DL, BB_DR, potential_BB, DL, DR, O2;
+	double mL_sp, mE_sp, biomass, hO_SP, BB_DL, BB_DR, potential_BB, DL, DR, O2, mortality_scalar;
 	double *tracerArray = getTracerArray(boxLayerInfo, habitatType);
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
@@ -1404,12 +1453,20 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 					max(0.0,(1.0 - biomass / (Bact_stim * XBB_DL * DL * hO_SP + Bact_stim * XBB_DR * DR * hO_SP + small_num))), k_BB);
 		}
 
+		/* If there is a scalar to apply then grab it now */
+		if(bm->scale_all_mortality == TRUE){
+			mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
+		}else{
+			mortality_scalar = 1.0;
+		}
+
+
 		FunctGroupArray[guild].growth[cohort] = max(0.0, potential_BB);
 		FunctGroupArray[guild].uptakeDL = FunctGroupArray[guild].growth[cohort] * BB_DL / (biomass
 				* FunctGroupArray[guild].speciesParams[E3_id]);
 		FunctGroupArray[guild].uptakeDR = FunctGroupArray[guild].growth[cohort] * BB_DR / (biomass
 				* FunctGroupArray[guild].speciesParams[E4_id]);
-		FunctGroupArray[guild].mortality[cohort] = ((mL_sp + mE_sp) + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * biomass;
+		FunctGroupArray[guild].mortality[cohort] = mortality_scalar * (((mL_sp + mE_sp) + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * biomass);
 
 		bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
@@ -1464,7 +1521,7 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	int preyID, sp, hab;
 	double *tracerArray = getTracerArray(boxLayerInfo, habitatType);
-	double biomass, eatBiomass, hO_SP, area_hab, NumSp, x_Sp, BB_scale, avail_fishfood = 0.0, realised_mum;
+	double biomass, eatBiomass, hO_SP, area_hab, NumSp, x_Sp, BB_scale, avail_fishfood = 0.0, realised_mum, mortality_scalar;
 	double Crwd_Effect = 1.0;
 	double O2 = boxLayerInfo->localWCTracers[Oxygen_i];
 	double DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
@@ -1573,8 +1630,20 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 
 			if (FunctGroupArray[sp].isVertebrate == FALSE) {
 
+				/* If there is a scalar to apply then grab it now */
+				if(bm->scale_all_mortality == TRUE){
+					mortality_scalar = Ecology_Get_Mortality_Scalar(bm, sp, 0);
+				}else{
+					mortality_scalar = 1.0;
+				}
+
 				for (hab = wc_id; hab <  bm->num_active_habitats; hab++) {
-					FunctGroupArray[sp].preyEaten[0][hab] += GRAZEinfo[sp][hab];
+					/* if age structured scaling will take place later */
+					if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+						FunctGroupArray[sp].preyEaten[0][hab] += GRAZEinfo[sp][hab];
+					}else{
+						FunctGroupArray[sp].preyEaten[0][hab] += (mortality_scalar * GRAZEinfo[sp][hab]);
+					}
 
 					/**
 					if((sp == bm->which_check) && (GRAZEinfo[sp][hab] > 0)){
@@ -1590,12 +1659,17 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 					}
 
 					biomass_correction = Get_Biomass_Correction(bm, sp, habitatType);
-					bm->calcMnumPerPred[sp][guild][current_id] += (GRAZEinfo[sp][hab] * biomass_correction);
-					bm->calcTrackedMort[sp][0][0][ongoingM2_id] += (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
-					bm->calcTrackedPredMort[sp][0][0][guild][ongoing_id] += (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
+					bm->calcMnumPerPred[sp][guild][current_id] += (mortality_scalar * (GRAZEinfo[sp][hab] * biomass_correction));
+					bm->calcTrackedMort[sp][0][0][ongoingM2_id] += (mortality_scalar * (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]));
+					bm->calcTrackedPredMort[sp][0][0][guild][ongoing_id] += (mortality_scalar * (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]));
 
 					if (FunctGroupArray[guild].diagTol == 2 && it_count == 1){
-						FunctGroupArray[sp].preyEatenGlobal[0][epi_id][hab] += GRAZEinfo[sp][hab];
+						/* if age structured scaling will take place later */
+						if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+							FunctGroupArray[sp].preyEatenGlobal[0][epi_id][hab] += GRAZEinfo[sp][hab];
+						}else{
+							FunctGroupArray[sp].preyEatenGlobal[0][epi_id][hab] += (mortality_scalar * GRAZEinfo[sp][hab]);
+						}
 						
 					}
 				}
@@ -1657,7 +1731,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
  */
 int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	int preyID, predcase_sp, sp, hab, prey;
-	double biomass, eatBiomass, BB_scale, hO_SP, depth_scalar = 1.0, prey_avail = 0.0, area_hab, realised_mum;
+	double biomass, eatBiomass, BB_scale, hO_SP, depth_scalar = 1.0, prey_avail = 0.0, area_hab, realised_mum, mortality_scalar;
 	int inv_feed_while_spawn = 1;
 	int inv_spawn_now = 0;
 	double inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
@@ -1740,12 +1814,28 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 #else
 			sp = preyID;
 #endif
+
+				/* If there is a scalar to apply then grab it now */
+				if(bm->scale_all_mortality == TRUE){
+					mortality_scalar = Ecology_Get_Mortality_Scalar(bm, sp, 0);
+				}else{
+					mortality_scalar = 1.0;
+				}
+				
 			if (FunctGroupArray[sp].isVertebrate == FALSE) {
 				for (hab = 0; hab <  bm->num_active_habitats; hab++) {
 					//TODO: - See if we cna use this?
 					//if (FunctGroupArray[sp].isWCActiveOnly == FALSE) {
-					if (FunctGroupArray[sp].groupType != LG_PHY && FunctGroupArray[sp].groupType != DINOFLAG && FunctGroupArray[sp].groupType != SM_PHY) {
-						FunctGroupArray[sp].preyEaten[0][hab] += GRAZEinfo[sp][hab];
+					if (FunctGroupArray[sp].groupType != LG_PHY && FunctGroupArray[sp].groupType != DINOFLAG && FunctGroupArray[sp].groupType != SM_PHY) {\
+
+						/* if age structured scaling will take place later */
+						if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+							FunctGroupArray[sp].preyEaten[0][hab] += GRAZEinfo[sp][hab];
+							FunctGroupArray[sp].preyEatenGlobal[0][epi_id][hab] += GRAZEinfo[sp][hab];
+						}else{
+							FunctGroupArray[sp].preyEaten[0][hab] += (mortality_scalar * GRAZEinfo[sp][hab]);
+							FunctGroupArray[sp].preyEatenGlobal[0][epi_id][hab] += (mortality_scalar * GRAZEinfo[sp][hab]);
+						}
 
 
 						/**
@@ -1761,19 +1851,18 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 							Loose_Element_From_Prey(bm, boxLayerInfo, hab, sp, 0, GRAZEinfo[sp][hab], epi_id, isGlobal);
 						}
 
-						FunctGroupArray[sp].preyEatenGlobal[0][epi_id][hab] += GRAZEinfo[sp][hab];
 
 						biomass_correction = Get_Biomass_Correction(bm, sp, habitatType);
-						bm->calcMnumPerPred[sp][guild][current_id] += (GRAZEinfo[sp][hab] * biomass_correction);
-						bm->calcTrackedMort[sp][0][0][ongoingM2_id] += (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
-						bm->calcTrackedPredMort[sp][0][0][guild][ongoing_id] += (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
+						bm->calcMnumPerPred[sp][guild][current_id] += (mortality_scalar * (GRAZEinfo[sp][hab] * biomass_correction));
+						bm->calcTrackedMort[sp][0][0][ongoingM2_id] += (mortality_scalar * (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]));
+						bm->calcTrackedPredMort[sp][0][0][guild][ongoing_id] += (mortality_scalar* (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]));
 
 					}
 				}
 			}
 			if (FunctGroupArray[sp].groupType == LG_PHY || FunctGroupArray[sp].groupType == DINOFLAG || FunctGroupArray[sp].groupType == SM_PHY) {
 				b += GRAZEinfo[sp][wc_id];
-				FunctGroupArray[sp].preyEaten[0][sed_id] += GRAZEinfo[sp][wc_id];
+				FunctGroupArray[sp].preyEaten[0][sed_id] += ( mortality_scalar * GRAZEinfo[sp][wc_id]);
 
 				if(bm->track_atomic_ratio == TRUE && FunctGroupArray[sp].groupType != LAB_DET && FunctGroupArray[sp].groupType != REF_DET){
 				
@@ -1782,7 +1871,7 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 
 				}
 
-				FunctGroupArray[sp].preyEatenGlobal[0][epi_id][sed_id] += GRAZEinfo[sp][wc_id];
+				FunctGroupArray[sp].preyEatenGlobal[0][epi_id][sed_id] += (mortality_scalar * GRAZEinfo[sp][wc_id]);
 			}
 		}
 
