@@ -205,7 +205,7 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 					filePosition = ftell(inputFP);
 					/* Check we don't have any duplicate entries */
 					set_keyprm_errfn(quiet);
-					if(skipToKeyEndNoRewind(inputFP,varStr) > 0){
+					if(skipToKeyEndNoRewind(inputFP,fileName, varStr) > 0){
 						quit("Duplicate key found %s\n", varStr);
 						abort();
 					}
@@ -818,7 +818,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				filePosition = ftell(inputFP);
 				/* Check we don't have any duplicate entries */
 				set_keyprm_errfn(quiet);
-				if(skipToKeyEndNoRewind(inputFP,varStr) > 0){
+				if(skipToKeyEndNoRewind(inputFP,fileName, varStr) > 0){
 					quit("Duplicate key found %s\n", varStr);
 					abort();
 				}
