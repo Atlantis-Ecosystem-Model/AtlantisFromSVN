@@ -952,14 +952,17 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
 		// Check that this is an invertebrate.
-		if (FunctGroupArray[sp].isVertebrate == TRUE && FunctGroupArray[sp].isMobile) {
-			sp_active = (int) (FunctGroupArray[sp].speciesParams[flagactive_id]);
-			if (sp_active == 2)
-				sp_active = 1;
+		if (FunctGroupArray[sp].isVertebrate == TRUE){
+ 			if(FunctGroupArray[sp].isMobile == TRUE){
 
-			for (b = 0; b < bm->wcnz; b++) {
-				recruit_vdistrib[b][sp] = FunctGroupArray[sp].distrib_VERTICAL[sp_active][b][0];
-			}
+				sp_active = (int) (FunctGroupArray[sp].speciesParams[flagactive_id]);
+				if (sp_active == 2)
+					sp_active = 1;
+
+				for (b = 0; b < bm->wcnz; b++) {
+					recruit_vdistrib[b][sp] = FunctGroupArray[sp].distrib_VERTICAL[sp_active][b][0];
+				}
+ 			}
 
 			/* Handling of number of initial recruits in water column done
 			 in AnnualBiology() */
