@@ -2081,6 +2081,10 @@ void modelshutdown(MSEBoxModel *bm) {
 	free2d(dvol);
 	free3d(dtr);
 
+	 if (bm->flagdietcheck) {
+		// If age structured diets required then free up the array.
+		free5d(bm->totDiet);
+	}
 
 	free1d(bm->init_scalar);
 	if(bm->estBo)
