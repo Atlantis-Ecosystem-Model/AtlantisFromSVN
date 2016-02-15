@@ -116,23 +116,24 @@ void readSolar(MSEBoxModel *bm, char *tunit){
 		quit("tempsalt_init: Can't open %s%s\n", bm->inputFolder, bm->forceIfname);
 
 	/* Read short wave radiation input */
-	readkeyprm_s(fp, "Solar_radiation", buf);
+	if(readkeyprm_s(fp, "Solar_radiation", buf) > 0){
 
-	printf("buf = %s\n",buf);
-
-	if(strstr(buf, ".ts") != NULL){
-		read_bm_ts_rewind(bm, "Solar_radiation", &bm->swr, tunit, "swr", "W m-2", &bm->swr_id, &bm->swr_rewindid, warn);
-        printf("Loaded solar time series from ts file\n");
-	} else if(strstr(buf, ".nc") != NULL){
-		if(strcmp(buf, ".nc")){
-			init_SolarData(bm, fp, &bm->swrinput, "swr", "swr","swr", 0, 1000);
-			bm->swrinput.curFile = 0;
-			open_phyprop(bm, &(bm->swrinput));
-			get_property(bm, &(bm->swrinput));
-            printf("Loaded solar time series from nc file\n");
-        }
-    } else {
-        warn("readSolar: No recognised format of solar radiation input file %s in forcing prm file. This assume that Atlantis wil claculate light based on location\n", buf);
+		if(strstr(buf, ".ts") != NULL){
+			read_bm_ts_rewind(bm, "Solar_radiation", &bm->swr, tunit, "swr", "W m-2", &bm->swr_id, &bm->swr_rewindid, warn);
+			printf("Loaded solar time series from ts file\n");
+		} else if(strstr(buf, ".nc") != NULL){
+			if(strcmp(buf, ".nc")){
+				init_SolarData(bm, fp, &bm->swrinput, "swr", "swr","swr", 0, 1000);
+				bm->swrinput.curFile = 0;
+				open_phyprop(bm, &(bm->swrinput));
+				get_property(bm, &(bm->swrinput));
+				printf("Loaded solar time series from nc file\n");
+			}
+		} else {
+			warn("readSolar: No recognized format of solar radiation input file %s in forcing prm file. This assumes that Atlantis will calculate light based on location\n", buf);
+		}
+	}else{
+		warn("readSolar: No solar radiation input file found in forcing prm file. This assumes that Atlantis will calculate light based on location\n");
 	}
 	fclose(fp);
 }
