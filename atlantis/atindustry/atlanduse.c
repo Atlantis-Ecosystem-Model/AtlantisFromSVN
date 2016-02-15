@@ -16,7 +16,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <atIndustryStruct.h>
-#include "atindustry.h"
+#include "atIndustry.h"
 
 /****************************************************************************************************************************************************/
 // Prototypes
