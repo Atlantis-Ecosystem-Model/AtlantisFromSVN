@@ -327,7 +327,9 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 	layer_coords(bm, llogfp);
 
 	/* Write total inputs */
-	writeInputs(bm->atPhysicsModule->inpfp, bm, bm->atPhysicsModule->totinp);
+	if (bm->t >= bm->inputs_toutNext){
+		writeInputs(bm->atPhysicsModule->inpfp, bm, bm->atPhysicsModule->totinp);
+	}
 }
 
 /** Area inputs of fresh water - precipitation and evaporation
