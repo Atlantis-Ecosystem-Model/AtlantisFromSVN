@@ -78,6 +78,10 @@ void hydro_init(MSEBoxModel *bm)
     /* While here read what time reference the time series will be using */
     readkeyprm_i(fp,"ts_on_hydro_time",&bm->ts_on_hydro_time);
     
+    /* What frequency should we write out the inputs.ts and export.ts files? */
+    time_sec_param(fp,"inputs_tout",&bm->inputs_tout);
+    bm->inputs_toutNext = 0;
+
     /* Allocate memory for file names if necessary */
     if( !bm->hd.fname )
 		bm->hd.fname = c_alloc2d(BMSLEN,bm->hd.nfiles);
