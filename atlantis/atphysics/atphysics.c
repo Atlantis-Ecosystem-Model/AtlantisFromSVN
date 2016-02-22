@@ -645,6 +645,11 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 		Get_Ice(bm, llogfp);
 	}
 
+	/* Update the next time to write out the inputs or exports file - do it once both files are written out.*/
+	if (bm->t >= bm->inputs_toutNext){
+		bm->inputs_toutNext = bm->t + bm->inputs_tout;
+	}
+
 }
 
 void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg) {

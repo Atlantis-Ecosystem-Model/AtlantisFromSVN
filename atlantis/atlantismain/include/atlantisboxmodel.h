@@ -3171,6 +3171,9 @@ typedef struct {
 	double tburnday; /* day of run where burn-in conditions relaxed */
     int ts_on_hydro_time;  /* whether forcing time series in physics file in terms of t or hd.t */
 
+    double inputs_tout; /* Frequency of the inputs.ts and export.ts file */
+    double inputs_toutNext; /* Next output time. */
+
 	/* Physical  parameters */
 	int tidal; /* Whether model tidal or not - based on dt used (if dr < 43200) */
 	int max_nconn; /* Maximum number of connections for any one box in the model domain */
