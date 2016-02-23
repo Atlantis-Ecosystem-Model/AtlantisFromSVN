@@ -305,6 +305,9 @@
 #endif
 #include <atPhysicsModule.h>
 
+#include <atReportCardLib.h>
+
+
 #define doubleINPUT  double
 #define double double
 
@@ -3783,6 +3786,8 @@ typedef struct {
 	char brokerLinkageprmIfname[BMSLEN];
 	double clamDay;
 
+	char reportprmIfname[BMSLEN];	/* report card prm file */
+
 	char startfname[BMSLEN]; /**< output base name - readin from command line and
 	 stored here so can create other files with this
 	 as start/basis */
@@ -5165,8 +5170,9 @@ typedef struct {
 	int useRBCTiers;    /**< Whether doing tiered assessments or not */
     int useGenMnomial;  /**< How generate the length and age data - whether with GenMnomial or standard in atassess */
 
-    
-/*@}*/
+    /*@}*/
+
+    ReportCard *reportCard;
 
 } MSEBoxModel;
 

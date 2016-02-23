@@ -147,6 +147,8 @@
 #include "atCLAMLinkLib.h"
 #endif
 
+#include "atReportCard.h"
+
 
 
 #ifdef _WIN32
@@ -627,6 +629,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	logfp = NULL;
 	haltfp = NULL;
+	int do_ReportCard = 0;
 
 #ifdef _STUDIO
 	_CrtSetDbgFlag(_CRTDBG_CHECK_ALWAYS_DF);
@@ -774,6 +777,18 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 				argc--;
 				break;
+
+			/* gladstone report card input values */
+			case 'g':
+				if (argc < 2)
+					Util_Usage();
+				strncpy(bm->reportprmIfname, *++argv, BMSLEN);
+				argc--;
+				do_ReportCard = 1;
+
+
+				break;
+
 			default:
 				Util_Usage();
 				break;
@@ -782,6 +797,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 			Util_Usage();
 		}
 	}
+
+	printf("do_ReportCard = %d\n", do_ReportCard);
+
 
 	if (strcmp(bm->functionGroupIfname, "") == 0) {
 		Util_Usage();
@@ -1393,6 +1411,11 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	}
 	printf("going CLAM init\n");
 #endif
+
+	if(do_ReportCard){
+		Report_Card_Init(bm, bm->reportprmIfname);
+	}
+
 
 	/* Before start model run make sure any updates to vertebrate numbers due to run.prm rescaling
 	 are reflected in NTracers before printout first value
@@ -2075,6 +2098,9 @@ void modelshutdown(MSEBoxModel *bm) {
 
 	printf("Freeing physiochem property memory\n");
 	Ecology_PhysioChem_Free(bm);
+
+	if(bm->reportCard)
+		Report_Card_Free(bm);
 
 	/* Free up the structures allocated by the util lib */
 	Util_Free(bm);
