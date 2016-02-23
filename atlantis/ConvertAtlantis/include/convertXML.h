@@ -32,6 +32,7 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Convert_Fisheries_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void xmlSaveFormatFileDestFolder(char *destFolder, char *fileName, xmlDocPtr doc, int number);
+void Convert_ReportCard_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 
 /**
  * These define the type of error checking done when parameters are read in.
