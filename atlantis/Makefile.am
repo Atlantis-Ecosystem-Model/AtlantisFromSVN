@@ -2,7 +2,7 @@ AUTOMAKE_OPTIONS = foreign
 
   
 SUBDIRS = ConvertAtlantis atassess atecology ateconomic atlantisUtil \
-	 atharvest atmanage atimplementation atphysics sjwlib atSS3Link \
+	 atharvest atmanage atimplementation atphysics sjwlib atSS3Link atReportCard \
      atindustry
 
 if BROKER_LINK_ENABLED

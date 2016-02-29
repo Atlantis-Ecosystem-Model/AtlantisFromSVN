@@ -28,7 +28,6 @@ void BoxRegionContribXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	*(strPtr) = '\0';
 
 	groupNode = Util_XML_Get_Or_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "BoxRegionContrib");
-
 	Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, groupNode, str, valueStr);
 }
 
@@ -38,110 +37,65 @@ void RegionBoxContribXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	int boxIndex ;
 	char boxString[STRLEN];
 
-
 	str = str + strlen("region_box_contrib_");
 	boxIndex = atoi(str);
-
 	sprintf(boxString, "box_%d", boxIndex);
 
-
 	groupNode = Util_XML_Get_Or_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "RegionBoxContrib");
-
 	Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, groupNode, boxString, valueStr);
 }
-
-void MeasureXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
-
-	//xmlNodePtr groupNode;
-	int measureIndex ;
-	//char boxString[STRLEN];
-
-
-	str = str + strlen("measure.");
-	measureIndex = atoi(str);
-
-	printf("measureIndex = %d\n", measureIndex);
-
-//	sprintf(boxString, "box_%d", boxIndex);
-//
-//
-//	groupNode = Util_XML_Get_Or_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "RegionBoxContrib");
-//
-//	Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, groupNode, boxString, valueStr);
-}
-
 
 
 void createMeasureXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	int num_measures, measureIndex;
 	xmlNodePtr groupingNode, subGroupingNode;
-	char paramString[STRLEN];
-	char groupString[STRLEN];
-
+	char paramString[STRLEN], groupString[STRLEN];
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Measurement Information", "Measurement Information", "", "");
 
-
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "num_measures", "Number of measures.", "", XML_TYPE_INTEGER,"0");
-
 	num_measures = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "num_measures");
-
 
 	for (measureIndex = 0; measureIndex < num_measures; measureIndex++){
 
 		sprintf(groupString, "measure.%d", measureIndex);
-
 		subGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, groupString, "Measure Information", "", "");
 
 		sprintf(paramString, "measure.%d.name", measureIndex);
 		Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Measure Name", "", XML_TYPE_STRING,"");
 
-
 		sprintf(paramString, "measure.%d.num_tracers", measureIndex);
 		Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Number of tracers", "", XML_TYPE_INTEGER,"");
 
-		sprintf(paramString, "measure.%d.tracer_name", measureIndex);
-
+		sprintf(paramString, "measure.%d.tracer_names", measureIndex);
 		Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
 					"The names tracers.",
 					"", XML_TYPE_STRINGARRAY, -1, FALSE, NULL, NULL);
 
-
 		sprintf(paramString, "measure.%d.sampling_type", measureIndex);
 		Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Sampling type", "", XML_TYPE_INTEGER,"");
+
+		sprintf(paramString, "measure.%d.region_guidelines", measureIndex);
+		Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
+					"The region guideline values",
+					"", XML_TYPE_FLOATARRAY, -1, FALSE, NULL, NULL);
+
+		sprintf(paramString, "measure.%d.guideline_units", measureIndex);
+		Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Measure Units", "", XML_TYPE_STRING,"");
 	}
 }
 
+/**
+ * Create the setup XML code.
+ *
+ *
+ */
 
+static void createReportCardSetupXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
-void Convert_ReportCard_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
-	xmlDocPtr doc;
-	xmlNodePtr rootnode;
-	xmlNodePtr groupingNode;
-	FILE *fp;
 	int num_regions;
-
-
-	/* Init libxml */
-	xmlInitParser();
-	LIBXML_TEST_VERSION
-
-	if ((fp = Open_Input_File(bm->inputFolder, fileName, "rt")) == NULL) {
-		quit("Cannot open run input file %s%s\n", bm->inputFolder, fileName);
-	}
-
-	doc = xmlNewDoc((unsigned char *) "1.0");
-
-	if (doc == NULL) {
-		fprintf(stderr, "Document not created successfully. \n");
-		return;
-	}
-
-	rootnode = xmlNewDocNode(doc, NULL, (const xmlChar*) AtlantisXMLObjectNAMES[ATLANTIS_ATTRIBUTE_GROUP], NULL);
-	Util_XML_Add_Node_Property(rootnode, AtlantisXMLObjectNAMES[ATLANTIS_ATTRIBUTE_GROUP][ATTRIBUTE_NAME], "AtlantisReportCardParameters");
-
-	xmlDocSetRootElement(doc, rootnode);
+	xmlNodePtr groupingNode;
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "ReportCardParams", "Report Card setup parameters", "", "");
 
@@ -160,11 +114,40 @@ void Convert_ReportCard_To_XML(MSEBoxModel *bm, char *fileName, char *outputFile
 	Parse_File(bm, fp, fileName, groupingNode, "RegionBoxContrib", "^region_box_contrib_", "Regional box contribution", "", XML_TYPE_FLOATARRAY, num_regions,
 			TRUE, NULL, RegionBoxContribXMLFunction);
 
+}
 
 
+/**
+ * Create the report card XML document.
+ *
+ *
+ */
+void Convert_ReportCard_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
+	xmlDocPtr doc;
+	xmlNodePtr rootnode;
+	FILE *fp;
+
+	/* Init libxml */
+	xmlInitParser();
+	LIBXML_TEST_VERSION
+
+	if ((fp = Open_Input_File(bm->inputFolder, fileName, "rt")) == NULL) {
+		quit("Cannot open run input file %s%s\n", bm->inputFolder, fileName);
+	}
+
+	doc = xmlNewDoc((unsigned char *) "1.0");
+	if (doc == NULL) {
+		fprintf(stderr, "Document not created successfully. \n");
+		return;
+	}
+
+	rootnode = xmlNewDocNode(doc, NULL, (const xmlChar*) AtlantisXMLObjectNAMES[ATLANTIS_ATTRIBUTE_GROUP], NULL);
+	Util_XML_Add_Node_Property(rootnode, AtlantisXMLObjectNAMES[ATLANTIS_ATTRIBUTE_GROUP][ATTRIBUTE_NAME], "AtlantisReportCardParameters");
+
+	xmlDocSetRootElement(doc, rootnode);
+
+	createReportCardSetupXML(bm, fp, fileName, doc, rootnode);
 	createMeasureXML(bm, fp, fileName, doc, rootnode);
-
-
 
 	/* Save to the output file */
 	xmlSaveFormatFileDestFolder(bm->destFolder, outputFileName, doc, 1);

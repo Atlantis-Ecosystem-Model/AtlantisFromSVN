@@ -2,7 +2,7 @@ include $(top_srcdir)/PreRules.am
 
 lib_LIBRARIES=libatReportCard.a
 
-c_sources = atReportCard.c
+c_sources = atReportCard.c atReportCardIO.c atReportSample.c
 h_sources  = $(top_srcdir)/atReportCard/include/atReportCard.h  
 
 libatReportCard_adir=$(includedir)/atReportCard

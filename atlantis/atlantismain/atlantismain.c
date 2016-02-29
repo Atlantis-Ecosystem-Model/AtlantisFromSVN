@@ -485,6 +485,19 @@ int runNextTimeStep(MSEBoxModel *bm){
 	/* Calculate updated sediment properties */
 	sedprops(bm);
 
+	/* Do report card sampling */
+	if(bm->reportCard){
+
+		if ((bm->DofM == 0) && bm->first_timestep_day && bm->dayt > 0)
+
+			//if ((bm->TofY == 0) && bm->first_timestep_day && bm->dayt > 0)
+
+			Yearly_Report_Card_Calculations(bm);
+
+		Report_Card_Sample(bm);
+	}
+
+
 	/* Update time and step number */
 	bm->t += bm->dt;
 	bm->nt++;

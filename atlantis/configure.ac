@@ -190,7 +190,9 @@ AC_CONFIG_FILES([Makefile
              atlink/Makefile
              atbrokerlink/Makefile
              atCLAMLink/Makefile    
-             atSS3Link/Makefile                            
+             atSS3Link/Makefile   
+             atReportCard/Makefile
+             sjwlib/Makefile                         
              atmanage/Makefile
              atharvest/Makefile
              atimplementation/Makefile

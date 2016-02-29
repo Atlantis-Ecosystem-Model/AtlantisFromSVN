@@ -33,12 +33,14 @@ typedef struct{
 }ReportCardRegions;
 
 typedef struct{
-	char *measureName;
+	char measureName[2000];
 	int numTracers;
 	char **tracerNames;
+	int *tracerIndicies;
 
 	SAMPLING_LOCATIONS samplingLocation;
 	SAMPLING_TYPE samplingType;
+	char units[2000];
 
 
 
@@ -49,7 +51,12 @@ typedef struct{
 	double *boxGuidelines;
 
 	/* The samping values */
-	double *boxSamples;
+	double **boxSamples;
+
+	double *yearlyBoxAverage;	/* The yearly averages of the measures */
+
+
+	double *boxIndices;	/* The actual box measure indices - these will be values between 0 - 1 */
 
 
 
@@ -65,6 +72,9 @@ typedef struct{
 
 	/* frequency of the sampling - read in from input file */
 	double samplingFrequency;
+	double nextSampleTime;
+
+	int numSamples;
 
 	int numRegions;
 	ReportCardRegions *regions;
