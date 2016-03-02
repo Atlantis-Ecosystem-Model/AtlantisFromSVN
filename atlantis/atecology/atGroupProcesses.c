@@ -1275,7 +1275,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
  */
 
 int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	double NH, NO, Si, Fe, IRR, initialBiomass, DL, DR, DFscale, DFphagotroph;
+	double NH, NO, Si, Fe, IRR, initialBiomass, DL, DR, DFscale, DFphagotroph, mortality_scalar;
 	//double DFgrazeTot; Set but never used.
 	double *tracerArray;
 	int predcase_sp, inv_feed_while_spawn = 1, inv_spawn_now = 0;
@@ -1409,6 +1409,13 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 					}
 				}
 			}
+			/* If there is a scalar to apply then grab it now */
+			if(bm->scale_all_mortality == TRUE){
+				mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
+			}else{
+				mortality_scalar = 1.0;
+			}
+
 			//DFgrazeTot = FunctGroupArray[guild].GrazeLive[cohort] * DFscale;
 
 			/* Must modify nutrient stress related lysis of dinoflagellates to take
@@ -1416,8 +1423,8 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			 what's needed to garner nutrients for photosynthesis then as if hN = 1.0
 			 otherwise have contribution of hN = the proportion of photosynthetic nutrient
 			 need made up by the grazing. */
-			FunctGroupArray[guild].lysis[cohort] = FunctGroupArray[guild].speciesParams[KLYS_id] * initialBiomass / (hN + DFscale * (1.0 - hN)
-					+ 0.1);
+			FunctGroupArray[guild].lysis[cohort] = (mortality_scalar * (FunctGroupArray[guild].speciesParams[KLYS_id] * initialBiomass / (hN + DFscale * (1.0 - hN)
+					+ 0.1)));
 
 			/* Unlike other consumers there is no excretion (production of NH) as
 			 assimilation efficiency not growth was used in determining N obtained by
@@ -1530,7 +1537,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
  */
 int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	double *tracerArray;
-	double NH, PB, DL, DR, O2, hO_SP, potential_PB;
+	double NH, PB, DL, DR, O2, hO_SP, potential_PB, mortality_scalar;
 	double mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 	double mE_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
     double mS_sp = Acidif_Mort(bm, guild);
@@ -1567,6 +1574,13 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 									+ XPB_DR * DR + small_num))), k_PB);
 		}
 
+		/* If there is a scalar to apply then grab it now */
+		if(bm->scale_all_mortality == TRUE){
+			mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
+		}else{
+			mortality_scalar = 1.0;
+		}
+
 		FunctGroupArray[guild].growth[cohort] = max(0.0, potential_PB);
 
 		FunctGroupArray[guild].uptakeDL = FunctGroupArray[guild].growth[cohort] * boxLayerInfo->PB_DL / (PB
@@ -1575,8 +1589,8 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		FunctGroupArray[guild].uptakeDR = FunctGroupArray[guild].growth[cohort] * boxLayerInfo->PB_DR / (PB
 				* FunctGroupArray[guild].speciesParams[E4_id] + small_num);
 
-		FunctGroupArray[guild].mortality[cohort] = ((mS_sp + mE_sp + mL_sp) + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * PB;
 
+		FunctGroupArray[guild].mortality[cohort] = mortality_scalar * (((mS_sp + mE_sp + mL_sp) + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * PB);
 		FunctGroupArray[guild].prodnDR[cohort] = (FunctGroupArray[guild].uptakeDL * (1.0
 				- FunctGroupArray[guild].speciesParams[E3_id]) + FunctGroupArray[guild].mortality[cohort]
 				* FunctGroupArray[guild].speciesParams[FDMort_id]) * FPB_DR;
@@ -1655,7 +1669,7 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
  *
  */
 int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	double mL_sp, mE_sp, mS_sp, biomass, hO_SP, BB_DL, BB_DR, potential_BB, DL, DR, O2;
+	double mL_sp, mE_sp, mS_sp, biomass, hO_SP, BB_DL, BB_DR, potential_BB, DL, DR, O2, mortality_scalar;
 	double *tracerArray = getTracerArray(boxLayerInfo, habitatType);
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
@@ -1694,12 +1708,20 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 					max(0.0,(1.0 - biomass / (Bact_stim * XBB_DL * DL * hO_SP + Bact_stim * XBB_DR * DR * hO_SP + small_num))), k_BB);
 		}
 
+		/* If there is a scalar to apply then grab it now */
+		if(bm->scale_all_mortality == TRUE){
+			mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
+		}else{
+			mortality_scalar = 1.0;
+		}
+
+
 		FunctGroupArray[guild].growth[cohort] = max(0.0, potential_BB);
 		FunctGroupArray[guild].uptakeDL = FunctGroupArray[guild].growth[cohort] * BB_DL / (biomass
 				* FunctGroupArray[guild].speciesParams[E3_id] + small_num);
 		FunctGroupArray[guild].uptakeDR = FunctGroupArray[guild].growth[cohort] * BB_DR / (biomass
 				* FunctGroupArray[guild].speciesParams[E4_id] + small_num);
-		FunctGroupArray[guild].mortality[cohort] = ((mS_sp + mL_sp + mE_sp) + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * biomass;
+		FunctGroupArray[guild].mortality[cohort] = mortality_scalar * (((mS_sp + mL_sp + mE_sp) + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * biomass);
 
 		bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
 

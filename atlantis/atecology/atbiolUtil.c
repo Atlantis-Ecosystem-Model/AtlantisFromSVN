@@ -299,7 +299,8 @@ double Ecology_Get_Linear_Mortality(MSEBoxModel *bm, int sp, int cohort, int isA
 			fprintf(bm->logFile, "FunctGroupArray[%s].contaminantSpMort[%d] = %e\n", FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].contaminantSpMort[cohort]);*/
 		
 	}
-	if (bm->use_external_scaling) {
+
+	if (bm->use_external_scaling && bm->scale_all_mortality == FALSE) {
 		if(bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][MORT_INDEX_ID] != -1){
 			scalar = Get_Group_Scalar(bm, bm->externalBiologyInput, bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][MORT_INDEX_ID], bm->current_box, bm->current_layer);
 
@@ -307,6 +308,25 @@ double Ecology_Get_Linear_Mortality(MSEBoxModel *bm, int sp, int cohort, int isA
 		}
 	}
 	return mL;
+}
+
+
+/**
+ * Get the linear mortality of a group. If external scaling is enable then the returned value will be scaled.
+ *
+ *
+ */
+double Ecology_Get_Mortality_Scalar(MSEBoxModel *bm, int sp, int cohort){
+	double scalar = 1.0;
+
+	if (bm->use_external_scaling && bm->scale_all_mortality == TRUE) {
+		if(bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][MORT_INDEX_ID] != -1){
+			scalar = Get_Group_Scalar(bm, bm->externalBiologyInput, bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][MORT_INDEX_ID], bm->current_box, bm->current_layer);
+
+			return scalar;
+		}
+	}
+	return 1.0;
 }
 
 /**

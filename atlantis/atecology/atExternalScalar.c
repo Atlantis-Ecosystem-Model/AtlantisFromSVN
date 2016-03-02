@@ -45,6 +45,7 @@ void Init_External_Scalars(MSEBoxModel *bm) {
 	/* Read the list of files */
 	set_keyprm_errfn(warn);
 	readkeyprm_i(fp, "use_external_scaling", &bm->use_external_scaling);
+
 	set_keyprm_errfn(quit);
 
 	if (bm->use_external_scaling) {
@@ -53,6 +54,8 @@ void Init_External_Scalars(MSEBoxModel *bm) {
 
 		/* Read the list of files */
 		readkeyprm_s(fp, "externalBiologyForcingFile", bm->externalBiologyInput->fname);
+		readkeyprm_i(fp, "scale_all_mortality", &bm->scale_all_mortality);
+
 
 		/* Allocate memory for the species lookup data */
 		bm->externalBiologyInput->Species_Cohort_Lookup = Util_Alloc_Init_3D_Int(NUM_BIOLOGY_SCALAR, bm->K_num_max_cohort, bm->K_num_tot_sp, -1);
@@ -65,6 +68,8 @@ void Init_External_Scalars(MSEBoxModel *bm) {
 
 		/* Read in the first chunk of netcdf data */
 		Get_Scalar_Property(bm, bm->externalBiologyInput);
+	}else{
+		bm->scale_all_mortality = FALSE;
 	}
 
 	fclose(fp);
