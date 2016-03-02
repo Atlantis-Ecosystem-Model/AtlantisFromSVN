@@ -4306,6 +4306,7 @@ typedef struct {
 	 * Data for external biology forcing.
 	 */
 	int use_external_scaling;
+	int scale_all_mortality;	/* If true then scale all of the mortality of the groups */
 	EcologyScalarData *externalBiologyInput;
 
 	/**@name
