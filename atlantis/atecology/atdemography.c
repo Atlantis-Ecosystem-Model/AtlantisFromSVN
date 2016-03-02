@@ -3918,6 +3918,10 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 				}
 
 				if (did_something) {
+
+					/* tag that we need to at a mat update - this will force a call to Reset_Mortality */
+					FunctGroupArray[species].speciesParams[need_matupdate_id] = 1;
+
 					/** Update Pools - shifting biomass agins and lost to reproduction and adding in any new recruits **/
 					Update_Invert_Aging(bm, localWCTracers, species, cohort, sp_Age_Now, stock_id, ij, wclayer, do_debug, llogfp);
 
@@ -3925,7 +3929,9 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 					Update_Migration_Array(bm, species, cohort, maxstock_id, do_debug, llogfp);
 
 					/** Update final box-age distributions **/
-					Update_Invert_Cohorts(bm, species, stock_id, maxstock_id, llogfp);
+					if(cohort == 0){
+						Update_Invert_Cohorts(bm, species, stock_id, maxstock_id, llogfp);
+					}
 				}
 
 				if (sp_Age_Now ){
@@ -4259,6 +4265,14 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 				}
 				bm->calcNstart[sp][expect_id] = biomass;
 				bm->calcNstartPerPred[sp][expect_id] = biomass;
+			}
+			else if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+
+				/* Do we need to update the mortality output values */
+				if(FunctGroupArray[sp].speciesParams[need_matupdate_id] == 1){
+					Reset_Mortality(bm, sp);
+					FunctGroupArray[sp].speciesParams[need_matupdate_id]  = 0;
+				}
 			}
 		}
 	}
@@ -4611,9 +4625,6 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxst
 			}
 		}
 	}
-
-	/* Updating starting biomass for age structured invertebrate pools here */
-	Reset_Mortality(bm, species);
 
 	return;
 

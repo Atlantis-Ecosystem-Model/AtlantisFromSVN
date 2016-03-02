@@ -233,19 +233,19 @@ double Get_Biomass_Correction(MSEBoxModel *bm, int sp, HABITAT_TYPES habitatType
 
 	switch(habitatType) {
 		case WC:
-			biomass_correction =  bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC];
+			biomass_correction =  bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area;
 			break;
 		case SED:
-			biomass_correction = bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED];
+			biomass_correction = bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area;
 			break;
 		case EPIFAUNA:
-			biomass_correction = bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+			biomass_correction = bm->boxes[bm->current_box].area;
 			break;
 		case LAND_BASED:
-			biomass_correction = bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[LAND_BASED];
+			biomass_correction = bm->boxes[bm->current_box].area;
 			break;
 		case ICE_BASED:
-			biomass_correction =  bm->boxes[bm->current_box].ice.dz[bm->current_icelayer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[ICE_BASED];
+			biomass_correction =  bm->boxes[bm->current_box].ice.dz[bm->current_icelayer] * bm->boxes[bm->current_box].area;
 			break;
 	}
 	return biomass_correction;
