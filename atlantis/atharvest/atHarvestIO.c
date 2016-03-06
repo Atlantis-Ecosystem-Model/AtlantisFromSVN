@@ -244,7 +244,7 @@ FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm) {
 
 	/* Species caught name */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isTAC == TRUE) {
+		if (FunctGroupArray[sp].isFished == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp)
 				fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
@@ -276,7 +276,7 @@ FILE * initAnnDiscardPerFisheryFile(MSEBoxModel *bm)
 
 	/* Species caught name */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isTAC == TRUE) {
+		if (FunctGroupArray[sp].isFished == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp)
 				fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
@@ -421,7 +421,7 @@ void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 	for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
 		fprintf(fid, "%e %s", bm->dayt, FisheryArray[fishery_id].fisheryCode);
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if (FunctGroupArray[sp].isTAC == TRUE) {
+			if (FunctGroupArray[sp].isFished == TRUE) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
 					if(!FisheryArray[fishery_id].isRec){
@@ -451,7 +451,7 @@ void writeAnnDiscardPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 	for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
 		fprintf(fid, "%e %s", bm->dayt, FisheryArray[fishery_id].fisheryCode);
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if (FunctGroupArray[sp].isTAC == TRUE) {
+			if (FunctGroupArray[sp].isFished == TRUE) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
 					discard_2_print = bm->TotCumDiscards[sp][fishery_id] * bm->X_CN * mg_2_tonne;
