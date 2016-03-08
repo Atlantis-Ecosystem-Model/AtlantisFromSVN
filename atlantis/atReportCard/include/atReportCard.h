@@ -18,4 +18,14 @@ void Yearly_Report_Card_Calculations(MSEBoxModel *bm);
 
 void Init_Write_Report_Card(MSEBoxModel *bm);
 void Write_Report_Card(MSEBoxModel *bm);
+void Write_Annual_Report_Card_Data(MSEBoxModel *bm);
+
+/** Netcdf output */
+
+int Create_Box_Report_Card_DataFile(char *destFolder, char *name, MSEBoxModel *bm);
+void Write_Box_Report_Card_Data(int fid, int dump, MSEBoxModel *bm);
+
+int Create_Region_Report_Card_DataFile(char *destFolder, char *name, MSEBoxModel *bm);
+void Write_Region_Report_Card_Data(int fid, int dump, MSEBoxModel *bm);
+
 #endif /* ATBROKERLINK_H_ */

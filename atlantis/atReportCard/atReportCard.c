@@ -16,8 +16,13 @@
 #include <atUtilLib.h>
 #include <convertXML.h>
 #include <atReportCard.h>
+#include <netcdf.h>
+
 
 void Map_Report_Card_Tracers(MSEBoxModel *bm);
+void Map_Report_Card_Measures(MSEBoxModel *bm);
+void Map_Report_Card_Sub_Indicators(MSEBoxModel *bm);
+
 void Calculate_Box_Guildlines(MSEBoxModel *bm);
 
 /**
@@ -27,8 +32,7 @@ void Calculate_Box_Guildlines(MSEBoxModel *bm);
 void Report_Card_Init(MSEBoxModel *bm, char *fileName) {
 
 	int index, maxNumYearlySamples;
-
-
+	char netcdfFileName[2000];
 
 
 	bm->reportCard = (ReportCard *)malloc(sizeof(ReportCard));
@@ -44,24 +48,56 @@ void Report_Card_Init(MSEBoxModel *bm, char *fileName) {
 
 	for(index = 0; index < bm->reportCard->numMeasures; index++){
 		bm->reportCard->measures[index].boxSamples = Util_Alloc_Init_2D_Double(bm->nbox, maxNumYearlySamples, 0.0);
-		bm->reportCard->measures[index].yearlyBoxAverage= Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+		bm->reportCard->measures[index].yearlyBoxAverage = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
 		bm->reportCard->measures[index].boxIndices = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
 		bm->reportCard->measures[index].boxGuidelines =  Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+		bm->reportCard->measures[index].regionIndices = Util_Alloc_Init_1D_Double(bm->reportCard->numRegions, 0.0);
+		bm->reportCard->measures[index].yearlyRegionAverage = Util_Alloc_Init_1D_Double(bm->reportCard->numRegions, 0.0);
+
 	}
 
+	for(index = 0; index < bm->reportCard->numSubIndicators; index++){
+		bm->reportCard->subIndicators[index].boxIndices = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+		bm->reportCard->subIndicators[index].regionIndices = Util_Alloc_Init_1D_Double(bm->reportCard->numRegions, 0.0);
+	}
+
+
+	for(index = 0; index < bm->reportCard->numIndicators; index++){
+		bm->reportCard->indicators[index].boxIndices = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+		bm->reportCard->indicators[index].regionIndices = Util_Alloc_Init_1D_Double(bm->reportCard->numRegions, 0.0);
+	}
+
+
 	Map_Report_Card_Tracers(bm);
+	Map_Report_Card_Measures(bm);
+	Map_Report_Card_Sub_Indicators(bm);
 	Calculate_Box_Guildlines(bm);
 
 	bm->reportCard->nextSampleTime = 0;
 	bm->reportCard->numSamples = 0;
 
 	Init_Write_Report_Card(bm);
+
+	strcpy(netcdfFileName, bm->ncOSumfname);
+	netcdfFileName[strlen(netcdfFileName) - 6] = '\0';
+
+	sprintf(bm->reportCard->boxReportCardCDFFileName, "%sReportCardBox.nc", netcdfFileName);
+	bm->reportCard->boxReportCardCDFFile = Create_Box_Report_Card_DataFile(bm->destFolder, bm->reportCard->boxReportCardCDFFileName, bm);
+
+
+	sprintf(bm->reportCard->regionReportCardCDFFileName, "%sReportCardRegion.nc", netcdfFileName);
+	bm->reportCard->regionReportCardCDFFile = Create_Region_Report_Card_DataFile(bm->destFolder, bm->reportCard->regionReportCardCDFFileName, bm);
+
 }
 
 
 void Report_Card_Free(MSEBoxModel *bm) {
 
 	int index;
+
+	ncclose(bm->reportCard->boxReportCardCDFFile);
+	ncclose(bm->reportCard->regionReportCardCDFFile);
+
 
 	/* free up the measures */
 	for(index = 0; index < bm->reportCard->numMeasures; index++){
@@ -71,6 +107,25 @@ void Report_Card_Free(MSEBoxModel *bm) {
 		free(bm->reportCard->measures[index].boxGuidelines);
 		free(bm->reportCard->measures[index].tracerIndicies);
 		free(bm->reportCard->measures[index].boxIndices);
+		free(bm->reportCard->measures[index].regionIndices);
+		free(bm->reportCard->measures[index].yearlyRegionAverage);
+	}
+
+
+	/* free up the sub-indicators */
+	for(index = 0; index < bm->reportCard->numSubIndicators; index++){
+		c_free2d(bm->reportCard->subIndicators[index].measureNames);
+		free(bm->reportCard->subIndicators[index].measureIndicies);
+		free(bm->reportCard->subIndicators[index].boxIndices);
+		free(bm->reportCard->subIndicators[index].regionIndices);
+	}
+
+	/* free up the indicators */
+	for(index = 0; index < bm->reportCard->numIndicators; index++){
+		c_free2d(bm->reportCard->indicators[index].subIndicatorNames);
+		free(bm->reportCard->indicators[index].subIndicatorIndicies);
+		free(bm->reportCard->indicators[index].boxIndices);
+		free(bm->reportCard->indicators[index].regionIndices);
 	}
 
 	for(index = 0; index < bm->reportCard->numRegions ; index ++){
@@ -82,6 +137,8 @@ void Report_Card_Free(MSEBoxModel *bm) {
 
 	free(bm->reportCard->regions);
 	free(bm->reportCard->measures);
+	free(bm->reportCard->subIndicators);
+	free(bm->reportCard->indicators);
 	free(bm->reportCard);
 }
 
@@ -100,9 +157,65 @@ void Map_Report_Card_Tracers(MSEBoxModel *bm){
 				quit("");
 
 			}
+
+			bm->reportCard->measures[index].tracerIndicies[index] = tracerIndex;
 		}
 	}
 }
+
+void Map_Report_Card_Measures(MSEBoxModel *bm){
+	int index, t, i, measureIndex;
+
+	for(index = 0; index < bm->reportCard->numSubIndicators; index++){
+		for( t = 0; t < bm->reportCard->subIndicators[index].numMeasures; t++){
+
+			measureIndex = -1;
+
+			for(i = 0; i < bm->reportCard->numMeasures; i++){
+				if(strcmp(bm->reportCard->subIndicators[index].measureNames[t], bm->reportCard->measures[i].measureName) == 0){
+					measureIndex = i;
+					break;
+				}
+			}
+
+			if(measureIndex == -1){
+				fprintf(stderr, "ERROR: Map_Report_Card_Measures Meausre %s not found. \nThis measure has been mapped to the Report Card sub-indicator %s.",
+						bm->reportCard->subIndicators[index].measureNames[t], bm->reportCard->subIndicators[index].name);
+				quit("");
+
+			}
+			bm->reportCard->subIndicators[index].measureIndicies[index] = measureIndex;
+		}
+	}
+}
+
+void Map_Report_Card_Sub_Indicators(MSEBoxModel *bm){
+	int index, t, i, measureIndex;
+
+	for(index = 0; index < bm->reportCard->numIndicators; index++){
+		for( t = 0; t < bm->reportCard->indicators[index].numSubIndicators; t++){
+
+			measureIndex = -1;
+
+			for(i = 0; i < bm->reportCard->numSubIndicators; i++){
+				if(strcmp(bm->reportCard->indicators[index].subIndicatorNames[t], bm->reportCard->subIndicators[i].name) == 0){
+					measureIndex = i;
+					break;
+				}
+			}
+
+			if(measureIndex == -1){
+				fprintf(stderr, "ERROR: Map_Report_Card_Measures Meausre %s not found. \nThis measure has been mapped to the Report Card sub-indicator %s.",
+						bm->reportCard->indicators[index].subIndicatorNames[t], bm->reportCard->indicators[index].name);
+				quit("");
+
+			}
+			bm->reportCard->subIndicators[index].measureIndicies[index] = measureIndex;
+		}
+	}
+}
+
+
 
 
 /**

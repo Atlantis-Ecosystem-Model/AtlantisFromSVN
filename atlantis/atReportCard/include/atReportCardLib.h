@@ -11,9 +11,9 @@
 
 typedef enum {
 	SURFACE = 0,
-	SEDIMENT,
-	WC_AVERAGE,
-	SAMPLE_EPI
+	SEDIMENT = 1,
+	WC_AVERAGE = 2,
+	SAMPLE_EPI = 3
 } SAMPLING_LOCATIONS;
 
 
@@ -22,6 +22,11 @@ typedef enum {
 	AVERAGE
 } SAMPLING_TYPE;
 
+
+typedef enum {
+	AGGREGATION_AVERAGE = 0,
+	AGGREGATION_MAX
+} AGGREGATION_TYPE;
 
 typedef struct{
 
@@ -52,16 +57,49 @@ typedef struct{
 
 	/* The samping values */
 	double **boxSamples;
-
 	double *yearlyBoxAverage;	/* The yearly averages of the measures */
+	double *yearlyRegionAverage;	/* The yearly averages of the measures */
 
 
 	double *boxIndices;	/* The actual box measure indices - these will be values between 0 - 1 */
+	double *regionIndices;	/* The actual region measure indices - these will be values between 0 - 1 */
+	double wOHIndex;	/* The whole of harbour measures - these will be values between 0 - 1 */
 
 
 
 }ReportMeasure;
 
+
+typedef struct{
+	char name[2000];
+	int numMeasures;
+	char **measureNames;
+	int *measureIndicies;
+
+	AGGREGATION_TYPE aggregationType;
+
+	double *boxIndices;	/* The actual box sub-indicator indices - these will be values between 0 - 1 */
+	double *regionIndices;	/* The actual region sub-indicator indices - these will be values between 0 - 1 */
+	double wOHIndex;	/* The whole of harbour measures - these will be values between 0 - 1 */
+
+}ReportSubIndicator;
+
+
+
+typedef struct{
+	char name[2000];
+	int numSubIndicators;
+	char **subIndicatorNames;
+	int *subIndicatorIndicies;
+
+	AGGREGATION_TYPE aggregationType;
+
+
+	double *boxIndices;	/* The actual box indicator indices - these will be values between 0 - 1 */
+	double *regionIndices;	/* The actual region indicator indices - these will be values between 0 - 1 */
+	double wOHIndex;	/* The whole of harbour measures - these will be values between 0 - 1 */
+
+}ReportIndicator;
 
 
 typedef struct{
@@ -69,6 +107,15 @@ typedef struct{
 	/* total number of measures */
 	int numMeasures;
 	ReportMeasure *measures;
+
+
+	/* total number of sub-indicators */
+	int numSubIndicators;
+	ReportSubIndicator *subIndicators;
+
+	/* total number of sub-indicators */
+	int numIndicators;
+	ReportIndicator *indicators;
 
 	/* frequency of the sampling - read in from input file */
 	double samplingFrequency;
@@ -80,6 +127,16 @@ typedef struct{
 	ReportCardRegions *regions;
 	/* values read in from input file - mapping boxes to regions - used to calculate guideline values for each box */
 	double **regionBoxContributions;
+
+	char boxReportCardCDFFileName[2000];
+	int boxReportCardCDFFile;
+	int boxReportCardCDFDump;
+
+	char regionReportCardCDFFileName[2000];
+	int regionReportCardCDFFile;
+	int regionReportCardCDFDump;
+
+	char regionsBGMFileName[2000];
 
 }ReportCard;
 

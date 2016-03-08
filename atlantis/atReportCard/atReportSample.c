@@ -18,19 +18,27 @@
 #include <atReportCard.h>
 
 
-void Report_Card_Indices(MSEBoxModel *bm);
+void Calculate_Report_Card_Indices(MSEBoxModel *bm);
+void Yearly_Sub_Indicator_Calculations(MSEBoxModel *bm);
+void Yearly_Indicator_Calculations(MSEBoxModel *bm);
+
+
 /**
  *
  *
- * Calculate the yearly averge measure values.
+ * Calculate the yearly average measure values for both boxes and regions.
+ *
+ * The region values are based on the box values are the prop that each box contributes to each region
  */
 
-void Yearly_Report_Card_Calculations(MSEBoxModel *bm){
+void Yearly_Measure_Calculations(MSEBoxModel *bm){
 
 	double sum;
-	int ij, index, s;
+	int ij, index, s, r;
 
 	for(index = 0; index < bm->reportCard->numMeasures; index++){
+
+		/* First calculate the box averages */
 		for (ij = 0; ij < bm->nbox; ij++) {
 
 			if (bm->boxes[ij].type != LAND && bm->boxes[ij].type != BOUNDARY) {
@@ -44,48 +52,310 @@ void Yearly_Report_Card_Calculations(MSEBoxModel *bm){
 				bm->reportCard->measures[index].yearlyBoxAverage[ij]  = 0;
 			}
 		}
-	}
 
-	bm->reportCard->numSamples = 0;
+		/* Now do the region values based on the yearly box values and the box contributions to each region */
+		for(r = 0; r < bm->reportCard->numRegions; r++){
 
-	Report_Card_Indices(bm);
+			bm->reportCard->measures[index].yearlyRegionAverage[r] = 0;
 
-}
-
-void Report_Card_Indices(MSEBoxModel *bm){
-	int index, ij;
-	double guideline, logValue;
-
-	for(index = 0; index < bm->reportCard->numMeasures; index++){
-		for (ij = 0; ij < bm->nbox; ij++) {
-
-			if (bm->boxes[ij].type != LAND && bm->boxes[ij].type != BOUNDARY) {
-
-				guideline = bm->reportCard->measures[index].boxGuidelines[ij];
-
-
-
-				logValue = log2(bm->reportCard->measures[index].yearlyBoxAverage[ij]/guideline);
-
-
-				if(logValue > 1)
-					logValue = 1;
-
-				if(logValue < -1)
-					logValue = -1;
-
-
-				if(ij == 8){
-					fprintf(bm->logFile, "guideline = %e, logValue= %e\n", guideline, logValue);
+			for (ij = 0; ij < bm->nbox; ij++) {
+				if (bm->boxes[ij].type != LAND && bm->boxes[ij].type != BOUNDARY) {
+					bm->reportCard->measures[index].yearlyRegionAverage[r] += bm->reportCard->measures[index].yearlyBoxAverage[ij] * bm->reportCard->regions[r].boxContributions[ij];
 				}
-				bm->reportCard->measures[index].boxIndices[ij] = (logValue + 1)/2;
 			}
 		}
 	}
 }
+
 /**
  *
- * Assuming at present if there is more than one tracer then the measure is the sum of the tracers.
+ *
+ * Calculate the yearly average measure values for both boxes and regions.
+ *
+ * The region values are based on the box values are the prop that each box contributes to each region
+ */
+
+void Yearly_Report_Card_Calculations(MSEBoxModel *bm){
+
+	/* Calculate the yearly average box and region measures */
+	Yearly_Measure_Calculations(bm);
+
+
+	/* reset the number of samples back to 0 so we average over the correct number of samples next year */
+
+	bm->reportCard->numSamples = 0;
+
+
+	/* Now calculate the report card indices - these are the values per measure eg Total Nitrogen - they are aggregated into indicator later */
+	/* Values are calculated per box and region to assist with debugging */
+	Calculate_Report_Card_Indices(bm);
+
+	/* Write out the yearly data */
+	Write_Annual_Report_Card_Data(bm);
+
+}
+
+
+/**
+ * Calculate the actual value based on its guideline.
+ *
+ * Functionality is based on page 20 of the 2015 Report Card Technical report from the GHHP web site:
+ *
+ * measureValue = Annual mean measure value per site
+ *
+ * logValue = Log2 (annual mean measure divided by guideline)
+ *
+ * Cap the amplitude to be bound within -1 and +1 corresponding to minimum and maximums of half and twice the guideline values
+ *
+ * Scale the indices to range between 0 and 1
+ *
+ */
+static double Calculate_Indices(MSEBoxModel *bm, double guideline, double measureValue){
+	double logValue, returnValue;
+
+
+	logValue = log2(measureValue/guideline);
+
+	if(logValue > 1)
+		logValue = 1;
+
+	if(logValue < -1)
+		logValue = -1;
+
+	returnValue = (logValue + 1)/2;
+
+	return returnValue;
+
+}
+
+/**
+ * Calculate the indices for boxes and regions.
+ *
+ *	Land and boundary boxes are ignored.
+ *
+ *	Region values are based on box values and the box-region contribution values from input prm file.
+ *
+ */
+void Calculate_Report_Card_Indices(MSEBoxModel *bm){
+	int index, ij;
+	double wohSum = 0;
+
+
+	for(index = 0; index < bm->reportCard->numMeasures; index++){
+
+		wohSum = 0;
+		/* Do the box values first */
+		for (ij = 0; ij < bm->nbox; ij++) {
+
+			if (bm->boxes[ij].type != LAND && bm->boxes[ij].type != BOUNDARY) {
+
+				bm->reportCard->measures[index].boxIndices[ij] = Calculate_Indices(bm,
+						bm->reportCard->measures[index].boxGuidelines[ij],
+						bm->reportCard->measures[index].yearlyBoxAverage[ij]);
+
+			}
+		}
+
+		/* Do the region values next */
+		for (ij = 0; ij < bm->reportCard->numRegions; ij++) {
+
+			bm->reportCard->measures[index].regionIndices[ij] = Calculate_Indices(bm,
+					bm->reportCard->measures[index].regionGuidelines[ij],
+					bm->reportCard->measures[index].yearlyRegionAverage[ij]);
+
+			wohSum = wohSum + bm->reportCard->measures[index].regionIndices[ij];
+
+		}
+		bm->reportCard->measures[index].wOHIndex = wohSum/bm->reportCard->numRegions;
+	}
+
+
+
+	Yearly_Sub_Indicator_Calculations(bm);
+	Yearly_Indicator_Calculations(bm);
+}
+
+
+void Yearly_Sub_Indicator_Calculations(MSEBoxModel *bm){
+	double sum, measureMax, value;
+	int ij, index, m;
+	double wohSum;
+
+	for(index = 0; index < bm->reportCard->numSubIndicators; index++){
+
+		/* Do the box values first */
+		for (ij = 0; ij < bm->nbox; ij++) {
+
+			switch(bm->reportCard->subIndicators[index].aggregationType){
+				case AGGREGATION_MAX:
+
+					measureMax = 0;
+					for(m = 0; m < bm->reportCard->subIndicators[index].numMeasures; m++){
+						value = bm->reportCard->measures[bm->reportCard->subIndicators[index].measureIndicies[m]].boxIndices[ij];
+						if(value > measureMax)
+							measureMax = value;
+					}
+
+					bm->reportCard->subIndicators[index].boxIndices[ij] = measureMax;
+					break;
+
+				case AGGREGATION_AVERAGE:
+
+					sum = 0;
+					for(m = 0; m < bm->reportCard->subIndicators[index].numMeasures; m++){
+						sum = sum + bm->reportCard->measures[bm->reportCard->subIndicators[index].measureIndicies[m]].boxIndices[ij];
+					}
+					bm->reportCard->subIndicators[index].boxIndices[ij] = sum/bm->reportCard->subIndicators[index].numMeasures;
+					break;
+			}
+		}
+
+		wohSum = 0;
+		/* Do the region values next */
+		for (ij = 0; ij < bm->reportCard->numRegions; ij++) {
+
+			switch(bm->reportCard->subIndicators[index].aggregationType){
+				case AGGREGATION_MAX:
+
+					measureMax = 0;
+					for(m = 0; m < bm->reportCard->subIndicators[index].numMeasures; m++){
+						value = bm->reportCard->measures[bm->reportCard->subIndicators[index].measureIndicies[m]].regionIndices[ij];
+						if(value > measureMax)
+							measureMax = value;
+					}
+
+					bm->reportCard->subIndicators[index].regionIndices[ij] = measureMax;
+					break;
+
+				case AGGREGATION_AVERAGE:
+
+					sum= 0;
+					for(m = 0; m < bm->reportCard->subIndicators[index].numMeasures; m++){
+						sum = sum + bm->reportCard->measures[bm->reportCard->subIndicators[index].measureIndicies[m]].regionIndices[ij];
+					}
+					bm->reportCard->subIndicators[index].regionIndices[ij] = sum/bm->reportCard->subIndicators[index].numMeasures;
+					break;
+			}
+			wohSum = wohSum + bm->reportCard->subIndicators[index].regionIndices[ij];
+
+		}
+		bm->reportCard->subIndicators[index].wOHIndex = wohSum/bm->reportCard->numRegions;
+	}
+}
+
+
+
+void Yearly_Indicator_Calculations(MSEBoxModel *bm){
+	double sum, measureMax, value;
+	int ij, index, m;
+	double wohSum;
+
+
+	for(index = 0; index < bm->reportCard->numIndicators; index++){
+
+		/* Do the box values first */
+		for (ij = 0; ij < bm->nbox; ij++) {
+
+			switch(bm->reportCard->subIndicators[index].aggregationType){
+				case AGGREGATION_MAX:
+
+					measureMax = 0;
+					for(m = 0; m < bm->reportCard->indicators[index].numSubIndicators; m++){
+						value = bm->reportCard->measures[bm->reportCard->indicators[index].subIndicatorIndicies[m]].boxIndices[ij];
+						if(value > measureMax)
+							measureMax = value;
+					}
+
+					bm->reportCard->indicators[index].boxIndices[ij] = measureMax;
+					break;
+
+				case AGGREGATION_AVERAGE:
+
+					sum= 0;
+					for(m = 0; m < bm->reportCard->indicators[index].numSubIndicators; m++){
+						sum = sum + bm->reportCard->measures[bm->reportCard->indicators[index].subIndicatorIndicies[m]].boxIndices[ij];
+					}
+					bm->reportCard->indicators[index].boxIndices[ij] = sum/bm->reportCard->indicators[index].numSubIndicators;
+					break;
+			}
+		}
+
+		wohSum = 0;
+
+		/* Do the region values next */
+		for (ij = 0; ij < bm->reportCard->numRegions; ij++) {
+
+			switch(bm->reportCard->subIndicators[index].aggregationType){
+				case AGGREGATION_MAX:
+
+					measureMax = 0;
+					for(m = 0; m < bm->reportCard->indicators[index].numSubIndicators; m++){
+						value = bm->reportCard->measures[bm->reportCard->indicators[index].subIndicatorIndicies[m]].regionIndices[ij];
+						if(value > measureMax)
+							measureMax = value;
+					}
+
+					bm->reportCard->indicators[index].regionIndices[ij] = measureMax;
+					break;
+
+				case AGGREGATION_AVERAGE:
+
+					sum= 0;
+					for(m = 0; m < bm->reportCard->indicators[index].numSubIndicators; m++){
+						sum = sum + bm->reportCard->measures[bm->reportCard->indicators[index].subIndicatorIndicies[m]].regionIndices[ij];
+					}
+					bm->reportCard->indicators[index].regionIndices[ij] = sum/bm->reportCard->indicators[index].numSubIndicators;
+					break;
+			}
+
+			wohSum = wohSum + bm->reportCard->indicators[index].regionIndices[ij];
+
+		}
+		bm->reportCard->indicators[index].wOHIndex = wohSum/bm->reportCard->numRegions;
+
+	}
+}
+
+
+double Get_WC_Average_Sample(MSEBoxModel *bm, int measureIndex, int boxIndex){
+
+	int layerIndex, sampleCount, tracerIndex;
+	double botZ, layerSum, z;
+	double sum;
+
+
+	layerIndex = bm->boxes[boxIndex].nz - 1;
+	layerSum = bm->boxes[boxIndex].dz[layerIndex];
+	botZ = (-1.0 * bm->boxes[boxIndex].botz);
+
+
+	sum = 0;
+	sampleCount = 0;
+
+	z = 0;
+	while (z < botZ){
+		if (z > layerSum){
+			layerIndex = layerIndex - 1;
+			layerSum = layerSum + bm->boxes[boxIndex].dz[layerIndex];
+		}
+
+		sampleCount++;
+		for(tracerIndex = 0; tracerIndex < bm->reportCard->measures[measureIndex].numTracers; tracerIndex++){
+			sum = sum + bm->wctr[boxIndex][layerIndex][bm->reportCard->measures[measureIndex].tracerIndicies[tracerIndex]];
+		}
+		z = z + 0.5;
+	}
+
+	sum = sum / sampleCount;
+
+	return sum;
+
+}
+/**
+ *
+ *	Do the actual sample measuring. No sampling error is assumed at this stage. Will incorporate this later (using assessment functions ) if required.
+ *
+ *  Assuming at present if there is more than one tracer then the measure is the sum of the tracers.
  *
  *
  *
@@ -117,6 +387,9 @@ void Sample_Measure(MSEBoxModel *bm, int measureIndex){
 					break;
 
 				case WC_AVERAGE:
+					bm->reportCard->measures[measureIndex].boxSamples[bm->reportCard->numSamples][ij] = Get_WC_Average_Sample(bm, measureIndex, ij);
+					fprintf(bm->logFile, "bm->reportCard->measures[measureIndex].boxSamples[ij] = %e\n", bm->reportCard->measures[measureIndex].boxSamples[bm->reportCard->numSamples][ij]);
+
 					break;
 
 				case SAMPLE_EPI:
@@ -146,8 +419,6 @@ void Sample_Measure(MSEBoxModel *bm, int measureIndex){
 void Report_Card_Sample(MSEBoxModel *bm){
 
 	int index;
-
-
 
 	fprintf(bm->logFile, "bm->reportCard->nextSampleTime = %e, bm->t = %e\n", bm->reportCard->nextSampleTime, bm->t);
 	if(bm->t >= bm->reportCard->nextSampleTime){

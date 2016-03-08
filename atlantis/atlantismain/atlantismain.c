@@ -488,11 +488,14 @@ int runNextTimeStep(MSEBoxModel *bm){
 	/* Do report card sampling */
 	if(bm->reportCard){
 
-		if ((bm->DofM == 0) && bm->first_timestep_day && bm->dayt > 0)
+		//if ((bm->DofM == 0) && bm->first_timestep_day && bm->dayt > 0)
 
 			//if ((bm->TofY == 0) && bm->first_timestep_day && bm->dayt > 0)
 
+			/* not 100% sure that this shouldn't be called when the sampleing is done */
+		if(bm->t > 0 && bm->t >= bm->reportCard->nextSampleTime){
 			Yearly_Report_Card_Calculations(bm);
+		}
 
 		Report_Card_Sample(bm);
 	}

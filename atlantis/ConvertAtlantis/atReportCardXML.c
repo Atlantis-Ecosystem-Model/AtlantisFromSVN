@@ -86,6 +86,73 @@ void createMeasureXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 	}
 }
 
+void createSubIndicatorXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+
+	int num_sub_indicators, index;
+	xmlNodePtr groupingNode, subGroupingNode;
+	char paramString[STRLEN], groupString[STRLEN];
+
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Sub-Indicator Information", "Sub-Indicator Information", "", "");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "num_sub_indicators", "Number of sub-indicators.", "", XML_TYPE_INTEGER,"0");
+	num_sub_indicators = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "num_sub_indicators");
+
+	for (index = 0; index < num_sub_indicators; index++){
+
+		sprintf(groupString, "sub_indicator.%d", index);
+		subGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, groupString, "Sub-indicator Information", "", "");
+
+		sprintf(paramString, "sub_indicator.%d.name", index);
+		Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Sub-Indicator Name", "", XML_TYPE_STRING,"");
+
+		sprintf(paramString, "sub_indicator.%d.num_measures", index);
+		Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Number of Measures", "", XML_TYPE_INTEGER,"");
+
+		sprintf(paramString, "sub_indicator.%d.aggregation_type", index);
+		Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Aggregation Type", "", XML_TYPE_INTEGER,"");
+
+
+		sprintf(paramString, "sub_indicator.%d.measure_names", index);
+		Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
+					"The names measures.",
+					"", XML_TYPE_STRINGARRAY, -1, FALSE, NULL, NULL);
+	}
+}
+
+void createIndicatorXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+
+	int num_sub_indicators, index;
+	xmlNodePtr groupingNode, subGroupingNode;
+	char paramString[STRLEN], groupString[STRLEN];
+
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Indicator Information", "Indicator Information", "", "");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "num_indicators", "Number of indicators.", "", XML_TYPE_INTEGER,"0");
+	num_sub_indicators = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "num_indicators");
+
+	for (index = 0; index < num_sub_indicators; index++){
+
+		sprintf(groupString, "indicator.%d", index);
+		subGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, groupString, "Sub-indicator Information", "", "");
+
+		sprintf(paramString, "indicator.%d.name", index);
+		Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Indicator Name", "", XML_TYPE_STRING,"");
+
+		sprintf(paramString, "indicator.%d.num_sub_indicators", index);
+		Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Number of Sub-Indicators", "", XML_TYPE_INTEGER,"");
+
+		sprintf(paramString, "indicator.%d.aggregation_type", index);
+		Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Aggregation Type", "", XML_TYPE_INTEGER,"");
+
+
+		sprintf(paramString, "indicator.%d.sub_indicator_names", index);
+		Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
+					"The names Sub-Indicators.",
+					"", XML_TYPE_STRINGARRAY, -1, FALSE, NULL, NULL);
+	}
+}
+
+
 /**
  * Create the setup XML code.
  *
@@ -148,6 +215,10 @@ void Convert_ReportCard_To_XML(MSEBoxModel *bm, char *fileName, char *outputFile
 
 	createReportCardSetupXML(bm, fp, fileName, doc, rootnode);
 	createMeasureXML(bm, fp, fileName, doc, rootnode);
+	createSubIndicatorXML(bm, fp, fileName, doc, rootnode);
+	createIndicatorXML(bm, fp, fileName, doc, rootnode);
+
+
 
 	/* Save to the output file */
 	xmlSaveFormatFileDestFolder(bm->destFolder, outputFileName, doc, 1);

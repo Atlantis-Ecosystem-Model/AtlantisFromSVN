@@ -16,13 +16,23 @@
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
 #include <convertXML.h>
+#include <atReportCard.h>
+
 
 
 static FILE *reportCardfp;
-static FILE *yearlyMeasuresfp;
-static FILE *measuresfp;
 static FILE *boxGuidelinesfp;
 
+
+static FILE *measuresfp;
+static FILE *yearlyMeasuresfp;
+static FILE *regionMeasurefp;
+
+
+
+static FILE *wholeOHMeasuresfp;
+static FILE *wholeOHSubIndicatorsfp;
+static FILE *wholeOHIndicatorsfp;
 
 
 
@@ -100,7 +110,7 @@ static int Read_Region_Info(MSEBoxModel *bm, xmlNodePtr groupingNode, char *file
 		bm->reportCard->regions[index].boxContributions = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
 		sprintf(errorString, "%s/%s", "RegionBoxContrib", bm->reportCard->regions[index].regionName);
 
-		if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, childGroupingNode, no_checking,
+		if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, childGroupingNode, probability_check,
 				bm->reportCard->regions[index].regionName, &doubleValues, bm->nbox) == FALSE) {
 			quit("Error: Unable to read parameter BoxRegionContrib/%s from input file %s\n", bm->reportCard->regions[index].regionName, fileName);
 		}
@@ -118,21 +128,23 @@ static int Read_Region_Info(MSEBoxModel *bm, xmlNodePtr groupingNode, char *file
 
 	for (box = 0; box < bm->nbox; box++) {
 
+		if (bm->boxes[box].type != LAND && bm->boxes[box].type != BOUNDARY) {
 
-		sprintf(paramString, "box_%d", box);
+			sprintf(paramString, "box_%d", box);
 
-		sprintf(errorString, "%s/%s", "RegionBoxContrib", paramString);
+			sprintf(errorString, "%s/%s", "RegionBoxContrib", paramString);
 
 
-		if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, childGroupingNode, no_checking,
-				paramString, &doubleValues, bm->reportCard->numRegions) == FALSE) {
-			quit("Error: Unable to read parameter RegionBoxContrib/%s from input file %s\n", paramString, fileName);
+			if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, childGroupingNode, no_checking,
+					paramString, &doubleValues, bm->reportCard->numRegions) == FALSE) {
+				quit("Error: Unable to read parameter RegionBoxContrib/%s from input file %s\n", paramString, fileName);
+			}
+
+			for(index = 0; index < bm->reportCard->numRegions ; index ++){
+				bm->reportCard->regionBoxContributions[box][index] = doubleValues[index];
+			}
+			free(doubleValues);
 		}
-
-		for(index = 0; index < bm->reportCard->numRegions ; index ++){
-			bm->reportCard->regionBoxContributions[box][index] = doubleValues[index];
-		}
-		free(doubleValues);
 	}
 
 
@@ -220,6 +232,128 @@ static int Read_Measure_Info(MSEBoxModel *bm, xmlNodePtr groupingNode, char *fil
 }
 
 
+
+/**
+ * Read in the information about the sub-indicators that make up the indicators.
+ *
+ *
+ */
+
+static int Read_Sub_Indicator_Info(MSEBoxModel *bm, xmlNodePtr groupingNode, char *fileName){
+	char **values;
+	int index, tracerIndex;
+	char paramString[100];
+	xmlNodePtr subGroupingNode, indicatorGroupingNode;
+
+	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Sub-Indicator Information");
+	if (subGroupingNode == NULL)
+		quit("'Sub-Indicator Information' attribute group not found in input file %s.\n", fileName);
+
+
+	bm->reportCard->numSubIndicators = (double) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, subGroupingNode, integer_check, "num_sub_indicators");
+
+	bm->reportCard->subIndicators = (ReportSubIndicator *)malloc(sizeof(ReportSubIndicator) * bm->reportCard->numSubIndicators);
+
+
+	for(index = 0; index < bm->reportCard->numSubIndicators; index++){
+
+		sprintf(paramString, "sub_indicator.%d", index);
+		indicatorGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, subGroupingNode, paramString);
+		if (indicatorGroupingNode == NULL)
+			quit("%s\\%s attribute group not found in input file %s.\n", "Sub-Indicator Information", paramString, fileName);
+
+		sprintf(paramString, "sub_indicator.%d.name", index);
+		Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, FALSE, indicatorGroupingNode, paramString, bm->reportCard->subIndicators[index].name);
+
+		sprintf(paramString, "sub_indicator.%d.num_measures", index);
+		bm->reportCard->subIndicators[index].numMeasures = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, indicatorGroupingNode, no_checking, paramString);
+
+		sprintf(paramString, "sub_indicator.%d.aggregation_type", index);
+		bm->reportCard->subIndicators[index].aggregationType = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, indicatorGroupingNode, no_checking, paramString);
+
+		/* read in the names of the tracers - allow for sum values */
+		bm->reportCard->subIndicators[index].measureNames = (char **) c_alloc2d(100, bm->reportCard->subIndicators[index].numMeasures);
+		bm->reportCard->subIndicators[index].measureIndicies = Util_Alloc_Init_1D_Int(bm->reportCard->subIndicators[index].numMeasures, 0.0);
+
+		sprintf(paramString, "sub_indicator.%d.measure_names", index);
+
+		if(Util_XML_Read_Array_String(ATLANTIS_ATTRIBUTE, fileName, paramString, indicatorGroupingNode, paramString, &values, bm->reportCard->subIndicators[index].numMeasures) == FALSE){
+			quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
+		}
+
+		/* now copy the across */
+		for(tracerIndex = 0; tracerIndex < bm->reportCard->subIndicators[index].numMeasures  ; tracerIndex ++){
+			strcpy(bm->reportCard->subIndicators[index].measureNames[tracerIndex], values[tracerIndex]);
+		}
+
+		c_free2d(values);
+
+	}
+	return 0;
+}
+
+
+
+/**
+ * Read in the information about the sub-indicators that make up the indicators.
+ *
+ *
+ */
+
+static int Read_Indicator_Info(MSEBoxModel *bm, xmlNodePtr groupingNode, char *fileName){
+	char **values;
+	int index, tracerIndex;
+	char paramString[100];
+	xmlNodePtr subGroupingNode, indicatorGroupingNode;
+
+	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Indicator Information");
+	if (subGroupingNode == NULL)
+		quit("'Indicator Information' attribute group not found in input file %s.\n", fileName);
+
+
+	bm->reportCard->numIndicators = (double) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, subGroupingNode, integer_check, "num_indicators");
+
+	bm->reportCard->indicators = (ReportIndicator *)malloc(sizeof(ReportIndicator) * bm->reportCard->numIndicators);
+
+
+	for(index = 0; index < bm->reportCard->numIndicators; index++){
+
+		sprintf(paramString, "indicator.%d", index);
+		indicatorGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, subGroupingNode, paramString);
+		if (indicatorGroupingNode == NULL)
+			quit("%s\\%s attribute group not found in input file %s.\n", "Sub-Indicator Information", paramString, fileName);
+
+		sprintf(paramString, "indicator.%d.name", index);
+		Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, FALSE, indicatorGroupingNode, paramString, bm->reportCard->indicators[index].name);
+
+		sprintf(paramString, "indicator.%d.num_sub_indicators", index);
+		bm->reportCard->indicators[index].numSubIndicators = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, indicatorGroupingNode, no_checking, paramString);
+
+		sprintf(paramString, "indicator.%d.aggregation_type", index);
+		bm->reportCard->indicators[index].aggregationType = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, indicatorGroupingNode, no_checking, paramString);
+
+		/* read in the names of the tracers - allow for sum values */
+		bm->reportCard->indicators[index].subIndicatorNames = (char **) c_alloc2d(100, bm->reportCard->indicators[index].numSubIndicators);
+		bm->reportCard->indicators[index].subIndicatorIndicies = Util_Alloc_Init_1D_Int(bm->reportCard->indicators[index].numSubIndicators, 0.0);
+
+		sprintf(paramString, "indicator.%d.sub_indicator_names", index);
+
+		if(Util_XML_Read_Array_String(ATLANTIS_ATTRIBUTE, fileName, paramString, indicatorGroupingNode, paramString, &values, bm->reportCard->indicators[index].numSubIndicators) == FALSE){
+			quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
+		}
+
+		/* now copy the across */
+		for(tracerIndex = 0; tracerIndex < bm->reportCard->subIndicators[index].numMeasures  ; tracerIndex ++){
+			strcpy(bm->reportCard->indicators[index].subIndicatorNames[tracerIndex], values[tracerIndex]);
+		}
+
+		c_free2d(values);
+
+	}
+	return 0;
+}
+
+
 static int Read_Report_Card_Parameters(MSEBoxModel *bm, char *fileName){
 
 	xmlDocPtr inputDoc = NULL;
@@ -244,6 +378,10 @@ static int Read_Report_Card_Parameters(MSEBoxModel *bm, char *fileName){
 
 	Read_Region_Info(bm, groupingNode, fileName);
 	Read_Measure_Info(bm, inputDoc->children, fileName);
+	Read_Sub_Indicator_Info(bm, inputDoc->children, fileName);
+	Read_Indicator_Info(bm, inputDoc->children, fileName);
+
+
 
 	fprintf(bm->logFile, "bm->reportCard->samplingFrequency = %e\n", bm->reportCard->samplingFrequency);
 
@@ -369,13 +507,13 @@ void Write_Out_Box_Guidelines_Card(MSEBoxModel *bm, FILE *fid){
  * Initialise the output file that contains the report card values.
  *
  */
-static FILE * Init_Report_Yearly_Measure_File(MSEBoxModel *bm) {
+static FILE * Init_Report_Yearly_Box_Measure_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char fname[BMSLEN];
 	int index;
 
 	/** Create filename **/
-	sprintf(fname, "%sReportCard_YearlyMeasures.txt", bm->startfname);
+	sprintf(fname, "%sReportCard_YearlyBoxMeasures.txt", bm->startfname);
 
     /** Create file **/
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
@@ -403,7 +541,7 @@ static FILE * Init_Report_Yearly_Measure_File(MSEBoxModel *bm) {
  * Write out the actual report card values the output file.
  *
  */
-void Write_Out_Report_Yearly_Measures(MSEBoxModel *bm, FILE *fid){
+void Write_Out_Report_Yearly_Box_Measures(MSEBoxModel *bm, FILE *fid){
 	int index, b;
 
 	for(index = 0; index < bm->reportCard->numMeasures; index++){
@@ -420,6 +558,64 @@ void Write_Out_Report_Yearly_Measures(MSEBoxModel *bm, FILE *fid){
 		fprintf(fid, "\n");
 	}
 }
+
+
+/**
+ * Initialise the output file that contains the report card values.
+ *
+ */
+static FILE * Init_Report_Yearly_Region_Measure_File(MSEBoxModel *bm) {
+	FILE *fid;
+	char fname[BMSLEN];
+	int index;
+
+	/** Create filename **/
+	sprintf(fname, "%sReportCard_YearlyRegionMeasures.txt", bm->startfname);
+
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_Report_Card_File: Can't open %s\n",fname);
+
+	/** Column definitions **/
+	fprintf(fid, "Time");
+
+	fprintf(fid, " Measure");
+
+	for(index = 0; index < bm->reportCard->numRegions; index++){
+		fprintf(fid, " %d", index);
+
+	}
+
+	fprintf(fid, "\n");
+
+
+	/* Return file pointer */
+	return (fid);
+}
+
+
+/**
+ * Write out the actual report card values the output file.
+ *
+ */
+void Write_Out_Report_Yearly_Region_Measures(MSEBoxModel *bm, FILE *fid){
+	int index, r;
+
+	for(index = 0; index < bm->reportCard->numMeasures; index++){
+
+		/* Write time */
+		fprintf(fid, "%e", bm->dayt);
+
+		fprintf(fid, " %s", bm->reportCard->measures[index].measureName);
+
+		for(r = 0; r < bm->reportCard->numRegions; r++){
+
+			fprintf(fid, " %e", bm->reportCard->measures[index].yearlyRegionAverage[r]);
+		}
+		fprintf(fid, "\n");
+	}
+}
+
 
 
 /**
@@ -477,29 +673,191 @@ void Write_Out_Report_Measures(MSEBoxModel *bm, FILE *fid){
 	}
 }
 
+
+/**
+ * Initialise the output file that contains the whole of harbour measures.
+ *
+ */
+static FILE * Init_WOH_Measures_File(MSEBoxModel *bm) {
+	FILE *fid;
+	char fname[BMSLEN];
+	int index;
+
+	/** Create filename **/
+	sprintf(fname, "%sWOWMeasures.txt", bm->startfname);
+
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_WOH_Measures_File: Can't open %s\n",fname);
+
+	/** Column definitions **/
+	fprintf(fid, "Time");
+
+	for(index = 0; index < bm->reportCard->numMeasures; index++){
+		fprintf(fid, " %s", bm->reportCard->measures[index].measureName);
+	}
+
+	fprintf(fid, "\n");
+
+	/* Return file pointer */
+	return (fid);
+}
+
+/**
+ * Write out the actual report card values the output file.
+ *
+ */
+void Write_WOH_Measures_File(MSEBoxModel *bm, FILE *fid){
+	int index;
+
+	/* Write time */
+	fprintf(fid, "%e", bm->dayt);
+
+	for(index = 0; index < bm->reportCard->numMeasures; index++){
+		fprintf(fid, " %e", bm->reportCard->measures[index].wOHIndex);
+	}
+	fprintf(fid, "\n");
+}
+
+/**
+ * Initialise the output file that contains the whole of harbour sub-indicators.
+ *
+ */
+static FILE * Init_WOH_Sub_Indicators_File(MSEBoxModel *bm) {
+	FILE *fid;
+	char fname[BMSLEN];
+	int index;
+
+	/** Create filename **/
+	sprintf(fname, "%sWOWSubIndicators.txt", bm->startfname);
+
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_WOH_Sub_Indicators_File: Can't open %s\n",fname);
+
+	/** Column definitions **/
+	fprintf(fid, "Time");
+
+	for(index = 0; index < bm->reportCard->numSubIndicators; index++){
+		fprintf(fid, " %s", bm->reportCard->subIndicators[index].name);
+	}
+
+	fprintf(fid, "\n");
+
+	/* Return file pointer */
+	return (fid);
+}
+
+/**
+ * Write out the actual report card values the output file.
+ *
+ */
+void Write_WOH_Sub_Indicators_File(MSEBoxModel *bm, FILE *fid){
+	int index;
+
+	/* Write time */
+	fprintf(fid, "%e", bm->dayt);
+
+	for(index = 0; index < bm->reportCard->numSubIndicators; index++){
+		fprintf(fid, " %e", bm->reportCard->subIndicators[index].wOHIndex);
+	}
+	fprintf(fid, "\n");
+}
+
+
+/**
+ * Initialise the output file that contains the whole of harbour indicators.
+ *
+ */
+static FILE * Init_WOH_Indicators_File(MSEBoxModel *bm) {
+	FILE *fid;
+	char fname[BMSLEN];
+	int index;
+
+	/** Create filename **/
+	sprintf(fname, "%sWOWIndicators.txt", bm->startfname);
+
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_WOH_Indicators_File: Can't open %s\n",fname);
+
+	/** Column definitions **/
+	fprintf(fid, "Time");
+
+	for(index = 0; index < bm->reportCard->numIndicators; index++){
+		fprintf(fid, " %s", bm->reportCard->indicators[index].name);
+	}
+
+	fprintf(fid, "\n");
+
+	/* Return file pointer */
+	return (fid);
+}
+
+/**
+ * Write out the actual report card values the output file.
+ *
+ */
+void Write_WOH_Indicators_File(MSEBoxModel *bm, FILE *fid){
+	int index;
+
+	/* Write time */
+	fprintf(fid, "%e", bm->dayt);
+
+	for(index = 0; index < bm->reportCard->numIndicators; index++){
+		fprintf(fid, " %e", bm->reportCard->indicators[index].wOHIndex);
+	}
+	fprintf(fid, "\n");
+}
+
+
+
 void Init_Write_Report_Card(MSEBoxModel *bm){
 	reportCardfp = Init_Report_Card_File(bm);
-	yearlyMeasuresfp = Init_Report_Yearly_Measure_File(bm);
+	yearlyMeasuresfp = Init_Report_Yearly_Box_Measure_File(bm);
 	measuresfp = Init_Report_Measure_File(bm);
 
+	regionMeasurefp = Init_Report_Yearly_Region_Measure_File(bm);
+
 	boxGuidelinesfp = Init_Report_Box_Guidelines_File(bm);
+
+	/* The whole of harbour files */
+	wholeOHMeasuresfp = Init_WOH_Measures_File(bm);
+	wholeOHSubIndicatorsfp = Init_WOH_Sub_Indicators_File(bm);
+	wholeOHIndicatorsfp = Init_WOH_Indicators_File(bm);
 
 }
 
 
+void Write_Annual_Report_Card_Data(MSEBoxModel *bm){
+	Write_Out_Report_Card(bm, reportCardfp);
+	Write_Out_Report_Yearly_Box_Measures(bm, yearlyMeasuresfp);
+	Write_Out_Report_Yearly_Region_Measures(bm, regionMeasurefp);
+
+
+	Write_WOH_Measures_File(bm, wholeOHMeasuresfp);
+	Write_WOH_Sub_Indicators_File(bm, wholeOHSubIndicatorsfp);
+	Write_WOH_Indicators_File(bm, wholeOHIndicatorsfp);
+
+	/* Write out the netcdf files */
+	Write_Box_Report_Card_Data(bm->reportCard->boxReportCardCDFFile,  bm->reportCard->boxReportCardCDFDump, bm);
+	bm->reportCard->boxReportCardCDFDump++;
+
+	Write_Region_Report_Card_Data(bm->reportCard->regionReportCardCDFFile,  bm->reportCard->regionReportCardCDFDump, bm);
+	bm->reportCard->regionReportCardCDFDump++;
+}
+
 void Write_Report_Card(MSEBoxModel *bm){
 
-	if ((bm->DofM == 0) && bm->first_timestep_day && bm->dayt > 0){
+	//if ((bm->DofM == 0) && bm->first_timestep_day && bm->dayt > 0){
 
 	//if ((bm->TofY == 0) && bm->first_timestep_day && bm->dayt > 0){
 
-		Write_Out_Report_Card(bm, reportCardfp);
-		Write_Out_Report_Yearly_Measures(bm, yearlyMeasuresfp);
-	}
+
+
+	//}
 	Write_Out_Report_Measures(bm, measuresfp);
 
 	if(bm->dayt == 0)
 		Write_Out_Box_Guidelines_Card(bm, boxGuidelinesfp);
-
-
 }

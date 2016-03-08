@@ -5,6 +5,7 @@ INCLUDES = $(shell pkg-config --cflags libxml-2.0) \
 	-I$(top_srcdir)/atmanage/include -I$(top_srcdir)/atphysics/include -I$(top_srcdir)/atFileConvert/include \
 	-I$(top_srcdir)/atReportCard/include \
 	-I$(top_srcdir)/sjwlib/include  -I$(top_srcdir)/ConvertAtlantis/include -I$(top_srcdir)/atSS3Link/include \
+	-I$(top_srcdir)/atReportCard/include \
 	-I. -I$(top_srcdir)/atlantismain	
 
 # -I$(top_srcdir)/atlink/include  -I$(top_srcdir)/atCLAMLink/include
@@ -65,6 +66,9 @@ endif
 if CLAM_LINK_ENABLED
 AM_CFLAGS += -D CLAM_LINK_ENABLED -I$(top_srcdir)/atCLAMLink/include
 endif
+
+
+
 
 #if SS3_LINK_ENABLED
 #AM_CFLAGS += -D SS3_LINK_ENABLED -I$(top_srcdir)/atSS3Link/include
