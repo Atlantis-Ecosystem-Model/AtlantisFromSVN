@@ -149,16 +149,33 @@ void Map_Report_Card_Tracers(MSEBoxModel *bm){
 	for(index = 0; index < bm->reportCard->numMeasures; index++){
 		for( t = 0; t < bm->reportCard->measures[index].numTracers; t++){
 
-			tracerIndex = Util_Get_Tracer_ID(bm, bm->reportCard->measures[index].tracerNames[t]);
+			if( bm->reportCard->measures[index].samplingLocation == SAMPLE_EPI){
 
-			if(tracerIndex == -1){
-				fprintf(stderr, "ERROR: Map_Report_Card_Tracers Tracer %s not found. \nThis tracer has been mapped to the Report Card measure %s.",
-						bm->reportCard->measures[index].tracerNames[t], bm->reportCard->measures[index].measureName);
-				quit("");
+				tracerIndex = Util_Get_EPI_Index(bm, bm->einfo, bm->nepi, bm->reportCard->measures[index].tracerNames[t]);
+
+				if(tracerIndex == -1){
+					fprintf(stderr, "ERROR: Map_Report_Card_Tracers Tracer %s not found. \nThis tracer has been mapped to the Report Card measure %s.",
+							bm->reportCard->measures[index].tracerNames[t], bm->reportCard->measures[index].measureName);
+					quit("");
+
+				}
+
+
+			}else{
+				tracerIndex = Util_Get_Tracer_ID(bm, bm->reportCard->measures[index].tracerNames[t]);
+
+				if(tracerIndex == -1){
+					fprintf(stderr, "ERROR: Map_Report_Card_Tracers Tracer %s not found. \nThis tracer has been mapped to the Report Card measure %s.",
+							bm->reportCard->measures[index].tracerNames[t], bm->reportCard->measures[index].measureName);
+					quit("");
+
+				}
 
 			}
+			fprintf(bm->logFile, "Map_Report_Card_Tracers Tracer %s found, index %d\n",
+									bm->reportCard->measures[index].tracerNames[t], tracerIndex);
 
-			bm->reportCard->measures[index].tracerIndicies[index] = tracerIndex;
+			bm->reportCard->measures[index].tracerIndicies[t] = tracerIndex;
 		}
 	}
 }
@@ -179,7 +196,7 @@ void Map_Report_Card_Measures(MSEBoxModel *bm){
 			}
 
 			if(measureIndex == -1){
-				fprintf(stderr, "ERROR: Map_Report_Card_Measures Meausre %s not found. \nThis measure has been mapped to the Report Card sub-indicator %s.",
+				fprintf(stderr, "ERROR: Map_Report_Card_Measures Measure %s not found. \nThis measure has been mapped to the Report Card sub-indicator %s.",
 						bm->reportCard->subIndicators[index].measureNames[t], bm->reportCard->subIndicators[index].name);
 				quit("");
 
@@ -205,7 +222,7 @@ void Map_Report_Card_Sub_Indicators(MSEBoxModel *bm){
 			}
 
 			if(measureIndex == -1){
-				fprintf(stderr, "ERROR: Map_Report_Card_Measures Meausre %s not found. \nThis measure has been mapped to the Report Card sub-indicator %s.",
+				fprintf(stderr, "ERROR: Map_Report_Card_Measures Measure %s not found. \nThis measure has been mapped to the Report Card sub-indicator %s.",
 						bm->reportCard->indicators[index].subIndicatorNames[t], bm->reportCard->indicators[index].name);
 				quit("");
 
@@ -241,7 +258,7 @@ void Calculate_Box_Guildlines(MSEBoxModel *bm){
 					bm->reportCard->measures[index].boxGuidelines[ij] +=
 							(bm->reportCard->regionBoxContributions[ij][region] * bm->reportCard->measures[index].regionGuidelines[region]);
 
-					fprintf(bm->logFile, "bm->reportCard->measures[index].boxGuidelines[ij = %d] = %e\n", ij, bm->reportCard->measures[index].boxGuidelines[ij]);
+					//fprintf(bm->logFile, "bm->reportCard->measures[index].boxGuidelines[ij = %d] = %e\n", ij, bm->reportCard->measures[index].boxGuidelines[ij]);
 
 				}
 			}
@@ -249,3 +266,50 @@ void Calculate_Box_Guildlines(MSEBoxModel *bm){
 	}
 	//abort();
 }
+
+/**
+ *
+ * Calculate the guideline values for each measure in each box.
+ *
+ * The regionBoxContributions values (proportion of each region in each box) and the region guidelines are
+ * used.
+ */
+void Set_Region_Guildlines(MSEBoxModel *bm){
+	int ij, index, region;
+
+
+	for(index = 0; index < bm->reportCard->numMeasures; index++){
+
+		if(bm->reportCard->measures[index].guidelineType == SEASONAL_GUIDELINES){
+
+			for(region = 0; region < bm->reportCard->numRegions; region++){
+
+				if (bm->DayInYear > 153 && bm->DayInYear < 306){
+					bm->reportCard->measures[index].regionGuidelines[region] = bm->reportCard->measures[index].regionGuidelines_Season1[region];
+
+				}else{
+					bm->reportCard->measures[index].regionGuidelines[region] = bm->reportCard->measures[index].regionGuidelines_Season2[region];
+				}
+
+				fprintf(bm->logFile, "bm->reportCard->measures[index].regionGuidelines[region = %d] = %e\n", region, bm->reportCard->measures[index].regionGuidelines[region]);
+			}
+
+			for (ij = 0; ij < bm->nbox; ij++) {
+
+				if (bm->boxes[ij].type != LAND && bm->boxes[ij].type != BOUNDARY) {
+
+					bm->reportCard->measures[index].boxGuidelines[ij] = 0;
+					for(region = 0; region < bm->reportCard->numRegions; region++){
+
+						bm->reportCard->measures[index].boxGuidelines[ij] +=
+								(bm->reportCard->regionBoxContributions[ij][region] * bm->reportCard->measures[index].regionGuidelines[region]);
+
+						//fprintf(bm->logFile, "bm->reportCard->measures[index].boxGuidelines[ij = %d] = %e\n", ij, bm->reportCard->measures[index].boxGuidelines[ij]);
+
+					}
+				}
+			}
+		}
+	}
+}
+

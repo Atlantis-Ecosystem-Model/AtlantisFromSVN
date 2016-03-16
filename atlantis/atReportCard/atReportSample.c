@@ -60,7 +60,16 @@ void Yearly_Measure_Calculations(MSEBoxModel *bm){
 
 			for (ij = 0; ij < bm->nbox; ij++) {
 				if (bm->boxes[ij].type != LAND && bm->boxes[ij].type != BOUNDARY) {
-					bm->reportCard->measures[index].yearlyRegionAverage[r] += bm->reportCard->measures[index].yearlyBoxAverage[ij] * bm->reportCard->regions[r].boxContributions[ij];
+
+					if(bm->reportCard->measures[index].samplingLocation == SAMPLE_EPI){
+
+						if(bm->boxes[ij].reef > 0){
+							bm->reportCard->measures[index].yearlyRegionAverage[r] += bm->reportCard->measures[index].yearlyBoxAverage[ij] * bm->reportCard->regions[r].boxContributions[ij];
+						}
+					}else{
+
+						bm->reportCard->measures[index].yearlyRegionAverage[r] += bm->reportCard->measures[index].yearlyBoxAverage[ij] * bm->reportCard->regions[r].boxContributions[ij];
+					}
 				}
 			}
 		}
@@ -140,6 +149,8 @@ void Calculate_Report_Card_Indices(MSEBoxModel *bm){
 	int index, ij;
 	double wohSum = 0;
 
+
+	Set_Region_Guildlines(bm);
 
 	for(index = 0; index < bm->reportCard->numMeasures; index++){
 
@@ -244,7 +255,6 @@ void Yearly_Sub_Indicator_Calculations(MSEBoxModel *bm){
 }
 
 
-
 void Yearly_Indicator_Calculations(MSEBoxModel *bm){
 	double sum, measureMax, value;
 	int ij, index, m;
@@ -328,12 +338,19 @@ double Get_WC_Average_Sample(MSEBoxModel *bm, int measureIndex, int boxIndex){
 	layerSum = bm->boxes[boxIndex].dz[layerIndex];
 	botZ = (-1.0 * bm->boxes[boxIndex].botz);
 
+	if(boxIndex == 204)
+
+	fprintf(bm->logFile ,"botZ = %e\n", botZ);
 
 	sum = 0;
 	sampleCount = 0;
 
 	z = 0;
 	while (z < botZ){
+		if(boxIndex == 204)
+			fprintf(bm->logFile, "mesaure Name %s, box %d, sampleCount = %d, layerIndex = %d, z = %f\n",
+				bm->reportCard->measures[measureIndex].measureName, boxIndex, sampleCount, layerIndex, z);
+
 		if (z > layerSum){
 			layerIndex = layerIndex - 1;
 			layerSum = layerSum + bm->boxes[boxIndex].dz[layerIndex];
@@ -342,6 +359,9 @@ double Get_WC_Average_Sample(MSEBoxModel *bm, int measureIndex, int boxIndex){
 		sampleCount++;
 		for(tracerIndex = 0; tracerIndex < bm->reportCard->measures[measureIndex].numTracers; tracerIndex++){
 			sum = sum + bm->wctr[boxIndex][layerIndex][bm->reportCard->measures[measureIndex].tracerIndicies[tracerIndex]];
+			if(boxIndex == 204)
+				fprintf(bm->logFile, "Tracer value = %e, tracer Index = %d\n", bm->wctr[boxIndex][layerIndex][bm->reportCard->measures[measureIndex].tracerIndicies[tracerIndex]],
+						bm->reportCard->measures[measureIndex].tracerIndicies[tracerIndex]);
 		}
 		z = z + 0.5;
 	}
@@ -380,7 +400,8 @@ void Sample_Measure(MSEBoxModel *bm, int measureIndex){
 					}
 					bm->reportCard->measures[measureIndex].boxSamples[bm->reportCard->numSamples][ij] = sum;
 
-					fprintf(bm->logFile, "bm->reportCard->measures[measureIndex].boxSamples[ij] = %e\n", bm->reportCard->measures[measureIndex].boxSamples[bm->reportCard->numSamples][ij]);
+
+					//fprintf(bm->logFile, "MeasureName %s, bm->reportCard->measures[measureIndex].boxSamples[ij] = %e\n", bm->reportCard->measures[measureIndex].measureName, bm->reportCard->measures[measureIndex].boxSamples[bm->reportCard->numSamples][ij]);
 					break;
 
 				case SEDIMENT:
@@ -388,11 +409,21 @@ void Sample_Measure(MSEBoxModel *bm, int measureIndex){
 
 				case WC_AVERAGE:
 					bm->reportCard->measures[measureIndex].boxSamples[bm->reportCard->numSamples][ij] = Get_WC_Average_Sample(bm, measureIndex, ij);
-					fprintf(bm->logFile, "bm->reportCard->measures[measureIndex].boxSamples[ij] = %e\n", bm->reportCard->measures[measureIndex].boxSamples[bm->reportCard->numSamples][ij]);
+					//fprintf(bm->logFile, "MeasureName %s, bm->reportCard->measures[measureIndex].boxSamples[ij] = %e\n",  bm->reportCard->measures[measureIndex].measureName, bm->reportCard->measures[measureIndex].boxSamples[bm->reportCard->numSamples][ij]);
 
 					break;
 
 				case SAMPLE_EPI:
+
+					sum = 0;
+					for(tracerIndex = 0; tracerIndex < bm->reportCard->measures[measureIndex].numTracers; tracerIndex++){
+						sum = sum + bm->epi[ij][bm->reportCard->measures[measureIndex].tracerIndicies[tracerIndex]];
+					}
+					if(bm->boxes[ij].reef > 0 && sum > bm->min_pool){
+						fprintf(bm->logFile, "bm->boxes[ij = %d].reef = %e, sum = %e\n", ij,  bm->boxes[ij].reef, sum);
+
+						bm->reportCard->measures[measureIndex].boxSamples[bm->reportCard->numSamples][ij] = bm->boxes[ij].reef/sum;
+					}
 					break;
 
 			}

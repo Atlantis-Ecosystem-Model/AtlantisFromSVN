@@ -18,9 +18,9 @@ typedef enum {
 
 
 typedef enum {
-	SUM = 0,
-	AVERAGE
-} SAMPLING_TYPE;
+	NORMAL_GUIDELINES = 0,
+	SEASONAL_GUIDELINES = 1
+} GUIDELINE_TYPE;
 
 
 typedef enum {
@@ -44,13 +44,15 @@ typedef struct{
 	int *tracerIndicies;
 
 	SAMPLING_LOCATIONS samplingLocation;
-	SAMPLING_TYPE samplingType;
+	GUIDELINE_TYPE guidelineType;
 	char units[2000];
-
-
 
 	/* The value per region  - this is read in from the input file.*/
 	double *regionGuidelines;
+
+	double *regionGuidelines_Season1;
+	double *regionGuidelines_Season2;
+
 
 	/* The guideline values mapped to boxes. This is calculated based on regionGuidelines and regionBoxContributions values.*/
 	double *boxGuidelines;
@@ -64,7 +66,6 @@ typedef struct{
 	double *boxIndices;	/* The actual box measure indices - these will be values between 0 - 1 */
 	double *regionIndices;	/* The actual region measure indices - these will be values between 0 - 1 */
 	double wOHIndex;	/* The whole of harbour measures - these will be values between 0 - 1 */
-
 
 
 }ReportMeasure;

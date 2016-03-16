@@ -105,26 +105,26 @@ int trIndex(TracerInfo *tinfo, int n, char *name)
     return(index);
 }
 
-
-/*******************************************************************//**
-Routine to find epi variable index
-    einfo - array of EpiInfo structures
-    n     - number of elements in array
-    name  - name of variable to search for
-*********************************************************************/
-int epiIndex(EpiInfo *einfo, int n, char *name)
-{
-    int i = 0;
-    int index = 0;
-
-    index = -1;
-    for(i=0; i<n && index<0; i++) {
-		if( strcmp(name,einfo[i].name) == 0 )
-		   index = einfo[i].n;
-    }
-
-    return(index);
-}
+//
+///*******************************************************************//**
+//Routine to find epi variable index
+//    einfo - array of EpiInfo structures
+//    n     - number of elements in array
+//    name  - name of variable to search for
+//*********************************************************************/
+//int epiIndex(EpiInfo *einfo, int n, char *name)
+//{
+//    int i = 0;
+//    int index = 0;
+//
+//    index = -1;
+//    for(i=0; i<n && index<0; i++) {
+//		if( strcmp(name,einfo[i].name) == 0 )
+//		   index = einfo[i].n;
+//    }
+//
+//    return(index);
+//}
 
 /*******************************************************************//**
 Routine to find land variable index

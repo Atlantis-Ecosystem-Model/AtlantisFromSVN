@@ -68,6 +68,7 @@ void Util_Calculate_StockID(MSEBoxModel *bm);
 
 /* Tracer lookup functions */
 int Util_Get_Tracer_ID(MSEBoxModel *bm, char *tracerName);
+int Util_Get_EPI_Index(MSEBoxModel *bm, EpiInfo *einfo, int n, char *name);
 
 /* Parameter change functions - these are used in functionality like the temperature and salinity change */
 double Util_Get_Change_Scale(MSEBoxModel *bm, int num_changes, double **changeArray);

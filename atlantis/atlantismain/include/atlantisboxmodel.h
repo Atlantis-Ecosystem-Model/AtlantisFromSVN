@@ -5285,7 +5285,7 @@ void physics(MSEBoxModel *bm, double ***newwc, double ***newsed, double ***newic
 
 /* Box and layer accounting prototypes */
 int diagIndex(DiagInfo *dinfo, int n, char *name);
-int epiIndex(EpiInfo *einfo, int n, char *name);
+//int epiIndex(EpiInfo *einfo, int n, char *name);
 int landIndex(EpiInfo *landinfo, int n, char *name);
 
 int fstatIndex(FstatInfo *finfo, int n, char *name);

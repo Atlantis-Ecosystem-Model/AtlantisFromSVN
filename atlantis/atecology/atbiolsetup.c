@@ -1202,7 +1202,7 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
 
 	for (ij = 0; ij < nEpiSize; ij++) {
 
-		id = epiIndex(bm->einfo, bm->nepi, epinamelist[ij].name);
+		id = Util_Get_EPI_Index(bm, bm->einfo, bm->nepi, epinamelist[ij].name);
 		if (id < 0)
 			quit("Set_Epiben_Index: Can't find variable '%s'\n", epinamelist[ij].name);
 		*(epinamelist[ij].index) = id;
@@ -1359,7 +1359,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Then epibenthic variables */
 	for (ij = 0; ij < nEpiSize; ij++) {
-		id = epiIndex(bm->einfo, bm->nepi, epinamelist[ij].name);
+		id = Util_Get_EPI_Index(bm, bm->einfo, bm->nepi, epinamelist[ij].name);
 
 		if (Bioflag[id + 2 * numwcvar]) {
 			/* Find out which group is being checked */

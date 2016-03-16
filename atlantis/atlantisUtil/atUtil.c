@@ -768,6 +768,28 @@ int Util_Get_Tracer_ID(MSEBoxModel *bm, char *tracerName) {
 	return returnValue;
 }
 
+
+/*******************************************************************//**
+Routine to find epi variable index
+    einfo - array of EpiInfo structures
+    n     - number of elements in array
+    name  - name of variable to search for
+*********************************************************************/
+int Util_Get_EPI_Index(MSEBoxModel *bm, EpiInfo *einfo, int n, char *name)
+{
+    int i = 0;
+    int index = 0;
+
+    index = -1;
+    for(i=0; i<n && index<0; i++) {
+		if( strcmp(name,einfo[i].name) == 0 )
+		   index = einfo[i].n;
+    }
+
+    return(index);
+}
+
+
 /**
  * \brief Return the scaling factor that should be used at this timestep.
  *

@@ -76,6 +76,12 @@ void createMeasureXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 		sprintf(paramString, "measure.%d.sampling_type", measureIndex);
 		Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Sampling type", "", XML_TYPE_INTEGER,"");
 
+		sprintf(paramString, "measure.%d.guideline_type", measureIndex);
+		Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Guideline type", "", XML_TYPE_INTEGER,"");
+
+
+
+
 		sprintf(paramString, "measure.%d.region_guidelines", measureIndex);
 		Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
 					"The region guideline values",

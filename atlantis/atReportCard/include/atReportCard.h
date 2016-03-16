@@ -28,4 +28,6 @@ void Write_Box_Report_Card_Data(int fid, int dump, MSEBoxModel *bm);
 int Create_Region_Report_Card_DataFile(char *destFolder, char *name, MSEBoxModel *bm);
 void Write_Region_Report_Card_Data(int fid, int dump, MSEBoxModel *bm);
 
+void Set_Region_Guildlines(MSEBoxModel *bm);
+
 #endif /* ATBROKERLINK_H_ */

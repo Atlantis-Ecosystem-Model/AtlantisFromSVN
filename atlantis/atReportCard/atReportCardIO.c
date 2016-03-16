@@ -197,6 +197,7 @@ static int Read_Measure_Info(MSEBoxModel *bm, xmlNodePtr groupingNode, char *fil
 		bm->reportCard->measures[index].tracerNames = (char **) c_alloc2d(100, bm->reportCard->measures[index].numTracers);
 		bm->reportCard->measures[index].tracerIndicies = Util_Alloc_Init_1D_Int(bm->reportCard->measures[index].numTracers, 0.0);
 
+		fprintf(bm->logFile, "fuk kdahslkjd\n");
 		sprintf(paramString, "measure.%d.tracer_names", index);
 
 		if(Util_XML_Read_Array_String(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, paramString, &values, bm->reportCard->measures[index].numTracers) == FALSE){
@@ -212,21 +213,63 @@ static int Read_Measure_Info(MSEBoxModel *bm, xmlNodePtr groupingNode, char *fil
 
 		/* Read in the sampling type - surface etc */
 		sprintf(paramString, "measure.%d.sampling_type", index);
-		bm->reportCard->measures[index].samplingType = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, measureGroupingNode, no_checking, paramString);
+		bm->reportCard->measures[index].samplingLocation = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, measureGroupingNode, no_checking, paramString);
 
-		/* Read in the guideline values */
-		sprintf(paramString, "measure.%d.region_guidelines", index);
 
-		if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, no_checking, paramString, &doubleValues, bm->reportCard->numRegions) == FALSE){
-			quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
+		sprintf(paramString, "measure.%d.guideline_type", index);
+		bm->reportCard->measures[index].guidelineType = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, measureGroupingNode, no_checking, paramString);
+
+
+		if(bm->reportCard->measures[index].guidelineType == SEASONAL_GUIDELINES){
+
+
+			bm->reportCard->measures[index].regionGuidelines_Season1 = Util_Alloc_Init_1D_Double(bm->reportCard->numRegions, 0.0);
+			bm->reportCard->measures[index].regionGuidelines_Season2 = Util_Alloc_Init_1D_Double(bm->reportCard->numRegions, 0.0);
+
+			/* Read in the guideline values */
+			sprintf(paramString, "measure.%d.region_guidelines_season1", index);
+
+			if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, no_checking, paramString, &doubleValues, bm->reportCard->numRegions) == FALSE){
+				quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
+			}
+
+			/* now copy the across */
+			for(regionIndex = 0; regionIndex < bm->reportCard->numRegions  ; regionIndex ++){
+				bm->reportCard->measures[index].regionGuidelines_Season1[regionIndex] = doubleValues[regionIndex];
+			}
+
+			free(doubleValues);
+
+			/* Read in the guideline values */
+			sprintf(paramString, "measure.%d.region_guidelines_season2", index);
+
+			if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, no_checking, paramString, &doubleValues, bm->reportCard->numRegions) == FALSE){
+				quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
+			}
+
+			/* now copy the across */
+			for(regionIndex = 0; regionIndex < bm->reportCard->numRegions  ; regionIndex ++){
+				bm->reportCard->measures[index].regionGuidelines_Season2[regionIndex] = doubleValues[regionIndex];
+			}
+
+			free(doubleValues);
+
+		}else{
+
+			/* Read in the guideline values */
+			sprintf(paramString, "measure.%d.region_guidelines", index);
+
+			if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, no_checking, paramString, &doubleValues, bm->reportCard->numRegions) == FALSE){
+				quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
+			}
+
+			/* now copy the across */
+			for(regionIndex = 0; regionIndex < bm->reportCard->numRegions  ; regionIndex ++){
+				bm->reportCard->measures[index].regionGuidelines[regionIndex] = doubleValues[regionIndex];
+			}
+
+			free(doubleValues);
 		}
-
-		/* now copy the across */
-		for(regionIndex = 0; regionIndex < bm->reportCard->numRegions  ; regionIndex ++){
-			bm->reportCard->measures[index].regionGuidelines[regionIndex] = doubleValues[regionIndex];
-		}
-
-		free(doubleValues);
 	}
 	return 0;
 }
