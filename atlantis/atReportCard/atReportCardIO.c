@@ -197,7 +197,6 @@ static int Read_Measure_Info(MSEBoxModel *bm, xmlNodePtr groupingNode, char *fil
 		bm->reportCard->measures[index].tracerNames = (char **) c_alloc2d(100, bm->reportCard->measures[index].numTracers);
 		bm->reportCard->measures[index].tracerIndicies = Util_Alloc_Init_1D_Int(bm->reportCard->measures[index].numTracers, 0.0);
 
-		fprintf(bm->logFile, "fuk kdahslkjd\n");
 		sprintf(paramString, "measure.%d.tracer_names", index);
 
 		if(Util_XML_Read_Array_String(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, paramString, &values, bm->reportCard->measures[index].numTracers) == FALSE){
