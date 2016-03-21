@@ -292,6 +292,7 @@ void Calculate_Box_Guildlines(MSEBoxModel *bm){
 	}
 }
 
+
 /**
  *
  * Calculate the guideline values for each measure in each box.
