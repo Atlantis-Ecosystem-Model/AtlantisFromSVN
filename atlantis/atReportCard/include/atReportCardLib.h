@@ -25,7 +25,9 @@ typedef enum {
 
 typedef enum {
 	AGGREGATION_AVERAGE = 0,
+	AGGREGATION_MIN,
 	AGGREGATION_MAX
+
 } AGGREGATION_TYPE;
 
 typedef struct{

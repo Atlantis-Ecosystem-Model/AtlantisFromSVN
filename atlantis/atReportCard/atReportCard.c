@@ -18,8 +18,6 @@
 #include <atReportCard.h>
 #include <netcdf.h>
 
-
-
 void Map_Report_Card_Tracers(MSEBoxModel *bm);
 void Map_Report_Card_Measures(MSEBoxModel *bm);
 void Map_Report_Card_Sub_Indicators(MSEBoxModel *bm);
@@ -69,9 +67,16 @@ void Report_Card_Init(MSEBoxModel *bm, char *fileName) {
 	}
 
 
+	/* Map the report card measure to atlantis tracers */
 	Map_Report_Card_Tracers(bm);
+
+	/* Map the sub-indicators to measures */
 	Map_Report_Card_Measures(bm);
+
+	/* Map the indicators to sub-indicators */
 	Map_Report_Card_Sub_Indicators(bm);
+
+	/* Calculate the guidline values to use for each box */
 	Calculate_Box_Guildlines(bm);
 
 	bm->reportCard->nextSampleTime = 0;
@@ -91,6 +96,10 @@ void Report_Card_Init(MSEBoxModel *bm, char *fileName) {
 
 }
 
+/**
+ * Free up allocated memory. This is called upon model shutdown. *
+ *
+ */
 
 void Report_Card_Free(MSEBoxModel *bm) {
 
@@ -143,7 +152,12 @@ void Report_Card_Free(MSEBoxModel *bm) {
 	free(bm->reportCard);
 }
 
-
+/**
+ * Map the report card measures to Atlantis tracers.
+ *
+ *
+ *
+ */
 void Map_Report_Card_Tracers(MSEBoxModel *bm){
 	int index, tracerIndex, t;
 
@@ -181,6 +195,12 @@ void Map_Report_Card_Tracers(MSEBoxModel *bm){
 	}
 }
 
+/**
+ * Map the report card sub-indicators to measures.
+ *
+ *
+ *
+ */
 void Map_Report_Card_Measures(MSEBoxModel *bm){
 	int index, t, i, measureIndex;
 
@@ -206,7 +226,12 @@ void Map_Report_Card_Measures(MSEBoxModel *bm){
 		}
 	}
 }
-
+/**
+ * Map the report card indicators to sub-indicators.
+ *
+ *
+ *
+ */
 void Map_Report_Card_Sub_Indicators(MSEBoxModel *bm){
 	int index, t, i, measureIndex;
 
@@ -265,7 +290,6 @@ void Calculate_Box_Guildlines(MSEBoxModel *bm){
 			}
 		}
 	}
-	//abort();
 }
 
 /**

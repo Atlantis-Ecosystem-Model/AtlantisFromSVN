@@ -186,9 +186,16 @@ void Calculate_Report_Card_Indices(MSEBoxModel *bm){
 	Yearly_Indicator_Calculations(bm);
 }
 
-
+/**
+ * Calculate the sub_indicator values.
+ *
+ * These are generally the average of the measures but in some cases they are the max or min value.
+ *
+ * Values are calculated for boxes, regions, and whole of harbour.
+ *
+ */
 void Yearly_Sub_Indicator_Calculations(MSEBoxModel *bm){
-	double sum, measureMax, value;
+	double sum, measureMax, measureMin, value;
 	int ij, index, m;
 	double wohSum;
 
@@ -198,6 +205,18 @@ void Yearly_Sub_Indicator_Calculations(MSEBoxModel *bm){
 		for (ij = 0; ij < bm->nbox; ij++) {
 
 			switch(bm->reportCard->subIndicators[index].aggregationType){
+				case AGGREGATION_MIN:
+
+					measureMin = 1000;
+					for(m = 0; m < bm->reportCard->subIndicators[index].numMeasures; m++){
+						value = bm->reportCard->measures[bm->reportCard->subIndicators[index].measureIndicies[m]].boxIndices[ij];
+						if(value < measureMin)
+							measureMin = value;
+					}
+
+					bm->reportCard->subIndicators[index].boxIndices[ij] = measureMin;
+					break;
+
 				case AGGREGATION_MAX:
 
 					measureMax = 0;
@@ -209,6 +228,7 @@ void Yearly_Sub_Indicator_Calculations(MSEBoxModel *bm){
 
 					bm->reportCard->subIndicators[index].boxIndices[ij] = measureMax;
 					break;
+
 
 				case AGGREGATION_AVERAGE:
 
@@ -226,6 +246,18 @@ void Yearly_Sub_Indicator_Calculations(MSEBoxModel *bm){
 		for (ij = 0; ij < bm->reportCard->numRegions; ij++) {
 
 			switch(bm->reportCard->subIndicators[index].aggregationType){
+				case AGGREGATION_MIN:
+
+					measureMin = 1000;
+					for(m = 0; m < bm->reportCard->subIndicators[index].numMeasures; m++){
+						value = bm->reportCard->measures[bm->reportCard->subIndicators[index].measureIndicies[m]].regionIndices[ij];
+						if(value < measureMin)
+							measureMin = value;
+					}
+
+					bm->reportCard->subIndicators[index].regionIndices[ij] = measureMin;
+					break;
+
 				case AGGREGATION_MAX:
 
 					measureMax = 0;
@@ -237,6 +269,7 @@ void Yearly_Sub_Indicator_Calculations(MSEBoxModel *bm){
 
 					bm->reportCard->subIndicators[index].regionIndices[ij] = measureMax;
 					break;
+
 
 				case AGGREGATION_AVERAGE:
 
@@ -254,9 +287,16 @@ void Yearly_Sub_Indicator_Calculations(MSEBoxModel *bm){
 	}
 }
 
-
+/**
+ * Calculate the indicator values.
+ *
+ * These are generally the average of the measures but in some cases they are the max or min value.
+ *
+ * Values are calculated for boxes, regions, and whole of harbour.
+ *
+ */
 void Yearly_Indicator_Calculations(MSEBoxModel *bm){
-	double sum, measureMax, value;
+	double sum, measureMin, measureMax, value;
 	int ij, index, m;
 	double wohSum;
 
@@ -267,6 +307,18 @@ void Yearly_Indicator_Calculations(MSEBoxModel *bm){
 		for (ij = 0; ij < bm->nbox; ij++) {
 
 			switch(bm->reportCard->subIndicators[index].aggregationType){
+				case AGGREGATION_MIN:
+
+					measureMin = 1000;
+					for(m = 0; m < bm->reportCard->indicators[index].numSubIndicators; m++){
+						value = bm->reportCard->measures[bm->reportCard->indicators[index].subIndicatorIndicies[m]].boxIndices[ij];
+						if(value < measureMin)
+							measureMin = value;
+					}
+
+					bm->reportCard->indicators[index].boxIndices[ij] = measureMin;
+					break;
+
 				case AGGREGATION_MAX:
 
 					measureMax = 0;
@@ -278,6 +330,7 @@ void Yearly_Indicator_Calculations(MSEBoxModel *bm){
 
 					bm->reportCard->indicators[index].boxIndices[ij] = measureMax;
 					break;
+
 
 				case AGGREGATION_AVERAGE:
 
@@ -296,6 +349,18 @@ void Yearly_Indicator_Calculations(MSEBoxModel *bm){
 		for (ij = 0; ij < bm->reportCard->numRegions; ij++) {
 
 			switch(bm->reportCard->subIndicators[index].aggregationType){
+				case AGGREGATION_MIN:
+
+					measureMin = 1000;
+					for(m = 0; m < bm->reportCard->indicators[index].numSubIndicators; m++){
+						value = bm->reportCard->measures[bm->reportCard->indicators[index].subIndicatorIndicies[m]].regionIndices[ij];
+						if(value < measureMin)
+							measureMin = value;
+					}
+
+					bm->reportCard->indicators[index].regionIndices[ij] = measureMin;
+					break;
+
 				case AGGREGATION_MAX:
 
 					measureMax = 0;
@@ -307,6 +372,7 @@ void Yearly_Indicator_Calculations(MSEBoxModel *bm){
 
 					bm->reportCard->indicators[index].regionIndices[ij] = measureMax;
 					break;
+
 
 				case AGGREGATION_AVERAGE:
 
@@ -327,6 +393,12 @@ void Yearly_Indicator_Calculations(MSEBoxModel *bm){
 }
 
 
+/**
+ * Average the data down the water column.
+ * Samples are taken every 0.5m.
+ *
+ *
+ */
 double Get_WC_Average_Sample(MSEBoxModel *bm, int measureIndex, int boxIndex){
 
 	int layerIndex, sampleCount, tracerIndex;
@@ -339,8 +411,7 @@ double Get_WC_Average_Sample(MSEBoxModel *bm, int measureIndex, int boxIndex){
 	botZ = (-1.0 * bm->boxes[boxIndex].botz);
 
 	if(boxIndex == 204)
-
-	fprintf(bm->logFile ,"botZ = %e\n", botZ);
+		fprintf(bm->logFile ,"botZ = %e\n", botZ);
 
 	sum = 0;
 	sampleCount = 0;
