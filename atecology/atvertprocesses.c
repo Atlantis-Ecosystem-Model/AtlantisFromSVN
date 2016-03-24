@@ -738,10 +738,6 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 		mortality_scalar = 1.0;
 	}
 
-
-	if(guildcase == 2){
-		fprintf(bm->logFile, "mortality_scalar = %e\n", mortality_scalar);
-	}
 	/* Total mortality */
 	*mort = (mortality_scalar * (nat_mort + pred_mort));
 
