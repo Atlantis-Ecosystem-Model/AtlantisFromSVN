@@ -864,7 +864,7 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 	// now calculate RBC - assume 1 region
 	yield = 0;
 	for (s=0 ; s < bm->K_num_sexes; s++){
-		for (a=0; a < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; a++){
+		for (a=0; a < FunctGroupArray[species].numCohortsXnumGenes; a++){
             ia = (int)(a / FunctGroupArray[species].numGeneTypes);
             sn = FunctGroupArray[species].structNTracers[a];
             rn = FunctGroupArray[species].resNTracers[a];
@@ -1871,7 +1871,8 @@ void newTierFour (MSEBoxModel *bm, int species, int year, double current_catch, 
 
 	}
 	step1 = bm->RBCestimation.RBCspeciesParam[species][Tier4_CPUEyrmax_id] - bm->RBCestimation.RBCspeciesParam[species][Tier4_CPUEyrmin_id] + 1.0;
-	bm->RBCestimation.RBCspeciesParam[species][CPUEtarg_id] = bm->RBCestimation.RBCspeciesParam[species][Tier4_Bo_correct_id] * cpuesum / (step1 + small_num);
+
+    bm->RBCestimation.RBCspeciesParam[species][CPUEtarg_id] = bm->RBCestimation.RBCspeciesParam[species][Tier4_Bo_correct_id] * cpuesum / (step1 + small_num);
     // The Tier4_Bo_correct is used if thing B > B0.7 during reference period
 
 	bm->RBCestimation.RBCspeciesParam[species][CPUElim_id] = bm->RBCestimation.CPUElim * bm->RBCestimation.RBCspeciesParam[species][CPUEtarg_id];
@@ -2453,7 +2454,7 @@ void TierFiveSAFE(MSEBoxModel *bm, int species, int year, double current_catch, 
     for(b=0; b<bm->nbox; b++) {
         biomhere = 0;
         fishedarea = 0.0;
-        for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
+        for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
             den = FunctGroupArray[species].NumsTracers[cohort];
             for(ij=0; ij<bm->boxes[b].nz; ij++) {
                 if ( bm->boxes[b].tr[ij][den] > bm->min_dens)

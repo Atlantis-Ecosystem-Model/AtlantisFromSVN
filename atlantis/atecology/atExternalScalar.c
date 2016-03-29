@@ -188,11 +188,10 @@ void Open_Scalar_Prop(MSEBoxModel *bm, EcologyScalarData *propInput) {
 		propInput->nbuf = 1;
 
 	/* allocate memory for the time data and read it all in */
-	propInput->timeDataBuffer = (double *) alloc1d(propInput->nbuf);
+	propInput->timeDataBuffer = (double *) alloc1d(propInput->nstep);
 
 	start[0] = 0;
-	/*(count[0] = propInput->nstep;*/
-	count[0] = propInput->nbuf;
+	count[0] = propInput->nstep;
 
 	ncvarget(propInput->fid, propInput->t_vid, start, count, propInput->timeDataBuffer);
 	bm->externalBiologyInput->currentTimeIndex = 0;

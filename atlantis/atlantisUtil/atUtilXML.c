@@ -68,6 +68,7 @@
 #include <assert.h>
 #include <atlantisboxmodel.h>
 #include <atXMLUtil.h>
+#include <atIndustryLib.h>
 #include <atUtilLib.h>
 
 static char *Replace_String_Entry(char *valueStr, char *replaceStr, int size, int replaceIndex);
@@ -291,6 +292,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_SPEED", Speed_id, "^Speed_", no_checking, 3600.0, SP_HORIZONATAL_MOVE },
 		{ "MIN_DEPTH", mindepth_id, "_mindepth$", no_checking, 1.0, SP_NOT_DET },
 		{ "MAX_DEPTH", maxdepth_id, "_maxdepth$", no_checking, 1.0, SP_NOT_DET },
+        { "MAX_TOTDEPTH", maxtotdepth_id, "_maxtotdepth$", no_checking, 1.0, SP_NOT_DET },
 		{ "MIN_O2", min_O2_id, "_min_O2$", no_checking, 1.0, SP_VERTS },
 		{ "LETHAL_O2", lethal_O2_id, "_lethal_O2$", no_checking, 1.0, SP_VERTS },
         
@@ -624,6 +626,113 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 		{ "FLAG_AUTOCORRECDEV", AutoCorRecDev_id, "AutoCorRecDev_", integer_check, 1, SP_IMPACTED },
 
 	};
+
+IndustParamStruct IndustParamStructArray[tot_industry_prms] =
+{
+    
+    /** Industry Flags */
+    
+    // Industry parameters needed for all industries
+    { "FLAG_EMISSION_RATE", emission_rate_id, "EmissionRate_", no_checking, 1, ALL_INDUST },
+    { "FLAG_SOLIDWASTE_RATE", solidwaste_rate_id, "SolidWaste_", no_checking, 1, ALL_INDUST },
+    { "FLAG_LIQUIDWASTE_RATE", solidwaste_rate_id, "LiquidWaste_", no_checking, 1, ALL_INDUST },
+    { "FLAG_DEGRADE_RATE", solidwaste_rate_id, "DegradeRate_", no_checking, 1, ALL_INDUST },
+    { "FLAG_RESOURCE_PRICE", resource_price_id, "ResourcePrices_", no_checking, 1, ALL_INDUST },
+    { "FLAG_INDUST_COST", cost_id, "IndustOtherCost_", no_checking, 1, ALL_INDUST },
+    { "FLAG_INDUST_INFRA_COST", infrastruct_cost_id, "IndustInfrastCost_", no_checking, 1, ALL_INDUST },
+    { "FLAG_INDUST_INFRA_INVEST", infrastruct_invest_orig_id, "IndustInfrastInvest_", no_checking, 1, ALL_INDUST },
+    { "FLAG_INDUST_DEPRECIATION", depreciation_rate_id, "IndustDepreciation_", no_checking, 1, ALL_INDUST },
+    { "FLAG_INDUST_CV", CV_id, "IndustCV_", no_checking, 1, ALL_INDUST },
+    { "FLAG_SALARY", avg_annual_salary_id, "IndustSalary_", no_checking, 1, ALL_INDUST },
+    { "FLAG_PROPHOUSING", prop_localhousing_id, "PropLocalHousing_", no_checking, 1, ALL_INDUST },
+    { "FLAG_TRADEABLE", flag_tradeable_id, "IndustTrade_", no_checking, 1, ALL_INDUST },
+    { "FLAG_DOMESTIC_K", domestic_k_id, "DomesticK_", no_checking, 1, ALL_INDUST },
+    { "FLAG_WEALTH_C", wealth_coeffts_id, "WealthCoefft_", no_checking, 1, ALL_INDUST },
+    { "FLAG_DOMESTIC_C", domestic_coeffts_id, "DomesticCoefft_", no_checking, 1, ALL_INDUST },
+    { "FLAG_MAX_ECON_GROW", max_econ_growrate_id, "MaxEconGrowth_", no_checking, 1, ALL_INDUST },
+    { "FLAG_SECTOR_IMPORT", sector_import_id, "SectorImport_", no_checking, 1, ALL_INDUST },
+    { "FLAG_IMPORT_COEFFT", import_coefft_id, "ImportCoefft_", no_checking, 1, ALL_INDUST },
+    { "FLAG_EMPLOY_COEFFT", employ_coefft_id, "EmployCoefft_", no_checking, 1, ALL_INDUST },
+    { "FLAG_NUM_JOBS", tot_num_jobs_id, "TotNumJobs_", no_checking, 1, ALL_INDUST },
+    { "FLAG_NUM_EMPLOYED", tot_employed_id, "TotEmployed_", no_checking, 1, ALL_INDUST },
+    { "FLAG_TOT_MAX_SUIT", max_tot_suit_id, "TotMaxSuit_", no_checking, 1, ALL_INDUST },
+
+    { "FLAG_OP_PER_AREA", op_per_area_id, "OperatorPerArea_", no_checking, 1, RENEWABLE_INDUST },
+    { "FLAG_MAX_OP_PER_AREA", max_op_per_area_id, "MaxOperatorPerArea_", no_checking, 1, RENEWABLE_INDUST },
+    
+    // Aquaculture parameters
+    { "FLAG_OP_PER_WORKER", op_per_worker_id, "OperatorPerWorker_", no_checking, 1, ONLY_AQUACULT },
+    { "FLAG_SITE_AREA", site_area_id, "SiteArea_", no_checking, 1, ONLY_AQUACULT },
+    { "FLAG_OP_CAPACITY", op_capacity_id, "OperatorCapacity_", no_checking, 1, ONLY_AQUACULT },
+    { "FLAG_AQUA_CONSTA", constA_id, "AquacultConstA_", no_checking, 1, ONLY_AQUACULT },
+    { "FLAG_AQUA_CONSTB", constB_id, "AquacultConstB_", no_checking, 1, ONLY_AQUACULT },
+    { "FLAG_AQUA_STOCK", stocking_rate_id, "AquacultStocking_", no_checking, 1, ONLY_AQUACULT },
+    { "FLAG_AQUA_WASTE", prop_waste_id, "AquacultPropWaste_", no_checking, 1, ONLY_AQUACULT },
+    
+    // Tourism parameters
+    { "FLAG_VISIT_PER_OP_ECO", visits_per_op_eco_id, "VisitPerOpEco_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_CROWD_ECO", crowding_factor_eco_id, "CrowdingEco_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_EMISSIONS_ECO", emissions_eco_id, "EmissionsEco_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_LANDFILL_ECO", landfill_eco_id, "LandFillEco_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_SEWAGE_ECO", sewage_eco_id, "SewageEco_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_VISIT_PER_OP_VAN", visits_per_op_van_id, "VisitPerOpVan_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_CROWD_VAN", crowding_factor_van_id, "CrowdingVan_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_EMISSIONS_VAN", emissions_van_id, "EmissionsVan_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_LANDFILL_VAN", landfill_van_id, "LandFillVan_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_SEWAGE_VAN", sewage_van_id, "SewageVan_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_VISIT_PER_OP_MASS", visits_per_op_mass_id, "VisitPerOpMass_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_CROWD_MASS", crowding_factor_mass_id, "CrowdingMass_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_EMISSIONS_MASS", emissions_mass_id, "EmissionsMass_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_LANDFILL_MASS", landfill_mass_id, "LandFillMass_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_SEWAGE_MASS", sewage_mass_id, "SewageMass_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_TOUR_TEMP_COEFFT", temp_coefft_id, "TourTempCoefft_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_TOUR_ENV_COEFFT", env_coefft_id, "TourEnvCoefft_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_TOUR_ENV_EXPECT", env_expectation_id, "TourEnvExpect_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_TOUR_INFRA_COEFFT", infrastruct_coefft_id, "TourInfrastCoefft_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_TOUR_INFAR_EXPECT", infrastruct_expectation_id, "TourInfrastExpect_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_TOUR_COMPETE", competition_coefft_id, "TourCompeteCoefft_", no_checking, 1, ONLY_TOURISM },
+    { "FLAG_TOUR_THRESH", state_change_id, "TourBedThresh_", no_checking, 1, ONLY_TOURISM },
+    
+    // Extractive industries (energy, mining, logging etc)
+    { "FLAG_EXTRACT", extraction_rate_id, "IndustExtractRate_", no_checking, 1, EXTRACTIVE_INDUST },
+
+    // Non-renewable industries (oil, mining etc)
+    { "FLAG_EXPLORE_COST", explore_cost_id, "ReserveExploreCost_", no_checking, 1, NONRENEW_N_HEAVY_INDUST},
+    { "FLAG_EXPLORE_COEFFT", reserve_explore_coefft_id, "ReserveExplore_", no_checking, 1, NONRENEW_N_HEAVY_INDUST},
+    { "FLAG_RESERVE_COEFFT", reserve_coefft_id, "ReserveCoefft_", no_checking, 1, NONRENEW_N_HEAVY_INDUST},
+    { "FLAG_PRICE_COEFFT", price_coefft_id, "ReservePrice_", no_checking, 1, NONRENEW_N_HEAVY_INDUST},
+    { "FLAG_VAR_COEFFT", var_id, "ReserveVar_", no_checking, 1, NONRENEW_N_HEAVY_INDUST},
+    { "FLAG_SHORTRUN_COEFFT", short_run_coefft_id, "ShortRunCoefft_", no_checking, 1, NONRENEW_N_HEAVY_INDUST},
+    
+    // Heavy industries (oil, heavy industry)
+    { "FLAG_HVY_OP_COEFFT", operational_coefft_id, "HvyOpCoefft_", no_checking, 1, HEAVY_INDUST },
+    { "FLAG_HVY_ADJUST", adjust_speed_id, "HvyAdjustSpeed_", no_checking, 1, HEAVY_INDUST },
+    { "FLAG_HVY_OP_COST", base_op_cost_id, "HvyOpCost_", no_checking, 1, HEAVY_INDUST },
+    { "FLAG_HVY_PROD_COEFFT", prod_coefft_id, "HvyProdCoefft_", no_checking, 1, HEAVY_INDUST },
+    { "FLAG_HVY_DAM_COST", damage_cost_id, "HvyDamageCost_", no_checking, 1, HEAVY_INDUST },
+    { "FLAG_HVY_CREW", crew_per_prod_id, "HvyCrewPreProd_", no_checking, 1, HEAVY_INDUST },
+    { "FLAG_HVY_BIAS", bias_id, "HvyBias_", no_checking, 1, HEAVY_INDUST },
+    
+    //Oil
+    { "FLAG_OIL_RESPROD", reserve_prod_coefft_id, "OilProdCoefft_", no_checking, 1, ONLY_OIL },
+    { "FLAG_OIL_DEMAND", init_demand_id, "OilInitDemand_", no_checking, 1, ONLY_OIL },
+    { "FLAG_OIL_MARKET", market_coefft_id, "OilMarketCoefft_", no_checking, 1, ONLY_OIL },
+    { "FLAG_OIL_CONSUME", consume_coefft_id, "OilConsumeCoefft_", no_checking, 1, ONLY_OIL },
+    { "FLAG_OIL_PROP_DEMAND", prop_national_demand_id, "OilPropNationDemand_", no_checking, 1, ONLY_OIL },
+    { "FLAG_OIL_DEMAND_GROW", demand_growth_rate_id, "OilDemandGrow_", no_checking, 1, ONLY_OIL },
+    
+    // Energy - but potentially all industries
+    { "FLAG_INDUST_TECH_EFF", tech_efficiency_rate_id, "IndustTechEffect_", no_checking, 1, ONLY_ENERGY },
+
+    // Services
+    { "FLAG_UTIL_CAPACITY", prop_capacity_util_id, "UtilPropCapacity_", no_checking, 1, ONLY_SERVICES },
+    { "FLAG_UTIL_CAPITAL", avg_life_capital_id, "UtilCapital_", no_checking, 1, ONLY_SERVICES },
+    
+    // Shipping
+    { "FLAG_VESSEL", vesselsize_id, "VesselSize_", no_checking, 1, ONLY_SHIPPING },
+    { "FLAG_NOISE", noise_rate_id, "VesselNoise_", no_checking, 1, ONLY_SHIPPING },
+    
+};
 
 
 char AtlantisXMLObjectNAMES[NUM_ATLANTIS_NODE_TYPES][3][100] =
@@ -1701,6 +1810,16 @@ int Util_XML_Read_Array_String(int type, char *fileName, char *errorPath, xmlNod
 	return TRUE;
 }
 
+int Util_XML_Get_IndustParam_Index(IndustParamStruct array[], int size, int paramID) {
+    int index;
+    
+    for (index = 0; index < size; index++) {
+        if (array[index].paramID == paramID)
+            return index;
+    }
+    quit("Util_XML_Get_IndustParam_Index - paramID %d not found.", paramID);
+    return FALSE;
+}
 
 int Util_XML_Get_Param_Index(SpeciesParamStruct array[], int size, int paramID) {
 	int index;

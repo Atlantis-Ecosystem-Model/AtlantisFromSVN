@@ -256,6 +256,10 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 	if( bm->flag_sel_with_mFC) {
 
 		sel = Get_Selectivity(bm, sp, stage, nf, li, sel_curve, 0.0, 0.0);
+        
+        if((sp == 2) && (nf == 2))
+            printf("Time: %e box%d-%d %s-%d stage %d fishery %d li: %e sel_curve: %d\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, chrt, stage, nf, li, sel_curve);
+
 
 	} else {
 		sel = 1.0;
@@ -332,7 +336,7 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 	/* Calculate selectivity - size based only applies to vertebrates not
 	 the biomass pool invertebrates */
 	sel = Get_Catch_Selectivity(bm, guildcase, stage, nf, li, gear_change_scale, &sel_curve);
-
+    
 	/* Correct for gear selectivity and check if pressure is now zero, if it is skip to next
 	 fishery */
 	FCpressure = FCpressure * sel;
@@ -532,7 +536,6 @@ double Get_Catch_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double 
 	if (FunctGroupArray[sp].groupType == MAMMAL){
 		*sel_curve = 2;
 	}
-
 
 	sel = Get_Selectivity(bm, sp, stage, nf, li, *sel_curve, addlsm, addsigma);
 
@@ -808,5 +811,50 @@ double Get_Fisheries_Escapment(MSEBoxModel *bm, int sp, int nf, double li, int d
 }
 
 
-
-
+/**
+ *
+ * \brief Check on access to species for each fishery - for use in output of annual age specific values.
+ *
+ *
+ */
+double Harvest_How_Much_Fishery_Access(MSEBoxModel *bm, int species, int cohort, int nf, double Wgt) {
+    int do_debug = 0;
+    int basechrt = (int)floor(cohort / FunctGroupArray[species].numGeneTypes);
+    int stage = FunctGroupArray[species].cohort_stage[cohort];
+    int sel_curve = (int) (bm->FISHERYprms[nf][selcurve_id]);
+    int flagF = (int) (bm->SP_FISHERYprms[species][nf][flagF_id]);
+    int flagimposecatch = (int) (bm->SP_FISHERYprms[species][nf][flagimposecatch_id]);
+    double gear_change_scale = 1.0;
+    double li = Ecology_Get_Size(bm, species, Wgt);
+    double sel = Get_Catch_Selectivity(bm, species, stage, nf, li, &gear_change_scale, &sel_curve);
+    double q = Get_Catchability(bm, species, cohort, stage, nf);
+    double q_pos_scale = Get_Positional_Availability(bm, species, nf, do_debug, bm->logFile);
+    double habitat_scale = Harvest_Get_Habitat_Availability(bm, species, stage, nf, q, do_debug, bm->logFile);
+    double ans;
+    
+    if (FunctGroupArray[species].isCultured) {
+        ans = 1.0;
+    } else if (flagimposecatch) {
+        if (FunctGroupArray[species].groupAgeType == AGE_STRUCTURED || FunctGroupArray[species].groupAgeType == AGE_STRUCTURED_BIOMASS)
+            ans = bm->CatchTS_agedistrib[nf][species][basechrt];
+        else
+            ans = 1.0;
+    } else if (flagF) {
+        if( bm->flag_sel_with_mFC) {
+            sel = Get_Selectivity(bm, species, stage, nf, li, sel_curve, 0.0, 0.0);
+            ans = 1.0;
+        } else {
+            ans = 1.0;
+            
+        }
+    } else {
+        ans = sel * q * q_pos_scale * habitat_scale;
+    }
+    
+    /*
+    if((species == 2) && (nf == 2))
+        fprintf(bm->logFile, "How_Much_Access: %s-%d (stage %d) fishery %d Wgt: %e li: %e selcurve: %d sel: %e q: %e q_pos_scale: %e habitat_scale: %e\n", FunctGroupArray[species].groupCode, cohort, stage, nf, Wgt, li, sel_curve, sel, q, q_pos_scale, habitat_scale);
+    */
+    
+    return ans;
+}

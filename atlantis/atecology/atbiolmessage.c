@@ -101,6 +101,7 @@ static FILE *yoyfp;
 
 static FILE *vbiomSfp;
 static FILE *vbiomAgefp;
+static FILE *vbiomAnnAgefp;
 
 /* The mortality array output file*/
 static FILE *mortfp;
@@ -112,6 +113,7 @@ static FILE *specificmortppfp;
 
 /* The diet check output file */
 static FILE *dietCheckfp;
+static FILE *detaileddietCheckfp;
 
 static FILE *migrationfp;
 static FILE *sizeDataFP;
@@ -139,6 +141,8 @@ static FILE * Init_SSB_File(MSEBoxModel *bm);
 static FILE * Init_DietCheck_File(MSEBoxModel *bm);
 static FILE * Init_MacrophyteBiom_File(MSEBoxModel *bm);
 static FILE * Init_AgeBiom_File(MSEBoxModel *bm);
+static FILE * Init_AnnualAgeBiom_File(MSEBoxModel *bm);
+static FILE * Init_DetailedDietCheck_File(MSEBoxModel *bm);
 
 static void Write_VirginBiomass(FILE *fid, MSEBoxModel *bm);
 static void Write_Regional_Biomass(FILE *fid, MSEBoxModel *bm);
@@ -151,6 +155,8 @@ static void Write_SpecificPredMort(FILE *fid, MSEBoxModel *bm);
 static void Write_DietCheck(FILE *fid, MSEBoxModel *bm);
 static void Write_MacrophyteBiomass(FILE *fid, MSEBoxModel *bm);
 static void Write_AgeBiomass(FILE *fid, MSEBoxModel *bm);
+static void Write_AnnualAgeBiomass(FILE *fid, MSEBoxModel *bm);
+static void Write_DetailedDietCheck(FILE *fid, MSEBoxModel *bm);
 
 static void Write_Biomass(MSEBoxModel *bm);
 static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, int sp);
@@ -243,10 +249,10 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 				switch (FunctGroupArray[sp].groupAgeType) {
 				case AGE_STRUCTURED:
 					fished_chrt = (int) (FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
-					if (fished_chrt < ((FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes) / 2))
-						fished_chrt = ((FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes) / 2);
+					if (fished_chrt < ((FunctGroupArray[sp].numCohortsXnumGenes) / 2))
+						fished_chrt = ((FunctGroupArray[sp].numCohortsXnumGenes) / 2);
 
-					for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+					for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 						sn = FunctGroupArray[sp].structNTracers[n];
 						rn = FunctGroupArray[sp].resNTracers[n];
 						den = FunctGroupArray[sp].NumsTracers[n];
@@ -328,7 +334,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						continue;
 					}
 
-					for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+					for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
                         
                         //if (bm->newmonth && ((sp == 36) || (sp == 37)))
                         //    fprintf(llogfp,"Updating totbiom for %s-%d in box %d-%d\n", FunctGroupArray[sp].name, n, ij, k);
@@ -428,7 +434,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						case BIOMASS:
 							//TODO: Fix this.
 							if (FunctGroupArray[sp].groupType != LG_PHY && FunctGroupArray[sp].groupType != SM_PHY && FunctGroupArray[sp].groupType != TRICHO) {
-								for(n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++){
+								for(n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++){
 									pid = FunctGroupArray[sp].totNTracers[n];
 									/* Calculate the biomass of this group in this cell */
 									biomass = bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
@@ -476,7 +482,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						break;
 					case AGE_STRUCTURED_BIOMASS:
 					case BIOMASS:
-						for(cohort = 0; cohort <  FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+						for(cohort = 0; cohort <  FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
 							pid = FunctGroupArray[sp].totNTracers[cohort];
 							/* Calculate the biomass of this group in this cell */
 							biomass = bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
@@ -566,7 +572,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 					if (FunctGroupArray[sp].habitatCoeffs[LAND_BASED] > 0){
 						switch (FunctGroupArray[sp].groupAgeType) {
 						case AGE_STRUCTURED:
-							for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+							for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 								sn = FunctGroupArray[sp].structNTracers[n];
 								rn = FunctGroupArray[sp].resNTracers[n];
 								den = FunctGroupArray[sp].NumsTracers[n];
@@ -720,6 +726,18 @@ void Check_Layer_Initial_Biomass(MSEBoxModel *bm){
 					den = FunctGroupArray[sp].NumsTracers[n];
 
 					for (b = 0; b < bm->nbox; b++) {
+
+						/* Check to see if we have negative biomass */
+						for (k = 0; k < bm->boxes[b].nz; k++){
+							biomass = (bm->boxes[b].tr[k][sn] + bm->boxes[b].tr[k][rn]) * bm->boxes[b].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
+
+							if(biomass < 0){
+								fprintf(stderr, "ERROR: Data for group %s, cohort %d in box %d, layer %d in your initial conditions file. This biomass is NEGATIVE! = %e. Please update your initial conditions and try again.\n\n",
+									FunctGroupArray[sp].groupCode, n, b, k, biomass);
+								quit("");
+							}
+
+						}
 						/* Check to see if we have biomass in layers that are not active */
 						for (k = bm->boxes[b].nz; k < bm->wcnz; k++) {
 							biomass = (bm->boxes[b].tr[k][sn] + bm->boxes[b].tr[k][rn]) * bm->boxes[b].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
@@ -738,6 +756,17 @@ void Check_Layer_Initial_Biomass(MSEBoxModel *bm){
 
 						pid = FunctGroupArray[sp].totNTracers[n];
 						for (b = 0; b < bm->nbox; b++) {
+
+							/* Check to see if we have negative biomass */
+							for (k = 0; k < bm->boxes[b].nz; k++){
+								biomass = bm->boxes[b].tr[k][pid] * bm->boxes[b].dz[k] * bm->boxes[b].area * FunctGroupArray[sp].habitatCoeffs[WC];
+
+								if(biomass < 0){
+									fprintf(stderr, "ERROR: Data for group %s, cohort %d in box %d, layer %d in your initial conditions file. This biomass is NEGATIVE! = %e. Please update your initial conditions and try again.\n\n",
+										FunctGroupArray[sp].groupCode, n, b, k, biomass);
+									quit("");
+								}
+							}
 							/* Check to see if we have biomass in layers that are not active */
 							for (k = bm->boxes[b].nz; k < bm->wcnz; k++) {
 								biomass = bm->boxes[b].tr[k][pid] * bm->boxes[b].dz[k] * bm->boxes[b].area * FunctGroupArray[sp].habitatCoeffs[WC];
@@ -758,6 +787,16 @@ void Check_Layer_Initial_Biomass(MSEBoxModel *bm){
 					for (b = 0; b < bm->nbox; b++) {
 
 						if(FunctGroupArray[sp].habitatCoeffs[WC] > 0){
+
+							/* Check to see if we have negative biomass */
+							for (k = 0; k < bm->boxes[b].nz; k++){
+								biomass = bm->boxes[b].tr[k][pid] * bm->boxes[b].dz[k] * bm->boxes[b].area;
+								if(biomass < 0){
+									fprintf(stderr, "ERROR: Data for group %s in box %d, layer %d in your initial conditions file. This biomass is NEGATIVE! = %e. Please update your initial conditions and try again.\n\n",
+										FunctGroupArray[sp].groupCode, b, k, biomass);
+									quit("");
+								}
+							}
 						/* Check to see if we have biomass in layers that are not active */
 							for (k = bm->boxes[b].nz; k < bm->wcnz; k++) {
 								biomass = bm->boxes[b].tr[k][pid] * bm->boxes[b].dz[k] * bm->boxes[b].area;
@@ -769,6 +808,17 @@ void Check_Layer_Initial_Biomass(MSEBoxModel *bm){
 							}
 						}
 						if(FunctGroupArray[sp].habitatCoeffs[SED] > 0){
+
+							/* Check to see if we have negative biomass */
+							for (k = 0; k < bm->boxes[b].sm.nz; k++){
+								biomass = bm->boxes[b].sm.tr[k][pid] * bm->boxes[b].sm.dz[k] * bm->boxes[b].area;
+								if(biomass < 0){
+									fprintf(stderr, "ERROR: Data for group %s in box %d, sediment layer %d in your initial conditions file. This biomass is NEGATIVE! = %e. Please update your initial conditions and try again.\n\n",
+										FunctGroupArray[sp].groupCode, b, k, biomass);
+									quit("");
+								}
+							}
+
 							for (k = bm->boxes[b].sm.nz; k < bm->sednz; k++) {
 								biomass = bm->boxes[b].sm.tr[k][pid] * bm->boxes[b].sm.dz[k] * bm->boxes[b].area;
 
@@ -887,7 +937,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isVertebrate == TRUE) {
 
-					for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+					for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 						for (ij = 0; ij < MIGRATION[sp].num_in_queue; ij++) {
 							bm->totbiom[sp] += (MIGRATION[sp].SN[n][ij] + MIGRATION[sp].RN[n][ij]) * MIGRATION[sp].DEN[n][ij];
 							bm->totagepop[sp][n] += (MIGRATION[sp].SN[n][ij] + MIGRATION[sp].RN[n][ij]) * MIGRATION[sp].DEN[n][ij];
@@ -912,7 +962,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 					}
 				}else{
 					if(FunctGroupArray[sp].sp_geo_move == TRUE){
-						for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+						for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
 							for (ij = 0; ij < MIGRATION[sp].num_in_queue; ij++) {
 								bm->totbiom[sp] += MIGRATION[sp].DEN[cohort][ij];
 								bm->totagepop[sp][cohort] += MIGRATION[sp].DEN[cohort][ij];
@@ -1121,12 +1171,15 @@ void Open_Ecology_Output_Files(MSEBoxModel *bm) {
 	specificmortppfp = Init_SpecificPredMortEst_File(bm);
 	/* Mortality estimates - simple overall estimates */
 	dietCheckfp = Init_DietCheck_File(bm);
+    if(bm->flagdietcheck)
+        detaileddietCheckfp = Init_DetailedDietCheck_File(bm);
 
 	if (bm->flag_macro_model)
 		vbiomSfp = Init_MacrophyteBiom_File(bm);
 
     if (bm->flag_age_output) {
 		vbiomAgefp = Init_AgeBiom_File(bm);
+        vbiomAnnAgefp = Init_AnnualAgeBiom_File(bm);
     }
 
 	/* If the sun light hours flag is set to true then print out sun hours info to help people */
@@ -1156,13 +1209,19 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm) {
 	Util_Close_Output_File(migrationfp);
 	Util_Close_Output_File(sizeDataFP);
 	Util_Close_Output_File(boxBiomassfp);
+    
+    if(bm->flagdietcheck)
+        Util_Close_Output_File(detaileddietCheckfp);
 
 	if (bm->flag_macro_model)
 		Util_Close_Output_File(vbiomSfp);
-    if (bm->flag_age_output){
-		Util_Close_Output_File(vbiomAgefp);
+
+    if (bm->flag_age_output) {
+        Util_Close_Output_File(vbiomAgefp);
+        Util_Close_Output_File(vbiomAnnAgefp);
     }
-	if(bm->lim_sun_hours){
+
+    if(bm->lim_sun_hours){
 		Util_Close_Output_File(boxLightFP);
 	}
 	if(bm->track_contaminants){
@@ -1198,7 +1257,8 @@ static void Write_Biomass(MSEBoxModel *bm) {
 
 	/* Write age structured files */
 	if(bm->flag_age_output){
-		Write_AgeBiomass(vbiomAgefp, bm);
+        Write_AgeBiomass(vbiomAgefp, bm);
+        Write_AnnualAgeBiomass(vbiomAnnAgefp, bm);
 	}
 
 	/* Write macrophyte files */
@@ -1526,7 +1586,7 @@ static void Write_YOY(FILE *fid, MSEBoxModel *bm) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp) {
 				for (stock = 0; stock < FunctGroupArray[sp].numStocks; stock++) {
-					/* Write YOY values */
+					/* Write YOY values - biomass values.*/
 					fprintf(fid, " %f", tot_yoy[sp][stock] * bm->X_CN * mg_2_tonne);
 				}
 			}
@@ -1758,7 +1818,7 @@ FILE * Init_SpecificMortEst_File(MSEBoxModel *bm)
     for (sp=0; sp<totnum; sp++) {
     	flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-        	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+        	for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
         		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
         			fprintf(fid, " %s-%d-S%d-M1", FunctGroupArray[sp].groupCode, cohort, stock);
         		}
@@ -1768,7 +1828,7 @@ FILE * Init_SpecificMortEst_File(MSEBoxModel *bm)
     for (sp=0; sp<totnum; sp++) {
     	flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-        	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+        	for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
         		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
         			fprintf(fid, " %s-%d-S%d-M2", FunctGroupArray[sp].groupCode, cohort, stock);
         		}
@@ -1778,7 +1838,7 @@ FILE * Init_SpecificMortEst_File(MSEBoxModel *bm)
     for (sp=0; sp<totnum; sp++) {
     	flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-        	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+        	for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
         		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
         			fprintf(fid, " %s-%d-S%d-F", FunctGroupArray[sp].groupCode, cohort, stock);
         		}
@@ -1812,7 +1872,7 @@ static void Write_SpecificMort(FILE *fid, MSEBoxModel *bm)
     for (sp=0; sp<totnum; sp++) {
     	flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-        	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+        	for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
         		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
         			fprintf(fid," %e", bm->calcTrackedMort[sp][cohort][stock][finalM1_id]);
         		}
@@ -1823,7 +1883,7 @@ static void Write_SpecificMort(FILE *fid, MSEBoxModel *bm)
     for (sp=0; sp<totnum; sp++) {
     	flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-        	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+        	for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
         		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
         			fprintf(fid," %e", bm->calcTrackedMort[sp][cohort][stock][finalM2_id]);
         		}
@@ -1834,7 +1894,7 @@ static void Write_SpecificMort(FILE *fid, MSEBoxModel *bm)
     for (sp=0; sp<totnum; sp++) {
     	flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-        	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+        	for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
         		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
         			fprintf(fid," %e", bm->calcTrackedMort[sp][cohort][stock][finalF_id]);
         		}
@@ -1899,7 +1959,7 @@ static void Write_SpecificPredMort(FILE *fid, MSEBoxModel *bm)
     for (sp=0; sp<totnum; sp++) {
         flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-       	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+       	for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
         		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
                     /* Write time */
                     fprintf(fid,"%e %s %d %d", bm->dayt, FunctGroupArray[sp].groupCode, cohort, stock);
@@ -2073,6 +2133,9 @@ static void Write_MortPerPred(FILE *fid, MSEBoxModel *bm) {
 void Output_Diet_Check(MSEBoxModel *bm) {
 
 	Write_DietCheck(dietCheckfp, bm);
+    if (bm->flagdietcheck) {
+        Write_DetailedDietCheck(detaileddietCheckfp, bm);
+    }
 	return;
 
 }
@@ -2113,6 +2176,40 @@ static FILE * Init_DietCheck_File(MSEBoxModel *bm) {
 
 /**
  *
+ *	\brief Routine to initialise the diet check output file.
+ *
+ */
+static FILE * Init_DetailedDietCheck_File(MSEBoxModel *bm) {
+    FILE *fid;
+    char fname[BMSLEN];
+    int sp, flag_sp;
+    int totnum = bm->K_num_tot_sp;
+    
+    /** Create filename **/
+    sprintf(fname, "%sDetailedDietCheck.txt", bm->startfname);
+    
+    /** Create file **/
+    if ((fid = Util_fopen(bm, fname, "w")) == NULL)
+        quit("Init_DetailedDietCheck_File: Can't open %s\n", fname);
+    
+    /** Column definitions **/
+    fprintf(fid,"Time Group Cohort Box Layer");
+    
+    /* Active group names for age specific M */
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
+        if (flag_sp) {
+            fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
+        }
+    }
+    fprintf(fid,"\n");
+    
+    /* Return file pointer */
+    return (fid);
+}
+
+/**
+ *
  *	\brief Routine to write out the data to the diet check information.
  *
  */
@@ -2127,7 +2224,7 @@ static void Write_DietCheck(FILE *fid, MSEBoxModel *bm) {
     for (sp=0; sp<totnum; sp++) {
         flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp && FunctGroupArray[sp].isPredator == TRUE) {
-            for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+            for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
         		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
                     /* Write time */
                     fprintf(fid,"%e %s %d %d", bm->dayt, FunctGroupArray[sp].groupCode, cohort, stock);
@@ -2147,7 +2244,59 @@ static void Write_DietCheck(FILE *fid, MSEBoxModel *bm) {
 
 	return;
 }
+
 /**
+ *
+ *	\brief Routine to write out the detailed data to the diet check information.
+ *
+ */
+static void Write_DetailedDietCheck(FILE *fid, MSEBoxModel *bm) {
+    int sp, flag_sp, prey, flag_spprey, cohort, b, k;
+    int totnum = bm->K_num_tot_sp;
+
+    if (verbose > 1)
+        fprintf(stderr, "Write detailed diet check output\n");
+    
+    /* Write diet values */
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
+        if (flag_sp && FunctGroupArray[sp].isPredator == TRUE) {
+            for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
+                for (b = 0; b < bm->nbox; b++) {
+                    /* Water column layers */
+                    for (k = 0; k < bm->wcnz; k++) {
+                        fprintf(fid,"%e %s %d %d %d", bm->dayt, FunctGroupArray[sp].groupCode, cohort, b, k);
+                        /* Write natural mortality values */
+                        for (prey=0; prey<totnum; prey++) {
+                            flag_spprey = (int) (FunctGroupArray[prey].speciesParams[flag_id]);
+                            if (flag_spprey) {
+                                fprintf(fid," %e", bm->totDiet[b][k][sp][cohort][prey] * mg_2_tonne * bm->X_CN);
+                            }
+                        }
+                        fprintf(fid,"\n");
+                    }
+                    
+                    /* Sediment layers */
+                    for (k = 0; k < bm->sednz; k++) {
+                        fprintf(fid,"%e %s %d %d %d", bm->dayt, FunctGroupArray[sp].groupCode, cohort, b, -1*(k+1));  // So sediment layers come out as -1, -2.... -n+1 etc
+                        /* Write natural mortality values */
+                        for (prey=0; prey<totnum; prey++) {
+                            flag_spprey = (int) (FunctGroupArray[prey].speciesParams[flag_id]);
+                            if (flag_spprey) {
+                                fprintf(fid," %e", bm->totDiet[b][bm->wcnz+k][sp][cohort][prey] * mg_2_tonne * bm->X_CN);
+                            }
+                        }
+                        fprintf(fid,"\n");
+                    }
+                }
+            }
+        }
+    }
+    
+    return;
+}
+
+/***************************************************************************************************************
  * \brief Print out a species biomass value to the given log file.
  */
 static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, int sp) {
@@ -2207,7 +2356,7 @@ FILE * Init_Migration_File(MSEBoxModel *bm)
 						 fprintf(fid, " %s_ad_%d_Prop_Migrating", FunctGroupArray[sp].groupCode, i);
 					 }
 				 }else{
-					 for(n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++){
+					 for(n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++){
 						 for(i = 0; i < spmigrate; i++){
 							 fprintf(fid, " %s:%d_Migrating_Biomass_%d", FunctGroupArray[sp].groupCode, n, i);
 							 fprintf(fid, " %s:%d_Total_biomass(tonnes)_%d", FunctGroupArray[sp].groupCode, n, i);
@@ -2247,7 +2396,7 @@ void Write_Migration_File(FILE *fid, MSEBoxModel *bm){
            		age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
            		for(i = 0; i < spmigrate; i++){
            			juv_mig_sum = juv_sum = ad_mig_sum = ad_sum = 0;
-					for(n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++){
+					for(n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++){
 
 						dynsn = MIGRATION[sp].SN[n][i];
 						dynrn = MIGRATION[sp].RN[n][i];
@@ -2271,7 +2420,7 @@ void Write_Migration_File(FILE *fid, MSEBoxModel *bm){
 
            		}
 			} else {
-				for(n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++){
+				for(n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++){
 					for(i = 0; i < spmigrate; i++){
 						fprintf(fid, " %e", MIGRATION[sp].DEN[n][i] * bm->X_CN * mg_2_tonne);
 						fprintf(fid, " %e", bm->totagepop[sp][n] * bm->X_CN * mg_2_tonne);
@@ -2368,7 +2517,7 @@ void Write_Size_Data_File(FILE *fid, MSEBoxModel *bm){
 					RNsum = 0;
 					SNsum = 0;
 
-					for(n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++){
+					for(n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++){
 						sn = FunctGroupArray[sp].structNTracers[n];
 						rn = FunctGroupArray[sp].resNTracers[n];
 						den = FunctGroupArray[sp].NumsTracers[n];
@@ -2435,7 +2584,7 @@ static FILE * Init_MacrophyteBiom_File(MSEBoxModel *bm) {
 	/* Absolute values */
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].groupType == SEAGRASS){
-			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
 				fprintf(fid, " %s-%d", FunctGroupArray[sp].groupCode, cohort);
 			}
 		}
@@ -2462,7 +2611,7 @@ static void Write_MacrophyteBiomass(FILE *fid, MSEBoxModel *bm) {
 	/* Write absolute values */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if(FunctGroupArray[sp].groupType == SEAGRASS){
-			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
 				fprintf(fid, " %e", bm->totagepop[sp][cohort] * bm->X_CN * mg_2_tonne);
 			}
 		}
@@ -2496,7 +2645,7 @@ static FILE * Init_AgeBiom_File(MSEBoxModel *bm) {
 	/* Absolute values */
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
-			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
 				fprintf(fid, " %s-%d", FunctGroupArray[sp].groupCode, cohort);
 			}
 		}
@@ -2523,7 +2672,7 @@ static void Write_AgeBiomass(FILE *fid, MSEBoxModel *bm) {
 	/* Write absolute values */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
-			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
 				fprintf(fid, " %e", bm->totagepop[sp][cohort] * bm->X_CN * mg_2_tonne);
 			}
 		}
@@ -2532,6 +2681,77 @@ static void Write_AgeBiomass(FILE *fid, MSEBoxModel *bm) {
 	fprintf(fid, "\n");
 
 	return;
+}
+
+
+/****************************************************************************************************************
+ *	\brief Routines to initialise the age structured biomass information file - from Savina model
+ */
+static FILE * Init_AnnualAgeBiom_File(MSEBoxModel *bm) {
+    FILE *fid;
+    char fname[BMSLEN];
+    int sp, cohort, this_cohort, i;
+    
+    /** Create filename **/
+    sprintf(fname, "%sAnnualAgeBiomIndx.txt", bm->startfname);
+    printf("Creating %s\n", fname);
+    
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_AnnualAgeBiom_File: Can't open %s\n",fname);
+    
+    /** Column definitions **/
+    fprintf(fid, "Time");
+    
+    /* Absolute values */
+    for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+        if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
+            for (i = 0; i < FunctGroupArray[sp].numStocks; i++) {
+                this_cohort = 0;
+                for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes * FunctGroupArray[sp].ageClassSize; cohort++) {
+                    fprintf(fid, " %d-%s-%d", i, FunctGroupArray[sp].groupCode, this_cohort);
+                    this_cohort++;
+                }
+            }
+        }
+    }
+    fprintf(fid, "\n");
+    
+    /* Return file pointer */
+    return (fid);
+}
+
+/**
+ *	\brief Routines to write data to the Age structrured Biomass information file - now in t, used to be in mg N
+ *
+ */
+static void Write_AnnualAgeBiomass(FILE *fid, MSEBoxModel *bm) {
+    int sp, cohort, this_cohort, i, k;
+    
+    if (verbose > 1)
+        fprintf(stderr, "Write total age structured biomass information\n");
+    
+    /* Write time */
+    fprintf(fid, "%e", bm->dayt);
+    
+    /* Write absolute values */
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
+            for (i = 0; i < FunctGroupArray[sp].numStocks; i++) {
+                this_cohort = 0;
+                for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
+                    for (k = 0; k < FunctGroupArray[sp].ageClassSize; k++) {
+                        fprintf(fid, " %e", bm->totagepop[sp][cohort] * bm->X_CN * mg_2_tonne * bm->tempPopRatio[i][sp][cohort][k]);
+                    }
+                    this_cohort++;
+                }
+            }
+        }
+    }
+    
+    fprintf(fid, "\n");
+    
+    return;
 }
 
 

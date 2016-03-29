@@ -59,11 +59,12 @@ void Util_Close_Output_File(FILE *fp);
 
 void Util_Setup_Species_Param_Strings(MSEBoxModel *bm);
 char *Util_Get_Fishery_Name(MSEBoxModel *bm, int fisheryIndex);
+int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int relk);
+int Util_Get_Detritus_Index(MSEBoxModel *bm, int detIndex);
 int Util_Get_Fishery_Index(MSEBoxModel *bm, char *str);
 int Util_Get_FG_Index_From_Token(MSEBoxModel *bm, char *speciesName, char *fileName, char *token, int quitOnFail);
 int Util_Get_FG_Index(MSEBoxModel *bm, char *speciesName);
-int Util_Get_Detritus_Index(MSEBoxModel *bm, int detIndex);
-int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int relk);
+int Util_Get_Industry_Index(MSEBoxModel *bm, char *str);
 void Util_Calculate_StockID(MSEBoxModel *bm);
 
 /* Tracer lookup functions */
@@ -130,12 +131,14 @@ int at_compileRegExpression(regex_t *regBuffer, char *str);
 
 void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
 int Util_XML_Get_Param_Index(SpeciesParamStruct array[], int size, int paramID);
-
+int Util_XML_Get_IndustParam_Index(IndustParamStruct array[], int size, int paramID);
+    
 double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct);
 extern SpeciesParamStruct speciesParamStructArray[tot_prms];
 extern SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams];
 extern SpeciesParamStruct spawnSpeciesParamStructArray[spawnDepParams];
 extern SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id];
+extern IndustParamStruct IndustParamStructArray[tot_industry_prms];
 
 /* Reallocations */
 double *Util_ReAlloc_1D_Double(int newdim, int olddim, double *oldarray, double value);

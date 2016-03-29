@@ -1,14 +1,13 @@
 
 include $(top_srcdir)/PreRules.am
+lib_LIBRARIES=libatindustry.a
 
-lib_LIBRARIES=libindustry.a
+libatindustry_adir=$(includedir)/atindustry
 
-libindustry_adir=$(includedir)/atindustry
-
-libindustry_a_SOURCES = atindustry.c atlanduse.c \
+libatindustry_a_SOURCES = atindustry.c atlanduse.c atindust_setup.c atIndustryXMLParamIO.c\
     atindustry.h atindustryLib.h
     
-#libindustry_a_HEADERS= atindustry.h 
+#libatindustry_a_HEADERS= atindustry.h 
 
 # overide the -O2 flag
 CFLAGS=

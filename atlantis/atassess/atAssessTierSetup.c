@@ -315,7 +315,7 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
         Nages = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] + 1);
         vecsize = Nfleets * Nregions * Nsexes;
         tier = (int) (FunctGroupArray[groupIndex].speciesParams[tier_id]);
-        Ncohorts = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
+        Ncohorts = FunctGroupArray[groupIndex].numCohortsXnumGenes;
         nselage = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][Tier3_maxage_id] - bm->RBCestimation.RBCspeciesParam[groupIndex][AgeSel95_id]);
         
         if (nselage < 0)
@@ -350,7 +350,7 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
             bm->RBCestimation.RBCspeciesArray[groupIndex].newvec = Util_Alloc_Init_3D_Double(vecsize, 2, 3, 0.0);
         }
         
-        bm->RBCestimation.RBCspeciesArray[groupIndex].props = Util_Alloc_Init_1D_Double((FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes), 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].props = Util_Alloc_Init_1D_Double((FunctGroupArray[groupIndex].numCohortsXnumGenes), 0.0);
         
         /* Files from atManageTier.c */
         bm->RBCestimation.RBCspeciesArray[groupIndex].propcatch = Util_Alloc_Init_2D_Double(nYears, Nfleets, 0.0);

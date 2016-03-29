@@ -365,7 +365,7 @@ void Charismatic_Attributes(MSEBoxModel *bm, FILE *ofp) {
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if(FunctGroupArray[sp].groupType == BIRD){
-					for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+					for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 						/* Get information for nestlings, newly fledged and adult seabirds */
 						switch (chrt) {
 						case 0: /* Nestlings */
@@ -406,7 +406,7 @@ void Charismatic_Attributes(MSEBoxModel *bm, FILE *ofp) {
 			/* Total mammal stock numbers */
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].groupType == MAMMAL) {
-					for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+					for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 						raw = biolVERTinfo[bstocknums_id][sp][chrt][b];
 						stockinfo[sstocknums_id][sp][z][attrib_id] += raw;
 					}
@@ -446,7 +446,7 @@ void Charismatic_Attributes(MSEBoxModel *bm, FILE *ofp) {
 				indx = sp;
 				fishery_id = (int) (FunctGroupArray[sp].speciesParams[primary_fishery_id]);
 				/* Sampling mammal size structure per zone */
-				for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+				for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 					/* Size and weight */
 					wgt = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
 					lngth = Get_Length(wgt, indx);
@@ -496,7 +496,7 @@ void Charismatic_Attributes(MSEBoxModel *bm, FILE *ofp) {
 
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if(FunctGroupArray[sp].groupType == BIRD){
-				for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+				for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 					/* Bird production */
 					raw = biolVERTinfo[bprod_id][sp][chrt][b];
 					stockinfo[sprod_id][sp][z][attrib_id] += raw * samplearea[bb] * ceil(biolVERTinfo[bstocknums_id][sp][chrt][b]) / (vol + TINY);
@@ -691,7 +691,7 @@ void Fisheries_Attributes(MSEBoxModel *bm, FILE *ofp) {
 			if (FunctGroupArray[sp].isVertebrate == TRUE && (FunctGroupArray[sp].groupType != BIRD)
 					&& (FunctGroupArray[sp].groupType != MAMMAL)) {
 				fishery_id = (int) (FunctGroupArray[sp].speciesParams[primary_fishery_id]);
-				for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+				for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 					wgt = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
 					lngth = Get_Length(wgt, sp);
 					raw = biolVERTinfo[bcatchnums_id][sp][chrt][b];
@@ -838,7 +838,7 @@ void Fish_Attributes(MSEBoxModel *bm, FILE *ofp) {
 					&& (FunctGroupArray[sp].groupType != MAMMAL)) {
 				indx = sp;
 				fishery_id = (int) (FunctGroupArray[sp].speciesParams[primary_fishery_id]);
-				for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+				for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 					wgt = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
 					lngth = Get_Length(wgt, indx);
 					raw = biolVERTinfo[bstocknums_id][sp][chrt][b];

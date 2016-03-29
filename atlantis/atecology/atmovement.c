@@ -611,7 +611,7 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 						case AGE_STRUCTURED_BIOMASS:	/* Intentional follow through */
 						case BIOMASS:
 							preychrtstage = 0;
-							for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+							for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 								preyamt[sp][ij][preychrtstage] += bm->boxes[ij].tr[k][FunctGroupArray[sp].totNTracers[n]];
 							}
 							break;
@@ -647,7 +647,7 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 							break;
 						case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
 						case BIOMASS:
-							for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+							for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 								preyamt[sp][ij][0] += bm->boxes[ij].epi[FunctGroupArray[sp].totNTracers[n]];
 							}
 							break;
@@ -702,7 +702,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	double clear, E1_sp, spSpeed, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint,
 			FSMG_grow, migtime, oldden, totdenom, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
 			avgsn, avgrn, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect,
-			o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale, orig_newden;
+			o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale, orig_newden, contamScalar;
 	int enviro_depend = 0, sp_enviro_depend = 0;
 	int **counted;
 	int rij, rangeid, rocstage = -1, thiscase1, thiscase2;
@@ -776,7 +776,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 					bm->SP_FISHERYprms[sp][nf][larger_extant_id] = 0.0;
 					desired_chrt = (int) (bm->SP_FISHERYprms[sp][nf][desired_chrt_id]);
-					for (n = desired_chrt; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+					for (n = desired_chrt; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 						if (totden[sp][n] > bm->min_dens) {
 							bm->SP_FISHERYprms[sp][nf][larger_extant_id] = 1.0;
 						}
@@ -791,7 +791,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				if (sp == bm->move_check) {
 					if(bm->which_check == sp){
                         fprintf(llogfp, "guild: %s, time: %e, ", FunctGroupArray[sp].groupCode, bm->dayt);
-                        for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+                        for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
                             fprintf(llogfp, "stotden[%s][%d]: %e, ", FunctGroupArray[sp].groupCode, n, totden[sp][n]);
                         }
                         fprintf(llogfp, "\n");
@@ -835,7 +835,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 			 this_tot_biom = 0.0;
 
-			 for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+			 for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 				 newden_sum[n] = 0.0;
 				 FunctGroupArray[sp].allgone[n] = 1;  // Initialise for the new timestep
 			 }
@@ -848,7 +848,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			 relative contribution by the relative amount of the population in that box */
 			recalc_needed = 0;
 			decdis = 0;
-			for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+			for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 				if (totden[sp][n] > bm->min_dens) {
 					VERTinfo[sp][n][SN_id] /= totden[sp][n];
 					VERTinfo[sp][n][RN_id] /= totden[sp][n];
@@ -898,7 +898,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 			/* Loop over each of the migrations for this group */
 			for (qid = 0; qid < spmigrate; qid++) {
-				for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 					stage = FunctGroupArray[sp].cohort_stage[n];
 
 					/**
@@ -1024,7 +1024,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	/* Movement of vertebrates */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-
+            contamScalar = 1.0;
 			spmigrate = 0;
 			bearlive = 0;
 			flagmother = 0;
@@ -1032,7 +1032,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			sp_amt = 0;
 			this_tot_biom = 0;
 
-			 for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+			 for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 				 newden_sum[n] = 0.0;
 			 }
 
@@ -1051,7 +1051,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 			/* Normalise proportion of total abundance in each stock */
 			for (ij = 0; ij < maxij; ij++) {
-				for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 					bm->stock_struct_prop[sp][n][ij] = init_stock_struct_prop[sp][n][ij] / (totden[sp][n] + small_num);
 					sp_amt += totden[sp][n];
 
@@ -1069,7 +1069,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				continue;
 			}
 
-			for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+			for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 				/* Initialise totnumber being distributed */
 				totboxden[n] = 0.0;
 			}
@@ -1101,6 +1101,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				else
 					sp_enviro_depend = 0;
 			}
+
 
 			localised_recruit = (int) (FunctGroupArray[sp].speciesParams[flaglocalrecruit_id]);
 			bearlive = (int) (FunctGroupArray[sp].speciesParams[flagbearlive_id]);
@@ -1137,7 +1138,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 				E1_sp = FunctGroupArray[sp].speciesParams[E1_id];
 
-				for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 					den = FunctGroupArray[sp].NumsTracers[n];
 					spawn_date = EMBRYO[sp].Spawn_Now[n][expect_id];
 					spawn_period = (int) (FunctGroupArray[sp].speciesParams[spawn_period_id]);
@@ -1174,8 +1175,14 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								/* Calculate potential growth as an index of habitat suitability */
 								clear = Calculate_Species_Clearance_Rate(bm, llogfp, sp, n, ij, preyamt);
 
-								if (((-1.0 * bm->boxes[ij].botz) > FunctGroupArray[sp].speciesParams[mindepth_id]) && ((-1.0 * bm->boxes[ij].botz)
-										< FunctGroupArray[sp].speciesParams[maxdepth_id])) {
+                                if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) && (int) (FunctGroupArray[sp].speciesParams[active_id]) &&
+                                		(current_depth <= (-1.0 * FunctGroupArray[sp].speciesParams[mindepth_id]) &&
+                                		current_depth >= (-1.0 * FunctGroupArray[sp].speciesParams[maxdepth_id]) &&
+                                        ((-1.0 * bm->boxes[bm->current_box].botz) <= FunctGroupArray[sp].speciesParams[maxtotdepth_id]))) {
+                                //if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) && (int) (FunctGroupArray[sp].speciesParams[active_id]) &&
+                                //    (current_depth <= (-1.0 * FunctGroupArray[sp].speciesParams[mindepth_id]) &&
+                                //     current_depth >= (-1.0 * FunctGroupArray[sp].speciesParams[maxdepth_id]))) {
+                                        
 									roc[ij][n] = E1_sp * clear;
 								} else {
 									roc[ij][n] = 0.0;
@@ -1278,7 +1285,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			/* If using 'sticky' density dependent movement start by determining
 			 leftden and reinitialising totboxden */
 			if (sp_ddepend_move == sticky_ddepend) {
-				for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 					leftden[sp][n] = 1.0 - totboxden[n];
 					if (leftden[sp][n] < 0.0)
 						leftden[sp][n] = 0.0;
@@ -1291,7 +1298,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					}
 				}
 			} else {
-				for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 					/* Initialise totnumber being distributed */
 					totboxden[n] = 0.0;
 					/* Initialise the stock sums */
@@ -1313,7 +1320,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 						stock_id = bm->group_stock[sp][ij][0];
 
-						for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+						for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 
 							stage = FunctGroupArray[sp].cohort_stage[n];
 
@@ -1360,7 +1367,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 						stock_id = bm->group_stock[sp][ij][k];
 
-						for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+						for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 							spawn_date = EMBRYO[sp].Spawn_Now[n][expect_id];
 							spawn_period = (int) (FunctGroupArray[sp].speciesParams[spawn_period_id]);
 
@@ -1380,6 +1387,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, sp_ddepend_move);
 							}
 							*/
+
+                            if(bm->track_contaminants){
+                                contamScalar = FunctGroupArray[sp].C_move_corr[n];
+                            }
 
 							switch (sp_ddepend_move) {
 							case weight_ddepend:
@@ -1432,14 +1443,14 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 								if( (flagmother > 0) && (n < age_mat) ){
 									newden[sp][n][k][ij] = spawnmove * roc[ij][age_mat] / (totroc[age_mat] + small_num);
-								}else{
+								} else {
 									newden[sp][n][k][ij] = spawnmove * roc[ij][n] / (totroc[n] + small_num);
 								}
                                 orig_newden = newden[sp][n][k][ij];
 
 								// This needs to be a minimum (so never goes negative), but we need to multiply with vertdistrib AFTER this
 								// step so that distinguish horizontal and vertical movement limitations
-								newden[sp][n][k][ij] = min(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
+								newden[sp][n][k][ij] = min(1.0,(contamScalar * spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
 									+ currentden[sp][n][k][ij];
 								newden[sp][n][k][ij] *= vertdistrib;
 
@@ -1468,9 +1479,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								vertdistrib = tempdistrib[k][stage];
 								/* Find other migration pressure */
 								if (qrt < 3)
-									spawnmove = bm->HowFar * (bm->distrib[ij][qrt + 1][stage][sp] - bm->distrib[ij][qrt][stage][sp]) + bm->distrib[ij][qrt][stage][sp];
+									spawnmove = bm->HowFar * contamScalar * (bm->distrib[ij][qrt + 1][stage][sp] - bm->distrib[ij][qrt][stage][sp]) + bm->distrib[ij][qrt][stage][sp];
 								else
-									spawnmove = bm->HowFar * (bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp]) + bm->distrib[ij][qrt][stage][sp];
+									spawnmove = bm->HowFar * contamScalar * (bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp]) + bm->distrib[ij][qrt][stage][sp];
 
 								/* For animals (e.g. dolphins) where stay with mother
 								 until mature have the juveniles stay with mother via
@@ -1515,11 +1526,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								vertdistrib = tempdistrib[k][stage];
 
 								if (qrt < 3)
-									newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (bm->distrib[ij][qrt + 1][stage][sp] - bm->distrib[ij][qrt][stage][sp])
+									newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * contamScalar * (bm->distrib[ij][qrt + 1][stage][sp] - bm->distrib[ij][qrt][stage][sp])
 											+ bm->distrib[ij][qrt][stage][sp]);
 								else
-									newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp])
-											+ bm->distrib[ij][qrt][stage][sp]);
+									newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * contamScalar * (bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp]) + bm->distrib[ij][qrt][stage][sp]);
                                     
                                 if (bm->flag_move_habdepend) {
                                     newden[sp][n][k][ij] *= bm->refuge_status[sp][ij][stage];
@@ -1555,7 +1565,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 if (bm->flag_move_habdepend) {
                                     newden[sp][n][k][ij] *= bm->refuge_status[sp][ij][stage];
                                 }
-                                    
+                                  
+                                if(bm->track_contaminants && (contamScalar != 1.0)){
+                                    if (bm->cont_warn || bm->newmonth)
+                                        warn("There should be a movement effect due to contaminants on %s-%d, but homerange option doesn't handle it as yet - if you need this sorted the code needs to be changed\n", FunctGroupArray[sp].groupCode, n);
+                                }
+                                
 								break;
 							default:
 								quit("No such ddepend flag value (%d) for %s\n", sp_ddepend_move, FunctGroupArray[sp].groupCode);
@@ -1631,7 +1646,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				 Base distribution should put them on flats in flood tide
 				 */
 				if (flagchannel) {
-					for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+					for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 						stage = FunctGroupArray[sp].cohort_stage[n];
 						for (ij = 0; ij < bm->nbox; ij++) {
 							if (bm->boxes[ij].type != BOUNDARY && bm->boxes[ij].type != LAND) {
@@ -1668,7 +1683,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			}
 
 			/* Do final summation (in all cases) */
-			for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+			for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 				for (ij = 0; ij < bm->nbox; ij++) {
 					if (bm->boxes[ij].type == LAND) {
 						if( FunctGroupArray[sp].habitatCoeffs[LAND_BASED] > 0){
@@ -1896,7 +1911,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			}
 
 			/* Initialise the sum */
-			for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+			for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 				for (k = 0; k < FunctGroupArray[sp].numStocks; k++) {
 					init_stock_struct_prop[sp][n][k] = 0.0;
 				}
@@ -1905,7 +1920,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			/* If appropriate initialise box 0 for migrant storage
 			 - so can be read in output file */
 			if (spmigrate) {
-				for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 					sn = FunctGroupArray[sp].structNTracers[n];
 					rn = FunctGroupArray[sp].resNTracers[n];
 					den = FunctGroupArray[sp].NumsTracers[n];
@@ -1943,7 +1958,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 						stock_id = bm->group_stock[sp][ij][0];
 
-						for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+						for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 
 							sn = FunctGroupArray[sp].structNTracers[n];
 							rn = FunctGroupArray[sp].resNTracers[n];
@@ -1964,8 +1979,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										* newden[sp][n][0][ij]) / totdenom;
 								bm->boxes[ij].tr[0][rn] = (bm->boxes[ij].tr[0][rn] * currentden[sp][n][0][ij] + VERTinfo[sp][n][RN_id] * totden[sp][n]
 										* newden[sp][n][0][ij]) / totdenom;
-
-
 
 
 							} else {
@@ -2036,7 +2049,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 						}
 					}
-				}else if (bm->boxes[ij].type != BOUNDARY) {
+				} else if (bm->boxes[ij].type != BOUNDARY) {
 					for (n = 0; n < FunctGroupArray[sp].numGeneTypes; n++) {
 						/* Normalise localised recruitment if necessary */
 						if ((bearlive || sp_enviro_depend || (localised_recruit == at_parent_location))
@@ -2054,7 +2067,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					for (k = 0; k < bm->boxes[ij].nz; k++) {
 						stock_id = bm->group_stock[sp][ij][k];
 
-						for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+						for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 
 							sn = FunctGroupArray[sp].structNTracers[n];
 							rn = FunctGroupArray[sp].resNTracers[n];
@@ -2275,7 +2288,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 			/* Finalise migration now all boxes iterated through */
 			if (spmigrate > 0) {
-				for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 					dynsn = VERTinfo[sp][n][SN_id];
 					dynrn = VERTinfo[sp][n][RN_id];
 
@@ -2338,7 +2351,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				for (ij = 0; ij < bm->nbox; ij++) {
 					if (bm->boxes[ij].type != BOUNDARY) {
 						for (k = 0; k < bm->boxes[ij].nz; k++) {
-							for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+							for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 
 								den = FunctGroupArray[sp].NumsTracers[n];
 
@@ -2352,7 +2365,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			**/
 
 			/* Store population sizes and check stock structure */
-			for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+			for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 				VERTabund_check[sp][n] = totden[sp][n];
 			}
 
@@ -2456,7 +2469,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		sp = fgIndex;
 		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE && FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isMobile == TRUE) {
-			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 				/* Trap so don't try to run with more than two cohorts without */
 				if (cohort > 1) {
 					quit("Check following code can handle more than two *cohorts* (juvenile and adult) before removing this quit\n");
@@ -2871,7 +2884,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
 			for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 				if(FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isImpacted == TRUE){
-					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+					for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
 						pid = FunctGroupArray[sp].totNTracers[cohort];
 
 						if(FunctGroupArray[sp].habitatType == WC){
@@ -2955,9 +2968,10 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
 		}
 		break;
     case conditional_invader:  /* Based on depth, temperature and salinity preferences, habitat and prey */
-        Util_Init_2D_Double(bm->invader_spread_scalars, bm->nbox, bm->wcnz, 0.0);
         for (b = 0; b < bm->nbox; b++) {
-        /* First get new entrants */
+            Util_Init_2D_Double(bm->invader_spread_scalars, bm->nbox, bm->wcnz, 0.0); // has to be here because the normalisation is over all boxes not just neigbouring boxes and then use that value to immediately go round and scale all the tracers
+            
+        	/* First get new entrants */
             if (b == bm->InvaderEntryBox) {
                 for (k = 0; k < bm->boxes[b].nz; k++) {
                     if (FunctGroupArray[bm->InvaderIndex].isVertebrate == TRUE) {
@@ -2974,17 +2988,19 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
                 }
             }
             
-        /* Now spread to nearby boxes with correct conditions */
+            /* Now spread to nearby boxes with correct conditions */
             tot_scalar = 0.0;
             
             // Need to have one entry for the local box so they don't all bleed away
             this_scalar = bm->InvaderScalar;  // As a place holder for now - is just a relative weighting versus what flows to other boxes, which will be downscaled by distance to be moved
-            bm->invader_spread_scalars[b][k] = this_scalar;
+            for (k = 0; k < bm->boxes[b].nz; k++) {
+            	bm->invader_spread_scalars[b][k] = this_scalar;
+            }
             tot_scalar += this_scalar;
             
             // Now do neighbouring boxes
-            for (chkbox = 0; chkbox < bm->boxes[b].nconn; chkbox++) {
-                nb = bm->boxes[b].ibox[chkbox];
+            for (chkbox = 0; chkbox < bm->boxes[b].nUniqueAdj; chkbox++) {
+                nb = bm->boxes[b].uniqueAdjBoxes[chkbox];
                 this_depth = bm->boxes[nb].botz;
                 if ((this_depth <= (-1.0 * FunctGroupArray[bm->InvaderIndex].speciesParams[mindepth_id])) && (this_depth >= (-1.0 * bm->InvaderMaxDepth))) {
                     for (n = bm->minInvaderAge; n < bm->maxInvaderAge; n++) {
@@ -3028,7 +3044,7 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
                                                     break;
                                                 case AGE_STRUCTURED_BIOMASS:	/* Intentional follow through */
                                                 case BIOMASS:
-                                                    for (pn = 0; pn < FunctGroupArray[prey].numCohorts * FunctGroupArray[prey].numGeneTypes; pn++) {
+                                                    for (pn = 0; pn < FunctGroupArray[prey].numCohortsXnumGenes; pn++) {
                                                         preystage = FunctGroupArray[prey].cohort_stage[pn];
                                                         preyamt = bm->boxes[nb].tr[k][FunctGroupArray[prey].totNTracers[pn]] * bm->pSPVERTeat[bm->InvaderIndex] [prey][chrtstage][preystage];
                                                         if (preyamt) {
@@ -3053,7 +3069,7 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
                                         }
                                         if (!found_food) {
                                             if (FunctGroupArray[prey].habitatType == EPIFAUNA){
-                                                for (pn = 0; pn < FunctGroupArray[prey].numCohorts * FunctGroupArray[prey].numGeneTypes; pn++) {
+                                                for (pn = 0; pn < FunctGroupArray[prey].numCohortsXnumGenes; pn++) {
                                                     preystage = FunctGroupArray[prey].cohort_stage[pn];
                                                     preyamt = bm->boxes[nb].epi[FunctGroupArray[prey].totNTracers[pn]];
                                                     if (preyamt) {
@@ -3075,6 +3091,8 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
                                     this_scalar = bm->InvaderScalar * dist_scalar;   // dt already taken into account in calculation of bm->InvaderScalar
                                     bm->invader_spread_scalars[nb][k] = this_scalar;
                                     tot_scalar += this_scalar;
+                                }else{
+                                	bm->invader_spread_scalars[nb][k] = 0;
                                 }
                             }
                         }
@@ -3084,31 +3102,35 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
             
             // Normalise the scalars
             if (tot_scalar > 0.0) {
-                for (nb = 0; nb < bm->nbox; nb++) {
-                    bm->invader_spread_scalars[nb][k] /= tot_scalar;
+            	for (nb = 0; nb < bm->nbox; nb++) {
+                	for (k = 0; k < bm->boxes[nb].nz; k++) {
+                		bm->invader_spread_scalars[nb][k] /= tot_scalar;
+                	}
                 }
-                
-            // Now do the invader dispersal
-                for (chkbox = 0; chkbox < bm->boxes[b].nconn; chkbox++) {
-                    nb = bm->boxes[b].ibox[chkbox];
+
+                // Now do the invader dispersal
+                for (chkbox = 0; chkbox < bm->boxes[b].nUniqueAdj; chkbox++) {
+                    nb = bm->boxes[b].uniqueAdjBoxes[chkbox];
                     for (k = 0; k < bm->boxes[nb].nz; k++) {
                         bk = k;
-                        if(bk >= bm->boxes[b].nz)
-                            bk = bm->boxes[b].nz - 1;
+                        if(bk >= bm->boxes[nb].nz)
+                            bk = bm->boxes[nb].nz - 1;
                         this_scalar = bm->invader_spread_scalars[nb][k];
+
                         // Proportion of numbers or biomass in local box b dispersing to destinaiton box nb
                         if (FunctGroupArray[bm->InvaderIndex].isVertebrate == TRUE) {
                             for (n = bm->minInvaderAge; n < bm->maxInvaderAge; n++) {
                                 den = FunctGroupArray[bm->InvaderIndex].NumsTracers[n];
-                                bm->boxes[nb].tr[k][den] += this_scalar * bm->boxes[b].tr[bk][den];                              }
+                                bm->boxes[nb].tr[k][den] += (this_scalar * bm->boxes[b].tr[bk][den]);
+                            }
                         } else {
-                            bm->boxes[b].tr[k][bm->InvaderPID] += this_scalar * bm->boxes[b].tr[bk][bm->InvaderPID];
+                            bm->boxes[nb].tr[k][bm->InvaderPID] += this_scalar * bm->boxes[b].tr[bk][bm->InvaderPID];
                         }
                     }
                 }
                 // Reset local numbers or biomass to reflect those that dispersed
                 for (k = 0; k < bm->boxes[b].nz; k++) {
-                    this_scalar = bm->invader_spread_scalars[nb][k];
+                    this_scalar = bm->invader_spread_scalars[b][k];
                     if (FunctGroupArray[bm->InvaderIndex].isVertebrate == TRUE) {
                         /* Invading species is a vertebrate so scale numbers in appropriate cohorts. */
                         for (n = bm->minInvaderAge; n < bm->maxInvaderAge; n++) {

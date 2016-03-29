@@ -78,3 +78,7 @@ void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp);
 void Harvest_Report_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp);
 void Harvest_Refresh_Fishing_Stats(MSEBoxModel *bm);
 void Harvest_Report_Annual_Stats(MSEBoxModel *bm, FILE *llogfp);
+
+/* Array needed for tracking fisheries interactions */
+int **FisherySpeciesCatchFlags; /* Array to hold a flag for each fishery/species combinations to indicate which species are fished by which fisheries */
+

@@ -171,6 +171,7 @@ char **paramStrings;
 char **cohortParamStrings;
 char **spawnParamStrings;
 char **RBCParamStrings;
+char **industParamStrings;
 
 char *cohortStrings[] =
 	{ "juv", "adult" };
@@ -183,10 +184,12 @@ void Util_Free(MSEBoxModel *bm){
 	Free_Functional_Group_Memory(bm);
     
     if( bm->flagindustry_on ) {
-        //Free_Industry_Def_Memory(bm);
-        //Free_Settlements_Def_Memory(bm);
+        Free_Industry_Def_Memory(bm);
+        Free_Settlements_Def_Memory(bm);
+        Free_EthnicGroup_Def_Memory(bm);
     }
 }
+
 /**
  *	\brief These functions are to get around the issue that the economic input files
  *	use 'recfish' for the recfish_id parameter but the manage input files use 'REC'.
@@ -266,7 +269,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	// Need to move this into a seperate function.
 	paramStrings = (char **) c_alloc2d(25, tot_prms);
 	cohortParamStrings = (char **) c_alloc2d(25, cohortDepParams);
-	spawnParamStrings = (char **) c_alloc2d(25, spawnDepParams);
+    spawnParamStrings = (char **) c_alloc2d(25, spawnDepParams);
+    industParamStrings = (char **) c_alloc2d(25, tot_industry_prms);
 
 	sprintf(paramStrings[flag_id], "%s", "flag");
 	sprintf(paramStrings[flagdem_id], "%s", "flagdem");
@@ -593,6 +597,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
 	sprintf(paramStrings[mindepth_id], "%s", "_mindepth");
 	sprintf(paramStrings[maxdepth_id], "%s", "_maxdepth");
+    sprintf(paramStrings[maxtotdepth_id], "%s", "_maxtotdepth");
 	sprintf(paramStrings[homerangerad_id], "%s", "_homerangerad");
 	sprintf(paramStrings[rangeoverlap_id], "%s", "_overlap");
 	sprintf(paramStrings[Speed_id], "%s", "Speed_");
@@ -1214,13 +1219,19 @@ int Util_Check_NetCDF_Size(MSEBoxModel *bm, int fid, int *dump, char *fileName, 
 		sprintf(fname, "%s%d.nc", tempStr, *index);
 		ncclose(fid);
 
-		/* Create file anew */
-		if(type == -1){
-			newFid = createBMSummaryDataFile(bm->destFolder, fname, bm);
-		}else{
-			newFid = createBMDataFile(bm->destFolder, fname, bm, type);
-		}
-		*dump = 0;
+        /* Create file anew */
+        if(type == -1){
+            newFid = createBMSummaryDataFile(bm->destFolder, fname, bm);
+        } else if (type == 4) {
+            newFid = createBMAnnAgeBioDataFile(bm->destFolder, fname, bm);
+        } else if (type == 5) {
+            newFid = createBMAnnAgeCatDataFile(bm->destFolder, fname, bm);
+        } else if (type == 6) {
+            newFid = createBMDietDataFile(bm->destFolder, fname, bm);
+        } else {
+            newFid = createBMDataFile(bm->destFolder, fname, bm, type);
+        }
+        *dump = 0;
 
 
 		return newFid;

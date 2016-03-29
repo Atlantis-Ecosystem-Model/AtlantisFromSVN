@@ -245,7 +245,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 	/* Determine vertebrate biomass */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 		if (FunctGroupArray[pred].isVertebrate == TRUE) {
-			for (chrt = 0; chrt < FunctGroupArray[pred].numCohorts * FunctGroupArray[pred].numGeneTypes; chrt++) {
+			for (chrt = 0; chrt < FunctGroupArray[pred].numCohortsXnumGenes; chrt++) {
 				/* Note: Working with operating model-type age classes so use agemat */
 				predStage = FunctGroupArray[pred].cohort_stage[chrt];
 				contribvert[pred][predStage] += biolVERTinfo[bstocknums_id][pred][chrt][b];
@@ -279,7 +279,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 		if (FunctGroupArray[prey].isVertebrate == TRUE) {
-			for (chrt = 0; chrt < FunctGroupArray[prey].numCohorts * FunctGroupArray[prey].numGeneTypes; chrt++) {
+			for (chrt = 0; chrt < FunctGroupArray[prey].numCohortsXnumGenes; chrt++) {
 
 //				double preyBiomass = (biolVERTinfo[bstruct_id][prey][chrt][b] + biolVERTinfo[bres_id][prey][chrt][b])
 //										* biolVERTinfo[bstocknums_id][prey][chrt][b];
@@ -316,7 +316,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 							KLP_sp = FunctGroupArray[pred].speciesParams[KLP_id];
 							KUP_sp = FunctGroupArray[pred].speciesParams[KUP_id];
 
-							for (predChrt = 0; predChrt < FunctGroupArray[pred].numCohorts * FunctGroupArray[pred].numGeneTypes; predChrt++) {
+							for (predChrt = 0; predChrt < FunctGroupArray[pred].numCohortsXnumGenes; predChrt++) {
 								/* Note: Working with operating model-type age classes so use agemat */
 								predStage = FunctGroupArray[pred].cohort_stage[predChrt];
 								contrib = biolVERTinfo[bstocknums_id][pred][predChrt][b] / (contribvert[pred][predStage] + TINY);

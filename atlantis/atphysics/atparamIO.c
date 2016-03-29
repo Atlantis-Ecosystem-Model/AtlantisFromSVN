@@ -230,6 +230,8 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	bm->flaggape = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flaggape");
 	bm->flagchecksize = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagchecksize");
 	bm->flagagecheck = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagagecheck");
+    bm->flagdietcheck = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagdietcheck");
+    
 	bm->checkNH = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "checkNH");
 	bm->checkDL = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "checkDL");
 	bm->checkDR = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "checkDR");
@@ -305,6 +307,7 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 
 	if(bm->track_contaminants == TRUE){
 
+        bm->flag_contamMortModel = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flag_contamMortModel");
 		bm->num_contaminants = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "num_contaminants");
 
 		bm->contaminantStructure = (ContaminantStructure **)malloc(sizeof(ContaminantStructure *));

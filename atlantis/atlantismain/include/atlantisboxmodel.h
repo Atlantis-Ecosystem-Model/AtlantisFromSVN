@@ -612,13 +612,19 @@ typedef enum {
 #define O2_quad_id 3
 
 /* Functional response ids */
-#define eat_holling2 0
-#define eat_holling1 1
-#define eat_holling3 2
+#define eat_parslow_holling2 0
+#define eat_parslow_holling1 1
+#define eat_parslow_holling3 2
 #define eat_ecosim 3
 #define eat_minmax 4
 #define eat_holling3size 5
 #define eat_ratio_dependent 6
+#define eat_std_holling1 7
+#define eat_std_holling2 8
+#define eat_std_holling3 9
+#define eat_std_holling4 10
+#define eat_hassel_varley 11
+#define eat_crowley_martin 12
 
 /* Recruitment type ids */
 #define no_recruit 0
@@ -1635,7 +1641,8 @@ typedef enum {
 	thresh_id,
 	sat_id,
 	mindepth_id,
-	maxdepth_id,
+    maxdepth_id,
+    maxtotdepth_id,
 	flagchannel_id,
 	homerangerad_id,
 	rangeoverlap_id,
@@ -1925,6 +1932,110 @@ typedef enum {
 	K_num_evol_shift
 } EVOL_SHIFT_INDICES;
 
+/* Parameter IDs */
+typedef enum {
+    vesselsize_id,          // These must be first as indices reused in change array for painting scenarios
+    emission_rate_id,       // These must be first as indices reused in change array
+    solidwaste_rate_id,     // These must be first as indices reused in change array
+    liquidwaste_rate_id,    // These must be first as indices reused in change array
+    noise_rate_id,          // These must be first as indices reused in change array
+    old_demand_id,
+    demand_id,
+    temp_coefft_id,
+    infrastructure_invest_id,
+    infrastruct_invest_orig_id,
+    op_per_area_id,
+    max_op_per_area_id,
+    resource_price_id,
+    infrastruct_cost_id,
+    extraction_rate_id,
+    cost_id,
+    op_per_worker_id,
+    degrade_rate_id,
+    site_area_id,
+    op_capacity_id,
+    constA_id,
+    constB_id,
+    stocking_rate_id,
+    prop_waste_id,
+    visits_per_op_eco_id,
+    crowding_factor_eco_id,
+    emissions_eco_id,
+    landfill_eco_id,
+    sewage_eco_id,
+    visits_per_op_van_id,
+    crowding_factor_van_id,
+    emissions_van_id,
+    landfill_van_id,
+    sewage_van_id,
+    emissions_mass_id,
+    visits_per_op_mass_id,
+    crowding_factor_mass_id,
+    landfill_mass_id,
+    sewage_mass_id,
+    depreciation_rate_id,
+    env_coefft_id,
+    infrastruct_coefft_id,
+    env_expectation_id,
+    infrastruct_expectation_id,
+    CV_id,
+    competition_coefft_id,
+    state_change_id,
+    proved_reserves_id,
+    reserve_coefft_id,
+    reserve_explore_coefft_id,
+    price_coefft_id,
+    short_run_coefft_id,
+    var_id,
+    operational_coefft_id,
+    adjust_speed_id,
+    base_op_cost_id,
+    prod_coefft_id,
+    explore_cost_id,
+    damage_cost_id,
+    crew_per_prod_id,
+    avg_annual_salary_id,
+    prop_localhousing_id,
+    reserve_prod_coefft_id,
+    export_ts_id,
+    init_demand_id,
+    market_coefft_id,
+    consume_coefft_id,
+    prop_national_demand_id,
+    demand_growth_rate_id,
+    tech_efficiency_rate_id,
+    bias_id,
+    flag_tradeable_id,
+    prop_capacity_util_id,
+    avg_life_capital_id,
+    domestic_k_id,
+    wealth_coeffts_id,
+    domestic_coeffts_id,
+    max_econ_growrate_id,
+    import_coefft_id,
+    sector_import_id,
+    tot_imports_id,
+    employ_coefft_id,
+    tot_num_jobs_id,
+    tot_employed_id,
+    tot_jobs_avail_id,
+    landuse_id,
+    max_tot_suit_id,
+    use_density_id,
+    std_crew_id,
+    max_op_employees_id,
+    effort_per_operator_id,
+    infrastruct_damage_rate_id,
+    op_damage_rate_id,
+    activity_damage_rate_id,
+    trades_weighting_id,
+    prop_indust_2_services_id,
+    service_cap_ratio_id,
+    indust_grp_weighting_id,
+    tot_industry_prms
+} INDUSTRY_PRMS;
+
+
 /******* Management model indices *******/
 
 /* TAC handling indices */
@@ -2145,9 +2256,15 @@ typedef enum {
 #define interpolate_id 0
 #define exact_id 1
 
-/******* Layer handing ids *******/
+/******* Layer handling ids *******/
 #define shrinking -1
 #define expanding 1
+
+/******* Output handling ids *******/
+#define out_nums_id 0
+#define out_size_id 1
+#define out_catch_id 2
+#define out_discards_id 3
 
 /**********************************************************************
  Performance Measure Ids
@@ -3326,6 +3443,10 @@ typedef struct {
 	double **ice_prop;
 	// Note quality of different ice types stored in ice_classes array
 
+	/* Unique adjacent boxes */
+	int nUniqueAdj;
+	int *uniqueAdjBoxes;
+
 
 } Box;
 
@@ -3509,6 +3630,7 @@ typedef struct {
 	/* Rewind option */
 	int rewind;
 	int atEnd;
+
 /*@}*/
 
 } PhyPropertyData;
@@ -3674,6 +3796,7 @@ typedef struct {
 	char contaminant_name[STRLEN];	/** The name of the contaminant */
 	char contaminant_unit[STRLEN];	/** The units string of the contaminant */
 
+    int contam_temp_depend;         /** Whether LC50s are temperature dependent */
 	int contaminant_tracer;			/** The index of the contaminant tracer in the tracer array */
 	double half_life;				/** The half life of the contaminant in seconds */
 	double amount_decayed;
@@ -3696,20 +3819,29 @@ typedef struct {
 	/* Affect of the contaiminant on species */
 	double *sp_LD50;
 	double *sp_LD100;
+    double *sp_LDChronic;
+    double *sp_LDslope;
+    double *sp_EC50;
+    double *sp_ECslope;
 
     double *sp_GrowthThresh;  /* Threshold tissue level where get growth effects */
-    double *sp_GrowthEffect;  /* Effect size */
+    double *sp_GrowthEffect;  /* Effect size on growth */
+    double *sp_MoveEffect;  /* Effect size on movement */
+    double *sp_ReprodEffect;  /* Effect size on reproduction (on number of settlers) */
+    double *sp_ContamScalar;  /* Generic scalar to represent contaminant effects */
     
-	double *sp_maxDoseToDate;	/* Max dose to date of each contaminant */
-	double *sp_maxConcentration;	/* Max concentration each contaminant */
+	double ****sp_maxDoseToDate;	/* Max dose to date of each contaminant - per cohort per box and layer */
+	double *sp_maxLethalConc;	/* Max concentration for lethal dose of each contaminant */
+    double *sp_maxChronicConc;	/* Max concentration for chronic dose response of each contaminant */
 	int *sp_instantDoseMortality;
 
 	double *sp_TimeToLD50;
 	double *sp_Cx;
 	double *sp_Cy;
 
+    double ***expose_time; /* Exposure time for that contaminant - per species at that location */
 
-	double **sp_point; // point in the population hypercube
+	double ****sp_point; // point in the population hypercube - per cohort per box per layer
 
 	double **speciesMort;
 
@@ -3754,24 +3886,36 @@ typedef struct {
 	char ncOSumfname[BMSLEN]; /**< fisheries output file name */
 	char ncOPCfname[BMSLEN]; /**< growth and consumption output file name */
 	char ncODetFishfname[BMSLEN]; /**< detailed fisheries data output file name */
-	char ncIDfname[BMSLEN]; /**< diagnostics input file name */
+    char ncOAAfname[BMSLEN]; /**< annual age structured output file name */
+    char ncOAACfname[BMSLEN]; /**< annual age structured catch and discards output file name */
+    char ncODIETfname[BMSLEN]; /**< spatial diet output file name */
+    char ncIDfname[BMSLEN]; /**< diagnostics input file name */
 	char ncIDfsname[BMSLEN]; /**< fisheries statistics input file name */
 	int ncOfdump; /**< number of next output dump for biological and physics data */
 	int ncOfishdump; /**< number of next output dump for fisheries data */
 	int ncOsumdump; /**< number of next output dump for summary data */
 	int ncOpcdump; /**< number of next output dump for growth/consumption data */
-	int ncOdetfishdump; /**< number of next output dump for detailed fisheries data */
+    int ncOaadump; /**< number of next output dump for age structured data */
+    int ncOaacdump; /**< number of next output dump for age structured catch and discard data */
+    int ncOdetfishdump; /**< number of next output dump for detailed fisheries data */
+    int ncOdietdump; /**< number of next output dump for spatial diet data */
 	int ncOfid; /**< netCDF id for general output file */
 	int ncOfishfid; /**< netCDF id for fisheries output file */
 	int ncOsumfid; /**< netCDF id for summary output file */
-	int ncOpcfid; /**< nonetCDF id for growth/consumption output file */
+	int ncOpcfid; /**< netCDF id for growth/consumption output file */
+    int ncOaafid; /**< netCDF id for age structured output file */
+    int ncOaacfid; /**< netCDF id for age structured catch and discards output file */
 	int ncOdetfishfid; /**< netCDF id for detailed fisheries output file */
+    int ncOdietfid; /**< netCDF id for spatial dietoutput file */
 
 	int ncOfIndex; /**< File index for the general output file */
 	int ncOfishIndex; /**< File index for the fisheries output file */
 	int ncOsumIndex; /**< File index for the summary output file */
-	int ncOpcIndex; /**< File index for the growth/consumption output file */
+    int ncOpcIndex; /**< File index for the growth/consumption output file */
+    int ncOaaIndex; /**< File index for the age structured output file */
+    int ncOaacIndex; /**< File index for the age structured catch and discards output file */
 	int ncOdetfishIndex; /**< File index for the detailed fisheries output file */
+    int ncOdietIndex; /**< File index for the spatial structured diet output file */
 
 	char runprmIfname[BMSLEN]; /**< run parameter file */
 	char physprmIfname[BMSLEN]; /**< physics parameter file */
@@ -3784,6 +3928,11 @@ typedef struct {
 	char fisheryIfname[BMSLEN]; /**< Fishery parameter file */
 	char CLAMLinkageprmIfname[BMSLEN]; /**< The parameter file for the CLAM linkage code */
 	char brokerLinkageprmIfname[BMSLEN];
+    char IndustryIfname[BMSLEN]; /**< The industries definition file */
+    char CityIfname[BMSLEN]; /**< The settlements defintiion file */
+    char EthnoIfname[BMSLEN]; /**< The human populaiton groups defintiion file */
+    char IndustprmIfname[BMSLEN]; /**< The parameter file for the industries */
+    
 	double clamDay;
 
 	char reportprmIfname[BMSLEN];	/* report card prm file */
@@ -4050,20 +4199,32 @@ typedef struct {
      */
     /*@{*/
     
-    int flagindustry_on;    /**< flag indicating whether industries on or not */
-    int K_max_num_occupations;  /**< Maximum number of occupations being considered dynamically in the model */
+    int flagindustry_on;          /**< flag indicating whether industries on or not */
+    int K_max_num_occupations;    /**< Maximum number of occupations being considered dynamically in the model */
+    
+    char **IndustryParamNAME;     /**< Array of industry parameter names */
     
     double **Inter_Box_distance;  /**< Distance between boxes for calculating human interactions etc */
     double mean_npp;
     double num_land_boxes;
-    double humandt;  /* Rime step for landuse and industry model */
+    double humandt;               /* Time step for landuse and industry model */
     
-    int flag_simple_climate;  /**< Whether using simple climate for land use model */
-    int max_num_ethnic_groups;
-    int max_active_cities;
-    int last_land_box; /**< id of the box that is the last land box to execute */
+    int flag_simple_climate;         /**< Flag showing whether using simple climate for land use model */
+    int K_max_num_ethnic_groups;     /**< Number of human ethnic or racial groups */
+    int K_max_active_cities;         /**< Number of active cities */
+    int K_num_vessel_sizes;          /**< Number of vessel sizes */
+    int K_max_num_shipping_changes;  /**< Maximum number of changes of shipping related parameters - painted scenarios */
+    int K_num_animal_hitsizes;       /**< Number of animal size bins for purposes of collisons */
+    int K_num_land_zone_types;       /**< Number of zoning types for land zoning */
+    int K_num_cap_types;             /**< Number of capacity types for land zoning */
+    int K_num_suit_slopes;           /**< Number of suitability slope types */
+    int K_num_suit_rain_class;       /**< Number of suitability rain classes */
+    int K_num_suit_elev_levels;      /**< Number of suitability elevation levels */
+    
+    int land_memory_period;          /**< Land industries memory length */
+    int last_land_box;               /**< id of the box that is the last land box to execute */
     int flag_land_rnd_type;
-    int flag_explict_forest;  /**< Flag indicating whether explict fnctional group for forest (1) or whether need implicit landscape forest model (0) */
+    int flag_explict_forest;         /**< Flag indicating whether explict functional group for forest (1) or whether need implicit landscape forest model (0) */
     int forest_guild_id;
     int mangrove_guild_id;
     
@@ -4092,8 +4253,6 @@ typedef struct {
 	int ***ICE_HABITATlike; /* Habitat preferences */
 	int ***ICE_HABITATlikeReprod;
 
-
-
 	/**@name
 	 * Diagnostic info and data storage
 	 */
@@ -4101,6 +4260,8 @@ typedef struct {
 	int ndiag; /**< number of diagnostic variables */
 	DiagInfo *dinfo; /**< array of diagnostic variable info */
 	double **diagnost; /**< diagnostic values */
+    double *****totDiet; /**< water column diet values */
+
 	/*@}*/
 
 	/**@name
@@ -4116,6 +4277,7 @@ typedef struct {
 	 * Physical data storage
 	 */
 	/*@{*/
+    int *is_boundary; /**< Flag indicating whether a boundary box or not **/
 	double **nom_dz; /**< Nominal cell thicknesses */
 	double **dz; /**< Time varying cell thicknesses */
 	double **icedz; /**< Time varying ice cell thicknesses */
@@ -4185,6 +4347,11 @@ typedef struct {
 	PhyPropertyData saltinput;
 	PhyPropertyData pHinput;
 	PhyPropertyData swrinput;
+
+	double *TempLayerScalar;
+	double *SaltLayerScalar;
+	double *pHLayerScalar;
+
 
 	int tempid; /**< Tracer id for temperature */
 	int saltid; /**< Tracer id for salinity */
@@ -4367,6 +4534,7 @@ typedef struct {
 	int flagchecksize; /**< Flag indicating whether reporting current size vs
 	 initial conditions */
 	int flagagecheck; /**< Flag check age structure when reporting on size of vertebrates (flagchecksize) */
+    int flagdietcheck; /**< Flag indicating whether want to output detailed diets */
 	int flagdegrade; /**< Flag indicating whether have habitat degradation */
 	int flaghabdepend; /**< Flag indicating whether habitat dependency (especially
 	 refugia from predation) */
@@ -4404,7 +4572,9 @@ typedef struct {
 	int flag_report_water_detritus; /* Flag whether to include detritus in the water column in reporting numbers. Traditionallty we have only counted DR and DL in the sediment */
 	int flag_olddiet; /**< Whether want to reproduce the old way of mapping diets or not - best not to, but just in case */
 	int UseHardFeedingWindow; /**< Whether using heaviside step function for feeding or smoother curves */
-	int flag_aquacult_on;  /**<Flag indicating whether aquaculture is on in model */
+    int flag_satiation; /**< Flag to indicate whether using satiation of feeding functions - especially for standard form of functional responses */ 
+    
+    int flag_aquacult_on;  /**<Flag indicating whether aquaculture is on in model */
 
 	int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
 
@@ -4433,6 +4603,8 @@ typedef struct {
 
 	int track_contaminants;	/* Are we tracking contaminants in the model */
 	int num_contaminants;
+    int flag_contamMortModel;
+    double contam_tau;
 	ContaminantStructure **contaminantStructure;
 
 	double X_CN; /**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
@@ -4813,7 +4985,6 @@ typedef struct {
 	double salethresh; /**< If a group has a saleprice less than this proportion of the
 	 maximum sale price then it will be discarded under market-driven
 	 discarding */
-
     
 	/*@}*/
     
@@ -5213,7 +5384,10 @@ void writeMSEBoxModelGeom(FILE *fp, MSEBoxModel *bm);
 void writeFaceGeom(FILE *fp, Face *f);
 
 /* Parameter and tracer IO prototypes */
+int createBMAnnAgeBioDataFile(char *destFolder, char *name, MSEBoxModel *bm);
+int createBMAnnAgeCatDataFile(char *destFolder, char *name, MSEBoxModel *bm);
 int createBMDataFile(char *destFolder, char *name, MSEBoxModel *bm, int dtype);
+int createBMDietDataFile(char *destFolder, char *name, MSEBoxModel *bm);
 int createBMSummaryDataFile(char *destFolder, char *name, MSEBoxModel *bm);
 int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, int *size, int verifsize);
 int readkeyprm_iarray_checked(FILE *fp, int entry_type, char *key, int **p, int *size, int verifsize);
@@ -5238,6 +5412,10 @@ void read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_unit
 
 void readRunParams(char *name, MSEBoxModel *bm);
 int Util_Read_Run_XML( MSEBoxModel *bm, char *name);
+int Util_Read_Industries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp);
+int Util_Read_Settlements_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp);
+int Util_Read_EthnicGroup_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp);
+
 void readSourceSink(char *name, MSEBoxModel *bm);
 void writeBMEpiData(int fid, int dump, MSEBoxModel *bm, int dtype);
 void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype);
@@ -5251,8 +5429,14 @@ void writeBMIceData(int fid, int dump, MSEBoxModel *bm, int dtype);
 void writeBMLandData(int fid, int dump, MSEBoxModel *bm, int dtype);
 void writeBMLandInfo(int fid, MSEBoxModel *bm, int dtype);
 
+void writeBMAnnAgeBioInfo(int fid, MSEBoxModel *bm);
+void writeBMAnnAgeBioData(int fid, int dump, MSEBoxModel *bm);
+void writeBMAnnAgeCatInfo(int fid, MSEBoxModel *bm);
+void writeBMAnnAgeCatData(int fid, int dump, MSEBoxModel *bm);
 void writeBMDiagInfo(int fid, MSEBoxModel *bm, int dtype);
 void writeBMDiagData(int fid, int dump, MSEBoxModel *bm, int dtype);
+void writeBMDietData(int fid, int dump, MSEBoxModel *bm);
+void writeBMDietInfo(int fid, MSEBoxModel *bm);
 void writeBMFisheriesInfo(int fid, MSEBoxModel *bm, int dtype);
 void writeBMFisheriesData(int fid, int dump, MSEBoxModel *bm, int dtype);
 void writeBMSummaryEpiData(int fid, int dump, MSEBoxModel *bm);
@@ -5282,6 +5466,10 @@ void freeSourceSink(MSEBoxModel *bm);
 
 /* Run time library call prototypes */
 void physics(MSEBoxModel *bm, double ***newwc, double ***newsed, double ***newicetr, double **newlandtr, FILE *llogfp);
+void ReInitDietData(MSEBoxModel *bm, int b);
+
+double Harvest_How_Much_Fishery_Access(MSEBoxModel *bm, int species, int cohort, int nf, double Wgt);
+
 
 /* Box and layer accounting prototypes */
 int diagIndex(DiagInfo *dinfo, int n, char *name);
@@ -5363,7 +5551,8 @@ void freeBMTracerInfo(MSEBoxModel *bm);
 void freeBMIceInfo(MSEBoxModel *bm);
 void freeBMLandInfo(MSEBoxModel *bm);
 
-
 void modelshutdown(MSEBoxModel *bm);
 int runNextTimeStep(MSEBoxModel *bm);
 
+/** Industry prototypes **/
+void Industry_Processes(MSEBoxModel *bm, FILE *llogfp);

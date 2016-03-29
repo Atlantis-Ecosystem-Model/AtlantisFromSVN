@@ -232,24 +232,31 @@ void Benthos_Behaviour(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llog
                 AE = BenthosPrm[guild].assim_efficiency[n];
                 GR = BenthosPrm[guild].max_spread_rate[n];  // Horizontal growth rate
                 
-                if (func_resp == eat_holling2)
+                if ((func_resp == eat_parslow_holling2) || (func_resp == eat_std_holling2))
                     holling_n = 1;
-                if (func_resp == eat_holling3)
+                if ((func_resp == eat_parslow_holling3) || (func_resp == eat_std_holling3))
                     holling_n = 2;
                 
                 switch(func_resp){
-                    case eat_holling1:
+                    case eat_parslow_holling1:
+                    case eat_std_holling1:
                         feeding_mod = ((search_rate * prey_biom) > (GR / AE)) ? (search_rate * prey_biom):(GR/AE);
                         break;
-                    case eat_holling2:
-                    case eat_holling3:
+                    case eat_parslow_holling2:
+                    case eat_std_holling2:
+                    case eat_parslow_holling3:
+                    case eat_std_holling3:
+                    case eat_holling3size:
+                    case eat_std_holling4:
                         feeding_mod = pow(prey_biom, holling_n) * search_rate / (1.0 + (pow(prey_biom, holling_n) * AE) * search_rate / GR);
                         break;
                     case eat_ratio_dependent:
+                    case eat_hassel_varley:
+                    case eat_crowley_martin:
                         feeding_mod = search_rate * prey_biom / ( FunctGroupArray[guild].speciesParams[RD_b_id] + GR * prey_biom + FunctGroupArray[guild].speciesParams[RD_a_id] );
                         break;
                     default:
-                        quit("No such feeding response coded as yet for %s - use any of the following for predcase holling1 (%d), holling2 (%d), holling3 (%d) or ratio_dependent (%d)", FunctGroupArray[guild].groupCode, eat_holling1, eat_holling2, eat_holling3, eat_ratio_dependent);
+                        quit("No such feeding response coded as yet for %s - use any of the settings from %d to %d", FunctGroupArray[guild].groupCode, eat_parslow_holling2, eat_crowley_martin);
                         break;
                 }
             } else

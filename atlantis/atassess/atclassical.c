@@ -182,7 +182,7 @@ void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bo
 		CTData[Yr] = 0;
 		ITData[Yr] = 0;
 		yr_effort = bm->EffortRecord[Yr][sp][dataid];
-		for (age = 0; age < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; age++) {
+		for (age = 0; age < FunctGroupArray[sp].numCohortsXnumGenes; age++) {
 			CTData[Yr] += bm->CatchRecord[Yr][sp][age][dataid];
 			ITData[Yr] += bm->CatchRecord[Yr][sp][age][dataid] / (yr_effort + small_num);
 
@@ -222,17 +222,16 @@ void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bo
 			for (j = 0; j < Ndim; j++) {
 				X[j] = P[i][j];
 			}
-			Y[i] = Funk(bm, funkflag, sp, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), Ndim, YrMax, prm_sp, X, ofp, NULL);
+			Y[i] = Funk(bm, funkflag, sp, (FunctGroupArray[sp].numCohortsXnumGenes), Ndim, YrMax, prm_sp, X, ofp, NULL);
 		}
 
-		Amoeba(bm, 1, sp, bm->dayt, FunctGroupArray[sp].groupCode, P, Y, Ndim, bm->Assess_Tol, bm->Assess_Max_Int, funkflag, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), YrMax,
-				prm_sp, &nfunk, &Ilow, ofp, NULL);
+		Amoeba(bm, 1, sp, bm->dayt, FunctGroupArray[sp].groupCode, P, Y, Ndim, bm->Assess_Tol, bm->Assess_Max_Int, funkflag, (FunctGroupArray[sp].numCohortsXnumGenes), YrMax, prm_sp, &nfunk, &Ilow, ofp, NULL);
 
 		if (nfunk <= bm->Assess_Max_Int) {
 			for (j = 0; j < Ndim; j++) {
 				X[j] = P[Ilow][j];
 			}
-			SS = Funk(bm, funkflag, sp, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), Ndim, YrMax, prm_sp, X, ofp, NULL);
+			SS = Funk(bm, funkflag, sp, (FunctGroupArray[sp].numCohortsXnumGenes), Ndim, YrMax, prm_sp, X, ofp, NULL);
 		} else
 			SS = MAXDOUBLE;
 
@@ -272,7 +271,7 @@ void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bo
 			ITData[Yr] = 0;
 			yr_effort = bm->EffortRecord[Yr][sp][dataid];
 			ipnt = (int) floor(ROUNDGUARD + (icnt * drandom(0.0, 1.0) + 1.0));
-			for (age = 0; age < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; age++) {
+			for (age = 0; age < FunctGroupArray[sp].numCohortsXnumGenes; age++) {
 				ITData[Yr] += (bm->CatchRecord[Yr][sp][age][dataid] / (yr_effort + small_num)) * exp(BootResu[ipnt]);
 
 				fprintf(ofp, "Time: %e, Yr: %d, NewITData: %e, Catch-%s-%d: %e, yr_effort: %e, exp: %e, BootResu: %e\n", bm->dayt, Yr, ITData[Yr],
@@ -295,7 +294,7 @@ void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bo
 				for (j = 0; j < bootstrap; j++) {
 					ResultToSort[j] = NResult[YrMax][i][j];
 				}
-				Calc_Percentile(ResultToSort, ResultSorted, nbsSort, nbs, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), YrMax, ofp);
+				Calc_Percentile(ResultToSort, ResultSorted, nbsSort, nbs, (FunctGroupArray[sp].numCohortsXnumGenes), YrMax, ofp);
 
 				/* Save the estimates for r, K, stock biomass estimate */
 				/* Get index */
@@ -402,7 +401,7 @@ void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double
 	double SS = MAXDOUBLE;
 	double GRD = 1.2;
 	/* Number of dimensions in data arrays to be solved */
-	int Ndim = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
+	int Ndim = FunctGroupArray[sp].numCohortsXnumGenes;
 	/* Current year since assessment started */
 	int YrMax = (int) floor(ROUNDGUARD + ((bm->dayt - bm->tassessstart) / 365.0));
 
@@ -418,7 +417,7 @@ void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double
 	 cpue at age, but how to define survey effort so can get cpue?? */
 	for (Yr = 0; Yr < YrMax + 1; Yr++) {
 		yr_effort = bm->EffortRecord[Yr][sp][dataid];
-		for (age = 0; age < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; age++) {
+		for (age = 0; age < FunctGroupArray[sp].numCohortsXnumGenes; age++) {
 			CData[Yr][age] = bm->CatchRecord[Yr][sp][age][dataid];
 			IData[Yr][age] = bm->CatchRecord[Yr][sp][age][dataid] / (yr_effort + small_num);
 
@@ -432,7 +431,7 @@ void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double
 	 bootstrapping */
 	for (nbs = -1; nbs < bootstrap; nbs++) {
 		/* Do projections and minimise sums of squares using amoeba */
-		for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+		for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 			X[chrt] = 5;
 		}
 
@@ -450,17 +449,16 @@ void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double
 			for (j = 0; j < Ndim; j++) {
 				X[j] = P[i][j];
 			}
-			Y[i] = Funk(bm, funkflag, sp, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), Ndim, YrMax, prm_sp, X, ofp, NULL);
+			Y[i] = Funk(bm, funkflag, sp, (FunctGroupArray[sp].numCohortsXnumGenes), Ndim, YrMax, prm_sp, X, ofp, NULL);
 		}
 
-		Amoeba(bm, 1, sp, bm->dayt, FunctGroupArray[sp].groupCode, P, Y, Ndim, bm->Assess_Tol, bm->Assess_Max_Int, funkflag, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), YrMax,
-				prm_sp, &nfunk, &Ilow, ofp, NULL);
+		Amoeba(bm, 1, sp, bm->dayt, FunctGroupArray[sp].groupCode, P, Y, Ndim, bm->Assess_Tol, bm->Assess_Max_Int, funkflag, (FunctGroupArray[sp].numCohortsXnumGenes), YrMax, prm_sp, &nfunk, &Ilow, ofp, NULL);
 
 		if (nfunk <= bm->Assess_Max_Int) {
 			for (j = 0; j < Ndim; j++) {
 				X[j] = P[Ilow][j];
 			}
-			SS = Funk(bm, funkflag, sp, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), Ndim, YrMax, prm_sp, X, ofp, NULL);
+			SS = Funk(bm, funkflag, sp, (FunctGroupArray[sp].numCohortsXnumGenes), Ndim, YrMax, prm_sp, X, ofp, NULL);
 		} else
 			SS = MAXDOUBLE;
 
@@ -470,14 +468,14 @@ void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double
 			/* Assessment ok - store Nest results as stock assessment for use in further
 			 management calculations and decisions */
 			for (Yr = 0; Yr < YrMax + 1; Yr++) {
-				for (age = 0; age < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; age++) {
+				for (age = 0; age < FunctGroupArray[sp].numCohortsXnumGenes; age++) {
 					NResult[Yr][age][nbs + 1] = NEst[Yr][age];
 				}
 			}
 		} else {
 			/* Assessment fails - use MAXDOUBLE to indicate this so can trap for it
 			 in percentile calculation section */
-			for (age = 0; age < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; age++) {
+			for (age = 0; age < FunctGroupArray[sp].numCohortsXnumGenes; age++) {
 				NResult[YrMax][age][nbs + 1] = MAXDOUBLE;
 			}
 		}
@@ -485,7 +483,7 @@ void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double
 		/* Store residuals */
 		icnt = 0;
 		for (Yr = 0; Yr < YrMax + 1; Yr++) {
-			for (age = 0; age < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; age++) {
+			for (age = 0; age < FunctGroupArray[sp].numCohortsXnumGenes; age++) {
 				BootResu[icnt] = Resu[Yr][age];
 				icnt++;
 			}
@@ -494,7 +492,7 @@ void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double
 		/* Set up next round of bootstrap data */
 		for (Yr = 0; Yr < YrMax + 1; Yr++) {
 			yr_effort = bm->EffortRecord[Yr][sp][dataid];
-			for (age = 0; age < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; age++) {
+			for (age = 0; age < FunctGroupArray[sp].numCohortsXnumGenes; age++) {
 				ipnt = (int) floor(ROUNDGUARD + (icnt * drandom(0.0, 1.0) + 1.0));
 				IData[Yr][age] = (bm->CatchRecord[Yr][sp][age][dataid] / (yr_effort + small_num)) * exp(BootResu[ipnt]);
 
@@ -510,7 +508,7 @@ void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double
 	low_p = (int) floor(ROUNDGUARD + (nbs - (bot_pcnt / 100.0) * nbs));
 	med_p = (int) floor(ROUNDGUARD + (0.5 * nbs));
 	high_p = (int) floor(ROUNDGUARD + (nbs - (top_pcnt / 100.0) * nbs));
-	pchrt = (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes) - 1;
+	pchrt = (FunctGroupArray[sp].numCohortsXnumGenes) - 1;
 
 	if (bootstrap > 0) {
 		/* Bootstraps to chose between */
@@ -518,7 +516,7 @@ void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double
 		bot_biom = 0;
 		med_biom = 0;
 		assess_failed = 0;
-		for (i = 0; i < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; i++) {
+		for (i = 0; i < FunctGroupArray[sp].numCohortsXnumGenes; i++) {
 
 			/* FIX -- Only want latest estimates or over the entire assessment period ?*/
 			if (NResult[YrMax][i][nbs + 1] < MAXDOUBLE) {
@@ -526,7 +524,7 @@ void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double
 					ResultToSort[j] = NResult[YrMax][i][j];
 				}
 
-				Calc_Percentile(ResultToSort, ResultSorted, nbsSort, nbs, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), YrMax, ofp);
+				Calc_Percentile(ResultToSort, ResultSorted, nbsSort, nbs, (FunctGroupArray[sp].numCohortsXnumGenes), YrMax, ofp);
 
 				/* Save the estimates for r, K, stock biomass estimate */
 				if ((i == 0) || (i == pchrt)) {
@@ -589,7 +587,7 @@ void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double
 		}
 		/* Total biomass */
 		top_biom = 0;
-		for (i = 0; i < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; i++) {
+		for (i = 0; i < FunctGroupArray[sp].numCohortsXnumGenes; i++) {
 			top_biom += NResult[YrMax][i][0];
 		}
 		if (top_biom < MAXDOUBLE) {
@@ -838,7 +836,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 	int nc_fishery = 0; // dummy variable that needs to be read into Sort_Length_Weight, but never used as don't use the flag value that needs it
 	int va50 = (int) (FunctGroupArray[sp].speciesParams[Age50pcntV_id]);
 	int va95 = (int) (FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
-	int nageclass = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes * FunctGroupArray[sp].ageClassSize;
+	int nageclass = FunctGroupArray[sp].numCohortsXnumGenes * FunctGroupArray[sp].ageClassSize;
 	int nagemat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
 	int sp_AgeClassSize = FunctGroupArray[sp].ageClassSize;
 	int cmaxsize = bm->K_num_size - 1;
@@ -889,7 +887,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 
 		/* Find oldest fish - Iterate through the size classes if top one empty */
 		nc_remain_end = sp_AgeClassSize - 1;
-		nc_end = (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes) - 1;
+		nc_end = (FunctGroupArray[sp].numCohortsXnumGenes) - 1;
 		while ((!end_N) && (nc_end > nc)) {
 			/* Determine maxsize (equivalent to oldest) */
 			if (nc_end < nagemat)
@@ -915,7 +913,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 			max_yrs_included = sp_AgeClassSize;
 		}
 
-		for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+		for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 			for (ai = 0; ai < sp_AgeClassSize; ai++) {
 				thisai = chrt * sp_AgeClassSize + ai;
 				popratio = zoneVERTpopratio[sp][chrt][ai][z];
@@ -1001,7 +999,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 				end_N += individVERTinfo[istocknums_id][chrt_size][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
 				catch_N = 0;
 				all_done = 0;
-				for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+				for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 					if (all_done) // Stop if already done oldest ageclass
 						break;
 					for (ai = 0; ai < sp_AgeClassSize; ai++) {
@@ -1410,7 +1408,7 @@ void Assess_Pseudo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp) {
     double dsp_AgeClassSize = (double)(FunctGroupArray[sp].ageClassSize);
 	int va50 = (int) (FunctGroupArray[sp].speciesParams[Age50pcntV_id]);
 	int va95 = (int) (FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
-	int nageclass = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes * FunctGroupArray[sp].ageClassSize;
+	int nageclass = FunctGroupArray[sp].numCohortsXnumGenes * FunctGroupArray[sp].ageClassSize;
 	int nagemat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
 	int sp_AgeClassSize = FunctGroupArray[sp].ageClassSize;
 	int update_date = (int) (FunctGroupArray[sp].speciesParams[calcupdate_date_id]);

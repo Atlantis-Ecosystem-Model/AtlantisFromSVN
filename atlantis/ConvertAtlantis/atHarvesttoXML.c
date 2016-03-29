@@ -696,25 +696,9 @@ void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 	selGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Selectivity_Change", "Selectivity curve change parameters", "", "");
 	Create_Fishery_ParamXML(bm, fp, fileName, selGroupNode, SEL_num_changes_id, "Changes in selectivity through time", "", XML_TYPE_INTEGER, "1");
 
-	Parse_File(
-			bm,
-			fp,fileName,
-			selGroupNode,
-			"Start",
-			"^SELchange_start_",
-			"Arrays to indicate when each change in selectivity begins (days from run start). \nThere must be as many entries in this array as there are number of changes in selectivity for that fishery",
-			"", XML_TYPE_INTEGERARRAY, -1, TRUE, Create_Fishery_XMLNodes, Fishery_Last_XMLFunction);
+	Parse_File( bm, fp,fileName, selGroupNode, "Start", "^SELchange_start_", "Arrays to indicate when each change in selectivity begins (days from run start). \nThere must be as many entries in this array as there are number of changes in selectivity for that fishery", "", XML_TYPE_INTEGERARRAY, -1, TRUE, Create_Fishery_XMLNodes, Fishery_Last_XMLFunction);
 
-	node
-			= Parse_File(
-					bm,
-					fp,
-					fileName,
-					selGroupNode,
-					"NewCurve",
-					"^SELchange_curve_",
-					"Arrays to indicate new form of the selectivity for that group. select curve: \n0=const, \n1=logistic, \n2=norm, \n3=lognorm, \n4=gamma. \nThere must be as many entries in this array as there are number of changes in selectivity for that group.",
-					"", XML_TYPE_LOOKUPARRAY, -1, TRUE, Create_Fishery_XMLNodes, Fishery_Last_XMLFunction);
+	node = Parse_File( bm, fp, fileName, selGroupNode, "NewCurve", "^SELchange_curve_", "Arrays to indicate new form of the selectivity for that group. select curve: \n0=const, \n1=logistic, \n2=norm, \n3=lognorm, \n4=gamma. \nThere must be as many entries in this array as there are number of changes in selectivity for that group.", "", XML_TYPE_LOOKUPARRAY, -1, TRUE, Create_Fishery_XMLNodes, Fishery_Last_XMLFunction);
 
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Constant");

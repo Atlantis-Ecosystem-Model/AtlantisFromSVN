@@ -124,6 +124,10 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	 * (so assume 90% of growth translocated, meaning zooxanthellae make up 30% of total biomass, which is lost if they bleach)
 	 * Also assume that there is sufficient room in the host cell for any areal increase in zooxanthellae cells */
 	sp_grow = zooxanth_biom * local_mum * hN_sp * hI_sp * pH_lim * min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num))));
+    
+     if( (guild == bm->which_check) && (bm->dayt > bm->checkstart) && (bm->current_box == bm->checkbox )) {
+         fprintf(llogfp, "Time: %e box%d-%d %s-%d sp_grow: %e zooxanth_biom: %e local_mum: %e hN_sp: %e hI_sp: %e pH_lim: %e min: %e sp_biom: %e SPmax: %e area_hab: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, sp_grow, zooxanth_biom , local_mum, hN_sp, hI_sp, pH_lim, min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num)))), sp_biom, SPmax, area_hab);
+     }
 
 	/* Calculate nutrient uptake */
 	uptakeNH = sp_grow * (NH / (FunctGroupArray[guild].speciesParams[KN_id] + NH)) * ((FunctGroupArray[guild].speciesParams[KN_id] + DIN) / DIN);
@@ -299,11 +303,15 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 		smother_effect = 1.0;
 
 	FunctGroupArray[guild].grazing[cohort] = (double)FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL + sp_GrazeFeed;
-	FunctGroupArray[guild].growth[cohort] += (((E_SP * ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL)
-			* prop_feeding * calcification_scalar * smother_effect) * smLayerThick);  // epibenthos need to set back to m-2
+	FunctGroupArray[guild].growth[cohort] += (((E_SP * ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL) * prop_feeding * calcification_scalar * smother_effect) * smLayerThick);  // epibenthos need to set back to m-2
 
+    if( (guild == bm->which_check) && (bm->dayt > bm->checkstart) && (bm->current_box == bm->checkbox )) {
+        fprintf(llogfp, "Time: %e box%d-%d %s-%d growth: %e, E_SP: %e, Graze:ive: %e sp_GrazeFeed: %e, EDR_SP: %e SPgrazeDR: %e EDL_SP: %e SPgrazeDL: %e prop_feeding: %e calcification_scalar: %e smother_effect: %e smLayerThick: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].growth[cohort], E_SP, ((double)FunctGroupArray[guild].GrazeLive[cohort]), sp_GrazeFeed, EDR_SP, SPgrazeDR, EDL_SP, SPgrazeDL, prop_feeding, calcification_scalar, smother_effect, smLayerThick);
+    }
+    
 
 	if(!_finite(FunctGroupArray[guild].growth[cohort])){
+        printf("Time: %e box%d-%d %s-%d growth: %e, E_SP: %e, Graze:ive: %e sp_GrazeFeed: %e, EDR_SP: %e SPgrazeDR: %e EDL_SP: %e SPgrazeDL: %e prop_feeding: %e calcification_scalar: %e smother_effect: %e smLayerThick: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].growth[cohort], E_SP, ((double)FunctGroupArray[guild].GrazeLive[cohort]), sp_GrazeFeed, EDR_SP, SPgrazeDR, EDL_SP, SPgrazeDL, prop_feeding, calcification_scalar, smother_effect, smLayerThick);
 		printf("prop_feeding = %e, calcification_scalar= %e, smother_effect= %e\n", prop_feeding, calcification_scalar, smother_effect);
 		quit("Coral_Consumer_Activities - Coral Group %s has infinite growth in box %d.\n", FunctGroupArray[guild].groupCode, bm->current_box);
 	}
@@ -562,8 +570,9 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                         fprintf(llogfp, "Time: %e box %d %s pa_reef: %e coveramt: %e max_colony_diam: %e\n",
                             bm->dayt, bm->current_box, FunctGroupArray[sp].groupCode, pa_reef, bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box], FunctGroupArray[sp].speciesParams[max_colony_diam_id]);
                     
-                    for (nc = 0; nc < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; nc++) {
+                    for (nc = 0; nc < FunctGroupArray[sp].numCohortsXnumGenes; nc++) {
                         this_stage = FunctGroupArray[sp].cohort_stage[nc];
+
                         cheight_a = FunctGroupArray[sp].speciesParams[colony_ha_id];
                         cdiam = FunctGroupArray[sp].cohortSpeciesParams[this_stage][colony_diam_id];
                         

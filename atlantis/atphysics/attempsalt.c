@@ -65,6 +65,13 @@ void tempsalt_init(MSEBoxModel *bm) {
 	bm->saltid = -1;
 	bm->pHid = -1;
 
+
+	/* Allocate the memory for the change arrays */
+	bm->TempLayerScalar = Util_Alloc_Init_1D_Double(bm->wcnz, 1.0);
+	bm->SaltLayerScalar = Util_Alloc_Init_1D_Double(bm->wcnz, 1.0);
+	bm->pHLayerScalar = Util_Alloc_Init_1D_Double(bm->wcnz, 1.0);
+
+
 	for (i = 0; i < bm->ntracer; i++) {
 		if (strcmp(bm->tinfo[i].name, "Temp") == 0){
 			bm->tempid = bm->tinfo[i].n;
@@ -287,6 +294,11 @@ void freeTempSalt(MSEBoxModel *bm) {
 
 	int tracerIndex;
 
+	free(bm->TempLayerScalar);
+	free(bm->SaltLayerScalar);
+	free(bm->pHLayerScalar);
+
+
 	if (bm->use_pHfiles) {
 		free_PhyPropertyData(bm, &bm->pHinput);
 	}
@@ -352,7 +364,7 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 
 		/* only allocate the data array that we are going to use */
 		if(propInput->is_valid_z == TRUE){
-			array = alloc3dInput(bm->wcnz, bm->nbox, min(propInput->nbuf, propInput->nstep-tstepnum));
+			array = alloc3dInput(bm->wcnz + bm->sednz, bm->nbox, min(propInput->nbuf, propInput->nstep-tstepnum));
 		}else{
 			array2D = alloc2dInput(bm->nbox, min(propInput->nbuf, propInput->nstep-tstepnum));
 		}
@@ -369,7 +381,7 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 
 		count[0] = min(propInput->nbuf, propInput->nstep-tstepnum);
 		count[1] = bm->nbox;
-		count[2] = bm->wcnz;
+		count[2] = totnz;
 
 		ncvarget(propInput->fid, propInput->t_vid, start, count, value);
 		for (i = 0; i < propInput->nbuf; i++)
@@ -572,7 +584,7 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	/* Allocate memory for data buffers */
 	propInput->tbuf = alloc1d(propInput->nbuf);
 	if(propInput->is_valid_z == TRUE){
-		propInput->valuebuf = (double ***) alloc3d(bm->wcnz, bm->nbox, propInput->nbuf);
+		propInput->valuebuf = (double ***) alloc3d(bm->wcnz + bm->sednz, bm->nbox, propInput->nbuf);
 	}else{
 		/* allocate a single value in the z dimemsion for easy code resue */
 		propInput->valuebuf = (double ***) alloc3d(1, bm->nbox, propInput->nbuf);
@@ -597,7 +609,10 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 			propInput->missing_value_set = 1;
 		}else{
 			propInput->missing_value_set = 0;
+			propInput->missing_value = -1; /* Set so we are not referencing invalid memory */
 		}
+
+
 
 		status = ncattinq(propInput->fid, propInput->prop_vid, "valid_max", &daty, &len);
 		if (nctypelen(daty) != sizeof(doubleINPUT))
@@ -654,71 +669,88 @@ void close_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 }
 
 /*********************************************************************/
-void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputData) {
-    int b = 0;
-    int k = 0;
-    double tleft = bm->dt;
-    double dt;
-    
-    if (verbose)
-        fprintf(stderr, "Entering tracerForcingBM\n");
-    
-    if(inputData->atEnd)
-        return;
-    
-    /* Loop while more time remains in this transport time step */
-    while (tleft > 0) {
-        
-        /* Get more data if necessary */
-        if (inputData->tleft <= 0){
-            get_property(bm, inputData);
-            if(inputData->atEnd == TRUE)
-                return;
-        }
-        
-        
-        /* Calculate time step allowed */
-        dt = min(tleft, inputData->tleft);
-        
-        /* Loop over each box to check the values */
-        for (b = 0; b < bm->nbox; b++) {
-            Box *bp = &bm->boxes[b];
-            if(inputData->is_valid_z == TRUE){
-                /* Loop through water column */
-                for (k = 0; k < bp->nz; k++) {
-                    
-                    if(inputData->dataBuffer[b][k] != inputData->missing_value){
-                        newwc[b][k][inputData->tracerID] = inputData->dataBuffer[b][k];
-                        if (!_finite(newwc[b][k][inputData->tracerID])) {
-                            quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][k][inputData->tracerID]);
-                        }
-                        /*fprintf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n",
-                         bm->dayt, inputData->variableName, b, k, newwc[b][k][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);*/
-                    }
-                }
-            }else{
-                if(inputData->dataBuffer[b][0] != inputData->missing_value){
-                    newwc[b][0][inputData->tracerID] = inputData->dataBuffer[b][0];
-                    if (!_finite(newwc[b][0][inputData->tracerID])) {
-                        quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][0][inputData->tracerID]);
-                    }
-                    /*printf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n",
-                     bm->dayt, inputData->variableName, b, 0, newwc[b][0][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);*/
-                }
-            }
-        }
-        
-        inputData->tleft -= dt;
-        tleft -= dt;
-    }
-    
-    /* Get more data if necessary, so that time
-     * is updated appropriately
-     */
-    
-    if(inputData->rewind == TRUE){
-        if (inputData->tleft <= 0)
-            get_property(bm, inputData);
-    }
+void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPropertyData *inputData) {
+	int b = 0;
+	int k = 0;
+	double tleft = bm->dt;
+	double dt;
+
+	if (verbose)
+		fprintf(stderr, "Entering tracerForcingBM\n");
+
+	if(inputData->atEnd)
+		return;
+
+	/* Loop while more time remains in this transport time step */
+	while (tleft > 0) {
+
+		/* Get more data if necessary */
+		if (inputData->tleft <= 0){
+			get_property(bm, inputData);
+			if(inputData->atEnd == TRUE)
+				return;
+		}
+
+
+		/* Calculate time step allowed */
+		dt = min(tleft, inputData->tleft);
+
+		/* Loop over each box to check the values */
+		for (b = 0; b < bm->nbox; b++) {
+			Box *bp = &bm->boxes[b];
+			if(inputData->is_valid_z == TRUE){
+				/* Loop through water column */
+				for (k = 0; k < bp->nz; k++) {
+
+					if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][k] != inputData->missing_value){
+						newwc[b][k][inputData->tracerID] = inputData->dataBuffer[b][k];
+
+
+						if (!_finite(newwc[b][k][inputData->tracerID])) {
+							quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][k][inputData->tracerID]);
+						}
+						/*fprintf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n",
+								bm->dayt, inputData->variableName, b, k, newwc[b][k][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);*/
+					}
+				}
+				/* Loop through sediment columns */
+				for (k = 0; k < bp->sm.nz; k++) {
+
+					if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][k + bm->wcnz] != inputData->missing_value){
+						newsedtr[b][k][inputData->tracerID] = inputData->dataBuffer[b][k + bm->wcnz];
+
+
+						if (!_finite(newsedtr[b][k][inputData->tracerID])) {
+							quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newsedtr[b][k][inputData->tracerID]);
+						}
+						/*fprintf(bm->logFile, "Time %e: %s in box %d:sediment layer %d is set to %e, inputData->tleft= %e, rewind = %d\n",
+								bm->dayt, inputData->variableName, b, k, newsedtr[b][k][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);*/
+					}
+				}
+			}else{
+				if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][0] != inputData->missing_value){
+					newwc[b][0][inputData->tracerID] = inputData->dataBuffer[b][0];
+					if (!_finite(newwc[b][0][inputData->tracerID])) {
+						quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][0][inputData->tracerID]);
+					}
+					/*printf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n",
+							bm->dayt, inputData->variableName, b, 0, newwc[b][0][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);*/
+				}
+			}
+		}
+
+		inputData->tleft -= dt;
+		tleft -= dt;
+	}
+
+	/* Get more data if necessary, so that time
+	 * is updated appropriately
+	 */
+
+	if(inputData->rewind == TRUE){
+		if (inputData->tleft <= 0)
+			get_property(bm, inputData);
+	}
+
 }
 

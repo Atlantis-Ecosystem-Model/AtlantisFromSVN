@@ -219,6 +219,12 @@ void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype) {
 	/* Get dimension ids */
 	dim[0] = ncdimid(fid, "t");
 	dim[1] = ncdimid(fid, "b");
+    
+    /* Note that nominal_dz is not time dependent */
+    i = ncvardef(fid, "is_boundary", NC_INT, 2, dim);
+    ncattput(fid, i, "bmtype", NC_CHAR, (int) strlen("epibenthos") + 1, "epibenthos");
+    ncattput(fid, i, "units", NC_CHAR, (int) strlen("") + 1, "");
+    ncattput(fid, i, "long_name", NC_CHAR, (int) strlen("Whether box is a boundary box") + 1, "Whether box is a boundary box");
 
 	/* Loop over the epi variables */
 	for (i = 0; i < bm->nepi; i++) {
@@ -238,6 +244,10 @@ void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype) {
 
 			if (verbose > 1)
 				fprintf(stderr, "writeBMEpiInfo: %s info written\n", bm->einfo[i].name);
+            
+			/*		fprintf(stderr,"with units: %s\n",bm->einfo[i].units);
+			 fprintf(stderr,"and long name: %s\n",bm->einfo[i].long_name);
+			 */
 
             //printf("writeBMEpiInfo: %s info written with units: %s and long name: %s\n", bm->einfo[i].name, bm->einfo[i].units, bm->einfo[i].long_name);
 
@@ -275,7 +285,7 @@ void readBMEpiData(int fid, int dump, MSEBoxModel *bm) {
 	start[1] = 0;
 	count[0] = 1;
 	count[1] = bm->nbox;
-
+    
 	/* Loop over each variable */
 	for (i = 0; i < bm->nepi; i++) {
 		int b;
@@ -322,6 +332,9 @@ void writeBMEpiData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 	start[1] = 0;
 	count[0] = 1;
 	count[1] = bm->nbox;
+    
+    /* Write physical variables */
+    ncvarput(fid, ncvarid(fid, "is_boundary"), start, count, bm->is_boundary);
 
 	/* Loop over each epi */
 	for (i = 0; i < bm->nepi; i++) {

@@ -73,11 +73,12 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_c
         
         /* Step 1 of weighted average is to sum values over all individuals in that age group (adult age groups only) */
         tot_abund = 0.0;
-        for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
+        for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
             base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
             
             /* Initialise */
-            DNA[species].num[cohort] = 0.0;  // Need nums per gene_by_cohort_bin for doing the weighted average step1
+            size_count = 0.0;
+			DNA[species].num[cohort] = 0.0;  // Need nums per gene_by_cohort_bin for doing the weighted average step1
             DNA[species].sn[cohort] = 0.0;
             DNA[species].rn[cohort] = 0.0;
             
@@ -174,13 +175,12 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_c
                 fprintf(llogfp,"STATS %s Time: %e trait: %d base_chrt: %d cohort: %d evol_mean: %Le tot_num: %e theoret_mean: %Le\n",
                         FunctGroupArray[species].groupCode, bm->dayt, ntrait, base_chrt, cohort, DNA[species].trait[ntrait][base_chrt][evol_mean_id],
                         DNA[species].tot_num[cohort], DNA[species].trait[ntrait][base_chrt][evol_theoretmean_id]);
-                
-            }
-            
-            /* Step 2 calculate the standard deviation */
-            for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
-                base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
-                
+
+			}
+
+		/* Step 2 calculate the standard deviation */
+			for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
+				base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
                 param_value = Get_Trait_value(bm, species, cohort, ntrait, llogfp);
                 val_diff = param_value - DNA[species].trait[ntrait][base_chrt][evol_theoretmean_id];
                 val_diff *= val_diff;  // squaring it step
@@ -220,14 +220,14 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
     int startage = age_mat * FunctGroupArray[species].numGeneTypes;
     double KSPA_sp = FunctGroupArray[species].speciesParams[KSPA_id];
     double FSP_sp = FunctGroupArray[species].speciesParams[FSP_id];
-    
+
     if((!FunctGroupArray[species].speciesParams[flag_id]) || (!bm->flag_do_evolution) || (FunctGroupArray[species].numGeneTypes < 2))
         return;  // As not active or evolution not active
     
     if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
         /* Get total numbers */
         tot_abund = 0.0;
-        for (cohort = startage; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
+        for (cohort = startage; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
             base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
             
             switch (FunctGroupArray[species].groupAgeType) {
@@ -286,7 +286,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
              applied in Do_Evolution (in combo with the fixed larval std-dev curve spread) to get the evol_scalar to apply
              to evolve the parameter value */
             spawn_abund = 0.0;
-            for (cohort = startage; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
+            for (cohort = startage; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
                 base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
                 
                 // Find spawn contribution - internal to model domain
@@ -339,7 +339,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
                 
             } else {
                 larval_mean = 0.0;
-                for (cohort = startage; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
+                for (cohort = startage; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
                     base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
                     larval_mean += DNA[species].trait[ntrait][base_chrt][evol_mean_id] * DNA[species].num[cohort];
                 }
@@ -596,27 +596,27 @@ void Do_Phenotyic_Expression(MSEBoxModel *bm, int species, FILE *llogfp) {
     if (i < 0)
         i = 0;
     
-    if (bm->flag_do_evolution) {  // So want full evolutionary change and phenotype expression variance
-        if (!bm->flagagestruct) {
-            // There should be a warning that this is a potentially non-sensical combination during start-up
-        } else {
-            
-            /* Populate the matrix phenotype_transition which is the number of each age-gene bin flowing to
-             * each gene type of next age class (don't need all age-gene bin x all age-gene bin as can't skip
-             * ages and can't age backwards so only map to ngene possibilities
-             */
-            for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++){
-                for (ngene = 0; ngene < FunctGroupArray[species].numGeneTypes; ngene++){
-                    DNA[species].phenotype_transition[cohort][ngene] = 0.0;
-                }
-            }
-            
-            for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++){
-                basecohort = (int)floor (cohort / sp_numGeneTypes);
-                ng = cohort - (basecohort * sp_numGeneTypes);
-                p_ageup = FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i];
-                dennow = VERTinfo[species][cohort][DEN_id] * p_ageup;
-                DNA[species].phenotype_aging_up[cohort] = dennow;  // Store numbers aging out of this age-gene combo
+	if (bm->flag_do_evolution) {  // So want full evolutionary change and phenotype expression variance
+		if (!bm->flagagestruct) {
+			// There should be a warning that this is a potentially non-sensical combination during start-up
+		} else {
+
+			/* Populate the matrix phenotype_transition which is the number of each age-gene bin flowing to
+			 * each gene type of next age class (don't need all age-gene bin x all age-gene bin as can't skip
+			 * ages and can't age backwards so only map to ngene possibilities
+			 */
+			for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++){
+				for (ngene = 0; ngene < FunctGroupArray[species].numGeneTypes; ngene++){
+					DNA[species].phenotype_transition[cohort][ngene] = 0.0;
+				}
+			}
+
+			for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++){
+				basecohort = (int)floor (cohort / sp_numGeneTypes);
+				ng = cohort - (basecohort * sp_numGeneTypes);
+				p_ageup = FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i];
+				dennow = VERTinfo[species][cohort][DEN_id] * p_ageup;
+				DNA[species].phenotype_aging_up[cohort] = dennow;  // Store numbers aging out of this age-gene combo
                 
                 if (!bm->flag_do_var_express) {
                     // All just make a straight aging transition as no variation in phenotypic expression
@@ -780,65 +780,65 @@ void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp) {
     int cohort, basecohort, ntrait, b, k, last_cohort, den, last_den;
     long double evol_scalar, p_ageup, current_val, val_shift, new_val;
     double existing_value, new_value;
-    double *numbers_entering;
-    double *numbers_already_present;
-    
-    int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
-    int i = FunctGroupArray[species].ageClassSize - 1;
-    if (i < 0)
-        i = 0;
-    
-    if((!FunctGroupArray[species].speciesParams[flag_id]) || (!bm->flag_do_evolution) || (FunctGroupArray[species].numGeneTypes < 2))
-        return;  // As not active or evolution not active
-    
-    //printf("Creating Aging trait arrays\n");
-    
-    numbers_entering = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
-    numbers_already_present = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
-    
-    if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) { // As only want to do it once per event
-        // Find relative weightings based on numbers in cohort and aging into it - so can do weighted average for the property
-        
-        for (cohort = ((FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes) - 1); cohort >= 0; cohort--){
-            last_cohort = cohort - sp_numGeneTypes;
-            if(last_cohort < 0)
-                last_cohort = 0;
-            last_den = FunctGroupArray[species].NumsTracers[last_cohort];
-            den = FunctGroupArray[species].NumsTracers[cohort];
-            for(b=0; b<bm->nbox; b++){
-                if(bm->boxes[b].type != BOUNDARY){
-                    for(k=0; k<bm->boxes[b].nz; k++){
-                        p_ageup = FunctGroupArray[species].boxPopRatio[b][k][last_cohort][i];
-                        numbers_entering[cohort] += bm->boxes[b].tr[k][last_den] * p_ageup;
-                        p_ageup = FunctGroupArray[species].boxPopRatio[b][k][cohort][i];
-                        numbers_already_present[cohort] += bm->boxes[b].tr[k][den] * (1.0 - p_ageup);
-                    }
-                }
-            }
-        }
-        
-        for (cohort = ((FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes) - 1); cohort >= 0; cohort--){
-            basecohort = (int)floor (cohort / sp_numGeneTypes);
-            if (basecohort < 1)
-                continue;  // As no need to update the youngest age classes
-            
-            // Start with relative shift in mean
-            for (ntrait = 0; ntrait < K_num_traits; ntrait++) {
-                
-                if(DNA[species].trait_active[ntrait] < 1)
-                    continue;  // As not active so don't do anything
-                
-                
-                DNA[species].trait_shift[ntrait][basecohort][0][evol_birth_shift_id] = DNA[species].trait_shift[ntrait][basecohort-1][i][evol_birth_shift_id];
-                DNA[species].trait_shift[ntrait][basecohort][0][evol_birth_var_id] = DNA[species].trait_shift[ntrait][basecohort-1][i][evol_birth_var_id];
-                
-                // Find final scalar for this genotype
-                val_shift = DNA[species].trait_shift[ntrait][basecohort][0][evol_birth_shift_id];
-                current_val = Get_Trait_value(bm, species, cohort, ntrait, llogfp);
-                new_val = current_val * val_shift * numbers_entering[cohort] + current_val * numbers_already_present[cohort];
-                new_val /= (numbers_entering[cohort] + numbers_already_present[cohort] + small_num);
-                evol_scalar = new_val / (current_val + small_num);
-                
+	double *numbers_entering;
+	double *numbers_already_present;
+
+	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
+	int i = FunctGroupArray[species].ageClassSize - 1;
+	if (i < 0)
+		i = 0;
+
+	if((!FunctGroupArray[species].speciesParams[flag_id]) || (!bm->flag_do_evolution) || (FunctGroupArray[species].numGeneTypes < 2))
+		return;  // As not active or evolution not active
+
+	//printf("Creating Aging trait arrays\n");
+
+	numbers_entering = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
+	numbers_already_present = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
+
+	if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) { // As only want to do it once per event
+		// Find relative weightings based on numbers in cohort and aging into it - so can do weighted average for the property
+
+		for (cohort = ((FunctGroupArray[species].numCohortsXnumGenes) - 1); cohort >= 0; cohort--){
+			last_cohort = cohort - sp_numGeneTypes;
+			if(last_cohort < 0)
+				last_cohort = 0;
+			last_den = FunctGroupArray[species].NumsTracers[last_cohort];
+			den = FunctGroupArray[species].NumsTracers[cohort];
+			for(b=0; b<bm->nbox; b++){
+				if(bm->boxes[b].type != BOUNDARY){
+					for(k=0; k<bm->boxes[b].nz; k++){
+						p_ageup = FunctGroupArray[species].boxPopRatio[b][k][last_cohort][i];
+						numbers_entering[cohort] += bm->boxes[b].tr[k][last_den] * p_ageup;
+						p_ageup = FunctGroupArray[species].boxPopRatio[b][k][cohort][i];
+						numbers_already_present[cohort] += bm->boxes[b].tr[k][den] * (1.0 - p_ageup);
+					}
+				}
+			}
+		}
+
+		for (cohort = ((FunctGroupArray[species].numCohortsXnumGenes) - 1); cohort >= 0; cohort--){
+			basecohort = (int)floor (cohort / sp_numGeneTypes);
+			if (basecohort < 1)
+				continue;  // As no need to update the youngest age classes
+
+			// Start with relative shift in mean
+			for (ntrait = 0; ntrait < K_num_traits; ntrait++) {
+
+				if(DNA[species].trait_active[ntrait] < 1)
+					continue;  // As not active so don't do anything
+
+
+				DNA[species].trait_shift[ntrait][basecohort][0][evol_birth_shift_id] = DNA[species].trait_shift[ntrait][basecohort-1][i][evol_birth_shift_id];
+				DNA[species].trait_shift[ntrait][basecohort][0][evol_birth_var_id] = DNA[species].trait_shift[ntrait][basecohort-1][i][evol_birth_var_id];
+
+				// Find final scalar for this genotype
+				val_shift = DNA[species].trait_shift[ntrait][basecohort][0][evol_birth_shift_id];
+				current_val = Get_Trait_value(bm, species, cohort, ntrait, llogfp);
+				new_val = current_val * val_shift * numbers_entering[cohort] + current_val * numbers_already_present[cohort];
+				new_val /= (numbers_entering[cohort] + numbers_already_present[cohort] + small_num);
+				evol_scalar = new_val / (current_val + small_num);
+				
                 /* This check is not needed as just transferring statistics and values not doing actual evolution
                  // Check shift not too extreme
                  if( evol_scalar > (1.0 + bm->max_rate_evol))

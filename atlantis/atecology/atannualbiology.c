@@ -168,7 +168,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 							/* Now recruit straight to the MIGRATION array in Find_Final_Recruit_Distribtuion()
 							if (!bm->flagavgmig && !cohort) {
-								for (b = 0; b < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; b++) {
+								for (b = 0; b < FunctGroupArray[sp].numCohortsXnumGenes; b++) {
 									basecohort = floor(b / FunctGroupArray[sp].numGeneTypes);
 									MIGRATION[sp].SN[b][migrationID] = MIGRATION[sp].SN[basecohort][migrationID];
 									MIGRATION[sp].RN[b][migrationID] = MIGRATION[sp].RN[basecohort][migrationID];
@@ -201,7 +201,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					// Set up RecruitPeriod array
 					for (i=0; i < EMBRYO[sp].num_in_larval_queue; i++){
 						EMBRYO[sp].RecruitPeriod[i] = (int) (FunctGroupArray[sp].speciesParams[Recruit_Period_id]);
-						for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+						for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
 							EMBRYO[sp].StartDay[cohort][i] = (int) (FunctGroupArray[sp].spawnSpeciesParams[nspawn][Time_Spawn_id] + (int)FunctGroupArray[sp].speciesParams[Recruit_Time_id] + (i * 365));
 							EMBRYO[sp].EndDay[cohort][i] = EMBRYO[sp].StartDay[cohort][i] + (int)EMBRYO[sp].RecruitPeriod[i];
 						}
@@ -236,7 +236,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					if( qid >= (EMBRYO[sp].num_in_spawn_queue) ) {
 						newdim = EMBRYO[sp].latest_in_spawn_queue + 1;
 						olddim = EMBRYO[sp].num_in_spawn_queue;
-						cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
+						cohort = FunctGroupArray[sp].numCohortsXnumGenes;
 						EMBRYO[sp].Spawn_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Spawn_Now, 0);
 						EMBRYO[sp].num_in_spawn_queue = newdim;
 					}
@@ -244,7 +244,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					if( aid >= (EMBRYO[sp].num_in_aging_queue) ) {
 						newdim = EMBRYO[sp].latest_in_aging_queue + 1;
 						olddim = EMBRYO[sp].num_in_aging_queue;
-						cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
+						cohort = FunctGroupArray[sp].numCohortsXnumGenes;
 						EMBRYO[sp].Age_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Age_Now, 0);
 						EMBRYO[sp].num_in_aging_queue = newdim;
 					}
@@ -459,7 +459,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 		// Set up RecruitPeriod array
 		for (i=0; i < EMBRYO[sp].num_in_larval_queue; i++){
 			EMBRYO[sp].RecruitPeriod[i] = (int) (FunctGroupArray[sp].speciesParams[Recruit_Period_id]);
-			for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+			for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
 				EMBRYO[sp].Spawn_Now[cohort][i] = (int)(FunctGroupArray[sp].spawnSpeciesParams[nspawn][Time_Spawn_id]) + (i * 365);
 				EMBRYO[sp].StartDay[cohort][i] = EMBRYO[sp].Spawn_Now[cohort][i] + (int)(FunctGroupArray[sp].speciesParams[Recruit_Time_id]);
 				EMBRYO[sp].EndDay[cohort][i] = EMBRYO[sp].StartDay[cohort][i] + (int)EMBRYO[sp].RecruitPeriod[i];
@@ -486,7 +486,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	if( qid >= (EMBRYO[sp].num_in_spawn_queue ) ) {
 		newdim = EMBRYO[sp].latest_in_spawn_queue + 1;
 		olddim = EMBRYO[sp].num_in_spawn_queue;
-		cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
+		cohort = FunctGroupArray[sp].numCohortsXnumGenes;
 		EMBRYO[sp].Spawn_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Spawn_Now, 0);
 
 		EMBRYO[sp].num_in_larval_queue = newdim;
@@ -496,7 +496,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	if( aid >= (EMBRYO[sp].num_in_aging_queue) ) {
 		newdim = EMBRYO[sp].latest_in_aging_queue + 1;
 		olddim = EMBRYO[sp].num_in_aging_queue;
-		cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
+		cohort = FunctGroupArray[sp].numCohortsXnumGenes;
 		EMBRYO[sp].Age_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Age_Now, 0);
 
 		EMBRYO[sp].num_in_aging_queue = newdim;
@@ -847,7 +847,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	lid = EMBRYO[sp].latest_in_larval_queue;
 
 	// TODO: ALLOW FOR MULTIPLE SPAWNING PER YEAR
-	for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+	for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
 		ngene = FunctGroupArray[sp].numGeneTypes;
 		basecohort = (int)floor (cohort / ngene);
 		ngene = cohort - (basecohort * FunctGroupArray[sp].numGeneTypes);
@@ -1210,7 +1210,7 @@ void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].isVertebrate == TRUE){
 
-			for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+			for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
 				size_scale_index = bm->scaling_indices[size_scale_id][sp][cohort];
 
 				if(size_scale_index > -1){

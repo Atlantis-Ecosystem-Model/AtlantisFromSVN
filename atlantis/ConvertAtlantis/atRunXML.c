@@ -127,6 +127,7 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flaggape", "Periodically list prey vs gape statistics (tuning diagnostic)", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagchecksize", "Periodically list relative size (tuning diagnostic)", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagagecheck", "Periodically list age structure per cohort (tuning diagnostic)", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagdietcheck", "Whether want detailed diet output", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkNH", "Give detailed logged output for NH in checkbox", "", XML_TYPE_BOOLEAN,"0");
 
     //Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "masscheck", "Give conservation of mass check for species defined by which_check", "", XML_TYPE_BOOLEAN,"0");

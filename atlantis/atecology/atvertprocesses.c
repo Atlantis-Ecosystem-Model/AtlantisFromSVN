@@ -900,7 +900,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
 				boxLayerInfo->NutsProdGlobal[level_id][WC][NH_id] += VreleaseNHchrt;
 
 				for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
-					for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohorts * FunctGroupArray[preyID].numGeneTypes; prey_chrt++) {
+					for (prey_chrt = 0; prey_chrt < FunctGroupArray[preyID].numCohortsXnumGenes; prey_chrt++) {
                         if(bm->flagWCVert && (FunctGroupArray[preyID].groupAgeType == AGE_STRUCTURED)) {
                         	if(GRAZEinfo[preyID][prey_chrt][WC] > 0){
                         		UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, WC, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
@@ -939,7 +939,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
 	} else {
 		TotSP = 0.0;
 
-		for (cohort = 0; cohort < FunctGroupArray[guildcase].numCohorts * FunctGroupArray[guildcase].numGeneTypes; cohort++) {
+		for (cohort = 0; cohort < FunctGroupArray[guildcase].numCohortsXnumGenes; cohort++) {
 			FunctGroupArray[guildcase].grow[cohort][SN_id] = 0.0;
 			FunctGroupArray[guildcase].grow[cohort][RN_id] = 0.0;
 			FunctGroupArray[guildcase].dead[cohort] += 0.0;
@@ -1051,8 +1051,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	if (flagdem)
 		vl_sp = vl_sp * 0.5;
 
-	Eat(bm, llogfp, predcase, guildcase, chrt, Density, C_sp, mum_sp, KL_sp, KU_sp, vl_sp, ht_sp, E1_sp, E2_sp, E3_sp, E4_sp, sp_feed_while_spawn,
-			sp_spawn_now, sp_mat_pcnt, spPREYinfo, spGRAZEinfo, spCATCHGRAZEinfo, Biomass);
+	Eat(bm, llogfp, predcase, guildcase, chrt, Density, C_sp, mum_sp, KL_sp, KU_sp, vl_sp, ht_sp, E1_sp, E2_sp, E3_sp, E4_sp, sp_feed_while_spawn, sp_spawn_now, sp_mat_pcnt, spPREYinfo, spGRAZEinfo, spCATCHGRAZEinfo, Biomass);
 
 	//fprintf(llogfp,"Time: %e box%d-%d %s-%d\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt);
 
@@ -1101,7 +1100,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 				habitat = h;
 
 				/* if this prey is epibenthic scale to get units in m^2 not m^3*/
-				for (kij = 0; kij < FunctGroupArray[preyID].numCohorts * FunctGroupArray[preyID].numGeneTypes; kij++) {
+				for (kij = 0; kij < FunctGroupArray[preyID].numCohortsXnumGenes; kij++) {
 					if (FunctGroupArray[preyID].habitatType == EPIFAUNA){
 						sp_GrazePlant += spGRAZEinfo[preyID][kij][habitat] / smLayerThick;
 					}else{
@@ -1314,7 +1313,7 @@ static void Print_Diagnostic_Grazing(MSEBoxModel *bm, FILE *llogfp, int guildcas
 
 	for (habitat = WC; habitat < bm->num_active_habitats; habitat++) {
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
-			for (kij = 0; kij < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; kij++) {
+			for (kij = 0; kij < FunctGroupArray[i].numCohortsXnumGenes; kij++) {
 				fprintf(llogfp, "%s grazes on %s = %e\n", FunctGroupArray[guildcase].groupCode, FunctGroupArray[i].groupCode, spGRAZEinfo[i][kij][habitat]);
 			}
 		}

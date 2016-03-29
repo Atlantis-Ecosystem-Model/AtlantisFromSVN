@@ -40,7 +40,9 @@ typedef enum {
 	ATLANTIS_COHORT_ATTRIBUTE,			/* Attribute where there is a value per cohort */
 	ATLANTIS_SEX_ATTRIBUTE,			    /* Attribute where there is a value per sex */
 	ATLANTIS_FISHERY_ATTRIBUTE,			/* Attribute associated with a fishery */
-	ATLANTIS_FISHERY_GROUP_ATTRIBUTE	/* Attribute where there is a value per fishery and per group */
+	ATLANTIS_FISHERY_GROUP_ATTRIBUTE,	/* Attribute where there is a value per fishery and per group */
+    ATLANTIS_INDUSTRY_ATTRIBUTE,        /* Attribute associated with an industry */
+    ATLANTIS_ETHNIC_ATTRIBUTE           /* Attribute associated with an ethnic group */
 } AtlantisXMLObjectType;
 
 typedef enum {
@@ -125,6 +127,26 @@ typedef enum {
     SP_OXYGENMORT = 46
 } ATL_SPECIES_PARAM_TYPES;
 
+/**
+ * The different type of industry parameters we have defined. These values indicate which industries the values are read in for.
+ *
+ */
+typedef enum {
+    ALL_INDUST = 0,
+    ONLY_TOURISM = 1,
+    ONLY_AQUACULT = 2,
+    ONLY_FISHING = 3,
+    ONLY_OIL = 4,
+    ONLY_ENERGY = 5,
+    ONLY_SHIPPING = 6,
+    ONLY_SERVICES = 7,
+    RENEWABLE_INDUST = 8,
+    NONRENEWABLE_INDUST = 9,
+    NONRENEW_N_HEAVY_INDUST = 10,
+    HEAVY_INDUST = 11,
+    EXTRACTIVE_INDUST = 12    
+} ATL_INDUST_PARAM_TYPES;
+
 
 /**
  * The structure setting up the species parameters.
@@ -142,6 +164,20 @@ typedef struct {
 #define NUM_ATLANTIS_NODE_TYPES 10
 extern char AtlantisXMLObjectNAMES[NUM_ATLANTIS_NODE_TYPES][3][100];
 extern char AtlantisXMLAttributeTypeStrings[9][100];
+
+
+/**
+ * The structure setting up the species parameters.
+ *
+ */
+typedef struct {
+    char tag[100]; 						/* The tag to use for this parameter. */
+    int paramID;						/* The ID of this value in the SPECIES_PARAMS enum in atlantisboxmodel.h */
+    char regEx[500];					/* The regular expression to use for this parameter. This helps us match the line in the input file to the parameter */
+    ATLANTIS_CHECK_TYPES checkType;		/* The type of check to use for this parameter */
+    double divider;						/* A dividier if required else just use 1.0 */
+    ATL_INDUST_PARAM_TYPES paramType;	/* The ATL_SPECIES_PARAM_TYPES for this parameter. This is used to define which groups a value should be read in for */
+} IndustParamStruct;
 
 /**
  * XML util functions

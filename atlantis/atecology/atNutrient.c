@@ -104,7 +104,7 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		loss = 0.0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isVertebrate == FALSE) {
-				for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++)
+				for(cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++)
 					loss += FunctGroupArray[guild].transDR[cohort];
 			}
 		}
@@ -522,7 +522,7 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		Si_Flux = 0.0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isSiliconDependant) {
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 					Si_Flux += (FunctGroupArray[guild].mortality[cohort] + FunctGroupArray[guild].lysis[cohort]
 							+ (double)FunctGroupArray[guild].preyEaten[cohort][habitatType]);
 
@@ -554,7 +554,7 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		Si_Flux = 0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isSiliconDependant) {
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 					Si_Flux += (FunctGroupArray[guild].mortality[cohort] + FunctGroupArray[guild].lysis[cohort]
 							+ (double)FunctGroupArray[guild].preyEaten[cohort][habitatType]);
 				}
@@ -569,7 +569,7 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		Si_Flux = 0.0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isSiliconDependant) {
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 					if(FunctGroupArray[guild].groupType == MICROPHTYBENTHOS){
 						Si_Flux += FunctGroupArray[guild].dead[cohort];
 						Si_Flux += ((double)FunctGroupArray[guild].preyEaten[cohort][WC] + (double)FunctGroupArray[guild].preyEaten[cohort][SED]);

@@ -19,8 +19,6 @@
 
 //#include <regex.h>
 
-
-
 void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Convert_Harvest_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Convert_Management_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
@@ -31,6 +29,8 @@ void Convert_Economic_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileNa
 void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Convert_Fisheries_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
+void Convert_Industries_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
+void Convert_Settlements_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void xmlSaveFormatFileDestFolder(char *destFolder, char *fileName, xmlDocPtr doc, int number);
 void Convert_ReportCard_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 
@@ -86,3 +86,6 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP, xmlNodePtr parent,
 		int paramID, char *comment, char *units, ATL_XML_ATTRIBUTE_TYPES type,
 		char *recommendedValue);
+
+xmlNodePtr Create_Industry_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr parent, int paramID, char *comment, char *units, int type, char *recommendedValue);
+

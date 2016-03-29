@@ -207,7 +207,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	int b, halt = 0;
 	double dtscale = 0;
 	char keystrname[BMSLEN];
-
+    
 	if (verbose > 1)
 		printf("Call checking time\n");
 
@@ -250,6 +250,20 @@ int runNextTimeStep(MSEBoxModel *bm){
 		writeBMDiagData(bm->ncOpcfid, bm->ncOpcdump, bm, 2);
 		ncsync(bm->ncOpcfid);
 		bm->ncOpcdump++;
+        
+        /* Write annual age structured output - if required */
+        if (bm->flag_age_output) {
+            writeBMphysData(bm->ncOaafid, bm->ncOaadump, bm, 1);
+            writeBMAnnAgeBioData(bm->ncOaafid, bm->ncOaadump, bm);
+            bm->ncOaadump++;
+
+        }
+        
+        /* Write spatial diet information - if required
+        if (bm->flagdietcheck && (bm->which_check <= bm->K_num_tot_sp)) {
+            writeBMDietData(bm->ncOdietfid, bm->ncOdietdump, bm);   // Now in txt file instead printed out in atbiolmessage.c
+        }
+        */
 
 		/* Increment output time */
 		while (bm->tout < bm->t + bm->dt / 2.0)
@@ -272,6 +286,15 @@ int runNextTimeStep(MSEBoxModel *bm){
 		writeBMFisheriesData(bm->ncOdetfishfid, bm->ncOdetfishdump, bm, 3);
 		ncsync(bm->ncOdetfishfid);
 		bm->ncOdetfishdump++;
+        
+        /* Write annual age structured output - if required */
+        if (bm->flag_age_output) {
+            writeBMphysData(bm->ncOaacfid, bm->ncOaacdump, bm, 1);
+            writeBMAnnAgeCatData(bm->ncOaacfid, bm->ncOaacdump, bm);
+            bm->ncOaacdump++;
+
+        }
+
 		Harvest_Refresh_Fishing_Stats(bm);
 
 		/* Increment output time */
@@ -408,7 +431,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 
 		/* Do biological processes - step through biology for each box */
-		for (b = 0; b < bm->nbox; b++) {
+		for (b = 0; b < bm->nbox; b++) {            
 			if(bm->boxes[b].type == LAND){
 
 				/* Do the land stuff */
@@ -606,6 +629,20 @@ int main(int argc, char *argv[]) {
 	writeBMphysData(bm.ncOpcfid, bm.ncOpcdump, &bm, 2);
 	writeBMDiagData(bm.ncOpcfid, bm.ncOpcdump, &bm, 2);
 	ncclose(bm.ncOpcfid);
+    
+    if(bm.flag_age_output) {
+        writeBMphysData(bm.ncOaafid, bm.ncOaadump, &bm, 1);
+        writeBMAnnAgeBioData(bm.ncOaafid, bm.ncOaadump, &bm);
+        ncclose(bm.ncOaafid);
+    }
+    
+    /*
+    if (bm.flagdietcheck && (bm.which_check <= bm.K_num_tot_sp)) {
+        writeBMDietData(bm.ncOdietfid, bm.ncOdietdump, &bm);   // Now in txt file instead printed out in atbiolmessage.c
+        ncclose(bm.ncOdietfid);
+    }
+    */
+    
 	if (bm.fishout) {
 
 		writeBMphysData(bm.ncOfishfid, bm.ncOfishdump, &bm, 1);
@@ -614,6 +651,13 @@ int main(int argc, char *argv[]) {
 		writeBMphysData(bm.ncOdetfishfid, bm.ncOdetfishdump, &bm, 3);
 		writeBMFisheriesData(bm.ncOdetfishfid, bm.ncOdetfishdump, &bm, 3);
 		ncclose(bm.ncOdetfishfid);
+        
+        if(bm.flag_age_output) {
+            writeBMphysData(bm.ncOaacfid, bm.ncOaacdump, &bm, 1);
+            writeBMAnnAgeCatData(bm.ncOaacfid, bm.ncOaacdump, &bm);
+            ncclose(bm.ncOaacfid);
+        }
+
 	}
 
 	/* Write out final comments to log and text files (so have summary of system state) */
@@ -635,7 +679,8 @@ int main(int argc, char *argv[]) {
 void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	double cellvol;
 	int ij, traceid, den, rn, sn, fgIndex, i;
-	int fid, fid2 = -1, fid3, fid4, fid5  =-1, b, k, totname, totnz;
+	int fid, fid2 = -1, fid3, fid4, fid5  =-1, fid6 = -1, fid7 = -1, b, k, totname, totnz;
+    //int fid8 = -1;
 	long n = 0;
 	char *progname = argv[0];
 	char endname[] = ".nc";
@@ -845,13 +890,19 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	strncpy(bm->ncOFishfname, bm->ncOfname, (size_t)totname);
 	sprintf(bm->ncOFishfname, "%sTOTCATCH.nc", bm->ncOFishfname);
 	strncpy(bm->ncODetFishfname, bm->ncOfname, (size_t)totname);
-	sprintf(bm->ncODetFishfname, "%sCATCH.nc", bm->ncODetFishfname);
+    sprintf(bm->ncODetFishfname, "%sCATCH.nc", bm->ncODetFishfname);
+    strncpy(bm->ncOAAfname, bm->ncOfname, (size_t)totname);
+    sprintf(bm->ncOAAfname, "%sANNAGEBIO.nc", bm->ncOAAfname);
+    strncpy(bm->ncOAACfname, bm->ncOfname, (size_t)totname);
+    sprintf(bm->ncOAACfname, "%sANNAGECATCH.nc", bm->ncOAACfname);
+    //strncpy(bm->ncODIETfname, bm->ncOfname, (size_t)totname);
+    //sprintf(bm->ncODIETfname, "%sDIET.nc", bm->ncODIETfname);
 
 	/* Check that all required arguments were present */
 	if (!bm->ncIfname[0] || !bm->ncOfname[0] || !bm->runprmIfname[0] || !bm->forceIfname || !bm->fishprmIfname || !bm->assessprmIfname || !bm->econprmIfname
 			|| !bm->ncODetFishfname[0] || !bm->ncOFishfname[0] || !bm->ncOSumfname[0] || !bm->ncOPCfname[0] || bm->ncIfdump < 0)
 		Util_Usage();
-
+    
 	/* Write arguments to parameter string */
 	sprintf(bm->params, "%s -i %s %d -o %s -s %s -g %s -c %s -d %s -r %s -f %s", progname, bm->ncIfname, bm->ncIfdump, bm->ncOfname, bm->ncOSumfname,
 			bm->ncOPCfname, bm->ncOFishfname, bm->ncODetFishfname, bm->runprmIfname, bm->forceIfname);
@@ -958,6 +1009,11 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	if(bm->terrestrial_on){
 		bm->landtr = (double **) alloc2d(bm->nland, bm->nbox);
 	}
+    
+    if (bm->flagdietcheck) {
+        // If age structured diets required
+        bm->totDiet = (double *****) alloc5d(bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, bm->wcnz+bm->sednz, bm->nbox);
+    }
 
 	bm->vol = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->por = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
@@ -1005,11 +1061,10 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
     		bm->boxes[b].ice.dz = bm->icedz[b];
     		bm->boxes[b].ice.tr = bm->icetr[b];
         }
-
-	}
-
+        
+    }
 	totnz = bm->wcnz + bm->sednz;
-
+    
 	/* Read data */
 	readBMphysData(fid, bm->ncIfdump, bm, logfp);
 	readBMTracerData(fid, bm->ncIfdump, bm);
@@ -1100,6 +1155,43 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		/* File does exist and don't want to replace or re-use it */
 		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOPCfname);
 	}
+    
+    /* Open annual age structured output files */
+    if(bm->flag_age_output) {
+        printf("Create annual age structured output file\n");
+        ncopts = 0;
+        fid6 =  Util_ncopen(bm->destFolder, bm->ncOAAfname, NC_WRITE);
+        if (fid6 == -1) {
+            /* File doesn't exist so will have to create it later */
+        } else if (!bm->flagreusefile) {
+            /* File does exist and don't want to replace or re-use it */
+            quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOAAfname);
+        }
+        
+        if (bm->fishout) {
+            printf("Create annual age structured output file\n");
+            ncopts = 0;
+            fid7 =  Util_ncopen(bm->destFolder, bm->ncOAACfname, NC_WRITE);
+            if (fid7 == -1) {
+                /* File doesn't exist so will have to create it later */
+            } else if (!bm->flagreusefile) {
+                /* File does exist and don't want to replace or re-use it */
+                quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOAACfname);
+            }
+        }
+    }
+    
+    /* Open the spatial diet output file - now relaced with text file version
+    printf("Create spatial diet output file\n");
+    ncopts = 0;
+    fid8 =  Util_ncopen(bm->destFolder, bm->ncODIETfname, NC_WRITE);
+    if (fid8 == -1) {
+        // File doesn't exist so will have to create it later
+    } else if (!bm->flagreusefile) {
+        // File does exist and don't want to replace or re-use it
+        quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncODIETfname);
+    }
+     */
 
 	/* Initialise the hydrodynamic inputs - this must be done before
 	 * the source/sink inputs so that the hydrodynamic time units are known
@@ -1404,7 +1496,119 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	}
 	bm->ncOpcfid = fid4;
 	ncopts = NC_VERBOSE | NC_FATAL;
-
+    
+    /* Open the annual age structured output files - if required */
+    if(bm->flag_age_output) {
+        printf("Create annual age structured output file\n");
+        
+        if (!bm->ncOAAfname[0] || !bm->ncOAACfname[0])
+            printf("Something went wrong in creating age structured output file names");
+        
+        ncopts = 0;
+        if (fid6 == -1) {
+            /* Create file */
+            fid6 = createBMAnnAgeBioDataFile(bm->destFolder, bm->ncOAAfname, bm);
+            bm->ncOaadump = 0;
+            
+        } else if (bm->flagreusefile == 2) {
+            /* Create file anew */
+            ncopts = NC_CLOBBER;
+            ncclose(fid6);
+            fid6 = createBMAnnAgeBioDataFile(bm->destFolder, bm->ncOAAfname, bm);
+            bm->ncOaadump = 0;
+        } else if (bm->flagreusefile == 1) {
+            /* File does exist - check dimension lengths */
+            ncopts = NC_VERBOSE;
+            ncdiminq(fid6, ncdimid(fid6, "b"), NULL, &n);
+            if (n != bm->nbox)
+                quit("setupMSEBoxModel: age structured output file has wrong number of boxes\n");
+            ncdiminq(fid6, ncdimid(fid6, "z"), NULL, &n);
+            if (n != bm->wcnz + bm->sednz)
+                quit("setupMSEBoxModel: age structured output file has wrong total number of layers\n");
+            
+            /* Find out highest dump so far */
+            ncdiminq(fid6, ncdimid(fid6, "t"), NULL, &n);
+            bm->ncOaadump = (int)n;
+            
+            // Should probably also check correct variables are stored in the file
+        } else {
+            quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOAAfname);
+        }
+        bm->ncOaafid = fid6;
+        ncopts = NC_VERBOSE | NC_FATAL;
+        
+        if (bm->fishout) {
+            printf("Create annual age structured catch and discards output file\n");
+            ncopts = 0;
+            if (fid7 == -1) {
+                /* Create file */
+                fid7 = createBMAnnAgeCatDataFile(bm->destFolder, bm->ncOAACfname, bm);
+                bm->ncOaacdump = 0;
+                
+            } else if (bm->flagreusefile == 2) {
+                /* Create file anew */
+                ncopts = NC_CLOBBER;
+                ncclose(fid7);
+                fid7 = createBMAnnAgeCatDataFile(bm->destFolder, bm->ncOAACfname, bm);
+                bm->ncOaacdump = 0;
+            } else if (bm->flagreusefile == 1) {
+                /* File does exist - check dimension lengths */
+                ncopts = NC_VERBOSE;
+                ncdiminq(fid7, ncdimid(fid7, "b"), NULL, &n);
+                if (n != bm->nbox)
+                    quit("setupMSEBoxModel: age structured catch and discards output file has wrong number of boxes\n");
+                ncdiminq(fid7, ncdimid(fid7, "z"), NULL, &n);
+                if (n != bm->wcnz + bm->sednz)
+                    quit("setupMSEBoxModel: age structured catch and discards output file has wrong total number of layers\n");
+                
+                /* Find out highest dump so far */
+                ncdiminq(fid7, ncdimid(fid7, "t"), NULL, &n);
+                bm->ncOaacdump = (int)n;
+                
+                // Should probably also check correct variables are stored in the file
+            } else {
+                quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOAACfname);
+            }
+            bm->ncOaacfid = fid7;
+            ncopts = NC_VERBOSE | NC_FATAL;
+        }
+        
+    }
+    
+    /* Open the spatial diet output file - now in a text file
+    printf("Create spatial output file\n");
+    ncopts = 0;
+    if (fid8 == -1) {
+        // Create file
+        fid8 = createBMDietDataFile(bm->destFolder, bm->ncODIETfname, bm);
+        bm->ncOdietdump = 0;
+        
+    } else if (bm->flagreusefile == 2) {
+        // Create file anew
+        ncopts = NC_CLOBBER;
+        ncclose(fid8);
+        fid8 = createBMDietDataFile(bm->destFolder, bm->ncODIETfname, bm);
+        bm->ncOpcdump = 0;
+    } else if (bm->flagreusefile == 1) {
+        // File does exist - check dimension lengths
+        ncopts = NC_VERBOSE;
+        ncdiminq(fid8, ncdimid(fid8, "b"), NULL, &n);
+        if (n != bm->nbox)
+            quit("setupMSEBoxModel: growth and consumption output file has wrong number of boxes\n");
+        ncdiminq(fid8, ncdimid(fid8, "z"), NULL, &n);
+        if (n != bm->wcnz + bm->sednz)
+            quit("setupMSEBoxModel: growth and consumption output file has wrong total number of layers\n");
+        
+        // Find out highest dump so far
+        ncdiminq(fid8, ncdimid(fid8, "t"), NULL, &n);
+        bm->ncOdietdump = (int)n;
+    } else {
+        quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncODIETfname);
+    }
+    bm->ncOdietfid = fid8;
+    ncopts = NC_VERBOSE | NC_FATAL;
+    */
+    
 	/* Check for cryptic biomass */
 	Ecology_Boundary_Check(bm, logfp);
 
@@ -1440,7 +1644,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		if(FunctGroupArray[fgIndex].speciesParams[flag_id]){
 			if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
-				for (n = 0; n < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; n++) {
+				for (n = 0; n < FunctGroupArray[fgIndex].numCohortsXnumGenes; n++) {
 					sn = FunctGroupArray[fgIndex].structNTracers[n];
 					rn = FunctGroupArray[fgIndex].resNTracers[n];
 					den = FunctGroupArray[fgIndex].NumsTracers[n];
@@ -1461,6 +1665,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 			}
 		}
 	}
+    
 	return;
 }
 
@@ -1616,8 +1821,10 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->LastCatch = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	bm->FC_HABITATlike = Util_Alloc_Init_2D_Double(bm->K_num_cover_types, bm->K_num_fisheries, 0);
-
 	bm->FISHERYtarget = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, bm->K_num_fisheries, 0);
+    
+    bm->IndustryParamNAME = (char **) c_alloc2d(25, tot_industry_prms);
+    
 	bm->OldCumEffort = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_fisheries, 0.0);
 	bm->OldEffort = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->nbox, 0.0);
 
@@ -1804,7 +2011,9 @@ void checknetCDFFiles(MSEBoxModel *bm) {
 		bm->ncOfishIndex = 0;
 		bm->ncOsumIndex = 0;
 		bm->ncOpcIndex = 0;
-		bm->ncOdetfishIndex = 0;
+        bm->ncOdetfishIndex = 0;
+        bm->ncOaaIndex = 0;
+        bm->ncOaacIndex = 0;
 	}
 
 	bm->ncOfid = Util_Check_NetCDF_Size(bm, bm->ncOfid, &bm->ncOfdump, bm->ncOfname, &bm->ncOfIndex, 0);
@@ -1812,6 +2021,15 @@ void checknetCDFFiles(MSEBoxModel *bm) {
 	bm->ncOsumfid = Util_Check_NetCDF_Size(bm, bm->ncOsumfid, &bm->ncOsumdump, bm->ncOSumfname, &bm->ncOsumIndex, -1);
 	bm->ncOpcfid = Util_Check_NetCDF_Size(bm, bm->ncOpcfid, &bm->ncOpcdump, bm->ncOPCfname, &bm->ncOpcIndex, 2);
 	bm->ncOdetfishfid = Util_Check_NetCDF_Size(bm, bm->ncOdetfishfid, &bm->ncOdetfishdump, bm->ncODetFishfname, &bm->ncOdetfishIndex, 3);
+    
+    if(bm->flag_age_output) {
+        bm->ncOaafid = Util_Check_NetCDF_Size(bm, bm->ncOaafid, &bm->ncOaadump, bm->ncOAAfname, &bm->ncOaaIndex, 4);
+        if (bm->fishout) {
+            bm->ncOaacfid = Util_Check_NetCDF_Size(bm, bm->ncOaacfid, &bm->ncOaacdump, bm->ncOAACfname, &bm->ncOaacIndex, 5);
+        }
+    }
+    
+    //bm->ncOdietfid = Util_Check_NetCDF_Size(bm, bm->ncOdietfid, &bm->ncOdietdump, bm->ncODIETfname, &bm->ncOdietIndex, 6);
 }
 
 /**
@@ -1844,9 +2062,14 @@ void modelshutdown(MSEBoxModel *bm) {
     for (b = 0; b < bm->nbox; b++) {
         free1d(bm->boxes[b].flush_in);
         free1d(bm->boxes[b].flush_out);
+
+        if(bm->boxes[b].uniqueAdjBoxes){
+        	free(bm->boxes[b].uniqueAdjBoxes);
+        }
     }
     
 	/* Free Memory for top level boxmodel arrays */
+    i_free1d((int*) bm->is_boundary);
 	free2d((double**) bm->nom_dz);
 	free2d((double**) bm->dz);
 	free3d((double***) bm->wctr);
@@ -1923,10 +2146,15 @@ void modelshutdown(MSEBoxModel *bm) {
 	Ecology_Free(bm);
 	Manage_Free(bm);
     Harvest_Free(bm);
-    //Industry_Free(bm);
 	freePhysics(bm);
 	Economic_Free(bm);
 	Implementation_Free(bm);
+    
+    if( bm->flagindustry_on ) {
+        printf("Freeing industry memory\n");
+        Industry_Free(bm);
+    }
+
 	/* If defined free up the CLAM module */
 #ifdef CLAM_LINK_ENABLED
 	if(do_CLAMLinkage) {
@@ -1993,7 +2221,8 @@ void modelshutdown(MSEBoxModel *bm) {
 
 	/* Free name arrays */
 	printf("Freeing names\n");
-	c_free2d(bm->fisheryParamNAME);
+	c_free2d(bm->fisheryParamNAME);    
+    c_free2d(bm->IndustryParamNAME);
 
 	/* Free fishery arrays  */
 	printf("Freeing fisheries arrays\n");
@@ -2114,7 +2343,7 @@ void modelshutdown(MSEBoxModel *bm) {
 
 	printf("Freeing physiochem property memory\n");
 	Ecology_PhysioChem_Free(bm);
-
+    
 	if(bm->reportCard)
 		Report_Card_Free(bm);
 

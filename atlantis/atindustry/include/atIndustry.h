@@ -20,6 +20,8 @@ double *local_adds;
 int *local_addindex;
 
 /** Prototypes **/
+
+/* Model routines */
 int Get_animal_collision_size(MSEBoxModel *bm, int sp, int cohort, int b, FILE *llogfp);
 int Collision_Risk(MSEBoxModel *bm, int b, double shipping_area, FILE *llogfp);
 int get_elev_index(MSEBoxModel *bm, int b, FILE *llogfp);

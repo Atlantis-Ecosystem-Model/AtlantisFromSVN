@@ -176,6 +176,11 @@ void Ecology_Land_Biology_Process(MSEBoxModel *bm, Box *pBox) {
         fprintf(bm->logFile, "WARNING box %d layer %d has sediment depth of %e\n", bm->current_box, bm->current_layer, smLayerThick);
         smLayerThick += small_num;
     }
+    
+    // Initialise diet data content - if required
+    if (bm->flagdietcheck) {
+        ReInitDietData(bm, pBox->n);
+    }
 
     /*** Actual biological calculations ***/
     Parameter_Q10(bm, pBox, bm->dayt, 1, current_depth, bm->current_layer, midpoint, WC, bm->logFile);

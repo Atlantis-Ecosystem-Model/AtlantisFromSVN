@@ -78,10 +78,6 @@ void Report_Annual_Harvest(MSEBoxModel *bm, FILE *llogfp) {
 	if (verbose > 0)
 		printf("Annual fisheries management\n");
 
-	/* Update year of run */
-	bm->thisyear++;
-	bm->renewTrade++;
-
 	/* Report catches in log file */
 	Harvest_Report_Fisheries_Stats(bm, llogfp);
 
@@ -121,8 +117,10 @@ void Report_Annual_Harvest(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
-	/* Report annual catch statistics */
-	Harvest_Report_Annual_Stats(bm, llogfp);
+	if(bm->thisyear >= 0){
+		/* Report annual catch statistics */
+		Harvest_Report_Annual_Stats(bm, llogfp);
+	}
 
 	/* Reset annual catch statistics */
 	bm->OldCatchReset = 0;
@@ -142,6 +140,10 @@ void Report_Annual_Harvest(MSEBoxModel *bm, FILE *llogfp) {
 			CatchSum[sp][tsactcatch_id] = 0;
 		}
 	}
+
+	/* Update year of run */
+	bm->thisyear++;
+	bm->renewTrade++;
 }
 
 /**
@@ -162,7 +164,7 @@ void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp) {
 		for (b = 0; b < K_num_harvest_indx; b++) {
 			harvestindx[n][b] = 0;
 		}
-
+        
 		for (k = 0; k < bm->K_num_tot_sp; k++) {
 			if (FunctGroupArray[k].isImpacted == TRUE) {
 				for (b = 0; b < bm->nbox; b++) {
@@ -181,7 +183,7 @@ void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp) {
 					}
                     
                     if ((FunctGroupArray[k].speciesParams[flag_id] == TRUE) && (FunctGroupArray[k].groupAgeType == AGE_STRUCTURED)){
-                        for (ij = 0; ij < FunctGroupArray[k].numCohorts * FunctGroupArray[k].numGeneTypes; ij++) {
+                        for (ij = 0; ij < FunctGroupArray[k].numCohortsXnumGenes; ij++) {
                             FunctGroupArray[k].SizeCaught[ij][n][b] = 0.0;
                             FunctGroupArray[k].SizeDiscard[ij][n][b] = 0.0;
                         }

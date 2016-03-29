@@ -17,7 +17,6 @@ void Contaminant_Write_Contact_Record(MSEBoxModel *bm);
 void Contaminant_Close_Contact_Record(MSEBoxModel *bm);
 
 void Contaminant_Update_ContactMort_Record(MSEBoxModel *bm, int sp, int cohort);
-void Calculate_Contaminant_Q10_Corrections(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitat);
 
 int Loose_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES globalHabitat, HABITAT_TYPES habitat, int species, int cohort, double amountLost);
 int Gain_Contaminants(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES globalHabitat, HABITAT_TYPES habitat, int species, int cohort, double amountLost);

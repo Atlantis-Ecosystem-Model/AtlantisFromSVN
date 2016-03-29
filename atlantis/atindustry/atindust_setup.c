@@ -16,10 +16,13 @@
 #include <stdlib.h>
 #include <assert.h>
 #include <math.h>
-#include <atIndustry.h>
-#include <atEcologyLib.h>
+#include <ctype.h>
+#include <sjwlib.h>
+#include <netcdf.h>
+#include <atlantisboxmodel.h>
+#include <atIndustryLib.h>
+#include <atUtilLib.h>
 #include <convertXML.h>
-#include "atIndustryIO.h"
 
 /*************************************************************************/
 // Prototypes
@@ -29,8 +32,8 @@
 
 /* Functions that are private to this file */
 static void Setup_Industry_Param_Strings(MSEBoxModel *bm);
-static void Build_Industry_Species_Linkage(MSEBoxModel *bm, FILE *llogfp);
-static void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp);
+//static void Build_Industry_Species_Linkage(MSEBoxModel *bm, FILE *llogfp);
+//static void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp);
 static void Build_Industry_Tracers(MSEBoxModel *bm);
 static void Allocate_Industry_Memory(MSEBoxModel *bm);
 
@@ -38,39 +41,38 @@ static void Allocate_Industry_Memory(MSEBoxModel *bm);
  * \brief Initialise the Industry module.
  */
 void Industry_Init(MSEBoxModel *bm, FILE *llogfp) {
-    int i, b, nf, sp;
     char convertedXMLFileName[STRLEN];
     
     if(verbose)
         printf("Starting industry param read\n");
-    
-    if (!bm->flag_industry_on) {
-        /* If industries on then we do need to read in the Industry definition file */
-        if (Util_Read_Industry_XML(bm, bm->IndustryIfname, logfp) == FALSE)
-            quit("Failed to find Industry definition file %s\n", bm->IndustryIfname);
+
+    if (!bm->flagindustry_on)  // Nothing to do here
         return;
-    }
     
-    Setup_Industry_Param_Strings(bm);
-    Allocate_Industry_Memory(bm);
-    
-    /* Read in the Industry parameters */
-    if (Util_Read_industry_XML(bm, bm->IndustryIfname, logfp) == FALSE)
+    /* Read in the Industry parameters - read in the Industry definition file */
+    if (Util_Read_Industries_XML(bm, bm->IndustryIfname, logfp) == FALSE)
         quit("Failed to find Industry definition file %s\n", bm->IndustryIfname);
-    
-    Open_Industry_Output_Files(bm);
-    Set_Industry_Index_Names(bm);
-    
-    if(strlen(bm->industprmIfname) == 0){
+    if (Util_Read_Settlements_XML(bm, bm->CityIfname, logfp) == FALSE)
+        quit("Failed to find settlements (cities) definition file %s\n", bm->CityIfname);
+    if (Util_Read_EthnicGroup_XML(bm, bm->EthnoIfname, logfp) == FALSE)
+        quit("Failed to find ethnic group definition file %s\n", bm->EthnoIfname);
+
+    /* Now start on prm file */
+    if(strlen(bm->IndustprmIfname) == 0){
         quit("Industry_Init. industry model is turned on but no input file has been provided\n");
     }
     /* Build the converted filename */
-    sprintf(convertedXMLFileName, "%s", bm->industprmIfname);
+    sprintf(convertedXMLFileName, "%s", bm->IndustprmIfname);
     *(strstr(convertedXMLFileName, ".prm")) = '\0';
     strcat(convertedXMLFileName, ".xml");
     
+    Allocate_Industry_Memory(bm);
+    Setup_Industry_Param_Strings(bm);
+    Open_Industry_Output_Files(bm);
+    Set_Industry_Index_Names(bm);
+    
     /* Convert the input file to XML */
-    Convert_Industry_To_XML(bm, bm->industprmIfname, convertedXMLFileName);
+    Convert_Industry_To_XML(bm, bm->IndustprmIfname, convertedXMLFileName);
     
     printf("Start reading industry parameters from %s.\n", convertedXMLFileName);
     
@@ -83,181 +85,84 @@ void Industry_Init(MSEBoxModel *bm, FILE *llogfp) {
 }
 
 /**
+ *
+ * Routines to set names of industry performance measures
+ *
+ *	\brief This sets up names of industries performance indices
+ */
+void Set_Industry_Index_Names(MSEBoxModel *bm) {
+    //sprintf(harvestindxNAME[avg_sze_id], "%s", "AvgCatchSize");
+    
+    return;
+}
+
+
+/**
  * \brief Free the Industry library.
  *
  *
  */
 void Industry_Free(MSEBoxModel *bm) {
     
-    if (!bm->flag_industry_on) {
+    if (!bm->flagindustry_on) {
         return;
     }
     
     /* Industry Index arrays */
     Close_Industry_Output_Files(bm);
     
-}
+    /* Free the arrays */
+    // The Terrestrial parameters and landuse array
+    i_free1d(TerrestrialPrms.IndustryIds);
+    i_free1d(TerrestrialPrms.demand_key);
+    free1d(TerrestrialPrms.external_demand);
+    
+    // The shipping structure
+    i_free1d(ShippingArray.changing_prms);
+    i_free1d(ShippingArray.numchange);
+    i_free2d(ShippingArray.change_done);
+    i_free1d(ShippingArray.new_ship_num);
+    i_free1d(ShippingArray.ShippingLanes);
+    i_free1d(ShippingArray.AccessPoints);
 
-/**
- * \brief Build the structure of the Industry tracers based on the names provided in the input Industry definition file.
- */
-void Build_Industry_Tracers(MSEBoxModel *bm) {
-    int fgIndex, cohort, nf;
-    int diagIndex = 0;
-    char name[100];
-    char longName[100];
-    int FCindex, recCount;
+    free3d(ShippingArray.TransitMatrix);
+    free3d(ShippingArray.DestMatrix);
+    free2d(ShippingArray.changes);
+    free2d(ShippingArray.changeStart);
+    free2d(ShippingArray.changePeriod);
+    free1d(ShippingArray.vessel_size);
+    free1d(ShippingArray.light_pollute);
+    free1d(ShippingArray.vessel_noise);
+    free1d(ShippingArray.mixing_rate);
+    free1d(ShippingArray.avoid_animal_scalar);
+    free2d(ShippingArray.damage_rate);
     
-    /* Allocate space for statistics info */
-    if ((bm->finfo = (FstatInfo *) malloc((long unsigned int)bm->nfstat * sizeof(FstatInfo))) == NULL)
-        quit("atIndustry - Build_Industry_Tracers: Can't allocate memory for info\n");
-    
-    /* Clear tracer info */
-    memset(bm->finfo, 0, (long unsigned int)bm->nfstat * (int)sizeof(FstatInfo));
-    
-    /* Catch tracers */
-    for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-        if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
-            for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++) {
-                
-                sprintf(name, "%s%d_Catch", FunctGroupArray[fgIndex].name, cohort + 1);
-                sprintf(longName, "Catch of age class %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
-                
-                if( FunctGroupArray[fgIndex].numGeneTypes > 1 )
-                    sprintf(longName, "Catch of age class by gene type %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
-                
-                Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Tonnes", 0, 3, &FunctGroupArray[fgIndex].CatchTracers[cohort], 0, 2, 0);
-            }
-        }
-    }
-    
-    /* Discard tracers */
-    for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-        if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
-            for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++) {
-                
-                sprintf(name, "%s%d_Discards", FunctGroupArray[fgIndex].name, cohort + 1);
-                sprintf(longName, "Discards of age class %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
-                
-                if( FunctGroupArray[fgIndex].numGeneTypes > 1 )
-                    sprintf(longName, "Discards of age class by gene type %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
-                
-                Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Tonnes", 0, 3, &FunctGroupArray[fgIndex].DiscardTracers[cohort], 0, 2, 0);
-                
-            }
-        }
-    }
-    
-    /* Species caught by Industry tracers */
-    for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-        if (FunctGroupArray[fgIndex].isFished == TRUE) {
-            
-            for (nf = 0; nf < bm->K_num_industry; nf++) {
-                
-                if (IndustrySpeciesCatchFlags[fgIndex][nf] == TRUE) {
-                    
-                    sprintf(name, "%s_Catch_FC%d", FunctGroupArray[fgIndex].groupCode, nf + 1);
-                    sprintf(longName, "Total catch of %s by Industry %d (%s)", FunctGroupArray[fgIndex].groupCode, nf + 1, IndustryArray[nf].IndustryCode);
-                    
-                    Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Tonnes", 0, 3, &FunctGroupArray[fgIndex].CaughtByIndustryTracers[nf], 0, 2, 0);
-                }
-            }
-        }
-    }
-    /* Species discarded by Industry tracers */
-    for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-        if (FunctGroupArray[fgIndex].isImpacted == TRUE) {
-            for (nf = 0; nf < bm->K_num_industry; nf++) {
-                
-                if (IndustrySpeciesCatchFlags[fgIndex][nf] == TRUE) {
-                    
-                    sprintf(name, "%s_Discard_FC%d", FunctGroupArray[fgIndex].groupCode, nf + 1);
-                    sprintf(longName, "Total discards of %s by Industry %d (%s)", FunctGroupArray[fgIndex].groupCode, nf + 1, IndustryArray[nf].IndustryCode);
-                    
-                    Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Tonnes", 0, 3, &FunctGroupArray[fgIndex].DiscardedByIndustryTracers[nf], 0, 2, 0);
-                }
-            }
-        }
-    }
-    /* The total catch tracer */
-    for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-        if (FunctGroupArray[fgIndex].isFished == TRUE) {
-            sprintf(name, "Tot_%s_Catch", FunctGroupArray[fgIndex].groupCode);
-            sprintf(longName, "Total catch of %s", FunctGroupArray[fgIndex].fullName);
-            
-            Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Tonnes", 0, 1, &FunctGroupArray[fgIndex].totCatchTracer, 0, 2, 0);
-        }
-    }
-    /* The total REC catch tracer */
-    for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-        if (FunctGroupArray[fgIndex].isImpacted == TRUE) {
-            sprintf(name, "Tot_%s_RecCatch", FunctGroupArray[fgIndex].groupCode);
-            sprintf(longName, "Total recreational catch of %s", FunctGroupArray[fgIndex].fullName);
-            
-            Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Tonnes", 0, 1, &FunctGroupArray[fgIndex].totRecCatchTracer, 0, 2, 0);
-        }
-    }
-    /* The total Discards catch tracer */
-    for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-        if (FunctGroupArray[fgIndex].isImpacted == TRUE) {
-            sprintf(name, "Tot_%s_Discards", FunctGroupArray[fgIndex].groupCode);
-            sprintf(longName, "Total discards of %s", FunctGroupArray[fgIndex].fullName);
-            
-            Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Tonnes", 0, 1, &FunctGroupArray[fgIndex].totDiscardsTracer, 0, 2, 0);
-        }
-    }
-    
-    /* The total Effort catch tracer */
-    FCindex = 0;
-    /* If there is only one rec Industry then leave things as they are. Otherwise print out a tracer per rec Industry */
-    recCount = 0;
-    for (nf = 0; nf < bm->K_num_industry; nf++) {
-        if(IndustryArray[nf].isRec == TRUE){
-            recCount++;
-        }
-    }
-    for (nf = 0; nf < bm->K_num_industry; nf++) {
-        if (IndustryArray[nf].isRec == TRUE) {
-            if(recCount > 1){
-                sprintf(name, "Tot_Effort_Recfish%d", FCindex + 1);
-                sprintf(longName, "Total effort of recreational Industry %d (%s)", FCindex + 1, IndustryArray[nf].IndustryCode);
-                FCindex++;
-            }else{
-                sprintf(name, "Tot_Effort_Recfish");
-                sprintf(longName, "Total effort of recreational Industry");
-            }
-        } else {
-            sprintf(name, "Tot_Effort_FC%d", FCindex + 1);
-            sprintf(longName, "Total effort of Industry %d (%s)", FCindex + 1, IndustryArray[nf].IndustryCode);
-            FCindex++;
-        }
-        Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Days", 0, 1, &IndustryArray[nf].totalEffortTracer, 0, 2, 0);
-    }
-    /* The average catch tracer */
-    FCindex = 0;
-    for (nf = 0; nf < bm->K_num_industry; nf++) {
-        if (IndustryArray[nf].isRec == TRUE) {
-            if(recCount > 1){
-                sprintf(name, "Avg_Catch_Sze_Recfish%d", FCindex + 1);
-                sprintf(longName, "Total effort of recreational Industry %d (%s)", FCindex + 1, IndustryArray[nf].IndustryCode);
-                FCindex++;
-            }else{
-                sprintf(name, "Avg_Catch_Sze_Recfish");
-                sprintf(longName, "Total effort of recreational Industry");
-            }
-        } else {
-            sprintf(name, "Avg_Catch_Sze_FC%d", FCindex + 1);
-            
-            /* This should be different but is not!*/
-            sprintf(longName, "Total effort of Industry %d (%s)", FCindex + 1, IndustryArray[nf].IndustryCode);
-            FCindex++;
-        }
-        Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 1, &IndustryArray[nf].averageCatchSizeTracer, 0, 2, 0);
-    }
-    
-    /* Add the gear conflict tracer */
-    Ecology_Add_FStat_Tracer(bm, diagIndex++, "Gear_Conflict", "Gear Conflict Index", "mg N", 0, 1, &bm->conflict_id, 0, 2, 0);
-    
+    // The suitability array
+    free2d(SuitabilityArray->tot_suitability);
+    free2d(SuitabilityArray->suitability);
+    free2d(SuitabilityArray->suit_factor);
+    free2d(SuitabilityArray->suit_atlas);
+    free2d(SuitabilityArray->suit_actual);
+    free2d(SuitabilityArray->suit_tenure);
+    free2d(SuitabilityArray->suit_cap);
+    free2d(SuitabilityArray->suit_biozone);
+    free1d(SuitabilityArray->suit_slope);
+    free1d(SuitabilityArray->suit_elev);
+    free1d(SuitabilityArray->suit_combo);
+    free1d(SuitabilityArray->slope_thresh);
+    free1d(SuitabilityArray->slope_index);
+    free1d(SuitabilityArray->rain_thresh);
+    free1d(SuitabilityArray->rain_index);
+    free1d(SuitabilityArray->suit_weights);
+    free1d(SuitabilityArray->current_use);
+    free1d(SuitabilityArray->suitability_demand);
+    free1d(SuitabilityArray->num_suitable_boxes);
+    free1d(SuitabilityArray->land_density_sensitivity);
+    free1d(SuitabilityArray->land_qual_sensitivity);
+    free1d(SuitabilityArray->sector_use_density);
+    free2d(SuitabilityArray->cells_required);
+    //free(SuitabilityArray);
+
 }
 
 /**
@@ -268,38 +173,61 @@ void Build_Industry_Tracers(MSEBoxModel *bm) {
  *
  */
 void Allocate_Industry_Memory(MSEBoxModel *bm) {
-    int max_year = (int)(bm->tstop / (365.0 * 86400));
-    max_year++;  // So can allow for +1 steps in some of the annual updating code
+
+    // The Terrestrial parameters and landuse array
+    //TerrestrialPrms = (LandUseStruct *) malloc(sizeof(LandUseStruct) * (size_t)(numStruct + 1));
+    TerrestrialPrms.IndustryIds = Util_Alloc_Init_1D_Int(tot_num_job_types, 0);
+    TerrestrialPrms.demand_key = Util_Alloc_Init_1D_Int(bm->K_max_num_occupations, 0);
+    TerrestrialPrms.external_demand = Util_Alloc_Init_1D_Double(bm->K_max_num_occupations, 0.0);
     
-    /* If industry isn't on don't allocate memory that we won't use */
-    if (!bm->flag_industry_on) {
-        return;
-    }
+    // The shipping structure
+    //ShippingArray = (ShippingStruct *) malloc(sizeof(ShippingStruct) * (size_t)(numStruct + 1));
+    ShippingArray.changing_prms = Util_Alloc_Init_1D_Int(num_ship_change_id, 0);
+    ShippingArray.numchange = Util_Alloc_Init_1D_Int(num_ship_change_id, 0);
+    ShippingArray.change_done = Util_Alloc_Init_2D_Int(bm->K_max_num_shipping_changes, num_ship_change_id, 0);
+    ShippingArray.new_ship_num = Util_Alloc_Init_1D_Int(bm->K_num_vessel_sizes, 0);
+    ShippingArray.ShippingLanes = Util_Alloc_Init_1D_Int(bm->nbox, 0);
+    ShippingArray.AccessPoints = Util_Alloc_Init_1D_Int(bm->nbox, 0);
     
-    //printf("Creating Industry arrays\n");
+    ShippingArray.TransitMatrix = Util_Alloc_Init_3D_Double(bm->nbox, bm->nbox, bm->K_num_vessel_sizes, 0.0);
+    ShippingArray.DestMatrix = Util_Alloc_Init_3D_Double(bm->nbox, bm->nbox, bm->K_num_vessel_sizes, 0.0);
+    ShippingArray.changes = Util_Alloc_Init_2D_Double(bm->K_max_num_shipping_changes, num_ship_change_id, 0.0);
+    ShippingArray.changeStart = Util_Alloc_Init_2D_Double(bm->K_max_num_shipping_changes, num_ship_change_id, 0.0);
+    ShippingArray.changePeriod = Util_Alloc_Init_2D_Double(bm->K_max_num_shipping_changes, num_ship_change_id, 0.0);
+    ShippingArray.vessel_size = Util_Alloc_Init_1D_Double(bm->K_num_vessel_sizes, 0.0);
+    ShippingArray.light_pollute = Util_Alloc_Init_1D_Double(bm->K_num_vessel_sizes, 0.0);
+    ShippingArray.vessel_noise = Util_Alloc_Init_1D_Double(bm->K_num_vessel_sizes, 0.0);
+    ShippingArray.mixing_rate = Util_Alloc_Init_1D_Double(bm->K_num_vessel_sizes, 0.0);
+    ShippingArray.avoid_animal_scalar = Util_Alloc_Init_1D_Double(bm->K_num_animal_hitsizes, 0.0);
+    ShippingArray.damage_rate = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->K_num_vessel_sizes, 0.0);
     
-    IndustrySpeciesCatchFlags = Util_Alloc_Init_2D_Int(bm->K_num_industry, bm->K_num_tot_sp, 0);
-    /* Industry Index*/
-    IndustryindxNAME = (char **) c_alloc2d(20, K_num_Industry_indx);
-    Industryindx = Util_Alloc_Init_2D_Double(K_num_Industry_indx, bm->K_num_industry, 0.0);
-    TotCumCatch = Util_Alloc_Init_3D_Double(max_year, bm->K_num_industry, bm->K_num_tot_sp, 0.0);
-    
-    /* Allocate the arrays*/
-    k_cover = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_industry, 0.0);
-    selectivity = Util_Alloc_Init_3D_Double(2, bm->K_num_industry, bm->K_num_tot_sp, 0.0);
-    
-    FFCDR = Util_Alloc_Init_3D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_industry, bm->K_num_tot_sp, 0.0);
-    
-    CatchSum = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
-    checkedBox = (int *) i_alloc1d(bm->nbox);
-    
-    OldCatchSum = Util_Alloc_Init_2D_Double ( 3, bm->K_num_tot_sp , 0.0);
-    qSTOCK = Util_Alloc_Init_3D_Double(bm->K_num_max_stages, bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
-    
-    /* Time series catch and discard data */
-    tscatchid = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
-    tsdiscardid = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
-    
+    // The suitability array
+    //SuitabilityArray = (SuitabilityStruct *) malloc(sizeof(SuitabilityStruct) * (size_t)(numStruct + 1));
+    SuitabilityArray->tot_suitability = Util_Alloc_Init_2D_Double(2, tot_num_land_uses, 0.0);
+    SuitabilityArray->suitability = Util_Alloc_Init_2D_Double(tot_num_land_uses, bm->nbox, 0.0);
+    SuitabilityArray->suit_factor = Util_Alloc_Init_2D_Double(wgt_tot_suit_id, tot_num_land_uses, 0.0);
+    SuitabilityArray->suit_atlas = Util_Alloc_Init_2D_Double(tot_atlas_id, tot_num_land_uses, 0.0);
+    SuitabilityArray->suit_actual = Util_Alloc_Init_2D_Double(tot_num_land_uses, tot_num_land_uses, 0.0);
+    SuitabilityArray->suit_tenure = Util_Alloc_Init_2D_Double(bm->K_num_land_zone_types, tot_num_land_uses, 0.0);
+    SuitabilityArray->suit_cap = Util_Alloc_Init_2D_Double(bm->K_num_cap_types, tot_num_land_uses, 0.0);
+    SuitabilityArray->suit_biozone = Util_Alloc_Init_2D_Double(tot_biosuit_id, tot_num_land_uses, 0.0);
+    SuitabilityArray->suit_slope = Util_Alloc_Init_1D_Double(tot_num_land_uses, 0.0);
+    SuitabilityArray->suit_elev = Util_Alloc_Init_1D_Double(tot_num_land_uses, 0.0);
+    SuitabilityArray->suit_combo = Util_Alloc_Init_1D_Double(tot_num_land_uses, 0.0);
+    SuitabilityArray->slope_thresh = Util_Alloc_Init_1D_Double(bm->K_num_suit_slopes, 0.0);
+    SuitabilityArray->slope_index = Util_Alloc_Init_1D_Double(bm->K_num_suit_slopes, 0.0);
+    SuitabilityArray->rain_thresh = Util_Alloc_Init_1D_Double(bm->K_num_suit_rain_class, 0.0);
+    SuitabilityArray->rain_index = Util_Alloc_Init_1D_Double(bm->K_num_suit_rain_class, 0.0);
+    SuitabilityArray->suit_weights = Util_Alloc_Init_1D_Double(tot_num_land_uses, 0.0);
+    SuitabilityArray->current_use = Util_Alloc_Init_1D_Double(tot_num_land_uses, 0.0);
+    SuitabilityArray->suitability_demand = Util_Alloc_Init_1D_Double(tot_num_land_uses, 0.0);
+    SuitabilityArray->num_suitable_boxes = Util_Alloc_Init_1D_Double(tot_num_land_uses, 0.0);
+    SuitabilityArray->land_density_sensitivity = Util_Alloc_Init_1D_Double(tot_num_land_uses, 0.0);
+    SuitabilityArray->land_qual_sensitivity = Util_Alloc_Init_1D_Double(tot_num_land_uses, 0.0);
+    SuitabilityArray->sector_use_density = Util_Alloc_Init_1D_Double(tot_num_land_uses, 0.0);
+    SuitabilityArray->cells_required = Util_Alloc_Init_2D_Double(2, tot_num_land_uses, 0.0);
+
+    return;
 }
 
 
@@ -310,97 +238,108 @@ void Allocate_Industry_Memory(MSEBoxModel *bm) {
  *
  */
 void Setup_Industry_Param_Strings(MSEBoxModel *bm) {
+    
+    /*
     int i;
     
     for (i = 0; i < tot_industry_prms; i++) {
         sprintf(bm->IndustryParamNAME[i], "%s", "");
     }
     
-    sprintf(bm->IndustryParamNAME[flagdempelIndustry_id], "%s", "_flagdempelIndustry");
-    sprintf(bm->IndustryParamNAME[tStart_id], "%s", "_tStart");
-    sprintf(bm->IndustryParamNAME[tEnd_id], "%s", "_tEnd");
-    sprintf(bm->IndustryParamNAME[start_manage_id], "%s", "_start_manage");
-    sprintf(bm->IndustryParamNAME[end_manage_id], "%s", "_end_manage");
-    sprintf(bm->IndustryParamNAME[flageffortmodel_id], "%s", "_effortmodel");
-    sprintf(bm->IndustryParamNAME[flagexplore_id], "%s", "_explore");
-    sprintf(bm->IndustryParamNAME[flagdropEFF_id], "%s", "_effortdrop");
-    sprintf(bm->IndustryParamNAME[selcurve_id], "%s", "_selcurve");
-    sprintf(bm->IndustryParamNAME[flagmanage_id], "%s", "_flagmanage");
-    sprintf(bm->IndustryParamNAME[flagTACpartipcate_id], "%s", "flagTACparticipate_");
+    sprintf(bm->IndustryParamNAME[XX_id], "%s", "_XX");
+
+    */
+}
+
+/**
+ *	Routines to output industry indicators to text file
+ *
+ */
+
+void Open_Industry_Output_Files(MSEBoxModel *bm) {
+
     
-    sprintf(bm->IndustryParamNAME[flagcap_id], "%s", "_flagcap");
-    sprintf(bm->IndustryParamNAME[flagcap_peak_id], "%s", "_flagcap_peak");
-    sprintf(bm->IndustryParamNAME[flaguseall_id], "%s", "_flaguseall");
-    
-    sprintf(bm->IndustryParamNAME[flagseasonal_id], "%s", "_flagseasonal");
-    sprintf(bm->IndustryParamNAME[flagmpa_id], "%s", "_flagmpa");
-    sprintf(bm->IndustryParamNAME[flagchangeSEL_id], "%s", "_changeSEL");
-    
-    sprintf(bm->IndustryParamNAME[flagchangeP_id], "%s", "_changeP");
-    sprintf(bm->IndustryParamNAME[flagchangeSWEPT_id], "%s", "_changeSWEPT");
-    sprintf(bm->IndustryParamNAME[flagchangeEFF_id], "%s", "_changeEFF");
-    sprintf(bm->IndustryParamNAME[flagchangeseason_id], "%s", "_changeseason");
-    sprintf(bm->IndustryParamNAME[TACchange_id], "%s", "_TACchange");
-    sprintf(bm->IndustryParamNAME[minFCdepth_id], "%s", "_mindepth");
-    sprintf(bm->IndustryParamNAME[maxFCdepth_id], "%s", "_maxdepth");
-    sprintf(bm->IndustryParamNAME[sel_b_id], "%s", "sel_b");
-    
-    sprintf(bm->IndustryParamNAME[sel_lsm_id], "%s", "sel_lsm");
-    sprintf(bm->IndustryParamNAME[sel_normsigma_id], "%s", "sel_normsigma");
-    sprintf(bm->IndustryParamNAME[sel_normlsm_id], "%s", "sel_normlsm");
-    sprintf(bm->IndustryParamNAME[sel_lognormlsm_id], "%s", "sel_lognormlsm");
-    sprintf(bm->IndustryParamNAME[sel_lognormsigma_id], "%s", "sel_lognormsigma");
-    sprintf(bm->IndustryParamNAME[sel_gammasigma_id], "%s", "sel_gammasigma");
-    sprintf(bm->IndustryParamNAME[sel_gammalsm_id], "%s", "sel_gammalsm");
-    sprintf(bm->IndustryParamNAME[sel_bisigma_id], "%s", "sel_bisigma");
-    sprintf(bm->IndustryParamNAME[sel_bisigma2_id], "%s", "sel_bisigma2");
-    sprintf(bm->IndustryParamNAME[sel_ampli_id], "%s", "sel_ampli");
-    
-    sprintf(bm->IndustryParamNAME[sel_bilsm1_id], "%s", "sel_bilsm1");
-    sprintf(bm->IndustryParamNAME[sel_bilsm2_id], "%s", "sel_bilsm2");
-    sprintf(bm->IndustryParamNAME[swept_area_id], "%s", "_sweptarea");
-    sprintf(bm->IndustryParamNAME[maxsaleprice_id], "%s", "_maxsaleprice");
-    sprintf(bm->IndustryParamNAME[mEff_max_id], "%s", "_mEff_max");
-    sprintf(bm->IndustryParamNAME[mEff_a_id], "%s", "_mEff_a");
-    sprintf(bm->IndustryParamNAME[mEff_offset_id], "%s", "_mEff_offset");
-    sprintf(bm->IndustryParamNAME[mEff_testfish_id], "%s", "_mEff_testfish");
-    
-    sprintf(bm->IndustryParamNAME[mEff_thresh_id], "%s", "_mEff_thresh");
-    sprintf(bm->IndustryParamNAME[mEff_thresh_top_id], "%s", "_mEff_thresh_top");
-    sprintf(bm->IndustryParamNAME[mEff_shift_id], "%s", "_mEff_shift");
-    sprintf(bm->IndustryParamNAME[mFCscale_id], "%s", "_mFCscale");
-    sprintf(bm->IndustryParamNAME[EffortLevel_id], "%s", "_Effort");
-    sprintf(bm->IndustryParamNAME[CPUE_effort_thresh_id], "%s", "CPUEthresh");
-    sprintf(bm->IndustryParamNAME[CPUE_effort_scale_id], "%s", "CPUEscale");
-    sprintf(bm->IndustryParamNAME[cap_id], "%s", "_cap");
-    sprintf(bm->IndustryParamNAME[seasonopen_id], "%s", "_seasonopen");
-    sprintf(bm->IndustryParamNAME[seasonclose_id], "%s", "_seasonclose");
-    sprintf(bm->IndustryParamNAME[mFCpeak_id], "%s", "_mFCpeak");
-    
-    sprintf(bm->IndustryParamNAME[use_min_lever_id], "%s", "_use_min_lever");
-    sprintf(bm->IndustryParamNAME[landallTAC_sp_id], "%s", "_landallTAC_sp");
-    sprintf(bm->IndustryParamNAME[max_num_sp_id], "%s", "_max_num_sp");
-    sprintf(bm->IndustryParamNAME[infringe_id], "%s", "_infringe");
-    sprintf(bm->IndustryParamNAME[FC_restrict_id], "%s", "_FC_restrict");
-    sprintf(bm->IndustryParamNAME[FC_period_id], "%s", "_FC_period");
-    sprintf(bm->IndustryParamNAME[FC_period2_id], "%s", "_FC_period2");
-    
-    sprintf(bm->IndustryParamNAME[FC_restrict_endangered_id], "%s", "_FC_restrict_endangered");
-    sprintf(bm->IndustryParamNAME[FC_endanger_period_id], "%s", "_FC_endanger_period");
-    sprintf(bm->IndustryParamNAME[EFF_num_changes_id], "%s", "_num_changes");
-    sprintf(bm->IndustryParamNAME[CAP_num_changes_id], "%s", "_cap_changes");
-    sprintf(bm->IndustryParamNAME[SEL_num_changes_id], "%s", "_sel_changes");
-    sprintf(bm->IndustryParamNAME[SWEPT_num_changes_id], "%s", "_swept_changes");
-    
-    sprintf(bm->IndustryParamNAME[P_num_changes_id], "%s", "_p_changes");
-    sprintf(bm->IndustryParamNAME[industryflagactive_id], "%s", "flag");
-    sprintf(bm->IndustryParamNAME[flagDV_id], "%s", "_flagDV");
-    sprintf(bm->IndustryParamNAME[nsubfleets_id], "%s", "_nsubfleets");
-    sprintf(bm->IndustryParamNAME[nlicence_id], "%s", "_nlicence");
-    sprintf(bm->IndustryParamNAME[flagMultiSpEffort_id], "%s", "_flagMultiSpEffort");
-    sprintf(bm->IndustryParamNAME[buybackdate_id], "%s", "_buybackdate");
     
 }
+
+void Close_Industry_Output_Files(MSEBoxModel *bm) {
+    
+    
+}
+
+
+/**
+ * \brief Build the structure of the industry tracers based on the names provided in the input industry definition file.
+ */
+void Build_Industry_Tracers(MSEBoxModel *bm) {
+    
+    /*
+    int fgIndex, cohort, nf;
+    int diagIndex = 0;
+    char name[100];
+    char longName[100];
+    int FCindex, recCount;
+    
+    // Allocate space for statistics info
+    if ((bm->finfo = (FstatInfo *) malloc((long unsigned int)bm->nfstat * sizeof(FstatInfo))) == NULL)
+        quit("atHarvest - Build_Fishery_Tracers: Can't allocate memory for info\n");
+    
+    // Clear tracer info
+    memset(bm->finfo, 0, (long unsigned int)bm->nfstat * (int)sizeof(FstatInfo));
+    
+    // Catch tracers
+    for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+        if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
+            for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
+                
+                sprintf(name, "%s%d_Catch", FunctGroupArray[fgIndex].name, cohort + 1);
+                sprintf(longName, "Catch of age class %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
+                
+                if( FunctGroupArray[fgIndex].numGeneTypes > 1 )
+                    sprintf(longName, "Catch of age class by gene type %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
+                
+                Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Numbers", 0, 3, &FunctGroupArray[fgIndex].CatchTracers[cohort], 0, 2, 0);
+            }
+        }
+    }
+     
+    // Species caught by fishery tracers
+    for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+        if (FunctGroupArray[fgIndex].isFished == TRUE) {
+            
+            for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+                
+                if (FisherySpeciesCatchFlags[fgIndex][nf] == TRUE) {
+                    
+                    sprintf(name, "%s_Catch_FC%d", FunctGroupArray[fgIndex].groupCode, nf + 1);
+                    sprintf(longName, "Total catch of %s by fishery %d (%s)", FunctGroupArray[fgIndex].groupCode, nf + 1, FisheryArray[nf].fisheryCode);
+                    
+                    Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Tonnes", 0, 3, &FunctGroupArray[fgIndex].CaughtByFisheryTracers[nf], 0, 2, 0);
+                }
+            }
+        }
+    }
+
+    // Add the gear conflict tracer
+    Ecology_Add_FStat_Tracer(bm, diagIndex++, "Gear_Conflict", "Gear Conflict Index", "mg N", 0, 1, &bm->conflict_id, 0, 2, 0);
+
+    */
+}
+
+// landuse_id - map on read-in
+
+// load export)ts and set export_ts_id
+
+// calculate tot_rel_employment_orig and initially set tot_rel_employment equal to it
+
+// calculate avg_income and copy this into landuse.c calcs
+
+// set up demand etc time serues and get their key's and population demand_key;
+
+
+
+
+/*
 
 
 
@@ -4393,3 +4332,5 @@ ask land-patches [
             ; CLose the file
             file-close
             end
+
+*/

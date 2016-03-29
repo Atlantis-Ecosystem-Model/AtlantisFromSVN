@@ -79,24 +79,12 @@ SettlementStruct *Settlements;
  *	in the model.
  */
 typedef struct {
-    int num_slopes;
-    int num_rain_class;
-    int num_elev_levels;
     int elev_bands;
     int suit_curve_type;
+    int num_elev_levels;
     
     // Suitability matrices
-    double **suitability_atlas;
-    double **suitability_actual;
-    double **suitability_tenure;
-    double **suitability_cap;
-    double **suitability_biozone;
-    double **suitability_rainfall;
-    double **suitability_slope;
-    double **suitability_elev;
-    double **suitability_factor;
     double **tot_suitability;
-    double **suitability_curve;
     double **suitability;
     
     double **suit_factor;
@@ -150,12 +138,12 @@ typedef struct {
     double **damage_rate;
     double *mixing_rate;
     
+    int *ShippingLanes;
+    int *AccessPoints;
     int *changing_prms;
     int *new_ship_num;
     int *numchange;
     int **change_done;
-
-    int num_vessel_size;
     
     double collision_scalar;
     double avoid_scalar;
@@ -269,7 +257,6 @@ typedef struct {
     double logo_min_cpue;
     double logo_max_cpue;
     double prop_effort_shift;
-    double effort_per_fisher;
     double fuel_effect;
     double tour_distance;
     double dwindling_mineral_level;
@@ -296,9 +283,9 @@ typedef struct {
     int selective_logging;
     int non_lethal_harvest;
     int logo_aquaculture;
+    int logo_fishing;
     int logo_fishery_id;
     int logo_use_quota;
-    int memory_period;
     int gdp_demand;
     
 }LandUseStruct;
@@ -308,29 +295,30 @@ LandUseStruct TerrestrialPrms;
  *	The structure that is used to store operator info in the model.
  */
 typedef struct {
-    char **group_name;
+    char groupCode[20];					/**< The code used to identify this ethnic group in the input files */
+    char name[200];						/**< The verbose name */
+    int index;
     
-    double *gdp_per_cap;
-    double *gdp_per_cap_orig;
-    double *max_death_rate;
-    double *min_death_rate;
-    double *tot_population;
-    double *estab_pop;
-    double *in_migration;
-    double *birthrate;
-    double *max_unemployed_mig_rate;
-    double *C_payout;
-    double *employed;
-    double *unemployed;
-    double *rel_employed;
-    double **PopToMove;
+    double gdp_per_cap;
+    double gdp_per_cap_orig;
+    double max_death_rate;
+    double min_death_rate;
+    double tot_population;
+    double estab_pop;
+    double in_migration;
+    double birthrate;
+    double max_unemployed_mig_rate;
+    double C_payout;
+    double employed;
+    double unemployed;
+    double rel_employed;
+    double *PopToMove;
     
     double max_pop_density;
     double min_pop_density;
     double pop_grad_denom;
     double influence_dist;
     double prop_edge;
-    double exp_pop;
     double min_mig_rate;
     double max_mig_rate;
     double starve_scalar;
@@ -351,26 +339,26 @@ typedef struct {
     double urban_thresh;
     double urban_use_density;
 
+    int exp_pop;
     int flag_stochastic;
     int indigenous_id;
     int rural_ethnic_id;
     int fisher_ethnic_id;
-    int fishfarm_ethnic_grp;
+    int fishfarm_ethnic_id;
     int flag_ethnic_migration;
     int community_id;
     int max_iterations;
-    int mig_ethnic_grp;
     
 }HumanPopStruct;
-HumanPopStruct HumanPopPrms;
+HumanPopStruct *HumanPopPrms;
 
 
 /**
  *	The structure that is used to store operator info in the model.
  */
 typedef struct {
-    double *external_demand;
-    double *rel_employed;
+    //double *external_demand;
+    //double *rel_employed;
     
     int crew;
     
@@ -392,23 +380,12 @@ typedef struct {
     double sector_prod;
     double sector_profit;
     double sector_demand;
-    double proved_reserves;
     double tot_rel_employment_orig;
     double tot_rel_employment;
     double tot_employed;
     double tot_unemployed;
     double avg_income;
-    double std_crew;
-    double max_op_employees;
-    double effort_per_operator;
-    double infrastruct_damage_rate;
-    double op_damage_rate;
     double tourism_effort;
-    double activity_damage_rate;
-    double trades_weighting;
-    double prop_indust_2_services;
-    double service_cap_ratio;
-    double indust_grp_weighting;
     
     int tot_num_operators;
     int K_num_hitclass;

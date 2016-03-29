@@ -1123,6 +1123,11 @@ void trim(char *s)
 		s[j]='\0';
 	}
 
+	if(s == NULL)
+		return;
+	if(strlen(s) <= 0)
+		return;
+
 	// Trim spaces and tabs from end:
 	i=(int)strlen(s)-1;
 

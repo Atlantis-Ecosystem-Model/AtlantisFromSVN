@@ -600,12 +600,7 @@ void PortIndexXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
 	xmlNodePtr groupingNode, childGroupingNode;
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Port_Information", "Port Information", "", "");
 
-	Parse_File(
-			bm,
-			fp,
-			fileName,
-			groupingNode,
-			"FisheryPort",
+	Parse_File( bm, fp, fileName, groupingNode, "FisheryPort",
 			"^ports_.*",
 			"Vectors indicating which ports each fishery can operate from initially (other ports may be activated using the flagnewport option in the switch and flag section at the top of the file). \n1 = from the port, 0 = not active from the port. \nThe list of ports are listed at the top of the parameter file - there must be as many entries as there are ports (K_num_ports)",
 			"", XML_TYPE_BOOLEANARRAY, bm->K_num_ports, TRUE, Create_Fishery_XMLNodes, PortXMLFunction);

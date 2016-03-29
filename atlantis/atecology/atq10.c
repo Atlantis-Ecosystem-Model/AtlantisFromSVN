@@ -367,7 +367,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 
 			if(bm->track_contaminants){
 				contamScalar = FunctGroupArray[sp].Ccorr;
-                contamGrowthScalar = FunctGroupArray[sp].C_growth_corr;
+                contamGrowthScalar = FunctGroupArray[sp].C_growth_corr[0];
 			}
 			/* Primary producers */
 			if (FunctGroupArray[sp].isPrimaryProducer == TRUE){
@@ -378,7 +378,10 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 
 			/* Invertebrate growth parameters */
 			if (FunctGroupArray[sp].isVertebrate == FALSE) {
-				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+				for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
+                    if(bm->track_contaminants){
+                        contamGrowthScalar = FunctGroupArray[sp].C_growth_corr[cohort];
+                    }
 
 					FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamScalar;
 					FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamGrowthScalar;
@@ -427,7 +430,11 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 					}
 					/* Replicate old bec_dev results - these will be removed asap */
 					if((bm->flag_replicated_old == FALSE) || (bm->flag_inheritance)){
-						for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+						for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
+                            if(bm->track_contaminants){
+                                contamGrowthScalar = FunctGroupArray[sp].C_growth_corr[cohort];
+                            }
+
 							FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar  * contamScalar);
 							FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar  * contamGrowthScalar);
                             
@@ -439,7 +446,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 					}
 
 				} else {
-					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+					for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
 						FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort];
 					}
 				}
@@ -464,7 +471,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 
 
 			// Sanity checks
-			for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+			for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
 				if(FunctGroupArray[sp].SP_C[cohort] < 0.0)
 					FunctGroupArray[sp].SP_C[cohort] = 0.0;
 				if(FunctGroupArray[sp].mum[cohort]< 0.0)

@@ -241,7 +241,7 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 
 	} else {
 		bm->ice_on = FALSE;
-		bm->num_active_habitats = EPIFAUNA + 1;
+        bm->num_active_habitats = EPIFAUNA + 1;  // TODO: Should this be LAND_BASED + 1 if terrestrial on? Likely not as treat land animals as epifauna
 	}
 
     if (bm->terrestrial_on) {

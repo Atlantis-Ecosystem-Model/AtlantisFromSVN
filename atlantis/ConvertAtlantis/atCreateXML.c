@@ -24,6 +24,7 @@
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
 #include <atEcologyLib.h>
+#include <atIndustryLib.h>
 #include "convertXML.h"
 
 static regmatch_t pmatch[32];
@@ -1186,6 +1187,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case catcheater_id:
 				case mindepth_id:
 				case maxdepth_id:
+                case maxtotdepth_id:
 				case homerangerad_id:
 				case rangeoverlap_id:
 				case sp_remin_contrib_id:
@@ -2431,9 +2433,143 @@ void xmlSaveFormatFileDestFolder(char *destFolder, char *fileName, xmlDocPtr doc
 }
 
 /**
+ *	\brief print out an error message about a missing species parameter and quit.
+ */
+static void Print_Industry_Param_Error(MSEBoxModel *bm, char *fileName, int paramIndex, int industry) {
+    fprintf(stderr, "\n\nERROR: Failed to find industry parameter %s in file %s for industry %s\n\n", paramStrings[paramIndex], fileName,
+            IndustryArray[industry].industryCode);
+    fflush(stderr);
+    fflush(stdout);
+    
+    quit("ERROR\n");
+}
+
+/**
+ * \brief Check the species param has been read in for all groups that it should be. If not Atlantis will
+ * generate an error message and quit.
  *
-xmlNodePtr Create_Industry_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr parent, int paramID, char *comment, char *units, int type,
-                                   char *recommendedValue) {
+ *
+ *
+ */
+int Check_Industries_Param(MSEBoxModel *bm, char *fileName, int index, int paramID, int *industryCheck) {
+    int nindust;
+    
+    /* First check that we have a paramStrings value for this paramID */
+    if(strlen(paramStrings[paramID]) == 0){
+        quit("Check_Industries_Param: Please fill in the paramStrings slot for parameter %d:%s (%s).\n",
+             paramID, IndustParamStructArray[index].tag, IndustParamStructArray[index].regEx);
+    }
+    switch (IndustParamStructArray[index].paramType) {
+        case ALL_INDUST:
+            for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
+                if (industryCheck[nindust] == FALSE)
+                    Print_Industry_Param_Error(bm, fileName, paramID, nindust);
+            }
+            break;
+        case ONLY_TOURISM:
+            for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
+                if (TerrestrialPrms.IndustryIds[job_tourism_id] == IndustryArray[nindust].index) {
+                    if (industryCheck[nindust] == FALSE)
+                        Print_Industry_Param_Error(bm, fileName, paramID, nindust);
+                }
+            }
+            break;
+        case ONLY_AQUACULT:
+            for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
+                if (TerrestrialPrms.IndustryIds[job_aquacult_id] == IndustryArray[nindust].index) {
+                    if (industryCheck[nindust] == FALSE)
+                        Print_Industry_Param_Error(bm, fileName, paramID, nindust);
+                }
+            }
+            break;
+        case ONLY_FISHING:
+            for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
+                if (TerrestrialPrms.IndustryIds[job_fisheries_id] == IndustryArray[nindust].index) {
+                    if (industryCheck[nindust] == FALSE)
+                        Print_Industry_Param_Error(bm, fileName, paramID, nindust);
+                }
+            }
+            break;
+        case ONLY_OIL:
+            for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
+                if (TerrestrialPrms.IndustryIds[job_oil_id] == IndustryArray[nindust].index) {
+                    if (industryCheck[nindust] == FALSE)
+                        Print_Industry_Param_Error(bm, fileName, paramID, nindust);
+                }
+            }
+            break;
+        case ONLY_ENERGY:
+            for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
+                if (TerrestrialPrms.IndustryIds[job_energy_id] == IndustryArray[nindust].index) {
+                    if (industryCheck[nindust] == FALSE)
+                        Print_Industry_Param_Error(bm, fileName, paramID, nindust);
+                }
+            }
+            break;
+        case ONLY_SHIPPING:
+            for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
+                if (TerrestrialPrms.IndustryIds[job_shipping_id] == IndustryArray[nindust].index) {
+                    if (industryCheck[nindust] == FALSE)
+                        Print_Industry_Param_Error(bm, fileName, paramID, nindust);
+                }
+            }
+            break;
+        case ONLY_SERVICES:
+            for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
+                if (TerrestrialPrms.IndustryIds[job_services_id] == IndustryArray[nindust].index) {
+                    if (industryCheck[nindust] == FALSE)
+                        Print_Industry_Param_Error(bm, fileName, paramID, nindust);
+                }
+            }
+            break;
+        case RENEWABLE_INDUST:
+            for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
+                if ((TerrestrialPrms.IndustryIds[job_fisheries_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_agricult_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_plantation_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_forestry_id] == IndustryArray[nindust].index)) {
+                    if (industryCheck[nindust] == FALSE)
+                        Print_Industry_Param_Error(bm, fileName, paramID, nindust);
+                }
+            }
+            break;
+        case NONRENEWABLE_INDUST:
+            for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
+                if ((TerrestrialPrms.IndustryIds[job_oil_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_mining_id] == IndustryArray[nindust].index)) {
+                    if (industryCheck[nindust] == FALSE)
+                        Print_Industry_Param_Error(bm, fileName, paramID, nindust);
+                }
+            }
+            break;
+        case NONRENEW_N_HEAVY_INDUST:
+            for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
+                if ((TerrestrialPrms.IndustryIds[job_oil_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_mining_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_heavyindustry_id] == IndustryArray[nindust].index)) {
+                    if (industryCheck[nindust] == FALSE)
+                        Print_Industry_Param_Error(bm, fileName, paramID, nindust);
+                }
+            }
+            break;
+        case HEAVY_INDUST:
+            for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
+                if ((TerrestrialPrms.IndustryIds[job_heavyindustry_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_oil_id] == IndustryArray[nindust].index)) {
+                    if (industryCheck[nindust] == FALSE)
+                        Print_Industry_Param_Error(bm, fileName, paramID, nindust);
+                }
+            }
+            break;
+        case EXTRACTIVE_INDUST:
+            for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
+                if ((TerrestrialPrms.IndustryIds[job_energy_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_mining_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_forestry_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_plantation_id] == IndustryArray[nindust].index)) {
+                    if (industryCheck[nindust] == FALSE)
+                        Print_Industry_Param_Error(bm, fileName, paramID, nindust);
+                }
+            }
+            break;
+        default:
+            quit("Check_Species_Param. Does not handle the speciesParamStructArray[index].paramType value %d\n", speciesParamStructArray[index].paramType);
+            break;
+    }
+    return TRUE;
+}
+
+xmlNodePtr Create_Industry_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr parent, int paramID, char *comment, char *units, int type, char *recommendedValue) {
     
     char *industryStr = NULL;
     int buflen = STRLEN;
@@ -2447,23 +2583,23 @@ xmlNodePtr Create_Industry_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileNa
     int paramIndex;
     int *industryCheck = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, FALSE);
     
-    paramIndex = Util_XML_Get_Param_Index(IndustryParamsArray, tot_industry_prms, paramID);
+    paramIndex = Util_XML_Get_IndustParam_Index(IndustParamStructArray, tot_industry_prms, paramID);
     
-    at_compileRegExpression(&regBuffer, IndustryParamsArray[paramIndex].regEx);
+    at_compileRegExpression(&regBuffer, IndustParamStructArray[paramIndex].regEx);
     
     if (verbose > 0)
-        printf("Reading in %s values\n", IndustryParamsArray[paramIndex].tag);
+        printf("Reading in %s values\n", IndustParamStructArray[paramIndex].tag);
     
     fseek(inputFP, 0L, 0);
     
-    * Check to see if the parent node already exists
+    /* Check to see if the parent node already exists
      * If not create the new node.
      * This allows for cases when we want to pre fill have values in the tree.
-     * *
+     **/
     
-    newNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, IndustryParamsArray[paramIndex].tag);
+    newNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, IndustParamStructArray[paramIndex].tag);
     if (newNode == NULL)
-        newNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, IndustryParamsArray[paramIndex].tag, comment, units, "");
+        newNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, IndustParamStructArray[paramIndex].tag, comment, units, "");
     
     while (fgets(buf, buflen, inputFP) != NULL) {
         
@@ -2486,100 +2622,99 @@ xmlNodePtr Create_Industry_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileNa
             
             if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
                 switch (paramID) {
-                    case vesselsize_id:
-                    case emission_rate_id:
-                    case solidwaste_rate_id:
-                    case liquidwaste_rate_id:
-                    case old_demand_id:
-                    case demand_id:
-                    case temp_coefft_id:
-                    case infrastructure_invest_id:
-                    case infrastruct_invest_orig_id:
-                    case op_per_area_id:
-                    case resource_price_id:
-                    case infrastruct_cost_id:
-                    case extraction_rate_id:
-                    case cost_id:
-                    case op_per_worker_id:
-                    case degrade_rate_id:
-                    case site_area_id:
-                    case op_capacity_id:
-                    case constA_id:
-                    case constB_id:
-                    case stocking_rate_id:
-                    case prop_waste_id:
-                    case max_op_per_box_id:
-                    case visits_per_op_eco_id:
-                    case crowding_factor_eco_id:
-                    case emissions_eco_id:
-                    case landfill_eco_id:
-                    case sewage_eco_id:
-                    case visits_per_op_van_id:
-                    case crowding_factor_van_id:
-                    case emissions_van_id:
-                    case landfill_van_id:
-                    case sewage_van_id:
-                    case emissions_mass_id:
-                    case visits_per_op_mass_id:
-                    case crowding_factor_mass_id:
-                    case landfill_mass_id:
-                    case sewage_mass_id:
-                    case depreciation_rate_id:
-                    case env_coefft_id:
-                    case infrastruct_coefft_id:
-                    case env_expectation_id:
-                    case infrastruct_expectation_id:
-                    case CV_id:
-                    case competition_coefft_id:
-                    case state_change_id:
-                    case reserve_coefft_id:
-                    case reserve_explore_coefft_id:
-                    case price_coefft_id:
-                    case short_run_coefft_id:
-                    case var_id:
-                    case operational_coefft_id:
-                    case adjust_speed_id:
-                    case base_op_cost_id:
-                    case prod_coefft_id:
-                    case explore_cost_id:
-                    case damage_cost_id:
-                    case crew_per_prod_id:
-                    case avg_annual_salary_id:
-                    case prop_localhousing_id:
-                    case reserve_prod_coefft_id:
-                    case export_ts_id:
-                    case init_demand_id:
-                    case market_coefft_id:
-                    case consume_coefft_id:
-                    case prop_national_demand_id:
-                    case demand_growth_rate_id:
-                    case tech_effeciency_rate_id:
-                    case bias_id:
-                    case flag_tradeable_id:
-                    case prop_capacity_util_id:
-                    case avg_life_capital_id:
-                    case noise_rate_id:
-                    case domestic_k_id:
-                    case wealth_coeffts_id:
-                    case domestic_coeffts_id:
-                    case max_econ_growrate_id:
-                    case import_coefft_id:
-                    case sector_import_id:
-                    case tot_imports_id:
-                    case employ_coefft_id:
-                    case tot_num_jobs_id:
-                    case tot_employed_id:
-                    case tot_jobs_avail_id:
-                    case landuse_id:
-                    case max_tot_suit_id:
-                    case use_density_id:
-                        strcpy(strPtr: varStr);
+                    //case old_demand_id:
+                    //case demand_id:
+                    //case infrastructure_invest_id:
+                    //case tot_jobs_avail_id:
+                    //case use_density_id:
+                    //case tot_imports_id:
+                    //case landuse_id:                      // To be mapped on read-in
+                    case emission_rate_id:                  // All industries
+                    case solidwaste_rate_id:                // All industries
+                    case liquidwaste_rate_id:               // All industries
+                    case resource_price_id:                 // All industries
+                    case cost_id:                           // All industries
+                    case degrade_rate_id:                   // All industries
+                    case CV_id:                             // All industries
+                    case avg_annual_salary_id:              // All industries
+                    case prop_localhousing_id:              // All industries
+                    case flag_tradeable_id:                 // All industries
+                    case domestic_k_id:                     // All industries
+                    case wealth_coeffts_id:                 // All industries
+                    case domestic_coeffts_id:               // All industries
+                    case max_econ_growrate_id:              // All industries
+                    case import_coefft_id:                  // All industries
+                    case sector_import_id:                  // All industries
+                    case employ_coefft_id:                  // All industries
+                    case tot_num_jobs_id:                   // All industries
+                    case tot_employed_id:                   // All industries
+                    case max_tot_suit_id:                   // All industries
+                    case op_per_area_id:                    // Agriculture and forestry
+                    case infrastruct_cost_id:               // Agriculture - but potentially all industries
+                    case op_per_worker_id:                  // Aquaculture - but potentially all industries
+                    case site_area_id:                      // Aquaculture - but potentially all industries
+                    case op_capacity_id:                    // Aquaculture - but potentially all industries
+                    case constA_id:                         // Aquaculture - but potentially all industries
+                    case constB_id:                         // Aquaculture - but potentially all industries
+                    case stocking_rate_id:                  // Aquaculture
+                    case prop_waste_id:                     // Aquaculture
+                    case max_op_per_area_id:                 // Fishing - but potentially all industries
+                    case visits_per_op_eco_id:              // Tourism
+                    case crowding_factor_eco_id:            // Tourism
+                    case emissions_eco_id:                  // Tourism
+                    case landfill_eco_id:                   // Tourism
+                    case sewage_eco_id:                     // Tourism
+                    case visits_per_op_van_id:              // Tourism
+                    case crowding_factor_van_id:            // Tourism
+                    case emissions_van_id:                  // Tourism
+                    case landfill_van_id:                   // Tourism
+                    case sewage_van_id:                     // Tourism
+                    case emissions_mass_id:                 // Tourism
+                    case visits_per_op_mass_id:             // Tourism
+                    case crowding_factor_mass_id:           // Tourism
+                    case landfill_mass_id:                  // Tourism
+                    case sewage_mass_id:                    // Tourism
+                    case temp_coefft_id:                    // Tourism
+                    case infrastruct_invest_orig_id:        // Tourism - but potentially all industries
+                    case depreciation_rate_id:              // Tourism
+                    case env_coefft_id:                     // Tourism
+                    case env_expectation_id:                // Tourism
+                    case infrastruct_coefft_id:             // Tourism
+                    case infrastruct_expectation_id:        // Tourism
+                    case competition_coefft_id:             // Tourism
+                    case state_change_id:                   // Tourism - but potentially all industries
+                    case extraction_rate_id:                // Extractive industries (energy, mining, logging etc)
+                    case reserve_coefft_id:                 // Non-renewable (oil. mining)
+                    case reserve_explore_coefft_id:         // Non-renewable (oil. mining)
+                    case price_coefft_id:                   // Non-renewable (oil. mining)
+                    case var_id:                            // Non-renewable (oil. mining)
+                    case explore_cost_id:                   // Non-renewable (oil. mining)
+                    case short_run_coefft_id:               // Non-renewable (oil. mining) and Heavy (oil, heavy industry)
+                    case operational_coefft_id:             // Heavy (oil, heavy industry)
+                    case adjust_speed_id:                   // Heavy (oil, heavy industry)
+                    case base_op_cost_id:                   // Heavy (oil, heavy industry)
+                    case prod_coefft_id:                    // Heavy (oil, heavy industry)
+                    case damage_cost_id:                    // Heavy (oil, heavy industry)
+                    case crew_per_prod_id:                  // Heavy (oil, heavy industry)
+                    case bias_id:                           // Heavy (oil, heavy industry)
+                    case reserve_prod_coefft_id:            // Oil
+                    case init_demand_id:                    // Oil
+                    case market_coefft_id:                  // Oil
+                    case consume_coefft_id:                 // Oil
+                    case prop_national_demand_id:           // Oil
+                    case demand_growth_rate_id:             // Oil
+                    case tech_efficiency_rate_id:           // Energy - but potentially all industries
+                    case prop_capacity_util_id:             // Services
+                    case avg_life_capital_id:               // Services
+                    case vesselsize_id:                     // Shipping
+                    case noise_rate_id:                     // Shipping
+                        strcpy(strPtr, varStr);
                         //printf("strPtr = %s\n", strPtr);
-                        (*strstr(strPtr, bm->industryParamNAME[paramID])) = '\0';
+                        (*strstr(strPtr, bm->IndustryParamNAME[paramID])) = '\0';
                         industryStr = strPtr;
                         break;
                     default:
-                        quit("Create_Industry_ParamXML fishery param %d not recognised. Tag = %s in file %s.\n", paramID, IndustryParamsArray[paramIndex].tag, fileName);
+                        quit("Create_Industry_ParamXML fishery param %d not recognised. Tag = %s in file %s.\n", paramID, IndustParamStructArray[paramIndex].tag, fileName);
                         break;
                         
                 }
@@ -2606,12 +2741,10 @@ xmlNodePtr Create_Industry_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileNa
     }
     
     // Check that we read in all of the required values
-    Check_Industry_Param(bm, fileName, paramIndex, paramID, industryCheck);
+    Check_Industries_Param(bm, fileName, paramIndex, paramID, industryCheck);
     regfree(&(regBuffer));
     Util_XML_Add_Node_Property(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
     Util_XML_Add_Node_Property(newNode, "AttributeRecommendedValue", recommendedValue);
     free(industryCheck);
     return newNode;
 }
-*/
-
