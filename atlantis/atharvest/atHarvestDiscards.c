@@ -457,6 +457,7 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 		FILE *llogfp) {
 
 	double step1, step2, FCdiff, step3, biomCarryOver = 0.0, disCarryOver = 0.0;
+    double age_scale_discard = 1.0, age_scale_catch = 1.0;
 	int flagspdiscard, adbox, chkbox;
 
 	flagspdiscard = (int) (bm->SP_FISHERYprms[guildcase][nf][flagdiscard_id]);
@@ -467,6 +468,11 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 		*SPtoFC = loadFC / (1.0 - loadDetFC + small_num);
 	}
 
+    if (FunctGroupArray[guildcase].numCohortsXnumGenes > 1) {
+        age_scale_discard = bm->DiscardTS_agedistrib[nf][guildcase][chrt];
+        age_scale_catch = bm->CatchTS_agedistrib[nf][guildcase][chrt];
+    }
+    
 	if (do_debug) {
 		fprintf(llogfp,"Get_Imposed_Discards - sp %d:%d stage = %d, fishery %s, li = %e, vert_scale = %e, Biom = %e, boxkey_id = %d, loadFC = %e, loadFC = %e, loadDetFC = %e, SPtoFC = %e\n", guildcase, chrt, stage, FisheryArray[nf].fisheryCode, li, vert_scale, Biom, boxkey_id, loadFC, tsDetFC, loadDetFC, *SPtoFC);
 	}
@@ -536,6 +542,9 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 	}
 
 	/* Check to see whether there is any carry over to deal with */
+    if (!age_scale_discard && !age_scale_catch)  // This size isn't caught so it can't be discarded
+        return 0;
+    
 	switch (flagimposecatch) {
 	case spatial_impose:
 		biomCarryOver = bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] / (bm->cell_vol + small_num);
@@ -574,18 +583,18 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 		quit("No such case (%d) for flagimposecatch for %s - reset to 0, 1 or 2\n", flagimposecatch, FunctGroupArray[guildcase].groupCode);
 		break;
 	}
+    biomCarryOver *= age_scale_catch;
+    disCarryOver *= age_scale_discard;
 
 	if (!(_finite((*SPtoFC)))) {
-		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s SPtoFC: %e, Biom: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt,
-				FisheryArray[nf].fisheryCode, (*SPtoFC), Biom);
+		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s SPtoFC: %e, Biom: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, (*SPtoFC), Biom);
 	}
 
 	if (biomCarryOver > 0) {
 		step1 = Biom - (*SPtoFC);
 		/****/
 		if (do_debug) {
-			fprintf(llogfp, "Time %e %s-%d box%d %e catch to catchup from spare %e biom\n", bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, bm->current_box,
-					biomCarryOver, step1);
+			fprintf(llogfp, "Time %e %s-%d box%d %e catch to catchup from spare %e biom\n", bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, bm->current_box, biomCarryOver, step1);
 		}
 		/**/
 

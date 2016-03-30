@@ -667,9 +667,10 @@ void Partition_Weight(int sp, double pR_SP, double SN, double RN, double *FRC_sp
  */
 void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens, double Wgt, double O2, double *mort, double *waste, FILE *llogfp) {
 	double mL, mQ, mE, mS, mO, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, opt_cond, starving, nat_mort, pred_mort, nums, mStarve,
-        orig_mort, final_mort, mort_scalar, hO_SP;
+        orig_mort, final_mort, hO_SP;
 	int stock_id;
 	int stage = FunctGroupArray[guildcase].cohort_stage[chrt];
+	double mortality_scalar;
 
 	FSBDR = FunctGroupArray[guildcase].speciesParams[FSBDR_id];
 
@@ -739,31 +740,35 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	 fishing and large demersal fish) */
 	pred_mort = (SPtoSB + SPtoFDS) * bm->cell_vol / Wgt;
 
+	/* If there is a scalar to apply then grab it now */
+	if(bm->scale_all_mortality == TRUE){
+		mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guildcase, chrt);
+	}else{
+		mortality_scalar = 1.0;
+	}
+
 	/* Total mortality */
-	*mort = nat_mort + pred_mort;
+	*mort = (mortality_scalar * (nat_mort + pred_mort));
 
     orig_mort = *mort;
     if (*mort > nums)
         *mort = nums;
     final_mort = *mort;
     if(orig_mort > 0)
-        mort_scalar = final_mort / orig_mort;
-    else
-        mort_scalar = 1.0;
+        mortality_scalar *= (final_mort / orig_mort);
 
 	/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals - pro-rata any corrections */
-	bm->calcMLinearMort[guildcase][current_id] += (mL * nums) * mort_scalar;
-	bm->calcELinearMort[guildcase][current_id] += ((mE + mS + mO) * nums) * mort_scalar;
-	bm->calcMQuadMort[guildcase][current_id] += (mQ * nums * nums) * mort_scalar;
-	bm->calcMPredMort[guildcase][current_id] += (pred_mort) * mort_scalar;
+	bm->calcMLinearMort[guildcase][current_id] += (mL * nums) * mortality_scalar;
+	bm->calcELinearMort[guildcase][current_id] += ((mE + mS) * nums) * mortality_scalar;
+	bm->calcMQuadMort[guildcase][current_id] += (mQ * nums * nums) * mortality_scalar;
+	bm->calcMPredMort[guildcase][current_id] += (pred_mort) * mortality_scalar;
 
 	if(bm->track_contaminants){
 		Contaminant_Record_Death(bm, guildcase, chrt, nums);
 	}
 
 	stock_id = bm->group_stock[guildcase][bm->current_box][bm->current_layer];
-
-	bm->calcTrackedMort[guildcase][chrt][stock_id][ongoingM1_id] += ((nat_mort + pred_mort) * FunctGroupArray[guildcase].speciesParams[Mdt_id]);
+	bm->calcTrackedMort[guildcase][chrt][stock_id][ongoingM1_id] += (mortality_scalar * ((nat_mort + pred_mort) * FunctGroupArray[guildcase].speciesParams[Mdt_id]));
 
 	/**
 	 if((bm->dayt > bm->checkstart) && ((guildcase == FMM_id) || (guildcase == FMN_id)) && bm->newweek){

@@ -365,7 +365,9 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 		}
 
 		/* Write exports */
-		writeExports(bm->atPhysicsModule->expfp, bm, dtr);
+		if (bm->t >= bm->inputs_toutNext){
+			writeExports(bm->atPhysicsModule->expfp, bm, dtr);
+		}
 	}
 	// fclose(expfp);
 

@@ -1535,6 +1535,93 @@ void HabitatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char
 
 }
 
+
+/**
+ *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
+ */
+void InitIceHabitatXML(MSEBoxModel *bm, xmlNodePtr parent) {
+
+	xmlNodePtr groupNode;
+	int guild;
+	char *zeroString =  CreateZeroString(bm->K_num_ice_classes);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		switch (FunctGroupArray[guild].groupAgeType) {
+		case BIOMASS: /* Do nothing */
+			//if(FunctGroupArray[guild].isImpacted == TRUE){
+				Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", zeroString);
+			//}
+			break;
+		case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
+		case AGE_STRUCTURED:
+			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
+			Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "adult", "", "", zeroString);
+			Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "juv", "", "", zeroString);
+			break;
+		}
+	}
+	free(zeroString);
+}
+
+/**
+ Want the XML for these parameter to be:
+ <habitat>
+ <FPL>
+ <adult\>
+ <juv\>
+ </FPL>
+ </habitat>
+
+ The values in the biology input file are in a predefined order. The values written to the output file
+ are in the order of the cover groups as they are defined in the functional group input file.
+
+ TODO: Get rid of the specific code.
+ */
+void IceHabitatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
+
+	char *speciesStr, *temp;
+	int adultIndex = -1;
+	int speciesIndex;
+	xmlNodePtr speciesNode;
+
+	if (strstr(str, "juv") != NULL) {
+		adultIndex = juv_id;
+		str = str + strlen("juv_");
+	} else if (strstr(str, "ad") != NULL) {
+		adultIndex = adult_id;
+		str = str + strlen("ad_");
+	}
+	speciesStr = strchr(str, '_');
+	speciesStr++;
+
+	speciesStr = strchr(speciesStr, '_');
+	speciesStr++;
+
+	// Check to see if there is another '_' - if so get the string after that.
+	temp = strchr(speciesStr, '_');
+	if (temp != NULL) {
+		speciesStr = temp;
+		speciesStr++;
+	}
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
+
+	if (adultIndex == -1) {
+		//Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, "", "", valueStr);
+
+		Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
+	} else {
+		/* Check that there should be cohort level info */
+		if(FunctGroupArray[speciesIndex].numCohorts == 1){
+			quit("Error: Parameter %s - there is only a single cohort for this group\n", str);
+		}
+		speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
+		Util_XML_Set_Node_Value(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[adultIndex], valueStr);
+		//Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[adultIndex], "", "", valueStr);
+	}
+
+}
+
 /**
  *	\brief Create the XML structure to hold the popratio stock data.
  *
@@ -1987,85 +2074,97 @@ void speciesXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNod
 void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	int changeActive;
-	xmlNodePtr childGoupingNode, groupingNode;
+	xmlNodePtr childGroupingNode, groupingNode;
 	xmlNodePtr attributeNode, groupAttribute;
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "PhysicalChemical", "Physical and chemical parameters", "", "");
-	childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Bioturbation", "Bioturbation", "", "");
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Bioturbation", "Bioturbation", "", "");
 
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "Enviro_turb", "Background level of bioturbation (physical mixing)", "", XML_TYPE_FLOAT, "0.00002");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "K_TUR", "Half saturation of bioturbation", "", XML_TYPE_FLOAT, "116.0");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "K_TUR_DEP", "Bioturbation depth", "m", XML_TYPE_FLOAT, "0.02");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "K_MAX_TUR", "Maximum contributions to bioturbation", "", XML_TYPE_FLOAT, "10.0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Enviro_turb", "Background level of bioturbation (physical mixing)", "", XML_TYPE_FLOAT, "0.00002");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "K_TUR", "Half saturation of bioturbation", "", XML_TYPE_FLOAT, "116.0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "K_TUR_DEP", "Bioturbation depth", "m", XML_TYPE_FLOAT, "0.02");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "K_MAX_TUR", "Maximum contributions to bioturbation", "", XML_TYPE_FLOAT, "10.0");
 
-	childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Bioirrigation", "Bioirrigation", "", "");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "K_IRR", "Half saturation of bioirrigation", "", XML_TYPE_FLOAT, "101.0");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "K_MAX_IRR", "Maximum contributions to bioirrigation", "", XML_TYPE_FLOAT, "10.0");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "K_MIN_IRR", "Minimum contributions to bioirrigation ", "", XML_TYPE_FLOAT, "2.0");
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Bioirrigation", "Bioirrigation", "", "");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "K_IRR", "Half saturation of bioirrigation", "", XML_TYPE_FLOAT, "101.0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "K_MAX_IRR", "Maximum contributions to bioirrigation", "", XML_TYPE_FLOAT, "10.0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "K_MIN_IRR", "Minimum contributions to bioirrigation ", "", XML_TYPE_FLOAT, "2.0");
 
 	//TODO: Work out what to do about DR , DL and DC.
-	childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "DetritusBreakdown",
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "DetritusBreakdown",
 			"Detrital breakdown (DL and DR breakdown not used if bacteria groups are on)", "", "");
 
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "r_DC_T15", "Rate of carrion breakdown to detritus at 15 deg C ", "d-1", XML_TYPE_FLOAT, "0.5");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "r_DL_T15", "Rate of labile detrital breakdown at 15 deg C ", "d-1", XML_TYPE_FLOAT, "0.1");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "r_DR_T15", "Rate of ref detrital breakdown at 15 deg C", "d-1", XML_TYPE_FLOAT, "0.008");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "r_DON_T15", "Rate of DON breakdown at 15 deg C", "d-1", XML_TYPE_FLOAT, "0.00176");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "r_DSi_T15", "Rate of detrital Si breakdown at 15 deg C", "d-1", XML_TYPE_FLOAT, "0.5");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "r_DC_T15", "Rate of carrion breakdown to detritus at 15 deg C ", "d-1", XML_TYPE_FLOAT, "0.5");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "r_DL_T15", "Rate of labile detrital breakdown at 15 deg C ", "d-1", XML_TYPE_FLOAT, "0.1");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "r_DR_T15", "Rate of ref detrital breakdown at 15 deg C", "d-1", XML_TYPE_FLOAT, "0.008");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "r_DON_T15", "Rate of DON breakdown at 15 deg C", "d-1", XML_TYPE_FLOAT, "0.00176");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "r_DSi_T15", "Rate of detrital Si breakdown at 15 deg C", "d-1", XML_TYPE_FLOAT, "0.5");
 
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "FDR_DC", "Fraction of carrion that breaks down to refractory detritus", "", XML_TYPE_FLOAT, "0.1");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "FDR_DL", "Fraction of lab detrit that breaks down to refractory detritus", "", XML_TYPE_FLOAT, "0.2");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "FDON_D", "Fraction of DON breakdown that becomes detritus", "", XML_TYPE_FLOAT, "0.05");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "FDR_DC", "Fraction of carrion that breaks down to refractory detritus", "", XML_TYPE_FLOAT, "0.1");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "FDR_DL", "Fraction of lab detrit that breaks down to refractory detritus", "", XML_TYPE_FLOAT, "0.2");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "FDON_D", "Fraction of DON breakdown that becomes detritus", "", XML_TYPE_FLOAT, "0.05");
 
-	childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Nitrification_And_Denitrification",
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Nitrification_And_Denitrification",
 			"Nitrification and denitrification", "", "");
 
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "R_0_T15", "Minimum rate of sediment respiration that supports nitrification", "", XML_TYPE_FLOAT,
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "R_0_T15", "Minimum rate of sediment respiration that supports nitrification", "", XML_TYPE_FLOAT,
 			"200 - 250");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "R_D_T15", "Peak of nitrification-denitrification curve ", "", XML_TYPE_FLOAT, "10 - 20");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "Dmax", "Maximum rate of denitrification", "", XML_TYPE_FLOAT, "0.25");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "K_nit_T15", "Rate of nitrification by free bacteria", "", XML_TYPE_FLOAT, "0.01");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "K_conc", "Half concentration level for nitrification by PFB", "mg N m-3", XML_TYPE_FLOAT, "2000.0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "R_D_T15", "Peak of nitrification-denitrification curve ", "", XML_TYPE_FLOAT, "10 - 20");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Dmax", "Maximum rate of denitrification", "", XML_TYPE_FLOAT, "0.25");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "K_nit_T15", "Rate of nitrification by free bacteria", "", XML_TYPE_FLOAT, "0.01");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "K_conc", "Half concentration level for nitrification by PFB", "mg N m-3", XML_TYPE_FLOAT, "2000.0");
 
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "p_NH_anad", "Proportion of NH4 adsorped to NH4 dissolved", "", XML_TYPE_FLOAT, "3.0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "p_NH_anad", "Proportion of NH4 adsorped to NH4 dissolved", "", XML_TYPE_FLOAT, "3.0");
 
-	childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Redfield", "Redfield parameters", "", "");
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Redfield", "Redfield parameters", "", "");
 
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "X_ON", "Redfield ratio of O:N", "", XML_TYPE_FLOAT, "16.0");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "X_CN", "Redfield ratio of C:N", "", XML_TYPE_FLOAT, "5.7");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "X_CHLN", "Ratio of chla to N", "", XML_TYPE_FLOAT, "7.0");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "X_SiN", "Redfield ratio of Si:N", "", XML_TYPE_FLOAT, "3.0");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "X_FeN", "Redfield ratio of Fe:N", "", XML_TYPE_FLOAT, "30000.0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "X_ON", "Redfield ratio of O:N", "", XML_TYPE_FLOAT, "16.0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "X_CN", "Redfield ratio of C:N", "", XML_TYPE_FLOAT, "5.7");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "X_CHLN", "Ratio of chla to N", "", XML_TYPE_FLOAT, "7.0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "X_SiN", "Redfield ratio of Si:N", "", XML_TYPE_FLOAT, "3.0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "X_FeN", "Redfield ratio of Fe:N", "", XML_TYPE_FLOAT, "30000.0");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "k_wetdry", "Ratio of Wet weight to AFDW", "", XML_TYPE_FLOAT, "20.0");
 
-	childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Light_Penetration", "Light penetration through the water column", "",
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Light_Penetration", "Light penetration through the water column", "",
 			"");
 
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "k_w_depth", "Bottom depth marking estuarine vs oceanic water (for light absorp)", "m", XML_TYPE_FLOAT,
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_w_depth", "Bottom depth marking estuarine vs oceanic water (for light absorp)", "m", XML_TYPE_FLOAT,
 			"55.0");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "k_w_cdepth", "Bottom depth marking coastal from oceanic water (for light absorp)", "m", XML_TYPE_FLOAT,
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_w_cdepth", "Bottom depth marking coastal from oceanic water (for light absorp)", "m", XML_TYPE_FLOAT,
 			"205.0");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "k_w_deep", "Coefficient of background light absorption due to oceanic water ", "", XML_TYPE_FLOAT,
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_w_deep", "Coefficient of background light absorption due to oceanic water ", "", XML_TYPE_FLOAT,
 			"0.005 - 0.016");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "k_w_shallow", "Coefficient of background light absorption due to coastal water ", "", XML_TYPE_FLOAT,
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_w_shallow", "Coefficient of background light absorption due to coastal water ", "", XML_TYPE_FLOAT,
 			"0.016 - 0.078");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "k_PN", "Coefficient of light absorption due to particulate matter", "", XML_TYPE_FLOAT, "0.0035");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "k_DON", " Coefficient of light absorption due to DON", "", XML_TYPE_FLOAT, "0.0009");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "k_DL", "Coefficient of light absorption due to labile detritus", "", XML_TYPE_FLOAT, "0.0038");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "k_IS", " Basic coefficient of light absorption", "", XML_TYPE_FLOAT, "0.05");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "k_SED", " Basic coefficient of light absorption due to sediment", "", XML_TYPE_FLOAT, "0.05");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_PN", "Coefficient of light absorption due to particulate matter", "", XML_TYPE_FLOAT, "0.0035");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_DON", " Coefficient of light absorption due to DON", "", XML_TYPE_FLOAT, "0.0009");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_DL", "Coefficient of light absorption due to labile detritus", "", XML_TYPE_FLOAT, "0.0038");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_IS", " Basic coefficient of light absorption", "", XML_TYPE_FLOAT, "0.05");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_SED", " Basic coefficient of light absorption due to sediment", "", XML_TYPE_FLOAT, "0.05");
 
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "KIOP_min", "Minimum level of light adaptation", "", XML_TYPE_FLOAT, "4.0");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "KIOP_shift", "Minimum rate of shift under light adaptation", "", XML_TYPE_FLOAT, "0.25");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "KI_avail", "Available light", "", XML_TYPE_FLOAT, "0.5");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "K_addepth", "Depth down to which adaptation occurs", "", XML_TYPE_FLOAT, "10.0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "KIOP_min", "Minimum level of light adaptation", "", XML_TYPE_FLOAT, "4.0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "KIOP_shift", "Minimum rate of shift under light adaptation", "", XML_TYPE_FLOAT, "0.25");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "KI_avail", "Available light", "", XML_TYPE_FLOAT, "0.5");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "K_addepth", "Depth down to which adaptation occurs", "", XML_TYPE_FLOAT, "10.0");
 
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "swr_scalar", " Proportion of shortwave radiation available to photosynthesis", "", XML_TYPE_FLOAT, "0.45");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "swr_scalar", " Proportion of shortwave radiation available to photosynthesis", "", XML_TYPE_FLOAT, "0.45");
+
+	if (bm->ice_on) {
+		childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Ice_Light_Penetration", "Ice Light Penetration", "", "");
+		Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "albedo_ice", " ", "", XML_TYPE_FLOAT, "0.45");
+		Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_bs", " ", "", XML_TYPE_FLOAT, "0.45");
+		Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_bi", " ", "", XML_TYPE_FLOAT, "0.45");
+		Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_rs", " ", "", XML_TYPE_FLOAT, "0.45");
+		Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_ri", " ", "", XML_TYPE_FLOAT, "0.45");
+		Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "R_bi", " ", "", XML_TYPE_FLOAT, "0.45");
+		Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_ice", " ", "", XML_TYPE_FLOAT, "0.45");
+		Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "ka_star", " ", "", XML_TYPE_FLOAT, "0.45");
+	}
 
 	/* These are only read in if the readin_popratio flag is true */
 
-	childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Temperature_Effects", "Temperature effects", "", "");
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Temperature_Effects", "Temperature effects", "", "");
 
 	groupAttribute = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "PhysicalLimitation");
 	if (groupAttribute == NULL)
@@ -2075,43 +2174,43 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDoc
 
 
 	if (changeActive == TRUE){
-		Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "Tchange_max_num", "Number of changes in average base temperature", "", XML_TYPE_INTEGER, "1");
+		Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Tchange_max_num", "Number of changes in average base temperature", "", XML_TYPE_INTEGER, "1");
 
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Tchange_start",
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Tchange_start",
 				"Day changes in base temperature begins (must have same number of entries as given by Tchange_max_num)", "", XML_TYPE_FLOATARRAY);
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Tchange_period",
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Tchange_period",
 				"Period of time changes in base temperature take (must have same number of entries as given by Tchange_max_num)", "", XML_TYPE_FLOATARRAY);
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Tchange_mult",
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Tchange_mult",
 				"Scale of change in base temperature (must have same number of entries as given by Tchange_max_num)", "", XML_TYPE_FLOATARRAY);
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "vertTchange_mult",
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "vertTchange_mult",
 				"Differential scaling with depth (must be as many entries as number of water column layers * Tchange_max_num)", "", XML_TYPE_FLOATARRAY);
 	}
 	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupAttribute, "flagsaltchange");
 	changeActive = Util_XML_Get_Node_Value_Int(fileName, ATLANTIS_ATTRIBUTE, attributeNode);
 
 	if (changeActive == TRUE){
-		childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Salinity_Effects", "Salinity effects", "", "");
-		Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "Schange_max_num", "Number of changes in average base salinity", "", XML_TYPE_INTEGER, "1");
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Schange_start",
+		childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Salinity_Effects", "Salinity effects", "", "");
+		Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Schange_max_num", "Number of changes in average base salinity", "", XML_TYPE_INTEGER, "1");
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Schange_start",
 				"Day changes in base salinity begins (must have same number of entries as given by Schange_max_num)", "", XML_TYPE_FLOATARRAY);
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Schange_period",
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Schange_period",
 				"Period of time changes in base salinity take (must have same number of entries as given by Schange_max_num)", "", XML_TYPE_FLOATARRAY);
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Schange_mult",
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Schange_mult",
 				"Scale of change in base salinity (must have same number of entries as given by Schange_max_num)", "", XML_TYPE_FLOATARRAY);
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "vertSchange_mult",
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "vertSchange_mult",
 				"Differential scaling with depth (must be as many entries as number of water column layers * number of changes)", "", XML_TYPE_FLOATARRAY);
 	}
 
 	if(bm->track_pH == TRUE){
-		childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "pH_Effects", "pH effects", "", "");
-		Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "pHchange_max_num", "Number of changes in average base pH", "", XML_TYPE_INTEGER, "1");
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "pHchange_start",
+		childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "pH_Effects", "pH effects", "", "");
+		Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "pHchange_max_num", "Number of changes in average base pH", "", XML_TYPE_INTEGER, "1");
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "pHchange_start",
 				"Day changes in base pH begins (must have same number of entries as given by pHchange_max_num)", "", XML_TYPE_FLOATARRAY);
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "pHchange_period",
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "pHchange_period",
 				"Period of time changes in base pH take (must have same number of entries as given by pHchange_max_num)", "", XML_TYPE_FLOATARRAY);
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "pHchange_mult",
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "pHchange_mult",
 				"Scale of change in base pH (must have same number of entries as given by pHchange_max_num)", "", XML_TYPE_FLOATARRAY);
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "vertpHchange_mult",
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "vertpHchange_mult",
 				"Differential scaling with depth (must be as many entries as number of water column layers * number of changes)", "", XML_TYPE_FLOATARRAY);
 	}
 }
@@ -2203,57 +2302,57 @@ void createMovementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 }
 
 void createMortalityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr groupingNode) {
-	xmlNodePtr childGoupingNode, newChildGoupingNode;
+	xmlNodePtr childGroupingNode, newchildGroupingNode;
 	xmlNodePtr newnode;
 
-	childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Mortality", "Mortality Parameters", "", "");
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Mortality", "Mortality Parameters", "", "");
 
-	InitPrimaryProducerSpeciesZeroValuesXML(bm, childGoupingNode, "FLAG_LYSIS_RATE", "Mircoalgae groups lysis rate", "mg O2 m-3");
-	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KLYS_id, "Mircoalgae groups lysis rate", "d-1", XML_TYPE_FLOAT, "0.01 - 0.0001");
+	InitPrimaryProducerSpeciesZeroValuesXML(bm, childGroupingNode, "FLAG_LYSIS_RATE", "Mircoalgae groups lysis rate", "mg O2 m-3");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, KLYS_id, "Mircoalgae groups lysis rate", "d-1", XML_TYPE_FLOAT, "0.01 - 0.0001");
 
 	// Extra macrophyte mortality (based on physical environment)
-    Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, mS_T15_id, "Extra macrophyte mortality (based on physical environment)", "d-1", XML_TYPE_FLOAT, "0.0 - 180");
+    Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, mS_T15_id, "Extra macrophyte mortality (based on physical environment)", "d-1", XML_TYPE_FLOAT, "0.0 - 180");
 
-	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGoupingNode, mL_T15_id, "Linear mortality rate", "d-1", XML_TYPE_FLOATARRAY, "0 - 1.0", SpeciesXMLFunction);
-	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGoupingNode, mQ_T15_id, "Quadratic mortality rate", "d-1", XML_TYPE_FLOATARRAY, "0 - 1.0", SpeciesXMLFunction);
+	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGroupingNode, mL_T15_id, "Linear mortality rate", "d-1", XML_TYPE_FLOATARRAY, "0 - 1.0", SpeciesXMLFunction);
+	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGroupingNode, mQ_T15_id, "Quadratic mortality rate", "d-1", XML_TYPE_FLOATARRAY, "0 - 1.0", SpeciesXMLFunction);
 
 	if(bm->containsBirds){
-		Parse_File(bm, fp, fileName, childGoupingNode, "ImplicitSeabirdMortalityRate", "^mS_SB",
+		Parse_File(bm, fp, fileName, childGroupingNode, "ImplicitSeabirdMortalityRate", "^mS_SB",
 				"Static seabird induced mortality of each fish group, per quarter, d-1", "", XML_TYPE_FLOATARRAY, 4, TRUE, InitImplicitMortalityRateXML,
 				ImplicitMortalityRateXMLFunction);
 	}
 
-	Parse_File(bm, fp, fileName, childGoupingNode, "ImplicitFishMortalityRate", "^mS_FD",
+	Parse_File(bm, fp, fileName, childGroupingNode, "ImplicitFishMortalityRate", "^mS_FD",
 			"Static mammal induced mortality of each fish group, per quarter, d-1", "", XML_TYPE_FLOATARRAY, 4, TRUE, InitImplicitMortalityRateXML,
 			ImplicitMortalityRateXMLFunction);
 
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "Kthreshm", "Threshold starvation level when mort starts ", "", XML_TYPE_FLOAT, "0.7");
-	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, mStarve_id, "Starvation mortality of fish", "d-1", XML_TYPE_FLOAT, "0.005");
-	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, mT_id, "Terminal (senescence) mortality rate for age structured biomass pools (proportion of terminal age group dying)", "", XML_TYPE_FLOAT, "0.0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Kthreshm", "Threshold starvation level when mort starts ", "", XML_TYPE_FLOAT, "0.7");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, mStarve_id, "Starvation mortality of fish", "d-1", XML_TYPE_FLOAT, "0.005");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, mT_id, "Terminal (senescence) mortality rate for age structured biomass pools (proportion of terminal age group dying)", "", XML_TYPE_FLOAT, "0.0");
 
 	/* Oxygen species parameters */
-	newChildGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, childGoupingNode, "Oxygen_Mortality", "Oxygen Mortality Parameters", "", "");
+	newchildGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, childGroupingNode, "Oxygen_Mortality", "Oxygen Mortality Parameters", "", "");
 
-	Create_Species_ParamXML(bm, fileName, fp, newChildGoupingNode, mD_id, "Half oxygen mortality depth for groups - based on depth and oxygen horizon", "m",
+	Create_Species_ParamXML(bm, fileName, fp, newchildGroupingNode, mD_id, "Half oxygen mortality depth for groups - based on depth and oxygen horizon", "m",
 			XML_TYPE_FLOAT, "0 - 0.001");
-	Create_Species_ParamXML(bm, fileName, fp, newChildGoupingNode, mO_id, "Oxygen dependent mortality for groups - based on ambient oxygen", "d-1", XML_TYPE_FLOAT,
+	Create_Species_ParamXML(bm, fileName, fp, newchildGroupingNode, mO_id, "Oxygen dependent mortality for groups - based on ambient oxygen", "d-1", XML_TYPE_FLOAT,
 			"0.1 - 0.3");
-	Create_Species_ParamXML(bm, fileName, fp, newChildGoupingNode, KO2_id, "Lethal oxygen level", "mg O2 m-3", XML_TYPE_FLOAT, "0.0");
-	Create_Species_ParamXML(bm, fileName, fp, newChildGoupingNode, KO2LIM_id, "Limiting oxygen level", "mg O2 m-3", XML_TYPE_FLOAT, "0.0");
+	Create_Species_ParamXML(bm, fileName, fp, newchildGroupingNode, KO2_id, "Lethal oxygen level", "mg O2 m-3", XML_TYPE_FLOAT, "0.0");
+	Create_Species_ParamXML(bm, fileName, fp, newchildGroupingNode, KO2LIM_id, "Limiting oxygen level", "mg O2 m-3", XML_TYPE_FLOAT, "0.0");
 
 	/* Init the FSBDR values to 0 for all verts */
 
 	if(bm->containsBirds == TRUE){
 	/* Create the new node */
-		newnode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGoupingNode, "FLAG_FSBDR",
+		newnode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_FSBDR",
 				"Seabird sloppy feeding - Proportion of seabird catch of each group lost", "", "");
 
 		Init_Vert_Species_Zero_ValuesXML(bm, newnode);
-		Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, FSBDR_id, "Seabird sloppy feedin", "", XML_TYPE_FLOAT, "0.05 - 0.2");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, FSBDR_id, "Seabird sloppy feedin", "", XML_TYPE_FLOAT, "0.05 - 0.2");
 	}
 
 	//# Demersal fish sloppy feeding
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "FFDDR", "Proportion of static demersal fish's planktivore prey that's lost", "", XML_TYPE_FLOAT, "");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "FFDDR", "Proportion of static demersal fish's planktivore prey that's lost", "", XML_TYPE_FLOAT, "");
 }
 
 void createToleranceXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -2339,53 +2438,59 @@ void createOverwinteringXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr
 }
 
 void createPrimaryProduceXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr groupingNode) {
-	xmlNodePtr childGoupingNode;
+	xmlNodePtr childGroupingNode;
 
-	childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "PrimaryProduction", "Primary Producer Parameters", "", "");
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "PrimaryProduction", "Primary Producer Parameters", "", "");
 
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "MB_wc", "Scalar for microphytoben. growth in wc (reduced as not on substrate)", "", XML_TYPE_FLOAT,
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "MB_wc", "Scalar for microphytoben. growth in wc (reduced as not on substrate)", "", XML_TYPE_FLOAT,
 			"0.1");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "eddy_scale", "Coefficient scaling eddy strength impact on phytoplankton growth", "", XML_TYPE_FLOAT,
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "eddy_scale", "Coefficient scaling eddy strength impact on phytoplankton growth", "", XML_TYPE_FLOAT,
 			"1.0");
 
-	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KTUR_id, "Bioturbation contribution by the group.", "", XML_TYPE_FLOAT, "0.5 - 1.0");
-	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KIRR_id, "Bioirrigation contribution by the group", "", XML_TYPE_FLOAT, "0.2 - 1.0");
-	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KN_id, "Half-sat const for group growth on DIN", "", XML_TYPE_FLOAT, "4.0 - 200.0");
-	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KS_id, "Half-sat const for group growth on Si", "", XML_TYPE_FLOAT, "0 - 100");
-	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KF_id, "Half-sat const for group growth on Micro-nutrient ", "", XML_TYPE_FLOAT, "0 - 100");
-	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KI_T15_id, "Primary producer light requirements ", "W m-2", XML_TYPE_FLOAT, "3 - 65");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, KTUR_id, "Bioturbation contribution by the group.", "", XML_TYPE_FLOAT, "0.5 - 1.0");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, KIRR_id, "Bioirrigation contribution by the group", "", XML_TYPE_FLOAT, "0.2 - 1.0");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, KN_id, "Half-sat const for group growth on DIN", "", XML_TYPE_FLOAT, "4.0 - 200.0");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, KS_id, "Half-sat const for group growth on Si", "", XML_TYPE_FLOAT, "0 - 100");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, KF_id, "Half-sat const for group growth on Micro-nutrient ", "", XML_TYPE_FLOAT, "0 - 100");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, KI_T15_id, "Primary producer light requirements ", "W m-2", XML_TYPE_FLOAT, "3 - 65");
+
+	if(bm->ice_on){
+		childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "IcePrimaryProduction", "Ice Primary Producer Parameters", "", "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, Beta_D_id, "Photoinhibition", "W m-2", XML_TYPE_FLOAT, "0.002");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, PBmax_D_id, "Photosynthetic efficiency ", " ", XML_TYPE_FLOAT, "0.44");
+	}
 
 	if(bm->flag_macro_model) {
-		Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KI_L_T15_id, "Light saturation for above-ground biomass", "", XML_TYPE_FLOAT, "");
-		Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, Kext_id, "Primary producer epiphyte light requirements ", "", XML_TYPE_FLOAT, "");
-		Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, Ksub_id, "Primary producer seagrass space limitations ", "", XML_TYPE_FLOAT, "");
-		Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KNepi_id, "Primary producer seagrass epiphyte space limitations ", "", XML_TYPE_FLOAT, "");
-		Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KsubEpi_id, "Primary producer seagrass epiphyte space limitations ", "", XML_TYPE_FLOAT, "");
-		Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, Ktrans_id, "Primary producer seagrass allocation across biomass pools ", "", XML_TYPE_FLOAT, "0.0 - 1.0");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, KI_L_T15_id, "Light saturation for above-ground biomass", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, Kext_id, "Primary producer epiphyte light requirements ", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, Ksub_id, "Primary producer seagrass space limitations ", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, KNepi_id, "Primary producer seagrass epiphyte space limitations ", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, KsubEpi_id, "Primary producer seagrass epiphyte space limitations ", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, Ktrans_id, "Primary producer seagrass allocation across biomass pools ", "", XML_TYPE_FLOAT, "0.0 - 1.0");
 	}
 
 	if(bm->containsCoral){
-		Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, coral_overgrow_id, "Rate macroalgae overgrow coral", "d-1", XML_TYPE_FLOAT, "");
-		Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, coral_compete_id, "Rate macroalgae overgrow coral", "d-1", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, coral_overgrow_id, "Rate macroalgae overgrow coral", "d-1", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, coral_compete_id, "Rate macroalgae overgrow coral", "d-1", XML_TYPE_FLOAT, "");
 	}
 }
 
 void createBacteriaXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr groupingNode) {
-	xmlNodePtr childGoupingNode, node, lookupNode;
+	xmlNodePtr childGroupingNode, node, lookupNode;
 
-	childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Bacteria", "Bacteria Parameters", "", "");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "XPB_DL", "Maximum ratio of PB to DL biomass", "", XML_TYPE_FLOAT, "0.3 - 0.4");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "XBB_DL", "Maximum ratio of BB to DL biomass", "", XML_TYPE_FLOAT, "0.15 - 0.2");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "XPB_DR", "Maximum ratio of PB to DR biomass", "", XML_TYPE_FLOAT, "0.01 - 0.015");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "XBB_DR", "Maximum ratio of BB to DR biomass", "", XML_TYPE_FLOAT, "0.005 - 0.01");
-	node = Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "k_PB", "Shape of PB growth eq'n, 1 = linear, 3 = drop before max, 5 = drop at max", "",
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Bacteria", "Bacteria Parameters", "", "");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "XPB_DL", "Maximum ratio of PB to DL biomass", "", XML_TYPE_FLOAT, "0.3 - 0.4");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "XBB_DL", "Maximum ratio of BB to DL biomass", "", XML_TYPE_FLOAT, "0.15 - 0.2");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "XPB_DR", "Maximum ratio of PB to DR biomass", "", XML_TYPE_FLOAT, "0.01 - 0.015");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "XBB_DR", "Maximum ratio of BB to DR biomass", "", XML_TYPE_FLOAT, "0.005 - 0.01");
+	node = Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_PB", "Shape of PB growth eq'n, 1 = linear, 3 = drop before max, 5 = drop at max", "",
 			XML_TYPE_LOOKUP, "3.0");
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Linear");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "3", "drop before max");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "5", "drop at max");
 
-	node = Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "k_BB", "Shape of BB growth eq'n, 1 = linear, 3 = drop before max, 5 = drop at max", "",
+	node = Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_BB", "Shape of BB growth eq'n, 1 = linear, 3 = drop before max, 5 = drop at max", "",
 			XML_TYPE_LOOKUP, "3.0");
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Linear");
@@ -2395,49 +2500,49 @@ void createBacteriaXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 
 void createHabitatXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
-	xmlNodePtr childGoupingNode;
+	xmlNodePtr childGroupingNode;
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Habitat", "Habitat parameters", "", "");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flaghabdepend", "General vertebrate demersal habitat dependency", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_move_habdepend", "General vertebrate demersal habitat dependency that influences movement", "", XML_TYPE_BOOLEAN,"0");
     
-	childGoupingNode = Util_XML_Create_Node( ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Habitat_Degradation",
+	childGroupingNode = Util_XML_Create_Node( ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Habitat_Degradation",
 					"This represents effects on suitable bottom types used by macroalgae, seagrass and benthic filter feeders due to human activities (e.g. reef removal, dredging)",
 					"", "");
 
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "REEFchange_max_num", "Number of changes in area of available reef habitat per coastal cell",
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "REEFchange_max_num", "Number of changes in area of available reef habitat per coastal cell",
 			"", XML_TYPE_INTEGER, "");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "FLATchange_max_num", "Number of changes in area of available flat bottom per coastal cell", "",
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "FLATchange_max_num", "Number of changes in area of available flat bottom per coastal cell", "",
 			XML_TYPE_INTEGER, "");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "SOFTchange_max_num", "Number of changes in area of available soft bottom per coastal cell", "",
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "SOFTchange_max_num", "Number of changes in area of available soft bottom per coastal cell", "",
 			XML_TYPE_INTEGER, "");
 
-	childGoupingNode
+	childGroupingNode
 			= Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Habitat_Change",
 					"Arrays to indicate start, period and proportion of change in available habitat for each bed type. There must be as many entries in this array as there are number of changes in area for that bed type.",
 					"", "");
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "REEFchange_start", "", "d", XML_TYPE_INTEGERARRAY);
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "FLATchange_start", "", "d", XML_TYPE_INTEGERARRAY);
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "SOFTchange_start", "", "d", XML_TYPE_INTEGERARRAY);
+	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "REEFchange_start", "", "d", XML_TYPE_INTEGERARRAY);
+	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "FLATchange_start", "", "d", XML_TYPE_INTEGERARRAY);
+	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "SOFTchange_start", "", "d", XML_TYPE_INTEGERARRAY);
 
-	//	childGoupingNode
+	//	childGroupingNode
 	//			= Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP,
 	//					groupingNode,
 	//					"Habitat_Change_Period",
 	//					"Arrays to indicate period of change in available habitat for each bed type. Number of entries is equal to the number of changes in area for this bed type.", "", "");
 
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "REEFchange_period", "", "d", XML_TYPE_INTEGERARRAY);
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "FLATchange_period", "", "d", XML_TYPE_INTEGERARRAY);
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "SOFTchange_period", "", "d", XML_TYPE_INTEGERARRAY);
+	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "REEFchange_period", "", "d", XML_TYPE_INTEGERARRAY);
+	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "FLATchange_period", "", "d", XML_TYPE_INTEGERARRAY);
+	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "SOFTchange_period", "", "d", XML_TYPE_INTEGERARRAY);
 
-	//	childGoupingNode
+	//	childGroupingNode
 	//			= Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP,
 	//					groupingNode,
 	//					"Habitat_Change_Mult",
 	//					"Arrays to indicate proportional of change in available habitat for each bed type. Number of entries is equal to the number of changes in area for this bed type.", "", "");
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "REEFchange_mult", "", "", XML_TYPE_FLOATARRAY);
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "FLATchange_mult", "", "", XML_TYPE_FLOATARRAY);
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "SOFTchange_mult", "", "", XML_TYPE_FLOATARRAY);
+	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "REEFchange_mult", "", "", XML_TYPE_FLOATARRAY);
+	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "FLATchange_mult", "", "", XML_TYPE_FLOATARRAY);
+	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "SOFTchange_mult", "", "", XML_TYPE_FLOATARRAY);
 
 	Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "Box_degraded", "Array indicating cells effected by coastal degradation", "", XML_TYPE_INTEGERARRAY);
 
@@ -2451,6 +2556,29 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 	Parse_File(bm, fp,fileName, groupingNode, "Group_Habitat_Preference", "habitat_",
 			"Vectors indicating which habitats each group prefers. 1=group lives on the habitat, 0=not present. The list of habitats are BFS, BFF, BFD, MA, SG, MB, reef, flat, soft, canyon",
 			"", XML_TYPE_FLOATARRAY, bm->K_num_cover_types, TRUE, InitHabitatXML, HabitatXMLFunction);
+
+	if(bm->ice_on){
+		Parse_File(
+					bm,
+					fp,
+					fileName,
+					groupingNode,
+					"Group_Ice_Preference",
+					"ice_hab",
+					"Vectors indicating which ice class each group prefers. 1=group lives on the habitat, 0=not present. Order is based on your ice classes.",
+					"", XML_TYPE_BOOLEANARRAY, bm->K_num_ice_classes, TRUE, InitIceHabitatXML, IceHabitatXMLFunction);
+
+		Parse_File(
+					bm,
+					fp,
+					fileName,
+					groupingNode,
+					"Group_IceReprod_Preference",
+					"ice_reprod_hab",
+					"Vectors indicating which ice class each group prefers. 1=group lives on the habitat, 0=not present. Order is based on your ice classes.",
+					"", XML_TYPE_BOOLEANARRAY, bm->K_num_ice_classes, TRUE, InitIceHabitatXML, IceHabitatXMLFunction);
+
+	}
 
 	if(bm->flag_adv_habitat) {
 		Create_Species_ParamXML(bm, fileName, fp, groupingNode, RugCover_scalar_id, "Rugosity based habitat dependency scalar", "", XML_TYPE_FLOAT, "");
@@ -3399,7 +3527,9 @@ void createContaminantsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 
 	for(cIndex = 0; cIndex < bm->num_contaminants; cIndex++){
 		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-			if(FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].isDetritus == FALSE){
+			//if(FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].isDetritus == FALSE){
+			if(FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
+
 				sprintf(varStr, "%s_%s_uptake_rate", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
 				sprintf(longStr, "Uptake rate of group %s of contaminant %s.", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
 				Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOAT, "");

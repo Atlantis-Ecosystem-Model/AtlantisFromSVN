@@ -233,19 +233,19 @@ double Get_Biomass_Correction(MSEBoxModel *bm, int sp, HABITAT_TYPES habitatType
 
 	switch(habitatType) {
 		case WC:
-			biomass_correction =  bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC];
+			biomass_correction =  bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area;
 			break;
 		case SED:
-			biomass_correction = bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED];
+			biomass_correction = bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area;
 			break;
 		case EPIFAUNA:
-			biomass_correction = bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+			biomass_correction = bm->boxes[bm->current_box].area;
 			break;
 		case LAND_BASED:
-			biomass_correction = bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[LAND_BASED];
+			biomass_correction = bm->boxes[bm->current_box].area;
 			break;
 		case ICE_BASED:
-			biomass_correction =  bm->boxes[bm->current_box].ice.dz[bm->current_icelayer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[ICE_BASED];
+			biomass_correction =  bm->boxes[bm->current_box].ice.dz[bm->current_icelayer] * bm->boxes[bm->current_box].area;
 			break;
 	}
 	return biomass_correction;
@@ -297,7 +297,8 @@ double Ecology_Get_Linear_Mortality(MSEBoxModel *bm, int sp, int cohort, int isA
 			fprintf(bm->logFile, "FunctGroupArray[%s].contaminantSpMort[%d] = %e\n", FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].contaminantSpMort[cohort]);*/
 		
 	}
-	if (bm->use_external_scaling) {
+
+	if (bm->use_external_scaling && bm->scale_all_mortality == FALSE) {
 		if(bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][MORT_INDEX_ID] != -1){
 			scalar = Get_Group_Scalar(bm, bm->externalBiologyInput, bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][MORT_INDEX_ID], bm->current_box, bm->current_layer);
 
@@ -305,6 +306,25 @@ double Ecology_Get_Linear_Mortality(MSEBoxModel *bm, int sp, int cohort, int isA
 		}
 	}
 	return mL;
+}
+
+
+/**
+ * Get the linear mortality of a group. If external scaling is enable then the returned value will be scaled.
+ *
+ *
+ */
+double Ecology_Get_Mortality_Scalar(MSEBoxModel *bm, int sp, int cohort){
+	double scalar = 1.0;
+
+	if (bm->use_external_scaling && bm->scale_all_mortality == TRUE) {
+		if(bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][MORT_INDEX_ID] != -1){
+			scalar = Get_Group_Scalar(bm, bm->externalBiologyInput, bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][MORT_INDEX_ID], bm->current_box, bm->current_layer);
+
+			return scalar;
+		}
+	}
+	return 1.0;
 }
 
 /**

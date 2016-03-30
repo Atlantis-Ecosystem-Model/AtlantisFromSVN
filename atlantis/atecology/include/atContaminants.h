@@ -3,6 +3,7 @@ void Free_Contaiminants(MSEBoxModel *bm);
 void Init_Contaminants(MSEBoxModel *bm);
 
 int Species_Contaminant_Uptake(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitat, double dtsz);
+//int Calculate_Species_Contaminant_Decay(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitat, double dtsz);
 int Init_Contaminant_Transfer_Values(MSEBoxModel *bm);
 int Reconcile_Global_Contaminant_Values(MSEBoxModel *bm,HABITAT_TYPES habitatType);
 int Group_Transfer_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES globalHabitat, HABITAT_TYPES habitat, int pred, int pred_chrt, int prey, int prey_chrt, double amount);

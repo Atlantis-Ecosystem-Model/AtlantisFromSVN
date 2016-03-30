@@ -3800,6 +3800,7 @@ typedef struct {
 	int contaminant_tracer;			/** The index of the contaminant tracer in the tracer array */
 	double half_life;				/** The half life of the contaminant in seconds */
 	double amount_decayed;
+	double **sp_amount_decayed;
 
 	//double *lost;
 	double *gained;
@@ -3810,7 +3811,7 @@ typedef struct {
 	/* Information about how this contaminant affects species */
 	int *sp_uptake_option;		/* For each species for each contaminant there is an uptake option. */
 	double *sp_uptake_rate; 	/* For each species for each contaminant there is an uptake rate. */
-	double **sp_uptake;			/* The uptake calculated for the group */
+	double **sp_uptake;			/* The uptake calculated for the cohort/group */
 
 	/* Transfer of the contaiminant from one group to another */
 	double ***sp_transfer;		/* transfer of contaminant due to predation */
@@ -3863,6 +3864,9 @@ typedef struct {
 	int logFileIndex;
 	FILE *logFile;
     
+	/** True if we are checking duplicates in the input prm files - turning this on will make readin very slow */
+	int check_dups;
+
 	/**@name
 	 * Flags indicating which libraries are in active use - biology and physics are
 	 * always assumed to be in use
@@ -3976,6 +3980,9 @@ typedef struct {
 	double dt; /* time step */
 	double tburnday; /* day of run where burn-in conditions relaxed */
     int ts_on_hydro_time;  /* whether forcing time series in physics file in terms of t or hd.t */
+
+    double inputs_tout; /* Frequency of the inputs.ts and export.ts file */
+    double inputs_toutNext; /* Next output time. */
 
 	/* Physical  parameters */
 	int tidal; /* Whether model tidal or not - based on dt used (if dt < 43200) */
@@ -4715,6 +4722,7 @@ typedef struct {
 	 * Data for external biology forcing.
 	 */
 	int use_external_scaling;
+	int scale_all_mortality;	/* If true then scale all of the mortality of the groups */
 	EcologyScalarData *externalBiologyInput;
 
 	/**@name

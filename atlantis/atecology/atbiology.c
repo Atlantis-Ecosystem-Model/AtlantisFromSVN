@@ -614,7 +614,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			FlagModel = ICE_BASED;
 
 			for (ij = numicelayer - 1; ij >= 0; ij--) {
-				//if (verbose > 1)
+				if (verbose > 1)
 					fprintf(llogfp, "processing ice layer %d\n", ij);
 
 				bm->current_icelayer = ij;
@@ -632,7 +632,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 				/* Transfer all the temporary values back to their final locations */
 				for (k = 0; k < numwcvar; k++) /* To epibenthic variables*/
-					pBox->ice.tr[ij][k] = boxLayerInfo->localICETracers[k];
+					newicetr[bm->current_box][ij][k] = boxLayerInfo->localICETracers[k];
 
 			}
 		}

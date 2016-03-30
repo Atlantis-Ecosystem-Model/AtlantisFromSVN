@@ -74,7 +74,6 @@ int createBMDataFile(char *destFolder, char *name, MSEBoxModel *bm, int dtype) {
 	ncdimdef(fid, "z", bm->wcnz + bm->sednz);
 	if (bm->ice_on){
 		ncdimdef(fid, "icenz", bm->icenz);
-		ncdimdef(fid, "iz", bm->wcnz + bm->sednz + bm->icenz);
 	}
 
 	/* Global attributes */
@@ -176,7 +175,6 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 	int t_id = 0; /* Time dimension id */
 	int b_id = 0; /* Box dimension id */
 	int z_id = 0; /* Layer dimension id */
-	int iz_id = 0; /* Ice layers dimension */
 	//int dims[MAX_NC_DIMS];
 	int *idlist = 0;
 	long n = 0;
@@ -236,12 +234,10 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 	if(ncattinq(fid, NC_GLOBAL, "icenz", &t_type, &t_len) != -1){
 		bm->ice_on = TRUE;
 		bm->num_active_habitats = ICE_BASED + 1;
-		if ((iz_id = ncdimid(fid, "iz")) == -1)
-			quit("readBMTracerInfo: no iz dimension\n");
-
 	} else {
 		bm->ice_on = FALSE;
         bm->num_active_habitats = EPIFAUNA + 1;  // TODO: Should this be LAND_BASED + 1 if terrestrial on? Likely not as treat land animals as epifauna
+        bm->icenz = 0;
 	}
 
     if (bm->terrestrial_on) {
@@ -344,6 +340,8 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 			quit("readBMTracerInfo: insed attribute wrong type (%s)\n", bm->tinfo[i].name);
 		ncattget(fid, idlist[i], "insed", &bm->tinfo[i].insed);
 
+		/* set nopts to 0 so we don't crash if attribute not found */
+		ncopts = 0;
 		/* if ice on and a species that can live in ice, water column and predator */
 		if(bm->ice_on){
 			if (verbose > 2)
@@ -358,18 +356,14 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 		} else {
 			bm->tinfo[i].inice = 0;
 		}
+		/* Set the ops back to normal values so we do crash again if attributes not found */
+		ncopts = NC_VERBOSE | NC_FATAL;
 
 		/* First check the dimensions are what they should be - check we have ice data. */
 		if(d[0] != t_id)
-			quit("Tracer %s in file %s should have dimensions t, b, icenz\n", bm->tinfo[i].name, fileName);
+			quit("Tracer %s in file %s should have dimensions t, b, z\n", bm->tinfo[i].name, fileName);
 		if(d[1] != b_id)
-			quit("Tracer %s in file %s should have dimensions t, b, icenz\n", bm->tinfo[i].name, fileName);
-		if(bm->ice_on){
-			if(bm->tinfo[i].inice == TRUE){
-				if(d[2] != iz_id)
-					quit("Tracer %s in file %s should have dimensions t, b, iz\n", bm->tinfo[i].name, fileName);
-			}
-		}
+			quit("Tracer %s in file %s should have dimensions t, b, z\n", bm->tinfo[i].name, fileName);
 
 
 		/* Decay rate */
@@ -645,7 +639,7 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 
 		if(bm->ice_on == TRUE){
 			/* If this is ice only don't read anything. */
-			if(bm->tinfo[i].inice == TRUE && bm->tinfo[i].inwc == FALSE && bm->tinfo[i].insed == FALSE ){
+			if(bm->tinfo[i].inice == TRUE){
 				continue;
 			}
 		}
@@ -777,7 +771,7 @@ void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 
 		/* Ice tracers are written out seperately */
 		if(bm->ice_on){
-			if(bm->tinfo[i].inice ==TRUE && bm->tinfo[i].inwc == FALSE && bm->tinfo[i].insed == FALSE ){
+			if(bm->tinfo[i].inice ==TRUE ){
 				continue;
 			}
 		}

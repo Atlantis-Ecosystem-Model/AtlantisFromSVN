@@ -1060,6 +1060,14 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	char code[100];
 	int habitat;
 	double scalar;
+	double mortality_scalar;
+
+	/* If there is a scalar to apply then grab it now */
+	if(bm->scale_all_mortality == TRUE){
+		mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
+	}else{
+		mortality_scalar = 1.0;
+	}
 
 	if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS && cohort == 0)
 		sprintf(code, "j%s", FunctGroupArray[guild].groupCode);
@@ -1109,10 +1117,11 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
     }
     
 	/* Do mortality */
-	bm->calcMLinearMort[guild][current_id] += (mL_SP * SP + cyst_transfer);
-	bm->calcELinearMort[guild][current_id] += ((mS_SP + mE_SP) * SP);
-	bm->calcMQuadMort[guild][current_id] += (mQ_SP * SP * SP);
-	SPmort = (mS_SP + mL_SP + mE_SP + mQ_SP * SP) * SP + cyst_transfer;
+	bm->calcMLinearMort[guild][current_id] += (mortality_scalar * (mL_SP * SP + cyst_transfer));
+	bm->calcELinearMort[guild][current_id] += (mortality_scalar * ((mS_SP + mE_SP) * SP));
+	bm->calcMQuadMort[guild][current_id] += (mortality_scalar * (mQ_SP * SP * SP));
+	SPmort = mortality_scalar * ((mS_SP + mL_SP + mE_SP + mQ_SP * SP) * SP + cyst_transfer);
+
 	FunctGroupArray[guild].mortality[cohort] = SPmort;
 	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
@@ -1277,6 +1286,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	double pH_lim;
 	double P0 = FunctGroupArray[sp_id].speciesParams[P_min_internal_id];
 	double P1 = FunctGroupArray[sp_id].speciesParams[P_max_internal_id];
+	double mortality_scalar;
 
 	//if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
     if (( bm->current_box == bm->checkbox ) && (bm->which_check == sp_id)) {
@@ -1389,9 +1399,16 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	/* Assign uptake */
 	FunctGroupArray[sp_id].uptakeNH[0] = uptakeNH * scale_uptake;
 
+	/* If there is a scalar to apply then grab it now */
+	if(bm->scale_all_mortality == TRUE){
+		mortality_scalar = Ecology_Get_Mortality_Scalar(bm, sp_id, 0);
+	}else{
+		mortality_scalar = 1.0;
+	}
+
 	/* Calculate mortality and lysis - do before P and C calcs.*/
-	FunctGroupArray[sp_id].mortality[0] = (mS_sp + mL_sp + mE_sp) * sp_biom + cyst_transfer;
-	FunctGroupArray[sp_id].lysis[0] = FunctGroupArray[sp_id].speciesParams[KLYS_id] * sp_biom / (hN_sp + 0.1);
+	FunctGroupArray[sp_id].mortality[0] = mortality_scalar * ((mS_sp + mL_sp + mE_sp) * sp_biom + cyst_transfer);
+	FunctGroupArray[sp_id].lysis[0] = mortality_scalar * (FunctGroupArray[sp_id].speciesParams[KLYS_id] * sp_biom / (hN_sp + 0.1));
 
 	if(bm->track_atomic_ratio == TRUE && sp_biom > bm->min_pool){
 
@@ -1419,11 +1436,11 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 		PP_uptake(bm, sp_id, FunctGroupArray[sp_id].uptakeNH[0] + *spUptakeNO, *spUptakeP , *spUptakeC);
 	}
 
-	bm->calcMLinearMort[sp_id][current_id] += (mL_sp * sp_biom + cyst_transfer);
-	bm->calcELinearMort[sp_id][current_id] += (mE_sp * sp_biom);
+	bm->calcMLinearMort[sp_id][current_id] += (mortality_scalar * (mL_sp * sp_biom + cyst_transfer));
+	bm->calcELinearMort[sp_id][current_id] += (mortality_scalar * (mE_sp * sp_biom));
 	//bm->calcMQuadMort[sp_id][current_id] += (mQ_sp * sp_biom * sp_biom);
 
-	bm->calcTrackedMort[sp_id][0][0][ongoingM1_id] += (FunctGroupArray[sp_id].mortality[0] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
+	bm->calcTrackedMort[sp_id][0][0][ongoingM1_id] += (mortality_scalar * (FunctGroupArray[sp_id].mortality[0] * FunctGroupArray[sp_id].speciesParams[Mdt_id]));
 
 	if(bm->track_contaminants){
 		Contaminant_Record_Death(bm, sp_id, 0, sp_biom);
@@ -2008,12 +2025,21 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
     double KUP_SN, KLP_SN, Kmax_coefft, rel_size, sizeScalar = 1.0, SN;
     // double pred_bio;
 	int test = 1;
+	double mortality_scalar;
 	if(GRAZEinfo[prey][prey_chrt][habitat] == 0)
 		return;
 
 	/* Update the invertebrate eaten values  - the vertebrates have already been handled in Partition_Grazed_Fish. */
 	preystock = 0;
     stock_id = 0;
+
+	/* If there is a scalar to apply then grab it now - remember this is the scaler to apply to the prey. */
+	if(bm->scale_all_mortality == TRUE){
+		mortality_scalar = Ecology_Get_Mortality_Scalar(bm, prey, prey_chrt);
+	}else{
+		mortality_scalar = 1.0;
+	}
+
 
 
 	preystock = bm->group_stock[prey][bm->current_box][bm->current_layer];
@@ -2080,12 +2106,12 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 		}
 
 		if(test){
-			FunctGroupArray[prey].preyEaten[prey_chrt][habitat] += step1 * scalar;
-			FunctGroupArray[prey].preyEatenGlobal[prey_chrt][level_id][habitat] += step1 * scalar2;
+			FunctGroupArray[prey].preyEaten[prey_chrt][habitat] += (mortality_scalar * step1 * scalar);
+			FunctGroupArray[prey].preyEatenGlobal[prey_chrt][level_id][habitat] += (mortality_scalar * step1 * scalar2);
 		}
 	} else {
-		FunctGroupArray[prey].preyEaten[prey_chrt][habitat] += GRAZEinfo[prey][prey_chrt][habitat] * scalar;
-		FunctGroupArray[prey].preyEatenGlobal[prey_chrt][level_id][habitat] += GRAZEinfo[prey][prey_chrt][habitat] * scalar2;
+		FunctGroupArray[prey].preyEaten[prey_chrt][habitat] += (mortality_scalar * GRAZEinfo[prey][prey_chrt][habitat] * scalar);
+		FunctGroupArray[prey].preyEatenGlobal[prey_chrt][level_id][habitat] += (mortality_scalar * GRAZEinfo[prey][prey_chrt][habitat] * scalar2);
 	}
 
 	/**
@@ -2118,10 +2144,10 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 
 	biomass_correction = Get_Biomass_Correction(bm, prey, level_id);
 
-	bm->calcMnumPerPred[prey][guildcase][current_id] += (GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction);
-	bm->calcTrackedMort[prey][prey_chrt][preystock][ongoingM2_id] += (GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[prey].speciesParams[Mdt_id]);
-	bm->calcTrackedPredMort[prey][prey_chrt][preystock][guildcase][ongoing_id] += (GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[prey].speciesParams[Mdt_id]);
-	DIET_check[guildcase][cohort][stock_id][prey][ongoing_id] += (GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[guildcase].speciesParams[Mdt_id]);
+	bm->calcMnumPerPred[prey][guildcase][current_id] += (mortality_scalar * GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction);
+	bm->calcTrackedMort[prey][prey_chrt][preystock][ongoingM2_id] += (mortality_scalar * GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[prey].speciesParams[Mdt_id]);
+	bm->calcTrackedPredMort[prey][prey_chrt][preystock][guildcase][ongoing_id] += (mortality_scalar * GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[prey].speciesParams[Mdt_id]);
+	DIET_check[guildcase][cohort][stock_id][prey][ongoing_id] += (mortality_scalar * GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[guildcase].speciesParams[Mdt_id]);
     
     if(bm->flagdietcheck) {
         if (habitat == SED) {
@@ -2130,7 +2156,7 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
             this_layer = bm->current_layer;
         }
 
-        bm->totDiet[bm->current_box][this_layer][guildcase][cohort][prey] += (GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[guildcase].speciesParams[Mdt_id]);
+        bm->totDiet[bm->current_box][this_layer][guildcase][cohort][prey] += (mortality_scalar * GRAZEinfo[prey][prey_chrt][habitat] * biomass_correction * FunctGroupArray[guildcase].speciesParams[Mdt_id]);
         
         
         /*

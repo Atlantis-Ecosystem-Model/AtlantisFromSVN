@@ -290,7 +290,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 static void Reconcile_Global_Values(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp);
 static void Check_Prey_Is_Finite(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat_type);
 static void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, BoxLayerValues *boxLayerInfo, FILE *llogfp);
-
+void Scale_Detritus_Mortality(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo);
 
 /**
  * \brief Call the process function for the given group.
@@ -419,7 +419,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	HABITAT_TYPES habitat_type = WC;
 	int index;
 	int isGlobal;
-
+	double mortality_scalar = 1.0;
 	//printf("Creating initialBiomass arrays\n");
 
 	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
@@ -616,6 +616,20 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
         }
 	}
 
+	/* Do scaling of dead due to fishing in one go now */
+	if(bm->scale_all_mortality == TRUE){
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			for(cohort=0; cohort<FunctGroupArray[guild].numCohorts; cohort++){
+				/* If there is a scalar to apply then grab it now */
+				mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
+
+				FunctGroupArray[guild].dead[cohort] = FunctGroupArray[guild].dead[cohort] * mortality_scalar;
+
+			}
+		}
+	}
+
+
 	/********************** ECOLOGICAL INDICATORS *******************************/
 
 	if (it_count == 1) {
@@ -786,6 +800,9 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	}
 
 	if(bm->track_contaminants){
+
+		//Calculate_Species_Contaminant_Decay(bm, boxLayerInfo, WC, dtsz);
+
 		Species_Contaminant_Uptake(bm, boxLayerInfo, WC, dtsz);
 		Degrade_Contaminants(bm, boxLayerInfo, WC, dtsz);
 		Calculate_Contaminants_Flux(bm, boxLayerInfo, WC);
@@ -1001,6 +1018,11 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 				break;
 			}
 		}
+	}
+
+	/* if scaling mortality values handle the detritus groups now - just do it in one go */
+	if(bm->scale_all_mortality == TRUE){
+		Scale_Detritus_Mortality(bm, boxLayerInfo);
 	}
 
 	/* These are separate as the order is important to get the same output files */
@@ -1757,6 +1779,11 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 		}
 	}
 
+	/* if scaling mortality values handle the detritus groups now - just do it in one go */
+	if(bm->scale_all_mortality == TRUE){
+		Scale_Detritus_Mortality(bm, boxLayerInfo);
+	}
+
 	/**
 	 Labile detritus in sediment
 	 **/
@@ -1778,6 +1805,9 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 
 	/* Uptake of contaminants */
 	if(bm->track_contaminants){
+
+		//Calculate_Species_Contaminant_Decay(bm, boxLayerInfo, SED, dtsz);
+
 		Species_Contaminant_Uptake(bm, boxLayerInfo, SED, dtsz);
 		/*if(bm->current_box == 1 && bm->dayt > 10)
 			fprintf(bm->logFile, "after Species_Contaminant_Uptake - Arsenic in sed flux 1:0 = %e\n", boxLayerInfo->localSEDFlux[1499]);*/
@@ -2040,7 +2070,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	double Epifauna = 0, Infauna = 0;
     //double biomass = 0;
     double base_area, tree_diam;
-    
+	double mortality_scalar = 1.0;
 	int isGlobal;
 	double *initialIceBiomass;
 	//printf("Creating initialBiomass epi arrays\n");
@@ -2280,6 +2310,20 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
         }
 	}
 
+	/* Do scaling of dead due to fishing in one go now */
+	if(bm->scale_all_mortality == TRUE){
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			for(cohort=0; cohort<FunctGroupArray[guild].numCohorts; cohort++){
+				/* If there is a scalar to apply then grab it now */
+				mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
+
+				FunctGroupArray[guild].dead[cohort] = FunctGroupArray[guild].dead[cohort] * mortality_scalar;
+
+			}
+		}
+	}
+
+
 	/****************************** ECOLOGICAL INDICATORS *******************************/
 	if (it_count == 1) {
 		DivHere = 0;
@@ -2418,6 +2462,9 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	}*/
 
 	if(bm->track_contaminants){
+
+		//Calculate_Species_Contaminant_Decay(bm, boxLayerInfo, EPIFAUNA, dtsz);
+
 		Species_Contaminant_Uptake(bm, boxLayerInfo, EPIFAUNA, dtsz);
 		Degrade_Contaminants(bm, boxLayerInfo, EPIFAUNA, dtsz);
 		Calculate_Contaminants_Flux(bm, boxLayerInfo, EPIFAUNA);
@@ -2694,6 +2741,11 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 			}
 
 		}
+	}
+
+	/* if scaling mortality values handle the detritus groups now - just do it in one go */
+	if(bm->scale_all_mortality == TRUE){
+		Scale_Detritus_Mortality(bm, boxLayerInfo);
 	}
 
 	/**
@@ -3155,7 +3207,6 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 
     //DON	double DON;
 	/* Define nutrient and primary producer names */
-	double DIN;	/* DISSOLVED INORGANIC NITROGEN */
 
 	/* Define detritus names */
 	//double   DONremin;
@@ -3276,12 +3327,12 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 
 	/****************************** ECOLOGICAL PROCESSES *********************************/
 	/**
-	 DIN
+	 DIN - store here so we can use it later in the group process functions
 	 **/
-	DIN = NO + NH;
+	boxLayerInfo->DIN = NO + NH;
 
-	if (!DIN) {
-		DIN = bm->min_pool;
+	if (!boxLayerInfo->DIN) {
+		boxLayerInfo->DIN = bm->min_pool;
 		fprintf(llogfp, "Time: %e, box: %d, layer: %d had to reset DIN in ice to minpool as was = 0\n", bm->dayt, bm->current_box, bm->current_layer);
 		warn("Time: %e, box: %d, layer: %d had to reset DIN in ice to minpool as was = 0\n", bm->dayt, bm->current_box, bm->current_layer);
 	}
@@ -4308,4 +4359,41 @@ void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, Box
 	if(bm->track_contaminants){
 		Init_Contaminant_Transfer_Values(bm);
 	}
+}
+
+/**
+ * If we are using external spatial mortality and we are scaling all mortality not just linear mortality
+ * we need to scale the detritus groups if requested.
+ *
+ * If the group has not been included we will just be scaling by 1.0 so no change.
+ *
+ *
+ */
+
+void Scale_Detritus_Mortality(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo){
+
+	int kij;
+	double mortality_scalar;
+
+	/* If there is a scalar to apply then grab it now */
+	mortality_scalar = Ecology_Get_Mortality_Scalar(bm, RefDetIndex, 0);
+
+	for (kij = 0; kij < bm->num_active_habitats; kij++) {
+		boxLayerInfo->DetritusLost[kij][DRdet_id] = mortality_scalar * boxLayerInfo->DetritusLost[kij][DRdet_id];
+	}
+
+	/* If there is a scalar to apply then grab it now */
+	mortality_scalar = Ecology_Get_Mortality_Scalar(bm, LabDetIndex, 0);
+
+	for (kij = 0; kij < bm->num_active_habitats; kij++) {
+		boxLayerInfo->DetritusLost[kij][DLdet_id] = mortality_scalar * boxLayerInfo->DetritusLost[kij][DLdet_id];
+	}
+
+	/* If there is a scalar to apply then grab it now */
+	mortality_scalar = Ecology_Get_Mortality_Scalar(bm, CarrionIndex, 0);
+
+	for (kij = 0; kij < bm->num_active_habitats; kij++) {
+		boxLayerInfo->DetritusLost[kij][DCdet_id] = mortality_scalar * boxLayerInfo->DetritusLost[kij][DCdet_id];
+	}
+
 }

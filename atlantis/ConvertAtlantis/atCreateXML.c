@@ -121,10 +121,7 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 	int found = FALSE;
 	char lengthStr[100];
 	int lengthValue;
-
-#ifdef CHECK_DUPS
 	long filePosition;
-#endif
 
 	xmlNodePtr newnode;
 	regex_t regBuffer;
@@ -212,17 +209,17 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 				found = TRUE;
 
 				/* Preprocessor that will check for duplicate values in the input file. Makes loading files lots slower */
-#ifdef CHECK_DUPS
-				/* Store the current file pointer */
-				filePosition = ftell(inputFP);
-				/* Check we don't have any duplicate entries */
-				set_keyprm_errfn(quiet);
-				if(skipToKeyEndNoRewind(inputFP,varStr) > 0){
-					quit("Duplicate key found %s\n", varStr);
-					abort();
+				if (bm->check_dups == TRUE){
+					/* Store the current file pointer */
+					filePosition = ftell(inputFP);
+					/* Check we don't have any duplicate entries */
+					set_keyprm_errfn(quiet);
+					if(skipToKeyEndNoRewind(inputFP,varStr) > 0){
+						quit("Duplicate key found %s\n", varStr);
+						abort();
+					}
+					fseek(inputFP, filePosition, SEEK_SET);
 				}
-				fseek(inputFP, filePosition, SEEK_SET);
-#endif
 			}
 		}
 	}
@@ -951,6 +948,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	regex_t regBuffer;
 	int guild, index;
 	int *guildCheck = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, FALSE);
+	long filePosition;
 
 	/* Get the index of this paramID in the speciesParamStructArray structure - done this way so the
 	 * values in speciesParamStructArray don't have to be in any particular order
@@ -994,6 +992,20 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 			//printf("buf = %s\n", tempBuf);
 			// Get the first token in the line.
 			varStr = strtok(tempBuf, seps);
+
+			if (bm->check_dups == TRUE){
+
+				/* Store the current file pointer */
+				filePosition = ftell(inputFP);
+				/* Check we don't have any duplicate entries */
+				set_keyprm_errfn(quiet);
+				if(skipToKeyEndNoRewind(inputFP,varStr) > 0){
+					quit("Duplicate key found %s\n", varStr);
+					abort();
+				}
+				fseek(inputFP, filePosition, SEEK_SET);
+
+			}
 
 			//printf("varStr  = %s\n", varStr);
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {

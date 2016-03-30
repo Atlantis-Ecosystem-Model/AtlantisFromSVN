@@ -90,7 +90,7 @@ void Box_Ice_Flux(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 		/* Final flux and nutrient concentration */
 		final_flux = (brine_flux + freeze_flux + diffusive_flux) * bm->dt;
 
-		//TODO BEC - Check with Beth
+		//TODO BEC - Check with Beth - time is already taken into account in the ice growth rate.
 		final_flux = (brine_flux + freeze_flux + diffusive_flux);// * bm->dt;
 
 		/* Update the tracer fields */
@@ -197,7 +197,7 @@ void Box_Ice_Light_Level(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 		 *
 		 * Get k_a for absorption in the algal layer, units are
 		 * m^-1 light attenuation in algal layer per metre.
-		 *lighttop
+		 * lighttop
 		 * Could just do a test on (FunctGroupArray[sp].isPrimaryProducer == TRUE)
 		 * as don't expect macrophytes, but just in case do the following to
 		 * be consistent with the open water form
@@ -206,12 +206,14 @@ void Box_Ice_Light_Level(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 		 * */
 		phytoBiomass = k_w_shallow;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].isPrimaryProducer == TRUE){
-				if (FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType == SM_PHY || FunctGroupArray[guild].groupType == DINOFLAG
-						|| FunctGroupArray[guild].groupType == MICROPHTYBENTHOS) {
+			/* Normal primary producer groups are not defined in ice - would need to change code if this is required. */
+			if(FunctGroupArray[guild].habitatType == ICE_BASED && FunctGroupArray[guild].isPrimaryProducer == TRUE){
+//			if (FunctGroupArray[guild].isPrimaryProducer == TRUE){
+//				if (FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType == SM_PHY || FunctGroupArray[guild].groupType == DINOFLAG
+//						|| FunctGroupArray[guild].groupType == MICROPHTYBENTHOS) {
 					if(Y1[FunctGroupArray[guild].totNTracers[0]] > bm->min_pool)
 						phytoBiomass += Y1[FunctGroupArray[guild].totNTracers[0]];
-				}
+				//}
 			}
 		}
 
@@ -285,7 +287,7 @@ void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp)
 	IceModel *ice = &pBox->ice;
 
 	/* Get current temperature */
-	current_temp = ice->tr[Temp_i][ice_layer];
+	current_temp = ice->tr[ice_layer][Temp_i];
 
 	/* Set ice dwelling species parameters - starting with the algae */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -671,7 +673,7 @@ int Ice_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 	return TRUE;
 }
 /**
- *	\brief Availability in the sediment
+ *	\brief Availability in the Ice
  *
  */
 static double Ice_Avail(MSEBoxModel *bm, double sp, double Depth) {
