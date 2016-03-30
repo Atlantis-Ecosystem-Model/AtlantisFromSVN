@@ -5,8 +5,8 @@ atlantis3dir=$(includedir)/atlantismain
 atlantis3_SOURCES = atlantismain.c atlantisboxmodel.h
 
 atlantis3_LDADD = -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage -latharvest \
-    -latimplementation -latReportCard -latphysics -latConvertAtlantis -latlantisutil -lsjwlib -latSS3Link \
-    -latindustry
+    -latimplementation -latReportCard -latindustry -latphysics -latConvertAtlantis -latlantisutil -lsjwlib -latSS3Link
+    
 
 SVNWCPATH = -D'ATLANTIS_WCPATH="$(shell svn info  ../| grep URL | sed  's/URL: //g')"'
 SVNWCDATE = -D'ATLANTIS_WCDATE="$(shell svn info  ../| grep "Last Changed Date:" | sed  's/Last Changed Date: //g')"'
