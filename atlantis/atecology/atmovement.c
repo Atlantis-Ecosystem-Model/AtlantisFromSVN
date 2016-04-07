@@ -974,7 +974,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						 in the winter.  */
 
 						oldsn = VERTinfo[sp][n][SN_id];
-						FSMG_grow = 1.0 + (MIGRATION[sp].growth[stage][qid] * migtime / 364.0) / X_RS;
+                        if(bm->flag_replicated_old)
+                            FSMG_grow = 1.0 + (MIGRATION[sp].growth[stage][qid] * migtime / 364.0) / X_RS;
+                        else
+                            FSMG_grow = 1.0 + (MIGRATION[sp].growth[stage][qid] * migtime / 364.0) / X_RS;
 						VERTinfo[sp][n][SN_id] = (oldsn * oldden + MIGRATION[sp].SN[n][qid] * FSMG_grow * mignum_actual) / (totden[sp][n]
 								+ small_num);
 
@@ -1078,6 +1081,11 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			 would need to change if other feeding types are used regularly and if depth related
 			 changes in feeding efficiency guiding feeding depths */
 			sp_ddepend_move = (int) (FunctGroupArray[sp].speciesParams[ddepend_move_id]);
+            
+            // Allow for vertical movement only - over-write movement case 
+            if(FunctGroupArray[sp].sp_geo_move == FALSE)
+                sp_ddepend_move = sedentary_move;
+
 			age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
 			spSpeed = FunctGroupArray[sp].speciesParams[Speed_id];
 			min_temp_sp = FunctGroupArray[sp].speciesParams[min_move_temp_id];
@@ -1411,89 +1419,69 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							}
 							*/
 
-							/* Allow for vertical movement only */
-							if(FunctGroupArray[sp].sp_geo_move == FALSE){
-								if (n < age_mat) {
-									vertdistrib = tempdistrib[k][juv_id];
-								}else{
-									vertdistrib = tempdistrib[k][adult_id];
-
-								}
-								/* percentage in this layer is vertical dist * percentage in this box. Means no H movement but allows for V movement. */
-								newden[sp][n][k][ij] = vertdistrib * boxden[ij][n];
-
-							}else{
-
-								switch (sp_ddepend_move) {
+                            switch (sp_ddepend_move) {
 								case weight_ddepend:
 								case switch_ddepend:
 								case only_ddepend:
 
-									/* If using weighted density dependent movement (weights slow movement but still drift
-									 as if ideal free distributed then determine ideal distribution */
-									/* FIX -- may want to have depth based on roc too not just always at optimal,
-									 otherwise with conditions change may not see distribution changes */
-									vertdistrib = tempdistrib[k][stage];
+                                /* If using weighted density dependent movement (weights slow movement but still drift
+                                as if ideal free distributed then determine ideal distribution */
+                                /* FIX -- may want to have depth based on roc too not just always at optimal,
+                                otherwise with conditions change may not see distribution changes */
+                                vertdistrib = tempdistrib[k][stage];
 
-									if(!stage) {
-										thiscase1 = 1;
-										thiscase2 = 1;
-									} else {
-										thiscase1 = 0;
-										thiscase2 = 0;
-										if(!sp_feed_while_spawn && sp_spawn_now)
-											thiscase1 = 1;
-										if(!sp_feed_while_spawn && !sp_spawn_now)
-											thiscase2 = 1;
-									}
-									if (sp_ddepend_move == only_ddepend) {
-										thiscase2 = 1;
-										thiscase1 = 0;
-									}
+                                if(!stage) {
+                                    thiscase1 = 1;
+                                    thiscase2 = 1;
+                                } else {
+                                    thiscase1 = 0;
+                                    thiscase2 = 0;
+                                    if(!sp_feed_while_spawn && sp_spawn_now)
+                                        thiscase1 = 1;
+                                    if(!sp_feed_while_spawn && !sp_spawn_now)
+                                        thiscase2 = 1;
+                                }
+                                if (sp_ddepend_move == only_ddepend) {
+                                    thiscase2 = 1;
+                                    thiscase1 = 0;
+                                }
 
-									/* Find other migration pressure */
-									if (thiscase1 || (sp_ddepend_move != switch_ddepend)) {
-										if (qrt < 3)
-											spawnmove = bm->HowFar * (bm->distrib[ij][qrt + 1][stage][sp] - bm->distrib[ij][qrt][stage][sp])
-													+ bm->distrib[ij][qrt][stage][sp];
-										else
-											spawnmove = bm->HowFar * (bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp]) + bm->distrib[ij][qrt][stage][sp];
-									} else if (thiscase2){
-										/* If case where use perscribed spawning movement in spawning season and juvenile
-										 * or not spawning and using case where use forage only in non-spawning period,
-										 * then assume always use forage dependent movement alone, so set spawn_move = 1.0 so
-										 * that it makes no contribution.
-										 */
-										spawnmove = 1.0;
-									}
+                                /* Find other migration pressure */
+                                if (thiscase1 || (sp_ddepend_move != switch_ddepend)) {
+                                    if (qrt < 3)
+                                        spawnmove = bm->HowFar * (bm->distrib[ij][qrt + 1][stage][sp] - bm->distrib[ij][qrt][stage][sp])
+                                                + bm->distrib[ij][qrt][stage][sp];
+                                    else
+                                        spawnmove = bm->HowFar * (bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp]) + bm->distrib[ij][qrt][stage][sp];
+                                } else if (thiscase2){
+                                    /* If case where use perscribed spawning movement in spawning season and juvenile
+                                     * or not spawning and using case where use forage only in non-spawning period,
+                                     * then assume always use forage dependent movement alone, so set spawn_move = 1.0 so
+                                     * that it makes no contribution.
+                                     */
+                                    spawnmove = 1.0;
+                                }
 
-									/* Find feeding migration pressure.
-									 For animals (e.g. dolphins) where stay with mother
-									 until mature have the juveniles stay with mother via
-									 basing their allocation on that of the older age group(s) */
+                                /* Find feeding migration pressure.
+                                For animals (e.g. dolphins) where stay with mother
+                                until mature have the juveniles stay with mother via
+                                basing their allocation on that of the older age group(s) */
 
 
-									if( (flagmother > 0) && (n < age_mat) ){
-										newden[sp][n][k][ij] = spawnmove * roc[ij][age_mat] / (totroc[age_mat] + small_num);
-									}else{
-										newden[sp][n][k][ij] = spawnmove * roc[ij][n] / (totroc[n] + small_num);
-									}
-									orig_newden = newden[sp][n][k][ij];
+                                if( (flagmother > 0) && (n < age_mat) ){
+                                    newden[sp][n][k][ij] = spawnmove * roc[ij][age_mat] / (totroc[age_mat] + small_num);
+                                }else{
+                                    newden[sp][n][k][ij] = spawnmove * roc[ij][n] / (totroc[n] + small_num);
+                                }
+                                orig_newden = newden[sp][n][k][ij];
 
-									// This needs to be a minimum (so never goes negative), but we need to multiply with vertdistrib AFTER this
-									// step so that distinguish horizontal and vertical movement limitations
-									newden[sp][n][k][ij] = min(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
-										+ currentden[sp][n][k][ij];
-									newden[sp][n][k][ij] *= vertdistrib;
+                                // This needs to be a minimum (so never goes negative), but we need to multiply with vertdistrib AFTER this
+                                // step so that distinguish horizontal and vertical movement limitations
+                                newden[sp][n][k][ij] = min(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
+                                    + currentden[sp][n][k][ij];
+                                newden[sp][n][k][ij] *= vertdistrib;
 
-									/**
-									if(do_debug2 && (sp == bm->which_check)){
-										fprintf(llogfp,"Time: %e, %s-%d in box%d-%d newden = %.20e, vertdistrib = %.20e, currentden: %.20e, spawnmove = %.20e, roc = %.20e, totroc = %.20e\n",
-												bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, newden[sp][n][k][ij], vertdistrib, currentden[sp][n][k][ij], spawnmove, roc[ij][n], totroc[n]);
-									}
-									**/
-
-									if(newden[sp][n][k][ij]  < 0){
+                                if(newden[sp][n][k][ij]  < 0){
 										printf("Error in Ecology_Total_Verts_And_Migration\n");
 										printf("newden[%s][%d][%d][%d] = %.20e\n", FunctGroupArray[sp].groupCode, n, k, ij, newden[sp][n][k][ij]);
 										printf("currentden[%s][%d][%d][%d] = %.20e orig_newden = %.20e\n",
@@ -1502,110 +1490,97 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										printf("spSpeed  = %.20e,  dt = %.20e, bm->width = %.20e, vertdistrib = %.20e\n", spSpeed, dt, bm->width, vertdistrib);
 										printf("spawnmove = %.20e roc = %.20e totroc = %.20e (age_mat: %d roc-age_mat: %.20e totroc-age_mat: %.20e)\n", spawnmove, roc[ij][n], totroc[n], age_mat, roc[ij][age_mat], totroc[age_mat]);
 										quit("");
-									}
+                                }
 
-									break;
-								case sticky_ddepend:
-									/* FIX -- may want to have depth based on roc too not just always at optimal,
-									 otherwise with conditions change may not see distribution changes */
-									vertdistrib = tempdistrib[k][stage];
-									/* Find other migration pressure */
-									if (qrt < 3)
-										spawnmove = bm->HowFar * (bm->distrib[ij][qrt + 1][stage][sp] - bm->distrib[ij][qrt][stage][sp]) + bm->distrib[ij][qrt][stage][sp];
-									else
-										spawnmove = bm->HowFar * (bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp]) + bm->distrib[ij][qrt][stage][sp];
+                                break;
+                            case sticky_ddepend:
+                                /* FIX -- may want to have depth based on roc too not just always at optimal,
+                                    otherwise with conditions change may not see distribution changes */
+                                vertdistrib = tempdistrib[k][stage];
+                                /* Find other migration pressure */
+                                if (qrt < 3)
+                                    spawnmove = bm->HowFar * (bm->distrib[ij][qrt + 1][stage][sp] - bm->distrib[ij][qrt][stage][sp]) + bm->distrib[ij][qrt][stage][sp];
+                                else
+                                    spawnmove = bm->HowFar * (bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp]) + bm->distrib[ij][qrt][stage][sp];
 
-									/* For animals (e.g. dolphins) where stay with mother
-									 until mature have the juveniles stay with mother via
-									 basing their allocation on that of the older age group(s).
-									 Also use averaged sized individual for comparison purposes */
-									if ((flagmother > 0) && (n < age_mat)) {
+                                /* For animals (e.g. dolphins) where stay with mother
+                                until mature have the juveniles stay with mother via
+                                basing their allocation on that of the older age group(s).
+                                Also use averaged sized individual for comparison purposes */
+                                if ((flagmother > 0) && (n < age_mat)) {
 
-										if ((roc[ij][age_mat] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id]))
-											newden[sp][n][k][ij] = spawnmove * vertdistrib * boxden[ij][n];
-										else {
-											newden[sp][n][k][ij] = spawnmove * leftden[sp][n] * roc[ij][age_mat] / (totroc[age_mat] + small_num);
+                                    if ((roc[ij][age_mat] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id]))
+                                        newden[sp][n][k][ij] = spawnmove * vertdistrib * boxden[ij][n];
+                                    else {
+                                        newden[sp][n][k][ij] = spawnmove * leftden[sp][n] * roc[ij][age_mat] / (totroc[age_mat] + small_num);
 
-											// This needs to be a minimum (so never goes negative), but we need to multiply with vertdistrib AFTER this
-											// step so that distinguish horizontal and vertical movement limitations
-											newden[sp][n][k][ij] = min(1.0, (spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
-													+ currentden[sp][n][k][ij];
-											newden[sp][n][k][ij] *= vertdistrib;
-										}
-									} else {
+                                        // This needs to be a minimum (so never goes negative), but we need to multiply with vertdistrib AFTER this
+                                        // step so that distinguish horizontal and vertical movement limitations
+                                        newden[sp][n][k][ij] = min(1.0, (spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
+                                                + currentden[sp][n][k][ij];
+                                        newden[sp][n][k][ij] *= vertdistrib;
+                                    }
+                                } else {
+                                    if ((roc[ij][n] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id])) {
+                                        newden[sp][n][k][ij] = spawnmove * vertdistrib * boxden[ij][n];
+                                    } else {
+                                        newden[sp][n][k][ij] = spawnmove * leftden[sp][n] * roc[ij][n] / (totroc[n] + small_num);
 
-										if ((roc[ij][n] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id])) {
-											newden[sp][n][k][ij] = spawnmove * vertdistrib * boxden[ij][n];
-										} else {
-											newden[sp][n][k][ij] = spawnmove * leftden[sp][n] * roc[ij][n] / (totroc[n] + small_num);
+                                        // This needs to be a minimum (so never goes negative), but we need to multiply with vertdistrib AFTER this
+                                        // step so that distinguish horizontal and vertical movement limitations
+                                        newden[sp][n][k][ij] = min(1.0, (spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
+                                                + currentden[sp][n][k][ij];
+                                        newden[sp][n][k][ij] *= vertdistrib;
+                                    }
+                                }
 
-											// This needs to be a minimum (so never goes negative), but we need to multiply with vertdistrib AFTER this
-											// step so that distinguish horizontal and vertical movement limitations
-											newden[sp][n][k][ij] = min(1.0, (spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
-													+ currentden[sp][n][k][ij];
-											newden[sp][n][k][ij] *= vertdistrib;
-										}
-									}
+                                break;
+                            case sedentary_move:
+                                vertdistrib = tempdistrib[k][stage];
+                                newden[sp][n][k][ij] = vertdistrib * boxden[ij][n];
+                                break;
+                            case perscribed_move:
+                                /* Used prescribed migration routes */
+                                vertdistrib = tempdistrib[k][stage];
 
+                                if (qrt < 3)
+                                    newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (bm->distrib[ij][qrt + 1][stage][sp] - bm->distrib[ij][qrt][stage][sp])
+                                            + bm->distrib[ij][qrt][stage][sp]);
+                                else
+                                    newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp])
+                                            + bm->distrib[ij][qrt][stage][sp]);
 
-									break;
-								case sedentary_move:
-									vertdistrib = tempdistrib[k][stage];
-									newden[sp][n][k][ij] = vertdistrib * boxden[ij][n];
-									break;
-								case perscribed_move:
-									/* Used prescribed migration routes */
-									vertdistrib = tempdistrib[k][stage];
+                                if (bm->flag_move_habdepend) {
+                                    newden[sp][n][k][ij] *= bm->refuge_status[sp][ij][stage];
+                                }
 
-									if (qrt < 3)
-										newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (bm->distrib[ij][qrt + 1][stage][sp] - bm->distrib[ij][qrt][stage][sp])
-												+ bm->distrib[ij][qrt][stage][sp]);
-									else
-										newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp])
-												+ bm->distrib[ij][qrt][stage][sp]);
+                                break;
+                            case homerange_move:
+                                /* Use home ranges
 
-									if (bm->flag_move_habdepend) {
-										newden[sp][n][k][ij] *= bm->refuge_status[sp][ij][stage];
-									}
+                                    This distributes individuals across home-range based on weighted averages
+                                    (where weights are areas of boxes in the home range). The individuals are
+                                    drawn from the matrix that keeps track of the numbers of animals in each
+                                    home range.
+                                 
+                                    Note HomeRangeTotal is proportion of the total population in each home range
+                                    whereas rangewgt is the proportion of those in home range x in the current cell
+                                    */
+                                vertdistrib = tempdistrib[k][stage];
 
-									/**
-									if(do_debug2){
-										fprintf(bm->logFile, "Time: %e (qrt: %d) %s-%d (stage %d) in box %d-%d newden %e, vertdistrib %e, bm->distrib %e\n",
-												bm->dayt, qrt, FunctGroupArray[sp].groupCode, n, stage, ij, k, newden[sp][n][k][ij], vertdistrib, bm->distrib[ij][qrt][stage][sp]);
-									}
-									**/
-
-									break;
-								case homerange_move:
-									/* Use home ranges
-
-									 This distributes individuals across home-range based on weighted averages
-									 (where weights are areas of boxes in the home range). The individuals are
-									 drawn from the matrix that keeps track of the numbers of animals in each
-									 home range.
-
-									 Note HomeRangeTotal is proportion of the total population in each home range
-									 whereas rangewgt is the proportion of those in home range x in the current cell
-									 */
-									vertdistrib = tempdistrib[k][stage];
-
-									newden[sp][n][k][ij] = 0;
-									for (rij = 0; rij < bm->boxes[ij].HomeRangeInfo[sp].n; rij++) {
-										rangeid = bm->boxes[ij].HomeRangeInfo[sp].ids[rij];
-										newden[sp][n][k][ij] += vertdistrib * bm->HomeRangeTotal[sp][n][rangeid] * bm->boxes[ij].HomeRangeInfo[sp].rangewgt[rij];
-									}
-
-									if (bm->flag_move_habdepend) {
-										newden[sp][n][k][ij] *= bm->refuge_status[sp][ij][stage];
-									}
-
-									break;
-								default:
-									quit("No such ddepend flag value (%d) for %s\n", sp_ddepend_move, FunctGroupArray[sp].groupCode);
-									break;
-								}
-
-							}
+                                newden[sp][n][k][ij] = 0;
+                                for (rij = 0; rij < bm->boxes[ij].HomeRangeInfo[sp].n; rij++) {
+                                    rangeid = bm->boxes[ij].HomeRangeInfo[sp].ids[rij];
+                                    newden[sp][n][k][ij] += vertdistrib * bm->HomeRangeTotal[sp][n][rangeid] * bm->boxes[ij].HomeRangeInfo[sp].rangewg[rij];
+                                }
+                                if (bm->flag_move_habdepend) {
+                                    newden[sp][n][k][ij] *= bm->refuge_status[sp][ij][stage];
+                                }
+                                break;
+                            default:
+                                quit("No such ddepend flag value (%d) for %s\n", sp_ddepend_move, FunctGroupArray[sp].groupCode);
+                                break;
+                            }
 
 							/* Do a check to see how we are travelling so far */
 							if(newden[sp][n][k][ij]  < 0){
