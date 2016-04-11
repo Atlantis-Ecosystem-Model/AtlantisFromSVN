@@ -523,7 +523,7 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype) {
 	if(bm->ice_on){
 		icedim[0] = ncdimid(fid, "t");
 		icedim[1] = ncdimid(fid, "b");
-		icedim[2] = ncdimid(fid, "iz");
+		icedim[2] = ncdimid(fid, "icenz");
 	}
 
 	/* Loop over the tracers */
