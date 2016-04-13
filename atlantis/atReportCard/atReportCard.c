@@ -144,7 +144,7 @@ void Report_Card_Free(MSEBoxModel *bm) {
 	}
 
 	free2d(bm->reportCard->regionBoxContributions);
-
+	free(bm->reportCard->includeBox);
 	free(bm->reportCard->regions);
 	free(bm->reportCard->measures);
 	free(bm->reportCard->subIndicators);
@@ -164,7 +164,7 @@ void Map_Report_Card_Tracers(MSEBoxModel *bm){
 	for(index = 0; index < bm->reportCard->numMeasures; index++){
 		for( t = 0; t < bm->reportCard->measures[index].numTracers; t++){
 
-			if( bm->reportCard->measures[index].samplingLocation == SAMPLE_EPI){
+			if( bm->reportCard->measures[index].samplingLocation == SAMPLE_EPI || bm->reportCard->measures[index].samplingLocation == SAMPLE_EPI_FIRST){
 
 				tracerIndex = Util_Get_EPI_Index(bm, bm->einfo, bm->nepi, bm->reportCard->measures[index].tracerNames[t]);
 
@@ -222,7 +222,7 @@ void Map_Report_Card_Measures(MSEBoxModel *bm){
 				quit("");
 
 			}
-			bm->reportCard->subIndicators[index].measureIndicies[index] = measureIndex;
+			bm->reportCard->subIndicators[index].measureIndicies[t] = measureIndex;
 		}
 	}
 }
@@ -240,6 +240,9 @@ void Map_Report_Card_Sub_Indicators(MSEBoxModel *bm){
 
 			measureIndex = -1;
 
+			printf("bm->reportCard->indicators[index].subIndicatorNames[t = %d] = %s\n", t, bm->reportCard->indicators[index].subIndicatorNames[t]);
+
+
 			for(i = 0; i < bm->reportCard->numSubIndicators; i++){
 				if(strcmp(bm->reportCard->indicators[index].subIndicatorNames[t], bm->reportCard->subIndicators[i].name) == 0){
 					measureIndex = i;
@@ -248,12 +251,12 @@ void Map_Report_Card_Sub_Indicators(MSEBoxModel *bm){
 			}
 
 			if(measureIndex == -1){
-				fprintf(stderr, "ERROR: Map_Report_Card_Measures Measure %s not found. \nThis measure has been mapped to the Report Card sub-indicator %s.",
-						bm->reportCard->indicators[index].subIndicatorNames[t], bm->reportCard->indicators[index].name);
+				fprintf(stderr, "ERROR: Map_Report_Card_Sub_Indicators Measure %d, '%s' not found. \nThis measure has been mapped to the Report Card sub-indicator %s.",
+						t, bm->reportCard->indicators[index].subIndicatorNames[t], bm->reportCard->indicators[index].name);
 				quit("");
 
 			}
-			bm->reportCard->subIndicators[index].measureIndicies[index] = measureIndex;
+			bm->reportCard->indicators[index].subIndicatorIndicies[t] = measureIndex;
 		}
 	}
 }
@@ -273,9 +276,9 @@ void Calculate_Box_Guildlines(MSEBoxModel *bm){
 
 	for(index = 0; index < bm->reportCard->numMeasures; index++){
 
-
 		for (ij = 0; ij < bm->nbox; ij++) {
 
+			bm->reportCard->includeBox[ij] = 0;
 			if (bm->boxes[ij].type != LAND && bm->boxes[ij].type != BOUNDARY) {
 
 				bm->reportCard->measures[index].boxGuidelines[ij] = 0;
@@ -284,9 +287,20 @@ void Calculate_Box_Guildlines(MSEBoxModel *bm){
 					bm->reportCard->measures[index].boxGuidelines[ij] +=
 							(bm->reportCard->regionBoxContributions[ij][region] * bm->reportCard->measures[index].regionGuidelines[region]);
 
+					if(bm->reportCard->regionBoxContributions[ij][region] > 0)
+						bm->reportCard->includeBox[ij] = 1;
 					//fprintf(bm->logFile, "bm->reportCard->measures[index].boxGuidelines[ij = %d] = %e\n", ij, bm->reportCard->measures[index].boxGuidelines[ij]);
 
+					if(bm->reportCard->measures[index].guidelineType == NON_EVEN_GUIDELINES || bm->reportCard->measures[index].guidelineType == NON_EVEN_GUIDELINES_REVERSED){
+
+						bm->reportCard->measures[index].boxMinDistance[ij] +=
+								(bm->reportCard->regionBoxContributions[ij][region] * bm->reportCard->measures[index].regionMinDistance[region]);
+
+						bm->reportCard->measures[index].boxMaxDistance[ij] +=
+								(bm->reportCard->regionBoxContributions[ij][region] * bm->reportCard->measures[index].regionMaxDistance[region]);
+					}
 				}
+
 			}
 		}
 	}
@@ -317,7 +331,7 @@ void Set_Region_Guildlines(MSEBoxModel *bm){
 					bm->reportCard->measures[index].regionGuidelines[region] = bm->reportCard->measures[index].regionGuidelines_Season2[region];
 				}
 
-				fprintf(bm->logFile, "bm->reportCard->measures[index].regionGuidelines[region = %d] = %e\n", region, bm->reportCard->measures[index].regionGuidelines[region]);
+				//fprintf(bm->logFile, "bm->reportCard->measures[index].regionGuidelines[region = %d] = %e\n", region, bm->reportCard->measures[index].regionGuidelines[region]);
 			}
 
 			for (ij = 0; ij < bm->nbox; ij++) {

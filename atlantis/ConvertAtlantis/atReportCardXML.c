@@ -48,7 +48,7 @@ void RegionBoxContribXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 
 void createMeasureXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
-	int num_measures, measureIndex;
+	int num_measures, measureIndex, guideline_type, num_classifications, class;
 	xmlNodePtr groupingNode, subGroupingNode;
 	char paramString[STRLEN], groupString[STRLEN];
 
@@ -79,16 +79,68 @@ void createMeasureXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 		sprintf(paramString, "measure.%d.guideline_type", measureIndex);
 		Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Guideline type", "", XML_TYPE_INTEGER,"");
 
-
-
+		guideline_type = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, subGroupingNode, integer_check, paramString);
 
 		sprintf(paramString, "measure.%d.region_guidelines", measureIndex);
 		Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
 					"The region guideline values",
 					"", XML_TYPE_FLOATARRAY, -1, FALSE, NULL, NULL);
 
+
+		sprintf(paramString, "measure.%d.region_min_distance", measureIndex);
+		Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
+					"The region min distance value - the distance in measure value between 0 and 0.5",
+					"", XML_TYPE_FLOATARRAY, -1, FALSE, NULL, NULL);
+
+		sprintf(paramString, "measure.%d.region_max_distance", measureIndex);
+		Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
+					"The region max distance value - the distance in measure value between 0.5 and 1.0",
+					"", XML_TYPE_FLOATARRAY, -1, FALSE, NULL, NULL);
+
+
 		sprintf(paramString, "measure.%d.guideline_units", measureIndex);
 		Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Measure Units", "", XML_TYPE_STRING,"");
+
+		if(guideline_type == SEAGRASS_GUIDELINES){
+
+			sprintf(paramString, "measure.%d.box_baseline", measureIndex);
+			Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
+						"The baseline value for this indicator per box. This may be calculated later in the future. ",
+						"", XML_TYPE_FLOATARRAY, -1, FALSE, NULL, NULL);
+
+
+			sprintf(paramString, "measure.%d.box_classification", measureIndex);
+			Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
+						"The classification value for this indicator per box. This may be calculated later in the future. ",
+						"", XML_TYPE_INTEGERARRAY, -1, FALSE, NULL, NULL);
+
+			sprintf(paramString, "measure.%d.num_classifications", measureIndex);
+			Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Number of classifications", "", XML_TYPE_INTEGER,"");
+
+			num_classifications = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, subGroupingNode, integer_check, paramString);
+
+			for(class = 0; class < num_classifications; class++){
+				sprintf(paramString, "measure.%d.classification%d_range", measureIndex, class);
+				Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
+							"The threshold levels for this classfication.. ",
+							"", XML_TYPE_FLOATARRAY, -1, FALSE, NULL, NULL);
+			}
+
+			sprintf(paramString, "measure.%d.score_range", measureIndex);
+			Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
+						"The score range. See table 7 of the seagrass report.  ",
+						"", XML_TYPE_FLOATARRAY, -1, FALSE, NULL, NULL);
+
+			sprintf(paramString, "measure.%d.score_lower_bound", measureIndex);
+			Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
+						"The score lower bound.  See table 7 of the seagrass report. ",
+						"", XML_TYPE_FLOATARRAY, -1, FALSE, NULL, NULL);
+
+
+
+		}
+
+
 	}
 }
 

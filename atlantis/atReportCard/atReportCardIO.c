@@ -160,9 +160,10 @@ static int Read_Region_Info(MSEBoxModel *bm, xmlNodePtr groupingNode, char *file
 
 static int Read_Measure_Info(MSEBoxModel *bm, xmlNodePtr groupingNode, char *fileName){
 	char **values;
-	int index, tracerIndex, regionIndex;
+	int index, tracerIndex, regionIndex, boxIndex, classIndex;
 	char paramString[100];
 	double *doubleValues;
+	int *intValues;
 
 	xmlNodePtr subGroupingNode, measureGroupingNode;
 
@@ -219,56 +220,168 @@ static int Read_Measure_Info(MSEBoxModel *bm, xmlNodePtr groupingNode, char *fil
 		bm->reportCard->measures[index].guidelineType = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, measureGroupingNode, no_checking, paramString);
 
 
-		if(bm->reportCard->measures[index].guidelineType == SEASONAL_GUIDELINES){
+		switch(bm->reportCard->measures[index].guidelineType){
 
+		case SEASONAL_GUIDELINES:
 
 			bm->reportCard->measures[index].regionGuidelines_Season1 = Util_Alloc_Init_1D_Double(bm->reportCard->numRegions, 0.0);
 			bm->reportCard->measures[index].regionGuidelines_Season2 = Util_Alloc_Init_1D_Double(bm->reportCard->numRegions, 0.0);
 
 			/* Read in the guideline values */
 			sprintf(paramString, "measure.%d.region_guidelines_season1", index);
-
 			if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, no_checking, paramString, &doubleValues, bm->reportCard->numRegions) == FALSE){
 				quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
 			}
-
 			/* now copy the across */
 			for(regionIndex = 0; regionIndex < bm->reportCard->numRegions  ; regionIndex ++){
 				bm->reportCard->measures[index].regionGuidelines_Season1[regionIndex] = doubleValues[regionIndex];
 			}
-
 			free(doubleValues);
 
 			/* Read in the guideline values */
 			sprintf(paramString, "measure.%d.region_guidelines_season2", index);
-
 			if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, no_checking, paramString, &doubleValues, bm->reportCard->numRegions) == FALSE){
 				quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
 			}
-
 			/* now copy the across */
 			for(regionIndex = 0; regionIndex < bm->reportCard->numRegions  ; regionIndex ++){
 				bm->reportCard->measures[index].regionGuidelines_Season2[regionIndex] = doubleValues[regionIndex];
 			}
-
 			free(doubleValues);
 
-		}else{
+			break;
+
+
+		case NON_EVEN_GUIDELINES:	/* Intentional follow though */
+		case NON_EVEN_GUIDELINES_REVERSED:
+
+			bm->reportCard->measures[index].regionMinDistance = Util_Alloc_Init_1D_Double(bm->reportCard->numRegions, 0.0);
+			bm->reportCard->measures[index].regionMaxDistance = Util_Alloc_Init_1D_Double(bm->reportCard->numRegions, 0.0);
+
+			bm->reportCard->measures[index].boxMinDistance = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+			bm->reportCard->measures[index].boxMaxDistance = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
 
 			/* Read in the guideline values */
 			sprintf(paramString, "measure.%d.region_guidelines", index);
-
 			if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, no_checking, paramString, &doubleValues, bm->reportCard->numRegions) == FALSE){
 				quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
 			}
-
 			/* now copy the across */
 			for(regionIndex = 0; regionIndex < bm->reportCard->numRegions  ; regionIndex ++){
 				bm->reportCard->measures[index].regionGuidelines[regionIndex] = doubleValues[regionIndex];
 			}
+			free(doubleValues);
 
+			/* Read in the min distance values */
+			sprintf(paramString, "measure.%d.region_min_distance", index);
+			if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, no_checking, paramString, &doubleValues, bm->reportCard->numRegions) == FALSE){
+				quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
+			}
+			/* now copy the across */
+			for(regionIndex = 0; regionIndex < bm->reportCard->numRegions  ; regionIndex ++){
+				bm->reportCard->measures[index].regionMinDistance[regionIndex] = doubleValues[regionIndex];
+			}
+			free(doubleValues);
+
+			/* Read in the min distance values */
+			sprintf(paramString, "measure.%d.region_max_distance", index);
+			if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, no_checking, paramString, &doubleValues, bm->reportCard->numRegions) == FALSE){
+				quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
+			}
+			/* now copy the across */
+			for(regionIndex = 0; regionIndex < bm->reportCard->numRegions  ; regionIndex ++){
+				bm->reportCard->measures[index].regionMaxDistance[regionIndex] = doubleValues[regionIndex];
+			}
+			free(doubleValues);
+			break;
+
+		case SEAGRASS_GUIDELINES:
+			bm->reportCard->measures[index].boxBaselines = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+			bm->reportCard->measures[index].boxClassifications = Util_Alloc_Init_1D_Int(bm->nbox, 0);
+
+			/* Read in the box baseline values */
+			sprintf(paramString, "measure.%d.box_baseline", index);
+			if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, no_checking, paramString, &doubleValues, bm->nbox ) == FALSE){
+				quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
+			}
+			/* now copy the across */
+			for(boxIndex = 0; boxIndex < bm->nbox  ; boxIndex ++){
+				bm->reportCard->measures[index].boxBaselines[boxIndex] = doubleValues[boxIndex];
+			}
+			free(doubleValues);
+
+			/* Read in the min distance values */
+			sprintf(paramString, "measure.%d.box_classification", index);
+
+		//	if(Util_XML_Read_Array_Integer(ATLANTIS_ATTRIBUTE, fileName, groupingNode, integer_check, "sites_intense", &bm->nsboxes_intense, bm->nsbox_i) == FALSE){
+
+
+			if(Util_XML_Read_Array_Integer(ATLANTIS_ATTRIBUTE, fileName, measureGroupingNode, integer_check, paramString, &intValues, bm->nbox ) == FALSE){
+				quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
+			}
+			/* now copy the across */
+			for(boxIndex = 0; boxIndex < bm->nbox  ; boxIndex ++){
+				bm->reportCard->measures[index].boxClassifications[boxIndex] = intValues[boxIndex];
+			}
+			free(intValues);
+
+
+			sprintf(paramString, "measure.%d.num_classifications", index);
+			bm->reportCard->measures[index].num_classifications = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, measureGroupingNode, no_checking, paramString);
+
+			bm->reportCard->measures[index].classificationRanges = Util_Alloc_Init_2D_Double(5, bm->reportCard->measures[index].num_classifications, 0.0);
+
+
+			for(classIndex = 0; classIndex < bm->reportCard->measures[index].num_classifications; classIndex++){
+				/* Read in the min distance values */
+				sprintf(paramString, "measure.%d.classification%d_range", index, classIndex);
+				if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, no_checking, paramString, &doubleValues, 5) == FALSE){
+					quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
+				}
+				/* now copy the across */
+				for(boxIndex = 0; boxIndex < 5 ; boxIndex ++){
+					bm->reportCard->measures[index].classificationRanges[classIndex][boxIndex] = doubleValues[boxIndex];
+				}
+				free(doubleValues);
+			}
+
+
+			/* Read in the score range */
+			sprintf(paramString, "measure.%d.score_range", index);
+			if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, no_checking, paramString, &doubleValues, 5) == FALSE){
+				quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
+			}
+			/* now copy the across */
+			for(boxIndex = 0; boxIndex < 5; boxIndex ++){
+				bm->reportCard->measures[index].scoreRange[boxIndex] = doubleValues[boxIndex];
+			}
+			free(doubleValues);
+
+			/* Read in the score lower bound */
+			sprintf(paramString, "measure.%d.score_lower_bound", index);
+			if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, no_checking, paramString, &doubleValues, 5 ) == FALSE){
+				quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
+			}
+			/* now copy the across */
+			for(boxIndex = 0; boxIndex < 5; boxIndex ++){
+				bm->reportCard->measures[index].scoreLowerBound[boxIndex] = doubleValues[boxIndex];
+			}
+			free(doubleValues);
+
+			break;
+		default:
+			/* Read in the guideline values */
+			sprintf(paramString, "measure.%d.region_guidelines", index);
+			if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, no_checking, paramString, &doubleValues, bm->reportCard->numRegions) == FALSE){
+				quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
+			}
+			/* now copy the across */
+			for(regionIndex = 0; regionIndex < bm->reportCard->numRegions  ; regionIndex ++){
+				bm->reportCard->measures[index].regionGuidelines[regionIndex] = doubleValues[regionIndex];
+			}
 			free(doubleValues);
 		}
+
 	}
 	return 0;
 }
@@ -384,9 +497,13 @@ static int Read_Indicator_Info(MSEBoxModel *bm, xmlNodePtr groupingNode, char *f
 			quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
 		}
 
+		printf("bm->reportCard->subIndicators[index].numMeasures  = %d\n", bm->reportCard->indicators[index].numSubIndicators );
+
 		/* now copy the across */
-		for(tracerIndex = 0; tracerIndex < bm->reportCard->subIndicators[index].numMeasures  ; tracerIndex ++){
+		for(tracerIndex = 0; tracerIndex < bm->reportCard->indicators[index].numSubIndicators  ; tracerIndex ++){
 			strcpy(bm->reportCard->indicators[index].subIndicatorNames[tracerIndex], values[tracerIndex]);
+
+			printf("bm->reportCard->indicators[index].subIndicatorNames[tracerIndex] = %s\n", bm->reportCard->indicators[index].subIndicatorNames[tracerIndex]);
 		}
 
 		c_free2d(values);
@@ -416,6 +533,7 @@ static int Read_Report_Card_Parameters(MSEBoxModel *bm, char *fileName){
 	bm->reportCard->regions = (ReportCardRegions *)malloc(sizeof(ReportCardRegions) * bm->reportCard->numRegions);
 
 	bm->reportCard->regionBoxContributions = Util_Alloc_Init_2D_Double(bm->reportCard->numRegions, bm->nbox, 0.0);
+	bm->reportCard->includeBox  = Util_Alloc_Init_1D_Int(bm->nbox, 0);
 
 
 	Read_Region_Info(bm, groupingNode, fileName);

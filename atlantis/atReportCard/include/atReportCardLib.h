@@ -13,22 +13,37 @@ typedef enum {
 	SURFACE = 0,
 	SEDIMENT = 1,
 	WC_AVERAGE = 2,
-	SAMPLE_EPI = 3
+	SAMPLE_EPI = 3,
+	SAMPLE_EPI_FIRST = 4
 } SAMPLING_LOCATIONS;
 
 
 typedef enum {
 	NORMAL_GUIDELINES = 0,
-	SEASONAL_GUIDELINES = 1
+	SEASONAL_GUIDELINES = 1,
+	NON_EVEN_GUIDELINES = 2, /* Possible not the best name - will try to come up with a better one */
+	NON_EVEN_GUIDELINES_REVERSED = 3, /* Possible not the best name - will try to come up with a better one */
+	SEAGRASS_GUIDELINES = 4
+
 } GUIDELINE_TYPE;
 
 
 typedef enum {
 	AGGREGATION_AVERAGE = 0,
-	AGGREGATION_MIN,
-	AGGREGATION_MAX
+	AGGREGATION_MIN = 1,
+	AGGREGATION_MAX = 2
 
 } AGGREGATION_TYPE;
+
+
+typedef enum {
+	IND_VERY_GOOD = 0,
+	IND_GOOD = 1,
+	IND_SAT = 2,
+	IND_POOR = 3,
+	IND_VERY_POOR = 4
+
+} INDICATOR_GRADES;
 
 typedef struct{
 
@@ -56,8 +71,15 @@ typedef struct{
 	double *regionGuidelines_Season2;
 
 
+	double *regionMinDistance;
+	double *regionMaxDistance;
+
+
 	/* The guideline values mapped to boxes. This is calculated based on regionGuidelines and regionBoxContributions values.*/
 	double *boxGuidelines;
+
+	double *boxMinDistance;
+	double *boxMaxDistance;
 
 	/* The samping values */
 	double **boxSamples;
@@ -68,6 +90,20 @@ typedef struct{
 	double *boxIndices;	/* The actual box measure indices - these will be values between 0 - 1 */
 	double *regionIndices;	/* The actual region measure indices - these will be values between 0 - 1 */
 	double wOHIndex;	/* The whole of harbour measures - these will be values between 0 - 1 */
+
+
+	/**
+	 * These values are associated with seagrass indicators. *
+	 *
+	 */
+	double *boxBaselines;
+	int *boxClassifications;
+
+	int num_classifications;
+	double **classificationRanges;
+
+	double scoreRange[5];
+	double scoreLowerBound[5];
 
 
 }ReportMeasure;
@@ -130,6 +166,7 @@ typedef struct{
 	ReportCardRegions *regions;
 	/* values read in from input file - mapping boxes to regions - used to calculate guideline values for each box */
 	double **regionBoxContributions;
+	int *includeBox;
 
 	char boxReportCardCDFFileName[2000];
 	int boxReportCardCDFFile;
