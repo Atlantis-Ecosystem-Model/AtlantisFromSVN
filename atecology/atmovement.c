@@ -1571,7 +1571,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 newden[sp][n][k][ij] = 0;
                                 for (rij = 0; rij < bm->boxes[ij].HomeRangeInfo[sp].n; rij++) {
                                     rangeid = bm->boxes[ij].HomeRangeInfo[sp].ids[rij];
-                                    newden[sp][n][k][ij] += vertdistrib * bm->HomeRangeTotal[sp][n][rangeid] * bm->boxes[ij].HomeRangeInfo[sp].rangewg[rij];
+                                    newden[sp][n][k][ij] += vertdistrib * bm->HomeRangeTotal[sp][n][rangeid] * bm->boxes[ij].HomeRangeInfo[sp].rangewgt[rij];
                                 }
                                 if (bm->flag_move_habdepend) {
                                     newden[sp][n][k][ij] *= bm->refuge_status[sp][ij][stage];
