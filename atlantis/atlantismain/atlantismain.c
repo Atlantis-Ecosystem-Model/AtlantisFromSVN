@@ -512,11 +512,20 @@ int runNextTimeStep(MSEBoxModel *bm){
 	if(bm->reportCard){
 
 
+		if(bm->reportCard->yearlyOutput == TRUE){
+
 			/* not 100% sure that this shouldn't be called when the sampleing is done */
-		if ((bm->TofY == 0) && bm->first_timestep_day && bm->dayt > 0){
-		// Commented out - this is useful in testing so we don't have to run the model for so long.
-		//if(bm->t > 0 && bm->t >= bm->reportCard->nextSampleTime){
-			Yearly_Report_Card_Calculations(bm);
+			if ((bm->TofY == 0) && bm->first_timestep_day && bm->dayt > 0){
+				Yearly_Report_Card_Calculations(bm);
+			}
+		}else{
+			/* this is in to help with debugging - will generate output after 30 days instead of 365. Makes debugging much faster */
+
+			if ((bm->DofM == 0) && bm->first_timestep_day && bm->dayt > 0){
+			// Commented out - this is useful in testing so we don't have to run the model for so long.
+			//if(bm->t > 0 && bm->t >= bm->reportCard->nextSampleTime){
+				Yearly_Report_Card_Calculations(bm);
+			}
 		}
 
 		Report_Card_Sample(bm);

@@ -1009,14 +1009,19 @@ void Write_Annual_Report_Card_Data(MSEBoxModel *bm){
 
 void Write_Report_Card(MSEBoxModel *bm){
 
-	//if ((bm->DofM == 0) && bm->first_timestep_day && bm->dayt > 0){
-
-	//if ((bm->TofY == 0) && bm->first_timestep_day && bm->dayt > 0){
 
 
+	if(bm->reportCard->yearlyOutput == TRUE){
+		if ((bm->TofY == 0) && bm->first_timestep_day && bm->dayt > 0){
+			Write_Out_Report_Measures(bm, measuresfp);
+		}
+	}else{
+		/* this is in to help with debugging - will generate output after 30 days instead of 365. Makes debugging much faster */
+		if ((bm->DofM == 0) && bm->first_timestep_day && bm->dayt > 0){
+			Write_Out_Report_Measures(bm, measuresfp);
+		}
+	}
 
-	//}
-	Write_Out_Report_Measures(bm, measuresfp);
 
 	if(bm->dayt == 0)
 		Write_Out_Box_Guidelines_Card(bm, boxGuidelinesfp);

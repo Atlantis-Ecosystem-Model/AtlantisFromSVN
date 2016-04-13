@@ -36,13 +36,19 @@ void Report_Card_Init(MSEBoxModel *bm, char *fileName) {
 
 	bm->reportCard = (ReportCard *)malloc(sizeof(ReportCard));
 
+	bm->reportCard->yearlyOutput = TRUE;
+
 	if(Read_Report_Card_XML(bm, bm->reportprmIfname) == FALSE){
 		quit("setupMSEBoxModel: Failed to load the model report card parameter file %s\n", bm->reportprmIfname);
 	}
 
 
-	//maxNumYearlySamples = ceil(365/(bm->reportCard->samplingFrequency/86400));
-	maxNumYearlySamples = ceil(30/(bm->reportCard->samplingFrequency/86400));
+	if(bm->reportCard->yearlyOutput == TRUE){
+		maxNumYearlySamples = ceil(365/(bm->reportCard->samplingFrequency/86400));
+	}else{
+		maxNumYearlySamples = ceil(30/(bm->reportCard->samplingFrequency/86400));
+	}
+	//
 
 
 	for(index = 0; index < bm->reportCard->numMeasures; index++){

@@ -178,6 +178,8 @@ typedef struct{
 
 	char regionsBGMFileName[2000];
 
+	int yearlyOutput;
+
 }ReportCard;
 
 
