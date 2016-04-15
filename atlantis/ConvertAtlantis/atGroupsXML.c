@@ -24,7 +24,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	xmlNodePtr groupNode;
 	FILE *inputFP;
 	xmlNodePtr node, lookupNode;
-	int numExpectedTokens = 25;
+	int numExpectedTokens = 26;
 	int buflen = 2000;
 	char ch, buf[2000], seps[] = ",";
 	char *varStr;
@@ -219,7 +219,11 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isHabDepend", "", "", varStr);
 
-			/* IsLandActive */
+            /* IsStocked */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isStocked", "", "", varStr);
+            
+            /* IsLandActive */
 			if(bm->terrestrial_on){
 				varStr = strtok(NULL, seps);
 				Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isLandActive", "", "", varStr);

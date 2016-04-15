@@ -283,6 +283,13 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 			flux_sp = bm->K_num_tot_sp;
 		}
 		break;
+    case LAND_BASED: // TODO: Fix the Max_Flux_check for LAND and ICE
+    case ICE_BASED:
+        ans = 0;
+        maxflux = 0.0;
+        fluxnum = LAND_BASED;
+        flux_sp = bm->K_num_tot_sp;
+        break;
 	default:
 		quit("No such callerid defined for Max_Flux_Check - how did it get here?\n");
 		break;

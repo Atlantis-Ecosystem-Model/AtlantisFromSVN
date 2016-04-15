@@ -743,6 +743,11 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
             quit("You can not have CORAL functional groups but no rugosity and aragonite tracking - either reset the functional group to something else, like SED_EP_FF, OR set track_rugosity_arag to 1 in run.prm\n");
         
     }
+    
+    // Stocking related flags
+    if (bm->flag_stocking_on) {
+        bm->stock_at_recruitment = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "stock_at_recruitment");
+    }
 
 	/*** Do checking ***/
 	/* Check that the flag_macro-model value is ok*/
@@ -893,9 +898,7 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 
 		//TODO: Check this - we might need to quit if there are not the right number of entries. It might be safer.
 		counter = Tchange_max_num * bm->wcnz;
-		if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "PhysicalChemical/Temperature_Effects", attributeGroup, no_checking, "vertTchange_mult", &vertTchange_multi, Tchange_max_num
-				* bm->wcnz) == FALSE) {
-
+		if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "PhysicalChemical/Temperature_Effects", attributeGroup, no_checking, "vertTchange_mult", &vertTchange_multi, Tchange_max_num * bm->wcnz) == FALSE) {
 			quit("Error: Unable to find parameter 'PhysicalChemical/Salinity_Effects/vertTchange_mult' in input file %s\n", fileName);
 		}
 		base = Tchange_max_num * bm->wcnz;
@@ -3321,6 +3324,9 @@ static void Read_Mortality_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KLYS_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mS_T15_id);
+    
+    if(bm->flag_stocking_on)
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mStocking_id);
 
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, mL_T15_id);
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, mQ_T15_id);
@@ -3681,7 +3687,6 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagrecruit_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagrecpeak_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flaglocalrecruit_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagstocking_id);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagbearlive_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, feed_while_spawn_id);
@@ -4078,6 +4083,7 @@ static void Read_Marsh_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flux_alpha_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flux_beta_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, marsh_growth_const_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, marsh_submerge_tol_id);
     
     bm->sed_density = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "sed_density");
     bm->rate_sealevel_rise = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "rate_sealevel_rise") / 86400.0;
@@ -4571,7 +4577,7 @@ static void Read_Benthos_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pare
  */
 
 static void Read_Contaminant_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
-	int cIndex, sp;
+	int cIndex, sp, contamIndex;
 	char varStr[STRLEN];
 	xmlNodePtr attributeGroupNode;
 
@@ -4583,6 +4589,8 @@ static void Read_Contaminant_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 		quit("Contaminant_Related attribute group not found in input file %s.\n", fileName);
 
 	for(cIndex = 0; cIndex < bm->num_contaminants; cIndex++){
+        double *values = 0;
+        
 		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 			//if(FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].isDetritus == FALSE){
 			if(FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
@@ -4608,7 +4616,7 @@ static void Read_Contaminant_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr 
                 bm->contaminantStructure[cIndex]->sp_LDslope[sp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, varStr);
 
                 sprintf(varStr, "%s_%s_EC50", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
-                bm->contaminantStructure[cIndex]->sp_LD50[sp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, varStr);
+                bm->contaminantStructure[cIndex]->sp_EC50[sp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, varStr);
 
                 sprintf(varStr, "%s_%s_ECslope", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
                 bm->contaminantStructure[cIndex]->sp_ECslope[sp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, varStr);
@@ -4650,7 +4658,16 @@ static void Read_Contaminant_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr 
         sprintf(varStr, "%s_temp_depend", bm->contaminantStructure[cIndex]->contaminant_name);
         bm->contaminantStructure[cIndex]->contam_temp_depend = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, varStr);
         
+        sprintf(varStr, "%s_contam_interaction", bm->contaminantStructure[cIndex]->contaminant_name);
+        if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Contaminants", attributeGroupNode, no_checking, varStr, &values, bm->num_contaminants) == FALSE){
+            quit("Error: Unable to read parameter %s from input file %s\n", varStr, fileName);
+        }
+    
+        for(contamIndex = 0; contamIndex < bm->num_contaminants; contamIndex++){
+            bm->contaminantStructure[cIndex]->interact_coefft[contamIndex] = values[contamIndex];
+        }
 	}
+    
 }
 
 /**

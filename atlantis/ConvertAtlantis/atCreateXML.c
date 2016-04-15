@@ -1020,7 +1020,6 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case flagtempsensitive_id:
 				case flagmother_id:
 				case flagrecruit_id:
-                case flagstocking_id:
 				case flagrecpeak_id:
 				case flaglocalrecruit_id:
 				case flagq10eff_id:
@@ -1104,7 +1103,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case basket_size_id:
 				case coType_id:
 				case p_split_id:
-	            case mStarve_id:
+                case mStarve_id:
+                case mStocking_id:
 				case mT_id:
 	            case tac_resetperiod_id:
 	            case Kext_id:
@@ -1212,6 +1212,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
                 case flux_alpha_id:
                 case flux_beta_id:
                 case marsh_growth_const_id:
+                case marsh_submerge_tol_id:
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
 					speciesStr = strPtr;

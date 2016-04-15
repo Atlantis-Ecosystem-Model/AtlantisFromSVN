@@ -399,6 +399,7 @@ void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, i
     double mS = FunctGroupArray[guild].speciesParams[mS_id];
     double local_depth = bm->boxes[bm->current_box].botz;
     double compete_space = 0.0;
+    double submerge_tol = -1.0 * FunctGroupArray[guild].speciesParams[marsh_submerge_tol_id];  // To go from +ve value read in for a depth to depth as used in Atlantis
     int sp = 0;
     int sp_id, nc;
     
@@ -462,12 +463,12 @@ void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, i
         erosion_flux = 0;   // As erision covered in resuspendBM()
     sed_flux = trapping_flux + settling_flux - erosion_flux;
     
-    // Sanity check based on depth
-    if (bm->boxes[bm->current_box].botz < 0.0){
+    // Sanity check based on depth - to catch when major change in geometry
+    if (bm->boxes[bm->current_box].botz < submerge_tol){
         sp_grow = 0.0;
-        sp_mort = sp_biom;  // i.e. 100% mortality
+        sp_mort = sp_biom;  // i.e. 100% mortality        
     }
-
+   
     FunctGroupArray[guild].growth[0] = sp_grow;
     FunctGroupArray[guild].mortality[0] = sp_mort;
 	bm->calcMLinearMort[guild][current_id] += sp_mort;

@@ -455,7 +455,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 		Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, WC);
 		Apply_Q10_Corrections(bm);
 	}
-
+    
 	/* Initialise diagnostic tracer */
 	if (it_count == 1) {
 		boxLayerInfo->localWCTracers[DiagNGain_i] = 0;
@@ -808,6 +808,10 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 		Calculate_Contaminants_Flux(bm, boxLayerInfo, WC);
 	}
 
+    if (bm->flag_stocking_on) {
+        Do_Stocking_Restoration(bm, WC);
+    }
+    
 
 	/** Benthic returns needed for open lower boundary in offshore (deep water) boxes
 	 would be needed if model runs were on scale of 1000 years otherwise too negligible
@@ -1822,6 +1826,11 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	/*if(bm->current_box == 1 && bm->dayt > 10)
 		fprintf(bm->logFile, "after track_contaminants - Arsenic in sed flux 1:0 = %e\n", boxLayerInfo->localSEDFlux[1499]);*/
 
+    /* Do any stocking or habitat restoration */
+    if (bm->flag_stocking_on) {
+        Do_Stocking_Restoration(bm, SED);
+    }
+
 	/**
 	 *  Nutrients in the water column
 	 *
@@ -2469,6 +2478,11 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		Degrade_Contaminants(bm, boxLayerInfo, EPIFAUNA, dtsz);
 		Calculate_Contaminants_Flux(bm, boxLayerInfo, EPIFAUNA);
 	}
+    
+    /* Do any stocking or restoration */
+    if (bm->flag_stocking_on) {
+        Do_Stocking_Restoration(bm, EPIFAUNA);
+    }
 
 	/*******************************************************************************************
 	 Reconcile global consumption for adaptive timestep
@@ -2964,6 +2978,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		smFlux2 = 0.0;
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            cohort = 0;
 			if (FunctGroupArray[guild].speciesParams[flag_id]){
 				switch (FunctGroupArray[guild].groupAgeType) {
 				case BIOMASS:
@@ -2988,7 +3003,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
                                                     epiFlux2, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]]);
 
 										 }
-									} else {
+									} else if (FunctGroupArray[guild].habitatType != LAND_BASED) {
 										wcFlux4 += boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]];
 										smFlux2 += boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[cohort]];
                                         
@@ -3379,6 +3394,11 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 		Calculate_Phosphorus(bm, boxLayerInfo, ICE_BASED);
 		Calculate_Carbon(bm, boxLayerInfo, ICE_BASED);
 	}
+    
+    /* Do any stocking or restoration */
+    if (bm->flag_stocking_on) {
+        Do_Stocking_Restoration(bm, ICE_BASED);
+    }
 
 	/*******************************************************************************************
 	 Reconcile global consumption for adaptive timestep
@@ -3770,6 +3790,11 @@ void Land_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *
         Map_Soil_Output(bm, boxLayerInfo, llogfp);
     }
     
+    /* Do any stocking or restoration */
+    if (bm->flag_stocking_on) {
+        Do_Stocking_Restoration(bm, LAND_BASED);
+    }
+    
 	/*******************************************************************************************
 	 Reconcile global consumption for adaptive timestep
 	 */
@@ -3967,7 +3992,8 @@ void Land_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *
             
 			Print_Flux(bm, LAND_BASED, VERTinfo, noqnan_n_fail, 0, 0, 0, 0, 0, landFlux, 0, landFlux, 0, boxLayerInfo->localEPIFlux, boxLayerInfo->localEPIFlux, boxLayerInfo->localEPIFlux, llogfp);
 			Textfile_Dump(bm, llogfp);
-			quit("Error of flux balance in ice box: %d on day: %e, landflux: %e\n", bm->current_box, bm->dayt, landFlux);
+			//quit("Error of flux balance in land box: %d on day: %e, landflux: %e\n", bm->current_box, bm->dayt, landFlux);
+            warn("Error of flux balance in land box: %d on day: %e, landflux: %e\n", bm->current_box, bm->dayt, landFlux);
 		}
         
 		if ((verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)) {

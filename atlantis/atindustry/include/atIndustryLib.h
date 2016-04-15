@@ -1,5 +1,5 @@
 /**
- * \defgroup atIndustry atIndustry
+ * \defgroup atIndustryLib atIndustryLib
  * \brief The land based industries library of the Atlantis ecosystem model.
  *
  * Revisions:
@@ -110,7 +110,14 @@ void Close_Industry_Output_Files(MSEBoxModel *bm);
 void Open_Industry_Output_Files(MSEBoxModel *bm);
 void Set_Industry_Index_Names(MSEBoxModel *bm);
 
+void Read_Shipping_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...));
+
 int Read_Industry_Parameters(MSEBoxModel *bm, char *filename);
+void Setup_Ship_IDs(MSEBoxModel *bm, TimeSeries *ts);
+
 void Industry_Free(MSEBoxModel *bm);
+
+void Do_Simple_Shipping(MSEBoxModel *bm, double ***newwc, double ***newsed);
+void Do_Simple_Dredging(MSEBoxModel *bm, double ***newwc, double ***newsed);
 
 #endif /*ATINDUSTRYLIB_H_*/

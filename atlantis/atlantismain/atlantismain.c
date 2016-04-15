@@ -990,9 +990,13 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		readBMLandInfo(fid, bm);
 
 	/* Read in the functional group parameters. Need to have read in the number of layers and boxes to allocate arrays
-	 * of the correct size.
+	 * of the correct size. Also need to intiialise some general flags first
 	 */
 	bm->flagOverwinter = 0;
+    bm->flag_aquacult_on = 0;
+    bm->flag_stocking_on = 0;
+    bm->flag_nonreprod_stocking_on = 0;
+    
 	if (Util_Read_Functional_Group_XML(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
 
@@ -1741,7 +1745,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->recruit_hdistrib_orig = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->nbox, bm->K_num_max_genetypes, 0.0);
 	bm->refuge_status = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 1.0);
 	bm->scaling_indices = Util_Alloc_Init_3D_Int(bm->K_num_max_cohort * bm->K_num_max_genetypes * bm->K_num_max_stages, bm->K_num_tot_sp, num_scaling_indicies, -1);
-
+    
 	bm->HABITATlike = Util_Alloc_Init_3D_Double(bm->K_num_cover_types, 2, bm->K_num_tot_sp, 0);
 	if(bm->ice_on == TRUE){
 		bm->ICE_HABITATlike = Util_Alloc_Init_3D_Int(bm->K_num_ice_classes, 2, bm->K_num_tot_sp, 0);

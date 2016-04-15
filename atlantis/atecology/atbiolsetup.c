@@ -1005,24 +1005,22 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
-	/* Identify recruitment time series ids for each vertebrate group */
+	/* Identify recruitment or stocking time series ids for each group */
 	check_for_ts = 0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if (((int) (FunctGroupArray[sp].speciesParams[flagrecruit_id]) == ts_recruit) || ((int) (FunctGroupArray[sp].speciesParams[flagstocking_id] > 0))) {
+			if (((int) (FunctGroupArray[sp].speciesParams[flagrecruit_id]) == ts_recruit) || ((int) (FunctGroupArray[sp].isStocked > 0))) {
 				check_for_ts++;
 				break;
 			}
 		}
 	}
 	if (check_for_ts) {
-		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if (FunctGroupArray[sp].isVertebrate == TRUE) {
-				for (b = 0; b < bm->tsRecruit->nv; b++) {
-					if (strcmp(FunctGroupArray[sp].groupCode, bm->tsRecruit->varname[b]) == 0)
-						FunctGroupArray[sp].speciesParams[tsrecruit_id] = b;
-				}
-			}
+        for (sp = 0; sp < bm->K_num_tot_sp; sp++) {  // Used to have FunctGroupArray[sp].isVertebrate == TRUE check but no longer appropriate due to using it for seagrass restoration not just fry stocking
+            for (b = 0; b < bm->tsRecruit->nv; b++) {
+                if (strcmp(FunctGroupArray[sp].groupCode, bm->tsRecruit->varname[b]) == 0)
+                    FunctGroupArray[sp].speciesParams[tsrecruit_id] = b;
+            }
 		}
 	}
 

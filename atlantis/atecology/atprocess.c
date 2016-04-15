@@ -2309,3 +2309,70 @@ void Get_LocalBio_and_Size(MSEBoxModel *bm, int species, int cohort, int b, doub
     
     return;
 }
+
+/**
+ * \brief Get local additional growth due to stock enhancement or restoration efforts.
+ * This assumes all newly added individuals are added at the youngest age class
+ */
+
+void Do_Stocking_Restoration(MSEBoxModel *bm, HABITAT_TYPES habitatType) {
+    int species, boxkey_id, numCases, ncase;
+    double new_amount = 0.0;
+    double establish_penalty = 1.0;
+    int do_debug = 0;
+    
+    if (!bm->flag_nonreprod_stocking_on && bm->stock_at_recruitment)
+        return; // Nothing to do here as stocking must all be hapepning at tiem of recruitment
+    
+    for (species = 0; species < bm->K_num_tot_sp; species++) {
+        if (FunctGroupArray[species].isStocked && (FunctGroupArray[species].habitatType == habitatType)) {  // Do habitatType check so not done multiple times per box
+            
+            if (!FunctGroupArray[species].isPrimaryProducer && (bm->stock_at_recruitment && (FunctGroupArray[species].numCohortsXnumGenes > 1)))
+                continue; // Nothing to do here as stocking must all be hapepning at tiem of recruitment
+            
+            /** Do stock enhancement and habitat restoration here so long as won't 
+               happen at time of recruitment (which it won't for those groups 
+               with no age structure or if flagged not to be coincident 
+               with reproduction).
+             **/
+                
+            /* Read in timeseries of number of recruits added due to stocking */
+            boxkey_id = bm->BoxKeyMap[bm->current_box][rects_key_id];
+            new_amount +=  Get_Imposed_MultRecruits(bm, species, do_debug, boxkey_id, bm->logFile);  // Assumed to be biomass for biomass pool groups and numbers otherwise
+            
+            /* For all but seagrass apply per genotype - assuming all genotypes
+               get the same number of recruits. For seagrass if using separate pools
+               for roots, leaves etc then add new material for both roots and leaves */
+            if (bm->flag_macro_model && (FunctGroupArray[species].groupType == SEAGRASS)) {
+                
+                /* Anything slowing down establishment pf seagrass? Such as bottom stress, infauna biomass.
+                 Water quality will come directly via epiphyte growth and grazing will also be explicit
+                 */
+                establish_penalty = 1.0 - (FunctGroupArray[species].speciesParams[mStocking_id] * surf_stress * bm->boxes[bm->current_box].sm.turbenh);
+                if(establish_penalty < 0.0)
+                    establish_penalty = 0.0;
+                new_amount *= establish_penalty;
+                
+                numCases = num_macrophyte_indices - 1; //As assumes epiphytes = last biomass pool and not intentionally adding those as weel as leaves and roots
+            } else {
+                numCases = FunctGroupArray[species].numGeneTypes;
+            }
+            
+            for (ncase = 0; ncase < numCases; ncase++){  //
+                switch (FunctGroupArray[species].groupAgeType) {
+                case AGE_STRUCTURED:
+                    // Adding numbers - via "negative death"
+                    FunctGroupArray[species].dead[ncase] -= new_amount;  // It is better to avoid doing it here and do it at time of recruitment instead
+                    break;
+                case BIOMASS:				/* Intentional follow through */
+                case AGE_STRUCTURED_BIOMASS:
+                    // Adding biomass - via growth array
+                    FunctGroupArray[species].growth[ncase] += new_amount;
+                    break;
+                }
+            }
+        }
+    }
+    
+    return;
+}

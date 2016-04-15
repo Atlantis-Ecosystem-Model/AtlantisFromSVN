@@ -213,7 +213,11 @@ void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		}
 		boxLayerInfo->localSEDFlux[FunctGroupArray[LabDetIndex].totNTracers[0]] = (double)boxLayerInfo->DetritusProd[SED][DLdet_id]
 				- (double)boxLayerInfo->DetritusLost[SED][DLdet_id] - loss;
-
+            
+        /*
+        fprintf(bm->logFile, "DL_ROC SED-LAND call Time: %e box %d-%d sedDLflux: %e DLProd: %e DLLost: %e loss: %e\n", bm->dayt, bm->current_box, bm->current_layer, boxLayerInfo->localSEDFlux[FunctGroupArray[LabDetIndex].totNTracers[0]], (double)boxLayerInfo->DetritusProd[SED][DLdet_id], (double)boxLayerInfo->DetritusLost[SED][DLdet_id], loss);
+        */
+            
 		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][SED][DiagnostDLsed_id] = -loss;
 
 		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][SED][DiagnostDLsed_id] = boxLayerInfo->localSEDFlux[FunctGroupArray[LabDetIndex].totNTracers[0]];
@@ -251,6 +255,10 @@ void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 
 		boxLayerInfo->DebugFluxInfo[LabDetIndex][SED][gain_id] = (double)boxLayerInfo->DetritusProd[SED][DLdet_id];
 		boxLayerInfo->DebugFluxInfo[LabDetIndex][SED][loss_id] = (double)boxLayerInfo->DetritusLost[SED][DLdet_id];
+         
+        /*
+        fprintf(bm->logFile, "DL_ROC EPI call Time: %e box %d-%d sedDLflux: %e DLProd: %e DLLost: %e\n", bm->dayt, bm->current_box, bm->current_layer, boxLayerInfo->localSEDFlux[FunctGroupArray[LabDetIndex].totNTracers[0]], (double)boxLayerInfo->DetritusProd[SED][DLdet_id], (double)boxLayerInfo->DetritusLost[SED][DLdet_id]);
+         */
 
 		break;
 	case ICE_BASED:

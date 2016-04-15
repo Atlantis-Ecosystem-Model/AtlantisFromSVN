@@ -761,8 +761,8 @@ double Coral_Variable_Transitions(MSEBoxModel *bm, int species, int cohort, int 
 		FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i] -= trans_i;
 		ans += trans_i;
         
-        fprintf(llogfp,"Time: %e box: %d-%d cohort: %d i: %d avail_i: %e trans_i: %e max_accel_transition: %e accel_transA: %e accel_transB: %e ans: %e\n",
-                bm->dayt, bm->current_box, bm->current_layer, cohort, i, avail_i, trans_i, max_accel_transition, accel_transA, accel_transB, ans);
+        //fprintf(llogfp,"Time: %e box: %d-%d cohort: %d i: %d avail_i: %e trans_i: %e max_accel_transition: %e accel_transA: %e accel_transB: %e ans: %e\n",
+        //        bm->dayt, bm->current_box, bm->current_layer, cohort, i, avail_i, trans_i, max_accel_transition, accel_transA, accel_transB, ans);
 	}
 
 	return ans;

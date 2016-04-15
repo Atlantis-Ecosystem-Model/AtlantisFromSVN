@@ -291,8 +291,7 @@
  
  Also added support for an external mortality to be applied to a group. At present these values are never read in we just have the stub code to apply the mortality.
 
-
-*********************************************************************/
+ *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
 //TODO: Split box model into more structs - one struct per data type.
@@ -1495,7 +1494,7 @@ typedef enum {
 	flagplankfish_id,
 	fisheater_id,
 	flagrecruit_id,
-    flagstocking_id,
+    //flagstocking_id,   Now replaced by FunctGroupArray[sp].isStocked property read in from Groups.csv file
 	FDMort_id,
 	FDG_id,
 	FDL_id,
@@ -1584,6 +1583,7 @@ typedef enum {
 	vstockstruct_id,
 	basket_size_id, /* Basket quotas - FIX these may need to be SP_FISHERYprms not SP_prms */
 	envforce_id,
+    stockforce_id,
 	feed_while_spawn_id,
 	spawn_period_id,
 	tsrecruit_id,
@@ -1632,7 +1632,8 @@ typedef enum {
 	mD_id,
 	mO_id,
 	mS_id,
-	mS_T15_id,
+    mS_T15_id,
+    mStocking_id,
 	KO2_id,
 	KO2LIM_id,
 	/* Space restrictions for sedentary (epibenthic) groups and deposit feeders */
@@ -1849,6 +1850,7 @@ typedef enum {
     flux_alpha_id,
     flux_beta_id,
     marsh_growth_const_id,
+    marsh_submerge_tol_id,
     /* Invitro style benthos related parameters */
     acidsoil_growth_lim_id,
     acidif_growth_lim_id,
@@ -3189,6 +3191,7 @@ typedef struct {
     double total_C;
     double biodiversity;
     double foregone_indust;
+    double ship_mix;
     
     int transition_done;
     int urban;
@@ -3423,7 +3426,7 @@ typedef struct {
 
     
     /**@name
-     * Arrays for terrestrial components liek soil
+     * Arrays for terrestrial components like soil
      */
     /*@{*/
     double *soil_layer_dz;
@@ -3432,6 +3435,16 @@ typedef struct {
     double soil_tot_OM;
     
 	/*@}*/
+    
+    /**@name
+     * Arrays for simple industries representations - e.g. shipping and dredging
+     */
+    /*@*{*/
+    int channel_type;
+    int dredge_path;
+    
+    /*@}*/
+
     
 	/*@}*/
 	/**@name
@@ -3839,6 +3852,8 @@ typedef struct {
 	double *sp_TimeToLD50;
 	double *sp_Cx;
 	double *sp_Cy;
+    
+    double *interact_coefft;
 
     double ***expose_time; /* Exposure time for that contaminant - per species at that location */
 
@@ -3847,6 +3862,17 @@ typedef struct {
 	double **speciesMort;
 
 }ContaminantStructure;
+
+/* List of contaminant model options */
+#define no_contam_interact 0
+#define additive_contam_interact 1
+#define mult_contam_interact 2
+#define most_lim_contam_interact 3
+
+/* List of industry model options */
+#define no_industry_model 0
+#define simple_industry_model 1
+#define dyn_industry_model 2
 
 /*******************************************************************//**
  The Box Model structure
@@ -3874,6 +3900,7 @@ typedef struct {
 	/*@{*/
 	int flagecon_on; /**< flag indicating economics in use */
 	int flag_fisheries_on; /**< flag indicating fisheries active */
+    int flag_industries_on; /**< Flag indicating whether non-fisheries industries model used */
 	/*@}*/
 
 	/**@name
@@ -4373,10 +4400,23 @@ typedef struct {
 	TimeSeries *tsSizeChange; /* Size change forcing */
 	TimeSeries *tsGrowthRateChange; /* Growth rate change forcing */
 	TimeSeries *tsFSPBChange; /* FSPB change forcing */
-
+    
 	HydroData hd; /**< Hydrodynamic model data input structure */
 	int mirror_invalid; /* Flag indicating that if get invalid destination layer then match source layer */
 	/*@}*/
+
+    /**@name
+     * Shipping and Industry time series
+     */
+    /*@{*/
+    TimeSeries *ships;
+    int *ship_id;
+    double *ship_mixing_rate;
+    
+    TimeSeries *dredge;
+    int dredge_id;
+    
+    /*@}*/
 
 
 	 /**@name
@@ -4582,8 +4622,11 @@ typedef struct {
     int flag_satiation; /**< Flag to indicate whether using satiation of feeding functions - especially for standard form of functional responses */ 
     
     int flag_aquacult_on;  /**<Flag indicating whether aquaculture is on in model */
-
-	int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
+    int flag_stocking_on;  /**<Flag indicating whether stocking is on in model or not */
+    int flag_nonreprod_stocking_on; /**< Flag indicating whether odd ball group which doesn't do reproduction code is doing stock restoration or enhancement */
+    int stock_at_recruitment; /**< Flag indicating whetehr or not to doing the stocking at recrutiment time or not **/
+    
+    int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
 
 	/** Rugosity related parameters */
 	double RugCover_Coefft;
@@ -4611,6 +4654,7 @@ typedef struct {
 	int track_contaminants;	/* Are we tracking contaminants in the model */
 	int num_contaminants;
     int flag_contamMortModel;
+    int flag_contamInteractModel;
     double contam_tau;
 	ContaminantStructure **contaminantStructure;
 

@@ -214,10 +214,22 @@ void freeBMphysInfo(MSEBoxModel *bm) {
 		free1d(bm->boxes[n].sm.er);
 		free1d(bm->boxes[n].sm.dissol_kz);
 		free1d(bm->boxes[n].sm.partic_kz);
+        
 //		if(bm->ice_on){
 //			free1d(bm->boxes[n].ice.gridz);
 //		}
+        
+        if (bm->flag_industries_on == simple_industry_model) {
+            i_free1d(bm->boxes[n].land.ship_transits);
+            i_free1d(bm->boxes[n].land.new_ship_num);
+            i_free1d(bm->boxes[n].land.ship_num);
+        }
+
 	}
+    
+    if (bm->flag_industries_on == simple_industry_model)
+        i_free1d(bm->ship_id);
+    
 }
 
 void writeBMphysInfo(int fid, MSEBoxModel *bm, int dtype) {

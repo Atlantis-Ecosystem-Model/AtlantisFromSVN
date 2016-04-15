@@ -3424,7 +3424,7 @@ void Find_Shipping_Resuspension(MSEBoxModel *bm, int b, double shipping_area, FI
         for ( sz = 0; sz < bm->K_num_vessel_sizes; sz++ ) {
             stress_inc += ShippingArray.mixing_rate[sz] * bm->boxes[b].land.ship_transits[sz];
         }
-        bm->boxes[b].init_stress = bm->boxes[b].stress * stress_inc;
+        bm->boxes[b].stress = bm->boxes[b].init_stress * stress_inc;
     }
 }
 

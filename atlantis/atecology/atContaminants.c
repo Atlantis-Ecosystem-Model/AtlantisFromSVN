@@ -74,6 +74,8 @@ void Free_Contaiminants(MSEBoxModel *bm) {
         free(bm->contaminantStructure[cIndex]->sp_Cx);
         free(bm->contaminantStructure[cIndex]->sp_Cy);
         
+        free(bm->contaminantStructure[cIndex]->interact_coefft);
+        
         free2d(bm->contaminantStructure[cIndex]->speciesMort);
         
         free(bm->contaminantStructure[cIndex]);
@@ -126,6 +128,8 @@ void Allocate_Contaiminants(MSEBoxModel *bm) {
         bm->contaminantStructure[cIndex]->sp_TimeToLD50 = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
         bm->contaminantStructure[cIndex]->sp_Cx = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
         bm->contaminantStructure[cIndex]->sp_Cy = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+        
+        bm->contaminantStructure[cIndex]->interact_coefft = Util_Alloc_Init_1D_Double(bm->num_contaminants, 0.0);
         
         bm->contaminantStructure[cIndex]->speciesMort = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
         
@@ -707,8 +711,6 @@ void Get_ContamMortEffects(MSEBoxModel *bm, double cEnvLevel, double cGroupLevel
         LC50 = bm->contaminantStructure[cIndex]->sp_LD50[species] / (1.0 - exp(-1.0 * epsilon * exposure_time));
     }
     
-    FunctGroupArray[species].contaminantSpMort[cohort] = 0.0;  // So zeroed with each new layer and box and calculated fresh in each case.
-    
     if ( bm->flag_contamMortModel ) {
         /* Simple model from Laender et al 2008 (Chemosphere) and French-McCay et al 2004 (Environ. Toxicol. Chem.) */
         
@@ -718,91 +720,89 @@ void Get_ContamMortEffects(MSEBoxModel *bm, double cEnvLevel, double cGroupLevel
             // Smothering = main source of mortality - as of French-McCay et al 2004
             maxLevel = bm->contaminantStructure[cIndex]->sp_maxLethalConc[species];  // lethal level
             if (cEnvLevel >= maxLevel) {
-                FunctGroupArray[species].contaminantSpMort[cohort] = bm->contaminantStructure[cIndex]->sp_instantDoseMortality[species];  // Probability of mortality once covered with the contaminant (like oil)
+                FunctGroupArray[species].contaminantSpMort[cohort] += bm->contaminantStructure[cIndex]->sp_instantDoseMortality[species];  // Probability of mortality once covered with the contaminant (like oil)
             }
         } else {
             // Internal tissue content is the killer and uses LC_50 - from Laender et al 2008
             step1 = cGroupLevel / LC50;
             step2 = pow(step1, bm->contaminantStructure[cIndex]->sp_LDslope[species]);
             
-            FunctGroupArray[species].contaminantSpMort[cohort] = log(1.0 + step2) / bm->contaminantStructure[cIndex]->sp_TimeToLD50[species];
+            FunctGroupArray[species].contaminantSpMort[cohort] += log(1.0 + step2) / bm->contaminantStructure[cIndex]->sp_TimeToLD50[species];
             
         }
         
     } else {
-        /* InVitro multiple contaminant model */
+        /** InVitro multiple contaminant model **/
         
-        for (cIndex = 0; cIndex < bm->num_contaminants; cIndex++) {
-            /* The current concentration in the group */
-            maxLevel = bm->contaminantStructure[cIndex]->sp_maxLethalConc[species];  // lethal level
-            chronicLevel = bm->contaminantStructure[cIndex]->sp_maxChronicConc[species];  // chronic level
+        /* The current concentration in the group */
+        maxLevel = bm->contaminantStructure[cIndex]->sp_maxLethalConc[species];  // lethal level
+        chronicLevel = bm->contaminantStructure[cIndex]->sp_maxChronicConc[species];  // chronic level
             
-            // if(cEnvLevel > 0 && cGroupLevel > 0)
-            //fprintf(bm->logFile, "Group %s, cGroupLevel = %e, cEnvLevel= %e, habitatType= %d, maxLevel= %e\n", FunctGroupArray[species].groupCode, cGroupLevel, cEnvLevel, habitatType, maxLevel);
+        // if(cEnvLevel > 0 && cGroupLevel > 0)
+        //fprintf(bm->logFile, "Group %s, cGroupLevel = %e, cEnvLevel= %e, habitatType= %d, maxLevel= %e\n", FunctGroupArray[species].groupCode, cGroupLevel, cEnvLevel, habitatType, maxLevel);
             
-            /* Get acute mortality due to what's in the water column */
-            if (cEnvLevel >= maxLevel) {
-                // First look at contaminant level equivalents responding to (note actual uptake handled elsewhere)
-                contam_pt = bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer] + cEnvLevel * (1.0 - bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer]);
+        /* Get acute mortality due to what's in the water column */
+        if (cEnvLevel >= maxLevel) {
+            // First look at contaminant level equivalents responding to (note actual uptake handled elsewhere)
+            contam_pt = bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer] + cEnvLevel * (1.0 - bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer]);
                 
-                if (contam_pt > 1.0)
-                    contam_pt = 1.0;
+            if (contam_pt > 1.0)
+                contam_pt = 1.0;
                 
-                contam_survivor_prop *= (1.0 - contam_pt);
-            } else if (cEnvLevel > 0) {
-                step1 = Tmortality(bm, cEnvLevel, LC50, maxLevel, bm->contaminantStructure[cIndex]->sp_TimeToLD50[species], dtsz) - bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer];
-                if (step1 < 0.0)
-                    step1 = 0.0;
-                contam_survivor_prop *= (1.0 - step1);
-            }
+            contam_survivor_prop *= (1.0 - contam_pt);
+        } else if (cEnvLevel > 0) {
+            step1 = Tmortality(bm, cEnvLevel, LC50, maxLevel, bm->contaminantStructure[cIndex]->sp_TimeToLD50[species], dtsz) - bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer];
+            if (step1 < 0.0)
+                step1 = 0.0;
+            contam_survivor_prop *= (1.0 - step1);
+        }
             
             
-            /* Chronic mortality due to tissue level -- chronic effects occur when tissue level exceeds water level */
-            if (cGroupLevel > chronicLevel) {
-                if (cGroupLevel > maxLevel) {
-                    contamDelta = 1.0 - bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer];
-                } else if (cGroupLevel > 0){
-                    contamDelta = Tmortality(bm, cGroupLevel, LC50, maxLevel, bm->contaminantStructure[cIndex]->sp_TimeToLD50[species], dtsz) - bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer];
-                } else {
-                    contamDelta = 0;
-                }
-            }
-            
-            if (contamDelta < 0)
-                contamDelta = 0.0;
-            
-            // This means that plonking a thing in the ld50 concentration will give you the correct number of dead in ldT, and exponentially decaying  death rates
-            contamDelta *= (1.0 - bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer]);
-            
-            /* Also update the internal dose levels so ready for future chronic effects */
-            if (bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer] > 1.0) {
-                bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer] = 1.0;
+        /* Chronic mortality due to tissue level -- chronic effects occur when tissue level exceeds water level */
+        contamDelta = 0;
+        if (cGroupLevel > chronicLevel) {
+            if (cGroupLevel > maxLevel) {
+                contamDelta = 1.0 - bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer];
+            } else if (cGroupLevel > 0){
+                contamDelta = Tmortality(bm, cGroupLevel, LC50, maxLevel, bm->contaminantStructure[cIndex]->sp_TimeToLD50[species], dtsz) - bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer];
             } else {
-                ci = cGroupLevel /maxLevel;
-                
-                if (cGroupLevel > bm->contaminantStructure[cIndex]->sp_maxDoseToDate[species][cohort][bm->current_box][bm->current_layer]) {
-                    bm->contaminantStructure[cIndex]->sp_maxDoseToDate[species][cohort][bm->current_box][bm->current_layer] = cGroupLevel;
-                    // do the two part piecewise interpolation here -- this defaults to a simple linear mortality
-                    //piecewise(ci, Cx, Cy) = ((Cx >= 1.0 ? Cy : (ci >= Cx ? (1-Cy)/(1-Cx) * (ci - Cx) + Cy : (Cy/Cx * ci))))
-                    // cj is the portion of the axis that lC[i] represents.
-                    if (bm->contaminantStructure[cIndex]->sp_Cx[species] >= 1.0) {
-                        cj = bm->contaminantStructure[cIndex]->sp_Cy[species];
-                    } else {
-                        if(ci >= bm->contaminantStructure[cIndex]->sp_Cx[species]){
-                            cj = (1 - bm->contaminantStructure[cIndex]->sp_Cy[species]) / (1 - bm->contaminantStructure[cIndex]->sp_Cx[species]) * (ci - bm->contaminantStructure[cIndex]->sp_Cx[species]) +  bm->contaminantStructure[cIndex]->sp_Cy[species];
-                        } else {
-                            cj= ( bm->contaminantStructure[cIndex]->sp_Cy[species] / bm->contaminantStructure[cIndex]->sp_Cx[species] * ci);
-                        }
-                    }
-                    
-                    bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer] = max(bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer], cj);
-                }
+                contamDelta = 0;
             }
+        }
             
+        if (contamDelta < 0)
+            contamDelta = 0.0;
+            
+        // This means that plonking a thing in the ld50 concentration will give you the correct number of dead in ldT, and exponentially decaying  death rates
+        contamDelta *= (1.0 - bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer]);
+            
+        /* Also update the internal dose levels so ready for future chronic effects */
+        if (bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer] > 1.0) {
+            bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer] = 1.0;
+        } else {
+            ci = cGroupLevel /maxLevel;
+                
+            if (cGroupLevel > bm->contaminantStructure[cIndex]->sp_maxDoseToDate[species][cohort][bm->current_box][bm->current_layer]) {
+                bm->contaminantStructure[cIndex]->sp_maxDoseToDate[species][cohort][bm->current_box][bm->current_layer] = cGroupLevel;
+                // do the two part piecewise interpolation here -- this defaults to a simple linear mortality
+                //piecewise(ci, Cx, Cy) = ((Cx >= 1.0 ? Cy : (ci >= Cx ? (1-Cy)/(1-Cx) * (ci - Cx) + Cy : (Cy/Cx * ci))))
+                // cj is the portion of the axis that lC[i] represents.
+                if (bm->contaminantStructure[cIndex]->sp_Cx[species] >= 1.0) {
+                    cj = bm->contaminantStructure[cIndex]->sp_Cy[species];
+                } else {
+                    if(ci >= bm->contaminantStructure[cIndex]->sp_Cx[species]){
+                        cj = (1 - bm->contaminantStructure[cIndex]->sp_Cy[species]) / (1 - bm->contaminantStructure[cIndex]->sp_Cx[species]) * (ci - bm->contaminantStructure[cIndex]->sp_Cx[species]) +  bm->contaminantStructure[cIndex]->sp_Cy[species];
+                    } else {
+                        cj= ( bm->contaminantStructure[cIndex]->sp_Cy[species] / bm->contaminantStructure[cIndex]->sp_Cx[species] * ci);
+                    }
+                }
+                    
+                bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer] = max(bm->contaminantStructure[cIndex]->sp_point[species][cohort][bm->current_box][bm->current_layer], cj);
+            }
         }
         
-        final_mort_rate_mod = (1.0 - contam_survivor_prop) + contamDelta;
-        FunctGroupArray[species].contaminantSpMort[cohort] = final_mort_rate_mod;
+        final_mort_rate_mod = (1.0 - contam_survivor_prop) + contamDelta;        
+        FunctGroupArray[species].contaminantSpMort[cohort] += final_mort_rate_mod;
         
     }
     
@@ -819,9 +819,9 @@ void Get_ContamGrowthEffects(MSEBoxModel *bm, double cGroupLevel, int species, i
     if (cGroupLevel > bm->contaminantStructure[cIndex]->sp_GrowthThresh[species]) {
         if ((FunctGroupArray[species].isPrimaryProducer == TRUE) && (FunctGroupArray[species].isMicroFauna == TRUE)){
             step1 = 1.0 + pow((cGroupLevel / bm->contaminantStructure[cIndex]->sp_EC50[species]), bm->contaminantStructure[cIndex]->sp_ECslope[species]);
-            FunctGroupArray[species].C_growth_corr[cohort] = 1.0 / step1; // As of Laender et al 2008
+            FunctGroupArray[species].C_growth_corr[cohort] *= 1.0 / step1; // As of Laender et al 2008
         } else {
-            FunctGroupArray[species].C_growth_corr[cohort] = bm->contaminantStructure[cIndex]->sp_GrowthEffect[species]; // As of Invitro and French-McCay et al 2004
+            FunctGroupArray[species].C_growth_corr[cohort] *= bm->contaminantStructure[cIndex]->sp_GrowthEffect[species]; // As of Invitro and French-McCay et al 2004
         }
     }
     
@@ -853,7 +853,7 @@ void Get_ContamReproductionEffects(MSEBoxModel *bm, double cGroupLevel, int spec
         step2 = 1.0 - step1;
         
         if (step2 < FunctGroupArray[species].C_reprod_corr) // As taking the minimum value only
-            FunctGroupArray[species].C_reprod_corr = step2;
+            FunctGroupArray[species].C_reprod_corr *= step2;
         
     }
     
@@ -876,13 +876,54 @@ void Get_ContamMoveEffects(MSEBoxModel *bm, double cGroupLevel, int species, int
             step1 = 1.0;
         step2 = 1.0 - step1;
         
-        FunctGroupArray[species].C_move_corr[cohort] = step2;
+        FunctGroupArray[species].C_move_corr[cohort] *= step2;
         
     }
     
     return;
 }
 
+/**
+ *
+ * Cross contaminant interactions and amplification - simple matrix of interaction coefficients, assumed to be multiplicative/cumulative
+ *
+ */
+
+double Get_Contam_Amplification(MSEBoxModel *bm, int species, int cohort, int cIndex, double *tracerArray) {
+    double cum_contam_scalar = 1.0;
+    int contamIndex;
+    double contam_interaction_coefft, contam_scalar;
+    
+    if (!bm->flag_contamInteractModel)
+        return cum_contam_scalar;  // As no interaction scalar is set to 1.0
+    
+    // Loop over other contaminants to check for interactions
+    for (contamIndex = 0; contamIndex < bm->num_contaminants; contamIndex++) {
+        contam_interaction_coefft = bm->contaminantStructure[cIndex]->interact_coefft[contamIndex];
+        contam_scalar = contam_interaction_coefft * tracerArray[FunctGroupArray[species].contaminantTracers[cohort][cIndex]];
+        
+        switch (bm->flag_contamInteractModel) {
+            case no_contam_interact:
+                // Nothing to do - code should never get here
+                break;
+            case additive_contam_interact:
+                cum_contam_scalar += contam_scalar;
+                break;
+            case mult_contam_interact:
+                cum_contam_scalar *= contam_scalar;
+                break;
+            case most_lim_contam_interact:
+                if (contam_scalar < cum_contam_scalar)
+                    cum_contam_scalar = contam_scalar;
+                break;
+            default:
+                quit("No such contaminant interaction option (%d), must be no interaciton (0), additive (1), multiplicative (2), most limiting (3)\n");
+                break;
+        }
+    }
+    
+    return cum_contam_scalar;
+}
 
 /**
  *
@@ -899,12 +940,17 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
     int cIndex, species, cohort;
     double *tracerArray = NULL;
     double *elementTracerArray = NULL;
-    double cEnvLevel, cGroupLevel, delta, step1, step2, cPop, chronicLevel;
+    double cEnvLevel, cGroupLevel, delta, step1, step2, cPop, chronicLevel, conc_amplif;
     double sp_mort = 0;
     
-    // Reinit the reproduction scalar
+    // Reinit the scalars
     for (species = 0; species < bm->K_num_tot_sp; species++) {
-        FunctGroupArray[species].C_reprod_corr = 1.0;
+        FunctGroupArray[species].C_reprod_corr = 1.0; // Assumed multiplicative effects
+        for(cohort = 0; cohort < FunctGroupArray[species].numCohorts; cohort++){
+            FunctGroupArray[species].C_growth_corr[cohort] = 1.0; // Assumed multiplicative effects
+            FunctGroupArray[species].C_move_corr[cohort] = 1.0; // Assumed multiplicative effects
+            FunctGroupArray[species].contaminantSpMort[cohort] = 0.0;  // So zeroed with each new layer and box and calculated fresh in each case - assumed additive effects.
+        }
     }
     
     switch (habitatType) {
@@ -930,11 +976,11 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
     for (cIndex = 0; cIndex < bm->num_contaminants; cIndex++) {
         for (species = 0; species < bm->K_num_tot_sp; species++) {
             if ((FunctGroupArray[species].speciesParams[flag_id] == TRUE) && (FunctGroupArray[species].isDetritus == FALSE) && (FunctGroupArray[species].habitatCoeffs[habitatType] > 0)) {
+                
                 for(cohort = 0; cohort < FunctGroupArray[species].numCohorts; cohort++){
-                    /* Set the growth scalar to 1.0 just in case */
-                    FunctGroupArray[species].C_growth_corr[cohort] = 1.0;
-                    FunctGroupArray[species].C_move_corr[cohort] = 1.0;
-                    
+                    /* Get amplification factor due to interaction of contaminants */
+                    conc_amplif = Get_Contam_Amplification(bm, species, cohort, cIndex, tracerArray);
+
                     delta = 1.0;
                     sp_mort = 0.0;
                     cPop = CurrentPopContam(bm, species, cohort);
@@ -944,6 +990,7 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
                     
                     /* The current concentration in the group */
                     cGroupLevel = tracerArray[FunctGroupArray[species].contaminantTracers[cohort][cIndex]];
+                    cGroupLevel *= conc_amplif;  // Amplification due to interaction with other contaminants (such as marine debris allowing for higher concentrations of contaminants than seawater or tissues
                     
                     if (cGroupLevel == 0)  // Nothing to worry about
                         continue;
@@ -956,15 +1003,13 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
                     
                     // Movement effects
                     Get_ContamMoveEffects(bm, cGroupLevel, species, cohort, cIndex);
-                    
+                 
+                    // Mortality effects
+                    Get_ContamMortEffects(bm, cEnvLevel, cGroupLevel, species, cohort, cIndex, cPop, dtsz);
                 }
-                
-                // Mortality effects
-                Get_ContamMortEffects(bm, cEnvLevel, cGroupLevel, species, cohort, cIndex, cPop, dtsz);
-                
             }
             
-            // Generic effects of contaminants on otehr physiological parameters - TODO: Make this contaminant effect more than just a linear equation
+            // Generic effects of contaminants on other physiological parameters - TODO: Make this contaminant effect more than just a linear equation
             chronicLevel = bm->contaminantStructure[cIndex]->sp_maxChronicConc[species];  // chronic level
             if (cGroupLevel > chronicLevel) {
                 step1 = bm->contaminantStructure[cIndex]->sp_ContamScalar[species] * cGroupLevel;
@@ -972,11 +1017,21 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
                     step1 = 1.0;
                 step2 = 1.0 - step1;
                 
-                FunctGroupArray[species].Ccorr = step2;
+                FunctGroupArray[species].Ccorr *= step2;
                 
             }
         }
     }
+    
+    // Sanity check on mortality
+    for (species = 0; species < bm->K_num_tot_sp; species++) {
+        for(cohort = 0; cohort < FunctGroupArray[species].numCohorts; cohort++){
+            if (FunctGroupArray[species].contaminantSpMort[cohort] > 1.0)
+                FunctGroupArray[species].contaminantSpMort[cohort] = 1.0;
+        }
+    }
+
+    
     return 0;
 }
 

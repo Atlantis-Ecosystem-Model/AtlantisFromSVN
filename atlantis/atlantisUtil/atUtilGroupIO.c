@@ -365,6 +365,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isCultured",
 					&FunctGroupArray[groupIndex].isCultured);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isHabDepend", &FunctGroupArray[groupIndex].isHabDepend);
+            
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isStocked", &FunctGroupArray[groupIndex].isStocked);
+
 
 			if(bm->terrestrial_on){
 				Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLandActive", &FunctGroupArray[groupIndex].isLandActive);
@@ -724,6 +727,14 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 		if(FunctGroupArray[i].isCultured)
 			bm->flag_aquacult_on = 1;
+
+        if(FunctGroupArray[i].isStocked) {
+            bm->flag_stocking_on = 1;
+            
+            if(FunctGroupArray[i].isPrimaryProducer || (FunctGroupArray[groupIndex].numCohortsXnumGenes == 1))  // So know have to deal with groups that can't do stock enhancement at recruitment as don't do recruitment code
+                bm->flag_nonreprod_stocking_on = 1;
+        }
+        
 
 		/* Allocate memory to store amount of this  group caught and discarded by each fishery */
 		FunctGroupArray[i].CaughtByFisheryTracers = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0);

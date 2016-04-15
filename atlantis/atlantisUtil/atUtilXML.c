@@ -90,7 +90,6 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "Recruitment_Function", flagrecruit_id, "^flagrecruit", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_RECPEAK", flagrecpeak_id, "^flagrecpeak", integer_check, 1.0, SP_VERTS },
 		{ "FLAG_LOCALRECRUIT", flaglocalrecruit_id, "^flaglocalrecruit", integer_check, 1.0, SP_AGE_STRUCTURED },
-		{ "FLAG_Stocking", flagstocking_id, "^flagstocking", binary_check, 1.0, SP_AGE_STRUCTURED },
 		{ "Recruitment_Function_PERIOD", Recruit_Period_id, "^Recruit_Period", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "Recruitment_Function_TIME", Recruit_Time_id, "_Recruit_Time$", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_SPAWN_PERIOD", spawn_period_id, "_spawn_period$", integer_check, 1.0, SP_AGE_STRUCTURED },
@@ -268,6 +267,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_LYSIS_RATE", KLYS_id, "^KLYS_", proportion_check, 86400.0, SP_MICROALGAE },
 		{ "FLAG_FSBDR", FSBDR_id, "^FSBDR_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_mS_T15", mS_T15_id, "^mS_.*_T15$", proportion_check, 86400.0, SP_MACROPHYTE },
+        { "FLAG_mStocking_", mStocking_id, "^mStocking_", proportion_check, 86400.0, SP_MACROPHYTE },
 		{ "FLAG_MSTARVE", mStarve_id, "^mStarve_", no_checking, 86400.0, SP_VERTS },
 		{ "FLAG_MT", mT_id, "^mT_", no_checking, 1.0, SP_AGE_STRUCTURED_BIOMASS },
 
@@ -429,6 +429,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
         { "FLAG_FLUX_ALPHA", flux_alpha_id, "_flux_alpha$", no_checking, 86400.0, SP_MARSH },
         { "FLAG_FLUX_BETA", flux_beta_id, "_flux_beta$", no_checking, 1.0, SP_MARSH },
         { "MARSH_GROWTH", marsh_growth_const_id, "_marsh_growth_const$", no_checking, 86400.0, SP_MARSH },
+        { "MARSH_TOL",  marsh_submerge_tol_id, "_marsh_submerge_tol$", no_checking, 1.0, SP_MARSH },
 
 		/** Fishery parameters - these are read in from harvest.xml file */
 		{ "GroupTargettingOptions", flagfish_id, "^flagfish", binary_check, 1.0, SP_FISHED },

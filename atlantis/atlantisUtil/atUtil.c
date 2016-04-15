@@ -281,7 +281,6 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[flagbearlive_id], "%s", "flagbearlive");
 	sprintf(paramStrings[flagmother_id], "%s", "flagmother");
 	sprintf(paramStrings[feed_while_spawn_id], "%s", "feed_while_spawn");
-	sprintf(paramStrings[flagstocking_id], "%s", "flagstocking");
 	
 	sprintf(paramStrings[flagq10eff_id], "%s", "flagq10eff");
 	sprintf(paramStrings[q10_id], "%s", "q10_");
@@ -552,6 +551,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
     sprintf(paramStrings[flux_alpha_id], "%s", "_flux_alpha");
     sprintf(paramStrings[flux_beta_id], "%s", "_flux_beta");
     sprintf(paramStrings[marsh_growth_const_id], "%s", "_marsh_growth_const");
+    sprintf(paramStrings[marsh_submerge_tol_id], "%s", "_marsh_submerge_tol");
 
 	/* Primary producer P variables */
 	sprintf(paramStrings[P_max_uptake_id], "%s", "P_uptake_");
@@ -571,7 +571,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KLYS_id], "%s", "KLYS_");
 	sprintf(paramStrings[mD_id], "%s", "mD_");
 	sprintf(paramStrings[mStarve_id], "%s", "mStarve_");
-	sprintf(paramStrings[mT_id], "%s", "mT_");
+    sprintf(paramStrings[mStocking_id], "%s", "mStocking_");
+    sprintf(paramStrings[mT_id], "%s", "mT_");
 	sprintf(paramStrings[mO_id], "%s", "mO_");
 	sprintf(paramStrings[mS_id], "%s", "mS_");
 	sprintf(paramStrings[mS_T15_id], "%s", "mS_*_T15");

@@ -55,7 +55,7 @@ static void Read_Ecology_Time_Series(MSEBoxModel *bm, char *key, TimeSeries **ts
 	if (*ts == NULL && (*ts = (TimeSeries *) malloc(sizeof(TimeSeries))) == NULL)
 		quit("Read_Ecology_Time_Series: Can't allocate memory for %s time series\n", key);
 
-	/* Read recruitment series data */
+	/* Read time series data */
 	tsRead(bm->inputFolder, buf, *ts);
 
 	/* Check data time units */

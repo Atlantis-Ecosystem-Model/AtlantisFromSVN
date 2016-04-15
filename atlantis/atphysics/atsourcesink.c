@@ -64,10 +64,13 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atEcologyLib.h>
+#include <atIndustryLib.h>
 #include <atUtilLib.h>
 
 /* Prototypes */
 double fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, double scale, double ***newwattr);
+double Get_PSS_Scalar(MSEBoxModel *bm, int s, int variableIndex);
+
 FILE *initInputsFile(MSEBoxModel *bm);
 void writeInputs(FILE *fp, MSEBoxModel *bm, double *inp);
 void readSolar(MSEBoxModel *bm, char *tunit);
@@ -79,11 +82,10 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 {
 	int s = 0;
 	int i = 0;
-	int index;
 	int variableIndex; /* The index of the point source variable in the change arrays. This allows for the
 	 fact that we are not going to scale the time variable - so there is no space for it in the change arrays */
 	double vol = 0;
-	double nut_scale = 0.0, end_date, ask_t;
+	double nut_scale = 0.0, ask_t;
 	//static FILE *inpfp = NULL;
 	//static double *totinp;
 
@@ -136,12 +138,22 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 				 * in the point source/sink time series to add
 				 * mass of tracer.
 				 */
+                variableIndex = -1;
 				for (i = 0; i < pss->ts.nv; i++) {
 					/* Get model tracer index */
 					int n = pss->vid[i];
 					/* Add mass if it is a valid index */
 					if (n >= 0 && bm->tinfo[n].inwc && n != bm->waterid) {
 						double mass = wvol * tsEvalR(&pss->ts, i, ask_t, pss->rewindid);
+                        
+                        variableIndex++;
+                        nut_scale = 1.0;
+                        
+                        if (bm->nutrientChange) {
+                            nut_scale = Get_PSS_Scalar(bm, s, variableIndex);
+                        }
+                        mass = mass * nut_scale;
+                        
 						bm->atPhysicsModule->totinp[n] += mass;
 						newwattr[b][k][n] += mass / vol;
 					}
@@ -181,35 +193,11 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 					nut_scale = 1.0;
 
 					if (bm->nutrientChange) {
-						/* Loop over each possible change */
-						for (index = 0; index < bm->pss[s].numPssChanges; index++) {
-
-
-							if (bm->pss[s].pssChange[index][variableIndex] && (bm->t >= (bm->pss[s].pssStart[index][variableIndex] * 86400.0))) {
-								/* Must correct nutrient change period into seconds as that's what bm works in */
-								end_date = (bm->pss[s].pssPeriod[index][variableIndex] + bm->pss[s].pssStart[index][variableIndex]) * 86400.0;
-
-								if ((strcasecmp(pss->ts.varname[variableIndex], "Si") == 0) || (bm->pss[s].pssMult[index][variableIndex] == 1.0)) {
-									nut_scale = nut_scale * 1.0;
-								} else if (end_date < bm->t) {
-									if (bm->pulsechange) {
-										nut_scale = nut_scale * 1.0;
-									} else {
-										nut_scale = nut_scale * bm->pss[s].pssMult[index][variableIndex];
-									}
-								} else {
-									nut_scale = nut_scale * (bm->pss[s].pssMult[index][variableIndex] * ((bm->t - (bm->pss[s].pssStart[index][variableIndex]
-											* 86400.0)) / (bm->pss[s].pssPeriod[index][variableIndex] * 86400.0)));
-								}
-							}
-						}
+                        nut_scale = Get_PSS_Scalar(bm, s, variableIndex);
 					}
 					if (verbose > 1) {
 						if (nut_scale != 1.0) {
-							fprintf(
-									llogfp,
-									"sourceSink - time:%e box:%d, layer:%d sourcesink %s (%s) scaling factor = %e. Unscaled mass = %e, scaled mass = %e, scaledMass/vol = %e\n",
-									bm->t, b, k, bm->pss[s].name, bm->pss[s].ts.varname[i], nut_scale, mass, (mass * nut_scale), (mass * nut_scale) / vol);
+							fprintf( llogfp, "sourceSink - time:%e box:%d, layer:%d sourcesink %s (%s) scaling factor = %e. Unscaled mass = %e, scaled mass = %e, scaledMass/vol = %e\n", bm->t, b, k, bm->pss[s].name, bm->pss[s].ts.varname[i], nut_scale, mass, (mass * nut_scale), (mass * nut_scale) / vol);
 						}
 
 					}
@@ -402,7 +390,7 @@ void freeSourceSink(MSEBoxModel *bm) {
 		tsFree(bm->env_force);
 		free(bm->env_force);
 	}
-
+    
 	if (bm->tslinearMort != NULL){
 		tsFree(bm->tslinearMort);
 		free(bm->tslinearMort);
@@ -413,6 +401,16 @@ void freeSourceSink(MSEBoxModel *bm) {
 		tsFree(bm->tspCO2);
 		free(bm->tspCO2);
 	}
+    
+    if (bm->ships != NULL) {
+        tsFree(bm->ships);
+        free(bm->ships);
+    }
+
+    if (bm->dredge != NULL) {
+        tsFree(bm->dredge);
+        free(bm->dredge);
+    }
 
 	//	tsFree(bm->env_force);
 
@@ -435,6 +433,41 @@ void freeSourceSink(MSEBoxModel *bm) {
 	free(bm->pss);
 
 }
+
+
+/************************************************************************************************************************************
+ *
+ * \brief Routine to get nutrient scaling on source sinks
+ *
+ **************************************************************************************************************************************/
+double Get_PSS_Scalar(MSEBoxModel *bm, int s, int variableIndex) {
+    double nut_scale = 1.0;
+    int index;
+    double end_date;
+    
+    /* Loop over each possible change */
+    for (index = 0; index < bm->pss[s].numPssChanges; index++) {
+        if (bm->pss[s].pssChange[index][variableIndex] && (bm->t >= (bm->pss[s].pssStart[index][variableIndex] * 86400.0))) {
+            /* Must correct nutrient change period into seconds as that's what bm works in */
+            end_date = (bm->pss[s].pssPeriod[index][variableIndex] + bm->pss[s].pssStart[index][variableIndex]) * 86400.0;
+            
+            if ((strcasecmp(bm->pss[s].ts.varname[variableIndex], "Si") == 0) || (bm->pss[s].pssMult[index][variableIndex] == 1.0)) {
+                nut_scale = nut_scale * 1.0;
+            } else if (end_date < bm->t) {
+                if (bm->pulsechange) {
+                    nut_scale = nut_scale * 1.0;
+                } else {
+                    nut_scale = nut_scale * bm->pss[s].pssMult[index][variableIndex];
+                }
+            } else {
+                nut_scale = nut_scale * (bm->pss[s].pssMult[index][variableIndex] * ((bm->t - (bm->pss[s].pssStart[index][variableIndex] * 86400.0)) / (bm->pss[s].pssPeriod[index][variableIndex] * 86400.0)));
+            }
+        }
+    }
+    
+    return nut_scale;
+}
+
 /*******************************************************************//**
  Initialisation routines for sources/sinks
  *********************************************************************/
@@ -469,6 +502,13 @@ void sourcesink_init(MSEBoxModel *bm) {
 	/* Read area tracer inputs time series, model time units */
 	read_bm_ts(bm, "Tracer_area_inputs", &bm->tr_areainp, tunit, NULL, NULL, NULL, warn);
 
+    /* Read shipping information - if appropriate */
+    if (bm->flag_industries_on) {
+        Read_Shipping_TS(bm, "Shipping_Schedule", &bm->ships, bm->t_units, warn);
+        Setup_Ship_IDs(bm, bm->ships);
+        read_bm_ts(bm, "Dredge_Schedule", &bm->dredge, bm->t_units, "dredging", "mg day-1", &bm->dredge_id, warn);
+    }
+    
 	/* Read short wave radiation input */
 	//read_bm_ts_rewind(bm, "Solar_radiation", &bm->swr, tunit, "swr", "W m-2", &bm->swr_id, &bm->swr_rewindid, warn);
     readSolar(bm, tunit);
@@ -478,7 +518,7 @@ void sourcesink_init(MSEBoxModel *bm) {
 
 	/* Read recruitment environmental forcing timeseries */
 	Ecology_Read_Enviro_Forcing(bm, "Recruitment_enviro_forcing", &bm->env_force, bm->t_units, warn);
-
+    
 	/* Read linear mortality forcing timeseries - basing it on model time units rather than hydrodynamic time units for ease of use */
 	Ecology_Read_LinearMortality_TS(bm, "LinearMort", &bm->tslinearMort, bm->t_units, warn);
 
@@ -745,4 +785,3 @@ void ReadStress(MSEBoxModel *bm, FILE *llogfp) {
 
     return;
 }
-

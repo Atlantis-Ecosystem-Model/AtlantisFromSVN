@@ -308,10 +308,11 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 				Gain_Element(bm, boxLayerInfo, WC, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDL[cohort], EPIFAUNA, isGlobal);
 			}
 		}
-            
-        //if((bm->dayt > bm->checkstart) && (bm->checkbox == bm->current_box))
-            // fprintf(bm->logFile, "EPI Time: %e box%d-%d %s epiDLprod: %Lf (%Lf) DLlost: %Lf (%Lf) graze %e (%e) prodnDet: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[WC][DLdet_id], boxLayerInfo->DetritusProd[SED][DLdet_id], boxLayerInfo->DetritusLost[WC][DLdet_id], boxLayerInfo->DetritusLost[SED][DLdet_id], GRAZEinfo[LabDetIndex][0][WC], GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
-
+        
+        /*
+        if((bm->dayt > bm->checkstart) && (bm->checkbox == bm->current_box))
+             fprintf(bm->logFile, "EPI Time: %e box%d-%d %s epiDLprod: %Lf (%Lf) DLlost: %Lf (%Lf) graze %e (%e) prodnDet: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[WC][DLdet_id], boxLayerInfo->DetritusProd[SED][DLdet_id], boxLayerInfo->DetritusLost[WC][DLdet_id], boxLayerInfo->DetritusLost[SED][DLdet_id], GRAZEinfo[LabDetIndex][0][WC], GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
+         */
 
 		/* Update global fluxes */
 		if (FunctGroupArray[guild].diagTol == 2 && it_count == 1) {
@@ -335,9 +336,10 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 				boxLayerInfo->NutsProdGlobal[EPIFAUNA][WC][NH_id] += FunctGroupArray[guild].releaseNH[cohort];
 			}
             
-            //if((bm->dayt > bm->checkstart) && (bm->checkbox == bm->current_box))
-               // fprintf(bm->logFile, "EPI Time: %e box%d-%d %s epiDLprodGLOBAL: %Lf (%Lf) DLlostGLOBAL: %Lf (%Lf) grazeGLOBAL %e (%e) prodnGLOBAL: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProdGlobal[EPIFAUNA][WC][DLdet_id], boxLayerInfo->DetritusProdGlobal[EPIFAUNA][SED][DLdet_id], boxLayerInfo->DetritusLostGlobal[EPIFAUNA][WC][DLdet_id], boxLayerInfo->DetritusLostGlobal[EPIFAUNA][SED][DLdet_id], GRAZEinfo[LabDetIndex][0][WC], GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
-            
+            /*
+            if((bm->dayt > bm->checkstart) && (bm->checkbox == bm->current_box))
+                fprintf(bm->logFile, "EPI Time: %e box%d-%d %s epiDLprodGLOBAL: %Lf (%Lf) DLlostGLOBAL: %Lf (%Lf) grazeGLOBAL %e (%e) prodnGLOBAL: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProdGlobal[EPIFAUNA][WC][DLdet_id], boxLayerInfo->DetritusProdGlobal[EPIFAUNA][SED][DLdet_id], boxLayerInfo->DetritusLostGlobal[EPIFAUNA][WC][DLdet_id], boxLayerInfo->DetritusLostGlobal[EPIFAUNA][SED][DLdet_id], GRAZEinfo[LabDetIndex][0][WC], GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
+            */
 		}
 
 		if(bm->track_contaminants){
@@ -383,9 +385,10 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 		boxLayerInfo->DetritusProd[SED][DRdet_id] += FunctGroupArray[guild].prodnDR[cohort];
         boxLayerInfo->DetritusProdGlobal[LAND_BASED][SED][DLdet_id] += FunctGroupArray[guild].prodnDL[cohort];
         boxLayerInfo->DetritusProdGlobal[LAND_BASED][SED][DRdet_id] += FunctGroupArray[guild].prodnDR[cohort];
-            
-        //fprintf(bm->logFile, "LAND Time: %e box%d-%d %s-%d sedDLprod: %Lf DRprod: %Lf prodDL: %e prodDR: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->DetritusProd[SED][DLdet_id], boxLayerInfo->DetritusProd[SED][DRdet_id], FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].prodnDR[cohort]);
-
+        
+        /**
+        fprintf(bm->logFile, "LAND Time: %e box%d-%d %s-%d sedDLprod: %Lf DRprod: %Lf prodDL: %e prodDR: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->DetritusProd[SED][DLdet_id], boxLayerInfo->DetritusProd[SED][DRdet_id], FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].prodnDR[cohort]);
+         **/
             
         if(bm->track_atomic_ratio == TRUE){
             Gain_Element(bm, boxLayerInfo, SED, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], LAND_BASED, isGlobal);
@@ -659,12 +662,12 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 					FunctGroupArray[guild].mortality[cohort] = (mS_sp + mL_sp + mE_sp) * initialBiomass;
 					boxLayerInfo->DetritusProd[SED][DLdet_id] += FunctGroupArray[guild].mortality[cohort];
 
-                    /*
-                    if( bm->current_box == bm->checkbox ){
-                        fprintf(llogfp,"Time: %e box%d sm %s-%d has DLprod: %Le mort: %e\n", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->DetritusProd[SED][DLdet_id], FunctGroupArray[guild].mortality[cohort]);
+                    /**
+                     if( bm->current_box == bm->checkbox ){
+                        fprintf(llogfp,"Time: %e box%d sm %s-%d has DLprod: %Le as primaryprod mort: %e\n", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->DetritusProd[SED][DLdet_id], FunctGroupArray[guild].mortality[cohort]);
                         
                     }
-                    */
+                    **/
                     
 					/* Contaminants transfer into detritus */
 					if(bm->track_contaminants){
@@ -777,6 +780,8 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 
 				boxLayerInfo->DetritusProd[SED][DLdet_id] += (FDL * FunctGroupArray[guild].mortality[cohort] / smLayerThick);
 				boxLayerInfo->DetritusProd[SED][DRdet_id] += ((1 - FDL) * FunctGroupArray[guild].mortality[cohort] / smLayerThick);
+
+                //fprintf(llogfp,"Time: %e box%d sm %s-%d has DLprod: %Le as primaryprod mort: %e FDL: %e\n", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->DetritusProd[SED][DLdet_id], FunctGroupArray[guild].mortality[cohort], FDL);
 
 				/* Contaminants transfer into detritus */
 				if(bm->track_contaminants){
@@ -1578,12 +1583,12 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			FunctGroupArray[guild].mortality[cohort] = (mS_sp + mL_sp + mE_sp) * initialBiomass;
 			boxLayerInfo->DetritusProd[SED][DLdet_id] += FunctGroupArray[guild].mortality[cohort];
             
-            /*
+            /**
             if( bm->current_box == bm->checkbox ){
-                fprintf(llogfp,"Time: %e box%d sm %s-%d has DLprod: %Le mort: %e\n", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->DetritusProd[SED][DLdet_id], FunctGroupArray[guild].mortality[cohort]);
+                fprintf(llogfp,"Time: %e box%d sm %s-%d has Dinoflag DLprod: %Le mort: %e\n", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->DetritusProd[SED][DLdet_id], FunctGroupArray[guild].mortality[cohort]);
                     
             }
-            */
+            **/
                 
 			bm->calcMLinearMort[guild][current_id] += (mL_sp * initialBiomass);
 			bm->calcELinearMort[guild][current_id] += ((mS_sp + mE_sp) * initialBiomass);
@@ -2150,6 +2155,8 @@ int Marsh_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
         
         boxLayerInfo->DetritusProd[SED][DLdet_id] += (FDL * FunctGroupArray[guild].mortality[0] / smLayerThick);
         boxLayerInfo->DetritusProd[SED][DRdet_id] += ((1 - FDL) * FunctGroupArray[guild].mortality[0] / smLayerThick);
+
+        //fprintf(llogfp,"Time: %e box%d sm %s-%d has DLprod: %Le as marsh mort: %e and FDL: %e \n", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->DetritusProd[SED][DLdet_id], FunctGroupArray[guild].mortality[0], FDL);
 
 		// Diagnostic and detrtitus information storage
         if(bm->track_atomic_ratio == TRUE){

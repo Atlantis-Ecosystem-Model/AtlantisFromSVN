@@ -71,7 +71,7 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 	if(bm->soil_model_active == TRUE) {
 		bm->K_num_physiochem += 3;
 	}
-
+    
 	PhysioChemArray = (PhysioChemStruct *)malloc(sizeof(PhysioChemStruct) * (size_t)bm->K_num_physiochem);
 
     Add_Phyio_Chem_Tracer(bm, llogfp, i++, "NH3", &NH3_i, 0, 1, 0, NULL, Ammonium_ROC);
@@ -119,11 +119,11 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
     
     if(bm->soil_model_active == TRUE) {
 		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "SoilP", &SoilP_i, 0, 1, 0, NULL, NULL);
-        Add_Phyio_Chem_Tracer(bm, llogfp, i++, "tot_soilOM_i", &tot_soilOM_i, 0, 1, 0, NULL, NULL);
-        Add_Phyio_Chem_Tracer(bm, llogfp, i++, "tot_soilnut_i", &tot_soilnut_i, 0, 1, 0, NULL, NULL);
+        Add_Phyio_Chem_Tracer(bm, llogfp, i++, "tot_soilOM", &tot_soilOM_i, 0, 1, 0, NULL, NULL);
+        Add_Phyio_Chem_Tracer(bm, llogfp, i++, "tot_soilnut", &tot_soilnut_i, 0, 1, 0, NULL, NULL);
     }
 
-	return;
+    return;
 }
 
 /**

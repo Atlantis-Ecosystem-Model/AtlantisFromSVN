@@ -2052,6 +2052,10 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Ksmother_coefft", "Sediment smothering coefficient A", "", XML_TYPE_FLOAT,"0");
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Ksmother_const", "Sediment smothering constant", "", XML_TYPE_FLOAT,"0");
 	}
+    
+    if (bm->flag_stocking_on) {
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "stock_at_recruitment", "Flag to indicate whether doing stocking at time do recrtuiment (1) or not (0)", "", XML_TYPE_BOOLEAN,"0");
+   }
 
 }
 
@@ -2312,6 +2316,9 @@ void createMortalityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
 
 	// Extra macrophyte mortality (based on physical environment)
     Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, mS_T15_id, "Extra macrophyte mortality (based on physical environment)", "d-1", XML_TYPE_FLOAT, "0.0 - 180");
+
+    if(bm->flag_stocking_on)
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, mStocking_id, "Seagrass restoration mortality (based on physical environment and infauna)", "d-1", XML_TYPE_FLOAT, "0.0 - 0.9");
 
 	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGroupingNode, mL_T15_id, "Linear mortality rate", "d-1", XML_TYPE_FLOATARRAY, "0 - 1.0", SpeciesXMLFunction);
 	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGroupingNode, mQ_T15_id, "Quadratic mortality rate", "d-1", XML_TYPE_FLOATARRAY, "0 - 1.0", SpeciesXMLFunction);
@@ -3105,8 +3112,6 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "demersal and piscivorous fish recruit at parental locations");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "external reproduction");
 
-    Create_Species_ParamXML(bm, fileName, fp, groupingNode, flagstocking_id, "Flag indicating whether stocking recruits or not", "", XML_TYPE_BOOLEAN, "0");
-
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, flagbearlive_id, "Flag indicating whether the vertebrate group bears live young", "", XML_TYPE_BOOLEAN,"");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, feed_while_spawn_id, "Flag indicating whether feed during the spawning period", "", XML_TYPE_BOOLEAN,"0");
 
@@ -3396,6 +3401,7 @@ void createMarshXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
     Create_Species_ParamXML(bm, fileName, fp, groupingNode, flux_alpha_id, "Sediment flux constant", "", XML_TYPE_FLOAT, "");
     Create_Species_ParamXML(bm, fileName, fp, groupingNode, flux_beta_id, "Sediment flux exponent", "", XML_TYPE_FLOAT, "");
     Create_Species_ParamXML(bm, fileName, fp, groupingNode, marsh_growth_const_id, "Marsh growth constant", "d-1", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, marsh_submerge_tol_id, "Marsh depth can be submerged to and tolerate it", "m", XML_TYPE_FLOAT, "");
 
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "sed_density", "Sediment particle density - for marsh erosion/deposition", "", XML_TYPE_FLOAT,"");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "rate_sealevel_rise", "Rate of sea level rise", "m d-1", XML_TYPE_FLOAT,"0");
@@ -3524,7 +3530,8 @@ void createContaminantsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Contaminant_Related", "Contaminant related values", "", "");
     
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_contamMortModel", "Flag indicating which contaminant mortality is being used - (1) simple, (0) InVitro", "", XML_TYPE_INTEGER,"0");
-
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_contamInteractModel", "Flag indicating which contaminant interaction model is being used - (0) none, (1) additive, (2) multiplicative, (3) most limiting", "", XML_TYPE_INTEGER,"0");
+    
 	for(cIndex = 0; cIndex < bm->num_contaminants; cIndex++){
 		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 			//if(FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].isDetritus == FALSE){
@@ -3611,6 +3618,11 @@ void createContaminantsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
         sprintf(varStr, "%s_temp_depend", bm->contaminantStructure[cIndex]->contaminant_name);
         sprintf(longStr, "Flag indicating using temperature dependent LD50 for contaminant %s (1) or not (0)", bm->contaminantStructure[cIndex]->contaminant_name);
         Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOAT, "");
+        
+        sprintf(varStr, "%s_contam_interaction", bm->contaminantStructure[cIndex]->contaminant_name);
+        sprintf(longStr, "Interaction of %s with other contaminants", bm->contaminantStructure[cIndex]->contaminant_name);
+        Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOATARRAY);
+
                 
 	}
 }

@@ -117,6 +117,7 @@ typedef struct {
     int isSiliconDependant;             /**< If True then silicon is traced for this group */
     int isOverWinter;					/**< True if the group overwinters or encysts */
     int isCultured;						/**< True if the group is an aquaculture species */
+    int isStocked;						/**< True if the group is stocked species (i.e. intentional plantings or fry release in addition to wild stocks) */
     int isHabDepend;                    /**< True if habitat dependent */
     int isLandActive;					/**< True if the group is allowed on land */
     int isCollisionRisk;                /**< Whether vulnerable to vessel strike */

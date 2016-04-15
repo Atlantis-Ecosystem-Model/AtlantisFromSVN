@@ -1084,7 +1084,6 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
 	double ng = (double)(sp_numGeneTypes);
 	int ngene = 0, cohort = 0, qid = 0, bcohort = 0, boxkey_id;
-    int stocking_sp;
 
 	/* Update latest_in_larval_queue */
 
@@ -1164,8 +1163,7 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 			break;
 		}
         
-        stocking_sp = (int) (FunctGroupArray[species].speciesParams[flagstocking_id]);
-        if (stocking_sp) {
+        if (FunctGroupArray[species].isStocked) {
             /* Read in timeseries of number of recruits added due to stocking - assume all genotypes get the same number of recruits */
             boxkey_id = bm->BoxKeyMap[bm->current_box][rects_key_id];
             EMBRYO[species].Larvae[stock_id][ngene][qid] +=  Get_Imposed_MultRecruits(bm, species, do_debug, boxkey_id, llogfp);
@@ -4031,7 +4029,7 @@ void Ecology_Find_Invert_Spawn(MSEBoxModel *bm, int species, double spawning_bio
 	double sp_log_mult = FunctGroupArray[species].speciesParams[log_mult_id];
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
 	int ngene, boxkey_id;
-	double recruitscale1, recruitscale2, recruitconst, stocking_sp;
+	double recruitscale1, recruitscale2, recruitconst;
     int do_debug = 0;
 
 	for (ngene = 0; ngene < sp_numGeneTypes; ngene++) {
@@ -4085,20 +4083,12 @@ void Ecology_Find_Invert_Spawn(MSEBoxModel *bm, int species, double spawning_bio
 			break;
 		}
         
-        stocking_sp = (int) (FunctGroupArray[species].speciesParams[flagstocking_id]);
-        if (stocking_sp) {
+        if (FunctGroupArray[species].isStocked) {
             /* Read in timeseries of number of recruits added due to stocking - assume all genotypes get the same number of recruits */
             boxkey_id = bm->BoxKeyMap[bm->current_box][rects_key_id];
             EMBRYO[species].Larvae[stock_id][ngene][qid] +=  Get_Imposed_MultRecruits(bm, species, do_debug, boxkey_id, llogfp);
         }
 
-        stocking_sp = (int) (FunctGroupArray[species].speciesParams[flagstocking_id]);
-        if (stocking_sp) {
-            /* Read in timeseries of number of recruits added due to stocking - assume all genotypes get the same number of recruits */
-            boxkey_id = bm->BoxKeyMap[bm->current_box][rects_key_id];
-            EMBRYO[species].Larvae[stock_id][ngene][qid] +=  Get_Imposed_MultRecruits(bm, species, do_debug, boxkey_id, llogfp);
-        }
-        
 		if (localised_recruit)
 			EMBRYO[species].Larvae[stock_id][ngene][qid] = local_spawn_biomass; // Local biomass sets the number of recruits
 		else

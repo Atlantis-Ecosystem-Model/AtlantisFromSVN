@@ -402,6 +402,9 @@ void TOP_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index
 
 double *getTracerArray(BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType);
 
+/* Stocking routines */
+void Do_Stocking_Restoration(MSEBoxModel *bm, HABITAT_TYPES habitatType);
+
 /* Functions related to larval dispersion */
 int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp);
 int Load_Imposed_Recruits(MSEBoxModel *bm, FILE *llogfp);
