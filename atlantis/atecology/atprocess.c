@@ -1341,11 +1341,11 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 					FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer);
 		}
         
-        /*
+        /**
          if ((sp_id == bm->which_check) && ( bm->current_box == bm->checkbox )) {
                 fprintf(bm->logFile, "Time: %e group %s box %d-%d area_hab: %e SPmax: %e sp_biom: %e minmax: %e\n", bm->dayt, FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer, area_hab, SPmax, sp_biom, min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num)))));
         }
-         */
+         **/
         
         
         if ((sp_biom > SPmax) && sp_grow) {
@@ -2338,7 +2338,7 @@ void Do_Stocking_Restoration(MSEBoxModel *bm, HABITAT_TYPES habitatType) {
                 
             /* Read in timeseries of number of recruits added due to stocking */
             boxkey_id = bm->BoxKeyMap[bm->current_box][rects_key_id];
-            new_amount +=  Get_Imposed_MultRecruits(bm, species, do_debug, boxkey_id, bm->logFile);  // Assumed to be biomass for biomass pool groups and numbers otherwise
+            new_amount += Get_Imposed_MultRecruits(bm, species, do_debug, boxkey_id, bm->logFile);  // Assumed to be biomass for biomass pool groups and numbers otherwise
             
             /* For all but seagrass apply per genotype - assuming all genotypes
                get the same number of recruits. For seagrass if using separate pools

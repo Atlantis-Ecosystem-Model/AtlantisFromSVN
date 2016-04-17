@@ -61,7 +61,7 @@ int Load_Imposed_Recruits(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* Assign species ids */
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if ((FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED) || (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)) {
+				if ((FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED) || (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) || FunctGroupArray[sp].isStocked) {
 					tsRecruitsid[sp] = -1;
 					for (b = 0; b < this_ts->ts.nv; b++) {
 						if (strcmp(FunctGroupArray[sp].groupCode, this_ts->ts.varname[b]) == 0) {
@@ -76,6 +76,7 @@ int Load_Imposed_Recruits(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* Assign box map ids */
             for (b = 0; b < bm->nbox; b++) {
+                bm->BoxKeyMap[b][rects_key_id] = -1;
                 for (sp = 0; sp < ntsRecruits; sp++) {
                     if (b == tsRecruits[sp].b) {
                         bm->BoxKeyMap[b][rects_key_id] = sp;
@@ -114,7 +115,7 @@ double Get_Imposed_MultRecruits(MSEBoxModel *bm, int guildcase, int do_debug, in
 
 	} else {
 		if (!tsRecruitswarned) {
-			fprintf(llogfp, "expecting imposed catch in box %d (and maybe others), but never got it - check catch timeseries definitions\n", bm->current_box);
+			fprintf(llogfp, "expecting imposed recruitment in box %d (and maybe others), but never got it - check catch timeseries definitions\n", bm->current_box);
 			tsRecruitswarned++;
 		}
 		loadFC = 0;
@@ -133,6 +134,8 @@ double Get_Loaded_MultRecruits(MSEBoxModel *bm, int guildcase, int boxkey_id, in
         tsEvaled = tsEval(&this_tsRecruits->ts, ts_id, bm->t);
     else
         tsEvaled = tsEvalEx(&this_tsRecruits->ts, ts_id, bm->t);
+
+    fprintf(llogfp, "Time: %e %s box%d boxkey: %d t: %e ts_id: %d tsEvaled: %e\n", bm->dayt, FunctGroupArray[guildcase].groupCode, bm->current_box, boxkey_id, bm->t, ts_id, tsEvaled);
 
 	return tsEvaled;
 }

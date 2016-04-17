@@ -117,7 +117,7 @@ double dfEvalEx(Datafile *df, Variable *v, double r) {
 	 value to last all day not just the first few seconds of the day */
 	else if ((fabs(v->data[before] - v->missing) > 1e-10))
 		val = v->data[before];
-
+    
 	return (val);
 }
 

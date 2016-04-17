@@ -126,11 +126,10 @@ void dfRead(char *folderPath, char *name, Datafile *df) {
 	/* Clear the structure */
 	memset(df, 0, sizeof(Datafile));
 
-	/* Store the name */
+    /* Store the name */
 	if ((df->name = (char *) malloc(strlen(name) + 1)) == NULL)
 		quit("dfRead: Can't allocate memory for name\n");
 	strcpy(df->name, name);
-
 
 	sprintf(tempFileName, "%s%s", folderPath, name);
 	/* Try to open the file */
