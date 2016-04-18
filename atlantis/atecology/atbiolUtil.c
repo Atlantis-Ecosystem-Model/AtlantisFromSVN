@@ -288,7 +288,15 @@ double Ecology_Get_Linear_Mortality(MSEBoxModel *bm, int sp, int cohort, int isA
 		if(bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][MORT_INDEX_ID] != -1){
 			scalar = Get_Group_Scalar(bm, bm->externalBiologyInput, bm->externalBiologyInput->Species_Cohort_Lookup[sp][cohort][MORT_INDEX_ID], bm->current_box, bm->current_layer);
 
-			mL = mL * scalar;
+			if(bm->mortality_addition == TRUE){
+				mL = mL + (scalar/86400.0);	/* Divide by 86400 to get value per seconds */
+
+				/*if(sp == 0 && cohort == 0){
+					fprintf(bm->logFile, "box %d, layer %d, mL = %e, scalar= %e\n", bm->current_box, bm->current_layer, mL, scalar);
+				}*/
+			}else{
+				mL = mL * scalar;
+			}
 		}
 	}
 	return mL;

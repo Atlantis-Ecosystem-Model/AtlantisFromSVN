@@ -56,6 +56,7 @@ void Init_External_Scalars(MSEBoxModel *bm) {
 		readkeyprm_s(fp, "externalBiologyForcingFile", bm->externalBiologyInput->fname);
 		readkeyprm_i(fp, "externalBiologyForcingFile_rewind", &bm->externalBiologyInput->rewind);
 		readkeyprm_i(fp, "scale_all_mortality", &bm->scale_all_mortality);
+		readkeyprm_i(fp, "mortality_addition", &bm->mortality_addition);
 
 
 		/* Allocate memory for the species lookup data */
