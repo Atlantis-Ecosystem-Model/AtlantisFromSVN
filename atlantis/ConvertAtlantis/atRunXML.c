@@ -52,20 +52,19 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_fisheries_on", "Flag showing whether want fisheries loaded and submodel run (1) or not (0)",
 			"", XML_TYPE_BOOLEAN,"1");
     
-    node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_industries_on", "Flag indicating what non-fisheries industries are run", "", XML_TYPE_INTEGER,"0");
+    node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagindustry_on", "Flag indicating what non-fisheries industries are run", "", XML_TYPE_INTEGER,"0");
     lookupNode = Util_XML_Create_Lookup_Node(node);
     Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "None");
     Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Simple impact model");
     Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Fully dynamic sub-models");
-    bm->flag_industries_on = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flag_industries_on");
-    if (bm->flag_industries_on == simple_industry_model)
+    bm->flagindustry_on = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flagindustry_on");
+    if (bm->flagindustry_on == simple_industry_model)
         Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_vessel_sizes", "Number of vessel size classes", "", XML_TYPE_INTEGER,"1");
                                       
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_skip_biol",
 			"Flag showing whether want biological model run (1) or not (0 - only used when debugging fisheries)", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_skip_phys",
 			"Flag showing whether want physics loaded and submodel run (1) or not (0). Should only be used for debugging.", "", XML_TYPE_BOOLEAN,"1");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagindustry_on", "Flag indicating whether industries are on.", "", XML_TYPE_BOOLEAN,"0");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "check_dups",
 				"Turn on to check for duplicates in prm files. Turning on will significantly slow down prm file read in - only use from time to time.", "", XML_TYPE_BOOLEAN,"1");

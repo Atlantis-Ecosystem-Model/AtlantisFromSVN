@@ -114,7 +114,7 @@ void Read_Shipping_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units
 
 int Read_Industry_Parameters(MSEBoxModel *bm, char *filename);
 void Setup_Ship_IDs(MSEBoxModel *bm, TimeSeries *ts);
-
+void Setup_Channel_info(MSEBoxModel *bm);
 void Industry_Free(MSEBoxModel *bm);
 
 void Do_Simple_Shipping(MSEBoxModel *bm, double ***newwc, double ***newsed);

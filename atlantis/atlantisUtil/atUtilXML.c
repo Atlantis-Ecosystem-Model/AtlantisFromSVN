@@ -277,6 +277,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_LETHAL_OXYGEN", KO2_id, "^KO2_", no_checking, 1.0, SP_OXYGEN },
 		{ "FLAG_LIMITING_OXYGEN", KO2LIM_id, "^KO2LIM_", no_checking, 1.0, SP_OXYGEN },
 
+        { "FLAG_RELSMOTHER_", RelSmother_id, "^RelSmother_", proportion_check, 1.0, SP_NOT_DET },
+
 		/** Spatial_Threshold values */
 		{ "FLAG_LOW", low_id, "_low$", no_checking, 1.0, SP_SED_EP_FF },
 		{ "FLAG_MAX", max_id, "[A-Z]{2,3}max$", no_checking, 1.0, SP_BASAL },

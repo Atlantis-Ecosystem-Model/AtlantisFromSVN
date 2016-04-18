@@ -1296,7 +1296,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 			Economic_Init(bm, logfp);
 		}
         
-        if(bm->flagindustry_on){
+        if( bm->flagindustry_on == dyn_industry_model) {
             /* Initialise industry model */
             //Industry_Init(bm, logfp);
         }
@@ -2166,7 +2166,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	Economic_Free(bm);
 	Implementation_Free(bm);
     
-    if( bm->flagindustry_on ) {
+    if( bm->flagindustry_on == dyn_industry_model) {
         printf("Freeing industry memory\n");
         Industry_Free(bm);
     }

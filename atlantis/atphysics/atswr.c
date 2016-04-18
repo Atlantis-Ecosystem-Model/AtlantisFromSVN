@@ -99,6 +99,8 @@ void init_SolarData(MSEBoxModel *bm, FILE *fp, PhyPropertyData *propInput, char 
 	strcpy(propInput->fname[0], buf);
 	propInput->variableName = c_alloc1d(BMSLEN);
 	strcpy(propInput->variableName, variableName);
+    
+    set_keyprm_errfn(warn);  // So don't fail if can't find swr_rewind
 	sprintf(buf, "%s_rewind", shortName);
 	readkeyprm_i(fp, buf, &propInput->rewind);
 
@@ -111,6 +113,9 @@ void init_SolarData(MSEBoxModel *bm, FILE *fp, PhyPropertyData *propInput, char 
 	/* Set the min and max values */
 	propInput->min_value = minValue;
 	propInput->max_value = maxValue;
+    
+    set_keyprm_errfn(quit);  // Set back to quit as a default so don't allow other things to slide through
+
 
 }
 

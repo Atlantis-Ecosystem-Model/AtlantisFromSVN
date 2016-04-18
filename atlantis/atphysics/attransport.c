@@ -250,11 +250,11 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 									dtr[b][startk][n] -= e * newwc[b][startk][n];
 								}
 
-								/**
+								/**/
 								 if((bb == bm->checkbox || b == bm->checkbox))
                                      fprintf(bm->logFile, "exchanging %e (of %e => %e) %s from box %d layer %d to box %d layer %d with flowvol %e\n",
                                             e*newwc[b][startk][n], newwc[b][startk][n]*bp->volume[startk], newwc[b][startk][n], bm->tinfo[n].name, b, startk, bb, kk, e);
-								 **/
+								 /**/
 
 							}
 							/* Update source and sink counter */
@@ -340,11 +340,11 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
                                 newwat = 0.0;
 							}
 
-							/**
+							/**/
                             if(b == bm->checkbox)
                                 fprintf(bm->logFile, "transport: %s was %.10g, now %.10g at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g (can_be_moved: %d)\n",
                                        bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n], bm->tinfo[n].can_be_moved);
-							 **/
+							/**/
 						} else{
 							newwat = newwc[b][k][n];
 						}

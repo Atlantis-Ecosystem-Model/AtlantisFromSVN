@@ -118,31 +118,97 @@ void Setup_Ship_IDs(MSEBoxModel *bm, TimeSeries *ts) {
                                                                              
 void Do_Simple_Shipping(MSEBoxModel *bm, double ***newwc, double ***newsed) {
     double stress_inc;
-    int sz, b;
+    int sz, b, box_loc, sp, cohort, k, den, pid;
     double num_ships;
+    double num_entries, shipping_area, prob_hit;
+    int box_iteration, num_assign;
+    int iteration_count = 0;
+    int tot_num_ships = 0;
     
     /* Load latest number of ships - check once per day */
     if (bm->first_daylight_dt > 0) {
         for ( sz = 0; sz < bm->K_num_vessel_sizes; sz++ ) {
+            num_entries = (double)(bm->num_per_channel_type[sz]);
+            
+            // Reinitialise ship transits
+            for ( b = 0; b < bm->nbox; b++ ) {
+                bm->boxes[b].land.ship_transits[sz] = 0;
+            }
+            
             // Get total ships in the model domain
             num_ships = tsEval(bm->ships, bm->ship_id[sz], bm->t);
+            tot_num_ships += num_ships;
+            
+            if (!num_ships)
+                continue;
         
             // Allocate across shipping channels - assume ships can only go in channels classed as same size or deeper
-            
+            box_iteration = 0;
+            num_assign = (int)(num_ships);
+            while (num_assign > 0) {
+                box_loc = (int)(drandom(0.0, num_entries));
+                if (bm->boxes[box_loc].land.ship_transits[sz] <= box_iteration){ // Found a box so assign
+                    bm->boxes[box_loc].land.ship_transits[sz] += 1;
+                    num_assign--;
+                }
+                iteration_count++;
+                if (iteration_count >= bm->num_per_channel_type[sz]) {  // Tried many boxes so allow for multiple ships per box as no easy to find space left
+                    box_iteration++;
+                    iteration_count = 0;
+                }
+            }
         }
     }
     
-    /* Loop over each box and apply resuspension scalar if appropriate otherwise just update the vertical mixing contribution */
+    if(!tot_num_ships)  // No ships so nothing else to do
+        return;
+    
+    /* Do shipping related processes */
     for(b=0; b<bm->nbox; b++) {
-        stress_inc = 1.0;
-        for ( sz = 0; sz < bm->K_num_vessel_sizes; sz++ ) {
-            stress_inc += bm->ship_mixing_rate[sz] * bm->boxes[b].land.ship_transits[sz];
-        }
+        if (bm->boxes[b].type != BOUNDARY) {
+            // Loop over each box and apply resuspension scalar if appropriate otherwise just update the vertical mixing contribution
+            stress_inc = 1.0;
+            for ( sz = 0; sz < bm->K_num_vessel_sizes; sz++ ) {
+                stress_inc += bm->ship_mixing_rate[sz] * bm->boxes[b].land.ship_transits[sz];
+            }
 
-        bm->boxes[b].land.ship_mix = stress_inc;
+            bm->boxes[b].land.ship_mix = stress_inc;
         
-        if (bm->resuspension) {
-            bm->boxes[b].stress = bm->boxes[b].init_stress * stress_inc;
+            if (bm->resuspension) {
+                bm->boxes[b].stress = bm->boxes[b].init_stress * stress_inc;
+            }
+        
+            // Get vessel transits
+            shipping_area = 0.0;
+            for ( sz = 0; sz < bm->K_num_vessel_sizes; sz++ ) {
+                shipping_area += bm->boxes[b].land.ship_transits[sz] * bm->vessel_size[sz];
+            }
+        
+            // Get probabilty of vessel strike
+            prob_hit = shipping_area / bm->boxes[b].area;
+            if (prob_hit > 1.0)
+                prob_hit = 1.0;
+        
+            // Get hits
+            for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                if (FunctGroupArray[sp].isCollisionRisk) {
+                    if (FunctGroupArray[sp].isVertebrate == AGE_STRUCTURED) {
+                        for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
+                            den = FunctGroupArray[sp].NumsTracers[cohort];
+                            for (k = 0; k < bm->boxes[b].nz; k++) {
+                                FunctGroupArray[sp].indust_dead[cohort][bm->current_box] = prob_hit * bm->boxes[b].tr[k][den];
+                            }
+                        }
+                    } else {
+                        for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
+                            pid = FunctGroupArray[sp].totNTracers[cohort];
+                            for (k = 0; k < bm->boxes[b].nz; k++) {
+                                FunctGroupArray[sp].indust_dead[cohort][bm->current_box] = prob_hit * bm->boxes[b].tr[k][pid];
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
     
@@ -158,9 +224,106 @@ void Do_Simple_Shipping(MSEBoxModel *bm, double ***newwc, double ***newsed) {
     
 
 void Do_Simple_Dredging(MSEBoxModel *bm, double ***newwc, double ***newsed) {
+    double dredge_spill, prop_spill, spill_mass, sed_level, step1, smother_effect;
+    int time_operating, b, n;
+    
+    // Read in material to dribble - maintenance and capital - assumed to be in kg s-1
+    dredge_spill = tsEval(bm->dredge, bm->dredge_id, bm->t);
+    
+    if (!dredge_spill) {
+        bm->dredge_started = -1;  // Reset for next time
+        return;
+    }
+    
+    // Start dredge
+    if (dredge_spill && (bm->dredge_started < 0)) {
+        bm->dredge_started = bm->dayt;
+    }
+
+    // Increment dredge step along queue and release material at latest site
+    time_operating = (bm->dredge_started - (int)(bm->dayt)) / 7;   // Intentional integer division
+    
+    if (time_operating > bm->dredge_period) {
+        quit("Dredging time series execeeds path length, reset time series or path\n");
+    }
+    
+    spill_mass = dredge_spill * 1000.0 * 86400.0;  // so now in g
+    for(b=0; b<bm->nbox; b++) {
+        if (bm->boxes[b].type != BOUNDARY) {
+            if (bm->boxes[b].dredge_path == time_operating){  // i.e. if point in path defined on map = time elapsed so sholud be at that spot now
+                Box *bp = &bm->boxes[b];
+                SedModel *sm = &bm->boxes[b].sm;  // Following code is modified from resuspendBM();
+                
+                /* Get sediment surface index */
+                int tk = sm->topk;
+                
+                /* Depth dredged - assuming per day rate provided */
+                double dredge_dz = min(bm->dredge_rate * bm->dt/86400.0, sm->dz[tk]);
+                
+                /* Volume removed */
+                double dredge_vol = dredge_dz * bm->dredge_area;
+                
+                /* Pore water volume */
+                double pwvol = dredge_vol * sm->porosity[tk];
+                
+                /* New bottom water layer volume */
+                double newwcvol = bp->volume[0] + pwvol;
+                
+                /* See relative proportion escaping dredged based on spoil */
+                double mass_dredged = (bm->dredge_area / 86400.0) * 10000.0;  // Now in cm2 s-1 (and dredge_area assumed to be in m2)
+                mass_dredged *= bm->dredge_fines_mass;   // Now in g  (as dredge_fines_mass assumed to be in g cm-2)
+                prop_spill = spill_mass / mass_dredged;
+                
+                if(prop_spill > 1.0)
+                    prop_spill = 1.0;
+                
+                /* Erode tracers and calculate new water column concentrations */
+                for(n=0; n<sm->ntr; n++) {
+                    if( bm->tinfo[n].insed && bm->tinfo[n].partic ) {
+                        
+                        /* Particulate  tracers */
+                        newwc[b][0][n] = (newwc[b][0][n] * bp->volume[0] + prop_spill * newsed[b][tk][n] * dredge_vol) / newwcvol;  // Only spilled material enters the water column
+                        newsed[b][tk][n] -= (newsed[b][tk][n] * dredge_vol) / (sm->dz[tk] * bp->area);  // Adjust the sediment values accordingly - to remove the entire dredged material content
+                        
+                    } else if( bm->tinfo[n].insed && bm->tinfo[n].dissol ) {
+                       /* Pore water content adjustments */
+                        newwc[b][0][n] = (newwc[b][0][n] * bp->volume[0] + prop_spill * newsed[b][tk][n] * pwvol) / newwcvol;  // Only let spilled material enter the water column
+                        newsed[b][tk][n] -= newsed[b][tk][n] * pwvol / (sm->dz[tk] * bp->area);  // Adjust the sediment values accordingly for pore water losses
+                    }
+                    
+                }
+                
+                /* Adjust water column volume */
+                bp->volume[0] += pwvol;
+                bp->dz[0] = bp->volume[0] / bp->area;
+                
+                /* Adjust sediment thickness and total bottom depth */
+                sm->dz[tk] -= dredge_dz;
+                sm->volume[tk] = sm->dz[tk] * bp->area;
+                bp->botz -= dredge_dz;  // botz a negative number so need to "dredge_dz" to increase depth
+             
+                /* Get mortality effect of smothering */
+                sed_level = newwc[b][0][SED_i];
+
+                /* Check for sediment smothering - energy going to cleaning self instead */
+                if(sed_level > 0.0) {
+                    step1 = -1.0 * bm->Ksmother_coefft * log10(sed_level) - bm->Ksmother_const;
+                    smother_effect = 1.0 + step1;
+                    if (smother_effect > 1.0)
+                        smother_effect = 1.0;
+                    if (smother_effect < 0.0)
+                        smother_effect = 0.0;
+                    
+                    // Final mortality contribution
+                    bp->smother_mort = 1.0 - smother_effect;
+                }
+            }
+        }
+    }
     
     
     
+    return;
 }
 
 

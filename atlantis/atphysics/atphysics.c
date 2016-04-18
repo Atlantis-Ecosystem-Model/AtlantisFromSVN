@@ -192,11 +192,14 @@ void initPhysics(MSEBoxModel *bm) {
 	char *eddy_S3 = "eddy_S3";
 	char *eddy_S4 = "eddy_S4";
     char *ship_channels = "ship_channels";
+    char *ship_mixing = "ship_mixing_rate";
+    char *vessel_size = "vessel_size";
     char *dredge_path = "dredge_path";
 
 	/* Create local vectors */
 	double *bnd_type = alloc1d(bm->nbox);
 	double *eddy_S = alloc1d(bm->nbox);
+    double *ship_info = alloc1d(bm->K_num_vessel_sizes);
 
 	/* Create the physics module structure */
 	allocatePhysicsModule(bm);
@@ -457,7 +460,7 @@ void initPhysics(MSEBoxModel *bm) {
     }
 
     /* Read in simple industries forcing - really only shipping for now */
-    if (bm->flag_industries_on == simple_industry_model) {
+    if (bm->flagindustry_on == simple_industry_model) {
         
         /* Read in location and type (small, large etc) of shipping channels */
         counter = bm->nbox;
@@ -465,18 +468,49 @@ void initPhysics(MSEBoxModel *bm) {
         for (b = 0; b < bm->nbox; b++) {
             bm->boxes[b].channel_type = (int) (bnd_type[b]);
         }
+        Setup_Channel_info(bm);
+        
         counter = bm->nbox;
         readkeyprm_darray(pfp, dredge_path, &bnd_type, &counter);
+        bm->dredge_period = 0;
         for (b = 0; b < bm->nbox; b++) {
             bm->boxes[b].dredge_path = (int) (bnd_type[b]);
+            if (bm->dredge_period < bm->boxes[b].dredge_path)
+                bm->dredge_period = bm->boxes[b].dredge_path;
+        }
+        bm->dredge_started = -1;
+        /* Read in rate of excavation of dredge */
+        readkeyprm_d(pfp, "dredge_rate", &bm->dredge_rate);
+
+        /* Read in area excavated each day dredged */
+        readkeyprm_d(pfp, "dredge_area", &bm->dredge_area);
+        
+        /* Read in mass per cm2 of dredge material */
+        readkeyprm_d(pfp, "dredge_fines_mass", &bm->dredge_fines_mass);
+        
+        for (b = 0; b < bm->nbox; b++) {
+            bm->boxes[b].land.ship_transits = Util_Alloc_Init_1D_Int(bm->K_num_vessel_sizes, 0);
+            bm->boxes[b].land.new_ship_num = Util_Alloc_Init_1D_Int(bm->K_num_vessel_sizes, 0);
+            bm->boxes[b].land.ship_num = Util_Alloc_Init_1D_Int(bm->K_num_vessel_sizes, 0);
         }
         
-        bm->boxes[b].land.ship_transits = Util_Alloc_Init_1D_Int(bm->K_num_vessel_sizes, 0);
-        bm->boxes[b].land.new_ship_num = Util_Alloc_Init_1D_Int(bm->K_num_vessel_sizes, 0);
-        bm->boxes[b].land.ship_num = Util_Alloc_Init_1D_Int(bm->K_num_vessel_sizes, 0);
-        
         bm->ship_id = Util_Alloc_Init_1D_Int(bm->K_num_vessel_sizes, 0);
+        Setup_Ship_IDs(bm, bm->ships); // Sort time series ids
 
+        bm->ship_mixing_rate = Util_Alloc_Init_1D_Double(bm->K_num_vessel_sizes, 0);
+        bm->vessel_size = Util_Alloc_Init_1D_Double(bm->K_num_vessel_sizes, 0);
+        
+        counter = bm->K_num_vessel_sizes;
+        readkeyprm_darray(pfp, ship_mixing, &ship_info, &counter);
+        for (b = 0; b < bm->K_num_vessel_sizes; b++) {
+            bm->ship_mixing_rate[b] = (int) (ship_info[b]);
+        }
+        counter = bm->K_num_vessel_sizes;
+        readkeyprm_darray(pfp, vessel_size, &ship_info, &counter);
+        for (b = 0; b < bm->K_num_vessel_sizes; b++) {
+            bm->vessel_size[b] = (int) (ship_info[b]);
+        }
+        
     }
 
 	/* For nutrients set initial bottom values so can have remixing */
@@ -545,6 +579,7 @@ void initPhysics(MSEBoxModel *bm) {
 	/* Free local vectors */
 	free1d(bnd_type);
 	free1d(eddy_S);
+    free1d(ship_info);
 
 	/* close parameter file */
 	fclose(pfp);
@@ -558,7 +593,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	int tracerIndex;
     
     /* If using simple industry models apply effects now */
-    if (bm->flag_industries_on == simple_industry_model) {
+    if (bm->flagindustry_on == simple_industry_model) {
         Do_Simple_Shipping(bm, newwctr, newsedtr);
         Do_Simple_Dredging(bm, newwctr, newsedtr);
     }

@@ -46,7 +46,7 @@ void Industry_Init(MSEBoxModel *bm, FILE *llogfp) {
     if(verbose)
         printf("Starting industry param read\n");
 
-    if (!bm->flagindustry_on)  // Nothing to do here
+    if (bm->flagindustry_on < dyn_industry_model)  // Nothing to do here
         return;
     
     /* Read in the Industry parameters - read in the Industry definition file */
@@ -86,6 +86,56 @@ void Industry_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 /**
  *
+ * Routine to set up count of the number of boxes containing each channel type
+ *
+ */
+void Setup_Channel_info(MSEBoxModel *bm) {
+    int maxchannel = 0;
+    int max_num_channel = 0;
+    int sz_id, thissz, sz, b;
+    
+    for (b=0; b < bm->nbox; b++) {
+        if (bm->boxes[b].type == LAND) {
+            bm->boxes[b].channel_type = -1;
+        }
+        if (bm->boxes[b].channel_type > maxchannel)
+            maxchannel = bm->boxes[b].channel_type;
+    }
+ 
+    bm->num_per_channel_type = Util_Alloc_Init_1D_Int(maxchannel+1, 0);
+    
+    // Now populate the array
+    for (b=0; b < bm->nbox; b++) {
+        sz = bm->boxes[b].channel_type;
+        sz_id = bm->num_per_channel_type[sz];
+        
+        // Iterate the count for this sized channel and store the box id in the channel_id array
+        bm->num_per_channel_type[sz] += 1;
+    }
+    
+    for ( sz = 0; sz < bm->K_num_vessel_sizes; sz++ ) {
+        if ( max_num_channel < bm->num_per_channel_type[sz])
+            max_num_channel = bm->num_per_channel_type[sz];
+    }
+    
+    bm->ts_channel_id = Util_Alloc_Init_2D_Int(max_num_channel, bm->K_num_vessel_sizes, 0);
+    
+    for ( sz = 0; sz < bm->K_num_vessel_sizes; sz++ ) {
+        sz_id = -1;
+        for (b=0; b < bm->nbox; b++) {
+            thissz = bm->boxes[b].channel_type;
+            if (thissz == sz) {
+                sz_id++;
+                bm->ts_channel_id[sz][sz_id] = b;
+            }
+        }
+    }
+    
+    return;
+}
+
+/**
+ *
  * Routines to set names of industry performance measures
  *
  *	\brief This sets up names of industries performance indices
@@ -104,7 +154,7 @@ void Set_Industry_Index_Names(MSEBoxModel *bm) {
  */
 void Industry_Free(MSEBoxModel *bm) {
     
-    if (!bm->flagindustry_on) {
+    if (bm->flagindustry_on < dyn_industry_model) {
         return;
     }
     

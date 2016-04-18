@@ -219,7 +219,7 @@ void freeBMphysInfo(MSEBoxModel *bm) {
 //			free1d(bm->boxes[n].ice.gridz);
 //		}
         
-        if (bm->flag_industries_on == simple_industry_model) {
+        if (bm->flagindustry_on == simple_industry_model) {
             i_free1d(bm->boxes[n].land.ship_transits);
             i_free1d(bm->boxes[n].land.new_ship_num);
             i_free1d(bm->boxes[n].land.ship_num);
@@ -227,8 +227,11 @@ void freeBMphysInfo(MSEBoxModel *bm) {
 
 	}
     
-    if (bm->flag_industries_on == simple_industry_model)
+    if (bm->flagindustry_on == simple_industry_model) {
         i_free1d(bm->ship_id);
+        free1d(bm->ship_mixing_rate);
+        free1d(bm->vessel_size);
+    }
     
 }
 

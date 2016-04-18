@@ -162,7 +162,7 @@ void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogf
                 fprintf(llogfp,"Time: %e box%d newwc: %e oldval: %.20e volwc: %e, newsed: %e ervol: %e newwcvol: %e\n", bm->dayt, n, newwc[b][0][n], oldval, bp->volume[0], newsed[b][tk][n], ervol, newwcvol);
             */
 
-		} else if( bm->tinfo[n].insed && bm->tinfo[n].dissol )
+        } else if( bm->tinfo[n].insed && bm->tinfo[n].dissol ) 
 		    /* Pore water */
 		    newwc[b][0][n] = (newwc[b][0][n]*bp->volume[0] +
 				      newsed[b][tk][n]*pwv)/newwcvol;

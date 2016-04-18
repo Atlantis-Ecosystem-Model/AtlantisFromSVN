@@ -3993,7 +3993,7 @@ void Land_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *
 			Print_Flux(bm, LAND_BASED, VERTinfo, noqnan_n_fail, 0, 0, 0, 0, 0, landFlux, 0, landFlux, 0, boxLayerInfo->localEPIFlux, boxLayerInfo->localEPIFlux, boxLayerInfo->localEPIFlux, llogfp);
 			Textfile_Dump(bm, llogfp);
 			//quit("Error of flux balance in land box: %d on day: %e, landflux: %e\n", bm->current_box, bm->dayt, landFlux);
-            warn("Error of flux balance in land box: %d on day: %e, landflux: %e\n", bm->current_box, bm->dayt, landFlux);
+            //warn("Error of flux balance in land box: %d on day: %e, landflux: %e\n", bm->current_box, bm->dayt, landFlux);
 		}
         
 		if ((verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)) {

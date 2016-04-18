@@ -183,7 +183,7 @@ void Util_Free(MSEBoxModel *bm){
 	Free_Fishery_Def_Memory(bm);
 	Free_Functional_Group_Memory(bm);
     
-    if( bm->flagindustry_on ) {
+    if( bm->flagindustry_on == dyn_industry_model) {
         Free_Industry_Def_Memory(bm);
         Free_Settlements_Def_Memory(bm);
         Free_EthnicGroup_Def_Memory(bm);
@@ -574,12 +574,13 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
     sprintf(paramStrings[mStocking_id], "%s", "mStocking_");
     sprintf(paramStrings[mT_id], "%s", "mT_");
 	sprintf(paramStrings[mO_id], "%s", "mO_");
-	sprintf(paramStrings[mS_id], "%s", "mS_");
-	sprintf(paramStrings[mS_T15_id], "%s", "mS_*_T15");
+    sprintf(paramStrings[mS_id], "%s", "mS_");
+    sprintf(paramStrings[mS_T15_id], "%s", "mS_*_T15");
 	sprintf(paramStrings[KO2_id], "%s", "KO2_");
 	sprintf(paramStrings[KO2LIM_id], "%s", "KO2LIM_");
 	sprintf(paramStrings[sp_remin_contrib_id], "%s", "_remin_contrib");
-
+    sprintf(paramStrings[RelSmother_id], "%s", "RelSmother_");
+    
 	sprintf(paramStrings[max_id], "%s", "max");
 	sprintf(paramStrings[low_id], "%s", "_low");
 	sprintf(paramStrings[thresh_id], "%s", "thresh");

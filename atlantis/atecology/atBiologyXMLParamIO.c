@@ -736,12 +736,15 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 		bm->Karag_pH = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Karag_pH");
 		bm->Kca_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Kca_const");
 		bm->K_Ks = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "K_Ks");
-		bm->Ksmother_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Ksmother_coefft");
-		bm->Ksmother_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Ksmother_const");
 
         if(!bm->track_rugosity_arag|| !bm->flagmodelArag)
             quit("You can not have CORAL functional groups but no rugosity and aragonite tracking - either reset the functional group to something else, like SED_EP_FF, OR set track_rugosity_arag to 1 in run.prm\n");
         
+    }
+
+    if(bm->containsCoral || (bm->flagindustry_on)) {
+        bm->Ksmother_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Ksmother_coefft");
+        bm->Ksmother_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Ksmother_const");
     }
     
     // Stocking related flags
@@ -3327,13 +3330,16 @@ static void Read_Mortality_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
     
     if(bm->flag_stocking_on)
         Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mStocking_id);
-
-	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, mL_T15_id);
+    
+    Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, mL_T15_id);
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, mQ_T15_id);
 
 	Read_Implicit_Mortality_Rate_XML(bm, fileName, attributeGroupNode);
 
-	/* Starvation mortality for fish (based on condition) */
+    if(bm->flagindustry_on)
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RelSmother_id);
+    
+    /* Starvation mortality for fish (based on condition) */
 	Kthreshm = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "Kthreshm");
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mStarve_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mT_id);

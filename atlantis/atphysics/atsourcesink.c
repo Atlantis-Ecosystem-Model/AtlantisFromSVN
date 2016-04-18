@@ -503,12 +503,13 @@ void sourcesink_init(MSEBoxModel *bm) {
 	read_bm_ts(bm, "Tracer_area_inputs", &bm->tr_areainp, tunit, NULL, NULL, NULL, warn);
 
     /* Read shipping information - if appropriate */
-    if (bm->flag_industries_on) {
+    if (bm->flagindustry_on) {
         Read_Shipping_TS(bm, "Shipping_Schedule", &bm->ships, bm->t_units, warn);
-        Setup_Ship_IDs(bm, bm->ships);
-        read_bm_ts(bm, "Dredge_Schedule", &bm->dredge, bm->t_units, "dredging", "mg day-1", &bm->dredge_id, warn);
+        
+        printf("Read dredge ts\n");
+        read_bm_ts(bm, "Dredge_Schedule", &bm->dredge, bm->t_units, "dredging", "g day-1", &bm->dredge_id, warn);
     }
-    
+
 	/* Read short wave radiation input */
 	//read_bm_ts_rewind(bm, "Solar_radiation", &bm->swr, tunit, "swr", "W m-2", &bm->swr_id, &bm->swr_rewindid, warn);
     readSolar(bm, tunit);

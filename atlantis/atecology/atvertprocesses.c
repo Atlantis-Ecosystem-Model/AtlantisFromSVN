@@ -671,6 +671,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	int stock_id;
 	int stage = FunctGroupArray[guildcase].cohort_stage[chrt];
 	double mortality_scalar;
+    double RelSmother = 0.0;
 
 	FSBDR = FunctGroupArray[guildcase].speciesParams[FSBDR_id];
 
@@ -679,7 +680,10 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	mE = FunctGroupArray[guildcase].cohortSpeciesParams[stage][mE_id];
     mS = Acidif_Mort(bm, guildcase);
 
-	mStarve = FunctGroupArray[guildcase].speciesParams[mStarve_id];
+    mStarve = FunctGroupArray[guildcase].speciesParams[mStarve_id];
+
+    if(bm->flagindustry_on)
+        RelSmother = FunctGroupArray[guildcase].speciesParams[RelSmother_id] * bm->boxes[bm->current_box].smother_mort;
 
 	/* Pressures due to fish and seabirds not represented explicitly in the model*/
 	//	loadImplicitMortality = bm->HowFar * (bm->mS[guildcase][bm->NextQofY] - bm->mS[guildcase][bm->QofY])
@@ -734,7 +738,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
     }
 
 	nums = Dens * bm->cell_vol;
-	nat_mort = (starving + mL + mE + mS + mO + mQ * nums) * nums;
+	nat_mort = (RelSmother + starving + mL + mE + mS + mO + mQ * nums) * nums;
 
 	/* Explicit static predation (due to seabirds and mammals,
 	 fishing and large demersal fish) */

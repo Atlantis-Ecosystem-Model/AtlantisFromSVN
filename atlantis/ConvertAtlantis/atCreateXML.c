@@ -1087,6 +1087,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case mD_id:
 				case mO_id:
 				case mS_id:
+                case RelSmother_id:
 				case KO2_id:
 				case KO2LIM_id:
 				case FSBDR_id:

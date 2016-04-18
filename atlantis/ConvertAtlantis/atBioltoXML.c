@@ -2049,9 +2049,12 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Karag_pH", "pH constant for Bjerrum plot", "", XML_TYPE_FLOAT,"0");
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Kca_const", "Constant scalar for for Bjerrum plot", "", XML_TYPE_FLOAT,"0");
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_Ks", "Aragonite constant", "", XML_TYPE_FLOAT,"0");
-		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Ksmother_coefft", "Sediment smothering coefficient A", "", XML_TYPE_FLOAT,"0");
-		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Ksmother_const", "Sediment smothering constant", "", XML_TYPE_FLOAT,"0");
 	}
+    
+    if(bm->containsCoral || (bm->flagindustry_on)) {
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Ksmother_coefft", "Sediment smothering coefficient A", "", XML_TYPE_FLOAT,"0");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Ksmother_const", "Sediment smothering constant", "", XML_TYPE_FLOAT,"0");        
+    }
     
     if (bm->flag_stocking_on) {
         Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "stock_at_recruitment", "Flag to indicate whether doing stocking at time do recrtuiment (1) or not (0)", "", XML_TYPE_BOOLEAN,"0");
@@ -2319,6 +2322,9 @@ void createMortalityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
 
     if(bm->flag_stocking_on)
         Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, mStocking_id, "Seagrass restoration mortality (based on physical environment and infauna)", "d-1", XML_TYPE_FLOAT, "0.0 - 0.9");
+    
+    if(bm->flagindustry_on)
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, RelSmother_id, "Relative sensitivity to smothering", "", XML_TYPE_FLOAT, "");
 
 	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGroupingNode, mL_T15_id, "Linear mortality rate", "d-1", XML_TYPE_FLOATARRAY, "0 - 1.0", SpeciesXMLFunction);
 	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGroupingNode, mQ_T15_id, "Quadratic mortality rate", "d-1", XML_TYPE_FLOATARRAY, "0 - 1.0", SpeciesXMLFunction);

@@ -1634,6 +1634,7 @@ typedef enum {
 	mS_id,
     mS_T15_id,
     mStocking_id,
+    RelSmother_id,
 	KO2_id,
 	KO2LIM_id,
 	/* Space restrictions for sedentary (epibenthic) groups and deposit feeders */
@@ -3442,6 +3443,7 @@ typedef struct {
     /*@*{*/
     int channel_type;
     int dredge_path;
+    double smother_mort;
     
     /*@}*/
 
@@ -3900,7 +3902,6 @@ typedef struct {
 	/*@{*/
 	int flagecon_on; /**< flag indicating economics in use */
 	int flag_fisheries_on; /**< flag indicating fisheries active */
-    int flag_industries_on; /**< Flag indicating whether non-fisheries industries model used */
 	/*@}*/
 
 	/**@name
@@ -4411,10 +4412,18 @@ typedef struct {
     /*@{*/
     TimeSeries *ships;
     int *ship_id;
+    int **ts_channel_id;
     double *ship_mixing_rate;
+    double *vessel_size;
+    int *num_per_channel_type;
     
     TimeSeries *dredge;
     int dredge_id;
+    int dredge_period;
+    int dredge_started;
+    double dredge_rate;
+    double dredge_area;
+    double dredge_fines_mass;
     
     /*@}*/
 
