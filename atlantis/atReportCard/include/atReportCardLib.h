@@ -23,7 +23,8 @@ typedef enum {
 	SEASONAL_GUIDELINES = 1,
 	NON_EVEN_GUIDELINES = 2, /* Possible not the best name - will try to come up with a better one */
 	NON_EVEN_GUIDELINES_REVERSED = 3, /* Possible not the best name - will try to come up with a better one */
-	SEAGRASS_GUIDELINES = 4
+	SEAGRASS_GUIDELINES = 4,
+	SEAGRASS_COMP_GUIDELINES = 5
 
 } GUIDELINE_TYPE;
 
@@ -96,6 +97,21 @@ typedef struct{
 	 * These values are associated with seagrass indicators. *
 	 *
 	 */
+
+	double **baselineSamples;
+	int numBaselineSamples;
+	int baselineSampleIndex;
+	double ***baselineSpeciesCompSamples;
+	int **speciesTracers;
+	char **species1Names;
+	char **species2Names;
+	int numSpecies1;
+	int numSpecies2;
+
+	int numCVClassifications;	/* The number of CV classifications - this will typically be 1 less than the numbe of classifications.*/
+	double *cvClassifications;	/* The boundarys of the CV classifications */
+
+
 	double *boxBaselines;
 	int *boxClassifications;
 
@@ -159,6 +175,11 @@ typedef struct{
 	/* frequency of the sampling - read in from input file */
 	double samplingFrequency;
 	double nextSampleTime;
+
+	double burnInPeriod; /* baseline burn in period */
+	int burnInComplete;
+	double baselineSampleFreq; /* baseline sample frequency*/
+	double nextBaselineSampleTime;
 
 	int numSamples;
 

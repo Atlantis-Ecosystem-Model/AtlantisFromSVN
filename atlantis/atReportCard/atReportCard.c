@@ -36,7 +36,7 @@ void Report_Card_Init(MSEBoxModel *bm, char *fileName) {
 
 	bm->reportCard = (ReportCard *)malloc(sizeof(ReportCard));
 
-	bm->reportCard->yearlyOutput = TRUE;
+	bm->reportCard->yearlyOutput = FALSE;
 
 	if(Read_Report_Card_XML(bm, bm->reportprmIfname) == FALSE){
 		quit("setupMSEBoxModel: Failed to load the model report card parameter file %s\n", bm->reportprmIfname);
@@ -58,7 +58,6 @@ void Report_Card_Init(MSEBoxModel *bm, char *fileName) {
 		bm->reportCard->measures[index].boxGuidelines =  Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
 		bm->reportCard->measures[index].regionIndices = Util_Alloc_Init_1D_Double(bm->reportCard->numRegions, 0.0);
 		bm->reportCard->measures[index].yearlyRegionAverage = Util_Alloc_Init_1D_Double(bm->reportCard->numRegions, 0.0);
-
 	}
 
 	for(index = 0; index < bm->reportCard->numSubIndicators; index++){
@@ -87,6 +86,8 @@ void Report_Card_Init(MSEBoxModel *bm, char *fileName) {
 
 	bm->reportCard->nextSampleTime = 0;
 	bm->reportCard->numSamples = 0;
+	bm->reportCard->burnInComplete = FALSE;
+	bm->reportCard->nextBaselineSampleTime = 0;
 
 	Init_Write_Report_Card(bm);
 
@@ -114,17 +115,72 @@ void Report_Card_Free(MSEBoxModel *bm) {
 	ncclose(bm->reportCard->boxReportCardCDFFile);
 	ncclose(bm->reportCard->regionReportCardCDFFile);
 
+	Close_Report_Card_Files(bm);
+
 
 	/* free up the measures */
 	for(index = 0; index < bm->reportCard->numMeasures; index++){
 		c_free2d(bm->reportCard->measures[index].tracerNames);
-		free2d(bm->reportCard->measures[index].boxSamples);
-		free(bm->reportCard->measures[index].regionGuidelines);
-		free(bm->reportCard->measures[index].boxGuidelines);
 		free(bm->reportCard->measures[index].tracerIndicies);
+
+		free(bm->reportCard->measures[index].regionGuidelines);
+
+
+		switch(bm->reportCard->measures[index].guidelineType){
+
+			case NORMAL_GUIDELINES:
+				/* Do nothing - no special memory allocated */
+				break;
+
+			case SEASONAL_GUIDELINES:
+				free(bm->reportCard->measures[index].regionGuidelines_Season1);
+				free(bm->reportCard->measures[index].regionGuidelines_Season2);
+				break;
+			case NON_EVEN_GUIDELINES:	/* Intentional follow though */
+			case NON_EVEN_GUIDELINES_REVERSED:
+				free(bm->reportCard->measures[index].regionMinDistance);
+				free(bm->reportCard->measures[index].regionMaxDistance);
+
+				free(bm->reportCard->measures[index].boxMinDistance);
+				free(bm->reportCard->measures[index].boxMaxDistance);
+				break;
+
+			case SEAGRASS_COMP_GUIDELINES:
+
+				c_free2d(bm->reportCard->measures[index].species1Names);
+				c_free2d(bm->reportCard->measures[index].species2Names);
+
+				i_free2d(bm->reportCard->measures[index].speciesTracers);
+				free3d(bm->reportCard->measures[index].baselineSpeciesCompSamples);
+
+				/* Intentional follow-through */
+			case SEAGRASS_GUIDELINES:
+
+				free(bm->reportCard->measures[index].boxBaselines);
+				free(bm->reportCard->measures[index].boxClassifications);
+
+
+
+				free2d(bm->reportCard->measures[index].baselineSamples);
+
+				free(bm->reportCard->measures[index].cvClassifications);
+				free2d(bm->reportCard->measures[index].classificationRanges);
+
+				break;
+		}
+
+
+		free(bm->reportCard->measures[index].boxGuidelines);
+
+		free2d(bm->reportCard->measures[index].boxSamples);
+		free(bm->reportCard->measures[index].yearlyBoxAverage);
+		free(bm->reportCard->measures[index].yearlyRegionAverage);
+
 		free(bm->reportCard->measures[index].boxIndices);
 		free(bm->reportCard->measures[index].regionIndices);
-		free(bm->reportCard->measures[index].yearlyRegionAverage);
+
+
+
 	}
 
 
@@ -197,6 +253,35 @@ void Map_Report_Card_Tracers(MSEBoxModel *bm){
 									bm->reportCard->measures[index].tracerNames[t], tracerIndex);
 
 			bm->reportCard->measures[index].tracerIndicies[t] = tracerIndex;
+		}
+
+		if(bm->reportCard->measures[index].guidelineType == SEAGRASS_COMP_GUIDELINES){
+			for( t = 0; t < bm->reportCard->measures[index].numSpecies1; t++){
+
+				tracerIndex = Util_Get_EPI_Index(bm, bm->einfo, bm->nepi, bm->reportCard->measures[index].species1Names[t]);
+
+				if(tracerIndex == -1){
+					fprintf(stderr, "ERROR: Map_Report_Card_Tracers Tracer %s not found. \nThis tracer has been mapped to the Report Card measure %s.",
+							bm->reportCard->measures[index].species1Names[t], bm->reportCard->measures[index].measureName);
+					quit("");
+
+				}
+				bm->reportCard->measures[index].speciesTracers[0][t] = tracerIndex;
+			}
+
+			/* now do the second list of tracers */
+			for( t = 0; t < bm->reportCard->measures[index].numSpecies2; t++){
+
+				tracerIndex = Util_Get_EPI_Index(bm, bm->einfo, bm->nepi, bm->reportCard->measures[index].species2Names[t]);
+				if(tracerIndex == -1){
+					fprintf(stderr, "ERROR: Map_Report_Card_Tracers Tracer %s not found. \nThis tracer has been mapped to the Report Card measure %s.",
+							bm->reportCard->measures[index].species2Names[t], bm->reportCard->measures[index].measureName);
+					quit("");
+
+				}
+				bm->reportCard->measures[index].speciesTracers[1][t] = tracerIndex;
+			}
+
 		}
 	}
 }

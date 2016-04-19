@@ -101,23 +101,18 @@ void createMeasureXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 		sprintf(paramString, "measure.%d.guideline_units", measureIndex);
 		Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Measure Units", "", XML_TYPE_STRING,"");
 
-		if(guideline_type == SEAGRASS_GUIDELINES){
-
-			sprintf(paramString, "measure.%d.box_baseline", measureIndex);
-			Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
-						"The baseline value for this indicator per box. This may be calculated later in the future. ",
-						"", XML_TYPE_FLOATARRAY, -1, FALSE, NULL, NULL);
-
-
-			sprintf(paramString, "measure.%d.box_classification", measureIndex);
-			Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
-						"The classification value for this indicator per box. This may be calculated later in the future. ",
-						"", XML_TYPE_INTEGERARRAY, -1, FALSE, NULL, NULL);
+		if(guideline_type == SEAGRASS_GUIDELINES || guideline_type ==  SEAGRASS_COMP_GUIDELINES){
 
 			sprintf(paramString, "measure.%d.num_classifications", measureIndex);
 			Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Number of classifications", "", XML_TYPE_INTEGER,"");
 
 			num_classifications = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, subGroupingNode, integer_check, paramString);
+
+
+			sprintf(paramString, "measure.%d.cv_classifications", measureIndex);
+			Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
+						"The CV classifications for this measures ",
+						"", XML_TYPE_FLOATARRAY, -1, FALSE, NULL, NULL);
 
 			for(class = 0; class < num_classifications; class++){
 				sprintf(paramString, "measure.%d.classification%d_range", measureIndex, class);
@@ -135,11 +130,26 @@ void createMeasureXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 			Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
 						"The score lower bound.  See table 7 of the seagrass report. ",
 						"", XML_TYPE_FLOATARRAY, -1, FALSE, NULL, NULL);
-
-
-
 		}
 
+		if(guideline_type == SEAGRASS_COMP_GUIDELINES){
+			sprintf(paramString, "measure.%d.species1_num_tracers", measureIndex);
+			Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Number of tracers", "", XML_TYPE_INTEGER,"");
+
+
+			sprintf(paramString, "measure.%d.species2_num_tracers", measureIndex);
+			Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, paramString, "Number of tracers", "", XML_TYPE_INTEGER,"");
+
+			sprintf(paramString, "measure.%d.species1_names", measureIndex);
+			Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
+						"The names tracers.",
+						"", XML_TYPE_STRINGARRAY, -1, FALSE, NULL, NULL);
+		}
+
+		sprintf(paramString, "measure.%d.species2_names", measureIndex);
+		Parse_File( bm, fp, fileName, subGroupingNode, paramString, paramString,
+					"The names tracers.",
+					"", XML_TYPE_STRINGARRAY, -1, FALSE, NULL, NULL);
 
 	}
 }
@@ -226,6 +236,10 @@ static void createReportCardSetupXML(MSEBoxModel *bm, FILE *fp, char *fileName, 
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "sampling_freq", "Report card sampling freq.", "", XML_TYPE_FLOAT,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "num_regions", "Report card sampling freq.", "", XML_TYPE_INTEGER,"0");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "burn_in_period", "Burn in period", "", XML_TYPE_FLOAT,"");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "baseline_sample_freq", "baseline sampling frequency", "", XML_TYPE_FLOAT,"");
+
 
 	num_regions = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "num_regions");
 

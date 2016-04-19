@@ -53,6 +53,7 @@ extern char **paramStrings;
 extern char **cohortParamStrings;
 extern char **spawnParamStrings;
 extern char **RBCParamStrings;
+extern char **industParamStrings;
 
 /** Function declarations */
 void Util_Close_Output_File(FILE *fp);

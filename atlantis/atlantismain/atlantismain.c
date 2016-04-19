@@ -532,6 +532,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	}
 
 
+
 	/* Update time and step number */
 	bm->t += bm->dt;
 	bm->nt++;
@@ -2130,6 +2131,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	c_free2d(paramStrings);
 	c_free2d(cohortParamStrings);
 	c_free2d(spawnParamStrings);
+	c_free2d(industParamStrings);
 	/* Shouldn't really allocate this unless we are using RBC tier code but leave for now */
 	if(RBCParamStrings)
 		c_free2d(RBCParamStrings);

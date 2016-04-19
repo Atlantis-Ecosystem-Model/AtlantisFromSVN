@@ -163,7 +163,7 @@ static int Read_Measure_Info(MSEBoxModel *bm, xmlNodePtr groupingNode, char *fil
 	int index, tracerIndex, regionIndex, boxIndex, classIndex;
 	char paramString[100];
 	double *doubleValues;
-	int *intValues;
+	//int *intValues;
 
 	xmlNodePtr subGroupingNode, measureGroupingNode;
 
@@ -295,39 +295,37 @@ static int Read_Measure_Info(MSEBoxModel *bm, xmlNodePtr groupingNode, char *fil
 			free(doubleValues);
 			break;
 
-		case SEAGRASS_GUIDELINES:
+		case SEAGRASS_GUIDELINES:		/* Intentional follow though */
+		case SEAGRASS_COMP_GUIDELINES:
+
 			bm->reportCard->measures[index].boxBaselines = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
 			bm->reportCard->measures[index].boxClassifications = Util_Alloc_Init_1D_Int(bm->nbox, 0);
 
-			/* Read in the box baseline values */
-			sprintf(paramString, "measure.%d.box_baseline", index);
-			if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, no_checking, paramString, &doubleValues, bm->nbox ) == FALSE){
-				quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
-			}
-			/* now copy the across */
-			for(boxIndex = 0; boxIndex < bm->nbox  ; boxIndex ++){
-				bm->reportCard->measures[index].boxBaselines[boxIndex] = doubleValues[boxIndex];
-			}
-			free(doubleValues);
 
-			/* Read in the min distance values */
-			sprintf(paramString, "measure.%d.box_classification", index);
-
-		//	if(Util_XML_Read_Array_Integer(ATLANTIS_ATTRIBUTE, fileName, groupingNode, integer_check, "sites_intense", &bm->nsboxes_intense, bm->nsbox_i) == FALSE){
-
-
-			if(Util_XML_Read_Array_Integer(ATLANTIS_ATTRIBUTE, fileName, measureGroupingNode, integer_check, paramString, &intValues, bm->nbox ) == FALSE){
-				quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
-			}
-			/* now copy the across */
-			for(boxIndex = 0; boxIndex < bm->nbox  ; boxIndex ++){
-				bm->reportCard->measures[index].boxClassifications[boxIndex] = intValues[boxIndex];
-			}
-			free(intValues);
-
+			bm->reportCard->measures[index].numBaselineSamples = round(bm->reportCard->burnInPeriod/bm->reportCard->baselineSampleFreq);
+			bm->reportCard->measures[index].baselineSamples = Util_Alloc_Init_2D_Double(bm->nbox, bm->reportCard->measures[index].numBaselineSamples, 0.0);
+			bm->reportCard->measures[index].baselineSampleIndex = 0;
 
 			sprintf(paramString, "measure.%d.num_classifications", index);
 			bm->reportCard->measures[index].num_classifications = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, measureGroupingNode, no_checking, paramString);
+
+			if(bm->reportCard->measures[index].guidelineType == SEAGRASS_COMP_GUIDELINES){
+				bm->reportCard->measures[index].numCVClassifications = (bm->reportCard->measures[index].num_classifications/2) - 1;
+			}else{
+				bm->reportCard->measures[index].numCVClassifications = bm->reportCard->measures[index].num_classifications  - 1;
+			}
+			bm->reportCard->measures[index].cvClassifications = Util_Alloc_Init_1D_Double(bm->reportCard->measures[index].numCVClassifications, 0.0);
+
+			sprintf(paramString, "measure.%d.cv_classifications", index);
+			if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, no_checking, paramString, &doubleValues, bm->reportCard->measures[index].numCVClassifications) == FALSE){
+				quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
+			}
+			/* now copy the across */
+			for(boxIndex = 0; boxIndex < bm->reportCard->measures[index].numCVClassifications ; boxIndex ++){
+				bm->reportCard->measures[index].cvClassifications[boxIndex] = doubleValues[boxIndex];
+			}
+			free(doubleValues);
+
 
 			bm->reportCard->measures[index].classificationRanges = Util_Alloc_Init_2D_Double(5, bm->reportCard->measures[index].num_classifications, 0.0);
 
@@ -367,6 +365,44 @@ static int Read_Measure_Info(MSEBoxModel *bm, xmlNodePtr groupingNode, char *fil
 				bm->reportCard->measures[index].scoreLowerBound[boxIndex] = doubleValues[boxIndex];
 			}
 			free(doubleValues);
+
+			if(bm->reportCard->measures[index].guidelineType == SEAGRASS_COMP_GUIDELINES){
+
+				bm->reportCard->measures[index].baselineSpeciesCompSamples = Util_Alloc_Init_3D_Double(bm->nbox, bm->reportCard->measures[index].numBaselineSamples, 2, 0.0);
+
+				sprintf(paramString, "measure.%d.species1_num_tracers", index);
+				bm->reportCard->measures[index].numSpecies1 = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, measureGroupingNode, no_checking, paramString);
+
+				sprintf(paramString, "measure.%d.species2_num_tracers", index);
+				bm->reportCard->measures[index].numSpecies2 = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, measureGroupingNode, no_checking, paramString);
+
+				bm->reportCard->measures[index].species1Names = (char **) c_alloc2d(100, bm->reportCard->measures[index].numSpecies1);
+				bm->reportCard->measures[index].species2Names = (char **) c_alloc2d(100, bm->reportCard->measures[index].numSpecies2);
+
+				/* allocate memory for the tracer indicies */
+				bm->reportCard->measures[index].speciesTracers = Util_Alloc_Init_2D_Int(max(bm->reportCard->measures[index].numSpecies1, bm->reportCard->measures[index].numSpecies2), 2, 0);
+
+
+				sprintf(paramString, "measure.%d.species1_names", index);
+				if(Util_XML_Read_Array_String(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, paramString, &values, bm->reportCard->measures[index].numSpecies1) == FALSE){
+					quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
+				}
+				/* now copy the across */
+				for(tracerIndex = 0; tracerIndex < bm->reportCard->measures[index].numSpecies1 ; tracerIndex ++){
+					strcpy(bm->reportCard->measures[index].species1Names[tracerIndex], values[tracerIndex]);
+				}
+				c_free2d(values);
+
+				sprintf(paramString, "measure.%d.species2_names", index);
+				if(Util_XML_Read_Array_String(ATLANTIS_ATTRIBUTE, fileName, paramString, measureGroupingNode, paramString, &values, bm->reportCard->measures[index].numSpecies2) == FALSE){
+					quit("Error: Unable to read parameter %s from input file %s\n", paramString, fileName);
+				}
+				/* now copy the across */
+				for(tracerIndex = 0; tracerIndex < bm->reportCard->measures[index].numSpecies2 ; tracerIndex ++){
+					strcpy(bm->reportCard->measures[index].species2Names[tracerIndex], values[tracerIndex]);
+				}
+				c_free2d(values);
+			}
 
 			break;
 		default:
@@ -528,6 +564,9 @@ static int Read_Report_Card_Parameters(MSEBoxModel *bm, char *fileName){
 
 
 	Util_XML_Get_Value_Time(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "sampling_freq", &bm->reportCard->samplingFrequency);
+	Util_XML_Get_Value_Time(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "burn_in_period", &bm->reportCard->burnInPeriod);
+	Util_XML_Get_Value_Time(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "baseline_sample_freq", &bm->reportCard->baselineSampleFreq);
+
 	bm->reportCard->numRegions = (double) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "num_regions");
 
 	bm->reportCard->regions = (ReportCardRegions *)malloc(sizeof(ReportCardRegions) * bm->reportCard->numRegions);
@@ -989,6 +1028,23 @@ void Init_Write_Report_Card(MSEBoxModel *bm){
 }
 
 
+/**
+ * Close all of the report card output files.
+ *
+ *
+ */
+void Close_Report_Card_Files(MSEBoxModel *bm){
+	Util_Close_Output_File(reportCardfp);
+	Util_Close_Output_File(yearlyMeasuresfp);
+	Util_Close_Output_File(measuresfp);
+	Util_Close_Output_File(regionMeasurefp);
+	Util_Close_Output_File(boxGuidelinesfp);
+
+	Util_Close_Output_File(wholeOHMeasuresfp);
+	Util_Close_Output_File(wholeOHSubIndicatorsfp);
+	Util_Close_Output_File(wholeOHIndicatorsfp);
+}
+
 void Write_Annual_Report_Card_Data(MSEBoxModel *bm){
 	Write_Out_Report_Card(bm, reportCardfp);
 	Write_Out_Report_Yearly_Box_Measures(bm, yearlyMeasuresfp);
@@ -1009,8 +1065,6 @@ void Write_Annual_Report_Card_Data(MSEBoxModel *bm){
 
 void Write_Report_Card(MSEBoxModel *bm){
 
-
-
 	if(bm->reportCard->yearlyOutput == TRUE){
 		if ((bm->TofY == 0) && bm->first_timestep_day && bm->dayt > 0){
 			Write_Out_Report_Measures(bm, measuresfp);
@@ -1021,7 +1075,6 @@ void Write_Report_Card(MSEBoxModel *bm){
 			Write_Out_Report_Measures(bm, measuresfp);
 		}
 	}
-
 
 	if(bm->dayt == 0)
 		Write_Out_Box_Guidelines_Card(bm, boxGuidelinesfp);

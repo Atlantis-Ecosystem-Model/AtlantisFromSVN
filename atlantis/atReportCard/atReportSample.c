@@ -265,8 +265,8 @@ static double Calculate_Seagrass_Indicies(MSEBoxModel *bm, int measureIndex, int
 
 	measureGrade = -1;
 	for(gradeIndex = IND_VERY_POOR; gradeIndex >= IND_VERY_GOOD; gradeIndex--){
-		//fprintf(bm->logFile, "gradeLowerBounds[gradeIndex = %d] = %e\n", gradeIndex, gradeLowerBounds[gradeIndex]);
-		if(measureValue > gradeLowerBounds[gradeIndex]){
+		fprintf(bm->logFile, "gradeLowerBounds[gradeIndex = %d] = %e\n", gradeIndex, gradeLowerBounds[gradeIndex]);
+		if(measureValue >= gradeLowerBounds[gradeIndex]){
 			measureGrade = gradeIndex;
 			//break;
 		}
@@ -284,9 +284,12 @@ static double Calculate_Seagrass_Indicies(MSEBoxModel *bm, int measureIndex, int
 		quit("matching grade not found for measure %s in box %d, baseline= %e, measureValue= %e\n", bm->reportCard->measures[measureIndex].measureName, boxIndex, baseline, measureValue);
 	}
 
+	fprintf(bm->logFile, "measureIndex = %d,boxIndex= %d, baseline= %e, classification= %d, measureValue= %e\n", measureIndex, boxIndex, baseline, classification, measureValue);
+
 	/* Step 3 Calculate difference between area for this year and lower threshold for the area condition grade this year falls in */
 	areaDiff = measureValue - gradeLowerBounds[measureGrade];
 
+	fprintf(bm->logFile, "measureGrade = %d, areaDiff = %e\n", measureGrade, areaDiff);
 
 	/* Step 4: Define range for "satisfactory" area condition for meadow of interest*/
 	if(measureGrade == 0){
@@ -296,12 +299,33 @@ static double Calculate_Seagrass_Indicies(MSEBoxModel *bm, int measureIndex, int
 		areaRange = gradeLowerBounds[measureGrade - 1] - gradeLowerBounds[measureGrade];
 	}
 
+	fprintf(bm->logFile, "areaRange = %e\n", areaRange);
+
 	/* Step5: Calculate the proportion of the "satisfactory" category that this years value is taking up */
 	areaProp = areaDiff/areaRange;
+
+	fprintf(bm->logFile, "areaProp = %e\n", areaProp);
+
+	fprintf(bm->logFile, "bm->reportCard->measures[measureIndex].scoreLowerBound[measureGrade] = %e\n",  bm->reportCard->measures[measureIndex].scoreLowerBound[measureGrade]);
+
+	fprintf(bm->logFile, "bm->reportCard->measures[measureIndex].scoreRange[measureGrade] = %e\n",  bm->reportCard->measures[measureIndex].scoreRange[measureGrade]);
 
 	/* Step 6: determine the final score */
 
 	score = bm->reportCard->measures[measureIndex].scoreLowerBound[measureGrade] + areaProp * bm->reportCard->measures[measureIndex].scoreRange[measureGrade];
+
+	if(score > 1.0){
+		score = 1.0;
+	}
+
+	if(score <  0.0){
+		score = 0.0;
+	}
+
+//	if(score > 1.0){
+//		printf("measureIndex = %d,boxIndex= %d, baseline= %e, classification= %d, measureValue= %e\n", measureIndex, boxIndex, baseline, classification, measureValue);
+//		quit("");
+//	}
 
 	//fprintf(bm->logFile, "score = %e, areaDiff = %e, areaRange = %e, areaProp= %e\n", score, areaDiff, areaRange, areaProp);
 	return score;
@@ -372,7 +396,8 @@ void Calculate_Report_Card_Indices(MSEBoxModel *bm){
 													bm->reportCard->measures[index].yearlyBoxAverage[ij]);
 						break;
 
-					case SEAGRASS_GUIDELINES:
+					case SEAGRASS_GUIDELINES:	/* Intentional follow through */
+					case SEAGRASS_COMP_GUIDELINES:
 
 						if (bm->reportCard->measures[index].boxClassifications[ij] > -1){
 							bm->reportCard->measures[index].boxIndices[ij] = Calculate_Seagrass_Indicies(bm,
@@ -426,7 +451,8 @@ void Calculate_Report_Card_Indices(MSEBoxModel *bm){
 							bm->reportCard->measures[index].regionMaxDistance[ij],
 							bm->reportCard->measures[index].yearlyRegionAverage[ij]);
 					break;
-				case SEAGRASS_GUIDELINES:
+				case SEAGRASS_GUIDELINES:		/* Intentional follow through */
+				case SEAGRASS_COMP_GUIDELINES:
 
 					bm->reportCard->measures[index].regionIndices[ij] = Calculate_Seagrass_Region_Indicies(bm, index, ij);
 					break;
@@ -825,6 +851,16 @@ void Report_Card_Sample(MSEBoxModel *bm){
 		bm->reportCard->numSamples = bm->reportCard->numSamples + 1;
 
 		bm->reportCard->nextSampleTime = bm->reportCard->nextSampleTime + bm->reportCard->samplingFrequency;
+	}
+
+	if(bm->t >= bm->reportCard->nextBaselineSampleTime && bm->t < bm->reportCard->burnInPeriod){
+		Report_Card_Baseline_Sample(bm);
+	}
+
+	if(bm->t >= bm->reportCard->burnInPeriod && bm->reportCard->burnInComplete == FALSE){
+		Report_Card_Calculate_Baseline(bm);
+		bm->reportCard->burnInComplete = TRUE;
+
 	}
 }
 

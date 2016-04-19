@@ -267,7 +267,7 @@ int Create_Region_Report_Card_DataFile(char *destFolder, char *name, MSEBoxModel
 
 	/* Global attributes */
 	ncattput(fid, NC_GLOBAL, "title", NC_CHAR, (int) strlen(bm->title) + 1, bm->title);
-	ncattput(fid, NC_GLOBAL, "geometry", NC_CHAR, (int) strlen(bm->reportCard->regionsBGMFileName) + 1, bm->reportCard->regionsBGMFileName);
+	//ncattput(fid, NC_GLOBAL, "geometry", NC_CHAR, (int) strlen(bm->reportCard->regionsBGMFileName) + 1, bm->reportCard->regionsBGMFileName);
 	ncattput(fid, NC_GLOBAL, "parameters", NC_CHAR, (int) strlen(bm->params) + 1, bm->params);
 
 	/* Variables and their attributes */
