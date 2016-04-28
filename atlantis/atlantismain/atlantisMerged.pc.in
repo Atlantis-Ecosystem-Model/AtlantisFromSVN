@@ -9,4 +9,4 @@ Description: Some library.
 Requires: libsjwlib
 Version: @VERSION@
 Libs: -L${libdir} -l@PACKAGE_NAME@-@PACKAGE_VERSION@/
-Cflags: -I${includedir}/@PACKAGE_NAME@-@PACKAGE_VERSION@/@PACKAGE_NAME@ -I${libdir}/@PACKAGE_NAME@-@PACKAGE_VERSION@/include
+Cflags: -I${includedir}/@PACKAGE_NAME@-@PACKAGE_VERSION@/@PACKAGE_NAME@ -I${libdir}/@PACKAGE_NAME@-@PACKAGE_VERSION@/include -D ATLANTIS3
