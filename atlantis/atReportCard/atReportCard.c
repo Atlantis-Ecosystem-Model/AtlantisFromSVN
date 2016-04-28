@@ -46,7 +46,7 @@ void Report_Card_Init(MSEBoxModel *bm, char *fileName) {
 	if(bm->reportCard->yearlyOutput == TRUE){
 		maxNumYearlySamples = ceil(365/(bm->reportCard->samplingFrequency/86400));
 	}else{
-		maxNumYearlySamples = ceil(30/(bm->reportCard->samplingFrequency/86400));
+		maxNumYearlySamples = ceil(31/(bm->reportCard->samplingFrequency/86400));
 	}
 	//
 
