@@ -186,7 +186,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_Q10_METHOD", q10_method_id, "^q10_method_", integer_check, 1.0, SP_ALL },
 		{ "FLAG_Q10_OPTIMAL_TEMP", q10_optimal_temp_id, "^q10_optimal_temp_", no_checking, 1.0, SP_Q10 },
 		{ "FLAG_Q10_CORRECTION", q10_correction_id, "^q10_correction_", no_checking, 1.0, SP_Q10 },
-		{ "FLAG_TEMP_COEFFTA", temp_coefftA_id, "^temp_coefftA_", integer_check, 1.0, SP_Q10 },
+		{ "FLAG_TEMP_COEFFTA", temp_coefftA_id, "^temp_coefftA_", no_checking, 1.0, SP_Q10 },
 
 		/* PH related values */
 		{ "FLAG_PH_SENSITIVE", flagpHsensitive_id, "^flagpHsensitive", binary_check, 1.0, SP_NOT_DET },
