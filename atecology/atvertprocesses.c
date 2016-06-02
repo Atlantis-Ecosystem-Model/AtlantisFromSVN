@@ -285,20 +285,39 @@ static void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo,
 
 
 /**
- *	\brief Vertebrate size subroutine
+ *	\brief Group size subroutine
+ *
+ *	Now used for invertebrates as well as vertebrates.
+ *
+ *	The cohort parameters is only used for invert groups.
  *
  *	@returns The length (li) of an individual of weight Wgt
  */
-double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt) {
-	double li = 0.0;
+double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort) {
+    double li = 0.0;
+    int done_it = 0;
+    double li_a = FunctGroupArray[species].speciesParams[li_a_id];
+    double li_b = 1.0 / (FunctGroupArray[species].speciesParams[li_b_id] + small_num);
+    double wi, w_on_a;
 
-	double li_a = FunctGroupArray[species].speciesParams[li_a_id];
-	double li_b = 1.0 / (FunctGroupArray[species].speciesParams[li_b_id] + small_num);
-	double wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
-	double w_on_a = wi / (li_a + small_num);
+    if (FunctGroupArray[species].groupAgeType != AGE_STRUCTURED) {
+        if (FunctGroupArray[species].sn[cohort] > 0) {
+            Wgt = X_RS * FunctGroupArray[species].sn[cohort];
+            li_a = bm->li_a_invert;
+            li_b = bm->li_b_invert;
+            done_it = 1;
+        }
+    }
+
+
+	wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
+	w_on_a = wi / (li_a + small_num);
 	li = pow(w_on_a, li_b);
 
-	return li;
+    if ((FunctGroupArray[species].groupAgeType != AGE_STRUCTURED) && !done_it)
+        li = 1.0;
+
+    return li;
 }
 
 /**

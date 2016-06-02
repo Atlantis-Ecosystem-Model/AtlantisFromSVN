@@ -335,7 +335,7 @@ void GetLengthWeightData(MSEBoxModel *bm, int groupIndex, int iyr) {
                     Wgt = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]);
                     totnum += bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC];
                     if (bm->RBCestimation.RBCspeciesParam[groupIndex][flagLAdirect_id]) {
-                        bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge[stock_id][FEMALE][ia] += (Ecology_Get_Size(bm, groupIndex, Wgt) * bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC] * bm->X_CN * mg_2_kg);
+                        bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge[stock_id][FEMALE][ia] += (Ecology_Get_Size(bm, groupIndex, Wgt, basecohort) * bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC] * bm->X_CN * mg_2_kg);
                      }
                      if (bm->RBCestimation.RBCspeciesParam[groupIndex][flagWAdirect_id]) {
                          bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge[stock_id][FEMALE][ia][iyr] += ((bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn])  * bm->boxes[ij].tr[k][den] * FunctGroupArray[groupIndex].habitatCoeffs[WC] * bm->X_CN * mg_2_kg);
@@ -900,7 +900,7 @@ void FindRawData(MSEBoxModel *bm, int itype, int iyr, int groupIndex, double ***
                             if( bm->CumCatch[groupIndex][nf][b][k] > 0 )
                                 have_catch = 1;
                         }
-                        li = Ecology_Get_Size(bm, groupIndex, Wgt);
+                        li = Ecology_Get_Size(bm, groupIndex, Wgt, nc);
                     
                         // retained
                         if ((itype == retained_id) && have_catch) {
@@ -1003,7 +1003,7 @@ void GetLenProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int 
                     Wgt = bm->boxes[b].tr[k][sn] + bm->boxes[b].tr[k][rn];
                 }
             }
-            li = Ecology_Get_Size(bm, groupIndex, Wgt);
+            li = Ecology_Get_Size(bm, groupIndex, Wgt, nc);
             l = (int)floor(li / bin_size);
             
 			for (f = 0; f < bm->K_num_fisheries; f++) {

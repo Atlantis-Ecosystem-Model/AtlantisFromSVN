@@ -3088,6 +3088,10 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, li_a_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, li_b_id);
 
+	/* Read in li_a and li_b for inverts */
+	bm->li_a_invert = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "li_a_invert");
+	bm->li_a_invert = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "li_b_invert");
+
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Assimilation_Efficiency");
 	if (attributeGroup == NULL)
 		quit("Diet/Assimilation_Efficiency attribute group not found in input file %s.\n", fileName);

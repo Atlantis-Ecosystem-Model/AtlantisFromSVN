@@ -4199,6 +4199,8 @@ typedef struct {
 	ContaminantStructure **contaminantStructure;
 
 	double X_CN; /**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
+	double li_a_invert;
+	double li_b_invert;
 
 	int p_BFDsplit; /**< Flag indicating whether to use lumped ontogentic diet connections or large pSPeat
 	 array when BFD is the prey */
@@ -5096,7 +5098,7 @@ void vertgeom(MSEBoxModel *bm, FILE *llogfp);
 void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg);
 
 /* Biology related prototypes */
-double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt);
+double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort);
 
 /* Fisheries related prototypes */
 void setSPid(MSEBoxModel *bm);
