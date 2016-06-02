@@ -495,7 +495,7 @@ void readBoxGeom(FILE *fp, char *name, Box *b)
     /* Check that the inside point is inside the box boundary */
 
     if(pointinpoly(b->inside, *b->bnd) <= 0){
-    	quit("readBoxGeom: inside point in box %d is not inside the box boundary. Please hand edit your bgm file and fix\n", b->n);
+    	warn("readBoxGeom: inside point in box %d is not inside the box boundary. Please hand edit your bgm file and fix\n", b->n);
     }
 }
 

@@ -64,7 +64,7 @@ extern double wcLayerThick, smLayerThick;
  Model  Parameters
  */
 /* From biological library */
-extern double k_wetdry, X_CN;
+extern double k_wetdry, X_CN, X_RS;
 
 /* From atmanage.h */
 

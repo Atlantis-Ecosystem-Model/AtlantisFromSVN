@@ -453,7 +453,19 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		vert_scale = bm->boxes[bm->current_box].vert_vdistrib[guildcase][stage][bm->current_layer];
 
 	} else {
-		li = 1.0;
+		 if (FunctGroupArray[guildcase].sn[chrt] > 0) {
+			Wgt = X_RS * FunctGroupArray[guildcase].sn[chrt];
+			li_a = bm->li_a_invert;
+			li_b = bm->li_b_invert;
+
+			wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
+			w_on_a = wi / (li_a + small_num);
+			li = pow(w_on_a, li_b);
+		}else{
+			li = 1.0;
+		}
+
+
 
 		if (FunctGroupArray[guildcase].isImpacted == TRUE)
 			vert_scale = bm->boxes[bm->current_box].vert_vdistrib[guildcase][stage][bm->current_layer];
