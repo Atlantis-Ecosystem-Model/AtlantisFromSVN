@@ -436,12 +436,12 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 
 	/* Convert model weight (mg AFDSW) into g wet weight and then length in cm */
 	if (FunctGroupArray[guildcase].isVertebrate == TRUE) {
-		li = Ecology_Get_Size(bm, guildcase, Wgt);
+		li = Ecology_Get_Size(bm, guildcase, Wgt, chrt);
 
 		vert_scale = bm->boxes[bm->current_box].vert_vdistrib[guildcase][stage][bm->current_layer];
 
 	} else {
-		li = 1.0;
+		li = Ecology_Get_Size(bm, guildcase, Wgt, chrt);
 
 		if (FunctGroupArray[guildcase].isImpacted == TRUE)
 			vert_scale = bm->boxes[bm->current_box].vert_vdistrib[guildcase][stage][bm->current_layer];
