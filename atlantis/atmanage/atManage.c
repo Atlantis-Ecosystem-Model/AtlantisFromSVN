@@ -268,6 +268,11 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 			do_debug_nf = 0;
 
 
+		/* Before do spatially explicit management identify active MPAs */
+		if (bm->FISHERYprms[fishery_id][flagmpa_id] && (bm->dayt != bm->predayt)){
+			Check_For_Active_MPA(bm, fishery_id);
+		}
+
 		/* Determine effort model type */
 		flagspeffortmodel = (int) (bm->FISHERYprms[fishery_id][flageffortmodel_id]);
 
@@ -317,9 +322,6 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 			else
 				prop_pop_fish = 1.0;
 
-			/* Before do spatially explicit management identify active MPAs */
-			if (bm->dayt != bm->predayt)
-				Check_For_Active_MPA(bm, fishery_id);
 		}
 
 		/* Check port status and contribution */

@@ -465,8 +465,6 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 			li = 1.0;
 		}
 
-
-
 		if (FunctGroupArray[guildcase].isImpacted == TRUE)
 			vert_scale = bm->boxes[bm->current_box].vert_vdistrib[guildcase][stage][bm->current_layer];
 		else
