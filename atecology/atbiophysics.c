@@ -341,7 +341,6 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 			}
 		}
 
-
 		lightbot = lighttop * exp(-Kd * dz);
 
 		/* The neglible value is used at night and in very deep water */
