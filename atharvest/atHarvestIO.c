@@ -82,7 +82,8 @@ void Harvest_Report_Annual_Stats(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Write output */
 	writeAnnCatch(anncatchfp, anndiscardfp, annreccatchfp, bm, llogfp);
-	writeAnnCatchPerFishery(anncpffp, bm, llogfp);
+    if(bm->thisyear)
+        writeAnnCatchPerFishery(anncpffp, bm, llogfp);
 	writeAnnDiscardPerFishery(anndpffp, bm, llogfp);
 	writeAnnEffort(anneffortfp, bm, llogfp);
 
@@ -431,7 +432,7 @@ void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
 					if(!FisheryArray[fishery_id].isRec){
-						catch_2_print = TotCumCatch[sp][fishery_id][bm->thisyear] * bm->X_CN * mg_2_tonne;
+						catch_2_print = TotCumCatch[sp][fishery_id][bm->thisyear-1] * bm->X_CN * mg_2_tonne;
 						fprintf(fid, " %e", catch_2_print);
 					} else {
 						catch_2_print = bm->TotCumRecCatch[sp][fishery_id] * bm->X_CN * mg_2_tonne;

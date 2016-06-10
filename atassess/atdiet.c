@@ -301,8 +301,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 								if (biolVERTinfo[bstruct_id][prey][chrt][b] <= (FunctGroupArray[pred].sn[predStage]
 										* FunctGroupArray[pred].speciesParams[KUP_id])) {
 
-									availfood[pred][0][prey][preyStage] += (biolVERTinfo[bstruct_id][prey][chrt][b] + biolVERTinfo[bres_id][prey][chrt][b])
-												* biolVERTinfo[bstocknums_id][prey][chrt][b] * dietpref[pred][0][prey][preyStage] / (thisarea + TINY);
+									availfood[pred][0][prey][preyStage] += (biolVERTinfo[bstruct_id][prey][chrt][b] + biolVERTinfo[bres_id][prey][chrt][b]) * biolVERTinfo[bstocknums_id][prey][chrt][b] * dietpref[pred][0][prey][preyStage] / (thisarea + TINY);
 
 								}
 							}
@@ -316,7 +315,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 							KLP_sp = FunctGroupArray[pred].speciesParams[KLP_id];
 							KUP_sp = FunctGroupArray[pred].speciesParams[KUP_id];
 
-							for (predChrt = 0; predChrt < FunctGroupArray[prey].numCohortsXnumGenes; predChrt++) {
+							for (predChrt = 0; predChrt < FunctGroupArray[pred].numCohortsXnumGenes; predChrt++) {
 								/* Note: Working with operating model-type age classes so use agemat */
 								predStage = FunctGroupArray[pred].cohort_stage[predChrt];
 								contrib = biolVERTinfo[bstocknums_id][pred][predChrt][b] / (contribvert[pred][predStage] + TINY);

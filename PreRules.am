@@ -23,7 +23,7 @@ WARN += -Wall -Wextra
 WARN += -Wno-unused-parameter  
 WARN += -Wuninitialized
 WARN += -Warray-bounds
-
+WARN += -Wno-error=pointer-bool-conversion
 
 # if using clang then turn this on and use the Wconditional-uninitialized warning.
 #CC = clang

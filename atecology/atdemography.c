@@ -3054,6 +3054,7 @@ void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
 void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, double *remnant, FILE *llogfp) {
 	int n, stock_id;
 	double scale, amt;
+    double overall_tot = 0.0;
 
 	for (n = 0; n < maxstock_id; n++)
 		stock_prop[sp][n] = 0.0;
@@ -3067,14 +3068,20 @@ void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call
 
 		for (stock_id = 0; stock_id < maxstock_id; stock_id++) {
 			stock_prop[sp][stock_id] += bm->stock_struct_prop[sp][n][stock_id] * scale;
+            overall_tot += bm->stock_struct_prop[sp][n][stock_id] * scale;
 		}
+        
 	}
 
 	/* Find total amount */
 	amt = 0;
-	for (n = 0; n < maxstock_id; n++)
+    for (n = 0; n < maxstock_id; n++){
+        if (!bm->flag_replicated_old) {
+            /* Normalise */
+            stock_prop[sp][n] /= (overall_tot + small_num);
+        }
 		amt += stock_prop[sp][n];
-
+    }
 	*remnant = amt;
 
 	/* Error tracking *

@@ -171,7 +171,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_VLB", vlb_id, "^vlb_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_HTA", hta_id, "^hta_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_HTB", htb_id, "^htb_", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_PR", pR_id, "^pR_", no_checking, 1.0, SP_VERTS },
+        { "FLAG_PR", pR_id, "^pR_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_LI_A", li_a_id, "^li_a_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_LI_B", li_b_id, "^li_b_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_MIN_LI_MAT", min_li_mat_id, "^min_li_mat_", no_checking, 1.0, SP_VERTS },
@@ -182,7 +182,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_AQUACULTFEED", aquacult_feed_id, "_aquacult_feed$", proportion_check, 1.0, SP_CULTURED },
 
 		{ "FLAG_SEARCH_VOLUME", vl_id, "^vl_", no_checking, 86400.0, SP_INVERT_PREDATORS },
-		{ "FLAG_HANDOVER_TIME", ht_id, "^ht_", no_checking, 1.0, SP_INVERT_PREDATORS },
+		{ "FLAG_HANDOVER_TIME", ht_id, "^ht_", no_checking, 1.0, SP_PREDATOR },
+        { "FLAG_HVM", hvm_id, "^hvm_", no_checking, 1.0, SP_PREDATOR },
 
 		/* Assimilation_Efficiency Diet parameters */
 		{ "FLAG_E", E1_id, "^E_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
