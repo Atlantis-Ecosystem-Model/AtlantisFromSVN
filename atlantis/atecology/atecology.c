@@ -307,7 +307,8 @@ static void Call_Group_Process_Function(MSEBoxModel *bm, FILE *llogfp, HABITAT_T
 	case MAMMAL:
 	case SHARK:
 	case FISH:
-		/* ignore the vertebrates */
+    case FISH_INVERT:
+		/* ignore the vertebrates (i.e. fully explicit age structured groups) */
 		break;
 	case DINOFLAG:
 	case ICE_MIXOTROPHS:

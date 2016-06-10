@@ -108,8 +108,9 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 							case BIRD:
 							case MAMMAL:
 							case SHARK:
-							case FISH:
-								/* ignore the vertebrates */
+                            case FISH:
+                            case FISH_INVERT:
+								/* ignore the vertebrates and fully age structured fished invertebrates (for now) */
 								break;
 
 							case LG_PHY:

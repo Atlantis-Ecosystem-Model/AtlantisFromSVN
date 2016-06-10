@@ -25,6 +25,7 @@ GroupTypesStruct groupTypes[] =
 		{ MAMMAL, "MAMMAL" },
 		{ SHARK, "SHARK" },
 		{ FISH, "FISH" },
+        { FISH_INVERT, "FISH_INVERT" },
 		{ LG_PHY, "LG_PHY" },
 		{ SM_PHY, "SM_PHY" },
 		{ SM_ZOO, "SM_ZOO" },

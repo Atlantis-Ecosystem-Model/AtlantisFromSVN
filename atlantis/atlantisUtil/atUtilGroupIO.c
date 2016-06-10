@@ -244,6 +244,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 #endif
 		/* Now read in the groups. */
 		for (groupIndex = 0; groupIndex < numGroups; groupIndex++) {
+            FunctGroupArray[groupIndex].isBioTurbator = FALSE;
 
 			FunctGroupArray[groupIndex].speciesParams = Util_Alloc_Init_1D_Double(tot_prms, 0.0);
 
@@ -308,6 +309,11 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			if (found == FALSE){
 				quit("Util_Read_Functional_Group_XML: The 'GroupType' parameter value %s is not defined \n", varStr);
 			}
+            
+            if (FunctGroupArray[groupIndex].groupType == FISH_INVERT) {
+                FunctGroupArray[groupIndex].groupType = FISH;
+                FunctGroupArray[groupIndex].isBioTurbator = TRUE;
+            }
 
 			/* If we haven't found any invert type then it must be a vertebrate */
 			if (FunctGroupArray[groupIndex].groupType == BIRD || FunctGroupArray[groupIndex].groupType == FISH 
@@ -345,9 +351,11 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 			if(bm->terrestrial_on){
 				Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLandActive", &FunctGroupArray[groupIndex].isLandActive);
-			}else{
+			} else {
 				FunctGroupArray[groupIndex].isLandActive = 0;
 			}
+            
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isHabDepend", &FunctGroupArray[groupIndex].isHabDepend);
 
 			// Check the lines
 			/* Is producer */
@@ -492,6 +500,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					FunctGroupArray[guild].groupType == TURF ||
 					FunctGroupArray[guild].groupType == CORAL) {
 				FunctGroupArray[guild].isEpiFauna = TRUE;
+                FunctGroupArray[guild].isBioTurbator = TRUE;
 			}
 
 			/* Set the primary producer flag */
@@ -1238,7 +1247,8 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 		case BIRD:
 		case MAMMAL:
 		case SHARK:
-		case FISH:
+        case FISH:
+        case FISH_INVERT:
 		case CEP:
 		case PWN:
 		case LG_ZOO:

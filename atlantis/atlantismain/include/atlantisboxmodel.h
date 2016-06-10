@@ -1515,6 +1515,7 @@ typedef enum {
 	recover_mult_id,
 	recover_start_id,
 	Speed_id,
+    hvm_id,
 	vla_id,
 	vlb_id,
 	predcase_id,
@@ -4165,7 +4166,11 @@ typedef struct {
 	int flag_report_water_detritus; /* Flag whether to include detritus in the water column in reporting numbers. Traditionallty we have only counted DR and DL in the sediment */
 	int flag_olddiet; /**< Whether want to reproduce the old way of mapping diets or not - best not to, but just in case */
 	int UseHardFeedingWindow; /**< Whether using heaviside step function for feeding or smoother curves */
-    int flag_satiation; /**< Flag to indicate whether using satiation of feeding functions - especially for standard form of functional responses */ 
+
+    int flag_satiation; /**< Flag to indicate whether using satiation of feeding functions - especially for standard form of functional responses */
+    int flag_predratiodepend; /**< Flag indicating whether using any ratio dependent feeding functions */
+    int need_predcomp_params; /**< Flag indicating whether need to allow for predator interferernce */
+    int need_tot_pred; /**< Flag indicating whether need to allow for calculation of total predator biomass */
     
     int flag_aquacult_on;  /**<Flag indicating whether aquaculture is on in model */
 

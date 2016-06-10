@@ -2798,9 +2798,6 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 												if (dist < FunctGroupArray[sp].speciesParams[homerangerad_id]) {
 													/* Check if in appropriate depth range */
 
-													fprintf(llogfp, "botz: %e vs mindepth: %e, maxtotdepth: %e\n", -1.0 * bm->boxes[chkbox].botz,
-															FunctGroupArray[sp].speciesParams[mindepth_id], FunctGroupArray[sp].speciesParams[maxtotdepth_id]);
-
 													if (((-1.0 * bm->boxes[chkbox].botz) > FunctGroupArray[sp].speciesParams[mindepth_id]) && ((-1.0 * bm->boxes[chkbox].botz) <= FunctGroupArray[sp].speciesParams[maxtotdepth_id])) {
 														/* For no-overlap case check whether home-range already exists in this cell */
 

@@ -316,7 +316,8 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 					case MAMMAL:
 					case SHARK:
 					case FISH:
-						/* ignore the vertebrates */
+                    case FISH_INVERT:
+						/* ignore the vertebrates and age structured fished invertebrates (for now) */
 						break;
 					case SED_BACT:
 					case SM_INF:
