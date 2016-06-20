@@ -667,10 +667,13 @@ void Partition_Weight(int sp, double pR_SP, double SN, double RN, double *FRC_sp
 		temp1 = 0.0;
 	temp2 = (1.0 / X_RS) + RN / (X_RS * SN);
 	*FRC_sp = temp1 / temp2;
-	if (*FRC_sp < 0.0)
-		*FRC_sp = 0.0;
-	if (*FRC_sp > 1.0)
-		*FRC_sp = 1.0;
+    
+    if (!bm->flag_shrinkfat){  // Have this as an option so can have consistency with legacy models
+        if (*FRC_sp < 0.0)
+            *FRC_sp = 0.0;
+    }
+    if (*FRC_sp > 1.0)
+        *FRC_sp = 1.0;
 
 	//if(sp == WHT_id)
 	//	fprintf(llogfp,"SN: %e, RN: %e, pR_SP: %e, X_RS: %e, temp0: %e, temp1: %e, temp2: %e, FRC_sp: %e\n",
@@ -876,8 +879,15 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
 						&VprodDLchrt, &VprodDRchrt);
 
 				FunctGroupArray[guildcase].GrazeLive[cohort] = VGrazelive;
-				FunctGroupArray[guildcase].grow[cohort][SN_id] = FRC_V * VGrowth;
-				FunctGroupArray[guildcase].grow[cohort][RN_id] = VGrowth - FRC_V * VGrowth;
+                
+                if ((FRC_V >= 0.0) || !bm->flag_shrinkfat) {
+                    FunctGroupArray[guildcase].grow[cohort][SN_id] = FRC_V * VGrowth;
+                    FunctGroupArray[guildcase].grow[cohort][RN_id] = VGrowth - FRC_V * VGrowth;
+                } else if (bm->flag_shrinkfat && (FRC_V < 0.0)) {
+                    FunctGroupArray[guildcase].grow[cohort][RN_id] = FRC_V * VGrowth;  // FRC_V negative so this represents living off fat
+                }
+                
+                
 				FunctGroupArray[guildcase].dead[cohort] += Vmortality;
 				TotSP += Vtotchrt;
 
@@ -1148,8 +1158,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 #ifndef VERTS_TURN_OFF_GROWTH
 
-	sp_Growth = growth_scalar * (E1_sp * (((double)FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + sp_GrazeFeed) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
-			* SPgrazeDR);
+	sp_Growth = growth_scalar * (E1_sp * (((double)FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + sp_GrazeFeed) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp * SPgrazeDR);
 
 	/* Track growth due to non-vertebrates - vertebrates are handled in Partition_Grazed_fish */
 	if(bm->track_atomic_ratio == TRUE){

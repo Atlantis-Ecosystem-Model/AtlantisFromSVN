@@ -74,6 +74,10 @@ void readSolar(MSEBoxModel *bm, char *tunit);
 void freeSolar(MSEBoxModel *bm);
 void swrForcingBM(MSEBoxModel *bm, PhyPropertyData *inputData);
 
+/*
+ * brief\ Routine handing point source and sinks form the foring file
+ *
+ */
 void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 /* double ***newwattr      new water column tracer values */
 {
@@ -293,7 +297,23 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 		/* Free tracer id list */
 		i_free1d(tsid);
 	}
+    
+    /* Re-calculate layer coordinates */
+    layer_coords(bm, llogfp);
+    
+    /* Write total inputs */
+    if (bm->t >= bm->inputs_toutNext){
+        writeInputs(bm->atPhysicsModule->inpfp, bm, bm->atPhysicsModule->totinp);
+    }
+    
+}
 
+/*
+ * brief\ Routine handing solar irradiance file form the foring file
+ *
+ */
+void solarIrradiance(MSEBoxModel *bm, double ***newwattr, FILE *llogfp) {
+    
 	/* Solar radiation input */
 	if (bm->swr) {
 		/* Store value in each box */
@@ -313,8 +333,7 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 				}
 			}
 		}
-	}
-	else{
+	} else {
 		if(bm->swrinput.nFiles > 0){
 			swrForcingBM(bm, &(bm->swrinput));
 		}
@@ -323,13 +342,6 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 		fprintf(bm->logFile, "bm->boxes[b = %d].swr  = %e\n", i, bm->boxes[i].swr );
 	}*/
 
-	/* Re-calculate layer coordinates */
-	layer_coords(bm, llogfp);
-
-	/* Write total inputs */
-	if (bm->t >= bm->inputs_toutNext){
-		writeInputs(bm->atPhysicsModule->inpfp, bm, bm->atPhysicsModule->totinp);
-	}
 }
 
 /** Area inputs of fresh water - precipitation and evaporation

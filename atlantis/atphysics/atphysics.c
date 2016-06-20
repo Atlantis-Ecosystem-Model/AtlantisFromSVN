@@ -80,6 +80,7 @@ void resuspendBM(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *l
 void Saturation_Check(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
 void settleBMwc(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp);
 void sourceSink(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
+void solarIrradiance(MSEBoxModel *bm, double ***newwattr, FILE *llogfp);
 void transportBM(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
 void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPropertyData *inputData);
 void vdiffBMwc(MSEBoxModel *bm, double ***newwctr);
@@ -256,6 +257,8 @@ void initPhysics(MSEBoxModel *bm) {
 	 * the range nominal_dz*(1 +- tol)
 	 */
 	readkeyprm_d(pfp, "wc_dz_tol", &bm->wc_dz_tol);
+    if (bm->tidal & (bm->wc_dz_tol < 1.0))
+        warn("Tidal model but you have not allowed for cells to completely empty or swell by more than 100%\n");
 
 	/* Read sediment related parameters if necessary */
 	if (bm->sednz > 0) {
@@ -531,6 +534,8 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->injection == 1)
 		sourceSink(bm, newwctr, llogfp);
 
+    /* Handle light from input forcing files*/
+    solarIrradiance(bm, newwctr, llogfp);
 
  	/* Gas exchange with atmosphere */
 	if (bm->atmospherics == 1)
