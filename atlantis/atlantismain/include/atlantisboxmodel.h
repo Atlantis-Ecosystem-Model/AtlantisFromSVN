@@ -2988,7 +2988,6 @@ typedef struct {
 	double psize; /**< Particle size */
 	double b_dens; /**< Particle bulk density */
 	double i_conc; /**< Initial deposit concentration */
-	double f_conc; /**< Compacted deposit concentration */
     
     int can_be_moved;  /**< Whether it should be moved or not - so Aragoniste saturation and rugosity aren't */
 /*@}*/
@@ -3132,7 +3131,7 @@ typedef struct {
 	 * future applications */
 /*@}*/
 
-	double surface_light; /* The light land surface. */
+	//double surface_light; /* The light land surface. */
     
     double cropping_value;
     double ag_suit;
@@ -3176,9 +3175,9 @@ typedef struct {
     double plantation_C;
     double harvestable_forest;
     double ecosystem_state;
-    double soil_prod_orig;
     double ag_suit_npp;
     double soil_prod;
+    double ag_soil_suit;
     double slope;
     double forest_use_age;
     double pen_use_age;
@@ -3193,12 +3192,22 @@ typedef struct {
     double biodiversity;
     double foregone_indust;
     double ship_mix;
-    
+    double orig_flow;
+
+    double distance_to_sea;
+    double distance_to_land;
+    double distance_to_ramp;
+    double road_accessibility;
+    double sed_flow;
+
     int transition_done;
+    int new_city;
+    int river_mouth;
+    int water_shed;
     int urban;
     int coastal;
     int road;
-    int new_city;
+    int ramp;
     int restore_num;
     int num_pens;
     int num_forestry;
@@ -3207,8 +3216,12 @@ typedef struct {
     int num_mine_present;
     int num_service_present;
     int num_tourism_present;
+    int num_wetlands;
+    int num_beach;
     int aquacult_present;
     int city_id;
+    int watershed_id;
+    int ramp_id;
     int is_crop;
     int city_edgepatch;
     int is_vacant;
@@ -4236,6 +4249,8 @@ typedef struct {
     
     int flagindustry_on;          /**< flag indicating whether industries on or not */
     int K_max_num_occupations;    /**< Maximum number of occupations being considered dynamically in the model */
+    int K_max_num_hitclass;       /**< Maximum number of hit classes for vessels being used dynamically in the model */
+    int K_num_oil_companies;      /**< Number of oil companies explicitly modelled */
     
     char **IndustryParamNAME;     /**< Array of industry parameter names */
     
@@ -4248,7 +4263,7 @@ typedef struct {
     int K_max_num_ethnic_groups;     /**< Number of human ethnic or racial groups */
     int K_max_active_cities;         /**< Number of active cities */
     int K_num_vessel_sizes;          /**< Number of vessel sizes */
-    int K_max_num_shipping_changes;  /**< Maximum number of changes of shipping related parameters - painted scenarios */
+    int K_max_num_vessel_changes;    /**< Maximum number of changes of shipping/vessel related parameters - painted scenarios */
     int K_num_animal_hitsizes;       /**< Number of animal size bins for purposes of collisons */
     int K_num_land_zone_types;       /**< Number of zoning types for land zoning */
     int K_num_cap_types;             /**< Number of capacity types for land zoning */
@@ -4344,7 +4359,9 @@ typedef struct {
 	int precip_id;
 	TimeSeries *evap;
 	int evap_id;
-	/*@}*/
+    TimeSeries *airtemp;
+    int airtemp_id;
+    /*@}*/
 
 	/**@name
 	 * Bottom stress
@@ -4629,6 +4646,7 @@ typedef struct {
 	int flag_olddiet; /**< Whether want to reproduce the old way of mapping diets or not - best not to, but just in case */
 	int UseHardFeedingWindow; /**< Whether using heaviside step function for feeding or smoother curves */
     int flag_satiation; /**< Flag to indicate whether using satiation of feeding functions - especially for standard form of functional responses */ 
+    int flag_shrinkfat; /**< Flag to indicate whetehr the growth of fish allows fish to lose fat (1) or not (0) */
     
     int flag_aquacult_on;  /**<Flag indicating whether aquaculture is on in model */
     int flag_stocking_on;  /**<Flag indicating whether stocking is on in model or not */
@@ -4668,6 +4686,9 @@ typedef struct {
 	ContaminantStructure **contaminantStructure;
 
 	double X_CN; /**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
+
+    double li_a_invert; /**< Coefficient in size of invertebrates - so can be caught by size selective gear */
+    double li_b_invert; /**< Exponent in size of invertebrates - so can be caught by size selective gear */
 
 	int p_BFDsplit; /**< Flag indicating whether to use lumped ontogentic diet connections or large pSPeat
 	 array when BFD is the prey */
@@ -5571,7 +5592,7 @@ void vertgeom(MSEBoxModel *bm, FILE *llogfp);
 void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg);
 
 /* Biology related prototypes */
-double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt);
+double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort);
 
 /* Fisheries related prototypes */
 void setSPid(MSEBoxModel *bm);

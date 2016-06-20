@@ -42,7 +42,8 @@ typedef enum {
 	ATLANTIS_FISHERY_ATTRIBUTE,			/* Attribute associated with a fishery */
 	ATLANTIS_FISHERY_GROUP_ATTRIBUTE,	/* Attribute where there is a value per fishery and per group */
     ATLANTIS_INDUSTRY_ATTRIBUTE,        /* Attribute associated with an industry */
-    ATLANTIS_ETHNIC_ATTRIBUTE           /* Attribute associated with an ethnic group */
+    ATLANTIS_ETHNIC_ATTRIBUTE,          /* Attribute associated with an ethnic group */
+    ATLANTIS_CITY_ATTRIBUTE             /* Attribute associated with a city */
 } AtlantisXMLObjectType;
 
 typedef enum {
@@ -127,26 +128,6 @@ typedef enum {
     SP_OXYGENMORT = 46
 } ATL_SPECIES_PARAM_TYPES;
 
-/**
- * The different type of industry parameters we have defined. These values indicate which industries the values are read in for.
- *
- */
-typedef enum {
-    ALL_INDUST = 0,
-    ONLY_TOURISM = 1,
-    ONLY_AQUACULT = 2,
-    ONLY_FISHING = 3,
-    ONLY_OIL = 4,
-    ONLY_ENERGY = 5,
-    ONLY_SHIPPING = 6,
-    ONLY_SERVICES = 7,
-    RENEWABLE_INDUST = 8,
-    NONRENEWABLE_INDUST = 9,
-    NONRENEW_N_HEAVY_INDUST = 10,
-    HEAVY_INDUST = 11,
-    EXTRACTIVE_INDUST = 12    
-} ATL_INDUST_PARAM_TYPES;
-
 
 /**
  * The structure setting up the species parameters.
@@ -164,6 +145,26 @@ typedef struct {
 #define NUM_ATLANTIS_NODE_TYPES 10
 extern char AtlantisXMLObjectNAMES[NUM_ATLANTIS_NODE_TYPES][3][100];
 extern char AtlantisXMLAttributeTypeStrings[9][100];
+
+/**
+ * The different type of industry parameters we have defined. These values indicate which industries the values are read in for.
+ *
+ */
+typedef enum {
+    ALL_INDUSTRY = 0,
+    ONLY_TOURISM = 1,
+    ONLY_AQUACULT = 2,
+    ONLY_FISHING = 3,
+    ONLY_OIL = 4,
+    ONLY_ENERGY = 5,
+    ONLY_SHIPPING = 6,
+    ONLY_SERVICES = 7,
+    RENEWABLE_INDUSTRY = 8,
+    NONRENEWABLE_INDUSTRY = 9,
+    NONRENEW_N_HEAVY_INDUSTRY = 10,
+    HEAVY_INDUSTRY = 11,
+    EXTRACTIVE_INDUSTRY = 12
+} ATL_INDUST_PARAM_TYPES;
 
 
 /**

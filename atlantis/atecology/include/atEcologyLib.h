@@ -54,6 +54,7 @@ int Invade_Spread(MSEBoxModel *bm, int sp, FILE *llogfp, int b, int nb, int k, d
 /* Warning and testing prototypes */
 void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, int calltype, char *spotcall, FILE *llogfp);
 void Ecology_Starve_Notice(MSEBoxModel *bm, FILE *llogfp);
+void Vert_Check(MSEBoxModel *bm, char *spotcall, FILE *llogfp);
 
 double Ecology_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, double FSPB_SP, FILE *llogfp);
 

@@ -180,8 +180,7 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, 
 			diff = totnew - totold;
 			buffsize = small_num * totold;
 			if ((diff > buffsize) && (diff > small_num))
-				fprintf(llogfp, "time: %e, %s %s gained in size (%e vs now %e so gained %e individuals)\n", bm->dayt, spotcall, FunctGroupArray[sp].groupCode,
-						totold, totnew, diff);
+				fprintf(llogfp, "time: %e, %s %s gained in size (%e vs now %e so gained %e individuals)\n", bm->dayt, spotcall, FunctGroupArray[sp].groupCode, totold, totnew, diff);
 
 		}
 	}
@@ -501,3 +500,52 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 	return;
 }
 
+
+/**
+ *  \brief This routine checks numbers and size of Verts
+ */
+void Vert_Check(MSEBoxModel *bm, char *spotcall, FILE *llogfp){
+    int sn, rn, den, ij, k, n, sp;
+    
+    if ((bm->dayt < bm->checkstart) || (bm->dayt > bm->checkstop))
+        return;
+    
+    Util_Init_3D_Double(CHECKinfo, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, 3, 0.0);
+    
+    /* For each species and cohort of interest */
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        
+        if ((sp < 15) || (sp > 18))
+            continue;
+        
+        for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
+            sn = FunctGroupArray[sp].structNTracers[n];
+            rn = FunctGroupArray[sp].resNTracers[n];
+            den = FunctGroupArray[sp].NumsTracers[n];
+            
+            /* Determine size of vertebrates - divide by totden below to get final values (averages) */
+            for (ij = 0; ij < bm->nbox; ij++ ) {
+                if (bm->boxes[ij].type != BOUNDARY) {
+                    for (k = 0; k < bm->boxes[ij].nz; k++) {
+                        if (bm->boxes[ij].tr[k][den] > 0.0) {
+                            CHECKinfo[sp][n][SN_id] += bm->boxes[ij].tr[k][sn] * bm->boxes[ij].tr[k][den];
+                            CHECKinfo[sp][n][RN_id] += bm->boxes[ij].tr[k][rn] * bm->boxes[ij].tr[k][den];
+                            CHECKinfo[sp][n][DEN_id] +=  bm->boxes[ij].tr[k][den];
+                        }
+                    }
+                }
+            }
+        
+            if (CHECKinfo[sp][n][DEN_id] > bm->min_dens) {
+                CHECKinfo[sp][n][SN_id] /= CHECKinfo[sp][n][DEN_id];
+                CHECKinfo[sp][n][RN_id] /= CHECKinfo[sp][n][DEN_id];
+            } else {
+                CHECKinfo[sp][n][SN_id] = bm->min_pool;
+                CHECKinfo[sp][n][RN_id] = bm->min_pool;
+            }
+            
+            fprintf(llogfp, "Time: %e %s %s-%d totnum: %e, sn: %e, rn: %e\n", bm->dayt, spotcall, FunctGroupArray[sp].groupCode, n, CHECKinfo[sp][n][DEN_id], CHECKinfo[sp][n][SN_id], CHECKinfo[sp][n][RN_id]);
+
+        }        
+    }
+}

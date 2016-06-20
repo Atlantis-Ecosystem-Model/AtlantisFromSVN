@@ -16,6 +16,7 @@
 #include <atTracer.h>
 #include <atlantisutil.h>
 #include "atFisheryXMLUtil.h"
+#include "atIndustryXMLUtil.h"
 #include <atlantisMem.h>
 #include <regex.h>
 
@@ -66,6 +67,7 @@ int Util_Get_Fishery_Index(MSEBoxModel *bm, char *str);
 int Util_Get_FG_Index_From_Token(MSEBoxModel *bm, char *speciesName, char *fileName, char *token, int quitOnFail);
 int Util_Get_FG_Index(MSEBoxModel *bm, char *speciesName);
 int Util_Get_Industry_Index(MSEBoxModel *bm, char *str);
+int Util_Get_LandType_Index(MSEBoxModel *bm, char *strPtr);
 void Util_Calculate_StockID(MSEBoxModel *bm);
 
 /* Tracer lookup functions */
@@ -139,7 +141,7 @@ extern SpeciesParamStruct speciesParamStructArray[tot_prms];
 extern SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams];
 extern SpeciesParamStruct spawnSpeciesParamStructArray[spawnDepParams];
 extern SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id];
-extern IndustParamStruct IndustParamStructArray[tot_industry_prms];
+extern IndustParamStruct IndustryParamsArray[numIndustryParams];
 
 /* Reallocations */
 double *Util_ReAlloc_1D_Double(int newdim, int olddim, double *oldarray, double value);

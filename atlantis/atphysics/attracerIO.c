@@ -153,7 +153,6 @@ int createBMDataFile(char *destFolder, char *name, MSEBoxModel *bm, int dtype) {
  sand:psize = 0.0002;         // Particle size
  sand:b_dens = 2000.0;        // Bulk grain density
  sand:i_conc = 500.0;         // Initial deposit concentration
- sand:f_conc = 600.0;         // Final deposit concentration
  sand:_FillValue = 35.0;      // Default value
 
  // The netCDF file has global attributes as follows
@@ -455,26 +454,15 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 			ncattget(fid, idlist[i], "i_conc", &value);
 			bm->tinfo[i].i_conc = (double) value;
 
-			/* Final concentration for deposit after compaction */
-			if (verbose > 2)
-				fprintf(stderr, "readBMTracerInfo: reading f_conc\n");
-			ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "f_conc", &dt, &len);
-
-			if (nctypelen(dt) != sizeof(doubleINPUT))
-				quit("readBMTracerInfo: f_conc attribute wrong type (%s)\n", bm->tinfo[i].name);
-			ncattget(fid, idlist[i], "f_conc", &value);
-			bm->tinfo[i].f_conc = (double) value;
-
 		}
 
-        /* Set some flags for rugosity and aragonite saturation so not advected */
+        /* Set some flags for properties like rugosity and aragonite saturation so not advected */
         bm->tinfo[i].can_be_moved = 1;
         
-        if(!strcmp(bm->tinfo[i].name,"Rugosity") || !strcmp(bm->tinfo[i].name,"AragoniteSaturation")) {
+        if(!strcmp(bm->tinfo[i].name,"Rugosity") || !strcmp(bm->tinfo[i].name,"AragoniteSaturation") || !strcmp(bm->tinfo[i].name,"Light") || !strcmp(bm->tinfo[i].name,"DayLight") || !strcmp(bm->tinfo[i].name,"Denitrifiction") || !strcmp(bm->tinfo[i].name,"Nitrification")) {
             bm->tinfo[i].passive = 0;
             bm->tinfo[i].can_be_moved = 0;
         }
-        
         
 		bm->tinfo[i].flagid = 1;
 
@@ -494,6 +482,9 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 	}
 
 	fprintf(stderr, "Read in %d tracers\n", bm->ntracer);
+    
+    fprintf(bm->logFile, "Read in %d tracers\n", bm->ntracer);
+
 
 	/* Free tracer id array */
 	i_free1d(idlist);
@@ -579,8 +570,6 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype) {
 				ncattput(fid, vid, "b_dens", NC_DOUBLE, 1, &value);
 				value = bm->tinfo[i].i_conc;
 				ncattput(fid, vid, "i_conc", NC_DOUBLE, 1, &value);
-				value = bm->tinfo[i].f_conc;
-				ncattput(fid, vid, "f_conc", NC_DOUBLE, 1, &value);
 			}
 
 			if (verbose > 1)

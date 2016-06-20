@@ -388,6 +388,9 @@ int runNextTimeStep(MSEBoxModel *bm){
 	}
 
 	if (do_biology) {
+        
+        if (fishtest > 1)
+            Vert_Check(bm, "Biology start", logfp);
 
 		/* Annual biological events such as spawning and migration dates set */
 		if ((bm->TofY == 0) && bm->first_timestep_day) {
@@ -406,8 +409,14 @@ int runNextTimeStep(MSEBoxModel *bm){
 		Ecology_Update_Invert_Cohorts(bm, logfp);
 		Ecology_Update_Vertebrate_Cohorts(bm, logfp);
         
+        if (fishtest > 1)
+            Vert_Check(bm, "After cohort updates", logfp);
+        
 		/* Update any scaled values such as growth rates */
 		Ecology_Update_Scaled_Values(bm);
+
+        if (fishtest > 1)
+            Vert_Check(bm, "After scaled values", logfp);
 
 		/* Calculate total vertebrates for the area and perform migrations */
 		if (bm->fishmove)
@@ -416,7 +425,11 @@ int runNextTimeStep(MSEBoxModel *bm){
 		Ecology_Invading_Species(bm, bm->dt, logfp);
         
 		if (fishtest) {
-			Ecology_Test_Fish_Total(bm, newwctr, newlandtr, use_bm, "After vertebrate movement", logfp);
+            
+            if (fishtest < 2)
+                Ecology_Test_Fish_Total(bm, newwctr, newlandtr, use_bm, "After vertebrate movement", logfp);
+            else
+                Vert_Check(bm, "After vertebrate movement", logfp);
 		}
 
 		Ecology_Calculate_Total_Abundance(bm, bm->dt, 0, logfp);
@@ -459,6 +472,10 @@ int runNextTimeStep(MSEBoxModel *bm){
 		Harvest_Update_Temp_Catch_Array(bm, logfp);
 
 	}
+    
+    if (fishtest > 1)
+        Vert_Check(bm, "After boxes done", logfp);
+    
 	/*
 	 check_vals(&bm,newwctr,bm->wcnz,"water, after biology\n");
 	 check_vals(&bm,newsedtr,bm->sednz,"sediment, after biology\n");
@@ -480,6 +497,10 @@ int runNextTimeStep(MSEBoxModel *bm){
 	 check_vals(&bm,newwctr,bm->wcnz,"water, after physics\n");
 	 check_vals(&bm,newsedtr,bm->sednz,"sediment, after physics\n");
 	 */
+    
+    if (fishtest > 1)
+        Vert_Check(bm, "After physics", logfp);
+
 
 	if (verbose > 1)
 		printf("Call dealing with boundaries\n");
@@ -497,6 +518,10 @@ int runNextTimeStep(MSEBoxModel *bm){
 	if(bm->ice_on == TRUE){
 		memcpy(bm->icetr[0][0], newicetr[0][0], sizeof(double) * (long unsigned int)bm->nbox * (long unsigned int)bm->icenz * (long unsigned int)bm->ntracer);
 	}
+    
+    if (fishtest > 1)
+        Vert_Check(bm, "After memcpy", logfp);
+
 
 //	if(bm->terrestrial_on){
 //		memcpy(bm->landtr[0], newlandtr[0], sizeof(double) * bm->nbox * bm->nland);

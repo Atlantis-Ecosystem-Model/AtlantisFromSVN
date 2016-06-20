@@ -77,6 +77,10 @@ void readSolar(MSEBoxModel *bm, char *tunit);
 void freeSolar(MSEBoxModel *bm);
 void swrForcingBM(MSEBoxModel *bm, PhyPropertyData *inputData);
 
+/*
+ * brief\ Routine handing point source and sinks form the foring file
+ *
+ */
 void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 /* double ***newwattr      new water column tracer values */
 {
@@ -282,6 +286,21 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 		i_free1d(tsid);
 	}
 
+    /* Re-calculate layer coordinates */
+    layer_coords(bm, llogfp);
+    
+    /* Write total inputs */
+    if (bm->t >= bm->inputs_toutNext){
+        writeInputs(bm->atPhysicsModule->inpfp, bm, bm->atPhysicsModule->totinp);
+    }
+}
+
+/*
+ * brief\ Routine handing solar irradiance file form the foring file
+ *
+ */
+void solarIrradiance(MSEBoxModel *bm, double ***newwattr, FILE *llogfp) {
+    
 	/* Solar radiation input */
 	if (bm->swr) {
 		/* Store value in each box */
@@ -301,8 +320,7 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 				}
 			}
 		}
-	}
-	else{
+	} else {
 		if(bm->swrinput.nFiles > 0){
 			swrForcingBM(bm, &(bm->swrinput));
 		}
@@ -311,13 +329,6 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 		fprintf(bm->logFile, "bm->boxes[b = %d].swr  = %e\n", i, bm->boxes[i].swr );
 	}*/
 
-	/* Re-calculate layer coordinates */
-	layer_coords(bm, llogfp);
-
-	/* Write total inputs */
-	if (bm->t >= bm->inputs_toutNext){
-		writeInputs(bm->atPhysicsModule->inpfp, bm, bm->atPhysicsModule->totinp);
-	}
 }
 
 /** Area inputs of fresh water - precipitation and evaporation
@@ -378,6 +389,11 @@ void freeSourceSink(MSEBoxModel *bm) {
 		free(bm->precip);
 	}
 
+    if (bm->airtemp != NULL) {
+        tsFree(bm->airtemp);
+        free(bm->airtemp);
+    }
+    
 	if (bm->evap != NULL) {
 		tsFree(bm->evap);
 		free(bm->evap);
@@ -508,6 +524,10 @@ void sourcesink_init(MSEBoxModel *bm) {
         
         printf("Read dredge ts\n");
         read_bm_ts(bm, "Dredge_Schedule", &bm->dredge, bm->t_units, "dredging", "g day-1", &bm->dredge_id, warn);
+        
+        /* Read precipitation time series, hydrodynamic time units */
+        read_bm_ts(bm, "Air_temperature", &bm->airtemp, tunit, "air_temperature", "celcius", &bm->airtemp_id, warn);
+
     }
 
 	/* Read short wave radiation input */

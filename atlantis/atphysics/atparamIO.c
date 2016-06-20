@@ -286,6 +286,10 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	bm->K_num_reg = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_reg");
 	bm->K_num_markets = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_markets");
 
+    bm->K_max_num_occupations = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_max_num_occupations");
+    bm->K_max_active_cities = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_max_active_cities");
+    bm->K_num_oil_companies = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_oil_companies");
+    
 	dt_scale = (int) (floor((86400 / bm->dt) + 0.5));
 	bm->K_num_catchqueue *= dt_scale;
 	if (bm->K_num_catchqueue < 1)

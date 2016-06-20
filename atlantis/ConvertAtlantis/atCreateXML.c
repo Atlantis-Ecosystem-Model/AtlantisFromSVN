@@ -2471,10 +2471,10 @@ int Check_Industries_Param(MSEBoxModel *bm, char *fileName, int index, int param
     /* First check that we have a paramStrings value for this paramID */
     if(strlen(paramStrings[paramID]) == 0){
         quit("Check_Industries_Param: Please fill in the paramStrings slot for parameter %d:%s (%s).\n",
-             paramID, IndustParamStructArray[index].tag, IndustParamStructArray[index].regEx);
+             paramID, IndustryParamsArray[index].tag, IndustryParamsArray[index].regEx);
     }
-    switch (IndustParamStructArray[index].paramType) {
-        case ALL_INDUST:
+    switch (IndustryParamsArray[index].paramType) {
+        case ALL_INDUSTRY:
             for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
                 if (industryCheck[nindust] == FALSE)
                     Print_Industry_Param_Error(bm, fileName, paramID, nindust);
@@ -2536,7 +2536,7 @@ int Check_Industries_Param(MSEBoxModel *bm, char *fileName, int index, int param
                 }
             }
             break;
-        case RENEWABLE_INDUST:
+        case RENEWABLE_INDUSTRY:
             for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
                 if ((TerrestrialPrms.IndustryIds[job_fisheries_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_agricult_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_plantation_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_forestry_id] == IndustryArray[nindust].index)) {
                     if (industryCheck[nindust] == FALSE)
@@ -2544,7 +2544,7 @@ int Check_Industries_Param(MSEBoxModel *bm, char *fileName, int index, int param
                 }
             }
             break;
-        case NONRENEWABLE_INDUST:
+        case NONRENEWABLE_INDUSTRY:
             for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
                 if ((TerrestrialPrms.IndustryIds[job_oil_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_mining_id] == IndustryArray[nindust].index)) {
                     if (industryCheck[nindust] == FALSE)
@@ -2552,7 +2552,7 @@ int Check_Industries_Param(MSEBoxModel *bm, char *fileName, int index, int param
                 }
             }
             break;
-        case NONRENEW_N_HEAVY_INDUST:
+        case NONRENEW_N_HEAVY_INDUSTRY:
             for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
                 if ((TerrestrialPrms.IndustryIds[job_oil_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_mining_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_heavyindustry_id] == IndustryArray[nindust].index)) {
                     if (industryCheck[nindust] == FALSE)
@@ -2560,7 +2560,7 @@ int Check_Industries_Param(MSEBoxModel *bm, char *fileName, int index, int param
                 }
             }
             break;
-        case HEAVY_INDUST:
+        case HEAVY_INDUSTRY:
             for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
                 if ((TerrestrialPrms.IndustryIds[job_heavyindustry_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_oil_id] == IndustryArray[nindust].index)) {
                     if (industryCheck[nindust] == FALSE)
@@ -2568,7 +2568,7 @@ int Check_Industries_Param(MSEBoxModel *bm, char *fileName, int index, int param
                 }
             }
             break;
-        case EXTRACTIVE_INDUST:
+        case EXTRACTIVE_INDUSTRY:
             for (nindust = 0; nindust < bm->K_max_num_occupations; nindust++) {
                 if ((TerrestrialPrms.IndustryIds[job_energy_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_mining_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_forestry_id] == IndustryArray[nindust].index) || (TerrestrialPrms.IndustryIds[job_plantation_id] == IndustryArray[nindust].index)) {
                     if (industryCheck[nindust] == FALSE)
@@ -2597,12 +2597,12 @@ xmlNodePtr Create_Industry_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileNa
     int paramIndex;
     int *industryCheck = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, FALSE);
     
-    paramIndex = Util_XML_Get_IndustParam_Index(IndustParamStructArray, tot_industry_prms, paramID);
+    paramIndex = Util_XML_Get_IndustParam_Index(IndustryParamsArray, tot_industry_prms, paramID);
     
-    at_compileRegExpression(&regBuffer, IndustParamStructArray[paramIndex].regEx);
+    at_compileRegExpression(&regBuffer, IndustryParamsArray[paramIndex].regEx);
     
     if (verbose > 0)
-        printf("Reading in %s values\n", IndustParamStructArray[paramIndex].tag);
+        printf("Reading in %s values\n", IndustryParamsArray[paramIndex].tag);
     
     fseek(inputFP, 0L, 0);
     
@@ -2611,9 +2611,9 @@ xmlNodePtr Create_Industry_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileNa
      * This allows for cases when we want to pre fill have values in the tree.
      **/
     
-    newNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, IndustParamStructArray[paramIndex].tag);
+    newNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, IndustryParamsArray[paramIndex].tag);
     if (newNode == NULL)
-        newNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, IndustParamStructArray[paramIndex].tag, comment, units, "");
+        newNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, IndustryParamsArray[paramIndex].tag, comment, units, "");
     
     while (fgets(buf, buflen, inputFP) != NULL) {
         
@@ -2728,7 +2728,7 @@ xmlNodePtr Create_Industry_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileNa
                         industryStr = strPtr;
                         break;
                     default:
-                        quit("Create_Industry_ParamXML fishery param %d not recognised. Tag = %s in file %s.\n", paramID, IndustParamStructArray[paramIndex].tag, fileName);
+                        quit("Create_Industry_ParamXML fishery param %d not recognised. Tag = %s in file %s.\n", paramID, IndustryParamsArray[paramIndex].tag, fileName);
                         break;
                         
                 }

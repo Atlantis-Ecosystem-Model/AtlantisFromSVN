@@ -163,6 +163,7 @@
 #include <atUtilLib.h>
 #include <atEcologyLib.h>
 #include <atHarvestLib.h>
+#include <atIndustryLib.h>
 #include <atManageLib.h>
 #include <atImplementationLib.h>
 
@@ -255,6 +256,27 @@ int Util_Get_Industry_Index(MSEBoxModel *bm, char *strPtr) {
     
     if (returnValue == -1)
         quit("Util_Get_Industry_Name - fishery code '%s' not recognised", strPtr);
+    
+    return returnValue;
+}
+
+/**
+ * \brief Return the index of the given industry code.
+ *
+ * This function will quit if the given string is not recognised.
+ *
+ */
+int Util_Get_LandType_Index(MSEBoxModel *bm, char *strPtr) {
+    int returnValue = -1;
+    int njobs;
+    
+    for (njobs = 0; njobs < tot_num_land_uses; njobs++) {
+        if (strcmp(strPtr, SuitabilityNames[njobs]) == 0)
+            return njobs;
+    }
+    
+    if (returnValue == -1)
+        quit("Util_Get_LandType_Name - code '%s' not recognised", strPtr);
     
     return returnValue;
 }

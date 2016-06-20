@@ -217,7 +217,10 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_reg", "Maximum number of management zonings used in the model", "", XML_TYPE_INTEGER, "5");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_markets", "Maxiumum number of markets in the model area", "", XML_TYPE_INTEGER, "5");
 
-
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_max_num_occupations", "Maxiumum number of industries represented in the model", "", XML_TYPE_INTEGER, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_max_active_cities", "Maxiumum number of settlements explicitly represented in the model", "", XML_TYPE_INTEGER, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_oil_companies", "Number of oil companies explicitly represented in the model", "", XML_TYPE_INTEGER, "0");
+    
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "ScaleGroupDensities", "Scale the vertebrate groups in the model. Only values for the vertebrate groups are used- other groups should just be 1.0", "", "");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagscaleinit", "Flag to indicate whether scaling initial vertebrate densities (1=yes, 0=no)", "", XML_TYPE_BOOLEAN,"1");
 

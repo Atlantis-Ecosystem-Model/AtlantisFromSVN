@@ -35,6 +35,9 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 
+#define N_nut_tracer_check 2
+#define other_tracer_check 2
+
 /* Checking for saturation of oxygen and nitrogen in the model layers */
 
 void Saturation_Check(MSEBoxModel *bm, double ***newwc, double ***newsed) {
@@ -43,16 +46,22 @@ void Saturation_Check(MSEBoxModel *bm, double ***newwc, double ***newsed) {
 
 	if (verbose)
 		fprintf(stderr, "Entering Saturation_Check\n");
-
+    
 	/* Loop over each box */
 	for (b = 0; b < bm->nbox; b++) {
 		Box *bp = &bm->boxes[b];
 		SedModel *sm = &bm->boxes[b].sm;
+        
+        //fprintf(bm->logFile, "Time %e doing box%d saturation check for type: %d\n", bm->dayt, b, bp->type);
 
 		if (bp->type != BOUNDARY && bp->type != LAND) {
 			/* Check for saturation of oxygen levels */
             /* Loop over each relevant tracer -loop through layers and check for saturation */
-			for (n = 0; n < bm->ntracer; n++) {
+            do_break = 0;
+			for (n = 0; n < bm->ntracer && do_break < other_tracer_check; n++) {
+                
+                //fprintf(bm->logFile, "Time %e doing box%d saturation check for %s out of %d tracers\n", bm->dayt, b, bm->tinfo[n].name, bm->ntracer);
+
 				/* Find oxygen */
 				if (strcmp(bm->tinfo[n].name, "Oxygen") == 0) {
 					for (k = 0; k < bp->nz; k++) {
@@ -63,17 +72,23 @@ void Saturation_Check(MSEBoxModel *bm, double ***newwc, double ***newsed) {
 						if (newsed[b][k][n] > 8000.0)
 							newsed[b][k][n] = 8000.0;
 					}
-					break;
+					do_break++;
                 } else if (strcmp(bm->tinfo[n].name, "Si") == 0) {
                     for (k = 0; k < bp->nz; k++) {
                         if (newwc[b][k][n] > 120000.0)
                             newwc[b][k][n] = 120000.0;
+                        
+                        //fprintf(bm->logFile, "Time %e doing box%d-%d saturation check si now %e\n", bm->dayt, b, k, newwc[b][k][n]);
+
                     }
                     for (k = 0; k < sm->nz; k++) {
                         if (newsed[b][k][n] > 120000.0)
                             newsed[b][k][n] = 120000.0;
+                        
+                        //fprintf(bm->logFile, "Time %e doing box%d-%d saturation check sed si now %e\n", bm->dayt, b, k, newwc[b][k][n]);
+
                     }
-                    break;
+                    do_break++;
                 }
                 
                 // TODO: Add C and P if used
@@ -85,7 +100,7 @@ void Saturation_Check(MSEBoxModel *bm, double ***newwc, double ***newsed) {
 				do_break = 0;
 				NH = 0;
 				NO = 0;
-				for (n = 0; n < bm->ntracer && do_break < 2; n++) {
+				for (n = 0; n < bm->ntracer && do_break < N_nut_tracer_check; n++) {
 					/* Find ammonium and nitrate */
 					if (strcmp(bm->tinfo[n].name, "NH3") == 0) {
 						NH = newwc[b][k][n];
@@ -100,7 +115,7 @@ void Saturation_Check(MSEBoxModel *bm, double ***newwc, double ***newsed) {
 				if (DIN > 12500.0) {
 					//					printf("day: %e, box: %d-%d start DIN: %e (NH: %e NO: %e)", bm->dayt, b, k, DIN, NH, NO);
 					do_break = 0;
-					for (n = 0; n < bm->ntracer && do_break < 2; n++) {
+					for (n = 0; n < bm->ntracer && do_break < N_nut_tracer_check; n++) {
 						/* Correct ammonium and nitrate */
 						if (strcmp(bm->tinfo[n].name, "NH3") == 0) {
 							newwc[b][k][n] = 12500.0 * NH / DIN;
@@ -123,7 +138,7 @@ void Saturation_Check(MSEBoxModel *bm, double ***newwc, double ***newsed) {
 				do_break = 0;
 				NH = 0;
 				NO = 0;
-				for (n = 0; n < bm->ntracer && do_break < 2; n++) {
+				for (n = 0; n < bm->ntracer && do_break < N_nut_tracer_check; n++) {
 					/* Find ammonium and nitrate */
 					if (strcmp(bm->tinfo[n].name, "NH3") == 0) {
 						NH = newsed[b][k][n];
@@ -137,7 +152,7 @@ void Saturation_Check(MSEBoxModel *bm, double ***newwc, double ***newsed) {
 
 				if (DIN > 12500.0) {
 					do_break = 0;
-					for (n = 0; n < bm->ntracer && do_break < 2; n++) {
+					for (n = 0; n < bm->ntracer && do_break < N_nut_tracer_check; n++) {
 						/* Correct ammonium and nitrate */
 						if (strcmp(bm->tinfo[n].name, "NH3") == 0) {
 							newsed[b][k][n] = 12500.0 * NH / DIN;

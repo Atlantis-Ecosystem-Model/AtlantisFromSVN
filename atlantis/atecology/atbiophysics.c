@@ -333,7 +333,7 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 			derivative = max(pBox->swr * KI_avail * adfactor,KIOP_min);
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if(FunctGroupArray[guild].speciesParams[flag_id]){
+				if(FunctGroupArray[sp].speciesParams[flag_id]){
 					if (FunctGroupArray[sp].groupType == MICROPHTYBENTHOS || FunctGroupArray[sp].groupType == DINOFLAG || FunctGroupArray[sp].groupType
 							== LG_PHY || FunctGroupArray[sp].groupType == SM_PHY || FunctGroupArray[sp].groupType == TRICHO) {
 						KI_aint = derivative - Y1[FunctGroupArray[sp].Light_Adaptn_TracerID];

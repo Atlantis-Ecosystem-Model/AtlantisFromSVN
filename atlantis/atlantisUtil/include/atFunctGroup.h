@@ -382,6 +382,7 @@ typedef struct{
 	int latest_in_queue;
 	int num_in_yr;
 	int num_in_queue;
+    int need_mature_return;
 
 	/* Properties while migrating - with entries in DEN/SN/RN = cohort * ngene */
 	int **returnstock;

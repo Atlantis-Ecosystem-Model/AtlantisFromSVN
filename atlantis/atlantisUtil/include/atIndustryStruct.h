@@ -67,7 +67,8 @@ typedef struct {
     double indust_income;
     double drifters;
     double tot_gdp_per_cap;
-    
+    double num_recfishing;
+
     JobStruct *job;
     
 }SettlementStruct;
@@ -92,6 +93,7 @@ typedef struct {
     double **suit_actual;
     double **suit_tenure;
     double **suit_cap;
+    double **suit_rain;
     double **suit_biozone;
     double *suit_slope;
     double *suit_elev;
@@ -103,9 +105,9 @@ typedef struct {
     double *rain_index;
     double *suit_weights;
     double *current_use;
-    double *suitability_demand;
+    double *suit_demand;
     double *num_suitable_boxes;
-    double *land_density_sensitivity;
+    double *land_dens_sensitivity;
     double *land_qual_sensitivity;
     double *sector_use_density;
     double **cells_required;
@@ -131,6 +133,7 @@ typedef struct {
     double **changes;
     double **changeStart;
     double **changePeriod;
+    double **channel_changes;
     double *vessel_size;
     double *avoid_animal_scalar;
     double *light_pollute;
@@ -162,6 +165,9 @@ typedef struct {
     
     double *external_demand;
     
+    double base_airtemp;
+    double base_rainfall;
+    
     double base_tourism;
     double beach_alpha;
     double beach_beta;
@@ -171,7 +177,6 @@ typedef struct {
     double ag_suit_npp;
     double ag_suit_slope;
     double ag_suit_flow;
-    double ag_suit_soils;
     double max_ag_suit;
     double npp_temp_const;
     double npp_tempA;
@@ -266,6 +271,12 @@ typedef struct {
     double max_density_inc_rate;
     double harvestable;
     double tot_harvest;
+    double effort_per_fisher;
+    double init_nonrenewable_resources;
+    double tithe;
+    double prop_recfish;
+    double rec_q;
+    double spatialCatchFactor;
 
     int tot_ship_moves;
     int forest_state_change;
@@ -285,8 +296,12 @@ typedef struct {
     int logo_aquaculture;
     int logo_fishing;
     int logo_fishery_id;
+    int logo_recfishery_id;
     int logo_use_quota;
     int gdp_demand;
+    int sealevel_change;
+    int road_change;
+    int prefer_marine_transport;
     
 }LandUseStruct;
 LandUseStruct TerrestrialPrms;
@@ -412,5 +427,8 @@ typedef struct {
     
 }OilStruct;
 OilStruct *OilCo;
+
+/** Other globals **/
+char **SuitabilityNames;
 
 #endif /* ATINDUSTRYSTRUCT_H_ */

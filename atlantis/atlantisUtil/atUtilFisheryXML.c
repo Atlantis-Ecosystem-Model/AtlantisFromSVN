@@ -1,5 +1,5 @@
 /*
- * Util_Fishety_XML.c
+ * atUtilFisheryXML.c
  *
  *  Created on: 01/02/2010
  *      Author: bec
@@ -25,7 +25,7 @@ SpeciesParamStruct FisheryParamsArray[numFisheryParams] =
 	/** Fishery Flags */
 		{ "Set_Fishery_Active", fisheriesflagactive_id, "^flag.*day$", integer_check, 1.0, -1 },
 		{ "FisheryDemersal", flagdempelfishery_id, "_flagdempelfishery$", binary_check, 1.0, -1 }, // TODO: Read this is from the fishery definition file.
-				{ "FisheryEffortModel", flageffortmodel_id, "_effortmodel$", integer_check, 1.0, -1 },
+        { "FisheryEffortModel", flageffortmodel_id, "_effortmodel$", integer_check, 1.0, -1 },
 				{ "ExploratoryFishingDone", flagexplore_id, "_explore$", integer_check, 1.0, -1 },
 				{ "EffortDrop", flagdropEFF_id, "_effortdrop$", integer_check, 1.0, -1 },
 				{ "SelectivityCurve", selcurve_id, "_selcurve$", integer_check, 1.0, -1 },

@@ -135,7 +135,7 @@ extern int ***numMortChanges;
 
 extern double *****LinearMortChange;
 
-extern double ***VERTinfo, ***shiftVERT, *TotVERT, *Box_degradedi;
+extern double ***VERTinfo, ***CHECKinfo, ***shiftVERT, *TotVERT, *Box_degradedi;
 
 extern double *regIDi;
 

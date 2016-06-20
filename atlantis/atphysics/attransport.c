@@ -100,7 +100,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 		 * Transport time steps are the same
 		 */
 		for (b = 0; b < bm->nbox; b++) {
-			Box *bp = &bm->boxes[b];
+            Box *bp = &bm->boxes[b];
 			if (bp->numlayers < bp->nz) {
 				warn("Increasing numlayers in box %d to %d (from %d)\n", b, bp->nz, bp->numlayers);
 				bp->numlayers = bp->nz;
@@ -243,18 +243,20 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 
 							/* Do the same for each tracer */
 							for (n = 0; n < bm->ntracer; n++) {
-								if (bm->tinfo[n].partic && !bm->tinfo[n].passive) {
+                                int did_something = 0;
+                                if ((bm->tinfo[n].partic && !bm->tinfo[n].passive) || (!bm->tinfo[n].can_be_moved) || (!bm->tinfo[n].dissol)) {
 									/* Do nothng */
 								} else {
 									dtr[bb][kk][n] += e * newwc[b][startk][n];
 									dtr[b][startk][n] -= e * newwc[b][startk][n];
+                                    did_something = 1;
 								}
 
-								/**/
-								 if((bb == bm->checkbox || b == bm->checkbox))
+								/**
+								 if((bb == bm->checkbox || b == bm->checkbox) && did_something)
                                      fprintf(bm->logFile, "exchanging %e (of %e => %e) %s from box %d layer %d to box %d layer %d with flowvol %e\n",
                                             e*newwc[b][startk][n], newwc[b][startk][n]*bp->volume[startk], newwc[b][startk][n], bm->tinfo[n].name, b, startk, bb, kk, e);
-								 /**/
+								 **/
 
 							}
 							/* Update source and sink counter */
@@ -318,7 +320,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 						double newwat = 0;
 
 						/* Check if flag sensitive and then if actually active */
-						if ((bm->do_availflag && !bm->tinfo[n].flagid) || (bm->tinfo[n].partic && !bm->tinfo[n].passive) || !bm->tinfo[n].can_be_moved || !bm->tinfo[n].isUsed){
+						if ((bm->do_availflag && !bm->tinfo[n].flagid) || (bm->tinfo[n].partic && !bm->tinfo[n].passive) || !bm->tinfo[n].can_be_moved || !bm->tinfo[n].isUsed || !bm->tinfo[n].dissol){
 							can_be_moved = 0;
 						}
 
@@ -340,11 +342,11 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
                                 newwat = 0.0;
 							}
 
-							/**/
+							/**
                             if(b == bm->checkbox)
                                 fprintf(bm->logFile, "transport: %s was %.10g, now %.10g at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g (can_be_moved: %d)\n",
                                        bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n], bm->tinfo[n].can_be_moved);
-							/**/
+							**/
 						} else{
 							newwat = newwc[b][k][n];
 						}

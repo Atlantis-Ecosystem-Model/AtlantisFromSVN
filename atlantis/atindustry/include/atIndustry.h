@@ -33,7 +33,6 @@ double Shipping_Scalar(MSEBoxModel *bm, int change_id, int size_based_case, int 
 double random_variance(int rnd_type, double m, double bias, double cv);
 
 void allocate_jobs( MSEBoxModel *bm, int this_city, FILE *llogfp, double new_in_town );
-void area_of_influence(MSEBoxModel *bm, int this_city, FILE *llogfp);
 void calc_new_indicators(MSEBoxModel *bm, FILE *llogfp);
 void check_residency(MSEBoxModel *bm, int indust_id, double live_local);
 void Close_Landuse_Output_Files(MSEBoxModel *bm);
@@ -64,8 +63,6 @@ void find_tot_suitability(MSEBoxModel *bm, FILE *llogfp);
 void Gain_Collision_Contaminants(MSEBoxModel *bm, int b, int sz_hit);
 void Gain_Spill_Contaminants(MSEBoxModel *bm, int b);
 void Gain_Chronic_Contaminants(MSEBoxModel *bm, int b);
-void get_access(MSEBoxModel *bm, int b, FILE *llogfp, double *road_accessibility, double *dist_to_sea );
-void get_C(MSEBoxModel *bm, int b, FILE *llogfp);
 void get_suitability(MSEBoxModel *bm, int b, FILE *llogfp);
 void do_development(MSEBoxModel *bm, int b, FILE *llogfp);
 void get_weights(MSEBoxModel *bm, int b, FILE *llogfp);

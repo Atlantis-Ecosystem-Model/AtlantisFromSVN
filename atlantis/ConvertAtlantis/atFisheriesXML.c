@@ -33,6 +33,7 @@
 <Attribute AttributeName="Name" AttributeValue="midwater trawl on planktivores"/>
 <Attribute AttributeName="IsRec" AttributeValue="0"/>
 <Attribute AttributeName="NumSubFleets" AttributeValue="0"/>
+<Attribute AttributeName="IsAquaculture" AttributeValue="0"/>
 </AttributeSubGroup>
 */
 
@@ -41,7 +42,7 @@ void Convert_Fisheries_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileN
 	xmlNodePtr rootnode;
 	xmlNodePtr groupNode;
 	FILE *inputFP;
-	int numExpectedTokens = 5;
+	int numExpectedTokens = 6;
 	int buflen = 2000;
 	char ch, buf[2000], seps[] = ",";
 	char *varStr;
@@ -120,6 +121,10 @@ void Convert_Fisheries_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileN
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "NumSubFleets", "", "", varStr);
 
+            /* IsRec */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "IsAquaculture", "", "", varStr);
+            
 			count++;
 
 		}

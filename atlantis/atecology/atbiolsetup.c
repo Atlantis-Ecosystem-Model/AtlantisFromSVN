@@ -1116,7 +1116,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
     
 	if(verbose)
 		printf("Ecology initialisation done\n");
-
+    
 	return;
 }
 
@@ -2517,6 +2517,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	/* Setup all arrays for vertebrate processes */
 	VERTabund_check = Util_Alloc_Init_2D_Double(ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 	VERTinfo = Util_Alloc_Init_3D_Double(3, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
+    CHECKinfo = Util_Alloc_Init_3D_Double(3, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 
 	/* Set up arrays for migration out of model domain; total system state;
 	 other vertebrate state info, processes, and reproduction parameters.
@@ -3244,6 +3245,8 @@ void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int stageIndex)
 			warn(str);
 		}
 	}
+    
+    MIGRATION[speciesIndex].need_mature_return = 0;
 }
 
 /**

@@ -287,15 +287,29 @@ static void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo,
  *
  *	@returns The length (li) of an individual of weight Wgt
  */
-double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt) {
+double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort) {
 	double li = 0.0;
+    int done_it = 0;
+    double li_a = FunctGroupArray[species].speciesParams[li_a_id];
+    double li_b = 1.0 / (FunctGroupArray[species].speciesParams[li_b_id] + small_num);
+    double wi, w_on_a;
 
-	double li_a = FunctGroupArray[species].speciesParams[li_a_id];
-	double li_b = 1.0 / (FunctGroupArray[species].speciesParams[li_b_id] + small_num);
-	double wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
-	double w_on_a = wi / (li_a + small_num);
+    if (FunctGroupArray[species].groupAgeType != AGE_STRUCTURED) {
+        if (FunctGroupArray[species].sn[cohort] > 0) {
+            Wgt = X_RS * FunctGroupArray[species].sn[cohort];
+            li_a = bm->li_a_invert;
+            li_b = bm->li_b_invert;
+            done_it = 1;
+        }
+    }
+    
+	wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
+	w_on_a = wi / (li_a + small_num);
 	li = pow(w_on_a, li_b);
-
+    
+    if ((FunctGroupArray[species].groupAgeType != AGE_STRUCTURED) && !done_it)
+        li = 1.0;
+        
 	return li;
 }
 
@@ -648,10 +662,13 @@ void Partition_Weight(int sp, double pR_SP, double SN, double RN, double *FRC_sp
 		temp1 = 0.0;
 	temp2 = (1.0 / X_RS) + RN / (X_RS * SN);
 	*FRC_sp = temp1 / temp2;
-	if (*FRC_sp < 0.0)
-		*FRC_sp = 0.0;
-	if (*FRC_sp > 1.0)
-		*FRC_sp = 1.0;
+
+    if (!bm->flag_shrinkfat){  // Have this as an option so can have consistency with legacy models
+        if (*FRC_sp < 0.0)
+            *FRC_sp = 0.0;
+    }
+    if (*FRC_sp > 1.0)
+        *FRC_sp = 1.0;
 
 	//if(sp == WHT_id)
 	//	fprintf(llogfp,"SN: %e, RN: %e, pR_SP: %e, X_RS: %e, temp0: %e, temp1: %e, temp2: %e, FRC_sp: %e\n",
@@ -872,9 +889,15 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
 						&VprodDLchrt, &VprodDRchrt);
 
 				FunctGroupArray[guildcase].GrazeLive[cohort] = VGrazelive;
-				FunctGroupArray[guildcase].grow[cohort][SN_id] = FRC_V * VGrowth;
-				FunctGroupArray[guildcase].grow[cohort][RN_id] = VGrowth - FRC_V * VGrowth;
-				FunctGroupArray[guildcase].dead[cohort] += Vmortality;
+
+                if ((FRC_V >= 0.0) || !bm->flag_shrinkfat) {
+                    FunctGroupArray[guildcase].grow[cohort][SN_id] = FRC_V * VGrowth;
+                    FunctGroupArray[guildcase].grow[cohort][RN_id] = VGrowth - FRC_V * VGrowth;
+                } else if (bm->flag_shrinkfat && (FRC_V < 0.0)) {
+                    FunctGroupArray[guildcase].grow[cohort][RN_id] = FRC_V * VGrowth;  // FRC_V negative so this represents living off fat
+                }
+				
+                FunctGroupArray[guildcase].dead[cohort] += Vmortality;
 				TotSP += Vtotchrt;
 
 				boxLayerInfo->DetritusProd[WC][DLdet_id] += VprodDLchrt;
@@ -915,7 +938,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
                         		UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, WC, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
                         	}
 						} else {
-							for (hab = WC; hab <= bm->num_active_habitats; hab++) {
+							for (hab = WC; hab < bm->num_active_habitats; hab++) {
 								if(GRAZEinfo[preyID][prey_chrt][hab] > 0){
 									UpdateTrackedMort(bm, llogfp, guildcase, cohort, level_id, (HABITAT_TYPES)hab, preyID, prey_chrt, boxLayerInfo, 1.0, 1);
 								}
@@ -1048,9 +1071,9 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	*Tot_sp = Biomass;
 
 	/* Feeding */
-	if (predcase > 4)
+	if (predcase > eat_minmax)
 		Determine_Fish_Feeding_Prms(bm, guildcase, SN, RN, &vl_sp, &ht_sp);
-	else if (predcase == 3) {
+	else if (predcase == eat_ecosim) {
 		quit("Invalid predcase for a vertebrate\n");
 	} else {
 		vl_sp = 1.0;

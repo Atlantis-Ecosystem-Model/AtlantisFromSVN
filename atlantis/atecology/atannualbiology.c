@@ -1235,8 +1235,8 @@ void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
 								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[0][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, bm->boxes[b].tr[0][rn]);
 
 								/* No support for SED or EPI yet */
-
-							}else if(bm->boxes[b].type != BOUNDARY){
+ 
+							} else if(bm->boxes[b].type != BOUNDARY) {
 									/* Cover the wc tracers first */
 
 									// Loop through each wc layer
@@ -1251,7 +1251,7 @@ void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
 										fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
 									}
 									/* No support for SED or EPI yet */
-								}
+                            }
 						}
 					}
 				}

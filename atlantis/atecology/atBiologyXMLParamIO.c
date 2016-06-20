@@ -689,6 +689,7 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flag_fine_ontogenetic_diets = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_fine_ontogenetic_diets");
 	bm->UseHardFeedingWindow = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "UseHardFeedingWindow");
     bm->flag_satiation = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_satiation");
+    bm->flag_shrinkfat = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_shrinkfat");
 
 	bm->flag_rel_cover = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_rel_cover");
 	bm->flag_report_water_detritus = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_report_water_detritus");
@@ -3053,6 +3054,9 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Kmax_coefft_id);
 	}
 	Read_Invertebrate_SN_XML(bm, fileName, attributeGroupNode);
+    
+    bm->li_a_invert =  Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, proportion_check, "li_a_invert");
+    bm->li_b_invert =  Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, proportion_check, "li_b_invert");
 
 	/* Detritus handling parameters (transfer rates to sediment by filter feeders,
 	 and reference levels for omnivores supplementing on detritus) */
@@ -3405,7 +3409,7 @@ static void Read_Detritus_Conversion_Values(MSEBoxModel *bm, char *fileName, xml
 				if(FunctGroupArray[sp].groupType == CEP || FunctGroupArray[sp].groupType == PRAWN
 						|| FunctGroupArray[sp].habitatType == SED || FunctGroupArray[sp].habitatType == EPIFAUNA){
 					FunctGroupArray[sp].speciesParams[FDL_id] = FDL_benth;
-				}else{
+				} else{
 					FunctGroupArray[sp].speciesParams[FDL_id] = FDL_wc;
 				}
 			}

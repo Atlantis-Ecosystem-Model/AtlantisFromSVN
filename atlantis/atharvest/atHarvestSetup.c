@@ -618,7 +618,7 @@ void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp) {
 					rn = FunctGroupArray[sp].resNTracers[chrt];
 
 					Wgt = bm->boxes[0].tr[0][sn] + bm->boxes[0].tr[0][rn];
-					li = Ecology_Get_Size(bm, sp, Wgt);
+					li = Ecology_Get_Size(bm, sp, Wgt, chrt);
 
 					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 

@@ -28,6 +28,20 @@ static void Write_LandUse_Indices(FILE *fid, MSEBoxModel *bm);
 /*************************************************************************//**/
 
 /*
+ * \brief Annual land-use activities
+ *
+ */
+void Annual_LandUse_Steps(MSEBoxModel *bm, FILE *llogfp){
+    
+    // Annually sort out what to do where
+    set_suitabilities(bm, llogfp);
+    find_tot_suitability(bm, llogfp);
+    do_use_transition(bm, llogfp);
+
+    return;
+}
+
+/*
  * \brief Main land use routine
  *
  */
@@ -38,8 +52,7 @@ void LandUse_Boxes(MSEBoxModel *bm, FILE *llogfp) {
 
     // Initialise
     Init_Land_Values(bm, llogfp);
-    set_suitabilities(bm, llogfp);
-
+    
     // Get forcing
     do_climate_economic_forcing(bm, llogfp);
 
@@ -86,6 +99,7 @@ void LandUse_Boxes(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Init_Land_Values(MSEBoxModel *bm, FILE *llogfp) {
     int njobs, b, sp, n;
+    int this_recnf = TerrestrialPrms.logo_recfishery_id;
 
     // Initialise production per sector
     for (njobs = 0; njobs < bm->K_max_num_occupations; njobs++) {
@@ -105,7 +119,6 @@ void Init_Land_Values(MSEBoxModel *bm, FILE *llogfp) {
         } else {
             // Initialise the land trackers
             bm->boxes[b].land.foregone_logging = 0.0;
-            bm->boxes[b].land.restore_num = 0.0;
             bm->boxes[b].land.new_city = FALSE;
             bm->mean_npp /= bm->num_land_boxes;
         }
@@ -117,6 +130,9 @@ void Init_Land_Values(MSEBoxModel *bm, FILE *llogfp) {
                 FunctGroupArray[sp].indust_dead[n][b] = 0.0;
             }
         }
+        
+        // Initalise recreational fishing pressure
+        bm->Effort[b][this_recnf] = 0.0;
     }
 
     return;
@@ -127,8 +143,9 @@ void Init_Land_Values(MSEBoxModel *bm, FILE *llogfp) {
  * Human population related
  */
 
+
 /*
- * \brief Populate the new settlements
+ * \brief Populate the new settlements (e.g. due to urban sprawl)
  *
  */
 void populate_sprawl(MSEBoxModel *bm, int this_city, FILE *llogfp, int new_sprawl) {
@@ -600,10 +617,24 @@ void get_weights(MSEBoxModel *bm, int b, FILE *llogfp) {
  * \brief Get distances to roads and ocean transport routes for industry use
  *
  */
-void get_access(MSEBoxModel *bm, int b, FILE *llogfp, double *road_accessibility, double *dist_to_sea ){
+void get_access(MSEBoxModel *bm, int b, FILE *llogfp, double *road_accessibility, double *dist_to_sea, int *ramp_id ){
     double min_dist_road = MAXDOUBLE;
     double min_dist_sea = MAXDOUBLE;
+    double min_dist_ramp = MAXDOUBLE;
+    int this_ramp = -1;
     int otherb;
+    
+    if (!TerrestrialPrms.sealevel_change && !TerrestrialPrms.road_change)
+        return;
+    
+    if (bm->boxes[b].type != LAND)
+        min_dist_sea = 0.5;
+    if (bm->boxes[b].land.road == TRUE)
+        min_dist_road = 0.5;
+    if (bm->boxes[b].land.ramp == TRUE) {
+        min_dist_ramp = 0.5;
+        this_ramp = b;
+    }
     
     for ( otherb = 0; otherb < bm->nbox; otherb++ ) {
         if (( bm->boxes[otherb].type != LAND ) && ( bm->Inter_Box_distance[b][otherb] < min_dist_sea )) {
@@ -612,16 +643,52 @@ void get_access(MSEBoxModel *bm, int b, FILE *llogfp, double *road_accessibility
         if ((bm->boxes[otherb].land.road == TRUE) && ( bm->Inter_Box_distance[b][otherb] < min_dist_road )) {
             min_dist_road = bm->Inter_Box_distance[b][otherb];
         }
+        if ((bm->boxes[otherb].land.ramp == TRUE) && ( bm->Inter_Box_distance[b][otherb] < min_dist_ramp )) {
+            min_dist_ramp = bm->Inter_Box_distance[b][otherb];
+            this_ramp = otherb;
+        }
     }
     // Rezero responses so no divide by zero errors
     if ( min_dist_sea == 0.0 )
-        min_dist_sea = 1.0;
+        min_dist_sea = 0.5;
     if ( min_dist_road == 0.0 )
-        min_dist_road = 1.0;
+        min_dist_road = 0.5;
+    if ( min_dist_ramp == 0.0 ){
+        this_ramp = -1;
+    }
     
     *road_accessibility = 1.0 + bm->boxes[b].cell_width * min_dist_road;
     *dist_to_sea = 1.0 + bm->boxes[b].cell_width * min_dist_sea;
+    *ramp_id = this_ramp;
 
+    return;
+}
+
+/*
+ * \brief Get distances to roads and ocean transport routes for industry use
+ *
+ */
+void get_access_land(MSEBoxModel *bm, int b, FILE *llogfp, double *dist_to_land ){
+    double min_dist_land = MAXDOUBLE;
+    int otherb;
+    
+    if (!TerrestrialPrms.sealevel_change)
+        return;
+    
+    if (bm->boxes[b].type == LAND)
+        min_dist_land = 0.5;
+    
+    for ( otherb = 0; otherb < bm->nbox; otherb++ ) {
+        if (( bm->boxes[otherb].type != LAND ) && ( bm->boxes[otherb].type == LAND ) && ( bm->Inter_Box_distance[b][otherb] < min_dist_land )) {
+            min_dist_land = bm->Inter_Box_distance[b][otherb];
+        }
+    }
+    // Rezero responses so no divide by zero errors
+    if ( min_dist_land == 0.0 )
+        min_dist_land = 1.0;
+    
+    *dist_to_land = 1.0 + bm->boxes[b].cell_width * min_dist_land;
+    
     return;
 }
 
@@ -715,7 +782,7 @@ void get_suitability(MSEBoxModel *bm, int b, FILE *llogfp) {
                        
      // Rainfall based contribution
         precip_index = bm->boxes[b].land.rain_index;
-        rain_suit = SuitabilityArray->suit_cap[nu][precip_index];
+        rain_suit = SuitabilityArray->suit_rain[nu][precip_index];
         
      // Slope based contribution
         slope_suit = SuitabilityArray->suit_slope[nu];
@@ -741,14 +808,49 @@ void get_suitability(MSEBoxModel *bm, int b, FILE *llogfp) {
 }
 
 /*
+ * brief\ Find coastal boxes - dynamic in case of sealevel change
+ *
+ */
+void Find_Coastal_Boxes(MSEBoxModel *bm, int b) {
+    int adbox, chkbox;
+    int seacount = 0;
+    
+    if (TerrestrialPrms.sealevel_change) {
+        seacount = 0;
+        bm->boxes[b].land.num_wetlands = 0;
+        bm->boxes[b].land.num_beach = 0;
+        for (adbox = 0; adbox < bm->boxes[b].nconn; adbox++) {
+            chkbox = bm->boxes[b].ibox[adbox];
+            if(bm->boxes[chkbox].type != LAND) {
+                seacount++;
+            }
+            if(bm->boxes[chkbox].land.wetland_cover > 0.0) {
+                bm->boxes[b].land.num_wetlands++;
+            }
+            if(bm->boxes[chkbox].land.beach_cover > 0.0) {
+                bm->boxes[b].land.num_beach++;
+            }
+        }
+        if ((seacount) && (bm->boxes[b].type != LAND)) {
+            bm->boxes[b].land.coastal = TRUE;
+        } else {
+            bm->boxes[b].land.coastal = FALSE;
+        }
+    }
+
+    return;
+}
+
+
+/*
  * \brief Renew suitabilities before doing anything else
  *
  * assumes prob_transition = (stochastic_scalar + road_accessibility * suitability * zoning * neighbour_influence)
  *
  */
 void set_suitabilities (MSEBoxModel *bm, FILE *llogfp) {
-    int b, seacount, num_wetlands, num_beach, adbox, chkbox, porti, nu;
-    double dist, dist_effect, dist_settlement, harvestable_resources, road_accessibility, dist_to_sea, min_access, rand_element, wgt, suit_combo, access;
+    int b, adbox, porti, nu;
+    double dist, dist_effect, dist_settlement, harvestable_resources, min_access, rand_element, wgt, suit_combo, access;
     
     if (verbose > 2)
         printf("suitabilities\n");
@@ -757,33 +859,13 @@ void set_suitabilities (MSEBoxModel *bm, FILE *llogfp) {
         // Assume that sea-level handled elsewhere and boxes appropriately marked as land or sea
         
         // Find coastal boxes
-        seacount = 0;
-        num_wetlands = 0;
-        num_beach = 0;
-        bm->boxes[b].land.soil_prod_orig = 1.0;
-        for (adbox = 0; adbox < bm->boxes[b].nconn; adbox++) {
-            chkbox = bm->boxes[b].ibox[adbox];
-            if(bm->boxes[chkbox].type != LAND) {
-                seacount++;
-            }
-            if(bm->boxes[chkbox].land.wetland_cover > 0.0) {
-                num_wetlands++;
-            }
-            if(bm->boxes[chkbox].land.beach_cover > 0.0) {
-                num_beach++;
-            }
-        }
-        if ((seacount) && (bm->boxes[b].type != LAND)) {
-            bm->boxes[b].land.coastal = TRUE;
-        } else {
-            bm->boxes[b].land.coastal = FALSE;
-        }
+        Find_Coastal_Boxes(bm, b);
         
         // Find boxes transitioning to mangrove (or from mangrove to beach)
         if (bm->boxes[b].land.coastal == TRUE) {
             if (bm->boxes[b].land.urban == FALSE) {
                 if (((-1.0 * bm->boxes[b].botz) <= SuitabilityArray->wetland_thresh_depth) && (!SuitabilityArray->suitability[b][land_wetland_id])){
-                    if(num_wetlands > num_beach) {
+                    if(bm->boxes[b].land.num_wetlands > bm->boxes[b].land.num_beach) {
                         SuitabilityArray->suitability[b][land_wetland_id] = 1.0;
                     } else {
                         SuitabilityArray->suitability[b][land_wetland_id] = 0.0;
@@ -827,6 +909,8 @@ void set_suitabilities (MSEBoxModel *bm, FILE *llogfp) {
             SuitabilityArray->suitability[b][land_urban_id] = 0.0;
             SuitabilityArray->suitability[b][land_services_id] = 0.0;
             SuitabilityArray->suitability[b][land_other_id] = 0.0;
+            
+            get_access_land(bm, b, llogfp, &bm->boxes[b].land.distance_to_land);
         } else {
             /* Suitability for different land uses (marine associated are above already)
              Forest (natural, state1 = grassland), plantation (forest), crop, aquaculture, urban, tourism, mining, other
@@ -853,13 +937,12 @@ void set_suitabilities (MSEBoxModel *bm, FILE *llogfp) {
             get_weights(bm, b, llogfp);
             
             // Get accessibility term (for now just assume accessibility to road and water are ony features of concern)
-            get_access(bm, b, llogfp, &road_accessibility, &dist_to_sea );
-            
-            min_access = 0.0;
-            if ( road_accessibility < dist_to_sea) {
-                min_access = road_accessibility;
-            } else {
-                min_access = dist_to_sea;
+            get_access(bm, b, llogfp, &bm->boxes[b].land.road_accessibility, &bm->boxes[b].land.distance_to_sea, &bm->boxes[b].land.ramp_id );
+
+            min_access = bm->boxes[b].land.road_accessibility;
+            if(TerrestrialPrms.prefer_marine_transport) {
+                if ( min_access < bm->boxes[b].land.distance_to_sea)
+                    min_access = bm->boxes[b].land.distance_to_sea;
             }
             
             /* Get final new ranked potential states */
@@ -882,7 +965,7 @@ void set_suitabilities (MSEBoxModel *bm, FILE *llogfp) {
                         access = 0.0;
                         break;
                     case land_aquaculture_id:
-                        if (dist_to_sea < (bm->boxes[b].cell_width + 0.01))
+                        if (bm->boxes[b].land.distance_to_sea < (bm->boxes[b].cell_width + 0.01))
                             access = 1.0;
                         else
                             access = 0.0;
@@ -893,10 +976,10 @@ void set_suitabilities (MSEBoxModel *bm, FILE *llogfp) {
                         break;
                     case land_plantation_id:
                     case land_crop_id:
-                        if (!road_accessibility)
+                        if (!bm->boxes[b].land.road_accessibility)
                             access = 0.000001;
                         else
-                            access = (bm->boxes[b].cell_width / road_accessibility);
+                            access = (bm->boxes[b].cell_width / bm->boxes[b].land.road_accessibility);
                         break;
                     case land_urban_id:
                     case land_tourism_id:
@@ -1050,10 +1133,15 @@ void do_climate_economic_forcing(MSEBoxModel *bm, FILE *llogfp) {
             y = bm->boxes[b].inside.y;
             
             if (bm->boxes[b].type != BOUNDARY) {
-            
+                // Get air temperature
+                if (!bm->airtemp)
+                    bm->boxes[b].land.temp = TerrestrialPrms.base_airtemp;  // As no dynamic airtemp recorded
+                else
+                    bm->boxes[b].land.temp = tsEvalXY(bm->airtemp, bm->airtemp_id, ask_t, x, y);  // Assumed to be in celcius
+                
                 // Get local rainfall
                 if (!bm->precip)
-                    bm->boxes[b].rainfall = 0.0;  // As no rainfall recorded
+                    bm->boxes[b].rainfall = TerrestrialPrms.base_rainfall;
                 else
                     bm->boxes[b].rainfall = tsEvalXY(bm->precip, bm->precip_id, ask_t, x, y);  // Assumed to be mm per day
             
@@ -1827,7 +1915,7 @@ void check_residency(MSEBoxModel *bm, int indust_id, double live_local) {
  *  (2) urban
  *  (3) mangrove (as nature can't be resisted in this case - aquaculture can over rule it but nothing else land use wise except perhaps urban)
  *  (4) plantation (legacy of first use in Borneo, where it was a major new use - and government controlled)
- *  (5) crop - and num-farming simultaneously
+ *  (5) crop - and num_farms simultaneously
  *  (6) tourism/mining/other - as don't preclude other uses
  *  (7) anything left over gets to be native forest - and num-forestry accordingly
  *
@@ -1908,7 +1996,7 @@ void do_use_transition(MSEBoxModel *bm, FILE *llogfp) {
     SuitabilityArray->current_use[land_fish_id] = tot_num_fisheries;
     
     // Update tourism infrastructure investment
-    if (SuitabilityArray->current_use[land_tourism_id] < SuitabilityArray->suitability_demand[land_tourism_id]) {
+    if (SuitabilityArray->current_use[land_tourism_id] < SuitabilityArray->suit_demand[land_tourism_id]) {
         IndustryArray[tour_id].params[infrastructure_invest_id] = IndustryArray[tour_id].params[infrastruct_invest_orig_id];
     } else {
         IndustryArray[tour_id].params[infrastructure_invest_id] = 0.0;
@@ -1944,7 +2032,7 @@ void do_use_transition(MSEBoxModel *bm, FILE *llogfp) {
             if ( !check_this_box )  // Don't check this box so skip ahead
                 continue;
             
-            if (( SuitabilityArray->current_use[nu] < SuitabilityArray->suitability_demand[nu]) && (bm->boxes[b].land.transition_done < 1)) {
+            if (( SuitabilityArray->current_use[nu] < SuitabilityArray->suit_demand[nu]) && (bm->boxes[b].land.transition_done < 1)) {
                 stochastic_scalar = drandom(0.0,1.0);
                 if (stochastic_scalar < SuitabilityArray->suitability[b][nu]) {
                     SuitabilityArray->current_use[nu] += 1;
@@ -1966,7 +2054,7 @@ void do_use_transition(MSEBoxModel *bm, FILE *llogfp) {
                             bm->boxes[b].land.is_crop = 1;
                             break;
                         case land_tourism_id:
-                            step1 = ceil(SuitabilityArray->suitability_demand[nu] - SuitabilityArray->current_use[nu]);
+                            step1 = ceil(SuitabilityArray->suit_demand[nu] - SuitabilityArray->current_use[nu]);
                             if (step1 < 1.0)
                                 step1 = 1.0;
                             num_new_op = drandom(0.0,step1);
@@ -1977,7 +2065,7 @@ void do_use_transition(MSEBoxModel *bm, FILE *llogfp) {
                             SuitabilityArray->current_use[nu] += step2;
                             break;
                         case land_mining_id:
-                            step1 = ceil(SuitabilityArray->suitability_demand[nu] - SuitabilityArray->current_use[nu]);
+                            step1 = ceil(SuitabilityArray->suit_demand[nu] - SuitabilityArray->current_use[nu]);
                             if (step1 < 1.0)
                                 step1 = 1.0;
                             num_new_op = drandom(0.0,step1);
@@ -1988,7 +2076,7 @@ void do_use_transition(MSEBoxModel *bm, FILE *llogfp) {
                             SuitabilityArray->current_use[nu] += step2;
                             break;
                         case land_services_id:
-                            step1 = ceil(SuitabilityArray->suitability_demand[nu] - SuitabilityArray->current_use[nu]);
+                            step1 = ceil(SuitabilityArray->suit_demand[nu] - SuitabilityArray->current_use[nu]);
                             if (step1 < 1.0)
                                 step1 = 1.0;
                             num_new_op = drandom(0.0,step1);
@@ -2000,7 +2088,7 @@ void do_use_transition(MSEBoxModel *bm, FILE *llogfp) {
                             break;
                         case land_forest_id:
                             if ((bm->boxes[b].land.forest_state == shrub_state_id) || (bm->boxes[b].land.forest_state == tree_state_id)) {
-                                step1 = ceil(SuitabilityArray->suitability_demand[nu] - SuitabilityArray->current_use[nu]);
+                                step1 = ceil(SuitabilityArray->suit_demand[nu] - SuitabilityArray->current_use[nu]);
                                 if (step1 < 1.0)
                                     step1 = 1.0;
                                 num_new_op = drandom(0.0,step1);
@@ -2025,7 +2113,7 @@ void do_use_transition(MSEBoxModel *bm, FILE *llogfp) {
         if (nu == land_fish_id)  // Handled elsewhere
             continue;
         
-        while ( SuitabilityArray->suitability_demand[nu] < SuitabilityArray->current_use[nu]){
+        while ( SuitabilityArray->suit_demand[nu] < SuitabilityArray->current_use[nu]){
             b = (int)(floor(drandom(0.0, SuitabilityArray->num_suitable_boxes[nu])));
             SuitabilityArray->current_use[nu] -= 1;
             
@@ -2261,7 +2349,7 @@ void do_farming(MSEBoxModel *bm, int b, FILE *llogfp) {
     if ( bm->boxes[b].land.is_crop == TRUE) {
         bm->boxes[b].land.forest_state = crop_state_id;
         bm->boxes[b].land.flow = bm->boxes[b].rainfall / 30.0;  // TODO: may want to replace this with actual water flow as in original Maya model - so now just doing it based on averagedaily rainfall
-        bm->boxes[b].land.ag_suit = bm->boxes[b].land.ag_suit_npp * bm->boxes[b].land.npp - TerrestrialPrms.ag_suit_slope * bm->boxes[b].land.slope - TerrestrialPrms.ag_suit_flow * bm->boxes[b].land.flow + TerrestrialPrms.ag_suit_soils * bm->boxes[b].land.soil_prod - bm->boxes[b].land.use_impact;
+        bm->boxes[b].land.ag_suit = bm->boxes[b].land.ag_suit_npp * bm->boxes[b].land.npp - TerrestrialPrms.ag_suit_slope * bm->boxes[b].land.slope - TerrestrialPrms.ag_suit_flow * bm->boxes[b].land.flow + bm->boxes[b].land.ag_soil_suit * bm->boxes[b].land.soil_prod - bm->boxes[b].land.use_impact;
         if (bm->boxes[b].land.ag_suit > TerrestrialPrms.max_ag_suit)
             bm->boxes[b].land.ag_suit = TerrestrialPrms.max_ag_suit;
         if ( bm->boxes[b].land.ag_suit < 0.0 )
@@ -2303,6 +2391,7 @@ void do_forestry(MSEBoxModel *bm, int b, FILE *llogfp) {
     double mangrove_cover, mangrove_biom, dist, blueC_footprint, old_cover, harvest_check, harvest_area, needed_loggers, area_reduction, hr, mangrove_harvest, prod_per_area;
     double h_per_wood;
     int forest_guild = bm->forest_guild_id;
+    double marsh_biom = 0.0;
     
     if (bm->flag_explict_forest)
         h_per_wood = FunctGroupArray[forest_guild].speciesParams[harvest_per_area_wood_id];
@@ -2319,6 +2408,7 @@ void do_forestry(MSEBoxModel *bm, int b, FILE *llogfp) {
         bm->boxes[b].land.blue_econ =  0.0;
         mangrove_cover = 0.0;
         mangrove_biom = 0.0;
+        marsh_biom = 0.0;
         if(bm->containsMangroves) {
             for (otherb = 0; otherb < bm->nbox; otherb++) {
                 dist = bm->Inter_Box_distance[b][otherb];
@@ -2331,13 +2421,21 @@ void do_forestry(MSEBoxModel *bm, int b, FILE *llogfp) {
                                 mangrove_biom += MangrovePrm[sp_id].forest_cover[nc] * FunctGroupArray[sp].speciesParams[mass_per_area_wood_id];
                             }
                         }
+                        if (FunctGroupArray[sp].groupType == MARSHES){
+                            for (nc = 0; nc < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; nc++) {
+                                sp_id = FunctGroupArray[sp].totNTracers[nc];
+                                marsh_biom += bm->boxes[b].epi[sp_id];
+                            }
+                        }
                     }
                 }
             }
             blueC_footprint = mangrove_biom / 1000000000.0;
             bm->boxes[b].land.blue_econ = blueC_footprint * TerrestrialPrms.C_value;
             bm->boxes[b].land.tot_mangrove_cover = mangrove_cover;
+            bm->boxes[b].land.wetland_cover = bm->boxes[b].land.tot_mangrove_cover + marsh_biom;
         }
+        
         old_cover = bm->boxes[b].land.forest_cover;
         harvest_check =drandom(0.0,1.0);
         if (TerrestrialPrms.blue_econ_on == TRUE) {
@@ -2446,7 +2544,11 @@ void do_logo_aquaculture(MSEBoxModel *bm, int b, FILE *llogfp) {
     int ethnic_grp = HumanPopPrms[0].fishfarm_ethnic_id;
     double FFgrow = 0.0;
     
-    if (!TerrestrialPrms.logo_aquaculture || (bm->boxes[b].land.aquacult_present == FALSE)) {
+    if (!TerrestrialPrms.logo_aquaculture) {
+        bm->boxes[b].land.num_pens = 0.0;  // So can be included in suitability calculations
+        return;
+    }
+    if (bm->boxes[b].land.aquacult_present == FALSE) {
         bm->boxes[b].land.indust_prod[fishfarm_id] = 0.0;
         // Just to be careful - helps degrade old pens
         bm->boxes[b].land.num_pens = 0.0;
@@ -2596,7 +2698,7 @@ void do_logo_fishing(MSEBoxModel *bm, int b, FILE *llogfp) {
     double fish_biomass = 0.0;
     
     if (verbose > 2)
-        printf("Do fishing\n");
+        printf("Do logo fishing\n");
     
     if (!TerrestrialPrms.logo_fishing) {
         return;
@@ -2786,13 +2888,65 @@ void do_logo_fishing(MSEBoxModel *bm, int b, FILE *llogfp) {
     IndustryArray[fishing_id].sector_profit += bm->boxes[b].land.indust_profit[fishing_id];
     Settlements[this_city].blue_GDP[ethnic_grp] += bm->boxes[b].land.indust_profit[fishing_id];
     
-    // Gte emissions
+    // Get emissions
     bm->boxes[b].land.atm_emissions[fishing_id] = bm->Effort[b][this_nf] * IndustryArray[fishing_id].params[emission_rate_id];
     bm->boxes[b].land.solid_waste[fishing_id] = bm->boxes[b].land.indust_prod[fishing_id] * IndustryArray[fishing_id].params[solidwaste_rate_id];
     bm->boxes[b].land.liquid_waste[fishing_id] = bm->boxes[b].land.indust_prod[fishing_id] * IndustryArray[fishing_id].params[liquidwaste_rate_id];
 
     return;
     
+}
+
+/*
+ * \brief Do recfishing and work out recfishing effort levels to apply on fish stocks (unless using explicit harvest model)
+ *
+ */
+void do_logo_recfishing(MSEBoxModel *bm, int b, FILE *llogfp) {
+    int k = 1.0;  // the effect on tithe for a single person when the distance to fish is 0 = k
+    double ONE_YEAR = 365.0; // Assumes humandt is in days
+    double dist_ramp_to_port = 0.0;
+    double dist_to_access_pt = 0.0;
+    double step1 = 0.0;
+    int this_recnf = TerrestrialPrms.logo_recfishery_id;
+    int this_city = bm->boxes[b].land.city_id;
+    double this_pop;
+    int this_ramp, otherb;
+    
+    if (verbose > 2)
+        printf("Do logo recfishing\n");
+    
+    if (!TerrestrialPrms.logo_fishing) {
+        return;
+    }
+    
+    if (this_city > -1) {
+        // Find the population for this city
+        this_pop = Settlements[this_city].population;
+        
+        // Find the closest ramp
+        this_ramp = bm->boxes[b].land.ramp_id;
+        if (this_ramp > -1) {
+            step1 = bm->Inter_Box_distance[b][this_ramp];
+            if (!step1)
+                step1 = 1.0;
+            
+            dist_ramp_to_port = step1 / 1000.0; // correcting from distance in metres to distance in kilometres
+            
+        // If have access to a ramp then find relative effort for each marine cell accessible from there (based on linear distance)
+        // Assumes effort is initialised elsewhere
+            for (otherb = 0; otherb < bm->nbox; otherb++) {
+                dist_to_access_pt = bm->Inter_Box_distance[this_ramp][otherb] / 1000.0;
+                
+                if (TerrestrialPrms.logo_fishing) {
+                    bm->Effort[otherb][this_recnf] += TerrestrialPrms.tithe * TerrestrialPrms.prop_recfish * this_pop / (dist_to_access_pt * dist_ramp_to_port + k);
+                } else {
+                    bm->Effort[otherb][this_recnf] += this_pop * TerrestrialPrms.prop_recfish * (bm->humandt / ONE_YEAR) * TerrestrialPrms.rec_q * exp(-1.0 * TerrestrialPrms.spatialCatchFactor * (dist_to_access_pt + dist_ramp_to_port));
+                }
+            }
+        }
+    }
+    
+    return;
 }
 
 /*
@@ -3400,9 +3554,11 @@ void do_shipping(MSEBoxModel *bm, FILE *llogfp) {
     for ( nt = 0; nt < ShippingArray.numchange[channel_id]; nt++) {
         if (ShippingArray.change_done[channel_id][nt] == FALSE) {
             if (( bm->dayt + bm->humandt) > ShippingArray.changeStart[channel_id][nt]) {  // Not gradual as just have an opening day
-                for ( sz = 0; sz < bm->K_num_vessel_sizes; sz++ ) {
-                    ShippingArray.vessel_size[sz] /= ShippingArray.changes[channel_id][nt];  // Assumes denominator = number new channels
-                }
+                
+                // Activate the change
+                for ( b = 0; b < bm->nbox; b++ )
+                    bm->boxes[b].channel_type += ShippingArray.channel_changes[nt][b];
+                
                 ShippingArray.change_done[channel_id][nt] = TRUE;
             }
         }
@@ -3496,7 +3652,7 @@ int Get_animal_collision_size(MSEBoxModel *bm, int sp, int cohort, int b, FILE *
     int topk = bm->boxes[b].nz;
     int shipping_id = TerrestrialPrms.IndustryIds[job_shipping_id];
     double Wgt = bm->boxes[b].tr[topk][sn] + bm->boxes[b].tr[topk][rn];
-    double li = Ecology_Get_Size(bm, sp, Wgt);
+    double li = Ecology_Get_Size(bm, sp, Wgt, cohort);
     double last_sz = 0.0;
     int li_sz;
     double this_sz_thresh;
@@ -3616,6 +3772,15 @@ double Shipping_Scalar(MSEBoxModel *bm, int change_id, int size_based_case, int 
         switch (change_id) {
             case vesselsize_id:
                 ans = ShippingArray.vessel_size[sz];
+                break;
+            case solidwaste_rate_id:
+                ans  = IndustryArray[shipping_id].params[solidwaste_rate_id];
+                break;
+            case liquidwaste_rate_id:
+                ans = IndustryArray[shipping_id].params[liquidwaste_rate_id];
+                break;
+            case noise_rate_id:
+                ans = IndustryArray[shipping_id].params[noise_rate_id];
                 break;
             case transport_id:
                 ans = IndustryArray[shipping_id].transport_emissions[sz];
@@ -3805,7 +3970,7 @@ void do_macro_econ(MSEBoxModel *bm, FILE *llogfp) {
   
        // land-use densities
        land_use_id = IndustryArray[njobs].params[landuse_id];
-       land_dens_sensitive = SuitabilityArray->land_density_sensitivity[land_use_id];
+       land_dens_sensitive = SuitabilityArray->land_dens_sensitivity[land_use_id];
        land_qual_sensitive = SuitabilityArray->land_qual_sensitivity[land_use_id];
        use_density = SuitabilityArray->sector_use_density[land_use_id];
        cells_required_orig = SuitabilityArray->cells_required[land_use_id][hist_id];
@@ -3939,6 +4104,8 @@ void get_C(MSEBoxModel *bm, int b, FILE *llogfp) {
     plantation_step = 0.0;
     if ((bm->boxes[b].land.forest_state == plantation_state_id) && (bm->flag_explict_forest)){
         plantation_step = FunctGroupArray[forest_guild].speciesParams[harvest_per_area_wood_id] * bm->boxes[b].area * bm->boxes[b].land.forest_cover * TerrestrialPrms.rel_trunk_density;
+        bm->boxes[b].land.plantation_C = bm->boxes[b].land.forest_C;
+        
     }
     bm->boxes[b].land.harvestable_resources = forest_step + plantation_step + fish_step;
     bm->boxes[b].land.blueC_value = bm->boxes[b].land.bluebiom_C * TerrestrialPrms.C_value;
@@ -4022,6 +4189,35 @@ void calc_new_indicators(MSEBoxModel *bm, FILE *llogfp) {
    
     return;
 }
+
+/*
+ ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+ ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+ ;; SEDIMENT PLUMES
+ ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+ ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+ 
+ ;;------------------------------------------------------------------------------------
+ ;; Find the sediment plume due to deforestation
+ 
+ to do-plumes
+ if (bm->boxes[b].land.river_mouth) [
+ let current_place self
+ let current_cover (sum [bm->boxes[b].land.forest_cover ] of patches with [bm->boxes[b].land.water_shed = ([shed_id] of current_place)])
+ if (current_cover = 0) [ set current_cover 0.0001 ]
+ let cover_scalar (orig_cover / current_cover)
+ set new_sed (orig_flow * cover_scalar)
+ ask patches with [(bm->boxes[b].land.river_mouth) and (bm->boxes[b].land.water_shed = ([shed_id] of current_place))] [ bm->boxes[b].land.sed_flow = ([new_sed] of current_place) ]
+ ]
+ 
+ let dispersal_time (floor((sqrt cell_area) / avg_current_strength ))
+ if (dispersal_time < 1) [ set dispersal_time 1 ]
+ repeat dispersal_time [diffuse sed_flow diffuse_strength ]
+ 
+ end
+ 
+*/
+
 
 /******************************************************************************************************************************************************/
 /*

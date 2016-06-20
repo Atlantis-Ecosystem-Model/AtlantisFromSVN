@@ -553,7 +553,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	int preyID, max_hab, prey_active, thisID, stage = 0;
 	int kij = 0, fleet = 0;
 	int habitat;
-	long double living_prey, tot_prey, tot_prey_sq, tprey, living_prey_sq,  labdet, refdet, CLEAR, step1, plant_prey, graze_live, pHscalar, E_sp_preytype;
+	long double living_prey, tot_prey, tot_prey_sq, tprey, living_prey_sq,  labdet, refdet, CLEAR, step1, plant_prey, graze_live, pHscalar;
 	long double rel_scalar, catch_addition, ratio, eat_amt;
 	int ncohort, chrtstage;
 	int is_overwintering;
@@ -768,29 +768,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 				pHscalar = 1.0;
 			}
 			scalar = pHscalar;
-
-            switch (FunctGroupArray[preyID].groupType) {
-                case LG_PHY:
-                case SM_PHY:
-                case DINOFLAG:
-                case PHYTOBEN:
-                case SEAGRASS:
-                case MICROPHTYBENTHOS:
-                case TURF:
-                    E_sp_preytype = E2_sp;
-                    break;
-                case LAB_DET:
-                    E_sp_preytype = EDL_sp;
-                    break;
-                case REF_DET:
-                    E_sp_preytype = EDR_sp;
-                    break;
-                default: /* All the rest (including carrion intentionally) */
-                    E_sp_preytype = E1_sp;
-                    break;
-            }
-            
-			scaled_clear = pHscalar * CLEAR;
+            scaled_clear = pHscalar * CLEAR;
 
 			max_hab = bm->num_active_habitats;;
 			if(FunctGroupArray[preyID].isVertebrate == TRUE)
@@ -879,17 +857,17 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 					/* Calculate the amount actually eaten of each prey group - divide by tot_prey and then multiply with individual prey group biomasses */
 
 					for (habitat = WC; habitat <= max_hab; habitat++) {
-						spGRAZEinfo[preyID][kij][habitat] = EATINGinfo[preyID][kij][habitat] * E_sp_preytype * (double)(scaled_clear / tot_prey);
+						spGRAZEinfo[preyID][kij][habitat] = EATINGinfo[preyID][kij][habitat] * (double)(scaled_clear / tot_prey);
 					}
-					spCATCHGRAZEinfo[preyID][kij] = CATCHEATINGinfo[preyID][kij] * E_sp_preytype * (double)(scaled_clear / tot_prey);
+					spCATCHGRAZEinfo[preyID][kij] = CATCHEATINGinfo[preyID][kij] * (double)(scaled_clear / tot_prey);
 					scalar = pHscalar / tot_prey;
                     tprey = tot_prey;
 					break;
                 case eat_std_holling3:
                         for (habitat = WC; habitat <= max_hab; habitat++) {
-                            spGRAZEinfo[preyID][kij][habitat] = EATINGinfo[preyID][kij][habitat] * EATINGinfo[preyID][kij][habitat] * E_sp_preytype * (double)(scaled_clear / tot_prey_sq);
+                            spGRAZEinfo[preyID][kij][habitat] = EATINGinfo[preyID][kij][habitat] * EATINGinfo[preyID][kij][habitat] * (double)(scaled_clear / tot_prey_sq);
                         }
-                        spCATCHGRAZEinfo[preyID][kij] = CATCHEATINGinfo[preyID][kij] * CATCHEATINGinfo[preyID][kij] * E_sp_preytype * (double)(scaled_clear / tot_prey);
+                        spCATCHGRAZEinfo[preyID][kij] = CATCHEATINGinfo[preyID][kij] * CATCHEATINGinfo[preyID][kij] * (double)(scaled_clear / tot_prey);
                         scalar = pHscalar / tot_prey_sq;
                         tprey = tot_prey_sq;
                     break;
@@ -1296,8 +1274,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
     if(bm->flagindustry_on)
         RelSmother =FunctGroupArray[sp_id].speciesParams[RelSmother_id] * bm->boxes[bm->current_box].smother_mort;
 
-	//if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-    if (( bm->current_box == bm->checkbox ) && (bm->which_check == sp_id)) {
+	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop) && ( bm->current_box == bm->checkbox ) && (bm->which_check == sp_id)) {
 		fprintf(
 			llogfp,
 			"Primary_Production parameters: sp_id = %d, micro_case = %d, lim_case = %d, macro_producer = %d, sp = %.20e, DIN = %.20e, NH = %.20e, NO = %.20e, Si = %.20e, Fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e, KI_sp = %.20e, IRR = %.20e, OPT_IRR_sp = %.20e, mum_sp = %.20e, E_sp = %.20e, KLYS_sp = %.20e, mL_other = %.20e, SPmax = %.20e, area_hab = %.20e, mL_sp = %.20e\n",
@@ -1474,9 +1451,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	 }
 	 **/
 	//if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
-    //if (((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox))  && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop) && (bm->which_check == sp_id)){
-    //if (((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox))  && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
-    if (( bm->current_box == bm->checkbox ) && (bm->which_check == sp_id)) {
+    if (((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox))  && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop) && (bm->which_check == sp_id) && (bm->debug == debug_biology_process)){
 		fprintf(llogfp, "Primary_Production outcomes Time: %e %s box%d-%d, growth: %.20e, uptakeNH: %.20e, uptakeNO: %.20e, uptakeSi: %.20e, uptakeFe: %.20e, mortality: %.20e, lysis: %.20e, maxPhagotrophy: %.20e, hN_sp: %.20e DIN: %e NH: %e, scale_uptake: %e\n",
 			bm->dayt, FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].growth[0], FunctGroupArray[sp_id].uptakeNH[0], *spUptakeNO, *spUptakeSi, *spUptakeFe, FunctGroupArray[sp_id].mortality[0], FunctGroupArray[sp_id].lysis[0], FunctGroupArray[sp_id].maxPhagotrophy, *sphN, DIN, NH, scale_uptake);
 
@@ -2283,7 +2258,7 @@ void Get_LocalBio_and_Size(MSEBoxModel *bm, int species, int cohort, int b, doub
                     den = FunctGroupArray[species].NumsTracers[cohort];
                     Wgt = bm->boxes[b].tr[k][sn] + bm->boxes[b].tr[k][rn] * FunctGroupArray[species].habitatCoeffs[WC];
                     biomass += Wgt * bm->boxes[b].tr[k][den];
-                    li = Ecology_Get_Size(bm, species, Wgt);
+                    li = Ecology_Get_Size(bm, species, Wgt, cohort);
                     if (li > max_li)
                         max_li = li;
                     break;

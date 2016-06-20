@@ -81,6 +81,7 @@ int Util_Read_Industries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 		IndustryArray = (IndustryStruct *) malloc(sizeof(IndustryStruct) * (size_t)(bm->K_max_num_occupations + 1));
         
 		/* Now read in the groups. */
+        bm->K_max_num_hitclass = 0;
 		for (njobs = 0; njobs < numIndustries; njobs++) {
 
 			industryNode = industryList->nodesetval->nodeTab[njobs];
@@ -93,10 +94,13 @@ int Util_Read_Industries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
             
             Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, industryNode, integer_check, "NumHitClass", &IndustryArray[njobs].K_num_hitclass);
             
-            if(!IndustryArray[njobs].K_num_hitclass)
+            if(!IndustryArray[njobs].K_num_hitclass) {
                 nhitclass = 1;
-            else
+            } else {
                 nhitclass = IndustryArray[njobs].K_num_hitclass;
+                if(bm->K_max_num_hitclass < IndustryArray[njobs].K_num_hitclass)
+                    bm->K_max_num_hitclass = IndustryArray[njobs].K_num_hitclass;
+            }
             
             // Initialise the arrays inside the structure
             IndustryArray[njobs].num_operators = Util_Alloc_Init_1D_Int(bm->K_max_active_cities, 0);

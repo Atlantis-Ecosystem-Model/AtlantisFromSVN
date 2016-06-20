@@ -962,7 +962,7 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 
 			/* for those species with size-based age of maturity, check the age class is big enough to spawn */
 			Wgt = MIGRATION[species].SN[cohort][expect_id] + MIGRATION[species].RN[cohort][expect_id];
-			li = Ecology_Get_Size(bm, species, Wgt);
+			li = Ecology_Get_Size(bm, species, Wgt, cohort);
 			if (li < FunctGroupArray[species].speciesParams[min_li_mat_id]) {
 				allowed_to_spawn = 0;
 			}
@@ -1030,7 +1030,7 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 
 		/* for those species with size-based age of maturity, check teh age class is big enough to spawn */
 		Wgt = VERTinfo[species][cohort][SN_id] + VERTinfo[species][cohort][RN_id];
-		li = Ecology_Get_Size(bm, species, Wgt);
+		li = Ecology_Get_Size(bm, species, Wgt, cohort);
 		if (li < FunctGroupArray[species].speciesParams[min_li_mat_id]) {
 			allowed_to_spawn = 0;
 		}
@@ -1226,9 +1226,8 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
         case multiple_ts_recruit: /* Read in timeseries of recruitment */
 			temprec = EMBRYO[species].Larvae[stock_id][ngene][qid];
 			break;
-		case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship - Atlantis basic version (mix numebrs and biomass) */
-			temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species]
-					* stock_prop[species][stock_id]));
+		case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship - Atlantis basic version (mix numbers and biomass) */
+			temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species] * stock_prop[species][stock_id]));
 
 			if (do_debug && (bm->which_check == species)) {
 				fprintf( llogfp,
@@ -3311,6 +3310,12 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								 */
 
 								if (young_in_old_out) {
+                                    // If age while migrated away but adults don't migrate than flag that these extras need to return
+                                    if(this_stage < (FunctGroupArray[sp].numStages - 1)){
+                                        if ((MIGRATION[sp].Return_Now[stage+1][qid] == 0) && (MIGRATION[sp].Leave_Now[stage+1][qid] == 364))
+                                            MIGRATION[sp].need_mature_return = 1;
+                                    }
+                                    
 									for (k = 0; k < maxstock; k++) {
 										oldden = MIGRATION[sp].DEN[nextcid][qid];
 										oldSN = MIGRATION[sp].SN[nextcid][qid];

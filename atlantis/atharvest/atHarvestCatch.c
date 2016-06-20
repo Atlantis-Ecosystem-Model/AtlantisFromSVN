@@ -825,7 +825,7 @@ double Harvest_How_Much_Fishery_Access(MSEBoxModel *bm, int species, int cohort,
     int flagF = (int) (bm->SP_FISHERYprms[species][nf][flagF_id]);
     int flagimposecatch = (int) (bm->SP_FISHERYprms[species][nf][flagimposecatch_id]);
     double gear_change_scale = 1.0;
-    double li = Ecology_Get_Size(bm, species, Wgt);
+    double li = Ecology_Get_Size(bm, species, Wgt, cohort);
     double sel = Get_Catch_Selectivity(bm, species, stage, nf, li, &gear_change_scale, &sel_curve);
     double q = Get_Catchability(bm, species, cohort, stage, nf);
     double q_pos_scale = Get_Positional_Availability(bm, species, nf, do_debug, bm->logFile);

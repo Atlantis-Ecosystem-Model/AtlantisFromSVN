@@ -31,6 +31,7 @@ typedef struct {
 	int totalEffortTracer;
 	int averageCatchSizeTracer;
 	int isRec;
+    int isAquaculture;
 
 }FisheryStruct;
 FisheryStruct *FisheryArray;

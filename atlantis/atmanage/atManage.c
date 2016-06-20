@@ -272,12 +272,24 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 		} else
 			do_debug_nf = 0;
 
+        /* Before do spatially explicit management identify active MPAs */
+        if (bm->FISHERYprms[fishery_id][flagmpa_id] && (bm->dayt != bm->predayt))
+            Check_For_Active_MPA(bm, fishery_id);
+        
+        /* Continue on ahead if using logo fishing */
+        if (bm->terrestrial_on) {
+            if (TerrestrialPrms.logo_fishing && ((fishery_id == TerrestrialPrms.logo_fishery_id) || (fishery_id == TerrestrialPrms.logo_recfishery_id))) {
+                
+                // Set in land use model instead of here so skip ahead
+                continue;
+            }
+        }
 
 		/* Determine effort model type */
 		flagspeffortmodel = (int) (bm->FISHERYprms[fishery_id][flageffortmodel_id]);
 
 		/* Check if fishery activated and if no set to zero */
-		if ((!flagspeffortmodel) && ((!mEff[fishery_id][bm->NextQofY]) && (!mEff[fishery_id][bm->QofY]))) {
+		if ((!flagspeffortmodel) && ((!mEff[fishery_id][bm->NextQofY]) && (!mEff[fishery_id][bm->QofY])) && (!TerrestrialPrms.logo_fishing)) {
 			for (ij = 0; ij < bm->nbox; ij++) {
 				bm->Effort[ij][fishery_id] = 0;
 			}
@@ -285,7 +297,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 		}
 
 		/* Only continue if fishery active this time step */
-		if (!bm->FISHERYprms[fishery_id][fisheriesactive_id]) {
+		if (!bm->FISHERYprms[fishery_id][fisheriesactive_id] && !TerrestrialPrms.logo_fishing) {
 			for (ij = 0; ij < bm->nbox; ij++) {
 				bm->Effort[ij][fishery_id] = 0;
 			}
@@ -322,9 +334,6 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 			else
 				prop_pop_fish = 1.0;
 
-			/* Before do spatially explicit management identify active MPAs */
-			if (bm->dayt != bm->predayt)
-				Check_For_Active_MPA(bm, fishery_id);
 		}
 
 		/* Check port status and contribution */
