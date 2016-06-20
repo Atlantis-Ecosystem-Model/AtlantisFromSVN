@@ -314,6 +314,13 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
  */
 void solarIrradiance(MSEBoxModel *bm, double ***newwattr, FILE *llogfp) {
     
+	double ask_t;
+
+    if (bm->ts_on_hydro_time)
+        ask_t = bm->hd.t;
+    else
+        ask_t = bm->t;
+
 	/* Solar radiation input */
 	if (bm->swr) {
 		/* Store value in each box */
