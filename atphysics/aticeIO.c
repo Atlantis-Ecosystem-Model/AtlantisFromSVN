@@ -343,16 +343,6 @@ void readBMIceInfo(int fid,char *fileName, MSEBoxModel *bm) {
 			ncattget(fid, idlist[index], "i_conc", &value);
 			bm->tinfo[i].i_conc = (double) value;
 
-			/* Final concentration for deposit after compaction */
-			if (verbose > 2)
-				fprintf(stderr, "readBMIceInfo: reading f_conc\n");
-			ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "f_conc", &dt, &len);
-
-			if (nctypelen(dt) != sizeof(doubleINPUT))
-				quit("readBMIceInfo: f_conc attribute wrong type (%s)\n", bm->tinfo[i].name);
-			ncattget(fid, idlist[index], "f_conc", &value);
-			bm->tinfo[i].f_conc = (double) value;
-
 			if (verbose > 2)
 				fprintf(stderr, "readBMIceInfo: reading inice\n");
 			ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "inice", &dt, &len);
@@ -460,8 +450,6 @@ void writeBMIceInfo(int fid, MSEBoxModel *bm, int dtype) {
 				ncattput(fid, vid, "b_dens", NC_DOUBLE, 1, &value);
 				value = bm->tinfo[i].i_conc;
 				ncattput(fid, vid, "i_conc", NC_DOUBLE, 1, &value);
-				value = bm->tinfo[i].f_conc;
-				ncattput(fid, vid, "f_conc", NC_DOUBLE, 1, &value);
 			}
 			value = bm->tinfo[i].inice;
 			ncattput(fid, vid, "inice", NC_LONG, 1, &value);
