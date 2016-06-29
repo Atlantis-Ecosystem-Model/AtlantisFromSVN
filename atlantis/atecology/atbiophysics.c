@@ -151,7 +151,7 @@ void Calculate_Box_Light(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	double HRA = 15 * (LocalSolarTime - 12.0) * deg2rad;
 
 	/* Elevation */
-	double elevation = max(0.0,(deg2rad * asin(sin(declination) * sin(latitude * deg2rad) + cos(declination) * cos(latitude * deg2rad) * cos(HRA))));
+	double elevation = max(0.0,(1.0/deg2rad * asin(sin(declination) * sin(latitude * deg2rad) + cos(declination) * cos(latitude * deg2rad) * cos(HRA))));
 
 	/* Zenith */
 	double zenith = 90 - elevation;
@@ -162,7 +162,7 @@ void Calculate_Box_Light(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	double step0 = pow(AM,0.678);
 	double step1 = pow(0.7,step0);
 	double step2 = 0.14 * height;
-	double intensity = 1.353 * ((1.0 - step2) * 0.7 * step1 + step2); // Sunlight intensity at sea level
+	double intensity = 1.353 * ((1.0 - step2) * step1 + step2); // Sunlight intensity at sea level
 
 	/* Exterterrestrial shortwave radiation levels */
 	double Io = 1367.0 * (1.0 + 0.034 * cos((360.0 * dn / 365.0) * deg2rad)) * bm->swr_scalar;
