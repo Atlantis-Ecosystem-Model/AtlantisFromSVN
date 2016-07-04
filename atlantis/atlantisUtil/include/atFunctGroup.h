@@ -36,6 +36,7 @@ typedef enum {
 	MAMMAL,
 	SHARK,
 	FISH,
+    FISH_INVERT,
 	LG_PHY,
     SM_PHY,
     SM_ZOO,
@@ -106,6 +107,7 @@ typedef struct {
 	int isZooPlankton;
 	int isInfauna;
 	int isEpiFauna;
+    int isBioTurbator;
 	int isPrimaryProducer;				/**< True if the group is a primary producer. (SM_PHY, LG_PHY, PHYTOBEN, MICROPHTYBENTHOS, DINOFLAG, SEAGRASS) */
 	int isMicroFauna;					/**< True if the group is a micro fauna. This is used in the assessment code when calculating indicies. (SM_PHY, LG_PHY, DINOFLAG, LG_ZOO, MED_ZOO, SM_ZOO, SM_INF) */
 	int isMacroFauna;					/**< True if the group is a macro fauna. Also used ine assessment code. (vertebrate, LG_INF, CEP, PWN, SED_EP_FF, SED_EP_OTHER, MOB_EP_OTHER) */

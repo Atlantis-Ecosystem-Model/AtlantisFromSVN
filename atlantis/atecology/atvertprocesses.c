@@ -276,19 +276,23 @@
 
 static void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double SN, double RN, double *vl, double *ht);
 static void Fish_Respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, double Dens, double *respire);
-static void Partition_Weight(int sp, double pR_SP, double SN, double RN, double *FRC_sp, FILE *llogfp);
+static void Partition_Weight(MSEBoxModel *bm, int sp, double pR_SP, double SN, double RN, double *FRC_sp, FILE *llogfp);
 static void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens, double Wgt, double O2, double *mort, double *waste, FILE *llogfp);
 static void Print_Diagnostic_Grazing(MSEBoxModel *bm, FILE *llogfp, int guildcase, double ***spGRAZEinfo);
 static void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp, int guildcase, double SN, double RN, double NUMS, int predcase, int chrt, double E1_sp, double E2_sp, double E3_sp, double E4_sp, double PB_scale, double BB_scale, double O2, double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double ***spSPinfo, double *Growth, double *GrazeLive, double *FRCsp, double *Tot_sp, double *Mort, double *ReleaseNH, double *ProdnDL, double *ProdnDR);
 
 
 /**
- *	\brief Vertebrate size subroutine
+ *	\brief Group size subroutine
+ *
+ *	Now used for invertebrates as well as vertebrates.
+ *
+ *	The cohort parameters is only used for invert groups.
  *
  *	@returns The length (li) of an individual of weight Wgt
  */
 double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort) {
-	double li = 0.0;
+    double li = 0.0;
     int done_it = 0;
     double li_a = FunctGroupArray[species].speciesParams[li_a_id];
     double li_b = 1.0 / (FunctGroupArray[species].speciesParams[li_b_id] + small_num);
@@ -305,12 +309,16 @@ double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort) {
     
 	wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
 	w_on_a = wi / (li_a + small_num);
+
 	li = pow(w_on_a, li_b);
     
     if ((FunctGroupArray[species].groupAgeType != AGE_STRUCTURED) && !done_it)
         li = 1.0;
         
-	return li;
+    if ((FunctGroupArray[species].groupAgeType != AGE_STRUCTURED) && !done_it)
+        li = 1.0;
+
+    return li;
 }
 
 /**
@@ -653,7 +661,7 @@ double Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int 
  *	replenishing reserves rather than structural growth when underweight.
  *
  */
-void Partition_Weight(int sp, double pR_SP, double SN, double RN, double *FRC_sp, FILE *llogfp) {
+void Partition_Weight(MSEBoxModel *bm, int sp, double pR_SP, double SN, double RN, double *FRC_sp, FILE *llogfp) {
 	double temp0, temp1, temp2;
 
 	temp0 = RN / (X_RS * SN);
@@ -662,7 +670,7 @@ void Partition_Weight(int sp, double pR_SP, double SN, double RN, double *FRC_sp
 		temp1 = 0.0;
 	temp2 = (1.0 / X_RS) + RN / (X_RS * SN);
 	*FRC_sp = temp1 / temp2;
-
+    
     if (!bm->flag_shrinkfat){  // Have this as an option so can have consistency with legacy models
         if (*FRC_sp < 0.0)
             *FRC_sp = 0.0;
@@ -897,7 +905,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
                     FunctGroupArray[guildcase].grow[cohort][RN_id] = FRC_V * VGrowth;  // FRC_V negative so this represents living off fat
                 }
 				
-                FunctGroupArray[guildcase].dead[cohort] += Vmortality;
+                FunctGroupArray[guildcase].dead[cohort] += Vmortality;                
 				TotSP += Vtotchrt;
 
 				boxLayerInfo->DetritusProd[WC][DLdet_id] += VprodDLchrt;
@@ -987,8 +995,6 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
 		Print_Eat_Diagnostics(bm, logfp, guildcase, level_id, 1);
 	}
 
-	/* Calculate the total numbers to return */
-	TotSP = TotSP * bm->X_CN * mg_2_tonne;
 	return TotSP;
 }
 
@@ -1062,7 +1068,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	//fprintf(llogfp, "%s-%d sp_mat_pcnt = %e\n", FunctGroupArray[guildcase].groupCode, chrt, sp_mat_pcnt);
 
 	/* Local biomass for the cohort */
-	Weight = SN + RN;
+    Weight = SN + RN;
 	Density = NUMS / bm->cell_vol;
 	Biomass = Weight * Density;
 
@@ -1166,8 +1172,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 #ifndef VERTS_TURN_OFF_GROWTH
 
-	sp_Growth = growth_scalar * (E1_sp * (((double)FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + sp_GrazeFeed) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
-			* SPgrazeDR);
+	sp_Growth = growth_scalar * (E1_sp * (((double)FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + sp_GrazeFeed) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp * SPgrazeDR);
 
 	/* Track growth due to non-vertebrates - vertebrates are handled in Partition_Grazed_fish */
 	if(bm->track_atomic_ratio == TRUE){
@@ -1194,7 +1199,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	}
 
 	*Growth = (sp_Growth - Resp) / (Density + small_num);
-	Partition_Weight(guildcase, pR_sp, SN, RN, &FRC_sp, llogfp);
+	Partition_Weight(bm, guildcase, pR_sp, SN, RN, &FRC_sp, llogfp);
 	*FRCsp = FRC_sp;
 
 	/**/

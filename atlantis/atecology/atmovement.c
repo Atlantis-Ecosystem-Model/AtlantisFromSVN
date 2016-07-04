@@ -1000,7 +1000,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						**/
 
 						oldrn = VERTinfo[sp][n][RN_id];
-						FSMG_grow = 1.0 + MIGRATION[sp].growth[stage][qid] * (migtime / 364.0);
 						VERTinfo[sp][n][RN_id] = (oldrn * oldden + MIGRATION[sp].RN[n][qid] * FSMG_grow * mignum_actual) / (totden[sp][n]
 								+ small_num);
 
@@ -1094,7 +1093,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
             // Allow for vertical movement only - over-write movement case
             if(FunctGroupArray[sp].sp_geo_move == FALSE)
                 sp_ddepend_move = sedentary_move;
-            
+
 			age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
 			spSpeed = FunctGroupArray[sp].speciesParams[Speed_id];
 			min_temp_sp = FunctGroupArray[sp].speciesParams[min_move_temp_id];
@@ -1426,11 +1425,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 contamScalar = FunctGroupArray[sp].C_move_corr[n];
                             }
 
-							switch (sp_ddepend_move) {
-								case weight_ddepend:
-								case switch_ddepend:
-								case only_ddepend:
-
+                            switch (sp_ddepend_move) {
+                            case weight_ddepend:
+                            case switch_ddepend:
+                            case only_ddepend:
                                 /* If using weighted density dependent movement (weights slow movement but still drift
                                    as if ideal free distributed then determine ideal distribution */
                                 /* FIX -- may want to have depth based on roc too not just always at optimal,
@@ -1477,7 +1475,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
                                 if( (flagmother > 0) && (n < age_mat) ){
                                     newden[sp][n][k][ij] = spawnmove * roc[ij][age_mat] / (totroc[age_mat] + small_num);
-                                }else{
+                                } else {
                                     newden[sp][n][k][ij] = spawnmove * roc[ij][n] / (totroc[n] + small_num);
                                 }
                                 orig_newden = newden[sp][n][k][ij];
@@ -1498,15 +1496,13 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 if(newden[sp][n][k][ij]  < 0){
                                     printf("Error in Ecology_Total_Verts_And_Migration\n");
                                     printf("newden[%s][%d][%d][%d] = %.20e\n", FunctGroupArray[sp].groupCode, n, k, ij, newden[sp][n][k][ij]);
-                                    printf("currentden[%s][%d][%d][%d] = %.20e orig_newden = %.20e\n",
-                                            FunctGroupArray[sp].groupCode, n, k, ij, currentden[sp][n][k][ij], orig_newden);
+                                    printf("currentden[%s][%d][%d][%d] = %.20e orig_newden = %.20e\n", FunctGroupArray[sp].groupCode, n, k, ij, currentden[sp][n][k][ij], orig_newden);
                                     printf("(spSpeed * dt / bm->width) = %.20e\n", (spSpeed * dt / bm->width));
                                     printf("spSpeed  = %.20e,  dt = %.20e, bm->width = %.20e, vertdistrib = %.20e\n", spSpeed, dt, bm->width, vertdistrib);
                                     printf("spawnmove = %.20e roc = %.20e totroc = %.20e (age_mat: %d roc-age_mat: %.20e totroc-age_mat: %.20e)\n", spawnmove, roc[ij][n], totroc[n], age_mat, roc[ij][age_mat], totroc[age_mat]);
                                     quit("");
                                 }
-
-									break;
+                                break;
                             case sticky_ddepend:
                                 /* FIX -- may want to have depth based on roc too not just always at optimal,
                                     otherwise with conditions change may not see distribution changes */
@@ -1533,20 +1529,19 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                         newden[sp][n][k][ij] = min(1.0, (contamScalar * spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
                                                 + currentden[sp][n][k][ij];
                                         newden[sp][n][k][ij] *= vertdistrib;
-										}
-									} else {
-										if ((roc[ij][n] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id])) {
-											newden[sp][n][k][ij] = spawnmove * vertdistrib * boxden[ij][n];
-										} else {
-											newden[sp][n][k][ij] = spawnmove * leftden[sp][n] * roc[ij][n] / (totroc[n] + small_num);
-											// This needs to be a minimum (so never goes negative), but we need to multiply with vertdistrib AFTER this
-											// step so that distinguish horizontal and vertical movement limitations
-											newden[sp][n][k][ij] = min(1.0, (contamScalar * spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
-													+ currentden[sp][n][k][ij];
-											newden[sp][n][k][ij] *= vertdistrib;
-										}
-									}
-								break;
+                                    }
+                                } else {
+                                    if ((roc[ij][n] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id])) {
+                                        newden[sp][n][k][ij] = spawnmove * vertdistrib * boxden[ij][n];
+                                    } else {
+                                        newden[sp][n][k][ij] = spawnmove * leftden[sp][n] * roc[ij][n] / (totroc[n] + small_num);
+                                        // This needs to be a minimum (so never goes negative), but we need to multiply with vertdistrib AFTER this
+                                        // step so that distinguish horizontal and vertical movement limitations
+                                        newden[sp][n][k][ij] = min(1.0, (contamScalar * spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])+ currentden[sp][n][k][ij];
+                                        newden[sp][n][k][ij] *= vertdistrib;
+                                    }
+                                }
+                                break;
                             case sedentary_move:
                                 vertdistrib = tempdistrib[k][stage];
                                 newden[sp][n][k][ij] = vertdistrib * boxden[ij][n];
@@ -1577,22 +1572,20 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                             case homerange_move:
                                 /* Use home ranges
 
-                                  This distributes individuals across home-range based on weighted averages
-                                  (where weights are areas of boxes in the home range). The individuals are
-                                  drawn from the matrix that keeps track of the numbers of animals in each
-                                  home range.
-
-                                  Note HomeRangeTotal is proportion of the total population in each home range
-                                  whereas rangewgt is the proportion of those in home range x in the current cell
-                                */
+                                    This distributes individuals across home-range based on weighted averages
+                                    (where weights are areas of boxes in the home range). The individuals are
+                                    drawn from the matrix that keeps track of the numbers of animals in each
+                                    home range.
+                                 
+                                    Note HomeRangeTotal is proportion of the total population in each home range
+                                    whereas rangewgt is the proportion of those in home range x in the current cell
+                                    */
                                 vertdistrib = tempdistrib[k][stage];
-
                                 newden[sp][n][k][ij] = 0;
                                 for (rij = 0; rij < bm->boxes[ij].HomeRangeInfo[sp].n; rij++) {
                                     rangeid = bm->boxes[ij].HomeRangeInfo[sp].ids[rij];
                                     newden[sp][n][k][ij] += vertdistrib * bm->HomeRangeTotal[sp][n][rangeid] * bm->boxes[ij].HomeRangeInfo[sp].rangewgt[rij];
                                 }
-
                                 if (bm->flag_move_habdepend) {
                                     newden[sp][n][k][ij] *= bm->refuge_status[sp][ij][stage];
                                 }
@@ -1607,7 +1600,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 quit("No such ddepend flag value (%d) for %s\n", sp_ddepend_move, FunctGroupArray[sp].groupCode);
                                 break;
                             }
-
+                            
 							/* Do a check to see how we are travelling so far */
 							if(newden[sp][n][k][ij]  < 0){
 								quit("Vertebrate movement. Density is less than 0 for group %s, cohort %d in box %d:%d, sp_ddepend_move = %d\n",

@@ -84,7 +84,7 @@ int Load_Imposed_Recruits(MSEBoxModel *bm, FILE *llogfp) {
                 }
             }
 		} else
-			quit("Expecting catch time series but didn't find any\n");
+			quit("Expecting recruitment time series but didn't find any\n");
 	} else {
 		tsRecruits = NULL;
 

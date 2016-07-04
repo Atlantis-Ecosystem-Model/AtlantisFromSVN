@@ -1953,6 +1953,7 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_satiation", "Flag to indicate whether using satiation of feeding functions - especially for standard form of functional responses", "", XML_TYPE_BOOLEAN,"0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_shrinkfat", "Flag to indicate whether growth of fish allows fish to lose fat (1) or not (0)", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_predratiodepend", "Flag indicating whether using any ratio dependent feeding functions", "", XML_TYPE_BOOLEAN,"0");
     
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_macro_model", "Flag indicates which macrophyte model to use", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_macro_model", &bm->flag_macro_model);
@@ -2826,8 +2827,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, KL_id, "Seed bank/population refuge based on consumer intake if available food below this feeding slows/stops so can't eat out all food. This is used by min-max feeding (predcase 4)",
 			"mg N m-3", XML_TYPE_FLOAT, "0.05 - 4000");
-	Create_Species_ParamXML(bm, fileName, fp, groupingNode, KU_id, "Saturation levels for consumer food intake. This is used by min-max feeding (predcase 4)",
-			"mg N m-3", XML_TYPE_FLOAT, "");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, KU_id, "Saturation levels for consumer food intake. This is used by min-max feeding (predcase 4)", "mg N m-3", XML_TYPE_FLOAT, "");
 
 	/* These two are invert only paramaters */
 	InitInvertPredatorXML(bm, groupingNode, "FLAG_SEARCH_VOLUME", "Search volume - used by size specific Holling type III (predcase 5)", "m3 d-1");
@@ -2848,6 +2848,10 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, li_b_id, "Exponent in allometic length-weight relation", "", XML_TYPE_FLOAT, "3.0");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_li_mat_id,
 			"This is the minimum size (in cm) that FXX can spawn - if don't want this option on set it to 0.", "cm", XML_TYPE_FLOAT, "0");
+
+	/* Read in the li_a and li_b values for inverts */
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "li_a_invert", "Coefficient of allometic length-weight relation for inverts", "", XML_TYPE_FLOAT, "0.01");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "li_b_invert", "Exponent in allometic length-weight relation for inverts", "", XML_TYPE_FLOAT, "3.0");
 
 	/* Assimilation_Efficiency parameters */
 	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Assimilation_Efficiency", "Assimilation efficiency values", "", "");

@@ -29,6 +29,7 @@ void Util_XML_Read_Ship_Infrastructure(MSEBoxModel *bm, char *fileName, xmlNodeP
 void Util_XML_Read_Oil_Reserves(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType);
 void Util_XML_Soil_Map(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType);
 void Util_XML_LandUse_Map(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType);
+void Util_XML_Load_Jobs(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType);
 
 void Util_XML_Read_2D_Settlements_Param_Double(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType);
 

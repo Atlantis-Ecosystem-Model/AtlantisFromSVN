@@ -608,7 +608,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
     /* Handle light from input forcing files*/
     solarIrradiance(bm, newwctr, llogfp);
     
-    /* Gas exchange with atmosphere */
+ 	/* Gas exchange with atmosphere */
 	if (bm->atmospherics == 1)
 		gasExchange(bm, newwctr);
     

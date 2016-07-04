@@ -389,7 +389,10 @@ void area_of_influence(MSEBoxModel *bm, int this_city, FILE *llogfp) {
     
     // Population gradient
     for (b=0; b < bm->nbox; b++) {
-        bm->boxes[b].land.pop_gradient = 0.0;  // Re-initialise
+        // Re-initialise
+        bm->boxes[b].land.pop_gradient = 0.0;
+        bm->boxes[b].land.local_enviro = 0.0;
+
         local_city = bm->boxes[b].land.city_id;
         dist = bm->Inter_Box_distance[this_box][b];
         found_it = 0;
@@ -405,6 +408,8 @@ void area_of_influence(MSEBoxModel *bm, int this_city, FILE *llogfp) {
                 bm->boxes[b].land.influencing_cities[nid] = this_city;
                 bm->boxes[b].land.num_city_influence++;
             }
+            bm->boxes[b].land.local_enviro += bm->boxes[b].land.ecosystem_state;
+
         } else {
             for (nid = 0; nid < bm->boxes[b].land.num_city_influence; nid++) {
                 if(bm->boxes[b].land.influencing_cities[nid] == this_city) { // Found even though no longer in zone of influence so remove it
@@ -445,7 +450,7 @@ void area_of_influence(MSEBoxModel *bm, int this_city, FILE *llogfp) {
  * \brief Get slope-index based on slope
  *
  */
-int get_slope_index (MSEBoxModel *bm, double  slope) {
+int get_slope_index (MSEBoxModel *bm, double slope) {
     int ans = 0;
     int done_it = 0;
     int ij;
@@ -1105,7 +1110,7 @@ void set_suitabilities (MSEBoxModel *bm, FILE *llogfp) {
  *
  */
 void do_climate_economic_forcing(MSEBoxModel *bm, FILE *llogfp) {
-    int b, k, nu, key_id;
+    int b, k, nu, key_id, ts_id;
     double ask_t, x, y, num_pts, storm_freq_step, gross_temp_change, num_marine_spot,
         temp_effect, denom, rain_effect, storm_effect;
     double temp_step = 0.0;
@@ -1153,8 +1158,19 @@ void do_climate_economic_forcing(MSEBoxModel *bm, FILE *llogfp) {
         }
         TerrestrialPrms.avg_rainfall = this_avg_rainfall / num_pts;
     } else {
-        // TODO: allow for spatial environmental forcing file
-        printf("The version that reads in time varying file is not ready yet - recode and remove stop command\n");
+        // Allow for spatial environmental forcing file
+        for (b = 0; b < bm->nbox; b++) {
+            int boxkey_id = bm->BoxKeyMap[b][raints_key_id];
+            FisheryTimeSeries *this_tsRain = &bm->tsIndust[boxkey_id];
+            
+            ts_id = bm->tsIndustid[raints_id];
+        
+            if (bm->tsIndusttype == interpolate_id)
+                bm->boxes[b].rainfall = tsEval(&this_tsRain->ts, ts_id, bm->t);
+            else
+                bm->boxes[b].rainfall = tsEvalEx(&this_tsRain->ts, ts_id, bm->t);
+        }
+        
     }
     gross_temp_change = temp_step * numYear;
 
@@ -2956,7 +2972,6 @@ void do_logo_recfishing(MSEBoxModel *bm, int b, FILE *llogfp) {
  */
 void do_tourism(MSEBoxModel *bm, int b, FILE *llogfp) {
     int this_city = bm->boxes[b].land.city_id;
-    double local_enviro = 1.0;
     int tour_id = TerrestrialPrms.IndustryIds[job_tourism_id];
     int this_num_tourops = 0;
     int nops, nt, otherb;
@@ -3022,7 +3037,7 @@ void do_tourism(MSEBoxModel *bm, int b, FILE *llogfp) {
     // Adjust investment and infrastructure
     depreciate = IndustryArray[tour_id].params[depreciation_rate_id] * bm->boxes[b].land.tourism_infrastructure * bm->humandt;
     invest = IndustryArray[tour_id].params[infrastructure_invest_id] * bm->boxes[b].land.tourism_visits * bm->humandt;
-    incoming_tourists = (bm->boxes[b].land.tourism_visits * (IndustryArray[tour_id].params[env_coefft_id] * local_enviro / (local_enviro + IndustryArray[tour_id].params[env_expectation_id]) + IndustryArray[tour_id].params[infrastruct_coefft_id] * bm->boxes[b].land.tourism_infrastructure / (bm->boxes[b].land.tourism_infrastructure + IndustryArray[tour_id].params[infrastruct_expectation_id] * bm->boxes[b].land.tourism_visits + IndustryArray[tour_id].params[infrastruct_expectation_id]))) * bm->humandt;
+    incoming_tourists = (bm->boxes[b].land.tourism_visits * (IndustryArray[tour_id].params[env_coefft_id] * bm->boxes[b].land.local_enviro / (bm->boxes[b].land.local_enviro + IndustryArray[tour_id].params[env_expectation_id]) + IndustryArray[tour_id].params[infrastruct_coefft_id] * bm->boxes[b].land.tourism_infrastructure / (bm->boxes[b].land.tourism_infrastructure + IndustryArray[tour_id].params[infrastruct_expectation_id] * bm->boxes[b].land.tourism_visits + IndustryArray[tour_id].params[infrastruct_expectation_id]))) * bm->humandt;
     crowding = bm->boxes[b].land.tourism_visits * (IndustryArray[tour_id].params[competition_coefft_id] - bm->boxes[b].land.tourism_visits * crowding_factor) * bm->humandt;
     if (crowding < 0.0)
         crowding = 0.0;
@@ -4190,33 +4205,33 @@ void calc_new_indicators(MSEBoxModel *bm, FILE *llogfp) {
     return;
 }
 
+/******************************************************************************************************************************************************/
 /*
- ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
- ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
- ;; SEDIMENT PLUMES
- ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
- ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+ * \brief - Sediment plumes due to land clearing and deforestation
+ *
+ *****************************************************************************/
  
- ;;------------------------------------------------------------------------------------
- ;; Find the sediment plume due to deforestation
- 
- to do-plumes
- if (bm->boxes[b].land.river_mouth) [
- let current_place self
+void do_plumes(MSEBoxModel *bm, int b, FILE *llogfp) {
+    
+    // TODO Finish plumes
+    
+    /*
+    if (bm->boxes[b].land.river_mouth) {
  let current_cover (sum [bm->boxes[b].land.forest_cover ] of patches with [bm->boxes[b].land.water_shed = ([shed_id] of current_place)])
  if (current_cover = 0) [ set current_cover 0.0001 ]
  let cover_scalar (orig_cover / current_cover)
  set new_sed (orig_flow * cover_scalar)
  ask patches with [(bm->boxes[b].land.river_mouth) and (bm->boxes[b].land.water_shed = ([shed_id] of current_place))] [ bm->boxes[b].land.sed_flow = ([new_sed] of current_place) ]
- ]
+     }
  
- let dispersal_time (floor((sqrt cell_area) / avg_current_strength ))
+    dispersal_time (floor((sqrt cell_area) / avg_current_strength ))
  if (dispersal_time < 1) [ set dispersal_time 1 ]
  repeat dispersal_time [diffuse sed_flow diffuse_strength ]
  
- end
+ return;
+    */
  
-*/
+}
 
 
 /******************************************************************************************************************************************************/
@@ -4390,6 +4405,8 @@ double random_variance(int rnd_type, double m, double bias, double cv) {
  *
  */
 void Gain_Collision_Contaminants(MSEBoxModel *bm, int b, int sz_hit) {
+    
+    // TODO Finish contaminants work
     
     return;
 }

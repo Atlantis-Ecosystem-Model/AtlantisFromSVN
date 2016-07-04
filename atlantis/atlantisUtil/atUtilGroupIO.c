@@ -247,6 +247,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 #endif
 		/* Now read in the groups. */
 		for (groupIndex = 0; groupIndex < numGroups; groupIndex++) {
+            FunctGroupArray[groupIndex].isBioTurbator = FALSE;
 
 			FunctGroupArray[groupIndex].speciesParams = Util_Alloc_Init_1D_Double(tot_prms, 0.0);
 
@@ -311,6 +312,11 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			if (found == FALSE){
 				quit("Util_Read_Functional_Group_XML: The 'GroupType' parameter value %s is not defined \n", varStr);
 			}
+            
+            if (FunctGroupArray[groupIndex].groupType == FISH_INVERT) {
+                FunctGroupArray[groupIndex].groupType = FISH;
+                FunctGroupArray[groupIndex].isBioTurbator = TRUE;
+            }
 
 			/* If we haven't found any invert type then it must be a vertebrate */
 			if (FunctGroupArray[groupIndex].groupType == BIRD || FunctGroupArray[groupIndex].groupType == FISH 
@@ -371,9 +377,11 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 			if(bm->terrestrial_on){
 				Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLandActive", &FunctGroupArray[groupIndex].isLandActive);
-			}else{
+			} else {
 				FunctGroupArray[groupIndex].isLandActive = 0;
 			}
+            
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isHabDepend", &FunctGroupArray[groupIndex].isHabDepend);
 
 			// Check the lines
 			/* Is producer */
@@ -635,6 +643,18 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
             /* So all phytoplankton, small zooplankton and filter feeders set the adaptive time step - diagTol = 1 */
             if(FunctGroupArray[guild].isCultured) // Except if an aquaculture species then just have it inflicted upon them
                 FunctGroupArray[guild].diagTol = 0;
+
+            if (FunctGroupArray[guild].groupType == SED_EP_FF ||
+					FunctGroupArray[guild].groupType == SED_EP_OTHER ||
+					FunctGroupArray[guild].groupType == MOB_EP_OTHER ||
+					FunctGroupArray[guild].groupType == PHYTOBEN ||
+					FunctGroupArray[guild].groupType == MICROPHTYBENTHOS ||
+					FunctGroupArray[guild].groupType == SEAGRASS ||
+					FunctGroupArray[guild].groupType == TURF ||
+					FunctGroupArray[guild].groupType == CORAL) {
+				FunctGroupArray[guild].isEpiFauna = TRUE;
+                FunctGroupArray[guild].isBioTurbator = TRUE;
+			}
 
 			/* Add in a check to make sure that Dinaflag groups are also predators. Otherwise spit a warning */
 			if(FunctGroupArray[guild].groupType == DINOFLAG && FunctGroupArray[guild].isPredator == FALSE){
@@ -1325,7 +1345,8 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 			/* Ignore - added to make sure we cover all groups */
 		case MAMMAL:
         case SHARK:
-		case FISH:
+        case FISH:
+        case FISH_INVERT:
 		case CEP:
 		case PRAWN:
 		case LG_ZOO:

@@ -319,8 +319,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 								/* Starting YOY */
 								if (n < FunctGroupArray[sp].numGeneTypes)
-									tot_yoy[sp][stock_id] += (FunctGroupArray[sp].boxPopRatio[ij][k][0][0] * (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn])
-											* bm->boxes[ij].tr[k][den]);
+									tot_yoy[sp][stock_id] += (FunctGroupArray[sp].boxPopRatio[ij][k][0][0] * (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den]);
 							}
 
 						}
@@ -2159,7 +2158,7 @@ static FILE * Init_DietCheck_File(MSEBoxModel *bm) {
 		quit("Init_DietCheck_File: Can't open %s\n", fname);
 
     /** Column definitions **/
-    fprintf(fid,"Time Group Cohort Stock");
+    fprintf(fid,"Time Predator Cohort Stock");
     
     /* Active group names for age specific M */
     for (sp=0; sp<totnum; sp++) {
@@ -2193,7 +2192,7 @@ static FILE * Init_DetailedDietCheck_File(MSEBoxModel *bm) {
         quit("Init_DetailedDietCheck_File: Can't open %s\n", fname);
     
     /** Column definitions **/
-    fprintf(fid,"Time Group Cohort Box Layer");
+    fprintf(fid,"Time Predator Cohort Box Layer");
     
     /* Active group names for age specific M */
     for (sp=0; sp<totnum; sp++) {

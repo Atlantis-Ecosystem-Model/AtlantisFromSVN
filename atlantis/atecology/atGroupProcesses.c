@@ -1928,9 +1928,6 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
     		(current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
     		current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]) &&
             ((-1.0 * bm->boxes[bm->current_box].botz) <= FunctGroupArray[guild].speciesParams[maxtotdepth_id]))) {
-    //if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
-    //    (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
-    //     current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
             
 		biomass = tracerArray[FunctGroupArray[guild].totNTracers[cohort]];
 		eatBiomass = biomass;

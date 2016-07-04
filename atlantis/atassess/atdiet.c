@@ -301,8 +301,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 								if (biolVERTinfo[bstruct_id][prey][chrt][b] <= (FunctGroupArray[pred].sn[predStage]
 										* FunctGroupArray[pred].speciesParams[KUP_id])) {
 
-									availfood[pred][0][prey][preyStage] += (biolVERTinfo[bstruct_id][prey][chrt][b] + biolVERTinfo[bres_id][prey][chrt][b])
-												* biolVERTinfo[bstocknums_id][prey][chrt][b] * dietpref[pred][0][prey][preyStage] / (thisarea + TINY);
+									availfood[pred][0][prey][preyStage] += (biolVERTinfo[bstruct_id][prey][chrt][b] + biolVERTinfo[bres_id][prey][chrt][b]) * biolVERTinfo[bstocknums_id][prey][chrt][b] * dietpref[pred][0][prey][preyStage] / (thisarea + TINY);
 
 								}
 							}

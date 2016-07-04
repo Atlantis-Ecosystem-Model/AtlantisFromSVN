@@ -285,7 +285,7 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 		/* Free tracer id list */
 		i_free1d(tsid);
 	}
-
+    
     /* Re-calculate layer coordinates */
     layer_coords(bm, llogfp);
     
@@ -293,6 +293,7 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
     if (bm->t >= bm->inputs_toutNext){
         writeInputs(bm->atPhysicsModule->inpfp, bm, bm->atPhysicsModule->totinp);
     }
+    
 }
 
 /*
@@ -300,8 +301,14 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
  *
  */
 void solarIrradiance(MSEBoxModel *bm, double ***newwattr, FILE *llogfp) {
+    double ask_t;
     
-	/* Solar radiation input */
+    if (bm->ts_on_hydro_time)
+        ask_t = bm->hd.t;
+    else
+        ask_t = bm->t;
+
+    /* Solar radiation input */
 	if (bm->swr) {
 		/* Store value in each box */
 		int b;

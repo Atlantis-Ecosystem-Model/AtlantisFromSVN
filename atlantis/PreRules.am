@@ -19,15 +19,15 @@ DEFINES = -D PROJ4 -D REPLICATE_OLD_RESULTS
 #-D SMALL_LOG_FILE_SIZE 
 #-D ORIGINAL_GROUP_ORDER 
 
+
 WARN =
 WARN += -Wall -Wextra 
 #-Wconversion
 WARN += -Wno-unused-parameter  
 WARN += -Wuninitialized
 WARN += -Warray-bounds
-WARN += -Wno-error=pointer-bool-conversion
+#WARN += -Wno-error=pointer-bool-conversion
 #WARN += -Wno-unused-but-set-variable
-
 
 # if using clang then turn this on and use the Wconditional-uninitialized warning.
 #CC = clang

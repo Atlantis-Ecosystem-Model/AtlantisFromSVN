@@ -164,6 +164,7 @@ typedef struct {
     int *demand_key;
     
     double *external_demand;
+    double *orig_cover;
     
     double base_airtemp;
     double base_rainfall;

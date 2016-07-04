@@ -28,9 +28,13 @@
 // Prototypes
 
 void Load_Rainfall_n_Airtemp(MSEBoxModel *bm, int b);
+void Load_Industry_Forcing_TimeSeries(MSEBoxModel *bm);
 void Initialise_Forests(MSEBoxModel *bm, int b);
 void Initialise_Urban_n_Industry(MSEBoxModel *bm, int b);
 void Identify_Catchments_n_Rivermouths(MSEBoxModel *bm, int b);
+void Final_Init_Land_Boxes(MSEBoxModel *bm, int b);
+void Set_Up_Settlements(MSEBoxModel *bm);
+void Free_Industry_Forcing_TimeSeries(MSEBoxModel *bm);
 
 /*************************************************************************//**/
 
@@ -76,6 +80,7 @@ void Industry_Init(MSEBoxModel *bm, FILE *llogfp) {
     Setup_Industry_Param_Strings(bm);
     Open_Industry_Output_Files(bm);
     Set_Industry_Index_Names(bm);
+    Load_Industry_Forcing_TimeSeries(bm);
     
     /* Convert the input file to XML */
     Convert_Industry_To_XML(bm, bm->IndustprmIfname, convertedXMLFileName);
@@ -171,10 +176,13 @@ void Industry_Free(MSEBoxModel *bm) {
     Close_Industry_Output_Files(bm);
     
     /* Free the arrays */
+    i_free1d(bm->tsIndustid);
+    
     // The Terrestrial parameters and landuse array
     i_free1d(TerrestrialPrms.IndustryIds);
     i_free1d(TerrestrialPrms.demand_key);
     free1d(TerrestrialPrms.external_demand);
+    free1d(TerrestrialPrms.orig_cover);
     
     // The shipping structure
     i_free1d(ShippingArray.changing_prms);
@@ -237,11 +245,14 @@ void Industry_Free(MSEBoxModel *bm) {
  */
 void Allocate_Industry_Memory(MSEBoxModel *bm) {
 
+    bm->tsIndustid = Util_Alloc_Init_1D_Int(K_num_id_ts, 0);
+    
     // The Terrestrial parameters and landuse array
     //TerrestrialPrms = (LandUseStruct *) malloc(sizeof(LandUseStruct) * (size_t)(numStruct + 1));
     TerrestrialPrms.IndustryIds = Util_Alloc_Init_1D_Int(tot_num_job_types, 0);
     TerrestrialPrms.demand_key = Util_Alloc_Init_1D_Int(bm->K_max_num_occupations, 0);
     TerrestrialPrms.external_demand = Util_Alloc_Init_1D_Double(bm->K_max_num_occupations, 0.0);
+    TerrestrialPrms.orig_cover = Util_Alloc_Init_1D_Double(bm->K_num_catchments, 0.0);
     
     // The shipping structure
     //ShippingArray = (ShippingStruct *) malloc(sizeof(ShippingStruct) * (size_t)(numStruct + 1));
@@ -453,7 +464,7 @@ void Set_Default_Industry_n_Land_Values(MSEBoxModel *bm) {
         bm->boxes[b].land.bluebiom_C = 0.0;
         bm->boxes[b].land.forest_C = 0.0;
         bm->boxes[b].land.plantation_C = 0.0;
-        bm->boxes[b].land.soil_C = 0.0;  // TODO: Load/calc this
+        bm->boxes[b].land.soil_C = 0.0;
         
         bm->boxes[b].land.num_tourism_present = 0;
         bm->boxes[b].land.num_forestry = 0;
@@ -491,10 +502,8 @@ void Set_Default_Industry_n_Land_Values(MSEBoxModel *bm) {
         bm->boxes[b].land.harvestable_forest = 0.0;
         
         bm->boxes[b].land.tourism_visits = 0.0;
-        bm->boxes[b].land.tourism_infrastructure = 0.0;
         bm->boxes[b].land.reserve_demand = 0.0;
         bm->boxes[b].land.days_operating = 0.0;
-        bm->boxes[b].land.service_capital = 0.0;
         
         bm->boxes[b].land.aquacult_cover = 0.0;
         bm->boxes[b].land.wetland_cover = 0.0;
@@ -524,7 +533,6 @@ void Set_Default_Industry_n_Land_Values(MSEBoxModel *bm) {
         bm->boxes[b].land.num_city_influence = 0;
         bm->boxes[b].land.rain_index = 0;
         bm->boxes[b].land.max_beds_hit = 0;
-        bm->boxes[b].land.tourism_state = 0;
         bm->boxes[b].land.hvyindust_days_op = 0;
         bm->boxes[b].land.hvyindust_period_closed = 0;
         bm->boxes[b].land.near_miss = 0;
@@ -593,10 +601,13 @@ void Setup_Land_Map(MSEBoxModel *bm) {
 
         // Load watersheds and rover mouth identificiation
             Identify_Catchments_n_Rivermouths(bm, b);
+            
+        // Finalise the land boxes
+            Final_Init_Land_Boxes(bm, b);
         }
     }
-    
-    
+    Set_Up_Settlements(bm);
+    calc_new_indicators(bm, bm->logFile);
     
     // Now turn off sealevel and road change flags so not recalaculted every timestep
     TerrestrialPrms.sealevel_change = 0;
@@ -674,8 +685,12 @@ void Load_Rainfall_n_Airtemp(MSEBoxModel *bm, int b) {
          bm->boxes[b].land.forest_use_age = drandom(0.0, age_step1); // So there is a chance some are of age to Industry from first time step
      }
 
-     if (bm->boxes[b].land.crop_cover)
+     if (bm->boxes[b].land.crop_cover) {
          bm->boxes[b].land.forest_state = crop_state_id;
+         bm->boxes[b].land.is_crop = TRUE;
+         bm->boxes[b].land.is_vacant = FALSE;
+         bm->boxes[b].land.cropping_value = IndustryArray[crop_id].params[resource_price_id] * bm->boxes[b].land.ag_suit - bm->boxes[b].land.use_impact;
+    }
      
      // Find number of operators
      if (bm->boxes[b].land.forest_state == plantation_state_id) {
@@ -696,6 +711,7 @@ void Load_Rainfall_n_Airtemp(MSEBoxModel *bm, int b) {
          bm->boxes[b].land.forest_state = atlas_grass_id; // natural grassland
      }
      bm->boxes[b].land.nonrenewable_resources = TerrestrialPrms.init_nonrenewable_resources / bm->boxes[b].area;  // so in km2
+     bm->boxes[b].land.forest_value = IndustryArray[logging_id].params[resource_price_id] * (bm->boxes[b].land.forest_state - 1.0);
 
      // Find succession stage
      if ( bm->boxes[b].land.forest_state == crop_state_id ) {
@@ -706,6 +722,10 @@ void Load_Rainfall_n_Airtemp(MSEBoxModel *bm, int b) {
          bm->boxes[b].land.succession_counter = (int)(drandom(0.0,step1));
      }
 
+     if (bm->boxes[b].land.forest_cover) {
+         bm->boxes[b].land.is_vacant = FALSE;
+     }
+     
      return;
  }
 
@@ -716,15 +736,26 @@ void Load_Rainfall_n_Airtemp(MSEBoxModel *bm, int b) {
 void Initialise_Urban_n_Industry(MSEBoxModel *bm, int b) {
     double step1, step2;
     int fisheryIndex, sp;
-    int season = 0;  // TODO: Make this more generic if not locked into January 1 assumed start date
+    int season = 0;
     int fishfarm_id = TerrestrialPrms.IndustryIds[job_aquacult_id];
     //int crop_id = TerrestrialPrms.IndustryIds[job_agricult_id];
+    double thisday = bm->t / 86400.0;
+    int PointInYear = 0;
+    
+    // Sort time
+    if ((thisday / 365.0) < 1.0)
+        PointInYear = (int) (floor(thisday + 0.5));
+    else
+        PointInYear = (int) (floor((thisday / 365.0 - floor(thisday / 365.0)) * 365.0 + 0.5));
+    
+    season = floor(PointInYear / 90);
     
     if ( bm->boxes[b].land.zoning_index > 0 )
         bm->boxes[b].land.zoning_index = 1;
     
     if (bm->boxes[b].land.urban_cover) {
         bm->boxes[b].land.urban = TRUE;
+        bm->boxes[b].land.is_vacant = FALSE;
         bm->boxes[b].land.forest_state = 0;
     }
     
@@ -759,6 +790,11 @@ void Initialise_Urban_n_Industry(MSEBoxModel *bm, int b) {
         bm->boxes[b].land.aquacult_present = TRUE;
         bm->boxes[b].land.aquacult_cover = bm->boxes[b].land.num_pens * IndustryArray[fishfarm_id].params[site_area_id] / bm->boxes[b].area; // site area here = pen_area
     }
+    
+    if (bm->boxes[b].land.aquacult_cover > 0) {
+        bm->boxes[b].land.is_vacant = FALSE;
+    }
+
     step1 = TerrestrialPrms.age_harvest_pen;
     bm->boxes[b].land.pen_use_age = drandom(0.0, step1);  // So some ready to be harvested potentially
     
@@ -809,12 +845,14 @@ void Identify_Catchments_n_Rivermouths(MSEBoxModel *bm, int b) {
  * brief\ Finish setting up the map of land habitats
  *
  */
-void Set_Up_Settlements(MSEBoxModel *bm, int b) {
+void Set_Up_Settlements(MSEBoxModel *bm) {
     int this_city, njobs, ethnic_grp;
+    double avg_unemployment, tot_pop;
+    int fishing_id = TerrestrialPrms.IndustryIds[job_fisheries_id];
     
     if (verbose)
         printf("Read-in gridded habitat data\n");
-
+    
     for (this_city = 0; this_city < bm->K_max_active_cities; this_city++) {
         // Initialise settlements
         for (njobs = 0; njobs < bm->K_max_num_occupations; njobs++) {
@@ -833,8 +871,6 @@ void Set_Up_Settlements(MSEBoxModel *bm, int b) {
         for ( ethnic_grp = 0; ethnic_grp < bm->K_max_num_ethnic_groups; ethnic_grp++ ) {
             Settlements[this_city].population += Settlements[this_city].pop_segments[ethnic_grp];
         }
-
-        // TODO: Set up employment stats
         
         // Set up recfishing
         Settlements[this_city].num_recfishing += Settlements[this_city].population * TerrestrialPrms.prop_recfish;
@@ -843,380 +879,174 @@ void Set_Up_Settlements(MSEBoxModel *bm, int b) {
         area_of_influence(bm, this_city, bm->logFile);
     }
     
+    // Get the total population and do population checks
+    HumanPopPrms[0].overall_tot_population = 0.0;
+    avg_unemployment = 0.0;
+    for ( ethnic_grp = 0; ethnic_grp < bm->K_max_num_ethnic_groups; ethnic_grp++ ) {
+        HumanPopPrms[ethnic_grp].C_payout = 0.0;
+        
+        tot_pop = 0.0;
+        for (this_city = 0; this_city < bm->K_max_active_cities; this_city++) {
+            tot_pop += Settlements[this_city].pop_segments[ethnic_grp];
+        }
+        
+        if (tot_pop != HumanPopPrms[ethnic_grp].tot_population) {
+            warn("Mismatch between settlement defined populations and total ethnic population - currently rescaling to which ever is larger. If this is not correct then fix it int the prm file\n");
+            
+            if (tot_pop > HumanPopPrms[ethnic_grp].tot_population) {
+                // Reset tot_population
+                HumanPopPrms[ethnic_grp].tot_population = tot_pop;
+            } else {
+                // Rescale settlement populations
+                for (this_city = 0; this_city < bm->K_max_active_cities; this_city++) {
+                    Settlements[this_city].pop_segments[ethnic_grp] *= tot_pop / (Settlements[this_city].pop_segments[ethnic_grp] + small_num);
+                }
+            }
+        }
+        
+        HumanPopPrms[0].overall_tot_population += HumanPopPrms[ethnic_grp].tot_population;
+        avg_unemployment += HumanPopPrms[ethnic_grp].max_unemployed_mig_rate;
+        
+        // Other stats
+        Settlements[this_city].gdp_per_cap[ethnic_grp] = HumanPopPrms[ethnic_grp].gdp_per_cap;
+        HumanPopPrms[ethnic_grp].gdp_per_cap_orig = HumanPopPrms[ethnic_grp].gdp_per_cap;
+
+    }
+    avg_unemployment /= ((double)bm->K_max_num_ethnic_groups);
     
+    // Set up employment and other stats
+    HumanPopPrms[0].tot_unemployment = 0.0;
+    for (this_city = 0; this_city < bm->K_max_active_cities; this_city++) {
+        for (njobs = 0; njobs < bm->K_max_num_occupations; njobs++) {
+            if(bm->flag_prorata_jobs) {
+                // Set up employment if not done already
+                Settlements[this_city].job[njobs].employed = IndustryArray[njobs].tot_employed * Settlements[this_city].population / HumanPopPrms[0].overall_tot_population;
+            }
+            // Set up unemployed
+            Settlements[this_city].job[njobs].unemployed = Settlements[this_city].job[njobs].employed * HumanPopPrms[ethnic_grp].max_unemployed_mig_rate / (1.0 - HumanPopPrms[ethnic_grp].max_unemployed_mig_rate);
+            HumanPopPrms[0].tot_unemployment += Settlements[this_city].job[njobs].unemployed;
+        }
+        
+        // Find if fishing village
+        if (Settlements[this_city].job[fishing_id].employed > 0) {
+            Settlements[this_city].fishing_village = TRUE;
+        }
+
+    }
+
+    for (njobs = 0; njobs < bm->K_max_num_occupations; njobs++) {
+        HumanPopPrms[njobs].rel_employed = HumanPopPrms[njobs].employed / (HumanPopPrms[njobs].employed + HumanPopPrms[njobs].unemployed + small_num);
+    }
+
+    // Don't calculate GDP until first step of human dimensions model happens
+
     return;
 }
 
-/*
-;;------------------------------------------------------------------------------------
-;; Finialise the spatial set-up for patches
-to init-finalise-patches
+/***********************************************************************
+ *
+ * brief\ Finalise the spatial set-up for patches
+ *
+ */
+void Final_Init_Land_Boxes(MSEBoxModel *bm, int b) {
+    double num_marine_spot;
+    int i;
 
-print "Finisalise patch initialisation"
-
-ask patches [
-        set soil-prod-orig 3.0
-        bm->boxes[b].land.pop_gradient = 0.0;
-        bm->boxes[b].land.use_impact = 0.0;
-        set env-degrade 0
+    if(verbose)
+        printf("Finisalise patch initialisation\n");
+    
+    get_slope_index(bm, bm->boxes[b].land.slope);
         
-        if (urban-cover > 0 )
-        [ bm->boxes[b].land.urban = TRUE;
-         bm->boxes[b].land.is_vacant = FALSE;
-         set num_cities (num_cities + 1) ]
-        if (bm->boxes[b].land.crop_cover > 0 ) [ bm->boxes[b].land.is_crop = TRUE
-            bm->boxes[b].land.is_vacant = FALSE ]
-        if (bm->boxes[b].land.forest_cover > 0) [ set is-forest? true
-            bm->boxes[b].land.is_vacant = FALSE ]
-        if (aquacult-cover > 0) [ set is-aquacult? true bm->boxes[b].land.is_vacant = FALSE ]
-        
-        if ((is-forest? = true) and (is-forest-loaded? = false))
-        [ bm->boxes[b].land.succession_counter = random bm->boxes[b].land.npp / 3
-         if (bm->boxes[b].land.forest_state < 4 ) [
-            bm->boxes[b].land.forest_state = 2;
-            if (bm->boxes[b].land.succession_counter > forest-state-change3)
-             [ bm->boxes[b].land.forest_state = 3;
-             set bm->boxes[b].land.forest_cover = ((random-float 0.5) + 0.5) ]  // As advanced forest areas can't have low coverage
-            ]
-         ]
-        if (bm->boxes[b].land.is_crop == TRUE)
-             [ bm->boxes[b].land.forest_state = 1;
-            bm->boxes[b].land.succession_counter = 1;
-         ]
-        
-        get-slope-index
-        
-        ]
-bm->boxes[b].land.flow = 1.0 // TODO in systems where don't get saturating rains then make this meaningful
-ask land-patches [
-             bm->boxes[b].land.distance_to_sea = (1 + sqrt cell_area * ([distance myself] of one-of coast-patches with-min [distance myself]))
-             
-             bm->boxes[b].land.cropping_value = (ag-value * bm->boxes[b].land.ag_suit - bm->boxes[b].land.use_impact)
-             bm->boxes[b].land.forest_value = (wood-value * (bm->boxes[b].land.forest_state - 1))
-             bm->boxes[b].land.env_degrade = (bm->boxes[b].land.pop_gradient * ecoservice-deg-factor)
-            bm->boxes[b].land.water_value = water-value-param * bm->boxes[b].land.flow;
-             bm->boxes[b].land.rain_value = 1.0  //TODO set so meaningful in systems where don't get saturating rains then make this meaningful
-             bm->boxes[b].land.ecoservices_value = ( bm->boxes[b].land.cropping_value + bm->boxes[b].land.rain_value + bm->boxes[b].land.water_value + bm->boxes[b].land.forest_value - bm->boxes[b].land.env_degrade )
-             ]
+    // Get the other indicators
+    bm->boxes[b].land.flow = 1.0; // TODO in systems where don't get saturating rains then make this meaningful
+    bm->boxes[b].land.env_degrade = bm->boxes[b].land.pop_gradient * TerrestrialPrms.ecoservice_deg_factor;
+    bm->boxes[b].land.water_value = TerrestrialPrms.water_value_param * bm->boxes[b].land.flow;
+    bm->boxes[b].land.rain_value = TerrestrialPrms.water_value_param * bm->boxes[b].rainfall;
+    bm->boxes[b].land.ecoservices_value = ( bm->boxes[b].land.cropping_value + bm->boxes[b].land.rain_value + bm->boxes[b].land.water_value + bm->boxes[b].land.forest_value - bm->boxes[b].land.env_degrade );
 
-set num_marine_spot_orig (count patches with [bm->boxes[b].land.beach_cover > 0])
+    // Find he number of marine locations
+    num_marine_spot = 0.0;
+    for (b = 0; b < bm->nbox; b++){
+        if (bm->boxes[b].land.beach_cover > 0.0)
+            num_marine_spot += 1.0;
+    }
+    if (!TerrestrialPrms.num_spot_saved) {
+        TerrestrialPrms.num_marine_spot_orig = num_marine_spot;
+        TerrestrialPrms.num_spot_saved = 1;
+    }
 
-ask land-patches with [count settlements-here > 0]
-[ bm->boxes[b].land.city_id = ( one-of settlements-here)
- set mapped? true ]
+    // Finalise rivers
+    for (i=0; i < bm->K_num_catchments; i++) {
+        TerrestrialPrms.orig_cover[i] = 0.0;
+        if (bm->boxes[b].land.river_mouth && (bm->boxes[b].land.water_shed == i)) {
+            TerrestrialPrms.orig_cover[i] += bm->boxes[b].land.forest_cover;
+        }
+    }
 
-;; finalise rivers
-if (bm->boxes[b].land.river_mouth) [
-            let current_place self
-            set orig_cover (sum [bm->boxes[b].land.forest_cover ] of patches with [bm->boxes[b].land.water_shed = ([shed_id] of current_place)]) ]
+    // Calculate starting indicators
+    get_C(bm, b, bm->logFile);
 
-;; set colors of patches
-let deepest-depth min [ bm->boxes[b].botz ] of patches
-let highest-elev max [ bm->boxes[b].botz ] of patches
-
-;; Calculate starting indicators
-get-C
-calc-new-indicators
-
-end
-
-;;------------------------------------------------------------------------------------
-;; Finialise the settlements and industries
-to init-finalise-settlements
-print "Finisalise settlement initialisation"
-
-ask settlements [
-            set indig-C-payout 0.0
-            set worker-C-payout 0.0
-            set current-place self
-            set population (indigenous_population + worker_population)
-            set prop_indig (indigenous_population / population)
-            ask patch-here [ set native_population ([indigenous_population] of current-place)]
-            
-            set out-migration (min-mig-rate * population)
-            set in-migration 0
-            
-            area-of-influence
-            
-            set indig-death-rate indig-min-death-rate
-            set death-rate min-worker-death-rate
-            
-            set indigenous-gdp-per-cap tot-indigenous-gdp-per-cap-orig
-            set indigenous-gdp-per-cap-orig indigenous-gdp-per-cap
-            set worker-gdp-per-cap tot-worker-gdp-per-cap-orig
-            set worker-gdp-per-cap-orig worker-gdp-per-cap
-            set gdp-per-cap ((indigenous-gdp-per-cap + worker-gdp-per-cap) / 2.0)
-            
-            set local-enviro (mean [bm->boxes[b].land.ecosystem_state] of my-influence-patches )
-            set ecoserv-benefit (mean [bm->boxes[b].land.ecoservices_value] of my-influence-patches )
-            set ecoserv-GDP ecoserv-benefit * ecoserv-value
-            set catch-prod 0.0
-            set cpue 0.0
-            
-            let visits-per-operator 0.0
-            bm->boxes[b].land.max_beds_hit = 0;
-            bm->boxes[b].land.tourism_state = init_tourism_state
-            if (tourism-state = 1) [ set visits-per-operator visits-per-op-eco ]
-            if (tourism-state = 2) [ set visits-per-operator visits-per-op-van ]
-            if (tourism-state = 3) [ set visits-per-operator visits-per-op-mass ]
-            set tourism-visits (visits-per-operator * (sum [bm->boxes[b].land.num_tourism_present] of patches with [bm->boxes[b].land.city_id == current-place]))
-            set tourism-infrastructure (tourism-visits * tourism_infrastructure_invest)
-            set tourism-GDP tourism-visits * visit-value
-            ;let tourism-cost 0.0
-            ;set tourism-profit (tourism-GDP - tourism-cost)
-            let indig-tourism-GDP (prop_indig * tourism-GDP)
-            let worker-tourism-GDP ((1.0 - prop_indig) * tourism-GDP)
-                 
-            // assign starting production valuses using something like (see landuse.c file) bm->boxes[b].land.indust_prod[crop_id]
-            
-            set settlement-ag-yield (( sum [bm->boxes[b].land.ag_yield] of my-edge-patches ) * cell_area )
-            set indust-prod ( sum [logging-prod] of patches with [bm->boxes[b].land.city_id == current-place])
-            set indust-prod ( indust-prod + (sum [plantation-prod] of patches with [bm->boxes[b].land.city_id == current-place]))
-            set indust-prod ( indust-prod + (sum [mining-prod] of patches with [mining-town = current-place])) ; indust is in charge of logging, plantations and mining
-            
-            set trade-GDP (wood-value * ( sum [logging-prod] of patches with [bm->boxes[b].land.city_id == current-place]))
-            set trade-GDP ( trade-GDP + (plantation-value * (sum [plantation-prod] of patches with [bm->boxes[b].land.city_id == current-place])))
-            set trade-GDP ( trade-GDP + (resource_price * (sum [mining-prod] of patches with [mining-town = current-place])))
-            let indig-trade-GDP (prop_indig * trade-GDP)
-            let worker-trade-GDP ((1.0 - prop_indig) * trade-GDP)
-            
-            bm->boxes[b].land.service_capital = init_service_capital * population
-            set service_output ( bm->boxes[b].land.service_capital * prop_capacity_util / service_capital_output_ratio )
-            let service-GDP service_output * service-value
-            let indig-service-GDP (prop_indig * service-GDP)
-            let worker-service-GDP ((1.0 - prop_indig) * service-GDP)
-            
-            let indig-ecoserv-GDP indig-C-payout
-            let worker-ecoserv-GDP worker-C-payout
-            let realised-ecoserv-GDP (indig-ecoserv-GDP + worker-ecoserv-GDP)
-            
-            set ag-yield-GDP settlement-ag-yield * ag-value
-            
-            let aquacult-GDP (aquacult-value * (sum [farmedfish-biomass] of patches with [bm->boxes[b].land.city_id == current-place]))
-            let val-prod (sum [fishcatch] of water-patches with [distance current-place <= cruise_distance ])
-            let fishing-GDP (val-prod * fish_price )
-            set blue-GDP (aquacult-GDP + fishing-GDP)
-            
-            ifelse ( population = 0 ) [ set gdp-per-cap 0.0 ]
-            [ set gdp-per-cap (( ag-yield-GDP + trade-GDP + tourism-GDP + blue-GDP + realised-ecoserv-GDP )  / population ) ]
-            ifelse ( indigenous_population = 0 ) [ set indigenous-gdp-per-cap 0.0 ]
-            [ set indigenous-gdp-per-cap  (( ag-yield-GDP + fishing-GDP + indig-tourism-GDP + indig-service-GDP + indig-trade-GDP + indig-ecoserv-GDP ) / indigenous_population ) ]
-            ifelse ( worker_population = 0 ) [ set worker-gdp-per-cap 0.0 ]
-            [ set worker-gdp-per-cap (( aquacult-GDP + worker-tourism-GDP + worker-service-GDP + worker-trade-GDP + worker-ecoserv-GDP) / worker_population) ]
-            
-            set tot_unemployment (sum ([members] of turtles with [(home-settlement = current-place) and (ishuman? = true) and (income = 0.0)]))
-            
-            ]
-set tot-indigenous-population (sum [indigenous_population] of settlements)
-set tot-worker-population (sum [worker_population] of settlements)
-set tot-population_orig ( tot-indigenous-population + tot-worker-population )
-
-;; Now sorted allocate jobs so don't multiple count rare positions
-ask settlements [
-            ;; Initialise populations - find numbers to be employed and assign according
-            set current-place self
-            create-populations
-            
-            let this_num_fishers (sum [members] of fishers with [ home-settlement = current-place ])
-            ifelse (this_num_fishers > 0)
-            [
-             set fishing_village? true
-             ask water-patches with [distance current-place <= cruise_distance ][
-                let home_dist distance current-place
-                if (home_dist = 0) [ set home_dist 1 ]
-                set fishing_effort ( fishing_effort + TerrestrialPrms.effort_per_fisher * this_num_fishers / (home_dist * fuel_effect))  ;; so effort decays with distance from home settlement
-                ]
-             ]
-            [ set fishing_village? false ]
-            ]
-
-;; Set up relative employment
-let step1 (count loggers)
-ifelse (step1 = 0) [ matrix:set rel-employed 0 0 0 ]
-[ matrix:set rel-employed 0 0 ((count loggers with [income > 0.0]) / step1) ]
-set step1 (count plantworkers)
-ifelse (step1 = 0) [ matrix:set rel-employed 1 0 0 ]
-[ matrix:set rel-employed 1 0 ((count plantworkers with [income > 0.0]) / step1) ]
-set step1 (count farmers)
-ifelse (step1 = 0) [ matrix:set rel-employed 2 0 0 ]
-[ matrix:set rel-employed 2 0 ((count farmers with [income > 0.0]) / step1) ]
-set step1 (count fishfarmers)
-ifelse (step1 = 0) [ matrix:set rel-employed 3 0 0 ]
-[ matrix:set rel-employed 3 0 ((count fishfarmers with [income > 0.0]) / step1) ]
-set step1 (count tourops)
-ifelse (step1 = 0) [ matrix:set rel-employed 4 0 0 ]
-[ matrix:set rel-employed 4 0 ((count tourops with [income > 0.0]) / step1) ]
-set step1 (count miners)
-ifelse (step1 = 0) [ matrix:set rel-employed 5 0 0 ]
-[ matrix:set rel-employed 5 0 ((count miners with [income > 0.0]) / step1) ]
-set step1 (count community)
-ifelse (step1 = 0) [ matrix:set rel-employed 6 0 0 ]
-[ matrix:set rel-employed 6 0 ((count community with [income > 0.0]) / step1) ]
-set step1 (count fishers)
-ifelse (step1 = 0) [ matrix:set rel-employed 7 0 0 ]
-[ matrix:set rel-employed 7 0 ((count fishers with [income > 0.0]) / step1) ]
-
-end
-
-;;------------------------------------------------------------------------------------
-;; Create popualtions for brand new settlements
-to create-populations
-let num_in_work 0.0
-hatch-community 1 [
-              set ishuman? true
-              set income 1.0  ;; As not treating them as unemployed
-              set members 0
-              set home-settlement current-place
-              ]
-
-hatch-tourops 2 [
-            set ishuman? true
-            set income 0.0
-            set members 0
-            set home-settlement current-place
-            set hidden? true
-            ]
-ask one-of tourops with [ home-settlement = current-place]
-[ set income avg_tour_income * Time_Step
- let step1 (sum [bm->boxes[b].land.num_tourism_present] of patches with [ (bm->boxes[b].land.city_id == current-place)])
- if (step1 > 0.0) [ set members step1 ]
- set num_in_work members ]
-let prop_jobless random-float (1.0 - tot-rel-employment-orig)
-let number_jobless ( num_in_work * prop_jobless) / ( 1.0 - prop_jobless)
-ask tourops with [ (home-settlement = current-place) and (income = 0.0)] [ set members number_jobless ]
-
-hatch-fishers 2 [
-            set ishuman? true
-            set income 0.0
-            set members 0
-            set home-settlement current-place
-            set hidden? true
-            ]
-ask one-of fishers with [ home-settlement = current-place]
-[ set income avg_fisher_income * Time_Step
- let step1 (sum [bm->boxes[b].land.num_fishing] of patches with [ (bm->boxes[b].land.city_id == current-place)])
- if (step1 > 0.0) [ set members step1 ]
- set num_in_work members ]
-set prop_jobless random-float (1.0 - tot-rel-employment-orig)
-set number_jobless ( num_in_work * prop_jobless) / ( 1.0 - prop_jobless)
-ask fishers with [ (home-settlement = current-place) and (income = 0.0)] [ set members number_jobless ]
-
-hatch-farmers 2 [
-            set ishuman? true
-            set income 0.0
-            set members 0
-            set home-settlement current-place
-            set hidden? true
-            ]
-ask one-of farmers with [ home-settlement = current-place]
-[ set income avg_farm_income * Time_Step
- let step1 (sum [bm->boxes[b].land.num_farms] of patches with [ (bm->boxes[b].land.city_id == current-place) ])
- if (step1 > 0.0) [ set members step1 ]
- set num_in_work members ]
-set prop_jobless random-float (1.0 - tot-rel-employment-orig)
-set number_jobless ( num_in_work * prop_jobless) / ( 1.0 - prop_jobless)
-ask farmers with [ (home-settlement = current-place) and (income = 0.0)] [ set members number_jobless ]
-
-hatch-fishfarmers 2 [
-                set ishuman? true
-                set income 0.0
-                set members 0
-                set home-settlement current-place
-                set hidden? true
-                ]
-ask one-of fishfarmers with [ home-settlement = current-place]
-[ set income avg_aquacult_income * Time_Step
- let step1 ((sum [num-pens] of patches with [ (bm->boxes[b].land.city_id == current-place) ]) / pen_per_worker)
- if (step1 > 0.0) [ set members step1 ]
- set num_in_work members ]
-set prop_jobless random-float (1.0 - tot-rel-employment-orig)
-set number_jobless ( num_in_work * prop_jobless) / ( 1.0 - prop_jobless)
-ask fishfarmers with [ (home-settlement = current-place) and (income = 0.0)] [ set members number_jobless ]
-
-hatch-loggers 2 [
-            set ishuman? true
-            set income 0.0
-            set members 0
-            set home-settlement current-place
-            set hidden? true
-            ]
-ask one-of loggers with [ home-settlement = current-place]
-[ set income avg_logger_income * Time_Step
- let step1 (sum [num-forestry] of patches with [ (bm->boxes[b].land.city_id == current-place)])
- if (step1 > 0.0) [ set members step1 ]
- set num_in_work members ]
-set prop_jobless random-float (1.0 - tot-rel-employment-orig)
-set number_jobless ( num_in_work * prop_jobless) / ( 1.0 - prop_jobless)
-ask loggers with [ (home-settlement = current-place) and (income = 0.0)] [ set members number_jobless ]
-
-hatch-miners 2 [
-           set ishuman? true
-           set income 0.0
-           set members 0
-           set home-settlement current-place
-           set hidden? true
-           ]
-ask one-of miners with [ home-settlement = current-place]
-[ set income avg_miner_income * Time_Step
- let step1 (sum [bm->boxes[b].land.num_mine_present] of patches with [ (mining-town = current-place)])
- if (step1 > 0.0) [ set members step1 ]
- set num_in_work members ]
-set prop_jobless random-float (1.0 - tot-rel-employment-orig)
-set number_jobless ( num_in_work * prop_jobless) / ( 1.0 - prop_jobless)
-ask miners with [ (home-settlement = current-place) and (income = 0.0)] [ set members number_jobless ]
-
-hatch-plantworkers 2 [
-                 set ishuman? true
-                 set income 0.0
-                 set members 0
-                 set home-settlement current-place
-                 set hidden? true
-                 ]
-ask one-of plantworkers with [ home-settlement = current-place]
-[ set income avg_plantation_income * Time_Step
- let step1 (count patches with [ (bm->boxes[b].land.forest_state == 4) and (bm->boxes[b].land.city_id == current-place) ])
- if (step1 > 0.0) [ set members step1 ]
- set num_in_work members ]
-set prop_jobless random-float (1.0 - tot-rel-employment-orig)
-set number_jobless ( num_in_work * prop_jobless) / ( 1.0 - prop_jobless)
-ask plantworkers with [ (home-settlement = current-place) and (income = 0.0)] [ set members number_jobless ]
-
-hatch-keepers 2 [
-            set ishuman? true
-            set income 0.0
-            set members 0
-            set home-settlement current-place
-            set hidden? true
-            ]
-ask one-of keepers with [ home-settlement = current-place]
-[ set income avg_keeper_income * Time_Step
- let step1 (sum [bm->boxes[b].land.num_service_present] of patches with [ (bm->boxes[b].land.city_id == current-place)])
- if (step1 > 0.0) [ set members step1 ]
- set num_in_work members ]
-set prop_jobless random-float (1.0 - tot-rel-employment-orig)
-set number_jobless ( num_in_work * prop_jobless) / ( 1.0 - prop_jobless)
-ask keepers with [ (home-settlement = current-place) and (income = 0.0)] [ set members number_jobless ]
-
-let total_workers sum [ members ] of turtles with [ (home-settlement = current-place) and (ishuman? = true) ]
-let family_members (((random avg_family_size) - 1) * total_workers)
-ask community with [ home-settlement = current-place ] [ set members family_members ]
-
-;file-open "log.txt"
-;file-type "Settlement " file-type current-place file-type " tour-operators " file-type (sum [members] of tourops with [ (home-settlement = current-place) and (income > 0.0)]) file-type " (" file-type sum [bm->boxes[b].land.num_tourism_present] of patches file-type ")"
-;file-type " fishers " file-type (sum [members] of fishers with [ (home-settlement = current-place) and (income > 0.0)]) file-type " (" file-type sum [bm->boxes[b].land.num_fishing] of patches file-type ")"
-;file-type " farmers " file-type (sum [members] of farmers with [ (home-settlement = current-place) and (income > 0.0)])
-;file-type " fishfamers " file-type (sum [members] of fishfarmers with [ (home-settlement = current-place) and (income > 0.0)])
-;file-type " loggers " file-type (sum [members] of loggers with [ (home-settlement = current-place) and (income > 0.0)])
-;file-type " miners " file-type (sum [members] of miners with [ (home-settlement = current-place) and (income > 0.0)]) file-type " (" file-type sum [bm->boxes[b].land.num_mine_present] of patches file-type ")"
-;file-type " plantworkers " file-type (sum [members] of plantworkers with [ (home-settlement = current-place) and (income > 0.0)])
-;file-type " keepers " file-type (sum [members] of keepers with [ (home-settlement = current-place) and (income > 0.0)])
-;file-type " community " file-type (sum [members] of community with [ home-settlement = current-place ])
-;file-type " unemployed " file-type (sum [members] of turtles with [ (home-settlement = current-place) and (income = 0.0)])
-;file-type " total patches linked to this settlement " file-type (count patches with [ bm->boxes[b].land.city_id == current-place ])
-;file-type " tot num-tourism at this point " file-print (sum [bm->boxes[b].land.num_tourism_present] of patches)
-;file-close
-
-end
+    return;
+}
 
 
-*/
+/***********************************************************************
+ *
+ * brief\ Load the forcing files
+ *
+ */
+void Load_Industry_Forcing_TimeSeries(MSEBoxModel *bm) {
+    //int tswarned = 0;
+    int id, b;
+    char **Indust_ts_names;
+    Indust_ts_names = (char **) c_alloc2d(25, K_num_id_ts);
+    
+    // Create strings to look for
+    sprintf(Indust_ts_names[raints_id], "%s", "rainfall");
+    
+    // Reuse Harvest_Read_Time_Series() routine as populates a list of time series
+    Harvest_Read_Time_Series(bm->inputFolder, bm->forceIfname, "Indust_ts", bm->t_units, &bm->tsIndust, &bm->ntsIndust, &bm->tsIndusttype);
+
+    if (bm->ntsIndust) {
+        FisheryTimeSeries *this_ts = &bm->tsIndust[0];
+    
+        /* Assign species ids */
+        for (id = 0; id < K_num_id_ts; id++) {
+            bm->tsIndustid[id] = -1;
+            for (b = 0; b < this_ts->ts.nv; b++) {
+                if (strcmp(Indust_ts_names[id], this_ts->ts.varname[b]) == 0) {
+                    bm->tsIndustid[id] = b;
+                    break;
+                }
+            }
+            if (bm->tsIndustid[id] < 0)
+                quit("Did not find time series of industry time series %s - check Indust_ts files contain it\n", Indust_ts_names[b]);
+        }
+    }
+    
+    /* Assign box map ids */
+    for (b = 0; b < bm->nbox; b++) {
+        bm->BoxKeyMap[b][industts_key_id] = -1;
+        for (id = 0; id < K_num_id_ts; id++) {
+            if (b == bm->tsIndust[id].b) {
+                bm->BoxKeyMap[b][industts_key_id] = id;
+            }
+        }
+    }
+    
+    c_free2d(paramStrings);
+
+    return;
+}
+
+/**
+ * Free up the Industry Time Series.
+ *
+ */
+void Free_Industry_Forcing_TimeSeries(MSEBoxModel *bm){
+    
+    if(bm->ntsIndust){
+        Harvest_Free_Time_Series(bm->tsIndust, bm->ntsIndust);
+    }
+    
+}

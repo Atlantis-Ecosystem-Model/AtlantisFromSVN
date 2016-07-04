@@ -414,6 +414,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			fprintf(llogfp, "WARNING box %d layer %d has water depth of %e\n", bm->current_box, bm->current_layer, wcLayerThick);
 			wcLayerThick += small_num;
 		}
+        current_layer_sed = -1;
 
 		/* If need be determine depth specific biological parameters */
 		if (numwclayer > 1)

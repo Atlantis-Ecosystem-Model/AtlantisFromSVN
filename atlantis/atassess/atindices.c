@@ -445,7 +445,8 @@ void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id) {
             case FISH:
             case MANGROVES:
             case MARSHES:
-				/* ignore the vertebrates */
+            case FISH_INVERT:
+				/* ignore the vertebrates and age structured fished invertebrates (for now) */
 				break;
 
 			case PL_BACT:

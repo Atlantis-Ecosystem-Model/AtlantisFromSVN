@@ -690,6 +690,7 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->UseHardFeedingWindow = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "UseHardFeedingWindow");
     bm->flag_satiation = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_satiation");
     bm->flag_shrinkfat = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_shrinkfat");
+    bm->flag_predratiodepend = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_predratiodepend");
 
 	bm->flag_rel_cover = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_rel_cover");
 	bm->flag_report_water_detritus = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_report_water_detritus");
@@ -2928,15 +2929,36 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, predcase_id);
 
 	/* Check the predcase of the invertebrates */
-	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+    bm->need_predcomp_params = 0;
+    bm->need_tot_pred = 0;
+    for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].isVertebrate == FALSE){
 			if(FunctGroupArray[sp].isPredator == TRUE){
-				if ((int) (FunctGroupArray[sp].speciesParams[predcase_id]) == 3)
-					quit("Invalid predcase for %s\n", FunctGroupArray[sp].groupCode);
-			}
+                switch ((int) (FunctGroupArray[sp].speciesParams[predcase_id])) {
+                    case eat_ecosim:
+                        quit("Invalid predcase for %s\n", FunctGroupArray[sp].groupCode);
+                        break;
+                    case eat_ratio_dependent:
+                    case eat_crowley_martin:
+                        bm->need_predcomp_params = 1;
+                        bm->need_tot_pred = 1;
+                        if (!bm->flag_predratiodepend)
+                            quit("You have a predcase mismatch - flag_predratiodepend is set to 0 but at least one predcase is set to %d. If you want to keep that predcase set flag_predratiodepend to 1. If you do not actually want to be using raito dependent functional feeding responses then set the predcase of %s to another setting (e.g. one of the Holling classes)\n", (int) (FunctGroupArray[sp].speciesParams[predcase_id]), FunctGroupArray[sp].groupCode);
+                        break;
+                    case eat_hassel_varley:
+                        bm->need_tot_pred = 1;
+                        if (!bm->flag_predratiodepend)
+                            quit("You have a predcase mismatch - flag_predratiodepend is set to 0 but at least one predcase is set to %d. If you want to keep that predcase set flag_predratiodepend to 1. If you do not actually want to be using raito dependent functional feeding responses then set the predcase of %s to another setting (e.g. one of the Holling classes)\n", (int) (FunctGroupArray[sp].speciesParams[predcase_id]), FunctGroupArray[sp].groupCode);
+                        break;
+                    default:
+                        if (bm->flag_predratiodepend)
+                            quit("You have a predcase mismatch - flag_predratiodepend is set to 1 but the predcase for %s is not set to a ratio dependent functional feeding responses setting (%d). You need to reset the predcase or flag_predratiodepend\n", FunctGroupArray[sp].groupCode, (int) (FunctGroupArray[sp].speciesParams[predcase_id]));
+                        break;
+                }
+            }
 		}
 	}
-
+    
 	//Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, catcheater_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagactive_id);
 
@@ -3058,6 +3080,9 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
     bm->li_a_invert =  Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, proportion_check, "li_a_invert");
     bm->li_b_invert =  Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, proportion_check, "li_b_invert");
 
+    //if(bm->flag_hassel_varley_on)
+    //    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, hvm_id);
+
 	/* Detritus handling parameters (transfer rates to sediment by filter feeders,
 	 and reference levels for omnivores supplementing on detritus) */
 
@@ -3093,6 +3118,10 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, pR_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, li_a_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, li_b_id);
+
+	/* Read in li_a and li_b for inverts */
+	bm->li_a_invert = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "li_a_invert");
+	bm->li_a_invert = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "li_b_invert");
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Assimilation_Efficiency");
 	if (attributeGroup == NULL)
@@ -3241,7 +3270,7 @@ static void Read_Fish_Respiration_Values(MSEBoxModel *bm, char *fileName, xmlNod
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if (FunctGroupArray[sp].groupType == FISH)
+			if ((FunctGroupArray[sp].groupType == FISH) || (FunctGroupArray[sp].groupType == FISH_INVERT))
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_fish;
 			else if (FunctGroupArray[sp].groupType == SHARK)
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_shark;
@@ -3397,7 +3426,9 @@ static void Read_Detritus_Conversion_Values(MSEBoxModel *bm, char *fileName, xml
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if ((FunctGroupArray[sp].groupType == FISH) || (FunctGroupArray[sp].groupType == SHARK) || (FunctGroupArray[sp].groupType == REPTILE))
+			if (FunctGroupArray[sp].groupType == FISH_INVERT)
+                FunctGroupArray[sp].speciesParams[FDL_id] = FDL_benth;
+            else if ((FunctGroupArray[sp].groupType == FISH) || (FunctGroupArray[sp].groupType == SHARK) || (FunctGroupArray[sp].groupType == REPTILE))
 				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_fish;
 			else
 				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_top;
@@ -4814,7 +4845,7 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp) {
 	/* TODO: Change these to species values - read in a value per group. */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if (FunctGroupArray[sp].groupType == FISH)
+			if ((FunctGroupArray[sp].groupType == FISH) || (FunctGroupArray[sp].groupType == FISH_INVERT))
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_fish;
 			else if (FunctGroupArray[sp].groupType == SHARK)
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_shark;
@@ -4825,7 +4856,7 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp) {
 			else
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_mammal;
 
-			if (FunctGroupArray[sp].groupType == FISH)
+			if ((FunctGroupArray[sp].groupType == FISH) || (FunctGroupArray[sp].groupType == FISH_INVERT))
 				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_fish;
 			else if (FunctGroupArray[sp].groupType == SHARK)
 				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_shark;
@@ -4836,7 +4867,9 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp) {
 			else
 				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_mammal;
 
-			if ((FunctGroupArray[sp].groupType == FISH) || (FunctGroupArray[sp].groupType == SHARK))
+            if (FunctGroupArray[sp].groupType == FISH_INVERT)
+                FunctGroupArray[sp].speciesParams[FDL_id] = FDL_benth;
+			else if ((FunctGroupArray[sp].groupType == FISH) || (FunctGroupArray[sp].groupType == SHARK))
 				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_fish;
 			else
 				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_top;

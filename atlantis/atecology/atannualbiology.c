@@ -669,21 +669,38 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 						temp_val -= 364;
 						countback++;
 					}
-					for(i = countback; i > 0; i--){
-						EMBRYO[sp].StartDay[cohort][lid+countback] = EMBRYO[sp].StartDay[cohort][lid] - 364 * (countback - i);
-						if(EMBRYO[sp].StartDay[cohort][lid+countback] < 2)
-							EMBRYO[sp].StartDay[cohort][lid+countback] = 2;
-						EMBRYO[sp].EndDay[cohort][lid+countback] = EMBRYO[sp].EndDay[cohort][lid] - 364 * (countback - i);
-						EMBRYO[sp].RecruitPeriod[lid+countback] = Recruit_Period_sp;
 
-						if(bm->which_check == sp){
-							fprintf(llogfp, "%s-%d countback: %d, newlid: %d, StartDay: %d, EndDay: %d (orig lid: %d StartDay: %d EndDay: %d)\n",
-								FunctGroupArray[sp].groupCode, cohort, countback, lid+countback, EMBRYO[sp].StartDay[cohort][lid+countback], 
-								EMBRYO[sp].EndDay[cohort][lid+countback], lid, EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].EndDay[cohort][lid]);
-						}
+					/* Try not increasing the size of the queue - just update the numbers */
+					temp_val = EMBRYO[sp].StartDay[cohort][0];
+
+					EMBRYO[sp].StartDay[cohort][0] = temp_val - 365 * countback;
+					EMBRYO[sp].EndDay[cohort][0] = EMBRYO[sp].EndDay[cohort][0] - 365 * countback;
+
+//					fprintf(llogfp, "%s-%d countback: %d, newlid: %d, StartDay: %d, EndDay: %d (orig lid: %d StartDay: %d EndDay: %d)\n",
+//						FunctGroupArray[sp].groupCode, cohort, countback, lid+countback, EMBRYO[sp].StartDay[cohort][lid],
+//						EMBRYO[sp].EndDay[cohort][lid], lid, EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].EndDay[cohort][lid]);
+
+					/* Now adjust the rest of the queue */
+					for(i = 1; i < EMBRYO[sp].num_in_larval_queue; i++){
+						EMBRYO[sp].StartDay[cohort][i] = EMBRYO[sp].StartDay[cohort][i - 1] + 365;
+						EMBRYO[sp].EndDay[cohort][i] = EMBRYO[sp].EndDay[cohort][i - 1] + 365;
 					}
-					EMBRYO[sp].StartDay[cohort][lid] -= 364 * countback;
-					EMBRYO[sp].EndDay[cohort][lid] -= 364 * countback;
+//					for(i = countback; i > 0; i--){
+//						EMBRYO[sp].StartDay[cohort][lid+countback] = EMBRYO[sp].StartDay[cohort][lid] - 364 * (countback - i);
+//						if(EMBRYO[sp].StartDay[cohort][lid+countback] < 2)
+//							EMBRYO[sp].StartDay[cohort][lid+countback] = 2;
+//						EMBRYO[sp].EndDay[cohort][lid+countback] = EMBRYO[sp].EndDay[cohort][lid] - 364 * (countback - i);
+//						EMBRYO[sp].RecruitPeriod[lid+countback] = Recruit_Period_sp;
+//
+					//
+//						if(bm->which_check == sp){
+//							fprintf(llogfp, "%s-%d countback: %d, newlid: %d, StartDay: %d, EndDay: %d (orig lid: %d StartDay: %d EndDay: %d)\n",
+//								FunctGroupArray[sp].groupCode, cohort, countback, lid+countback, EMBRYO[sp].StartDay[cohort][lid+countback],
+//								EMBRYO[sp].EndDay[cohort][lid+countback], lid, EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].EndDay[cohort][lid]);
+//						}
+//					}
+//					EMBRYO[sp].StartDay[cohort][lid] -= 364 * countback;
+//					EMBRYO[sp].EndDay[cohort][lid] -= 364 * countback;
 
 					if(EMBRYO[sp].StartDay[cohort][lid] < 2)
 						EMBRYO[sp].StartDay[cohort][lid] = 2;
@@ -816,25 +833,29 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
                         prod_scalar = 1.0;
                     else
                         prod_scalar = adults_spawning[stock_id];
-					EMBRYO[sp].num_recruits[i][j][ngene][lid] = KDENR[sp][stock_id] * prod_scalar * vertdistrib * bm->recruit_hdistrib[ngene][i][sp] / ngenes;
 
-					/* Update total number of potential recruits
-					that were spawned last year (before model began)
-					and arriving this year (first year of model run).
-					All potential recruits spawned year one will
-					happen explicitly in the run so no calculations
-					needed here - or will end up with too many of them!!!! */
-					EMBRYO[sp].Larvae[stock_id][ngene][lid] += EMBRYO[sp].num_recruits[i][j][ngene][lid];
+					/* Calculate the number of recruits for each spawning event that will happen before the start of the model */
+                    for(k = lid; k < larval_queue_extension; k++){
+						EMBRYO[sp].num_recruits[i][j][ngene][k] = KDENR[sp][stock_id] * prod_scalar * vertdistrib * bm->recruit_hdistrib[ngene][i][sp] / ngenes;
 
-					/**/
-					if (do_debug && (sp == bm->which_check)) {
-						fprintf(llogfp,
-							"%s, num_recruits_old_start-%d-%d: %e, VERTembryo%s-%d: %e (old: %e), KDENR: %e, adults_spawning: %e, vertdistrib: %e, bm->recruit_hdistrib%d-%s: %e, ngenes: %e\n",
-								FunctGroupArray[sp].groupCode, i, j, EMBRYO[sp].num_recruits[i][j][ngene][lid], FunctGroupArray[sp].groupCode, stock_id,
-								EMBRYO[sp].Larvae[stock_id][ngene][lid], EMBRYO[sp].Larvae[stock_id][ngene][lid], KDENR[sp][stock_id], adults_spawning[stock_id], vertdistrib, i,
-								FunctGroupArray[sp].groupCode, bm->recruit_hdistrib[ngene][i][sp], ngenes);
-					}
-					/**/
+						/* Update total number of potential recruits
+						that were spawned last year (before model began)
+						and arriving this year (first year of model run).
+						All potential recruits spawned year one will
+						happen explicitly in the run so no calculations
+						needed here - or will end up with too many of them!!!! */
+						EMBRYO[sp].Larvae[stock_id][ngene][k] += EMBRYO[sp].num_recruits[i][j][ngene][k];
+
+						/**/
+						if (do_debug && (sp == bm->which_check)) {
+							fprintf(llogfp,
+								"%s, num_recruits_old_start-%d-%d: %e, VERTembryo%s-%d: %e (old: %e), KDENR: %e, adults_spawning: %e, vertdistrib: %e, bm->recruit_hdistrib%d-%s: %e, ngenes: %e\n",
+									FunctGroupArray[sp].groupCode, i, j, EMBRYO[sp].num_recruits[i][j][ngene][k], FunctGroupArray[sp].groupCode, stock_id,
+									EMBRYO[sp].Larvae[stock_id][ngene][k], EMBRYO[sp].Larvae[stock_id][ngene][k], KDENR[sp][stock_id], adults_spawning[stock_id], vertdistrib, i,
+									FunctGroupArray[sp].groupCode, bm->recruit_hdistrib[ngene][i][sp], ngenes);
+						}
+						/**/
+                    }
 				}
 			}
 		}

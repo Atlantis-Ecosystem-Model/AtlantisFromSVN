@@ -293,7 +293,7 @@
 
  *********************************************************************/
 //TODO: Change all defines to capitals or enums.
-//TODO: dtype - chnage to enum.
+//TODO: dtype - change to enum.
 //TODO: Split box model into more structs - one struct per data type.
 
 #ifdef LINK_ENABLED
@@ -868,9 +868,17 @@ typedef enum{
 /******* Fisheries parameters *******/
 
 /* id for BoxMapKey array for catch and effort time series */
-#define catchkey_id 0
-#define discardkey_id 1
-#define rects_key_id 2
+typedef enum {
+    catchkey_id = 0,
+    discardkey_id,
+    rects_key_id,
+    industts_key_id,
+    raints_key_id,
+    num_boxts_ids
+} BOX_TS_ID_LIST;
+
+#define raints_id 0
+#define K_num_id_ts 1
 
 /* id number of fisheries targeting the group, any other fisheries are bycatch only */
 #define tot_target_id 23
@@ -1524,6 +1532,7 @@ typedef enum {
 	recover_mult_id,
 	recover_start_id,
 	Speed_id,
+    hvm_id,
 	vla_id,
 	vlb_id,
 	predcase_id,
@@ -3139,6 +3148,7 @@ typedef struct {
     double use_impact;
     double forest_value;
     double tourism_visits;
+    double local_enviro;
     double tourism_infrastructure;
     double nonrenewable_resources;
     double reserve_demand;
@@ -4251,6 +4261,7 @@ typedef struct {
     int K_max_num_occupations;    /**< Maximum number of occupations being considered dynamically in the model */
     int K_max_num_hitclass;       /**< Maximum number of hit classes for vessels being used dynamically in the model */
     int K_num_oil_companies;      /**< Number of oil companies explicitly modelled */
+    int flag_prorata_jobs;        /**< Flag indicating whether prorata jobs or read them in per settlement */
     
     char **IndustryParamNAME;     /**< Array of industry parameter names */
     
@@ -4442,6 +4453,10 @@ typedef struct {
     double dredge_area;
     double dredge_fines_mass;
     
+    FisheryTimeSeries *tsIndust; /**< List of recruit time series (one per box) - use a FisheryTimeSeries as want a list of time series not just one time series */
+    int tsIndusttype; /**< Whether to use interpolated or last valid entries from time-series */
+    int ntsIndust;    /**< Number of time series - typically one per box */
+    int *tsIndustid; /**< Array matching boxmodel species ids to recruits time series entry ids */
     /*@}*/
 
 
@@ -4517,6 +4532,8 @@ typedef struct {
     
     int K_num_soil_layers;  /**< Number of soil layers */
     int soil_model_active;  /* Flag indicating whether soil model associated with mangroves active */
+
+    int K_num_catchments;         /**< Number of catchments for tracking deforestation plumes */
 
 	int K_num_bed_types; /**< Total number of seabed types in the model */
 	int K_num_cover_types; /**< Total number of benthic habitat (cover) types in the model */
@@ -4645,8 +4662,12 @@ typedef struct {
 	int flag_report_water_detritus; /* Flag whether to include detritus in the water column in reporting numbers. Traditionallty we have only counted DR and DL in the sediment */
 	int flag_olddiet; /**< Whether want to reproduce the old way of mapping diets or not - best not to, but just in case */
 	int UseHardFeedingWindow; /**< Whether using heaviside step function for feeding or smoother curves */
-    int flag_satiation; /**< Flag to indicate whether using satiation of feeding functions - especially for standard form of functional responses */ 
+    int flag_satiation; /**< Flag to indicate whether using satiation of feeding functions - especially for standard form of functional responses */
     int flag_shrinkfat; /**< Flag to indicate whetehr the growth of fish allows fish to lose fat (1) or not (0) */
+    
+    int flag_predratiodepend; /**< Flag indicating whether using any ratio dependent feeding functions */
+    int need_predcomp_params; /**< Flag indicating whether need to allow for predator interferernce */
+    int need_tot_pred; /**< Flag indicating whether need to allow for calculation of total predator biomass */
     
     int flag_aquacult_on;  /**<Flag indicating whether aquaculture is on in model */
     int flag_stocking_on;  /**<Flag indicating whether stocking is on in model or not */
@@ -4686,7 +4707,6 @@ typedef struct {
 	ContaminantStructure **contaminantStructure;
 
 	double X_CN; /**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
-
     double li_a_invert; /**< Coefficient in size of invertebrates - so can be caught by size selective gear */
     double li_b_invert; /**< Exponent in size of invertebrates - so can be caught by size selective gear */
 

@@ -1099,7 +1099,7 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 				EMBRYO[species].Larvae[stock_id][ngene][qid] = KDENR_sp / ng;
 			break;
 		case chl_recruit: /* Proportional to primary productivity */
-			EMBRYO[species].Larvae[stock_id][ngene][qid] += recSTOCK[species][stock_id] * PP_sp * bm->cell_vol * (CHLa / ref_chl);
+			EMBRYO[species].Larvae[stock_id][ngene][qid] += recSTOCK[species][stock_id] * PP_sp * (CHLa / ref_chl);  // Removed " * bm->cell_vol" as should be relative concentration not bulk amount for the cell
 			break;
 		case rand_recruit: /* Random - follows lognormal */
 			if (EMBRYO[species].readytospawn[stock_id] == 1)
@@ -1242,8 +1242,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
             temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp  + recSTOCK[species][stock_id] * EMBRYO[species].Larvae[stock_id][ngene][qid]));
 
             break;
-		case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
-		 dependence on plankton levels */
+		case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and dependence on plankton levels */
 			step1 = Util_Logx_Result(-lognorm_mu, lognorm_sigma);
 			step2 = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species]
 					* stock_prop[species][stock_id])) * (plankton / ref_chl);
@@ -1266,7 +1265,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 			temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species]
 					* stock_prop[species][stock_id]));
 
-			if ((bm->dayt >= recover_start_sp) && (bm->dayt <= (recover_start_sp + recover_subseq))) {
+			if ((bm->dayt >= recover_start_sp) && (bm->dayt <= (recover_start_sp + recover_subseq * 365.0))) {
 				temprec *= recover_mult_sp;
 				fprintf(llogfp, "Time: %e, species %s has had a prescribed recovery event (temprec = %e)\n", bm->dayt, FunctGroupArray[species].groupCode, temprec);
 			}
@@ -1290,7 +1289,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 				temprec = jack_a * jack_B;
 			break;
 		case baltic_ricker: /* Baltic version of the ricker */
-            temprec = 1000 * recSTOCK[species][stock_id] * Ralpha_sp * bm->totfishpop[species] * bm->X_CN * mg_2_tonne
+            temprec = 1000.0 * recSTOCK[species][stock_id] * Ralpha_sp * bm->totfishpop[species] * bm->X_CN * mg_2_tonne
                 * stock_prop[species][stock_id] * exp( -1.0 * Rbeta_sp * bm->totfishpop[species] * bm->X_CN * mg_2_tonne * stock_prop[species][stock_id]);
 			break;
 		default:
@@ -3099,6 +3098,7 @@ void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call
 			stock_prop[sp][stock_id] += bm->stock_struct_prop[sp][n][stock_id] * scale;
             overall_tot += bm->stock_struct_prop[sp][n][stock_id] * scale;
 		}
+        
 	}
 
 	/* Find total amount */
@@ -3110,7 +3110,6 @@ void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call
         }
         amt += stock_prop[sp][n];
     }
-
 	*remnant = amt;
 
 	/* Error tracking *
@@ -4196,7 +4195,7 @@ double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int
 	 after "recovery_span" years of depressed stock levels */
 		spawned_biomass = (stock_scalar1 * BHalpha_sp * spawning_biomass / (BHbeta_sp + pop_spawning_biomass));
 
-		if (recover_help[species][0] && (recover_help_set[species] <= bm->dayt - (recover_span * recover_subseq))) {
+		if (recover_help[species][0] && (recover_help_set[species] <= bm->dayt - (recover_span * recover_subseq))) {  // TODO: Should this be + recover * 365?
 			spawned_biomass *= recover_mult_sp;
 			if (recover_help[species][1]) {
 				fprintf(llogfp, "Time: %e, species %s has had a recovery event (spawned_biomass = %e)\n", bm->dayt, FunctGroupArray[species].groupCode, spawned_biomass);
@@ -4207,7 +4206,7 @@ double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int
 	case force_recover_recruit: /* Spawn has a pre-specified recovery encouraging boost of recruits */
 		spawned_biomass = (stock_scalar1 * BHalpha_sp * spawning_biomass / (BHbeta_sp + pop_spawning_biomass));
 
-		if ((bm->dayt >= recover_start_sp) && (bm->dayt <= (recover_start_sp + recover_subseq))) {
+		if ((bm->dayt >= recover_start_sp) && (bm->dayt <= (recover_start_sp + recover_subseq * 365.0))) {
 			spawned_biomass *= recover_mult_sp;
 			fprintf(llogfp, "Time: %e, species %s has had a prescribed recovery event (spawned_biomass = %e)\n", bm->dayt, FunctGroupArray[species].groupCode, spawned_biomass);
 		}

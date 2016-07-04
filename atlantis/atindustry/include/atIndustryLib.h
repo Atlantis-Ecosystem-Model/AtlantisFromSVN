@@ -121,10 +121,14 @@ void Do_Simple_Shipping(MSEBoxModel *bm, double ***newwc, double ***newsed);
 void Do_Simple_Dredging(MSEBoxModel *bm, double ***newwc, double ***newsed);
 
 void area_of_influence(MSEBoxModel *bm, int this_city, FILE *llogfp);
+void calc_new_indicators(MSEBoxModel *bm, FILE *llogfp);
+
 void get_access(MSEBoxModel *bm, int b, FILE *llogfp, double *road_accessibility, double *dist_to_sea, int *ramp_id );
 void get_access_land(MSEBoxModel *bm, int b, FILE *llogfp, double *dist_to_land );
 void get_C(MSEBoxModel *bm, int b, FILE *llogfp);
+int get_slope_index (MSEBoxModel *bm, double  slope);
 
 void Find_Coastal_Boxes(MSEBoxModel *bm, int b);
+
 
 #endif /*ATINDUSTRYLIB_H_*/

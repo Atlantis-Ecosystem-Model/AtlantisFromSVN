@@ -517,6 +517,54 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 		}
 
 	}
+    
+    return;
+}
+
+/**
+ * \brief Calculate amount of competition between predators
+ *
+ * Calculate the amount of predator biomass and competiton for ratio dependent fucntional feeding responses
+ *
+ */
+void Get_Predator_Competition(MSEBoxModel *bm, int sp_id, int cohort, long double *tot_pred, long double *tot_pred_comp_sp, FILE *llogfp) {
+    
+    /*
+    double ans_tot_pred = 0.0;
+    double ans_tot_pred_comp = 0.0;
+    
+    if (!bm->need_predcomp_params ) { // Just need total predation but not competition
+        for (predID = 0; predID < bm->K_num_tot_sp; predID++) {
+            for (cohort = 0; cohort < FunctGroupArray[predID].numCohortsXnumGenes; cohort++) {
+                pid = FunctGroupArray[predID].totNTracers[cohort];
+            
+                if ( !current_layer ) { // Need sediment based predators
+                    if ( FunctGroupArray[predID].isEpiFauna )
+                        ans_tot_pred += bm->boxes[bm->current_box].epi[pid] * FunctGroupArray[sp_id].habitatCoeffs[EPIFAUNA] * epi_dim_correction;
+                    ans_tot_pred += bm->boxes[bm->current_box].sm.tr[bm->current_layer][pid] * FunctGroupArray[sp_id].habitatCoeffs[SED] * sm_dim_correction;
+                    ans_tot_pred += bm->boxes[bm->current_box].tr[bm->current_layer][pid] * FunctGroupArray[sp_id].habitatCoeffs[WC] * wc_dim_correction;
+                } else {
+                    ans_tot_pred += bm->boxes[bm->current_box].sm.tr[bm->current_layer][pid] * FunctGroupArray[sp_id].habitatCoeffs[SED] * sm_dim_correction;
+                    ans_tot_pred += bm->boxes[bm->current_box].tr[bm->current_layer][pid] * FunctGroupArray[sp_id].habitatCoeffs[WC] * wc_dim_correction;
+                }
+            }
+        }
+
+    } else { // Need to include predator competition - where it is sum(competition param * pred biomass)
+        for (predID = 0; predID < bm->K_num_tot_sp; predID++) {
+            if (current_layer_sed > -1) { // Need sediment based predators
+                    
+            } else if (current_layer_sed > 0) {
+                    
+            } else {
+                    
+            }
+        }
+    }
+    
+  */
+    
+    return;
 }
 
 /**
@@ -560,12 +608,39 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	int zero_out = 0;
 	int catcheater = (int) (FunctGroupArray[sp_id].speciesParams[catcheater_id]);
 	double denom_step = 0.0;
-    double pred_comp_sp = 1.0, sp_hvm = 1.0; // TODO: read in
-    double tot_pred = sp; //TODO: calculate
+    double sp_hvm = FunctGroupArray[sp_id].speciesParams[hvm_id];
+    long double tot_pred_comp_sp, tot_pred;
 	long double scalar = 1.0;
 	long double scaled_clear;
+    
+    /* Get total predation biomass if needed */
+    switch (flagcase) {
+        case eat_parslow_holling2: /* Do not need predator biomass and competition */
+        case eat_parslow_holling1:
+        case eat_parslow_holling3:
+        case eat_ecosim:
+        case eat_minmax:
+        case eat_holling3size:
+        case eat_std_holling1:
+        case eat_std_holling2:
+        case eat_std_holling3:
+        case eat_std_holling4:
+            tot_pred_comp_sp = 1.0;
+            tot_pred = sp;
+            break;
+        case eat_ratio_dependent: /* Ones that need predator biomass and competition */
+        case eat_hassel_varley:
+        case eat_crowley_martin:
+            Get_Predator_Competition(bm, sp_id, cohort, &tot_pred, &tot_pred_comp_sp, llogfp);
+            break;
+        default:
+            quit("No such pred_case defined (%d) - value must be between 0 and 5 currently\n", flagcase);
+            break;
+            
+    }
 
 
+    
 //	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 //		fprintf(llogfp,
 //				"EAT parameters: flagcase = %d, box %d:%d, sp_id = %s, cohort = %d, sp = %.20e, C_sp = %.20e, mum_sp = %.20e, KL_sp = %.20e, KU_sp = %.20e, vl_sp = %.20e, ht_sp = %.20e, E1_sp = %.20e, E2_sp = %.20e, EDL_sp = %.20e, EDR_sp = %.20e, sp_feed_while_spawn = %d,  sp_spawn_now = %d, chrt_mat = %.20e\n",
@@ -723,7 +798,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		CLEAR = sp * vl_sp * tot_prey / (1.0 + vl_sp * ht_sp);
 		break;
 	case eat_ratio_dependent: /* See Abrams & Ginzburg paper plus Kinzey & Punt 2009  for more details */
-        CLEAR = sp * C_sp * tot_prey / (1.0 + C_sp * ht_sp * tot_prey + pred_comp_sp * tot_pred);
+        CLEAR = sp * C_sp * tot_prey / (1.0 + C_sp * ht_sp * tot_prey + tot_pred_comp_sp);
 		break;
     case eat_std_holling1:
         CLEAR = sp * C_sp;
@@ -742,7 +817,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
         CLEAR = sp * C_sp * tot_prey / ( small_num + C_sp * ht_sp * tot_prey + step1 );
         break;
     case eat_crowley_martin:
-        CLEAR = sp * C_sp * tot_prey / ((1.0 + C_sp * ht_sp * tot_prey) * (1.0 + pred_comp_sp * tot_pred));
+        CLEAR = sp * C_sp * tot_prey / ((1.0 + C_sp * ht_sp * tot_prey) * (1.0 + tot_pred_comp_sp));
         break;
 	default:
 		quit("No such pred_case defined (%d) - value must be between 0 and 5 currently\n", flagcase);
@@ -999,10 +1074,10 @@ void Do_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, int flagcase, do
     case eat_std_holling4:
     case eat_hassel_varley:
     case eat_crowley_martin:
-        spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * E_sp * scalar / (tprey + small_num);
+        spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * scalar / (tprey + small_num);
         break;
     case eat_std_holling3:
-        spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * E_sp * scalar / (tprey + small_num);
+        spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * scalar / (tprey + small_num);
         break;
 	default:
 		quit("No such pred_case defined (%d) - value must be between 0 and 5 currently\n", flagcase);
@@ -1073,8 +1148,7 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	/* Start with grazing on bacteria - in m-3 */
 	SPgrazePB = (spGRAZEinfo[LabDetIndex][0][WC] * bact_DL / (DL + small_num) + spGRAZEinfo[RefDetIndex][0][WC] * bact_DR / (DR + small_num)) * PB_scale;
 
-	SPgrazeBB = (spGRAZEinfo[LabDetIndex][0][SED] * sedbact_DL / (DLsed + small_num) + spGRAZEinfo[RefDetIndex][0][SED] * sedbact_DR / (DRsed + small_num))
-			* BB_scale;
+	SPgrazeBB = (spGRAZEinfo[LabDetIndex][0][SED] * sedbact_DL / (DLsed + small_num) + spGRAZEinfo[RefDetIndex][0][SED] * sedbact_DR / (DRsed + small_num)) * BB_scale;
 
 	FunctGroupArray[guild].GrazeLive[cohort] += SPgrazePB + SPgrazeBB;
 
@@ -1635,6 +1709,9 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
  */
 void Avail(int aerob_case, double sp, double Depth, double *avail_sp) {
 	double BotDpth, TopDpth, PercentDpth;
+    
+    if (current_layer_sed < 0)
+        quit("Avail: What are we doing in the sediment if current_layer_sed < 0?\n");
 
 	/* Get the top and bottom depth*/
 	BotDpth = current_layer_sed * smLayerThick + smLayerThick;

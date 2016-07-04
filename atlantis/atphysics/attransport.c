@@ -202,8 +202,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 							if(bm->mirror_invalid){
 								kk = k;  // out of desperation equate the source and destinaiton layers
 							} else {
-								quit("You have an exchange_amt of %e coming from cell box %d layer %d, destination entry %d, but you have destination box of %d and layer %d, which isn't valid\n",
-									bm->hd.exch[b][k][d], b, k, d, bb, kk);
+								quit("You have an exchange_amt of %e coming from cell box %d layer %d, destination entry %d, but you have destination box of %d and layer %d, which isn't valid\n", bm->hd.exch[b][k][d], b, k, d, bb, kk);
 							}
 
 						}

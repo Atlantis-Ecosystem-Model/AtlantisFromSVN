@@ -528,6 +528,13 @@ void readBoxGeom(FILE *fp, char *name, Box *b)
 
     if( b->bnd->np < 3 )
 		quit("readBoxGeom: less than 3 points in boundary in bgm file %s!\n", name);
+
+    /* Check that the inside point is inside the box boundary */
+
+    if(pointinpoly(b->inside, *b->bnd) <= 0){
+    	quit("readBoxGeom: inside point in box %d is not inside the box boundary. Please hand edit your bgm file and fix\n", b->n);
+    }
+
 }
 
 /*******************************************************************//**

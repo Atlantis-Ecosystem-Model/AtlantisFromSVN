@@ -297,6 +297,9 @@ void HumanPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
     xmlNodePtr groupingNode;
     
     groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Racial_Group_Properties", "", "", "");
+    
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_prorata_jobs", "Flag indicating whetehr to prorata population allocation (1) or read it in per settlement (0)", "", XML_TYPE_FLOAT, "0");
+    bm->flag_prorata_jobs = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "logo_aquaculture");
 
     Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "estab_pop", "Initial total population per ethnic group", "people", XML_TYPE_FLOAT);
     Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "gdp_per_cap", "GDP per capita per ethnic group", "$/person", XML_TYPE_FLOAT);
@@ -362,7 +365,10 @@ void TerrestrialPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
     Util_XML_Create_Node_Next_Line(fp, fileName, childGroupNode, "^num_mine_present", "Number of mines present", "", XML_TYPE_INTEGERARRAY);
     Util_XML_Create_Node_Next_Line(fp, fileName, childGroupNode, "^num_service_present", "Number of service operations present", "", XML_TYPE_INTEGERARRAY);
     Util_XML_Create_Node_Next_Line(fp, fileName, childGroupNode, "^road_map", "Whether a road is present in the box", "", XML_TYPE_INTEGERARRAY);
-    
+    Util_XML_Create_Node_Next_Line(fp, fileName, childGroupNode, "^tourism_infrastructure", "Level of tourism infrastructure", "", XML_TYPE_FLOATARRAY);
+    Util_XML_Create_Node_Next_Line(fp, fileName, childGroupNode, "^service_capital", "Level of service capital", "", XML_TYPE_FLOATARRAY);
+    Util_XML_Create_Node_Next_Line(fp, fileName, childGroupNode, "^tourism_state", "State of tourism", "", XML_TYPE_FLOATARRAY);
+
     if (TerrestrialPrms.logo_aquaculture)
         Util_XML_Create_Node_Next_Line(fp, fileName, childGroupNode, "^num_pens", "Number of aquacuture pens present per box", "", XML_TYPE_INTEGERARRAY);
     if (TerrestrialPrms.logo_fishing)
@@ -755,6 +761,9 @@ void SettlementEthnic_XMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 
 void SettlementPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
     xmlNodePtr groupingNode;
+    int this_city;
+    char prmString[BMSLEN];
+    char noteString[BMSLEN];
     
     groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Settlement_Properties", "", "", "");
 
@@ -762,6 +771,14 @@ void SettlementPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
     Parse_File(bm, fp, fileName, groupingNode, "SettlementBeds", "^prop_beds", "Proportion of employees living locally per industry", "", XML_TYPE_FLOATARRAY, tot_num_land_uses, TRUE, Create_Industry_XMLNodes, SettlementBeds_XMLFunction);
     Parse_File(bm, fp, fileName, groupingNode, "SettlementEmployed", "^num_employed", "Number of employed people for that land use per settlement", "", XML_TYPE_FLOATARRAY, tot_num_land_uses, TRUE, Create_Industry_XMLNodes, SettlementEmployed_XMLFunction);
     Parse_File(bm, fp, fileName, groupingNode, "SettlementEthnic", "^ethnic_prop", "Proportional population make up for the city", "", XML_TYPE_FLOATARRAY, bm->K_max_active_cities, TRUE, Create_City_XMLNodes, SettlementEthnic_XMLFunction);
+    
+    if(!bm->flag_prorata_jobs) {
+        for (this_city = 0; this_city < bm->K_max_active_cities; this_city++) {
+            sprintf(prmString,"^jobs_city_%d", this_city);
+            sprintf(noteString,"Jobs per city for city %d", this_city);
+            Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, prmString, noteString, "", XML_TYPE_FLOATARRAY);
+        }
+    }
     
 }
 

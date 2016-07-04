@@ -26,14 +26,12 @@ int Get_animal_collision_size(MSEBoxModel *bm, int sp, int cohort, int b, FILE *
 int Collision_Risk(MSEBoxModel *bm, int b, double shipping_area, FILE *llogfp);
 int get_elev_index(MSEBoxModel *bm, int b, FILE *llogfp);
 int get_rain_index(MSEBoxModel *bm, int b, FILE *llogfp);
-int get_slope_index (MSEBoxModel *bm, double  slope);
 
 double get_harvestable(MSEBoxModel *bm, int b, FILE *llogfp);
 double Shipping_Scalar(MSEBoxModel *bm, int change_id, int size_based_case, int sz, FILE *llogfp);
 double random_variance(int rnd_type, double m, double bias, double cv);
 
 void allocate_jobs( MSEBoxModel *bm, int this_city, FILE *llogfp, double new_in_town );
-void calc_new_indicators(MSEBoxModel *bm, FILE *llogfp);
 void check_residency(MSEBoxModel *bm, int indust_id, double live_local);
 void Close_Landuse_Output_Files(MSEBoxModel *bm);
 void do_climate_economic_forcing(MSEBoxModel *bm, FILE *llogfp);

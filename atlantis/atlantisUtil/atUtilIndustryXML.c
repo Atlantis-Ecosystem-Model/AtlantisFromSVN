@@ -648,10 +648,10 @@ void Util_XML_LandUse_Map(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
     
     attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
     if (attributeGroup == NULL)
-        quit("readSoilParamXML - %s attribute group not found.\n", errorString);
+        quit("readLandMapXML - %s attribute group not found.\n", errorString);
     
     if (verbose)
-        printf("Read soil map parameters %s\n", paramName);
+        printf("Read land use parameters %s\n", paramName);
     
     if (Util_XML_Read_Array_Double(ATLANTIS_INDUSTRY_ATTRIBUTE, fileName, errorString, attributeGroup, checkType, paramName, &values, bm->nbox)
         == FALSE) {
@@ -714,9 +714,58 @@ void Util_XML_LandUse_Map(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
         for (b = 0; b < bm->nbox; b++) {
             bm->boxes[b].land.road = (int) values[b];
         }
+    } else if(strcmp(paramName,"tourism_infrastructure") == 0){
+        for (b = 0; b < bm->nbox; b++) {
+            bm->boxes[b].land.tourism_infrastructure = values[b];
+        }
+    } else if(strcmp(paramName,"service_capital") == 0){
+        for (b = 0; b < bm->nbox; b++) {
+            bm->boxes[b].land.service_capital = values[b];
+        }
+    } else if(strcmp(paramName,"tourism_state") == 0){
+        for (b = 0; b < bm->nbox; b++) {
+            bm->boxes[b].land.tourism_state = values[b];
+        }
     }
     
-    
     free(values);
+    free(nodeName);
+}
+
+/*
+ * brief\ Reading in jobs per settlement
+ *
+ */
+
+void Util_XML_Load_Jobs(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType) {
+    int this_city, njobs;
+    xmlNodePtr attributeGroup;
+    double *values = 0;
+    char errorString[STRLEN];
+    char paramString[STRLEN];
+    char *nodeName = Util_Get_Node_Name(parent);
+    
+    for (this_city = 0; this_city < bm->K_max_active_cities; this_city++) {
+        sprintf(paramString, "%s_%d", paramName, this_city);
+        sprintf(errorString, "%s/%s", nodeName, paramName);
+    
+        attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
+        if (attributeGroup == NULL)
+            quit("readJobsXML - %s attribute group not found.\n", errorString);
+    
+        if (verbose)
+            printf("Read load jobs per settlement %s\n", paramName);
+    
+        if (Util_XML_Read_Array_Double(ATLANTIS_INDUSTRY_ATTRIBUTE, fileName, errorString, attributeGroup, checkType, paramName, &values, bm->nbox) == FALSE) {
+            quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, paramName, fileName);
+        }
+    
+        for (njobs = 0; njobs < bm->K_max_num_occupations; njobs++) {
+            Settlements[this_city].job[njobs].employed = values[njobs];
+        }
+        
+        free(values);
+    }
+    
     free(nodeName);
 }

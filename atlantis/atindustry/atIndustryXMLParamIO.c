@@ -182,6 +182,7 @@ void Read_HumanParams_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
     
     groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, rootnode, "Racial_Group_Properties");
     
+    bm->flag_prorata_jobs = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "flag_prorata_jobs");
     HumanPopPrms[0].tot_population_orig = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tot_population");
  
     for ( ethnic_grp = 0; ethnic_grp < bm->K_max_num_ethnic_groups; ethnic_grp++ ) {
@@ -267,6 +268,9 @@ void Read_TerrestrialParams_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr r
     Util_XML_LandUse_Map(bm, fileName, childGroupNode, "num_mine_present", no_checking);
     Util_XML_LandUse_Map(bm, fileName, childGroupNode, "num_service_present", no_checking);
     Util_XML_LandUse_Map(bm, fileName, childGroupNode, "road_map", no_checking);
+    Util_XML_LandUse_Map(bm, fileName, childGroupNode, "tourism_infrastructure", no_checking);
+    Util_XML_LandUse_Map(bm, fileName, childGroupNode, "service_capital", no_checking);
+    Util_XML_LandUse_Map(bm, fileName, childGroupNode, "tourism_state", no_checking);
     
     if (TerrestrialPrms.logo_aquaculture)
         Util_XML_LandUse_Map(bm, fileName, childGroupNode, "num_pens", no_checking);
@@ -543,6 +547,9 @@ void Read_SettlementParams_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr ro
     Util_XML_Read_2D_Settlements_Param_Double(bm, fileName, groupingNode, "prop_beds", no_checking);
     Util_XML_Read_2D_Settlements_Param_Double(bm, fileName, groupingNode, "ethnic_prop", no_checking);
     Util_XML_Read_2D_Settlements_Param_Double(bm, fileName, groupingNode, "num_employed", no_checking);
+    
+    if(!bm->flag_prorata_jobs)
+        Util_XML_Load_Jobs(bm, fileName, groupingNode, "jobs_city", no_checking);
     
 }
 
