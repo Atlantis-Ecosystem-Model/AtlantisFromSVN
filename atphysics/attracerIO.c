@@ -227,7 +227,8 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 	if (n != bm->sednz)
 		quit("readBMTracerInfo: Number of layers in sediment doesn't match geometry\n");
 
-	ncopts = NC_VERBOSE;
+	ncopts = 0;	// turn off verbose as well otherwise we get a warning about attribute not found if icenz not found - quite misleading as its fine if its not found it
+				// just means ice is not active in this model.
 
 	/* Check numbers of layers from attributes against geometry */
 	if(ncattinq(fid, NC_GLOBAL, "icenz", &t_type, &t_len) != -1){
