@@ -740,7 +740,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	Parameter_Q10(bm, &bm->boxes[1], ldayt, 1, 0, bm->boxes[1].nz - 1, midpoint, WC, llogfp);
 
 	day_part = bm->flagday; // 1 = day time, 0 = night time
-	qrt = bm->QofY;
 
 	/* Initialise local arrays */
 	newden_sum = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
@@ -1035,6 +1034,11 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 			flagsp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 
+			/* Get the current season index */
+			qrt = FunctGroupArray[sp].moveEntryIndex;
+			//qrt = bm->QofY;
+
+
 			/* If which check is greater than all funct groups then show debugging for all groups */
 			//if (bm->debug && ((bm->debug == debug_migrate) && (((sp == bm->which_check) && (bm->dayt > bm->checkstart)) || (bm->which_check > bm->K_num_tot_sp)))) {
 		/*	if((sp == bm->which_check) && (bm->dayt >= bm->checkstart)){
@@ -1291,7 +1295,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								/* Sedentary apart from vertical movement determine current distribution */
 								if (!bm->t) { /* At startup read it in from fixed spatial distributions */
 									rocstage = FunctGroupArray[sp].cohort_stage[n];
-									boxden[ij][n] = bm->distrib[ij][0][rocstage][sp];
+									boxden[ij][n] = FunctGroupArray[sp].distrib[ij][0][rocstage];
 								} else {
 									for (k = 0; k < bm->boxes[ij].nz; k++) {
 										boxden[ij][n] += currentden[sp][n][k][ij];
@@ -1360,12 +1364,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							/* Used prescribed migration routes */
 
 
-							if (qrt < 3)
-								newden[sp][n][0][ij] = 1.0 * (bm->HowFar * (bm->distrib[ij][qrt + 1][stage][sp] - bm->distrib[ij][qrt][stage][sp])
-										+ bm->distrib[ij][qrt][stage][sp]);
+							if (qrt < (FunctGroupArray[sp].numMoveEntries - 1))
+								newden[sp][n][0][ij] = 1.0 * (bm->HowFar * (FunctGroupArray[sp].distrib[ij][qrt + 1][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage])
+										+ FunctGroupArray[sp].distrib[ij][qrt][stage]);
 							else
-								newden[sp][n][0][ij] = 1.0 * (bm->HowFar * (bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp])
-										+ bm->distrib[ij][qrt][stage][sp]);
+								newden[sp][n][0][ij] = 1.0 * (bm->HowFar * (FunctGroupArray[sp].distrib[ij][0][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage])
+										+ FunctGroupArray[sp].distrib[ij][qrt][stage]);
 
 							/* Leave this in for now - don't have any sort of landbased refuge yet */
 							if (bm->flag_move_habdepend) {
@@ -1375,7 +1379,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							/**
 							if(do_debug2){
 								fprintf(bm->logFile, "Time: %e (qrt: %d) %s-%d (stage %d) in box %d-%d newden %e, vertdistrib %e, bm->distrib %e\n",
-										bm->dayt, qrt, FunctGroupArray[sp].groupCode, n, stage, ij, k, newden[sp][n][k][ij], vertdistrib, bm->distrib[ij][qrt][stage][sp]);
+										bm->dayt, qrt, FunctGroupArray[sp].groupCode, n, stage, ij, k, newden[sp][n][k][ij], vertdistrib, FunctGroupArray[sp].distrib[ij][qrt][stage]);
 							}
 							**/
 						}
@@ -1447,11 +1451,11 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
                                 /* Find other migration pressure */
                                 if (thiscase1 || (sp_ddepend_move != switch_ddepend)) {
-                                    if (qrt < 3)
-                                        spawnmove = bm->HowFar * (bm->distrib[ij][qrt + 1][stage][sp] - bm->distrib[ij][qrt][stage][sp])
-                                                + bm->distrib[ij][qrt][stage][sp];
+        							if (qrt < (FunctGroupArray[sp].numMoveEntries - 1))
+                                        spawnmove = bm->HowFar * (FunctGroupArray[sp].distrib[ij][qrt + 1][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage])
+                                                + FunctGroupArray[sp].distrib[ij][qrt][stage];
                                     else
-                                        spawnmove = bm->HowFar * (bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp]) + bm->distrib[ij][qrt][stage][sp];
+                                        spawnmove = bm->HowFar * (FunctGroupArray[sp].distrib[ij][0][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage]) + FunctGroupArray[sp].distrib[ij][qrt][stage];
                                 } else if (thiscase2){
                                     /* If case where use perscribed spawning movement in spawning season and juvenile
                                      * or not spawning and using case where use forage only in non-spawning period,
@@ -1497,10 +1501,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                     otherwise with conditions change may not see distribution changes */
                                 vertdistrib = tempdistrib[k][stage];
                                 /* Find other migration pressure */
-                                if (qrt < 3)
-                                    spawnmove = bm->HowFar * (bm->distrib[ij][qrt + 1][stage][sp] - bm->distrib[ij][qrt][stage][sp]) + bm->distrib[ij][qrt][stage][sp];
+    							if (qrt < (FunctGroupArray[sp].numMoveEntries - 1))
+                                    spawnmove = bm->HowFar * (FunctGroupArray[sp].distrib[ij][qrt + 1][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage]) + FunctGroupArray[sp].distrib[ij][qrt][stage];
                                 else
-                                    spawnmove = bm->HowFar * (bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp]) + bm->distrib[ij][qrt][stage][sp];
+                                    spawnmove = bm->HowFar * (FunctGroupArray[sp].distrib[ij][0][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage]) + FunctGroupArray[sp].distrib[ij][qrt][stage];
 
                                 /* For animals (e.g. dolphins) where stay with mother
                                 until mature have the juveniles stay with mother via
@@ -1542,12 +1546,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 /* Used prescribed migration routes */
                                 vertdistrib = tempdistrib[k][stage];
 
-                                if (qrt < 3)
-                                    newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (bm->distrib[ij][qrt + 1][stage][sp] - bm->distrib[ij][qrt][stage][sp])
-                                            + bm->distrib[ij][qrt][stage][sp]);
+    							if (qrt < (FunctGroupArray[sp].numMoveEntries - 1))
+                                    newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (FunctGroupArray[sp].distrib[ij][qrt + 1][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage])
+                                            + FunctGroupArray[sp].distrib[ij][qrt][stage]);
                                 else
-                                    newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp])
-                                            + bm->distrib[ij][qrt][stage][sp]);
+                                    newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (FunctGroupArray[sp].distrib[ij][0][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage])
+                                            + FunctGroupArray[sp].distrib[ij][qrt][stage]);
 
                                 if (bm->flag_move_habdepend) {
                                     newden[sp][n][k][ij] *= bm->refuge_status[sp][ij][stage];
@@ -2423,7 +2427,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 			migbiom, migbiom_basic, FSMG_grow, origamt, totamt, min_O2_sp, min_salt_sp, max_salt_sp, contract_sp, pH_scale;
 	//double min_spawnsalt_sp, max_spawnsalt_sp, min_spawntemp_sp, max_spawntemp_sp; - TODO: Shouldn't these be used?
 	double migtime2;
-	int qrt = bm->QofY;
+	int qrt;
 	int sp_debug;
 	double totboxden[invert_biosum + 1];
 	int enviro_depend = 0;
@@ -2495,6 +2499,9 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 				if (do_debug && (((bm->move_check < no_move_check) && (bm->move_check > bm->K_num_tot_sp - 1)) || (sp == bm->move_check))) {
 					sp_debug = 2;
 				}
+
+				/* Get the current season index */
+				qrt = FunctGroupArray[sp].moveEntryIndex;
 
 				flagsp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				sp_ddepend_move = (int) (FunctGroupArray[sp].speciesParams[ddepend_move_id]);
@@ -2642,18 +2649,18 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 						for (ij = 0; ij < bm->nbox; ij++) {
 							if (bm->boxes[ij].type != BOUNDARY) {
 								/* Prescribed movement */
-								if (qrt < 3)
-									newden[sp][cohort][0][ij] = bm->HowFar * (bm->distrib[ij][qrt + 1][cohort][sp] - bm->distrib[ij][qrt][cohort][sp])
-											+ bm->distrib[ij][qrt][cohort][sp];
+								if (qrt < (FunctGroupArray[sp].numMoveEntries - 1))
+									newden[sp][cohort][0][ij] = bm->HowFar * (FunctGroupArray[sp].distrib[ij][qrt + 1][cohort] - FunctGroupArray[sp].distrib[ij][qrt][cohort])
+											+ FunctGroupArray[sp].distrib[ij][qrt][cohort];
 								else
-									newden[sp][cohort][0][ij] = bm->HowFar * (bm->distrib[ij][0][cohort][sp] - bm->distrib[ij][qrt][cohort][sp])
-											+ bm->distrib[ij][qrt][cohort][sp];
+									newden[sp][cohort][0][ij] = bm->HowFar * (FunctGroupArray[sp].distrib[ij][0][cohort] - FunctGroupArray[sp].distrib[ij][qrt][cohort])
+											+ FunctGroupArray[sp].distrib[ij][qrt][cohort];
 								
 								if(sp_debug == 2){
 									 fprintf(llogfp,"day: %d, %s-newden[%d][%d]: %e, HowFar: %e, distrib%s-%d-%d-%d: %e, distrib%s-%d-%d-%d: %e\n",
 										 bm->TofY, FunctGroupArray[sp].groupCode, cohort, ij, newden[sp][cohort][0][ij], bm->HowFar,
-										 FunctGroupArray[sp].groupCode, ij, qrt+1, cohort, bm->distrib[ij][qrt+1][cohort][sp],
-										 FunctGroupArray[sp].groupCode, ij, qrt, cohort, bm->distrib[ij][qrt][cohort][sp]);
+										 FunctGroupArray[sp].groupCode, ij, qrt+1, cohort, FunctGroupArray[sp].distrib[ij][qrt+1][cohort],
+										 FunctGroupArray[sp].groupCode, ij, qrt, cohort, FunctGroupArray[sp].distrib[ij][qrt][cohort]);
 								}
 
 								/* Do environmental checks - FIX - This needs to be tidied up in new code where

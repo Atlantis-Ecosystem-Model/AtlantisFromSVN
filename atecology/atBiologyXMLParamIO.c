@@ -1760,7 +1760,7 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 							quit("%s cohort attribute group not found.\n", errorString);
 
 
-						for (season = 1; season <= 4; season++) {
+						for (season = 1; season <= FunctGroupArray[guild].numMoveEntries; season++) {
 							sprintf(str, "season%d", season);
 							if (Util_XML_Read_Array_Double(ATLANTIS_TEMPORAL_ATTRIBUTE, fileName, errorString, cohortNode, probability_check, str, &values, bm->nbox) == FALSE) {
 								quit("Error: Unable to find parameter '/%s/%s' in input file %s\n",
@@ -1768,7 +1768,7 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 							}
 
 							for (b = 0; b < bm->nbox; b++){
-								bm->distrib[b][season - 1][cohort][guild] = values[b];
+								FunctGroupArray[guild].distrib[b][season - 1][cohort] = values[b];
 							}
 
 							free(values);
@@ -1783,7 +1783,7 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 					if (cohortNode == NULL)
 						quit("%s cohort attribute group not found.\n", errorString);
 
-					for (season = 1; season <= 4; season++) {
+					for (season = 1; season <= FunctGroupArray[guild].numMoveEntries; season++) {
 						sprintf(str, "season%d", season);
 
 						//printf("Reading %s %s\n", errorString, str);
@@ -1793,8 +1793,8 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 						}
 
 						for (b = 0; b < bm->nbox; b++) {
-							bm->distrib[b][season - 1][adult_id][guild] = values[b];
-							bm->distrib[b][season - 1][juv_id][guild] = values[b];  // Just to be sure
+							FunctGroupArray[guild].distrib[b][season - 1][adult_id] = values[b];
+							FunctGroupArray[guild].distrib[b][season - 1][juv_id] = values[b];  // Just to be sure
 						}
 						free(values);
 					}

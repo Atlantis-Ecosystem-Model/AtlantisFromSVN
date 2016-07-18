@@ -4232,7 +4232,6 @@ typedef struct {
 	 (for finer scale ontogentic shifts in prey availability) */
 	double ****pSPFCeat; /**< Array of availability of catch as prey */
 	double ****pSPVERTeat; /**< Array of diet availability to vertebrates and invertebrates that eat fish. */
-	double ****distrib; /* Array of vertebrate distributions in each quarter */
 	double ****tempPopRatio; /**< Ratio of age classes within age phases but not just for vertebrates -
 							 used in demographic code store it here so can use it in assessment library)*/
 
