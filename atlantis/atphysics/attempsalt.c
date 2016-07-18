@@ -155,7 +155,7 @@ void tempsalt_init(MSEBoxModel *bm) {
 
 	if (bm->use_pHfiles) {
 		if (bm->pHid == -1)
-			quit("tempsalt_init: no pHid set\n");
+			quit("tempsalt_init: no pHid set. You must provide a pH variable in your initial conditions netcdf file. \n");
 
 		/* Read the number of files */
 		readkeyprm_i(fp, "npHfiles", &bm->pHinput.nFiles);
@@ -741,20 +741,18 @@ void pHBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr) {
 				if (!_finite(newwc[b][k][bm->pHid])) {
 					quit("PH in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, newwc[b][k][bm->pHid]);
 				}
-				//fprintf(bm->logFile, "%s in box %d:%d is set to %e\n", bm->pHinput.variableName, b, k, newwc[b][k][bm->pHinput.tracerID]);
+			}
 
-				/* Loop through sediment columns */
-				for (k = 0; k < bp->sm.nz; k++) {
+			/* Loop through sediment columns */
+			for (k = 0; k < bp->sm.nz; k++) {
 
-					newsedtr[b][k][bm->pHid] = bm->pHinput.dataBuffer[b][k + bm->wcnz];
+				newsedtr[b][k][bm->pHid] = bm->pHinput.dataBuffer[b][k + bm->wcnz];
 
-					if (!_finite(newsedtr[b][k][bm->pHid])) {
-						quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, bm->pHinput.variableName, newsedtr[b][k][bm->pHid]);
-					}
-					/*fprintf(bm->logFile, "Time %e: %s in box %d:sediment layer %d is set to %e, bm->pHinput->tleft= %e\n",
-							bm->dayt, bm->pHinput.variableName, b, k, newsedtr[b][k][bm->pHid], bm->pHinput.tleft);*/
+				if (!_finite(newsedtr[b][k][bm->pHid])) {
+					quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, bm->pHinput.variableName, newsedtr[b][k][bm->pHid]);
 				}
-
+				/*fprintf(bm->logFile, "Time %e: %s in box %d:sediment layer %d is set to %e, bm->pHinput->tleft= %e\n",
+						bm->dayt, bm->pHinput.variableName, b, k, newsedtr[b][k][bm->pHid], bm->pHinput.tleft);*/
 			}
 		}
 
