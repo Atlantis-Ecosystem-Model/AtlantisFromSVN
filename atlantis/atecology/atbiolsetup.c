@@ -786,12 +786,12 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		if (FunctGroupArray[sp].isMobile == TRUE) {
 			if (FunctGroupArray[sp].numCohorts < FunctGroupArray[sp].numStages) {
 				for (b = 0; b < bm->nbox; b++) {
-					for (k = 0; k < 4; k++) {
+					for (k = 0; k < FunctGroupArray[sp].numMoveEntries; k++) {
 						/* As read-in code stores values for adults and not juveniles slot,
 						 but migration and movement code executes upto ncohorts, which means
 						 only juveniles not adults executed.
 						 */
-						bm->distrib[b][k][juv_id][sp] = bm->distrib[b][k][adult_id][sp];
+						FunctGroupArray[sp].distrib[b][k][juv_id] = FunctGroupArray[sp].distrib[b][k][adult_id];
 					}
 				}
 			}
@@ -808,9 +808,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 							fprintf(llogfp, "MigBox%s-%d %e\n", FunctGroupArray[sp].groupCode, b, MIGRATION[sp].Box[b][stage][qid]);
 						}
 					}
-					for (k = 0; k < 4; k++) {
+					for (k = 0; k < FunctGroupArray[sp].numMoveEntries; k++) {
 						for (i = 0; i < FunctGroupArray[sp].numStages; i++) {
-							fprintf(llogfp, "distrib%s-%d-%d-%d %e\n", FunctGroupArray[sp].groupCode, b, k, i, bm->distrib[b][k][i][sp]);
+							fprintf(llogfp, "distrib%s-%d-%d-%d %e\n", FunctGroupArray[sp].groupCode, b, k, i, FunctGroupArray[sp].distrib[b][k][i]);
 						}
 					}
 				}

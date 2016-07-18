@@ -319,6 +319,14 @@ typedef struct {
     double *CLEAR;			/** Clearance rate */
     long double *GrazeLive;		/** Biomass of live prey */
 
+
+    /* Variables associated with seasonal movement. Modellers can specify the number of 'seasons' to have per species in the groups definition file.
+     * The older versions of the code had a set 4 seasons for all groups. This allows much greater flexibility.
+     */
+    int numMoveEntries;
+    int moveEntryIndex;
+    double ***distrib;
+
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;
 

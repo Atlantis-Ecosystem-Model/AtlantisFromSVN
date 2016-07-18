@@ -1712,7 +1712,6 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->pFLEET = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	/* Larval dispersion information */
-	bm->distrib = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
 	bm->mS = Util_Alloc_Init_3D_Double(2, 4, bm->K_num_tot_sp, 0.0);
 	bm->recruit_hdistrib = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->nbox, bm->K_num_max_genetypes, 0.0);
 	bm->recruit_hdistrib_orig = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->nbox, bm->K_num_max_genetypes, 0.0);
@@ -2193,7 +2192,6 @@ void modelshutdown(MSEBoxModel *bm) {
 	free2d(bm->initreg_prop);
 	free2d(bm->lastreg_prop);
 
-	free4d(bm->distrib);
 	i_free1d(bm->tseconid);
 
 	if(bm->track_atomic_ratio){
