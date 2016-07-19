@@ -180,6 +180,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	int detIndex;
 	int count;
 	char convertedXMLFileName[STRLEN];
+	int shouldQuit = FALSE;
 #ifdef ORIGINAL_GROUP_ORDER
 	int eatIndex = 0;
 	int vertCount = 0;
@@ -408,16 +409,30 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 
 	/* now check that the detritus and bacteria groups have been found */
-	if (SedBactIndex == -1)
-		quit("ERROR: There must be one sediment bacteria group in your functional group input file.");
-	if (pelagicBactIndex == -1)
-		quit("ERROR: There must be one pelagic bacteria group in your functional group input file.");
-	if (LabDetIndex == -1)
-		quit("ERROR: There must be one Labile detritus group in your functional group input file.");
-	if (RefDetIndex == -1)
-		quit("ERROR: There must be one Refractory detritus group in your functional group input file.");
-	if (CarrionIndex == -1)
-		quit("ERROR: There must be one Carrion group in your functional group input file.");
+	if (SedBactIndex == -1){
+		shouldQuit = TRUE;
+		warn("ERROR: There must be one sediment bacteria group in your functional group input file.");
+	}
+	if (pelagicBactIndex == -1){
+		shouldQuit = TRUE;
+		warn("ERROR: There must be one pelagic bacteria group in your functional group input file.");
+	}
+	if (LabDetIndex == -1){
+		shouldQuit = TRUE;
+		warn("ERROR: There must be one Labile detritus group in your functional group input file.");
+	}
+	if (RefDetIndex == -1){
+		shouldQuit = TRUE;
+		warn("ERROR: There must be one Refractory detritus group in your functional group input file.");
+	}
+	if (CarrionIndex == -1){
+		shouldQuit = TRUE;
+		warn("ERROR: There must be one Carrion group in your functional group input file.");
+	}
+
+	/* if we should quit then do it now once all groups that are missing have been displayed. Means modellers will do a batch of changes at once rather than add one group at a time */
+	if (shouldQuit == TRUE)
+		quit("");
 
 	// While we're here we need to intiialise the aquaculture feed slot, just in case its needed
 	AquacultFeedIndex = bm->K_num_tot_sp;
