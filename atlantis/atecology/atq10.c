@@ -138,7 +138,7 @@ static void Scale_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int boxID) {
 void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel, FILE *llogfp) {
 	int sp, sp_q10eff;
 	double current_temp, Tcorr, current_corr =0;
-	int cohort, pHsensitive_sp;
+	int cohort;
 	double growth_scalar, pHscalar = 1.0, Tscalar;
 
 	/* Get pHCorr value - to apply to the nitrification - from Huesemann et al 2002 */
@@ -175,16 +175,12 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
 		// Check if growth or non-predation mortality effected
-		pHsensitive_sp = (int) (FunctGroupArray[sp].speciesParams[flagpHsensitive_id]);
-		if(pHsensitive_sp) {
-			FunctGroupArray[sp].pHcorr = Get_pHcorr(bm, sp, current_PH);
-			/* Print out the start pHCorr to help tuning */
-			if(FunctGroupArray[sp].pHcorr < 1e-08)
-				warn("Box %d, layer %d, current PH = %e, FunctGroupArray[%s].pHcorr = %e, This will result in very low growth and clearance rates and high mortality rates.\n", pBox->n, clayer, current_PH, FunctGroupArray[sp].groupCode, FunctGroupArray[sp].pHcorr);
-			pHscalar = FunctGroupArray[sp].pHcorr;
-		} else {
-			pHscalar = 1.0;
-		}
+		FunctGroupArray[sp].pHcorr = Get_pHcorr(bm, sp, current_PH);
+		/* Print out the start pHCorr to help tuning */
+		if(FunctGroupArray[sp].pHcorr < 1e-08)
+			warn("Box %d, layer %d, current PH = %e, FunctGroupArray[%s].pHcorr = %e, This will result in very low growth and clearance rates and high mortality rates.\n", pBox->n, clayer, current_PH, FunctGroupArray[sp].groupCode, FunctGroupArray[sp].pHcorr);
+		pHscalar = FunctGroupArray[sp].pHcorr;
+
 
 		FunctGroupArray[sp].Tcorr = Get_Tcorr(bm, sp, H2Otemp, &current_corr);
 
