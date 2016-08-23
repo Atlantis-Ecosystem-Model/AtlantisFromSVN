@@ -3309,6 +3309,9 @@ typedef struct {
 	int rewind;
 	int atEnd;
 
+	/* true if the tracer is an epi tracer */
+	int isEpi;
+
 /*@}*/
 
 } PhyPropertyData;
