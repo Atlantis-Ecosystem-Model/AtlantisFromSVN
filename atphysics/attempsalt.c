@@ -237,6 +237,12 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 
 			bm->forceTracerInput[tracerIndex].fname = c_alloc2d(BMSLEN, bm->tempinput.nFiles);
 			bm->forceTracerInput[tracerIndex].variableName = c_alloc1d(BMSLEN);
+			bm->forceTracerInput[tracerIndex].isEpi = FALSE;	/* Assume by default this is an wc tracer */
+
+			/* property to specify if this is a 2D or 3D property -assume for now all are 3D.*/
+			/* if required in the future we can allow users to specify */
+
+			bm->forceTracerInput[tracerIndex].is_valid_z = TRUE;
 
 			strcpy(bm->forceTracerInput[tracerIndex].variableName, buf[tracerIndex]);
 
@@ -244,6 +250,16 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 			for (i = 0; i < bm->ntracer; i++) {
 				if (strcmp(bm->tinfo[i].name, bm->forceTracerInput[tracerIndex].variableName) == 0){
 					bm->forceTracerInput[tracerIndex].tracerID = bm->tinfo[i].n;
+					break;
+				}
+			}
+
+			/* Now try the epi tracers */
+			for (i = 0; i < bm->nepi; i++) {
+				if (strcmp(bm->einfo[i].name, bm->forceTracerInput[tracerIndex].variableName) == 0){
+					bm->forceTracerInput[tracerIndex].tracerID = bm->einfo[i].n;
+					bm->forceTracerInput[tracerIndex].isEpi = TRUE;
+					bm->forceTracerInput[tracerIndex].is_valid_z = FALSE;
 					break;
 				}
 			}
@@ -266,10 +282,6 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 			readkeyprm_i(fp, key, &bm->forceTracerInput[tracerIndex].rewind);
 
 			bm->forceTracerInput[tracerIndex].curFile = 0;
-
-			/* property to specify if this is a 2D or 3D property -assume for now all are 3D.*/
-			/* if required in the future we can allow users to specify */
-			bm->forceTracerInput[tracerIndex].is_valid_z = TRUE;
 
 			free(buf[tracerIndex]);
 		}
@@ -400,8 +412,10 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 					/* Check the value */
 					if(propInput->missing_value_set){
 						if (propInput->valuebuf[i][j][0] != propInput->missing_value){
-							quit("Hydro property %s value %f, is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName,
-								propInput->valuebuf[i][j][0], propInput->min_value, propInput->max_value, j, 0, i);
+							if (propInput->valuebuf[i][j][0] > propInput->max_value || propInput->valuebuf[i][j][0] < propInput->min_value) {
+								quit("Hydro property %s value %f, is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName,
+										propInput->valuebuf[i][j][0], propInput->min_value, propInput->max_value, j, 0, i);
+							}
 						}
 					}
 					if (propInput->valuebuf[i][j][0] > propInput->max_value || propInput->valuebuf[i][j][0] < propInput->min_value) {
@@ -416,8 +430,10 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 						/* Check the value */
 						if(propInput->missing_value_set){
 							if (propInput->valuebuf[i][j][k] != propInput->missing_value){
-								quit("Hydro property %s value %f, is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName,
-									propInput->valuebuf[i][j][k], propInput->min_value, propInput->max_value, j, k, i);
+								if (propInput->valuebuf[i][j][k] > propInput->max_value || propInput->valuebuf[i][j][k] < propInput->min_value) {
+									quit("Hydro property %s value %f, is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName,
+										propInput->valuebuf[i][j][k], propInput->min_value, propInput->max_value, j, k, i);
+								}
 							}
 						}
 						if (propInput->valuebuf[i][j][k] > propInput->max_value || propInput->valuebuf[i][j][k] < propInput->min_value) {
@@ -727,9 +743,18 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 				}
 			}else{
 				if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][0] != inputData->missing_value){
-					newwc[b][0][inputData->tracerID] = inputData->dataBuffer[b][0];
-					if (!_finite(newwc[b][0][inputData->tracerID])) {
-						quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][0][inputData->tracerID]);
+					if(inputData->isEpi == TRUE){
+
+						/* Not 100% sure about using this array here */
+						bm->epi[b][inputData->tracerID] = inputData->dataBuffer[b][0];
+						if (!_finite(newwc[b][0][inputData->tracerID])) {
+							quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, bm->epi[b][inputData->tracerID]);
+						}
+					}else{
+						newwc[b][0][inputData->tracerID] = inputData->dataBuffer[b][0];
+						if (!_finite(newwc[b][0][inputData->tracerID])) {
+							quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][0][inputData->tracerID]);
+						}
 					}
 					/*printf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n",
 							bm->dayt, inputData->variableName, b, 0, newwc[b][0][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);*/
