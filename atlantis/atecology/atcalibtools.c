@@ -57,12 +57,14 @@
 void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, int calltype, char *spotcall, FILE *llogfp) {
 	int ij, k, n, sp, den;
 	double diff, buffsize, totold, totnew;
+	double **localtotden = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 
-	/* Initialise the totden matrix */
+
+	/* Initialise the localtotden matrix */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
-				totden[sp][n] = 0.0;
+				localtotden[sp][n] = 0.0;
 			}
 		}
 	}
@@ -77,7 +79,7 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, int calltype, cha
 						if (FunctGroupArray[sp].isVertebrate == TRUE) {
 							for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
 								den = FunctGroupArray[sp].NumsTracers[n];
-								totden[sp][n] += bm->boxes[ij].tr[k][den];
+								localtotden[sp][n] += bm->boxes[ij].tr[k][den];
 							}
 						}
 					}
@@ -95,22 +97,22 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, int calltype, cha
 								den = FunctGroupArray[sp].NumsTracers[n];
 
 								if (ij <= bm->current_box) {
-									totden[sp][n] += valtr[ij][k][den];
+									localtotden[sp][n] += valtr[ij][k][den];
 
 									/*
 									 if(bm->debug && ((bm->debug > debug_stock) && bm->current_box == bm->checkbox && sp == bm->which_check && (bm->dayt > bm->checkstart))){
-									 fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n",
-									 FunctGroupArray[sp].groupCode, ij, k, valtr[ij][k][den], totden[sp][n]);
+									 fprintf(llogfp,"%s in %d-%d contribs %.16f to localtotden %e\n",
+									 FunctGroupArray[sp].groupCode, ij, k, valtr[ij][k][den], localtotden[sp][n]);
 									 }
 									 */
 
 								} else {
-									totden[sp][n] += bm->boxes[ij].tr[k][den];
+									localtotden[sp][n] += bm->boxes[ij].tr[k][den];
 
 									/*
 									 if(bm->debug && ((bm->debug > debug_stock) && bm->current_box == bm->checkbox && sp == bm->which_check && (bm->dayt > bm->checkstart))){
-									 fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n",
-									 FunctGroupArray[sp].groupCode, ij, k, bm->boxes[ij].tr[k][den], totden[sp][n]);
+									 fprintf(llogfp,"%s in %d-%d contribs %.16f to localtotden %e\n",
+									 FunctGroupArray[sp].groupCode, ij, k, bm->boxes[ij].tr[k][den], localtotden[sp][n]);
 									 }
 									 */
 								}
@@ -132,10 +134,10 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, int calltype, cha
 			totnew = 0;
 			for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
 				totold += VERTabund_check[sp][n];
-				totnew += totden[sp][n];
+				totnew += localtotden[sp][n];
 
 				/* Update the abundances */
-				VERTabund_check[sp][n] = totden[sp][n];
+				VERTabund_check[sp][n] = localtotden[sp][n];
 			}
 
 			diff = totnew - totold;
@@ -147,6 +149,7 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, int calltype, cha
 		}
 	}
 
+	free2d(localtotden);
 	return;
 }
 
