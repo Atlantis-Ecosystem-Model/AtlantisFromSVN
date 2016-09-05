@@ -776,7 +776,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].calcCLinearMort = Util_Alloc_Init_2D_Double(3, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		}
 
-		FunctGroupArray[i].distrib = Util_Alloc_Init_3D_Double(2, FunctGroupArray[i].numMoveEntries, bm->nbox, 0.0);
+		if (FunctGroupArray[i].numMoveEntries > 0)
+			FunctGroupArray[i].distrib = Util_Alloc_Init_3D_Double(2, FunctGroupArray[i].numMoveEntries, bm->nbox, 0.0);
 	}
 
 	/* Add the DIN groupCode */
@@ -1099,7 +1100,9 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free2d(FunctGroupArray[i].calcCLinearMort);
 		}
 
-		d_free3d(FunctGroupArray[i].distrib);
+		if(FunctGroupArray[i].numMoveEntries > 0){
+			d_free3d(FunctGroupArray[i].distrib);
+		}
 
 		if(bm->flag_macro_model)
 			free1d(FunctGroupArray[i].pSP_SG_eat);
