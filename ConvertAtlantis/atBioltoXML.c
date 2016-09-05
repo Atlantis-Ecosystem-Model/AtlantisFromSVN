@@ -858,7 +858,7 @@ void InitVertSeasonalDistXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 			for (cohort = 0; cohort <= 1; cohort++) {
 				cohortNode = Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, cohortStrings[cohort], "", "", "");
-				for (season = 1; season <= 4; season++) {
+				for (season = 1; season <= FunctGroupArray[guild].numMoveEntries; season++) {
 					sprintf(str, "season%d", season);
 					Util_XML_Create_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, cohortNode, str, "", "", "");
 
@@ -868,7 +868,7 @@ void InitVertSeasonalDistXML(MSEBoxModel *bm, xmlNodePtr parent) {
 			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 			cohortNode = Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "adult", "", "", "");
 
-			for (season = 1; season <= 4; season++) {
+			for (season = 1; season <= FunctGroupArray[guild].numMoveEntries; season++) {
 				sprintf(str, "season%d", season);
 				Util_XML_Create_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, cohortNode, str, "", "", "");
 			}
@@ -904,12 +904,13 @@ void VertSeasonalDistXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 		// Get rid of the 'juv' text on the end.
 		*(speciesStr + strlen(speciesStr) - 3) = '\0';
 	}
-	index = atoi(speciesStr + strlen(speciesStr) - 1);
+	index = atoi(strchr(speciesStr, '_') + 2);
 
 	if (index < 0)
 		quit("VertSeasonalDistXMLFunction - Failed to get the index value %s\n", speciesStr);
 
-	*(speciesStr + strlen(speciesStr) - 3) = '\0';
+	/* End the string where we have the '_' */
+	*(strchr(speciesStr, '_')) = '\0';
 
 	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 
@@ -2200,7 +2201,7 @@ void createMovementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Parse_File(bm, fp, fileName, groupingNode, "VerticalDistribution", "^VERTday|^VERTnight|^VERToverwinter", "Vertical Distribution", "", XML_TYPE_FLOATARRAY, bm->wcnz, TRUE,
 			InitVertDistributionXML, VERTXMLFunction);
 
-	Parse_File(bm, fp, fileName, groupingNode, "SeasonalDistribution", "^F.*_S[1234]$|^F.*_S[1234]juv$", "Seasonal distribution", "", XML_TYPE_FLOATARRAY, bm->nbox,
+	Parse_File(bm, fp, fileName, groupingNode, "SeasonalDistribution", "^F.*_S[0-9]+$|^F.*_S[0-9]+juv$", "Seasonal distribution", "", XML_TYPE_FLOATARRAY, bm->nbox,
 			TRUE, InitVertSeasonalDistXML, VertSeasonalDistXMLFunction);
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Speed_id, "Swimming speed", "m.hr-1", XML_TYPE_FLOAT, "12500");
