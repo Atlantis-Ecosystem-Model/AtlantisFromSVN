@@ -359,6 +359,14 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isHabDepend", &FunctGroupArray[groupIndex].isHabDepend);
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "numMoveEntries", &FunctGroupArray[groupIndex].numMoveEntries);
 
+            if (FunctGroupArray[groupIndex].numMoveEntries <= 0 && FunctGroupArray[groupIndex].sp_geo_move == TRUE){
+            	quit("ERROR: Based on your functional group definition file you have turned on horizontal movement for group %s, but you have set the number of entries different movement periods to 0. \n", FunctGroupArray[groupIndex].groupCode);
+            }
+            if (FunctGroupArray[groupIndex].numMoveEntries > 0 && FunctGroupArray[groupIndex].sp_geo_move == FALSE){
+            	warn("WARNING: Based on your functional group definition file you have turned off horizontal movement for group %s, but you have set the number of entries different movement periods to greater than 0. \n. No seasonal movement will occur for this group.\n", FunctGroupArray[groupIndex].groupCode);
+            }
+
+
 			// Check the lines
 			/* Is producer */
 			FunctGroupArray[groupIndex].isProducer = FALSE;
