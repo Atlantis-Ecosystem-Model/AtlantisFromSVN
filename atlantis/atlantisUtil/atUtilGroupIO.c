@@ -180,12 +180,13 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	int detIndex;
 	int count;
 	char convertedXMLFileName[STRLEN];
+	int shouldQuit = FALSE;
 #ifdef ORIGINAL_GROUP_ORDER
 	int eatIndex = 0;
 	int vertCount = 0;
 #endif
 
-
+    bm->K_max_num_move_entries = -1;
 	RefDetIndex = -1;
 	LabDetIndex = -1;
 	SedBactIndex = -1;
@@ -362,11 +363,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					&FunctGroupArray[groupIndex].isSiliconDependant);
 			FunctGroupArray[groupIndex].secondNutrientTracerIndex = -1;
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsAssessed", &FunctGroupArray[groupIndex].isAssessed);
-			Util_XML_Get_Value_Double(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCatchGrazer",
-					&FunctGroupArray[groupIndex].speciesParams[catcheater_id]);
+			Util_XML_Get_Value_Double(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCatchGrazer", &FunctGroupArray[groupIndex].speciesParams[catcheater_id]);
 
-			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "OverWinters",
-					&FunctGroupArray[groupIndex].isOverWinter);
+			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "OverWinters", &FunctGroupArray[groupIndex].isOverWinter);
 
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isCultured",
 					&FunctGroupArray[groupIndex].isCultured);
@@ -374,15 +373,23 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
             
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isStocked", &FunctGroupArray[groupIndex].isStocked);
 
-
-			if(bm->terrestrial_on){
-				Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLandActive", &FunctGroupArray[groupIndex].isLandActive);
-			} else {
-				FunctGroupArray[groupIndex].isLandActive = 0;
-			}
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLightEffected", &FunctGroupArray[groupIndex].isLightEffected);
             
-            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isHabDepend", &FunctGroupArray[groupIndex].isHabDepend);
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isNoiseEffected", &FunctGroupArray[groupIndex].isNoiseEffected);
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "numMoveEntries", &FunctGroupArray[groupIndex].numMoveEntries);
 
+            if(bm->terrestrial_on){
+                Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLandActive", &FunctGroupArray[groupIndex].isLandActive);
+            } else {
+                FunctGroupArray[groupIndex].isLandActive = 0;
+            }
+            
+            // Set flag on pollution senstivity
+            bm->use_pollutant_impacts = 0;
+            if (FunctGroupArray[groupIndex].isLightEffected || FunctGroupArray[groupIndex].isNoiseEffected)
+                bm->use_pollutant_impacts = 1;
+            
+            
 			// Check the lines
 			/* Is producer */
 			FunctGroupArray[groupIndex].isProducer = FALSE;
@@ -419,6 +426,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					quit("ERROR: There can only be a single ice bacteria (ICE_BACT) group\n");
 				IceBactIndex = groupIndex;
 			}
+            
+            // Find max nimber of move entries
+            if (FunctGroupArray[groupIndex].numMoveEntries > bm->K_max_num_move_entries)
+                bm->K_max_num_move_entries = FunctGroupArray[groupIndex].numMoveEntries;
 
 		}
 		xmlXPathFreeObject(groupList);
@@ -433,16 +444,30 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 
 	/* now check that the detritus and bacteria groups have been found */
-	if (SedBactIndex == -1)
-		quit("ERROR: There must be one sediment bacteria group in your functional group input file.");
-	if (pelagicBactIndex == -1)
-		quit("ERROR: There must be one pelagic bacteria group in your functional group input file.");
-	if (LabDetIndex == -1)
-		quit("ERROR: There must be one Labile detritus group in your functional group input file.");
-	if (RefDetIndex == -1)
-		quit("ERROR: There must be one Refractory detritus group in your functional group input file.");
-	if (CarrionIndex == -1)
-		quit("ERROR: There must be one Carrion group in your functional group input file.");
+	if (SedBactIndex == -1){
+		shouldQuit = TRUE;
+		warn("ERROR: There must be one sediment bacteria group in your functional group input file.");
+	}
+	if (pelagicBactIndex == -1){
+		shouldQuit = TRUE;
+		warn("ERROR: There must be one pelagic bacteria group in your functional group input file.");
+	}
+	if (LabDetIndex == -1){
+		shouldQuit = TRUE;
+		warn("ERROR: There must be one Labile detritus group in your functional group input file.");
+	}
+	if (RefDetIndex == -1){
+		shouldQuit = TRUE;
+		warn("ERROR: There must be one Refractory detritus group in your functional group input file.");
+	}
+	if (CarrionIndex == -1){
+		shouldQuit = TRUE;
+		warn("ERROR: There must be one Carrion group in your functional group input file.");
+	}
+
+	/* if we should quit then do it now once all groups that are missing have been displayed. Means modellers will do a batch of changes at once rather than add one group at a time */
+	if (shouldQuit == TRUE)
+		quit("");
 
 	// While we're here we need to intiialise the aquaculture feed slot, just in case its needed
 	AquacultFeedIndex = bm->K_num_tot_sp;
@@ -653,8 +678,13 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					FunctGroupArray[guild].groupType == TURF ||
 					FunctGroupArray[guild].groupType == CORAL) {
 				FunctGroupArray[guild].isEpiFauna = TRUE;
-                FunctGroupArray[guild].isBioTurbator = TRUE;
 			}
+            
+            if (FunctGroupArray[guild].groupType == SED_EP_FF ||
+                FunctGroupArray[guild].groupType == SED_EP_OTHER ||
+                FunctGroupArray[guild].groupType == MOB_EP_OTHER) {
+                FunctGroupArray[guild].isBioTurbator = TRUE;
+            }
 
 			/* Add in a check to make sure that Dinaflag groups are also predators. Otherwise spit a warning */
 			if(FunctGroupArray[guild].groupType == DINOFLAG && FunctGroupArray[guild].isPredator == FALSE){
@@ -737,6 +767,14 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].transDR = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		}
 
+        if (FunctGroupArray[i].isNoiseEffected) {
+            FunctGroupArray[i].noise_effect = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+        }
+
+        if (FunctGroupArray[i].isLightEffected) {
+            FunctGroupArray[i].light_effect = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+        }
+        
 		if (FunctGroupArray[i].isMobile) {
 			FunctGroupArray[i].distrib_VERTICAL = Util_Alloc_Init_3D_Double(2, bm->wcnz, 2, 0.0);
 		}
@@ -849,8 +887,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].contaminantTracers = Util_Alloc_Init_2D_Int(bm->num_contaminants, FunctGroupArray[i].numCohorts, 0);
 			FunctGroupArray[i].contaminantSpMort = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
 			FunctGroupArray[i].calcCLinearMort = Util_Alloc_Init_2D_Double(3, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
-
 		}
+
+        if (FunctGroupArray[i].numMoveEntries)
+            FunctGroupArray[i].distrib = Util_Alloc_Init_3D_Double(2, FunctGroupArray[i].numMoveEntries, bm->nbox, 0.0);
 	}
 
 	/* Add the DIN groupCode */
@@ -1079,12 +1119,14 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 	int i;
 
-	if(verbose > 0)
-		printf("Free Functional Group memory\n");
+	printf("Free Functional Group memory\n");
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 
+        //printf("Freeing HabitatCoefficients for %d\n",i);
 		i_free1d(FunctGroupArray[i].habitatCoeffs);
+
+        //printf("Freeing Vertebrate Params for %d\n",i);
 
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
 			i_free1d(FunctGroupArray[i].structNTracers);
@@ -1098,6 +1140,9 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			i_free1d(FunctGroupArray[i].allgone);
 			free2d(FunctGroupArray[i].grow);
 		} else {
+            
+            //printf("Freeing Invertebrate Params for %d\n",i);
+
 			i_free1d(FunctGroupArray[i].totNTracers);
 			i_free1d(FunctGroupArray[i].prodnTracers);
 			i_free1d(FunctGroupArray[i].GrazingTracers);
@@ -1114,8 +1159,12 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			//free(FunctGroupArray[i].invertProps);
 		}
 		
+        //printf("Freeing CaughtBy Params for %d\n",i);
+
 		i_free1d(FunctGroupArray[i].CaughtByFisheryTracers);
 		i_free1d(FunctGroupArray[i].DiscardedByFisheryTracers);
+
+        //printf("Freeing Species Params for %d\n",i);
 
 		free1d(FunctGroupArray[i].speciesParams);
 		free1d(FunctGroupArray[i].age_mat);
@@ -1134,12 +1183,19 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		//free1d(FunctGroupArray[i].GrazeLive);
 		d_free1longd(FunctGroupArray[i].GrazeLive);
         
-        
+        //printf("Freeing Contam Params for %d\n",i);
+
         if(bm->track_contaminants) {
             free1d(FunctGroupArray[i].C_growth_corr);
             free1d(FunctGroupArray[i].C_move_corr);
+
+            i_free2d(FunctGroupArray[i].contaminantTracers);
+            free(FunctGroupArray[i].contaminantSpMort);
+            free2d(FunctGroupArray[i].calcCLinearMort);
         }
 
+
+        //printf("Freeing Dead Params for %d\n",i);
 
 		free1d(FunctGroupArray[i].dead);
 		free1d(FunctGroupArray[i].deadGlobal);
@@ -1149,13 +1205,32 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		d_free3longd(FunctGroupArray[i].preyEatenGlobal);
 
 
+        //printf("Freeing Distrib Params for %d\n",i);
+
+        if(FunctGroupArray[i].numMoveEntries)
+        d_free3d(FunctGroupArray[i].distrib);
 
 		if (FunctGroupArray[i].isMobile) {
 			free3d(FunctGroupArray[i].distrib_VERTICAL);
 		}
+        
+        //printf("Freeing Overwinter Params for %d\n",i);
+        
 		if(FunctGroupArray[i].isOverWinter){
 			free2d(FunctGroupArray[i].distrib_OVERWINTER);
 		}
+        
+        //printf("Freeing Pollution Effected Params for %d\n",i);
+
+        if (FunctGroupArray[i].isNoiseEffected) {
+            free1d(FunctGroupArray[i].noise_effect);
+        }
+        
+        if (FunctGroupArray[i].isLightEffected) {
+            free1d(FunctGroupArray[i].light_effect);
+        }
+
+        //printf("Freeing Atomic Params for %d\n",i);
 
 		/* Free up the arrays used to keep track of P and C ratios */
 		if(bm->track_atomic_ratio == TRUE){
@@ -1176,14 +1251,12 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 
 		}
 
-		if(bm->track_contaminants){
-			i_free2d(FunctGroupArray[i].contaminantTracers);
-			free(FunctGroupArray[i].contaminantSpMort);
-			free2d(FunctGroupArray[i].calcCLinearMort);
-		}
+        //printf("Freeing Macro Params for %d\n",i);
 
 		if(bm->flag_macro_model)
 			free1d(FunctGroupArray[i].pSP_SG_eat);
+
+        //printf("Freeing Group Type Params for %d\n",i);
 
 		/* Free the group type dependant arrays */
 		switch (FunctGroupArray[i].groupAgeType) {

@@ -601,16 +601,22 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		/* Save water temperature */
 		Y1[Temp_i] = H2Otemp;
 
-		if(Y1[Temp_i] > 40){
+		if((Y1[Temp_i] > 40) || (Y1[Temp_i] < 0)){
 			fprintf(stderr,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
 			bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
 
-			warn("Your ocean is a bit warm. Time %e, box %d, Temperature is %e\n", bm->dayt, pBox->n, H2Otemp);
+			warn("Your ocean is a bit warm/cold. Time %e, box %d, Temperature is %e\n", bm->dayt, pBox->n, H2Otemp);
 		}
 
 		/* Salinity is no longer scaled now - this is done when its read in *.
 		 */
 		current_SALT = Y1[Salinity_i];
+        
+        if ((Y1[Salinity_i] > 40) || (Y1[Salinity_i] < 0)){
+            fprintf(stderr,"Time: %e, box: %d, current_SALT: %e\n", bm->dayt, pBox->n, current_SALT );
+            
+            warn("Your ocean is a bit off salt wise. Time %e, box %d, Salinity is %e\n", bm->dayt, pBox->n, current_SALT );
+        }
 
 		/* Get pH values  - if required values are scaled in this function*/
 		base_pH = pH_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, llogfp);
@@ -724,7 +730,8 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 		ans_pH = -log10((step1 + sqrt(step1 * step1 + 8.0 * alk * step2)) / (2 * alk));
 
 		ans_pH = ans_pH * pH_scale;
-		//fprintf(llogfp, "Time: %e box%d-%d pH: %e CO2: %e\n", bm->dayt, bm->current_box, bm->current_layer, ans_pH, read_pCO2);
+		
+        //fprintf(llogfp, "Time: %e box%d-%d pH: %e CO2: %e pCO2: %e O2: %e alk: %e abs_temp: %e SALT: %e \n", bm->dayt, bm->current_box, bm->current_layer, ans_pH, read_pCO2, pCO2, current_O2, alk, abs_temp, current_SALT);
 
 	} else if (bm->flagmodelpH == ph_data) {
 		/* Read from file with salinity and temperature */

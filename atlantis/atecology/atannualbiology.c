@@ -436,7 +436,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	int i, j, k, layerk, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, den, VarTime1,
 		VarTime2, stock_id = 0, diffdeep, cohort, flagdem, recruit_sp, diff,
 		basecohort, stage, wrap_this, stid, countback, stepsize, num_steps,
-		newdim, olddim, temp_val, ngene, bcohort, nstk, sp_numGeneTypes;
+		newdim, olddim, temp_val, ngene, bcohort, nstk, sp_numGeneTypes, num_in_larval_train;
 	int any_wrap = 0;
 	int spawn_queue_extension = 0;
 	int aging_queue_extension = 0;
@@ -530,6 +530,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	AgeClassSize_sp = (double)(FunctGroupArray[sp].ageClassSize);
 	flagdem = (int) (FunctGroupArray[sp].speciesParams[flagdem_id]);
 	recruit_sp = (int) (FunctGroupArray[sp].speciesParams[flagrecruit_id]);
+    num_in_larval_train = (Recruit_Time_sp + Recruit_Period_sp) / 365;
 
 	// Assume the genetypes can go at different times but that all cohorts per genetype go at the same time
 	// This is different to the old code where it was the cohort not the genetype that was being set
@@ -618,6 +619,8 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 			if (EMBRYO[sp].EndDay[cohort][lid] > 364){
 				wrap_this = 1;
 				EMBRYO[sp].wraps[cohort] = 1;
+                if(num_in_larval_train < 1)
+                    num_in_larval_train = 1;
 			}
 
 			// Now have calendar sorted add it on to current day to give actual day of events
@@ -676,9 +679,11 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 					EMBRYO[sp].StartDay[cohort][0] = temp_val - 365 * countback;
 					EMBRYO[sp].EndDay[cohort][0] = EMBRYO[sp].EndDay[cohort][0] - 365 * countback;
 
-//					fprintf(llogfp, "%s-%d countback: %d, newlid: %d, StartDay: %d, EndDay: %d (orig lid: %d StartDay: %d EndDay: %d)\n",
-//						FunctGroupArray[sp].groupCode, cohort, countback, lid+countback, EMBRYO[sp].StartDay[cohort][lid],
-//						EMBRYO[sp].EndDay[cohort][lid], lid, EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].EndDay[cohort][lid]);
+                    if(bm->which_check == sp){
+                        fprintf(llogfp, "%s-%d countback: %d, newlid: %d, StartDay: %d, EndDay: %d (orig lid: %d StartDay: %d EndDay: %d)\n",
+                            FunctGroupArray[sp].groupCode, cohort, countback, lid+countback, EMBRYO[sp].StartDay[cohort][lid],
+                            EMBRYO[sp].EndDay[cohort][lid], lid, EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].EndDay[cohort][lid]);
+                    }
 
 					/* Now adjust the rest of the queue */
 					for(i = 1; i < EMBRYO[sp].num_in_larval_queue; i++){
@@ -834,8 +839,10 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
                     else
                         prod_scalar = adults_spawning[stock_id];
 
-					/* Calculate the number of recruits for each spawning event that will happen before the start of the model */
-                    for(k = lid; k < larval_queue_extension; k++){
+					/* Calculate the number of recruits for each spawning event that will happen before the start of the model 
+                       Need to base this on num_in_larval_train instead of larval_queue_extension otherwise get extraneous recruits 
+                       included for groups with 365 < recruit_time + recruit_period < 730 */
+                    for(k = lid; k < num_in_larval_train; k++){
 						EMBRYO[sp].num_recruits[i][j][ngene][k] = KDENR[sp][stock_id] * prod_scalar * vertdistrib * bm->recruit_hdistrib[ngene][i][sp] / ngenes;
 
 						/* Update total number of potential recruits
@@ -849,8 +856,8 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 						/**/
 						if (do_debug && (sp == bm->which_check)) {
 							fprintf(llogfp,
-								"%s, num_recruits_old_start-%d-%d: %e, VERTembryo%s-%d: %e (old: %e), KDENR: %e, adults_spawning: %e, vertdistrib: %e, bm->recruit_hdistrib%d-%s: %e, ngenes: %e\n",
-									FunctGroupArray[sp].groupCode, i, j, EMBRYO[sp].num_recruits[i][j][ngene][k], FunctGroupArray[sp].groupCode, stock_id,
+								"%s, larval_queue_extension: %d, num_recruits_old_start-%d-%d: %e, VERTembryo%s-%d: %e (old: %e), KDENR: %e, adults_spawning: %e, vertdistrib: %e, bm->recruit_hdistrib%d-%s: %e, ngenes: %e\n",
+									FunctGroupArray[sp].groupCode, larval_queue_extension, i, j, EMBRYO[sp].num_recruits[i][j][ngene][k], FunctGroupArray[sp].groupCode, stock_id,
 									EMBRYO[sp].Larvae[stock_id][ngene][k], EMBRYO[sp].Larvae[stock_id][ngene][k], KDENR[sp][stock_id], adults_spawning[stock_id], vertdistrib, i,
 									FunctGroupArray[sp].groupCode, bm->recruit_hdistrib[ngene][i][sp], ngenes);
 						}

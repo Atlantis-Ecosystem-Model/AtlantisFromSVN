@@ -196,11 +196,13 @@ void initPhysics(MSEBoxModel *bm) {
     char *ship_mixing = "ship_mixing_rate";
     char *vessel_size = "vessel_size";
     char *dredge_path = "dredge_path";
+    char *dscalar = "decay_scalar";
 
 	/* Create local vectors */
 	double *bnd_type = alloc1d(bm->nbox);
 	double *eddy_S = alloc1d(bm->nbox);
     double *ship_info = alloc1d(bm->K_num_vessel_sizes);
+    double *dcay_scalar = alloc1d(bm->nbox);
 
 	/* Create the physics module structure */
 	allocatePhysicsModule(bm);
@@ -252,7 +254,9 @@ void initPhysics(MSEBoxModel *bm) {
         readkeyprm_d(pfp, "outgas_NO", &bm->outgas_NO);
         readkeyprm_d(pfp, "outgas_O2", &bm->outgas_O2);
         readkeyprm_d(pfp, "outgas_CO2", &bm->outgas_CO2);
-    }
+        readkeyprm_d(pfp, "BGC_bound_scalar", &bm->BGC_bound_scalar);
+    } else
+        bm->BGC_bound_scalar = 1.0;
 
 	/* Set vertical diffusion weights */
 	readkeyprm_d(pfp, "vdiffwt_wc", &bm->a_wc);
@@ -431,6 +435,12 @@ void initPhysics(MSEBoxModel *bm) {
     for (b = 0; b < bm->nbox; b++) {
         bm->boxes[b].edge_type = (int) (bnd_type[b]);
     }
+    
+    /* Read in box specific decay scalar */
+    readkeyprm_darray(pfp, dscalar, &dcay_scalar, &counter);
+    for (b = 0; b < bm->nbox; b++) {
+        bm->boxes[b].decay_scalar = dcay_scalar[b];
+    }
 
     /* Get seasonal eddy info */
     bm->eddy_seasonal = (double **) alloc2d(4, bm->nbox);
@@ -583,6 +593,7 @@ void initPhysics(MSEBoxModel *bm) {
 	free1d(bnd_type);
 	free1d(eddy_S);
     free1d(ship_info);
+    free1d(dcay_scalar);
 
 	/* close parameter file */
 	fclose(pfp);
@@ -592,9 +603,8 @@ void initPhysics(MSEBoxModel *bm) {
  Routine to implement physical processes for 1 timestep
  *********************************************************************/
 void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***newicetr, double **newlandtr, FILE *llogfp) {
-
 	int tracerIndex;
-    
+
     /* If using simple industry models apply effects now */
     if (bm->flagindustry_on == simple_industry_model) {
         Do_Simple_Shipping(bm, newwctr, newsedtr);
@@ -604,7 +614,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	/* Add source/sink terms for this time */
 	if (bm->injection == 1)
 		sourceSink(bm, newwctr, llogfp);
-
+    
     /* Handle light from input forcing files*/
     solarIrradiance(bm, newwctr, llogfp);
     
@@ -612,7 +622,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->atmospherics == 1)
 		gasExchange(bm, newwctr);
     
- 	/* Decay in water column and sediments */
+  	/* Decay in water column and sediments */
 	if (bm->decay_wc == 1 || bm->decay_sed == 1)
 		decayBM(bm, newwctr, newsedtr);
 
@@ -638,11 +648,9 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->bioirrigation == 1)
 		bioirrig(bm, newwctr, newsedtr);
 
-    
 	/* Bioturbation - only do it if switched on */
 	if (bm->bioturbation == 1)
 		bioturb(bm, newwctr, newsedtr);
-
 
 	/* FIX - There may be other non-biological processes,
 	 * such as pressure gradient driven flows, which cause
@@ -687,7 +695,6 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->advect_diffusion == 1)
 		transportBM(bm, newwctr, llogfp);
 
-    
  	/* Temperature forcing in the water column.
 	 */
 	if (bm->use_tempfiles){

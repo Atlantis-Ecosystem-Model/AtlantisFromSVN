@@ -99,8 +99,7 @@ int Util_Read_Fisheries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 		/* Check the number of groups match the values in the run input file*/
 		numFisheries = fisheryList->nodesetval->nodeNr;
 		if (numFisheries != bm->K_num_fisheries) {
-			quit(
-					"Util_Read_Fisheries_XML: Number of fisheries specified (%d) in your fishery defintion file %s does not match the K_num_fisheries value in your run file\n",
+			quit("Util_Read_Fisheries_XML: Number of fisheries specified (%d) in your fishery defintion file %s does not match the K_num_fisheries value in your run file\n",
 					numFisheries, fileName, bm->K_num_fisheries);
 		}
 

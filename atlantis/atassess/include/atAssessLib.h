@@ -7,13 +7,6 @@
  *
  **/
 
-/* Error types  - might be used by other models */
-#define uniform_err 0
-#define normal_err 1
-#define lognorm_err 2
-#define negbiom_type 3   // currently only used for a cdf
-
-
 /* Assessment output */
 #define est_med_recruit_id 0
 #define est_top_recruit_id 1

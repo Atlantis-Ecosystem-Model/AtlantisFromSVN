@@ -28,6 +28,7 @@ typedef struct {
     double employed;
     double unemployed;
     double income;
+    double fifo;
     
 }JobStruct;
 
@@ -44,15 +45,18 @@ typedef struct {
     
     double **transfer_pop;
     double *pop_prop;
-    double *pop_segments;
+    double *ethnic_pop;
+    double **pop_segments;
     double *tot_GDP;
     double *trade_GDP;
     double *service_GDP;
     double *ecoserv_GDP;
     double *blue_GDP;
     double *gdp_per_cap;
-
+    double *construct_start;
+    
     int *job_adds;
+    int *construct;
 
     int fishing_village;
     
@@ -68,6 +72,7 @@ typedef struct {
     double drifters;
     double tot_gdp_per_cap;
     double num_recfishing;
+    double fifo;
 
     JobStruct *job;
     
@@ -83,6 +88,9 @@ typedef struct {
     int elev_bands;
     int suit_curve_type;
     int num_elev_levels;
+    int sort_by_price;
+    
+    int *suit_sortid;
     
     // Suitability matrices
     double **tot_suitability;
@@ -98,6 +106,8 @@ typedef struct {
     double *suit_slope;
     double *suit_elev;
     double *suit_combo;
+    double *suit_value;
+    double *suit_sortvalue;
     
     double *slope_thresh;
     double *slope_index;
@@ -135,11 +145,16 @@ typedef struct {
     double **changePeriod;
     double **channel_changes;
     double *vessel_size;
+    double *HullDepth;
     double *avoid_animal_scalar;
     double *light_pollute;
     double *vessel_noise;
     double **damage_rate;
     double *mixing_rate;
+    double *ship_at_sea;
+    double *ship_at_port;
+    double *boat_ownership;
+    double *Contam_ShipHit;
     
     int *ShippingLanes;
     int *AccessPoints;
@@ -150,6 +165,9 @@ typedef struct {
     
     double collision_scalar;
     double avoid_scalar;
+    double ship_speed;
+    
+    int num_entry_points;
     
 } ShippingStruct;
 ShippingStruct ShippingArray;
@@ -169,6 +187,7 @@ typedef struct {
     double base_airtemp;
     double base_rainfall;
     
+    double construct_job_scalar;
     double base_tourism;
     double beach_alpha;
     double beach_beta;
@@ -204,6 +223,8 @@ typedef struct {
     double age_fully_mature;
     double age_harvest;
     double shipload_thresh_inc;
+    double port_minthresh;
+    double hardening_scalar;
     double tot_mangrove_cover;
     double avg_mangrove_cover;
     double avg_coastal_protection;
@@ -303,6 +324,12 @@ typedef struct {
     int sealevel_change;
     int road_change;
     int prefer_marine_transport;
+    int dynamic_indust_params;
+    int flag_dynamic_energy;
+    int flag_spill_spread;
+    int flag_spill_model;
+    
+    int *contam_ts_id;
     
 }LandUseStruct;
 LandUseStruct TerrestrialPrms;
@@ -311,24 +338,29 @@ LandUseStruct TerrestrialPrms;
  *	The structure that is used to store operator info in the model.
  */
 typedef struct {
-    char groupCode[20];					/**< The code used to identify this ethnic group in the input files */
-    char name[200];						/**< The verbose name */
-    int index;
+    char *groupCode[20];					/**< The code used to identify this ethnic group in the input files */
+    char *name[200];						/**< The verbose name */
+    int *index;
     
-    double gdp_per_cap;
-    double gdp_per_cap_orig;
-    double max_death_rate;
-    double min_death_rate;
-    double tot_population;
-    double estab_pop;
-    double in_migration;
-    double birthrate;
-    double max_unemployed_mig_rate;
-    double C_payout;
-    double employed;
-    double unemployed;
-    double rel_employed;
-    double *PopToMove;
+    double *gdp_per_cap;
+    double *gdp_per_cap_orig;
+    double *max_death_rate;
+    double *min_death_rate;
+    double *tot_population;
+    double *estab_pop;
+    double **in_migration;
+    double *min_mig_age;
+    double *birthrate;
+    double *max_unemployed_mig_rate;
+    double *C_payout;
+    double *employed;
+    double *unemployed;
+    double *rel_employed;
+    double *AgeMigScalar;
+    double **leslie_death_rate;
+    double **leslie_fecund_rate;
+    double **AgeStruct;
+    double **PopToMove;
     
     double max_pop_density;
     double min_pop_density;
@@ -354,6 +386,8 @@ typedef struct {
     double prop_maturing;
     double urban_thresh;
     double urban_use_density;
+    double leslie_ageclass_size;
+    double sprawl_skew;
 
     int exp_pop;
     int flag_stochastic;
@@ -362,8 +396,10 @@ typedef struct {
     int fisher_ethnic_id;
     int fishfarm_ethnic_id;
     int flag_ethnic_migration;
+    int age_mat;
     int community_id;
     int max_iterations;
+    int flag_leslie_matrix;
     
 }HumanPopStruct;
 HumanPopStruct *HumanPopPrms;
@@ -415,6 +451,8 @@ typedef struct {
     double *hitclass_thresh;
     double *consump_coefft;
     double *demand_coefft;
+    double *dorm_beds;
+    double *rent_beds;
 
 }IndustryStruct;
 IndustryStruct *IndustryArray;

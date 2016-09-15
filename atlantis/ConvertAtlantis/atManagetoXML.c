@@ -582,7 +582,8 @@ void PortXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *s
 	if(strcmp(str, "ports_x") == 0 || strcmp(str, "ports_y") == 0 ||
 			strcmp(str, "ports_start") == 0 || strcmp(str, "ports_end") == 0 ||
 			strcmp(str, "ports_pop") == 0	|| strcmp(str, "ports_markets") == 0
-			|| strcmp(str, "ports_popchange") == 0 || strcmp(str, "ports_popnumchange") == 0 )
+			|| strcmp(str, "ports_popchange") == 0 || strcmp(str, "ports_popnumchange") == 0
+            || strcmp(str, "ports_radius") == 0)
 		return;
 
 	fisheryStr = strchr(str, '_');

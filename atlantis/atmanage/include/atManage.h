@@ -72,7 +72,7 @@ Model  Parameters
 
 double k_proprecfish;
 
-extern double k_wetdry, X_CN;
+extern double k_wetdry;
 
 int POP_max_num_changes,
 	nshot;  // Used in shot-by-shot CPUE generation (needs to be global as used in generation and output writing)

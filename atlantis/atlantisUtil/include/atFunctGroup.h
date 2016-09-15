@@ -93,7 +93,11 @@ typedef struct {
     int numStocks;                      /**< The number of biological stocks represented in the model in stock_struct arrays */
 
     int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
-    int isMobile;						/**< TRUE if the group can move out of current layer (either horizontally or vertically) using movement and migration code */
+    int isMobile;						/**< TRUE if the group can move out of current layer (either horizontally or vertically) 
+                                              using movement and migration code */
+    int isNoiseEffected;                /**< TRUE if the group is effected by noise pollution */
+    int isLightEffected;                /**< TRUE if the group is effected by light pollution */
+    
     int sp_geo_move;					/**< True if the group can move horizontially */
     int isImpacted;						/**< True if the functional group is impacted by fishing.*/
     int isFished;						/**< True if the functional group is fished.*/
@@ -134,6 +138,7 @@ typedef struct {
     double Scorr;	/** Salinity correction value for this functional group */
     double pHcorr;	/** pH correction value for this functional group */
     double Ccorr; 	/** General contaminantion correction value for this functional group */
+    double PolluteCorr;     /** Noise and light contamination correction value for this functional group */
     double *C_growth_corr; 	/** Growth contaminantion correction value for this functional group */
     double *C_move_corr; 	/** Growth contaminantion correction value for this functional group */
     double C_reprod_corr; 	/** Reproduction contaminantion correction value for this functional group */
@@ -179,7 +184,8 @@ typedef struct {
     double remin;			/* Used by detritus */
     double solDON;			/* Used by detritus */
 
-
+    double *noise_effect;   /* Effects of noise pollution - scalar for movement and metabolics */
+    double *light_effect;   /* Effects of light pollution - scalar for movement and metabolics  */
 
     /* Phosphorus and Carbon values */
     double uptakeP;
@@ -327,6 +333,14 @@ typedef struct {
 
     double *CLEAR;			/** Clearance rate */
     long double *GrazeLive;		/** Biomass of live prey */
+
+
+    /* Variables associated with seasonal movement. Modellers can specify the number of 'seasons' to have per species in the groups definition file.
+     * The older versions of the code had a set 4 seasons for all groups. This allows much greater flexibility.
+     */
+    int numMoveEntries;
+    int moveEntryIndex;
+    double ***distrib;
 
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;

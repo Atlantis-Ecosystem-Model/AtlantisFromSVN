@@ -51,18 +51,20 @@
  *   MSEBoxModel:	MSEBoxModel data structure
  *
  *  Outputs:
- *   totden:	tot numbers for each vertebrate group in each cohort
+ *   localtotden:	tot numbers for each vertebrate group in each cohort
  *
  */
 void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, int calltype, char *spotcall, FILE *llogfp) {
 	int ij, k, n, sp, den;
 	double diff, buffsize, totold, totnew;
+	double **localtotden = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 
-	/* Initialise the totden matrix */
+
+	/* Initialise the localtotden matrix */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
-				totden[sp][n] = 0.0;
+				localtotden[sp][n] = 0.0;
 			}
 		}
 	}
@@ -76,7 +78,7 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, 
 					if (FunctGroupArray[sp].isVertebrate == TRUE && FunctGroupArray[sp].habitatCoeffs[LAND_BASED]) {
 						for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 							den = FunctGroupArray[sp].NumsTracers[n];
-							totden[sp][n] += bm->boxes[ij].tr[0][den];
+							localtotden[sp][n] += bm->boxes[ij].tr[0][den];
 						}
 					}
 				}
@@ -86,7 +88,7 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, 
 						if (FunctGroupArray[sp].isVertebrate == TRUE) {
 							for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 								den = FunctGroupArray[sp].NumsTracers[n];
-								totden[sp][n] += bm->boxes[ij].tr[k][den];
+								localtotden[sp][n] += bm->boxes[ij].tr[k][den];
 							}
 						}
 					}
@@ -104,22 +106,22 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, 
 
 							if (ij <= bm->current_box) {
 								/* piggy back on normal tracers */
-								totden[sp][n] += valtr[ij][0][den];
+								localtotden[sp][n] += valtr[ij][0][den];
 
 								/*
 								 if(bm->debug && ((bm->debug > debug_stock) && bm->current_box == bm->checkbox && sp == bm->which_check && (bm->dayt > bm->checkstart))){
-								 fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n",
-								 FunctGroupArray[sp].groupCode, ij, k, valtr[ij][k][den], totden[sp][n]);
+								 fprintf(llogfp,"%s in %d-%d contribs %.16f to localtotden %e\n",
+								 FunctGroupArray[sp].groupCode, ij, k, valtr[ij][k][den], localtotden[sp][n]);
 								 }
 								 */
 
 							} else {
-								totden[sp][n] += bm->boxes[ij].tr[0][den];
+								localtotden[sp][n] += bm->boxes[ij].tr[0][den];
 
 								/*
 								 if(bm->debug && ((bm->debug > debug_stock) && bm->current_box == bm->checkbox && sp == bm->which_check && (bm->dayt > bm->checkstart))){
-								 fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n",
-								 FunctGroupArray[sp].groupCode, ij, k, bm->boxes[ij].tr[k][den], totden[sp][n]);
+								 fprintf(llogfp,"%s in %d-%d contribs %.16f to localtotden %e\n",
+								 FunctGroupArray[sp].groupCode, ij, k, bm->boxes[ij].tr[k][den], localtotden[sp][n]);
 								 }
 								 */
 							}
@@ -134,22 +136,22 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, 
 								den = FunctGroupArray[sp].NumsTracers[n];
 
 								if (ij <= bm->current_box) {
-									totden[sp][n] += valtr[ij][k][den];
+									localtotden[sp][n] += valtr[ij][k][den];
 
 									/*
 									 if(bm->debug && ((bm->debug > debug_stock) && bm->current_box == bm->checkbox && sp == bm->which_check && (bm->dayt > bm->checkstart))){
-									 fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n",
-									 FunctGroupArray[sp].groupCode, ij, k, valtr[ij][k][den], totden[sp][n]);
+									 fprintf(llogfp,"%s in %d-%d contribs %.16f to localtotden %e\n",
+									 FunctGroupArray[sp].groupCode, ij, k, valtr[ij][k][den], localtotden[sp][n]);
 									 }
 									 */
 
 								} else {
-									totden[sp][n] += bm->boxes[ij].tr[k][den];
+									localtotden[sp][n] += bm->boxes[ij].tr[k][den];
 
 									/*
 									 if(bm->debug && ((bm->debug > debug_stock) && bm->current_box == bm->checkbox && sp == bm->which_check && (bm->dayt > bm->checkstart))){
-									 fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n",
-									 FunctGroupArray[sp].groupCode, ij, k, bm->boxes[ij].tr[k][den], totden[sp][n]);
+									 fprintf(llogfp,"%s in %d-%d contribs %.16f to localtotden %e\n",
+									 FunctGroupArray[sp].groupCode, ij, k, bm->boxes[ij].tr[k][den], localtotden[sp][n]);
 									 }
 									 */
 								}
@@ -171,10 +173,10 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, 
 			totnew = 0;
 			for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 				totold += VERTabund_check[sp][n];
-				totnew += totden[sp][n];
+				totnew += localtotden[sp][n];
 
 				/* Update the abundances */
-				VERTabund_check[sp][n] = totden[sp][n];
+				VERTabund_check[sp][n] = localtotden[sp][n];
 			}
 
 			diff = totnew - totold;
@@ -184,6 +186,8 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, 
 
 		}
 	}
+
+	free2d(localtotden);
 
 	return;
 }
@@ -249,13 +253,14 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 							for (k = 0; k < bm->boxes[ij].nz; k++) {
 								sp_abund += bm->boxes[ij].tr[k][den];
 
-								/**/
+								/**
 								if (bm->debug && (((bm->debug == debug_age) || (bm->debug == debug_migrate)) && (sp == bm->which_check) && (bm->dayt
 										> bm->checkstart))) {
 									fprintf(llogfp, "Time: %e, %s-%d box%d-%d added abund: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k,
 											bm->boxes[ij].tr[k][den]);
 								}
-								/**/
+								**/
+                                
 								if (bm->boxes[ij].tr[k][den] > bm->min_pool) {
 									/* Check minimum SN */
 									if (bm->boxes[ij].tr[k][sn] < sizeMinMax[min_SN_id])
@@ -278,13 +283,12 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 					for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
 						sp_abund += MIGRATION[sp].DEN[n][qid];
 
-						/**/
+						/**
 						if (bm->debug && (((bm->debug == debug_age) || (bm->debug == debug_migrate)) && (sp == bm->which_check) && (bm->dayt > bm->checkstart))) {
-							fprintf(llogfp, "Time: %e, %s-%d mig-%d added abund: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, qid,
-									MIGRATION[sp].DEN[n][qid]);
+							fprintf(llogfp, "Time: %e, %s-%d mig-%d added abund: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, qid, MIGRATION[sp].DEN[n][qid]);
 						}
-						/**/
-
+						**/
+                        
 						if (MIGRATION[sp].DEN[n][qid] > bm->min_pool) {
 							/* Check minimum SN */
 							if (MIGRATION[sp].SN[n][qid] < sizeMinMax[min_SN_id])
@@ -334,6 +338,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 						VERTinfo[sp][n][DEN_id] = initVERTinfo[sp][n][DEN_id] + small_num;
 					else
 						VERTinfo[sp][n][DEN_id] = sp_abund;
+
 				}
 			}
 		}

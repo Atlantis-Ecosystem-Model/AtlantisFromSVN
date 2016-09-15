@@ -401,7 +401,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Ecology_Annual(bm, logfp);
 		}
 
-
 		if (verbose > 1)
 			printf("Call migration of vertebrates\n");
 
@@ -441,7 +440,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 		Ecology_Invert_Migration(bm, bm->dt, logfp);
 		if (verbose > 1)
 			printf("Call ecology\n");
-
 
 		/* Do biological processes - step through biology for each box */
 		for (b = 0; b < bm->nbox; b++) {            
@@ -1752,12 +1750,13 @@ static void set_up_vvdistrib(MSEBoxModel *bm) {
  */
 void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	int i, b, nyr, nid, totfluxout, nreg;
+    int thisnum_boxts_ids = num_boxts_ids + bm->num_contaminants; // Assumes contaminants are the last on the list
 	//int numRunYears = ceil(bm->tstop / 86400) / 365.0 + 1;
 
 	printf("flag_fine_ontogenetic_diets: %d initarray\n", bm->flag_fine_ontogenetic_diets);
 
 	/* Initialise MSEBoxModel arrays */
-    bm->BoxKeyMap = Util_Alloc_Init_2D_Int(num_boxts_ids, bm->nbox, 0);
+    bm->BoxKeyMap = Util_Alloc_Init_2D_Int(thisnum_boxts_ids, bm->nbox, 0);
     
 	bm->pSPageeat = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 	bm->pSPFCeat = Util_Alloc_Init_4D_Double(bm->K_num_max_stages, bm->K_num_max_stages, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
@@ -1765,7 +1764,6 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->pFLEET = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	/* Larval dispersion information */
-	bm->distrib = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
 	bm->mS = Util_Alloc_Init_3D_Double(2, 4, bm->K_num_tot_sp, 0.0);
 	bm->recruit_hdistrib = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->nbox, bm->K_num_max_genetypes, 0.0);
 	bm->recruit_hdistrib_orig = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->nbox, bm->K_num_max_genetypes, 0.0);
@@ -2255,7 +2253,6 @@ void modelshutdown(MSEBoxModel *bm) {
 	free2d(bm->initreg_prop);
 	free2d(bm->lastreg_prop);
 
-	free4d(bm->distrib);
 	i_free1d(bm->tseconid);
 
 	if(bm->track_atomic_ratio){

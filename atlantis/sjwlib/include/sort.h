@@ -15,5 +15,5 @@
 
 void sort_2darray_descending(double **array, int na, int nb);
 void sort_2darray_asscending(double **array, int na, int nb);
-void sort_1darray_descending(double *array, int na, int nb);
-void sort_1darray_asscending(double *array, int na, int nb);
+void sort_1darray_descending(double *array, int n);
+void sort_1darray_asscending(double *array, int n);

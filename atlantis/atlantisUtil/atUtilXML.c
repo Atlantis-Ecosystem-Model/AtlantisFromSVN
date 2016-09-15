@@ -182,7 +182,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_AQUACULTFEED", aquacult_feed_id, "_aquacult_feed$", proportion_check, 1.0, SP_CULTURED },
 
 		{ "FLAG_SEARCH_VOLUME", vl_id, "^vl_", no_checking, 86400.0, SP_INVERT_PREDATORS },
-		{ "FLAG_HANDOVER_TIME", ht_id, "^ht_", no_checking, 1.0, SP_PREDATOR },
+		{ "FLAG_HANDOVER_TIME", ht_id, "^ht_", no_checking, 1.0, SP_INVERT_PREDATORS },  // was SP_PREDATOR
         { "FLAG_HVM", hvm_id, "^hvm_", no_checking, 1.0, SP_PREDATOR },
 
 		/* Assimilation_Efficiency Diet parameters */
@@ -191,6 +191,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_EDL", E3_id, "^EDL_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR_OR_BACT },
 		{ "FLAG_EDR", E4_id, "^EDR_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR_OR_BACT },
 		{ "FLAG_Q10EFF", flagq10eff_id, "^flagq10eff", integer_check, 1.0, SP_VERTS },
+        { "FLAG_Q10RECEFF", flagq10receff_id, "^flagq10receff", integer_check, 1.0, SP_VERTS },
 
 		/* Temperature related parameters */
 		{ "FLAG_Q10", q10_id, "^q10_([A-Z]{2,3})$", no_checking, 1.0, SP_ALL },
@@ -226,6 +227,10 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
         { "FLAG_PH_MORTB", pHmortB_id, "^pHmortB_", no_checking, 1.0, SP_NOT_DET },
         { "FLAG_PH_MORTMID", pHmortmid_id, "^pHmortmid_", no_checking, 1.0, SP_NOT_DET },
         { "FLAG_ACID_SENSITIVE", flagacidsensitive_id, "^flagacidsensitive", binary_check, 1.0, SP_NOT_DET },
+        
+        /* light and noise pollution related */
+        { "FLAG_LIGHT_COEFFT", light_coefft_id, "^light_coefft_", no_checking, 1.0, SP_POLLUTE_IMPACTED },
+        { "FLAG_NOISE_COEFFT", noise_coefft_id, "^noise_coefft_", no_checking, 1.0, SP_POLLUTE_IMPACTED },
 
 		/* Primary producer values */
 		{ "FLAG_KTUR", KTUR_id, "^KTUR_", no_checking, 1.0, SP_BIOTURB },
@@ -2016,6 +2021,13 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				//if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 					if (FunctGroupArray[guild].isVertebrate == FALSE) {
                         if (FunctGroupArray[guild].isInfauna == TRUE || FunctGroupArray[guild].isEpiFauna == TRUE ) {
+						/*
+                            if ((FunctGroupArray[guild].groupType == PHYTOBEN) || (FunctGroupArray[guild].groupType == SEAGRASS)
+								|| (FunctGroupArray[guild].groupType == MICROPHTYBENTHOS) || (FunctGroupArray[guild].groupType == SED_EP_FF)
+								|| (FunctGroupArray[guild].groupType == SED_EP_OTHER) || (FunctGroupArray[guild].groupType == LG_INF)
+								|| (FunctGroupArray[guild].groupType == SM_INF) || (FunctGroupArray[guild].groupType == TURF)
+								|| (FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == MOB_EP_OTHER)) {
+                         */
 							FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 						}
 					}

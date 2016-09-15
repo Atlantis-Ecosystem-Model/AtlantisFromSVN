@@ -46,7 +46,7 @@ extern double ****pi, ****friendship_netwk, ****RegCatch, ***linearPI, ***prop_t
 extern int **boats_free, **boats_new, *best_subfleet, *tempTarget, *redo_effort;
 
 /* External parameters */
-extern double H2Otemp, AIRtemp, tot_model_area, X_CN, k_avgcatch, k_varcatch;
+extern double H2Otemp, AIRtemp, tot_model_area, k_avgcatch, k_varcatch;
 
 extern int it_count, waterboundary, flagcatch, flaglbs;
 

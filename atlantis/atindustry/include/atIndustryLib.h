@@ -104,6 +104,11 @@ typedef enum {
 #define channel_id 6
 #define num_ship_change_id 7
 
+/* Spill model types */
+#define no_spills 0
+#define linear_spill_scalar 1
+#define power_spill_scalar 2
+
 /** Prototypes **/
 /* Initialisation routines */
 void Close_Industry_Output_Files(MSEBoxModel *bm);
@@ -130,5 +135,6 @@ int get_slope_index (MSEBoxModel *bm, double  slope);
 
 void Find_Coastal_Boxes(MSEBoxModel *bm, int b);
 
+void SetTransitionMatrix(MSEBoxModel *bm);
 
 #endif /*ATINDUSTRYLIB_H_*/

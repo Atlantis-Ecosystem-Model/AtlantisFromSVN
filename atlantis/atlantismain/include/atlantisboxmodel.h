@@ -1580,7 +1580,8 @@ typedef enum {
 	PBscale_id,
 	BBscale_id,
 	flagq10eff_id,
-	flaglocalrecruit_id,
+    flagq10receff_id,
+    flaglocalrecruit_id,
 	flagbearlive_id,
 	flagmother_id,
 	E1orig_id,
@@ -1703,7 +1704,7 @@ typedef enum {
 	//max_spawn_pH_id,
 	pH_correction_id,
 	flagcontract_tol_id,
-	contract_tol_id,
+    contract_tol_id,
 	/* Macrophyte model params */
 	KI_L_id,		// Extra params to do with epiphytes on seagrass - Savina model
 	KI_L_T15_id,
@@ -1726,6 +1727,9 @@ typedef enum {
 	C_uptake_scale_id,
 	C_min_id,				// PSAMIN - min quota of Carbon in phytoplankton cells in moles/mg dry weight.
 	Mdt_id,
+    /* Pollutant effects parameters */
+    light_coefft_id,
+    noise_coefft_id,
 	/* Overwintiering related parmeters */
 	overwintering_id,  		// flag to set if the group is overwintering (or not)
 	overwinterStartTofY_id,
@@ -1950,7 +1954,12 @@ typedef enum {
     emission_rate_id,       // These must be first as indices reused in change array
     solidwaste_rate_id,     // These must be first as indices reused in change array
     liquidwaste_rate_id,    // These must be first as indices reused in change array
+    rel_spill_rate_id,      // These must be first as indices reused in change array
     noise_rate_id,          // These must be first as indices reused in change array
+    risk_thresh_id,
+    cargo_size_id,
+    ship_size_id,
+    prop_export_id,
     old_demand_id,
     demand_id,
     temp_coefft_id,
@@ -2014,6 +2023,10 @@ typedef enum {
     market_coefft_id,
     consume_coefft_id,
     prop_national_demand_id,
+    price_subcoefft_id,
+    ptime_coefft_id,
+    price_const_id,
+    cross_coefft_id,
     demand_growth_rate_id,
     tech_efficiency_rate_id,
     bias_id,
@@ -2024,6 +2037,10 @@ typedef enum {
     wealth_coeffts_id,
     domestic_coeffts_id,
     max_econ_growrate_id,
+    construct_phase_id,
+    construct_phase_start_id,
+    construct_period_id,
+    construct_alloc_id,
     import_coefft_id,
     sector_import_id,
     tot_imports_id,
@@ -2091,6 +2108,12 @@ typedef enum {
 // negative binomial here for now but could also have normal, gamma, poisson etc
 
 /******* Sampling model indices *******/
+/* Error types  - might be used by other models */
+#define uniform_err 0
+#define normal_err 1
+#define lognorm_err 2
+#define negbiom_type 3   // currently only used for a cdf
+
 // Put here as also called from atManageTier (for the downhill_simplex component of that code)
 /* Assessment types */
 #define no_assess 0
@@ -2981,6 +3004,7 @@ typedef struct {
 	int partic; /**< flag => particulate */
 	int flagid; /**< flag indicating whether sensitive group is active */
 	int isUsed;
+    int isabs; /**< flag indicating that its actually an ansolute number per layer not per m-3 property */
 	/*@}*/
 
 	/**@name
@@ -3203,6 +3227,7 @@ typedef struct {
     double foregone_indust;
     double ship_mix;
     double orig_flow;
+    double orig_cover;
 
     double distance_to_sea;
     double distance_to_land;
@@ -3210,6 +3235,7 @@ typedef struct {
     double road_accessibility;
     double sed_flow;
 
+    int entry_point;
     int transition_done;
     int new_city;
     int river_mouth;
@@ -3331,6 +3357,8 @@ typedef struct {
 	int nz; /**< number of water column layers */
 	int numlayers; /**< number of water column layers for print out */
 	int ntr; /**< number of tracers */
+    
+    double decay_scalar;
 
 	/**@name
 	 * These values don't change during a run, and are read
@@ -3465,6 +3493,7 @@ typedef struct {
      */
     /*@*{*/
     int channel_type;
+    int ship_route;
     int dredge_path;
     double smother_mort;
     
@@ -3668,6 +3697,12 @@ typedef struct {
 	/* Rewind option */
 	int rewind;
 	int atEnd;
+    
+    /* Data assimilation weighting */
+    double wgt_coefft;
+
+	/* true if the tracer is an epi tracer */
+	int isEpi;
 
 /*@}*/
 
@@ -4052,6 +4087,7 @@ typedef struct {
 	double atmospheric_CO2;  /* Ambient atmospheric concentration of CO2 */
 	double atmospheric_P;   /* Ambient atmospheric concentration of P - dust as at least one source */
 	double atmospheric_Si;   /* Ambient atmospheric concentration of silica - dust as source */
+    double BGC_bound_scalar; /* Scalar to bound nutrients to the levels seen in BGC model of same location */
 
     int include_outgas; /* Flag to allow for outgasing of saturted gases */
     double outgas_prop; /* Proportion of saturation when out gasing begins */
@@ -4272,6 +4308,7 @@ typedef struct {
     
     int flag_simple_climate;         /**< Flag showing whether using simple climate for land use model */
     int K_max_num_ethnic_groups;     /**< Number of human ethnic or racial groups */
+    int K_max_num_human_ages;        /**< Number of human age groups */
     int K_max_active_cities;         /**< Number of active cities */
     int K_num_vessel_sizes;          /**< Number of vessel sizes */
     int K_max_num_vessel_changes;    /**< Maximum number of changes of shipping/vessel related parameters - painted scenarios */
@@ -4291,7 +4328,10 @@ typedef struct {
     
     TimeSeries *terrestrialts;
     TimeSeries *export_ts_file;
-
+    TimeSeries *indust_imports;
+    TimeSeries *spill;  /**< Time series of spills - for spill scenario */
+    
+    int *industry_id;  /**< IDs of industries as listed in the import time series file */
 
 	/*@}*/
 
@@ -4403,6 +4443,7 @@ typedef struct {
 
 	int use_forceTracers; /** Flag to indicate that the user wants us to read in forcing files for other tracers */
 	int numForceTracers;
+    int use_weighted_assim; /** Flag to indicate whether using weighted assimilation or not */
 
 	PhyPropertyData *forceTracerInput;
 
@@ -4440,7 +4481,7 @@ typedef struct {
     /*@{*/
     TimeSeries *ships;
     int *ship_id;
-    int **ts_channel_id;
+    int **ts_channel_ids;
     double *ship_mixing_rate;
     double *vessel_size;
     int *num_per_channel_type;
@@ -4500,6 +4541,8 @@ typedef struct {
 	double Ksmother_coefft;
 	double Ksmother_const;
 
+    /* Pollution effects */
+    int use_pollutant_impacts;
 
 	/*@}*/
 
@@ -4550,8 +4593,8 @@ typedef struct {
     int K_num_stocks_per_sp; /**< Maximum number of stocks per vertebrate group in the model */
 	int K_num_sexes;  /**< Number of sexes covered - TODO: Need to generalise
 							code because at present effectively assumes 1 sex */
-    
-    
+    int K_max_num_move_entries; /**< Maximum number of move entries for any one group so don't need to update with each time step */
+    int last_num_move_counter; // For tracking current movement index
 
 	// invertebrates like cephalopods and prawns */
 	int K_num_physiochem; /**<Total number of physiochemical properties */
@@ -4707,6 +4750,7 @@ typedef struct {
 	ContaminantStructure **contaminantStructure;
 
 	double X_CN; /**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
+    double X_SiN; /**< Si:N ratio for use in Redfield for Si */
     double li_a_invert; /**< Coefficient in size of invertebrates - so can be caught by size selective gear */
     double li_b_invert; /**< Exponent in size of invertebrates - so can be caught by size selective gear */
 
@@ -4735,7 +4779,6 @@ typedef struct {
 	 (for finer scale ontogentic shifts in prey availability) */
 	double ****pSPFCeat; /**< Array of availability of catch as prey */
 	double ****pSPVERTeat; /**< Array of diet availability to vertebrates and invertebrates that eat fish. */
-	double ****distrib; /* Array of vertebrate distributions in each quarter */
 	double ****tempPopRatio; /**< Ratio of age classes within age phases but not just for vertebrates -
 							 used in demographic code store it here so can use it in assessment library)*/
 

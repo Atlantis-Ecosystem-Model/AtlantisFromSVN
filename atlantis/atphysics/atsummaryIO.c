@@ -333,9 +333,16 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm) {
 					/* Get water column data from model storage */
 					for (b = 0; b < bm->nbox; b++) {
 						val[b] = 0.0;
-						for (k = 0; k < bm->wcnz; k++) {
-							val[b] += bm->wctr[b][k][i] * bm->boxes[b].dz[k];
-						}
+                        
+                        if(!bm->tinfo[i].isabs) {
+                            for (k = 0; k < bm->wcnz; k++) {
+                                val[b] += bm->wctr[b][k][i] * bm->boxes[b].dz[k];
+                            }
+                        } else {
+                            for (k = 0; k < bm->wcnz; k++) {
+                                val[b] += bm->wctr[b][k][i];
+                            }
+                        }
 					}
 				}
 

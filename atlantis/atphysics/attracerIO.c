@@ -227,7 +227,8 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 	if (n != bm->sednz)
 		quit("readBMTracerInfo: Number of layers in sediment doesn't match geometry\n");
 
-	ncopts = NC_VERBOSE;
+	ncopts = 0;	// turn off verbose as well otherwise we get a warning about attribute not found if icenz not found - quite misleading as its fine if its not found it
+				// just means ice is not active in this model.
 
 	/* Check numbers of layers from attributes against geometry */
 	if(ncattinq(fid, NC_GLOBAL, "icenz", &t_type, &t_len) != -1){
@@ -364,6 +365,14 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 		if(d[1] != b_id)
 			quit("Tracer %s in file %s should have dimensions t, b, z\n", bm->tinfo[i].name, fileName);
 
+        /* in water column*/
+        if (verbose > 2)
+            fprintf(stderr, "readBMTracerInfo: reading isabs\n");
+        ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "isabs", &dt, &len);
+        
+        if (nctypelen(dt) != sizeof(bm->tinfo[i].isabs))
+            quit("readBMTracerInfo: isabs attribute wrong type (%s)\n", bm->tinfo[i].name);
+        ncattget(fid, idlist[i], "isabs", &bm->tinfo[i].isabs);
 
 		/* Decay rate */
 		if (verbose > 2)
@@ -555,6 +564,7 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype) {
 			ncattput(fid, vid, "sumtype", NC_LONG, 1, &bm->tinfo[i].sumtype);
 			ncattput(fid, vid, "inwc", NC_LONG, 1, &bm->tinfo[i].inwc);
 			ncattput(fid, vid, "insed", NC_LONG, 1, &bm->tinfo[i].insed);
+            ncattput(fid, vid, "isabs", NC_LONG, 1, &bm->tinfo[i].isabs);
 			value = bm->tinfo[i].decay;
 			ncattput(fid, vid, "decay", NC_DOUBLE, 1, &value);
 			ncattput(fid, vid, "dissol", NC_LONG, 1, &bm->tinfo[i].dissol);

@@ -92,7 +92,7 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 	double nut_scale = 0.0, ask_t;
 	//static FILE *inpfp = NULL;
 	//static double *totinp;
-
+    
     if (bm->ts_on_hydro_time)
         ask_t = bm->hd.t;
     else
@@ -107,7 +107,7 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 		bm->atPhysicsModule->inpfp = initInputsFile(bm);
 		bm->atPhysicsModule->totinp = alloc1d(bm->ntracer);
 	}
-
+    
 	/* Set total inputs to zero */
 	for (i = 0; i < bm->ntracer; i++)
 		bm->atPhysicsModule->totinp[i] = 0;
@@ -163,10 +163,10 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 					}
 				}
 				/* Now loop over all model tracers to correct concentrations
-				 * due to change in volume
+				 * due to change in volume - but only if not an absolute value to start with
 				 */
 				for (n = 0; n < bm->ntracer; n++)
-					if (bm->tinfo[n].inwc && n != bm->waterid)
+					if (bm->tinfo[n].inwc && (n != bm->waterid) && !bm->tinfo[n].isabs)
 						newwattr[b][k][n] *= vol / (vol + wvol);
 			}
 			/* Adjust box volumes and dz. Note that if water is flowing
@@ -175,8 +175,8 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 			 */
 			bp->volume[k] += wvol;
 			bp->dz[k] = bp->volume[k] / bp->area;
-
-			/* Add water volume to total inputs */
+            
+ 			/* Add water volume to total inputs */
 			if (bm->waterid >= 0)
 				bm->atPhysicsModule->totinp[bm->waterid] += wvol;
 		} else {
@@ -190,7 +190,6 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 				/* Add source/sink if it is a valid index */
 				if (n >= 0 && bm->tinfo[n].inwc && n != bm->waterid) {
 					double val = tsEvalR(&pss->ts, i, ask_t, pss->rewindid);
-
 					double mass = bm->dt * val;
 
 					variableIndex++;
@@ -220,9 +219,10 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 					//			printf("starting conc %e (%s) in box %d ",newwattr[b][k][n], bm->tinfo[n].name, b);
 
 					newwattr[b][k][n] += mass / vol;
+                
 
-				} //for
-			}
+				}
+ 			}
 		}
 	} //for
 
@@ -375,7 +375,7 @@ double fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, double scale, doub
 			quit("fw_area_input: Top layer would dry due to %s in box %d\n", ts->varname[id], b);
 
 		for (n = 0; n < bm->ntracer; n++) {
-			if (bm->tinfo[n].inwc && n != bm->waterid)
+			if (bm->tinfo[n].inwc && n != bm->waterid && !bm->tinfo[n].isabs)
 				newwattr[b][k][n] *= vol / (vol + wvol);
 		}
 

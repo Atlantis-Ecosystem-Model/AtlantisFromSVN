@@ -9,7 +9,7 @@
 #ifndef ATINDUSTRYXMLUTIL_H_
 #define ATINDUSTRYXMLUTIL_H_
 
-#define numIndustryParams 91
+#define numIndustryParams 99
 extern IndustParamStruct IndustryParamsArray[numIndustryParams];
 
 int Util_XML_Get_Industry_Param_Index(IndustParamStruct array[], int size, int paramID);

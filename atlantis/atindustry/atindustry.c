@@ -99,9 +99,14 @@ void Setup_Ship_IDs(MSEBoxModel *bm, TimeSeries *ts) {
     if(ts != NULL){
         for ( sz = 0; sz < bm->K_num_vessel_sizes; sz++ ) {
             sprintf(str, "vessel_class_%d", sz);
+            
+            fprintf(bm->logFile,"Looking for vessel_class_%d\n", sz);
+
             for (b = 0; b < ts->nv; b++) {
                 if (strcmp(str, ts->varname[b]) == 0){
                     bm->ship_id[sz] = b;
+                    
+                    fprintf(bm->logFile,"Setting shipid for vessel_class_%d to %d\n", sz, bm->ship_id[sz]);
                 }
             }
         }
@@ -137,7 +142,9 @@ void Do_Simple_Shipping(MSEBoxModel *bm, double ***newwc, double ***newsed) {
             
             // Get total ships in the model domain
             num_ships = tsEval(bm->ships, bm->ship_id[sz], bm->t);
-            tot_num_ships += num_ships;
+            tot_num_ships += (int)(num_ships);
+            
+            fprintf(bm->logFile,"Time: %e vessel size %d num_ships %e, tot_num_ships: %d with num_entries: %e\n", bm->dayt, sz, num_ships, tot_num_ships, num_entries);
             
             if (!num_ships)
                 continue;
@@ -146,9 +153,14 @@ void Do_Simple_Shipping(MSEBoxModel *bm, double ***newwc, double ***newsed) {
             box_iteration = 0;
             num_assign = (int)(num_ships);
             while (num_assign > 0) {
-                box_loc = (int)(drandom(0.0, num_entries));
-                if (bm->boxes[box_loc].land.ship_transits[sz] <= box_iteration){ // Found a box so assign
-                    bm->boxes[box_loc].land.ship_transits[sz] += 1;
+                box_loc = (int)ceil(drandom(0.0, num_entries));
+                b = bm->ts_channel_ids[sz][box_loc];
+                
+                if (bm->boxes[b].land.ship_transits[sz] <= box_iteration){ // Found a box so assign
+                    bm->boxes[b].land.ship_transits[sz] += 1;
+                    
+                    fprintf(bm->logFile, "Time: %e ship size %d assigned to box: %d\n", bm->dayt, sz, b);
+                    
                     num_assign--;
                 }
                 iteration_count++;
@@ -182,6 +194,15 @@ void Do_Simple_Shipping(MSEBoxModel *bm, double ***newwc, double ***newsed) {
             shipping_area = 0.0;
             for ( sz = 0; sz < bm->K_num_vessel_sizes; sz++ ) {
                 shipping_area += bm->boxes[b].land.ship_transits[sz] * bm->vessel_size[sz];
+                
+                fprintf(bm->logFile, "Time: %e box %d shipping_area: %e ship_transits: %d vessel_size: %e\n", bm->dayt, b, shipping_area, bm->boxes[b].land.ship_transits[sz], bm->vessel_size[sz]);
+            }
+            // Store ship coverage
+            for (k = 0; k < bm->boxes[b].nz; k++) {
+                newwc[b][k][shipAct_i] = shipping_area;
+                
+                if(!k)
+                    fprintf(bm->logFile, "Time: %e box %d setting shipAct: %e\n", bm->dayt, b, newwc[b][k][shipAct_i]);
             }
         
             // Get probabilty of vessel strike
@@ -250,7 +271,12 @@ void Do_Simple_Dredging(MSEBoxModel *bm, double ***newwc, double ***newsed) {
     spill_mass = dredge_spill * 1000.0 * 86400.0;  // so now in g
     for(b=0; b<bm->nbox; b++) {
         if (bm->boxes[b].type != BOUNDARY) {
-            if (bm->boxes[b].dredge_path == time_operating){  // i.e. if point in path defined on map = time elapsed so sholud be at that spot now
+            /* Initialise dredge activity */
+            newwc[b][0][dredgeAct_i] = 0.0;
+
+            fprintf(bm->logFile, "Time: %e box %d dredge_path: %d time_operating: %d\n", bm->dayt, b, bm->boxes[b].dredge_path, time_operating);
+            
+            if (bm->boxes[b].dredge_path == time_operating){  // i.e. if point in path defined on map = time elapsed so should be at that spot now
                 Box *bp = &bm->boxes[b];
                 SedModel *sm = &bm->boxes[b].sm;  // Following code is modified from resuspendBM();
                 
@@ -276,6 +302,12 @@ void Do_Simple_Dredging(MSEBoxModel *bm, double ***newwc, double ***newsed) {
                 
                 if(prop_spill > 1.0)
                     prop_spill = 1.0;
+                
+                /* Store dredge activity */
+                newwc[b][0][dredgeAct_i] += mass_dredged;
+                
+                fprintf(bm->logFile, "Time: %e box %d setting dredgeAct: %e as mass_dredged: %e\n", bm->dayt, b, newwc[b][0][dredgeAct_i], mass_dredged);
+
                 
                 /* Erode tracers and calculate new water column concentrations */
                 for(n=0; n<sm->ntr; n++) {

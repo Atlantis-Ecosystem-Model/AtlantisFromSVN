@@ -319,7 +319,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 						double newwat = 0;
 
 						/* Check if flag sensitive and then if actually active */
-						if ((bm->do_availflag && !bm->tinfo[n].flagid) || (bm->tinfo[n].partic && !bm->tinfo[n].passive) || !bm->tinfo[n].can_be_moved || !bm->tinfo[n].isUsed || !bm->tinfo[n].dissol){
+						if ((bm->do_availflag && !bm->tinfo[n].flagid) || (bm->tinfo[n].partic && !bm->tinfo[n].passive) || !bm->tinfo[n].can_be_moved || !bm->tinfo[n].isUsed || !bm->tinfo[n].dissol || !bm->tinfo[n].isabs){
 							can_be_moved = 0;
 						}
 

@@ -322,10 +322,13 @@ static void Call_Group_Process_Function(MSEBoxModel *bm, FILE *llogfp, HABITAT_T
 	case MICROPHTYBENTHOS:
 	case TURF:
 	case ICE_DIATOMS:
-    case TRICHO:  // TODO Add Tricho calculations
-		PrimaryProducer_Process(bm, llogfp, habitat, guild, cohort, boxLayerInfo);
+    	PrimaryProducer_Process(bm, llogfp, habitat, guild, cohort, boxLayerInfo);
 		break;
-	case SM_INF:
+    case TRICHO:  // TODO Add Tricho calculations
+        //Tricho_CyanoBact_Process(bm, llogfp, habitat, guild, cohort, boxLayerInfo);
+        PrimaryProducer_Process(bm, llogfp, habitat, guild, cohort, boxLayerInfo);
+        break;
+    case SM_INF:
 	case LG_INF:
 	case SM_ZOO:
 	case MED_ZOO:
@@ -2581,7 +2584,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 								}**/
 
 
-								/**/
+								/**
                                 if ((guild == bm->which_check) && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 									fprintf(llogfp,"day: %f box%d-%d, %s-%d epiflux: %.20e grow: %.20e mort: %.20e dead: %.20e eaten: %Le preyEaten: %Le\n",
 										bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort,
@@ -2589,7 +2592,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 										FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort],
 										dead, grazeEaten, FunctGroupArray[guild].preyEaten[0][habitat_type]);
 								}
-								/**/
+								**/
 
 								boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] = FunctGroupArray[guild].growth[cohort];
 								boxLayerInfo->DebugFluxInfo[guild][WC][loss_id] = FunctGroupArray[guild].mortality[cohort] + dead;
@@ -4105,17 +4108,16 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 							quit("ERROR: Num dead is infinite\n");
 						}
 
-						/**/
-						//if((bm->which_check == guild) && (bm->dayt > bm->checkstart) && (bm->dayt < bm->checkstop)){
-                        if(((guild > 14) && (guild < 19)) && (bm->dayt > bm->checkstart) && (bm->dayt < bm->checkstop)){
+						/**
+						if((bm->which_check == guild) && (bm->dayt > bm->checkstart) && (bm->dayt < bm->checkstop)){
 							fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %Le dead: %.20e eaten: %Le indust_dead: %e SNgrow: %.20e RNgrow: %.20e\n",
 									bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort,
 									(FunctGroupArray[guild].dead[cohort] + FunctGroupArray[guild].preyEaten[cohort][WC]),
 									FunctGroupArray[guild].dead[cohort], FunctGroupArray[guild].preyEaten[cohort][WC],
                                     FunctGroupArray[guild].indust_dead[cohort][bm->current_box],
 									FunctGroupArray[guild].grow[cohort][SN_id], FunctGroupArray[guild].grow[cohort][RN_id]);
-						 }
-						/**/
+                        }
+						**/
 					}
 				}
 			}
@@ -4167,9 +4169,8 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 							quit("ERROR: Number dead is infinite.\n");
 						}
 
-						/**/
-                        //if((guild == bm->which_check) && (bm->current_box == bm->checkbox) && (bm->dayt > bm->checkstart)){
-                        if(((guild > 14) && (guild < 19)) && (bm->dayt > bm->checkstart) && (bm->dayt < bm->checkstop)){
+						/**
+                        if(((guild > 14) && (guild < 19)) && (bm->dayt > bm->checkstart) && (bm->dayt < bm->checkstop) && (FunctGroupArray[guild].dead[cohort] + FunctGroupArray[guild].preyEaten[cohort][WC])){
                             fflush(llogfp);
 							fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %Le dead: %.20e eaten: %Le SNgrow: %.20e RNgrow: %.20e\n",
 									bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort,
@@ -4178,7 +4179,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 									FunctGroupArray[guild].grow[cohort][SN_id], FunctGroupArray[guild].grow[cohort][RN_id]);
                             fflush(llogfp);
 						 }
-						/**/
+						**/
 
 
 	//					fprintf(bm->logFile, "%s:%d - SN: %e, RN: %e, NUMS: %e\n",

@@ -87,6 +87,7 @@ int Util_Read_Industries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 			industryNode = industryList->nodesetval->nodeTab[njobs];
 
 			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, industryNode, "Code", IndustryArray[njobs].industryCode);
+            
 			if (verbose > 0)
 				printf("Reading in definition of %s\n",  IndustryArray[njobs].industryCode);
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, industryNode, integer_check, "Index", &IndustryArray[njobs].index);
@@ -114,6 +115,8 @@ int Util_Read_Industries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
             IndustryArray[njobs].hitclass_thresh = Util_Alloc_Init_1D_Double(nhitclass, 0.0);
             IndustryArray[njobs].demand_coefft = Util_Alloc_Init_1D_Double(bm->K_max_num_occupations, 0.0);
             IndustryArray[njobs].consump_coefft = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
+            IndustryArray[njobs].dorm_beds = Util_Alloc_Init_1D_Double(bm->K_max_active_cities, 0.0);
+            IndustryArray[njobs].rent_beds = Util_Alloc_Init_1D_Double(bm->K_max_active_cities, 0.0);
             
             dummyID = 0;
             Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, industryNode, integer_check, "isTourism", &dummyID);
@@ -273,6 +276,8 @@ void Free_Industry_Def_Memory(MSEBoxModel *bm) {
         free1d(IndustryArray[njobs].hitclass_thresh);
         free1d(IndustryArray[njobs].demand_coefft);
         free1d(IndustryArray[njobs].consump_coefft);
+        free1d(IndustryArray[njobs].dorm_beds);
+        free1d(IndustryArray[njobs].rent_beds);
         
         free(IndustryArray[njobs].operations);
 
@@ -356,7 +361,8 @@ int Util_Read_Settlements_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
             // Initialise the arrays inside the structure
             Settlements[ncity].transfer_pop = Util_Alloc_Init_2D_Double(num_ops_id, bm->K_max_num_occupations, 0.0);
             Settlements[ncity].pop_prop = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
-            Settlements[ncity].pop_segments = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
+            Settlements[ncity].ethnic_pop = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
+            Settlements[ncity].pop_segments = Util_Alloc_Init_2D_Double(bm->K_max_num_human_ages, bm->K_max_num_ethnic_groups, 0.0);
             Settlements[ncity].tot_GDP = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
             Settlements[ncity].trade_GDP = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
             Settlements[ncity].service_GDP = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
@@ -388,7 +394,8 @@ void Free_Settlements_Def_Memory(MSEBoxModel *bm) {
     for (ncity = 0; ncity < bm->K_max_active_cities; ncity++) {
         free2d(Settlements[ncity].transfer_pop);
         free1d(Settlements[ncity].pop_prop);
-        free1d(Settlements[ncity].pop_segments);
+        free1d(Settlements[ncity].ethnic_pop);
+        free2d(Settlements[ncity].pop_segments);
         free1d(Settlements[ncity].tot_GDP);
         free1d(Settlements[ncity].trade_GDP);
         free1d(Settlements[ncity].service_GDP);
@@ -399,6 +406,9 @@ void Free_Settlements_Def_Memory(MSEBoxModel *bm) {
         i_free1d(Settlements[ncity].job_adds);
     
         free(Settlements[ncity].job);
+        
+        i_free1d(Settlements[ncity].construct);
+        free(Settlements[ncity].construct_start);
     }
     
     free(Settlements);
@@ -417,7 +427,6 @@ int Util_Read_EthnicGroup_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
     int ngroups, numEthnicGroups;
     xmlNodePtr groupNode;
     char convertedXMLFileName[STRLEN];
-    int numHumanPopStruct = 1;
     
     if(strlen(fileName) == 0){
         fprintf( stderr, "\n\nERROR. Util_Read_EthnicGroup_XML: Trying to read in the ethnic groups definition file, but no file was provided.\n\n See the -x option below.\n\n");
@@ -461,19 +470,15 @@ int Util_Read_EthnicGroup_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
             quit("Util_Read_Settlements_XML: Number of ethnic or human groups specified (%d) in your human groups defintion file %s does not match the K_max_num_ethnic_groups value in your run file\n", numEthnicGroups, fileName, bm->K_max_num_ethnic_groups);
         }
         
-        HumanPopPrms = (HumanPopStruct *) malloc(sizeof(HumanPopStruct) * (size_t)(numHumanPopStruct + 1));
-        
         /* Now read in the groups. */
         for (ngroups = 0; ngroups < numEthnicGroups; ngroups++) {
             groupNode = ethnicList->nodesetval->nodeTab[ngroups];
             
-            Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "Name", HumanPopPrms[ngroups].name);
+            Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "Name", HumanPopPrms->name[ngroups]);
             if (verbose > 0)
-                printf("Reading in definition of %s\n",  HumanPopPrms[ngroups].name);
-            Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "Index", &HumanPopPrms[ngroups].index);
-            Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "Code", HumanPopPrms[ngroups].groupCode);
-            
-            HumanPopPrms[ngroups].PopToMove = Util_Alloc_Init_1D_Double(num_ops_id, 0.0);
+                printf("Reading in definition of %s\n",  HumanPopPrms->name[ngroups]);
+            Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "Index", &HumanPopPrms->index[ngroups]);
+            Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "Code", HumanPopPrms->groupCode[ngroups]);
         }
         
         // Initialise the arrays inside the structure
@@ -495,11 +500,30 @@ int Util_Read_EthnicGroup_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
  *	Frees up each of the tracer arrays and then the Settlements array.
  */
 void Free_EthnicGroup_Def_Memory(MSEBoxModel *bm) {
-    int ngroups;
     
-    for (ngroups = 0; ngroups < bm->K_max_num_ethnic_groups; ngroups++) {
-        free1d(HumanPopPrms->PopToMove);
-    }
+    free2d(HumanPopPrms->PopToMove);
+    free2d(HumanPopPrms->AgeStruct);
+    free1d(HumanPopPrms->C_payout);
+    free1d(HumanPopPrms->tot_population);
+    free1d(HumanPopPrms->max_unemployed_mig_rate);
+    free1d(HumanPopPrms->gdp_per_cap);
+    free1d(HumanPopPrms->gdp_per_cap_orig);
+    free1d(HumanPopPrms->estab_pop);
+    free1d(HumanPopPrms->max_death_rate);
+    free1d(HumanPopPrms->min_death_rate);
+    free1d(HumanPopPrms->birthrate);
+    free2d(HumanPopPrms->in_migration);
+    free1d(HumanPopPrms->min_mig_age);
+    free1d(HumanPopPrms->AgeMigScalar);
+    free2d(HumanPopPrms->leslie_death_rate);
+    free2d(HumanPopPrms->leslie_fecund_rate);
 
-    free(HumanPopPrms);
+    c_free2d(HumanPopPrms->name);
+    c_free2d(HumanPopPrms->groupCode);
+    
+    free1d(HumanPopPrms->rel_employed);
+    free1d(HumanPopPrms->employed);
+    free1d(HumanPopPrms->unemployed);
+
+    //free(HumanPopPrms);
 }

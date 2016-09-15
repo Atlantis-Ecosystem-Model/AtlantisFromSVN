@@ -306,6 +306,8 @@ void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp)
 			*/
 			FunctGroupArray[sp].Scorr = 1.0;
 			FunctGroupArray[sp].pHcorr = 1.0;
+            
+            FunctGroupArray[sp].PolluteCorr = Get_Pollutant_Corrections(bm, sp, pBox->n);
 
 
 			/* Correct the rate parameters for primary producers */
@@ -316,8 +318,8 @@ void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp)
 			if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].speciesParams[flag_id] == TRUE) {
 				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 
-					FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].scaled_C[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
-					FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].scaled_mum[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
+					FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].scaled_C[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr * FunctGroupArray[sp].PolluteCorr;
+					FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].scaled_mum[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr * FunctGroupArray[sp].PolluteCorr;
 
 					if(!(_finite(FunctGroupArray[sp].scaled_C[cohort]))){
 						quit("SP_C is not finite for species %s cohort %d\n", FunctGroupArray[sp].groupCode, cohort);
@@ -326,10 +328,10 @@ void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp)
 						quit("SP_C is NaN for species %s cohort %d\n", FunctGroupArray[sp].groupCode, cohort);
 					}
 				}
-				FunctGroupArray[sp].speciesParams[mS_id] = FunctGroupArray[sp].speciesParams[mS_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
+				FunctGroupArray[sp].speciesParams[mS_id] = FunctGroupArray[sp].speciesParams[mS_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr * FunctGroupArray[sp].PolluteCorr;
 			} else {
 			/* For vertebrates */
-				FunctGroupArray[sp].speciesParams[vla_id] = FunctGroupArray[sp].speciesParams[vla_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
+				FunctGroupArray[sp].speciesParams[vla_id] = FunctGroupArray[sp].speciesParams[vla_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr * FunctGroupArray[sp].PolluteCorr;
 
 				sp_q10eff = (int) FunctGroupArray[sp].speciesParams[flagq10eff_id];
 				if(FunctGroupArray[sp].Tcorr < 1.0)
@@ -352,8 +354,8 @@ void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp)
 //				sensitive_sp = (int) (FunctGroupArray[sp].speciesParams[flagpHsensitive_id]);
 //				if(sensitive_sp) {
 //					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
-//						FunctGroupArray[sp].scaled_C[cohort] *= (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr);
-//						FunctGroupArray[sp].scaled_mum[cohort] *= (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr);
+//						FunctGroupArray[sp].scaled_C[cohort] *= (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr * FunctGroupArray[sp].PolluteCorr);
+//						FunctGroupArray[sp].scaled_mum[cohort] *= (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr * FunctGroupArray[sp].PolluteCorr);
 //					}
 //				}
 			}
@@ -365,8 +367,8 @@ void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp)
                 case AGE_STRUCTURED:
                 case AGE_STRUCTURED_BIOMASS:
                     for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++){
-                        FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
-                        FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
+                        FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr * FunctGroupArray[sp].PolluteCorr;
+                        FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr * FunctGroupArray[sp].PolluteCorr;
                     }
 				break;
 			}
@@ -440,7 +442,7 @@ void Ice_PrimaryProduction(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_c
 			/ (FunctGroupArray[sp_id].speciesParams[KN_id] + NH)) * (1.0 + FunctGroupArray[sp_id].speciesParams[KN_id] / DIN);
 
 	if (lim_case != one_nut_lim)
-		uptakeSi = sp_grow * X_SiN;
+		uptakeSi = sp_grow * bm->X_SiN;
 	else
 		uptakeSi = 0.0;
 

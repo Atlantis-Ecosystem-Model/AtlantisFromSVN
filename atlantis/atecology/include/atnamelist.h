@@ -130,4 +130,6 @@ int
 	Soil_i,
     SoilP_i,
     tot_soilOM_i,
-    tot_soilnut_i;
+    tot_soilnut_i,
+    dredgeAct_i,
+    shipAct_i;

@@ -136,7 +136,7 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 			* (1.0 + FunctGroupArray[guild].speciesParams[KN_id] / DIN);
 
 	if (lim_case != one_nut_lim)
-		uptakeSi = sp_grow * X_SiN;
+		uptakeSi = sp_grow * bm->X_SiN;
 	else
 		uptakeSi = 0.0;
 
@@ -681,7 +681,7 @@ void Destroy_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogf
 }
 
 /**
- *	\brief Coral space competition with phytobenthos
+ *	\brief Coral space competition with phytobenthos (and other benthic habitat groups)
  *
  */
 

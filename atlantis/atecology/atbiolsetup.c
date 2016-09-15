@@ -642,18 +642,23 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
+    if (verbose > 1)
+        printf("Looking at movement options\n");
+
 	for (b = 0; b < bm->K_num_tot_sp; b++) {
-		if (FunctGroupArray[b].isVertebrate == TRUE) {
-			if ((FunctGroupArray[b].speciesParams[ddepend_move_id] > 1) && (FunctGroupArray[b].habitatCoeffs[LAND_BASED] > 0)){
-				fprintf(bm->logFile, "Ecology_Init: Land based group %s must use prescribed movement only.\n",
-											FunctGroupArray[b].groupCode);
-				quit("Ecology_Init: Land based group %s must use prescribed movement only.  %s\n",
-						FunctGroupArray[b].groupCode);
+        if (FunctGroupArray[b].isVertebrate == TRUE) {
+            if ((FunctGroupArray[b].speciesParams[ddepend_move_id] > 1) && (FunctGroupArray[b].habitatCoeffs[LAND_BASED] > 0)){
+				fprintf(bm->logFile, "Ecology_Init: Land based group %s must use prescribed movement only.\n", FunctGroupArray[b].groupCode);
+                printf("Ecology_Init: Land based group %s must use prescribed movement only.\n", FunctGroupArray[b].groupCode);
+				quit("Ecology_Init: Land based group %s must use prescribed movement only.  %s\n", FunctGroupArray[b].groupCode);
 			}
 		}
 	}
-
+    
 	/* Populate arrays ***********************************************************/
+
+    if (verbose > 1)
+        printf("Populate arrays\n");
 
 	/* Set biomass reporting region IDs */
 	if (bm->K_num_stocks_per_sp > 1) {
@@ -731,6 +736,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
+    if (verbose > 1)
+        printf("Set up diet matrix\n");
+
 	/* Set up diet matrix for vertebrates */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 		if (FunctGroupArray[pred].isVertebrate == TRUE) {
@@ -794,12 +802,12 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		if (FunctGroupArray[sp].isMobile == TRUE) {
 			if (FunctGroupArray[sp].numCohorts < FunctGroupArray[sp].numStages) {
 				for (b = 0; b < bm->nbox; b++) {
-					for (k = 0; k < 4; k++) {
+					for (k = 0; k < FunctGroupArray[sp].numMoveEntries; k++) {
 						/* As read-in code stores values for adults and not juveniles slot,
 						 but migration and movement code executes upto ncohorts, which means
 						 only juveniles not adults executed.
 						 */
-						bm->distrib[b][k][juv_id][sp] = bm->distrib[b][k][adult_id][sp];
+						FunctGroupArray[sp].distrib[b][k][juv_id] = FunctGroupArray[sp].distrib[b][k][adult_id];
 					}
 				}
 			}
@@ -816,15 +824,29 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 							fprintf(llogfp, "MigBox%s-%d %e\n", FunctGroupArray[sp].groupCode, b, MIGRATION[sp].Box[b][stage][qid]);
 						}
 					}
-					for (k = 0; k < 4; k++) {
+                    
+					for (k = 0; k < FunctGroupArray[sp].numMoveEntries; k++) {
 						for (i = 0; i < FunctGroupArray[sp].numStages; i++) {
-							fprintf(llogfp, "distrib%s-%d-%d-%d %e\n", FunctGroupArray[sp].groupCode, b, k, i, bm->distrib[b][k][i][sp]);
+							fprintf(llogfp, "distrib%s-%d-%d-%d %e\n", FunctGroupArray[sp].groupCode, b, k, i, FunctGroupArray[sp].distrib[b][k][i]);
 						}
 					}
 				}
 			}
 		}
 	}
+
+    
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        if (FunctGroupArray[sp].sp_geo_move == TRUE) {
+            if (FunctGroupArray[sp].numMoveEntries < 1)
+                quit("It makes no sense to have the species %s isMobile or HorizontallyMigrates on but then not give numMoveEntries of 0", FunctGroupArray[sp].groupCode);
+                
+        }
+    }
+    
+    
+    if (verbose > 1)
+        printf("Set up stocks\n");
 
 	max_stock = -1;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {

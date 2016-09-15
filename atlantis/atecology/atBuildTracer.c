@@ -292,7 +292,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 		if (FunctGroupArray[fgIndex].isSiliconDependant) {
 			sprintf(str, "%s_S", FunctGroupArray[fgIndex].name);
 			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].secondNutrientTracerIndex, 0, 1, 1);
-			FunctGroupArray[fgIndex].secondNutrient = X_SiN;
+			FunctGroupArray[fgIndex].secondNutrient = bm->X_SiN;
 		}
 
 	}

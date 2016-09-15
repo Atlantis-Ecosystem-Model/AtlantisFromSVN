@@ -46,6 +46,7 @@ static int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double no
 static void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt);
 static void Bio_Active(MSEBoxModel *bm, FILE *llogfp);
 static void Time_OYr(MSEBoxModel *bm, double thisday);
+static void Calculate_Move_Date_Index(MSEBoxModel *bm);
 
 /*************************************************************************//**
  *	This routine is the main time procedure in the ecological module.
@@ -126,6 +127,8 @@ void Time_OYr(MSEBoxModel *bm, double thisday) {
 	int NewMonth = 0;
 	int DayofWeek = bm->DofW;
 	int NewWeek = 0;
+    int index;
+    double delta;
 
 	if ((thisday / 365.0) < 1.0)
 		PointInYear = (int) (floor(thisday + 0.5));
@@ -227,6 +230,20 @@ void Time_OYr(MSEBoxModel *bm, double thisday) {
 	bm->newmonth = NewMonth;
 	bm->DofW = DayofWeek;
 	bm->newweek = NewWeek;
+
+	/* Update the group movement index to make sure we are in the right season 
+       First check of time for update */
+    if(!bm->TofY )
+        bm->last_num_move_counter = -1; // reinit at start of each year
+    
+    delta = 364.0 /  bm->K_max_num_move_entries;
+    index = floor(bm->TofY / delta);
+    
+    // Now if appropriate do the update
+    if(index != bm->last_num_move_counter) {
+        bm->last_num_move_counter = index;
+        Calculate_Move_Date_Index(bm);
+    }
 
 	return;
 }
@@ -481,4 +498,38 @@ static void Bio_Active(MSEBoxModel *bm, FILE *llogfp)
 
 	return;
 
+}
+
+/**
+ * Caclulate the index of the 'season' for each group.
+ *
+ * The modelers can specify the number of time periods that each year is split into for prescribed movement.
+ * We need to calculate the index of that period for the current day in year. This needs to be done for each individual group.
+ *
+ */
+
+static void Calculate_Move_Date_Index(MSEBoxModel *bm){
+	int sp, index;
+	double delta;
+
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		/* find the length of each period */
+        
+        if (!FunctGroupArray[sp].numMoveEntries) {
+            FunctGroupArray[sp].moveEntryIndex = -1;
+            continue;
+        }
+
+		delta = 364.0 / FunctGroupArray[sp].numMoveEntries;
+
+		/* now find the index of the current season. */
+		index = floor(bm->TofY / delta);
+
+		if (index >= FunctGroupArray[sp].numMoveEntries)
+			index = FunctGroupArray[sp].numMoveEntries - 1;
+
+		FunctGroupArray[sp].moveEntryIndex = index;
+
+		//fprintf(bm->logFile, "day = %d, FunctGroupArray[sp = %d].moveEntryIndex = %d\n", bm->TofY,  sp, FunctGroupArray[sp].moveEntryIndex);
+	}
 }

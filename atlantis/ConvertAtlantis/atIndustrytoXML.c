@@ -164,8 +164,11 @@ void IndustryParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, emission_rate_id, "Emission rates by the industry", "m", XML_TYPE_FLOAT, "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, solidwaste_rate_id, "Solid waste creation rate by the industry", "", XML_TYPE_FLOAT, "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, liquidwaste_rate_id, "Liquid waste creation rate by the industry", "", XML_TYPE_FLOAT, "");
+    Create_Industry_ParamXML(bm, fp, fileName, groupingNode, rel_spill_rate_id, "Relative spill rate by the industry", "", XML_TYPE_FLOAT, "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, resource_price_id, "Base resource price for the industry", "", XML_TYPE_FLOAT, "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, cost_id, "Other costs for the industry", "", XML_TYPE_FLOAT, "");
+    Create_Industry_ParamXML(bm, fp, fileName, groupingNode, op_per_area_id, "Operations per area for the industry", "", XML_TYPE_FLOAT, "");
+    Create_Industry_ParamXML(bm, fp, fileName, groupingNode, risk_thresh_id, "Risk threshold for the industry", "", XML_TYPE_FLOAT, "");
     
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, infrastruct_cost_id, "Infrastructure costs for the industry", "", XML_TYPE_FLOAT, "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, infrastruct_invest_orig_id, "Initial infrastructure investment rate by the tourism industry", "", XML_TYPE_FLOAT, "");
@@ -173,6 +176,11 @@ void IndustryParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
     
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, degrade_rate_id, "Infrastrucrure degradation rate for the industry", "", XML_TYPE_FLOAT, "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, solidwaste_rate_id, "Solid waste creation rate by the industry", "", XML_TYPE_FLOAT, "");
+    Create_Industry_ParamXML(bm, fp, fileName, groupingNode, cargo_size_id, "Cargo size of vessels shipping for this industry", "", XML_TYPE_FLOAT, "");
+    Create_Industry_ParamXML(bm, fp, fileName, groupingNode, ship_size_id, "Ship size of vessels shipping for this industry", "", XML_TYPE_FLOAT, "");
+    Create_Industry_ParamXML(bm, fp, fileName, groupingNode, prop_export_id, "Proportion of production exported on averge", "", XML_TYPE_FLOAT, "");
+    Create_Industry_ParamXML(bm, fp, fileName, groupingNode, construct_period_id, "Length of infrastructure build for this industry", "", XML_TYPE_FLOAT, "");
+    
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, CV_id, "CV of production by the industry", "", XML_TYPE_FLOAT, "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, avg_annual_salary_id, "Average annual salary in the industry", "$/yr", XML_TYPE_FLOAT, "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, prop_localhousing_id, "Proportion of workers living locally", "", XML_TYPE_FLOAT, "");
@@ -194,7 +202,6 @@ void IndustryParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, effort_per_operator_id, "Effort per operator for the industry", "", XML_TYPE_FLOAT, "");
 
     childGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Farm_Related", "Farming parameters", "", "");
-    Create_Industry_ParamXML(bm, fp, fileName, childGroupNode, op_per_area_id, "Operations per area for farming industries", "", XML_TYPE_FLOAT, "");
     Create_Industry_ParamXML(bm, fp, fileName, childGroupNode, max_op_per_area_id, "Maximum operations per area for fisheries", "", XML_TYPE_FLOAT, "");
     
     childGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Aquaculture_Related", "Aquaculture parameters", "", "");
@@ -239,14 +246,20 @@ void IndustryParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
     
     childGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Energy_Related", "Energy Production parameters", "", "");
     Create_Industry_ParamXML(bm, fp, fileName, childGroupNode, tech_efficiency_rate_id, "Technology efficiency gain rate for the energy industry", "", XML_TYPE_FLOAT, "");
-    
+    Create_Industry_ParamXML(bm, fp, fileName, groupingNode, prop_national_demand_id, "Proportional national demand for the oil industry", "", XML_TYPE_FLOAT, "");
+    Create_Industry_ParamXML(bm, fp, fileName, groupingNode, price_coefft_id, "Price coefficient for the industry", "", XML_TYPE_FLOAT, "");
+    Create_Industry_ParamXML(bm, fp, fileName, groupingNode, price_subcoefft_id, "Price coefficient for energy substitution calculation for the industry", "", XML_TYPE_FLOAT, "");
+    Create_Industry_ParamXML(bm, fp, fileName, groupingNode, ptime_coefft_id, "Time coefficient for energy substitution calculation for the industry", "", XML_TYPE_FLOAT, "");
+    Create_Industry_ParamXML(bm, fp, fileName, groupingNode, price_const_id, "Price constant for energy substitution calculation for the industry", "", XML_TYPE_FLOAT, "");
+    Create_Industry_ParamXML(bm, fp, fileName, groupingNode, cross_coefft_id, "Cross interaction coefficient for energy substitution calculation for the industry", "", XML_TYPE_FLOAT, "");
+        
     childGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Non_Renewables_Related", "Non-renewable industry parameters", "", "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, reserve_coefft_id, "Coefficent for reserve function for the industry", "", XML_TYPE_FLOAT, "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, reserve_explore_coefft_id, "Coefficent for exploration in the reserve function for the industry", "", XML_TYPE_FLOAT, "");
-    Create_Industry_ParamXML(bm, fp, fileName, groupingNode, price_coefft_id, "Price coefficient for the industry", "", XML_TYPE_FLOAT, "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, var_id, "Variance in reserve size for the industry", "", XML_TYPE_FLOAT, "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, explore_cost_id, "Cost of exploration for new reserves for the industry", "", XML_TYPE_FLOAT, "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, short_run_coefft_id, "Short run cost coefficient for the industry", "", XML_TYPE_FLOAT, "");
+    Create_Industry_ParamXML(bm, fp, fileName, groupingNode, market_coefft_id, "Market coefficient for production for the industry", "", XML_TYPE_FLOAT, "");
     
     childGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Heavy_Industry_Related", "Heavy industry parameters", "", "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, operational_coefft_id, "Operational coefficent for heavy industry", "", XML_TYPE_FLOAT, "");
@@ -260,9 +273,7 @@ void IndustryParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
     childGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Oil_Industry_Related", "Oil industry parameters", "", "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, reserve_prod_coefft_id, "Reserve production coefficient for oil industry", "", XML_TYPE_FLOAT, "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, init_demand_id, "Initial demand level for the oil industry", "", XML_TYPE_FLOAT, "");
-    Create_Industry_ParamXML(bm, fp, fileName, groupingNode, market_coefft_id, "Market coefficient for production for the oil industry", "", XML_TYPE_FLOAT, "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, consume_coefft_id, "Consumption coefficient for production for the oil industry", "", XML_TYPE_FLOAT, "");
-    Create_Industry_ParamXML(bm, fp, fileName, groupingNode, prop_national_demand_id, "Proportional national demand for the oil industry", "", XML_TYPE_FLOAT, "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, demand_growth_rate_id, "Demand growth rate for the oil industry", "", XML_TYPE_FLOAT, "");
     Create_Industry_ParamXML(bm, fp, fileName, groupingNode, proved_reserves_id, "Initial proved oil reserves", "", XML_TYPE_FLOAT, "");
     
@@ -295,19 +306,55 @@ void IndustryParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 
 void HumanPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
     xmlNodePtr groupingNode;
+    int ethnic_grp, age_grp;
+    char nameString[BMSLEN];
+
     
     groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Racial_Group_Properties", "", "", "");
     
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_prorata_jobs", "Flag indicating whetehr to prorata population allocation (1) or read it in per settlement (0)", "", XML_TYPE_FLOAT, "0");
     bm->flag_prorata_jobs = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "logo_aquaculture");
 
-    Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "estab_pop", "Initial total population per ethnic group", "people", XML_TYPE_FLOAT);
-    Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "gdp_per_cap", "GDP per capita per ethnic group", "$/person", XML_TYPE_FLOAT);
-    Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "max_death_rate", "Maximum mortality rate per ethnic group", "month-1", XML_TYPE_FLOAT);
-    Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "min_death_rate", "Minimum mortality rate per ethnic group", "month-1", XML_TYPE_FLOAT);
-    Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "birthrate", "Birth rate per ethnic group", "month-1", XML_TYPE_FLOAT);
-    Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "in_migration", "Immigration rate per ethnic group", "month-1", XML_TYPE_FLOAT);
-    Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "max_unemployed_mig_rate", "Maximum emigration rate if unemployed per ethnic group", "month-1", XML_TYPE_FLOAT);
+    //Parse_File(bm, fp, fileName, childGroupNode, "HitclassThresh", "^hitclass_thresh", "Hit class thresholds", "", XML_TYPE_FLOATARRAY, bm->K_max_num_hitclass, TRUE, Create_Industry_XMLNodes, HitClass_XMLFunction);
+
+    for ( ethnic_grp = 0; ethnic_grp < bm->K_max_num_ethnic_groups; ethnic_grp++ ) {
+        sprintf(nameString, "ethnic_pop_%d", ethnic_grp);
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, nameString, "Initial total population per ethnic group", "people", XML_TYPE_FLOAT, "0");
+        
+        sprintf(nameString, "gdp_per_cap_%d", ethnic_grp);
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, nameString, "GDP per capita per ethnic group", "$/person", XML_TYPE_FLOAT, "0");
+        
+        sprintf(nameString, "max_death_rate_%d", ethnic_grp);
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, nameString, "Maximum mortality rate per ethnic group", "month-1", XML_TYPE_FLOAT, "1.0");
+        
+        sprintf(nameString, "min_death_rate_%d", ethnic_grp);
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, nameString, "Minimum mortality rate per ethnic group", "month-1", XML_TYPE_FLOAT, "0");
+
+        sprintf(nameString, "birthrate_%d", ethnic_grp);
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, nameString, "Birth rate per ethnic group", "month-1", XML_TYPE_FLOAT, "0");
+
+        sprintf(nameString, "in_migration_%d", ethnic_grp);
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, nameString, "Immigration base amount (background) per ethnic group", "month-1", XML_TYPE_FLOAT, "0");
+
+        sprintf(nameString, "min_mig_age_%d", ethnic_grp);
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, nameString, "Minimum age where migration to do with labour begins per ethnic group", "", XML_TYPE_FLOAT, "0");
+        
+        sprintf(nameString, "max_unemployed_mig_rate_%d", ethnic_grp);
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, nameString, "Maximum emigration rate if unemployed per ethnic group", "month-1", XML_TYPE_FLOAT, "1.0");
+        
+        for (age_grp = 0; age_grp < bm->K_max_num_human_ages; age_grp++ ) {
+            sprintf(nameString, "leslie_death_rate_%d_%d", ethnic_grp, age_grp);
+            Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, nameString, "Death rate per age group - leslie matrix model", "", XML_TYPE_FLOATARRAY);
+            
+            sprintf(nameString, "fecund_rate_%d_%d", ethnic_grp, age_grp);
+            Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, nameString, "Fecundity rate per age group - leslie matrix model", "", XML_TYPE_FLOATARRAY);
+        }
+    }
+
+    for (age_grp = 0; age_grp < bm->K_max_num_human_ages; age_grp++ ) {
+        sprintf(nameString, "leslie_mig_scalar_%d", age_grp);
+        Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, nameString, "Migration rate scalar per age group - leslie matrix model", "", XML_TYPE_FLOATARRAY);
+    }
 
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "max_pop_density", "Maximum population density", "people m-2", XML_TYPE_FLOAT, "0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "min_pop_density", "Minimum population density", "people m-2", XML_TYPE_FLOAT, "0.0");
@@ -325,6 +372,8 @@ void HumanPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "prop_family_travelling", "Proportion of the family travelling with the bread winner", "", XML_TYPE_FLOAT, "0.0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tot_prop_urban_inc", "Rate of increase or urban population", "month-1", XML_TYPE_FLOAT, "0.0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "prop_maturing", "Proportion of the population maturing", "", XML_TYPE_FLOAT, "0.0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "leslie_ageclass_size", "Age class size per human age class", "", XML_TYPE_FLOAT, "0.0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "sprawl_skew", "Skew in ethnic group doing urban sprawl", "", XML_TYPE_FLOAT, "0.0");
 
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "urban_thresh", "Population density marking urban population", "people m-2", XML_TYPE_FLOAT, "0.0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "urban_use_density", "Urban use density", "people m-2", XML_TYPE_FLOAT, "0.0");
@@ -333,6 +382,8 @@ void HumanPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_stochastic", "Stochastic population model (1) or not (0)", "", XML_TYPE_INTEGER, "0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_ethnic_migration", "Flag indicating whether there is racially based migration (1) or not (0)", "", XML_TYPE_INTEGER, "0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "max_iterations", "Maximum number of iterations in relocation and getting new jobs", "", XML_TYPE_INTEGER, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_leslie_matrix", "Flag indicating whether using leslie matrix or not", "", XML_TYPE_INTEGER, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "human_agegroup_mature", "Human age group where mature", "", XML_TYPE_INTEGER, "");
 
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "indigenous_id", "Index of the indigenous group", "", XML_TYPE_INTEGER, "");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "rural_ethnic_id", "Index of the rural mobile ethnic group", "", XML_TYPE_INTEGER, "");
@@ -352,6 +403,11 @@ void TerrestrialPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
     Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "base_airtemp", "Base air temperature", "", XML_TYPE_FLOAT);
     Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "base_rainfall", "Base rainfall", "", XML_TYPE_FLOAT);
     Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "prefer_marine_transport", "Flag to indicate whether prefer marine transport over road networks", "", XML_TYPE_INTEGER);
+    Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "construct_job_scalar", "Job scalar when in construction phase", "", XML_TYPE_FLOAT);
+    Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "dynamic_indust_params", "Whether use dynamic industry parameters or not", "", XML_TYPE_INTEGER);
+    Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "flag_dynamic_energy", "Whether dynamic energy type substitution happening", "", XML_TYPE_INTEGER);
+    Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "flag_spill_spread", "Whether contaminants spills occur at the surface (0) or throughout the water column (1)", "", XML_TYPE_INTEGER);
+    Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "flag_spill_model", "Flag indicating which contaminant model used - none (o), linear (1) or power law (2)", "", XML_TYPE_INTEGER);
 
     childGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "LandUse_Map", "Initial land use map", "", "");
     Util_XML_Create_Node_Next_Line(fp, fileName, childGroupNode, "^plantation_cover", "Proportional cover by plantations per box", "", XML_TYPE_FLOATARRAY);
@@ -488,6 +544,8 @@ void TerrestrialPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
 
     childGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Ports_Related", "Ports parameters", "", "");
     Util_XML_Create_Node_Next_Line(fp, fileName, childGroupNode, "shipload_thresh_inc", "Level of shipping where port infrastructure expanded", "ship movements", XML_TYPE_FLOAT);
+    Util_XML_Create_Node_Next_Line(fp, fileName, childGroupNode, "port_minthresh", "Minimum maintenance level for port once it exists", "ship movements", XML_TYPE_FLOAT);
+    Util_XML_Create_Node_Next_Line(fp, fileName, childGroupNode, "hardening_scalar", "How human coastal hardening contributes to coastal protection", "", XML_TYPE_FLOAT);
     
     childGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Mining_Related", "Mining parameters", "", "");
     Util_XML_Create_Node_Next_Line(fp, fileName, childGroupNode, "mining_truck_radius", "Mining truck distance", "m", XML_TYPE_FLOAT);
@@ -647,6 +705,7 @@ void SuitabilitiesPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 
     Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "elev_bands", "Elevation bands", "", XML_TYPE_FLOAT);
     Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "num_elev_levels", "Number of elevation bands", "", XML_TYPE_INTEGER);
+    Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "sort_by_price", "Flag indicating whetehr to sort by price or flat id of land use", "", XML_TYPE_INTEGER);
     
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "suit_curve_type", "Suitability curve type", "", XML_TYPE_INTEGER, "");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "suit_curve_a", "Suitability curve constant", "", XML_TYPE_FLOAT, "");
@@ -696,13 +755,18 @@ void ShippingPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, x
     
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "collision_scalar", "Collision scalar for shipping accidents", "", XML_TYPE_FLOAT, "");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "avoid_scalar", "Avoidance scalar for shipping accidents", "", XML_TYPE_FLOAT, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "ship_speed", "Speed of ships", "", XML_TYPE_FLOAT, "");
 
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_max_num_vessel_changes", "Maximum number of changes in vessel properties", "", XML_TYPE_INTEGER, "");
     bm->K_max_num_vessel_changes = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "K_max_num_vessel_changes");
     
     Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "^vessel_size", "Size of vessel classes", "m", XML_TYPE_INTEGERARRAY);
+    Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "^HullDepth", "Draught of vessel classes", "m", XML_TYPE_FLOATARRAY);
+    
     Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "^noise_by_size", "Noise levels per size of vessel", "dB", XML_TYPE_FLOATARRAY);
     Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "^light_by_size", "Light pollution levels per size of vessel", "lux", XML_TYPE_FLOATARRAY);
+    Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "^boat_ownership", "Boat ownership per ethnic group", "proportion", XML_TYPE_FLOATARRAY);
+    Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "^Contam_ShipHit", "Contaminants released if ship hit", "mg m-3", XML_TYPE_FLOATARRAY);
     
     Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "num_change_vessel_size", "Number of changes in vessel size", "lux", XML_TYPE_FLOAT);
     Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "num_solidwaste_change", "Number of changes in vessel solid waste rates", "lux", XML_TYPE_FLOAT);
@@ -732,6 +796,7 @@ void ShippingPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, x
     Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "^mult_noise_change", "Multiplier setting noise changes for shipping", "", XML_TYPE_FLOATARRAY);
 
     Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "^Ship_channels", "Flag indicating what kind of shipping channel in the box", "", XML_TYPE_INTEGERARRAY);
+    Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "^Ship_routes", "Flag indicating shipping routes across model map", "", XML_TYPE_INTEGERARRAY);
     Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "^AccessPoints", "Flag indicating what kind of access points are in the box", "", XML_TYPE_INTEGERARRAY);
 
     Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "^start_channel_change", "Start day for channel changes for shipping", "", XML_TYPE_INTEGERARRAY);
@@ -752,11 +817,17 @@ void SettlementOperators_XMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr
 void SettlementBeds_XMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
     Industry_NodeXML(bm, fileName, parent, str, valueStr, "prop_beds_industry");
 }
+void SettlementDormBeds_XMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
+    Industry_NodeXML(bm, fileName, parent, str, valueStr, "dorm_beds_industry");
+}
 void SettlementEmployed_XMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
     Industry_NodeXML(bm, fileName, parent, str, valueStr, "num_employed_industry");
 }
 void SettlementEthnic_XMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
     City_NodeXML(bm, fileName, parent, str, valueStr, "ethnic_prop");
+}
+void SettlementPop_XMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
+    City_NodeXML(bm, fileName, parent, str, valueStr, "city_pop");
 }
 
 void SettlementPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -769,8 +840,10 @@ void SettlementPrm_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 
     Parse_File(bm, fp, fileName, groupingNode, "SettlementOperators", "^num_operators", "Number of operators for that land use per settlement", "", XML_TYPE_FLOATARRAY, tot_num_land_uses, TRUE, Create_Industry_XMLNodes, SettlementOperators_XMLFunction);
     Parse_File(bm, fp, fileName, groupingNode, "SettlementBeds", "^prop_beds", "Proportion of employees living locally per industry", "", XML_TYPE_FLOATARRAY, tot_num_land_uses, TRUE, Create_Industry_XMLNodes, SettlementBeds_XMLFunction);
+    Parse_File(bm, fp, fileName, groupingNode, "SettlementDorms", "^dorm_beds", "Number of dorm beds locally per industry", "", XML_TYPE_FLOATARRAY, tot_num_land_uses, TRUE, Create_Industry_XMLNodes, SettlementDormBeds_XMLFunction);
     Parse_File(bm, fp, fileName, groupingNode, "SettlementEmployed", "^num_employed", "Number of employed people for that land use per settlement", "", XML_TYPE_FLOATARRAY, tot_num_land_uses, TRUE, Create_Industry_XMLNodes, SettlementEmployed_XMLFunction);
     Parse_File(bm, fp, fileName, groupingNode, "SettlementEthnic", "^ethnic_prop", "Proportional population make up for the city", "", XML_TYPE_FLOATARRAY, bm->K_max_active_cities, TRUE, Create_City_XMLNodes, SettlementEthnic_XMLFunction);
+    Parse_File(bm, fp, fileName, groupingNode, "SettlementEthnic", "^city_pop", "Population for the city", "", XML_TYPE_FLOATARRAY, bm->K_max_active_cities, TRUE, Create_City_XMLNodes, SettlementPop_XMLFunction);
     
     if(!bm->flag_prorata_jobs) {
         for (this_city = 0; this_city < bm->K_max_active_cities; this_city++) {

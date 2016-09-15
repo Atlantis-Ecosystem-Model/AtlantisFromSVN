@@ -678,11 +678,6 @@ void Partition_Weight(MSEBoxModel *bm, int sp, double pR_SP, double SN, double R
     if (*FRC_sp > 1.0)
         *FRC_sp = 1.0;
 
-	//if(sp == WHT_id)
-	//	fprintf(llogfp,"SN: %e, RN: %e, pR_SP: %e, X_RS: %e, temp0: %e, temp1: %e, temp2: %e, FRC_sp: %e\n",
-	//		SN, RN, pR_SP, X_RS, temp0, temp1, temp2, *FRC_sp);
-
-
 	return;
 }
 
@@ -885,8 +880,8 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
 
 		/* Do fish feeding and mortality processes */
 		for (cohort = 0; cohort < FunctGroupArray[guildcase].numCohortsXnumGenes; cohort++) {
+            
 			if ((spSPinfo[guildcase][cohort][SN_id] > bm->min_pool) && (spSPinfo[guildcase][cohort][DEN_id] > bm->min_dens)) {
-
 
 				/* Note that only non-vertebrate prey read in here, vertebrate prey
 				 dealt with directly in the Vertebrate_Activities() subroutine */
@@ -1275,8 +1270,8 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(llogfp,
-				"Vertebrate_Activities outcomes: guildcase = %d, chrt = %d, eatBactPB = %.20e, eatBactBB = %.20e, GrazeLive = %.20e, Growth = %.20e, FRCsp = %.20e, Mort = %.20e, ReleaseNH = %.20e, ProdnDL = %.20e, ProdnDR = %.20e\n",
-				guildcase, chrt, eatBactPB, eatBactBB, *GrazeLive, *Growth, *FRCsp, *Mort, *ReleaseNH, *ProdnDL, *ProdnDR);
+                "Time: %e Vertebrate_Activities outcomes: %s-%d, Biomass: %.20e, SN: %.20e, RN: %.20e, NUMS: %.20e, eatBactPB = %.20e, eatBactBB = %.20e, GrazeLive = %.20e, Growth = %.20e, FRCsp = %.20e, Mort = %.20e, ReleaseNH = %.20e, ProdnDL = %.20e, ProdnDR = %.20e\n",
+                bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, Biomass, SN, RN, NUMS, eatBactPB, eatBactBB, *GrazeLive, *Growth, *FRCsp, *Mort, *ReleaseNH, *ProdnDL, *ProdnDR);
 	}
 
 	return;

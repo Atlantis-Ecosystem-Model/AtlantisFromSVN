@@ -2198,7 +2198,7 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 											in_box = 0;
 											if (FunctGroupArray[sp].isVertebrate == TRUE) {
 												/* Vertebrates */
-												if (bm->distrib[ij][QuarterOfYear][adult_id][sp] || bm->distrib[ij][QuarterOfYear][juv_id][sp]) {
+												if (FunctGroupArray[sp].distrib[ij][QuarterOfYear][adult_id] || FunctGroupArray[sp].distrib[ij][QuarterOfYear][juv_id]) {
 													in_box = 1;
 												}
 											} else {

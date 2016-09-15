@@ -23,7 +23,7 @@ int *local_addindex;
 
 /* Model routines */
 int Get_animal_collision_size(MSEBoxModel *bm, int sp, int cohort, int b, FILE *llogfp);
-int Collision_Risk(MSEBoxModel *bm, int b, double shipping_area, FILE *llogfp);
+int Collision_Risk(MSEBoxModel *bm, int b, double shipping_area, int *draught_sz, FILE *llogfp);
 int get_elev_index(MSEBoxModel *bm, int b, FILE *llogfp);
 int get_rain_index(MSEBoxModel *bm, int b, FILE *llogfp);
 
@@ -32,7 +32,8 @@ double Shipping_Scalar(MSEBoxModel *bm, int change_id, int size_based_case, int 
 double random_variance(int rnd_type, double m, double bias, double cv);
 
 void allocate_jobs( MSEBoxModel *bm, int this_city, FILE *llogfp, double new_in_town );
-void check_residency(MSEBoxModel *bm, int indust_id, double live_local);
+void Calculate_Ship_Load(MSEBoxModel *bm, FILE *llogfp);
+void check_residency(MSEBoxModel *bm, int indust_id, double live_local, int this_city);
 void Close_Landuse_Output_Files(MSEBoxModel *bm);
 void do_climate_economic_forcing(MSEBoxModel *bm, FILE *llogfp);
 void do_demography(MSEBoxModel *bm, FILE *llogfp);
@@ -40,6 +41,7 @@ void do_employment(MSEBoxModel *bm, FILE *llogfp);
 void do_energy(MSEBoxModel *bm, int b, FILE *llogfp);
 void do_farming(MSEBoxModel *bm, int b, FILE *llogfp);
 void do_gdp(MSEBoxModel *bm, FILE *llogfp);
+void do_energy_substitution(MSEBoxModel *bm, FILE *llogfp);
 void do_forestry(MSEBoxModel *bm, int b, FILE *llogfp);
 void do_heavy_industry(MSEBoxModel *bm, int b, FILE *llogfp);
 void do_logo_aquaculture(MSEBoxModel *bm, int b, FILE *llogfp);
@@ -58,9 +60,9 @@ void do_urban_decay(MSEBoxModel *bm, FILE *llogfp);
 void Find_Shipping_Damage(MSEBoxModel *bm, int sp, int cohort, int b, double shipping_area, FILE *llogfp);
 void Find_Shipping_Resuspension(MSEBoxModel *bm, int b, double shipping_area, FILE *llogfp);
 void find_tot_suitability(MSEBoxModel *bm, FILE *llogfp);
-void Gain_Collision_Contaminants(MSEBoxModel *bm, int b, int sz_hit);
-void Gain_Spill_Contaminants(MSEBoxModel *bm, int b);
-void Gain_Chronic_Contaminants(MSEBoxModel *bm, int b);
+void Gain_Collision_Contaminants(MSEBoxModel *bm, int b, int sz_hit, int draught_sz);
+void Gain_Spill_Contaminants(MSEBoxModel *bm, int b, int indust_id);
+void Gain_Chronic_Contaminants(MSEBoxModel *bm, int b, int indust_id);
 void get_suitability(MSEBoxModel *bm, int b, FILE *llogfp);
 void do_development(MSEBoxModel *bm, int b, FILE *llogfp);
 void get_weights(MSEBoxModel *bm, int b, FILE *llogfp);

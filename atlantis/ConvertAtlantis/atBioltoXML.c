@@ -2876,6 +2876,13 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "poorer when cooler");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "poorer when warmer");
 
+    node = Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagq10receff_id, "Switch indicating in which way recruitment is temperature dependent", "", XML_TYPE_LOOKUP, "1");
+    
+    lookupNode = Util_XML_Create_Lookup_Node(node);
+    Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "no (same effect regardless)");
+    Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "poorer when cooler");
+    Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "poorer when warmer");
+    
 }
 
 void createQ10XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -2984,6 +2991,15 @@ void createQ10XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
 
         Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_MORTMID", "pH of midpoint of acidification mortality curve", "", "");
         Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pHmortmid_id, "", "", XML_TYPE_FLOAT, "");
+    }
+
+    // Pollutant effects
+    if (bm->use_pollutant_impacts) {
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_LIGHT_COEFFT", "scalar for linear light impacts curve", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, light_coefft_id, "", "", XML_TYPE_FLOAT, "");
+        
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_NOISE_COEFFT", "scalar for linear noise impacts curve", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, noise_coefft_id, "", "", XML_TYPE_FLOAT, "");
     }
 
 }

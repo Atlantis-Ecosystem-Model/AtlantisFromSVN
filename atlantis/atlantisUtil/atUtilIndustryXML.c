@@ -39,6 +39,12 @@ IndustParamStruct IndustryParamsArray[numIndustryParams] =
     { "FLAG_INDUST_CV", CV_id, "IndustCV_", no_checking, 1, ALL_INDUSTRY },
     { "FLAG_INFRADAMAGE_RATE", infrastruct_damage_rate_id, "InfrastDamageRate_", no_checking, 1, ALL_INDUSTRY },
     { "FLAG_OPDAMAGE_RATE", op_damage_rate_id, "OpDamageRate_", no_checking, 1, ALL_INDUSTRY },
+    { "FLAG_OP_PER_AREA", op_per_area_id, "OperatorPerArea_", no_checking, 1, ALL_INDUSTRY },
+    { "FLAG_RISK_THRESH", risk_thresh_id, "RiskThresh_", no_checking, 1, ALL_INDUSTRY },
+    { "FLAG_CARGO", cargo_size_id, "CargoSize_", no_checking, 1, ALL_INDUSTRY },
+    { "FLAG_PROP_EXPORT", prop_export_id, "PropExport_", no_checking, 1, ALL_INDUSTRY },
+    { "FLAG_SHIP_SIZE", ship_size_id, "ShipSize_", no_checking, 1, ALL_INDUSTRY },
+    { "FLAG_CONSTRUCT", construct_period_id, "ConstructPeriod_", no_checking, 1, ALL_INDUSTRY },
     
     { "FLAG_SALARY", avg_annual_salary_id, "IndustSalary_", no_checking, 1, ALL_INDUSTRY },
     { "FLAG_PROPHOUSING", prop_localhousing_id, "PropLocalHousing_", no_checking, 1, ALL_INDUSTRY },
@@ -59,7 +65,6 @@ IndustParamStruct IndustryParamsArray[numIndustryParams] =
     { "FLAG_TRADE_WGT", trades_weighting_id, "Trade_Wgt_", no_checking, 1, ALL_INDUSTRY },
 
     // Renewable resource users parameters
-    { "FLAG_OP_PER_AREA", op_per_area_id, "OperatorPerArea_", no_checking, 1, RENEWABLE_INDUSTRY },
     { "FLAG_MAX_OP_PER_AREA", max_op_per_area_id, "MaxOperatorPerArea_", no_checking, 1, RENEWABLE_INDUSTRY },
     
     // Aquaculture parameters
@@ -107,9 +112,9 @@ IndustParamStruct IndustryParamsArray[numIndustryParams] =
     { "FLAG_EXPLORE_COST", explore_cost_id, "ReserveExploreCost_", no_checking, 1, NONRENEW_N_HEAVY_INDUSTRY},
     { "FLAG_EXPLORE_COEFFT", reserve_explore_coefft_id, "ReserveExplore_", no_checking, 1, NONRENEW_N_HEAVY_INDUSTRY},
     { "FLAG_RESERVE_COEFFT", reserve_coefft_id, "ReserveCoefft_", no_checking, 1, NONRENEW_N_HEAVY_INDUSTRY},
-    { "FLAG_PRICE_COEFFT", price_coefft_id, "ReservePrice_", no_checking, 1, NONRENEW_N_HEAVY_INDUSTRY},
     { "FLAG_VAR_COEFFT", var_id, "ReserveVar_", no_checking, 1, NONRENEW_N_HEAVY_INDUSTRY},
     { "FLAG_SHORTRUN_COEFFT", short_run_coefft_id, "ShortRunCoefft_", no_checking, 1, NONRENEW_N_HEAVY_INDUSTRY},
+    { "FLAG_MARKET", market_coefft_id, "MarketCoefft_", no_checking, 1, NONRENEW_N_HEAVY_INDUSTRY },
     
     // Heavy industries (oil, heavy industry)
     { "FLAG_HVY_OP_COEFFT", operational_coefft_id, "HvyOpCoefft_", no_checking, 1, HEAVY_INDUSTRY },
@@ -123,14 +128,18 @@ IndustParamStruct IndustryParamsArray[numIndustryParams] =
     //Oil
     { "FLAG_OIL_RESPROD", reserve_prod_coefft_id, "OilProdCoefft_", no_checking, 1, ONLY_OIL },
     { "FLAG_OIL_DEMAND", init_demand_id, "OilInitDemand_", no_checking, 1, ONLY_OIL },
-    { "FLAG_OIL_MARKET", market_coefft_id, "OilMarketCoefft_", no_checking, 1, ONLY_OIL },
     { "FLAG_OIL_CONSUME", consume_coefft_id, "OilConsumeCoefft_", no_checking, 1, ONLY_OIL },
-    { "FLAG_OIL_PROP_DEMAND", prop_national_demand_id, "OilPropNationDemand_", no_checking, 1, ONLY_OIL },
     { "FLAG_OIL_DEMAND_GROW", demand_growth_rate_id, "OilDemandGrow_", no_checking, 1, ONLY_OIL },
     { "FLAG_OIL_PROVED", proved_reserves_id, "OilProvedReserve_", no_checking, 1, ONLY_OIL },
     
     // Energy - but potentially all industries
     { "FLAG_INDUST_TECH_EFF", tech_efficiency_rate_id, "IndustTechEffect_", no_checking, 1, ONLY_ENERGY },
+    { "FLAG_OIL_PROP_DEMAND", prop_national_demand_id, "OilPropNationDemand_", no_checking, 1, ONLY_ENERGY },
+    { "FLAG_PRICE_COEFFT", price_coefft_id, "ReservePrice_", no_checking, 1, ONLY_ENERGY},
+    { "FLAG_PRICE_SUBCOEFFT", price_subcoefft_id, "SubPrice_", no_checking, 1, ONLY_ENERGY},
+    { "FLAG_PTIME_COEFFT", ptime_coefft_id, "PTime_", no_checking, 1, ONLY_ENERGY},
+    { "FLAG_PRICE_CONST", price_const_id, "PriceConst_", no_checking, 1, ONLY_ENERGY},
+    { "FLAG_CROSS_COEFFT", cross_coefft_id, "CrossCoefft_", no_checking, 1, ONLY_ENERGY},
     
     // Services
     { "FLAG_UTIL_CAPACITY", prop_capacity_util_id, "UtilPropCapacity_", no_checking, 1, ONLY_SERVICES },
@@ -139,11 +148,10 @@ IndustParamStruct IndustryParamsArray[numIndustryParams] =
     { "FLAG_INDUST2SERV", prop_indust_2_services_id, "PropIndustService_", no_checking, 1, ONLY_SERVICES },
     { "FLAG_SERV_CAP", service_cap_ratio_id, "ServCapRatio_", no_checking, 1, ONLY_SERVICES },
     { "FLAG_GRP_WGT", indust_grp_weighting_id, "IndustGrpWgt_", no_checking, 1, ONLY_SERVICES },
-
     
     // Shipping
     { "FLAG_VESSEL", vesselsize_id, "VesselSize_", no_checking, 1, ONLY_SHIPPING },
-    { "FLAG_NOISE", noise_rate_id, "VesselNoise_", no_checking, 1, ONLY_SHIPPING },
+    { "FLAG_NOISE", noise_rate_id, "VesselNoise_", no_checking, 1, ONLY_SHIPPING }
     
 };
 
@@ -471,6 +479,20 @@ void Util_XML_Read_2D_Settlements_Param_Double(MSEBoxModel *bm, char *fileName, 
             free(values);
         }
         
+    } else if(strcmp(paramName,"dorm_beds") == 0) {
+        
+        for (industryIndex = 0; industryIndex < bm->K_max_num_occupations; industryIndex++) {
+            if (Util_XML_Read_Array_Double(ATLANTIS_INDUSTRY_ATTRIBUTE, fileName, errorString, attributeGroup, checkType, IndustryArray[industryIndex].industryCode, &values, bm->K_max_active_cities)
+                == FALSE) {
+                quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, IndustryArray[industryIndex].industryCode, fileName);
+            }
+            
+            for (b = 0; b < bm->K_max_active_cities; b++) {
+                IndustryArray[industryIndex].dorm_beds[b] = (int) values[b];
+            }
+            free(values);
+        }
+        
     } else if(strcmp(paramName,"ethnic_prop") == 0) {
         
         for (this_city = 0; this_city < bm->K_max_active_cities; this_city++) {
@@ -483,7 +505,7 @@ void Util_XML_Read_2D_Settlements_Param_Double(MSEBoxModel *bm, char *fileName, 
             }
             
             for (b = 0; b < bm->K_max_num_ethnic_groups; b++) {
-                Settlements[this_city].pop_segments[b] = (int) values[b];
+                Settlements[this_city].pop_prop[b] = (int) values[b];
             }
             free(values);
         }
@@ -539,9 +561,13 @@ void Util_XML_Read_Ship_Infrastructure(MSEBoxModel *bm, char *fileName, xmlNodeP
         for (b = 0; b < bm->nbox; b++) {
             bm->boxes[b].channel_type = values[b];
         }
+    } else if (strcmp(paramName,"Ship_routes") == 0) {
+        for (b = 0; b < bm->nbox; b++) {
+            bm->boxes[b].ship_route = values[b];
+        }
     } else {
         for (b = 0; b < bm->nbox; b++) {
-            bm->boxes[b].land.road = values[b];
+            bm->boxes[b].land.ramp = values[b];
         }
     }
     

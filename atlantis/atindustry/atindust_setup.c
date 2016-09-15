@@ -35,6 +35,8 @@ void Identify_Catchments_n_Rivermouths(MSEBoxModel *bm, int b);
 void Final_Init_Land_Boxes(MSEBoxModel *bm, int b);
 void Set_Up_Settlements(MSEBoxModel *bm);
 void Free_Industry_Forcing_TimeSeries(MSEBoxModel *bm);
+void Setup_Land_Map(MSEBoxModel *bm);
+void Setup_suit_values(MSEBoxModel *bm);
 
 /*************************************************************************//**/
 
@@ -94,6 +96,10 @@ void Industry_Init(MSEBoxModel *bm, FILE *llogfp) {
     
     /* Setup the mapping to industry tracers */
     Build_Industry_Tracers(bm);
+    Setup_Land_Map(bm);
+    
+    /* Deal with suitabilities */
+    Setup_suit_values(bm);
     
     return;
 }
@@ -132,18 +138,20 @@ void Setup_Channel_info(MSEBoxModel *bm) {
             max_num_channel = bm->num_per_channel_type[sz];
     }
     
-    bm->ts_channel_id = Util_Alloc_Init_2D_Int(max_num_channel, bm->K_num_vessel_sizes, 0);
+    bm->ts_channel_ids = Util_Alloc_Init_2D_Int(max_num_channel, bm->K_num_vessel_sizes, 0);
     
     for ( sz = 0; sz < bm->K_num_vessel_sizes; sz++ ) {
         sz_id = -1;
         for (b=0; b < bm->nbox; b++) {
             thissz = bm->boxes[b].channel_type;
             if (thissz == sz) {
-           sz_id++;
-           bm->ts_channel_id[sz][sz_id] = b;
+                sz_id++;
+                bm->ts_channel_ids[sz][sz_id] = b;
             }
         }
     }
+    
+    SetTransitionMatrix(bm);
     
     return;
 }
@@ -193,7 +201,6 @@ void Industry_Free(MSEBoxModel *bm) {
     i_free1d(ShippingArray.AccessPoints);
 
     free3d(ShippingArray.TransitMatrix);
-    free3d(ShippingArray.DestMatrix);
     free2d(ShippingArray.changes);
     free2d(ShippingArray.changeStart);
     free2d(ShippingArray.changePeriod);
@@ -204,7 +211,12 @@ void Industry_Free(MSEBoxModel *bm) {
     free1d(ShippingArray.mixing_rate);
     free1d(ShippingArray.avoid_animal_scalar);
     free2d(ShippingArray.damage_rate);
-    
+    free1d(ShippingArray.ship_at_sea);
+    free1d(ShippingArray.ship_at_port);
+    free1d(ShippingArray.boat_ownership);
+    free1d(ShippingArray.HullDepth);
+    free1d(ShippingArray.Contam_ShipHit);
+
     // The suitability array
     free2d(SuitabilityArray->tot_suitability);
     free2d(SuitabilityArray->suitability);
@@ -218,6 +230,8 @@ void Industry_Free(MSEBoxModel *bm) {
     free1d(SuitabilityArray->suit_slope);
     free1d(SuitabilityArray->suit_elev);
     free1d(SuitabilityArray->suit_combo);
+    free1d(SuitabilityArray->suit_value);
+    free1d(SuitabilityArray->suit_sortvalue);
     free1d(SuitabilityArray->slope_thresh);
     free1d(SuitabilityArray->slope_index);
     free1d(SuitabilityArray->rain_thresh);
@@ -231,6 +245,8 @@ void Industry_Free(MSEBoxModel *bm) {
     free1d(SuitabilityArray->sector_use_density);
     free2d(SuitabilityArray->cells_required);
     //free(SuitabilityArray);
+    
+    i_free1d(SuitabilityArray->suit_sortid);
 
     c_free2d(SuitabilityNames);
 
@@ -254,6 +270,33 @@ void Allocate_Industry_Memory(MSEBoxModel *bm) {
     TerrestrialPrms.external_demand = Util_Alloc_Init_1D_Double(bm->K_max_num_occupations, 0.0);
     TerrestrialPrms.orig_cover = Util_Alloc_Init_1D_Double(bm->K_num_catchments, 0.0);
     
+    // Human population array
+    //HumanPopPrms = (HumanPopStruct *) malloc(sizeof(HumanPopStruct) * (size_t)(numHumanPopStruct + 1));
+    HumanPopPrms->PopToMove = Util_Alloc_Init_2D_Double(num_ops_id, bm->K_max_num_occupations, 0.0);
+    HumanPopPrms->AgeStruct = Util_Alloc_Init_2D_Double(bm->K_max_num_human_ages, bm->K_max_num_ethnic_groups, 0.0);
+    
+    HumanPopPrms->C_payout = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
+    HumanPopPrms->tot_population = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
+    HumanPopPrms->max_unemployed_mig_rate = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
+    HumanPopPrms->gdp_per_cap = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
+    HumanPopPrms->gdp_per_cap_orig = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
+    HumanPopPrms->estab_pop = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
+    HumanPopPrms->max_death_rate = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
+    HumanPopPrms->min_death_rate = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
+    HumanPopPrms->birthrate = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
+    HumanPopPrms->in_migration = Util_Alloc_Init_2D_Double(bm->K_max_num_human_ages, bm->K_max_num_ethnic_groups, 0.0);
+    HumanPopPrms-> min_mig_age = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
+    HumanPopPrms->AgeMigScalar = Util_Alloc_Init_1D_Double(bm->K_max_num_human_ages, 0.0);
+    HumanPopPrms->leslie_death_rate = Util_Alloc_Init_2D_Double(bm->K_max_num_human_ages, bm->K_max_num_ethnic_groups, 0.0);
+    HumanPopPrms->leslie_fecund_rate = Util_Alloc_Init_2D_Double(bm->K_max_num_human_ages, bm->K_max_num_ethnic_groups, 0.0);
+    
+    //HumanPopPrms->name = (char **) c_alloc2d(50, bm->K_max_num_ethnic_groups);
+    //HumanPopPrms->groupCode = (char **) c_alloc2d(50, bm->K_max_num_ethnic_groups);
+    
+    HumanPopPrms->rel_employed = Util_Alloc_Init_1D_Double(bm->K_max_num_occupations, 0.0);
+    HumanPopPrms->employed = Util_Alloc_Init_1D_Double(bm->K_max_num_occupations, 0.0);
+    HumanPopPrms->unemployed = Util_Alloc_Init_1D_Double(bm->K_max_num_occupations, 0.0);
+    
     // The shipping structure
     //ShippingArray = (ShippingStruct *) malloc(sizeof(ShippingStruct) * (size_t)(numStruct + 1));
     ShippingArray.changing_prms = Util_Alloc_Init_1D_Int(num_ship_change_id, 0);
@@ -264,7 +307,6 @@ void Allocate_Industry_Memory(MSEBoxModel *bm) {
     ShippingArray.AccessPoints = Util_Alloc_Init_1D_Int(bm->nbox, 0);
     
     ShippingArray.TransitMatrix = Util_Alloc_Init_3D_Double(bm->nbox, bm->nbox, bm->K_num_vessel_sizes, 0.0);
-    ShippingArray.DestMatrix = Util_Alloc_Init_3D_Double(bm->nbox, bm->nbox, bm->K_num_vessel_sizes, 0.0);
     ShippingArray.changes = Util_Alloc_Init_2D_Double(bm->K_max_num_vessel_changes, num_ship_change_id, 0.0);
     ShippingArray.changeStart = Util_Alloc_Init_2D_Double(bm->K_max_num_vessel_changes, num_ship_change_id, 0.0);
     ShippingArray.changePeriod = Util_Alloc_Init_2D_Double(bm->K_max_num_vessel_changes, num_ship_change_id, 0.0);
@@ -272,14 +314,19 @@ void Allocate_Industry_Memory(MSEBoxModel *bm) {
     ShippingArray.vessel_size = Util_Alloc_Init_1D_Double(bm->K_num_vessel_sizes, 0.0);
     ShippingArray.light_pollute = Util_Alloc_Init_1D_Double(bm->K_num_vessel_sizes, 0.0);
     ShippingArray.vessel_noise = Util_Alloc_Init_1D_Double(bm->K_num_vessel_sizes, 0.0);
+    ShippingArray.HullDepth = Util_Alloc_Init_1D_Double(bm->K_num_vessel_sizes, 0.0);
     ShippingArray.mixing_rate = Util_Alloc_Init_1D_Double(bm->K_num_vessel_sizes, 0.0);
     ShippingArray.avoid_animal_scalar = Util_Alloc_Init_1D_Double(bm->K_num_animal_hitsizes, 0.0);
     ShippingArray.damage_rate = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->K_num_vessel_sizes, 0.0);
+    ShippingArray.ship_at_sea = Util_Alloc_Init_1D_Double(bm->K_num_vessel_sizes, 0.0);
+    ShippingArray.ship_at_port = Util_Alloc_Init_1D_Double(bm->K_num_vessel_sizes, 0.0);
+    ShippingArray.boat_ownership = Util_Alloc_Init_1D_Double(bm->K_max_num_ethnic_groups, 0.0);
+    ShippingArray.Contam_ShipHit = Util_Alloc_Init_1D_Double(bm->num_contaminants, 0.0);
     
     // The suitability array
     //SuitabilityArray = (SuitabilityStruct *) malloc(sizeof(SuitabilityStruct) * (size_t)(numStruct + 1));
     SuitabilityArray->tot_suitability = Util_Alloc_Init_2D_Double(2, tot_num_land_uses, 0.0);
-    SuitabilityArray->suitability = Util_Alloc_Init_2D_Double(tot_num_land_uses, bm->nbox, 0.0);
+    SuitabilityArray->suitability = Util_Alloc_Init_2D_Double(bm->nbox, tot_num_land_uses, 0.0);
     SuitabilityArray->suit_factor = Util_Alloc_Init_2D_Double(wgt_tot_suit_id, tot_num_land_uses, 0.0);
     SuitabilityArray->suit_atlas = Util_Alloc_Init_2D_Double(tot_atlas_id, tot_num_land_uses, 0.0);
     SuitabilityArray->suit_actual = Util_Alloc_Init_2D_Double(tot_num_land_uses, tot_num_land_uses, 0.0);
@@ -290,6 +337,8 @@ void Allocate_Industry_Memory(MSEBoxModel *bm) {
     SuitabilityArray->suit_slope = Util_Alloc_Init_1D_Double(tot_num_land_uses, 0.0);
     SuitabilityArray->suit_elev = Util_Alloc_Init_1D_Double(tot_num_land_uses, 0.0);
     SuitabilityArray->suit_combo = Util_Alloc_Init_1D_Double(tot_num_land_uses, 0.0);
+    SuitabilityArray->suit_value = Util_Alloc_Init_1D_Double(tot_num_land_uses, 0.0);
+    SuitabilityArray->suit_sortvalue = Util_Alloc_Init_1D_Double(tot_num_land_uses, 0.0);
     SuitabilityArray->slope_thresh = Util_Alloc_Init_1D_Double(bm->K_num_suit_slopes, 0.0);
     SuitabilityArray->slope_index = Util_Alloc_Init_1D_Double(bm->K_num_suit_slopes, 0.0);
     SuitabilityArray->rain_thresh = Util_Alloc_Init_1D_Double(bm->K_num_suit_rain_class, 0.0);
@@ -302,6 +351,8 @@ void Allocate_Industry_Memory(MSEBoxModel *bm) {
     SuitabilityArray->land_qual_sensitivity = Util_Alloc_Init_1D_Double(tot_num_land_uses, 0.0);
     SuitabilityArray->sector_use_density = Util_Alloc_Init_1D_Double(tot_num_land_uses, 0.0);
     SuitabilityArray->cells_required = Util_Alloc_Init_2D_Double(2, tot_num_land_uses, 0.0);
+    
+    SuitabilityArray->suit_sortid = Util_Alloc_Init_1D_Int(tot_num_land_uses, -1);
 
     // Oil companies
     OilCo = (OilStruct *) malloc(sizeof(OilStruct) * (size_t)(bm->K_num_oil_companies + 1));
@@ -576,10 +627,16 @@ void Setup_Land_Map(MSEBoxModel *bm) {
             OilCo[i].reserve += bm->boxes[b].land.reserve;
     }
     
-    // Find the number of marine boxes
+    // Find the number of marine boxes and vessel entry points
+    ShippingArray.num_entry_points = 0;
     for (b=0; b < bm->nbox; b++) {
         if ( bm->boxes[b].type != LAND )
             seacount++;
+        
+        if (bm->boxes[b].land.entry_point == TRUE ) {
+            ShippingArray.num_entry_points++;
+        }
+
     }
     
     for (b = 0; b < bm->nbox; b++) {
@@ -846,8 +903,8 @@ void Identify_Catchments_n_Rivermouths(MSEBoxModel *bm, int b) {
  *
  */
 void Set_Up_Settlements(MSEBoxModel *bm) {
-    int this_city, njobs, ethnic_grp;
-    double avg_unemployment, tot_pop;
+    int this_city, njobs, ethnic_grp, age_grp, min_age;
+    double avg_unemployment, tot_pop, this_employed, in_migration, tot_prop_mig, live_local;
     int fishing_id = TerrestrialPrms.IndustryIds[job_fisheries_id];
     
     if (verbose)
@@ -859,17 +916,42 @@ void Set_Up_Settlements(MSEBoxModel *bm) {
             Settlements[this_city].job[njobs].unemployed = 0.0;
             Settlements[this_city].job[njobs].employed = 0.0;
             Settlements[this_city].job_adds[njobs] = 0;
+            Settlements[this_city].construct[njobs] = 0;
+            Settlements[this_city].construct_start[njobs] = 0;
         }
             
         Settlements[this_city].tot_employed = 0.0;
         Settlements[this_city].tot_unemployment_to_fill = 0.0;
         Settlements[this_city].tot_jobs_avail = 0.0;
         Settlements[this_city].tot_out_migration = 0.0;
-        Settlements[this_city].population = 0.0;
-
-        // Get population
+        
         for ( ethnic_grp = 0; ethnic_grp < bm->K_max_num_ethnic_groups; ethnic_grp++ ) {
-            Settlements[this_city].population += Settlements[this_city].pop_segments[ethnic_grp];
+            for (age_grp = 0; age_grp < bm->K_max_num_human_ages; age_grp++ ) {
+                Settlements[this_city].pop_segments[ethnic_grp][age_grp] = 0.0;
+            }
+        }
+
+        // Get population segments
+        for ( ethnic_grp = 0; ethnic_grp < bm->K_max_num_ethnic_groups; ethnic_grp++ ) {
+            in_migration = HumanPopPrms->in_migration[ethnic_grp][0];
+            for (age_grp = 0; age_grp < bm->K_max_num_human_ages; age_grp++ ) {
+                Settlements[this_city].pop_segments[ethnic_grp][age_grp] = Settlements[this_city].ethnic_pop[ethnic_grp] * HumanPopPrms->AgeStruct[ethnic_grp][age_grp];
+            }
+            Settlements[this_city].pop_prop[ethnic_grp] = Settlements[this_city].ethnic_pop[ethnic_grp] / Settlements[this_city].population;
+        }
+        
+        // Deal with migration
+        for ( ethnic_grp = 0; ethnic_grp < bm->K_max_num_ethnic_groups; ethnic_grp++ ) {
+            in_migration = HumanPopPrms->in_migration[ethnic_grp][0];
+            min_age = HumanPopPrms->min_mig_age[ethnic_grp];
+            tot_prop_mig = 0.0;
+            for (age_grp = 0; age_grp < bm->K_max_num_human_ages; age_grp++ ) {
+                tot_prop_mig += HumanPopPrms->AgeStruct[ethnic_grp][age_grp];
+            }
+            // Do actual allocation
+            for (age_grp = 0; age_grp < bm->K_max_num_human_ages; age_grp++ ) {
+                HumanPopPrms->in_migration[ethnic_grp][age_grp] = in_migration * HumanPopPrms->AgeStruct[ethnic_grp][age_grp] / tot_prop_mig;
+            }
         }
         
         // Set up recfishing
@@ -880,51 +962,61 @@ void Set_Up_Settlements(MSEBoxModel *bm) {
     }
     
     // Get the total population and do population checks
-    HumanPopPrms[0].overall_tot_population = 0.0;
+    HumanPopPrms->overall_tot_population = 0.0;
     avg_unemployment = 0.0;
     for ( ethnic_grp = 0; ethnic_grp < bm->K_max_num_ethnic_groups; ethnic_grp++ ) {
-        HumanPopPrms[ethnic_grp].C_payout = 0.0;
+        HumanPopPrms->C_payout[ethnic_grp] = 0.0;
         
         tot_pop = 0.0;
         for (this_city = 0; this_city < bm->K_max_active_cities; this_city++) {
-            tot_pop += Settlements[this_city].pop_segments[ethnic_grp];
+            for (age_grp = 0; age_grp < bm->K_max_num_human_ages; age_grp++ ) {
+                tot_pop += Settlements[this_city].pop_segments[ethnic_grp][age_grp];
+            }
         }
         
-        if (tot_pop != HumanPopPrms[ethnic_grp].tot_population) {
+        if (tot_pop != HumanPopPrms->tot_population[ethnic_grp]) {
             warn("Mismatch between settlement defined populations and total ethnic population - currently rescaling to which ever is larger. If this is not correct then fix it int the prm file\n");
             
-            if (tot_pop > HumanPopPrms[ethnic_grp].tot_population) {
+            if (tot_pop > HumanPopPrms->tot_population[ethnic_grp]) {
                 // Reset tot_population
-                HumanPopPrms[ethnic_grp].tot_population = tot_pop;
+                HumanPopPrms->tot_population[ethnic_grp] = tot_pop;
             } else {
                 // Rescale settlement populations
                 for (this_city = 0; this_city < bm->K_max_active_cities; this_city++) {
-                    Settlements[this_city].pop_segments[ethnic_grp] *= tot_pop / (Settlements[this_city].pop_segments[ethnic_grp] + small_num);
+                    for (age_grp = 0; age_grp < bm->K_max_num_human_ages; age_grp++ ) {
+                        Settlements[this_city].pop_segments[ethnic_grp][age_grp] *= tot_pop / (Settlements[this_city].pop_segments[ethnic_grp][age_grp] + small_num);
+                    }
                 }
             }
         }
         
-        HumanPopPrms[0].overall_tot_population += HumanPopPrms[ethnic_grp].tot_population;
-        avg_unemployment += HumanPopPrms[ethnic_grp].max_unemployed_mig_rate;
+        HumanPopPrms->overall_tot_population += HumanPopPrms->tot_population[ethnic_grp];
+        avg_unemployment += HumanPopPrms->max_unemployed_mig_rate[ethnic_grp];
         
         // Other stats
-        Settlements[this_city].gdp_per_cap[ethnic_grp] = HumanPopPrms[ethnic_grp].gdp_per_cap;
-        HumanPopPrms[ethnic_grp].gdp_per_cap_orig = HumanPopPrms[ethnic_grp].gdp_per_cap;
+        Settlements[this_city].gdp_per_cap[ethnic_grp] = HumanPopPrms->gdp_per_cap[ethnic_grp];
+        HumanPopPrms->gdp_per_cap_orig[ethnic_grp] = HumanPopPrms->gdp_per_cap[ethnic_grp];
 
     }
     avg_unemployment /= ((double)bm->K_max_num_ethnic_groups);
     
     // Set up employment and other stats
-    HumanPopPrms[0].tot_unemployment = 0.0;
+    HumanPopPrms->tot_unemployment = 0.0;
     for (this_city = 0; this_city < bm->K_max_active_cities; this_city++) {
         for (njobs = 0; njobs < bm->K_max_num_occupations; njobs++) {
             if(bm->flag_prorata_jobs) {
                 // Set up employment if not done already
-                Settlements[this_city].job[njobs].employed = IndustryArray[njobs].tot_employed * Settlements[this_city].population / HumanPopPrms[0].overall_tot_population;
+                this_employed = IndustryArray[njobs].tot_employed * Settlements[this_city].population / HumanPopPrms->overall_tot_population;
+                live_local = this_employed * IndustryArray[njobs].params[prop_localhousing_id];
+                Settlements[this_city].job[njobs].employed = live_local;
+                Settlements[this_city].job[njobs].fifo = this_employed - live_local;
+                IndustryArray[njobs].rent_beds[this_city] = Settlements[this_city].job[njobs].fifo - IndustryArray[njobs].dorm_beds[this_city];
+                if (IndustryArray[njobs].rent_beds[this_city] < 0.0)
+                    IndustryArray[njobs].rent_beds[this_city] = 0.0;
             }
             // Set up unemployed
-            Settlements[this_city].job[njobs].unemployed = Settlements[this_city].job[njobs].employed * HumanPopPrms[ethnic_grp].max_unemployed_mig_rate / (1.0 - HumanPopPrms[ethnic_grp].max_unemployed_mig_rate);
-            HumanPopPrms[0].tot_unemployment += Settlements[this_city].job[njobs].unemployed;
+            Settlements[this_city].job[njobs].unemployed = Settlements[this_city].job[njobs].employed * HumanPopPrms->max_unemployed_mig_rate[ethnic_grp] / (1.0 - HumanPopPrms->max_unemployed_mig_rate[ethnic_grp]);
+            HumanPopPrms->tot_unemployment += Settlements[this_city].job[njobs].unemployed;
         }
         
         // Find if fishing village
@@ -935,11 +1027,11 @@ void Set_Up_Settlements(MSEBoxModel *bm) {
     }
 
     for (njobs = 0; njobs < bm->K_max_num_occupations; njobs++) {
-        HumanPopPrms[njobs].rel_employed = HumanPopPrms[njobs].employed / (HumanPopPrms[njobs].employed + HumanPopPrms[njobs].unemployed + small_num);
+        HumanPopPrms->rel_employed[njobs] = HumanPopPrms->employed[njobs] / (HumanPopPrms->employed[njobs] + HumanPopPrms->unemployed[njobs] + small_num);
     }
 
     // Don't calculate GDP until first step of human dimensions model happens
-
+    
     return;
 }
 
@@ -958,7 +1050,7 @@ void Final_Init_Land_Boxes(MSEBoxModel *bm, int b) {
     get_slope_index(bm, bm->boxes[b].land.slope);
         
     // Get the other indicators
-    bm->boxes[b].land.flow = 1.0; // TODO in systems where don't get saturating rains then make this meaningful
+    bm->boxes[b].land.flow = 1.0; // TODO: in systems where don't get saturating rains then make this meaningful
     bm->boxes[b].land.env_degrade = bm->boxes[b].land.pop_gradient * TerrestrialPrms.ecoservice_deg_factor;
     bm->boxes[b].land.water_value = TerrestrialPrms.water_value_param * bm->boxes[b].land.flow;
     bm->boxes[b].land.rain_value = TerrestrialPrms.water_value_param * bm->boxes[b].rainfall;
@@ -989,6 +1081,79 @@ void Final_Init_Land_Boxes(MSEBoxModel *bm, int b) {
     return;
 }
 
+/***********************************************************************
+ *
+ * brief\ Setup values for suitability
+ *
+ */
+void Setup_suit_values(MSEBoxModel *bm) {
+    int nu, inu, pid;
+    
+    for ( nu = land_forest_id; nu < tot_num_land_uses; nu++ ) {
+        switch (nu) {
+            case land_forest_id:
+                pid = TerrestrialPrms.IndustryIds[job_forestry_id];
+                break;
+            case land_plantation_id:
+                pid = TerrestrialPrms.IndustryIds[job_plantation_id];
+                break;
+            case land_crop_id:
+                pid = TerrestrialPrms.IndustryIds[job_agricult_id];
+                break;
+            case land_aquaculture_id:
+                pid = TerrestrialPrms.IndustryIds[job_aquacult_id];
+                break;
+            case land_urban_id:
+                pid = TerrestrialPrms.IndustryIds[job_govt_id];
+                break;
+            case land_tourism_id:
+                pid = TerrestrialPrms.IndustryIds[job_tourism_id];
+                break;
+            case land_mining_id:
+                pid = TerrestrialPrms.IndustryIds[job_mining_id];
+                break;
+            case land_oil_id:
+                pid = TerrestrialPrms.IndustryIds[job_oil_id];
+                break;
+            case land_energy_id:
+                pid = TerrestrialPrms.IndustryIds[job_energy_id];
+                break;
+            case land_port_id:
+                pid = TerrestrialPrms.IndustryIds[job_shipping_id];
+                break;
+            case land_heavyindustry_id:
+                pid = TerrestrialPrms.IndustryIds[job_heavyindustry_id];
+                break;
+            case land_services_id:
+                pid = TerrestrialPrms.IndustryIds[job_services_id];
+                break;
+            case land_other_id:
+                pid = TerrestrialPrms.IndustryIds[job_gen_commmunity_id];
+                break;
+            case land_fish_id:
+                pid = TerrestrialPrms.IndustryIds[job_fisheries_id];
+                break;
+            default:
+                quit("No mapping of land use to industry for %d\n", nu);
+        }
+        
+        SuitabilityArray->suit_value[nu] = IndustryArray[pid].params[resource_price_id];
+        SuitabilityArray->suit_sortvalue[nu] = SuitabilityArray->suit_value[nu];
+    }
+    
+    // Get final sorted order
+    sort_1darray_descending(SuitabilityArray->suit_sortvalue, tot_num_land_uses);
+    // Get sort order
+    for ( nu = land_forest_id; nu < tot_num_land_uses; nu++ ) {
+        for ( inu = land_forest_id; inu < tot_num_land_uses; inu++ ) {
+            if (SuitabilityArray->suit_value[nu] == SuitabilityArray->suit_sortvalue[inu]) {
+                SuitabilityArray->suit_sortid[inu] = nu;
+            }
+        }
+    }
+    
+    return;
+}
 
 /***********************************************************************
  *
@@ -1024,7 +1189,7 @@ void Load_Industry_Forcing_TimeSeries(MSEBoxModel *bm) {
         }
     }
     
-    /* Assign box map ids */
+    /* Assign box map ids - go from box 0 as assume global time series stored in box 0 */
     for (b = 0; b < bm->nbox; b++) {
         bm->BoxKeyMap[b][industts_key_id] = -1;
         for (id = 0; id < K_num_id_ts; id++) {

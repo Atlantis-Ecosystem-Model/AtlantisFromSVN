@@ -240,7 +240,7 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
      * of the model.
      */
     for(n=0; n<bm->ntracer; n++) {
-	if( bm->tinfo[n].inwc && !bm->tinfo[n].insed )
+	if( bm->tinfo[n].inwc && !bm->tinfo[n].insed && !bm->tinfo[n].isabs)
 	    newwc[0][n] *= bp->volume[0]/(bp->volume[0]-newpor*depvol);
         
  //       fprintf(bm->logFile, "Time: %e %s has new newwc: %e vol: %e newpor: %e depvol: %e scalar: %e\n",

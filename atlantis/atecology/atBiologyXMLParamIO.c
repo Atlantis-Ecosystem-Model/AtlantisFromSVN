@@ -845,7 +845,7 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 	X_ON = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "X_ON");
 	bm->X_CN = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "X_CN");
 	X_CHLN = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "X_CHLN");
-	X_SiN = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "X_SiN");
+	bm->X_SiN = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "X_SiN");
 	X_FeN = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "X_FeN");
 
 	k_wetdry = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "k_wetdry");
@@ -1762,7 +1762,7 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 							quit("%s cohort attribute group not found.\n", errorString);
 
 
-						for (season = 1; season <= 4; season++) {
+						for (season = 1; season <= FunctGroupArray[guild].numMoveEntries; season++) {
 							sprintf(str, "season%d", season);
 							if (Util_XML_Read_Array_Double(ATLANTIS_TEMPORAL_ATTRIBUTE, fileName, errorString, cohortNode, probability_check, str, &values, bm->nbox) == FALSE) {
 								quit("Error: Unable to find parameter '/%s/%s' in input file %s\n",
@@ -1770,7 +1770,7 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 							}
 
 							for (b = 0; b < bm->nbox; b++){
-								bm->distrib[b][season - 1][cohort][guild] = values[b];
+								FunctGroupArray[guild].distrib[b][season - 1][cohort] = values[b];
 							}
 
 							free(values);
@@ -1785,7 +1785,7 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 					if (cohortNode == NULL)
 						quit("%s cohort attribute group not found.\n", errorString);
 
-					for (season = 1; season <= 4; season++) {
+					for (season = 1; season <= FunctGroupArray[guild].numMoveEntries; season++) {
 						sprintf(str, "season%d", season);
 
 						//printf("Reading %s %s\n", errorString, str);
@@ -1795,8 +1795,8 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 						}
 
 						for (b = 0; b < bm->nbox; b++) {
-							bm->distrib[b][season - 1][adult_id][guild] = values[b];
-							bm->distrib[b][season - 1][juv_id][guild] = values[b];  // Just to be sure
+							FunctGroupArray[guild].distrib[b][season - 1][adult_id] = values[b];
+							FunctGroupArray[guild].distrib[b][season - 1][juv_id] = values[b];  // Just to be sure
 						}
 						free(values);
 					}
@@ -3132,6 +3132,7 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, E3_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, E4_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagq10eff_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagq10receff_id);
 
 	/* In case need temperature dependent efficiencies store original values */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -3223,6 +3224,11 @@ static void Read_Q10_Information_Values(MSEBoxModel *bm, char *fileName, xmlNode
         Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortA_id);
         Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortB_id);
         Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortmid_id);
+    }
+    
+    if (bm->use_pollutant_impacts) {
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, light_coefft_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, noise_coefft_id);
     }
     
 }

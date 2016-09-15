@@ -71,6 +71,9 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 	if(bm->soil_model_active == TRUE) {
 		bm->K_num_physiochem += 3;
 	}
+    if (bm->flagindustry_on == TRUE) {
+        bm->K_num_physiochem += 2;
+    }
     
 	PhysioChemArray = (PhysioChemStruct *)malloc(sizeof(PhysioChemStruct) * (size_t)bm->K_num_physiochem);
 
@@ -92,7 +95,7 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Temp", &Temp_i, 0, 0, 0, NULL, NULL);
 	if (bm->track_pH) {
 		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "pH", &pH_i, 0, 0, 0, NULL, NULL);
-	}else{
+	} else {
 		/* Set to -1 so we will get valgrind issues if used without being defined */
 		pH_i = -1;
 	}
@@ -122,7 +125,11 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
         Add_Phyio_Chem_Tracer(bm, llogfp, i++, "tot_soilOM", &tot_soilOM_i, 0, 1, 0, NULL, NULL);
         Add_Phyio_Chem_Tracer(bm, llogfp, i++, "tot_soilnut", &tot_soilnut_i, 0, 1, 0, NULL, NULL);
     }
-
+    
+    if (bm->flagindustry_on == TRUE) {
+        Add_Phyio_Chem_Tracer(bm, llogfp, i++, "DredgeActivity", &dredgeAct_i, 0, 1, 0, NULL, NULL);
+        Add_Phyio_Chem_Tracer(bm, llogfp, i++, "ShipActivity", &shipAct_i, 0, 1, 0, NULL, NULL);
+    }
     return;
 }
 

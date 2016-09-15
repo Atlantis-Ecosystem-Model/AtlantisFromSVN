@@ -42,9 +42,17 @@ void Read_IndustryParams_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr root
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, emission_rate_id);
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, solidwaste_rate_id);
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, liquidwaste_rate_id);
+    Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, rel_spill_rate_id);
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, resource_price_id);
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, cost_id);
-    
+    Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, op_per_area_id);
+    Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, risk_thresh_id);
+
+    Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, cargo_size_id);
+    Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, prop_export_id);
+    Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, ship_size_id);
+    Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, construct_period_id);
+
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, infrastruct_cost_id);
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, infrastruct_invest_orig_id);
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, depreciation_rate_id);
@@ -72,7 +80,6 @@ void Read_IndustryParams_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr root
     
     childGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Renewable_Related");
     
-    Util_XML_Read_Industry_Param(bm, fileName, childGroupNode, op_per_area_id);
     Util_XML_Read_Industry_Param(bm, fileName, childGroupNode, max_op_per_area_id);
     
     childGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Aquaculture_Related");
@@ -117,14 +124,20 @@ void Read_IndustryParams_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr root
     
     childGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Energy_Related");
     Util_XML_Read_Industry_Param(bm, fileName, childGroupNode, tech_efficiency_rate_id);
+    Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, prop_national_demand_id);
+    Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, price_coefft_id);
+    Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, price_subcoefft_id);
+    Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, ptime_coefft_id);
+    Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, price_const_id);
+    Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, cross_coefft_id);
     
     childGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Non_Renewables_Related");
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, reserve_coefft_id);
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, reserve_explore_coefft_id);
-    Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, price_coefft_id);
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, var_id);
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, explore_cost_id);
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, short_run_coefft_id);
+    Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, market_coefft_id);
     
     childGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Heavy_Industry_Related");
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, operational_coefft_id);
@@ -138,9 +151,7 @@ void Read_IndustryParams_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr root
     childGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Oil_Industry_Related");
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, reserve_prod_coefft_id);
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, init_demand_id);
-    Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, market_coefft_id);
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, consume_coefft_id);
-    Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, prop_national_demand_id);
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, demand_growth_rate_id);
     Util_XML_Read_Industry_Param(bm, fileName, attributeGroupNode, proved_reserves_id);
     
@@ -178,70 +189,85 @@ void Read_IndustryParams_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr root
 void Read_HumanParams_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
     xmlNodePtr groupingNode;
     char nameString[STRLEN];
-    int ethnic_grp;
+    int ethnic_grp, age_grp;
     
     groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, rootnode, "Racial_Group_Properties");
     
     bm->flag_prorata_jobs = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "flag_prorata_jobs");
-    HumanPopPrms[0].tot_population_orig = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tot_population");
+    HumanPopPrms->tot_population_orig = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tot_population");
  
     for ( ethnic_grp = 0; ethnic_grp < bm->K_max_num_ethnic_groups; ethnic_grp++ ) {
         sprintf(nameString, "ethnic_pop_%d", ethnic_grp);
-        HumanPopPrms[ethnic_grp].tot_population = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
-
-        sprintf(nameString, "max_pop_density_%d", ethnic_grp);
-        HumanPopPrms[ethnic_grp].estab_pop = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
+        HumanPopPrms->tot_population[ethnic_grp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
 
         sprintf(nameString, "gdp_per_cap_%d", ethnic_grp);
-        HumanPopPrms[ethnic_grp].gdp_per_cap_orig = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
+        HumanPopPrms->gdp_per_cap_orig[ethnic_grp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
         
         sprintf(nameString, "max_death_rate_%d", ethnic_grp);
-        HumanPopPrms[ethnic_grp].max_death_rate = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
+        HumanPopPrms->max_death_rate[ethnic_grp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
         
         sprintf(nameString, "min_death_rate_%d", ethnic_grp);
-        HumanPopPrms[ethnic_grp].min_death_rate = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
+        HumanPopPrms->min_death_rate[ethnic_grp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
 
         sprintf(nameString, "birthrate_%d", ethnic_grp);
-        HumanPopPrms[ethnic_grp].birthrate = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
+        HumanPopPrms->birthrate[ethnic_grp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
 
         sprintf(nameString, "in_migration_%d", ethnic_grp);
-        HumanPopPrms[ethnic_grp].in_migration = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
+        HumanPopPrms->in_migration[ethnic_grp][0] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
 
-        sprintf(nameString, "max_unemployed_mig_rate_%d", ethnic_grp);
-        HumanPopPrms[ethnic_grp].max_unemployed_mig_rate = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
+        sprintf(nameString, "min_mig_age_%d", ethnic_grp);
+        HumanPopPrms->min_mig_age[ethnic_grp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);        
         
+        sprintf(nameString, "max_unemployed_mig_rate_%d", ethnic_grp);
+        HumanPopPrms->max_unemployed_mig_rate[ethnic_grp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
+        
+        for (age_grp = 0; age_grp < bm->K_max_num_human_ages; age_grp++ ) {
+            sprintf(nameString, "leslie_death_rate_%d_%d", ethnic_grp, age_grp);
+            HumanPopPrms->leslie_death_rate[ethnic_grp][age_grp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
+            sprintf(nameString, "fecund_rate_%d_%d", ethnic_grp, age_grp);
+            HumanPopPrms->leslie_fecund_rate[ethnic_grp][age_grp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
+        }
+    }
+
+    for (age_grp = 0; age_grp < bm->K_max_num_human_ages; age_grp++ ) {
+        sprintf(nameString, "leslie_mig_scalar_%d", age_grp);
+        HumanPopPrms->AgeMigScalar[age_grp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, nameString);
     }
     
-    HumanPopPrms[0].max_pop_density = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "max_pop_density");
-    HumanPopPrms[0].min_pop_density = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "min_pop_density");
-    HumanPopPrms[0].pop_grad_denom = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "pop_grad_denom");
-    HumanPopPrms[0].influence_dist = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "influence_dist");
-    HumanPopPrms[0].prop_edge = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "prop_edge");
-    HumanPopPrms[0].max_unemployment = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "max_unemployment");
-    HumanPopPrms[0].min_mig_rate = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "min_mig_rate");
-    HumanPopPrms[0].max_mig_rate = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "max_mig_rate");
-    HumanPopPrms[0].starve_scalar = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "starve_scalar");
-    HumanPopPrms[0].econ_multiplier = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "econ_multiplier");
-    HumanPopPrms[0].prop_urban = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "prop_urban");
-
-    HumanPopPrms[0].avg_family_size = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "avg_family_size");
-    HumanPopPrms[0].prop_family_travelling = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "prop_family_travelling");
-    HumanPopPrms[0].tot_prop_urban_inc = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tot_prop_urban_inc");
-    HumanPopPrms[0].prop_maturing = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "prop_maturing");
-    HumanPopPrms[0].urban_thresh = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "urban_thresh");
-    HumanPopPrms[0].urban_use_density = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "urban_use_density");
+    HumanPopPrms->max_pop_density = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "max_pop_density");
+    HumanPopPrms->min_pop_density = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "min_pop_density");
+    HumanPopPrms->pop_grad_denom = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "pop_grad_denom");
+    HumanPopPrms->influence_dist = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "influence_dist");
+    HumanPopPrms->prop_edge = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "prop_edge");
+    HumanPopPrms->max_unemployment = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "max_unemployment");
+    HumanPopPrms->min_mig_rate = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "min_mig_rate");
+    HumanPopPrms->max_mig_rate = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "max_mig_rate");
+    HumanPopPrms->starve_scalar = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "starve_scalar");
+    HumanPopPrms->econ_multiplier = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "econ_multiplier");
+    HumanPopPrms->prop_urban = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "prop_urban");
+    HumanPopPrms->leslie_ageclass_size = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "leslie_ageclass_size");
+    HumanPopPrms->sprawl_skew = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "sprawl_skew");
+    
+    HumanPopPrms->avg_family_size = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "avg_family_size");
+    HumanPopPrms->prop_family_travelling = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "prop_family_travelling");
+    HumanPopPrms->tot_prop_urban_inc = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tot_prop_urban_inc");
+    HumanPopPrms->prop_maturing = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "prop_maturing");
+    HumanPopPrms->urban_thresh = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "urban_thresh");
+    HumanPopPrms->urban_use_density = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "urban_use_density");
     
     // Flags
-    HumanPopPrms[0].exp_pop = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "exp_pop");
-    HumanPopPrms[0].flag_stochastic = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flag_stochastic");
-    HumanPopPrms[0].flag_ethnic_migration = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flag_ethnic_migration");
-    HumanPopPrms[0].max_iterations = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "max_iterations");
+    HumanPopPrms->exp_pop = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "exp_pop");
+    HumanPopPrms->flag_stochastic = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flag_stochastic");
+    HumanPopPrms->flag_ethnic_migration = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flag_ethnic_migration");
+    HumanPopPrms->max_iterations = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "max_iterations");
+    HumanPopPrms->flag_leslie_matrix = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flag_leslie_matrix");
+    HumanPopPrms->age_mat = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "human_agegroup_mature");
     
-    HumanPopPrms[0].indigenous_id = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "indigenous_id");
-    HumanPopPrms[0].rural_ethnic_id = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "rural_ethnic_id");
-    HumanPopPrms[0].fisher_ethnic_id = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "fisher_ethnic_id");
-    HumanPopPrms[0].fishfarm_ethnic_id = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "fishfarm_ethnic_id");
-    HumanPopPrms[0].community_id = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "community_id");
+    HumanPopPrms->indigenous_id = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "indigenous_id");
+    HumanPopPrms->rural_ethnic_id = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "rural_ethnic_id");
+    HumanPopPrms->fisher_ethnic_id = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "fisher_ethnic_id");
+    HumanPopPrms->fishfarm_ethnic_id = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "fishfarm_ethnic_id");
+    HumanPopPrms->community_id = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "community_id");
     
 }
 
@@ -253,7 +279,13 @@ void Read_TerrestrialParams_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr r
     
     TerrestrialPrms.base_airtemp = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "base_airtemp");
     TerrestrialPrms.base_rainfall = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "base_rainfall");
-     TerrestrialPrms.prefer_marine_transport = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "prefer_marine_transport");
+
+    TerrestrialPrms.prefer_marine_transport = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "prefer_marine_transport");
+    TerrestrialPrms.construct_job_scalar = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "construct_job_scalar");
+    TerrestrialPrms.dynamic_indust_params = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "dynamic_indust_params");
+    TerrestrialPrms.flag_dynamic_energy = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "flag_dynamic_energy");
+    TerrestrialPrms.flag_spill_spread = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "flag_spill_spread");
+    TerrestrialPrms.flag_spill_model = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "flag_spill_model");
     
     childGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "LandUse_Map");
     
@@ -390,6 +422,8 @@ void Read_TerrestrialParams_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr r
 
     childGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Ports_Related");
     TerrestrialPrms.shipload_thresh_inc = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "shipload_thresh_inc");
+    TerrestrialPrms.port_minthresh = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "port_minthresh");
+    TerrestrialPrms.hardening_scalar = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "hardening_scalar");
     
     childGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Mining_Related");
     TerrestrialPrms.mining_truck_radius = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "mining_truck_radius");
@@ -423,6 +457,7 @@ void Read_SuitabilitiesParams_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
     
     SuitabilityArray->elev_bands = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "elev_bands");
     SuitabilityArray->num_elev_levels = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "num_elev_levels");
+    SuitabilityArray->sort_by_price = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "sort_by_price");
     
     SuitabilityArray->suit_curve_type = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "suit_curve_type");
     SuitabilityArray->suit_curve_a = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "suit_curve_a");
@@ -468,11 +503,15 @@ void Read_ShippingParams_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr root
     
     ShippingArray.collision_scalar = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "collision_scalar");
     ShippingArray.avoid_scalar = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "avoid_scalar");
+    ShippingArray.ship_speed = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "ship_speed");
     bm->K_max_num_vessel_changes =  (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "K_max_num_vessel_changes");
     
-    Util_XML_Read_1D_Suitability_Param_Double(bm, fileName, groupingNode, "vessel_size", no_checking, ShippingArray.vessel_size ,bm->K_num_vessel_sizes);
-    Util_XML_Read_1D_Suitability_Param_Double(bm, fileName, groupingNode, "noise_by_size", no_checking, ShippingArray.vessel_noise ,bm->K_num_vessel_sizes);
-    Util_XML_Read_1D_Suitability_Param_Double(bm, fileName, groupingNode, "light_by_size", no_checking, ShippingArray.light_pollute ,bm->K_num_vessel_sizes);
+    Util_XML_Read_1D_Suitability_Param_Double(bm, fileName, groupingNode, "vessel_size", no_checking, ShippingArray.vessel_size, bm->K_num_vessel_sizes);
+    Util_XML_Read_1D_Suitability_Param_Double(bm, fileName, groupingNode, "HullDepth", no_checking, ShippingArray.HullDepth, bm->K_num_vessel_sizes);
+    Util_XML_Read_1D_Suitability_Param_Double(bm, fileName, groupingNode, "noise_by_size", no_checking, ShippingArray.vessel_noise, bm->K_num_vessel_sizes);
+    Util_XML_Read_1D_Suitability_Param_Double(bm, fileName, groupingNode, "light_by_size", no_checking, ShippingArray.light_pollute, bm->K_num_vessel_sizes);
+    Util_XML_Read_1D_Suitability_Param_Double(bm, fileName, groupingNode, "boat_ownership", no_checking, ShippingArray.boat_ownership, bm->K_max_num_ethnic_groups);
+    Util_XML_Read_1D_Suitability_Param_Double(bm, fileName, groupingNode, "Contam_ShipHit", no_checking,  ShippingArray.Contam_ShipHit, bm->num_contaminants);
 
     max_index = 0;
     ShippingArray.numchange[vesselsize_id] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "num_change_vessel_size");
@@ -524,6 +563,7 @@ void Read_ShippingParams_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr root
 
     // Channel related
     Util_XML_Read_Ship_Infrastructure(bm, fileName, groupingNode, "Ship_channels", no_checking);
+    Util_XML_Read_Ship_Infrastructure(bm, fileName, groupingNode, "Ship_routes", no_checking);
     Util_XML_Read_Ship_Infrastructure(bm, fileName, groupingNode, "AccessPoints", no_checking);
     
     Util_XML_Read_1D_Suitability_Param_Double(bm, fileName, groupingNode, "start_channel_change", no_checking, ShippingArray.changes[channel_id], bm->K_max_num_vessel_changes);
@@ -545,6 +585,8 @@ void Read_SettlementParams_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr ro
 
     Util_XML_Read_2D_Settlements_Param_Double(bm, fileName, groupingNode, "num_operators", no_checking);
     Util_XML_Read_2D_Settlements_Param_Double(bm, fileName, groupingNode, "prop_beds", no_checking);
+    Util_XML_Read_2D_Settlements_Param_Double(bm, fileName, groupingNode, "dorm_beds", no_checking);
+    Util_XML_Read_2D_Settlements_Param_Double(bm, fileName, groupingNode, "age_prop", no_checking);
     Util_XML_Read_2D_Settlements_Param_Double(bm, fileName, groupingNode, "ethnic_prop", no_checking);
     Util_XML_Read_2D_Settlements_Param_Double(bm, fileName, groupingNode, "num_employed", no_checking);
     

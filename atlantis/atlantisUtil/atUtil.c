@@ -181,10 +181,17 @@ char *sexStrings[] =
     { "F", "M" };
 
 void Util_Free(MSEBoxModel *bm){
+    
+    printf("Freeing fisheries memory\n");
 	Free_Fishery_Def_Memory(bm);
-	Free_Functional_Group_Memory(bm);
+
+    printf("Freeing group memory\n");
+    Free_Functional_Group_Memory(bm);
     
     if( bm->flagindustry_on == dyn_industry_model) {
+        
+        printf("Freeing industry memory\n");
+
         Free_Industry_Def_Memory(bm);
         Free_Settlements_Def_Memory(bm);
         Free_EthnicGroup_Def_Memory(bm);
@@ -304,6 +311,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[flagmother_id], "%s", "flagmother");
 	sprintf(paramStrings[feed_while_spawn_id], "%s", "feed_while_spawn");
 	
+    sprintf(paramStrings[flagq10receff_id], "%s", "flagq10receff");
 	sprintf(paramStrings[flagq10eff_id], "%s", "flagq10eff");
 	sprintf(paramStrings[q10_id], "%s", "q10_");
 	sprintf(paramStrings[q10_method_id], "%s", "q10_method_");
@@ -334,6 +342,10 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[pHmortA_id], "%s", "pHmortA_");
 	sprintf(paramStrings[pHmortB_id], "%s", "pHmortB_");
 	sprintf(paramStrings[pHmortmid_id], "%s", "pHmortmid_");
+    
+    sprintf(paramStrings[light_coefft_id], "%s", "light_coefft_");
+    sprintf(paramStrings[noise_coefft_id], "%s", "noise_coefft_");
+    
 
 	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
 	sprintf(paramStrings[num_migrate_id], "%s", "Migrate");

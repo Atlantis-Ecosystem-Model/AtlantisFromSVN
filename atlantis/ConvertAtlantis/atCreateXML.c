@@ -452,13 +452,20 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 						Print_Species_Param_Error(bm, fileName, paramID, guild);
 			}
 		}
-
 		break;
+    case SP_POLLUTE_IMPACTED:
+            for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+                if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+                    if ((FunctGroupArray[guild].isLightEffected) || (FunctGroupArray[guild].isNoiseEffected))
+                        if (guildCheck[guild] == FALSE)
+                            Print_Species_Param_Error(bm, fileName, paramID, guild);
+                }
+            }
+            break;
 	case SP_BIOTURB:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if ((FunctGroupArray[guild].groupType == LG_INF || FunctGroupArray[guild].groupType == MOB_EP_OTHER || FunctGroupArray[guild].groupType
-                     == SED_EP_OTHER) || (FunctGroupArray[guild].isBioTurbator == TRUE))
+				if ((FunctGroupArray[guild].groupType == LG_INF || FunctGroupArray[guild].groupType == MOB_EP_OTHER || FunctGroupArray[guild].groupType == SED_EP_OTHER) || (FunctGroupArray[guild].isBioTurbator == TRUE))
 					if (guildCheck[guild] == FALSE)
 						Print_Species_Param_Error(bm, fileName, paramID, guild);
 			}
@@ -1023,7 +1030,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case flagrecpeak_id:
 				case flaglocalrecruit_id:
 				case flagq10eff_id:
-				case q10_id:
+                case flagq10receff_id:
+                case q10_id:
 				case q10_method_id:
 				case q10_optimal_temp_id:
 				case q10_correction_id:
@@ -1134,6 +1142,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
                 case pHmortmid_id:
 	            case pH_correction_id:
 	            case flagcontract_tol_id:
+                case light_coefft_id:
+                case noise_coefft_id:
 	            case contract_tol_id:
 	            case P_max_uptake_id:
 	            case P_uptake_scale_id:
@@ -2646,9 +2656,15 @@ xmlNodePtr Create_Industry_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileNa
                     case emission_rate_id:                  // All industries
                     case solidwaste_rate_id:                // All industries
                     case liquidwaste_rate_id:               // All industries
+                    case rel_spill_rate_id:                 // All industries
+                    case risk_thresh_id:                    // All industries
                     case resource_price_id:                 // All industries
                     case cost_id:                           // All industries
                     case degrade_rate_id:                   // All industries
+                    case cargo_size_id:                     // All industries
+                    case ship_size_id:                      // All industries
+                    case prop_export_id:                    // All industries
+                    case construct_period_id:               // All industries
                     case CV_id:                             // All industries
                     case avg_annual_salary_id:              // All industries
                     case prop_localhousing_id:              // All industries
@@ -2663,7 +2679,7 @@ xmlNodePtr Create_Industry_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileNa
                     case tot_num_jobs_id:                   // All industries
                     case tot_employed_id:                   // All industries
                     case max_tot_suit_id:                   // All industries
-                    case op_per_area_id:                    // Agriculture and forestry
+                    case op_per_area_id:                    // All industries - especially agriculture, forestry and ports
                     case infrastruct_cost_id:               // Agriculture - but potentially all industries
                     case op_per_worker_id:                  // Aquaculture - but potentially all industries
                     case site_area_id:                      // Aquaculture - but potentially all industries
@@ -2700,9 +2716,9 @@ xmlNodePtr Create_Industry_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileNa
                     case extraction_rate_id:                // Extractive industries (energy, mining, logging etc)
                     case reserve_coefft_id:                 // Non-renewable (oil. mining)
                     case reserve_explore_coefft_id:         // Non-renewable (oil. mining)
-                    case price_coefft_id:                   // Non-renewable (oil. mining)
                     case var_id:                            // Non-renewable (oil. mining)
                     case explore_cost_id:                   // Non-renewable (oil. mining)
+                    case market_coefft_id:                  // Non-renewable (oil. mining)
                     case short_run_coefft_id:               // Non-renewable (oil. mining) and Heavy (oil, heavy industry)
                     case operational_coefft_id:             // Heavy (oil, heavy industry)
                     case adjust_speed_id:                   // Heavy (oil, heavy industry)
@@ -2713,10 +2729,14 @@ xmlNodePtr Create_Industry_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileNa
                     case bias_id:                           // Heavy (oil, heavy industry)
                     case reserve_prod_coefft_id:            // Oil
                     case init_demand_id:                    // Oil
-                    case market_coefft_id:                  // Oil
                     case consume_coefft_id:                 // Oil
-                    case prop_national_demand_id:           // Oil
                     case demand_growth_rate_id:             // Oil
+                    case prop_national_demand_id:           // Energy
+                    case price_coefft_id:                   // Energy
+                    case price_subcoefft_id:                // Energy
+                    case ptime_coefft_id:                   // Energy
+                    case price_const_id:                    // Energy
+                    case cross_coefft_id:                   // Energy
                     case tech_efficiency_rate_id:           // Energy - but potentially all industries
                     case prop_capacity_util_id:             // Services
                     case avg_life_capital_id:               // Services

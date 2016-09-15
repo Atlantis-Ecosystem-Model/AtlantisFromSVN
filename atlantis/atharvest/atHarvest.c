@@ -590,7 +590,8 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
         
 
         /**
-         if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
+         //if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
+        if (bm->newmonth) {
 			fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e (vs quota: %e), DiscardSum: %e\n",
 				bm->dayt, FunctGroupArray[sp].groupCode, chrt, FisheryArray[nf].fisheryCode, bm->current_box, bm->current_layer, CatchSum[sp][tscocatch_id], bm->TACamt[sp][nf][now_id] * kg_2_mg / bm->X_CN, CatchSum[sp][tscodiscard_id]);
 			fprintf(llogfp,"time: %e, fishres: %e, totbiom: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e, survivors: %e, FCtoDR: %e\n",
@@ -598,7 +599,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 			fprintf(llogfp,"(quota: %e, TripCatch: %e, catch_allowed: %e, TotCumCatch: %e, prop_within: %e) Effort[%d][%d]: %e\n",
 				quota, bm->TripCatch[sp][nf], bm->SP_FISHERYprms[guildcase][nf][catch_allowed], TotCumCatch[sp][nf][bm->thisyear], bm->prop_within, bm->current_box, nf, bm->Effort[bm->current_box][nf]);
 		 }
-		 **/
+		**/
 
 		/* Update fisheries performance indices */
 		harvestindx[nf][avg_sze_id] += fishing;

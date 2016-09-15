@@ -122,12 +122,12 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 		boxLayerInfo->DetritusProd[WC][DRdet_id] += FunctGroupArray[guild].prodnDR[cohort];
 		boxLayerInfo->DetritusProd[WC][DLdet_id] += FunctGroupArray[guild].prodnDL[cohort] + FunctGroupArray[guild].lysis[cohort];
             
-        /**
+        /**/
         if(bm->current_box == bm->checkbox){
             fprintf(bm->logFile, "WC Time: %e box%d-%d %s wcDLprod: %Lf DLlost: %Lf graze %e prodnDL: %e lysis: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[WC][DLdet_id], boxLayerInfo->DetritusLost[WC][DLdet_id], GRAZEinfo[LabDetIndex][0][WC], FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].lysis[cohort]);
             fprintf(bm->logFile, "WC Time: %e box%d-%d %s wcDRprod: %Lf DRlost: %Lf graze %e prodnDR: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[WC][DRdet_id], boxLayerInfo->DetritusLost[WC][DRdet_id], GRAZEinfo[RefDetIndex][0][WC], FunctGroupArray[guild].prodnDR[cohort]);
         }
-        **/
+        /**/
 
 
 		if(bm->track_atomic_ratio == TRUE){
@@ -557,6 +557,10 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 			initialEpiPhyteBiomass = 0.0;
 		}
         
+        /* If no biomass no point continuing */
+        if ((!initialBiomass) && (!initialSedBiomass) && (!initialEpiPhyteBiomass))
+            return TRUE;
+        
 		switch (habitatType) {
 		case WC:
 			if (((FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)) && FunctGroupArray[guild].isSiliconDependant)
@@ -902,6 +906,100 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 
 /**
  *
+ * Primary producer growth that includes nitrogen fixation and habitat formation:
+ * The formulation is based on Robson et al model (presented at MODSIM 2013)
+ *
+ *	\brief The process function for the TRICHO groupType (primary producer that fixes Nitrogen)
+ *
+ *  Covers cyanobacteria for places like the Baltic too
+ *
+ *	Nutrient limitation allows for N (or P) limitation.
+ *	Can create habitat for other pelagic organisms
+ *
+ *
+int Tricho_CyanoBact_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
+    double NH, NO, NHs, NOs, Si, Fe, IRR, pH, initialBiomass, initialSedBiomass, initialEpiPhyteBiomass, mL_sp, mE_sp, area_hab, mS_sp;
+    double *tracerArray;
+    int lim_case = one_nut_lim, flag_sp;
+    double uptakeNO, uptakeSi, uptakeFe, hN, uptakeP, uptakeC;
+    double P, PRatio, C, CRatio;
+    double mum = FunctGroupArray[guild].scaled_mum[0];
+    double FDL = 1.0;
+    int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
+    int stage = FunctGroupArray[guild].cohort_stage[cohort];
+    
+    if(verbose)
+        fprintf(llogfp,"Doing Tricho_CyanoBact_Process\n");
+    
+    flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
+    if (flag_sp) {
+        
+        tracerArray = getTracerArray(boxLayerInfo, habitatType);
+        
+        NH = tracerArray[NH3_i];
+        NO = tracerArray[NO3_i];
+        IRR = tracerArray[Light_i];
+        Si = tracerArray[Si_i];
+        Fe = tracerArray[MicroNut_i];
+        P = C = PRatio = CRatio = 0.0;
+        if (bm->track_pH == TRUE) {
+            pH = tracerArray[pH_i];
+        }else{
+            pH = 1.0;
+        }
+        
+        if(bm->track_atomic_ratio == TRUE){
+            PRatio = tracerArray[FunctGroupArray[guild].addRatioTracers[0][p_id]];
+            CRatio = tracerArray[FunctGroupArray[guild].addRatioTracers[0][c_id]];
+            P = tracerArray[P_i];
+            C = tracerArray[C_i];
+        }
+        
+        initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[main_biomass_id]];
+        
+        // If no biomass no point continuing
+        if (!initialBiomass)
+            return TRUE;
+        
+        lim_case = bm->flagnut;
+        
+        //Primary_Production(bm, llogfp, guild, bm->flagmicro, lim_case, 0, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe, P, PRatio, C, CRatio, IRR, mum, 1.0, 0, 0, 0, 1, &uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
+                
+                
+        boxLayerInfo->NutsLost[habitatType][NH_id] += FunctGroupArray[guild].uptakeNH[cohort];
+        boxLayerInfo->NutsLost[habitatType][NO_id] += uptakeNO;
+        boxLayerInfo->NutsLost[habitatType][Si_id] += uptakeSi;
+        boxLayerInfo->NutsLost[habitatType][Fe_id] += uptakeFe;
+        boxLayerInfo->NutsLost[habitatType][P_id] += uptakeP;
+        boxLayerInfo->NutsLost[habitatType][C_id] += uptakeC;
+                
+        boxLayerInfo->DetritusProd[habitatType][DLdet_id] += FunctGroupArray[guild].mortality[cohort];
+                
+        // Contaminants transfer into detritus
+        if(bm->track_contaminants){
+            Group_Transfer_Contaminant(bm, boxLayerInfo, WC, WC, LabDetIndex, 0, guild, cohort,  FunctGroupArray[guild].lysis[cohort]);
+        }
+        FunctGroupArray[guild].chl = initialBiomass;  // TODO: Check this
+                
+        // Diagnostic information storage
+        boxLayerInfo->DebugInfo[guild][habitatType][DiagnostNH_id] = -FunctGroupArray[guild].uptakeNH[cohort];
+        boxLayerInfo->DebugInfo[guild][habitatType][DiagnostDL_id] = FunctGroupArray[guild].lysis[cohort];
+                
+        if(bm->track_atomic_ratio == TRUE){
+            // Change in Biomass in phyto due to lysis handled in final flux calc so just need to account for gain in DL here
+            Gain_Element(bm, boxLayerInfo, habitatType, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].lysis[cohort], WC, isGlobal);
+                    
+            // Gain due to growth
+            Gain_Element(bm, boxLayerInfo, habitatType, guild, 0, guild, 0, FunctGroupArray[guild].growth[0],  WC, isGlobal);
+        }
+    }
+    
+    return TRUE;
+}
+*/
+
+/**
+ *
  *	<b>Sediment</b>
  *  Infaunal benthic groups in the sediment:
  *	Formulations are as for other consumers (say zooplankton), but can only
@@ -990,6 +1088,10 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		break;
 	}
 
+    /* If no biomass no point continuing */
+    if (!initialBiomass)
+        return TRUE;
+    
 	/* Calculate the linear mortality due to oxygen */
 	hO_SP = Oxygen(bm->O2case, O2, FunctGroupArray[guild].speciesParams[KO2_id], FunctGroupArray[guild].speciesParams[KO2LIM_id],
 			FunctGroupArray[guild].speciesParams[mD_id]);
@@ -1238,6 +1340,9 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
 		break;
 	}
+    
+    if (!initialBiomass)
+        return TRUE;
 
 	/* Calculate the linear mortality due to oxygen */
 	hO_SP = Oxygen(bm->O2case, O2, FunctGroupArray[guild].speciesParams[KO2_id], FunctGroupArray[guild].speciesParams[KO2LIM_id],
@@ -1354,7 +1459,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		}
 	}
     
-    /**/
+    /**
      if( (guild == bm->which_check) && (bm->dayt > bm->checkstart) && (bm->current_box == bm->checkbox )) {
          fprintf(llogfp,"day: %f box%d-%d, %s-%d flux: %.20e grow: %.20e mort: %.20e dead: %.20e preyEaten: %Le\n",
                  bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort,
@@ -1362,7 +1467,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
                  FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort],
                  FunctGroupArray[guild].dead[cohort], FunctGroupArray[guild].preyEaten[0][habitatType]);
      }
-     /**/
+     **/
     
     
 	return TRUE;
@@ -1402,6 +1507,10 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
             
 		tracerArray = getTracerArray(boxLayerInfo, habitatType);
 		initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[main_biomass_id]];
+                
+        if (!initialBiomass)
+            return TRUE;
+
 
 		switch (habitatType) {
 		case WC:
@@ -1930,25 +2039,28 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
             ((-1.0 * bm->boxes[bm->current_box].botz) <= FunctGroupArray[guild].speciesParams[maxtotdepth_id]))) {
             
 		biomass = tracerArray[FunctGroupArray[guild].totNTracers[cohort]];
+                
+        if (!biomass)
+            return TRUE;
+
 		eatBiomass = biomass;
 		area_hab = Get_Species_Area_Hab(bm, guild, cohort, boxLayerInfo);
 
 		// Removed check that saw only groups with if FunctGroupArray[guild].diagTol < 2 have this check, that is now covered in read in instead
         // This means this so all epibenthos can now trigger habitat limitation
-        if(FunctGroupArray[guild].isHabDepend){
-			if (FunctGroupArray[guild].speciesParams[flag_lim_id] == simple_ben_lim) {
-				eatBiomass = max(small_num, biomass * (1.0 - biomass / (FunctGroupArray[guild].speciesParams[max_id] * area_hab + small_num)));
-			} else if (FunctGroupArray[guild].speciesParams[flag_lim_id] == ersem_ben_lim) {
-				NumSp = biomass - FunctGroupArray[guild].speciesParams[low_id] * area_hab;
-				if (NumSp > 0.0) {
-					x_Sp = NumSp * Util_Mich_Ment(NumSp, FunctGroupArray[guild].speciesParams[sat_id] * area_hab);
-					Crwd_Effect = 1.0 - Util_Mich_Ment(x_Sp, FunctGroupArray[guild].speciesParams[thresh_id] * area_hab);
-                    Crwd_Effect *= Crwd_Effect;  // Used to be linear, but now quadratic so drops right away
-				} else {
-					Crwd_Effect = 1.0;
-				}
-				eatBiomass = biomass;
-			}
+        // Removed habitat_dependency of this test
+        if (FunctGroupArray[guild].speciesParams[flag_lim_id] == simple_ben_lim) {
+            eatBiomass = max(small_num, biomass * (1.0 - biomass / (FunctGroupArray[guild].speciesParams[max_id] * area_hab + small_num)));
+        } else if (FunctGroupArray[guild].speciesParams[flag_lim_id] == ersem_ben_lim) {
+            NumSp = biomass - FunctGroupArray[guild].speciesParams[low_id] * area_hab;
+            if (NumSp > 0.0) {
+                x_Sp = NumSp * Util_Mich_Ment(NumSp, FunctGroupArray[guild].speciesParams[sat_id] * area_hab);
+                Crwd_Effect = 1.0 - Util_Mich_Ment(x_Sp, FunctGroupArray[guild].speciesParams[thresh_id] * area_hab);
+                Crwd_Effect *= Crwd_Effect;  // Used to be linear, but now quadratic so drops right away
+            } else {
+                Crwd_Effect = 1.0;
+            }
+            eatBiomass = biomass;
         }
 
 		/* Calculate the oxygen limitation */
@@ -2193,6 +2305,9 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
     
 	biomass = boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]];
 	predcase_sp = (int) (FunctGroupArray[guild].speciesParams[predcase_id]);
+    
+    if (!biomass)
+        return TRUE;
 
     if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
     		(current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
