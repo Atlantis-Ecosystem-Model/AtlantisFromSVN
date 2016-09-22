@@ -1329,7 +1329,7 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 	int temp_sensitive_sp = (int) (FunctGroupArray[species].speciesParams[flagtempsensitive_id]);
 	int salt_sensitive_sp = (int)(FunctGroupArray[species].speciesParams[flagSaltSensitive_id]);
 	int pHsensitive_sp = (int) (FunctGroupArray[species].speciesParams[flagfecundsensitive_id]);
-	int sp_q10eff = (int) (FunctGroupArray[species].speciesParams[flagq10eff_id]);
+	int sp_q10receff = (int) (FunctGroupArray[species].speciesParams[flagq10receff_id]);
 	int envforceid = (int) (FunctGroupArray[species].speciesParams[envforce_id]);
 	int flagcontract_sp = (int)(FunctGroupArray[species].speciesParams[flagcontract_tol_id]);
 	double min_spawntemp_sp = FunctGroupArray[species].speciesParams[min_spawn_temp_id];
@@ -1367,9 +1367,9 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 		else
 			Tscalar = 1.0 / (FunctGroupArray[species].Tcorr * pHscalar);
 
-		if (sp_q10eff == 1) {
+		if (sp_q10receff == 1) {
 			enviro_scalar *= Tscalar;
-		} else if (sp_q10eff == 2) {
+		} else if (sp_q10receff == 2) {
 			enviro_scalar *= Tscalar;
 		} else {
 			/* simple pH effects */

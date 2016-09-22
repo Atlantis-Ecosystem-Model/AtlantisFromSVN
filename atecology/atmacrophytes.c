@@ -82,8 +82,10 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		hSPACE_sp = (1.0 - exp(-FunctGroupArray[sp_id].speciesParams[Ksub_id]  * ratio)); //changed (1.0-trans) deleted
         
         // If allow for extra space limitation not just due to roots vs leaves
-        if (FunctGroupArray[sp_id].speciesParams[flag_lim_id]) {
+        if (FunctGroupArray[sp_id].speciesParams[flag_lim_id] == simple_ben_lim) {
             hSPACE_sp *= min(1.0, max(0.0, (1.0 - sp_biom / (SPmax * area_hab + small_num))));
+        } else if (FunctGroupArray[sp_id].speciesParams[flag_lim_id] == ersem_ben_lim) {
+            quit("This is not coded for %s group types as yet - see Beth for a fix or change type of %s\n", FunctGroupArray[sp_id].groupType, FunctGroupArray[sp_id].groupCode);
         }
 
 		// Growth

@@ -1886,6 +1886,8 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_olddiet", "Flag to indicate whether need to reproduce old diet calculation", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseHardFeedingWindow", "Flag to indicate whether using heaviside feeding window or smoother curve", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseBiLogisticFeedingWindow", "Flag to indicate whether using the bilogistic (1) or humped (0) smooth window feeding curve", "", XML_TYPE_BOOLEAN,"0");
+    
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "UseHardFeedingWindow", &bm->UseHardFeedingWindow);
 
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_satiation", "Flag to indicate whether using satiation of feeding functions - especially for standard form of functional responses", "", XML_TYPE_BOOLEAN,"0");
@@ -2794,6 +2796,13 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "poorer when cooler");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "poorer when warmer");
 
+    node = Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagq10receff_id, "Switch indicating in whcih way recruitment is temperature dependent", "", XML_TYPE_LOOKUP, "1");
+    
+    lookupNode = Util_XML_Create_Lookup_Node(node);
+    Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "no (same effect regardless)");
+    Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "poorer when cooler");
+    Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "poorer when warmer");
+    
 }
 
 void createQ10XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {

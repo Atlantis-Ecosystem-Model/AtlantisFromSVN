@@ -605,7 +605,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	int zero_out = 0;
 	int catcheater = (int) (FunctGroupArray[sp_id].speciesParams[catcheater_id]);
 	double denom_step = 0.0;
-    double sp_hvm = FunctGroupArray[sp_id].speciesParams[hvm_id];
+    double sp_hvm = FunctGroupArray[sp_id].speciesParams[hvm_id]; // The coefficient of mutual interference for the total set of predators that interact on the prey targeted by species sp
     long double tot_pred_comp_sp, tot_pred;
 	long double scalar = 1.0;
 	long double scaled_clear;
@@ -2088,16 +2088,18 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 		if(bm->flag_replicated_old == TRUE){
 
 			/**
-			 * The bec-dev code was checking the UseHardFeedingWindow flag in the Avail_Fish function only - it was not checking again in Partition_Grazed_Fish().
-			 * If UseHardFeedingWindow was set to 0 then the sizeScalar is being used in the Avail_Fish code but not in the Partition_Grazed_Fish code. So the amount of fish eaten
-			 * was being scaled incorrectly.
+			 * The bec-dev code was checking the UseHardFeedingWindow flag in the Avail_Fish function only,
+             * it was not checking again in Partition_Grazed_Fish().
+			 * If UseHardFeedingWindow was set to 0 then the sizeScalar is being used in the Avail_Fish code,
+             * but not in the Partition_Grazed_Fish code. So the amount of fish eaten was being scaled incorrectly.
 			 *
-			 * As we can't change the bec_dev version of the code we need to replicate these values here - so we divide the step1 value by the sizeScalar value and we get the same
+			 * As we can't change the bec_dev version of the code we need to replicate these
+             * values here - so we divide the step1 value by the sizeScalar value and we get the same
 			 * value as the bec_dev code. NOT good but it works.
 			 *
 			 *
 			 */
-			if(bm->UseHardFeedingWindow == 0){
+			if(!bm->UseHardFeedingWindow){
 				if(FunctGroupArray[guildcase].isVertebrate == TRUE){
 					SN = VERTinfo[guildcase][cohort][SN_id];
 				} else {
@@ -2116,10 +2118,13 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 				step1 = step1 / sizeScalar;
 
 
-				/* The bec_dev code was checking the UseHardFeedingWindow flag in the avail_fish function but not in the Partition_Grazed_Fish function.
-				 * So atlantis was saying some groups could be eaten and added them to avail_fish but then when it was time to divy up the amount of fish eaten
-				 * into the actual fish groups to set the preyEaten values the code was saying thet were not in the correct size range.
-				 * The UseHardFeedingWindow flag should be checked in both Avail_Fish and Partition_Grazed_Fish to get the same results as the trunk code.
+				/* The bec_dev code was checking the UseHardFeedingWindow flag in the avail_fish function,
+                 * but not in the Partition_Grazed_Fish function.
+				 * So atlantis was saying some groups could be eaten and added them to avail_fish but,
+                 * then when it was time to divy up the amount of fish eaten into the actual fish groups
+                 * to set the preyEaten values the code was saying thet were not in the correct size range.
+				 * The UseHardFeedingWindow flag should be checked in both Avail_Fish and Partition_Grazed_Fish
+                 * to get the same results as the trunk code.
 				 * This will not impact on models where the UseHardFeedingWindow flag is set to 1.
 				 */
 				if(FunctGroupArray[prey].isVertebrate == TRUE){

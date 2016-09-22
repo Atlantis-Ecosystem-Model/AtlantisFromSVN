@@ -228,8 +228,12 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 
 		/* Read in the names of the tracers */
 		readkeyprm_sarray(fp, "tracerNames", &buf, &size);
+        if(size != bm->numForceTracers)
+            quit("Your list of tracerNames has a length (%d) that does not match nforceTracers (%d)\n", size, bm->numForceTracers);
 
-
+        /* Read whether using tracer assimilation weightings */
+        readkeyprm_i(fp, "use_weighted_assim", &bm->use_weighted_assim);
+        
 		bm->forceTracerInput = (PhyPropertyData *) malloc(sizeof(PhyPropertyData) * (long unsigned int)bm->numForceTracers);
 
 		/* Now read in the files for each tracer */
@@ -281,6 +285,14 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 
 			readkeyprm_i(fp, key, &bm->forceTracerInput[tracerIndex].rewind);
 
+            if (bm->use_weighted_assim) {
+                sprintf(key, "%s_wgt_coefft", bm->forceTracerInput[tracerIndex].variableName);
+                
+                readkeyprm_d(fp, key, &bm->forceTracerInput[tracerIndex].wgt_coefft);
+            } else { // No use of assimilation weighting so the read-in value gets all the weigting
+                bm->forceTracerInput[tracerIndex].wgt_coefft = 1.0;
+            }
+            
 			bm->forceTracerInput[tracerIndex].curFile = 0;
 
 			free(buf[tracerIndex]);
@@ -426,6 +438,9 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 				}else{
 					for (k = 0; k < count[2]; k++) {
 						propInput->valuebuf[i][j][k] = (double) array[i][j][k];
+                        
+                        fprintf(bm->logFile, "%s in box %d:%d at %d is set to %e\n", propInput->variableName, i, j, k, propInput->valuebuf[i][j][k]);
+                        
 
 						/* Check the value */
 						if(propInput->missing_value_set){
@@ -654,11 +669,17 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 
 
 		printf("propInput->tracer_units = %s\n",propInput->tracer_units);
-		if(strcmp(propInput->tracer_units, bm->tinfo[propInput->tracerID].units) != 0){
-			quit("open_phyprop: Incompatible units in tracer forcing file %s for tracer %s. Units for tracer are '%s' and units in forcing file are '%s'.",
-					propInput->fname[propInput->curFile], propInput->variableName,
-					bm->tinfo[propInput->tracerID].units, propInput->tracer_units);
-		}
+        if(propInput->isEpi == TRUE) {
+            if(strcmp(propInput->tracer_units, bm->einfo[propInput->tracerID].units) != 0){
+                quit("open_phyprop: Incompatible units in tracer forcing file %s for tracer %s. Units for tracer are '%s' and units in forcing file are '%s'.",
+                     propInput->fname[propInput->curFile], propInput->variableName, bm->tinfo[propInput->tracerID].units, propInput->tracer_units);
+            }
+        } else {
+            if(strcmp(propInput->tracer_units, bm->tinfo[propInput->tracerID].units) != 0){
+                quit("open_phyprop: Incompatible units in tracer forcing file %s for tracer %s. Units for tracer are '%s' and units in forcing file are '%s'.",
+                     propInput->fname[propInput->curFile], propInput->variableName, bm->tinfo[propInput->tracerID].units, propInput->tracer_units);
+            }
+        }
 	}
 
 

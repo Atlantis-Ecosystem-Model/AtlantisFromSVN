@@ -943,7 +943,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
     //        (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
     //        current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
 
-		if (FunctGroupArray[guild].speciesParams[flag_lim_id] && habitatType == SED)
+		if ((FunctGroupArray[guild].speciesParams[flag_lim_id] == simple_ben_lim) && (habitatType == SED))
 			eatBiomass = max(small_num, initialBiomass * (1.0 - initialBiomass / (FunctGroupArray[guild].speciesParams[max_id] * (area_flat + area_soft) + small_num)));
 		else
 			eatBiomass = initialBiomass;
@@ -1199,7 +1199,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 
 		/**** Heterotrophic processes ****/
 
-		if (FunctGroupArray[guild].speciesParams[flag_lim_id] && habitatType == SED)
+		if ((FunctGroupArray[guild].speciesParams[flag_lim_id] == simple_ben_lim) && (habitatType == SED))
 			eatBiomass = max(small_num, initialBiomass * (1.0 - initialBiomass / (FunctGroupArray[guild].speciesParams[max_id] * (area_flat + area_soft) + small_num)));
 		else
 			eatBiomass = initialBiomass;
@@ -1807,21 +1807,20 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 
 		// Removed check that saw only groups with if FunctGroupArray[guild].diagTol < 2 have this check, that is now covered in read in instead
         // This means this so all epibenthos can now trigger habitat limitation
-        if(FunctGroupArray[guild].isHabDepend){
-			if (!FunctGroupArray[guild].speciesParams[flag_lim_id]) {
-				eatBiomass = max(small_num, biomass * (1.0 - biomass / (FunctGroupArray[guild].speciesParams[max_id] * area_hab + small_num)));
+        // Removed habitat_dependency of this test
+        if (FunctGroupArray[guild].speciesParams[flag_lim_id] == simple_ben_lim) {
+            eatBiomass = max(small_num, biomass * (1.0 - biomass / (FunctGroupArray[guild].speciesParams[max_id] * area_hab + small_num)));
 
-			} else {
-				NumSp = biomass - FunctGroupArray[guild].speciesParams[low_id] * area_hab;
-				if (NumSp > 0.0) {
-					x_Sp = NumSp * Util_Mich_Ment(NumSp, FunctGroupArray[guild].speciesParams[sat_id] * area_hab);
-					Crwd_Effect = 1.0 - Util_Mich_Ment(x_Sp, FunctGroupArray[guild].speciesParams[thresh_id] * area_hab);
-                    Crwd_Effect *= Crwd_Effect;  // Used to be linear, but now quadratic so drops right away
-				} else {
-					Crwd_Effect = 1.0;
-				}
-				eatBiomass = biomass;
-			}
+        } else if (FunctGroupArray[guild].speciesParams[flag_lim_id] == ersem_ben_lim) {
+            NumSp = biomass - FunctGroupArray[guild].speciesParams[low_id] * area_hab;
+            if (NumSp > 0.0) {
+                x_Sp = NumSp * Util_Mich_Ment(NumSp, FunctGroupArray[guild].speciesParams[sat_id] * area_hab);
+                Crwd_Effect = 1.0 - Util_Mich_Ment(x_Sp, FunctGroupArray[guild].speciesParams[thresh_id] * area_hab);
+                Crwd_Effect *= Crwd_Effect;  // Used to be linear, but now quadratic so drops right away
+            } else {
+                Crwd_Effect = 1.0;
+            }
+            eatBiomass = biomass;
         }
 
 		/* Calculate the oxygen limitation */
@@ -1956,7 +1955,7 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
     //    (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
     //     current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
             
-		if (FunctGroupArray[guild].speciesParams[flag_lim_id])
+		if (FunctGroupArray[guild].speciesParams[flag_lim_id] == simple_ben_lim)
 			eatBiomass = max(small_num, biomass * (1.0 - biomass / FunctGroupArray[guild].speciesParams[max_id]));
 		else
 			eatBiomass = biomass;

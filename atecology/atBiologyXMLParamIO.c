@@ -692,6 +692,7 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flag_olddiet = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_olddiet");
 	bm->flag_fine_ontogenetic_diets = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_fine_ontogenetic_diets");
 	bm->UseHardFeedingWindow = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "UseHardFeedingWindow");
+    bm->UseBiLogisticFeedingWindow = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "UseBiLogisticFeedingWindow");
     bm->flag_satiation = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_satiation");
     bm->flag_shrinkfat = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_shrinkfat");
     bm->flag_predratiodepend = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_predratiodepend");
@@ -3127,6 +3128,7 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, E3_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, E4_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagq10eff_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagq10receff_id);
 
 	/* In case need temperature dependent efficiencies store original values */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -3202,6 +3204,7 @@ static void Read_Q10_Information_Values(MSEBoxModel *bm, char *fileName, xmlNode
             quit("pH_Effects attribute group not found in input file %s.\n", fileName);
 
         Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagpHsensitive_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHsensitive_model_id);
         Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagnutvaleffect_id);
         Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagpredavaileffect_id);
         Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagcontract_tol_id);
