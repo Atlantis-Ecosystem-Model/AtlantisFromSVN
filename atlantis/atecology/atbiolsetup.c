@@ -517,6 +517,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
+    /* Set up cohort stages */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
 			chrt = (int)floor(cohort / FunctGroupArray[sp].numGeneTypes);
@@ -536,7 +537,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			FunctGroupArray[sp].cohort_stage[cohort] = chrtstage;
 		}
 	}
-
+   
+    
 	/* Check the migration data and set things up */
 	Check_Migration(bm);
 
@@ -1107,8 +1109,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Read in external biology forcing netcdf data */
-	Init_External_Scalars(bm);
-    
+	Init_External_Scalars(bm);    
+   
 	if(verbose)
 		printf("Ecology initialisation done\n");
 
@@ -1421,6 +1423,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	int fgIndex, cohort, localised_recruit;
 	int vertebratesActive = FALSE;
 	int anycounted = 0;
+    double SN, prey_SN, KLP_SN, KUP_SN, maxavail, sizeScalar, xmid, Kmax_coefft;
+    int prey, preychrt;
 
 	/* Initialise size spectra parameters */
 	bm->smallID = -1;
@@ -1905,6 +1909,40 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 	
+    /* If using bi-logistic feeding window - set up max_scalar 
+       Ideally this would go in Ecology_Init() but has to be here
+       as need initVERTinfo to have been populated first */
+    if ( !bm->UseHardFeedingWindow && bm->UseBiLogisticFeedingWindow ) {
+        for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+            Kmax_coefft = FunctGroupArray[sp].speciesParams[Kmax_coefft_id];
+            for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
+                for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+                    FunctGroupArray[sp].max_scalar[cohort][prey] = 0.0;
+                    for(preychrt = 0; preychrt < FunctGroupArray[prey].numCohortsXnumGenes; preychrt++){
+                        
+                        SN = initVERTinfo[sp][cohort][SN_id];
+                        prey_SN = initVERTinfo[prey][preychrt][SN_id];
+                        KLP_SN = FunctGroupArray[sp].speciesParams[KLP_id] * SN;
+                        KUP_SN = FunctGroupArray[sp].speciesParams[KUP_id] * SN;
+                        
+                        maxavail = KLP_SN + (KUP_SN - KLP_SN) * 0.5;
+                        if (prey_SN <= (maxavail * SN)){
+                            xmid = (KLP_SN + (maxavail - KLP_SN ) * 0.5) * SN;
+                            sizeScalar = 1.0 / (1.0 + exp(-Kmax_coefft * (prey_SN - xmid)));
+                        }
+                        if (prey_SN > (maxavail * SN)){
+                            xmid = (KUP_SN - (KUP_SN - maxavail) * 0.5) * SN;
+                            sizeScalar = 1.0 / (1.0 + exp(Kmax_coefft * (prey_SN - xmid)));
+                        }
+
+                        if (sizeScalar > FunctGroupArray[sp].max_scalar[cohort][prey])
+                            FunctGroupArray[sp].max_scalar[cohort][prey] = sizeScalar;
+                    }
+                }
+            }
+        }
+    }
+    
 	return;
 }
 

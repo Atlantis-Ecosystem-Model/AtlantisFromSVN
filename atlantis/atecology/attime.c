@@ -491,5 +491,7 @@ static void Calculate_Move_Date_Index(MSEBoxModel *bm){
 
 			//fprintf(bm->logFile, "bm->TofY = %d, FunctGroupArray[sp = %s].moveEntryIndex = %d\n", bm->TofY, FunctGroupArray[sp].groupCode, FunctGroupArray[sp].moveEntryIndex);
 		}
+
+		//fprintf(bm->logFile, "day = %d, FunctGroupArray[sp = %d].moveEntryIndex = %d\n", bm->TofY,  sp, FunctGroupArray[sp].moveEntryIndex);
 	}
 }

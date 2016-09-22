@@ -505,10 +505,11 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int prey, int bpreychrt, double SN, double ***SP, FILE *llogfp) {
 	double eatthis, step1;
 	double fish_available = 0.0;
-	double KLP_SN, KUP_SN, rel_size, Kmax_coefft, sizeScalar;
+	double KLP_SN, KUP_SN, rel_size, Kmax_coefft = 0.0, sizeScalar, maxavail, xmid;
 	int preyage, boxin, /*maxstock_id, */preystock, pHsensitive_sp;
 	double pHscalar;
 	int do_test = 0;
+    double max_scalar_SN = FunctGroupArray[guildcase].max_scalar[chrt][prey];
 
 	boxin = bm->current_box;
 	KLP_SN = FunctGroupArray[guildcase].speciesParams[KLP_id] * SN;
@@ -547,13 +548,32 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 					if ( bm->UseHardFeedingWindow ){
 						sizeScalar = 1.0;
 					} else {
-						Kmax_coefft = FunctGroupArray[guildcase].speciesParams[Kmax_coefft_id];
-						rel_size = SP[prey][bpreychrt][SN_id] / (SN * KUP_SN);
-						sizeScalar = rel_size * exp(Kmax_coefft * (1.0 - rel_size));
-						if(sizeScalar > 1.0)
-							sizeScalar = 1.0;
-						if(sizeScalar < 0.0)
-							sizeScalar = 0.0;
+                        if ( !bm->UseBiLogisticFeedingWindow ) {  // Using humped relaitonship with potential skew
+                            Kmax_coefft = FunctGroupArray[guildcase].speciesParams[Kmax_coefft_id];
+                            rel_size = SP[prey][bpreychrt][SN_id] / (SN * KUP_SN);
+                            sizeScalar = rel_size * exp(Kmax_coefft * (1.0 - rel_size));
+                        } else { // Use bi-logistic form developed by Asta Audzijonyte
+                            maxavail = KLP_SN + (KUP_SN - KLP_SN) * 0.5;
+                            if (SP[prey][bpreychrt][SN_id] <= (maxavail * SN)){
+                                xmid = (KLP_SN + (maxavail - KLP_SN ) * 0.5) * SN;
+                                sizeScalar = 1.0 / (1.0 + exp(-Kmax_coefft * (SP[prey][bpreychrt][SN_id] - xmid)));
+                            }
+                            if (SP[prey][bpreychrt][SN_id] > (maxavail * SN)){
+                                xmid = (KUP_SN - (KUP_SN - maxavail) * 0.5) * SN;
+                                sizeScalar = 1.0 / (1.0 + exp(Kmax_coefft * (SP[prey][bpreychrt][SN_id] - xmid)));
+                            }
+                            
+                            // Correct with pre-calculated max_salar - this is crude as not dynamic, but faster than claculating over all age classes with every Eat() iteration
+                            
+                            sizeScalar /= max_scalar_SN;
+                            
+                        }
+                        
+                        if(sizeScalar > 1.0)
+                            sizeScalar = 1.0;
+                        if(sizeScalar < 0.0)
+                            sizeScalar = 0.0;
+
 					}
 
 					pHsensitive_sp = (int) (FunctGroupArray[prey].speciesParams[flagpHsensitive_id]);

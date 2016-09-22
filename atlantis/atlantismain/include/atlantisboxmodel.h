@@ -572,6 +572,11 @@ typedef enum {
 #define orig_refuge_model 1
 #define rugosity_refuge_model 2
 
+/* Benthic space limitation model ids */
+#define no_ben_lim 0
+#define simple_ben_lim 1
+#define ersem_ben_lim 2
+
 /* Rugosity model type */
 #define no_rugosity 0
 #define mechanistic_rugosity 1
@@ -1560,7 +1565,8 @@ typedef enum {
 	E4_id,
 	PBscale_id,
 	BBscale_id,
-	flagq10eff_id,
+    flagq10eff_id,
+    flagq10receff_id,
 	flaglocalrecruit_id,
 	flagbearlive_id,
 	flagmother_id,
@@ -3309,6 +3315,9 @@ typedef struct {
 	int rewind;
 	int atEnd;
 
+    /* Data assimilation weighting */
+    double wgt_coefft;
+    
 	/* true if the tracer is an epi tracer */
 	int isEpi;
 
@@ -3954,6 +3963,7 @@ typedef struct {
 
 	int use_forceTracers; /** Flag to indicate that the user wants us to read in forcing files for other tracers */
 	int numForceTracers;
+    int use_weighted_assim; /** Flag to indicate whether using weighted assimilation or not */
 
 	PhyPropertyData *forceTracerInput;
 
@@ -4168,13 +4178,12 @@ typedef struct {
 	int flag_report_water_detritus; /* Flag whether to include detritus in the water column in reporting numbers. Traditionallty we have only counted DR and DL in the sediment */
 	int flag_olddiet; /**< Whether want to reproduce the old way of mapping diets or not - best not to, but just in case */
 	int UseHardFeedingWindow; /**< Whether using heaviside step function for feeding or smoother curves */
+    int UseBiLogisticFeedingWindow; /**< Whether using humped or bi-logistic shape smoothed feeding curve */
     int flag_satiation; /**< Flag to indicate whether using satiation of feeding functions - especially for standard form of functional responses */
     int flag_shrinkfat; /**< Flag to indicate whetehr the growth of fish allows fish to lose fat (1) or not (0) */
-    
     int flag_predratiodepend; /**< Flag indicating whether using any ratio dependent feeding functions */
     int need_predcomp_params; /**< Flag indicating whether need to allow for predator interferernce */
-    int need_tot_pred; /**< Flag indicating whether need to allow for calculation of total predator biomass */
-    
+    int need_tot_pred; /**< Flag indicating whether need to allow for calculation of total predator biomass */    
     int flag_aquacult_on;  /**<Flag indicating whether aquaculture is on in model */
 
 	int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */

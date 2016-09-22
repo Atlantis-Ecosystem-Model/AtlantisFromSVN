@@ -515,17 +515,23 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 				FunctGroupArray[guild].isInfauna = TRUE;
 			}
 
-			if (FunctGroupArray[guild].groupType == SED_EP_FF ||
-					FunctGroupArray[guild].groupType == SED_EP_OTHER ||
-					FunctGroupArray[guild].groupType == MOB_EP_OTHER ||
-					FunctGroupArray[guild].groupType == PHYTOBEN ||
-					FunctGroupArray[guild].groupType == MICROPHTYBENTHOS ||
-					FunctGroupArray[guild].groupType == SEAGRASS ||
-					FunctGroupArray[guild].groupType == TURF ||
-					FunctGroupArray[guild].groupType == CORAL) {
-				FunctGroupArray[guild].isEpiFauna = TRUE;
+            if (FunctGroupArray[guild].groupType == SED_EP_FF ||
+                FunctGroupArray[guild].groupType == SED_EP_OTHER ||
+                FunctGroupArray[guild].groupType == MOB_EP_OTHER ||
+                FunctGroupArray[guild].groupType == PHYTOBEN ||
+                FunctGroupArray[guild].groupType == MICROPHTYBENTHOS ||
+                FunctGroupArray[guild].groupType == SEAGRASS ||
+                FunctGroupArray[guild].groupType == TURF ||
+                FunctGroupArray[guild].groupType == CORAL) {
+                FunctGroupArray[guild].isEpiFauna = TRUE;
+            }
+            
+            if (FunctGroupArray[guild].groupType == SED_EP_FF ||
+                FunctGroupArray[guild].groupType == SED_EP_OTHER ||
+                FunctGroupArray[guild].groupType == MOB_EP_OTHER) {
                 FunctGroupArray[guild].isBioTurbator = TRUE;
-			}
+            }
+            
 
 			/* Set the primary producer flag */
 			if (FunctGroupArray[guild].groupType == SM_PHY ||
@@ -721,7 +727,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		FunctGroupArray[i].deadGlobal = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		FunctGroupArray[i].preyEaten = Util_Alloc_Init_2D_Long_Double(bm->num_active_habitats, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		FunctGroupArray[i].preyEatenGlobal = Util_Alloc_Init_3D_Long_Double(bm->num_active_habitats, bm->num_active_habitats, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
-
+        
+        FunctGroupArray[i].max_scalar = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 
 		switch (FunctGroupArray[i].groupAgeType) {
 		case AGE_STRUCTURED:
@@ -1067,6 +1074,8 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		//free1d(FunctGroupArray[i].GrazeLive);
 		d_free1longd(FunctGroupArray[i].GrazeLive);
 
+        free2d(FunctGroupArray[i].max_scalar);
+        
 
 		free1d(FunctGroupArray[i].dead);
 		free1d(FunctGroupArray[i].deadGlobal);

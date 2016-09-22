@@ -182,7 +182,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_AQUACULTFEED", aquacult_feed_id, "_aquacult_feed$", proportion_check, 1.0, SP_CULTURED },
 
 		{ "FLAG_SEARCH_VOLUME", vl_id, "^vl_", no_checking, 86400.0, SP_INVERT_PREDATORS },
-		{ "FLAG_HANDOVER_TIME", ht_id, "^ht_", no_checking, 1.0, SP_PREDATOR },
+		{ "FLAG_HANDOVER_TIME", ht_id, "^ht_", no_checking, 1.0, SP_INVERT_PREDATORS },
         { "FLAG_HVM", hvm_id, "^hvm_", no_checking, 1.0, SP_PREDATOR },
 
 		/* Assimilation_Efficiency Diet parameters */
@@ -191,6 +191,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_EDL", E3_id, "^EDL_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR_OR_BACT },
 		{ "FLAG_EDR", E4_id, "^EDR_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR_OR_BACT },
 		{ "FLAG_Q10EFF", flagq10eff_id, "^flagq10eff", integer_check, 1.0, SP_VERTS },
+        { "FLAG_Q10RECEFF", flagq10receff_id, "^flagq10receff", integer_check, 1.0, SP_VERTS },
 
 		/* Temperature related parameters */
 		{ "FLAG_Q10", q10_id, "^q10_([A-Z]{2,3})$", no_checking, 1.0, SP_ALL },
@@ -209,7 +210,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 		/* pH related parameters */
 		{ "FLAG_PH_SENSITIVE", flagpHsensitive_id, "^flagpHsensitive", binary_check, 1.0, SP_NOT_DET },
-		{ "FLAG_PH_SENSITIVEMODEL", pHsensitive_model_id, "^pHsensitive_model_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_SENSITIVEMODEL", pHsensitive_model_id, "^pHsensitive_model_", integer_check, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_CONSTA", pH_constA_id, "^pH_constA_", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_CONSTB", pH_constB_id, "^pH_constB_", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_MIN", min_pH_id, "^min_pH_", no_checking, 1.0, SP_NOT_DET },
