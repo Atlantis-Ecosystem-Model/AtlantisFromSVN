@@ -339,7 +339,8 @@
 #define MAX_LOG_FILE_SIZE 1.024e5
 #endif
 */
-#define MAX_LOG_FILE_SIZE 5.024e8
+//#define MAX_LOG_FILE_SIZE 5.024e8
+#define MAX_LOG_FILE_SIZE 3.0e8
 
 #ifdef SMALL_NETCDF_FILES
 #define MAX_NETCDF_FILE_SIZE  1.024e7
@@ -1135,7 +1136,9 @@ typedef enum {
 #define finalM1_id 4
 #define finalM2_id 5
 #define finalF_id 6
-#define K_num_mort_counter 7
+#define ongoingIndust_id 7
+#define finalIndust_id 8
+#define K_num_mort_counter 9
 
 /* age specific predation mortality tracking */
 #define ongoing_id 1
@@ -3497,6 +3500,9 @@ typedef struct {
     int dredge_path;
     double smother_mort;
     
+    int catastrophic_location;  /**< Flag to indicate the box was a recent site of a castrophic event - storm, flood, dredge etc, allows for short term relaxztion of flux tolerances */
+    double catastrophic_date;   /**< Day in the run when the most recent catastrophic even occurred */
+    
     /*@}*/
 
     
@@ -4485,6 +4491,7 @@ typedef struct {
     double *ship_mixing_rate;
     double *vessel_size;
     int *num_per_channel_type;
+    double strike_mort_scalar;
     
     TimeSeries *dredge;
     int dredge_id;
@@ -4493,6 +4500,8 @@ typedef struct {
     double dredge_rate;
     double dredge_area;
     double dredge_fines_mass;
+    double dredge_fines_psize;
+    double entrained_psize;
     
     FisheryTimeSeries *tsIndust; /**< List of recruit time series (one per box) - use a FisheryTimeSeries as want a list of time series not just one time series */
     int tsIndusttype; /**< Whether to use interpolated or last valid entries from time-series */
@@ -4761,6 +4770,16 @@ typedef struct {
 
 	//double **SP_prms;		/* Array of species specific parameters */
 	int num_active_funcGroups;
+    
+    /**@name
+     * Catastrophic event parameters and flags
+     */
+    /*@{*/
+    
+    double cat_tol_scalar;      /**< Max scalar for flux tolerance during catastrophic influence period */
+    int flag_catastrophe;       /**< Flag indicating catastrophes in action */
+
+    /*@}*/
 
 	double ***stock_struct_prop; /**< Array of proportional stock structure (here so fisheries code can
 	 access for use in setting regional TACs */
@@ -5219,7 +5238,7 @@ typedef struct {
 	double ***calcMnumPerPred; /* Array for storing pseudo natural mortality estimates per predator */
 	double **calcNstart; /* Array for storing pseudo recruit estimates */
 	double **calcNstartPerPred; /* Array for storing pseudo number estimates - for population level M estimates */
-	double ****calcTrackedMort;  /* Array tracking specific natural mortality per species */
+	long double ****calcTrackedMort;  /* Array tracking specific natural mortality per species */
 	double *****calcTrackedPredMort;  /* Array tracking specific natural mortality per predator species */
 
 	double **calcMLinearMort; /* Array for storing vertebrate linear mortality values */

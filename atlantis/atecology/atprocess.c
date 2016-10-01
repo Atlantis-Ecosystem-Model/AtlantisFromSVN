@@ -1217,6 +1217,7 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 
 	FunctGroupArray[guild].mortality[cohort] = SPmort;
 	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
+    bm->calcTrackedMort[guild][cohort][0][ongoingIndust_id] += (FunctGroupArray[guild].indust_dead[cohort][bm->current_box] * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
 
 	if(bm->track_contaminants){
@@ -1241,11 +1242,12 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	spGRAZEinfo[pelagicBactIndex][0][WC] = SPgrazePB;
 	spGRAZEinfo[SedBactIndex][0][SED] = SPgrazeBB;
 
-    /*
+    /**
     if ((guild == bm->which_check) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-        fprintf(llogfp,"Time: %e box%d-%d %s mort: %e mS_SP: %e mL_SP: %e mL_other: %e mE_SP: %e mQ_SP: %e SP: %e cyst_transfer: %e wcLayerThick: %e smLayerThick: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, SPmort, mS_SP, mL_SP, mL_other, mE_SP, mQ_SP, SP, cyst_transfer, wcLayerThick, smLayerThick);
-    }
-     */
+        fprintf(llogfp,"Time: %e box%d-%d %s mort: %e (mortNH: %e) mS_SP: %e mL_SP: %e mL_other: %e mE_SP: %e mQ_SP: %e SP: %e cyst_transfer: %e wcLayerThick: %e smLayerThick: %e mortality_scalar: %e RelSmother: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, SPmort, SPmortNH, mS_SP, mL_SP, mL_other, mE_SP, mQ_SP, SP, cyst_transfer, wcLayerThick, smLayerThick, mortality_scalar, RelSmother);
+    
+    **/
+    
 	/* Growth */
 	FunctGroupArray[guild].growth[cohort] = (E_SP * ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth + aquacult_fry);
     
@@ -1290,6 +1292,13 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 
 	FunctGroupArray[guild].releaseNH[cohort] = SPmortNH * (1.0 - FDM_SP) + ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) * (1.0 - E_SP)
 			* (1.0 - FDG_SP) + SPgrazeDR * (1.0 - EDR_SP) * (1.0 - FDGDR_SP) + SPgrazeDL * (1.0 - EDL_SP) * (1.0 - FDGDL_SP);
+    
+    /*
+    if ((guild == 23) && (bm->dayt > 4165.0) && (bm->current_box == 47)){
+        fprintf(llogfp,"Time: %e box%d-%d %s releaseNH: %e mortNH: %e FDM_SP: %e Graze: %e E_SP: %e FDG_SP: %e SPgrazeDR: %e EDR_SP: %e FDGDR_SP: %e SPgrazeDL: %e EDL_SP: %e FDGDL_SP: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, FunctGroupArray[guild].releaseNH[cohort], SPmortNH, FDM_SP, ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed), mE_SP, FDG_SP, SPgrazeDR, EDR_SP, FDGDR_SP, SPgrazeDL, EDL_SP, FDGDL_SP);
+        
+    }
+     */
 
 	FunctGroupArray[guild].prodnDL[cohort] = SPprodnDET * FDL_SP;
 	FunctGroupArray[guild].prodnDR[cohort] = SPprodnDET * (1.0 - FDL_SP);
@@ -1303,7 +1312,7 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
     //if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
     //if ((guild == bm->which_check) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(llogfp, "Time: %e, box%d-%d Invert_Activities outcomes: sp_id = %s, SP = %.20e, SPgrazePB = %.20e, SPgrazeBB = %.20e, GrazeLive = %.20Le, mortality = %.20e, grazing = %.20e, growth = %.20e, smLayerThick: %e, smLayerThickreleaseNH = %.20e, prodnDL = %.20e, prodnDR = %.20e\n", bm->dayt, bm->current_box, bm->current_layer, code, SP, SPgrazePB, SPgrazeBB, FunctGroupArray[guild].GrazeLive[cohort], FunctGroupArray[guild].mortality[cohort], FunctGroupArray[guild].grazing[cohort], FunctGroupArray[guild].growth[cohort], smLayerThick, FunctGroupArray[guild].releaseNH[cohort], FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].prodnDR[cohort]);
-	//}
+	}
     **/
 
 	return;
@@ -1536,6 +1545,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	//bm->calcMQuadMort[sp_id][current_id] += (mQ_sp * sp_biom * sp_biom);
 
 	bm->calcTrackedMort[sp_id][0][0][ongoingM1_id] += (mortality_scalar * (FunctGroupArray[sp_id].mortality[0] * FunctGroupArray[sp_id].speciesParams[Mdt_id]));
+    bm->calcTrackedMort[sp_id][0][0][ongoingIndust_id] += (FunctGroupArray[sp_id].indust_dead[0][bm->current_box] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
 
 	if(bm->track_contaminants){
 		Contaminant_Record_Death(bm, sp_id, 0, sp_biom);
@@ -1559,8 +1569,8 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	 fprintf(llogfp,"uptakeFE: %e, growth: %e, mort: %e, lysis: %e, scale_uptake: %e\n",
 	 *sp_uptakeFe, *sp_growth, *sp_mortality, *sp_lysis, scale_uptake);
 	 }
-	 **/
-	//if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
+	
+    //if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
     if (((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox))  && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop) && (bm->which_check == sp_id) && (bm->debug == debug_biology_process)){
 		fprintf(llogfp, "Primary_Production outcomes Time: %e %s box%d-%d, growth: %.20e, uptakeNH: %.20e, uptakeNO: %.20e, uptakeSi: %.20e, uptakeFe: %.20e, mortality: %.20e, lysis: %.20e, maxPhagotrophy: %.20e, hN_sp: %.20e DIN: %e NH: %e, scale_uptake: %e\n",
 			bm->dayt, FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].growth[0], FunctGroupArray[sp_id].uptakeNH[0], *spUptakeNO, *spUptakeSi, *spUptakeFe, FunctGroupArray[sp_id].mortality[0], FunctGroupArray[sp_id].lysis[0], FunctGroupArray[sp_id].maxPhagotrophy, *sphN, DIN, NH, scale_uptake);
@@ -1568,6 +1578,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 		fprintf(llogfp,"%s sp_grow: %e, spbiom: %e, mum: %e, hN_sp: %e, hI_sp: %e, eddy_strength: %e, eddy_scale: %e, pH_lim: %e, hSPACEminmax: %e, (SPmax = %e, area_hab = %e)\n",
 				FunctGroupArray[sp_id].groupCode, sp_grow, sp_biom, mum, hN_sp, hI_sp, eddy_strength, bm->eddy_scale, pH_lim, min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num)))), SPmax, area_hab);
 	}
+    **/
 
     return;
 }

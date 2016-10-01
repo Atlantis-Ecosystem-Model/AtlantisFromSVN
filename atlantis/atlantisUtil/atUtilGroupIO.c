@@ -377,7 +377,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
             
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isNoiseEffected", &FunctGroupArray[groupIndex].isNoiseEffected);
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "numMoveEntries", &FunctGroupArray[groupIndex].numMoveEntries);
-
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "isCollisionRisk", &FunctGroupArray[groupIndex].isCollisionRisk);
+            
             if(bm->terrestrial_on){
                 Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLandActive", &FunctGroupArray[groupIndex].isLandActive);
             } else {

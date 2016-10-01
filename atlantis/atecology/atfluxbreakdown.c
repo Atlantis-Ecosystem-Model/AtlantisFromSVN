@@ -339,6 +339,10 @@ void Call_Diagnostics(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int level_i
 
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
 			fprintf(llogfp, "%s%s_sedFluxNH: %e\n", location, FunctGroupArray[i].groupCode, boxLayerInfo->DebugInfo[i][level_id][DiagnostNHsed_id]);
+            
+            if (i == 23)
+                fprintf(llogfp,"%s has biomass %e\n", FunctGroupArray[i].groupCode, boxLayerInfo->localWCTracers[FunctGroupArray[i].totNTracers[0]]);
+            
 		}
 		fprintf(llogfp, "%sRemin_sedFluxNH: %e\n", location, boxLayerInfo->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostNHsed_id]);
 

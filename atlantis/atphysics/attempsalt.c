@@ -258,9 +258,6 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 			for (i = 0; i < bm->ntracer; i++) {
 				if (strcmp(bm->tinfo[i].name, bm->forceTracerInput[tracerIndex].variableName) == 0){
 					bm->forceTracerInput[tracerIndex].tracerID = bm->tinfo[i].n;
-                    
-                    printf("Assigning tracerIndex: %d with tracerID: %d as tinfo_name %s and variabName: %s\n", tracerIndex, bm->forceTracerInput[tracerIndex].tracerID, bm->tinfo[i].name, bm->forceTracerInput[tracerIndex].variableName);
-                    
 					break;
 				}
 			}
@@ -271,10 +268,6 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 					bm->forceTracerInput[tracerIndex].tracerID = bm->einfo[i].n;
 					bm->forceTracerInput[tracerIndex].isEpi = TRUE;
 					bm->forceTracerInput[tracerIndex].is_valid_z = FALSE;
-                    
-                    printf("Assigning tracerIndex: %d with tracerID: %d as tinfo_name %s and variabName: %s\n", tracerIndex, bm->forceTracerInput[tracerIndex].tracerID, bm->einfo[i].name, bm->forceTracerInput[tracerIndex].variableName);
-
-                    
 					break;
 				}
 			}
@@ -677,8 +670,6 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		memset(propInput->tracer_units, 0, BMSLEN);
 		ncattget(propInput->fid, propInput->prop_vid, "units", propInput->tracer_units);
 
-		printf("propInput->tracer_units = %s for %s (vs %s) with tracerID: %d\n",propInput->tracer_units, propInput->variableName, bm->tinfo[propInput->tracerID].name, propInput->tracerID);
-        
         if(propInput->isEpi == TRUE) {
             if(strcmp(propInput->tracer_units, bm->einfo[propInput->tracerID].units) != 0){
                 quit("open_phyprop: Incompatible units in tracer forcing file %s for tracer %s. Units for tracer are '%s' and units in forcing file are '%s'.",

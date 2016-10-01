@@ -115,6 +115,7 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
 	double frac;
 	double newvol;
 	double newwatervol;
+    double entrained;
         
 	/* If this layer is already too thick, don't deposit any material in it
 	 * The code at the end of the loop will then form a new layer
@@ -162,9 +163,11 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
 		 */
             if( bm->tinfo[n].partic ) {
                 //oldval = newsed[tk][n];
+                entrained = newwc[0][n] * thisdepvol * newpor * bm->entrained_psize / (bm->tinfo[n].psize + small_num);
+                
                 newsed[tk][n] = ( newsed[tk][n]*oldvol
 				     +frac*m[n]
-				     +newwc[0][n]*thisdepvol*newpor )/newvol;
+				     +entrained )/newvol;
                 
 
 

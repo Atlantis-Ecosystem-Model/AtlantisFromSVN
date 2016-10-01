@@ -94,11 +94,11 @@ void settleBMwc(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogfp
 				advect_up(bm, &bm->boxes[b],v*bm->dt,n,newwc[b]);
 		}
 
-			/* If settling velocity is negative,
-			 * particles sink towards the bottom.
-			 * The flux of tracer through the bottom
-			 * in the lowest water column layer is added to the
-			 * uppermost sediment layer if the tracer is allowed
+        /* If settling velocity is negative,
+         * particles sink towards the bottom.
+         * The flux of tracer through the bottom
+         * in the lowest water column layer is added to the
+         * uppermost sediment layer if the tracer is allowed
 		 * to exist in the sediments. Otherwise it is retained
 		 * in the lowest water column layer.
 		 *
@@ -114,10 +114,17 @@ void settleBMwc(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogfp
 				double m = advect_down(bm, &bm->boxes[b],-v*bm->dt,n,newwc[b]);
 
 
+                /*
 				if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart)){
 					fprintf(llogfp,"Time: %e, depositing %e of %s which settles as %e\n", bm->dayt, m, bm->tinfo[n].name, v);
 				}
+                 
+                
+                if ((bm->dayt > 4165.0) && (n == FunctGroupArray[23].totNTracers[0]))
+                    fprintf(llogfp, "Time: %e, depositing %e of %s which settles as %e\n", bm->dayt, m, bm->tinfo[n].name, v);
 
+                 */
+                
 				if( bm->tinfo[n].insed ){
 					/* Store mass to be deposited to sediment layer */
 					bm->atPhysicsModule->masstosed[b][n] = m;

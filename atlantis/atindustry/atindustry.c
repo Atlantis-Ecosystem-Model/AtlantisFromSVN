@@ -144,7 +144,7 @@ void Do_Simple_Shipping(MSEBoxModel *bm, double ***newwc, double ***newsed) {
             num_ships = tsEval(bm->ships, bm->ship_id[sz], bm->t);
             tot_num_ships += (int)(num_ships);
             
-            fprintf(bm->logFile,"Time: %e vessel size %d num_ships %e, tot_num_ships: %d with num_entries: %e\n", bm->dayt, sz, num_ships, tot_num_ships, num_entries);
+            //fprintf(bm->logFile,"Time: %e vessel size %d num_ships %e, tot_num_ships: %d with num_entries: %e\n", bm->dayt, sz, num_ships, tot_num_ships, num_entries);
             
             if (!num_ships)
                 continue;
@@ -159,7 +159,7 @@ void Do_Simple_Shipping(MSEBoxModel *bm, double ***newwc, double ***newsed) {
                 if (bm->boxes[b].land.ship_transits[sz] <= box_iteration){ // Found a box so assign
                     bm->boxes[b].land.ship_transits[sz] += 1;
                     
-                    fprintf(bm->logFile, "Time: %e ship size %d assigned to box: %d\n", bm->dayt, sz, b);
+                    //fprintf(bm->logFile, "Time: %e ship size %d assigned to box: %d\n", bm->dayt, sz, b);
                     
                     num_assign--;
                 }
@@ -194,15 +194,13 @@ void Do_Simple_Shipping(MSEBoxModel *bm, double ***newwc, double ***newsed) {
             shipping_area = 0.0;
             for ( sz = 0; sz < bm->K_num_vessel_sizes; sz++ ) {
                 shipping_area += bm->boxes[b].land.ship_transits[sz] * bm->vessel_size[sz];
-                
-                fprintf(bm->logFile, "Time: %e box %d shipping_area: %e ship_transits: %d vessel_size: %e\n", bm->dayt, b, shipping_area, bm->boxes[b].land.ship_transits[sz], bm->vessel_size[sz]);
             }
             // Store ship coverage
             for (k = 0; k < bm->boxes[b].nz; k++) {
                 newwc[b][k][shipAct_i] = shipping_area;
                 
-                if(!k)
-                    fprintf(bm->logFile, "Time: %e box %d setting shipAct: %e\n", bm->dayt, b, newwc[b][k][shipAct_i]);
+                //if(!k)
+                //    fprintf(bm->logFile, "Time: %e box %d setting shipAct: %e\n", bm->dayt, b, newwc[b][k][shipAct_i]);
             }
         
             // Get probabilty of vessel strike
@@ -212,12 +210,16 @@ void Do_Simple_Shipping(MSEBoxModel *bm, double ***newwc, double ***newsed) {
         
             // Get hits
             for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                
                 if (FunctGroupArray[sp].isCollisionRisk) {
-                    if (FunctGroupArray[sp].isVertebrate == AGE_STRUCTURED) {
+                    if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED) {
                         for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
                             den = FunctGroupArray[sp].NumsTracers[cohort];
                             for (k = 0; k < bm->boxes[b].nz; k++) {
-                                FunctGroupArray[sp].indust_dead[cohort][bm->current_box] = prob_hit * bm->boxes[b].tr[k][den];
+                                FunctGroupArray[sp].indust_dead[cohort][bm->current_box] = prob_hit * bm->boxes[b].tr[k][den] * bm->strike_mort_scalar;
+                                
+                                //fprintf(bm->logFile, "Time: %e box %d %s-%d prob_hit: %e den: %e indust_dead: %e\n", bm->dayt, bm->current_box, FunctGroupArray[sp].groupCode, cohort, prob_hit, bm->boxes[b].tr[k][den], FunctGroupArray[sp].indust_dead[cohort][bm->current_box]);
+
                             }
                         }
                     } else {
@@ -245,11 +247,13 @@ void Do_Simple_Shipping(MSEBoxModel *bm, double ***newwc, double ***newsed) {
     
 
 void Do_Simple_Dredging(MSEBoxModel *bm, double ***newwc, double ***newsed) {
-    double dredge_spill, prop_spill, spill_mass, sed_level, step1, smother_effect;
+    double dredge_spill, prop_spill, prop_spill_A, prop_spill_B, spill_mass, sed_level, step1, smother_effect, mass_dredged, newwcvol, particle_size_scalar, diff_dz;
     int time_operating, b, n;
     
     // Read in material to dribble - maintenance and capital - assumed to be in kg s-1
     dredge_spill = tsEval(bm->dredge, bm->dredge_id, bm->t);
+    
+    fprintf(bm->logFile, "Time: %e dredge_spill: %e\n", bm->dayt, dredge_spill);
     
     if (!dredge_spill) {
         bm->dredge_started = -1;  // Reset for next time
@@ -267,14 +271,16 @@ void Do_Simple_Dredging(MSEBoxModel *bm, double ***newwc, double ***newsed) {
     if (time_operating > bm->dredge_period) {
         quit("Dredging time series execeeds path length, reset time series or path\n");
     }
+
+    fprintf(bm->logFile, "Time: %e dredge_spill: %e time_operating: %d, dredge_started: %d\n", bm->dayt, dredge_spill, time_operating, bm->dredge_started);
     
-    spill_mass = dredge_spill * 1000.0 * 86400.0;  // so now in g
+    spill_mass = dredge_spill * 1000.0 * bm->dt/86400.0;  // so now in mg per time-step = max mass that can be dredged
     for(b=0; b<bm->nbox; b++) {
         if (bm->boxes[b].type != BOUNDARY) {
             /* Initialise dredge activity */
             newwc[b][0][dredgeAct_i] = 0.0;
 
-            fprintf(bm->logFile, "Time: %e box %d dredge_path: %d time_operating: %d\n", bm->dayt, b, bm->boxes[b].dredge_path, time_operating);
+           // fprintf(bm->logFile, "Time: %e box %d dredge_path: %d time_operating: %d\n", bm->dayt, b, bm->boxes[b].dredge_path, time_operating);
             
             if (bm->boxes[b].dredge_path == time_operating){  // i.e. if point in path defined on map = time elapsed so should be at that spot now
                 Box *bp = &bm->boxes[b];
@@ -286,55 +292,75 @@ void Do_Simple_Dredging(MSEBoxModel *bm, double ***newwc, double ***newsed) {
                 /* Depth dredged - assuming per day rate provided */
                 double dredge_dz = min(bm->dredge_rate * bm->dt/86400.0, sm->dz[tk]);
                 
+                /* See relative proportion escaping dredged based on spoil */
+                double dredged_footprint = bm->dredge_area * bm->dt/86400.0;  // Assumed to be in m2
+                
                 /* Volume removed */
-                double dredge_vol = dredge_dz * bm->dredge_area;
+                double dredge_vol = dredge_dz * dredged_footprint;
                 
                 /* Pore water volume */
                 double pwvol = dredge_vol * sm->porosity[tk];
                 
-                /* New bottom water layer volume */
-                double newwcvol = bp->volume[0] + pwvol;
+                if (dredge_vol > pwvol) // So don't accidently amplify the materials as injected into the water column
+                    dredge_vol = pwvol;
                 
-                /* See relative proportion escaping dredged based on spoil */
-                double mass_dredged = (bm->dredge_area / 86400.0) * 10000.0;  // Now in cm2 s-1 (and dredge_area assumed to be in m2)
-                mass_dredged *= bm->dredge_fines_mass;   // Now in g  (as dredge_fines_mass assumed to be in g cm-2)
-                prop_spill = spill_mass / mass_dredged;
+                // Check based on area dredged
+                prop_spill_A = dredged_footprint / bm->boxes[b].area;
+                if(prop_spill_A > 1.0)
+                    prop_spill_A = 1.0;
                 
-                if(prop_spill > 1.0)
-                    prop_spill = 1.0;
+                 // Now check based on mass displaced
+                mass_dredged = bm->dredge_fines_mass * dredged_footprint;   // So mass now in mg per time-step)
+                prop_spill_B = spill_mass / mass_dredged;
+                if(prop_spill_B > 1.0)
+                    prop_spill_B = 1.0;
+                
+                (prop_spill_A > prop_spill_B) ? (prop_spill = prop_spill_B) : (prop_spill = prop_spill_A);  // So taking the minimum prop_spill value
                 
                 /* Store dredge activity */
-                newwc[b][0][dredgeAct_i] += mass_dredged;
+                newwc[b][0][dredgeAct_i] += mass_dredged * prop_spill;
                 
-                fprintf(bm->logFile, "Time: %e box %d setting dredgeAct: %e as mass_dredged: %e\n", bm->dayt, b, newwc[b][0][dredgeAct_i], mass_dredged);
-
+                /* New bottom water layer volume */
+                newwcvol = bp->volume[0] + dredge_vol * prop_spill;
                 
                 /* Erode tracers and calculate new water column concentrations */
                 for(n=0; n<sm->ntr; n++) {
-                    if( bm->tinfo[n].insed && bm->tinfo[n].partic ) {
+                    if( bm->tinfo[n].insed && bm->tinfo[n].partic && bm->tinfo[n].can_be_moved && !bm->tinfo[n].isabs) {
                         
-                        /* Particulate  tracers */
-                        newwc[b][0][n] = (newwc[b][0][n] * bp->volume[0] + prop_spill * newsed[b][tk][n] * dredge_vol) / newwcvol;  // Only spilled material enters the water column
-                        newsed[b][tk][n] -= (newsed[b][tk][n] * dredge_vol) / (sm->dz[tk] * bp->area);  // Adjust the sediment values accordingly - to remove the entire dredged material content
+                        //fprintf(bm->logFile, "Time: %e box %d %s partic wc starts: %e sed amt starts: %e\n", bm->dayt, b, bm->tinfo[n].name, newwc[b][0][n], newsed[b][tk][n]);
                         
-                    } else if( bm->tinfo[n].insed && bm->tinfo[n].dissol ) {
-                       /* Pore water content adjustments */
+                        /* Particulate  tracers - assuming that heavier particles aren't resuspended as easily as the dredge fines */
+                        particle_size_scalar = bm->dredge_fines_psize / (bm->tinfo[n].psize + small_num);
+                        if (particle_size_scalar > 1.0)
+                            particle_size_scalar = 1.0;
+                        newwc[b][0][n] = (newwc[b][0][n] * bp->volume[0] + particle_size_scalar * prop_spill * newsed[b][tk][n] * dredge_vol) / newwcvol;  // Only spilled material enters the water column
+                        newsed[b][tk][n] -= (prop_spill * newsed[b][tk][n] * dredge_vol) / (sm->dz[tk] * bp->area);  // Adjust the sediment values accordingly - to remove the entire dredged material content (notice that don't include particle_size_scalar as its not been spilt its actually been removed to the dredge barge
+                        
+                        //fprintf(bm->logFile, "Time: %e box %d %s now has wc amt: %e sed amt : %e vol: %e dredge_vol: %e newwcvol: %e sed_dz: %e area: %e prop_spill: %e particle_size_scalar: %e\n", bm->dayt, b, bm->tinfo[n].name, newwc[b][0][n], newsed[b][tk][n], bp->volume[0], dredge_vol, newwcvol, sm->dz[tk], bp->area, prop_spill, particle_size_scalar);
+                        
+                    } else if( bm->tinfo[n].insed && bm->tinfo[n].dissol && bm->tinfo[n].can_be_moved && !bm->tinfo[n].isabs) {
+
+                        /* Pore water content adjustments */
                         newwc[b][0][n] = (newwc[b][0][n] * bp->volume[0] + prop_spill * newsed[b][tk][n] * pwvol) / newwcvol;  // Only let spilled material enter the water column
-                        newsed[b][tk][n] -= newsed[b][tk][n] * pwvol / (sm->dz[tk] * bp->area);  // Adjust the sediment values accordingly for pore water losses
+                        newsed[b][tk][n] -= prop_spill * newsed[b][tk][n] * pwvol / (sm->dz[tk] * bp->area);  // Adjust the sediment values accordingly for pore water losses
+                        
                     }
-                    
                 }
                 
                 /* Adjust water column volume */
-                bp->volume[0] += pwvol;
+                diff_dz = bp->dz[0];
+                bp->volume[0] = newwcvol;
+                
                 bp->dz[0] = bp->volume[0] / bp->area;
+                diff_dz -= bp->dz[0];
                 
                 /* Adjust sediment thickness and total bottom depth */
-                sm->dz[tk] -= dredge_dz;
+                sm->dz[tk] += diff_dz; // += as diff_dz should be < 0
                 sm->volume[tk] = sm->dz[tk] * bp->area;
-                bp->botz -= dredge_dz;  // botz a negative number so need to "dredge_dz" to increase depth
+                bp->botz -= diff_dz;  // botz a negative number so need to -= "diff_dz" to increase depth
              
                 /* Get mortality effect of smothering */
+                newwc[b][0][SED_i] += mass_dredged / bp->volume[0];
                 sed_level = newwc[b][0][SED_i];
 
                 /* Check for sediment smothering - energy going to cleaning self instead */
@@ -348,7 +374,13 @@ void Do_Simple_Dredging(MSEBoxModel *bm, double ***newwc, double ***newsed) {
                     
                     // Final mortality contribution
                     bp->smother_mort = 1.0 - smother_effect;
+                    
+                    
                 }
+                
+                /* Identify the site as having had a catastrophic event */
+                bp->catastrophic_location = 1;
+                bp->catastrophic_date = bm->dayt;
             }
         }
     }

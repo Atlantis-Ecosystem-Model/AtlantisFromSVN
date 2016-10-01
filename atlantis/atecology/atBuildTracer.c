@@ -158,6 +158,12 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 	int size = 0;
 	int index = 0;
 	char str[100];
+    int isforced = 0;
+    int tracerIndex;
+    
+    /* Initialise entrained aprticle size (to be set by the detritus tracer) - only set if not already done in the industry initialisation */
+    if(!bm->flagindustry_on)
+        bm->entrained_psize = MAXDOUBLE;
 
 	/* work out the number of tracers that should be found */
 	size = bm->K_num_physiochem + 2 + 1;   // WHAT IS THIS +1 and WHO ADDED IT?
@@ -275,6 +281,11 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 				} else if (FunctGroupArray[fgIndex].groupType == LAB_DET || FunctGroupArray[fgIndex].groupType == REF_DET) {
 					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, 1, 0);
+                    
+                    // Add entrainment particle size
+                    if ( bm->tinfo[FunctGroupArray[fgIndex].totNTracers[0]].psize < bm->entrained_psize )
+                        bm->entrained_psize = bm->tinfo[FunctGroupArray[fgIndex].totNTracers[0]].psize;
+                    
 				} else {
 					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
 				}
@@ -286,6 +297,10 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 			}
 		}
 	}
+    
+    // Double check entrainment particle size (has to be non-zero but also has to have a value set somewhere or set to a default)
+    if (!bm->entrained_psize || (bm->entrained_psize == MAXDOUBLE))
+        bm->entrained_psize = small_num;
 
 	/* Add the silicon tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
@@ -294,7 +309,6 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].secondNutrientTracerIndex, 0, 1, 1);
 			FunctGroupArray[fgIndex].secondNutrient = bm->X_SiN;
 		}
-
 	}
 
 	/* The rest of the vertebrate tracers
@@ -340,8 +354,18 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 	for (fgIndex = 0; fgIndex < bm->K_num_physiochem; fgIndex++) {
 		if (strcmp(PhysioChemArray[fgIndex].name, "") != 0) {
 			sprintf(str, "%s", PhysioChemArray[fgIndex].name);
-			Add_Tracer(&trnamelist, index++, str, PhysioChemArray[fgIndex].tracerIndex, PhysioChemArray[fgIndex].diagFlux, PhysioChemArray[fgIndex].diagTol,
-					PhysioChemArray[fgIndex].diagBiol);
+            
+            isforced = 0;
+            for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
+                if (strcmp(bm->forceTracerInput[tracerIndex].variableName,PhysioChemArray[fgIndex].name) == 0)
+                    isforced = 1;
+            }
+            
+            if (!isforced)
+                Add_Tracer(&trnamelist, index++, str, PhysioChemArray[fgIndex].tracerIndex, PhysioChemArray[fgIndex].diagFlux, PhysioChemArray[fgIndex].diagTol,
+                           PhysioChemArray[fgIndex].diagBiol);
+            else
+                Add_Tracer(&trnamelist, index++, str, PhysioChemArray[fgIndex].tracerIndex, 0, 2, PhysioChemArray[fgIndex].diagBiol);
 		}
  
 	}

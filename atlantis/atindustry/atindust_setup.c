@@ -114,6 +114,10 @@ void Setup_Channel_info(MSEBoxModel *bm) {
     int max_num_channel = 0;
     int sz_id, thissz, sz, b;
     
+    if(verbose)
+        printf("Doing Setup_Channel_info\n");
+    
+    
     for (b=0; b < bm->nbox; b++) {
         if (bm->boxes[b].type == LAND) {
             bm->boxes[b].channel_type = -1;
@@ -127,10 +131,15 @@ void Setup_Channel_info(MSEBoxModel *bm) {
     // Now populate the array
     for (b=0; b < bm->nbox; b++) {
         sz = bm->boxes[b].channel_type;
-        sz_id = bm->num_per_channel_type[sz];
         
-        // Iterate the count for this sized channel and store the box id in the channel_id array
-        bm->num_per_channel_type[sz] += 1;
+        if(sz > -1) {
+            // Iterate the count for this sized channel and store the box id in the channel_id array
+            for (sz_id = sz; sz_id > -1; sz_id--) {
+                bm->num_per_channel_type[sz_id] += 1;
+        
+                fprintf(bm->logFile, "Setting up channel in box %d it is size %d so num_per_channel-%d: %d\n", b, sz, sz_id, bm->num_per_channel_type[sz_id]);
+            }
+        }
     }
     
     for ( sz = 0; sz < bm->K_num_vessel_sizes; sz++ ) {
@@ -144,7 +153,7 @@ void Setup_Channel_info(MSEBoxModel *bm) {
         sz_id = -1;
         for (b=0; b < bm->nbox; b++) {
             thissz = bm->boxes[b].channel_type;
-            if (thissz == sz) {
+            if (thissz >= sz) {
                 sz_id++;
                 bm->ts_channel_ids[sz][sz_id] = b;
             }

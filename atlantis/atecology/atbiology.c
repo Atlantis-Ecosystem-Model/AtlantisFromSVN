@@ -738,14 +738,26 @@ static void Get_Max_Flux_Change(MSEBoxModel *bm, double *tracerArray, double *fl
  *
  */
 static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double *dtsz, double *time_left, BoxLayerValues *boxLayerInfo) {
-	double maxTracer_del, maxSed_del, maxEpi_del, maxIce_del;
+	double maxTracer_del, maxSed_del, maxEpi_del, maxIce_del, elapsed_time;
 	int tracer_ind_unstable_var, sed_ind_unstable_var, epi_ind_unstable_var, ice_ind_unstable_var;
 	double fluxValue = 0.0, tracerValue = 0.0;
 	double del, max_del;
 	double old_time_left;
+    double tol_relax = 1.0;
 	int ind_unstable_var = -1;
 	int offset_int;
 	int unstable_offset = -1;
+    
+    /* Check to see what degree of tolerane is required */
+    if( bm->boxes[bm->current_box].catastrophic_location ) {
+        elapsed_time = bm->dayt - bm->boxes[bm->current_box].catastrophic_date;
+        tol_relax = bm->cat_tol_scalar / (elapsed_time + small_num);
+
+        if (tol_relax < 1.0) {
+            tol_relax = 1.0;
+            bm->boxes[bm->current_box].catastrophic_location = 0;  // Reset for next time
+        }
+    }
 
 	/* Check integration results */
 	del = RelTol / *dtsz;
@@ -813,10 +825,11 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
 		}
 	}
 	/* Set a new time step size */
-	*dtsz = RelTol / max_del;
+	*dtsz = tol_relax * RelTol / max_del;
 
 	/* Check if the new step size (unit: second) is too small_num, or not. */
 	/* minimum time step reduced */
+    
 	if (*dtsz < 0.1) {
 		fprintf(llogfp, "Time step size %e (seconds) is too small.\n", *dtsz);
 

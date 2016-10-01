@@ -84,6 +84,7 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	bm->calcELinearMort[guild][current_id] += ((mS_SP + mE_SP) * sp_biom);
 	bm->calcMQuadMort[guild][current_id] += (mQ_SP * sp_biom * sp_biom);
 	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
+    bm->calcTrackedMort[guild][cohort][0][ongoingIndust_id] += (FunctGroupArray[guild].indust_dead[cohort][bm->current_box] * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
 	if(bm->track_contaminants)
 		Contaminant_Record_Death(bm, guild, cohort, sp_biom);

@@ -110,6 +110,7 @@ static FILE *specificmortfp;
 /* The mortality per predator array file*/
 static FILE *mortppfp;
 static FILE *specificmortppfp;
+static FILE *industmortfp;
 
 /* The diet check output file */
 static FILE *dietCheckfp;
@@ -143,6 +144,7 @@ static FILE * Init_MacrophyteBiom_File(MSEBoxModel *bm);
 static FILE * Init_AgeBiom_File(MSEBoxModel *bm);
 static FILE * Init_AnnualAgeBiom_File(MSEBoxModel *bm);
 static FILE * Init_DetailedDietCheck_File(MSEBoxModel *bm);
+static FILE * Init_IndustMortEst_File(MSEBoxModel *bm);
 
 static void Write_VirginBiomass(FILE *fid, MSEBoxModel *bm);
 static void Write_Regional_Biomass(FILE *fid, MSEBoxModel *bm);
@@ -157,6 +159,7 @@ static void Write_MacrophyteBiomass(FILE *fid, MSEBoxModel *bm);
 static void Write_AgeBiomass(FILE *fid, MSEBoxModel *bm);
 static void Write_AnnualAgeBiomass(FILE *fid, MSEBoxModel *bm);
 static void Write_DetailedDietCheck(FILE *fid, MSEBoxModel *bm);
+static void Write_IndustryMort(FILE *fid, MSEBoxModel *bm);
 
 static void Write_Biomass(MSEBoxModel *bm);
 static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, int sp);
@@ -1168,7 +1171,12 @@ void Open_Ecology_Output_Files(MSEBoxModel *bm) {
 	/* Mortality estimates - per predator estimates */
 	mortppfp = Init_MortPerPredEst_File(bm);
 	specificmortppfp = Init_SpecificPredMortEst_File(bm);
-	/* Mortality estimates - simple overall estimates */
+    
+    /* Industry mortality - if industries active */
+    if(bm->flagindustry_on)
+        industmortfp = Init_IndustMortEst_File(bm);
+    
+	/* Diet checks */
 	dietCheckfp = Init_DietCheck_File(bm);
     if(bm->flagdietcheck)
         detaileddietCheckfp = Init_DetailedDietCheck_File(bm);
@@ -1668,6 +1676,9 @@ void Ecology_Output_Mort_Estimates(MSEBoxModel *bm, FILE *llogfp) {
 
 	Write_Mort(mortfp, bm);
 	Write_SpecificMort(specificmortfp, bm);
+    
+    if(bm->flagindustry_on)
+        Write_IndustryMort(industmortfp, bm);
 
 	return;
 
@@ -1873,7 +1884,7 @@ static void Write_SpecificMort(FILE *fid, MSEBoxModel *bm)
         if (flag_sp) {
         	for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
         		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
-        			fprintf(fid," %e", bm->calcTrackedMort[sp][cohort][stock][finalM1_id]);
+        			fprintf(fid," %LE", bm->calcTrackedMort[sp][cohort][stock][finalM1_id]);
         		}
         	}
         }
@@ -1884,7 +1895,7 @@ static void Write_SpecificMort(FILE *fid, MSEBoxModel *bm)
         if (flag_sp) {
         	for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
         		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
-        			fprintf(fid," %e", bm->calcTrackedMort[sp][cohort][stock][finalM2_id]);
+        			fprintf(fid," %LE", bm->calcTrackedMort[sp][cohort][stock][finalM2_id]);
         		}
         	}
         }
@@ -1895,7 +1906,7 @@ static void Write_SpecificMort(FILE *fid, MSEBoxModel *bm)
         if (flag_sp) {
         	for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
         		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
-        			fprintf(fid," %e", bm->calcTrackedMort[sp][cohort][stock][finalF_id]);
+        			fprintf(fid," %LE", bm->calcTrackedMort[sp][cohort][stock][finalF_id]);
         		}
         	}
         }
@@ -2118,6 +2129,77 @@ static void Write_MortPerPred(FILE *fid, MSEBoxModel *bm) {
 	}
 
 	return;
+}
+
+
+
+/****************************************************//**
+*
+*	\brief This routine outputs mortality due to
+*	industry activity - including ship strikes.
+*
+*/
+static FILE * Init_IndustMortEst_File(MSEBoxModel *bm) {
+    FILE *fid;
+    char fname[BMSLEN];
+    int totnum = bm->K_num_tot_sp;
+    int sp, flag_sp;
+    
+    /** Create filename **/
+    sprintf(fname,"%sIndustMort.txt",bm->startfname);
+    printf("Creating %s\n",fname);
+    
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("initIndustMortFile: Can't open %s\n",fname);
+    
+    /** Column definitions **/
+    fprintf(fid,"Time");
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
+        if (flag_sp && FunctGroupArray[sp].isCollisionRisk) {
+            fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
+        }
+    }
+    fprintf(fid,"\n");
+    
+    /* Return file pointer */
+    return(fid);
+}
+
+
+/**************************************************************************//**
+*
+*	\brief Routine to write out the industry induced mortality data
+*
+*****************************************************************************/
+static void Write_IndustryMort(FILE *fid, MSEBoxModel *bm)
+{
+    int sp = 0, flag_sp = 0, stock = 0, cohort = 0;
+    int totnum = bm->K_num_tot_sp;
+    long double tot_dead = 0.0;
+    
+    if ( verbose > 1)
+        fprintf(stderr,"Write mortality estimates\n");
+    
+    // Write output
+    fprintf(fid,"%e", bm->dayt);
+    
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
+        if (flag_sp && FunctGroupArray[sp].isCollisionRisk) {
+            tot_dead = 0.0;
+            for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
+                for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
+                    tot_dead += bm->calcTrackedMort[sp][cohort][stock][finalIndust_id];
+                }
+            }
+            fprintf(fid," %LE", tot_dead);
+        }
+    }
+    fprintf(fid,"\n");
+    
+    return;
 }
 
 

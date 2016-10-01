@@ -122,12 +122,12 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 		boxLayerInfo->DetritusProd[WC][DRdet_id] += FunctGroupArray[guild].prodnDR[cohort];
 		boxLayerInfo->DetritusProd[WC][DLdet_id] += FunctGroupArray[guild].prodnDL[cohort] + FunctGroupArray[guild].lysis[cohort];
             
-        /**/
+        /**
         if(bm->current_box == bm->checkbox){
             fprintf(bm->logFile, "WC Time: %e box%d-%d %s wcDLprod: %Lf DLlost: %Lf graze %e prodnDL: %e lysis: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[WC][DLdet_id], boxLayerInfo->DetritusLost[WC][DLdet_id], GRAZEinfo[LabDetIndex][0][WC], FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].lysis[cohort]);
             fprintf(bm->logFile, "WC Time: %e box%d-%d %s wcDRprod: %Lf DRlost: %Lf graze %e prodnDR: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[WC][DRdet_id], boxLayerInfo->DetritusLost[WC][DRdet_id], GRAZEinfo[RefDetIndex][0][WC], FunctGroupArray[guild].prodnDR[cohort]);
         }
-        /**/
+        **/
 
 
 		if(bm->track_atomic_ratio == TRUE){
@@ -1204,7 +1204,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			realised_mum *= area_hab;
         
         /**
-        if (guild == bm->which_check) {
+        if ((guild == 23) && (bm->dayt > 4165.0) && (bm->current_box == 47)){
                 fprintf(llogfp, "Time: %e box%d-%d %s has realised_mum: %e (%e) area_hab: %e flag_benthos_sediment_link: %d\n",
                         bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, realised_mum, FunctGroupArray[guild].scaled_mum[cohort], area_hab, bm->flag_benthos_sediment_link);
         }

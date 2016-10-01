@@ -1137,8 +1137,11 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 			quit("No such flagrecruit defined (i.e. value must be > 0)\n");
 			break;
 		case const_recruit: /* Fixed set of constants */
-			if (EMBRYO[species].readytospawn[stock_id] == 1)
+            if (EMBRYO[species].readytospawn[stock_id] == 1) {
 				EMBRYO[species].Larvae[stock_id][ngene][qid] = KDENR_sp / ng;
+                
+                fprintf(llogfp,"Doing %s stock %d, ngene: %d, qid: %d, cohort: %d, Larvae: %e readytospawn: %d KDENR_sp: %e ng: %e\n", FunctGroupArray[species].groupCode, stock_id, ngene, qid, cohort, EMBRYO[species].Larvae[stock_id][ngene][qid], EMBRYO[species].readytospawn[stock_id], KDENR_sp, ng);
+            }
 			break;
 		case chl_recruit: /* Proportional to primary productivity */
 			EMBRYO[species].Larvae[stock_id][ngene][qid] += recSTOCK[species][stock_id] * PP_sp * (CHLa / ref_chl);  // Removed " * bm->cell_vol" as should be relative concentration not bulk amount for the cell
@@ -1167,12 +1170,12 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 			// Evolution only works for these spawning cases for now - TODO: Generalise so evolution works in all cases
 			EMBRYO[species].Larvae[stock_id][ngene][qid] += EMBRYO[species].TotSpawn[ngene];
 
-            /**/
+            /**
 			if (do_debug && (bm->which_check == species))
 				fprintf(llogfp,"Doing %s stock %d, ngene: %d, qid: %d, TotSpawn: %e, Larvae: %e\n", 
 				FunctGroupArray[species].groupCode, stock_id, ngene, qid, EMBRYO[species].TotSpawn[ngene], 
 				EMBRYO[species].Larvae[stock_id][ngene][qid]);
-            /**/
+            **/
 
 			break;
 		case fixed_linear_recruit:/* Pupping or calving a fixed number per adult spawning */
@@ -1188,11 +1191,11 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 				EMBRYO[species].Larvae[stock_id][ngene][qid] += recSTOCK[species][stock_id] * KDENR_sp * FunctGroupArray[species].scaled_FSPB[cohort]
 						* VERTinfo[species][cohort][DEN_id];
                 
-                /**/
+                /**
                 if (do_debug && (bm->which_check == species)) {
                     fprintf(llogfp,"Doing %s stock %d, ngene: %d, qid: %d, cohort: %d, recSTOCK: %e, KDENR: %e, scaledFSPB: %e, DEN: %e, Larvae: %e\n", FunctGroupArray[species].groupCode, stock_id, ngene, qid, cohort, recSTOCK[species][stock_id], KDENR_sp, FunctGroupArray[species].scaled_FSPB[cohort], VERTinfo[species][cohort][DEN_id], EMBRYO[species].Larvae[stock_id][ngene][qid]);
                 }
-                /**/
+                **/
                 
 			}
 			break;
@@ -1643,11 +1646,12 @@ void Find_Final_Recruit_Distribtuion(MSEBoxModel *bm, int species, double enviro
 			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = EMBRYO[species].BulkRecruits[ngene] * enviro_scalar * vertdistrib * bm->recruit_hdistrib[ngene][bm->current_box][species];
 			totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
 
-            /*
-			if (do_debug && (species == bm->which_check))
+            /**
+            if (do_debug && (species == bm->which_check)) {
 				fprintf(llogfp,"Time: %e, %s box%d-%d ngene: %d, qid: %d, num_rec: %e (Bulkrecruits: %e, enviro_scalar: %e, vdistrib: %e, hdistrib: %e)\n",
 					bm->dayt, FunctGroupArray[species].groupCode, bm->current_box, wclayer, ngene, qid, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid], EMBRYO[species].BulkRecruits[ngene], enviro_scalar, vertdistrib, bm->recruit_hdistrib[ngene][bm->current_box][species]);
-            */
+            }
+            **/
 
 			break;
 		case external_reprod:
@@ -1883,6 +1887,7 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
 			bm->calcTrackedMort[species][ngene][k][finalM1_id] = bm->calcTrackedMort[species][ngene][k][ongoingM1_id] / (bm->calcTrackedMort[species][ngene][k][start_id] + small_num);
 			bm->calcTrackedMort[species][ngene][k][finalM2_id] = bm->calcTrackedMort[species][ngene][k][ongoingM2_id] / (bm->calcTrackedMort[species][ngene][k][start_id] + small_num);
 			bm->calcTrackedMort[species][ngene][k][finalF_id] = bm->calcTrackedMort[species][ngene][k][ongoingF_id] / (bm->calcTrackedMort[species][ngene][k][start_id] + small_num);
+            bm->calcTrackedMort[species][ngene][k][finalIndust_id] = bm->calcTrackedMort[species][ngene][k][ongoingIndust_id] / (bm->calcTrackedMort[species][ngene][k][start_id] + small_num);
 
             tot_food = 0.0;
 			for(pred=0; pred < bm->K_num_tot_sp; pred++){
@@ -1900,8 +1905,8 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
 
 			bm->calcTrackedMort[species][ngene][k][ongoingM1_id] = 0.0;
 			bm->calcTrackedMort[species][ngene][k][ongoingM2_id] = 0.0;
-			bm->calcTrackedMort[species][ngene][k][ongoingF_id] = 0.0;
-
+            bm->calcTrackedMort[species][ngene][k][ongoingF_id] = 0.0;
+            bm->calcTrackedMort[species][ngene][k][ongoingIndust_id] = 0.0;
 			bm->calcTrackedMort[species][ngene][k][start_id] = 0.0;
 		}
 		// Now initialise the calcN and starting numbers in bm->calcTrackedMort
@@ -3690,6 +3695,7 @@ void Reset_Mortality(MSEBoxModel *bm, int sp) {
 			bm->calcTrackedMort[sp][cohort][k][finalM1_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM1_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
 			bm->calcTrackedMort[sp][cohort][k][finalM2_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
 			bm->calcTrackedMort[sp][cohort][k][finalF_id] = bm->calcTrackedMort[sp][cohort][k][ongoingF_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
+            bm->calcTrackedMort[sp][cohort][k][finalIndust_id] = bm->calcTrackedMort[sp][cohort][k][ongoingIndust_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
 
             tot_food = 0.0;
 			for(pred=0; pred < bm->K_num_tot_sp; pred++){
@@ -3707,7 +3713,7 @@ void Reset_Mortality(MSEBoxModel *bm, int sp) {
 			bm->calcTrackedMort[sp][cohort][k][ongoingM1_id] = 0.0;
 			bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] = 0.0;
 			bm->calcTrackedMort[sp][cohort][k][ongoingF_id] = 0.0;
-
+            bm->calcTrackedMort[sp][cohort][k][ongoingIndust_id] = 0.0;
 			bm->calcTrackedMort[sp][cohort][k][start_id] = 0.0;
 		}
 
@@ -4370,6 +4376,7 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						bm->calcTrackedMort[sp][n][k][finalM1_id] = bm->calcTrackedMort[sp][n][k][ongoingM1_id] / (bm->calcTrackedMort[sp][n][k][start_id] + small_num);
 						bm->calcTrackedMort[sp][n][k][finalM2_id] = bm->calcTrackedMort[sp][n][k][ongoingM2_id] / (bm->calcTrackedMort[sp][n][k][start_id] + small_num);
 						bm->calcTrackedMort[sp][n][k][finalF_id] = bm->calcTrackedMort[sp][n][k][ongoingF_id] / (bm->calcTrackedMort[sp][n][k][start_id] + small_num);
+                        bm->calcTrackedMort[sp][n][k][finalIndust_id] = bm->calcTrackedMort[sp][n][k][ongoingIndust_id] / (bm->calcTrackedMort[sp][n][k][start_id] + small_num);
 
 						//fprintf(llogfp,"Time: %e %s-%d has finalM1: %e ongoingM1: %e start: %e\n",
 						//		bm->dayt, FunctGroupArray[sp].groupCode, n, bm->calcTrackedMort[sp][n][k][finalM1_id], bm->calcTrackedMort[sp][n][k][ongoingM1_id], (bm->calcTrackedMort[sp][n][k][start_id] + small_num));
@@ -4389,7 +4396,8 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 
 						bm->calcTrackedMort[sp][n][k][ongoingM1_id] = 0.0;
 						bm->calcTrackedMort[sp][n][k][ongoingM2_id] = 0.0;
-						bm->calcTrackedMort[sp][n][k][ongoingF_id] = 0.0;
+                        bm->calcTrackedMort[sp][n][k][ongoingF_id] = 0.0;
+                        bm->calcTrackedMort[sp][n][k][ongoingIndust_id] = 0.0;
 						bm->calcTrackedMort[sp][n][k][start_id] = 0.0;
 
 					}
@@ -4461,20 +4469,24 @@ void Find_Final_Invert_Recruit_Distribtuion(MSEBoxModel *bm, int species, int ng
 
 			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = hab_scalar * spawned_biomass * bm->recruit_hdistrib[ngene][bm->current_box][species];
 			totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
-                
+            
+            /*
 			if(EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] > 0){
 				fprintf(llogfp,"Time: %e box%d-%d %s ngene: %d, qid: %d, num_rec: %e, hab_scalar: %e, spawned_biomass: %e, hdistrib: %e, totrecruit: %e\n",
 						bm->dayt, bm->current_box, wclayer, FunctGroupArray[species].groupCode, ngene, qid, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid],
 						hab_scalar, spawned_biomass, bm->recruit_hdistrib[ngene][bm->current_box][species], totrecruit[species][stock_id][ngene]);
 			}
+            */
 			break;
 		case at_parent_location:
 			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = hab_scalar * spawned_biomass;
 			totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
                 
+            /*
             fprintf(llogfp,"Time: %e box%d-%d %s ngene: %d, qid: %d, num_rec: %e, hab_scalar: %e, spawned_biomass: %e, totrecruit: %e\n",
                 bm->dayt, bm->current_box, wclayer, FunctGroupArray[species].groupCode, ngene, qid, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid],
                 hab_scalar, spawned_biomass, totrecruit[species][stock_id][ngene]);
+            */
                 
 			break;
 		case external_reprod:

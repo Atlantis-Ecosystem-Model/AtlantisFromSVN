@@ -341,11 +341,12 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
                                 newwat = 0.0;
 							}
 
-							/**
-                            if(b == bm->checkbox)
-                                fprintf(bm->logFile, "transport: %s was %.10g, now %.10g at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g (can_be_moved: %d)\n",
-                                       bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n], bm->tinfo[n].can_be_moved);
-							**/
+							/**/
+                            //if(b == bm->checkbox)
+                            if ((b == 3) && bm->newmonth) {
+                                fprintf(bm->logFile, "transport: %s was %.10g, now %.10g at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g (can_be_moved: %d)\n", bm->tinfo[n].name, newwc[b][k][n], newwat, b, k, oldvol, newvol, dtr[b][k][n], bm->tinfo[n].can_be_moved);
+                            }
+							/**/
 						} else{
 							newwat = newwc[b][k][n];
 						}

@@ -472,6 +472,12 @@ void initPhysics(MSEBoxModel *bm) {
         Read_PSS_Change(bm, pfp);
     }
 
+    /* Catastrophic events parameters */
+    readkeyprm_i(pfp, "flag_catastrophe", &bm->flag_catastrophe);    
+    if ( bm->flag_catastrophe ) {
+        readkeyprm_d(pfp, "cat_tol_scalar", &bm->cat_tol_scalar);
+    }
+    
     /* Read in simple industries forcing - really only shipping for now */
     if (bm->flagindustry_on == simple_industry_model) {
         
@@ -500,6 +506,10 @@ void initPhysics(MSEBoxModel *bm) {
         
         /* Read in mass per cm2 of dredge material */
         readkeyprm_d(pfp, "dredge_fines_mass", &bm->dredge_fines_mass);
+
+        /* Read in particle size of dredge material */
+        readkeyprm_d(pfp, "dredge_fines_psize", &bm->dredge_fines_psize);
+        bm->entrained_psize = bm->dredge_fines_psize;
         
         for (b = 0; b < bm->nbox; b++) {
             bm->boxes[b].land.ship_transits = Util_Alloc_Init_1D_Int(bm->K_num_vessel_sizes, 0);
@@ -523,6 +533,9 @@ void initPhysics(MSEBoxModel *bm) {
         for (b = 0; b < bm->K_num_vessel_sizes; b++) {
             bm->vessel_size[b] = (int) (ship_info[b]);
         }
+        
+        /* Read in ship strike mortality scalar - weighting on likelihood of ship strike causing mortality */
+        readkeyprm_d(pfp, "strike_mort_scalar", &bm->strike_mort_scalar);
         
     }
 
@@ -610,7 +623,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
         Do_Simple_Shipping(bm, newwctr, newsedtr);
         Do_Simple_Dredging(bm, newwctr, newsedtr);
     }
-    
+
 	/* Add source/sink terms for this time */
 	if (bm->injection == 1)
 		sourceSink(bm, newwctr, llogfp);
@@ -634,14 +647,14 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	 */
 	if (bm->resuspension == 1)
 		resuspendBM(bm, newwctr, newsedtr, llogfp);
-    
+
 	/* Settling, water column. This routine
 	 * calls the deposit() routine to
 	 * add material to the sediments.
 	 */
 	if (bm->settling == 1)
 		settleBMwc(bm, newwctr, newsedtr, llogfp);
-    
+
 	/* FIX - Compaction, sediments */
 
 	/* Bioirrigation */
@@ -664,11 +677,11 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	 */
 	if (bm->horiz_diffusion == 1)
 		hdiffBMwc(bm, newwctr, llogfp);
-    
+
  	/* Horizontal diffusion to fill holes in transport models. */
     if (bm->fill_zero_exchange == 1)
         filler_hdiffBMwc(bm, newwctr, llogfp);
-    
+
  	/* Vertical diffusion within water column.
 	 * This process should be done after all other non-forced
 	 * vertical processes, so that vertical gradients
@@ -678,7 +691,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	 */
 	if (bm->vert_diffusion == 1)
 		vdiffBMwc(bm, newwctr);
-    
+
 	/* Vertical mixing. This is forced mixing to compensate for
 	 * the lack of vertical mixing and exchange in some sets
 	 * of calculated exchanges in multilayed model geometries.
@@ -691,7 +704,6 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	 * This should be the last of the explicit physics processes
 	 * to be done.
 	 */
-
 	if (bm->advect_diffusion == 1)
 		transportBM(bm, newwctr, llogfp);
 
@@ -741,7 +753,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->t >= bm->inputs_toutNext){
 		bm->inputs_toutNext = bm->t + bm->inputs_tout;
 	}
-
+    
 }
 
 void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg) {

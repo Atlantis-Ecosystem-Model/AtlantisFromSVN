@@ -211,7 +211,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 
 	int ij, k, n, sn, rn, den, sp, prey, preyage, chrtstage, preychrt, flag_sp, maxstock_id, i;
 	int qid, recdate, spmigrate, pid;
-	double sp_abund, sum_prop, totrec, totrecold, sp_AgeClassSize;
+	double sp_abund, sum_prop, totrec, totrecold, sp_AgeClassSize, relSN, relRN, relDEN;
 
 	if (!bm->flaggape && !bm->flagchecksize && !bm->fishout && !bm->coming_to_end)
 		return;
@@ -378,10 +378,14 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 						for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
 							if (spmigrate && (((MIGRATION[sp].StartDay[pid][qid] > MIGRATION[sp].EndDay[pid][qid]) && (bm->TofY < MIGRATION[sp].Return_Now[qid][pid]))
 									|| ((MIGRATION[sp].StartDay[pid][qid] > MIGRATION[sp].EndDay[pid][qid]) && (bm->TofY > MIGRATION[sp].Leave_Now[qid][pid])))) {
-								fprintf(llogfp, "%s, cohort %d - migration %d underway (return %d)\n", FunctGroupArray[sp].groupCode, n, qid, MIGRATION[sp].Return_Now[qid][pid]);
+                                relSN = MIGRATION[sp].SN[n][ij] / (initVERTinfo[sp][n][SN_id] + small_num);
+                                relRN = MIGRATION[sp].RN[n][ij] / (initVERTinfo[sp][n][RN_id] + small_num);
+                                relDEN = MIGRATION[sp].DEN[n][ij] / (initVERTinfo[sp][n][DEN_id] + small_num);
+                                
+								fprintf(llogfp, "%s, cohort %d - migration %d underway (relsn: %e relrn: %e relden: %e as sn: %e rn: %e den: %e and return %d)\n", FunctGroupArray[sp].groupCode, n, qid, relSN, relRN, relDEN, MIGRATION[sp].SN[n][ij], MIGRATION[sp].RN[n][ij], MIGRATION[sp].DEN[n][ij], MIGRATION[sp].Return_Now[qid][pid]);
 							}
 						}
-
+                        
 						/* Size structure */
 						fprintf(llogfp, "%s-%d sn-%d %e, rn-%d %e, den-%d %e (SN: %e, RN: %e, DEN: %e vs initSN: %e, initRN: %e, initDEN: %e)\n",
 								FunctGroupArray[sp].groupCode, n, n, VERTinfo[sp][n][SN_id] / (initVERTinfo[sp][n][SN_id] + small_num), n,
