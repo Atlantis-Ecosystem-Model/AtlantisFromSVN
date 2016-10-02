@@ -85,6 +85,7 @@ struct {
 void gasExchange(MSEBoxModel *bm, double ***newwc) {
 	int b = 0;
 	static int first = 1;
+    int cat_index;
 
 	if (verbose)
 		fprintf(stderr, "Entering gasExchange\n");
@@ -95,7 +96,7 @@ void gasExchange(MSEBoxModel *bm, double ***newwc) {
 		int id = 0;
 
 		for (i = 0; gaslist[i].name != NULL; i++) {
-			id = trIndex(bm->tinfo, bm->ntracer, gaslist[i].name);
+			id = trIndex(bm->tinfo, bm->ntracer, gaslist[i].name, &cat_index);
 			if (id < 0)
 				warn("gasExchange: Can't find variable %s\n", gaslist[i].name);
 			*(gaslist[i].index) = id;

@@ -127,6 +127,8 @@ extern int *DiagTolflag; /* Diagnostics - Flag vector for tolerance checking var
 extern int *DiagBioflag; /* Diagnostics - Flag vector for flag_id checking variables, 1=yes, 0=no*/
 extern int *DiagActiveflag; /* Diagnostics - Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
 
+extern int *CatTolflag; /* Flag vector for saying whether to relax tolerance if there is a catastrophic event, 1=yes, 0=no*/
+
 extern char **Varname;
 extern char **DiagVarname;
 

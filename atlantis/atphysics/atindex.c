@@ -56,9 +56,10 @@ void setIndexBM(MSEBoxModel *bm)
 
 int ext_trIndex(void *dummy, char *name)
 {
+    int cat_index;
     if( !this_bm )
 		quit("ext_trIndex: NULL box model pointer\n");
-    return( trIndex(this_bm->tinfo, this_bm->ntracer, name) );
+    return( trIndex(this_bm->tinfo, this_bm->ntracer, name, &cat_index) );
 }
 
 int ext_xyztoijk(void *dummy, double x, double y, double z, int *i, int *j, int *k)
@@ -89,7 +90,7 @@ Routine to find tracer index
     @param n     - number of elements in array
     @param name  - name of variable to search for
 *********************************************************************/
-int trIndex(TracerInfo *tinfo, int n, char *name)
+int trIndex(TracerInfo *tinfo, int n, char *name, int *cat_index)
 {
     int i = 0;
     int index = 0;
@@ -97,7 +98,13 @@ int trIndex(TracerInfo *tinfo, int n, char *name)
     index = -1;
     for(i=0; i<n && index<0; i++) {
     	if( strcmp(name,tinfo[i].name) == 0 ){
-		  index = tinfo[i].n;
+            index = tinfo[i].n;
+            *cat_index = 0;
+            
+            if ( tinfo[i].partic && tinfo[i].can_be_moved && !tinfo[i].isabs ) {
+                *cat_index = 1;
+            }
+            
 		  return index;
 		}
     }

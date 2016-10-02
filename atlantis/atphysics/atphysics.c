@@ -475,7 +475,7 @@ void initPhysics(MSEBoxModel *bm) {
     /* Catastrophic events parameters */
     readkeyprm_i(pfp, "flag_catastrophe", &bm->flag_catastrophe);    
     if ( bm->flag_catastrophe ) {
-        readkeyprm_d(pfp, "cat_tol_scalar", &bm->cat_tol_scalar);
+        readkeyprm_d(pfp, "catastrophic_duration", &bm->catastrophic_duration);
     }
     
     /* Read in simple industries forcing - really only shipping for now */

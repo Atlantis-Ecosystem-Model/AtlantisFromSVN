@@ -1172,6 +1172,7 @@ void Ecology_Set_Index_Name_ID(MSEBoxModel *bm) {
 void Set_Tracer_Index(MSEBoxModel* bm, FILE *llogfp) {
 	int ij, id;
 	int numLayers = 2 * numwcvar + numepivar;
+    int cat_index;
 
 	if (verbose > 0)
 		printf("Set tracer ids\n");
@@ -1181,9 +1182,12 @@ void Set_Tracer_Index(MSEBoxModel* bm, FILE *llogfp) {
 		Tolflag[id] = 0;
 		Bioflag[id] = 0;
 		Activeflag[id] = 0;
+        
+        CatTolflag[id] = 0;
+        
 	}
 	for (ij = 0; ij < nTrSize; ij++) {
-		id = trIndex(bm->tinfo, bm->ntracer, trnamelist[ij].name);
+		id = trIndex(bm->tinfo, bm->ntracer, trnamelist[ij].name, &cat_index);
 
 		if (id < 0){
 			quit("Set_Tracer_Index: Can't find tracer %d, variable '%s'\n", ij, trnamelist[ij].name);
@@ -1202,12 +1206,16 @@ void Set_Tracer_Index(MSEBoxModel* bm, FILE *llogfp) {
 		Fluxflag[id] = trnamelist[ij].Flux;
 		Tolflag[id] = trnamelist[ij].Tol;
 		Bioflag[id] = trnamelist[ij].Bio;
+        
+        CatTolflag[id] = cat_index;
 
 		sprintf(Varname[id + numwcvar], "%s %s", trnamelist[ij].name, "in sm");
 
 		Fluxflag[id + numwcvar] = trnamelist[ij].Flux;
 		Tolflag[id + numwcvar] = trnamelist[ij].Tol;
 		Bioflag[id + numwcvar] = trnamelist[ij].Bio;
+        
+        CatTolflag[id + numwcvar] = cat_index;
 	}
 	fflush(stdout);
 	return;
@@ -1240,6 +1248,8 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
 		Fluxflag[id + 2 * numwcvar] = epinamelist[ij].Flux;
 		Tolflag[id + 2 * numwcvar] = epinamelist[ij].Tol;
 		Bioflag[id + 2 * numwcvar] = epinamelist[ij].Bio;
+        
+        CatTolflag[id + 2 * numwcvar] = 1;
 
 	}
 
@@ -1273,6 +1283,8 @@ void Set_Land_Index(MSEBoxModel* bm, FILE *llogfp) {
 		Fluxflag[id + 2 * numwcvar + numepivar] = landnamelist[ij].Flux;
 		Tolflag[id + 2 * numwcvar + numepivar] = landnamelist[ij].Tol;
 		Bioflag[id + 2 * numwcvar + numepivar] = landnamelist[ij].Bio;
+        
+        CatTolflag[id + 2 * numwcvar + numepivar] = 1;
 
 	}
 
@@ -1286,11 +1298,11 @@ void Set_Land_Index(MSEBoxModel* bm, FILE *llogfp) {
 void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 
 	int ij, checkdone, sp, chrt, guild, foundchrt = -1, id;
-	int cohort, tracerIndex;
+	int cohort, tracerIndex, cat_index;
 
 	/* First water column and sediment variables */
 	for (ij = 0; ij < nTrSize; ij++) {
-		id = trIndex(bm->tinfo, bm->ntracer, trnamelist[ij].name);
+		id = trIndex(bm->tinfo, bm->ntracer, trnamelist[ij].name, &cat_index);
 
 		guild = -1;
 
@@ -2040,6 +2052,8 @@ void Ecology_Free(MSEBoxModel *bm) {
 	i_free1d(DiagTolflag);
 	i_free1d(DiagBioflag);
 	i_free1d(DiagActiveflag);
+    
+    i_free1d(CatTolflag);
 
 	if (verbose > 0)
 		printf("freeing VERT arrays\n");
@@ -2486,6 +2500,8 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp) {
 	DiagTolflag = (int *) i_alloc1d(totalNumberDiagVars);
 	DiagBioflag = (int *) i_alloc1d(totalNumberDiagVars);
 	DiagActiveflag = (int *) i_alloc1d(totalNumberDiagVars);
+    
+    CatTolflag = (int *) i_alloc1d(totalNumberDynVars);
 
 	Varname = (char **) c_alloc2d(50, totalNumberDynVars);
 	DiagVarname = (char **) c_alloc2d(50, totalNumberDiagVars);

@@ -253,7 +253,7 @@ void Do_Simple_Dredging(MSEBoxModel *bm, double ***newwc, double ***newsed) {
     // Read in material to dribble - maintenance and capital - assumed to be in kg s-1
     dredge_spill = tsEval(bm->dredge, bm->dredge_id, bm->t);
     
-    fprintf(bm->logFile, "Time: %e dredge_spill: %e\n", bm->dayt, dredge_spill);
+    //fprintf(bm->logFile, "Time: %e dredge_spill: %e\n", bm->dayt, dredge_spill);
     
     if (!dredge_spill) {
         bm->dredge_started = -1;  // Reset for next time
@@ -272,7 +272,7 @@ void Do_Simple_Dredging(MSEBoxModel *bm, double ***newwc, double ***newsed) {
         quit("Dredging time series execeeds path length, reset time series or path\n");
     }
 
-    fprintf(bm->logFile, "Time: %e dredge_spill: %e time_operating: %d, dredge_started: %d\n", bm->dayt, dredge_spill, time_operating, bm->dredge_started);
+    //fprintf(bm->logFile, "Time: %e dredge_spill: %e time_operating: %d, dredge_started: %d\n", bm->dayt, dredge_spill, time_operating, bm->dredge_started);
     
     spill_mass = dredge_spill * 1000.0 * bm->dt/86400.0;  // so now in mg per time-step = max mass that can be dredged
     for(b=0; b<bm->nbox; b++) {

@@ -4776,7 +4776,7 @@ typedef struct {
      */
     /*@{*/
     
-    double cat_tol_scalar;      /**< Max scalar for flux tolerance during catastrophic influence period */
+    double catastrophic_duration;      /**< Max length ignoring flux tolerances for post catastrophic event */
     int flag_catastrophe;       /**< Flag indicating catastrophes in action */
 
     /*@}*/
@@ -5644,7 +5644,7 @@ int fstatIndex(FstatInfo *finfo, int n, char *name);
 int ext_trIndex(void *dummy, char *name);
 int ext_xyztoijk(void *dummy, double x, double y, double z, int *i, int *j, int *k);
 int sedzbtok(double z, Box *bp);
-int trIndex(TracerInfo *tinfo, int n, char *name);
+int trIndex(TracerInfo *tinfo, int n, char *name, int *cat_index);
 int wczbtok(double z, Box *bp);
 int xytobox(double x, double y, MSEBoxModel *bm);
 void boundaries(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***newicetr, double **newlandtr, FILE *llogfp);

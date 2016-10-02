@@ -695,19 +695,23 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
  *
  **/
 static void Get_Max_Flux_Change(MSEBoxModel *bm, double *tracerArray, double *fluxArray, int numVariables, int offset, double del, double *max_del,
-		int *ind_unstable_var, FILE *llogfp) {
+		int *ind_unstable_var, int *cat_involved, FILE *llogfp) {
 	int ij;
+    
+    // Initialise *cat_involved (flag to say whether variable setting the max_del was involved in catastrophic ("shock") event
+    *cat_involved = 0;
 
 	for (ij = 0; ij < numVariables; ij++) {
 
 		if(Fluxflag[offset + ij] == 2)
 			continue;
 
-		/* List fluxs and pools of every variable */
+		/* List fluxs and pools of every variable
 		if ((bm->ecotest == 4) && (bm->dayt >= bm->checkstart)){
 			if(fabs(fluxArray[ij]) > 0)
 				fprintf(llogfp, "Box: %d-%d (it_count: %d) Vari ij: %d (%s) has Netflux %e and local pool is %e\n", bm->current_box, bm->current_layer, it_count, ij, Varname[ij + offset], fluxArray[ij], tracerArray[ij]);
         }
+        */
 
 		/* Find the most unstable variable and its maximum change rate */
 		if ((Tolflag[ij + offset] == 1) && (tracerArray[ij] > 0.01)) {
@@ -717,6 +721,10 @@ static void Get_Max_Flux_Change(MSEBoxModel *bm, double *tracerArray, double *fl
 		if (del > *max_del) {
 			*max_del = del;
 			*ind_unstable_var = ij;
+            
+            if (CatTolflag[offset + ij]) {
+                *cat_involved = 1;
+            }
 		}
 	}
 }
@@ -738,27 +746,29 @@ static void Get_Max_Flux_Change(MSEBoxModel *bm, double *tracerArray, double *fl
  *
  */
 static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double *dtsz, double *time_left, BoxLayerValues *boxLayerInfo) {
-	double maxTracer_del, maxSed_del, maxEpi_del, maxIce_del, elapsed_time;
+    double maxTracer_del, maxSed_del, maxEpi_del, maxIce_del;
 	int tracer_ind_unstable_var, sed_ind_unstable_var, epi_ind_unstable_var, ice_ind_unstable_var;
 	double fluxValue = 0.0, tracerValue = 0.0;
 	double del, max_del;
 	double old_time_left;
-    double tol_relax = 1.0;
 	int ind_unstable_var = -1;
 	int offset_int;
 	int unstable_offset = -1;
+    int cat_involved = 0;
+
+    double elapsed_time;
+    int catastrophic_event_occuring = 0;
     
     /* Check to see what degree of tolerane is required */
     if( bm->boxes[bm->current_box].catastrophic_location ) {
         elapsed_time = bm->dayt - bm->boxes[bm->current_box].catastrophic_date;
-        tol_relax = bm->cat_tol_scalar / (elapsed_time + small_num);
-
-        if (tol_relax < 1.0) {
-            tol_relax = 1.0;
+        if ( elapsed_time < bm->catastrophic_duration ) {
+            catastrophic_event_occuring = 1;
+        } else {
             bm->boxes[bm->current_box].catastrophic_location = 0;  // Reset for next time
         }
     }
-
+    
 	/* Check integration results */
 	del = RelTol / *dtsz;
 	max_del = del;
@@ -772,7 +782,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
 	if(flagModel == WC || flagModel == SED || flagModel == EPIFAUNA || flagModel == LAND_BASED){
 
 		/* Get the max change in the tracer variables */
-		Get_Max_Flux_Change(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, bm->ntracer, 0, del, &maxTracer_del, &tracer_ind_unstable_var, llogfp);
+		Get_Max_Flux_Change(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, bm->ntracer, 0, del, &maxTracer_del, &tracer_ind_unstable_var, &cat_involved, llogfp);
 		offset_int = 0;
 		if (maxTracer_del > max_del) {
 			max_del = maxTracer_del;
@@ -785,8 +795,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
 
 	if(flagModel == SED || flagModel == EPIFAUNA || flagModel == LAND_BASED){
 		/* Get the max change in the sediment variables */
-		Get_Max_Flux_Change(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, del, &maxSed_del, &sed_ind_unstable_var,
-				llogfp);
+		Get_Max_Flux_Change(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, del, &maxSed_del, &sed_ind_unstable_var, &cat_involved, llogfp);
 		offset_int = bm->ntracer;
 		if (maxSed_del > max_del) {
 			max_del = maxSed_del;
@@ -799,8 +808,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
 
 	if(flagModel == EPIFAUNA || flagModel == LAND_BASED){
 		/* Get the max change in the epibenthic variables */
-		Get_Max_Flux_Change(bm, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux, bm->nepi, 2 * bm ->ntracer, del, &maxEpi_del, &epi_ind_unstable_var,
-				llogfp);
+		Get_Max_Flux_Change(bm, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux, bm->nepi, 2 * bm ->ntracer, del, &maxEpi_del, &epi_ind_unstable_var, &cat_involved, llogfp);
 		offset_int = 2 * bm->ntracer;
 		if (maxEpi_del > max_del) {
 			max_del = maxEpi_del;
@@ -813,8 +821,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
 
 	if(flagModel == ICE_BASED ){
 		/* Get the max change in the epibenthic variables */
-		Get_Max_Flux_Change(bm, boxLayerInfo->localICETracers, boxLayerInfo->localICEFlux, bm->ntracer, bm ->ntracer, del, &maxIce_del, &ice_ind_unstable_var,
-				llogfp);
+		Get_Max_Flux_Change(bm, boxLayerInfo->localICETracers, boxLayerInfo->localICEFlux, bm->ntracer, bm ->ntracer, del, &maxIce_del, &ice_ind_unstable_var, &cat_involved, llogfp);
 		offset_int = 2 * bm->ntracer;
 		if (maxIce_del > max_del) {
 			max_del = maxIce_del;
@@ -825,31 +832,43 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
 		}
 	}
 	/* Set a new time step size */
-	*dtsz = tol_relax * RelTol / max_del;
+	*dtsz = RelTol / max_del;
 
 	/* Check if the new step size (unit: second) is too small_num, or not. */
 	/* minimum time step reduced */
     
 	if (*dtsz < 0.1) {
-		fprintf(llogfp, "Time step size %e (seconds) is too small.\n", *dtsz);
+        
+        if (cat_involved && catastrophic_event_occuring) {
+            fprintf(llogfp, "Time step size %e (seconds) is too small, but due to catastrophic event so letting it through\n", *dtsz);
+            
+            fprintf(llogfp, "Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt,
+                    ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
+                    bm->current_box, bm->current_layer);
+            
+            warn("Time: %e Catastrophic Event has caused UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt, ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
+            
+        } else {
+            fprintf(llogfp, "Time step size %e (seconds) is too small.\n", *dtsz);
 
-		fprintf(llogfp, "Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt,
+            fprintf(llogfp, "Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt,
 				ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
 				bm->current_box, bm->current_layer);
 
-		printf("Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt,
+            printf("Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt,
 				ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
 				bm->current_box, bm->current_layer);
 
-		printf("Try setting ecotest to '4' or higher in your biology input file. Redo your run and look at the bottom of your log.txt output file\n");
-		fflush(llogfp);
-		Textfile_Dump(bm, llogfp);
+            printf("Try setting ecotest to '4' or higher in your biology input file. Redo your run and look at the bottom of your log.txt output file\n");
+            fflush(llogfp);
+            Textfile_Dump(bm, llogfp);
 
-		/* This quit is broken go for something simpler
-		 quit("Time step size %e (seconds) is too small due to UNstable vari. %s in box %d-%d\n",
-		 *dtsz, Varname[ind_unstable_var].name, bm->current_box, bm->current_layer);
-		 */
-		quit(" ");
+            /* This quit is broken go for something simpler
+             quit("Time step size %e (seconds) is too small due to UNstable vari. %s in box %d-%d\n",
+             *dtsz, Varname[ind_unstable_var].name, bm->current_box, bm->current_layer);
+             */
+            quit(" ");
+        }
 	}
 
 	/* deduct the time left (if <0.1 second remaining include it also) */

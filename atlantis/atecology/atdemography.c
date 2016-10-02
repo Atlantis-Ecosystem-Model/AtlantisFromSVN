@@ -1560,7 +1560,7 @@ void Recruit_Migration(MSEBoxModel *bm, int species, int wclayer, int stock_id, 
 							break;
 					}
 
-					fprintf(bm->logFile, "recruit_outside = %d, MIGRATION[species].recruit[ngene][mid]= %e\n", recruit_outside, MIGRATION[species].recruit[ngene][mid]);
+					//fprintf(bm->logFile, "recruit_outside = %d, MIGRATION[species].recruit[ngene][mid]= %e\n", recruit_outside, MIGRATION[species].recruit[ngene][mid]);
 
 
 					if (recruit_outside) {
@@ -1572,15 +1572,15 @@ void Recruit_Migration(MSEBoxModel *bm, int species, int wclayer, int stock_id, 
 							MIGRATION[species].DEN[ngene][mid] += MIGRATION[species].recruit[ngene][mid]; // As all in youngest cohort maps to ngene not cohort in Migration
 							//MIGRATION[species].recruit[ngene][mid] = EMBRYO[species].BulkRecruits[ngene] * enviro_scalar;
 
-							fprintf(bm->logFile, "MIGRATION[species].DEN[ngene][mid] = %e\n",MIGRATION[species].DEN[ngene][mid]);
+							//fprintf(bm->logFile, "MIGRATION[species].DEN[ngene][mid] = %e\n",MIGRATION[species].DEN[ngene][mid]);
 							// Update size here too - used to reset to KMIG each year, but that is erroneous
 							MIGRATION[species].SN[ngene][mid] = (oldSN * oldDEN + KWSR_sp *	MIGRATION[species].recruit[ngene][mid]) /
 									(MIGRATION[species].recruit[ngene][mid] + oldDEN + small_num);
 							MIGRATION[species].RN[ngene][mid] = (oldRN * oldDEN + KWRR_sp *	MIGRATION[species].recruit[ngene][mid]) /
 									(MIGRATION[species].recruit[ngene][mid] + oldDEN + small_num);
 
-							fprintf(bm->logFile, "MIGRATION[species].SN[ngene][mid] = %e\n", MIGRATION[species].SN[ngene][mid]);
-							fprintf(bm->logFile, "MIGRATION[species].RN[ngene][mid] = %e\n", MIGRATION[species].RN[ngene][mid]);
+							//fprintf(bm->logFile, "MIGRATION[species].SN[ngene][mid] = %e\n", MIGRATION[species].SN[ngene][mid]);
+							//fprintf(bm->logFile, "MIGRATION[species].RN[ngene][mid] = %e\n", MIGRATION[species].RN[ngene][mid]);
 						}
 					}
 					//abort();

@@ -205,6 +205,7 @@ int		*DiagTolflag;	/* Diagnostics - Flag vector for tolerance checking variables
 int		*DiagBioflag;   /* Diagnostics - Flag vector for flag_id checking variables, 1=yes, 0=no*/
 int		*DiagActiveflag; /* Diagnostics - Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
 
+int     *CatTolflag;  /* Flag vector for saying whether to relax tolerance if there is a catastrophic event, 1=yes, 0=no*/
 
 double *****DIET_check;
 /*******************************************************************
