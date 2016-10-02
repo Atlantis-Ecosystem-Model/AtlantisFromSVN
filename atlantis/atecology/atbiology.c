@@ -840,13 +840,15 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
 	if (*dtsz < 0.1) {
         
         if (cat_involved && catastrophic_event_occuring) {
-            fprintf(llogfp, "Time step size %e (seconds) is too small, but due to catastrophic event so letting it through\n", *dtsz);
+            fprintf(llogfp, "Time step size %e (seconds) is too small so reset to 0.1 secs, due to catastrophic event so letting it through\n", *dtsz);
             
             fprintf(llogfp, "Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt,
                     ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
                     bm->current_box, bm->current_layer);
             
             warn("Time: %e Catastrophic Event has caused UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt, ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
+            
+            *dtsz = 0.1;
             
         } else {
             fprintf(llogfp, "Time step size %e (seconds) is too small.\n", *dtsz);
