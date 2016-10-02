@@ -1205,13 +1205,12 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 		Print_Diagnostic_Grazing(bm, llogfp, guildcase, spGRAZEinfo);
 	}
 
-	/**/
-	//if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox) && (chrt == 0)) {
-    if ((guildcase >16) && (guildcase < 19) && bm->newmonth) {
+	/**
+	if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox) && (chrt == 0)) {
 		fprintf(llogfp, "Time: %e box%d-%d %s-%d, Growth: %.20e Resp: %.20e Density: %.20e\n",
 			bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, sp_Growth, Resp, Density);
 	}
-	/**/
+	**/
 
 	assert((_finite(*Growth)));
 

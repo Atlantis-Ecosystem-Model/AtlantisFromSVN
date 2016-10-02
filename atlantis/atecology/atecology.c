@@ -2636,7 +2636,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 											FunctGroupArray[guild].growth[cohort] - FunctGroupArray[guild].mortality[cohort]
 											- (double)grazeEaten;
 
-									/**/
+									/**
 									if(guild == bm->which_check && bm->newmonth){
 										fprintf(llogfp,"Time: %e box%d-%d %s biom: %.20e, epiwcflux: %.20e, growth: %.20e, mort: %.20e, eaten: %Le\n",
 												bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode,
@@ -2644,7 +2644,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 												boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[0]],
 												FunctGroupArray[guild].growth[0], FunctGroupArray[guild].mortality[0], grazeEaten);
 									}
-									/**/
+									**/
 
 									if(bm->track_atomic_ratio == TRUE){
 

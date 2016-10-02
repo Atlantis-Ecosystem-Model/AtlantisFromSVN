@@ -2478,6 +2478,10 @@ void Do_Stocking_Restoration(MSEBoxModel *bm, HABITAT_TYPES habitatType) {
                     break;
                 }
             }
+            
+            /* Identify the location as having had a "catastrophic shock" so it will accept the big step change in biomass */
+            bm->boxes[bm->current_box].catastrophic_location = 1;
+            bm->boxes[bm->current_box].catastrophic_date = bm->dayt;
         }
     }
     
