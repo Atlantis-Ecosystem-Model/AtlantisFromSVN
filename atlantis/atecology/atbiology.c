@@ -880,6 +880,9 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
 		*dtsz = old_time_left;
 		*time_left = 0.0;
 	}
+    
+    //fprintf(llogfp,"Time: %e box%d-%d has dtsz: %e set by %s\n", bm->dayt, bm->current_box, bm->current_layer, *dtsz, Varname[ind_unstable_var]);
+    
 }
 /**
  * \brief Dynamic integeration - use one-step method to integrate all dynamic

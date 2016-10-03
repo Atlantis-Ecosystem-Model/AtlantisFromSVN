@@ -803,13 +803,13 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	 **/
     
 
+    /*
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-    //if (guildcase == bm->which_check) {
 		fprintf(llogfp,
-				"Vert_Mortality outcomes: guildcase = %d, chrt = %d, stage = %d, nums = %e, starving = %e, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, SBtoDR = %.20e, FDStoDR = %.20e, waste = %.20e\n",
-				guildcase, chrt, stage, nums, starving, mL, mQ, pred_mort, nat_mort, *mort, SBtoDR, FDStoDR, *waste);
+				"Vert_Mortality outcomes: guildcase = %d, chrt = %d, stage = %d, nums = %e, starving = %e, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, SBtoDR = %.20e, FDStoDR = %.20e, waste = %.20e mO: %e, mS: %e, mE: %e, starving: %e, RelSmother: %e\n",
+				guildcase, chrt, stage, nums, starving, mL, mQ, pred_mort, nat_mort, *mort, SBtoDR, FDStoDR, *waste, mO, mS, mE, starving, RelSmother);
 	}
-
+    */
 
 	return;
 

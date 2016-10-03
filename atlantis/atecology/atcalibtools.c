@@ -378,11 +378,11 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 						for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
 							if (spmigrate && (((MIGRATION[sp].StartDay[pid][qid] > MIGRATION[sp].EndDay[pid][qid]) && (bm->TofY < MIGRATION[sp].Return_Now[qid][pid]))
 									|| ((MIGRATION[sp].StartDay[pid][qid] > MIGRATION[sp].EndDay[pid][qid]) && (bm->TofY > MIGRATION[sp].Leave_Now[qid][pid])))) {
-                                relSN = MIGRATION[sp].SN[n][ij] / (initVERTinfo[sp][n][SN_id] + small_num);
-                                relRN = MIGRATION[sp].RN[n][ij] / (initVERTinfo[sp][n][RN_id] + small_num);
-                                relDEN = MIGRATION[sp].DEN[n][ij] / (initVERTinfo[sp][n][DEN_id] + small_num);
+                                relSN = MIGRATION[sp].SN[n][qid] / (initVERTinfo[sp][n][SN_id] + small_num);
+                                relRN = MIGRATION[sp].RN[n][qid] / (initVERTinfo[sp][n][RN_id] + small_num);
+                                relDEN = MIGRATION[sp].DEN[n][qid] / (initVERTinfo[sp][n][DEN_id] + small_num);
                                 
-								fprintf(llogfp, "%s, cohort %d - migration %d underway (relsn: %e relrn: %e relden: %e as sn: %e rn: %e den: %e and return %d)\n", FunctGroupArray[sp].groupCode, n, qid, relSN, relRN, relDEN, MIGRATION[sp].SN[n][ij], MIGRATION[sp].RN[n][ij], MIGRATION[sp].DEN[n][ij], MIGRATION[sp].Return_Now[qid][pid]);
+								fprintf(llogfp, "%s, cohort %d - migration %d underway (relsn: %e relrn: %e relden: %e as sn: %e rn: %e den: %e and return %d)\n", FunctGroupArray[sp].groupCode, n, qid, relSN, relRN, relDEN, MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].Return_Now[qid][pid]);
 							}
 						}
                         

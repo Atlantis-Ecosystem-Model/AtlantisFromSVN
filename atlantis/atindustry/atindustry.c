@@ -257,6 +257,10 @@ void Do_Simple_Dredging(MSEBoxModel *bm, double ***newwc, double ***newsed) {
     
     if (!dredge_spill) {
         bm->dredge_started = -1;  // Reset for next time
+        for(b=0; b<bm->nbox; b++) {
+            bm->boxes[b].smother_mort = 0.0;
+        }
+        
         return;
     }
     
@@ -277,8 +281,9 @@ void Do_Simple_Dredging(MSEBoxModel *bm, double ***newwc, double ***newsed) {
     spill_mass = dredge_spill * 1000.0 * bm->dt/86400.0;  // so now in mg per time-step = max mass that can be dredged
     for(b=0; b<bm->nbox; b++) {
         if (bm->boxes[b].type != BOUNDARY) {
-            /* Initialise dredge activity */
+            /* Initialise dredge activity and smothering */
             newwc[b][0][dredgeAct_i] = 0.0;
+            bm->boxes[b].smother_mort = 0.0;
 
            // fprintf(bm->logFile, "Time: %e box %d dredge_path: %d time_operating: %d\n", bm->dayt, b, bm->boxes[b].dredge_path, time_operating);
             
@@ -327,7 +332,7 @@ void Do_Simple_Dredging(MSEBoxModel *bm, double ***newwc, double ***newsed) {
                 for(n=0; n<sm->ntr; n++) {
                     if( bm->tinfo[n].insed && bm->tinfo[n].partic && bm->tinfo[n].can_be_moved && !bm->tinfo[n].isabs) {
                         
-                        //fprintf(bm->logFile, "Time: %e box %d %s partic wc starts: %e sed amt starts: %e\n", bm->dayt, b, bm->tinfo[n].name, newwc[b][0][n], newsed[b][tk][n]);
+                        fprintf(bm->logFile, "Time: %e box %d %s partic wc starts: %e sed amt starts: %e\n", bm->dayt, b, bm->tinfo[n].name, newwc[b][0][n], newsed[b][tk][n]);
                         
                         /* Particulate  tracers - assuming that heavier particles aren't resuspended as easily as the dredge fines */
                         particle_size_scalar = bm->dredge_fines_psize / (bm->tinfo[n].psize + small_num);
@@ -336,7 +341,7 @@ void Do_Simple_Dredging(MSEBoxModel *bm, double ***newwc, double ***newsed) {
                         newwc[b][0][n] = (newwc[b][0][n] * bp->volume[0] + particle_size_scalar * prop_spill * newsed[b][tk][n] * dredge_vol) / newwcvol;  // Only spilled material enters the water column
                         newsed[b][tk][n] -= (prop_spill * newsed[b][tk][n] * dredge_vol) / (sm->dz[tk] * bp->area);  // Adjust the sediment values accordingly - to remove the entire dredged material content (notice that don't include particle_size_scalar as its not been spilt its actually been removed to the dredge barge
                         
-                        //fprintf(bm->logFile, "Time: %e box %d %s now has wc amt: %e sed amt : %e vol: %e dredge_vol: %e newwcvol: %e sed_dz: %e area: %e prop_spill: %e particle_size_scalar: %e\n", bm->dayt, b, bm->tinfo[n].name, newwc[b][0][n], newsed[b][tk][n], bp->volume[0], dredge_vol, newwcvol, sm->dz[tk], bp->area, prop_spill, particle_size_scalar);
+                        fprintf(bm->logFile, "Time: %e box %d %s now has wc amt: %e sed amt : %e vol: %e dredge_vol: %e newwcvol: %e sed_dz: %e area: %e prop_spill: %e particle_size_scalar: %e\n", bm->dayt, b, bm->tinfo[n].name, newwc[b][0][n], newsed[b][tk][n], bp->volume[0], dredge_vol, newwcvol, sm->dz[tk], bp->area, prop_spill, particle_size_scalar);
                         
                     } else if( bm->tinfo[n].insed && bm->tinfo[n].dissol && bm->tinfo[n].can_be_moved && !bm->tinfo[n].isabs) {
 

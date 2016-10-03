@@ -4180,8 +4180,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
                             fflush(llogfp);
 						 }
 						**/
-
-
+                        
 	//					fprintf(bm->logFile, "%s:%d - SN: %e, RN: %e, NUMS: %e\n",
 	//						FunctGroupArray[guild].groupCode, cohort,
 	//						boxLayerInfo->localWCFlux[FunctGroupArray[guild].structNTracers[cohort]],

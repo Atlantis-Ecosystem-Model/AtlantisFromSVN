@@ -71,11 +71,12 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
 			depvol += m[n]/bm->tinfo[n].i_conc;
 			solidvol += m[n]/bm->tinfo[n].b_dens;
 
+            /*
 			if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart)){
-            //if(bp->n == bm->checkbox)
 				fprintf(llogfp, "Time: %e, box%d %s depvol: %e (m: %e, i_conc: %e) and solidvol: %e, b_dens: %e\n",
 					bm->dayt, bp->n, bm->tinfo[n].name, depvol, m[n], bm->tinfo[n].i_conc, solidvol, bm->tinfo[n].b_dens);
 			}
+             */
 		}
     }
 
@@ -86,9 +87,11 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
     depdz = depvol/bp->area;
     newpor = 1.0 - solidvol/depvol;
 
+    /*
 	if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart))
 		fprintf(llogfp, "Time: %e, box%d newpor: %e\n", bm->dayt, bp->n, newpor);
-
+     */
+    
     /* Check for sensible porosity value - this should not be a problem
      * as the bulk density (b_dens) of a tracer should be greater than
      * its initial deposit concentration (i_conc)
@@ -169,7 +172,13 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
 				     +frac*m[n]
 				     +entrained )/newvol;
                 
+                /*
+                if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart)){
+                    fprintf(llogfp, "Time: %e, box%d %s newsed: %e oldval: %e oldvol: %e frac: %e m: %e entrained: %e (newwc: %e thisdepvol: %e newpor: %e entrained_psize: %e psize: %e\n", bm->dayt, bp->n, bm->tinfo[n].name, newsed[tk][n], oldval, oldvol, frac, m[n], entrained, newwc[0][n], thisdepvol, newpor, bm->entrained_psize, bm->tinfo[n].psize);
+                }
+                */
 
+                
 
 		/* Calculate new concentration for dissolved tracers,
 		 * including entrained water from the bottom of
