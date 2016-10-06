@@ -903,6 +903,12 @@ void VertSeasonalDistXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 		cohort = juv_id;
 		// Get rid of the 'juv' text on the end.
 		*(speciesStr + strlen(speciesStr) - 3) = '\0';
+
+		/* Add in some error checking */
+		if (strstr(speciesStr, "juv") != NULL) {
+			quit("ERROR: The parameter %s in your biology.prm file is not the correct format. Please edit and try again\n", str);
+
+		}
 	}
 	index = atoi(strchr(speciesStr, '_') + 2);
 
