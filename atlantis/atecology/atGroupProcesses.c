@@ -2027,6 +2027,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 	int predcase_sp = (int) (FunctGroupArray[guild].speciesParams[predcase_id]);
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 	double loss;
+    double distrib_scalar = 1.0;
 	double avail_Ice_Bact = 0.0;
     int stage = FunctGroupArray[guild].cohort_stage[cohort];
     int is_constrained = 0;
@@ -2054,6 +2055,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
                 qrt = FunctGroupArray[guild].moveEntryIndex;
                 if (!FunctGroupArray[guild].distrib[bm->current_box][qrt][stage]) {
                     is_constrained = 1;
+                    distrib_scalar = 0.0;
                 }
             }
         }
@@ -2064,9 +2066,9 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
         // This means this so all epibenthos can now trigger habitat limitation
         // Removed habitat_dependency of this test
         if (FunctGroupArray[guild].speciesParams[flag_lim_id] == simple_ben_lim) {
-            eatBiomass = max(small_num, biomass * (1.0 - biomass / (FunctGroupArray[guild].speciesParams[max_id] * area_hab + small_num)));
+            eatBiomass = max(small_num, biomass * (1.0 - biomass / (FunctGroupArray[guild].speciesParams[max_id] * area_hab * distrib_scalar + small_num)));
         } else if (FunctGroupArray[guild].speciesParams[flag_lim_id] == ersem_ben_lim) {
-            NumSp = biomass - FunctGroupArray[guild].speciesParams[low_id] * area_hab;
+            NumSp = biomass - FunctGroupArray[guild].speciesParams[low_id] * area_hab * distrib_scalar;
             if (NumSp > 0.0) {
                 x_Sp = NumSp * Util_Mich_Ment(NumSp, FunctGroupArray[guild].speciesParams[sat_id] * area_hab);
                 Crwd_Effect = 1.0 - Util_Mich_Ment(x_Sp, FunctGroupArray[guild].speciesParams[thresh_id] * area_hab);
@@ -2077,9 +2079,10 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
             eatBiomass = biomass;
         }
                 
-        /* If not in their allowed distribution zero the interactive biomass */
+        /* If not in their allowed distribution zero the interactive biomass and allowed consumption */
         if (is_constrained) {
             eatBiomass = 0.0;
+            Crwd_Effect = 0.0;
         }
          
 		/* Calculate the oxygen limitation */
@@ -2170,9 +2173,11 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 		Update_Detritus(bm, boxLayerInfo, EPIFAUNA, guild, guild, cohort, llogfp);
 		Update_Debug_Info(bm, boxLayerInfo, EPIFAUNA, guild, cohort, llogfp);
                 
-        /* If not in their allowed distribution set mortality = to entire biomass */
+        /* If not in their allowed distribution set mortality = to entire biomass and zero out presence in that box */
         if (is_constrained) {
             FunctGroupArray[guild].mortality[cohort] = biomass;
+            boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]] = 0.0;
+            boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]] = 0.0;
         }
 
 		//if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
