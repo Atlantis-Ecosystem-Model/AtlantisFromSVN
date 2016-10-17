@@ -127,8 +127,8 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
     }
     
     if (bm->flagindustry_on == TRUE) {
-        Add_Phyio_Chem_Tracer(bm, llogfp, i++, "DredgeActivity", &dredgeAct_i, 1, 0, 0, NULL, NULL);
-        Add_Phyio_Chem_Tracer(bm, llogfp, i++, "ShipActivity", &shipAct_i, 1, 0, 0, NULL, NULL);
+        Add_Phyio_Chem_Tracer(bm, llogfp, i++, "DredgeActivity", &dredgeAct_i, 0, 0, 0, NULL, NULL);
+        Add_Phyio_Chem_Tracer(bm, llogfp, i++, "ShipActivity", &shipAct_i, 0, 0, 0, NULL, NULL);
     }
     return;
 }

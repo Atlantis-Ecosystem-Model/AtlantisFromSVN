@@ -2012,7 +2012,7 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
  *
  */
 int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	int preyID, hab, prey_chrt;
+	int preyID, hab, prey_chrt, qrt;
 	double *tracerArray = getTracerArray(boxLayerInfo, habitatType);
 	double biomass, eatBiomass, hO_SP, area_hab, NumSp, x_Sp, BB_scale, realised_mum;
 	double Crwd_Effect = 1.0;
@@ -2028,6 +2028,8 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 	double loss;
 	double avail_Ice_Bact = 0.0;
+    int stage = FunctGroupArray[guild].cohort_stage[cohort];
+    int is_constrained = 0;
 
     if(verbose)
         fprintf(llogfp,"Doing Epibenthic_Invert_Process\n");
@@ -2045,6 +2047,18 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 
 		eatBiomass = biomass;
 		area_hab = Get_Species_Area_Hab(bm, guild, cohort, boxLayerInfo);
+        
+        /* Extra check on their allowed distribution */
+        if (bm->flag_invert_distrib) {
+            if (FunctGroupArray[guild].speciesParams[ddepend_move_id] == invert_distrib) {
+                qrt = FunctGroupArray[guild].moveEntryIndex;
+                if (!FunctGroupArray[guild].distrib[bm->current_box][qrt][stage]) {
+                    is_constrained = 1;
+                }
+            }
+        }
+
+                
 
 		// Removed check that saw only groups with if FunctGroupArray[guild].diagTol < 2 have this check, that is now covered in read in instead
         // This means this so all epibenthos can now trigger habitat limitation
@@ -2062,7 +2076,12 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
             }
             eatBiomass = biomass;
         }
-
+                
+        /* If not in their allowed distribution zero the interactive biomass */
+        if (is_constrained) {
+            eatBiomass = 0.0;
+        }
+         
 		/* Calculate the oxygen limitation */
 		hO_SP = Oxygen(bm->O2case, O2, FunctGroupArray[guild].speciesParams[KO2_id], FunctGroupArray[guild].speciesParams[KO2LIM_id],
 				FunctGroupArray[guild].speciesParams[mD_id]);
@@ -2120,7 +2139,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 				}
 			}
 		}
-
+                
 		/** BFS also take up DR, leading to transfer to the bay bed  **/
         FunctGroupArray[guild].transDR[cohort] = DR * FunctGroupArray[guild].CLEAR[cohort] * FunctGroupArray[guild].speciesParams[k_trans_id];
 		if (FunctGroupArray[guild].diagTol < 2) {
@@ -2145,12 +2164,16 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 		 Production of detritus, release of NH3 - Benthic feeders produce both NH3 and
 		 labile detritus. There are different fractions for feeding on labile detritus.
 		 **/
-		Invert_Activities(bm, boxLayerInfo, habitatType, llogfp, guild, cohort, biomass, FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id], boxLayerInfo->PB_DL, boxLayerInfo->PB_DR, boxLayerInfo->BB_DL, boxLayerInfo->BB_DR, p_PBben,BB_scale, (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id], FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed
-						* boxLayerInfo->sDLscale, DRsed, GRAZEinfo);
+		Invert_Activities(bm, boxLayerInfo, habitatType, llogfp, guild, cohort, biomass, FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id], boxLayerInfo->PB_DL, boxLayerInfo->PB_DR, boxLayerInfo->BB_DL, boxLayerInfo->BB_DR, p_PBben,BB_scale, (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id], FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed * boxLayerInfo->sDLscale, DRsed, GRAZEinfo);
 
 		/* Update the detritus arrays */
 		Update_Detritus(bm, boxLayerInfo, EPIFAUNA, guild, guild, cohort, llogfp);
 		Update_Debug_Info(bm, boxLayerInfo, EPIFAUNA, guild, cohort, llogfp);
+                
+        /* If not in their allowed distribution set mortality = to entire biomass */
+        if (is_constrained) {
+            FunctGroupArray[guild].mortality[cohort] = biomass;
+        }
 
 		//if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
         if ((guild == bm->which_check) && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {

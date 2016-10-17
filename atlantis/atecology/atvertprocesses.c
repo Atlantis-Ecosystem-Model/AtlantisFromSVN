@@ -794,6 +794,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	stock_id = bm->group_stock[guildcase][bm->current_box][bm->current_layer];
 	bm->calcTrackedMort[guildcase][chrt][stock_id][ongoingM1_id] += (mortality_scalar * ((nat_mort + pred_mort) * FunctGroupArray[guildcase].speciesParams[Mdt_id]));
     bm->calcTrackedMort[guildcase][chrt][stock_id][ongoingIndust_id] += (FunctGroupArray[guildcase].indust_dead[chrt][bm->current_box] * FunctGroupArray[guildcase].speciesParams[Mdt_id]);
+    bm->calcTrackedMort[guildcase][chrt][stock_id][ongoingStress_id] += (mortality_scalar * RelSmother * nums * FunctGroupArray[guildcase].speciesParams[Mdt_id]);
 
 	/**
 	 if((bm->dayt > bm->checkstart) && ((guildcase == FMM_id) || (guildcase == FMN_id)) && bm->newweek){

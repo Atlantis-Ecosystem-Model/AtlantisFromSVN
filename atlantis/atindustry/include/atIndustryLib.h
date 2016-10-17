@@ -115,7 +115,7 @@ void Close_Industry_Output_Files(MSEBoxModel *bm);
 void Open_Industry_Output_Files(MSEBoxModel *bm);
 void Set_Industry_Index_Names(MSEBoxModel *bm);
 
-void Read_Shipping_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...));
+void Read_Shipping_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, int *rid, void(*err)(char *format, ...));
 
 int Read_Industry_Parameters(MSEBoxModel *bm, char *filename);
 void Setup_Ship_IDs(MSEBoxModel *bm, TimeSeries *ts);

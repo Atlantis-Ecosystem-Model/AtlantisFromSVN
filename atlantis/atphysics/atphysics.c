@@ -489,15 +489,21 @@ void initPhysics(MSEBoxModel *bm) {
         }
         Setup_Channel_info(bm);
         
+        /* Dredge time steps */
+        readkeyprm_i(pfp, "dredge_dt", &bm->dredge_dt);
+        
+        /* Now find max dredge period to cover the path */
         counter = bm->nbox;
         readkeyprm_darray(pfp, dredge_path, &bnd_type, &counter);
         bm->dredge_period = 0;
         for (b = 0; b < bm->nbox; b++) {
             bm->boxes[b].dredge_path = (int) (bnd_type[b]);
-            if (bm->dredge_period < bm->boxes[b].dredge_path)
-                bm->dredge_period = bm->boxes[b].dredge_path;
+            if (bm->dredge_period < (bm->boxes[b].dredge_path * bm->dredge_dt )) {
+                bm->dredge_period = bm->boxes[b].dredge_path * bm->dredge_dt;
+            }
         }
         bm->dredge_started = -1;
+        
         /* Read in rate of excavation of dredge */
         readkeyprm_d(pfp, "dredge_rate", &bm->dredge_rate);
 
@@ -510,6 +516,12 @@ void initPhysics(MSEBoxModel *bm) {
         /* Read in particle size of dredge material */
         readkeyprm_d(pfp, "dredge_fines_psize", &bm->dredge_fines_psize);
         bm->entrained_psize = bm->dredge_fines_psize;
+        
+        /* Read in smotehr decay coefficient */
+        readkeyprm_d(pfp, "smother_coefft", &bm->smother_coefft);
+
+        /* Read in smotehr decay coefficient */
+        readkeyprm_d(pfp, "smother_thresh", &bm->smother_thresh);
         
         for (b = 0; b < bm->nbox; b++) {
             bm->boxes[b].land.ship_transits = Util_Alloc_Init_1D_Int(bm->K_num_vessel_sizes, 0);
@@ -623,15 +635,15 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
         Do_Simple_Shipping(bm, newwctr, newsedtr);
         Do_Simple_Dredging(bm, newwctr, newsedtr);
     }
-
+    
 	/* Add source/sink terms for this time */
 	if (bm->injection == 1)
 		sourceSink(bm, newwctr, llogfp);
-    
+
     /* Handle light from input forcing files*/
     solarIrradiance(bm, newwctr, llogfp);
     
- 	/* Gas exchange with atmosphere */
+    /* Gas exchange with atmosphere */
 	if (bm->atmospherics == 1)
 		gasExchange(bm, newwctr);
     
@@ -648,24 +660,24 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->resuspension == 1)
 		resuspendBM(bm, newwctr, newsedtr, llogfp);
 
-	/* Settling, water column. This routine
+    /* Settling, water column. This routine
 	 * calls the deposit() routine to
 	 * add material to the sediments.
 	 */
 	if (bm->settling == 1)
 		settleBMwc(bm, newwctr, newsedtr, llogfp);
 
-	/* FIX - Compaction, sediments */
+    /* FIX - Compaction, sediments */
 
 	/* Bioirrigation */
 	if (bm->bioirrigation == 1)
 		bioirrig(bm, newwctr, newsedtr);
 
-	/* Bioturbation - only do it if switched on */
+    /* Bioturbation - only do it if switched on */
 	if (bm->bioturbation == 1)
 		bioturb(bm, newwctr, newsedtr);
 
-	/* FIX - There may be other non-biological processes,
+    /* FIX - There may be other non-biological processes,
 	 * such as pressure gradient driven flows, which cause
 	 * diffusion and exchange - see Ian Websters summary
 	 * paper
@@ -678,11 +690,11 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->horiz_diffusion == 1)
 		hdiffBMwc(bm, newwctr, llogfp);
 
- 	/* Horizontal diffusion to fill holes in transport models. */
+    /* Horizontal diffusion to fill holes in transport models. */
     if (bm->fill_zero_exchange == 1)
         filler_hdiffBMwc(bm, newwctr, llogfp);
 
- 	/* Vertical diffusion within water column.
+    /* Vertical diffusion within water column.
 	 * This process should be done after all other non-forced
 	 * vertical processes, so that vertical gradients
 	 * introduced by sources and sinks (or other things)
@@ -692,7 +704,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->vert_diffusion == 1)
 		vdiffBMwc(bm, newwctr);
 
-	/* Vertical mixing. This is forced mixing to compensate for
+    /* Vertical mixing. This is forced mixing to compensate for
 	 * the lack of vertical mixing and exchange in some sets
 	 * of calculated exchanges in multilayed model geometries.
 	 * Allows for upwelling even when only explicitly
@@ -700,7 +712,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->vert_mix == 1)
 		vertical_mixing(bm, newwctr);
 
-	/* Transport, water column.
+    /* Transport, water column.
 	 * This should be the last of the explicit physics processes
 	 * to be done.
 	 */
@@ -713,7 +725,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 		tracerForcingBM(bm, newwctr,newsedtr,  &(bm->tempinput));
 	}
     
-	/* Salinity forcing in the water column.
+    /* Salinity forcing in the water column.
 	 */
 	if (bm->use_saltfiles){
 		tracerForcingBM(bm, newwctr, newsedtr, &(bm->saltinput));
@@ -731,13 +743,13 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 		}
 	}
 
-	/* Apply the scalars */
+    /* Apply the scalars */
 	Ecology_Apply_Environ_Scalars(bm, newwctr, newsedtr);
     
 	/* Update eddy values */
 	Eddy_Strength_Update(bm);
     
- 	/* Saturation check - make sure everything
+    /* Saturation check - make sure everything
 	 is still in whack before continuing */
 	Saturation_Check(bm, newwctr, newsedtr);
 
@@ -749,11 +761,11 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
     /* Sanity check on tracer state */
     Tracer_Sanity_Check(bm, newwctr, newsedtr);
 
-	/* Update the next time to write out the inputs or exports file - do it once both files are written out.*/
+    /* Update the next time to write out the inputs or exports file - do it once both files are written out.*/
 	if (bm->t >= bm->inputs_toutNext){
 		bm->inputs_toutNext = bm->t + bm->inputs_tout;
 	}
-    
+        
 }
 
 void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg) {

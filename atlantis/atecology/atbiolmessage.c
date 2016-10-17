@@ -111,6 +111,7 @@ static FILE *specificmortfp;
 static FILE *mortppfp;
 static FILE *specificmortppfp;
 static FILE *industmortfp;
+static FILE *stressmortfp;
 
 /* The diet check output file */
 static FILE *dietCheckfp;
@@ -145,6 +146,7 @@ static FILE * Init_AgeBiom_File(MSEBoxModel *bm);
 static FILE * Init_AnnualAgeBiom_File(MSEBoxModel *bm);
 static FILE * Init_DetailedDietCheck_File(MSEBoxModel *bm);
 static FILE * Init_IndustMortEst_File(MSEBoxModel *bm);
+static FILE * Init_StressMortEst_File(MSEBoxModel *bm);
 
 static void Write_VirginBiomass(FILE *fid, MSEBoxModel *bm);
 static void Write_Regional_Biomass(FILE *fid, MSEBoxModel *bm);
@@ -160,6 +162,7 @@ static void Write_AgeBiomass(FILE *fid, MSEBoxModel *bm);
 static void Write_AnnualAgeBiomass(FILE *fid, MSEBoxModel *bm);
 static void Write_DetailedDietCheck(FILE *fid, MSEBoxModel *bm);
 static void Write_IndustryMort(FILE *fid, MSEBoxModel *bm);
+static void Write_StressMort(FILE *fid, MSEBoxModel *bm);
 
 static void Write_Biomass(MSEBoxModel *bm);
 static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, int sp);
@@ -896,8 +899,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 
 	if (verbose > 0)
 		printf("Doing Ecology_Calculate_Total_Abundance\n");
-
-
+    
 	if (call_type < -1)
 		bm->coming_to_end = 1;
 	else
@@ -1081,15 +1083,18 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 			    if (bm->t >= bm->tsumoutnext && bm->t > 0 && bm->TofY != 0){
 					 /* Added for 2-03-2011 For Gary Griffith to enable advanced analysis */
 					if (flagstockout != 2){
-						Write_Biomass(bm);
+ 						Write_Biomass(bm);
 					}
 				}
 
 				if (bm->t >= bm->tsumoutnext || bm->t > bm->tstop - 86400.0) {
 				//if (bm->t > bm->tsumoutnext || bm->t > bm->tstop - 86400.0) {
+                    //fprintf(llogfp,"Time %e t: %e tsumoutnext: %e tstop: %e nextt: %e \n", bm->dayt, bm->t, bm->tsumoutnext, bm->tstop, (bm->t + bm->tsumout));
+
 					/* Every tsumout days of the run give stock state summary */
 					flagstockout = 1;
 					bm->tsumoutnext = bm->t + bm->tsumout;
+                    
 
 				}
 			}
@@ -1173,8 +1178,12 @@ void Open_Ecology_Output_Files(MSEBoxModel *bm) {
 	specificmortppfp = Init_SpecificPredMortEst_File(bm);
     
     /* Industry mortality - if industries active */
-    if(bm->flagindustry_on)
+    if(bm->flagindustry_on) {
         industmortfp = Init_IndustMortEst_File(bm);
+    
+    /* Stress mortality */
+        stressmortfp = Init_StressMortEst_File(bm);
+    }
     
 	/* Diet checks */
 	dietCheckfp = Init_DietCheck_File(bm);
@@ -1677,8 +1686,10 @@ void Ecology_Output_Mort_Estimates(MSEBoxModel *bm, FILE *llogfp) {
 	Write_Mort(mortfp, bm);
 	Write_SpecificMort(specificmortfp, bm);
     
-    if(bm->flagindustry_on)
+    if(bm->flagindustry_on){
         Write_IndustryMort(industmortfp, bm);
+        Write_StressMort(stressmortfp, bm);
+    }
 
 	return;
 
@@ -2051,9 +2062,6 @@ static void Write_MortPerPred(FILE *fid, MSEBoxModel *bm) {
 	if (verbose > 1)
 		fprintf(stderr, "Write mortality estimates\n");
 
-	/* Write time */
-	fprintf(fid, "Time: %e\n", bm->dayt);
-
 	/* Write mortality per pred values */
 	for (sp = 0; sp < totnum; sp++) {
 		flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
@@ -2202,6 +2210,74 @@ static void Write_IndustryMort(FILE *fid, MSEBoxModel *bm)
     return;
 }
 
+/****************************************************//**
+*
+*	\brief This routine outputs mortality due to
+*	disease/stress created by industrial activty - including dredging.
+*
+*/
+static FILE * Init_StressMortEst_File(MSEBoxModel *bm) {
+    FILE *fid;
+    char fname[BMSLEN];
+    int totnum = bm->K_num_tot_sp;
+    int sp, flag_sp;
+    
+    /** Create filename **/
+    sprintf(fname,"%sStressMort.txt",bm->startfname);
+    printf("Creating %s\n",fname);
+    
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("initStressMortFile: Can't open %s\n",fname);
+    
+    /** Column definitions **/
+    fprintf(fid,"Time");
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
+        if (flag_sp) {
+            fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
+        }
+    }
+    fprintf(fid,"\n");
+    
+    /* Return file pointer */
+    return(fid);
+}
+
+
+/**************************************************************************//**
+*
+*	\brief Routine to write out the stress induced mortality data
+*
+*****************************************************************************/
+static void Write_StressMort(FILE *fid, MSEBoxModel *bm)
+{
+    int sp = 0, flag_sp = 0, stock = 0, cohort = 0;
+    int totnum = bm->K_num_tot_sp;
+    long double tot_dead = 0.0;
+    
+    if ( verbose > 1)
+        fprintf(stderr,"Write mortality estimates\n");
+    
+    // Write output
+    fprintf(fid,"%e", bm->dayt);
+    
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
+        if (flag_sp) {
+            tot_dead = 0.0;
+            for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
+                for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
+                    tot_dead += bm->calcTrackedMort[sp][cohort][stock][finalStress_id];
+                }
+            }
+            fprintf(fid," %LE", tot_dead);
+        }
+    }
+    fprintf(fid,"\n");
+    
+    return;
+}
 
 /****************************************************//**
  *

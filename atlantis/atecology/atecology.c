@@ -1336,7 +1336,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 			printf("\nbox: %d, layer: %d, on day: %e, wcFlux: %e (wcFlux1: %e, wcFlux2: %e, wcFlux3: %e)\n", bm->current_box, bm->current_layer, bm->dayt, wcFlux, wcFlux1, wcFlux2, wcFlux3);
 
 			Textfile_Dump(bm, llogfp);
-			quit("Error on flux balance in water column cell on day: %e, in box: %d, layer: %d, wcFlux: %e\n", bm->dayt, bm->current_box, bm->current_layer,
+			warn("Error on flux balance in water column cell on day: %e, in box: %d, layer: %d, wcFlux: %e\n", bm->dayt, bm->current_box, bm->current_layer,
 					wcFlux);
 
 		}
@@ -2010,7 +2010,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 			Print_Flux(bm, SED, VERTinfo, noqnan_n_fail, 0, 0, 0, 0, 0, smFlux, 0, smFlux, 0, boxLayerInfo->localWCFlux, boxLayerInfo->localSEDFlux,
 					boxLayerInfo->localEPIFlux, llogfp);
 			Textfile_Dump(bm, llogfp);
-			quit("Error of flux balance in sediment box: %d on day: %e, smflux: %e\n", bm->current_box, bm->dayt, smFlux);
+			warn("Error of flux balance in sediment box: %d on day: %e, smflux: %e\n", bm->current_box, bm->dayt, smFlux);
 		}
 
 		if ((verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || (bm->debug == debug_prey_biology_process && bm->dayt
@@ -3168,7 +3168,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 					boxLayerInfo->localWCFlux, boxLayerInfo->localSEDFlux, boxLayerInfo->localEPIFlux, llogfp);
 
 			Textfile_Dump(bm, llogfp);
-			quit("Error of flux balance in Epibenthic box: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n", bm->current_box, bm->dayt,
+			warn("Error of flux balance in Epibenthic box: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n", bm->current_box, bm->dayt,
 					wcFlux, smFlux, epiFlux, TotFlux);
 		}
 	}
@@ -3633,7 +3633,7 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 			Print_Flux(bm, ICE_BASED, VERTinfo, noqnan_n_fail, 0, 0, 0, 0, 0, iceFlux, 0, iceFlux, 0, boxLayerInfo->localICEFlux, boxLayerInfo->localICEFlux,
 					boxLayerInfo->localICEFlux, llogfp);
 			Textfile_Dump(bm, llogfp);
-			quit("Error of flux balance in ice box: %d on day: %e, iceflux: %e\n", bm->current_box, bm->dayt, iceFlux);
+			warn("Error of flux balance in ice box: %d on day: %e, iceflux: %e\n", bm->current_box, bm->dayt, iceFlux);
 		}
 
 		if ((verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || (bm->debug == debug_prey_biology_process && bm->dayt

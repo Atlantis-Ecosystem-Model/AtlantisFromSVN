@@ -527,13 +527,13 @@ void sourcesink_init(MSEBoxModel *bm) {
 
     /* Read shipping information - if appropriate */
     if (bm->flagindustry_on) {
-        Read_Shipping_TS(bm, "Shipping_Schedule", &bm->ships, bm->t_units, warn);
+        Read_Shipping_TS(bm, "Shipping_Schedule", &bm->ships, bm->t_units, &bm->ships_rewind, warn);
         
         printf("Read dredge ts\n");
-        read_bm_ts(bm, "Dredge_Schedule", &bm->dredge, bm->t_units, "dredging", "g day-1", &bm->dredge_id, warn);
+        read_bm_ts_rewind(bm, "Dredge_Schedule", &bm->dredge, bm->t_units, "dredging", "g day-1", &bm->dredge_id, &bm->dredge_rewind, warn);
         
         /* Read precipitation time series, hydrodynamic time units */
-        read_bm_ts(bm, "Air_temperature", &bm->airtemp, tunit, "air_temperature", "celcius", &bm->airtemp_id, warn);
+        read_bm_ts_rewind(bm, "Air_temperature", &bm->airtemp, tunit, "air_temperature", "celcius", &bm->airtemp_id, &bm->airtemp_rewind, warn);
 
     }
 
@@ -662,7 +662,7 @@ void read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_unit
 
 	/* Open parameter file */
 	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
-		quit("read_bm_ts: Can't open %%s\n", bm->inputFolder, bm->forceIfname);
+		quit("read_bm_ts: Can't open %s%s\n", bm->inputFolder, bm->forceIfname);
 
 	/* Find time series name in parameter file */
 	set_keyprm_errfn(err);

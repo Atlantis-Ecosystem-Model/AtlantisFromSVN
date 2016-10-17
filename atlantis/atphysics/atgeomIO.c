@@ -511,6 +511,12 @@ void readBoxGeom(FILE *fp, char *name, Box *b)
 	 if((b->horizmix == 0) && (b->botz < 0.0)){
 		warn("Horizmix value for box %d is 0 in bgm file %s> This means you will have no horizontal mixing in this box.\n", b->n, name);
 	}
+    
+    /* Read whether this is a box where may have to relax the tolerance of the adpative difference method */
+    sprintf(key,"box%d.relax_tol",b->n);
+    skipToKeyEnd(fp,key);
+    if( fscanf(fp,"%d",&b->relax_tol) != 1 || b->relax_tol < 0 )
+        quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 
     /* Read box boundary, assumes polyline has not already
      * been allocated

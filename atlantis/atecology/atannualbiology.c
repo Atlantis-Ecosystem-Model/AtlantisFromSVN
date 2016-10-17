@@ -371,7 +371,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 	first_year = 0;
 
 	/* Write out annual stock size file */
-	Ecology_Calculate_Total_Abundance(bm, bm->dt, -1, llogfp);
+    Ecology_Calculate_Total_Abundance(bm, bm->dt, -1, llogfp);
 
 	/* Initialse mortality estimate arrays  - now dealt with in Ecology_Update_Invert_Cohorts()*/
 	//Init_Mortality_Estimates(bm);

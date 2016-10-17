@@ -1130,8 +1130,7 @@ void Do_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, int flagcase, do
  *	\brief Invertebrate metabolic, consumption and waste processes
  *
  */
-void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
-		double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR, double DLsed, double DRsed, double ***spGRAZEinfo) {
+void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR, double DLsed, double DRsed, double ***spGRAZEinfo) {
 	int chrtstage = FunctGroupArray[guild].cohort_stage[cohort];
 	double SPmort, SPmortNH, SPgrazePB, SPgrazeBB, SPgrazeDR, SPgrazeDL, SPprodnDET;
 	double mL_SP = Ecology_Get_Linear_Mortality(bm, guild, cohort, chrtstage) + mL_other;
@@ -1218,7 +1217,7 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	FunctGroupArray[guild].mortality[cohort] = SPmort;
 	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
     bm->calcTrackedMort[guild][cohort][0][ongoingIndust_id] += (FunctGroupArray[guild].indust_dead[cohort][bm->current_box] * FunctGroupArray[guild].speciesParams[Mdt_id]);
-
+    bm->calcTrackedMort[guild][cohort][0][ongoingStress_id] += (mortality_scalar * RelSmother * SP * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
 	if(bm->track_contaminants){
 		Contaminant_Record_Death(bm, guild, cohort, SP);
@@ -1546,6 +1545,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 	bm->calcTrackedMort[sp_id][0][0][ongoingM1_id] += (mortality_scalar * (FunctGroupArray[sp_id].mortality[0] * FunctGroupArray[sp_id].speciesParams[Mdt_id]));
     bm->calcTrackedMort[sp_id][0][0][ongoingIndust_id] += (FunctGroupArray[sp_id].indust_dead[0][bm->current_box] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
+    bm->calcTrackedMort[sp_id][0][0][ongoingStress_id] += (mortality_scalar * RelSmother * sp_biom * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
 
 	if(bm->track_contaminants){
 		Contaminant_Record_Death(bm, sp_id, 0, sp_biom);
@@ -1967,7 +1967,7 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
 	double area_hab, sp_like;
     double compete_space = 0.0;
     double remaining_space = 0.0;
-    int sp, do_competition;
+    int sp, do_competition, qrt;
     int stage = FunctGroupArray[guild].cohort_stage[cohort];
     
 	sp_likeREEF = bm->HABITATlike[guild][stage][bm->REEFcover_id];
@@ -1993,6 +1993,18 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
     if (FunctGroupArray[guild].groupType == CORAL)  // Don't do any more for corals as they are treated explicitly in Coral_Space_Competition()
         return area_hab;
     
+    if (bm->flag_invert_distrib) {
+        if (FunctGroupArray[guild].speciesParams[ddepend_move_id] == invert_distrib) {
+            qrt = FunctGroupArray[guild].moveEntryIndex;
+            if (FunctGroupArray[guild].distrib[bm->current_box][qrt][stage] > 0) {
+                /* Nothing to do as allowed to be here */
+            } else {
+                area_hab = 0.0;
+                return 0.0;
+            }
+        }
+    }
+
     // Now see how much of that potential space is actually open for settlement, colonisation or growth
     if(bm->flag_competing_epiff || bm->flag_invert_biohab) {
         do_competition = 0;
@@ -2481,7 +2493,7 @@ void Do_Stocking_Restoration(MSEBoxModel *bm, HABITAT_TYPES habitatType) {
             
             /* Identify the location as having had a "catastrophic shock" so it will accept the big step change in biomass */
             bm->boxes[bm->current_box].catastrophic_location = 1;
-            bm->boxes[bm->current_box].catastrophic_date = bm->dayt;
+            bm->boxes[bm->current_box].catastrophic_date = bm->dayt;                        
         }
     }
     

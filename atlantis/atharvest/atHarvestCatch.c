@@ -482,8 +482,8 @@ double Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
     if (q > 1.0)
         q = 1.0;
     
-    if(!sp)
-        fprintf(bm->logFile,"after spawning closure q: %e\n", q);
+    //if(!sp)
+    //    fprintf(bm->logFile,"after spawning closure q: %e\n", q);
                                                                                             
                                                                                                 
 	return q;

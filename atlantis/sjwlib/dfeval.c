@@ -69,10 +69,10 @@ double dfEval(Datafile *df, Variable *v, double r) {
 	/* Value exactly at before record */
 	if (frac == 0.0 && (fabs(v->data[before] - v->missing) > 1e-10)) {
 		val = v->data[before];
-		/* Value exactly at after record */
+    /* Value exactly at after record */
 	} else if (frac == 1.0 && (fabs(v->data[after] - v->missing) > 1e-10)) {
 		val = v->data[after];
-		/* Value inbetween - need to interpolate */
+	/* Value inbetween - need to interpolate */
 	} else if ((fabs(v->data[after] - v->missing) > 1e-10) && (fabs(v->data[before] - v->missing) > 1e-10)) {
 		val = v->data[before] * (1.0 - frac) + v->data[after] * frac;
 	}

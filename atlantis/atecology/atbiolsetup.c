@@ -1249,7 +1249,7 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
 		Tolflag[id + 2 * numwcvar] = epinamelist[ij].Tol;
 		Bioflag[id + 2 * numwcvar] = epinamelist[ij].Bio;
         
-        CatTolflag[id + 2 * numwcvar] = 1;
+        CatTolflag[id + 2 * numwcvar] = 1;  // In case of stocking
 
 	}
 

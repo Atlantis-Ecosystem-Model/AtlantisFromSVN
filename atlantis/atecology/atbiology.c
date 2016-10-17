@@ -243,10 +243,10 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 
 	/* Set current box */
 	bm->current_box = pBox->n;
-
+    
 	/* Calculate temperature sensitive parameters of models */
 	Parameter_Q10(bm, pBox, bm->dayt, 1, 0, pBox->nz - 1, midpoint, WC, llogfp);
-
+    
 	/* Calculate light intensity on surfaces or bottoms of water column cells */
 	if (bm->lim_sun_hours)
 		Calculate_Box_Light(bm, pBox, llogfp);
@@ -256,13 +256,13 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 		Box_Ice_Light_Level(bm, pBox, llogfp);				// Light inside the ice
 	}
 	Box_Light_Process(bm, pBox, llogfp);
-
+    
 	/* Calculate oxygen depth */
 	Box_O2_Depth_Process(bm, pBox);
-
+    
 	/* Get local rugosity */
 	Box_Rugosity(bm, pBox, llogfp);
-
+    
 	/* Ice related biologically relevant physical ice properties */
 	if(bm->ice_on) {
 		Box_Ice_Flux(bm, pBox, llogfp);  					// Flux of dissolved properties into ice
@@ -274,10 +274,10 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
     if (bm->flagdietcheck) {
         ReInitDietData(bm, pBox->n);
     }
-
+    
 	/* Run biological process */
 	Box_Bio_Process(bm, pBox, dt, llogfp);
-
+    
 	return;
 }
 
@@ -305,8 +305,8 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 	/** Allocate memory to store all of the box layer information */
 	//printf("Creating boxLayer arrays\n");
-
-	boxLayerInfo->NutsProd = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, bm->num_active_habitats, 0.0);
+    
+    boxLayerInfo->NutsProd = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, bm->num_active_habitats, 0.0);
 	boxLayerInfo->NutsProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, bm->num_active_habitats, bm->num_active_habitats, 0.0);
 	boxLayerInfo->NutsLost = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, bm->num_active_habitats, 0.0);
 	boxLayerInfo->NutsLostGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, bm->num_active_habitats, bm->num_active_habitats, 0.0);
@@ -365,8 +365,8 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 	/** Reset waterboundary **/
 	waterboundary = 0;
-
-	/** Determine local substrate type */
+    
+    /** Determine local substrate type */
 	area_reef = bm->boxes[bm->current_box].reef;
 	area_flat = bm->boxes[bm->current_box].flat;
 	area_soft = bm->boxes[bm->current_box].soft;
@@ -454,8 +454,8 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		for (k = 0; k < numfstatvar; k++)
 			pBox->fishstat[k] = boxLayerInfo->localFishTracers[k]; /* To fisheries statistics */
 	}
-
-	/** Now process sediment layers not in contact with water. **/
+    
+    /** Now process sediment layers not in contact with water. **/
 	if (!oceanic_only) {
 		FlagModel = SED;
 
@@ -500,7 +500,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			for (k = 0; k < numfstatvar; k++)
 				pBox->fishstat[k] = boxLayerInfo->localFishTracers[k]; /* To fisheries statistics */
 		}
-
+        
 		/** Now process epibenthic layer and adjacent water and sediment layers. **/
 		FlagModel = EPIFAUNA;
 
@@ -524,7 +524,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		ij = pBox->sm.topk;
 		current_layer_sed = ij;
 		sporosity = (double) pBox->sm.porosity[ij];
-
+        
 		if (!bm->supplied_stress)
 			surf_stress = (double) pBox->stress / 1000.0;
 		else  // Used if supplied as initial condition or using relationship from Mitchener and Torfs, 1996 */
@@ -589,11 +589,11 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 		/* Run Adaptive Difference Method */
 		Adapt_Diff_Method(bm, FlagModel, dt, boxLayerInfo, llogfp);
-
+        
 		/* Spawning */
 		Vertebrate_Reproduction(bm, 0, maxdeep, totaldeep, numwclayer, boxLayerInfo->localWCTracers, llogfp);
 		Invertebrate_Reproduction(bm, 0, maxdeep, totaldeep, boxLayerInfo->localWCTracers, llogfp);
-
+        
 		/* Transfer all values in localWCTracers and localSed to the appropriate variables and
 		 reset pointers Y1 and Y2 to newwctr and newsed tr pointing to returned value space
 		 (rest straight update stored values) */
@@ -637,7 +637,6 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 			}
 		}
-        
         
         /** Move on to other activities per box. **********************************************************************/
 	}
@@ -685,7 +684,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	d_free3longd(boxLayerInfo->DetritusLostGlobal);
 
 	free(boxLayerInfo);
-
+    
 	return;
 }
 
@@ -850,21 +849,34 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
             
             *dtsz = 0.1;
             
-        } else {
-            fprintf(llogfp, "Time step size %e (seconds) is too small.\n", *dtsz);
+        } else if (bm->boxes[bm->current_box].relax_tol){
+            fprintf(llogfp, "Time step size %e (seconds) is too small, but in box 3 so lets keep going!\n", *dtsz);
 
             fprintf(llogfp, "Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt,
 				ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
 				bm->current_box, bm->current_layer);
 
-            printf("Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt,
+            warn("Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt,
 				ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
 				bm->current_box, bm->current_layer);
+            
+            *dtsz = 0.1;
 
+        } else {
+            fprintf(llogfp, "Time step size %e (seconds) is too small.\n", *dtsz);
+            
+            fprintf(llogfp, "Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt,
+                    ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
+                    bm->current_box, bm->current_layer);
+            
+            printf("Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt,
+                   ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
+                   bm->current_box, bm->current_layer);
+            
             printf("Try setting ecotest to '4' or higher in your biology input file. Redo your run and look at the bottom of your log.txt output file\n");
             fflush(llogfp);
             Textfile_Dump(bm, llogfp);
-
+            
             /* This quit is broken go for something simpler
              quit("Time step size %e (seconds) is too small due to UNstable vari. %s in box %d-%d\n",
              *dtsz, Varname[ind_unstable_var].name, bm->current_box, bm->current_layer);

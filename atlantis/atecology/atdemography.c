@@ -1888,6 +1888,7 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
 			bm->calcTrackedMort[species][ngene][k][finalM2_id] = bm->calcTrackedMort[species][ngene][k][ongoingM2_id] / (bm->calcTrackedMort[species][ngene][k][start_id] + small_num);
 			bm->calcTrackedMort[species][ngene][k][finalF_id] = bm->calcTrackedMort[species][ngene][k][ongoingF_id] / (bm->calcTrackedMort[species][ngene][k][start_id] + small_num);
             bm->calcTrackedMort[species][ngene][k][finalIndust_id] = bm->calcTrackedMort[species][ngene][k][ongoingIndust_id] / (bm->calcTrackedMort[species][ngene][k][start_id] + small_num);
+            bm->calcTrackedMort[species][ngene][k][finalStress_id] = bm->calcTrackedMort[species][ngene][k][ongoingStress_id] / (bm->calcTrackedMort[species][ngene][k][start_id] + small_num);
 
             tot_food = 0.0;
 			for(pred=0; pred < bm->K_num_tot_sp; pred++){
@@ -1908,6 +1909,8 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
             bm->calcTrackedMort[species][ngene][k][ongoingF_id] = 0.0;
             bm->calcTrackedMort[species][ngene][k][ongoingIndust_id] = 0.0;
 			bm->calcTrackedMort[species][ngene][k][start_id] = 0.0;
+            bm->calcTrackedMort[species][ngene][k][ongoingStress_id] = 0.0;
+
 		}
 		// Now initialise the calcN and starting numbers in bm->calcTrackedMort
 		if (FunctGroupArray[species].groupAgeType == AGE_STRUCTURED) {
@@ -3696,6 +3699,7 @@ void Reset_Mortality(MSEBoxModel *bm, int sp) {
 			bm->calcTrackedMort[sp][cohort][k][finalM2_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
 			bm->calcTrackedMort[sp][cohort][k][finalF_id] = bm->calcTrackedMort[sp][cohort][k][ongoingF_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
             bm->calcTrackedMort[sp][cohort][k][finalIndust_id] = bm->calcTrackedMort[sp][cohort][k][ongoingIndust_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
+            bm->calcTrackedMort[sp][cohort][k][finalStress_id] = bm->calcTrackedMort[sp][cohort][k][ongoingStress_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
 
             tot_food = 0.0;
 			for(pred=0; pred < bm->K_num_tot_sp; pred++){
@@ -3714,7 +3718,9 @@ void Reset_Mortality(MSEBoxModel *bm, int sp) {
 			bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] = 0.0;
 			bm->calcTrackedMort[sp][cohort][k][ongoingF_id] = 0.0;
             bm->calcTrackedMort[sp][cohort][k][ongoingIndust_id] = 0.0;
+            bm->calcTrackedMort[sp][cohort][k][ongoingStress_id] = 0.0;
 			bm->calcTrackedMort[sp][cohort][k][start_id] = 0.0;
+
 		}
 
 		// Now initialise the calcN and starting numbers in bm->calcTrackedMort - Zero here... Recruits done in reproduction step
@@ -4377,6 +4383,8 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						bm->calcTrackedMort[sp][n][k][finalM2_id] = bm->calcTrackedMort[sp][n][k][ongoingM2_id] / (bm->calcTrackedMort[sp][n][k][start_id] + small_num);
 						bm->calcTrackedMort[sp][n][k][finalF_id] = bm->calcTrackedMort[sp][n][k][ongoingF_id] / (bm->calcTrackedMort[sp][n][k][start_id] + small_num);
                         bm->calcTrackedMort[sp][n][k][finalIndust_id] = bm->calcTrackedMort[sp][n][k][ongoingIndust_id] / (bm->calcTrackedMort[sp][n][k][start_id] + small_num);
+                        bm->calcTrackedMort[sp][n][k][finalStress_id] = bm->calcTrackedMort[sp][n][k][ongoingStress_id] / (bm->calcTrackedMort[sp][n][k][start_id] + small_num);
+
 
 						//fprintf(llogfp,"Time: %e %s-%d has finalM1: %e ongoingM1: %e start: %e\n",
 						//		bm->dayt, FunctGroupArray[sp].groupCode, n, bm->calcTrackedMort[sp][n][k][finalM1_id], bm->calcTrackedMort[sp][n][k][ongoingM1_id], (bm->calcTrackedMort[sp][n][k][start_id] + small_num));
@@ -4398,7 +4406,9 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						bm->calcTrackedMort[sp][n][k][ongoingM2_id] = 0.0;
                         bm->calcTrackedMort[sp][n][k][ongoingF_id] = 0.0;
                         bm->calcTrackedMort[sp][n][k][ongoingIndust_id] = 0.0;
+                        bm->calcTrackedMort[sp][n][k][ongoingStress_id] = 0.0;
 						bm->calcTrackedMort[sp][n][k][start_id] = 0.0;
+
 
 					}
 					for (ij = 0; ij < bm->nbox; ij++) {

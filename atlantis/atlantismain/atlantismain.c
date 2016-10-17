@@ -210,10 +210,10 @@ int runNextTimeStep(MSEBoxModel *bm){
     
 	if (verbose > 1)
 		printf("Call checking time\n");
-
+    
 	/* Check the time */
 	Ecology_Time_Check(bm, bm->t, bm->dt, logfp);
-
+    
 	/* Print current time */
 	printf("t = %.10g, hd.t = %.10g, TofY: %d, %% Done: %f\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY, 100.0 * bm->t/ bm->tstop);
 	if (verbose > 1)
@@ -400,7 +400,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 			Ecology_Annual(bm, logfp);
 		}
-
+        
 		if (verbose > 1)
 			printf("Call migration of vertebrates\n");
 
@@ -413,7 +413,7 @@ int runNextTimeStep(MSEBoxModel *bm){
         
 		/* Update any scaled values such as growth rates */
 		Ecology_Update_Scaled_Values(bm);
-
+        
         if (fishtest > 1)
             Vert_Check(bm, "After scaled values", logfp);
 
@@ -431,8 +431,8 @@ int runNextTimeStep(MSEBoxModel *bm){
                 Vert_Check(bm, "After vertebrate movement", logfp);
 		}
 
-		Ecology_Calculate_Total_Abundance(bm, bm->dt, 0, logfp);
-
+        Ecology_Calculate_Total_Abundance(bm, bm->dt, 0, logfp);
+        
 		if (verbose > 1)
 			printf("Call migration of invertebrates\n");
 
@@ -449,8 +449,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 				/* Just want to allow groups that are present in the land to reproduce */
 
 				Ecology_Land_Biology_Process(bm, &bm->boxes[b]);
-
-			} else if (bm->boxes[b].type != BOUNDARY) {
+                
+ 			} else if (bm->boxes[b].type != BOUNDARY) {
 
 				/* Update overlap between group and fisheries distributions */
 				if (bm->flag_fisheries_on ) {
@@ -468,7 +468,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 		}
 		Ecology_Starve_Notice(bm, logfp);
 		Harvest_Update_Temp_Catch_Array(bm, logfp);
-
 	}
     
     if (fishtest > 1)
@@ -499,7 +498,6 @@ int runNextTimeStep(MSEBoxModel *bm){
     if (fishtest > 1)
         Vert_Check(bm, "After physics", logfp);
 
-
 	if (verbose > 1)
 		printf("Call dealing with boundaries\n");
 
@@ -508,7 +506,7 @@ int runNextTimeStep(MSEBoxModel *bm){
     
 	//fprintf(bm->logFile, "end of boundaries - Arsenic in wc 1:0 = %e\n", newwctr[1][0][1499]);
 	//fprintf(bm->logFile, "end of boundaries - Arsenic in sed 1:0 = %e\n", newsedtr[1][0][1499]);
-
+    
 	/* Copy new values to MSEBoxModel */
 	memcpy(bm->wctr[0][0], newwctr[0][0], sizeof(double) * (long unsigned int)bm->nbox * (long unsigned int)bm->wcnz * (long unsigned int)bm->ntracer);
 	memcpy(bm->sedtr[0][0], newsedtr[0][0], sizeof(double) * (long unsigned int)bm->nbox * (long unsigned int)bm->sednz * (long unsigned int)bm->ntracer);
@@ -533,8 +531,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 	/* Do report card sampling */
 	if(bm->reportCard){
-
-
 		if(bm->reportCard->yearlyOutput == TRUE){
 
 			/* not 100% sure that this shouldn't be called when the sampleing is done */
@@ -553,8 +549,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 		Report_Card_Sample(bm);
 	}
-
-
 
 	/* Update time and step number */
 	bm->t += bm->dt;

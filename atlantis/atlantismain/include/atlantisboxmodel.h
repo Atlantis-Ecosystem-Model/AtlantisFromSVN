@@ -665,6 +665,7 @@ typedef enum {
 #define switch_ddepend 5
 #define homerange_move 6
 #define only_ddepend 7
+#define invert_distrib 8
 
 /* Invertebrate spawning and aging ids */
 #define updatespawn_id 0
@@ -1138,7 +1139,9 @@ typedef enum {
 #define finalF_id 6
 #define ongoingIndust_id 7
 #define finalIndust_id 8
-#define K_num_mort_counter 9
+#define ongoingStress_id 9
+#define finalStress_id 10
+#define K_num_mort_counter 11
 
 /* age specific predation mortality tracking */
 #define ongoing_id 1
@@ -3385,6 +3388,9 @@ typedef struct {
 	double area; /**< area of box */
 	double horizmix; /**< horiz mixing rate for that box */
 	double vertmix; /**< vertical mixing rate for that box */
+    
+    int relax_tol; /**< whether can/should relax the tolerance of the adaptive difference method for this box */
+    
 	/*@}*/
 	/**@name
 	 * These values may change during a run, and are read
@@ -3498,7 +3504,9 @@ typedef struct {
     int channel_type;
     int ship_route;
     int dredge_path;
+    double orig_smother_mort;
     double smother_mort;
+    double smother_start;
     
     int catastrophic_location;  /**< Flag to indicate the box was a recent site of a castrophic event - storm, flood, dredge etc, allows for short term relaxztion of flux tolerances */
     double catastrophic_date;   /**< Day in the run when the most recent catastrophic even occurred */
@@ -4418,6 +4426,7 @@ typedef struct {
 	int evap_id;
     TimeSeries *airtemp;
     int airtemp_id;
+    int airtemp_rewind;
     /*@}*/
 
 	/**@name
@@ -4487,6 +4496,7 @@ typedef struct {
     /*@{*/
     TimeSeries *ships;
     int *ship_id;
+    int ships_rewind;
     int **ts_channel_ids;
     double *ship_mixing_rate;
     double *vessel_size;
@@ -4494,14 +4504,19 @@ typedef struct {
     double strike_mort_scalar;
     
     TimeSeries *dredge;
+    int dredge_rewind;
     int dredge_id;
     int dredge_period;
     int dredge_started;
+    int dredge_dt;
     double dredge_rate;
     double dredge_area;
     double dredge_fines_mass;
     double dredge_fines_psize;
     double entrained_psize;
+    
+    double smother_coefft;
+    double smother_thresh;
     
     FisheryTimeSeries *tsIndust; /**< List of recruit time series (one per box) - use a FisheryTimeSeries as want a list of time series not just one time series */
     int tsIndusttype; /**< Whether to use interpolated or last valid entries from time-series */
@@ -4709,7 +4724,8 @@ typedef struct {
     int flag_competing_epiff;  /**< Flag indicating whether corals, filter feeders and macrophytes compete for space */
     double max_available_habitat; /** The max available habitat - should normally be 1.0 but changed to allow people to allow overlaping habitats */
     int flag_invert_biohab;   /**< Flag indicating whether inverebrates use dynamic biohabitat to condition growth */
-	int flagOverwinter; /**< Flag whether have overwintering zooplankton or not */
+    int flag_invert_distrib;  /**< Flag indicating whether using invertebrate movement matrices to constrain where the group can live */
+    int flagOverwinter; /**< Flag whether have overwintering zooplankton or not */
 	int flag_fine_ontogenetic_diets; /**< Flag whether want finely detailed onotgenetic diets or not */
 	int flag_report_water_detritus; /* Flag whether to include detritus in the water column in reporting numbers. Traditionallty we have only counted DR and DL in the sediment */
 	int flag_olddiet; /**< Whether want to reproduce the old way of mapping diets or not - best not to, but just in case */
@@ -4778,7 +4794,7 @@ typedef struct {
     
     double catastrophic_duration;      /**< Max length ignoring flux tolerances for post catastrophic event */
     int flag_catastrophe;       /**< Flag indicating catastrophes in action */
-
+    
     /*@}*/
 
 	double ***stock_struct_prop; /**< Array of proportional stock structure (here so fisheries code can
