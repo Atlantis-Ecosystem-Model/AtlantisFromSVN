@@ -1738,7 +1738,7 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if ((int)FunctGroupArray[guild].speciesParams[flag_id] == TRUE){
 
-			if (FunctGroupArray[guild].sp_geo_move) {
+			if (FunctGroupArray[guild].sp_geo_move || (FunctGroupArray[guild].groupType == SED_EP_FF) || (FunctGroupArray[guild].groupType == MOB_EP_OTHER)) {
 				specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
 				if (specieNode == NULL)
 					quit("Movement/SeasonalDistribution/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);

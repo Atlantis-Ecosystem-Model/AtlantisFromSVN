@@ -592,6 +592,14 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 				}
 			}
 		break;
+    case SP_HORIZONATAL_MOVE_OR_DISTRIB:
+            for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+                if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+                    if ((FunctGroupArray[guild].sp_geo_move == TRUE) || (FunctGroupArray[guild].groupType == SED_EP_FF) || (FunctGroupArray[guild].groupType == MOB_EP_OTHER))
+                        if (guildCheck[guild] == FALSE)
+                            Print_Species_Param_Error(bm, fileName, paramID, guild);
+                }
+            break;
 	case SP_HORIZONATAL_MOVE:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {

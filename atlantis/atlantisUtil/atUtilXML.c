@@ -292,7 +292,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_THRESH", thresh_id, "[A-Z]{2,3}thresh$", no_checking, 1.0, SP_SED_EP_FF },
 
 		/** Movement values */
-		{ "FLAG_DEPEND_MOVE", ddepend_move_id, "_ddepend_move$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
+		{ "FLAG_DEPEND_MOVE", ddepend_move_id, "_ddepend_move$", integer_check, 1.0, SP_HORIZONATAL_MOVE_OR_DISTRIB },
 		{ "FLAG_MAX_MOVE_TEMP", max_move_temp_id, "_max_move_temp$", no_checking, 1.0, SP_HORIZONATAL_MOVE },
 		{ "FLAG_MIN_MOVE_TEMP", min_move_temp_id, "_min_move_temp$", no_checking, 1.0, SP_HORIZONATAL_MOVE },
 		{ "FLAG_MAX_MOVE_SALT", max_move_salt_id, "_max_move_salt$", no_checking, 1.0, SP_HORIZONATAL_MOVE },
@@ -1600,13 +1600,13 @@ double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr, int si
 		else
 			// Get the first token in the line.
 			varStr = strtok(NULL, seps);
-
+        
 		if (varStr == NULL) {
 			if (i == 0) {
 				quit("Parse_Into_Array: Can't read any array values for %s in input file %s.\n", paramName, fileName);
 			} else {
 				// not enough values - fill remainder with last value */
-				warn("Parse_Into_Array: Filling %d values to end of array %s with last value, %e.\n", (size - i), paramName, lastval);
+				warn("Parse_Into_Array: Filling %d values to end of array %s with last value, %e and expected length %d and read in length %d.\n", (size - i), paramName, lastval, size, i);
 				for (; i < size; ++i)
 					values[i] = (double) lastval;
 				break;
@@ -1893,6 +1893,14 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				}
 			}
 			break;
+        case SP_HORIZONATAL_MOVE_OR_DISTRIB:
+            for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+                if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+                    if ((FunctGroupArray[guild].sp_geo_move == TRUE) || (FunctGroupArray[guild].groupType == SED_EP_FF) || (FunctGroupArray[guild].groupType == MOB_EP_OTHER))
+                        FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+
+                }
+            break;
 		case SP_HORIZONATAL_MOVE:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {

@@ -330,7 +330,7 @@
 #define MAX_GROUPCODE_LENGTH 50 /* The max length of the group code to be read in from the functional group input file */
 #define MAX_FISHERYCODE_LENGTH 50 /* The max length of the group code to be read in from the functional group input file */
 #define MAX_XML_COMMENT_LENGTH 20000
-#define STRLEN 2000
+#define STRLEN 5000
 
 /** This allows for setting at compilation *
 #ifndef SMALL_LOG_FILE_SIZE

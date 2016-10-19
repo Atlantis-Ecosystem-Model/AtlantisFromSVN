@@ -2051,7 +2051,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
         
         /* Extra check on their allowed distribution */
         if (bm->flag_invert_distrib) {
-            if (FunctGroupArray[guild].speciesParams[ddepend_move_id] == invert_distrib) {
+            if ((int)(FunctGroupArray[guild].speciesParams[ddepend_move_id]) == invert_distrib) {
                 qrt = FunctGroupArray[guild].moveEntryIndex;
                 if (!FunctGroupArray[guild].distrib[bm->current_box][qrt][stage]) {
                     is_constrained = 1;
@@ -2083,6 +2083,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
         if (is_constrained) {
             eatBiomass = 0.0;
             Crwd_Effect = 0.0;
+            biomass = 0.0;
         }
          
 		/* Calculate the oxygen limitation */
@@ -2175,11 +2176,10 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
                 
         /* If not in their allowed distribution set mortality = to entire biomass and zero out presence in that box */
         if (is_constrained) {
-            FunctGroupArray[guild].mortality[cohort] = biomass;
             boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]] = 0.0;
             boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]] = 0.0;
         }
-
+         
 		//if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
         if ((guild == bm->which_check) && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 			//Print_Eat_Diagnostics(bm, logfp, guild, habitatType, 1);

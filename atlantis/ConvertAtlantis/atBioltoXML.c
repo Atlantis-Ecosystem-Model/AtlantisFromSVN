@@ -2301,7 +2301,11 @@ void createMovementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "On");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "3", "Sticky");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "4", "No explicit movement");
-
+    Util_XML_Create_Lookup_Value_Node(lookupNode, "5", "Switch ddepend");
+    Util_XML_Create_Lookup_Value_Node(lookupNode, "6", "Homeranges used");
+    Util_XML_Create_Lookup_Value_Node(lookupNode, "7", "Only ddepend movement");
+    Util_XML_Create_Lookup_Value_Node(lookupNode, "8", "Invertebrate distribution constrained");
+    
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, mindepth_id, "", "", XML_TYPE_FLOAT, "");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, maxdepth_id, "", "", XML_TYPE_FLOAT, "");
     Create_Species_ParamXML(bm, fileName, fp, groupingNode, maxtotdepth_id, "", "", XML_TYPE_FLOAT, "");
