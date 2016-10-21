@@ -2031,6 +2031,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 	double avail_Ice_Bact = 0.0;
     int stage = FunctGroupArray[guild].cohort_stage[cohort];
     int is_constrained = 0;
+    double this_min, this_max, step1;
 
     if(verbose)
         fprintf(llogfp,"Doing Epibenthic_Invert_Process\n");
@@ -2059,8 +2060,15 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
                 }
             }
         }
-
                 
+        if (bm->flagrandom) {
+            this_min = 1.0 - bm->max_K_CV;
+            if (this_min < 0.0)
+                this_min = 0.0;
+            this_max = 1.0 + bm->max_K_CV;
+            step1 = drandom(this_min, this_max);
+            distrib_scalar *= step1;
+        }
 
 		// Removed check that saw only groups with if FunctGroupArray[guild].diagTol < 2 have this check, that is now covered in read in instead
         // This means this so all epibenthos can now trigger habitat limitation

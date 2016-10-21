@@ -1973,7 +1973,9 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	if(value){
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "max_available_habitat", "The max available habitat - should normally be 1.0 but changed to allow people to allow overlaping habitats", "", XML_TYPE_FLOAT,"1.0");
 	}
-
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "max_K_CV", "The variation in biomass max per spatially constrained epibenthic group", "", XML_TYPE_FLOAT,"1.0");
+    
+    
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_invert_biohab", "Flag indicating whether inverebrates use dynamic biohabitat to condition growth", "", XML_TYPE_BOOLEAN,"0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_invert_distrib", "Flag indicating whether using invertebrate movement matrices to constrain where the group can live", "", XML_TYPE_BOOLEAN,"0");
 

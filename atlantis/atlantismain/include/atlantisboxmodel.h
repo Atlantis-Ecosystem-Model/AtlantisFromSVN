@@ -4743,6 +4743,8 @@ typedef struct {
     int stock_at_recruitment; /**< Flag indicating whetehr or not to doing the stocking at recrutiment time or not **/
     
     int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
+    
+    double max_K_CV; /* Variation in habitat maximum spatial carrying capacity */
 
 	/** Rugosity related parameters */
 	double RugCover_Coefft;
