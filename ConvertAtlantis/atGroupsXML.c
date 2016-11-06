@@ -24,7 +24,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	xmlNodePtr groupNode;
 	FILE *inputFP;
 	xmlNodePtr node, lookupNode;
-	int numExpectedTokens = 26;
+	int numExpectedTokens = 27;
 	int buflen = 2000;
 	char ch, buf[2000], seps[] = ",";
 	char *varStr;
