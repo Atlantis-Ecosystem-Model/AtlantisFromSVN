@@ -126,10 +126,18 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		// Alternatively (from Plus et al)
 		// hSPACE_sp = 1.0 - (FunctGroupArray[sp_id].growth[main_biomass_id]/(FunctGroupArray[sp_id].growth[main_biomass_id]+Ksub));
 		hSPACE_sp = 1.0 - exp(-FunctGroupArray[sp_id].speciesParams[KsubEpi_id] * ratio);
+            
+        if ((sp_biom_epi / sp_biom) > FunctGroupArray[sp_id].speciesParams[KsubEpi_id])
+            hSPACE_sp = 0.0;  // To constrain epiphytes wheich were growing uncontrollably compared to leaf biomass
 
 		// Growth
 		FunctGroupArray[sp_id].growth[cohort] = (this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp);
         
+        if ((bm->dayt > 5800) && bm->newmonth)
+            fprintf(llogfp, "Time: %e %s-%d box%d-%d epiphyte growth %e this_biom: %e this_mum: %e hI_sp: %e hN_sp: %e hSPACE_sp: %e\n",
+                bm->dayt, FunctGroupArray[sp_id].groupCode, cohort, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].growth[cohort], this_biom, this_mum, hI_sp, hN_sp, hSPACE_sp);
+            
+
         if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
             fprintf(bm->logFile, "Grow_Macrophytes epi %s:%d, this_biom  %.20e, this_mum =%.20e, hI_sp %.20e, hN_sp %.20e, hSPACE_sp %.20e\n", FunctGroupArray[sp_id].groupCode, cohort, this_biom , this_mum, hI_sp, hN_sp, hSPACE_sp);
         }
@@ -176,6 +184,11 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	bm->calcTrackedMort[sp_id][cohort][0][ongoingM1_id] += (FunctGroupArray[sp_id].mortality[cohort] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
     bm->calcTrackedMort[sp_id][cohort][0][ongoingIndust_id] += (FunctGroupArray[sp_id].indust_dead[cohort][bm->current_box] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
     bm->calcTrackedMort[sp_id][cohort][0][ongoingStress_id] += (RelSmother * this_biom * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
+
+    if ((bm->dayt > 5800) && bm->newmonth && (cohort == epiphyte_biomass_id))
+        fprintf(llogfp, "Time: %e %s-%d box%d-%d epiphyte mort %e this_biom: %e mL: %e mE: %e mS: %e\n",
+                bm->dayt, FunctGroupArray[sp_id].groupCode, cohort, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].mortality[cohort], this_biom, mL_sp, mE_sp, mS_sp);
+    
 
 	/** Handle total nutrient uptake **/
     KN_term = 1.0;

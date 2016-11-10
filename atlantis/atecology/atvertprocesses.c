@@ -699,7 +699,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	mQ = FunctGroupArray[guildcase].cohortSpeciesParams[stage][mQ_id];
 	mE = FunctGroupArray[guildcase].cohortSpeciesParams[stage][mE_id];
     mS = Acidif_Mort(bm, guildcase);
-
+    
     mStarve = FunctGroupArray[guildcase].speciesParams[mStarve_id];
 
     if(bm->flagindustry_on)

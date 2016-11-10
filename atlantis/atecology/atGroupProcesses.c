@@ -522,7 +522,6 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
     if(verbose)
         fprintf(llogfp,"Doing PrimaryProducer_Process\n");
 
-
 	flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 	if (flag_sp) {
 
