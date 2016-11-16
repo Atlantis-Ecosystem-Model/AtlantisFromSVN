@@ -438,9 +438,7 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 				}else{
 					for (k = 0; k < count[2]; k++) {
 						propInput->valuebuf[i][j][k] = (double) array[i][j][k];
-                        
-                        fprintf(bm->logFile, "%s in box %d:%d at %d is set to %e\n", propInput->variableName, i, j, k, propInput->valuebuf[i][j][k]);
-                        
+
 
 						/* Check the value */
 						if(propInput->missing_value_set){
