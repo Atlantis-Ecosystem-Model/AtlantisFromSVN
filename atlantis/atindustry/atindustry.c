@@ -113,7 +113,7 @@ void Setup_Ship_IDs(MSEBoxModel *bm, TimeSeries *ts) {
                 if (strcmp(str, ts->varname[b]) == 0){
                     bm->ship_id[sz] = b;
                     
-                    fprintf(bm->logFile,"Setting shipid for vessel_class_%d to %d\n", sz, bm->ship_id[sz]);
+                    //fprintf(bm->logFile,"Setting shipid for vessel_class_%d to %d\n", sz, bm->ship_id[sz]);
                 }
             }
         }

@@ -1804,8 +1804,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										bm->recruit_hdistrib[ngene][ij][sp] += newden[sp][n][0][ij];
 										totad[ngene] += newden[sp][n][0][ij];
 
-										fprintf(bm->logFile, "update_larval_distrib = %d, bm->recruit_hdistrib[%d][%d][%d] = %e\n",
-											update_larval_distrib, ngene, ij, sp, bm->recruit_hdistrib[ngene][ij][sp]);
+										//fprintf(bm->logFile, "update_larval_distrib = %d, bm->recruit_hdistrib[%d][%d][%d] = %e\n",
+										//	update_larval_distrib, ngene, ij, sp, bm->recruit_hdistrib[ngene][ij][sp]);
 									}
 								} else {
 									bm->recruit_hdistrib[ngene][ij][sp] =  bm->recruit_hdistrib_orig[ngene][ij][sp];

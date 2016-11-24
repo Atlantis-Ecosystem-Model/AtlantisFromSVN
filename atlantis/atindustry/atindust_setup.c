@@ -137,7 +137,7 @@ void Setup_Channel_info(MSEBoxModel *bm) {
             for (sz_id = sz; sz_id > -1; sz_id--) {
                 bm->num_per_channel_type[sz_id] += 1;
         
-                fprintf(bm->logFile, "Setting up channel in box %d it is size %d so num_per_channel-%d: %d\n", b, sz, sz_id, bm->num_per_channel_type[sz_id]);
+                //fprintf(bm->logFile, "Setting up channel in box %d it is size %d so num_per_channel-%d: %d\n", b, sz, sz_id, bm->num_per_channel_type[sz_id]);
             }
         }
     }

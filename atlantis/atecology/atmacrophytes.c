@@ -42,6 +42,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	double P0 = FunctGroupArray[sp_id].speciesParams[P_min_internal_id];
 	double P1 = FunctGroupArray[sp_id].speciesParams[P_max_internal_id];
     double RelSmother = 0.0;
+    double mort_scalar = 1.0;
     
     if(bm->flagindustry_on)
         RelSmother = FunctGroupArray[sp_id].speciesParams[RelSmother_id] * bm->boxes[bm->current_box].smother_mort;
@@ -90,7 +91,6 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
         } else if (FunctGroupArray[sp_id].speciesParams[flag_lim_id] == ersem_ben_lim) {
             quit("This is not coded for %s group types as yet - see Beth for a fix or change type of %s\n", FunctGroupArray[sp_id].groupType, FunctGroupArray[sp_id].groupCode);
         }
-
             
         // Growth
 		FunctGroupArray[sp_id].growth[cohort] = (this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp * (1.0-trans)); // changed (1-trans) added
@@ -127,19 +127,16 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		// hSPACE_sp = 1.0 - (FunctGroupArray[sp_id].growth[main_biomass_id]/(FunctGroupArray[sp_id].growth[main_biomass_id]+Ksub));
 		hSPACE_sp = 1.0 - exp(-FunctGroupArray[sp_id].speciesParams[KsubEpi_id] * ratio);
             
-        if ((sp_biom_epi / sp_biom) > FunctGroupArray[sp_id].speciesParams[KsubEpi_id])
+        if ((sp_biom_epi / (sp_biom + small_num)) > FunctGroupArray[sp_id].speciesParams[KsubEpi_id]) {
             hSPACE_sp = 0.0;  // To constrain epiphytes wheich were growing uncontrollably compared to leaf biomass
+            mort_scalar = (sp_biom_epi / (sp_biom + small_num));
+        }
 
 		// Growth
 		FunctGroupArray[sp_id].growth[cohort] = (this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp);
         
-        if ((bm->dayt > 5800) && bm->newmonth)
-            fprintf(llogfp, "Time: %e %s-%d box%d-%d epiphyte growth %e this_biom: %e this_mum: %e hI_sp: %e hN_sp: %e hSPACE_sp: %e\n",
-                bm->dayt, FunctGroupArray[sp_id].groupCode, cohort, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].growth[cohort], this_biom, this_mum, hI_sp, hN_sp, hSPACE_sp);
-            
-
         if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-            fprintf(bm->logFile, "Grow_Macrophytes epi %s:%d, this_biom  %.20e, this_mum =%.20e, hI_sp %.20e, hN_sp %.20e, hSPACE_sp %.20e\n", FunctGroupArray[sp_id].groupCode, cohort, this_biom , this_mum, hI_sp, hN_sp, hSPACE_sp);
+            fprintf(llogfp, "Time: %e %s-%d box%d-%d epiphyte growth %e sp_biom_epi: %e sp_biom: %e this_mum: %e hI_sp: %e hN_sp: %e hSPACE_sp: %e mort_scalar: %e biom_ratio: %e Ksubepi: %e\n", bm->dayt, FunctGroupArray[sp_id].groupCode, cohort, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].growth[cohort], sp_biom_epi, sp_biom, this_mum, hI_sp, hN_sp, hSPACE_sp, mort_scalar, (sp_biom_epi / (sp_biom + small_num)), FunctGroupArray[sp_id].speciesParams[KsubEpi_id]);
         }
 
 		break;
@@ -180,15 +177,10 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	}
 
 	// Mortality
-	FunctGroupArray[sp_id].mortality[cohort] = (RelSmother + mL_sp + mE_sp + mS_sp) * this_biom;
+	FunctGroupArray[sp_id].mortality[cohort] = (RelSmother + mL_sp + mE_sp + mS_sp) * this_biom * mort_scalar;
 	bm->calcTrackedMort[sp_id][cohort][0][ongoingM1_id] += (FunctGroupArray[sp_id].mortality[cohort] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
     bm->calcTrackedMort[sp_id][cohort][0][ongoingIndust_id] += (FunctGroupArray[sp_id].indust_dead[cohort][bm->current_box] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
-    bm->calcTrackedMort[sp_id][cohort][0][ongoingStress_id] += (RelSmother * this_biom * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
-
-    if ((bm->dayt > 5800) && bm->newmonth && (cohort == epiphyte_biomass_id))
-        fprintf(llogfp, "Time: %e %s-%d box%d-%d epiphyte mort %e this_biom: %e mL: %e mE: %e mS: %e\n",
-                bm->dayt, FunctGroupArray[sp_id].groupCode, cohort, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].mortality[cohort], this_biom, mL_sp, mE_sp, mS_sp);
-    
+    bm->calcTrackedMort[sp_id][cohort][0][ongoingStress_id] += (RelSmother * this_biom * FunctGroupArray[sp_id].speciesParams[Mdt_id]);    
 
 	/** Handle total nutrient uptake **/
     KN_term = 1.0;
