@@ -1020,6 +1020,23 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
+    /* Identify recruitment sizing forcing time series ids for each vertebrate group */
+    if (bm->flag_modify_KWSR) {
+        
+        if(bm->KWSR_force == NULL)
+            quit("The KWSR_forcing file is missing - check force.prm to see the path and file name are correct or set flag_modify_KWSR to 0 to turn off this feature\n");
+        
+        for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+            FunctGroupArray[sp].speciesParams[KWSRforce_id] = -1;
+            if (FunctGroupArray[sp].isVertebrate == TRUE) {
+                for (b = 0; b < bm->KWSR_force->nv; b++) {
+                    if (strcmp(FunctGroupArray[sp].groupCode, bm->KWSR_force->varname[b]) == 0)
+                        FunctGroupArray[sp].speciesParams[KWSRforce_id] = b;
+                }
+            }
+        }
+    }
+    
 	/* Set up the indexing for the linear mortality scalar timeseries */
 	Setup_Linear_Mortality_Indicies(bm);
 
@@ -1415,7 +1432,8 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	int ij, n, sp, k, flag_sp, sp_stock_type, stock_id, nreg, qid,
-		ns, sn, rn, den, give_warn, alert_msg, fished_chrt, stage;
+		ns, sn, rn, den, give_warn, alert_msg, fished_chrt, stage,
+        iyr, num_mig, nmig;
 	int ncells = bm->nbox;
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
 	int nstock = bm->K_num_stocks_per_sp;
@@ -1497,6 +1515,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			/* Include any migration into the model after the model starts */
 			if (flag_sp) {
 				vertebratesActive = TRUE;
+                num_mig = FunctGroupArray[sp].speciesParams[num_migrate_id];
+
 				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 					anycounted = 0;
 					stage = FunctGroupArray[sp].cohort_stage[n];
@@ -1555,25 +1575,30 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 						}
 					}
 
-
 					for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
-						bm->totbiom[sp] += MIGRATION[sp].mortality[stage][qid] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
+                        iyr = floor (qid / num_mig);
+                        nmig = qid;
+                        if (iyr) { // If greater than first yr need to interate down to get correct migraiton to consider for Period reads
+                            nmig = qid - iyr * num_mig;
+                        }
+
+						bm->totbiom[sp] += MIGRATION[sp].mortality[stage][nmig] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
 								+ MIGRATION[sp].RN[n][qid]));
-						bm->totagepop[sp][n] += MIGRATION[sp].mortality[stage][qid] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
+						bm->totagepop[sp][n] += MIGRATION[sp].mortality[stage][nmig] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
 						        + MIGRATION[sp].RN[n][qid]));
 
 						/*
 						fprintf(llogfp,"%s-%d qid: %d, stage: %d, totbiom: %f, FSM: %f, DEN: %f, SN: %f, RN: %f\n", 
-							FunctGroupArray[sp].groupCode, n, qid, stage, bm->totbiom[sp], MIGRATION[sp].mortality[stage][qid], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid]);
+							FunctGroupArray[sp].groupCode, n, qid, stage, bm->totbiom[sp], MIGRATION[sp].mortality[stage][nmig], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid]);
 						*/
 
 						sp_abund += MIGRATION[sp].DEN[n][qid];
 
 						if (n == fished_chrt) {
-							bm->calcNstart[sp][hist_id] += MIGRATION[sp].mortality[stage][qid] * MIGRATION[sp].DEN[n][qid];
+							bm->calcNstart[sp][hist_id] += MIGRATION[sp].mortality[stage][nmig] * MIGRATION[sp].DEN[n][qid];
 						}
 
-						bm->calcNstartPerPred[sp][hist_id] += MIGRATION[sp].mortality[stage][qid] * MIGRATION[sp].DEN[n][qid];
+						bm->calcNstartPerPred[sp][hist_id] += MIGRATION[sp].mortality[stage][nmig] * MIGRATION[sp].DEN[n][qid];
 
 						if (MIGRATION[sp].DEN[n][qid] > bm->min_dens) {
 							anycounted++;
@@ -1742,11 +1767,19 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		if (FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isMobile == TRUE && FunctGroupArray[fgIndex].sp_geo_move == TRUE) {
+            num_mig = FunctGroupArray[fgIndex].speciesParams[num_migrate_id];
+
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 				stage = FunctGroupArray[fgIndex].cohort_stage[cohort];
 				for (qid = 0; qid < MIGRATION[fgIndex].num_in_queue; qid++) {
-					bm->totbiom[fgIndex] += MIGRATION[fgIndex].mortality[stage][qid] * MIGRATION[fgIndex].DEN[cohort][qid];
-					bm->totagepop[fgIndex][cohort] += MIGRATION[fgIndex].mortality[stage][qid] * MIGRATION[fgIndex].DEN[cohort][qid];
+                    iyr = floor (qid / num_mig);
+                    nmig = qid;
+                    if (iyr) { // If greater than first yr need to interate down to get correct migraiton to consider for Period reads
+                        nmig = qid - iyr * num_mig;
+                    }
+
+					bm->totbiom[fgIndex] += MIGRATION[fgIndex].mortality[stage][nmig] * MIGRATION[fgIndex].DEN[cohort][qid];
+					bm->totagepop[fgIndex][cohort] += MIGRATION[fgIndex].mortality[stage][nmig] * MIGRATION[fgIndex].DEN[cohort][qid];
 				}
 			}
 		}
@@ -1773,11 +1806,13 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 		 */
 		regtot = 0;
 		for (nreg = 0; nreg < bm->K_num_reg; nreg++) {
-			regtot += bm->initreg_prop[sp][nreg];
+            if (bm->initreg_prop[sp][nreg] < no_quota) // Filter out no participating regions
+                regtot += bm->initreg_prop[sp][nreg];
 		}
 		/* Make reg_prop trully proportions */
 		for (nreg = 0; nreg < bm->K_num_reg; nreg++) {
-			bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small_num);
+            if (bm->initreg_prop[sp][nreg] < no_quota) // Filter out no participating regions
+                bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small_num);
 		}
 		if (bm->manage_reg) {
 			for (nreg = 0; nreg < bm->K_num_reg; nreg++) {
@@ -2077,6 +2112,10 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free3d(init_stock_struct_prop);
 	free3d(initVERTinfo);
 	free2d(KDENR);
+    
+    if(bm->flag_import_feed) {
+        free2d(SUPPdistrib);
+    }
 
 	d_free4d(newden);
 	i_free2d(nSTOCK);
@@ -2193,30 +2232,35 @@ void Free_Migration(MSEBoxModel *bm) {
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
-				free1d(MIGRATION[sp].aging);
-				i_free2d(MIGRATION[sp].EndDay);
-				i_free2d(MIGRATION[sp].StartDay);
-				i_free2d(MIGRATION[sp].Leave_Now);
-				i_free2d(MIGRATION[sp].Return_Now);
-				i_free2d(MIGRATION[sp].Period);
-				i_free2d(MIGRATION[sp].returnstock);
-				i_free2d(MIGRATION[sp].all_go);
-				free2d(MIGRATION[sp].mortality);
-				free2d(MIGRATION[sp].growth);
+        free2d(MIGRATION[sp].aging);
+        i_free2d(MIGRATION[sp].EndDay);
+        i_free2d(MIGRATION[sp].StartDay);
+        i_free2d(MIGRATION[sp].Leave_Now);
+        i_free2d(MIGRATION[sp].Return_Now);
+        i_free2d(MIGRATION[sp].Period);
+        i_free2d(MIGRATION[sp].YearsAway);
+        
+        i_free2d(MIGRATION[sp].returnstock);
+        i_free2d(MIGRATION[sp].all_go);
+        free2d(MIGRATION[sp].mortality);
+        free2d(MIGRATION[sp].growth);
 
-				free2d(MIGRATION[sp].prop_mig);
-				free1d(MIGRATION[sp].totprop_mig);
-				free2d(MIGRATION[sp].recruit);
+        free2d(MIGRATION[sp].prop_mig);
+        free1d(MIGRATION[sp].totprop_mig);
+        free2d(MIGRATION[sp].recruit);
 
-				free2d(MIGRATION[sp].DEN);
-				free2d(MIGRATION[sp].SN);
-				free2d(MIGRATION[sp].RN);
+        free2d(MIGRATION[sp].DEN);
+        free2d(MIGRATION[sp].SN);
+        free2d(MIGRATION[sp].RN);
 
-				free3d(MIGRATION[sp].Box);
+        free3d(MIGRATION[sp].Box);
 
-				free2d(MIGRATION[sp].InitDEN);
-				free2d(MIGRATION[sp].InitSN);
-				free2d(MIGRATION[sp].InitRN);
+        free2d(MIGRATION[sp].InitDEN);
+        free2d(MIGRATION[sp].InitSN);
+        free2d(MIGRATION[sp].InitRN);
+        
+        i_free1d(MIGRATION[sp].check_queue_start);
+        i_free1d(MIGRATION[sp].check_queue_end);
 
 	}
 
@@ -2478,13 +2522,13 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	shiftVERT = Util_Alloc_Init_3D_Double(3, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 	shiftVERTON = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	sizeMinMax = Util_Alloc_Init_1D_Double(4, 0.0);
-
 	spSTOCKprop = (double **) alloc2d(ncohorts * ngenetypes, nstock);
 	starve_vert = Util_Alloc_Init_2D_Int(ncells, bm->K_num_tot_sp, 0);
 	bm->stock_struct_prop = (double ***) alloc3d(nstock, ncohorts * ngenetypes, bm->K_num_tot_sp);
 	stock_prop = (double **) alloc2d(nstock, bm->K_num_tot_sp);
 	sumSTOCK = (double **) alloc2d(bm->maxspage, nstock);
 	step1distrib = (double **) alloc2d(bm->K_num_max_stages, bm->wcnz);
+    SUPPdistrib = (double **) alloc2d(bm->nbox, bm->K_num_tot_sp);
 
 	tempdistrib = (double **) alloc2d(bm->K_num_max_stages, bm->wcnz);
 	bm->tempPopRatio = (double ****) alloc4d(bm->maxspage, ncohorts * ngenetypes, bm->K_num_tot_sp, nstock);
@@ -3144,11 +3188,8 @@ void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int stageIndex)
 
 	// Check thge migration information.
 	for (qid = 0; qid < counter; qid++) {
-		if (MIGRATION[speciesIndex].StartDay[stageIndex][qid] > MIGRATION[speciesIndex].EndDay[stageIndex][qid]) {
-			sprintf(
-					str,
-					"atBiology checkMigraionData(): you have %s leaving one year and returning the next. Note those beginning outside model domain not accounted for yet - need to add code for this.\n",
-					FunctGroupArray[speciesIndex].groupCode);
+		if ((MIGRATION[speciesIndex].StartDay[stageIndex][qid] > MIGRATION[speciesIndex].EndDay[stageIndex][qid]) || (FunctGroupArray[speciesIndex].speciesParams[multiyr_mig_id])){
+			sprintf(str, "atBiology checkMigraionData(): you have %s leaving one year and returning the next (or even later if multiyear migrations are on.\n", FunctGroupArray[speciesIndex].groupCode);
 			warn(str);
 		}
 	}
@@ -3410,8 +3451,8 @@ void Coral_Setup(MSEBoxModel *bm, FILE *llogfp) {
  * 
  */
 void Check_Migration(MSEBoxModel *bm){
-
-	int sp, cohort, stage, done_it, qid, b, spmigrate, age_mat;
+    int endyr = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
+	int sp, cohort, stage, done_it, qid, b, spmigrate, age_mat, nmig, num_away, num_mig, max_years, iyr, start_away;
 	double ngenes;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -3427,7 +3468,9 @@ void Check_Migration(MSEBoxModel *bm){
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		MIGRATION[sp].latest_in_queue = 0;
 		MIGRATION[sp].num_in_yr = (int)FunctGroupArray[sp].speciesParams[num_migrate_id];
-		MIGRATION[sp].num_in_queue = (int)FunctGroupArray[sp].speciesParams[num_migrate_id];
+		MIGRATION[sp].num_in_queue = (int)FunctGroupArray[sp].speciesParams[num_migrate_id] * endyr;
+        num_away = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
+        num_mig = FunctGroupArray[sp].speciesParams[num_migrate_id];
 
 		done_it = 0;
 		spmigrate = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
@@ -3453,17 +3496,39 @@ void Check_Migration(MSEBoxModel *bm){
 				}
 			}
 
-			/* Deal migrations spanning years end */
-			for(qid = 0; qid < FunctGroupArray[sp].speciesParams[num_migrate_id]; qid++){
-				if (bm->debug && (bm->which_check == sp)) {
-					fprintf(bm->logFile, "%s-%d TimeLeave: %d, Return: %d\n",
-							FunctGroupArray[sp].groupCode, b, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
-				}
+			/* Deal migrations spanning years end - assume flat numbers returning per year for those outside the system */
+            if (FunctGroupArray[sp].speciesParams[multiyr_mig_id]){
+                max_years = 0;
+                for(qid = 0; qid < num_mig; qid++){
+                    if (max_years < MIGRATION[sp].YearsAway[stage][qid])
+                        max_years = MIGRATION[sp].YearsAway[stage][qid];
+                }
+                num_away *= max_years;
+            }
+            
+			for(qid = 0; qid < num_away; qid++){
+                iyr = floor (qid / num_mig);
+                nmig = qid;
+                if (iyr) { // If greater than first yr need to interate down to get correct migraiton to consider for Period reads
+                    nmig = qid - iyr * num_mig;
+                }
+                
+                if (FunctGroupArray[sp].speciesParams[multiyr_mig_id]) {
+                    if ((MIGRATION[sp].StartDay[stage][nmig] > MIGRATION[sp].EndDay[stage][nmig]) || (MIGRATION[sp].YearsAway[stage][nmig] > 1))
+                        start_away = 1;
+                } else if (MIGRATION[sp].StartDay[stage][nmig] > MIGRATION[sp].EndDay[stage][nmig]) {
+                    start_away = 1;
+                }
 
-				if (spmigrate && (MIGRATION[sp].StartDay[stage][qid] > MIGRATION[sp].EndDay[stage][qid])) {
-					MIGRATION[sp].SN[b][qid] = MIGRATION[sp].InitSN[cohort][qid] / ngenes;
-					MIGRATION[sp].RN[b][qid] = MIGRATION[sp].InitRN[cohort][qid] / ngenes;
-					MIGRATION[sp].DEN[b][qid] = MIGRATION[sp].InitDEN[cohort][qid] / ngenes;
+                if (bm->debug && (bm->which_check == sp)) {
+                    fprintf(bm->logFile, "%s-%d TimeLeave: %d, Return: %d\n",
+                            FunctGroupArray[sp].groupCode, b, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
+                }
+                
+				if (spmigrate && start_away) {
+					MIGRATION[sp].SN[b][qid] = MIGRATION[sp].InitSN[cohort][nmig] / ngenes;
+					MIGRATION[sp].RN[b][qid] = MIGRATION[sp].InitRN[cohort][nmig] / ngenes;
+					MIGRATION[sp].DEN[b][qid] = MIGRATION[sp].InitDEN[cohort][nmig] / ngenes;
 
 					if (bm->debug && (bm->which_check == sp)) {
 						fprintf(bm->logFile, "%s-%d added %e (SN: %e RN: %e) to Migration array %d\n", FunctGroupArray[sp].groupCode, b,
@@ -3472,12 +3537,12 @@ void Check_Migration(MSEBoxModel *bm){
 
 					done_it++;
 
-				} else if ((MIGRATION[sp].InitDEN[cohort][qid] > 0) && (MIGRATION[sp].StartDay[stage][qid] <= MIGRATION[sp].EndDay[stage][qid])) {
+				} else if (!FunctGroupArray[sp].speciesParams[multiyr_mig_id] && (MIGRATION[sp].InitDEN[cohort][nmig] > 0) && (MIGRATION[sp].StartDay[stage][nmig] <= MIGRATION[sp].EndDay[stage][nmig])) {
 					warn("%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %d R: %d) say that it shouldn't be away at the start of the model run\n",
-							FunctGroupArray[sp].groupCode, b, MIGRATION[sp].InitDEN[cohort][qid], qid, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
+							FunctGroupArray[sp].groupCode, b, MIGRATION[sp].InitDEN[cohort][nmig], nmig, MIGRATION[sp].StartDay[stage][nmig], MIGRATION[sp].EndDay[stage][nmig]);
 					fprintf(bm->logFile,
 							"%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %d R: %d) say that it shouldn't be away at the start of the model run\n",
-							FunctGroupArray[sp].groupCode, b, MIGRATION[sp].InitDEN[cohort][qid], qid, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
+							FunctGroupArray[sp].groupCode, b, MIGRATION[sp].InitDEN[cohort][nmig], nmig, MIGRATION[sp].StartDay[stage][nmig], MIGRATION[sp].EndDay[stage][nmig]);
 				}
 			}
 		}

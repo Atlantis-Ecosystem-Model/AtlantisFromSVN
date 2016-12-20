@@ -221,7 +221,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
     int startage = age_mat * FunctGroupArray[species].numGeneTypes;
     double KSPA_sp = FunctGroupArray[species].speciesParams[KSPA_id];
     double FSP_sp = FunctGroupArray[species].speciesParams[FSP_id];
-    
+    int qid_end, qid_start, qid;
         
     if((!FunctGroupArray[species].speciesParams[flag_id]) || (!bm->flag_do_evolution) || (FunctGroupArray[species].numGeneTypes < 2))
         return;  // As not active or evolution not active
@@ -296,16 +296,22 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
                 step2 = FunctGroupArray[species].scaled_FSPB[cohort] * step1 * DNA[species].num[cohort];
                 
                 // Find spawn contribution - external to model domain
-                step3 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, MIGRATION[species].SN[cohort][expect_id], MIGRATION[species].RN[cohort][expect_id], FunctGroupArray[species].scaled_FSPB[cohort], llogfp);
-                step2 += (FunctGroupArray[species].scaled_FSPB[cohort] * step3 * MIGRATION[species].DEN[cohort][expect_id]);
-                DNA[species].scaled_change[ntrait] += DNA[species].trait[ntrait][base_chrt][evol_relvaldiff_id] * step2;
+                qid_start = MIGRATION[species].check_queue_start[cohort];
+                qid_end = MIGRATION[species].check_queue_end[cohort];
                 
-                //spawn_abund += FunctGroupArray[species].scaled_FSPB[cohort] * (DNA[species].num[cohort] + MIGRATION[species].DEN[cohort][expect_id]);  // Use this if only basing relative weighting on number of reproducing adults
+                for (qid = qid_start; qid < qid_end; qid++) {
+                    step3 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, MIGRATION[species].SN[cohort][qid], MIGRATION[species].RN[cohort][qid], FunctGroupArray[species].scaled_FSPB[cohort], llogfp);
+                    step2 += (FunctGroupArray[species].scaled_FSPB[cohort] * step3 * MIGRATION[species].DEN[cohort][qid]);
+                    //spawn_abund += FunctGroupArray[species].scaled_FSPB[cohort] * (DNA[species].num[cohort] + MIGRATION[species].DEN[cohort][qid]);  // Use this if only basing relative weighting on number of reproducing adults
+                    
+                    /*
+                    fprintf(llogfp,"SHIFT %s Time: %e trait: %d cohort: %d step1: %Le step2: %Le step3: %Le num: %e scaled_FSPB: %e MIGden: %e spawn_abund: %Le evol_relvaldiff: %Le scaled_change: %Le\n",
+                            FunctGroupArray[species].groupCode, bm->dayt, ntrait, cohort, step1, step2, step3, DNA[species].num[cohort], FunctGroupArray[species].scaled_FSPB[cohort], MIGRATION[species].DEN[cohort][qid], spawn_abund, DNA[species].trait[ntrait][base_chrt][evol_relvaldiff_id], DNA[species].scaled_change[ntrait]);
+                    */
+                    
+                }
                 spawn_abund += step2;  // Use this if basing weighting on total spawn contributed
-				DNA[species].scaled_change[ntrait] += DNA[species].trait[ntrait][base_chrt][evol_relvaldiff_id] * step2;
-                
-                fprintf(llogfp,"SHIFT %s Time: %e trait: %d cohort: %d step1: %Le step2: %Le step3: %Le num: %e scaled_FSPB: %e MIGden: %e spawn_abund: %Le evol_relvaldiff: %Le scaled_change: %Le\n",
-                        FunctGroupArray[species].groupCode, bm->dayt, ntrait, cohort, step1, step2, step3, DNA[species].num[cohort], FunctGroupArray[species].scaled_FSPB[cohort], MIGRATION[species].DEN[cohort][expect_id], spawn_abund, DNA[species].trait[ntrait][base_chrt][evol_relvaldiff_id], DNA[species].scaled_change[ntrait]);
+                DNA[species].scaled_change[ntrait] += DNA[species].trait[ntrait][base_chrt][evol_relvaldiff_id] * step2;
                 
             }
             DNA[species].scaled_change[ntrait] /= (spawn_abund + small_num);

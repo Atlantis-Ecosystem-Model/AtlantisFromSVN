@@ -116,7 +116,8 @@ typedef struct {
     int isCultured;						/**< True if the group is an aquaculture species */
     int isHabDepend;                    /**< True if habitat dependent */
     int isLandActive;					/**< True if the group is allowed on land */
-
+    int isSupplemented;                 /**< True if the group feeds on material outside the model domain */
+    int isExternal;                     /**< True if the group uses external population model */
 
     double secondNutrient;
     int    secondNutrientTracerIndex;
@@ -380,6 +381,7 @@ typedef struct{
 	int **EndDay;
 	int **StartDay;
 	int **Period;
+    int **YearsAway;
 
 	/* Information on queues */
 	int latest_in_queue;
@@ -401,8 +403,11 @@ typedef struct{
 	double **DEN;
 	double **SN;
 	double **RN;
-	double *aging;
+	double **aging;
 	double ***Box;
+    
+    int *check_queue_start;
+    int *check_queue_end;
 
 
 }MigrationStruct;

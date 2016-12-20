@@ -1275,7 +1275,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		break;
 	case wgt_effort: /* Weights effort based on effort of previous day */
 		mEff_max = bm->FISHERYprms[fishery_id][mEff_max_id];
-		mEff_a = bm->FISHERYprms[fishery_id][mEff_a_id];
+		mEff_a = bm->FISHERYprms[fishery_id][mEff_a_id] / tonne_2_mg;  // So of scale in line with magnitude of CPUE
 		mEff_offset = bm->FISHERYprms[fishery_id][mEff_offset_id];
 		tempFCpressure = mEff_max / (1.0 + exp(-mEff_a * bm->TempCPUE[ij][fishery_id])) - mEff_offset;
 
@@ -1287,9 +1287,8 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		if (bm->dayt < 1) {
 			FCpressure = bm->Effort_hdistrib[ij][fishery_id][bm->QofY] * bm->FISHERYprms[fishery_id][EffortLevel_id];
 		} else {
-			mEffscale = bm->FISHERYprms[fishery_id][mFCscale_id];
 			mEff_max = bm->FISHERYprms[fishery_id][mEff_max_id];
-			mEff_a = bm->FISHERYprms[fishery_id][mEff_a_id];
+			mEff_a = bm->FISHERYprms[fishery_id][mEff_a_id] / tonne_2_mg;  // So of scale in line with magnitude of CPUE
 			mEff_offset = bm->FISHERYprms[fishery_id][mEff_offset_id];
 			tempFCpressure = mEff_max / (1.0 + exp(-mEff_a * bm->TempCPUE[ij][fishery_id])) - mEff_offset;
 
@@ -1613,6 +1612,10 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		break;
 	}
 
+    
+    // Sanity check
+    if(FCpressure < 0.0)
+        FCpressure = 0.0;
 
 	//fprintf(bm->logFile, "%s has flagspeffortmodel = %d, FCpressure = %.20e\n", FisheryArray[fishery_id].fisheryCode, flagspeffortmodel, FCpressure);
 	return FCpressure;
@@ -1946,6 +1949,7 @@ void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmod
 	int porti, b, flagfishhere, peak_effort, peak_cpue_port;
 	double CPUE_and_port, max_effort, max_cpue_port, step1, xdiff, ydiff, port_bit, cpue_bit, newport;
 	double mEffscale = bm->FISHERYprms[fishery_id][mFCscale_id];
+    double n_port = (double)(bm->K_num_ports);
 
 	bm->totPortContrib[fishery_id][simple_id] = 0.0;
 	for (b = 0; b < bm->nbox; b++) {
@@ -1971,7 +1975,7 @@ void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmod
 			 fishers to either stay close to home or go far out to sea even when
 			 not economically efficent to do so */
 			if (flagfishhere) {
-				bm->PortContrib[fishery_id][b][pvalue_id] += mEffscale / bm->Port_distance[porti][b];
+				bm->PortContrib[fishery_id][b][pvalue_id] += mEffscale / (n_port * bm->Port_distance[porti][b]);  // n_port division so correcting for the number of ports involved
 
 				/*
 				 if(do_debug){

@@ -52,6 +52,10 @@
  * 08-02-2012 Bec Gorton
  * Added a check on flagRandom before we add a random value to the invertebrate spawning and
  * aging dates. This makes testing easier.
+ *
+ * 18-12-2016 Beth Fulton
+ * Moved migration related processes to its own file (atmigration.c)
+ *
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -65,7 +69,6 @@
  */
 //static void Init_Mortality_Estimates(MSEBoxModel *bm);
 static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp);
-static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int migrationID, int do_debug);
 static void CheckDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int lid, int qid, int nspawn, int do_debug, int this_day, FILE *llogfp);
 static void Pad_The_Demography_Queues(MSEBoxModel *bm, int sp, int cohort, int nspawn, int qid, int lid, int aid, FILE *llogfp);
 static void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp);
@@ -89,10 +92,10 @@ static void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp);
  */
 void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
-	double temp1, temp2, real_mig_length;
-	int i, sp, Time_Spawn_sp, VarTime1, VarTime2, sp_Migrate_Time, sp_Migrate_Return, Time_Age_sp, qid, aid, lid;
-	int cohort, do_debug, migrationID, stage, bcohort, nspawn, sp_numGeneTypes;
-	int sp_migrate, ngene, nstk, prev_spawn, prev_age;
+	double temp1, temp2;
+	int i, sp, Time_Spawn_sp, VarTime1, VarTime2, Time_Age_sp, qid, aid, lid;
+	int cohort, do_debug, bcohort, nspawn, sp_numGeneTypes;
+	int ngene, nstk, prev_spawn, prev_age;
 	int newdim, olddim, nt, Recruit_Period_sp, Recruit_Time_sp;
 	int this_day = (int)(bm->dayt);
 	//int basecohort;
@@ -115,7 +118,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 		//fprintf(llogfp, "Spawning and migration dates are sorted out for vertebrates\n");
 	}
 
-    /** Handle age structured migration and spawning */
+    /** Handle age structured migration and spawning - start with migration */
 	/* Done like this to get the drandom calls in the same order as the orginal code so that we get consistent results */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (sp == bm->which_check)
@@ -123,71 +126,17 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 		/* Check that the group is on */
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
+            Init_Migration(bm, llogfp, do_debug, sp);
+
 			switch (FunctGroupArray[sp].groupAgeType) {
 			case AGE_STRUCTURED:
 
 				/* Initialise the vertebrate spawning dates */
 				Init_Vert_Spawning(bm, llogfp, do_debug, sp);
-
-				for (cohort = 0; cohort < FunctGroupArray[sp].numStages; cohort++) {
-					/* Loop through each possible migration and calculate the migration dates */
-					//for (migrationID = 0; migrationID < bm->K_num_migout; migrationID++) {
-					for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++){
-
-						sp_migrate = FALSE;
-						MIGRATION[sp].Leave_Now[cohort][migrationID] = 366;
-						MIGRATION[sp].Return_Now[cohort][migrationID] = 366;
-
-						/* If the period of this migration is not positive then move on to the next migration */
-						if (MIGRATION[sp].Period[cohort][migrationID] > 0)
-							sp_migrate = TRUE;
-
-						sp_Migrate_Time = (int) (MIGRATION[sp].StartDay[cohort][migrationID]);
-						sp_Migrate_Return = (int) (MIGRATION[sp].EndDay[cohort][migrationID]);
-
-						/* Check for zero length migrations */
-						if (sp_Migrate_Time < sp_Migrate_Return) {
-							real_mig_length = sp_Migrate_Return - sp_Migrate_Time;
-						} else if (sp_Migrate_Time > sp_Migrate_Return) {
-							real_mig_length = sp_Migrate_Return + 364 - sp_Migrate_Time;
-						} else
-							real_mig_length = 0;
-
-						/* If the real_mig_length value is not greater than one move onto the next migration */
-						if (fabs(real_mig_length) <= 1)
-							sp_migrate = FALSE;
-
-						if (do_debug && (sp == bm->which_check)) {
-							fprintf(llogfp, "%s-%d migrate_sp%d: %d, T%d: %d, R%d: %d, mig_length: %e\n", FunctGroupArray[sp].groupCode, cohort, migrationID,
-									sp_migrate, migrationID, sp_Migrate_Time, migrationID, sp_Migrate_Return, real_mig_length);
-						}
-
-						/* If assuming migrants just emerge into the model domain at the correct size */
-						if (sp_migrate == TRUE) {
-
-							/* Now recruit straight to the MIGRATION array in Find_Final_Recruit_Distribtuion()
-							if (!bm->flagavgmig && !cohort) {
-								for (b = 0; b < FunctGroupArray[sp].numCohortsXnumGenes; b++) {
-									basecohort = floor(b / FunctGroupArray[sp].numGeneTypes);
-									MIGRATION[sp].SN[b][migrationID] = MIGRATION[sp].SN[basecohort][migrationID];
-									MIGRATION[sp].RN[b][migrationID] = MIGRATION[sp].RN[basecohort][migrationID];
-
-									//if(do_debug && (sp == bm->which_check)){
-									//	fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
-									//	FunctGroupArray[sp].groupCode, b, MIGRATION[sp].SN[basecohort][migrationID], MIGRATION[sp].RN[basecohort][migrationID]);
-									// }
-								}
-							}
-							*/
-
-							/* And finally calculate the migration dates */
-							Calculate_Migration_Dates(bm, llogfp, sp, cohort, migrationID, do_debug);
-						}
-					}
-				}
-
+                    
 				break;
 			case AGE_STRUCTURED_BIOMASS:
+                /* Do spawning for age structured biomass group */
 				nspawn = 0;
 				EMBRYO[sp].next_spawn = MAXINT;
 				EMBRYO[sp].next_age = MAXINT;
@@ -338,13 +287,6 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 									EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].EndDay[cohort][lid]);
 							}
 							
-
-							/* Loop through each possible migration and calculate the migration dates */
-							stage = FunctGroupArray[sp].cohort_stage[cohort];
-
-							for (migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
-								Calculate_Migration_Dates(bm, llogfp, sp, stage, migrationID, do_debug);
-
 							if(EMBRYO[sp].next_spawn > EMBRYO[sp].Spawn_Now[cohort][expect_id])
 								EMBRYO[sp].next_spawn = EMBRYO[sp].Spawn_Now[cohort][expect_id];
 							if(EMBRYO[sp].next_age > EMBRYO[sp].Age_Now[cohort][expect_id])
@@ -353,14 +295,13 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							if (do_debug && (sp == bm->which_check)){
 								fprintf(llogfp,"%s annual setting next_spawn to %d, next_age to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_spawn, EMBRYO[sp].next_age);
 							}
+
 						}
 					}
 				}
 				break;
             case BIOMASS:
-				/* Loop through each possible migration and calcule the migration dates */
-				for (migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
-					Calculate_Migration_Dates(bm, llogfp, sp, 0, migrationID, do_debug);
+                /* Nothing to do here as migration done elsewhere and no spawning */
  				break;
 			}
 		}
@@ -435,7 +376,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	int i, j, k, layerk, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, den, VarTime1,
 		VarTime2, stock_id = 0, diffdeep, cohort, flagdem, recruit_sp, diff,
 		basecohort, stage, wrap_this, stid, countback, stepsize, num_steps,
-		newdim, olddim, temp_val, ngene, bcohort, nstk, sp_numGeneTypes;
+		newdim, olddim, temp_val, ngene, bcohort, nstk, sp_numGeneTypes, qid_start, qid_end;
 	int any_wrap = 0;
 	int spawn_queue_extension = 0;
 	int aging_queue_extension = 0;
@@ -751,14 +692,19 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 						if (stock_id < 0) {
 							/* Homogeneously spread across stocks */
 							maxstock = FunctGroupArray[sp].numStocks;
-							for(mid = 0; mid < FunctGroupArray[sp].speciesParams[num_migrate_id]; mid++){
+                            qid_start = MIGRATION[sp].check_queue_start[cohort];
+                            qid_end = MIGRATION[sp].check_queue_end[cohort];
+                            
+							for(mid = qid_start; mid < qid_end; mid++){
 								for (j = 0; j < maxstock; j++){
 									adults_spawning[j] += FunctGroupArray[sp].scaled_FSPB[cohort] * (MIGRATION[sp].InitDEN[cohort][mid] / maxstock);
 								}
 							}
 						} else {
 							/* Directed to a specific stock */
-							for(mid = 0; mid < FunctGroupArray[sp].speciesParams[num_migrate_id]; mid++){
+                            qid_start = MIGRATION[sp].check_queue_start[cohort];
+                            qid_end = MIGRATION[sp].check_queue_end[cohort];
+							for(mid = qid_start; mid < qid_end; mid++){
 								adults_spawning[stock_id] += FunctGroupArray[sp].scaled_FSPB[cohort] * MIGRATION[sp].InitDEN[cohort][mid];
 							}
 						}
@@ -1144,68 +1090,6 @@ void CheckDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int lid, int qid
 	return;
 }
 
-/******************************************************************************************************************
- * \brief Calculate the migration dates of the given species, cohort and migrationID combination.
- * The resulting values are stored in the Leave_now and Return_Now arrays (used to be MigrateAway and MigrateBack).
- * If the species is the bm->which_Check species and we are debuging this code messages
- * are written to the log file.
- *
- *
- */
-static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int migrationID, int do_debug) {
-	int sp_Migrate_Time, sp_Migrate_Return, mig_window, VarTime4, VarTime3;
-	double temp3, temp4;
-
-	sp_Migrate_Time = (int) (MIGRATION[sp].StartDay[cohort][migrationID]);
-	sp_Migrate_Return = (int) (MIGRATION[sp].EndDay[cohort][migrationID]);
-
-	mig_window = (int) floor(ROUNDGUARD + (min(14.0, (abs(sp_Migrate_Return - sp_Migrate_Time) / 2.0))));
-	if (bm->flagrandom) {
-		temp3 = drandom(-mig_window, mig_window);
-		if (temp3 < 0.0)
-			VarTime3 = (int) (ceil(temp3 - 0.5));
-		else
-			VarTime3 = (int) (floor(temp3 + 0.5));
-
-		temp4 = drandom(-mig_window, mig_window);
-		if (temp4 < 0.0)
-			VarTime4 = (int) (ceil(temp4 - 0.5));
-		else
-			VarTime4 = (int) (floor(temp4 + 0.5));
-	} else {
-		VarTime3 = 0;
-		VarTime4 = 0;
-	}
-	MIGRATION[sp].Leave_Now[cohort][migrationID] = sp_Migrate_Time + VarTime3;
-	MIGRATION[sp].Return_Now[cohort][migrationID] = sp_Migrate_Return + VarTime4;
-
-	if (MIGRATION[sp].Leave_Now[cohort][migrationID] > 364)
-		MIGRATION[sp].Leave_Now[cohort][migrationID] = MIGRATION[sp].Leave_Now[cohort][migrationID] - 364;
-	if (MIGRATION[sp].Return_Now[cohort][migrationID] > 364)
-		MIGRATION[sp].Return_Now[cohort][migrationID] = MIGRATION[sp].Return_Now[cohort][migrationID] - 364;
-	if (MIGRATION[sp].Leave_Now[cohort][migrationID] < 1)
-		MIGRATION[sp].Leave_Now[cohort][migrationID] = 1;
-	if (MIGRATION[sp].Return_Now[cohort][migrationID] < 1)
-		MIGRATION[sp].Return_Now[cohort][migrationID] = 1;
-
-	if ((MIGRATION[sp].Leave_Now[cohort][migrationID] > MIGRATION[sp].Return_Now[cohort][migrationID]) && (sp_Migrate_Return > sp_Migrate_Time)) {
-		MIGRATION[sp].Leave_Now[cohort][migrationID] = sp_Migrate_Time;
-		MIGRATION[sp].Return_Now[cohort][migrationID] = sp_Migrate_Return;
-	} else if ((MIGRATION[sp].Return_Now[cohort][migrationID] > MIGRATION[sp].Leave_Now[cohort][migrationID]) && (sp_Migrate_Return < sp_Migrate_Time)) {
-		MIGRATION[sp].Leave_Now[cohort][migrationID] = sp_Migrate_Time;
-		MIGRATION[sp].Return_Now[cohort][migrationID] = sp_Migrate_Return;
-	}
-
-	//if ((do_debug && (sp == bm->which_check)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)) {
-	if(sp == bm->which_check){
-		fprintf(llogfp, "Time: %e, sp: %s-%d, MigrateAway%d: %d, MigrateBack%d: %d (migwindow%d: %d, VarTime3: %d, sp_Migrate%d_Time: %d, VarTime4: %d, sp_Migrate%d_Return: %d)\n",
-				bm->dayt, FunctGroupArray[sp].groupCode, cohort, migrationID,
-				MIGRATION[sp].Leave_Now[cohort][migrationID], migrationID,
-				MIGRATION[sp].Return_Now[cohort][migrationID],
-				migrationID, mig_window, VarTime3, migrationID,
-				sp_Migrate_Time, VarTime4, migrationID, sp_Migrate_Return);
-	}
-}
 
 /**
  * \brief Scale the group size based on scaler values read in from the SizeChange ts forcing input file.

@@ -2854,9 +2854,15 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 				break;
 			case EPIFAUNA:
 				biomass = 0.0;
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
-					biomass += initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
-				}
+                if(FunctGroupArray[guild].groupType != SEAGRASS || !bm->flag_macro_model) {
+                    for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
+                        biomass += initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+                    }
+                } else {
+                    for (cohort = main_biomass_id; cohort < epiphyte_biomass_id; cohort++) {
+                        biomass += initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+                    }
+                }
 				break;
 			case LAND_BASED:
 			

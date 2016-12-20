@@ -115,7 +115,7 @@ double Get_Imposed_MultRecruits(MSEBoxModel *bm, int guildcase, int do_debug, in
 
 	} else {
 		if (!tsRecruitswarned) {
-			fprintf(llogfp, "expecting imposed catch in box %d (and maybe others), but never got it - check catch timeseries definitions\n", bm->current_box);
+			fprintf(llogfp, "expecting imposed recruitment in box %d (and maybe others), but never got it - check recruitment timeseries definitions\n", bm->current_box);
 			tsRecruitswarned++;
 		}
 		loadFC = 0;

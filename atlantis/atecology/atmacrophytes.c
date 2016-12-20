@@ -46,7 +46,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	IRR = IRR * prop_daylight;
 
 	/* do some checks of the values we have got */
-
+    
 	switch (cohort ) {
 	case main_biomass_id:  /** Above-ground biomass - i.e. Leaves **/
 		this_biom = sp_biom;
@@ -127,7 +127,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 
 		// Growth
 		FunctGroupArray[sp_id].growth[cohort] = (this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp);
-
+            
 		break;
 	case below_ground_biomass_id:  /** Below ground biomass - i.e. Roots **/
 		this_mum = 0;	/* Added in to supress warnings */
@@ -163,7 +163,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	// Mortality
 	FunctGroupArray[sp_id].mortality[cohort] = (mL_sp + mE_sp + mS_sp) * this_biom;
 	bm->calcTrackedMort[sp_id][cohort][0][ongoingM1_id] += (FunctGroupArray[sp_id].mortality[cohort] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
-
+    
 	/** Handle total nutrient uptake **/
 	if (cohort != epiphyte_biomass_id) {
 		/* Calculate sediment nutrient uptake - sediment nutrients */

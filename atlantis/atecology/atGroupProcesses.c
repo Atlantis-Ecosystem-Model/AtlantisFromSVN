@@ -491,7 +491,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 	double mum = FunctGroupArray[guild].scaled_mum[0];
 	double FDL = 1.0;
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
-
+    
 	flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 	if (flag_sp) {
 
@@ -682,6 +682,8 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 				/* BEC CHANGED for CREAM TESTING */
 				//area_hab = 1;
 
+                fprintf(llogfp,"Doing call to seagrass code with flag_macro_model %d\n", bm->flag_macro_model);
+                
 				if (bm->flag_macro_model) {
 					Grow_Macrophytes(bm, llogfp, guild, cohort, 0, one_nut_lim, 1, initialBiomass, initialSedBiomass, initialEpiPhyteBiomass,
 							boxLayerInfo->DINs, NHs, NOs, boxLayerInfo->DIN, NH, NO, Si, Fe, P, C, IRR, 1.0,
@@ -1371,7 +1373,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 					+ GRAZEinfo[RefDetIndex][0][habitatType];
 
 			// Unlikely to be culturing a dinoflagellate phagotroph, but just in case
-			if(FunctGroupArray[guild].isCultured)
+			if(FunctGroupArray[guild].isCultured || FunctGroupArray[guild].isSupplemented)
 				sp_GrazeFeed = GRAZEinfo[AquacultFeedIndex][0][WC];
 			else
 				sp_GrazeFeed = 0.0;

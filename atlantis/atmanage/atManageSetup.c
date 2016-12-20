@@ -917,8 +917,7 @@ void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp) {
 	 */
 	for (i = 0; i < bm->K_num_fisheries; i++) {
 		if (bm->FISHERYprms[i][flagmanage_id] == coBRTACtrans_mgmt)
-			quit(
-					"Code maybe incomplete, contact the idiot who wrote this and ask if the <companion, regional and basket TACs where basket groups can transition to individual TAC> option is complete yet\n");
+			quit("Code maybe incomplete, contact the idiot who wrote this and ask if the <companion, regional and basket TACs where basket groups can transition to individual TAC> option is complete yet\n");
 
 		//
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {

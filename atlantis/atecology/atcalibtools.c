@@ -211,7 +211,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 	char key[BMSLEN*2];
 
 	int ij, k, n, sn, rn, den, sp, prey, preyage, chrtstage, preychrt, flag_sp, maxstock_id, i;
-	int qid, recdate, spmigrate, pid;
+	int qid, recdate, spmigrate, pid, qid_start, qid_end;
 	double sp_abund, sum_prop, totrec, totrecold, sp_AgeClassSize;
 
 	if (!bm->flaggape && !bm->flagchecksize && !bm->fishout && !bm->coming_to_end)
@@ -375,10 +375,12 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 
 						/* Migration check */
 						pid = FunctGroupArray[sp].cohort_stage[n];
-						for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
-							if (spmigrate && (((MIGRATION[sp].StartDay[pid][qid] > MIGRATION[sp].EndDay[pid][qid]) && (bm->TofY < MIGRATION[sp].Return_Now[qid][pid]))
-									|| ((MIGRATION[sp].StartDay[pid][qid] > MIGRATION[sp].EndDay[pid][qid]) && (bm->TofY > MIGRATION[sp].Leave_Now[qid][pid])))) {
-								fprintf(llogfp, "%s, cohort %d - migration %d underway (return %d)\n", FunctGroupArray[sp].groupCode, n, qid, MIGRATION[sp].Return_Now[qid][pid]);
+                        qid_start = MIGRATION[sp].check_queue_start[n];
+                        qid_end = MIGRATION[sp].check_queue_end[n];
+                        
+						for (qid = qid_start; qid < qid_end; qid++) {
+							if (spmigrate && ((bm->dayt > MIGRATION[sp].Leave_Now[pid][qid]) && (bm->dayt < MIGRATION[sp].Return_Now[pid][qid]))) {
+								fprintf(llogfp, "%s, cohort %d - migration %d underway (return %d)\n", FunctGroupArray[sp].groupCode, n, qid, MIGRATION[sp].Return_Now[pid][qid]);
 							}
 						}
 

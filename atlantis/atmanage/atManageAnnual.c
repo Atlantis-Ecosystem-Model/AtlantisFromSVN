@@ -1041,7 +1041,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 				Blim = FunctGroupArray[sp].speciesParams[Blim_id] * bm->estBo[sp];
 				FrefA = FunctGroupArray[sp].speciesParams[FrefA_id];
 
-				/* Find Fcurr *
+				/* Old case was get a rough estimate of Fcurr *
                  update_date = (int) (FunctGroupArray[sp].speciesParams[calcupdate_date_id]);
                  // Start with mortality estimates
                 
@@ -1073,7 +1073,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
                 
                 */
                 
-                /** New perfect knowledge way of detmining M and F */
+                /** Find Fcurr - New perfect knowledge way of detmining M and F */
                 calcF = 0.0;
                 calcM = 0.0;
                 counter = 0.0;

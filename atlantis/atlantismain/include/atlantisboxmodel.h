@@ -566,6 +566,7 @@ typedef enum {
 #define FSM_id 3
 #define FSMG_id 4
 #define returnstock_id 5
+#define YearsAway_id 6
 
 /* Refugia model ids */
 #define no_refuge_model 0
@@ -651,6 +652,10 @@ typedef enum {
 
 #define intersp_linear 1
 #define intersp_inverse 2
+
+#define no_KWSR_forcing 0
+#define scale_KWSR 1
+#define supply_KWSR 2
 
 /* Movement type ids */
 #define perscribed_move 0
@@ -778,6 +783,7 @@ typedef enum{
 #define debug_atomic 27     // debug C and P code
 #define debug_ss3 28        // debug SS3 tiered code
 #define debug_external_scaling 29
+#define debug_external 30   // debug external population model
 
 /***************************************************************************************************
  For Fisheries
@@ -1579,6 +1585,7 @@ typedef enum {
 	vstockstruct_id,
 	basket_size_id, /* Basket quotas - FIX these may need to be SP_FISHERYprms not SP_prms */
 	envforce_id,
+    KWSRforce_id,
 	feed_while_spawn_id,
 	spawn_period_id,
 	tsrecruit_id,
@@ -1610,6 +1617,7 @@ typedef enum {
 	flux_thresh_id,
 	flux_damp_id,
 	num_migrate_id,
+    multiyr_mig_id,
 	k_trans_id,
 	sp_remin_contrib_id,
 	age_structured_prey_id,
@@ -1766,13 +1774,17 @@ typedef enum {
 	CrecruitC_id,
 	rec_HabDepend_id,
 	RugCover_scalar_id,
-	aquacult_feed_id,		// Aquaculture related
+	extra_feed_id,		// Aquaculture related
 	aquacult_fry_id,
 	aquacult_age_harvest_id,
 	/* Ice related parameters */
 	Beta_D_id,
 	PBmax_D_id,
 	ICE_KDEP_id,
+    /* External population related parameters */
+    linf_id,
+    Kbert_id,
+    tzero_id,
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -1782,6 +1794,8 @@ typedef enum {
 	mL_T15_id,
 	mL_id,
 	mQ_id,
+    mLext_id,
+    mPext_id,
 	mL_scale_id,
 	flageat_id,
 	mE_id,			   /* External mortality */
@@ -3985,6 +3999,7 @@ typedef struct {
 
 	TimeSeries *tr_areainp; /**< Area inputs of tracers (mass flux)  */
 	TimeSeries *env_force; /**< Environmental recruitment forcing */
+    TimeSeries *KWSR_force; /**< Environmental recruitment forcing */
 	TimeSeries *tsRecruit; /**< Recruitment forcing */
 	TimeSeries *tslinearMort;
 	TimeSeries *tsSizeChange; /* Size change forcing */
@@ -4063,6 +4078,8 @@ typedef struct {
 	int do_availflag; /**< Flag indicating whether want to use Activeflag code */
 	int flagrandom; /**< Flag indicating whether or not have small non-zero random fluctuation in
 	 dates of recruitment and migration */
+    int flag_multiyr_migs; /**< Flag indicating whether multi year migrations are active or not */
+    int external_populations; /**< Flag indicating have groups using the external population model */
 	int track_rugosity_arag; /**< Flag indicating wheher need rugosity or aragonite saturation related information */
 	int track_pH; /**< A flag to indicate that need a pH variable even if not reading it in from data file */
     
@@ -4157,8 +4174,9 @@ typedef struct {
 	int flagO2depend; /**< Flag indicating whether ecological activities
 	 (e.g. movement and spawning) oxygen dependent */
 	int flagsenesce; /**< Flag indicating whether oldest individuals senesce */
-	int flagtsforcerecruit; /**< Flag indicating whether there is time series forcing
-	 of recruitment */
+	int flagtsforcerecruit; /**< Flag indicating whether there is time series forcing of recruitment */
+    int flag_modify_KWSR; /**< Flag indicating whether scaling or forcing KWSR in recrutiment */
+    
 	int flagfishrates; /**< Flag indicating whether absolute or relative fish
 	 clearance and growth rates entered */
 	int flagavgmig; /**< Flag indicating whether to average size for migrants
@@ -4185,7 +4203,7 @@ typedef struct {
     int need_predcomp_params; /**< Flag indicating whether need to allow for predator interferernce */
     int need_tot_pred; /**< Flag indicating whether need to allow for calculation of total predator biomass */    
     int flag_aquacult_on;  /**<Flag indicating whether aquaculture is on in model */
-
+    int flag_import_feed;  /**<Flag indicating whether have supplemental feeding in the model or not */
 	int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
 
 	/** Rugosity related parameters */
@@ -5115,6 +5133,7 @@ void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg);
 
 /* Biology related prototypes */
 double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort);
+void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp);
 
 /* Fisheries related prototypes */
 void setSPid(MSEBoxModel *bm);

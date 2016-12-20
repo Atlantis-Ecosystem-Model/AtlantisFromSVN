@@ -85,7 +85,6 @@
 #include "atContaminants.h"
 
 
-
 /**********************************************************************************
  Variables defined in main routine area
  */
@@ -109,7 +108,7 @@ extern double ****readinpopratio, ****newden, ****recVERTpopratio,
 		**tempdistrib, ***totrecruit, **VERTabund_check, **Schange, **tot_yoy, **KDENR,
 		*recover_help_set, *BED_scale, *adults_spawning, **step1distrib,
 		***PREYinfo, ***GRAZEinfo, ***EATINGinfo, ***FEEDinfo, **PHchange,
-		**CATCHEATINGinfo, **CATCHGRAZEinfo;
+		**CATCHEATINGinfo, **CATCHGRAZEinfo, **SUPPdistrib;
 
 extern int   maxMortChange;
 extern int ***numMortChanges;
@@ -211,6 +210,8 @@ extern double ****spPreyAvail; /** Information about prey availbility for predat
 
 /* For setup */
 void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
+void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp);
+
 int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp);
 int Read_Biology_Stock_Parameters(MSEBoxModel *bm, char *filename);
 
@@ -221,7 +222,6 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
-
 
 void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double SN, double RN, double NUMS, double propSediment, double propWater);
 void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****currentden, int enviro_depend, int day_part, int cohort, FILE *llogfp);
@@ -235,16 +235,16 @@ void Do_Phenotyic_Expression(MSEBoxModel *bm, int species, FILE *llogfp);
 void Evolution_Curve(MSEBoxModel *bm, int species, int stock_id, int qid, int do_debug, FILE *llogfp);
 void Find_Evolution_Stats(MSEBoxModel *bm, int sp, FILE *llogfp, int init_case);
 void Find_Evolution_Shift(MSEBoxModel *bm, int sp, FILE *llogfp);
+void Partition_Weight(MSEBoxModel *bm, int sp, double pR_SP, double SN, double RN, double *FRC_sp, FILE *llogfp);
 void Set_VERTinfo(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp);
 void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, int nz, double *localWCTracers, FILE *llogfp);
 void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info, double cdepth, FILE *llogfp);
 
-double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITAT_TYPES level_id, BoxLayerValues *boxLayerInfo, double DLsed, double DRsed, double DCsed,
-		double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double ***spSPinfo);
+double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITAT_TYPES level_id, BoxLayerValues *boxLayerInfo, double DLsed, double DRsed, double DCsed, double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double ***spSPinfo);
 
 int Do_Inheritance(MSEBoxModel *bm, int species, int ngene, int basecohort, int cohort, FILE *llogfp);
 
-/* Invertebrate proptypes */
+/* Invertebrate prototypes */
 void Init_Invert_Properties(MSEBoxModel *bm);
 void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, double *localWCTracers, FILE *llogfp);
 void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp,  int guild, int cohort, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
@@ -326,11 +326,11 @@ double Get_Gape_Lim_Prey(MSEBoxModel *bm, FILE *llogfp, int predatorID, int coho
 
 void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild, double ***spPREYinfo, double *avail_BB);
 void Construct_Prey_Info(MSEBoxModel *bm, FILE *llogfp, BoxLayerValues *boxLayerInfo, int habitat_type);
-void Do_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, int flagcase, double CLEAR, double mum_sp, double E_sp, double scalar, double tprey, double ***spGRAZEinfo);
+void Do_Extra_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, int flagcase, double CLEAR, double mum_sp, double E_sp, double scalar, double tprey, double ***spGRAZEinfo);
 void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, double sp, double C_sp, double mum_sp, double KL_sp, double KU_sp, double vl_sp,
 		double ht_sp, double E1_sp, double E2_sp, double EDL_sp, double EDR_sp, int sp_feed_while_spawn, int sp_spawn_now, double chrt_mat,
 		double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double sp_Biomass);
-void Get_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_Biomass, int flagcase, double KL_sp, long double *living_prey,
+void Get_Aquacult_Import_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_Biomass, int flagcase, double KL_sp, long double *living_prey,
 		long double *living_prey_sq, double *denom_step);
 void Update_GrazeInfo(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, int preyID, int kij, int catcheater,
 		long double *graze_live, double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo);
@@ -345,7 +345,6 @@ void Box_Ice_Flux(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void Box_Ice_Temperature_Related(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void Box_Ice_Light_Level(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp);
-
 
 /* Functions associated with building and freeing the tracer arrays */
 void Tracer_Array_Free(MSEBoxModel *bm);
@@ -401,11 +400,11 @@ void Free_Imposed_Recruits(MSEBoxModel *bm);
 
 double Get_Imposed_MultRecruits(MSEBoxModel *bm, int guildcase, int do_debug, int boxkey_id, FILE *llogfp);
 
-void 	Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) ;
-void 	Setup_Size_Change_Indicies(MSEBoxModel *bm) ;
-void 	Setup_Change_Indicies(MSEBoxModel *bm, TimeSeries *ts, int index);
-double  Get_Biomass_Correction(MSEBoxModel *bm, int sp, HABITAT_TYPES habitatType);
-void 	Check_Layer_Initial_Biomass(MSEBoxModel *bm);
+void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) ;
+void Setup_Size_Change_Indicies(MSEBoxModel *bm) ;
+void Setup_Change_Indicies(MSEBoxModel *bm, TimeSeries *ts, int index);
+double Get_Biomass_Correction(MSEBoxModel *bm, int sp, HABITAT_TYPES habitatType);
+void Check_Layer_Initial_Biomass(MSEBoxModel *bm);
 
 void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int stageIndex);
 

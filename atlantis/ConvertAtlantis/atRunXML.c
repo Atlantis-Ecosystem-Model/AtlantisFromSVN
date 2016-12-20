@@ -71,6 +71,9 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "fishmove", "Set to 0 to turn vertebrate movement off for debugging purposes", "", XML_TYPE_BOOLEAN,"1");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flaghemisphere", "Flag for hemisphere model is in (0 = southern; 1 = northern).", "", XML_TYPE_BOOLEAN,"0");
 
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "external_populations", "Flag indicating use of external population model", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_multiyr_migs", "Flag to turn on multiyear migrations.", "", XML_TYPE_BOOLEAN,"0");
+    
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "trackAtomicRatio", "Flag to turn on tracking atomic ratios.", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "track_rugosity_arag", "Flag to turn on tracking of rugosity and aragonite saturaiton.", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "track_pH", "Flag to turn on tracking of pH.", "", XML_TYPE_BOOLEAN,"0");

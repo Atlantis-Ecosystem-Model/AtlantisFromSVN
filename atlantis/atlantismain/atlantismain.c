@@ -113,6 +113,9 @@
 
  25-10-2013 Bec Gorton
  Added support for external scaling values from netcdf file.
+ 
+ 13-12-2016 Beth Fulton
+ Ported code from a branch by Bec to call External_Box_Ecology when we have external boxes.
 
  *********************************************************************/
 
@@ -450,7 +453,17 @@ int runNextTimeStep(MSEBoxModel *bm){
 					sprintf(keystrname, "After box %d", b);
 					Ecology_Test_Fish_Total(bm, newwctr, newlandtr, use_tr, keystrname, logfp);
 				}
- 			}
+            } else {
+                /** Call external vertebrates code by Marie Savina **/
+                
+                /* The following will only be true if the bm->external_box value is set to true. Otherwse there is no way the
+                 * boundarytype could be anything other than NORMAL_BOUND
+                 */
+                if(bm->external_populations) {
+                    External_Box_Ecology(bm, b, bm->dt, bm->logFile);
+                }
+            }
+
 		}
 		Ecology_Starve_Notice(bm, logfp);
 		Harvest_Update_Temp_Catch_Array(bm, logfp);

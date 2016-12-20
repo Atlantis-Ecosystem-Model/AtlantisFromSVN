@@ -75,8 +75,7 @@ double Get_Expected_Profit(MSEBoxModel *bm, int nf, int ns, int sp, int month, i
 			/* CPUE based and put ntargets in as trip cost not born by one species individually, but have tax at
 			 species specific level
 			 */
-			ans = (bm->SP_FISHERYprms[sp][nf][saleprice_id] * ExpCatch / (ExpEffort + small_num)) - TripCost / ntarg - calcTax * ExpExposure / (ExpEffort
-					+ small_num);
+			ans = (bm->SP_FISHERYprms[sp][nf][saleprice_id] * ExpCatch / (ExpEffort + small_num)) - TripCost / ntarg - calcTax * ExpExposure / (ExpEffort + small_num);
 		} else {
 			/* Maybe more sensible to sum up total expected value here (minus tax) and then take trip cost off for the entire trip below after done the sum */
 			ans = bm->SP_FISHERYprms[sp][nf][saleprice_id] * ExpCatch + ExpExposure * (DVprice - calcTax);

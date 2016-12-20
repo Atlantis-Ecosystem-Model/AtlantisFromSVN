@@ -285,7 +285,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[pHmortmid_id], "%s", "pHmortmid_");
 
 	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
-	sprintf(paramStrings[num_migrate_id], "%s", "Migrate");
+    sprintf(paramStrings[num_migrate_id], "%s", "Migrate");
+    sprintf(paramStrings[multiyr_mig_id], "%s", "MultiyrMigrate");
 	sprintf(paramStrings[flagactive_id], "%s", "day");
 	sprintf(paramStrings[vla_T15_id], "%s", "vla_");
 
@@ -301,7 +302,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KUP_id], "%s", "KUP_");
 	sprintf(paramStrings[KLP_id], "%s", "KLP_");
 	sprintf(paramStrings[Kmax_coefft_id], "%s", "Kmax_coefft_");
-	sprintf(paramStrings[aquacult_feed_id], "%s", "_aquacult_feed");
+    sprintf(paramStrings[extra_feed_id], "%s", "_extra_feed");
 	
 	sprintf(paramStrings[KDEP_id], "%s", "KDEP_");
 	sprintf(paramStrings[KWSR_id], "%s", "KWSR_");
@@ -326,6 +327,10 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
 	sprintf(paramStrings[li_a_id], "%s", "li_a_");
 	sprintf(paramStrings[li_b_id], "%s", "li_b_");
+    sprintf(paramStrings[linf_id], "%s", "linf_");
+    sprintf(paramStrings[Kbert_id], "%s", "Kbert_");
+    sprintf(paramStrings[tzero_id], "%s", "tzero_");
+    
 	sprintf(paramStrings[min_li_mat_id], "%s", "min_li_mat_");
 	sprintf(paramStrings[KA_id], "%s", "KA_");
 	sprintf(paramStrings[KB_id], "%s", "KB_");
