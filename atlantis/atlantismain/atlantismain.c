@@ -250,7 +250,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		writeBMDiagData(bm->ncOpcfid, bm->ncOpcdump, bm, 2);
 		ncsync(bm->ncOpcfid);
 		bm->ncOpcdump++;
-        
+
         /* Write annual age structured output - if required */
         if (bm->flag_age_output) {
             writeBMphysData(bm->ncOaafid, bm->ncOaadump, bm, 1);
@@ -623,7 +623,7 @@ int main(int argc, char *argv[]) {
 	writeBMphysData(bm.ncOpcfid, bm.ncOpcdump, &bm, 2);
 	writeBMDiagData(bm.ncOpcfid, bm.ncOpcdump, &bm, 2);
 	ncclose(bm.ncOpcfid);
-    
+
     if(bm.flag_age_output) {
         writeBMphysData(bm.ncOaafid, bm.ncOaadump, &bm, 1);
         writeBMAnnAgeBioData(bm.ncOaafid, bm.ncOaadump, &bm);
@@ -1591,7 +1591,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
         ncopts = NC_CLOBBER;
         ncclose(fid8);
         fid8 = createBMDietDataFile(bm->destFolder, bm->ncODIETfname, bm);
-        bm->ncOpcdump = 0;
+        bm->ncOdietdump = 0;
     } else if (bm->flagreusefile == 1) {
         // File does exist - check dimension lengths
         ncopts = NC_VERBOSE;
@@ -1729,6 +1729,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->recruit_hdistrib = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->nbox, bm->K_num_max_genetypes, 0.0);
 	bm->recruit_hdistrib_orig = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->nbox, bm->K_num_max_genetypes, 0.0);
 	bm->refuge_status = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 1.0);
+    bm->turbid_effect = Util_Alloc_Init_4D_Double(2, bm->wcnz, bm->nbox, bm->K_num_tot_sp, 1.0);
 	bm->scaling_indices = Util_Alloc_Init_3D_Int(bm->K_num_max_cohort * bm->K_num_max_genetypes * bm->K_num_max_stages, bm->K_num_tot_sp, num_scaling_indicies, -1);
 
 	bm->HABITATlike = Util_Alloc_Init_3D_Double(bm->K_num_cover_types, 2, bm->K_num_tot_sp, 0);
@@ -2025,6 +2026,7 @@ void checknetCDFFiles(MSEBoxModel *bm) {
     }
     
     //bm->ncOdietfid = Util_Check_NetCDF_Size(bm, bm->ncOdietfid, &bm->ncOdietdump, bm->ncODIETfname, &bm->ncOdietIndex, 6);
+
 }
 
 /**
@@ -2179,6 +2181,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	free3d(bm->recruit_hdistrib);
     free3d(bm->recruit_hdistrib_orig);
 	free3d(bm->refuge_status);
+    free4d(bm->turbid_effect);
 	i_free3d(bm->scaling_indices);
 
 	free3d(bm->HABITATlike);

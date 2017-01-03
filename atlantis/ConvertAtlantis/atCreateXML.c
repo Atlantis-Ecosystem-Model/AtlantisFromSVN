@@ -1343,6 +1343,9 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 				case mQ_T15_id:
                 case mLext_id:
                 case mPext_id:
+                case L_turbid_id:
+                case a_turbid_id:
+                case b_turbid_id:
 				case rugosity_inc_id:
 				case rugosity_dec_id:
                 case colony_diam_id:

@@ -368,7 +368,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 
 			if(bm->track_contaminants){
 				contamScalar = FunctGroupArray[sp].Ccorr;
-                contamGrowthScalar = FunctGroupArray[sp].C_growth_corr;
+                contamGrowthScalar = FunctGroupArray[sp].C_growth_corr[0];
 			}
 			/* Primary producers */
 			if (FunctGroupArray[sp].isPrimaryProducer == TRUE){

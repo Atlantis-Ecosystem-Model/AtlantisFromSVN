@@ -188,6 +188,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_SEARCH_VOLUME", vl_id, "^vl_", no_checking, 86400.0, SP_INVERT_PREDATORS },
 		{ "FLAG_HANDOVER_TIME", ht_id, "^ht_", no_checking, 1.0, SP_INVERT_PREDATORS },
         { "FLAG_HVM", hvm_id, "^hvm_", no_checking, 1.0, SP_PREDATOR },
+        
+        { "FLAG_TURBID_REFUGE", turbid_refuge_id, "^turbid_refuge_", no_checking, 1.0, SP_NOT_DET },
 
 		/* Assimilation_Efficiency Diet parameters */
 		{ "FLAG_E", E1_id, "^E_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
@@ -442,7 +444,12 @@ SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams] =
 	/** Rugosity related */
 		{ "FLAG_RUG_INC", rugosity_inc_id, "_rugosity_inc$", no_checking, 86400.0, SP_CORAL },
 		{ "FLAG_RUG_DEC", rugosity_dec_id, "_rugosity_dec$", no_checking, 86400.0, SP_CORAL },
-		{ "FLAG_DIAM", colony_diam_id, "_colony_diam", no_checking, 1.0, SP_CORAL }
+		{ "FLAG_DIAM", colony_diam_id, "_colony_diam", no_checking, 1.0, SP_CORAL },
+        
+    /** Turbidity effects related */
+        { "FLAG_TURBID_L", L_turbid_id, "_turbid_L$", no_checking, 1.0, SP_NOT_DET },
+        { "FLAG_TURBID_A", a_turbid_id, "_turbid_a$", no_checking, 1.0, SP_NOT_DET },
+        { "FLAG_TURBID_B", b_turbid_id, "_turbid_b$", no_checking, 1.0, SP_NOT_DET }
         
 	};
 

@@ -442,7 +442,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	/* If we are tracking contaminants then work out q10 type corrections now and apply */
 	if(bm->track_contaminants){
 		Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, WC);
-		Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, WC);
+		//Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, WC);
 		Apply_Q10_Corrections(bm);
 	}
 
@@ -1428,7 +1428,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	/* If we are tracking contaminants then work out q10 type corrections now and apply */
 	if(bm->track_contaminants){
 		Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, SED);
-		Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, SED);
+		//Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, SED);
 		Apply_Q10_Corrections(bm);
 	}
 	/**
@@ -2112,7 +2112,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	/* If we are tracking contaminants then work out q10 type corrections now and apply */
 	if(bm->track_contaminants){
 		Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, EPIFAUNA);
-		Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, EPIFAUNA);
+		//Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, EPIFAUNA);
 		Apply_Q10_Corrections(bm);
 	}
 

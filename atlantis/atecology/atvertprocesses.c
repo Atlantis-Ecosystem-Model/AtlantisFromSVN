@@ -505,12 +505,14 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 	double eatthis, step1;
 	double fish_available = 0.0;
 	double KLP_SN, KUP_SN, rel_size, Kmax_coefft = 0.0, sizeScalar, maxavail, xmid;
-	int preyage, boxin, /*maxstock_id, */preystock, pHsensitive_sp;
-	double pHscalar;
+	int preyage, boxin, layerin, preystock, pHsensitive_sp;
+    //int maxstock_id
+	double pHscalar, prey_turbid_scalar;
 	int do_test = 0;
     double max_scalar_SN = FunctGroupArray[guildcase].max_scalar[chrt][prey];
 
 	boxin = bm->current_box;
+    layerin = bm->current_layer;
 	KLP_SN = FunctGroupArray[guildcase].speciesParams[KLP_id] * SN;
 	KUP_SN = FunctGroupArray[guildcase].speciesParams[KUP_id] * SN;
 
@@ -582,8 +584,13 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 						pHscalar = 1.0;
 					}
 
+                    if (FunctGroupArray[guildcase].speciesParams[turbid_refuge_id])
+                        prey_turbid_scalar = bm->turbid_effect[guildcase][boxin][layerin][chrtstage];
+                    else
+                        prey_turbid_scalar = 1.0;
+                    
 					step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage]
-							* bm->refuge_status[prey][boxin][preyage] * pHscalar * sizeScalar;
+							* bm->refuge_status[prey][boxin][preyage] * prey_turbid_scalar * pHscalar * sizeScalar;
 
 					if (!bm->flag_olddiet && (step1 > 1.0))
 						step1 = 1.0;

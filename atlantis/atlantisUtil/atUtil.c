@@ -382,6 +382,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[ddepend_move_id], "%s", "_ddepend_move");
 
 	sprintf(paramStrings[vlb_id], "%s", "vlb_");
+    
+    sprintf(paramStrings[turbid_refuge_id], "%s", "turbid_refuge_");
 
 	sprintf(paramStrings[FDGDL_id], "%s", "FDGDL_");
 	sprintf(paramStrings[FDGDR_id], "%s", "FDGDR_");
@@ -492,6 +494,10 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(cohortParamStrings[mQ_T15_id], "%s", "_mQ");
 	sprintf(spawnParamStrings[Time_Spawn_id], "%s", "_Time_Spawn");
 	sprintf(spawnParamStrings[Time_Age_id], "%s", "_Time_Age");
+
+    sprintf(cohortParamStrings[L_turbid_id], "%s", "_L_turbid");
+    sprintf(cohortParamStrings[a_turbid_id], "%s", "_a_turbid");
+    sprintf(cohortParamStrings[b_turbid_id], "%s", "_b_turbid");
 
 	sprintf(paramStrings[mindepth_id], "%s", "_mindepth");
 	sprintf(paramStrings[maxdepth_id], "%s", "_maxdepth");

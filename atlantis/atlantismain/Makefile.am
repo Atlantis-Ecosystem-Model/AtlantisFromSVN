@@ -1,10 +1,10 @@
 include $(top_srcdir)/PreRules.am
 
-bin_PROGRAMS   = atlantisMerged
-atlantisMergeddir=$(includedir)/atlantismain
-atlantisMerged_SOURCES = atlantismain.c atlantisboxmodel.h
+bin_PROGRAMS   = atlantisMig
+atlantisMigdir=$(includedir)/atlantismain
+atlantisMig_SOURCES = atlantismain.c atlantisboxmodel.h
 
-atlantisMerged_LDADD = -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage -latharvest \
+atlantisMig_LDADD = -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage -latharvest \
     -latimplementation -latphysics -latConvertAtlantis -latlantisutil  -lsjwlib  -latSS3Link 
 
 SVNWCPATH = -D'ATLANTIS_WCPATH="$(shell svn info  ../| grep URL | sed  's/URL: //g')"'
@@ -24,7 +24,7 @@ LIBDIRS = -L$(top_srcdir)/atassess -L$(top_srcdir)/atecology \
 	-L$(top_srcdir)/atphysics -L$(top_srcdir)/ConvertAtlantis \
 	-L$(top_srcdir)/sjwlib -L$(top_srcdir)/atSS3Link
 	
-atlantisMerged_DEPENDENCIES =  $(top_srcdir)/atassess/libatassess.a  $(top_srcdir)/atphysics/libatphysics.a \
+atlantisMig_DEPENDENCIES =  $(top_srcdir)/atassess/libatassess.a  $(top_srcdir)/atphysics/libatphysics.a \
      $(top_srcdir)/atecology/libatecology.a  $(top_srcdir)/ateconomic/libateconomic.a \
      $(top_srcdir)/atharvest/libatharvest.a $(top_srcdir)/atimplementation/libatimplementation.a \
      $(top_srcdir)/atmanage/libatmanage.a   \
@@ -32,9 +32,9 @@ atlantisMerged_DEPENDENCIES =  $(top_srcdir)/atassess/libatassess.a  $(top_srcdi
      $(top_srcdir)/atlantisUtil/libatlantisutil.a    $(top_srcdir)/sjwlib/libsjwlib.a  $(top_srcdir)/atSS3Link/libatSS3Link.a
      
      
-atlantisMerged_LDFLAGS =  $(LIBDIRS) $(shell pkg-config --libs libxml-2.0)
+atlantisMig_LDFLAGS =  $(LIBDIRS) $(shell pkg-config --libs libxml-2.0)
      
-atlantisMerged_INCLUDES = 	-I$(top_srcdir)/atassess/include -I$(top_srcdir)/atecology/include \
+atlantisMig_INCLUDES = 	-I$(top_srcdir)/atassess/include -I$(top_srcdir)/atecology/include \
 	-I$(top_srcdir)/ateconomic/include -I$(top_srcdir)/atlantisUtil/include -I$(top_srcdir)/atlantismain/include \
 	-I$(top_srcdir)/atharvest/include -I$(top_srcdir)/atimplementation/include \
 	-I$(top_srcdir)/atmanage/include -I$(top_srcdir)/atphysics/include -I$(top_srcdir)/ConvertAtlantis/include \
@@ -43,38 +43,38 @@ atlantisMerged_INCLUDES = 	-I$(top_srcdir)/atassess/include -I$(top_srcdir)/atec
 	
 if BROKER_LINK_ENABLED
 LIBDIRS += -L$(top_srcdir)/atbrokerlink
-atlantisMerged_LDADD += -lbrokerlink -lzmq -lprotobuf-c
-atlantisMerged_INCLUDES += -I$(top_srcdir)/abrokerlink/include
-atlantisMerged_DEPENDENCIES +=  $(top_srcdir)/atbrokerlink/libbrokerlink.a
+atlantisMig_LDADD += -lbrokerlink -lzmq -lprotobuf-c
+atlantisMig_INCLUDES += -I$(top_srcdir)/abrokerlink/include
+atlantisMig_DEPENDENCIES +=  $(top_srcdir)/atbrokerlink/libbrokerlink.a
 endif
 
 if LINK_ENABLED
 LIBDIRS += -L$(top_srcdir)/atbrokerlink
-atlantisMerged_LDADD += -latlink -lcsoap -lnanohttp
-atlantisMerged_INCLUDES += -I$(top_srcdir)/abrokerlink/include
-atlantisMerged_DEPENDENCIES +=  $(top_srcdir)/atbrokerlink/libbrokerlink.a
+atlantisMig_LDADD += -latlink -lcsoap -lnanohttp
+atlantisMig_INCLUDES += -I$(top_srcdir)/abrokerlink/include
+atlantisMig_DEPENDENCIES +=  $(top_srcdir)/atbrokerlink/libbrokerlink.a
 endif
 
 if CLAM_LINK_ENABLED
 LIBDIRS += -L$(top_srcdir)/atCLAMLink
-atlantisMerged_LDADD += -latCLAMLink 
-atlantisMerged_INCLUDES += -I$(top_srcdir)/atCLAMLink/include
-atlantisMerged_DEPENDENCIES +=  $(top_srcdir)/atCLAMLink/libatCLAMLink.a
+atlantisMig_LDADD += -latCLAMLink 
+atlantisMig_INCLUDES += -I$(top_srcdir)/atCLAMLink/include
+atlantisMig_DEPENDENCIES +=  $(top_srcdir)/atCLAMLink/libatCLAMLink.a
 endif
 
 
 #if SS3_LINK_ENABLED
 #LIBDIRS += -L$(top_srcdir)/atSS3Link
-#atlantisMerged_LDADD += -latSS3Link 
-#atlantisMerged_INCLUDES += -I$(top_srcdir)/atSS3Link/include
-#atlantisMerged_DEPENDENCIES +=  $(top_srcdir)/atSS3Link/libatSS3Link.a
+#atlantisMig_LDADD += -latSS3Link 
+#atlantisMig_INCLUDES += -I$(top_srcdir)/atSS3Link/include
+#atlantisMig_DEPENDENCIES +=  $(top_srcdir)/atSS3Link/libatSS3Link.a
 #endif
 
 library_includedir=$(includedir)/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/$(PACKAGE_NAME)
 library_include_HEADERS = include/atlantisboxmodel.h
 
 pkgconfigdir = $(libdir)/pkgconfig
-pkgconfig_DATA = atlantisMerged.pc
+pkgconfig_DATA = atlantisMig.pc
 
 
 

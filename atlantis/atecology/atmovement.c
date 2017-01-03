@@ -681,6 +681,38 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 
 
 /**
+ *	\brief This routine calculates any effects of turbidity on predation
+ *
+ */
+void Calculate_Turbid_Effects(MSEBoxModel *bm, FILE *llogfp) {
+    double L_sp, a_sp, b_sp, step1;
+    int sp, stage, b, k;
+    
+    if(!bm->flagIsEstuary)
+        return;
+    
+    // Find the scalars per predator
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
+            L_sp = FunctGroupArray[sp].cohortSpeciesParams[stage][L_turbid_id];
+            b_sp = FunctGroupArray[sp].cohortSpeciesParams[stage][b_turbid_id];
+            a_sp = FunctGroupArray[sp].cohortSpeciesParams[stage][a_turbid_id];
+            /* Get details of feeding preferences */
+            for (b = 0; b < bm->nbox; b++) {
+                if (bm->boxes[b].type != BOUNDARY) {
+                    for (k = 0; k < bm->boxes[b].nz; k++) {
+                        step1 = 1.0 - L_sp / (1.0 + exp(-1.0 * a_sp * (bm->boxes[b].tr[k][SED_i] - b_sp)));
+                        bm->turbid_effect[sp][b][k][stage] = (1.0 / step1);
+                    }
+                }
+            }
+        }
+    }
+
+    return;
+}
+
+/**
  *	\brief This routine calculates any movements by vertebrates
  *	(horizontal or vertical)
  */
@@ -762,6 +794,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	/* Determine tot numbers per cohort per species and total
 	 amount of each prey in each box of the bay. Will update the totden array. */
 	Calculate_Prey_Values(bm, preyamt, llogfp);
+    
+    /* Determine any turbidity effects - to apply to predation */
+    Calculate_Turbid_Effects(bm, llogfp);
 
 	/* Check for desired cohorts for each fishery */
 	if (bm->flag_fisheries_on) {

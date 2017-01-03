@@ -1785,6 +1785,7 @@ typedef enum {
     linf_id,
     Kbert_id,
     tzero_id,
+    turbid_refuge_id, // Turbidity effects flag
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -1802,6 +1803,9 @@ typedef enum {
 	rugosity_inc_id,   /* Rugosity increases due to size-specific coral growth */
 	rugosity_dec_id,   /* Predation induced decrease to size-specific rugosity */
     colony_diam_id,    /* Reef colony diameter */
+    L_turbid_id,       /* Turbidity effects related */
+    a_turbid_id,
+    b_turbid_id,
 	cohortDepParams
 
 } COHORT_SPECIES_PARAMS;
@@ -2204,7 +2208,7 @@ typedef struct {
 	 *	writeBMEpiInfo()
 	 */
 	//@{
-	char name[BMSLEN]; /**< name of epi netCDF variable */
+	char name[BMSLEN]; /**< name of netCDF variable */
 	char units[BMSLEN]; /**< Units */
 	char long_name[BMSLEN]; /**< Descriptive name */
 	int dtype; /**< flag to indicate whether fisheries or general data type */
@@ -3500,6 +3504,7 @@ typedef struct {
 	char contaminant_name[STRLEN];	/** The name of the contaminant */
 	char contaminant_unit[STRLEN];	/** The units string of the contaminant */
 
+    int contam_temp_depend;         /** Whether LC50s are temperature dependent */
 	int contaminant_tracer;			/** The index of the contaminant tracer in the tracer array */
 	double half_life;				/** The half life of the contaminant in seconds */
 	double amount_decayed;
@@ -3523,24 +3528,56 @@ typedef struct {
 	/* Affect of the contaiminant on species */
 	double *sp_LD50;
 	double *sp_LD100;
+    double *sp_LDChronic;
+    double *sp_LDslope;
+    double *sp_EC50;
+    double *sp_ECslope;
+    
+    double *sp_L;  // Parameters for logistic growth effects model
+    double *sp_A;
+    double *sp_B;
 
     double *sp_GrowthThresh;  /* Threshold tissue level where get growth effects */
     double *sp_GrowthEffect;  /* Effect size */
+    double *sp_MoveEffect;  /* Effect size on movement */
+    double *sp_ReprodEffect;  /* Effect size on reproduction (on number of settlers) */
+    double *sp_ContamScalar;  /* Generic scalar to represent contaminant effects */
     
-	double *sp_maxDoseToDate;	/* Max dose to date of each contaminant */
-	double *sp_maxConcentration;	/* Max concentration each contaminant */
+    double ****sp_maxDoseToDate;	/* Max dose to date of each contaminant - per cohort per box and layer */
+    double *sp_maxLethalConc;	/* Max concentration for lethal dose of each contaminant */
+    double *sp_maxChronicConc;	/* Max concentration for chronic dose response of each contaminant */
 	int *sp_instantDoseMortality;
 
 	double *sp_TimeToLD50;
 	double *sp_Cx;
 	double *sp_Cy;
 
-
-	double **sp_point; // point in the population hypercube
-
+    double *interact_coefft;
+    
+    double ***expose_time; /* Exposure time for that contaminant - per species at that location */
+    
+    double ****sp_point; // point in the population hypercube - per cohort per box per layer
+    
 	double **speciesMort;
 
 }ContaminantStructure;
+
+/* List of contaminant model options */
+#define no_contam_interact 0
+#define additive_contam_interact 1
+#define mult_contam_interact 2
+#define most_lim_contam_interact 3
+
+/* List of contaminant growth options */
+#define NoGrowthEffects 0
+#define InVitro_model 1
+#define Salmon_logistic_model 2
+
+/* List of industry model options */
+#define no_industry_model 0
+#define simple_industry_model 1
+#define dyn_industry_model 2
+
 
 /*******************************************************************//**
  The Box Model structure
@@ -3592,7 +3629,7 @@ typedef struct {
 	int ncOfdump; /**< number of next output dump for biological and physics data */
 	int ncOfishdump; /**< number of next output dump for fisheries data */
 	int ncOsumdump; /**< number of next output dump for summary data */
-	int ncOpcdump; /**< number of next output dump for growth/consumption data */
+    int ncOpcdump; /**< number of next output dump for growth/consumption data */
     int ncOaadump; /**< number of next output dump for age structured data */
     int ncOaacdump; /**< number of next output dump for age structured catch and discard data */
     int ncOdetfishdump; /**< number of next output dump for detailed fisheries data */
@@ -4231,6 +4268,10 @@ typedef struct {
 
 	int track_contaminants;	/* Are we tracking contaminants in the model */
 	int num_contaminants;
+    int flag_contamMortModel;
+    int flag_contamInteractModel;
+    int flag_contamGrowthModel;
+    double contam_tau;
 	ContaminantStructure **contaminantStructure;
 
 	double X_CN; /**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
@@ -4274,6 +4315,7 @@ typedef struct {
     double ***recruit_hdistrib_orig; /* Spatial distribution for vertebrate recruits */
 	double ***mS; /* Additional seasonal mortality rates for vertebrates */
 	double ***refuge_status; /* Refuge status of habitat for vertebrates */
+    double ****turbid_effect; /* Refuge from predation provided by turbidity conditions - only in effect if flagIsEstuary is active (on) */
     
     double *tot_SSB; /* Spawning stock biomass */
 
