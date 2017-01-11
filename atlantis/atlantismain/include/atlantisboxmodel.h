@@ -1063,6 +1063,12 @@ typedef enum {
 #define source_id 0
 #define sink_id 1
 
+/* Tier reference limit options */
+#define forage_secondary_tier 0
+#define target_tier 1
+#define byproduct_tier 2
+#define bycatch_tier 3
+
 /* Quota price model ids */
 #define RichModel 0
 #define NZmodel 1
@@ -4572,7 +4578,18 @@ typedef struct {
 	double forage_refC; /* Target reference point C (e.g. B60) for forage species in tiered harvest rules */
 	double forage_refD; /* Target reference point D (e.g. B50) for forage species in tiered harvest rules */
 	double forage_lim_ref; /* Limit reference point for forage species in assessments and TAC setting */
-	double TAC_multiyr; /* Length of CPUE trend before act on TAC resetting */
+    double byproduct_refA; /* Target reference point A (e.g. B48) for byproduct species in tiered harvest rules */
+    double byproduct_refB; /* Target reference point B (e.g. B40) for byproduct species in tiered harvest rules */
+    double byproduct_refC; /* Target reference point C (e.g. B60) for byproduct species in tiered harvest rules */
+    double byproduct_refD; /* Target reference point D (e.g. B50) for byproduct species in tiered harvest rules */
+    double byproduct_lim_ref; /* Limit reference point for byproduct species in assessments and TAC setting */
+    double bycatch_refA; /* Target reference point A (e.g. B48) for bycatch species in tiered harvest rules */
+    double bycatch_refB; /* Target reference point B (e.g. B40) for bycatch species in tiered harvest rules */
+    double bycatch_refC; /* Target reference point C (e.g. B60) for bycatch species in tiered harvest rules */
+    double bycatch_refD; /* Target reference point D (e.g. B50) for bycatch species in tiered harvest rules */
+    double bycatch_lim_ref; /* Limit reference point for bycatch species in assessments and TAC setting */
+    
+    double TAC_multiyr; /* Length of CPUE trend before act on TAC resetting */
 	double TACbound; /* Maxmimum proportional increase in TAC above initial level at start of run */
 	double prop_incTAC; /* Proportional increase in TAC when its rising */
 	double prop_decTAC; /* Proportional decrease in TAC when its dropping */
