@@ -215,6 +215,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\atexternalpop.c"
+				>
+			</File>
+			<File
 				RelativePath=".\atExternalScalar.c"
 				>
 			</File>
@@ -240,6 +244,10 @@
 			</File>
 			<File
 				RelativePath=".\atmacrophytes.c"
+				>
+			</File>
+			<File
+				RelativePath=".\atmigration.c"
 				>
 			</File>
 			<File
