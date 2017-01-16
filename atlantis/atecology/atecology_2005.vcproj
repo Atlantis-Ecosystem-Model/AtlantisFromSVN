@@ -215,6 +215,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\atexternalpop.c"
+				>
+			</File>
+			<File
 				RelativePath=".\atExternalScalar.c"
 				>
 			</File>
@@ -240,6 +244,10 @@
 			</File>
 			<File
 				RelativePath=".\atmacrophytes.c"
+				>
+			</File>
+			<File
+				RelativePath=".\atmigration.c"
 				>
 			</File>
 			<File
@@ -320,11 +328,11 @@
 			>
 		</Filter>
 		<File
-			RelativePath=".\ReadMe.txt"
+			RelativePath="..\atassess\ReadMe.txt"
 			>
 		</File>
 		<File
-			RelativePath="..\atassess\ReadMe.txt"
+			RelativePath=".\ReadMe.txt"
 			>
 		</File>
 	</Files>
