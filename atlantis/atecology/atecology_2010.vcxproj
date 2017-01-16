@@ -91,6 +91,7 @@
     <ClCompile Include="atdiversity.c" />
     <ClCompile Include="atecology.c" />
     <ClCompile Include="atecologyts.c" />
+    <ClCompile Include="atexternalpop.c" />
     <ClCompile Include="atExternalScalar.c" />
     <ClCompile Include="atfluxbreakdown.c" />
     <ClCompile Include="atGroupProcesses.c" />
@@ -98,6 +99,7 @@
     <ClCompile Include="atImposeRecruit.c" />
     <ClCompile Include="atLandProcess.c" />
     <ClCompile Include="atmacrophytes.c" />
+    <ClCompile Include="atmigration.c" />
     <ClCompile Include="atmovement.c" />
     <ClCompile Include="atNutrient.c" />
     <ClCompile Include="atPhysChemIO.c" />
