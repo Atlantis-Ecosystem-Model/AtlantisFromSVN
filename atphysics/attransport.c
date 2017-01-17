@@ -225,6 +225,12 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 						else
 							exchange_amt = bm->hd.exch[b][k][d]; // Standard (everything else)
 
+
+						if (isnan(exchange_amt)){
+							warn("Exchange from box %d, layer %d to box %d, layer %d is nan, Update your hydro forcing file. \n", b, k, bb, kk);
+							continue;
+						}
+
 						e = k_transcale_final * dt * exchange_amt / bm->hd.dt;
 
 						/*
@@ -354,6 +360,14 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 				/* Store new volume and dz values */
 				bp->volume[k] = newvol;
 				bp->dz[k] = newvol / bp->area;
+
+				if (isnan(bp->dz[k])){
+
+					printf("bp->dz[k] = %e\n", bp->dz[k]);
+					quit("NAN value for dz in box %d, layer %d, newvol = %e, area = %e\n", bp->n, k, newvol, bp->area);
+				}
+
+
 
 				/* For tidal systems don't completely empty cell */
 				if (bm->tidal) {
