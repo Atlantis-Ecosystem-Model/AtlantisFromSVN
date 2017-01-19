@@ -123,6 +123,7 @@ void get_hydro(MSEBoxModel *bm)
     long stepnum = bm->hd.nextrec;
     doubleINPUT *value;
     int i, j, k, l;
+    //int b, d;
     doubleINPUT ****array;
 
     value = alloc1dInput(bm->hd.nbuf);
@@ -138,7 +139,7 @@ void get_hydro(MSEBoxModel *bm)
 		stepnum = bm->hd.nextrec;
 
 	 }
-
+    
 	/* Is the requested data already in the memory buffers? */
     if( stepnum < bm->hd.bufstart || stepnum > bm->hd.bufend ) {
 		/* Data must be read from file, so we might as well
@@ -191,19 +192,19 @@ void get_hydro(MSEBoxModel *bm)
     bm->hd.b = bm->hd.bbuf[offset];
     bm->hd.k = bm->hd.kbuf[offset];
 
-	/* Debug check to see what exchanges are read in */
-	/*if(bm->t/ 86400.0 > 580)
-	{
-		int b, k, d;
+	/* Debug check to see what exchanges are read in *
+	if(bm->t/ 86400.0 > 580) {
 		for(b=0; b<bm->nbox; b++){
 			for(k=0; k<bm->wcnz; k++){
 				for(d=0; d<bm->hd.dsize; d++){
-					printf("box%d-k%d (nz: %d vs numlayer: %d), bm->hd.exch[%d][%d][%d]: %.12f, bm->hd.b[b][k][d]: %ld\n",
-						b, k, bm->boxes[b].nz, bm->boxes[b].numlayers, b, k, d, bm->hd.exch[b][k][d], bm->hd.b[b][k][d]);
+					printf("box%d-k%d (nz: %d vs numlayer: %d), bm->hd.exch[%d][%d][%d]: %.12f, bm->hd.b[b][k][d]: %d, bm->hd.k[b][k][d]: %d\n",
+						b, k, bm->boxes[b].nz, bm->boxes[b].numlayers, b, k, d, bm->hd.exch[b][k][d], bm->hd.b[b][k][d], bm->hd.k[b][k][d]);
 				}
 			}
 		}
-	}*/
+	}
+    */
+
 	/* */
     /* Store hydrodynamic time value */
     bm->hd.t = bm->hd.tbuf[offset] + bm->hd.dt/2.0;
