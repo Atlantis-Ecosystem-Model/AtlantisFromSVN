@@ -1175,6 +1175,12 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	FunctGroupArray[guild].mortality[cohort] = SPmort;
 	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
+    /*
+    if((guild == bm->which_check) && (bm->current_box == bm->checkbox)) {
+        fprintf(llogfp, "Time: %e box-%d-%d %s has mort: %e as mortality_scalar: %e mS_SP: %e mL_SP: %e mE_SP: %e mQ_SP: %e SP: %e cyst_transfer: %e\n",
+                bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, SPmort, mortality_scalar, mS_SP, mL_SP, mE_SP, mQ_SP, SP, cyst_transfer);
+    }
+    */
 
 	if(bm->track_contaminants){
 		Contaminant_Record_Death(bm, guild, cohort, SP);

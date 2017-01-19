@@ -1150,8 +1150,8 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
             EMBRYO[species].Larvae[stock_id][ngene][qid] +=  Get_Imposed_MultRecruits(bm, species, do_debug, boxkey_id, llogfp);
         }
 
-		if (do_debug && (bm->which_check == species)) {
-        //if (!species) {
+		//if (do_debug && (bm->which_check == species)) {
+        if (!species) {
             fprintf(llogfp, "species %s, case: %d, stock: %d, ngene: %d, qid: %d, Larvae: %e, totspawn: %e\n", 
 				FunctGroupArray[species].groupCode, recruit_sp, stock_id, ngene, qid,
 				EMBRYO[species].Larvae[stock_id][ngene][qid], EMBRYO[species].TotSpawn[ngene]);
@@ -1290,8 +1290,8 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
         // Store the final number of recruits
 		EMBRYO[species].BulkRecruits[ngene] = temprec;
         
-		if (do_debug && (bm->which_check == species)) {
-        //if(!species) {
+		//if (do_debug && (bm->which_check == species)) {
+        if (!species) {
 			fprintf( llogfp,
                     "Time: %e, box%d-%d, species %s, ngene: %d, qid: %d, recruit_sp case: %d, BulkRecruits: %e, temprec: %e, Larvae: %e)\n",
 					bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, ngene, qid, recruit_sp,

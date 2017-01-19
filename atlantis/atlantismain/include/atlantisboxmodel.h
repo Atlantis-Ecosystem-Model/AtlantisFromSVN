@@ -600,6 +600,9 @@ typedef enum {
 #define irr_adapt_on 1
 #define irr_ice 2
 
+/* Transport option ids */
+#define true_mirror 1
+#define zero_invalid 2
 
 /* Oxygen limitation ids */
 #define O2_ambient_id 0
