@@ -752,8 +752,7 @@ void readFisheryChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) 
 	/* Get the max number of changes, allocate a big enough array and load the values */
 
 	SEL_max_num_changes = 1;
-	if (bm->flagchangesel)
-		SEL_max_num_changes = Manage_Get_Max_Fishery_Param(bm, SEL_num_changes_id) + 1;
+	SEL_max_num_changes = Manage_Get_Max_Fishery_Param(bm, SEL_num_changes_id) + 1;
 
 	SELchange = Util_Alloc_Init_3D_Double(4, SEL_max_num_changes, bm->K_num_fisheries, 0.0);
 
@@ -771,8 +770,7 @@ void readFisheryChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) 
 	Util_XML_Read_Fishery_Param(bm, fileName, selGroupNode, P_num_changes_id);
 
 	P_max_num_changes = 1;
-	if (bm->flagchangep)
-		P_max_num_changes = Manage_Get_Max_Fishery_Param(bm, P_num_changes_id) + 1;
+	P_max_num_changes = Manage_Get_Max_Fishery_Param(bm, P_num_changes_id) + 1;
 
 	Pchange = Util_Alloc_Init_3D_Double(4, P_max_num_changes, bm->K_num_fisheries, 0.0);
 
@@ -785,8 +783,7 @@ void readFisheryChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) 
 	Util_XML_Read_Fishery_Param(bm, fileName, selGroupNode, SWEPT_num_changes_id);
 
 	SWEPT_max_num_changes = 1;
-	if (bm->flagchangeswept)
-		SWEPT_max_num_changes = Manage_Get_Max_Fishery_Param(bm, SWEPT_num_changes_id) + 1;
+	SWEPT_max_num_changes = Manage_Get_Max_Fishery_Param(bm, SWEPT_num_changes_id) + 1;
 
 	SWEPTchange = Util_Alloc_Init_3D_Double(4, SWEPT_max_num_changes, bm->K_num_fisheries, 0.0);
 
@@ -798,8 +795,7 @@ void readFisheryChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) 
 
 	/* Get the max number of discard changes so we can allocate the array */
 	DISCRD_max_num_changes = 1;
-	if (bm->flagchangediscard)
-		DISCRD_max_num_changes = Manage_Get_Max_Species_Fishery_Param(bm, DISCRD_num_changes_id) + 1;
+	DISCRD_max_num_changes = Manage_Get_Max_Species_Fishery_Param(bm, DISCRD_num_changes_id) + 1;
 
 	DISCRDchange = Util_Alloc_Init_4D_Double(4, DISCRD_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
@@ -815,8 +811,7 @@ void readFisheryChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) 
 	//Util_XML_Read_Change_Fished_Groups(bm, selGroupNode, "Qchange", Q_num_changes_id, Qchange);
 
 	Q_max_num_changes = 1;
-	if (bm->flagchangeq)
-		Q_max_num_changes = Manage_Get_Max_Species_Fishery_Param(bm, Q_num_changes_id) + 1;
+	Q_max_num_changes = Manage_Get_Max_Species_Fishery_Param(bm, Q_num_changes_id) + 1;
 	Qchange = Util_Alloc_Init_4D_Double(3, Q_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	Util_XML_Read_Change_Fished_Groups(bm, fileName, selGroupNode, "Qchange", Q_num_changes_id, Qchange);
