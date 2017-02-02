@@ -632,7 +632,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			}
 
 			if (FunctGroupArray[b].speciesParams[ddepend_move_id] == no_move){
-				warn("You have selected no movement for a vertebrate group. This is not recommended. Better to select sedentary movement instead as this will still take into account environmental factors");
+				warn("You have selected no movement for a vertebrate group (%s). This is not recommended. Better to select sedentary movement instead as this will still take into account environmental factors", FunctGroupArray[b].groupCode);
 				quit("'");
 			}
 		}
