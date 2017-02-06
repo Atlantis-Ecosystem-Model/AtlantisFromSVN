@@ -169,6 +169,7 @@ double Get_Fishery_Change_Scale(MSEBoxModel *bm, int nf, int paramID, int numCha
 double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, double Biom, double li, int do_debug, FILE *llogfp) {
 
 	double mFC, mFC_scale, mpa_scale, mpa_infringe, SPtoFC, sel;
+	double gear_change_scale = 0;
 	int mFC_start_age, flagfcmpa, sel_curve;
 
 	mpa_infringe = 1.0;
@@ -217,7 +218,10 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 
 	if( bm->flag_sel_with_mFC) {
 
-		sel = Get_Selectivity(bm, sp, stage, nf, li, sel_curve, 0.0, 0.0);
+		/* Calculate selectivity - size based only applies to vertebrates not
+		 the biomass pool invertebrates */
+		sel = Get_Catch_Selectivity(bm, sp, stage, nf, li, &gear_change_scale, &sel_curve);
+
 
 	} else {
 		sel = 1.0;
