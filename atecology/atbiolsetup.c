@@ -403,6 +403,7 @@ static void Ecology_Setup_Reproduction(MSEBoxModel *bm);
 static void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp);
 static void Coral_Setup(MSEBoxModel *bm, FILE *llogfp);
 static void Check_Migration(MSEBoxModel *bm);
+static void Create_XRS(MSEBoxModel *bm); // ASTA - create the new routine to calculate dynamic X_RS
 
 /**
  * Initialisation.
@@ -650,6 +651,18 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Populate arrays ***********************************************************/
+
+	//ASTA - populate the X_RS array 
+
+	if (bm->flag_dynamicXRS) {
+		Create_XRS(bm);
+	} else {
+		for (b = 0; b < bm->K_num_tot_sp; b++) {
+			for (k = 0; k < FunctGroupArray[b].numCohortsXnumGenes; k++) {
+				FunctGroupArray[b].X_RS[k] = bm->XRS_static;
+			}
+		}
+	}
 
 	/* Set biomass reporting region IDs */
 	if (bm->K_num_stocks_per_sp > 1) {
@@ -1115,6 +1128,39 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
    
 	if(verbose)
 		printf("Ecology initialisation done\n");
+
+	return;
+}
+
+/**
+ *	\brief This routine will calculate initial dynamic X_RS ratio for species and age groups. The midpoint of RN/SN curve is in days, so we need this_age parameter to get the age of individuals in days
+ *
+ */
+
+void Create_XRS(MSEBoxModel *bm) { //BECCHECK
+	int sp, k, sp_numGeneTypes, basecohort, this_age; // do I need to indicate this_age here if I use it in the routine? 
+
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+
+		if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+		
+				sp_numGeneTypes = (int) (FunctGroupArray[sp].numGeneTypes);
+
+				for (k = 0; k < FunctGroupArray[sp].numCohortsXnumGenes; k++) {
+
+					basecohort = (int)floor(k / sp_numGeneTypes); // calculate the age in years, as the loop goes through all genotypes 
+					this_age = basecohort * FunctGroupArray[sp].ageClassSize * 365.0 + (365.0 - FunctGroupArray[sp].spawnSpeciesParams[0][Time_Spawn_id]); // age in days since spawn as this is when they age up
+				
+					//BECCHECK = just to double check that basecohort will give me the age in years 
+				
+					FunctGroupArray[sp].X_RS[k] = FunctGroupArray[sp].speciesParams[RSmax_id] * (exp(FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id])) / (1 + exp(FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id])))) ;
+					// What is the difference between .mum[cohort] and .speciesParams[mum] which does not exist?
+					// BECCHECK - where are the newly created parameters stored? Is it in speciesParams[RSmax_id]? 	Why is it underlined as an error?
+					// BETHCHECK - now all genotypes in a cohort will have the same X_RS. At which point will they be updated? If RSmid evolves, it is probably stored in some other array? 
+				}
+			}
+		}
+						
 
 	return;
 }

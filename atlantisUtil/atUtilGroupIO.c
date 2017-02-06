@@ -735,12 +735,14 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].spawnSpeciesParams = Util_Alloc_Init_2D_Double(spawnDepParams, FunctGroupArray[i].numSpawns, 0.0);
 			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(bm->num_active_habitats, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
 			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
-			//TODO: Should really only allocate this is we are scaling - not really used yet?
+			
 			FunctGroupArray[i].scaled_FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			FunctGroupArray[i].AGEnewden = Util_Alloc_Init_3D_Double(ncells, nlayer, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			FunctGroupArray[i].agingVERT = Util_Alloc_Init_3D_Double(3, nstock, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			FunctGroupArray[i].SizeDiscard = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			FunctGroupArray[i].SizeCaught = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			FunctGroupArray[i].X_RS = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			//ASTA - create an array to store the dynamic X_RS
 			break;
 		case AGE_STRUCTURED_BIOMASS:
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numStages, 0.0);
@@ -756,6 +758,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			/* Initialise invertebrate cohort sizes */
 			FunctGroupArray[i].INVpopratio = Util_Alloc_Init_2D_Double(FunctGroupArray[i].numCohorts, FunctGroupArray[i].numCohortsXnumGenes, 1.0/((double)FunctGroupArray[i].numCohorts));
 			FunctGroupArray[i].tempINVpopratio = Util_Alloc_Init_2D_Double(invert_reprod_prm, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+			FunctGroupArray[i].X_RS = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			break;
 		case BIOMASS:
 			/* Allow a slot per cohort for seagrass. Most groups this will be cohort == 1*/
@@ -1131,6 +1134,8 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free3d(FunctGroupArray[i].pSPEat);
 			free1d(FunctGroupArray[i].FSPB);
 			free1d(FunctGroupArray[i].scaled_FSPB);
+			free1d(FunctGroupArray[i].X_RS);
+			// ASTA - make sure you free the array 
 			free3d(FunctGroupArray[i].AGEnewden);
 			free3d(FunctGroupArray[i].agingVERT);
 			free3d(FunctGroupArray[i].SizeDiscard);
@@ -1149,6 +1154,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free4d(FunctGroupArray[i].boxPopRatio);
 			free1d(FunctGroupArray[i].FSPB);
 			free1d(FunctGroupArray[i].scaled_FSPB);
+			free1d(FunctGroupArray[i].X_RS);
 			break;
 		case BIOMASS:
 			free2d(FunctGroupArray[i].cohortSpeciesParams);

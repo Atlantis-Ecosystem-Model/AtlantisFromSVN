@@ -622,6 +622,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
         case eat_std_holling2:
         case eat_std_holling3:
         case eat_std_holling4:
+		case eat_orig_holling2: // ASTA added here
             tot_pred_comp_sp = 1.0;
             tot_pred = sp;
             break;
@@ -803,7 +804,10 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
     case eat_std_holling2:
         CLEAR = sp * C_sp * tot_prey / ( 1.0 + C_sp * ht_sp * tot_prey );
         break;
-    case eat_std_holling3:
+    case eat_orig_holling2: // ASTA added here 
+        CLEAR = sp * vl_sp * tot_prey / ( 1.0 + vl_sp * ht_sp * tot_prey );
+        break;
+	case eat_std_holling3:
         CLEAR = sp * C_sp * tot_prey_sq / ( 1.0 + C_sp * ht_sp * tot_prey_sq );
         break;
     case eat_std_holling4:
@@ -921,7 +925,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
                 case eat_ratio_dependent: /* See Abrams & Ginzburg paper plus Kinzey & Punt 2009  for more details */
                 case eat_std_holling1: /* All as of Skalski & Gilliam 2001 */
                 case eat_std_holling2:
-                case eat_std_holling4:
+                case eat_orig_holling2: // ASTA added here
+				case eat_std_holling4:
                 case eat_hassel_varley:
                 case eat_crowley_martin:
 					/* Calculate the amount actually eaten of each prey group - divide by tot_prey and then multiply with individual prey group biomasses */
@@ -1065,6 +1070,7 @@ void Do_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, int flagcase, do
     case eat_ratio_dependent:
     case eat_std_holling1:
     case eat_std_holling2:
+	case eat_orig_holling2: //ASTA added here
     case eat_std_holling4:
     case eat_hassel_varley:
     case eat_crowley_martin:
@@ -2285,4 +2291,46 @@ double Acidif_Mort(MSEBoxModel *bm, int species) {
     
     return ans;
     
+}
+
+
+/**
+ * \brief Get mortality due to acidification
+ *
+ */
+
+void Update_XRS(MSEBoxModel *bm) { //BECCHECK
+	int sp, k, sp_numGeneTypes, basecohort, this_age; // do I need to indicate this_age here if I use it in the routine? 
+
+	/* Update the dynamic X_RS ratio - this should be done at each time step  */
+	// BECCHECK - I only need to update it if dynamic X_RS is used. Otherwise do nothing, is that correct? 
+//ASTATODO - this is not finished and should be fixed. Where do I update X_RS values, as they will be different in each genotype if RSmid evolves. 
+	// I need to update each genotype's X_RS at each timestep (or at least daily)
+				
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+
+		if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+
+			sp_numGeneTypes = (int) (FunctGroupArray[sp].numGeneTypes);
+
+			for (k = 0; k < FunctGroupArray[sp].numCohortsXnumGenes; k++) {
+
+				basecohort = (int)floor(k / sp_numGeneTypes); // calculate the age in years, as the loop goes through all genotypes 
+				this_age = basecohort * FunctGroupArray[sp].ageClassSize * 365.0 + (bm->TofY - FunctGroupArray[sp].spawnSpeciesParams[0][Time_Spawn_id]); 
+				// Hardcoding spawnSpeciesPamars[0] at this stage as we only have one spawning event, would be terrible with several spawn events
+				// age in days since spawn as this is when they age up
+				//BECCHECK = how do I get the age of an age group in days (since their last spawn, which is when they have aged into the older class?) 
+				// I cannot use Time_Spawn_id anymore, because the spawning time varies by two weeks. I need to save the spawn date from the last spawn 
+				
+				FunctGroupArray[sp].X_RS[k] = FunctGroupArray[sp].speciesParams[RSmax_id] * 
+					(exp(FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id])) 
+					/ (1 + exp(FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id])))) ;
+		
+
+				fprintf(bm->logFile, "FunctGroupArray[sp = %s].X_RS[k = %d] = %e\n", FunctGroupArray[sp].groupCode, k, FunctGroupArray[sp].X_RS[k]);
+				// BETHCHECK - now all genotypes in a cohort will have the same X_RS. At which point will they be updated? I need RSmid to evolve 
+			}
+				
+		}
+	}
 }

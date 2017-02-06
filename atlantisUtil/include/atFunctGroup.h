@@ -314,6 +314,9 @@ typedef struct {
     double *dead; 			/* Death due to fishing. Need to list units*/
     double *deadGlobal;
 
+	double *X_RS; /* ratio of RN to SN per cohort */
+	/* ASTA - define the parameter in the FunctGroupArray */
+
     /* Vertical distribution */
     double ***distrib_VERTICAL;
     double **distrib_OVERWINTER;

@@ -560,7 +560,7 @@ static void Read_Setup_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 	bm->flagrandom = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagrandom");
 
 	readin_popratio = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "readin_popratio");
-	flagresp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagresp");
+	flagresp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagresp"); //BECCHECK  - now there are 3 cases here
 	bm->flagavgmig = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagavgmig");
 	flagbactstim = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagbactstim");
 }
@@ -2219,7 +2219,8 @@ static void Read_Vert_Body_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 		quit("VertebrateBody attribute group not found in input file %s.\n", fileName);
 
 	/* Fish body form and aging details */
-	X_RS = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "X_RS");
+	/* ASTA = we remove this line here 
+	X_RS = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "X_RS");*/
 
 	Kthresh1 = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Kthresh1");
 	Kthresh2 = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Kthresh1");
@@ -2739,7 +2740,7 @@ static void Read_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 				b = (int)floor(cohort / FunctGroupArray[guild].numGeneTypes);
 				ngene = cohort - (b * FunctGroupArray[guild].numGeneTypes);
 				final_val = values[b];
-				if((bm->flag_do_evolution || bm->flag_mult_grow_curves) && (DNA[guild].trait_active[growth_trait_id] > 0)){
+				if((bm->flag_do_evolution || bm->flag_mult_grow_curves) && (DNA[guild].trait_active[growth_trait_id] > 0)){ //BETHCHECK - i think growth_trait_id refers to mum not C
 					stdev_map_param = DNA[guild].stdev_gene_map[ngene];
 					sp_std_dev = FunctGroupArray[guild].speciesParams[trait_variance_id];
 					final_val = values[b] + sp_std_dev * stdev_map_param * values[b];
@@ -2894,7 +2895,7 @@ static void Read_Vert_Growth_Rate_XML(MSEBoxModel *bm, char *fileName, xmlNodePt
 				ngene = cohort - (b * FunctGroupArray[guild].numGeneTypes);
 				final_val = values[b];
 				if((bm->flag_do_evolution || bm->flag_mult_grow_curves) && (DNA[guild].trait_active[growth_trait_id] > 0)){
-					stdev_map_param = DNA[guild].stdev_gene_map[ngene];
+					stdev_map_param = DNA[guild].stdev_gene_map[ngene];				//BETHCHECK - what do we do here? 
 					sp_std_dev = FunctGroupArray[guild].speciesParams[trait_variance_id];
 					final_val = values[b] + sp_std_dev * stdev_map_param * values[b];
 				}
@@ -3117,8 +3118,20 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 
 	/* Read in li_a and li_b for inverts */
 	bm->li_a_invert = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "li_a_invert");
-	bm->li_a_invert = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "li_b_invert");
+	bm->li_b_invert = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "li_b_invert");
 
+	/* Read in dynamic X_RS values */
+	/* ASTA - read species param */
+
+	if (bm->flag_dynamicXRS) {
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RSmax_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RSmid_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RSslope_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RSprop_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, SNcost_id); // ASTA
+	} 	else
+		bm->XRS_static = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "X_RS");
+	
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Assimilation_Efficiency");
 	if (attributeGroup == NULL)
 		quit("Diet/Assimilation_Efficiency attribute group not found in input file %s.\n", fileName);

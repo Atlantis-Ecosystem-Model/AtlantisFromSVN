@@ -490,30 +490,45 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
  *	\brief Vertebrate reproductive subroutines - find spawn for age structured groups
  *
  *	@returns The amount (N) spawned by an individual
- */
-double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, double FSPB_SP, FILE *llogfp) {
-	double WforS, Wgt, Spwn, Wgtcheck;
+ ASTA = write the double X_RS read in here 
+ */ 
+double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, double RSprop_SP, double SN, double RN, double FSPB_SP, double X_RS, int repcost, FILE *llogfp) { //ASTA added RSprop
+	double WforS, Wgt, Spwn, Wgtcheck, RepCost; // ASTA - added RepCost
     double RN_buf = 0.999999999;
-    
-	WforS = (1.0 + X_RS) * SN;
-	Wgt = SN + RN;
-	Spwn = FSP_SP * WforS - KSPA_SP;
-	Wgtcheck = FSPB_SP * RN;
-    if (Wgt < WforS)
-		Spwn = Spwn - (WforS - Wgt);
-    if (Spwn < 0.0)
-		Spwn = 0.0;
+   
+	// ASTA - added a new option for spawn  // BECCHECK
+	// Here parameters are overloaded - FSP is constant for reproduction cost and KSPA is the exponent!!
+		if (repcost) { // BECKCHECK - do I need to pass the name of the flag to the routine?
 
-	if (Wgtcheck > RN) {
-		/* This was adopted from ERSEM way back when, it should never actually happen
-		 as FSPB_SP <= 1 (or should be at any rate!!!!) */
-		if (FSPB_SP != 0)
-			Spwn = RN / FSPB_SP;
-		else
-			Spwn = RN;
+			RepCost = FSP_SP * pow(SN, KSPA_SP); 
+			Spwn = RSprop_SP * RN - RepCost;
+				if (Spwn < 0.0)
+				Spwn = 0.0;
+			} 
+		
+		else {
+	// BECCHECK - do I need to add else here? 
+
+		WforS = (1.0 + X_RS) * SN;
+		Wgt = SN + RN;
+		Spwn = FSP_SP * WforS - KSPA_SP;
+		Wgtcheck = FSPB_SP * RN;
+		 if (Wgt < WforS)
+			Spwn = Spwn - (WforS - Wgt);
+		 if (Spwn < 0.0)
+			Spwn = 0.0;
+		
+			if (Wgtcheck > RN) {
+			/* This was adopted from ERSEM way back when, it should never actually happen
+			 as FSPB_SP <= 1 (or should be at any rate!!!!) */
+			if (FSPB_SP != 0)
+				Spwn = RN / FSPB_SP;
+			else
+				Spwn = RN;
+			}
 	}
-    
-    // Sanity check
+
+		// Sanity check
     if (Spwn > RN)
         Spwn = RN * RN_buf;
     
@@ -900,6 +915,7 @@ void Update_Spawn_Queue(MSEBoxModel *bm, int species, int cohort, int maxstock_i
 void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, int flagmother, int do_debug, FILE *llogfp) {
 	double KSPA_sp = FunctGroupArray[species].speciesParams[KSPA_id];
 	double FSP_sp = FunctGroupArray[species].speciesParams[FSP_id];
+	double RSprop_sp = FunctGroupArray[species].speciesParams[RSprop_id]; // ASTA added here 
 	double Wgt = 0.0;
 	double li = 0.0;
 	double MigIndSpawn = 0.0;
@@ -948,9 +964,9 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 
 			if (!allowed_to_spawn) // If not big enough to spawn skip ahead
 				continue;
-
-			step1 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, MIGRATION[species].SN[cohort][expect_id],
-					MIGRATION[species].RN[cohort][expect_id], FunctGroupArray[species].scaled_FSPB[cohort], llogfp);
+			 // ASTA added here 
+			step1 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, RSprop_sp, MIGRATION[species].SN[cohort][expect_id],
+					MIGRATION[species].RN[cohort][expect_id], FunctGroupArray[species].scaled_FSPB[cohort], FunctGroupArray[species].X_RS[cohort], bm->flag_repcostSpawn, llogfp);
 			MigIndSpawn = FunctGroupArray[species].scaled_FSPB[cohort] * step1;
             
             thisSSB = (MIGRATION[species].RN[cohort][expect_id] + MIGRATION[species].SN[cohort][expect_id]) * MIGRATION[species].DEN[cohort][expect_id];
@@ -987,6 +1003,7 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, int flagmother, int do_debug, FILE *llogfp) {
 	double KSPA_sp = FunctGroupArray[species].speciesParams[KSPA_id];
 	double FSP_sp = FunctGroupArray[species].speciesParams[FSP_id];
+	double RSprop_sp = FunctGroupArray[species].speciesParams[RSprop_id]; // ASTA added here 
 	double Wgt = 0.0, li;
 	double step1 = 0.0;
     double thisSSB = 0.0;
@@ -1018,8 +1035,9 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 			continue;
 
 		/* Animals in this box spawn */
-		step1 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, VERTinfo[species][cohort][SN_id],
-				VERTinfo[species][cohort][RN_id], FunctGroupArray[species].scaled_FSPB[cohort], llogfp);
+		/* ASTA = added species specific call to X_RS */
+		step1 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, RSprop_sp, VERTinfo[species][cohort][SN_id],
+			VERTinfo[species][cohort][RN_id], FunctGroupArray[species].scaled_FSPB[cohort], FunctGroupArray[species].X_RS[cohort], bm->flag_repcostSpawn, llogfp);
 		EMBRYO[species].IndSpawn[cohort] = FunctGroupArray[species].scaled_FSPB[cohort] * step1;
         
         thisSSB = (VERTinfo[species][cohort][RN_id] + VERTinfo[species][cohort][SN_id]) * VERTinfo[species][cohort][DEN_id];

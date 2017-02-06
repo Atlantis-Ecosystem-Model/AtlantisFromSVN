@@ -184,6 +184,13 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_SEARCH_VOLUME", vl_id, "^vl_", no_checking, 86400.0, SP_INVERT_PREDATORS },
 		{ "FLAG_HANDOVER_TIME", ht_id, "^ht_", no_checking, 1.0, SP_INVERT_PREDATORS },
         { "FLAG_HVM", hvm_id, "^hvm_", no_checking, 1.0, SP_PREDATOR },
+/**ASTA - defined the parameters  */
+		/**dynamic RN/SN ratio related parameters */
+		{ "FLAG_RSMAX", RSmax_id, "^RSmax_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_RSMID", RSmid_id, "^RSmid_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_RSSLOPE", RSslope_id, "^RSslope_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_RSPROP", RSprop_id, "^RSprop_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_SNCOST", SNcost_id, "^SNcost_", no_checking, 1.0, SP_VERTS }, // ASTA
 
 		/* Assimilation_Efficiency Diet parameters */
 		{ "FLAG_E", E1_id, "^E_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },

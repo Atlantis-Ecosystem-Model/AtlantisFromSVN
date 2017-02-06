@@ -399,6 +399,9 @@ void Ecology_Update_Scaled_Values(MSEBoxModel *bm){
 	if (bm->use_external_scaling) {
 		Calc_Scalar_Values(bm, bm->externalBiologyInput);
 	}
+	if (bm->flag_dynamicXRS) {
+		Update_XRS(bm);
+	}
 }
 
 /**************************************************************************//**

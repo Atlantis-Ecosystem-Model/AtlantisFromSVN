@@ -274,9 +274,10 @@
 #include <sjwlib.h>
 #include "atecology.h"
 
-static void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double SN, double RN, double *vl, double *ht);
-static void Fish_Respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, double Dens, double *respire);
-static void Partition_Weight(MSEBoxModel *bm, int sp, double pR_SP, double SN, double RN, double *FRC_sp, FILE *llogfp);
+static void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double SN, double RN, double X_RS, double *vl, double *ht);
+static void Fish_Respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, double X_RS, double Dens, double *respire);
+static void Fish_Respiration_DEB(MSEBoxModel *bm, int guildcase, double SN, double RN, double X_RS, double Dens, double *respire);
+static void Partition_Weight(MSEBoxModel *bm, int sp, double pR_SP, double SN, double RN, double X_RS, double *FRC_sp, FILE *llogfp);
 static void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens, double Wgt, double *mort, double *waste, FILE *llogfp);
 static void Print_Diagnostic_Grazing(MSEBoxModel *bm, FILE *llogfp, int guildcase, double ***spGRAZEinfo);
 static void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp, int guildcase, double SN, double RN, double NUMS, int predcase, int chrt, double E1_sp, double E2_sp, double E3_sp, double E4_sp, double PB_scale, double BB_scale, double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double ***spSPinfo, double *Growth, double *GrazeLive, double *FRCsp, double *Tot_sp, double *Mort, double *ReleaseNH, double *ProdnDL, double *ProdnDR);
@@ -300,7 +301,8 @@ double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort) {
 
     if (FunctGroupArray[species].groupAgeType != AGE_STRUCTURED) {
         if (FunctGroupArray[species].sn[cohort] > 0) {
-            Wgt = X_RS * FunctGroupArray[species].sn[cohort];
+            Wgt = FunctGroupArray[species].X_RS[cohort] * FunctGroupArray[species].sn[cohort];
+			/*ASTA  */
             li_a = bm->li_a_invert;
             li_b = bm->li_b_invert;
             done_it = 1;
@@ -323,7 +325,9 @@ double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort) {
  *
  *	@returns The amount (C) spawned by an individual
  */
-double Ecology_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, double FSPB_SP, FILE *llogfp) {
+ /* ASTA = read X_RS in double here  */
+
+double Ecology_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, double X_RS, double FSPB_SP, FILE *llogfp) {
 	double WforS, Wgt, Spwn, Wgtcheck;
 
 	WforS = (1.0 + X_RS) * SN;
@@ -678,7 +682,7 @@ double Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int 
  *	replenishing reserves rather than structural growth when underweight.
  *
  */
-void Partition_Weight(MSEBoxModel *bm, int sp, double pR_SP, double SN, double RN, double *FRC_sp, FILE *llogfp) {
+void Partition_Weight(MSEBoxModel *bm, int sp, double pR_SP, double SN, double RN, double X_RS, double *FRC_sp, FILE *llogfp) {
 	double temp0, temp1, temp2;
 
 	temp0 = RN / (X_RS * SN);
@@ -709,7 +713,7 @@ void Partition_Weight(MSEBoxModel *bm, int sp, double pR_SP, double SN, double R
  */
 void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens, double Wgt, double *mort, double *waste, FILE *llogfp) {
 	double mL, mQ, mE, mS, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, opt_cond, starving, nat_mort, pred_mort, nums, mStarve,
-        orig_mort, final_mort, mort_scalar;
+        orig_mort, final_mort, mort_scalar, X_RS;
 	int stock_id;
 	int stage = FunctGroupArray[guildcase].cohort_stage[chrt];
 	double mortality_scalar;
@@ -720,6 +724,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	mQ = FunctGroupArray[guildcase].cohortSpeciesParams[stage][mQ_id];
 	mE = FunctGroupArray[guildcase].cohortSpeciesParams[stage][mE_id];
     mS = Acidif_Mort(bm, guildcase);
+	X_RS = FunctGroupArray[guildcase].X_RS[chrt];
 
 
 	mStarve = FunctGroupArray[guildcase].speciesParams[mStarve_id];
@@ -830,7 +835,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITAT_TYPES level_id, BoxLayerValues *boxLayerInfo, double DLsed, double DRsed, double DCsed,
 		double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double ***spSPinfo) {
 	double TotSP, E1_sp, E2_sp, E3_sp, E4_sp, avail_BB, PB_scale, BB_scale, VGrowth, VGrazelive, FRC_V, Vtotchrt, Vmortality, VreleaseNHchrt,
-			VprodDLchrt, VprodDRchrt;
+			VprodDLchrt, VprodDRchrt, SNcost_sp; // ASTA added SNcost
 	int flag_sp, active_sp, predcase_sp, cohort, preyID, prey_chrt, hab;
 	int do_level = 0;
 	int isGlobal = (FunctGroupArray[guildcase].diagTol == 2 && it_count == 1);
@@ -901,9 +906,18 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
 				FunctGroupArray[guildcase].GrazeLive[cohort] = VGrazelive;
                 
                 if ((FRC_V >= 0.0) || !bm->flag_shrinkfat) {
-                    FunctGroupArray[guildcase].grow[cohort][SN_id] = FRC_V * VGrowth;
-                    FunctGroupArray[guildcase].grow[cohort][RN_id] = VGrowth - FRC_V * VGrowth;
-                } else if (bm->flag_shrinkfat && (FRC_V < 0.0)) {
+                    
+					if (bm->flag_dynamicXRS) {												//BECCHECK is this ok?
+						SNcost_sp = FunctGroupArray[guildcase].speciesParams[SNcost_id];
+						FunctGroupArray[guildcase].grow[cohort][SN_id] = SNcost_sp * FRC_V * VGrowth; // allocation to structure entails cost of growth, so there is inefficiency in addition to assimilation inefficiency
+						FunctGroupArray[guildcase].grow[cohort][RN_id] = VGrowth - FRC_V * VGrowth;
+
+					} else {
+						FunctGroupArray[guildcase].grow[cohort][SN_id] = FRC_V * VGrowth;
+						FunctGroupArray[guildcase].grow[cohort][RN_id] = VGrowth - FRC_V * VGrowth;
+					}
+								
+				} else if (bm->flag_shrinkfat && (FRC_V < 0.0)) {
                     FunctGroupArray[guildcase].grow[cohort][RN_id] = FRC_V * VGrowth;  // FRC_V negative so this represents living off fat
                 }
                 
@@ -1011,7 +1025,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	int flagdem, i, sp_feed_while_spawn, sp_spawn_now, spawn_period, spawn_date;
 	double C_sp, mum_sp, KL_sp, KU_sp, pR_sp, FDM_sp, FDG_sp, FDL_sp, Weight, FDGDL_sp, Density, Biomass, vl_sp = 1.0, ht_sp = 1.0, FDGDR_sp, eatBact,
 			sp_Growth, Resp, FRC_sp, sp_Mortality, sp_Wastes, Mort_biomass, sp_GrazePlant, SPgrazeDR, SPgrazeDL, eatBactBB, eatBactPB, sp_mat_pcnt,
-			sp_GrazeFeed;
+			sp_GrazeFeed, X_RS;
 	int habitat, preyID, h, kij;
 	int overall_checkday = (int) (floor(bm->dayt));
 	double dummy = MAXDOUBLE;
@@ -1037,9 +1051,12 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 		mum_sp = (SN + RN) * FunctGroupArray[guildcase].scaled_mum[chrt];
 	}
 
+	//ASTATO DO - 		if (bm->flag_dynamicXRS) { call Update_XRS
+
 	/* Apply growth scalar */
 	mum_sp = mum_sp * growth_scalar;
 
+	X_RS = FunctGroupArray[guildcase].X_RS[chrt];
 	KL_sp = FunctGroupArray[guildcase].speciesParams[KL_id];
 	KU_sp = FunctGroupArray[guildcase].speciesParams[KU_id];
 	pR_sp = FunctGroupArray[guildcase].speciesParams[pR_id];
@@ -1083,7 +1100,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 	/* Feeding */
 	if (predcase > 4)
-		Determine_Fish_Feeding_Prms(bm, guildcase, SN, RN, &vl_sp, &ht_sp);
+		Determine_Fish_Feeding_Prms(bm, guildcase, SN, RN, X_RS, &vl_sp, &ht_sp);
 	else if (predcase == 3) {
 		quit("Invalid predcase for a vertebrate\n");
 	} else {
@@ -1197,15 +1214,22 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	}
 	**/
 
-	if (flagresp) {
-		Fish_Respiration(bm, guildcase, SN, RN, Density, &Resp);
-	} else {
+	switch (flagresp) {
+
+	case no_resp:
 		Resp = 0.0; /* Turning off respiration means the fish model
 		 is essentially/very similar to a Deriso-Schnute */
+	break;
+	case base_resp:
+		Fish_Respiration(bm, guildcase, SN, RN, X_RS, Density, &Resp);
+	break; 
+	case deb_resp:
+		Fish_Respiration_DEB(bm, guildcase, SN, RN, X_RS, Density, &Resp);     /* ASTA added here   */
+	break;
 	}
 
 	*Growth = (sp_Growth - Resp) / (Density + small_num);
-	Partition_Weight(bm, guildcase, pR_sp, SN, RN, &FRC_sp, llogfp);
+	Partition_Weight(bm, guildcase, pR_sp, SN, RN, X_RS, &FRC_sp, llogfp);
 	*FRCsp = FRC_sp;
 
 	/**/
@@ -1297,7 +1321,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
  * \brief Determine handling and search times for fish feeding
  *
  */
-static void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double SN, double RN, double *vl, double *ht) {
+static void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double SN, double X_RS, double RN, double *vl, double *ht) {
 	double Relative_reserve, wgteffect, vla, vlb, hta, htb;
 	double numsec = 86400.0; /* number of seconds a day */
 
@@ -1313,12 +1337,16 @@ static void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double S
 		wgteffect = KHTD;
 	if (Relative_reserve < Kthresh2)
 		wgteffect = KHTI;
-
+	// ASTA - removed X_CN from vl and ht, now they are only dependent on SN
 	/* Search volume - convert N to C here so can use existing parameter values */
-	*vl = vla * pow(SN * bm->X_CN, vlb) / numsec;
+	//*vl = vla * pow(SN * bm->X_CN, vlb) / numsec;
+
+	*vl = vla * pow(SN, vlb) / numsec;
 
 	/* Handling time - convert N to C here so can use existing parameter values */
-	*ht = wgteffect * hta * pow(SN * bm->X_CN, -htb) * numsec;
+	//*ht = wgteffect * hta * pow(SN * bm->X_CN, -htb) * numsec;
+
+	*ht = wgteffect * hta * pow(SN, -htb) * numsec;
 
 	return;
 }
@@ -1327,7 +1355,7 @@ static void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double S
  * \brief Respiration (basal) for vertebrates
  *
  */
-static void Fish_Respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, double Dens, double *respire) {
+static void Fish_Respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, double X_RS, double Dens, double *respire) {
 	double restresp, KA, KB, KST, relres, Ktmp;
 
 	KA = FunctGroupArray[guildcase].speciesParams[KA_id];
@@ -1350,6 +1378,40 @@ static void Fish_Respiration(MSEBoxModel *bm, int guildcase, double SN, double R
 	return;
 
 }
+
+
+/**
+ * \brief DEB based respiration (basal) for vertebrates - respiration is not reduced at low condition and 
+ * the power exponent is 1. Instead the KB parameter that serves as an exponent in basal respiration is used as mass specific maintenance cost of reserve
+ * So the main difference is that reserve has different constant (mass specific cost) than structure, and reserve is usually much lower (up to 10x smaller)
+ *
+ */
+static void Fish_Respiration_DEB(MSEBoxModel *bm, int guildcase, double SN, double RN, double X_RS, double Dens, double *respire) {
+	double restresp, KA, KB, KST, relres, Ktmp;
+
+	KA = FunctGroupArray[guildcase].speciesParams[KA_id];
+	KB = FunctGroupArray[guildcase].speciesParams[KB_id];
+	KST = FunctGroupArray[guildcase].speciesParams[KST_id];
+	Ktmp = FunctGroupArray[guildcase].speciesParams[Ktmp_id];
+
+	/* Calculate relative reserves */
+	// relres = RN / (X_RS * SN);
+
+	/* Calculate rest respiration */
+
+	restresp = ( exp(Ktmp * H2Otemp) * ( KA * SN + KB * RN )) / 86400.0;
+
+	// if (relres < Kthresh2)
+	//	restresp = KST * restresp;
+
+
+	/* Individual rate now taken to level of the population as doing growth at population level */
+	*respire = restresp * Dens;
+
+	return;
+
+}
+
 
 static void Print_Diagnostic_Grazing(MSEBoxModel *bm, FILE *llogfp, int guildcase, double ***spGRAZEinfo) {
 	int habitat, i, kij;

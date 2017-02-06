@@ -329,6 +329,13 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[min_li_mat_id], "%s", "min_li_mat_");
 	sprintf(paramStrings[KA_id], "%s", "KA_");
 	sprintf(paramStrings[KB_id], "%s", "KB_");
+/*ASTA = tell Atlantis the format - string - it is supposed to be read. it is done in two spots   */
+
+	sprintf(paramStrings[RSmax_id], "%s", "RSmax_");
+	sprintf(paramStrings[RSmid_id], "%s", "RSmid_");
+	sprintf(paramStrings[RSslope_id], "%s", "RSslope_");
+	sprintf(paramStrings[RSprop_id], "%s", "RSprop_");
+	sprintf(paramStrings[SNcost_id], "%s", "SNcost_");
 
 	sprintf(paramStrings[overwinterStartTofY_id], "%s", "overwinterStartTofY_");
 	sprintf(paramStrings[overwinterEndTofY_id], "%s", "overwinterEndTofY_");

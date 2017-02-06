@@ -974,7 +974,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 						oldsn = VERTinfo[sp][n][SN_id];
                         if(bm->flag_replicated_old)
-                            FSMG_grow = 1.0 + (MIGRATION[sp].growth[stage][qid] * migtime / 364.0) / X_RS;
+                            FSMG_grow = 1.0 + (MIGRATION[sp].growth[stage][qid] * migtime / 364.0) / FunctGroupArray[sp].X_RS[n];
+						/* ASTA = n version of X_RS */
                         else
                             FSMG_grow = 1.0 + (MIGRATION[sp].growth[stage][qid] * migtime / 364.0);
 						VERTinfo[sp][n][SN_id] = (oldsn * oldden + MIGRATION[sp].SN[n][qid] * FSMG_grow * mignum_actual) / (totden[sp][n]

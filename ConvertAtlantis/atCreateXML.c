@@ -970,6 +970,11 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case min_li_mat_id:
 				case KA_id:
 				case KB_id:
+				case RSmax_id:
+				case RSmid_id:
+				case RSslope_id:
+				case RSprop_id:
+				case SNcost_id: //ASTA
 				case KSPA_id:
 				case FSP_id:
 				case vlb_id:
@@ -1066,6 +1071,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	            case min_trait_variance_id:
 	            case Beta_D_id:
 	            case PBmax_D_id:
+		/* ASTA  - also added params here to give details on how parameter looks in the prm file  */
 					speciesStr = varStr + strlen(paramStrings[paramID]);
 					break;
 

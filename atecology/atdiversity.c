@@ -135,7 +135,7 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_c
                 case BIOMASS:				/* Intentional follow through - base on total biomass rather than numbers for these biomass pool groups */
                 case AGE_STRUCTURED_BIOMASS:
                     DNA[species].sn[cohort] += FunctGroupArray[species].sn[base_chrt];
-                    DNA[species].rn[cohort] += FunctGroupArray[species].sn[base_chrt] * X_RS;
+                    DNA[species].rn[cohort] += FunctGroupArray[species].sn[base_chrt] * FunctGroupArray[species].X_RS[base_chrt];
                     break;
             }
 
@@ -221,7 +221,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
     int startage = age_mat * FunctGroupArray[species].numGeneTypes;
     double KSPA_sp = FunctGroupArray[species].speciesParams[KSPA_id];
     double FSP_sp = FunctGroupArray[species].speciesParams[FSP_id];
-    
+    double RSprop_sp = FunctGroupArray[species].speciesParams[RSprop_id]; //BECCKEC - ASTA added here sp
         
     if((!FunctGroupArray[species].speciesParams[flag_id]) || (!bm->flag_do_evolution) || (FunctGroupArray[species].numGeneTypes < 2))
         return;  // As not active or evolution not active
@@ -292,11 +292,11 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
                 base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
                 
                 // Find spawn contribution - internal to model domain
-                step1 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, DNA[species].sn[cohort], DNA[species].rn[cohort], FunctGroupArray[species].scaled_FSPB[cohort], llogfp);
+                step1 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, RSprop_sp, DNA[species].sn[cohort], DNA[species].rn[cohort], FunctGroupArray[species].scaled_FSPB[cohort], FunctGroupArray[species].X_RS[cohort], bm->flag_repcostSpawn, llogfp);
                 step2 = FunctGroupArray[species].scaled_FSPB[cohort] * step1 * DNA[species].num[cohort];
                 
                 // Find spawn contribution - external to model domain
-                step3 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, MIGRATION[species].SN[cohort][expect_id], MIGRATION[species].RN[cohort][expect_id], FunctGroupArray[species].scaled_FSPB[cohort], llogfp);
+                step3 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, RSprop_sp, MIGRATION[species].SN[cohort][expect_id], MIGRATION[species].RN[cohort][expect_id], FunctGroupArray[species].scaled_FSPB[cohort], FunctGroupArray[species].X_RS[cohort], bm->flag_repcostSpawn, llogfp);
                 step2 += (FunctGroupArray[species].scaled_FSPB[cohort] * step3 * MIGRATION[species].DEN[cohort][expect_id]);
                 DNA[species].scaled_change[ntrait] += DNA[species].trait[ntrait][base_chrt][evol_relvaldiff_id] * step2;
                 
@@ -944,6 +944,28 @@ void Apply_Evol_Scalar(MSEBoxModel *bm, int species, int cohort, int ntrait, dou
 		else
 			FunctGroupArray[species].speciesParams[salt_correction_id] *= evol_scalar;
 		break;
+	
+		//ASTA - add rsmid trait
+		//BECCHECK - is this the way to refer to the RSmid parameter? 
+
+	case rsmid_trait_id:  		/* RSmid - age at half the RN/SN maximum */
+		switch (FunctGroupArray[species].groupAgeType) {
+		case AGE_STRUCTURED:
+            
+            //fprintf(llogfp, "Time: %e %s-%d updating mum trait from %e by evol_scalar: %e", bm->dayt, FunctGroupArray[species].groupCode, cohort, FunctGroupArray[species].mum[cohort], evol_scalar);
+
+			FunctGroupArray[species].speciesParams[RSmid_id] *= evol_scalar;
+                
+            //fprintf(llogfp, " mum now %e\n", FunctGroupArray[species].mum[cohort]);
+                
+			break;
+		case BIOMASS:
+		case AGE_STRUCTURED_BIOMASS:
+			FunctGroupArray[species].speciesParams[RSmid_id] *= evol_scalar;
+			break;
+		}
+		break;
+
 	default:
 		quit(" No such trait as yet\n");
 		break;
@@ -1009,6 +1031,20 @@ double Get_Trait_value(MSEBoxModel *bm, int species, int cohort, int ntrait, FIL
 		else
 			param_value = FunctGroupArray[species].speciesParams[salt_correction_id];
 		break;
+
+// ASTA - added also here. BECCHECK
+	case rsmid_trait_id:  		/* RSmid - age at half of maximum RN/SN ratio */
+		switch (FunctGroupArray[species].groupAgeType) {
+		case AGE_STRUCTURED:
+			param_value = FunctGroupArray[species].speciesParams[RSmid_id];
+			break;
+		case BIOMASS:
+		case AGE_STRUCTURED_BIOMASS:
+			param_value = FunctGroupArray[species].speciesParams[RSmid_id];
+			break;
+		}
+		break;
+
 	default:
 		quit(" No such trait as yet\n");
 		break;
@@ -1035,8 +1071,9 @@ double Get_Mean_Value(MSEBoxModel *bm, int species, int age_class, int ntrait, F
 
 double Get_Orig_Trait_value(MSEBoxModel *bm, int species, int cohort, int ntrait, FILE *llogfp) {
 	double param_value = 0.0;
-    
-    if((ntrait > consumption_trait_id) && bm->newmonth)
+
+    // ASTA - modified here 
+    if((ntrait > rsmid_trait_id) && bm->newmonth)
         warn("Asking for evolution of trait that doesn't store original param value - likely need code update (ask Beth and Bec about this)\n");
     
 	switch (ntrait) {
@@ -1093,6 +1130,21 @@ double Get_Orig_Trait_value(MSEBoxModel *bm, int species, int cohort, int ntrait
                 param_value = FunctGroupArray[species].speciesParams[min_move_salt_id];
             else
                 param_value = FunctGroupArray[species].speciesParams[salt_correction_id];
+            break;
+	
+		//ASTA - added also RSmid trait here - ASTATODO - what is the difference between get original and get trait value?
+		// BETHCHECK - so this is the original trait value, which was mum_15 and not mum. How do we differentiate between original and updated RSmid? 
+		//BETHCHECK - at which point do we update the array with the new trait value? 
+		case rsmid_trait_id:  		/* Growth rate */
+            switch (FunctGroupArray[species].groupAgeType) {
+                case AGE_STRUCTURED:
+                    param_value = FunctGroupArray[species].speciesParams[RSmid_id]; // BECCHECK - these were mum_15 rather than mum values for age structured groups. Why?
+                    break;
+                case BIOMASS:
+                case AGE_STRUCTURED_BIOMASS:
+                    param_value = FunctGroupArray[species].speciesParams[RSmid_id];
+                    break;
+            }
             break;
         default:
             quit(" No such trait as yet\n");

@@ -559,6 +559,15 @@ typedef enum {
 #define vert_only 1
 #define mixed_stock 2
 
+/* ASTA - define different respiration cases */
+#define no_resp 0
+#define base_resp 1
+#define deb_resp 2
+
+/* ASTA - define two options to calculate spawn */ //BECKCHECK - if I add a new switch, where do I give the name of the original parameter and how to relate it to the case names?
+//#define spawn_standard 0
+//#define spawn_reprcost 1
+
 /* Migration (in/out model domain) id numbers - still needed for parameter read in */
 #define Time_id 0
 #define Return_id 1
@@ -621,6 +630,8 @@ typedef enum {
 #define eat_std_holling4 10
 #define eat_hassel_varley 11
 #define eat_crowley_martin 12
+//ASTA - added a new case 
+#define eat_orig_holling2 13
 
 /* Recruitment type ids */
 #define no_recruit 0
@@ -1779,6 +1790,13 @@ typedef enum {
 	Beta_D_id,
 	PBmax_D_id,
 	ICE_KDEP_id,
+/* dynamic X_RS parameters */
+/* ASTA */
+	RSmax_id,
+	RSmid_id,
+	RSslope_id,
+	RSprop_id,
+	SNcost_id, // ASTA
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -1831,6 +1849,8 @@ typedef enum {
 	temp_trait_id,
 	pH_trait_id,
 	salt_trait_id,
+	//ASTA - add RSmid as evolving parameter
+	rsmid_trait_id,
 	K_num_traits
 } TRAIT_INDICES;
 
@@ -4191,6 +4211,9 @@ typedef struct {
     int need_predcomp_params; /**< Flag indicating whether need to allow for predator interferernce */
     int need_tot_pred; /**< Flag indicating whether need to allow for calculation of total predator biomass */    
     int flag_aquacult_on;  /**<Flag indicating whether aquaculture is on in model */
+	int flag_dynamicXRS; /**<Flag indicating that X_RS ratio is calculated dynamically for each species and age group - ASTA */
+	int flag_repcostSpawn; /**<Flag to calculate spawn based on proportion of RN available for reproduction and reproduction cost - ASTA */
+	double XRS_static;  /**<X_RS ratio when not using dynamic X_RS calculation - traditional */
 
 	int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
 
