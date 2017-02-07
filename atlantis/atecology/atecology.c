@@ -721,8 +721,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	 **/
 
 
-	for (index = 0; index < bm->K_num_tot_sp; index++) {
-		guild = index;
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 
 		flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 
@@ -772,6 +771,8 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 
 				break;
 			}
+
+			//fprintf(bm->logFile, "After %s, boxLayerInfo->NutsProd[WC][NH_id] = %e\n", FunctGroupArray[guild].groupCode, boxLayerInfo->NutsProd[WC][NH_id]);
 		}
 	}
 	
