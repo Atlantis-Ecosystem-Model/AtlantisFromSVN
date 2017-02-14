@@ -1144,7 +1144,8 @@ fprintf(bm ->logFile, "flagdynamicXRS %d\n", bm->flag_dynamicXRS);
  */
 
 void Create_XRS(MSEBoxModel *bm,  FILE *llogfp) { //BECCHECK
-	int sp, k, sp_numGeneTypes, basecohort, this_age, tmp; // do I need to indicate this_age here if I use it in the routine? 
+	int sp, k, sp_numGeneTypes, basecohort, this_age; 
+	double tmp; // do I need to indicate this_age here if I use it in the routine? 
 
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
@@ -1170,10 +1171,10 @@ void Create_XRS(MSEBoxModel *bm,  FILE *llogfp) { //BECCHECK
 			if (FunctGroupArray[sp].X_RS[k] < 0 )
 				quit("Check RSmid, RSmax and RSslope parameters, the X_RS ratio is negative for species %s\n", FunctGroupArray[sp].groupCode);
 
-			fprintf(llogfp,"INITIAL_XRS %s cohortgene: %d cohort: %d ageClassSize: %d, timeSpawn: %d, Rsslope: %d, Rsmid: %d, RSmax: %d, age: %d tmp: %d X_RS: %e\n",
+			fprintf(llogfp,"INITIAL_XRS %s cohortgene: %d cohort: %d ageClassSize: %d, timeSpawn: %d, Rsslope: %d, Rsmid: %d, RSmax: %d, age: %d tmp: %e X_RS: %e, numgenes: %d\n",
              FunctGroupArray[sp].groupCode, k, basecohort, FunctGroupArray[sp].ageClassSize, (int)FunctGroupArray[sp].spawnSpeciesParams[0][Time_Spawn_id],
 			 (int)FunctGroupArray[sp].speciesParams[RSslope_id], (int)FunctGroupArray[sp].speciesParams[RSmid_id], (int)FunctGroupArray[sp].speciesParams[RSmax_id], this_age, tmp,
-			 FunctGroupArray[sp].X_RS[k]);
+			 FunctGroupArray[sp].X_RS[k], FunctGroupArray[sp].numCohortsXnumGenes);
   
 							
 				}
