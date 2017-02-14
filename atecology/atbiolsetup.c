@@ -403,7 +403,7 @@ static void Ecology_Setup_Reproduction(MSEBoxModel *bm);
 static void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp);
 static void Coral_Setup(MSEBoxModel *bm, FILE *llogfp);
 static void Check_Migration(MSEBoxModel *bm);
-static void Create_XRS(MSEBoxModel *bm); // ASTA - create the new routine to calculate dynamic X_RS
+static void Create_XRS(MSEBoxModel *bm, FILE *llogfp); // ASTA - create the new routine to calculate dynamic X_RS
 
 /**
  * Initialisation.
@@ -654,15 +654,21 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	//ASTA - populate the X_RS array 
 
+fprintf(bm ->logFile, "flagdynamicXRS %d\n", bm->flag_dynamicXRS);
+
 	if (bm->flag_dynamicXRS) {
-		Create_XRS(bm);
+		Create_XRS(bm, llogfp);
+
 	} else {
 		for (b = 0; b < bm->K_num_tot_sp; b++) {
-			for (k = 0; k < FunctGroupArray[b].numCohortsXnumGenes; k++) {
-				FunctGroupArray[b].X_RS[k] = bm->XRS_static;
+			if(FunctGroupArray[b].groupAgeType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[b].groupAgeType == AGE_STRUCTURED){
+				for (k = 0; k < FunctGroupArray[b].numCohortsXnumGenes; k++) {
+					FunctGroupArray[b].X_RS[k] = bm->XRS_static;
+				}
 			}
 		}
 	}
+
 
 	/* Set biomass reporting region IDs */
 	if (bm->K_num_stocks_per_sp > 1) {
@@ -1137,8 +1143,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
  *
  */
 
-void Create_XRS(MSEBoxModel *bm) { //BECCHECK
-	int sp, k, sp_numGeneTypes, basecohort, this_age; // do I need to indicate this_age here if I use it in the routine? 
+void Create_XRS(MSEBoxModel *bm,  FILE *llogfp) { //BECCHECK
+	int sp, k, sp_numGeneTypes, basecohort, this_age, tmp; // do I need to indicate this_age here if I use it in the routine? 
 
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
@@ -1151,12 +1157,24 @@ void Create_XRS(MSEBoxModel *bm) { //BECCHECK
 					basecohort = (int)floor(k / sp_numGeneTypes); // calculate the age in years, as the loop goes through all genotypes 
 					this_age = basecohort * FunctGroupArray[sp].ageClassSize * 365.0 + (365.0 - FunctGroupArray[sp].spawnSpeciesParams[0][Time_Spawn_id]); // age in days since spawn as this is when they age up
 				
-					//BECCHECK = just to double check that basecohort will give me the age in years 
-				
-					FunctGroupArray[sp].X_RS[k] = FunctGroupArray[sp].speciesParams[RSmax_id] * (exp(FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id])) / (1 + exp(FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id])))) ;
-					// What is the difference between .mum[cohort] and .speciesParams[mum] which does not exist?
-					// BECCHECK - where are the newly created parameters stored? Is it in speciesParams[RSmax_id]? 	Why is it underlined as an error?
+					tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id]);
+						if (tmp < -20) 	// Added bounds to prevent numerical issues 
+							tmp = -20;
+		
+						if (tmp > 20) 
+							tmp = 20;
+
+					FunctGroupArray[sp].X_RS[k] = FunctGroupArray[sp].speciesParams[RSmax_id] * (exp(tmp)) / (1 + exp(tmp)) ;
 					// BETHCHECK - now all genotypes in a cohort will have the same X_RS. At which point will they be updated? If RSmid evolves, it is probably stored in some other array? 
+				
+			if (FunctGroupArray[sp].X_RS[k] < 0 )
+				quit("Check RSmid, RSmax and RSslope parameters, the X_RS ratio is negative for species %s\n", FunctGroupArray[sp].groupCode);
+
+			fprintf(llogfp,"INITIAL_XRS %s cohortgene: %d cohort: %d ageClassSize: %d, timeSpawn: %d, Rsslope: %d, Rsmid: %d, RSmax: %d, age: %e tmp: %e X_RS: %e\n",
+             FunctGroupArray[sp].groupCode, k, basecohort, FunctGroupArray[sp].ageClassSize, FunctGroupArray[sp].spawnSpeciesParams[0][Time_Spawn_id], 
+			 FunctGroupArray[sp].speciesParams[RSslope_id], FunctGroupArray[sp].speciesParams[RSmid_id], FunctGroupArray[sp].speciesParams[RSmax_id], this_age, tmp, FunctGroupArray[sp].X_RS[k]);
+  
+							
 				}
 			}
 		}

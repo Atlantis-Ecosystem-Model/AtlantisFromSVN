@@ -3212,7 +3212,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 
 						/**/
 						if (do_debug && (bm->which_check == sp)) {
-							fprintf(llogfp, "Time: %e, %s-chrt_aged_into%d stock: %d, agingDEN: %e, agingSN: %e, agingRN: %e\n", bm->dayt,
+							fprintf(llogfp, "Time: %e, %s, chrt_aged_into: %d, stock: %d, agingDEN: %e, agingSN: %e, agingRN: %e\n", bm->dayt,
 									FunctGroupArray[sp].groupCode, cohort, k, FunctGroupArray[sp].agingVERT[cohort][k][DEN_id],
 									FunctGroupArray[sp].agingVERT[cohort][k][SN_id], FunctGroupArray[sp].agingVERT[cohort][k][RN_id]);
 						}

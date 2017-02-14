@@ -975,6 +975,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case RSslope_id:
 				case RSprop_id:
 				case SNcost_id: //ASTA
+				case RNcost_id: //ASTA
 				case KSPA_id:
 				case FSP_id:
 				case vlb_id:

@@ -1893,8 +1893,12 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_olddiet", "Flag to indicate whether need to reproduce old diet calculation", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseHardFeedingWindow", "Flag to indicate whether using heaviside feeding window or smoother curve", "", XML_TYPE_BOOLEAN,"0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseBiLogisticFeedingWindow", "Flag to indicate whether using the bilogistic (1) or humped (0) smooth window feeding curve", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_dynamicXRS", "Flag to indicate whether to use dynamic (1) or static (0) X_RS value", "", XML_TYPE_BOOLEAN,"0"); // ASTANEW
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_repcostSpawn", "Flag to indicate whether to use standard spawn calculation (0) or the one accounting for reproduction cost (1)", "", XML_TYPE_BOOLEAN,"0"); // ASTANEW
     
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "UseHardFeedingWindow", &bm->UseHardFeedingWindow);
+	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_dynamicXRS", &bm->flag_dynamicXRS);
+
 
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_satiation", "Flag to indicate whether using satiation of feeding functions - especially for standard form of functional responses", "", XML_TYPE_BOOLEAN,"0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_shrinkfat", "Flag to indicate whether growth of fish allows fish to lose fat (1) or not (0)", "", XML_TYPE_BOOLEAN,"0");
@@ -2775,20 +2779,25 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_li_mat_id,
 			"This is the minimum size (in cm) that FXX can spawn - if don't want this option on set it to 0.", "cm", XML_TYPE_FLOAT, "0");
 
+	/* ASTA - define and group species specific parameters */
+	/* Read in dynamic RN/SN parameters */
+
+	if (bm->flag_dynamicXRS) {
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, RSmax_id, "Maximum RN/SN ratio possible", "", XML_TYPE_FLOAT, "1 - 2");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, RSmid_id, "Age in days at which RN is half the maximum", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, RSslope_id, "Steepness of the logistic function determining RN/SN", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, RSprop_id, "Proportion of RN used for reproduction", "", XML_TYPE_FLOAT, "0.5 - 0.9");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, SNcost_id, "Efficiency of energy transfer when allocating to SN (inverse of cost of growth)", "", XML_TYPE_FLOAT, "0.01 - 1"); // ASTA
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, RNcost_id, "Efficiency of energy transfer when allocating to RN (inverse of cost of growth)", "", XML_TYPE_FLOAT, "0.01 - 1"); // ASTA
+	} else{
+
+		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "X_RS", "Ratio reserve to structure tissue in well fed vertebrates", "", XML_TYPE_FLOAT, "2.2 - 2.7");
+	}
+
 	/* Read in the li_a and li_b values for inverts */
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "li_a_invert", "Coefficient of allometic length-weight relation for inverts", "", XML_TYPE_FLOAT, "0.01");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "li_b_invert", "Exponent in allometic length-weight relation for inverts", "", XML_TYPE_FLOAT, "3.0");
 	
-	/* ASTA - define and group species specific parameters */
-	/* Read in dynamic RN/SN parameters */
-	if (bm->flag_dynamicXRS) {
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, RSmax_id, "Maximum RN/SN ratio possible", "", XML_TYPE_FLOAT, "1-2");
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, RSmid_id, "Age (in some units) at which RN is half the maximum", "", XML_TYPE_FLOAT, "");
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, RSslope_id, "Steepness of the logistic function determining RN/SN", "", XML_TYPE_FLOAT, "");
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, RSprop_id, "Proportion of RN used for reproduction", "", XML_TYPE_FLOAT, "0.5-0.9");
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, SNcost_id, "Efficiency of energy transfer when allocating to SN (inverse of cost of growth)", "", XML_TYPE_FLOAT, "0.01-1"); // ASTA
-	} else
-		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "X_RS", "Ratio reserve to structure tissue in well fed vertebrates", "", XML_TYPE_FLOAT, "2.2 - 2.7");
 
 	/* Assimilation_Efficiency parameters */
 	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Assimilation_Efficiency", "Assimilation efficiency values", "", "");

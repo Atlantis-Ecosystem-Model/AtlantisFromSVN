@@ -696,6 +696,8 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
     bm->flag_satiation = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_satiation");
     bm->flag_shrinkfat = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_shrinkfat");
     bm->flag_predratiodepend = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_predratiodepend");
+	bm->flag_dynamicXRS = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_dynamicXRS"); //ASTANEW forgot to add here!
+	bm->flag_repcostSpawn = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_repcostSpawn"); //AstaNEW
 
 	bm->flag_rel_cover = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_rel_cover");
 	bm->flag_report_water_detritus = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_report_water_detritus");
@@ -3124,11 +3126,13 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	/* ASTA - read species param */
 
 	if (bm->flag_dynamicXRS) {
+			printf("atbiolxml\n"); //ASTAFIXHERE
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RSmax_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RSmid_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RSslope_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RSprop_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, SNcost_id); // ASTA
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RNcost_id); // ASTA
 	} 	else
 		bm->XRS_static = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "X_RS");
 	

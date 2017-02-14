@@ -278,7 +278,8 @@ static void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double S
 static void Fish_Respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, double X_RS, double Dens, double *respire);
 static void Fish_Respiration_DEB(MSEBoxModel *bm, int guildcase, double SN, double RN, double X_RS, double Dens, double *respire);
 static void Partition_Weight(MSEBoxModel *bm, int sp, double pR_SP, double SN, double RN, double X_RS, double *FRC_sp, FILE *llogfp);
-static void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens, double Wgt, double *mort, double *waste, FILE *llogfp);
+static void Partition_Weight_Dynamic(MSEBoxModel *bm, int sp, double SN, double RN, double X_RS, double *FRC_sp, double avail_intake, FILE *llogfp);
+static void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double RN, double Biom, double Dens, double Wgt, double *mort, double *waste, FILE *llogfp);
 static void Print_Diagnostic_Grazing(MSEBoxModel *bm, FILE *llogfp, int guildcase, double ***spGRAZEinfo);
 static void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp, int guildcase, double SN, double RN, double NUMS, int predcase, int chrt, double E1_sp, double E2_sp, double E3_sp, double E4_sp, double PB_scale, double BB_scale, double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double ***spSPinfo, double *Growth, double *GrazeLive, double *FRCsp, double *Tot_sp, double *Mort, double *ReleaseNH, double *ProdnDL, double *ProdnDR);
 
@@ -557,6 +558,7 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
                             rel_size = SP[prey][bpreychrt][SN_id] / (SN * KUP_SN);
                             sizeScalar = rel_size * exp(Kmax_coefft * (1.0 - rel_size));
                         } else { // Use bi-logistic form developed by Asta Audzijonyte
+							Kmax_coefft = FunctGroupArray[guildcase].speciesParams[Kmax_coefft_id];
                             maxavail = KLP_SN + (KUP_SN - KLP_SN) * 0.5;
                             if (SP[prey][bpreychrt][SN_id] <= (maxavail * SN)){
                                 xmid = (KLP_SN + (maxavail - KLP_SN ) * 0.5) * SN;
@@ -568,9 +570,13 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
                             }
                             
                             // Correct with pre-calculated max_salar - this is crude as not dynamic, but faster than claculating over all age classes with every Eat() iteration
+    	//Asta
+		fprintf(llogfp, "BILOGFEED Time: %e, %s, Kmaxcoef: %e, KLP: %e, KUP: %e, maxavail: %, xmid: %e, sizeScalar: %e\n", bm->dayt,
+					FunctGroupArray[guildcase].groupCode, Kmax_coefft, KLP_SN, KUP_SN, maxavail, xmid, sizeScalar);                        
                             
-                            sizeScalar /= max_scalar_SN;
-                            
+				sizeScalar /= max_scalar_SN;
+
+    	fprintf(llogfp, "BILOGFEED2 Time: %e, %s,sizeScalar: %e, max_scalar_SN: %e\n", bm->dayt, FunctGroupArray[guildcase].groupCode, sizeScalar, max_scalar_SN);                           
                         }
                         
                         if(sizeScalar > 1.0)
@@ -692,7 +698,7 @@ void Partition_Weight(MSEBoxModel *bm, int sp, double pR_SP, double SN, double R
 	temp2 = (1.0 / X_RS) + RN / (X_RS * SN);
 	*FRC_sp = temp1 / temp2;
     
-    if (!bm->flag_shrinkfat){  // Have this as an option so can have consistency with legacy models
+    if (!bm->flag_shrinkfat){  // Have this as an option so can have consistency with legacy models - BETHCHECK - what is this thing doing? How can it <0
         if (*FRC_sp < 0.0)
             *FRC_sp = 0.0;
     }
@@ -707,11 +713,67 @@ void Partition_Weight(MSEBoxModel *bm, int sp, double pR_SP, double SN, double R
 	return;
 }
 
+
+/**
+ *	\brief New function to partition vertebrate weight between reserve and structural pools
+ *
+ * The pR_SP parameter is not used like in the standard Partition_Weight(). Instead it is assumed that all energy is sent to RN, 
+ * unitl the maximum RN/SN ratio is reached (given in RSmax_sp parameter) and then energy is allocated to both pools to maintain the dynamically 
+ * calculated X_RS ratio. Allocation of energy takes into account the inefficiencies of energy allocation to SN and RN (cost of growth used in DEB)
+ * This option does not use flag_shrinkfat, because energy deficit is taken out from reserves by default
+ */
+ 
+void Partition_Weight_Dynamic(MSEBoxModel *bm, int sp, double SN, double RN, double X_RS, double *FRC_sp, double avail_intake, FILE *llogfp) {
+	double SNcost_SP, RNcost_SP, maxR, maxS, intake, toR, toS;
+
+	SNcost_SP = FunctGroupArray[sp].speciesParams[SNcost_id];
+	RNcost_SP = FunctGroupArray[sp].speciesParams[RNcost_id];
+    
+	toR = 0;
+	toS = 0;
+	intake = avail_intake; 
+
+	maxR = intake * RNcost_SP; // this is the maximum possible allocation to RN, when accounting for conversion efficiency
+	maxS = intake * SNcost_SP;  // this is the maximum possible allocation to SN, when accounting for conversion efficiency, which for structure is usually low
+		   
+    if (X_RS * SN > RN) { // reserves are below the optimal/maximum level 
+      toR = X_RS * SN - RN;
+		if (toR > maxR) {
+			toR = maxR; // temp is now the amount that can be sent to RN to attempt to reach X_RS ratio
+		}
+      intake = intake - toR / RNcost_SP; // this is how much food is left after allocating to RN to reach the optimal ratio
+    } 	else {					// structure is below optimal. this should never happen, if RN is allocated properly but is here just in case 
+      toS = RN / X_RS - SN; 
+		if (toS > maxS) {
+			toS = maxS;
+		}
+	intake = intake - toS / SNcost_SP; // this is how much food is left after allocating to SN to reach the optimal ratio
+   }
+
+    // partition remaining mass to keep desired ratio
+
+	//toR = toR + X_RS * RNcost_SP * SNcost_SP * intake / (RNcost_SP + X_RS * SNcost_SP);
+	toS = toS + RNcost_SP * SNcost_SP * intake / (RNcost_SP + X_RS * SNcost_SP);
+
+	*FRC_sp = toS / avail_intake; // this is the proportion of total original intake (avail_intake) that goes to SN 
+
+    if (*FRC_sp > 1.0)
+        *FRC_sp = 1.0;
+
+		fprintf(llogfp,"PARweightDYN %s, SN: %e, RN: %e, X_RS: %e, intake: %e, avail_intake: %e, maxR: %e, maxS: %e, toR: %e, toS: %e, FRC_sp: %e\n",
+			FunctGroupArray[sp].groupCode, SN, RN, X_RS, intake, avail_intake, maxR, maxS, toR, toS, *FRC_sp);
+
+
+	return;
+}
+
+
+
 /**
  *	\brief Natural and implicit predation mortality for vertebrates
  *
  */
-void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens, double Wgt, double *mort, double *waste, FILE *llogfp) {
+void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double RN, double Biom, double Dens, double Wgt, double *mort, double *waste, FILE *llogfp) { //Asta added RN 
 	double mL, mQ, mE, mS, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, opt_cond, starving, nat_mort, pred_mort, nums, mStarve,
         orig_mort, final_mort, mort_scalar, X_RS;
 	int stock_id;
@@ -754,25 +816,36 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 
 	*waste = SBtoDR + FDStoDR;
 
-	/* Natural mortality (disease, starvation, implicit predation) */
-	opt_cond = (1.0 + X_RS) * SN;
-	if(mStarve > 0){
-		starving = mStarve * (Kthreshm * opt_cond - Wgt) / opt_cond;
-	}else{
-		starving = 0;
+	if (bm -> flag_dynamicXRS) { // ASTATODO - add another flag in case people want to use it without dynamic XRS
+			opt_cond = X_RS * SN; // this is the optimal (maximum) RN 
+			starving = Kthreshm * exp(-mStarve * (RN /opt_cond)); // Asta - here mStarve has a different meaning, and its values should best be between 1 (flat slope) and 20 (steep slow)
+		// if slope is steep (mStarve is high) then starvation mortality only affects individuals with low RN/SN ratio. 
+		// In All cases starving = 1 when RN=0
+	
+	} else {
+		// Original version of starvation mortality 
+		/* Natural mortality (disease, starvation, implicit predation) */
+		opt_cond = (1.0 + X_RS) * SN;
+		if(mStarve > 0){
+			starving = mStarve * (Kthreshm * opt_cond - Wgt) / opt_cond;
+		} else {
+			starving = 0;
+		}
 	}
-
-	if (starving <= 0.0)
-		starving = 0.0;
-	else {
-		starve_vert[guildcase][bm->current_box] = 1;
-
-	}
-
+	
+		if (starving <= 0.0)
+			starving = 0.0;
+		else {
+			starve_vert[guildcase][bm->current_box] = 1;
+		}
+	
 	nums = Dens * bm->cell_vol;
 	nat_mort = (starving + mL + mE + mS + mQ * nums) * nums;
 
-	/* Explicit static predation (due to seabirds and mammals,
+fprintf(llogfp, "MORTALITY Time: %e, %s, RN: %e, SN: %e, mStarve: %e, X_RS: %e, starving: %e, mL: %e, mE: %e, mS: %e, mQ: %e, nums: %e, nat_mort: %e\n", bm->dayt, //ASTA 
+				FunctGroupArray[guildcase].groupCode, RN, SN, mStarve, X_RS, starving, mL, mE, mS, mQ, nums, nat_mort);
+
+/* Explicit static predation (due to seabirds and mammals,
 	 fishing and large demersal fish) */
 	pred_mort = (SPtoSB + SPtoFDS) * bm->cell_vol / Wgt;
 
@@ -835,7 +908,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITAT_TYPES level_id, BoxLayerValues *boxLayerInfo, double DLsed, double DRsed, double DCsed,
 		double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double ***spSPinfo) {
 	double TotSP, E1_sp, E2_sp, E3_sp, E4_sp, avail_BB, PB_scale, BB_scale, VGrowth, VGrazelive, FRC_V, Vtotchrt, Vmortality, VreleaseNHchrt,
-			VprodDLchrt, VprodDRchrt, SNcost_sp; // ASTA added SNcost
+			VprodDLchrt, VprodDRchrt, SNcost_sp, RNcost_sp; // ASTA added SNcost and RNcost
 	int flag_sp, active_sp, predcase_sp, cohort, preyID, prey_chrt, hab;
 	int do_level = 0;
 	int isGlobal = (FunctGroupArray[guildcase].diagTol == 2 && it_count == 1);
@@ -905,21 +978,40 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
 
 				FunctGroupArray[guildcase].GrazeLive[cohort] = VGrazelive;
                 
-                if ((FRC_V >= 0.0) || !bm->flag_shrinkfat) {
-                    
-					if (bm->flag_dynamicXRS) {												//BECCHECK is this ok?
+     //           if ((FRC_V >= 0.0) || !bm->flag_shrinkfat) {
+                if ((VGrowth > 0.0) || !bm->flag_shrinkfat) {  //BETHFIX 
+
+					if (bm->flag_dynamicXRS) {												
 						SNcost_sp = FunctGroupArray[guildcase].speciesParams[SNcost_id];
+						RNcost_sp = FunctGroupArray[guildcase].speciesParams[RNcost_id];
 						FunctGroupArray[guildcase].grow[cohort][SN_id] = SNcost_sp * FRC_V * VGrowth; // allocation to structure entails cost of growth, so there is inefficiency in addition to assimilation inefficiency
-						FunctGroupArray[guildcase].grow[cohort][RN_id] = VGrowth - FRC_V * VGrowth;
+						FunctGroupArray[guildcase].grow[cohort][RN_id] = RNcost_sp * (VGrowth - FRC_V * VGrowth);
+		
+						fprintf(llogfp,"GROWTHalloc %s SNcost: %e, RNcost: %e, Vgrowth: %e, FRC_V: %e, toSN: %e, toRN: %e\n",
+			FunctGroupArray[guildcase].groupCode, SNcost_sp, RNcost_sp, VGrowth, FRC_V, FunctGroupArray[guildcase].grow[cohort][SN_id], FunctGroupArray[guildcase].grow[cohort][RN_id]);
+
 
 					} else {
 						FunctGroupArray[guildcase].grow[cohort][SN_id] = FRC_V * VGrowth;
 						FunctGroupArray[guildcase].grow[cohort][RN_id] = VGrowth - FRC_V * VGrowth;
 					}
 								
-				} else if (bm->flag_shrinkfat && (FRC_V < 0.0)) {
-                    FunctGroupArray[guildcase].grow[cohort][RN_id] = FRC_V * VGrowth;  // FRC_V negative so this represents living off fat
-                }
+//				} else if (bm->flag_shrinkfat && (FRC_V < 0.0)) {					//BETHFIX, FRC_V does not have info about the intake. It is the VGrowth that is negative
+				} else if (bm->flag_shrinkfat && (VGrowth < 0.0)) {					//BETHFIX, FRC_V does not have info about the intake. It is the VGrowth that is negative
+// I would not have flag_shrinkfat here at all, as it is non-sensical. If people use respiration then the energy deficit MUST be taken out from RN. This flag just adds 
+					// another possible source of error 
+					if (bm -> flag_dynamicXRS) {
+						RNcost_sp = FunctGroupArray[guildcase].speciesParams[RNcost_id];
+						FunctGroupArray[guildcase].grow[cohort][RN_id] = 1/RNcost_sp * VGrowth; // if there is a cost in converting energy to RN, the same inverse cost applies when 
+						// getting energy from RN to use for maintenance
+					} else {
+						FunctGroupArray[guildcase].grow[cohort][RN_id] = VGrowth; // FRC_V has nothing to do with negative intake. We simply need to take deficit from the reserve
+		
+			fprintf(llogfp,"negativeGROWTH %s RNcost: %e, Vgrowth: %e, toRN: %e\n",
+			FunctGroupArray[guildcase].groupCode, RNcost_sp, VGrowth, FunctGroupArray[guildcase].grow[cohort][RN_id]);
+
+					}
+				}
                 
                 
 				FunctGroupArray[guildcase].dead[cohort] += Vmortality;
@@ -1025,7 +1117,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	int flagdem, i, sp_feed_while_spawn, sp_spawn_now, spawn_period, spawn_date;
 	double C_sp, mum_sp, KL_sp, KU_sp, pR_sp, FDM_sp, FDG_sp, FDL_sp, Weight, FDGDL_sp, Density, Biomass, vl_sp = 1.0, ht_sp = 1.0, FDGDR_sp, eatBact,
 			sp_Growth, Resp, FRC_sp, sp_Mortality, sp_Wastes, Mort_biomass, sp_GrazePlant, SPgrazeDR, SPgrazeDL, eatBactBB, eatBactPB, sp_mat_pcnt,
-			sp_GrazeFeed, X_RS;
+			sp_GrazeFeed, X_RS, avail_intake;
 	int habitat, preyID, h, kij;
 	int overall_checkday = (int) (floor(bm->dayt));
 	double dummy = MAXDOUBLE;
@@ -1050,8 +1142,6 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 		C_sp = (SN + RN) * FunctGroupArray[guildcase].scaled_C[chrt];
 		mum_sp = (SN + RN) * FunctGroupArray[guildcase].scaled_mum[chrt];
 	}
-
-	//ASTATO DO - 		if (bm->flag_dynamicXRS) { call Update_XRS
 
 	/* Apply growth scalar */
 	mum_sp = mum_sp * growth_scalar;
@@ -1108,8 +1198,8 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 		ht_sp = 1.0;
 	}
 
-	if (flagdem)
-		vl_sp = vl_sp * 0.5;
+//	if (flagdem)
+//		vl_sp = vl_sp * 0.5;
 
 	Eat(bm, llogfp, predcase, guildcase, chrt, Density, C_sp, mum_sp, KL_sp, KU_sp, vl_sp, ht_sp, E1_sp, E2_sp, E3_sp, E4_sp, sp_feed_while_spawn, sp_spawn_now, sp_mat_pcnt, spPREYinfo, spGRAZEinfo, spCATCHGRAZEinfo, Biomass);
 
@@ -1214,7 +1304,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	}
 	**/
 
-	switch (flagresp) {
+	switch (flagresp) { //ASTAFIX - make sure all respirations cases are read, because now it just assumes boolean flag
 
 	case no_resp:
 		Resp = 0.0; /* Turning off respiration means the fish model
@@ -1229,8 +1319,21 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	}
 
 	*Growth = (sp_Growth - Resp) / (Density + small_num);
-	Partition_Weight(bm, guildcase, pR_sp, SN, RN, X_RS, &FRC_sp, llogfp);
+	avail_intake = (sp_Growth - Resp) / (Density + small_num); // Asta 
+
+	//  BETHFIX - put this into trunk, this is a serious bug
+
+	if (avail_intake > 0) {
+		if (bm-> flag_dynamicXRS) {
+			Partition_Weight_Dynamic(bm, guildcase, SN, RN, X_RS, &FRC_sp, avail_intake, llogfp); // ASTA 
+		}
+		else {
+			Partition_Weight(bm, guildcase, pR_sp, SN, RN, X_RS, &FRC_sp, llogfp);
+		}
+
 	*FRCsp = FRC_sp;
+	}
+
 
 	/**/
 	if (!(_finite(*Growth))) {
@@ -1248,7 +1351,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 	assert((_finite(*Growth)));
 
-	Vert_Mortality(bm, guildcase, chrt, SN, Biomass, Density, Weight, &sp_Mortality, &sp_Wastes, llogfp);
+	Vert_Mortality(bm, guildcase, chrt, SN, RN, Biomass, Density, Weight, &sp_Mortality, &sp_Wastes, llogfp);
 	Mort_biomass = sp_Mortality * Weight / bm->cell_vol;
 
 	/**

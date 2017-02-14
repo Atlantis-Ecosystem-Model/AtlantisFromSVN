@@ -294,7 +294,7 @@ double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord);
 double Projection_GetLongitude(MSEBoxModel *bm, double x_coord, double y_coord);
 
 double Acidif_Mort(MSEBoxModel *bm, int species);
-void Update_XRS(MSEBoxModel *bm);
+void Update_XRS(MSEBoxModel *bm); //Asta llog
 
 //double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, double RSprop_SP, double SN, double RN, double FSPB_SP, int repcost, FILE *llogfp); // ASTA modified here RSprop
 double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, double RSprop_SP, double SN, double RN, double FSPB_SP, double X_RS, int repcost, FILE *llogfp); //ASTA added RSprop

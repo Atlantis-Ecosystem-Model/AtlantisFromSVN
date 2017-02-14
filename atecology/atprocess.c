@@ -2300,12 +2300,7 @@ double Acidif_Mort(MSEBoxModel *bm, int species) {
  */
 
 void Update_XRS(MSEBoxModel *bm) { //BECCHECK
-	int sp, k, sp_numGeneTypes, basecohort, this_age; // do I need to indicate this_age here if I use it in the routine? 
-
-	/* Update the dynamic X_RS ratio - this should be done at each time step  */
-	// BECCHECK - I only need to update it if dynamic X_RS is used. Otherwise do nothing, is that correct? 
-//ASTATODO - this is not finished and should be fixed. Where do I update X_RS values, as they will be different in each genotype if RSmid evolves. 
-	// I need to update each genotype's X_RS at each timestep (or at least daily)
+	int sp, k, sp_numGeneTypes, basecohort, this_age, tmp; // do I need to indicate this_age here if I use it in the routine? 
 				
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
@@ -2317,18 +2312,26 @@ void Update_XRS(MSEBoxModel *bm) { //BECCHECK
 
 				basecohort = (int)floor(k / sp_numGeneTypes); // calculate the age in years, as the loop goes through all genotypes 
 				this_age = basecohort * FunctGroupArray[sp].ageClassSize * 365.0 + (bm->TofY - FunctGroupArray[sp].spawnSpeciesParams[0][Time_Spawn_id]); 
-				// Hardcoding spawnSpeciesPamars[0] at this stage as we only have one spawning event, would be terrible with several spawn events
+				// Hardcoding spawnSpeciesPamars[0] at this stage as we only have one spawning event. It like would not work with several spawn events
 				// age in days since spawn as this is when they age up
-				//BECCHECK = how do I get the age of an age group in days (since their last spawn, which is when they have aged into the older class?) 
-				// I cannot use Time_Spawn_id anymore, because the spawning time varies by two weeks. I need to save the spawn date from the last spawn 
+				// TODO - instead of Time_Spawn_id we could use date if spawn, as it can be random if flagrandom is set to 1. But most use flagrandom = 0
 				
-				FunctGroupArray[sp].X_RS[k] = FunctGroupArray[sp].speciesParams[RSmax_id] * 
-					(exp(FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id])) 
-					/ (1 + exp(FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id])))) ;
+				tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id]);
+						if (tmp < -20) 	// Added bounds to prevent numerical issues 
+							tmp = -20;
 		
+						if (tmp > 20) 
+							tmp = 20;
+	
+				FunctGroupArray[sp].X_RS[k] = FunctGroupArray[sp].speciesParams[RSmax_id] * (exp(tmp)) / (1 + exp(tmp)) ;
 
-				fprintf(bm->logFile, "FunctGroupArray[sp = %s].X_RS[k = %d] = %e\n", FunctGroupArray[sp].groupCode, k, FunctGroupArray[sp].X_RS[k]);
-				// BETHCHECK - now all genotypes in a cohort will have the same X_RS. At which point will they be updated? I need RSmid to evolve 
+	//			fprintf(bm->logFile, "FunctGroupArray[sp = %s].X_RS[k = %d] = %e\n", FunctGroupArray[sp].groupCode, k, FunctGroupArray[sp].X_RS[k]);
+	// BETHCHECK - now all genotypes in a cohort will have the same X_RS. At which point will they be updated? I need RSmid to evolve 
+
+			fprintf(bm->logFile, "UPDATED_XRS %s Time: %e Time2: %e cohortgene: %d cohort: %d age: %e tmp: %e X_RS: %e\n",
+             FunctGroupArray[sp].groupCode, bm->dayt, bm->TofY, k, basecohort, this_age, tmp, FunctGroupArray[sp].X_RS[k]);
+
+
 			}
 				
 		}

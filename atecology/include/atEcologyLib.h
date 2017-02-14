@@ -80,7 +80,7 @@ void Ecology_PhysioChem_Free(MSEBoxModel *bm);
 
 void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double period, double mult, FILE *llogfp);
 void Scale_Group_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp);
-void Ecology_Update_Scaled_Values(MSEBoxModel *bm);
+void Ecology_Update_Scaled_Values(MSEBoxModel *bm); //Asta 
 
 /* Time related prototypes */
 void    Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp);

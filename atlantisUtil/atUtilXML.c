@@ -191,6 +191,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_RSSLOPE", RSslope_id, "^RSslope_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_RSPROP", RSprop_id, "^RSprop_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_SNCOST", SNcost_id, "^SNcost_", no_checking, 1.0, SP_VERTS }, // ASTA
+		{ "FLAG_RNCOST", RNcost_id, "^RNcost_", no_checking, 1.0, SP_VERTS },
 
 		/* Assimilation_Efficiency Diet parameters */
 		{ "FLAG_E", E1_id, "^E_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },

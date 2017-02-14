@@ -393,14 +393,15 @@ static void Scale_FSPB_Rate(MSEBoxModel *bm){
  * This is called once per timestep. Values are calculated for all boxes and layers.
  *
  */
-void Ecology_Update_Scaled_Values(MSEBoxModel *bm){
+void Ecology_Update_Scaled_Values(MSEBoxModel *bm){ // Asta llog
 	Scale_Growth_Rate(bm);
 	Scale_FSPB_Rate(bm);
 	if (bm->use_external_scaling) {
 		Calc_Scalar_Values(bm, bm->externalBiologyInput);
 	}
 	if (bm->flag_dynamicXRS) {
-		Update_XRS(bm);
+		printf("Starting_UpdateXRS\n");
+		Update_XRS(bm); //Asta llog // BECcheck - what is the difference bewteen llogfp and logfp
 	}
 }
 
