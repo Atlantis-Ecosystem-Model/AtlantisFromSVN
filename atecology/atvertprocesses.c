@@ -571,7 +571,7 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
                             
                             // Correct with pre-calculated max_salar - this is crude as not dynamic, but faster than claculating over all age classes with every Eat() iteration
     	//Asta
-		fprintf(llogfp, "BILOGFEED Time: %e, %s, Kmaxcoef: %e, KLP: %e, KUP: %e, maxavail: %, xmid: %e, sizeScalar: %e\n", bm->dayt,
+		fprintf(llogfp, "BILOGFEED Time: %e, %s, Kmaxcoef: %e, KLP: %e, KUP: %e, maxavail: %e, xmid: %e, sizeScalar: %e\n", bm->dayt,
 					FunctGroupArray[guildcase].groupCode, Kmax_coefft, KLP_SN, KUP_SN, maxavail, xmid, sizeScalar);                        
                             
 				sizeScalar /= max_scalar_SN;

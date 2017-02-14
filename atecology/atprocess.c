@@ -2328,8 +2328,8 @@ void Update_XRS(MSEBoxModel *bm) { //BECCHECK
 	//			fprintf(bm->logFile, "FunctGroupArray[sp = %s].X_RS[k = %d] = %e\n", FunctGroupArray[sp].groupCode, k, FunctGroupArray[sp].X_RS[k]);
 	// BETHCHECK - now all genotypes in a cohort will have the same X_RS. At which point will they be updated? I need RSmid to evolve 
 
-			fprintf(bm->logFile, "UPDATED_XRS %s Time: %e Time2: %e cohortgene: %d cohort: %d age: %e tmp: %e X_RS: %e\n",
-             FunctGroupArray[sp].groupCode, bm->dayt, bm->TofY, k, basecohort, this_age, tmp, FunctGroupArray[sp].X_RS[k]);
+			fprintf(bm->logFile, "UPDATED_XRS %s Time: %e Time2: %d cohortgene: %d cohort: %d age: %d tmp: %d X_RS: %e\n",
+					FunctGroupArray[sp].groupCode, bm->dayt, bm->TofY, k, basecohort, this_age, tmp, FunctGroupArray[sp].X_RS[k]);
 
 
 			}
