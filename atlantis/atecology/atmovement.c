@@ -230,11 +230,11 @@ static double Calculate_Migration_Proportion(MSEBoxModel *bm, FILE *llogfp, doub
 		/* Calculate the proportion that are coming back in this timestep */
      if(k_migslow == 1){
 			if(period > migtemp ){
-				if(bm->TofY < start){
-					x = 365.0 + bm->DayInYear - start;
+				if(bm->dayt < start){
+					x = 365.0 + bm->dayt - start;
 				}
 				else{
-					x = bm->DayInYear - start;
+					x = bm->dayt - start;
 				}
 
 				y = period - x;
@@ -261,11 +261,13 @@ static double Calculate_Migration_Proportion(MSEBoxModel *bm, FILE *llogfp, doub
 	/* Calculate the proportion that are coming back in this timesetp */
 	if(k_migslow == 1){
 		if(period > propStep ){
-			if(bm->TofY < back){
-				migtime2 = 1.0 / (1.0 + (period - (365.0 + bm->DayInYear - back) - 1/migtemp) * migtemp);
+
+			if(bm->dayt < back){
+				migtime2 = 1.0 / (1.0 + (period - (365.0 + bm->dayt - back) - 1/migtemp) * migtemp);
 			}else{
-				migtime2 = 1.0 / (1.0 + (period - (bm->DayInYear - back) - 1/migtemp) * migtemp);
+				migtime2 = 1.0 / (1.0 + (period - (bm->dayt - back) - 1/migtemp) * migtemp);
 			}
+
 		}else{
 			migtime2 = 1.0;
 		}
@@ -893,7 +895,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					mignum = 0;
                     qid_start = MIGRATION[sp].check_queue_start[n];
                     qid_end = MIGRATION[sp].check_queue_end[n];
-					for (qid = qid_start; qid < qid_end; qid++) {
+					for (qid = qid_start; qid <= qid_end; qid++) {
 						mignum += MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid] + MIGRATION[sp].RN[n][qid]);
 					}
 
@@ -941,14 +943,14 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 					/**
 					 if(do_debug2){
-						fprintf(llogfp, "Species %s-%d spmigrate = %d, MIGRATION[sp].Period[stage][nmig] = %d\n",
-							FunctGroupArray[sp].groupCode, n, spmigrate, MIGRATION[sp].Period[stage][nmig]);
+						fprintf(llogfp, "Species %s-%d spmigrate = %d, MIGRATION[sp].Return_Now[n][qid = %d] = %d, MIGRATION[sp].Period[stage][nmig] = %d\n",
+							FunctGroupArray[sp].groupCode, n, spmigrate, qid, MIGRATION[sp].Return_Now[n][qid], MIGRATION[sp].Period[stage][nmig]);
 					 }
 					 **/
 
 					/* Migrating species returning to the model */
                     do_mig_check = 0;
-                    if ((MIGRATION[sp].Leave_Now[n][qid] > bm->dayt) && (bm->dayt < (MIGRATION[sp].Return_Now[n][qid] + MIGRATION[sp].Period[stage][nmig]))) {
+                    if ((MIGRATION[sp].Return_Now[n][qid] <= bm->dayt) && (bm->dayt < (MIGRATION[sp].Return_Now[n][qid] + MIGRATION[sp].Period[stage][nmig]))) {
 						/**
 						 if(do_debug2 && (sp == bm->which_check)){
 							 fprintf(llogfp,"Time: %e, %s-%d mig-%d, TofY: %d, MigBack: %d, MigPeriod: %d, FinalMigBack: %d\n",
@@ -964,9 +966,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 						migtime = MIGRATION[sp].Return_Now[n][qid] - MIGRATION[sp].Leave_Now[n][qid];
 
+						if(MIGRATION[sp].Leave_Now[n][qid] > 0)
+							migtime = migtime - 1;
+
 						if(do_debug2){
-							fprintf(bm->logFile, "%s bm->TofY = %d, migtime2 = %e, period = %d, migtemp = %e, migrateReturn = %d, away = %d\n",
-									 FunctGroupArray[sp].groupCode, bm->TofY, migtime2, MIGRATION[sp].Period[stage][nmig],
+							fprintf(bm->logFile, "%s qid = %d, bm->TofY = %d, migtime2 = %e, period = %d, migtemp = %e, migrateReturn = %d, migrateLeave = %d\n",
+									 FunctGroupArray[sp].groupCode, qid, bm->TofY, migtime2, MIGRATION[sp].Period[stage][nmig],
 									 migtemp, MIGRATION[sp].Return_Now[n][qid], MIGRATION[sp].Leave_Now[n][qid]);
 						}
 
@@ -977,6 +982,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						oldden = totden[sp][n];
 						//mignum = Migration[sp][ij][n][DEN_id] / (1.0 + k_migslow * (MIGRATION[sp].Period[stage][nmig] * migtemp - 1));
 						mignum = MIGRATION[sp].DEN[n][qid] * migtime2;
+
 						MIGRATION[sp].DEN[n][qid] -= mignum;
 
 						/* Actual numbers returning - corrected for losses while away */
@@ -2123,6 +2129,13 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							rn = FunctGroupArray[sp].resNTracers[n];
 							den = FunctGroupArray[sp].NumsTracers[n];
 
+							/*
+						    * 	CHANGE TO MODEL OUTPUT including this changes model output.
+							* 	Numbers need to leave layers/boxes.
+							* 	if (newden[sp][n][k][ij] == 0)
+							   continue;
+							*/
+
 							if (spmigrate > 0) {
 								stage = FunctGroupArray[sp].cohort_stage[n];
                                 num_mig = FunctGroupArray[sp].speciesParams[num_migrate_id];
@@ -2134,9 +2147,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                         nmig = qid - iyr * num_mig;
                                     }
 
-									if (MIGRATION[sp].Period[stage][nmig] > 0) {
+									if (MIGRATION[sp].Period[stage][nmig] > 0 && MIGRATION[sp].Leave_Now[n][qid] != -1) {
                                         
                                         if ((bm->dayt >= MIGRATION[sp].Leave_Now[n][qid]) && (bm->dayt < (MIGRATION[sp].Leave_Now[n][qid] + MIGRATION[sp].Period[stage][nmig]))) {
+
 											migtime2 = Calculate_Migration_Proportion(bm, llogfp, dt, MIGRATION[sp].Leave_Now[n][qid], MIGRATION[sp].Period[stage][nmig], MIGRATION[sp].Box[ij][stage][nmig]);
 
 											/**
@@ -2163,12 +2177,13 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 											/**
 											if(do_debug2){
-												printf("%s-%d (stage %d) Box-%d-%d newden: %e mignum: %e migProp: %e\n",
+												fprintf(bm->logFile, "%s-%d (stage %d) Box-%d-%d newden: %e mignum: %e migProp: %e\n",
 														FunctGroupArray[sp].groupCode, n, stage, ij, k, newden[sp][n][k][ij], mignum, migProp);
 												fprintf(bm->logFile, "%s-%d (stage %d) Box-%d-%d newden: %e mignum: %e migProp: %e\n",
 														FunctGroupArray[sp].groupCode, n, stage, ij, k, newden[sp][n][k][ij], mignum, migProp);
 											}
 											**/
+
 
 											newden[sp][n][k][ij] -= mignum;
 
@@ -2794,7 +2809,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 						if (sp_debug == 2) {
                             qid_start = MIGRATION[sp].check_queue_start[cohort];
                             qid_end = MIGRATION[sp].check_queue_end[cohort];
-							for (qid = qid_start; qid < qid_end; qid++) {
+							for (qid = qid_start; qid <= qid_end; qid++) {
 								fprintf(llogfp, "Time: %e, %s-%d Migration %d Total group biomass outside model is %e\n", 
 									bm->dayt, FunctGroupArray[sp].groupCode, stage, qid, MIGRATION[sp].DEN[cohort][qid] * bm->X_CN * mg_2_tonne);
 							}

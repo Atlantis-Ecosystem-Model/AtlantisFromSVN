@@ -681,8 +681,6 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 
 				/* BEC CHANGED for CREAM TESTING */
 				//area_hab = 1;
-
-                fprintf(llogfp,"Doing call to seagrass code with flag_macro_model %d\n", bm->flag_macro_model);
                 
 				if (bm->flag_macro_model) {
 					Grow_Macrophytes(bm, llogfp, guild, cohort, 0, one_nut_lim, 1, initialBiomass, initialSedBiomass, initialEpiPhyteBiomass,

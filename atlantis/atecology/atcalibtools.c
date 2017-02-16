@@ -378,7 +378,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
                         qid_start = MIGRATION[sp].check_queue_start[n];
                         qid_end = MIGRATION[sp].check_queue_end[n];
                         
-						for (qid = qid_start; qid < qid_end; qid++) {
+						for (qid = qid_start; qid <= qid_end; qid++) {
 							if (spmigrate && ((bm->dayt > MIGRATION[sp].Leave_Now[pid][qid]) && (bm->dayt < MIGRATION[sp].Return_Now[pid][qid]))) {
 								fprintf(llogfp, "%s, cohort %d - migration %d underway (return %d)\n", FunctGroupArray[sp].groupCode, n, qid, MIGRATION[sp].Return_Now[pid][qid]);
 							}

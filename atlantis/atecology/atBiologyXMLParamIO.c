@@ -2170,7 +2170,7 @@ static void Read_KMIG_INVERT_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, FILE *llogfp) {
 	xmlNodePtr attributeGroupNode;
 	int sp = 0, cohort = 0;
-    int nyears = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
+    int nyears = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0))) + 1;
 	int maxnum, age_length, num_migs, use_nyears;
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Migration");
@@ -2196,7 +2196,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 	MIGRATION = (MigrationStruct *) malloc(sizeof(MigrationStruct) * (size_t)(bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		cohort = FunctGroupArray[sp].numCohortsXnumGenes;
-		maxnum = (int)FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;
+		maxnum = nyears * (int)FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;  // Extra one to allow for species where returns in first year are due to migrations before the model began
         num_migs = maxnum;
         age_length = FunctGroupArray[sp].numStages;
         use_nyears = 1;
@@ -2207,11 +2207,14 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
         }
 
 		MIGRATION[sp].aging = Util_Alloc_Init_2D_Double(use_nyears, cohort, 0.0);
-		MIGRATION[sp].Leave_Now = Util_Alloc_Init_2D_Int(maxnum, age_length, 0);
-		MIGRATION[sp].Return_Now = Util_Alloc_Init_2D_Int(maxnum, age_length, 0);
+		//MIGRATION[sp].Leave_Now = Util_Alloc_Init_2D_Int(maxnum, age_length, 0);
+		//MIGRATION[sp].Return_Now = Util_Alloc_Init_2D_Int(maxnum, age_length, 0);
+
+		MIGRATION[sp].Leave_Now = Util_Alloc_Init_2D_Int(maxnum, cohort, 0);
+		MIGRATION[sp].Return_Now = Util_Alloc_Init_2D_Int(maxnum, cohort, 0);
+
         MIGRATION[sp].EndDay = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].StartDay = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
-        MIGRATION[sp].YearsAway = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
 		MIGRATION[sp].Period = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].YearsAway = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
 		MIGRATION[sp].returnstock = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);

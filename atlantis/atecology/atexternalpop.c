@@ -54,7 +54,7 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                             qid_start = MIGRATION[species].check_queue_start[cohort];
                             qid_end = MIGRATION[species].check_queue_end[cohort];
                             
-                            for (qid = qid_start; qid < qid_end; qid++) {
+                            for (qid = qid_start; qid <= qid_end; qid++) {
                                 nums = MIGRATION[species].DEN[cohort][qid];
                         
                                 /* only do if there are actually numbers in this box */

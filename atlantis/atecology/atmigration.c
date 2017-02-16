@@ -48,11 +48,12 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
         start_with_return, sp_Migrate_Years, this_YearsAway, mig_window, counter, this_currentID, potential_end_time,
         time_return, VarTime3, VarTime4, iyr, this_on_is_needed, mig_starts_this_year, mig_ends_this_year;
     
-    if (!bm->TofY && bm->flagday) {
-        /* Pre-plan all migrations */
-        for (yr = startyr; yr < endyr; yr++) {
+    if (!bm->TofY && bm->flagday && bm->dayt == 0) {
+    	/* Pre-plan all migrations */
+        for (yr = startyr; yr <= endyr; yr++) {
             for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++){
-                currentID = yr * migrationID;
+                currentID = (yr * FunctGroupArray[sp].speciesParams[num_migrate_id]) + migrationID;
+
                 for (cohort = 0; cohort < (FunctGroupArray[sp].numCohortsXnumGenes); cohort++) {
                     stage = FunctGroupArray[sp].cohort_stage[cohort];
                         
@@ -93,6 +94,8 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                         
                     if (sp_migrate == TRUE) {
                         mig_window = 14;
+
+                        /* Add wobble to dates if required */
                         if (bm->flagrandom) {
                             temp3 = drandom(-mig_window, mig_window);
                             if (temp3 < 0.0)
@@ -116,26 +119,48 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                             for (counter = 0; counter < this_YearsAway; counter++) {
                                 this_currentID = currentID + counter * FunctGroupArray[sp].speciesParams[num_migrate_id];
                                 MIGRATION[sp].Leave_Now[cohort][this_currentID] = -1; // As already away
+
+                                MIGRATION[sp].Leave_Now[cohort][this_currentID] = sp_Migrate_Time - 364; // As already away
+                                //MIGRATION[sp].Leave_Now[cohort][this_currentID] = sp_Migrate_Time + VarTime3;
                                 MIGRATION[sp].Return_Now[cohort][this_currentID] = sp_Migrate_Return + VarTime4; // Assume all the initial multi-yr ones come in on same day
                             }
                         } else {
+                        	//this_currentID = currentID;
                             if (start_with_return ) {
                                 this_currentID = currentID + FunctGroupArray[sp].speciesParams[num_migrate_id] * this_YearsAway; // So have made room for the returns in first year
                             } else {
                                 this_currentID = currentID;
                             }
+
+                            this_currentID = currentID;
                                 
                             MIGRATION[sp].Leave_Now[cohort][this_currentID] = sp_Migrate_Time + VarTime3 + yr * 365;  // So start day for year being dealt with
+                            if (start_with_return){
+
+                            	MIGRATION[sp].Leave_Now[cohort][this_currentID] = MIGRATION[sp].Leave_Now[cohort][this_currentID] - 365;
+                            }
                             if(FunctGroupArray[sp].speciesParams[multiyr_mig_id]) {
                                 potential_end_time = sp_Migrate_Time + VarTime3 + yr * 365 + sp_Migrate_Years * 365;
                                 time_return = (int)(365 * floor(potential_end_time/365)) + sp_Migrate_Return + VarTime4;  // So get year return and then add on the return day of year to get the final return date
                             } else {
-                                time_return = sp_Migrate_Time + VarTime3 + yr * 365 + real_mig_length; // Annual migrations so its start time + period away
+                                //time_return = sp_Migrate_Time + VarTime3 + yr * 365 +  real_mig_length; // Annual migrations so its start time + period away
+                                time_return = sp_Migrate_Return + VarTime3 + yr * 365;// real_mig_length; // Annual migrations so its start time + period away
+
+//                                if (start_with_return){
+//                                	time_return = time_return - 366;
+//                                }
+
                             }
                         
                             MIGRATION[sp].Return_Now[cohort][this_currentID] = time_return;
                         }
-                            
+
+//                        fprintf(bm->logFile, "yr = %d, this_currentID= %d\n",yr, this_currentID);
+//                        fprintf(llogfp, "Time: %e, sp: %s-%d, leave = %d, return = %d, this_currentID = %d, start_with_return= %d\n",
+//                        		bm->dayt, FunctGroupArray[sp].groupCode, cohort, MIGRATION[sp].Leave_Now[cohort][this_currentID],
+//								MIGRATION[sp].Return_Now[cohort][this_currentID], this_currentID,
+//								start_with_return);
+
                         //if ((do_debug && (sp == bm->which_check)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)) {
                         if(sp == bm->which_check){
                             fprintf(llogfp, "Time: %e, sp: %s-%d, MigrateAway%d: %d, MigrateBack%d: %d (migwindow%d: %d, VarTime3: %d, sp_Migrate%d_Time: %d, VarTime4: %d, sp_Migrate%d_Return: %d)\n",
@@ -188,6 +213,4 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
             }
         }
     }
-    
-    return;
 }

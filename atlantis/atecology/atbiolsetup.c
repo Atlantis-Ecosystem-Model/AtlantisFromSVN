@@ -1806,13 +1806,19 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 		 */
 		regtot = 0;
 		for (nreg = 0; nreg < bm->K_num_reg; nreg++) {
-            if (bm->initreg_prop[sp][nreg] < no_quota) // Filter out no participating regions
+			/* CHANGE In OUTPUT - this if statement changes biomreg.txt output */
+           // if (bm->initreg_prop[sp][nreg] < no_quota) // Filter out no participating regions
                 regtot += bm->initreg_prop[sp][nreg];
 		}
 		/* Make reg_prop trully proportions */
 		for (nreg = 0; nreg < bm->K_num_reg; nreg++) {
-            if (bm->initreg_prop[sp][nreg] < no_quota) // Filter out no participating regions
+
+			/* CHANGE In OUTPUT - this if statement changes biomreg.txt output */
+           // if (bm->initreg_prop[sp][nreg] < no_quota) // Filter out no participating regions
+            //{
                 bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small_num);
+
+            //}
 		}
 		if (bm->manage_reg) {
 			for (nreg = 0; nreg < bm->K_num_reg; nreg++) {
@@ -2528,7 +2534,8 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	stock_prop = (double **) alloc2d(nstock, bm->K_num_tot_sp);
 	sumSTOCK = (double **) alloc2d(bm->maxspage, nstock);
 	step1distrib = (double **) alloc2d(bm->K_num_max_stages, bm->wcnz);
-    SUPPdistrib = (double **) alloc2d(bm->nbox, bm->K_num_tot_sp);
+	if(bm->flag_import_feed)
+		SUPPdistrib = (double **) alloc2d(bm->nbox, bm->K_num_tot_sp);
 
 	tempdistrib = (double **) alloc2d(bm->K_num_max_stages, bm->wcnz);
 	bm->tempPopRatio = (double ****) alloc4d(bm->maxspage, ncohorts * ngenetypes, bm->K_num_tot_sp, nstock);
@@ -3451,7 +3458,7 @@ void Coral_Setup(MSEBoxModel *bm, FILE *llogfp) {
  * 
  */
 void Check_Migration(MSEBoxModel *bm){
-    int endyr = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
+    int endyr = 1 + (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
 	int sp, cohort, stage, done_it, qid, b, spmigrate, age_mat, nmig, num_away, num_mig, max_years, iyr, start_away;
 	double ngenes;
 

@@ -299,7 +299,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
                 qid_start = MIGRATION[species].check_queue_start[cohort];
                 qid_end = MIGRATION[species].check_queue_end[cohort];
                 
-                for (qid = qid_start; qid < qid_end; qid++) {
+                for (qid = qid_start; qid <= qid_end; qid++) {
                     step3 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, MIGRATION[species].SN[cohort][qid], MIGRATION[species].RN[cohort][qid], FunctGroupArray[species].scaled_FSPB[cohort], llogfp);
                     step2 += (FunctGroupArray[species].scaled_FSPB[cohort] * step3 * MIGRATION[species].DEN[cohort][qid]);
                     //spawn_abund += FunctGroupArray[species].scaled_FSPB[cohort] * (DNA[species].num[cohort] + MIGRATION[species].DEN[cohort][qid]);  // Use this if only basing relative weighting on number of reproducing adults
