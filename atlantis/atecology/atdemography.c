@@ -2325,7 +2325,11 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
 					 * up by number of genotypes rather than simply +1
 					 * NB: cid = age cohort (vs "cohort" counter which is age_cohort * num_genetypes)
 					 */
-					MIGRATION[species].aging[nextcid][iyr] += mignum;
+					if(FunctGroupArray[species].speciesParams[multiyr_mig_id]) {
+						MIGRATION[species].aging[nextcid][iyr] += mignum;
+					}else{
+						MIGRATION[species].aging[nextcid][0] += mignum;
+					}
                     
 				} else if (!update_as_normal) {
 					/* Juveniles away and adults not */
