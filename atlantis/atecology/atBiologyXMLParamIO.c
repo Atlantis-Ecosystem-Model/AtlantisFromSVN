@@ -140,6 +140,8 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 
 	switch (paramID) {
 	case mL_T15_id:
+	case mLext_id:
+	case mPext_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].isDetritus == FALSE)) {
 				if(FunctGroupArray[guild].numStages > 1){

@@ -2456,6 +2456,9 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp) {
     
     bleaching_has_occurred = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);  // for use with corals
 
+	if(bm->flag_import_feed)
+		SUPPdistrib = (double **) alloc2d(bm->nbox, bm->K_num_tot_sp);
+
 	Ecology_Setup_Evolution(bm, llogfp);
 }
 
@@ -2534,8 +2537,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	stock_prop = (double **) alloc2d(nstock, bm->K_num_tot_sp);
 	sumSTOCK = (double **) alloc2d(bm->maxspage, nstock);
 	step1distrib = (double **) alloc2d(bm->K_num_max_stages, bm->wcnz);
-	if(bm->flag_import_feed)
-		SUPPdistrib = (double **) alloc2d(bm->nbox, bm->K_num_tot_sp);
+
 
 	tempdistrib = (double **) alloc2d(bm->K_num_max_stages, bm->wcnz);
 	bm->tempPopRatio = (double ****) alloc4d(bm->maxspage, ncohorts * ngenetypes, bm->K_num_tot_sp, nstock);
