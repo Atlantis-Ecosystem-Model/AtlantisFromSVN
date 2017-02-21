@@ -654,7 +654,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	//ASTA - populate the X_RS array 
 
-fprintf(bm ->logFile, "flagdynamicXRS %d\n", bm->flag_dynamicXRS);
+//fprintf(bm ->logFile, "flagdynamicXRS %d\n", bm->flag_dynamicXRS);
 
 	if (bm->flag_dynamicXRS) {
 		Create_XRS(bm, llogfp);
@@ -1998,12 +1998,12 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
                         KUP_SN = FunctGroupArray[sp].speciesParams[KUP_id] * SN;
                         
                         maxavail = KLP_SN + (KUP_SN - KLP_SN) * 0.5;
-                        if (prey_SN <= (maxavail * SN)){
-                            xmid = (KLP_SN + (maxavail - KLP_SN ) * 0.5) * SN;
+                        if (prey_SN <= maxavail) { //Asta BETHFIX
+                            xmid = KLP_SN + (maxavail - KLP_SN ) * 0.5;
                             sizeScalar = 1.0 / (1.0 + exp(-Kmax_coefft * (prey_SN - xmid)));
                         }
-                        if (prey_SN > (maxavail * SN)){
-                            xmid = (KUP_SN - (KUP_SN - maxavail) * 0.5) * SN;
+                        if (prey_SN > maxavail) {
+                            xmid = KUP_SN - (KUP_SN - maxavail) * 0.5; // Asta BETHFIX
                             sizeScalar = 1.0 / (1.0 + exp(Kmax_coefft * (prey_SN - xmid)));
                         }
 

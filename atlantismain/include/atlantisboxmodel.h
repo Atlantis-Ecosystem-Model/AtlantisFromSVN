@@ -1798,6 +1798,7 @@ typedef enum {
 	RSprop_id,
 	SNcost_id, // ASTA
 	RNcost_id, // ASTA
+	RSstarve_id,
 	tot_prms
 
 } SPECIES_PARAMS;

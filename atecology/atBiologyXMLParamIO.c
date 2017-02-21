@@ -560,7 +560,7 @@ static void Read_Setup_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 	bm->flagrandom = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagrandom");
 
 	readin_popratio = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "readin_popratio");
-	flagresp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagresp"); //BECCHECK  - now there are 3 cases here
+	flagresp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagresp"); //ASTANOW
 	bm->flagavgmig = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagavgmig");
 	flagbactstim = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagbactstim");
 }
@@ -3126,13 +3126,14 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	/* ASTA - read species param */
 
 	if (bm->flag_dynamicXRS) {
-			printf("atbiolxml\n"); //ASTAFIXHERE
+//			printf("atbiolxml\n"); 
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RSmax_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RSmid_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RSslope_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RSprop_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, SNcost_id); // ASTA
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RNcost_id); // ASTA
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RSstarve_id); // ASTA
 	} 	else
 		bm->XRS_static = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "X_RS");
 	

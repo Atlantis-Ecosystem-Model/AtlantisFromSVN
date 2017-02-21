@@ -2300,7 +2300,7 @@ double Acidif_Mort(MSEBoxModel *bm, int species) {
  */
 
 void Update_XRS(MSEBoxModel *bm) { //BECCHECK
-	int sp, k, sp_numGeneTypes, basecohort, this_age, num_genotypes; // do I need to indicate this_age here if I use it in the routine? 
+	int sp, k, sp_numGeneTypes, basecohort, this_age; // do I need to indicate this_age here if I use it in the routine? 
 	double tmp; 			
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -2308,15 +2308,16 @@ void Update_XRS(MSEBoxModel *bm) { //BECCHECK
 		if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
 
 			sp_numGeneTypes = (int) (FunctGroupArray[sp].numGeneTypes);
-			num_genotypes = (int) (FunctGroupArray[sp].numCohortsXnumGenes);
 
 			for (k = 0; k < FunctGroupArray[sp].numCohortsXnumGenes; k++) {
 
 				basecohort = (int)floor(k / sp_numGeneTypes); // calculate the age in years, as the loop goes through all genotypes 
 
-	//fprintf(bm->logFile, "UPDATED_XRS %s cohortgene: %d cohort: %d genetypes: %d\n", FunctGroupArray[sp].groupCode, k, basecohort, sp_numGeneTypes);	
-
+				if (basecohort == 0 ) {
+				this_age = 365.0 - FunctGroupArray[sp].spawnSpeciesParams[0][Time_Spawn_id];
+				} else {
 				this_age = basecohort * FunctGroupArray[sp].ageClassSize * 365.0 + (bm->TofY - FunctGroupArray[sp].spawnSpeciesParams[0][Time_Spawn_id]); 
+				} 
 
 				// Hardcoding spawnSpeciesPamars[0] at this stage as we only have one spawning event. It like would not work with several spawn events
 				// age in days since spawn as this is when they age up
@@ -2334,8 +2335,8 @@ void Update_XRS(MSEBoxModel *bm) { //BECCHECK
 	//			fprintf(bm->logFile, "FunctGroupArray[sp = %s].X_RS[k = %d] = %e\n", FunctGroupArray[sp].groupCode, k, FunctGroupArray[sp].X_RS[k]);
 	// BETHCHECK - now all genotypes in a cohort will have the same X_RS. At which point will they be updated? I need RSmid to evolve 
 
-			fprintf(bm->logFile, "UPDATED_XRS %s Time: %d Time2: %d num_genotypes: %d, k: %d basecohort: %d age: %d tmp: %e X_RS: %e\n",
-					FunctGroupArray[sp].groupCode, bm->dayt, bm->TofY, num_genotypes, k, basecohort, this_age, tmp, FunctGroupArray[sp].X_RS[k]);
+		//	fprintf(bm->logFile, "UPDATED_XRS %s Time: %e Time2: %d k: %d basecohort: %d age: %d tmp: %e X_RS: %e\n",
+		//			FunctGroupArray[sp].groupCode, bm->dayt, bm->TofY, k, basecohort, this_age, tmp, FunctGroupArray[sp].X_RS[k]);
 
 
 			}

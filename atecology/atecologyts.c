@@ -400,7 +400,6 @@ void Ecology_Update_Scaled_Values(MSEBoxModel *bm){ // Asta llog
 		Calc_Scalar_Values(bm, bm->externalBiologyInput);
 	}
 	if (bm->flag_dynamicXRS) {
-		printf("Starting_UpdateXRS\n");
 		Update_XRS(bm); //Asta llog // BECcheck - what is the difference bewteen llogfp and logfp
 	}
 }
