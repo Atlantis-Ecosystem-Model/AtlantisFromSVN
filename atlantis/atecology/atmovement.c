@@ -2147,7 +2147,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                         nmig = qid - iyr * num_mig;
                                     }
 
-									if (MIGRATION[sp].Period[stage][nmig] > 0 && MIGRATION[sp].Leave_Now[n][qid] != -1) {
+									if (MIGRATION[sp].Period[stage][nmig] > 0 && MIGRATION[sp].Leave_Now[n][qid] >= 0) {
                                         
                                         if ((bm->dayt >= MIGRATION[sp].Leave_Now[n][qid]) && (bm->dayt < (MIGRATION[sp].Leave_Now[n][qid] + MIGRATION[sp].Period[stage][nmig]))) {
 
