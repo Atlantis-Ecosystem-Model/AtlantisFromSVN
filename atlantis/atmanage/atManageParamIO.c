@@ -744,7 +744,7 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
     bm->bycatch_refD = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, proportion_check, "bycatch_refD");
     bm->bycatch_lim_ref = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, proportion_check, "bycatch_lim_ref");
 
-	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "TAC_Parameters/Reference_Points", childGroupingNode, binary_check, "whichref", &whichrefi, bm->K_num_tot_sp) == FALSE){
+	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "TAC_Parameters/Reference_Points", childGroupingNode, integer_check, "whichref", &whichrefi, bm->K_num_tot_sp) == FALSE){
 		quit("Error: Unable to find parameter 'TAC_Parameters/Reference_Points/whichref' in input file %s\n",  fileName);
 	}
 
