@@ -172,12 +172,12 @@ double Get_Aquaculture_Harvest(MSEBoxModel *bm, int sp, int chrt, int stage, int
 	// Calculate final amount caught - corrected to per second (as will be multipled up when integrate)
 	SPtoFC = Biom * prop_harvest * (FCpressure / 86400.0);
 
-    /**/
-     //if(sp == bm->which_check)
+    /**
+     if(sp == bm->which_check)
         fprintf(llogfp,"Time: %e box%d-%d %s-%d has SPtoFC: %e Biom: %e prop_harvest: %e FCpressure: %e aquacult_age_harvest: %d\n",
 			bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, chrt,
 			SPtoFC, Biom, prop_harvest, FCpressure / 86400, age_harvest);
-    /**/
+    **/
 
 	return SPtoFC;
 }
@@ -485,8 +485,8 @@ double Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
     if (q > 1.0)
         q = 1.0;
     
-    if(!sp)
-        fprintf(bm->logFile,"after spawning closure q: %e\n", q);
+    //if(!sp)
+    //    fprintf(bm->logFile,"after spawning closure q: %e\n", q);
                                                                                             
                                                                                                 
 	return q;

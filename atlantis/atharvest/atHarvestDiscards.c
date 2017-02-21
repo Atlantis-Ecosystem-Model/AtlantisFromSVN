@@ -77,7 +77,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 //		do_debug_dis = 1;
 //	} else
 //		do_debug_dis = 0;
-
+    
 	if(do_debug_dis){
 		fprintf(llogfp, "Time %e %s by %s Calculating Discard - %s:%d. Biom = %.20e, SPtoFC = %.20e\n",
 			bm->dayt, FunctGroupArray[guildcase].groupCode, FisheryArray[nf].fisheryCode,

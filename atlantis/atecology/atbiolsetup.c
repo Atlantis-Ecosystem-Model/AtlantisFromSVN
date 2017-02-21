@@ -569,7 +569,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 					bm->K_num_reg = (int) (regIDi[b]) + 1;
 				}
 			}
-		} else
+        } else if (bm->K_num_stocks_per_sp > 5) {
+            bm->K_num_reg = totalreg_id;
+        } else
 			bm->K_num_reg = bm->K_num_stocks_per_sp;
 	}
 
@@ -1718,6 +1720,10 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 					/* Also normalise stock structure for recruitment reseeding check below */
 					for (ij = 0; ij < FunctGroupArray[sp].numStocks; ij++) {
 						bm->stock_struct_prop[sp][n][ij] = bm->stock_struct_prop[sp][n][ij] / (totden[sp][n] + small_num);
+                        
+                        if (FunctGroupArray[sp].numStocks == 1) {
+                            bm->stock_struct_prop[sp][n][ij] = 1.0;
+                        }
 					}
 				}
 			}

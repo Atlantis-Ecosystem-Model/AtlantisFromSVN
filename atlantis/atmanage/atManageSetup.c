@@ -516,20 +516,35 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 			}
 
 			/* Identify target and limit reference points */
-			if (whichrefi[sp]) {
-				/* Target species reference points */
+            switch ((int)(whichrefi[sp])) {
+            case forage_secondary_tier: /* Forage (secondary) species reference points */
+                FunctGroupArray[sp].speciesParams[BrefA_id] = bm->forage_refA;
+                FunctGroupArray[sp].speciesParams[BrefB_id] = bm->forage_refB;
+                FunctGroupArray[sp].speciesParams[BrefC_id] = bm->forage_refC;
+                FunctGroupArray[sp].speciesParams[BrefD_id] = bm->forage_refD;
+                FunctGroupArray[sp].speciesParams[Blim_id] = bm->forage_lim_ref;
+                break;
+            case target_tier: /* Target species reference points */
 				FunctGroupArray[sp].speciesParams[BrefA_id] = bm->targ_refA;
 				FunctGroupArray[sp].speciesParams[BrefB_id] = bm->targ_refB;
 				FunctGroupArray[sp].speciesParams[BrefC_id] = bm->targ_refC;
 				FunctGroupArray[sp].speciesParams[BrefD_id] = bm->targ_refD;
 				FunctGroupArray[sp].speciesParams[Blim_id] = bm->lim_ref;
-			} else {
-				/* Forage species reference points */
-				FunctGroupArray[sp].speciesParams[BrefA_id] = bm->forage_refA;
-				FunctGroupArray[sp].speciesParams[BrefB_id] = bm->forage_refB;
-				FunctGroupArray[sp].speciesParams[BrefC_id] = bm->forage_refC;
-				FunctGroupArray[sp].speciesParams[BrefD_id] = bm->forage_refD;
-				FunctGroupArray[sp].speciesParams[Blim_id] = bm->forage_lim_ref;
+                break;
+            case byproduct_tier: /* Byproduct species reference points */
+                FunctGroupArray[sp].speciesParams[BrefA_id] = bm->byproduct_refA;
+                FunctGroupArray[sp].speciesParams[BrefB_id] = bm->byproduct_refB;
+                FunctGroupArray[sp].speciesParams[BrefC_id] = bm->byproduct_refC;
+                FunctGroupArray[sp].speciesParams[BrefD_id] = bm->byproduct_refD;
+                FunctGroupArray[sp].speciesParams[Blim_id] = bm->byproduct_lim_ref;
+                break;
+            case bycatch_tier: /* Bycatch species reference points */
+                FunctGroupArray[sp].speciesParams[BrefA_id] = bm->bycatch_refA;
+                FunctGroupArray[sp].speciesParams[BrefB_id] = bm->bycatch_refB;
+                FunctGroupArray[sp].speciesParams[BrefC_id] = bm->bycatch_refC;
+                FunctGroupArray[sp].speciesParams[BrefD_id] = bm->bycatch_refD;
+                FunctGroupArray[sp].speciesParams[Blim_id] = bm->bycatch_lim_ref;
+                break;
 			}
 		}
 	}
@@ -895,7 +910,7 @@ void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp) {
 				for (nreg = 0; nreg < Kreg; nreg++) {
 					bm->BiTAC_sp[bim][nreg][sp][now_id] = bm->BiTAC_sp[bim][nreg][sp][old_id];
 				}
-				for (nreg = 0; nreg < 2; nreg++) {
+				for (nreg = 0; nreg < totalreg_id; nreg++) {
 					bm->BiTAC_sp[bim][totalreg_id][sp][nreg] = bm->BiTAC_sp[bim][0][sp][nreg] + bm->BiTAC_sp[bim][1][sp][nreg];
 				}
 
