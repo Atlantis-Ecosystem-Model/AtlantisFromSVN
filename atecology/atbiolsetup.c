@@ -1989,7 +1989,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
             Kmax_coefft = FunctGroupArray[sp].speciesParams[Kmax_coefft_id];
             for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
                 for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-                    FunctGroupArray[sp].max_scalar[cohort][prey] = 0.0;
+                    FunctGroupArray[sp].max_scalar[cohort][prey] = small_num; //Asta BETHFIX
                     for(preychrt = 0; preychrt < FunctGroupArray[prey].numCohortsXnumGenes; preychrt++){
                         
                         SN = initVERTinfo[sp][cohort][SN_id];
@@ -2009,6 +2009,12 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
                         if (sizeScalar > FunctGroupArray[sp].max_scalar[cohort][prey])
                             FunctGroupArray[sp].max_scalar[cohort][prey] = sizeScalar;
+
+						if (sizeScalar < small_num) //Asta BETHFIX
+							sizeScalar = small_num;
+
+
+
                     }
                 }
             }

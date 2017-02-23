@@ -555,9 +555,10 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 					} else {
                         if ( !bm->UseBiLogisticFeedingWindow ) {  // Using humped relaitonship with potential skew
                             Kmax_coefft = FunctGroupArray[guildcase].speciesParams[Kmax_coefft_id];
-                            rel_size = SP[prey][bpreychrt][SN_id] / (SN * KUP_SN);
+                            rel_size = SP[prey][bpreychrt][SN_id] / (SN * KUP_SN); //BETHFIX - is it supposed to be multiplied by SN if KUP_SN is already in SN???
                             sizeScalar = rel_size * exp(Kmax_coefft * (1.0 - rel_size));
                         } else { // Use bi-logistic form developed by Asta Audzijonyte
+							//sizeScalar = 1.0;
 							Kmax_coefft = FunctGroupArray[guildcase].speciesParams[Kmax_coefft_id];
                             maxavail = KLP_SN + (KUP_SN - KLP_SN) * 0.5;
                             if (SP[prey][bpreychrt][SN_id] <= maxavail){ //Asta BETHFIX
@@ -565,18 +566,18 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
                                 sizeScalar = 1.0 / (1.0 + exp(-Kmax_coefft * (SP[prey][bpreychrt][SN_id] - xmid)));
                             }
                             if (SP[prey][bpreychrt][SN_id] > maxavail) {
-                                xmid = KUP_SN - (KUP_SN - maxavail) * 0.5;
+                                xmid = KUP_SN - (KUP_SN - maxavail) * 0.5; //ASTA BETHFIX
                                 sizeScalar = 1.0 / (1.0 + exp(Kmax_coefft * (SP[prey][bpreychrt][SN_id] - xmid)));
                             }
                             
                             // Correct with pre-calculated max_salar - this is crude as not dynamic, but faster than claculating over all age classes with every Eat() iteration
     	//Asta
-		fprintf(llogfp, "BILOGFEED Time: %e, %s, Kmaxcoef: %e, KLP: %e, KUP: %e, maxavail: %e, xmid: %e, sizeScalar: %e\n", bm->dayt,
-					FunctGroupArray[guildcase].groupCode, Kmax_coefft, KLP_SN, KUP_SN, maxavail, xmid, sizeScalar);                        
+	//	fprintf(llogfp, "BILOGFEED Time: %e, %s, PreySp: %s, Kmaxcoef: %e, KLP: %e, KUP: %e, maxavail: %e, xmid: %e, sizeScalar: %e, SPprey: %e\n", bm->dayt,
+	//			FunctGroupArray[guildcase].groupCode, FunctGroupArray[prey].groupCode, Kmax_coefft, KLP_SN, KUP_SN, maxavail, xmid, sizeScalar, SP[prey][bpreychrt][SN_id]);                        
                             
 				sizeScalar /= max_scalar_SN;
 
-    	fprintf(llogfp, "BILOGFEED2 Time: %e, %s,sizeScalar: %e, max_scalar_SN: %e\n", bm->dayt, FunctGroupArray[guildcase].groupCode, sizeScalar, max_scalar_SN);                           
+    //	fprintf(llogfp, "BILOGFEED2 Time: %e, %s,sizeScalar: %e, max_scalar_SN: %e, KUP_or: %e, KLP_or: %e\n", bm->dayt, FunctGroupArray[guildcase].groupCode, sizeScalar, max_scalar_SN, FunctGroupArray[guildcase].speciesParams[KUP_id], FunctGroupArray[guildcase].speciesParams[KLP_id]);                           
                         }
                         
                         if(sizeScalar > 1.0)
@@ -825,7 +826,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 
 			
 	fprintf(bm->logFile,"STARMORT %s Time: %e RN: %e SN: %e X_RS: %e, opt_cond: %e, Kthreshm: %e, RSstarve: %e, starving: %e\n",
-         FunctGroupArray[guildcase].groupCode, bm->dayt, RN, SN, X_RS, opt_cond, Kthreshm, RSstarve, starving);
+        FunctGroupArray[guildcase].groupCode, bm->dayt, RN, SN, X_RS, opt_cond, Kthreshm, RSstarve, starving);
 
 	
 	} else {
@@ -993,10 +994,11 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
 						RNcost_sp = FunctGroupArray[guildcase].speciesParams[RNcost_id];
 						FunctGroupArray[guildcase].grow[cohort][SN_id] = SNcost_sp * FRC_V * VGrowth; // allocation to structure entails cost of growth, so there is inefficiency in addition to assimilation inefficiency
 						FunctGroupArray[guildcase].grow[cohort][RN_id] = RNcost_sp * (VGrowth - FRC_V * VGrowth);
-		
-	//					fprintf(llogfp,"GROWTHalloc %s SNcost: %e, RNcost: %e, Vgrowth: %e, FRC_V: %e, toSN: %e, toRN: %e\n",
-	//		FunctGroupArray[guildcase].groupCode, SNcost_sp, RNcost_sp, VGrowth, FRC_V, FunctGroupArray[guildcase].grow[cohort][SN_id], FunctGroupArray[guildcase].grow[cohort][RN_id]);
-
+					
+						if (bm->current_box == 1) {
+						fprintf(llogfp,"GROWTHalloc %s SNcost: %e, RNcost: %e, Vgrowth: %e, FRC_V: %e, toSN: %e, toRN: %e\n",
+			FunctGroupArray[guildcase].groupCode, SNcost_sp, RNcost_sp, VGrowth, FRC_V, FunctGroupArray[guildcase].grow[cohort][SN_id], FunctGroupArray[guildcase].grow[cohort][RN_id]);
+						}
 
 					} else {
 						FunctGroupArray[guildcase].grow[cohort][SN_id] = FRC_V * VGrowth;
@@ -1010,6 +1012,12 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
 				if (bm -> flag_dynamicXRS) {
 					RNcost_sp = FunctGroupArray[guildcase].speciesParams[RNcost_id];
 					FunctGroupArray[guildcase].grow[cohort][RN_id] = 1/RNcost_sp * VGrowth; // if there is a cost in converting energy to RN, the same inverse cost applies when 
+				
+			if (bm->current_box == 1) {
+			fprintf(llogfp,"GROWTHallocNEG %s, box %d, RNcost: %e, Vgrowth: %e, FRC_V: %e, toRN: %e\n",
+				FunctGroupArray[guildcase].groupCode, bm->current_box, RNcost_sp, VGrowth, FRC_V, FunctGroupArray[guildcase].grow[cohort][RN_id]);
+			}
+
 					// getting energy from RN to use for maintenance
 				} else {
 						FunctGroupArray[guildcase].grow[cohort][RN_id] = VGrowth; // FRC_V has nothing to do with negative intake. We simply need to take deficit from the reserve
@@ -1197,7 +1205,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 	/* Feeding */
 	if (predcase > 4)
-		Determine_Fish_Feeding_Prms(bm, guildcase, SN, RN, X_RS, &vl_sp, &ht_sp);
+		Determine_Fish_Feeding_Prms(bm, guildcase, SN, RN, X_RS, &vl_sp, &ht_sp); //ASTAFIX - this will also return rates per second!!
 	else if (predcase == 3) {
 		quit("Invalid predcase for a vertebrate\n");
 	} else {
@@ -1294,6 +1302,13 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 	sp_Growth = growth_scalar * (E1_sp * (((double)FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + sp_GrazeFeed) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp * SPgrazeDR);
 
+	//ASTAREMOVE
+				if (bm->current_box == 1) {
+	fprintf(llogfp, "SP_GROWTH Time: %e, %s, sp_Growth: %e, E1: %e, livePrey: %e, plantPrey: %e, feedPrey: %e, E2: %e, E3: %e, E4: %e, DLprey: %e, DRprey: %e\n", bm->dayt,
+				FunctGroupArray[guildcase].groupCode, sp_Growth, E1_sp, FunctGroupArray[guildcase].GrazeLive[chrt], sp_GrazePlant, sp_GrazeFeed, E2_sp, E3_sp, E4_sp, SPgrazeDL, SPgrazeDR);                        
+				}
+// ASTANOTE: here the sp_growth value is 4.820670e-012
+
 	/* Track growth due to non-vertebrates - vertebrates are handled in Partition_Grazed_fish */
 	if(bm->track_atomic_ratio == TRUE){
 		Vertebrates_Transfer_To_Pred(bm, boxLayerInfo, spGRAZEinfo, guildcase, chrt, growth_scalar, E1_sp, E2_sp, E3_sp, E4_sp, SPgrazeDL, SPgrazeDR, WC, Density);
@@ -1318,12 +1333,13 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 		 is essentially/very similar to a Deriso-Schnute */
 	break;
 	case base_resp:
-		Fish_Respiration(bm, guildcase, SN, RN, X_RS, Density, &Resp);
+		Fish_Respiration(bm, guildcase, SN, RN, X_RS, Density, &Resp); //BETHFIX - this will return respiraiton rate per second. It should be converted to the right time units
 	break; 
 	case deb_resp:
 		Fish_Respiration_DEB(bm, guildcase, SN, RN, X_RS, Density, &Resp);     /* ASTA added here   */
 	break;
 	}
+//ASTANOTE - respiration returns the units of respire (&Resp) in 6.096200e-014, which is restresp multiplied by numbers 
 
 	*Growth = (sp_Growth - Resp) / (Density + small_num);
 	avail_intake = (sp_Growth - Resp) / (Density + small_num); // Asta 
@@ -1338,9 +1354,13 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 			Partition_Weight(bm, guildcase, pR_sp, SN, RN, X_RS, &FRC_sp, llogfp);
 		}
 
-//Asta 
-//	fprintf(llogfp,"VERTPROCL1335 %s time: %d SN: %e, RN: %e, X_RS: %e, avail_intake: %e, Resp: %e, Density: %e, spGrowth: %e, Growth: %e\n",
-//		FunctGroupArray[guildcase].groupCode, bm->dayt, SN, RN, X_RS, avail_intake, Resp, Density, sp_Growth, *Growth);
+ //AstaREMOVE 
+					if (bm->current_box == 1) {
+	fprintf(llogfp,"VERTPROC %s time: %d SN: %e, RN: %e, X_RS: %e, avail_intake: %e, Resp: %e, Density: %e, spGrowth: %e, Growth: %e\n",
+		FunctGroupArray[guildcase].groupCode, bm->dayt, SN, RN, X_RS, avail_intake, Resp, Density, sp_Growth, *Growth);
+					}
+//ASTANOTE - VERTPROC FCD time: 0 SN: 5.913065e-216, RN: 6.242656e-145, X_RS: -4.764430e-064, avail_intake: 7.718550e+025, Resp: 2.862333e+116, Density: -4.010043e-277, spGrowth: 9.890849e+173, Growth: 7.718550e+025
+
 
 	*FRCsp = FRC_sp;
 	}
@@ -1363,6 +1383,8 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	assert((_finite(*Growth)));
 
 	Vert_Mortality(bm, guildcase, chrt, SN, RN, Biomass, Density, Weight, &sp_Mortality, &sp_Wastes, llogfp);
+	//ASTANOTE - STARMORT FCD Time: 0.000000e+000 RN: 2.154244e+003 SN: 8.129224e+002 X_RS: 1.954581e+000, opt_cond: 1.588923e+003, Kthreshm: 2.000000e-002, RSstarve: 1.510000e+001, starving: 2.570226e-011
+
 	Mort_biomass = sp_Mortality * Weight / bm->cell_vol;
 
 	/**
@@ -1521,10 +1543,10 @@ static void Fish_Respiration_DEB(MSEBoxModel *bm, int guildcase, double SN, doub
 
 	/* Individual rate now taken to level of the population as doing growth at population level */
 	*respire = restresp * Dens;
-
-//fprintf(bm->logFile,"RESPDEB %s Time: %e KA: %e KB: %e Ktmp: %e, restresp: %e, respire: %e\n",
-  //     FunctGroupArray[guildcase].groupCode, bm->dayt, KA, KB, Ktmp, restresp, *respire);
-
+			if (bm->current_box == 1) {
+  fprintf(bm->logFile,"RESPDEB %s Time: %e KA: %e KB: %e Ktmp: %e, restresp: %e, respire: %e\n",
+       FunctGroupArray[guildcase].groupCode, bm->dayt, KA, KB, Ktmp, restresp, *respire);
+			}
 	return;
 
 }
