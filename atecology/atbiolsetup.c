@@ -1989,7 +1989,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
             Kmax_coefft = FunctGroupArray[sp].speciesParams[Kmax_coefft_id];
             for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
                 for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-                    FunctGroupArray[sp].max_scalar[cohort][prey] = small_num; //Asta BETHFIX
+                    FunctGroupArray[sp].max_scalar[cohort][prey] = small_num; //Asta BETHFIX - this should not be 0, as it leads to division by 0
                     for(preychrt = 0; preychrt < FunctGroupArray[prey].numCohortsXnumGenes; preychrt++){
                         
                         SN = initVERTinfo[sp][cohort][SN_id];
@@ -1998,7 +1998,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
                         KUP_SN = FunctGroupArray[sp].speciesParams[KUP_id] * SN;
                         
                         maxavail = KLP_SN + (KUP_SN - KLP_SN) * 0.5;
-                        if (prey_SN <= maxavail) { //Asta BETHFIX
+                        if (prey_SN <= maxavail) { //Asta BETHFIX - again don't multiply maxavail  by SN, as it is already multiplied above
                             xmid = KLP_SN + (maxavail - KLP_SN ) * 0.5;
                             sizeScalar = 1.0 / (1.0 + exp(-Kmax_coefft * (prey_SN - xmid)));
                         }
@@ -2010,7 +2010,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
                         if (sizeScalar > FunctGroupArray[sp].max_scalar[cohort][prey])
                             FunctGroupArray[sp].max_scalar[cohort][prey] = sizeScalar;
 
-						if (sizeScalar < small_num) //Asta BETHFIX
+						if (sizeScalar < small_num) //Asta BETHFIX, make sure sizeScalar is not zero
 							sizeScalar = small_num;
 
 

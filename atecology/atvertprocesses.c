@@ -561,12 +561,12 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 							//sizeScalar = 1.0;
 							Kmax_coefft = FunctGroupArray[guildcase].speciesParams[Kmax_coefft_id];
                             maxavail = KLP_SN + (KUP_SN - KLP_SN) * 0.5;
-                            if (SP[prey][bpreychrt][SN_id] <= maxavail){ //Asta BETHFIX
+                            if (SP[prey][bpreychrt][SN_id] <= maxavail){ //Asta BETHFIX - this should not be multiplied by SN again 
                                 xmid = KLP_SN + (maxavail - KLP_SN ) * 0.5;
                                 sizeScalar = 1.0 / (1.0 + exp(-Kmax_coefft * (SP[prey][bpreychrt][SN_id] - xmid)));
                             }
                             if (SP[prey][bpreychrt][SN_id] > maxavail) {
-                                xmid = KUP_SN - (KUP_SN - maxavail) * 0.5; //ASTA BETHFIX
+                                xmid = KUP_SN - (KUP_SN - maxavail) * 0.5; //ASTA BETHFIX - this should not be multiplied by SN again
                                 sizeScalar = 1.0 / (1.0 + exp(Kmax_coefft * (SP[prey][bpreychrt][SN_id] - xmid)));
                             }
                             
@@ -987,7 +987,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
 				FunctGroupArray[guildcase].GrazeLive[cohort] = VGrazelive;
                 
      //           if ((FRC_V >= 0.0) || !bm->flag_shrinkfat) { // I think this line was a bug, 
-                if ((VGrowth > 0.0) || !bm->flag_shrinkfat) {  //BETHFIX 
+                if ((VGrowth > 0.0) || !bm->flag_shrinkfat) {  //BETHFIX - FRC_V will not tell us whether net intake is positive or negative
 //ASTAACTIVATE
 					if (bm->flag_dynamicXRS) {												
 						SNcost_sp = FunctGroupArray[guildcase].speciesParams[SNcost_id];
@@ -1336,18 +1336,19 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 		 is essentially/very similar to a Deriso-Schnute */
 	break;
 	case base_resp:
-		Fish_Respiration(bm, guildcase, SN, RN, X_RS, Density, &Resp); //BETHFIX - this will return respiraiton rate per second. It should be converted to the right time units
+		Fish_Respiration(bm, guildcase, SN, RN, X_RS, Density, &Resp); 
 	break; 
 	case deb_resp:
 		Fish_Respiration_DEB(bm, guildcase, SN, RN, X_RS, Density, &Resp);     /* ASTA added here   */
 	break;
 	}
-//ASTANOTE - respiration returns the units of respire (&Resp) in 6.096200e-014, which is restresp multiplied by numbers 
 
 	*Growth = (sp_Growth - Resp) / (Density + small_num);
 	avail_intake = (sp_Growth - Resp) / (Density + small_num); // Asta 
 
-	//  BETHFIX - put this into trunk, this is a serious bug
+	//  BETHFIX - I was not sure how to refer to *Growth in if condition below, so created an extra variable avail_intake
+	// at the moment it is used only in Partition_Weigth_Dynamic() routine. It should probably be also used in Partition_Weight, but I did not look into this
+	// 
 
 	if (avail_intake > 0) {
 		if (bm-> flag_dynamicXRS) {
@@ -1362,8 +1363,6 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	fprintf(llogfp,"VERTPROC %s time: %e SN: %e, RN: %e, X_RS: %e, avail_intake: %e, Resp: %e, Density: %e, spGrowth: %e, Growth: %e\n",
 		FunctGroupArray[guildcase].groupCode, bm->dayt, SN, RN, X_RS, avail_intake, Resp, Density, sp_Growth, *Growth);
 					}
-//ASTANOTE - VERTPROC FCD time: 0 SN: 5.913065e-216, RN: 6.242656e-145, X_RS: -4.764430e-064, avail_intake: 7.718550e+025, Resp: 2.862333e+116, Density: -4.010043e-277, spGrowth: 9.890849e+173, Growth: 7.718550e+025
-
 
 	*FRCsp = FRC_sp;
 	}
@@ -1386,7 +1385,6 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	assert((_finite(*Growth)));
 
 	Vert_Mortality(bm, guildcase, chrt, SN, RN, Biomass, Density, Weight, &sp_Mortality, &sp_Wastes, llogfp);
-	//ASTANOTE - STARMORT FCD Time: 0.000000e+000 RN: 2.154244e+003 SN: 8.129224e+002 X_RS: 1.954581e+000, opt_cond: 1.588923e+003, Kthreshm: 2.000000e-002, RSstarve: 1.510000e+001, starving: 2.570226e-011
 
 	Mort_biomass = sp_Mortality * Weight / bm->cell_vol;
 
