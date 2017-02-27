@@ -825,9 +825,9 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		break;
 
 	}
-
-	//ASTAACTIVATE
-//	fprintf(llogfp,"Time: %e, box: %d, species: %s, tot_prey: %e, live_prey: %e, clear: %e\n", bm->dayt, bm->current_box, FunctGroupArray[sp_id].groupCode, tot_prey, living_prey, CLEAR);
+//ASTAACTIVATE
+//	fprintf(llogfp,"Time: %e, box: %d, species: %s, predbiom: %e, tot_prey: %e, live_prey: %e, clear: %e, C_sp: %e, mum_sp: %e\n", 
+//		bm->dayt, bm->current_box, FunctGroupArray[sp_id].groupCode, sp, tot_prey, living_prey, CLEAR, C_sp, mum_sp);
 
 
     if (bm->flag_satiation && (CLEAR > (sp * mum_sp / E1_sp))) {

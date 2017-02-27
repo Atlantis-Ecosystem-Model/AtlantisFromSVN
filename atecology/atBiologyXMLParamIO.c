@@ -1072,12 +1072,18 @@ static void Calculate_stdev_gene_map(MSEBoxModel *bm, FILE *llogfp) {
 		mgene = (double)(midgene);
 		range_gene = FunctGroupArray[sp].numGeneTypes - mgene;
 		gene_per_std_dev = bm->evol_stdev_range / range_gene;
-
-		//printf("Doing stdev_gene_map for %s\n", FunctGroupArray[sp].groupCode);
-
+//Asta
+		printf("Doing stdev_gene_map for %s\n", FunctGroupArray[sp].groupCode);
+	
 		for(ngene=0; ngene < FunctGroupArray[sp].numGeneTypes; ngene++){
 			diff_gene = (double)(ngene - midgene);
 			DNA[sp].stdev_gene_map[ngene] = diff_gene * gene_per_std_dev;
+	//Asta	
+	fprintf(llogfp,"GENEMAP %s Time: %e ngene: %d, midgene: %d mgene: %e range_gene: %e gene_per_std_dev: %e diff_gene: %e, gene_map: %e\n",
+        FunctGroupArray[sp].groupCode, bm->dayt, ngene, midgene, mgene, range_gene, gene_per_std_dev, diff_gene, 
+                        DNA[sp].stdev_gene_map[ngene]);
+
+
 		}
 	}
 
@@ -3129,6 +3135,45 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 //			printf("atbiolxml\n"); 
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RSmax_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RSmid_id);
+
+		/* ASTA's attempt to add evolution here... 
+
+		create a new function?? 
+		
+				Distribute_Param_Values() {
+					double numsec = 86400.0
+					double *values = 0;
+					double final_val, stdev_map_param, sp_std_dev;
+					int guild, b, cohort, ngene;
+					xmlNodePtr attributeNode;
+							
+							for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
+							b = (int)floor(cohort / FunctGroupArray[guild].numGeneTypes);
+							ngene = cohort - (b * FunctGroupArray[guild].numGeneTypes);
+							final_val = FunctGroupArray[b];
+								if((bm->flag_do_evolution || bm->flag_mult_grow_curves) && (DNA[guild].trait_active[consumption_trait_id] > 0)){
+								stdev_map_param = DNA[guild].stdev_gene_map[ngene];
+						sp_std_dev = FunctGroupArray[guild].speciesParams[trait_variance_id];
+						final_val = values[b] + sp_std_dev * stdev_map_param * values[b];
+					}
+
+                    FunctGroupArray[guild].mum[cohort] = final_val / numsec;  // Added - was not originall tracked, now tracked so that can store original values in mum_T15 for evolution
+					FunctGroupArray[guild].mum_T15[cohort] = final_val / numsec;
+					FunctGroupArray[guild].mum_T15_per_day[cohort] = final_val;
+
+					// Sanity check otherwise get a divide by zero pretty quickly
+					if(FunctGroupArray[guild].speciesParams[flag_id]){
+						if(values[b] == 0.0){
+							if (FunctGroupArray[guild].numCohorts > 1)
+								quit("You have a zero growth rate for %s cohort %d\n", FunctGroupArray[guild].groupCode, b);
+							else
+								quit("You have a zero growth rate for %s\n", FunctGroupArray[guild].groupCode);
+						}
+					}
+
+
+
+		*/
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RSslope_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RSprop_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, SNcost_id); // ASTA
