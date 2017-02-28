@@ -3670,7 +3670,7 @@ static void CreateEvolutionParameters(MSEBoxModel *bm){
 					bm->evolTraitOriginalValues[species][cohort][traitIndex] = final_val;
 
 					fprintf(bm->logFile ,"bm->evolTraitValues[species = %s][cohort = %d][traitIndex = %d] = %e\n",
-							FunctGroupArray[sp].groupCode, cohort, traitIndex, bm->evolTraitValues[species][cohort][traitIndex]);
+							FunctGroupArray[species].groupCode, cohort, traitIndex, bm->evolTraitValues[species][cohort][traitIndex]);
 
 
 				}
