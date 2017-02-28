@@ -1160,12 +1160,14 @@ void Create_XRS(MSEBoxModel *bm,  FILE *llogfp) { //BECCHECK
 					basecohort = (int)floor(k / sp_numGeneTypes); // calculate the age in years, as the loop goes through all genotypes 
 					this_age = basecohort * FunctGroupArray[sp].ageClassSize * 365.0 + (365.0 - FunctGroupArray[sp].spawnSpeciesParams[0][Time_Spawn_id]); // age in days since spawn as this is when they age up
 				
-					tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id]);
-						if (tmp < -20) 	// Added bounds to prevent numerical issues 
-							tmp = -20;
-		
-						if (tmp > 20) 
-							tmp = 20;
+					//tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id]);
+					tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - bm->evolTraitOriginalValues[sp][k][rsmid_trait_id]);
+
+					if (tmp < -20) 	// Added bounds to prevent numerical issues
+						tmp = -20;
+
+					if (tmp > 20)
+						tmp = 20;
 
 					FunctGroupArray[sp].X_RS[k] = FunctGroupArray[sp].speciesParams[RSmax_id] * (exp(tmp)) / (1 + exp(tmp)) ;
 					// BETHCHECK - now all genotypes in a cohort will have the same X_RS. At which point will they be updated? If RSmid evolves, it is probably stored in some other array? 

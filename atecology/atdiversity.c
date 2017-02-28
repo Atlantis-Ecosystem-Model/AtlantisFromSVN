@@ -949,7 +949,10 @@ void Apply_Evol_Scalar(MSEBoxModel *bm, int species, int cohort, int ntrait, dou
 		//BECCHECK - is this the way to refer to the RSmid parameter? 
 
 	case rsmid_trait_id:  		/* RSmid - age at half the RN/SN maximum */
-		switch (FunctGroupArray[species].groupAgeType) {
+
+		bm->evolTraitValues[species][cohort][rsmid_trait_id] *= evol_scalar;
+
+		/*switch (FunctGroupArray[species].groupAgeType) {
 		case AGE_STRUCTURED:
             
             //fprintf(llogfp, "Time: %e %s-%d updating mum trait from %e by evol_scalar: %e", bm->dayt, FunctGroupArray[species].groupCode, cohort, FunctGroupArray[species].mum[cohort], evol_scalar);
@@ -964,6 +967,7 @@ void Apply_Evol_Scalar(MSEBoxModel *bm, int species, int cohort, int ntrait, dou
 			FunctGroupArray[species].speciesParams[RSmid_id] *= evol_scalar;
 			break;
 		}
+		*/
 		break;
 
 	default:
@@ -1034,7 +1038,9 @@ double Get_Trait_value(MSEBoxModel *bm, int species, int cohort, int ntrait, FIL
 
 // ASTA - added also here. BECCHECK
 	case rsmid_trait_id:  		/* RSmid - age at half of maximum RN/SN ratio */
-		switch (FunctGroupArray[species].groupAgeType) {
+		param_value = bm->evolTraitValues[species][cohort][rsmid_trait_id];
+
+		/*switch (FunctGroupArray[species].groupAgeType) {
 		case AGE_STRUCTURED:
 			param_value = FunctGroupArray[species].speciesParams[RSmid_id];
 			break;
@@ -1042,7 +1048,7 @@ double Get_Trait_value(MSEBoxModel *bm, int species, int cohort, int ntrait, FIL
 		case AGE_STRUCTURED_BIOMASS:
 			param_value = FunctGroupArray[species].speciesParams[RSmid_id];
 			break;
-		}
+		}]*/
 		break;
 
 	default:
@@ -1136,7 +1142,9 @@ double Get_Orig_Trait_value(MSEBoxModel *bm, int species, int cohort, int ntrait
 		// BETHCHECK - so this is the original trait value, which was mum_15 and not mum. How do we differentiate between original and updated RSmid? 
 		//BETHCHECK - at which point do we update the array with the new trait value? 
 		case rsmid_trait_id:  		/* Growth rate */
-            switch (FunctGroupArray[species].groupAgeType) {
+			param_value = bm->evolTraitOriginalValues[species][cohort][rsmid_trait_id];
+
+            /*switch (FunctGroupArray[species].groupAgeType) {
                 case AGE_STRUCTURED:
                     param_value = FunctGroupArray[species].speciesParams[RSmid_id]; // BECCHECK - these were mum_15 rather than mum values for age structured groups. Why?
                     break;
@@ -1144,7 +1152,7 @@ double Get_Orig_Trait_value(MSEBoxModel *bm, int species, int cohort, int ntrait
                 case AGE_STRUCTURED_BIOMASS:
                     param_value = FunctGroupArray[species].speciesParams[RSmid_id];
                     break;
-            }
+            }*/
             break;
         default:
             quit(" No such trait as yet\n");
