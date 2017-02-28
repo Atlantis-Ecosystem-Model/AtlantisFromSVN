@@ -406,7 +406,7 @@ static void Check_Migration(MSEBoxModel *bm);
 static void Create_XRS(MSEBoxModel *bm, FILE *llogfp); // ASTA - create the new routine to calculate dynamic X_RS
 
 /* Eolution related routines */
-static void CreateEvolutionParameters(MSEBoxModel *bm);
+static void Create_Evolution_Parameters(MSEBoxModel *bm);
 /**
  * Initialisation.
  * \brief This routine is to initialise biological global data, and is called by main() in transport module.
@@ -2597,6 +2597,9 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	// Create CORAL data structure
 	Coral_Setup(bm, llogfp);
 
+	/* Setup the evolution arrays - Needs to be done post load as the flag evolution value needs to be read in */
+	Create_Evolution_Parameters(bm);
+
 
 }
 /**
@@ -3458,8 +3461,6 @@ void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp) {
 
 	}
 
-	CreateEvolutionParameters(bm);
-
 	return;
 }
 
@@ -3582,7 +3583,7 @@ void Check_Migration(MSEBoxModel *bm){
  *
  * 
  */
-static void CreateEvolutionParameters(MSEBoxModel *bm){
+static void Create_Evolution_Parameters(MSEBoxModel *bm){
 
 	double numsec = 86400.0; /* number of seconds in a day */
 	double *values = 0;
