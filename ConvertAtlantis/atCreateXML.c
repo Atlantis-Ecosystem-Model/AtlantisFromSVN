@@ -195,7 +195,7 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 				}
 				/* Check the value string is only numbers */
 				if(type != XML_TYPE_STRINGARRAY && CheckIsDigits(buf) < 0)
-					quit("ERROR: Value for parameter %s in input file %s is not valid %s\n", tag, fileName, buf);
+					quit("ERROR: Value for parameter %s (%s) in input file %s is not valid %s\n", tag, varStr, fileName, buf);
 
 
 				/* Check the length */
