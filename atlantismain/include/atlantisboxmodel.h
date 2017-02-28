@@ -4237,6 +4237,8 @@ typedef struct {
 	double max_rate_evol;  /**< Maximum rate of evolution - proportion */
 
 	int flag_mult_grow_curves; /**< Whether there are multiple age curves but no evolution per se - for use when generating data for SS3 assessments */
+	double ***evolTraitValues;	/** Trait values per species , cohort * ngenes, trait index */
+	double ***evolTraitOriginalValues; /** Original trait values per species , cohort * ngenes, trait index */
 
 	/** Additional tracer information */
 	int track_atomic_ratio;

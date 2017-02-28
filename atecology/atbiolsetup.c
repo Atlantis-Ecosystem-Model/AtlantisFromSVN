@@ -405,6 +405,8 @@ static void Coral_Setup(MSEBoxModel *bm, FILE *llogfp);
 static void Check_Migration(MSEBoxModel *bm);
 static void Create_XRS(MSEBoxModel *bm, FILE *llogfp); // ASTA - create the new routine to calculate dynamic X_RS
 
+/* Eolution related routines */
+static void CreateEvolutionParameters(MSEBoxModel *bm);
 /**
  * Initialisation.
  * \brief This routine is to initialise biological global data, and is called by main() in transport module.
@@ -2369,6 +2371,12 @@ void Free_Evolution(MSEBoxModel *bm) {
 
 	}
 
+	
+	/* Free up the trait value arrays */
+	
+	free3d(bm->evolTraitValues);
+	free3d(bm->evolTraitOriginalValues);
+
 	free(DNA);
 
 	return;
@@ -3445,6 +3453,8 @@ void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp) {
 
 	}
 
+	CreateEvolutionParameters(bm);
+
 	return;
 }
 
@@ -3560,4 +3570,106 @@ void Check_Migration(MSEBoxModel *bm){
 			}
 		}
 	}
+}
+/**
+ * Setup cohort distribution of evolving parameters so they can be tracked acorss cohorts.
+ * We store the original values as well as initialise the array vallues that will change over time.
+ *
+ * 
+ */
+static void CreateEvolutionParameters(MSEBoxModel *bm){
+
+	double numsec = 86400.0; /* number of seconds in a day */
+	double *values = 0;
+	double final_val, stdev_map_param, sp_std_dev, speciesValue;
+	int b, cohort, ngene;
+	int traitIndex, speciesParamIndex, species;
+
+	/* Check that ecolution is turned on - else return */
+	if (!bm->flag_do_evolution)
+		return;
+
+	/* Allocate the arrays */
+	bm->evolTraitValues = Util_Alloc_Init_3D_Double(K_num_traits, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
+	bm->evolTraitOriginalValues = Util_Alloc_Init_3D_Double(K_num_traits, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
+
+	for (traitIndex = 0; traitIndex < K_num_traits; traitIndex++){
+
+		switch (traitIndex) {
+			case growth_trait_id:  		/* Growth rate */
+				/* Intentionally not handled - this functionality is covered by other code */
+				break;
+			case consumption_trait_id:
+				/* Intentionally not handled - this functionality is covered by other code */
+				break;
+			case maturation_trait_id: 	/* Size of maturity */
+				/* Intentionally not handled - this functionality is covered by other code */
+				fprintf(stderr , "WARNING - NOT TESTED AT ALL!!!!!!");
+				break;
+			case reproduce_trait_id:  	/* Reproductive investment - TODO: Will need to make this have a genetic component */
+				speciesParamIndex = FSP_id;
+				fprintf(stderr , "WARNING - NOT TESTED AT ALL!!!!!!");
+
+				break;
+			case temp_trait_id:  		/* Temperature tolerance - will need to cover range and effect */
+				// TODO: Need to diversify how these traits work or have co-evolution of traits; and allow options for bounds to expand (i.e. not just one end of window of tolerance to move but both)
+				fprintf(stderr , "WARNING - NOT TESTED AT ALL!!!!!!");
+				if (bm->flag_bound_change)
+					speciesParamIndex = max_move_temp_id;
+				else
+					speciesParamIndex = q10_optimal_temp_id;
+				break;
+			case pH_trait_id:  			/* pH tolerance and level of impact - will need to cover range and effect  */
+				// TODO: As with temperature will need to make this have a genetic component and deal with more aspects of the traits
+				fprintf(stderr , "WARNING - NOT TESTED AT ALL!!!!!!");
+
+				if (bm->flag_bound_change)
+					speciesParamIndex = pH_constB_id;
+				else
+					speciesParamIndex = pH_constA_id;
+				break;
+			case salt_trait_id:			/* Salinity tolerance - will need to cover range and effect  */
+				fprintf(stderr , "WARNING - NOT TESTED AT ALL!!!!!!");
+				// TODO: As with temperature will need to make this have a genetic component and deal with more aspects of the traits
+				if (bm->flag_bound_change)
+					speciesParamIndex = min_move_salt_id;
+				else
+					speciesParamIndex = salt_correction_id;
+				break;
+
+				//ASTA - add rsmid trait
+				//BECCHECK - is this the way to refer to the RSmid parameter?
+
+			case rsmid_trait_id:  		/* RSmid - age at half the RN/SN maximum */
+				speciesParamIndex = RSmid_id;
+				break;
+
+			default:
+				quit(" No such trait functional added as yet\n");
+				break;
+			}
+
+		for (species = 0; species < bm->K_num_tot_sp; species++) {
+
+			if (DNA[species].trait_active[traitIndex] > 0){
+				/* Get the value from the species parameter */
+				speciesValue = FunctGroupArray[species].speciesParams[speciesParamIndex];
+				for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
+
+					b = (int)floor(cohort / FunctGroupArray[species].numGeneTypes);
+					ngene = cohort - (b * FunctGroupArray[species].numGeneTypes);
+
+					stdev_map_param = DNA[species].stdev_gene_map[ngene];
+					sp_std_dev = FunctGroupArray[species].speciesParams[trait_variance_id];
+					final_val = speciesValue + sp_std_dev * stdev_map_param * speciesValue;
+
+					/* Store the original and current values */
+					bm->evolTraitValues[species][cohort][traitIndex] = final_val;
+					bm->evolTraitOriginalValues[species][cohort][traitIndex] = final_val;
+				}
+			}
+
+		}
+	}
+
 }
