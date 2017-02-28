@@ -3668,10 +3668,17 @@ static void CreateEvolutionParameters(MSEBoxModel *bm){
 					/* Store the original and current values */
 					bm->evolTraitValues[species][cohort][traitIndex] = final_val;
 					bm->evolTraitOriginalValues[species][cohort][traitIndex] = final_val;
+
+					fprintf(bm->logFile ,"bm->evolTraitValues[species = %s][cohort = %d][traitIndex = %d] = %e\n",
+							FunctGroupArray[sp].groupCode, cohort, traitIndex, bm->evolTraitValues[species][cohort][traitIndex]);
+
+
 				}
 			}
 
 		}
 	}
+
+	abort();
 
 }
