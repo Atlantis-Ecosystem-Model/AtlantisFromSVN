@@ -144,7 +144,7 @@ void dfRead(char *folderPath, char *name, Datafile *df) {
 	}
 
 	else
-		quit("dfRead: Can't open %s\n", name);
+		quit("dfRead: Can't open %s\n", tempFileName);
 
 	if (df->records != NULL)
 		dfCheckRecords(df);
