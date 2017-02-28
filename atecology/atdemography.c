@@ -1108,7 +1108,6 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 			break;
 		case BevHolt_recruit: /* basical Atlantis Beverton-Holt stock-recruit relationship - so uses
 		 spawn calculated above */
-        case BevHolt_num_recruit: /* Beverton-Holt stock-recruit relationship using numbers only - uses spawn calculated above */
 		case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
 		 dependence on plankton levels  - so uses spawn calculated above */
 		case recover_recruit: /* Beverton-Holt stock-recruit relationship - so uses
@@ -1156,6 +1155,15 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 				EMBRYO[species].Larvae[stock_id][ngene][qid] += VERTinfo[species][cohort][DEN_id] * FunctGroupArray[species].scaled_FSPB[cohort] * (VERTinfo[species][cohort][SN_id] + VERTinfo[species][cohort][RN_id]) * bm->X_CN * mg_2_tonne;
 			}
 			break;
+
+		case BevHolt_num_recruit: /* Beverton-Holt stock-recruit relationship using numbers only - uses spawn calculated above */
+			for(bcohort = 0; bcohort < FunctGroupArray[species].numCohorts; bcohort++){
+				cohort = (FunctGroupArray[species].numGeneTypes * bcohort) + ngene;
+
+				EMBRYO[species].Larvae[stock_id][ngene][qid] += FunctGroupArray[species].scaled_FSPB[cohort] * VERTinfo[species][cohort][DEN_id];
+			}
+		break;
+
 		default:
 			quit("No such flagrecruit defined for vertebrates (i.e. value must be between 1 ands 10 at present)\n");
 			break;
@@ -3282,7 +3290,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								this_stage = FunctGroupArray[sp].cohort_stage[cohort];
 								young_in_old_out = 0;
 								if(this_stage < (FunctGroupArray[sp].numStages - 1)){
-									if (mig_status[stage] && !mig_status[stage+1])
+									if (mig_status[this_stage] && !mig_status[this_stage+1])
 										young_in_old_out = 1;
 								}
 
