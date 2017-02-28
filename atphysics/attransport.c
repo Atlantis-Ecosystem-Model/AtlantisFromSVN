@@ -162,7 +162,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 		/* Loop over each box to implement exchanges */
 		for (b = 0; b < bm->nbox; b++) {
 			Box *bp = &bm->boxes[b];
-
+            
 			/* If area correcting exchanges to avoid hyperdiffusion problem and
 			 scale appropriately */
 			if (bm->scale_transport == 2)
@@ -199,9 +199,11 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 						int kk = bm->hd.k[b][k][d];
 						/* FIX - maybe should check bb and kk for validity here */
 						if ((bb < 0) || (kk < 0)) {
-							if(bm->mirror_invalid){
+							if(bm->mirror_invalid == true_mirror){
 								kk = k;  // out of desperation equate the source and destinaiton layers
-							} else {
+							} else if (bm->mirror_invalid == zero_invalid){
+                                kk = 0;  // or just send everything to the bottom layers
+                            } else {
 								quit("You have an exchange_amt of %e coming from cell box %d layer %d, destination entry %d, but you have destination box of %d and layer %d, which isn't valid\n",
 									bm->hd.exch[b][k][d], b, k, d, bb, kk);
 							}

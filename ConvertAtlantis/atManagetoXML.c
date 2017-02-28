@@ -658,7 +658,7 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
     
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "whichref",
 			"Flag to indicate which set of reference points to use. Enter a 1 to use targ_ref reference points or 0 to use forage reference points", "",
-			XML_TYPE_BOOLEAN);
+			XML_TYPE_INTEGER);
 
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "TAC_multiyr", "Years of trend before change TAC", "", XML_TYPE_INTEGER, "");
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "critCPUE", "Threshold CPUE before TAC changes", "", XML_TYPE_FLOAT, "");
