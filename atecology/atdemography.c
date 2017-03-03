@@ -593,13 +593,16 @@ int Ecology_Sp_Active(MSEBoxModel *bm, int species, FILE *llogfp) {
  *
  */
 void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, int wclayer, FILE *llogfp) {
-	int i = 0, nq = 0, ngene = 0, k = 0, chrt = 0;
+	int i = 0, nq = 0, ngene = 0, k = 0, chrt = 0, ij = 0, cohort, cohort_done, sn_id, rn_id;
 	int basecohort;
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
 	int overall_checkday = (int) (floor(bm->dayt));
 	int *not_finished;
 	int *ngene_done;
 	int do_debug = 0;
+    double KSPA_SP, FSP_SP, RSprop_SP, SN, RN, RepCost, Spwn;
+    int age_first_recruit;
+
 
 	if((bm->current_box == bm->checkbox) && (bm->dayt > bm->checkstart) && (bm->which_check == species))
 		do_debug = 1;
@@ -785,6 +788,72 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
                 bm->tot_SSB[species] = 0.0;
             }
 		}
+        
+        /** For evolutionary models calculate the dyanmic age of sexual maturity here - so can be used in the evolution code, which happens before spawning allocation is called (thus this calcualtion is needed here first) */
+        if ((bm->flag_repcostSpawn) && (overall_checkday == (EMBRYO[species].next_spawn - 2))){
+            KSPA_SP = FunctGroupArray[species].speciesParams[KSPA_id];
+            FSP_SP = FunctGroupArray[species].speciesParams[FSP_id];
+            RSprop_SP = FunctGroupArray[species].speciesParams[RSprop_id];
+            
+            age_first_recruit = MAXINT;
+            
+            for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
+                cohort_done = 0;
+                
+                // First of all check the migration array
+                if (FunctGroupArray[species].speciesParams[flaglocalrecruit_id] == external_reprod) {
+                    SN = MIGRATION[species].SN[cohort][expect_id];
+                    RN = MIGRATION[species].RN[cohort][expect_id];
+                    
+                    RepCost = FSP_SP * pow(SN, KSPA_SP);
+                    Spwn = RSprop_SP * RN - RepCost;
+                    if (Spwn < 0.0)
+                        Spwn = 0.0;
+                    
+                    if (Spwn && (age_first_recruit > cohort)){
+                        age_first_recruit = cohort;
+                        cohort_done = 1;
+                    }
+
+                }
+                
+                // Now average over all boxes - if needed
+                if (!cohort_done){
+                    sn_id = FunctGroupArray[species].structNTracers[cohort];
+                    rn_id = FunctGroupArray[species].resNTracers[cohort];
+
+                    for (ij = 0; ij < bm->nbox; ij++) {
+                        if ((bm->boxes[ij].type != BOUNDARY) && (!cohort_done)) {
+                            for (k = 0; k < bm->boxes[ij].nz; k++) {
+                            
+                                SN = bm->boxes[ij].tr[k][sn_id];
+                                RN = bm->boxes[ij].tr[k][rn_id];
+                            
+                                RepCost = FSP_SP * pow(SN, KSPA_SP);
+                                Spwn = RSprop_SP * RN - RepCost;
+                                if (Spwn < 0.0)
+                                    Spwn = 0.0;
+                            
+                                if (Spwn && (age_first_recruit > cohort)){
+                                    age_first_recruit = cohort;
+                                    cohort_done = 1;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            
+            if(age_first_recruit < MAXINT) {
+                FunctGroupArray[species].speciesParams[age_sexmat_id] = (double)(age_first_recruit);
+            } else {
+                quit ("Time: %e %s has no valid spawning ages as none produce spawn\n", bm->dayt, FunctGroupArray[species].groupCode);
+                
+            }
+            
+        }
+        
 	}
 
 	i_free1d(not_finished);

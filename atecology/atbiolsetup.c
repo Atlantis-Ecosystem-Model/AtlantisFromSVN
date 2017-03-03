@@ -1996,7 +1996,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
             Kmax_coefft = FunctGroupArray[sp].speciesParams[Kmax_coefft_id];
             for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
                 for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-                    FunctGroupArray[sp].max_scalar[cohort][prey] = small_num; //Asta BETHFIX - this should not be 0, as it leads to division by 0
+                    FunctGroupArray[sp].max_scalar[cohort][prey] = 0.0;
                     for(preychrt = 0; preychrt < FunctGroupArray[prey].numCohortsXnumGenes; preychrt++){
                         
                         SN = initVERTinfo[sp][cohort][SN_id];
@@ -2005,23 +2005,23 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
                         KUP_SN = FunctGroupArray[sp].speciesParams[KUP_id] * SN;
                         
                         maxavail = KLP_SN + (KUP_SN - KLP_SN) * 0.5;
-                        if (prey_SN <= maxavail) { //Asta BETHFIX - again don't multiply maxavail  by SN, as it is already multiplied above
+                        if (prey_SN <= maxavail) {
                             xmid = KLP_SN + (maxavail - KLP_SN ) * 0.5;
                             sizeScalar = 1.0 / (1.0 + exp(-Kmax_coefft * (prey_SN - xmid)));
                         }
                         if (prey_SN > maxavail) {
-                            xmid = KUP_SN - (KUP_SN - maxavail) * 0.5; // Asta BETHFIX
+                            xmid = KUP_SN - (KUP_SN - maxavail) * 0.5;
                             sizeScalar = 1.0 / (1.0 + exp(Kmax_coefft * (prey_SN - xmid)));
                         }
 
                         if (sizeScalar > FunctGroupArray[sp].max_scalar[cohort][prey])
                             FunctGroupArray[sp].max_scalar[cohort][prey] = sizeScalar;
-
-						if (sizeScalar < small_num) //Asta BETHFIX, make sure sizeScalar is not zero
-							sizeScalar = small_num;
-
-
-
+                        
+                        if (!FunctGroupArray[sp].max_scalar[cohort][prey])
+                            quit("There is something wrong with your parameterisation as you will never have an preey availability with current parameterisation\n");
+                        
+                        // This check is necessary as you should not get a zero result given test covers both >= and < checks so should cover species of any size either way
+                        
                     }
                 }
             }
