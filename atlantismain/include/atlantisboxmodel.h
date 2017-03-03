@@ -1491,6 +1491,7 @@ typedef enum {
 typedef enum {
 	active_id,
 	age_mat_id,
+	age_sexmat_id,
 	BHalpha_id,
 	BHbeta_id,
 	Bcov_juv_id,

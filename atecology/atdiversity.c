@@ -229,7 +229,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
     long double val_diff, tot_abund, larval_mean, spawn_abund, heritability, stdev_trait,
         step1, step2, step3, orig_value, old_value, stdev;
     double ngene = (double)(FunctGroupArray[species].numGeneTypes);
-    int age_mat = (int) (FunctGroupArray[species].speciesParams[age_mat_id]); //ASTATODO - this should be dynamically updated with the saved value
+    int age_mat = (int) (FunctGroupArray[species].speciesParams[age_sexmat_id]); //ASTATODO - this should be dynamically updated with the saved value
     int startage = age_mat * FunctGroupArray[species].numGeneTypes;
     double KSPA_sp = FunctGroupArray[species].speciesParams[KSPA_id];
     double FSP_sp = FunctGroupArray[species].speciesParams[FSP_id];
