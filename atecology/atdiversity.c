@@ -66,11 +66,19 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_c
                         DNA[species].trait_shift[ntrait][cohort][na][evol_birth_shift_id] = 1.0;
                         DNA[species].trait_shift[ntrait][cohort][na][evol_birth_var_id] = 0.0;
                     }
+		
+					DNA[species].trait[ntrait][cohort][evol_theoretmean_id] = 0.0;
+//		fprintf(llogfp,"INIT %s Time: %e trait: %d base_chrt: %d cohort: %d theoret_mean_cohort: %Le theoret_mean_basecohort: %Le\n",
+ //            FunctGroupArray[species].groupCode, bm->dayt, ntrait, base_chrt, cohort, DNA[species].trait[ntrait][cohort][evol_theoretmean_id], DNA[species].trait[ntrait][base_chrt][evol_theoretmean_id]);            
 
                 }
             }
 		}
         
+
+		//	fprintf(llogfp,"INIT %s Time: %e trait: %d base_chrt: %d cohort: %d theoret_mean: %Le\n",
+          //         FunctGroupArray[species].groupCode, bm->dayt, ntrait, base_chrt, cohort, DNA[species].trait[ntrait][base_chrt][evol_theoretmean_id]);            
+
 		/* Step 1 of weighted average is to sum values over all individuals in that age group (adult age groups only) */
         tot_abund = 0.0;
         for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
@@ -81,7 +89,7 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_c
 			DNA[species].num[cohort] = 0.0;  // Need nums per gene_by_cohort_bin for doing the weighted average step1
             DNA[species].sn[cohort] = 0.0;
             DNA[species].rn[cohort] = 0.0;
-            
+           
             switch (FunctGroupArray[species].groupAgeType) {
             case AGE_STRUCTURED:
                 den = FunctGroupArray[species].NumsTracers[cohort];
@@ -147,12 +155,16 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_c
 			for (ntrait = 0; ntrait < K_num_traits; ntrait++) {
 				if(DNA[species].trait_active[ntrait] < 1)
 					continue;  // As not active so don't do anything
-
+				
 				param_value = Get_Trait_value(bm, species, cohort, ntrait, llogfp);
+	
+	//			fprintf(llogfp,"STATS %s Time: %e trait: %d base_chrt: %d cohort: %d theoret_mean: %Le evol_mean: %Le\n",
+    //                    FunctGroupArray[species].groupCode, bm->dayt, ntrait, base_chrt, cohort, DNA[species].trait[ntrait][base_chrt][evol_theoretmean_id], DNA[species].trait[ntrait][base_chrt][evol_mean_id]);            
+
 				DNA[species].trait[ntrait][base_chrt][evol_mean_id] += (DNA[species].num[cohort] * param_value);
 				DNA[species].trait[ntrait][base_chrt][evol_theoretmean_id] += param_value;
-                
-                fprintf(llogfp,"STATS %s Time: %e trait: %d base_chrt: %d cohort: %d evol_mean: %Le num: %e param_value: %Le theoret_mean: %Le\n",
+
+     				fprintf(llogfp,"STATS %s Time: %e trait: %d base_chrt: %d cohort: %d evol_mean: %Le num: %e param_value: %Le theoret_mean: %Le\n",
                         FunctGroupArray[species].groupCode, bm->dayt, ntrait, base_chrt, cohort, DNA[species].trait[ntrait][base_chrt][evol_mean_id],
                         DNA[species].num[cohort], param_value, DNA[species].trait[ntrait][base_chrt][evol_theoretmean_id]);
 
@@ -170,11 +182,11 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_c
 					continue;  // As not active so don't do anything
 
 				DNA[species].trait[ntrait][cohort][evol_mean_id] /= DNA[species].tot_num[cohort];
-				DNA[species].trait[ntrait][cohort][evol_theoretmean_id] /= ngene;
+				DNA[species].trait[ntrait][cohort][evol_theoretmean_id] /= ngene; //Asta
                 
-                fprintf(llogfp,"STATS %s Time: %e trait: %d base_chrt: %d cohort: %d evol_mean: %Le tot_num: %e theoret_mean: %Le\n",
-                        FunctGroupArray[species].groupCode, bm->dayt, ntrait, base_chrt, cohort, DNA[species].trait[ntrait][base_chrt][evol_mean_id],
-                        DNA[species].tot_num[cohort], DNA[species].trait[ntrait][base_chrt][evol_theoretmean_id]);
+                fprintf(llogfp,"STATS %s Time: %e trait: %d base_chrt: %d cohort: %d evol_mean: %Le tot_num: %e theor_evol_mean: %Le\n",
+                        FunctGroupArray[species].groupCode, bm->dayt, ntrait, base_chrt, cohort, DNA[species].trait[ntrait][cohort][evol_mean_id],
+                        DNA[species].tot_num[cohort], DNA[species].trait[ntrait][cohort][evol_theoretmean_id]);
 
 			}
 
@@ -217,11 +229,11 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
     long double val_diff, tot_abund, larval_mean, spawn_abund, heritability, stdev_trait,
         step1, step2, step3, orig_value, old_value, stdev;
     double ngene = (double)(FunctGroupArray[species].numGeneTypes);
-    int age_mat = (int) (FunctGroupArray[species].speciesParams[age_mat_id]);
+    int age_mat = (int) (FunctGroupArray[species].speciesParams[age_mat_id]); //ASTATODO - this should be dynamically updated with the saved value
     int startage = age_mat * FunctGroupArray[species].numGeneTypes;
     double KSPA_sp = FunctGroupArray[species].speciesParams[KSPA_id];
     double FSP_sp = FunctGroupArray[species].speciesParams[FSP_id];
-    double RSprop_sp = FunctGroupArray[species].speciesParams[RSprop_id]; //BECCKEC - ASTA added here sp
+    double RSprop_sp = FunctGroupArray[species].speciesParams[RSprop_id]; 
         
     if((!FunctGroupArray[species].speciesParams[flag_id]) || (!bm->flag_do_evolution) || (FunctGroupArray[species].numGeneTypes < 2))
         return;  // As not active or evolution not active
@@ -298,7 +310,6 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
                 // Find spawn contribution - external to model domain
                 step3 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, RSprop_sp, MIGRATION[species].SN[cohort][expect_id], MIGRATION[species].RN[cohort][expect_id], FunctGroupArray[species].scaled_FSPB[cohort], FunctGroupArray[species].X_RS[cohort], bm->flag_repcostSpawn, llogfp);
                 step2 += (FunctGroupArray[species].scaled_FSPB[cohort] * step3 * MIGRATION[species].DEN[cohort][expect_id]);
-                DNA[species].scaled_change[ntrait] += DNA[species].trait[ntrait][base_chrt][evol_relvaldiff_id] * step2;
                 
                 //spawn_abund += FunctGroupArray[species].scaled_FSPB[cohort] * (DNA[species].num[cohort] + MIGRATION[species].DEN[cohort][expect_id]);  // Use this if only basing relative weighting on number of reproducing adults
                 spawn_abund += step2;  // Use this if basing weighting on total spawn contributed

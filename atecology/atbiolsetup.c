@@ -1162,7 +1162,7 @@ void Create_XRS(MSEBoxModel *bm,  FILE *llogfp) { //BECCHECK
 
 					basecohort = (int)floor(k / sp_numGeneTypes); // calculate the age in years, as the loop goes through all genotypes 
 					this_age = basecohort * FunctGroupArray[sp].ageClassSize * 365.0 + (365.0 - FunctGroupArray[sp].spawnSpeciesParams[0][Time_Spawn_id]); // age in days since spawn as this is when they age up
-printf("Creating XRS, k: %d, sp: %d\n", k, sp);				
+//printf("Creating XRS, k: %d, sp: %d\n", k, sp);				
 					//tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id]);
 					tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - bm->evolTraitOriginalValues[sp][k][rsmid_trait_id]);
 
@@ -1180,7 +1180,7 @@ printf("Creating XRS, k: %d, sp: %d\n", k, sp);
 
 			fprintf(llogfp,"INITIAL_XRS %s cohortgene: %d cohort: %d ageClassSize: %d, timeSpawn: %d, Rsslope: %d, Rsmid: %d, RSmax: %d, age: %d tmp: %e X_RS: %e, numgenes: %d\n",
             FunctGroupArray[sp].groupCode, k, basecohort, FunctGroupArray[sp].ageClassSize, (int)FunctGroupArray[sp].spawnSpeciesParams[0][Time_Spawn_id],
-			 (int)FunctGroupArray[sp].speciesParams[RSslope_id], (int)FunctGroupArray[sp].speciesParams[RSmid_id], (int)FunctGroupArray[sp].speciesParams[RSmax_id], this_age, tmp,
+			 (int)FunctGroupArray[sp].speciesParams[RSslope_id], (int)bm->evolTraitOriginalValues[sp][k][rsmid_trait_id], (int)FunctGroupArray[sp].speciesParams[RSmax_id], this_age, tmp,
 			 FunctGroupArray[sp].X_RS[k], FunctGroupArray[sp].numCohortsXnumGenes);
   
 							
