@@ -2019,7 +2019,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
                             FunctGroupArray[sp].max_scalar[cohort][prey] = sizeScalar;
                         
                         if (!FunctGroupArray[sp].max_scalar[cohort][prey] && (bm->pSPVERTeat[sp][prey][chrtstage][preychrt] > 0.0)) {
-                            printf("Initialise bi-logistic: species %s stage %d for prey %s preychrt %d has SN: %e prey_SN: %e, KLP_SN: %e KUP_SN: %e maxavail: %e xmid: %e sizeScalar: %e max_scalar: %e\n",
+                            fprintf(bm->logFile, "Initialise bi-logistic: species %s stage %d for prey %s preychrt %d has SN: %e prey_SN: %e, KLP_SN: %e KUP_SN: %e maxavail: %e xmid: %e sizeScalar: %e max_scalar: %e\n",
                                    FunctGroupArray[sp].groupCode, chrtstage, FunctGroupArray[prey].groupCode, preychrt, SN, prey_SN, KLP_SN, KUP_SN, maxavail, xmid, sizeScalar, FunctGroupArray[sp].max_scalar[cohort][prey]);
                             quit("There is something wrong with your parameterisation as you will never have any prey availability with current parameterisation\n");
                         }
