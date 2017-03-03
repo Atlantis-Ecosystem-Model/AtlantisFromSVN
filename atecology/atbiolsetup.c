@@ -1490,7 +1490,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	int ij, n, sp, k, flag_sp, sp_stock_type, stock_id, nreg, qid,
-		ns, sn, rn, den, give_warn, alert_msg, fished_chrt, stage;
+		ns, sn, rn, den, give_warn, alert_msg, fished_chrt, stage, chrtstage;
 	int ncells = bm->nbox;
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
 	int nstock = bm->K_num_stocks_per_sp;
@@ -1995,6 +1995,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
         for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
             Kmax_coefft = FunctGroupArray[sp].speciesParams[Kmax_coefft_id];
             for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
+                chrtstage = FunctGroupArray[sp].cohort_stage[cohort];
                 for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
                     FunctGroupArray[sp].max_scalar[cohort][prey] = 0.0;
                     for(preychrt = 0; preychrt < FunctGroupArray[prey].numCohortsXnumGenes; preychrt++){
@@ -2017,8 +2018,11 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
                         if (sizeScalar > FunctGroupArray[sp].max_scalar[cohort][prey])
                             FunctGroupArray[sp].max_scalar[cohort][prey] = sizeScalar;
                         
-                        if (!FunctGroupArray[sp].max_scalar[cohort][prey])
-                            quit("There is something wrong with your parameterisation as you will never have an preey availability with current parameterisation\n");
+                        if (!FunctGroupArray[sp].max_scalar[cohort][prey] && (bm->pSPVERTeat[sp][prey][chrtstage][preychrt] > 0.0)) {
+                            printf("Initialise bi-logistic: species %s stage %d for prey %s preychrt %d has SN: %e prey_SN: %e, KLP_SN: %e KUP_SN: %e maxavail: %e xmid: %e sizeScalar: %e max_scalar: %e\n",
+                                   FunctGroupArray[sp].groupCode, chrtstage, FunctGroupArray[prey].groupCode, preychrt, SN, prey_SN, KLP_SN, KUP_SN, maxavail, xmid, sizeScalar, FunctGroupArray[sp].max_scalar[cohort][prey]);
+                            quit("There is something wrong with your parameterisation as you will never have any prey availability with current parameterisation\n");
+                        }
                         
                         // This check is necessary as you should not get a zero result given test covers both >= and < checks so should cover species of any size either way
                         

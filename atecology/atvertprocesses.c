@@ -575,7 +575,7 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 	//	fprintf(llogfp, "BILOGFEED Time: %e, %s, PreySp: %s, Kmaxcoef: %e, KLP: %e, KUP: %e, maxavail: %e, xmid: %e, sizeScalar: %e, SPprey: %e\n", bm->dayt,
 	//			FunctGroupArray[guildcase].groupCode, FunctGroupArray[prey].groupCode, Kmax_coefft, KLP_SN, KUP_SN, maxavail, xmid, sizeScalar, SP[prey][bpreychrt][SN_id]);                        
                             
-				sizeScalar /= max_scalar_SN;
+				sizeScalar /= (max_scalar_SN + small_num);
 
     //	fprintf(llogfp, "BILOGFEED2 Time: %e, %s,sizeScalar: %e, max_scalar_SN: %e, KUP_or: %e, KLP_or: %e\n", bm->dayt, FunctGroupArray[guildcase].groupCode, sizeScalar, max_scalar_SN, FunctGroupArray[guildcase].speciesParams[KUP_id], FunctGroupArray[guildcase].speciesParams[KLP_id]);                           
                         }
