@@ -1162,10 +1162,13 @@ void Create_XRS(MSEBoxModel *bm,  FILE *llogfp) { //BECCHECK
 
 					basecohort = (int)floor(k / sp_numGeneTypes); // calculate the age in years, as the loop goes through all genotypes 
 					this_age = basecohort * FunctGroupArray[sp].ageClassSize * 365.0 + (365.0 - FunctGroupArray[sp].spawnSpeciesParams[0][Time_Spawn_id]); // age in days since spawn as this is when they age up
-//printf("Creating XRS, k: %d, sp: %d\n", k, sp);				
+					//printf("Creating XRS, k: %d, sp: %d\n", k, sp);				
 					//tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id]);
-					tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - bm->evolTraitOriginalValues[sp][k][rsmid_trait_id]);
-
+							if (bm->flag_do_evolution) {
+									tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - bm->evolTraitOriginalValues[sp][k][rsmid_trait_id]);
+							} else {
+									tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id]);
+							}
 					if (tmp < -20) 	// Added bounds to prevent numerical issues
 						tmp = -20;
 
@@ -1174,14 +1177,13 @@ void Create_XRS(MSEBoxModel *bm,  FILE *llogfp) { //BECCHECK
 
 					FunctGroupArray[sp].X_RS[k] = FunctGroupArray[sp].speciesParams[RSmax_id] * (exp(tmp)) / (1 + exp(tmp)) ;
 					// BETHCHECK - now all genotypes in a cohort will have the same X_RS. At which point will they be updated? If RSmid evolves, it is probably stored in some other array? 
-				
 			if (FunctGroupArray[sp].X_RS[k] < 0 )
 				quit("Check RSmid, RSmax and RSslope parameters, the X_RS ratio is negative for species %s\n", FunctGroupArray[sp].groupCode);
 
-			fprintf(llogfp,"INITIAL_XRS %s cohortgene: %d cohort: %d ageClassSize: %d, timeSpawn: %d, Rsslope: %d, Rsmid: %d, RSmax: %d, age: %d tmp: %e X_RS: %e, numgenes: %d\n",
-            FunctGroupArray[sp].groupCode, k, basecohort, FunctGroupArray[sp].ageClassSize, (int)FunctGroupArray[sp].spawnSpeciesParams[0][Time_Spawn_id],
-			 (int)FunctGroupArray[sp].speciesParams[RSslope_id], (int)bm->evolTraitOriginalValues[sp][k][rsmid_trait_id], (int)FunctGroupArray[sp].speciesParams[RSmax_id], this_age, tmp,
-			 FunctGroupArray[sp].X_RS[k], FunctGroupArray[sp].numCohortsXnumGenes);
+//			fprintf(llogfp,"INITIAL_XRS %s cohortgene: %d cohort: %d ageClassSize: %d, timeSpawn: %d, Rsslope: %d, Rsmid: %d, RSmax: %d, age: %d tmp: %e X_RS: %e, numgenes: %d\n",
+//            FunctGroupArray[sp].groupCode, k, basecohort, FunctGroupArray[sp].ageClassSize, (int)FunctGroupArray[sp].spawnSpeciesParams[0][Time_Spawn_id],
+//			 (int)FunctGroupArray[sp].speciesParams[RSslope_id], (int)bm->evolTraitOriginalValues[sp][k][rsmid_trait_id], (int)FunctGroupArray[sp].speciesParams[RSmax_id], this_age, tmp,
+//			 FunctGroupArray[sp].X_RS[k], FunctGroupArray[sp].numCohortsXnumGenes);
   
 							
 				}
@@ -1498,7 +1500,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	int fgIndex, cohort, localised_recruit;
 	int vertebratesActive = FALSE;
 	int anycounted = 0;
-    double SN, prey_SN, KLP_SN, KUP_SN, maxavail, sizeScalar, xmid, Kmax_coefft;
+    double SN, prey_SN, KLP_SP, KUP_SP, maxavail, sizeScalar, xmid, Kmax_coefft;
     int prey, preychrt;
 
 	/* Initialise size spectra parameters */
@@ -2002,27 +2004,34 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
                         
                         SN = initVERTinfo[sp][cohort][SN_id];
                         prey_SN = initVERTinfo[prey][preychrt][SN_id];
-                        KLP_SN = FunctGroupArray[sp].speciesParams[KLP_id] * SN;
-                        KUP_SN = FunctGroupArray[sp].speciesParams[KUP_id] * SN;
+                        KLP_SP = FunctGroupArray[sp].speciesParams[KLP_id];
+                        KUP_SP = FunctGroupArray[sp].speciesParams[KUP_id];
                         
-                        maxavail = KLP_SN + (KUP_SN - KLP_SN) * 0.5;
-                        if (prey_SN <= maxavail) {
-                            xmid = KLP_SN + (maxavail - KLP_SN ) * 0.5;
+                        maxavail = KLP_SP + (KUP_SP - KLP_SP) * 0.5;
+                        if (prey_SN <= maxavail * SN) {
+                            xmid = (KLP_SP + (maxavail - KLP_SP ) * 0.5) * SN;
                             sizeScalar = 1.0 / (1.0 + exp(-Kmax_coefft * (prey_SN - xmid)));
-                        }
-                        if (prey_SN > maxavail) {
-                            xmid = KUP_SN - (KUP_SN - maxavail) * 0.5;
-                            sizeScalar = 1.0 / (1.0 + exp(Kmax_coefft * (prey_SN - xmid)));
-                        }
+	fprintf(bm->logFile, "Initialise bi-logistic1: species %s cohort %d for prey %s preychrt %d has SN: %e prey_SN: %e, KLP_SP: %e KUP_SP: %e maxavail: %e Kmax: %e xmid: %e sizeScalar: %e max_scalar: %e\n",
+                                   FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[prey].groupCode, preychrt, SN, prey_SN, KLP_SP, KUP_SP, maxavail, Kmax_coefft, xmid, sizeScalar, FunctGroupArray[sp].max_scalar[cohort][prey]);
 
+                        }
+                        if (prey_SN > maxavail * SN) {
+                            xmid = (KUP_SP - (KUP_SP - maxavail) * 0.5) * SN;
+                            sizeScalar = 1.0 / (1.0 + exp(Kmax_coefft * (prey_SN - xmid)));
+   fprintf(bm->logFile, "Initialise bi-logistic2: species %s cohort %d for prey %s preychrt %d has SN: %e prey_SN: %e, KLP_SP: %e KUP_SP: %e maxavail: %e Kmax: %e xmid: %e sizeScalar: %e max_scalar: %e\n",
+                                   FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[prey].groupCode, preychrt, SN, prey_SN, KLP_SP, KUP_SP, maxavail, Kmax_coefft, xmid, sizeScalar, FunctGroupArray[sp].max_scalar[cohort][prey]);
+
+						}
+fprintf(bm->logFile, "Initialise bi-logistic4: scalar %e \n", FunctGroupArray[sp].max_scalar[cohort][prey]);
+      
                         if (sizeScalar > FunctGroupArray[sp].max_scalar[cohort][prey])
                             FunctGroupArray[sp].max_scalar[cohort][prey] = sizeScalar;
                         
-                        if (!FunctGroupArray[sp].max_scalar[cohort][prey] && (bm->pSPVERTeat[sp][prey][chrtstage][preychrt] > 0.0)) {
-                            fprintf(bm->logFile, "Initialise bi-logistic: species %s stage %d for prey %s preychrt %d has SN: %e prey_SN: %e, KLP_SN: %e KUP_SN: %e maxavail: %e xmid: %e sizeScalar: %e max_scalar: %e\n",
-                                   FunctGroupArray[sp].groupCode, chrtstage, FunctGroupArray[prey].groupCode, preychrt, SN, prey_SN, KLP_SN, KUP_SN, maxavail, xmid, sizeScalar, FunctGroupArray[sp].max_scalar[cohort][prey]);
-                            quit("There is something wrong with your parameterisation as you will never have any prey availability with current parameterisation\n");
-                        }
+                 //       if (!FunctGroupArray[sp].max_scalar[cohort][prey] && (bm->pSPVERTeat[sp][prey][chrtstage][preychrt] > 0.0)) {
+  fprintf(bm->logFile, "Initialise bi-logistic3: species %s stage %d for prey %s preychrt %d has SN: %e prey_SN: %e, KLP_SP: %e KUP_SP: %e maxavail: %e xmid: %e sizeScalar: %e max_scalar: %e\n",
+                                   FunctGroupArray[sp].groupCode, chrtstage, FunctGroupArray[prey].groupCode, preychrt, SN, prey_SN, KLP_SP, KUP_SP, maxavail, xmid, sizeScalar, FunctGroupArray[sp].max_scalar[cohort][prey]);
+                        //    quit("There is something wrong with your parameterisation as you will never have any prey availability with current parameterisation\n");
+                  //      }
                         
                         // This check is necessary as you should not get a zero result given test covers both >= and < checks so should cover species of any size either way
                         

@@ -2334,9 +2334,12 @@ void Update_XRS(MSEBoxModel *bm) { //BECCHECK
 				// TODO - instead of Time_Spawn_id we could use date if spawn, as it can be random if flagrandom is set to 1. But most use flagrandom = 0
 				
 				//tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id]);
-				tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - bm->evolTraitValues[sp][k][rsmid_trait_id]);
-
-
+				if (bm->flag_do_evolution) {
+				
+					tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - bm->evolTraitValues[sp][k][rsmid_trait_id]);
+				} else {
+					tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id]);
+				}
 
 						if (tmp < -20) 	// Added bounds to prevent numerical issues 
 							tmp = -20;
