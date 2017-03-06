@@ -127,7 +127,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 			switch (FunctGroupArray[sp].groupAgeType) {
 
 			case AGE_STRUCTURED:
-
+	printf("entering age sturctured case sp: %d\n", sp);
 				/* Initialise the vertebrate spawning dates */
 				Init_Vert_Spawning(bm, llogfp, do_debug, sp);
 
@@ -190,6 +190,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 				break;
 			case AGE_STRUCTURED_BIOMASS:
+	printf("entering age sturctured biomass case sp: %d\n", sp);
 				nspawn = 0;
 				EMBRYO[sp].next_spawn = MAXINT;
 				EMBRYO[sp].next_age = MAXINT;
@@ -360,6 +361,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 				}
 				break;
             case BIOMASS:
+printf("entering biomass case sp: %d\n", sp);
 				/* Loop through each possible migration and calcule the migration dates */
 				for (migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
 					Calculate_Migration_Dates(bm, llogfp, sp, 0, migrationID, do_debug);
