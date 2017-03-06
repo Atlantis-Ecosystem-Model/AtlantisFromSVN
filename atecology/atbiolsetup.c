@@ -1500,8 +1500,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	int fgIndex, cohort, localised_recruit;
 	int vertebratesActive = FALSE;
 	int anycounted = 0;
-    double SN, prey_SN, KLP_SP, KUP_SP, maxavail, sizeScalar, xmid, Kmax_coefft;
-    int prey, preychrt;
+    double SN, RN, prey_SN, prey_RN, prey_len, pred_len, KLP_SP, KUP_SP, maxavail, sizeScalar, xmid, Kmax_coefft, temp_scalar;
+    int prey, preychrt, prey_active;
 
 	/* Initialise size spectra parameters */
 	bm->smallID = -1;
@@ -1996,46 +1996,92 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
     if ( !bm->UseHardFeedingWindow && bm->UseBiLogisticFeedingWindow ) {
         for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
             Kmax_coefft = FunctGroupArray[sp].speciesParams[Kmax_coefft_id];
+
             for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
                 chrtstage = FunctGroupArray[sp].cohort_stage[cohort];
-                for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-                    FunctGroupArray[sp].max_scalar[cohort][prey] = 0.0;
-                    for(preychrt = 0; preychrt < FunctGroupArray[prey].numCohortsXnumGenes; preychrt++){
-                        
-                        SN = initVERTinfo[sp][cohort][SN_id];
-                        prey_SN = initVERTinfo[prey][preychrt][SN_id];
-                        KLP_SP = FunctGroupArray[sp].speciesParams[KLP_id];
-                        KUP_SP = FunctGroupArray[sp].speciesParams[KUP_id];
-                        
-                        maxavail = KLP_SP + (KUP_SP - KLP_SP) * 0.5;
-                        if (prey_SN <= maxavail * SN) {
-                            xmid = (KLP_SP + (maxavail - KLP_SP ) * 0.5) * SN;
-                            sizeScalar = 1.0 / (1.0 + exp(-Kmax_coefft * (prey_SN - xmid)));
-	fprintf(bm->logFile, "Initialise bi-logistic1: species %s cohort %d for prey %s preychrt %d has SN: %e prey_SN: %e, KLP_SP: %e KUP_SP: %e maxavail: %e Kmax: %e xmid: %e sizeScalar: %e max_scalar: %e\n",
-                                   FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[prey].groupCode, preychrt, SN, prey_SN, KLP_SP, KUP_SP, maxavail, Kmax_coefft, xmid, sizeScalar, FunctGroupArray[sp].max_scalar[cohort][prey]);
 
-                        }
-                        if (prey_SN > maxavail * SN) {
-                            xmid = (KUP_SP - (KUP_SP - maxavail) * 0.5) * SN;
-                            sizeScalar = 1.0 / (1.0 + exp(Kmax_coefft * (prey_SN - xmid)));
-   fprintf(bm->logFile, "Initialise bi-logistic2: species %s cohort %d for prey %s preychrt %d has SN: %e prey_SN: %e, KLP_SP: %e KUP_SP: %e maxavail: %e Kmax: %e xmid: %e sizeScalar: %e max_scalar: %e\n",
-                                   FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[prey].groupCode, preychrt, SN, prey_SN, KLP_SP, KUP_SP, maxavail, Kmax_coefft, xmid, sizeScalar, FunctGroupArray[sp].max_scalar[cohort][prey]);
+	printf("initialScalar0, sp: %d, cohort: %d\n", sp, cohort);  
 
+				FunctGroupArray[sp].max_scalar[cohort] = 0.0; 
+					if (FunctGroupArray[sp].groupAgeType = AGE_STRUCTURED) {
+						SN = initVERTinfo[sp][cohort][SN_id];
+						RN = initVERTinfo[sp][cohort][RN_id];
+						pred_len = Ecology_Get_Size(bm, sp, (SN+RN), cohort);				// returns length in cm
+					} else {
+						SN = initVERTinfo[sp][cohort][SN_id];
+											//printf("initialScalar01, sp: %d, cohort: %d\n", sp, cohort);
+						pred_len = Ecology_Get_Size(bm, sp, SN, cohort);
+					}
+
+				KLP_SP = FunctGroupArray[sp].speciesParams[KLP_id];
+				KUP_SP = FunctGroupArray[sp].speciesParams[KUP_id];	
+
+											//printf("initialScalar1, sp: %d, cohort: %d\n", sp, cohort); 
+
+			fprintf(bm->logFile, "Initialise bi-logistic Pred Len: species %s cohort %d has SN: %e, has length: %e KLP_SP: %e KUP_SP: %e\n",
+				FunctGroupArray[sp].groupCode, cohort, SN, pred_len, KLP_SP, KUP_SP);
+
+
+					for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+					prey_active = (int) (FunctGroupArray[prey].speciesParams[flagactive_id]); 
+											//printf("initialScalar2, sp: %d, cohort: %d, prey: %d\n", sp, cohort, prey); 
+
+					if (prey_active && FunctGroupArray[prey].isVertebrate == TRUE) { // loop only over active vertebrate prey species for which size-based feeding aplies
+						temp_scalar = 0; // temporary scalar to get the maximum value over all cohorts of each prey 
+			
+						for(preychrt = 0; preychrt < FunctGroupArray[prey].numCohortsXnumGenes; preychrt++){
+
+  											//printf("initialScalar3, sp: %d, cohort: %d, prey: %d, preychrt: %d\n", sp, cohort, prey, preychrt); 
+
+								if (FunctGroupArray[prey].groupAgeType = AGE_STRUCTURED) {
+									prey_SN = initVERTinfo[prey][preychrt][SN_id];
+									prey_RN = initVERTinfo[prey][preychrt][RN_id];
+									prey_len = Ecology_Get_Size(bm, prey, (prey_SN + prey_RN), preychrt);				// returns length in cm
+								} else {
+									prey_len = 0;  // size based feeding only applies to vertebrate prey 
+								} 
+
+							maxavail = KLP_SP + (KUP_SP - KLP_SP) * 0.5;
+								if (prey_len <= maxavail * pred_len) {
+									xmid = (KLP_SP + (maxavail - KLP_SP ) * 0.5) * pred_len;
+									sizeScalar = 1.0 / (1.0 + exp(-Kmax_coefft * (prey_len - xmid)));
+											fprintf(bm->logFile, "Initialise bi-logistic1: species %s cohort %d for prey %s preychrt %d has len: %e prey_len: %e, KLP_SP: %e KUP_SP: %e maxavail: %e Kmax: %e xmid: %e sizeScalar: %e max_scalar: %e tempscalar: %e\n",
+											FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[prey].groupCode, preychrt, pred_len, prey_len, KLP_SP, KUP_SP, maxavail, Kmax_coefft, xmid, sizeScalar, FunctGroupArray[sp].max_scalar[cohort], temp_scalar);
+
+								}
+								if (prey_len > maxavail * pred_len) {
+									xmid = (KUP_SP - (KUP_SP - maxavail) * 0.5) * pred_len;
+									sizeScalar = 1.0 / (1.0 + exp(Kmax_coefft * (prey_len - xmid)));
+											fprintf(bm->logFile, "Initialise bi-logistic2: species %s cohort %d for prey %s preychrt %d has len: %e prey_len: %e, KLP_SP: %e KUP_SP: %e maxavail: %e Kmax: %e xmid: %e sizeScalar: %e max_scalar: %e tempscalar: %e\n",
+											FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[prey].groupCode, preychrt, pred_len, prey_len, KLP_SP, KUP_SP, maxavail, Kmax_coefft, xmid, sizeScalar, FunctGroupArray[sp].max_scalar[cohort], temp_scalar);
+
+								}
+											fprintf(bm->logFile, "Initialise bi-logistic4: scalar %e tempscalar: %e\n", FunctGroupArray[sp].max_scalar[cohort], temp_scalar);
+      					
+								if (sizeScalar > temp_scalar)
+								temp_scalar = sizeScalar;
+
+                        
+					 //       if (!FunctGroupArray[sp].max_scalar[cohort][prey] && (bm->pSPVERTeat[sp][prey][chrtstage][preychrt] > 0.0)) {
+										fprintf(bm->logFile, "Initialise bi-logistic3: species %s cohort %d for prey %s preychrt %d has len: %e prey_len: %e, KLP_SP: %e KUP_SP: %e maxavail: %e xmid: %e sizeScalar: %e max_scalar: %e tempscalar: %e\n",
+										FunctGroupArray[sp].groupCode, chrtstage, FunctGroupArray[prey].groupCode, preychrt, pred_len, prey_len, KLP_SP, KUP_SP, maxavail, xmid, sizeScalar, FunctGroupArray[sp].max_scalar[cohort], temp_scalar);
+							//    quit("There is something wrong with your parameterisation as you will never have any prey availability with current parameterisation\n");
+					  //      }
+                        
+							// This check is necessary as you should not get a zero result given test covers both >= and < checks so should cover species of any size either way
+                        
 						}
-fprintf(bm->logFile, "Initialise bi-logistic4: scalar %e \n", FunctGroupArray[sp].max_scalar[cohort][prey]);
-      
-                        if (sizeScalar > FunctGroupArray[sp].max_scalar[cohort][prey])
-                            FunctGroupArray[sp].max_scalar[cohort][prey] = sizeScalar;
-                        
-                 //       if (!FunctGroupArray[sp].max_scalar[cohort][prey] && (bm->pSPVERTeat[sp][prey][chrtstage][preychrt] > 0.0)) {
-  fprintf(bm->logFile, "Initialise bi-logistic3: species %s stage %d for prey %s preychrt %d has SN: %e prey_SN: %e, KLP_SP: %e KUP_SP: %e maxavail: %e xmid: %e sizeScalar: %e max_scalar: %e\n",
-                                   FunctGroupArray[sp].groupCode, chrtstage, FunctGroupArray[prey].groupCode, preychrt, SN, prey_SN, KLP_SP, KUP_SP, maxavail, xmid, sizeScalar, FunctGroupArray[sp].max_scalar[cohort][prey]);
-                        //    quit("There is something wrong with your parameterisation as you will never have any prey availability with current parameterisation\n");
-                  //      }
-                        
-                        // This check is necessary as you should not get a zero result given test covers both >= and < checks so should cover species of any size either way
-                        
-                    }
+ 					} else {
+							temp_scalar = 0; // for prey groups that are not active set the size scalar to 0, which means they are not available 
+							fprintf(bm->logFile, "Initialise bi-logistic6: temp_scalar %e\n", temp_scalar);
+					}
+
+			if (temp_scalar > FunctGroupArray[sp].max_scalar[cohort])
+            FunctGroupArray[sp].max_scalar[cohort] = temp_scalar;
+
+							//		fprintf(bm->logFile, "Initialise bi-logistic5: max_scalar %e tempscalar: %e\n", FunctGroupArray[sp].max_scalar[cohort], temp_scalar);
+      					
+
                 }
             }
         }

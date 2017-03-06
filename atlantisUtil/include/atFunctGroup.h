@@ -288,7 +288,7 @@ typedef struct {
     long double **preyEaten;			/** Prey eaten in each habitat type */
     long double ***preyEatenGlobal;
     
-    double **max_scalar;  /* USed in logistic shaped feeding window curve */
+    double *max_scalar;  /* USed in logistic shaped feeding window curve */ //ASTAMODIFIED
 
     /**
      * The array that is used to store information about which groups eat what and where.

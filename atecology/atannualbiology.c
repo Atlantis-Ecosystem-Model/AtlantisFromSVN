@@ -118,12 +118,14 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
     /** Handle age structured migration and spawning */
 	/* Done like this to get the drandom calls in the same order as the orginal code so that we get consistent results */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		printf("doing loop for sp: %d\n", sp);
 		if (sp == bm->which_check)
 			do_debug = 1;
 
 		/* Check that the group is on */
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
 			switch (FunctGroupArray[sp].groupAgeType) {
+
 			case AGE_STRUCTURED:
 
 				/* Initialise the vertebrate spawning dates */
@@ -368,9 +370,11 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Its no longer the first year to set the first_year flag to false */
 	first_year = 0;
+		
 
 	/* Write out annual stock size file */
 	Ecology_Calculate_Total_Abundance(bm, bm->dt, -1, llogfp);
+
 
 	/* Initialse mortality estimate arrays  - now dealt with in Ecology_Update_Invert_Cohorts()*/
 	//Init_Mortality_Estimates(bm);

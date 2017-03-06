@@ -727,7 +727,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		FunctGroupArray[i].preyEaten = Util_Alloc_Init_2D_Long_Double(bm->num_active_habitats, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		FunctGroupArray[i].preyEatenGlobal = Util_Alloc_Init_3D_Long_Double(bm->num_active_habitats, bm->num_active_habitats, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
         
-        FunctGroupArray[i].max_scalar = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+        FunctGroupArray[i].max_scalar = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0); //ASTAMODIFIED
 
 		switch (FunctGroupArray[i].groupAgeType) {
 		case AGE_STRUCTURED:
@@ -1076,7 +1076,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		//free1d(FunctGroupArray[i].GrazeLive);
 		d_free1longd(FunctGroupArray[i].GrazeLive);
 
-        free2d(FunctGroupArray[i].max_scalar);
+        free1d(FunctGroupArray[i].max_scalar);
         
 
 		free1d(FunctGroupArray[i].dead);
