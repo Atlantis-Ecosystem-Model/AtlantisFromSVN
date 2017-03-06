@@ -393,7 +393,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 				printf("Call annual biological activities");
 
 			Ecology_Annual(bm, logfp);
-printf("Finished ecology annual"); //Asta
 		}
 
 

@@ -510,11 +510,11 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int prey, int bpreychrt, double SN, double ***SP, FILE *llogfp) {
 	double eatthis, step1;
 	double fish_available = 0.0;
-	double KLP_SN, KUP_SN, KLP_SP, KUP_SP, prey_SN, prey_RN, pred_RN, prey_len, pred_len, rel_size, Kmax_coefft = 0.0, sizeScalar, maxavail, xmid;
+	double KLP_SN, KUP_SN, KLP_SP, KUP_SP, prey_SN, prey_RN, pred_RN, prey_len, pred_len, rel_size, Kmax_coefft = 0.0, sizeScalar, maxavail, xmid, li_a, li_b, invert_weight;
 	int preyage, boxin, /*maxstock_id, */preystock, pHsensitive_sp;
 	double pHscalar;
 	int do_test = 0;
-    double max_scalar_len = FunctGroupArray[guildcase].max_scalar[chrt];
+   // double max_scalar_len = FunctGroupArray[guildcase].max_scalar[chrt];  // ASTATODO - potentially this max scalar is a problem 
 
 	boxin = bm->current_box;
 	KLP_SN = FunctGroupArray[guildcase].speciesParams[KLP_id] * SN;
@@ -560,22 +560,23 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
                         
 						} else { // Use bi-logistic form developed by Asta Audzijonyte
 							//sizeScalar = 1.0;
-	printf("bilogfeed0, sp: %d, cohort: %d\n", guildcase, chrt); 
-
 							Kmax_coefft = FunctGroupArray[guildcase].speciesParams[Kmax_coefft_id];
   							KLP_SP = FunctGroupArray[guildcase].speciesParams[KLP_id];
 							KUP_SP = FunctGroupArray[guildcase].speciesParams[KUP_id];
 
 							//get predator length information, as bilogistic feeding is based on length
-							if (FunctGroupArray[guildcase].groupAgeType = AGE_STRUCTURED) {
+							if (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED) {
 								pred_RN = SP[guildcase][chrt][RN_id];
 								pred_len = Ecology_Get_Size(bm, guildcase, (SN + pred_RN), chrt);				// returns length in cm
 							} else {
-								pred_len = Ecology_Get_Size(bm, guildcase, SN, chrt);
+							//	pred_len = Ecology_Get_Size(bm, guildcase, SN, chrt);
+								li_a = bm->li_a_invert;
+								li_b = bm->li_b_invert;
+								invert_weight = (SN * k_wetdry * 2) / 1000.0;  // We assumed that RN/SN ratio in invertebrates is 1:1. 
+								pred_len = pow((invert_weight / (li_a + small_num)), li_b);
 							}
-	printf("bilogfeed1, sp: %d, cohort: %d\n", guildcase, chrt); 
-/*
-					maxavail = KLP_SP + (KUP_SP - KLP_SP) * 0.5;
+/*	
+						maxavail = KLP_SP + (KUP_SP - KLP_SP) * 0.5;
                         if (SP[prey][bpreychrt][SN_id] <= maxavail * SN) {
                             xmid = (KLP_SP + (maxavail - KLP_SP ) * 0.5) * SN;
                             sizeScalar = 1.0 / (1.0 + exp(-Kmax_coefft * (SP[prey][bpreychrt][SN_id] - xmid)));
@@ -586,42 +587,38 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
                         }
 */
 							//get prey length information as bilogistic feeding is based on length
-							if (FunctGroupArray[prey].groupAgeType = AGE_STRUCTURED) {
+							if (FunctGroupArray[prey].groupAgeType == AGE_STRUCTURED) {
 										prey_SN = SP[prey][bpreychrt][SN_id];
 										prey_RN = SP[prey][bpreychrt][RN_id];
 										prey_len = Ecology_Get_Size(bm, prey, (prey_SN + prey_RN), bpreychrt);				// returns length in cm
 							} else {
 										prey_len = 0;  // size based feeding only applies to vertebrate prey, so prey's length is set to 0
 							} 
- printf("bilogfeed2, sp: %d, cohort: %d\n", guildcase, chrt); 
-							
+ 							
 							maxavail = KLP_SP + (KUP_SP - KLP_SP) * 0.5;
 						
 							if (prey_len <= maxavail * pred_len) {
 								xmid = (KLP_SP + (maxavail - KLP_SP ) * 0.5) * pred_len;
 								sizeScalar = 1.0 / (1.0 + exp(-Kmax_coefft * (prey_len - xmid)));
 									
-									fprintf(bm->logFile, "BILOGFEED1a: species %s cohort %d for prey %s preychrt %d has len: %e prey_len: %e, KLP_SP: %e KUP_SP: %e maxavail: %e Kmax: %e xmid: %e sizeScalar: %e max_scalar: %e\n",
-									FunctGroupArray[guildcase].groupCode, chrt, FunctGroupArray[prey].groupCode, bpreychrt, pred_len, prey_len, KLP_SP, KUP_SP, maxavail, Kmax_coefft, xmid, sizeScalar, max_scalar_len);
- printf("bilogfeed3, sp: %d, cohort: %d\n", guildcase, chrt); 
-							}
+				//					fprintf(bm->logFile, "BILOGFEED1a: species %s cohort %d for prey %s preychrt %d has len: %e prey_len: %e, KLP_SP: %e KUP_SP: %e maxavail: %e Kmax: %e xmid: %e sizeScalar: %e\n",
+				//					FunctGroupArray[guildcase].groupCode, chrt, FunctGroupArray[prey].groupCode, bpreychrt, pred_len, prey_len, KLP_SP, KUP_SP, maxavail, Kmax_coefft, xmid, sizeScalar);
+ 							}
 							
 							if (prey_len > maxavail * pred_len) {
 								xmid = (KUP_SP - (KUP_SP - maxavail) * 0.5) * pred_len;
 								sizeScalar = 1.0 / (1.0 + exp(Kmax_coefft * (prey_len - xmid)));
 
-									fprintf(bm->logFile, "BILOGFEED1b: species %s cohort %d for prey %s preychrt %d has len: %e prey_len: %e, KLP_SP: %e KUP_SP: %e maxavail: %e Kmax: %e xmid: %e sizeScalar: %e max_scalar: %e\n",
-									FunctGroupArray[guildcase].groupCode, chrt, FunctGroupArray[prey].groupCode, bpreychrt, pred_len, prey_len, KLP_SP, KUP_SP, maxavail, Kmax_coefft, xmid, sizeScalar, max_scalar_len);
- printf("bilogfeed4, sp: %d, cohort: %d\n", guildcase, chrt); 
-							}
+						//			fprintf(bm->logFile, "BILOGFEED1b: species %s cohort %d for prey %s preychrt %d has len: %e prey_len: %e, KLP_SP: %e KUP_SP: %e maxavail: %e Kmax: %e xmid: %e sizeScalar: %e \n",
+						//			FunctGroupArray[guildcase].groupCode, chrt, FunctGroupArray[prey].groupCode, bpreychrt, pred_len, prey_len, KLP_SP, KUP_SP, maxavail, Kmax_coefft, xmid, sizeScalar);
+ 							}
 
 
                 // Correct with pre-calculated max_salar - this is crude as not dynamic, but faster than calculating over all age classes with every Eat() iteration
                              
-				sizeScalar /= (max_scalar_len + small_num);
- printf("bilogfeed5, sp: %d, cohort: %d\n", guildcase, chrt); 
-
-    			fprintf(llogfp, "BILOGFEED2 Time: %e, %s, sizeScalar: %e, max_scalar_len: %e, KUP_or: %e, KLP_or: %e\n", bm->dayt, FunctGroupArray[guildcase].groupCode, sizeScalar, max_scalar_len, FunctGroupArray[guildcase].speciesParams[KUP_id], FunctGroupArray[guildcase].speciesParams[KLP_id]);                           
+			//	sizeScalar /= (max_scalar_len + small_num);
+ 
+    		//	fprintf(llogfp, "BILOGFEED2 Time: %e, %s, sizeScalar: %e, KUP_or: %e, KLP_or: %e\n", bm->dayt, FunctGroupArray[guildcase].groupCode, sizeScalar, FunctGroupArray[guildcase].speciesParams[KUP_id], FunctGroupArray[guildcase].speciesParams[KLP_id]);                           
                         
 						}
                         

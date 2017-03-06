@@ -504,7 +504,10 @@ double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, 
 			Spwn = RSprop_SP * RN - RepCost;
 				if (Spwn < 0.0)
 				Spwn = 0.0;
-			} 
+
+ 	fprintf(llogfp, "SPAWN %s, KSPA: %e, FSP: %e, RSprop: %e, SN: %e, RN: %e, FSPB: %e, X_RS: %e, RepCost: %e, Spwn: %e\n", 
+		FunctGroupArray[species].groupCode, FSP_SP, KSPA_SP, RSprop_SP, SN, RN, FSPB_SP, X_RS, RepCost, Spwn);                           
+   			} 
 		
 		else {
 	// BECCHECK - do I need to add else here? 
@@ -817,7 +820,8 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 
                 }
                 
-                // Now average over all boxes - if needed
+                // Now calculated internal spawn and the minimum age of reproduction among the boxes - age should be about the same in all boxes
+				// the minimum age is an approximation but should work in most cases, especially if vertebrate condition is homogenised 
                 if (!cohort_done){
                     sn_id = FunctGroupArray[species].structNTracers[cohort];
                     rn_id = FunctGroupArray[species].resNTracers[cohort];
@@ -837,7 +841,11 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
                                 if (Spwn && (age_first_recruit > cohort)){
                                     age_first_recruit = cohort;
                                     cohort_done = 1;
+		fprintf(llogfp, "INITSPAWN %s, cohort: %d, RepCost: %e SN: %e RN: %e Spwn: %e age_first_recruit: %d, cohort_done: %d\n", 
+			FunctGroupArray[species].groupCode, cohort, RepCost, SN, RN, Spwn, age_first_recruit, cohort_done);                           
+
                                     break;
+	  
                                 }
                             }
                         }
