@@ -707,6 +707,8 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 	int k = 0;
 	double tleft = bm->dt;
 	double dt;
+	int totnz = bm->wcnz + bm->sednz;
+	int i, j;
 
 	if (verbose)
 		fprintf(stderr, "Entering tracerForcingBM\n");
@@ -793,5 +795,12 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 		if (inputData->tleft <= 0)
 			get_property(bm, inputData);
 	}
+	/* Reset the checked array */
+	for (i = 0; i < bm->nbox; i++) {
+		for (j = 0; j < totnz; j++) {
+			bm->checkedalready[i][j] = 0;
+		}
+	}
+
 }
 
