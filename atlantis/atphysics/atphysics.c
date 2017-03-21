@@ -528,6 +528,8 @@ void initPhysics(MSEBoxModel *bm) {
 void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***newicetr, FILE *llogfp) {
 
 	int tracerIndex;
+	int totnz = bm->wcnz + bm->sednz;
+	int i, j;
     
 	/* Add source/sink terms for this time */
 	if (bm->injection == 1)
@@ -630,6 +632,13 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 		}
 	}
     
+
+	/* Reset the checked array */
+	for (i = 0; i < bm->nbox; i++) {
+		for (j = 0; j < totnz; j++) {
+			bm->checkedalready[i][j] = 0;
+		}
+	}
 	/* Apply the scalars */
 	Ecology_Apply_Environ_Scalars(bm, newwctr, newsedtr);
 
