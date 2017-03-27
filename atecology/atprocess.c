@@ -805,8 +805,41 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
         CLEAR = sp * C_sp * tot_prey / ( 1.0 + C_sp * ht_sp * tot_prey );
         break;
     case eat_orig_holling2: // ASTA added here 
-        CLEAR = sp * vl_sp * tot_prey / ( 1.0 + vl_sp * ht_sp * tot_prey );
-        break;
+      //original:  CLEAR = sp * vl_sp * tot_prey / ( 1.0 + vl_sp * ht_sp * tot_prey );
+		step1 = vl_sp * tot_prey / ( 1.0 + vl_sp * ht_sp * tot_prey ); // clearance rate per individual 
+
+	//	if (sp_id == 11) { 
+	//fprintf(llogfp,"HOLLINGstep1 Time: %e, box: %d, layer: %d, species: %s, cohort: %d, preddens: %e, step1: %Le, tot_prey: %Le, C_sp: %e, vl_sp: %e, ht_sp: %e\n", 
+	//	bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].groupCode, cohort, sp, step1, tot_prey, C_sp, vl_sp, ht_sp);
+	//	}
+
+		if (step1 > C_sp) {
+				if ((bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+				fprintf(llogfp,"CLEAR RESET Time: %e, box: %d, layer: %d, species: %s, cohort: %d, preddens: %e, tot_prey: %Le, step1: %Le, C_sp: %e\n", 
+						bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].groupCode, cohort, sp, tot_prey, step1, C_sp);
+				}
+		step1 = C_sp;
+		// in this formulation C_sp is the maximum cohort specific intake rate in mg/day (it is converted here to mg/second)
+		// when parameterising it should be set at ca 5-8% of maximum allowed SN+RN for youngest cohorts and 1-2% of oldest cohorts
+		}
+
+	// Now convert the individual intake in step 1 to intake per m3, so multiply it by sp which is individuals/m3
+		CLEAR = step1 * sp;
+	
+	//	fprintf(llogfp,"HOLLINGstep2 Time: %e, box: %d, layer: %d, species: %s, cohort: %d, predden: %e, step1: %Le, tot_prey: %Le, clear: %Le, C_sp: %e\n", 
+	//	bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].groupCode, cohort, sp, step1, tot_prey, CLEAR, C_sp);
+
+
+	//fprintf(llogfp,"Time: %e, box: %d, species: %s, cohort: %d, preddens: %e, tot_prey: %e, live_prey: %e, clear: %e, C_sp: %e, mum_sp: %e, vl_sp: %e, ht_sp: %e\n", 
+	//	bm->dayt, bm->current_box, FunctGroupArray[sp_id].groupCode, cohort, sp, tot_prey, living_prey, CLEAR, C_sp, mum_sp, vl_sp, ht_sp);
+	
+	//ASTAPRINTS2
+	//	if (sp_id == 5 && ((bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
+	//		fprintf(llogfp,"CLEAR Time, %e, box, %d, species, %s, cohort, %d, preddens, %e, tot_prey, %e (living_prey: %e, plant_prey: %e, labdet: %e,  refdet: %e), step1, %e, clear, %e, C_sp, %e, ratio, %e\n", 
+	//	bm->dayt, bm->current_box, FunctGroupArray[sp_id].groupCode, cohort, sp, tot_prey, living_prey, plant_prey, labdet, refdet, step1, CLEAR, C_sp, step1/CLEAR);
+	//						}
+
+	    break;
 	case eat_std_holling3:
         CLEAR = sp * C_sp * tot_prey_sq / ( 1.0 + C_sp * ht_sp * tot_prey_sq );
         break;
@@ -825,9 +858,11 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		break;
 
 	}
+
+	
 //ASTAACTIVATE
-//	fprintf(llogfp,"Time: %e, box: %d, species: %s, predbiom: %e, tot_prey: %e, live_prey: %e, clear: %e, C_sp: %e, mum_sp: %e\n", 
-//		bm->dayt, bm->current_box, FunctGroupArray[sp_id].groupCode, sp, tot_prey, living_prey, CLEAR, C_sp, mum_sp);
+	//fprintf(llogfp,"Time: %e, box: %d, species: %s, cohort: %d, preddens: %e, tot_prey: %e, live_prey: %e, clear: %e, C_sp: %e, mum_sp: %e, vl_sp: %e, ht_sp: %e\n", 
+	//	bm->dayt, bm->current_box, FunctGroupArray[sp_id].groupCode, cohort, sp, tot_prey, living_prey, CLEAR, C_sp, mum_sp, vl_sp, ht_sp);
 
 
     if (bm->flag_satiation && (CLEAR > (sp * mum_sp / E1_sp))) {
@@ -937,10 +972,19 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 					for (habitat = WC; habitat <= max_hab; habitat++) {
 						spGRAZEinfo[preyID][kij][habitat] = EATINGinfo[preyID][kij][habitat] * (double)(scaled_clear / tot_prey);
+		//ASTAPRINTS
+		//				if (sp_id == 6 && ((preyID == 21) || (preyID == 23))) {
+		//					fprintf(llogfp,"CLEARFINAL Time: %e, box: %d, layer: %d, species: %s eating %s, habitat: %d, predcase: %d, cohort: %d, eatingarr: %e, scaled_clear: %e, finaleat: %e\n", 
+		//						bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].groupCode, FunctGroupArray[preyID].groupCode, habitat, flagcase, cohort, EATINGinfo[preyID][kij][habitat], scaled_clear, spGRAZEinfo[preyID][kij][habitat]);
+		//					}
+					
 					}
 					spCATCHGRAZEinfo[preyID][kij] = CATCHEATINGinfo[preyID][kij] * (double)(scaled_clear / tot_prey);
 					scalar = pHscalar / tot_prey;
                     tprey = tot_prey;
+
+
+
 					break;
                 case eat_std_holling3:
                         for (habitat = WC; habitat <= max_hab; habitat++) {

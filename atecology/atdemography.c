@@ -505,10 +505,15 @@ double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, 
 				if (Spwn < 0.0)
 				Spwn = 0.0;
 
- 	fprintf(llogfp, "SPAWN %s, KSPA: %e, FSP: %e, RSprop: %e, SN: %e, RN: %e, FSPB: %e, X_RS: %e, RepCost: %e, Spwn: %e\n", 
-		FunctGroupArray[species].groupCode, FSP_SP, KSPA_SP, RSprop_SP, SN, RN, FSPB_SP, X_RS, RepCost, Spwn);                           
-   			} 
-		
+				//ASTAREMOVE
+	//			if (species == 5 ) { // print outputs for FSR, sprat only
+ 	//fprintf(llogfp, "SPAWN %s, KSPA, %e, FSP, %e, RSprop, %e, SN, %e, RN, %e, FSPB, %e, X_RS, %e, RepCost, %e, Spwn, %e\n", 
+	//	FunctGroupArray[species].groupCode, FSP_SP, KSPA_SP, RSprop_SP, SN, RN, FSPB_SP, X_RS, RepCost, Spwn);                           
+	//			}
+				} 
+	
+
+
 		else {
 	// BECCHECK - do I need to add else here? 
 
@@ -856,7 +861,7 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
             if(age_first_recruit < MAXINT) {
                 FunctGroupArray[species].speciesParams[age_sexmat_id] = (double)(age_first_recruit);
             } else {
-                quit ("Time: %e %s has no valid spawning ages as none produce spawn\n", bm->dayt, FunctGroupArray[species].groupCode);
+                printf ("Time: %e %s has no valid spawning ages as none produce spawn\n", bm->dayt, FunctGroupArray[species].groupCode);
                 
             }
             
@@ -1841,10 +1846,10 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
 	}
 
 	for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
-		fprintf(llogfp, "At %e species %s genotype %d has %e YOY (biom = %e) which should arrive %d to %d\n",
-				bm->dayt, FunctGroupArray[species].groupCode, ngene, yoy[ngene],
-				yoy[ngene] * (KWRR_sp + KWSR_sp) * bm->X_CN * mg_2_tonne,
-				EMBRYO[species].StartDay[ngene][expect_id], EMBRYO[species].EndDay[ngene][expect_id]);
+		//fprintf(llogfp, "At %e species %s genotype %d has %e YOY (biom = %e) which should arrive %d to %d\n",
+		//		bm->dayt, FunctGroupArray[species].groupCode, ngene, yoy[ngene],
+		//		yoy[ngene] * (KWRR_sp + KWSR_sp) * bm->X_CN * mg_2_tonne,
+		//		EMBRYO[species].StartDay[ngene][expect_id], EMBRYO[species].EndDay[ngene][expect_id]);
 	}
 
 	/* Update Pseudo assessment estimates */

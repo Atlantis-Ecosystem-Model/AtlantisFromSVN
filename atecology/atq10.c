@@ -399,7 +399,9 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 				}
 			} else {
 			/* Vertebrate parameters */
-				FunctGroupArray[sp].speciesParams[vla_id] = FunctGroupArray[sp].speciesParams[vla_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamScalar;
+				//FunctGroupArray[sp].speciesParams[vla_id] = FunctGroupArray[sp].speciesParams[vla_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamScalar;
+				//ASTAFIX = for now lets not apply any corrections 
+				FunctGroupArray[sp].speciesParams[vla_id] = FunctGroupArray[sp].speciesParams[vla_T15_id];
 
 				sp_q10eff = (int) FunctGroupArray[sp].speciesParams[flagq10eff_id];
 				if((FunctGroupArray[sp].Tcorr * pHscalar) < 1.0)

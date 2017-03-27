@@ -288,7 +288,7 @@ static double Calculate_Migration_Proportion(MSEBoxModel *bm, FILE *llogfp, doub
 static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int ij, double ***preyamt) {
 
 	double step1, clear, preyavail;
-	int prey, chrtstage, preystage, k, predSNID, preymaxSNID, preyminSNID;
+	int prey, chrtstage, preystage, k, predSNID, preymaxSNID, preyminSNID, predcase_sp; //Asta added predcase_sp
 	int preychrtstage = 0;
 	double invertPreyAmount, prey_fits, preyMaxSn, preyMinSn, predSn;
 	double E1_sp = FunctGroupArray[sp].speciesParams[E1_id];
@@ -297,6 +297,9 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 	double KDEP_sp = FunctGroupArray[sp].speciesParams[KDEP_id];
 	double C_SP = 0;
 	double mum_SP = 0;
+	double vla, vlb, hta, htb; //ASTA
+	double VL_SP = 0.0;
+	double HT_SP = 0.0;
 	double VERTfoodAnim = 0.0;
 	double VERTfoodPlant = 0.0;
 	double VERTfoodDead = 0.0;
@@ -345,6 +348,12 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 							predSn = bm->boxes[ij].tr[k][predSNID];
 							preyMinSn = bm->boxes[ij].tr[k][preyminSNID];
 							preyMaxSn = bm->boxes[ij].tr[k][preymaxSNID];
+
+							//BETHFIX - if length-based bilogistic feeding window is used and KLP and KUP parameters are based on length
+							// then this option will calculate fit incorrectly. 
+							// I am not changing this now as I am applying densdep movemebt for planktivores only, but should probably 
+							// be fixed at some stage
+
 
 							if ((preyMaxSn < FunctGroupArray[sp].speciesParams[KLP_id] * predSn) ||         // All smaller than the window
 									(preyMinSn > FunctGroupArray[sp].speciesParams[KUP_id] * predSn)) {    // All larger than the window
@@ -432,15 +441,63 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 		}
 	}
 	/* Feeding rates resulting from this level of food supply */
-	clear = (VERTfoodAnim + VERTfoodPlant + VERTfoodDead) * C_SP
-			/ (1.0 + (VERTfoodAnim * E1_sp + VERTfoodPlant * E2_sp + VERTfoodDead * E3_sp) * C_SP / mum_SP);
+	
+	//ASTA added a feeding case switch, to make sure this is done based on the selected feeding mode
 
-	//if ((clear < 0) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
-    if (clear < 0) {
-		fprintf(llogfp,
-				"Calculate_Species_Clearance_Rate sp = %s, cohort = %d, box = %d, VERTfoodAnim[ij][cohort] = %.20e, VERTfoodPlant[ij][cohort] = %.20e, VERTfoodDead[ij][cohort] = %.20e, clear = %.20e, E1_sp = %e, mum_SP: %.20e, C_sp: %.20e\n",
-				FunctGroupArray[sp].groupCode, cohort, ij, VERTfoodAnim, VERTfoodPlant, VERTfoodDead, clear, E1_sp, mum_SP, C_SP);
-	}
+	predcase_sp = (int) (FunctGroupArray[sp].speciesParams[predcase_id]);
+		switch (predcase_sp) {
+		case eat_parslow_holling2:
+			clear = (VERTfoodAnim + VERTfoodPlant + VERTfoodDead) * C_SP
+				/ (1.0 + (VERTfoodAnim * E1_sp + VERTfoodPlant * E2_sp + VERTfoodDead * E3_sp) * C_SP / mum_SP);
+			
+				//if ((clear < 0) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
+				// if (clear < 0) {
+				//fprintf(llogfp,
+				//"Calculate_Species_Clearance_Rate sp = %s, cohort = %d, box = %d, VERTfoodAnim[ij][cohort] = %.20e, VERTfoodPlant[ij][cohort] = %.20e, VERTfoodDead[ij][cohort] = %.20e, clear = %.20e, E1_sp = %e, mum_SP: %.20e, C_sp: %.20e\n",
+				//FunctGroupArray[sp].groupCode, cohort, ij, VERTfoodAnim, VERTfoodPlant, VERTfoodDead, clear, E1_sp, mum_SP, C_SP);
+
+			
+			break;
+		case eat_orig_holling2:
+			//first get species search volume and handling time parameters 
+			vla = FunctGroupArray[sp].speciesParams[vla_id];
+			vlb = FunctGroupArray[sp].speciesParams[vlb_id];
+			hta = FunctGroupArray[sp].speciesParams[hta_id];
+			htb = FunctGroupArray[sp].speciesParams[htb_id];
+			predSNID = FunctGroupArray[sp].structNTracers[cohort];
+
+			// Search volume of a species
+			VL_SP = vla * pow(predSNID, vlb); //!! NOTE, this is not divided by numsec because daily values are used
+			// Handling time of a species
+			HT_SP = hta * pow(predSNID, -htb); //!! NOTE wgteffects are not inclued here 
+
+			//ASTAmodified to fit predcase 13
+		clear = (VERTfoodAnim + VERTfoodPlant + VERTfoodDead) * VL_SP
+			/ (1.0 + (VERTfoodAnim  + VERTfoodPlant  + VERTfoodDead ) * VL_SP * HT_SP);
+
+			fprintf(llogfp, "DENS_DEP_eat sp = %s, cohort = %d, box = %d, VERTfoodAnim[ij][cohort] = %.20e, VERTfoodPlant[ij][cohort] = %.20e, VERTfoodDead[ij][cohort] = %.20e, clear = %e, VL_sp = %e, HT_SP: %e, SN_SP: %e\n",
+				FunctGroupArray[sp].groupCode, cohort, ij, VERTfoodAnim, VERTfoodPlant, VERTfoodDead, clear, VL_SP, HT_SP, predSNID);
+
+
+			break;
+        
+		case eat_parslow_holling1:
+        case eat_parslow_holling3:
+        case eat_ecosim:
+        case eat_minmax:
+        case eat_holling3size:
+        case eat_std_holling1:
+        case eat_std_holling2:
+        case eat_std_holling3:
+        case eat_std_holling4:
+        case eat_ratio_dependent: /* Ones that need predator biomass and competition */
+        case eat_hassel_varley:
+        case eat_crowley_martin:
+        default:
+            quit("Density dependent movement is currently only possible for predcase_sp 0 and 13, and your predcase for species %d is\n", sp, predcase_sp);
+            break;
+	
+			}
 
 	return clear;
 }
