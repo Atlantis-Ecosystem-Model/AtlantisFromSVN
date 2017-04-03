@@ -210,8 +210,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 	/* Check the time */
 	Ecology_Time_Check(bm, bm->t, bm->dt, logfp);
-
-	/* Print current time */
+    
+    /* Print current time */
 	printf("t = %.10g, hd.t = %.10g, TofY: %d, %% Done: %f\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY, 100.0 * bm->t/ bm->tstop);
 	if (verbose > 1)
 		fprintf(logfp, "t = %.10g, hd.t = %.10g, TofY: %d\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY);
@@ -267,7 +267,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 			bm->tout += bm->toutinc;
 	}
 
-	/* Write fisheries output if necessary */
+    /* Write fisheries output if necessary */
 	if (bm->fishout && (bm->t + bm->dt / 2.0 > bm->tfishout)) {
 		if (verbose > 0)
 			printf("writing fisheries output\n");
@@ -298,8 +298,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 		while (bm->tfishout < bm->t + bm->dt / 2.0)
 			bm->tfishout += bm->toutfinc;
 	}
- 
-	/* Copy MSEBoxModel values to new values - I can use memcpy
+    
+    /* Copy MSEBoxModel values to new values - I can use memcpy
 	 * here as the arrays are allocated with my routines which
 	 * guarantee contiguous memory
 	 */
@@ -312,7 +312,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		memcpy(newlandtr[0], bm->landtr[0], sizeof(double) * (long unsigned int)bm->nbox * (long unsigned int)bm->nland);
 	}
 
-	/* Calculate stock values for each group */
+    /* Calculate stock values for each group */
 	Util_Calculate_StockID(bm);
 
 	if (verbose > 1)
@@ -325,7 +325,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		Assess_Resources(bm, logfp);
 	}
     
- 	/* Annual fisheries management decisions (TACS and seasonal closure dates)
+    /* Annual fisheries management decisions (TACS and seasonal closure dates)
 	 - has to occur after migrations as that's when total biomasses calculated
 	 when using perfect knowledge managers */
 	if (verbose > 1)
@@ -359,7 +359,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		}
 	}
 
-	/* Calculate total effort */
+    /* Calculate total effort */
 	if (verbose > 1)
 		printf("Call effort allocation and economics (if appropriate)\n");
 
@@ -384,7 +384,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		}
 	}
 
-	if (do_biology) {
+    if (do_biology) {
 
 		/* Annual biological events such as spawning and migration dates set */
 		if ((bm->TofY == 0) && bm->flagday) {
@@ -394,8 +394,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 			Ecology_Annual(bm, logfp);
 		}
-
-
+        
 		if (verbose > 1)
 			printf("Call migration of vertebrates\n");
 
@@ -460,15 +459,15 @@ int runNextTimeStep(MSEBoxModel *bm){
 	 check_vals(&bm,newwctr,bm->wcnz,"water, after biology\n");
 	 check_vals(&bm,newsedtr,bm->sednz,"sediment, after biology\n");
 	 */
-
-	if (verbose > 1)
+    
+    if (verbose > 1)
 		printf("Call physics\n");
 
 	/* Step physics */
 	if (do_physics)
 		physics(bm, newwctr, newsedtr, newicetr, newlandtr, logfp);
     
-	#ifdef CLAM_LINK_ENABLED
+    #ifdef CLAM_LINK_ENABLED
 	//if(do_CLAMLinkage){
 	//    CLAM_Check_Indicators(&bm);
 	//}
@@ -484,7 +483,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	/* Boundary stuff */
 	boundaries(bm, newwctr, newsedtr, newicetr, newlandtr, logfp);
     
-	//fprintf(bm->logFile, "end of boundaries - Arsenic in wc 1:0 = %e\n", newwctr[1][0][1499]);
+    //fprintf(bm->logFile, "end of boundaries - Arsenic in wc 1:0 = %e\n", newwctr[1][0][1499]);
 	//fprintf(bm->logFile, "end of boundaries - Arsenic in sed 1:0 = %e\n", newsedtr[1][0][1499]);
 
 	/* Copy new values to MSEBoxModel */
@@ -509,7 +508,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	bm->t += bm->dt;
 	bm->nt++;
 
-	/* Check to see if can continue run or need to come to premature stop.
+    /* Check to see if can continue run or need to come to premature stop.
 	To do this check to see if can open dummy halt file in current directory */
 	if( (haltfp=Util_fopen(bm, "delete_to_halt_run","r")) == NULL ){
 		printf("warning: Can't open delete_to_halt_run file so ending the run\n");

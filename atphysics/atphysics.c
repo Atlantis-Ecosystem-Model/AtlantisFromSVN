@@ -529,11 +529,11 @@ void initPhysics(MSEBoxModel *bm) {
 void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***newicetr, double **newlandtr, FILE *llogfp) {
 
 	int tracerIndex;
-    
-	/* Add source/sink terms for this time */
+
+    /* Add source/sink terms for this time */
 	if (bm->injection == 1)
 		sourceSink(bm, newwctr, llogfp);
-
+    
     /* Handle light from input forcing files*/
     solarIrradiance(bm, newwctr, llogfp);
 
@@ -572,7 +572,6 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	/* Bioturbation - only do it if switched on */
 	if (bm->bioturbation == 1)
 		bioturb(bm, newwctr, newsedtr);
-
 
 	/* FIX - There may be other non-biological processes,
 	 * such as pressure gradient driven flows, which cause
@@ -617,7 +616,6 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->advect_diffusion == 1)
 		transportBM(bm, newwctr, llogfp);
 
-    
  	/* Temperature forcing in the water column.
 	 */
 	if (bm->use_tempfiles){
