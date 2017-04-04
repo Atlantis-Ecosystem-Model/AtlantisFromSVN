@@ -861,8 +861,15 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	*waste = SBtoDR + FDStoDR;
 
 	if (bm -> flag_dynamicXRS) { // ASTATODO - add another flag in case people want to use it without dynamic XRS
-			opt_cond = X_RS * SN; // this is the optimal (maximum) RN 
-			starving = Kthreshm * exp(-RSstarve * (RN /opt_cond)); // Asta - here mStarve has a different meaning, and its values should best be between 1 (flat slope) and 20 (steep slope)
+		if (bm->dayt >= bm->checkstart) {	
+				opt_cond = X_RS * SN; // this is the optimal (maximum) RN 
+				starving = Kthreshm * exp(-RSstarve * (RN /opt_cond));
+			}
+			else {
+				starving = 0;
+		}
+			
+			// Asta - here mStarve has a different meaning, and its values should best be between 1 (flat slope) and 20 (steep slope)
 		// if slope is steep (mStarve is high) then starvation mortality only affects individuals with low RN/SN ratio. 
 		// In All cases starving = Kthreshm when RN=0
 

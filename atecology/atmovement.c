@@ -466,14 +466,14 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 			htb = FunctGroupArray[sp].speciesParams[htb_id];
 			predSNID = FunctGroupArray[sp].structNTracers[cohort];
 
-            // Find max size in the box
+            // Find max size in the box - NO, I need to get a maximum (or average, or any!) size across the entire model domain!
             predSn = 0;
             for (k = 0; k < bm->boxes[ij].nz; k++) {
                 if (predSn < bm->boxes[ij].tr[k][predSNID])
                     predSn = bm->boxes[ij].tr[k][predSNID];
             }
             if(!predSn)
-                predSn = 1.0; // to avoid NAN
+                predSn = 0.1; // to avoid NAN
 
 			// Search volume of a species (Note changed from predSNID as that is the tracer index not the tracer value)
 			VL_SP = vla * pow(predSn, vlb); //!! NOTE, this is not divided by numsec because daily values are used

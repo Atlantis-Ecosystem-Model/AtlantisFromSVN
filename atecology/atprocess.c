@@ -814,10 +814,10 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	//	}
 
 		if (step1 > C_sp) {
-				if ((bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+			//	if ((bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 				fprintf(llogfp,"CLEAR RESET Time: %e, box: %d, layer: %d, species: %s, cohort: %d, preddens: %e, tot_prey: %Le, step1: %Le, C_sp: %e\n", 
 						bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].groupCode, cohort, sp, tot_prey, step1, C_sp);
-				}
+			//	}
 		step1 = C_sp;
 		// in this formulation C_sp is the maximum cohort specific intake rate in mg/day (it is converted here to mg/second)
 		// when parameterising it should be set at ca 5-8% of maximum allowed SN+RN for youngest cohorts and 1-2% of oldest cohorts
