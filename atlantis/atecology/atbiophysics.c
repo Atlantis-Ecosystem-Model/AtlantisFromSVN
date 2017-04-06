@@ -165,7 +165,8 @@ void Calculate_Box_Light(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	double intensity = 1.353 * ((1.0 - step2) * step1 + step2); // Sunlight intensity at sea level
 
 	/* Exterterrestrial shortwave radiation levels */
-	double Io = 1367.0 * (1.0 + 0.034 * cos((360.0 * dn / 365.0) * deg2rad)) * bm->swr_scalar;
+	//double Io = 1367.0 * (1.0 + 0.034 * cos((360.0 * dn / 365.0) * deg2rad)) * bm->swr_scalar;
+    double Io = bm->swr_const * (1.0 + bm->swr_cos_coefft * cos((360.0 * dn / 365.0 - bm->swr_cos_offset) * deg2rad)) * bm->swr_scalar;
 
 	/* Available irradiance (PAR) - level available from Griffiths et al ice algal model */
 	pBox->swr = intensity * Io;
@@ -510,8 +511,9 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		double *ansH2Otemp, FILE *llogfp) {
 	int  checked_already;
 	double surfH2Otemp, deepH2Otemp, basetemp, T_scale;
-	double base_pH;
+	double base_pH, pH_scale, ans_pH;
 	double *Y1; /* Pointer to initial variables of a WC cell */
+    double timeNow = bm->dayt + (bm->dt/86400.0);
 
 	/* make sure we grab the tracers for the correct layer type */
 	if(flagmodel == WC)
@@ -537,7 +539,7 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 	} else {
 		basetemp = Y1[Temp_i];
 	}
-
+    
 	if (!checked_already) { /* Only do calculations if haven't already */
 		/* if this is the sediment use the Tchange value in the first water column layer */
 		if(flagmodel == SED){
@@ -602,22 +604,30 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		/* Salinity is no longer scaled now - this is done when its read in */
 		current_SALT = Y1[Salinity_i];
 
-		/* TODO: */
+		/* Dealing with pH */
 		if(bm->use_pHfiles){
 
 			/* Read from file with salinity and temperature */
+			base_pH = Y1[pH_i];
+            
+			pH_scale = Get_Enviro_Scalar(bm, pHchange, pHchange_max_num, bm->flagpHchange, pHscale_id, clayer, timeNow);
 			/* pH is no longer scaled now - this is done when its read in */
 			current_PH =  Y1[pH_i];
 
+            ans_pH = base_pH * pH_scale;
+			Y1[pH_i] = ans_pH;
+			current_PH = ans_pH;
+            
 		} else {
 			/* Calculated using an empirical relationship */
-			base_pH = 1.0;
+			base_pH = 8.0;
 			Y1[pH_i] = base_pH;
 			current_PH = base_pH;
 		}
 
 		/* Update checked counter */
 		bm->checkedalready[pBox->n][clayer + flagmodel * bm->wcnz]++;
+        
 	}
 
 	*ansH2Otemp = H2Otemp;
