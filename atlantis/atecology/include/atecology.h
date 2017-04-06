@@ -272,6 +272,7 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm);
 
 /* Biophysics */
 double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp);
+double Get_Enviro_Scalar(MSEBoxModel *bm, double **Xchange, int Xchange_max_num, int X_may_change, int scale_id, int clayer, double timeNow);
 void Avail(int aerob_case, double sp, double Depth, double *avail_sp);
 void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel,
 		double *ansH2Otemp, FILE *llogfp);
