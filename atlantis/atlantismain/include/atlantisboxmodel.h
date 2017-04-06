@@ -3451,6 +3451,9 @@ typedef struct {
 	int swr_id;
 	int swr_rewindid;
 	double swr_scalar;
+    double swr_const;
+    double swr_cos_coefft;
+    double swr_cos_offset;
 	/*@}*/
 
 	/**@name
