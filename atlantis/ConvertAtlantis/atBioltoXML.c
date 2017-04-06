@@ -1907,6 +1907,9 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDoc
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "K_addepth", "Depth down to which adaptation occurs", "", XML_TYPE_FLOAT, "10.0");
 
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "swr_scalar", " Proportion of shortwave radiation available to photosynthesis", "", XML_TYPE_FLOAT, "0.45");
+    Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "swr_const", " Constant in the equation for the shortwave radiation available to photosynthesis", "", XML_TYPE_FLOAT, "1367.0");
+    Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "swr_cos_coefft", " Coefficient of the cos term in the equation for the shortwave radiation available to photosynthesis", "", XML_TYPE_FLOAT, "0.034");
+    Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "swr_cos_offset", " Offset term in the cos term in the equation for the shortwave radiation available to photosynthesis", "", XML_TYPE_FLOAT, "0");
 
 	if (bm->ice_on) {
 		childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Ice_Light_Penetration", "Ice Light Penetration", "", "");
