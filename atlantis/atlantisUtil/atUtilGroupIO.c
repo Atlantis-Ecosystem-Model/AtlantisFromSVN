@@ -216,10 +216,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	}
 
 	if (!inputDoc) {
-		fprintf(
-				stderr,
-				"\n\nERROR. Util_Read_Functional_Group_XML: Failed to open functional group input file %s\nThis may be because the file does not exist or it may not be valid XML.\n",
-				convertedXMLFileName);
+		fprintf(stderr, "\n\nERROR. Util_Read_Functional_Group_XML: Failed to open functional group input file %s\nThis may be because the file does not exist or it may not be valid XML.\n", convertedXMLFileName);
 		exit(-1);
 
 	}
@@ -232,9 +229,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		/* Check the number of groups match the values in the run input file*/
 		numGroups = groupList->nodesetval->nodeNr;
 		if (numGroups != bm->K_num_tot_sp) {
-			quit(
-					"Util_Read_Functional_Group_XML: Number of groups specified (%d) in your group definition file %s does not match the K_num_tot_sp value (%d) in your run file\n",
-					numGroups, convertedXMLFileName, bm->K_num_tot_sp);
+			quit("Util_Read_Functional_Group_XML: Number of groups specified (%d) in your group definition file %s does not match the K_num_tot_sp value (%d) in your run file\n", numGroups, convertedXMLFileName, bm->K_num_tot_sp);
 		}
 
 		FunctGroupArray = (FunctionalGroupStruct *) malloc(sizeof(FunctionalGroupStruct) * (size_t)(bm->K_num_tot_sp + 1));
@@ -760,7 +755,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		case BIOMASS:
 			/* Allow a slot per cohort for seagrass. Most groups this will be cohort == 1*/
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numStages, 0.0);
-			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(bm->num_active_habitats, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
+            if (FunctGroupArray[i].isCultured)
+                FunctGroupArray[i].spawnSpeciesParams = Util_Alloc_Init_2D_Double(spawnDepParams, FunctGroupArray[i].numSpawns, 0.0);
+            FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(bm->num_active_habitats, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
 
 			break;
 		}
@@ -1152,6 +1149,8 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			break;
 		case BIOMASS:
 			free2d(FunctGroupArray[i].cohortSpeciesParams);
+            if(FunctGroupArray[i].isCultured)
+                free2d(FunctGroupArray[i].spawnSpeciesParams);
 			free3d(FunctGroupArray[i].pSPEat);
 			break;
 		}

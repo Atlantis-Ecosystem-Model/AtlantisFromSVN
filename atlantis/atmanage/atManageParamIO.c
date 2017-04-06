@@ -397,7 +397,7 @@ void readMPAEndangeredXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 }
 
 /* Zoning for each box per fishery when	trip limit trigger to protect
- qoverfished groups is set off */
+ overfished groups is set off */
 void readMPAOverFishedXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
 	double *values = 0;

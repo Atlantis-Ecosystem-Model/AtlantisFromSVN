@@ -870,7 +870,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Determine distance from fishing sites to ports */
 	Distance_to_Port(bm);
-
+    
 	/* Free memory for those parameter arrays no longer needed (as allocated
 	 to species/time/cohort specific entries of larger arrays */
 	printf("Free unneeded memory\n");

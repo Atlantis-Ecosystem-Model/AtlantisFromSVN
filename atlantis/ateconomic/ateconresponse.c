@@ -304,10 +304,13 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp) {
 				//fprintf(llogfp,"Time: %e, %s-%d p_decom: %e, finalVNR: %e, final_VNR1: %e, finNetReturn1: %e resale1: %e, final_VNR0: %e, finNetReturn0: %e resale0: %e, tot_marg_rent: %e\n",
 				//	bm->dayt, FisheryArray[nf].fisheryCode, ns, p_decom, final_VNR, final_VNR1, final_net_return1, resale1, final_VNR0, final_net_return0, resale0, tot_marg_rent[nf][ns]);
 
-				/* Switching probability */
-				switch_cost = bm->SUBFLEET_ECONprms[nf][ns][switch_cost_id];
-				final_VNR = bm->switch_return_coefft * final_net_return1 - bm->switch_coefft * switch_cost - bm->decom_crew_coefft * crew_size;
-				p_switch = 1.0 / (1.0 + exp(-final_VNR));
+				/* Switching probability - if allowed to switch */
+                if (bm->flagswitch) {
+                    switch_cost = bm->SUBFLEET_ECONprms[nf][ns][switch_cost_id];
+                    final_VNR = bm->switch_return_coefft * final_net_return1 - bm->switch_coefft * switch_cost - bm->decom_crew_coefft * crew_size;
+                    p_switch = 1.0 / (1.0 + exp(-final_VNR));
+                } else
+                    p_switch = 0.0;
 
 				//fprintf(llogfp,"Time: %e, p_switch: %e, finalVNR: %e\n", bm->dayt, p_switch, final_VNR);
 

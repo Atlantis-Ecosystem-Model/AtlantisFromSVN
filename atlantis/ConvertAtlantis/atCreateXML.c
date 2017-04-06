@@ -1489,7 +1489,7 @@ xmlNodePtr Create_Species_Spawn_ParamXML(MSEBoxModel *bm, char *fileName, FILE *
 				}
 
 				/* if this is not an age structured group ignore the value */
-				if(FunctGroupArray[speciesIndex].groupAgeType == BIOMASS){
+				if(FunctGroupArray[speciesIndex].groupAgeType == BIOMASS && !FunctGroupArray[speciesIndex].isCultured ){
 					continue;
 				}
 

@@ -468,6 +468,9 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 			/* Total up the boats */
 			bm->FISHERYprms[nf][nvessel_id] += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
 		}
+        // Check this total against the number of available licences - if more boats than licences then quit.
+        if (bm->FISHERYprms[nf][nvessel_id] > bm->FISHERYprms[nf][nlicence_id])
+            quit("The fishery %s has more vessels (%d) than licences (%d) - reset the number of licences or vessels.\n", FisheryArray[nf].fisheryCode, bm->FISHERYprms[nf][nvessel_id], bm->FISHERYprms[nf][nlicence_id]);
 	}
 
 	/* Initialise subfleet marginal rent and profit */

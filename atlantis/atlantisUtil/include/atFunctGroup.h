@@ -116,6 +116,8 @@ typedef struct {
     int isCultured;						/**< True if the group is an aquaculture species */
     int isHabDepend;                    /**< True if habitat dependent */
     int isLandActive;					/**< True if the group is allowed on land */
+    
+    int updatedDiet;                    /**< Updated diet being out */
 
 
     double secondNutrient;

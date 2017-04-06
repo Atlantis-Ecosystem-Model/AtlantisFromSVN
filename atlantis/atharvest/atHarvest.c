@@ -369,7 +369,8 @@ void Harvest_Set_Fishery_Active(MSEBoxModel *bm, FILE *llogfp) {
 int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SC, double RC, double NUMS, double **FishingRes,
 		double *numsdead, double *waste) {
 	double li, loadDetFC, FCtoDR, SPtoFC, fishing, age_catch, discards, Wgt, Dens, Biom, deadnums, age_discard, vert_scale,
-			gear_change_scale, discard_change_scale, survivors, quota, prop_dis_dead, flagrecfish, fishery_start, fishery_end, loadFC, mpa_losses;
+			gear_change_scale, discard_change_scale, survivors, quota, prop_dis_dead, flagrecfish, fishery_start, fishery_end, loadFC, mpa_losses,
+            FCwaste, on_deck, waste_offloaded;
 	int i, j, nf, sp, stage, flagspfish, flagimposecatch, boxkey_id;
 	int do_debug = 0, do_debug_dis = 0, do_debug_orig = 0, do_debug_dis_orig = 0, do_debug_econ = 0, do_debug_econ_orig = 0;
 	int depend_dis;
@@ -457,6 +458,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 	}
 
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+        FCwaste = 0.0;
 
 		fishery_end = bm->FISHERYprms[nf][tEnd_id];
 		fishery_start = bm->FISHERYprms[nf][tStart_id];
@@ -530,23 +532,28 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 			//fprintf(llogfp, "Catch Outcomes %s:%d SPtoFC = %.20e\n", FunctGroupArray[sp].groupCode, chrt, SPtoFC);
 			fprintf(llogfp, "Time: %e %s Catch Outcomes %s:%d SPtoFC = %.20e\n",
 								bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, chrt, SPtoFC);
-		}
-
+		}        
+        
 		/* Fisheries discarding - assumes all discards are dead
 		 * This is the proportion caught that is discarded
 		 */
-		loadDetFC = Get_Discards(bm, guildcase, chrt, stage, nf, do_debug, do_debug_econ, do_debug_dis, flagimposecatch, boxkey_id, Biom, li, vert_scale, loadFC, &SPtoFC, &quota, mpa_losses, depend_dis, llogfp);
+		loadDetFC = Get_Discards(bm, guildcase, chrt, stage, nf, do_debug, do_debug_econ, do_debug_dis, flagimposecatch, boxkey_id, Biom, li, vert_scale, loadFC, &SPtoFC, &quota, &FCwaste, mpa_losses, depend_dis, llogfp);
 
 		/* Calculate total discards - minus any that are discarded and survive the experience */
 		FCtoDR = loadDetFC * SPtoFC * prop_dis_dead;
         if(FCtoDR < 0.0)
             FCtoDR = 0.0;
-
+        
 		/* Calculate the proportion of the catch that is discarded that survive the experience */
 		survivors = loadDetFC * SPtoFC * (1.0 - prop_dis_dead);
         if(survivors < 0.0)
             survivors = 0.0;
 
+        /* Calculuate offal and other materials thrown overboard (there can be no survivors so split apart from general discards) */
+        on_deck = SPtoFC - FCtoDR - survivors;
+        waste_offloaded = FCwaste * on_deck;
+        FCtoDR += waste_offloaded;
+        
 		/* Correct for those that survive discarding */
 		(*waste) += FCtoDR;
 
@@ -1707,7 +1714,7 @@ double Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, in
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			/* For vertebrates check to see if over minimum length */
 			sel_lsm = selectivity[sp][nf][juv_id];
-			;
+			
 			if (li < sel_lsm)
 				sel = 0.0;
 			else
