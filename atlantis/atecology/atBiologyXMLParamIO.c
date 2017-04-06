@@ -695,6 +695,9 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 	KI_avail = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "KI_avail");
 	K_addepth = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "K_addepth");
 	bm->swr_scalar = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "swr_scalar");
+    bm->swr_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "swr_const");
+    bm->swr_cos_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "swr_cos_coefft");
+    bm->swr_cos_offset = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "swr_cos_offset");
 
 	/* Ice related light parameters */
 	if (bm->ice_on) {
@@ -801,8 +804,7 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 			pHchange_max_num = 0;
 		}
 
-
-		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagpHsensitive_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagpHsensitive_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagnutvaleffect_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagpredavaileffect_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagcontract_tol_id);
