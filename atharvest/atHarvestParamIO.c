@@ -875,12 +875,13 @@ void readFisheryChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) 
 	if (bm->flagchangediscard)
 		DISCRD_max_num_changes = Manage_Get_Max_Species_Fishery_Param(bm, DISCRD_num_changes_id) + 1;
 
-	DISCRDchange = Util_Alloc_Init_4D_Double(4, DISCRD_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+	DISCRDchange = Util_Alloc_Init_4D_Double(5, DISCRD_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	readDiscardChangeXML(bm, fileName, selGroupNode, "Start", start_id);
 	readDiscardChangeXML(bm, fileName, selGroupNode, "ChangeThreshMult", thresh_mult_id);
 	readDiscardChangeXML(bm, fileName, selGroupNode, "RetainMult", retain_mult_id);
-	readDiscardChangeXML(bm, fileName, selGroupNode, "DiscardMult", discard_mult_id);
+    readDiscardChangeXML(bm, fileName, selGroupNode, "DiscardMult", discard_mult_id);
+    readDiscardChangeXML(bm, fileName, selGroupNode, "WasteMult", waste_mult_id);
 
 	/* not sure about the grouping of these nodes */
 	selGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Catchability_Change");

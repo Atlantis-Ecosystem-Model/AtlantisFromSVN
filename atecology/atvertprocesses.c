@@ -300,7 +300,7 @@ double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort) {
 
     if (FunctGroupArray[species].groupAgeType != AGE_STRUCTURED) {
         if (FunctGroupArray[species].sn[cohort] > 0) {
-            Wgt = X_RS * FunctGroupArray[species].sn[cohort];
+            Wgt = (1.0 + X_RS) * FunctGroupArray[species].sn[cohort];
             li_a = bm->li_a_invert;
             li_b = bm->li_b_invert;
             done_it = 1;

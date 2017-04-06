@@ -183,8 +183,8 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 						 list have very low weighting
 						 */
 						nt = bm->SUBFISHERYtarget[nf][ns][sp];
-						if(!nt)
-							nt = ntarg;
+						//if(!nt)
+						//	nt = ntarg;  This test is no longer required as 0 is the best ranked species so resetting to ntarg does not make sense
 
 						eff_ratio *= (1 / ((nt + 1.0) * (nt + 1.0)));
 
@@ -741,7 +741,7 @@ void Multi_Plan_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 							 fishers to either stay close to home or go far out to sea even when
 							 not economically efficent to do so */
 							if (flagfishhere) {
-								FCweight += (bm->Speed_boat * bm->dt) / (bm->Port_distance[porti][ij] * Costscale + small_num);
+								FCweight += (bm->Speed_boat * bm->dt) / (bm->Port_distance[porti][ij] * Costscale * bm->K_num_ports + small_num);
 
 							}
 							//fprintf(llogfp,"Time: %e %s-%d port %d  FCweight: %e Costscale: %e Speed_boat: %e dt: %e Port_dist: %e (flagfishhere: %d, Port_Fishery: %d, port_start: %e, port_end: %e)\n",

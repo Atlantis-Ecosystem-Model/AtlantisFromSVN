@@ -144,7 +144,7 @@ extern char *pFCPIN, *pFCWHT, *pFCWHS, *Box_degraded, *regids;
 extern double Susp_Sed, cell_depth, DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs, H2Otemp, current_SALT, current_PH, Bact_stim, current_depth,
 		area_reef, area_flat, area_canyon, area_box, area_soft, eddy_strength, current_SALT, current_PH, LocalRugosity, current_ARAG;
 
-extern double tot_model_area, Enviro_turb, BioirrigEnh, BioturbEnh;
+extern double tot_dyn_sea_area, Enviro_turb, BioirrigEnh, BioturbEnh;
 
 extern int numwcvar, numepivar, numlandvar, numdiagvar, numfstatvar, numicevar, first_year, idum;
 

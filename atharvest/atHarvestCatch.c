@@ -256,9 +256,9 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 
 	if( bm->flag_sel_with_mFC) {
 
-		/* Calculate selectivity - size based only applies to vertebrates not
-		 the biomass pool invertebrates */
-		sel = Get_Catch_Selectivity(bm, sp, stage, nf, li, &gear_change_scale, &sel_curve);
+        /* Calculate selectivity - size based only applies to vertebrates not the biomass pool invertebrates */
+		//sel = Get_Selectivity(bm, sp, stage, nf, li, sel_curve, 0.0, 0.0); // Replaced with Get_Catch_Selectivity() for consistency with other fishing options
+        sel = Get_Catch_Selectivity(bm, sp, stage, nf, li, &gear_change_scale, &sel_curve);
         
         if((sp == 2) && (nf == 2))
             printf("Time: %e box%d-%d %s-%d stage %d fishery %d li: %e sel_curve: %d\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, chrt, stage, nf, li, sel_curve);

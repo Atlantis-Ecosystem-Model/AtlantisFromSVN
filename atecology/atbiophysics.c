@@ -165,7 +165,8 @@ void Calculate_Box_Light(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	double intensity = 1.353 * ((1.0 - step2) * step1 + step2); // Sunlight intensity at sea level
 
 	/* Exterterrestrial shortwave radiation levels */
-	double Io = 1367.0 * (1.0 + 0.034 * cos((360.0 * dn / 365.0) * deg2rad)) * bm->swr_scalar;
+	//double Io = 1367.0 * (1.0 + 0.034 * cos((360.0 * dn / 365.0) * deg2rad)) * bm->swr_scalar;
+    double Io = bm->swr_const * (1.0 + bm->swr_cos_coefft * cos((360.0 * dn / 365.0 - bm->swr_cos_offset) * deg2rad)) * bm->swr_scalar;
 
 	/* Available irradiance (PAR) - level available from Griffiths et al ice algal model */
 	pBox->swr = intensity * Io;

@@ -54,10 +54,10 @@ double Harvest_Get_Fixed_Cohort_Discard(int sp, int nf, int chrt, FILE *llogfp)
  *
  *
  */
-double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int do_debug_econ, int do_debug_dis, int flagimposecatch, int boxkey_id, double Biom, double li, double vert_scale, double loadFC, double *SPtoFC, double *quota, double mpa_losses, int depend_dis, FILE *llogfp) {
+double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int do_debug_econ, int do_debug_dis, int flagimposecatch, int boxkey_id, double Biom, double li, double vert_scale, double loadFC, double *SPtoFC, double *quota, double *FCwaste, double mpa_losses, int depend_dis, FILE *llogfp) {
 
 	double tsDetFC;
-	double discard_scale1, discard_scale2, discard_scale3, thresh_li, FCillegal, FCwaste;
+	double discard_scale1, discard_scale2, discard_scale3, thresh_li, FCillegal, waste_scale;
 	double loadDetFC = 0;
 	double age_scale_catch, active_scale, tsEvaled;
 	double saleprice, maxsaleprice;
@@ -92,7 +92,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		/* Vertebrates can have stock structure */
 		this_stock = bm->group_stock[guildcase][bm->current_box][bm->current_layer];
 	}
-
+    
 	/* Check for imposed catch and dependent discards */
 	flagspdiscard = (int) (bm->SP_FISHERYprms[guildcase][nf][flagdiscard_id]);
 	/* Fisheries discarding - assumes all discards are dead */
@@ -108,10 +108,12 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		discard_scale1 = DISCRDchange[guildcase][nf][now_change][thresh_mult_id];
 		discard_scale2 = DISCRDchange[guildcase][nf][now_change][retain_mult_id];
 		discard_scale3 = DISCRDchange[guildcase][nf][now_change][discard_mult_id];
+        waste_scale = DISCRDchange[guildcase][nf][now_change][waste_mult_id];
 	} else {
 		discard_scale1 = 1.0;
 		discard_scale2 = 1.0;
-		discard_scale3 = 1.0;
+        discard_scale3 = 1.0;
+        waste_scale = 1.0;
 	}
 	//discard_change_scale = discard_scale1 * discard_scale2 * discard_scale3;
 
@@ -125,7 +127,6 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	 any is kept as byproduct */
 	thresh_li = 0;
 	FCillegal = 0;
-	FCwaste = 0;
 	impose_catch_depend_discard = 0;
 
 	/*
@@ -151,12 +152,10 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		/* Convert model weight (mg AFDSW) into g wet weight and then length in cm */
 		thresh_li = bm->SP_FISHERYprms[guildcase][nf][FCthreshli_id] * discard_scale1;
 		FCillegal = bm->SP_FISHERYprms[guildcase][nf][k_retain_id] * discard_scale2;
-		FCwaste = bm->SP_FISHERYprms[guildcase][nf][k_waste_id] * discard_scale3;
 		if (li < thresh_li) /* Discard under size */
 			loadDetFC = (1.0 - FCillegal);
 		else
-			/* Guts and other waste that are thrown overboard */
-			loadDetFC = FCwaste;
+			loadDetFC = 0.0;
 		break;
 	case impose_discard: /* Read from time series */
 		boxkey_id = bm->BoxKeyMap[bm->current_box][discardkey_id];
@@ -227,7 +226,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	}
 
 	//loadDetFCorig = loadDetFC;
-
+    
 	/* Reset if not allowed to discard this group */
 	if (mustkeep)
 		loadDetFC = 0.0;
@@ -257,7 +256,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 				FisheryArray[nf].fisheryCode, loadDetFC);
 	}
 	/**/
-
+    
 	/* If loaded catch from time series calculate total initial catch (landed and discards) */
 	if (flagimposecatch) {
 		loadDetFC = Get_Imposed_Discards(bm, guildcase, basechrt, stage, nf, this_stock, do_debug, do_debug_dis, flagimposecatch, li, vert_scale, Biom, boxkey_id, loadFC, tsDetFC, loadDetFC, SPtoFC, mpa_losses, llogfp);
@@ -289,7 +288,6 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		//	bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, bm->SP_FISHERYprms[guildcase][nf][catch_allowed], bm->TripCatch[sp][nf], nf, guildcase);
 	}
 
-
 	if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
 		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC after trip limits: %e (tripcatch: %e, catch_allowed: %e)\n", bm->dayt, bm->current_box,
 				bm->current_layer, FunctGroupArray[guildcase].groupCode, basechrt, FisheryArray[nf].fisheryCode, loadDetFC, bm->TripCatch[guildcase][nf],
@@ -307,6 +305,9 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC after market-based discarding: %e\n", bm->dayt, bm->current_box, bm->current_layer,
 				FunctGroupArray[guildcase].groupCode, basechrt, FisheryArray[nf].fisheryCode, loadDetFC);
 	}
+    
+    /* Guts and other waste that are thrown overboard */
+    *FCwaste = bm->SP_FISHERYprms[guildcase][nf][k_waste_id] * waste_scale;
 
 	return loadDetFC;
 }

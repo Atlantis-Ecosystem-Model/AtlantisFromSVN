@@ -236,6 +236,8 @@ void initPhysics(MSEBoxModel *bm) {
 		readkeyprm_d(pfp, "atmospheric_P", &bm->atmospheric_P);
 		readkeyprm_d(pfp, "atmospheric_Si", &bm->atmospheric_Si);
 	}
+    
+    readkeyprm_i(pfp, "mix_deep_O2", &bm->mix_deep_O2);
 
 	/* Set vertical diffusion weights */
 	readkeyprm_d(pfp, "vdiffwt_wc", &bm->a_wc);
@@ -465,7 +467,9 @@ void initPhysics(MSEBoxModel *bm) {
 					bm->boxes[b].bottNH = bm->boxes[b].tr[0][i];
 				else if (!strcmp(bm->tinfo[i].name, "NO3"))
 					bm->boxes[b].bottNO = bm->boxes[b].tr[0][i];
-				else if (!strcmp(bm->tinfo[i].name, "Si"))
+                else if ((!strcmp(bm->tinfo[i].name, "Oxygen")) && bm->mix_deep_O2)
+                    bm->boxes[b].bottO2 = bm->boxes[b].tr[0][i];
+                else if (!strcmp(bm->tinfo[i].name, "Si"))
 					bm->boxes[b].bottSi = bm->boxes[b].tr[0][i];
 				else if (!strcmp(bm->tinfo[i].name, "MicroNut"))
 					bm->boxes[b].bottFe = bm->boxes[b].tr[0][i];

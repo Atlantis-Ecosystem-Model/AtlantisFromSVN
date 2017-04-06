@@ -187,6 +187,8 @@ double ***newsedtr; /* new sediment tracer */
 double ***newicetr; /* new ice tracers */
 double **newlandtr; /* new land tracers */
 
+//extern double *****DIET_check;
+
 int verbose = 0;
 int fishtest = 0;
 int killed = 0;
@@ -217,11 +219,11 @@ int runNextTimeStep(MSEBoxModel *bm){
 		fprintf(logfp, "t = %.10g, hd.t = %.10g, TofY: %d\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY);
 
 	dtscale = bm->dt / 86400.0; /* So that always output in daytime (so light has non-zero entry value) */
-
+    
  	if (bm->t + dtscale * bm->dt / 2.0 > bm->tout) {
 		if (verbose > 0)
 			printf("writing general output\n");
-
+        
 		/* Write general data */
 		writeBMphysData(bm->ncOfid, bm->ncOfdump, bm, 0);
 		writeBMTracerData(bm->ncOfid, bm->ncOfdump, bm, 0);
@@ -266,8 +268,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 		while (bm->tout < bm->t + bm->dt / 2.0)
 			bm->tout += bm->toutinc;
 	}
-
-	/* Write fisheries output if necessary */
+    
+    /* Write fisheries output if necessary */
 	if (bm->fishout && (bm->t + bm->dt / 2.0 > bm->tfishout)) {
 		if (verbose > 0)
 			printf("writing fisheries output\n");
@@ -314,7 +316,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 	/* Calculate stock values for each group */
 	Util_Calculate_StockID(bm);
-
+    
 	if (verbose > 1)
 		printf("Call doing assessment \n");
 
@@ -383,9 +385,11 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Harvest_Skip_biology(bm, logfp);
 		}
 	}
-
+    
 	if (do_biology) {
 
+        //printf("Time %e StepA val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
+        
 		/* Annual biological events such as spawning and migration dates set */
 		if ((bm->TofY == 0) && bm->flagday) {
 
@@ -399,18 +403,26 @@ int runNextTimeStep(MSEBoxModel *bm){
 		if (verbose > 1)
 			printf("Call migration of vertebrates\n");
 
+        //printf("Time %e StepB val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
+        
 		/* Do any maturity updating */
 		Ecology_Update_Invert_Cohorts(bm, logfp);
 		Ecology_Update_Vertebrate_Cohorts(bm, logfp);
         
+        //printf("Time %e StepC val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
+        
 		/* Update any scaled values such as growth rates */
 		Ecology_Update_Scaled_Values(bm);
-
+        
+        //printf("Time %e StepD val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
+        
 		/* Calculate total vertebrates for the area and perform migrations */
 		if (bm->fishmove)
 			Ecology_Total_Verts_And_Migration(bm, bm->dt, logfp);
 
 		Ecology_Invading_Species(bm, bm->dt, logfp);
+
+        //printf("Time %e StepE val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
         
 		if (fishtest) {
 			Ecology_Test_Fish_Total(bm, newwctr, newlandtr, use_bm, "After vertebrate movement", logfp);
@@ -418,6 +430,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 		Ecology_Calculate_Total_Abundance(bm, bm->dt, 0, logfp);
 
+        //printf("Time %e StepF val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
+        
 		if (verbose > 1)
 			printf("Call migration of invertebrates\n");
 
@@ -426,6 +440,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 		if (verbose > 1)
 			printf("Call ecology\n");
 
+        //printf("Time %e StepG val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
+        
 
 		/* Do biological processes - step through biology for each box */
 		for (b = 0; b < bm->nbox; b++) {            
@@ -455,6 +471,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 		Ecology_Starve_Notice(bm, logfp);
 		Harvest_Update_Temp_Catch_Array(bm, logfp);
 
+        //printf("Time %e StepH val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
+        
 	}
 	/*
 	 check_vals(&bm,newwctr,bm->wcnz,"water, after biology\n");
@@ -498,7 +516,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 //	if(bm->terrestrial_on){
 //		memcpy(bm->landtr[0], newlandtr[0], sizeof(double) * bm->nbox * bm->nland);
 //	}
-
+    
 	/* Perform any necessary vertical geometry adjustments */
 	vertgeom(bm, logfp);
     
@@ -516,7 +534,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		halt = 1;
 	} else
 		fclose(haltfp);
-
+    
 	logfp = checkLogFileSize(logfp, bm);
 	/* Only check netcdf file size every 5 days */
 	if(bm->TofY % 5 == 0)

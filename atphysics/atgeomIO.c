@@ -172,6 +172,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 
     /* Set up boxes - note external numbering starts from 0 */
 	bm->nboundary = 0;
+    bm->nland = 0;
     for(i=0; i<bm->nbox; i++) {
 		bm->boxes[i].n = i;
 		readBoxGeom(fp,name, &bm->boxes[i]);
@@ -207,6 +208,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 		if( bm->boxes[i].botz > 0.0){
 			if(bm->terrestrial_on == TRUE){
 				bm->boxes[i].type = LAND;
+                bm->nland++;
 				if( verbose > 1)
 					fprintf(stderr,"readMSEBoxModelGeom: box %d (%s) is a land box as it has %f depth\n",i,bm->boxes[i].label, bm->boxes[i].botz);
 			} else {

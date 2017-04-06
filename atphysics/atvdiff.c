@@ -89,7 +89,9 @@ void vdiffBMwc(MSEBoxModel *bm, double ***newval)
 				c[0] = bp->bottNH;
 			else if(!strcmp(bm->tinfo[n].name, "NO3"))
 				c[0] = bp->bottNO;
-			else if(!strcmp(bm->tinfo[n].name, "Si"))
+            else if((!strcmp(bm->tinfo[n].name, "Oxygen")) && bm->mix_deep_O2)
+                c[0] = bp->bottO2;
+            else if(!strcmp(bm->tinfo[n].name, "Si"))
 				c[0] = bp->bottSi;
 			else if(!strcmp(bm->tinfo[n].name, "MicroNut"))
 				c[0] = bp->bottFe;

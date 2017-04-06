@@ -1111,7 +1111,19 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Read in external biology forcing netcdf data */
-	Init_External_Scalars(bm);    
+	Init_External_Scalars(bm);
+    
+    /* Check RecStock */
+    for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+        totavail = 0.0;
+        if((FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED) || (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)){
+           for (b = 0; b < FunctGroupArray[sp].numStocks; b++) {
+               totavail += recSTOCK[sp][b];
+            }
+            if (!totavail)
+                quit("All the entries in recStock for %s are 0, you must have at least 1 non-zero entry or you will get no recruitment - please make sure you have this parameter in your biology parameter file and that there is at least 1 non-zero entry in the vector\n", FunctGroupArray[sp].groupCode);
+        }
+    }
    
 	if(verbose)
 		printf("Ecology initialisation done\n");
@@ -1739,10 +1751,10 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	/* Output name of smallest and largest vertebrates */
 	if(vertebratesActive){
 		fprintf(llogfp, "%s is smallest vertebrate (at %e kg) - SN: %e, RN: %e\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg,
-				initVERTinfo[bm->smallID][bm->K_num_max_cohort * bm->K_num_max_genetypes - 1][SN_id], initVERTinfo[bm->smallID][bm->K_num_max_cohort * bm->K_num_max_genetypes - 1][RN_id]);
+				initVERTinfo[bm->smallID][FunctGroupArray[bm->smallID].numCohortsXnumGenes - 1][SN_id], initVERTinfo[bm->smallID][FunctGroupArray[bm->smallID].numCohortsXnumGenes - 1][RN_id]);
 		printf("%s is smallest vertebrate (at %e kg)\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg);
 		fprintf(llogfp, "%s is largest vertebrate (at %e kg) - SN: %e, RN: %e\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg,
-				initVERTinfo[bm->largeID][bm->K_num_max_cohort * bm->K_num_max_genetypes - 1][SN_id], initVERTinfo[bm->largeID][bm->K_num_max_cohort * bm->K_num_max_genetypes - 1][RN_id]);
+				initVERTinfo[bm->largeID][FunctGroupArray[bm->largeID].numCohortsXnumGenes - 1][SN_id], initVERTinfo[bm->largeID][FunctGroupArray[bm->largeID].numCohortsXnumGenes - 1][RN_id]);
 		printf("%s is largest vertebrate (at %e kg)\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg);
 	}
 
@@ -1759,9 +1771,12 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Initial total population size */
-	tot_model_area = 0.0;
-	for (ij = 0; ij < ncells; ij++)
-		tot_model_area += bm->boxes[ij].area;
+	tot_dyn_sea_area = 0.0;
+    for (ij = 0; ij < ncells; ij++) {
+        if ((bm->boxes[ij].type != BOUNDARY) && (bm->boxes[ij].type != LAND)) {
+            tot_dyn_sea_area += bm->boxes[ij].area;
+        }
+    }
 
 	for (sp = 0; sp < bm->K_num_tot_sp + 1; sp++) {
 		bm->totinitpop[sp] = bm->totbiom[sp];

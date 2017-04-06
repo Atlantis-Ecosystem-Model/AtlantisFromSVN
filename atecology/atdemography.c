@@ -178,8 +178,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				do_debug = 1;
 			else
 				do_debug = 0;
-            //do_debug = 1;
-
+            
 			/** Initialisation **/
 			/* Define num_cohorts = FunctGroupArray[species].numCohorts so that when use it as index to call
 			 value from vector have already corrected for the fact index starts at 0 not 1.
@@ -289,7 +288,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					}
 
 					if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
-						Store_Recruitment_Diagnostics(bm, species, 0, llogfp);
+						Store_Recruitment_Diagnostics(bm, species, 0, llogfp);                        
 					}
 
 					/* Update spawning queue */
@@ -1158,9 +1157,8 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
             EMBRYO[species].Larvae[stock_id][ngene][qid] +=  Get_Imposed_MultRecruits(bm, species, do_debug, boxkey_id, llogfp);
         }
 
-		//if (do_debug && (bm->which_check == species)) {
-        if (!species) {
-            fprintf(llogfp, "species %s, case: %d, stock: %d, ngene: %d, qid: %d, Larvae: %e, totspawn: %e\n", 
+		if (do_debug && (bm->which_check == species)) {
+            fprintf(llogfp, "species %s, case: %d, stock: %d, ngene: %d, qid: %d, Larvae: %e, totspawn: %e\n",
 				FunctGroupArray[species].groupCode, recruit_sp, stock_id, ngene, qid,
 				EMBRYO[species].Larvae[stock_id][ngene][qid], EMBRYO[species].TotSpawn[ngene]);
 		}
@@ -1298,10 +1296,8 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
         // Store the final number of recruits
 		EMBRYO[species].BulkRecruits[ngene] = temprec;
         
-		//if (do_debug && (bm->which_check == species)) {
-        if (!species) {
-			fprintf( llogfp,
-                    "Time: %e, box%d-%d, species %s, ngene: %d, qid: %d, recruit_sp case: %d, BulkRecruits: %e, temprec: %e, Larvae: %e)\n",
+		if (do_debug && (bm->which_check == species)) {
+			fprintf( llogfp, "Time: %e, box%d-%d, species %s, ngene: %d, qid: %d, recruit_sp case: %d, BulkRecruits: %e, temprec: %e, Larvae: %e)\n",
 					bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, ngene, qid, recruit_sp,
 					EMBRYO[species].BulkRecruits[ngene], temprec, EMBRYO[species].Larvae[stock_id][ngene][qid]);
 		}
@@ -1723,7 +1719,7 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
 	int pred = 0;
 	int qid = EMBRYO[species].latest_in_larval_queue;
 	int maxstock_id = FunctGroupArray[species].numStocks;
-	double yoysum = 0.0, biomass, chrt_biomass, tot_food;
+	double yoysum = 0.0, biomass, chrt_biomass;
 	double KWSR_sp = FunctGroupArray[species].speciesParams[KWSR_id];
 	double KWRR_sp = FunctGroupArray[species].speciesParams[KWRR_id];
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
@@ -1810,19 +1806,10 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
 			bm->calcTrackedMort[species][ngene][k][finalM2_id] = bm->calcTrackedMort[species][ngene][k][ongoingM2_id] / (bm->calcTrackedMort[species][ngene][k][start_id] + small_num);
 			bm->calcTrackedMort[species][ngene][k][finalF_id] = bm->calcTrackedMort[species][ngene][k][ongoingF_id] / (bm->calcTrackedMort[species][ngene][k][start_id] + small_num);
 
-            tot_food = 0.0;
 			for(pred=0; pred < bm->K_num_tot_sp; pred++){
 				bm->calcTrackedPredMort[species][ngene][k][pred][final_id] = bm->calcTrackedPredMort[species][ngene][k][pred][ongoing_id] / (bm->calcTrackedMort[species][ngene][k][start_id] + small_num);
 				bm->calcTrackedPredMort[species][ngene][k][pred][ongoing_id] = 0.0;
-                
-                DIET_check[species][ngene][k][pred][final_id] = DIET_check[species][ngene][k][pred][ongoing_id];  // pred is actually prey here
-				DIET_check[species][ngene][k][pred][ongoing_id] = 0.0;
-                tot_food += DIET_check[species][ngene][k][pred][final_id];
 			}
-            tot_food += small_num;  // So no divide by zero
-            for(pred=0; pred < bm->K_num_tot_sp; pred++){  // pred is actually prey here
-                DIET_check[species][ngene][k][pred][final_id] /= tot_food;
-            }
 
 			bm->calcTrackedMort[species][ngene][k][ongoingM1_id] = 0.0;
 			bm->calcTrackedMort[species][ngene][k][ongoingM2_id] = 0.0;
@@ -1880,6 +1867,9 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
 	/* Set starting cohort size for pseduo assessment */
 	bm->calcNstart[species][expect_id] = biomass;
 	bm->calcNstartPerPred[species][expect_id] = biomass;
+    
+    // Mark diet updated
+    FunctGroupArray[species].updatedDiet = 1;
 
 	free1d(yoy);
 	return;
@@ -3531,7 +3521,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 void Reset_Mortality(MSEBoxModel *bm, int sp) {
 	int pred, fished_chrt, cohort, k, ij, stock_id, den;
 	int maxstock = FunctGroupArray[sp].numStocks;
-	double biomass, chrt_biomass, tot_food;
+	double biomass, chrt_biomass;
 
 	/* Get starting numbers for pseduo assessment */
 	fished_chrt = (int) (FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
@@ -3584,18 +3574,10 @@ void Reset_Mortality(MSEBoxModel *bm, int sp) {
 			bm->calcTrackedMort[sp][cohort][k][finalM2_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
 			bm->calcTrackedMort[sp][cohort][k][finalF_id] = bm->calcTrackedMort[sp][cohort][k][ongoingF_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
 
-            tot_food = 0.0;
 			for(pred=0; pred < bm->K_num_tot_sp; pred++){
 				bm->calcTrackedPredMort[sp][cohort][k][pred][final_id] = bm->calcTrackedPredMort[sp][cohort][k][pred][ongoing_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
 				bm->calcTrackedPredMort[sp][cohort][k][pred][ongoing_id] = 0.0;
-                DIET_check[sp][cohort][k][pred][final_id] = DIET_check[sp][cohort][k][pred][ongoing_id];   // pred is actually prey here
-				DIET_check[sp][cohort][k][pred][ongoing_id] = 0.0;
-                tot_food += DIET_check[sp][cohort][k][pred][final_id];
 			}
-            tot_food += small_num;  // So no divide by zero
-            for(pred=0; pred < bm->K_num_tot_sp; pred++){  // pred is actually prey here
-                DIET_check[sp][cohort][k][pred][final_id] /= tot_food;
-            }
             
 			bm->calcTrackedMort[sp][cohort][k][ongoingM1_id] = 0.0;
 			bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] = 0.0;
@@ -3651,6 +3633,8 @@ void Reset_Mortality(MSEBoxModel *bm, int sp) {
 	}
 	bm->calcNstart[sp][expect_id] = biomass;
 	bm->calcNstartPerPred[sp][expect_id] = biomass;
+    
+    FunctGroupArray[sp].updatedDiet = 2;
 
 	return;
 }
@@ -4179,8 +4163,7 @@ double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int
 		break;
 	}
 
-	if(do_debug)
-	//if (do_debug && (bm->which_check == species))
+	if (do_debug && (bm->which_check == species))
 		fprintf(llogfp,"%s has recruit_sp: %d, spawned_biomass %e\n", FunctGroupArray[species].groupCode, recruit_sp, spawned_biomass);
 
 	return spawned_biomass;
@@ -4195,7 +4178,7 @@ double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int
 void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 	//int spawnupdate, ageupdate, done_something, cohort
 	int sp, ij, k, n, pid;
-	double biomass, chrt_biomass, tot_food;
+	double biomass, chrt_biomass;
 	int pred, stock_id;
 
 	/* Updating starting biomass for age structured invertebrate pools here */
@@ -4234,17 +4217,9 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						//fprintf(llogfp,"Time: %e %s-%d has finalM1: %e ongoingM1: %e start: %e\n",
 						//		bm->dayt, FunctGroupArray[sp].groupCode, n, bm->calcTrackedMort[sp][n][k][finalM1_id], bm->calcTrackedMort[sp][n][k][ongoingM1_id], (bm->calcTrackedMort[sp][n][k][start_id] + small_num));
 
-                        tot_food = 0.0;
 						for(pred=0; pred < bm->K_num_tot_sp; pred++){
 							bm->calcTrackedPredMort[sp][n][k][pred][final_id] = bm->calcTrackedPredMort[sp][n][k][pred][ongoing_id] / (bm->calcTrackedMort[sp][n][k][start_id] + small_num);
 							bm->calcTrackedPredMort[sp][n][k][pred][ongoing_id] = 0.0;
-                            DIET_check[sp][n][k][pred][final_id] = DIET_check[sp][n][k][pred][ongoing_id];   // pred is actually prey here
-                            DIET_check[sp][n][k][pred][ongoing_id] = 0.0;
-                            tot_food += DIET_check[sp][n][k][pred][final_id];
-                        }
-                        tot_food += small_num;  // So no divide by zero
-                        for(pred=0; pred < bm->K_num_tot_sp; pred++){   // pred is actually prey here
-                            DIET_check[sp][n][k][pred][final_id] /= tot_food;
                         }
 
 						bm->calcTrackedMort[sp][n][k][ongoingM1_id] = 0.0;
@@ -4282,6 +4257,9 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 				}
 				bm->calcNstart[sp][expect_id] = biomass;
 				bm->calcNstartPerPred[sp][expect_id] = biomass;
+                
+                FunctGroupArray[sp].updatedDiet = 1;
+
 			}
 			else if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
 
@@ -4291,8 +4269,10 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					FunctGroupArray[sp].speciesParams[need_matupdate_id]  = 0;
 				}
 			}
+            
 		}
 	}
+    
 
 	return;
 }

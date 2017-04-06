@@ -337,6 +337,10 @@
 #define MAX_LOG_FILE_SIZE 1.024e5
 #endif
 
+#ifndef BETH_LOG_FILE_SIZE
+#define MAX_LOG_FILE_SIZE 4.024e8
+#endif
+
 #ifdef SMALL_NETCDF_FILES
 #define MAX_NETCDF_FILE_SIZE  1.024e7
 #else
@@ -1150,6 +1154,7 @@ typedef enum {
 #define addsigma_id 3
 #define discard_mult_id 3
 #define pulse_id 3
+#define waste_mult_id 4
 
 /* Selectivity function type ids */
 #define q_const_id 0
@@ -3095,7 +3100,9 @@ typedef struct {
 	 layer in open ocean boxes */
 	double bottNO; /**< Original bottom NO for use in resetting flux through open bottom boundary
 	 layer in open ocean boxes */
-	double bottSi; /**< Original bottom Si for use in resetting flux through open bottom boundary
+    double bottO2; /**< Original bottom Oxygen for use in resetting flux through open bottom boundary
+     layer in open ocean boxes */
+    double bottSi; /**< Original bottom Si for use in resetting flux through open bottom boundary
 	 layer in open ocean boxes */
 	double bottFe; /**< Original bottom Fe for use in resetting flux through open bottom boundary
 	 layer in open ocean boxes */
@@ -3695,6 +3702,8 @@ typedef struct {
 	double mix_season_kz; /* Winter increase in mixing rate (due to mixed-layer breakdown) */
 	double mix_deep_depth; /* Depth counted as deep ocean, boxes deeper than this will get deep ocean mixing */
 	int mix_deep; /* Flag indicating whether deep ocean mixing turned on */
+    int mix_deep_O2; /* Flag indicating whether to allow for O2 upwelling in deepwater open boundary boxes where get deepwater mixing of nutrients */
+                      
 	/* Bio-irrigation rates */
 	double bi_dissol_kz; /* Dissolved diffusion cfft */
 	double bi_exchange; /* Exchange rate */
@@ -3960,6 +3969,9 @@ typedef struct {
 	int swr_id;
 	int swr_rewindid;
 	double swr_scalar;
+    double swr_const;
+    double swr_cos_coefft;
+    double swr_cos_offset;
 	/*@}*/
 
 	/**@name
