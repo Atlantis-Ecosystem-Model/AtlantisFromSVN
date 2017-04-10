@@ -304,11 +304,11 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
                 base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
                 
                 // Find spawn contribution - internal to model domain
-                step1 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, RSprop_sp, DNA[species].sn[cohort], DNA[species].rn[cohort], FunctGroupArray[species].scaled_FSPB[cohort], FunctGroupArray[species].X_RS[cohort], bm->flag_repcostSpawn, llogfp);
+                step1 = Ecology_Age_Structured_Spawn(species, cohort, KSPA_sp, FSP_sp, RSprop_sp, DNA[species].sn[cohort], DNA[species].rn[cohort], FunctGroupArray[species].scaled_FSPB[cohort], FunctGroupArray[species].X_RS[cohort], bm->flag_repcostSpawn, llogfp);
                 step2 = FunctGroupArray[species].scaled_FSPB[cohort] * step1 * DNA[species].num[cohort];
                 
                 // Find spawn contribution - external to model domain
-                step3 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, RSprop_sp, MIGRATION[species].SN[cohort][expect_id], MIGRATION[species].RN[cohort][expect_id], FunctGroupArray[species].scaled_FSPB[cohort], FunctGroupArray[species].X_RS[cohort], bm->flag_repcostSpawn, llogfp);
+                step3 = Ecology_Age_Structured_Spawn(species, cohort, KSPA_sp, FSP_sp, RSprop_sp, MIGRATION[species].SN[cohort][expect_id], MIGRATION[species].RN[cohort][expect_id], FunctGroupArray[species].scaled_FSPB[cohort], FunctGroupArray[species].X_RS[cohort], bm->flag_repcostSpawn, llogfp);
                 step2 += (FunctGroupArray[species].scaled_FSPB[cohort] * step3 * MIGRATION[species].DEN[cohort][expect_id]);
                 
                 //spawn_abund += FunctGroupArray[species].scaled_FSPB[cohort] * (DNA[species].num[cohort] + MIGRATION[species].DEN[cohort][expect_id]);  // Use this if only basing relative weighting on number of reproducing adults

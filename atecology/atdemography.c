@@ -492,7 +492,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
  *	@returns The amount (N) spawned by an individual
  ASTA = write the double X_RS read in here 
  */ 
-double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, double RSprop_SP, double SN, double RN, double FSPB_SP, double X_RS, int repcost, FILE *llogfp) { //ASTA added RSprop
+double Ecology_Age_Structured_Spawn(int species, int cohort, double KSPA_SP, double FSP_SP, double RSprop_SP, double SN, double RN, double FSPB_SP, double X_RS, int repcost, FILE *llogfp) { //ASTA added RSprop
 	double WforS, Wgt, Spwn, Wgtcheck, RepCost; // ASTA - added RepCost
     double RN_buf = 0.999999999;
    
@@ -507,10 +507,11 @@ double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, 
 
 				//ASTAREMOVE
 	//			if (species == 5 ) { // print outputs for FSR, sprat only
- 	//fprintf(llogfp, "SPAWN %s, KSPA, %e, FSP, %e, RSprop, %e, SN, %e, RN, %e, FSPB, %e, X_RS, %e, RepCost, %e, Spwn, %e\n", 
-	//	FunctGroupArray[species].groupCode, FSP_SP, KSPA_SP, RSprop_SP, SN, RN, FSPB_SP, X_RS, RepCost, Spwn);                           
-	//			}
-				} 
+ 	//fprintf(llogfp, "SPAWN %s, %d, SN, %e, RN, %e, X_RS, %e, RepCost, %e, Spwn, %e\n", 
+	//	FunctGroupArray[species].groupCode, cohort, SN, RN, X_RS, RepCost, Spwn);                           
+		//		}
+		
+		} 
 	
 
 
@@ -859,9 +860,18 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
             }
             
             if(age_first_recruit < MAXINT) {
-                FunctGroupArray[species].speciesParams[age_sexmat_id] = (double)(age_first_recruit);
-            } else {
-                printf ("Time: %e %s has no valid spawning ages as none produce spawn\n", bm->dayt, FunctGroupArray[species].groupCode);
+				//BETHFIX - the routine is going through genotypes, so the age_first_recruit will be the genotype number not the age group number 
+				// This will cause problems in atdiversity.c where age_mat is treated as age group number 
+				// basecohort = (int)(floor (chrt / sp_numGeneTypes));
+                //FunctGroupArray[species].speciesParams[age_sexmat_id] = (double)(age_first_recruit);
+		
+				FunctGroupArray[species].speciesParams[age_sexmat_id] = (double)(floor(age_first_recruit/sp_numGeneTypes));
+
+			fprintf(llogfp, "INITSPAWN2 %s, cohort: %d, RepCost: %e SN: %e RN: %e Spwn: %e age_first_recruit: %d, age_mat: %e, cohort_done: %d\n", 
+			FunctGroupArray[species].groupCode, cohort, RepCost, SN, RN, Spwn, age_first_recruit, FunctGroupArray[species].speciesParams[age_sexmat_id], cohort_done);  
+            
+			} else {
+                fprintf(llogfp, "Time: %e %s has no valid spawning ages as none produce spawn\n", bm->dayt, FunctGroupArray[species].groupCode);
                 
             }
             
@@ -1047,7 +1057,7 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 			if (!allowed_to_spawn) // If not big enough to spawn skip ahead
 				continue;
 			 // ASTA added here 
-			step1 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, RSprop_sp, MIGRATION[species].SN[cohort][expect_id],
+			step1 = Ecology_Age_Structured_Spawn(species, cohort, KSPA_sp, FSP_sp, RSprop_sp, MIGRATION[species].SN[cohort][expect_id],
 					MIGRATION[species].RN[cohort][expect_id], FunctGroupArray[species].scaled_FSPB[cohort], FunctGroupArray[species].X_RS[cohort], bm->flag_repcostSpawn, llogfp);
 			MigIndSpawn = FunctGroupArray[species].scaled_FSPB[cohort] * step1;
             
@@ -1118,7 +1128,7 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 
 		/* Animals in this box spawn */
 		/* ASTA = added species specific call to X_RS */
-		step1 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, RSprop_sp, VERTinfo[species][cohort][SN_id],
+		step1 = Ecology_Age_Structured_Spawn(species, cohort, KSPA_sp, FSP_sp, RSprop_sp, VERTinfo[species][cohort][SN_id],
 			VERTinfo[species][cohort][RN_id], FunctGroupArray[species].scaled_FSPB[cohort], FunctGroupArray[species].X_RS[cohort], bm->flag_repcostSpawn, llogfp);
 		EMBRYO[species].IndSpawn[cohort] = FunctGroupArray[species].scaled_FSPB[cohort] * step1;
         

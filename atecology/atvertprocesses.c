@@ -873,10 +873,10 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 		// if slope is steep (mStarve is high) then starvation mortality only affects individuals with low RN/SN ratio. 
 		// In All cases starving = Kthreshm when RN=0
 
-//	if (bm->current_box == 3) {		
-//	fprintf(bm->logFile,"STARMORT %s Time: %e RN: %e SN: %e X_RS: %e, opt_cond: %e, Kthreshm: %e, RSstarve: %e, starving: %e\n",
- //       FunctGroupArray[guildcase].groupCode, bm->dayt, RN, SN, X_RS, opt_cond, Kthreshm, RSstarve, starving);
-//	}
+	if ((bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {	
+	fprintf(bm->logFile,"STARMORT %s cohort %d Time: %e RN: %e SN: %e X_RS: %e, opt_cond: %e, Kthreshm: %e, RSstarve: %e, starving: %e\n",
+       FunctGroupArray[guildcase].groupCode, chrt, bm->dayt, RN, SN, X_RS, opt_cond, Kthreshm, RSstarve, starving);
+	}
 	
 	} else {
 		// Original version of starvation mortality 

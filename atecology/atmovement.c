@@ -474,8 +474,8 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 			//ASTAmodified to fit predcase 13
             clear = (VERTfoodAnim + VERTfoodPlant + VERTfoodDead) * VL_SP / (1.0 + (VERTfoodAnim  + VERTfoodPlant  + VERTfoodDead ) * VL_SP * HT_SP);
 
-			fprintf(llogfp, "DENS_DEP_eat sp = %s, cohort = %d, box = %d, VERTfoodAnim[ij][cohort] = %.20e, VERTfoodPlant[ij][cohort] = %.20e, VERTfoodDead[ij][cohort] = %.20e, clear = %e, VL_sp = %e, HT_SP: %e, SN_SP: %e\n",
-				FunctGroupArray[sp].groupCode, cohort, ij, VERTfoodAnim, VERTfoodPlant, VERTfoodDead, clear, VL_SP, HT_SP, predSn);
+//fprintf(llogfp, "DENS_DEP_eat sp = %s, cohort = %d, box = %d, VERTfoodAnim[ij][cohort] = %.20e, VERTfoodPlant[ij][cohort] = %.20e, VERTfoodDead[ij][cohort] = %.20e, clear = %e, VL_sp = %e, HT_SP: %e, SN_SP: %e\n",
+	//			FunctGroupArray[sp].groupCode, cohort, ij, VERTfoodAnim, VERTfoodPlant, VERTfoodDead, clear, VL_SP, HT_SP, predSn);
 
 
 			break;

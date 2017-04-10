@@ -297,7 +297,7 @@ double Acidif_Mort(MSEBoxModel *bm, int species);
 void Update_XRS(MSEBoxModel *bm); //Asta llog
 
 //double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, double RSprop_SP, double SN, double RN, double FSPB_SP, int repcost, FILE *llogfp); // ASTA modified here RSprop
-double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, double RSprop_SP, double SN, double RN, double FSPB_SP, double X_RS, int repcost, FILE *llogfp); //ASTA added RSprop
+double Ecology_Age_Structured_Spawn(int species, int cohort, double KSPA_SP, double FSP_SP, double RSprop_SP, double SN, double RN, double FSPB_SP, double X_RS, int repcost, FILE *llogfp); //ASTA added RSprop
 	
 /* General biophysical subroutine prototypes */
 void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int isInitPops, int isDiagnostic);

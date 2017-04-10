@@ -379,6 +379,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 	/** Initialise catch, discard and bycatch arrays for the box **/
 	if(bm->flag_fisheries_on)
+
 		Harvest_Init_Box_Arrays(bm, bm->current_box, llogfp);
 
 	/** If in open ocean pelagic only*/
@@ -435,10 +436,10 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			Susp_Sed = 1.0;
 		else
 			Susp_Sed = pBox->stress * pBox->area / bm->cell_vol;
-
+						printf("before adaptive diff \n");
 		/* Run Adaptive Difference Method */
 		Adapt_Diff_Method(bm, FlagModel, dt, boxLayerInfo, llogfp);
-
+								printf("finished adaptive diff %d %d\n", bm->current_box, bm->current_layer);
 		/* Spawning */
 		Vertebrate_Reproduction(bm, ij, maxdeep, totaldeep, numwclayer, boxLayerInfo->localWCTracers, llogfp);
 		Invertebrate_Reproduction(bm, ij, maxdeep, totaldeep, boxLayerInfo->localWCTracers, llogfp);

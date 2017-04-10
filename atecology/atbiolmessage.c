@@ -2447,6 +2447,7 @@ FILE *Init_Size_Data_File(MSEBoxModel *bm){
 			}
 		}
 	}
+
 	fprintf(fid,"\n");
 	return fid;
 
@@ -2511,7 +2512,7 @@ void Output_Size_Data(MSEBoxModel *bm)
 		sizeDataFP = Init_Size_Data_File(bm);
 
 	Write_Size_Data_File(sizeDataFP, bm);
-
+	
 	return;
 }
 
