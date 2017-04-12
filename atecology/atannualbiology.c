@@ -452,73 +452,73 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	if (sp == bm->which_check)
 		do_debug = 1;
 
-	EMBRYO[sp].next_spawn = MAXINT;
-	EMBRYO[sp].next_age = MAXINT;
-
-	if (first_year) {
-		EMBRYO[sp].latest_in_spawn_queue = -1;
-		EMBRYO[sp].latest_in_aging_queue = -1;
-		EMBRYO[sp].latest_in_larval_queue = -1;
-
-		// Set up RecruitPeriod array
-		for (i=0; i < EMBRYO[sp].num_in_larval_queue; i++){
-			EMBRYO[sp].RecruitPeriod[i] = (int) (FunctGroupArray[sp].speciesParams[Recruit_Period_id]);
-			for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
-				EMBRYO[sp].Spawn_Now[cohort][i] = (int)(FunctGroupArray[sp].spawnSpeciesParams[nspawn][Time_Spawn_id]) + (i * 365);
-				EMBRYO[sp].StartDay[cohort][i] = EMBRYO[sp].Spawn_Now[cohort][i] + (int)(FunctGroupArray[sp].speciesParams[Recruit_Time_id]);
-				EMBRYO[sp].EndDay[cohort][i] = EMBRYO[sp].StartDay[cohort][i] + (int)EMBRYO[sp].RecruitPeriod[i];
-				EMBRYO[sp].Age_Now[cohort][i] = EMBRYO[sp].StartDay[cohort][i] - 1;
-			}
-		}
-	}
-
-	EMBRYO[sp].latest_in_spawn_queue++;
-	EMBRYO[sp].latest_in_aging_queue++;
-	EMBRYO[sp].latest_in_larval_queue++;
-
-	if(sp == bm->which_check){
-		fprintf(llogfp,"%s starting annual biology calc with latest_in_spawn_queue: %d, latest_in_aging_queue: %d\n",
-			FunctGroupArray[sp].groupCode, EMBRYO[sp].latest_in_spawn_queue, EMBRYO[sp].latest_in_aging_queue);
-	}
-
-	qid = EMBRYO[sp].latest_in_spawn_queue;
-	if( qid >= (EMBRYO[sp].num_in_spawn_queue ) ) {
-		newdim = EMBRYO[sp].latest_in_spawn_queue + 1;
-		olddim = EMBRYO[sp].num_in_spawn_queue;
-		cohort = FunctGroupArray[sp].numCohortsXnumGenes;
-		EMBRYO[sp].Spawn_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Spawn_Now, 0);
-
-		EMBRYO[sp].num_in_larval_queue = newdim;
-	}
-
-	aid = EMBRYO[sp].latest_in_aging_queue;
-	if( aid >= (EMBRYO[sp].num_in_aging_queue) ) {
-		newdim = EMBRYO[sp].latest_in_aging_queue + 1;
-		olddim = EMBRYO[sp].num_in_aging_queue;
-		cohort = FunctGroupArray[sp].numCohortsXnumGenes;
-		EMBRYO[sp].Age_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Age_Now, 0);
-
-		EMBRYO[sp].num_in_aging_queue = newdim;
-	}
-
-	lid = EMBRYO[sp].latest_in_larval_queue;
-	if( lid >= (EMBRYO[sp].num_in_larval_queue) ){
-		fprintf(llogfp,"Doing realloc for %s in demography code - num_in_queue %d, latest_added %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].num_in_larval_queue, EMBRYO[sp].latest_in_larval_queue);
-		newdim = EMBRYO[sp].latest_in_larval_queue + 1;
-		olddim = EMBRYO[sp].num_in_larval_queue;
-		nstk = FunctGroupArray[sp].numStocks;
-		sp_numGeneTypes = FunctGroupArray[sp].numGeneTypes;
-		cohort = FunctGroupArray[sp].numCohorts * sp_numGeneTypes;
-		EMBRYO[sp].Larvae = Util_ReAlloc_3D_Double(newdim, olddim, sp_numGeneTypes, sp_numGeneTypes, nstk, nstk, EMBRYO[sp].Larvae, 0.0);
-		EMBRYO[sp].StartDay = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].StartDay, 0);
-		EMBRYO[sp].EndDay = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].EndDay, 0);
-		EMBRYO[sp].RecruitPeriod = Util_ReAlloc_1D_Double(newdim, olddim, EMBRYO[sp].RecruitPeriod, 1.0);
-		EMBRYO[sp].num_in_larval_queue = newdim;
-	}
-
+    if (first_year) {
+        EMBRYO[sp].latest_in_spawn_queue = -1;
+        EMBRYO[sp].latest_in_aging_queue = -1;
+        EMBRYO[sp].latest_in_larval_queue = -1;
+        
+        // Set up RecruitPeriod array
+        for (i=0; i < EMBRYO[sp].num_in_larval_queue; i++){
+            EMBRYO[sp].RecruitPeriod[i] = (int) (FunctGroupArray[sp].speciesParams[Recruit_Period_id]);
+            for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
+                EMBRYO[sp].Spawn_Now[cohort][i] = (int)(FunctGroupArray[sp].spawnSpeciesParams[nspawn][Time_Spawn_id]) + (i * 365);
+                EMBRYO[sp].StartDay[cohort][i] = EMBRYO[sp].Spawn_Now[cohort][i] + (int)(FunctGroupArray[sp].speciesParams[Recruit_Time_id]);
+                EMBRYO[sp].EndDay[cohort][i] = EMBRYO[sp].StartDay[cohort][i] + (int)EMBRYO[sp].RecruitPeriod[i];
+                EMBRYO[sp].Age_Now[cohort][i] = EMBRYO[sp].StartDay[cohort][i] - 1;
+            }
+        }
+    }
+    
     
     for( nspawn = 0; nspawn < FunctGroupArray[sp].numSpawns; nspawn++){
+    
+        EMBRYO[sp].next_spawn = MAXINT;
+        EMBRYO[sp].next_age = MAXINT;
 
+        EMBRYO[sp].latest_in_spawn_queue++;
+        EMBRYO[sp].latest_in_aging_queue++;
+        EMBRYO[sp].latest_in_larval_queue++;
+
+        if(sp == bm->which_check){
+            fprintf(llogfp,"%s starting annual biology calc with latest_in_spawn_queue: %d, latest_in_aging_queue: %d\n",
+                    FunctGroupArray[sp].groupCode, EMBRYO[sp].latest_in_spawn_queue, EMBRYO[sp].latest_in_aging_queue);
+        }
+
+        qid = EMBRYO[sp].latest_in_spawn_queue;
+        if( qid >= (EMBRYO[sp].num_in_spawn_queue ) ) {
+            newdim = EMBRYO[sp].latest_in_spawn_queue + 1;
+            olddim = EMBRYO[sp].num_in_spawn_queue;
+            cohort = FunctGroupArray[sp].numCohortsXnumGenes;
+            EMBRYO[sp].Spawn_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Spawn_Now, 0);
+
+            EMBRYO[sp].num_in_larval_queue = newdim;
+        }
+
+        aid = EMBRYO[sp].latest_in_aging_queue;
+        if( aid >= (EMBRYO[sp].num_in_aging_queue) ) {
+            newdim = EMBRYO[sp].latest_in_aging_queue + 1;
+            olddim = EMBRYO[sp].num_in_aging_queue;
+            cohort = FunctGroupArray[sp].numCohortsXnumGenes;
+            EMBRYO[sp].Age_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Age_Now, 0);
+
+            EMBRYO[sp].num_in_aging_queue = newdim;
+        }
+
+        lid = EMBRYO[sp].latest_in_larval_queue;
+        if( lid >= (EMBRYO[sp].num_in_larval_queue) ){
+            fprintf(llogfp,"Doing realloc for %s in demography code - num_in_queue %d, latest_added %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].num_in_larval_queue, EMBRYO[sp].latest_in_larval_queue);
+            newdim = EMBRYO[sp].latest_in_larval_queue + 1;
+            olddim = EMBRYO[sp].num_in_larval_queue;
+            nstk = FunctGroupArray[sp].numStocks;
+            sp_numGeneTypes = FunctGroupArray[sp].numGeneTypes;
+            cohort = FunctGroupArray[sp].numCohorts * sp_numGeneTypes;
+            EMBRYO[sp].Larvae = Util_ReAlloc_3D_Double(newdim, olddim, sp_numGeneTypes, sp_numGeneTypes, nstk, nstk, EMBRYO[sp].Larvae, 0.0);
+            EMBRYO[sp].StartDay = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].StartDay, 0);
+            EMBRYO[sp].EndDay = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].EndDay, 0);
+            EMBRYO[sp].RecruitPeriod = Util_ReAlloc_1D_Double(newdim, olddim, EMBRYO[sp].RecruitPeriod, 1.0);
+            EMBRYO[sp].num_in_larval_queue = newdim;
+        }
+    
         Time_Spawn_sp = (int) (FunctGroupArray[sp].spawnSpeciesParams[nspawn][Time_Spawn_id]);
         Recruit_Period_sp = (int) (FunctGroupArray[sp].speciesParams[Recruit_Period_id]);
         Recruit_Time_sp = (int) (FunctGroupArray[sp].speciesParams[Recruit_Time_id]);
