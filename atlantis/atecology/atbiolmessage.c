@@ -1028,10 +1028,11 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 				}
 
 				/* Determine whether stock so depressed would trigger "recovery pulse" in stock
-				 recruitment model 7 - Beverton Holt with "encouraged recovery" */
+				 recruitment model 7 - Beverton Holt with "encouraged recovery" 
 				if ((bm->TofY == 0) && bm->flagday) {
 					fprintf(llogfp, "\n");
 				}
+                */
 
 			    if (bm->t >= bm->tsumoutnext && bm->t > 0 && bm->TofY != 0){
 					 /* Added for 2-03-2011 For Gary Griffith to enable advanced analysis */
@@ -1060,7 +1061,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 		if ((flagstockout == 1) || call_type) {
 
 
-			fprintf(llogfp, "\n");
+			//fprintf(llogfp, "\n");
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isDetritus == TRUE || (FunctGroupArray[sp].isDetritus == FALSE
@@ -2308,8 +2309,8 @@ static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, in
 					bm->totfishpop[sp] / bm->totinitpop[sp], bm->totfishpop[sp] * bm->X_CN * mg_2_tonne, bm->totinitpop[sp] * bm->X_CN * mg_2_tonne);
 		}
 	} else {
-		fprintf(llogfp, "Time: %e, box%d-%d, species %s is %f\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, bm->diagnosticBiom[sp]
-				* bm->X_CN * mg_2_tonne);
+        if (verbose)
+            fprintf(llogfp, "Time: %e, box%d-%d, species %s is %f\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, bm->diagnosticBiom[sp] * bm->X_CN * mg_2_tonne);
 	}
 }
 

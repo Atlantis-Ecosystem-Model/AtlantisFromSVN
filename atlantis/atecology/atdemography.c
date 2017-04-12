@@ -48,9 +48,10 @@
 #include "atecology.h"
 
 /* Prototypes of routines */
+void Apply_Semelparous_Deaths(MSEBoxModel *bm, int species, int do_debug, int semelparous_migrants, int semelparous_parents, FILE *llogfp);
 void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, double *remnant, FILE *llogfp);
-void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, int flagmother, int do_debug, FILE *llogfp);
-void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, int flagmother, int do_debug, FILE *llogfp);
+void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, int flagmother, int do_debug, int *semelparous_migrants, FILE *llogfp);
+void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, int flagmother, int do_debug, int *semelparous_parents, FILE *llogfp);
 void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double plankton, double CHLa, int do_debug, FILE *llogfp);
 void Ecology_Find_Invert_Spawn(MSEBoxModel *bm, int species, double spawning_biomass, int stock_id, double plankton, double CHLa, FILE *llogfp);
 void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, int wclayer, FILE *llogfp);
@@ -109,7 +110,7 @@ int Ecology_Sp_Active(MSEBoxModel *bm, int species, FILE *llogfp);
 void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, int nz, double *localWCTracers, FILE *llogfp) {
 	int cohort, num_cohorts, species, flagSP, sp_active, i, need_update, flagmother, sp_ddepend_move, stock_id,
 		maxstock_id, do_debug, need_recupdate, senesce_on, need_matupdate, qid, ngene,
-		sp_numGeneTypes, basecohort;
+        sp_numGeneTypes, basecohort, semelparous_migrants, semelparous_parents;
 	int overall_checkday = (int) (floor(bm->dayt));
 	int sp_checkday = 0;
 	int done_something;
@@ -205,6 +206,8 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 			need_update = 0;
 			need_matupdate = 0;
 			need_recupdate = 0;
+            semelparous_migrants = 0;
+            semelparous_parents = 0;
 			/* If species in model and active then proceed */
 			if (flagSP && sp_active) {
 				EMBRYO[species].recruiting_now = 0;
@@ -236,14 +239,17 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					Do_Evolution(bm, species, llogfp);
 
 					/* External to model spawning */
-					Ecology_Do_External_Age_Structured_Spawning(bm, species, flagmother, do_debug, llogfp);
+					Ecology_Do_External_Age_Structured_Spawning(bm, species, flagmother, do_debug, &semelparous_migrants, llogfp);
 
 					/* Internal to model spawning */
-					Ecology_Do_Internal_Age_Structured_Spawning(bm, species, flagmother, do_debug, llogfp);
+					Ecology_Do_Internal_Age_Structured_Spawning(bm, species, flagmother, do_debug, &semelparous_parents, llogfp);
 
 					/* Determine number of embryoes created */
 					Ecology_Find_Embryoes(bm, species, stock_id, plankton, CHLa, do_debug, llogfp);
 
+                    /* Apply an semelparous reproductive deaths */
+                    Apply_Semelparous_Deaths(bm, species, do_debug, semelparous_migrants, semelparous_parents, llogfp);
+                    
 					/* Now spawning is started turn the switch off (so any once off events not repeated) */
 					EMBRYO[species].readytospawn[stock_id] = 0;
 
@@ -896,7 +902,7 @@ void Update_Spawn_Queue(MSEBoxModel *bm, int species, int cohort, int maxstock_i
  * \brief External spawning (occurring by adults outside the model domain)
  *
  */
-void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, int flagmother, int do_debug, FILE *llogfp) {
+void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, int flagmother, int do_debug, int *semelparous_migrants, FILE *llogfp) {
 	double KSPA_sp = FunctGroupArray[species].speciesParams[KSPA_id];
 	double FSP_sp = FunctGroupArray[species].speciesParams[FSP_id];
 	double Wgt = 0.0;
@@ -913,6 +919,7 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 	int cohort = 0;
 	int overall_checkday = (int)(floor(bm->dayt));
 	int basecohort = 0;
+    *semelparous_migrants = 0;
 
 	/* If spawn outside model and in first dynamic box then add in spawning due to migrants */
 	if ((localised_recruit == external_reprod) && ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer))) {
@@ -961,8 +968,9 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 			MIGRATION[species].RN[cohort][expect_id] -= MigIndSpawn; // Mass lost in spawning
 
 			/* If semelparous reproduction */
-			if (flagmother < 0)
-				MIGRATION[species].DEN[cohort][expect_id] *= (1.0 - FunctGroupArray[species].scaled_FSPB[cohort]);
+            if (flagmother < 0) {
+                *semelparous_migrants = 1;
+            }
 
 			if (do_debug && (bm->which_check == species)) {
 				fprintf(llogfp, "Time: %e, %s-%d spawned %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, (MigIndSpawn * MIGRATION[species].DEN[cohort][expect_id]));
@@ -983,7 +991,7 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
  * \brief External spawning (occurring by adults outside the model domain)
  *
  */
-void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, int flagmother, int do_debug, FILE *llogfp) {
+void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, int flagmother, int do_debug, int *semelparous_parents, FILE *llogfp) {
 	double KSPA_sp = FunctGroupArray[species].speciesParams[KSPA_id];
 	double FSP_sp = FunctGroupArray[species].speciesParams[FSP_id];
 	double Wgt = 0.0, li;
@@ -995,6 +1003,7 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 	int cohort;
 	int basecohort = 0;
 	int overall_checkday = (int)(floor(bm->dayt));
+    *semelparous_parents = 0;
 
 	for (cohort = ((FunctGroupArray[species].numCohortsXnumGenes) - 1); cohort >= 0; cohort--) {
 		basecohort = (int)floor (cohort / sp_numGeneTypes);
@@ -1037,16 +1046,41 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 
 		/* If semelparous reproduction */
 		if (flagmother < 0) {
-			/* In case need to do aging correct adult abundance directly */
-			VERTinfo[species][cohort][DEN_id] *= (1.0 - FunctGroupArray[species].scaled_FSPB[cohort]);
-
-			/* If not at same time aging then need to update the shift values */
-			shiftVERT[species][cohort][DEN_id] = (1.0 - FunctGroupArray[species].scaled_FSPB[cohort]) * VERTinfo[species][cohort][DEN_id];
-			shiftVERTON[species]++;
+            *semelparous_parents = 1;
 		}
 	}
 
 	return;
+}
+
+
+/**
+ * \brief Update the EMBRYO array
+ *
+ */
+void Apply_Semelparous_Deaths(MSEBoxModel *bm, int species, int do_debug, int semelparous_migrants, int semelparous_parents, FILE *llogfp) {
+    int cohort;
+    
+    for (cohort = ((FunctGroupArray[species].numCohortsXnumGenes) - 1); cohort >= 0; cohort--) {
+
+    /* If semelparous external reproduction */
+        if (semelparous_migrants) {
+            MIGRATION[species].DEN[cohort][expect_id] *= (1.0 - FunctGroupArray[species].scaled_FSPB[cohort]);
+        }
+
+    
+    /* If semelparous reproduction internal to the model domain */
+        if (semelparous_parents) {
+            /* In case need to do aging correct adult abundance directly */
+            VERTinfo[species][cohort][DEN_id] *= (1.0 - FunctGroupArray[species].scaled_FSPB[cohort]);
+        
+            /* If not at same time aging then need to update the shift values */
+            shiftVERT[species][cohort][DEN_id] = (1.0 - FunctGroupArray[species].scaled_FSPB[cohort]) * VERTinfo[species][cohort][DEN_id];
+            shiftVERTON[species]++;
+        }
+    }
+
+    return;
 }
 
 /**
@@ -1103,10 +1137,11 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 			// Evolution only works for these spawning cases for now - TODO: Generalise so evolution works in all cases
 			EMBRYO[species].Larvae[stock_id][ngene][qid] += EMBRYO[species].TotSpawn[ngene];
 
-			if (do_debug && (bm->which_check == species))
+			if (do_debug && (bm->which_check == species)) {
 				fprintf(llogfp,"Doing %s stock %d, ngene: %d, qid: %d, TotSpawn: %e, Larvae: %e\n", 
 				FunctGroupArray[species].groupCode, stock_id, ngene, qid, EMBRYO[species].TotSpawn[ngene], 
 				EMBRYO[species].Larvae[stock_id][ngene][qid]);
+            }
 
 
 			break;
@@ -1114,11 +1149,12 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 			for(bcohort = 0; bcohort < FunctGroupArray[species].numCohorts; bcohort++){
 				cohort = (FunctGroupArray[species].numGeneTypes * bcohort) + ngene;
 
-				if (do_debug && (bm->which_check == species))
-					fprintf(llogfp,"Doing %s stock %d, ngene: %d, qid: %d, cohort: %d, recSTOCK: %e, KDENR: %e, scaledFSPB: %e, DEN: %e, Larvae: %e\n", FunctGroupArray[species].groupCode, stock_id, ngene, qid, cohort, recSTOCK[species][stock_id], KDENR_sp, FunctGroupArray[species].scaled_FSPB[cohort], VERTinfo[species][cohort][DEN_id], EMBRYO[species].Larvae[stock_id][ngene][qid]);
-
 				EMBRYO[species].Larvae[stock_id][ngene][qid] += recSTOCK[species][stock_id] * KDENR_sp * FunctGroupArray[species].scaled_FSPB[cohort]
 						* VERTinfo[species][cohort][DEN_id];
+
+                if (do_debug && (bm->which_check == species))
+                    fprintf(llogfp,"Doing %s stock %d, ngene: %d, qid: %d, cohort: %d, recSTOCK: %e, KDENR: %e, scaledFSPB: %e, DEN: %e, Larvae: %e\n", FunctGroupArray[species].groupCode, stock_id, ngene, qid, cohort, recSTOCK[species][stock_id], KDENR_sp, FunctGroupArray[species].scaled_FSPB[cohort], VERTinfo[species][cohort][DEN_id], EMBRYO[species].Larvae[stock_id][ngene][qid]);
+                
 			}
 			break;
 		case ts_recruit:/* Read in timeseries of recruitment */
@@ -1158,9 +1194,9 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
         }
 
 		if (do_debug && (bm->which_check == species)) {
-            fprintf(llogfp, "species %s, case: %d, stock: %d, ngene: %d, qid: %d, Larvae: %e, totspawn: %e\n",
+            fprintf(llogfp, "species %s, case: %d, stock: %d, ngene: %d, qid: %d, Larvae: %e, totspawn: %e recruit_sp: %d\n",
 				FunctGroupArray[species].groupCode, recruit_sp, stock_id, ngene, qid,
-				EMBRYO[species].Larvae[stock_id][ngene][qid], EMBRYO[species].TotSpawn[ngene]);
+				EMBRYO[species].Larvae[stock_id][ngene][qid], EMBRYO[species].TotSpawn[ngene], recruit_sp);
 		}
 	}
     
@@ -1433,7 +1469,7 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 		}
 	}
 
-	if (bm->which_check == species){
+	if (do_debug && (bm->which_check == species)) {
 		fprintf(llogfp, "%s enviro_scalar: %e, has sensitive_sp: %d (saltsens: %d), pHscalar: %e, Tscalar: %e, flagtsforcerecruit: %d\n", FunctGroupArray[species].groupCode, enviro_scalar, temp_sensitive_sp, salt_sensitive_sp, pHscalar, Tscalar, bm->flagtsforcerecruit);
 		fprintf(llogfp, "%s has H2Otemp: %e min_spawntemp_sp: %e max_spawntemp_sp: %e current_SALT: %e min_spawnsalt_sp: %e max_spawnsalt_sp: %e\n",
 				FunctGroupArray[species].groupCode, H2Otemp, min_spawntemp_sp, max_spawntemp_sp, current_SALT, min_spawnsalt_sp, max_spawnsalt_sp);
@@ -4301,21 +4337,24 @@ void Find_Final_Invert_Recruit_Distribtuion(MSEBoxModel *bm, int species, int ng
 
 			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = hab_scalar * spawned_biomass * bm->recruit_hdistrib[ngene][bm->current_box][species];
 			totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
-                
+            
+            /*
 			if(EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] > 0){
 				fprintf(llogfp,"Time: %e box%d-%d %s ngene: %d, qid: %d, num_rec: %e, hab_scalar: %e, spawned_biomass: %e, hdistrib: %e, totrecruit: %e\n",
 						bm->dayt, bm->current_box, wclayer, FunctGroupArray[species].groupCode, ngene, qid, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid],
 						hab_scalar, spawned_biomass, bm->recruit_hdistrib[ngene][bm->current_box][species], totrecruit[species][stock_id][ngene]);
 			}
+            */
 			break;
 		case at_parent_location:
 			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = hab_scalar * spawned_biomass;
 			totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
-                
+              
+            /*
             fprintf(llogfp,"Time: %e box%d-%d %s ngene: %d, qid: %d, num_rec: %e, hab_scalar: %e, spawned_biomass: %e, totrecruit: %e\n",
                 bm->dayt, bm->current_box, wclayer, FunctGroupArray[species].groupCode, ngene, qid, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid],
                 hab_scalar, spawned_biomass, totrecruit[species][stock_id][ngene]);
-                
+            */
 			break;
 		case external_reprod:
 			if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
