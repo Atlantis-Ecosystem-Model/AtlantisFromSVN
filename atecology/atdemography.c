@@ -1007,7 +1007,7 @@ void Update_Spawn_Queue(MSEBoxModel *bm, int species, int cohort, int maxstock_i
 void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, int flagmother, int do_debug, FILE *llogfp) {
 	double KSPA_sp = FunctGroupArray[species].speciesParams[KSPA_id];
 	double FSP_sp = FunctGroupArray[species].speciesParams[FSP_id];
-	double RSprop_sp = FunctGroupArray[species].speciesParams[RSprop_id]; // ASTA added here 
+	double RSprop_sp = 0.0; // ASTA added here AMAY
 	double Wgt = 0.0;
 	double li = 0.0;
 	double MigIndSpawn = 0.0;
@@ -1023,6 +1023,7 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 	int overall_checkday = (int)(floor(bm->dayt));
 	int basecohort = 0;
 
+	
 	/* If spawn outside model and in first dynamic box then add in spawning due to migrants */
 	if ((localised_recruit == external_reprod) && ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer))) {
 		for (cohort = ((FunctGroupArray[species].numCohortsXnumGenes) - 1); cohort >= 0; cohort--) {
@@ -1046,6 +1047,15 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 
 			if (!allowed_to_spawn) // If not big enough to spawn skip ahead
 				continue;
+
+			//GET dynamically evolving trait values if RSprop is an evolving trait
+			if (bm->flag_do_evolution && DNA[species].trait_active[rsprop_trait_id]) {
+			RSprop_sp = bm->evolTraitValues[species][cohort][rsprop_trait_id]; //NOTE that here cohort refers to the genotype
+					} else {
+			RSprop_sp = FunctGroupArray[species].speciesParams[RSprop_id]; // else just use the stable RSprop value 
+				}
+
+
 
 			/* for those species with size-based age of maturity, check the age class is big enough to spawn */
 			Wgt = MIGRATION[species].SN[cohort][expect_id] + MIGRATION[species].RN[cohort][expect_id];
@@ -1095,7 +1105,8 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, int flagmother, int do_debug, FILE *llogfp) {
 	double KSPA_sp = FunctGroupArray[species].speciesParams[KSPA_id];
 	double FSP_sp = FunctGroupArray[species].speciesParams[FSP_id];
-	double RSprop_sp = FunctGroupArray[species].speciesParams[RSprop_id]; // ASTA added here 
+	//double RSprop_sp = FunctGroupArray[species].speciesParams[RSprop_id]; // ASTA added here 
+	double RSprop_sp = 0.0;
 	double Wgt = 0.0, li;
 	double step1 = 0.0;
     double thisSSB = 0.0;
@@ -1126,6 +1137,15 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 		if (!allowed_to_spawn) // If not big enough to spawn skip ahead
 			continue;
 
+		//Now we need to get evolutionary updated RSprop values //AMAY
+
+		if (bm->flag_do_evolution && DNA[species].trait_active[rsprop_trait_id]) {
+			RSprop_sp = bm->evolTraitValues[species][cohort][rsprop_trait_id]; //NOTE that here cohort refers to the genotype
+					} else {
+			RSprop_sp = FunctGroupArray[species].speciesParams[RSprop_id]; // else just use the stable RSprop value 
+				}
+
+
 		/* Animals in this box spawn */
 		/* ASTA = added species specific call to X_RS */
 		step1 = Ecology_Age_Structured_Spawn(species, cohort, KSPA_sp, FSP_sp, RSprop_sp, VERTinfo[species][cohort][SN_id],
@@ -1139,10 +1159,9 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 			recieve_ngene = Do_Inheritance(bm, species, ngene, basecohort, cohort, llogfp);
 		EMBRYO[species].TotSpawn[recieve_ngene] += EMBRYO[species].IndSpawn[cohort] * VERTinfo[species][cohort][DEN_id];
 
-
 		if (do_debug && (bm->which_check == species)) {
-			fprintf(llogfp, "Time: %e, %s , cohort %d, Box %d, layer %d, TotSpawn: %e, IndSpawn[%d]: %e, DEN: %e, FSPB: %e, SN: %e, RN: %e, FSP: %e, KSPA: %e step1: %e\n", bm->dayt,
-					FunctGroupArray[species].groupCode,cohort, bm->current_box, bm->current_layer, EMBRYO[species].TotSpawn[recieve_ngene], cohort, EMBRYO[species].IndSpawn[cohort], VERTinfo[species][cohort][DEN_id],
+			fprintf(llogfp, "Time: %e, %s , cohort %d, Box %d, layer %d, TotSpawn: %e, IndSpawn[%d]: %e, RSprop: %e, DEN: %e, FSPB: %e, SN: %e, RN: %e, FSP: %e, KSPA: %e step1: %e\n", bm->dayt,
+					FunctGroupArray[species].groupCode,cohort, bm->current_box, bm->current_layer, EMBRYO[species].TotSpawn[recieve_ngene], cohort, EMBRYO[species].IndSpawn[cohort], RSprop_sp, VERTinfo[species][cohort][DEN_id],
 					FunctGroupArray[species].scaled_FSPB[cohort], VERTinfo[species][cohort][SN_id], VERTinfo[species][cohort][RN_id], FSP_sp, KSPA_sp, step1);
 		}
 

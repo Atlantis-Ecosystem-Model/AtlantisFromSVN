@@ -1164,7 +1164,7 @@ void Create_XRS(MSEBoxModel *bm,  FILE *llogfp) { //BECCHECK
 					this_age = basecohort * FunctGroupArray[sp].ageClassSize * 365.0 + (365.0 - FunctGroupArray[sp].spawnSpeciesParams[0][Time_Spawn_id]); // age in days since spawn as this is when they age up
 					//printf("Creating XRS, k: %d, sp: %d\n", k, sp);				
 					//tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id]);
-							if (bm->flag_do_evolution) {
+							if (bm->flag_do_evolution && DNA[sp].trait_active[rsmid_trait_id]) { //AMAY
 									tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - bm->evolTraitOriginalValues[sp][k][rsmid_trait_id]);
 							} else {
 									tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id]);
@@ -3699,6 +3699,10 @@ static void Create_Evolution_Parameters(MSEBoxModel *bm){
 
 			case rsmid_trait_id:  		/* RSmid - age at half the RN/SN maximum */
 				speciesParamIndex = RSmid_id;
+				break;
+
+			case rsprop_trait_id: //AMAY
+				speciesParamIndex = RSprop_id;
 				break;
 
 			default:

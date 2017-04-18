@@ -1079,9 +1079,9 @@ static void Calculate_stdev_gene_map(MSEBoxModel *bm, FILE *llogfp) {
 			diff_gene = (double)(ngene - midgene);
 			DNA[sp].stdev_gene_map[ngene] = diff_gene * gene_per_std_dev;
 	//Asta	
-	fprintf(llogfp,"GENEMAP %s Time: %e ngene: %d, midgene: %d mgene: %e range_gene: %e gene_per_std_dev: %e diff_gene: %e, gene_map: %e\n",
-        FunctGroupArray[sp].groupCode, bm->dayt, ngene, midgene, mgene, range_gene, gene_per_std_dev, diff_gene, 
-                        DNA[sp].stdev_gene_map[ngene]);
+	//fprintf(llogfp,"GENEMAP %s Time: %e ngene: %d, midgene: %d mgene: %e range_gene: %e gene_per_std_dev: %e diff_gene: %e, gene_map: %e\n",
+     //   FunctGroupArray[sp].groupCode, bm->dayt, ngene, midgene, mgene, range_gene, gene_per_std_dev, diff_gene, 
+       //                 DNA[sp].stdev_gene_map[ngene]);
 
 
 		}

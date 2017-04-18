@@ -1857,6 +1857,7 @@ typedef enum {
 	salt_trait_id,
 	//ASTA - add RSmid as evolving parameter
 	rsmid_trait_id,
+	rsprop_trait_id,
 	K_num_traits
 } TRAIT_INDICES;
 

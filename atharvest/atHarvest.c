@@ -398,7 +398,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 	//	bm->dayt, bm->spNAME[guildcase], do_debug_orig, bm->debug, bm->spNAME[bm->which_check], bm->checkbox, bm->checkstart, bm->checkstop);
 
 	if (verbose > 3)
-		printf("Fishing and Bycatch\n");
+		printf("Fishing and Bycatch %d %d\n", guildcase, chrt);
 
 	if (do_debug_orig || do_debug_dis_orig)
 		fprintf(llogfp, "Fishing and bycatch %d:%d, SC = %.20e, RC = %.20e, NUMS = %.20e\n", guildcase, chrt, SC, RC, NUMS);
@@ -420,12 +420,14 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		Biom = SC;
 		Wgt = 1.0;
 	}
+			
 
 	/* Initilise returns */
 	for (i = 0; i < bm->K_num_fisheries; i++) {
 		for (j = 0; j < DiscardsAtAge_result_id + 1; j++)
 			FishingRes[i][j] = 0.0;
 	}
+
 	*waste = 0.0;
 	*numsdead = 0.0;
 
@@ -456,11 +458,12 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		return FALSE;
 	}
 
+
+
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 
 		fishery_end = bm->FISHERYprms[nf][tEnd_id];
 		fishery_start = bm->FISHERYprms[nf][tStart_id];
-
 
 		/* Check if fishery even allowed - fishery may not have started yet or may have been
 		 ended by legislation (e.g. international fisheries kicked out of EEZ
