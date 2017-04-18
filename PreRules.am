@@ -47,7 +47,7 @@ WARN += -Wno-unused-variable
 #WARN += -Wno-float-equal
 #WARN += -Wmaybe-uninitialized
 
-#WARN += -Wno-unused-but-set-variable
+WARN += -Wno-unused-but-set-variable
 #-Wswitch-default
 #WARN += -Werror
 #WARN += -fprofile-arcs -ftest-coverage
