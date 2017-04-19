@@ -650,7 +650,8 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	Ecology_Apply_Environ_Scalars(bm, newwctr, newsedtr);
     
 	/* Update eddy values */
-	Eddy_Strength_Update(bm);
+	if(bm->use_eddy_NC == FALSE)
+		Eddy_Strength_Update(bm);
     
  	/* Saturation check - make sure everything
 	 is still in whack before continuing */
