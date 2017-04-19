@@ -213,6 +213,9 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 	int size;
 
 
+	/* By default we are not using netcdf forcing files for eddy values */
+	bm->use_eddy_NC = FALSE;
+
 	/* Read the list of files */
 	set_keyprm_errfn(warn);
 	readkeyprm_i(fp, "use_force_tracers", &bm->use_forceTracers);
@@ -242,6 +245,7 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 			bm->forceTracerInput[tracerIndex].fname = c_alloc2d(BMSLEN, bm->tempinput.nFiles);
 			bm->forceTracerInput[tracerIndex].variableName = c_alloc1d(BMSLEN);
 			bm->forceTracerInput[tracerIndex].isEpi = FALSE;	/* Assume by default this is an wc tracer */
+			bm->forceTracerInput[tracerIndex].isBoxValue = FALSE;	/* By default this is not a box variable value */
 
 			/* property to specify if this is a 2D or 3D property -assume for now all are 3D.*/
 			/* if required in the future we can allow users to specify */
@@ -267,7 +271,15 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 					break;
 				}
 			}
-			if(bm->forceTracerInput[tracerIndex].tracerID == -1){
+
+			/* Now check to see if this is the eddy value */
+			if(strcmp(bm->forceTracerInput[tracerIndex].variableName, "eddy") == 0){
+				bm->forceTracerInput[tracerIndex].isBoxValue = TRUE;
+				bm->forceTracerInput[tracerIndex].boxValueIndex = EDDY_ID;
+				bm->forceTracerInput[tracerIndex].is_valid_z = FALSE;
+				bm->use_eddy_NC = TRUE;
+			}
+			else if(bm->forceTracerInput[tracerIndex].tracerID == -1){
 				quit("Unable to find tracer %s from forcing file %s\n", bm->forceTracerInput[tracerIndex].variableName, bm->forceIfname);
 			}
 
@@ -763,22 +775,35 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 					}
 				}
 			}else{
-				if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][0] != inputData->missing_value){
-					if(inputData->isEpi == TRUE){
 
-						/* Not 100% sure about using this array here */
-						bm->epi[b][inputData->tracerID] = inputData->dataBuffer[b][0];
-						if (!_finite(newwc[b][0][inputData->tracerID])) {
-							quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, bm->epi[b][inputData->tracerID]);
-						}
-					}else{
-						newwc[b][0][inputData->tracerID] = inputData->dataBuffer[b][0];
-						if (!_finite(newwc[b][0][inputData->tracerID])) {
-							quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][0][inputData->tracerID]);
-						}
+				/* We are just looking at 1D data */
+
+				/* Check the value read in is valid - otherwise quit now - non NAN values allowed ! */
+				if (!_finite(inputData->dataBuffer[b][0])) {
+					quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, inputData->dataBuffer[b][0]);
+				}
+
+				if(inputData->isBoxValue == TRUE){
+
+					switch(inputData->boxValueIndex){
+						case EDDY_ID:
+							bm->boxes[b].eddy = inputData->dataBuffer[b][0];
+							break;
 					}
-					/*printf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n",
-							bm->dayt, inputData->variableName, b, 0, newwc[b][0][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);*/
+
+				}
+				else{
+					if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][0] != inputData->missing_value){
+						if(inputData->isEpi == TRUE){
+							/* Not 100% sure about using this array here */
+							bm->epi[b][inputData->tracerID] = inputData->dataBuffer[b][0];
+
+						}else{
+							newwc[b][0][inputData->tracerID] = inputData->dataBuffer[b][0];
+						}
+						/*printf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n",
+								bm->dayt, inputData->variableName, b, 0, newwc[b][0][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);*/
+					}
 				}
 			}
 		}

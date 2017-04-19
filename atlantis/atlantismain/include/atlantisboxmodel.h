@@ -3252,6 +3252,14 @@ typedef struct {
 } HydroData;
 
 
+
+/* Definitions of forcing tracer that correspond to box variables instead of tracers 
+   Using this method so we can add other later as required 
+*/
+typedef enum{
+	EDDY_ID,
+} BOX_VALUE_INDEX;
+
 /*******************************************************************//**
  The temperature and salinity data input structure
  *********************************************************************/
@@ -3336,6 +3344,10 @@ typedef struct {
     
 	/* true if the tracer is an epi tracer */
 	int isEpi;
+
+	int isBoxValue;					/* True if the force tracer corresponds to a box value such as eddy value instead of a tracer value */
+	BOX_VALUE_INDEX boxValueIndex;	/* The index of the variable name  - allows for easy expansion later */
+
 
 /*@}*/
 
@@ -4355,6 +4367,8 @@ typedef struct {
 	double eddy_scale; /**< Scalar for eddys on phytoplankton growth */
 	double eddy_mixscale; /**< Scalar for eddys on vertical mixing */
 	int eddy_vertmix; /**< Flag indicating whether to scal vertical mixing by eddy strength */
+	int use_eddy_NC;	/** Flag to indicate the eddy value is forced using a netcdf file. */
+
 
 
 	/*@}*/
