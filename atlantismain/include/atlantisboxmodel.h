@@ -4362,6 +4362,7 @@ typedef struct {
 	 */
 	int use_external_scaling;
 	int scale_all_mortality;	/* If true then scale all of the mortality of the groups */
+	int mortality_addition;	/* If true then just add the mortality term */
 	EcologyScalarData *externalBiologyInput;
 
 	/**@name
