@@ -3398,6 +3398,8 @@ typedef struct {
 	long bufstart; /**< First time step in buffers */
 	long bufend; /**< Last time step in buffers */
 	long nextrec; /**< Next record to be used */
+	long current_nbuf;
+
 	/*@}*/
 
 	/**@name
