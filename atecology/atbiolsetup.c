@@ -734,14 +734,14 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 				for (chrtstage = 0; chrtstage < FunctGroupArray[pred].numStages; chrtstage++) {
 					for (preyage = 0; preyage < FunctGroupArray[prey].numStages; preyage++) {
 
-						if (!FunctGroupArray[pred].pSPEat[juv_id][prey][WC] && bm->pSPVERTeat[pred][prey][chrtstage][preyage] > 0) {
+						if (!FunctGroupArray[pred].pSPEat[chrtstage][prey][WC] && bm->pSPVERTeat[pred][prey][chrtstage][preyage] > 0) {
 
 							/* If any of this groups cohorts each this prey then set the general pSPEat array to true */
-							FunctGroupArray[pred].pSPEat[juv_id][prey][WC] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
+							FunctGroupArray[pred].pSPEat[chrtstage][prey][WC] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
 							if (FunctGroupArray[prey].isDetritus == FALSE) {
-								FunctGroupArray[pred].pSPEat[juv_id][prey][SED] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
+								FunctGroupArray[pred].pSPEat[chrtstage][prey][SED] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
 							}
-							FunctGroupArray[pred].pSPEat[juv_id][prey][EPIFAUNA] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
+							FunctGroupArray[pred].pSPEat[chrtstage][prey][EPIFAUNA] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
 
 							//if(bm->which_check == pred){
 							//	fprintf(llogfp,"EcolInit: %s on %s chrtstage: %d, pSPeat: %.20e, pSPVERTeat: %e\n",
@@ -750,7 +750,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 							if(bm->ice_on){
 								if(FunctGroupArray[pred].habitatCoeffs[ICE_BASED] > 0 || FunctGroupArray[prey].habitatCoeffs[ICE_BASED] > 0)
-									FunctGroupArray[pred].pSPEat[juv_id][prey][ICE_BASED] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
+									FunctGroupArray[pred].pSPEat[chrtstage][prey][ICE_BASED] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
 							}
 
 						}
@@ -1066,7 +1066,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	/** Set up eating check for use in testing of foodwebs **/
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-		if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+		if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED){
 			ncohort = FunctGroupArray[sp].numStages;
 		} else {
 			ncohort = 1;
@@ -3057,14 +3057,9 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 					prey_avail = 0.0;
 
 					/* get general prey availability term */
-					if(bm->flag_olddiet){
-						if(FunctGroupArray[predatorGuildID].groupAgeType == AGE_STRUCTURED_BIOMASS)
-							stage = FunctGroupArray[predatorGuildID].cohort_stage[cohort];
-						else
-							stage = juv_id;
-					} else {
-						stage = FunctGroupArray[predatorGuildID].cohort_stage[cohort];
-					}
+
+					stage = FunctGroupArray[predatorGuildID].cohort_stage[cohort];
+
 					prey_avail = FunctGroupArray[predatorGuildID].pSPEat[stage][preyGuildID][habitat];
 
 					/* don't do bacteria here as handled elsewhere */

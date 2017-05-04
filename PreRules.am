@@ -47,6 +47,7 @@ WARN += -Warray-bounds
 #WARN += -Wmaybe-uninitialized
 
 #WARN += -Wno-unused-but-set-variable
+#WARN += -Wno-error=unused-variable
 #-Wswitch-default
 #WARN += -Werror
 #WARN += -fprofile-arcs -ftest-coverage

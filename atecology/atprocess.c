@@ -654,7 +654,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	/* Get the cohort value = either adult or juv depending on the maturity age of the group */
 	chrtstage = FunctGroupArray[sp_id].cohort_stage[cohort];
 
-	if(FunctGroupArray[sp_id].groupAgeType == AGE_STRUCTURED_BIOMASS){
+	if(FunctGroupArray[sp_id].groupAgeType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[sp_id].groupAgeType == AGE_STRUCTURED){
 		ncohort = cohort;
 		// Sanity check
 		if(ncohort >= FunctGroupArray[sp_id].numStages)
@@ -662,7 +662,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	} else {
 		ncohort = 0;
 	}
-
 
 	// Check if this group feeds at all - won't eat if non-consumer, no suitable habitat for growth or if overwintering and not eating
 	zero_out = 0;
