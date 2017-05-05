@@ -285,15 +285,15 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 		/** Movement values */
 		{ "FLAG_DEPEND_MOVE", ddepend_move_id, "_ddepend_move$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
-		{ "FLAG_MAX_MOVE_TEMP", max_move_temp_id, "_max_move_temp$", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_MIN_MOVE_TEMP", min_move_temp_id, "_min_move_temp$", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_MAX_MOVE_SALT", max_move_salt_id, "_max_move_salt$", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_MIN_MOVE_SALT", min_move_salt_id, "_min_move_salt$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_MAX_MOVE_TEMP", max_move_temp_id, "_max_move_temp$", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_MIN_MOVE_TEMP", min_move_temp_id, "_min_move_temp$", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_MAX_MOVE_SALT", max_move_salt_id, "_max_move_salt$", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_MIN_MOVE_SALT", min_move_salt_id, "_min_move_salt$", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_SPEED", Speed_id, "^Speed_", no_checking, 3600.0, SP_VERTS },
 		{ "MIN_DEPTH", mindepth_id, "_mindepth$", no_checking, 1.0, SP_NOT_DET },
 		{ "MAX_DEPTH", maxdepth_id, "_maxdepth$", no_checking, 1.0, SP_NOT_DET },
         { "MAX_TOTDEPTH", maxtotdepth_id, "_maxtotdepth$", no_checking, 1.0, SP_NOT_DET },
-		{ "MIN_O2", min_O2_id, "_min_O2$", no_checking, 1.0, SP_VERTS },
+		{ "MIN_O2", min_O2_id, "_min_O2$", no_checking, 1.0, SP_NOT_DET },
 
 		/** Migration parameters */
 		{ "NUM_MIGRATIONS", num_migrate_id, "Migrate$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
