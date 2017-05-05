@@ -2422,6 +2422,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int fgIndex;
 	int ij, k, day_part, pid, sp, flagsp, qid, sp_ddepend_move, sp_geo_move, spmigrate,
 		cohort, do_debug, flagcontract_sp, stage, maxk;
+    int temp_sensitive_sp, salt_sensitive_sp;
 	double amt, current_enviro, min_temp_sp, max_temp_sp, migperiod, FSM_sp, FSMG_sp, migtime,
 			migbiom, migbiom_basic, FSMG_grow, origamt, totamt, min_O2_sp, min_salt_sp, max_salt_sp, contract_sp, pH_scale;
 	//double min_spawnsalt_sp, max_spawnsalt_sp, min_spawntemp_sp, max_spawntemp_sp; - TODO: Shouldn't these be used?
@@ -2489,6 +2490,10 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
         min_salt_sp = FunctGroupArray[sp].speciesParams[min_move_salt_id];
         max_salt_sp = FunctGroupArray[sp].speciesParams[max_move_salt_id];
         min_O2_sp = FunctGroupArray[sp].speciesParams[min_O2_id];
+
+        temp_sensitive_sp = (int)(FunctGroupArray[sp].speciesParams[flagtempsensitive_id]);
+        salt_sensitive_sp = (int)(FunctGroupArray[sp].speciesParams[flagSaltSensitive_id]);
+
         
         // For non-mobile invertebrates constrain them to initial distributions
         if(bm->flagconstrain_epiwander && (FunctGroupArray[fgIndex].habitatType == EPIFAUNA) && !FunctGroupArray[fgIndex].sp_geo_move) {
@@ -2514,14 +2519,14 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                     
                     for (k = 0; k < maxk; k++) {
                         current_enviro = bm->boxes[ij].tr[k][Temp_i];
-                        if (bm->flagtempdepend && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))) {
+                        if (temp_sensitive_sp && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))) {
                             if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA)
                                 bm->boxes[ij].epi[pid] = 0.0;
                             else
                                 bm->boxes[ij].tr[k][pid] = 0.0;
                         }
                         current_enviro = bm->boxes[ij].tr[k][Salinity_i];
-                        if (bm->flagsaltdepend && ((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp))) {
+                        if (salt_sensitive_sp && ((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp))) {
                             if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA)
                                 bm->boxes[ij].epi[pid] = 0.0;
                             else
@@ -2740,17 +2745,18 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								/* Do environmental checks - FIX - This needs to be tidied up in new code where
 								 distinction between vertebrates and invertebrates reduced (talk to Bec)
 								 */
-								if (enviro_depend) {
+                                
+                                if (enviro_depend) {
 									/* If temperature dependent check to see if temperatures suitable here.
 									 If not zero the entry. Simialrly for salinity and oxygen.
 									 */
                                     for (k = 0; k < maxk; k++) {
-                                        if (bm->flagtempdepend && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))) {
+                                        if (temp_sensitive_sp && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))) {
                                             current_enviro = bm->boxes[ij].tr[k][Temp_i];
                                             newden[sp][cohort][k][ij] = 0.0;
                                         }
                                         current_enviro = bm->boxes[ij].tr[k][Salinity_i];
-                                        if (bm->flagsaltdepend && ((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp))) {
+                                        if (salt_sensitive_sp && ((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp))) {
                                             newden[sp][cohort][k][ij] = 0.0;
                                         }
                                         current_enviro = bm->boxes[ij].tr[0][Oxygen_i];

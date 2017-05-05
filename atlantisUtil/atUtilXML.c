@@ -201,7 +201,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 		{ "FLAG_TEMP_COEFFTA", temp_coefftA_id, "^temp_coefftA_", no_checking, 1.0, SP_NOT_DET },
 
-		{ "FLAG_TEMP_SENSITIVE", flagtempsensitive_id, "^flagtempsensitive", binary_check, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_TEMP_SENSITIVE", flagtempsensitive_id, "^flagtempsensitive", binary_check, 1.0, SP_NOT_DET },
 		{ "FLAG_FECUND_SENSITIVE", flagfecundsensitive_id, "^flagfecundsensitive", binary_check, 1.0, SP_AGE_STRUCTURED },
 
 		/* Salinity related parameters */
