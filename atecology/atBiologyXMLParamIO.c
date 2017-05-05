@@ -1669,7 +1669,7 @@ static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 				}
 			}
 
-		}else if(FunctGroupArray[guild].isMobile == TRUE && FunctGroupArray[guild].habitatType != EPIFAUNA){
+		} else if(FunctGroupArray[guild].isMobile == TRUE && FunctGroupArray[guild].habitatType != EPIFAUNA){
 
 			sprintf(errorString , "Movement/VerticalDistribution/%s", FunctGroupArray[guild].groupCode);
 
@@ -1826,6 +1826,7 @@ static void Read_Movement_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	bm->flagtempdepend = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagtempdepend");
 	bm->flagsaltdepend = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagsaltdepend");
 	bm->flagO2depend = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagO2depend");
+    bm->flagconstrain_epiwander = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagconstrain_epiwander");
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, ddepend_move_id);
 	if (bm->flagtempdepend) {
@@ -3579,6 +3580,9 @@ static void Read_Popratio_Stock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 
 				for (i = 0; i < FunctGroupArray[guild].numStocks; i++) {
 					counter = FunctGroupArray[guild].ageClassSize;
+                    if (FunctGroupArray[guild].ageClassSize < 1) {
+                        quit("Currently the popratioStock code will not work for ageclasses < 1 - you have ageClassSize for %s if %e\n", FunctGroupArray[guild].groupCode, FunctGroupArray[guild].ageClassSize);
+                    }
 
 					sprintf(str, "stock%d", i + 1);
 

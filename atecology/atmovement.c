@@ -2478,6 +2478,17 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	/* Determine the new distribution for the diel vertical migrating invertebrates */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		sp = fgIndex;
+        
+        // For non-mobile invertebrates constrain them to initial distributions
+        if(bm->flagconstrain_epiwander && (FunctGroupArray[fgIndex].habitatType == EPIFAUNA) && !FunctGroupArray[fgIndex].sp_geo_move) {
+            pid = FunctGroupArray[fgIndex].totNTracers[0];
+            for (ij = 0; ij < bm->nbox; ij++) {
+                if (!FunctGroupArray[sp].distrib[ij][0][0])
+                    bm->boxes[ij].epi[pid] = 0.0;
+            }
+        }
+        
+        // Dedicated invertebrate movements
 		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE && FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isMobile == TRUE) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 				/* Trap so don't try to run with more than two cohorts without */

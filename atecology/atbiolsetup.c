@@ -1429,7 +1429,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	int ij, n, sp, k, flag_sp, sp_stock_type, stock_id, nreg, qid,
-		ns, sn, rn, den, give_warn, alert_msg, fished_chrt, stage;
+		ns, sn, rn, den, give_warn, alert_msg, fished_chrt, stage, pid;
 	int ncells = bm->nbox;
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
 	int nstock = bm->K_num_stocks_per_sp;
@@ -1807,6 +1807,18 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 				}
 			}
 		}
+        
+        // For non-mobile invertebrates constrain them to initial distributions - so store the original distribution
+        if(bm->flagconstrain_epiwander && (FunctGroupArray[sp].habitatType == EPIFAUNA) && !FunctGroupArray[sp].sp_geo_move) {
+            pid = FunctGroupArray[sp].totNTracers[0];
+            for (ij = 0; ij < bm->nbox; ij++) {
+                if (bm->boxes[ij].epi[pid] > 0.0)
+                    FunctGroupArray[sp].distrib[ij][0][0] = 1.0;
+                else
+                    FunctGroupArray[sp].distrib[ij][0][0] = 0.0;
+            }
+        }
+
 	}
 
 	/* Check for artificial stock reseeding in horizontal recruitment distributions */
@@ -2546,6 +2558,8 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if(FunctGroupArray[sp].speciesParams[flag_id]){
 				sp_ageClassSize = FunctGroupArray[sp].ageClassSize;
+                if (sp_ageClassSize < 1)
+                    sp_ageClassSize = 1;
 				if ((FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) || (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED)) {
 					for (b = 0; b < FunctGroupArray[sp].numCohortsXnumGenes; b++) {
 						for (i = 0; i < FunctGroupArray[sp].ageClassSize; i++) {
@@ -3056,10 +3070,12 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 
 					prey_avail = 0.0;
 
-					/* get general prey availability term */
+					/* get general prey availability term *
 
 					stage = FunctGroupArray[predatorGuildID].cohort_stage[cohort];
 
+                    */
+                    stage = FunctGroupArray[predatorGuildID].cohort_stage[cohort];
 					prey_avail = FunctGroupArray[predatorGuildID].pSPEat[stage][preyGuildID][habitat];
 
 					/* don't do bacteria here as handled elsewhere */
@@ -3378,7 +3394,7 @@ void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp) {
 
 		for (ntrait = 0; ntrait < K_num_traits; ntrait++) {
 			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort ++)
-			DNA[sp].trait_shift[ntrait][cohort][0][evol_birth_shift_id] = 1.0;
+                DNA[sp].trait_shift[ntrait][cohort][0][evol_birth_shift_id] = 1.0;
 		}
 
 	}

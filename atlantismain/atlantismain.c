@@ -300,7 +300,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		while (bm->tfishout < bm->t + bm->dt / 2.0)
 			bm->tfishout += bm->toutfinc;
 	}
- 
+    
 	/* Copy MSEBoxModel values to new values - I can use memcpy
 	 * here as the arrays are allocated with my routines which
 	 * guarantee contiguous memory
@@ -360,7 +360,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Harvest_Annual_Reset(bm, logfp);
 		}
 	}
-
+    
 	/* Calculate total effort */
 	if (verbose > 1)
 		printf("Call effort allocation and economics (if appropriate)\n");
@@ -478,7 +478,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	 check_vals(&bm,newwctr,bm->wcnz,"water, after biology\n");
 	 check_vals(&bm,newsedtr,bm->sednz,"sediment, after biology\n");
 	 */
-
+    
 	if (verbose > 1)
 		printf("Call physics\n");
 
