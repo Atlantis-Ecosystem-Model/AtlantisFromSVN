@@ -4506,6 +4506,8 @@ void Update_Invert_Aging(MSEBoxModel *bm, double *localWCTracers, int species, i
 		/* Get terminal cohort aging out of the systenm - if appropriate */
 		if (sp_Age_Now && bm->flagsenesce && sp_AgeClassSize && (basecohort == (FunctGroupArray[species].numCohorts - 1))) {
 			i = sp_AgeClassSize - 1;
+            if (i < 0)
+                i = 0;
 			biomass_terminal_class = mT_sp * FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i] * base_biomass;
 		} else {
 			biomass_terminal_class = 0.0;

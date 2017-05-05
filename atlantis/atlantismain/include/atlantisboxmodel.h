@@ -4200,6 +4200,8 @@ typedef struct {
 	 clearance and growth rates entered */
 	int flagavgmig; /**< Flag indicating whether to average size for migrants
 	 or simply pass individuals */
+    
+    int flagconstrain_epiwander; /**< Flag indicating that want to constrain epibenthic wandering */
 
 	int flag_refuge_model; /**< Flag indicating refugia model being used - 0 = none, 1 = original, 2 = rugosity related */
 	int flag_adv_habitat; /**< Flag indicating whether using advanced habitat model with rugosity */

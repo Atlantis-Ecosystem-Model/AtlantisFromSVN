@@ -457,6 +457,8 @@ void Charismatic_Attributes(MSEBoxModel *bm, FILE *ofp) {
 					Sort_Length_Weight(bm, 0, 1, sizestocknums_id, z, indx, fishery_id, lngth, nraw, wgt, cmaxsize, attrib_id, &ltc, ofp);
 
 					nsubages = (int) (ceil(FunctGroupArray[sp].ageClassSize + 0.5));
+                    if (nsubages < 1)
+                        nsubages = 1;
 					for (naa = 0; naa < nsubages; naa++) {
 						double v = drandom(0.0, 1.0);
 						/* Assume animal uniformly distributed in age class - may not be right! */
@@ -847,6 +849,8 @@ void Fish_Attributes(MSEBoxModel *bm, FILE *ofp) {
 					nraw = (int) (floor(raw));
 					Sort_Length_Weight(bm, 0, 1, sizestocknums_id, z, indx, fishery_id, lngth, nraw, wgt, cmaxsize, attrib_id, &ltc, ofp);
 					nsubages = (int) (ceil(FunctGroupArray[sp].ageClassSize + 0.5));
+                    if (nsubages < 1)
+                        nsubages = 1;
 					for (naa = 0; naa < nsubages; naa++) {
 						/* Assume animal uniformly distributed in age class - may not be right! */
 						//TODO Check with beth about changing to a round instead of a floor.
