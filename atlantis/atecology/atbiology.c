@@ -398,7 +398,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	/* From top cell to the second last cell in WC */
 
 	FlagModel = 1;
-
+    
 	for (ij = numwclayer - 1; ij > stopij; ij--) {
 		if (verbose > 1)
 			fprintf(llogfp, "processing water column layer %d\n", ij);

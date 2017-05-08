@@ -386,9 +386,9 @@ int runNextTimeStep(MSEBoxModel *bm){
 		}
 	}
     
-	if (do_biology) {
+    if (do_biology) {
 
-        //printf("Time %e StepA val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
+        //printf("Time %e main StepA\n", bm->dayt);
         
 		/* Annual biological events such as spawning and migration dates set */
 		if ((bm->TofY == 0) && bm->flagday) {
@@ -403,18 +403,18 @@ int runNextTimeStep(MSEBoxModel *bm){
 		if (verbose > 1)
 			printf("Call migration of vertebrates\n");
 
-        //printf("Time %e StepB val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
+        //printf("Time %e main StepB\n", bm->dayt);
         
 		/* Do any maturity updating */
 		Ecology_Update_Invert_Cohorts(bm, logfp);
 		Ecology_Update_Vertebrate_Cohorts(bm, logfp);
         
-        //printf("Time %e StepC val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
+        //printf("Time %e main StepC\n", bm->dayt);
         
 		/* Update any scaled values such as growth rates */
 		Ecology_Update_Scaled_Values(bm);
         
-        //printf("Time %e StepD val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
+        //printf("Time %e main StepD\n", bm->dayt);
         
 		/* Calculate total vertebrates for the area and perform migrations */
 		if (bm->fishmove)
@@ -422,7 +422,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 		Ecology_Invading_Species(bm, bm->dt, logfp);
 
-        //printf("Time %e StepE val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
+       // printf("Time %e main StepE\n", bm->dayt);
         
 		if (fishtest) {
 			Ecology_Test_Fish_Total(bm, newwctr, newlandtr, use_bm, "After vertebrate movement", logfp);
@@ -430,8 +430,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 		Ecology_Calculate_Total_Abundance(bm, bm->dt, 0, logfp);
 
-        //printf("Time %e StepF val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
-        
 		if (verbose > 1)
 			printf("Call migration of invertebrates\n");
 
@@ -440,10 +438,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		if (verbose > 1)
 			printf("Call ecology\n");
 
-        //printf("Time %e StepG val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
-        
-
-		/* Do biological processes - step through biology for each box */
+        /* Do biological processes - step through biology for each box */
 		for (b = 0; b < bm->nbox; b++) {            
 			if(bm->boxes[b].type == LAND){
 
@@ -471,9 +466,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 		Ecology_Starve_Notice(bm, logfp);
 		Harvest_Update_Temp_Catch_Array(bm, logfp);
 
-        //printf("Time %e StepH val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
-        
 	}
+    
 	/*
 	 check_vals(&bm,newwctr,bm->wcnz,"water, after biology\n");
 	 check_vals(&bm,newsedtr,bm->sednz,"sediment, after biology\n");
