@@ -731,7 +731,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			}
 
 			if(flagcase == eat_minmax){
-				max_hab = bm->num_active_habitats;
+				max_hab = bm->num_active_habitats - 1;
 				if(FunctGroupArray[preyID].isVertebrate == TRUE)
 					max_hab = WC;
 				for (habitat = WC; habitat <= max_hab; habitat++) {
@@ -845,7 +845,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			scalar = pHscalar;
             scaled_clear = pHscalar * CLEAR;
 
-			max_hab = bm->num_active_habitats;;
+			max_hab = bm->num_active_habitats - 1;
 			if(FunctGroupArray[preyID].isVertebrate == TRUE)
 				max_hab = WC;
 

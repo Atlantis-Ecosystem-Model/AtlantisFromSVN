@@ -389,7 +389,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		}
 	}
     
-	if (do_biology) {
+    if (do_biology) {
         
         if (fishtest > 1)
             Vert_Check(bm, "Biology start", logfp);
@@ -433,8 +433,8 @@ int runNextTimeStep(MSEBoxModel *bm){
                 Vert_Check(bm, "After vertebrate movement", logfp);
 		}
 
-        Ecology_Calculate_Total_Abundance(bm, bm->dt, 0, logfp);
-        
+		Ecology_Calculate_Total_Abundance(bm, bm->dt, 0, logfp);
+
 		if (verbose > 1)
 			printf("Call migration of invertebrates\n");
 
@@ -443,8 +443,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 		if (verbose > 1)
 			printf("Call ecology\n");
 
-		/* Do biological processes - step through biology for each box */
-		for (b = 0; b < bm->nbox; b++) {            
+        /* Do biological processes - step through biology for each box */
+		for (b = 0; b < bm->nbox; b++) {
 			if(bm->boxes[b].type == LAND){
 
 				/* Do the land stuff */
@@ -470,14 +470,12 @@ int runNextTimeStep(MSEBoxModel *bm){
 		}
 		Ecology_Starve_Notice(bm, logfp);
 		Harvest_Update_Temp_Catch_Array(bm, logfp);
-        //printf("Time %e StepH val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
-        
 	}
     
     if (fishtest > 1)
         Vert_Check(bm, "After boxes done", logfp);
-    
-	/*
+
+    /*
 	 check_vals(&bm,newwctr,bm->wcnz,"water, after biology\n");
 	 check_vals(&bm,newsedtr,bm->sednz,"sediment, after biology\n");
 	 */

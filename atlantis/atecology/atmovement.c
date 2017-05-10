@@ -2563,16 +2563,16 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 							}
 						}
 
-                        
-                        // Check to see if epifauna or water column dwellers in terms of locations to check for environmental conditions
-                        if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA)
-                            maxk = 0;
-                        else
-                            maxk = bm->boxes[ij].nz;
-                        
-                        
+
 						for (ij = 0; ij < bm->nbox; ij++) {
 							if (bm->boxes[ij].type != BOUNDARY) {
+
+		                        // Check to see if epifauna or water column dwellers in terms of locations to check for environmental conditions
+		                        if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA)
+		                            maxk = 0;
+		                        else
+		                            maxk = bm->boxes[ij].nz;
+
 								/* Prescribed movement */
 								if (qrt < (FunctGroupArray[sp].numMoveEntries - 1))
 									newden[sp][cohort][0][ij] = bm->HowFar * (FunctGroupArray[sp].distrib[ij][qrt + 1][cohort] - FunctGroupArray[sp].distrib[ij][qrt][cohort])
