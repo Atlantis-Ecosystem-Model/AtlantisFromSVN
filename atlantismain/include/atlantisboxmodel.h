@@ -4220,6 +4220,7 @@ typedef struct {
     int flag_aquacult_on;  /**<Flag indicating whether aquaculture is on in model */
 	int flag_dynamicXRS; /**<Flag indicating that X_RS ratio is calculated dynamically for each species and age group - ASTA */
 	int flag_repcostSpawn; /**<Flag to calculate spawn based on proportion of RN available for reproduction and reproduction cost - ASTA */
+	int flag_lengthSN; /**<Flag to indicate that length is calculated using SN pool only (not SN+RN as used by default) - ASTA_May */
 	double XRS_static;  /**<X_RS ratio when not using dynamic X_RS calculation - traditional */
 
 	int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */

@@ -295,6 +295,7 @@ static void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo,
  */
 double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort) {
     double li = 0.0;
+	double SN_sp = 0.0;
     int done_it = 0;
     double li_a = FunctGroupArray[species].speciesParams[li_a_id];
     double li_b = 1.0 / (FunctGroupArray[species].speciesParams[li_b_id] + small_num);
@@ -302,21 +303,41 @@ double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort) {
 
     if (FunctGroupArray[species].groupAgeType != AGE_STRUCTURED) {
         if (FunctGroupArray[species].sn[cohort] > 0) {
-            Wgt = FunctGroupArray[species].X_RS[cohort] * FunctGroupArray[species].sn[cohort];
-			/*ASTA  */
-            li_a = bm->li_a_invert;
-            li_b = bm->li_b_invert;
-            done_it = 1;
-        }
+				if (bm->flag_lengthSN) { // If length is calculated based on SN pool only, asign SN to Wgt 
+					Wgt = FunctGroupArray[species].sn[cohort];  
+				} else {
+					Wgt = FunctGroupArray[species].X_RS[cohort] * FunctGroupArray[species].sn[cohort];
+					/*ASTA  */
+					li_a = bm->li_a_invert;
+					li_b = bm->li_b_invert;
+					done_it = 1;
+				}
+		 }
     }
 
+	// If vertebrate length is calculated based on SN pool only, get their wgt now 
+		if (bm->flag_lengthSN) { // Asta = May 10
 
-	wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
-	w_on_a = wi / (li_a + small_num);
-	li = pow(w_on_a, li_b);
+			li_a = li_a / (1 + FunctGroupArray[species].X_RS[cohort]); // transform the li_a parameter by X_RS, to get only SN based length
+			SN_sp = VERTinfo[species][cohort][SN_id]; // weight calculation is only based on SN 
+			wi = (SN_sp * k_wetdry * bm->X_CN) / 1000.0; // do normal conversion from mg of N to grams of wet weight 
 
+		} else { // if using default weights as RN+SN calculate grams of wet weight based on total weight 
+	
+			wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
+		}
+
+		// After that proceed as normal, but remember that li_a and li_b parameters have different meaning depending on flag_lengthSN value!!!
+		w_on_a = wi / (li_a + small_num);
+		li = pow(w_on_a, li_b);
+
+	
     if ((FunctGroupArray[species].groupAgeType != AGE_STRUCTURED) && !done_it)
         li = 1.0;
+
+	    //     fprintf(bm->logFile,"WL %s Time: %e cohort: %d SN: %e Wgt: %e li: %e, li_a: %e, li_b: %e, X_RS: %e\n",
+         //          FunctGroupArray[species].groupCode, bm->dayt, cohort, SN_sp, wi, li, li_a, li_b, FunctGroupArray[species].X_RS[cohort]);
+       
 
     return li;
 }
