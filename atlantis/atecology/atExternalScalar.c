@@ -26,7 +26,7 @@ void Get_Scalar_Property(MSEBoxModel *bm, EcologyScalarData *propInput);
 void Match_Scalar_To_Groups(MSEBoxModel *bm, EcologyScalarData *propInput);
 
 /* Maximum amount of memory to allocate for exchange values */
-#define MAXBUFMEM (2L*1024L*1024L)
+#define MAXBUFMEM (8L*1024L*1024L)
 
 /**
  *	Read in information about the forcing tracer files.
@@ -39,7 +39,7 @@ void Init_External_Scalars(MSEBoxModel *bm) {
 	FILE *fp;
 
 	/* Open the file containing the list of hydro input files */
-	if ((fp = Open_Input_File(bm->inputFolder, bm->forceIfname, "r")) == NULL)
+	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
 		quit("init_externalScalars: Can't open %s%s\n", bm->inputFolder, bm->forceIfname);
 
 	/* Read the list of files */
@@ -54,7 +54,9 @@ void Init_External_Scalars(MSEBoxModel *bm) {
 
 		/* Read the list of files */
 		readkeyprm_s(fp, "externalBiologyForcingFile", bm->externalBiologyInput->fname);
+		readkeyprm_i(fp, "externalBiologyForcingFile_rewind", &bm->externalBiologyInput->rewind);
 		readkeyprm_i(fp, "scale_all_mortality", &bm->scale_all_mortality);
+		readkeyprm_i(fp, "mortality_addition", &bm->mortality_addition);
 
 
 		/* Allocate memory for the species lookup data */
@@ -96,13 +98,11 @@ void Open_Scalar_Prop(MSEBoxModel *bm, EcologyScalarData *propInput) {
 	long start[1];
 	long count[1];
 
-	printf("Open_Scalar_Prop\n");
-
 	/* Set netCDF library error handling */
 	ncopts = NC_VERBOSE;
 
 	/* Open the file */
-	if ((propInput->fid = Util_ncopen("", propInput->fname, NC_NOWRITE)) < 0)
+	if ((propInput->fid = Util_ncopen(bm->inputFolder, propInput->fname, NC_NOWRITE)) < 0)
 		quit("open_scalarprop: Can't open scalar input data file %s\n", propInput->fname);
 
 
@@ -183,7 +183,7 @@ void Open_Scalar_Prop(MSEBoxModel *bm, EcologyScalarData *propInput) {
 	 * to store in buffers in memory
 	 */
 
-	bytes = (long int)sizeof(double) * (propInput->nvariables * bm->nbox * bm->wcnz);
+	bytes = sizeof(double) * propInput->nvariables * bm->nbox * bm->wcnz;
 
 	/* Find out how many time steps are in the file */
 	ncdiminq(propInput->fid, propInput->t_did, NULL, &propInput->nstep);
@@ -193,17 +193,15 @@ void Open_Scalar_Prop(MSEBoxModel *bm, EcologyScalarData *propInput) {
 		propInput->nbuf = 1;
 
 	/* allocate memory for the time data and read it all in */
-	propInput->timeDataBuffer = (double *) alloc1d(propInput->nstep);
+	propInput->timeDataBuffer = (double *) alloc1d(propInput->nbuf);
 
 	start[0] = 0;
-	count[0] = propInput->nstep;
+	count[0] = propInput->nbuf;
 
 	ncvarget(propInput->fid, propInput->t_vid, start, count, propInput->timeDataBuffer);
 	bm->externalBiologyInput->currentTimeIndex = 0;
 
 	/* Allocate memory for data buffers */
-	propInput->tbuf = alloc1d(propInput->nbuf);
-
 	propInput->valuebuf = (double ****) alloc4d(propInput->nvariables, bm->wcnz, bm->nbox, propInput->nbuf);
 	propInput->dataBuffer = (double ***) alloc3d(propInput->nvariables, bm->wcnz, bm->nbox);
 
@@ -211,6 +209,7 @@ void Open_Scalar_Prop(MSEBoxModel *bm, EcologyScalarData *propInput) {
 	propInput->bufstart = -1;
 	propInput->bufend = -1;
 	propInput->nextrec = 0;
+	propInput->rewindCount = 0;
 
 	/* Reset netCDF error handling */
 	ncopts = NC_VERBOSE | NC_FATAL;
@@ -222,7 +221,7 @@ void Open_Scalar_Prop(MSEBoxModel *bm, EcologyScalarData *propInput) {
  *
  */
 void Get_Group_Cohort_Value(MSEBoxModel *bm, char *str, int *group, int *cohort) {
-	int length = (int)strlen(str);
+	int length = strlen(str);
 	int i, index = -1;
 	char *cohortString;
 
@@ -271,6 +270,10 @@ void Match_Scalar_To_Groups(MSEBoxModel *bm, EcologyScalarData *propInput) {
 			/* See if the last value is a number */
 			Get_Group_Cohort_Value(bm, str, &group, &cohort);
 
+			if(group == -1 || cohort == -1){
+				quit("Match_Scalar_To_Groups: Variable (%s) in file is unrecognised \n", propInput->variableName[variableIndex]);
+			}
+
 			propInput->Species_Cohort_Lookup[group][cohort][MORT_INDEX_ID] = variableIndex;
 		}
 		if (strstr(str, "growth_ff") != NULL) {
@@ -280,6 +283,10 @@ void Match_Scalar_To_Groups(MSEBoxModel *bm, EcologyScalarData *propInput) {
 
 			/* See if the last value is a number */
 			Get_Group_Cohort_Value(bm, str, &group, &cohort);
+			if(group == -1 || cohort == -1){
+				quit("Match_Scalar_To_Groups: Variable (%s) in file is unrecognised \n", propInput->variableName[variableIndex]);
+			}
+
 			propInput->Species_Cohort_Lookup[group][cohort][GROWTH_INDEX_ID] = variableIndex;
 		}
 
@@ -290,6 +297,9 @@ void Match_Scalar_To_Groups(MSEBoxModel *bm, EcologyScalarData *propInput) {
 
 			/* See if the last value is a number */
 			Get_Group_Cohort_Value(bm, str, &group, &cohort);
+			if(group == -1 || cohort == -1){
+				quit("Match_Scalar_To_Groups: Variable (%s) in file is unrecognised \n", propInput->variableName[variableIndex]);
+			}
 			propInput->Species_Cohort_Lookup[group][0][RECRUITMENT_INDEX_ID] = variableIndex;
 		}
 	}
@@ -314,8 +324,6 @@ void Free_Scalar_Prop(MSEBoxModel *bm, EcologyScalarData *propInput) {
 	Close_Scalar_Prop(bm, propInput);
 
 	/* Free buffers */
-	if (propInput->tbuf != NULL)
-		free1d(propInput->tbuf);
 	if (propInput->valuebuf != NULL)
 		free4d((double ****) propInput->valuebuf);
 	if (propInput->timeDataBuffer != NULL)
@@ -332,7 +340,6 @@ void Free_Scalar_Prop(MSEBoxModel *bm, EcologyScalarData *propInput) {
 	if(propInput->variableName != NULL)
 		c_free2d(propInput->variableName);
 
-	propInput->tbuf = NULL;
 	propInput->valuebuf = NULL;
 	propInput->timeDataBuffer = NULL;
 	propInput->dataBuffer = NULL;
@@ -353,11 +360,13 @@ void Get_Scalar_Property(MSEBoxModel *bm, EcologyScalarData *propInput) {
 	double ***array;
 	long start[3];
 	long count[3];
+	long numTimeValues =  min(propInput->nbuf, propInput->nstep-tstepnum);	/* min of total values, and values we have yet to load */
 
+	propInput->current_nbuf = numTimeValues;
 	ncopts = NC_VERBOSE | NC_FATAL;
 
-	array = alloc3dInput(bm->wcnz, bm->nbox, min(propInput->nbuf, propInput->nstep-tstepnum));
-	value = alloc1dInput(propInput->nbuf);
+	array = alloc3dInput(bm->wcnz, bm->nbox, numTimeValues);
+	value = alloc1dInput(numTimeValues);
 
 	/* Is the requested data already in the memory buffers? */
 	if (tstepnum < propInput->bufstart || tstepnum > propInput->bufend) {
@@ -368,16 +377,18 @@ void Get_Scalar_Property(MSEBoxModel *bm, EcologyScalarData *propInput) {
 		 * to read past the last record in the file).
 		 */
 
-		start[0] = tstepnum;
+		start[0] = max(tstepnum - 1, 0);
 		start[1] = 0;
 		start[2] = 0;
-		count[0] = min(propInput->nbuf, propInput->nstep-tstepnum);
+		count[0] = numTimeValues;
 		count[1] = bm->nbox;
 		count[2] = bm->wcnz;
 
 		ncvarget(propInput->fid, propInput->t_vid, start, count, value);
-		for (i = 0; i < propInput->nbuf; i++)
-			propInput->tbuf[i] = (double) value[i];
+
+		for (i = 0; i < numTimeValues; i++){
+			propInput->timeDataBuffer[i] = (double) value[i];
+		}
 
 		for (valueIndex = 0; valueIndex < propInput->nvariables; valueIndex++) {
 			ncvarget(propInput->fid, propInput->prop_vid[valueIndex], start, count, array[0][0]);
@@ -413,23 +424,42 @@ void Calc_Scalar_Values(MSEBoxModel *bm, EcologyScalarData *propInput) {
 	if (verbose)
 		fprintf(stderr, "Entering calcScalarValues\n");
 
-	if (propInput->nextrec < propInput->nstep)
-		Get_Scalar_Property(bm, propInput);
+	/* Are we at the end of our data? */
+	if(bm->t > propInput->timeDataBuffer[propInput->current_nbuf - 1]){
+		/* Do we have more data to load? */
+		if( propInput->bufend < (propInput->nstep - 1)){
+			Get_Scalar_Property(bm, propInput);
+		}else{
+			/* Are we rewinding? */
+			if(propInput->rewind == TRUE){
+				/* Reset back to the start */
+				propInput->bufstart = -1;
+				propInput->bufend = -1;
+				propInput->nextrec = 0;
+
+				Get_Scalar_Property(bm, propInput);
+				propInput->rewindCount++;
+
+				for(index = 0; index< propInput->current_nbuf; index++){
+					propInput->timeDataBuffer[index] = propInput->timeDataBuffer[index] + propInput->nstep * propInput->rewindCount * propInput->dt;
+				}
+			}
+		}
+	}
 
 	/* Work out what timestep we should be using. If there isn't a match then interpolate between two time steps */
 	if (bm->t <= propInput->timeDataBuffer[0]) {
 		bm->externalBiologyInput->currentTimeIndex = 0;
-	} else if (bm->t >= propInput->timeDataBuffer[propInput->nstep - 1]) {
-		bm->externalBiologyInput->currentTimeIndex = (int)propInput->nstep - 1;
+	} else if (bm->t >= propInput->timeDataBuffer[propInput->current_nbuf - 1]) {
+		bm->externalBiologyInput->currentTimeIndex = propInput->current_nbuf - 1;
 	} else {
 		/* Else assume that the time is after the current time */
-		for (index = bm->externalBiologyInput->currentTimeIndex; index < propInput->nstep; index++) {
-
+		for (index = bm->externalBiologyInput->currentTimeIndex; index < propInput->current_nbuf; index++) {
 			if (bm->t == propInput->timeDataBuffer[index]) {
 				bm->externalBiologyInput->currentTimeIndex = index;
 				break;
 			}
-			if (bm->t < propInput->timeDataBuffer[index]) {
+			if (bm->t <= propInput->timeDataBuffer[index]) {
 				bm->externalBiologyInput->currentTimeIndex = index;
 				prevIndex = TRUE;
 				break;

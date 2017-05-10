@@ -165,7 +165,8 @@ void Calculate_Box_Light(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	double intensity = 1.353 * ((1.0 - step2) * step1 + step2); // Sunlight intensity at sea level
 
 	/* Exterterrestrial shortwave radiation levels */
-	double Io = 1367.0 * (1.0 + 0.034 * cos((360.0 * dn / 365.0) * deg2rad)) * bm->swr_scalar;
+	//double Io = 1367.0 * (1.0 + 0.034 * cos((360.0 * dn / 365.0) * deg2rad)) * bm->swr_scalar;
+    double Io = bm->swr_const * (1.0 + bm->swr_cos_coefft * cos((360.0 * dn / 365.0 - bm->swr_cos_offset) * deg2rad)) * bm->swr_scalar;
 
 	/* Available irradiance (PAR) - level available from Griffiths et al ice algal model */
 	pBox->swr = intensity * Io;
@@ -623,6 +624,8 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 
 		Y1[pH_i] = base_pH;
 		current_PH = base_pH;
+        
+        //fprintf(llogfp, "Time: %e box-%d-%d base_pH: %e\n", bm->dayt, bm->current_box, bm->current_layer, base_pH);
 
 		/* Update checked counter */
 		bm->checkedalready[pBox->n][clayer + flagmodel * bm->wcnz]++;
@@ -737,29 +740,34 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 		/* Read from file with salinity and temperature */
 		/* Do not scale now - this is done on read-in */
 		ans_pH = Y1[pH_i];
+        
+        //fprintf(llogfp, "Time: %e %d-%d has base_pH: %e and current_pH: %e\n", bm->dayt, bm->current_box, bm->current_layer, Y1[pH_i], ans_pH);
+        
+        
 	} else if (bm->flagmodelpH == ph_disabled) {
         ans_pH = 8.0;
         ans_pH = ans_pH * pH_scale;
     }
     current_PH = ans_pH;
 
-	switch(bm->flagmodelArag) {
-	case no_arag:
-		/* Nothing to do */
-		break;
-	case ts_arag:
-		current_ARAG = Y1[AragoniteSat_i];
-		break;
-	case model_arag:
-		ans_carbonate = bm->Karag_A / (1.0 + bm->Karag_B * exp(-bm->Karag_C * (ans_pH - bm->Karag_pH)));
-		ans_carbonate *= (0.000186 / 0.111);  // This step is to calibrate to the midpoint of 186 micromol/kg reported for modern sea at 20 degrees with pH 8.05 from Kleypas 2006
-		ans_arag_sat = log10(bm->Kca_const * ans_carbonate / bm->K_Ks);  //As assume calcium concentration static and only carbonate shifts with acidification
-		current_ARAG = ans_arag_sat;
-		Y1[AragoniteSat_i] = current_ARAG;
+    if(bm->containsCoral){
+        switch(bm->flagmodelArag) {
+            case no_arag:
+                /* Nothing to do */
+                break;
+            case ts_arag:
+                current_ARAG = Y1[AragoniteSat_i];
+                break;
+            case model_arag:
+                ans_carbonate = bm->Karag_A / (1.0 + bm->Karag_B * exp(-bm->Karag_C * (ans_pH - bm->Karag_pH)));
+                ans_carbonate *= (0.000186 / 0.111);  // This step is to calibrate to the midpoint of 186 micromol/kg reported for modern sea at 20 degrees with pH 8.05 from Kleypas 2006
+                ans_arag_sat = log10(bm->Kca_const * ans_carbonate / bm->K_Ks);  //As assume calcium concentration static and only carbonate shifts with acidification
+                current_ARAG = ans_arag_sat;
+                Y1[AragoniteSat_i] = current_ARAG;
 
-		//fprintf(llogfp, "Time: %e box%d-%d current_ARAG: %e\n", bm->dayt, bm->current_box, bm->current_layer, current_ARAG);
-
-		break;
+                //fprintf(llogfp, "Time: %e box%d-%d current_ARAG: %e K_Ks: %e\n", bm->dayt, bm->current_box, bm->current_layer, current_ARAG, bm->K_Ks);
+                break;
+        }
 	}
 
 

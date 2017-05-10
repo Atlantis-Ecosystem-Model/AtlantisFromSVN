@@ -31,6 +31,49 @@ void Industry_Processes(MSEBoxModel *bm, FILE *llogfp) {
     return;
 }
 
+/**************************************************************************//**
+*	\brief Resets depth of box to reflect land reclamation.
+*
+*	@param bm Pointer to box model
+*	@param newwc array of water column variable for the model domain
+*	@param newsed array of sediment variables for the model domain
+*****************************************************************************/
+
+void Do_Land_Reclaimation(MSEBoxModel *bm, double ***newwc, double ***newsed) {
+    int b, k, n;
+    
+    
+    /* Loop over each box */
+    for(b=0; b<bm->nbox; b++) {
+        Box *bp = &bm->boxes[b];
+        
+        if( bp->type != LAND ) {
+            
+            if (bp->land.day_reclaim >= bm->dayt ){
+                /* Do land reclamation as day of action has arrived */
+                
+                // Clear out entries in newwc
+                for (k = 0; k < bp->nz; k++) {
+                    for (n = 0; n < bm->ntracer; n++) {
+                        newwc[b][k][n] = 0.0;
+                    }
+                }
+                
+                // Reset layer info
+                bp->botz = bm->reclaim_land_dz;
+                bp->numlayers = 1;
+                bp->nz = 1;
+                
+                bp->land.day_reclaim = MAXDOUBLE;  // So never triggered again
+                bp->type = LAND;
+
+            }
+        }
+    }
+
+    return;
+}
+
 
 /**************************************************************************
 

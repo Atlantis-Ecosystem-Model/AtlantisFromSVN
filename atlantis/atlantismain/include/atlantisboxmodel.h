@@ -342,6 +342,10 @@
 //#define MAX_LOG_FILE_SIZE 5.024e8
 #define MAX_LOG_FILE_SIZE 3.0e8
 
+#ifndef BETH_LOG_FILE_SIZE
+#define MAX_LOG_FILE_SIZE 4.024e8
+#endif
+
 #ifdef SMALL_NETCDF_FILES
 #define MAX_NETCDF_FILE_SIZE  1.024e7
 #else
@@ -604,6 +608,10 @@ typedef enum {
 #define irr_adapt_off 0
 #define irr_adapt_on 1
 #define irr_ice 2
+
+/* Transport option ids */
+#define true_mirror 1
+#define zero_invalid 2
 
 /* Oxygen limitation ids */
 #define O2_ambient_id 0
@@ -1076,6 +1084,12 @@ typedef enum {
 #define source_id 0
 #define sink_id 1
 
+/* Tier reference limit options */
+#define forage_secondary_tier 0
+#define target_tier 1
+#define byproduct_tier 2
+#define bycatch_tier 3
+
 /* Quota price model ids */
 #define RichModel 0
 #define NZmodel 1
@@ -1159,6 +1173,7 @@ typedef enum {
 #define addsigma_id 3
 #define discard_mult_id 3
 #define pulse_id 3
+#define waste_mult_id 4
 
 /* Selectivity function type ids */
 #define q_const_id 0
@@ -1585,7 +1600,7 @@ typedef enum {
 	E4_id,
 	PBscale_id,
 	BBscale_id,
-	flagq10eff_id,
+    flagq10eff_id,
     flagq10receff_id,
     flaglocalrecruit_id,
 	flagbearlive_id,
@@ -3240,6 +3255,7 @@ typedef struct {
     double distance_to_ramp;
     double road_accessibility;
     double sed_flow;
+    double day_reclaim;
 
     int entry_point;
     int transition_done;
@@ -3453,7 +3469,9 @@ typedef struct {
 	 layer in open ocean boxes */
 	double bottNO; /**< Original bottom NO for use in resetting flux through open bottom boundary
 	 layer in open ocean boxes */
-	double bottSi; /**< Original bottom Si for use in resetting flux through open bottom boundary
+    double bottO2; /**< Original bottom Oxygen for use in resetting flux through open bottom boundary
+     layer in open ocean boxes */
+    double bottSi; /**< Original bottom Si for use in resetting flux through open bottom boundary
 	 layer in open ocean boxes */
 	double bottFe; /**< Original bottom Fe for use in resetting flux through open bottom boundary
 	 layer in open ocean boxes */
@@ -3633,6 +3651,14 @@ typedef struct {
 } HydroData;
 
 
+
+/* Definitions of forcing tracer that correspond to box variables instead of tracers 
+   Using this method so we can add other later as required 
+*/
+typedef enum{
+	EDDY_ID,
+} BOX_VALUE_INDEX;
+
 /*******************************************************************//**
  The temperature and salinity data input structure
  *********************************************************************/
@@ -3714,9 +3740,13 @@ typedef struct {
     
     /* Data assimilation weighting */
     double wgt_coefft;
-
+    
 	/* true if the tracer is an epi tracer */
 	int isEpi;
+
+	int isBoxValue;					/* True if the force tracer corresponds to a box value such as eddy value instead of a tracer value */
+	BOX_VALUE_INDEX boxValueIndex;	/* The index of the variable name  - allows for easy expansion later */
+
 
 /*@}*/
 
@@ -3767,6 +3797,8 @@ typedef struct {
 	long bufstart; /**< First time step in buffers */
 	long bufend; /**< Last time step in buffers */
 	long nextrec; /**< Next record to be used */
+	long current_nbuf;
+
 	/*@}*/
 
 	/**@name
@@ -3796,6 +3828,8 @@ typedef struct {
 	int currentTimeIndex;
 
 	int ***Species_Cohort_Lookup;
+	int rewind;
+	int rewindCount;
 
 /*@}*/
 
@@ -3898,7 +3932,7 @@ typedef struct {
 	/* Information about how this contaminant affects species */
 	int *sp_uptake_option;		/* For each species for each contaminant there is an uptake option. */
 	double *sp_uptake_rate; 	/* For each species for each contaminant there is an uptake rate. */
-	double **sp_uptake;			/* The uptake calculated for the cohort/group */
+	double ***sp_uptake;			/* The uptake calculated for the cohort/group */
 
 	/* Transfer of the contaiminant from one group to another */
 	double ***sp_transfer;		/* transfer of contaminant due to predation */
@@ -3927,6 +3961,10 @@ typedef struct {
 	double *sp_Cx;
 	double *sp_Cy;
     
+    double *sp_L;
+    double *sp_B;
+    double *sp_A;
+    
     double *interact_coefft;
 
     double ***expose_time; /* Exposure time for that contaminant - per species at that location */
@@ -3942,6 +3980,11 @@ typedef struct {
 #define additive_contam_interact 1
 #define mult_contam_interact 2
 #define most_lim_contam_interact 3
+
+/* List of contaminant growth options */
+#define NoGrowthEffects 0
+#define InVitro_model 1
+#define Salmon_logistic_model 2
 
 /* List of industry model options */
 #define no_industry_model 0
@@ -4123,6 +4166,8 @@ typedef struct {
 	double mix_season_kz; /* Winter increase in mixing rate (due to mixed-layer breakdown) */
 	double mix_deep_depth; /* Depth counted as deep ocean, boxes deeper than this will get deep ocean mixing */
 	int mix_deep; /* Flag indicating whether deep ocean mixing turned on */
+    int mix_deep_O2; /* Flag indicating whether to allow for O2 upwelling in deepwater open boundary boxes where get deepwater mixing of nutrients */
+                      
 	/* Bio-irrigation rates */
 	double bi_dissol_kz; /* Dissolved diffusion cfft */
 	double bi_exchange; /* Exchange rate */
@@ -4263,9 +4308,11 @@ typedef struct {
 	/*@{*/
 	int ice_on; /**< If ice components activated */
 	int terrestrial_on; /**< If terrestrial components allowed */
-
+    int flag_reclaim_land; /**< Whether reclaim land option on or not */
 	int num_active_habitats;	/* If we have ice and/or land then this will be increased past the normal EPIFAUNA value */
 
+    double reclaim_land_dz;  /* Height of reclaimed land */
+    
 	/**@name
 	 * Tracer info and data storage
 	 */
@@ -4445,6 +4492,9 @@ typedef struct {
 	int swr_id;
 	int swr_rewindid;
 	double swr_scalar;
+    double swr_const;
+    double swr_cos_coefft;
+    double swr_cos_offset;
 	/*@}*/
 
 	/**@name
@@ -4714,6 +4764,8 @@ typedef struct {
 	 clearance and growth rates entered */
 	int flagavgmig; /**< Flag indicating whether to average size for migrants
 	 or simply pass individuals */
+    
+    int flagconstrain_epiwander; /**< Flag indicating that want to constrain epibenthic wandering */
 
 	int flag_refuge_model; /**< Flag indicating refugia model being used - 0 = none, 1 = original, 2 = rugosity related */
 	int flag_adv_habitat; /**< Flag indicating whether using advanced habitat model with rugosity */
@@ -4730,13 +4782,12 @@ typedef struct {
 	int flag_report_water_detritus; /* Flag whether to include detritus in the water column in reporting numbers. Traditionallty we have only counted DR and DL in the sediment */
 	int flag_olddiet; /**< Whether want to reproduce the old way of mapping diets or not - best not to, but just in case */
 	int UseHardFeedingWindow; /**< Whether using heaviside step function for feeding or smoother curves */
+    int UseBiLogisticFeedingWindow; /**< Whether using humped or bi-logistic shape smoothed feeding curve */
     int flag_satiation; /**< Flag to indicate whether using satiation of feeding functions - especially for standard form of functional responses */
     int flag_shrinkfat; /**< Flag to indicate whetehr the growth of fish allows fish to lose fat (1) or not (0) */
-    
     int flag_predratiodepend; /**< Flag indicating whether using any ratio dependent feeding functions */
     int need_predcomp_params; /**< Flag indicating whether need to allow for predator interferernce */
-    int need_tot_pred; /**< Flag indicating whether need to allow for calculation of total predator biomass */
-    
+    int need_tot_pred; /**< Flag indicating whether need to allow for calculation of total predator biomass */    
     int flag_aquacult_on;  /**<Flag indicating whether aquaculture is on in model */
     int flag_stocking_on;  /**<Flag indicating whether stocking is on in model or not */
     int flag_nonreprod_stocking_on; /**< Flag indicating whether odd ball group which doesn't do reproduction code is doing stock restoration or enhancement */
@@ -4773,6 +4824,7 @@ typedef struct {
 	int num_contaminants;
     int flag_contamMortModel;
     int flag_contamInteractModel;
+    int flag_contamGrowthModel;
     double contam_tau;
 	ContaminantStructure **contaminantStructure;
 
@@ -4897,6 +4949,7 @@ typedef struct {
 	 */
 	int use_external_scaling;
 	int scale_all_mortality;	/* If true then scale all of the mortality of the groups */
+	int mortality_addition;	/* If true then just add the mortality term */
 	EcologyScalarData *externalBiologyInput;
 
 	/**@name
@@ -4906,6 +4959,8 @@ typedef struct {
 	double eddy_scale; /**< Scalar for eddys on phytoplankton growth */
 	double eddy_mixscale; /**< Scalar for eddys on vertical mixing */
 	int eddy_vertmix; /**< Flag indicating whether to scal vertical mixing by eddy strength */
+	int use_eddy_NC;	/** Flag to indicate the eddy value is forced using a netcdf file. */
+
 
 
 	/*@}*/
@@ -5144,7 +5199,18 @@ typedef struct {
 	double forage_refC; /* Target reference point C (e.g. B60) for forage species in tiered harvest rules */
 	double forage_refD; /* Target reference point D (e.g. B50) for forage species in tiered harvest rules */
 	double forage_lim_ref; /* Limit reference point for forage species in assessments and TAC setting */
-	double TAC_multiyr; /* Length of CPUE trend before act on TAC resetting */
+    double byproduct_refA; /* Target reference point A (e.g. B48) for byproduct species in tiered harvest rules */
+    double byproduct_refB; /* Target reference point B (e.g. B40) for byproduct species in tiered harvest rules */
+    double byproduct_refC; /* Target reference point C (e.g. B60) for byproduct species in tiered harvest rules */
+    double byproduct_refD; /* Target reference point D (e.g. B50) for byproduct species in tiered harvest rules */
+    double byproduct_lim_ref; /* Limit reference point for byproduct species in assessments and TAC setting */
+    double bycatch_refA; /* Target reference point A (e.g. B48) for bycatch species in tiered harvest rules */
+    double bycatch_refB; /* Target reference point B (e.g. B40) for bycatch species in tiered harvest rules */
+    double bycatch_refC; /* Target reference point C (e.g. B60) for bycatch species in tiered harvest rules */
+    double bycatch_refD; /* Target reference point D (e.g. B50) for bycatch species in tiered harvest rules */
+    double bycatch_lim_ref; /* Limit reference point for bycatch species in assessments and TAC setting */
+    
+    double TAC_multiyr; /* Length of CPUE trend before act on TAC resetting */
 	double TACbound; /* Maxmimum proportional increase in TAC above initial level at start of run */
 	double prop_incTAC; /* Proportional increase in TAC when its rising */
 	double prop_decTAC; /* Proportional decrease in TAC when its dropping */

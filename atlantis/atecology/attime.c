@@ -513,22 +513,28 @@ static void Calculate_Move_Date_Index(MSEBoxModel *bm){
 	double delta;
 
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-		/* find the length of each period */
+		if(FunctGroupArray[sp].numMoveEntries > 0){
+			/* find the length of each period */
         
         if (!FunctGroupArray[sp].numMoveEntries) {
             FunctGroupArray[sp].moveEntryIndex = -1;
             continue;
         }
 
-		delta = 364.0 / FunctGroupArray[sp].numMoveEntries;
+			delta = 364.0 / FunctGroupArray[sp].numMoveEntries;
 
-		/* now find the index of the current season. */
-		index = floor(bm->TofY / delta);
+			/* now find the index of the current season. */
+			index = floor(bm->TofY / delta);
 
-		if (index >= FunctGroupArray[sp].numMoveEntries)
-			index = FunctGroupArray[sp].numMoveEntries - 1;
+			if (index >= FunctGroupArray[sp].numMoveEntries)
+				index = FunctGroupArray[sp].numMoveEntries - 1;
 
-		FunctGroupArray[sp].moveEntryIndex = index;
+			FunctGroupArray[sp].moveEntryIndex = index;
+
+			//fprintf(bm->logFile, "bm->TofY = %d, FunctGroupArray[sp = %s].moveEntryIndex = %d\n", bm->TofY, FunctGroupArray[sp].groupCode, FunctGroupArray[sp].moveEntryIndex);
+		}
+
+		//fprintf(bm->logFile, "day = %d, FunctGroupArray[sp = %d].moveEntryIndex = %d\n", bm->TofY,  sp, FunctGroupArray[sp].moveEntryIndex);
 
 		//fprintf(bm->logFile, "day = %d, FunctGroupArray[sp = %d].moveEntryIndex = %d\n", bm->TofY,  sp, FunctGroupArray[sp].moveEntryIndex);
 	}

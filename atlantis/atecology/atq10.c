@@ -269,9 +269,10 @@ double Get_pHcorr(MSEBoxModel *bm, int sp, double current_ph) {
 	double pH_const_B = 0;
     double min_pH = 0;
     double max_pH = 0;
-
+    
 	int pH_sensitivity_model = (int) (FunctGroupArray[sp].speciesParams[pHsensitive_model_id]);
-	switch(pH_sensitivity_model){
+
+    switch(pH_sensitivity_model){
 	case no_pH_effect_id:   
 		ans = 1.0;
 		break;
@@ -282,7 +283,7 @@ double Get_pHcorr(MSEBoxModel *bm, int sp, double current_ph) {
 		if(current_ph < pH_const_A)
 			step1 = 0.0;
 		else
-			step1 = pH_const_B * (current_PH - pH_const_A) / ((KN_pH - pH_const_A) + (current_ph - pH_const_A));
+			step1 = pH_const_B * (current_ph - pH_const_A) / ((KN_pH - pH_const_A) + (current_ph - pH_const_A));
 		ans = step1;
 		break;
 	case nonlin_pH_id:
@@ -495,6 +496,12 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
                     
 					/* Test values */
 					FunctGroupArray[sp].cohortSpeciesParams[stage][mE_id] = 0; //1e-05;
+                    
+                    /*
+                    if((sp == bm->which_check) && (bm->current_box == bm->checkbox)) {
+                        fprintf(logfp, "Time: %e box%d-%d mQ %e as mq_T15: %e Tcorr: %e Scorr: %e pHscalar: %e\n", bm->dayt, bm->current_box, bm->current_layer,  FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id], FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id], FunctGroupArray[sp].Tcorr, FunctGroupArray[sp].Scorr, (1.0 / pHscalar));
+                    }
+                     */
                     
 				}
 				break;

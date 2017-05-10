@@ -39,7 +39,8 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	double this_mum = 0;
 	double mE_sp = 1.0;
     double mS_sp = Acidif_Mort(bm, sp_id);
-	double P0 = FunctGroupArray[sp_id].speciesParams[P_min_internal_id];
+	//double P0 = FunctGroupArray[sp_id].speciesParams[P_min_internal_id];
+    double P0 = FunctGroupArray[sp_id].speciesParams[Psa_min_id];
 	double P1 = FunctGroupArray[sp_id].speciesParams[P_max_internal_id];
     double RelSmother = 0.0;
     double mort_scalar = 1.0;

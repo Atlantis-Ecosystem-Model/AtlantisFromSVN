@@ -128,6 +128,8 @@ void readBiMonthlyXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	double *values = 0;
 	char str[STRLEN];
 	char errorString[STRLEN];
+    
+    printf("Note bm->K_num_reg: %d\n", bm->K_num_reg);
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "BiMonthlyTAC");
 	if (attributeGroup == NULL)
@@ -395,7 +397,7 @@ void readMPAEndangeredXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 }
 
 /* Zoning for each box per fishery when	trip limit trigger to protect
- qoverfished groups is set off */
+ overfished groups is set off */
 void readMPAOverFishedXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
 	double *values = 0;
@@ -732,8 +734,18 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	bm->forage_refC = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, proportion_check, "forage_refC");
 	bm->forage_refD = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, proportion_check, "forage_refD");
 	bm->forage_lim_ref = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, proportion_check, "forage_lim_ref");
+    bm->byproduct_refA = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, proportion_check, "byproduct_refA");
+    bm->byproduct_refB = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, proportion_check, "byproduct_refB");
+    bm->byproduct_refC = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, proportion_check, "byproduct_refC");
+    bm->byproduct_refD = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, proportion_check, "byproduct_refD");
+    bm->byproduct_lim_ref = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, proportion_check, "byproduct_lim_ref");
+    bm->bycatch_refA = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, proportion_check, "bycatch_refA");
+    bm->bycatch_refB = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, proportion_check, "bycatch_refB");
+    bm->bycatch_refC = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, proportion_check, "bycatch_refC");
+    bm->bycatch_refD = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, proportion_check, "bycatch_refD");
+    bm->bycatch_lim_ref = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, proportion_check, "bycatch_lim_ref");
 
-	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "TAC_Parameters/Reference_Points", childGroupingNode, binary_check, "whichref", &whichrefi, bm->K_num_tot_sp) == FALSE){
+	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "TAC_Parameters/Reference_Points", childGroupingNode, integer_check, "whichref", &whichrefi, bm->K_num_tot_sp) == FALSE){
 		quit("Error: Unable to find parameter 'TAC_Parameters/Reference_Points/whichref' in input file %s\n",  fileName);
 	}
 

@@ -197,6 +197,7 @@ void initPhysics(MSEBoxModel *bm) {
     char *vessel_size = "vessel_size";
     char *dredge_path = "dredge_path";
     char *dscalar = "decay_scalar";
+    char *lndreclaim = "land_reclaim";
 
 	/* Create local vectors */
 	double *bnd_type = alloc1d(bm->nbox);
@@ -257,6 +258,8 @@ void initPhysics(MSEBoxModel *bm) {
         readkeyprm_d(pfp, "BGC_bound_scalar", &bm->BGC_bound_scalar);
     } else
         bm->BGC_bound_scalar = 1.0;
+    
+    readkeyprm_i(pfp, "mix_deep_O2", &bm->mix_deep_O2);
 
 	/* Set vertical diffusion weights */
 	readkeyprm_d(pfp, "vdiffwt_wc", &bm->a_wc);
@@ -548,7 +551,29 @@ void initPhysics(MSEBoxModel *bm) {
         
         /* Read in ship strike mortality scalar - weighting on likelihood of ship strike causing mortality */
         readkeyprm_d(pfp, "strike_mort_scalar", &bm->strike_mort_scalar);
+
+        counter = bm->nbox;
+        readkeyprm_darray(pfp, ship_mixing, &ship_info, &counter);
+        for (b = 0; b < bm->K_num_vessel_sizes; b++) {
+            bm->ship_mixing_rate[b] = (int) (ship_info[b]);
+        }
+
+    }
+    
+    bm->flag_reclaim_land = FALSE;
+    if(bm->terrestrial_on) {
+        /* Read in land reclamation */
+        readkeyprm_darray(pfp, lndreclaim, &dcay_scalar, &counter);
+        for (b = 0; b < bm->nbox; b++) {
+            bm->boxes[b].land.day_reclaim = dscalar[b];
+            if (lndreclaim[b] < bm->tstop)
+                bm->flag_reclaim_land = TRUE;
+        }
         
+        /* Read in reclaimed land height */
+        readkeyprm_d(pfp, "reclaim_land_dz", &bm->reclaim_land_dz);
+       
+
     }
 
 	/* For nutrients set initial bottom values so can have remixing */
@@ -564,7 +589,9 @@ void initPhysics(MSEBoxModel *bm) {
 					bm->boxes[b].bottNH = bm->boxes[b].tr[0][i];
 				else if (!strcmp(bm->tinfo[i].name, "NO3"))
 					bm->boxes[b].bottNO = bm->boxes[b].tr[0][i];
-				else if (!strcmp(bm->tinfo[i].name, "Si"))
+                else if ((!strcmp(bm->tinfo[i].name, "Oxygen")) && bm->mix_deep_O2)
+                    bm->boxes[b].bottO2 = bm->boxes[b].tr[0][i];
+                else if (!strcmp(bm->tinfo[i].name, "Si"))
 					bm->boxes[b].bottSi = bm->boxes[b].tr[0][i];
 				else if (!strcmp(bm->tinfo[i].name, "MicroNut"))
 					bm->boxes[b].bottFe = bm->boxes[b].tr[0][i];
@@ -634,6 +661,11 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
     if (bm->flagindustry_on == simple_industry_model) {
         Do_Simple_Shipping(bm, newwctr, newsedtr);
         Do_Simple_Dredging(bm, newwctr, newsedtr);
+    }
+    
+    /* Do any land reclamation */
+    if (bm->flag_reclaim_land) {
+        Do_Land_Reclaimation(bm, newwctr, newsedtr);
     }
     
 	/* Add source/sink terms for this time */
@@ -747,7 +779,8 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	Ecology_Apply_Environ_Scalars(bm, newwctr, newsedtr);
     
 	/* Update eddy values */
-	Eddy_Strength_Update(bm);
+	if(bm->use_eddy_NC == FALSE)
+		Eddy_Strength_Update(bm);
     
     /* Saturation check - make sure everything
 	 is still in whack before continuing */

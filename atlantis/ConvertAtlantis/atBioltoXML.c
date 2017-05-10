@@ -952,7 +952,7 @@ void InitVertSeasonalDistXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 			for (cohort = 0; cohort <= 1; cohort++) {
 				cohortNode = Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, cohortStrings[cohort], "", "", "");
-				for (season = 1; season <= 4; season++) {
+				for (season = 1; season <= FunctGroupArray[guild].numMoveEntries; season++) {
 					sprintf(str, "season%d", season);
 					Util_XML_Create_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, cohortNode, str, "", "", "");
 
@@ -962,7 +962,7 @@ void InitVertSeasonalDistXML(MSEBoxModel *bm, xmlNodePtr parent) {
 			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 			cohortNode = Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "adult", "", "", "");
 
-			for (season = 1; season <= 4; season++) {
+			for (season = 1; season <= FunctGroupArray[guild].numMoveEntries; season++) {
 				sprintf(str, "season%d", season);
 				Util_XML_Create_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, cohortNode, str, "", "", "");
 			}
@@ -997,13 +997,20 @@ void VertSeasonalDistXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 		cohort = juv_id;
 		// Get rid of the 'juv' text on the end.
 		*(speciesStr + strlen(speciesStr) - 3) = '\0';
+
+		/* Add in some error checking */
+		if (strstr(speciesStr, "juv") != NULL) {
+			quit("ERROR: The parameter %s in your biology.prm file is not the correct format. Please edit and try again\n", str);
+
+		}
 	}
-	index = atoi(speciesStr + strlen(speciesStr) - 1);
+	index = atoi(strchr(speciesStr, '_') + 2);
 
 	if (index < 0)
 		quit("VertSeasonalDistXMLFunction - Failed to get the index value %s\n", speciesStr);
 
-	*(speciesStr + strlen(speciesStr) - 3) = '\0';
+	/* End the string where we have the '_' */
+	*(strchr(speciesStr, '_')) = '\0';
 
 	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 
@@ -1429,6 +1436,10 @@ void MigrateIOBoxXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent,
 
 	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
+
+	if(FunctGroupArray[speciesIndex].numStages > 1 && adultIndex == -1){
+		quit("Parameter %s is not a valid parameter. If a group has more than 1 stage then juv and ad values should be provided\n", str);
+	}
 
 	sprintf(migrateString, "Migrate%d", index + 1);
 	if (adultIndex != -1) {
@@ -1949,6 +1960,8 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_olddiet", "Flag to indicate whether need to reproduce old diet calculation", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseHardFeedingWindow", "Flag to indicate whether using heaviside feeding window or smoother curve", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseBiLogisticFeedingWindow", "Flag to indicate whether using the bilogistic (1) or humped (0) smooth window feeding curve", "", XML_TYPE_BOOLEAN,"0");
+    
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "UseHardFeedingWindow", &bm->UseHardFeedingWindow);
 
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_satiation", "Flag to indicate whether using satiation of feeding functions - especially for standard form of functional responses", "", XML_TYPE_BOOLEAN,"0");
@@ -2161,6 +2174,9 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDoc
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "K_addepth", "Depth down to which adaptation occurs", "", XML_TYPE_FLOAT, "10.0");
 
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "swr_scalar", " Proportion of shortwave radiation available to photosynthesis", "", XML_TYPE_FLOAT, "0.45");
+    Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "swr_const", " Constant in the equation for the shortwave radiation available to photosynthesis", "", XML_TYPE_FLOAT, "1367.0");
+    Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "swr_cos_coefft", " Coefficient of the cos term in the equation for the shortwave radiation available to photosynthesis", "", XML_TYPE_FLOAT, "0.034");
+    Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "swr_cos_offset", " Offset term in the cos term in the equation for the shortwave radiation available to photosynthesis", "", XML_TYPE_FLOAT, "0");
 
 	if (bm->ice_on) {
 		childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Ice_Light_Penetration", "Ice Light Penetration", "", "");
@@ -2246,7 +2262,7 @@ void createAdditionalTracersXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDo
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_uptake_scale_id, "Affinity coefficient for phosphorus uptake mechanism", "", XML_TYPE_FLOAT, "0.518?");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_concp_id, "Internal concentration factor", "", XML_TYPE_FLOAT, "0.250e6");
 
-	Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_min_internal_id, "Min internal phosphorus concentrations", "", XML_TYPE_FLOAT, "0.5");
+	//Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_min_internal_id, "Min internal phosphorus concentrations", "", XML_TYPE_FLOAT, "0.5");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_max_internal_id, "Max internal phosphorus concentrations", "", XML_TYPE_FLOAT, "0.5");
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, C_max_uptake_id, "Maximum carbon uptake rate per day.", "day-1", XML_TYPE_FLOAT, "0.5");
@@ -2273,7 +2289,7 @@ void createMovementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Parse_File(bm, fp, fileName, groupingNode, "VerticalDistribution", "^VERTday|^VERTnight|^VERToverwinter", "Vertical Distribution", "", XML_TYPE_FLOATARRAY, bm->wcnz, TRUE,
 			InitVertDistributionXML, VERTXMLFunction);
 
-	Parse_File(bm, fp, fileName, groupingNode, "SeasonalDistribution", "^F.*_S[1234]$|^F.*_S[1234]juv$", "Seasonal distribution", "", XML_TYPE_FLOATARRAY, bm->nbox,
+	Parse_File(bm, fp, fileName, groupingNode, "SeasonalDistribution", "^F.*_S[0-9]+$|^F.*_S[0-9]+juv$", "Seasonal distribution", "", XML_TYPE_FLOATARRAY, bm->nbox,
 			TRUE, InitVertSeasonalDistXML, VertSeasonalDistXMLFunction);
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Speed_id, "Swimming speed", "m.hr-1", XML_TYPE_FLOAT, "12500");
@@ -2281,6 +2297,7 @@ void createMovementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagtempdepend", "Switch to turn on group temperature preferences", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagsaltdepend", "Switch to turn on group salinity preferences", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagO2depend", "Switch to turn on group O2 preferences", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagconstrain_epiwander", "Switch to indicate that want to prevent epibenthic wandering", "", XML_TYPE_BOOLEAN,"0");
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, max_move_temp_id, "Min tolerated temperatures", "deg C", XML_TYPE_FLOAT, "");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_move_temp_id, "Maximum tolerated temperatures", "deg C", XML_TYPE_FLOAT, "");
@@ -2883,7 +2900,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "poorer when cooler");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "poorer when warmer");
 
-    node = Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagq10receff_id, "Switch indicating in which way recruitment is temperature dependent", "", XML_TYPE_LOOKUP, "1");
+    node = Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagq10receff_id, "Switch indicating in whcih way recruitment is temperature dependent", "", XML_TYPE_LOOKUP, "1");
     
     lookupNode = Util_XML_Create_Lookup_Node(node);
     Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "no (same effect regardless)");
@@ -3568,6 +3585,7 @@ void createContaminantsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
     
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_contamMortModel", "Flag indicating which contaminant mortality is being used - (1) simple, (0) InVitro", "", XML_TYPE_INTEGER,"0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_contamInteractModel", "Flag indicating which contaminant interaction model is being used - (0) none, (1) additive, (2) multiplicative, (3) most limiting", "", XML_TYPE_INTEGER,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_contamGrowthModel", "Flag indicating which contaminant growth effects model is being used - (0) InVitro, (1) logistic", "", XML_TYPE_INTEGER, "1");
     
 	for(cIndex = 0; cIndex < bm->num_contaminants; cIndex++){
 		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
@@ -3606,6 +3624,20 @@ void createContaminantsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
                 sprintf(longStr, "slope of EC50 function of value of group %s of contaminant %s.", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
                 Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOAT, "");
 
+
+                sprintf(varStr, "%s_%s_spL", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+                sprintf(longStr, "growth effects model minimum (L) value for group %s of contaminant %s.", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+                Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOAT, "");
+                
+                sprintf(varStr, "%s_%s_spA", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+                sprintf(longStr, "growth effects model slope (A) value for group %s of contaminant %s.", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+                Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOAT, "");
+                
+                sprintf(varStr, "%s_%s_spB", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+                sprintf(longStr, "growth effects model midpoint (B) value for group %s of contaminant %s.", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+                Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOAT, "");
+                
+                
 				set_keyprm_errfn(warn);
 				sprintf(varStr, "%s_%s_Cx", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
 				sprintf(longStr, "Cx value of group %s of contaminant %s.", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
@@ -3656,10 +3688,11 @@ void createContaminantsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
         sprintf(longStr, "Flag indicating using temperature dependent LD50 for contaminant %s (1) or not (0)", bm->contaminantStructure[cIndex]->contaminant_name);
         Util_XML_Parse_Create_Node(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOAT, "");
         
-        sprintf(varStr, "%s_contam_interaction", bm->contaminantStructure[cIndex]->contaminant_name);
-        sprintf(longStr, "Interaction of %s with other contaminants", bm->contaminantStructure[cIndex]->contaminant_name);
-        Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOATARRAY);
-
+        if (bm->num_contaminants > 1) {
+            sprintf(varStr, "%s_contam_interaction", bm->contaminantStructure[cIndex]->contaminant_name);
+            sprintf(longStr, "Interaction of %s with other contaminants", bm->contaminantStructure[cIndex]->contaminant_name);
+            Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, varStr, longStr, "", XML_TYPE_FLOATARRAY);
+        }
                 
 	}
 }

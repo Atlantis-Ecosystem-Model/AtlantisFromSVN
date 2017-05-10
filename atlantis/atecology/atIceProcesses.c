@@ -396,7 +396,8 @@ void Ice_PrimaryProduction(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_c
 	double mL_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mL_id] + mL_other;
     double mS_sp = Acidif_Mort(bm, sp_id);
 	double prop_daylight;
-	double P0 = FunctGroupArray[sp_id].speciesParams[P_min_internal_id];
+	//double P0 = FunctGroupArray[sp_id].speciesParams[P_min_internal_id];
+    double P0 = FunctGroupArray[sp_id].speciesParams[Psa_min_id];
 	double P1 = FunctGroupArray[sp_id].speciesParams[P_max_internal_id];
 
 	/* Check if enough light for photosynthesis

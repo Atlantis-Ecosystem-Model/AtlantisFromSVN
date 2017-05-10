@@ -127,6 +127,7 @@ typedef struct {
     int isHabDepend;                    /**< True if habitat dependent */
     int isLandActive;					/**< True if the group is allowed on land */
     int isCollisionRisk;                /**< Whether vulnerable to vessel strike */
+    int updatedDiet;                    /**< Updated diet being out */
 
     double secondNutrient;
     int    secondNutrientTracerIndex;
@@ -301,6 +302,8 @@ typedef struct {
 
     long double **preyEaten;			/** Prey eaten in each habitat type */
     long double ***preyEatenGlobal;
+    
+    double **max_scalar;  /* USed in logistic shaped feeding window curve */
 
     /**
      * The array that is used to store information about which groups eat what and where.

@@ -774,6 +774,15 @@ void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 			"Arrays to indicate new level of discarding for that group. \nThere must be as many entries in this array as the MAXIMUM number of changes in discarding for any group. It a a multiplcation factor relative to the original level of discarding (if using constant rates) or wastes (guts/skin) disposed of (if using size based discarding).",
 			"", XML_TYPE_FLOATARRAY, -1, TRUE, Create_Fished_Species_XMLNodes, Species_Last_XMLFunction);
 
+    Parse_File(
+               bm,
+               fp,fileName,
+               selGroupNode,
+               "WasteMult",
+               "^DISCRDchange_wastemult_",
+               "Arrays to indicate new level of waste discarding for that group. \nThere must be as many entries in this array as the MAXIMUM number of changes in discarding for any group. It a a multiplcation factor relative to the original level of discarding of waste (guts/skin).",
+               "", XML_TYPE_FLOATARRAY, -1, TRUE, Create_Fished_Species_XMLNodes, Species_Last_XMLFunction);
+    
 	/* not sure about the grouping of these nodes */
 	selGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Catchability_Change", "Changes in catchability through time", "", "");
 

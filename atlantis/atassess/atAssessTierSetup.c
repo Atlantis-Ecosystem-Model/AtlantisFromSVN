@@ -1302,7 +1302,7 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 	/* Transfer data from Atlantis data structures into RBC data structures */
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
         
-        //printf("Doing tier assessment setup for %s\n", FunctGroupArray[groupIndex].groupCode);
+        printf("Doing tier assessment setup for %s\n", FunctGroupArray[groupIndex].groupCode);
         
         Ntriggers = bm->RBCestimation.NumTriggers;
         Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);

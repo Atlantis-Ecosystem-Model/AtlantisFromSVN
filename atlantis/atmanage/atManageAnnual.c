@@ -114,7 +114,7 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
 	int b, nf, flagspeffortmodel, sp;
 	double effort_scale, toteffort, totcatch, ann_CPUE, newtoteffort, reset_yrs, lastEffort;
 
-	/* If aqppropriate rescale effort based on past years CPUE */
+	/* If appropriate rescale effort based on past years CPUE */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		flagspeffortmodel = (int) (bm->FISHERYprms[nf][flageffortmodel_id]);
 		effort_scale = bm->FISHERYprms[nf][CPUE_effort_scale_id];
@@ -165,7 +165,7 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
 
 			}
 
-			/* Check effort change isn't too radical - espeically for use with pseudo assessment code */
+			/* Check effort change isn't too radical - especially for use with pseudo assessment code */
 			newtoteffort = 0;
 			for (b = 0; b < bm->nbox; b++) {
 				newtoteffort += bm->Effort[b][nf] * 365.0 * (86400.0 / bm->dt);

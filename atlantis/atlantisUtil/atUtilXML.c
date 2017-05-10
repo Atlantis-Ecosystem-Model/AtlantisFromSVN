@@ -201,7 +201,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 		{ "FLAG_TEMP_COEFFTA", temp_coefftA_id, "^temp_coefftA_", no_checking, 1.0, SP_NOT_DET },
 
-		{ "FLAG_TEMP_SENSITIVE", flagtempsensitive_id, "^flagtempsensitive", binary_check, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_TEMP_SENSITIVE", flagtempsensitive_id, "^flagtempsensitive", binary_check, 1.0, SP_NOT_DET },
 		{ "FLAG_FECUND_SENSITIVE", flagfecundsensitive_id, "^flagfecundsensitive", binary_check, 1.0, SP_AGE_STRUCTURED },
 
 		/* Salinity related parameters */
@@ -210,7 +210,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 		/* pH related parameters */
 		{ "FLAG_PH_SENSITIVE", flagpHsensitive_id, "^flagpHsensitive", binary_check, 1.0, SP_NOT_DET },
-		{ "FLAG_PH_SENSITIVEMODEL", pHsensitive_model_id, "^pHsensitive_model_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_SENSITIVEMODEL", pHsensitive_model_id, "^pHsensitive_model_", integer_check, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_CONSTA", pH_constA_id, "^pH_constA_", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_CONSTB", pH_constB_id, "^pH_constB_", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_MIN", min_pH_id, "^min_pH_", no_checking, 1.0, SP_NOT_DET },
@@ -254,9 +254,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_P_UPTAKE", P_max_uptake_id, "^P_uptake_.*", no_checking, 1.0, SP_PP },	//max phosphorus uptake rate per day
 		{ "FLAG_P_SCALE_UPTAKE", P_uptake_scale_id, "^P_scale_uptake_.*", no_checking, 1.0, SP_PP },	//affinity coefficient for phosphorus uptake mechanism
 		{ "FLAG_P_CONCP", P_concp_id, "^P_concp_.*", no_checking, 1.0, SP_PP },	//internal concentration factor
-		{ "FLAG_P_MIN", P_min_internal_id, "^P_min_internal_.*", no_checking, 1.0, SP_PP },	// min internal phosphorus concentrations
-		{ "FLAG_P_MAX", P_max_internal_id, "^P_max_internal_.*", no_checking, 1.0, SP_PP },	// max internal phosphorus concentrations
-
+		//{ "FLAG_P_MIN", P_min_internal_id, "^P_min_internal_.*", no_checking, 1.0, SP_PP },	// min internal phosphorus concentrations - as effectively PSA_min
+		{ "FLAG_P_MAX", P_max_internal_id, "^PSA_max_.*", no_checking, 1.0, SP_PP },	// max internal phosphorus concentrations
 
 		{ "FLAG_C_UPTAKE", C_max_uptake_id, "^C_uptake_.*", no_checking, 86400.0, SP_PP },	//max carbon uptake rate per day
 
@@ -265,7 +264,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 
 		{ "FLAG_PSA_MIN", Psa_min_id, "^PSA_min_.*", no_checking, 1.0, SP_PP },	//Min quota of phosphorus in phytoplankton cells in moles/mg dry weight
-		{ "FLAG_C_MIN", C_min_id, "^C_min_.*", no_checking, 1.0, SP_PP },	//Min quota of phosphorus in phytoplankton cells in moles/mg dry weight
+		{ "FLAG_C_MIN", C_min_id, "^C_min_.*", no_checking, 1.0, SP_PP },	//Min quota of carbon in phytoplankton cells in moles/mg dry weight
 		{ "FLAG_PHYTO_RESP_RATE", phyto_resp_rate_id, "^Phyto_Resp_Rate_.*", no_checking, 86400.0, SP_PP },	//Phytoplankton respiration rate
 		{ "FLAG_P_HALF_SAT", KP_id, "^KP_", no_checking, 1.0, SP_PP },
 
@@ -293,15 +292,16 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 		/** Movement values */
 		{ "FLAG_DEPEND_MOVE", ddepend_move_id, "_ddepend_move$", integer_check, 1.0, SP_HORIZONATAL_MOVE_OR_DISTRIB },
-		{ "FLAG_MAX_MOVE_TEMP", max_move_temp_id, "_max_move_temp$", no_checking, 1.0, SP_HORIZONATAL_MOVE },
-		{ "FLAG_MIN_MOVE_TEMP", min_move_temp_id, "_min_move_temp$", no_checking, 1.0, SP_HORIZONATAL_MOVE },
-		{ "FLAG_MAX_MOVE_SALT", max_move_salt_id, "_max_move_salt$", no_checking, 1.0, SP_HORIZONATAL_MOVE },
-		{ "FLAG_MIN_MOVE_SALT", min_move_salt_id, "_min_move_salt$", no_checking, 1.0, SP_HORIZONATAL_MOVE },
+        { "FLAG_MAX_MOVE_TEMP", max_move_temp_id, "_max_move_temp$", no_checking, 1.0, SP_NOT_DET },
+        { "FLAG_MIN_MOVE_TEMP", min_move_temp_id, "_min_move_temp$", no_checking, 1.0, SP_NOT_DET },
+        { "FLAG_MAX_MOVE_SALT", max_move_salt_id, "_max_move_salt$", no_checking, 1.0, SP_NOT_DET },
+        { "FLAG_MIN_MOVE_SALT", min_move_salt_id, "_min_move_salt$", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_SPEED", Speed_id, "^Speed_", no_checking, 3600.0, SP_HORIZONATAL_MOVE },
+		{ "FLAG_DEPEND_MOVE", ddepend_move_id, "_ddepend_move$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
 		{ "MIN_DEPTH", mindepth_id, "_mindepth$", no_checking, 1.0, SP_NOT_DET },
 		{ "MAX_DEPTH", maxdepth_id, "_maxdepth$", no_checking, 1.0, SP_NOT_DET },
         { "MAX_TOTDEPTH", maxtotdepth_id, "_maxtotdepth$", no_checking, 1.0, SP_NOT_DET },
-		{ "MIN_O2", min_O2_id, "_min_O2$", no_checking, 1.0, SP_VERTS },
+		{ "MIN_O2", min_O2_id, "_min_O2$", no_checking, 1.0, SP_NOT_DET },
 		{ "LETHAL_O2", lethal_O2_id, "_lethal_O2$", no_checking, 1.0, SP_VERTS },
         
 		/** Migration parameters */

@@ -56,7 +56,8 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	int sp;
 	double zooxanth_biom;
 	double polyp_biom;
-	double P0 = FunctGroupArray[guild].speciesParams[P_min_internal_id];
+	//double P0 = FunctGroupArray[guild].speciesParams[P_min_internal_id];
+    double P0 = FunctGroupArray[guild].speciesParams[Psa_min_id];
 	double P1 = FunctGroupArray[guild].speciesParams[P_max_internal_id];
     double mS_SP = Acidif_Mort(bm, guild);
     

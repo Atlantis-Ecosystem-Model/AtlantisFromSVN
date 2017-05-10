@@ -180,6 +180,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 	 for the square by the effort from yesterday. As a first pass, reduce catch from
 	 yesterday to average catch from the period and then divide by the effort from
 	 yesterday.
+     
 	 NOTE: that CPUE for recreational fishing will be very overstated
 	 as catch is lumped for inverts, pelagics, demersals, but is counted for each
 	 component species. This was done for ease of computation and will be ok so long
@@ -225,7 +226,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 						}
 
 					}
-					/* Get recent CPUE based on last week of Catch */
+					/* Get recent CPUE based on the catch taken in the memory period (used to be the last week of catch) */
 					bm->TempCPUE[ij][nf] += step1_cpue / (bm->OldEffort[ij][nf] + small_num);
 
 					/**
@@ -1091,9 +1092,9 @@ double Forced_Effort_Change(MSEBoxModel *bm, int fishery_id, int flagspeffortmod
 			if (end_date < bm->dayt) {
 				/* Change over */
 				flagpulsefish = (int) (EFFORTchange[fishery_id][now_change][pulse_id]);
-				if (flagpulsefish) {
+				if (flagpulsefish && (end_date < bm->dayt + 1.0)) {
 					/* If only pulse of change, divide by level of change to return to
-					 normal for fisheries dependent on previous effort levels */
+					 normal for fisheries dependent on previous effort levels - correction only needed for the first day after the end of the pulse */
 					EFF_scale3 = 1.0 / EFFmultA;
 				} else {
 					/* Otherwise change is complete no more scaling necessary */
@@ -1203,7 +1204,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 			grow_effort, current_CPUE, CPUEshift, port_bit, cpue_bit, CPUE_and_port, mindepth_constraint;
 	double active_scale = 86400.0 / bm->dt;
 	double minday = 1.0;
-	int ncells = bm->nbox;
+	int ncells = bm->nbox - bm->nboundary - bm->nland;  // So only counting dynamic boxes
 
 	// So no body trying to do anything but basic effort on day 1
 	if(bm->tburnday < 1.0)
@@ -1227,15 +1228,15 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 	switch (flagspeffortmodel) {
 	case const_effort: /* Constant fishing pressure per quarter per cell
 	 (evenly distributed across cells) */
-		FCpressure = (bm->HowFar * (mEff[fishery_id][bm->NextQofY] - mEff[fishery_id][bm->QofY]) + mEff[fishery_id][bm->QofY]) / ncells;
+		FCpressure = (bm->HowFar * (mEff[fishery_id][bm->NextQofY] - mEff[fishery_id][bm->QofY]) + mEff[fishery_id][bm->QofY]) * bm->FISHERYprms[fishery_id][EffortLevel_id] / ncells;
 		break;
 	case const_qrt_effort: /* Constant fishing pressure per quarter per cell (adjusted by relative
 	 area of the cell) */
-		FCpressure = (bm->HowFar * (mEff[fishery_id][bm->NextQofY] - mEff[fishery_id][bm->QofY]) + mEff[fishery_id][bm->QofY]) * (boxarea / tot_model_area)
+		FCpressure = (bm->HowFar * (mEff[fishery_id][bm->NextQofY] - mEff[fishery_id][bm->QofY]) + mEff[fishery_id][bm->QofY]) * (boxarea / tot_dyn_sea_area)
 				* bm->FISHERYprms[fishery_id][EffortLevel_id];
 		break;
 	case cpue_effort: /* bm->Effort scaled based on location of previous day's cpue */
-		if (bm->dayt < 1) {
+		if (bm->dayt < minday) {
 			FCpressure = bm->Effort_hdistrib[ij][fishery_id][bm->QofY] * bm->FISHERYprms[fishery_id][EffortLevel_id];
 		} else {
 			FCpressure = (bm->HowFar * (mEff[fishery_id][bm->NextQofY] - mEff[fishery_id][bm->QofY]) + mEff[fishery_id][bm->QofY])
@@ -1243,7 +1244,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 			/* Assumes some effort should be happening so make sure it ticks over */
 			if (!bm->totCPUE[fishery_id])
-				FCpressure = bm->FISHERYprms[fishery_id][EffortLevel_id] / (bm->nbox - bm->nboundary + small_num);
+				FCpressure = bm->FISHERYprms[fishery_id][EffortLevel_id] / (ncells + small_num);
 
 			/* Once a year do exploratory fish - in case low stocks have seen fishery
 			 close and now no CPUE to base dynamics on */
@@ -1273,6 +1274,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		else
 			FCpressure = bm->HowFar * (bm->Effort_hdistrib[ij][fishery_id][0] - bm->Effort_hdistrib[ij][fishery_id][bm->QofY])
 					+ bm->Effort_hdistrib[ij][fishery_id][bm->QofY];
+        FCpressure *= (bm->HowFar * (mEff[fishery_id][bm->NextQofY] - mEff[fishery_id][bm->QofY]) + mEff[fishery_id][bm->QofY]);  // Add so consistent with the other const effort options
 		FCpressure *= bm->FISHERYprms[fishery_id][EffortLevel_id];
 
 		if (do_debug) {
@@ -1289,13 +1291,24 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 		// TODO: This should perhaps be a min() not max()
 		FCpressure = max(1.0,(bm->Speed_boat * bm->dt / bm->width)) * (tempFCpressure - bm->OldEffort[ij][fishery_id]) + bm->OldEffort[ij][fishery_id];
+            
+        /* Once a year do exploratory fish */
+        if (flagexplore && (bm->boxes[ij].botz < maxdepth_constraint) && (bm->boxes[ij].botz > mindepth_constraint)) {
+            if (bm->TofY == 0 && bm->totOldEffort[fishery_id])
+                FCtestpressure = bm->FISHERYprms[fishery_id][mEff_testfish_id];
+            else
+                FCtestpressure = 1.0;
+                
+            if (!FCpressure)
+                FCpressure = FCtestpressure;
+        }
+
 		break;
 	case dist_effort: /* Fleet dynamics model based on - distance to port considered in the calculations */
-		/* For the first step use some inital distributions */
-		if (bm->dayt < 1) {
+		/* For the burn-in use some inital distributions */
+		if (bm->dayt < minday) {
 			FCpressure = bm->Effort_hdistrib[ij][fishery_id][bm->QofY] * bm->FISHERYprms[fishery_id][EffortLevel_id];
 		} else {
-			mEffscale = bm->FISHERYprms[fishery_id][mFCscale_id];
 			mEff_max = bm->FISHERYprms[fishery_id][mEff_max_id];
 			mEff_a = bm->FISHERYprms[fishery_id][mEff_a_id];
 			mEff_offset = bm->FISHERYprms[fishery_id][mEff_offset_id];
@@ -1353,10 +1366,8 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		break;
 	case alt_cpue_effort: /* Alternative fleet dynamics model - effort distribution is drawn
 	 toward CPUE distribution of previous day */
-		/* For the first step use some inital distributions */
-		mEffscale = bm->FISHERYprms[fishery_id][mFCscale_id];
-
-		if (bm->dayt < 1) {
+		/* For the burn-in use some inital distributions */
+		if (bm->dayt < minday) {
 			FCpressure = bm->Effort_hdistrib[ij][fishery_id][bm->QofY] * bm->FISHERYprms[fishery_id][EffortLevel_id];
 		} else {
 			tempFCpressure = (bm->TempCPUE[ij][fishery_id] / (bm->totCPUE[fishery_id] + small_num)) * bm->totOldEffort[fishery_id];
@@ -1377,7 +1388,8 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 					else
 						FCtestpressure = 1.0;
 
-					FCpressure = FCtestpressure;
+                    if (!FCpressure)
+                        FCpressure = FCtestpressure;
 				}
 			}
 			if (do_debug) {
@@ -1389,9 +1401,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 	case alt_cpue_scale_effort:
 		/* Alternative fleet dynamics model weighted by prescribed
 		 spatial effort matrices and CPUE distribution of previous day */
-		/* For the first step use some inital distributions */
-		mEffscale = bm->FISHERYprms[fishery_id][mFCscale_id];
-
+		/* For the burn-in period use some initial distributions */
 		if (bm->dayt < minday) {
 			FCpressure = bm->Effort_hdistrib[ij][fishery_id][bm->QofY] * bm->FISHERYprms[fishery_id][EffortLevel_id];
 
@@ -1484,7 +1494,8 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 					else
 						FCtestpressure = 1.0;
 
-					FCpressure = FCtestpressure;
+                    if (!FCpressure)
+                        FCpressure = FCtestpressure;
 				}
 			}
 			if (do_debug) {
@@ -1500,7 +1511,8 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		break;
 	case ideal_distrib_effort: /* bm->Effort scaled based on ideal knowledge of target fish distributions */
 		FCweight = 0;
-		if (bm->dayt < 1) {
+        /* For the burn in period use the iniital distributions */
+		if (bm->dayt < minday) {
 			FCpressure = bm->Effort_hdistrib[ij][fishery_id][bm->QofY] * bm->FISHERYprms[fishery_id][EffortLevel_id];
 
 			if (do_debug) {
@@ -1556,8 +1568,8 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 			}
 		}
 		break;
-	case cpue_dyneffort: /* bm->Effort scaled based on location of previous day's cpue */
-		if (bm->dayt < 1) {
+	case cpue_dyneffort: /* bm->Effort scaled based on location of previous day's cpue - except during the burn-in period */
+		if (bm->dayt < minday) {
 			FCpressure = bm->Effort_hdistrib[ij][fishery_id][bm->QofY] * bm->FISHERYprms[fishery_id][EffortLevel_id];
 		} else {
 			FCpressure = (bm->HowFar * (mEff[fishery_id][bm->NextQofY] - mEff[fishery_id][bm->QofY]) + mEff[fishery_id][bm->QofY])
@@ -1688,8 +1700,6 @@ void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double orig_FC
 				/* Scale stock by MPA access scalar to get final potentail stock */
 				fishthere *= MPA_check;
 
-
-
 				/* If its the best so far record it */
 				if (fishthere > maxfishthere) {
 					maxfishthere = fishthere;
@@ -1729,16 +1739,30 @@ void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double orig_FC
  */
 void Distance_to_Port(MSEBoxModel *bm) {
 	double xdiff, ydiff, step1;
-	int i, b;
-
+	int i, b, fishery_id;
+    double avg_dist = 0.0;
+    double counter = 0;
+    
 	for (i = 0; i < bm->K_num_ports; i++) {
 		for (b = 0; b < bm->nbox; b++) {
 			xdiff = fabs(bm->Port_info[i][portx_id] - bm->boxes[b].inside.x);
 			ydiff = fabs(bm->Port_info[i][porty_id] - bm->boxes[b].inside.y);
 			step1 = xdiff * xdiff + ydiff * ydiff;
 			bm->Port_distance[i][b] = sqrt(step1);
+            avg_dist += bm->Port_distance[i][b];
+            counter += 1.0;
 		}
 	}
+    avg_dist /= counter;
+    if(!avg_dist)
+        avg_dist = small_num;
+    
+    /* Also rescale the Effort scalars (mFCscale_id) accordingly */
+    for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
+        bm->FISHERYprms[fishery_id][mFCscale_id] *= avg_dist;
+    }
+    
+
 	return;
 }
 
@@ -1896,7 +1920,7 @@ void Check_CAP(MSEBoxModel *bm, FILE *llogfp) {
 
 			}
 		} else if (flagspeffortmodel < readts_effort) {
-			/* For aggregate fleet models rescale so effort spreed through the year rather than flooding
+			/* For aggregate fleet models rescale so effort spread through the year rather than flooding
 			 in year start and then sitting idle for majority of the year
 			 */
 			if ((bm->totNewEffort[fishery_id] * 365.0) > cap) {

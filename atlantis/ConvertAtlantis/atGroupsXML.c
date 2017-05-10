@@ -24,7 +24,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	xmlNodePtr groupNode;
 	FILE *inputFP;
 	xmlNodePtr node, lookupNode;
-	int numExpectedTokens = 30;
+	int numExpectedTokens = 29;
 	int buflen = 2000;
 	char ch, buf[2000], seps[] = ",";
 	char *varStr;
@@ -32,6 +32,9 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 
 	if(bm->terrestrial_on)
 		numExpectedTokens = numExpectedTokens + 1;
+    
+    if(bm->flagindustry_on)
+        numExpectedTokens = numExpectedTokens + 1;
 
 	/* Init libxml */
 	xmlInitParser();
@@ -236,8 +239,10 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
             Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "numMoveEntries", "", "", varStr);
             
             /* Mark if the group is a collision risk */
-            varStr = strtok(NULL, seps);
-            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isCollisionRisk", "", "", varStr);
+            if(bm->flagindustry_on) {
+                varStr = strtok(NULL, seps);
+                Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isCollisionRisk", "", "", varStr);
+            }
             
             /* IsLandActive */
 			if(bm->terrestrial_on){

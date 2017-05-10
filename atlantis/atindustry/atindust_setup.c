@@ -912,7 +912,8 @@ void Identify_Catchments_n_Rivermouths(MSEBoxModel *bm, int b) {
  *
  */
 void Set_Up_Settlements(MSEBoxModel *bm) {
-    int this_city, njobs, ethnic_grp, age_grp, min_age;
+    int this_city, njobs, ethnic_grp, age_grp;
+    //int min_age;
     double avg_unemployment, tot_pop, this_employed, in_migration, tot_prop_mig, live_local;
     int fishing_id = TerrestrialPrms.IndustryIds[job_fisheries_id];
     
@@ -952,7 +953,7 @@ void Set_Up_Settlements(MSEBoxModel *bm) {
         // Deal with migration
         for ( ethnic_grp = 0; ethnic_grp < bm->K_max_num_ethnic_groups; ethnic_grp++ ) {
             in_migration = HumanPopPrms->in_migration[ethnic_grp][0];
-            min_age = HumanPopPrms->min_mig_age[ethnic_grp];
+            //min_age = HumanPopPrms->min_mig_age[ethnic_grp];
             tot_prop_mig = 0.0;
             for (age_grp = 0; age_grp < bm->K_max_num_human_ages; age_grp++ ) {
                 tot_prop_mig += HumanPopPrms->AgeStruct[ethnic_grp][age_grp];

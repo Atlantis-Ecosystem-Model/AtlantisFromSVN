@@ -57,7 +57,7 @@ extern double ***p_fishi, ***Effort_vdistrib, ****p_fish_origi, ***MPAchange, **
 
 extern double ****RegCatch; // From economics library
 
-extern double H2Otemp, AIRtemp, tot_model_area;
+extern double H2Otemp, AIRtemp, tot_model_area, tot_dyn_sea_area;
 extern double wcLayerThick, smLayerThick;
 
 /*************************************************************************************
@@ -122,7 +122,7 @@ int Read_Harvest_Parameters(MSEBoxModel *bm, char *filename);
 /**
  * Catch and Discard calculation functions - these are mainly called from within Harvest_Do_Fishing_And_ByCatch
  */
-double 	Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int do_debug_econ, int do_debug_dis, int flagimposecatch, int boxkey_id, double Biom, double li, double vert_scale, double loadFC, double *SPtoFC, double *quota, double mpa_losses,int depend_dis, FILE *llogfp);
+double 	Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int do_debug_econ, int do_debug_dis, int flagimposecatch, int boxkey_id, double Biom, double li, double vert_scale, double loadFC, double *SPtoFC, double *quota, double *FCwaste, double mpa_losses,int depend_dis, FILE *llogfp);
 int 	Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug, int flagimposecatch, int depend_dis, int boxkey_id, double Biom, double li, double vert_scale, double *gear_change_scale, double *loadFC, double *SPtoFC, double *mpa_losses, FILE *llogfp);
 double 	Get_Fishery_Change_Scale(MSEBoxModel *bm, int nf, int paramID, int numChangeParamID, double ***changeArray);
 

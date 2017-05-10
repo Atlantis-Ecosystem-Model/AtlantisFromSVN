@@ -219,10 +219,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	}
 
 	if (!inputDoc) {
-		fprintf(
-				stderr,
-				"\n\nERROR. Util_Read_Functional_Group_XML: Failed to open functional group input file %s\nThis may be because the file does not exist or it may not be valid XML.\n",
-				convertedXMLFileName);
+		fprintf(stderr, "\n\nERROR. Util_Read_Functional_Group_XML: Failed to open functional group input file %s\nThis may be because the file does not exist or it may not be valid XML.\n", convertedXMLFileName);
 		exit(-1);
 
 	}
@@ -235,9 +232,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		/* Check the number of groups match the values in the run input file*/
 		numGroups = groupList->nodesetval->nodeNr;
 		if (numGroups != bm->K_num_tot_sp) {
-			quit(
-					"Util_Read_Functional_Group_XML: Number of groups specified (%d) in your group definition file %s does not match the K_num_tot_sp value (%d) in your run file\n",
-					numGroups, convertedXMLFileName, bm->K_num_tot_sp);
+			quit("Util_Read_Functional_Group_XML: Number of groups specified (%d) in your group definition file %s does not match the K_num_tot_sp value (%d) in your run file\n", numGroups, convertedXMLFileName, bm->K_num_tot_sp);
 		}
 
 		FunctGroupArray = (FunctionalGroupStruct *) malloc(sizeof(FunctionalGroupStruct) * (size_t)(bm->K_num_tot_sp + 1));
@@ -377,6 +372,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
             
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isNoiseEffected", &FunctGroupArray[groupIndex].isNoiseEffected);
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "numMoveEntries", &FunctGroupArray[groupIndex].numMoveEntries);
+
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "isCollisionRisk", &FunctGroupArray[groupIndex].isCollisionRisk);
             
             if(bm->terrestrial_on){
@@ -391,6 +387,14 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
                 bm->use_pollutant_impacts = 1;
             
             
+            if (FunctGroupArray[groupIndex].numMoveEntries <= 0 && FunctGroupArray[groupIndex].sp_geo_move == TRUE){
+            	quit("ERROR: Based on your functional group definition file you have turned on horizontal movement for group %s, but you have set the number of entries different movement periods to 0. \n", FunctGroupArray[groupIndex].groupCode);
+            }
+            if (FunctGroupArray[groupIndex].numMoveEntries > 0 && FunctGroupArray[groupIndex].sp_geo_move == FALSE){
+            	warn("WARNING: Based on your functional group definition file you have turned off horizontal movement for group %s, but you have set the number of entries different movement periods to greater than 0. \n. No seasonal movement will occur for this group.\n", FunctGroupArray[groupIndex].groupCode);
+            }
+
+
 			// Check the lines
 			/* Is producer */
 			FunctGroupArray[groupIndex].isProducer = FALSE;
@@ -671,21 +675,22 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
                 FunctGroupArray[guild].diagTol = 0;
 
             if (FunctGroupArray[guild].groupType == SED_EP_FF ||
-					FunctGroupArray[guild].groupType == SED_EP_OTHER ||
-					FunctGroupArray[guild].groupType == MOB_EP_OTHER ||
-					FunctGroupArray[guild].groupType == PHYTOBEN ||
-					FunctGroupArray[guild].groupType == MICROPHTYBENTHOS ||
-					FunctGroupArray[guild].groupType == SEAGRASS ||
-					FunctGroupArray[guild].groupType == TURF ||
-					FunctGroupArray[guild].groupType == CORAL) {
-				FunctGroupArray[guild].isEpiFauna = TRUE;
-			}
+                FunctGroupArray[guild].groupType == SED_EP_OTHER ||
+                FunctGroupArray[guild].groupType == MOB_EP_OTHER ||
+                FunctGroupArray[guild].groupType == PHYTOBEN ||
+                FunctGroupArray[guild].groupType == MICROPHTYBENTHOS ||
+                FunctGroupArray[guild].groupType == SEAGRASS ||
+                FunctGroupArray[guild].groupType == TURF ||
+                FunctGroupArray[guild].groupType == CORAL) {
+                FunctGroupArray[guild].isEpiFauna = TRUE;
+            }
             
             if (FunctGroupArray[guild].groupType == SED_EP_FF ||
                 FunctGroupArray[guild].groupType == SED_EP_OTHER ||
                 FunctGroupArray[guild].groupType == MOB_EP_OTHER) {
                 FunctGroupArray[guild].isBioTurbator = TRUE;
             }
+            
 
 			/* Add in a check to make sure that Dinaflag groups are also predators. Otherwise spit a warning */
 			if(FunctGroupArray[guild].groupType == DINOFLAG && FunctGroupArray[guild].isPredator == FALSE){
@@ -828,6 +833,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		
         FunctGroupArray[i].preyEaten = Util_Alloc_Init_2D_Long_Double(bm->num_active_habitats, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		FunctGroupArray[i].preyEatenGlobal = Util_Alloc_Init_3D_Long_Double(bm->num_active_habitats, bm->num_active_habitats, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+        
+        FunctGroupArray[i].max_scalar = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 
 		switch (FunctGroupArray[i].groupAgeType) {
 		case AGE_STRUCTURED:
@@ -860,7 +867,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		case BIOMASS:
 			/* Allow a slot per cohort for seagrass. Most groups this will be cohort == 1*/
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numStages, 0.0);
-			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(bm->num_active_habitats, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
+            if (FunctGroupArray[i].isCultured)
+                FunctGroupArray[i].spawnSpeciesParams = Util_Alloc_Init_2D_Double(spawnDepParams, FunctGroupArray[i].numSpawns, 0.0);
+            FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(bm->num_active_habitats, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
 
 			break;
 		}
@@ -869,18 +878,18 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].addRatioTracers = Util_Alloc_Init_2D_Int(num_atomic_id, FunctGroupArray[i].numCohortsXnumGenes, 0);
 			FunctGroupArray[i].addRatioFluxes = Util_Alloc_Init_2D_Double(num_atomic_id + 1, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 
-			FunctGroupArray[i].ratioLost = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohortsXnumGenes, 3, 0.0);
-			FunctGroupArray[i].ratioLostGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohortsXnumGenes, 3, 3, 0.0);
+			FunctGroupArray[i].ratioLost = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohortsXnumGenes, bm->num_active_habitats, 0.0);
+			FunctGroupArray[i].ratioLostGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohortsXnumGenes, bm->num_active_habitats, bm->num_active_habitats, 0.0);
 			FunctGroupArray[i].ratioGainedPred = Util_Alloc_Init_2D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
-			//FunctGroupArray[i].ratioGainedPredGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 3, 3, 0.0);
+			//FunctGroupArray[i].ratioGainedPredGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, bm->num_active_habitats, bm->num_active_habitats, 0.0);
 
 			FunctGroupArray[i].addRatioLost = Util_Alloc_Init_2D_Double(num_atomic_id, FunctGroupArray[i].numCohortsXnumGenes, 0);
 
-			FunctGroupArray[i].ratioLostPred = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 3, 0.0);
-			FunctGroupArray[i].ratioLostPredGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 3, 3, 0.0);
+			FunctGroupArray[i].ratioLostPred = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts,  bm->num_active_habitats, 0.0);
+			FunctGroupArray[i].ratioLostPredGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, bm->num_active_habitats, bm->num_active_habitats, 0.0);
 
-			FunctGroupArray[i].ratioGained = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 3, 0.0);
-			FunctGroupArray[i].ratioGainedGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 3, 3, 0.0);
+			FunctGroupArray[i].ratioGained = Util_Alloc_Init_3D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, bm->num_active_habitats, 0.0);
+			FunctGroupArray[i].ratioGainedGlobal = Util_Alloc_Init_4D_Long_Double(num_atomic_id, FunctGroupArray[i].numCohorts, bm->num_active_habitats, bm->num_active_habitats, 0.0);
 
 		}
 
@@ -890,8 +899,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].calcCLinearMort = Util_Alloc_Init_2D_Double(3, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		}
 
-        if (FunctGroupArray[i].numMoveEntries)
-            FunctGroupArray[i].distrib = Util_Alloc_Init_3D_Double(2, FunctGroupArray[i].numMoveEntries, bm->nbox, 0.0);
+		if (FunctGroupArray[i].numMoveEntries > 0)
+			FunctGroupArray[i].distrib = Util_Alloc_Init_3D_Double(2, FunctGroupArray[i].numMoveEntries, bm->nbox, 0.0);
+        else
+            FunctGroupArray[i].distrib = Util_Alloc_Init_3D_Double(2, 1, bm->nbox, 0.0); // To allow for constraint of epibenthos to initial distributions
 	}
 
 	/* Add the DIN groupCode */
@@ -1190,6 +1201,8 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
             free1d(FunctGroupArray[i].C_growth_corr);
             free1d(FunctGroupArray[i].C_move_corr);
 
+            free2d(FunctGroupArray[i].max_scalar);
+
             i_free2d(FunctGroupArray[i].contaminantTracers);
             free(FunctGroupArray[i].contaminantSpMort);
             free2d(FunctGroupArray[i].calcCLinearMort);
@@ -1254,6 +1267,9 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 
         //printf("Freeing Macro Params for %d\n",i);
 
+		//if(FunctGroupArray[i].numMoveEntries > 0)
+        d_free3d(FunctGroupArray[i].distrib);
+
 		if(bm->flag_macro_model)
 			free1d(FunctGroupArray[i].pSP_SG_eat);
 
@@ -1288,6 +1304,8 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			break;
 		case BIOMASS:
 			free2d(FunctGroupArray[i].cohortSpeciesParams);
+            if(FunctGroupArray[i].isCultured)
+                free2d(FunctGroupArray[i].spawnSpeciesParams);
 			free3d(FunctGroupArray[i].pSPEat);
 			break;
 		}

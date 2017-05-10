@@ -1654,10 +1654,10 @@ void getF20_40_48(MSEBoxModel *bm, int species, double *agesel, double *wt, doub
 
 		if (i == 0) spbf0 = spbf;
 
-		// F20, F40 F48
-		if (spbf > (spbf0*0.2)) bm->RBCestimation.RBCspeciesParam[species][F20_id] = fval;
-		if (spbf > (spbf0*0.4)) bm->RBCestimation.RBCspeciesParam[species][F40_id] = fval;
-		if (spbf > (spbf0*0.48)) bm->RBCestimation.RBCspeciesParam[species][F48_id] = fval;
+		// F20, F40 F48 - originally 0.2, 0.4, 0.48 was hard wired but now have Blim, BrefB, BrefA used instead so can do flexible ref points under new Australian Harvest Strategies
+		if (spbf > (spbf0*FunctGroupArray[species].speciesParams[Blim_id])) bm->RBCestimation.RBCspeciesParam[species][F20_id] = fval;
+		if (spbf > (spbf0*FunctGroupArray[species].speciesParams[BrefB_id])) bm->RBCestimation.RBCspeciesParam[species][F40_id] = fval;
+		if (spbf > (spbf0*FunctGroupArray[species].speciesParams[BrefA_id])) bm->RBCestimation.RBCspeciesParam[species][F48_id] = fval;
 
 		/*
 		if (do_debug){

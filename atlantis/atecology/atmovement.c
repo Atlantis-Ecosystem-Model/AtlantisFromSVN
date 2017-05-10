@@ -1232,8 +1232,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								clear = Calculate_Species_Clearance_Rate(bm, llogfp, sp, n, ij, preyamt);
 
                                 if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) && (int) (FunctGroupArray[sp].speciesParams[active_id]) &&
-                                		(current_depth <= (-1.0 * FunctGroupArray[sp].speciesParams[mindepth_id]) &&
-                                		current_depth >= (-1.0 * FunctGroupArray[sp].speciesParams[maxdepth_id]) &&
+                                		( bm->boxes[ij].botz <= (-1.0 * FunctGroupArray[sp].speciesParams[mindepth_id]) &&
+                                		 bm->boxes[ij].botz >= (-1.0 * FunctGroupArray[sp].speciesParams[maxdepth_id]) &&
                                         ((-1.0 * bm->boxes[bm->current_box].botz) <= FunctGroupArray[sp].speciesParams[maxtotdepth_id]))) {
 									roc[ij][n] = E1_sp * clear;
 								} else {
@@ -2096,8 +2096,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							}
 
 							/**
-							//if((do_debug2) && (sp == bm->which_check)){
-                            if(sp == bm->which_check){
+							if((do_debug2) && (sp == bm->which_check)){
 								fprintf(llogfp, "END Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e) with spmigrate: %d newtotden_sum: %.20e\n", bm->dayt,
 										FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
 										newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
@@ -2265,7 +2264,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int fgIndex;
 	int ij, k, day_part, pid, sp, flagsp, qid, sp_ddepend_move, sp_geo_move, spmigrate,
-		cohort, do_debug, flagcontract_sp, stage;
+		cohort, do_debug, flagcontract_sp, stage, maxk;
+    int temp_sensitive_sp, salt_sensitive_sp;
 	double amt, current_enviro, min_temp_sp, max_temp_sp, migperiod, FSM_sp, FSMG_sp, migtime,
 			migbiom, migbiom_basic, FSMG_grow, origamt, totamt, min_O2_sp, min_salt_sp, max_salt_sp, contract_sp, pH_scale;
 	//double min_spawnsalt_sp, max_spawnsalt_sp, min_spawntemp_sp, max_spawntemp_sp; - TODO: Shouldn't these be used?
@@ -2277,6 +2277,9 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	double ****currentden;
 	double some_ice, midpoint;
 	double ldayt = bm->t / 86400.0;
+    
+    if (bm->flagtempdepend || bm->flagsaltdepend || bm->flagO2depend)
+        enviro_depend = 1;
 
 	//printf("Creating invert migration arrays\n");
 
@@ -2324,7 +2327,80 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 		sp = fgIndex;
         sp_geo_move = FunctGroupArray[fgIndex].sp_geo_move;
 
-		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE && FunctGroupArray[fgIndex].isVertebrate == FALSE && (FunctGroupArray[fgIndex].isMobile == TRUE || sp_geo_move)) {
+        flagsp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
+        sp_ddepend_move = (int) (FunctGroupArray[sp].speciesParams[ddepend_move_id]);
+        min_temp_sp = FunctGroupArray[sp].speciesParams[min_move_temp_id];
+        max_temp_sp = FunctGroupArray[sp].speciesParams[max_move_temp_id];
+        min_salt_sp = FunctGroupArray[sp].speciesParams[min_move_salt_id];
+        max_salt_sp = FunctGroupArray[sp].speciesParams[max_move_salt_id];
+        min_O2_sp = FunctGroupArray[sp].speciesParams[min_O2_id];
+
+        temp_sensitive_sp = (int)(FunctGroupArray[sp].speciesParams[flagtempsensitive_id]);
+        salt_sensitive_sp = (int)(FunctGroupArray[sp].speciesParams[flagSaltSensitive_id]);
+
+        
+        // For non-mobile invertebrates constrain them to initial distributions
+        if(bm->flagconstrain_epiwander && (FunctGroupArray[fgIndex].habitatType == EPIFAUNA) && !FunctGroupArray[fgIndex].sp_geo_move) {
+            pid = FunctGroupArray[fgIndex].totNTracers[0];
+            for (ij = 0; ij < bm->nbox; ij++) {
+                if (!FunctGroupArray[sp].distrib[ij][0][0])
+                    bm->boxes[ij].epi[pid] = 0.0;
+            }
+        }
+        
+        // Put in environmental limitations for non-mobile groups
+        if (enviro_depend && flagsp && (FunctGroupArray[fgIndex].sp_geo_move == FALSE)) {
+            /* If temperature dependent check to see if temperatures suitable here.
+               If not zero the entry. Simialrly for salinity and oxygen.
+            */
+            for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
+                pid = FunctGroupArray[fgIndex].totNTracers[cohort];
+                for (ij = 0; ij < bm->nbox; ij++) {
+                    if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA)
+                        maxk = 0;
+                    else
+                        maxk = bm->boxes[ij].nz;
+                    
+                    for (k = 0; k < maxk; k++) {
+                        current_enviro = bm->boxes[ij].tr[k][Temp_i];
+                        if (temp_sensitive_sp && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))) {
+                            if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA)
+                                bm->boxes[ij].epi[pid] = 0.0;
+                            else
+                                bm->boxes[ij].tr[k][pid] = 0.0;
+                        }
+                        current_enviro = bm->boxes[ij].tr[k][Salinity_i];
+                        if (salt_sensitive_sp && ((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp))) {
+                            if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA)
+                                bm->boxes[ij].epi[pid] = 0.0;
+                            else
+                                bm->boxes[ij].tr[k][pid] = 0.0;
+                        }
+                        current_enviro = bm->boxes[ij].tr[k][Oxygen_i];
+                        if (bm->flagO2depend && (current_enviro < min_O2_sp)) {
+                            if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA)
+                                bm->boxes[ij].epi[pid] = 0.0;
+                            else
+                                bm->boxes[ij].tr[k][pid] = 0.0;
+                        }
+                
+                        // If ice dependent and no ice present then not present
+                        if(bm->ice_on) {
+                            some_ice = Get_Ice_Presence(bm, sp, cohort, ij, 0, bm->ICE_HABITATlike);
+                            if(!some_ice){
+                                if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA)
+                                    bm->boxes[ij].epi[pid] = 0.0;
+                                else
+                                    bm->boxes[ij].tr[k][pid] = 0.0;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Dedicated invertebrate movements
+		if ((FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) && (FunctGroupArray[fgIndex].isVertebrate == FALSE) && ((FunctGroupArray[fgIndex].isMobile == TRUE) || sp_geo_move)) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 				/* Trap so don't try to run with more than two cohorts without */
 				if (cohort > 1) {
@@ -2352,16 +2428,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 				/* Get the current season index */
 				qrt = FunctGroupArray[sp].moveEntryIndex;
 
-				flagsp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
-				sp_ddepend_move = (int) (FunctGroupArray[sp].speciesParams[ddepend_move_id]);
-				min_temp_sp = FunctGroupArray[sp].speciesParams[min_move_temp_id];
-				max_temp_sp = FunctGroupArray[sp].speciesParams[max_move_temp_id];
-				min_salt_sp = FunctGroupArray[sp].speciesParams[min_move_salt_id];
-				max_salt_sp = FunctGroupArray[sp].speciesParams[max_move_salt_id];
-				min_O2_sp = FunctGroupArray[sp].speciesParams[min_O2_id];
-
 				spmigrate = (int) (MIGRATION[sp].num_in_queue);
-
 				if ((sp_ddepend_move > sedentary_move) && (sp_ddepend_move != no_move))
 					quit("No density- or forage- dependent movement for invertebrates yet, set ddepend_move flag to 0 or 1 for %s or set to 4 for no geographic movement\n",
 							FunctGroupArray[sp].groupCode);
@@ -2425,9 +2492,12 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 					 the migrating individuals in lowest water column layer
 					 and lets vertical movement routine below redistribute them.
 					 Also note that reusing newden and totboxden arrays but as
-					 no vertical	layering or cohort loops required using on the
+					 no vertical layering or cohort loops required using on the
 					 first cell in each of those dimensions (thus newden[n][0][0][ij],
 					 totboxden[0]).
+                     
+                     TODO: Make this consistent with vertebrates and move animals at
+                     approrpiate water column layers - have started this with the enviro checks
 					 */
 					if (!sp_ddepend_move && sp_geo_move) {
 						totboxden[invert_propsum] = 0;
@@ -2493,6 +2563,14 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 							}
 						}
 
+                        
+                        // Check to see if epifauna or water column dwellers in terms of locations to check for environmental conditions
+                        if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA)
+                            maxk = 0;
+                        else
+                            maxk = bm->boxes[ij].nz;
+                        
+                        
 						for (ij = 0; ij < bm->nbox; ij++) {
 							if (bm->boxes[ij].type != BOUNDARY) {
 								/* Prescribed movement */
@@ -2513,28 +2591,31 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								/* Do environmental checks - FIX - This needs to be tidied up in new code where
 								 distinction between vertebrates and invertebrates reduced (talk to Bec)
 								 */
-								if (enviro_depend) {
+                                
+                                if (enviro_depend) {
 									/* If temperature dependent check to see if temperatures suitable here.
 									 If not zero the entry. Simialrly for salinity and oxygen.
 									 */
-									current_enviro = bm->boxes[ij].tr[0][Temp_i];
-									if (bm->flagtempdepend && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))) {
-										newden[sp][cohort][0][ij] = 0.0;
-									}
-									current_enviro = bm->boxes[ij].tr[0][Salinity_i];
-									if (bm->flagsaltdepend && ((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp))) {
-										newden[sp][cohort][0][ij] = 0.0;
-									}
-									current_enviro = bm->boxes[ij].tr[0][Oxygen_i];
-									if (bm->flagO2depend && (current_enviro < min_O2_sp)) {
-										newden[sp][cohort][0][ij] = 0.0;
-									}
+                                    for (k = 0; k < maxk; k++) {
+                                        if (temp_sensitive_sp && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))) {
+                                            current_enviro = bm->boxes[ij].tr[k][Temp_i];
+                                            newden[sp][cohort][k][ij] = 0.0;
+                                        }
+                                        current_enviro = bm->boxes[ij].tr[k][Salinity_i];
+                                        if (salt_sensitive_sp && ((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp))) {
+                                            newden[sp][cohort][k][ij] = 0.0;
+                                        }
+                                        current_enviro = bm->boxes[ij].tr[0][Oxygen_i];
+                                        if (bm->flagO2depend && (current_enviro < min_O2_sp)) {
+                                            newden[sp][cohort][k][ij] = 0.0;
+                                        }
 
-									// If ice dependent and no ice present then not present
-									if(bm->ice_on) {
-										some_ice = Get_Ice_Presence(bm, sp, cohort, ij, 0, bm->ICE_HABITATlike);
-										if(!some_ice){
-											newden[sp][cohort][0][ij] = 0.0;
+                                        // If ice dependent and no ice present then not present
+                                        if(bm->ice_on) {
+                                            some_ice = Get_Ice_Presence(bm, sp, cohort, ij, 0, bm->ICE_HABITATlike);
+                                            if(!some_ice){
+                                                newden[sp][cohort][k][ij] = 0.0;
+                                            }
 										}
 									}
 								}
@@ -2601,7 +2682,6 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 						if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
 							/* Animals allowed in the water column - including prawns */
 							for (ij = 0; ij < bm->nbox; ij++) {
-
 								if (bm->boxes[ij].type != BOUNDARY && bm->boxes[ij].type != LAND) {
 									/* As benthic invertebrates or water column	invertebrates
 									 with vertical movement still to happen put entire biomass
@@ -2669,7 +2749,6 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								for (k = 0; k < bm->boxes[ij].nz; k++){
 									currentden[fgIndex][cohort][k][ij] = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area / (amt + small_num);
 								}
-
 
 								/* Get vertical distribution - including environmental constraints */
 								Get_Vertical_Distribution(bm, ij, sp, currentden, enviro_depend, day_part, cohort, llogfp);
@@ -3325,7 +3404,6 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
 								tempdistrib[k][adult_id], FunctGroupArray[species].distrib_VERTICAL[day_part][k][adult_id],
 								current_enviro, min_temp_sp, max_temp_sp);
 					}
-
 				}
 			}
 			if (bm->flagsaltdepend) {
@@ -3360,7 +3438,9 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
 
 				}
 			}
-
+            
+            // TODO: May need to allow for renormalisation of layers so end up sandwiched into non-zero layers rather than drain them away
+            
 		}
 	}
 }

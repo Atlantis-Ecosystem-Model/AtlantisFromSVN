@@ -735,8 +735,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	 **/
 
 
-	for (index = 0; index < bm->K_num_tot_sp; index++) {
-		guild = index;
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 
 		flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 
@@ -790,6 +789,8 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 
 				break;
 			}
+
+			//fprintf(bm->logFile, "After %s, boxLayerInfo->NutsProd[WC][NH_id] = %e\n", FunctGroupArray[guild].groupCode, boxLayerInfo->NutsProd[WC][NH_id]);
 		}
 	}
 	
@@ -2919,6 +2920,13 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
                 boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = Get_Mangrove_Cover(bm, guild, biomass, base_area, llogfp);
             }
 
+			if (FunctGroupArray[guild].speciesParams[flag_lim_id] == simple_ben_lim) {
+				boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = min(1.0, biomass / FunctGroupArray[guild].speciesParams[max_id]);
+			} else if (FunctGroupArray[guild].speciesParams[flag_lim_id] == ersem_ben_lim) {
+				boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer]
+						= min(1.0, biomass / (50.0 * FunctGroupArray[guild].speciesParams[thresh_id]));
+
+			}
 		}
 	}
 

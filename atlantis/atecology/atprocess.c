@@ -608,7 +608,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	int zero_out = 0;
 	int catcheater = (int) (FunctGroupArray[sp_id].speciesParams[catcheater_id]);
 	double denom_step = 0.0;
-    double sp_hvm = FunctGroupArray[sp_id].speciesParams[hvm_id];
+    double sp_hvm = FunctGroupArray[sp_id].speciesParams[hvm_id]; // The coefficient of mutual interference for the total set of predators that interact on the prey targeted by species sp
     long double tot_pred_comp_sp, tot_pred;
 	long double scalar = 1.0;
 	long double scaled_clear;
@@ -656,7 +656,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	/* Get the cohort value = either adult or juv depending on the maturity age of the group */
 	chrtstage = FunctGroupArray[sp_id].cohort_stage[cohort];
 
-	if(FunctGroupArray[sp_id].groupAgeType == AGE_STRUCTURED_BIOMASS){
+	if(FunctGroupArray[sp_id].groupAgeType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[sp_id].groupAgeType == AGE_STRUCTURED){
 		ncohort = cohort;
 		// Sanity check
 		if(ncohort >= FunctGroupArray[sp_id].numStages)
@@ -664,7 +664,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	} else {
 		ncohort = 0;
 	}
-
 
 	// Check if this group feeds at all - won't eat if non-consumer, no suitable habitat for growth or if overwintering and not eating
 	zero_out = 0;
@@ -1130,7 +1129,7 @@ void Do_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, int flagcase, do
  *	\brief Invertebrate metabolic, consumption and waste processes
  *
  */
-void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR, double DLsed, double DRsed, double ***spGRAZEinfo) {
+void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double area_hab, double E_SP, double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR, double DLsed, double DRsed, double ***spGRAZEinfo) {
 	int chrtstage = FunctGroupArray[guild].cohort_stage[cohort];
 	double SPmort, SPmortNH, SPgrazePB, SPgrazeBB, SPgrazeDR, SPgrazeDL, SPprodnDET;
 	double mL_SP = Ecology_Get_Linear_Mortality(bm, guild, cohort, chrtstage) + mL_other;
@@ -1205,7 +1204,7 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 
     /* Get Aquaculture fry additions - correcting from total biomass to mg/m3 */
     if (FunctGroupArray[guild].isCultured){
-        aquacult_fry = FunctGroupArray[guild].speciesParams[aquacult_fry_id] * bm->recruit_hdistrib[0][bm->current_box][guild] * tonne_2_mg / (bm->boxes[bm->current_box].area * wcLayerThick);
+        aquacult_fry = FunctGroupArray[guild].speciesParams[aquacult_fry_id] * area_hab * bm->recruit_hdistrib[0][bm->current_box][guild] * tonne_2_mg / (bm->boxes[bm->current_box].area * wcLayerThick);
     }
     
 	/* Do mortality */
@@ -1218,6 +1217,14 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
     bm->calcTrackedMort[guild][cohort][0][ongoingIndust_id] += (FunctGroupArray[guild].indust_dead[cohort][bm->current_box] * FunctGroupArray[guild].speciesParams[Mdt_id]);
     bm->calcTrackedMort[guild][cohort][0][ongoingStress_id] += (mortality_scalar * RelSmother * SP * FunctGroupArray[guild].speciesParams[Mdt_id]);
+
+
+    /*
+    if((guild == bm->which_check) && (bm->current_box == bm->checkbox)) {
+        fprintf(llogfp, "Time: %e box-%d-%d %s has mort: %e as mortality_scalar: %e mS_SP: %e mL_SP: %e mE_SP: %e mQ_SP: %e SP: %e cyst_transfer: %e\n",
+                bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, SPmort, mortality_scalar, mS_SP, mL_SP, mE_SP, mQ_SP, SP, cyst_transfer);
+    }
+    */
 
 	if(bm->track_contaminants){
 		Contaminant_Record_Death(bm, guild, cohort, SP);
@@ -1385,7 +1392,8 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	double cyst_transfer = 0.0;
 	double prop_daylight;
 	double pH_lim;
-	double P0 = FunctGroupArray[sp_id].speciesParams[P_min_internal_id];
+	//double P0 = FunctGroupArray[sp_id].speciesParams[P_min_internal_id];
+    double P0 = FunctGroupArray[sp_id].speciesParams[Psa_min_id];
 	double P1 = FunctGroupArray[sp_id].speciesParams[P_max_internal_id];
 	double mortality_scalar;
     double RelSmother = 0.0;
@@ -2179,16 +2187,18 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 		if(bm->flag_replicated_old == TRUE){
 
 			/**
-			 * The bec-dev code was checking the UseHardFeedingWindow flag in the Avail_Fish function only - it was not checking again in Partition_Grazed_Fish().
-			 * If UseHardFeedingWindow was set to 0 then the sizeScalar is being used in the Avail_Fish code but not in the Partition_Grazed_Fish code. So the amount of fish eaten
-			 * was being scaled incorrectly.
+			 * The bec-dev code was checking the UseHardFeedingWindow flag in the Avail_Fish function only,
+             * it was not checking again in Partition_Grazed_Fish().
+			 * If UseHardFeedingWindow was set to 0 then the sizeScalar is being used in the Avail_Fish code,
+             * but not in the Partition_Grazed_Fish code. So the amount of fish eaten was being scaled incorrectly.
 			 *
-			 * As we can't change the bec_dev version of the code we need to replicate these values here - so we divide the step1 value by the sizeScalar value and we get the same
+			 * As we can't change the bec_dev version of the code we need to replicate these
+             * values here - so we divide the step1 value by the sizeScalar value and we get the same
 			 * value as the bec_dev code. NOT good but it works.
 			 *
 			 *
 			 */
-			if(bm->UseHardFeedingWindow == 0){
+			if(!bm->UseHardFeedingWindow){
 				if(FunctGroupArray[guildcase].isVertebrate == TRUE){
 					SN = VERTinfo[guildcase][cohort][SN_id];
 				} else {
@@ -2207,10 +2217,13 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 				step1 = step1 / sizeScalar;
 
 
-				/* The bec_dev code was checking the UseHardFeedingWindow flag in the avail_fish function but not in the Partition_Grazed_Fish function.
-				 * So atlantis was saying some groups could be eaten and added them to avail_fish but then when it was time to divy up the amount of fish eaten
-				 * into the actual fish groups to set the preyEaten values the code was saying thet were not in the correct size range.
-				 * The UseHardFeedingWindow flag should be checked in both Avail_Fish and Partition_Grazed_Fish to get the same results as the trunk code.
+				/* The bec_dev code was checking the UseHardFeedingWindow flag in the avail_fish function,
+                 * but not in the Partition_Grazed_Fish function.
+				 * So atlantis was saying some groups could be eaten and added them to avail_fish but,
+                 * then when it was time to divy up the amount of fish eaten into the actual fish groups
+                 * to set the preyEaten values the code was saying thet were not in the correct size range.
+				 * The UseHardFeedingWindow flag should be checked in both Avail_Fish and Partition_Grazed_Fish
+                 * to get the same results as the trunk code.
 				 * This will not impact on models where the UseHardFeedingWindow flag is set to 1.
 				 */
 				if(FunctGroupArray[prey].isVertebrate == TRUE){

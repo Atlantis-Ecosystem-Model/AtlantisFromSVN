@@ -148,6 +148,8 @@ static FILE * Init_DetailedDietCheck_File(MSEBoxModel *bm);
 static FILE * Init_IndustMortEst_File(MSEBoxModel *bm);
 static FILE * Init_StressMortEst_File(MSEBoxModel *bm);
 
+static void Update_Diets_Output(MSEBoxModel *bm);
+
 static void Write_VirginBiomass(FILE *fid, MSEBoxModel *bm);
 static void Write_Regional_Biomass(FILE *fid, MSEBoxModel *bm);
 static void Write_SSB(FILE *fid, MSEBoxModel *bm);
@@ -464,7 +466,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 								/**
 								if((sp == bm->which_check) && (bm->checkstart <= bm->dayt) && ((bm->checkbox == ij) || (bm->checkbox > bm->nbox))){
 									fprintf(llogfp, "Time: %e, in SED calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, biom = %e, area = %e, sed-dz = %e\n",
-										bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][pid], bm->boxes[ij].area, bm->boxes[ij].sm.dz[k]);
+										bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].sm.tr[k][pid], bm->boxes[ij].area, bm->boxes[ij].sm.dz[k]);
 								}
 								**/
 
@@ -1010,11 +1012,11 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 
 				//	fprintf(llogfp, "bm->diagnost[ij][DivCount_i] = %.20e\n", bm->diagnost[ij][DivCount_i]);
 				/* Ecological indicators */
-				bm->ecolindx[PDratio_id] += bm->diagnost[ij][PelDem_ratio_i] / (bm->nbox - bm->nboundary);
-				bm->ecolindx[FPFVratio_id] += bm->diagnost[ij][PiscPlank_ratio_i] / (bm->nbox - bm->nboundary);
-				bm->ecolindx[DivCount_id] += bm->diagnost[ij][DivCount_i] / (bm->nbox - bm->nboundary);
+				bm->ecolindx[PDratio_id] += bm->diagnost[ij][PelDem_ratio_i] / (bm->nbox - bm->nboundary - bm->nland);
+				bm->ecolindx[FPFVratio_id] += bm->diagnost[ij][PiscPlank_ratio_i] / (bm->nbox - bm->nboundary - bm->nland);
+				bm->ecolindx[DivCount_id] += bm->diagnost[ij][DivCount_i] / (bm->nbox - bm->nboundary - bm->nland);
 				//fprintf(llogfp, "bm->ecolindx[DivCount_id] = %.20e\n", bm->ecolindx[DivCount_id]);
-				bm->ecolindx[InfEpi_id] += bm->diagnost[ij][InfEpi_ratio_i] / (bm->nbox - bm->nboundary);
+				bm->ecolindx[InfEpi_id] += bm->diagnost[ij][InfEpi_ratio_i] / (bm->nbox - bm->nboundary - bm->nland);
 				for (k = 0; k < bm->K_num_tot_sp; k++) {
 					if(FunctGroupArray[k].speciesParams[flag_id] == TRUE){
 						if (FunctGroupArray[k].CoverTracer != -1) {
@@ -1022,13 +1024,13 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 						}
 					}
 				}
-				bm->ecolindx[coverindx_id] += coverindx / (bm->nbox - bm->nboundary);
+				bm->ecolindx[coverindx_id] += coverindx / (bm->nbox - bm->nboundary - bm->nland);
 
 				/*
 				 fprintf(llogfp,"PelDem_ratio_i: %d, PiscPlank_ratio_i: %d, DivCount_i: %d, InfEpi_ratio_i: %d\n",
 				 PelDem_ratio_i, PiscPlank_ratio_i, DivCount_i, InfEpi_ratio_i);
 				 fprintf(llogfp,"Time: %e, ij: %d, PD: %e, FPFV: %e, Div: %e, IE: %e, cover: %e, denom: %d (box: %d, boundary: %d)\n",
-				 bm->dayt, ij, bm->diagnost[ij][PelDem_ratio_i], bm->diagnost[ij][PiscPlank_ratio_i], bm->diagnost[ij][DivCount_i], bm->diagnost[ij][InfEpi_ratio_i], bm->ecolindx[coverindx_id], (bm->nbox - bm->nboundary), bm->nbox, bm->nboundary);
+				 bm->dayt, ij, bm->diagnost[ij][PelDem_ratio_i], bm->diagnost[ij][PiscPlank_ratio_i], bm->diagnost[ij][DivCount_i], bm->diagnost[ij][InfEpi_ratio_i], bm->ecolindx[coverindx_id], (bm->nbox - bm->nboundary - bm->nland), bm->nbox, bm->nboundary);
 				 */
 			}
 		}
@@ -1075,10 +1077,11 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 				}
 
 				/* Determine whether stock so depressed would trigger "recovery pulse" in stock
-				 recruitment model 7 - Beverton Holt with "encouraged recovery" */
+				 recruitment model 7 - Beverton Holt with "encouraged recovery" 
 				if ((bm->TofY == 0) && bm->first_timestep_day) {
 					fprintf(llogfp, "\n");
 				}
+                */
 
 			    if (bm->t >= bm->tsumoutnext && bm->t > 0 && bm->TofY != 0){
 					 /* Added for 2-03-2011 For Gary Griffith to enable advanced analysis */
@@ -1110,7 +1113,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 		if ((flagstockout == 1) || call_type) {
 
 
-			fprintf(llogfp, "\n");
+			//fprintf(llogfp, "\n");
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isDetritus == TRUE || (FunctGroupArray[sp].isDetritus == FALSE
@@ -2289,13 +2292,54 @@ static void Write_StressMort(FILE *fid, MSEBoxModel *bm)
  */
 void Output_Diet_Check(MSEBoxModel *bm) {
 
-	Write_DietCheck(dietCheckfp, bm);
-    if (bm->flagdietcheck) {
-        Write_DetailedDietCheck(detaileddietCheckfp, bm);
+    // Don't bother doing it on day 0 as nothing to print out so is a waste
+    if (bm->t) {
+        Update_Diets_Output(bm);
+
+        Write_DietCheck(dietCheckfp, bm);
+        if (bm->flagdietcheck) {
+            Write_DetailedDietCheck(detaileddietCheckfp, bm);
+        }
     }
 	return;
 
 }
+
+/**
+ *
+ * \brief Routine to update the diets for output 
+ * In this way it shoudl be ok regardless of frequency of output
+ * Rather than just assuming updated annually
+ *
+ */
+
+void Update_Diets_Output(MSEBoxModel *bm) {
+    int pred, prey, cohort, stock, flag_sp;
+    double tot_food = 0.0;
+    
+    for (pred=0; pred < bm->K_num_tot_sp; pred++) {
+        flag_sp = (int) (FunctGroupArray[pred].speciesParams[flag_id]);
+        if (flag_sp && FunctGroupArray[pred].isPredator == TRUE) {
+            for(cohort=0; cohort<FunctGroupArray[pred].numCohortsXnumGenes; cohort++) {
+                for(stock=0; stock<FunctGroupArray[pred].numStocks; stock++){
+                    tot_food = 0.0;
+                    for(prey=0; prey < bm->K_num_tot_sp; prey++){
+                        DIET_check[pred][cohort][stock][prey][final_id] = DIET_check[pred][cohort][stock][prey][ongoing_id];  // pred is actually prey here
+                        DIET_check[pred][cohort][stock][prey][ongoing_id] = 0.0;
+                        tot_food += DIET_check[pred][cohort][stock][prey][final_id];
+                    }
+                    tot_food += small_num;  // So no divide by zero
+                    for(prey=0; prey < bm->K_num_tot_sp; prey++){  // pred is actually prey here
+                        DIET_check[pred][cohort][stock][prey][final_id] /= tot_food;
+                    }
+                }
+            }
+        }
+    }
+    
+    return;
+}
+
 
 /**
  *
@@ -2316,7 +2360,7 @@ static FILE * Init_DietCheck_File(MSEBoxModel *bm) {
 		quit("Init_DietCheck_File: Can't open %s\n", fname);
 
     /** Column definitions **/
-    fprintf(fid,"Time Predator Cohort Stock");
+    fprintf(fid,"Time Predator Cohort Stock Updated");
     
     /* Active group names for age specific M */
     for (sp=0; sp<totnum; sp++) {
@@ -2384,7 +2428,7 @@ static void Write_DietCheck(FILE *fid, MSEBoxModel *bm) {
             for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
         		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
                     /* Write time */
-                    fprintf(fid,"%e %s %d %d", bm->dayt, FunctGroupArray[sp].groupCode, cohort, stock);
+                    fprintf(fid,"%e %s %d %d %d", bm->dayt, FunctGroupArray[sp].groupCode, cohort, stock, FunctGroupArray[sp].updatedDiet);
                     
         			/* Write natural mortality values */
         			for (prey=0; prey<totnum; prey++) {
@@ -2469,8 +2513,8 @@ static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, in
 					bm->totfishpop[sp] / bm->totinitpop[sp], bm->totfishpop[sp] * bm->X_CN * mg_2_tonne, bm->totinitpop[sp] * bm->X_CN * mg_2_tonne);
 		}
 	} else {
-		fprintf(llogfp, "Time: %e, box%d-%d, species %s is %f\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, bm->diagnosticBiom[sp]
-				* bm->X_CN * mg_2_tonne);
+        if (verbose)
+            fprintf(llogfp, "Time: %e, box%d-%d, species %s is %f\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, bm->diagnosticBiom[sp] * bm->X_CN * mg_2_tonne);
 	}
 }
 

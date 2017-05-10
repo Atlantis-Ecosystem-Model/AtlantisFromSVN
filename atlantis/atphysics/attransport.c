@@ -162,7 +162,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 		/* Loop over each box to implement exchanges */
 		for (b = 0; b < bm->nbox; b++) {
 			Box *bp = &bm->boxes[b];
-
+            
 			/* If area correcting exchanges to avoid hyperdiffusion problem and
 			 scale appropriately */
 			if (bm->scale_transport == 2)
@@ -199,9 +199,11 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 						int kk = bm->hd.k[b][k][d];
 						/* FIX - maybe should check bb and kk for validity here */
 						if ((bb < 0) || (kk < 0)) {
-							if(bm->mirror_invalid){
+							if(bm->mirror_invalid == true_mirror){
 								kk = k;  // out of desperation equate the source and destinaiton layers
-							} else {
+							} else if (bm->mirror_invalid == zero_invalid){
+                                kk = 0;  // or just send everything to the bottom layers
+                            } else {
 								quit("You have an exchange_amt of %e coming from cell box %d layer %d, destination entry %d, but you have destination box of %d and layer %d, which isn't valid\n", bm->hd.exch[b][k][d], b, k, d, bb, kk);
 							}
 
@@ -223,6 +225,12 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 							exchange_amt = -bm->hd.exch[b][k][d];
 						else
 							exchange_amt = bm->hd.exch[b][k][d]; // Standard (everything else)
+
+
+						if (isnan(exchange_amt)){
+							warn("Exchange from box %d, layer %d to box %d, layer %d is nan, Update your hydro forcing file. \n", b, k, bb, kk);
+							continue;
+						}
 
 						e = k_transcale_final * dt * exchange_amt / bm->hd.dt;
 
@@ -356,6 +364,14 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 				/* Store new volume and dz values */
 				bp->volume[k] = newvol;
 				bp->dz[k] = newvol / bp->area;
+
+				if (isnan(bp->dz[k])){
+
+					printf("bp->dz[k] = %e\n", bp->dz[k]);
+					quit("NAN value for dz in box %d, layer %d, newvol = %e, area = %e\n", bp->n, k, newvol, bp->area);
+				}
+
+
 
 				/* For tidal systems don't completely empty cell */
 				if (bm->tidal) {

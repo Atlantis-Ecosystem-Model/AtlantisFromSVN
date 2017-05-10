@@ -196,7 +196,7 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 				}
 				/* Check the value string is only numbers */
 				if(type != XML_TYPE_STRINGARRAY && CheckIsDigits(buf) < 0)
-					quit("ERROR: Value for parameter %s in input file %s is not valid %s\n", tag, fileName, buf);
+					quit("ERROR: Value for parameter %s (%s) in input file %s is not valid %s\n", tag, varStr, fileName, buf);
 
 
 				/* Check the length */
@@ -1037,7 +1037,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case flagrecruit_id:
 				case flagrecpeak_id:
 				case flaglocalrecruit_id:
-				case flagq10eff_id:
+                case flagq10eff_id:
                 case flagq10receff_id:
                 case q10_id:
 				case q10_method_id:
@@ -1684,7 +1684,7 @@ xmlNodePtr Create_Species_Spawn_ParamXML(MSEBoxModel *bm, char *fileName, FILE *
 				}
 
 				/* if this is not an age structured group ignore the value */
-				if(FunctGroupArray[speciesIndex].groupAgeType == BIOMASS){
+				if(FunctGroupArray[speciesIndex].groupAgeType == BIOMASS && !FunctGroupArray[speciesIndex].isCultured ){
 					continue;
 				}
 

@@ -125,6 +125,8 @@ void Industry_Free(MSEBoxModel *bm);
 void Do_Simple_Shipping(MSEBoxModel *bm, double ***newwc, double ***newsed);
 void Do_Simple_Dredging(MSEBoxModel *bm, double ***newwc, double ***newsed);
 
+void Do_Land_Reclaimation(MSEBoxModel *bm, double ***newwc, double ***newsed);
+
 void area_of_influence(MSEBoxModel *bm, int this_city, FILE *llogfp);
 void calc_new_indicators(MSEBoxModel *bm, FILE *llogfp);
 

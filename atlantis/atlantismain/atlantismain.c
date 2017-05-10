@@ -190,6 +190,8 @@ double ***newsedtr; /* new sediment tracer */
 double ***newicetr; /* new ice tracers */
 double **newlandtr; /* new land tracers */
 
+//extern double *****DIET_check;
+
 int verbose = 0;
 int fishtest = 0;
 int killed = 0;
@@ -220,11 +222,11 @@ int runNextTimeStep(MSEBoxModel *bm){
 		fprintf(logfp, "t = %.10g, hd.t = %.10g, TofY: %d\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY);
 
 	dtscale = bm->dt / 86400.0; /* So that always output in daytime (so light has non-zero entry value) */
-
+    
  	if (bm->t + dtscale * bm->dt / 2.0 > bm->tout) {
 		if (verbose > 0)
 			printf("writing general output\n");
-
+        
 		/* Write general data */
 		writeBMphysData(bm->ncOfid, bm->ncOfdump, bm, 0);
 		writeBMTracerData(bm->ncOfid, bm->ncOfdump, bm, 0);
@@ -269,8 +271,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 		while (bm->tout < bm->t + bm->dt / 2.0)
 			bm->tout += bm->toutinc;
 	}
-
-	/* Write fisheries output if necessary */
+    
+    /* Write fisheries output if necessary */
 	if (bm->fishout && (bm->t + bm->dt / 2.0 > bm->tfishout)) {
 		if (verbose > 0)
 			printf("writing fisheries output\n");
@@ -301,7 +303,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		while (bm->tfishout < bm->t + bm->dt / 2.0)
 			bm->tfishout += bm->toutfinc;
 	}
- 
+    
 	/* Copy MSEBoxModel values to new values - I can use memcpy
 	 * here as the arrays are allocated with my routines which
 	 * guarantee contiguous memory
@@ -317,7 +319,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 	/* Calculate stock values for each group */
 	Util_Calculate_StockID(bm);
-
+    
 	if (verbose > 1)
 		printf("Call doing assessment \n");
 
@@ -361,7 +363,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Harvest_Annual_Reset(bm, logfp);
 		}
 	}
-
+    
 	/* Calculate total effort */
 	if (verbose > 1)
 		printf("Call effort allocation and economics (if appropriate)\n");
@@ -386,7 +388,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Harvest_Skip_biology(bm, logfp);
 		}
 	}
-
+    
 	if (do_biology) {
         
         if (fishtest > 1)
@@ -422,7 +424,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Ecology_Total_Verts_And_Migration(bm, bm->dt, logfp);
 
 		Ecology_Invading_Species(bm, bm->dt, logfp);
-        
+
 		if (fishtest) {
             
             if (fishtest < 2)
@@ -468,6 +470,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 		}
 		Ecology_Starve_Notice(bm, logfp);
 		Harvest_Update_Temp_Catch_Array(bm, logfp);
+        //printf("Time %e StepH val: %e\n", bm->t, DIET_check[27][2][0][5][final_id]);
+        
 	}
     
     if (fishtest > 1)
@@ -477,7 +481,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	 check_vals(&bm,newwctr,bm->wcnz,"water, after biology\n");
 	 check_vals(&bm,newsedtr,bm->sednz,"sediment, after biology\n");
 	 */
-
+    
 	if (verbose > 1)
 		printf("Call physics\n");
 
@@ -522,7 +526,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 //	if(bm->terrestrial_on){
 //		memcpy(bm->landtr[0], newlandtr[0], sizeof(double) * bm->nbox * bm->nland);
 //	}
-
+    
 	/* Perform any necessary vertical geometry adjustments */
 	vertgeom(bm, logfp);
     
@@ -561,7 +565,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		halt = 1;
 	} else
 		fclose(haltfp);
-
+    
 	logfp = checkLogFileSize(logfp, bm);
 	/* Only check netcdf file size every 5 days */
 	if(bm->TofY % 5 == 0)

@@ -99,7 +99,7 @@ double   wcLayerThick, smLayerThick, iceLayerThick;  /* depth of wc and sm layer
  Modelling variables for control of processes within the model
 */
 
-double Susp_Sed, tot_model_area,
+double Susp_Sed, tot_dyn_sea_area,
 	DRdepth, O2depth, newO2depth, Enviro_turb, current_layer_sed, eddy_strength,
 	BioirrigEnh, BioturbEnh, Turbatn_contribs, Irrig_contribs, cell_depth, AIRtemp,
 	H2Otemp,current_SALT, current_PH,  Bact_stim,	current_depth, area_reef, area_flat, LocalRugosity,
