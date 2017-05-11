@@ -441,7 +441,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 		VarTime2, stock_id = 0, diffdeep, cohort, flagdem, recruit_sp, diff,
 		basecohort, stage, wrap_this, stid, countback, stepsize, num_steps,
 		newdim, olddim, temp_val, ngene, bcohort, nstk, sp_numGeneTypes, num_in_larval_train,
-		temp_val_start, temp_val_end, ngene, bcohort, nstk, sp_numGeneTypes, start_i;
+		temp_val_start, temp_val_end, start_i;
     int any_wrap = 0;
 	int spawn_queue_extension = 0;
 	int aging_queue_extension = 0;
