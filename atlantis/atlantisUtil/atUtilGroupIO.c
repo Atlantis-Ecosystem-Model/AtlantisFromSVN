@@ -1221,7 +1221,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 
         //printf("Freeing Distrib Params for %d\n",i);
 
-        if(FunctGroupArray[i].numMoveEntries)
+        //if(FunctGroupArray[i].numMoveEntries)
         d_free3d(FunctGroupArray[i].distrib);
 
 		if (FunctGroupArray[i].isMobile) {
@@ -1266,9 +1266,6 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		}
 
         //printf("Freeing Macro Params for %d\n",i);
-
-		//if(FunctGroupArray[i].numMoveEntries > 0)
-        d_free3d(FunctGroupArray[i].distrib);
 
 		if(bm->flag_macro_model)
 			free1d(FunctGroupArray[i].pSP_SG_eat);

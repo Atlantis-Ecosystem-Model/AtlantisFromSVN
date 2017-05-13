@@ -4764,6 +4764,8 @@ typedef struct {
 	 clearance and growth rates entered */
 	int flagavgmig; /**< Flag indicating whether to average size for migrants
 	 or simply pass individuals */
+    int flagignoreInitRecruits; /** Flag indicating whether want to ignore recuits coming in from
+     previous spawns if arriving within first month - just use initial conditions instead */
     
     int flagconstrain_epiwander; /**< Flag indicating that want to constrain epibenthic wandering */
 

@@ -2096,7 +2096,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							}
 
 							/**
-							if((do_debug2) && (sp == bm->which_check)){
+							//if((do_debug2) && (sp == bm->which_check)){
+                            if(sp == bm->which_check){
 								fprintf(llogfp, "END Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e) with spmigrate: %d newtotden_sum: %.20e\n", bm->dayt,
 										FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
 										newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
@@ -2235,8 +2236,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	free1d(newden_sum);
     free1d(newtotden_sum);
 
-	if (bm->debug && (mig_done && ((bm->debug == debug_migrate) || (bm->debug == debug_general)) && (bm->dayt > bm->checkstart)))
+    if (bm->debug && (mig_done && ((bm->debug == debug_migrate) || (bm->debug == debug_general)) && (bm->dayt > bm->checkstart))) {
+        fprintf(llogfp,"Time %e checking size after movement\n", bm->dayt);
 		Check_Gape(bm, llogfp);
+    }
 
 	return;
 }

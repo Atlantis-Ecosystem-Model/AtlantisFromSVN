@@ -49,7 +49,7 @@ void Do_Land_Reclaimation(MSEBoxModel *bm, double ***newwc, double ***newsed) {
         
         if( bp->type != LAND ) {
             
-            if (bp->land.day_reclaim >= bm->dayt ){
+            if ((bp->land.day_reclaim >= bm->dayt) && (bp->land.day_reclaim < (bm->tstop / 86400.0))){
                 /* Do land reclamation as day of action has arrived */
                 
                 // Clear out entries in newwc

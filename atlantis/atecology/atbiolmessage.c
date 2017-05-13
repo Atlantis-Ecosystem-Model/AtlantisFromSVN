@@ -1131,8 +1131,10 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 			}
 		}
 
-		if (flagstockout)
+        if (flagstockout){
+            fprintf(llogfp,"Time %e report sizes as part of standard reporting\n", bm->dayt);
 			Check_Gape(bm, llogfp);
+        }
 
 		if (!call_type) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {

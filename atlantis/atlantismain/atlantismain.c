@@ -329,7 +329,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Assess_Annual_Schedule(bm, logfp);
 		Assess_Resources(bm, logfp);
 	}
-    
+
  	/* Annual fisheries management decisions (TACS and seasonal closure dates)
 	 - has to occur after migrations as that's when total biomasses calculated
 	 when using perfect knowledge managers */
@@ -406,7 +406,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		if (verbose > 1)
 			printf("Call migration of vertebrates\n");
 
-		/* Do any maturity updating */
+        /* Do any maturity updating */
 		Ecology_Update_Invert_Cohorts(bm, logfp);
 		Ecology_Update_Vertebrate_Cohorts(bm, logfp);
         
@@ -422,7 +422,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		/* Calculate total vertebrates for the area and perform migrations */
 		if (bm->fishmove)
 			Ecology_Total_Verts_And_Migration(bm, bm->dt, logfp);
-
+        
 		Ecology_Invading_Species(bm, bm->dt, logfp);
 
 		if (fishtest) {
@@ -434,7 +434,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		}
 
 		Ecology_Calculate_Total_Abundance(bm, bm->dt, 0, logfp);
-
+        
 		if (verbose > 1)
 			printf("Call migration of invertebrates\n");
 
@@ -470,7 +470,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 		}
 		Ecology_Starve_Notice(bm, logfp);
 		Harvest_Update_Temp_Catch_Array(bm, logfp);
-	}
+
+    }
     
     if (fishtest > 1)
         Vert_Check(bm, "After boxes done", logfp);

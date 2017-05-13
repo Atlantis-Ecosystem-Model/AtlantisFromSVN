@@ -565,7 +565,8 @@ void initPhysics(MSEBoxModel *bm) {
         /* Read in land reclamation */
         readkeyprm_darray(pfp, lndreclaim, &dcay_scalar, &counter);
         for (b = 0; b < bm->nbox; b++) {
-            bm->boxes[b].land.day_reclaim = dscalar[b];
+            bm->boxes[b].land.day_reclaim = dcay_scalar[b];
+            
             if (lndreclaim[b] < bm->tstop)
                 bm->flag_reclaim_land = TRUE;
         }
@@ -656,7 +657,7 @@ void initPhysics(MSEBoxModel *bm) {
  *********************************************************************/
 void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***newicetr, double **newlandtr, FILE *llogfp) {
 	int tracerIndex;
-
+    
     /* If using simple industry models apply effects now */
     if (bm->flagindustry_on == simple_industry_model) {
         Do_Simple_Shipping(bm, newwctr, newsedtr);
@@ -798,7 +799,8 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->t >= bm->inputs_toutNext){
 		bm->inputs_toutNext = bm->t + bm->inputs_tout;
 	}
-        
+    
+    
 }
 
 void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg) {
