@@ -426,7 +426,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							EMBRYO[sp].Spawn_Now[cohort][qid] += this_day;
 
 							if (do_debug && (sp == bm->which_check)) {
-								fprintf(llogfp, "%s-%d has final qid: %d, aid: %d, lid: %d, SpawnNow: %d\n", 
+								fprintf(llogfp, "%s-%d has final qid: %d, SpawnNow: %d\n", 
 									FunctGroupArray[sp].groupCode, cohort, qid, EMBRYO[sp].Spawn_Now[cohort][qid]);
 							}
 							
