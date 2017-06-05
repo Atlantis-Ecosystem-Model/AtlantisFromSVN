@@ -1946,6 +1946,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
        Ideally this would go in Ecology_Init() but has to be here
        as need initVERTinfo to have been populated first */
     if ( !bm->UseHardFeedingWindow && bm->UseBiLogisticFeedingWindow ) {
+		sizeScalar = 0.0;
         for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
             Kmax_coefft = FunctGroupArray[sp].speciesParams[Kmax_coefft_id];
             for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
@@ -2269,9 +2270,12 @@ void Free_Embryo(MSEBoxModel *bm) {
 		printf("Free Embryo info\n");
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if ((FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) || (FunctGroupArray[sp].isCultured)) {
+			i_free2d(EMBRYO[sp].Spawn_Now);
+		}
+
 		if ((FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)) {
 			i_free2d(EMBRYO[sp].Age_Now);
-			i_free2d(EMBRYO[sp].Spawn_Now);
 			i_free2d(EMBRYO[sp].EndDay);
 			i_free2d(EMBRYO[sp].StartDay);
 			free1d(EMBRYO[sp].RecruitPeriod);
@@ -3322,13 +3326,14 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 	EMBRYO = (DemographicStruct *) malloc(sizeof(DemographicStruct) * (size_t)(bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
-		if(FunctGroupArray[sp].groupAgeType == BIOMASS) // If not age structured then don't need to worry about spawning queues
+		if((FunctGroupArray[sp].groupAgeType == BIOMASS) && (!FunctGroupArray[sp].isCultured)) // If not age structured or cultured (biomass pool) then don't need to worry about spawning queues
 			continue;
 
 		cohort = FunctGroupArray[sp].numCohortsXnumGenes;
 		EMBRYO[sp].num_in_yr = (int)(FunctGroupArray[sp].numSpawns);
 		max_num = (EMBRYO[sp].num_in_yr + 1) * 2;  // Multiplied by 2 as need it for the first year to cover larvae from the previous year
 		num_stocks = FunctGroupArray[sp].numStocks;
+
 		EMBRYO[sp].recruiting_now = 0;
 		EMBRYO[sp].latest_in_larval_queue = 0;
 		EMBRYO[sp].latest_in_spawn_queue = 0;
@@ -3337,10 +3342,14 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 		EMBRYO[sp].num_in_aging_queue = max_num;
 		EMBRYO[sp].num_in_larval_queue = max_num;
 
+		EMBRYO[sp].Spawn_Now = Util_Alloc_Init_2D_Int(max_num, cohort, 0);
+
+		if(FunctGroupArray[sp].groupAgeType == BIOMASS) // If not age structured then don't need to worry about spawning queues
+			continue;
+
         EMBRYO[sp].readytospawn = Util_Alloc_Init_1D_Int(num_stocks, 0);;
 		
 		EMBRYO[sp].Age_Now = Util_Alloc_Init_2D_Int(max_num, cohort, 0);
-		EMBRYO[sp].Spawn_Now = Util_Alloc_Init_2D_Int(max_num, cohort, 0);
 		EMBRYO[sp].EndDay = Util_Alloc_Init_2D_Int(max_num, cohort, 0);
 		EMBRYO[sp].StartDay = Util_Alloc_Init_2D_Int(max_num, cohort, 0);
 		EMBRYO[sp].RecruitPeriod = Util_Alloc_Init_1D_Double(max_num, 0);

@@ -343,6 +343,10 @@ double Ecology_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, doub
 			Spwn = RN;
 	}
 
+	// HEIDI TEST
+//	fprintf(llogfp, "SPAWN_ROUTINE Time: %e, species: %d SN: %e RN: %e KSPA: %e FSPB: %e FSP: %e WforS: %e, Spwn: %e \n",
+//		species, SN, RN, KSPA_SP, FSP_SP, WforS, Spwn); 
+
 	return (Spwn);
 }
 
@@ -548,6 +552,7 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 					if ( bm->UseHardFeedingWindow ){
 						sizeScalar = 1.0;
 					} else {
+						sizeScalar = 1.0;
                         if ( !bm->UseBiLogisticFeedingWindow ) {  // Using humped relaitonship with potential skew
                             Kmax_coefft = FunctGroupArray[guildcase].speciesParams[Kmax_coefft_id];
                             rel_size = SP[prey][bpreychrt][SN_id] / (SN * KUP_SN);

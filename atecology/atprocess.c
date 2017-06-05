@@ -420,7 +420,7 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 
 	CATCHEATINGinfo[preyGuildID][prey_chrt] = 0; // incase never called again
 
-	max_hab = bm->num_active_habitats - 1;
+	max_hab = bm->num_active_habitats;
 	if(FunctGroupArray[preyGuildID].isVertebrate == TRUE)
 		max_hab = WC;
 
@@ -650,6 +650,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	labdet = 0.0;
 	refdet = 0.0;
 	graze_live = 0.0;
+	tprey = 1.0;
 
 	/* Get the cohort value = either adult or juv depending on the maturity age of the group */
 	chrtstage = FunctGroupArray[sp_id].cohort_stage[cohort];
@@ -729,7 +730,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			}
 
 			if(flagcase == eat_minmax){
-				max_hab = bm->num_active_habitats - 1;
+				max_hab = bm->num_active_habitats;
 				if(FunctGroupArray[preyID].isVertebrate == TRUE)
 					max_hab = WC;
 				for (habitat = WC; habitat <= max_hab; habitat++) {
@@ -841,7 +842,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			scalar = pHscalar;
             scaled_clear = pHscalar * CLEAR;
 
-			max_hab = bm->num_active_habitats - 1;
+			max_hab = bm->num_active_habitats;;
 			if(FunctGroupArray[preyID].isVertebrate == TRUE)
 				max_hab = WC;
 
@@ -1162,6 +1163,16 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 
     /* Get Aquaculture fry additions - correcting from total biomass to mg/m3 */
     if (FunctGroupArray[guild].isCultured){
+		//if ((EMBRYO[guild].next_spawn > (bm->dayt - 1.0)) && (EMBRYO[guild].next_spawn < (bm->dayt + 1.0))) {
+		//	aquacult_fry = FunctGroupArray[guild].speciesParams[aquacult_fry_id] * bm->recruit_hdistrib[0][bm->current_box][guild] * tonne_2_mg / (bm->boxes[bm->current_box].area * wcLayerThick);
+		//
+		//	fprintf(llogfp, "Time: %e box%d-%d has aquacult_fry %e as fry: %e, hdistrib: %e unit_conversion: %e\n",
+		//		bm->dayt, bm->current_box, bm->current_layer, aquacult_fry, FunctGroupArray[guild].speciesParams[aquacult_fry_id], bm->recruit_hdistrib[0][bm->current_box][guild], (tonne_2_mg / (bm->boxes[bm->current_box].area * wcLayerThick)));
+		//} else
+		//	aquacult_fry = 0.0;
+
+        //aquacult_fry = FunctGroupArray[guild].speciesParams[aquacult_fry_id] * bm->recruit_hdistrib[0][bm->current_box][guild] * tonne_2_mg / (bm->boxes[bm->current_box].area * wcLayerThick);
+		
         aquacult_fry = FunctGroupArray[guild].speciesParams[aquacult_fry_id] * area_hab * bm->recruit_hdistrib[0][bm->current_box][guild] * tonne_2_mg / (bm->boxes[bm->current_box].area * wcLayerThick);
     }
     

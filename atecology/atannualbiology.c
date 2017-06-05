@@ -365,6 +365,85 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 				/* Loop through each possible migration and calcule the migration dates */
 				for (migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
 					Calculate_Migration_Dates(bm, llogfp, sp, 0, migrationID, do_debug);
+
+				if (FunctGroupArray[sp].isCultured) { // Set up the spawning days
+					nspawn = 0;
+					EMBRYO[sp].next_spawn = MAXINT;
+
+					if (first_year)
+						EMBRYO[sp].latest_in_spawn_queue = -1;
+					prev_spawn = -1;
+
+					for( nt=0; nt < FunctGroupArray[sp].numSpawns; nt++){
+
+						/* Get base parameter values */
+						Time_Spawn_sp = (int)FunctGroupArray[sp].spawnSpeciesParams[nt][Time_Spawn_id];
+
+						if(prev_spawn != Time_Spawn_sp) {
+							EMBRYO[sp].latest_in_spawn_queue++;
+							prev_spawn = Time_Spawn_sp;
+						}
+
+						qid = EMBRYO[sp].latest_in_spawn_queue;
+						if( qid >= (EMBRYO[sp].num_in_spawn_queue) ) {
+							newdim = EMBRYO[sp].latest_in_spawn_queue + 1;
+							olddim = EMBRYO[sp].num_in_spawn_queue;
+							cohort = FunctGroupArray[sp].numCohortsXnumGenes;
+							EMBRYO[sp].Spawn_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Spawn_Now, 0);
+							EMBRYO[sp].num_in_spawn_queue = newdim;
+						}
+
+						for (ngene = 0; ngene < FunctGroupArray[sp].numGeneTypes; ngene++) {
+							if (bm->flagrandom) {
+								temp1 = drandom(-14.0, 14.0);
+								if (temp1 < 0.0)
+									VarTime1 = (int) (ceil(temp1 - 0.5));
+								else
+									VarTime1 = (int) (floor(temp1 + 0.5));
+								temp2 = drandom(-7.0, 7.0);
+								if (temp2 < 0.0)
+									VarTime2 = (int) (ceil(temp2 - 0.5));
+								else
+									VarTime2 = (int) (floor(temp2 + 0.5));
+							} else {
+								VarTime1 = 0;
+								VarTime2 = 0;
+							}
+
+							bcohort = 0;
+							cohort = ngene;
+
+							EMBRYO[sp].Spawn_Now[cohort][qid] = Time_Spawn_sp + VarTime1;
+							if (EMBRYO[sp].Spawn_Now[cohort][qid] < 2)
+								EMBRYO[sp].Spawn_Now[cohort][qid] = 2;
+							else if (EMBRYO[sp].Spawn_Now[cohort][qid] >= 364)
+								EMBRYO[sp].Spawn_Now[cohort][qid] = 363;
+
+							if (do_debug && (sp == bm->which_check)) {
+								fprintf(llogfp, "%s-%d SpawnNow = %d (%d)", FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].Spawn_Now[cohort][qid], Time_Spawn_sp);
+							}
+
+							EMBRYO[sp].Spawn_Now[cohort][qid] += this_day;
+
+							if (do_debug && (sp == bm->which_check)) {
+								fprintf(llogfp, "%s-%d has final qid: %d, aid: %d, lid: %d, SpawnNow: %d\n", 
+									FunctGroupArray[sp].groupCode, cohort, qid, EMBRYO[sp].Spawn_Now[cohort][qid]);
+							}
+							
+
+							/* Loop through each possible migration and calculate the migration dates */
+							stage = 0;
+
+							if(EMBRYO[sp].next_spawn > EMBRYO[sp].Spawn_Now[cohort][expect_id])
+								EMBRYO[sp].next_spawn = EMBRYO[sp].Spawn_Now[cohort][expect_id];
+
+							if (do_debug && (sp == bm->which_check)){
+								fprintf(llogfp,"%s annual setting next_spawn to %d, next_age to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_spawn, EMBRYO[sp].next_age);
+							}
+						}
+					}
+				}
+
  				break;
 			}
 		}

@@ -517,7 +517,10 @@ double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, 
 		else
 			Spwn = RN;
 	}
-    
+    // HEIDI EXAMPLE
+//	fprintf(llogfp, "SPAWN_ROUTINE species: %d SN: %e RN: %e KSPA: %e FSPB: %e FSP: %e WforS: %e, Spwn: %e Wgtcheck: %e\n",
+//		species, SN, RN, KSPA_SP, FSPB_SP, FSP_SP, WforS, Spwn, Wgtcheck);   
+
     // Sanity check
     if (Spwn > RN)
         Spwn = RN * RN_buf;
@@ -1015,7 +1018,7 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 
 		allowed_to_spawn = 1;
 
-		/* for those species with size-based age of maturity, check teh age class is big enough to spawn */
+		/* for those species with size-based age of maturity, check the age class is big enough to spawn */
 		Wgt = VERTinfo[species][cohort][SN_id] + VERTinfo[species][cohort][RN_id];
 		li = Ecology_Get_Size(bm, species, Wgt, cohort);
 		if (li < FunctGroupArray[species].speciesParams[min_li_mat_id]) {
@@ -1029,7 +1032,14 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 		step1 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, VERTinfo[species][cohort][SN_id],
 				VERTinfo[species][cohort][RN_id], FunctGroupArray[species].scaled_FSPB[cohort], llogfp);
 		EMBRYO[species].IndSpawn[cohort] = FunctGroupArray[species].scaled_FSPB[cohort] * step1;
-        
+
+
+		   // HEIDI EXAMPLE
+//	fprintf(llogfp, "INTERNAL_AGE_SPAWN Time: %e, box: %d, layer: %d, species: %d SN: %e RN: %e KSPA: %e FSP: %e \n",
+//		bm->dayt, bm->current_box, bm->current_layer, species, VERTinfo[species][cohort][SN_id], VERTinfo[species][cohort][RN_id], 
+//		KSPA_sp, FSP_sp);   
+	
+
         thisSSB = (VERTinfo[species][cohort][RN_id] + VERTinfo[species][cohort][SN_id]) * VERTinfo[species][cohort][DEN_id];
         bm->tot_SSB[species] += FunctGroupArray[species].scaled_FSPB[cohort] * thisSSB;
 

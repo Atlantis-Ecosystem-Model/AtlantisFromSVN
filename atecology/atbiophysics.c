@@ -538,6 +538,8 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		basetemp = Y1[Temp_i];
 	}
 
+	//fprintf(bm->logFile, "Time %e, box %d, layer %d, basetemp = %e\n", bm->dayt, pBox->n, clayer, basetemp);
+
 	if (!checked_already) { /* Only do calculations if haven't already */
 
 		/* if this is the sediment use the Tchange value in the first water column layer */
@@ -578,7 +580,7 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 
 		H2Otemp = surfH2Otemp;
 
-		//fprintf(bm->logFile, "Time %e, box %d, layer %d, H2Otemp = %e\n", bm->dayt, pBox->n, clayer, H2Otemp);
+		//fprintf(bm->logFile, "Time %e, box %d, layer %d, H2Otemp = %e T_scale = %e\n", bm->dayt, pBox->n, clayer, H2Otemp, T_scale);
 
 
 		/* If need be determine correction for depth */

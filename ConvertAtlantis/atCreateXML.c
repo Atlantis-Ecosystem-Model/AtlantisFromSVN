@@ -792,7 +792,14 @@ int Check_Species_Spawn_Param(MSEBoxModel *bm, char *fileName, int index, int pa
 						}
 						break;
 					case BIOMASS:
-						/* Do nothing */
+						/* Do nothing unless an aquaculture species */
+						if (FunctGroupArray[guild].isCultured) {
+							for (nspawn = 0; nspawn < FunctGroupArray[guild].numSpawns; nspawn++) {
+								if (guildCheck[guild][nspawn] == FALSE) {
+									Print_Species_Spawn_Param_Error(bm, fileName, paramID, guild, nspawn);
+								}
+							}		
+						}
 						break;
 				}
 			}
@@ -1490,6 +1497,7 @@ xmlNodePtr Create_Species_Spawn_ParamXML(MSEBoxModel *bm, char *fileName, FILE *
 
 				/* if this is not an age structured group ignore the value */
 				if(FunctGroupArray[speciesIndex].groupAgeType == BIOMASS && !FunctGroupArray[speciesIndex].isCultured ){
+
 					continue;
 				}
 
