@@ -1501,6 +1501,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Determine average initial conditions for fish size */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        bm->totinitpop[sp] = 0.0;
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			fished_chrt = (int) (FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
@@ -1685,7 +1686,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 					initVERTinfo[sp][n][DEN_id] = sp_abund;
 					initVERTinfo[sp][n][SN_id] = (sizeMinMax[min_SN_id] + sizeMinMax[max_SN_id]) / 2.0;
 					initVERTinfo[sp][n][RN_id] = (sizeMinMax[min_RN_id] + sizeMinMax[max_RN_id]) / 2.0;
-
+                    bm->totinitpop[sp] += initVERTinfo[sp][n][DEN_id] * (initVERTinfo[sp][n][SN_id] + initVERTinfo[sp][n][RN_id]);
 
 					/* Store population sizes */
 					if (fishtest) {
@@ -1715,6 +1716,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 				}
 			}
 		}
+        bm->totfishpop[sp] = bm->totinitpop[sp];
 	}
 
 	/* Check size spectra parameters make sense */

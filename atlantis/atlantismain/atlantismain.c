@@ -327,7 +327,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		Assess_Resources(bm, logfp);
 	}
     
- 	/* Annual fisheries management decisions (TACS and seasonal closure dates)
+    /* Annual fisheries management decisions (TACS and seasonal closure dates)
 	 - has to occur after migrations as that's when total biomasses calculated
 	 when using perfect knowledge managers */
 	if (verbose > 1)
@@ -361,7 +361,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		}
 	}
     
-	/* Calculate total effort */
+    /* Calculate total effort */
 	if (verbose > 1)
 		printf("Call effort allocation and economics (if appropriate)\n");
 
@@ -468,7 +468,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 	}
     
-	/*
+    /*
 	 check_vals(&bm,newwctr,bm->wcnz,"water, after biology\n");
 	 check_vals(&bm,newsedtr,bm->sednz,"sediment, after biology\n");
 	 */
