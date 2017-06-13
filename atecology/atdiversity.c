@@ -970,7 +970,7 @@ void Apply_Evol_Scalar(MSEBoxModel *bm, int species, int cohort, int ntrait, dou
 			FunctGroupArray[species].speciesParams[salt_correction_id] *= evol_scalar;
 		break;
 	case rsmid_trait_id:  		/* RSmid - age at half the RN/SN maximum */
-		fprintf(llogfp, "APPLY_SCALAR BEFORE Time: %e %s-%d from %e by evol_scalar: %e", bm->dayt, FunctGroupArray[species].groupCode, cohort, FunctGroupArray[species].mum[cohort], evol_scalar);
+	//	fprintf(llogfp, "APPLY_SCALAR BEFORE Time: %e %s-%d from %e by evol_scalar: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, FunctGroupArray[species].mum[cohort], evol_scalar);
 
 		bm->evolTraitValues[species][cohort][rsmid_trait_id] *= evol_scalar;
 		break;
