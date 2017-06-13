@@ -331,14 +331,12 @@
 #define STRLEN 2000
 
 /** This allows for setting at compilation */
-#ifndef SMALL_LOG_FILE_SIZE
-#define MAX_LOG_FILE_SIZE 1.024e9
-#else
+#ifdef SMALL_LOG_FILE_SIZE
 #define MAX_LOG_FILE_SIZE 1.024e5
-#endif
-
-#ifndef BETH_LOG_FILE_SIZE
+#elif BETH_LOG_FILE_SIZE
 #define MAX_LOG_FILE_SIZE 4.024e8
+#else
+#define MAX_LOG_FILE_SIZE 1.024e9
 #endif
 
 #ifdef SMALL_NETCDF_FILES
@@ -4470,6 +4468,8 @@ typedef struct {
 	 with occasional strong recruitment pulses */
 	double recruitRangeFlat; /**< max relative magnitude (strength) of large age classes for vertebrates
 	 without occasional strong recruitment pulses */
+    
+    double ref_chl;  /**< reference level of chlorophyll or plankton for plankton dependent recruitment relationships - moved from ecology.h */
 
 	double ****vvdistrib; /**< Vertical distributions of vertebrates (so can condition
 	 time series of catch) */
@@ -5168,6 +5168,7 @@ void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg);
 
 /* Biology related prototypes */
 double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort);
+void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, double *remnant, FILE *llogfp);
 
 /* Fisheries related prototypes */
 void setSPid(MSEBoxModel *bm);
