@@ -104,7 +104,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 		do_debug = 1;
 	} else
 		do_debug = 0;
-
+    
 	if (verbose > 0)
 		printf("First day of year so annual events are done first\n");
 
@@ -225,6 +225,9 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					if ( FunctGroupArray[sp].numSpawns == 1 )
 						Time_Age_sp = Time_Spawn_sp - 1;
 
+                    fprintf(llogfp,"%s nt: %d prev_spawn: %d Time_Spawn_sp: %d\n", FunctGroupArray[sp].groupCode, nt, prev_spawn, Time_Spawn_sp);
+                    
+                    
 					if(prev_spawn != Time_Spawn_sp) {
 						EMBRYO[sp].latest_in_spawn_queue++;
 						EMBRYO[sp].latest_in_larval_queue++;
@@ -335,8 +338,10 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							EMBRYO[sp].EndDay[cohort][lid] += this_day;
 							EMBRYO[sp].Age_Now[cohort][aid] += this_day;
 
-							if (do_debug && (sp == bm->which_check)) {
-								fprintf(llogfp, "%s-%d has final qid: %d, aid: %d, lid: %d, SpawnNow: %d, AgeNow: %d, STartDay: %d, EndDay: %d\n", 
+							//if (do_debug && (sp == bm->which_check)) {
+                            if (do_debug) {
+
+								fprintf(llogfp, "%s-%d has final qid: %d, aid: %d, lid: %d, SpawnNow: %d, AgeNow: %d, STartDay: %d, EndDay: %d\n",
 									FunctGroupArray[sp].groupCode, cohort, qid, aid, lid, 
 									EMBRYO[sp].Spawn_Now[cohort][qid], EMBRYO[sp].Age_Now[cohort][aid], 
 									EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].EndDay[cohort][lid]);
@@ -354,7 +359,9 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							if(EMBRYO[sp].next_age > EMBRYO[sp].Age_Now[cohort][expect_id])
 								EMBRYO[sp].next_age = EMBRYO[sp].Age_Now[cohort][expect_id];
 
-							if (do_debug && (sp == bm->which_check)){
+							//if (do_debug && (sp == bm->which_check)){
+                            if (do_debug) {
+
 								fprintf(llogfp,"%s annual setting next_spawn to %d, next_age to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_spawn, EMBRYO[sp].next_age);
 							}
 						}
@@ -454,11 +461,17 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 
 	//if (sp == bm->which_check)
 	//	do_debug = 1;
+    
+    do_debug = 0;
+    if ((FunctGroupArray[sp].numSpawns > 1) || (FunctGroupArray[sp].groupType == FISH_INVERT))
+        do_debug = 1;
 
+    EMBRYO[sp].first_spawn = 0;
     if (first_year) {
         EMBRYO[sp].latest_in_spawn_queue = -1;
         EMBRYO[sp].latest_in_aging_queue = -1;
         EMBRYO[sp].latest_in_larval_queue = -1;
+        EMBRYO[sp].first_spawn = 1;
         
         // Set up RecruitPeriod array
         for (i=0; i < EMBRYO[sp].num_in_larval_queue; i++){
@@ -469,7 +482,8 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
                 EMBRYO[sp].EndDay[cohort][i] = EMBRYO[sp].StartDay[cohort][i] + (int)EMBRYO[sp].RecruitPeriod[i];
                 EMBRYO[sp].Age_Now[cohort][i] = EMBRYO[sp].StartDay[cohort][i] - 1;
                 
-                
+                if ((do_debug) && bm->which_check)
+                    fprintf(llogfp, "%s-%d i: %d StartDay: %d\n", FunctGroupArray[sp].groupCode, cohort, i, EMBRYO[sp].StartDay[cohort][i]);
             }
         }
     }
@@ -482,7 +496,11 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 
         EMBRYO[sp].latest_in_spawn_queue++;
         EMBRYO[sp].latest_in_aging_queue++;
-        EMBRYO[sp].latest_in_larval_queue++;
+        
+        if (first_year || (FunctGroupArray[sp].numSpawns < 2)) // So always ++ if only spawn once per year as need to update for next event + all cases in first year
+            EMBRYO[sp].latest_in_larval_queue++;
+        else if (EMBRYO[sp].latest_in_larval_queue < -1) // Only do this here if need be as have ++ at start of Ecology_Find_Embryoes()
+            EMBRYO[sp].latest_in_larval_queue = -1;
 
         qid = EMBRYO[sp].latest_in_spawn_queue;
         if( qid >= (EMBRYO[sp].num_in_spawn_queue ) ) {
@@ -559,6 +577,12 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
                     EMBRYO[sp].Spawn_Now[cohort][qid] = 2;
                 else if (EMBRYO[sp].Spawn_Now[cohort][qid] >= 364)
                     EMBRYO[sp].Spawn_Now[cohort][qid] = 363;
+                
+                /*
+                if (do_debug && (bm->which_check == sp)) {
+                    fprintf(llogfp, "%s-%d qid: %d, SpawnNow: %d, Time_Spawn_sp: %d, VarTime: %d\n", FunctGroupArray[sp].groupCode, cohort, qid, EMBRYO[sp].Spawn_Now[cohort][qid], Time_Spawn_sp, VarTime1);
+                }
+                 */
 
                 /* Find dates of recruitment (beginning and end) */
                 EMBRYO[sp].StartDay[cohort][lid] = EMBRYO[sp].Spawn_Now[cohort][qid] + Recruit_Time_sp + VarTime2;
@@ -589,7 +613,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
                 EMBRYO[sp].EndDay[cohort][lid] = EMBRYO[sp].StartDay[cohort][lid] + (int)EMBRYO[sp].RecruitPeriod[lid];
 
                 if (do_debug && (bm->which_check == sp)) {
-                    fprintf(llogfp, "%s-%d lid: %d, EndDay: %d, StartDay: %d, RecPeriod: %f\n", FunctGroupArray[sp].groupCode, cohort,
+                    fprintf(llogfp, "%s-%d lid: %d, EndDay: %d, StartDay: %d, RecPeriod: %f ", FunctGroupArray[sp].groupCode, cohort,
 						lid, EMBRYO[sp].EndDay[cohort][lid], EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].RecruitPeriod[lid]);
 
 					fprintf(llogfp, "%s-%d has Spawn_now[%d]: %d, StartDay: %d, EndDay: %d, RecruitPeriod: %e\n",
@@ -620,13 +644,13 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
                 EMBRYO[sp].EndDay[cohort][lid] += this_day;
 
                if (do_debug && (bm->which_check == sp)) {
-                    fprintf(llogfp, "%s-%d qid: %d, updated EndDay: %d (expect EndDay: %d), StartDay: %d (expect StartDay: %d), RecPeriod: %f (expect RecPeriod %f)\n", FunctGroupArray[sp].groupCode, cohort,
+                    fprintf(llogfp, "%s-%d qid: %d, updated EndDay: %d (expect EndDay: %d), StartDay: %d (expect StartDay: %d), RecPeriod: %f (expect RecPeriod %f) ", FunctGroupArray[sp].groupCode, cohort,
 						qid, EMBRYO[sp].EndDay[cohort][lid], EMBRYO[sp].EndDay[cohort][expect_id], EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].StartDay[cohort][expect_id], EMBRYO[sp].RecruitPeriod[lid], 
 						EMBRYO[sp].RecruitPeriod[expect_id]);
 
-					fprintf(llogfp, "%s-%d has Spawn_now[%d]: %d, StartDay: %d, EndDay: %d, RecruitPeriod: %e\n",
+					fprintf(llogfp, "%s-%d has Spawn_now[%d]: %d, StartDay: %d, EndDay: %d, RecruitPeriod: %e this_day: %d\n",
 						FunctGroupArray[sp].groupCode, cohort, qid, EMBRYO[sp].Spawn_Now[cohort][qid],
-						EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].EndDay[cohort][lid], EMBRYO[sp].RecruitPeriod[lid]);
+						EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].EndDay[cohort][lid], EMBRYO[sp].RecruitPeriod[lid], this_day);
                 }
 
                 /* Get initial first year number of recruits */
@@ -635,14 +659,57 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
                     if ( EMBRYO[sp].Spawn_Now[cohort][qid] > 364 ) {
                         countback = 0;
                         temp_val = EMBRYO[sp].Spawn_Now[cohort][qid];
+                        
+                        /*
+                        if (do_debug && (bm->which_check == sp)) {
+                            fprintf(llogfp, "%s-%d qid: %d, SpawnNow: %d \n", FunctGroupArray[sp].groupCode, cohort, qid, EMBRYO[sp].Spawn_Now[cohort][qid]);
+                        }
+                        */
+
                         while ( temp_val > 364 ) {
                             temp_val -= 364;
                             countback++;
                         }
-                        for(i = countback; i > 0; i--){
-                            EMBRYO[sp].Spawn_Now[cohort][qid+countback] = EMBRYO[sp].Spawn_Now[cohort][qid] - 364 * (countback - i);
+                        temp_val_start = EMBRYO[sp].Spawn_Now[cohort][qid];
+                        start_i = -1;
+                        // Start by finding the insertion point
+                        for(i = 0; i < EMBRYO[sp].latest_in_spawn_queue; i++){
+                            if(temp_val_start > EMBRYO[sp].Spawn_Now[cohort][i]) {
+                                start_i = i;
+                                break;
+                            }
                         }
-                        EMBRYO[sp].Spawn_Now[cohort][qid] -= 364 * countback;
+
+                        // Error checking - to make sure don't exceed the queue length
+                        if ((FunctGroupArray[sp].numSpawns + countback) > EMBRYO[sp].num_in_spawn_queue)
+                            quit("About to break the spawn queue for %s (as numSpawns: %d, countback: %d, num_in_spawn_queue: %d) - ask for code that includes realloc of the queue to avoid this problem\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].numSpawns, countback, EMBRYO[sp].num_in_spawn_queue);
+                        
+                        // Shuffle entries out of the way - including qid as will need that to lead into next year
+                        for(i=EMBRYO[sp].num_in_spawn_queue - countback - 1; i >= start_i; i--){
+                           EMBRYO[sp].Spawn_Now[cohort][i + countback] = EMBRYO[sp].Spawn_Now[cohort][i];
+                        }
+                        
+                        // Now insert the new values after countback
+                        j = 0;
+                        for(i = countback; i >= 1; i--){
+                            EMBRYO[sp].Spawn_Now[cohort][start_i + j] = temp_val_start - 365 * i;
+                            
+                            /*
+                             if (do_debug && (bm->which_check == sp)) {
+                             fprintf(llogfp, "%s-%d after update, StartDay: %d (lid_startday: %d), EndDay: %d\n",
+                             FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].StartDay[cohort][start_i + j], EMBRYO[sp].StartDay[cohort][lid],EMBRYO[sp].EndDay[cohort][start_i + j]);
+                             }
+                             */
+                            
+                            j++;
+                        }
+                        
+                        /*
+                        if (do_debug && (bm->which_check == sp)) {
+                            fprintf(llogfp, "SpawnNowUpdated: %d, countback: %d\n", EMBRYO[sp].Spawn_Now[cohort][qid], countback);
+                        }
+                        */
+
 
                         // Acknowledge the additions in the queue length
                         if(spawn_queue_extension < countback) {
@@ -655,9 +722,9 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
                     
                     
                     if (!wrap_this && (FunctGroupArray[sp].numSpawns > 1)){
-                        EMBRYO[sp].latest_in_spawn_queue = 0;
+                        //EMBRYO[sp].latest_in_spawn_queue = 0;
+                        //EMBRYO[sp].latest_in_larval_queue = 0;
                         EMBRYO[sp].latest_in_aging_queue = 0;
-                        EMBRYO[sp].latest_in_larval_queue = 0;
                     }
 
                     // First deal with the case where StartDay (and thus EndDay) are > 364
@@ -694,7 +761,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
                                 EMBRYO[sp].EndDay[cohort][i + countback] = EMBRYO[sp].EndDay[cohort][i];
                             }
                             
-                            // Now insert the new valuesafer countback
+                            // Now insert the new values after countback
                             j = 0;
                             for(i = countback; i >= 1; i--){
                                 EMBRYO[sp].StartDay[cohort][start_i + j] = temp_val_start - 365 * i;
@@ -703,12 +770,12 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
                                 if(EMBRYO[sp].StartDay[cohort][start_i + j] < 2)
                                     EMBRYO[sp].StartDay[cohort][start_i + j] = 2;
                                 
-                                /*
+                                /**/
                                 if (do_debug && (bm->which_check == sp)) {
                                     fprintf(llogfp, "%s-%d after update, StartDay: %d (lid_startday: %d), EndDay: %d\n",
                                         FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].StartDay[cohort][start_i + j], EMBRYO[sp].StartDay[cohort][lid],EMBRYO[sp].EndDay[cohort][start_i + j]);
                                 }
-                                */
+                                /**/
                                 
                                 j++;
                             }
@@ -754,8 +821,10 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
                             }
                         }
 
-                        if(do_debug && (bm->which_check == sp)){
-                            fprintf(llogfp, "%s-%d now has latest in larval_queue: %d (temp_val: %d), latest_ageing queue: %d, latest_spawning_queue: %d\n", FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].latest_in_larval_queue, temp_val, EMBRYO[sp].latest_in_aging_queue, EMBRYO[sp].latest_in_spawn_queue);
+                        //if(do_debug && (bm->which_check == sp)){
+                        if (do_debug) {
+
+                            fprintf(llogfp, "%s-%d now has latest in larval_queue: %d (temp_val: %d), latest_ageing queue: %d, latest_spawning_queue: %d ", FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].latest_in_larval_queue, temp_val, EMBRYO[sp].latest_in_aging_queue, EMBRYO[sp].latest_in_spawn_queue);
 
 							fprintf(llogfp, "%s-%d has Spawn_now[%d]: %d, StartDay: %d, EndDay: %d, RecruitPeriod: %e\n",
 								FunctGroupArray[sp].groupCode, cohort, expect_id, EMBRYO[sp].Spawn_Now[cohort][expect_id],
@@ -875,17 +944,27 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
                                 EMBRYO[sp].num_recruits[i][j][ngene][k] = tot_embryo * vertdistrib * bm->recruit_hdistrib[ngene][i][sp] / ngenes;  // Don't store the summation for new code as calculate Larvae in Get_Init_Embryos()
                             }
                             
-                            /**
-                            if(do_debug && (bm->which_check == sp)) {
+                            /**/
+                            //if(do_debug && (bm->which_check == sp)) {
+                            if (do_debug) {
+
                                 fprintf(llogfp, "%s, num_recruits_old_start-%d-%d: %e, VERTembryo%s-%d: %e adults_spawning: %e, vertdistrib: %e, bm->recruit_hdistrib%d-%s: %e, ngenes: %e\n", FunctGroupArray[sp].groupCode, i, j, EMBRYO[sp].num_recruits[i][j][ngene][k], FunctGroupArray[sp].groupCode, stock_id, EMBRYO[sp].Larvae[stock_id][ngene][k], adults_spawning[stock_id], vertdistrib, i, FunctGroupArray[sp].groupCode, bm->recruit_hdistrib[ngene][i][sp], ngenes);
                             }
-                            **/
+                            /**/
                         }
                     }
                 }
             }
         }
     }
+
+    
+    if (FunctGroupArray[sp].numSpawns > 1) {
+        // So reset for next step
+        EMBRYO[sp].latest_in_spawn_queue = 0;
+        EMBRYO[sp].latest_in_larval_queue = 0;
+    }
+
 	/* Find date of aging - outside loop so can't get out of whack between cohorts
 	 * TODO: Allow different geneotypes to spawn etc at different times
 	 */
@@ -913,7 +992,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 					fprintf(llogfp,"Aging %s-%d queue aid: %d\n", 
 						FunctGroupArray[sp].groupCode, cohort, aid);
 				}
-				for (stid = 0; stid < (aid + 1); stid++) {
+				for (stid = 0; stid < EMBRYO[sp].num_in_aging_queue; stid++) {
 					EMBRYO[sp].Age_Now[cohort][stid] = EMBRYO[sp].StartDay[cohort][stid] - 1;
 
 					if (do_debug && (bm->which_check == sp)){
@@ -1060,9 +1139,14 @@ void Pad_The_Demography_Queues(MSEBoxModel *bm, int sp, int cohort, int nspawn, 
 	}
 	for (i = (maxstart_id + 1); i < EMBRYO[sp].num_in_larval_queue; i++) {
 		step = i - maxstart_id;
+        
+        fprintf(llogfp,"i: %d maxstart: %d step: %d stepsize: %d StartDay begins: %d ", i, maxstart_id, step, stepsize, EMBRYO[sp].StartDay[cohort][i]);
+        
 		if(EMBRYO[sp].StartDay[cohort][i] <= maxstart) {
 			EMBRYO[sp].StartDay[cohort][i] = maxstart + step * stepsize;
 		}
+        
+        fprintf(llogfp,"ends: %d\n", EMBRYO[sp].StartDay[cohort][i]);
 	}
 	for (i = (maxend_id + 1); i < EMBRYO[sp].num_in_larval_queue; i++) {
 		step = i - maxend_id;
@@ -1155,7 +1239,8 @@ void CheckDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int lid, int qid
 	}
 
 	/* Calibration helper messages */
-	if (do_debug && (bm->which_check == sp)) {
+	//if (do_debug && (bm->which_check == sp)) {
+    if (do_debug) {
         fprintf(llogfp, "%s-%d now has latest in larval_queue: %d, latest_ageing queue: %d, latest_spawning_queue: %d\n",
                 FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].latest_in_larval_queue, EMBRYO[sp].latest_in_aging_queue, EMBRYO[sp].latest_in_spawn_queue);
 
@@ -1170,8 +1255,8 @@ void CheckDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int lid, int qid
 		}
 
 		for (i =0; i < EMBRYO[sp].num_in_larval_queue; i++) {
-			fprintf(llogfp, "%s-%d StartDay: %d RecruitPeriod: %f EndDay: %d ",
-				FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].StartDay[cohort][i], EMBRYO[sp].RecruitPeriod[i], EMBRYO[sp].EndDay[cohort][i]);
+			fprintf(llogfp, "%s-%d StartDay: %d EndDay: %d ",
+				FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].StartDay[cohort][i], EMBRYO[sp].EndDay[cohort][i]);
 
 			for (k = 0; k < FunctGroupArray[sp].numStocks; k++) {
 				fprintf(llogfp, " VERTembryo-%d %e", k, EMBRYO[sp].Larvae[k][ngene][i]);
