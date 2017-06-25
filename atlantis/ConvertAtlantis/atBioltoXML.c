@@ -1798,7 +1798,7 @@ void createSetupXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 
 }
 
-void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+void createPhysicalLim_n_FLagsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, node, lookupNode;
 	xmlNodePtr attributeNode;
@@ -1894,7 +1894,14 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagtsforcerecruit",
 			"Flag to indicate forcing of recruitment of 1+ groups with environmental forcing", "", XML_TYPE_BOOLEAN,"0");
 
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_olddiet", "Flag to indicate whether need to reproduce old diet calculation", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "norm_larval_distrib",
+                               "Flag to indicate whether to normalise larval distributions or not", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "larvae_connect_only",
+                               "Flag to indicate whether to use recruit_hdistrib and larval_connectivity for dispersal or just larval_connect only", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "enviro_independ_larvae",
+                               "Flag to indicate whether larvae are sensitive to environmental conditions or whether only apply to settlers and older", "", XML_TYPE_BOOLEAN,"0");
+    
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_olddiet", "Flag to indicate whether need to reproduce old diet calculation", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseHardFeedingWindow", "Flag to indicate whether using heaviside feeding window or smoother curve", "", XML_TYPE_BOOLEAN,"0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseBiLogisticFeedingWindow", "Flag to indicate whether using the bilogistic (1) or humped (0) smooth window feeding curve", "", XML_TYPE_BOOLEAN,"0");
     
@@ -3118,15 +3125,14 @@ void createStockStructureXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPt
 				"Vertical Stock Structure First entry for each vector refers to water column layer closest to the sediment and then up through the watercolumn to surface most layer on the extreme right",
 				"", XML_TYPE_INTEGERARRAY, bm->wcnz, TRUE, Init_Vert_Species_Zero_ValuesXML, SpeciesXMLFunction);
 
-
-	Util_XML_Create_Node_Next_Line(
+    Util_XML_Create_Node_Next_Line(
 			fp,
 			fileName,
 			groupingNode,
 			"regID",
 			"Regional output information - when want overall Biom.txt file split by region too Biomass reporting regions - give the region each box will be counted in (so if two regions each box must be either in region 0 or 1 etc)",
 			"", XML_TYPE_INTEGERARRAY);
-
+    
 }
 void createDetritusConversionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
@@ -3263,8 +3269,6 @@ void createIceXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
 /**
  * Create the contaminant XML.
  *
- *
- *
  */
 void createContaminantsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
@@ -3331,11 +3335,47 @@ void createContaminantsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	}
 }
 
+/**
+ * Create the invading species XML.
+ *
+ */
+void createInvaderXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+    xmlNodePtr groupingNode;
+    
+    groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Invading_Species", "Parameters associated with invading species", "", "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "invading_sp_model", "", "", XML_TYPE_INTEGER, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderIndex", "", "", XML_TYPE_INTEGER, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "minInvaderAge", "", "", XML_TYPE_INTEGER, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "maxInvaderAge", "", "", XML_TYPE_INTEGER, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderEntryBox", "", "", XML_TYPE_INTEGER, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderMinDepth", "", "", XML_TYPE_FLOAT, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderMaxDepth", "", "", XML_TYPE_FLOAT, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderStartDay", "", "", XML_TYPE_FLOAT, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderEndDay", "", "", XML_TYPE_FLOAT, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvadersEntering", "", "", XML_TYPE_INTEGER, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderScalar", "", "", XML_TYPE_FLOAT, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderSpeed", "", "", XML_TYPE_FLOAT, "");
+
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvadersEntering", "", "", XML_TYPE_INTEGER, "");
+    Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "InvadersEntering", &bm->InvadersEntering);
+    
+    if ( bm->InvadersEntering == TRUE ) {
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderEntryLayer", "", "", XML_TYPE_INTEGER, "");
+        Util_XML_Create_Node_Next_Line(fp,
+                                       fileName,
+                                       groupingNode,
+                                       "InvaderStartNums",
+                                       "Number of invaders entering (per invading age class) on first day of the invasion",
+                                       "", XML_TYPE_INTEGERARRAY);
+    }
+
+}
+
+
 void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	xmlDocPtr doc;
 	xmlNodePtr rootnode;
-	xmlNodePtr groupingNode;
-	FILE *fp;
+    FILE *fp;
 
 	/* Init libxml */
 	xmlInitParser();
@@ -3364,12 +3404,12 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 	createSetupXML(bm, fp, fileName, doc, rootnode);
 	speciesXML(bm, fp, fileName, doc, rootnode);
 
-	createPhysicalLimXML(bm, fp, fileName, doc, rootnode);
+	createPhysicalLim_n_FLagsXML(bm, fp, fileName, doc, rootnode);
 
 	if(bm->track_atomic_ratio == TRUE){
 		createAdditionalTracersXML(bm, fp, fileName, doc, rootnode);
 	}
-
+    
 	createPhysicalChemicalXML(bm, fp, fileName, doc, rootnode);
 	createToleranceXML(bm, fp, fileName, doc, rootnode);
 	createEvolutionXML(bm, fp, fileName, doc, rootnode);
@@ -3401,9 +3441,10 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 
 	/* Reproduction related */
 	createReproductionXML(bm, fp, fileName, doc, rootnode);
+    
 	//createRecruitmentXML(bm, fp, fileName, doc, rootnode);
 	createStockStructureXML(bm, fp, fileName, doc, rootnode);
-
+    
 	if(bm->ice_on == TRUE){
 		createIceXML(bm, fp, fileName, doc, rootnode);
 	}
@@ -3416,22 +3457,11 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 	if(bm->track_contaminants)
 		createContaminantsXML(bm, fp, fileName, doc, rootnode);
 
-
-
-	/* ONvading species related */
-	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Invading_Species", "Parameters associated with invading species", "", "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "invading_sp_model", "", "", XML_TYPE_INTEGER, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderIndex", "", "", XML_TYPE_INTEGER, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "minInvaderAge", "", "", XML_TYPE_INTEGER, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "maxInvaderAge", "", "", XML_TYPE_INTEGER, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderEntryBox", "", "", XML_TYPE_INTEGER, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderMinDepth", "", "", XML_TYPE_FLOAT, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderMaxDepth", "", "", XML_TYPE_FLOAT, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderStartDay", "", "", XML_TYPE_FLOAT, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderEndDay", "", "", XML_TYPE_FLOAT, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderScalar", "", "", XML_TYPE_FLOAT, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderSpeed", "", "", XML_TYPE_FLOAT, "");
-
+    /* Invader values */
+    createInvaderXML(bm, fp, fileName, doc, rootnode);
+    
+    printf("Done invader and moving on\n");
+    
 	/* Save to the output file */
 	xmlSaveFormatFileDestFolder(bm->destFolder, outputFileName, doc, 1);
 	xmlFreeDoc(doc);

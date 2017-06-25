@@ -239,6 +239,10 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					}
 
 					qid = EMBRYO[sp].latest_in_spawn_queue;
+                    if (qid < 0) {
+                        qid = 0;
+                        EMBRYO[sp].latest_in_spawn_queue = 0;
+                    }
 					if( qid >= (EMBRYO[sp].num_in_spawn_queue) ) {
 						newdim = EMBRYO[sp].latest_in_spawn_queue + 1;
 						olddim = EMBRYO[sp].num_in_spawn_queue;
@@ -246,7 +250,13 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 						EMBRYO[sp].Spawn_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Spawn_Now, 0);
 						EMBRYO[sp].num_in_spawn_queue = newdim;
 					}
+                    
 					aid = EMBRYO[sp].latest_in_aging_queue;
+                    if (aid < 0) {
+                        aid = 0;
+                        EMBRYO[sp].latest_in_aging_queue = 0;
+                    }
+
 					if( aid >= (EMBRYO[sp].num_in_aging_queue) ) {
 						newdim = EMBRYO[sp].latest_in_aging_queue + 1;
 						olddim = EMBRYO[sp].num_in_aging_queue;
@@ -256,6 +266,10 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					}
 
 					lid = EMBRYO[sp].latest_in_larval_queue;
+                    if (lid < 0) {
+                        lid = 0;
+                        EMBRYO[sp].latest_in_larval_queue = 0;
+                    }
 					if( lid >= (EMBRYO[sp].num_in_larval_queue) ){
 						fprintf(llogfp,"Doing realloc for %s in demography code - num_in_queue %d, latest_added %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].num_in_larval_queue, EMBRYO[sp].latest_in_larval_queue);
 						newdim = EMBRYO[sp].latest_in_larval_queue + 1;
@@ -270,6 +284,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 						EMBRYO[sp].num_in_larval_queue = newdim;
 					}
 
+                    
 					for (ngene = 0; ngene < FunctGroupArray[sp].numGeneTypes; ngene++) {
 						if (bm->flagrandom) {
 							temp1 = drandom(-14.0, 14.0);
@@ -301,8 +316,8 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							if (do_debug && (sp == bm->which_check)) {
 								fprintf(llogfp, "%s-%d SpawnNow = %d (%d)", FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].Spawn_Now[cohort][qid], Time_Spawn_sp);
 							}
-
-							/* Find dates of recruitment (beginning and end) - now compatible with handling of fully age structured groups */
+                            
+                            /* Find dates of recruitment (beginning and end) - now compatible with handling of fully age structured groups */
 							EMBRYO[sp].StartDay[cohort][lid] = EMBRYO[sp].Spawn_Now[cohort][qid] + Recruit_Time_sp + VarTime2;
 							if (EMBRYO[sp].StartDay[cohort][lid] < EMBRYO[sp].Spawn_Now[cohort][qid])
 								EMBRYO[sp].StartDay[cohort][lid] = EMBRYO[sp].Spawn_Now[cohort][qid];
@@ -337,8 +352,8 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							EMBRYO[sp].StartDay[cohort][lid] += this_day;
 							EMBRYO[sp].EndDay[cohort][lid] += this_day;
 							EMBRYO[sp].Age_Now[cohort][aid] += this_day;
-
-							//if (do_debug && (sp == bm->which_check)) {
+                            
+                            //if (do_debug && (sp == bm->which_check)) {
                             if (do_debug) {
 
 								fprintf(llogfp, "%s-%d has final qid: %d, aid: %d, lid: %d, SpawnNow: %d, AgeNow: %d, STartDay: %d, EndDay: %d\n",
@@ -503,6 +518,10 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
             EMBRYO[sp].latest_in_larval_queue = -1;
 
         qid = EMBRYO[sp].latest_in_spawn_queue;
+        if (qid < 0) {
+            qid = 0;
+            EMBRYO[sp].latest_in_spawn_queue = 0;
+        }
         if( qid >= (EMBRYO[sp].num_in_spawn_queue ) ) {
             newdim = EMBRYO[sp].latest_in_spawn_queue + 1;
             olddim = EMBRYO[sp].num_in_spawn_queue;
@@ -513,6 +532,10 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
         }
 
         aid = EMBRYO[sp].latest_in_aging_queue;
+        if (aid < 0) {
+            aid = 0;
+            EMBRYO[sp].latest_in_aging_queue = 0;
+        }
         if( aid >= (EMBRYO[sp].num_in_aging_queue) ) {
             newdim = EMBRYO[sp].latest_in_aging_queue + 1;
             olddim = EMBRYO[sp].num_in_aging_queue;
@@ -523,6 +546,10 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
         }
 
         lid = EMBRYO[sp].latest_in_larval_queue;
+        if (lid < 0) {
+            lid = 0;
+            EMBRYO[sp].latest_in_larval_queue = 0;
+        }
         if( lid >= (EMBRYO[sp].num_in_larval_queue) ){
             fprintf(llogfp,"Doing realloc for %s in demography code - num_in_queue %d, latest_added %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].num_in_larval_queue, EMBRYO[sp].latest_in_larval_queue);
             newdim = EMBRYO[sp].latest_in_larval_queue + 1;
@@ -583,10 +610,10 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
                     fprintf(llogfp, "%s-%d qid: %d, SpawnNow: %d, Time_Spawn_sp: %d, VarTime: %d\n", FunctGroupArray[sp].groupCode, cohort, qid, EMBRYO[sp].Spawn_Now[cohort][qid], Time_Spawn_sp, VarTime1);
                 }
                  */
-
+                
                 /* Find dates of recruitment (beginning and end) */
                 EMBRYO[sp].StartDay[cohort][lid] = EMBRYO[sp].Spawn_Now[cohort][qid] + Recruit_Time_sp + VarTime2;
-
+                
                 /* Avoid the tick over (aging or startday) being on the first day of the year as can trip stuff
                  up so in those cases shuffle a few days further into the year
                  */
@@ -608,7 +635,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 
                 if (EMBRYO[sp].StartDay[cohort][lid] < EMBRYO[sp].Spawn_Now[cohort][qid])
                     EMBRYO[sp].StartDay[cohort][lid] = EMBRYO[sp].Spawn_Now[cohort][qid];
-
+                
                 EMBRYO[sp].RecruitPeriod[lid] = Recruit_Period_sp;
                 EMBRYO[sp].EndDay[cohort][lid] = EMBRYO[sp].StartDay[cohort][lid] + (int)EMBRYO[sp].RecruitPeriod[lid];
 
@@ -637,13 +664,13 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
                     wrap_this = 1;
                     EMBRYO[sp].wraps[cohort] = 1;
                 }
-
+                
                 // Now have calendar sorted add it on to current day to give actual day of events
                 EMBRYO[sp].Spawn_Now[cohort][qid] += this_day;
                 EMBRYO[sp].StartDay[cohort][lid] += this_day;
                 EMBRYO[sp].EndDay[cohort][lid] += this_day;
-
-               if (do_debug && (bm->which_check == sp)) {
+                
+                if (do_debug && (bm->which_check == sp)) {
                     fprintf(llogfp, "%s-%d qid: %d, updated EndDay: %d (expect EndDay: %d), StartDay: %d (expect StartDay: %d), RecPeriod: %f (expect RecPeriod %f) ", FunctGroupArray[sp].groupCode, cohort,
 						qid, EMBRYO[sp].EndDay[cohort][lid], EMBRYO[sp].EndDay[cohort][expect_id], EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].StartDay[cohort][expect_id], EMBRYO[sp].RecruitPeriod[lid], 
 						EMBRYO[sp].RecruitPeriod[expect_id]);
@@ -700,7 +727,6 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
                              FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].StartDay[cohort][start_i + j], EMBRYO[sp].StartDay[cohort][lid],EMBRYO[sp].EndDay[cohort][start_i + j]);
                              }
                              */
-                            
                             j++;
                         }
                         
@@ -1472,6 +1498,7 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
         case force_recover_recruit: /* Beverton-Holt stock-recruit relationship - so uses spawn calculated above */
         case Ricker_recruit: /* Ricker - so uses spawn calculated above */
         case baltic_ricker: /* Baltic version of the ricker */
+        case SSB_ricker: /* SSB based ricker version - for senescent and short lived species */
         case SSB_BevHolt_recruit:/* Standard Beverton Holt */
         case linear_recruit:/* Pupping or calving linearly dependent on maternal condition */
             
@@ -1565,11 +1592,17 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
         case baltic_ricker: /* Baltic version of the ricker */
             temprec = 1000 * recSTOCK[species][stock_id] * Ralpha_sp * bm->totfishpop[species] * bm->X_CN * mg_2_tonne * stock_prop[species][stock_id] * exp( -1.0 * Rbeta_sp * bm->totfishpop[species] * bm->X_CN * mg_2_tonne * stock_prop[species][stock_id]);
             break;
+        case SSB_ricker: /* SSB based version of the ricker given short lived and senescent - e.g. for cephalopods */
+            temprec = bm->tot_SSB[species] * stock_prop[species][stock_id] * exp(recSTOCK[species][stock_id] * Ralpha_sp * (1.0 - bm->tot_SSB[species] * stock_prop[species][stock_id] / Rbeta_sp));
+            break;
         default:
             quit("No such flagrecruit defined for vertebrates (%d) - value must be between 0 and 10 currently\n", recruit_sp);
             break;
     }
     ans = temprec;
+    
+    // Reset SSB in case spawn very soon after
+    bm->tot_SSB[species] = 0.0;
 
     return ans;
 }
