@@ -331,12 +331,12 @@
 #define STRLEN 2000
 
 /** This allows for setting at compilation */
-#ifdef SMALL_LOG_FILE_SIZE
-#define MAX_LOG_FILE_SIZE 1.024e5
+#ifndef SMALL_LOG_FILE_SIZE
+#define MAX_LOG_FILE_SIZE 1.024e9
 #elif BETH_LOG_FILE_SIZE
 #define MAX_LOG_FILE_SIZE 4.024e8
 #else
-#define MAX_LOG_FILE_SIZE 1.024e9
+#define MAX_LOG_FILE_SIZE 1.024e7
 #endif
 
 #ifdef SMALL_NETCDF_FILES
@@ -648,6 +648,7 @@ typedef enum {
 #define baltic_ricker 17
 #define multiple_ts_recruit 18
 #define BevHolt_num_recruit 19
+#define SSB_ricker 20
 
 #define independent_recruit_distrib 0
 #define at_parent_location 1
@@ -1222,6 +1223,7 @@ typedef enum {
 #define depth_stock_mpa 11
 #define council_stock_mpa 12
 #define spawn_closure 13
+#define catch_mpa 14
 
 /* Management tiers */
 #define tier_orig 0
@@ -1233,6 +1235,7 @@ typedef enum {
 #define tier5 5
 #define tier6 6
 #define tier7 7
+#define tier8 8
 
 #define orig_tier_rule 1
 #define new_tier_rule 2
@@ -1548,6 +1551,7 @@ typedef enum {
 	assess_flag_id,
 	assess_bootstrap_id,
 	assess_nat_mort_id,
+    F_restart_id, // Scalar on mFC when re-open a fishery
 	flag_prod_model_id,
 	top_pcnt_id,
 	bot_pcnt_id,
@@ -1656,7 +1660,9 @@ typedef enum {
 	sp_concern_id, /* Identification of species of concern */
 	flagFonly_id,
 	FrefA_id,
-	tac_resetcount_id,
+    FrefH_id,
+    maxmFC_id,
+    tac_resetcount_id,
 	tac_resetperiod_id,
 	tac_resetnow_id,
 	flag_lim_id,
@@ -4194,6 +4200,9 @@ typedef struct {
 	int flagsenesce; /**< Flag indicating whether oldest individuals senesce */
 	int flagtsforcerecruit; /**< Flag indicating whether there is time series forcing
 	 of recruitment */
+    int norm_larval_distrib; /** Flag indicating whether to normalise recruit distributions or have the potential for recruits to be lost from the system */
+    int larvae_connect_only; /** Flag indicating whether want to condition recruit_hdistrib with a connectivity matrix or just use a connectivity matrix */
+    int enviro_independ_larvae; /** Flag indicating whether to change recruit_hdistrib based on environmental conditions (like temperature etc) or just allow for deaths/movement once settled */
 	int flagfishrates; /**< Flag indicating whether absolute or relative fish
 	 clearance and growth rates entered */
 	int flagavgmig; /**< Flag indicating whether to average size for migrants
@@ -4339,6 +4348,8 @@ typedef struct {
 	int minInvaderAge; /**< Minimum cohort entering as invading species */
 	int maxInvaderAge; /**< Maximum cohort entering as invading species */
 	int InvaderEntryBox; /**< Entry box for invading species */
+    int InvaderEntryLayer; /**< Entry layer for invading species */
+    int InvadersEntering; /**< Flag indicating invading species has explicit numbers enter, not just amplification of existing numbers */
 	double InvaderStartDay; /**< Day invading species enters the system */
 	double InvaderEndDay; /**< Day invading species stops entering the system */
 	double InvaderSatDay; /**< Day when entire area is covered with invading species */
@@ -4352,6 +4363,7 @@ typedef struct {
 	double Invadedt; /**< Number of days marking time between invading species spreading distribution snapshots */
 	double **InvadeArray; /**< Array mapping invading species spread */
     double **invader_spread_scalars;
+    double *InvaderStartNums; /**< Numbers of each age group invading */
 
 	/*@}*/
 
@@ -4457,7 +4469,7 @@ typedef struct {
 	int flagQuotaBound; /* Flag indicating whether want to bound dynamic TAC to be a band around original TAC */
 	int flagForceRec; /* Flag indicating whether using forced recreational fishing or economically driven version */
 	int flagTradeTACvsMPA; /* Flag indicating whether trade spatial closures for reduction in TAC */
-
+    
 	int manage_reg; /* Whether using management region or stocks as defining regional TACs */
 
 	int *reg_season; /* Flag of whether seasonal closures are only applied in specific regions */

@@ -80,6 +80,7 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp) {
 		 fishery and the charismatic species populations (using default MPA locations) */
 		case depth_stock_mpa: /* US-like depth closures triggered when TAC exceeded */
 		case council_stock_mpa: /* US-like closures (but based on biom distrib of groups) triggered when TAC exceeded */
+        case catch_mpa: /* Catch based spatal closures */
 			/* Nothing to do so go on */
 			break;
 		case cycle_mpa: /* Rotational or rolling spatial management - read in from MPAts file */
@@ -138,6 +139,7 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp) {
 		 through bulk of year until management action tripped and use another list) */
 		case council_stock_mpa: /* US-like closures (but based on biom distrib of groups) triggered when TAC exceeded
 		 (so use general MPAs through bulk of year until management action tripped and use another list) */
+        case catch_mpa: /* Catch based spatal closures */
 			for (nyr = startyr; nyr < endyr; nyr++) {
 				for (thisday = 0; thisday < 365; thisday++) {
 					for (ij = 0; ij < bm->nbox; ij++) {

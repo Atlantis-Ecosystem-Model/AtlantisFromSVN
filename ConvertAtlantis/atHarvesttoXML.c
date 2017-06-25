@@ -564,6 +564,7 @@ void FishingMortalityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, mFC_id, "Forced fishing mortality rates - one entry per fishery", "", XML_TYPE_FLOATARRAY);
 	Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, mFC_start_age_id,
 			"Age class forced fishing mortality rates begin being imposed - one entry per fishery", "", XML_TYPE_INTEGERARRAY);
+        
 }
 
 /*

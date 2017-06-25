@@ -1851,6 +1851,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                 if (bearlive || (localised_recruit == at_parent_location) || (localised_recruit == larval_dispersal)) {
                     update_larval_distrib = 1;
                 }
+                if(update_larval_distrib && bm->enviro_independ_larvae)
+                    update_larval_distrib = 0;
                 
 				if ((update_larval_distrib || sp_enviro_depend) && (bm->TofY == EMBRYO[sp].StartDay[ngene][expect_id]) && (bm->t / 86400.0 > 0.0)) {
 					totad[ngene] = 0.0;
@@ -1926,19 +1928,25 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 }
 
 
-                                /**
+                                /**/
                                 if(sp == bm->which_check){
-                                    fprintf(llogfp,"Time: %e, %s box-%d rechdistrib: %e (orig: %e, temp_effect: %e, salt_effect: %e, o2_effect: %e, ice_effect: %e, newden: %e)\n",
-                                            bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->recruit_hdistrib[ngene][ij][sp],
-                                            bm->recruit_hdistrib_orig[ngene][ij][sp], temp_effect, salt_effect, o2_effect, ice_effect, newden[sp][n][k][ij]);
+                                    fprintf(llogfp,"Time: %e, %s box-%d rechdistrib: %e (orig: %e, temp_effect: %e, salt_effect: %e, o2_effect: %e, ice_effect: %e, newden: %e totad: %e)\n",
+                                            bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->recruit_hdistrib[ngene][ij][sp], bm->recruit_hdistrib_orig[ngene][ij][sp], temp_effect, salt_effect, o2_effect, ice_effect, newden[sp][n][k][ij], totad[ngene]);
                                 }
-                                **/
+                                /**/
                                 
 							}
 						}
 					}
 
-					/* Calculate the larval dispersion matrix  - the recruit_hdistrib matrix should not be normalised.*/
+                    /* Normalise if appropriate */
+                    if(bm->norm_larval_distrib) {
+                        for (ij = 0; ij < bm->nbox; ij++) {
+                            bm->recruit_hdistrib[ngene][ij][sp] /= (totad[ngene] + small_num);
+                        }
+                    }
+                    
+					/* Calculate the larval dispersion matrix  - the . */
 					if (localised_recruit == larval_dispersal)
 						Larval_Dispersal(bm, sp, llogfp);
 				}
@@ -3043,6 +3051,15 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
     
 	if ((bm->dayt < bm->InvaderStartDay) || (bm->dayt > bm->InvaderEndDay))
 		return;
+    
+    /* Add the inital invaders */
+    if (bm->InvadersEntering && (bm->dayt >= bm->InvaderStartDay)) {
+        for (n = bm->minInvaderAge; n < bm->maxInvaderAge; n++) {
+            den = FunctGroupArray[bm->InvaderIndex].NumsTracers[n];
+            bm->boxes[bm->InvaderEntryBox].tr[bm->InvaderEntryLayer][den] = bm->InvaderStartNums[n];
+            bm->InvadersEntering = 0;  // So not done again next time
+        }
+    }
 
 	switch (bm->invading_sp_model) {
 	case no_invader: /* Nothing to do so continue */
@@ -3053,12 +3070,9 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
 			 appropriate cohorts. Do it only in first entry box as
 			 explicit movement will move it from there
 			 */
-			for (n = bm->minInvaderAge; n < bm->maxInvaderAge; n++) {
-				den = FunctGroupArray[bm->InvaderIndex].NumsTracers[n];
-
-				for (k = 0; k < bm->boxes[bm->InvaderEntryBox].nz; k++) {
-					bm->boxes[bm->InvaderEntryBox].tr[k][den] *= (1.0 + bm->InvaderScalar);
-				}
+			
+            for (k = 0; k < bm->boxes[bm->InvaderEntryBox].nz; k++) {
+                bm->boxes[bm->InvaderEntryBox].tr[k][den] *= (1.0 + bm->InvaderScalar);
 			}
 		} else {
 			/* Invading species is an invertebrate so scale biomass in first cell
@@ -3356,21 +3370,35 @@ int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp) {
 	fprintf(llogfp, "updated - year = %d\n", year);
 
 	// Do the matrix multiplication of connectivity matrx * adults
-	for (recipientbox = 0; recipientbox < bm->nbox; recipientbox++) {
-		bm->larvaldistrib[recipientbox][sp] = 0;
-		if (bm->boxes[recipientbox].type != BOUNDARY) {
-			for (donorbox = 0; donorbox < bm->nbox; donorbox++) {
-				for( ngene = 0; ngene < FunctGroupArray[sp].numGeneTypes; ngene++){
-					bm->larvaldistrib[recipientbox][sp] += bm->recruit_hdistrib[ngene][donorbox][sp] * bm->connectivitymatrix[sp][year][donorbox][recipientbox];
-				}
-				totlarvae += bm->larvaldistrib[recipientbox][sp];
-			}
-		}
+    if (!bm->larvae_connect_only) {
+        for (recipientbox = 0; recipientbox < bm->nbox; recipientbox++) {
+            bm->larvaldistrib[recipientbox][sp] = 0;
+            if (bm->boxes[recipientbox].type != BOUNDARY) {
+                for (donorbox = 0; donorbox < bm->nbox; donorbox++) {
+                    for( ngene = 0; ngene < FunctGroupArray[sp].numGeneTypes; ngene++){
+                        bm->larvaldistrib[recipientbox][sp] += bm->recruit_hdistrib[ngene][donorbox][sp] * bm->connectivitymatrix[sp][year][donorbox][recipientbox];
+                    }
+                }
+                totlarvae += bm->larvaldistrib[recipientbox][sp]; // Moved from within the donorbox loop
+            }
+        }
+    } else {
+        for (recipientbox = 0; recipientbox < bm->nbox; recipientbox++) {
+            bm->larvaldistrib[recipientbox][sp] = 0;
+            if (bm->boxes[recipientbox].type != BOUNDARY) {
+                for (donorbox = 0; donorbox < bm->nbox; donorbox++) {
+                    bm->larvaldistrib[recipientbox][sp] += bm->connectivitymatrix[sp][year][donorbox][recipientbox];
+                }
+                totlarvae += bm->larvaldistrib[recipientbox][sp];
+            }
+        }
 	}
 
-	//Normalize
-	for (recipientbox = 0; recipientbox < bm->nbox; recipientbox++) {
-		bm->larvaldistrib[recipientbox][sp] = bm->larvaldistrib[recipientbox][sp] / (totlarvae + small_num);
+	/* Normalize if appropriate */
+    if(bm->norm_larval_distrib) {
+        for (recipientbox = 0; recipientbox < bm->nbox; recipientbox++) {
+            bm->larvaldistrib[recipientbox][sp] = bm->larvaldistrib[recipientbox][sp] / (totlarvae + small_num);
+        }
 	}
 
 	/* Print the proportional spatial dist of larvae and adults*/

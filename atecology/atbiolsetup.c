@@ -1717,6 +1717,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
         bm->totfishpop[sp] = bm->totinitpop[sp];
+        bm->tot_SSB[sp] = bm->totinitpop[sp]; // Just as a proxy
 	}
 
 	/* Check size spectra parameters make sense */
@@ -2227,31 +2228,30 @@ void Free_Migration(MSEBoxModel *bm) {
 		printf("Free Migration info\n");
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        free1d(MIGRATION[sp].aging);
+		i_free2d(MIGRATION[sp].EndDay);
+        i_free2d(MIGRATION[sp].StartDay);
+        i_free2d(MIGRATION[sp].Leave_Now);
+        i_free2d(MIGRATION[sp].Return_Now);
+        i_free2d(MIGRATION[sp].Period);
+        i_free2d(MIGRATION[sp].returnstock);
+        i_free2d(MIGRATION[sp].all_go);
+        free2d(MIGRATION[sp].mortality);
+        free2d(MIGRATION[sp].growth);
 
-				free1d(MIGRATION[sp].aging);
-				i_free2d(MIGRATION[sp].EndDay);
-				i_free2d(MIGRATION[sp].StartDay);
-				i_free2d(MIGRATION[sp].Leave_Now);
-				i_free2d(MIGRATION[sp].Return_Now);
-				i_free2d(MIGRATION[sp].Period);
-				i_free2d(MIGRATION[sp].returnstock);
-				i_free2d(MIGRATION[sp].all_go);
-				free2d(MIGRATION[sp].mortality);
-				free2d(MIGRATION[sp].growth);
+        free2d(MIGRATION[sp].prop_mig);
+        free1d(MIGRATION[sp].totprop_mig);
+        free2d(MIGRATION[sp].recruit);
 
-				free2d(MIGRATION[sp].prop_mig);
-				free1d(MIGRATION[sp].totprop_mig);
-				free2d(MIGRATION[sp].recruit);
+        free2d(MIGRATION[sp].DEN);
+        free2d(MIGRATION[sp].SN);
+        free2d(MIGRATION[sp].RN);
 
-				free2d(MIGRATION[sp].DEN);
-				free2d(MIGRATION[sp].SN);
-				free2d(MIGRATION[sp].RN);
+        free3d(MIGRATION[sp].Box);
 
-				free3d(MIGRATION[sp].Box);
-
-				free2d(MIGRATION[sp].InitDEN);
-				free2d(MIGRATION[sp].InitSN);
-				free2d(MIGRATION[sp].InitRN);
+        free2d(MIGRATION[sp].InitDEN);
+        free2d(MIGRATION[sp].InitSN);
+        free2d(MIGRATION[sp].InitRN);
 
 	}
 
@@ -2760,7 +2760,7 @@ static void Setup_Invade(MSEBoxModel *bm) {
 		}
 	}
     
-    printf("With send setup value of invader_spread_scalars[10][0]: %e\n", bm->invader_spread_scalars[10][0]);
+    //printf("With send setup value of invader_spread_scalars[10][0]: %e\n", bm->invader_spread_scalars[10][0]);
 
     
 	return;
@@ -3305,6 +3305,13 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm) {
 	}
 
 	fclose(fp);
+    
+    
+    // Also do some sanity checking
+    if (!bm->use_larvalfiles && bm->larvae_connect_only) {
+        quit("use_larvalfiles in force.prm set to 0 but larvae_connect_only in biol.prm set to 1. This does not make sense, if there are no larvalfile set larvae_connect_only to 0\n");
+    }
+    
 	return 0;
 }
 

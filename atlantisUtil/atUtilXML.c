@@ -1082,6 +1082,7 @@ int Util_XML_Get_Node_Value_Int(char *fileName, int type, xmlNodePtr node) {
 	value = Get_Node_Property(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
 
 	if (value == NULL) {
+        printf("Missing integer - Util_XML_Get_Node_Value_Int %s not found in file %s\n", Get_Node_Property(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME]), fileName);
 		printNode(node);
 		printf("AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE] = %s\n", AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
 		quit("Util_XML_Get_Node_Value_Int %s not found in file %s\n", Get_Node_Property(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME]), fileName);
@@ -1151,7 +1152,7 @@ int Util_XML_Get_Value_Double(char *fileName, int type, int localecotest, int is
 int Util_XML_Get_Value_Integer(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, int *returnValue) {
 	int value;
 	xmlNodePtr attributeNode;
-
+    
 	attributeNode = Util_XML_Get_Node(type, parent, valueName);
 
 	if (attributeNode == NULL) {

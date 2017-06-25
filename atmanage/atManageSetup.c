@@ -299,6 +299,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	char convertedXMLFileName[50];
 
 	double totTAC = 0;
+    double max_F;
 	int fishery_id, guild, flagimposeeffort, sp, b, i, flagrecruit_sp, nf, count_it, ij, flagF, flagfcmpa,
 			 flag_sp, flagspeffortmodel, bim, in_quota, no_mEff, has_effort, has_F, need_LeverQueue, num_years, tier;
 	int nfleets = bm->K_num_fisheries;
@@ -786,13 +787,25 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
            // fprintf(llogfp, "%s has flagFonly %d\n", FunctGroupArray[sp].groupCode, (int)(FunctGroupArray[sp].speciesParams[flagFonly_id]));
 
 			FunctGroupArray[sp].speciesParams[FrefA_id] = FrefAi[sp];
+            FunctGroupArray[sp].speciesParams[FrefH_id] = FrefHi[sp];
+            
+            FunctGroupArray[sp].speciesParams[F_restart_id] = FreStarti[sp];
+            
             
     /* Also check to see if shot-by-shot CPUE is needed */
+            max_F = 0.0;
 			for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
                 if (bm->SP_FISHERYprms[sp][fishery_id][q_id] && bm->SP_FISHERYprms[sp][fishery_id][flagPerShotCPUE_id]) {
                     bm->FISHERYprms[fishery_id][flagneed_shots_id] = 1;
                 }
+    /* And what the maximum starting F is */
+                if (bm->SP_FISHERYprms[sp][fishery_id][mFC_id] > max_F) {
+                    max_F = bm->SP_FISHERYprms[sp][fishery_id][mFC_id];
+                }
+                
             }
+            FunctGroupArray[sp].speciesParams[maxmFC_id] = max_F;
+
 		}
 
 	}
@@ -829,6 +842,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 		case council_stock_mpa: /* US-like closures (but based on biom distrib of groups) triggered when TAC exceeded */
 		case pet_mpa: /* Spatial management responds to the size of charismatic species population (using fixed mpas) */
 		case cycle_pet_mpa: /* Spatial management responds to the size of charismatic species population (using changing mpa locations) */
+        case catch_mpa: /* Catch based spatal closures */
 			/*** Nothing to do ***/
 			break;
 		case stock_mpa: /* Spatial management responds to the size of the target species for this fishery (using fixed mpas) */
@@ -875,9 +889,12 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	 to species/time/cohort specific entries of larger arrays */
 	printf("Free unneeded memory\n");
 	free1d(whichrefi);
-	free1d(FrefAi);
+    free1d(FrefAi);
+    free1d(FrefHi);
 	free1d(LeverUsei);
-    
+
+    free1d(FreStarti);
+
     /* Generate CPUE data negative biominal distributions - moved to economics library as need subfleet array which not created here yet
     if(bm->flagStoreShotCPUE){
         CreateCPUEGenArrays(bm, llogfp);
