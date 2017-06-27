@@ -1259,7 +1259,6 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 	//double KWSR_sp = FunctGroupArray[species].speciesParams[KWSR_id];
 	//double KWRR_sp = FunctGroupArray[species].speciesParams[KWRR_id];
 	int recruit_sp = (int) (FunctGroupArray[species].speciesParams[flagrecruit_id]);
-	int qid = EMBRYO[species].latest_in_larval_queue;
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
 	int ngene = 0;
 	int do_debug = 0;
@@ -1288,10 +1287,10 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 		case fixed_linear_recruit:/* Pupping or calving a fixed number per adult spawning */
 		case ts_recruit:/* Read in timeseries of recruitment */
         case multiple_ts_recruit: /* Read in timeseries of recruitment */
-			temprec = EMBRYO[species].Larvae[stock_id][ngene][qid];
+			temprec = EMBRYO[species].Larvae[stock_id][ngene][expect_id];
 			break;
 		case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship - Atlantis basic version (mix numbers and biomass) */
-			temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species]
+			temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][expect_id] / (BHbeta_sp + bm->totfishpop[species]
 					* stock_prop[species][stock_id]));
 
 			if (do_debug && (bm->which_check == species)) {
@@ -1299,24 +1298,24 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 					"Time: %e, box%d-%d, species %s, ngene: %d, stock: %d, temprec: %e, recSTOCK: %e, BHalpha: %e, Larvae: %e, BHbeta: %e, totfish: %e, stock_prop: %e)\n",
 						bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, 
 						ngene, stock_id, temprec, recSTOCK[species][stock_id], BHalpha_sp,
-						EMBRYO[species].Larvae[stock_id][ngene][qid], BHbeta_sp, bm->totfishpop[species], 
+						EMBRYO[species].Larvae[stock_id][ngene][expect_id], BHbeta_sp, bm->totfishpop[species],
 						stock_prop[species][stock_id]);
 			}
 			break;
         case BevHolt_num_recruit: /* Beverton-Holt stock-recruit relationship - numbers only case */
-            temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp  + recSTOCK[species][stock_id] * EMBRYO[species].Larvae[stock_id][ngene][qid]));
+            temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][expect_id] / (BHbeta_sp  + recSTOCK[species][stock_id] * EMBRYO[species].Larvae[stock_id][ngene][expect_id]));
 
             break;
 		case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
 		 dependence on plankton levels */
 			step1 = Util_Logx_Result(-lognorm_mu, lognorm_sigma);
-			step2 = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species]
+			step2 = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][expect_id] / (BHbeta_sp + bm->totfishpop[species]
 					* stock_prop[species][stock_id])) * (plankton / bm->ref_chl);
 			temprec = step2 * step1;
 			break;
 		case recover_recruit: /* Spawn is allowed a recovery encouraging boost of recruits
 		 after "recovery_span" years of depressed stock levels */
-			temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species]
+			temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][expect_id] / (BHbeta_sp + bm->totfishpop[species]
 					* stock_prop[species][stock_id]));
 
 			if (recover_help[species][0] && (recover_help_set[species] <= bm->dayt - (recover_span * recover_subseq))) {
@@ -1328,7 +1327,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 			}
 			break;
 		case force_recover_recruit: /* Spawn has a pre-specified recovery encouraging boost of recruits */
-			temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species]
+			temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][expect_id] / (BHbeta_sp + bm->totfishpop[species]
 					* stock_prop[species][stock_id]));
 
 			if ((bm->dayt >= recover_start_sp) && (bm->dayt <= (recover_start_sp + recover_subseq))) {
@@ -1343,7 +1342,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
                 fprintf( llogfp, "Time: %e, box%d-%d, species %s, ngene: %d, stock: %d, temprec: %e, totfishpop: %e, stock_prop: %e, recSTOCK: %e, Ralpha: %e, Larvae: %e, Rbeta: %e\n",
                     bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode,
                     ngene, stock_id, temprec, bm->totfishpop[species], stock_prop[species][stock_id], recSTOCK[species][stock_id], Ralpha_sp,
-                    EMBRYO[species].Larvae[stock_id][ngene][qid], Rbeta_sp);
+                    EMBRYO[species].Larvae[stock_id][ngene][expect_id], Rbeta_sp);
             }
 
                 
@@ -1352,7 +1351,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 			temprec = (recSTOCK[species][stock_id] * BHalpha_sp * bm->totfishpop[species] * stock_prop[species][stock_id] / (BHbeta_sp + bm->totfishpop[species] * stock_prop[species][stock_id]));
 			break;
 		case jackknife_recruit: /* Jackknife spawning function */
-			jack_SSB = EMBRYO[species].Larvae[stock_id][ngene][qid];
+			jack_SSB = EMBRYO[species].Larvae[stock_id][ngene][expect_id];
 			jack_B = FunctGroupArray[species].speciesParams[jack_b_id] * bm->totfishpop[species] * stock_prop[species][stock_id];
 			jack_a = FunctGroupArray[species].speciesParams[jack_a_id];
 
@@ -1372,7 +1371,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
                     fprintf( llogfp, "Time: %e, box%d-%d, species %s, ngene: %d, stock: %d, temprec: %e, totfishpop: %e, stock_prop: %e, recSTOCK: %e, Ralpha: %e, Larvae: %e, Rbeta: %e\n",
                             bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode,
                             ngene, stock_id, temprec, bm->tot_SSB[species], stock_prop[species][stock_id], recSTOCK[species][stock_id], Ralpha_sp,
-                            EMBRYO[species].Larvae[stock_id][ngene][qid], Rbeta_sp);
+                            EMBRYO[species].Larvae[stock_id][ngene][expect_id], Rbeta_sp);
                 }
             
             break;
@@ -1391,9 +1390,9 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 		EMBRYO[species].BulkRecruits[ngene] = temprec;
         
 		if (do_debug && (bm->which_check == species)) {
-			fprintf( llogfp, "Time: %e, box%d-%d, species %s, ngene: %d, qid: %d, recruit_sp case: %d, BulkRecruits: %e, temprec: %e, Larvae: %e)\n",
-					bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, ngene, qid, recruit_sp,
-					EMBRYO[species].BulkRecruits[ngene], temprec, EMBRYO[species].Larvae[stock_id][ngene][qid]);
+			fprintf( llogfp, "Time: %e, box%d-%d, species %s, ngene: %d, recruit_sp case: %d, BulkRecruits: %e, temprec: %e, Larvae: %e)\n",
+					bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, ngene, recruit_sp,
+					EMBRYO[species].BulkRecruits[ngene], temprec, EMBRYO[species].Larvae[stock_id][ngene][expect_id]);
 		}
         
 	}
