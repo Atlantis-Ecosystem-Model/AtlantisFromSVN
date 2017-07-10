@@ -284,7 +284,8 @@ static int Calculate_Phosphorus_Transformation(MSEBoxModel *bm, BoxLayerValues *
 	T = tracerArray[Temp_i];
 	TOP = tracerArray[TOP_i];
 
-	RTOP = bm->atomicRatioInfo->RTOP / (24.0 * 86400.0); /* divide to get rate per second */
+	RTOP = bm->atomicRatioInfo->RTOP / (86400.0); /* divide to get rate per second */
+
 
 	*trans = RTOP * TOP * pow(1.08, T - 20);
 

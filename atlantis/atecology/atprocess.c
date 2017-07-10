@@ -1040,6 +1040,7 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	/* Handle zooplankton excretion */
 	if(bm->track_atomic_ratio == TRUE){
 		Zooplankton_Excretion(bm,  boxLayerInfo,  habitatType,  guild, cohort, FunctGroupArray[guild].releaseNH[cohort]);
+		/* Transferral to DL and DR is handled in Update_Detritus() */
 	}
 
 	/* If epibenthos need to set back to m-2 */
