@@ -1020,8 +1020,14 @@ void Phosphorus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, in
 		switch (habitatType) {
 			case WC:
 
-				PCM_flux = bm->atomicRatioInfo->PCM_respiration
-						//+  bm->atomicRatioInfo->PCM_decomp
+				/* Respiration is calculated in Calculate_Phosphorus_Respiration
+				 * excretion is calculated in Zooplankton_Excretion
+				 * decomposition is handled via DL and DR breakdown.
+				 * transformation is calculated in Calculate_Phosphorus_Transformation
+				 * uptake is tracked in NutsLost array.
+				 */
+				PCM_flux = bm->atomicRatioInfo->PCM_respiration + bm->atomicRatioInfo->PCM_excretion
+						//+  bm->atomicRatioInfo->PCM_decomp - handled via DL and DR breakdown and value will be in NutsProd
 						+ bm->atomicRatioInfo->P_trans
 						- boxLayerInfo->NutsLost[habitatType][P_id]
 						+ boxLayerInfo->NutsProd[habitatType][P_id];
@@ -1080,13 +1086,12 @@ void TOP_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index
 		TOP_flux = 0;
 	}else{
 		TOP_flux = bm->atomicRatioInfo->TOP_respiration + bm->atomicRatioInfo->TOP_decomp + bm->atomicRatioInfo->TOP_excretion
-				+ bm->atomicRatioInfo->TOP_death - bm->atomicRatioInfo->P_trans;
+				+ bm->atomicRatioInfo->TOP_death - bm->atomicRatioInfo->P_trans
+				- boxLayerInfo->NutsLost[habitatType][TOP_id]
+				+ boxLayerInfo->NutsProd[habitatType][TOP_id];
+
 	}
 
-
-	//fprintf(bm->logFile, "TOP_flux = %e\n", TOP_flux);
-
-	TOP_flux = 0;
 
 	switch (habitatType) {
 	case WC:

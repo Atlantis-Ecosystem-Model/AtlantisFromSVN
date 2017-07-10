@@ -32,5 +32,5 @@ void Transfer_To_Pred(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, double **sp
 void Vertebrates_Transfer_To_Pred(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, double **spGRAZEinfo, int guild, int cohort, double growth_scalar, double E_SP, double E_Plant, double SPgrazeDR, double E3_sp, double SPgrazeDL, double E4_sp, HABITAT_TYPES globalHabitatType, double density);
 
 void Gain_Fish_Element(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitat, int fromGuild, int fromCohort, int toGuild, int toCohort, double amount, HABITAT_TYPES globalHabitat, int isGlobal);
-
+void Zooplankton_Excretion(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitat,  int guild, int cohort, double amount);
 #endif /* ATADDITIONALTRACER_H_ */

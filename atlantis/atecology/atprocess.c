@@ -1037,6 +1037,11 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	FunctGroupArray[guild].prodnDL[cohort] = SPprodnDET * FDL_SP;
 	FunctGroupArray[guild].prodnDR[cohort] = SPprodnDET * (1.0 - FDL_SP);
 
+	/* Handle zooplankton excretion */
+	if(bm->track_atomic_ratio == TRUE){
+		Zooplankton_Excretion(bm,  boxLayerInfo,  habitatType,  guild, cohort, FunctGroupArray[guild].releaseNH[cohort]);
+	}
+
 	/* If epibenthos need to set back to m-2 */
 	if (FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType
 			== MOB_EP_OTHER)

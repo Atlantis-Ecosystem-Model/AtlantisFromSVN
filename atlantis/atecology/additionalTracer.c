@@ -286,10 +286,6 @@ static int Calculate_Phosphorus_Transformation(MSEBoxModel *bm, BoxLayerValues *
 
 	RTOP = bm->atomicRatioInfo->RTOP / (24.0 * 86400.0); /* divide to get rate per second */
 
-//	if(bm->current_box == 1 && bm->current_layer == 3){
-//		fprintf(bm->logFile, "RTOP = %e, bm->atomicRatioInfo->RTOP= %e\n",RTOP, bm->atomicRatioInfo->RTOP);
-//	}
-
 	*trans = RTOP * TOP * pow(1.08, T - 20);
 
 	return 0;
@@ -366,7 +362,7 @@ int Calculate_Phosphorus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_
 	/* Respiration */
 	Calculate_Phosphorus_Respiration(bm, boxLayerInfo, habitatType, &bm->atomicRatioInfo->PCM_respiration, &bm->atomicRatioInfo->TOP_respiration);
 
-	/* Decomposition */
+	/* Decomposition - this is handled by detritus code */
 	//Calculate_Phosphorus_Decomposition(bm, boxLayerInfo, habitatType, &bm->atomicRatioInfo->PCM_decomp, &bm->atomicRatioInfo->TOP_decomp);
 
 	/* Transformation */
@@ -517,23 +513,6 @@ void Calculate_Element_Flux(MSEBoxModel *bm, double *tracerArray, double *fluxAr
 		}
 	}
 }
-
-
-//void Calculate_PP_Ratio(MSEBoxModel *bm, double *tracerArray, double *fluxArray, HABITAT_TYPES habitat, HABITAT_TYPES callHabitat) {
-//
-//	int sp;
-//	double uptakeN, uptakeP, uptakeC;
-//
-//
-//	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-//
-//
-//			if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE && (int) (FunctGroupArray[sp].speciesParams[active_id]) == TRUE && (FunctGroupArray[sp].isPrimaryProducer) {
-//
-//			}
-//
-//}
-
 
 void PP_uptake(MSEBoxModel *bm, int sp, double uptakeN, double uptakeP, double uptakeC){
 
@@ -794,7 +773,7 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 void Calculate_Element_Release(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild, double brokenDown, HABITAT_TYPES habitat, HABITAT_TYPES globalHabitat) {
 
 	int tracerIndex;
-	double tracerValue, changeValue;
+	double tracerValue, changeValue, valueMIN, propAvailable;
 	double *tracerArray = getTracerArray(boxLayerInfo, habitat);
 
 	for (tracerIndex = 0; tracerIndex <= p_id; tracerIndex++) {
@@ -805,21 +784,32 @@ void Calculate_Element_Release(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, in
 		changeValue = brokenDown;
 #endif
 
+
 		switch (tracerIndex) {
 		case p_id: /* P */
 
-			boxLayerInfo->NutsProd[habitat][P_id] += changeValue; /* proportion that breaks down */
+			valueMIN = FunctGroupArray[guild].speciesParams[P_min_internal_id];
+			propAvailable = (tracerValue - valueMIN);
+			boxLayerInfo->NutsProd[habitat][P_id] += (propAvailable * changeValue); /* proportion that breaks down */
+			boxLayerInfo->NutsProd[habitat][TOP_id] += (valueMIN * changeValue); /* proportion that breaks down */
+
 
 			if (FunctGroupArray[guild].diagTol == 2 && it_count == 1) {
-				boxLayerInfo->NutsProdGlobal[globalHabitat][habitat][P_id] += changeValue;
+				boxLayerInfo->NutsProdGlobal[globalHabitat][habitat][P_id] += (propAvailable * changeValue);
+				boxLayerInfo->NutsProdGlobal[globalHabitat][habitat][TOP_id] += (propAvailable * changeValue);
 			}
 			break;
 		case c_id: /* C */
 
-			boxLayerInfo->NutsProd[habitat][C_id] += changeValue; /* proportion that breaks down */
+			valueMIN = FunctGroupArray[guild].speciesParams[C_min_id];
+			propAvailable = (tracerValue - valueMIN);
+			boxLayerInfo->NutsProd[habitat][C_id] += (propAvailable * changeValue); /* proportion that breaks down */
+			boxLayerInfo->NutsProd[habitat][TOC_id] += (valueMIN * changeValue); /* proportion that breaks down */
+
 
 			if (FunctGroupArray[guild].diagTol == 2 && it_count == 1) {
-				boxLayerInfo->NutsProdGlobal[globalHabitat][habitat][C_id] += changeValue;
+				boxLayerInfo->NutsProdGlobal[globalHabitat][habitat][C_id] += (propAvailable * changeValue);
+				boxLayerInfo->NutsProdGlobal[globalHabitat][habitat][TOC_id] += (propAvailable * changeValue);
 			}
 			break;
 		default:
@@ -831,7 +821,7 @@ void Calculate_Element_Release(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, in
 }
 
 /**
- *
+ *	Group is loosing an amount of biomass. Keep track of how much P or C this will be so we can adjust the ratio later.
  *
  *
  */
@@ -878,7 +868,7 @@ void Loose_Element(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES 
 }
 
 /**
- *
+ *	Group is loosing an amount of biomass due to predation. Keep track of how much P or C this will be so we can adjust the ratio later.
  *
  *
  */
@@ -939,7 +929,7 @@ void Loose_Element_From_Prey(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABI
 
 
 /**
- * Used to transfer P from groups to detritus.
+ * Used to transfer P/C from groups to detritus.
  *
  *
  */
@@ -1245,4 +1235,32 @@ void Gain_Fish_Element(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 			}*/
 
 	}
+}
+
+/**
+ * Allow for excretion of nutrients from zooplankton.
+ *
+ *
+ */
+void Zooplankton_Excretion(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitat,  int guild, int cohort, double amount){
+
+	double pRatio, pLost, PSA, PSAMIN;
+	double *tracerArray;
+
+	tracerArray = getTracerArray(boxLayerInfo, habitat);
+
+	/* Deal with P first */
+	/* get the ratio of the biomass being transferred */
+	pRatio = tracerArray[FunctGroupArray[guild].addRatioTracers[cohort][p_id]];
+
+	/* Find the amount of P being lost */
+	pLost = pRatio * amount;
+	/* Calculate the existing amount of phosphorus */
+
+	PSA = pRatio;
+	PSAMIN = FunctGroupArray[guild].speciesParams[P_min_internal_id];
+
+	bm->atomicRatioInfo->PCM_excretion = (PSA-PSAMIN) * pLost;
+	bm->atomicRatioInfo->TOP_excretion = PSAMIN * pLost;
+
 }

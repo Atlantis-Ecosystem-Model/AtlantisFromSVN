@@ -1000,6 +1000,8 @@ typedef enum{
 	Fe_id,
 	P_id,
 	C_id,
+	TOP_id,
+	TOC_id,
 	K_num_nutrients
 } NUTRIENTS;
 
