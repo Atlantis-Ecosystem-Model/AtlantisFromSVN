@@ -25,4 +25,4 @@ CFLAGS=
 
 WARN += -Wno-unused-parameter
 WARN += -Werror
-WARN += -Wno-unused-but-set-variable
+#WARN += -Wno-unused-but-set-variable

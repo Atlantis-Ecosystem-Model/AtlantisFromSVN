@@ -330,6 +330,14 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KA_id], "%s", "KA_");
 	sprintf(paramStrings[KB_id], "%s", "KB_");
 
+    sprintf(paramStrings[RSmax_id], "%s", "RSmax_");
+    sprintf(paramStrings[RSmid_id], "%s", "RSmid_");
+    sprintf(paramStrings[RSslope_id], "%s", "RSslope_");
+    sprintf(paramStrings[RSprop_id], "%s", "RSprop_");
+    sprintf(paramStrings[SNcost_id], "%s", "SNcost_");
+    sprintf(paramStrings[RNcost_id], "%s", "RNcost_");
+    sprintf(paramStrings[RSstarve_id], "%s", "RNstarve_");
+    
 	sprintf(paramStrings[overwinterStartTofY_id], "%s", "overwinterStartTofY_");
 	sprintf(paramStrings[overwinterEndTofY_id], "%s", "overwinterEndTofY_");
 	sprintf(paramStrings[overwinterStartTemp_id], "%s", "overwinterStartTemp_");

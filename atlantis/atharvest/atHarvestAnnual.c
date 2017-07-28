@@ -142,7 +142,6 @@ void Report_Annual_Harvest(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Update year of run */
-	bm->thisyear++;
 	bm->renewTrade++;
 }
 

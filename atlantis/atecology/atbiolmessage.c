@@ -864,6 +864,8 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 		call_type = 0;
 		flagstockout = 2;
 	}
+    
+    fprintf(bm->logFile, "Time: %e flagstockout: %d call_type: %d\n", bm->dayt, flagstockout, call_type);
 
 	/* Biomass info needed for effort management */
 	if (bm->need_pops) {
@@ -937,6 +939,9 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 				}
 			}
 		}
+        
+        fprintf(bm->logFile, "Check 2 Time: %e flagstockout: %d call_type: %d\n", bm->dayt, flagstockout, call_type);
+
 
 		/** Work out the total biomass in the model domain for all groups, the biomass
 		 per box for the groups targeted by fisheries and the ecological indicators **/
@@ -1050,6 +1055,8 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 				}
 			}
 		}
+        
+        fprintf(bm->logFile, "Check 3 Time: %e flagstockout: %d call_type: %d\n", bm->dayt, flagstockout, call_type);
 
 		/* If annual call write to Biom.txt file */
 		if (flagstockout == 2) {
@@ -1078,6 +1085,8 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 				Ecology_Output_Mort_Per_Pred_Estimates(bm, llogfp);
 			}
 		}
+        
+        fprintf(bm->logFile, "Check 4 Time: %e flagstockout: %d call_type: %d\n", bm->dayt, flagstockout, call_type);
 
 		if (flagstockout)
 			Check_Gape(bm, llogfp);

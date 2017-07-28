@@ -2291,3 +2291,67 @@ double Acidif_Mort(MSEBoxModel *bm, int species) {
     return ans;
     
 }
+
+/**
+ *	\brief This routine will calculate initial dynamic X_RS ratio for species and age groups.
+ The midpoint of RN/SN curve is in days, so we need this_age parameter to get the age of individuals in days
+ *
+ */
+
+void Create_Update_XRS(MSEBoxModel *bm,  FILE *llogfp) {
+    int sp, chrt, sp_numGeneTypes, basecohort, this_age, sid, aid, nspawn;
+    double tmp, last_spawn;
+    
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+            sp_numGeneTypes = (int) (FunctGroupArray[sp].numGeneTypes);
+            for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
+                basecohort = (int)floor(chrt / sp_numGeneTypes); // calculate the age in years, as the loop goes through all genotypes
+                sid = EMBRYO[sp].next_spawn - 1;  // So looking at the previous event
+                if (sid < 0)
+                    sid = 0;
+                if (bm->dayt < EMBRYO[sp].Spawn_Now[chrt][sid]) {
+                    // When initialising everything so in the first year
+                    nspawn = FunctGroupArray[sp].numSpawns - 1; // Shortest time since spawn (relevant if have multiple spawns per year)
+                    last_spawn = FunctGroupArray[sp].spawnSpeciesParams[nspawn][Time_Spawn_id];
+                } else {
+                    last_spawn = EMBRYO[sp].Spawn_Now[chrt][sid];
+                }
+                aid = EMBRYO[sp].next_age - 1; // So looking at the previous event
+                if (aid < 0)
+                    aid = 0;
+                if (bm->dayt < EMBRYO[sp].Age_Now[chrt][aid]) {
+                    // When before first modelling ageing event - including on initialisation
+                    this_age = basecohort * FunctGroupArray[sp].ageClassSize * 365.0 + (365.0 - last_spawn); // age in days since spawn as this is when they age up
+                    if(this_age < 0.0)
+                        quit("Something has gone wrong for %s-%d as this_age < 0 in Create_Update_XRS (last_spawn: %e)\n", FunctGroupArray[sp].groupCode, chrt, last_spawn);
+                    
+                } else {
+                    this_age = basecohort * FunctGroupArray[sp].ageClassSize * 365.0 + (bm->dayt - EMBRYO[sp].Age_Now[chrt][aid]);
+                }
+                
+                //tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id]);
+                if (bm->flag_do_evolution && DNA[sp].trait_active[rsmid_trait_id]) {
+                    tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - bm->evolTraitOriginalValues[sp][chrt][rsmid_trait_id]);
+                } else {
+                    tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id]);
+                }
+                if (tmp < (-1.0 * bm->XRS_cap)) 	// Added bounds to prevent numerical issues
+                    tmp = (-1.0 * bm->XRS_cap);
+                
+                if (tmp > bm->XRS_cap)
+                    tmp = bm->XRS_cap;  // Set XRS_cap to 20.0
+                
+                FunctGroupArray[sp].X_RS[chrt] = FunctGroupArray[sp].speciesParams[RSmax_id] * (exp(tmp)) / (1 + exp(tmp)) ;
+                // TODO: - for now all genotypes in a cohort will have the same X_RS. At which point will they be updated? If RSmid evolves, it is probably stored in some other array?
+                if (FunctGroupArray[sp].X_RS[chrt] < 0 )
+                    quit("Check RSmid, RSmax and RSslope parameters, the X_RS ratio is negative for species %s\n", FunctGroupArray[sp].groupCode);
+                
+            }
+        }
+    }
+    
+    
+    return;
+}
+

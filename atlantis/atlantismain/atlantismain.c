@@ -334,6 +334,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		printf("Annual management and economics \n");
 
 	if ((bm->TofY == 0) && bm->flagday) {
+        bm->thisyear++;
 
 		if (verbose > 1)
 			printf("Call annual fisheries, management and economics related things (if appropriate)\n");
