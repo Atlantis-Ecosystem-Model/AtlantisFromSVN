@@ -346,6 +346,9 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 							preyMinSn = bm->boxes[ij].tr[k][preyminSNID];
 							preyMaxSn = bm->boxes[ij].tr[k][preymaxSNID];
 
+                            // TODO: - if length-based bilogistic feeding window is used and KLP and KUP parameters are based on length
+                            // then this option will calculate fit incorrectly.
+                            
 							if ((preyMaxSn < FunctGroupArray[sp].speciesParams[KLP_id] * predSn) ||         // All smaller than the window
 									(preyMinSn > FunctGroupArray[sp].speciesParams[KUP_id] * predSn)) {    // All larger than the window
 								// do nothing as failed to coincide
@@ -689,7 +692,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	 0, spamax,*/age_mat, sp_ddepend_move, day_part, localised_recruit, sn, rn, den, mig_done, spmigrate, bearlive, stage,
 			flagimposecatch, stock_id = -1, spupdatemig, do_debug, recalc_needed, decdis, do_debug2, sp_feed_while_spawn, sp_spawn_now,
 			flagchannel, desired_chrt, nf, flagcontract_sp, qid, ngene, spawn_period, spawn_date, bcohort,
-			temp_sensitive_sp, salt_sensitive_sp, update_larval_distrib;
+			temp_sensitive_sp, salt_sensitive_sp, update_larval_distrib, updated_already, test_day;
 	double ldayt = bm->t / 86400.0;
 	double migtemp = 86400.0 / dt;
 	int maxij = bm->K_num_stocks_per_sp;
@@ -698,7 +701,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	double clear, E1_sp, spSpeed, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint,
 			FSMG_grow, migtime, oldden, totdenom, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
 			avgsn, avgrn, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect,
-			o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale, orig_newden;
+			o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale, orig_newden, check_day;
 	int enviro_depend = 0, sp_enviro_depend = 0;
 	int **counted;
 	int rij, rangeid, rocstage = -1, thiscase1, thiscase2, adstage;
@@ -974,7 +977,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 						oldsn = VERTinfo[sp][n][SN_id];
                         if(bm->flag_replicated_old)
-                            FSMG_grow = 1.0 + (MIGRATION[sp].growth[stage][qid] * migtime / 364.0) / X_RS;
+                            FSMG_grow = 1.0 + (MIGRATION[sp].growth[stage][qid] * migtime / 364.0) / FunctGroupArray[sp].X_RS[n];
                         else
                             FSMG_grow = 1.0 + (MIGRATION[sp].growth[stage][qid] * migtime / 364.0);
 						VERTinfo[sp][n][SN_id] = (oldsn * oldden + MIGRATION[sp].SN[n][qid] * FSMG_grow * mignum_actual) / (totden[sp][n]
@@ -1172,7 +1175,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 					den = FunctGroupArray[sp].NumsTracers[n];
-					spawn_date = EMBRYO[sp].Spawn_Now[n][expect_id];
+					spawn_date = EMBRYO[sp].Spawn_Now[n][EMBRYO[sp].next_spawn];
 					spawn_period = (int) (FunctGroupArray[sp].speciesParams[spawn_period_id]);
 
 					if((overall_checkday >= spawn_date) && (overall_checkday <= (spawn_date + spawn_period))){
@@ -1402,7 +1405,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						stock_id = bm->group_stock[sp][ij][k];
 
 						for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
-							spawn_date = EMBRYO[sp].Spawn_Now[n][expect_id];
+							spawn_date = EMBRYO[sp].Spawn_Now[n][EMBRYO[sp].next_spawn];
 							spawn_period = (int) (FunctGroupArray[sp].speciesParams[spawn_period_id]);
 
 							if((overall_checkday >= spawn_date) && (overall_checkday <= (spawn_date + spawn_period))){
@@ -1854,7 +1857,25 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                 if(update_larval_distrib && bm->enviro_independ_larvae)
                     update_larval_distrib = 0;
                 
-				if ((update_larval_distrib || sp_enviro_depend) && (bm->TofY == EMBRYO[sp].StartDay[ngene][expect_id]) && (bm->t / 86400.0 > 0.0)) {
+                /*
+                 if(!sp) {
+                    fprintf(llogfp,"Time: %e, %s ngene: %d StartDay to check: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, ngene, EMBRYO[sp].StartDay[ngene][EMBRYO[sp].next_recruit]);
+                }
+                */
+                /* Due to timing of when calcualiton for recruits done vs spawning if want to reflect conditions at time of recruiting need to use StartDay but appreciate there could be up to a year lag in application depending on time between spawning and recruitment. Or if want to reflect larval conditions near spawning use the spawning day conditions so use next_spawn_any_age */
+                
+                if(bm->flag_recruit_effect) {
+                    test_day = EMBRYO[sp].StartDay[ngene][EMBRYO[sp].next_recruit];
+                } else {
+                    test_day = EMBRYO[sp].next_spawn_any_age;
+                }
+                
+                if(bm->flag_old_embryo_init)
+                    check_day = bm->TofY;
+                else
+                    check_day = bm->dayt;
+                
+				if ((update_larval_distrib || sp_enviro_depend) && (check_day == test_day) && (bm->t / 86400.0 > 0.0)) {
 					totad[ngene] = 0.0;
 					for (ij = 0; ij < bm->nbox; ij++) {
                         
@@ -1926,14 +1947,14 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                     bm->recruit_hdistrib[ngene][ij][sp] =  bm->recruit_hdistrib_orig[ngene][ij][sp] * temp_effect * salt_effect * o2_effect * ice_effect;
                                     totad[ngene] += bm->recruit_hdistrib_orig[ngene][ij][sp] * temp_effect * salt_effect * o2_effect * ice_effect;
                                 }
-
-
-                                /**/
+                                
+                                /**
                                 if(sp == bm->which_check){
-                                    fprintf(llogfp,"Time: %e, %s box-%d rechdistrib: %e (orig: %e, temp_effect: %e, salt_effect: %e, o2_effect: %e, ice_effect: %e, newden: %e totad: %e)\n",
-                                            bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->recruit_hdistrib[ngene][ij][sp], bm->recruit_hdistrib_orig[ngene][ij][sp], temp_effect, salt_effect, o2_effect, ice_effect, newden[sp][n][k][ij], totad[ngene]);
+                                    fprintf(llogfp,"Time: %e, %s box-%d rechdistrib: %e (orig: %e, temp_effect: %e, salt_effect: %e, o2_effect: %e, ice_effect: %e, newden: %e totad: %e update_larval_distrib:%d)\n",
+                                            bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->recruit_hdistrib[ngene][ij][sp], bm->recruit_hdistrib_orig[ngene][ij][sp], temp_effect, salt_effect, o2_effect, ice_effect, newden[sp][n][k][ij], totad[ngene], update_larval_distrib);
                                 }
-                                /**/
+                                **/
+                                
                                 
 							}
 						}
@@ -1943,7 +1964,16 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                     if(bm->norm_larval_distrib) {
                         for (ij = 0; ij < bm->nbox; ij++) {
                             bm->recruit_hdistrib[ngene][ij][sp] /= (totad[ngene] + small_num);
+                            
+                            /**
+                            if(sp == bm->which_check){
+                                fprintf(llogfp,"Time: %e, %s box-%d rechdistrib: %e (orig: %e)\n", bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->recruit_hdistrib[ngene][ij][sp], bm->recruit_hdistrib_orig[ngene][ij][sp]);
+                            }
+                            **/
+                            
+
                         }
+                        updated_already = 1;
                     }
                     
 					/* Calculate the larval dispersion matrix  - the . */
@@ -1985,9 +2015,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 						for (n = 0; n < FunctGroupArray[sp].numGeneTypes; n++) {
 							/* Normalise localised recruitment if necessary */
-							if ((bearlive || sp_enviro_depend || (localised_recruit == at_parent_location))
-									&& (!enviro_depend && (totad[n] != 1.0))
-									&& (bm->TofY == EMBRYO[sp].StartDay[n][expect_id]) && (bm->t / 86400.0 > 0.0)) {
+							if (bm->norm_larval_distrib && !updated_already && ((bearlive || sp_enviro_depend || (localised_recruit == at_parent_location))
+									|| (!enviro_depend && (totad[n] != 1.0)))
+									&& (bm->dayt == EMBRYO[sp].StartDay[n][EMBRYO[sp].next_recruit]) && (bm->t / 86400.0 > 0.0)) {
 								/* If not temperature dependent (when want to see effect of temperature potentially
 								 hitting recruits differentially), normalise result - with regard to total population.
 								 Shouldn't need to renormalise for stocks as already working off stock normalised basis
@@ -2094,12 +2124,11 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 						}
 					}
-				}else if (bm->boxes[ij].type != BOUNDARY) {
+				} else if (bm->boxes[ij].type != BOUNDARY) {
 					for (n = 0; n < FunctGroupArray[sp].numGeneTypes; n++) {
 						/* Normalise localised recruitment if necessary */
-						if ((bearlive || sp_enviro_depend || (localised_recruit == at_parent_location))
-								&& (!enviro_depend && (totad[n] != 1.0))
-								&& (bm->TofY == EMBRYO[sp].StartDay[n][expect_id]) && (bm->t / 86400.0 > 0.0)) {
+						if (bm->norm_larval_distrib && !updated_already && ((bearlive || sp_enviro_depend || (localised_recruit == at_parent_location))
+								|| (!enviro_depend && (totad[n] != 1.0))) && (bm->dayt == EMBRYO[sp].StartDay[n][EMBRYO[sp].next_recruit]) && (bm->t / 86400.0 > 0.0)) {
 							/* If not temperature dependent (when want to see effect of temperature potentially
 							 hitting recruits differentially), normalise result - with regard to total population.
 							 Shouldn't need to renormalise for stocks as already working off stock normalised basis

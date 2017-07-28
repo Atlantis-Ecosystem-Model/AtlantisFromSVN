@@ -332,9 +332,9 @@
 
 /** This allows for setting at compilation */
 #ifndef SMALL_LOG_FILE_SIZE
-#define MAX_LOG_FILE_SIZE 1.024e9
+#define MAX_LOG_FILE_SIZE 2.024e8
 #elif BETH_LOG_FILE_SIZE
-#define MAX_LOG_FILE_SIZE 4.024e8
+#define MAX_LOG_FILE_SIZE 1.024e8
 #else
 #define MAX_LOG_FILE_SIZE 1.024e7
 #endif
@@ -560,6 +560,11 @@ typedef enum {
 #define horiz_only 0
 #define vert_only 1
 #define mixed_stock 2
+
+/* Define different respiration cases */
+#define no_resp 0
+#define base_resp 1
+#define deb_resp 2
 
 /* Migration (in/out model domain) id numbers - still needed for parameter read in */
 #define Time_id 0
@@ -1542,7 +1547,7 @@ typedef enum {
 	vla_T15_id,
 	Recruit_Period_id,
 	Recruit_Time_id,
-	li_a_id,
+    li_a_id,
 	li_b_id,
 	min_li_mat_id,
 	flagfish_id,
@@ -1791,6 +1796,14 @@ typedef enum {
 	Beta_D_id,
 	PBmax_D_id,
 	ICE_KDEP_id,
+    /* dynamic X_RS parameters */
+    RSmax_id,
+    RSmid_id,
+    RSslope_id,
+    RSprop_id,
+    SNcost_id,
+    RNcost_id,
+    RSstarve_id,
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -1843,6 +1856,8 @@ typedef enum {
 	temp_trait_id,
 	pH_trait_id,
 	salt_trait_id,
+    rsmid_trait_id,
+    rsprop_trait_id,
 	K_num_traits
 } TRAIT_INDICES;
 
@@ -3795,7 +3810,10 @@ typedef struct {
 	/*@}*/
 
 
-	int flag_replicated_old; /* Flag ti allow modellers to replicate the results of the old bec_dev version of the code. We will remove this asap. */
+	int flag_replicated_old; /* Flag to allow modellers to replicate the results of the old bec_dev version of the code. We will remove this asap. */
+    int flag_old_embryo_init; /* Flag to use the old means of having embryoes carried over from spawning pre-model start */
+    int flag_replicate_old_calendar; /* Flag to allow modellers to replicate the results of the old way of doing the aging and spawning calendar dates */
+    
 	/**@name
 	 * Model Time variables
 	 */
@@ -4203,6 +4221,7 @@ typedef struct {
     int norm_larval_distrib; /** Flag indicating whether to normalise recruit distributions or have the potential for recruits to be lost from the system */
     int larvae_connect_only; /** Flag indicating whether want to condition recruit_hdistrib with a connectivity matrix or just use a connectivity matrix */
     int enviro_independ_larvae; /** Flag indicating whether to change recruit_hdistrib based on environmental conditions (like temperature etc) or just allow for deaths/movement once settled */
+    int flag_recruit_effect; /** Flag indicating whether to have environmental effects on start or end of larval period effect recruit_hdistrib */
 	int flagfishrates; /**< Flag indicating whether absolute or relative fish
 	 clearance and growth rates entered */
 	int flagavgmig; /**< Flag indicating whether to average size for migrants
@@ -4231,7 +4250,12 @@ typedef struct {
     int need_predcomp_params; /**< Flag indicating whether need to allow for predator interferernce */
     int need_tot_pred; /**< Flag indicating whether need to allow for calculation of total predator biomass */    
     int flag_aquacult_on;  /**<Flag indicating whether aquaculture is on in model */
-
+    int flag_dynamicXRS; /**<Flag indicating that X_RS ratio is calculated dynamically for each species and age group - ASTA */
+    int flag_repcostSpawn; /**<Flag to calculate spawn based on proportion of RN available for reproduction and reproduction cost - ASTA */
+    int flag_lengthSN; /**<Flag to indicate that length is calculated using SN pool only (not SN+RN as used by default) - ASTA_May */
+    double XRS_static;  /**<X_RS ratio when not using dynamic X_RS calculation - traditional */
+    double XRS_cap; /**< X_RS calculation cap for use with dnynamic X_RS - set to 20.0 by Asta */
+    
 	int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
 
 	/** Rugosity related parameters */
@@ -4252,6 +4276,8 @@ typedef struct {
 	double max_rate_evol;  /**< Maximum rate of evolution - proportion */
 
 	int flag_mult_grow_curves; /**< Whether there are multiple age curves but no evolution per se - for use when generating data for SS3 assessments */
+    double ***evolTraitValues;	/** Trait values per species , cohort * ngenes, trait index */
+    double ***evolTraitOriginalValues; /** Original trait values per species , cohort * ngenes, trait index */
 
 	/** Additional tracer information */
 	int track_atomic_ratio;

@@ -404,6 +404,9 @@ static void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp);
 static void Coral_Setup(MSEBoxModel *bm, FILE *llogfp);
 static void Check_Migration(MSEBoxModel *bm);
 
+/* Eolution related routines */
+static void Create_Evolution_Parameters(MSEBoxModel *bm);
+
 /**
  * Initialisation.
  * \brief This routine is to initialise biological global data, and is called by main() in transport module.
@@ -651,6 +654,18 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Populate arrays ***********************************************************/
 
+    if (bm->flag_dynamicXRS) {
+        Create_Update_XRS(bm, llogfp); //Populate the X_RS array
+    } else {
+        for (b = 0; b < bm->K_num_tot_sp; b++) {
+            if(FunctGroupArray[b].groupAgeType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[b].groupAgeType == AGE_STRUCTURED){
+                for (k = 0; k < FunctGroupArray[b].numCohortsXnumGenes; k++) {
+                    FunctGroupArray[b].X_RS[k] = bm->XRS_static;
+                }
+            }
+        }
+    }
+    
 	/* Set biomass reporting region IDs */
 	if (bm->K_num_stocks_per_sp > 1) {
 		for (b = 0; b < bm->nbox; b++) {
@@ -1113,8 +1128,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Read in external biology forcing netcdf data */
 	Init_External_Scalars(bm);
     
-    /* Check RecStock */
     for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+    /* Check RecStock */
         totavail = 0.0;
         if((FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED) || (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)){
            for (b = 0; b < FunctGroupArray[sp].numStocks; b++) {
@@ -1437,8 +1452,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	int fgIndex, cohort, localised_recruit;
 	int vertebratesActive = FALSE;
 	int anycounted = 0;
-    double SN, prey_SN, KLP_SN, KUP_SN, maxavail, sizeScalar, xmid, Kmax_coefft;
-    int prey, preychrt;
+    //double SN, prey_SN, KLP_SN, KUP_SN, maxavail, sizeScalar, xmid, Kmax_coefft;
+    //int prey, preychrt;
 
 	/* Initialise size spectra parameters */
 	bm->smallID = -1;
@@ -1945,39 +1960,96 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 	
-    /* If using bi-logistic feeding window - set up max_scalar 
-       Ideally this would go in Ecology_Init() but has to be here
-       as need initVERTinfo to have been populated first */
+    /* If using bi-logistic feeding window - set up max_scalar
+     Ideally this would go in Ecology_Init() but has to be here
+     as need initVERTinfo to have been populated first */
+    
+    //TODO: This is currently deactivated as the maximum scalar calculation is probably not needed
+    /**
+    
     if ( !bm->UseHardFeedingWindow && bm->UseBiLogisticFeedingWindow ) {
         for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
             Kmax_coefft = FunctGroupArray[sp].speciesParams[Kmax_coefft_id];
+            
             for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
+                chrtstage = FunctGroupArray[sp].cohort_stage[cohort];
+                FunctGroupArray[sp].max_scalar[cohort] = 0.0;
+                if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED) {
+                    SN = initVERTinfo[sp][cohort][SN_id];
+                    RN = initVERTinfo[sp][cohort][RN_id];
+                    pred_len = Ecology_Get_Size(bm, sp, (SN+RN), cohort);				// returns length in cm
+                } else {
+                    SN = FunctGroupArray[sp].sn[cohort];
+                    li_a = bm->li_a_invert;
+                    li_b = bm->li_b_invert;
+                    invert_weight = (SN * k_wetdry * 2) / 1000.0;  // We assumed that RN/SN ratio in invertebrates is 1:1.
+                    pred_len = pow((invert_weight / (li_a + small_num)), li_b);
+                }
+                
+                KLP_SP = FunctGroupArray[sp].speciesParams[KLP_id];
+                KUP_SP = FunctGroupArray[sp].speciesParams[KUP_id];
+                
+                //fprintf(bm->logFile, "Initialise bi-logistic Pred Len: species %s cohort %d has SN: %e, has length: %e KLP_SP: %e KUP_SP: %e\n",
+                //        FunctGroupArray[sp].groupCode, cohort, SN, pred_len, KLP_SP, KUP_SP);
+                
+                
                 for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-                    FunctGroupArray[sp].max_scalar[cohort][prey] = 0.0;
-                    for(preychrt = 0; preychrt < FunctGroupArray[prey].numCohortsXnumGenes; preychrt++){
+                    prey_active = (int) (FunctGroupArray[prey].speciesParams[flagactive_id]);
+                    
+                    if (prey_active && FunctGroupArray[prey].isVertebrate == TRUE) { // loop only over active vertebrate prey species for which size-based feeding aplies
+                        temp_scalar = 0; // temporary scalar to get the maximum value over all cohorts of each prey
                         
-                        SN = initVERTinfo[sp][cohort][SN_id];
-                        prey_SN = initVERTinfo[prey][preychrt][SN_id];
-                        KLP_SN = FunctGroupArray[sp].speciesParams[KLP_id] * SN;
-                        KUP_SN = FunctGroupArray[sp].speciesParams[KUP_id] * SN;
-                        
-                        maxavail = KLP_SN + (KUP_SN - KLP_SN) * 0.5;
-                        if (prey_SN <= (maxavail * SN)){
-                            xmid = (KLP_SN + (maxavail - KLP_SN ) * 0.5) * SN;
-                            sizeScalar = 1.0 / (1.0 + exp(-Kmax_coefft * (prey_SN - xmid)));
+                        for(preychrt = 0; preychrt < FunctGroupArray[prey].numCohortsXnumGenes; preychrt++){
+                            
+                            if (FunctGroupArray[prey].groupAgeType == AGE_STRUCTURED) {
+                                prey_SN = initVERTinfo[prey][preychrt][SN_id];
+                                prey_RN = initVERTinfo[prey][preychrt][RN_id];
+                                prey_len = Ecology_Get_Size(bm, prey, (prey_SN + prey_RN), preychrt);				// returns length in cm
+                            } else {
+                                prey_len = 0;  // size based feeding only applies to vertebrate prey
+                            }
+                            
+                            maxavail = KLP_SP + (KUP_SP - KLP_SP) * 0.5;
+                            if (prey_len <= maxavail * pred_len) {
+                                xmid = (KLP_SP + (maxavail - KLP_SP ) * 0.5) * pred_len;
+                                sizeScalar = 1.0 / (1.0 + exp(-Kmax_coefft * (prey_len - xmid)));
+                                fprintf(bm->logFile, "Initialise bi-logistic1: species %s cohort %d for prey %s preychrt %d has len: %e prey_len: %e, KLP_SP: %e KUP_SP: %e maxavail: %e Kmax: %e xmid: %e sizeScalar: %e max_scalar: %e tempscalar: %e\n",
+                                        FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[prey].groupCode, preychrt, pred_len, prey_len, KLP_SP, KUP_SP, maxavail, Kmax_coefft, xmid, sizeScalar, FunctGroupArray[sp].max_scalar[cohort], temp_scalar);
+                                
+                            }
+                            if (prey_len > maxavail * pred_len) {
+                                xmid = (KUP_SP - (KUP_SP - maxavail) * 0.5) * pred_len;
+                                sizeScalar = 1.0 / (1.0 + exp(Kmax_coefft * (prey_len - xmid)));
+                                fprintf(bm->logFile, "Initialise bi-logistic2: species %s cohort %d for prey %s preychrt %d has len: %e prey_len: %e, KLP_SP: %e KUP_SP: %e maxavail: %e Kmax: %e xmid: %e sizeScalar: %e max_scalar: %e tempscalar: %e\n",
+                                        FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[prey].groupCode, preychrt, pred_len, prey_len, KLP_SP, KUP_SP, maxavail, Kmax_coefft, xmid, sizeScalar, FunctGroupArray[sp].max_scalar[cohort], temp_scalar);
+                                
+                            }
+                            //fprintf(bm->logFile, "Initialise bi-logistic4: scalar %e tempscalar: %e\n", FunctGroupArray[sp].max_scalar[cohort], temp_scalar);
+                            
+                            if (sizeScalar > temp_scalar)
+                                temp_scalar = sizeScalar;
+                            
+                            
+                            //   if (!FunctGroupArray[sp].max_scalar[cohort][prey] && (bm->pSPVERTeat[sp][prey][chrtstage][preychrt] > 0.0)) {
+                            //	   quit("There is something wrong with your parameterisation as you will never have any prey availability with current parameterisation\n");
+                            //      }
+                            
+                            // This check is necessary as you should not get a zero result given test covers both >= and < checks so should cover species of any size either way
+                            
                         }
-                        if (prey_SN > (maxavail * SN)){
-                            xmid = (KUP_SN - (KUP_SN - maxavail) * 0.5) * SN;
-                            sizeScalar = 1.0 / (1.0 + exp(Kmax_coefft * (prey_SN - xmid)));
-                        }
-
-                        if (sizeScalar > FunctGroupArray[sp].max_scalar[cohort][prey])
-                            FunctGroupArray[sp].max_scalar[cohort][prey] = sizeScalar;
+                    } else {
+                        temp_scalar = 0; // for prey groups that are not active set the size scalar to 0, which means they are not available 
                     }
+                    
+                    if (temp_scalar > FunctGroupArray[sp].max_scalar[cohort])
+                        FunctGroupArray[sp].max_scalar[cohort] = temp_scalar;
+                    
+                    
                 }
             }
         }
     }
+    */
     
 	return;
 }
@@ -2327,6 +2399,12 @@ void Free_Evolution(MSEBoxModel *bm) {
 	}
 
 	free(DNA);
+    
+    /* Free up the trait value arrays */
+    if(bm->flag_do_evolution) {
+        free3d(bm->evolTraitValues);
+        free3d(bm->evolTraitOriginalValues);
+    }
 
 	return;
 }
@@ -2541,6 +2619,10 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	// Create CORAL data structure
 	Coral_Setup(bm, llogfp);
 
+    /* Setup the evolution arrays - Needs to be done post load as the flag evolution value needs to be read in */
+    if(bm->flag_do_evolution) {
+        Create_Evolution_Parameters(bm);
+    }
 
 }
 /**
@@ -3324,24 +3406,26 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 	int sp = 0, cohort = 0;
 	int max_num = 1;
 	int num_stocks = 1;
+    int numRunYears = (int)(ceil(bm->tstop / 86400) / 365.0 + 1);
+    int Recruit_Time_sp, add_step;
 
 	// Create EMBRYO data structure
 	//printf("Creating EMBRYO arrays\n");
 
 	EMBRYO = (DemographicStruct *) malloc(sizeof(DemographicStruct) * (size_t)(bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-
+        
 		if(FunctGroupArray[sp].groupAgeType == BIOMASS) // If not age structured then don't need to worry about spawning queues
 			continue;
 
 		cohort = FunctGroupArray[sp].numCohortsXnumGenes;
+        Recruit_Time_sp = (int) (FunctGroupArray[sp].speciesParams[Recruit_Time_id]);
+        add_step = floor(Recruit_Time_sp / 365) + 1; // find steps needed for the first year to cover larvae from the previous year - always allow for a single year just in case
+        
 		EMBRYO[sp].num_in_yr = (int)(FunctGroupArray[sp].numSpawns);
-		max_num = (EMBRYO[sp].num_in_yr + 1) * 2;  // Multiplied by 2 as need it for the first year to cover larvae from the previous year
+		max_num = (EMBRYO[sp].num_in_yr) * (numRunYears + add_step);
 		num_stocks = FunctGroupArray[sp].numStocks;
 		EMBRYO[sp].recruiting_now = 0;
-		EMBRYO[sp].latest_in_larval_queue = 0;
-		EMBRYO[sp].latest_in_spawn_queue = 0;
-		EMBRYO[sp].latest_in_aging_queue = 0;
 		EMBRYO[sp].num_in_spawn_queue = max_num;
 		EMBRYO[sp].num_in_aging_queue = max_num;
 		EMBRYO[sp].num_in_larval_queue = max_num;
@@ -3523,4 +3607,112 @@ void Check_Migration(MSEBoxModel *bm){
 			}
 		}
 	}
+}
+
+/**
+ * Setup cohort distribution of evolving parameters so they can be tracked acorss cohorts.
+ * We store the original values as well as initialise the array vallues that will change over time.
+ *
+ *
+ */
+static void Create_Evolution_Parameters(MSEBoxModel *bm){
+    
+    //double numsec = 86400.0; /* number of seconds in a day */
+    //double *values = 0;
+    double final_val, stdev_map_param, sp_std_dev, speciesValue;
+    int b, cohort, ngene;
+    int traitIndex, speciesParamIndex, species;
+    
+    /* Check that ecolution is turned on - else return */
+    if (!bm->flag_do_evolution)
+        return;
+    
+    /* Allocate the arrays */
+    bm->evolTraitValues = Util_Alloc_Init_3D_Double(K_num_traits, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
+    bm->evolTraitOriginalValues = Util_Alloc_Init_3D_Double(K_num_traits, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
+    
+    for (traitIndex = 0; traitIndex < K_num_traits; traitIndex++){
+        
+        switch (traitIndex) {
+            case growth_trait_id:  		/* Growth rate */
+                /* Intentionally not handled - this functionality is covered by other code */
+                break;
+            case consumption_trait_id:
+                /* Intentionally not handled - this functionality is covered by other code */
+                break;
+            case maturation_trait_id: 	/* Size of maturity */
+                /* Intentionally not handled - this functionality is covered by other code */
+                fprintf(stderr , "WARNING - NOT TESTED AT ALL!!!!!!");
+                break;
+            case reproduce_trait_id:  	/* Reproductive investment - TODO: Will need to make this have a genetic component */
+                speciesParamIndex = FSP_id;
+                fprintf(stderr , "WARNING - NOT TESTED AT ALL!!!!!!");
+                
+                break;
+            case temp_trait_id:  		/* Temperature tolerance - will need to cover range and effect */
+                // TODO: Need to diversify how these traits work or have co-evolution of traits; and allow options for bounds to expand (i.e. not just one end of window of tolerance to move but both)
+                fprintf(stderr , "WARNING - NOT TESTED AT ALL!!!!!!");
+                if (bm->flag_bound_change)
+                    speciesParamIndex = max_move_temp_id;
+                else
+                    speciesParamIndex = q10_optimal_temp_id;
+                break;
+            case pH_trait_id:  			/* pH tolerance and level of impact - will need to cover range and effect  */
+                // TODO: As with temperature will need to make this have a genetic component and deal with more aspects of the traits
+                fprintf(stderr , "WARNING - NOT TESTED AT ALL!!!!!!");
+                
+                if (bm->flag_bound_change)
+                    speciesParamIndex = pH_constB_id;
+                else
+                    speciesParamIndex = pH_constA_id;
+                break;
+            case salt_trait_id:			/* Salinity tolerance - will need to cover range and effect  */
+                fprintf(stderr , "WARNING - NOT TESTED AT ALL!!!!!!");
+                // TODO: As with temperature will need to make this have a genetic component and deal with more aspects of the traits
+                if (bm->flag_bound_change)
+                    speciesParamIndex = min_move_salt_id;
+                else
+                    speciesParamIndex = salt_correction_id;
+                break;
+            case rsmid_trait_id:  		/* RSmid - age at half the RN/SN maximum */
+                speciesParamIndex = RSmid_id;
+                break;
+            case rsprop_trait_id:
+                speciesParamIndex = RSprop_id;
+                break;
+                
+            default:
+                quit(" No such trait functional added as yet\n");
+                break;
+        }
+        
+        for (species = 0; species < bm->K_num_tot_sp; species++) {
+            
+            if (DNA[species].trait_active[traitIndex] > 0){
+                /* Get the value from the species parameter */
+                speciesValue = FunctGroupArray[species].speciesParams[speciesParamIndex];
+                for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
+                    
+                    b = (int)floor(cohort / FunctGroupArray[species].numGeneTypes);
+                    ngene = cohort - (b * FunctGroupArray[species].numGeneTypes);
+                    
+                    stdev_map_param = DNA[species].stdev_gene_map[ngene];
+                    sp_std_dev = FunctGroupArray[species].speciesParams[trait_variance_id];
+                    final_val = speciesValue + sp_std_dev * stdev_map_param * speciesValue;
+                    
+                    /* Store the original and current values */
+                    bm->evolTraitValues[species][cohort][traitIndex] = final_val;
+                    bm->evolTraitOriginalValues[species][cohort][traitIndex] = final_val;
+                    
+                   // fprintf(bm->logFile ,"bm->evolTraitValues[species = %s][cohort = %d][traitIndex = %d] = %e\n",
+                   //         FunctGroupArray[species].groupCode, cohort, traitIndex, bm->evolTraitValues[species][cohort][traitIndex]);
+                    
+                    
+                }
+            }
+            
+        }
+    }
+    
+    return;
 }

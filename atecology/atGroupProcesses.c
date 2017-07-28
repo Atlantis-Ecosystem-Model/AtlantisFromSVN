@@ -871,7 +871,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 	if ( FunctGroupArray[guild].groupAgeType == BIOMASS )
 		spawn_now = 0;
 	else
-		spawn_now = (int) (EMBRYO[guild].Spawn_Now[cohort][expect_id]);
+		spawn_now = (int) (EMBRYO[guild].Spawn_Now[cohort][EMBRYO[guild].next_spawn]);
 
 	switch(habitatType){
 	case WC:
@@ -1012,7 +1012,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 
 		stage = FunctGroupArray[guild].cohort_stage[cohort];
 		if ((FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) && (stage == adult_id)) {
-			if ((int) (EMBRYO[guild].Spawn_Now[cohort][expect_id] == TRUE))
+			if ((int) (EMBRYO[guild].Spawn_Now[cohort][EMBRYO[guild].next_spawn] == TRUE))
 				//mat_pcnt = FunctGroupArray[guild].INVpopratio[juv_id][adult_id];
 				mat_pcnt = FunctGroupArray[guild].scaled_FSPB[stage];  // Should really be this as in the mature age class
 				//mat_pcnt = 1.0;
@@ -1129,7 +1129,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 	if ( FunctGroupArray[guild].groupAgeType == BIOMASS )
 		spawn_now = 0;
 	else
-		spawn_now = (int) (EMBRYO[guild].Spawn_Now[cohort][expect_id]);
+		spawn_now = (int) (EMBRYO[guild].Spawn_Now[cohort][EMBRYO[guild].next_spawn]);
 
 	Si = tracerArray[Si_i];
 	Fe = tracerArray[MicroNut_i];
