@@ -267,7 +267,7 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
 	int nspawn = 0;
 	int i, j, k, layerk, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, VarTime1,
 		VarTime2, stock_id = 0, diffdeep, cohort, flagdem, diff, mid, den,
-		basecohort, stage, wrap_this, stid, stepsize, num_steps, day_to_check,
+		basecohort, stage,  stid, stepsize, num_steps, day_to_check,
 		temp_val, temp_val_start, temp_val_end, ngene, bcohort, chrt,
         start_i, countback_spawn, countback_recruit, prm_spawn, yr_counter;
 	int larval_queue_extension = 0;
@@ -275,6 +275,7 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
     int recruit_sp = (int) (FunctGroupArray[sp].speciesParams[flagrecruit_id]);
     double prod_scalar = 1.0;
     double maxstock = (double)(FunctGroupArray[sp].numStocks);
+
 
 	double *adults_spawning = (double *) alloc1d(bm->K_num_stocks_per_sp);
 
@@ -481,7 +482,7 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                  */
                 
                 // Check if larval period > 364 days (would have wrapped in old code, needed to set up values in first_year)
-                wrap_this = 0;
+                // = 0;
                 EMBRYO[sp].wraps[cohort] = 0;
 
                 // Things get messy if end day falls write on the calendar rollover so trim as needed
@@ -493,7 +494,6 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                 }
                 // Otherwise can continue as normal by wrapping into the new year
                 if (EMBRYO[sp].EndDay[cohort][lid] > 364){
-                    wrap_this = 1;
                     EMBRYO[sp].wraps[cohort] = 1;
                 }
                 
