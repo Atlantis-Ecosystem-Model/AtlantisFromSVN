@@ -689,12 +689,12 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 					EMBRYO[species].next_larvae++;
                     EMBRYO[species].CounterNotDone = 0;  // Set to zero here for cases where spawn about the time of teh end of recruitment so don't want to be +1 on slot ID
 
-                    /*
+                    /**/
 					if (do_debug && (species == bm->which_check)) {
 						fprintf(llogfp, "Time: %e, %s has -- next_larvae now: %d\n",
 							bm->dayt, FunctGroupArray[species].groupCode, EMBRYO[species].next_larvae);
 					}
-                     */
+                     /**/
                     
 					ngene_done[ngene] = 2; // Step 2 done
 				}
@@ -1172,7 +1172,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 			temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species]
 					* stock_prop[species][stock_id]));
 
-            /*
+            /**/
 			if (do_debug && (bm->which_check == species)) {
 				fprintf( llogfp,
 					"Time: %e, box%d-%d, species %s, ngene: %d, stock: %d, temprec: %e, recSTOCK: %e, BHalpha: %e, Larvae: %e, BHbeta: %e, totfish: %e, stock_prop: %e)\n",
@@ -1181,7 +1181,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 						EMBRYO[species].Larvae[stock_id][ngene][qid], BHbeta_sp, bm->totfishpop[species],
 						stock_prop[species][stock_id]);
 			}
-             */
+             /**/
 			break;
         case BevHolt_num_recruit: /* Beverton-Holt stock-recruit relationship - numbers only case */
             temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp  + recSTOCK[species][stock_id] * EMBRYO[species].Larvae[stock_id][ngene][qid]));
@@ -2560,9 +2560,9 @@ void Update_Age_Distrib(MSEBoxModel *bm, int species, int stock_id, int sp_ddepe
 	double *totsum;
 	double *totksum;
 	int NumCohort = FunctGroupArray[species].numCohortsXnumGenes;
-	int do_debug = 0;
+	//int do_debug = 0;
 
-	if(((bm->nbox < bm->checkbox) || (bm->current_box == bm->checkbox)) && (bm->dayt > bm->checkstart) && (bm->which_check == species))
+	/*if(((bm->nbox < bm->checkbox) || (bm->current_box == bm->checkbox)) && (bm->dayt > bm->checkstart) && (bm->which_check == species))
 	//if((bm->which_check == sp) && (bm->dayt >= bm->checkstart))
 		do_debug = 1;
     
@@ -2570,7 +2570,7 @@ void Update_Age_Distrib(MSEBoxModel *bm, int species, int stock_id, int sp_ddepe
         do_debug = 1;
 
     if (bm->which_check == species)
-        do_debug = 1;
+        do_debug = 1;*/
 
 
 	if(rec_related) {
