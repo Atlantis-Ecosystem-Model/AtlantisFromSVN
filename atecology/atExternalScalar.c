@@ -169,7 +169,7 @@ void Open_Scalar_Prop(MSEBoxModel *bm, EcologyScalarData *propInput) {
 
 		nc_inq_varname(propInput->fid, i, varName);
 
-		if (strcmp(varName, "t") == 0)
+		if (strcmp(varName, "t") == 0 || strcmp(varName, "z") == 0 || strcmp(varName, "b") == 0)
 			continue;
 
 		/* Else we have a valid tracer name */
@@ -178,6 +178,7 @@ void Open_Scalar_Prop(MSEBoxModel *bm, EcologyScalarData *propInput) {
 
 		variableIndex++;
 	}
+	propInput->nvariables = variableIndex;
 
 	/* Calculate a reasonable number of time steps
 	 * to store in buffers in memory
@@ -256,7 +257,7 @@ void Match_Scalar_To_Groups(MSEBoxModel *bm, EcologyScalarData *propInput) {
 
 	for (variableIndex = 0; variableIndex < propInput->nvariables; variableIndex++) {
 
-		if (strcmp(propInput->variableName[variableIndex], "t") == 0)
+		if (strcmp(propInput->variableName[variableIndex], "t") == 0 || strcmp(propInput->variableName[variableIndex], "b") == 0 || strcmp(propInput->variableName[variableIndex], "z") == 0)
 			continue;
 
 		strcpy(str, propInput->variableName[variableIndex]);
