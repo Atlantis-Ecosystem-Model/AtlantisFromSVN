@@ -760,7 +760,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
             if (FunctGroupArray[i].isCultured)
                 FunctGroupArray[i].spawnSpeciesParams = Util_Alloc_Init_2D_Double(spawnDepParams, FunctGroupArray[i].numSpawns, 0.0);
             FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(bm->num_active_habitats, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
-
+            FunctGroupArray[i].X_RS = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			break;
 		}
 		/* Allocate memory for additional tracers */
@@ -1156,7 +1156,8 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free2d(FunctGroupArray[i].cohortSpeciesParams);
             if(FunctGroupArray[i].isCultured)
                 free2d(FunctGroupArray[i].spawnSpeciesParams);
-			free3d(FunctGroupArray[i].pSPEat);
+            free3d(FunctGroupArray[i].pSPEat);
+            free1d(FunctGroupArray[i].X_RS);
 			break;
 		}
         
