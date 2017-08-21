@@ -724,7 +724,7 @@ double Util_Get_Change_Scale(MSEBoxModel *bm, int num_changes, double **changeAr
 double Util_Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, double **changeArray) {
 
 	int changeIndex;
-	double scale = 1.0, end_date;
+	double scale = 1.0, end_date, step1  = 0.0;
 
 	for (changeIndex = 0; changeIndex < num_changes; changeIndex++) {
 
@@ -732,11 +732,18 @@ double Util_Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, doub
 
 			end_date = changeArray[changeIndex][start_id] + changeArray[changeIndex][period_id];
 
-			/* if the increase has finished then simply apply */
 			if (bm->dayt >= end_date) {
+                /* If the increase has finished then simply apply */
 				scale = scale * changeArray[changeIndex][mult_id];
 			} else {
-				scale = scale * (changeArray[changeIndex][mult_id] * ((bm->dayt - changeArray[changeIndex][start_id]) / changeArray[changeIndex][period_id]));
+                /* Else apply partial outcome */
+                if (changeArray[changeIndex][mult_id] < 1.0) {
+                    step1 = (1.0 - changeArray[changeIndex][mult_id]) * ((bm->dayt - changeArray[changeIndex][start_id]) / changeArray[changeIndex][period_id]);
+                    scale = scale * (1.0 - step1);
+                } else {
+                    step1 = (changeArray[changeIndex][mult_id] - 1.0) * ((bm->dayt - changeArray[changeIndex][start_id]) / changeArray[changeIndex][period_id]);
+                    scale = scale * (step1 + 1.0);
+                }
 			}
 		}
 	}

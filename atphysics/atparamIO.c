@@ -201,8 +201,8 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	bm->flag_age_output = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_age_output");
 	bm->fishout = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "fishout");
 
-
-
+    if (bm->flag_age_output < 2)
+        warn("Only txt based age out will be output. Set this to 2 for netcdf output\n");
 
 	if(bm->fishout && !bm->flag_fisheries_on){
 		warn("Can't have fishout turned on without the fishery model on. Have turned off fishout\n");

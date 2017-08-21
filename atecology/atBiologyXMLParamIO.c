@@ -3821,14 +3821,16 @@ void Read_Invading_Species_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
     
     if (bm->InvadersEntering ) {
         bm->InvaderEntryLayer = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "InvaderEntryLayer");
-        /* Load number of invaders to add to the system - in first invasion pulse */
-        if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "InvaderStartNums", attributeGroupNode, integer_check, "InvaderStartNums", &values, bm->nbox) == FALSE) {
-            quit("Error: Unable to find parameter 'Invading_Species/InvaderStartNums' in input file %s\n", "InvaderStartNums", fileName);
-        }
-    
+        
         n = bm->maxInvaderAge - bm->minInvaderAge;
         if (n <= 0)
             n = 1;
+        
+        /* Load number of invaders to add to the system - in first invasion pulse */
+        if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "InvaderStartNums", attributeGroupNode, integer_check, "InvaderStartNums", &values, n) == FALSE) {
+            quit("Error: Unable to find parameter 'Invading_Species/InvaderStartNums' in input file %s\n", "InvaderStartNums", fileName);
+        }
+    
         for (cohort = 0; cohort < n; cohort++) {
             bm->InvaderStartNums[cohort] = values[cohort];
         }
