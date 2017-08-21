@@ -2356,9 +2356,12 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	for (kij = 0; kij < bm->K_num_bed_types; kij++) {
 		if (Box_degradedi[bm->current_box] && bm->flagdegrade) {
 			BED_scale[kij] = Util_Get_Accumulative_Change_Scale(bm, BEDchange_max_num, BEDchange[kij]);
-			if (bm->debug == clam_debug) {
-				fprintf(llogfp, "Habitat Scaling %d in box %d scaling factor = %e\n", kij, bm->current_box, BED_scale[kij]);
+			
+            /*
+            if (bm->debug == clam_debug) {
+				fprintf(llogfp, "Time: %e Habitat Scaling bed_type %d in box %d scaling factor = %e\n", bm->dayt, kij, bm->current_box, BED_scale[kij]);
 			}
+             */
 		} else {
 			BED_scale[kij] = 1.0;
 		}
