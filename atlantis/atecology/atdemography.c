@@ -4311,21 +4311,24 @@ void Find_Final_Invert_Recruit_Distribtuion(MSEBoxModel *bm, int species, int ng
 
 			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = hab_scalar * spawned_biomass * bm->recruit_hdistrib[ngene][bm->current_box][species];
 			totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
-                
+            
+            /*
 			if(EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] > 0){
 				fprintf(llogfp,"Time: %e box%d-%d %s ngene: %d, qid: %d, num_rec: %e, hab_scalar: %e, spawned_biomass: %e, hdistrib: %e, totrecruit: %e\n",
 						bm->dayt, bm->current_box, wclayer, FunctGroupArray[species].groupCode, ngene, qid, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid],
 						hab_scalar, spawned_biomass, bm->recruit_hdistrib[ngene][bm->current_box][species], totrecruit[species][stock_id][ngene]);
 			}
+            */
 			break;
 		case at_parent_location:
 			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = hab_scalar * spawned_biomass;
 			totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
-                
+              
+            /*
             fprintf(llogfp,"Time: %e box%d-%d %s ngene: %d, qid: %d, num_rec: %e, hab_scalar: %e, spawned_biomass: %e, totrecruit: %e\n",
                 bm->dayt, bm->current_box, wclayer, FunctGroupArray[species].groupCode, ngene, qid, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid],
                 hab_scalar, spawned_biomass, totrecruit[species][stock_id][ngene]);
-                
+            */    
 			break;
 		case external_reprod:
 			if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {

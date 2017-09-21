@@ -395,7 +395,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Ecology_Annual(bm, logfp);
 		}
 
-
 		if (verbose > 1)
 			printf("Call migration of vertebrates\n");
 
@@ -409,7 +408,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		/* Calculate total vertebrates for the area and perform migrations */
 		if (bm->fishmove)
 			Ecology_Total_Verts_And_Migration(bm, bm->dt, logfp);
-
+        
 		Ecology_Invading_Species(bm, bm->dt, logfp);
         
 		if (fishtest) {
@@ -425,7 +424,6 @@ int runNextTimeStep(MSEBoxModel *bm){
 		Ecology_Invert_Migration(bm, bm->dt, logfp);
 		if (verbose > 1)
 			printf("Call ecology\n");
-
 
 		/* Do biological processes - step through biology for each box */
 		for (b = 0; b < bm->nbox; b++) {            
@@ -452,7 +450,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 				}
  			}
 		}
-		Ecology_Starve_Notice(bm, logfp);
+        
+ 		Ecology_Starve_Notice(bm, logfp);
 		Harvest_Update_Temp_Catch_Array(bm, logfp);
 
 	}
@@ -460,7 +459,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	 check_vals(&bm,newwctr,bm->wcnz,"water, after biology\n");
 	 check_vals(&bm,newsedtr,bm->sednz,"sediment, after biology\n");
 	 */
-
+    
 	if (verbose > 1)
 		printf("Call physics\n");
 
@@ -508,7 +507,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	/* Update time and step number */
 	bm->t += bm->dt;
 	bm->nt++;
-
+    
 	/* Check to see if can continue run or need to come to premature stop.
 	To do this check to see if can open dummy halt file in current directory */
 	if( (haltfp=Util_fopen(bm, "delete_to_halt_run","r")) == NULL ){

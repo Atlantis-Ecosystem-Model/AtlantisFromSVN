@@ -731,7 +731,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 	if (verbose)
 		printf("Dealing with migration\n");
-
+    
 	/* Determine current date and metabolic parameter values.
 	 Bases everything on the latitude of box 0, so don't have to worry
 	 about accidently calling a box that isn't in the geometry being used. */
@@ -740,7 +740,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	Parameter_Q10(bm, &bm->boxes[1], ldayt, 1, 0, bm->boxes[1].nz - 1, midpoint, WC, llogfp);
 
 	day_part = bm->flagday; // 1 = day time, 0 = night time
-
+    
 	/* Initialise local arrays */
 	newden_sum = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
 	counted = Util_Alloc_Init_2D_Int(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0);
@@ -762,7 +762,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	/* Determine tot numbers per cohort per species and total
 	 amount of each prey in each box of the bay. Will update the totden array. */
 	Calculate_Prey_Values(bm, preyamt, llogfp);
-
+    
 	/* Check for desired cohorts for each fishery */
 	if (bm->flag_fisheries_on) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -816,7 +816,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	**/
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isVertebrate == TRUE) {
+ 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			flagimposecatch = (int) (FunctGroupArray[sp].speciesParams[flagimpose_id]);
 			flagsp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 

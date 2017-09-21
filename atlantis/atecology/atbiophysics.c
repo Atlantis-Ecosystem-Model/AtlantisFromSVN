@@ -511,7 +511,6 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 	double base_pH;
 	double *Y1; /* Pointer to initial variables of a WC or SED cell */
 
-
 	/* make sure we grab the tracers for the correct layer type */
 	if(flagmodel == WC)
 		Y1 = (double*) pBox->tr[clayer];
@@ -579,7 +578,6 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 
 		//fprintf(bm->logFile, "Time %e, box %d, layer %d, H2Otemp = %e\n", bm->dayt, pBox->n, clayer, H2Otemp);
 
-
 		/* If need be determine correction for depth */
 		if ((numwclayer > 1)  && (bm->flagmodeltemp > 0)){
 			/* Shape of this depth temperature relationship is due to fitting trendline
@@ -604,17 +602,21 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		 */
 		current_SALT = Y1[Salinity_i];
 
-		/* Get pH values  - if required values are scaled in this function*/
-		base_pH = pH_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, llogfp);
+        if (bm->track_pH) {
+            /* Get pH values  - if required values are scaled in this function*/
+            base_pH = pH_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, llogfp);
 
-		Y1[pH_i] = base_pH;
-		current_PH = base_pH;
+            Y1[pH_i] = base_pH;
+        } else {
+            base_pH = 8.0;
+        }
+        current_PH = base_pH;
 
 		/* Update checked counter */
 		bm->checkedalready[pBox->n][clayer + flagmodel * bm->wcnz]++;
 
 	}
-
+    
 	return;
 }
 

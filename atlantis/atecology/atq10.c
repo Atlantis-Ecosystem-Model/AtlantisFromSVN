@@ -138,10 +138,9 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	int sp;
 	if (verbose > 0)
 		printf("Doing param Q10\n");
-
+    
 	/* get the temperature at this depth */
 	Properties_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, llogfp);
-
 
 	/* Calculate the default Tcorr value and current temperature for the species Tcorr calculations*/
 	if (bm->flagq10) {
