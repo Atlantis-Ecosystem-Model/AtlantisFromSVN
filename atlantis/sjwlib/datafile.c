@@ -1638,7 +1638,7 @@ void df_shift_data(Datafile *df, Variable *v, int nrecs) {
 	int dir = (nrecs < 0) ? 1 : -1;
 	int nstart = v->start_record;
 
-	nrecs = (int) fabs(nrecs);
+	nrecs = (int) abs(nrecs);
 	/* Only scroll if necessary */
 	if ((nrecs == 0) || (!v->dim_as_record) || (v->data == NULL))
 		return;

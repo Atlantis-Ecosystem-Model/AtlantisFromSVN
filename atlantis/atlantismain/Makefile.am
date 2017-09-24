@@ -1,10 +1,10 @@
 include $(top_srcdir)/PreRules.am
 
-bin_PROGRAMS   = atlantisNew
-atlantisNewdir=$(includedir)/atlantismain
-atlantisNew_SOURCES = atlantismain.c atlantisboxmodel.h
+bin_PROGRAMS   = atlantisNewUpwell
+atlantisNewUpwelldir=$(includedir)/atlantismain
+atlantisNewUpwell_SOURCES = atlantismain.c atlantisboxmodel.h
 
-atlantisNew_LDADD = -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage -latharvest \
+atlantisNewUpwell_LDADD = -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage -latharvest \
     -latimplementation -latphysics -latConvertAtlantis -latlantisutil  -lsjwlib
 
 SVNWCPATH = -D'ATLANTIS_WCPATH="$(shell svn info  ../| grep URL | sed  's/URL: //g')"'
@@ -24,7 +24,7 @@ LIBDIRS = -L$(top_srcdir)/atassess -L$(top_srcdir)/atecology \
 	-L$(top_srcdir)/atphysics -L$(top_srcdir)/ConvertAtlantis \
 	-L$(top_srcdir)/sjwlib 
 	
-atlantisNew_DEPENDENCIES =  $(top_srcdir)/atassess/libatassess.a  $(top_srcdir)/atphysics/libatphysics.a \
+atlantisNewUpwell_DEPENDENCIES =  $(top_srcdir)/atassess/libatassess.a  $(top_srcdir)/atphysics/libatphysics.a \
      $(top_srcdir)/atecology/libatecology.a  $(top_srcdir)/ateconomic/libateconomic.a \
      $(top_srcdir)/atharvest/libatharvest.a $(top_srcdir)/atimplementation/libatimplementation.a \
      $(top_srcdir)/atmanage/libatmanage.a   \
@@ -32,9 +32,9 @@ atlantisNew_DEPENDENCIES =  $(top_srcdir)/atassess/libatassess.a  $(top_srcdir)/
      $(top_srcdir)/atlantisUtil/libatlantisutil.a    $(top_srcdir)/sjwlib/libsjwlib.a  
      
      
-atlantisNew_LDFLAGS =  $(LIBDIRS) $(shell pkg-config --libs libxml-2.0)
+atlantisNewUpwell_LDFLAGS =  $(LIBDIRS) $(shell pkg-config --libs libxml-2.0)
      
-atlantisNew_INCLUDES = 	-I$(top_srcdir)/atassess/include -I$(top_srcdir)/atecology/include \
+atlantisNewUpwell_INCLUDES = 	-I$(top_srcdir)/atassess/include -I$(top_srcdir)/atecology/include \
 	-I$(top_srcdir)/ateconomic/include -I$(top_srcdir)/atlantisUtil/include -I$(top_srcdir)/atlantismain/include \
 	-I$(top_srcdir)/atharvest/include -I$(top_srcdir)/atimplementation/include \
 	-I$(top_srcdir)/atmanage/include -I$(top_srcdir)/atphysics/include -I$(top_srcdir)/ConvertAtlantis/include \
@@ -43,30 +43,30 @@ atlantisNew_INCLUDES = 	-I$(top_srcdir)/atassess/include -I$(top_srcdir)/atecolo
 	
 if BROKER_LINK_ENABLED
 LIBDIRS += -L$(top_srcdir)/atbrokerlink
-atlantisNew_LDADD += -lbrokerlink -lzmq -lprotobuf-c
-atlantisNew_INCLUDES += -I$(top_srcdir)/abrokerlink/include
-atlantisNew_DEPENDENCIES +=  $(top_srcdir)/atbrokerlink/libbrokerlink.a
+atlantisNewUpwell_LDADD += -lbrokerlink -lzmq -lprotobuf-c
+atlantisNewUpwell_INCLUDES += -I$(top_srcdir)/abrokerlink/include
+atlantisNewUpwell_DEPENDENCIES +=  $(top_srcdir)/atbrokerlink/libbrokerlink.a
 endif
 
 if LINK_ENABLED
 LIBDIRS += -L$(top_srcdir)/atbrokerlink
-atlantisNew_LDADD += -latlink -lcsoap -lnanohttp
-atlantisNew_INCLUDES += -I$(top_srcdir)/abrokerlink/include
-atlantisNew_DEPENDENCIES +=  $(top_srcdir)/atbrokerlink/libbrokerlink.a
+atlantisNewUpwell_LDADD += -latlink -lcsoap -lnanohttp
+atlantisNewUpwell_INCLUDES += -I$(top_srcdir)/abrokerlink/include
+atlantisNewUpwell_DEPENDENCIES +=  $(top_srcdir)/atbrokerlink/libbrokerlink.a
 endif
 
 if CLAM_LINK_ENABLED
 LIBDIRS += -L$(top_srcdir)/atCLAMLink
-atlantisNew_LDADD += -latCLAMLink 
-atlantisNew_INCLUDES += -I$(top_srcdir)/atCLAMLink/include
-atlantisNew_DEPENDENCIES +=  $(top_srcdir)/atCLAMLink/libatCLAMLink.a
+atlantisNewUpwell_LDADD += -latCLAMLink 
+atlantisNewUpwell_INCLUDES += -I$(top_srcdir)/atCLAMLink/include
+atlantisNewUpwell_DEPENDENCIES +=  $(top_srcdir)/atCLAMLink/libatCLAMLink.a
 endif
 
 library_includedir=$(includedir)/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/$(PACKAGE_NAME)
 library_include_HEADERS = include/atlantisboxmodel.h
 
 pkgconfigdir = $(libdir)/pkgconfig
-pkgconfig_DATA = atlantisNew.pc
+pkgconfig_DATA = atlantisNewUpwell.pc
 
 
 

@@ -36,6 +36,9 @@
  02-08-2011 Bec Gorton
  Split the TempSaltData structure into a structure per property so we can add pH.
 
+ 12-09-2017 Beth Fulton
+ Building off force tracer structures to allow forcing of vertical mixing
+ 
  *********************************************************************/
 
 #include <stdio.h>
@@ -147,6 +150,7 @@ void tempsalt_init(MSEBoxModel *bm) {
 		/* Set the min and max values */
 		bm->saltinput.min_value = -10;
 		bm->saltinput.max_value = 50;
+		
 	}
 	/* Change to not quit if this value is not read in - ensures backward compatibility */
 	set_keyprm_errfn(warn);
@@ -178,6 +182,31 @@ void tempsalt_init(MSEBoxModel *bm) {
 		}
 	}
 
+    set_keyprm_errfn(warn);
+	readkeyprm_i(fp, "use_VertMixFiles", &bm->use_VertMixfiles);
+	set_keyprm_errfn(quit);
+	if (bm->use_VertMixfiles) {
+		/* Read the number of files */
+		readkeyprm_i(fp, "nvertMixScalarfiles", &bm->VertMixinput.nFiles);
+		if (bm->VertMixinput.nFiles < 1)
+			quit("tempsalt_init: Must be at least 1 verMixScalar input file (%d in %s)\n", bm->VertMixinput.nFiles, bm->forceIfname);
+
+		/* Allocate memory for file names if necessary */
+		bm->VertMixinput.fname = c_alloc2d(BMSLEN, bm->VertMixinput.nFiles);
+		bm->VertMixinput.variableName = c_alloc1d(BMSLEN);
+		sprintf(bm->VertMixinput.variableName, "vertMixScalar");
+		bm->VertMixinput.tracerID = -1;
+		bm->VertMixinput.min_value = 0;
+		bm->VertMixinput.max_value = 10000000;
+
+		/* Read the list of files */
+		for (i = 0; i < bm->VertMixinput.nFiles; i++) {
+			char key[BMSLEN];
+			sprintf(key, "vertMixScalar%d.name", i);
+			readkeyprm_s(fp, key, bm->VertMixinput.fname[i]);
+		}
+	}
+
 	init_forceTracers(bm, fp);
 
 	/* Close the parameter file */
@@ -196,8 +225,16 @@ void tempsalt_init(MSEBoxModel *bm) {
 		open_phyprop(bm, &(bm->saltinput));
 	}
 	if (bm->use_pHfiles) {
+		bm->pHinput.curFile = 0;
 		open_phyprop(bm, &(bm->pHinput));
 	}
+    if (bm->use_VertMixfiles) {
+        bm->VertMixinput.curFile = 0;
+        open_phyprop(bm, &(bm->VertMixinput));
+        bm->VertMixinput.isBoxValue = TRUE;
+        bm->VertMixinput.is_valid_z = FALSE;
+        bm->VertMixinput.boxValueIndex = VERTMIX_ID;
+    }
 
 	/* Read first set of data */
 	if (bm->use_tempfiles) {
@@ -209,6 +246,9 @@ void tempsalt_init(MSEBoxModel *bm) {
 	if (bm->use_pHfiles) {
 		get_property(bm, &(bm->pHinput));
 	}
+    if (bm->use_VertMixfiles) {
+        get_property(bm, &(bm->VertMixinput));
+    }
 
 	if (bm->use_forceTracers) {
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
@@ -250,7 +290,7 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 		readkeyprm_sarray(fp, "tracerNames", &buf, &size);
 
 
-		bm->forceTracerInput = (PhyPropertyData *) malloc(sizeof(PhyPropertyData) * bm->numForceTracers);
+		bm->forceTracerInput = (PhyPropertyData *) malloc(sizeof(PhyPropertyData) * (long unsigned int)bm->numForceTracers);
 
 		/* Now read in the files for each tracer */
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
@@ -259,7 +299,7 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 
 			bm->forceTracerInput[tracerIndex].fname = c_alloc2d(BMSLEN, bm->tempinput.nFiles);
 			bm->forceTracerInput[tracerIndex].variableName = c_alloc1d(BMSLEN);
-
+            bm->forceTracerInput[tracerIndex].isBoxValue = FALSE;	/* By default this is not a box variable value */
 
 			strcpy(bm->forceTracerInput[tracerIndex].variableName, buf[tracerIndex]);
 
@@ -285,7 +325,15 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 				readkeyprm_s(fp, key, bm->forceTracerInput[tracerIndex].fname[i]);
 			}
 
+			sprintf(key, "%s_rewind", bm->forceTracerInput[tracerIndex].variableName);
+
+			readkeyprm_i(fp, key, &bm->forceTracerInput[tracerIndex].rewind);
+
 			bm->forceTracerInput[tracerIndex].curFile = 0;
+
+			/* property to specify if this is a 2D or 3D property -assume for now all are 3D.*/
+			/* if required in the future we can allow users to specify */
+			bm->forceTracerInput[tracerIndex].is_valid_z = TRUE;
 
 			free(buf[tracerIndex]);
 		}
@@ -306,6 +354,11 @@ void freeTempSalt(MSEBoxModel *bm) {
 	free(bm->SaltLayerScalar);
 	free(bm->pHLayerScalar);
 
+	if (bm->use_VertMixfiles) {
+		c_free2d(bm->VertMixinput.fname);
+		c_free1d(bm->VertMixinput.variableName);
+		close_phyprop(bm, &(bm->VertMixinput));
+	}
 	if (bm->use_pHfiles) {
 		c_free2d(bm->pHinput.fname);
 		c_free1d(bm->pHinput.variableName);
@@ -344,10 +397,19 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	int totnz = bm->wcnz + bm->sednz;
 	doubleINPUT *value;
 	doubleINPUT ***array;
+	doubleINPUT **array2D;
 
 	ncopts = NC_VERBOSE | NC_FATAL;
 	/* Have we finished this temperature file? */
 	if (tstepnum >= propInput->nstep) {
+	
+		/* Are we at the end of the files  - check to see if we should be rewinding*/
+		if((propInput->curFile + 1 >= propInput->nFiles) && propInput->rewind == FALSE){
+			fprintf(bm->logFile, "Returning prop %s\n",  propInput->variableName);
+			propInput->atEnd = TRUE;
+			return;
+		}
+
 		/* Yes - close it and open the next one */
 		close_phyprop(bm, propInput);
 
@@ -370,6 +432,13 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		long start[3];
 		long count[3];
 
+		/* only allocate the data array that we are going to use */
+		if(propInput->is_valid_z == TRUE){
+			array = alloc3dInput(bm->wcnz + bm->sednz, bm->nbox, min(propInput->nbuf, propInput->nstep-tstepnum));
+		} else {
+			array2D = alloc2dInput(bm->nbox, min(propInput->nbuf, propInput->nstep-tstepnum));
+		}
+
 		start[0] = tstepnum;
 		start[1] = 0;
 		start[2] = 0;
@@ -381,15 +450,32 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		for (i = 0; i < propInput->nbuf; i++)
 			propInput->tbuf[i] = (double) value[i];
 
-		ncvarget(propInput->fid, propInput->prop_vid, start, count, array[0][0]);
+		if(propInput->is_valid_z == TRUE) {
+			ncvarget(propInput->fid, propInput->prop_vid, start, count, array[0][0]);
+		} else {
+			ncvarget(propInput->fid, propInput->prop_vid, start, count, array2D[0]);
+		}
+		
 		for (i = 0; i < count[0]; i++) {
 			for (j = 0; j < count[1]; j++) {
-				for (k = 0; k < count[2]; k++) {
-					propInput->valuebuf[i][j][k] = (double) array[i][j][k];
-					/* Check the value */
-					if (propInput->valuebuf[i][j][k] != propInput->missing_value && ( propInput->valuebuf[i][j][k] > propInput->max_value || propInput->valuebuf[i][j][k] < propInput->min_value)) {
+				if(propInput->is_valid_z == FALSE){
+					/* just use the 0 z slot */
+					propInput->valuebuf[i][j][0] = (double) array2D[i][j];
+                    
+                    /* Check the value */
+					if (propInput->valuebuf[i][j][0] > propInput->max_value || propInput->valuebuf[i][j][0] < propInput->min_value) {
 						quit("Hydro property %s value %f, is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName,
+								propInput->valuebuf[i][j][0], propInput->min_value, propInput->max_value, j, 0, i);
+					}
+
+				} else {
+					for (k = 0; k < count[2]; k++) {
+						propInput->valuebuf[i][j][k] = (double) array[i][j][k];
+						/* Check the value */
+						if (propInput->valuebuf[i][j][k] != propInput->missing_value && ( propInput->valuebuf[i][j][k] > propInput->max_value || propInput->valuebuf[i][j][k] < propInput->min_value)) {
+							quit("Hydro property %s value %f, is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName,
 								propInput->valuebuf[i][j][k], propInput->min_value, propInput->max_value, j, k, i);
+						}
 					}
 				}
 			}
@@ -397,6 +483,13 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 
 		propInput->bufstart = tstepnum;
 		propInput->bufend = tstepnum + count[0] - 1;
+		
+		if(propInput->is_valid_z == TRUE){
+			free3dInput(array);
+		} else {
+			free2dInput(array2D);
+		}
+		
 	}
 
 	/* Data must now be in buffers, so adjust pointers */
@@ -419,7 +512,7 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		}
 	}
 
-	free3dInput(array);
+	//free3dInput(array);
 	free1dInput(value);
 }
 
@@ -451,13 +544,18 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	/* Open the file */
 
 	if ((propInput->fid = Util_ncopen(bm->inputFolder, propInput->fname[propInput->curFile], NC_NOWRITE)) < 0)
-		quit("open_phyprop: Can't open temperature input data file %s\n", propInput->fname[propInput->curFile]);
+		quit("open_phyprop: Can't open netcdf input data file %s\n", propInput->fname[propInput->curFile]);
 
 	/* Inquire about this file */
 	ncopts = NC_VERBOSE; // | NC_FATAL;
 	ncinquire(propInput->fid, &ndims, &nvars, &natts, &recdim);
-	if (ndims < 3)
-		quit("open_phyprop: not enough dimensions in %s\n", propInput->fname[propInput->curFile]);
+	if(propInput->is_valid_z == TRUE){
+		if (ndims < 3)
+			quit("open_phyprop: not enough dimensions in %s\n", propInput->fname[propInput->curFile]);
+	}else{
+		if (ndims < 2)
+			quit("open_phyprop: not enough dimensions in %s\n", propInput->fname[propInput->curFile]);
+	}
 	if (nvars < 2)
 		quit("open_phyprop: not enough variables in %s\n", propInput->fname[propInput->curFile]);
 
@@ -468,17 +566,22 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		quit("open_phyprop: t dimension not unlimited in %s\n", propInput->fname[propInput->curFile]);
 	if ((propInput->b_did = ncdimid(propInput->fid, "b")) == -1)
 		quit("open_phyprop: no b dimension in %s\n", propInput->fname[propInput->curFile]);
-	if ((propInput->z_did = ncdimid(propInput->fid, "z")) == -1)
-		quit("open_phyprop: no z dimension in %s\n", propInput->fname[propInput->curFile]);
+	/* if this value is valid in z dimemension then include as well */
+	if(propInput->is_valid_z == TRUE){
+		if ((propInput->z_did = ncdimid(propInput->fid, "z")) == -1)
+			quit("open_phyprop: no z dimension in %s\n", propInput->fname[propInput->curFile]);
+	}
 
 	/* Get dimension sizes and check against geometry */
 	ncdiminq(propInput->fid, propInput->b_did, NULL, &n);
 	if (n != bm->nbox)
 		quit("open_phyprop: Number of boxes (%ld) in %s doesn't match geometry (%d)\n", n, propInput->fname[propInput->curFile], bm->nbox);
 
-	ncdiminq(propInput->fid, propInput->z_did, NULL, &n);
-	if (n != bm->wcnz + bm->sednz)
-		quit("open_phyprop: Number of layers (%ld) in %s doesn't match geometry (%d)\n", n, propInput->fname[propInput->curFile], (bm->wcnz + bm->sednz));
+	if(propInput->is_valid_z == TRUE){
+		ncdiminq(propInput->fid, propInput->z_did, NULL, &n);
+		if (n != bm->wcnz + bm->sednz)
+			quit("open_phyprop: Number of layers (%ld) in %s doesn't match geometry (%d)\n", n, propInput->fname[propInput->curFile], (bm->wcnz + bm->sednz));
+	}
 
 	/* Check that time units and steps match this model */
 	propInput->t_vid = ncvarid(propInput->fid, "t");
@@ -513,28 +616,39 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	ncvarinq(propInput->fid, propInput->prop_vid, NULL, &daty, &ndims, dims, &natts);
 	if (nctypelen(daty) != sizeof(doubleINPUT))
 		quit("open_phyprop: Type of temperature variable doesn't match model\n");
-	if (ndims != 3 || dims[0] != propInput->t_did || dims[1] != propInput->b_did || dims[2] != propInput->z_did)
-		quit("open_phyprop: %s variable has incorrect dimensions\n", propInput->variableName);
+	if (propInput->is_valid_z == TRUE) {		
+		if (ndims != 3 || dims[0] != propInput->t_did || dims[1] != propInput->b_did || dims[2] != propInput->z_did)
+			quit("open_phyprop: %s variable has incorrect dimensions\n", propInput->variableName);
+	} else {
+		if (ndims != 2 || dims[0] != propInput->t_did || dims[1] != propInput->b_did)
+			quit("open_phyprop: %s variable has incorrect dimensions\n", propInput->variableName);
+	}
 
 	/* Calculate a reasonable number of time steps
 	 * to store in buffers in memory
 	 */
-	bytes = sizeof(double) * bm->nbox * bm->wcnz;
+	bytes = (long int)sizeof(double) * (long int)bm->nbox * (long int)bm->wcnz;
 	propInput->nbuf = min(MAXBUFMEM/bytes, propInput->nstep);
 	if (propInput->nbuf < 1)
 		propInput->nbuf = 1;
 
 	/* Allocate memory for data buffers */
 	propInput->tbuf = alloc1d(propInput->nbuf);
-	propInput->valuebuf = (double ***) alloc3d(bm->wcnz + bm->sednz, bm->nbox, propInput->nbuf);
+	if(propInput->is_valid_z == TRUE){
+		propInput->valuebuf = (double ***) alloc3d(bm->wcnz + bm->sednz, bm->nbox, propInput->nbuf);
+	} else {
+		/* allocate a single value in the z dimemsion for easy code resue */
+		propInput->valuebuf = (double ***) alloc3d(1, bm->nbox, propInput->nbuf);
+	}
 
 	/* Signify that buffers are empty */
 	propInput->bufstart = -1;
 	propInput->bufend = -1;
 	propInput->nextrec = 0;
+	propInput->atEnd = FALSE;
 
 	/* Get the missing value */
-	if(strcmp(propInput->variableName, "temperature") != 0 && strcmp(propInput->variableName, "salinity") != 0){
+	if(strcmp(propInput->variableName, "temperature") != 0 && strcmp(propInput->variableName, "salinity") != 0 != 0 && strcmp(propInput->variableName, "vertMixScalar") != 0){
 		status = ncattinq(propInput->fid, propInput->prop_vid, "missing_value", &daty, &len);
 		if (nctypelen(daty) != sizeof(doubleINPUT))
 			quit("open_phyprop: %s missing_value attribute wrong type\n", propInput->variableName);
@@ -790,41 +904,65 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 		/* Loop over each box to check temperatures */
 		for (b = 0; b < bm->nbox; b++) {
 			Box *bp = &bm->boxes[b];
-			/* Loop through water column */
-			for (k = 0; k < bp->nz; k++) {
+            if(inputData->is_valid_z == TRUE){
+                /* Loop through water column */
+                for (k = 0; k < bp->nz; k++) {
 
-				if(inputData->dataBuffer[b][k] != inputData->missing_value){
-					newwc[b][k][inputData->tracerID] = inputData->dataBuffer[b][k];
-					if (!_finite(newwc[b][k][inputData->tracerID])) {
-						quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][k][inputData->tracerID]);
-					}
-					fprintf(bm->logFile, "%s in box %d:%d is set to %e\n", inputData->variableName, b, k, newwc[b][k][inputData->tracerID]);
-				}
-			}
-			/* Loop through sediment columns */
-			for (k = 0; k < bp->sm.nz; k++) {
+                    if(inputData->dataBuffer[b][k] != inputData->missing_value){
+                        newwc[b][k][inputData->tracerID] = inputData->dataBuffer[b][k];
+                        if (!_finite(newwc[b][k][inputData->tracerID])) {
+                            quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][k][inputData->tracerID]);
+                        }
+                        fprintf(bm->logFile, "%s in box %d:%d is set to %e\n", inputData->variableName, b, k, newwc[b][k][inputData->tracerID]);
+                    }
+                }
+                /* Loop through sediment columns */
+                for (k = 0; k < bp->sm.nz; k++) {
 
-				if(inputData->dataBuffer[b][k + bm->wcnz] != inputData->missing_value){
-					newsedtr[b][k][inputData->tracerID] = inputData->dataBuffer[b][k + bm->wcnz];
+                    if(inputData->dataBuffer[b][k + bm->wcnz] != inputData->missing_value){
+                        newsedtr[b][k][inputData->tracerID] = inputData->dataBuffer[b][k + bm->wcnz];
 
 
-					if (!_finite(newsedtr[b][k][inputData->tracerID])) {
-						quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newsedtr[b][k][inputData->tracerID]);
-					}
-					/*fprintf(bm->logFile, "Time %e: %s in box %d:sediment layer %d is set to %e, inputData->tleft= %e, rewind = %d\n",
+                        if (!_finite(newsedtr[b][k][inputData->tracerID])) {
+                            quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newsedtr[b][k][inputData->tracerID]);
+                        }
+                        /*fprintf(bm->logFile, "Time %e: %s in box %d:sediment layer %d is set to %e, inputData->tleft= %e, rewind = %d\n",
 							bm->dayt, inputData->variableName, b, k, newsedtr[b][k][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);*/
+                    }
 				}
-			}
+            } else {
+                /* We are just looking at 1D data */
+                
+                /* Check the value read in is valid - otherwise quit now - non NAN values allowed ! */
+                if (!_finite(inputData->dataBuffer[b][0])) {
+                    quit("%s in %d:%d at time %e is not finite %e\n", inputData->variableName, b, k, bm->dayt, inputData->dataBuffer[b][0]);
+                }
+                
+                if(inputData->isBoxValue == TRUE){
+                    switch(inputData->boxValueIndex){
+                        case VERTMIX_ID:
+                            bm->boxes[b].vmix_scale = inputData->dataBuffer[b][0];
+                            break;
+                    }
+                } else {
+                    /* This option not covered yet */
+                    quit("tracerForcingBM: This option not available for %s yet - ask developers to recode\n", inputData->variableName);
+                    
+                }
+                
+            }
 		}
 
 		inputData->tleft -= dt;
 		tleft -= dt;
 	}
 
-	/* Get more temperature data if necessary, so that temperature time
+	/* Get more data if necessary, so that time
 	 * is updated appropriately
 	 */
-	if (inputData->tleft <= 0)
-		get_property(bm, inputData);
+	if (inputData->rewind == TRUE){
+		if (inputData->tleft <= 0)
+			get_property(bm, inputData);
+	}
 }
 

@@ -48,7 +48,7 @@ void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 	double eddy_scale = 0;
 	double *c = alloc1d(bm->wcnz);
 	double *mrate = alloc1d(bm->wcnz); /* Temporary storage of rates */
-	double cvol, wvol, lvol, seasonal_scale;
+	double cvol, wvol, lvol, seasonal_scale, vertmix_scale;
 	double nowtime = bm->t / 86400.0;
 
 	if (verbose)
@@ -77,10 +77,16 @@ void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 
 		if(eddy_scale < 0.0)
 			eddy_scale = 0.0;
-
+        
+        /* Get vertical mixing scalar - if variable through time */
+        vertmix_scale = 1.0;
+        if (bm->use_VertMixfiles) {
+            vertmix_scale = bp->vmix_scale;
+        }
+        
 		/* Calculate total mixing rate (m3 s-1) from lower layer up */
 		for (k = 0; k < bp->nz; k++){
-			mrate[k] = bm->mix_injection * bp->vertmix * eddy_scale * seasonal_scale * bp->volume[k];
+			mrate[k] = bm->mix_injection * bp->vertmix * vertmix_scale * eddy_scale * seasonal_scale * bp->volume[k];
 		}
 
 		/* Reset bottom rate to zero as can't upwell from the sediments here */

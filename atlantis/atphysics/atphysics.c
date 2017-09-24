@@ -599,9 +599,12 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	 * of calculated exchanges in multilayed model geometries.
 	 * Allows for upwelling even when only explicitly
 	 * have horizontal transport information */
-	if (bm->vert_mix == 1)
+    if (bm->vert_mix == 1){
+        if (bm->use_VertMixfiles)
+            tracerForcingBM(bm, newwctr, newsedtr, &(bm->VertMixinput));
 		vertical_mixing(bm, newwctr);
-
+    }
+    
 	/* Transport, water column.
 	 * This should be the last of the explicit physics processes
 	 * to be done.

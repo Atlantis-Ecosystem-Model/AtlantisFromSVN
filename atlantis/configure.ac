@@ -176,7 +176,7 @@ AC_CONFIG_FILES([Makefile
              ateconomic/Makefile
              atlantisUtil/Makefile
              atlantismain/Makefile 
-             atlantismain/atlantisNew.pc
+             atlantismain/atlantisNewUpwell.pc
              atlink/Makefile
              atbrokerlink/Makefile
              atCLAMLink/Makefile                
