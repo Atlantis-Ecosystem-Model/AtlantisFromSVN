@@ -406,7 +406,7 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	/* Have we finished this temperature file? */
 	if (tstepnum >= propInput->nstep) {
 	
-		/* Are we at the end of the files  - check to see if we should be rewinding*/
+		/* Are we at the end of the files  - check to see if we should be rewinding */
 		if((propInput->curFile + 1 >= propInput->nFiles) && propInput->rewind == FALSE){
 			fprintf(bm->logFile, "Returning prop %s\n",  propInput->variableName);
 			propInput->atEnd = TRUE;
@@ -719,13 +719,13 @@ void temperatureBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr) {
 	int b = 0;
 	int k = 0;
 	double tleft = bm->dt;
-	double dt;
+	double dt = tleft;
 
 	if (verbose)
 		fprintf(stderr, "Entering temperatureBM\n");
 
 	/* Loop while more time remains in this transport time step */
-	while (tleft > 0) {
+	while ((tleft > 0) && (dt > 0)) {
 
 		/* Get more temperature data if necessary */
 		if (bm->tempinput.tleft <= 0)
@@ -733,6 +733,9 @@ void temperatureBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr) {
 
 		/* Calculate time step allowed */
 		dt = min(tleft, bm->tempinput.tleft);
+        
+        //fprintf(bm->logFile,"Doing Temperature with dt: %e, tleft: %e\n", dt, tleft);
+        
 
 		/* Loop over each box to check temperatures */
 		for (b = 0; b < bm->nbox; b++) {
@@ -776,14 +779,14 @@ void temperatureBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr) {
 void salinityBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr) {
 	int b = 0;
 	int k = 0;
-	double dt;
 	double tleft = bm->dt;
+    double dt = tleft;
 
 	if (verbose)
 		fprintf(stderr, "Entering salinityBM\n");
 
 	/* Loop while more time remains in this transport time step */
-	while (tleft > 0) {
+	while ((tleft > 0) && (dt > 0)) {
 
 		/* Get more temperature data if necessary */
 		if (bm->saltinput.tleft <= 0)
@@ -833,13 +836,13 @@ void pHBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr) {
 	int b = 0;
 	int k = 0;
 	double tleft = bm->dt;
-	double dt;
+	double dt = tleft;
 
 	if (verbose)
 		fprintf(stderr, "Entering phBM\n");
 
 	/* Loop while more time remains in this transport time step */
-	while (tleft > 0) {
+	while ((tleft > 0) && (dt > 0)) {
 
 		/* Get more temperature data if necessary */
 		if (bm->pHinput.tleft <= 0)
@@ -903,6 +906,8 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 
 		/* Calculate time step allowed */
 		dt = min(tleft, inputData->tleft);
+        
+        //fprintf(bm->logFile,"Doing %s with dt: %e, tleft: %e\n", inputData->variableName, dt, tleft);
 
 		/* Loop over each box to check temperatures */
 		for (b = 0; b < bm->nbox; b++) {
