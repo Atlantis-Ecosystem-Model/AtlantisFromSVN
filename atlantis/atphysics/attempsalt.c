@@ -124,6 +124,7 @@ void tempsalt_init(MSEBoxModel *bm) {
 		/* Set the min and max values */
 		bm->tempinput.min_value = -40;
 		bm->tempinput.max_value = 40;
+        bm->tempinput.is_valid_z = TRUE;
 
 	}
 
@@ -150,6 +151,7 @@ void tempsalt_init(MSEBoxModel *bm) {
 		/* Set the min and max values */
 		bm->saltinput.min_value = -10;
 		bm->saltinput.max_value = 50;
+        bm->saltinput.is_valid_z = TRUE;
 		
 	}
 	/* Change to not quit if this value is not read in - ensures backward compatibility */
@@ -172,7 +174,8 @@ void tempsalt_init(MSEBoxModel *bm) {
 		sprintf(bm->pHinput.variableName, "pH");
 		bm->pHinput.tracerID = bm->pHid;
 		bm->pHinput.min_value = 0;
-		bm->pHinput.max_value = 14;
+        bm->pHinput.max_value = 14;
+        bm->pHinput.is_valid_z = TRUE;
 
 		/* Read the list of files */
 		for (i = 0; i < bm->pHinput.nFiles; i++) {
@@ -618,10 +621,10 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		quit("open_phyprop: Type of temperature variable doesn't match model\n");
 	if (propInput->is_valid_z == TRUE) {		
 		if (ndims != 3 || dims[0] != propInput->t_did || dims[1] != propInput->b_did || dims[2] != propInput->z_did)
-			quit("open_phyprop: %s variable has incorrect dimensions\n", propInput->variableName);
+			quit("open_phyprop: %s variable has incorrect dimensions (is_valid_z: %d)\n", propInput->variableName, propInput->is_valid_z);
 	} else {
 		if (ndims != 2 || dims[0] != propInput->t_did || dims[1] != propInput->b_did)
-			quit("open_phyprop: %s variable has incorrect dimensions\n", propInput->variableName);
+			quit("open_phyprop: %s variable has incorrect dimensions (is_valid_z: %d)\n", propInput->variableName, propInput->is_valid_z);
 	}
 
 	/* Calculate a reasonable number of time steps
