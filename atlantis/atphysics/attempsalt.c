@@ -892,14 +892,14 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 	int b = 0;
 	int k = 0;
 	double tleft = bm->dt;
-	double dt;
+	double dt = tleft;
 
 	if (verbose)
 		fprintf(stderr, "Entering tracerForcingBM\n");
 
 	/* Loop while more time remains in this transport time step */
-	while (tleft > 0) {
-
+	while ((tleft > 0) && (dt > 0)) {
+        
 		/* Get more temperature data if necessary */
 		if (inputData->tleft <= 0)
 			get_property(bm, inputData);
