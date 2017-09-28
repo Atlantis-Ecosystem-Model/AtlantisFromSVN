@@ -421,7 +421,6 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		tstepnum = propInput->nextrec;
 	}
 
-	array = alloc3dInput(totnz, bm->nbox, min(propInput->nbuf, propInput->nstep-tstepnum));
 	value = alloc1dInput(propInput->nbuf);
 
 	/* Is the requested data already in the memory buffers? */
@@ -651,7 +650,7 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	propInput->atEnd = FALSE;
 
 	/* Get the missing value */
-	if(strcmp(propInput->variableName, "temperature") != 0 && strcmp(propInput->variableName, "salinity") != 0 != 0 && strcmp(propInput->variableName, "vertMixScalar") != 0){
+	if(strcmp(propInput->variableName, "temperature") != 0 && strcmp(propInput->variableName, "salinity") != 0 && strcmp(propInput->variableName, "vertMixScalar") != 0){
 		status = ncattinq(propInput->fid, propInput->prop_vid, "missing_value", &daty, &len);
 		if (nctypelen(daty) != sizeof(doubleINPUT))
 			quit("open_phyprop: %s missing_value attribute wrong type\n", propInput->variableName);
