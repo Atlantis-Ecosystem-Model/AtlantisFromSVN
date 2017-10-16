@@ -3353,7 +3353,7 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm) {
 		start[0] = 0;
 		start[1] = 0;
 		start[2] = 0;
-		count[0] = bm->larvalYears;
+		count[0] = min(bm->larvalYears, numRunYears);
 		count[1] = bm->nbox;
 		count[2] = bm->nbox;
 
