@@ -2503,9 +2503,10 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	double ldayt = bm->t / 86400.0;
     
     if (bm->flagtempdepend || bm->flagsaltdepend || bm->flagO2depend)
-        enviro_depend = 1;
+    	enviro_depend = 1;
 
-	//printf("Creating invert migration arrays\n");
+
+    //printf("Creating invert migration arrays\n");
 
 	currentden = Util_Alloc_Init_4D_Double(bm->nbox, bm->wcnz, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 	current_enviro = 0.0;
@@ -3385,9 +3386,9 @@ int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp) {
 	int recipientbox, donorbox;
 	ij = 0;
 
-	fprintf(llogfp, "Larval_Dispersal - year = %d\n", year);
-	fprintf(logfp, "bm->larvalYears = %d\n", bm->larvalYears);
-	fprintf(llogfp, "bm->larval_rewind = %d\n", bm->larval_rewind);
+//	fprintf(llogfp, "Larval_Dispersal - year = %d\n", year);
+//	fprintf(logfp, "bm->larvalYears = %d\n", bm->larvalYears);
+//	fprintf(llogfp, "bm->larval_rewind = %d\n", bm->larval_rewind);
 
 	if (year >= bm->larvalYears) {
 		if (bm->larval_rewind == TRUE)
@@ -3397,7 +3398,7 @@ int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp) {
 
 	}
 
-	fprintf(llogfp, "updated - year = %d\n", year);
+	//fprintf(llogfp, "updated - year = %d\n", year);
 
 	// Do the matrix multiplication of connectivity matrx * adults
     if (!bm->larvae_connect_only) {
