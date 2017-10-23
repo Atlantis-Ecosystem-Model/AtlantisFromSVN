@@ -1174,7 +1174,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
     //    (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
     //     current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
         
-            fprintf(llogfp,"Doing calculation for Coral_Process for %s-%d\n", FunctGroupArray[guild].groupCode, cohort);
+          //  fprintf(llogfp,"Doing calculation for Coral_Process for %s-%d\n", FunctGroupArray[guild].groupCode, cohort);
             
 		/**** Autotrophic processes ****/
 		IRR = boxLayerInfo->localSEDTracers[Light_i];
