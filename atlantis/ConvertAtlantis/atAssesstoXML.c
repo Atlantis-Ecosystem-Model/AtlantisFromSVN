@@ -750,7 +750,7 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
     if ( verbose > 0 )
         printf("Start to load tiered assessment arrays\n");
     
-	// assessment specifications
+    // assessment specifications
 	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "GenSS", "GenSS", "", "");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, DiscType_id, "Type of discards 1 = biomass, 2 = fraction", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, MaxH_id, "Max exploitation rate", "", XML_TYPE_FLOAT, "0");

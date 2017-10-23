@@ -117,7 +117,7 @@ int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug
     if (returnValue < 0)
         returnValue = 0;
 
-	return returnValue;
+    return returnValue;
 }
 
 

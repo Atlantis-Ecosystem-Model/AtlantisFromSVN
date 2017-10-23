@@ -1695,7 +1695,7 @@ void Avail(int aerob_case, double sp, double Depth, double *avail_sp) {
     if (current_layer_sed < 0)
         quit("Avail: What are we doing in the sediment if current_layer_sed < 0?\n");
 
-	/* Get the top and bottom depth*/
+    /* Get the top and bottom depth*/
 	BotDpth = current_layer_sed * smLayerThick + smLayerThick;
 	TopDpth = current_layer_sed * smLayerThick;
 	if (TopDpth < 0.0)

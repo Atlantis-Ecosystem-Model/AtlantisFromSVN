@@ -354,7 +354,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
     if(bm->flagmodelpH)
         pHCorr = -1.5 + 0.3 * current_PH;
 
-	/* Update parameters */
+    /* Update parameters */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE) {
 

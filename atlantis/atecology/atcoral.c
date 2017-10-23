@@ -61,7 +61,7 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
     if (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[threshdepth_id]))
         local_mum *= FunctGroupArray[guild].speciesParams[depmum_scalar_id];
 
-	/* Find macralgal over_growth rate */
+    /* Find macralgal over_growth rate */
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].groupType == PHYTOBEN) {
 			over_growth_rate += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[coral_overgrow_id]);

@@ -1047,7 +1047,7 @@ double Get_Orig_Trait_value(MSEBoxModel *bm, int species, int cohort, int ntrait
     if((ntrait > consumption_trait_id) && bm->newmonth)
         warn("Asking for evolution of trait that doesn't store original param value - likely need code update (ask Beth and Bec about this)\n");
     
-	switch (ntrait) {
+    switch (ntrait) {
         case growth_trait_id:  		/* Growth rate */
             switch (FunctGroupArray[species].groupAgeType) {
                 case AGE_STRUCTURED:
@@ -1153,7 +1153,7 @@ FILE * Init_Evol_File(MSEBoxModel *bm)
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_Evol_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time Species Cohort Trait Mean TheoreticalMean Var\n");
 
 	/* Return file pointer */

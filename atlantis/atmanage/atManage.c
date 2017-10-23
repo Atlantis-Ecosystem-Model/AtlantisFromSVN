@@ -103,8 +103,8 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
         GenerateCPUE(bm, llogfp);
     if(bm->flagStoreCPUE)
         Write_CPUE(bm, llogfp);
-    
-	/* Initialise local arrays */
+
+    /* Initialise local arrays */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		Harvest_Set_Harvest_Index(bm, nf, checkdone_id, 0);
 		for (ij = 0; ij < ncells; ij++) {
@@ -2436,7 +2436,7 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
     if(!bm->K_max_num_boats)
         quit("K_max_num_boats has been set to zero. Make sure that econ is turned on in run.prm\n");
     
-	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+    for (nf = 0; nf < bm->K_num_fisheries; nf++) {
         if(bm->FISHERYprms[nf][flagneed_shots_id]) {
             //Only continue of can actually need to
             if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {

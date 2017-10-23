@@ -753,7 +753,7 @@ void Partition_Weight(MSEBoxModel *bm, int sp, double pR_SP, double SN, double R
     if (*FRC_sp > 1.0)
         *FRC_sp = 1.0;
 
-	//if(sp == WHT_id)
+    //if(sp == WHT_id)
 	//	fprintf(llogfp,"SN: %e, RN: %e, pR_SP: %e, X_RS: %e, temp0: %e, temp1: %e, temp2: %e, FRC_sp: %e\n",
 	//		SN, RN, pR_SP, X_RS, temp0, temp1, temp2, *FRC_sp);
 
@@ -908,7 +908,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
     else
         mort_scalar = 1.0;
 
-	/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals - pro-rata any corrections */
+    /* Update the linear mortality, quad mortality and mortality due to explict birds and mammals - pro-rata any corrections */
 	bm->calcMLinearMort[guildcase][current_id] += (mL * nums) * mort_scalar * mortality_scalar;
 	bm->calcELinearMort[guildcase][current_id] += ((mE + mS) * nums) * mort_scalar * mortality_scalar;
 	bm->calcMQuadMort[guildcase][current_id] += (mQ * nums * nums) * mort_scalar * mortality_scalar;

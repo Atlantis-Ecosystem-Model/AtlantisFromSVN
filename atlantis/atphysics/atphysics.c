@@ -254,7 +254,7 @@ void initPhysics(MSEBoxModel *bm) {
     for (k = 0; k < bm->max_nconn; k++)
         bm->hk[k] = bm->wc_kz;
 
-	/* Read dz tolerance - water column dz values will be
+    /* Read dz tolerance - water column dz values will be
 	 * reset to nominal values whenever they go outside
 	 * the range nominal_dz*(1 +- tol)
 	 */
@@ -262,7 +262,7 @@ void initPhysics(MSEBoxModel *bm) {
     if (bm->tidal & (bm->wc_dz_tol < 1.0))
         warn("Tidal model but you have not allowed for cells to completely empty or swell by more than 100%\n");
 
-	/* Read sediment related parameters if necessary */
+    /* Read sediment related parameters if necessary */
 	if (bm->sednz > 0) {
 		/* Read maximum and minimum sediment layer thickness */
 		readkeyprm_d(pfp, "maxseddz", &bm->maxseddz);
@@ -595,7 +595,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
     if (bm->fill_zero_exchange == 1)
         filler_hdiffBMwc(bm, newwctr, llogfp);
     
- 	/* Vertical diffusion within water column.
+    /* Vertical diffusion within water column.
 	 * This process should be done after all other non-forced
 	 * vertical processes, so that vertical gradients
 	 * introduced by sources and sinks (or other things)

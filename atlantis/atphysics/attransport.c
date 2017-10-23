@@ -403,9 +403,9 @@ FILE * initExportFile(MSEBoxModel *bm) {
 
     /* Create file */
     if( (fp=Util_fopen(bm, fname, "w")) == NULL )
-	quit("initExportFile: Can't open %s\n",fname);
+    	quit("initExportFile: Can't open %s\n",fname);
 
-	/* File title */
+    /* File title */
 	fprintf(fp, "# Net mass changes for box 0, level 0 due to exchange\n#\n");
 
 	/* Time column header */

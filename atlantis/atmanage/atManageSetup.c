@@ -592,7 +592,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
     bm->flagdepend_dis = 0;
     if(need_discard)
     	bm->flagdepend_dis = 1;
-	/*
+    /*
 	 Check the change effort values are valid
 	 */
 	if (bm->flagchangeeffort) {
