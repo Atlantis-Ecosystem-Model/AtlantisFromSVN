@@ -547,7 +547,7 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
     if (!age_scale_discard && !age_scale_catch)  // This size isn't caught so it can't be discarded
         return 0;
     
-	switch (flagimposecatch) {
+    switch (flagimposecatch) {
 	case spatial_impose:
 		biomCarryOver = bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] / (bm->cell_vol + small_num);
 		disCarryOver = bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase] / (bm->cell_vol + small_num);

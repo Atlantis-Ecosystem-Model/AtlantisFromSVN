@@ -1130,12 +1130,12 @@ void Open_Ecology_Output_Files(MSEBoxModel *bm) {
 	/* Mortality estimates - simple overall estimates */
 	dietCheckfp = Init_DietCheck_File(bm);
     if(bm->flagdietcheck)
-        detaileddietCheckfp = Init_DetailedDietCheck_File(bm);
+    	detaileddietCheckfp = Init_DetailedDietCheck_File(bm);
 
-	if (bm->flag_macro_model)
+    if (bm->flag_macro_model)
 		vbiomSfp = Init_MacrophyteBiom_File(bm);
 
-    if (bm->flag_age_output) {
+	if (bm->flag_age_output) {
 		vbiomAgefp = Init_AgeBiom_File(bm);
         vbiomAnnAgefp = Init_AnnualAgeBiom_File(bm);
     }
@@ -1171,7 +1171,7 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm) {
     if(bm->flagdietcheck)
         Util_Close_Output_File(detaileddietCheckfp);
 
-	if (bm->flag_macro_model)
+    if (bm->flag_macro_model)
 		Util_Close_Output_File(vbiomSfp);
     if (bm->flag_age_output) {
         Util_Close_Output_File(vbiomAgefp);
@@ -1271,7 +1271,7 @@ static FILE * Init_VirginBiom_File(MSEBoxModel *bm) {
         quit("Init_VirginBiom_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
-	fprintf(fid, "Time");
+    fprintf(fid, "Time");
 
 	/* Absolute values
 	 *  The +1 is for DIN
@@ -1403,7 +1403,7 @@ static FILE * Init_Regional_Biomass_File(MSEBoxModel *bm) {
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_Regional_Biomass_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time Reg ");
 
 	/* Absolute values
@@ -1570,7 +1570,7 @@ static FILE * Init_SSB_File(MSEBoxModel *bm) {
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_SSB_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time ");
 
 	/* Active group names */
@@ -1660,7 +1660,7 @@ static FILE * Init_MortEst_File(MSEBoxModel *bm) {
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_MortEst_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time");
 
 	/* Active group names for M and F */
@@ -1954,7 +1954,7 @@ static FILE * Init_MortPerPredEst_File(MSEBoxModel *bm) {
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_MortPerPredEst_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Note rows are prey, columns are predators - all groups printed out as predator and prey for convenience (if not a consumer)\n");
 	fprintf(fid,"Time ");
 	fprintf(fid, "Prey");
@@ -2575,7 +2575,7 @@ static FILE * Init_MacrophyteBiom_File(MSEBoxModel *bm) {
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_MacrophyteBiom_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time ");
 
 	/* Absolute values */
@@ -2636,7 +2636,7 @@ static FILE * Init_AgeBiom_File(MSEBoxModel *bm) {
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_AgeBiom_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time");
 
 	/* Absolute values */
@@ -2823,7 +2823,7 @@ static FILE * Init_BoxBiomass_File(MSEBoxModel *bm) {
         quit("Init_BoxBiomass_File: Can't open %s\n",fname);
 
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time Box");
 
 	/* Value per box. */

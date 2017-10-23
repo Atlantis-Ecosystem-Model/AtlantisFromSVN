@@ -382,7 +382,7 @@ void Util_XML_Read_Impacted_Group_Param(MSEBoxModel *bm, char *fileName, xmlNode
     if(verbose)
         printf("Read fisheries groups parameters %s\n", FisheryGroupParamsArray[index].tag);
 
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+    for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isImpacted == TRUE) {
 
 			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, FisheryGroupParamsArray[index].checkType,

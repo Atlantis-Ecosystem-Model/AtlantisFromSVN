@@ -541,8 +541,8 @@ double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, 
     // Sanity check
     if (Spwn > RN)
         Spwn = RN * RN_buf;
-    
-	return (Spwn);
+
+    return (Spwn);
 }
 
 /**
@@ -623,7 +623,7 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
     if (bm->which_check == species)
         do_debug = 1;
 
-	//printf("Creating Init Spawn arrays\n");
+    //printf("Creating Init Spawn arrays\n");
 
 	not_finished = Util_Alloc_Init_1D_Int(sp_numGeneTypes, 0);
 	ngene_done = Util_Alloc_Init_1D_Int(sp_numGeneTypes, 0);
@@ -1009,8 +1009,8 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
     
     if(EMBRYO[species].SpawnRecruitOverlap && EMBRYO[species].CounterNotDone)
         qid++;
-    
-	for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
+
+    for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
 		switch (recruit_sp) {
 		case no_recruit:
 			quit("No such flagrecruit defined (i.e. value must be > 0)\n");
@@ -1115,7 +1115,7 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
     if (bm->flag_do_evolution) /* Redistribute larvae across based on evolutiomn curve if necesary */
         Evolution_Curve(bm, species, stock_id, qid, do_debug, llogfp);
     
-	return;
+    return;
 }
 
 /**
@@ -1142,7 +1142,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
     if(EMBRYO[species].SpawnRecruitOverlap)  // Do not use the EMBRYO[species].CounterNotDone chekck here as it throws things out of whack for some species who spawn during teh same period recruits arrive
         qid++;
     
-	if(((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->which_check == species))
+    if(((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->which_check == species))
 		do_debug = 1;
     
     if((bm->dayt >= bm->checkstart) && (bm->which_check == species))
@@ -1521,7 +1521,7 @@ void Find_Final_Recruit_Distribtuion(MSEBoxModel *bm, int species, double enviro
     if(EMBRYO[species].SpawnRecruitOverlap && EMBRYO[species].CounterNotDone)
         qid++;
 
-	/* Recruitment scaling due to external files - added for Cam for the GOC model */
+    /* Recruitment scaling due to external files - added for Cam for the GOC model */
 	recruitment_scalar = Ecology_Get_Recruitment_Scalar(bm, species);
     /*
 	if (bm->debug == debug_external_scaling && (bm->which_check == species)) {
@@ -4127,7 +4127,7 @@ double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int
         do_debug = 1;
 
 
-	switch (recruit_sp) {
+    switch (recruit_sp) {
 	case no_recruit:
 		quit("No such flagrecruit defined (i.e. value must be > 0)\n");
 		break;

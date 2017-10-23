@@ -111,7 +111,7 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp) {
         endyr = orig_endyr;  // So don't try and read in a set of values larger than array size.
 
 
-	/* Populate full lists of MPAs */
+    /* Populate full lists of MPAs */
 	loading_done = 0;
 	for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
 		flagfcmpa = (int) (bm->FISHERYprms[fishery_id][flagmpa_id]);

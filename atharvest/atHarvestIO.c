@@ -84,8 +84,8 @@ void Harvest_Report_Annual_Stats(MSEBoxModel *bm, FILE *llogfp) {
 	writeAnnCatch(anncatchfp, anndiscardfp, annreccatchfp, bm, llogfp);
     if(bm->thisyear)
         writeAnnCatchPerFishery(anncpffp, bm, llogfp);
-	writeAnnDiscardPerFishery(anndpffp, bm, llogfp);
-	writeAnnEffort(anneffortfp, bm, llogfp);
+    writeAnnDiscardPerFishery(anndpffp, bm, llogfp);
+    writeAnnEffort(anneffortfp, bm, llogfp);
 
 	return;
 }
