@@ -2819,17 +2819,23 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 									 If not zero the entry. Simialrly for salinity and oxygen.
 									 */
                                     for (k = 0; k < maxk; k++) {
+                                        current_enviro = bm->boxes[ij].tr[k][Temp_i];
                                         if (temp_sensitive_sp && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))) {
-                                            current_enviro = bm->boxes[ij].tr[k][Temp_i];
                                             newden[sp][cohort][k][ij] = 0.0;
+                                            warn("Group %s in box %d:%d in movement code is set to 0 as the current temperature (%f) is outside the allowed range %f - %f\n", FunctGroupArray[sp].groupCode, ij, k,
+                                            		current_enviro, min_temp_sp, max_temp_sp);
                                         }
                                         current_enviro = bm->boxes[ij].tr[k][Salinity_i];
                                         if (salt_sensitive_sp && ((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp))) {
                                             newden[sp][cohort][k][ij] = 0.0;
+                                            warn("Group %s in box %d:%d in movement code is set to 0 as the salinity is outside the allowed range %e-%e\n", FunctGroupArray[sp].groupCode, ij, k,
+                                            		min_salt_sp, max_salt_sp);
                                         }
                                         current_enviro = bm->boxes[ij].tr[0][Oxygen_i];
                                         if (bm->flagO2depend && (current_enviro < min_O2_sp)) {
                                             newden[sp][cohort][k][ij] = 0.0;
+                                            warn("Group %s in box %d:%d in movement code is set to 0 as the oxygen is below the allowed min %e\n", FunctGroupArray[sp].groupCode, ij, k,
+                                            		min_O2_sp);
                                         }
 
                                         // If ice dependent and no ice present then not present
