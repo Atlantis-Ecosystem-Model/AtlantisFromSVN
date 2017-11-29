@@ -524,17 +524,19 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 
 	if (bm->flag_fisheries_on && (it_count == 1)) {
 
-		/**
-		 Fisheries and bycatch (other groups are dealt with in Epibenthic_Box().
-		 **/
+		// Zero bm->DependDiscardsTot array - for density dependent discard calculation
 		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-
-			// Zero bm->DependDiscardsTot array - for density dependent discard calculation
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				for(cohort=0; cohort<FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++){
 					bm->DependDiscardsTot[nf][fgIndex][cohort] = 0.0;
 				}
 			}
+		}
+
+		/**
+		 Fisheries and bycatch (other groups are dealt with in Epibenthic_Box().
+		 **/
+		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 
 			if (FunctGroupArray[fgIndex].speciesParams[flag_id]) {
 				flagimposecatch = (int) (FunctGroupArray[fgIndex].speciesParams[flagimpose_id]);
@@ -2200,12 +2202,8 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	 ***/
 	if (bm->flag_fisheries_on && (it_count == 1)) {
 
-		/**
-		 Pelagic invertebrate fisheries and bycatch
-		 **/
 		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 			if(FunctGroupArray[fgIndex].speciesParams[flag_id]){
-
 
 				// Zero bm->DependDiscardsTot array - for density dependent discard calculation
 	            for(nf=0; nf<bm->K_num_fisheries; nf++){
@@ -2213,6 +2211,13 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 						bm->DependDiscardsTot[nf][fgIndex][cohort] = 0.0;
 					}
 	            }
+			}
+		}
+		/**
+		 Pelagic invertebrate fisheries and bycatch
+		 **/
+		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+			if(FunctGroupArray[fgIndex].speciesParams[flag_id]){
 
 	            // Do invertebrate fishing
 				if ((int) (FunctGroupArray[fgIndex].speciesParams[flag_id]) && FunctGroupArray[fgIndex].isImpacted == TRUE) {
