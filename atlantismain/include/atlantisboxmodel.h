@@ -3114,6 +3114,7 @@ typedef struct {
 	double canyon; /**< Percentage area made up by canyons */
 	double eddy; /**< Strength of eddy in the box */
     double base_rugosity; /**< Base rugosity - value read in which covers geology not reefs, which is then calculated dynamically */
+    double vmix_scale; /**< Scalar for vertical mixing - if its being set dynamically through time */
     
 	double bottNH; /**< Original bottom NH for use in resetting flux through open bottom boundary
 	 layer in open ocean boxes */
@@ -3277,6 +3278,7 @@ typedef struct {
 */
 typedef enum{
 	EDDY_ID,
+    VERTMIX_ID,
 } BOX_VALUE_INDEX;
 
 /*******************************************************************//**
@@ -3364,6 +3366,9 @@ typedef struct {
 	/* true if the tracer is an epi tracer */
 	int isEpi;
 
+    /* true of the input is a scalar */
+    int isScalar;
+    
 	int isBoxValue;					/* True if the force tracer corresponds to a box value such as eddy value instead of a tracer value */
 	BOX_VALUE_INDEX boxValueIndex;	/* The index of the variable name  - allows for easy expansion later */
 
@@ -4019,6 +4024,7 @@ typedef struct {
 	int use_tempfiles; /**< Flag to indicate whether using temperature forcing files */
 	int use_saltfiles; /**< Flag to indicate whether using salinity forcing files */
 	int use_pHfiles; /**< Flag to indicate whether using salinity forcing files */
+    int use_VertMixfiles; /**< Flag to indicate whether using vertical mixing forcing files */
 
 	int use_forceTracers; /** Flag to indicate that the user wants us to read in forcing files for other tracers */
 	int numForceTracers;
@@ -4029,7 +4035,8 @@ typedef struct {
 	PhyPropertyData tempinput;
 	PhyPropertyData saltinput;
 	PhyPropertyData pHinput;
-	PhyPropertyData swrinput;
+    PhyPropertyData swrinput;
+    PhyPropertyData VertMixinput;
 
 	double *TempLayerScalar;
 	double *SaltLayerScalar;
