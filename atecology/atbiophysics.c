@@ -605,11 +605,15 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		 */
 		current_SALT = Y1[Salinity_i];
 
-		/* Get pH values  - if required values are scaled in this function*/
-		base_pH = pH_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, llogfp);
+        if (bm->track_pH) {
+            /* Get pH values  - if required values are scaled in this function*/
+            base_pH = pH_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, llogfp);
 
-		Y1[pH_i] = base_pH;
-		current_PH = base_pH;
+            Y1[pH_i] = base_pH;
+        } else {
+            base_pH = 8.0;
+        }
+        current_PH = base_pH;
         
         //fprintf(llogfp, "Time: %e box-%d-%d base_pH: %e\n", bm->dayt, bm->current_box, bm->current_layer, base_pH);
 
