@@ -294,14 +294,13 @@ int runNextTimeStep(MSEBoxModel *bm){
 
         }
 
+		Harvest_Refresh_Fishing_Stats(bm);
 
 		/* Increment output time */
 		while (bm->tfishout < bm->t + bm->dt / 2.0)
 			bm->tfishout += bm->toutfinc;
 	}
     
-	Harvest_Refresh_Fishing_Stats(bm);
-
 	/* Copy MSEBoxModel values to new values - I can use memcpy
 	 * here as the arrays are allocated with my routines which
 	 * guarantee contiguous memory
