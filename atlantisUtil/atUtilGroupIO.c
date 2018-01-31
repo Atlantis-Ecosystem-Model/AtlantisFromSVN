@@ -128,6 +128,17 @@ static int Is_Valid_Group_Code(MSEBoxModel *bm, char *groupStr){
 	char GroupCode[] = "^[A-Z]{2,3}$";
 	// Cannot contain ad or juv
 
+	/* Check that the group code isn't FSM */
+	if(strcmp(groupStr, "FSM") == 0){
+		warn("FSM is a parameter name in the biology file so isn't a valid group code");
+		return FALSE;
+
+	}
+
+	if(strcmp(groupStr, "FSP") == 0){
+		warn("FSP is a parameter name in the biology file so isn't a valid group code");
+		return FALSE;
+	}
 	at_compileRegExpression(&regBuffer, GroupCode);
 	if (regexec(&(regBuffer), groupStr, elementsof ( pmatch ), pmatch, 0) == 0) {
 		regfree(&(regBuffer));
