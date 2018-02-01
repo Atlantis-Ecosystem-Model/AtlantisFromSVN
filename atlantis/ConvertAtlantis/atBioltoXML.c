@@ -521,6 +521,11 @@ void spInvertEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 		quit("spInvertEatXMLFunction - %s - Found a value for a juv cohort but %s has less cohorts than stages\n", str, FunctGroupArray[speciesIndex].groupCode);
 	}
 
+	if(cohort ==-1 && FunctGroupArray[speciesIndex].numCohorts > 1){
+		quit("spInvertEatXMLFunction - %s - Age structured invertebrate groups must have cohort structured diet matrix values\n", FunctGroupArray[speciesIndex].groupCode);
+	}
+
+
 	/* Split the last 5 values off the end - ignore the last two values.*/
 	for (sp = 0; sp < (bm->K_num_tot_sp + bm->K_num_detritus); sp++) {
 
@@ -613,6 +618,9 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
 	cohortNode = Util_XML_Get_Or_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[i]);
 
+	if(i ==-1 && FunctGroupArray[speciesIndex].numCohorts > 1){
+		quit("spInvertEatXMLFunction - %s - Age structured invertebrate groups must have cohort structured diet matrix values\n", FunctGroupArray[speciesIndex].groupCode);
+	}
 	/* parse the data into an array */
 	p = Parse_Into_Array(fileName, str, valueStr, size, proportion_check);
 
@@ -2686,7 +2694,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 			XML_TYPE_FLOATARRAY, -1, TRUE, InitAdJuvVertSpeciesXML, pStockXMLFunction);
 
 	/* Do we have mammals in the model? */
-	if(bm->containsMammals  == TRUE){
+	if(bm->containsMammals  == TRUE && bm->flag_fisheries_on){
 		childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Catch_Opportunity",
 					"Availability of catch to opportunistic catch grazers (thieves)", "", "");
 
