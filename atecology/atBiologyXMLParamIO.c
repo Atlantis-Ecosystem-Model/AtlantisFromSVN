@@ -3009,7 +3009,7 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	}
 
 
-	if(bm->containsMammals == TRUE){
+	if(bm->containsMammals == TRUE  && bm->flag_fisheries_on){
 		attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Catch_Opportunity");
 		if (attributeGroup == NULL)
 			quit("Diet/Catch_Opportunity attribute group not found in input file %s.\n", fileName);
