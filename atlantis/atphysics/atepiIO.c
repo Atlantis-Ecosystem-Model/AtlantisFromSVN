@@ -261,11 +261,14 @@ void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype) {
  is done here.
  *********************************************************************/
 void readBMEpiData(int fid, int dump, MSEBoxModel *bm) {
-	int i = 0;
+	int i = 0, sp, found_partial_match = 0, this_sp;
 	doubleINPUT *val;
 	long start[2];
 	long count[2];
 	long n = 0;
+    char *pdest;
+    char *pdestsp;
+    char bstr[] = "_N";
 
 	/* Set netCDF library error handling */
 	ncopts = NC_VERBOSE | NC_FATAL;
@@ -291,6 +294,41 @@ void readBMEpiData(int fid, int dump, MSEBoxModel *bm) {
 		/* Read data */
 		ncvarread(fid, bm->einfo[i].name, sizeof(doubleINPUT), start, count, (void *) val);
 		checkNetCDFData1D("readBMEpiData", bm->einfo[i].name, val,  bm->nbox);
+
+        /* Check if need to scale initial vertebrate numbers */
+        if (bm->flagscaleinit) {
+            found_partial_match = 0;
+            this_sp = bm->K_num_tot_sp;
+            /* Identify scalar to use */
+            pdest = strstr(bm->einfo[i].name, bstr);
+            fprintf(bm->logFile, "looking for %s\n", pdest);
+            if (pdest != NULL) {
+                found_partial_match = 1;
+                /* Had a match now figure out what species it was */
+                for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                    if (FunctGroupArray[sp].isEpiFauna == TRUE) {
+                        pdestsp = strstr(bm->einfo[i].name, FunctGroupArray[sp].name);
+                        if (pdestsp != NULL) {
+                            this_sp = sp;
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            /* If a species was found scale */
+            if (this_sp < bm->K_num_tot_sp) {
+                if(bm->init_scalar[this_sp] != 1.0){
+                    warn("%s scaled by %e\n", bm->einfo[i].name, bm->init_scalar[this_sp]);
+                }
+                for (b = 0; b < bm->nbox; b++) {
+                    val[b] *= bm->init_scalar[this_sp];
+                    fprintf(bm->logFile, "box: %d sp: %d init_scalar: %e\n", b, sp, bm->init_scalar[this_sp]);
+                }
+            } else if (found_partial_match) {
+                warn("run.prm file says scale initial epibenthic biomasses, but no string matches found, no scaling performed for %s\n", bm->einfo[i].name);
+            }
+        }
 
 		/* Move data to model storage */
 		for (b = 0; b < bm->nbox; b++) {
