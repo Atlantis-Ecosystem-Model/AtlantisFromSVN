@@ -35,6 +35,7 @@ void Grow_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp,
             quit ("How ask for growth if not actually active?\n");
             break;
         case 1:
+        	warn("Simple mangrove model hasn't been tested and contains undefined values - run through valgrind\n");
             Grow_Simple_Mangroves(bm, boxLayerInfo, llogfp, guild, cohort, sp_biom, light_level);
             break;
         case 2:
