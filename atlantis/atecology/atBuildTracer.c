@@ -282,10 +282,6 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 				} else if (FunctGroupArray[fgIndex].groupType == LAB_DET || FunctGroupArray[fgIndex].groupType == REF_DET) {
 					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, 1, 0);
                     
-                    // Add entrainment particle size
-                    if ( bm->tinfo[FunctGroupArray[fgIndex].totNTracers[0]].psize < bm->entrained_psize )
-                        bm->entrained_psize = bm->tinfo[FunctGroupArray[fgIndex].totNTracers[0]].psize;
-                    
 				} else {
 					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
 				}
@@ -297,10 +293,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 			}
 		}
 	}
-    
-    // Double check entrainment particle size (has to be non-zero but also has to have a value set somewhere or set to a default)
-    if (!bm->entrained_psize || (bm->entrained_psize == MAXDOUBLE))
-        bm->entrained_psize = small_num;
+
 
 	/* Add the silicon tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
