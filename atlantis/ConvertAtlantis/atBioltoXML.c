@@ -2760,7 +2760,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 			XML_TYPE_FLOATARRAY, -1, TRUE, InitAdJuvVertSpeciesXML, pStockXMLFunction);
 
 	/* Do we have mammals in the model? */
-	if(bm->containsMammals  == TRUE){
+	if(bm->containsMammals  == TRUE  && bm->flag_fisheries_on){
 		childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Catch_Opportunity",
 					"Availability of catch to opportunistic catch grazers (thieves)", "", "");
 
