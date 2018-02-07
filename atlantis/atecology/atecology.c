@@ -1868,7 +1868,9 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	 **/
 	boxLayerInfo->localSEDTracers[Temp_i] = H2Otemp;
     boxLayerInfo->localSEDTracers[Salinity_i] = current_SALT;
-    boxLayerInfo->localSEDTracers[pH_i] = current_PH;
+    if (bm->track_pH) {
+    	boxLayerInfo->localSEDTracers[pH_i] = current_PH;
+    }
 
 	/**
 	 Diagnostic variables and ecological indicators
