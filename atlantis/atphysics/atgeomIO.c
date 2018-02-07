@@ -175,6 +175,8 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
     bm->nland = 0;
     for(i=0; i<bm->nbox; i++) {
 		bm->boxes[i].n = i;
+		bm->boxes[i].catastrophic_location = 0;
+
 		readBoxGeom(fp,name, &bm->boxes[i]);
 	    getUniqueIBox(bm, &bm->boxes[i]);
 
