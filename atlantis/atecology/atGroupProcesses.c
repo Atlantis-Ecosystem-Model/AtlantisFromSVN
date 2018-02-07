@@ -383,9 +383,11 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
     case LAND_BASED:
         boxLayerInfo->DetritusProd[SED][DLdet_id] += FunctGroupArray[guild].prodnDL[cohort];
 		boxLayerInfo->DetritusProd[SED][DRdet_id] += FunctGroupArray[guild].prodnDR[cohort];
-        boxLayerInfo->DetritusProdGlobal[LAND_BASED][SED][DLdet_id] += FunctGroupArray[guild].prodnDL[cohort];
-        boxLayerInfo->DetritusProdGlobal[LAND_BASED][SED][DRdet_id] += FunctGroupArray[guild].prodnDR[cohort];
-        
+		if(bm->terrestrial_on == TRUE){
+
+			boxLayerInfo->DetritusProdGlobal[LAND_BASED][SED][DLdet_id] += FunctGroupArray[guild].prodnDL[cohort];
+			boxLayerInfo->DetritusProdGlobal[LAND_BASED][SED][DRdet_id] += FunctGroupArray[guild].prodnDR[cohort];
+		}
         /**
         fprintf(bm->logFile, "LAND Time: %e box%d-%d %s-%d sedDLprod: %Lf DRprod: %Lf prodDL: %e prodDR: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->DetritusProd[SED][DLdet_id], boxLayerInfo->DetritusProd[SED][DRdet_id], FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].prodnDR[cohort]);
          **/
