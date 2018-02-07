@@ -440,6 +440,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	double totavail = 0.0;
 	int ncohort;
 	int max_stock;
+	int fgIndex;
 
 	/* Get and test number of tracers */
 	idum = -1;
@@ -606,6 +607,30 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Now set the index of each tracer based on the position in the initial condition netcdf file */
 	Set_Tracer_Index(bm, llogfp);
 	Set_Epiben_Index(bm, llogfp);
+
+    /* Initialise entrained aprticle size (to be set by the detritus tracer) - only set if not already done in the industry initialisation */
+    if(!bm->flagindustry_on)
+        bm->entrained_psize = MAXDOUBLE;
+
+	/* Add the totN tracers */
+	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+		if ((FunctGroupArray[fgIndex].habitatType != EPIFAUNA) && (FunctGroupArray[fgIndex].habitatType != LAND_BASED)) {
+
+			if(FunctGroupArray[fgIndex].groupAgeType == BIOMASS){
+
+				if (FunctGroupArray[fgIndex].groupType == LAB_DET || FunctGroupArray[fgIndex].groupType == REF_DET) {
+					// Add entrainment particle size
+					if ( bm->tinfo[FunctGroupArray[fgIndex].totNTracers[0]].psize < bm->entrained_psize )
+						bm->entrained_psize = bm->tinfo[FunctGroupArray[fgIndex].totNTracers[0]].psize;
+				}
+			}
+		}
+	}
+    // Double check entrainment particle size (has to be non-zero but also has to have a value set somewhere or set to a default)
+    if (!bm->entrained_psize || (bm->entrained_psize == MAXDOUBLE))
+        bm->entrained_psize = small_num;
+
+
 
 	if(bm->terrestrial_on)
 		Set_Land_Index(bm, llogfp);
@@ -2132,6 +2157,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free2d(VERTabund_check);
 
 	free3d(VERTinfo);
+	free3d(CHECKinfo);
 	free3d(AGE_stock_struct_prop);
 
 	if(BEDchange != NULL)
