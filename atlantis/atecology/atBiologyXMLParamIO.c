@@ -767,7 +767,7 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].groupType == SEAGRASS && FunctGroupArray[sp].numCohorts > 1){
 			if(bm->flag_macro_model == FALSE){
-				quit("ERROR: You cannot have age structured seagrass with the flag_macro_model turned off in your run.prm file.\n\n");
+				quit("ERROR: You cannot have age structured seagrass with the flag_macro_model turned off in your biology.prm file.\n\n");
 			}
 		}
 		if(bm->flag_macro_model == TRUE){
@@ -3005,7 +3005,7 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	}
 
 
-	if(bm->containsMammals == TRUE){
+	if(bm->containsMammals == TRUE  && bm->flag_fisheries_on){
 		attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Catch_Opportunity");
 		if (attributeGroup == NULL)
 			quit("Diet/Catch_Opportunity attribute group not found in input file %s.\n", fileName);
