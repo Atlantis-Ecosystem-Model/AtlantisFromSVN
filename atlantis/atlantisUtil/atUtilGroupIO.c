@@ -324,7 +324,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 			if(FunctGroupArray[groupIndex].isMobile == FALSE && FunctGroupArray[groupIndex].isVertebrate == TRUE){
 				fprintf(stderr, "\n\nYou have set VerticallyMoves to false in your groups definition file for a vertebrate group %s\n", FunctGroupArray[groupIndex].groupCode);
-				quit("Vertebrate groups must vertically move at present. You can just set the VERTday_ and VERTnight_ values to the same as your initial conditions vertical distribution but you must provide these values.\n");
+				//quit("Vertebrate groups must vertically move at present. You can just set the VERTday_ and VERTnight_ values to the same as your initial conditions vertical distribution but you must provide these values.\n");
+				warn("Vertebrate groups must vertically move at present. You can just set the VERTday_ and VERTnight_ values to the same as your initial conditions vertical distribution but you must provide these values.\n");
+
 			}
 
 			// Check if coral present
@@ -373,7 +375,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isNoiseEffected", &FunctGroupArray[groupIndex].isNoiseEffected);
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "numMoveEntries", &FunctGroupArray[groupIndex].numMoveEntries);
 
-            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "isCollisionRisk", &FunctGroupArray[groupIndex].isCollisionRisk);
+            if(bm->flagindustry_on) {
+            	Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "isCollisionRisk", &FunctGroupArray[groupIndex].isCollisionRisk);
+            }
             
             if(bm->terrestrial_on){
                 Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLandActive", &FunctGroupArray[groupIndex].isLandActive);
@@ -1218,6 +1222,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		d_free2longd(FunctGroupArray[i].preyEaten);
 		d_free3longd(FunctGroupArray[i].preyEatenGlobal);
 
+		free2d(FunctGroupArray[i].max_scalar);
 
         //printf("Freeing Distrib Params for %d\n",i);
 
