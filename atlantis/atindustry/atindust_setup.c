@@ -257,6 +257,8 @@ void Industry_Free(MSEBoxModel *bm) {
     
     i_free1d(SuitabilityArray->suit_sortid);
 
+    i_free2d(bm->ts_channel_ids);
+
     c_free2d(SuitabilityNames);
 
 }
