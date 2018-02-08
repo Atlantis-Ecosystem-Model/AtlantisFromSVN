@@ -1870,19 +1870,20 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 					bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small_num);
 				}
 			}
-		}
-        
-        // For non-mobile invertebrates constrain them to initial distributions - so store the original distribution
-        if(bm->flagconstrain_epiwander && (FunctGroupArray[sp].habitatType == EPIFAUNA) && !FunctGroupArray[sp].sp_geo_move) {
-            pid = FunctGroupArray[sp].totNTracers[0];
-            for (ij = 0; ij < bm->nbox; ij++) {
-                if (bm->boxes[ij].epi[pid] > 0.0)
-                    FunctGroupArray[sp].distrib[ij][0][0] = 1.0;
-                else
-                    FunctGroupArray[sp].distrib[ij][0][0] = 0.0;
-            }
-        }
+		}        
+	}
 
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		// For non-mobile invertebrates constrain them to initial distributions - so store the original distribution
+		if(bm->flagconstrain_epiwander && (FunctGroupArray[sp].habitatType == EPIFAUNA) && !FunctGroupArray[sp].sp_geo_move) {
+			pid = FunctGroupArray[sp].totNTracers[0];
+			for (ij = 0; ij < bm->nbox; ij++) {
+				if (bm->boxes[ij].epi[pid] > 0.0)
+					FunctGroupArray[sp].distrib[ij][0][0] = 1.0;
+				else
+					FunctGroupArray[sp].distrib[ij][0][0] = 0.0;
+			}
+		}
 	}
 
 	/* Check for artificial stock reseeding in horizontal recruitment distributions */
