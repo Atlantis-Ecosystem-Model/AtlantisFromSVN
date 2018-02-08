@@ -1186,7 +1186,7 @@ void Open_Ecology_Output_Files(MSEBoxModel *bm) {
     if(bm->flagindustry_on) {
         industmortfp = Init_IndustMortEst_File(bm);
     
-    /* Stress mortality */
+        /* Stress mortality */
         stressmortfp = Init_StressMortEst_File(bm);
     }
     
@@ -1230,6 +1230,15 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm) {
 	Util_Close_Output_File(migrationfp);
 	Util_Close_Output_File(sizeDataFP);
 	Util_Close_Output_File(boxBiomassfp);
+
+	/* Industry mortality - if industries active */
+	if(bm->flagindustry_on) {
+		Util_Close_Output_File(industmortfp);
+
+		/* Stress mortality */
+		Util_Close_Output_File(stressmortfp);
+	}
+
     
     if(bm->flagdietcheck)
         Util_Close_Output_File(detaileddietCheckfp);
