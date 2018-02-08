@@ -2407,7 +2407,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 				/* Trap so don't try to run with more than two cohorts without */
 				if (cohort > 1) {
-					quit("Check following code can handle more than two *cohorts* (juvenile and adult) before removing this quit\n");
+					warn("Ecology_Invert_Migration - Check following code can handle more than two *cohorts* (juvenile and adult) before removing this quit\n");
 				}
 
 				pid = FunctGroupArray[fgIndex].totNTracers[cohort];
