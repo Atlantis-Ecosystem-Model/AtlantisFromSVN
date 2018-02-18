@@ -2578,18 +2578,19 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
 								/* Prescribed movement */
 								if (qrt < (FunctGroupArray[sp].numMoveEntries - 1))
-									newden[sp][cohort][0][ij] = bm->HowFar * (FunctGroupArray[sp].distrib[ij][qrt + 1][cohort] - FunctGroupArray[sp].distrib[ij][qrt][cohort])
-											+ FunctGroupArray[sp].distrib[ij][qrt][cohort];
+									newden[sp][cohort][0][ij] = bm->HowFar * (FunctGroupArray[sp].distrib[ij][qrt + 1][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage])
+											+ FunctGroupArray[sp].distrib[ij][qrt][stage];
 								else
-									newden[sp][cohort][0][ij] = bm->HowFar * (FunctGroupArray[sp].distrib[ij][0][cohort] - FunctGroupArray[sp].distrib[ij][qrt][cohort])
-											+ FunctGroupArray[sp].distrib[ij][qrt][cohort];
-								
+									newden[sp][cohort][0][ij] = bm->HowFar * (FunctGroupArray[sp].distrib[ij][0][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage])
+											+ FunctGroupArray[sp].distrib[ij][qrt][stage];
+
 								if(sp_debug == 2){
 									 fprintf(llogfp,"day: %d, %s-newden[%d][%d]: %e, HowFar: %e, distrib%s-%d-%d-%d: %e, distrib%s-%d-%d-%d: %e\n",
 										 bm->TofY, FunctGroupArray[sp].groupCode, cohort, ij, newden[sp][cohort][0][ij], bm->HowFar,
-										 FunctGroupArray[sp].groupCode, ij, qrt+1, cohort, FunctGroupArray[sp].distrib[ij][qrt+1][cohort],
-										 FunctGroupArray[sp].groupCode, ij, qrt, cohort, FunctGroupArray[sp].distrib[ij][qrt][cohort]);
+										 FunctGroupArray[sp].groupCode, ij, qrt+1, cohort, FunctGroupArray[sp].distrib[ij][qrt+1][stage],
+										 FunctGroupArray[sp].groupCode, ij, qrt, cohort, FunctGroupArray[sp].distrib[ij][qrt][stage]);
 								}
+
 
 								/* Do environmental checks - FIX - This needs to be tidied up in new code where
 								 distinction between vertebrates and invertebrates reduced (talk to Bec)
