@@ -2406,7 +2406,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 		if ((FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) && (FunctGroupArray[fgIndex].isVertebrate == FALSE) && ((FunctGroupArray[fgIndex].isMobile == TRUE) || sp_geo_move)) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 				/* Trap so don't try to run with more than two cohorts without */
-				if (cohort > 1) {
+				if (cohort > 1 && bm->dayt < 1) {
 					warn("Ecology_Invert_Migration - Check following code can handle more than two *cohorts* (juvenile and adult) before removing this quit\n");
 				}
 
