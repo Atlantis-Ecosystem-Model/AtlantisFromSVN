@@ -218,7 +218,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 							/* Otherwise assume symmetrical scaling of flows */
 							k_transcale_final = bp->horizmix * k_transcale;
 						}
-
+                        
 						/* Deal with reflective and absorptive boundaries */
 						if ((bp->edge_type == 2) && (bm->hd.exch[b][k][d] < 0)) // Reflective
 							exchange_amt = -bm->hd.exch[b][k][d];

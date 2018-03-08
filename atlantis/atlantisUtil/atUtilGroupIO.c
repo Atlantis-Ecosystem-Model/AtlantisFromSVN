@@ -965,8 +965,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	TLorder2[eatIndex++] = MBguild_id;
 	TLorder2[eatIndex++] = SGguild_id;
 
-	for (i = 0; i < bm->K_num_vert_sp; i++) {
-		TLorder2[eatIndex++] = i;
+	//for (i = 0; i < bm->K_num_vert_sp; i++) {
+    for (guild = 0; guild < bm->K_num_tot_sp; guild++){
+        if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED)
+            TLorder2[eatIndex++] = i;
 	}
 	TLorder2[eatIndex++] = DLguild_id;
 	TLorder2[eatIndex++] = DRguild_id;

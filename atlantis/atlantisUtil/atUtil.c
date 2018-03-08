@@ -988,11 +988,11 @@ int Util_ncopen(const char *destFolder, const char* name ,int mode){
 	 */
 	if(mode == NC_NOWRITE){
 		if((fileFp = fopen(fileName, "r")) == NULL)
-			quit("fopen: Can't open netcdf model input data file \n '%s' \n",fileName);
+			quit("fopen: Can't open netcdf model input data fileno readable - reason 1 \n '%s' \n",fileName);
 		fclose(fileFp);
 		/* Open the file */
 		if( (fp=ncopen(fileName,mode)) < 0 )
-		   quit("Util_ncopen: Can't open netcdf model input data file '%s'\n",fileName);
+		   quit("Util_ncopen: Can't open netcdf model input data file - ncopen fail '%s'\n",fileName);
 	}
 	else{
 		if( (fp=ncopen(fileName,mode)) < 0 ){

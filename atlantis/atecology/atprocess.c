@@ -1827,7 +1827,7 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 	double biomassToDL, numDead, numInvDead;
 	int nf, stock_id;
 
-	FunctGroupArray[guild].dead[cohort] = 0.0;
+	//FunctGroupArray[guild].dead[cohort] = 0.0;  This removed as was zeroing out density dependent fishing discard effects
 
 	/* Calculate the biomass that is lost due to fishing - either though catch (stored in the bm->FishingResults array), and the amount that is discarded dead
 	 * that will be added to the DL biomass pool
@@ -1835,8 +1835,9 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 	if(Harvest_Do_Fishing_And_ByCatch(bm, llogfp, guild, cohort, SN, RN, NUMS, bm->FishingResults, &numDead, &biomassToDL)){
 
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-			FunctGroupArray[guild].dead[cohort] = numDead;  // This used to be in the loop, but to no erroneous effect as it is an = not a +=
+			FunctGroupArray[guild].dead[cohort] += numDead;  // This used to be in the loop, but to no erroneous effect as it is an = not a +=
 			// Invertebrates dealt with explicitly below using FishingResults call
+            // Also now += as should already be zeroed elsewhere (and if not its because not used yet)
 		}
 		
 		boxLayerInfo->DetritusProd[WC][DCdet_id] += biomassToDL;   // This differs to the original code, which added it with each fishery but that was a bug
@@ -2073,7 +2074,8 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 		mortality_scalar = 1.0;
 	}
 
-
+    //if (prey == bm->which_check)
+    //    fprintf(llogfp,"Time: %e box%d-%d doing %s\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[prey].groupCode);
 
 	preystock = bm->group_stock[prey][bm->current_box][bm->current_layer];
 	
@@ -2153,13 +2155,8 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 	}
 
 	/**
-	if(prey == bm->which_check) {
-    //if ((FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS) && (bm->current_box == 1)){
-		fprintf(llogfp,"box%d-%d guildcase %s-%d eating %s-%d habitat: %d preyEaten: %Le preyEatenGlobal: %Le grazeinfo: %.20e step1: %.20e scalar: %.20e\n",
-				bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, cohort, FunctGroupArray[prey].groupCode, prey_chrt,
-				habitat, FunctGroupArray[prey].preyEaten[prey_chrt][habitat],
-				FunctGroupArray[prey].preyEatenGlobal[prey_chrt][level_id][habitat],
-				GRAZEinfo[prey][prey_chrt][habitat], step1, scalar);
+	if ((FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS) && (bm->current_box == 1)){
+		fprintf(llogfp,"Time: %e box%d-%d guildcase %s-%d eating %s-%d habitat: %d preyEaten: %Le preyEatenGlobal: %Le grazeinfo: %.20e step1: %.20e scalar: %.20e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, cohort, FunctGroupArray[prey].groupCode, prey_chrt, habitat, FunctGroupArray[prey].preyEaten[prey_chrt][habitat], FunctGroupArray[prey].preyEatenGlobal[prey_chrt][level_id][habitat], GRAZEinfo[prey][prey_chrt][habitat], step1, scalar);
 	}
 	**/
 
