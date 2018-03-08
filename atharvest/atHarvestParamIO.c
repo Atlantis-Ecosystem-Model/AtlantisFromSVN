@@ -755,7 +755,7 @@ void readFishingDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 	Util_XML_Read_Fishery_Param(bm, fileName, groupingNode, maxsaleprice_id);
 
 	readFisheryAgeDistrubutionXML(bm, fileName, groupingNode, "DiscardAgeDistributions", proportion_check, bm->DiscardTS_agedistrib);
-	readImpactedGroupParamXML(bm, fileName, groupingNode, "ProportionDiscarding", proportion_check, bm->FCcocatch);
+	readImpactedGroupParamXML(bm, fileName, groupingNode, "ProportionDiscarding", no_checking, bm->FCcocatch);
 
 
 	Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, FFCDR_id);

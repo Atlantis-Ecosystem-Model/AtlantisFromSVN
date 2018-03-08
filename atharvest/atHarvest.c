@@ -97,7 +97,7 @@
  *	that cell or layer
  */
 void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
-	int n, sp, b;
+	int n, sp;
 
 	if (verbose > 1)
 		printf("Initialise fisheries arrays\n");
@@ -145,22 +145,29 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 				bm->CumDiscards[sp][n][ij] += bm->Discards[ij][sp][n];
 				bm->TotCumDiscards[sp][n] += bm->Discards[ij][sp][n];
 				bm->Discards[ij][sp][n] = 0.0;
+                
+                /**
+                if(sp == bm->which_check)
+                   fprintf(llogfp, "Time: %e, box %d %s %s TotCumDiscards %e discards: %e\n",
+                           bm->dayt, ij, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode,
+                           bm->TotCumDiscards[sp][n], bm->Discards[ij][sp][n]);
+                **/
+                
 			}
-			for (b = 0; b < bm->nbox; b++) {
-				for (n = 0; n < bm->K_num_fisheries; n++) {
-					if(FisheryArray[n].isRec == TRUE){
-						TotCumCatch[sp][n][bm->thisyear] += bm->RecCatch[b][sp][n];
-					}
+            
+            for (n = 0; n < bm->K_num_fisheries; n++) {
+                if(FisheryArray[n].isRec == TRUE){
+                    TotCumCatch[sp][n][bm->thisyear] += bm->RecCatch[ij][sp][n];
 				}
 
-				/**/
+				/**
 				//if((k == FPO_id) && (bm->RecCatch[n][k] > 0))
 				//					fprintf(llogfp, "Time: %e, %s %s box-%d TotCumCatch: %e reccatch: %e \n",
 				//						bm->dayt, FunctGroupArray[sp].groupCode,
 				//						FisheryArray[recfish_id].fisheryCode, n,
 				//						TotCumCatch[sp][recfish_id][bm->thisyear] * bm->X_CN * mg_2_kg,
 				//						 bm->RecCatch[n][sp] * bm->X_CN * mg_2_kg);
-				/**/
+				**/
 
 			}
 		}
@@ -178,12 +185,10 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 	/* Rec-fisheries data */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isImpacted == TRUE) {
-			for (b = 0; b < bm->nbox; b++) {
-				for (n = 0; n < bm->K_num_fisheries; n++) {
-					bm->TotCumRecCatch[sp][n] += bm->RecCatch[b][sp][n];
-					bm->RecCatch[b][sp][n] = 0;
-				}
-			}
+            for (n = 0; n < bm->K_num_fisheries; n++) {
+                bm->TotCumRecCatch[sp][ij] += bm->RecCatch[ij][sp][ij];
+                bm->RecCatch[ij][sp][ij] = 0;
+            }
 		}
 	}
 

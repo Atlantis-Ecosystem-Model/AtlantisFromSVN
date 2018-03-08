@@ -301,7 +301,7 @@ void readBMEpiData(int fid, int dump, MSEBoxModel *bm) {
             this_sp = bm->K_num_tot_sp;
             /* Identify scalar to use */
             pdest = strstr(bm->einfo[i].name, bstr);
-            fprintf(bm->logFile, "looking for %s\n", pdest);
+            //fprintf(bm->logFile, "looking for %s\n", pdest);
             if (pdest != NULL) {
                 found_partial_match = 1;
                 /* Had a match now figure out what species it was */
@@ -323,7 +323,7 @@ void readBMEpiData(int fid, int dump, MSEBoxModel *bm) {
                 }
                 for (b = 0; b < bm->nbox; b++) {
                     val[b] *= bm->init_scalar[this_sp];
-                    fprintf(bm->logFile, "box: %d sp: %d init_scalar: %e\n", b, sp, bm->init_scalar[this_sp]);
+                    //fprintf(bm->logFile, "box: %d sp: %d init_scalar: %e\n", b, sp, bm->init_scalar[this_sp]);
                 }
             } else if (found_partial_match) {
                 warn("run.prm file says scale initial epibenthic biomasses, but no string matches found, no scaling performed for %s\n", bm->einfo[i].name);

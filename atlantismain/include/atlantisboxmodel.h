@@ -4137,7 +4137,7 @@ typedef struct {
 	int K_num_max_cohort; /**< The maximum number of cohorts in the model */
 	int K_num_migout; /**< Total number of migrant groups in the model */
 	int K_num_tot_sp; /**< Total number of groups in the model with no juvenile invertebrates */
-	int K_num_vert_sp; /**< Total number of vertebrate groups in the model */
+	//int K_num_vert_sp; /**< Total number of vertebrate groups in the model */
 	int K_num_stocks_per_sp; /**< Maximum number of stocks per vertebrate group in the model */
 
 	int K_num_sexes;  /**< Number of sexes covered - TODO: Need to generalise

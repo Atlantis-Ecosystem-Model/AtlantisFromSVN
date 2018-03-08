@@ -1044,7 +1044,14 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
                 
 				FunctGroupArray[guildcase].dead[cohort] += Vmortality;
 				TotSP += Vtotchrt;
-
+                
+                /**
+                if (guildcase == bm->which_check){
+                    fprintf(llogfp,"Time: %e box%d-%d %s-%d has new dead %e as Vmortality: %e\n",
+                        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, cohort, FunctGroupArray[guildcase].dead[cohort], Vmortality);
+                }
+                **/
+                
 				boxLayerInfo->DetritusProd[WC][DLdet_id] += VprodDLchrt;
 				boxLayerInfo->DetritusProd[WC][DRdet_id] += VprodDRchrt;
 
@@ -1089,7 +1096,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
 								}
 							}
 							/*
-							 if((bm->dayt > 100.0)& (bm->current_box == 7)){
+							 if((bm->dayt > 100.0)& (bm->current_box == bm->checkbox)){
 							 fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e bm->INVERT_PREYeaten: %e bm->INVERT_PREYeatenGlobal: %e (sp: %d, availfish: %d)\n",
 							 bm->dayt, it_count, FunctGroupArray[guild].groupCode[prey], FunctGroupArray[guildcase].groupCode, bm->calcMnumPerPred[prey][guildcase][current_id], GRAZEinfo[sp], bm->INVERT_PREYeaten[sp], bm->INVERT_PREYeatenGlobal[level_id][sp], sp, availfish_id);
 							 }

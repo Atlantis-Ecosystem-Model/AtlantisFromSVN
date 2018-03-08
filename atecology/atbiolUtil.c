@@ -50,7 +50,7 @@ void Init_Invert_Properties(MSEBoxModel *bm){
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE){
-			/* Primary Production Properties */
+            /* Primary Production Properties */
 			FunctGroupArray[guild].chl = 0.0;
 			//FunctGroupArray[guild].hN = 0.0;
 			FunctGroupArray[guild].maxPhagotrophy = 0.0;

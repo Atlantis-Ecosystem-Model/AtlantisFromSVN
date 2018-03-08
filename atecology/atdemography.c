@@ -184,6 +184,9 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
             //if (bm->which_check == species)
             //    do_debug = 1;
             
+            if (FunctGroupArray[species].groupType == MAMMAL)
+                do_debug = 1;
+
 			/** Initialisation **/
 			/* Define num_cohorts = FunctGroupArray[species].numCohorts so that when use it as index to call
 			 value from vector have already corrected for the fact index starts at 0 not 1.
@@ -338,11 +341,11 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						senesce_on = 0;
 					}
 					
-                    /*
+                    /**
 					if (do_debug && (bm->which_check == species)) {
 						fprintf(llogfp, "Time: %e, %s senesce_on: %d\n", bm->dayt, FunctGroupArray[species].groupCode, senesce_on);
 					}
-                     */
+                    **/
 
 					/* Iterate of cohorts and calculate number aging up - starting with evolutionary shifts */
 					Do_Phenotyic_Expression(bm, species, llogfp);
@@ -3173,7 +3176,8 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 	double dennow, denup, snnow, rnnow, nextden, sp_AgeSize, oldden, oldSN, oldRN, finalmig, avgsn, avgrn, totmig;
 	// double totsum, sp_AgeClassSize;
 	double *tot_new_mat;
-	//double totalDen = 0.0;
+    double diff;
+	double totalDen = 0.0;
 	int *mig_status = Util_Alloc_Init_1D_Int(bm->K_num_max_stages, 0);
     
 	tot_new_mat = (double *) alloc1d(bm->K_num_max_cohort * bm->K_num_max_genetypes);
@@ -3257,12 +3261,13 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 									+ small_num);
 							MIGRATION[species].totprop_mig[cohort] += MIGRATION[species].prop_mig[cohort][qid];
 
-							/**
-							 if(bm->which_check == sp){
+							/**/
+							 //if(bm->which_check == sp){
+                             if (FunctGroupArray[species].groupType == MAMMAL) {
 								 fprintf(llogfp,"Time: %e, %s-%d had prop_mig %e (Migration: %e, totden: %e)\n",
 										 bm->dayt, FunctGroupArray[species].groupCode, cohort, MIGRATION[species].prop_mig[cohort][qid], MIGRATION[species].DEN[nextcid][qid], totden[species][cohort]);
 							 }
-							 **/
+							 /**/
 
 							/* Allocate those who would age-up into an age class outside the model domain
 							 to the Migration array. Only do this if juveniles becoming adults and one away
@@ -3325,8 +3330,9 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 										avgsn = (avgsn * (finalmig - totmig) + MIGRATION[species].SN[nextcid][qid] * totmig) / (finalmig + small_num);
 										avgrn = (avgrn * (finalmig - totmig) + MIGRATION[species].RN[nextcid][qid] * totmig) / (finalmig + small_num);
 
-										/**
-										 if (bm->which_check == species) {
+										/**/
+										 //if (bm->which_check == species) {
+                                        if (FunctGroupArray[species].groupType == MAMMAL) {
 										 	 fprintf(llogfp,"Time: %e, %s-%d aged up: %e (prop: %e, agingVERT[%s][%d][%d]: %e)\n",
 										 	 	 bm->dayt, FunctGroupArray[species].groupCode, cohort, (MIGRATION[species].prop_mig[cohort][qid] * FunctGroupArray[species].agingVERT[cohort][k][DEN_id]),
 										 	 	 MIGRATION[species].prop_mig[cohort][qid], FunctGroupArray[species].groupCode, cohort, k, FunctGroupArray[species].agingVERT[cohort][k][DEN_id]);
@@ -3334,7 +3340,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 												 FunctGroupArray[species].groupCode, cohort, nextcid, qid, MIGRATION[species].SN[nextcid][qid], oldden, oldSN, MIGRATION[species].prop_mig[cohort][qid],
 												 FunctGroupArray[species].agingVERT[cohort][k][DEN_id], FunctGroupArray[species].agingVERT[cohort][k][SN_id], (MIGRATION[species].DEN[nextcid][qid] + small_num));
 										 }
-										 **/
+										 /**/
 									}
 								}
 							}
@@ -3397,7 +3403,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 
                             
 							//if ((do_debug && (bm->which_check == species)) || (!_finite(bm->boxes[ij].tr[0][den]))) {
-                            if (!_finite(bm->boxes[ij].tr[0][den])) {
+                            if ((FunctGroupArray[species].groupType == MAMMAL) || (!_finite(bm->boxes[ij].tr[0][den]))) {
 								fprintf(llogfp, "Update1-Land Time: %e, box%d-%d %s-chrt%d, dennow: %e, snnow: %e, aging-stock%d-SN: %e, denup: %e, nextden: %e\n",
 										bm->dayt, ij, 0, FunctGroupArray[species].groupCode, cohort, dennow, snnow, stock_id,
 										FunctGroupArray[species].agingVERT[cohort][stock_id][SN_id], denup, nextden);
@@ -3472,7 +3478,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								bm->boxes[ij].tr[k][den] = nextden;
 
 								//if ((do_debug && (bm->which_check == species)) || (!_finite(bm->boxes[ij].tr[k][den]))) {
-                                if (!_finite(bm->boxes[ij].tr[k][den])) {
+                                if ((FunctGroupArray[species].groupType == MAMMAL) || (!_finite(bm->boxes[ij].tr[k][den]))) {
 									fprintf(llogfp, "Update2-Marine Time: %e, box%d-%d %s-chrt%d, dennow: %e, snnow: %e, aging-stock%d-SN: %e, denup: %e, nextden: %e\n",
 											bm->dayt, ij, k, FunctGroupArray[species].groupCode, cohort, dennow, snnow, stock_id,
 											FunctGroupArray[species].agingVERT[cohort][stock_id][SN_id], denup, nextden);
@@ -3507,8 +3513,9 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					}
 				}
 
-				/*
-				if (sp == bm->which_check) {
+				/**/
+				//if (sp == bm->which_check) {
+                if (FunctGroupArray[species].groupType == MAMMAL) {
 					double grandTotal = 0.0;
 					for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
 						totalDen = 0.0;
@@ -3527,7 +3534,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					}
 					fprintf(llogfp, "Update_Aged_Cohort %s = %e\n", FunctGroupArray[species].groupCode, grandTotal);
 				}
-				*/
+				/**/
 
 				/* Reset update */
 				FunctGroupArray[species].speciesParams[need_matupdate_id] = 0;
