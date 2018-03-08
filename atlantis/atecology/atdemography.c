@@ -3176,8 +3176,8 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 	double dennow, denup, snnow, rnnow, nextden, sp_AgeSize, oldden, oldSN, oldRN, finalmig, avgsn, avgrn, totmig;
 	// double totsum, sp_AgeClassSize;
 	double *tot_new_mat;
-    double diff;
-	double totalDen = 0.0;
+    //double diff;
+	//double totalDen = 0.0;
 	int *mig_status = Util_Alloc_Init_1D_Int(bm->K_num_max_stages, 0);
     
 	tot_new_mat = (double *) alloc1d(bm->K_num_max_cohort * bm->K_num_max_genetypes);
@@ -3513,7 +3513,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					}
 				}
 
-				/**/
+				/**
 				//if (sp == bm->which_check) {
                 if (FunctGroupArray[species].groupType == MAMMAL) {
 					double grandTotal = 0.0;
@@ -3522,7 +3522,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						den = FunctGroupArray[species].NumsTracers[cohort];
 						for (ij = 0; ij < bm->nbox; ij++) {
 							if (bm->boxes[ij].type != BOUNDARY) {
-								diff = bm->wcnz - bm->boxes[ij].nz;
+								//diff = bm->wcnz - bm->boxes[ij].nz;
 								for (k = 0; k < bm->boxes[ij].nz; k++) {
 									totalDen += bm->boxes[ij].tr[k][den];
 								}
@@ -3534,7 +3534,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					}
 					fprintf(llogfp, "Update_Aged_Cohort %s = %e\n", FunctGroupArray[species].groupCode, grandTotal);
 				}
-				/**/
+				**/
 
 				/* Reset update */
 				FunctGroupArray[species].speciesParams[need_matupdate_id] = 0;
