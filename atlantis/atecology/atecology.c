@@ -608,9 +608,9 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
                                 realism_scalar = this_bio / (tot_dis + small_num);
                         } else {
                             realism_scalar = 0.0;
+                            continue;
                         }
 
-                        
 						for(nf=0; nf<bm->K_num_fisheries; nf++){
                             if(bm->DependDiscardsTot[nf][guild][cohort]) {
                                 bm->DependDiscardsTot[nf][guild][cohort] *= realism_scalar;
@@ -629,8 +629,8 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
                                 CatchSum[guild][tscodiscard_id] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->cell_vol * bm->dt);
 
                                 /**
-                                if (guild == 7)
-                                    fprintf(llogfp,"Time: %e box%d-%d %s-%d new discards increment: %e due to dependdiscards by %s so discard now: %e dead: %e sp_scalar: %e, Wgt: %e, CatchSum: %e realism_scalar: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol), FisheryArray[nf].fisheryCode, bm->Discards[bm->current_box][guild][nf], FunctGroupArray[guild].dead[cohort], sp_scalar, Wgt, CatchSum[guild][tscodiscard_id], realism_scalar);
+                                if (guild == 25)
+                                    fprintf(llogfp,"Time: %e watercol check box%d-%d %s-%d new discards increment: %e due to dependdiscards by %s so discard now: %e dead: %e sp_scalar: %e, Wgt: %e, CatchSum: %e realism_scalar: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol), FisheryArray[nf].fisheryCode, bm->Discards[bm->current_box][guild][nf], FunctGroupArray[guild].dead[cohort], sp_scalar, Wgt, CatchSum[guild][tscodiscard_id], realism_scalar);
                                 
                                     //fprintf(llogfp,"Time: %e box%d-%d %s-%d dead: %e due to dependdiscards by %s sp_scalar: %e so dead now: %e as Wgt: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, bm->DependDiscardsTot[nf][guild][cohort], FisheryArray[nf].fisheryCode, sp_scalar, FunctGroupArray[guild].dead[cohort], Wgt);
                                **/
@@ -2244,13 +2244,24 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 			if(FunctGroupArray[fgIndex].speciesParams[flag_id]){
+                
+                if (fgIndex == 25)
+                    fprintf(llogfp,"Time: %e box%d-%d %s-0 starts with DependDiscardsTot: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[fgIndex].groupCode, bm->DependDiscardsTot[10][fgIndex][0]);
+               
 
 				// Zero bm->DependDiscardsTot array - for density dependent discard calculation
-	            for(nf=0; nf<bm->K_num_fisheries; nf++){
-					for(cohort=0; cohort<FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++){
-						bm->DependDiscardsTot[nf][fgIndex][cohort] = 0.0;
+                if(!bm->flagdepend_dis || (FunctGroupArray[fgIndex].habitatType != EPIFAUNA)) {
+                    for(nf=0; nf<bm->K_num_fisheries; nf++){
+                        for(cohort=0; cohort<FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++){
+                            bm->DependDiscardsTot[nf][fgIndex][cohort] = 0.0;
+                        }
 					}
 	            }
+                
+                
+                if (fgIndex == 25)
+                    fprintf(llogfp,"Time: %e box%d-%d %s-0 ends with DependDiscardsTot: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[fgIndex].groupCode, bm->DependDiscardsTot[10][fgIndex][0]);
+
 			}
 		}
 		/**
@@ -2377,9 +2388,9 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
                                 CatchSum[guild][tscodiscard_id] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->cell_vol * bm->dt);
                             
                                 /**
-                                if (guild == 7)
+                                if (guild == 25)
                                     fprintf(llogfp,"Time: %e box%d-%d %s-%d dead: %e due to dependdiscards by %s sp_scalar: %e so dead now: %e Wgt: %e CatchSum: %e realism_scalar: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, bm->DependDiscardsTot[nf][guild][cohort], FisheryArray[nf].fisheryCode, sp_scalar, FunctGroupArray[guild].dead[cohort], Wgt, CatchSum[guild][tscodiscard_id], realism_scalar);
-                                 **/
+                                **/
                             }
 						}
                         
