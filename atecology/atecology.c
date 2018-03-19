@@ -571,9 +571,6 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 
         // Update dead and discards
         if(bm->flagdepend_dis){
-
-        	Harvest_Update_CatchSum(bm);
-
 			for(guild=0; guild<bm->K_num_tot_sp; guild++){
 				flag_sp = (int)(FunctGroupArray[guild].speciesParams[flag_id]);
 				if(flag_sp){
@@ -600,6 +597,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
                             continue;
                         
                         // See if taking more biomass than present and fix accordingly
+                        realism_scalar = 1.0;
                         if (FunctGroupArray[guild].habitatType != EPIFAUNA) {
                             if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED){
                                 this_bio = Wgt * VERTinfo[guild][cohort][DEN_id];
@@ -626,10 +624,13 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 
                                 // Possible bug - will be done bm->K_num_fisheries times. - done in original code.
                                 FunctGroupArray[guild].dead[cohort] += (bm->DependDiscardsTot[nf][guild][cohort] * sp_scalar);
+                                
+                                // Update Catchsum - moved here to remove an additional loop and so it has the reality check in place
+                                CatchSum[guild][tscodiscard_id] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->cell_vol * bm->dt);
 
                                 /**
                                 if (guild == 7)
-                                    fprintf(llogfp,"Time: %e box%d-%d %s-%d new discards increment: %e due to dependdiscards by %s so discard now: %e dead: %e sp_scalar: %e, Wgt: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol), FisheryArray[nf].fisheryCode, bm->Discards[bm->current_box][guild][nf], FunctGroupArray[guild].dead[cohort], sp_scalar, Wgt);
+                                    fprintf(llogfp,"Time: %e box%d-%d %s-%d new discards increment: %e due to dependdiscards by %s so discard now: %e dead: %e sp_scalar: %e, Wgt: %e, CatchSum: %e realism_scalar: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol), FisheryArray[nf].fisheryCode, bm->Discards[bm->current_box][guild][nf], FunctGroupArray[guild].dead[cohort], sp_scalar, Wgt, CatchSum[guild][tscodiscard_id], realism_scalar);
                                 
                                     //fprintf(llogfp,"Time: %e box%d-%d %s-%d dead: %e due to dependdiscards by %s sp_scalar: %e so dead now: %e as Wgt: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, bm->DependDiscardsTot[nf][guild][cohort], FisheryArray[nf].fisheryCode, sp_scalar, FunctGroupArray[guild].dead[cohort], Wgt);
                                **/
@@ -2308,7 +2309,6 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
         // Update dead and discards
         if(bm->flagdepend_dis){
-        	Harvest_Update_CatchSum(bm);
 			for(guild=0; guild<bm->K_num_tot_sp; guild++){
 				flag_sp = (int)FunctGroupArray[guild].speciesParams[flag_id];
 				if(flag_sp){
@@ -2356,6 +2356,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
                                     break;
                             }
                         }
+                        realism_scalar = 1.0;
                         if (tot_dis > this_bio)
                             realism_scalar = this_bio / (tot_dis + small_num);
                         
@@ -2371,11 +2372,13 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
                                 boxLayerInfo->DetritusProd[SED][DCdet_id] += bm->DependDiscardsTot[nf][guild][cohort];
 
                                 FunctGroupArray[guild].dead[cohort] += bm->DependDiscardsTot[nf][guild][cohort] * sp_scalar;
-                            
+                                
+                                // Update Catchsum - moved here to remove an additional loop and so it has the reality check in place
+                                CatchSum[guild][tscodiscard_id] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->cell_vol * bm->dt);
                             
                                 /**
                                 if (guild == 7)
-                                    fprintf(llogfp,"Time: %e box%d-%d %s-%d dead: %e due to dependdiscards by %s sp_scalar: %e so dead now: %e Wgt: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, bm->DependDiscardsTot[nf][guild][cohort], FisheryArray[nf].fisheryCode, sp_scalar, FunctGroupArray[guild].dead[cohort], Wgt);
+                                    fprintf(llogfp,"Time: %e box%d-%d %s-%d dead: %e due to dependdiscards by %s sp_scalar: %e so dead now: %e Wgt: %e CatchSum: %e realism_scalar: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, bm->DependDiscardsTot[nf][guild][cohort], FisheryArray[nf].fisheryCode, sp_scalar, FunctGroupArray[guild].dead[cohort], Wgt, CatchSum[guild][tscodiscard_id], realism_scalar);
                                  **/
                             }
 						}
