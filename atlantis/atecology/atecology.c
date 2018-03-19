@@ -2244,11 +2244,6 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 			if(FunctGroupArray[fgIndex].speciesParams[flag_id]){
-                
-                if (fgIndex == 25)
-                    fprintf(llogfp,"Time: %e box%d-%d %s-0 starts with DependDiscardsTot: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[fgIndex].groupCode, bm->DependDiscardsTot[10][fgIndex][0]);
-               
-
 				// Zero bm->DependDiscardsTot array - for density dependent discard calculation
                 if(!bm->flagdepend_dis || (FunctGroupArray[fgIndex].habitatType != EPIFAUNA)) {
                     for(nf=0; nf<bm->K_num_fisheries; nf++){
@@ -2257,11 +2252,6 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
                         }
 					}
 	            }
-                
-                
-                if (fgIndex == 25)
-                    fprintf(llogfp,"Time: %e box%d-%d %s-0 ends with DependDiscardsTot: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[fgIndex].groupCode, bm->DependDiscardsTot[10][fgIndex][0]);
-
 			}
 		}
 		/**
