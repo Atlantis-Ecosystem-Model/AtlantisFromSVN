@@ -5068,6 +5068,7 @@ typedef struct {
  Global variables
  *********************************************************************/
 double **dvol, ***dtr;
+double **CatchSum;
 
 int it_count, waterboundary;
 
