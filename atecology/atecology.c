@@ -526,11 +526,13 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 
 	if (bm->flag_fisheries_on && (it_count == 1)) {
 
-		// Zero bm->DependDiscardsTot array - for density dependent discard calculation
-		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				for(cohort=0; cohort<FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++){
-					bm->DependDiscardsTot[nf][fgIndex][cohort] = 0.0;
+        if(bm->flagdepend_dis){
+            // Zero bm->DependDiscardsTot array - for density dependent discard calculation
+            for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+                for(nf=0; nf<bm->K_num_fisheries; nf++){
+                    for(cohort=0; cohort<FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++){
+                        bm->DependDiscardsTot[nf][fgIndex][cohort] = 0.0;
+                    }
 				}
 			}
 		}
@@ -574,17 +576,17 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 			for(guild=0; guild<bm->K_num_tot_sp; guild++){
 				flag_sp = (int)(FunctGroupArray[guild].speciesParams[flag_id]);
 				if(flag_sp){
-					Wgt = 1.0;
+					sp_scalar = 1.0;
 					for(cohort=0; cohort<FunctGroupArray[guild].numCohortsXnumGenes; cohort++){
 						/* Determine local biomass for vertebrates (invertebrates assume SC entry = Biomass */
 						if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED){
 							Wgt = VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id];
 							if(Wgt < small_num)
 								Wgt = small_num;     /* To avoid divide by zero problems */
+                            
+                            sp_scalar = bm->cell_vol / Wgt;  // Used to have bm->dt in denominator, but that doesn't make sense as already per s
+                            //sp_scalar = 1 / (Wgt * bm->dt);  // Needs to be * bm->cell_vol as was calculated in terms of mg m-3 and need to get to nums
 						}
-
-                        sp_scalar = 1 / Wgt;  // Used to have bm->dt in denominator, but that doesn't make sense as already per s
-                        //sp_scalar = 1 / (Wgt * bm->dt);
                         
                         /* Reality check */
                         // Find total to be discarded
@@ -629,7 +631,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
                                 CatchSum[guild][tscodiscard_id] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->cell_vol * bm->dt);
 
                                 /**
-                                if (guild == 25)
+                                if (guild == bm->which_check)
                                     fprintf(llogfp,"Time: %e watercol check box%d-%d %s-%d new discards increment: %e due to dependdiscards by %s so discard now: %e dead: %e sp_scalar: %e, Wgt: %e, CatchSum: %e realism_scalar: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol), FisheryArray[nf].fisheryCode, bm->Discards[bm->current_box][guild][nf], FunctGroupArray[guild].dead[cohort], sp_scalar, Wgt, CatchSum[guild][tscodiscard_id], realism_scalar);
                                 
                                     //fprintf(llogfp,"Time: %e box%d-%d %s-%d dead: %e due to dependdiscards by %s sp_scalar: %e so dead now: %e as Wgt: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, bm->DependDiscardsTot[nf][guild][cohort], FisheryArray[nf].fisheryCode, sp_scalar, FunctGroupArray[guild].dead[cohort], Wgt);
@@ -2242,13 +2244,15 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	 ***/
 	if (bm->flag_fisheries_on && (it_count == 1)) {
 
-		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-			if(FunctGroupArray[fgIndex].speciesParams[flag_id]){
-				// Zero bm->DependDiscardsTot array - for density dependent discard calculation
-                if(!bm->flagdepend_dis || (FunctGroupArray[fgIndex].habitatType != EPIFAUNA)) {
-                    for(nf=0; nf<bm->K_num_fisheries; nf++){
-                        for(cohort=0; cohort<FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++){
-                            bm->DependDiscardsTot[nf][fgIndex][cohort] = 0.0;
+        if(bm->flagdepend_dis){
+            for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+                if(FunctGroupArray[fgIndex].speciesParams[flag_id]){
+                    // Zero bm->DependDiscardsTot array - for density dependent discard calculation
+                    if(FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
+                        for(nf=0; nf<bm->K_num_fisheries; nf++){
+                            for(cohort=0; cohort<FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++){
+                                bm->DependDiscardsTot[nf][fgIndex][cohort] = 0.0;
+                            }
                         }
 					}
 	            }
@@ -2313,18 +2317,18 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 			for(guild=0; guild<bm->K_num_tot_sp; guild++){
 				flag_sp = (int)FunctGroupArray[guild].speciesParams[flag_id];
 				if(flag_sp){
-					Wgt = 1.0;
+					sp_scalar = 1.0;
 					for(cohort=0; cohort<FunctGroupArray[guild].numCohortsXnumGenes; cohort++){
 						/* Determine local biomass for vertebrates (invertebrates assume SC entry = Biomass */
 						if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED){
 							Wgt = VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id];
 							if(Wgt < small_num)
 								Wgt = small_num;     /* To avoid divide by zero problems */
+
+                            sp_scalar = bm->cell_vol / Wgt;  // Used to have bm->dt in denominator, but that doesn't make sense as already per s
+                            //sp_scalar = 1 / (Wgt * bm->dt);  // Needs to be * bm->cell_vol as was calculated in terms of mg m-3 and need to get to nums
 						}
 
-						sp_scalar = 1 / Wgt;   // Used to have bm->dt in denominator, but that doesn't make sense as already per s)
-                        //sp_scalar = 1 / (Wgt * bm->dt);
-                        
                         /* Reality check */
                         // Find total to be discarded
                         tot_dis = 0.0;
@@ -2364,7 +2368,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 						for(nf=0; nf<bm->K_num_fisheries; nf++){
                             if(bm->DependDiscardsTot[nf][guild][cohort]) {
                                 bm->DependDiscardsTot[nf][guild][cohort] *= realism_scalar;
-                                bm->Discards[bm->current_box][guild][nf] += bm->DependDiscardsTot[nf][guild][cohort];
+                                bm->Discards[bm->current_box][guild][nf] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol);
 
                                 if(FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED){
                                     FunctGroupArray[guild].SizeDiscard[cohort][nf][bm->current_box] += bm->DependDiscardsTot[nf][guild][cohort];
@@ -2378,8 +2382,8 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
                                 CatchSum[guild][tscodiscard_id] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->cell_vol * bm->dt);
                             
                                 /**
-                                if (guild == 25)
-                                    fprintf(llogfp,"Time: %e box%d-%d %s-%d dead: %e due to dependdiscards by %s sp_scalar: %e so dead now: %e Wgt: %e CatchSum: %e realism_scalar: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, bm->DependDiscardsTot[nf][guild][cohort], FisheryArray[nf].fisheryCode, sp_scalar, FunctGroupArray[guild].dead[cohort], Wgt, CatchSum[guild][tscodiscard_id], realism_scalar);
+                                if (guild == bm->which_check)
+                                    fprintf(llogfp,"Time: %e box%d-%d %s-%d dead: %e discards: %e due to dependdiscards by %s sp_scalar: %e so dead now: %e Wgt: %e CatchSum: %e realism_scalar: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, bm->Discards[bm->current_box][guild][nf], bm->DependDiscardsTot[nf][guild][cohort], FisheryArray[nf].fisheryCode, sp_scalar, FunctGroupArray[guild].dead[cohort], Wgt, CatchSum[guild][tscodiscard_id], realism_scalar);
                                 **/
                             }
 						}
