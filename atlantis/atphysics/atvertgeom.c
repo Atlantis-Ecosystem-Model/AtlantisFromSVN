@@ -759,7 +759,7 @@ void clear_ice_layer(IceModel *ice, int k)
 
     for(n=0; n<ice->ntr; n++)
     	ice->tr[k][n] = 0.0;
-	for(n=0; n<ice->n_ice_types; n++)
+    for(n=0; n<ice->n_ice_types; n++)
 		ice->ice_classes[k][n] = 0.0;
 	ice->volume[k] = 0.0;
     ice->dz[k] = 0.0;

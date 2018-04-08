@@ -393,6 +393,14 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KA_id], "%s", "KA_");
 	sprintf(paramStrings[KB_id], "%s", "KB_");
 
+    sprintf(paramStrings[RSmax_id], "%s", "RSmax_");
+    sprintf(paramStrings[RSmid_id], "%s", "RSmid_");
+    sprintf(paramStrings[RSslope_id], "%s", "RSslope_");
+    sprintf(paramStrings[RSprop_id], "%s", "RSprop_");
+    sprintf(paramStrings[SNcost_id], "%s", "SNcost_");
+    sprintf(paramStrings[RNcost_id], "%s", "RNcost_");
+    sprintf(paramStrings[RSstarve_id], "%s", "RNstarve_");
+    
 	sprintf(paramStrings[overwinterStartTofY_id], "%s", "overwinterStartTofY_");
 	sprintf(paramStrings[overwinterEndTofY_id], "%s", "overwinterEndTofY_");
 	sprintf(paramStrings[overwinterStartTemp_id], "%s", "overwinterStartTemp_");
@@ -485,6 +493,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
     sprintf(paramStrings[acidsoil_growth_lim_id], "%s", "_acidsoil_growth_lim");
     sprintf(paramStrings[acidif_growth_lim_id], "%s", "_acidif_growth_lim");
     sprintf(paramStrings[pH_threshold_id], "%s", "_pH_threshold");
+    
+    sprintf(paramStrings[min_bleach_salt_id], "%s", "_min_bleach_salt");
+    sprintf(paramStrings[max_bleach_salt_id], "%s", "_max_bleach_salt");
 
     sprintf(paramStrings[kirr_base_id], "%s", "_kirr_base");
     sprintf(paramStrings[clearing_damage_rate_id], "%s", "_clearing_damage_rate");
@@ -632,7 +643,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(cohortParamStrings[mL_T15_id], "%s", "_mL");
 	sprintf(cohortParamStrings[mQ_T15_id], "%s", "_mQ");
 	sprintf(spawnParamStrings[Time_Spawn_id], "%s", "_Time_Spawn");
-	sprintf(spawnParamStrings[Time_Age_id], "%s", "_Time_Age");
+	//sprintf(spawnParamStrings[Time_Age_id], "%s", "_Time_Age");    /* No longer eeded as replaced by new way multiple spawning per year is handled */
 
 	sprintf(paramStrings[mindepth_id], "%s", "_mindepth");
 	sprintf(paramStrings[maxdepth_id], "%s", "_maxdepth");
@@ -664,7 +675,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(bm->SP_FISHERYprmsName[mFC_start_age_id], "%s", "_mFC_startage");
 	sprintf(bm->SP_FISHERYprmsName[mFC_num_changes_id], "%s", "_mFC_changes");
 	sprintf(bm->SP_FISHERYprmsName[mFC_id], "%s", "mFC_");
-	sprintf(bm->SP_FISHERYprmsName[flagFchange_id], "%s", "flagFchange_");
+    sprintf(bm->SP_FISHERYprmsName[flagFchange_id], "%s", "flagFchange_");
 	sprintf(bm->SP_FISHERYprmsName[flaghabitat_id], "%s", "flaghabitat_");
 	sprintf(bm->SP_FISHERYprmsName[flagescapement_id], "%s", "flagescapement_");
 	sprintf(bm->SP_FISHERYprmsName[flagF_id], "%s", "flagF_");
@@ -884,7 +895,7 @@ double Util_Get_Change_Scale(MSEBoxModel *bm, int num_changes, double **changeAr
 double Util_Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, double **changeArray) {
 
 	int changeIndex;
-	double scale = 1.0, end_date;
+	double scale = 1.0, end_date, step1  = 0.0;
 
 	for (changeIndex = 0; changeIndex < num_changes; changeIndex++) {
 
@@ -892,11 +903,18 @@ double Util_Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, doub
 
 			end_date = changeArray[changeIndex][start_id] + changeArray[changeIndex][period_id];
 
-			/* if the increase has finished then simply apply */
 			if (bm->dayt >= end_date) {
+                /* If the increase has finished then simply apply */
 				scale = scale * changeArray[changeIndex][mult_id];
 			} else {
-				scale = scale * (changeArray[changeIndex][mult_id] * ((bm->dayt - changeArray[changeIndex][start_id]) / changeArray[changeIndex][period_id]));
+                /* Else apply partial outcome */
+                if (changeArray[changeIndex][mult_id] < 1.0) {
+                    step1 = (1.0 - changeArray[changeIndex][mult_id]) * ((bm->dayt - changeArray[changeIndex][start_id]) / changeArray[changeIndex][period_id]);
+                    scale = scale * (1.0 - step1);
+                } else {
+                    step1 = (changeArray[changeIndex][mult_id] - 1.0) * ((bm->dayt - changeArray[changeIndex][start_id]) / changeArray[changeIndex][period_id]);
+                    scale = scale * (step1 + 1.0);
+                }
 			}
 		}
 	}
@@ -1141,11 +1159,11 @@ int Util_ncopen(const char *destFolder, const char* name ,int mode){
 	 */
 	if(mode == NC_NOWRITE){
 		if((fileFp = fopen(fileName, "r")) == NULL)
-			quit("fopen: Can't open netcdf model input data file \n '%s' \n",fileName);
+			quit("fopen: Can't open netcdf model input data fileno readable - reason 1 \n '%s' \n",fileName);
 		fclose(fileFp);
 		/* Open the file */
 		if( (fp=ncopen(fileName,mode)) < 0 )
-		   quit("Util_ncopen: Can't open netcdf model input data file '%s'\n",fileName);
+		   quit("Util_ncopen: Can't open netcdf model input data file - ncopen fail '%s'\n",fileName);
 	}
 	else{
 		if( (fp=ncopen(fileName,mode)) < 0 ){

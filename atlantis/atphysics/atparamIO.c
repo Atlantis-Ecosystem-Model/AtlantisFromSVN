@@ -187,7 +187,9 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
     bm->mirror_invalid = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "mirror_invalid");
 	
     bm->flag_replicated_old = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_replicated_old");
-
+    bm->flag_old_embryo_init = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_old_embryo_init");
+    bm->flag_replicate_old_calendar = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_replicate_old_calendar");
+    
 	if (!bm->fishmove)
 		warn("Vertebrate movement has been turned off (fishmove set to 0)\n");
 
@@ -204,7 +206,10 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	bm->flag_age_output = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_age_output");
 	bm->fishout = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "fishout");
 
-	if(bm->fishout && !bm->flag_fisheries_on){
+    if (bm->flag_age_output < 2)
+        warn("Only txt based age out will be output. Set this to 2 for netcdf output\n");
+
+    if(bm->fishout && !bm->flag_fisheries_on){
 		warn("Can't have fishout turned on without the fishery model on. Have turned off fishout\n");
 		bm->fishout = FALSE;
 	}

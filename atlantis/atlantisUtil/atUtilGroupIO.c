@@ -128,6 +128,17 @@ static int Is_Valid_Group_Code(MSEBoxModel *bm, char *groupStr){
 	char GroupCode[] = "^[A-Z]{2,3}$";
 	// Cannot contain ad or juv
 
+	/* Check that the group code isn't FSM */
+	if(strcmp(groupStr, "FSM") == 0){
+		warn("FSM is a parameter name in the biology file so isn't a valid group code");
+		return FALSE;
+
+	}
+
+	if(strcmp(groupStr, "FSP") == 0){
+		warn("FSP is a parameter name in the biology file so isn't a valid group code");
+		return FALSE;
+	}
 	at_compileRegExpression(&regBuffer, GroupCode);
 	if (regexec(&(regBuffer), groupStr, elementsof ( pmatch ), pmatch, 0) == 0) {
 		regfree(&(regBuffer));
@@ -850,6 +861,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].agingVERT = Util_Alloc_Init_3D_Double(3, nstock, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			FunctGroupArray[i].SizeDiscard = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			FunctGroupArray[i].SizeCaught = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+            FunctGroupArray[i].X_RS = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			break;
 		case AGE_STRUCTURED_BIOMASS:
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numStages, 0.0);
@@ -865,6 +877,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			/* Initialise invertebrate cohort sizes */
 			FunctGroupArray[i].INVpopratio = Util_Alloc_Init_2D_Double(FunctGroupArray[i].numCohorts, FunctGroupArray[i].numCohortsXnumGenes, 1.0/((double)FunctGroupArray[i].numCohorts));
 			FunctGroupArray[i].tempINVpopratio = Util_Alloc_Init_2D_Double(invert_reprod_prm, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+            FunctGroupArray[i].X_RS = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			break;
 		case BIOMASS:
 			/* Allow a slot per cohort for seagrass. Most groups this will be cohort == 1*/
@@ -872,7 +885,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
             if (FunctGroupArray[i].isCultured)
                 FunctGroupArray[i].spawnSpeciesParams = Util_Alloc_Init_2D_Double(spawnDepParams, FunctGroupArray[i].numSpawns, 0.0);
             FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(bm->num_active_habitats, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
-
+            FunctGroupArray[i].X_RS = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			break;
 		}
 		/* Allocate memory for additional tracers */
@@ -1068,8 +1081,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	TLorder2[eatIndex++] = MBguild_id;
 	TLorder2[eatIndex++] = SGguild_id;
 
-	for (i = 0; i < bm->K_num_vert_sp; i++) {
-		TLorder2[eatIndex++] = i;
+	//for (i = 0; i < bm->K_num_vert_sp; i++) {
+    for (guild = 0; guild < bm->K_num_tot_sp; guild++){
+        if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED)
+            TLorder2[eatIndex++] = i;
 	}
 	TLorder2[eatIndex++] = DLguild_id;
 	TLorder2[eatIndex++] = DRguild_id;
@@ -1282,7 +1297,8 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free2d(FunctGroupArray[i].spawnSpeciesParams);
 			free3d(FunctGroupArray[i].pSPEat);
 			free1d(FunctGroupArray[i].FSPB);
-			free1d(FunctGroupArray[i].scaled_FSPB);
+            free1d(FunctGroupArray[i].scaled_FSPB);
+            free1d(FunctGroupArray[i].X_RS);
 			free3d(FunctGroupArray[i].AGEnewden);
 			free3d(FunctGroupArray[i].agingVERT);
 			free3d(FunctGroupArray[i].SizeDiscard);
@@ -1300,13 +1316,15 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free3d(FunctGroupArray[i].agingVERT);
 			free4d(FunctGroupArray[i].boxPopRatio);
 			free1d(FunctGroupArray[i].FSPB);
-			free1d(FunctGroupArray[i].scaled_FSPB);
+            free1d(FunctGroupArray[i].scaled_FSPB);
+            free1d(FunctGroupArray[i].X_RS);
 			break;
 		case BIOMASS:
 			free2d(FunctGroupArray[i].cohortSpeciesParams);
             if(FunctGroupArray[i].isCultured)
                 free2d(FunctGroupArray[i].spawnSpeciesParams);
-			free3d(FunctGroupArray[i].pSPEat);
+            free3d(FunctGroupArray[i].pSPEat);
+            free1d(FunctGroupArray[i].X_RS);
 			break;
 		}
         

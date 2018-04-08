@@ -732,7 +732,7 @@ void Load_Rainfall_n_Airtemp(MSEBoxModel *bm, int b) {
         for ( sp = 0; sp < bm->K_num_tot_sp; sp++ ) {
             if (FunctGroupArray[sp].groupType == MANGROVES){
                 sp_id = (int)(FunctGroupArray[sp].speciesParams[mangroveID_id]);
-                for (nc = 0; nc < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; nc++) {
+                for (nc = 0; nc < FunctGroupArray[sp].numCohortsXnumGenes; nc++) {
                     mangrove_cover += MangrovePrm[sp_id].forest_cover[nc];
                 }
             }

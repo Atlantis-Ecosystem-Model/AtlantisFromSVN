@@ -185,6 +185,15 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_HANDOVER_TIME", ht_id, "^ht_", no_checking, 1.0, SP_INVERT_PREDATORS },  // was SP_PREDATOR
         { "FLAG_HVM", hvm_id, "^hvm_", no_checking, 1.0, SP_PREDATOR },
 
+        /* Dynamic RN/SN ratio related parameters */
+        { "FLAG_RSMAX", RSmax_id, "^RSmax_", no_checking, 1.0, SP_VERTS },
+        { "FLAG_RSMID", RSmid_id, "^RSmid_", no_checking, 1.0, SP_VERTS },
+        { "FLAG_RSSLOPE", RSslope_id, "^RSslope_", no_checking, 1.0, SP_VERTS },
+        { "FLAG_RSPROP", RSprop_id, "^RSprop_", no_checking, 1.0, SP_VERTS },
+        { "FLAG_SNCOST", SNcost_id, "^SNcost_", no_checking, 1.0, SP_VERTS },
+        { "FLAG_RNCOST", RNcost_id, "^RNcost_", no_checking, 1.0, SP_VERTS },
+        { "FLAG_RSSTARVE", RSstarve_id, "^RSstarve_", no_checking, 1.0, SP_VERTS },
+        
 		/* Assimilation_Efficiency Diet parameters */
 		{ "FLAG_E", E1_id, "^E_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
 		{ "FLAG_EPLANT", E2_id, "^EPlant_", no_checking, 1.0, SP_PREDATOR },
@@ -332,6 +341,9 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_DHW_THRESH", DHW_thresh_id, "_DHW_thresh$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_CDEPTH_THRESH", threshdepth_id, "_threshdepth$", no_checking, 1.0, SP_CORAL },
         { "FLAG_DEPMUM", depmum_scalar_id, "_depmum_scalar$", no_checking, 1.0, SP_CORAL },
+        
+        { "FLAG_MINBLEACH_SALT", min_bleach_salt_id, "_min_bleach_salt$", no_checking, 1.0, SP_CORAL },
+        { "FLAG_MAXBLEACH_SALT", max_bleach_salt_id, "_max_bleach_salt$", no_checking, 1.0, SP_CORAL },
         
         { "FLAG_ACIDSOIL_LIM", acidsoil_growth_lim_id, "_acidsoil_growth_lim$", no_checking, 86400.0, SP_BENTHOS },
 		{ "FLAG_ACIDGROW_LIM", acidif_growth_lim_id, "_acidif_growth_lim$", no_checking, 86400.0, SP_BENTHOS },
@@ -529,8 +541,9 @@ SpeciesParamStruct spawnSpeciesParamStructArray[spawnDepParams] =
 	/** Reproduction paremeters  */
 		{ "FLAG_TIME_SPAWN", Time_Spawn_id, "_Time_Spawn$", integer_check, 1, SP_TIME },
 
-	/** Recruitment */
+	/** Recruitment - No longer eeded as replaced by new way multiple spawning per year is handled
 		{ "FLAG_TIME_AGE", Time_Age_id, "^Time_Age_", integer_check, 1, SP_TIME_AGE }
+    */
     };
 
 
@@ -1166,6 +1179,7 @@ int Util_XML_Get_Node_Value_Int(char *fileName, int type, xmlNodePtr node) {
 	value = Get_Node_Property(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
 
 	if (value == NULL) {
+        printf("Missing integer - Util_XML_Get_Node_Value_Int %s not found in file %s\n", Get_Node_Property(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME]), fileName);
 		printNode(node);
 		printf("AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE] = %s\n", AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
 		quit("Util_XML_Get_Node_Value_Int %s not found in file %s\n", Get_Node_Property(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME]), fileName);
@@ -1235,7 +1249,7 @@ int Util_XML_Get_Value_Double(char *fileName, int type, int localecotest, int is
 int Util_XML_Get_Value_Integer(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, int *returnValue) {
 	int value;
 	xmlNodePtr attributeNode;
-
+    
 	attributeNode = Util_XML_Get_Node(type, parent, valueName);
 
 	if (attributeNode == NULL) {

@@ -599,14 +599,20 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype) {
  genotype - ask Bec
  *********************************************************************/
 void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
-	int i, sp, found_partial_match = 0, this_sp;
+	int i, sp, found_partial_match = 0, found_partial_match_n = 0, this_sp;
+    int found_sn, found_rn;
 	doubleINPUT **val;
 	long int start[3];
 	long int count[3];
 	long n = 0;
-	char *pdest;
+    char *pdest;
+    char *pdestsn;
+    char *pdestrn;
 	char *pdestsp;
 	char denstr[] = "_Nums";
+    char snstr[] = "_StructN";
+    char rnstr[] = "_ResN";
+    char bstr[] = "_N";
 
 
 	/* Set netCDF library error handling */
@@ -659,12 +665,15 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 			}
 		}
 
-		/* Check if need to scale initial vertebrate numbers */
+		/* Check if need to scale initial vertebrate numbers or invertebrate biomasses */
 		if (bm->flagscaleinit) {
 			found_partial_match = 0;
 			this_sp = bm->K_num_tot_sp;
-			/* Identify scalar to use */
+			/* Identify scalar to use - if numbers */
 			pdest = strstr(bm->tinfo[i].name, denstr);
+            pdestsn = strstr(bm->tinfo[i].name, snstr);
+            pdestrn = strstr(bm->tinfo[i].name, rnstr);
+            
 			if (pdest != NULL) {
 				found_partial_match = 1;
 				/* Had a match now figure out what species it was */
@@ -678,20 +687,49 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 					}
 				}
 			}
+            /* Identify scale to use - if biomass */
+            if (this_sp == bm->K_num_tot_sp) {
+                pdest = strstr(bm->tinfo[i].name, bstr);
+                if (pdest != NULL) {
+                    found_partial_match_n = 1;
+                    /* Had a match now figure out what species it was */
+                    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                        if ((FunctGroupArray[sp].isDetritus == FALSE) && (FunctGroupArray[sp].isEpiFauna == FALSE)) {
+                            pdestsp = strstr(bm->tinfo[i].name, FunctGroupArray[sp].name);
+                            if (pdestsp != NULL) {
+                                this_sp = sp;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
 
+            /* Check if found StructN or ResN for age structured - not scaling those so skip them in the warning message */
+            found_sn = 0;
+            if (pdestsn != NULL) {
+                found_sn = 1;
+            }
+            found_rn = 0;
+            if (pdestrn != NULL) {
+                found_rn = 1;
+            }
+            
 			/* If a species was found scale */
 			if (this_sp < bm->K_num_tot_sp) {
 				if(bm->init_scalar[this_sp] != 1.0){
 					warn("%s scaled by %e\n", bm->tinfo[i].name, bm->init_scalar[this_sp]);
 				}
 				for (b = 0; b < bm->nbox; b++) {
-
 					for (k = 0; k < bm->wcnz; k++) {
 						val[b][k] *= bm->init_scalar[this_sp];
 					}
+                    for (k = 0; k < bm->sednz; k++) {
+                        val[b][k + bm->wcnz] *= bm->init_scalar[this_sp];
+                    }
 				}
-			} else if (found_partial_match) {
-				warn("run.prm file says scale initial vertebrate numbers, but no string matches found, no scaling performed for %s\n", bm->tinfo[i].name);
+			} else if ((found_partial_match || found_partial_match_n) && (!found_sn && !found_rn)){
+				warn("run.prm file says scale initial numbers or biomasses, but no string matches found, no scaling performed for %s\n", bm->tinfo[i].name);
 			}
 		}
 
@@ -727,7 +765,7 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 	/* Free temporary storage */
 	free2dInput((doubleINPUT **) val);
 	//free2d((double **)val);
-
+    
 }
 
 /*******************************************************************//**

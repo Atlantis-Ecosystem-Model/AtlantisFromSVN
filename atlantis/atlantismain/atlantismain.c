@@ -254,7 +254,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		bm->ncOpcdump++;
         
         /* Write annual age structured output - if required */
-        if (bm->flag_age_output) {
+        if (bm->flag_age_output > 1) {
             writeBMphysData(bm->ncOaafid, bm->ncOaadump, bm, 1);
             writeBMAnnAgeBioData(bm->ncOaafid, bm->ncOaadump, bm);
             bm->ncOaadump++;
@@ -290,7 +290,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		bm->ncOdetfishdump++;
         
         /* Write annual age structured output - if required */
-        if (bm->flag_age_output) {
+        if (bm->flag_age_output > 1) {
             writeBMphysData(bm->ncOaacfid, bm->ncOaacdump, bm, 1);
             writeBMAnnAgeCatData(bm->ncOaacfid, bm->ncOaacdump, bm);
             bm->ncOaacdump++;
@@ -330,13 +330,14 @@ int runNextTimeStep(MSEBoxModel *bm){
 		Assess_Resources(bm, logfp);
 	}
 
- 	/* Annual fisheries management decisions (TACS and seasonal closure dates)
+    /* Annual fisheries management decisions (TACS and seasonal closure dates)
 	 - has to occur after migrations as that's when total biomasses calculated
 	 when using perfect knowledge managers */
 	if (verbose > 1)
 		printf("Annual management and economics \n");
 
 	if ((bm->TofY == 0) && bm->first_timestep_day) {
+        bm->thisyear++;
 
 		if (verbose > 1)
 			printf("Call annual fisheries, management and economics related things (if appropriate)\n");
@@ -364,7 +365,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		}
 	}
     
-	/* Calculate total effort */
+    /* Calculate total effort */
 	if (verbose > 1)
 		printf("Call effort allocation and economics (if appropriate)\n");
 
@@ -659,7 +660,7 @@ int main(int argc, char *argv[]) {
 	writeBMDiagData(bm.ncOpcfid, bm.ncOpcdump, &bm, 2);
 	ncclose(bm.ncOpcfid);
     
-    if(bm.flag_age_output) {
+    if(bm.flag_age_output > 1) {
         writeBMphysData(bm.ncOaafid, bm.ncOaadump, &bm, 1);
         writeBMAnnAgeBioData(bm.ncOaafid, bm.ncOaadump, &bm);
         ncclose(bm.ncOaafid);
@@ -681,7 +682,7 @@ int main(int argc, char *argv[]) {
 		writeBMFisheriesData(bm.ncOdetfishfid, bm.ncOdetfishdump, &bm, 3);
 		ncclose(bm.ncOdetfishfid);
         
-        if(bm.flag_age_output) {
+        if(bm.flag_age_output > 1) {
             writeBMphysData(bm.ncOaacfid, bm.ncOaacdump, &bm, 1);
             writeBMAnnAgeCatData(bm.ncOaacfid, bm.ncOaacdump, &bm);
             ncclose(bm.ncOaacfid);
@@ -1190,7 +1191,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	}
     
     /* Open annual age structured output files */
-    if(bm->flag_age_output) {
+    if(bm->flag_age_output > 1) {
         printf("Create annual age structured output file\n");
         ncopts = 0;
         fid6 =  Util_ncopen(bm->destFolder, bm->ncOAAfname, NC_WRITE);
@@ -1531,7 +1532,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	ncopts = NC_VERBOSE | NC_FATAL;
     
     /* Open the annual age structured output files - if required */
-    if(bm->flag_age_output) {
+    if(bm->flag_age_output > 1) {
         printf("Create annual age structured output file\n");
         
         if (!bm->ncOAAfname[0] || !bm->ncOAACfname[0])
@@ -1778,8 +1779,6 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->v_stock_struct = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, bm->wcnz, 0);
 	bm->group_stock = Util_Alloc_Init_3D_Int(bm->wcnz, bm->nbox, bm->K_num_tot_sp, 0);
 
-
-
 	bm->coveramt = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_cover_types, 0.0);
 
 	bm->totinitpop = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp + 1, 0.0); // The +1 is for DIN
@@ -1849,6 +1848,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->Effort_hdistrib = Util_Alloc_Init_3D_Double(K_num_effort_entries, bm->K_num_fisheries, bm->nbox, 0.0); // 12 months + one entry for today_effort and one entry for calc_effort
 	bm->EffortPenalty = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->nbox, 0.0);
 	bm->estinitpop = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+    
+    bm->InvaderStartNums = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort, 0.0);
 
 	bm->GhostEffort = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->nbox, 0.0);
 	bm->LastCatch = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
@@ -2055,7 +2056,7 @@ void checknetCDFFiles(MSEBoxModel *bm) {
 	bm->ncOpcfid = Util_Check_NetCDF_Size(bm, bm->ncOpcfid, &bm->ncOpcdump, bm->ncOPCfname, &bm->ncOpcIndex, 2);
 	bm->ncOdetfishfid = Util_Check_NetCDF_Size(bm, bm->ncOdetfishfid, &bm->ncOdetfishdump, bm->ncODetFishfname, &bm->ncOdetfishIndex, 3);
     
-    if(bm->flag_age_output) {
+    if(bm->flag_age_output > 1) {
         bm->ncOaafid = Util_Check_NetCDF_Size(bm, bm->ncOaafid, &bm->ncOaadump, bm->ncOAAfname, &bm->ncOaaIndex, 4);
         if (bm->fishout) {
             bm->ncOaacfid = Util_Check_NetCDF_Size(bm, bm->ncOaacfid, &bm->ncOaacdump, bm->ncOAACfname, &bm->ncOaacIndex, 5);
@@ -2308,6 +2309,8 @@ void modelshutdown(MSEBoxModel *bm) {
 	free3d(bm->LastCatch);
 	free2d(bm->fishstat);
 	free1d(bm->DAScalc);
+    
+    free1d(bm->InvaderStartNums);
 
 	free2d(bm->FC_HABITATlike);
 
@@ -2418,7 +2421,8 @@ void Util_Usage() {
 
 
 	printf("Util_Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm -s functionGroupFile.xml -q fisheries.xml [-d destinationFolder] [-t inputFolder]\n");
-	printf("\nDestinationFolder - An optional parameter. If provided a new folder with this name will be create and all output files generated by Atlantis will be placed in this folder.");
+	printf("\nDestinationFolder - An optional parameter. If provided a new folder with this name will be create and all output files generated by Atlantis will be placed in this folder.\n");
+	printf("\nFurther information about running Atlantis can be found in the Atlantis manual or Atlantis wiki site.\n\n");
 	exit(0);
 }
 

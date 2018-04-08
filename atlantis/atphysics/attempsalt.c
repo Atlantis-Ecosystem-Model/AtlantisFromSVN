@@ -117,6 +117,11 @@ void tempsalt_init(MSEBoxModel *bm) {
 	if (bm->use_pHfiles) {
 		init_PhyPropertyData(bm, fp, &bm->pHinput, "pH",  "pH", "pH", -10, 10, TRUE);
 	}
+    
+    readkeyprm_i(fp, "use_VertMixFiles", &bm->use_VertMixfiles);
+    if (bm->use_VertMixfiles) {
+        init_PhyPropertyData(bm, fp, &bm->VertMixinput, "vertMixScalar",  "vertMixScalar", "vertMixScalar", 0, 10000000, FALSE);        
+    }
 
 	init_forceTracers(bm, fp);
 
@@ -140,6 +145,14 @@ void tempsalt_init(MSEBoxModel *bm) {
 	if (bm->use_pHfiles) {
 		open_phyprop(bm, &(bm->pHinput));
 	}
+    if (bm->use_VertMixfiles) {
+        bm->VertMixinput.curFile = 0;
+        open_phyprop(bm, &(bm->VertMixinput));
+        bm->VertMixinput.isBoxValue = TRUE;
+        bm->VertMixinput.is_valid_z = FALSE;
+        bm->VertMixinput.boxValueIndex = VERTMIX_ID;
+        bm->VertMixinput.isScalar = TRUE;
+    }
 
 	/* Read first set of data */
 	if (bm->use_tempfiles) {
@@ -151,6 +164,9 @@ void tempsalt_init(MSEBoxModel *bm) {
 	if (bm->use_pHfiles) {
 		get_property(bm, &(bm->pHinput));
 	}
+    if (bm->use_VertMixfiles) {
+        get_property(bm, &(bm->VertMixinput));
+    }
 
 	if (bm->use_forceTracers) {
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
@@ -159,6 +175,8 @@ void tempsalt_init(MSEBoxModel *bm) {
 			get_property(bm, &(bm->forceTracerInput[tracerIndex]));
 		}
 	}
+    
+    
 }
 
 /**
@@ -250,6 +268,7 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 			bm->forceTracerInput[tracerIndex].variableName = c_alloc1d(BMSLEN);
 			bm->forceTracerInput[tracerIndex].isEpi = FALSE;	/* Assume by default this is an wc tracer */
 			bm->forceTracerInput[tracerIndex].isBoxValue = FALSE;	/* By default this is not a box variable value */
+            bm->forceTracerInput[tracerIndex].isScalar = FALSE;  /* By default assume handling a variable not a scalar*/
 
 			/* property to specify if this is a 2D or 3D property -assume for now all are 3D.*/
 			/* if required in the future we can allow users to specify */
@@ -272,6 +291,7 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 					bm->forceTracerInput[tracerIndex].tracerID = bm->einfo[i].n;
 					bm->forceTracerInput[tracerIndex].isEpi = TRUE;
 					bm->forceTracerInput[tracerIndex].is_valid_z = FALSE;
+                    bm->forceTracerInput[tracerIndex].isScalar = FALSE;
 					break;
 				}
 			}
@@ -280,7 +300,8 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 			if(strcmp(bm->forceTracerInput[tracerIndex].variableName, "eddy") == 0){
 				bm->forceTracerInput[tracerIndex].isBoxValue = TRUE;
 				bm->forceTracerInput[tracerIndex].boxValueIndex = EDDY_ID;
-				bm->forceTracerInput[tracerIndex].is_valid_z = FALSE;
+                bm->forceTracerInput[tracerIndex].is_valid_z = FALSE;
+                bm->forceTracerInput[tracerIndex].isScalar = TRUE;
 				bm->use_eddy_NC = TRUE;
 			}
 			else if(bm->forceTracerInput[tracerIndex].tracerID == -1){
@@ -337,7 +358,9 @@ void freeTempSalt(MSEBoxModel *bm) {
 	free(bm->SaltLayerScalar);
 	free(bm->pHLayerScalar);
 
-
+    if (bm->use_VertMixfiles) {
+        free_PhyPropertyData(bm, &bm->VertMixinput);
+    }
 	if (bm->use_pHfiles) {
 		free_PhyPropertyData(bm, &bm->pHinput);
 	}
@@ -684,7 +707,12 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 
         //printf("propInput->tracer_units = %s\n",propInput->tracer_units);
         
-        if(propInput->isEpi == TRUE) {
+        if (propInput->isScalar) {
+            if(strcmp(propInput->tracer_units, "") != 0){
+                quit("open_phyprop: Incompatible units in tracer forcing file %s for scalar %s. Units for scalar are '' and units in forcing file are '%s'.",
+                     propInput->fname[propInput->curFile], propInput->variableName, propInput->tracer_units);
+            }
+        } else if(propInput->isEpi == TRUE) {
             
             if(strcmp(propInput->tracer_units, bm->einfo[propInput->tracerID].units) != 0){
                 quit("open_phyprop: Incompatible units in tracer forcing file %s for tracer %s. Units for tracer are '%s' and units in forcing file are '%s'.",
@@ -789,23 +817,29 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
                     quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, inputData->dataBuffer[b][0]);
                 }
                 
-                if(inputData->isBoxValue == TRUE){
-                    switch(inputData->boxValueIndex){
-                        case EDDY_ID:
-                            bm->boxes[b].eddy = inputData->dataBuffer[b][0];
+				if(inputData->isBoxValue == TRUE){
+					switch(inputData->boxValueIndex){
+						case EDDY_ID:
+							bm->boxes[b].eddy = inputData->dataBuffer[b][0];
+							break;
+                        case VERTMIX_ID:
+                            bm->boxes[b].vmix_scale = inputData->dataBuffer[b][0];
                             break;
-                    }
-                    
-                } else if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][0] != inputData->missing_value){
-                    if(inputData->isEpi == TRUE) {
-						/* Not 100% sure about using this array here */
-                        cur_value = bm->epi[b][inputData->tracerID];
-                        bm->epi[b][inputData->tracerID] = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][0]);
-                        
-						if (!_finite(newwc[b][0][inputData->tracerID])) {
-							quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, bm->epi[b][inputData->tracerID]);
-                        }
-                    }
+					}
+
+				}
+				else{
+					if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][0] != inputData->missing_value){
+						if(inputData->isEpi == TRUE){
+							/* Not 100% sure about using this array here */
+							bm->epi[b][inputData->tracerID] = inputData->dataBuffer[b][0];
+
+						}else{
+							newwc[b][0][inputData->tracerID] = inputData->dataBuffer[b][0];
+						}
+						/*printf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n",
+								bm->dayt, inputData->variableName, b, 0, newwc[b][0][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);*/
+					}
 				}
 			}
 		}

@@ -88,7 +88,9 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "mirror_invalid", "Flag to indicate how to deal with invalid hydrodynamic exchanges.", "", XML_TYPE_BOOLEAN,"0");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_replicated_old", "Flag to replicate old model results before the trunk code was merged.", "", XML_TYPE_BOOLEAN,"0");
-
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_old_embryo_init", "Flag to use the old means of having embryoes carried over from spawning pre-model start.", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_replicate_old_calendar", "Flag to replicate old calendar for aging and spawning - when done once per year rather than having 1 queue for the entire model run.", "", XML_TYPE_BOOLEAN,"0");
+    
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "ContaminantSettings", "Contaminant Settings", "", "");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "track_contaminants", "Flag to turn on tracking of contaminants..", "", XML_TYPE_BOOLEAN,"0");
@@ -117,8 +119,7 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "fishout", "Switch to turn fisheries output on = 1, off = 0", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_age_output", "Age structured outputt on = 1, off = 0", "", XML_TYPE_BOOLEAN, "0");
 
-	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagreusefile", "Switch to show want to append output file no = 0, yes = 1, replace = 2", "",
-			XML_TYPE_LOOKUP, "0");
+	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagreusefile", "Switch to show want to append output file no = 0, yes = 1, replace = 2", "", XML_TYPE_LOOKUP, "0");
 
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "No");

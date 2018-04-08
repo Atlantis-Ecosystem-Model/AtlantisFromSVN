@@ -615,6 +615,11 @@ void spInvertEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 		quit("spInvertEatXMLFunction - %s - Found a value for a juv cohort but %s has less cohorts than stages\n", str, FunctGroupArray[speciesIndex].groupCode);
 	}
 
+	if(cohort ==-1 && FunctGroupArray[speciesIndex].numCohorts > 1){
+		quit("spInvertEatXMLFunction - %s - Age structured invertebrate groups must have cohort structured diet matrix values\n", FunctGroupArray[speciesIndex].groupCode);
+	}
+
+
 	/* Split the last 5 values off the end - ignore the last two values.*/
 	for (sp = 0; sp < (bm->K_num_tot_sp + bm->K_num_detritus); sp++) {
 
@@ -707,6 +712,9 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
 	cohortNode = Util_XML_Get_Or_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[i]);
 
+	if(i ==-1 && FunctGroupArray[speciesIndex].numCohorts > 1){
+		quit("spInvertEatXMLFunction - %s - Age structured invertebrate groups must have cohort structured diet matrix values\n", FunctGroupArray[speciesIndex].groupCode);
+	}
 	/* parse the data into an array */
 	p = Parse_Into_Array(fileName, str, valueStr, size, proportion_check);
 
@@ -1861,7 +1869,7 @@ void createSetupXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 
 }
 
-void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+void createPhysicalLim_n_FLagsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, node, lookupNode;
 	xmlNodePtr attributeNode;
@@ -1900,7 +1908,7 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
     if(bm->lim_sun_hours)
         warn("lim_sun_hours set >0 so will calculate light rather than rading it in. If you wish to read in solar time series set lim_sun_hours to 0\n");
     
-	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagmodeltemp", "The temperature model used.", "", XML_TYPE_LOOKUP, "1");
+    node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagmodeltemp", "The temperature model used.", "", XML_TYPE_LOOKUP, "1");
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "From Data");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Regression");
@@ -1960,9 +1968,25 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagignoreInitRecruits", "Flag to indicate if want to ignore recruits from spawns before model began in first month of the model", "", XML_TYPE_BOOLEAN,"0");
     
 
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_olddiet", "Flag to indicate whether need to reproduce old diet calculation", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "norm_larval_distrib",
+                               "Flag to indicate whether to normalise larval distributions or not", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "larvae_connect_only",
+                               "Flag to indicate whether to use recruit_hdistrib and larval_connectivity for dispersal or just larval_connect only", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "enviro_independ_larvae",
+                               "Flag to indicate whether larvae are sensitive to environmental conditions or whether only apply to settlers and older", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_recruit_effect",
+                               "Flag indicating whether to have environmental effects on start or end of larval period effect recruit_hdistrib", "", XML_TYPE_BOOLEAN,"0");
+    
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_olddiet", "Flag to indicate whether need to reproduce old diet calculation", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseHardFeedingWindow", "Flag to indicate whether using heaviside feeding window or smoother curve", "", XML_TYPE_BOOLEAN,"0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseBiLogisticFeedingWindow", "Flag to indicate whether using the bilogistic (1) or humped (0) smooth window feeding curve", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_dynamicXRS", "Flag to indicate whether to use dynamic (1) or static (0) X_RS value", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "flag_dynamicXRS", &bm->flag_dynamicXRS);
+    if(bm->flag_dynamicXRS) {
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "XRS_cap", "Cap to use in dynamic XRS calcualtions", "", XML_TYPE_FLOAT,"20.0");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_repcostSpawn", "Flag to indicate whether to use standard spawn calculation (0) or the one accounting for reproduction cost (1)", "", XML_TYPE_BOOLEAN,"0");
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_lengthSN", "Flag to indicate whether length is calculated from total weight (0) or only from the SN pool (1)", "", XML_TYPE_BOOLEAN,"0");
+    }
     
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "UseHardFeedingWindow", &bm->UseHardFeedingWindow);
 
@@ -2306,8 +2330,8 @@ void createMovementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "flagsaltdepend", &bm->flagsaltdepend);
 	if (bm->flagsaltdepend) {
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, max_move_salt_id, "Min tolerated salinity", "", XML_TYPE_FLOAT, "");
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_move_salt_id, "Maximum tolerated salinity", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_move_salt_id, "Min tolerated salinity", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, max_move_salt_id, "Maximum tolerated salinity", "", XML_TYPE_FLOAT, "");
 	}
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "flagO2depend", &flagdepend);
 	if (flagdepend) {
@@ -2703,7 +2727,7 @@ void createVertBodyXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	/* migration information */
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "VertebrateBody", "Vertebrate body form and aging detail", "", "");
 
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "X_RS", "Ratio reserve to structure tissue in well fed vertebrates", "", XML_TYPE_FLOAT, "2.2 - 2.7");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "X_RS", "Ratio reserve to structure tissue in well fed vertebrates", "", XML_TYPE_FLOAT, "2.2 - 2.7");  // Still this for the static value
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Kthresh1", "Threshhold rel. reserve when handling time is reduced", "", XML_TYPE_FLOAT, "0.99");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Kthresh2", "Threshhold rel. reserve when costs reduce + handling time inc", "", XML_TYPE_FLOAT, "0.92");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "KHTD", "Factor handling time reduced by for thresh2<relres<thesh1", "", XML_TYPE_FLOAT, "0.5");
@@ -2875,7 +2899,18 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_li_mat_id,
 			"This is the minimum size (in cm) that FXX can spawn - if don't want this option on set it to 0.", "cm", XML_TYPE_FLOAT, "0");
 
-	/* Read in the li_a and li_b values for inverts */
+    /* Read in dynamic RN/SN parameters */
+    if (bm->flag_dynamicXRS) {
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, RSmax_id, "Maximum RN/SN ratio possible", "", XML_TYPE_FLOAT, "1 - 2");
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, RSmid_id, "Age in days at which RN is half the maximum", "", XML_TYPE_FLOAT, "");
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, RSslope_id, "Steepness of the logistic function determining RN/SN", "", XML_TYPE_FLOAT, "");
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, RSprop_id, "Proportion of RN used for reproduction", "", XML_TYPE_FLOAT, "0.5 - 0.9");
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, SNcost_id, "Efficiency of energy transfer when allocating to SN (inverse of cost of growth)", "", XML_TYPE_FLOAT, "0.01 - 1");
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, RNcost_id, "Efficiency of energy transfer when allocating to RN (inverse of cost of growth)", "", XML_TYPE_FLOAT, "0.01 - 1");
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, RSstarve_id, "Exponent in starvation mortality function", "", XML_TYPE_FLOAT, "0.5-20");
+    }
+    
+    /* Read in the li_a and li_b values for inverts */
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "li_a_invert", "Coefficient of allometic length-weight relation for inverts", "", XML_TYPE_FLOAT, "0.01");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "li_b_invert", "Exponent in allometic length-weight relation for inverts", "", XML_TYPE_FLOAT, "3.0");
 
@@ -3098,11 +3133,13 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 		Create_Species_ParamXML(bm, fileName, fp, groupingNode, max_spawn_salt_id, "Maximum spawning salinity", "", XML_TYPE_FLOAT, "");
 	//}
 
+    /* No longer eeded as replaced by new way multiple spawning per year is handled
 	if(bm->containsMCPYr){
         printf("Converting Time_Age as containsMCPYr: %d\n", bm->containsMCPYr);
 		groupAttribute = Parse_File(bm, fp, fileName, groupingNode, "FLAG_TIME_AGE", "^Time_Age_", "Day of year that the group ages.", "day", XML_TYPE_FLOATARRAY, bm->K_num_max_spawns, TRUE, InitAGESTRUCTUREDBIOMASSSpeciesXML, Species_Last_XMLFunction);
 	}
-
+     */
+    
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, age_mat_id, "First mature age class", "", XML_TYPE_INTEGER, "1 - 4");
 
 	/* These are only read in if the readin_popratio flag is true */
@@ -3168,7 +3205,7 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "demersal and piscivorous fish recruit at parental locations");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "external reproduction");
 
-	Create_Species_ParamXML(bm, fileName, fp, groupingNode, flagbearlive_id, "Flag indicating whether the vertebrate group bears live young", "", XML_TYPE_BOOLEAN,"");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, flagbearlive_id, "Flag indicating whether the vertebrate group bears live young", "", XML_TYPE_BOOLEAN,"");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, feed_while_spawn_id, "Flag indicating whether feed during the spawning period", "", XML_TYPE_BOOLEAN,"0");
 
 	Create_Species_Spawn_ParamXML(bm, fileName, fp, doc, groupingNode, Time_Spawn_id, "Day of year the group spawns", "day", XML_TYPE_INTEGER, "0 - 360", SpeciesXMLFunction);
@@ -3220,15 +3257,14 @@ void createStockStructureXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPt
 				"Vertical Stock Structure First entry for each vector refers to water column layer closest to the sediment and then up through the watercolumn to surface most layer on the extreme right",
 				"", XML_TYPE_INTEGERARRAY, bm->wcnz, TRUE, Init_Vert_Species_Zero_ValuesXML, SpeciesXMLFunction);
 
-
-	Util_XML_Create_Node_Next_Line(
+    Util_XML_Create_Node_Next_Line(
 			fp,
 			fileName,
 			groupingNode,
 			"regID",
 			"Regional output information - when want overall Biom.txt file split by region too Biomass reporting regions - give the region each box will be counted in (so if two regions each box must be either in region 0 or 1 etc)",
 			"", XML_TYPE_INTEGERARRAY);
-
+    
 }
 void createDetritusConversionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
@@ -3295,7 +3331,8 @@ void createCoralXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, bleach_tempshift_id, "Temperature shift with new zooxanthellae", "", XML_TYPE_FLOAT, "0.0 - 1.0");
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, bleach_growshift_id, "Growth shift with new zooxanthellae", "", XML_TYPE_FLOAT, "0.0 - 1.0");
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, bleach_temp_id, "Bleaching temperature threshold", "degrees C", XML_TYPE_FLOAT, "25 - 40");
-	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, DHW_thresh_id, "Degree heating weeks threshold", "", XML_TYPE_FLOAT, "4.0 - 12.0");
+    Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, min_bleach_temp_id, "Minimum bleaching temperature threshold", "degrees C", XML_TYPE_FLOAT, "25");
+    Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, DHW_thresh_id, "Degree heating weeks threshold", "", XML_TYPE_FLOAT, "4.0 - 12.0");
 
     Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, threshdepth_id, "Depth threshold for shifting growth state", "", XML_TYPE_FLOAT, "0.0 - 200.0");
     Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, depmum_scalar_id, "Scalar for shifting growth state", "", XML_TYPE_FLOAT, "0.0 - 2.0");
@@ -3306,7 +3343,10 @@ void createCoralXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, FeedLightThresh_id, "Light threshold", "W", XML_TYPE_FLOAT, "0.0 - 400.0");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, PropLightFeed_id, "Proportion of night feeding done when in daylight", "", XML_TYPE_FLOAT, "0.0 - 1.0");
-
+    
+    Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, min_bleach_salt_id, "Minimum bleaching salinity threshold", "ppt", XML_TYPE_FLOAT, "40");
+    Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, max_bleach_salt_id, "Maximum bleaching salinity threshold", "ppt", XML_TYPE_FLOAT, "45");
+    
 	/* Calcification related */
 	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Calcification", "Calcification parameters", "", "");
 
@@ -3551,30 +3591,8 @@ void createIceXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
 
 }
 
-void createInvaderXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
-	xmlNodePtr groupingNode;
-    
-	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Invading_Species", "Parameters associated with invading species", "", "");
-    
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "invading_sp_model", "", "", XML_TYPE_INTEGER, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderIndex", "", "", XML_TYPE_INTEGER, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "minInvaderAge", "", "", XML_TYPE_INTEGER, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "maxInvaderAge", "", "", XML_TYPE_INTEGER, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderEntryBox", "", "", XML_TYPE_INTEGER, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderMinDepth", "", "", XML_TYPE_FLOAT, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderMaxDepth", "", "", XML_TYPE_FLOAT, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderStartDay", "", "", XML_TYPE_FLOAT, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderEndDay", "", "", XML_TYPE_FLOAT, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderScalar", "", "", XML_TYPE_FLOAT, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderSpeed", "", "", XML_TYPE_FLOAT, "");
-    
-    
-}
-
 /**
  * Create the contaminant XML.
- *
- *
  *
  */
 void createContaminantsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -3699,11 +3717,47 @@ void createContaminantsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	}
 }
 
+/**
+ * Create the invading species XML.
+ *
+ */
+void createInvaderXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+    xmlNodePtr groupingNode;
+    
+    groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Invading_Species", "Parameters associated with invading species", "", "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "invading_sp_model", "", "", XML_TYPE_INTEGER, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderIndex", "", "", XML_TYPE_INTEGER, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "minInvaderAge", "", "", XML_TYPE_INTEGER, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "maxInvaderAge", "", "", XML_TYPE_INTEGER, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderEntryBox", "", "", XML_TYPE_INTEGER, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderMinDepth", "", "", XML_TYPE_FLOAT, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderMaxDepth", "", "", XML_TYPE_FLOAT, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderStartDay", "", "", XML_TYPE_FLOAT, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderEndDay", "", "", XML_TYPE_FLOAT, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvadersEntering", "", "", XML_TYPE_INTEGER, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderScalar", "", "", XML_TYPE_FLOAT, "");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderSpeed", "", "", XML_TYPE_FLOAT, "");
+
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvadersEntering", "", "", XML_TYPE_INTEGER, "");
+    Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "InvadersEntering", &bm->InvadersEntering);
+    
+    if ( bm->InvadersEntering == TRUE ) {
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "InvaderEntryLayer", "", "", XML_TYPE_INTEGER, "");
+        Util_XML_Create_Node_Next_Line(fp,
+                                       fileName,
+                                       groupingNode,
+                                       "InvaderStartNums",
+                                       "Number of invaders entering (per invading age class) on first day of the invasion",
+                                       "", XML_TYPE_INTEGERARRAY);
+    }
+
+}
 
 void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	xmlDocPtr doc;
 	xmlNodePtr rootnode;
 	FILE *fp;
+	//xmlNodePtr groupingNode;
 
 	/* Init libxml */
 	xmlInitParser();
@@ -3732,12 +3786,12 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 	createSetupXML(bm, fp, fileName, doc, rootnode);
 	speciesXML(bm, fp, fileName, doc, rootnode);
 
-	createPhysicalLimXML(bm, fp, fileName, doc, rootnode);
+	createPhysicalLim_n_FLagsXML(bm, fp, fileName, doc, rootnode);
 
 	if(bm->track_atomic_ratio == TRUE){
 		createAdditionalTracersXML(bm, fp, fileName, doc, rootnode);
 	}
-
+    
 	createPhysicalChemicalXML(bm, fp, fileName, doc, rootnode);
 	createToleranceXML(bm, fp, fileName, doc, rootnode);
 	createEvolutionXML(bm, fp, fileName, doc, rootnode);
@@ -3769,9 +3823,10 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 
 	/* Reproduction related */
 	createReproductionXML(bm, fp, fileName, doc, rootnode);
+    
 	//createRecruitmentXML(bm, fp, fileName, doc, rootnode);
 	createStockStructureXML(bm, fp, fileName, doc, rootnode);
-
+    
 	if(bm->ice_on == TRUE){
 		createIceXML(bm, fp, fileName, doc, rootnode);
 	}
@@ -3795,6 +3850,9 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 	if(bm->track_contaminants)
 		createContaminantsXML(bm, fp, fileName, doc, rootnode);
 
+    /* Invader values */
+    createInvaderXML(bm, fp, fileName, doc, rootnode);
+    
 	/* Save to the output file */
 	xmlSaveFormatFileDestFolder(bm->destFolder, outputFileName, doc, 1);
 	xmlFreeDoc(doc);

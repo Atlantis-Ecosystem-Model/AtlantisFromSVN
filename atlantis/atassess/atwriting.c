@@ -622,7 +622,7 @@ FILE * Init_EP_File(MSEBoxModel *bm, char *fname) {
     	quit("Init_EP_File: Can't open %s\n",fname);
 
 	/* Column definitions */
-	fprintf(fid, "#Time Zone ");
+    fprintf(fid, "#Time Zone ");
 
 	Write_Verts(bm, fid, "_Prod");
 	Write_Verts(bm, fid, "_Eat");
@@ -674,7 +674,7 @@ FILE *Init_StockSize_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_StockSize_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone ");
 
 	Write_Verts(bm, fid, "_Sizemat");
@@ -727,7 +727,7 @@ FILE *Init_StockCatch_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_StockCatch_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone ");
 
 	Write_Verts(bm, fid, "_Catch");
@@ -788,7 +788,7 @@ FILE *Init_Individ_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Individ_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone Species Bin Weight NumStock NumCatch Biom Discards q condn #\n");
 
 	/* Return file pointer */
@@ -849,7 +849,7 @@ FILE * Init_Age_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Age_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone Species Age Bin0 Bin1 Bin2 Bin3 Bin4 Bin5 Bin6 Bin7 Bin8 Bin9 Bin10 #\n");
 
 	/* Return file pointer */
@@ -909,7 +909,7 @@ FILE * Init_Phys_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Phys_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone Salt LightWc LightSed O2 DON DIN Chla nitrif denitrif #\n");
 
 	/* Return file pointer */
@@ -961,7 +961,7 @@ FILE * Init_Biom_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Biom_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone ");
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -1040,7 +1040,7 @@ FILE *Init_Catch_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Catch_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone ");
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -1119,7 +1119,7 @@ FILE *Init_Prod_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Prod_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone ");
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -1180,7 +1180,7 @@ FILE * Init_Eat_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Eat_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone ");
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isGrazer == TRUE && FunctGroupArray[sp].groupType != DINOFLAG) {
@@ -1318,7 +1318,7 @@ FILE * Init_OffDiet_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_OffDiet_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Location ");
 
 	Write_Assessed_Group_Names(bm, fid);
@@ -1356,7 +1356,7 @@ FILE * Init_TL_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_TL_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Location ");
 
 	Write_Assessed_Group_Names(bm, fid);
@@ -1424,7 +1424,7 @@ FILE * Init_Discard_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Discard_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone DiscardRate#\n");
 
 	/* Return file pointer */
@@ -1472,7 +1472,7 @@ FILE * Init_Pbr_File(MSEBoxModel *bm) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Pbr_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone ");
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -1534,7 +1534,7 @@ FILE *Init_Binbiom_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Binbiom_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid,
 			"#Time Zone p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16 p17 p18 p19 p20 p21 p22 p23 p24 p25 p26 p27 p28 p29 p30 p31 p32 p33 p34 s0 s1 s2 s3 #\n");
 
@@ -1587,7 +1587,7 @@ FILE * Init_Binabund_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Binabund_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid,
 			"#Time Zone p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16 p17 p18 p19 p20 p21 p22 p23 p24 p25 p26 p27 p28 p29 p30 p31 p32 p33 p34 #\n");
 
@@ -1641,7 +1641,7 @@ FILE * Init_Abc_File(MSEBoxModel *bm) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Abc_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone");
 	for (j = 0; j < bm->K_num_abcbin; j++)
 		fprintf(fid, " B%d", j + 1);
@@ -1741,7 +1741,7 @@ FILE * Init_Cvt_File(MSEBoxModel *bm) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Cvt_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone CVt #\n");
 
 	/* Return file pointer */
@@ -1790,7 +1790,7 @@ FILE * Init_Div_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Div_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone GroupDiv FnDiv #\n");
 
 	/* Return file pointer */
@@ -1841,7 +1841,7 @@ FILE * Init_Hab_File(MSEBoxModel *bm) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Hab_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone inf/epi totepi #\n");
 
 	/* Return file pointer */
@@ -1893,7 +1893,7 @@ FILE * Init_Fledge_File(MSEBoxModel *bm) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Fledge_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone ");
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
@@ -1967,7 +1967,8 @@ FILE * Init_Monbet_File(MSEBoxModel *bm) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Monbet_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+
+    /* Column definitions */
 	fprintf(fid, "#Time Zone Chl DIN #\n");
 
 	/* Return file pointer */
@@ -2018,7 +2019,7 @@ FILE * Init_Pd_File(MSEBoxModel *bm) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Pd_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone pd fpfv fpfvfd pdcat fpfvcat fpfvfdcat #\n");
 
 	/* Return file pointer */
@@ -2071,7 +2072,7 @@ FILE * Init_Nppb_File(MSEBoxModel *bm) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Nppb_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone NppB #\n");
 
 	/* Return file pointer */
@@ -2120,7 +2121,7 @@ FILE * Init_Avgtl_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Avgtl_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone avgtlcat avgtl avgtlcatstat avgtlstat avgtlcatvert avgtlcatvertstat avgtlvert avgtlvertstat #\n");
 
 	/* Return file pointer */
@@ -2170,7 +2171,7 @@ FILE * Init_TrophSpectra_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_TrophSpectra_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone StaticTL bin1 bin15 bin2 bin25 bin3 bin35 bin4 bin45 bin5 bin55 bin6 bin65 bin7 bin75 bin8 bin85 bin9 bin95 bin10 #\n");
 
 	/* Return file pointer */
@@ -2225,7 +2226,7 @@ FILE * Init_PopFract_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_PopFract_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone ");
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
@@ -2291,7 +2292,7 @@ FILE * Init_Netwk_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Netwk_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone totcons totprod totbiom totex totresp totflowdet totpp totim #\n");
 
 	/* Return file pointer */
@@ -2341,7 +2342,7 @@ FILE * Init_Soi_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Soi_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone soi #\n");
 
 	/* Return file pointer */
@@ -2391,7 +2392,7 @@ FILE * Init_Oi_File(MSEBoxModel *bm, char *fname) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Oi_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Location ");
 
 	//	Write_Non_Detritus_Assessed_Group_Names(bm, fid);
@@ -2464,7 +2465,7 @@ FILE * Init_Mort_File(MSEBoxModel *bm) {
 	 if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 		quit("initmortFile: Can't open %s\n", fname);
 
-	/* Column definitions */
+	 /* Column definitions */
 	fprintf(fid, "#Time Location ");
 
 	//Write_Non_Detritus_Assessed_Group_Names(bm, fid);
@@ -2544,7 +2545,7 @@ FILE * Init_Tot_Biom_File(MSEBoxModel *bm) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Tot_Biom_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone inv_totbiom vert_totbiom tot_totbiom_nodetrit #\n");
 
 	/* Return file pointer */
@@ -2595,7 +2596,7 @@ FILE * Init_MaxL_File(MSEBoxModel *bm) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_MaxL_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Time Zone fixed var avg #\n");
 
 	/* Return file pointer */
@@ -2693,7 +2694,7 @@ FILE * initAssessFile(MSEBoxModel *bm) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("initAssessFile: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Prm2 stands for different things in different models\n");
 	fprintf(fid, "#Schaefer production model: Prm2 = K\n");
 	fprintf(fid, "#VPA: Prm2 = plus group estimate\n");
@@ -2773,7 +2774,7 @@ FILE * Init_Rand_File(MSEBoxModel *bm) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Rand_File: Can't open %s\n",fname);
 
-	/* Column definitions */
+    /* Column definitions */
 	fprintf(fid, "#Random numbers used in run of Atlantis");
 
 	/* Return file pointer */

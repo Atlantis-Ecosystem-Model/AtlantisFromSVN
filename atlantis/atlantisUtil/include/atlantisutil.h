@@ -120,10 +120,12 @@ typedef struct {
 	double *localSEDTracers;
 	double *localEPITracers;
 	double *localICETracers;
+    //double *localLANDTracers;
 
 	double *localWCFlux;
 	double *localSEDFlux;
 	double *localEPIFlux;
+    //double *localLANDFlux;
 
 	double *localDiagTracers;
 	double *localDiagFlux;

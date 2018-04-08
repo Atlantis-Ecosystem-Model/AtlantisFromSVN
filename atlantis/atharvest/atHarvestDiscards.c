@@ -215,6 +215,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 			fprintf(llogfp,"Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (with SPtoFC = %e)\n",
 				bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode,
 				basechrt, FisheryArray[nf].fisheryCode, loadDetFC, *SPtoFC);
+            
 		}
 
 		impose_catch_depend_discard = 1;
@@ -322,6 +323,7 @@ void Do_Dependent_Discards(MSEBoxModel *bm, int impose_catch_depend_discard, int
 		double base_catch_sp, double *loadDetFC, double *SPtoFC, FILE *llogfp)
 {
 	int i, bcohort, icohort;
+    double step1;
 	*SPtoFC = 0.0;  // Just in case...
 
 	if(impose_catch_depend_discard){
@@ -329,9 +331,13 @@ void Do_Dependent_Discards(MSEBoxModel *bm, int impose_catch_depend_discard, int
 		*loadDetFC = 1.0;
 	} else {
 		for(i=0; i<bm->K_num_tot_sp; i++){
-			for(bcohort=0; bcohort<FunctGroupArray[i].numCohortsXnumGenes; bcohort++){
-				icohort = (int)floor(bcohort / FunctGroupArray[i].numGeneTypes);
-				bm->DependDiscardsTot[nf][i][bcohort] += Calc_Dependent_Discards_For_Other_Species(bm, i, icohort, guildcase, chrt, nf, vert_scale, base_catch_sp, llogfp);
+            
+            if(bm->FCcocatch[guildcase][i] > 0) {
+                for(bcohort=0; bcohort<FunctGroupArray[i].numCohortsXnumGenes; bcohort++){
+                    icohort = (int)floor(bcohort / FunctGroupArray[i].numGeneTypes);
+                    step1 = Calc_Dependent_Discards_For_Other_Species(bm, i, icohort, guildcase, chrt, nf, vert_scale, base_catch_sp, llogfp);
+                    bm->DependDiscardsTot[nf][i][bcohort] += step1;
+                }
 			}
 		}
 	}
@@ -443,7 +449,7 @@ double Calc_Dependent_Discards_For_Other_Species(MSEBoxModel *bm, int i, int ich
 	// assuming under this parameter selection that the sp row defines the catches of all the other species (spcat)
 	// due to the catch of sp
 	SPtoFC = bm->FCcocatch[sp][i] * base_catch_sp * age_scale_catch;
-
+    
 	return SPtoFC;
 
 }
@@ -546,7 +552,7 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
     if (!age_scale_discard && !age_scale_catch)  // This size isn't caught so it can't be discarded
         return 0;
     
-	switch (flagimposecatch) {
+    switch (flagimposecatch) {
 	case spatial_impose:
 		biomCarryOver = bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] / (bm->cell_vol + small_num);
 		disCarryOver = bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase] / (bm->cell_vol + small_num);

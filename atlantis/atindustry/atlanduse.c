@@ -124,7 +124,7 @@ void Init_Land_Values(MSEBoxModel *bm, FILE *llogfp) {
         
         // Reiniitalise any industry generated deaths and damage
         for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-            for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+            for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
                 FunctGroupArray[sp].indust_dead[n][b] = 0.0;
             }
         }
@@ -708,7 +708,7 @@ double get_harvestable(MSEBoxModel *bm, int b, FILE *llogfp){
     
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         if (FunctGroupArray[sp].isFished == TRUE) {
-            for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+            for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
                 if (FunctGroupArray[sp].habitatType == WC) {
                     for (k = 0; k < bm->boxes[b].nz; k++) {
                         harvestable_resources += bm->boxes[b].tr[k][FunctGroupArray[sp].totNTracers[n]];
@@ -2570,13 +2570,13 @@ void do_forestry(MSEBoxModel *bm, int b, FILE *llogfp) {
                     for ( sp = 0; sp < bm->K_num_tot_sp; sp++ ) {
                         if (FunctGroupArray[sp].groupType == MANGROVES){
                             sp_id = (int)(FunctGroupArray[sp].speciesParams[mangroveID_id]);
-                            for (nc = 0; nc < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; nc++) {
+                            for (nc = 0; nc < FunctGroupArray[sp].numCohortsXnumGenes; nc++) {
                                 mangrove_cover += MangrovePrm[sp_id].forest_cover[nc];
                                 mangrove_biom += MangrovePrm[sp_id].forest_cover[nc] * FunctGroupArray[sp].speciesParams[mass_per_area_wood_id];
                             }
                         }
                         if (FunctGroupArray[sp].groupType == MARSHES){
-                            for (nc = 0; nc < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; nc++) {
+                            for (nc = 0; nc < FunctGroupArray[sp].numCohortsXnumGenes; nc++) {
                                 sp_id = FunctGroupArray[sp].totNTracers[nc];
                                 marsh_biom += bm->boxes[b].epi[sp_id];
                             }
@@ -2739,7 +2739,7 @@ void do_logo_aquaculture(MSEBoxModel *bm, int b, FILE *llogfp) {
         for ( sp = 0; sp < bm->K_num_tot_sp; sp++ ) {
             if(FunctGroupArray[sp].isCultured) {
                 for (k=0; k<bm->boxes[b].nz; k++) {
-                    for (nc = 0; nc < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; nc++) {
+                    for (nc = 0; nc < FunctGroupArray[sp].numCohortsXnumGenes; nc++) {
                         switch (FunctGroupArray[sp].groupAgeType) {
                             case AGE_STRUCTURED:
                                 sn = FunctGroupArray[sp].structNTracers[nc];
@@ -2889,7 +2889,7 @@ void do_logo_fishing(MSEBoxModel *bm, int b, FILE *llogfp) {
         total_value += bm->totcatch[sp] * bm->SP_FISHERYprms[sp][this_nf][saleprice_id];
         if(FunctGroupArray[sp].isFished) {
             for (k=0; k<bm->boxes[b].nz; k++) {
-                for (nc = 0; nc < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; nc++) {
+                for (nc = 0; nc < FunctGroupArray[sp].numCohortsXnumGenes; nc++) {
                     switch (FunctGroupArray[sp].groupAgeType) {
                         case AGE_STRUCTURED:
                             sn = FunctGroupArray[sp].structNTracers[nc];
@@ -3733,7 +3733,7 @@ void do_shipping(MSEBoxModel *bm, FILE *llogfp) {
         Find_Shipping_Resuspension(bm, b, shipping_area, llogfp);
         
         for ( sp = 0; sp < bm->K_num_tot_sp; sp++ ) {
-            for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+            for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
 
         // Impacts - physical benthic damage from propellers (scouring and the resuspension of sediment) and anchors
                 Find_Shipping_Damage(bm, sp, cohort, b, shipping_area, llogfp);
@@ -4495,7 +4495,7 @@ void get_C(MSEBoxModel *bm, int b, FILE *llogfp) {
     for ( sp = 0; sp < bm->K_num_tot_sp; sp++ ) {
         if (FunctGroupArray[sp].groupType == MANGROVES){
             sp_id = (int)(FunctGroupArray[sp].speciesParams[mangroveID_id]);
-            for (nc = 0; nc < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; nc++) {
+            for (nc = 0; nc < FunctGroupArray[sp].numCohortsXnumGenes; nc++) {
                 mangrove_biom += MangrovePrm[sp_id].forest_cover[nc] * FunctGroupArray[sp].speciesParams[mass_per_area_wood_id];
             }
         } else if (FunctGroupArray[sp].isFished == TRUE) {
@@ -4503,7 +4503,7 @@ void get_C(MSEBoxModel *bm, int b, FILE *llogfp) {
             max_sel = 0.0;
             max_li = 0.0;
             fish_biomass = 0.0;
-            for (nc = 0; nc < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; nc++) {
+            for (nc = 0; nc < FunctGroupArray[sp].numCohortsXnumGenes; nc++) {
                 this_fish_biom = 0.0;
                 Get_LocalBio_and_Size(bm, sp, nc, b, &this_fish_biom, &li);
                 if (li > max_li)

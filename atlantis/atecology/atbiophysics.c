@@ -622,9 +622,8 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
         if (bm->track_pH) {
 		/* Get pH values  - if required values are scaled in this function*/
 			base_pH = pH_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, llogfp);
-
 			Y1[pH_i] = base_pH;
-        }else{
+        } else {
         	 base_pH = 8.0;
         }
 		current_PH = base_pH;
@@ -739,6 +738,7 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 		ans_pH = ans_pH * pH_scale;
 		
         //fprintf(llogfp, "Time: %e box%d-%d pH: %e CO2: %e pCO2: %e O2: %e alk: %e abs_temp: %e SALT: %e \n", bm->dayt, bm->current_box, bm->current_layer, ans_pH, read_pCO2, pCO2, current_O2, alk, abs_temp, current_SALT);
+		//fprintf(llogfp, "Time: %e box%d-%d pH: %e CO2: %e\n", bm->dayt, bm->current_box, bm->current_layer, ans_pH, read_pCO2);
 
 	} else if (bm->flagmodelpH == ph_data) {
 		/* Read from file with salinity and temperature */

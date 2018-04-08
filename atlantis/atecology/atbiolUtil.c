@@ -50,7 +50,7 @@ void Init_Invert_Properties(MSEBoxModel *bm){
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE){
-			/* Primary Production Properties */
+            /* Primary Production Properties */
 			FunctGroupArray[guild].chl = 0.0;
 			//FunctGroupArray[guild].hN = 0.0;
 			FunctGroupArray[guild].maxPhagotrophy = 0.0;
@@ -272,9 +272,9 @@ double *getTracerArray(BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType) 
 		tracerArray = boxLayerInfo->localSEDTracers;
 		break;
 	case EPIFAUNA:
-    case LAND_BASED:
+    case LAND_BASED: // As land stored in epibenthic tracers
 		tracerArray = boxLayerInfo->localEPITracers;
-		break;
+        break;
 	case ICE_BASED:
 		tracerArray = boxLayerInfo->localICETracers;
 		break;
@@ -307,11 +307,22 @@ double Ecology_Get_Linear_Mortality(MSEBoxModel *bm, int sp, int cohort, int isA
 			if(bm->mortality_addition == TRUE){
 				mL = mL + (scalar/86400.0);	/* Divide by 86400 to get value per seconds */
 
-				/*if(sp == 0 && cohort == 0){
-					fprintf(bm->logFile, "box %d, layer %d, mL = %e, scalar= %e\n", bm->current_box, bm->current_layer, mL, scalar);
-				}*/
+				/**
+                if ( bm->dayt < 1100 ) {
+                 //if(sp == 0 && cohort == 0){
+					fprintf(bm->logFile, "Time: %e box %d, layer %d, mL = %e, addition= %e\n", bm->dayt, bm->current_box, bm->current_layer, mL, scalar);
+				}
+                **/
 			}else{
 				mL = mL * scalar;
+                
+                /**
+                if ( bm->dayt < 730 ) {
+                    //if(sp == 0 && cohort == 0){
+                    fprintf(bm->logFile, "Time: %e %s-%d box %d, layer %d, mL = %e (vs %e), scalar= %e\n", bm->dayt, FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer, mL, FunctGroupArray[sp].cohortSpeciesParams[isAdult][mL_id], scalar);
+                }
+                **/
+                
 			}
 		}
 	}

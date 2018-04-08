@@ -160,10 +160,10 @@ extern double *FDM;
 extern int Tchange_max_num, Schange_max_num, PHchange_max_num, BEDchange_max_num, Vchange_max_num;
 
 double Fben_den, FDL_wc, MB_wc, FDL_benth, FDL_fish, FDL_SG_roots, FDL_SG_leaves, FDL_top, p_linePIN, p_netPIN, p_trawlPIN, p_mtrawlPIN, p_lineWHT, p_BBfish, p_BBben, p_PBwc, p_PBben, p_IBice,
-		recover_span, recover_trigger, recover_subseq, lognorm_mu, p_lineWHS, lognorm_sigma, roc_wgt, ref_chl, Kthresh1, Kthresh2, KHTD, KHTI,
+		recover_span, recover_trigger, recover_subseq, lognorm_mu, p_lineWHS, lognorm_sigma, roc_wgt, Kthresh1, Kthresh2, KHTD, KHTI,
 		Kthreshm, r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15, FFDDR, FDR_DL, FDON_D, FDR_DC, KST_fish, KST_shark, KST_bird, KST_mammal, Ktmp_fish,
-		Ktmp_shark, Ktmp_bird, Ktmp_mammal, Ktmp_reptile, KST_reptile,
-        R_0_T15, R_D_T15, Dmax, X_RS, X_ON, X_CHLN, X_FeN, k_w_depth, k_w_cdepth, k_w_deep, k_w_shallow, k_PN,
+        Ktmp_shark, Ktmp_bird, Ktmp_mammal, Ktmp_reptile, KST_reptile,
+        R_0_T15, R_D_T15, Dmax, X_RS, X_ON, X_CN, X_CHLN, X_SiN, X_FeN, k_w_depth, k_w_cdepth, k_w_deep, k_w_shallow, k_PN,
 		k_DON, k_DL, k_IS, K_TUR_DEP, k_SED, K_addepth, K_conc, K_nit_T15, k_wetdry, KI_avail, KIOP_min, KIOP_shift, K_IRR, K_MAX_IRR, K_MAX_TUR, K_MIN_IRR,
 		K_TUR, Q10, RelTol, rec_sigma, rec_m, Flux_tol, k_migslow, XPB_DL, XPB_DR, XBB_DL, XBB_DR, k_PB, k_BB, FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad,
 		k_roc_food, k_refDL, k_refDR, k_refsDL,
@@ -212,6 +212,7 @@ extern double ****spPreyAvail; /** Information about prey availbility for predat
  */
 
 /* For setup */
+void Create_Update_XRS(MSEBoxModel *bm, FILE *llogfp);
 void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp);
 int Read_Biology_Stock_Parameters(MSEBoxModel *bm, char *filename);
@@ -300,7 +301,7 @@ double Projection_GetLongitude(MSEBoxModel *bm, double x_coord, double y_coord);
 
 double Acidif_Mort(MSEBoxModel *bm, int species);
 
-double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, double FSPB_SP, FILE *llogfp);
+double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, double RSprop_SP, double SN, double RN, double FSPB_SP, double X_RS, int repcost, FILE *llogfp);
 
 /* General biophysical subroutine prototypes */
 void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int isInitPops, int isDiagnostic);

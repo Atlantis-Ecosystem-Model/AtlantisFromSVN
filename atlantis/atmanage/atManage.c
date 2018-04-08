@@ -102,8 +102,8 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
         GenerateCPUE(bm, llogfp);
     if(bm->flagStoreCPUE)
         Write_CPUE(bm, llogfp);
-    
-	/* Initialise local arrays */
+
+    /* Initialise local arrays */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		Harvest_Set_Harvest_Index(bm, nf, checkdone_id, 0);
 		for (ij = 0; ij < ncells; ij++) {
@@ -1770,8 +1770,8 @@ void Distance_to_Port(MSEBoxModel *bm) {
  * \brief Check for which MPAs are active on current day of the year
  */
 void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id) {
-	int flagfcmpa, ij;
-	double temp_scale, temp_scale2;
+	int flagfcmpa, ij, k, sp;
+	double temp_scale, temp_scale2, catch_check;
 	int trigger_tripped, end_trigger_tripped;
 
 	if (effort_scale[fishery_id][target_tac_id] != 1.0)
@@ -1839,6 +1839,16 @@ void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id) {
 			else
 				bm->MPA[ij][fishery_id] = temp_scale2;
 			break;
+        case catch_mpa: /* Catch based spatal closures */
+            for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                catch_check = 0.0;
+                for (k = 0; k < bm->boxes[ij].nz; k++)
+                    catch_check += bm->CumCatch[sp][fishery_id][ij][k];
+                // Check cumulative catch vs trip limit and trigger spatial closure of that box
+                if (catch_check > bm->SP_FISHERYprms[sp][fishery_id][trip_lim_id])
+                    bm->MPA[ij][fishery_id] = 0.0;
+            }
+            break;
 		default:
 			quit("No such mpa case defined (%d) - value must be between %d and %d currently\n", flagfcmpa, no_mpa, cycle_stock_pet_mpa);
 			break;
@@ -2434,7 +2444,7 @@ void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp) {
     if(!bm->K_max_num_boats)
         quit("K_max_num_boats has been set to zero. Make sure that econ is turned on in run.prm\n");
     
-	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+    for (nf = 0; nf < bm->K_num_fisheries; nf++) {
         if(bm->FISHERYprms[nf][flagneed_shots_id]) {
             //Only continue of can actually need to
             if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {

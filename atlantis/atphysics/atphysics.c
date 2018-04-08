@@ -276,7 +276,7 @@ void initPhysics(MSEBoxModel *bm) {
     for (k = 0; k < bm->max_nconn; k++)
         bm->hk[k] = bm->wc_kz;
 
-	/* Read dz tolerance - water column dz values will be
+    /* Read dz tolerance - water column dz values will be
 	 * reset to nominal values whenever they go outside
 	 * the range nominal_dz*(1 +- tol)
 	 */
@@ -284,7 +284,7 @@ void initPhysics(MSEBoxModel *bm) {
     if (bm->tidal & (bm->wc_dz_tol < 1.0))
         warn("Tidal model but you have not allowed for cells to completely empty or swell by more than 100%\n");
 
-	/* Read sediment related parameters if necessary */
+    /* Read sediment related parameters if necessary */
 	if (bm->sednz > 0) {
         /* Read in flag as to whether maintain sediment layer thickness or not */
         readkeyprm_i(pfp, "maintain_sedlayer", &bm->maintain_sedlayer);
@@ -742,8 +742,11 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	 * of calculated exchanges in multilayed model geometries.
 	 * Allows for upwelling even when only explicitly
 	 * have horizontal transport information */
-	if (bm->vert_mix == 1)
+    if (bm->vert_mix == 1){
+         if (bm->use_VertMixfiles)
+             tracerForcingBM(bm, newwctr, newsedtr, &(bm->VertMixinput));
 		vertical_mixing(bm, newwctr);
+    }
 
     /* Transport, water column.
 	 * This should be the last of the explicit physics processes

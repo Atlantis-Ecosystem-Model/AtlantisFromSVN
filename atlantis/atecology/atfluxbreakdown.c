@@ -340,8 +340,8 @@ void Call_Diagnostics(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int level_i
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
 			fprintf(llogfp, "%s%s_sedFluxNH: %e\n", location, FunctGroupArray[i].groupCode, boxLayerInfo->DebugInfo[i][level_id][DiagnostNHsed_id]);
             
-            if (i == 23)
-                fprintf(llogfp,"%s has biomass %e\n", FunctGroupArray[i].groupCode, boxLayerInfo->localWCTracers[FunctGroupArray[i].totNTracers[0]]);
+            //if (i == 23)
+            //    fprintf(llogfp,"%s has biomass %e\n", FunctGroupArray[i].groupCode, boxLayerInfo->localWCTracers[FunctGroupArray[i].totNTracers[0]]);
             
 		}
 		fprintf(llogfp, "%sRemin_sedFluxNH: %e\n", location, boxLayerInfo->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostNHsed_id]);
@@ -635,7 +635,7 @@ static void Print_GrazeInfo_Values(MSEBoxModel *bm, FILE *llogfp, int guild, int
 
 	int cohort;
 
-	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+	for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 		switch (habitat) {
 		case WC:
 			fprintf(llogfp, "grazeInfo %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, GRAZEinfo[guild][cohort][habitat]);
@@ -660,7 +660,7 @@ static void Print_SPEAT_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habi
 	int cohort;
 	int stage;
 
-	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+	for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 		stage = FunctGroupArray[guild].cohort_stage[cohort];
 		switch (habitat) {
 		case WC:
@@ -695,7 +695,7 @@ static void Print_SPEAT_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habi
 static void Print_PreyEaten_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, HABITAT_TYPES habitatType) {
 	int cohort;
 
-	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++)
+	for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++)
 		switch (habitat) {
 		case WC:
 			fprintf(llogfp, "preyEaten %s (%d) wc %.14Le\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].preyEaten[cohort][habitat]);
@@ -723,7 +723,7 @@ static void Print_PreyEaten_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int 
 static void Print_PreyInfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, HABITAT_TYPES habitatType) {
 	int cohort;
 
-	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+	for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 		switch (habitat) {
 		case WC:
 			fprintf(llogfp, "preyValue %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, PREYinfo[guild][cohort][habitat]);
@@ -746,7 +746,7 @@ static void Print_PreyInfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int h
 void Print_VertPreyInfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, HABITAT_TYPES habitatType) {
 	int cohort;
 
-	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+	for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 		switch (habitat) {
 		case WC:
 			fprintf(llogfp, "preyValue %s (%d:%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, cohort, VERTinfo[guild][cohort][habitat]);
@@ -769,7 +769,7 @@ void Print_VertPreyInfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habi
 static void Print_EATINGinfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, HABITAT_TYPES habitatType) {
 	int cohort;
 
-	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+	for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 		switch (habitat) {
 		case WC:
 			fprintf(llogfp, "preyAvailValue %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, EATINGinfo[guild][cohort][habitat]);

@@ -415,8 +415,8 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 					fileName,
 					groupingNode,
 					flagmpa_id,
-					"Flag indicating whether the fishery has spatial management. 0=no spatial management, \n1=fixed mpas,\n2=rotating (or changing) mpas, \n3=area closures when stock low (using fixed mpas), \n4=area closures when endangered groups depleted (using fixed mpas), \n5=area closures when stock low and/or when endangered groups depleted (using fixed mpas), \n6=area closures when stock low (using changing mpa locations), \n7=area closures when endangered groups depleted (using changing mpa locations), \n8=area closures when stock low and/or when endangered groups depleted (using changing mpa locations)",
-					"", XML_TYPE_LOOKUP, "1");
+					"Flag indicating whether the fishery has spatial management.","", XML_TYPE_LOOKUP, "1");
+    //0=no spatial management, \n1=fixed mpas,\n2=rotating mpas, \n3=closures when stock low, \n4=closures when endangered groups depleted, \n5=area closures when stock or endangered groups depleted, \n6=dynamic area closures when stock low, \n7=dynamic area closures when endangered groups depleted, \n8=dynamic area closures when stock or endangered groups depleted, \n9=mix of fixed and rolling mpas, \n10= mix of fixed, rolling and spawning mpas, \n11=depth and stock based mpas, \n12=council dictated mpas, \n13=spawning closures, n\14=catch based mpas
 
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "No spatial management");
@@ -671,6 +671,10 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 			"Virgin biomasses for use with pseudo assessment (typically dynamically calculated in model instead)", "", XML_TYPE_FLOAT);
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Fref", "Fishing rate (F) that equates with BrefA (i.e.F to apply if B > Bref)", "", XML_TYPE_FLOAT);
 
+    Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Fref_High", "Fishing rate (F) that equates with BrefA (i.e.F to apply if B > Bref)", "", XML_TYPE_FLOAT);
+    
+    Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Frestart_scalar", "Scalar on original mFC that becomes the new F after fishery reopened", "", XML_TYPE_FLOAT);
+    
 	node = Create_Species_ParamXML(bm, fileName, fp, groupingNode, tier_id,
 				"Harvest strategy tier for RBC setting (only >0 if dynamically setting TACs). \n0 = whinging harvest strategy, 1-4 = tier 1-4, tier 5 = ecological indicator based",
 				"", XML_TYPE_LOOKUP, "0");

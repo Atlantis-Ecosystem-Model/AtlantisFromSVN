@@ -132,7 +132,7 @@ void Grow_Complex_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE 
     // Need to find cumulative shading of larger sized trees - assume size bin 0 = smallest sapling and the larger age classes are larger trees
     // So to get cumulative leaf area by summing up over trees larger than current size bin
     cum_leaf_area = 0.0;
-    for ( ns = cohort; ns < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; ns++ ) {
+    for ( ns = cohort; ns < FunctGroupArray[guild].numCohortsXnumGenes; ns++ ) {
         cum_leaf_area += boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[ns]];
     }
     
@@ -255,7 +255,7 @@ void Soil_Dynamics(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp) 
     for ( guild = 0; guild < bm->K_num_tot_sp; guild++ ) {
         if (FunctGroupArray[guild].groupType == MANGROVES){
             sp_id = (int)(FunctGroupArray[guild].speciesParams[mangroveID_id]);
-            for ( ns = 0; ns < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; ns++ ) {
+            for ( ns = 0; ns < FunctGroupArray[guild].numCohortsXnumGenes; ns++ ) {
                 //pid = FunctGroupArray[guild].totNTracers[ns];
                 this_biom = boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[ns]];
                 tot_leaf_mass += this_biom * FunctGroupArray[guild].speciesParams[area_per_mass_id];
@@ -433,7 +433,7 @@ void Grow_Marshes(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, i
     for ( sp = 0; sp < bm->K_num_tot_sp; sp++ ) {
         if (FunctGroupArray[sp].groupType == MANGROVES){
             sp_id = (int)(FunctGroupArray[sp].speciesParams[mangroveID_id]);
-            for (nc = 0; nc < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; nc++) {
+            for (nc = 0; nc < FunctGroupArray[sp].numCohortsXnumGenes; nc++) {
                 compete_space += MangrovePrm[sp_id].forest_cover[nc];
             }
         }

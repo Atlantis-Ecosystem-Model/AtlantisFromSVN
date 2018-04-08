@@ -99,7 +99,7 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
         ask_t = bm->t;
 
     
-	if (verbose)
+    if (verbose)
 		fprintf(stderr, "Entering sourceSink\n");
 
 	/* Initialise Inputs totals file if necessary */
@@ -309,7 +309,7 @@ void solarIrradiance(MSEBoxModel *bm, double ***newwattr, FILE *llogfp) {
         ask_t = bm->t;
 
     /* Solar radiation input */
-	if (bm->swr) {
+    if (bm->swr) {
 		/* Store value in each box */
 		int b;
 		if (!bm->swr_rewindid) {
@@ -353,7 +353,7 @@ double fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, double scale, doub
         ask_t = bm->t;
 
 
-	/* Check that parameters are sensible */
+    /* Check that parameters are sensible */
 	if (!bm || !ts)
 		return (0.0);
 

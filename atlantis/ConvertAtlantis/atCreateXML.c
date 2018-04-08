@@ -503,14 +503,14 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 
 	case SP_SG:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
-				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-					if (FunctGroupArray[guild].groupType == SEAGRASS){
-						if (guildCheck[guild] == FALSE)
-							Print_Species_Param_Error(bm, fileName, paramID, guild);
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].groupType == SEAGRASS){
+					if (guildCheck[guild] == FALSE)
+						Print_Species_Param_Error(bm, fileName, paramID, guild);
 
-					}
 				}
-				break;
+			}
+		break;
 
 	case SP_MICROALGAE:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
@@ -1035,7 +1035,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case flagtempsensitive_id:
 				case flagmother_id:
 				case flagrecruit_id:
-				case flagrecpeak_id:
+                case flagrecpeak_id:
 				case flaglocalrecruit_id:
                 case flagq10eff_id:
                 case flagq10receff_id:
@@ -1081,6 +1081,13 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case min_li_mat_id:
 				case KA_id:
 				case KB_id:
+                case RSmax_id:
+                case RSmid_id:
+                case RSslope_id:
+                case RSprop_id:
+                case SNcost_id:
+                case RNcost_id:
+                case RSstarve_id:
 				case KSPA_id:
 				case FSP_id:
 				case vlb_id:
@@ -1273,6 +1280,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case bleach_growshift_id:
 				case bleach_temp_id:
                 case min_bleach_temp_id:
+                case min_bleach_salt_id:
+                case max_bleach_salt_id:
                 case pH_threshold_id:
                 case acidif_growth_lim_id:
                 case acidsoil_growth_lim_id:
@@ -1850,7 +1859,7 @@ xmlNodePtr Create_Harvest_Fishery_Group_ParamXML(MSEBoxModel *bm, FILE *inputFP,
 				case flagQchange_id:
 				case q_id:
 				case mFC_id:
-				case flagFchange_id:
+                case flagFchange_id:
 				case flaghabitat_id:
 				case flagescapement_id:
 				case flagF_id:

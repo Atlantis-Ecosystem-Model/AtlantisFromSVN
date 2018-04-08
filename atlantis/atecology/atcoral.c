@@ -64,7 +64,7 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
     if (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[threshdepth_id]))
         local_mum *= FunctGroupArray[guild].speciesParams[depmum_scalar_id];
 
-	/* Find macralgal over_growth rate */
+    /* Find macralgal over_growth rate */
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].groupType == PHYTOBEN) {
 			over_growth_rate += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[coral_overgrow_id]);
@@ -91,7 +91,7 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 		Contaminant_Record_Death(bm, guild, cohort, sp_biom);
     
     /**
-    if (bm->current_box == bm->checkbox)
+    if ((bm->current_box == bm->checkbox) && (guild == 56))
         fprintf(llogfp,"Time: %e box%d-%d %s has SP_zooxanth_mort: %e mL_SP: %e mE_SP: %e mQ_SP: %e zooxanth_biom: %e over_growth_rate: %e SP_polyp_mort: %e polyp_biom: %e totmort: %e\n",
             bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, SP_zooxanth_mort, mL_SP, mE_SP, mQ_SP, zooxanth_biom, over_growth_rate, SP_polyp_mort, polyp_biom, (SP_polyp_mort + SP_zooxanth_mort));
    
@@ -193,9 +193,22 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	FunctGroupArray[guild].growth[cohort] = sp_grow;  /* Zooxanethellae only (host growth added below) - already in m-2 so no need to *smLayerThick
 													      and zooxanthellae stored inside the host tissue slot not differentiated*/
 
+    /*
+    if (guild == bm->which_check) {
+        fprintf(llogfp,"Time: %e box%d-%d %s-%d starts releaseNH: %e for symbionts\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].releaseNH[cohort]);
+    }
+     */
+
 	FunctGroupArray[guild].releaseNH[cohort] += (SPmortNH_polyp * (1.0 - FDM_SP) * (1.0 - Host_Resp_Remin_SP)) + SPmortNH_zx * (1.0 - FDM_SP);
 	FunctGroupArray[guild].prodnDL[cohort] = SPmortNH_polyp * (1.0 - Host_Resp_Remin_SP) * FDM_SP * FDL_SP + SPmortNH_zx * FDM_SP * FDL_SP;
 	FunctGroupArray[guild].prodnDR[cohort] = SPmortNH_polyp * (1.0 - Host_Resp_Remin_SP) * FDM_SP * (1.0 - FDL_SP) + SPmortNH_zx * FDM_SP * (1.0 - FDL_SP);
+    
+    /*
+    if (guild == bm->which_check) {
+        fprintf(llogfp,"Time: %e box%d-%d %s-%d releaseNH: %e SPmortNH_polyp: %e FDM_SP: %e Host_Resp_Remin_SP: %e SPmortNH_zx: %e FDM_SP: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].releaseNH[cohort], SPmortNH_polyp, FDM_SP, Host_Resp_Remin_SP, SPmortNH_zx, FDM_SP);
+        fprintf(llogfp,"Time: %e box%d-%d %s-%d SP_zooxanth_mort: %e, mS_SP: %e, mL_SP: %e, mE_SP: %e, mQ_SP: %e, zooxanth_biom: %e, over_growth_rate: %e, wcLayerThick: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, SP_zooxanth_mort, mS_SP, mL_SP, mE_SP, mQ_SP, zooxanth_biom, over_growth_rate, wcLayerThick);
+    }
+     */
 
 	return;
 }
@@ -320,10 +333,23 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 		/**
 	 Ammonia and detritus production by the host - other than by mortality (which is dealt with under the symbiont's growth so its available for remineralisation).
 	 **/
-
+    
+    /*
+    if (guild == 53) {
+        fprintf(llogfp,"Time: %e box%d-%d %s-%d starts releaseNH: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].releaseNH[cohort]);
+    }
+     */
+    
 	FunctGroupArray[guild].releaseNH[cohort] += ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) * (1.0 - E_SP) * (1.0 - FDG_SP)
 			+ SPgrazeDR * (1.0 - EDR_SP) * (1.0 - FDGDR_SP) + SPgrazeDL * (1.0 - EDL_SP) * (1.0 - FDGDL_SP);
 
+    
+    /*
+    if (guild == 53) {
+        fprintf(llogfp,"Time: %e box%d-%d %s-%d releaseNH: %e, GrazeLive: %e, sp_GrazeFeed: %e, E_SP: %e, FDG_SP: %e, SPgrazeDR: %e, EDR_SP: %e, FDGDR_SP: %e, SPgrazeDL: %e, EDL_SP: %e FDGDL_SP: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].releaseNH[cohort], (double)FunctGroupArray[guild].GrazeLive[cohort], sp_GrazeFeed, E_SP, FDG_SP, SPgrazeDR, EDR_SP, FDGDR_SP, SPgrazeDL, EDL_SP, FDGDL_SP);
+    }
+    */
+    
 	FunctGroupArray[guild].prodnDL[cohort] += SPprodnDET * FDL_SP;
 	FunctGroupArray[guild].prodnDR[cohort] += SPprodnDET * (1.0 - FDL_SP);
 
@@ -360,8 +386,8 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 	double local_temp_thresh = FunctGroupArray[guild].speciesParams[bleach_temp_id] * CORALREEF[sp_id].TempShift[bm->current_box];
 	double zooxanth_biom = sp_biom * (FunctGroupArray[guild].speciesParams[prop_zooxanth_id] * CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box]);
 	double polyp_biom = sp_biom - zooxanth_biom;
-    double min_spawnsalt_sp = FunctGroupArray[guild].speciesParams[min_spawn_salt_id];
-    double max_spawnsalt_sp = FunctGroupArray[guild].speciesParams[max_spawn_salt_id];
+    double min_bleach_salt_sp = FunctGroupArray[guild].speciesParams[min_bleach_salt_id];
+    double max_bleach_salt_sp = FunctGroupArray[guild].speciesParams[max_bleach_salt_id];
     int day_part = bm->flagday; // 1 = day time, 0 = night time
     int do_DHW_now = 1;
     
@@ -431,8 +457,8 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 		FunctGroupArray[guild].mortality[cohort] += (lost_biom + dead_biom);
 		bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += ((lost_biom + dead_biom) * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
-		/*
-		if(bm->current_box == 8){
+		/**/
+		if(bm->current_box == bm->checkbox){
 
 			fprintf(bm->logFile, "box %d, group %s, it_count = %d\n ", bm->current_box, FunctGroupArray[guild].groupCode, it_count);
 			fprintf(bm->logFile, "CORALREEF[sp_id].DHWsum[bm->current_box] = %e, period_effect= %e, prop_bleaching = %e, bleach_rate= %e\n",
@@ -445,7 +471,8 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 			fprintf(bm->logFile, "timestep_correction = %e\n", timestep_correction);
 			fprintf(bm->logFile, "FunctGroupArray[guild].speciesParams[Mdt_id] = %e\n", FunctGroupArray[guild].speciesParams[Mdt_id]);
 			//abort();
-		}*/
+		}
+        /**/
         
         bleaching_has_occurred[guild] = 1;
 
@@ -456,7 +483,7 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
      TODO: Refine this based on literature
      
      */
-    if ((current_SALT < min_spawnsalt_sp) || (current_SALT > max_spawnsalt_sp)) {
+    if ((current_SALT < min_bleach_salt_sp) || (current_SALT > max_bleach_salt_sp)) {
 
         /* Find proportion bleaching */
         prop_bleaching = bleach_rate;
@@ -479,6 +506,11 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
         
         bleaching_has_occurred[guild] = 1;
         
+        /*
+        if((bm->current_box == bm->checkbox) && (guild == 56)){
+            fprintf(llogfp, "Time: %e box%d-%d %s-%d mort: %e lost_biom: %e dead_biom: %e current_SALT: %e min_bleach_salt_sp: %e, max_bleach_salt_sp: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].mortality[cohort], lost_biom, dead_biom, current_SALT, min_bleach_salt_sp, max_bleach_salt_sp);
+        }
+        */
     }
 
 	/* Deal with any recovery of zooxanthellae by host polys post bleaching */

@@ -639,11 +639,12 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
             
     }
 
-    /*
-    if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+    /**
+    //if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+    if (FunctGroupArray[sp_id].habitatType == EPIFAUNA) {
 		fprintf(llogfp, "EAT parameters: flagcase = %d, box %d:%d, sp_id = %s, cohort = %d, sp = %.20e, C_sp = %.20e, mum_sp = %.20e, KL_sp = %.20e, KU_sp = %.20e, vl_sp = %.20e, ht_sp = %.20e, E1_sp = %.20e, E2_sp = %.20e, EDL_sp = %.20e, EDR_sp = %.20e, sp_feed_while_spawn = %d,  sp_spawn_now = %d, chrt_mat = %.20e\n", flagcase, bm->current_box, bm->current_layer,  FunctGroupArray[sp_id].groupCode, cohort, sp, C_sp, mum_sp, KL_sp, KU_sp, vl_sp, ht_sp, E1_sp, E2_sp, EDL_sp, EDR_sp, sp_feed_while_spawn, sp_spawn_now, chrt_mat);
 	}
-    */
+    **/
     
 	/* Initialise grazing terms and determine available biomass of each prey item */
 	living_prey = 0.0;
@@ -865,7 +866,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
                             spGRAZEinfo[preyID][kij][habitat] = EATINGinfo[preyID][kij][habitat] * (double)scaled_clear;
 
                             /**
-                            if((bm->which_check == sp_id ) && (bm->checkbox == bm->current_box)) {
+                            //if((bm->which_check == sp_id ) && (bm->checkbox == bm->current_box)) {
+                            if (FunctGroupArray[sp_id].habitatType == EPIFAUNA) {
                                 fprintf(llogfp,"Time %e box%d-%d it_count: %d, %s-%d eating %s hab: %d, spGRAZEinfo: %e, EATINGinfo: %e CLEAR: %Lf scaled_clear: %.20e ", bm->dayt, bm->current_box, bm->current_layer, it_count, FunctGroupArray[sp_id].groupCode, cohort, FunctGroupArray[preyID].groupCode, habitat, spGRAZEinfo[preyID][kij][habitat], EATINGinfo[preyID][kij][habitat], CLEAR, (double)scaled_clear);
                                 fprintf(llogfp,"CLEAR: %Lf, step1: %Lf, living_prey: %Lf, E1_sp: %e, plant_prey: %Lf, E2_sp: %e, labdet: %Lf, EDL_sp: %e, refdet: %Lf EDR_sp: %e, C_sp: %e, mum_sp: %e, sp: %e,\n",
 									CLEAR, step1, living_prey, E1_sp, plant_prey, E2_sp, labdet, EDL_sp, refdet, EDR_sp, C_sp, mum_sp, sp);
@@ -1145,12 +1147,12 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	double dummy = MAXDOUBLE;
 	double sp_GrazeFeed = 0.0;
     double aquacult_fry = 0.0;
-	char code[100];
 	int habitat;
 	double scalar;
 	double mortality_scalar;
     double RelSmother = 0.0;
-    
+    //char code[100];
+
     if(bm->flagindustry_on)
         RelSmother = FunctGroupArray[guild].speciesParams[RelSmother_id] * bm->boxes[bm->current_box].smother_mort;
 
@@ -1161,16 +1163,18 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 		mortality_scalar = 1.0;
 	}
 
+    /**
 	if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS && cohort == 0)
 		sprintf(code, "j%s", FunctGroupArray[guild].groupCode);
 	else
 		sprintf(code, "%s", FunctGroupArray[guild].groupCode);
 
-
 	//if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
-    if ((guild == bm->which_check) && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-		fprintf(llogfp, "Invert_Activities, sp_id = %s, sp = %.20e, E_SP = %.20e, EDL_SP = %.20e, EDR_SP = %.20e, bact_DL = %.20e, bact_DR = %.20e, sedbact_DL = %.20e, sedbact_DR = %.20e, PB_scale = %.20e, BB_scale = %.20e, mL_other = %.20e, SPgrazeLive = %.20Le, FDL_SP = %.20e, DL = %.20e, DR = %.20e, DLsed = %.20e, DRsed = %.20e, mL_SP = %e, mQ_SP = %e\n\n ", code, SP, E_SP, EDL_SP, EDR_SP, bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale, BB_scale, mL_other, FunctGroupArray[guild].GrazeLive[cohort], FDL_SP, DL, DR, DLsed, DRsed, mL_SP, mQ_SP);
+    //if ((guild == bm->which_check) && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+    if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
+		fprintf(llogfp, "Invert_Activities, sp_id = %s, sp = %.20e, E_SP = %.20e, EDL_SP = %.20e, EDR_SP = %.20e, bact_DL = %.20e, bact_DR = %.20e, sedbact_DL = %.20e, sedbact_DR = %.20e, PB_scale = %.20e, BB_scale = %.20e, mL_other = %.20e, SPgrazeLive = %.20Le, FDL_SP = %.20e, DL = %.20e, DR = %.20e, DLsed = %.20e, DRsed = %.20e, mL_SP = %e, mQ_SP = %e\n", code, SP, E_SP, EDL_SP, EDR_SP, bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale, BB_scale, mL_other, FunctGroupArray[guild].GrazeLive[cohort], FDL_SP, DL, DR, DLsed, DRsed, mL_SP, mQ_SP);
 	}
+    **/
 
 	SPgrazeDR = 0.0;
 	SPgrazeDL = 0.0;
@@ -1219,12 +1223,12 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
     bm->calcTrackedMort[guild][cohort][0][ongoingStress_id] += (mortality_scalar * RelSmother * SP * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
 
-    /*
-    if((guild == bm->which_check) && (bm->current_box == bm->checkbox)) {
-        fprintf(llogfp, "Time: %e box-%d-%d %s has mort: %e as mortality_scalar: %e mS_SP: %e mL_SP: %e mE_SP: %e mQ_SP: %e SP: %e cyst_transfer: %e\n",
-                bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, SPmort, mortality_scalar, mS_SP, mL_SP, mE_SP, mQ_SP, SP, cyst_transfer);
+    /**
+    //if((guild == bm->which_check) && (bm->current_box == bm->checkbox)) {
+    if ((FunctGroupArray[guild].groupType == PRAWN) && (bm->current_box == bm->checkbox)) {
+        fprintf(llogfp, "Time: %e box-%d-%d %s has mort: %e as mortality_scalar: %e mS_SP: %e mL_SP: %e mE_SP: %e mQ_SP: %e SP: %e cyst_transfer: %e RelSmother: %e\n",  bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, SPmort, mortality_scalar, mS_SP, mL_SP, mE_SP, mQ_SP, SP, cyst_transfer, RelSmother);
     }
-    */
+    **/
 
 	if(bm->track_contaminants){
 		Contaminant_Record_Death(bm, guild, cohort, SP);
@@ -1257,11 +1261,12 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	/* Growth */
 	FunctGroupArray[guild].growth[cohort] = (E_SP * ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth + aquacult_fry);
     
-    /*
-    if ((guild == bm->which_check) && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+    /**
+    //if ((guild == bm->which_check) && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+    if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
         fprintf(llogfp,"Time: %e box %d-%d %s-%d growth: %e  E_SP: %e GrazeLive: %e sp_GrazeFeed: %e EDR_SP: %e SPgrazeDR: %e EDL_SP: %e SPgrazeDL: %e cyst_growth: %e aquacult_fry: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].growth[cohort], E_SP, ((double)FunctGroupArray[guild].GrazeLive[cohort]), sp_GrazeFeed, EDR_SP, SPgrazeDR, EDL_SP, SPgrazeDL, cyst_growth, aquacult_fry);
     }
-    */
+    **/
     
 	if(bm->track_atomic_ratio == TRUE){
 		if (FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType
@@ -1317,6 +1322,7 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	/**
     //if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
     //if ((guild == bm->which_check) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+    if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
 		fprintf(llogfp, "Time: %e, box%d-%d Invert_Activities outcomes: sp_id = %s, SP = %.20e, SPgrazePB = %.20e, SPgrazeBB = %.20e, GrazeLive = %.20Le, mortality = %.20e, grazing = %.20e, growth = %.20e, smLayerThick: %e, smLayerThickreleaseNH = %.20e, prodnDL = %.20e, prodnDR = %.20e\n", bm->dayt, bm->current_box, bm->current_layer, code, SP, SPgrazePB, SPgrazeBB, FunctGroupArray[guild].GrazeLive[cohort], FunctGroupArray[guild].mortality[cohort], FunctGroupArray[guild].grazing[cohort], FunctGroupArray[guild].growth[cohort], smLayerThick, FunctGroupArray[guild].releaseNH[cohort], FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].prodnDR[cohort]);
 	}
     **/
@@ -1768,7 +1774,7 @@ void Avail(int aerob_case, double sp, double Depth, double *avail_sp) {
     if (current_layer_sed < 0)
         quit("Avail: What are we doing in the sediment if current_layer_sed < 0?\n");
 
-	/* Get the top and bottom depth*/
+    /* Get the top and bottom depth*/
 	BotDpth = current_layer_sed * smLayerThick + smLayerThick;
 	TopDpth = current_layer_sed * smLayerThick;
 	if (TopDpth < 0.0)
@@ -1900,7 +1906,7 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 	double biomassToDL, numDead, numInvDead;
 	int nf, stock_id;
 
-	FunctGroupArray[guild].dead[cohort] = 0.0;
+	//FunctGroupArray[guild].dead[cohort] = 0.0;  This removed as was zeroing out density dependent fishing discard effects
 
 	/* Calculate the biomass that is lost due to fishing - either though catch (stored in the bm->FishingResults array), and the amount that is discarded dead
 	 * that will be added to the DL biomass pool
@@ -1908,8 +1914,9 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 	if(Harvest_Do_Fishing_And_ByCatch(bm, llogfp, guild, cohort, SN, RN, NUMS, bm->FishingResults, &numDead, &biomassToDL)){
 
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-			FunctGroupArray[guild].dead[cohort] = numDead;  // This used to be in the loop, but to no erroneous effect as it is an = not a +=
+			FunctGroupArray[guild].dead[cohort] += numDead;  // This used to be in the loop, but to no erroneous effect as it is an = not a +=
 			// Invertebrates dealt with explicitly below using FishingResults call
+            // Also now += as should already be zeroed elsewhere (and if not its because not used yet)
 		}
 		
 		boxLayerInfo->DetritusProd[WC][DCdet_id] += biomassToDL;   // This differs to the original code, which added it with each fishery but that was a bug
@@ -2167,7 +2174,8 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 		mortality_scalar = 1.0;
 	}
 
-
+    //if (prey == bm->which_check)
+    //    fprintf(llogfp,"Time: %e box%d-%d doing %s\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[prey].groupCode);
 
 	preystock = bm->group_stock[prey][bm->current_box][bm->current_layer];
 	
@@ -2247,13 +2255,8 @@ void UpdateTrackedMort(MSEBoxModel *bm, FILE *llogfp, int guildcase, int cohort,
 	}
 
 	/**
-	if(prey == bm->which_check) {
-    //if ((FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS) && (bm->current_box == 1)){
-		fprintf(llogfp,"box%d-%d guildcase %s-%d eating %s-%d habitat: %d preyEaten: %Le preyEatenGlobal: %Le grazeinfo: %.20e step1: %.20e scalar: %.20e\n",
-				bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, cohort, FunctGroupArray[prey].groupCode, prey_chrt,
-				habitat, FunctGroupArray[prey].preyEaten[prey_chrt][habitat],
-				FunctGroupArray[prey].preyEatenGlobal[prey_chrt][level_id][habitat],
-				GRAZEinfo[prey][prey_chrt][habitat], step1, scalar);
+	if ((FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS) && (bm->current_box == 1)){
+		fprintf(llogfp,"Time: %e box%d-%d guildcase %s-%d eating %s-%d habitat: %d preyEaten: %Le preyEatenGlobal: %Le grazeinfo: %.20e step1: %.20e scalar: %.20e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, cohort, FunctGroupArray[prey].groupCode, prey_chrt, habitat, FunctGroupArray[prey].preyEaten[prey_chrt][habitat], FunctGroupArray[prey].preyEatenGlobal[prey_chrt][level_id][habitat], GRAZEinfo[prey][prey_chrt][habitat], step1, scalar);
 	}
 	**/
 
@@ -2509,6 +2512,69 @@ void Do_Stocking_Restoration(MSEBoxModel *bm, HABITAT_TYPES habitatType) {
             bm->boxes[bm->current_box].catastrophic_date = bm->dayt;                        
         }
     }
+    
+    return;
+}
+
+/**
+ *	\brief This routine will calculate initial dynamic X_RS ratio for species and age groups.
+ The midpoint of RN/SN curve is in days, so we need this_age parameter to get the age of individuals in days
+ *
+ */
+
+void Create_Update_XRS(MSEBoxModel *bm,  FILE *llogfp) {
+    int sp, chrt, sp_numGeneTypes, basecohort, this_age, sid, aid, nspawn;
+    double tmp, last_spawn;
+    
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+            sp_numGeneTypes = (int) (FunctGroupArray[sp].numGeneTypes);
+            for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
+                basecohort = (int)floor(chrt / sp_numGeneTypes); // calculate the age in years, as the loop goes through all genotypes
+                sid = EMBRYO[sp].next_spawn - 1;  // So looking at the previous event
+                if (sid < 0)
+                    sid = 0;
+                if (bm->dayt < EMBRYO[sp].Spawn_Now[chrt][sid]) {
+                    // When initialising everything so in the first year
+                    nspawn = FunctGroupArray[sp].numSpawns - 1; // Shortest time since spawn (relevant if have multiple spawns per year)
+                    last_spawn = FunctGroupArray[sp].spawnSpeciesParams[nspawn][Time_Spawn_id];
+                } else {
+                    last_spawn = EMBRYO[sp].Spawn_Now[chrt][sid];
+                }
+                aid = EMBRYO[sp].next_age - 1; // So looking at the previous event
+                if (aid < 0)
+                    aid = 0;
+                if (bm->dayt < EMBRYO[sp].Age_Now[chrt][aid]) {
+                    // When before first modelling ageing event - including on initialisation
+                    this_age = basecohort * FunctGroupArray[sp].ageClassSize * 365.0 + (365.0 - last_spawn); // age in days since spawn as this is when they age up
+                    if(this_age < 0.0)
+                        quit("Something has gone wrong for %s-%d as this_age < 0 in Create_Update_XRS (last_spawn: %e)\n", FunctGroupArray[sp].groupCode, chrt, last_spawn);
+                    
+                } else {
+                    this_age = basecohort * FunctGroupArray[sp].ageClassSize * 365.0 + (bm->dayt - EMBRYO[sp].Age_Now[chrt][aid]);
+                }
+                
+                //tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id]);
+                if (bm->flag_do_evolution && DNA[sp].trait_active[rsmid_trait_id]) {
+                    tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - bm->evolTraitOriginalValues[sp][chrt][rsmid_trait_id]);
+                } else {
+                    tmp = FunctGroupArray[sp].speciesParams[RSslope_id] * (this_age - FunctGroupArray[sp].speciesParams[RSmid_id]);
+                }
+                if (tmp < (-1.0 * bm->XRS_cap)) 	// Added bounds to prevent numerical issues
+                    tmp = (-1.0 * bm->XRS_cap);
+                
+                if (tmp > bm->XRS_cap)
+                    tmp = bm->XRS_cap;  // Set XRS_cap to 20.0
+                
+                FunctGroupArray[sp].X_RS[chrt] = FunctGroupArray[sp].speciesParams[RSmax_id] * (exp(tmp)) / (1 + exp(tmp)) ;
+                // TODO: - for now all genotypes in a cohort will have the same X_RS. At which point will they be updated? If RSmid evolves, it is probably stored in some other array?
+                if (FunctGroupArray[sp].X_RS[chrt] < 0 )
+                    quit("Check RSmid, RSmax and RSslope parameters, the X_RS ratio is negative for species %s\n", FunctGroupArray[sp].groupCode);
+                
+            }
+        }
+    }
+    
     
     return;
 }

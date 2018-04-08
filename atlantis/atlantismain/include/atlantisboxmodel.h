@@ -334,17 +334,15 @@
 
 /** This allows for setting at compilation *
 #ifndef SMALL_LOG_FILE_SIZE
-#define MAX_LOG_FILE_SIZE 1.024e9
+#define MAX_LOG_FILE_SIZE 2.024e8
+#elif BETH_LOG_FILE_SIZE
+#define MAX_LOG_FILE_SIZE 1.024e8
 #else
-#define MAX_LOG_FILE_SIZE 1.024e5
+#define MAX_LOG_FILE_SIZE 1.024e7
 #endif
 */
 //#define MAX_LOG_FILE_SIZE 5.024e8
 #define MAX_LOG_FILE_SIZE 3.0e8
-
-#ifndef BETH_LOG_FILE_SIZE
-#define MAX_LOG_FILE_SIZE 4.024e8
-#endif
 
 #ifdef SMALL_NETCDF_FILES
 #define MAX_NETCDF_FILE_SIZE  1.024e7
@@ -568,6 +566,11 @@ typedef enum {
 #define vert_only 1
 #define mixed_stock 2
 
+/* Define different respiration cases */
+#define no_resp 0
+#define base_resp 1
+#define deb_resp 2
+
 /* Migration (in/out model domain) id numbers - still needed for parameter read in */
 #define Time_id 0
 #define Return_id 1
@@ -655,6 +658,8 @@ typedef enum {
 #define baltic_ricker 17
 #define multiple_ts_recruit 18
 #define BevHolt_num_recruit 19
+#define SSB_ricker 20
+#define num_SSB_curves 21
 
 #define independent_recruit_distrib 0
 #define at_parent_location 1
@@ -1243,6 +1248,7 @@ typedef enum {
 #define depth_stock_mpa 11
 #define council_stock_mpa 12
 #define spawn_closure 13
+#define catch_mpa 14
 
 /* Management tiers */
 #define tier_orig 0
@@ -1254,6 +1260,7 @@ typedef enum {
 #define tier5 5
 #define tier6 6
 #define tier7 7
+#define tier8 8
 
 #define orig_tier_rule 1
 #define new_tier_rule 2
@@ -1560,7 +1567,7 @@ typedef enum {
 	vla_T15_id,
 	Recruit_Period_id,
 	Recruit_Time_id,
-	li_a_id,
+    li_a_id,
 	li_b_id,
 	min_li_mat_id,
 	flagfish_id,
@@ -1569,6 +1576,7 @@ typedef enum {
 	assess_flag_id,
 	assess_bootstrap_id,
 	assess_nat_mort_id,
+    F_restart_id, // Scalar on mFC when re-open a fishery
 	flag_prod_model_id,
 	top_pcnt_id,
 	bot_pcnt_id,
@@ -1682,7 +1690,9 @@ typedef enum {
 	sp_concern_id, /* Identification of species of concern */
 	flagFonly_id,
 	FrefA_id,
-	tac_resetcount_id,
+    FrefH_id,
+    maxmFC_id,
+    tac_resetcount_id,
 	tac_resetperiod_id,
 	tac_resetnow_id,
 	flag_lim_id,
@@ -1779,6 +1789,8 @@ typedef enum {
 	bleach_growshift_id,
 	bleach_temp_id,
     min_bleach_temp_id,
+    min_bleach_salt_id,
+    max_bleach_salt_id,
 	prop_zooxanth_id,
 	DHW_thresh_id,
     threshdepth_id,
@@ -1817,6 +1829,14 @@ typedef enum {
 	Beta_D_id,
 	PBmax_D_id,
 	ICE_KDEP_id,
+    /* dynamic X_RS parameters */
+    RSmax_id,
+    RSmid_id,
+    RSslope_id,
+    RSprop_id,
+    SNcost_id,
+    RNcost_id,
+    RSstarve_id,
 	/* Mangrove related parameters */
     marshID_id,
     mangroveID_id,
@@ -1920,7 +1940,7 @@ typedef enum {
 
 typedef enum {
 	Time_Spawn_id,
-	Time_Age_id,
+	//Time_Age_id,    /* No longer eeded as replaced by new way multiple spawning per year is handled */
 	spawnDepParams
 
 } SPAWN_SPECIES_PARAMS;
@@ -1951,6 +1971,8 @@ typedef enum {
 	temp_trait_id,
 	pH_trait_id,
 	salt_trait_id,
+    rsmid_trait_id,
+    rsprop_trait_id,
 	K_num_traits
 } TRAIT_INDICES;
 
@@ -3464,6 +3486,7 @@ typedef struct {
 	double canyon; /**< Percentage area made up by canyons */
 	double eddy; /**< Strength of eddy in the box */
     double base_rugosity; /**< Base rugosity - value read in which covers geology not reefs, which is then calculated dynamically */
+    double vmix_scale; /**< Scalar for vertical mixing - if its being set dynamically through time */
     
 	double bottNH; /**< Original bottom NH for use in resetting flux through open bottom boundary
 	 layer in open ocean boxes */
@@ -3657,6 +3680,7 @@ typedef struct {
 */
 typedef enum{
 	EDDY_ID,
+    VERTMIX_ID,
 } BOX_VALUE_INDEX;
 
 /*******************************************************************//**
@@ -3744,6 +3768,9 @@ typedef struct {
 	/* true if the tracer is an epi tracer */
 	int isEpi;
 
+    /* true of the input is a scalar */
+    int isScalar;
+    
 	int isBoxValue;					/* True if the force tracer corresponds to a box value such as eddy value instead of a tracer value */
 	BOX_VALUE_INDEX boxValueIndex;	/* The index of the variable name  - allows for easy expansion later */
 
@@ -4241,7 +4268,10 @@ typedef struct {
 	/*@}*/
 
 
-	int flag_replicated_old; /* Flag ti allow modellers to replicate the results of the old bec_dev version of the code. We will remove this asap. */
+	int flag_replicated_old; /* Flag to allow modellers to replicate the results of the old bec_dev version of the code. We will remove this asap. */
+    int flag_old_embryo_init; /* Flag to use the old means of having embryoes carried over from spawning pre-model start */
+    int flag_replicate_old_calendar; /* Flag to allow modellers to replicate the results of the old way of doing the aging and spawning calendar dates */
+    
 	/**@name
 	 * Model Time variables
 	 */
@@ -4505,6 +4535,7 @@ typedef struct {
 	int use_tempfiles; /**< Flag to indicate whether using temperature forcing files */
 	int use_saltfiles; /**< Flag to indicate whether using salinity forcing files */
 	int use_pHfiles; /**< Flag to indicate whether using salinity forcing files */
+    int use_VertMixfiles; /**< Flag to indicate whether using vertical mixing forcing files */
 
 	int use_forceTracers; /** Flag to indicate that the user wants us to read in forcing files for other tracers */
 	int numForceTracers;
@@ -4515,7 +4546,8 @@ typedef struct {
 	PhyPropertyData tempinput;
 	PhyPropertyData saltinput;
 	PhyPropertyData pHinput;
-	PhyPropertyData swrinput;
+    PhyPropertyData swrinput;
+    PhyPropertyData VertMixinput;
 
 	double *TempLayerScalar;
 	double *SaltLayerScalar;
@@ -4657,7 +4689,7 @@ typedef struct {
 	int K_num_max_cohort; /**< The maximum number of cohorts in the model */
 	int K_num_migout; /**< Total number of migrant groups in the model */
 	int K_num_tot_sp; /**< Total number of groups in the model with no juvenile invertebrates */
-	int K_num_vert_sp; /**< Total number of vertebrate groups in the model */
+	//int K_num_vert_sp; /**< Total number of vertebrate groups in the model */
 	int K_num_coral_sp; /**< Total number of coral groups in the model */
 	int K_num_mangrove_sp; /**< Total number of coral groups in the model */
 	int K_num_marsh_sp; /**< Total number of coral groups in the model */
@@ -4760,6 +4792,10 @@ typedef struct {
 	int flagsenesce; /**< Flag indicating whether oldest individuals senesce */
 	int flagtsforcerecruit; /**< Flag indicating whether there is time series forcing
 	 of recruitment */
+    int norm_larval_distrib; /** Flag indicating whether to normalise recruit distributions or have the potential for recruits to be lost from the system */
+    int larvae_connect_only; /** Flag indicating whether want to condition recruit_hdistrib with a connectivity matrix or just use a connectivity matrix */
+    int enviro_independ_larvae; /** Flag indicating whether to change recruit_hdistrib based on environmental conditions (like temperature etc) or just allow for deaths/movement once settled */
+    int flag_recruit_effect; /** Flag indicating whether to have environmental effects on start or end of larval period effect recruit_hdistrib */
 	int flagfishrates; /**< Flag indicating whether absolute or relative fish
 	 clearance and growth rates entered */
 	int flagavgmig; /**< Flag indicating whether to average size for migrants
@@ -4794,10 +4830,14 @@ typedef struct {
     int flag_stocking_on;  /**<Flag indicating whether stocking is on in model or not */
     int flag_nonreprod_stocking_on; /**< Flag indicating whether odd ball group which doesn't do reproduction code is doing stock restoration or enhancement */
     int stock_at_recruitment; /**< Flag indicating whetehr or not to doing the stocking at recrutiment time or not **/
-    
-    int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
-    
+    int flag_dynamicXRS; /**<Flag indicating that X_RS ratio is calculated dynamically for each species and age group - ASTA */
+    int flag_repcostSpawn; /**<Flag to calculate spawn based on proportion of RN available for reproduction and reproduction cost - ASTA */
+    int flag_lengthSN; /**<Flag to indicate that length is calculated using SN pool only (not SN+RN as used by default) - ASTA_May */
+    double XRS_static;  /**<X_RS ratio when not using dynamic X_RS calculation - traditional */
+    double XRS_cap; /**< X_RS calculation cap for use with dnynamic X_RS - set to 20.0 by Asta */
     double max_K_CV; /* Variation in habitat maximum spatial carrying capacity */
+
+    int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
 
 	/** Rugosity related parameters */
 	double RugCover_Coefft;
@@ -4817,6 +4857,8 @@ typedef struct {
 	double max_rate_evol;  /**< Maximum rate of evolution - proportion */
 
 	int flag_mult_grow_curves; /**< Whether there are multiple age curves but no evolution per se - for use when generating data for SS3 assessments */
+    double ***evolTraitValues;	/** Trait values per species , cohort * ngenes, trait index */
+    double ***evolTraitOriginalValues; /** Original trait values per species , cohort * ngenes, trait index */
 
 	/** Additional tracer information */
 	int track_atomic_ratio;
@@ -4928,6 +4970,8 @@ typedef struct {
 	int minInvaderAge; /**< Minimum cohort entering as invading species */
 	int maxInvaderAge; /**< Maximum cohort entering as invading species */
 	int InvaderEntryBox; /**< Entry box for invading species */
+    int InvaderEntryLayer; /**< Entry layer for invading species */
+    int InvadersEntering; /**< Flag indicating invading species has explicit numbers enter, not just amplification of existing numbers */
 	double InvaderStartDay; /**< Day invading species enters the system */
 	double InvaderEndDay; /**< Day invading species stops entering the system */
 	double InvaderSatDay; /**< Day when entire area is covered with invading species */
@@ -4941,6 +4985,7 @@ typedef struct {
 	double Invadedt; /**< Number of days marking time between invading species spreading distribution snapshots */
 	double **InvadeArray; /**< Array mapping invading species spread */
     double **invader_spread_scalars;
+    double *InvaderStartNums; /**< Numbers of each age group invading */
 
 	/*@}*/
 
@@ -5046,7 +5091,7 @@ typedef struct {
 	int flagQuotaBound; /* Flag indicating whether want to bound dynamic TAC to be a band around original TAC */
 	int flagForceRec; /* Flag indicating whether using forced recreational fishing or economically driven version */
 	int flagTradeTACvsMPA; /* Flag indicating whether trade spatial closures for reduction in TAC */
-
+    
 	int manage_reg; /* Whether using management region or stocks as defining regional TACs */
 
 	int *reg_season; /* Flag of whether seasonal closures are only applied in specific regions */
@@ -5057,6 +5102,8 @@ typedef struct {
 	 with occasional strong recruitment pulses */
 	double recruitRangeFlat; /**< max relative magnitude (strength) of large age classes for vertebrates
 	 without occasional strong recruitment pulses */
+    
+    double ref_chl;  /**< reference level of chlorophyll or plankton for plankton dependent recruitment relationships - moved from ecology.h */
 
 	double ****vvdistrib; /**< Vertical distributions of vertebrates (so can condition
 	 time series of catch) */
@@ -5612,6 +5659,7 @@ typedef struct {
  Global variables
  *********************************************************************/
 double **dvol, ***dtr;
+double **CatchSum;
 
 int it_count, waterboundary;
 
@@ -5761,6 +5809,7 @@ void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg);
 
 /* Biology related prototypes */
 double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort);
+void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, double *remnant, FILE *llogfp);
 
 /* Fisheries related prototypes */
 void setSPid(MSEBoxModel *bm);

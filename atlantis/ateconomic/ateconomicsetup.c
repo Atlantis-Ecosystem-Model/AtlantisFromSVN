@@ -465,12 +465,17 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		bm->FISHERYprms[nf][nvessel_id] = 0;
 		for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+            
+            printf("Doing %d subfleet of %s\n", ns, FisheryArray[nf].fisheryCode);
+            
 			/* Total up the boats */
 			bm->FISHERYprms[nf][nvessel_id] += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+            
+            printf("Fishery %s has %e vessels as adding %e from subfleet %d\n", FisheryArray[nf].fisheryCode, bm->FISHERYprms[nf][nvessel_id], bm->SUBFLEET_ECONprms[nf][ns][nboat_id], ns);
 		}
         // Check this total against the number of available licences - if more boats than licences then quit.
         if (bm->FISHERYprms[nf][nvessel_id] > bm->FISHERYprms[nf][nlicence_id])
-            quit("The fishery %s has more vessels (%d) than licences (%d) - reset the number of licences or vessels.\n", FisheryArray[nf].fisheryCode, bm->FISHERYprms[nf][nvessel_id], bm->FISHERYprms[nf][nlicence_id]);
+            quit("The fishery %s has more vessels (%e) than licences (%e) - reset the number of licences or vessels.\n", FisheryArray[nf].fisheryCode, bm->FISHERYprms[nf][nvessel_id], bm->FISHERYprms[nf][nlicence_id]);
 	}
 
 	/* Initialise subfleet marginal rent and profit */

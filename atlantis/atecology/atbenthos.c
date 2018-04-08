@@ -600,7 +600,7 @@ double GetAvailFood(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild, in
         if (!(int) (FunctGroupArray[sp].speciesParams[flag_id]))
             continue;
 
-        for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+        for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
             if (FunctGroupArray[sp].habitatType == WC) {
                 for (k = 0; k < bm->boxes[bm->current_box].nz; k++) {
                     ans += bm->boxes[bm->current_box].tr[k][FunctGroupArray[sp].totNTracers[n]] * spPreyAvail[guild][cohort][sp][WC];

@@ -1,3 +1,4 @@
+
 cd atassess
 todos -dv *.*
 cd CVS 

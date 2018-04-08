@@ -795,6 +795,10 @@ void AMS_Tiered_Assessment(MSEBoxModel *bm, int sp, FILE *llogfp) {
 			RBC = 0.0;	/* Deal with comiler warnings - RBC will be used uninitialized later.*/
 					// Do nothing as its for cross species rules see Check_Ecosystem_F_Harvest_Control_Rule();
 			break;
+        case tier8:
+            RBC = 0.0;
+            quit("Need to add code for this tier in AMS_Tiered_Assessment()\n");
+            break;
 		default:
 			RBC = 0.0; /* Deal with comiler warnings */
 			quit("No such management tier (%d) currently defined - species %s\n", tier, FunctGroupArray[sp].groupCode);
@@ -1012,7 +1016,7 @@ void AMS_Tiered_Assessment(MSEBoxModel *bm, int sp, FILE *llogfp) {
  *******************************************************************************/
 void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 	int sp, nf, tier, flagF, maxstock, nc, k;
-	double Bcurr, BrefA, BrefB, Blim, FrefA, FTARG, F_rescale, Fcurr, calcM, calcF, counter;
+	double Bcurr, BrefA, BrefB, Blim, FrefA, FrefH, FTARG, F_rescale, Fcurr, calcM, calcF, Fstep1, this_mFC, counter;
     // double start_N, catch_N, mort_scale;
     // int update_date;
 
@@ -1039,7 +1043,8 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 				BrefA = FunctGroupArray[sp].speciesParams[BrefA_id] * bm->estBo[sp];
 				BrefB = FunctGroupArray[sp].speciesParams[BrefB_id] * bm->estBo[sp];
 				Blim = FunctGroupArray[sp].speciesParams[Blim_id] * bm->estBo[sp];
-				FrefA = FunctGroupArray[sp].speciesParams[FrefA_id];
+                FrefA = FunctGroupArray[sp].speciesParams[FrefA_id];
+                FrefH = FunctGroupArray[sp].speciesParams[FrefH_id];
 
 				/* Find Fcurr *
                  update_date = (int) (FunctGroupArray[sp].speciesParams[calcupdate_date_id]);
@@ -1090,24 +1095,55 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
                
                 fprintf(llogfp, "Time: %e %s has Fcurr %e\n", bm->dayt, FunctGroupArray[sp].groupCode, Fcurr);
 
-				/* Tier 1 - Best quantitative assessment available */
-				if (Bcurr >= BrefA) {
-					/* Greater than BrefA (e.g. B48) so use F48 */
-					FTARG = FrefA;
-					//FTARG = Fcurr;
-				} else if ((Bcurr < BrefA) && (Bcurr >= BrefB)) {
-					/* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
-					FTARG = FrefA;
-				} else if ((Bcurr < BrefB) && (Bcurr > Blim)) {
-					/* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
-					FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
-				} else {
-					/* Less than Blim so set F = 0 */
-					FTARG = 0;
-				}
+                if (tier != tier8) {
+                    /* Tier 1 - Best quantitative assessment available */
+                    if (Bcurr >= BrefA) {
+                        /* Greater than BrefA (e.g. B48) so use F48 */
+                        FTARG = FrefA;
+                        //FTARG = Fcurr;
+                    } else if ((Bcurr < BrefA) && (Bcurr >= BrefB)) {
+                        /* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
+                        FTARG = FrefA;
+                    } else if ((Bcurr < BrefB) && (Bcurr > Blim)) {
+                        /* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
+                        FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
+                    } else {
+                        /* Less than Blim so set F = 0 */
+                        FTARG = 0;
+                    }
+                } else {
+                    /* Tier 8 version of the broken stick - how its applied in the US and Norway */
+                    if (Bcurr >= BrefA) {
+                        /* Greater than BrefA (e.g. B48) so fish at a higher rate */
+                        FTARG = FrefH;
+                    } else if ((Bcurr < BrefA) && (Bcurr >= BrefB)) {
+                        /* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
+                        FTARG = FrefA;
+                    } else if ((Bcurr < BrefB) && (Bcurr > Blim)) {
+                        /* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
+                        FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
+                    } else {
+                        /* Less than Blim so set F = 0 */
+                        FTARG = 0;
+                    }
+
+                }
 
 				/* Rescale all F accordingly */
-				F_rescale = FTARG / (Fcurr + small_num);
+                if(!Fcurr && FTARG) {
+                    F_rescale = FunctGroupArray[sp].speciesParams[F_restart_id];
+                } else if (tier != tier8) {
+                    Fstep1 = Fcurr / FunctGroupArray[sp].speciesParams[maxmFC_id] * 365.0;  // As Fcurr is annual but mFC is daily
+                    F_rescale = Fstep1 * (FTARG / (Fcurr + small_num));  // Re-scale existing F
+                } else {
+                    /* In tier 8 version rescaling vs FrefA - although applied vs mFC 
+                     so just in case the user has not entered FrefA for mFC do a two step rescaling here */
+                    this_mFC = FunctGroupArray[sp].speciesParams[maxmFC_id] * 365.0;  // As FrefA is annual but mFC is daily
+                    Fstep1 = FrefA / this_mFC;
+                    F_rescale = Fstep1 * (FTARG / (FrefA + small_num));  // Re-scale the F
+                }
+                
+                
 
 				if (bm->checkstart) {
 					fprintf(llogfp, "Time: %e %s F_rescale: %e, FTARG: %e, Fcurr: %e)\n", bm->dayt, FunctGroupArray[sp].groupCode, F_rescale, FTARG, Fcurr);
@@ -1156,7 +1192,7 @@ void Check_Ecosystem_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp){
 		for(sp=0; sp<bm->K_num_tot_sp; sp++){
 			if(FunctGroupArray[sp].isImpacted == TRUE){
 				if(FunctGroupArray[sp].speciesParams[sp_concern_id]){
-					fishnowpop = bm->totfishpop[sp];
+					fishnowpop = (bm->totfishpop[sp] * bm->X_CN * mg_2_tonne) / (bm->estinitpop[sp] + small_num);
 
 					for(nf=0; nf<bm->K_num_fisheries; nf++){
 						/* Only change management in fisheries where management active */
@@ -1177,7 +1213,7 @@ void Check_Ecosystem_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp){
 								tier = (int)(FunctGroupArray[co_sp].speciesParams[tier_id]);
 								flagF = (int)(bm->SP_FISHERYprms[co_sp][nf][flagF_id]);
 								if((flagF) && (tier == tier7)){
-									/*if this is the first year then don't do the scaling */
+									/* if this is the first year then don't do the scaling */
 									if(bm->thisyear > 0){
 										F_rescale = bm->FISHERYprms[nf][FC_restrict_id];
 										bm->SP_FISHERYprms[co_sp][nf][mFC_scale_id] *= F_rescale;

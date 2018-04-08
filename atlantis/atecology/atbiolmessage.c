@@ -78,6 +78,10 @@
 
  06-05-2013 Bec Gorton
  Added the Check_Layer_Initial_Biomass function so we can warn people if they have biomass in layers that are not really valid.
+ 
+ 03-03-2018 Beth Fulton
+ Added the file predPropCheckfp for storing relative predation pressure
+
  */
 
 /*  Open library routines */
@@ -114,6 +118,7 @@ static FILE *industmortfp;
 static FILE *stressmortfp;
 
 /* The diet check output file */
+static FILE *predPropCheckfp;
 static FILE *dietCheckfp;
 static FILE *detaileddietCheckfp;
 
@@ -141,6 +146,7 @@ static FILE * Init_Regional_Biomass_File(MSEBoxModel *bm);
 static FILE * Init_YOY_File(MSEBoxModel *bm);
 static FILE * Init_SSB_File(MSEBoxModel *bm);
 static FILE * Init_DietCheck_File(MSEBoxModel *bm);
+static FILE * Init_PredPropCheck_File(MSEBoxModel *bm);
 static FILE * Init_MacrophyteBiom_File(MSEBoxModel *bm);
 static FILE * Init_AgeBiom_File(MSEBoxModel *bm);
 static FILE * Init_AnnualAgeBiom_File(MSEBoxModel *bm);
@@ -159,6 +165,7 @@ static void Write_MortPerPred(FILE *fid, MSEBoxModel *bm);
 static void Write_SpecificMort(FILE *fid, MSEBoxModel *bm);
 static void Write_SpecificPredMort(FILE *fid, MSEBoxModel *bm);
 static void Write_DietCheck(FILE *fid, MSEBoxModel *bm);
+static void Write_PredPropCheck(FILE *fid, MSEBoxModel *bm);
 static void Write_MacrophyteBiomass(FILE *fid, MSEBoxModel *bm);
 static void Write_AgeBiomass(FILE *fid, MSEBoxModel *bm);
 static void Write_AnnualAgeBiomass(FILE *fid, MSEBoxModel *bm);
@@ -663,7 +670,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 							break;
 						case AGE_STRUCTURED_BIOMASS:
                         case BIOMASS:
-                            for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+                            for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
                                 
                                 //if (bm->newmonth && (sp == 36))
                                 //    fprintf(llogfp,"Updating totbiom on land for %s-%d in box %d\n", FunctGroupArray[sp].name, n, ij);
@@ -913,7 +920,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 		call_type = 0;
 		flagstockout = 2;
 	}
-
+    
 	/* Biomass info needed for effort management */
 	if (bm->need_pops) {
 		for (sp = 0; sp < totnum; sp++) {
@@ -986,7 +993,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 				}
 			}
 		}
-
+        
 		/** Work out the total biomass in the model domain for all groups, the biomass
 		 per box for the groups targeted by fisheries and the ecological indicators **/
 
@@ -1002,7 +1009,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 			nreg = bm->regID[ij];
 
 			if ((!call_type && bm->boxes[ij].type != BOUNDARY) || (call_type && ij == bm->current_box)) {
-
+                
 				/* Calculate the biomass of each functional group in this box */
 				Calculate_Box_Biomass(bm, llogfp, ij, nreg, FALSE, isDiagnostic);
 
@@ -1102,7 +1109,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 				}
 			}
 		}
-
+        
 		/* If annual call write to Biom.txt file */
 		if (flagstockout == 2) {
 			Write_Biomass(bm);
@@ -1130,7 +1137,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 				Ecology_Output_Mort_Per_Pred_Estimates(bm, llogfp);
 			}
 		}
-
+        
         if (flagstockout){
             fprintf(llogfp,"Time %e report sizes as part of standard reporting\n", bm->dayt);
 			Check_Gape(bm, llogfp);
@@ -1191,14 +1198,18 @@ void Open_Ecology_Output_Files(MSEBoxModel *bm) {
     }
     
 	/* Diet checks */
-	dietCheckfp = Init_DietCheck_File(bm);
-    if(bm->flagdietcheck)
-        detaileddietCheckfp = Init_DetailedDietCheck_File(bm);
+    dietCheckfp = Init_DietCheck_File(bm);
 
-	if (bm->flag_macro_model)
+    /* Mortality estimates - simple overall estimates */
+    predPropCheckfp = Init_PredPropCheck_File(bm);
+    
+    if(bm->flagdietcheck)
+    	detaileddietCheckfp = Init_DetailedDietCheck_File(bm);
+
+    if (bm->flag_macro_model)
 		vbiomSfp = Init_MacrophyteBiom_File(bm);
 
-    if (bm->flag_age_output) {
+	if (bm->flag_age_output) {
 		vbiomAgefp = Init_AgeBiom_File(bm);
         vbiomAnnAgefp = Init_AnnualAgeBiom_File(bm);
     }
@@ -1226,7 +1237,8 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm) {
 	Util_Close_Output_File(mortppfp);
 	Util_Close_Output_File(specificmortfp);
 	Util_Close_Output_File(specificmortppfp);
-	Util_Close_Output_File(dietCheckfp);
+    Util_Close_Output_File(dietCheckfp);
+    Util_Close_Output_File(predPropCheckfp);
 	Util_Close_Output_File(migrationfp);
 	Util_Close_Output_File(sizeDataFP);
 	Util_Close_Output_File(boxBiomassfp);
@@ -1243,7 +1255,7 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm) {
     if(bm->flagdietcheck)
         Util_Close_Output_File(detaileddietCheckfp);
 
-	if (bm->flag_macro_model)
+    if (bm->flag_macro_model)
 		Util_Close_Output_File(vbiomSfp);
 
     if (bm->flag_age_output) {
@@ -1345,7 +1357,7 @@ static FILE * Init_VirginBiom_File(MSEBoxModel *bm) {
         quit("Init_VirginBiom_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
-	fprintf(fid, "Time");
+    fprintf(fid, "Time");
 
 	/* Absolute values
 	 *  The +1 is for DIN
@@ -1477,7 +1489,7 @@ static FILE * Init_Regional_Biomass_File(MSEBoxModel *bm) {
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_Regional_Biomass_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time Reg ");
 
 	/* Absolute values
@@ -1644,7 +1656,7 @@ static FILE * Init_SSB_File(MSEBoxModel *bm) {
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_SSB_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time ");
 
 	/* Active group names */
@@ -1705,6 +1717,8 @@ void Ecology_Output_Mort_Estimates(MSEBoxModel *bm, FILE *llogfp) {
         Write_StressMort(stressmortfp, bm);
     }
 
+    Write_PredPropCheck(predPropCheckfp, bm);
+
 	return;
 
 }
@@ -1739,7 +1753,7 @@ static FILE * Init_MortEst_File(MSEBoxModel *bm) {
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_MortEst_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time");
 
 	/* Active group names for M and F */
@@ -1994,7 +2008,7 @@ static void Write_SpecificPredMort(FILE *fid, MSEBoxModel *bm)
     for (sp=0; sp<totnum; sp++) {
         flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-       	for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
+            for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
         		for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
                     /* Write time */
                     fprintf(fid,"%e %s %d %d", bm->dayt, FunctGroupArray[sp].groupCode, cohort, stock);
@@ -2015,6 +2029,91 @@ static void Write_SpecificPredMort(FILE *fid, MSEBoxModel *bm)
     return;
 }
 
+/***********************************************************//***************
+ *
+ *	\brief Routine to initialise the proportional predation check output file.
+ *
+ *****************************************************************************/
+static FILE * Init_PredPropCheck_File(MSEBoxModel *bm) {
+    FILE *fid;
+    char fname[BMSLEN];
+    int sp, flag_sp;
+    int totnum = bm->K_num_tot_sp;
+    
+    /** Create filename **/
+    sprintf(fname, "%sPredPropCheck.txt", bm->startfname);
+    
+    /** Create file **/
+    if ((fid = Util_fopen(bm, fname, "w")) == NULL)
+        quit("Init_PredPropCheck_File: Can't open %s\n", fname);
+    
+    /** Column definitions **/
+    fprintf(fid,"Time Prey Cohort Stock Updated");
+    
+    /* Active group names for age specific M */
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
+        if (flag_sp) {
+            fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
+        }
+    }
+    fprintf(fid,"\n");
+    
+    /* Return file pointer */
+    return (fid);
+}
+
+/***********************************************************//****************
+ *
+ *	\brief Routine to write out the data to the diet check information.
+ *
+ *****************************************************************************/
+static void Write_PredPropCheck(FILE *fid, MSEBoxModel *bm) {
+    int sp, flag_sp, pred, flag_sppred, cohort, stock;
+    int totnum = bm->K_num_tot_sp;
+    double totpred = 0.0;
+    
+    if (verbose > 1)
+        fprintf(stderr, "Write pred prop check output\n");
+    
+    /* Write diet values */
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
+        if (flag_sp) {
+            for(cohort=0; cohort<FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
+                for(stock=0; stock<FunctGroupArray[sp].numStocks; stock++){
+                    /* Write time */
+                    fprintf(fid,"%e %s %d %d %d", bm->dayt, FunctGroupArray[sp].groupCode, cohort, stock, FunctGroupArray[sp].updatedDiet);
+                    
+                    /* Now find tot_pred */
+                    totpred = 0.0;
+                    for (pred=0; pred<totnum; pred++) {
+                        flag_sppred = (int) (FunctGroupArray[pred].speciesParams[flag_id]);
+                        if (flag_sppred) {
+                            totpred += bm->calcTrackedPredMort[sp][cohort][stock][pred][final_id];
+                        }
+                    }
+                    
+                    if(!totpred)
+                        totpred = small_num;
+                    
+                    /* Write proportional natural mortality values */
+                    for (pred=0; pred<totnum; pred++) {
+                        flag_sppred = (int) (FunctGroupArray[pred].speciesParams[flag_id]);
+                        if (flag_sppred) {
+                            fprintf(fid," %e", bm->calcTrackedPredMort[sp][cohort][stock][pred][final_id] / totpred);
+                        }
+                    }
+                    fprintf(fid,"\n");
+                }
+            }
+        }
+    }
+    
+    return;
+}
+
+
 /**********************************************************//*****
  *
  *	\brief Routine to initialise the mortality per predator files
@@ -2033,7 +2132,7 @@ static FILE * Init_MortPerPredEst_File(MSEBoxModel *bm) {
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_MortPerPredEst_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Note rows are prey, columns are predators - all groups printed out as predator and prey for convenience (if not a consumer)\n");
 	fprintf(fid,"Time ");
 	fprintf(fid, "Prey");
@@ -2350,7 +2449,6 @@ void Update_Diets_Output(MSEBoxModel *bm) {
     
     return;
 }
-
 
 /**
  *
@@ -2790,7 +2888,7 @@ static FILE * Init_MacrophyteBiom_File(MSEBoxModel *bm) {
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_MacrophyteBiom_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time ");
 
 	/* Absolute values */
@@ -2851,7 +2949,7 @@ static FILE * Init_AgeBiom_File(MSEBoxModel *bm) {
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_AgeBiom_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time");
 
 	/* Absolute values */
@@ -3039,7 +3137,7 @@ static FILE * Init_BoxBiomass_File(MSEBoxModel *bm) {
         quit("Init_BoxBiomass_File: Can't open %s\n",fname);
 
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time Box");
 
 	/* Value per box. */

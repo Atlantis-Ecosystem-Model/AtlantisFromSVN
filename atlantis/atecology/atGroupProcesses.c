@@ -1046,7 +1046,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 	if ( FunctGroupArray[guild].groupAgeType == BIOMASS )
 		spawn_now = 0;
 	else
-		spawn_now = (int) (EMBRYO[guild].Spawn_Now[cohort][expect_id]);
+		spawn_now = (int) (EMBRYO[guild].Spawn_Now[cohort][EMBRYO[guild].next_spawn]);
 
 	switch(habitatType){
 	case WC:
@@ -1193,7 +1193,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 
 		stage = FunctGroupArray[guild].cohort_stage[cohort];
 		if ((FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) && (stage == adult_id)) {
-			if ((int) (EMBRYO[guild].Spawn_Now[cohort][expect_id] == TRUE))
+			if ((int) (EMBRYO[guild].Spawn_Now[cohort][EMBRYO[guild].next_spawn] == TRUE))
 				//mat_pcnt = FunctGroupArray[guild].INVpopratio[juv_id][adult_id];
 				mat_pcnt = FunctGroupArray[guild].scaled_FSPB[stage];  // Should really be this as in the mature age class
 				//mat_pcnt = 1.0;
@@ -1313,7 +1313,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 	if ( FunctGroupArray[guild].groupAgeType == BIOMASS )
 		spawn_now = 0;
 	else
-		spawn_now = (int) (EMBRYO[guild].Spawn_Now[cohort][expect_id]);
+		spawn_now = (int) (EMBRYO[guild].Spawn_Now[cohort][EMBRYO[guild].next_spawn]);
 
 	Si = tracerArray[Si_i];
 	Fe = tracerArray[MicroNut_i];
@@ -1352,15 +1352,18 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 	/* The mL_other value will be added to the groups linear mortality value FunctGroupArray[guild].cohortSpeciesParams[stage][mL_id]
 	 * in Imvertebrate_activites*/
 	mL_other = (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id];
+    
+    /*
+    fprintf(llogfp,"Time: %e box%d-%d doing %s - active: %e, mindepth: %e, maxdepth: %e, maxtotdepth: %e, current_depth: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, FunctGroupArray[guild].speciesParams[active_id], FunctGroupArray[guild].speciesParams[mindepth_id], FunctGroupArray[guild].speciesParams[maxdepth_id], FunctGroupArray[guild].speciesParams[maxtotdepth_id], current_depth);
+     */
 
     if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
     		(current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
     		current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]) &&
             ((-1.0 * bm->boxes[bm->current_box].botz) <= FunctGroupArray[guild].speciesParams[maxtotdepth_id]))) {
-    //if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
-    //    (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
-    //     current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
-                    
+        
+          //  fprintf(llogfp,"Doing calculation for Coral_Process for %s-%d\n", FunctGroupArray[guild].groupCode, cohort);
+            
 		/**** Autotrophic processes ****/
 		IRR = boxLayerInfo->localSEDTracers[Light_i];
 		NH = boxLayerInfo->localWCTracers[NH3_i];
@@ -2037,6 +2040,10 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
     if(verbose)
         fprintf(llogfp,"Doing Epibenthic_Invert_Process\n");
 
+    /*
+    fprintf(llogfp,"Time: %e box%d-%d doing %s - active: %e, mindepth: %e, maxdepth: %e, maxtotdepth: %e, current_depth: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, FunctGroupArray[guild].speciesParams[active_id], FunctGroupArray[guild].speciesParams[mindepth_id], FunctGroupArray[guild].speciesParams[maxdepth_id], FunctGroupArray[guild].speciesParams[maxtotdepth_id], current_depth);
+     */
+     
 	/* Check that we are within the acceptable depth range for this group */
     if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
     		(current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
@@ -2377,7 +2384,7 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 			if(FunctGroupArray[prey].speciesParams[flag_id] == TRUE){
 
 				if (FunctGroupArray[prey].groupType == LG_PHY || FunctGroupArray[prey].groupType == SM_PHY || FunctGroupArray[prey].groupType == DINOFLAG) {
-					for (prey_chrt = 0; prey_chrt < FunctGroupArray[prey].numCohorts * FunctGroupArray[prey].numGeneTypes; prey_chrt++) {
+					for (prey_chrt = 0; prey_chrt < FunctGroupArray[prey].numCohortsXnumGenes; prey_chrt++) {
 						Avail(0, boxLayerInfo->localSEDTracers[FunctGroupArray[prey].totNTracers[prey_chrt]], FunctGroupArray[guild].speciesParams[KDEP_id], &prey_avail);
 
 						prey_avail = prey_avail * depth_scalar;

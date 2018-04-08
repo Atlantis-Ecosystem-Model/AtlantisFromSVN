@@ -139,7 +139,9 @@ void readFisheryAgeDistrubutionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 		printf("Read fisheries groups parameters %s\n", paramName);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if((int)FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isFished == TRUE){
+		//if((int)FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isFished == TRUE){
+			if((int)FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isImpacted == TRUE){
+
 			if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED) {
 
 				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, checkType, FunctGroupArray[guild].groupCode, &values,
@@ -677,12 +679,12 @@ void readCatchReportingValues(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 /*
  * Fishing mortality
  */
-void readFishingMortalityXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
+void readFishingMortalityXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode, int id) {
 	xmlNodePtr groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Mortality");
 	if (groupingNode == NULL)
 		quit("Fishing_Mortality attribute group not found in input file %s.\n", fileName);
 
-	Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, mFC_id);
+	Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, id);
 	readAgeStructuredBiomassFisheryParamXML(bm, fileName, groupingNode, mFC_start_age_id);
 
 }
@@ -753,7 +755,7 @@ void readFishingDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 	Util_XML_Read_Fishery_Param(bm, fileName, groupingNode, maxsaleprice_id);
 
 	readFisheryAgeDistrubutionXML(bm, fileName, groupingNode, "DiscardAgeDistributions", proportion_check, bm->DiscardTS_agedistrib);
-	readImpactedGroupParamXML(bm, fileName, groupingNode, "ProportionDiscarding", proportion_check, bm->FCcocatch);
+	readImpactedGroupParamXML(bm, fileName, groupingNode, "ProportionDiscarding", no_checking, bm->FCcocatch);
 
 
 	Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, FFCDR_id);
@@ -926,14 +928,14 @@ int Read_Harvest_Parameters(MSEBoxModel *bm, char *filename) {
 	readFisheryHabitat(bm, filename, inputDoc->children);
 	readFisheryTimeValues(bm, filename, inputDoc->children);
 	readCatchReportingValues(bm, filename, inputDoc->children);
-	readFishingMortalityXML(bm, filename, inputDoc->children);
-	readFishingSelectivityXML(bm, filename, inputDoc->children);
+	readFishingMortalityXML(bm, filename, inputDoc->children, mFC_id);
+    readFishingSelectivityXML(bm, filename, inputDoc->children);
 	readFishingEscapmentXML(bm, filename, inputDoc->children);
 	readFishingDiscardingXML(bm, filename, inputDoc->children);
 	readFishingGearXML(bm, filename, inputDoc->children);
 
 	readFisheryChangeXML(bm, filename, inputDoc->children);
-
+    
 	if(bm->flag_aquacult_on)
 		readAquacultValues(bm, filename, inputDoc->children);
 

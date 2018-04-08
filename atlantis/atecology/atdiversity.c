@@ -135,7 +135,7 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_c
                 case BIOMASS:				/* Intentional follow through - base on total biomass rather than numbers for these biomass pool groups */
                 case AGE_STRUCTURED_BIOMASS:
                     DNA[species].sn[cohort] += FunctGroupArray[species].sn[base_chrt];
-                    DNA[species].rn[cohort] += FunctGroupArray[species].sn[base_chrt] * X_RS;
+                    DNA[species].rn[cohort] += FunctGroupArray[species].sn[base_chrt] * FunctGroupArray[species].X_RS[base_chrt];
                     break;
             }
             
@@ -220,6 +220,7 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
     int startage = age_mat * FunctGroupArray[species].numGeneTypes;
     double KSPA_sp = FunctGroupArray[species].speciesParams[KSPA_id];
     double FSP_sp = FunctGroupArray[species].speciesParams[FSP_id];
+    double RSprop_sp;
 
     if((!FunctGroupArray[species].speciesParams[flag_id]) || (!bm->flag_do_evolution) || (FunctGroupArray[species].numGeneTypes < 2))
         return;  // As not active or evolution not active
@@ -289,12 +290,19 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
             for (cohort = startage; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
                 base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
                 
+                //if it is RSprop_sp that is evolving then get dynamically updated value of that genotype //AMAY
+                if (DNA[species].trait_active[rsprop_trait_id]) {
+                    RSprop_sp = bm->evolTraitValues[species][cohort][rsprop_trait_id]; //NOTE that here cohort refers to the genotype
+                } else {
+                    RSprop_sp = FunctGroupArray[species].speciesParams[RSprop_id]; // else just use the stable RSprop value
+                }
+
                 // Find spawn contribution - internal to model domain
-                step1 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, DNA[species].sn[cohort], DNA[species].rn[cohort], FunctGroupArray[species].scaled_FSPB[cohort], llogfp);
+                step1 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, RSprop_sp, DNA[species].sn[cohort], DNA[species].rn[cohort], FunctGroupArray[species].scaled_FSPB[cohort], FunctGroupArray[species].X_RS[cohort], bm->flag_repcostSpawn, llogfp);
                 step2 = FunctGroupArray[species].scaled_FSPB[cohort] * step1 * DNA[species].num[cohort];
                 
                 // Find spawn contribution - external to model domain
-                step3 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, MIGRATION[species].SN[cohort][expect_id], MIGRATION[species].RN[cohort][expect_id], FunctGroupArray[species].scaled_FSPB[cohort], llogfp);
+                step3 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, RSprop_sp, MIGRATION[species].SN[cohort][expect_id], MIGRATION[species].RN[cohort][expect_id], FunctGroupArray[species].scaled_FSPB[cohort], FunctGroupArray[species].X_RS[cohort], bm->flag_repcostSpawn, llogfp);
                 step2 += (FunctGroupArray[species].scaled_FSPB[cohort] * step3 * MIGRATION[species].DEN[cohort][expect_id]);
                 DNA[species].scaled_change[ntrait] += DNA[species].trait[ntrait][base_chrt][evol_relvaldiff_id] * step2;
                 
@@ -1093,6 +1101,12 @@ double Get_Orig_Trait_value(MSEBoxModel *bm, int species, int cohort, int ntrait
             else
                 param_value = FunctGroupArray[species].speciesParams[salt_correction_id];
             break;
+        case rsmid_trait_id:
+            param_value = bm->evolTraitOriginalValues[species][cohort][rsmid_trait_id];
+            break;
+        case rsprop_trait_id:
+            param_value = bm->evolTraitOriginalValues[species][cohort][rsprop_trait_id];
+            break;
         default:
             quit(" No such trait as yet\n");
             break;
@@ -1137,7 +1151,7 @@ FILE * Init_Evol_File(MSEBoxModel *bm)
     /** Create file **/
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_Evol_File: Can't open %s\n",fname);
-    
+
     /** Column definitions **/
     fprintf(fid, "Time Species Cohort Trait Mean TheoreticalMean Var\n");
     

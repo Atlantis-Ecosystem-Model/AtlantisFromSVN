@@ -96,12 +96,12 @@ void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
     if (!assess_flag_sp)
         return;
 
-	// Check to see if historical data needed
+    // Check to see if historical data needed
 	if(bm->RBCestimation.RBCspeciesParam[species][HistDataInit_id] == FALSE) {
 		SS3Link_Init(bm, species);
 	}
     
-    bm->RBCestimation.RBCspeciesArray[species].CurrentYear = year;
+	bm->RBCestimation.RBCspeciesArray[species].CurrentYear = year;
 
 	if(bm->RBCestimation.RBCspeciesParam[species][AssessStart_id] > year) {
         
@@ -234,7 +234,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
     if (tier > tier0)
         Tier_averages(bm, species, year, tier, &current_catch, &discard_rate, llogfp);
 
-	/******* Do the tier analyses *******/
+    /******* Do the tier analyses *******/
 	switch (tier){
 	case tier0: /* ----------- No future catches ---------- */
         bm->RBCestimation.RBCspeciesParam[species][AssessFail_id] = 1;
@@ -463,8 +463,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
     if (bm->dayt > 10584)
         printf("Assessment finished\n");
 
-
-	return;
+    return;
 
 }
 
@@ -1902,7 +1901,8 @@ void newTierFour (MSEBoxModel *bm, int species, int year, double current_catch, 
         denom = (double)(year - startyear);
     else
         denom = bm->RBCestimation.RBCspeciesParam[species][Tier4_m_id];
-	bm->RBCestimation.RBCspeciesParam[species][CPUEav_id] = cpuesum / denom;
+
+    bm->RBCestimation.RBCspeciesParam[species][CPUEav_id] = cpuesum / denom;
 
 	// RBC
 	if (bm->RBCestimation.RBCspeciesParam[species][CPUEav_id] < bm->RBCestimation.RBCspeciesParam[species][CPUElim_id]) {
@@ -2160,7 +2160,7 @@ double SurplusProduction(MSEBoxModel *bm, int species, double *xpar, FILE *llogf
     if(!index2)
         index2M = 1;
 
-	Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].expectB, index2M, 0.0);
+    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].expectB, index2M, 0.0);
 	Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].expectq, index1M, 0.0);
 
 	nq = 0;
@@ -2357,7 +2357,7 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
         printf("Working out T5_avlen with Nfint: %d\n", nfint);
 
     
-	i = 1;
+    i = 1;
 	do { i = i+1; }
 	while ((avlen < bm->RBCestimation.RBCspeciesArray[species].T5_Avlen_atF[i])
 			&& (i < nfint));
@@ -2731,7 +2731,7 @@ double DoCPUE(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
     if (j < nyrs)
         nyrs = j;
     
-	for (iy = nyrs; iy >= 0; iy--) {
+    for (iy = nyrs; iy >= 0; iy--) {
         totEff = 0.0;
         totC = 0.0;
         for (f = 0; f < Nfleets; f++) {
@@ -2914,7 +2914,7 @@ void TierSevenRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
                         localcatch += bm->CumCatch[cosp][nf][b][ij];
                     }
                 }
-                for (cohort = 0; cohort < FunctGroupArray[cosp].numCohorts * FunctGroupArray[cosp].numGeneTypes; cohort++) {
+                for (cohort = 0; cohort < FunctGroupArray[cosp].numCohortsXnumGenes; cohort++) {
                     den = FunctGroupArray[cosp].NumsTracers[cohort];
                     if ( bm->boxes[b].tr[ij][den] > bm->min_dens)
                         biomhere = 1;
@@ -3148,12 +3148,13 @@ void WriteResults(MSEBoxModel *bm, int species, int region, int year, FILE *llog
     for (nf = Nfleets; nf < bm->K_num_fisheries; nf++)
         fprintf(fid, " 0");
 
-	for (nf = 0; nf < Nfleets; nf++)
+    for (nf = 0; nf < Nfleets; nf++)
 		fprintf(fid, " %e", bm->RBCestimation.RBCspeciesArray[species].DiscData[nf][region][year]);  // TODO: FIX I think this was real discards in Sally's code
+
     for (nf = Nfleets; nf < bm->K_num_fisheries; nf++)
         fprintf(fid, " 0");
 
-	/* Sally deleted code snippet GA was here */
+    /* Sally deleted code snippet GA was here */
 
 	fprintf(fid,"\n");
 
@@ -3214,7 +3215,7 @@ static FILE * Init_tierRBC_File(MSEBoxModel *bm) {
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_tierRBC_File: Can't open %s\n",fname);
     
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time Group year region sb0 SpawnBio RelSpawnBio AssessFail RBCest TACdisc TACpost TACest");
     
     for (nf = 0; nf < Nfleets; nf++)
@@ -3244,7 +3245,7 @@ static FILE * Init_histCPUE_File(MSEBoxModel *bm) {
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_tierRBC_File: Can't open %s\n",fname);
     
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time Group year region CPUEgen CPUEfleet CPUEtarg\n");
     
 	/* Return file pointer */
@@ -3266,7 +3267,8 @@ static FILE * Init_tier5_File(MSEBoxModel *bm) {
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_tier5_File: Can't open %s\n",fname);
     
-	/** Column definitions **/
+
+    /** Column definitions **/
 	fprintf(fid, "Time Group year bstart k r depletion F48 F40 F20 ftarg Bcurr RBCest\n");
     
 	/* Return file pointer */

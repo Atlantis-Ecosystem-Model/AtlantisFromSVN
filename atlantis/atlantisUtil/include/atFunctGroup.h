@@ -10,6 +10,8 @@
  *
  *  Created on: 03/08/2011
  *      Author: bec
+ *
+ *  Revisions: 28/7/2017 Added dynamic X_RS from Asta
  */
 
 #ifndef ATFUNCTGROUP_H_
@@ -325,6 +327,7 @@ typedef struct {
     double *mum_per_day;			 /** Primary producer growth */
     double *scaled_mum;
     double *scaled_C;
+    double *X_RS;                    /** Ratio of RN to SN per cohort */
 
     double *dead; 			/* Death due to fishing. Need to list units*/
     double *deadGlobal;
@@ -359,6 +362,12 @@ typedef struct{
 	int recruiting_now;
 	int next_spawn;
 	int next_age;
+    int next_spawn_any_age;
+    int next_age_any_age;
+    int next_recruit;
+    int next_larvae;
+    int SpawnRecruitOverlap;
+    int CounterNotDone;
 	int *wraps;
 
 	/* Timing */
@@ -367,10 +376,7 @@ typedef struct{
 	double *RecruitPeriod;
 
 	/* Information on queues */
-	int latest_in_larval_queue;
-	int latest_in_spawn_queue;
-	int latest_in_aging_queue;
-	int num_in_yr;
+    int num_in_yr;
 	int num_in_larval_queue;
 	int num_in_spawn_queue;
 	int num_in_aging_queue;

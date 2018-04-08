@@ -56,7 +56,7 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, double **landtr, 
 void Ecology_Starve_Notice(MSEBoxModel *bm, FILE *llogfp);
 void Vert_Check(MSEBoxModel *bm, char *spotcall, FILE *llogfp);
 
-double Ecology_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, double FSPB_SP, FILE *llogfp);
+double Ecology_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, double X_RS, double FSPB_SP, FILE *llogfp);
 
 void Ecology_Set_Index_Name_ID(MSEBoxModel *bm);
 

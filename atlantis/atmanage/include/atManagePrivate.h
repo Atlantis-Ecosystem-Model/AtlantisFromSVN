@@ -53,8 +53,8 @@ int *flagdropeffort = 0, *MPAKeyMap = 0, *checkedbox = 0, need_discard;
 double ***p_fishi = 0, **k_cover = 0, ***Effort_vdistrib = 0, ****p_fish_origi = 0,
 	***EFFORTchange = 0, ***qSTOCK = 0,
 	**FC_hdistrib = 0, **MPAendangered = 0, **SEASONAL = 0, **effort_scale = 0,
-	 *oldFishEndDay = 0, *scale_effort = 0, *prev_mult = 0,
-	 **FC_case, *DistPeak = 0, *FrefAi = 0, *LeverUsei = 0;
+	*oldFishEndDay = 0, *scale_effort = 0, *prev_mult = 0,
+    **FC_case, *DistPeak = 0, *FrefAi = 0, *FrefHi = 0, *FreStarti = 0, *LeverUsei = 0;
 
 
 double **mEff;

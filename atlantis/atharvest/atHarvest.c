@@ -97,7 +97,7 @@
  *	that cell or layer
  */
 void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
-	int n, sp, b;
+	int n, sp;
 
 	if (verbose > 1)
 		printf("Initialise fisheries arrays\n");
@@ -109,7 +109,7 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 				TotCumCatch[sp][n][bm->thisyear] += bm->Discards[ij][sp][n];
 
 				/***/
-				//if((k == FPO_id) &&  (bm->Discards[ij][sp][n] > 0))
+				//if((sp == bm->which_check) &&  (bm->Discards[ij][sp][n] > 0))
 				//					fprintf(llogfp, "Time: %e, %s %s box-%d TotCumCatch: %e, Discards: %e \n",
 				//						bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode, ij,
 				//						TotCumCatch[sp][n][bm->thisyear] * bm->X_CN * mg_2_kg,
@@ -127,13 +127,11 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 				for (n = 0; n < bm->K_num_fisheries; n++) {
 					TotCumCatch[sp][n][bm->thisyear] += bm->Discards[ij][sp][n];
 
-					/**/
-					//	if((k == FPO_id) && (bm->Discards[n][k] > 0))
-					//					fprintf(llogfp, "Time: %e, %s %s box-%d TotCumCatch: %e Discards: %e \n",
-					//					bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode, ij,
-					//					TotCumCatch[sp][n][bm->thisyear] * bm->X_CN * mg_2_kg,
-					//					bm->Discards[ij][sp][n] * bm->X_CN * mg_2_kg);
-					//					/**/
+					/**
+					if((sp == bm->which_check) && (bm->Discards[ij][sp][n] > 0))
+                      fprintf(llogfp, "Time: %e, %s %s box-%d TotCumCatch: %e Discards: %e \n",
+                              bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode, ij, TotCumCatch[sp][n][bm->thisyear], bm->Discards[ij][sp][n]);
+                    **/
 				}
 			}
 		}
@@ -144,23 +142,31 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 			for (n = 0; n < bm->K_num_fisheries; n++) {
 				bm->CumDiscards[sp][n][ij] += bm->Discards[ij][sp][n];
 				bm->TotCumDiscards[sp][n] += bm->Discards[ij][sp][n];
-				bm->Discards[ij][sp][n] = 0.0;
+                
+                /**
+                if((sp == bm->which_check) && (bm->Discards[ij][sp][n] > 0))
+                   fprintf(llogfp, "Time: %e, box %d %s %s TotCumDiscards %e discards: %e\n",
+                           bm->dayt, ij, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode,
+                           bm->TotCumDiscards[sp][n], bm->Discards[ij][sp][n]);
+                **/
+
+                bm->Discards[ij][sp][n] = 0.0;
+                
 			}
-			for (b = 0; b < bm->nbox; b++) {
-				for (n = 0; n < bm->K_num_fisheries; n++) {
-					if(FisheryArray[n].isRec == TRUE){
-						TotCumCatch[sp][n][bm->thisyear] += bm->RecCatch[b][sp][n];
-					}
+            
+            for (n = 0; n < bm->K_num_fisheries; n++) {
+                if(FisheryArray[n].isRec == TRUE){
+                    TotCumCatch[sp][n][bm->thisyear] += bm->RecCatch[ij][sp][n];
 				}
 
-				/**/
+				/**
 				//if((k == FPO_id) && (bm->RecCatch[n][k] > 0))
 				//					fprintf(llogfp, "Time: %e, %s %s box-%d TotCumCatch: %e reccatch: %e \n",
 				//						bm->dayt, FunctGroupArray[sp].groupCode,
 				//						FisheryArray[recfish_id].fisheryCode, n,
 				//						TotCumCatch[sp][recfish_id][bm->thisyear] * bm->X_CN * mg_2_kg,
 				//						 bm->RecCatch[n][sp] * bm->X_CN * mg_2_kg);
-				/**/
+				**/
 
 			}
 		}
@@ -178,12 +184,10 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 	/* Rec-fisheries data */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isImpacted == TRUE) {
-			for (b = 0; b < bm->nbox; b++) {
-				for (n = 0; n < bm->K_num_fisheries; n++) {
-					bm->TotCumRecCatch[sp][n] += bm->RecCatch[b][sp][n];
-					bm->RecCatch[b][sp][n] = 0;
-				}
-			}
+            for (n = 0; n < bm->K_num_fisheries; n++) {
+                bm->TotCumRecCatch[sp][ij] += bm->RecCatch[ij][sp][ij];
+                bm->RecCatch[ij][sp][ij] = 0;
+            }
 		}
 	}
 
@@ -1382,34 +1386,6 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 
 }
 
-
-/**
- * \brief Add the discarding due to the catch of a companion species to the CatchSum array values.
- *
- *
- */
-int Harvest_Update_CatchSum(MSEBoxModel *bm){
-
-	int guild, cohort, flag_sp, nf;
-
-	for(guild=0; guild<bm->K_num_tot_sp; guild++){
-		flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
-		if (flag_sp) {
-
-			for(cohort=0; cohort<FunctGroupArray[guild].numCohortsXnumGenes; cohort++){
-
-				for(nf=0; nf<bm->K_num_fisheries; nf++){
-					/* Also add in discards to other species due to catch of this species  - not sure if we should do this here or in another location */
-					CatchSum[guild][tscodiscard_id] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->cell_vol * bm->dt);
-//					if(bm->DependDiscardsTot[nf][guild][cohort] > 0)
-//						fprintf(bm->logFile, "CatchSum[%s][tscodiscard_id] = %e\n", FunctGroupArray[guild].groupCode, CatchSum[guild][tscodiscard_id]);
-				}
-			}
-		}
-	}
-	return 0;
-}
-
 /**
  *	Potential total area effected by fishing.
  */
@@ -1912,7 +1888,7 @@ void Harvest_Update_Total_Catch(MSEBoxModel *bm, double *FishTracers, int habita
 		 **/
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isVertebrate) {
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
 					FishTracers[FunctGroupArray[guild].CatchTracers[cohort]] += bm->FCcaught[guild][cohort]; // Already * dt in Harvest_Do_Fishing_And_ByCatch when first calculated as FishingRes, which becomes FCcaughttemp, which becomes FCcaught
 					FishTracers[FunctGroupArray[guild].DiscardTracers[cohort]] += bm->FCdiscard[guild][cohort]; // As for FCcaught
                     

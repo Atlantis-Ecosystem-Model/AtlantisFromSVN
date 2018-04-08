@@ -559,7 +559,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 			for (j = 0; j < bm->K_num_tot_sp; j++) {
 				if (FunctGroupArray[j].isVertebrate == TRUE) {
 					if (FunctGroupArray[j].groupType == MAMMAL) {
-						for (chrt = 0; chrt < FunctGroupArray[j].numCohorts * FunctGroupArray[j].numGeneTypes; chrt++) {
+						for (chrt = 0; chrt < FunctGroupArray[j].numCohortsXnumGenes; chrt++) {
 							raw = biolVERTinfo[bstocknums_id][j][chrt][b];
 							sample = Assess_Add_Error(bm, flagcount, raw, k_avgcount, k_varcount);
 							stockinfo[sstocknums_id][j][z][sample_id] += sample;

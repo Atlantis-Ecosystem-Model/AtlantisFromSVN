@@ -135,7 +135,7 @@ double Get_Loaded_MultRecruits(MSEBoxModel *bm, int guildcase, int boxkey_id, in
     else
         tsEvaled = tsEvalEx(&this_tsRecruits->ts, ts_id, bm->t);
 
-    fprintf(llogfp, "Time: %e %s box%d boxkey: %d t: %e ts_id: %d tsEvaled: %e\n", bm->dayt, FunctGroupArray[guildcase].groupCode, bm->current_box, boxkey_id, bm->t, ts_id, tsEvaled);
+    //fprintf(llogfp, "Time: %e %s box%d boxkey: %d t: %e ts_id: %d tsEvaled: %e\n", bm->dayt, FunctGroupArray[guildcase].groupCode, bm->current_box, boxkey_id, bm->t, ts_id, tsEvaled);
 
 	return tsEvaled;
 }

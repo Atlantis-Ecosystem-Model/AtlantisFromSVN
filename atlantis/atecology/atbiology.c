@@ -328,6 +328,9 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	/* Number of ice tracers is the same as the number of wc tracers as the tracers are added onto the end of tinfo.*/
 	boxLayerInfo->localICETracers = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
 	boxLayerInfo->localICEFlux = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
+    
+    //boxLayerInfo->localLANDTracers = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
+    //boxLayerInfo->localLANDFlux = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
 
 	boxLayerInfo->localDiagTracers = Util_Alloc_Init_1D_Double(numdiagvar, 0.0);
 	boxLayerInfo->localDiagFlux = Util_Alloc_Init_1D_Double(numdiagvar, 0.0);
@@ -656,12 +659,14 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	free1d(boxLayerInfo->localWCTracers);
 	free1d(boxLayerInfo->localSEDTracers);
 	free1d(boxLayerInfo->localEPITracers);
-	free1d(boxLayerInfo->localICETracers);
+    free1d(boxLayerInfo->localICETracers);
+    //free1d(boxLayerInfo->localLANDTracers);
 
 	free1d(boxLayerInfo->localWCFlux);
 	free1d(boxLayerInfo->localSEDFlux);
 	free1d(boxLayerInfo->localEPIFlux);
 	free1d(boxLayerInfo->localICEFlux);
+    //free1d(boxLayerInfo->localLANDFlux);
 	
 	free1d(boxLayerInfo->localDiagFlux);
 	free1d(boxLayerInfo->localDiagTracers);
@@ -817,6 +822,21 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
 			unstable_offset = offset_int;
 		}
 	}
+
+    /* Currently land based is stored in epibenthic variables
+    if(flagModel == LAND_BASED){
+        // Get the max change in the land variables
+        Get_Max_Flux_Change(bm, boxLayerInfo->localLANDTracers, boxLayerInfo->localLANDFlux, bm->nland, 2 * bm ->ntracer, del, &maxLand_del, &land_ind_unstable_var, &cat_involved, llogfp);
+        offset_int = 2 * bm->ntracer;
+        if (maxLand_del > max_del) {
+            max_del = maxLand_del;
+            ind_unstable_var = land_ind_unstable_var;
+            tracerValue = boxLayerInfo->localLANDTracers[ind_unstable_var];
+            fluxValue = boxLayerInfo->localLANDFlux[ind_unstable_var];
+            unstable_offset = offset_int;
+        }
+    }
+    */
 
 	if(flagModel == ICE_BASED ){
 		/* Get the max change in the epibenthic variables */
@@ -995,8 +1015,9 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
 
 		/**
 		if(bm->checkstart <= bm->dayt){
-			fprintf(llogfp,"day %e, box %d-%d %s: local_pool:%.10f, netflux:%.10f, (it_count %d, old_pool: %e, flux: %e, dt: %e)\n", bm->dayt, bm->current_box,
-				bm->current_layer, Varname[ij], tracerArray[ij], fluxArray[ij], it_count, old_local_pool, fluxArray[ij], dtstep);
+        //if ((offset + ij) == 999)
+			fprintf(llogfp,"day %e, box %d-%d id: %d %s: local_pool:%.20f, netflux:%.20f, (it_count %d, old_pool: %e, flux: %e, dt: %e)\n", bm->dayt, bm->current_box,
+				bm->current_layer, offset + ij, Varname[offset + ij], tracerArray[ij], fluxArray[ij], it_count, old_local_pool, fluxArray[ij], dtstep);
 		}
 		**/
 	}

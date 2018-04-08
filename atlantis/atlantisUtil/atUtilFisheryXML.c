@@ -153,7 +153,8 @@ SpeciesParamStruct FisheryGroupParamsArray[numGroupFisheryParams] =
 		{ "CatchReportingScale", FC_reportscale_id, "^reportscale_", no_checking, 1.0, SP_FISHED },
 		{ "ForcedFishingMortality", mFC_id, "^mFC_", no_checking, 1.0, SP_FISHED },
 		{ "ForcedFishingAgeClass", mFC_start_age_id, "_mFC_startage$", integer_check, 1.0, SP_AGE_STRUCTURED },
-		//{ "GroupSelectivity", sel_id, "^sel_", no_checking, 1.0, SP_FISHED },
+        
+        //{ "GroupSelectivity", sel_id, "^sel_", no_checking, 1.0, SP_FISHED },
 		{ "GroupSelectivity", sel_id, "^sel_[A-Z]{2,3}$", no_checking, 1.0, SP_FISHED },
 
 		{ "EscapeProportion", p_escape_id, "^p_escape_", no_checking, 1.0, SP_FISHED },
@@ -381,7 +382,7 @@ void Util_XML_Read_Impacted_Group_Param(MSEBoxModel *bm, char *fileName, xmlNode
     if(verbose)
         printf("Read fisheries groups parameters %s\n", FisheryGroupParamsArray[index].tag);
 
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+    for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isImpacted == TRUE) {
 
 			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, FisheryGroupParamsArray[index].checkType,

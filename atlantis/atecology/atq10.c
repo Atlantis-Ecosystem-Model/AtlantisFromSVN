@@ -211,9 +211,12 @@ double Get_Tcorr(MSEBoxModel *bm, int sp, double current_temp, double *current_c
 
 			ans = step1 * step2;
 
-//				fprintf(bm->logFile, "FunctGroupArray[sp].speciesParams[q10_correction_id] = %e, opt_temp = %e\n",FunctGroupArray[sp].speciesParams[q10_correction_id], opt_temp);
-//				fprintf(llogfp, "ParameterQ10 - opt_temp = %e, current_temp, = %e, FunctGroupArray[%d].Tcorr  = %e, step1 = %e, step2 = %e\n",opt_temp, current_temp, sp, FunctGroupArray[sp].Tcorr, step1, step2);
-
+            /*
+             if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
+                fprintf(logfp, "Time: %e box%d-%d %s ParameterQ10 - opt_temp = %e, current_temp, = %e, Tcorr  = %e, step1 = %e, step2 = %e q10_correction: %e temp_const_D: %e bm->temp_const_C: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, opt_temp, current_temp, FunctGroupArray[sp].Tcorr, step1, step2, FunctGroupArray[sp].speciesParams[q10_correction_id], bm->temp_const_D, bm->temp_const_C);
+             }
+            */
+            
 		} else {
 			ans = (double)pow(FunctGroupArray[sp].speciesParams[q10_id], (*current_corr));
 		}
@@ -377,7 +380,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
     if(bm->flagmodelpH)
         pHCorr = -1.5 + 0.3 * current_PH;
 
-	/* Update parameters */
+    /* Update parameters */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE) {
 
@@ -425,6 +428,12 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 
 					FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].scaled_mum[cohort] * growth_scalar;
 
+                    /*
+                    if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
+                        fprintf(logfp,"Time: %e box%d-%d %s-%d scaled_mum: %e growth_scalar: %e mum: %e Tcorr: %e Scorr: %e pHscalar: %e contamGrowthScalar: %e PolluteCorr: %e scaled_C: %e SP_C: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].scaled_mum[cohort], growth_scalar, FunctGroupArray[sp].mum[cohort], FunctGroupArray[sp].Tcorr, FunctGroupArray[sp].Scorr, pHscalar, contamGrowthScalar, FunctGroupArray[sp].PolluteCorr, FunctGroupArray[sp].scaled_C[cohort], FunctGroupArray[sp].SP_C[cohort]);
+                    }
+                     */
+                    
 
 					if(!(_finite(FunctGroupArray[sp].scaled_C[cohort]))){
 						quit("SP_C is not finite for species %s cohort %d\n", FunctGroupArray[sp].groupCode, cohort);
@@ -497,11 +506,11 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 					/* Test values */
 					FunctGroupArray[sp].cohortSpeciesParams[stage][mE_id] = 0; //1e-05;
                     
-                    /*
-                    if((sp == bm->which_check) && (bm->current_box == bm->checkbox)) {
-                        fprintf(logfp, "Time: %e box%d-%d mQ %e as mq_T15: %e Tcorr: %e Scorr: %e pHscalar: %e\n", bm->dayt, bm->current_box, bm->current_layer,  FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id], FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id], FunctGroupArray[sp].Tcorr, FunctGroupArray[sp].Scorr, (1.0 / pHscalar));
+                    /**
+                    if ((FunctGroupArray[sp].groupType == PRAWN) && (bm->current_box == bm->checkbox)) {
+                        fprintf(logfp, "Time: %e box%d-%d mQ %e as mq_T15: %e Tcorr: %e Scorr: %e pHscalar: %e PolluteCorr: %e\n", bm->dayt, bm->current_box, bm->current_layer,  FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id], FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id], FunctGroupArray[sp].Tcorr, FunctGroupArray[sp].Scorr, (1.0 / pHscalar), (1.0 / FunctGroupArray[sp].PolluteCorr));
                     }
-                     */
+                    **/
                     
 				}
 				break;
