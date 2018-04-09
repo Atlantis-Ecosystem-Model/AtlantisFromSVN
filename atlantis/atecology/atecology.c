@@ -2352,6 +2352,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
                                     break;
                                 case EPIFAUNA:
                                     this_bio = initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+                                    sp_scalar *= wcLayerThickness; // To get in to mg m-2 from mg-3
                                     break;
                                 case LAND_BASED:
                                     this_bio = initialLandBiomass[FunctGroupArray[guild].totNTracers[cohort]];
