@@ -72,7 +72,7 @@ void Ecology_Land_Biology_Process(MSEBoxModel *bm, Box *pBox) {
 	BoxLayerValues *boxLayerInfo = (BoxLayerValues *) malloc(sizeof(BoxLayerValues));
     int FlagModel = LAND_BASED;  // Land trigger - largely like being epibenthic
     double this_dz = pBox->dz[bm->current_layer];
-    double cell_depth;
+    //double cell_depth;
     double midpoint = pBox->inside.y;
     double ratioC, sedC;
     int totfluxout = bm->K_num_tot_sp + bm->K_num_physiochem;
@@ -88,7 +88,7 @@ void Ecology_Land_Biology_Process(MSEBoxModel *bm, Box *pBox) {
     if(!this_dz)
         this_dz = bm->minseddz;
     bm->cell_vol = pBox->area * this_dz;
-    cell_depth = pBox->dz[bm->current_layer];
+    //cell_depth = pBox->dz[bm->current_layer];
 
     boxLayerInfo->NutsProd = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, bm->num_active_habitats, 0.0);
     boxLayerInfo->NutsProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, bm->num_active_habitats, bm->num_active_habitats, 0.0);
