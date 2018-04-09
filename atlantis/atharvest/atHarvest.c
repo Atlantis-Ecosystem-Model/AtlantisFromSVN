@@ -586,7 +586,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		age_discard = discards / Wgt;
 
 		/* Number of dead */
-		deadnums += SPtoFC * bm->cell_vol / Wgt;  //TODO: Should this actually be (SPtoFC - survivors)?
+		deadnums += (SPtoFC - survivors) * bm->cell_vol / Wgt;
 
 		/* Assign results - correcting for volume and timestep size (as sampled once per timestep) */
 		FishingRes[nf][Catch_result_id] = fishing * bm->dt * bm->cell_vol;
