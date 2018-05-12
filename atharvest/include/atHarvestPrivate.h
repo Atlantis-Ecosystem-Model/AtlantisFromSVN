@@ -28,7 +28,6 @@ double ***SWEPTchange;
 double ****mFCchange;
 
 double ****DISCRDchange;
-double **CatchSum;
 double **OldCatchSum;
 int *checkedBox;
 double ***TotCumCatch;
