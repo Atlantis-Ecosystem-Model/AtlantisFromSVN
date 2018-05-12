@@ -527,6 +527,7 @@ void Setup_Fishery_Param_Strings(MSEBoxModel *bm) {
 	sprintf(bm->fisheryParamNAME[flaguseall_id], "%s", "_flaguseall");
 
 	sprintf(bm->fisheryParamNAME[flagseasonal_id], "%s", "_flagseasonal");
+    sprintf(bm->fisheryParamNAME[flag_framebased_id], "%s", "_flag_framebased");
 	sprintf(bm->fisheryParamNAME[flagmpa_id], "%s", "_flagmpa");
 	sprintf(bm->fisheryParamNAME[flagchangeSEL_id], "%s", "_changeSEL");
 
