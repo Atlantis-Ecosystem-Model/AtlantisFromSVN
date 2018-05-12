@@ -569,6 +569,7 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 	Util_XML_Read_Fishery_Param(bm, fileName, attributeGroupNode, flagcap_peak_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, attributeGroupNode, flaguseall_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, attributeGroupNode, flagseasonal_id);
+    Util_XML_Read_Fishery_Param(bm, fileName, attributeGroupNode, flag_framebased_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, attributeGroupNode, flagmpa_id);
 
 	bm->useRBCTiers = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "useRBCTiers"));
