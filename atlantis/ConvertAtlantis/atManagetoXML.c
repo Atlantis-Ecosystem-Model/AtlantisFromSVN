@@ -409,6 +409,9 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, flagseasonal_id,
 			"Flag indicating whether the fishery is seasonal. 0=no seasonal closures, 1=fishery has seasonal closures.", "", XML_TYPE_BOOLEAN,"0");
 
+    Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, flag_framebased_id,
+            "Flag indicating whether the fishery is frame based. 0=no, 1=yes.", "", XML_TYPE_BOOLEAN,"0");
+    
 	node = Create_Fishery_ParamXML(
 					bm,
 					fp,
@@ -485,8 +488,7 @@ void ManagementSenarioFlagsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDoc
 			"", XML_TYPE_BOOLEAN,"0");
 	Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, flagchangeseason_id,
 			"Flag indicating whether the length of the fishing season changes for a specific fishery changes through time. 0=no, 1=yes", "", XML_TYPE_BOOLEAN,"0");
-	Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, TACchange_id, "Flag indicating whether the TACs for a fishery change through time. 0=no, 1=yes", "",
-			XML_TYPE_BOOLEAN, "0");
+	Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, TACchange_id, "Flag indicating whether the TACs for a fishery change through time. 0=no, 1=yes", "", XML_TYPE_BOOLEAN, "0");
 
 }
 

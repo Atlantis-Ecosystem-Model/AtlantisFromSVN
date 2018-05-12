@@ -1863,6 +1863,7 @@ xmlNodePtr Create_Fishery_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileNam
 				case flagcap_peak_id:
 				case flaguseall_id:
 				case flagseasonal_id:
+                case flag_framebased_id:
 				case flagmpa_id:
 				case flagchangeSEL_id: //Scenario specification flags
 				case flagchangeP_id:
