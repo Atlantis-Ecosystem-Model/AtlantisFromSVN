@@ -185,7 +185,7 @@ SpeciesParamStruct FisheryGroupParamsArray[numGroupFisheryParams] =
 
 	/* Population threshold values */
 		{ "ProportionEffortRestricted", FC_thresh_id, "^FC_thresh_", proportion_check, 1.0, SP_FISHED },
-		{ "FCHighThreshold", FC_high_thresh_id, "^FC_high_thresh_", proportion_check, 1.0, SP_FISHED },
+		{ "FCHighThreshold", FC_high_thresh_id, "^FC_high_thresh_", no_checking, 1.0, SP_FISHED },
 
 	/* Assessment parameters */
 		{ "StockAvailability", avail_id, "^avail_", proportion_check, 1.0, SP_VERTS },
