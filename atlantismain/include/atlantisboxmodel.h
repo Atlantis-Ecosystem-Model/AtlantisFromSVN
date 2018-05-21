@@ -4174,7 +4174,9 @@ typedef struct {
 	 * Ecosystem model parameters and flags
 	 */
 	/*@{*/
-	int containsCoral; /**< Flag indicating whether coral groups in play or not */
+    int flagpassivetracer; /**<Flag allowing for passive transport tracking */
+    
+    int containsCoral; /**< Flag indicating whether coral groups in play or not */
 
 	int O2case; /**< Flag indicating oxygen limitation case */
 	int flagtrackpops; /**< Flag indicating whether to store information on overall
