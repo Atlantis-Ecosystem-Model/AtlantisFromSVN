@@ -1116,7 +1116,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 	double *tracerArray = getTracerArray(boxLayerInfo, habitatType);
 	double hO_SP = 1.0;
 	double O2 = tracerArray[Oxygen_i];
-	double sed_level = tracerArray[SED_i];
+	double sed_level = 0.0;
 	double E2_sp = FunctGroupArray[guild].speciesParams[E2_id];
 	double bact_DL = 0, bact_DR = 0, sedbact_DL = 0, sedbact_DR = 0;
 	double eatBiomass = -1;
@@ -1125,6 +1125,9 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 	double uptakeNO, uptakeSi, uptakeFe, hN, uptakeP, uptakeC;
 	double P, PRatio, C, CRatio;
 	double scaled_mum;
+    
+    if(bm->flagIsEstuary)
+        sed_level = tracerArray[SED_i];
     
 	if ( FunctGroupArray[guild].groupAgeType == BIOMASS )
 		spawn_now = 0;
