@@ -58,7 +58,7 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 	int  i = 0;
 
 	bm->K_num_physiochem = 16;
-	if(bm->flagIsEstuary || flagpassivetracer)
+	if(bm->flagIsEstuary || bm->flagpassivetracer)
 		bm->K_num_physiochem++;
 	if (bm->track_pH) {
 		bm->K_num_physiochem++;
