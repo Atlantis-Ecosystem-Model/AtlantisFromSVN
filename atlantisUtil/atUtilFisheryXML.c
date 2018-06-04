@@ -76,7 +76,7 @@ SpeciesParamStruct FisheryParamsArray[numFisheryParams] =
 
 				{ "EffortCapPeakFlag", flagcap_peak_id, "_flagcap_peak$", binary_check, 1.0, -1 },
 				{ "SeasonalFlag", flagseasonal_id, "_flagseasonal$", binary_check, 1.0, -1 },
-                { "FrameBasedFlag", flag_framebased_id, "_flag_framebased_id$", binary_check, 1.0, -1 },
+                { "FrameBasedFlag", flag_framebased_id, "_flag_framebased$", binary_check, 1.0, -1 },
 				{ "FisherySpatialManagementOption", flagmpa_id, "_flagmpa$", integer_check, 1.0, -1 },
 
 				{ "EffortChange", flagchangeEFF_id, "_changeEFF$", binary_check, 1.0, -1 },
