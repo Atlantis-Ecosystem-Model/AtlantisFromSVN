@@ -28,5 +28,12 @@ atlantisMerged -i INIT_VMPA_Jan2015.nc 0 -o outputSETAS.nc -r VMPA_setas_run_fis
 On Mac the 
 atlantisMerged -i INIT_VMPA_Jan2015.nc 0 -o outputSETAS.nc -r VMPA_setas_run_fishing_F_Trunk.prm -f VMPA_setas_force_fish_Trunk.prm -p VMPA_setas_physics.prm -b VMPA_setas_biol_fishing_Trunk.prm -h VMPA_setas_harvest_F_Trunk.prm  -s SETasGroupsDem.csv -q SETasFisheries.csv -d outputFolderPristine
 
+Note running the model will generate WARNINGS this is intentional as they are flagging some parameter combinations that are valid for some systems but not others so it is better to let people know so that it is an intentional acceptance of the configuration. You will know whether the model is running if it loads and starts seeing it ticking over with messages such as
+
+t = 0.5, hd.t = 1.75, TofY: 0, % Done: 0.006849
+t = 1, hd.t = 2.25, TofY: 1, % Done: 0.013699
+t = 1.5, hd.t = 2.75, TofY: 1, % Done: 0.020548
+t = 2, hd.t = 3.25, TofY: 2, % Done: 0.027397
+t = 2.5, hd.t = 3.75, TofY: 2, % Done: 0.034247
 
 
