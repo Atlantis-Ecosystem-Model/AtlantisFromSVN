@@ -676,14 +676,14 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 			break;
 	case SP_CORAL:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].groupType == CORAL)
+			if ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == SPONGE))
 				if (guildCheck[guild] == FALSE)
 					Print_Species_Param_Error(bm, fileName, paramID, guild);
 		}
 		break;
     case SP_CORALBEN:
         for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-            if ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == BENTHOS))
+            if ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == SPONGE) || (FunctGroupArray[guild].groupType == BENTHOS))
                 if (guildCheck[guild] == FALSE)
                     Print_Species_Param_Error(bm, fileName, paramID, guild);
         }
@@ -727,6 +727,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
     case SP_RUGOSITY:
         for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
             if ((FunctGroupArray[guild].groupType == CORAL)
+                || (FunctGroupArray[guild].groupType == SPONGE)
                 || (FunctGroupArray[guild].groupType == SED_EP_FF)
                 || (FunctGroupArray[guild].groupType == PHYTOBEN)
                 || (FunctGroupArray[guild].groupType == SEAGRASS)
@@ -820,7 +821,7 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
             break;
 	case SP_CORAL:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].groupType == CORAL)) {
+			if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == SPONGE)) {
 				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
 						if (guildCheck[guild][cohort] == FALSE)
@@ -837,7 +838,7 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 		break;
     case SP_CORALBEN:
         for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-            if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == BENTHOS))) {
+            if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == SPONGE) || (FunctGroupArray[guild].groupType == BENTHOS))) {
                 if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
                     for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
                         if (guildCheck[guild][cohort] == FALSE)

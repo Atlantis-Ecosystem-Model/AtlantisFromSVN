@@ -181,6 +181,12 @@ void readBMEpiInfo(int fid, MSEBoxModel *bm) {
 			quit("readBMEpiInfo: sumtype attribute wrong type (%s)\n", bm->einfo[i].name);
 		ncattget(fid, idlist[i], "sumtype", &bm->einfo[i].sumtype);
 
+        /* Flag indentifying whether contaminant in body or not */
+        ncattinq(fid, ncvarid(fid, bm->einfo[i].name), "iscontam", &dt, &len);
+        if (nctypelen(dt) != sizeof(bm->einfo[i].iscontam))
+            quit("readBMEpiInfo: iscontam attribute wrong type (%s)\n", bm->einfo[i].name);
+        ncattget(fid, idlist[i], "iscontam", &bm->einfo[i].iscontam);
+
 		bm->einfo[i].flagid = 1;
 
 		if (verbose > 1)
@@ -240,7 +246,8 @@ void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype) {
 			ncattput(fid, vid, "units", NC_CHAR, (int) strlen(bm->einfo[i].units) + 1, bm->einfo[i].units);
 			ncattput(fid, vid, "long_name", NC_CHAR, (int) strlen(bm->einfo[i].long_name) + 1, bm->einfo[i].long_name);
 			ncattput(fid, vid, "dtype", NC_LONG, 1, &bm->einfo[i].dtype);
-			ncattput(fid, vid, "sumtype", NC_LONG, 1, &bm->einfo[i].sumtype);
+            ncattput(fid, vid, "sumtype", NC_LONG, 1, &bm->einfo[i].sumtype);
+            ncattput(fid, vid, "iscontam", NC_LONG, 1, &bm->einfo[i].iscontam);
 
 			if (verbose > 1)
 				fprintf(stderr, "writeBMEpiInfo: %s info written\n", bm->einfo[i].name);

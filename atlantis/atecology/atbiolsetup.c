@@ -1151,7 +1151,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
                 FunctGroupArray[sp].cohortSpeciesParams[cohort][flageat_id] = 0;
 		}
         
-        if ((FunctGroupArray[sp].isCover == TRUE) && (FunctGroupArray[sp].groupType == CORAL)) {
+        if ((FunctGroupArray[sp].isCover == TRUE) && ((FunctGroupArray[sp].groupType == CORAL) || (FunctGroupArray[sp].groupType == SPONGE))) {
             FunctGroupArray[sp].speciesParams[max_colony_diam_id] = 0.0;
             
             for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
@@ -1378,6 +1378,21 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 										checkdone++;
 										break;
 									}
+                                    
+                                    if (bm->track_contaminants == TRUE && FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
+                                        for(tracerIndex = 0; tracerIndex < bm->num_contaminants; tracerIndex++){
+                                            if(id == FunctGroupArray[sp].contaminantTracers[chrt][tracerIndex]) {
+                                                guild = sp;
+                                                foundchrt = chrt;
+                                                checkdone++;
+                                                break;
+                                            }
+                                        }
+                                        if(guild >= 0){
+                                            break;
+                                        }
+                                    }
+
 								} else {
 
 									if (id == FunctGroupArray[sp].totNTracers[chrt]) {
@@ -1406,6 +1421,20 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 											break;
 										}
 									}
+                                    
+                                    if (bm->track_contaminants == TRUE && FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
+                                        for(tracerIndex = 0; tracerIndex < bm->num_contaminants; tracerIndex++){
+                                            if(id == FunctGroupArray[sp].contaminantTracers[chrt][tracerIndex]) {
+                                                guild = sp;
+                                                foundchrt = chrt;
+                                                checkdone++;
+                                                break;
+                                            }
+                                        }
+                                        if(guild >= 0){
+                                            break;
+                                        }
+                                    }
 								}
 							}
 						}
@@ -1415,9 +1444,24 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* If the tracer is not found make it in active */
 			if(checkdone < 0){
-				Activeflag[id] = 0;
-				Activeflag[id + numwcvar] = 0;
-				bm->tinfo[id].flagid = 0;
+                Activeflag[id] = 0;
+                Activeflag[id + numwcvar] = 0;
+                bm->tinfo[id].flagid = 0;
+                
+                // Check for contaminants if necessary
+                if (bm->track_contaminants){
+                    for(tracerIndex = 0; tracerIndex < bm->num_contaminants; tracerIndex++){
+                        if (strcmp(trnamelist[ij].name, bm->contaminantStructure[tracerIndex]->contaminant_name) != 0) {
+                            /* Do nothing as no match */
+                        } else {
+                            /* Match so set flags */
+                            Activeflag[id] = 1;
+                            Activeflag[id + numwcvar] = 1;
+                            bm->tinfo[id].flagid = 1;
+                            break;
+                        }
+                    }
+                }
 			}else{
 				if (strcmp(trnamelist[ij].name, "MicroNut") != 0) {
 					/* Check if group NOT active */
@@ -1444,6 +1488,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 					}
 				}
 			}
+            
 
 			//if(verbose > 1)
 				//fprintf(llogfp, "Doing %s -> %s(%d) has Activeflag %d (id %d)\n", trnamelist[ij].name, FunctGroupArray[guild].groupCode, guild, Activeflag[id], id);
@@ -1480,6 +1525,20 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 						if(guild >=0)
 							break;
 					}
+                    if (bm->track_contaminants == TRUE && FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
+                        for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
+                            for(tracerIndex = 0; tracerIndex < bm->num_contaminants; tracerIndex++){
+                                if(id == FunctGroupArray[sp].contaminantTracers[cohort][tracerIndex]) {
+                                    guild = sp;
+                                    break;
+                                }
+                            }
+                        }
+                        if(guild >= 0){
+                            break;
+                        }
+                    }
+                    
 				}
 			}
 
@@ -2496,7 +2555,7 @@ void Free_CoralReef(MSEBoxModel *bm) {
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
-		if(FunctGroupArray[sp].groupType != CORAL)
+		if((FunctGroupArray[sp].groupType != CORAL) && (FunctGroupArray[sp].groupType != SPONGE))
 			continue;
         
         id = (int)(FunctGroupArray[sp].speciesParams[coralID_id]);
@@ -3717,7 +3776,7 @@ void Coral_Setup(MSEBoxModel *bm, FILE *llogfp) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         FunctGroupArray[sp].speciesParams[coralID_id] = -1;
         
-		if(FunctGroupArray[sp].groupType != CORAL)
+		if((FunctGroupArray[sp].groupType != CORAL) && (FunctGroupArray[sp].groupType != SPONGE))
 			continue;
         
 		CORALREEF[id].DHWsum = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);

@@ -56,6 +56,7 @@ typedef enum {
     SED_EP_OTHER,
     MOB_EP_OTHER,
     CORAL,
+    SPONGE,
     PHYTOBEN,
     LAB_DET,
     REF_DET,

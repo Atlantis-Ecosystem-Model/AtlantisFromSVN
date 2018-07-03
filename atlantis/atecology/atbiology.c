@@ -979,7 +979,9 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
 		/* Do sensitive ones that are used to determine adaptive times step */
 		if (Tolflag[offset + ij] < 2) {
 			tracerArray[ij] = tracerArray[ij] + fluxArray[ij] * dtsz;
-			dtstep = dtsz;
+            
+            if(Bioflag[offset + ij] < 2)  // Don't let contaminants set the dtsz as not bounded by minpool so could get stuck at tiny time steps
+                dtstep = dtsz;
 		}
 
 		if (!(_finite(tracerArray[ij]))) {
@@ -991,22 +993,27 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
 		
 		/* If pool is less than minimum value then set it to the minimum value */
 		if (tracerArray[ij] < bm->min_pool) {
-
-			if (!bm->do_availflag || !Bioflag[offset + ij] || (bm->do_availflag && Bioflag[offset + ij] && Activeflag[offset + ij])) {
-				if ((Tolflag[offset + ij] > 0) && (Tolflag[offset + ij] < 3))
+            
+            if(Bioflag[offset + ij] > 1) { // For contaminants need trap that not less than zero otherwise can let it go to zero
+                if (tracerArray[ij] < 0)
+                    tracerArray[ij] = 0;
+            } else if (!bm->do_availflag || !Bioflag[offset + ij] || (bm->do_availflag && Bioflag[offset + ij] && Activeflag[offset + ij])) {
+                if ((Tolflag[offset + ij] > 0) && (Tolflag[offset + ij] < 3)) {
 					tracerArray[ij] = bm->min_pool; // Most pools just bounded below by minpool
-				else if (Tolflag[offset + ij] == 3)
+                } else if (Tolflag[offset + ij] == 3) {
 					tracerArray[ij] = bm->min_pool / 100000000.0;
 				/* Vertebrate densities and carrion (discards) should be able to reach zero, but due to divide by
 				 zero issues elsewhere in the code pull them up a wee bit short of zero */
+                }
 			}
 		}
 
 		if (!Tolflag[offset + ij] && !Fluxflag[offset + ij]) {
-			if (tracerArray[ij] < 0)
+            if (tracerArray[ij] < 0) {
 				tracerArray[ij] = bm->min_pool;
+            }
 		}
-
+        
 		/* Check the tracers */
 		if (!(_finite(fluxArray[ij])) || !(_finite(tracerArray[ij]))) {
 			quit("day %e, box %d-%d %s: end local_pool:%.10f, netflux:%.10f, (it_count %d, old_pool: %e, flux: %e, dt: %e)\n", bm->dayt, bm->current_box,

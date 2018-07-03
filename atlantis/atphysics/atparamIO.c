@@ -332,7 +332,7 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
         if (bm->num_contaminants <= 1)
             bm->flag_contamInteractModel = no_contam_interact;
         
-		bm->contaminantStructure = (ContaminantStructure **)malloc(sizeof(ContaminantStructure *));
+		bm->contaminantStructure = (ContaminantStructure **)malloc(sizeof(ContaminantStructure *) * bm->num_contaminants);
 		for(cIndex = 0; cIndex < bm->num_contaminants; cIndex++){
 			bm->contaminantStructure[cIndex] = (ContaminantStructure *)malloc(sizeof(ContaminantStructure ));
 		}
@@ -346,11 +346,11 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 		for(cIndex = 0; cIndex < bm->num_contaminants ; cIndex ++){
 			strcpy(bm->contaminantStructure[cIndex]->contaminant_name, values[cIndex]);
 
-			printf("name = %s, value = %s\n", values[cIndex], bm->contaminantStructure[cIndex]->contaminant_name);
+			//printf("name = %s, value = %s\n", values[cIndex], bm->contaminantStructure[cIndex]->contaminant_name);
 		}
 		c_free2d(values);
 
-		printf("value = %s\n", bm->contaminantStructure[0]->contaminant_name);
+		//printf("value = %s\n", bm->contaminantStructure[0]->contaminant_name);
 
 		/* Read in the units */
 		if(Util_XML_Read_Array_String(ATLANTIS_ATTRIBUTE, fileName, "contaminant_units", groupingNode, "contaminant_units", &values,

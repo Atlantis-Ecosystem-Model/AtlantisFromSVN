@@ -572,6 +572,7 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                     if((FunctGroupArray[sp].groupType == PHYTOBEN) ||
                        (FunctGroupArray[sp].groupType == SED_EP_FF) ||
                        (FunctGroupArray[sp].groupType == CORAL) ||
+                       (FunctGroupArray[sp].groupType == SPONGE) ||
                        (FunctGroupArray[sp].groupType == SEAGRASS) ||
                        (FunctGroupArray[sp].groupType == TURF) ||
                        (FunctGroupArray[sp].groupType == MARSHES) ||
@@ -597,7 +598,7 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
             sa_reef = 0.0;
             
             for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-                if ((FunctGroupArray[sp].isCover == TRUE) && (FunctGroupArray[sp].groupType == CORAL)) {
+                if ((FunctGroupArray[sp].isCover == TRUE) && ((FunctGroupArray[sp].groupType == CORAL) || (FunctGroupArray[sp].groupType == SPONGE)) {
                     pa_reef += bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box] * FunctGroupArray[sp].speciesParams[max_colony_diam_id];
 
                     if(bm->newmonth)

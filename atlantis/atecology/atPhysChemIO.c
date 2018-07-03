@@ -130,6 +130,7 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
         Add_Phyio_Chem_Tracer(bm, llogfp, i++, "DredgeActivity", &dredgeAct_i, 0, 0, 0, NULL, NULL);
         Add_Phyio_Chem_Tracer(bm, llogfp, i++, "ShipActivity", &shipAct_i, 0, 0, 0, NULL, NULL);
     }
+    
     return;
 }
 

@@ -338,6 +338,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 				sprintf(str, "%s%d_Nums", FunctGroupArray[fgIndex].name, cohort + 1);
 				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].NumsTracers[cohort], 0, 3, 1);
+                
 			}
 
 		}
@@ -404,17 +405,19 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 						if (FunctGroupArray[fgIndex].numCohorts > 1) {
 							for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 								sprintf(str, "%s%d_%s", FunctGroupArray[fgIndex].name, cohort + 1, bm->contaminantStructure[contamIndex]->contaminant_name);
-								Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0);
+								Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 2);
+                                
 							}
 						} else {
 							sprintf(str, "%s_%s", FunctGroupArray[fgIndex].name, bm->contaminantStructure[contamIndex]->contaminant_name);
-							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[0][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0);
+							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[0][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 2);
+                            
 						}
 					}
 				}
 			}
-			Add_Tracer(&trnamelist, index++, bm->contaminantStructure[contamIndex]->contaminant_name, &bm->contaminantStructure[contamIndex]->contaminant_tracer, 0, 0, 0);
-  
+			Add_Tracer(&trnamelist, index++, bm->contaminantStructure[contamIndex]->contaminant_name, &bm->contaminantStructure[contamIndex]->contaminant_tracer, 0, 0, 2);
+
 		}
 	}
 
@@ -554,11 +557,11 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
                         if (FunctGroupArray[fgIndex].numCohorts > 1) {
                             for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
                                 sprintf(str, "%s%d_%s", FunctGroupArray[fgIndex].name, cohort + 1, bm->contaminantStructure[contamIndex]->contaminant_name);
-                                Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0);
+                                Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 2);
                             }
                         } else {
                             sprintf(str, "%s_%s", FunctGroupArray[fgIndex].name, bm->contaminantStructure[contamIndex]->contaminant_name);
-                            Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[0][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0);
+                            Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[0][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 2);
                         }
 					}
 				}

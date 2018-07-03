@@ -254,6 +254,15 @@ void readBMIceInfo(int fid,char *fileName, MSEBoxModel *bm) {
 		/* in ice by definition */
 		bm->tinfo[i].inice = 1;
 
+        /* Whether a contaminant */
+        if (verbose > 2)
+            fprintf(stderr, "readBMIceInfo: reading iscontam\n");
+        ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "iscontam", &dt, &len);
+        
+        if (nctypelen(dt) != sizeof(bm->tinfo[i].iscontam))
+            quit("readBMIceInfo: iscontam attribute wrong type (%s)\n", bm->tinfo[i].name);
+        ncattget(fid, idlist[index], "iscontam", &bm->tinfo[i].iscontam);
+
 		/* Decay rate */
 		if (verbose > 2)
 			fprintf(stderr, "readBMIceInfo: reading decay\n");
@@ -434,7 +443,8 @@ void writeBMIceInfo(int fid, MSEBoxModel *bm, int dtype) {
 			ncattput(fid, vid, "dtype", NC_LONG, 1, &bm->tinfo[i].dtype);
 			ncattput(fid, vid, "sumtype", NC_LONG, 1, &bm->tinfo[i].sumtype);
 			ncattput(fid, vid, "inwc", NC_LONG, 1, &bm->tinfo[i].inwc);
-			ncattput(fid, vid, "insed", NC_LONG, 1, &bm->tinfo[i].insed);
+            ncattput(fid, vid, "insed", NC_LONG, 1, &bm->tinfo[i].insed);
+            ncattput(fid, vid, "iscontam", NC_LONG, 1, &bm->tinfo[i].iscontam);
 			value = bm->tinfo[i].decay;
 			ncattput(fid, vid, "decay", NC_DOUBLE, 1, &value);
 			ncattput(fid, vid, "dissol", NC_LONG, 1, &bm->tinfo[i].dissol);

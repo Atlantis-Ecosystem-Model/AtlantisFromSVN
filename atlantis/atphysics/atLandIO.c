@@ -150,6 +150,12 @@ void readBMLandInfo(int fid, MSEBoxModel *bm) {
 			quit("readBMLandInfo: sumtype attribute wrong type (%s)\n", bm->landinfo[i].name);
 		ncattget(fid, idlist[i], "sumtype", &bm->landinfo[i].sumtype);
 
+        /* Flag indicating a contaminant */
+        ncattinq(fid, ncvarid(fid, bm->landinfo[i].name), "iscontam", &dt, &len);
+        if (nctypelen(dt) != sizeof(bm->landinfo[i].iscontam))
+            quit("readBMLandInfo: iscontam attribute wrong type (%s)\n", bm->landinfo[i].name);
+        ncattget(fid, idlist[i], "iscontam", &bm->landinfo[i].iscontam);
+
 		bm->landinfo[i].flagid = 1;
 
 		if (verbose > 1)

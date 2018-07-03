@@ -792,8 +792,11 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 						if (!_finite(newwc[b][k][inputData->tracerID])) {
 							quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][k][inputData->tracerID]);
 						}
-						/*fprintf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n",
-								bm->dayt, inputData->variableName, b, k, newwc[b][k][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);*/
+                        
+                        if(strcmp(inputData->variableName, "Copper") == 0) {
+                            fprintf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft = %e, rewind = %d\n",
+								bm->dayt, inputData->variableName, b, k, newwc[b][k][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);
+                        }
 					}
 				}
 				/* Loop through sediment columns */

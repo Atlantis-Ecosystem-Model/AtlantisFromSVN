@@ -334,6 +334,9 @@ double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort) {
     if ((FunctGroupArray[species].groupAgeType != AGE_STRUCTURED) && !done_it)
         li = 1.0;
     
+    if ((FunctGroupArray[species].groupAgeType != AGE_STRUCTURED) && !done_it)
+        li = 1.0;
+
     return li;
 }
 
@@ -431,7 +434,7 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 							cover += (sp_like * cover_info[FunctGroupArray[sp].coverID][boxin]);
 						}
 
-						if((FunctGroupArray[sp].groupType == CORAL) && (sp_like > 0)) {
+						if(((FunctGroupArray[sp].groupType == CORAL) || (FunctGroupArray[sp].groupType == SPONGE)) && (sp_like > 0)) {
 							like_coral = 1;
 						}
 					//}

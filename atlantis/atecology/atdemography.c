@@ -2027,7 +2027,7 @@ double Get_Proportion_Aging(MSEBoxModel *bm, int species, int cohort, int do_deb
             i = 0;
         p_ageup = FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i];
         
-        if(FunctGroupArray[species].groupType == CORAL) {
+        if((FunctGroupArray[species].groupType == CORAL) || (FunctGroupArray[species].groupType == SPONGE)){
             p_ageup += Coral_Variable_Transitions(bm, species, cohort, do_debug, llogfp);
         }
         
@@ -4696,7 +4696,7 @@ double Get_Habitat_Mediated_Recruit_Scalar(MSEBoxModel *bm, int species, FILE *l
             if (FunctGroupArray[species].isCover == TRUE) {
                 sp_like = bm->HABITATlike[species][rec_stage][FunctGroupArray[species].coverID];
                 hab_scalar += sp_like * bm->coveramt[FunctGroupArray[species].coverID][bm->current_box];   // This covers larvae liking turf etc and no bare sediments
-                if(FunctGroupArray[species].isCover == CORAL) {
+                if((FunctGroupArray[species].isCover == CORAL) || (FunctGroupArray[species].isCover == SPONGE)) {
                     like_coral = 1;
                 }
             }

@@ -365,7 +365,7 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 		if(d[1] != b_id)
 			quit("Tracer %s in file %s should have dimensions t, b, z\n", bm->tinfo[i].name, fileName);
 
-        /* in water column*/
+        /* Identifying absolute vs per m^3 tracers */
         if (verbose > 2)
             fprintf(stderr, "readBMTracerInfo: reading isabs\n");
         ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "isabs", &dt, &len);
@@ -373,6 +373,15 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
         if (nctypelen(dt) != sizeof(bm->tinfo[i].isabs))
             quit("readBMTracerInfo: isabs attribute wrong type (%s)\n", bm->tinfo[i].name);
         ncattget(fid, idlist[i], "isabs", &bm->tinfo[i].isabs);
+
+        /* Identifying whether a contaminant in a body */
+        if (verbose > 2)
+            fprintf(stderr, "readBMTracerInfo: reading iscontam\n");
+        ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "iscontam", &dt, &len);
+        
+        if (nctypelen(dt) != sizeof(bm->tinfo[i].iscontam))
+            quit("readBMTracerInfo: iscontam attribute wrong type (%s)\n", bm->tinfo[i].name);
+        ncattget(fid, idlist[i], "iscontam", &bm->tinfo[i].iscontam);
 
 		/* Decay rate */
 		if (verbose > 2)
@@ -565,6 +574,7 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype) {
 			ncattput(fid, vid, "inwc", NC_LONG, 1, &bm->tinfo[i].inwc);
 			ncattput(fid, vid, "insed", NC_LONG, 1, &bm->tinfo[i].insed);
             ncattput(fid, vid, "isabs", NC_LONG, 1, &bm->tinfo[i].isabs);
+            ncattput(fid, vid, "iscontam", NC_LONG, 1, &bm->tinfo[i].iscontam);
 			value = bm->tinfo[i].decay;
 			ncattput(fid, vid, "decay", NC_DOUBLE, 1, &value);
 			ncattput(fid, vid, "dissol", NC_LONG, 1, &bm->tinfo[i].dissol);

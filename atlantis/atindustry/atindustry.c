@@ -149,9 +149,6 @@ void Setup_Ship_IDs(MSEBoxModel *bm, TimeSeries *ts) {
     if(ts != NULL){
         for ( sz = 0; sz < bm->K_num_vessel_sizes; sz++ ) {
             sprintf(str, "vessel_class_%d", sz);
-            
-            fprintf(bm->logFile,"Looking for vessel_class_%d\n", sz);
-
             for (b = 0; b < ts->nv; b++) {
                 if (strcmp(str, ts->varname[b]) == 0){
                     bm->ship_id[sz] = b;

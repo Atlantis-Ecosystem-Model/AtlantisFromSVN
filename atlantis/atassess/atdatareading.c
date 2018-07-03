@@ -371,7 +371,8 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 						}
 						break;
 					case SED_EP_FF:
-					case CORAL:
+                    case CORAL:
+                    case SPONGE:
                     case BENTHOS:
                     case MOB_EP_OTHER:
 					case SED_EP_OTHER:

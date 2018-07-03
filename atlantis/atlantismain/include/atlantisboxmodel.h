@@ -332,7 +332,7 @@
 #define MAX_XML_COMMENT_LENGTH 20000
 #define STRLEN 5000
 
-/** This allows for setting at compilation *
+/** This allows for setting at compilation */
 #ifndef SMALL_LOG_FILE_SIZE
 #define MAX_LOG_FILE_SIZE 2.024e8
 #elif BETH_LOG_FILE_SIZE
@@ -340,9 +340,13 @@
 #else
 #define MAX_LOG_FILE_SIZE 1.024e7
 #endif
-*/
-//#define MAX_LOG_FILE_SIZE 5.024e8
-#define MAX_LOG_FILE_SIZE 3.0e8
+
+//#define MAX_LOG_FILE_SIZE 3.0e8
+
+#ifndef BETH_LOG_FILE_SIZE
+#define MAX_LOG_FILE_SIZE 4.024e8
+#endif
+
 
 #ifdef SMALL_NETCDF_FILES
 #define MAX_NETCDF_FILE_SIZE  1.024e7
@@ -2443,7 +2447,8 @@ typedef struct {
 	char units[BMSLEN]; /**< Units */
 	char long_name[BMSLEN]; /**< Descriptive name */
 	int dtype; /**< flag to indicate whether fisheries or general data type */
-	int sumtype; /**< flag to indicate whether summary data type */
+    int sumtype; /**< flag to indicate whether summary data type */
+    int iscontam; /**< flag to indicate whether a contaminant */
 	int flagid; /**< flag indicating whether to process diagnostic or not */
 //@}
 
@@ -2465,7 +2470,8 @@ typedef struct {
 	char units[BMSLEN]; /**< Units */
 	char long_name[BMSLEN]; /**< Descriptive name */
 	int dtype; /**< flag to indicate whether fisheries or general data type */
-	int sumtype; /**< flag to indicate whether summary data type */
+    int sumtype; /**< flag to indicate whether summary data type */
+    int iscontam; /**< flag to indicate whether a contaminant */
 	int flagid; /**< flag indicating whether to process diagnostic or not */
 //@}
 
@@ -2994,7 +3000,8 @@ typedef struct {
 	char units[BMSLEN]; /**< Units */
 	char long_name[BMSLEN]; /**< Descriptive name */
 	int dtype; /**< flag to indicate whether fisheries or general data type */
-	int sumtype; /**< flag to indicate whether summary data type */
+    int sumtype; /**< flag to indicate whether summary data type */
+    int iscontam; /**< flag to indicate whether a contaminant */
 	int flagid; /**< flag indicating whether to process diagnostic or not */
 /*@}*/
 
@@ -3017,7 +3024,8 @@ typedef struct {
 	char units[BMSLEN]; /**< Units */
 	char long_name[BMSLEN]; /**< Descriptive name */
 	int dtype; /**< flag to indicate whether fisheries or general data type */
-	int sumtype; /**< flag to indicate whether summary data type */
+    int sumtype; /**< flag to indicate whether summary data type */
+    int iscontam; /**< flag to indicate whether a contaminant */
 	int flagid; /**< flag indicating whether sensitive group is active */
 	int isUsed;
 /*@}*/
@@ -3047,7 +3055,8 @@ typedef struct {
 	int partic; /**< flag => particulate */
 	int flagid; /**< flag indicating whether sensitive group is active */
 	int isUsed;
-    int isabs; /**< flag indicating that its actually an ansolute number per layer not per m-3 property */
+    int isabs; /**< flag indicating that its actually an absolute number per layer not per m-3 property */
+    int iscontam; /**< flag indicating that this tracer is a contaminant not per m-3 property */
 	/*@}*/
 
 	/**@name
@@ -3994,7 +4003,7 @@ typedef struct {
     
     double *interact_coefft;
 
-    double ***expose_time; /* Exposure time for that contaminant - per species at that location */
+    //double ***expose_time; /* Exposure time for that contaminant - per species at that location */
 
 	double ****sp_point; // point in the population hypercube - per cohort per box per layer
 
@@ -4800,8 +4809,6 @@ typedef struct {
 	 clearance and growth rates entered */
 	int flagavgmig; /**< Flag indicating whether to average size for migrants
 	 or simply pass individuals */
-    int flagignoreInitRecruits; /** Flag indicating whether want to ignore recuits coming in from
-     previous spawns if arriving within first month - just use initial conditions instead */
     
     int flagconstrain_epiwander; /**< Flag indicating that want to constrain epibenthic wandering */
 

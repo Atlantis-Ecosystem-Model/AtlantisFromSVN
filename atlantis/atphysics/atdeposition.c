@@ -49,7 +49,7 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
     double solidvol = 0;
     double depdz = 0;
     double newpor = 0;
-    //double oldval = 0.0;
+    double oldval = 0.0;
     
     SedModel *sm = &bp->sm;
 
@@ -67,16 +67,16 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
      */
     depvol = solidvol = 0.0;
     for(n=0; n<bm->ntracer; n++) {
-		if( m[n] > 0 ) {
+		if(!bm->tinfo[n].iscontam && ( m[n] > 0 )) {
 			depvol += m[n]/bm->tinfo[n].i_conc;
 			solidvol += m[n]/bm->tinfo[n].b_dens;
 
-            /*
+            /**
 			if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart)){
 				fprintf(llogfp, "Time: %e, box%d %s depvol: %e (m: %e, i_conc: %e) and solidvol: %e, b_dens: %e\n",
 					bm->dayt, bp->n, bm->tinfo[n].name, depvol, m[n], bm->tinfo[n].i_conc, solidvol, bm->tinfo[n].b_dens);
 			}
-             */
+            **/
 		}
     }
 
@@ -99,9 +99,11 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
     if( newpor < 0.0 || newpor > 1.0 )
         quit("deposit: porosity outside range 0.0 to 1.0 (box %d, time %.10g)\n",bp->n, bm->t);
     
-    //if(bp->n == bm->checkbox)
-    //    fprintf(bm->logFile, "Time: %e %d start smdz: %e ", bm->dayt, bp->n, sm->dz[sm->topk]);
-
+    /**
+    if(bp->n == bm->checkbox)
+        fprintf(bm->logFile, "Time: %e %d start smdz: %e ", bm->dayt, bp->n, sm->dz[sm->topk]);
+    **/
+    
     /* Add particulate material to sediment,
      * creating new layers as necessary
      */
@@ -165,18 +167,18 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
 		 * specified. This should not otherwise cause a problem.
 		 */
             if( bm->tinfo[n].partic ) {
-                //oldval = newsed[tk][n];
+                oldval = newsed[tk][n];
                 entrained = newwc[0][n] * thisdepvol * newpor * bm->entrained_psize / (bm->tinfo[n].psize + small_num);
                 
                 newsed[tk][n] = ( newsed[tk][n]*oldvol
 				     +frac*m[n]
 				     +entrained )/newvol;
                 
-                /*
+                /**
                 if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart)){
                     fprintf(llogfp, "Time: %e, box%d %s newsed: %e oldval: %e oldvol: %e frac: %e m: %e entrained: %e (newwc: %e thisdepvol: %e newpor: %e entrained_psize: %e psize: %e\n", bm->dayt, bp->n, bm->tinfo[n].name, newsed[tk][n], oldval, oldvol, frac, m[n], entrained, newwc[0][n], thisdepvol, newpor, bm->entrained_psize, bm->tinfo[n].psize);
                 }
-                */
+                **/
 
                 
 
@@ -255,8 +257,12 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
 	if( bm->tinfo[n].inwc && !bm->tinfo[n].insed && !bm->tinfo[n].isabs)
 	    newwc[0][n] *= bp->volume[0]/(bp->volume[0]-newpor*depvol);
         
- //       fprintf(bm->logFile, "Time: %e %s has new newwc: %e vol: %e newpor: %e depvol: %e scalar: %e\n",
- //               bm->dayt, bm->tinfo[n].name, newwc[0][n], bp->volume[0], newpor, depvol, bp->volume[0]/(bp->volume[0]-newpor*depvol));
+        /**
+        if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart)){
+            fprintf(bm->logFile, "Time: %e %s has new newwc: %e vol: %e newpor: %e depvol: %e scalar: %e\n",
+                bm->dayt, bm->tinfo[n].name, newwc[0][n], bp->volume[0], newpor, depvol, bp->volume[0]/(bp->volume[0]-newpor*depvol));
+         }
+         **/
         
     }
     bp->volume[0] -= newpor*depvol;

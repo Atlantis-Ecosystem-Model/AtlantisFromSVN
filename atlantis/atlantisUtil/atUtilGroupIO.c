@@ -339,7 +339,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			}
 
 			// Check if coral present
-			if (FunctGroupArray[groupIndex].groupType == CORAL){
+			if ((FunctGroupArray[groupIndex].groupType == CORAL) || (FunctGroupArray[groupIndex].groupType == SPONGE)) {
 				bm->containsCoral = 1;
                 bm->K_num_coral_sp++;
 			}
@@ -647,6 +647,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
                     /** Coral **/
                 case CORAL:
+                case SPONGE:
                     FunctGroupArray[guild].isEpiFauna = TRUE;
                     FunctGroupArray[guild].isPrimaryProducer = TRUE;
                     FunctGroupArray[guild].diagTol = 1;
@@ -694,7 +695,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
                 FunctGroupArray[guild].groupType == MICROPHTYBENTHOS ||
                 FunctGroupArray[guild].groupType == SEAGRASS ||
                 FunctGroupArray[guild].groupType == TURF ||
-                FunctGroupArray[guild].groupType == CORAL) {
+                FunctGroupArray[guild].groupType == CORAL ||
+                FunctGroupArray[guild].groupType == SPONGE ) {
                 FunctGroupArray[guild].isEpiFauna = TRUE;
             }
             
@@ -909,7 +911,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		}
 
 		if(bm->track_contaminants){
-			FunctGroupArray[i].contaminantTracers = Util_Alloc_Init_2D_Int(bm->num_contaminants, FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].contaminantTracers = Util_Alloc_Init_2D_Int(bm->num_contaminants, FunctGroupArray[i].numCohorts, -1);
 			FunctGroupArray[i].contaminantSpMort = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
 			FunctGroupArray[i].calcCLinearMort = Util_Alloc_Init_2D_Double(3, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		}
@@ -1490,6 +1492,7 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
         case SEAGRASS:
 		case TURF:
         case CORAL:
+        case SPONGE:
         case BENTHOS:
 			FunctGroupArray[guild].habitatType = EPIFAUNA;
 			FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
@@ -1520,8 +1523,6 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
             FunctGroupArray[guild].habitatType = LAND_BASED;
             FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
             FunctGroupArray[guild].habitatCoeffs[LAND_BASED] = 1;
-                
-            fprintf(bm->logFile,"Setting habcoeffts for MARSH and MANGROVE to 1\n");
             break;
         case BIRD:
         case REPTILE:

@@ -1709,6 +1709,8 @@ int Util_XML_Read_Array_String(int type, char *fileName, char *errorPath, xmlNod
 	if (values == NULL) {
 		return FALSE;
 	}
+    
+    //printf("values %s\n", values);
 
 	// Read the data into a temp array.
 	for (i = 0; i < size; ++i) {
@@ -2012,7 +2014,8 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 						if ((FunctGroupArray[guild].groupType == SED_BACT) || (FunctGroupArray[guild].groupType == PL_BACT)
 								|| (FunctGroupArray[guild].groupType == MOB_EP_OTHER) || (FunctGroupArray[guild].groupType == LG_INF)
 								|| (FunctGroupArray[guild].groupType == SM_INF) || (FunctGroupArray[guild].groupType == SED_EP_OTHER)
-								|| (FunctGroupArray[guild].groupType == SED_EP_FF) || (FunctGroupArray[guild].groupType == CORAL)) {
+								|| (FunctGroupArray[guild].groupType == SED_EP_FF) || (FunctGroupArray[guild].groupType == CORAL)
+                                || (FunctGroupArray[guild].groupType == SPONGE)) {
 							FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 						}
 					}
@@ -2031,7 +2034,8 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				//if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 					if (FunctGroupArray[guild].isVertebrate == FALSE) {
-						if ((FunctGroupArray[guild].groupType == SED_EP_FF) || (FunctGroupArray[guild].groupType == CORAL)) {
+						if ((FunctGroupArray[guild].groupType == SED_EP_FF) || (FunctGroupArray[guild].groupType == CORAL)
+                              || (FunctGroupArray[guild].groupType == SPONGE)) {
 							FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 
 						}
@@ -2048,7 +2052,8 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 								|| (FunctGroupArray[guild].groupType == MICROPHTYBENTHOS) || (FunctGroupArray[guild].groupType == SED_EP_FF)
 								|| (FunctGroupArray[guild].groupType == SED_EP_OTHER) || (FunctGroupArray[guild].groupType == LG_INF)
 								|| (FunctGroupArray[guild].groupType == SM_INF) || (FunctGroupArray[guild].groupType == TURF)
-								|| (FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == MOB_EP_OTHER)) {
+								|| (FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == SPONGE)
+                                || (FunctGroupArray[guild].groupType == MOB_EP_OTHER)) {
                          */
 							FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 						}
@@ -2125,14 +2130,15 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 			break;
 		case SP_CORAL:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-				if (FunctGroupArray[guild].groupType == CORAL){
+				if ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == SPONGE)) {
 					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}
 			break;
 		case SP_CORALBEN:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-				if ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == BENTHOS)){
+				if ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == SPONGE)
+                      || (FunctGroupArray[guild].groupType == BENTHOS)){
 					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}
@@ -2157,8 +2163,8 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
                 if (FunctGroupArray[guild].isVertebrate == FALSE) {
                     if ((FunctGroupArray[guild].groupType == PHYTOBEN) || (FunctGroupArray[guild].groupType == SEAGRASS)
                         || (FunctGroupArray[guild].groupType == SED_EP_FF) || (FunctGroupArray[guild].groupType == TURF)
-                        || (FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == MARSHES)
-                        || (FunctGroupArray[guild].groupType == MANGROVES)) {
+                        || (FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == SPONGE)
+                        || (FunctGroupArray[guild].groupType == MARSHES) || (FunctGroupArray[guild].groupType == MANGROVES)) {
                             FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
                     }
                 }

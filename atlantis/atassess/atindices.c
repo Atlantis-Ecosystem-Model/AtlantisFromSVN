@@ -506,6 +506,7 @@ void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id) {
 			case SED_EP_OTHER:
 			case MOB_EP_OTHER:
 			case CORAL:
+            case SPONGE:
             case BENTHOS:
 				sedbin[2][z] += samplebiom[sp][z][id];
 				break;

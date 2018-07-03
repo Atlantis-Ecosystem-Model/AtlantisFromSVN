@@ -340,6 +340,7 @@ static void Call_Group_Process_Function(MSEBoxModel *bm, FILE *llogfp, HABITAT_T
 		Invert_Consumers_Process(bm, llogfp, habitat, guild, cohort, boxLayerInfo);
 		break;
 	case CORAL:
+    case SPONGE:
 		Coral_Process(bm, llogfp, habitat, guild, cohort, boxLayerInfo);
 		break;
     case BENTHOS:
@@ -3117,7 +3118,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
                                 } else {
 									if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
-										if ((FunctGroupArray[guild].groupType != CORAL) || !bleaching_has_occurred[guild]) {
+										if (((FunctGroupArray[guild].groupType != CORAL) && (FunctGroupArray[guild].groupType != SPONGE)) || !bleaching_has_occurred[guild]) {
 											epiFlux2 += boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]];
                                             
                                             fprintf(llogfp, "Time: %e %d-%d epiFlux2: %e %s-%d flux: %e\n", bm->dayt, bm->current_box, bm->current_layer,
@@ -3145,7 +3146,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
                         }
                     } else {
 						if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
-                            if ((FunctGroupArray[guild].groupType != CORAL) || !bleaching_has_occurred[guild]) {
+                            if (((FunctGroupArray[guild].groupType != CORAL) && (FunctGroupArray[guild].groupType != SPONGE)) || !bleaching_has_occurred[guild]) {
                                 /* allow for multiple seagrass cohorts */
                                 for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++){
                                     epiFlux1 += boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]];

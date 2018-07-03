@@ -351,7 +351,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 
 							/**/
                             //if(b == bm->checkbox)
-                            if ((b == 3) && bm->newmonth) {
+                            if (strcmp(bm->tinfo[n].name, "Copper") == 0) {
                                 fprintf(bm->logFile, "transport: %s was %.10g, now %.10g at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g (can_be_moved: %d)\n", bm->tinfo[n].name, newwc[b][k][n], newwat, b, k, oldvol, newvol, dtr[b][k][n], bm->tinfo[n].can_be_moved);
                             }
 							/**/
@@ -366,7 +366,6 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 				bp->dz[k] = newvol / bp->area;
 
 				if (isnan(bp->dz[k])){
-
 					printf("bp->dz[k] = %e\n", bp->dz[k]);
 					quit("NAN value for dz in box %d, layer %d, newvol = %e, area = %e\n", bp->n, k, newvol, bp->area);
 				}
