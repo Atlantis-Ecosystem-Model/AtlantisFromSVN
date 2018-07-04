@@ -343,7 +343,7 @@
 
 //#define MAX_LOG_FILE_SIZE 3.0e8
 
-#ifndef BETH_LOG_FILE_SIZE
+#ifndef MAX_LOG_FILE_SIZE
 #define MAX_LOG_FILE_SIZE 4.024e8
 #endif
 

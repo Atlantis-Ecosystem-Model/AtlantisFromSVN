@@ -690,15 +690,14 @@ void Setup_Land_Map(MSEBoxModel *bm) {
  */
 void Load_Rainfall_n_Airtemp(MSEBoxModel *bm, int b) {
     double ask_t;
+	int x = bm->boxes[b].inside.x;
+    int y = bm->boxes[b].inside.y;
     
     if (bm->ts_on_hydro_time)
         ask_t = bm->hd.t;
     else
         ask_t = bm->t;
     
-    int x = bm->boxes[b].inside.x;
-    int y = bm->boxes[b].inside.y;
-        
     // Get local rainfall
     if (!bm->precip)
         bm->boxes[b].rainfall = TerrestrialPrms.base_rainfall;  // As no dyanmic rainfall recorded

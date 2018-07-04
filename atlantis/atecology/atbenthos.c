@@ -38,7 +38,7 @@ void check_bleaching(MSEBoxModel *bm, int guild, double *bleach_mort);
  *
  */
 void Benthos_Behaviour(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double light_level) {
-	int n, nages, tg, b;
+	int n, nages, tg, b, i, target_group;
     int temp_sensitive_sp = (int) (FunctGroupArray[guild].speciesParams[flagtempsensitive_id]);
 	int acid_sensitive_sp = (int)(FunctGroupArray[guild].speciesParams[flagacidsensitive_id]);
 	int pHsensitive_sp = (int) (FunctGroupArray[guild].speciesParams[flagpHsensitive_id]);
@@ -139,7 +139,7 @@ void Benthos_Behaviour(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llog
             nages = (double)(BenthosPrm[guild].numages[n]);
             
         // Transitions between groups: loop over age class
-            for (int i = 0; i < BenthosPrm[guild].numages[n]; i++){
+            for (i = 0; i < BenthosPrm[guild].numages[n]; i++){
                 oldvalue = BenthosPrm[guild].A[n][i][bm->current_box];
                     
         // Value due to growth that skips across "ages"
@@ -153,7 +153,7 @@ void Benthos_Behaviour(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llog
                 ngrow += fromyounger;
                     
         // Split this transition between target groups
-                for (int target_group = 0; target_group < BenthosPrm[guild].n_graduation_targets[n]; target_group++){
+                for (target_group = 0; target_group < BenthosPrm[guild].n_graduation_targets[n]; target_group++){
                     // Calculate target group
                     if (target_group == tg){
                     // Apply to target group
@@ -193,7 +193,7 @@ void Benthos_Behaviour(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llog
          */
             
         // Sum (loop) across all the age classes of small benthos to see what overall change in small benthos is */
-        for (int i = 0; i < BenthosPrm[guild].numages[n]; i++) {
+        for (i = 0; i < BenthosPrm[guild].numages[n]; i++) {
             if (!orig_cover && i)  // If cell current empty only do youngest age class
                 continue;
             
@@ -369,13 +369,13 @@ void Benthos_Behaviour(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llog
         // If include competition then can't grow further than remaining space
         if (bm->flag_competing_epiff){
             if(qnew > space_remaining){
-                for (int i = 0; i < BenthosPrm[guild].numages[n]; i++) {
+                for (i = 0; i < BenthosPrm[guild].numages[n]; i++) {
                     BenthosPrm[guild].A[i][n][bm->current_box] += (BenthosPrm[guild].qchange[i] * space_remaining / qnew);
                     totHab += BenthosPrm[guild].A[i][n][bm->current_box];
                 }
                 qnew = space_remaining;
             } else {
-                for (int i = 0; i < BenthosPrm[guild].numages[n]; i++) {
+                for (i = 0; i < BenthosPrm[guild].numages[n]; i++) {
                     BenthosPrm[guild].A[i][n][bm->current_box] += BenthosPrm[guild].qchange[i];
                     totHab += BenthosPrm[guild].A[i][n][bm->current_box];
                 }
@@ -386,7 +386,7 @@ void Benthos_Behaviour(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llog
             
             // Tidy up - if totHab > 1.0 then renormalise just to make sure proportion of small benthos in each age class still sums to one */
             if ((totHab - 1.0) > buffer_rounding) {
-                for (int i = 0; i < BenthosPrm[guild].numages[n]; i++) {
+                for (i = 0; i < BenthosPrm[guild].numages[n]; i++) {
                     BenthosPrm[guild].A[i][n][bm->current_box] /= totHab;
                 }
             }
@@ -539,10 +539,11 @@ void check_bleaching(MSEBoxModel *bm, int guild, double *bleach_mort) {
  *\brief Pick target to graduate into
  */
 int PickTarget(int *ix, int nix) {
+	int k;
     if (nix <= 0) return -1;
     else  if (nix == 1) return *ix;
         
-    int k = (int)(drandom(0,nix));
+    k = (int)(drandom(0,nix));
     if (k == nix) k--; // unlikely, but just in case ...
     return ix[k];
 }

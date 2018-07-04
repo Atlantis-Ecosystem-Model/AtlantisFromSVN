@@ -11,6 +11,10 @@ EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atimplementation", "atimplementation\atimplementation_2012.vcxproj", "{9847A4B5-3766-4988-9AC9-9731D33FEE8A}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atlantismain", "atlantismain\atlantismain_2012.vcxproj", "{7F4D40AB-A1FB-4E0B-B336-8A4B3D22559D}"
+	ProjectSection(ProjectDependencies) = postProject
+		{BE21DF2E-9949-460A-9EB4-2C64CE1DE0AC} = {BE21DF2E-9949-460A-9EB4-2C64CE1DE0AC}
+		{090333E8-F159-4BEF-8C61-4DAF340F43AA} = {090333E8-F159-4BEF-8C61-4DAF340F43AA}
+	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atlantisUtil", "atlantisUtil\atlantisUtil_2012.vcxproj", "{E425BA46-290B-4731-9DD3-334B3412A653}"
 EndProject
@@ -18,11 +22,15 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atmanage", "atmanage\atmana
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atphysics", "atphysics\atphysics_2012.vcxproj", "{7CFE48A2-09C4-401E-81AE-0E5F67B5D804}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atSS3Link_2012", "atSS3Link\atSS3Link_2012.vcxproj", "{0BAFE367-ED69-4EB4-8C4C-E0FE59E38B01}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atSS3Link", "atSS3Link\atSS3Link_2012.vcxproj", "{0BAFE367-ED69-4EB4-8C4C-E0FE59E38B01}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ConvertAtlantis", "ConvertAtlantis\ConvertAtlantis_2012.vcxproj", "{334A4410-28D1-46B4-B23B-F651D9D3D873}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sjwlib", "sjwlib\sjwlib_2012.vcxproj", "{3DA42E62-3B74-43A3-885B-42AA9975903F}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atIndustry", "atindustry\atIndustry.vcxproj", "{090333E8-F159-4BEF-8C61-4DAF340F43AA}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atReportCard", "atReportCard\atReportCard.vcxproj", "{BE21DF2E-9949-460A-9EB4-2C64CE1DE0AC}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -78,6 +86,14 @@ Global
 		{3DA42E62-3B74-43A3-885B-42AA9975903F}.Debug|Win32.Build.0 = Debug|Win32
 		{3DA42E62-3B74-43A3-885B-42AA9975903F}.Release|Win32.ActiveCfg = Release|Win32
 		{3DA42E62-3B74-43A3-885B-42AA9975903F}.Release|Win32.Build.0 = Release|Win32
+		{090333E8-F159-4BEF-8C61-4DAF340F43AA}.Debug|Win32.ActiveCfg = Debug|Win32
+		{090333E8-F159-4BEF-8C61-4DAF340F43AA}.Debug|Win32.Build.0 = Debug|Win32
+		{090333E8-F159-4BEF-8C61-4DAF340F43AA}.Release|Win32.ActiveCfg = Release|Win32
+		{090333E8-F159-4BEF-8C61-4DAF340F43AA}.Release|Win32.Build.0 = Release|Win32
+		{BE21DF2E-9949-460A-9EB4-2C64CE1DE0AC}.Debug|Win32.ActiveCfg = Debug|Win32
+		{BE21DF2E-9949-460A-9EB4-2C64CE1DE0AC}.Debug|Win32.Build.0 = Debug|Win32
+		{BE21DF2E-9949-460A-9EB4-2C64CE1DE0AC}.Release|Win32.ActiveCfg = Release|Win32
+		{BE21DF2E-9949-460A-9EB4-2C64CE1DE0AC}.Release|Win32.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

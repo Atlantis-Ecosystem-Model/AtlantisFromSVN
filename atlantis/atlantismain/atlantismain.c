@@ -717,10 +717,11 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	char *pdest;
 	char tempStr[100];
 	char commands[STRLEN];
+	int do_ReportCard = 0;
 
 	logfp = NULL;
 	haltfp = NULL;
-	int do_ReportCard = 0;
+	
 
 #ifdef _STUDIO
 	_CrtSetDbgFlag(_CRTDBG_CHECK_ALWAYS_DF);

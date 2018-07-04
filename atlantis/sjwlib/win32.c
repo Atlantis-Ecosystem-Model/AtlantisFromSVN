@@ -16,6 +16,7 @@
 
 #include <ctype.h>
 #include <string.h>
+#include <math.h>
 
 
 #define min(x,y) ((x)<(y) ? (x) : (y))
@@ -59,3 +60,7 @@ int strncasecmp(const char *s1, const char *s2, size_t n) {
 	return(0);
 }
 
+double log2(double n){
+
+	return log(n)/(log(2.0));
+}
