@@ -4750,6 +4750,8 @@ typedef struct {
     
     int flag_wetlands_model;  /* What kind of wetlands model to include - off (0), simple (1) or complex (2) */
 
+    int need_preyamt; /* Marker to show need to calculate preyamtfor movement option */
+    
 	int O2case; /**< Flag indicating oxygen limitation case */
 	int flagtrackpops; /**< Flag indicating whether to store information on overall
 	 stock size */

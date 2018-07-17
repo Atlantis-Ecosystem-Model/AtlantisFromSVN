@@ -1226,7 +1226,7 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
     /**
     //if((guild == bm->which_check) && (bm->current_box == bm->checkbox)) {
     if ((FunctGroupArray[guild].groupType == PRAWN) && (bm->current_box == bm->checkbox)) {
-        fprintf(llogfp, "Time: %e box-%d-%d %s has mort: %e as mortality_scalar: %e mS_SP: %e mL_SP: %e mE_SP: %e mQ_SP: %e SP: %e cyst_transfer: %e RelSmother: %e\n",  bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, SPmort, mortality_scalar, mS_SP, mL_SP, mE_SP, mQ_SP, SP, cyst_transfer, RelSmother);
+        fprintf(llogfp, "Time: %e box-%d-%d %s-%d has mort: %e as mortality_scalar: %e mS_SP: %e mL_SP: %e mE_SP: %e mQ_SP: %e SP: %e cyst_transfer: %e RelSmother: %e\n",  bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, SPmort, mortality_scalar, mS_SP, mL_SP, mE_SP, mQ_SP, SP, cyst_transfer, RelSmother);
     }
     **/
 
@@ -1322,8 +1322,9 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	/**
     //if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
     //if ((guild == bm->which_check) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-    if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
-		fprintf(llogfp, "Time: %e, box%d-%d Invert_Activities outcomes: sp_id = %s, SP = %.20e, SPgrazePB = %.20e, SPgrazeBB = %.20e, GrazeLive = %.20Le, mortality = %.20e, grazing = %.20e, growth = %.20e, smLayerThick: %e, smLayerThickreleaseNH = %.20e, prodnDL = %.20e, prodnDR = %.20e\n", bm->dayt, bm->current_box, bm->current_layer, code, SP, SPgrazePB, SPgrazeBB, FunctGroupArray[guild].GrazeLive[cohort], FunctGroupArray[guild].mortality[cohort], FunctGroupArray[guild].grazing[cohort], FunctGroupArray[guild].growth[cohort], smLayerThick, FunctGroupArray[guild].releaseNH[cohort], FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].prodnDR[cohort]);
+    //if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
+    if ((FunctGroupArray[guild].groupType == PRAWN) && (bm->current_box == bm->checkbox)) {
+		fprintf(llogfp, "Time: %e, box%d-%d Invert_Activities outcomes: %s-%d, SP = %.20e, SPgrazePB = %.20e, SPgrazeBB = %.20e, GrazeLive = %.20Le, mortality = %.20e, grazing = %.20e, growth = %.20e, smLayerThick: %e, smLayerThickreleaseNH = %.20e, prodnDL = %.20e, prodnDR = %.20e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, SP, SPgrazePB, SPgrazeBB, FunctGroupArray[guild].GrazeLive[cohort], FunctGroupArray[guild].mortality[cohort], FunctGroupArray[guild].grazing[cohort], FunctGroupArray[guild].growth[cohort], smLayerThick, FunctGroupArray[guild].releaseNH[cohort], FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].prodnDR[cohort]);
 	}
     **/
 

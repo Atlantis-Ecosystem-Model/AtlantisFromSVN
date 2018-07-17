@@ -349,10 +349,6 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 					}
 
 					for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
-                        
-                        //if (bm->newmonth && ((sp == 36) || (sp == 37)))
-                        //    fprintf(llogfp,"Updating totbiom for %s-%d in box %d-%d\n", FunctGroupArray[sp].name, n, ij, k);
-
 						pid = FunctGroupArray[sp].totNTracers[n];
 						biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
 						if(isDiagnostic == TRUE){
@@ -363,7 +359,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 							bm->boxBiomass[ij][sp] += biomass;
 
 							/**
-							if(sp == bm->which_check){
+							if((sp == bm->which_check) && bm->newmonth) {
 								fprintf(llogfp, "Time: %e, in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, biom = %e, area = %e, dz = %e, WC = %d\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][pid], bm->boxes[ij].area, bm->boxes[ij].dz[k], FunctGroupArray[sp].habitatCoeffs[WC]);
 							}
@@ -684,6 +680,9 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
                                 pid = FunctGroupArray[sp].totNTracers[n];
                                 if (FunctGroupArray[sp].habitatCoeffs[EPIFAUNA]) {
                                     biomass = bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+                                    
+                                    fprintf(bm->logFile,"Time: %e, box %d, %s has biomass: %e, epi: %e area: %e isDiagnostic: %d\n", bm->dayt, ij, FunctGroupArray[sp].groupCode, biomass, bm->boxes[ij].epi[pid], bm->boxes[ij].area, isDiagnostic);
+                                    
                                 } else {
                                     biomass = bm->boxes[ij].tr[0][pid] * this_dz * bm->boxes[ij].area;
                                 }

@@ -1055,6 +1055,13 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		bact_DR = boxLayerInfo->PB_DR;
 		DL = boxLayerInfo->localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
 		DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
+        
+        /*
+        if ((FunctGroupArray[guild].groupType == PRAWN) && (bm->current_box == bm->checkbox)) {
+            fprintf(llogfp,"Time; %e %s-%d biomass: %e\n", bm->dayt, FunctGroupArray[guild].groupCode, cohort, initialBiomass);
+        }
+        */
+        
 		break;
 	case SED:
 		initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[cohort]];
@@ -1841,6 +1848,9 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 						- FunctGroupArray[guild].speciesParams[FDMort_id] * FPB_DON * (1.0 - FPB_DR));
 
 		FunctGroupArray[guild].nitrif = K_nit * NH * Susp_Sed / (K_conc + small_num);
+        
+        if (FunctGroupArray[guild].nitrif < 0)
+            fprintf(bm->logFile, "Time: %e %s has -ve nitrif: %e K_nit: %e NH: %e Susp_Sed: %e K_conc: %e\n", bm->dayt, FunctGroupArray[guild].groupCode, FunctGroupArray[guild].nitrif, K_nit, NH, Susp_Sed, K_conc);
 
 		if(bm->track_atomic_ratio == TRUE){
 

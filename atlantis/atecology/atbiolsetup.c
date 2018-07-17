@@ -443,7 +443,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	double totavail = 0.0;
 	int ncohort;
 	int max_stock;
-	int fgIndex;
+	int fgIndex, sp_ddepend_move;
 
 	/* Get and test number of tracers */
 	idum = -1;
@@ -1163,11 +1163,14 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Initialise refuge_status */
+    if(verbose)
+        printf("Initialising rugosity\n");
+    bm->need_preyamt = 0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++){
 		for (b = 0; b < bm->nbox; b++) {
 			if(bm->boxes[b].type != BOUNDARY && bm->boxes[b].type != LAND){
 				Box_Rugosity(bm, &bm->boxes[b], llogfp);
-				Vertebrate_Assess_Enviro(bm, sp, b, bm->coveramt, bm->boxes[b].botz, llogfp);
+                Vertebrate_Assess_Enviro(bm, sp, b, bm->coveramt, bm->boxes[b].botz, llogfp);
 			}
             if(bm->track_rugosity_arag)
                 bm->boxes[b].base_rugosity = bm->boxes[b].tr[0][Rugosity_i];
@@ -1175,6 +1178,11 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
         
     /* Initialise evolution stats */
         Find_Evolution_Stats(bm, sp, llogfp, 1);
+        
+        sp_ddepend_move = (int) (FunctGroupArray[sp].speciesParams[ddepend_move_id]);
+        if ((sp_ddepend_move > sedentary_move) && (sp_ddepend_move != no_move)){
+            bm->need_preyamt = 1;
+        }
 	}
 
 	/* Read in external biology forcing netcdf data */
@@ -1191,7 +1199,13 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
                 quit("All the entries in recStock for %s are 0, you must have at least 1 non-zero entry or you will get no recruitment - please make sure you have this parameter in your biology parameter file and that there is at least 1 non-zero entry in the vector\n", FunctGroupArray[sp].groupCode);
         }
     }
-   
+    
+    /* Check pH model */
+    if(bm->flagmodelpH == ph_data){
+        if (!bm->use_pHfiles)
+            quit("Can not indicate pH based on data but not read in any data - reset flagmodelpH in biol.prm and use_pHfiles in force.prm so consistent\n");
+    }
+    
 	if(verbose)
 		printf("Ecology initialisation done\n");
     

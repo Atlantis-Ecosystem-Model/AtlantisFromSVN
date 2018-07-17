@@ -432,11 +432,12 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 
 					FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].scaled_mum[cohort] * growth_scalar;
 
-                    /*
-                    if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
+                    /**/
+                    //if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
+                    if ((FunctGroupArray[sp].groupType == CORAL) && bm->newmonth) {
                         fprintf(logfp,"Time: %e box%d-%d %s-%d scaled_mum: %e growth_scalar: %e mum: %e Tcorr: %e Scorr: %e pHscalar: %e contamGrowthScalar: %e PolluteCorr: %e scaled_C: %e SP_C: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].scaled_mum[cohort], growth_scalar, FunctGroupArray[sp].mum[cohort], FunctGroupArray[sp].Tcorr, FunctGroupArray[sp].Scorr, pHscalar, contamGrowthScalar, FunctGroupArray[sp].PolluteCorr, FunctGroupArray[sp].scaled_C[cohort], FunctGroupArray[sp].SP_C[cohort]);
                     }
-                     */
+                     /**/
                     
 
 					if(!(_finite(FunctGroupArray[sp].scaled_C[cohort]))){
@@ -561,8 +562,13 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 	r_DSi = r_DSi_T15 * bm->Tcorr;
 
 	K_nit = K_nit_T15 * bm->Tcorr * pHCorr;
-
-	R_0 = R_0_T15;
+    
+    if (K_nit < 0) {
+        fprintf(bm->logFile, "Time: %e box%d-%d K_nit: %e K_nit_T15: %e Tcorr: %e pHCorr: %e current_PH: %e\n", bm->dayt, bm->current_box, bm->current_layer, K_nit, K_nit_T15, bm->Tcorr, pHCorr, current_PH);
+        
+        
+    }
+    
 	R_D = R_D_T15;
 
 }

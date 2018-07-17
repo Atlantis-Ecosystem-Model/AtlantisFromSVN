@@ -945,14 +945,16 @@ void PrintDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int aid, int lid
     int k;
     
     //if (do_debug && (bm->which_check == sp)) {
-    fprintf(llogfp, "%s-%d SpawnDay: %d AgeDay: %d StartDay: %d EndDay: %d ",
-            FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].Spawn_Now[cohort][qid], EMBRYO[sp].Age_Now[cohort][aid], EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].EndDay[cohort][lid]);
+    if(cohort == 1) {
+        fprintf(llogfp, "%s-%d SpawnDay: %d AgeDay: %d StartDay: %d EndDay: %d ",
+                FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].Spawn_Now[cohort][qid], EMBRYO[sp].Age_Now[cohort][aid], EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].EndDay[cohort][lid]);
     
-    for (k = 0; k < FunctGroupArray[sp].numStocks; k++) {
-        fprintf(llogfp, " VERTembryo-%d %e", k, EMBRYO[sp].Larvae[k][ngene][lid]);
+        for (k = 0; k < FunctGroupArray[sp].numStocks; k++) {
+            fprintf(llogfp, " VERTembryo-%d %e", k, EMBRYO[sp].Larvae[k][ngene][lid]);
+        }
+    
+        fprintf(llogfp, "\n");
     }
-    
-    fprintf(llogfp, "\n");
     
     //}
     
@@ -1011,7 +1013,8 @@ static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int
         MIGRATION[sp].Return_Now[cohort][migrationID] = sp_Migrate_Return;
     }
     
-    if ((do_debug && (sp == bm->which_check)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)) {
+    //if ((do_debug && (sp == bm->which_check)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)) {
+    if (FunctGroupArray[sp].groupType == BIRD) {
         fprintf(llogfp, "Time: %e, sp: %s-%d, MigrateAway%d: %d, MigrateBack%d: %d (migwindow%d: %d, VarTime3: %d, sp_Migrate%d_Time: %d, VarTime4: %d, sp_Migrate%d_Return: %d)\n",
                 bm->dayt, FunctGroupArray[sp].groupCode, cohort, migrationID,
                 MIGRATION[sp].Leave_Now[cohort][migrationID], migrationID,

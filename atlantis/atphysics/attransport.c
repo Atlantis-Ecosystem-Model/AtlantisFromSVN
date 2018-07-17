@@ -407,7 +407,7 @@ FILE * initExportFile(MSEBoxModel *bm) {
     	quit("initExportFile: Can't open %s\n",fname);
 
     /* File title */
-	fprintf(fp, "# Net mass changes for box 0, level 0 due to exchange\n#\n");
+	fprintf(fp, "# Net mass changes for boundary boxes due to exchange\n#\n");
 
 	/* Time column header */
 	fprintf(fp, "## COLUMNS %d\n##\n", bm->ntracer + 1);
@@ -431,13 +431,26 @@ FILE * initExportFile(MSEBoxModel *bm) {
 
 void writeExports(FILE *fp, MSEBoxModel *bm, double ***dtr) {
 	int n = 0;
+    int b, k;
+    double sum = 0.0;
 
 	/* Write time */
 	fprintf(fp, "%.10g", bm->t);
 
+    /* Calc amount exchangd with boundary boxes */
+    for (n = 0; n < bm->ntracer; n++) {
+        sum = 0.0;
+        for (b = 0; b < bm->nbox; b++) {
+            if (bm->boxes[b].type == BOUNDARY) {
+               for (k = 0; k < bm->boxes[b].nz; k++) {
+                   sum +=  dtr[b][k][n];
+               }
+            }
+        }
+    
 	/* Write values */
-	for (n = 0; n < bm->ntracer; n++)
-		fprintf(fp, " %.8g", dtr[0][0][n]);
+		fprintf(fp, " %.8g", sum);
+    }
 
 	/* New line */
 	fprintf(fp, "\n");

@@ -732,7 +732,15 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 				}
 				for (b = 0; b < bm->nbox; b++) {
 					for (k = 0; k < bm->wcnz; k++) {
+                        
+                        //if((this_sp > 45) && (this_sp < 50))
+                        //    fprintf(bm->logFile, "Initialisation of %s box%d-%d starts biomass: %e ", bm->tinfo[i].name, b, k, val[b][k]);
+                        
 						val[b][k] *= bm->init_scalar[this_sp];
+                        
+                        //if((this_sp > 45) && (this_sp < 50))
+                        //    fprintf(bm->logFile, "scalar: %e final biom: %e\n", bm->init_scalar[this_sp], val[b][k]);
+                        
 					}
                     for (k = 0; k < bm->sednz; k++) {
                         val[b][k + bm->wcnz] *= bm->init_scalar[this_sp];
@@ -750,6 +758,9 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 				if (!(_finite(bm->wctr[b][k][i]))) {
 					quit("readBMTracerData - box: %d, layer: %d %s (%d) localpool set to: %e.\n", b, k, bm->tinfo[i].name, i, bm->wctr[b][k][i]);
 				}
+                
+                //if(b == 39))
+                //    fprintf(bm->logFile, "Tracer %s box%d-%d start value %e\n", bm->tinfo[i].name, b, k, val[b][k]);
 			}
 		}
 

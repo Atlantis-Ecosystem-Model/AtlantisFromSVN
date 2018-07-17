@@ -1061,7 +1061,8 @@ void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *localWCFlu
 		*/
 
 		/**
-		if(localWCTracers[i] > 0 && bm->current_box == 1 && bm->current_layer == 1 && (i == 34 || i == 35))
+		//if(localWCTracers[i] > 0 && bm->current_box == 1 && bm->current_layer == 1 && (i == 34 || i == 35))
+        if(bm->current_box == bm->checkbox)
 			fprintf(bm->logFile, "box: %d, layer: %d, %s - bm->atEcologyModule->localTracer[%d] = %.20e, fluxFlag = %d\n",bm->current_box, bm->current_layer, Varname[i], i, localWCTracers[i], Fluxflag[i]);
 		**/
 

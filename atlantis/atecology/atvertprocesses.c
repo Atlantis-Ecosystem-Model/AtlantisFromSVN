@@ -311,7 +311,7 @@ double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort) {
                 else
                     Wgt = (1.0 + FunctGroupArray[species].X_RS[cohort]) * FunctGroupArray[species].sn[cohort];
                 li_a = bm->li_a_invert;
-                li_b = bm->li_b_invert;
+                li_b = 1.0 / bm->li_b_invert;
                 done_it = 1;
             }
         }
@@ -389,6 +389,9 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 	int like_coral = 0;
 	double sp_like, step1;
 
+    //if(verbose)
+    //    printf("Doing vertebrate_Assess_Enviro for %s in box %d\n", FunctGroupArray[guildcase].groupCode, boxin);
+    
 	Box_Rugosity(bm, &bm->boxes[boxin], llogfp);
 
 	habitat_dependent = FunctGroupArray[guildcase].isHabDepend;
@@ -587,7 +590,7 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
                             } else {
                                 //	pred_len = Ecology_Get_Size(bm, guildcase, SN, chrt);
                                 li_a = bm->li_a_invert;
-                                li_b = bm->li_b_invert;
+                                li_b = 1.0 / bm->li_b_invert;
                                 invert_weight = (SN * k_wetdry * 2) / 1000.0;  // We assumed that RN/SN ratio in invertebrates is 1:1. 
                                 pred_len = pow((invert_weight / (li_a + small_num)), li_b);
                             }
@@ -948,13 +951,14 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	 **/
     
 
-    /*
-	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+    /**/
+	//if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+    if (((bm->dayt < 1.0) || (bm->dayt > 294.0)) && (guildcase == 37)) {
 		fprintf(llogfp,
-				"Vert_Mortality outcomes: guildcase = %d, chrt = %d, stage = %d, nums = %e, starving = %e, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, SBtoDR = %.20e, FDStoDR = %.20e, waste = %.20e mO: %e, mS: %e, mE: %e, starving: %e, RelSmother: %e\n",
-				guildcase, chrt, stage, nums, starving, mL, mQ, pred_mort, nat_mort, *mort, SBtoDR, FDStoDR, *waste, mO, mS, mE, starving, RelSmother);
+                "Vert_Mortality outcomes: guildcase = %d, chrt = %d, stage = %d, nums = %e, starving = %e, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, SBtoDR = %.20e, FDStoDR = %.20e, waste = %.20e mO: %e, mS: %e, mE: %e, starving: %e, RelSmother: %e, mortality_scalar: %e\n",
+				guildcase, chrt, stage, nums, starving, mL, mQ, pred_mort, nat_mort, *mort, SBtoDR, FDStoDR, *waste, mO, mS, mE, starving, RelSmother, mortality_scalar);
 	}
-    */
+    /**/
 
 	return;
 
@@ -1399,11 +1403,11 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 	/**
 	if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox)) {
-		 fprintf(llogfp,"Time: %e, box%d-%d, %s-%d, sp_mort: %.20e, Mort_biomass = %.20e\n",
-				 bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, sp_Mortality, Mort_biomass);
+        fprintf(llogfp,"Time: %e, box%d-%d, %s-%d, sp_mort: %.20e, Mort_biomass = %.20e, Weight: %.20e, cell_vol: %.20e\n",
+				 bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, sp_Mortality, Mort_biomass, Weight, bm->cell_vol);
 	 }
-	 **/
-
+	**/
+    
 	/* Check whether overwintering or not */
 	FunctGroupArray[guildcase].speciesParams[overwintering_id] = Check_OverWintering(bm, llogfp, guildcase);
 	if(FunctGroupArray[guildcase].speciesParams[overwintering_id] > 0)
@@ -1423,12 +1427,9 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	}
 	**/
 
-	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + ((double)FunctGroupArray[guildcase].GrazeLive[chrt] + sp_GrazeFeed) * (1.0 - E1_sp) * (1.0 - FDG_sp) + sp_GrazePlant
-			* (1.0 - E2_sp) * (1.0 - FDG_sp) + SPgrazeDL * (1.0 - E3_sp) * (1.0 - FDGDL_sp) + SPgrazeDR * (1.0 - E4_sp) * (1.0 - FDGDR_sp) + Resp;
-	*ProdnDL = (((double)FunctGroupArray[guildcase].GrazeLive[chrt] + sp_GrazeFeed) * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp + SPgrazeDL * (1.0
-			- E3_sp) * FDGDL_sp + SPgrazeDR * (1.0 - E4_sp) * FDGDR_sp + Mort_biomass * FDM_sp) * FDL_sp;
-	*ProdnDR = (((double)FunctGroupArray[guildcase].GrazeLive[chrt] + sp_GrazeFeed) * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp + SPgrazeDL * (1.0
-			- E3_sp) * FDGDL_sp + SPgrazeDR * (1.0 - E4_sp) * FDGDR_sp + Mort_biomass * FDM_sp) * (1.0 - FDL_sp) + sp_Wastes;
+	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + ((double)FunctGroupArray[guildcase].GrazeLive[chrt] + sp_GrazeFeed) * (1.0 - E1_sp) * (1.0 - FDG_sp) + sp_GrazePlant * (1.0 - E2_sp) * (1.0 - FDG_sp) + SPgrazeDL * (1.0 - E3_sp) * (1.0 - FDGDL_sp) + SPgrazeDR * (1.0 - E4_sp) * (1.0 - FDGDR_sp) + Resp;
+	*ProdnDL = (((double)FunctGroupArray[guildcase].GrazeLive[chrt] + sp_GrazeFeed) * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp + SPgrazeDL * (1.0 - E3_sp) * FDGDL_sp + SPgrazeDR * (1.0 - E4_sp) * FDGDR_sp + Mort_biomass * FDM_sp) * FDL_sp;
+	*ProdnDR = (((double)FunctGroupArray[guildcase].GrazeLive[chrt] + sp_GrazeFeed) * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp + SPgrazeDL * (1.0 - E3_sp) * FDGDL_sp + SPgrazeDR * (1.0 - E4_sp) * FDGDR_sp + Mort_biomass * FDM_sp) * (1.0 - FDL_sp) + sp_Wastes;
 
 	/**
 	assert((_finite(*ReleaseNH)));
@@ -1447,14 +1448,15 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 		//Print_Diagnostic_Grazing(bm, llogfp, guildcase, spGRAZEinfo);
 
 	}
-	**/
+	**
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(llogfp,
                 "Time: %e Vertebrate_Activities outcomes: %s-%d, Biomass: %.20e, SN: %.20e, RN: %.20e, NUMS: %.20e, eatBactPB = %.20e, eatBactBB = %.20e, GrazeLive = %.20e, Growth = %.20e, FRCsp = %.20e, Mort = %.20e, ReleaseNH = %.20e, ProdnDL = %.20e, ProdnDR = %.20e\n",
                 bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, Biomass, SN, RN, NUMS, eatBactPB, eatBactBB, *GrazeLive, *Growth, *FRCsp, *Mort, *ReleaseNH, *ProdnDL, *ProdnDR);
 	}
-
+     */
+    
 	return;
 }
 

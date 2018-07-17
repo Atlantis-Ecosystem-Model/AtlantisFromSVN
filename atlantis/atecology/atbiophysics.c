@@ -673,7 +673,7 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 
 	if(bm->flagmodelpH == ph_regression){
 		if(bm->tspCO2 == NULL) {
-			quit("You can not use the setting flagmodelpH = 1 and fail to supply the pCO2 time series\n");
+			quit("You can not use the setting flagmodelpH = %d and fail to supply the pCO2 time series\n", ph_regression);
 		}
 
 		/* Get depth */
@@ -788,7 +788,7 @@ void Box_Rugosity(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	double *Y1; /* Pointer to initial variables of a water column cell */
 
 	if (verbose > 3)
-		printf("Rugosity level assessed\n");
+		printf("Rugosity level assessed for %d\n", pBox->n);
 
 	if(bm->track_rugosity_arag == FALSE) {
 		if(bm->flag_refuge_model == rugosity_refuge_model)
@@ -807,6 +807,8 @@ void Box_Rugosity(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
         Y1[Rugosity_i] = LocalRugosity;
     }
         
+    if (verbose > 3)
+        printf("Leavng rugosity level assessed for %d\n", pBox->n);
 
 	return;
 
