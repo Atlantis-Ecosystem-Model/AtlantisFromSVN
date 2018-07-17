@@ -376,6 +376,14 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 		{ "FLAG_CORAL_OVERGROW", coral_overgrow_id, "_coral_overgrow$", no_checking, 86400.0, SP_MACROPHYTE },
 		{ "FLAG_CORAL_COMPETE", coral_compete_id, "_coral_compete$", no_checking, 1.0, SP_MACROPHYTE },
+        { "FLAG_SPONGE_OVERGROW", sponge_overgrow_id, "_sponge_overgrow$", no_checking, 86400.0, SP_MACROPHYTE },
+        { "FLAG_SPONGE_COMPETE", sponge_compete_id, "_sponge_compete$", no_checking, 1.0, SP_MACROPHYTE },
+        
+        /** Sponge related parameters */
+        { "FLAG_KSMOTHER_B", Ksmother_B_id, "_Ksmother_B$", no_checking, 86400.0, SP_CORAL },
+        { "FLAG_KSMOTHER_A", Ksmother_A_id, "_Ksmother_A$", no_checking, 86400.0, SP_CORAL },
+        { "FLAG_VMAX_DELTASI", Ksmother_B_id, "_Vmax_deltaSi$", no_checking, 86400.0, SP_CORAL },
+        { "FLAG_FM_DELTASI", Ksmother_A_id, "_Km_deltaSi$", no_checking, 86400.0, SP_CORAL },
 
 		/** Rugosity related - from corals and their predators */
 		{ "FLAG_RUG_ERODE", rug_erode_id, "_rug_erode$", no_checking, 86400.0, SP_CORAL },
@@ -383,6 +391,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_RUG_FEEDSCALAR", rugFeedScalar_id, "_rugFeedScalar$", no_checking, 1.0, SP_PREDATOR },
 		{ "FLAG_RUG_FACTOR", rug_factor_id, "_rug_factor$", no_checking, 1.0, SP_RUGOSITY },
 		{ "FLAG_COLH", colony_ha_id, "_colony_ha$", no_checking, 1.0, SP_CORAL },
+        { "FLAG_RUG_ERODE_SPONGE", rug_erode_sponge_id, "_rug_erode_sponge$", no_checking, 86400.0, SP_CORAL },
         
         /** Mangrove and wetlands related */
 		{ "FLAG_MANG_SIZECOEFFT", size_coefft_id, "_mangrove_size_coefft$", no_checking, 1.0, SP_MANGROVE },

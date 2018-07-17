@@ -529,6 +529,14 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[CrecruitC_id], "%s", "_CrecruitC");
 	sprintf(paramStrings[rec_HabDepend_id], "%s", "rec_HabDepend");
 	sprintf(paramStrings[RugCover_scalar_id], "%s", "_RugCover_scalar");
+    
+    sprintf(paramStrings[sponge_overgrow_id], "%s", "_sponge_overgrow");
+    sprintf(paramStrings[sponge_compete_id], "%s", "_sponge_compete");
+    sprintf(paramStrings[Ksmother_A_id], "%s", "_Ksmother_A");
+    sprintf(paramStrings[Ksmother_B_id], "%s", "_Ksmother_B");
+    sprintf(paramStrings[Vmax_deltaSi_id], "%s", "_Vmax_deltaSi");
+    sprintf(paramStrings[Km_deltaSi_id], "%s", "_Km_deltaSi");
+    sprintf(paramStrings[rug_erode_sponge_id], "%s", "_rug_erode_sponge");
 
 	sprintf(cohortParamStrings[rugosity_inc_id], "%s", "_rugosity_inc");
 	sprintf(cohortParamStrings[rugosity_dec_id], "%s", "_rugosity_dec");

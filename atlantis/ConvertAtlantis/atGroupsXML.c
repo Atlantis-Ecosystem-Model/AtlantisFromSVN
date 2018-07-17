@@ -238,6 +238,10 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
             varStr = strtok(NULL, seps);
             Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "numMoveEntries", "", "", varStr);
             
+            /* isBioEroder */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isBioEroder", "", "", varStr);
+            
             /* Mark if the group is a collision risk */
             if(bm->flagindustry_on) {
                 varStr = strtok(NULL, seps);

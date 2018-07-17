@@ -50,6 +50,9 @@
 
  14-05-2012 Beth Fulton
  Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
+ 
+ 17-07-2018 Beth Fulton
+ Corrected teh calculation of case piecewise_pH_id
 
  **/
 
@@ -330,7 +333,7 @@ double Get_pHcorr(MSEBoxModel *bm, int sp, double current_ph) {
         } else if (current_ph >= max_pH){
             ans = pH_const_B;
         } else {
-            ans = pH_const_A + current_ph * (pH_const_B - pH_const_A) / (max_pH - min_pH);
+            ans = pH_const_A + (pH_const_B - pH_const_A) * (current_ph - min_pH) / (max_pH - min_pH);
         }
         break;
 	default:

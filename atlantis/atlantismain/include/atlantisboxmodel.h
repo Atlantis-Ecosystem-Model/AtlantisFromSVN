@@ -599,6 +599,7 @@ typedef enum {
 #define blackwood_rugosity 2
 #define cover_sum_rugosity 3
 #define bozec_rugosity 4
+#define bioerosion_rugosity 5
 
 /* Movement ids */
 #define no_ddepend_id 0
@@ -1825,6 +1826,14 @@ typedef enum {
 	rec_HabDepend_id,
 	RugCover_scalar_id,
     coralID_id,
+    /* Sponge related */
+    sponge_overgrow_id, // Parameterised as daily rate of growth of MA over sponges, smothering. Refer to Ecology paper for the section with macroalgae.
+    sponge_compete_id,  // Limitation to sponge growth from corals and macroalgae
+    Ksmother_B_id,
+    Ksmother_A_id,
+    Vmax_deltaSi_id,    // Vmax to mimic shape of a Michaelis-Menten Si uptake, as per Maldonado et al. (2011)
+    Km_deltaSi_id,      // Km (max concentration of Si)
+    rug_erode_sponge_id, // Daily removal of rugosity from bioeroding sponges only
     /* Aquaculture related */
 	aquacult_feed_id,
 	aquacult_fry_id,
@@ -4652,9 +4661,11 @@ typedef struct {
 	double Kca_const;
 	double K_Ks;
 
-	/* Smothering effects */
+	/* Smothering effects - now moved to a species level parameter */
 	double Ksmother_coefft;
 	double Ksmother_const;
+    
+    int sp_boring_sponges;
 
     /* Pollution effects */
     int use_pollutant_impacts;
@@ -4742,6 +4753,7 @@ typedef struct {
 	int containsBirds;		/* TRUE if the model contains at least one bird */
 	int containsTurf;		/* TRUE if the model contains at least one turf group */
 	int containsCoral; /**< Flag indicating whether coral groups in play or not */
+    int containsSponge; /**< Flag indicating whether sponge groups in play or not */
     int containsMangroves; /**< Flag indicating whether mangrove groups in play or not */
     int containsMarshes; /**< Flag indicating whether marsh groups in play or not */
     int containsBenthos;  /**< Flag indicating InVitro style benthos groups in play or not */

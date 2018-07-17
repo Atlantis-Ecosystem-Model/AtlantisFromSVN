@@ -1321,6 +1321,13 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case CrecruitC_id:
 				case rec_HabDepend_id:
 				case RugCover_scalar_id:
+                case sponge_overgrow_id:
+                case sponge_compete_id:
+                case Ksmother_B_id:
+                case Ksmother_A_id:
+                case Vmax_deltaSi_id:
+                case Km_deltaSi_id:
+                case rug_erode_sponge_id:
                 case aquacult_feed_id:
                 case aquacult_fry_id:
 				case aquacult_age_harvest_id:

@@ -1191,6 +1191,12 @@ static void Read_Primary_Producer_Values(MSEBoxModel *bm, char *fileName, xmlNod
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, coral_overgrow_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, coral_compete_id);
 	}
+    
+    if(bm->containsSponge){
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, sponge_overgrow_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, sponge_compete_id);
+    }
+    
 }
 
 static void Read_Bacteria_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
@@ -1210,6 +1216,7 @@ static void Read_Bacteria_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	k_PB = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "k_PB");
 	k_BB = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "k_BB");
 }
+
 
 /**
  *  \brief Read the bleaching data into the coral species parameters
@@ -1249,7 +1256,7 @@ static void Read_Coral_Calcification_Values(MSEBoxModel *bm, char *fileName, xml
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Calcification");
 	if (attributeGroupNode == NULL)
-		quit("Bleaching attribute group not found in input file %s.\n", fileName);
+		quit("Calcification attribute group not found in input file %s.\n", fileName);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, calcifRefBaseline_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, calcifTconst_id);
@@ -1267,7 +1274,7 @@ static void Read_Coral_ReefGrowth_Values(MSEBoxModel *bm, char *fileName, xmlNod
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "ReefGrowth");
 	if (attributeGroupNode == NULL)
-		quit("Bleaching attribute group not found in input file %s.\n", fileName);
+		quit("ReefGrowth attribute group not found in input file %s.\n", fileName);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, coral_max_accel_trans_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, coral_max_accelA_id);
@@ -1284,13 +1291,14 @@ static void Read_Coral_ReefRecruit_Values(MSEBoxModel *bm, char *fileName, xmlNo
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "ReefRecruit");
 	if (attributeGroupNode == NULL)
-		quit("Bleaching attribute group not found in input file %s.\n", fileName);
+		quit("ReefRecruit attribute group not found in input file %s.\n", fileName);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, CrecruitA_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, CrecruitB_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, CrecruitC_id);
 
 }
+
 
 /**
  *  \brief Read the bleaching data into the coral species parameters
@@ -1301,19 +1309,40 @@ static void Read_Coral_Rugosity_Values(MSEBoxModel *bm, char *fileName, xmlNodeP
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "RugosityModel");
 	if (attributeGroupNode == NULL)
-		quit("Bleaching attribute group not found in input file %s.\n", fileName);
+		quit("RugosityModel attribute group not found in input file %s.\n", fileName);
 
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rug_factor_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rug_erode_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rug_bleacherode_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, colony_ha_id);
-
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rug_erode_sponge_id);
+    
+    
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, rugosity_inc_id);
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, rugosity_dec_id);
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, colony_diam_id);
 
 }
 
+/**
+ *  \brief Read the sponge and smothering related parameters
+ */
+
+static void Read_Sponge_Smother_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+    xmlNodePtr attributeGroupNode;
+    
+    attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "SpongeSmother");
+    if (attributeGroupNode == NULL)
+        quit("SpongeSmother attribute group not found in input file %s.\n", fileName);
+    
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Ksmother_B_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Ksmother_A_id);
+
+    if(bm->containsSponge){
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Vmax_deltaSi_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Km_deltaSi_id);
+    }
+}
 
 /**
  *  \brief Read the data into the coral species parameters
@@ -1337,6 +1366,7 @@ static void Read_Coral_Species_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 	Read_Coral_ReefGrowth_Values(bm, fileName, attributeGroupNode);
 	Read_Coral_ReefRecruit_Values(bm, fileName, attributeGroupNode);
 	Read_Coral_Rugosity_Values(bm, fileName, attributeGroupNode);
+    Read_Sponge_Smother_Values(bm, fileName, attributeGroupNode);
 }
 
 /**

@@ -206,6 +206,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	IceBactIndex = -1;
 
 	bm->containsCoral = 0;
+    bm->containsSponge = 0;
     bm->containsMangroves = 0;
     bm->containsMarshes = 0;
     bm->containsBenthos = 0;
@@ -344,6 +345,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
                 bm->K_num_coral_sp++;
 			}
             
+            if (FunctGroupArray[groupIndex].groupType == SPONGE) {
+                bm->containsSponge = 1;
+            }
+            
 			// Check if mangroves present
             if (FunctGroupArray[groupIndex].groupType == MANGROVES){
                 bm->containsMangroves = 1;
@@ -382,7 +387,13 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLightEffected", &FunctGroupArray[groupIndex].isLightEffected);
             
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isNoiseEffected", &FunctGroupArray[groupIndex].isNoiseEffected);
+            
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "numMoveEntries", &FunctGroupArray[groupIndex].numMoveEntries);
+            
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "isBioEroder", &FunctGroupArray[groupIndex].isBioEroder);
+            
+            if ( FunctGroupArray[groupIndex].isBioEroder )
+                bm->sp_boring_sponges = groupIndex;
 
             if(bm->flagindustry_on) {
             	Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "isCollisionRisk", &FunctGroupArray[groupIndex].isCollisionRisk);

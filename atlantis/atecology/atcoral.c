@@ -8,6 +8,8 @@
  Created:	2/10/2013
  Purpose:	C file for process dealing with coral model developed by Mariska and Beth 2013
  Revisions:
+ 
+    17/07/2018  Beth Fulton - Added sponge processes
 
 
  **/
@@ -22,9 +24,9 @@
 
 Logic of the model was taken from work by Jess Melbourne-Thomas with additional turns elaborated as described below
 See Appendix of
-Melbourne-Thomas, J., Johnson, C.R., Fung, T., Seymour, R.M., Ch�rubin, L.M., Arias-Gonz�lez, J.E. and Fulton, E.A., 2011.
+Melbourne-Thomas, J., Johnson, C.R., Fung, T., Seymour, R.M., Ch�rubin, L.M., Arias-Gonzalez, J.E. and Fulton, E.A., 2011.
 Regional-scale scenario modeling for coral reefs: a decision support tool to inform management of a complex system.
-Ecological Applications 21: 1380�1398.
+Ecological Applications 21: 1380-1398.
 
  */
 
@@ -60,14 +62,21 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
     double P0 = FunctGroupArray[guild].speciesParams[Psa_min_id];
 	double P1 = FunctGroupArray[guild].speciesParams[P_max_internal_id];
     double mS_SP = Acidif_Mort(bm, guild);
+    int is_sponge = 0;
+    
+    if ( FunctGroupArray[guild].groupType == SPONGE )
+        is_sponge = 1;
     
     if (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[threshdepth_id]))
         local_mum *= FunctGroupArray[guild].speciesParams[depmum_scalar_id];
 
-    /* Find macralgal over_growth rate */
+    /* Find macralgal over_growth rate - effectively a linear mortality term */
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].groupType == PHYTOBEN) {
-			over_growth_rate += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[coral_overgrow_id]);
+            if ( is_sponge )
+                over_growth_rate += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[sponge_overgrow_id]);
+            else
+                over_growth_rate += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[coral_overgrow_id]);
 		}
 	}
 
@@ -215,12 +224,12 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 
 
 /**
- *	\brief Coral metabolic, consumption and waste processes
+ *	\brief Coral metabolic, consumption and waste processes. Also contains sponge growth - including Si limitation of heterotrophic sponges
  *
  */
 void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double SPmax, double IRR,
 		double area_hab, double E_SP, double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, double sedbact_DL, double sedbact_DR,
-		double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR, double DLsed, double DRsed, double sed_level, double ***spGRAZEinfo) {
+		double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR, double DLsed, double DRsed, double Si, double sed_level, double ***spGRAZEinfo) {
 
 	double SPgrazePB, SPgrazeBB, SPgrazeDR, SPgrazeDL, SPprodnDET, current_calcification, step1, step2, step3, smother_effect;
 	double FDG_SP = FunctGroupArray[guild].speciesParams[FDG_id];
@@ -236,6 +245,12 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	double prop_feeding = 1.0;
 	double calcification_scalar = 1.0;
 	double sp_GrazeFeed = 0.0;
+
+    double Ksmother_coefft = FunctGroupArray[guild].speciesParams[Ksmother_B_id]; /* This is for smothering from sediments. Can this become a species parameter? */
+    double Ksmother_const = FunctGroupArray[guild].speciesParams[Ksmother_A_id];
+    double Vmax_deltaSi = FunctGroupArray[guild].speciesParams[Vmax_deltaSi_id]; /* This and the below ones are for Si limitation */
+    double Km_deltaSi = FunctGroupArray[guild].speciesParams[Km_deltaSi_id];
+    double delta_Si = 1.0;
 
 	char code[100];
 	int habitat;
@@ -290,24 +305,27 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 		prop_feeding = prop_light_feed;
 
 	/* Check to see calcification effects (so can bring in acidification) */
-	step1 = calcif_Tconst - ((calcif_Tcoefft * (H2Otemp - calcifTopt) * (H2Otemp - calcifTopt)) / calcifTopt);
-	step2 = calcif_lambda * H2Otemp / calcifTopt;
-	if(current_ARAG < 1.0) {
-	    step3 = small_num;
-	    if(bm->cont_warn || bm->newmonth)
-	        warn("aragonite has dropped below 1.0 in box %d-%d\n", bm->current_box, bm->current_layer);
-	} else{
-	    step3 = pow((current_ARAG - 1.0), step2);
-	}
+    calcification_scalar = 1.0;
+    if(FunctGroupArray[guild].groupType == CORAL) { /* Pointing at corals only, not sponges */
+        step1 = calcif_Tconst - ((calcif_Tcoefft * (H2Otemp - calcifTopt) * (H2Otemp - calcifTopt)) / calcifTopt);
+        step2 = calcif_lambda * H2Otemp / calcifTopt;
+        if(current_ARAG < 1.0) {
+            step3 = small_num;
+            if(bm->cont_warn || bm->newmonth)
+                warn("aragonite has dropped below 1.0 in box %d-%d\n", bm->current_box, bm->current_layer);
+        } else{
+            step3 = pow((current_ARAG - 1.0), step2);
+        }
 
-	current_calcification = step1 * step3;
-	calcification_scalar = current_calcification / calcif_ref_baseline;
+        current_calcification = step1 * step3;
+        calcification_scalar = current_calcification / calcif_ref_baseline;
+    }
 
 	/* Check for sediment smothering - energy going to cleaning self instead */
 	if(sed_level > 0.0) {
-        step1 = -1.0 * bm->Ksmother_coefft * log(sed_level) - bm->Ksmother_const;
+        step1 = -1.0 * Ksmother_coefft * log(sed_level) - Ksmother_const;
         smother_effect = 1.0 + step1;
-		//smother_effect = -bm->Ksmother_coefft * log10(sed_level) + bm->Ksmother_const;   // Old relationship
+		//smother_effect = -Ksmother_coefft * log10(sed_level) + Ksmother_const;   // Old relationship
 	} else
 		smother_effect = 1.0;
     
@@ -316,9 +334,16 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 		smother_effect = 0.0;
 	if(smother_effect > 1.0)
 		smother_effect = 1.0;
+    
+    /* Si limitation for sponge groups. The following should affect only heterotrophic sponges - which must be marked as isSiliconDep in the Groups.csv file.
+     Phototrophic will be limited in photosynthesis calcualtions. Will need tests to see if this chokes them too much */
+    if (FunctGroupArray[guild].isSiliconDependant) { /* Sponges should be the only Si-dependent group this is applied to */
+        delta_Si = (Si * Vmax_deltaSi) / (Km_deltaSi + Si); /* following kinetics reported by Maldonado et al. 2011 Scientific Reports */
+    }
+
 
 	FunctGroupArray[guild].grazing[cohort] = (double)FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL + sp_GrazeFeed;
-	FunctGroupArray[guild].growth[cohort] += (((E_SP * ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL) * prop_feeding * calcification_scalar * smother_effect) * smLayerThick);  // epibenthos need to set back to m-2
+	FunctGroupArray[guild].growth[cohort] += (((E_SP * ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL) * prop_feeding * calcification_scalar * smother_effect * delta_Si) * smLayerThick);  // epibenthos need to set back to m-2
 
     if( (guild == bm->which_check) && (bm->dayt > bm->checkstart) && (bm->current_box == bm->checkbox )) {
         fprintf(llogfp, "Time: %e box%d-%d %s-%d growth: %e, E_SP: %e, Graze:ive: %e sp_GrazeFeed: %e, EDR_SP: %e SPgrazeDR: %e EDL_SP: %e SPgrazeDL: %e prop_feeding: %e calcification_scalar: %e smother_effect: %e smLayerThick: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].growth[cohort], E_SP, ((double)FunctGroupArray[guild].GrazeLive[cohort]), sp_GrazeFeed, EDR_SP, SPgrazeDR, EDL_SP, SPgrazeDL, prop_feeding, calcification_scalar, smother_effect, smLayerThick);
@@ -540,13 +565,15 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
  *
  *	Calculated using
  *	Blackwood et al 2011. A model-based approach to determine the long-term effects
- *  of multiple interacting stressors on coral reefs. Ecological Applications, 21: 2722�2733
+ *  of multiple interacting stressors on coral reefs. Ecological Applications, 21: 2722-2733
  *
  *	equation d(rugosity)/dt = rate_rugosity_prod_by_growing_corals * living_coral_cover * (3.0 - rugosity)
  *	                          - rate_rugosity_lost_bioreosion * (1.0 - living_coral_cover) * (rugosity - 1.0)
  *
  *	Rugosity should be an EPI tracer, but at present all physiochemical properties are stored as straight
  *	tracers so pretend it is in the lowest layer of the water column for now.
+ *
+ *  Updated to allow for bioerosion by sponges
  *
  */
 double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, int sp_level_calc){
@@ -557,6 +584,11 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
     int stage = FunctGroupArray[guild].cohort_stage[cohort];
     
     double ans = 0;
+    double delta_rug = 0.0; // this is the increase in rugosity
+    double rug_erode_grazers = 0.0; // these are for the bioerosion bit
+    double rug_erode_sponges = 0.0;
+    double rate_rug_erode, rate_rug_erode_sponge, cover_boring_sponges, rug_erode_other, OA_enhancer;
+    
     
     //fprintf(llogfp, "Time %e box%d-%d rate_rug_growth: %e\n", bm->dayt, bm->current_box, bm->current_layer, rate_rug_growth);
 
@@ -646,7 +678,7 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
         }
     } else {
         if (!bm->current_layer) {
-            if ( bm->flag_rugosity_model== mechanistic_rugosity ) { /* Model details from Blackwood et al 2011 */
+            if ( bm->flag_rugosity_model == mechanistic_rugosity ) { /* Model details from Blackwood et al 2011 */
                 rate_rug_growth = FunctGroupArray[guild].cohortSpeciesParams[stage][rugosity_inc_id] * 86400.0; // Note that the 86400.0 is used here as the rug_growth_rate is s-1 but growth rate is too so was getting s-2 in effect - TODO: May need some more thought
                 
                 // Rugosity increase due to growth, related to size-based cohort so get greater increase of rugosity due to growth of largest (height wise) coral stages
@@ -657,6 +689,8 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                 
                 // The * 86400.0 on the mortality rate is so it is no longer per second as the rug_bleacherode is, we can't remove the per second from the rug_bleacherode as it also multiples the PropUnBleached which is not a per second value (so the rug_bleacherode must be per second)
                 
+                ans = (rug_growth - rug_erode);
+
                 /**
                 if(bm->newmonth){
                     fprintf(llogfp, "Time %e box%d-%d rugosity: %e rug_growth: %e rug_erode: %e\n", bm->dayt, bm->current_box, bm->current_layer,
@@ -676,8 +710,38 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                 
                 // Erosion by cryptic species (just related to area of coral cover) + any due to direct consumption
                 rug_erode =  FunctGroupArray[guild].speciesParams[rug_erode_id] * (1.0 - CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box]) * (LocalRugosity - 1.0);
+                
+                ans = (rug_growth - rug_erode);
+
+            } else if ( bm->flag_rugosity_model == bioerosion_rugosity ) { /* Blackwood model et al 2011 updated for sponge bioeroders */
+                rate_rug_growth = FunctGroupArray[guild].cohortSpeciesParams[cohort][rugosity_inc_id]; // rugosity growth for this species
+                rate_rug_erode = FunctGroupArray[guild].speciesParams[rug_erode_id]; // amount of rugosity contributed by this species eroded by everything that is not a sponge or a grazer (e.g. worms, microborers, bivalves)
+                rate_rug_erode_sponge = FunctGroupArray[guild].speciesParams[rug_erode_sponge_id]; // amount of rugosity contributed by this species eroded by sponges
+                
+                // Rugosity increase
+                rug_growth = rate_rug_growth * CORALREEF[guild].PropUnBleached[cohort][bm->current_box] * bm->coveramt[FunctGroupArray[guild].coverID][bm->current_box] * (bm->max_rugosity - LocalRugosity); //  this attempts to include cover (C in Blackwood)
+                
+                // Bioerosion from scrapers and sponges
+                cover_boring_sponges = bm->coveramt[FunctGroupArray[bm->sp_boring_sponges].coverID][bm->current_box];
+                rug_erode_sponges = rate_rug_erode_sponge * cover_boring_sponges * (1.0 - (CORALREEF[guild].PropUnBleached[cohort][bm->current_box] * bm->coveramt[FunctGroupArray[guild].coverID][bm->current_box])) * (LocalRugosity - 1.0);  // this scales total bioerosion rate by the abundance of bioeroding sponges
+                rug_erode_other = rate_rug_erode * (1.0 - (CORALREEF[guild].PropUnBleached[cohort][bm->current_box] * bm->coveramt[FunctGroupArray[guild].coverID][bm->current_box])) * (LocalRugosity - 1.0); // baseline erosion from other borers, not scaled
+                rug_erode_grazers = CORALREEF[guild].RugosityEaten[cohort][bm->current_box]; // rugosity of this species eaten by all its grazers combined as resolved in Eat(). ** Not a rate like the other two **
+                // now sum all terms together
+                
+                // bring in Ocean acidification enhancer as 1 / pHCorr, this will depend on pHCorr's shape.
+                OA_enhancer = (1.0 / FunctGroupArray[bm->sp_boring_sponges].pHcorr);
+                
+                /* See Schoenberg et al (2017). Bioerosion is expected to increase linearly (with thresholds). Hence we apply the same coefficient calculated
+                 for sponges to both sponge bioerosion and other bioerosion.
+                 
+                 Bioerosion from scraping is not expected to significantly increase (Schoenberg et al. 2017) */
+                
+                rug_erode = (rug_erode_sponges + rug_erode_other) * OA_enhancer;
+                delta_rug = rug_growth - rug_erode;
+                
+                /* Find final state - bringing in grazers */
+                ans = (delta_rug + LocalRugosity) - rug_erode_grazers;
             }
-            ans = (rug_growth - rug_erode);
             
             if (bm->flag_georugosity) {
                 if(ans < bm->boxes[bm->current_box].base_rugosity)
@@ -716,7 +780,16 @@ void Destroy_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogf
 }
 
 /**
- *	\brief Coral space competition with phytobenthos (and other benthic habitat groups)
+ *	\brief Coral and sponge space competition with phytobenthos (and other benthic habitat groups)
+ *
+ * Routine modified to capture 3-way interactions between sponges, corals and algae. This compounds the space limitation
+ * calculated by Get_Species_Area_Hab(), by capturing specific relationships between dominant (or focal) benthic groups. Main additions:
+ *
+ *      1. Sponges can limit coral growth, at a rate decided by XXX_coral_compete.
+ *      2. Corals are aided by turf and also CCA
+ *      3. Macroalgae can limit sponge growth, according to the parameter XXX_sponge_compete
+ *      4. Corals can limit sponge growth, also using the parameter XXX_sponge_compete
+ *      5. Sponges are not aided by turf, but they may be aided by CCA (Whalan et al. 2012). The more CCA, the more space available for sponges to recruit
  *
  */
 
@@ -726,20 +799,31 @@ double Coral_Space_Competition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 	double facilitate_space = 0.0;
 	int sp;
     int stage = FunctGroupArray[guild].cohort_stage[cohort];
+    int is_sponge = 0;
+    
+    if ( FunctGroupArray[guild].groupType == SPONGE )
+        is_sponge = 1;
+    
     
 	/* Find macralgal competitors */
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if (FunctGroupArray[sp].isCover == TRUE) {
 			if(FunctGroupArray[sp].groupType == PHYTOBEN) {
-				compete_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[coral_compete_id]);
+                if( is_sponge )
+                    compete_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[sponge_compete_id]);
+                else
+                    compete_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[coral_compete_id]);
 			} else if(bm->flag_competing_epiff && (bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID] <= 0.0)){
                 compete_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * fabs(bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID]));
             }
                 
             
-	/* Turf facilitation */
+	/* Turf and CCA facilitation */
 			if(bm->containsTurf && (FunctGroupArray[sp].groupType == TURF)) {
-				facilitate_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[coral_compete_id]);
+                if( is_sponge )
+                    facilitate_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[sponge_compete_id]);
+                else
+                    facilitate_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[coral_compete_id]);
 			} else if(bm->flag_competing_epiff && (bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID] > 0.0)){
                 facilitate_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID]);
             }
