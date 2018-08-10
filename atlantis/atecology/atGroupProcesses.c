@@ -1169,6 +1169,9 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 	 * in Imvertebrate_activites*/
 	mL_other = (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id];
 
+    /*
+    fprintf(llogfp,"Time: %e box%d-%d doing %s - active: %e, mindepth: %e, maxdepth: %e, maxtotdepth: %e, current_depth: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, FunctGroupArray[guild].speciesParams[active_id], FunctGroupArray[guild].speciesParams[mindepth_id], FunctGroupArray[guild].speciesParams[maxdepth_id], FunctGroupArray[guild].speciesParams[maxtotdepth_id], current_depth);
+    */
     if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
     		(current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
     		current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]) &&
@@ -1797,7 +1800,10 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 	double loss;
 	double avail_Ice_Bact = 0.0;
-
+    
+    /*
+    fprintf(llogfp,"Time: %e box%d-%d doing %s - active: %e, mindepth: %e, maxdepth: %e, maxtotdepth: %e, current_depth: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, FunctGroupArray[guild].speciesParams[active_id], FunctGroupArray[guild].speciesParams[mindepth_id], FunctGroupArray[guild].speciesParams[maxdepth_id], FunctGroupArray[guild].speciesParams[maxtotdepth_id], current_depth);
+     */
 	/* Check that we are within the acceptable depth range for this group */
     if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
     		(current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&

@@ -260,10 +260,6 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 		//sel = Get_Selectivity(bm, sp, stage, nf, li, sel_curve, 0.0, 0.0); // Replaced with Get_Catch_Selectivity() for consistency with other fishing options
         sel = Get_Catch_Selectivity(bm, sp, stage, nf, li, &gear_change_scale, &sel_curve);
         
-        if((sp == 2) && (nf == 2))
-            printf("Time: %e box%d-%d %s-%d stage %d fishery %d li: %e sel_curve: %d\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, chrt, stage, nf, li, sel_curve);
-
-
 	} else {
 		sel = 1.0;
 
@@ -724,6 +720,7 @@ double Get_addlsm_Scale(MSEBoxModel *bm, int guildcase, int nf, double addlsm, d
 				sel2 = exp(step2);
 				sel = max(sel1, sel2);
 				returnValue = sel - sel_temp;
+                break;
             case q_binormal_id: /* Bimodal assymetric "normal" selectivity curve based on size */
                 sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id];
                 sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id];

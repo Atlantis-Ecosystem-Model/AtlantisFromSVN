@@ -397,6 +397,7 @@ void readSelChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *
 		free(values);
 	}
 	free(nodeName);
+
 }
 
 void readDiscardChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int paramID) {
@@ -580,6 +581,13 @@ void readFisheryScenarioFlags(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Scenario_Flags");
 
+    bm->flagchangediscard = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagchangediscrd"));
+    bm->flagchangesel = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagchangesel"));
+    bm->flagchangeF = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagchangeF"));
+    bm->flagchangeq = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagchangeq"));
+    bm->flagchangep = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagchangep"));
+    bm->flagchangeswept = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagchangeswept"));
+    
 	Util_XML_Read_Fishery_Param(bm, fileName, attributeGroupNode, flagchangeSEL_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, attributeGroupNode, flagchangeP_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, attributeGroupNode, flagchangeSWEPT_id);
@@ -825,22 +833,22 @@ void readFisheryChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) 
 
 	Util_XML_Read_Fishery_Param(bm, fileName, selGroupNode, SEL_num_changes_id);
 
-	/* Get the max number of changes, allocate a big enough array and load the values */
+    /* Get the max number of changes, allocate a big enough array and load the values */
 
 	SEL_max_num_changes = 1;
 	if (bm->flagchangesel)
 		SEL_max_num_changes = Manage_Get_Max_Fishery_Param(bm, SEL_num_changes_id) + 1;
 
 	SELchange = Util_Alloc_Init_3D_Double(4, SEL_max_num_changes, bm->K_num_fisheries, 0.0);
-
-	/* not sure about the grouping of these nodes */
+    
+    /* not sure about the grouping of these nodes */
 	selGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Selectivity_Change");
 
 	readSelChangeXML(bm, fileName, selGroupNode, "Start", start_id);
 	readSelChangeXML(bm, fileName, selGroupNode, "NewCurve", selcurvechange_id);
 	readSelChangeXML(bm, fileName, selGroupNode, "ConstantValueAddition", addlsm_id);
 	readSelChangeXML(bm, fileName, selGroupNode, "SigmaValueAddition", addsigma_id);
-
+    
 	/* */
 	selGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Coverage_Change");
 
@@ -935,6 +943,9 @@ int Read_Harvest_Parameters(MSEBoxModel *bm, char *filename) {
 	readFishingGearXML(bm, filename, inputDoc->children);
 
 	readFisheryChangeXML(bm, filename, inputDoc->children);
+    
+    
+
     
 	if(bm->flag_aquacult_on)
 		readAquacultValues(bm, filename, inputDoc->children);
