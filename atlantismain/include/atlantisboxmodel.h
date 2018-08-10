@@ -3819,6 +3819,7 @@ typedef struct {
 	int flag_replicated_old; /* Flag to allow modellers to replicate the results of the old bec_dev version of the code. We will remove this asap. */
     int flag_old_embryo_init; /* Flag to use the old means of having embryoes carried over from spawning pre-model start */
     int flag_replicate_old_calendar; /* Flag to allow modellers to replicate the results of the old way of doing the aging and spawning calendar dates */
+    int flag_sanity_check; /* Flag to trigger sanity checks in the demographics code */
     
 	/**@name
 	 * Model Time variables

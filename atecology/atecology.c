@@ -2507,7 +2507,6 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 				if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0 || FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PWN) {
 					if(FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
 						continue;
-
 					for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++){
 						Call_Group_Process_Function(bm, llogfp, EPIFAUNA, guild, cohort, boxLayerInfo);
 					}
