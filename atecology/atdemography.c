@@ -1354,7 +1354,7 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 	double enviro_scalar = 1.0;
 	double pHscalar = 1.0;
 	double Tscalar = 1.0;
-    int recruit_sp = (int) (FunctGroupArray[species].speciesParams[flagrecruit_id]);
+    //int recruit_sp = (int) (FunctGroupArray[species].speciesParams[flagrecruit_id]);
 
 	/* pH contribution */
 	pHscalar = (FunctGroupArray[species].pHcorr - 1.0);
