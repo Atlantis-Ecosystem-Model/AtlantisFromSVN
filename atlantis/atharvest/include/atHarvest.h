@@ -85,7 +85,6 @@ extern double ***SWEPTchange;
 extern double ****mFCchange;
 
 extern double ****DISCRDchange;
-extern double **CatchSum;
 extern double **OldCatchSum;
 extern int *checkedBox;
 

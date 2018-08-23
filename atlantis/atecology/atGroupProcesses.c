@@ -1304,7 +1304,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 	double *tracerArray = getTracerArray(boxLayerInfo, habitatType);
 	double hO_SP = 1.0;
 	double O2 = tracerArray[Oxygen_i];
-	double sed_level = tracerArray[SED_i];
+	double sed_level = 0.0;
 	double E2_sp = FunctGroupArray[guild].speciesParams[E2_id];
 	double bact_DL = 0, bact_DR = 0, sedbact_DL = 0, sedbact_DR = 0;
 	double eatBiomass = -1;
@@ -1316,6 +1316,9 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
     
     if(verbose)
         fprintf(llogfp,"Doing Coral_Process\n");
+    
+    if(bm->flagIsEstuary)
+        sed_level = tracerArray[SED_i];
     
 	if ( FunctGroupArray[guild].groupAgeType == BIOMASS )
 		spawn_now = 0;
@@ -1364,6 +1367,9 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
     fprintf(llogfp,"Time: %e box%d-%d doing %s - active: %e, mindepth: %e, maxdepth: %e, maxtotdepth: %e, current_depth: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, FunctGroupArray[guild].speciesParams[active_id], FunctGroupArray[guild].speciesParams[mindepth_id], FunctGroupArray[guild].speciesParams[maxdepth_id], FunctGroupArray[guild].speciesParams[maxtotdepth_id], current_depth);
      */
 
+    /*
+    fprintf(llogfp,"Time: %e box%d-%d doing %s - active: %e, mindepth: %e, maxdepth: %e, maxtotdepth: %e, current_depth: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, FunctGroupArray[guild].speciesParams[active_id], FunctGroupArray[guild].speciesParams[mindepth_id], FunctGroupArray[guild].speciesParams[maxdepth_id], FunctGroupArray[guild].speciesParams[maxtotdepth_id], current_depth);
+    */
     if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
     		(current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
     		current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]) &&
@@ -2047,13 +2053,13 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
     int is_constrained = 0;
     double this_min, this_max, step1;
 
-    if(verbose)
-        fprintf(llogfp,"Doing Epibenthic_Invert_Process\n");
-
+    
     /*
     fprintf(llogfp,"Time: %e box%d-%d doing %s - active: %e, mindepth: %e, maxdepth: %e, maxtotdepth: %e, current_depth: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, FunctGroupArray[guild].speciesParams[active_id], FunctGroupArray[guild].speciesParams[mindepth_id], FunctGroupArray[guild].speciesParams[maxdepth_id], FunctGroupArray[guild].speciesParams[maxtotdepth_id], current_depth);
      */
-     
+    if(verbose)
+        fprintf(llogfp,"Doing Epibenthic_Invert_Process\n");
+
 	/* Check that we are within the acceptable depth range for this group */
     if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
     		(current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&

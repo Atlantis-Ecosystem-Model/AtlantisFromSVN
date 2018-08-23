@@ -995,7 +995,8 @@ typedef enum {
 	max_num_sp_id,
 	flagchangeEFF_id,
 	EFF_num_changes_id,
-	flagseasonal_id,
+    flagseasonal_id,
+    flag_framebased_id,
 	mEff_max_id,
 	mEff_a_id,
 	flagmpa_id,
@@ -4289,6 +4290,7 @@ typedef struct {
 	int flag_replicated_old; /* Flag to allow modellers to replicate the results of the old bec_dev version of the code. We will remove this asap. */
     int flag_old_embryo_init; /* Flag to use the old means of having embryoes carried over from spawning pre-model start */
     int flag_replicate_old_calendar; /* Flag to allow modellers to replicate the results of the old way of doing the aging and spawning calendar dates */
+    int flag_sanity_check; /* Flag to trigger sanity checks in the demographic code */
     
 	/**@name
 	 * Model Time variables
@@ -4752,14 +4754,15 @@ typedef struct {
 	int containsMammals;	/* TRUE if the model contains at least one mammal */
 	int containsBirds;		/* TRUE if the model contains at least one bird */
 	int containsTurf;		/* TRUE if the model contains at least one turf group */
-	int containsCoral; /**< Flag indicating whether coral groups in play or not */
+    int containsCoral; /**< Flag indicating whether coral groups in play or not */
     int containsSponge; /**< Flag indicating whether sponge groups in play or not */
     int containsMangroves; /**< Flag indicating whether mangrove groups in play or not */
     int containsMarshes; /**< Flag indicating whether marsh groups in play or not */
     int containsBenthos;  /**< Flag indicating InVitro style benthos groups in play or not */
     
     int containsShipping; /**< Flag indicating whetehr or not the model contains shipping explicitly or not */
-    
+
+    int flagpassivetracer; /**<Flag allowing for passive transport tracking */
     int flag_wetlands_model;  /* What kind of wetlands model to include - off (0), simple (1) or complex (2) */
 
     int need_preyamt; /* Marker to show need to calculate preyamtfor movement option */

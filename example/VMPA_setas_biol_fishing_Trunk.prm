@@ -11894,7 +11894,9 @@ PIN_min_spawn_temp 4
 WDG_min_spawn_temp 4                         
 WHB_min_spawn_temp 4                         
 WHS_min_spawn_temp 4                         
-WHT_min_spawn_temp 4                         
+WHT_min_spawn_temp 4
+                         
+CEP_min_spawn_temp 4                         
 
 FPS_max_spawn_temp 21                         
 FPL_max_spawn_temp 25                         
@@ -11930,7 +11932,9 @@ PIN_max_spawn_temp 25
 WDG_max_spawn_temp 25                         
 WHB_max_spawn_temp 25                         
 WHS_max_spawn_temp 25                         
-WHT_max_spawn_temp 25    
+WHT_max_spawn_temp 25
+                         
+CEP_max_spawn_temp 25    
 
 
 # Minimum and maximum spawning salinities

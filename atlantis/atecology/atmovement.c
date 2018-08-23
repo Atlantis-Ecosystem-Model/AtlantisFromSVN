@@ -819,7 +819,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	}
 
 	/**
-    if ((bm->which_check <= bm->K_num_tot_sp) && (FunctGroupArray[bm->which_check].isVertebrate == TRUE)){
+   // if ((bm->which_check <= bm->K_num_tot_sp) && (FunctGroupArray[bm->which_check].isVertebrate == TRUE)){
+		//sp = bm->which_check;
+    if (bm->which_check <= bm->K_num_tot_sp) {
 		for (ij = 0; ij < bm->nbox; ij++) {
 			if (bm->boxes[ij].type != BOUNDARY) {
 				for (k = 0; k < bm->boxes[ij].nz; k++) {
@@ -834,10 +836,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				}
 			}
 		}
-
-        for (n = 0; n < FunctGroupArray[bm->which_check].numCohortsXnumGenes; n++) {
-            fprintf(llogfp, "START Time: %e, %s-%d totden: %.20e\n", bm->dayt, FunctGroupArray[bm->which_check].groupCode, n, totden[bm->which_check][n]);
-        }
+	}
+    for (n = 0; n < FunctGroupArray[bm->which_check].numCohortsXnumGenes; n++) {
+        fprintf(llogfp, "START Time: %e, %s-%d totden: %.20e\n", bm->dayt, FunctGroupArray[bm->which_check].groupCode, n, totden[bm->which_check][n]);
     }
 	**/
 
@@ -2288,7 +2289,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom,newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
 										newden[sp][n][k][ij], bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], spmigrate, newtotden_sum[n]);
 							}
-                            }
 							**/
 
 							/* Update home range information for those species using home ranges */

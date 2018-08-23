@@ -2395,6 +2395,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
                                     break;
                                 case EPIFAUNA:
                                     this_bio = initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+                                    sp_scalar *= wcLayerThick; // To get in to mg m-2 from mg-3
                                     break;
                                 case LAND_BASED:
                                     this_bio = initialLandBiomass[FunctGroupArray[guild].totNTracers[cohort]];
@@ -2552,7 +2553,6 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 				if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0 || FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PRAWN) {
 					if(FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
 						continue;
-
 					for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++){
 						Call_Group_Process_Function(bm, llogfp, EPIFAUNA, guild, cohort, boxLayerInfo);
 					}

@@ -150,6 +150,9 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 
 					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
 						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
+                        
+                        fprintf(bm->logFile,"%s-%d cohortSpeciesParams for mL (paramID %d, index %d) is %e as values %e divider %e\n", FunctGroupArray[guild].groupCode, cohort, paramID, index, FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID], values[cohort], cohortSpeciesParamStructArray[paramID].divider);
+
 					}
 					free(values);
 				} else {
@@ -171,6 +174,9 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 
 					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
 						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
+                        
+                        fprintf(bm->logFile,"%s-%d cohortSpeciesParams for mQ (paramID %d, index %d) is %e as values %e divider %e\n", FunctGroupArray[guild].groupCode, cohort, paramID, index, FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID], values[cohort], cohortSpeciesParamStructArray[paramID].divider);
+                        
                         if(values[cohort] > 1.0)
                             quit("It does not make sense to have a mortality greater than 1.0 (%e) for %s stage %d\n", values[cohort], FunctGroupArray[guild].groupCode, cohort);
 					}
@@ -226,7 +232,10 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 						}
 
 						for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
-							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
+							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[index].divider;  // Note need t use index here for the divider call as paramID != index for these params whereas it does for mL and mQ by coincidence
+                            
+                            fprintf(bm->logFile,"%s-%d cohortSpeciesParams for rug/col_diam (paramID %d, index %d) is %e as values %e divider %e\n", FunctGroupArray[guild].groupCode, cohort, paramID, index, FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID], values[cohort], cohortSpeciesParamStructArray[paramID].divider);
+
 						}
 						free(values);
 					} else {

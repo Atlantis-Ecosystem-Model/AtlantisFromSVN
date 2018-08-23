@@ -28,7 +28,8 @@ WARN += -Wno-unused-parameter
 WARN += -Wuninitialized
 WARN += -Warray-bounds
 WARN += -Wno-error=pointer-bool-conversion
-WARN += -Wno-unused-but-set-variable
+#WARN += -Wno-unused-but-set-variable
+#WARN += -Wno-error=pointer-bool-conversion
 
 # if using clang then turn this on and use the Wconditional-uninitialized warning.
 #CC = clang
@@ -48,6 +49,7 @@ WARN += -Wno-unused-but-set-variable
 #WARN += -Wno-float-equal
 #WARN += -Wmaybe-uninitialized
 
+#WARN += -Wno-unused-but-set-variable
 #WARN += -Wno-error=unused-variable
 #-Wswitch-default
 #WARN += -Werror

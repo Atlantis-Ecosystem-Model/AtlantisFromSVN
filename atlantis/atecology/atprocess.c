@@ -1325,9 +1325,8 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
     //if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
     if ((FunctGroupArray[guild].groupType == PRAWN) && (bm->current_box == bm->checkbox)) {
 		fprintf(llogfp, "Time: %e, box%d-%d Invert_Activities outcomes: %s-%d, SP = %.20e, SPgrazePB = %.20e, SPgrazeBB = %.20e, GrazeLive = %.20Le, mortality = %.20e, grazing = %.20e, growth = %.20e, smLayerThick: %e, smLayerThickreleaseNH = %.20e, prodnDL = %.20e, prodnDR = %.20e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, SP, SPgrazePB, SPgrazeBB, FunctGroupArray[guild].GrazeLive[cohort], FunctGroupArray[guild].mortality[cohort], FunctGroupArray[guild].grazing[cohort], FunctGroupArray[guild].growth[cohort], smLayerThick, FunctGroupArray[guild].releaseNH[cohort], FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].prodnDR[cohort]);
-	}
-    **/
-
+    }
+    */
 	return;
 }
 

@@ -117,10 +117,10 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_RALPHA", Ralpha_id, "^Ralpha_", no_checking, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_PP", PP_id, "^PP_", no_checking, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_LOG_MULT", log_mult_id, "_log_mult$", no_checking, 1.0, SP_AGE_STRUCTURED },
-        { "FLAG_MIN_SPAWN_TEMP", min_spawn_temp_id, "_min_spawn_temp$", no_checking, 1.0, SP_AGE_STRUCTURED },
-        { "FLAG_MAX_SPAWN_TEMP", max_spawn_temp_id, "_max_spawn_temp$", no_checking, 1.0, SP_AGE_STRUCTURED },
-        { "FLAG_MIN_SPAWN_SALT", min_spawn_salt_id, "_min_spawn_salt$", no_checking, 1.0, SP_AGE_STRUCTURED },
-        { "FLAG_MAX_SPAWN_SALT", max_spawn_salt_id, "_max_spawn_salt$", no_checking, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_MIN_SPAWN_TEMP", min_spawn_temp_id, "_min_spawn_temp$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_MAX_SPAWN_TEMP", max_spawn_temp_id, "_max_spawn_temp$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_MIN_SPAWN_SALT", min_spawn_salt_id, "_min_spawn_salt$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_MAX_SPAWN_SALT", max_spawn_salt_id, "_max_spawn_salt$", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_PROP_SPAWNLOST", prop_spawn_lost_id, "^prop_spawn_lost_", no_checking, 1.0, SP_AGE_STRUCTURED_BIOMASS },
 		{ "FLAG_JACKA", jack_a_id, "^jack_a_", no_checking, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_JACKB", jack_b_id, "^jack_b_", no_checking, 1.0, SP_AGE_STRUCTURED },
@@ -382,8 +382,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
         /** Sponge related parameters */
         { "FLAG_KSMOTHER_B", Ksmother_B_id, "_Ksmother_B$", no_checking, 86400.0, SP_CORAL },
         { "FLAG_KSMOTHER_A", Ksmother_A_id, "_Ksmother_A$", no_checking, 86400.0, SP_CORAL },
-        { "FLAG_VMAX_DELTASI", Ksmother_B_id, "_Vmax_deltaSi$", no_checking, 86400.0, SP_CORAL },
-        { "FLAG_FM_DELTASI", Ksmother_A_id, "_Km_deltaSi$", no_checking, 86400.0, SP_CORAL },
+        { "FLAG_VMAX_DELTASI", Vmax_deltaSi_id, "_Vmax_deltaSi$", no_checking, 86400.0, SP_SPONGE },
+        { "FLAG_FM_DELTASI", Km_deltaSi_id, "_Km_deltaSi$", no_checking, 86400.0, SP_SPONGE },
 
 		/** Rugosity related - from corals and their predators */
 		{ "FLAG_RUG_ERODE", rug_erode_id, "_rug_erode$", no_checking, 86400.0, SP_CORAL },
@@ -2144,7 +2144,14 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				}
 			}
 			break;
-		case SP_CORALBEN:
+        case SP_SPONGE:
+            for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+                if (FunctGroupArray[guild].groupType == SPONGE) {
+                    FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+                }
+            }
+            break;
+        case SP_CORALBEN:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 				if ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == SPONGE)
                       || (FunctGroupArray[guild].groupType == BENTHOS)){

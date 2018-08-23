@@ -265,8 +265,11 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 					phys[din_wc_id][b] += (bm->wctr[b][k][NH3_i] + bm->wctr[b][k][NO3_i]);
 					phys[vol_id][b] += bm->boxes[b].volume[k];
 					phys[temperature_id][b] += bm->wctr[b][k][Temp_i];
-					phys[TSS_id][b] += bm->wctr[b][k][SED_i];
 					phys[o2_wc_id][b] += bm->wctr[b][k][Oxygen_i];
+                    
+                    if(bm->flagIsEstuary)
+                        phys[TSS_id][b] += bm->wctr[b][k][SED_i];
+                    
 				}
 
 				/* If verbose enough read back the data values */

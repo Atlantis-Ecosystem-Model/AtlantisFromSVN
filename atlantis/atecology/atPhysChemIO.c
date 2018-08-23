@@ -56,7 +56,7 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 	int  i = 0;
 
 	bm->K_num_physiochem = 17;
-	if(bm->flagIsEstuary)
+	if(bm->flagIsEstuary || bm->flagpassivetracer)
 		bm->K_num_physiochem++;
 	if (bm->track_pH) {
 		bm->K_num_physiochem++;
@@ -79,9 +79,8 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 
     Add_Phyio_Chem_Tracer(bm, llogfp, i++, "NH3", &NH3_i, 0, 1, 0, NULL, Ammonium_ROC);
     
-	if(bm->flagIsEstuary) {
+	if(bm->flagIsEstuary || bm->flagpassivetracer)
 		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "SED", &SED_i, 0, 1, 0, NULL, NULL);
-    }
     
     Add_Phyio_Chem_Tracer(bm, llogfp, i++, "NO3", &NO3_i, 0, 1, 0, NULL, Nitrate_ROC);
     Add_Phyio_Chem_Tracer(bm, llogfp, i++, "DON", &DON_i, 0, 1, 0, NULL, DON_ROC);

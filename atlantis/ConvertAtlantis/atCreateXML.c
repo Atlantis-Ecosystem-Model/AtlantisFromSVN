@@ -681,6 +681,13 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 					Print_Species_Param_Error(bm, fileName, paramID, guild);
 		}
 		break;
+    case SP_SPONGE:
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            if (FunctGroupArray[guild].groupType == SPONGE)
+                if (guildCheck[guild] == FALSE)
+                    Print_Species_Param_Error(bm, fileName, paramID, guild);
+        }
+        break;
     case SP_CORALBEN:
         for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
             if ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == SPONGE) || (FunctGroupArray[guild].groupType == BENTHOS))
@@ -2068,6 +2075,7 @@ xmlNodePtr Create_Fishery_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileNam
 				case flagcap_peak_id:
 				case flaguseall_id:
 				case flagseasonal_id:
+                case flag_framebased_id:
 				case flagmpa_id:
 				case flagchangeSEL_id: //Scenario specification flags
 				case flagchangeP_id:

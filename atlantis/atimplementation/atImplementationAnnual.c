@@ -276,16 +276,45 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 		if (effort_scale[fishery_id][endangered_tac_id] != 1.0)
 			effort_scale[fishery_id][endangered_message_id] = 1;
 
-		/*if(bm->dayt > 1090 && (fishery_id == 14 || fishery_id == 13 || fishery_id == 17))
+		/*
+         if(bm->dayt > 1090 && (fishery_id == 14 || fishery_id == 13 || fishery_id == 17))
 		 fprintf(llogfp, "time: %e, effort_scale[%d][0]: %e, effort_scale[%d][1]: %e, trigger_tripped: %d, end_trigger_tripped: %d\n",
 		 bm->dayt, fishery_id, effort_scale[fishery_id][target_tac_id], fishery_id, effort_scale[fishery_id][endangered_tac_id], trigger_tripped, end_trigger_tripped);
+         */
+		
+        /* If using minimum biomass based triggers - in terms of absolute biomass not relative biomass
+         Reuse the FC_high_thresh parameter
+         */
+        if (bm->FISHERYprms[fishery_id][flag_framebased_id]) {
+            for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                if (FunctGroupArray[sp].isTAC == TRUE) {
+                    /* Update annual reporting and storage of old quotas */
+                    in_quota = bm->inQuota[fishery_id][sp];
+                    if (!in_quota) {
+                        /* If not participating in the quota pool skip on */
+                        continue;
+                    }
+                    bm->TACamt[sp][fishery_id][old_id] = bm->TACamt[sp][fishery_id][now_id];
+                    FC_high_thresh = bm->SP_FISHERYprms[sp][fishery_id][FC_high_thresh_id];
+                    startpop = bm->totinitpop[sp];
+                    fishnowpop = bm->totfishpop[sp];
+            
+                    /* If the biomass as above the threshold then use the fixed quota level - probably fairly unconstrained */
+                    if (fishnowpop > (FC_high_thresh * startpop)) {
+                        bm->TACamt[sp][fishery_id][now_id] = bm->SP_FISHERYprms[sp][fishery_id][TAC_id];
+                    } else {
+                        bm->TACamt[sp][fishery_id][now_id] = 0.0;
+                    }
+                }
+            }
+        }
 
-		 */
-		/* If using scenario painting (i.e. not using assessments) then set new TACs if need be */
+        /* If using scenario painting (i.e. not using assessments) then set new TACs if need be */
 		flagTACchange = (int) (bm->FISHERYprms[fishery_id][TACchange_id]);
 		if ((!bm->do_assessing) && (flagTACchange > 0)) {
 			Manage_Set_Manage_Index(bm, fishery_id, mgmtstability_id, 0);
 			//manageindx[fishery_id][mgmtstability_id] = 0;
+            
 			/* Check to see which scalar (one based on stock or one based on endangered groups)
 			 is required to calculate the new TAC adjustment */
 			if (effort_scale[fishery_id][target_tac_id] < effort_scale[fishery_id][endangered_tac_id]) {
@@ -298,12 +327,10 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 				if (FunctGroupArray[sp].isTAC == TRUE) {
 
 					/* Update annual reporting and storage of old quotas */
-
 					in_quota = bm->inQuota[fishery_id][sp];
 					if (!in_quota) {
 						/* If not participating in the quota pool skip on */
 						continue;
-
 					}
 					bm->TACamt[sp][fishery_id][old_id] = bm->TACamt[sp][fishery_id][now_id];
 

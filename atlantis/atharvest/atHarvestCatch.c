@@ -721,6 +721,7 @@ double Get_addlsm_Scale(MSEBoxModel *bm, int guildcase, int nf, double addlsm, d
 				sel2 = exp(step2);
 				sel = max(sel1, sel2);
 				returnValue = sel - sel_temp;
+                break;
             case q_binormal_id: /* Bimodal assymetric "normal" selectivity curve based on size */
                 sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id];
                 sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id];
