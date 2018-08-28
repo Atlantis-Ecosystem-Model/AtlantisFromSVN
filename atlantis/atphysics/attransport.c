@@ -214,7 +214,9 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 						if ((bp->edge_type == 3) && (bm->hd.exch[b][k][d] < 0)) {
 							/* If negative base on the cell its leaving from if flow fields not symmetrical */
 							k_transcale_final = bm->boxes[bb].horizmix * k_transcale;
-						} else {
+						} else if ((bb == b) && (!bm->flag_replicated_old)) {
+                            k_transcale_final = bm->boxes[bb].vertmix * k_transcale;
+                        } else {
 							/* Otherwise assume symmetrical scaling of flows */
 							k_transcale_final = bp->horizmix * k_transcale;
 						}
@@ -249,6 +251,10 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 							dvol[bb][kk] += e;
 							dvol[b][startk] -= e;
 
+                            /*
+                            fprintf(llogfp,"Time: %e box%d-%d sending %.10g to box%d-%d so source vol %.10g and sink vol %.10g exchange_amt: %.10g k_transcale_final: %.10g dt: %.10g bm->hd.dt: %.10g\n", bm->dayt, b, startk, e, bb, kk, dvol[b][startk], dvol[bb][kk], exchange_amt, k_transcale_final, dt, bm->hd.dt);
+                            */
+                            
 							/* Do the same for each tracer */
 							for (n = 0; n < bm->ntracer; n++) {
 								if (bm->tinfo[n].partic && !bm->tinfo[n].passive) {
@@ -342,11 +348,18 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 								//printf("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
 								warn("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
 										bm->tinfo[n].name, newwc[b][k][n], newwat, b, k, oldvol, newvol, dtr[b][k][n]);
-								/*fprintf(llogfp,
-										"transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
-										bm->tinfo[n].name, newwc[b][k][n], newwat, b, k, oldvol, newvol, dtr[b][k][n]);*/
+                                
+                                /*
+                                fprintf(llogfp, "transport: %s was %.10g, now %.10g at box %d layer %d oldvol = %.10g, newvol = %.10g, dtr = %.10g, dvol = %.10g\n", bm->tinfo[n].name, newwc[b][k][n], newwat, b, k, oldvol, newvol, dtr[b][k][n], dvol[b][k]);
+                                */
                                 newwat = 0.0;
 							}
+                            
+                            /*
+                            if(strcmp(bm->tinfo[n].name, "SED") == 0) {
+                                fprintf(llogfp, "Time: %e box %d-%d transport of %s was %.10g, now %.10g at oldvol = %.10g, newvol = %.10g, dtr = %.10g, dvol = %.10g\n", bm->dayt, b, k, bm->tinfo[n].name, newwc[b][k][n], newwat, oldvol, newvol, dtr[b][k][n], dvol[b][k]);
+                            }
+                             */
 
 							/**
                             if(b == bm->checkbox)
