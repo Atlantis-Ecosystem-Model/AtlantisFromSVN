@@ -1122,6 +1122,7 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 		sprintf(code, "%s", FunctGroupArray[guild].groupCode);
 
 
+    /*
 	//if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
     if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
 		fprintf(
@@ -1130,7 +1131,8 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 				code, SP, E_SP, EDL_SP, EDR_SP, bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale, BB_scale, mL_other,
 				FunctGroupArray[guild].GrazeLive[cohort], FDL_SP, DL, DR, DLsed, DRsed, mL_SP, mQ_SP);
 	}
-
+     */
+    
 	SPgrazeDR = 0.0;
 	SPgrazeDL = 0.0;
 
