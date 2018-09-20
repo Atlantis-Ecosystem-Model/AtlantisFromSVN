@@ -508,6 +508,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		FunctGroupArray[guild].isBacteria = FALSE;
 		FunctGroupArray[guild].isMicroFauna = FALSE;
 		FunctGroupArray[guild].isZooPlankton = FALSE;
+		FunctGroupArray[guild].updatedDiet = 0;
 
 		if (FunctGroupArray[guild].isVertebrate == FALSE) {
 
