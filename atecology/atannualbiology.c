@@ -275,9 +275,11 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
     int recruit_sp = (int) (FunctGroupArray[sp].speciesParams[flagrecruit_id]);
     double prod_scalar = 1.0;
     double maxstock = (double)(FunctGroupArray[sp].numStocks);
-
-
 	double *adults_spawning = (double *) alloc1d(bm->K_num_stocks_per_sp);
+
+	AgeClassSize_sp = (double)(FunctGroupArray[sp].ageClassSize);
+	flagdem = (int) (FunctGroupArray[sp].speciesParams[flagdem_id]);
+    recruit_sp = (int) (FunctGroupArray[sp].speciesParams[flagrecruit_id]);
 
     do_debug = 0;
     if ((FunctGroupArray[sp].numSpawns > 1) || (FunctGroupArray[sp].groupType == FISH_INVERT))
