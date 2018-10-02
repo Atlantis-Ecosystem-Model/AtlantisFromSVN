@@ -2137,8 +2137,8 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	double *initialIceBiomass;
     double *initialLandBiomass;
 	//printf("Creating initialBiomass epi arrays\n");
-
-	double *initialSedBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
+    
+    double *initialSedBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 	double *initialEpiBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 	double *initialWaterBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 	if(bm->ice_on == TRUE){
@@ -2185,7 +2185,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	DLsed = boxLayerInfo->localSEDTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
 	DRsed = boxLayerInfo->localSEDTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
 
-	/* run water column bottom cell */
+    /* run water column bottom cell */
 	Water_Column_Box(bm, dtsz, boxLayerInfo, llogfp);
 
 	/* run top sediment cell */
@@ -2231,7 +2231,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		}
 	}
 
-	/**************************************************************************
+    /**************************************************************************
 	 Determine detritus availability scaling
 	 ***/
 	boxLayerInfo->DLscale = min(1,k_refDL/(DL+small_num));
@@ -2279,8 +2279,8 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 	/* Check that the prey values are finite */
 	Check_Prey_Is_Finite(bm, llogfp, habitat_type);
-
-	/********************** FISHERIES PROCESSES ********************************/
+    
+    /********************** FISHERIES PROCESSES ********************************/
 	/***
 	 Fishing and induced incidental mortality on invertebrates and benthic primary producers.
 	 This is done first so that animals can steal from the catch (if appropriate).
@@ -2491,7 +2491,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		InfEpiRatio = (Infauna * smLayerThick) / (Epifauna + small_num);
 	}
 
-	/****************************** ECOLOGICAL PROCESSES *********************************/
+    /****************************** ECOLOGICAL PROCESSES *********************************/
 	/**
 	 Determine habitat degradation scalar. For those cases where coastal development
 	 and pollution have degraded the base available habitat for biogenic habitat
@@ -2535,7 +2535,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	Calculate_PelagicBact_Scale(bm, boxLayerInfo);
 	Calculate_SedBact_Scale(bm, EPIFAUNA, boxLayerInfo);
 
-	/* now call the process function for each group in the sediment */
+    /* now call the process function for each group in the sediment */
 	for (index = 0; index < bm->K_num_tot_sp; index++) {
 		guild = index;
 
@@ -2546,15 +2546,16 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
             //if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0 )
             //    fprintf(llogfp,"In epiben %d-%d doing %s\n", bm->current_box, bm->current_layer, FunctGroupArray[index].name);
             
-			switch (FunctGroupArray[guild].groupAgeType) {
+            switch (FunctGroupArray[guild].groupAgeType) {
 
 			case BIOMASS:	/* Intentional follow through */
 			case AGE_STRUCTURED_BIOMASS:
-				if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0 || FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PRAWN) {
+                    
+                if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0 || FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PRAWN) {
 					if(FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
 						continue;
 					for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++){
-						Call_Group_Process_Function(bm, llogfp, EPIFAUNA, guild, cohort, boxLayerInfo);
+                        Call_Group_Process_Function(bm, llogfp, EPIFAUNA, guild, cohort, boxLayerInfo);
 					}
 				}
 				break;
@@ -2566,8 +2567,9 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 				 All vertbrate activities now handled via Do_Vertebrate_Living() which loops over the
 				 cohorts calling Vertebrate_Activities()
 				 **/
-					totSp = Do_Vertebrate_Living(bm, llogfp, guild, EPIFAUNA, boxLayerInfo, DLsed, DRsed, DCsed, PREYinfo, GRAZEinfo, CATCHGRAZEinfo, VERTinfo);
-					boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[0]] = totSp;
+                    
+                totSp = Do_Vertebrate_Living(bm, llogfp, guild, EPIFAUNA, boxLayerInfo, DLsed, DRsed, DCsed, PREYinfo, GRAZEinfo, CATCHGRAZEinfo, VERTinfo);
+				boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[0]] = totSp;
 				break;
 			}
 		}
@@ -2587,8 +2589,8 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		}
         
 	}
-
-	/* TODO: Not done here as already done in WC and SED?
+    
+    /* TODO: Not done here as already done in WC and SED?
 	if(bm->track_atomic_ratio){
 		Calculate_Phosphorus(bm, boxLayerInfo, EPIFAUNA);
 		Calculate_Carbon(bm, boxLayerInfo, EPIFAUNA);
@@ -2608,7 +2610,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
         Do_Stocking_Restoration(bm, EPIFAUNA);
     }
 
-	/*******************************************************************************************
+    /*******************************************************************************************
 	 Reconcile global consumption for adaptive timestep
 	 */
 	Reconcile_Global_Values(bm, boxLayerInfo, EPIFAUNA, llogfp);
@@ -2853,7 +2855,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		}
 	}
 
-	/**
+    /**
 	 *  Nutrients in the water column
 	 *
 	 **/
@@ -2874,7 +2876,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		}
 	}
 
-	/* if scaling mortality values handle the detritus groups now - just do it in one go */
+    /* if scaling mortality values handle the detritus groups now - just do it in one go */
 	if(bm->scale_all_mortality == TRUE){
 		Scale_Detritus_Mortality(bm, boxLayerInfo);
 	}
@@ -2903,7 +2905,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		}
 	}
 
-	/**
+    /**
 	 * If we are tracking the atomic tracers - calculate the flux values for this habitat before the arrays are cleared for the new habitat
 	 */
 	if(bm->track_atomic_ratio == TRUE){
@@ -2964,7 +2966,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		}
 	}
 
-	/* Do the mortality estimates */
+    /* Do the mortality estimates */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE){
 			if (FunctGroupArray[guild].isVertebrate == TRUE) {
@@ -3047,7 +3049,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	 Diagnostic variables and ecological indicators
 	 **/
 
-	if (it_count == 1) {
+    if (it_count == 1) {
 		boxLayerInfo->localDiagTracers[DivCount_i] += DivHere;
 		boxLayerInfo->localDiagTracers[InfEpi_ratio_i] += InfEpiRatio;
 	}

@@ -1315,7 +1315,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 	double scaled_mum;
     
     if(verbose)
-        fprintf(llogfp,"Doing Coral_Process\n");
+        printf("Doing Coral_Process\n");
     
     if(bm->flagIsEstuary)
         sed_level = tracerArray[SED_i];
@@ -1329,7 +1329,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 	Fe = tracerArray[MicroNut_i];
 	P = C = PRatio = CRatio = 0.0;
 
-	if(bm->track_atomic_ratio == TRUE){
+    if(bm->track_atomic_ratio == TRUE){
 		PRatio = tracerArray[FunctGroupArray[guild].addRatioTracers[0][p_id]];
 		CRatio = tracerArray[FunctGroupArray[guild].addRatioTracers[0][c_id]];
 		P = tracerArray[P_i];
@@ -1354,8 +1354,8 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
     
     if (!initialBiomass)
         return TRUE;
-
-	/* Calculate the linear mortality due to oxygen */
+    
+    /* Calculate the linear mortality due to oxygen */
 	hO_SP = Oxygen(bm->O2case, O2, FunctGroupArray[guild].speciesParams[KO2_id], FunctGroupArray[guild].speciesParams[KO2LIM_id],
 			FunctGroupArray[guild].speciesParams[mD_id]);
 
@@ -1414,7 +1414,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
         } else
 			eatBiomass = initialBiomass;
 
-		/* All other feeding regimes */
+        /* All other feeding regimes */
 		Calculate_Sediment_Prey_Avail(bm, boxLayerInfo, guild, PREYinfo, &BB_scale);
 		BB_scale = BB_scale * p_BBben;
 
@@ -1444,17 +1444,17 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 			}
 		}
 
-		Coral_Consumer_Activities(bm, habitatType, llogfp, guild, cohort, initialBiomass, FunctGroupArray[guild].speciesParams[max_id], IRR, area_hab,
+        Coral_Consumer_Activities(bm, habitatType, llogfp, guild, cohort, initialBiomass, FunctGroupArray[guild].speciesParams[max_id], IRR, area_hab,
 				FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id],
 				bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale, BB_scale, mL_other,
 				FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed, DRsed, Si, sed_level, GRAZEinfo);
 
         boxLayerInfo->localWCFlux[Rugosity_i] = Calculate_Rugosity(bm, guild, cohort, llogfp, 1);
 
-		Update_Detritus(bm, boxLayerInfo, EPIFAUNA, guild, guild, cohort, llogfp);
+        Update_Detritus(bm, boxLayerInfo, EPIFAUNA, guild, guild, cohort, llogfp);
 		Update_Debug_Info(bm, boxLayerInfo, EPIFAUNA, guild, cohort, llogfp);
 
-		if(bm->ecotest > 1){
+        if(bm->ecotest > 1){
 			if(!_finite((double)boxLayerInfo->NutsLost[WC][NH_id])){
 				printf("wcLayerThick = %e\n", wcLayerThick);
 				printf("FunctGroupArray[guild].uptakeNH[cohort] = %e\n", FunctGroupArray[guild].uptakeNH[cohort]);
@@ -1463,11 +1463,11 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 			}
 		}
 
-		/* Diagnostic information storage */
+        /* Diagnostic information storage */
 		if (FunctGroupArray[guild].diagTol == 2 && it_count == 1)
 			RecycledNHglobal += FunctGroupArray[guild].releaseNH[cohort];
 
-		if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+        if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
 			Print_Eat_Diagnostics(bm, llogfp, guild, habitatType, 1);
 			/* Print out diagnostic values */
 			Print_Eat_Diagnostics(bm, llogfp, guild, habitatType, 4);

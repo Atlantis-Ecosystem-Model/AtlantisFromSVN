@@ -589,9 +589,11 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
     double rug_erode_sponges = 0.0;
     double rate_rug_erode, rate_rug_erode_sponge, cover_boring_sponges, rug_erode_other, OA_enhancer;
     
-    
     //fprintf(llogfp, "Time %e box%d-%d rate_rug_growth: %e\n", bm->dayt, bm->current_box, bm->current_layer, rate_rug_growth);
 
+    if(verbose > 1)
+        printf("Doing Rugosity\n");
+    
 	rug_growth = 0;
 	rug_erode = 0;
     
@@ -714,18 +716,19 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                 ans = (rug_growth - rug_erode);
 
             } else if ( bm->flag_rugosity_model == bioerosion_rugosity ) { /* Blackwood model et al 2011 updated for sponge bioeroders */
-                rate_rug_growth = FunctGroupArray[guild].cohortSpeciesParams[cohort][rugosity_inc_id]; // rugosity growth for this species
+                rate_rug_growth = FunctGroupArray[guild].cohortSpeciesParams[stage][rugosity_inc_id]; // rugosity growth for this species
                 rate_rug_erode = FunctGroupArray[guild].speciesParams[rug_erode_id]; // amount of rugosity contributed by this species eroded by everything that is not a sponge or a grazer (e.g. worms, microborers, bivalves)
                 rate_rug_erode_sponge = FunctGroupArray[guild].speciesParams[rug_erode_sponge_id]; // amount of rugosity contributed by this species eroded by sponges
                 
                 // Rugosity increase
-                rug_growth = rate_rug_growth * CORALREEF[guild].PropUnBleached[cohort][bm->current_box] * bm->coveramt[FunctGroupArray[guild].coverID][bm->current_box] * (bm->max_rugosity - LocalRugosity); //  this attempts to include cover (C in Blackwood)
+                rug_growth = rate_rug_growth * CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] * bm->coveramt[FunctGroupArray[guild].coverID][bm->current_box] * (bm->max_rugosity - LocalRugosity); //  this attempts to include cover (C in Blackwood)
                 
                 // Bioerosion from scrapers and sponges
                 cover_boring_sponges = bm->coveramt[FunctGroupArray[bm->sp_boring_sponges].coverID][bm->current_box];
-                rug_erode_sponges = rate_rug_erode_sponge * cover_boring_sponges * (1.0 - (CORALREEF[guild].PropUnBleached[cohort][bm->current_box] * bm->coveramt[FunctGroupArray[guild].coverID][bm->current_box])) * (LocalRugosity - 1.0);  // this scales total bioerosion rate by the abundance of bioeroding sponges
-                rug_erode_other = rate_rug_erode * (1.0 - (CORALREEF[guild].PropUnBleached[cohort][bm->current_box] * bm->coveramt[FunctGroupArray[guild].coverID][bm->current_box])) * (LocalRugosity - 1.0); // baseline erosion from other borers, not scaled
-                rug_erode_grazers = CORALREEF[guild].RugosityEaten[cohort][bm->current_box]; // rugosity of this species eaten by all its grazers combined as resolved in Eat(). ** Not a rate like the other two **
+                rug_erode_sponges = rate_rug_erode_sponge * cover_boring_sponges * (1.0 - (CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] * bm->coveramt[FunctGroupArray[guild].coverID][bm->current_box])) * (LocalRugosity - 1.0);  // this scales total bioerosion rate by the abundance of bioeroding sponges
+                
+                rug_erode_other = rate_rug_erode * (1.0 - (CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] * bm->coveramt[FunctGroupArray[guild].coverID][bm->current_box])) * (LocalRugosity - 1.0); // baseline erosion from other borers, not scaled
+                rug_erode_grazers = CORALREEF[sp_id].RugosityEaten[cohort][bm->current_box]; // rugosity of this species eaten by all its grazers combined as resolved in Eat(). ** Not a rate like the other two **
                 // now sum all terms together
                 
                 // bring in Ocean acidification enhancer as 1 / pHCorr, this will depend on pHCorr's shape.
@@ -740,7 +743,8 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                 delta_rug = rug_growth - rug_erode;
                 
                 /* Find final state - bringing in grazers */
-                ans = (delta_rug + LocalRugosity) - rug_erode_grazers;
+                //ans = (delta_rug + LocalRugosity) - rug_erode_grazers;
+                ans = delta_rug - rug_erode_grazers;   // Exclude LocalRugosity as returning a flux so that will be added to LocalRugosity anyways                
             }
             
             if (bm->flag_georugosity) {
@@ -880,8 +884,8 @@ double Coral_Variable_Transitions(MSEBoxModel *bm, int species, int cohort, int 
 		FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i] -= trans_i;
 		ans += trans_i;
         
-        //fprintf(llogfp,"Time: %e box: %d-%d cohort: %d i: %d avail_i: %e trans_i: %e max_accel_transition: %e accel_transA: %e accel_transB: %e ans: %e\n",
-        //        bm->dayt, bm->current_box, bm->current_layer, cohort, i, avail_i, trans_i, max_accel_transition, accel_transA, accel_transB, ans);
+        //fprintf(llogfp,"Time: %e box: %d-%d cohort: %d i: %d avail_i: %e trans_i: %e max_accel_transition: %e accel_transA: %e accel_transB: %e ans: %e (boxPopRatio: %e)\n",
+        //        bm->dayt, bm->current_box, bm->current_layer, cohort, i, avail_i, trans_i, max_accel_transition, accel_transA, accel_transB, ans, FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i]);
 	}
 
 	return ans;

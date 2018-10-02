@@ -417,6 +417,9 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 			/* Primary producers */
 			if (FunctGroupArray[sp].isPrimaryProducer == TRUE){
 				FunctGroupArray[sp].speciesParams[KI_id] = FunctGroupArray[sp].speciesParams[KI_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamScalar;
+                
+                FunctGroupArray[sp].speciesParams[KI_L_id] = FunctGroupArray[sp].speciesParams[KI_L_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamScalar;
+                
 				// TODO: May need to allow for different irradiance params for epiphytes in macrophyte model
 				// FunctGroupArray[sp].speciesParams[KIepi_id] = FunctGroupArray[sp].speciesParams[KIepi_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar;
 			}

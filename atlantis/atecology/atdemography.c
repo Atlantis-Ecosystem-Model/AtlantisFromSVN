@@ -561,8 +561,7 @@ double Ecology_Get_Plankton(MSEBoxModel *bm, double *localWCTracers, FILE *llogf
     for (species = 0; species < bm->K_num_tot_sp; species++) {
         if (FunctGroupArray[species].speciesParams[flag_id] == TRUE) {
             /* Calculate the plankton value - only if an active group*/
-            if (FunctGroupArray[species].groupType == LG_PHY || FunctGroupArray[species].groupType == LG_ZOO || FunctGroupArray[species].groupType == MED_ZOO
-                || FunctGroupArray[species].groupType == SM_ZOO) {
+            if (FunctGroupArray[species].groupType == LG_PHY || FunctGroupArray[species].groupType == LG_ZOO || FunctGroupArray[species].groupType == MED_ZOO || FunctGroupArray[species].groupType == SM_ZOO) {
                 plankton += localWCTracers[FunctGroupArray[species].totNTracers[0]];
             }
         }
@@ -861,8 +860,7 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
             } else {
                 RSprop_sp = FunctGroupArray[species].speciesParams[RSprop_id]; // else just use the stable RSprop value (if there is one)
             }
-            step1 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, RSprop_sp, MIGRATION[species].SN[cohort][expect_id],
-                                                 MIGRATION[species].RN[cohort][expect_id], FunctGroupArray[species].scaled_FSPB[cohort], FunctGroupArray[species].X_RS[cohort], bm->flag_repcostSpawn, llogfp);
+            step1 = Ecology_Age_Structured_Spawn(species, KSPA_sp, FSP_sp, RSprop_sp, MIGRATION[species].SN[cohort][expect_id], MIGRATION[species].RN[cohort][expect_id], FunctGroupArray[species].scaled_FSPB[cohort], FunctGroupArray[species].X_RS[cohort], bm->flag_repcostSpawn, llogfp);
             MigIndSpawn = FunctGroupArray[species].scaled_FSPB[cohort] * step1;
             
             thisSSB = (MIGRATION[species].RN[cohort][expect_id] + MIGRATION[species].SN[cohort][expect_id]) * MIGRATION[species].DEN[cohort][expect_id];
@@ -1023,10 +1021,8 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
     if (bm->flag_sanity_check && (bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
         if (EMBRYO[species].Larvae[stock_id][ngene][qid] > 0) {
             //EMBRYO[species].Larvae[stock_id][ngene][qid] = 0.0;
-            fprintf(llogfp, "Time %e %s stock: %d ngene: %d cohort: %d (qid: %d next_spawn: %d) Larvae starts at: %e\n",
-                   bm->dayt, FunctGroupArray[species].groupCode, stock_id, ngene, cohort, qid, EMBRYO[species].next_spawn, EMBRYO[species].Larvae[stock_id][ngene][qid]);
-            warn("Time %e %s stock: %d ngene: %d cohort: %d (qid: %d next_spawn: %d) Larvae starts at: %e\n",
-                 bm->dayt, FunctGroupArray[species].groupCode, stock_id, ngene, cohort, qid, EMBRYO[species].next_spawn, EMBRYO[species].Larvae[stock_id][ngene][qid]);
+            fprintf(llogfp, "Time %e %s stock: %d ngene: %d cohort: %d (qid: %d next_spawn: %d) Larvae starts at: %e\n", bm->dayt, FunctGroupArray[species].groupCode, stock_id, ngene, cohort, qid, EMBRYO[species].next_spawn, EMBRYO[species].Larvae[stock_id][ngene][qid]);
+            warn("Time %e %s stock: %d ngene: %d cohort: %d (qid: %d next_spawn: %d) Larvae starts at: %e\n", bm->dayt, FunctGroupArray[species].groupCode, stock_id, ngene, cohort, qid, EMBRYO[species].next_spawn, EMBRYO[species].Larvae[stock_id][ngene][qid]);
             EMBRYO[species].Larvae[stock_id][ngene][qid] = 0;
         }
     }
@@ -1037,10 +1033,8 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
      if (bm->flag_sanity_check && (bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
          if (EMBRYO[species].Larvae[stock_id][ngene][qid] > 0) {
             //EMBRYO[species].Larvae[stock_id][ngene][qid] = 0.0;
-            fprintf(llogfp, "Time %e %s stock: %d ngene: %d cohort: %d (qid: %d next_spawn: %d) Larvae starts at: %e\n",
-                   bm->dayt, FunctGroupArray[species].groupCode, stock_id, ngene, cohort, qid, EMBRYO[species].next_spawn, EMBRYO[species].Larvae[stock_id][ngene][qid]);
-             warn("Time %e %s stock: %d ngene: %d cohort: %d (qid: %d next_spawn: %d) Larvae starts at: %e\n",
-                  bm->dayt, FunctGroupArray[species].groupCode, stock_id, ngene, cohort, qid, EMBRYO[species].next_spawn, EMBRYO[species].Larvae[stock_id][ngene][qid]);
+            fprintf(llogfp, "Time %e %s stock: %d ngene: %d cohort: %d (qid: %d next_spawn: %d) Larvae starts at: %e\n", bm->dayt, FunctGroupArray[species].groupCode, stock_id, ngene, cohort, qid, EMBRYO[species].next_spawn, EMBRYO[species].Larvae[stock_id][ngene][qid]);
+             warn("Time %e %s stock: %d ngene: %d cohort: %d (qid: %d next_spawn: %d) Larvae starts at: %e\n", bm->dayt, FunctGroupArray[species].groupCode, stock_id, ngene, cohort, qid, EMBRYO[species].next_spawn, EMBRYO[species].Larvae[stock_id][ngene][qid]);
              EMBRYO[species].Larvae[stock_id][ngene][qid] = 0;
          }
      }
@@ -1067,14 +1061,10 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
             case plank_recruit: /* Spawn is based on plankton levels (not just CHLa) */
                 EMBRYO[species].Larvae[stock_id][ngene][qid] += recSTOCK[species][stock_id] * PP_sp * plankton / bm->ref_chl;
                 break;
-            case BevHolt_recruit: /* basical Atlantis Beverton-Holt stock-recruit relationship - so uses
-                                   spawn calculated above */
-            case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
-                                        dependence on plankton levels  - so uses spawn calculated above */
-            case recover_recruit: /* Beverton-Holt stock-recruit relationship - so uses
-                                   spawn calculated above */
-            case force_recover_recruit: /* Beverton-Holt stock-recruit relationship - so uses
-                                         spawn calculated above */
+            case BevHolt_recruit: /* basical Atlantis Beverton-Holt stock-recruit relationship - so uses spawn calculated above */
+            case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and dependence on plankton levels  - so uses spawn calculated above */
+            case recover_recruit: /* Beverton-Holt stock-recruit relationship - so uses spawn calculated above */
+            case force_recover_recruit: /* Beverton-Holt stock-recruit relationship - so uses spawn calculated above */
             case Ricker_recruit: /* Ricker - so uses spawn calculated above */
             case baltic_ricker: /* Baltic version of the ricker */
             case SSB_ricker: /* SSB based ricker version - for senescent and short lived species */
@@ -1206,14 +1196,12 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
                 temprec = EMBRYO[species].Larvae[stock_id][ngene][qid];
                 break;
             case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship - Atlantis basic version (mix numbers and biomass) */
-                temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species]
-                                                                                                                      * stock_prop[species][stock_id]));
-                
+                temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species] * stock_prop[species][stock_id]));
+
                 /**/
                 if (do_debug && (bm->which_check == species)) {
                     fprintf( llogfp,
-                            "Time: %e, box%d-%d, species %s, ngene: %d, stock: %d, temprec: %e, recSTOCK: %e, BHalpha: %e, Larvae: %e, BHbeta: %e, totfish: %e, stock_prop: %e)\n",
-                            bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode,
+                            "Time: %e, box%d-%d, species %s, ngene: %d, stock: %d, temprec: %e, recSTOCK: %e, BHalpha: %e, Larvae: %e, BHbeta: %e, totfish: %e, stock_prop: %e)\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode,
                             ngene, stock_id, temprec, recSTOCK[species][stock_id], BHalpha_sp,
                             EMBRYO[species].Larvae[stock_id][ngene][qid], BHbeta_sp, bm->totfishpop[species],
                             stock_prop[species][stock_id]);
@@ -1227,14 +1215,11 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
             case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
                                         dependence on plankton levels */
                 step1 = Util_Logx_Result(-lognorm_mu, lognorm_sigma);
-                step2 = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species]
-                                                                                                                    * stock_prop[species][stock_id])) * (plankton / bm->ref_chl);
+                step2 = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species] * stock_prop[species][stock_id])) * (plankton / bm->ref_chl);
                 temprec = step2 * step1;
                 break;
-            case recover_recruit: /* Spawn is allowed a recovery encouraging boost of recruits
-                                   after "recovery_span" years of depressed stock levels */
-                temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species]
-                                                                                                                      * stock_prop[species][stock_id]));
+            case recover_recruit: /* Spawn is allowed a recovery encouraging boost of recruits after "recovery_span" years of depressed stock levels */
+                temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species] * stock_prop[species][stock_id]));
                 
                 if (recover_help[species][0] && (recover_help_set[species] <= bm->dayt - (recover_span * recover_subseq))) {
                     temprec *= recover_mult_sp;
@@ -1245,8 +1230,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
                 }
                 break;
             case force_recover_recruit: /* Spawn has a pre-specified recovery encouraging boost of recruits */
-                temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species]
-                                                                                                                      * stock_prop[species][stock_id]));
+                temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species] * stock_prop[species][stock_id]));
                 
                 if ((bm->dayt >= recover_start_sp) && (bm->dayt <= (recover_start_sp + recover_subseq))) {
                     temprec *= recover_mult_sp;
@@ -1277,8 +1261,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
                     temprec = jack_a * jack_B;
                 break;
             case baltic_ricker: /* Baltic version of the ricker */
-                temprec = 1000 * recSTOCK[species][stock_id] * Ralpha_sp * bm->totfishpop[species] * bm->X_CN * mg_2_tonne
-                * stock_prop[species][stock_id] * exp( -1.0 * Rbeta_sp * bm->totfishpop[species] * bm->X_CN * mg_2_tonne * stock_prop[species][stock_id]);
+                temprec = 1000 * recSTOCK[species][stock_id] * Ralpha_sp * bm->totfishpop[species] * bm->X_CN * mg_2_tonne * stock_prop[species][stock_id] * exp( -1.0 * Rbeta_sp * bm->totfishpop[species] * bm->X_CN * mg_2_tonne * stock_prop[species][stock_id]);
                 break;
             case SSB_ricker: /* SSB based version of the ricker given short lived and senescent - e.g. for cephalopods */
                 temprec = bm->tot_SSB[species] * stock_prop[species][stock_id] * exp(recSTOCK[species][stock_id] * Ralpha_sp * (1.0 - bm->tot_SSB[species] * stock_prop[species][stock_id] / Rbeta_sp));
@@ -2336,15 +2319,13 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
                 
                 if ((cohort < age_mat) && ((nextcid) >= age_mat)) {
                     /* Juvenile migration status (currently outside model domain?) */
-                    if ((MIGRATION[species].Period[juv_id][qid] > 0) && (bm->TofY >= MIGRATION[species].Return_Now[juv_id][qid]) && (bm->TofY
-                                                                                                                                     <= (MIGRATION[species].Return_Now[juv_id][qid] + MIGRATION[species].Period[juv_id][qid])) && (bm->t / 86400.0 > 0.0)) {
+                    if ((MIGRATION[species].Period[juv_id][qid] > 0) && (bm->TofY >= MIGRATION[species].Return_Now[juv_id][qid]) && (bm->TofY <= (MIGRATION[species].Return_Now[juv_id][qid] + MIGRATION[species].Period[juv_id][qid])) && (bm->t / 86400.0 > 0.0)) {
                         juv_mig_status = 1;
                     } else
                         juv_mig_status = 0;
                     
                     /* Adult migration status (currently outside model domain?) */
-                    if ((MIGRATION[species].Period[adult_id][qid] > 0) && (bm->TofY >= MIGRATION[species].Return_Now[adult_id][qid]) && (bm->TofY
-                                                                                                                                         <= (MIGRATION[species].Return_Now[adult_id][qid] + MIGRATION[species].Period[adult_id][qid])) && (bm->t / 86400.0 > 0.0)) {
+                    if ((MIGRATION[species].Period[adult_id][qid] > 0) && (bm->TofY >= MIGRATION[species].Return_Now[adult_id][qid]) && (bm->TofY <= (MIGRATION[species].Return_Now[adult_id][qid] + MIGRATION[species].Period[adult_id][qid])) && (bm->t / 86400.0 > 0.0)) {
                         adult_mig_status = 1;
                     } else
                         adult_mig_status = 0;
@@ -2382,10 +2363,8 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
                                 MIGRATION[species].RN[cohort][qid]);
                     }
                     
-                    MIGRATION[species].SN[nextcid][qid] = (MIGRATION[species].SN[nextcid][qid] * MIGRATION[species].DEN[nextcid][qid] + mignum
-                                                           * MIGRATION[species].SN[cohort][qid]) / (MIGRATION[species].DEN[nextcid][qid] + mignum + small_num);
-                    MIGRATION[species].RN[nextcid][qid] = (MIGRATION[species].RN[nextcid][qid] * MIGRATION[species].DEN[nextcid][qid] + mignum
-                                                           * MIGRATION[species].RN[cohort][qid]) / (MIGRATION[species].DEN[nextcid][qid] + mignum + small_num);
+                    MIGRATION[species].SN[nextcid][qid] = (MIGRATION[species].SN[nextcid][qid] * MIGRATION[species].DEN[nextcid][qid] + mignum * MIGRATION[species].SN[cohort][qid]) / (MIGRATION[species].DEN[nextcid][qid] + mignum + small_num);
+                    MIGRATION[species].RN[nextcid][qid] = (MIGRATION[species].RN[nextcid][qid] * MIGRATION[species].DEN[nextcid][qid] + mignum * MIGRATION[species].RN[cohort][qid]) / (MIGRATION[species].DEN[nextcid][qid] + mignum + small_num);
                     
                     MIGRATION[species].DEN[nextcid][qid] += mignum; // Going to...
                     
@@ -2855,10 +2834,10 @@ void Update_Age_Distrib(MSEBoxModel *bm, int species, int stock_id, int sp_ddepe
                     for (k = 0; k < classize; k++) {
                         bm->tempPopRatio[stock_id][species][cohort][k] = 1.0 / sp_AgeClassSize;
                     }
-                    totksum[stock_id] = 1;  // So not renormalised again
+                    totksum[stock_id] = 1.0;  // So not renormalised again
                 }
                 
-                if (totksum[stock_id] != 1) {
+                if (totksum[stock_id] != 1.0) {
                     /* Renormalise */
                     for (k = 0; k < classize; k++) {
                         bm->tempPopRatio[stock_id][species][cohort][k] /= totksum[stock_id];
@@ -2870,7 +2849,7 @@ void Update_Age_Distrib(MSEBoxModel *bm, int species, int stock_id, int sp_ddepe
                     FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][k] = bm->tempPopRatio[stock_id][species][cohort][k];
                     
                     if(!_finite(FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][k])){
-                        quit("boxPopRatio for %s-%d in box%d-%d is NAN as tempPopRatio for stock_id %d = %e, totksum: %e totsum: %e maxvalue: %e sp_recruitRange: %e\n",
+                        quit("Update_Age_Distrib_A boxPopRatio for %s-%d in box%d-%d is NAN as tempPopRatio for stock_id %d = %e, totksum: %e totsum: %e maxvalue: %e sp_recruitRange: %e\n",
                              FunctGroupArray[species].groupCode, cohort, bm->current_box, bm->current_layer, stock_id, bm->tempPopRatio[stock_id][species][cohort][k],
                              totksum[stock_id], totsum[stock_id], maxvalue, sp_recruitRange);
                     }
@@ -2990,15 +2969,20 @@ void Update_Age_Distrib(MSEBoxModel *bm, int species, int stock_id, int sp_ddepe
                             
                         }
                         
-                        if (!totksum[i]){
+                        if (!totksum[i]) {
                             totksum[i] = small_num;
                             if(!FunctGroupArray[species].allgone[cohort]){
                                 warn("%s-%d had totsum = 0\n", FunctGroupArray[species].groupCode, cohort);
                                 fprintf(llogfp,"time: %e %s-%d stock %d had totsum = 0\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, i);
                             }
+                            // Apply smoother distribution
+                            for (k = 0; k < classize; k++) {
+                                bm->tempPopRatio[stock_id][species][cohort][k] = 1.0 / sp_AgeClassSize;
+                            }
+                            totksum[stock_id] = 1.0;  // So not renormalised again
                         }
                         
-                        if (totksum[i] != 1) {
+                        if (totksum[i] != 1.0) {
                             /* Renormalise */
                             for (k = 0; k < classize; k++) {
                                 bm->tempPopRatio[i][species][cohort][k] /= totksum[i];
@@ -3027,7 +3011,7 @@ void Update_Age_Distrib(MSEBoxModel *bm, int species, int stock_id, int sp_ddepe
                                     FunctGroupArray[species].boxPopRatio[ij][k][cohort][b] = bm->tempPopRatio[stock_id][species][cohort][b];
                                     
                                     if(!_finite(FunctGroupArray[species].boxPopRatio[ij][k][cohort][b])){
-                                        quit("boxPopRatio for %s-%d in box%d-%d is NAN as tempPopRatio for stock_id %d = %e MIGRATIONaging: %e\n",
+                                        quit("Update_Age_Distrib_B boxPopRatio for %s-%d in box%d-%d is NAN as tempPopRatio for stock_id %d = %e MIGRATIONaging: %e\n",
                                              FunctGroupArray[species].groupCode, cohort, ij, k, stock_id, bm->tempPopRatio[stock_id][species][cohort][b], MIGRATION[species].aging[cohort]);
                                     }
                                     /*
@@ -4264,14 +4248,12 @@ double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int
         case SSB_BevHolt_recruit:
             spawned_biomass = (stock_scalar1 * BHalpha_sp * spawning_biomass) / (BHbeta_sp + pop_spawning_biomass);
             break;
-        case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
-                                    dependence on plankton levels  - so uses spawn calculated above */
+        case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and dependence on plankton levels  - so uses spawn calculated above */
             step1 = Util_Logx_Result(-lognorm_mu, lognorm_sigma);
             step2 = ((stock_scalar1 * BHalpha_sp * spawning_biomass) / (BHbeta_sp + pop_spawning_biomass));
             spawned_biomass = step1 * step2 * (plankton / bm->ref_chl);
             break;
-        case recover_recruit: /* Spawn is allowed a recovery encouraging boost of recruits
-                               after "recovery_span" years of depressed stock levels */
+        case recover_recruit: /* Spawn is allowed a recovery encouraging boost of recruits after "recovery_span" years of depressed stock levels */
             spawned_biomass = (stock_scalar1 * BHalpha_sp * spawning_biomass / (BHbeta_sp + pop_spawning_biomass));
             
             if (recover_help[species][0] && (recover_help_set[species] <= bm->dayt - (recover_span * recover_subseq))) {
@@ -4336,6 +4318,9 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
     int species, ij, k, n, pid;
     double biomass, chrt_biomass;
     int pred, stock_id;
+    
+    if (verbose > 1)
+        printf("Doing Ecology_Update_Invert_Cohorts\n");
     
     /* Updating starting biomass for age structured invertebrate pools here */
     for (species = 0; species < bm->K_num_tot_sp; species++) {
@@ -4745,8 +4730,7 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxst
                     if (!k) {
                         /* If first slice of the ageclass then may have entrants from
                          the Migration array to consider */
-                        bm->tempPopRatio[stock_id][species][cohort][k] = (bm->tempPopRatio[stock_id][species][cohort][k] + MIGRATION[species].aging[cohort]) / (totsum
-                                                                                                                                                                + small_num);
+                        bm->tempPopRatio[stock_id][species][cohort][k] = (bm->tempPopRatio[stock_id][species][cohort][k] + MIGRATION[species].aging[cohort]) / (totsum + small_num);
                     } else
                         bm->tempPopRatio[stock_id][species][cohort][k] /= (totsum + small_num);
                     
@@ -4767,7 +4751,16 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxst
                     totksum += bm->tempPopRatio[stock_id][species][cohort][k];
                 }
                 
-                if (totksum != 1) {
+                if (!totksum) {
+                    totksum = small_num;
+                    // Apply smoother distribution
+                    for (k = 0; k < classize; k++) {
+                        bm->tempPopRatio[stock_id][species][cohort][k] = 1.0 / sp_AgeClassSize;
+                    }
+                    totksum = 1.0;  // So not renormalised again
+                }
+                
+                if (totksum != 1.0) {
                     /* Renormalise */
                     for (k = 0; k < classize; k++) {
                         bm->tempPopRatio[stock_id][species][cohort][k] /= totksum;
@@ -4777,6 +4770,12 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxst
                 /* Set final age distribution */
                 for (k = 0; k < classize; k++) {
                     FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][k] = bm->tempPopRatio[stock_id][species][cohort][k];
+                    
+                    if(!_finite(FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][k])){
+                        quit("Update_Invert_Cohorts boxPopRatio for %s-%d in box%d-%d is NAN as tempPopRatio for stock_id %d = %e\n",
+                             FunctGroupArray[species].groupCode, cohort, bm->current_box, bm->current_layer, stock_id, bm->tempPopRatio[stock_id][species][cohort][k]);
+
+                    }
                 }
             }
         }

@@ -347,6 +347,10 @@ int runNextTimeStep(MSEBoxModel *bm){
 		 */
 		Ecology_Output_Mort_Estimates(bm, logfp);
 		Ecology_Output_Mort_Per_Pred_Estimates(bm, logfp);
+        
+        if (verbose > 1)
+            printf("Finished Ecology_Output_Mort_Per_Pred_Estimates - ver B\n");
+
 
 		if (bm->flag_fisheries_on) {
 			printf("Call annual fisheries, management and economics related things (if appropriate)\n");
@@ -390,6 +394,9 @@ int runNextTimeStep(MSEBoxModel *bm){
 		}
 	}
     
+    if (verbose > 1)
+        printf("About to call biology\n");
+
     if (do_biology) {
         
         if (fishtest > 1)

@@ -1247,8 +1247,8 @@ void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLayerValue
 	int i;
 
 	if (verbose > 1) {
-		printf("Doing adaptive timestep for box: %d, layer %d (Water Column(\n", bm->current_box, bm->current_layer);
-		fprintf(llogfp, "\nDoing adaptive timestep for box: %d, layer %d (Water Column(\n", bm->current_box, bm->current_layer);
+		printf("Doing adaptive timestep for box: %d, layer %d (Water Column)\n", bm->current_box, bm->current_layer);
+		fprintf(llogfp, "\nDoing adaptive timestep for box: %d, layer %d (Water Column)\n", bm->current_box, bm->current_layer);
 	}
 
 	/* Initialize adaptive time step dtsz, time_left*/
@@ -1298,11 +1298,11 @@ void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLayerValue
 
 	it_count = 0;
 
-	/* Loop for testing model results */
+    /* Loop for testing model results */
 	while (time_left > 0) {
 		it_count = it_count + 1;
 
-		/* Check the tracer values */
+        /* Check the tracer values */
 		Check_Tracer_Values(bm, boxLayerInfo->localWCTracers, llogfp);
 		if (flagModel > WC)
 			Check_Tracer_Values(bm, boxLayerInfo->localSEDTracers, llogfp);

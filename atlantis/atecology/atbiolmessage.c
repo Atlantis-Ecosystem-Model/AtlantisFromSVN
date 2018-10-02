@@ -1134,13 +1134,23 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 
 			if (!bm->flagannual_Mest) {
 				Ecology_Output_Mort_Per_Pred_Estimates(bm, llogfp);
+                
+                if (verbose > 1)
+                    printf("Finished Ecology_Output_Mort_Per_Pred_Estimates - ver A\n");
+
 			}
 		}
+        
+        if ( verbose > 1 )
+            printf("About to do flagstockout\n");
         
         if (flagstockout){
             fprintf(llogfp,"Time %e report sizes as part of standard reporting\n", bm->dayt);
 			Check_Gape(bm, llogfp);
         }
+
+        if ( verbose > 1 )
+            printf("About to do recover_help as call_type: %d\n", call_type);
 
 		if (!call_type) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -1731,6 +1741,8 @@ void Ecology_Output_Mort_Per_Pred_Estimates(MSEBoxModel *bm, FILE *llogfp) {
 	Write_MortPerPred(mortppfp, bm);
 	Write_SpecificPredMort(specificmortppfp, bm);
 
+    if (verbose > 1)
+        printf("Leaving Ecology_Output_Mort_Per_Pred_Estimates\n");
 	return;
 
 }
@@ -1911,7 +1923,7 @@ static void Write_SpecificMort(FILE *fid, MSEBoxModel *bm)
     int totnum = bm->K_num_tot_sp;
 
     if ( verbose > 1)
-        fprintf(stderr,"Write mortality estimates\n");
+        fprintf(stderr,"Write specific mortality estimates\n");
 
     /* Write time */
     fprintf(fid,"%e", bm->dayt);
@@ -2002,7 +2014,7 @@ static void Write_SpecificPredMort(FILE *fid, MSEBoxModel *bm)
     int totnum = bm->K_num_tot_sp;
 
     if ( verbose > 1)
-        fprintf(stderr,"Write mortality estimates\n");
+        fprintf(stderr,"Write specific pred mortality estimates\n");
 
     for (sp=0; sp<totnum; sp++) {
         flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
@@ -2024,6 +2036,9 @@ static void Write_SpecificPredMort(FILE *fid, MSEBoxModel *bm)
         	}
         }
     }
+
+    if ( verbose > 1)
+        fprintf(stderr,"Finish write specific pred mortality estimates\n");
 
     return;
 }
@@ -2172,7 +2187,7 @@ static void Write_MortPerPred(FILE *fid, MSEBoxModel *bm) {
 	double totalPredMort = 0;
 
 	if (verbose > 1)
-		fprintf(stderr, "Write mortality estimates\n");
+		fprintf(stderr, "Write mortality per pred estimates\n");
 
 	/* Write mortality per pred values */
 	for (sp = 0; sp < totnum; sp++) {
@@ -2300,7 +2315,7 @@ static void Write_IndustryMort(FILE *fid, MSEBoxModel *bm)
     long double tot_dead = 0.0;
     
     if ( verbose > 1)
-        fprintf(stderr,"Write mortality estimates\n");
+        fprintf(stderr,"Write industry mortality estimates\n");
     
     // Write output
     fprintf(fid,"%e", bm->dayt);
@@ -2369,7 +2384,7 @@ static void Write_StressMort(FILE *fid, MSEBoxModel *bm)
     long double tot_dead = 0.0;
     
     if ( verbose > 1)
-        fprintf(stderr,"Write mortality estimates\n");
+        fprintf(stderr,"Write stress mortality estimates\n");
     
     // Write output
     fprintf(fid,"%e", bm->dayt);
