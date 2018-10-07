@@ -525,17 +525,19 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
  *
  */
 void Get_Predator_Competition(MSEBoxModel *bm, int sp_id, int cohort, long double *tot_pred, long double *tot_pred_comp_sp, FILE *llogfp) {
-    
-    /*
     double ans_tot_pred = 0.0;
     double ans_tot_pred_comp = 0.0;
+    int predID, pid;
+    
+    //TODO: FIX the dim_corrections
+    double epi_dim_correction = 1.0, sm_dim_correction = 1.0, wc_dim_correction = 1.0;
     
     if (!bm->need_predcomp_params ) { // Just need total predation but not competition
         for (predID = 0; predID < bm->K_num_tot_sp; predID++) {
             for (cohort = 0; cohort < FunctGroupArray[predID].numCohortsXnumGenes; cohort++) {
                 pid = FunctGroupArray[predID].totNTracers[cohort];
             
-                if ( !current_layer ) { // Need sediment based predators
+                if ( !bm->current_layer ) { // Need sediment based predators
                     if ( FunctGroupArray[predID].isEpiFauna )
                         ans_tot_pred += bm->boxes[bm->current_box].epi[pid] * FunctGroupArray[sp_id].habitatCoeffs[EPIFAUNA] * epi_dim_correction;
                     ans_tot_pred += bm->boxes[bm->current_box].sm.tr[bm->current_layer][pid] * FunctGroupArray[sp_id].habitatCoeffs[SED] * sm_dim_correction;
@@ -559,8 +561,7 @@ void Get_Predator_Competition(MSEBoxModel *bm, int sp_id, int cohort, long doubl
         }
     }
     
-  */
-    
+    *tot_pred = ans_tot_pred_comp;
     return;
 }
 
@@ -570,20 +571,66 @@ void Get_Predator_Competition(MSEBoxModel *bm, int sp_id, int cohort, long doubl
  * Calculate the amount of aquaculture feed available - is based on beinf fed a proportion of own body mass per day
  *
  */
-void Get_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_Biomass, int flagcase, double KL_sp, long double *living_prey,
-		long double *living_prey_sq, double *denom_step) {
-
-	EATINGinfo[AquacultFeedIndex][0][WC] = FunctGroupArray[sp_id].speciesParams[aquacult_feed_id] * sp_Biomass;
-	*living_prey += EATINGinfo[AquacultFeedIndex][0][WC];
-	*living_prey_sq += EATINGinfo[AquacultFeedIndex][0][WC] * EATINGinfo[AquacultFeedIndex][0][WC];
-
-	if(flagcase == eat_minmax){
-		FEEDinfo[AquacultFeedIndex][0][WC] += EATINGinfo[AquacultFeedIndex][0][WC] * Util_Mich_Ment(EATINGinfo[AquacultFeedIndex][0][WC], KL_sp);
-		*denom_step += FEEDinfo[AquacultFeedIndex][0][WC];
-	}
-
-	return;
-
+void Get_Extra_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, double sp_Biomass, int flagcase, double KL_sp, long double *living_prey,
+                    long double *living_prey_sq, double *denom_step) {
+    int do_adult = 0;
+    int do_juv = 0;
+    int do_feeding = 0;
+    int stage;
+    double scalar = 1.0;
+    
+    if (FunctGroupArray[sp_id].isSupplemented > 0) {
+        if (bm->current_layer < (bm->boxes[bm->current_box].nz - 1)) {
+            // Can't do it unless at the surface layer
+            scalar = 0.0;
+            do_feeding = 0;
+        } else {
+            // So only occurs if supplemented and in the surface layer
+            do_adult = 1;  // By default if supplement (set to 1), then supplement both age stages
+            do_juv = 1;
+            
+            if (FunctGroupArray[sp_id].isSupplemented > 1) {  // If set to 2 then juveniles only
+                do_adult = 0;
+            }
+            
+            if (FunctGroupArray[sp_id].isSupplemented > 2) {  // If set to 2 then adults only
+                do_juv = 0;
+                do_adult = 1;
+            }
+            
+            stage = FunctGroupArray[sp_id].cohort_stage[cohort];
+            
+            if ((stage < adult_id) && (do_juv)) {
+                do_feeding = 1;
+            }
+            
+            if ((stage > juv_id) && (do_adult)) {
+                do_feeding = 1;
+                scalar = SUPPdistrib[sp_id][bm->current_box];
+            }
+        }
+        
+    }
+    
+    if (FunctGroupArray[sp_id].isCultured ) { // If cultured feed both age stages
+        do_feeding = 1;
+        scalar = 1.0;
+    }
+    
+    
+    if ( do_feeding ) {
+        EATINGinfo[AquacultFeedIndex][cohort][WC] = FunctGroupArray[sp_id].speciesParams[extra_feed_id] * sp_Biomass * scalar;
+        *living_prey += EATINGinfo[AquacultFeedIndex][cohort][WC];
+        *living_prey_sq += EATINGinfo[AquacultFeedIndex][cohort][WC] * EATINGinfo[AquacultFeedIndex][cohort][WC];
+        
+        if(flagcase == eat_minmax){
+            FEEDinfo[AquacultFeedIndex][cohort][WC] += EATINGinfo[AquacultFeedIndex][cohort][WC] * Util_Mich_Ment(EATINGinfo[AquacultFeedIndex][cohort][WC], KL_sp);
+            *denom_step += FEEDinfo[AquacultFeedIndex][cohort][WC];
+        }
+    }
+    
+    return;
+    
 }
 
 /**
@@ -746,8 +793,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		}
 	}
 
-	if(FunctGroupArray[sp_id].isCultured) {
-		Get_Aquacult_Feed(bm, llogfp, sp_id, sp_Biomass, flagcase, KL_sp, &living_prey, &living_prey_sq, &denom_step);
+	if(FunctGroupArray[sp_id].isCultured || FunctGroupArray[sp_id].isSupplemented) {
+		Get_Extra_Feed(bm, llogfp, sp_id, cohort, sp_Biomass, flagcase, KL_sp, &living_prey, &living_prey_sq, &denom_step);
 	}
 
 	tot_prey = living_prey + plant_prey + labdet + refdet + small_num;
@@ -1026,11 +1073,11 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 	FunctGroupArray[sp_id].GrazeLive[cohort] = graze_live;
 
-	// Handle consumption of aquaculture feed
-	if(FunctGroupArray[sp_id].isCultured)
-		Do_Aquacult_Feed(bm, llogfp, sp_id, flagcase, (double)CLEAR, mum_sp, E1_sp, (double)scalar, tprey, spGRAZEinfo);
-	else
-		spGRAZEinfo[AquacultFeedIndex][0][WC] = 0.0;
+    // Handle consumption of aquaculture feed
+    if(FunctGroupArray[sp_id].isCultured || FunctGroupArray[sp_id].isSupplemented)
+        Do_Extra_Feed(bm, llogfp, sp_id, flagcase, (double)CLEAR, mum_sp, E1_sp, (double)scalar, tprey, spGRAZEinfo);
+    else
+        spGRAZEinfo[AquacultFeedIndex][0][WC] = 0.0;
 
 //	if (((bm->debug == debug_biology_process) && (bm->which_check == sp_id) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
 //		fprintf(llogfp,
@@ -1043,44 +1090,43 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 }
 
 /**
- * \brief Apply the aquaculture feeding
+ * \brief Apply the aquaculture feeding or feeding on things from outside the model
  */
-void Do_Aquacult_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, int flagcase, double CLEAR, double mum_sp, double E_sp, double scalar, double tprey, double ***spGRAZEinfo) {
-	switch (flagcase) {
-	case eat_parslow_holling2:
-		spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * scalar;
-		break;
-	case eat_parslow_holling3:
-		spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * scalar;
-		break;
-	case eat_ecosim: /* Not used at present */
-        quit("At this point case 3 (ecosim-based) feeding is not implemented reset the case and try again");
-		break;
-	case eat_minmax:
-		spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * mum_sp * FEEDinfo[AquacultFeedIndex][0][WC] * scalar;
-		break;
-    case eat_parslow_holling1:
-    case eat_holling3size:
-    case eat_ratio_dependent:
-    case eat_std_holling1:
-    case eat_std_holling2:
-    case eat_std_holling4:
-    case eat_hassel_varley:
-    case eat_crowley_martin:
-        spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * scalar / (tprey + small_num);
-        break;
-    case eat_std_holling3:
-        spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * scalar / (tprey + small_num);
-        break;
-	default:
-		quit("No such pred_case defined (%d) - value must be between 0 and 5 currently\n", flagcase);
-		break;
-
-	}
-
-	return;
+void Do_Extra_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, int flagcase, double CLEAR, double mum_sp, double E_sp, double scalar, double tprey, double ***spGRAZEinfo) {
+    switch (flagcase) {
+        case eat_parslow_holling2:
+            spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * scalar;
+            break;
+        case eat_parslow_holling3:
+            spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * scalar;
+            break;
+        case eat_ecosim: /* Not used at present */
+            quit("At this point case 3 (ecosim-based) feeding is not implemented reset the case and try again");
+            break;
+        case eat_minmax:
+            spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * mum_sp * FEEDinfo[AquacultFeedIndex][0][WC] * scalar;
+            break;
+        case eat_parslow_holling1:
+        case eat_holling3size:
+        case eat_ratio_dependent:
+        case eat_std_holling1:
+        case eat_std_holling2:
+        case eat_std_holling4:
+        case eat_hassel_varley:
+        case eat_crowley_martin:
+            spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * scalar / (tprey + small_num);
+            break;
+        case eat_std_holling3:
+            spGRAZEinfo[AquacultFeedIndex][0][WC] = EATINGinfo[AquacultFeedIndex][0][WC] * EATINGinfo[AquacultFeedIndex][0][WC] * CLEAR * scalar / (tprey + small_num);
+            break;
+        default:
+            quit("No such pred_case defined (%d) - value must be between 0 and 5 currently\n", flagcase);
+            break;
+            
+    }
+    
+    return;
 }
-
 
 /**
  *	\brief Invertebrate metabolic, consumption and waste processes
@@ -1148,13 +1194,13 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 
 	FunctGroupArray[guild].GrazeLive[cohort] += SPgrazePB + SPgrazeBB;
 
-	/* Handle grazing of aquaculture feed */
-	if(FunctGroupArray[guild].isCultured)
-		sp_GrazeFeed = GRAZEinfo[AquacultFeedIndex][0][WC];
-	else
-		sp_GrazeFeed = 0.0;
-
-	/* Check whether overwintering or not */
+    /* Handle grazing of aquaculture feed */
+    if(FunctGroupArray[guild].isCultured || FunctGroupArray[guild].isSupplemented)
+        sp_GrazeFeed = GRAZEinfo[AquacultFeedIndex][0][WC];
+    else
+        sp_GrazeFeed = 0.0;
+    
+    //* Check whether overwintering or not */
 	FunctGroupArray[guild].speciesParams[overwintering_id] = Check_OverWintering(bm, llogfp, guild);
 	if (FunctGroupArray[guild].speciesParams[overwintering_id] > 0)
 		Encystment(bm, llogfp, guild, SP, dummy, &cyst_growth, &cyst_transfer);  // Enter nutrients as MAXDOUBLE as invertebrate consumers don't trigger on this

@@ -1037,7 +1037,24 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
-	/* Set up the indexing for the linear mortality scalar timeseries */
+    /* Identify recruitment sizing forcing time series ids for each vertebrate group */
+    if (bm->flag_modify_KWSR) {
+        
+        if(bm->KWSR_force == NULL)
+            quit("The KWSR_forcing file is missing - check force.prm to see the path and file name are correct or set flag_modify_KWSR to 0 to turn off this feature\n");
+        
+        for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+            FunctGroupArray[sp].speciesParams[KWSRforce_id] = -1;
+            if (FunctGroupArray[sp].isVertebrate == TRUE) {
+                for (b = 0; b < bm->KWSR_force->nv; b++) {
+                    if (strcmp(FunctGroupArray[sp].groupCode, bm->KWSR_force->varname[b]) == 0)
+                        FunctGroupArray[sp].speciesParams[KWSRforce_id] = b;
+                }
+            }
+        }
+    }
+    
+    /* Set up the indexing for the linear mortality scalar timeseries */
 	Setup_Linear_Mortality_Indicies(bm);
 
 	/* Do the same for the changes in size */
@@ -1444,7 +1461,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	int ij, n, sp, k, flag_sp, sp_stock_type, stock_id, nreg, qid,
-		ns, sn, rn, den, give_warn, alert_msg, fished_chrt, stage, pid;
+		ns, sn, rn, den, give_warn, alert_msg, fished_chrt, stage, pid, num_mig;
 	int ncells = bm->nbox;
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
 	int nstock = bm->K_num_stocks_per_sp;
@@ -1527,6 +1544,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			/* Include any migration into the model after the model starts */
 			if (flag_sp) {
 				vertebratesActive = TRUE;
+                num_mig = FunctGroupArray[sp].speciesParams[num_migrate_id];
+
 				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 					anycounted = 0;
 					stage = FunctGroupArray[sp].cohort_stage[n];
@@ -1812,10 +1831,14 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 		 */
 		regtot = 0;
 		for (nreg = 0; nreg < bm->K_num_reg; nreg++) {
+            /* CHANGE In OUTPUT - this if statement changes biomreg.txt output */
+            // if (bm->initreg_prop[sp][nreg] < no_quota) // Filter out no participating regions
 			regtot += bm->initreg_prop[sp][nreg];
 		}
 		/* Make reg_prop trully proportions */
 		for (nreg = 0; nreg < bm->K_num_reg; nreg++) {
+            /* CHANGE In OUTPUT - this if statement changes biomreg.txt output */
+            // if (bm->initreg_prop[sp][nreg] < no_quota) // Filter out no participating regions
 			bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small_num);
 		}
 		if (bm->manage_reg) {
@@ -2186,7 +2209,11 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free3d(initVERTinfo);
 	free2d(KDENR);
 
-	d_free4d(newden);
+    if(bm->flag_import_feed) {
+        free2d(SUPPdistrib);
+    }
+    
+    d_free4d(newden);
 	i_free2d(nSTOCK);
 
 	if (verbose > 0)
@@ -2300,12 +2327,14 @@ void Free_Migration(MSEBoxModel *bm) {
 		printf("Free Migration info\n");
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-        free1d(MIGRATION[sp].aging);
+        free2d(MIGRATION[sp].aging);
 		i_free2d(MIGRATION[sp].EndDay);
         i_free2d(MIGRATION[sp].StartDay);
         i_free2d(MIGRATION[sp].Leave_Now);
         i_free2d(MIGRATION[sp].Return_Now);
         i_free2d(MIGRATION[sp].Period);
+        i_free2d(MIGRATION[sp].YearsAway);
+        
         i_free2d(MIGRATION[sp].returnstock);
         i_free2d(MIGRATION[sp].all_go);
         free2d(MIGRATION[sp].mortality);
@@ -2518,6 +2547,9 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp) {
     tsRecruitsid = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
     
     bleaching_has_occurred = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);  // for use with corals
+
+    if(bm->flag_import_feed)
+        SUPPdistrib = (double **) alloc2d(bm->nbox, bm->K_num_tot_sp);
 
 	Ecology_Setup_Evolution(bm, llogfp);
 }
@@ -3535,8 +3567,8 @@ void Coral_Setup(MSEBoxModel *bm, FILE *llogfp) {
  * 
  */
 void Check_Migration(MSEBoxModel *bm){
-
-	int sp, cohort, stage, done_it, qid, b, spmigrate, age_mat;
+    //int endyr = 1 + (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
+    int sp, cohort, stage, done_it, qid, b, spmigrate, age_mat, nmig, num_away, num_mig, max_years, iyr, start_away;
 	double ngenes;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -3553,6 +3585,8 @@ void Check_Migration(MSEBoxModel *bm){
 		MIGRATION[sp].latest_in_queue = 0;
 		MIGRATION[sp].num_in_yr = (int)FunctGroupArray[sp].speciesParams[num_migrate_id];
 		MIGRATION[sp].num_in_queue = (int)FunctGroupArray[sp].speciesParams[num_migrate_id];
+        num_away = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
+        num_mig = FunctGroupArray[sp].speciesParams[num_migrate_id];
 
 		done_it = 0;
 		spmigrate = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
@@ -3578,14 +3612,37 @@ void Check_Migration(MSEBoxModel *bm){
 				}
 			}
 
-			/* Deal migrations spanning years end */
-			for(qid = 0; qid < FunctGroupArray[sp].speciesParams[num_migrate_id]; qid++){
-				if (bm->debug && (bm->which_check == sp)) {
-					fprintf(bm->logFile, "%s-%d TimeLeave: %d, Return: %d\n",
-							FunctGroupArray[sp].groupCode, b, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
-				}
+            /* Deal migrations spanning years end - assume flat numbers returning per year for those outside the system */
+            if (FunctGroupArray[sp].speciesParams[multiyr_mig_id]){
+                max_years = 0;
+                for(qid = 0; qid < num_mig; qid++){
+                    if (max_years < MIGRATION[sp].YearsAway[stage][qid])
+                        max_years = MIGRATION[sp].YearsAway[stage][qid];
+                }
+                num_away *= max_years;
+            }
+            
+            /* Deal migrations spanning years end */
+            for(qid = 0; qid < num_away; qid++){
+                iyr = floor (qid / num_mig);
+                nmig = qid;
+                if (iyr) { // If greater than first yr need to interate down to get correct migraiton to consider for Period reads
+                    nmig = qid - iyr * num_mig;
+                }
+                
+                if (FunctGroupArray[sp].speciesParams[multiyr_mig_id]) {
+                    if ((MIGRATION[sp].StartDay[stage][nmig] > MIGRATION[sp].EndDay[stage][nmig]) || (MIGRATION[sp].YearsAway[stage][nmig] > 1))
+                        start_away = 1;
+                } else if (MIGRATION[sp].StartDay[stage][nmig] > MIGRATION[sp].EndDay[stage][nmig]) {
+                    start_away = 1;
+                }
+                
+                if (bm->debug && (bm->which_check == sp)) {
+                    fprintf(bm->logFile, "%s-%d TimeLeave: %d, Return: %d\n",
+                            FunctGroupArray[sp].groupCode, b, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
+                }
 
-				if (spmigrate && (MIGRATION[sp].StartDay[stage][qid] > MIGRATION[sp].EndDay[stage][qid])) {
+				if (spmigrate && start_away) {
 					MIGRATION[sp].SN[b][qid] = MIGRATION[sp].InitSN[cohort][qid] / ngenes;
 					MIGRATION[sp].RN[b][qid] = MIGRATION[sp].InitRN[cohort][qid] / ngenes;
 					MIGRATION[sp].DEN[b][qid] = MIGRATION[sp].InitDEN[cohort][qid] / ngenes;
@@ -3597,7 +3654,7 @@ void Check_Migration(MSEBoxModel *bm){
 
 					done_it++;
 
-				} else if ((MIGRATION[sp].InitDEN[cohort][qid] > 0) && (MIGRATION[sp].StartDay[stage][qid] <= MIGRATION[sp].EndDay[stage][qid])) {
+				} else if (!FunctGroupArray[sp].speciesParams[multiyr_mig_id] && (MIGRATION[sp].InitDEN[cohort][qid] > 0) && (MIGRATION[sp].StartDay[stage][qid] <= MIGRATION[sp].EndDay[stage][qid])) {
 					warn("%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %d R: %d) say that it shouldn't be away at the start of the model run\n",
 							FunctGroupArray[sp].groupCode, b, MIGRATION[sp].InitDEN[cohort][qid], qid, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
 					fprintf(bm->logFile,

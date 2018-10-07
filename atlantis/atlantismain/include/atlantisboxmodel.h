@@ -573,6 +573,7 @@ typedef enum {
 #define FSM_id 3
 #define FSMG_id 4
 #define returnstock_id 5
+#define YearsAway_id 6
 
 /* Refugia model ids */
 #define no_refuge_model 0
@@ -662,6 +663,10 @@ typedef enum {
 
 #define intersp_linear 1
 #define intersp_inverse 2
+
+#define no_KWSR_forcing 0
+#define scale_KWSR 1
+#define supply_KWSR 2
 
 /* Movement type ids */
 #define perscribed_move 0
@@ -789,6 +794,7 @@ typedef enum{
 #define debug_atomic 27     // debug C and P code
 #define debug_ss3 28        // debug SS3 tiered code
 #define debug_external_scaling 29
+#define debug_external 30   // debug external population model
 
 /***************************************************************************************************
  For Fisheries
@@ -1601,7 +1607,8 @@ typedef enum {
 	vstockstruct_id,
 	basket_size_id, /* Basket quotas - FIX these may need to be SP_FISHERYprms not SP_prms */
 	envforce_id,
-	feed_while_spawn_id,
+    KWSRforce_id,
+    feed_while_spawn_id,
 	spawn_period_id,
 	tsrecruit_id,
 	need_recupdate_id,
@@ -1632,6 +1639,7 @@ typedef enum {
 	flux_thresh_id,
 	flux_damp_id,
 	num_migrate_id,
+    multiyr_mig_id,
 	k_trans_id,
 	sp_remin_contrib_id,
 	age_structured_prey_id,
@@ -1790,13 +1798,18 @@ typedef enum {
 	CrecruitC_id,
 	rec_HabDepend_id,
 	RugCover_scalar_id,
-	aquacult_feed_id,		// Aquaculture related
-	aquacult_fry_id,
+    extra_feed_id,        // Aquaculture related
+    aquacult_fry_id,
 	aquacult_age_harvest_id,
 	/* Ice related parameters */
 	Beta_D_id,
 	PBmax_D_id,
 	ICE_KDEP_id,
+    /* External population related parameters */
+    linf_id,
+    Kbert_id,
+    tzero_id,
+    turbid_refuge_id, // Turbidity effects flag
     /* dynamic X_RS parameters */
     RSmax_id,
     RSmid_id,
@@ -1814,13 +1827,18 @@ typedef enum {
 	mL_T15_id,
 	mL_id,
 	mQ_id,
-	mL_scale_id,
+    mLext_id,
+    mPext_id,
+    mL_scale_id,
 	flageat_id,
 	mE_id,			   /* External mortality */
 	rugosity_inc_id,   /* Rugosity increases due to size-specific coral growth */
 	rugosity_dec_id,   /* Predation induced decrease to size-specific rugosity */
     colony_diam_id,    /* Reef colony diameter */
-	cohortDepParams
+    L_turbid_id,       /* Turbidity effects related */
+    a_turbid_id,
+    b_turbid_id,
+    cohortDepParams
 
 } COHORT_SPECIES_PARAMS;
 
@@ -3540,50 +3558,83 @@ typedef struct {
  *********************************************************************/
 
 typedef struct {
-	char contaminant_name[STRLEN];	/** The name of the contaminant */
-	char contaminant_unit[STRLEN];	/** The units string of the contaminant */
-
-	int contaminant_tracer;			/** The index of the contaminant tracer in the tracer array */
-	double half_life;				/** The half life of the contaminant in seconds */
-	double amount_decayed;
-	double **sp_amount_decayed;
-
-	//double *lost;
-	double *gained;
-
-	//double **lostGlobal;
-	double **gainedGlobal;
-
-	/* Information about how this contaminant affects species */
-	int *sp_uptake_option;		/* For each species for each contaminant there is an uptake option. */
-	double *sp_uptake_rate; 	/* For each species for each contaminant there is an uptake rate. */
-	double ***sp_uptake;			/* The uptake calculated for the cohort/group */
-
-	/* Transfer of the contaiminant from one group to another */
-	double ***sp_transfer;		/* transfer of contaminant due to predation */
-	double ****sp_transfer_global;
-
-	/* Affect of the contaiminant on species */
-	double *sp_LD50;
-	double *sp_LD100;
-
+    char contaminant_name[STRLEN];    /** The name of the contaminant */
+    char contaminant_unit[STRLEN];    /** The units string of the contaminant */
+    
+    int contam_temp_depend;         /** Whether LC50s are temperature dependent */
+    int contaminant_tracer;            /** The index of the contaminant tracer in the tracer array */
+    double half_life;                /** The half life of the contaminant in seconds */
+    double amount_decayed;
+    double **sp_amount_decayed;
+    
+    //double *lost;
+    double *gained;
+    
+    //double **lostGlobal;
+    double **gainedGlobal;
+    
+    /* Information about how this contaminant affects species */
+    int *sp_uptake_option;        /* For each species for each contaminant there is an uptake option. */
+    double *sp_uptake_rate;     /* For each species for each contaminant there is an uptake rate. */
+    double ***sp_uptake;            /* The uptake calculated for the cohort/group */
+    
+    /* Transfer of the contaiminant from one group to another */
+    double ***sp_transfer;        /* transfer of contaminant due to predation */
+    double ****sp_transfer_global;
+    
+    /* Affect of the contaiminant on species */
+    double *sp_LD50;
+    double *sp_LD100;
+    double *sp_LDChronic;
+    double *sp_LDslope;
+    double *sp_EC50;
+    double *sp_ECslope;
+    double *sp_maxConcentration;
+    
+    double *sp_L;  // Parameters for logistic growth effects model
+    double *sp_A;
+    double *sp_B;
+    
     double *sp_GrowthThresh;  /* Threshold tissue level where get growth effects */
     double *sp_GrowthEffect;  /* Effect size */
+    double *sp_MoveEffect;  /* Effect size on movement */
+    double *sp_ReprodEffect;  /* Effect size on reproduction (on number of settlers) */
+    double *sp_ContamScalar;  /* Generic scalar to represent contaminant effects */
     
-	double *sp_maxDoseToDate;	/* Max dose to date of each contaminant */
-	double *sp_maxConcentration;	/* Max concentration each contaminant */
-	int *sp_instantDoseMortality;
-
-	double *sp_TimeToLD50;
-	double *sp_Cx;
-	double *sp_Cy;
-
-
-	double **sp_point; // point in the population hypercube
-
-	double **speciesMort;
+    double ****sp_maxDoseToDate;    /* Max dose to date of each contaminant - per cohort per box and layer */
+    double *sp_maxLethalConc;    /* Max concentration for lethal dose of each contaminant */
+    double *sp_maxChronicConc;    /* Max concentration for chronic dose response of each contaminant */
+    int *sp_instantDoseMortality;
+    
+    double *sp_TimeToLD50;
+    double *sp_Cx;
+    double *sp_Cy;
+    
+    double *interact_coefft;
+    
+    double ***expose_time; /* Exposure time for that contaminant - per species at that location */
+    
+    double ****sp_point; // point in the population hypercube - per cohort per box per layer
+    
+    double **speciesMort;
 
 }ContaminantStructure;
+
+/* List of contaminant model options */
+#define no_contam_interact 0
+#define additive_contam_interact 1
+#define mult_contam_interact 2
+#define most_lim_contam_interact 3
+
+/* List of contaminant growth options */
+#define NoGrowthEffects 0
+#define InVitro_model 1
+#define Salmon_logistic_model 2
+
+/* List of industry model options */
+#define no_industry_model 0
+#define simple_industry_model 1
+#define dyn_industry_model 2
 
 /*******************************************************************//**
  The Box Model structure
@@ -4053,7 +4104,8 @@ typedef struct {
 
 	TimeSeries *tr_areainp; /**< Area inputs of tracers (mass flux)  */
 	TimeSeries *env_force; /**< Environmental recruitment forcing */
-	TimeSeries *tsRecruit; /**< Recruitment forcing */
+    TimeSeries *KWSR_force; /**< Environmental recruitment forcing */
+    TimeSeries *tsRecruit; /**< Recruitment forcing */
 	TimeSeries *tslinearMort;
 	TimeSeries *tsSizeChange; /* Size change forcing */
 	TimeSeries *tsGrowthRateChange; /* Growth rate change forcing */
@@ -4131,7 +4183,9 @@ typedef struct {
 	int do_availflag; /**< Flag indicating whether want to use Activeflag code */
 	int flagrandom; /**< Flag indicating whether or not have small non-zero random fluctuation in
 	 dates of recruitment and migration */
-	int track_rugosity_arag; /**< Flag indicating wheher need rugosity or aragonite saturation related information */
+    int flag_multiyr_migs; /**< Flag indicating whether multi year migrations are active or not */
+    int external_populations; /**< Flag indicating have groups using the external population model */
+    int track_rugosity_arag; /**< Flag indicating wheher need rugosity or aragonite saturation related information */
 	int track_pH; /**< A flag to indicate that need a pH variable even if not reading it in from data file */
     
 	int K_num_bed_types; /**< Total number of seabed types in the model */
@@ -4228,6 +4282,8 @@ typedef struct {
 	int flagsenesce; /**< Flag indicating whether oldest individuals senesce */
 	int flagtsforcerecruit; /**< Flag indicating whether there is time series forcing
 	 of recruitment */
+    int flag_modify_KWSR; /**< Flag indicating whether scaling or forcing KWSR in recrutiment */
+    
     int norm_larval_distrib; /** Flag indicating whether to normalise recruit distributions or have the potential for recruits to be lost from the system */
     int larvae_connect_only; /** Flag indicating whether want to condition recruit_hdistrib with a connectivity matrix or just use a connectivity matrix */
     int enviro_independ_larvae; /** Flag indicating whether to change recruit_hdistrib based on environmental conditions (like temperature etc) or just allow for deaths/movement once settled */
@@ -4259,6 +4315,7 @@ typedef struct {
     int flag_predratiodepend; /**< Flag indicating whether using any ratio dependent feeding functions */
     int need_predcomp_params; /**< Flag indicating whether need to allow for predator interferernce */
     int need_tot_pred; /**< Flag indicating whether need to allow for calculation of total predator biomass */    
+    int flag_import_feed; /**< Flag indicating bringing in feed layer form outside the model domain */
     int flag_aquacult_on;  /**<Flag indicating whether aquaculture is on in model */
     int flag_dynamicXRS; /**<Flag indicating that X_RS ratio is calculated dynamically for each species and age group - ASTA */
     int flag_repcostSpawn; /**<Flag to calculate spawn based on proportion of RN available for reproduction and reproduction cost - ASTA */
@@ -4295,6 +4352,10 @@ typedef struct {
 
 	int track_contaminants;	/* Are we tracking contaminants in the model */
 	int num_contaminants;
+    int flag_contamMortModel;
+    int flag_contamInteractModel;
+    int flag_contamGrowthModel;
+    double contam_tau;
 	ContaminantStructure **contaminantStructure;
 
 	double X_CN; /**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
@@ -4338,7 +4399,8 @@ typedef struct {
     double ***recruit_hdistrib_orig; /* Spatial distribution for vertebrate recruits */
 	double ***mS; /* Additional seasonal mortality rates for vertebrates */
 	double ***refuge_status; /* Refuge status of habitat for vertebrates */
-    
+    double ****turbid_effect; /* Refuge from predation provided by turbidity conditions - only in effect if flagIsEstuary is active (on) */
+
     double *tot_SSB; /* Spawning stock biomass */
 
 	double **coveramt; /* Proportional cover by each substrate type per box */
@@ -5218,6 +5280,7 @@ void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg);
 /* Biology related prototypes */
 double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort);
 void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, double *remnant, FILE *llogfp);
+void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp);
 
 /* Fisheries related prototypes */
 void setSPid(MSEBoxModel *bm);

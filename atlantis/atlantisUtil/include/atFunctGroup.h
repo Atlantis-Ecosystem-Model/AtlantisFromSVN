@@ -118,9 +118,10 @@ typedef struct {
     int isCultured;						/**< True if the group is an aquaculture species */
     int isHabDepend;                    /**< True if habitat dependent */
     int isLandActive;					/**< True if the group is allowed on land */
-    
-    int updatedDiet;                    /**< Updated diet being out */
+    int isSupplemented;                 /**< True if the group feeds on material outside the model domain */
+    int isExternal;                     /**< True if the group uses external population model */
 
+    int updatedDiet;                    /**< Updated diet being out */
 
     double secondNutrient;
     int    secondNutrientTracerIndex;
@@ -132,8 +133,10 @@ typedef struct {
     double Scorr;	/** Salinity correction value for this functional group */
     double pHcorr;	/** pH correction value for this functional group */
     double Ccorr; 	/** General contaminantion correction value for this functional group */
-    double C_growth_corr; 	/** Growth contaminantion correction value for this functional group */
-    
+    double *C_growth_corr; 	/** Growth contaminantion correction value for this functional group */
+    double *C_move_corr;     /** Growth contaminantion correction value for this functional group */
+    double C_reprod_corr;     /** Reproduction contaminantion correction value for this functional group */
+
 	int *habitatCoeffs; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
 
     int* allgone;  /* Flag to indicate whether no remaining numbers for this cohort for the group - for use in aging steps */
@@ -388,6 +391,7 @@ typedef struct{
 	int **EndDay;
 	int **StartDay;
 	int **Period;
+    int **YearsAway;
 
 	/* Information on queues */
 	int latest_in_queue;
@@ -409,7 +413,7 @@ typedef struct{
 	double **DEN;
 	double **SN;
 	double **RN;
-	double *aging;
+	double **aging;
 	double ***Box;
 
 

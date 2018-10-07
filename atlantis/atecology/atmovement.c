@@ -476,6 +476,10 @@ static void Get_Vert_Diet(MSEBoxModel *bm, double ***preyamt, int ij, int k, int
 		den = FunctGroupArray[prey].NumsTracers[n];
 
 		totden[prey][n] += boxLayerTracers[den];
+        
+        if (prey == 41) {
+            fprintf(bm->logFile,"Time: %e, %s-%d box%d-%d den: %e so totden: %e\n", bm->dayt, FunctGroupArray[prey].groupCode, n, ij, k,  boxLayerTracers[den], totden[prey][n]);
+        }
 
 		/* Update home range information for those species using home ranges
 		 Find proportion of population in home range x
@@ -682,6 +686,37 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 	}
 }
 
+/**
+ *    \brief This routine calculates any effects of turbidity on predation
+ *
+ */
+void Calculate_Turbid_Effects(MSEBoxModel *bm, FILE *llogfp) {
+    double L_sp, a_sp, b_sp, step1;
+    int sp, stage, b, k;
+    
+    if(!bm->flagIsEstuary)
+        return;
+    
+    // Find the scalars per predator
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
+            L_sp = FunctGroupArray[sp].cohortSpeciesParams[stage][L_turbid_id];
+            b_sp = FunctGroupArray[sp].cohortSpeciesParams[stage][b_turbid_id];
+            a_sp = FunctGroupArray[sp].cohortSpeciesParams[stage][a_turbid_id];
+            /* Get details of feeding preferences */
+            for (b = 0; b < bm->nbox; b++) {
+                if (bm->boxes[b].type != BOUNDARY) {
+                    for (k = 0; k < bm->boxes[b].nz; k++) {
+                        step1 = 1.0 - L_sp / (1.0 + exp(-1.0 * a_sp * (bm->boxes[b].tr[k][SED_i] - b_sp)));
+                        bm->turbid_effect[sp][b][k][stage] = (1.0 / step1);
+                    }
+                }
+            }
+        }
+    }
+    
+    return;
+}
 
 /**
  *	\brief This routine calculates any movements by vertebrates
@@ -768,7 +803,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	 amount of each prey in each box of the bay. Will update the totden array. */
 	Calculate_Prey_Values(bm, preyamt, llogfp);
 
-	/* Check for desired cohorts for each fishery */
+    /* Determine any turbidity effects - to apply to predation */
+    Calculate_Turbid_Effects(bm, llogfp);
+    
+    /* Check for desired cohorts for each fishery */
 	if (bm->flag_fisheries_on) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == TRUE) {
@@ -949,6 +987,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						/* Actual numbers returning - corrected for losses while away */
 						mignum_actual = MIGRATION[sp].mortality[stage][qid] * mignum;
 						totden[sp][n] += mignum_actual;
+                        
+                        if (sp == 41) {
+                            fprintf(bm->logFile,"Time: %e, %s-%d totden: %e with mignum_actual: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, totden[sp][n], mignum_actual);
+                        }
 
 						/* Split across stocks */
 						stock_id = (int) (MIGRATION[sp].returnstock[stage][qid]) - 1;
@@ -2315,7 +2357,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							bm->boxes[ij].tr[k][den] = totden[sp][n] * newden[sp][n][k][ij];
 
 							if((bm->boxes[ij].tr[k][den] < 0) || (!_finite(bm->boxes[ij].tr[k][den]))){
-								printf("%e %s-%d box%d-%d den: %.20e, totden: %.20e, newden: %.20e\n", bm->dayt,
+								printf("%e %s-%d movement box%d-%d den: %.20e, totden: %.20e, newden: %.20e\n", bm->dayt,
 									FunctGroupArray[sp].groupCode, n, ij, k, bm->boxes[ij].tr[k][den], totden[sp][n], newden[sp][n][k][ij]);
 								quit("Numbers of %s%d in box %d:%d are less than 0 or nan after movement.\n", FunctGroupArray[sp].groupCode, n, ij, k);
 							}

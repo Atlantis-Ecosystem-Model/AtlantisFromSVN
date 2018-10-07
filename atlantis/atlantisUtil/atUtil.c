@@ -286,7 +286,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
 	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
 	sprintf(paramStrings[num_migrate_id], "%s", "Migrate");
-	sprintf(paramStrings[flagactive_id], "%s", "day");
+    sprintf(paramStrings[multiyr_mig_id], "%s", "MultiyrMigrate");
+    sprintf(paramStrings[flagactive_id], "%s", "day");
 	sprintf(paramStrings[vla_T15_id], "%s", "vla_");
 
 	sprintf(paramStrings[Kcov_juv_id], "%s", "Kcov_juv_");
@@ -301,7 +302,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KUP_id], "%s", "KUP_");
 	sprintf(paramStrings[KLP_id], "%s", "KLP_");
 	sprintf(paramStrings[Kmax_coefft_id], "%s", "Kmax_coefft_");
-	sprintf(paramStrings[aquacult_feed_id], "%s", "_aquacult_feed");
+	sprintf(paramStrings[extra_feed_id], "%s", "_aquacult_feed");
 	
 	sprintf(paramStrings[KDEP_id], "%s", "KDEP_");
 	sprintf(paramStrings[KWSR_id], "%s", "KWSR_");
@@ -326,7 +327,11 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
 	sprintf(paramStrings[li_a_id], "%s", "li_a_");
 	sprintf(paramStrings[li_b_id], "%s", "li_b_");
-	sprintf(paramStrings[min_li_mat_id], "%s", "min_li_mat_");
+    sprintf(paramStrings[linf_id], "%s", "linf_");
+    sprintf(paramStrings[Kbert_id], "%s", "Kbert_");
+    sprintf(paramStrings[tzero_id], "%s", "tzero_");
+    
+    sprintf(paramStrings[min_li_mat_id], "%s", "min_li_mat_");
 	sprintf(paramStrings[KA_id], "%s", "KA_");
 	sprintf(paramStrings[KB_id], "%s", "KB_");
 
@@ -386,7 +391,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
 	sprintf(paramStrings[vlb_id], "%s", "vlb_");
 
-	sprintf(paramStrings[FDGDL_id], "%s", "FDGDL_");
+    sprintf(paramStrings[turbid_refuge_id], "%s", "turbid_refuge_");
+    
+    sprintf(paramStrings[FDGDL_id], "%s", "FDGDL_");
 	sprintf(paramStrings[FDGDR_id], "%s", "FDGDR_");
 	sprintf(paramStrings[age_structured_prey_id], "%s", "age_structured_prey_");
 	sprintf(paramStrings[p_split_id], "%s", "p_split_");
@@ -490,13 +497,16 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[flux_damp_id], "%s", "damp");
 	sprintf(paramStrings[flag_lim_id], "%s", "flaglim");
 
-
 	sprintf(cohortParamStrings[mL_T15_id], "%s", "_mL");
 	sprintf(cohortParamStrings[mQ_T15_id], "%s", "_mQ");
 	sprintf(spawnParamStrings[Time_Spawn_id], "%s", "_Time_Spawn");
 	sprintf(spawnParamStrings[Time_Age_id], "%s", "_Time_Age");
 
-	sprintf(paramStrings[mindepth_id], "%s", "_mindepth");
+    sprintf(cohortParamStrings[L_turbid_id], "%s", "_L_turbid");
+    sprintf(cohortParamStrings[a_turbid_id], "%s", "_a_turbid");
+    sprintf(cohortParamStrings[b_turbid_id], "%s", "_b_turbid");
+    
+    sprintf(paramStrings[mindepth_id], "%s", "_mindepth");
 	sprintf(paramStrings[maxdepth_id], "%s", "_maxdepth");
     sprintf(paramStrings[maxtotdepth_id], "%s", "_maxtotdepth");
 	sprintf(paramStrings[homerangerad_id], "%s", "_homerangerad");

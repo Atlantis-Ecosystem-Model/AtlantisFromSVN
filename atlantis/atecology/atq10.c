@@ -143,9 +143,13 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	Properties_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, llogfp);
 
 
-	/* Calculate the default Tcorr value and current temperature for the species Tcorr calculations*/
+	/* Calculate the default Tcorr value and current temperature for the species Tcorr calculations
+     Note the line was bm->current_corr = (H2Otemp - 15.0) / 10.0; 
+     but generalised to baseline_temp
+     
+     */
+    bm->current_corr = (H2Otemp - bm->baseline_temp) / 10.0;
 	if (bm->flagq10) {
-		bm->current_corr = (H2Otemp - 15.0) / 10.0;
 		bm->Tcorr = pow(Q10, bm->current_corr);
 	} else
 		bm->Tcorr = 1.0;
@@ -368,7 +372,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 
 			if(bm->track_contaminants){
 				contamScalar = FunctGroupArray[sp].Ccorr;
-                contamGrowthScalar = FunctGroupArray[sp].C_growth_corr;
+                contamGrowthScalar = FunctGroupArray[sp].C_growth_corr[0];
 			}
 			/* Primary producers */
 			if (FunctGroupArray[sp].isPrimaryProducer == TRUE){

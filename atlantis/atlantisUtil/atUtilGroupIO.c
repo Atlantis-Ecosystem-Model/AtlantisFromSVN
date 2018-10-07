@@ -357,7 +357,15 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isHabDepend", &FunctGroupArray[groupIndex].isHabDepend);
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "numMoveEntries", &FunctGroupArray[groupIndex].numMoveEntries);
 
-			if(bm->terrestrial_on){
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "isSupplemented", &FunctGroupArray[groupIndex].isSupplemented);
+            
+            if(bm->external_populations) {
+                Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isExternal", &FunctGroupArray[groupIndex].isExternal);
+            } else {
+                FunctGroupArray[groupIndex].isExternal = 0;
+            }
+            
+            if(bm->terrestrial_on){
 				Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLandActive", &FunctGroupArray[groupIndex].isLandActive);
 			} else {
 				FunctGroupArray[groupIndex].isLandActive = 0;
@@ -707,6 +715,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 		if(FunctGroupArray[i].isCultured)
 			bm->flag_aquacult_on = 1;
+        
+        if(FunctGroupArray[i].isSupplemented)
+            bm->flag_import_feed = 1;
 
 		/* Allocate memory to store amount of this  group caught and discarded by each fishery */
 		FunctGroupArray[i].CaughtByFisheryTracers = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0);
@@ -726,8 +737,14 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		FunctGroupArray[i].scaled_mum = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		FunctGroupArray[i].mum_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		FunctGroupArray[i].CLEAR = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
-		//FunctGroupArray[i].GrazeLive = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
-		FunctGroupArray[i].GrazeLive = Util_Alloc_Init_1D_Long_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+		
+        if(bm->track_contaminants) {
+            FunctGroupArray[i].C_growth_corr = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+            FunctGroupArray[i].C_move_corr = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+        }
+        
+        //FunctGroupArray[i].GrazeLive = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+        FunctGroupArray[i].GrazeLive = Util_Alloc_Init_1D_Long_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 
 		FunctGroupArray[i].dead = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		FunctGroupArray[i].deadGlobal = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
@@ -1088,8 +1105,16 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		//free1d(FunctGroupArray[i].GrazeLive);
 		d_free1longd(FunctGroupArray[i].GrazeLive);
 
-        free2d(FunctGroupArray[i].max_scalar);
+        if(bm->track_contaminants) {
+            free1d(FunctGroupArray[i].C_growth_corr);
+            free1d(FunctGroupArray[i].C_move_corr);
+            
+            i_free2d(FunctGroupArray[i].contaminantTracers);
+            free(FunctGroupArray[i].contaminantSpMort);
+            free2d(FunctGroupArray[i].calcCLinearMort);
+        }
         
+        free2d(FunctGroupArray[i].max_scalar);        
 
 		free1d(FunctGroupArray[i].dead);
 		free1d(FunctGroupArray[i].deadGlobal);

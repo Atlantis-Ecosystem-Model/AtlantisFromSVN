@@ -1066,8 +1066,7 @@ static void Copy_ICE_Tracers(MSEBoxModel *bm, double *localICETracers, double *l
 			printf("bm->boxes[%d].ice.tr[%d][%d] = %e\n", bm->current_box, bm->current_icelayer, i,  bm->boxes[bm->current_box].ice.tr[bm->current_icelayer][i]);
 
 			quit("Copy_ICE_Tracers - day: %e, box: %d, layer: %d %s (%d) localpool set to: %e.\n",
-					bm->dayt, bm->current_box, bm->current_icelayer, Varname[i], i,
-					localICETracers[i]);
+					bm->dayt, bm->current_box, bm->current_icelayer, Varname[i], i, localICETracers[i]);
 		}
 
 		localICEFlux[i] = 0;

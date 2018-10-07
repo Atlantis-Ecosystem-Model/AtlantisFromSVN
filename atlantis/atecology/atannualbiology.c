@@ -65,7 +65,7 @@
  */
 //static void Init_Mortality_Estimates(MSEBoxModel *bm);
 static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp);
-static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int migrationID, int do_debug);
+//static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int migrationID, int do_debug);
 static void CheckDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int aid, int lid, int qid, int nspawn, int do_debug, int this_day, FILE *llogfp);
 static void CheckSpawnDates(MSEBoxModel *bm, int sp, int cohort, int lid, int qid);
 static void Pad_The_Demography_Queues(MSEBoxModel *bm, int sp, int cohort, int nspawn, int qid, int lid, int aid, FILE *llogfp);
@@ -93,10 +93,8 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
  */
 void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
-	double real_mig_length;
-	int sp, sp_Migrate_Time, sp_Migrate_Return;
-	int cohort, do_debug, migrationID;
-	int sp_migrate;
+    int sp;
+    int do_debug;
 
 	if (bm->debug && ((bm->debug == debug_migrate) || (bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_recruit)
 			|| (bm->debug == debug_prey_biology_process))) {
@@ -122,6 +120,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 		/* Check that the group is on */
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
+            Init_Migration(bm, llogfp, do_debug, sp);
             
             // Initialise diet update check
             FunctGroupArray[sp].updatedDiet = 0;
@@ -133,68 +132,9 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 				/* Initialise the spawning dates - once per model run now */
                 if (first_year)
                     Init_Spawning(bm, llogfp, do_debug, sp);
-
-				for (cohort = 0; cohort < FunctGroupArray[sp].numStages; cohort++) {
-					/* Loop through each possible migration and calculate the migration dates */
-					//for (migrationID = 0; migrationID < bm->K_num_migout; migrationID++) {
-					for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++){
-
-						sp_migrate = FALSE;
-						MIGRATION[sp].Leave_Now[cohort][migrationID] = 366;
-						MIGRATION[sp].Return_Now[cohort][migrationID] = 366;
-
-						/* If the period of this migration is not positive then move on to the next migration */
-						if (MIGRATION[sp].Period[cohort][migrationID] > 0)
-							sp_migrate = TRUE;
-
-						sp_Migrate_Time = (int) (MIGRATION[sp].StartDay[cohort][migrationID]);
-						sp_Migrate_Return = (int) (MIGRATION[sp].EndDay[cohort][migrationID]);
-
-						/* Check for zero length migrations */
-						if (sp_Migrate_Time < sp_Migrate_Return) {
-							real_mig_length = sp_Migrate_Return - sp_Migrate_Time;
-						} else if (sp_Migrate_Time > sp_Migrate_Return) {
-							real_mig_length = sp_Migrate_Return + 364 - sp_Migrate_Time;
-						} else
-							real_mig_length = 0;
-
-						/* If the real_mig_length value is not greater than one move onto the next migration */
-						if (fabs(real_mig_length) <= 1)
-							sp_migrate = FALSE;
-
-						if (do_debug && (sp == bm->which_check)) {
-							fprintf(llogfp, "%s-%d migrate_sp%d: %d, T%d: %d, R%d: %d, mig_length: %e\n", FunctGroupArray[sp].groupCode, cohort, migrationID,
-									sp_migrate, migrationID, sp_Migrate_Time, migrationID, sp_Migrate_Return, real_mig_length);
-						}
-
-						/* If assuming migrants just emerge into the model domain at the correct size */
-						if (sp_migrate == TRUE) {
-
-							/* Now recruit straight to the MIGRATION array in Find_Final_Recruit_Distribtuion()
-							if (!bm->flagavgmig && !cohort) {
-								for (b = 0; b < FunctGroupArray[sp].numCohortsXnumGenes; b++) {
-									basecohort = floor(b / FunctGroupArray[sp].numGeneTypes);
-									MIGRATION[sp].SN[b][migrationID] = MIGRATION[sp].SN[basecohort][migrationID];
-									MIGRATION[sp].RN[b][migrationID] = MIGRATION[sp].RN[basecohort][migrationID];
-
-									//if(do_debug && (sp == bm->which_check)){
-									//	fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
-									//	FunctGroupArray[sp].groupCode, b, MIGRATION[sp].SN[basecohort][migrationID], MIGRATION[sp].RN[basecohort][migrationID]);
-									// }
-								}
-							}
-							*/
-
-							/* And finally calculate the migration dates */
-							Calculate_Migration_Dates(bm, llogfp, sp, cohort, migrationID, do_debug);
-						}
-					}
-				}
 				break;
             case BIOMASS:
-				/* Loop through each possible migration and calcule the migration dates */
-				for (migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
-					Calculate_Migration_Dates(bm, llogfp, sp, 0, migrationID, do_debug);
+                /* Nothing to do here as migration done elsewhere and no spawning */
  				break;
 			}
 		}
@@ -966,68 +906,6 @@ void PrintDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int aid, int lid
 	//}
 
 	return;
-}
-
-/******************************************************************************************************************
- * \brief Calculate the migration dates of the given species, cohort and migrationID combination.
- * The resulting values are stored in the Leave_now and Return_Now arrays (used to be MigrateAway and MigrateBack).
- * If the species is the bm->which_Check species and we are debuging this code messages
- * are written to the log file.
- *
- *
- */
-static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int migrationID, int do_debug) {
-	int sp_Migrate_Time, sp_Migrate_Return, mig_window, VarTime4, VarTime3;
-	double temp3, temp4;
-
-	sp_Migrate_Time = (int) (MIGRATION[sp].StartDay[cohort][migrationID]);
-	sp_Migrate_Return = (int) (MIGRATION[sp].EndDay[cohort][migrationID]);
-
-	mig_window = (int) floor(ROUNDGUARD + (min(14.0, (abs(sp_Migrate_Return - sp_Migrate_Time) / 2.0))));
-	if (bm->flagrandom) {
-		temp3 = drandom(-mig_window, mig_window);
-		if (temp3 < 0.0)
-			VarTime3 = (int) (ceil(temp3 - 0.5));
-		else
-			VarTime3 = (int) (floor(temp3 + 0.5));
-
-		temp4 = drandom(-mig_window, mig_window);
-		if (temp4 < 0.0)
-			VarTime4 = (int) (ceil(temp4 - 0.5));
-		else
-			VarTime4 = (int) (floor(temp4 + 0.5));
-	} else {
-		VarTime3 = 0;
-		VarTime4 = 0;
-	}
-	MIGRATION[sp].Leave_Now[cohort][migrationID] = sp_Migrate_Time + VarTime3;
-	MIGRATION[sp].Return_Now[cohort][migrationID] = sp_Migrate_Return + VarTime4;
-
-	if (MIGRATION[sp].Leave_Now[cohort][migrationID] > 364)
-		MIGRATION[sp].Leave_Now[cohort][migrationID] = MIGRATION[sp].Leave_Now[cohort][migrationID] - 364;
-	if (MIGRATION[sp].Return_Now[cohort][migrationID] > 364)
-		MIGRATION[sp].Return_Now[cohort][migrationID] = MIGRATION[sp].Return_Now[cohort][migrationID] - 364;
-	if (MIGRATION[sp].Leave_Now[cohort][migrationID] < 1)
-		MIGRATION[sp].Leave_Now[cohort][migrationID] = 1;
-	if (MIGRATION[sp].Return_Now[cohort][migrationID] < 1)
-		MIGRATION[sp].Return_Now[cohort][migrationID] = 1;
-
-	if ((MIGRATION[sp].Leave_Now[cohort][migrationID] > MIGRATION[sp].Return_Now[cohort][migrationID]) && (sp_Migrate_Return > sp_Migrate_Time)) {
-		MIGRATION[sp].Leave_Now[cohort][migrationID] = sp_Migrate_Time;
-		MIGRATION[sp].Return_Now[cohort][migrationID] = sp_Migrate_Return;
-	} else if ((MIGRATION[sp].Return_Now[cohort][migrationID] > MIGRATION[sp].Leave_Now[cohort][migrationID]) && (sp_Migrate_Return < sp_Migrate_Time)) {
-		MIGRATION[sp].Leave_Now[cohort][migrationID] = sp_Migrate_Time;
-		MIGRATION[sp].Return_Now[cohort][migrationID] = sp_Migrate_Return;
-	}
-
-	if ((do_debug && (sp == bm->which_check)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)) {
-		fprintf(llogfp, "Time: %e, sp: %s-%d, MigrateAway%d: %d, MigrateBack%d: %d (migwindow%d: %d, VarTime3: %d, sp_Migrate%d_Time: %d, VarTime4: %d, sp_Migrate%d_Return: %d)\n",
-				bm->dayt, FunctGroupArray[sp].groupCode, cohort, migrationID,
-				MIGRATION[sp].Leave_Now[cohort][migrationID], migrationID,
-				MIGRATION[sp].Return_Now[cohort][migrationID],
-				migrationID, mig_window, VarTime3, migrationID,
-				sp_Migrate_Time, VarTime4, migrationID, sp_Migrate_Return);
-	}
 }
 
 /**

@@ -422,7 +422,12 @@ void freeSourceSink(MSEBoxModel *bm) {
 		free(bm->env_force);
 	}
 
-	if (bm->tslinearMort != NULL){
+    if (bm->KWSR_force != NULL){
+        tsFree(bm->KWSR_force);
+        free(bm->KWSR_force);
+    }
+    
+    if (bm->tslinearMort != NULL){
 		tsFree(bm->tslinearMort);
 		free(bm->tslinearMort);
 	}
@@ -498,7 +503,10 @@ void sourcesink_init(MSEBoxModel *bm) {
 	/* Read recruitment environmental forcing timeseries */
 	Ecology_Read_Enviro_Forcing(bm, "Recruitment_enviro_forcing", &bm->env_force, bm->t_units, warn);
 
-	/* Read linear mortality forcing timeseries - basing it on model time units rather than hydrodynamic time units for ease of use */
+    /* Read recruitment environmental forcing timeseries */
+    Ecology_Read_Enviro_Forcing(bm, "KWSR_forcing", &bm->KWSR_force, bm->t_units, warn);
+    
+    /* Read linear mortality forcing timeseries - basing it on model time units rather than hydrodynamic time units for ease of use */
 	Ecology_Read_LinearMortality_TS(bm, "LinearMort", &bm->tslinearMort, bm->t_units, warn);
 
 	/* Read size change forcing timeseries - basing it on model time units rather than hydrodynamic time units for ease of use */

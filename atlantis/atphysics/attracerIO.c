@@ -524,7 +524,7 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype) {
 			/* Ice tracers are written out separately */
 			if(bm->ice_on){
 				/* If this tracer is ice only then ignore*/
-				if(bm->tinfo[i].inice ==TRUE && bm->tinfo[i].inwc == FALSE && bm->tinfo[i].insed == FALSE )
+				if(bm->tinfo[i].inice == TRUE && bm->tinfo[i].inwc == FALSE && bm->tinfo[i].insed == FALSE )
 					continue;
 			}
 
@@ -792,7 +792,7 @@ void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 
 		/* Ice tracers are written out seperately */
 		if(bm->ice_on){
-			if(bm->tinfo[i].inice ==TRUE ){
+			if(bm->tinfo[i].inice == TRUE ){
 				continue;
 			}
 		}

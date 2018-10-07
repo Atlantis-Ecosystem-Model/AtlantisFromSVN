@@ -426,7 +426,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		Wgt = 1.0;
 	}
 
-	/* Initilise returns */
+    /* Initilise returns */
 	for (i = 0; i < bm->K_num_fisheries; i++) {
 		for (j = 0; j < DiscardsAtAge_result_id + 1; j++)
 			FishingRes[i][j] = 0.0;
@@ -588,7 +588,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		/* Number of dead */
 		deadnums += (SPtoFC - survivors) * bm->cell_vol / Wgt;
 
-		/* Assign results - correcting for volume and timestep size (as sampled once per timestep) */
+        /* Assign results - correcting for volume and timestep size (as sampled once per timestep) */
 		FishingRes[nf][Catch_result_id] = fishing * bm->dt * bm->cell_vol;
 		FishingRes[nf][CatchAtAge_result_id] = age_catch * bm->dt * bm->cell_vol;
 		FishingRes[nf][Discards_result_id] = discards * bm->dt * bm->cell_vol;
