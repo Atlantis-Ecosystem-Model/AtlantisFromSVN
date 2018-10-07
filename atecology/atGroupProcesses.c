@@ -1377,7 +1377,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 					+ GRAZEinfo[RefDetIndex][0][habitatType];
 
 			// Unlikely to be culturing a dinoflagellate phagotroph, but just in case
-			if(FunctGroupArray[guild].isCultured)
+			if(FunctGroupArray[guild].isCultured || FunctGroupArray[guild].isSupplemented)
 				sp_GrazeFeed = GRAZEinfo[AquacultFeedIndex][0][WC];
 			else
 				sp_GrazeFeed = 0.0;

@@ -418,7 +418,7 @@ void writeBMIceInfo(int fid, MSEBoxModel *bm, int dtype) {
 		if (dtype == bm->tinfo[i].dtype && bm->tinfo[i].flagid && bm->tinfo[i].inice) {
 
 
-			if(bm->tinfo[i].inice ==TRUE && (bm->tinfo[i].inwc == TRUE || bm->tinfo[i].insed == TRUE) )
+			if(bm->tinfo[i].inice == TRUE && (bm->tinfo[i].inwc == TRUE || bm->tinfo[i].insed == TRUE) )
 				continue;
 
 			/* Define the variable */
@@ -610,6 +610,9 @@ void writeBMIceData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 		int k;
 		int kdiff;
 
+        //fprintf(bm->logFile, "Time: %e tracer %s (%d) has inice: %d\n", bm->dayt, bm->tinfo[i].name, i, bm->tinfo[i].inice);
+        
+        
 		/* Check if really an ice tracer */
 		if(!bm->tinfo[i].inice){
 			continue;
@@ -1120,7 +1123,7 @@ void open_iceprop(MSEBoxModel *bm, IcePropertyData *propInput) {
 	/* Check that time units and steps match this model */
 	propInput->t_vid = ncvarid(propInput->fid, "t");
 	if (propInput->t_vid < 0)
-		quit("open_tempsalt: no t variable in %s\n", propInput->fname[propInput->curFile]);
+		quit("open_iceprop: no t variable in %s\n", propInput->fname[propInput->curFile]);
 
 	memset(propInput->t_units, 0, BMSLEN);
 	ncattget(propInput->fid, propInput->t_vid, "units", propInput->t_units);
@@ -1131,12 +1134,12 @@ void open_iceprop(MSEBoxModel *bm, IcePropertyData *propInput) {
 
 	ncattinq(propInput->fid, propInput->t_vid, "dt", &daty, &len);
 	if (nctypelen(daty) != sizeof(doubleINPUT))
-		quit("open_iceprop: temperature dt attribute wrong type\n");
+		quit("open_iceprop: dt attribute wrong type\n");
 
 	ncattget(propInput->fid, propInput->t_vid, "dt", &value);
 	propInput->dt = (double) value;
 	if (propInput->dt <= 0.0)
-		quit("open_iceprop:  dt attribute must have positive value\n");
+		quit("open_iceprop: dt attribute must have positive value\n");
 
 	/* Find out how many time steps are in the file */
 	ncdiminq(propInput->fid, propInput->t_did, NULL, &propInput->nstep);

@@ -24,14 +24,16 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	xmlNodePtr groupNode;
 	FILE *inputFP;
 	xmlNodePtr node, lookupNode;
-	int numExpectedTokens = 26;
+	int numExpectedTokens = 27;
 	int buflen = 2000;
 	char ch, buf[2000], seps[] = ",";
 	char *varStr;
 	int count = 0;
 
 
-	if(bm->terrestrial_on)
+    if(bm->external_populations)
+        numExpectedTokens = numExpectedTokens + 1;
+    if(bm->terrestrial_on)
 		numExpectedTokens = numExpectedTokens + 1;
 
 	/* Init libxml */
@@ -216,17 +218,27 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isHabDepend", "", "", varStr);
 
-			/* IsLandActive */
-			if(bm->terrestrial_on){
-				varStr = strtok(NULL, seps);
-				Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isLandActive", "", "", varStr);
-			}
-
-            /* numMoveEntries */
+			/* numMoveEntries */
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "numMoveEntries", "", "", varStr);
 
-			count++;
+            /* isSupplemented */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isSupplemented", "", "", varStr);
+            
+            /* isExternal */
+            if(bm->external_populations) {
+                varStr = strtok(NULL, seps);
+                Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isExternal", "", "", varStr);
+            }
+            
+            /* IsLandActive */
+            if(bm->terrestrial_on){
+                varStr = strtok(NULL, seps);
+                Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isLandActive", "", "", varStr);
+            }
+            
+            count++;
 
 		}
 	}

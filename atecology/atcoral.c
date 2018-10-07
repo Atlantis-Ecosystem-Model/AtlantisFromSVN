@@ -242,7 +242,7 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	FunctGroupArray[guild].GrazeLive[cohort] += SPgrazePB + SPgrazeBB;
 
 	/* Handle grazing of aquaculture feed - unlikely to be an aquaculture species, but just in case */
-	if(FunctGroupArray[guild].isCultured)
+	if(FunctGroupArray[guild].isCultured || FunctGroupArray[guild].isSupplemented)
 		sp_GrazeFeed = spGRAZEinfo[AquacultFeedIndex][0][WC];
 	else
 		sp_GrazeFeed = 0.0;

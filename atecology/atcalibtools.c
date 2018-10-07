@@ -210,7 +210,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 	char keymore[BMSLEN*2];
 	char key[BMSLEN*2];
 
-	int ij, k, n, sn, rn, den, sp, prey, preyage, chrtstage, preychrt, flag_sp, maxstock_id, i;
+	int ij, k, n, sn, rn, den, sp, prey, preyage, chrtstage, preychrt, flag_sp, maxstock_id, i, indx, qidi;
 	int qid, recdate, spmigrate, pid;
 	double sp_abund, sum_prop, totrec, totrecold, sp_AgeClassSize;
 
@@ -360,28 +360,35 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
                     
                     if(EMBRYO[sp].SpawnRecruitOverlap)
                         qid++;
+                    qidi = qid - 1;
+                    if(qidi < 0)
+                        qidi = 0;
 
                     for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 						if (n < FunctGroupArray[sp].numGeneTypes) {
 							for (k = 0; k < FunctGroupArray[sp].numStocks; k++) {
 								totrec += EMBRYO[sp].Larvae[k][n][qid];
-								totrecold += EMBRYO[sp].Larvae[k][n][expect_id];
+								totrecold += EMBRYO[sp].Larvae[k][n][qidi];
 
 								if(EMBRYO[sp].Larvae[k][n][qid] || EMBRYO[sp].Larvae[k][n][expect_id])
 									fprintf(llogfp,"%s stock %d, gene: %d, VERTembryo: %e, VERTembryoOld: %e\n",
 											FunctGroupArray[sp].groupCode, k, n, EMBRYO[sp].Larvae[k][n][qid], EMBRYO[sp].Larvae[k][n][qid]);
 							}
 						} else if ((n == FunctGroupArray[sp].numGeneTypes) && (totrec || totrecold)){
+                            indx = EMBRYO[sp].next_spawn - 1;
+                            if(indx < 0)
+                                indx = 0;
 							fprintf(llogfp, "%s has %e (%e + %e old) larvae in watercolumn - spawndate: %d, settledate: %d\n",
 									FunctGroupArray[sp].groupCode, totrec + totrecold, totrec, totrecold,
-									EMBRYO[sp].Spawn_Now[n][expect_id], EMBRYO[sp].StartDay[n][expect_id]);
+									EMBRYO[sp].Spawn_Now[n][indx], EMBRYO[sp].StartDay[n][EMBRYO[sp].next_recruit]);
+                            
 						}
 
 						/* Migration check */
 						pid = FunctGroupArray[sp].cohort_stage[n];
 						for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
-							if (spmigrate && (((MIGRATION[sp].StartDay[pid][qid] > MIGRATION[sp].EndDay[pid][qid]) && (bm->TofY < MIGRATION[sp].Return_Now[qid][pid]))
-									|| ((MIGRATION[sp].StartDay[pid][qid] > MIGRATION[sp].EndDay[pid][qid]) && (bm->TofY > MIGRATION[sp].Leave_Now[qid][pid])))) {
+							if (spmigrate && (((MIGRATION[sp].StartDay[pid][qid] > MIGRATION[sp].EndDay[pid][qid]) && (bm->TofY < MIGRATION[sp].Return_Now[pid][qid]))
+									|| ((MIGRATION[sp].StartDay[pid][qid] > MIGRATION[sp].EndDay[pid][qid]) && (bm->TofY > MIGRATION[sp].Leave_Now[pid][qid])))) {
 								fprintf(llogfp, "%s, cohort %d - migration %d underway (return %d)\n", FunctGroupArray[sp].groupCode, n, qid, MIGRATION[sp].Return_Now[qid][pid]);
 							}
 						}

@@ -275,10 +275,6 @@
 #include "atecology.h"
 
 static void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double SN, double RN, double X_RS, double *vl, double *ht);
-static void Fish_Respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, double X_RS, double Dens, double *respire);
-static void Fish_Respiration_DEB(MSEBoxModel *bm, int guildcase, double SN, double RN, double X_RS, double Dens, double *respire);
-static void Partition_Weight(MSEBoxModel *bm, int sp, double pR_SP, double SN, double RN, double X_RS, double *FRC_sp, FILE *llogfp);
-static void Partition_Weight_Dynamic(MSEBoxModel *bm, int sp, double SN, double RN, double X_RS, double *FRC_sp, double avail_intake, FILE *llogfp);
 static void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double RN, double Biom, double Dens, double Wgt, double *mort, double *waste, FILE *llogfp);
 static void Print_Diagnostic_Grazing(MSEBoxModel *bm, FILE *llogfp, int guildcase, double ***spGRAZEinfo);
 static void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp, int guildcase, double SN, double RN, double NUMS, int predcase, int chrt, double E1_sp, double E2_sp, double E3_sp, double E4_sp, double PB_scale, double BB_scale, double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double ***spSPinfo, double *Growth, double *GrazeLive, double *FRCsp, double *Tot_sp, double *Mort, double *ReleaseNH, double *ProdnDL, double *ProdnDR);
@@ -525,13 +521,15 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 	double eatthis, step1;
 	double fish_available = 0.0;
 	double KLP_SN, KUP_SN, KLP_SP, KUP_SP, prey_SN, prey_RN, pred_RN, prey_len, pred_len, rel_size, Kmax_coefft = 0.0, sizeScalar, maxavail, xmid, li_a, li_b, invert_weight;
-	int preyage, boxin, /*maxstock_id, */preystock, pHsensitive_sp;
-	double pHscalar;
+	int preyage, boxin, layerin, preystock, pHsensitive_sp;
+    //int maxstock_id;
+	double pHscalar, prey_turbid_scalar;
 	int do_test = 0;
     //double max_scalar_SN = FunctGroupArray[guildcase].max_scalar[chrt][prey];
 
 	boxin = bm->current_box;
-	KLP_SN = FunctGroupArray[guildcase].speciesParams[KLP_id] * SN;
+    layerin = bm->current_layer;
+    KLP_SN = FunctGroupArray[guildcase].speciesParams[KLP_id] * SN;
 	KUP_SN = FunctGroupArray[guildcase].speciesParams[KUP_id] * SN;
 
 	step1 = 0;
@@ -641,8 +639,13 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
 						pHscalar = 1.0;
 					}
 
-					step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage]
-							* bm->refuge_status[prey][boxin][preyage] * pHscalar * sizeScalar;
+                    if (FunctGroupArray[guildcase].speciesParams[turbid_refuge_id])
+                        prey_turbid_scalar = bm->turbid_effect[guildcase][boxin][layerin][chrtstage];
+                    else
+                        prey_turbid_scalar = 1.0;
+                    
+                    step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage]
+							* bm->refuge_status[prey][boxin][preyage] * prey_turbid_scalar * pHscalar * sizeScalar;
 
 					if (!bm->flag_olddiet && (step1 > 1.0))
 						step1 = 1.0;
@@ -952,28 +955,25 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
 	int isGlobal = (FunctGroupArray[guildcase].diagTol == 2 && it_count == 1);
 	double avail_Ice_Bact;
 
-	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-		fprintf(
-				llogfp,
-				"Do_Vertebrate_Living parameters: guildcase = %d, level_id = %d, PB_DL = %.20e, PB_DR = %.20e, BB_DL = %.20e, BB_DR = %.20e, DLsed = %.20e, DRsed = %.20e, DCsed = %.20e\n",
-				guildcase, level_id, boxLayerInfo->PB_DL, boxLayerInfo->PB_DR, boxLayerInfo->BB_DL, boxLayerInfo->BB_DR, DLsed, DRsed, DCsed);
+    if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+		fprintf(llogfp, "Do_Vertebrate_Living parameters: guildcase = %d, level_id = %d, PB_DL = %.20e, PB_DR = %.20e, BB_DL = %.20e, BB_DR = %.20e, DLsed = %.20e, DRsed = %.20e, DCsed = %.20e\n", guildcase, level_id, boxLayerInfo->PB_DL, boxLayerInfo->PB_DR, boxLayerInfo->BB_DL, boxLayerInfo->BB_DR, DLsed, DRsed, DCsed);
 	}
-
-	if (level_id == EPIFAUNA)
+    
+    flag_sp = (int) (FunctGroupArray[guildcase].speciesParams[flag_id]);
+    active_sp = (int) (FunctGroupArray[guildcase].speciesParams[active_id]);
+    predcase_sp = (int) (FunctGroupArray[guildcase].speciesParams[predcase_id]);
+    
+    if (level_id == EPIFAUNA)
 		do_level = 1;
 	else if ((bm->current_layer != 0) || waterboundary)
 		do_level = 1;
 
-	flag_sp = (int) (FunctGroupArray[guildcase].speciesParams[flag_id]);
-	active_sp = (int) (FunctGroupArray[guildcase].speciesParams[active_id]);
-	predcase_sp = (int) (FunctGroupArray[guildcase].speciesParams[predcase_id]);
-
 	TotSP = 0.0;
-
-	if (flag_sp && active_sp && do_level) {
+    
+    if (flag_sp && active_sp && do_level) {
 		/* Initialise cumulative quantities */
-
-		E1_sp = FunctGroupArray[guildcase].speciesParams[E1_id];
+        
+        E1_sp = FunctGroupArray[guildcase].speciesParams[E1_id];
 		E2_sp = FunctGroupArray[guildcase].speciesParams[E2_id];
 		E3_sp = FunctGroupArray[guildcase].speciesParams[E3_id];
 		E4_sp = FunctGroupArray[guildcase].speciesParams[E4_id];
@@ -1004,7 +1004,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
 
 		/* Do fish feeding and mortality processes */
 		for (cohort = 0; cohort < FunctGroupArray[guildcase].numCohortsXnumGenes; cohort++) {
-			if ((spSPinfo[guildcase][cohort][SN_id] > bm->min_pool) && (spSPinfo[guildcase][cohort][DEN_id] > bm->min_dens)) {
+            if ((spSPinfo[guildcase][cohort][SN_id] > bm->min_pool) && (spSPinfo[guildcase][cohort][DEN_id] > bm->min_dens)) {
 
 
 				/* Note that only non-vertebrate prey read in here, vertebrate prey
@@ -1309,7 +1309,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	*GrazeLive = (double)FunctGroupArray[guildcase].GrazeLive[chrt];
 
 	/* Handle grazing of aquaculture feed */
-	if(FunctGroupArray[guildcase].isCultured)
+	if(FunctGroupArray[guildcase].isCultured || FunctGroupArray[guildcase].isSupplemented)
 		sp_GrazeFeed = spGRAZEinfo[AquacultFeedIndex][0][WC];
 	else
 		sp_GrazeFeed = 0.0;
@@ -1477,7 +1477,7 @@ static void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double S
  * \brief Respiration (basal) for vertebrates
  *
  */
-static void Fish_Respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, double X_RS, double Dens, double *respire) {
+void Fish_Respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, double X_RS, double Dens, double *respire) {
 	double restresp, KA, KB, KST, relres, Ktmp;
 
 	KA = FunctGroupArray[guildcase].speciesParams[KA_id];
@@ -1507,7 +1507,7 @@ static void Fish_Respiration(MSEBoxModel *bm, int guildcase, double SN, double R
  * So the main difference is that reserve has different constant (mass specific cost) than structure, and reserve is usually much lower (up to 10x smaller)
  *
  */
-static void Fish_Respiration_DEB(MSEBoxModel *bm, int guildcase, double SN, double RN, double X_RS, double Dens, double *respire) {
+void Fish_Respiration_DEB(MSEBoxModel *bm, int guildcase, double SN, double RN, double X_RS, double Dens, double *respire) {
     double restresp, KA, KB, Ktmp;
     
     KA = FunctGroupArray[guildcase].speciesParams[KA_id];

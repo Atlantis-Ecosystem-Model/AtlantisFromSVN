@@ -462,7 +462,18 @@ int runNextTimeStep(MSEBoxModel *bm){
 					sprintf(keystrname, "After box %d", b);
 					Ecology_Test_Fish_Total(bm, newwctr, newlandtr, use_tr, keystrname, logfp);
 				}
- 			}
+            } else {
+                /** Call external vertebrates code by Marie Savina **/
+                
+                /* The following will only be true if the bm->external_box value is set to true. Otherwse there is no way the
+                 * boundarytype could be anything other than NORMAL_BOUND
+                 *
+                 * Only execute once so only when b = 0
+                 */
+                if(bm->external_populations && !b) {
+                    External_Box_Ecology(bm, b, bm->dt, bm->logFile);
+                }
+            }
 		}
 		Ecology_Starve_Notice(bm, logfp);
 		Harvest_Update_Temp_Catch_Array(bm, logfp);
@@ -1729,7 +1740,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->recruit_hdistrib = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->nbox, bm->K_num_max_genetypes, 0.0);
 	bm->recruit_hdistrib_orig = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->nbox, bm->K_num_max_genetypes, 0.0);
 	bm->refuge_status = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 1.0);
-	bm->scaling_indices = Util_Alloc_Init_3D_Int(bm->K_num_max_cohort * bm->K_num_max_genetypes * bm->K_num_max_stages, bm->K_num_tot_sp, num_scaling_indicies, -1);
+    bm->turbid_effect = Util_Alloc_Init_4D_Double(2, bm->wcnz, bm->nbox, bm->K_num_tot_sp, 1.0);
+    bm->scaling_indices = Util_Alloc_Init_3D_Int(bm->K_num_max_cohort * bm->K_num_max_genetypes * bm->K_num_max_stages, bm->K_num_tot_sp, num_scaling_indicies, -1);
 
 	bm->HABITATlike = Util_Alloc_Init_3D_Double(bm->K_num_cover_types, 2, bm->K_num_tot_sp, 0);
 	if(bm->ice_on == TRUE){
@@ -2179,7 +2191,8 @@ void modelshutdown(MSEBoxModel *bm) {
 	free3d(bm->recruit_hdistrib);
     free3d(bm->recruit_hdistrib_orig);
 	free3d(bm->refuge_status);
-	i_free3d(bm->scaling_indices);
+    free4d(bm->turbid_effect);
+    i_free3d(bm->scaling_indices);
 
 	free3d(bm->HABITATlike);
 	if(bm->ice_on == TRUE){

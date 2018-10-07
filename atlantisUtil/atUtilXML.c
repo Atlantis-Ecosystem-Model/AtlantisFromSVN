@@ -75,7 +75,7 @@ static char *Replace_String_Entry(char *valueStr, char *replaceStr, int size, in
 SpeciesParamStruct speciesParamStructArray[tot_prms] =
 	{
 
-			/** Functional Group Flags */
+        /** Functional Group Flags */
 		{ "Group_Functioning_Flag", flag_id, "^flag(j[A-Z]{3}|[A-Z]{2,3})$", binary_check, 1.0, SP_TURNED_ON },
 		{ "Preferred_Location_Trend_Flag", flagdem_id, "^flagdem", binary_check, 1.0, SP_NOT_DET },
 		{"Flag_Planktivore", flagplankfish_id, "^flagplankfish", binary_check, 1.0, SP_VERTS },
@@ -174,17 +174,23 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
         { "FLAG_PR", pR_id, "^pR_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_LI_A", li_a_id, "^li_a_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_LI_B", li_b_id, "^li_b_", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_MIN_LI_MAT", min_li_mat_id, "^min_li_mat_", no_checking, 1.0, SP_VERTS },
+        { "FLAG_LINF", linf_id, "^linf_", no_checking, 1.0, SP_VERTS },
+        { "FLAG_KBERT", Kbert_id, "^Kbert_", no_checking, 1.0, SP_VERTS },
+        { "FLAG_TZERO", tzero_id, "^tzero_", no_checking, 1.0, SP_VERTS },
+        
+        { "FLAG_MIN_LI_MAT", min_li_mat_id, "^min_li_mat_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_PREDCASE", predcase_id, "^predcase", integer_check, 1.0, SP_PREDATOR },
 		{ "FLAG_COHORT_PREY_AVAIL", age_structured_prey_id, "^age_structured_prey_", binary_check, 1.0, SP_VERTS },
 		{ "FLAG_P_SPLIT", p_split_id, "^p_split_", binary_check, 1.0, SP_AGE_DIET },
 
-		{ "FLAG_AQUACULTFEED", aquacult_feed_id, "_aquacult_feed$", proportion_check, 1.0, SP_CULTURED },
-
-		{ "FLAG_SEARCH_VOLUME", vl_id, "^vl_", no_checking, 86400.0, SP_INVERT_PREDATORS },
+        { "FLAG_EXTRAFEED", extra_feed_id, "_extra_feed$", proportion_check, 1.0, SP_FED },
+        
+        { "FLAG_SEARCH_VOLUME", vl_id, "^vl_", no_checking, 86400.0, SP_INVERT_PREDATORS },
 		{ "FLAG_HANDOVER_TIME", ht_id, "^ht_", no_checking, 1.0, SP_INVERT_PREDATORS },
         { "FLAG_HVM", hvm_id, "^hvm_", no_checking, 1.0, SP_PREDATOR },
 
+        { "FLAG_TURBID_REFUGE", turbid_refuge_id, "^turbid_refuge_", no_checking, 1.0, SP_NOT_DET },
+        
         /* Dynamic RN/SN ratio related parameters */
         { "FLAG_RSMAX", RSmax_id, "^RSmax_", no_checking, 1.0, SP_VERTS },
         { "FLAG_RSMID", RSmid_id, "^RSmid_", no_checking, 1.0, SP_VERTS },
@@ -306,7 +312,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 		/** Migration parameters */
 		{ "NUM_MIGRATIONS", num_migrate_id, "Migrate$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
-
+        { "NUM_MULTIMIGS", multiyr_mig_id, "MultiyrMigrate$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
+        
 		/** Home range values */
 		{ "FLAG_CHANNEL", flagchannel_id, "", binary_check, 1.0, SP_VERTS }, //TODO This is never used in this code. fix.
 		{ "HOME_RANGE_RADIUS", homerangerad_id, "_homerangerad$", no_checking, 1.0, SP_VERTS_HOME_RANGE },
@@ -435,6 +442,8 @@ SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams] =
 	/** Mortality values */
 		{ "FLAG_MQ_T15", mQ_T15_id, "_mQ$", proportion_check, 86400.0, SP_MORT_NOT_PP }, /* Divide by the number of seconds in a day*/
 		{ "FLAG_ML_T15", mL_T15_id, "_mL$", proportion_check, 86400.0, SP_MORT },
+        { "FLAG_MLext_T15", mLext_id, "_mLext$", proportion_check, 86400.0, SP_MORT },
+        { "FLAG_MPext_T15", mPext_id, "_mPext$", proportion_check, 86400.0, SP_MORT },
 
 //		/** Mortality values */
 //		{ "FLAG_MQ_T15", mQ_T15_id, "^mQ_|^jmQ_", proportion_check, 86400.0, SP_MORT_NOT_PP }, /* Divide by the number of seconds in a day*/
@@ -444,9 +453,14 @@ SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams] =
 	/** Rugosity related */
 		{ "FLAG_RUG_INC", rugosity_inc_id, "_rugosity_inc$", no_checking, 86400.0, SP_CORAL },
 		{ "FLAG_RUG_DEC", rugosity_dec_id, "_rugosity_dec$", no_checking, 86400.0, SP_CORAL },
-		{ "FLAG_DIAM", colony_diam_id, "_colony_diam", no_checking, 1.0, SP_CORAL }
+		{ "FLAG_DIAM", colony_diam_id, "_colony_diam", no_checking, 1.0, SP_CORAL },
         
-	};
+    /** Turbidity effects related */
+        { "FLAG_TURBID_L", L_turbid_id, "_turbid_L$", no_checking, 1.0, SP_NOT_DET },
+        { "FLAG_TURBID_A", a_turbid_id, "_turbid_a$", no_checking, 1.0, SP_NOT_DET },
+        { "FLAG_TURBID_B", b_turbid_id, "_turbid_b$", no_checking, 1.0, SP_NOT_DET }
+        
+    };
 
 SpeciesParamStruct spawnSpeciesParamStructArray[spawnDepParams] =
 	{
@@ -2021,6 +2035,13 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				}
 			}
 			break;
+        case SP_FED:
+            for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+                if ((FunctGroupArray[guild].isCultured == TRUE) || (FunctGroupArray[guild].isSupplemented == TRUE)){
+                    FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+                }
+            }
+            break;
         case SP_RUGOSITY:
  			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				//if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {

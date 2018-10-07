@@ -421,8 +421,8 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
     //int reg_id = 0;
     //if(bm->useRBCTiers)
     //    reg_id = bm->regID[bm->current_box];
-
-	boxLayerInfo->PB_DL = 0.0;
+    
+    boxLayerInfo->PB_DL = 0.0;
 	boxLayerInfo->PB_DR = 0.0;
 	boxLayerInfo->BB_DL = 0.0;
 	boxLayerInfo->BB_DR = 0.0;
@@ -441,7 +441,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	/* Initialise the arrays */
 	Reset_Arrays(bm, WC, it_count, boxLayerInfo, llogfp);
 
-	/* If we are tracking contaminants then work out q10 type corrections now and apply */
+    /* If we are tracking contaminants then work out q10 type corrections now and apply */
 	if(bm->track_contaminants){
 		Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, WC);
 		Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, WC);
@@ -455,7 +455,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 		boxLayerInfo->localWCTracers[DiagNFlux_i] = 0;
 	}
 
-	/*******************************************************************************
+    /*******************************************************************************
 	 Get initial values for fish vectors
 	 */
 	Set_VERTinfo(bm, boxLayerInfo->localWCTracers, llogfp);
@@ -469,7 +469,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 		}
 	}
     
-	/**
+    /**
 	 Transfer tracer values from array argument to local variables
 	 (see Table above):
 	 **/
@@ -499,7 +499,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 		}
 	}
 
-	/**
+    /**
 	 Construct PREYinfo vector (for use in Eat()
 	 The PreyInfo array stores the biomass of each invertebrate group.
 	 **/
@@ -518,7 +518,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	PREYinfo[RefDetIndex][0][WC] = DR * boxLayerInfo->DRscale;
 	PREYinfo[LabDetIndex][0][WC] = DL * boxLayerInfo->DLscale;
     
-	/********************** FISHERIES PROCESSES ********************************/
+    /********************** FISHERIES PROCESSES ********************************/
 	/***
 	 Fishing and induced incidental mortality on fish, invertebrates and benthic primary producers.
 	 This is done first so that animals can steal from the catch (if appropriate).
@@ -541,12 +541,10 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 		 Fisheries and bycatch (other groups are dealt with in Epibenthic_Box().
 		 **/
 		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-
 			if (FunctGroupArray[fgIndex].speciesParams[flag_id]) {
 				flagimposecatch = (int) (FunctGroupArray[fgIndex].speciesParams[flagimpose_id]);
 
 				if (FunctGroupArray[fgIndex].isImpacted == TRUE && FunctGroupArray[fgIndex].habitatType == WC) {
-
 					switch (FunctGroupArray[fgIndex].groupAgeType) {
 					case AGE_STRUCTURED:
 						// Note reverse order of the calculations - in line with older code bases
@@ -630,12 +628,12 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
                                 // Update Catchsum - moved here to remove an additional loop and so it has the reality check in place
                                 CatchSum[guild][tscodiscard_id] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->cell_vol * bm->dt);
 
-                                /**
+                                /**/
                                 if (guild == bm->which_check)
                                     fprintf(llogfp,"Time: %e watercol check box%d-%d %s-%d new discards increment: %e due to dependdiscards by %s so discard now: %e dead: %e sp_scalar: %e, Wgt: %e, CatchSum: %e realism_scalar: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol), FisheryArray[nf].fisheryCode, bm->Discards[bm->current_box][guild][nf], FunctGroupArray[guild].dead[cohort], sp_scalar, Wgt, CatchSum[guild][tscodiscard_id], realism_scalar);
                                 
                                     //fprintf(llogfp,"Time: %e box%d-%d %s-%d dead: %e due to dependdiscards by %s sp_scalar: %e so dead now: %e as Wgt: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, bm->DependDiscardsTot[nf][guild][cohort], FisheryArray[nf].fisheryCode, sp_scalar, FunctGroupArray[guild].dead[cohort], Wgt);
-                               **/
+                               /**/
                             }
 						}
                         
@@ -649,7 +647,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
         }
 	}
     
-	/* Do scaling of dead due to fishing in one go now */
+    /* Do scaling of dead due to fishing in one go now */
 	if(bm->scale_all_mortality == TRUE){
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			for(cohort=0; cohort<FunctGroupArray[guild].numCohorts; cohort++){
@@ -661,7 +659,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 		}
 	}
 
-	/********************** ECOLOGICAL INDICATORS *******************************/
+    /********************** ECOLOGICAL INDICATORS *******************************/
 
 	if (it_count == 1) {
 		PDratio = 0;
@@ -731,8 +729,8 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 			}
 		}
 	}
-
-	/********************** ECOLOGICAL PROCESSES ********************************/
+    
+    /********************** ECOLOGICAL PROCESSES ********************************/
 	/**
 	 Pelagic Bacteria partitioning
 	 **/
@@ -762,7 +760,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	 **/
 
 
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+    for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 
 		flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 
@@ -838,8 +836,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 		Calculate_Contaminants_Flux(bm, boxLayerInfo, WC);
 	}
 
-
-	/** Benthic returns needed for open lower boundary in offshore (deep water) boxes
+    /** Benthic returns needed for open lower boundary in offshore (deep water) boxes
 	 would be needed if model runs were on scale of 1000 years otherwise too negligible
 	 to worry about (on advice of John Parslow) **/
 
@@ -1051,7 +1048,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 		}
 	}
 
-	/* if scaling mortality values handle the detritus groups now - just do it in one go */
+    /* if scaling mortality values handle the detritus groups now - just do it in one go */
 	if(bm->scale_all_mortality == TRUE){
 		Scale_Detritus_Mortality(bm, boxLayerInfo);
 	}
@@ -1092,12 +1089,11 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 		Carrion_ROC(bm, llogfp, WC, boxLayerInfo);
 
 
-		/**
-
+        /**
 		 Vertebrates - if in lowest watercolumn layer than this will all actually happen
 		 in Epibenthic_Box()
 		 **/
-		Update_Vertebrate_Tracers(bm, llogfp, WC, boxLayerInfo);
+        Update_Vertebrate_Tracers(bm, llogfp, WC, boxLayerInfo);
 
 		/** Update overall catch at age distributions with those from the current
 		 water column layer
@@ -2845,7 +2841,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		/**
 		 Vertebrate fluxes
 		 **/
-		Update_Vertebrate_Tracers(bm, llogfp, EPIFAUNA, boxLayerInfo);
+        Update_Vertebrate_Tracers(bm, llogfp, EPIFAUNA, boxLayerInfo);
 
 		/*** Update total catch and discards - for sediment and epibenthic groups only ***/
 		if (bm->flag_fisheries_on) {
@@ -3777,7 +3773,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 
 
 						if(!_finite(boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]])){
-							printf("Group %s:%d is an nan value for its numbers. Number dead are %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].dead[cohort]);
+                            printf("Group %s:%d is an nan value for its numbers. Number dead are %e and tot num remaining: %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].dead[cohort], boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]]);
 							printf("Eaten = %Le\n", FunctGroupArray[guild].preyEaten[cohort][WC]);
 							quit("ERROR: Num dead is infinite\n");
 						}
@@ -3838,9 +3834,9 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 #endif
 
 						if(!_finite(boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]])){
-							printf("Group %s:%d is an nan value for its numbers. Number dead are %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].dead[cohort]);
+                            printf("Group %s:%d is an nan value for its numbers. Number dead are %e with num in box at: %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].dead[cohort], boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]]);
 							printf("Eaten = %Le\n", FunctGroupArray[guild].preyEaten[cohort][WC]);
-							quit("ERROR: Number dead is infinite.\n");
+							quit("ERROR Vert Tracers: Number dead is infinite.\n");
 						}
 
 						/**
