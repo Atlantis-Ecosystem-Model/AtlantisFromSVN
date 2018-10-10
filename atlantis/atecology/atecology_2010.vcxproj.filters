@@ -31,6 +31,8 @@
     <ClCompile Include="atIceProcesses.c" />
     <ClCompile Include="atLandProcess.c" />
     <ClCompile Include="atContaminants.c" />
+    <ClCompile Include="atexternalpop.c" />
+    <ClCompile Include="atmigration.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\atAdditionalTracer.h" />
