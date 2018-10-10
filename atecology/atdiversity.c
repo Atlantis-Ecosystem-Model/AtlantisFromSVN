@@ -35,7 +35,7 @@ double Get_Mean_Value(MSEBoxModel *bm, int species, int age_class, int ntrait, F
  *	\brief Find evolutionary relevant values
  */
 void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_case) {
-    int cohort, base_chrt, ntrait, np, den, b, k, sn, rn, na;
+    int cohort, base_chrt, ntrait, np, den = 0, b, k, sn = 0, rn =0, na;
     int age_classes = FunctGroupArray[species].ageClassSize;
 	long double param_value, val_diff, min_var, tot_abund;
 	double ngene = (double)(FunctGroupArray[species].numGeneTypes);
@@ -213,7 +213,7 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_c
  *	\brief Find trait shift during reproduction
  */
 void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
-    int cohort, base_chrt, ntrait, den, b, k;
+    int cohort, base_chrt, ntrait, den = 0, b, k;
     long double val_diff, tot_abund, larval_mean, spawn_abund, heritability, stdev_trait,
         step1, step2, step3, orig_value, old_value, stdev;
     double ngene = (double)(FunctGroupArray[species].numGeneTypes);
