@@ -25,7 +25,7 @@
 
 void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
     double linf, Kbert, tzero, li_a, li_b, pR_sp, age_mat, age, Length, lengthgrowth ;
-    double nums, Growth, SN, RN, FRC_sp, mLext, mPext, mort, ageclasssize, X_RS, Density, Resp, avail_intake;
+    double nums, Growth, SN, RN, FRC_sp, mLext, mPext, mort, ageclasssize, X_RS, Density, Resp = 0, avail_intake;
     int species, cohort, pid, mid;
     
     // Work on the MIGRATION array and only when box zero executing
