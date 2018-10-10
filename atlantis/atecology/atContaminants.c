@@ -1019,7 +1019,7 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
 	int cIndex, species, cohort;
 	double *tracerArray = NULL;
 	double *elementTracerArray = NULL;
-    double cEnvLevel, cGroupLevel, delta, step1, step2, cPop, chronicLevel, conc_amplif;
+    double cEnvLevel, cGroupLevel = 0, delta, step1, step2, cPop, chronicLevel, conc_amplif;
     double sp_mort = 0;
 
     // Reinit the scalars
