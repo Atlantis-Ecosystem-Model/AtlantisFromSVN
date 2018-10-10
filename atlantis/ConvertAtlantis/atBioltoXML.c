@@ -554,9 +554,8 @@ void spInvertEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 	}
 
 	if(cohort ==-1 && FunctGroupArray[speciesIndex].numCohorts > 1){
-		quit("spInvertEatXMLFunction - %s - Age structured invertebrate groups must have cohort structured diet matrix values\n", FunctGroupArray[speciesIndex].groupCode);
+		quit("spInvertEatXMLFunction - %s - Age structured invertebrate groups must have cohort structured diet matrix values. You need a value per cohort.\n", FunctGroupArray[speciesIndex].groupCode);
 	}
-
 
 	/* Split the last 5 values off the end - ignore the last two values.*/
 	for (sp = 0; sp < (bm->K_num_tot_sp + bm->K_num_detritus); sp++) {
