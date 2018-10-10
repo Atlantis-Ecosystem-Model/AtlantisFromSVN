@@ -3679,6 +3679,7 @@ static void Create_Evolution_Parameters(MSEBoxModel *bm){
     double final_val, stdev_map_param, sp_std_dev, speciesValue;
     int b, cohort, ngene;
     int traitIndex, speciesParamIndex, species;
+	speciesParamIndex = -1;
     
     /* Check that ecolution is turned on - else return */
     if (!bm->flag_do_evolution)
