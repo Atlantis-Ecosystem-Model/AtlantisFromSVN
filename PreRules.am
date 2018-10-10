@@ -46,10 +46,6 @@ WARN += -Warray-bounds
 #WARN += -Wno-float-equal
 #WARN += -Wmaybe-uninitialized
 
-<<<<<<< .mine
-=======
-WARN += -Wno-unused-but-set-variable
->>>>>>> .r6360
 #WARN += -Wno-error=unused-variable
 #-Wswitch-default
 #WARN += -Werror
