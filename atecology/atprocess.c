@@ -645,7 +645,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	int preyID, max_hab, prey_active;
 	int kij = 0, fleet = 0;
 	int habitat;
-	long double living_prey, tot_prey, tot_prey_sq, tprey, living_prey_sq,  labdet, refdet, CLEAR, step1, plant_prey, graze_live, pHscalar;
+	long double living_prey, tot_prey, tot_prey_sq, tprey = 0, living_prey_sq,  labdet, refdet, CLEAR, step1, plant_prey, graze_live, pHscalar;
 	long double rel_scalar, catch_addition, ratio, eat_amt;
 	int ncohort, chrtstage;
 	int is_overwintering;
@@ -653,7 +653,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	int catcheater = (int) (FunctGroupArray[sp_id].speciesParams[catcheater_id]);
 	double denom_step = 0.0;
     double sp_hvm = FunctGroupArray[sp_id].speciesParams[hvm_id]; // The coefficient of mutual interference for the total set of predators that interact on the prey targeted by species sp
-    long double tot_pred_comp_sp, tot_pred;
+    long double tot_pred_comp_sp = 0, tot_pred = 0;
 	long double scalar = 1.0;
 	long double scaled_clear;
     
