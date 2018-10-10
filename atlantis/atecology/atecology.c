@@ -2084,7 +2084,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	HABITAT_TYPES habitat_type = EPIFAUNA;
 	double Epifauna = 0, Infauna = 0;
     double mortality_scalar = 1.0;
-    double tot_dis, this_bio, realism_scalar;
+    double tot_dis, this_bio = 0, realism_scalar;
     
 	int isGlobal;
 	double *initialIceBiomass;
