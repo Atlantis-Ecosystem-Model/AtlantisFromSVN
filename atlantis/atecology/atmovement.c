@@ -2589,7 +2589,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                             else
                                 bm->boxes[ij].tr[k][pid] = 0.0;
                             
-                            fprintf(llogfp, "Time: %e %s zeroed in box%d-%d as temp %e outside range min: %e, max: %e\n",
+                            if (do_debug)
+                                fprintf(llogfp, "Time: %e %s zeroed in box%d-%d as temp %e outside range min: %e, max: %e\n",
                                     bm->dayt, FunctGroupArray[fgIndex].groupCode, ij, k, current_enviro, min_temp_sp, max_temp_sp);
                         }
                         current_enviro = bm->boxes[ij].tr[k][Salinity_i];
@@ -2599,7 +2600,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                             else
                                 bm->boxes[ij].tr[k][pid] = 0.0;
                             
-                            fprintf(llogfp, "Time: %e %s zeroed in box%d-%d as salt %e outside range min: %e, max: %e\n",
+                            if (do_debug)
+                                fprintf(llogfp, "Time: %e %s zeroed in box%d-%d as salt %e outside range min: %e, max: %e\n",
                                     bm->dayt, FunctGroupArray[fgIndex].groupCode, ij, k, current_enviro, min_salt_sp, max_salt_sp);
 
                         }
@@ -2610,7 +2612,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                             else
                                 bm->boxes[ij].tr[k][pid] = 0.0;
                             
-                            fprintf(llogfp, "Time: %e %s zeroed in box%d-%d as o2 %e < min: %e\n",
+                            if (do_debug)
+                                fprintf(llogfp, "Time: %e %s zeroed in box%d-%d as o2 %e < min: %e\n",
                                     bm->dayt, FunctGroupArray[fgIndex].groupCode, ij, k, current_enviro, min_O2_sp);
 
                         }
