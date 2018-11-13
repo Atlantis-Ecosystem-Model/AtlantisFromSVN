@@ -748,6 +748,10 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 		}
 	}
 
+    if (do_debug) {
+        fprintf(llogfp, "Ending Init Spawns\n");
+    }
+    
 	i_free1d(not_finished);
 	i_free1d(ngene_done);
 	return;
@@ -1321,13 +1325,14 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
         // Store the final number of recruits
 		EMBRYO[species].BulkRecruits[ngene] = temprec;
         
-        /*
+        /**/
         if (do_debug && (bm->which_check == species)) {
 			fprintf( llogfp, "Time: %e, box%d-%d, species %s, ngene: %d, recruit_sp case: %d, BulkRecruits: %e, temprec: %e, Larvae: %e qid: %d)\n",
 					bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, ngene, recruit_sp,
 					EMBRYO[species].BulkRecruits[ngene], temprec, EMBRYO[species].Larvae[stock_id][ngene][qid], qid);
 		}
-         */
+        /**/
+        
 	}
     
 	return;
@@ -2352,10 +2357,10 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
 	if (spmigrate) {
         for (qid = 0; qid < MIGRATION[species].num_in_queue; qid++) {
             iyr = floor (qid / num_mig);
-            nmig = qid;
-            if (iyr) { // If greater than first yr need to interate down to get correct migraiton to consider for Period reads
-                nmig = qid - iyr * num_mig;
-            }
+            //nmig = qid;
+            //if (iyr) { // If greater than first yr need to interate down to get correct migraiton to consider for Period reads
+            //    nmig = qid - iyr * num_mig;
+            //}
             
             if (cohort < num_cohorts) {
 				mignum = p_ageup * MIGRATION[species].DEN[cohort][qid];
