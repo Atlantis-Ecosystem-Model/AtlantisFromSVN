@@ -2485,11 +2485,12 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 		cohort, do_debug, flagcontract_sp, stage, maxk;
     int temp_sensitive_sp, salt_sensitive_sp;
 	double amt, current_enviro, min_temp_sp, max_temp_sp, migperiod, FSM_sp, FSMG_sp, migtime,
-			migbiom, migbiom_basic, FSMG_grow, origamt, totamt, min_O2_sp, min_salt_sp, max_salt_sp, contract_sp, pH_scale;
-	//double min_spawnsalt_sp, max_spawnsalt_sp, min_spawntemp_sp, max_spawntemp_sp; - TODO: Shouldn't these be used?
+			migbiom, migbiom_basic, FSMG_grow, totamt, min_O2_sp, min_salt_sp, max_salt_sp, contract_sp, pH_scale;
+    //double origamt;
+    //double min_spawnsalt_sp, max_spawnsalt_sp, min_spawntemp_sp, max_spawntemp_sp; - TODO: Shouldn't these be used?
 	double migtime2;
 	int qrt;
-	int sp_debug;
+	//int sp_debug;
 	double totboxden[invert_biosum + 1];
 	int enviro_depend = 0;
 	double ****currentden;
@@ -2645,14 +2646,15 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 				FSM_sp = 1.0;
 				FSMG_sp = 1.0;
 
-				sp_debug = do_debug;
-				/* Sort this out now so we don't have to keep doing this test all though this function */
+				/* sp_debug = do_debug;
+				// Sort this out now so we don't have to keep doing this test all though this function
 				if (do_debug && (((bm->move_check < no_move_check) && (bm->move_check > bm->K_num_tot_sp - 1)) || (sp == bm->move_check))) {
 					sp_debug = 2;
 				}
                 
                 //if (( bm->dayt < 10.0 ) && ( fgIndex == bm->which_check))
                 //sp_debug = 2;
+                */
 
 				/* Get the current season index */
 				qrt = FunctGroupArray[sp].moveEntryIndex;
@@ -2706,7 +2708,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 						}
 					}
 
-					origamt = totamt;
+					//origamt = totamt;
                     /*
 					if (sp_debug == 2) {
 						fprintf(llogfp, "Time: %e %s:%d total starting amt: %.20e ", bm->dayt, FunctGroupArray[sp].groupCode, cohort, totamt);
