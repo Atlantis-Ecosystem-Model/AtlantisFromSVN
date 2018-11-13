@@ -2243,7 +2243,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 	xmlNodePtr attributeGroupNode;
 	int sp = 0, cohort = 0;
     int nyears = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0))) + 1;
-    int maxnum, age_length, num_migs, use_nyears;
+    int maxnum, num_migs, use_nyears;
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Migration");
 	if (attributeGroupNode == NULL)
@@ -2271,11 +2271,9 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 		maxnum = (int)FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;
         maxnum = nyears * (int)FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;  // Extra one to allow for species where returns in first year are due to migrations before the model began
         num_migs = maxnum;
-        age_length = FunctGroupArray[sp].numStages;
         use_nyears = 1;
         if(FunctGroupArray[sp].speciesParams[multiyr_mig_id]) {
             maxnum *= (nyears + FunctGroupArray[sp].speciesParams[multiyr_mig_id]);  // Extra one to allow for species where returns in first year are due to migrations before the model began
-            age_length = cohort;
             use_nyears = nyears;
         }
         
