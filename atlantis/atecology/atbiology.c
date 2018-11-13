@@ -807,25 +807,38 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
 	/* Check if the new step size (unit: second) is too small_num, or not. */
 	/* minimum time step reduced */
 	if (*dtsz < 0.1) {
-		fprintf(llogfp, "Time step size %e (seconds) is too small.\n", *dtsz);
+        
+        if (bm->boxes[bm->current_box].relax_tol){
+            fprintf(llogfp, "Time step size %e (seconds) is too small, but in box 3 so lets keep going!\n", *dtsz);
+            fprintf(llogfp, "Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt, ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
+                    bm->current_box, bm->current_layer);
+            
+            warn("Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt, ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
+                 bm->current_box, bm->current_layer);
+            
+            *dtsz = 0.1;
+            
+        } else {
+            fprintf(llogfp, "Time step size %e (seconds) is too small.\n", *dtsz);
 
-		fprintf(llogfp, "Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux = %g on day: %e in box: %d layer %d\n", bm->dayt,
+            fprintf(llogfp, "Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux = %g on day: %e in box: %d layer %d\n", bm->dayt,
 				ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
 				bm->current_box, bm->current_layer);
 
-		printf("Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux = %g on day: %e in box: %d layer %d\n", bm->dayt,
+            printf("Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux = %g on day: %e in box: %d layer %d\n", bm->dayt,
 				ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
 				bm->current_box, bm->current_layer);
 
-		printf("Try setting ecotest to '4' or higher in your biology input file. Redo your run and look at the bottom of your log.txt output file\n");
-		fflush(llogfp);
-		Textfile_Dump(bm, llogfp);
+            printf("Try setting ecotest to '4' or higher in your biology input file. Redo your run and look at the bottom of your log.txt output file\n");
+            fflush(llogfp);
+            Textfile_Dump(bm, llogfp);
 
-		/* This quit is broken go for something simpler
-		 quit("Time step size %e (seconds) is too small due to UNstable vari. %s in box %d-%d\n",
-		 *dtsz, Varname[ind_unstable_var].name, bm->current_box, bm->current_layer);
-		 */
-		quit(" ");
+            /* This quit is broken go for something simpler
+             quit("Time step size %e (seconds) is too small due to UNstable vari. %s in box %d-%d\n",
+             *dtsz, Varname[ind_unstable_var].name, bm->current_box, bm->current_layer);
+             */
+            quit(" ");
+        }
 	}
 
 	/* deduct the time left (if <0.1 second remaining include it also) */

@@ -839,9 +839,13 @@ double Get_Enviro_Scalar(MSEBoxModel *bm, double **Xchange, int Xchange_max_num,
 
 		/* Correct for differential effects with depth */
 		X_scale *= Vmult;
-		//fprintf(llogfp, "T_scale = %.20e\n", T_scale);
+		
+        //fprintf(bm->logFile, "Time: %e box%d-%d now_change: %d X_scale = %.20e\n", bm->dayt, bm->current_box, bm->current_layer, now_change, X_scale);
+        
 	} else {
 		X_scale = 1.0;
+        
+        //fprintf(bm->logFile, "Time: %e box%d-%d nothing to do so X_scale = %.20e\n", bm->dayt, bm->current_box, bm->current_layer, X_scale);
 	}
 
 	return X_scale;
