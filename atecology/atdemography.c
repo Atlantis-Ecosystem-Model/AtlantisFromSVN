@@ -67,13 +67,11 @@ void Reset_Mortality(MSEBoxModel *bm, int sp);
 void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, int rec_related, FILE *llogfp);
 void Update_Aging_Numbers(MSEBoxModel *bm, int species, int cohort, int stock_id, double dennow, int do_debug, FILE *llogfp);
 void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxstock_id, int do_debug, FILE *llogfp);
-void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned_Matter, double *recruitDEN, int sp_numGeneTypes, double *localWCTracers, int do_debug,
-		FILE *llogfp);
+void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned_Matter, double *recruitDEN, int sp_numGeneTypes, double *localWCTracers, int do_debug, FILE *llogfp);
 void Update_Age_Queue(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp);
 void Update_Spawn_Queue(MSEBoxModel *bm, int species, int cohort, int maxstock_id, int do_debug, FILE *llogfp);
 void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxstock_id, FILE *llogfp);
-void Update_Invert_Aging(MSEBoxModel *bm, double *localWCTracers, int species, int cohort, int sp_Age_Now, 
-		int stock_id, int ij, int wclayer, int do_debug, FILE *llogfp);
+void Update_Invert_Aging(MSEBoxModel *bm, double *localWCTracers, int species, int cohort, int sp_Age_Now, int stock_id, int ij, int wclayer, int do_debug, FILE *llogfp);
 
 double Ecology_Do_External_InVert_Spawning(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp);
 double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int stock_id, double plankton, FILE *llogfp);
@@ -233,17 +231,8 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
                 **/
                 
 				if (overall_checkday == sp_checkday) {
-                    
-                    /**
-                    //if (do_debug && (bm->which_check == species))
-                    if ((FunctGroupArray[species].groupType == MAMMAL) || (FunctGroupArray[species].groupType == FISH_INVERT))
-                        fprintf(llogfp, "Time: %e overall_checkday: %d, spawn_check_day: %d, for sp %s\n", bm->dayt, overall_checkday, sp_checkday, FunctGroupArray[species].groupCode);
-                    **/
-
-                    
                     done_something = 1;
-					/* Initalise TotSpawn for new values from current time step - needs to be reset for every box-layer
-					 as is the total spawn for that box-layer and added to EMBRYO.Larvae[] */
+					/* Initalise TotSpawn for new values from current time step - needs to be reset for every box-layer as is the total spawn for that box-layer and added to EMBRYO.Larvae[] */
 					for (ngene = 0; ngene < sp_numGeneTypes; ngene++)
 						EMBRYO[species].TotSpawn[ngene] = 0.0;
 
@@ -1482,7 +1471,6 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 	return enviro_scalar;
 }
 
-
 double Get_Recruit_Size_Forcing(MSEBoxModel *bm, int species, int do_debug, FILE *llogfp) {
     int KWSRforceid = (int) (FunctGroupArray[species].speciesParams[KWSRforce_id]);
     double KWSR_sp = FunctGroupArray[species].speciesParams[KWSR_id];
@@ -1498,7 +1486,6 @@ double Get_Recruit_Size_Forcing(MSEBoxModel *bm, int species, int do_debug, FILE
     
     return KWSR_force;
 }
-
 
 void Recruit_Migration(MSEBoxModel *bm, int species, int wclayer, int stock_id, int do_debug, FILE *llogfp) {
 
