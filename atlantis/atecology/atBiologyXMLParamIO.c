@@ -2999,8 +2999,9 @@ static void Read_SuppDiet_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
     }
     free(nodeName);
 }
+
 /**
- *	\brief Read data into the 2 d Array. Assumes the guild is the first index in the array.
+ *	\brief Read data into the 2d Array. Assumes the guild is the first index in the array.
  */
 
 static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
