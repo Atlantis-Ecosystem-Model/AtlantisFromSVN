@@ -35,6 +35,9 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
     
     if(bm->flagindustry_on)
         numExpectedTokens = numExpectedTokens + 1;
+    
+    if(bm->external_populations)
+        numExpectedTokens = numExpectedTokens + 1;
 
 	/* Init libxml */
 	xmlInitParser();
@@ -241,6 +244,16 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
             /* isBioEroder */
             varStr = strtok(NULL, seps);
             Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isBioEroder", "", "", varStr);
+            
+            /* isSupplemented */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isSupplemented", "", "", varStr);
+            
+            /* isExternal */
+            if(bm->external_populations) {
+                varStr = strtok(NULL, seps);
+                Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isExternal", "", "", varStr);
+            }
             
             /* Mark if the group is a collision risk */
             if(bm->flagindustry_on) {

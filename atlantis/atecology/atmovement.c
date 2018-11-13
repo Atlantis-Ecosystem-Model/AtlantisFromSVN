@@ -227,7 +227,7 @@ static double Calculate_Migration_Proportion(MSEBoxModel *bm, FILE *llogfp, doub
 	if(IOBox == 0)
 		return 0;
 
-		/* Calculate the proportion that are coming back in this timestep */
+    /* Calculate the proportion that are coming back in this timestep */
      if(k_migslow == 1){
 			if(period > migtemp ){
 				if(bm->TofY < start){
@@ -596,104 +596,133 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 					}
 				}
 			}
-		}
-		else if (bm->boxes[ij].type != BOUNDARY) {
+		} else if (bm->boxes[ij].type != BOUNDARY) {
 
 			for (k = 0; k < bm->REEFcover_id; k++)
 				bm->coveramt[k][ij] = 0.0;
 
-			cdepth = bm->boxes[ij].botz;
-            //if(bm->need_preyamt){
-                for (k = 0; k < bm->boxes[ij].nz; k++) {
+            cdepth = bm->boxes[ij].botz;
+            for (k = 0; k < bm->boxes[ij].nz; k++) {
 
-				/* Initialise whether species counted in this depth band */
-				//Util_Init_2D_Int(counted, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
-
-                    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-
-                        /* Skip over groups not in the model */
-                        if (!(int) (FunctGroupArray[sp].speciesParams[flag_id]))
-                            continue;
-
-                        if (FunctGroupArray[sp].habitatType == WC){
-
-                            switch (FunctGroupArray[sp].groupAgeType) {
-                                case AGE_STRUCTURED:
-                                    Get_Vert_Diet(bm, preyamt, ij, k, sp);
-                                    break;
-                                case AGE_STRUCTURED_BIOMASS:	/* Intentional follow through */
-                                case BIOMASS:
-                                    preychrtstage = 0;
-                                    for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
-                                        preyamt[sp][ij][preychrtstage] += bm->boxes[ij].tr[k][FunctGroupArray[sp].totNTracers[n]];
-                                    }
-                                    break;
-                            }
-                        }
-                    }
-                }
+            /* Initialise whether species counted in this depth band */
+            //Util_Init_2D_Int(counted, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
 
                 for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-                    if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
-                        if (FunctGroupArray[sp].habitatType == SED || FunctGroupArray[sp].groupType == CARRION) {
-                            if(FunctGroupArray[sp].groupAgeType == BIOMASS){
-                                for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
-                                    preyamt[sp][ij][0] += bm->boxes[ij].sm.tr[k][FunctGroupArray[sp].totNTracers[0]];
+
+                    /* Skip over groups not in the model */
+                    if (!(int) (FunctGroupArray[sp].speciesParams[flag_id]))
+                        continue;
+
+                    if (FunctGroupArray[sp].habitatType == WC){
+
+                        switch (FunctGroupArray[sp].groupAgeType) {
+                            case AGE_STRUCTURED:
+                                Get_Vert_Diet(bm, preyamt, ij, k, sp);
+                                break;
+                            case AGE_STRUCTURED_BIOMASS:	/* Intentional follow through */
+                            case BIOMASS:
+                                preychrtstage = 0;
+                                for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
+                                    preyamt[sp][ij][preychrtstage] += bm->boxes[ij].tr[k][FunctGroupArray[sp].totNTracers[n]];
                                 }
+                                break;
+                        }
+                    }
+                }
+            }
+
+            for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
+                    if (FunctGroupArray[sp].habitatType == SED || FunctGroupArray[sp].groupType == CARRION) {
+                        if(FunctGroupArray[sp].groupAgeType == BIOMASS){
+                            for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
+                                preyamt[sp][ij][0] += bm->boxes[ij].sm.tr[k][FunctGroupArray[sp].totNTracers[0]];
                             }
                         }
                     }
                 }
+            }
 
-                /* Epibenthos and benthic biogenic habitat coverage - use epi call here
-                 for epibenthos values instead of tracer value array as easier to
-                 access and no difference in value as yet (no invertebrate movement yet)
-                 */
+            /* Epibenthos and benthic biogenic habitat coverage - use epi call here
+            for epibenthos values instead of tracer value array as easier to
+            access and no difference in value as yet (no invertebrate movement yet)
+            */
 
-                for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-                    if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
-                        if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
-                            switch (FunctGroupArray[sp].groupAgeType) {
-                                case AGE_STRUCTURED:
-                                    /* Do nothing */
-                                    break;
-                                case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
-                                case BIOMASS:
-                                    for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
-                                        preyamt[sp][ij][0] += bm->boxes[ij].epi[FunctGroupArray[sp].totNTracers[n]];
-                                    }
-                                    break;
-                            }
+            for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
+                    if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
+                        switch (FunctGroupArray[sp].groupAgeType) {
+                            case AGE_STRUCTURED:
+                                /* Do nothing */
+                                break;
+                            case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
+                            case BIOMASS:
+                                for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
+                                    preyamt[sp][ij][0] += bm->boxes[ij].epi[FunctGroupArray[sp].totNTracers[n]];
+                                }
+                                break;
                         }
                     }
-				}
-			}
-			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
-					if (FunctGroupArray[sp].isCover == TRUE) {
-						pid = FunctGroupArray[sp].CoverTracer;
-						n = FunctGroupArray[sp].coverID;
-						bm->coveramt[n][ij] += bm->boxes[ij].epi[pid];
-					}
-				}
-			}
+                }
+            }
+        }
+        for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+            if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
+                if (FunctGroupArray[sp].isCover == TRUE) {
+                    pid = FunctGroupArray[sp].CoverTracer;
+                    n = FunctGroupArray[sp].coverID;
+                    bm->coveramt[n][ij] += bm->boxes[ij].epi[pid];
+                }
+            }
+        }
 
-			/** Assess the environment (to account for habitat depdendency due to
-			 refuges not just diet requirements **/
-			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if(FunctGroupArray[sp].speciesParams[flag_id]){
-					if (FunctGroupArray[sp].isVertebrate == TRUE) {
+        /** Assess the environment (to account for habitat depdendency due to
+        refuges not just diet requirements **/
+        for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+            if(FunctGroupArray[sp].speciesParams[flag_id]){
+                if (FunctGroupArray[sp].isVertebrate == TRUE) {
 
-						/* Skip over groups not in the model */
-						if (! (int) (FunctGroupArray[sp].speciesParams[flag_id]))
-							continue;
+                    /* Skip over groups not in the model */
+                    if (! (int) (FunctGroupArray[sp].speciesParams[flag_id]))
+                        continue;
 
-						Vertebrate_Assess_Enviro(bm, sp, ij, bm->coveramt, cdepth, llogfp);
-					}
-				}
-			}
-		//}
-	}
+                    Vertebrate_Assess_Enviro(bm, sp, ij, bm->coveramt, cdepth, llogfp);
+                }
+            }
+        }
+    }
+    
+    return;
+}
+
+/**
+ *    \brief This routine calculates any effects of turbidity on predation
+ *
+ */
+void Calculate_Turbid_Effects(MSEBoxModel *bm, FILE *llogfp) {
+    double L_sp, a_sp, b_sp, step1;
+    int sp, stage, b, k;
+    
+    if(!bm->flagIsEstuary)
+        return;
+    
+    // Find the scalars per predator
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
+            L_sp = FunctGroupArray[sp].cohortSpeciesParams[stage][L_turbid_id];
+            b_sp = FunctGroupArray[sp].cohortSpeciesParams[stage][b_turbid_id];
+            a_sp = FunctGroupArray[sp].cohortSpeciesParams[stage][a_turbid_id];
+            /* Get details of feeding preferences */
+            for (b = 0; b < bm->nbox; b++) {
+                if (bm->boxes[b].type != BOUNDARY) {
+                    for (k = 0; k < bm->boxes[b].nz; k++) {
+                        step1 = 1.0 - L_sp / (1.0 + exp(-1.0 * a_sp * (bm->boxes[b].tr[k][SED_i] - b_sp)));
+                        bm->turbid_effect[sp][b][k][stage] = (1.0 / step1);
+                    }
+                }
+            }
+        }
+    }
     
     return;
 }
@@ -786,7 +815,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	 amount of each prey in each box of the bay. Will update the totden array. */
 	Calculate_Prey_Values(bm, preyamt, llogfp);
 
-	/* Check for desired cohorts for each fishery */
+    /* Determine any turbidity effects - to apply to predation */
+    Calculate_Turbid_Effects(bm, llogfp);
+    
+    /* Check for desired cohorts for each fishery */
 	if (bm->flag_fisheries_on) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == TRUE) {

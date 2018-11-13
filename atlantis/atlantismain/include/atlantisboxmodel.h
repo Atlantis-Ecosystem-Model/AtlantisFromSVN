@@ -582,6 +582,7 @@ typedef enum {
 #define FSM_id 3
 #define FSMG_id 4
 #define returnstock_id 5
+#define YearsAway_id 6
 
 /* Refugia model ids */
 #define no_refuge_model 0
@@ -673,6 +674,10 @@ typedef enum {
 
 #define intersp_linear 1
 #define intersp_inverse 2
+
+#define no_KWSR_forcing 0
+#define scale_KWSR 1
+#define supply_KWSR 2
 
 /* Movement type ids */
 #define perscribed_move 0
@@ -801,6 +806,7 @@ typedef enum{
 #define debug_atomic 27     // debug C and P code
 #define debug_ss3 28        // debug SS3 tiered code
 #define debug_external_scaling 29
+#define debug_external 30   // debug external population model
 
 /***************************************************************************************************
  For Fisheries
@@ -1628,6 +1634,7 @@ typedef enum {
 	vstockstruct_id,
 	basket_size_id, /* Basket quotas - FIX these may need to be SP_FISHERYprms not SP_prms */
 	envforce_id,
+    KWSRforce_id,
     stockforce_id,
 	feed_while_spawn_id,
 	spawn_period_id,
@@ -1660,7 +1667,8 @@ typedef enum {
 	flux_thresh_id,
 	flux_damp_id,
 	num_migrate_id,
-	k_trans_id,
+    multiyr_mig_id,
+    k_trans_id,
 	sp_remin_contrib_id,
 	age_structured_prey_id,
 	p_split_id,
@@ -1835,14 +1843,19 @@ typedef enum {
     Vmax_deltaSi_id,    // Vmax to mimic shape of a Michaelis-Menten Si uptake, as per Maldonado et al. (2011)
     Km_deltaSi_id,      // Km (max concentration of Si)
     rug_erode_sponge_id, // Daily removal of rugosity from bioeroding sponges only
+    extra_feed_id,        // Aquaculture related
     /* Aquaculture related */
-	aquacult_feed_id,
 	aquacult_fry_id,
 	aquacult_age_harvest_id,
 	/* Ice related parameters */
 	Beta_D_id,
 	PBmax_D_id,
 	ICE_KDEP_id,
+    /* External population related parameters */
+    linf_id,
+    Kbert_id,
+    tzero_id,
+    turbid_refuge_id, // Turbidity effects flag
     /* dynamic X_RS parameters */
     RSmax_id,
     RSmid_id,
@@ -1942,12 +1955,17 @@ typedef enum {
 	mL_T15_id,
 	mL_id,
 	mQ_id,
+    mLext_id,
+    mPext_id,
 	mL_scale_id,
 	flageat_id,
 	mE_id,			   /* External mortality */
 	rugosity_inc_id,   /* Rugosity increases due to size-specific coral growth */
 	rugosity_dec_id,   /* Predation induced decrease to size-specific rugosity */
     colony_diam_id,    /* Reef colony diameter */
+    L_turbid_id,       /* Turbidity effects related */
+    a_turbid_id,
+    b_turbid_id,
 	cohortDepParams
 
 } COHORT_SPECIES_PARAMS;
@@ -4582,7 +4600,8 @@ typedef struct {
 
 	TimeSeries *tr_areainp; /**< Area inputs of tracers (mass flux)  */
 	TimeSeries *env_force; /**< Environmental recruitment forcing */
-	TimeSeries *tsRecruit; /**< Recruitment forcing */
+    TimeSeries *KWSR_force; /**< Environmental recruitment forcing */
+    TimeSeries *tsRecruit; /**< Recruitment forcing */
 	TimeSeries *tslinearMort;
 	TimeSeries *tsSizeChange; /* Size change forcing */
 	TimeSeries *tsGrowthRateChange; /* Growth rate change forcing */
@@ -4698,7 +4717,9 @@ typedef struct {
 	int do_availflag; /**< Flag indicating whether want to use Activeflag code */
 	int flagrandom; /**< Flag indicating whether or not have small non-zero random fluctuation in
 	 dates of recruitmen, migration and land suitability for land use */
-	int track_rugosity_arag; /**< Flag indicating wheher need rugosity or aragonite saturation related information */
+    int flag_multiyr_migs; /**< Flag indicating whether multi year migrations are active or not */
+    int external_populations; /**< Flag indicating have groups using the external population model */
+    int track_rugosity_arag; /**< Flag indicating wheher need rugosity or aragonite saturation related information */
 	int track_pH; /**< A flag to indicate that need a pH variable even if not reading it in from data file */
     
     int K_num_soil_layers;  /**< Number of soil layers */
@@ -4764,8 +4785,6 @@ typedef struct {
 
     int flagpassivetracer; /**<Flag allowing for passive transport tracking */
     int flag_wetlands_model;  /* What kind of wetlands model to include - off (0), simple (1) or complex (2) */
-
-    int need_preyamt; /* Marker to show need to calculate preyamtfor movement option */
     
 	int O2case; /**< Flag indicating oxygen limitation case */
 	int flagtrackpops; /**< Flag indicating whether to store information on overall
@@ -4818,6 +4837,8 @@ typedef struct {
 	int flagsenesce; /**< Flag indicating whether oldest individuals senesce */
 	int flagtsforcerecruit; /**< Flag indicating whether there is time series forcing
 	 of recruitment */
+    int flag_modify_KWSR; /**< Flag indicating whether scaling or forcing KWSR in recrutiment */
+    
     int norm_larval_distrib; /** Flag indicating whether to normalise recruit distributions or have the potential for recruits to be lost from the system */
     int larvae_connect_only; /** Flag indicating whether want to condition recruit_hdistrib with a connectivity matrix or just use a connectivity matrix */
     int enviro_independ_larvae; /** Flag indicating whether to change recruit_hdistrib based on environmental conditions (like temperature etc) or just allow for deaths/movement once settled */
@@ -4833,7 +4854,8 @@ typedef struct {
 	int flag_adv_habitat; /**< Flag indicating whether using advanced habitat model with rugosity */
 	int flag_rugosity_model; /**< Which rugosity model to track */
     int flag_georugosity; /**< Whether there is a geological component to rugosity - assumed to be what is read in on initalisation */
-	int flag_macro_model; /**< FLag indicates which macrophyte model to use */
+	int flag_macro_model; /**< Flag indicates which macrophyte model to use */
+    int flag_BairdSGcover; /**< Flag indicating whether Baird deagrass model being used */
 	int flag_benthos_sediment_link;  /**<Flag indicates whether growth of benthos is linked to the proportiona cover of specific kinds of sediment */
     int flag_competing_epiff;  /**< Flag indicating whether corals, filter feeders and macrophytes compete for space */
     double max_available_habitat; /** The max available habitat - should normally be 1.0 but changed to allow people to allow overlaping habitats */
@@ -4850,6 +4872,7 @@ typedef struct {
     int flag_predratiodepend; /**< Flag indicating whether using any ratio dependent feeding functions */
     int need_predcomp_params; /**< Flag indicating whether need to allow for predator interferernce */
     int need_tot_pred; /**< Flag indicating whether need to allow for calculation of total predator biomass */    
+    int flag_import_feed; /**< Flag indicating bringing in feed layer form outside the model domain */
     int flag_aquacult_on;  /**<Flag indicating whether aquaculture is on in model */
     int flag_stocking_on;  /**<Flag indicating whether stocking is on in model or not */
     int flag_nonreprod_stocking_on; /**< Flag indicating whether odd ball group which doesn't do reproduction code is doing stock restoration or enhancement */
@@ -4948,7 +4971,8 @@ typedef struct {
     double ***recruit_hdistrib_orig; /* Spatial distribution for vertebrate recruits */
 	double ***mS; /* Additional seasonal mortality rates for vertebrates */
 	double ***refuge_status; /* Refuge status of habitat for vertebrates */
-    
+    double ****turbid_effect; /* Refuge from predation provided by turbidity conditions - only in effect if flagIsEstuary is active (on) */
+
     double *tot_SSB; /* Spawning stock biomass */
 
 	double **coveramt; /* Proportional cover by each substrate type per box */
@@ -5834,6 +5858,7 @@ void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg);
 /* Biology related prototypes */
 double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort);
 void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, double *remnant, FILE *llogfp);
+void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp);
 
 /* Fisheries related prototypes */
 void setSPid(MSEBoxModel *bm);

@@ -192,7 +192,10 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
     bm->flag_replicate_old_calendar = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_replicate_old_calendar");
     bm->flag_sanity_check = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_sanity_check");
     
-	if (!bm->fishmove)
+    bm->external_populations = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "external_populations");
+    bm->flag_multiyr_migs = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_multiyr_migs");
+    
+    if (!bm->fishmove)
 		warn("Vertebrate movement has been turned off (fishmove set to 0)\n");
 
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, inputDoc->children, "OutputOptions");

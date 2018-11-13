@@ -62,7 +62,7 @@ void Get_Settlers(MSEBoxModel *bm, int species, int wclayer, int stock_id, int *
 void Init_Aging_Arrays(MSEBoxModel *bm, int species, int stock_id, int maxstock_id, FILE *llogfp);
 void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp);
 void Sanity_Check_Recruits(MSEBoxModel *bm, int species, FILE *llogfp);
-void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggregate, FILE *llogfp);
+void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggregate, int do_debug, FILE *llogfp);
 void Reset_Mortality(MSEBoxModel *bm, int sp);
 void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, int rec_related, FILE *llogfp);
 void Update_Aging_Numbers(MSEBoxModel *bm, int species, int cohort, int stock_id, double dennow, int do_debug, FILE *llogfp);
@@ -79,6 +79,7 @@ double Ecology_Get_Plankton(MSEBoxModel *bm, double *localWCTracers, FILE *llogf
 double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FILE *llogfp);
 double Get_Invert_Settlers(MSEBoxModel *bm, int species, int ngene, int wclayer, int stock_id, int do_debug, FILE *llogfp);
 double Get_Proportion_Aging(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp);
+double Get_Recruit_Size_Forcing(MSEBoxModel *bm, int species, int do_debug, FILE *llogfp);
 double Get_Vertical_Recruit_Position(int species, int wclayer, int maxdeep, int totaldeep);
 double Get_Numbers_Aging(MSEBoxModel *bm, int species, int cohort, int *active_den, double *lostden_zero, int do_debug, FILE *llogfp);
 void Recruit_Migration(MSEBoxModel *bm, int species, int wclayer, int stock_id, int do_debug, FILE *llogfp);
@@ -306,7 +307,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
                     }
                     
                     if (bm->flag_sanity_check && (bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
-                        Store_Recruitment_Diagnostics(bm, species, 0, llogfp);
+                        Store_Recruitment_Diagnostics(bm, species, 0, do_debug, llogfp);
                         Sanity_Check_Recruits(bm, species, llogfp);
                     }
                     
@@ -418,6 +419,12 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
                 FunctGroupArray[species].speciesParams[need_matupdate_id] = need_matupdate;
                 
                 cohort = 0;
+                /* Update sizes of smallest age class - calculate new sn and rn */
+                
+                if (bm->flag_modify_KWSR) {
+                    KWSR_sp = Get_Recruit_Size_Forcing(bm, species, do_debug, llogfp);
+                    KWRR_sp = KWSR_sp * FunctGroupArray[species].X_RS[cohort];
+                }                
                 
                 if (recruits_arrive) {
                     /* Update sizes of smallest age class - calculate new sn and rn */
@@ -1441,6 +1448,21 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
     return enviro_scalar;
 }
 
+double Get_Recruit_Size_Forcing(MSEBoxModel *bm, int species, int do_debug, FILE *llogfp) {
+    int KWSRforceid = (int) (FunctGroupArray[species].speciesParams[KWSRforce_id]);
+    double KWSR_sp = FunctGroupArray[species].speciesParams[KWSR_id];
+    double KWSR_force = 0.0;
+    
+    /* Forcing */
+    if (bm->flag_modify_KWSR && (KWSRforceid > -1)) {
+        KWSR_force = tsEval(bm->KWSR_force, KWSRforceid, bm->t);
+        
+        if (bm->flag_modify_KWSR == scale_KWSR)
+            KWSR_force *= KWSR_sp;
+    }
+    
+    return KWSR_force;
+}
 
 void Recruit_Migration(MSEBoxModel *bm, int species, int wclayer, int stock_id, int do_debug, FILE *llogfp) {
 	int localised_recruit = (int) (FunctGroupArray[species].speciesParams[flaglocalrecruit_id]);
@@ -1452,7 +1474,11 @@ void Recruit_Migration(MSEBoxModel *bm, int species, int wclayer, int stock_id, 
 	double KWRR_sp = FunctGroupArray[species].speciesParams[KWRR_id];
 
 	for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
-
+        if (bm->flag_modify_KWSR) {
+            KWSR_sp = Get_Recruit_Size_Forcing(bm, species, do_debug, llogfp);
+            KWRR_sp = KWSR_sp * FunctGroupArray[species].X_RS[ngene];
+        }
+        
 		if(localised_recruit == external_reprod){
 			if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
 				/* If recruit outside model area and in first dynamic box then update
@@ -1762,7 +1788,7 @@ void Sanity_Check_Recruits(MSEBoxModel *bm, int species, FILE *llogfp){
  * \brief Store diagnostics to do with recruitment or estimating natural mortality
  *
  */
-void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggregate, FILE *llogfp) {
+void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int do_debug, int use_aggregate, FILE *llogfp) {
     int pred = 0;
     int qid = EMBRYO[species].next_larvae;
     int maxstock_id = FunctGroupArray[species].numStocks;
@@ -1777,6 +1803,11 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
     /* yoy = young of the year */
     for ( i = 0; i < maxstock_id; i++) {
         for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
+            if (bm->flag_modify_KWSR) {
+                KWSR_sp = Get_Recruit_Size_Forcing(bm, species, do_debug, llogfp);
+                KWRR_sp = KWSR_sp * FunctGroupArray[species].X_RS[ngene];
+            }
+        
             yoysum += EMBRYO[species].Larvae[i][ngene][qid];
             yoy[ngene] += EMBRYO[species].Larvae[i][ngene][qid];
             if (use_aggregate) {
@@ -1788,6 +1819,11 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
     }
     
     for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
+        if (bm->flag_modify_KWSR) {
+            KWSR_sp = Get_Recruit_Size_Forcing(bm, species, do_debug, llogfp);
+            KWRR_sp = KWSR_sp * FunctGroupArray[species].X_RS[ngene];
+        }
+    
         fprintf(llogfp, "At %e species %s genotype %d has %e YOY (biom = %e) which should arrive %d to %d\n",
                 bm->dayt, FunctGroupArray[species].groupCode, ngene, yoy[ngene],
                 yoy[ngene] * (KWRR_sp + KWSR_sp) * bm->X_CN * mg_2_tonne,
@@ -2027,6 +2063,12 @@ void Init_Aging_Arrays(MSEBoxModel *bm, int species, int stock_id, int maxstock_
     int cohort, i, nc;
     int sp_ddepend_move = (int)(FunctGroupArray[species].speciesParams[ddepend_move_id]);
     int sp_AgeClassSize = FunctGroupArray[species].ageClassSize;
+    int startyr = 0;
+    int endyr = 1;
+    int iyr;
+
+    if (FunctGroupArray[species].speciesParams[multiyr_mig_id])
+        endyr = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
     
     /* Initialise aging arrays - once if no site attachment, per box if there is site_attachment */
     if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
@@ -2043,7 +2085,9 @@ void Init_Aging_Arrays(MSEBoxModel *bm, int species, int stock_id, int maxstock_
                     }
                 }
             }
-            MIGRATION[species].aging[cohort] = 0.0;
+            for (iyr = startyr; iyr < endyr; iyr++) {
+                MIGRATION[species].aging[cohort][iyr] = 0.0;
+            }
         }
         
         /* Prepare for update of age distributions */
@@ -2265,7 +2309,9 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
     int cid = (int)(floor(cohort / sp_numGeneTypes));
     int currently_migrating;
     double p_ageup;
-    
+    int num_mig = (int)(FunctGroupArray[species].speciesParams[num_migrate_id]);
+    int iyr, nmig;
+
     if ((bm->current_box != bm->first_box) || (bm->current_layer != bm->top_layer)){
         return;  // As only want to do this once
     }
@@ -2278,6 +2324,12 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
     
     if (spmigrate) {
         for (qid = 0; qid < MIGRATION[species].num_in_queue; qid++) {
+            iyr = floor (qid / num_mig);
+            nmig = qid;
+            if (iyr) { // If greater than first yr need to interate down to get correct migraiton to consider for Period reads
+                nmig = qid - iyr * num_mig;
+            }
+            
             if (cohort < num_cohorts) {
                 mignum = p_ageup * MIGRATION[species].DEN[cohort][qid];
                 
@@ -2380,7 +2432,11 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
                      * up by number of genotypes rather than simply +1
                      * NB: cid = age cohort (vs "cohort" counter which is age_cohort * num_genetypes)
                      */
-                    MIGRATION[species].aging[nextcid] += mignum;
+                    if(FunctGroupArray[species].speciesParams[multiyr_mig_id]) {
+                        MIGRATION[species].aging[nextcid][iyr] += mignum;
+                    }else{
+                        MIGRATION[species].aging[nextcid][0] += mignum;
+                    }
                 } else if (!update_as_normal) {
                     /* Juveniles away and adults not */
                     /* Split across stocks - Going too... */
@@ -2643,12 +2699,18 @@ void Update_Age_Distrib(MSEBoxModel *bm, int species, int stock_id, int sp_ddepe
     
     int cohort, k, classize, maxstock_id, need_recupdate, i, ij, b, sp_recruitpeak;
     double maxvalue, sp_recruitRange, sp_AgeClassSize;
-    int s_id, spmigrate, is_outside, qid, stage, do_test;
+    int s_id, spmigrate, is_outside, qid, stage, do_test, iyr;
     int *stock_done;
     double *totsum;
     double *totksum;
+    int startyr = 0;
+    int endyr = 1;
     int NumCohort = FunctGroupArray[species].numCohortsXnumGenes;
+    //int num_mig = FunctGroupArray[species].speciesParams[num_migrate_id];
     //int do_debug = 0;
+    
+    if (FunctGroupArray[species].speciesParams[multiyr_mig_id])
+        endyr = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
     
     /*if(((bm->nbox < bm->checkbox) || (bm->current_box == bm->checkbox)) && (bm->dayt > bm->checkstart) && (bm->which_check == species))
      //if((bm->which_check == sp) && (bm->dayt >= bm->checkstart))
@@ -2912,9 +2974,11 @@ void Update_Age_Distrib(MSEBoxModel *bm, int species, int stock_id, int sp_ddepe
                              */
                             
                         }
-                        if(!rec_related)
-                            totsum[i] += MIGRATION[species].aging[cohort];
-                        
+                        if(!rec_related) {
+                            for (iyr = startyr; iyr < endyr; iyr++) {
+                                totsum[i] += MIGRATION[species].aging[cohort][iyr];
+                            }
+                        }
                         if (!totsum[i]){
                             totsum[i] = small_num;
                             if(!FunctGroupArray[species].allgone[cohort]){
@@ -3986,7 +4050,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
                 if (overall_checkday == (sp_spawnday + (additional_day * 2.0))) {
                     if ((bm->current_box == bm->last_box) && (!bm->current_layer)){
                         if(cohort == (FunctGroupArray[species].numCohortsXnumGenes - 1) ){
-                            Store_Recruitment_Diagnostics(bm, species, localised_recruit, llogfp);
+                            Store_Recruitment_Diagnostics(bm, species, localised_recruit, do_debug, llogfp);
                         }
                         
                         /*
@@ -4684,7 +4748,12 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxst
     int i = 0, k = 0, classize = 1, sp_recruitpeak = 0, cohort = 0;
     double totksum = 0, sp_recruitRange = 0, totsum = 0, maxvalue = 0;
     double sp_AgeClassSize = (double)(FunctGroupArray[species].ageClassSize);
-    
+    int startyr = 0;
+    int endyr = 1;
+    int iyr;
+    if (FunctGroupArray[species].speciesParams[multiyr_mig_id])
+        endyr = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
+
     if ((int) (sp_AgeClassSize) == 0)
         classize = 1;
     else
@@ -4715,7 +4784,10 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxst
                 /* Site attached case done box by box */
                 totsum = 0;
                 for (k = 0; k < classize; k++) {
-                    totsum += (bm->tempPopRatio[stock_id][species][cohort][k] + MIGRATION[species].aging[cohort]);
+                    totsum += bm->tempPopRatio[stock_id][species][cohort][k] ;
+                    for (iyr = startyr; iyr < endyr; iyr++) {
+                        totsum += MIGRATION[species].aging[cohort][iyr];
+                    }
                 }
                 
                 if (!totsum){
@@ -4730,7 +4802,11 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxst
                     if (!k) {
                         /* If first slice of the ageclass then may have entrants from
                          the Migration array to consider */
-                        bm->tempPopRatio[stock_id][species][cohort][k] = (bm->tempPopRatio[stock_id][species][cohort][k] + MIGRATION[species].aging[cohort]) / (totsum + small_num);
+                        bm->tempPopRatio[stock_id][species][cohort][k] = bm->tempPopRatio[stock_id][species][cohort][k];
+                        for (iyr = startyr; iyr < endyr; iyr++) {
+                            bm->tempPopRatio[stock_id][species][cohort][k] += MIGRATION[species].aging[cohort][iyr];
+                        }
+                        bm->tempPopRatio[stock_id][species][cohort][k] /= (totsum + small_num);
                     } else
                         bm->tempPopRatio[stock_id][species][cohort][k] /= (totsum + small_num);
                     

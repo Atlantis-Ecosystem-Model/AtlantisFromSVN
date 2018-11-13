@@ -2112,6 +2112,8 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	/* Define biomass names */
 	double NH, NHs, NO, NOs, DL, DR, DLsed, DRsed, DCsed;
 	double totalBiomass = 0;
+    
+    double seagrass_leaf_N, Aeff, omega_seagrass;
 
 	/* Define ecological indicators */
 	double DivHere = 0, InfEpiRatio = 0;
@@ -3020,8 +3022,26 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
                 boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = min(1.0, biomass / (50.0 * FunctGroupArray[guild].speciesParams[thresh_id]));
             }
             
-            /* For Mangroves this needs to be done in a slightly different way */
-            if (FunctGroupArray[guild].groupType == MANGROVES ){
+            if ((FunctGroupArray[guild].groupType == SEAGRASS ) && (bm->flag_BairdSGcover)) {
+                /**
+                 Seagrass area cover calculated as function of leaf biomass, after:
+                 Baird et al. 2016. A biophysical representation of seagrass growth for application in a complex shallow-water biogeochemical model
+                 Ecological Modelling 325, 16-27
+                 Omega hardcoded to 2.0 as one of the options in Baird et al. 2016, but it can become a parameter
+                 **/
+                seagrass_leaf_N = 0.0; // this is seagrass biomass in Atlantis (mg N m-2)
+                Aeff = 0.0; // this is fraction of habitat occupied by seagrass at box-level
+                omega_seagrass = 2.0; // unit: m2 g N-1
+                
+                seagrass_leaf_N = initialEpiBiomass[FunctGroupArray[guild].totNTracers[0]]; // this must point to leaf biomass only, roots/rhizomes are below-ground biomass and thus not cover
+                
+                Aeff = 1.0 - exp(-1.0 * omega_seagrass * seagrass_leaf_N / 1000); // factor 1000 is needed as this relationship uses g N but we have mg N
+                
+                boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = min(1.0, Aeff);
+
+                
+            } else if (FunctGroupArray[guild].groupType == MANGROVES ){
+                /* For Mangroves this needs to be done in a slightly different way */
                 biomass = 0.0;
                 base_area = 0.0;
                 mg_id = (int)(FunctGroupArray[guild].speciesParams[mangroveID_id]);
@@ -3032,14 +3052,13 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
                     base_area += ( 3.1415926 * (tree_diam * 0.5) * (tree_diam * 0.5)) * initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
                 }
                 boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = Get_Mangrove_Cover(bm, guild, biomass, base_area, llogfp);
-            }
-
-			if (FunctGroupArray[guild].speciesParams[flag_lim_id] == simple_ben_lim) {
-				boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = min(1.0, biomass / FunctGroupArray[guild].speciesParams[max_id]);
-			} else if (FunctGroupArray[guild].speciesParams[flag_lim_id] == ersem_ben_lim) {
-				boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer]
+            } else {
+                if (FunctGroupArray[guild].speciesParams[flag_lim_id] == simple_ben_lim) {
+                    boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = min(1.0, biomass / FunctGroupArray[guild].speciesParams[max_id]);
+                } else if (FunctGroupArray[guild].speciesParams[flag_lim_id] == ersem_ben_lim) {
+                    boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer]
 						= min(1.0, biomass / (50.0 * FunctGroupArray[guild].speciesParams[thresh_id]));
-
+                }
 			}
 		}
 	}

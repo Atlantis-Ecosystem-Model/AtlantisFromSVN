@@ -345,7 +345,6 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
     
     sprintf(paramStrings[light_coefft_id], "%s", "light_coefft_");
     sprintf(paramStrings[noise_coefft_id], "%s", "noise_coefft_");
-    
 
 	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
 	sprintf(paramStrings[num_migrate_id], "%s", "Migrate");
@@ -364,7 +363,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KUP_id], "%s", "KUP_");
 	sprintf(paramStrings[KLP_id], "%s", "KLP_");
 	sprintf(paramStrings[Kmax_coefft_id], "%s", "Kmax_coefft_");
-	sprintf(paramStrings[aquacult_feed_id], "%s", "_aquacult_feed");
+	sprintf(paramStrings[extra_feed_id], "%s", "_extra_feed");
 	
 	sprintf(paramStrings[KDEP_id], "%s", "KDEP_");
 	sprintf(paramStrings[KWSR_id], "%s", "KWSR_");
@@ -450,7 +449,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
 	sprintf(paramStrings[vlb_id], "%s", "vlb_");
 
-	sprintf(paramStrings[FDGDL_id], "%s", "FDGDL_");
+    sprintf(paramStrings[turbid_refuge_id], "%s", "turbid_refuge_");
+    
+    sprintf(paramStrings[FDGDL_id], "%s", "FDGDL_");
 	sprintf(paramStrings[FDGDR_id], "%s", "FDGDR_");
 	sprintf(paramStrings[age_structured_prey_id], "%s", "age_structured_prey_");
 	sprintf(paramStrings[p_split_id], "%s", "p_split_");
@@ -653,7 +654,11 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(spawnParamStrings[Time_Spawn_id], "%s", "_Time_Spawn");
 	//sprintf(spawnParamStrings[Time_Age_id], "%s", "_Time_Age");    /* No longer eeded as replaced by new way multiple spawning per year is handled */
 
-	sprintf(paramStrings[mindepth_id], "%s", "_mindepth");
+    sprintf(cohortParamStrings[L_turbid_id], "%s", "_L_turbid");
+    sprintf(cohortParamStrings[a_turbid_id], "%s", "_a_turbid");
+    sprintf(cohortParamStrings[b_turbid_id], "%s", "_b_turbid");
+    
+    sprintf(paramStrings[mindepth_id], "%s", "_mindepth");
 	sprintf(paramStrings[maxdepth_id], "%s", "_maxdepth");
     sprintf(paramStrings[maxtotdepth_id], "%s", "_maxtotdepth");
 	sprintf(paramStrings[homerangerad_id], "%s", "_homerangerad");

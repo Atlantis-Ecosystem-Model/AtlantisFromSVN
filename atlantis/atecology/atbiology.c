@@ -767,7 +767,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
     if( bm->boxes[bm->current_box].catastrophic_location ) {
         elapsed_time = bm->dayt - bm->boxes[bm->current_box].catastrophic_date;
         if ( elapsed_time < bm->catastrophic_duration ) {
-            catastrophic_event_occuring = 1;
+            bm->boxes[bm->current_box].catastrophic_location = 1;
         } else {
             bm->boxes[bm->current_box].catastrophic_location = 0;  // Reset for next time
         }

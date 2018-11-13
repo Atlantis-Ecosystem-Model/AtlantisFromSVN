@@ -731,6 +731,13 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 					Print_Species_Param_Error(bm, fileName, paramID, guild);
 		}
 		break;
+    case SP_FED:
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            if ((FunctGroupArray[guild].isCultured == TRUE) || (FunctGroupArray[guild].isSupplemented == TRUE))
+                if (guildCheck[guild] == FALSE)
+                    Print_Species_Param_Error(bm, fileName, paramID, guild);
+        }
+        break;
     case SP_RUGOSITY:
         for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
             if ((FunctGroupArray[guild].groupType == CORAL)
@@ -1335,7 +1342,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
                 case Vmax_deltaSi_id:
                 case Km_deltaSi_id:
                 case rug_erode_sponge_id:
-                case aquacult_feed_id:
+                case extra_feed_id:
                 case aquacult_fry_id:
 				case aquacult_age_harvest_id:
 				case size_coefft_id:
@@ -1418,7 +1425,17 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 
 					(*strstr(speciesStr, "Migrate")) = '\0';
 					break;
-				default:
+                case multiyr_mig_id:
+                    strcpy(strPtr, varStr);
+                    speciesStr = strPtr + strlen("flag");
+                        
+                    if (speciesStr[0] == 'j') {
+                        speciesStr++;
+                    }
+                        
+                    (*strstr(speciesStr, "MultiyrMigrate")) = '\0';
+                    break;
+                default:
 					quit("Create_Species_ParamXML: paramID not found = %d (%s) in switch statement. \n", paramID, speciesParamStructArray[index].tag, fileName);
 					break;
 				}
@@ -1538,7 +1555,12 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 				switch (paramID) {
 				case mL_T15_id:
 				case mQ_T15_id:
-				case rugosity_inc_id:
+                case mLext_id:
+                case mPext_id:
+                case L_turbid_id:
+                case a_turbid_id:
+                case b_turbid_id:
+                case rugosity_inc_id:
 				case rugosity_dec_id:
                 case colony_diam_id:
 					strcpy(strPtr, varStr);

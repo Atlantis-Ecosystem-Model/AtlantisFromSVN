@@ -131,6 +131,8 @@ typedef struct {
     int isStocked;						/**< True if the group is stocked species (i.e. intentional plantings or fry release in addition to wild stocks) */
     int isHabDepend;                    /**< True if habitat dependent */
     int isLandActive;					/**< True if the group is allowed on land */
+    int isSupplemented;                 /**< True if the group feeds on material outside the model domain */
+    int isExternal;                     /**< True if the group uses external population model */
     int isCollisionRisk;                /**< Whether vulnerable to vessel strike */
     int updatedDiet;                    /**< Updated diet being out */
 
@@ -405,6 +407,7 @@ typedef struct{
 	int **EndDay;
 	int **StartDay;
 	int **Period;
+    int **YearsAway;
 
 	/* Information on queues */
 	int latest_in_queue;
@@ -427,8 +430,8 @@ typedef struct{
 	double **DEN;
 	double **SN;
 	double **RN;
-	double *aging;
-	double ***Box;
+    double **aging;
+    double ***Box;
 
 
 }MigrationStruct;

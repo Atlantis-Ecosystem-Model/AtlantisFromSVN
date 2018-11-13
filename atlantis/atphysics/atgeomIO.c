@@ -531,7 +531,7 @@ void readBoxGeom(FILE *fp, char *name, Box *b)
      */
     b->bnd = createpolyline();
 
-	sprintf(key,"box%d.vert",b->n);
+	sprintf(key,"box%d.vert ",b->n);
     skipToKeyStart(fp,key);
 
     sprintf(key,"box%d.vert %%lf %%lf ",b->n);
