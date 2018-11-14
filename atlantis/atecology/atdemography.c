@@ -2342,7 +2342,8 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
 	int currently_migrating;
 	double p_ageup;
     int num_mig = (int)(FunctGroupArray[species].speciesParams[num_migrate_id]);
-    int iyr, nmig;
+    int iyr;
+    //int nmig;
 
 	if ((bm->current_box != bm->first_box) || (bm->current_layer != bm->top_layer)){
 		return;  // As only want to do this once
