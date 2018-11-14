@@ -651,7 +651,7 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
                         prey_turbid_scalar = 1.0;
                     
                     step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage]
-							* bm->refuge_status[prey][boxin][preyage] * pHscalar * sizeScalar;
+							* bm->refuge_status[prey][boxin][preyage] * prey_turbid_scalar * pHscalar * sizeScalar;
 
 					if (!bm->flag_olddiet && (step1 > 1.0))
 						step1 = 1.0;
