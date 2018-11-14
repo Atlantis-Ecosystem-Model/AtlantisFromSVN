@@ -250,13 +250,13 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 
 							/* Do the same for each tracer */
 							for (n = 0; n < bm->ntracer; n++) {
-                                int did_something = 0;
+                                //int did_something = 0;
                                 if ((bm->tinfo[n].partic && !bm->tinfo[n].passive) || (!bm->tinfo[n].can_be_moved) || (!bm->tinfo[n].dissol)) {
 									/* Do nothng */
 								} else {
 									dtr[bb][kk][n] += e * newwc[b][startk][n];
 									dtr[b][startk][n] -= e * newwc[b][startk][n];
-                                    did_something = 1;
+                                    //did_something = 1;
 								}
 
 								/**

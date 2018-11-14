@@ -859,7 +859,8 @@ void Get_ContamMortEffects(MSEBoxModel *bm, double cEnvLevel, double cGroupLevel
  *
  */
 void Get_ContamGrowthEffects(MSEBoxModel *bm, double cGroupLevel, int species, int cohort, int cIndex) {
-    double step1, L_sp, a_sp, b_sp, this_level;
+    double step1, L_sp, a_sp, b_sp;
+    //double this_level;
     
     switch (bm->flag_contamGrowthModel){
         case NoGrowthEffects: // No growth effects
@@ -881,7 +882,7 @@ void Get_ContamGrowthEffects(MSEBoxModel *bm, double cGroupLevel, int species, i
             a_sp = bm->contaminantStructure[cIndex]->sp_A[species];
             
             if(cGroupLevel) {
-                this_level = cGroupLevel * 1000000.0;  // so in micro/g not mg/mg
+                //this_level = cGroupLevel * 1000000.0;  // so in micro/g not mg/mg
                 FunctGroupArray[species].C_growth_corr[cohort] = 1.0 - L_sp / (1.0 + exp(-1.0 * a_sp * (cGroupLevel - b_sp)));
             } else {
                 FunctGroupArray[species].C_growth_corr[cohort] = 1.0;
@@ -1004,7 +1005,6 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
     double *tracerArray = NULL;
     double *elementTracerArray = NULL;
     double cEnvLevel, cGroupLevel, step1, step2, cPop, chronicLevel, conc_amplif;
-    //double delta;
     
     // Reinit the scalars
     for (species = 0; species < bm->K_num_tot_sp; species++) {
@@ -1044,7 +1044,6 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
                     /* Get amplification factor due to interaction of contaminants */
                     conc_amplif = Get_Contam_Amplification(bm, species, cohort, cIndex, tracerArray);
 
-                    //delta = 1.0;
                     cPop = CurrentPopContam(bm, species, cohort);
                     
                     /* Grab the level in the water column or the sediment */

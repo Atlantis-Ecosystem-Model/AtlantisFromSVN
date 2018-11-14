@@ -200,7 +200,8 @@ void populate_sprawl(MSEBoxModel *bm, int this_city, FILE *llogfp, int new_spraw
  */
 void do_development(MSEBoxModel *bm, int b, FILE *llogfp) {
     int ethnic_grp, this_city, nid, njobs, nops, nt, age_grp;
-    double ratio_settling, step1, step2, step3;
+    //double ratio_settling;
+    double step1, step2, step3;
     
     if ( verbose > 2 )
         printf("Do development\n");
@@ -228,7 +229,7 @@ void do_development(MSEBoxModel *bm, int b, FILE *llogfp) {
             if ( Settlements[this_city].population  > HumanPopPrms->max_pop_density) {
                 Settlements[this_city].population = HumanPopPrms->max_pop_density;
                 
-                ratio_settling = HumanPopPrms->max_pop_density / Settlements[this_city].population ;
+                //ratio_settling = HumanPopPrms->max_pop_density / Settlements[this_city].population ;
                     
                 HumanPopPrms->estab_pop[ethnic_grp] -= HumanPopPrms->max_pop_density;
             } else {
@@ -373,7 +374,8 @@ void area_of_influence(MSEBoxModel *bm, int this_city, FILE *llogfp) {
     int this_box = Settlements[this_city].box_id;
     double pop_scaled_dist = (Settlements[this_city].population / HumanPopPrms->pop_grad_denom);
     double edge_pop_scaled_dist;
-    int local_city, b, found_it, nid, nn;
+    //int local_city;
+    int b, found_it, nid, nn;
     double dist;
     
     if (pop_scaled_dist > HumanPopPrms->influence_dist) {
@@ -393,7 +395,7 @@ void area_of_influence(MSEBoxModel *bm, int this_city, FILE *llogfp) {
         bm->boxes[b].land.pop_gradient = 0.0;
         bm->boxes[b].land.local_enviro = 0.0;
 
-        local_city = bm->boxes[b].land.city_id;
+        //local_city = bm->boxes[b].land.city_id;   // this is already set in this_city  (TODO: check this)
         dist = bm->Inter_Box_distance[this_box][b];
         found_it = 0;
         if (dist < pop_scaled_dist) {
@@ -1110,7 +1112,8 @@ void set_suitabilities (MSEBoxModel *bm, FILE *llogfp) {
  *
  */
 void do_climate_economic_forcing(MSEBoxModel *bm, FILE *llogfp) {
-    int b, k, nu, key_id, ts_id;
+    int b, nu, key_id, ts_id;
+    //int k;
     double ask_t, x, y, num_pts, storm_freq_step, gross_temp_change, num_marine_spot,
         temp_effect, denom, rain_effect, storm_effect;
     double temp_step = 0.0;
@@ -1133,7 +1136,7 @@ void do_climate_economic_forcing(MSEBoxModel *bm, FILE *llogfp) {
         temp_step = ( bm->humandt * (TerrestrialPrms.tot_temp_inc / bm->tstop));
         
         for (b = 0; b < bm->nbox; b++) {
-            k = bm->boxes[b].nz - 1;
+            //k = bm->boxes[b].nz - 1;
             x = bm->boxes[b].inside.x;
             y = bm->boxes[b].inside.y;
             
@@ -1239,7 +1242,8 @@ void do_demography(MSEBoxModel *bm, FILE *llogfp) {
     int mig_ethnic_group = HumanPopPrms->rural_ethnic_id;
     int ethnic_grp, this_city, njobs, nops, nt, b, comm_id, age_grp;
     double death_rate = 0.0;
-    double out_migration, in_migration, pop_change, new_in_town, tot_unemployment, rel_unemployed, unemployed_migration, those_leaving, people_leaving, old_pop, this_estab_pop, scale_members, prop_urban_step, new_rural_migrants, pop_to_allocate, general_community, finished_training, this_birthrate, tot_pop, prop_aging, additions, this_unemployed_migration, rand_element, ethnic_skew;
+    double out_migration, in_migration, pop_change, new_in_town, rel_unemployed, unemployed_migration, those_leaving, people_leaving, old_pop, this_estab_pop, scale_members, prop_urban_step, new_rural_migrants, pop_to_allocate, general_community, finished_training, this_birthrate, tot_pop, prop_aging, additions, this_unemployed_migration, rand_element, ethnic_skew;
+    double tot_unemployment = 0.0;
     double step1 = 0.0;
     double old_urban_pop = 0.0;
     double new_urban_pop = 0.0;
@@ -1843,7 +1847,7 @@ void see_who_leaves( MSEBoxModel *bm, int this_city, FILE *llogfp, double people
 
 void do_employment(MSEBoxModel *bm, FILE *llogfp) {
     int this_city, njobs, nops, nt, comm_id;
-    double new_jobs, skilled_workers, tot_unemployment, max_active_occupations, this_jobs_avail, tot_skilled, num_employed, new_positions, job_diff, pop_diff;
+    double new_jobs, skilled_workers, max_active_occupations, this_jobs_avail, tot_skilled, num_employed, new_positions, job_diff, pop_diff;
     
     if (verbose > 2)
         printf("Do employment\n");
@@ -1852,7 +1856,6 @@ void do_employment(MSEBoxModel *bm, FILE *llogfp) {
     for (this_city = 0; this_city < bm->K_max_active_cities; this_city++) {
         new_jobs = 0.0;
         skilled_workers = 0.0;
-        tot_unemployment = 0.0;
         
         // Deal with new jobs
         max_active_occupations = bm->K_max_num_occupations;
@@ -1962,7 +1965,8 @@ void check_residency(MSEBoxModel *bm, int indust_id, double live_local, int this
     double diff = 0.0;
     double new_entrants = 0.0;
     int ethnic_grp, age_grp;
-    double resident_pop, current_residents, current_fifo, new_fifo;
+    double resident_pop, current_residents, new_fifo; 
+    //double current_fifo;
     double construct_scalar = 1.0;
     
     if (Settlements[this_city].construct[indust_id]) {
@@ -1995,7 +1999,7 @@ void check_residency(MSEBoxModel *bm, int indust_id, double live_local, int this
     }
         
     // Deal with fly-in-fly-out workers (fifo)
-    current_fifo = Settlements[this_city].job[indust_id].fifo;
+    //current_fifo = Settlements[this_city].job[indust_id].fifo;
     new_fifo = live_local - resident_pop;
     Settlements[this_city].job[indust_id].fifo = new_fifo;
         
@@ -2043,7 +2047,8 @@ void do_use_transition(MSEBoxModel *bm, FILE *llogfp) {
     int num_forest = 0;
     int tour_id = TerrestrialPrms.IndustryIds[job_tourism_id];
     int nu, b, nf, sp, this_city;
-    double urban_demand, stochastic_scalar, step1, step2, num_new_op, time_diff;
+    //double urban_demand;
+    double stochastic_scalar, step1, step2, num_new_op, time_diff;
     int tot_num_tourism = 0;
     int tot_num_mining = 0;
     int tot_num_forestry = 0;
@@ -2056,7 +2061,7 @@ void do_use_transition(MSEBoxModel *bm, FILE *llogfp) {
     
     // Find demand (originally based on tot-sector-demand, but switched to cells_required as allocating cells in reality
     // Industry values stored in HumanPopPrms->IndustryDemand[industry_type_id]
-    urban_demand = HumanPopPrms->tot_population_orig * ( HumanPopPrms->overall_tot_population / HumanPopPrms->max_pop_density);
+    //urban_demand = HumanPopPrms->tot_population_orig * ( HumanPopPrms->overall_tot_population / HumanPopPrms->max_pop_density);
    
     // Re-initialise
     for ( nu = land_forest_id; nu < tot_num_land_uses; nu++ ) {
@@ -2471,7 +2476,7 @@ void do_farming(MSEBoxModel *bm, int b, FILE *llogfp) {
     double area_per_farmer = (1.0 / IndustryArray[crop_id].params[op_per_area_id]);
     int ethnic_grp = bm->K_max_num_ethnic_groups, nops;
     double farm_workers, live_local;
-    double this_flow;
+    //double this_flow;
     int nt;
     
     if (verbose > 2)
@@ -2498,7 +2503,7 @@ void do_farming(MSEBoxModel *bm, int b, FILE *llogfp) {
     if ( bm->boxes[b].land.is_crop == TRUE) {
         bm->boxes[b].land.forest_state = crop_state_id;
         bm->boxes[b].land.flow = bm->boxes[b].rainfall / 30.0; // Flow based on average daily rainfall
-        this_flow = bm->boxes[b].land.flow;
+        //this_flow = bm->boxes[b].land.flow;   // TODO: Check this being used appropriately
         
         bm->boxes[b].land.ag_suit = bm->boxes[b].land.ag_suit_npp * bm->boxes[b].land.npp - TerrestrialPrms.ag_suit_slope * bm->boxes[b].land.slope - TerrestrialPrms.ag_suit_flow * bm->boxes[b].land.flow + bm->boxes[b].land.ag_soil_suit * bm->boxes[b].land.soil_prod - bm->boxes[b].land.use_impact;
         if (bm->boxes[b].land.ag_suit > TerrestrialPrms.max_ag_suit)
@@ -2539,8 +2544,10 @@ void do_forestry(MSEBoxModel *bm, int b, FILE *llogfp) {
     int crop_id = TerrestrialPrms.IndustryIds[job_agricult_id];
     double forestry_workers = 0.0;
     int nops, nt, otherb, sp, sp_id, nc;
-    double mangrove_cover, mangrove_biom, dist, blueC_footprint, old_cover, harvest_check, harvest_area, needed_loggers, area_reduction, hr, mangrove_harvest, prod_per_area, live_local;
+    double mangrove_cover, mangrove_biom, dist, blueC_footprint, harvest_check, harvest_area, needed_loggers, area_reduction, prod_per_area, live_local;
     double h_per_wood;
+    //double old_cover;
+    // mangrove_harvest;
     int forest_guild = bm->forest_guild_id;
     double marsh_biom = 0.0;
     
@@ -2590,7 +2597,7 @@ void do_forestry(MSEBoxModel *bm, int b, FILE *llogfp) {
             bm->boxes[b].land.wetland_cover = bm->boxes[b].land.tot_mangrove_cover + marsh_biom;
         }
         
-        old_cover = bm->boxes[b].land.forest_cover;
+        //old_cover = bm->boxes[b].land.forest_cover;
         harvest_check =drandom(0.0,1.0);
         if (TerrestrialPrms.blue_econ_on == TRUE) {
             if ((bm->boxes[b].land.blue_econ / TerrestrialPrms.used_blue_econ_thresh) > 1.0) {
@@ -2616,7 +2623,7 @@ void do_forestry(MSEBoxModel *bm, int b, FILE *llogfp) {
                 harvest_area = bm->boxes[b].area * forestry_workers / (needed_loggers + small_num);
             }
             area_reduction = harvest_area / bm->boxes[b].area;
-            hr = 0.0;
+            //mangrove_harvest = 0.0;
             bm->boxes[b].land.indust_prod[logging_id] = harvest_area * IndustryArray[logging_id].params[extraction_rate_id] * bm->boxes[b].land.forest_cover * TerrestrialPrms.rel_trunk_density;  // extraction_rate = harvest_per_area_wood before parameter simplification
             if ( TerrestrialPrms.selective_logging == FALSE) {
                 bm->boxes[b].land.indust_profit[logging_id] = bm->boxes[b].land.indust_prod[logging_id] * IndustryArray[logging_id].params[resource_price_id] - IndustryArray[logging_id].params[cost_id] * bm->boxes[b].land.forest_cover;
@@ -2632,8 +2639,7 @@ void do_forestry(MSEBoxModel *bm, int b, FILE *llogfp) {
             bm->boxes[b].land.forest_cover -= area_reduction;
             if (bm->boxes[b].land.forest_cover < 0.0)
                 bm->boxes[b].land.forest_cover = 0.0;
-            hr = area_reduction;
-            mangrove_harvest = hr;
+            //mangrove_harvest = area_reduction;
         }
     }
 
@@ -2692,7 +2698,8 @@ void do_logo_aquaculture(MSEBoxModel *bm, int b, FILE *llogfp) {
     int this_city = bm->boxes[b].land.city_id;
     int fishfarm_id = TerrestrialPrms.IndustryIds[job_aquacult_id];
     double orig_pens = bm->boxes[b].land.num_pens;
-    double FFworkers, new_num_pens, pen_loss, step1, step2, this_pen_capacity, farmedfish_biomass, FFmort, FFstock, startff, waste_gen, live_local;
+    double FFworkers, new_num_pens, pen_loss, step1, step2, this_pen_capacity, farmedfish_biomass, FFmort, FFstock, waste_gen, live_local;
+    //double startff;
     int nops, nt, sp, k, nc, sn, rn, den, pid;
     int is_harvested;
     int ethnic_grp = HumanPopPrms->fishfarm_ethnic_id;
@@ -2777,7 +2784,7 @@ void do_logo_aquaculture(MSEBoxModel *bm, int b, FILE *llogfp) {
         farmedfish_biomass += ( FFgrow - FFmort ) * bm->humandt + FFstock;
         if (farmedfish_biomass < 0.0)
             farmedfish_biomass = 0.0;
-        startff = farmedfish_biomass;
+        //startff = farmedfish_biomass;
          
         is_harvested = FALSE;
         if (bm->boxes[b].land.pen_use_age >= TerrestrialPrms.age_harvest_pen) { // ready to harvest
@@ -2850,9 +2857,12 @@ void do_logo_fishing(MSEBoxModel *bm, int b, FILE *llogfp) {
     int fishing_id = TerrestrialPrms.IndustryIds[job_fisheries_id];
     int ethnic_grp = bm->K_max_num_ethnic_groups;
     int otherb, sp, k, nc, sn, rn, den, pid, nops, nt, num_boats_lost, num_boats_added, age_grp;
-    double dist, catch_profit, step1, step2, Bmsy, Cmsy, scalar, cpue, effort_scalar, this_num_fishers, lost_fishers, crew_leaving, gain_fishers, extra_present, pop_diff, start_effort, end_effort, crew_coming, live_local, this_pop_diff;
+    double dist, catch_profit, Cmsy, scalar, cpue, effort_scalar, this_num_fishers, lost_fishers, crew_leaving, gain_fishers, extra_present, pop_diff, start_effort, end_effort, crew_coming, live_local, this_pop_diff;
+    //double Bmsy;
     double tot_fishing_effort = 0.0;
     double fish_biomass = 0.0;
+    //double step1;
+    //double step2;
     
     if (verbose > 2)
         printf("Do logo fishing\n");
@@ -2910,9 +2920,9 @@ void do_logo_fishing(MSEBoxModel *bm, int b, FILE *llogfp) {
     
     // Check management actions - if in place
     if (TerrestrialPrms.logo_use_quota == TRUE) {
-        step1 = ( 1.0 / ( 1.0 + TerrestrialPrms.fish_production_mu));
-        step2 = ( 1.0 / TerrestrialPrms.fish_production_mu);
-        Bmsy = pow(step1, step2) * TerrestrialPrms.carrying_capacity * numwater;
+        //step1 = ( 1.0 / ( 1.0 + TerrestrialPrms.fish_production_mu));
+        //step2 = ( 1.0 / TerrestrialPrms.fish_production_mu);
+        //Bmsy = pow(step1, step2) * TerrestrialPrms.carrying_capacity * numwater;   // TODO: How use this with Bmsy
         Cmsy = (TerrestrialPrms.fish_growth_rate * TerrestrialPrms.carrying_capacity * numwater) / 4.0;  // analytic solution for yield y = F(B) at maximum (turning point) F'(B) = 0 assuming schafer logistic model for population form
         scalar = 1.0;
         if ( total_catch > 0.0 ) {
@@ -3335,8 +3345,10 @@ void do_oil_prod(MSEBoxModel *bm, int b, FILE *llogfp) {
     int oilprod_id = TerrestrialPrms.IndustryIds[job_oil_id];
     int export_ts;
     double num_years = bm->dayt / 365.0;
-    double reserve_contrib, value, days_operating, new_reserve;
-    double reserve_coefft = IndustryArray[oilprod_id].params[reserve_coefft_id];
+    //double reserve_contrib;
+    double days_operating, new_reserve;
+    //double value;
+    //double reserve_coefft = IndustryArray[oilprod_id].params[reserve_coefft_id];
     double operational_coefft = IndustryArray[oilprod_id].params[operational_coefft_id];
     double adjust_speed = IndustryArray[oilprod_id].params[adjust_speed_id];
     double short_run_coefft = IndustryArray[oilprod_id].params[short_run_coefft_id];
@@ -3351,9 +3363,9 @@ void do_oil_prod(MSEBoxModel *bm, int b, FILE *llogfp) {
     double last_production = bm->boxes[b].land.indust_prod[oilprod_id];
     
     // Get crude production (being aware of depletion possibly cutting this short)
-    int i = bm->boxes[b].land.oil_op_id;
-    reserve_contrib = pow(OilCo[i].reserve,reserve_coefft);
-    value = pow(TerrestrialPrms.well_head_price,IndustryArray[oilprod_id].params[price_coefft_id]);
+    // int i = bm->boxes[b].land.oil_op_id;
+    // reserve_contrib = pow(OilCo[i].reserve,reserve_coefft);   // TODO: How is this supposed to be used?
+    //value = pow(TerrestrialPrms.well_head_price,IndustryArray[oilprod_id].params[price_coefft_id]);   // TODO: check why value not used in the economics side of oil production
 
     // Base days operational and closed based on volume of product coming in
     days_operating = (bm->boxes[b].land.hvyindust_days_op - bm->boxes[b].land.hvyindust_period_closed) * bm->boxes[b].land.num_indust_sites[oilprod_id];
@@ -3895,7 +3907,7 @@ void Calculate_Ship_Load(MSEBoxModel *bm, FILE *llogfp) {
 void SetTransitionMatrix(MSEBoxModel *bm) {
     int b, nroute, sz, otherb, dist_scalar;
     int num_max_routes = -1;
-    double num_boxes, total_connectivity;
+    double total_connectivity;
     double *route_num_boxes;
     
     if (bm->flagindustry_on < dyn_industry_model)
@@ -3917,7 +3929,6 @@ void SetTransitionMatrix(MSEBoxModel *bm) {
     
     // Now find number boxes per route and then do allocation
     for (nroute=0; nroute < num_max_routes; nroute++){
-        num_boxes = 0.0;
         for (b = 0; b < bm->nbox; b++) {
             if ( bm->boxes[b].ship_route == nroute )
                 route_num_boxes[nroute] += 1.0;
@@ -4469,12 +4480,15 @@ void get_C(MSEBoxModel *bm, int b, FILE *llogfp) {
     double fish_step = 0.0;
     double max_sel = 0.0;
     double max_li = 0.0;
+
+    /*    // TODO: CHECK how this param is supposed go be used
     double h_per_wood;
     
     if (bm->flag_explict_forest)
         h_per_wood = FunctGroupArray[forest_guild].speciesParams[harvest_per_area_wood_id];
     else
         h_per_wood = TerrestrialPrms.harvest_per_area_wood;
+    */
     
     if(verbose > 2)
        printf("Calculate C\n");
@@ -4929,17 +4943,20 @@ void Gain_Collision_Contaminants(MSEBoxModel *bm, int b, int sz_hit, int draught
 *
 */
 void Gain_Spill_Contaminants(MSEBoxModel *bm, int b, int indust_id){
-    double ask_t, tot_risk;
+    double tot_risk;
     int rec_boat_sz = 0; // Assume rec boats are only of the smallest size class
     int ship_id = TerrestrialPrms.IndustryIds[job_shipping_id];
     int layerk = bm->boxes[b].n - 1;
     int cIndex, sz, pid;
     double activity_level, spill_test, spill_chance;
     
+    /*
+    double ask_t;     // TODO: This has come across from physics ts read, check whether needed here or not
     if (bm->ts_on_hydro_time)
         ask_t = bm->hd.t;
     else
         ask_t = bm->t;
+    */
 
     for (cIndex = 0; cIndex < bm->num_contaminants; cIndex++) {
         int cts_key_id = cIndex + num_boxts_ids; // Always assumes that contaminants are last on the list
@@ -4981,14 +4998,17 @@ void Gain_Spill_Contaminants(MSEBoxModel *bm, int b, int indust_id){
  *
  */
 void Gain_Chronic_Contaminants(MSEBoxModel *bm, int b, int indust_id){
-    double ask_t;
     int ship_id = TerrestrialPrms.IndustryIds[job_shipping_id];
     int cIndex, sz;
+
+    /*
+    double ask_t;      // TODO: This has come across from physics ts read, check whether needed here or not
     
     if (bm->ts_on_hydro_time)
         ask_t = bm->hd.t;
     else
         ask_t = bm->t;
+    */
     
     for (cIndex = 0; cIndex < bm->num_contaminants; cIndex++) {
         int cts_key_id = cIndex + num_boxts_ids; // Always assumes that contaminants are last on the list

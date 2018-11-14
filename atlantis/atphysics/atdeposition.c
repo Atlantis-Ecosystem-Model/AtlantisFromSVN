@@ -49,7 +49,7 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
     double solidvol = 0;
     double depdz = 0;
     double newpor = 0;
-    double oldval = 0.0;
+    //double oldval = 0.0;
     
     SedModel *sm = &bp->sm;
 
@@ -167,7 +167,7 @@ void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newse
 		 * specified. This should not otherwise cause a problem.
 		 */
             if( bm->tinfo[n].partic ) {
-                oldval = newsed[tk][n];
+                //oldval = newsed[tk][n];
                 entrained = newwc[0][n] * thisdepvol * newpor * bm->entrained_psize / (bm->tinfo[n].psize + small_num);
                 
                 newsed[tk][n] = ( newsed[tk][n]*oldvol
