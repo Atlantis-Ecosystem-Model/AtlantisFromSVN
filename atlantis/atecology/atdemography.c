@@ -2331,7 +2331,7 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
     if (spmigrate) {
         for (qid = 0; qid < MIGRATION[species].num_in_queue; qid++) {
             iyr = floor (qid / num_mig);
-            nmig = qid;
+            //nmig = qid;
             //if (iyr) { // If greater than first yr need to interate down to get correct migraiton to consider for Period reads
             //    nmig = qid - iyr * num_mig;
             //}

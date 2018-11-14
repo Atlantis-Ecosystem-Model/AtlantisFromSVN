@@ -1005,7 +1005,6 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
     double *elementTracerArray = NULL;
     double cEnvLevel, cGroupLevel, step1, step2, cPop, chronicLevel, conc_amplif;
     //double delta;
-    double sp_mort = 0;
     
     // Reinit the scalars
     for (species = 0; species < bm->K_num_tot_sp; species++) {
@@ -1046,7 +1045,6 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
                     conc_amplif = Get_Contam_Amplification(bm, species, cohort, cIndex, tracerArray);
 
                     //delta = 1.0;
-                    sp_mort = 0.0;
                     cPop = CurrentPopContam(bm, species, cohort);
                     
                     /* Grab the level in the water column or the sediment */
