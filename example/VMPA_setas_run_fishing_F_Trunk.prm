@@ -1,5 +1,6 @@
 # Run parameters
 verbose      0 	# Detailed logged output
+flag_sanity_check  1  # Whether the code making sure that overlapping of recruits can't add inappropriately is enabled
 
 flagecon_on        0   # Flag showing whether want economics loaded and submodel run (1) or not (0)
 flag_fisheries_on  1  # Flag showing whether want fisheries loaded and submodel run (1) or not (0)
@@ -7,6 +8,8 @@ flag_skip_biol     0   # Flag showing whether want biological model run (1) or n
 flag_skip_phys     0   # Flag showing whether want biological model run (0) or not (1 - only used when debugging fisheries)
 
 flagpassivetracer  0   # Flag indicating whether passive tracers of advection need to be active in the model
+external_populations 0  # FLag indicating whether you want a full population model run for when groups are outside the model domain - 0 = no, 1 = yes
+flag_multiyr_migs  0   # Flag indicating whether multi-year (> 1 yr long) migrations need to be included
 
 debug_it	  0
 checkbox      0        # Give detailed logged output for this box

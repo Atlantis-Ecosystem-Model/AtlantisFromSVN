@@ -132,6 +132,8 @@ flaghomog_sp    1 Body condition homogenised across the entire area: 0 = no, 1 =
 flagagestruct   1 Age structure option: 0 = homogeneous cohorts, 1 = track cohorts 0             
 flagsenesce     1 Oldest sub-part of final age group senesces, 1 = yes, 0 = no 0           
 flagtsforcerecruit 0 Force recruitment of 1+ groups with environmental forcing 0                
+flag_modify_KWSR 0   Flag indicating whether recruit size will be modified through time based on a forcing file (provided in force.prm) - 0 = no, 1 = yes
+
 lim_sun_hours   0  Whether using limted hours of sun oer day or the default assumption of half the day is "day"
 flag_macro_model 0
 swr_scalar       0.45      # Proportion of shortwave radiation available to photosynthesis
@@ -11858,6 +11860,8 @@ KWRR_PIN         51328.0   Reserve weight of pinniped young                  mg 
 KWRR_WHB        65224179.9  Reserve weight of baleen whale young              mg N            311011104.0
 KWRR_WHS         21328.0   Reserve weight of small toothed whale young       mg N            1986327.0
 KWRR_WHT        1986327.0  Reserve weight of toothed whale young             mg N            1986327.0
+
+ 
 
 # Minimum and maximum spawning temperatures recalculated as a weighted average                
 FPS_min_spawn_temp 14                         
