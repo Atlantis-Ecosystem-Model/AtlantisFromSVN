@@ -187,26 +187,72 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 
 
 /**
- *	\brief Coral metabolic, consumption and waste processes
+ *    \brief Factors limiting growth of corals
+ *     Originally in the Coral_Consumer_Activities but moved separately so effects both hetertrophic and autotrophic growth
+ *
+ */
+void Coral_Limiting_Growth_Factors(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double sed_level) {
+    double current_calcification, step1, step2, step3, smother_effect;
+    double calcif_Tconst = FunctGroupArray[guild].speciesParams[calcifTconst_id];
+    double calcif_Tcoefft = FunctGroupArray[guild].speciesParams[calcifTcoefft_id];
+    double calcifTopt = FunctGroupArray[guild].speciesParams[calcifTopt_id];
+    double calcif_lambda = FunctGroupArray[guild].speciesParams[calcifLambda_id];
+    double calcif_ref_baseline = FunctGroupArray[guild].speciesParams[calcifRefBaseline_id];
+    double calcification_scalar = 1.0;
+
+    //Check to see calcification effects (so can bring in acidification) *
+    step1 = calcif_Tconst - ((calcif_Tcoefft * (H2Otemp - calcifTopt) * (H2Otemp - calcifTopt)) / calcifTopt);
+    step2 = calcif_lambda * H2Otemp / calcifTopt;
+    if(current_ARAG < 1.0) {
+        step3 = small_num;
+        if(bm->newmonth)
+            warn("aragonite has dropped below 1.0 in box %d-%d\n", bm->current_box, bm->current_layer);
+    } else {
+        step3 = pow((current_ARAG - 1.0), step2);
+    }
+    
+    current_calcification = step1 * step3;
+    calcification_scalar = current_calcification / calcif_ref_baseline;
+    
+    // Check for sediment smothering - energy going to cleaning self instead *
+    if(sed_level > 0.0) {
+        step1 = -1.0 * bm->Ksmother_coefft * log(sed_level) - bm->Ksmother_const;
+        smother_effect = 1.0 + step1;
+        //smother_effect = -bm->Ksmother_coefft * log10(sed_level) + bm->Ksmother_const;   // Old relationship
+    } else
+        smother_effect = 1.0;
+    
+    
+    if(smother_effect < 0.0)  // Sanity check
+        smother_effect = 0.0;
+    if(smother_effect > 1.0)
+        smother_effect = 1.0;
+    
+    FunctGroupArray[guild].growth[cohort] *= calcification_scalar * smother_effect;
+    
+    if(!_finite(FunctGroupArray[guild].growth[cohort])){
+        printf("calcification_scalar= %e, smother_effect= %e\n", calcification_scalar, smother_effect);
+        quit("Coral_Limiting_Growth_Factors - Coral Group %s has infinite growth in box %d.\n", FunctGroupArray[guild].groupCode, bm->current_box);
+    }
+
+    return;
+}
+
+/**
+ *	\brief Coral metabolic, consumption and waste processes for heterotrophic feeding of Corals
  *
  */
 void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double SPmax, double IRR,
 		double area_hab, double E_SP, double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, double sedbact_DL, double sedbact_DR,
-		double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR, double DLsed, double DRsed, double sed_level, double ***spGRAZEinfo) {
+		double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR, double DLsed, double DRsed, double ***spGRAZEinfo) {
 
-	double SPgrazePB, SPgrazeBB, SPgrazeDR, SPgrazeDL, SPprodnDET, current_calcification, step1, step2, step3, smother_effect;
+	double SPgrazePB, SPgrazeBB, SPgrazeDR, SPgrazeDL, SPprodnDET;
 	double FDG_SP = FunctGroupArray[guild].speciesParams[FDG_id];
 	double FDGDL_SP = FunctGroupArray[guild].speciesParams[FDGDL_id];
 	double FDGDR_SP = FunctGroupArray[guild].speciesParams[FDGDR_id];
 	double Feed_Light_Thresh = FunctGroupArray[guild].speciesParams[FeedLightThresh_id];
 	double prop_light_feed = FunctGroupArray[guild].speciesParams[PropLightFeed_id];
-	double calcif_Tconst = FunctGroupArray[guild].speciesParams[calcifTconst_id];
-	double calcif_Tcoefft = FunctGroupArray[guild].speciesParams[calcifTcoefft_id];
-	double calcifTopt = FunctGroupArray[guild].speciesParams[calcifTopt_id];
-	double calcif_lambda = FunctGroupArray[guild].speciesParams[calcifLambda_id];
-	double calcif_ref_baseline = FunctGroupArray[guild].speciesParams[calcifRefBaseline_id];
 	double prop_feeding = 1.0;
-	double calcification_scalar = 1.0;
 	double sp_GrazeFeed = 0.0;
 
 	char code[100];
@@ -261,41 +307,13 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	if(IRR > Feed_Light_Thresh)
 		prop_feeding = prop_light_feed;
 
-	/* Check to see calcification effects (so can bring in acidification) */
-	step1 = calcif_Tconst - ((calcif_Tcoefft * (H2Otemp - calcifTopt) * (H2Otemp - calcifTopt)) / calcifTopt);
-	step2 = calcif_lambda * H2Otemp / calcifTopt;
-	if(current_ARAG < 1.0) {
-	    step3 = small_num;
-	    if(bm->newmonth)
-	        warn("aragonite has dropped below 1.0 in box %d-%d\n", bm->current_box, bm->current_layer);
-	} else{
-	    step3 = pow((current_ARAG - 1.0), step2);
-	}
-
-	current_calcification = step1 * step3;
-	calcification_scalar = current_calcification / calcif_ref_baseline;
-
-	/* Check for sediment smothering - energy going to cleaning self instead */
-	if(sed_level > 0.0) {
-        step1 = -1.0 * bm->Ksmother_coefft * log(sed_level) - bm->Ksmother_const;
-        smother_effect = 1.0 + step1;
-		//smother_effect = -bm->Ksmother_coefft * log10(sed_level) + bm->Ksmother_const;   // Old relationship
-	} else
-		smother_effect = 1.0;
-    
-    
-	if(smother_effect < 0.0)  // Sanity check
-		smother_effect = 0.0;
-	if(smother_effect > 1.0)
-		smother_effect = 1.0;
-
 	FunctGroupArray[guild].grazing[cohort] = (double)FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL + sp_GrazeFeed;
 	FunctGroupArray[guild].growth[cohort] += (((E_SP * ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL)
-			* prop_feeding * calcification_scalar * smother_effect) * smLayerThick);  // epibenthos need to set back to m-2
+			* prop_feeding) * smLayerThick);  // epibenthos need to set back to m-2
 
 
 	if(!_finite(FunctGroupArray[guild].growth[cohort])){
-		printf("prop_feeding = %e, calcification_scalar= %e, smother_effect= %e\n", prop_feeding, calcification_scalar, smother_effect);
+		printf("prop_feeding = %e\n", prop_feeding);
 		quit("Coral_Consumer_Activities - Coral Group %s has infinite growth in box %d.\n", FunctGroupArray[guild].groupCode, bm->current_box);
 	}
 		/**
