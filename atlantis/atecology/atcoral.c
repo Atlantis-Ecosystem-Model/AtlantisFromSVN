@@ -237,6 +237,10 @@ void Coral_Limiting_Growth_Factors(MSEBoxModel *bm, FILE *llogfp, int guild, int
     double calcif_ref_baseline = FunctGroupArray[guild].speciesParams[calcifRefBaseline_id];
     double calcification_scalar = 1.0;
 
+    double Ksmother_coefft = FunctGroupArray[guild].speciesParams[Ksmother_B_id]; /* This is for smothering from sediments. Can this become a species parameter? */
+    double Ksmother_const = FunctGroupArray[guild].speciesParams[Ksmother_A_id];
+    
+    
     //Check to see calcification effects (so can bring in acidification) *
     step1 = calcif_Tconst - ((calcif_Tcoefft * (H2Otemp - calcifTopt) * (H2Otemp - calcifTopt)) / calcifTopt);
     step2 = calcif_lambda * H2Otemp / calcifTopt;
@@ -253,11 +257,12 @@ void Coral_Limiting_Growth_Factors(MSEBoxModel *bm, FILE *llogfp, int guild, int
     
     // Check for sediment smothering - energy going to cleaning self instead *
     if(sed_level > 0.0) {
-        step1 = -1.0 * bm->Ksmother_coefft * log(sed_level) - bm->Ksmother_const;
+        step1 = -1.0 * Ksmother_coefft * log(sed_level) - Ksmother_const;
         smother_effect = 1.0 + step1;
-        //smother_effect = -bm->Ksmother_coefft * log10(sed_level) + bm->Ksmother_const;   // Old relationship
+        //smother_effect = -Ksmother_coefft * log10(sed_level) + Ksmother_const;   // Old relationship
     } else
         smother_effect = 1.0;
+
     
     
     if(smother_effect < 0.0)  // Sanity check
@@ -292,8 +297,6 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	double prop_feeding = 1.0;
 	double sp_GrazeFeed = 0.0;
 
-    double Ksmother_coefft = FunctGroupArray[guild].speciesParams[Ksmother_B_id]; /* This is for smothering from sediments. Can this become a species parameter? */
-    double Ksmother_const = FunctGroupArray[guild].speciesParams[Ksmother_A_id];
     double Vmax_deltaSi = FunctGroupArray[guild].speciesParams[Vmax_deltaSi_id]; /* This and the below ones are for Si limitation */
     double Km_deltaSi = FunctGroupArray[guild].speciesParams[Km_deltaSi_id];
     double delta_Si = 1.0;
@@ -349,38 +352,6 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	 * Note that space limitation has been taken into account in the scaling of mum for the Eat() routine */
 	if(IRR > Feed_Light_Thresh)
 		prop_feeding = prop_light_feed;
-
-<<<<<<< .working
-	/* Check to see calcification effects (so can bring in acidification) */
-    calcification_scalar = 1.0;
-    if(FunctGroupArray[guild].groupType == CORAL) { /* Pointing at corals only, not sponges */
-        step1 = calcif_Tconst - ((calcif_Tcoefft * (H2Otemp - calcifTopt) * (H2Otemp - calcifTopt)) / calcifTopt);
-        step2 = calcif_lambda * H2Otemp / calcifTopt;
-        if(current_ARAG < 1.0) {
-            step3 = small_num;
-            if(bm->cont_warn || bm->newmonth)
-                warn("aragonite has dropped below 1.0 in box %d-%d\n", bm->current_box, bm->current_layer);
-        } else{
-            step3 = pow((current_ARAG - 1.0), step2);
-        }
-
-        current_calcification = step1 * step3;
-        calcification_scalar = current_calcification / calcif_ref_baseline;
-    }
-
-	/* Check for sediment smothering - energy going to cleaning self instead */
-	if(sed_level > 0.0) {
-        step1 = -1.0 * Ksmother_coefft * log(sed_level) - Ksmother_const;
-        smother_effect = 1.0 + step1;
-		//smother_effect = -Ksmother_coefft * log10(sed_level) + Ksmother_const;   // Old relationship
-	} else
-		smother_effect = 1.0;
-    
-    
-	if(smother_effect < 0.0)  // Sanity check
-		smother_effect = 0.0;
-	if(smother_effect > 1.0)
-		smother_effect = 1.0;
     
     /* Si limitation for sponge groups. The following should affect only heterotrophic sponges - which must be marked as isSiliconDep in the Groups.csv file.
      Phototrophic will be limited in photosynthesis calcualtions. Will need tests to see if this chokes them too much */
@@ -392,7 +363,7 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	FunctGroupArray[guild].growth[cohort] += (((E_SP * ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL) * prop_feeding * delta_Si) * smLayerThick);  // epibenthos need to set back to m-2
 
     if( (guild == bm->which_check) && (bm->dayt > bm->checkstart) && (bm->current_box == bm->checkbox )) {
-        fprintf(llogfp, "Time: %e box%d-%d %s-%d growth: %e, E_SP: %e, Graze:ive: %e sp_GrazeFeed: %e, EDR_SP: %e SPgrazeDR: %e EDL_SP: %e SPgrazeDL: %e prop_feeding: %e calcification_scalar: %e smother_effect: %e smLayerThick: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].growth[cohort], E_SP, ((double)FunctGroupArray[guild].GrazeLive[cohort]), sp_GrazeFeed, EDR_SP, SPgrazeDR, EDL_SP, SPgrazeDL, prop_feeding, calcification_scalar, smother_effect, smLayerThick);
+        fprintf(llogfp, "Time: %e box%d-%d %s-%d growth: %e, E_SP: %e, Graze:ive: %e sp_GrazeFeed: %e, EDR_SP: %e SPgrazeDR: %e EDL_SP: %e SPgrazeDL: %e prop_feeding: %e smLayerThick: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].growth[cohort], E_SP, ((double)FunctGroupArray[guild].GrazeLive[cohort]), sp_GrazeFeed, EDR_SP, SPgrazeDR, EDL_SP, SPgrazeDL, prop_feeding, smLayerThick);
     }
     
 
