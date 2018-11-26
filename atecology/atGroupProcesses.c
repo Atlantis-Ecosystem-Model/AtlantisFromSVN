@@ -1124,7 +1124,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 	int lim_case = one_nut_lim;
 	double uptakeNO, uptakeSi, uptakeFe, hN, uptakeP, uptakeC;
 	double P, PRatio, C, CRatio;
-	double scaled_mum;
+	double scaled_mum, rel_growth;
     
     if(bm->flagIsEstuary)
         sed_level = tracerArray[SED_i];
@@ -1187,11 +1187,16 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		NH = boxLayerInfo->localWCTracers[NH3_i];
 		NO = boxLayerInfo->localWCTracers[NO3_i];
 
-		area_hab = Get_Species_Area_Hab(bm, guild, 0, boxLayerInfo);
-		// Note don't scale potential consumer growth by the available habitat here as specifically dealt with under facilitation and overgrowth in Coral_Space_Competition()
+        /* Scale growth based on having suitable area - so can reflect for corals that need to grow over turf or epilithic algar not macroalgae
+           Also make sure the area_hab reflects this - use which ever is most limiting */
+        area_hab = Get_Species_Area_Hab(bm, guild, 0, boxLayerInfo);
+        scaled_mum = Coral_Space_Competition(bm, boxLayerInfo, llogfp, guild, cohort, FunctGroupArray[guild].scaled_mum[cohort]);
+        rel_growth = scaled_mum / (FunctGroupArray[guild].scaled_mum[cohort] + small_num);
+        if(rel_growth < area_hab)
+            area_hab = rel_growth;
 
-		Grow_Coral_Symbionts(bm, boxLayerInfo, llogfp, guild, cohort, lim_case, bm->flagmicro, initialBiomass, boxLayerInfo->DIN,
-				NH, NO, Si, Fe, P, PRatio, C, CRatio, IRR, FunctGroupArray[guild].scaled_mum[cohort], 1.0,
+        Grow_Coral_Symbionts(bm, boxLayerInfo, llogfp, guild, cohort, lim_case, bm->flagmicro, initialBiomass, boxLayerInfo->DIN,
+                NH, NO, Si, Fe, P, PRatio, C, CRatio, IRR, FunctGroupArray[guild].scaled_mum[cohort], 1.0,
 				FunctGroupArray[guild].speciesParams[mS_id] * surf_stress, FunctGroupArray[guild].speciesParams[max_id],
 				FunctGroupArray[guild].speciesParams[FDL_id], area_hab, &uptakeNO, &uptakeSi, &uptakeFe, &uptakeP, &uptakeC, &hN);
 
@@ -1213,9 +1218,6 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		/* All other feeding regimes */
 		Calculate_Sediment_Prey_Avail(bm, boxLayerInfo, guild, PREYinfo, &BB_scale);
 		BB_scale = BB_scale * p_BBben;
-
-		/* Scale growth based on having suitable area - so can reflect for corals that need to grow over turf or epilithic algar not macroalgae */
-		scaled_mum = Coral_Space_Competition(bm, boxLayerInfo, llogfp, guild, cohort, FunctGroupArray[guild].scaled_mum[cohort]);
 
 		Eat(bm, llogfp, (int) FunctGroupArray[guild].speciesParams[predcase_id], guild, cohort, eatBiomass, FunctGroupArray[guild].scaled_C[cohort]
 				* hO_SP, scaled_mum, FunctGroupArray[guild].speciesParams[KL_id],
@@ -1243,7 +1245,8 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		Coral_Consumer_Activities(bm, habitatType, llogfp, guild, cohort, initialBiomass, FunctGroupArray[guild].speciesParams[max_id], IRR, area_hab,
 				FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id],
 				bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale, BB_scale, mL_other,
-				FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed, DRsed, sed_level, GRAZEinfo);
+				FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed, DRsed, GRAZEinfo);
+        Coral_Limiting_Growth_Factors(bm, llogfp, guild, cohort, sed_level);
 
         boxLayerInfo->localWCFlux[Rugosity_i] = Calculate_Rugosity(bm, guild, cohort, llogfp, 1);
 
