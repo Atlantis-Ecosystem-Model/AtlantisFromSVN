@@ -465,9 +465,10 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
  *
  */
 double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, int sp_level_calc){
-    int sp;
+    int sp, this_stage;
 	double rug_growth, rug_erode, rug_space, rug_correction, step1, step2, step3, pa_reef, sa_reef, cdiam,
         cheight, cheight_a, reef_index, rate_rug_growth;
+    int stage = FunctGroupArray[guild].cohort_stage[cohort];
     
     double ans = 0;
     
@@ -516,8 +517,10 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                             bm->dayt, bm->current_box, FunctGroupArray[sp].groupCode, pa_reef, bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box], FunctGroupArray[sp].speciesParams[max_colony_diam_id]);
                     
                     for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
+                        this_stage = FunctGroupArray[sp].cohort_stage[cohort];
+                        
                         cheight_a = FunctGroupArray[sp].speciesParams[colony_ha_id];
-                        cdiam = FunctGroupArray[sp].cohortSpeciesParams[cohort][colony_diam_id];
+                        cdiam = FunctGroupArray[sp].cohortSpeciesParams[this_stage][colony_diam_id];
                         
                         if (cdiam > (bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box] * FunctGroupArray[sp].speciesParams[max_colony_diam_id]))
                             cdiam = (bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box] * FunctGroupArray[sp].speciesParams[max_colony_diam_id]);
@@ -555,7 +558,7 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
     } else {
         if (!bm->current_layer) {
             if ( bm->flag_rugosity_model== mechanistic_rugosity ) { /* Model details from Blackwood et al 2011 */
-                rate_rug_growth = FunctGroupArray[guild].cohortSpeciesParams[cohort][rugosity_inc_id] * 86400.0; // Note that the 86400.0 is used here as the rug_growth_rate is s-1 but growth rate is too so was getting s-2 in effect - TODO: May need some more thought
+                rate_rug_growth = FunctGroupArray[guild].cohortSpeciesParams[stage][rugosity_inc_id] * 86400.0; // Note that the 86400.0 is used here as the rug_growth_rate is s-1 but growth rate is too so was getting s-2 in effect - TODO: May need some more thought
                 
                 // Rugosity increase due to growth, related to size-based cohort so get greater increase of rugosity due to growth of largest (height wise) coral stages
                 rug_growth = FunctGroupArray[guild].growth[cohort] * rate_rug_growth;
@@ -576,7 +579,7 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                 }
                 **/
             } else if ( bm->flag_rugosity_model == blackwood_rugosity ) {  /* Model details from Blackwood et al 2011 */
-                rate_rug_growth = FunctGroupArray[guild].cohortSpeciesParams[cohort][rugosity_inc_id];
+                rate_rug_growth = FunctGroupArray[guild].cohortSpeciesParams[stage][rugosity_inc_id];
                 // Note no rate_rug_growth * 86400.0 here (unlike above) as not being multiple by the coral growth rate so does need to be a per second rate
                 
                 // Rugosity increase
