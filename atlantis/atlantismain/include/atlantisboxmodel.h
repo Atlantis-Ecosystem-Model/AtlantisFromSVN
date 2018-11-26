@@ -3463,10 +3463,9 @@ typedef struct {
 	double area; /**< area of box */
 	double horizmix; /**< horiz mixing rate for that box */
 	double vertmix; /**< vertical mixing rate for that box */
-    
     int relax_tol; /**< whether can/should relax the tolerance of the adaptive difference method for this box */
     
-	/*@}*/
+    /*@}*/
 	/**@name
 	 * These values may change during a run, and are read
 	 * and written by readBMTracerData() and writeBMTracerData(),

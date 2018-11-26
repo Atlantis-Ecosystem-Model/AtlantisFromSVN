@@ -1592,9 +1592,9 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
  *	TODO: Check if this can be called from within Ecology_init.
  */
 void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
-	int ij, n, sp, k, flag_sp, sp_stock_type, stock_id, nreg, qid,
-		ns, sn, rn, den, give_warn, alert_msg, fished_chrt, stage, pid;
-	int ncells = bm->nbox;
+	int ij, n, sp, k, flag_sp, sp_stock_type, stock_id, nreg, qid, ns, sn, rn, den, give_warn, alert_msg, fished_chrt, stage, pid;
+    //int num_mig;
+    int ncells = bm->nbox;
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
 	int nstock = bm->K_num_stocks_per_sp;
 	double sp_abund, diffs, sumstock, regtot;
@@ -1676,6 +1676,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			/* Include any migration into the model after the model starts */
 			if (flag_sp) {
 				vertebratesActive = TRUE;
+                //num_mig = FunctGroupArray[sp].speciesParams[num_migrate_id];
+
 				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 					anycounted = 0;
 					stage = FunctGroupArray[sp].cohort_stage[n];

@@ -526,6 +526,13 @@ void readBoxGeom(FILE *fp, char *name, Box *b)
     if( fscanf(fp,"%d",&b->relax_tol) != 1 || b->relax_tol < 0 )
         quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 
+    /* Read whether this is a box where may have to relax the tolerance of the adpative difference method */
+    sprintf(key,"box%d.relax_tol",b->n);
+    skipToKeyEnd(fp,key);
+    if( fscanf(fp,"%d",&b->relax_tol) != 1 || b->relax_tol < 0 )
+        quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
+    
+    
     /* Read box boundary, assumes polyline has not already
      * been allocated
      */

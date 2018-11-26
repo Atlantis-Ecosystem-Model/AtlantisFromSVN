@@ -1001,11 +1001,11 @@ double Get_Contam_Amplification(MSEBoxModel *bm, int species, int cohort, int cI
  */
 
 int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, double dtsz, HABITAT_TYPES habitatType) {
-    int cIndex, species, cohort;
-    double *tracerArray = NULL;
-    double *elementTracerArray = NULL;
-    double cEnvLevel, cGroupLevel, step1, step2, cPop, chronicLevel, conc_amplif;
-    
+	int cIndex, species, cohort;
+	double *tracerArray = NULL;
+	double *elementTracerArray = NULL;
+    double cEnvLevel, cGroupLevel = 0, step1, step2, cPop, chronicLevel, conc_amplif;
+
     // Reinit the scalars
     for (species = 0; species < bm->K_num_tot_sp; species++) {
         FunctGroupArray[species].C_reprod_corr = 1.0; // Assumed multiplicative effects
@@ -1043,7 +1043,6 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
                 for(cohort = 0; cohort < FunctGroupArray[species].numCohorts; cohort++){
                     /* Get amplification factor due to interaction of contaminants */
                     conc_amplif = Get_Contam_Amplification(bm, species, cohort, cIndex, tracerArray);
-
                     cPop = CurrentPopContam(bm, species, cohort);
                     
                     /* Grab the level in the water column or the sediment */

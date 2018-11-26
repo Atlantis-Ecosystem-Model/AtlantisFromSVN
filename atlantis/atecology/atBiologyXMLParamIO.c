@@ -153,7 +153,6 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[index].divider;   // this used to read cohortSpeciesParamStructArray[paramID].divider which worked as paramID = index by coincidence here, changed it to index for consistency sake and incase the coincidence breaks in the future
                         
                         //fprintf(bm->logFile,"%s-%d cohortSpeciesParams for mL (paramID %d, index %d) is %e as values %e divider %e\n", FunctGroupArray[guild].groupCode, cohort, paramID, index, FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID], values[cohort], cohortSpeciesParamStructArray[paramID].divider);
-
 					}
 					free(values);
 				} else {
@@ -253,7 +252,6 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 
 						for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
 							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[index].divider;  // Note need to use index here for the divider call as paramID != index for these params whereas it does for mL and mQ by coincidence
-
 						}
 						free(values);
 					} else {
@@ -2241,7 +2239,6 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 	int sp = 0, cohort = 0;
     int nyears = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0))) + 1;
     int maxnum, num_migs, use_nyears;
-
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Migration");
 	if (attributeGroupNode == NULL)
 		quit("Migration attribute group not found in input file %s.\n", fileName);
@@ -2280,6 +2277,11 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 		MIGRATION[sp].Leave_Now = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
 		MIGRATION[sp].Return_Now = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
 		MIGRATION[sp].Period = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
+		
+        MIGRATION[sp].EndDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
+        MIGRATION[sp].StartDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
+        
+        MIGRATION[sp].Period = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].YearsAway = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].returnstock = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
 		MIGRATION[sp].all_go = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);

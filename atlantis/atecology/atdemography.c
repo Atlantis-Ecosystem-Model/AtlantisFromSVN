@@ -234,24 +234,25 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
                 
                 if (overall_checkday == sp_checkday) {
                     done_something = 1;
-                    /* Initalise TotSpawn for new values from current time step - needs to be reset for every box-layer as is the total spawn for that box-layer and added to EMBRYO.Larvae[] */
+					/* Initalise TotSpawn for new values from current time step - needs to be reset for every box-layer
+					 as is the total spawn for that box-layer and added to EMBRYO.Larvae[] */
                     for (ngene = 0; ngene < sp_numGeneTypes; ngene++)
                         EMBRYO[species].TotSpawn[ngene] = 0.0;
-                    
-                    /* Start evolution */
-                    Find_Evolution_Stats(bm, species, llogfp, 0);
-                    Find_Evolution_Shift(bm, species, llogfp);
-                    Do_Evolution(bm, species, llogfp);
-                    
-                    /* External to model spawning */
-                    Ecology_Do_External_Age_Structured_Spawning(bm, species, flagmother, do_debug, &semelparous_migrants, llogfp);
-                    
-                    /* Internal to model spawning */
-                    Ecology_Do_Internal_Age_Structured_Spawning(bm, species, flagmother, do_debug, &semelparous_parents, llogfp);
-                    
-                    /* Determine number of embryoes created */
-                    Ecology_Find_Embryoes(bm, species, stock_id, plankton, CHLa, do_debug, llogfp);
-                    
+
+					/* Start evolution */
+					Find_Evolution_Stats(bm, species, llogfp, 0);
+					Find_Evolution_Shift(bm, species, llogfp);
+					Do_Evolution(bm, species, llogfp);
+
+					/* External to model spawning */
+					Ecology_Do_External_Age_Structured_Spawning(bm, species, flagmother, do_debug, &semelparous_migrants, llogfp);
+
+					/* Internal to model spawning */
+					Ecology_Do_Internal_Age_Structured_Spawning(bm, species, flagmother, do_debug, &semelparous_parents, llogfp);
+
+					/* Determine number of embryoes created */
+					Ecology_Find_Embryoes(bm, species, stock_id, plankton, CHLa, do_debug, llogfp);
+
                     /* Apply an semelparous reproductive deaths */
                     Apply_Semelparous_Deaths(bm, species, do_debug, semelparous_migrants, semelparous_parents, llogfp);
                     
@@ -737,6 +738,7 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
     i_free1d(not_finished);
     i_free1d(ngene_done);
     return;
+
 }
 
 /**
