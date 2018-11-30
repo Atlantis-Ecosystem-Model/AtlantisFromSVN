@@ -179,6 +179,9 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	bm->track_rugosity_arag = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "track_rugosity_arag");
 	bm->track_pH = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "track_pH");
     
+    if(bm->track_rugosity_arag && !bm->track_pH)
+        quit("You can not have track_rugosity_arag = %d and track_pH = %d, set track_pH to 1 to make this work or set track_rugosity_arag to zero if you want to disable it\n", bm->track_rugosity_arag, bm->track_pH );
+    
     bm->mirror_invalid = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "mirror_invalid");
 	
     bm->flag_replicated_old = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_replicated_old");
