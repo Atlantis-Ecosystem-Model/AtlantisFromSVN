@@ -3630,6 +3630,7 @@ void Check_Migration(MSEBoxModel *bm){
                 if (iyr) { // If greater than first yr need to interate down to get correct migraiton to consider for Period reads
                     nmig = qid - iyr * num_mig;
                 }
+                start_away = 0;
                 
                 if (FunctGroupArray[sp].speciesParams[multiyr_mig_id]) {
                     if ((MIGRATION[sp].StartDay[stage][nmig] > MIGRATION[sp].EndDay[stage][nmig]) || (MIGRATION[sp].YearsAway[stage][nmig] > 1))
