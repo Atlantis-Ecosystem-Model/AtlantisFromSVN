@@ -2628,12 +2628,13 @@ void createMigrationXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, num_migrate_id,
 			"Flags for species migration out of model domain (enter juveniles and adults separately for age structured groups), 0=always remain within the model domain, 1+=migrate in/out of the model",
 			"", XML_TYPE_INTEGER, "0");
+    
     if(bm->flag_multiyr_migs)
         Create_Species_ParamXML(bm, fileName, fp, groupingNode, multiyr_mig_id,
             "Flags for species multiyear migration out of model domain: 0=always remain within the model domain or only migrate annually, 1+=migrate in/out of the model over periods of multiple years",
             "", XML_TYPE_INTEGER, "0");
     
-	Parse_File(bm, fp, fileName, groupingNode, "MigrateIOBox", "^MigIOBox_",
+    Parse_File(bm, fp, fileName, groupingNode, "MigrateIOBox", "^MigIOBox_",
 			"Proportion from each box in the model that exit when group migrates out of the model domain (default value will be 0.0 except for the few cells along the boundary where the group can flow out of the model. Juv stands for juveniles and ad for adults (treated seperately in the model so separate entries for them are given here)",
 			"", XML_TYPE_FLOATARRAY, bm->nbox, FALSE, InitMigrateIOBoxXML, MigrateIOBoxXMLFunction);
 	Parse_File(bm, fp, fileName, groupingNode, "MigrateReturn", "_Migrate_Return$",
