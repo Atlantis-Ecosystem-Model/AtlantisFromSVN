@@ -2261,7 +2261,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
     if (bm->flag_multiyr_migs)
         Read_MigrateIO_XML(bm, fileName, attributeGroupNode, "MigrateYearsAway", YearsAway_id);
     
-	k_migslow = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "k_migslow");
+    k_migslow = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "k_migslow");
 
 	Read_MigrateIO_XML(bm, fileName, attributeGroupNode, "MigrateStockReturn", returnstock_id);
 	Read_MigrateIO_XML(bm, fileName, attributeGroupNode, "MigrateProportionIncrease", FSMG_id);

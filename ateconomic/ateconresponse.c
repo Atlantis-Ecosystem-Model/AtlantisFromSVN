@@ -743,7 +743,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp) {
     if(( bm->K_max_num_boats > orig_max_num_boats) && bm->flagStoreShotCPUE)
         quit ("K_max_num_boats has increased so will get an array over write in the CPUEgeneration generalise the code (so get realloc based on new num of boats) and redo\n");
     
-	return;
+    return;
 }
 
 /**

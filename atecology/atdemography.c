@@ -4750,7 +4750,7 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxst
     if (FunctGroupArray[species].speciesParams[multiyr_mig_id])
         endyr = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
 
-	if ((int) (sp_AgeClassSize) == 0)
+    if ((int) (sp_AgeClassSize) == 0)
 		classize = 1;
 	else
 		classize = (int) (sp_AgeClassSize);
