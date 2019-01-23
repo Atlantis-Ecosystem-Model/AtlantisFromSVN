@@ -939,12 +939,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 					stage = FunctGroupArray[sp].cohort_stage[n];
 
-					/**
+					/**/
 					 if(do_debug2){
                          fprintf(llogfp, "Time: %e, TofY: %d, Species %s-%d spmigrate = %d, MIGRATION[sp].Period[stage][qid] = %d, Return_Now: %d, qid: %d\n",
 							bm->dayt, bm->TofY, FunctGroupArray[sp].groupCode, n, spmigrate, MIGRATION[sp].Period[stage][qid], MIGRATION[sp].Return_Now[stage][qid], qid);
 					 }
-					 **/
+					 /**/
 
 					/* Migrating species returning to the model */
 					if ((spmigrate && (MIGRATION[sp].Period[stage][qid] > 0)) && (bm->TofY >= MIGRATION[sp].Return_Now[stage][qid]) && (bm->TofY
