@@ -103,12 +103,15 @@ flagbactstim  0 Switch to turn stimulation of bacterial growth on/off: off=0, on
 flagBOlim  1 Switch to turn OB population limitation on/off: off=0, on=1 0    
 flagBDlim  1 Switch to turn BD population limitation on/off: off=0, on=1 0    
 flagBGlim  1 Switch to turn BG population limitation on/off: off=0, on=1 -1 0   
-flagBFlim  1 Switch to identify filter feeding crowding used: simple=0, ERSEM=1 0  
-flagBFSlim  1 Switch to identify filter feeding crowding used: simple=0, ERSEM=1 0 
-flagBFDlim  1 Switch to identify filter feeding crowding used: simple=0, ERSEM=1 0 
-flagBFFlim  1 Switch to identify filter feeding crowding used: simple=0, ERSEM=1 0 
-flagBClim 0  
+flagBFlim  1 Switch to identify filter feeding crowding used: off=0, simple=1, ERSEM=2 0  
+flagBFSlim  1 Switch to identify filter feeding crowding used: off=0, simple=1, ERSEM=2 0  
+flagBFDlim  1 Switch to identify filter feeding crowding used: off=0, simple=1, ERSEM=2 0  
+flagBFFlim  1 Switch to identify filter feeding crowding used:off=0, simple=1, ERSEM=2 0  
+flagBClim 0 Switch to identify benthic crowding used:off=0, simple=1, ERSEM=2 0  
 
+flagMAlim 0 Switch to identify benthic crowding used:off=0, simple=1, ERSEM=2 0  
+flagSGlim 0 Switch to identify benthic crowding used:off=0, simple=1, ERSEM=2 0  
+ 
 # Those determining which environmental   
 # interaction formulations used    
 flagtrackpops   1 Flag to indicate whether yearly stock value required 1     
