@@ -604,7 +604,7 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		/* Salinity is no longer scaled now - this is done when its read in *.
 		 */
 		current_SALT = Y1[Salinity_i];
-
+        
         if (bm->track_pH) {
             /* Get pH values  - if required values are scaled in this function*/
             base_pH = pH_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, llogfp);
@@ -739,6 +739,8 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
         ans_pH = ans_pH * pH_scale;
     }
 
+    //fprintf(llogfp, "Time: %e box%d-%d containsCoral: %d flagmodelArag: %d\n", bm->dayt, bm->current_box, bm->current_layer, bm->containsCoral, bm->flagmodelArag);
+    
     if(bm->containsCoral){
         switch(bm->flagmodelArag) {
             case no_arag:
@@ -746,6 +748,8 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
                 break;
             case ts_arag:
                 current_ARAG = Y1[AragoniteSat_i];
+                
+                //fprintf(llogfp, "Time: %e box%d-%d current_ARAG: %e\n", bm->dayt, bm->current_box, bm->current_layer, current_ARAG);
                 break;
             case model_arag:
                 ans_carbonate = bm->Karag_A / (1.0 + bm->Karag_B * exp(-bm->Karag_C * (ans_pH - bm->Karag_pH)));

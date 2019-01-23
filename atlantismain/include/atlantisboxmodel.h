@@ -591,6 +591,7 @@ typedef enum {
 #define blackwood_rugosity 2
 #define cover_sum_rugosity 3
 #define bozec_rugosity 4
+#define bioerosion_rugosity 5
 
 /* Movement ids */
 #define no_ddepend_id 0
@@ -1248,6 +1249,7 @@ typedef enum {
 #define tier6 6
 #define tier7 7
 #define tier8 8
+#define tier9 9
 
 #define orig_tier_rule 1
 #define new_tier_rule 2
@@ -1618,6 +1620,9 @@ typedef enum {
 	flagimpose_id,
 	basketSP_id, /* Flag to indicate whether a basket quota member */
 	tier_id, /* Harvest management assessment tire */
+    estError_id, /* FLag indicating broken stick perfect knowledge error typew */
+    estCV_id, /* FLag indicating broken stick perfect knowledge bias typew */
+    estBias_id, /* FLag indicating broken stick perfect knowledge error level typew */
 	coType_id,
 	isbiogenhab_id,
 	Age50pcntV_id,
@@ -1769,7 +1774,10 @@ typedef enum {
 	bleach_tempshift_id,
 	bleach_growshift_id,
 	bleach_temp_id,
-	prop_zooxanth_id,
+    min_bleach_temp_id,
+    min_bleach_salt_id,
+    max_bleach_salt_id,
+    prop_zooxanth_id,
 	DHW_thresh_id,
     threshdepth_id,
     depmum_scalar_id,
@@ -1798,6 +1806,15 @@ typedef enum {
 	CrecruitC_id,
 	rec_HabDepend_id,
 	RugCover_scalar_id,
+    coralID_id,
+    /* Sponge related */
+    sponge_overgrow_id, // Parameterised as daily rate of growth of MA over sponges, smothering. Refer to Ecology paper for the section with macroalgae.
+    sponge_compete_id,  // Limitation to sponge growth from corals and macroalgae
+    Ksmother_B_id,
+    Ksmother_A_id,
+    Vmax_deltaSi_id,    // Vmax to mimic shape of a Michaelis-Menten Si uptake, as per Maldonado et al. (2011)
+    Km_deltaSi_id,      // Km (max concentration of Si)
+    rug_erode_sponge_id, // Daily removal of rugosity from bioeroding sponges only
     extra_feed_id,        // Aquaculture related
     aquacult_fry_id,
 	aquacult_age_harvest_id,
@@ -4158,8 +4175,9 @@ typedef struct {
 	/* Smothering effects */
 	double Ksmother_coefft;
 	double Ksmother_const;
-
-
+    
+    int sp_boring_sponges;
+    
 	/*@}*/
 
 	/**@name
@@ -4234,7 +4252,8 @@ typedef struct {
 	/*@{*/
     int flagpassivetracer; /**<Flag allowing for passive transport tracking */
     int containsCoral; /**< Flag indicating whether coral groups in play or not */
-
+    int containsSponge; /**< Flag indicating whether sponge groups in play or not */
+    
 	int O2case; /**< Flag indicating oxygen limitation case */
 	int flagtrackpops; /**< Flag indicating whether to store information on overall
 	 stock size */

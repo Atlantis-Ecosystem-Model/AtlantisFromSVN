@@ -206,7 +206,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	IceBactIndex = -1;
 
 	bm->containsCoral = 0;
-
+    bm->containsSponge = 0;
+    
 	if (strstr(fileName, ".csv") != NULL) {
 
 		/* Convert the file to XML. */
@@ -335,11 +336,15 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			}
 
 			// Check if coral present
-			if(FunctGroupArray[groupIndex].groupType == CORAL){
+			if((FunctGroupArray[groupIndex].groupType == CORAL) || (FunctGroupArray[groupIndex].groupType == SPONGE)){
 				bm->containsCoral = 1;
 			}
 
-			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsPredator", &FunctGroupArray[groupIndex].isPredator);
+            if (FunctGroupArray[groupIndex].groupType == SPONGE) {
+                bm->containsSponge = 1;
+            }
+            
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsPredator", &FunctGroupArray[groupIndex].isPredator);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCover", &FunctGroupArray[groupIndex].isCover);
 
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsSiliconDep",
@@ -357,6 +362,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isHabDepend", &FunctGroupArray[groupIndex].isHabDepend);
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "numMoveEntries", &FunctGroupArray[groupIndex].numMoveEntries);
 
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "isBioEroder", &FunctGroupArray[groupIndex].isBioEroder);
+            
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "isSupplemented", &FunctGroupArray[groupIndex].isSupplemented);
             
             if(bm->external_populations) {
@@ -364,6 +371,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
             } else {
                 FunctGroupArray[groupIndex].isExternal = 0;
             }
+            
+            if ( FunctGroupArray[groupIndex].isBioEroder )
+                bm->sp_boring_sponges = groupIndex;
             
             if(bm->terrestrial_on){
 				Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLandActive", &FunctGroupArray[groupIndex].isLandActive);
@@ -536,7 +546,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
                 FunctGroupArray[guild].groupType == MICROPHTYBENTHOS ||
                 FunctGroupArray[guild].groupType == SEAGRASS ||
                 FunctGroupArray[guild].groupType == TURF ||
-                FunctGroupArray[guild].groupType == CORAL) {
+                FunctGroupArray[guild].groupType == CORAL ||
+                FunctGroupArray[guild].groupType == SPONGE) {
                 FunctGroupArray[guild].isEpiFauna = TRUE;
             }
             
@@ -1358,6 +1369,7 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 		case SEAGRASS:
 		case TURF:
 		case CORAL:
+        case SPONGE:
 			FunctGroupArray[guild].habitatType = EPIFAUNA;
 			FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
 			break;

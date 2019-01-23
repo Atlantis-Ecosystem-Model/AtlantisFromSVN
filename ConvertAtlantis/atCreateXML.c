@@ -658,11 +658,18 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 			break;
 	case SP_CORAL:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].groupType == CORAL)
+			if ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == SPONGE))
 				if (guildCheck[guild] == FALSE)
 					Print_Species_Param_Error(bm, fileName, paramID, guild);
 		}
 		break;
+    case SP_SPONGE:
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            if (FunctGroupArray[guild].groupType == SPONGE)
+                if (guildCheck[guild] == FALSE)
+                    Print_Species_Param_Error(bm, fileName, paramID, guild);
+        }
+        break;
 	case SP_CULTURED:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isCultured == TRUE)
@@ -680,6 +687,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
     case SP_RUGOSITY:
         for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
             if ((FunctGroupArray[guild].groupType == CORAL)
+                || (FunctGroupArray[guild].groupType == SPONGE)
                 || (FunctGroupArray[guild].groupType == SED_EP_FF)
                 || (FunctGroupArray[guild].groupType == PHYTOBEN)
                 || (FunctGroupArray[guild].groupType == SEAGRASS)
@@ -747,7 +755,7 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 		break;
 	case SP_CORAL:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].groupType == CORAL) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == SPONGE))) {
 				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
 						if (guildCheck[guild][cohort] == FALSE)
@@ -1020,7 +1028,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
                 case cpue_cdf_top_r_id:
                 case cpue_cdf_top_p_id:
 				case tier_id:
-				case regionalSP_id:
+                case regionalSP_id:
 				case basketSP_id:
 				case basket_size_id:
 				case coType_id:
@@ -1164,7 +1172,10 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case bleach_tempshift_id:
 				case bleach_growshift_id:
 				case bleach_temp_id:
-				case prop_zooxanth_id:
+                case min_bleach_temp_id:
+                case min_bleach_salt_id:
+                case max_bleach_salt_id:
+                case prop_zooxanth_id:
 				case DHW_thresh_id:
                 case threshdepth_id:
                 case depmum_scalar_id:
@@ -1191,6 +1202,13 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case CrecruitC_id:
 				case rec_HabDepend_id:
 				case RugCover_scalar_id:
+                case sponge_overgrow_id:
+                case sponge_compete_id:
+                case Ksmother_B_id:
+                case Ksmother_A_id:
+                case Vmax_deltaSi_id:
+                case Km_deltaSi_id:
+                case rug_erode_sponge_id:
                 case extra_feed_id:
                 case aquacult_fry_id:
 				case aquacult_age_harvest_id:

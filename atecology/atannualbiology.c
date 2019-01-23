@@ -120,7 +120,8 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 		/* Check that the group is on */
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
-            Init_Migration(bm, llogfp, do_debug, sp);
+            if (first_year)
+                Init_Migration(bm, llogfp, do_debug, sp);
             
             // Initialise diet update check
             FunctGroupArray[sp].updatedDiet = 0;

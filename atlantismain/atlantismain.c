@@ -1287,18 +1287,18 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		/* Setup the management implementation model */
 		Implementation_Init(bm, logfp);
 
-		/* Initialise management model */
+        /* Initialise management model */
 		Manage_Init(bm, logfp);
 
-		if (bm->need_pops)
+       if (bm->need_pops)
 			Ecology_Init_Populations(bm, logfp);
 
-		if (do_assess) {
+        if (do_assess) {
 			/* Initialise assessment model */
 			Assess_Init(bm, logfp);
 		}
-
-		if (bm->flagecon_on) {
+        
+        if (bm->flagecon_on) {
 			/* Initialise economics model */
 			Economic_Init(bm, logfp);
 		}

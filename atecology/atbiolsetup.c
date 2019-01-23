@@ -1117,7 +1117,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
                 FunctGroupArray[sp].cohortSpeciesParams[cohort][flageat_id] = 0;
 		}
         
-        if ((FunctGroupArray[sp].isCover == TRUE) && (FunctGroupArray[sp].groupType == CORAL)) {
+        if ((FunctGroupArray[sp].isCover == TRUE) && ((FunctGroupArray[sp].groupType == CORAL) || (FunctGroupArray[sp].groupType == SPONGE))) {
             FunctGroupArray[sp].speciesParams[max_colony_diam_id] = 0.0;
             
             for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
@@ -1472,8 +1472,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	int anycounted = 0;
     //double SN, prey_SN, KLP_SN, KUP_SN, maxavail, sizeScalar, xmid, Kmax_coefft;
     //int prey, preychrt;
-
-	/* Initialise size spectra parameters */
+    
+    /* Initialise size spectra parameters */
 	bm->smallID = -1;
 	bm->largeID = -1;
 	bm->smallsize = MAXDOUBLE;
@@ -1484,8 +1484,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 		bm->totbiom[sp] = 0.0; //total biomass for each group.
 		bm->tot_SSB[sp] = 0.0;
 		bm->totinitpop[sp] = 0.0; //Array of overall (per species) virgin biomasses.
-
-
+        
 		for (nreg = 0; nreg < bm->K_num_reg; nreg++) {
 			bm->initreg_prop[sp][nreg] = 0.0; //Inital split of biomasses between reporting regions for biomass output.
 			bm->lastreg_prop[sp][nreg] = 0.0; //Inital split of biomasses between reporting regions for biomass output.
@@ -1501,8 +1500,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			bm->totagepop[sp][ij] = 0.0;
 
 	}
-
-	/* Initialise VERTinfo array */
+    
+    /* Initialise VERTinfo array */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			for (ij = 0; ij < FunctGroupArray[sp].numStages; ij++) {
@@ -1523,7 +1522,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
     
     Util_Calculate_StockID(bm);  // So prepared when go through initial conditions
 
-	/* Determine total biomass for each group */
+    /* Determine total biomass for each group */
 	for (ij = 0; ij < ncells; ij++) {
 		nreg = bm->regID[ij]; //ID for each box indicating which biomass reporting region it is in.
 
@@ -1531,9 +1530,10 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			Calculate_Box_Biomass(bm, llogfp, ij, nreg, TRUE, FALSE);
 		}
 	}
-
-	/* Determine average initial conditions for fish size */
+    
+   /* Determine average initial conditions for fish size */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        
         bm->totinitpop[sp] = 0.0;
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
@@ -1755,7 +1755,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
         bm->tot_SSB[sp] = bm->totinitpop[sp]; // Just as a proxy
 	}
 
-	/* Check size spectra parameters make sense */
+    /* Check size spectra parameters make sense */
 	if(vertebratesActive){
 		if (bm->smallID < 0)
 			quit("No suitable small vertebrate found for size spectra (smallID: %d)\n", bm->smallID);
@@ -1785,8 +1785,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-
-	/* Output name of smallest and largest vertebrates */
+    
+    /* Output name of smallest and largest vertebrates */
 	if(vertebratesActive){
 		fprintf(llogfp, "%s is smallest vertebrate (at %e kg) - SN: %e, RN: %e\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg,
 				initVERTinfo[bm->smallID][FunctGroupArray[bm->smallID].numCohortsXnumGenes - 1][SN_id], initVERTinfo[bm->smallID][FunctGroupArray[bm->smallID].numCohortsXnumGenes - 1][RN_id]);
@@ -1816,7 +1816,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
         }
     }
 
-	for (sp = 0; sp < bm->K_num_tot_sp + 1; sp++) {
+    for (sp = 0; sp < bm->K_num_tot_sp + 1; sp++) {
 		bm->totinitpop[sp] = bm->totbiom[sp];
 		if (sp < bm->K_num_tot_sp)
 			bm->estinitpop[sp] = bm->totbiom[sp];
@@ -1863,7 +1863,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 	}
 
-	/* Check for artificial stock reseeding in horizontal recruitment distributions */
+    /* Check for artificial stock reseeding in horizontal recruitment distributions */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
@@ -1983,7 +1983,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 				Larval_Dispersal(bm, sp, llogfp);
 		}
 	}
-	
+    
     /* If using bi-logistic feeding window - set up max_scalar
      Ideally this would go in Ecology_Init() but has to be here
      as need initVERTinfo to have been populated first */
@@ -2445,22 +2445,24 @@ void Free_Evolution(MSEBoxModel *bm) {
  *	Frees up each of the tracer arrays and then the CORALREEF array.
  */
 void Free_CoralReef(MSEBoxModel *bm) {
-	int sp;
+	int sp, id;
 
 	if(!bm->containsCoral)  // Nothing to do
 		return;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
-		if(FunctGroupArray[sp].groupType != CORAL)
+		if((FunctGroupArray[sp].groupType != CORAL) && (FunctGroupArray[sp].groupType != SPONGE))
 			continue;
+        
+        id = (int)(FunctGroupArray[sp].speciesParams[coralID_id]);
 
-		free1d(CORALREEF[sp].DHWsum);  // Used if there are multiple growth curves
-		free2d(CORALREEF[sp].DHWqueue);
-		free1d(CORALREEF[sp].TempShift);
-		free1d(CORALREEF[sp].GrowShift);
-		free2d(CORALREEF[sp].PropUnBleached);
-		free2d(CORALREEF[sp].RugosityEaten);
+		free1d(CORALREEF[id].DHWsum);  // Used if there are multiple growth curves
+		free2d(CORALREEF[id].DHWqueue);
+		free1d(CORALREEF[id].TempShift);
+		free1d(CORALREEF[id].GrowShift);
+		free2d(CORALREEF[id].PropUnBleached);
+		free2d(CORALREEF[id].RugosityEaten);
 	}
 	free(CORALREEF);
 
@@ -3536,6 +3538,7 @@ void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Coral_Setup(MSEBoxModel *bm, FILE *llogfp) {
 	int sp;
+    int id = 0;
 
 	if(!bm->containsCoral)
 		return;
@@ -3544,18 +3547,23 @@ void Coral_Setup(MSEBoxModel *bm, FILE *llogfp) {
 
 	CORALREEF = (CoralStruct *) malloc(sizeof(CoralStruct) * (size_t)(bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        FunctGroupArray[sp].speciesParams[coralID_id] = -1;
 
-		if(FunctGroupArray[sp].groupType != CORAL)
+		if((FunctGroupArray[sp].groupType != CORAL) && (FunctGroupArray[sp].groupType != SPONGE))
 			continue;
 
-		CORALREEF[sp].DHWsum = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
-		CORALREEF[sp].DHWqueue = Util_Alloc_Init_2D_Double(bm->K_max_num_DHW, bm->nbox, 0.0);
+		CORALREEF[id].DHWsum = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+		CORALREEF[id].DHWqueue = Util_Alloc_Init_2D_Double(bm->K_max_num_DHW, bm->nbox, 0.0);
 
-		CORALREEF[sp].TempShift = Util_Alloc_Init_1D_Double(bm->nbox, 1.0);
-		CORALREEF[sp].GrowShift = Util_Alloc_Init_1D_Double(bm->nbox, 1.0);
+		CORALREEF[id].TempShift = Util_Alloc_Init_1D_Double(bm->nbox, 1.0);
+		CORALREEF[id].GrowShift = Util_Alloc_Init_1D_Double(bm->nbox, 1.0);
 
-		CORALREEF[sp].PropUnBleached = Util_Alloc_Init_2D_Double(bm->nbox, (FunctGroupArray[sp].numCohortsXnumGenes), 1.0);
-		CORALREEF[sp].RugosityEaten = Util_Alloc_Init_2D_Double(bm->nbox, (FunctGroupArray[sp].numCohortsXnumGenes), 0.0);
+		CORALREEF[id].PropUnBleached = Util_Alloc_Init_2D_Double(bm->nbox, (FunctGroupArray[sp].numCohortsXnumGenes), 1.0);
+		CORALREEF[id].RugosityEaten = Util_Alloc_Init_2D_Double(bm->nbox, (FunctGroupArray[sp].numCohortsXnumGenes), 0.0);
+        
+        FunctGroupArray[sp].speciesParams[coralID_id] = id;
+        id++;
+        
 
 	}
 
@@ -3569,7 +3577,8 @@ void Coral_Setup(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Check_Migration(MSEBoxModel *bm){
     //int endyr = 1 + (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
-    int sp, cohort, stage, done_it, qid, b, spmigrate, age_mat, nmig, num_away, num_mig, max_years, iyr, start_away;
+    int sp, cohort, stage, done_it, qid, b, spmigrate, age_mat, nmig, num_away, num_mig, max_years, iyr, start_away, this_num_migs;
+    int nyears = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0))) + 1;
 	double ngenes;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -3585,7 +3594,15 @@ void Check_Migration(MSEBoxModel *bm){
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		MIGRATION[sp].latest_in_queue = 0;
 		MIGRATION[sp].num_in_yr = (int)FunctGroupArray[sp].speciesParams[num_migrate_id];
-		MIGRATION[sp].num_in_queue = (int)FunctGroupArray[sp].speciesParams[num_migrate_id];
+        this_num_migs = 0;
+        if(FunctGroupArray[sp].speciesParams[num_migrate_id] > 0){
+            this_num_migs = nyears * (int)FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;
+            if(FunctGroupArray[sp].speciesParams[multiyr_mig_id]) {
+                this_num_migs *= (nyears + FunctGroupArray[sp].speciesParams[multiyr_mig_id]);
+            }
+        }
+        MIGRATION[sp].num_in_queue = this_num_migs;
+
         num_away = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
         num_mig = FunctGroupArray[sp].speciesParams[num_migrate_id];
 

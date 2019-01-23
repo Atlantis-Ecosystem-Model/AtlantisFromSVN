@@ -783,7 +783,7 @@ void Get_ContamMortEffects(MSEBoxModel *bm, double cEnvLevel, double cGroupLevel
         /* Simple model from Laender et al 2008 (Chemosphere) and French-McCay et al 2004 (Environ. Toxicol. Chem.) */
         
         if ((FunctGroupArray[species].groupType == BIRD) || (FunctGroupArray[species].groupType == MAMMAL) || (FunctGroupArray[species].groupType == CORAL)
-            || (FunctGroupArray[species].groupType == SED_EP_FF)) {
+            || (FunctGroupArray[species].groupType == SPONGE) || (FunctGroupArray[species].groupType == SED_EP_FF)) {
             
             // Smothering = main source of mortality - as of French-McCay et al 2004
             maxLevel = bm->contaminantStructure[cIndex]->sp_maxLethalConc[species];  // lethal level
