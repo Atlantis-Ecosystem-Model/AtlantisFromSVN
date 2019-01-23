@@ -56,6 +56,7 @@ typedef enum {
 	SED_EP_OTHER,
 	MOB_EP_OTHER,
 	CORAL,
+    SPONGE,
 	PHYTOBEN,
 	LAB_DET,
 	REF_DET,
@@ -108,7 +109,9 @@ typedef struct {
 	int isPrimaryProducer;				/**< True if the group is a primary producer. (SM_PHY, LG_PHY, PHYTOBEN, MICROPHTYBENTHOS, DINOFLAG, SEAGRASS) */
 	int isMicroFauna;					/**< True if the group is a micro fauna. This is used in the assessment code when calculating indicies. (SM_PHY, LG_PHY, DINOFLAG, LG_ZOO, MED_ZOO, SM_ZOO, SM_INF) */
 	int isMacroFauna;					/**< True if the group is a macro fauna. Also used ine assessment code. (vertebrate, LG_INF, CEP, PWN, SED_EP_FF, SED_EP_OTHER, MOB_EP_OTHER) */
-	int isOncePerDt;					/**< True if this functional group is only executed once per time step, This is determined by the groupType. Larger groups are just done once per timestep, small groups more than once. */
+    int isBioEroder;                    /**< True if bio-eroding group */
+
+    int isOncePerDt;					/**< True if this functional group is only executed once per time step, This is determined by the groupType. Larger groups are just done once per timestep, small groups more than once. */
 	int isWCActiveOnly;					/**< True if a phytoplankton group - so mortality in watercolumn not stored in diagnostics (as typically annoyed) */
 	int isDetritus;						/**< true if the group is either DR. DL or DC */
 	int detIndex;						/**< The index of the detritux groups */

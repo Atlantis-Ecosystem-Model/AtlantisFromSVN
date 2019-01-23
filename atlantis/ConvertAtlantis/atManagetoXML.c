@@ -667,7 +667,12 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "estBo",
 			"Virgin biomasses for use with pseudo assessment (typically dynamically calculated in model instead)", "", XML_TYPE_FLOAT);
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Fref", "Fishing rate (F) that equates with BrefA (i.e.F to apply if B > Bref)", "", XML_TYPE_FLOAT);
+
+    Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "estError", "error type applied (per species) to 'perfect knowledge biomass estimate' for broken stick management (if not using formal assessment code)", "", XML_TYPE_INTEGER);
+    Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "estCV", "error variance applied (per species) to 'perfect knowledge biomass estimate' for broken stick management (if not using formal assessment code)", "", XML_TYPE_FLOAT);
+    Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "estBias", "bias applied (per species) to 'perfect knowledge biomass estimate' for broken stick management (if not using formal assessment code)", "", XML_TYPE_FLOAT);
+
+    Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Fref", "Fishing rate (F) that equates with BrefA (i.e.F to apply if B > Bref)", "", XML_TYPE_FLOAT);
 
     Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Fref_High", "Fishing rate (F) that equates with BrefA (i.e.F to apply if B > Bref)", "", XML_TYPE_FLOAT);
     

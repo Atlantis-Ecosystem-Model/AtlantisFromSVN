@@ -24,7 +24,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	xmlNodePtr groupNode;
 	FILE *inputFP;
 	xmlNodePtr node, lookupNode;
-	int numExpectedTokens = 27;
+	int numExpectedTokens = 28;
 	int buflen = 2000;
 	char ch, buf[2000], seps[] = ",";
 	char *varStr;
@@ -222,6 +222,10 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "numMoveEntries", "", "", varStr);
 
+            /* isBioEroder */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isBioEroder", "", "", varStr);
+            
             /* isSupplemented */
             varStr = strtok(NULL, seps);
             Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isSupplemented", "", "", varStr);

@@ -427,7 +427,7 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 							cover += (sp_like * cover_info[FunctGroupArray[sp].coverID][boxin]);
 						}
 
-						if((FunctGroupArray[sp].groupType == CORAL) && (sp_like > 0)) {
+						if(((FunctGroupArray[sp].groupType == CORAL) || (FunctGroupArray[sp].groupType == SPONGE)) && (sp_like > 0)) {
 							like_coral = 1;
 						}
 					//}

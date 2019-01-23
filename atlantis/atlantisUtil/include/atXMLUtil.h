@@ -116,7 +116,8 @@ typedef enum {
 	SP_CULTURED = 37,
 	SP_RUGOSITY = 38,
 	SP_COVER_SED_EP_FF = 39,
-    SP_FED = 40
+    SP_FED = 40,
+    SP_SPONGE = 41
 } ATL_SPECIES_PARAM_TYPES;
 
 

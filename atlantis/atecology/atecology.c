@@ -334,6 +334,7 @@ static void Call_Group_Process_Function(MSEBoxModel *bm, FILE *llogfp, HABITAT_T
 		Invert_Consumers_Process(bm, llogfp, habitat, guild, cohort, boxLayerInfo);
 		break;
 	case CORAL:
+    case SPONGE:
 		Coral_Process(bm, llogfp, habitat, guild, cohort, boxLayerInfo);
 		break;
 	case PL_BACT:
@@ -2970,7 +2971,6 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 			} else if (FunctGroupArray[guild].speciesParams[flag_lim_id] == ersem_ben_lim) {
 				boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer]
 						= min(1.0, biomass / (50.0 * FunctGroupArray[guild].speciesParams[thresh_id]));
-
 			}
 		}
 	}
@@ -3045,7 +3045,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 								}
 								else{
 									if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
-										if ((FunctGroupArray[guild].groupType != CORAL) || !bleaching_has_occurred[guild]) {
+										if (((FunctGroupArray[guild].groupType != CORAL) && (FunctGroupArray[guild].groupType != SPONGE)) || !bleaching_has_occurred[guild]) {
 											epiFlux2 += boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]];
 										 }
 									} else {
@@ -3062,7 +3062,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 						}
 					} else {
 						if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
-                            if ((FunctGroupArray[guild].groupType != CORAL) || !bleaching_has_occurred[guild]) {
+                            if (((FunctGroupArray[guild].groupType != CORAL) && (FunctGroupArray[guild].groupType != SPONGE)) || !bleaching_has_occurred[guild]) {
                                 /* allow for multiple seagrass cohorts */
                                 for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++){
                                     epiFlux1 += boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]];

@@ -43,6 +43,7 @@ GroupTypesStruct groupTypes[] =
 		{ MOB_EP_OTHER, "MOB_EP_OTHER" },
 		{ MICROPHTYBENTHOS, "MICROPHTYBENTHOS" },
 		{ CORAL, "CORAL" },
+        { SPONGE, "SPONGE" },
 		{ PHYTOBEN, "PHYTOBEN" },
 		{ LAB_DET, "LAB_DET" },
 		{ REF_DET, "REF_DET" },

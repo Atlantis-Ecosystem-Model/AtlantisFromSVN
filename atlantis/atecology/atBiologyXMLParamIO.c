@@ -241,7 +241,7 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
     case colony_diam_id:
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].groupType == CORAL)) {
+			if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == SPONGE))) {
 				switch (FunctGroupArray[guild].groupAgeType) {
 				case AGE_STRUCTURED:
 				case AGE_STRUCTURED_BIOMASS:
@@ -1204,6 +1204,11 @@ static void Read_Primary_Producer_Values(MSEBoxModel *bm, char *fileName, xmlNod
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, coral_overgrow_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, coral_compete_id);
 	}
+    
+    if(bm->containsSponge){
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, sponge_overgrow_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, sponge_compete_id);
+    }
 }
 
 static void Read_Bacteria_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
@@ -1246,6 +1251,9 @@ static void Read_Coral_Bleaching_Values(MSEBoxModel *bm, char *fileName, xmlNode
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, DHW_thresh_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, threshdepth_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, depmum_scalar_id);
+
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_bleach_salt_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_bleach_salt_id);
 
 }
 
@@ -1316,6 +1324,7 @@ static void Read_Coral_Rugosity_Values(MSEBoxModel *bm, char *fileName, xmlNodeP
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rug_erode_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rug_bleacherode_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, colony_ha_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rug_erode_sponge_id);
 
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, rugosity_inc_id);
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, rugosity_dec_id);
@@ -1323,6 +1332,25 @@ static void Read_Coral_Rugosity_Values(MSEBoxModel *bm, char *fileName, xmlNodeP
 
 }
 
+/**
+ *  \brief Read the sponge and smothering related parameters
+ */
+
+static void Read_Sponge_Smother_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+    xmlNodePtr attributeGroupNode;
+    
+    attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "SpongeSmother");
+    if (attributeGroupNode == NULL)
+        quit("SpongeSmother attribute group not found in input file %s.\n", fileName);
+    
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Ksmother_B_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Ksmother_A_id);
+    
+    if(bm->containsSponge){
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Vmax_deltaSi_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Km_deltaSi_id);
+    }
+}
 
 /**
  *  \brief Read the data into the coral species parameters
@@ -1346,6 +1374,7 @@ static void Read_Coral_Species_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 	Read_Coral_ReefGrowth_Values(bm, fileName, attributeGroupNode);
 	Read_Coral_ReefRecruit_Values(bm, fileName, attributeGroupNode);
 	Read_Coral_Rugosity_Values(bm, fileName, attributeGroupNode);
+    Read_Sponge_Smother_Values(bm, fileName, attributeGroupNode);
 }
 
 /**
@@ -2223,8 +2252,8 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
         }
         
         MIGRATION[sp].aging = Util_Alloc_Init_2D_Double(use_nyears, cohort, 0.0);
-        MIGRATION[sp].Leave_Now = Util_Alloc_Init_2D_Int(maxnum, cohort, 0);
-        MIGRATION[sp].Return_Now = Util_Alloc_Init_2D_Int(maxnum, cohort, 0);
+        MIGRATION[sp].Leave_Now = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
+        MIGRATION[sp].Return_Now = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
         
         MIGRATION[sp].EndDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].StartDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);

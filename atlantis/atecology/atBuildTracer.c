@@ -178,7 +178,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 			if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
 				size += FunctGroupArray[fgIndex].numCohortsXnumGenes; /* _N */
 			}
-			if (FunctGroupArray[fgIndex].isSiliconDependant) {
+			if (FunctGroupArray[fgIndex].isSiliconDependant && (FunctGroupArray[fgIndex].groupType != SPONGE)) {
 				size++; /* Silicon tracers */
 			}
 		}
@@ -279,7 +279,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 	/* Add the silicon tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (FunctGroupArray[fgIndex].isSiliconDependant) {
+		if (FunctGroupArray[fgIndex].isSiliconDependant && (FunctGroupArray[fgIndex].groupType != SPONGE)) {
 			sprintf(str, "%s_S", FunctGroupArray[fgIndex].name);
 			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].secondNutrientTracerIndex, 0, 1, 1);
 			FunctGroupArray[fgIndex].secondNutrient = X_SiN;

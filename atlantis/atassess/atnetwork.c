@@ -145,6 +145,7 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 							case PWN: /* and Squid */
 							case LG_INF:
 							case CORAL:
+                            case SPONGE:
 							case SED_EP_FF:
 							case SED_EP_OTHER:
 							case MOB_EP_OTHER: /* and benthos */

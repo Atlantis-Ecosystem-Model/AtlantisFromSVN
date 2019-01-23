@@ -1028,7 +1028,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
                 for (habitat = WC; habitat <= EPIFAUNA; habitat++) {
                 	if(bm->flag_adv_habitat){
                 		if (spGRAZEinfo[preyID][kij][habitat] > 0) {
-							if (FunctGroupArray[preyID].groupType == CORAL) {
+							if ((FunctGroupArray[preyID].groupType == CORAL) || (FunctGroupArray[preyID].groupType == SPONGE)) {
 								CORALREEF[preyID].RugosityEaten[kij][bm->current_box] += FunctGroupArray[preyID].cohortSpeciesParams[kij][rugosity_dec_id] * spGRAZEinfo[preyID][kij][habitat] * FunctGroupArray[sp_id].speciesParams[rugFeedScalar_id];
 								// TODO: Potentially make this a nonlinear or other function of predator feeding type rather than a linear scalar
 							}
@@ -1918,7 +1918,7 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 				//if(bm->which_check == guild)
 				//	fprintf(llogfp,"%s-%d dead: %e due to catch\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].dead[cohort]);
 
-				if (FunctGroupArray[guild].groupType == CORAL) {
+				if ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == SPONGE)) {
 					Destroy_Rugosity(bm, boxLayerInfo, llogfp, guild, cohort, nf, numInvDead);
 				}
 
@@ -1974,7 +1974,7 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
     if(area_hab > 1.0)   // Check needed as sp_like now no longer binary
     	area_hab = 1.0;
     
-    if (FunctGroupArray[guild].groupType == CORAL)  // Don't do any more for corals as they are treated explicitly in Coral_Space_Competition()
+    if ((FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == SPONGE))  // Don't do any more for corals as they are treated explicitly in Coral_Space_Competition()
         return area_hab;
     
     // Now see how much of that potential space is actually open for settlement, colonisation or growth
@@ -1991,6 +1991,7 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
                     if((FunctGroupArray[sp].groupType == PHYTOBEN) ||
                        (FunctGroupArray[sp].groupType == SED_EP_FF) ||
                        (FunctGroupArray[sp].groupType == CORAL) ||
+                       (FunctGroupArray[sp].groupType == SPONGE) ||
                        (FunctGroupArray[sp].groupType == SEAGRASS) ||
                        (FunctGroupArray[sp].groupType == TURF)) {
                         compete_space += bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box];

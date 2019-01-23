@@ -54,7 +54,8 @@ double ***p_fishi = 0, **k_cover = 0, ***Effort_vdistrib = 0, ****p_fish_origi =
 	***EFFORTchange = 0, ***qSTOCK = 0,
 	**FC_hdistrib = 0, **MPAendangered = 0, **SEASONAL = 0, **effort_scale = 0,
 	*oldFishEndDay = 0, *scale_effort = 0, *prev_mult = 0,
-    **FC_case, *DistPeak = 0, *FrefAi = 0, *FrefHi = 0, *FreStarti = 0, *LeverUsei = 0;
+    **FC_case, *DistPeak = 0, *FrefAi = 0, *FrefHi = 0, *FreStarti = 0, *LeverUsei = 0,
+    *estErrori = 0, *estCVi = 0, *estBiasi = 0;
 
 
 double **mEff;
@@ -66,10 +67,8 @@ double ***EFFORTchange;
 
 double ***MPAendangeredlist;        /**< List of potential zoning (spatial management) based on
 								           PET species needs */
-
 double **MPAoverfishedlist;         /* List of potential zoning (spatial management) based on
 								           overfished species (for US-like system) */
-
 double ***LeverQueue;				/* MSY-based management queue */
 
 double ***cpue_cdf;                  /* Cumulative distributions for the probabilty distribution associate

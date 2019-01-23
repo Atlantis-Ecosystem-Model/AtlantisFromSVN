@@ -786,6 +786,12 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
             
            // fprintf(llogfp, "%s has flagFonly %d\n", FunctGroupArray[sp].groupCode, (int)(FunctGroupArray[sp].speciesParams[flagFonly_id]));
 
+            FunctGroupArray[sp].speciesParams[estError_id] = estErrori[sp];
+            FunctGroupArray[sp].speciesParams[estCV_id] = estCVi[sp];
+            FunctGroupArray[sp].speciesParams[estBias_id] = estBiasi[sp];
+            
+            printf("%s has estError: %e, estCV: %e, estBias: %e\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].speciesParams[estError_id], FunctGroupArray[sp].speciesParams[estCV_id], FunctGroupArray[sp].speciesParams[estBias_id]);
+            
 			FunctGroupArray[sp].speciesParams[FrefA_id] = FrefAi[sp];
             FunctGroupArray[sp].speciesParams[FrefH_id] = FrefHi[sp];
             
@@ -892,6 +898,10 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
     free1d(FrefAi);
     free1d(FrefHi);
 	free1d(LeverUsei);
+    
+    free1d(estErrori);
+    free1d(estCVi);
+    free1d(estBiasi);
 
     free1d(FreStarti);
 
@@ -902,6 +912,8 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
     }
     */
 
+    printf("Finished freeing memory in Manage_Init\n");
+    
 	return;
 }
 
