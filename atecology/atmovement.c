@@ -684,6 +684,8 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 			}
 		}
 	}
+    
+    return;
 }
 
 /**
@@ -693,6 +695,9 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 void Calculate_Turbid_Effects(MSEBoxModel *bm, FILE *llogfp) {
     double L_sp, a_sp, b_sp, step1;
     int sp, stage, b, k;
+    
+    if (verbose > 0)
+        printf("Calculate_Turbid_Effects\n");
     
     if(!bm->flagIsEstuary)
         return;
@@ -839,7 +844,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	}
 
 	/**/
-    if (bm->which_check <= bm->K_num_tot_sp) {
+    if ((bm->which_check <= bm->K_num_tot_sp) && (FunctGroupArray[sp].isVertebrate == TRUE)) {
 		for (ij = 0; ij < bm->nbox; ij++) {
 			if (bm->boxes[ij].type != BOUNDARY) {
 				for (k = 0; k < bm->boxes[ij].nz; k++) {
@@ -847,9 +852,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 						den = FunctGroupArray[bm->which_check].NumsTracers[n];
 
-						fprintf(llogfp, "START Time: %e, %s-%d box%d-%d den: %e\n",
-								bm->dayt, FunctGroupArray[bm->which_check].groupCode, n, ij,
-								k, bm->boxes[ij].tr[k][den]);
+						fprintf(llogfp, "START Time: %e, %s-%d box%d-%d den: %e\n", bm->dayt, FunctGroupArray[bm->which_check].groupCode, n, ij, k, bm->boxes[ij].tr[k][den]);
 					}
 				}
 			}
@@ -858,6 +861,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	/**/
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        
+        if (verbose > 0)
+            printf("Doing movement for %s\n", FunctGroupArray[sp].groupCode);
+        
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			flagimposecatch = (int) (FunctGroupArray[sp].speciesParams[flagimpose_id]);
 			flagsp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
