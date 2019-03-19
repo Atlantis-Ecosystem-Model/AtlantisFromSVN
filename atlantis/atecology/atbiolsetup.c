@@ -3612,6 +3612,8 @@ void Check_Migration(MSEBoxModel *bm){
 		ngenes = (double) (FunctGroupArray[sp].numGeneTypes);
 
 		for (b = 0; b < FunctGroupArray[sp].numCohortsXnumGenes; b++) {
+	        num_away = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
+
 			cohort = (int)floor (b / FunctGroupArray[sp].numGeneTypes);
 			done_it = 0;
 			stage = FunctGroupArray[sp].cohort_stage[b];
