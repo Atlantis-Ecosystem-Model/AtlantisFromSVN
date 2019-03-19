@@ -844,19 +844,21 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	}
 
 	/**/
-    if ((bm->which_check <= bm->K_num_tot_sp) && (FunctGroupArray[sp].isVertebrate == TRUE)) {
-		for (ij = 0; ij < bm->nbox; ij++) {
-			if (bm->boxes[ij].type != BOUNDARY) {
-				for (k = 0; k < bm->boxes[ij].nz; k++) {
-					for (n = 0; n < FunctGroupArray[bm->which_check].numCohorts * FunctGroupArray[bm->which_check].numGeneTypes; n++) {
+    if ((bm->which_check <= bm->K_num_tot_sp)){
+    	if (FunctGroupArray[bm->which_check].isVertebrate == TRUE) {
+			for (ij = 0; ij < bm->nbox; ij++) {
+				if (bm->boxes[ij].type != BOUNDARY) {
+					for (k = 0; k < bm->boxes[ij].nz; k++) {
+						for (n = 0; n < FunctGroupArray[bm->which_check].numCohorts * FunctGroupArray[bm->which_check].numGeneTypes; n++) {
 
-						den = FunctGroupArray[bm->which_check].NumsTracers[n];
+							den = FunctGroupArray[bm->which_check].NumsTracers[n];
 
-						fprintf(llogfp, "START Time: %e, %s-%d box%d-%d den: %e\n", bm->dayt, FunctGroupArray[bm->which_check].groupCode, n, ij, k, bm->boxes[ij].tr[k][den]);
+							fprintf(llogfp, "START Time: %e, %s-%d box%d-%d den: %e\n", bm->dayt, FunctGroupArray[bm->which_check].groupCode, n, ij, k, bm->boxes[ij].tr[k][den]);
+						}
 					}
 				}
 			}
-		}
+    	}
 	}
 	/**/
 
