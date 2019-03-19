@@ -763,9 +763,9 @@ double Coral_Space_Competition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
     int stage = FunctGroupArray[guild].cohort_stage[cohort];
     int is_sponge = 0;
     
-    if ( FunctGroupArray[guild].groupType == SPONGE )
+    if ( FunctGroupArray[guild].groupType == SPONGE ){
         is_sponge = 1;
-    
+    }
 	/* Find macralgal competitors */
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if (FunctGroupArray[sp].isCover == TRUE) {
