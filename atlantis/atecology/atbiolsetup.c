@@ -3597,8 +3597,13 @@ void Check_Migration(MSEBoxModel *bm){
         this_num_migs = 0;
         if(FunctGroupArray[sp].speciesParams[num_migrate_id] > 0){
             this_num_migs = nyears * (int)FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;
+            
+            //fprintf(logfp,"%s has this_num_migs: %d nyears: %d num_migrate: %d\n", FunctGroupArray[sp].groupCode, this_num_migs, nyears, ((int)FunctGroupArray[sp].speciesParams[num_migrate_id]));
+            
             if(FunctGroupArray[sp].speciesParams[multiyr_mig_id]) {
-                this_num_migs *= (nyears + FunctGroupArray[sp].speciesParams[multiyr_mig_id]);
+                this_num_migs = (nyears * ((int)(FunctGroupArray[sp].speciesParams[multiyr_mig_id])) * ((int)FunctGroupArray[sp].speciesParams[num_migrate_id]) + 1);
+               // fprintf(logfp,"%s has this_num_migs: %d nyears: %d multiyr_mig: %d\n", FunctGroupArray[sp].groupCode, this_num_migs, nyears, ((int)FunctGroupArray[sp].speciesParams[multiyr_mig_id]));
+
             }
         }
         MIGRATION[sp].num_in_queue = this_num_migs;
