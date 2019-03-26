@@ -636,10 +636,24 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		}
 		break;
 	case SP_MORT:
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isDetritus == FALSE) {
+                if (guildCheck[guild] == FALSE)
+                    Print_Species_Param_Error(bm, fileName, paramID, guild);
+            }
+        }
+        break;
 	case SP_MORT_NOT_PP:
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isDetritus == FALSE && FunctGroupArray[guild].isPrimaryProducer == FALSE && FunctGroupArray[guild].isBacteria == FALSE) {
+                if (guildCheck[guild] == FALSE)
+                    Print_Species_Param_Error(bm, fileName, paramID, guild);
+            }
+        }
+        break;
 	case SP_TIME:
 	case SP_TIME_AGE:
-		break;
+        break;
 	case SP_OVERWINTER:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 				if (FunctGroupArray[guild].isOverWinter == TRUE)
@@ -720,8 +734,8 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 
 	case SP_MORT:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isDetritus == FALSE) {
-				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isDetritus == FALSE) {                
+                if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
 						if (guildCheck[guild][cohort] == FALSE)
 							Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
@@ -770,6 +784,23 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 			}
 		}
 		break;
+    case SP_NOT_DET:
+            for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+                if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].groupType != REF_DET && FunctGroupArray[guild].groupType != LAB_DET && FunctGroupArray[guild].groupType != CARRION) {
+                    if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
+                        for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+                            if (guildCheck[guild][cohort] == FALSE)
+                                Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
+                        }
+                    } else {
+                        cohort = juv_id;
+                        if (guildCheck[guild][cohort] == FALSE)
+                            Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
+                        
+                    }
+                }
+            }
+            break;
 	default:
 		quit("Check_Species_Cohort_Param - paramType %d not found\n", cohortSpeciesParamStructArray[index].paramType);
 		/* Do nothing */
@@ -980,6 +1011,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
                 case intersp_depend_recruit_id:
                 case intersp_depend_sp_id:
                 case intersp_depend_scale_id:
+                case turbid_refuge_id:
 				case li_a_id:
 				case li_b_id:
                 case linf_id:
@@ -1379,7 +1411,7 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 					speciesStr = strPtr;
 					break;
 				default:
-					quit("paramID not found = %d\n", paramID);
+					quit("Create_Species_Cohort_ParamXML paramID not found = %d\n", paramID);
 					break;
 
 				}
@@ -1526,7 +1558,7 @@ xmlNodePtr Create_Species_Spawn_ParamXML(MSEBoxModel *bm, char *fileName, FILE *
 					break;
 
 				default:
-					quit("paramID not found = %d\n", paramID);
+					quit("Create_Species_Spawn_ParamXML paramID not found = %d\n", paramID);
 					break;
 
 				}

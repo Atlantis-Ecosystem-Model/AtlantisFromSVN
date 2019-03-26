@@ -270,7 +270,7 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 
 		break;
 	default:
-		quit("paramID not found = %d\n", paramID);
+		quit("Read_Cohort_Species_Param_Values paramID not found = %d\n", paramID);
 		break;
 	}
 }
@@ -356,7 +356,7 @@ static void Read_Spawn_Species_Param_Values(MSEBoxModel *bm, char *fileName, xml
 		}
 		break;
 	default:
-		quit("paramID not found = %d\n", paramID);
+		quit("Read_Spawn_Species_Param_Values paramID not found = %d\n", paramID);
 		break;
 	}
 }
@@ -2226,8 +2226,10 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, num_migrate_id);
 
-    if(bm->flag_multiyr_migs)
+    if(bm->flag_multiyr_migs){
+        printf("Doing read in of multiyr_mig_id\n");
         Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, multiyr_mig_id);
+    }
     
     bm->K_max_num_migration = 0;
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
@@ -2238,7 +2240,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 	}
 
 	// Create MIGRATION data structure
-	//printf("Creating MIGRATION arrays\n");
+	printf("Creating MIGRATION arrays\n");
 
 	MIGRATION = (MigrationStruct *) malloc(sizeof(MigrationStruct) * (size_t)(bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -2247,13 +2249,15 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
         num_migs = maxnum;
         use_nyears = 1;
         if(FunctGroupArray[sp].speciesParams[multiyr_mig_id]) {
-            maxnum *= (nyears + FunctGroupArray[sp].speciesParams[multiyr_mig_id]);  // Extra one to allow for species where returns in first year are due to migrations before the model began
+            maxnum = (nyears * ((int)(FunctGroupArray[sp].speciesParams[multiyr_mig_id])) * ((int)FunctGroupArray[sp].speciesParams[num_migrate_id]) + 1);  // Extra one to allow for species where returns in first year are due to migrations before the model began
             use_nyears = nyears;
+            
+            warn("maxnum set to %d for %s - as nyears: %d, multiyr_mig: %d, num_migrate: %d\n", maxnum, FunctGroupArray[sp].groupCode, nyears, ((int)(FunctGroupArray[sp].speciesParams[multiyr_mig_id])), ((int)FunctGroupArray[sp].speciesParams[num_migrate_id]) );
         }
-        
+
         MIGRATION[sp].aging = Util_Alloc_Init_2D_Double(use_nyears, cohort, 0.0);
-        MIGRATION[sp].Leave_Now = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
-        MIGRATION[sp].Return_Now = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
+        MIGRATION[sp].Leave_Now = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, MAXINT);
+        MIGRATION[sp].Return_Now = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, MAXINT);
         
         MIGRATION[sp].EndDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].StartDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
@@ -2280,7 +2284,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 		MIGRATION[sp].InitRN = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numCohorts, 0.0);
 
 	}
-
+    
 	Read_MigrateIO_Box_XML(bm, fileName, attributeGroupNode);
 
 	Read_MigrateIO_XML(bm, fileName, attributeGroupNode, "MigrateReturn", Return_id);
@@ -3126,11 +3130,14 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 
 
     if(bm->flagIsEstuary) {
-        attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Turbidity");
+       
         Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, turbid_refuge_id);
-        Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, L_turbid_id);
-        Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, a_turbid_id);
-        Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, b_turbid_id);
+        
+        attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Turbidity");        
+        Read_Cohort_Species_Param_Values(bm, fileName, attributeGroup, L_turbid_id);
+        Read_Cohort_Species_Param_Values(bm, fileName, attributeGroup, a_turbid_id);
+        Read_Cohort_Species_Param_Values(bm, fileName, attributeGroup, b_turbid_id);
+                
     }
     
     if(bm->containsMammals == TRUE  && bm->flag_fisheries_on){

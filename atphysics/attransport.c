@@ -193,114 +193,115 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 					 }
 					 */
 
-					if (bm->hd.b[b][k][d] >= 0) {
-						/* Indices for destination cell */
-						int bb = bm->hd.b[b][k][d];
-						int kk = bm->hd.k[b][k][d];
-						/* FIX - maybe should check bb and kk for validity here */
-						if ((bb < 0) || (kk < 0)) {
-							if(bm->mirror_invalid == true_mirror){
-								kk = k;  // out of desperation equate the source and destinaiton layers
-							} else if (bm->mirror_invalid == zero_invalid){
+					if ((bm->hd.b[b][k][d] >= 0) && (bm->hd.exch[b][k][d])) {
+                        
+                        /* Indices for destination cell */
+                        int bb = bm->hd.b[b][k][d];
+                        int kk = bm->hd.k[b][k][d];
+                        /* FIX - maybe should check bb and kk for validity here */
+                        if ((bb < 0) || (kk < 0)) {
+                            if(bm->mirror_invalid == true_mirror){
+                                kk = k;  // out of desperation equate the source and destinaiton layers
+                            } else if (bm->mirror_invalid == zero_invalid){
                                 kk = 0;  // or just send everything to the bottom layers
                             } else {
-								quit("You have an exchange_amt of %e coming from cell box %d layer %d, destination entry %d, but you have destination box of %d and layer %d, which isn't valid\n",
-									bm->hd.exch[b][k][d], b, k, d, bb, kk);
-							}
+                                quit("You have an exchange_amt of %e coming from cell box %d layer %d, destination entry %d, but you have destination box of %d and layer %d, which isn't valid\n", bm->hd.exch[b][k][d], b, k, d, bb, kk);
+                            }
 
-						}
+                        }
 
-						/* Exchange volume */
-						if ((bp->edge_type == 3) && (bm->hd.exch[b][k][d] < 0)) {
-							/* If negative base on the cell its leaving from if flow fields not symmetrical */
-							k_transcale_final = bm->boxes[bb].horizmix * k_transcale;
-						} else if ((bb == b) && (!bm->flag_replicated_old)) {
+                        /* Exchange volume */
+                        if ((bp->edge_type == 3) && (bm->hd.exch[b][k][d] < 0)) {
+                            /* If negative base on the cell its leaving from if flow fields not symmetrical */
+                            k_transcale_final = bm->boxes[bb].horizmix * k_transcale;
+                        } else if ((bb == b) && (!bm->flag_replicated_old)) {
                             k_transcale_final = bm->boxes[bb].vertmix * k_transcale;
                         } else {
-							/* Otherwise assume symmetrical scaling of flows */
-							k_transcale_final = bp->horizmix * k_transcale;
-						}
+                            /* Otherwise assume symmetrical scaling of flows */
+                            k_transcale_final = bp->horizmix * k_transcale;
+                        }
                         
-						/* Deal with reflective and absorptive boundaries */
-						if ((bp->edge_type == 2) && (bm->hd.exch[b][k][d] < 0)) // Reflective
-							exchange_amt = -bm->hd.exch[b][k][d];
-						else if ((bp->edge_type == 1) && (bm->hd.exch[b][k][d] > 0)) // Absorptive
-							exchange_amt = -bm->hd.exch[b][k][d];
-						else
-							exchange_amt = bm->hd.exch[b][k][d]; // Standard (everything else)
+                        /* Deal with reflective and absorptive boundaries */
+                        if ((bp->edge_type == 2) && (bm->hd.exch[b][k][d] < 0)) // Reflective
+                            exchange_amt = -bm->hd.exch[b][k][d];
+                        else if ((bp->edge_type == 1) && (bm->hd.exch[b][k][d] > 0)) // Absorptive
+                            exchange_amt = -bm->hd.exch[b][k][d];
+                        else
+                            exchange_amt = bm->hd.exch[b][k][d]; // Standard (everything else)
 
 
-						if (isnan(exchange_amt)){
-							warn("Exchange from box %d, layer %d to box %d, layer %d is nan, Update your hydro forcing file. \n", b, k, bb, kk);
-							continue;
-						}
+                        if (isnan(exchange_amt)){
+                            warn("Exchange from box %d, layer %d to box %d, layer %d is nan, Update your hydro forcing file. \n", b, k, bb, kk);
+                            continue;
+                        }
+                        
+                        e = k_transcale_final * dt * exchange_amt / bm->hd.dt;
 
-						e = k_transcale_final * dt * exchange_amt / bm->hd.dt;
-
-						/*
-						 if(b == 14 || bb == 14)
-						 fprintf(bm->logFile, "transport: exchange %f from box%d-%d to box %d-%d (nz: %d) with k_transcale: %e\n",
-						 e, b, k, bb, kk, bm->boxes[bb].nz, k_transcale_final);
-						 */
-						/* Add water to destination cell and subtract from source cell */
-						if ((bb >= bm->nbox) || (kk >= bm->wcnz)) {
-							/* This destination cell doesn't exist - log an error and continue */
-							fprintf(llogfp,"WARNING - trying to advect water (amt: %e) to nonexistent box-layer combination (%d, %d) from box-layer (%d, %d) at time: %e (TofY: %d)\n",
-									exchange_amt, bb, kk, b, k, bm->dayt, bm->TofY);
-						} else {
-							dvol[bb][kk] += e;
-							dvol[b][startk] -= e;
-
+                        if (e) {
                             /*
-                            fprintf(llogfp,"Time: %e box%d-%d sending %.10g to box%d-%d so source vol %.10g and sink vol %.10g exchange_amt: %.10g k_transcale_final: %.10g dt: %.10g bm->hd.dt: %.10g\n", bm->dayt, b, startk, e, bb, kk, dvol[b][startk], dvol[bb][kk], exchange_amt, k_transcale_final, dt, bm->hd.dt);
+                            if(b == 14 || bb == 14)
+                                fprintf(bm->logFile, "transport: exchange %f from box%d-%d to box %d-%d (nz: %d) with k_transcale: %e\n", e, b, k, bb, kk, bm->boxes[bb].nz, k_transcale_final);
                             */
+                            /* Add water to destination cell and subtract from source cell */
+                            if ((bb >= bm->nbox) || (kk >= bm->wcnz)) {
+                                /* This destination cell doesn't exist - log an error and continue */
+                                fprintf(llogfp,"WARNING - trying to advect water (amt: %e) to nonexistent box-layer combination (%d, %d) from box-layer (%d, %d) at time: %e (TofY: %d)\n", exchange_amt, bb, kk, b, k, bm->dayt, bm->TofY);
+                            } else {
+                                dvol[bb][kk] += e;
+                                dvol[b][startk] -= e;
+
+                                /**
+                                if((bb == bm->checkbox || b == bm->checkbox))
+                                    fprintf(llogfp,"Time: %e box%d-%d sending %.10g to box%d-%d so source vol %.10g and sink vol %.10g exchange_amt: %.10g k_transcale_final: %.10g dt: %.10g bm->hd.dt: %.10g\n", bm->dayt, b, startk, e, bb, kk, dvol[b][startk], dvol[bb][kk], exchange_amt, k_transcale_final, dt, bm->hd.dt);
+                                **/
                             
-							/* Do the same for each tracer */
-							for (n = 0; n < bm->ntracer; n++) {
-								if (bm->tinfo[n].partic && !bm->tinfo[n].passive) {
-									/* Do nothng */
-								} else {
-									dtr[bb][kk][n] += e * newwc[b][startk][n];
-									dtr[b][startk][n] -= e * newwc[b][startk][n];
-								}
+                                /* Do the same for each tracer */
+                                for (n = 0; n < bm->ntracer; n++) {
+                                    if (bm->tinfo[n].partic && !bm->tinfo[n].passive) {
+                                        /* Do nothng */
+                                    } else {
+                                        dtr[bb][kk][n] += e * newwc[b][startk][n];
+                                        dtr[b][startk][n] -= e * newwc[b][startk][n];
+                                    }
 
-								/**
-								 if((bb == bm->checkbox || b == bm->checkbox))
-                                     fprintf(bm->logFile, "exchanging %e (of %e => %e) %s from box %d layer %d to box %d layer %d with flowvol %e\n",
-                                            e*newwc[b][startk][n], newwc[b][startk][n]*bp->volume[startk], newwc[b][startk][n], bm->tinfo[n].name, b, startk, bb, kk, e);
-								 **/
+                                    /**
+                                    if((bb == bm->checkbox || b == bm->checkbox)) {
+                                        if (strcmp(bm->tinfo[n].name, "SED") == 0)
+                                            fprintf(bm->logFile, "Time: %e exchanging %e (of %e => %e) %s from box%d-%d to box%d-%d with flowvol %e\n",
+                                                bm->dayt, e*newwc[b][startk][n], newwc[b][startk][n]*bp->volume[startk], newwc[b][startk][n], bm->tinfo[n].name, b, startk, bb, kk, e);
+                                    }
+                                    **/
 
-							}
-							/* Update source and sink counter */
-							if (e != 0) {
-								if (e > 0) {
-									bm->boxes[b].hdsource[startk]++;
-									bm->boxes[bb].hdsink[kk]++;
+                                }
+                                /* Update source and sink counter */
+                                if (e > 0) {
+                                    bm->boxes[b].hdsource[startk]++;
+                                    bm->boxes[bb].hdsink[kk]++;
                                     
                                     // Work out flush_index here
                                     bm->boxes[b].flush_in[startk] = bm->dayt;
                                     bm->boxes[bb].flush_out[kk] = bm->dayt;
 
-								} else {
-									bm->boxes[bb].hdsource[kk]++;
-									bm->boxes[b].hdsink[startk]++;
+                                } else {
+                                    bm->boxes[bb].hdsource[kk]++;
+                                    bm->boxes[b].hdsink[startk]++;
                                     
                                     // Work out flush_index here
                                     bm->boxes[bb].flush_in[kk] = bm->dayt;
                                     bm->boxes[b].flush_out[startk] = bm->dayt;
 
-								}
-							}
-							if ((bb == b) && (kk != k)) {
-								/* Actually vertical fluxes */
-								bm->boxes[bb].vflux[kk] += e;
-								bm->boxes[b].vflux[startk] -= e;
-							} else {
-								/* Horizontal fluxes */
-								bm->boxes[bb].eflux[kk] += e;
-								bm->boxes[b].eflux[startk] -= e;
-							}
-						}
+                                }
+                                if ((bb == b) && (kk != k)) {
+                                    /* Actually vertical fluxes */
+                                    bm->boxes[bb].vflux[kk] += e;
+                                    bm->boxes[b].vflux[startk] -= e;
+                                } else {
+                                    /* Horizontal fluxes */
+                                    bm->boxes[bb].eflux[kk] += e;
+                                    bm->boxes[b].eflux[startk] -= e;
+                                }
+                            }
+                        }
 					}
 				}
 			}
@@ -322,8 +323,12 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 				double oldvol = bp->volume[k];
 				double newvol = bp->volume[k] + dvol[b][k];
 
-				//fprintf(bm->logFile, "bp->volume[k] = %.20e, dvol[b][k] = %.20e\n", bp->volume[k], dvol[b][k]);
-				//fprintf(llogfp, "box:%d:%d, oldvol = %e, newvol = %e, volumeChange = %e\n", b, k, oldvol, newvol, dvol[b][k]);
+                /*
+                if(b == bm->checkbox) {
+                    fprintf(bm->logFile, "bp->volume[k] = %.20e, dvol[b][k] = %.20e\n", bp->volume[k], dvol[b][k]);
+				    fprintf(llogfp, "box:%d:%d, oldvol = %e, newvol = %e, volumeChange = %e\n", b, k, oldvol, newvol, dvol[b][k]);
+                }
+                */
 
 				/* New concentration for each water column tracer */
 				for (n = 0; n < bm->ntracer; n++) {
@@ -355,11 +360,11 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
                                 newwat = 0.0;
 							}
                             
-                            /*
-                            if(strcmp(bm->tinfo[n].name, "SED") == 0) {
-                                fprintf(llogfp, "Time: %e box %d-%d transport of %s was %.10g, now %.10g at oldvol = %.10g, newvol = %.10g, dtr = %.10g, dvol = %.10g\n", bm->dayt, b, k, bm->tinfo[n].name, newwc[b][k][n], newwat, oldvol, newvol, dtr[b][k][n], dvol[b][k]);
+                            /**
+                            if((b == bm->checkbox) && (strcmp(bm->tinfo[n].name, "SED") == 0)) {
+                                fprintf(llogfp, "Time: %e box %d-%d tracer: %d transport of %s was %f, now %f at oldvol = %f, newvol = %f, dtr = %f, dvol = %f\n", bm->dayt, b, k, n, bm->tinfo[n].name, newwc[b][k][n], newwat, oldvol, newvol, dtr[b][k][n], dvol[b][k]);
                             }
-                             */
+                            **/
 
 							/**
                             if(b == bm->checkbox)

@@ -534,22 +534,22 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 
 	int tracerIndex;
     
-	/* Add source/sink terms for this time */
+    /* Add source/sink terms for this time */
 	if (bm->injection == 1)
 		sourceSink(bm, newwctr, llogfp);
 
     /* Handle light from input forcing files*/
     solarIrradiance(bm, newwctr, llogfp);
-
- 	/* Gas exchange with atmosphere */
+    
+    /* Gas exchange with atmosphere */
 	if (bm->atmospherics == 1)
 		gasExchange(bm, newwctr);
     
- 	/* Decay in water column and sediments */
+    /* Decay in water column and sediments */
 	if (bm->decay_wc == 1 || bm->decay_sed == 1)
 		decayBM(bm, newwctr, newsedtr);
 
-	/* Resuspension, sediments.
+    /* Resuspension, sediments.
 	 * This should be done before settling so that coarse
 	 * particles which are resuspended immediately fall
 	 * out again and are not transported elsewhere in
@@ -558,27 +558,24 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->resuspension == 1)
 		resuspendBM(bm, newwctr, newsedtr, llogfp);
 
-    
-	/* Settling, water column. This routine
+    /* Settling, water column. This routine
 	 * calls the deposit() routine to
 	 * add material to the sediments.
 	 */
 	if (bm->settling == 1)
 		settleBMwc(bm, newwctr, newsedtr, llogfp);
     
-	/* FIX - Compaction, sediments */
+    /* FIX - Compaction, sediments */
 
 	/* Bioirrigation */
 	if (bm->bioirrigation == 1)
 		bioirrig(bm, newwctr, newsedtr);
 
-    
-	/* Bioturbation - only do it if switched on */
+    /* Bioturbation - only do it if switched on */
 	if (bm->bioturbation == 1)
 		bioturb(bm, newwctr, newsedtr);
 
-
-	/* FIX - There may be other non-biological processes,
+    /* FIX - There may be other non-biological processes,
 	 * such as pressure gradient driven flows, which cause
 	 * diffusion and exchange - see Ian Websters summary
 	 * paper
@@ -591,7 +588,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->horiz_diffusion == 1)
 		hdiffBMwc(bm, newwctr, llogfp);
     
- 	/* Horizontal diffusion to fill holes in transport models. */
+    /* Horizontal diffusion to fill holes in transport models. */
     if (bm->fill_zero_exchange == 1)
         filler_hdiffBMwc(bm, newwctr, llogfp);
     
@@ -605,7 +602,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->vert_diffusion == 1)
 		vdiffBMwc(bm, newwctr);
     
-	/* Vertical mixing. This is forced mixing to compensate for
+    /* Vertical mixing. This is forced mixing to compensate for
 	 * the lack of vertical mixing and exchange in some sets
 	 * of calculated exchanges in multilayed model geometries.
 	 * Allows for upwelling even when only explicitly
@@ -616,7 +613,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 		vertical_mixing(bm, newwctr);
     }
 
-	/* Transport, water column.
+    /* Transport, water column.
 	 * This should be the last of the explicit physics processes
 	 * to be done.
 	 */
@@ -624,14 +621,13 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->advect_diffusion == 1)
 		transportBM(bm, newwctr, llogfp);
 
-    
- 	/* Temperature forcing in the water column.
+    /* Temperature forcing in the water column.
 	 */
 	if (bm->use_tempfiles){
 		tracerForcingBM(bm, newwctr,newsedtr,  &(bm->tempinput));
 	}
     
-	/* Salinity forcing in the water column.
+    /* Salinity forcing in the water column.
 	 */
 	if (bm->use_saltfiles){
 		tracerForcingBM(bm, newwctr, newsedtr, &(bm->saltinput));
@@ -649,23 +645,23 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 		}
 	}
 
-	/* Apply the scalars */
+    /* Apply the scalars */
 	Ecology_Apply_Environ_Scalars(bm, newwctr, newsedtr);
     
-	/* Update eddy values */
+    /* Update eddy values */
 	if(bm->use_eddy_NC == FALSE)
 		Eddy_Strength_Update(bm);
     
- 	/* Saturation check - make sure everything
+    /* Saturation check - make sure everything
 	 is still in whack before continuing */
 	Saturation_Check(bm, newwctr, newsedtr);
 
-	/* Ice state check */
+    /* Ice state check */
 	if(bm->ice_on){
 		Get_Ice(bm, llogfp);
 	}
 
-	/* Update the next time to write out the inputs or exports file - do it once both files are written out.*/
+    /* Update the next time to write out the inputs or exports file - do it once both files are written out.*/
 	if (bm->t >= bm->inputs_toutNext){
 		bm->inputs_toutNext = bm->t + bm->inputs_tout;
 	}

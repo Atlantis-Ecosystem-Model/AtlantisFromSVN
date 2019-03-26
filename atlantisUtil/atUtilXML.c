@@ -469,9 +469,9 @@ SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams] =
 		{ "FLAG_DIAM", colony_diam_id, "_colony_diam", no_checking, 1.0, SP_CORAL },
         
     /** Turbidity effects related */
-        { "FLAG_TURBID_L", L_turbid_id, "_turbid_L$", no_checking, 1.0, SP_NOT_DET },
-        { "FLAG_TURBID_A", a_turbid_id, "_turbid_a$", no_checking, 1.0, SP_NOT_DET },
-        { "FLAG_TURBID_B", b_turbid_id, "_turbid_b$", no_checking, 1.0, SP_NOT_DET }
+        { "FLAG_TURBID_L", L_turbid_id, "_turbid_L$", no_checking, 1.0, SP_MORT },
+        { "FLAG_TURBID_A", a_turbid_id, "_turbid_a$", no_checking, 1.0, SP_MORT },
+        { "FLAG_TURBID_B", b_turbid_id, "_turbid_b$", no_checking, 1.0, SP_MORT }
         
     };
 

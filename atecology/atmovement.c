@@ -890,8 +890,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			/* Skip over groups not in the model */
 			if (!flagsp)
 				continue;
-
-			/* Finish finding new structural and reserve weights for each fish group - weight each box's
+            
+            /* Finish finding new structural and reserve weights for each fish group - weight each box's
 			 relative contribution by the relative amount of the population in that box */
 			recalc_needed = 0;
 			decdis = 0;
@@ -934,7 +934,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				}
 			}
 
-			/* Recalculate time series catch distributions if necessary */
+            /* Recalculate time series catch distributions if necessary */
 			if (recalc_needed) {
 				Harvest_Recalc_Time_Series_Distrib(bm, totden, sp, decdis, llogfp);
 			}
@@ -944,16 +944,20 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			spmigrate = (int) (MIGRATION[sp].num_in_queue);
 
 			/* Loop over each of the migrations for this group */
-			for (qid = 0; qid < spmigrate; qid++) {
-				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
-					stage = FunctGroupArray[sp].cohort_stage[n];
-
+            for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
+                stage = FunctGroupArray[sp].cohort_stage[n];
+                for (qid = 0; qid < spmigrate; qid++) {
+                    
 					/**/
 					 if(do_debug2){
                          fprintf(llogfp, "Time: %e, TofY: %d, Species %s-%d spmigrate = %d, MIGRATION[sp].Period[stage][qid] = %d, Return_Now: %d, qid: %d\n",
 							bm->dayt, bm->TofY, FunctGroupArray[sp].groupCode, n, spmigrate, MIGRATION[sp].Period[stage][qid], MIGRATION[sp].Return_Now[stage][qid], qid);
 					 }
 					 /**/
+
+                    
+                    if ((spmigrate && (MIGRATION[sp].Period[stage][qid] > 0)) && (bm->TofY < MIGRATION[sp].Return_Now[stage][qid]))
+                        break;
 
 					/* Migrating species returning to the model */
 					if ((spmigrate && (MIGRATION[sp].Period[stage][qid] > 0)) && (bm->TofY >= MIGRATION[sp].Return_Now[stage][qid]) && (bm->TofY
@@ -968,7 +972,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						 }
 						 **/
 
-						/* Update numbers for returning migrants and then update overall size,
+                       /* Update numbers for returning migrants and then update overall size,
 						 based on contributions from returning migrants */
 						migtime2 = Calculate_Migration_Proportion_Back(bm, llogfp, dt, MIGRATION[sp].Return_Now[stage][qid], MIGRATION[sp].Period[stage][qid]);
 
@@ -999,6 +1003,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						mignum_actual = MIGRATION[sp].mortality[stage][qid] * mignum;
 						totden[sp][n] += mignum_actual;
                         
+                        if (verbose > 0)
+                            printf("here3a for %s-%d qid: %d\n", FunctGroupArray[sp].groupCode, n, qid);
                         /**
                         if(do_debug2){
                             fprintf(bm->logFile,"Time: %e, %s-%d totden: %e with mignum_actual: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, totden[sp][n], mignum_actual);
@@ -1062,7 +1068,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							}
 							MIGRATION[sp].DEN[n][qid] = 0.0;
 						}
-
+                        
 						if ((bm->TofY + 1) > (MIGRATION[sp].Return_Now[stage][qid] + MIGRATION[sp].Period[stage][qid])) {
 							if (bm->flagavgmig) {
 								MIGRATION[sp].SN[n][qid] = 0.0;
@@ -1132,7 +1138,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                     **/
 				}
 			}
-
+            
 			/* If non present (less than one individual present in entire system) then skip ahead */
 			if (sp_amt < 1.0) {
 				if (do_debug && (sp == bm->move_check))
@@ -1381,7 +1387,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					}
 				}
 			}
-
+            
 			/* If using 'sticky' density dependent movement start by determining
 			 leftden and reinitialising totboxden */
 			if (sp_ddepend_move == sticky_ddepend) {
@@ -1774,7 +1780,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					}
 				}
 			}
-
+            
 			/* Do final summation (in all cases) */
 			for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 				for (ij = 0; ij < bm->nbox; ij++) {
@@ -1867,6 +1873,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					}
 				}
 
+                
 				/* Most likely need to rescale is environmental drivers invalidating some cells */
 				for (ij = 0; ij < bm->nbox; ij++) {
 					if (bm->terrestrial_on && bm->boxes[ij].type == LAND){
@@ -2225,6 +2232,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                         }
                                         **/
 
+                                        if (bm->TofY < MIGRATION[sp].Leave_Now[stage][qid])
+                                            break;
+                                        
 										if ((bm->TofY >= MIGRATION[sp].Leave_Now[stage][qid]) && (bm->TofY < (MIGRATION[sp].Leave_Now[stage][qid] + MIGRATION[sp].Period[stage][qid]))
 												&& (bm->t / 86400.0 > 0.0)) {
 
@@ -2430,7 +2440,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					}
 				}
 			}
-
+            
 			/* Finalise migration now all boxes iterated through */
 			if (spmigrate > 0) {
 				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
@@ -2452,6 +2462,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							Migration[sp][i][n][RN_id] = KMIG[sp][n][RN_id];
 						}
 						*/
+                        
+                        // TODO: Fix for multiyr case
 						for (qid = 0; qid < spmigrate; qid++) {
 							if (MIGRATION[sp].DEN[n][qid] > 0) {
 								avgsn = MIGRATION[sp].SN[n][qid];
@@ -2486,6 +2498,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						}
 					}
 					**/
+                    
 				}
 			}
 
@@ -2514,6 +2527,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 		}
 	}
+    
+
 
 	i_free2d(counted);
 	free3d(preyamt);
