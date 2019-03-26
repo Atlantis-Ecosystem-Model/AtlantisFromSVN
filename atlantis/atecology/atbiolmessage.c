@@ -906,17 +906,18 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 							bm->totagepop[sp][n] += (MIGRATION[sp].SN[n][ij] + MIGRATION[sp].RN[n][ij]) * MIGRATION[sp].DEN[n][ij];
 
 
-							/**
-							if((sp == bm->which_check) && (bm->dayt >= bm->checkstart)){
+							/**/
+							//if((sp == bm->which_check) && (bm->dayt >= bm->checkstart)){
+                            if(verbose){
 								fprintf(llogfp, "%e, in calc_tot_abund %s-%d MIG%d totbiom: %e, MIGsn = %e, MIGrn = %e, MIGden = %e\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, n, ij, bm->totbiom[sp], MIGRATION[sp].SN[n][ij], 
 									 MIGRATION[sp].RN[n][ij], MIGRATION[sp].DEN[n][ij]);
 							}
-							**/
+							/**/
 
 							/* No regional contributions considered */
 							if(bm->totbiom[sp] < 0){
-								printf("migration SN = %e, RN = %e, DEN = %e\n", MIGRATION[sp].SN[n][ij], MIGRATION[sp].RN[n][ij], MIGRATION[sp].DEN[n][ij]);
+                                printf("queue entry (ij): %d migration SN = %e, RN = %e, DEN = %e\n", ij, MIGRATION[sp].SN[n][ij], MIGRATION[sp].RN[n][ij], MIGRATION[sp].DEN[n][ij]);
 								quit("Biomass of %s:%d is less than zero after adding migration\n", FunctGroupArray[sp].groupCode, n);
 							}
 
@@ -2344,6 +2345,7 @@ static void Write_DietCheck(FILE *fid, MSEBoxModel *bm) {
 static void Write_DetailedDietCheck(FILE *fid, MSEBoxModel *bm) {
     int sp, flag_sp, prey, flag_spprey, cohort, b, k;
     int totnum = bm->K_num_tot_sp;
+    double totdiet;
 
     if (verbose > 1)
         fprintf(stderr, "Write detailed diet check output\n");
@@ -2358,10 +2360,27 @@ static void Write_DetailedDietCheck(FILE *fid, MSEBoxModel *bm) {
                     for (k = 0; k < bm->wcnz; k++) {
                         fprintf(fid,"%e %s %d %d %d", bm->dayt, FunctGroupArray[sp].groupCode, cohort, b, k);
                         /* Write natural mortality values */
-                        for (prey=0; prey<totnum; prey++) {
-                            flag_spprey = (int) (FunctGroupArray[prey].speciesParams[flag_id]);
-                            if (flag_spprey) {
-                                fprintf(fid," %e", bm->totDiet[b][k][sp][cohort][prey] * mg_2_tonne * bm->X_CN);
+                        if (bm->flagdietcheck == 2) {
+                            totdiet = 0.0;
+                            for (prey=0; prey<totnum; prey++) {
+                                flag_spprey = (int) (FunctGroupArray[prey].speciesParams[flag_id]);
+                                if (flag_spprey) {
+                                    totdiet += bm->totDiet[b][k][sp][cohort][prey];
+                                }
+                            }
+                            if (!totdiet) totdiet = small_num;
+                            for (prey=0; prey<totnum; prey++) {
+                                flag_spprey = (int) (FunctGroupArray[prey].speciesParams[flag_id]);
+                                if (flag_spprey) {
+                                    fprintf(fid," %e", (bm->totDiet[b][k][sp][cohort][prey] / totdiet));
+                                }
+                            }
+                        } else {
+                            for (prey=0; prey<totnum; prey++) {
+                                flag_spprey = (int) (FunctGroupArray[prey].speciesParams[flag_id]);
+                                if (flag_spprey) {
+                                    fprintf(fid," %e", bm->totDiet[b][k][sp][cohort][prey] * mg_2_tonne * bm->X_CN);
+                                }
                             }
                         }
                         fprintf(fid,"\n");
@@ -2371,10 +2390,27 @@ static void Write_DetailedDietCheck(FILE *fid, MSEBoxModel *bm) {
                     for (k = 0; k < bm->sednz; k++) {
                         fprintf(fid,"%e %s %d %d %d", bm->dayt, FunctGroupArray[sp].groupCode, cohort, b, -1*(k+1));  // So sediment layers come out as -1, -2.... -n+1 etc
                         /* Write natural mortality values */
-                        for (prey=0; prey<totnum; prey++) {
-                            flag_spprey = (int) (FunctGroupArray[prey].speciesParams[flag_id]);
-                            if (flag_spprey) {
-                                fprintf(fid," %e", bm->totDiet[b][bm->wcnz+k][sp][cohort][prey] * mg_2_tonne * bm->X_CN);
+                        if (bm->flagdietcheck == 2) {
+                            totdiet = 0.0;
+                            for (prey=0; prey<totnum; prey++) {
+                                flag_spprey = (int) (FunctGroupArray[prey].speciesParams[flag_id]);
+                                if (flag_spprey) {
+                                    totdiet += bm->totDiet[b][k][sp][cohort][prey];
+                                }
+                            }
+                            if (!totdiet) totdiet = small_num;
+                            for (prey=0; prey<totnum; prey++) {
+                                flag_spprey = (int) (FunctGroupArray[prey].speciesParams[flag_id]);
+                                if (flag_spprey) {
+                                    fprintf(fid," %e", (bm->totDiet[b][bm->wcnz+k][sp][cohort][prey] / totdiet));
+                                }
+                            }
+                        } else {
+                            for (prey=0; prey<totnum; prey++) {
+                                flag_spprey = (int) (FunctGroupArray[prey].speciesParams[flag_id]);
+                                if (flag_spprey) {
+                                    fprintf(fid," %e", bm->totDiet[b][bm->wcnz+k][sp][cohort][prey] * mg_2_tonne * bm->X_CN);
+                                }
                             }
                         }
                         fprintf(fid,"\n");
