@@ -894,7 +894,7 @@ void CheckSpawnDates(MSEBoxModel *bm, int sp, int cohort, int lid, int qid) {
 void PrintDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int aid, int lid, int qid, int nspawn, int do_debug, int this_day, FILE *llogfp) {
     int k;
     
-	//if (do_debug && (bm->which_check == sp)) {
+	if (do_debug && (bm->which_check == sp)) {
         fprintf(llogfp, "%s-%d SpawnDay: %d AgeDay: %d StartDay: %d EndDay: %d ",
             FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].Spawn_Now[cohort][qid], EMBRYO[sp].Age_Now[cohort][aid], EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].EndDay[cohort][lid]);
             
@@ -904,7 +904,7 @@ void PrintDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int aid, int lid
 
         fprintf(llogfp, "\n");
 
-	//}
+	}
 
 	return;
 }
