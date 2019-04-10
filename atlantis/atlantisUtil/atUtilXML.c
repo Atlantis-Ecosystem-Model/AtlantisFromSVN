@@ -334,7 +334,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_BLEACH_TEMPSH", bleach_tempshift_id, "_bleach_tempshift$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_BLEACH_GROW", bleach_growshift_id, "_bleach_growshift$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_BLEACH_TEMP", bleach_temp_id, "_bleach_temp$", no_checking, 1.0, SP_CORAL },
-        //{ "FLAG_MINBLEACH_TEMP", min_bleach_temp_id, "_min_bleach_temp$", no_checking, 1.0, SP_BENTHOS },
+        { "FLAG_MINBLEACH_TEMP", min_bleach_temp_id, "_min_bleach_temp$", no_checking, 1.0, SP_CORAL },
         { "FLAG_PROP_ZOOXANTH", prop_zooxanth_id, "_prop_zooxanth$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_DHW_THRESH", DHW_thresh_id, "_DHW_thresh$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_CDEPTH_THRESH", threshdepth_id, "_threshdepth$", no_checking, 1.0, SP_CORAL },
