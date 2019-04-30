@@ -3562,7 +3562,6 @@ void Coral_Setup(MSEBoxModel *bm, FILE *llogfp) {
 		CORALREEF[id].RugosityEaten = Util_Alloc_Init_2D_Double(bm->nbox, (FunctGroupArray[sp].numCohortsXnumGenes), 0.0);
         
         FunctGroupArray[sp].speciesParams[coralID_id] = id;
-        printf("coral = %d\n", id);
         id++;
 	}
 
