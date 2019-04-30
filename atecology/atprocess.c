@@ -1029,7 +1029,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
                 	if(bm->flag_adv_habitat){
                 		if (spGRAZEinfo[preyID][kij][habitat] > 0) {
 							if ((FunctGroupArray[preyID].groupType == CORAL) || (FunctGroupArray[preyID].groupType == SPONGE)) {
-								CORALREEF[preyID].RugosityEaten[kij][bm->current_box] += FunctGroupArray[preyID].cohortSpeciesParams[kij][rugosity_dec_id] * spGRAZEinfo[preyID][kij][habitat] * FunctGroupArray[sp_id].speciesParams[rugFeedScalar_id];
+
+								CORALREEF[(int) (FunctGroupArray[preyID].speciesParams[coralID_id])].RugosityEaten[kij][bm->current_box] += FunctGroupArray[preyID].cohortSpeciesParams[kij][rugosity_dec_id] * spGRAZEinfo[preyID][kij][habitat] * FunctGroupArray[sp_id].speciesParams[rugFeedScalar_id];
 								// TODO: Potentially make this a nonlinear or other function of predator feeding type rather than a linear scalar
 							}
 						}
