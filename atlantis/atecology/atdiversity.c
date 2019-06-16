@@ -312,9 +312,10 @@ void Find_Evolution_Shift(MSEBoxModel *bm, int species, FILE *llogfp) {
                 spawn_abund += step2;  // Use this if basing weighting on total spawn contributed
 				DNA[species].scaled_change[ntrait] += DNA[species].trait[ntrait][base_chrt][evol_relvaldiff_id] * step2;
                 
+                /*
                 fprintf(llogfp,"SHIFT %s Time: %e trait: %d cohort: %d step1: %Le step2: %Le step3: %Le num: %e scaled_FSPB: %e MIGden: %e spawn_abund: %Le evol_relvaldiff: %Le scaled_change: %Le\n",
                         FunctGroupArray[species].groupCode, bm->dayt, ntrait, cohort, step1, step2, step3, DNA[species].num[cohort], FunctGroupArray[species].scaled_FSPB[cohort], MIGRATION[species].DEN[cohort][expect_id], spawn_abund, DNA[species].trait[ntrait][base_chrt][evol_relvaldiff_id], DNA[species].scaled_change[ntrait]);
-                
+                */
             }
             DNA[species].scaled_change[ntrait] /= (spawn_abund + small_num);
 

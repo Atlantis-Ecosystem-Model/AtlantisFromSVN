@@ -275,17 +275,17 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 							bm->boxBiomass[ij][sp] += biomass;
 
 							/**
-							if((sp == bm->which_check) && (bm->checkstart <= bm->dayt) && ((bm->checkbox == ij) || (bm->checkbox > bm->nbox))){
+                            if((sp == bm->which_check) && (bm->checkstart <= bm->dayt) && ((bm->checkbox == ij) || (bm->checkbox > bm->nbox))){
 								fprintf(llogfp, "TIme: %e in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %.20e, sn = %.20e, rn = %.20e, den = %.20e\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][sn],
 									bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
 							}
 							**/
 
-								if(bm->totbiom[sp] < 0){
-									printf("sn = %e, rn = %e, den = %e\n", bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
-									quit("Biomass of %s:%d is less than zero after adding biomass from box%d:%d\n", FunctGroupArray[sp].groupCode, n, ij, k);
-								}
+                            if(bm->totbiom[sp] < 0){
+                                printf("sn = %e, rn = %e, den = %e\n", bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
+                                quit("Biomass of %s:%d is less than zero after adding biomass from box%d:%d\n", FunctGroupArray[sp].groupCode, n, ij, k);
+                            }
 
 							/* If this is the initPopulations call then do the extra steps */
 							if (isInitPops == FALSE) {
@@ -601,10 +601,10 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 									}
 									**/
 
-										if(bm->totbiom[sp] < 0){
-											printf("sn = %e, rn = %e, den = %e\n", bm->boxes[ij].tr[0][sn], bm->boxes[ij].tr[0][rn], nums);
-											quit("Biomass of %s:%d is less than zero after adding biomass from box%d:%d\n", FunctGroupArray[sp].groupCode, n, ij, k);
-										}
+                                    if(bm->totbiom[sp] < 0){
+                                        printf("sn = %e, rn = %e, den = %e\n", bm->boxes[ij].tr[0][sn], bm->boxes[ij].tr[0][rn], nums);
+                                        quit("Biomass of %s:%d is less than zero after adding biomass from box%d:%d\n", FunctGroupArray[sp].groupCode, n, ij, k);
+                                    }
 
 									/* If this is the initPopulations call then do the extra steps */
 									if (isInitPops == FALSE) {
@@ -901,19 +901,18 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 				if (FunctGroupArray[sp].isVertebrate == TRUE) {
 
 					for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
-						for (ij = 0; ij < MIGRATION[sp].num_in_queue; ij++) {
+						for (ij = MIGRATION[sp].num_in_queue_done; ij < MIGRATION[sp].num_in_queue; ij++) {
 							bm->totbiom[sp] += (MIGRATION[sp].SN[n][ij] + MIGRATION[sp].RN[n][ij]) * MIGRATION[sp].DEN[n][ij];
 							bm->totagepop[sp][n] += (MIGRATION[sp].SN[n][ij] + MIGRATION[sp].RN[n][ij]) * MIGRATION[sp].DEN[n][ij];
 
 
-							/**/
-							//if((sp == bm->which_check) && (bm->dayt >= bm->checkstart)){
-                            if(verbose){
+							/**
+							if((sp == bm->which_check) && (bm->dayt >= bm->checkstart)){
 								fprintf(llogfp, "%e, in calc_tot_abund %s-%d MIG%d totbiom: %e, MIGsn = %e, MIGrn = %e, MIGden = %e\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, n, ij, bm->totbiom[sp], MIGRATION[sp].SN[n][ij], 
 									 MIGRATION[sp].RN[n][ij], MIGRATION[sp].DEN[n][ij]);
 							}
-							/**/
+							**/
 
 							/* No regional contributions considered */
 							if(bm->totbiom[sp] < 0){
@@ -927,7 +926,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 				}else{
 					if(FunctGroupArray[sp].sp_geo_move == TRUE){
 						for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
-							for (ij = 0; ij < MIGRATION[sp].num_in_queue; ij++) {
+							for (ij = MIGRATION[sp].num_in_queue_done; ij < MIGRATION[sp].num_in_queue; ij++) {
 								bm->totbiom[sp] += MIGRATION[sp].DEN[cohort][ij];
 								bm->totagepop[sp][cohort] += MIGRATION[sp].DEN[cohort][ij];
 
@@ -2506,9 +2505,8 @@ FILE * Init_Migration_File(MSEBoxModel *bm)
  *
  *****************************************************************************/
 void Write_Migration_File(FILE *fid, MSEBoxModel *bm){
-	int sp, n, i, spmigrate, age_mat, numValues, j, index;
+	int sp, n, i, spmigrate, spmigrate_done, age_mat, numValues, j, index;
 	double dynsn, dynrn, ad_sum, juv_sum, ad_mig_sum, juv_mig_sum;
-
 
     /* Write time */
     fprintf(fid,"%e", bm->dayt);
@@ -2517,6 +2515,7 @@ void Write_Migration_File(FILE *fid, MSEBoxModel *bm){
 
     	if ( (int)(FunctGroupArray[sp].speciesParams[flag_id]) && (int)FunctGroupArray[sp].speciesParams[num_migrate_id] > 0){
             spmigrate = MIGRATION[sp].num_in_queue;
+            spmigrate_done = MIGRATION[sp].num_in_queue_done;
             numValues = (int)(spmigrate /  (int)FunctGroupArray[sp].speciesParams[num_migrate_id]);
 
            	if(FunctGroupArray[sp].isVertebrate == TRUE){
@@ -2577,7 +2576,7 @@ void Write_Migration_File(FILE *fid, MSEBoxModel *bm){
            		}
 			} else {
 				for(n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++){
-					for(i = 0; i < spmigrate; i++){
+					for(i = spmigrate_done; i < spmigrate; i++){
 						fprintf(fid, " %e", MIGRATION[sp].DEN[n][i] * bm->X_CN * mg_2_tonne);
 						fprintf(fid, " %e", bm->totagepop[sp][n] * bm->X_CN * mg_2_tonne);
 						if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){

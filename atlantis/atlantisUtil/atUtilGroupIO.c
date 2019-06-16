@@ -279,7 +279,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumStocks", &FunctGroupArray[groupIndex].numStocks);
 
 			FunctGroupArray[groupIndex].numCohortsXnumGenes = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
-
+            
+            if(FunctGroupArray[groupIndex].ageClassSize < 1)
+                quit("%s has age class size of 0 - which is not possible, this is likely because you have used a decimal of < 1 in the the groups.csv file. Please set to 1 or more (in the groups.csv file). The model dynamics may still see individuals in a cohort for < 1 year, but it needs to be at least 1 here as it is used in array creation\n", FunctGroupArray[groupIndex].groupCode);
 			if(FunctGroupArray[groupIndex].numCohorts < 1)
 				quit("%s has less than one cohort - which is not possible, please set to 1 or more (in the groups.csv file)\n", FunctGroupArray[groupIndex].groupCode);
 			if(FunctGroupArray[groupIndex].numGeneTypes < 1)

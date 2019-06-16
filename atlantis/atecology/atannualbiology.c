@@ -152,6 +152,9 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Scale the groups size (sn and rn values) */
 	Scale_Group_Size(bm, llogfp);
+    
+    /* Check and update migration indices */
+    Update_Migration_Index(bm, llogfp);
 
 	return;
 }
@@ -300,9 +303,11 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
             } else {
                 /* Directed to a specific stock */
                 for(mid = 0; mid < FunctGroupArray[sp].speciesParams[num_migrate_id]; mid++){
+                    /*
                 	fprintf(bm->logFile, "FunctGroupArray[sp].scaled_FSPB[cohort] = %e\n", FunctGroupArray[sp].scaled_FSPB[cohort]);
                 	fprintf(bm->logFile, "MIGRATION[sp].InitDEN[cohort][mid] = %e\n", MIGRATION[sp].InitDEN[cohort][mid]);
                 	fprintf(bm->logFile, " adults_spawning[stock_id] = %e\n",  adults_spawning[stock_id]);
+                     */
                     adults_spawning[stock_id] += FunctGroupArray[sp].scaled_FSPB[cohort] * MIGRATION[sp].InitDEN[cohort][mid];
                 }
             }

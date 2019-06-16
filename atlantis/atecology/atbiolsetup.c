@@ -538,6 +538,11 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 				chrtstage = chrt;
 			}
 			FunctGroupArray[sp].cohort_stage[cohort] = chrtstage;
+            
+            if (FunctGroupArray[sp].cohort_stage[cohort] > FunctGroupArray[sp].numStages){
+                printf("%s has cohort_stage %d which is > numStages: %d\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].cohort_stage[cohort], FunctGroupArray[sp].numStages);
+                quit("%s has cohort_stage %d which is > numStages: %d\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].cohort_stage[cohort], FunctGroupArray[sp].numStages);
+            }
 		}
 	}
    
@@ -1461,7 +1466,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	int ij, n, sp, k, flag_sp, sp_stock_type, stock_id, nreg, qid,
-    ns, sn, rn, den, give_warn, alert_msg, fished_chrt, stage, pid;
+    ns, sn, rn, den, give_warn, alert_msg, fished_chrt, stage, pid, migID = 0;
     //int num_mig;
 	int ncells = bm->nbox;
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
@@ -1607,23 +1612,24 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 
 					for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
-						bm->totbiom[sp] += MIGRATION[sp].mortality[stage][qid] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
+                        migID = MIGRATION[sp].migrationID[stage][qid];
+						bm->totbiom[sp] += MIGRATION[sp].mortality[stage][migID] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
 								+ MIGRATION[sp].RN[n][qid]));
-						bm->totagepop[sp][n] += MIGRATION[sp].mortality[stage][qid] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
+						bm->totagepop[sp][n] += MIGRATION[sp].mortality[stage][migID] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
 						        + MIGRATION[sp].RN[n][qid]));
 
 						/*
 						fprintf(llogfp,"%s-%d qid: %d, stage: %d, totbiom: %f, FSM: %f, DEN: %f, SN: %f, RN: %f\n", 
-							FunctGroupArray[sp].groupCode, n, qid, stage, bm->totbiom[sp], MIGRATION[sp].mortality[stage][qid], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid]);
+							FunctGroupArray[sp].groupCode, n, qid, stage, bm->totbiom[sp], MIGRATION[sp].mortality[stage][migID], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid]);
 						*/
 
 						sp_abund += MIGRATION[sp].DEN[n][qid];
 
 						if (n == fished_chrt) {
-							bm->calcNstart[sp][hist_id] += MIGRATION[sp].mortality[stage][qid] * MIGRATION[sp].DEN[n][qid];
+							bm->calcNstart[sp][hist_id] += MIGRATION[sp].mortality[stage][migID] * MIGRATION[sp].DEN[n][qid];
 						}
 
-						bm->calcNstartPerPred[sp][hist_id] += MIGRATION[sp].mortality[stage][qid] * MIGRATION[sp].DEN[n][qid];
+						bm->calcNstartPerPred[sp][hist_id] += MIGRATION[sp].mortality[stage][migID] * MIGRATION[sp].DEN[n][qid];
 
 						if (MIGRATION[sp].DEN[n][qid] > bm->min_dens) {
 							anycounted++;
@@ -1801,8 +1807,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 				stage = FunctGroupArray[fgIndex].cohort_stage[cohort];
 				for (qid = 0; qid < MIGRATION[fgIndex].num_in_queue; qid++) {
-					bm->totbiom[fgIndex] += MIGRATION[fgIndex].mortality[stage][qid] * MIGRATION[fgIndex].DEN[cohort][qid];
-					bm->totagepop[fgIndex][cohort] += MIGRATION[fgIndex].mortality[stage][qid] * MIGRATION[fgIndex].DEN[cohort][qid];
+					bm->totbiom[fgIndex] += MIGRATION[fgIndex].mortality[stage][migID] * MIGRATION[fgIndex].DEN[cohort][qid];
+					bm->totagepop[fgIndex][cohort] += MIGRATION[fgIndex].mortality[stage][migID] * MIGRATION[fgIndex].DEN[cohort][qid];
 				}
 			}
 		}
@@ -3590,7 +3596,6 @@ void Check_Migration(MSEBoxModel *bm){
 	/* Set up Migration matrices for those starting outside model domain */
 	// Removed if(FunctGroupArray[sp].isVertebrate == TRUE) check as apply for all species
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		MIGRATION[sp].latest_in_queue = 0;
 		MIGRATION[sp].num_in_yr = (int)FunctGroupArray[sp].speciesParams[num_migrate_id];
         this_num_migs = 0;
         if(FunctGroupArray[sp].speciesParams[num_migrate_id] > 0){
@@ -3605,6 +3610,9 @@ void Check_Migration(MSEBoxModel *bm){
             }
         }
         MIGRATION[sp].num_in_queue = this_num_migs;
+        MIGRATION[sp].num_in_queue_done = 0;
+        
+        //fprintf(logfp,"%s has num_in_queue = %d\n", FunctGroupArray[sp].groupCode, MIGRATION[sp].num_in_queue);
 
         num_away = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
         num_mig = FunctGroupArray[sp].speciesParams[num_migrate_id];
@@ -3671,10 +3679,12 @@ void Check_Migration(MSEBoxModel *bm){
 					MIGRATION[sp].RN[b][qid] = MIGRATION[sp].InitRN[cohort][qid] / ngenes;
 					MIGRATION[sp].DEN[b][qid] = MIGRATION[sp].InitDEN[cohort][qid] / ngenes;
 
+                    /*
 					if (bm->debug && (bm->which_check == sp)) {
-						fprintf(bm->logFile, "%s-%d added %e (SN: %e RN: %e) to Migration array %d\n", FunctGroupArray[sp].groupCode, b,
+						fprintf(bm->logFile, "%s-%d added %e num (SN: %e RN: %e) to Migration array %d\n", FunctGroupArray[sp].groupCode, b,
 								MIGRATION[sp].InitDEN[b][qid], MIGRATION[sp].InitSN[b][qid], MIGRATION[sp].InitRN[b][qid], qid);
 					}
+                    */
 
 					done_it++;
 
