@@ -664,11 +664,11 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 			basecohort = (int)(floor (chrt / sp_numGeneTypes));
 			ngene = chrt - (basecohort * sp_numGeneTypes);
             
-            /*
-            if (species == bm->which_check) {
+            /**/
+            if (do_debug && (species == bm->which_check)) {
                 fprintf(llogfp, "Time: %e %s-%d has overall_checkday: %d StartDay: %d EndDay: %d next_recruit: %d Larvae: %e\n", bm->dayt, FunctGroupArray[species].groupCode, chrt, overall_checkday, EMBRYO[species].StartDay[chrt][EMBRYO[species].next_recruit], EMBRYO[species].EndDay[chrt][EMBRYO[species].next_recruit], EMBRYO[species].next_recruit, EMBRYO[species].Larvae[0][0][EMBRYO[species].next_recruit]);
             }
-            */
+            /**/
             
 			if(( overall_checkday > EMBRYO[species].StartDay[chrt][EMBRYO[species].next_recruit] ) && ( overall_checkday <= EMBRYO[species].EndDay[chrt][EMBRYO[species].next_recruit])) {
 				if(ngene_done[ngene] < 1) {
@@ -676,7 +676,7 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 					for (i = 0; i < maxstock_id; i++) {
                         
                         /*
-                        if (species == bm->which_check) {
+                        if (do_debug && (species == bm->which_check)) {
                             fprintf(llogfp, "Time: %e %s-%d ngene: %d stock %d Larvae: %e qid: %d\n", bm->dayt, FunctGroupArray[species].groupCode, chrt, ngene, i, EMBRYO[species].Larvae[i][ngene][EMBRYO[species].next_recruit], EMBRYO[species].next_recruit);
                         }
                          */
@@ -693,7 +693,7 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 					EMBRYO[species].EndDay[chrt][EMBRYO[species].next_recruit] = overall_checkday;
                     
                     /*
-                    if (species == bm->which_check) {
+                    if (do_debug && (species == bm->which_check)) {
                         fprintf(llogfp, "Time: %e %s-%d end day RESET to: %d\n", bm->dayt, FunctGroupArray[species].groupCode, chrt, EMBRYO[species].EndDay[chrt][EMBRYO[species].next_recruit]);
                     }
                      */
@@ -708,10 +708,6 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 				}
 			}
 
-            /*
-                fprintf(llogfp, "Time %e box%d-%d %s overall_checkday: %d EndDay: %d next_recruit: %d\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, overall_checkday, EMBRYO[species].EndDay[chrt][EMBRYO[species].next_recruit], EMBRYO[species].next_recruit);
-             */
-            
             if ((overall_checkday == (EMBRYO[species].EndDay[chrt][EMBRYO[species].next_recruit] + 1)) && (!chrt)){ // Only bother doing this once per gene - so do it for chrt 0
 
                 EMBRYO[species].next_recruit++;
