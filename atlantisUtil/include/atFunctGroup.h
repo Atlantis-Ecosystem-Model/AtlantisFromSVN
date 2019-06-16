@@ -397,9 +397,10 @@ typedef struct{
     int **YearsAway;
 
 	/* Information on queues */
-	int latest_in_queue;
 	int num_in_yr;
 	int num_in_queue;
+    int num_in_queue_done;
+    int **migrationID;
 
 	/* Properties while migrating - with entries in DEN/SN/RN = cohort * ngene */
 	int **returnstock;

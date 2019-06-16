@@ -389,9 +389,7 @@ int runNextTimeStep(MSEBoxModel *bm){
     
     if (do_biology) {
 
-        //printf("Time %e main StepA\n", bm->dayt);
-        
-		/* Annual biological events such as spawning and migration dates set */
+        /* Annual biological events such as spawning and migration dates set */
 		if ((bm->TofY == 0) && bm->flagday) {
 
 			if (verbose > 1)
@@ -404,28 +402,21 @@ int runNextTimeStep(MSEBoxModel *bm){
 		if (verbose > 1)
 			printf("Call migration of vertebrates\n");
 
-        //printf("Time %e main StepB\n", bm->dayt);
-        
-		/* Do any maturity updating */
+        /* Do any maturity updating */
 		Ecology_Update_Invert_Cohorts(bm, logfp);
-		Ecology_Update_Vertebrate_Cohorts(bm, logfp);
         
-        //printf("Time %e main StepC\n", bm->dayt);
+        Ecology_Update_Vertebrate_Cohorts(bm, logfp);
         
-		/* Update any scaled values such as growth rates */
+        /* Update any scaled values such as growth rates */
 		Ecology_Update_Scaled_Values(bm);
         
-        //printf("Time %e main StepD\n", bm->dayt);
-        
-		/* Calculate total vertebrates for the area and perform migrations */
+        /* Calculate total vertebrates for the area and perform migrations */
 		if (bm->fishmove)
 			Ecology_Total_Verts_And_Migration(bm, bm->dt, logfp);
 
 		Ecology_Invading_Species(bm, bm->dt, logfp);
 
-       // printf("Time %e main StepE\n", bm->dayt);
-        
-		if (fishtest) {
+        if (fishtest) {
 			Ecology_Test_Fish_Total(bm, newwctr, newlandtr, use_bm, "After vertebrate movement", logfp);
 		}
 

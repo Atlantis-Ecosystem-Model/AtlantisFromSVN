@@ -379,6 +379,7 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 	double polyp_biom = sp_biom - zooxanth_biom;
     double min_bleach_salt_sp = FunctGroupArray[guild].speciesParams[min_bleach_salt_id];
     double max_bleach_salt_sp = FunctGroupArray[guild].speciesParams[max_bleach_salt_id];
+    //double min_bleach_temp_sp = FunctGroupArray[guild].speciesParams[min_bleach_temp_id];
     int day_part = bm->flagday; // 1 = day time, 0 = night time
     int do_DHW_now = 1;
     

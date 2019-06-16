@@ -1248,6 +1248,7 @@ static void Read_Coral_Bleaching_Values(MSEBoxModel *bm, char *fileName, xmlNode
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, bleach_tempshift_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, bleach_growshift_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, bleach_temp_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_bleach_temp_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, DHW_thresh_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, threshdepth_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, depmum_scalar_id);
@@ -2246,7 +2247,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		cohort = FunctGroupArray[sp].numCohortsXnumGenes;
         maxnum = nyears * (int)FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;  // Extra one to allow for species where returns in first year are due to migrations before the model began
-        num_migs = maxnum;
+        num_migs = (int)FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;
         use_nyears = 1;
         if(FunctGroupArray[sp].speciesParams[multiyr_mig_id]) {
             maxnum = (nyears * ((int)(FunctGroupArray[sp].speciesParams[multiyr_mig_id])) * ((int)FunctGroupArray[sp].speciesParams[num_migrate_id]) + 1);  // Extra one to allow for species where returns in first year are due to migrations before the model began
@@ -2261,13 +2262,14 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
         
         MIGRATION[sp].EndDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].StartDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
+        MIGRATION[sp].migrationID = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
         
-        MIGRATION[sp].Period = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
+        MIGRATION[sp].Period = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].YearsAway = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
-        MIGRATION[sp].returnstock = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
-		MIGRATION[sp].all_go = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
-		MIGRATION[sp].mortality = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numStages, 0);
-		MIGRATION[sp].growth = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numStages, 0);
+        MIGRATION[sp].returnstock = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
+		MIGRATION[sp].all_go = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
+		MIGRATION[sp].mortality = Util_Alloc_Init_2D_Double(num_migs, FunctGroupArray[sp].numStages, 0);
+		MIGRATION[sp].growth = Util_Alloc_Init_2D_Double(num_migs, FunctGroupArray[sp].numStages, 0);
 
 		MIGRATION[sp].prop_mig = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
 		MIGRATION[sp].totprop_mig = Util_Alloc_Init_1D_Double(cohort, 0);
@@ -2277,7 +2279,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 		MIGRATION[sp].SN = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
 		MIGRATION[sp].RN = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
 
-		MIGRATION[sp].Box = Util_Alloc_Init_3D_Double(maxnum, FunctGroupArray[sp].numStages, bm->nbox, 0);
+		MIGRATION[sp].Box = Util_Alloc_Init_3D_Double(num_migs, FunctGroupArray[sp].numStages, bm->nbox, 0);
 
 		MIGRATION[sp].InitDEN = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numCohorts, 0.0);
 		MIGRATION[sp].InitSN = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numCohorts, 0.0);
