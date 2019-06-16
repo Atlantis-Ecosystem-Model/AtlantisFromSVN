@@ -2328,7 +2328,6 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
 	int sp_numGeneTypes = FunctGroupArray[species].numGeneTypes;
 	int qid = 0, mxk = 0;
 	int cid = (int)(floor(cohort / sp_numGeneTypes));
-	int currently_migrating;
 	double p_ageup;
     int num_mig = (int)(FunctGroupArray[species].speciesParams[num_migrate_id]);
     int iyr;
@@ -2372,11 +2371,9 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
 				/* See if even migrating at present */
 				if ((MIGRATION[species].Period[stage][migID] > 0) && (bm->t / 86400.0 > 0.0)) {
 					// Check to see if actually migrating right now - either just leaving, fully away, or just returning
-					currently_migrating = 0;
-                    ok_to_go_on = 0;
+					ok_to_go_on = 0;
 					if ((MIGRATION[species].Leave_Now[stage][qid] <= bm->dayt) && (bm->dayt <= MIGRATION[species].Return_Now[stage][qid] + MIGRATION[species].Period[stage][migID])){
-						currently_migrating = 1;
-                        ok_to_go_on = 1;
+						ok_to_go_on = 1;
 					}
 				} else
 					ok_to_go_on = 0;
