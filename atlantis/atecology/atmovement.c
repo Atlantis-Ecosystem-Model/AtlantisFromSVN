@@ -720,7 +720,7 @@ void Calculate_Turbid_Effects(MSEBoxModel *bm, FILE *llogfp) {
 void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int ij, k, n, qrt, sp, flagmother, flagsp, /*spjmin, spjmax, spamin =
 	 0, spamax,*/age_mat, sp_ddepend_move, day_part, localised_recruit, sn, rn, den, mig_done, spmigrate, spmigrate_done, bearlive, stage,
-			flagimposecatch, stock_id = -1, spupdatemig, do_debug, recalc_needed, decdis, do_debug2, sp_feed_while_spawn, sp_spawn_now,
+			flagimposecatch, stock_id = -1, spupdatemig, do_debug, recalc_needed, decdis, sp_feed_while_spawn, sp_spawn_now,
 			flagchannel, desired_chrt, nf, flagcontract_sp, qid, ngene, spawn_period, spawn_date, bcohort,
 			temp_sensitive_sp, salt_sensitive_sp, update_larval_distrib, updated_already, test_day, migID = 0;
 	double ldayt = bm->t / 86400.0;
@@ -751,6 +751,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	double *totad;
 	double *newden_sum;
 	double some_ice = 0.0, ice_effect;
+    int do_debug2;
 
 	updated_already = 0;
 
@@ -937,12 +938,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                 for (qid = spmigrate_done; qid < spmigrate; qid++) {
                     migID = MIGRATION[sp].migrationID[stage][qid];
                     
-					/**
+					/**/
                     if(do_debug2){
                         fprintf(llogfp, "Time: %e, Species %s-%d (stage %d) spmigrate = %d, qid: %d MIGRATION[sp].Period[stage][qid] = %d, Return_Now: %d (num_in_queue: %d, num_in_queue_done: %d)\n",
 							bm->dayt, FunctGroupArray[sp].groupCode, n, stage, spmigrate, qid, MIGRATION[sp].Period[stage][migID], MIGRATION[sp].Return_Now[stage][qid], MIGRATION[sp].num_in_queue, MIGRATION[sp].num_in_queue_done);
 					 }
-					 **/
+					 /**/
 
                     
                     if ((MIGRATION[sp].Period[stage][migID] > 0) && (bm->dayt < MIGRATION[sp].Return_Now[stage][qid]))
