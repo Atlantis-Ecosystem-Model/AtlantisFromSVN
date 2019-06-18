@@ -3302,7 +3302,7 @@ void createCoralXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, bleach_tempshift_id, "Temperature shift with new zooxanthellae", "", XML_TYPE_FLOAT, "0.0 - 1.0");
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, bleach_growshift_id, "Growth shift with new zooxanthellae", "", XML_TYPE_FLOAT, "0.0 - 1.0");
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, bleach_temp_id, "Bleaching temperature threshold", "degrees C", XML_TYPE_FLOAT, "25 - 40");
-    //Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, min_bleach_temp_id, "Minimum bleaching temperature threshold", "degrees C", XML_TYPE_FLOAT, "25");
+    Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, min_bleach_temp_id, "Minimum bleaching temperature threshold", "degrees C", XML_TYPE_FLOAT, "25");
     Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, DHW_thresh_id, "Degree heating weeks threshold", "", XML_TYPE_FLOAT, "4.0 - 12.0");
 
     Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, threshdepth_id, "Depth threshold for shifting growth state", "", XML_TYPE_FLOAT, "0.0 - 200.0");
