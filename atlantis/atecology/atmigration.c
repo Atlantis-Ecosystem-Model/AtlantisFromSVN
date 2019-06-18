@@ -55,7 +55,7 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                 sp_migrate = FALSE;
                 for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++){
                     currentID = (yr * FunctGroupArray[sp].speciesParams[num_migrate_id]) + migrationID;
-                    MIGRATION[sp].migrationID[stage][this_currentID] = migrationID;
+                    MIGRATION[sp].migrationID[stage][currentID] = migrationID;
 
                     /* If the period of this migration is not positive then move on to the next migration */
                     if (MIGRATION[sp].Period[stage][migrationID] > 0)
