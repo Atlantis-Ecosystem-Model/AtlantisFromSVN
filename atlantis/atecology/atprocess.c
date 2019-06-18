@@ -644,7 +644,7 @@ void Get_Extra_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, double
 void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, double sp, double C_sp, double mum_sp, double KL_sp, double KU_sp, double vl_sp, double ht_sp, double E1_sp, double E2_sp, double EDL_sp, double EDR_sp, int sp_feed_while_spawn, int sp_spawn_now, double chrt_mat, double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double sp_Biomass) {  // sp_Biomass is only used for aquaculture, sp is used for everything else
 	int preyID, max_hab, prey_active;
 	int kij = 0, fleet = 0;
-	int habitat;
+	int habitat, thisID;
 	long double living_prey, tot_prey, tot_prey_sq, tprey = 0, living_prey_sq,  labdet, refdet, CLEAR, step1, plant_prey, graze_live, pHscalar;
 	long double rel_scalar, catch_addition, ratio, eat_amt;
 	int ncohort, chrtstage;
@@ -1024,13 +1024,14 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 					graze_live += spCATCHGRAZEinfo[preyID][kij];
 				}
 
-				/** Check for effects on rugosity **/
+				/** Check for effects of rugosity **/
                 for (habitat = WC; habitat <= EPIFAUNA; habitat++) {
                 	if(bm->flag_adv_habitat){
                 		if (spGRAZEinfo[preyID][kij][habitat] > 0) {
 							if ((FunctGroupArray[preyID].groupType == CORAL) || (FunctGroupArray[preyID].groupType == SPONGE)) {
-
-								CORALREEF[(int) (FunctGroupArray[preyID].speciesParams[coralID_id])].RugosityEaten[kij][bm->current_box] += FunctGroupArray[preyID].cohortSpeciesParams[kij][rugosity_dec_id] * spGRAZEinfo[preyID][kij][habitat] * FunctGroupArray[sp_id].speciesParams[rugFeedScalar_id];
+                                thisID = (int) (FunctGroupArray[preyID].speciesParams[coralID_id]);
+                                
+                                CORALREEF[thisID].RugosityEaten[kij][bm->current_box] += FunctGroupArray[thisID].cohortSpeciesParams[kij][rugosity_dec_id] * spGRAZEinfo[preyID][kij][habitat] * FunctGroupArray[sp_id].speciesParams[rugFeedScalar_id];
 								// TODO: Potentially make this a nonlinear or other function of predator feeding type rather than a linear scalar
 							}
 						}
