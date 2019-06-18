@@ -384,6 +384,10 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 	int sp;
 	int like_coral = 0;
 	double sp_like, step1;
+    
+    if(verbose > 1){
+    	printf("Vertebrate_Assess_Enviro for %s\n", FunctGroupArray[guildcase].groupCode);
+    }
 
     //if(verbose)
     //    printf("Doing vertebrate_Assess_Enviro for %s in box %d\n", FunctGroupArray[guildcase].groupCode, boxin);
@@ -516,7 +520,9 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 		bm->refuge_status[guildcase][boxin][0] = 1.0;
 		bm->refuge_status[guildcase][boxin][1] = 1.0;
 	}
+    
 	return;
+    
 }
 
 /**

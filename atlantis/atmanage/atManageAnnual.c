@@ -796,6 +796,7 @@ void AMS_Tiered_Assessment(MSEBoxModel *bm, int sp, FILE *llogfp) {
 					// Do nothing as its for cross species rules see Check_Ecosystem_F_Harvest_Control_Rule();
 			break;
         case tier8:
+        case tier9:
             RBC = 0.0;
             quit("Need to add code for this tier in AMS_Tiered_Assessment()\n");
             break;
@@ -1015,8 +1016,9 @@ void AMS_Tiered_Assessment(MSEBoxModel *bm, int sp, FILE *llogfp) {
  *
  *******************************************************************************/
 void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
-	int sp, nf, tier, flagF, maxstock, nc, k;
-	double Bcurr, BrefA, BrefB, Blim, FrefA, FrefH, FTARG, F_rescale, Fcurr, calcM, calcF, Fstep1, this_mFC, counter;
+	int sp, nf, tier, flagF, maxstock, nc, k, er_case;
+	double Braw, Bcurr, BrefA, BrefB, Blim, FrefA, FrefH, FTARG, F_rescale, Fcurr, calcM, calcF, Fstep1, this_mFC, counter;
+    double est_bias, est_cv;
     // double start_N, catch_N, mort_scale;
     // int update_date;
 
@@ -1033,13 +1035,19 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* Check to see that want to use a harvest control rule */
 			tier = (int) (FunctGroupArray[sp].speciesParams[tier_id]);
+            er_case = (int) (FunctGroupArray[sp].speciesParams[estError_id]);
+            est_bias = FunctGroupArray[sp].speciesParams[estBias_id];
+            est_cv = FunctGroupArray[sp].speciesParams[estCV_id];
+            
             maxstock = FunctGroupArray[sp].numStocks;
             
             fprintf(llogfp, "Time: %e doing %s with tier %d\n", bm->dayt, FunctGroupArray[sp].groupCode, tier);
             
 			if (tier != tier_orig) {
 				/* Calculate Fcurr and update using the harvest control rule */
-				Bcurr = bm->totfishpop[sp] * bm->X_CN * mg_2_tonne;
+				Braw = bm->totfishpop[sp] * bm->X_CN * mg_2_tonne;
+                Bcurr = Assess_Add_Error(bm, er_case, Braw, est_bias, est_cv);
+                
 				BrefA = FunctGroupArray[sp].speciesParams[BrefA_id] * bm->estBo[sp];
 				BrefB = FunctGroupArray[sp].speciesParams[BrefB_id] * bm->estBo[sp];
 				Blim = FunctGroupArray[sp].speciesParams[Blim_id] * bm->estBo[sp];
@@ -1078,7 +1086,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
                 
                 */
                 
-                /** New perfect knowledge way of detmining M and F */
+                /** New perfect knowledge way of determining M and F */
                 calcF = 0.0;
                 calcM = 0.0;
                 counter = 0.0;
@@ -1095,7 +1103,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
                
                 fprintf(llogfp, "Time: %e %s has Fcurr %e\n", bm->dayt, FunctGroupArray[sp].groupCode, Fcurr);
 
-                if (tier != tier8) {
+                if (tier < tier8) {  // So not US (tier8) or Norway (tier 9)
                     /* Tier 1 - Best quantitative assessment available */
                     if (Bcurr >= BrefA) {
                         /* Greater than BrefA (e.g. B48) so use F48 */
@@ -1133,8 +1141,12 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
                 if(!Fcurr && FTARG) {
                     F_rescale = FunctGroupArray[sp].speciesParams[F_restart_id];
                 } else if (tier != tier8) {
-                    Fstep1 = Fcurr / FunctGroupArray[sp].speciesParams[maxmFC_id] * 365.0;  // As Fcurr is annual but mFC is daily
-                    F_rescale = Fstep1 * (FTARG / (Fcurr + small_num));  // Re-scale existing F
+                    Fstep1 = Fcurr / (FunctGroupArray[sp].speciesParams[maxmFC_id] * 365.0);  // As Fcurr is annual but mFC is daily
+                    if (tier != tier9) {
+                        F_rescale = Fstep1 * (FTARG / (Fcurr + small_num));  // Re-scale existing F
+                    } else {
+                        F_rescale = Fstep1 * (FTARG / (FrefA + small_num));  // Norwegian way of doing it - to avoid overcatch during spin-up phase
+                    }
                 } else {
                     /* In tier 8 version rescaling vs FrefA - although applied vs mFC 
                      so just in case the user has not entered FrefA for mFC do a two step rescaling here */

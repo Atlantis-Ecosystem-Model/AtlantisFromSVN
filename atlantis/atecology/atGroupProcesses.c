@@ -1320,7 +1320,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
     if(bm->flagIsEstuary)
         sed_level = tracerArray[SED_i];
     
-	if ( FunctGroupArray[guild].groupAgeType == BIOMASS )
+    if ( FunctGroupArray[guild].groupAgeType == BIOMASS )
 		spawn_now = 0;
 	else
 		spawn_now = (int) (EMBRYO[guild].Spawn_Now[cohort][EMBRYO[guild].next_spawn]);

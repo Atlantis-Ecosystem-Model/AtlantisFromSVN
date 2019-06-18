@@ -129,7 +129,8 @@ typedef enum {
     SP_POLLUTE_IMPACTED = 47,
     SP_HORIZONATAL_MOVE_OR_DISTRIB = 48,
     SP_FED = 49,
-    SP_SPONGE = 50
+    SP_SPONGE = 50,
+	SP_POP_LIM = 51,	/* infauna and filter feeders */
 } ATL_SPECIES_PARAM_TYPES;
 
 

@@ -156,8 +156,6 @@ void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
         bm->RBCestimation.RBCspeciesParam[species][MaxConvergCrit_id] = Read_SS3_Par_File(bm, folderName);
 		_chdir("..");
 	}
-
-	printf("got to here\n");
 }
 
 //******************************************************************************

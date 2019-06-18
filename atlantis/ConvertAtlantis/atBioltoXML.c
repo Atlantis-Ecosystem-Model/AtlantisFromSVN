@@ -2586,7 +2586,6 @@ void createPrimaryProduceXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPt
         Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, sponge_overgrow_id, "Rate overgrowth of sponge", "d-1", XML_TYPE_FLOAT, "");
         Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, sponge_compete_id, "Limitation to sponge growth from corals and macroalgae", " ", XML_TYPE_FLOAT, "");
     }
-
 }
 
 void createBacteriaXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr groupingNode) {
@@ -2725,12 +2724,13 @@ void createMigrationXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, num_migrate_id,
 			"Flags for species migration out of model domain (enter juveniles and adults separately for age structured groups), 0=always remain within the model domain, 1+=migrate in/out of the model",
 			"", XML_TYPE_INTEGER, "0");
+    
     if(bm->flag_multiyr_migs)
         Create_Species_ParamXML(bm, fileName, fp, groupingNode, multiyr_mig_id,
             "Flags for species multiyear migration out of model domain: 0=always remain within the model domain or only migrate annually, 1+=migrate in/out of the model over periods of multiple years",
             "", XML_TYPE_INTEGER, "0");
     
-	Parse_File(bm, fp, fileName, groupingNode, "MigrateIOBox", "^MigIOBox_",
+    Parse_File(bm, fp, fileName, groupingNode, "MigrateIOBox", "^MigIOBox_",
 			"Proportion from each box in the model that exit when group migrates out of the model domain (default value will be 0.0 except for the few cells along the boundary where the group can flow out of the model. Juv stands for juveniles and ad for adults (treated seperately in the model so separate entries for them are given here)",
 			"", XML_TYPE_FLOATARRAY, bm->nbox, FALSE, InitMigrateIOBoxXML, MigrateIOBoxXMLFunction);
 	Parse_File(bm, fp, fileName, groupingNode, "MigrateReturn", "_Migrate_Return$",
@@ -2847,9 +2847,9 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 			XML_TYPE_FLOATARRAY, -1, TRUE, InitAdJuvVertSpeciesXML, pStockXMLFunction);
 
     if(bm->flagIsEstuary) {
-        childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Turbidity", "Effect of turbidity on predation", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, turbid_refuge_id, "Flag indictaing whether the species uses turbidity as a refuge in predation", "", XML_TYPE_INTEGER, "");
         
-        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, turbid_refuge_id, "Flag indictaing whether the species uses turbidity as a refuge in predation", "", XML_TYPE_INTEGER, "");
+        childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Turbidity", "Effect of turbidity on predation", "", "");
         
         Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGroupingNode, L_turbid_id, "turbidity effect coefficient", "", XML_TYPE_FLOATARRAY, "", SpeciesXMLFunction);
         Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGroupingNode, a_turbid_id, "turbidity effect exponent", "", XML_TYPE_FLOATARRAY, "", SpeciesXMLFunction);
@@ -3410,11 +3410,13 @@ void createCoralXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, bleach_temp_id, "Bleaching temperature threshold", "degrees C", XML_TYPE_FLOAT, "25 - 40");
     Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, min_bleach_temp_id, "Minimum bleaching temperature threshold", "degrees C", XML_TYPE_FLOAT, "25");
     Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, DHW_thresh_id, "Degree heating weeks threshold", "", XML_TYPE_FLOAT, "4.0 - 12.0");
-
     Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, threshdepth_id, "Depth threshold for shifting growth state", "", XML_TYPE_FLOAT, "0.0 - 200.0");
     Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, depmum_scalar_id, "Scalar for shifting growth state", "", XML_TYPE_FLOAT, "0.0 - 2.0");
     
-	/* Other coral related */
+    Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, min_bleach_salt_id, "Minimum bleaching salinity threshold", "ppt", XML_TYPE_FLOAT, "40");
+    Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, max_bleach_salt_id, "Maximum bleaching salinity threshold", "ppt", XML_TYPE_FLOAT, "45");
+    
+    /* Other coral related */
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, prop_zooxanth_id, "Proportion of coral biomass that is zooxanthellae", "", XML_TYPE_FLOAT, "0.0 - 1.0");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, HostRemin_id, "Remineralisation rate of host respiration", "d-1", XML_TYPE_FLOAT, "0.0 - 1.0");
 

@@ -612,10 +612,9 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		/* Salinity is no longer scaled now - this is done when its read in *.
 		 */
 		current_SALT = Y1[Salinity_i];
-        
         if ((Y1[Salinity_i] > 40) || (Y1[Salinity_i] < 0)){
             fprintf(stderr,"Time: %e, box: %d, current_SALT: %e\n", bm->dayt, pBox->n, current_SALT );
-            
+
             warn("Your ocean is a bit off salt wise. Time %e, box %d, Salinity is %e\n", bm->dayt, pBox->n, current_SALT );
         }
 
@@ -754,6 +753,8 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
     }
     current_PH = ans_pH;
 
+    //fprintf(llogfp, "Time: %e box%d-%d containsCoral: %d flagmodelArag: %d\n", bm->dayt, bm->current_box, bm->current_layer, bm->containsCoral, bm->flagmodelArag);
+    
     if(bm->containsCoral){
         switch(bm->flagmodelArag) {
             case no_arag:
@@ -761,6 +762,8 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
                 break;
             case ts_arag:
                 current_ARAG = Y1[AragoniteSat_i];
+                
+                //fprintf(llogfp, "Time: %e box%d-%d current_ARAG: %e\n", bm->dayt, bm->current_box, bm->current_layer, current_ARAG);
                 break;
             case model_arag:
                 ans_carbonate = bm->Karag_A / (1.0 + bm->Karag_B * exp(-bm->Karag_C * (ans_pH - bm->Karag_pH)));

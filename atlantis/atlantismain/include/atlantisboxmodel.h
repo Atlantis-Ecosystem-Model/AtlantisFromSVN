@@ -1273,6 +1273,7 @@ typedef enum {
 #define tier6 6
 #define tier7 7
 #define tier8 8
+#define tier9 9
 
 #define orig_tier_rule 1
 #define new_tier_rule 2
@@ -1646,6 +1647,9 @@ typedef enum {
 	flagimpose_id,
 	basketSP_id, /* Flag to indicate whether a basket quota member */
 	tier_id, /* Harvest management assessment tire */
+    estError_id, /* FLag indicating broken stick perfect knowledge error typew */
+    estCV_id, /* FLag indicating broken stick perfect knowledge bias typew */
+    estBias_id, /* FLag indicating broken stick perfect knowledge error level typew */
 	coType_id,
 	isbiogenhab_id,
 	Age50pcntV_id,

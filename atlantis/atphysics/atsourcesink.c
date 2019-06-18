@@ -98,7 +98,6 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
     else
         ask_t = bm->t;
 
-    
     if (verbose)
 		fprintf(stderr, "Entering sourceSink\n");
 
@@ -112,15 +111,15 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 	for (i = 0; i < bm->ntracer; i++)
 		bm->atPhysicsModule->totinp[i] = 0;
 
-	/* Loop over point source/sinks */
+    /* Loop over point source/sinks */
 	for (s = 0; s < bm->npss; s++) {
 		PointSourceSink *pss = &bm->pss[s];
 		int b = pss->e1;
 		int k = pss->e3;
 		Box *bp = &bm->boxes[b];
 		double vol = bp->volume[k];
-
-		if (bp->type == BOUNDARY || bp->type == LAND)
+        
+        if (bp->type == BOUNDARY || bp->type == LAND)
 			continue;
 
 		if (pss->watertsid >= 0) {
@@ -231,18 +230,18 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 	 * integral over the box area might be better in the long run
 	 */
 
-	/* Precipitation  - input file is in mm day -1. - divide by 86400 to get rainfall per second.
+    /* Precipitation  - input file is in mm day -1. - divide by 86400 to get rainfall per second.
 	 * Divide by 1000 to get rainfall in m per second. */
 	vol = fw_area_input(bm, bm->precip, bm->precip_id, 1.0 / (1000.0 * 86400.0), newwattr);
 	if (bm->waterid >= 0)
 		bm->atPhysicsModule->totinp[bm->waterid] += vol;
 
-	/* Evaporation - note negative scale factor */
+    /* Evaporation - note negative scale factor */
 	vol = fw_area_input(bm, bm->evap, bm->evap_id, -1.0 / (1000.0 * 86400.0), newwattr);
 	if (bm->waterid >= 0)
 		bm->atPhysicsModule->totinp[bm->waterid] += vol;
 
-	/* Area tracer inputs in to surface water column layer.
+    /* Area tracer inputs in to surface water column layer.
 	 * It is assumed that no water is associated with these
 	 * inputs (they are hence specified as mass per unit
 	 * area per unit time).
@@ -293,7 +292,7 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
     if (bm->t >= bm->inputs_toutNext){
         writeInputs(bm->atPhysicsModule->inpfp, bm, bm->atPhysicsModule->totinp);
     }
-    
+
 }
 
 /*

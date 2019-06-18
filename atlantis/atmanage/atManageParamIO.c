@@ -755,7 +755,19 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "TAC_Parameters/Reference_Points",childGroupingNode, no_checking, "estBo", &bm->estBo, bm->K_num_tot_sp) == FALSE){
 		quit("Error: Unable to find parameter 'TAC_Parameters/Reference_Points/estBo' in input file %s\n",  fileName);
 	}
-	if(	Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "TAC_Parameters/Reference_Points",childGroupingNode, no_checking, "Fref", &FrefAi, bm->K_num_tot_sp) == FALSE){
+    if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "TAC_Parameters/Reference_Points",childGroupingNode, no_checking, "estError", &estErrori, bm->K_num_tot_sp) == FALSE){
+        quit("Error: Unable to find parameter 'TAC_Parameters/Reference_Points/estError' in input file %s\n",  fileName);
+    }
+    if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "TAC_Parameters/Reference_Points",childGroupingNode, no_checking, "estCV", &estCVi, bm->K_num_tot_sp) == FALSE){
+        quit("Error: Unable to find parameter 'TAC_Parameters/Reference_Points/estCV' in input file %s\n",  fileName);
+    }
+    if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "TAC_Parameters/Reference_Points",childGroupingNode, no_checking, "estBias", &estBiasi, bm->K_num_tot_sp) == FALSE){
+        quit("Error: Unable to find parameter 'TAC_Parameters/Reference_Points/estBias' in input file %s\n",  fileName);
+    }
+    
+    
+    
+    if(	Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "TAC_Parameters/Reference_Points",childGroupingNode, no_checking, "Fref", &FrefAi, bm->K_num_tot_sp) == FALSE){
 		quit("Error: Unable to find parameter 'TAC_Parameters/Reference_Points/Fref' in input file %s\n",  fileName);
 	}
     if(	Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "TAC_Parameters/Reference_Points",childGroupingNode, no_checking, "Fref_High", &FrefHi, bm->K_num_tot_sp) == FALSE){
@@ -766,7 +778,7 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
     }
 
     Util_XML_Read_Species_Param(bm, fileName, groupingNode, tier_id);
-
+    
 	Util_XML_Read_Fishery_Group_Param(bm, fileName, groupingNode, trip_lim_id);
 	Util_XML_Read_Fishery_Group_Param(bm, fileName, groupingNode, TAC_id);
 

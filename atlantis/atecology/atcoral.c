@@ -8,10 +8,8 @@
  Created:	2/10/2013
  Purpose:	C file for process dealing with coral model developed by Mariska and Beth 2013
  Revisions:
+            17/07/2018  Beth Fulton - Added sponge processes
  
-    17/07/2018  Beth Fulton - Added sponge processes
-
-
  **/
 
 /*  Open library routines */
@@ -281,7 +279,7 @@ void Coral_Limiting_Growth_Factors(MSEBoxModel *bm, FILE *llogfp, int guild, int
 }
 
 /**
- *	\brief Coral metabolic, consumption and waste processes. Also contains sponge growth - including Si limitation of heterotrophic sponges
+ *	\brief Coral metabolic, consumption and waste processes for heterotrophic feeding of Corals. Also contains sponge growth - including Si limitation of heterotrophic sponges
  *
  */
 void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double SPmax, double IRR,
@@ -296,7 +294,7 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	double prop_light_feed = FunctGroupArray[guild].speciesParams[PropLightFeed_id];
 	double prop_feeding = 1.0;
 	double sp_GrazeFeed = 0.0;
-
+    
     double Vmax_deltaSi = FunctGroupArray[guild].speciesParams[Vmax_deltaSi_id]; /* This and the below ones are for Si limitation */
     double Km_deltaSi = FunctGroupArray[guild].speciesParams[Km_deltaSi_id];
     double delta_Si = 1.0;
@@ -362,10 +360,11 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	FunctGroupArray[guild].grazing[cohort] = (double)FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL + sp_GrazeFeed;
 	FunctGroupArray[guild].growth[cohort] += (((E_SP * ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL) * prop_feeding * delta_Si) * smLayerThick);  // epibenthos need to set back to m-2
 
+    /*
     if( (guild == bm->which_check) && (bm->dayt > bm->checkstart) && (bm->current_box == bm->checkbox )) {
         fprintf(llogfp, "Time: %e box%d-%d %s-%d growth: %e, E_SP: %e, Graze:ive: %e sp_GrazeFeed: %e, EDR_SP: %e SPgrazeDR: %e EDL_SP: %e SPgrazeDL: %e prop_feeding: %e smLayerThick: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].growth[cohort], E_SP, ((double)FunctGroupArray[guild].GrazeLive[cohort]), sp_GrazeFeed, EDR_SP, SPgrazeDR, EDL_SP, SPgrazeDL, prop_feeding, smLayerThick);
     }
-    
+    */
 
 	if(!_finite(FunctGroupArray[guild].growth[cohort])){
         printf("Time: %e box%d-%d %s-%d growth: %e, E_SP: %e, Graze:ive: %e sp_GrazeFeed: %e, EDR_SP: %e SPgrazeDR: %e EDL_SP: %e SPgrazeDL: %e prop_feeding: %e smLayerThick: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].growth[cohort], E_SP, ((double)FunctGroupArray[guild].GrazeLive[cohort]), sp_GrazeFeed, EDR_SP, SPgrazeDR, EDL_SP, SPgrazeDL, prop_feeding, smLayerThick);
@@ -429,6 +428,7 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 	double polyp_biom = sp_biom - zooxanth_biom;
     double min_bleach_salt_sp = FunctGroupArray[guild].speciesParams[min_bleach_salt_id];
     double max_bleach_salt_sp = FunctGroupArray[guild].speciesParams[max_bleach_salt_id];
+    //double min_bleach_temp_sp = FunctGroupArray[guild].speciesParams[min_bleach_temp_id];
     int day_part = bm->flagday; // 1 = day time, 0 = night time
     int do_DHW_now = 1;
     
@@ -520,12 +520,10 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 	}
     
     /* Salinity related bleaching 
-     
      TODO: Refine this based on literature
-     
      */
     if ((current_SALT < min_bleach_salt_sp) || (current_SALT > max_bleach_salt_sp)) {
-
+        
         /* Find proportion bleaching */
         prop_bleaching = bleach_rate;
         CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] -= prop_bleaching;
@@ -548,10 +546,10 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
         bleaching_has_occurred[guild] = 1;
         
         /*
-        if((bm->current_box == bm->checkbox) && (guild == 56)){
-            fprintf(llogfp, "Time: %e box%d-%d %s-%d mort: %e lost_biom: %e dead_biom: %e current_SALT: %e min_bleach_salt_sp: %e, max_bleach_salt_sp: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].mortality[cohort], lost_biom, dead_biom, current_SALT, min_bleach_salt_sp, max_bleach_salt_sp);
-        }
-        */
+         if((bm->current_box == bm->checkbox) && (guild == 56)){
+         fprintf(llogfp, "Time: %e box%d-%d %s-%d mort: %e lost_biom: %e dead_biom: %e current_SALT: %e min_bleach_salt_sp: %e, max_bleach_salt_sp: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].mortality[cohort], lost_biom, dead_biom, current_SALT, min_bleach_salt_sp, max_bleach_salt_sp);
+         }
+         */
     }
 
 	/* Deal with any recovery of zooxanthellae by host polys post bleaching */
@@ -763,6 +761,7 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                 /* Find final state - bringing in grazers */
                 //ans = (delta_rug + LocalRugosity) - rug_erode_grazers;
                 ans = delta_rug - rug_erode_grazers;   // Exclude LocalRugosity as returning a flux so that will be added to LocalRugosity anyways                
+                
             }
             
             if (bm->flag_georugosity) {
@@ -823,11 +822,11 @@ double Coral_Space_Competition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
     int stage = FunctGroupArray[guild].cohort_stage[cohort];
     int is_sponge = 0;
     
-    if ( FunctGroupArray[guild].groupType == SPONGE )
+    if ( FunctGroupArray[guild].groupType == SPONGE ){
         is_sponge = 1;
-    
-    
-	/* Find macralgal competitors */
+    }
+
+    /* Find macralgal competitors */
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if (FunctGroupArray[sp].isCover == TRUE) {
 			if(FunctGroupArray[sp].groupType == PHYTOBEN) {
@@ -835,6 +834,13 @@ double Coral_Space_Competition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
                     compete_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[sponge_compete_id]);
                 else
                     compete_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[coral_compete_id]);
+                
+                /*
+                fprintf(llogfp, "Time: %e box%d-%d %s-%d compete_space %e as %s cover: %e coral_compete: %e\n",
+                        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, compete_space, FunctGroupArray[sp].groupCode,
+                       boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer], FunctGroupArray[sp].speciesParams[coral_compete_id]);
+                 */
+                
 			} else if(bm->flag_competing_epiff && (bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID] <= 0.0)){
                 compete_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * fabs(bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID]));
             }
@@ -846,6 +852,13 @@ double Coral_Space_Competition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
                     facilitate_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[sponge_compete_id]);
                 else
                     facilitate_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[coral_compete_id]);
+
+                /*
+                fprintf(llogfp, "Time: %e box%d-%d %s-%d facilitate_space %e as %s cover: %e coral_compete: %e\n",
+                        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, facilitate_space, FunctGroupArray[sp].groupCode,
+                        boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer], FunctGroupArray[sp].speciesParams[coral_compete_id]);
+                */
+
 			} else if(bm->flag_competing_epiff && (bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID] > 0.0)){
                 facilitate_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * bm->HABITATlike[guild][stage][FunctGroupArray[sp].coverID]);
             }

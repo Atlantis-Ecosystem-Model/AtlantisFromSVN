@@ -169,7 +169,7 @@ FILE * Init_Econ_Ind_File(MSEBoxModel *bm) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Econ_Meas_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time Fishery Subfleet");
 
 	/* Economic performance measures */
@@ -246,9 +246,9 @@ FILE * Init_Effort_Schedule_File(MSEBoxModel *bm) {
 
     /** Create file **/
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
-	quit("Init_Effort_Schedule_File: Can't open %s\n",fname);
+	    quit("Init_Effort_Schedule_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time Fishery Subfleet Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\n");
 
 	/* Return file pointer */
@@ -270,7 +270,7 @@ FILE * Init_Real_Effort_Schedule_File(MSEBoxModel *bm) {
 
     /** Create file **/
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
-	quit("Init_Real_Effort_Schedule_File: Can't open %s\n",fname);
+	    quit("Init_Real_Effort_Schedule_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
 	fprintf(fid, "Time Fishery Subfleet Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\n");
@@ -377,7 +377,7 @@ FILE * Init_Trades_File(MSEBoxModel *bm) {
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("Init_Trades_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time Group Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\n");
 
 	/* Return file pointer */
@@ -517,9 +517,9 @@ FILE * Init_Port_Meas_File(MSEBoxModel *bm) {
 
     /** Create file **/
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
-    	quit("Init_Port_Meas_File: Can't open %s\n",fname);
+        quit("Init_Port_Meas_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time Port");
 
 	/* Economic performance measures */
@@ -572,9 +572,9 @@ FILE * Init_Price_File(MSEBoxModel *bm) {
 
     /** Create file **/
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
-    	quit("Init_Price_File: Can't open %s\n",fname);
+        quit("Init_Price_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time Fleet Subfleet");
 
 	/* Sale prices */
@@ -661,9 +661,9 @@ FILE * Init_Deemed_Value_File(MSEBoxModel *bm) {
 
     /** Create file **/
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
-    	quit("Init_Deemed_Value_File: Can't open %s\n",fname);
+        quit("Init_Deemed_Value_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time Fleet Subfleet");
 
 	/* Deemed values */
@@ -723,9 +723,9 @@ FILE * Init_QuotaAlloc_File(MSEBoxModel *bm) {
 
     /** Create file **/
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
-    	quit("Init_QuotaAlloc_File: Can't open %s\n",fname);
+        quit("Init_QuotaAlloc_File: Can't open %s\n",fname);
 
-	/** Write column headers **/
+    /** Write column headers **/
 	fprintf(fid, "Time Fishery ");
 
 	/* Species quota name */
@@ -831,9 +831,9 @@ FILE * Init_Trade_Matrix_File(MSEBoxModel *bm) {
 
     /** Create file **/
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
-    	quit("Init_Trade_Matrix_File: Can't open %s\n",fname);
+        quit("Init_Trade_Matrix_File: Can't open %s\n",fname);
 
-	/** Write column headers **/
+    /** Write column headers **/
 	fprintf(fid, "Time Seller Species ");
 
 	/* Fishery name for amount traded */
@@ -927,9 +927,9 @@ FILE * Init_Temporal_Catch_File(MSEBoxModel *bm) {
 
     /** Create file **/
     if( (fid=Util_fopen(bm, fname, "w")) == NULL )
-    	quit("Init_Temporal_Catch_File: Can't open %s\n",fname);
+        quit("Init_Temporal_Catch_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time Fleet Subfleet Month");
 
 	/* Catches */

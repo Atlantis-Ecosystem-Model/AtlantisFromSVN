@@ -69,11 +69,11 @@ int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug
 				(int)(bm->FISHERYprms[nf][fisheriesactive_id]));
 	}
 	**/
-
+    
 	/* Check for use of fishing mortalities */
 	flagF = (int) (bm->SP_FISHERYprms[sp][nf][flagF_id]);
 
-	/* To short cut the loop when can't catch anything skip ahead - including when no incidental
+    /* To short cut the loop when can't catch anything skip ahead - including when no incidental
 	 mortality don't continue longer than is necessary for targeted fishing */
 	if ((!flagimposecatch) && (!bm->SP_FISHERYprms[sp][nf][q_id]) && (!depend_dis) && (!flagF) && (!bm->flagincidmort && (bm->FISHERYtarget[nf][sp] < 1)))
 		return -1;
@@ -85,7 +85,7 @@ int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug
 	if (!(int) (bm->FISHERYprms[nf][fisheriesactive_id])) {
 		return -1;
 	}
-
+    
 	/* Deal with aquaculture species first */
 	if (FunctGroupArray[sp].isCultured){
 		*SPtoFC = Get_Aquaculture_Harvest(bm, sp, chrt, stage, nf, Biom, llogfp);
@@ -255,7 +255,7 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 
 	sel_curve = (int) (bm->FISHERYprms[nf][selcurve_id]);
 
-	if( bm->flag_sel_with_mFC) {
+    if( bm->flag_sel_with_mFC) {
 
         /* Calculate selectivity - size based only applies to vertebrates not the biomass pool invertebrates */
 		//sel = Get_Selectivity(bm, sp, stage, nf, li, sel_curve, 0.0, 0.0); // Replaced with Get_Catch_Selectivity() for consistency with other fishing options

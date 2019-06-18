@@ -684,7 +684,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->decay_wc == 1 || bm->decay_sed == 1)
 		decayBM(bm, newwctr, newsedtr);
 
-	/* Resuspension, sediments.
+    /* Resuspension, sediments.
 	 * This should be done before settling so that coarse
 	 * particles which are resuspended immediately fall
 	 * out again and are not transported elsewhere in
@@ -699,7 +699,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	 */
 	if (bm->settling == 1)
 		settleBMwc(bm, newwctr, newsedtr, llogfp);
-
+    
     /* FIX - Compaction, sediments */
 
 	/* Bioirrigation */
@@ -755,8 +755,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->advect_diffusion == 1)
 		transportBM(bm, newwctr, llogfp);
 
- 	/* Temperature forcing in the water column.
-	 */
+ 	/* Temperature forcing in the water column. */
 	if (bm->use_tempfiles){
 		tracerForcingBM(bm, newwctr,newsedtr,  &(bm->tempinput));
 	}
@@ -782,7 +781,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
     /* Apply the scalars */
 	Ecology_Apply_Environ_Scalars(bm, newwctr, newsedtr);
     
-	/* Update eddy values */
+    /* Update eddy values */
 	if(bm->use_eddy_NC == FALSE)
 		Eddy_Strength_Update(bm);
     
@@ -790,7 +789,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	 is still in whack before continuing */
 	Saturation_Check(bm, newwctr, newsedtr);
 
-	/* Ice state check */
+    /* Ice state check */
 	if(bm->ice_on){
 		Get_Ice(bm, llogfp);
 	}

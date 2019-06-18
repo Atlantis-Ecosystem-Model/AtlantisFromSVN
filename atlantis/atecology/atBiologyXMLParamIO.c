@@ -265,7 +265,7 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 
 		break;
 	default:
-		quit("paramID not found = %d\n", paramID);
+		quit("Read_Cohort_Species_Param_Values paramID not found = %d\n", paramID);
 		break;
 	}
 }
@@ -355,7 +355,7 @@ static void Read_Spawn_Species_Param_Values(MSEBoxModel *bm, char *fileName, xml
 		break;
     */
 	default:
-		quit("paramID not found = %d\n", paramID);
+		quit("Read_Spawn_Species_Param_Values paramID not found = %d\n", paramID);
 		break;
 	}
 }
@@ -1222,7 +1222,6 @@ static void Read_Primary_Producer_Values(MSEBoxModel *bm, char *fileName, xmlNod
         Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, sponge_overgrow_id);
         Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, sponge_compete_id);
     }
-    
 }
 
 static void Read_Bacteria_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
@@ -1263,13 +1262,13 @@ static void Read_Coral_Bleaching_Values(MSEBoxModel *bm, char *fileName, xmlNode
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, bleach_tempshift_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, bleach_growshift_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, bleach_temp_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_bleach_temp_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, DHW_thresh_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, threshdepth_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, depmum_scalar_id);
     
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_bleach_salt_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_bleach_salt_id);
-
 
 }
 
@@ -1342,9 +1341,8 @@ static void Read_Coral_Rugosity_Values(MSEBoxModel *bm, char *fileName, xmlNodeP
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rug_bleacherode_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, colony_ha_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rug_erode_sponge_id);
-    
-    
-	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, rugosity_inc_id);
+
+    Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, rugosity_inc_id);
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, rugosity_dec_id);
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, colony_diam_id);
 
@@ -2245,8 +2243,10 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, num_migrate_id);
 
-    if(bm->flag_multiyr_migs)
+    if(bm->flag_multiyr_migs){
+        printf("Doing read in of multiyr_mig_id\n");
         Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, multiyr_mig_id);
+    }
     
     bm->K_max_num_migration = 0;
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
@@ -2257,36 +2257,36 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 	}
 
 	// Create MIGRATION data structure
-	//printf("Creating MIGRATION arrays\n");
+	printf("Creating MIGRATION arrays\n");
 
 	MIGRATION = (MigrationStruct *) malloc(sizeof(MigrationStruct) * (size_t)(bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		cohort = FunctGroupArray[sp].numCohortsXnumGenes;
 		maxnum = (int)FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;
         maxnum = nyears * (int)FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;  // Extra one to allow for species where returns in first year are due to migrations before the model began
-        num_migs = maxnum;
+        num_migs = (int)FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;
         use_nyears = 1;
         if(FunctGroupArray[sp].speciesParams[multiyr_mig_id]) {
-            maxnum *= (nyears + FunctGroupArray[sp].speciesParams[multiyr_mig_id]);  // Extra one to allow for species where returns in first year are due to migrations before the model began
+            maxnum = (nyears * ((int)(FunctGroupArray[sp].speciesParams[multiyr_mig_id])) * ((int)FunctGroupArray[sp].speciesParams[num_migrate_id]) + 1);  // Extra one to allow for species where returns in first year are due to migrations before the model began
             use_nyears = nyears;
+            
+            warn("maxnum set to %d for %s - as nyears: %d, multiyr_mig: %d, num_migrate: %d\n", maxnum, FunctGroupArray[sp].groupCode, nyears, ((int)(FunctGroupArray[sp].speciesParams[multiyr_mig_id])), ((int)FunctGroupArray[sp].speciesParams[num_migrate_id]) );
         }
-        
+
         MIGRATION[sp].aging = Util_Alloc_Init_2D_Double(use_nyears, cohort, 0.0);
-		MIGRATION[sp].EndDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
-		MIGRATION[sp].StartDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
-		MIGRATION[sp].Leave_Now = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
-		MIGRATION[sp].Return_Now = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
-		MIGRATION[sp].Period = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
-		
+        MIGRATION[sp].Leave_Now = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, MAXINT);
+        MIGRATION[sp].Return_Now = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, MAXINT);
+        
         MIGRATION[sp].EndDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].StartDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
+        MIGRATION[sp].migrationID = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
         
-        MIGRATION[sp].Period = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
+        MIGRATION[sp].Period = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].YearsAway = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
-        MIGRATION[sp].returnstock = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
-		MIGRATION[sp].all_go = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
-		MIGRATION[sp].mortality = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numStages, 0);
-		MIGRATION[sp].growth = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numStages, 0);
+        MIGRATION[sp].returnstock = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
+		MIGRATION[sp].all_go = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
+		MIGRATION[sp].mortality = Util_Alloc_Init_2D_Double(num_migs, FunctGroupArray[sp].numStages, 0);
+		MIGRATION[sp].growth = Util_Alloc_Init_2D_Double(num_migs, FunctGroupArray[sp].numStages, 0);
 
 		MIGRATION[sp].prop_mig = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
 		MIGRATION[sp].totprop_mig = Util_Alloc_Init_1D_Double(cohort, 0);
@@ -2296,14 +2296,14 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 		MIGRATION[sp].SN = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
 		MIGRATION[sp].RN = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
 
-		MIGRATION[sp].Box = Util_Alloc_Init_3D_Double(maxnum, FunctGroupArray[sp].numStages, bm->nbox, 0);
+		MIGRATION[sp].Box = Util_Alloc_Init_3D_Double(num_migs, FunctGroupArray[sp].numStages, bm->nbox, 0);
 
 		MIGRATION[sp].InitDEN = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numCohorts, 0.0);
 		MIGRATION[sp].InitSN = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numCohorts, 0.0);
 		MIGRATION[sp].InitRN = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numCohorts, 0.0);
 
 	}
-
+    
 	Read_MigrateIO_Box_XML(bm, fileName, attributeGroupNode);
 
 	Read_MigrateIO_XML(bm, fileName, attributeGroupNode, "MigrateReturn", Return_id);
@@ -2313,7 +2313,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
     if (bm->flag_multiyr_migs)
         Read_MigrateIO_XML(bm, fileName, attributeGroupNode, "MigrateYearsAway", YearsAway_id);
 
-	k_migslow = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "k_migslow");
+    k_migslow = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "k_migslow");
 
 	Read_MigrateIO_XML(bm, fileName, attributeGroupNode, "MigrateStockReturn", returnstock_id);
 	Read_MigrateIO_XML(bm, fileName, attributeGroupNode, "MigrateProportionIncrease", FSMG_id);
@@ -3147,11 +3147,14 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	}
 
     if(bm->flagIsEstuary) {
-        attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Turbidity");
+       
         Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, turbid_refuge_id);
-        Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, L_turbid_id);
-        Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, a_turbid_id);
-        Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, b_turbid_id);
+        
+        attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Turbidity");        
+        Read_Cohort_Species_Param_Values(bm, fileName, attributeGroup, L_turbid_id);
+        Read_Cohort_Species_Param_Values(bm, fileName, attributeGroup, a_turbid_id);
+        Read_Cohort_Species_Param_Values(bm, fileName, attributeGroup, b_turbid_id);
+                
     }
 
 	if(bm->containsMammals == TRUE  && bm->flag_fisheries_on){

@@ -494,10 +494,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
     sprintf(paramStrings[acidsoil_growth_lim_id], "%s", "_acidsoil_growth_lim");
     sprintf(paramStrings[acidif_growth_lim_id], "%s", "_acidif_growth_lim");
     sprintf(paramStrings[pH_threshold_id], "%s", "_pH_threshold");
-    
     sprintf(paramStrings[min_bleach_salt_id], "%s", "_min_bleach_salt");
     sprintf(paramStrings[max_bleach_salt_id], "%s", "_max_bleach_salt");
-
     sprintf(paramStrings[kirr_base_id], "%s", "_kirr_base");
     sprintf(paramStrings[clearing_damage_rate_id], "%s", "_clearing_damage_rate");
     sprintf(paramStrings[competitor_crowding_K_id], "%s", "_competitor_crowding_K");
@@ -506,9 +504,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
     sprintf(paramStrings[RD_a_id], "%s", "_RD_a");
     sprintf(paramStrings[flag_enable_irrad_id], "%s", "_flag_enable_irrad");
     sprintf(paramStrings[flag_explicit_feed_id], "%s", "_flag_explicit_feed");
-
 	sprintf(paramStrings[rugFeedScalar_id], "%s", "_rugFeedScalar");
-	sprintf(paramStrings[HostRemin_id], "%s", "_HostRemin");
+
+    sprintf(paramStrings[HostRemin_id], "%s", "_HostRemin");
 	sprintf(paramStrings[calcifRefBaseline_id], "%s", "_calcifRefBaseline");
 	sprintf(paramStrings[calcifTconst_id], "%s", "_calcifTconst");
 	sprintf(paramStrings[calcifTcoefft_id], "%s", "_calcifTcoefft");
@@ -539,7 +537,15 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
     sprintf(paramStrings[Km_deltaSi_id], "%s", "_Km_deltaSi");
     sprintf(paramStrings[rug_erode_sponge_id], "%s", "_rug_erode_sponge");
 
-	sprintf(cohortParamStrings[rugosity_inc_id], "%s", "_rugosity_inc");
+    sprintf(paramStrings[sponge_overgrow_id], "%s", "_sponge_overgrow");
+    sprintf(paramStrings[sponge_compete_id], "%s", "_sponge_compete");
+    sprintf(paramStrings[Ksmother_A_id], "%s", "_Ksmother_A");
+    sprintf(paramStrings[Ksmother_B_id], "%s", "_Ksmother_B");
+    sprintf(paramStrings[Vmax_deltaSi_id], "%s", "_Vmax_deltaSi");
+    sprintf(paramStrings[Km_deltaSi_id], "%s", "_Km_deltaSi");
+    sprintf(paramStrings[rug_erode_sponge_id], "%s", "_rug_erode_sponge");
+    
+    sprintf(cohortParamStrings[rugosity_inc_id], "%s", "_rugosity_inc");
 	sprintf(cohortParamStrings[rugosity_dec_id], "%s", "_rugosity_dec");
 	sprintf(cohortParamStrings[colony_diam_id], "%s", "_colony_diam");
     

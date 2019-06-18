@@ -21,6 +21,10 @@ DEFINES = -D PROJ4 -D REPLICATE_OLD_RESULTS -D BETH_LOG_FILE_SIZE
 #-D ORIGINAL_GROUP_ORDER 
 
 
+GCCVERSION = $(shell gcc --version | grep ^gcc | sed 's/^.* //g')
+
+
+
 WARN =
 WARN += -Wall -Wextra 
 #-Wconversion
@@ -28,7 +32,7 @@ WARN += -Wno-unused-parameter
 WARN += -Wuninitialized
 WARN += -Warray-bounds
 #WARN += -Wno-unused-but-set-variable
-#WARN += -Wno-error=pointer-bool-conversion
+WARN += -Wno-error=pointer-bool-conversion
 
 # if using clang then turn this on and use the Wconditional-uninitialized warning.
 #CC = clang
@@ -53,6 +57,11 @@ WARN += -Warray-bounds
 #-Wswitch-default
 #WARN += -Werror
 #WARN += -fprofile-arcs -ftest-coverage
+
+if GCC_GE_730
+    WARN += -Wno-format-overflow
+endif
+
 
 AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
 
