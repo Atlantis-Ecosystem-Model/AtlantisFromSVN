@@ -445,7 +445,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 						chrtstage = FunctGroupArray[sp].cohort_stage[n];
 
 						/* Print output - predator name */
-						fprintf(llogfp, "Predator: %s cohort: %d, KLP: %e, KUP: %e\n", FunctGroupArray[sp].groupCode, n,
+                        fprintf(llogfp, "Time: %e Predator: %s cohort: %d, KLP: %e, KUP: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n,
 								FunctGroupArray[sp].speciesParams[KLP_id], FunctGroupArray[sp].speciesParams[KUP_id]);
 
 						//TODO: Check to see if i can change this to loop over the sp then cohorts instead.
@@ -492,17 +492,17 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 
 							/* Print output - predator name */
 							if (strcmp(keywithin, " ") == 0)
-								fprintf(llogfp, "Preychrt: %d, Nothing available\n", preychrt);
+								fprintf(llogfp, "Time: %e Predator: %s-%d Preychrt: %d, Nothing available\n", bm->dayt, FunctGroupArray[sp].groupCode, n,preychrt);
 							else
-								fprintf(llogfp, "Preychrt: %d, Can eat %s\n", preychrt, keywithin);
+								fprintf(llogfp, "Time: %e Predator: %s-%d Preychrt: %d, Can eat %s\n", bm->dayt, FunctGroupArray[sp].groupCode, n,preychrt, keywithin);
 							if (strcmp(keyless, " ") == 0) {
 								/* Nothing to do - don't print out as no info content */
 							} else
-								fprintf(llogfp, "Preychrt: %d, Too small %s\n", preychrt, keyless);
+								fprintf(llogfp, "Time: %e Predator: %s-%d Preychrt: %d, Too small %s\n", bm->dayt, FunctGroupArray[sp].groupCode, n,preychrt, keyless);
 							if (strcmp(keymore, " ") == 0) {
 								/* Nothing to do - don't print out as no info content */
 							} else
-								fprintf(llogfp, "Preychrt: %d, Too large %s\n", preychrt, keymore);
+								fprintf(llogfp, "Time: %e Predator: %s-%d Preychrt: %d, Too large %s\n", bm->dayt, FunctGroupArray[sp].groupCode, n,preychrt, keymore);
 
 						}
 					}
