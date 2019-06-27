@@ -2128,6 +2128,9 @@ void Free_Biol_Param_Arrays(MSEBoxModel *bm) {
 
 	//if(bm->K_num_stocks_per_sp > 1)
 	free1d(regIDi);
+    
+    if (verbose > 1)
+        printf("Finished Free_Biol_Param_Arrays\n");
 
 	return;
 }
