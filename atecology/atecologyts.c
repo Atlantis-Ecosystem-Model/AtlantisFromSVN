@@ -180,7 +180,7 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
     if (verbose > 1)
         printf("Doing Setup_Linear_Mortality_Indicies\n");
 
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 			for (b = 0; b < FunctGroupArray[sp].numStages; b++)
 				FunctGroupArray[sp].cohortSpeciesParams[b][mL_scale_id] = -1;
