@@ -139,7 +139,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 		int flagmodel, FILE *llogfp) {
 
 	int sp;
-	if (verbose > 0)
+	if (verbose && (bm->dayt >= bm->checkstart))
 		printf("Doing param Q10\n");
 
 	/* get the temperature at this depth */
@@ -158,7 +158,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 		bm->Tcorr = 1.0;
 
 	/**
-	 if(verbose)
+	 if (verbose && (bm->dayt >= bm->checkstart))
 	 fprintf(llogfp,"Checking for temperature corrections in box: %d, (day: %e) with temp %e\n",
 	 bm->current_box, bm->dayt, H2Otemp);
 
@@ -438,12 +438,12 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 
 					FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].scaled_mum[cohort] * growth_scalar;
 
-                    /**/
+                    /**
                     //if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
                     if ((FunctGroupArray[sp].groupType == CORAL) && bm->newmonth) {
                         fprintf(logfp,"Time: %e box%d-%d %s-%d scaled_mum: %e growth_scalar: %e mum: %e Tcorr: %e Scorr: %e pHscalar: %e contamGrowthScalar: %e PolluteCorr: %e scaled_C: %e SP_C: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].scaled_mum[cohort], growth_scalar, FunctGroupArray[sp].mum[cohort], FunctGroupArray[sp].Tcorr, FunctGroupArray[sp].Scorr, pHscalar, contamGrowthScalar, FunctGroupArray[sp].PolluteCorr, FunctGroupArray[sp].scaled_C[cohort], FunctGroupArray[sp].SP_C[cohort]);
                     }
-                     /**/
+                    **/
                     
 
 					if(!(_finite(FunctGroupArray[sp].scaled_C[cohort]))){
@@ -519,7 +519,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
                     
                     /**
                     if ((FunctGroupArray[sp].groupType == PRAWN) && (bm->current_box == bm->checkbox)) {
-                        fprintf(logfp, "Time: %e box%d-%d mQ %e as mq_T15: %e Tcorr: %e Scorr: %e pHscalar: %e PolluteCorr: %e\n", bm->dayt, bm->current_box, bm->current_layer,  FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id], FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id], FunctGroupArray[sp].Tcorr, FunctGroupArray[sp].Scorr, (1.0 / pHscalar), (1.0 / FunctGroupArray[sp].PolluteCorr));
+                        fprintf(logfp, "Time: %e %s-%d box%d-%d mQ %e as mq_T15: %e Tcorr: %e Scorr: %e pHscalar: %e PolluteCorr: %e\n", bm->dayt, FunctGroupArray[sp].groupCode,stage, bm->current_box, bm->current_layer,  FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id], FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id], FunctGroupArray[sp].Tcorr, FunctGroupArray[sp].Scorr, (1.0 / pHscalar), (1.0 / FunctGroupArray[sp].PolluteCorr));
                     }
                     **/
                     

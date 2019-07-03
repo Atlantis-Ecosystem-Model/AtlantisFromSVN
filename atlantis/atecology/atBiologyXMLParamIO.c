@@ -150,9 +150,11 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 					}
 
 					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
-						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[index].divider;   // this used to read cohortSpeciesParamStructArray[paramID].divider which worked as paramID = index by coincidence here, changed it to index for consistency sake and incase the coincidence breaks in the future
-                        
-                        //fprintf(bm->logFile,"%s-%d cohortSpeciesParams for mL (paramID %d, index %d) is %e as values %e divider %e\n", FunctGroupArray[guild].groupCode, cohort, paramID, index, FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID], values[cohort], cohortSpeciesParamStructArray[paramID].divider);
+						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[index].divider;
+                        // this used to read cohortSpeciesParamStructArray[paramID].divider which worked as paramID = index by coincidence here, changed it to index for consistency sake and incase the coincidence breaks in the future
+                        /*
+                        fprintf(bm->logFile,"%s-%d cohortSpeciesParams for mL (paramID %d, index %d) is %e as values %e divider %e\n", FunctGroupArray[guild].groupCode, cohort, paramID, index, FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID], values[cohort], cohortSpeciesParamStructArray[paramID].divider);
+                         */
 					}
 					free(values);
 				} else {
@@ -173,9 +175,10 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 					}
 
 					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
-						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[index].divider;  // this used to read cohortSpeciesParamStructArray[paramID].divider which worked as paramID = index by coincidence here, changed it to index for consistency sake and incase the coincidence breaks in the future
-                        
-                        //fprintf(bm->logFile,"%s-%d cohortSpeciesParams for mQ (paramID %d, index %d) is %e as values %e divider %e\n", FunctGroupArray[guild].groupCode, cohort, paramID, index, FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID], values[cohort], cohortSpeciesParamStructArray[paramID].divider);
+						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[index].divider; // this used to read cohortSpeciesParamStructArray[paramID].divider which worked as paramID = index by coincidence here, changed it to index for consistency sake and incase the coincidence breaks in the future
+                        /*
+                        fprintf(bm->logFile,"%s-%d cohortSpeciesParams for mQ (paramID %d, index %d) is %e as values %e divider %e\n", FunctGroupArray[guild].groupCode, cohort, paramID, index, FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID], values[cohort], cohortSpeciesParamStructArray[paramID].divider);
+                        */
                         
                         if(values[cohort] > 1.0)
                             quit("It does not make sense to have a mortality greater than 1.0 (%e) for %s stage %d\n", values[cohort], FunctGroupArray[guild].groupCode, cohort);
@@ -252,6 +255,10 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 
 						for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
 							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[index].divider;  // Note need to use index here for the divider call as paramID != index for these params whereas it does for mL and mQ by coincidence
+                            
+                            /*
+                            fprintf(bm->logFile,"%s-%d cohortSpeciesParams for rug/col_diam (paramID %d, index %d) is %e as values %e divider %e\n", FunctGroupArray[guild].groupCode, cohort, paramID, index, FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID], values[cohort], cohortSpeciesParamStructArray[paramID].divider);
+                             */
 						}
 						free(values);
 					} else {
@@ -1217,7 +1224,6 @@ static void Read_Primary_Producer_Values(MSEBoxModel *bm, char *fileName, xmlNod
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, coral_overgrow_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, coral_compete_id);
 	}
-    
     if(bm->containsSponge){
         Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, sponge_overgrow_id);
         Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, sponge_compete_id);
@@ -1341,8 +1347,8 @@ static void Read_Coral_Rugosity_Values(MSEBoxModel *bm, char *fileName, xmlNodeP
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rug_bleacherode_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, colony_ha_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rug_erode_sponge_id);
-
-    Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, rugosity_inc_id);
+    
+	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, rugosity_inc_id);
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, rugosity_dec_id);
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, colony_diam_id);
 
@@ -4266,6 +4272,7 @@ static void Read_Mangrove_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr par
     // Mangrove species parameters
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, size_coefft_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, size_exp_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mangrove_prod_mu_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mass_per_area_wood_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, area_per_mass_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rel_density_id);

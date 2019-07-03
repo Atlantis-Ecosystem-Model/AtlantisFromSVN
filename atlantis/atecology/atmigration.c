@@ -47,15 +47,19 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
         start_with_return, sp_Migrate_Years, this_YearsAway, mig_window, counter, this_currentID, potential_end_time,
         time_return, VarTime3, VarTime4, max_Return_Now, last_return;
     
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Init_Migration for %s\n", FunctGroupArray[sp].groupCode);
+    
     if (!bm->TofY && bm->flagday && bm->dayt == 0) {
     	/* Pre-plan all migrations */
         for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
             max_Return_Now = -1;
-            for (yr = startyr; yr <= endyr; yr++) {
+            
+           for (yr = startyr; yr <= endyr; yr++) {
                 sp_migrate = FALSE;
                 for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++){
                     currentID = (yr * FunctGroupArray[sp].speciesParams[num_migrate_id]) + migrationID;
-                    MIGRATION[sp].migrationID[stage][this_currentID] = migrationID;
+                    MIGRATION[sp].migrationID[stage][currentID] = migrationID;
 
                     /* If the period of this migration is not positive then move on to the next migration */
                     if (MIGRATION[sp].Period[stage][migrationID] > 0)
@@ -69,7 +73,7 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                         
                     sp_Migrate_Time = (int) (MIGRATION[sp].StartDay[stage][migrationID]);
                     sp_Migrate_Return = (int) (MIGRATION[sp].EndDay[stage][migrationID]);
-                        
+                    
                     /* Check for zero length migrations */
                     if (sp_Migrate_Time < sp_Migrate_Return) {
                         real_mig_length = sp_Migrate_Return - sp_Migrate_Time;
@@ -122,7 +126,7 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                             VarTime3 = 0;
                             VarTime4 = 0;
                         }
-                            
+                        
                         if (start_with_return && !yr) {
                             // Start with returns so have those come in first then proceed as normal
                             for (counter = 0; counter < this_YearsAway; counter++) {
@@ -177,7 +181,7 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
 //                                }
 
                             }
-                        
+
                             MIGRATION[sp].Return_Now[stage][this_currentID] = time_return;
                             if (MIGRATION[sp].Return_Now[stage][this_currentID] > max_Return_Now )
                                 max_Return_Now = MIGRATION[sp].Return_Now[stage][this_currentID];
@@ -216,6 +220,9 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
 void Update_Migration_Index(MSEBoxModel *bm, FILE *llogfp){
     int species, stage, counter, migID;
     int migdone = 0;
+    
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Starting Update Migration Index\n");
     
     for (species = 0; species < bm->K_num_tot_sp; species++) {
         for (counter = MIGRATION[species].num_in_queue_done; counter <= MIGRATION[species].num_in_queue; counter++) {

@@ -1196,6 +1196,7 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	double scalar;
 	double mortality_scalar;
     double RelSmother = 0.0;
+    double area_scalar = 1.0;
     //char code[100];
 
     if(bm->flagindustry_on)
@@ -1300,11 +1301,13 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
     /**
     if ((guild == bm->which_check) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
         fprintf(llogfp,"Time: %e box%d-%d %s mort: %e (mortNH: %e) mS_SP: %e mL_SP: %e mL_other: %e mE_SP: %e mQ_SP: %e SP: %e cyst_transfer: %e wcLayerThick: %e smLayerThick: %e mortality_scalar: %e RelSmother: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, SPmort, SPmortNH, mS_SP, mL_SP, mL_other, mE_SP, mQ_SP, SP, cyst_transfer, wcLayerThick, smLayerThick, mortality_scalar, RelSmother);
-    
+    }
     **/
     
 	/* Growth */
-	FunctGroupArray[guild].growth[cohort] = (E_SP * ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth + aquacult_fry);
+    if (bm->flag_area_hab_on_all_growth)
+        area_scalar = area_hab;
+	FunctGroupArray[guild].growth[cohort] = area_scalar * (E_SP * ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth + aquacult_fry);
     
     /**
     //if ((guild == bm->which_check) && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
@@ -1349,12 +1352,12 @@ void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TY
 	FunctGroupArray[guild].releaseNH[cohort] = SPmortNH * (1.0 - FDM_SP) + ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) * (1.0 - E_SP)
 			* (1.0 - FDG_SP) + SPgrazeDR * (1.0 - EDR_SP) * (1.0 - FDGDR_SP) + SPgrazeDL * (1.0 - EDL_SP) * (1.0 - FDGDL_SP);
     
-    /*
-    if ((guild == 23) && (bm->dayt > 4165.0) && (bm->current_box == 47)){
+    /**
+    if ((guild == bm->which_check) && (bm->current_box == bm->checkbox)) {
         fprintf(llogfp,"Time: %e box%d-%d %s releaseNH: %e mortNH: %e FDM_SP: %e Graze: %e E_SP: %e FDG_SP: %e SPgrazeDR: %e EDR_SP: %e FDGDR_SP: %e SPgrazeDL: %e EDL_SP: %e FDGDL_SP: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, FunctGroupArray[guild].releaseNH[cohort], SPmortNH, FDM_SP, ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed), mE_SP, FDG_SP, SPgrazeDR, EDR_SP, FDGDR_SP, SPgrazeDL, EDL_SP, FDGDL_SP);
         
     }
-     */
+    **/
 
 	FunctGroupArray[guild].prodnDL[cohort] = SPprodnDET * FDL_SP;
 	FunctGroupArray[guild].prodnDR[cohort] = SPprodnDET * (1.0 - FDL_SP);
@@ -1497,10 +1500,13 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 		sp_grow = sp_biom * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * pH_lim
 				* min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num))));
 
-		if(area_hab == 0  && it_count == 1){
-            if (bm->newmonth)
-                warn("Group %s has no suitable substrate habitats in box %d, layer %d. Will result in 0 growth.\n",
+		if((!area_hab) && (it_count == 1)){
+            if (bm->newmonth) {
+                warn("Group %s has no (remaining) suitable substrate habitats in box %d, layer %d. Will result in 0 growth.\n",
 					FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer);
+                fprintf(llogfp,"Group %s has no (remaining) suitable substrate habitats in box %d, layer %d. Will result in 0 growth.\n",
+                     FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer);
+            }
 		}
         
         /**
@@ -2041,12 +2047,16 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
     if ((bm->which_check == guild) && (bm->current_box == bm->checkbox))
      fprintf(bm->logFile,"Time: %e %s box%d-%d physical area_hab: %e\n",
             bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, area_hab);
-    **/
     
     if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
-    	fprintf(bm->logFile, "Group %s cohort %d area_hab = %e\n", FunctGroupArray[guild].groupCode, cohort, area_hab);
-    	fprintf(bm->logFile, "sp_likeREEF - %e, sp_likeFLAT = %e, sp_likeSOFT= %e\n",sp_likeREEF, sp_likeFLAT, sp_likeSOFT);
+        fprintf(bm->logFile, "Time: %e %s-%d box%d-%d area_hab = %e\n", bm->dayt, FunctGroupArray[guild].groupCode, cohort, bm->current_box, bm->current_layer, area_hab);
+        fprintf(bm->logFile, "sp_likeREEF: %e, sp_likeFLAT: %e, sp_likeSOFT: %e\n",sp_likeREEF, sp_likeFLAT, sp_likeSOFT);
+        fprintf(bm->logFile, "area_reef %e, area_flat: %e, area_soft: %e\n",area_reef, area_flat, area_soft);
+        fprintf(bm->logFile, "BEDscale_reef %e, BEDscale_flat: %e, BEDscale_soft: %e\n",BED_scale[reef_id], BED_scale[flat_id], BED_scale[soft_id]);
     }
+     
+    **/
+    
     if(area_hab > 1.0)   // Check needed as sp_like now no longer binary
     	area_hab = 1.0;
     
@@ -2088,12 +2098,13 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
                        (FunctGroupArray[sp].groupType == TURF)) {
                         compete_space += bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box];
                         
-                        /*
+                        /**
                         if (bm->newmonth && (bm->which_check == guild))
                             fprintf(bm->logFile,"Time: %e %s box%d-%d compete with %s cover %e compete_space: %e\n",
                                 bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer,
                                 FunctGroupArray[sp].groupCode, bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box], compete_space);
-                        */
+                        }
+                        **/
                         
                     }
                 }
@@ -2103,12 +2114,13 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
                     if (sp_like > 0.0) {
                         area_hab += (sp_like * bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box]);
                         
-                        /*
+                        /**
                         if (bm->newmonth && (bm->which_check == guild))
                             fprintf(bm->logFile,"Time: %e %s box%d-%d physical area_hab: %e as %s has cover %e and sp_like: %e \n",
                                 bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, area_hab,
                                 FunctGroupArray[sp].groupCode, bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box], sp_like);
-                        */
+                        }
+                        **/
                     }
                 }
             }
@@ -2117,11 +2129,12 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
         if (bm->flag_invert_biohab)
             area_hab *= (1.0 + sp_likeCANYON * bm->boxes[bm->current_box].canyon);
 
-        /*
+        /**
         if (bm->newmonth && (bm->which_check == guild))
             fprintf(bm->logFile,"Time: %e %s box%d-%d physical area_hab: %e after canyons\n",
                 bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, area_hab);
-        */
+        }
+        **/
          
         // Adjust the area_hab down to reflect the remaining open space
         remaining_space = bm->max_available_habitat - compete_space;
@@ -2134,7 +2147,8 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort, BoxLayerValu
         if ((bm->which_check == guild) && (bm->current_box == bm->checkbox))
             fprintf(bm->logFile,"Time: %e %s box%d-%d physical area_hab: %e remaining_space: %e compete_space: %e\n",
                 bm->dayt, FunctGroupArray[guild].groupCode, bm->current_box, bm->current_layer, area_hab, remaining_space, compete_space);
-         **/
+        }
+        **/
     }
 
 	return area_hab;

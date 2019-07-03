@@ -54,6 +54,7 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                         for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
                             X_RS = FunctGroupArray[species].X_RS[cohort];
                             pid = FunctGroupArray[species].cohort_stage[cohort];
+
                             for (mid = MIGRATION[species].num_in_queue_done; mid < MIGRATION[species].num_in_queue; mid++) {
                                 if (((MIGRATION[species].StartDay[pid][mid] > MIGRATION[species].EndDay[pid][mid]) && (bm->TofY < MIGRATION[species].EndDay[pid][mid])) || ((MIGRATION[species].StartDay[pid][mid] > MIGRATION[species].EndDay[pid][mid]) && (bm->TofY > MIGRATION[species].StartDay[pid][mid]))) {
                                     nums = MIGRATION[species].DEN[cohort][mid];

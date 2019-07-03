@@ -1,42 +1,42 @@
 /*********************************************************************
-
+ 
  File:           attransport.c
-
+ 
  Created:        Tue Feb 28 15:14:16 EST 1995
-
+ 
  Author:         Stephen Walker
  CSIRO Division of Oceanography
-
+ 
  Purpose:        Routines to implement transports
  associated with the hydrodynamic exchange data.
-
+ 
  Arguments:      See below
-
+ 
  Returns:        void
-
+ 
  Revisions:      8/8/2004 EA Fulton
  Ported across the code from the southeast (sephys) model
-
+ 
  17/11/2004 EA Fulton
  Converted original routine definitions from
  void
  routine_name(blah,blah,blah)
  int blah;
  double blahblah;
-
+ 
  to
-
+ 
  void routine_name(int blah, double blahblah)
-
+ 
  28/3/2005 Added checks using bm->do_availflag (flag indicating
  whether to do the check at all) and bm->tinfo[n].flagid (flag
  saying whether the group is active) so that only active groups
  are advected.
-
+ 
  22-04-2009 Bec Gorton
  Moved the static file pointers and arrays into the atPhysicsModule
  structure so they can be freed at the end of the model run.
-
+ 
  *********************************************************************/
 
 #include <stdio.h>
@@ -207,7 +207,6 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
                             } else {
                                 quit("You have an exchange_amt of %e coming from cell box %d layer %d, destination entry %d, but you have destination box of %d and layer %d, which isn't valid\n", bm->hd.exch[b][k][d], b, k, d, bb, kk);
                             }
-                            
                         }
                         
                         /* Exchange volume */
@@ -239,9 +238,9 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
                         
                         if (e) {
                             /*
-                             if(b == 14 || bb == 14)
-                             fprintf(bm->logFile, "transport: exchange %f from box%d-%d to box %d-%d (nz: %d) with k_transcale: %e\n", e, b, k, bb, kk, bm->boxes[bb].nz, k_transcale_final);
+                             fprintf(llogfp,"Time: %e box%d-%d sending %.10g to box%d-%d so source vol %.10g and sink vol %.10g exchange_amt: %.10g k_transcale_final: %.10g dt: %.10g bm->hd.dt: %.10g\n", bm->dayt, b, startk, e, bb, kk, dvol[b][startk], dvol[bb][kk], exchange_amt, k_transcale_final, dt, bm->hd.dt);
                              */
+                            
                             /* Add water to destination cell and subtract from source cell */
                             if ((bb >= bm->nbox) || (kk >= bm->wcnz)) {
                                 /* This destination cell doesn't exist - log an error and continue */
@@ -257,19 +256,19 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
                                 
                                 /* Do the same for each tracer */
                                 for (n = 0; n < bm->ntracer; n++) {
-                                    if (bm->tinfo[n].partic && !bm->tinfo[n].passive) {
+                                    //int did_something = 0;
+                                    if ((bm->tinfo[n].partic && !bm->tinfo[n].passive) || (!bm->tinfo[n].can_be_moved) || (!bm->tinfo[n].dissol)) {
                                         /* Do nothng */
                                     } else {
                                         dtr[bb][kk][n] += e * newwc[b][startk][n];
                                         dtr[b][startk][n] -= e * newwc[b][startk][n];
+                                        //did_something = 1;
                                     }
                                     
                                     /**
-                                     if((bb == bm->checkbox || b == bm->checkbox)) {
-                                     if (strcmp(bm->tinfo[n].name, "SED") == 0)
-                                     fprintf(bm->logFile, "Time: %e exchanging %e (of %e => %e) %s from box%d-%d to box%d-%d with flowvol %e\n",
-                                     bm->dayt, e*newwc[b][startk][n], newwc[b][startk][n]*bp->volume[startk], newwc[b][startk][n], bm->tinfo[n].name, b, startk, bb, kk, e);
-                                     }
+                                     if((bb == bm->checkbox || b == bm->checkbox) && did_something)
+                                     fprintf(bm->logFile, "exchanging %e (of %e => %e) %s from box %d layer %d to box %d layer %d with flowvol %e\n",
+                                     e*newwc[b][startk][n], newwc[b][startk][n]*bp->volume[startk], newwc[b][startk][n], bm->tinfo[n].name, b, startk, bb, kk, e);
                                      **/
                                     
                                 }
@@ -337,7 +336,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
                         double newwat = 0;
                         
                         /* Check if flag sensitive and then if actually active */
-                        if ((bm->do_availflag && !bm->tinfo[n].flagid) || (bm->tinfo[n].partic && !bm->tinfo[n].passive) || !bm->tinfo[n].can_be_moved || !bm->tinfo[n].isUsed){
+                        if ((bm->do_availflag && !bm->tinfo[n].flagid) || (bm->tinfo[n].partic && !bm->tinfo[n].passive) || !bm->tinfo[n].can_be_moved || !bm->tinfo[n].isUsed || !bm->tinfo[n].dissol || !bm->tinfo[n].isabs){
                             can_be_moved = 0;
                         }
                         
@@ -349,14 +348,13 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
                             //    printf("transporting %s\n", bm->tinfo[n].name);
                             
                             newwat = (newwc[b][k][n] * oldvol + dtr[b][k][n]) / newvol;
-                            if (newwat < 0 && newwc[b][k][n] != bm->min_pool) {
+                            if ((newwat < 0 && newwc[b][k][n] != bm->min_pool) && (bm->cont_warn || bm->newmonth)) {
                                 //printf("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
                                 warn("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
                                      bm->tinfo[n].name, newwc[b][k][n], newwat, b, k, oldvol, newvol, dtr[b][k][n]);
-                                
-                                /*
-                                 fprintf(llogfp, "transport: %s was %.10g, now %.10g at box %d layer %d oldvol = %.10g, newvol = %.10g, dtr = %.10g, dvol = %.10g\n", bm->tinfo[n].name, newwc[b][k][n], newwat, b, k, oldvol, newvol, dtr[b][k][n], dvol[b][k]);
-                                 */
+                                /*fprintf(llogfp,
+                                 "transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
+                                 bm->tinfo[n].name, newwc[b][k][n], newwat, b, k, oldvol, newvol, dtr[b][k][n]);*/
                                 newwat = 0.0;
                             }
                             
@@ -365,13 +363,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
                              fprintf(llogfp, "Time: %e box %d-%d tracer: %d transport of %s was %f, now %f at oldvol = %f, newvol = %f, dtr = %f, dvol = %f\n", bm->dayt, b, k, n, bm->tinfo[n].name, newwc[b][k][n], newwat, oldvol, newvol, dtr[b][k][n], dvol[b][k]);
                              }
                              **/
-                            
-                            /**
-                             if(b == bm->checkbox)
-                             fprintf(bm->logFile, "transport: %s was %.10g, now %.10g at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g (can_be_moved: %d)\n",
-                             bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n], bm->tinfo[n].can_be_moved);
-                             **/
-                        } else{
+                        } else {
                             newwat = newwc[b][k][n];
                         }
                         newwc[b][k][n] = newwat;
@@ -382,12 +374,9 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
                 bp->dz[k] = newvol / bp->area;
                 
                 if (isnan(bp->dz[k])){
-                    
                     printf("bp->dz[k] = %e\n", bp->dz[k]);
                     quit("NAN value for dz in box %d, layer %d, newvol = %e, area = %e\n", bp->n, k, newvol, bp->area);
                 }
-                
-                
                 
                 /* For tidal systems don't completely empty cell */
                 if (bm->tidal) {
@@ -415,60 +404,61 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 
 /* Routine to initialise export file */
 FILE * initExportFile(MSEBoxModel *bm) {
-	FILE *fp;
-	char *fname = "export.ts";
-	int n = 0;
-
+    FILE *fp;
+    char *fname = "export.ts";
+    int n = 0;
+    
     /* Create file */
     if( (fp=Util_fopen(bm, fname, "w")) == NULL )
-    	quit("initExportFile: Can't open %s\n",fname);
-
+        quit("initExportFile: Can't open %s\n",fname);
+    
     /* File title */
-	fprintf(fp, "# Net mass changes for boundary boxes due to exchange\n#\n");
-
-	/* Time column header */
-	fprintf(fp, "## COLUMNS %d\n##\n", bm->ntracer + 1);
-	fprintf(fp, "## COLUMN1.name time\n");
-	fprintf(fp, "## COLUMN1.long_name Time\n");
-	fprintf(fp, "## COLUMN1.units %s\n", bm->t_units);
-	fprintf(fp, "## COLUMN1.missing_value -999\n##\n");
-
-	/* Header for variables */
-	for (n = 0; n < bm->ntracer; n++) {
-		int c = n + 2;
-		fprintf(fp, "## COLUMN%d.name %s\n", c, bm->tinfo[n].name);
-		fprintf(fp, "## COLUMN%d.long_name %s\n", c, bm->tinfo[n].long_name);
-		fprintf(fp, "## COLUMN%d.units mass per timestep\n", c);
-		fprintf(fp, "## COLUMN%d.missing_value -99999\n##\n", c);
-	}
-
-	/* Return file pointer */
-	return (fp);
+    fprintf(fp, "# Net mass changes for boundary boxes due to exchange\n#\n");
+    
+    /* Time column header */
+    fprintf(fp, "## COLUMNS %d\n##\n", bm->ntracer + 1);
+    fprintf(fp, "## COLUMN1.name time\n");
+    fprintf(fp, "## COLUMN1.long_name Time\n");
+    fprintf(fp, "## COLUMN1.units %s\n", bm->t_units);
+    fprintf(fp, "## COLUMN1.missing_value -999\n##\n");
+    
+    /* Header for variables */
+    for (n = 0; n < bm->ntracer; n++) {
+        int c = n + 2;
+        fprintf(fp, "## COLUMN%d.name %s\n", c, bm->tinfo[n].name);
+        fprintf(fp, "## COLUMN%d.long_name %s\n", c, bm->tinfo[n].long_name);
+        fprintf(fp, "## COLUMN%d.units mass per timestep\n", c);
+        fprintf(fp, "## COLUMN%d.missing_value -99999\n##\n", c);
+    }
+    
+    /* Return file pointer */
+    return (fp);
 }
 
 void writeExports(FILE *fp, MSEBoxModel *bm, double ***dtr) {
-	int n = 0;
+    int n = 0;
     int b, k;
     double sum = 0.0;
-
-	/* Write time */
-	fprintf(fp, "%.10g", bm->t);
-
+    
+    /* Write time */
+    fprintf(fp, "%.10g", bm->t);
+    
     /* Calc amount exchangd with boundary boxes */
     for (n = 0; n < bm->ntracer; n++) {
         sum = 0.0;
         for (b = 0; b < bm->nbox; b++) {
             if (bm->boxes[b].type == BOUNDARY) {
-               for (k = 0; k < bm->boxes[b].nz; k++) {
-                   sum +=  dtr[b][k][n];
-               }
+                for (k = 0; k < bm->boxes[b].nz; k++) {
+                    sum +=  dtr[b][k][n];
+                }
             }
         }
-    
-	/* Write values */
-		fprintf(fp, " %.8g", sum);
+        
+        /* Write values */
+        fprintf(fp, " %.8g", sum);
     }
-
-	/* New line */
-	fprintf(fp, "\n");
+    
+    /* New line */
+    fprintf(fp, "\n");
 }
+

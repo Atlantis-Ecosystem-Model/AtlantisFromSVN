@@ -210,7 +210,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	double dtscale = 0;
 	char keystrname[BMSLEN];
     
-	if (verbose > 1)
+	if (verbose && (bm->dayt >= bm->checkstart))
 		printf("Call checking time\n");
     
 	/* Check the time */
@@ -218,13 +218,10 @@ int runNextTimeStep(MSEBoxModel *bm){
     
 	/* Print current time */
 	printf("t = %.10g, hd.t = %.10g, TofY: %d, %% Done: %f\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY, 100.0 * bm->t/ bm->tstop);
-	if (verbose > 1)
-		fprintf(logfp, "t = %.10g, hd.t = %.10g, TofY: %d\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY);
-
 	dtscale = bm->dt / 86400.0; /* So that always output in daytime (so light has non-zero entry value) */
     
  	if (bm->t + dtscale * bm->dt / 2.0 > bm->tout) {
-		if (verbose > 0)
+		if (verbose && (bm->dayt >= bm->checkstart))
 			printf("writing general output\n");
         
 		/* Write general data */
@@ -274,7 +271,7 @@ int runNextTimeStep(MSEBoxModel *bm){
     
     /* Write fisheries output if necessary */
 	if (bm->fishout && (bm->t + bm->dt / 2.0 > bm->tfishout)) {
-		if (verbose > 0)
+		if (verbose && (bm->dayt >= bm->checkstart))
 			printf("writing fisheries output\n");
 
 		/* Write totals */
@@ -320,7 +317,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	/* Calculate stock values for each group */
 	Util_Calculate_StockID(bm);
     
-	if (verbose > 1)
+	if (verbose && (bm->dayt >= bm->checkstart))
 		printf("Call doing assessment \n");
 
 	/* Do assessments if required */
@@ -333,13 +330,13 @@ int runNextTimeStep(MSEBoxModel *bm){
     /* Annual fisheries management decisions (TACS and seasonal closure dates)
 	 - has to occur after migrations as that's when total biomasses calculated
 	 when using perfect knowledge managers */
-	if (verbose > 1)
+	if (verbose && (bm->dayt >= bm->checkstart))
 		printf("Annual management and economics \n");
 
 	if ((bm->TofY == 0) && bm->first_timestep_day) {
         bm->thisyear++;
 
-		if (verbose > 1)
+		if (verbose && (bm->dayt >= bm->checkstart))
 			printf("Call annual fisheries, management and economics related things (if appropriate)\n");
 
 		/* Output any natural mortality estimates before used and
@@ -348,7 +345,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		Ecology_Output_Mort_Estimates(bm, logfp);
 		Ecology_Output_Mort_Per_Pred_Estimates(bm, logfp);
         
-        if (verbose > 1)
+        if (verbose && (bm->dayt >= bm->checkstart))
             printf("Finished Ecology_Output_Mort_Per_Pred_Estimates - ver B\n");
 
 
@@ -370,7 +367,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	}
     
     /* Calculate total effort */
-	if (verbose > 1)
+	if (verbose && (bm->dayt >= bm->checkstart))
 		printf("Call effort allocation and economics (if appropriate)\n");
 
 	if (do_manage && bm->flag_fisheries_on) {
@@ -379,7 +376,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Manage_Visit_Council(bm, logfp);
 
 		if (bm->flagecon_on) {
-			if (verbose > 1)
+			if (verbose && (bm->dayt >= bm->checkstart))
 				printf("Call economics\n");
 			Economics(bm, logfp);
 		}
@@ -394,7 +391,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		}
 	}
     
-    if (verbose > 1)
+    if (verbose && (bm->dayt >= bm->checkstart))
         printf("About to call biology\n");
 
     if (do_biology) {
@@ -405,13 +402,13 @@ int runNextTimeStep(MSEBoxModel *bm){
 		/* Annual biological events such as spawning and migration dates set */
 		if ((bm->TofY == 0) && bm->first_timestep_day) {
 
-			if (verbose > 1)
+			if (verbose && (bm->dayt >= bm->checkstart))
 				printf("Call annual biological activities");
 
 			Ecology_Annual(bm, logfp);
 		}
         
-		if (verbose > 1)
+		if (verbose && (bm->dayt >= bm->checkstart))
 			printf("Call migration of vertebrates\n");
 
         /* Do any maturity updating */
@@ -440,12 +437,12 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 		Ecology_Calculate_Total_Abundance(bm, bm->dt, 0, logfp);
         
-		if (verbose > 1)
+		if (verbose && (bm->dayt >= bm->checkstart))
 			printf("Call migration of invertebrates\n");
 
 		/* Perform invertebrate migrations */
 		Ecology_Invert_Migration(bm, bm->dt, logfp);
-		if (verbose > 1)
+		if (verbose && (bm->dayt >= bm->checkstart))
 			printf("Call ecology\n");
 
         /* Do biological processes - step through biology for each box */
@@ -471,6 +468,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 					sprintf(keystrname, "After box %d", b);
 					Ecology_Test_Fish_Total(bm, newwctr, newlandtr, use_tr, keystrname, logfp);
 				}
+                
             } else {
                 /** Call external vertebrates code by Marie Savina **/
                 
@@ -495,7 +493,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	 check_vals(&bm,newsedtr,bm->sednz,"sediment, after biology\n");
 	 */
     
-	if (verbose > 1)
+	if (verbose && (bm->dayt >= bm->checkstart))
 		printf("Call physics\n");
 
 	/* Step physics */
@@ -515,7 +513,7 @@ int runNextTimeStep(MSEBoxModel *bm){
     if (fishtest > 1)
         Vert_Check(bm, "After physics", logfp);
 
-	if (verbose > 1)
+	if (verbose && (bm->dayt >= bm->checkstart))
 		printf("Call dealing with boundaries\n");
 
 	/* Boundary stuff */
@@ -534,7 +532,6 @@ int runNextTimeStep(MSEBoxModel *bm){
     
     if (fishtest > 1)
         Vert_Check(bm, "After memcpy", logfp);
-
 
 //	if(bm->terrestrial_on){
 //		memcpy(bm->landtr[0], newlandtr[0], sizeof(double) * bm->nbox * bm->nland);
@@ -1009,7 +1006,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	readMSEBoxModelGeom(bm->geomIfname, bm);
 	/* Echo geometry to stdout if verbose */
-	if (verbose > 1)
+	if (verbose && (bm->dayt >= bm->checkstart))
 		writeMSEBoxModelGeom(stdout, bm);
 
 	/* Read the model variable info. Physical info must be first,
@@ -1019,6 +1016,10 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	readBMphysInfo(fid, bm);
 	readBMTracerInfo(fid,  bm->ncIfname, bm);
 	readBMEpiInfo(fid, bm);
+    
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Read inbase variable types - note ice_on: %d terrestrial_on: %d\n", bm->ice_on, bm->terrestrial_on);
+    
 	if(bm->ice_on)
 		readBMIceInfo(fid,  bm->ncIfname, bm);
 
@@ -1033,6 +1034,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
     bm->flag_stocking_on = 0;
     bm->flag_nonreprod_stocking_on = 0;
     
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("About to read functional groups\n");
+
 	if (Util_Read_Functional_Group_XML(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
 
@@ -1114,6 +1118,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	totnz = bm->wcnz + bm->sednz;
     
 	/* Read data */
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Start loading data\n");
+    
 	readBMphysData(fid, bm->ncIfdump, bm, logfp);
 	readBMTracerData(fid, bm->ncIfdump, bm);
 	readBMEpiData(fid, bm->ncIfdump, bm);
@@ -1307,6 +1314,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	/* Initialise the biology */
 	if (do_biology) {
+        
+        if (verbose && (bm->dayt >= bm->checkstart))
+            printf("Load parameters for each module\n");
 
 		Ecology_Init(bm, logfp);
 

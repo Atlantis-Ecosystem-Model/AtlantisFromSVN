@@ -82,7 +82,7 @@ void Ecology_Land_Biology_Process(MSEBoxModel *bm, Box *pBox) {
     bm->current_box = pBox->n;
     bm->current_layer = 0;
     
-    if (verbose > 1)
+    if (verbose && (bm->dayt >= bm->checkstart))
         fprintf(bm->logFile, "processing land layer %d in box %d\n", 0, bm->current_box);
     
     if(!this_dz)
@@ -187,7 +187,7 @@ void Ecology_Land_Biology_Process(MSEBoxModel *bm, Box *pBox) {
     
     /* Spawning */
     Vertebrate_Reproduction(bm, 0, maxdeep, totaldeep, 1, boxLayerInfo->localWCTracers, bm->logFile);
-    Invertebrate_Reproduction(bm, 0, maxdeep, totaldeep, boxLayerInfo->localWCTracers, bm->logFile);
+    Invertebrate_Reproduction(bm, 0, maxdeep, totaldeep, boxLayerInfo->localWCTracers, boxLayerInfo->localEPITracers, bm->logFile);
     
     /* Run Adaptive Difference Method */
     Adapt_Diff_Method(bm, FlagModel, bm->dt, boxLayerInfo, bm->logFile);
@@ -221,7 +221,7 @@ void Ecology_Land_Biology_Process(MSEBoxModel *bm, Box *pBox) {
     free1d(boxLayerInfo->localFishFlux);
     free1d(boxLayerInfo->localFishTracers);
     
-    if(verbose > 0)
+    if (verbose && (bm->dayt >= bm->checkstart))
         printf("Free debug info\n");
     
     free3d(boxLayerInfo->DebugInfo);

@@ -385,9 +385,8 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 	int like_coral = 0;
 	double sp_like, step1;
     
-    if(verbose > 1){
-    	printf("Vertebrate_Assess_Enviro for %s\n", FunctGroupArray[guildcase].groupCode);
-    }
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Vertebrate_Assess_Enviro for %s\n", FunctGroupArray[guildcase].groupCode);
 
     //if(verbose)
     //    printf("Doing vertebrate_Assess_Enviro for %s in box %d\n", FunctGroupArray[guildcase].groupCode, boxin);
@@ -768,9 +767,9 @@ void Partition_Weight(MSEBoxModel *bm, int sp, double pR_SP, double SN, double R
     if (*FRC_sp > 1.0)
         *FRC_sp = 1.0;
 
-    //if(sp == WHT_id)
-	//	fprintf(llogfp,"SN: %e, RN: %e, pR_SP: %e, X_RS: %e, temp0: %e, temp1: %e, temp2: %e, FRC_sp: %e\n",
-	//		SN, RN, pR_SP, X_RS, temp0, temp1, temp2, *FRC_sp);
+    if((sp == 20) && bm->newmonth)
+        fprintf(llogfp,"Time: %e %s SN: %e, RN: %e, pR_SP: %e, X_RS: %e, temp0: %e, temp1: %e, temp2: %e, FRC_sp: %e\n",
+			bm->dayt, FunctGroupArray[sp].groupCode, SN, RN, pR_SP, X_RS, temp0, temp1, temp2, *FRC_sp);
 
 	return;
 }
@@ -1379,7 +1378,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	*Growth = (sp_Growth - Resp) / (Density + small_num);
     avail_intake = *Growth;
     
-    if (bm-> flag_dynamicXRS && (avail_intake > 0)) {  // Test needs to be here for consistency with old code
+    if (bm->flag_dynamicXRS && (avail_intake > 0)) {  // Test needs to be here for consistency with old code
         Partition_Weight_Dynamic(bm, guildcase, SN, RN, X_RS, &FRC_sp, avail_intake, llogfp);
     }
     else {

@@ -252,18 +252,16 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 			case AGE_STRUCTURED:
 				sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
 
-				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 1, 0, 0);
+				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 1, 0, 0);                    
 				break;
 			case AGE_STRUCTURED_BIOMASS:
 				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 					sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].name, cohort + 1);
 
 					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1);
-
 				}
 				break;
 			case BIOMASS:
-
 				/* Bit of a hack for now so older models will work */
 				//				if (FunctGroupArray[fgIndex].groupType == CEP || FunctGroupArray[fgIndex].groupType == PRAWN){
 				//					sprintf(str, "%s_N2", FunctGroupArray[fgIndex].name);
@@ -287,7 +285,6 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 				}
 
 				//printf(" Added tracer for %s\n", str);
-
 				break;
 
 			}
@@ -315,9 +312,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 				sprintf(str, "%s%d_StructN", FunctGroupArray[fgIndex].name, cohort + 1);
 				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].structNTracers[cohort], 0, 2, 1);
 			}
-            
 		}
- 
 	}
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		// add the totNTracers

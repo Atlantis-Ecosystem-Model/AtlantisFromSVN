@@ -2031,6 +2031,8 @@ void createPhysicalLim_n_FLagsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xml
     
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_macro_model", "Flag indicates which macrophyte model to use", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_macro_model", &bm->flag_macro_model);
+    
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_BairdSGcover", "Whether use Baird seagrass cover model", "", XML_TYPE_BOOLEAN,"0");
 
 	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_wetlands_model", "Flag indicates which mangrove model to use.", "", XML_TYPE_LOOKUP, "0");
 	lookupNode = Util_XML_Create_Lookup_Node(node);
@@ -3471,15 +3473,14 @@ void createCoralXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, childGroupingNode, colony_diam_id, "Colony diameter", "cm", XML_TYPE_FLOATARRAY, "1.0 - 150.0", SpeciesXMLFunction);
 
     childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "SpongeSmother", "Sponge and smothering parameters", "", "");
-    
+
     Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, Ksmother_B_id, "Coefficient of smothering", "d-1", XML_TYPE_FLOAT, "");
     Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, Ksmother_A_id, "Constant in smothering relationship", "d-1", XML_TYPE_FLOAT, "");
- 
+
     if(bm->containsSponge){
         Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, Vmax_deltaSi_id, "Vmax to mimic shape of a Michaelis-Menten Si uptake, as per Maldonado et al. (2011)", " ", XML_TYPE_FLOAT, "");
         Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, Km_deltaSi_id, "Km (max concentration of Si)", " ", XML_TYPE_FLOAT, "");
-    }
-    
+    }    
 }
 
 void createMangroveXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -3487,7 +3488,8 @@ void createMangroveXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
     
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Mangroves", "Mangroves related information", "", "");
     
-	Create_Species_ParamXML(bm, fileName, fp, groupingNode, size_coefft_id, "mangrove_size_coefft", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, mangrove_prod_mu_id, "mangrove_prod_mu", "", XML_TYPE_FLOAT, "");
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, size_coefft_id, "mangrove_size_coefft", "", XML_TYPE_FLOAT, "");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, size_exp_id, "mangrove_exponent", "", XML_TYPE_FLOAT, "");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, mass_per_area_wood_id, "mass_per_area_wood", "", XML_TYPE_FLOAT, "");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, area_per_mass_id, "mangrove_area_per_mass", "", XML_TYPE_FLOAT, "");

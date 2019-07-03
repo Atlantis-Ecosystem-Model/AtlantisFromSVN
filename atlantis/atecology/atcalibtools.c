@@ -209,12 +209,15 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 	char keymore[BMSLEN*2];
 	char key[BMSLEN*2];
 
-	int ij, k, n, sn, rn, den, sp, prey, preyage, chrtstage, preychrt, flag_sp, maxstock_id, i, migID;
+	int ij, k, n, sn, rn, den, sp, prey, preyage, chrtstage, preychrt, flag_sp, maxstock_id, i, migID, indx;
 	int qid, recdate, spmigrate, pid;
 	double sp_abund, sum_prop, totrec, totrecold, sp_AgeClassSize, relSN, relRN, relDEN;
 
 	if (!bm->flaggape && !bm->flagchecksize && !bm->fishout && !bm->coming_to_end)
 		return;
+    
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("About to Check Gape\n");
 
 	/* Initialise VERTinfo array */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -227,7 +230,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
-	/* Set up biomasses to check against */
+    /* Set up biomasses to check against */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
@@ -260,8 +263,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 											bm->boxes[ij].tr[k][den]);
 								}
 								**/
-                                
-								if (bm->boxes[ij].tr[k][den] > bm->min_pool) {
+
+                                if (bm->boxes[ij].tr[k][den] > bm->min_pool) {
 									/* Check minimum SN */
 									if (bm->boxes[ij].tr[k][sn] < sizeMinMax[min_SN_id])
 										sizeMinMax[min_SN_id] = bm->boxes[ij].tr[k][sn];
@@ -283,7 +286,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 					for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
 						sp_abund += MIGRATION[sp].DEN[n][qid];
 
-						/**
+                        /**
 						if (bm->debug && (((bm->debug == debug_age) || (bm->debug == debug_migrate)) && (sp == bm->which_check) && (bm->dayt > bm->checkstart))) {
 							fprintf(llogfp, "Time: %e, %s-%d mig-%d added abund: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, qid, MIGRATION[sp].DEN[n][qid]);
 						}
@@ -304,13 +307,15 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 								sizeMinMax[max_RN_id] = MIGRATION[sp].RN[n][qid];
 						}
 					}
+                    
 
 					/* If no individuals left check size again with relaxed density constraints */
 					if (((sp_abund < bm->min_pool) || (sizeMinMax[min_SN_id] > (MAXDOUBLE / 4.0)))) {
 						for (ij = 0; ij < bm->nbox; ij++) {
 							if (bm->boxes[ij].type != BOUNDARY) {
 								for (k = 0; k < bm->boxes[ij].nz; k++) {
-									sp_abund += bm->boxes[ij].tr[k][den];
+                                    
+                                    sp_abund += bm->boxes[ij].tr[k][den];
 
 									/* Check minimum SN */
 									if (bm->boxes[ij].tr[k][sn] < sizeMinMax[min_SN_id])
@@ -343,8 +348,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-
-	if (bm->flagchecksize || bm->coming_to_end) {
+    
+    if (bm->flagchecksize || bm->coming_to_end) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == TRUE) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
@@ -372,27 +377,33 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 											FunctGroupArray[sp].groupCode, k, n, EMBRYO[sp].Larvae[k][n][qid], EMBRYO[sp].Larvae[k][n][qid]);
 							}
 						} else if ((n == FunctGroupArray[sp].numGeneTypes) && (totrec || totrecold)){
-							fprintf(llogfp, "%s has %e (%e + %e old) larvae in watercolumn - spawndate: %d, settledate: %d\n",
-									FunctGroupArray[sp].groupCode, totrec + totrecold, totrec, totrecold,
-									EMBRYO[sp].Spawn_Now[n][expect_id], EMBRYO[sp].StartDay[n][expect_id]);
+                            indx = EMBRYO[sp].next_spawn - 1;
+                            if(indx < 0)
+                                indx = 0;
+                            fprintf(llogfp, "%s has %e (%e + %e old) larvae in watercolumn - spawndate: %d, settledate: %d\n",
+                                    FunctGroupArray[sp].groupCode, totrec + totrecold, totrec, totrecold,
+                                    EMBRYO[sp].Spawn_Now[n][indx], EMBRYO[sp].StartDay[n][EMBRYO[sp].next_recruit]);
 						}
 
 						/* Migration check */
 						pid = FunctGroupArray[sp].cohort_stage[n];
 						for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
-                            migID = MIGRATION[sp].migrationID[pid][qid];
                             
+                            migID = MIGRATION[sp].migrationID[pid][qid];
+
 							if (spmigrate && (bm->dayt >= MIGRATION[sp].Leave_Now[pid][qid]) && (bm->dayt < MIGRATION[sp].Return_Now[pid][qid] + MIGRATION[sp].Period[pid][migID])){
+
                                 relSN = MIGRATION[sp].SN[n][qid] / (initVERTinfo[sp][n][SN_id] + small_num);
                                 relRN = MIGRATION[sp].RN[n][qid] / (initVERTinfo[sp][n][RN_id] + small_num);
                                 relDEN = MIGRATION[sp].DEN[n][qid] / (initVERTinfo[sp][n][DEN_id] + small_num);
                                 
-								fprintf(llogfp, "%s, cohort %d - migration %d underway (relsn: %e relrn: %e relden: %e as sn: %e rn: %e den: %e and return %d)\n", FunctGroupArray[sp].groupCode, n, qid, relSN, relRN, relDEN, MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].Return_Now[qid][migID]);
+								fprintf(llogfp, "%s, cohort %d - migration %d underway (relsn: %e relrn: %e relden: %e as sn: %e rn: %e den: %e and return %d)\n", FunctGroupArray[sp].groupCode, n, qid, relSN, relRN, relDEN, MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].Return_Now[pid][qid]);
+                                
 							}
 						}
                         
 						/* Size structure */
-						fprintf(llogfp, "%s-%d sn-%d %e, rn-%d %e, den-%d %e (SN: %e, RN: %e, DEN: %e vs initSN: %e, initRN: %e, initDEN: %e)\n",
+                        fprintf(llogfp, "%s-%d sn-%d %e, rn-%d %e, den-%d %e (SN: %e, RN: %e, DEN: %e vs initSN: %e, initRN: %e, initDEN: %e)\n",
 								FunctGroupArray[sp].groupCode, n, n, VERTinfo[sp][n][SN_id] / (initVERTinfo[sp][n][SN_id] + small_num), n,
 								VERTinfo[sp][n][RN_id] / (initVERTinfo[sp][n][RN_id] + small_num), n, VERTinfo[sp][n][DEN_id] / (initVERTinfo[sp][n][DEN_id]
 										+ small_num), VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], VERTinfo[sp][n][DEN_id], initVERTinfo[sp][n][SN_id], initVERTinfo[sp][n][RN_id], initVERTinfo[sp][n][DEN_id]);
@@ -405,8 +416,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 						for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 							recdate = EMBRYO[sp].StartDay[n][qid];
                             
-							fprintf(llogfp, "Current TofY: %d, AgeDate: %d, SpawnDate: %d, RecruitDate:%d ageclass_size: %e\n", bm->TofY,
-									EMBRYO[sp].Age_Now[n][expect_id], EMBRYO[sp].Spawn_Now[n][expect_id], recdate, sp_AgeClassSize);
+                            fprintf(llogfp, "Current TofY: %d, AgeDate: %d, SpawnDate: %d, RecruitDate:%d ageclass_size: %e qid: %d\n", bm->TofY,
+									EMBRYO[sp].Age_Now[n][expect_id], EMBRYO[sp].Spawn_Now[n][expect_id], recdate, sp_AgeClassSize, qid);
 
 							for (i = 0; i < maxstock_id; i++) {
 								sum_prop = 0;
@@ -427,7 +438,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 	if (!bm->flaggape && !bm->fishout && !bm->coming_to_end)
 		return;
 
-	/* Check gape match */
+    /* Check gape match */
 	if (bm->flaggape) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == TRUE) {
@@ -503,8 +514,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-
-	if (!bm->fishout && !bm->coming_to_end)
+    
+    if (!bm->fishout && !bm->coming_to_end)
 		return;
 
 	/* Report cumulative total fisheries for the year to date */

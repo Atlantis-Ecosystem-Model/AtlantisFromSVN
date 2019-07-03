@@ -395,6 +395,12 @@ void writeBMphysInfo(int fid, MSEBoxModel *bm, int dtype) {
 		ncattput(fid, i, "units", NC_CHAR, (int) strlen("1") + 1, "1");
 		ncattput(fid, i, "long_name", NC_CHAR, (int) strlen("Eddy strength") + 1, "Eddy strength");
 
+        /* Define the coastal strip variable */
+        i = ncvardef(fid, "coastal", dt, 2, dim);
+        ncattput(fid, i, "bmtype", NC_CHAR, (int) strlen("phys") + 1, "phys");
+        ncattput(fid, i, "units", NC_CHAR, (int) strlen("1") + 1, "1");
+        ncattput(fid, i, "long_name", NC_CHAR, (int) strlen("Percent coastal strip cover") + 1, "Percent coastal cover");
+
 	}
 }
 
@@ -630,6 +636,16 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 	checkNetCDFData1D("readBMphysData", "eddy", fptmp,  bm->nbox);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].eddy = fptmp[b];
+    
+    printf("About to read coastal\n");
+    
+    /* Percent coastal strip */
+    ncvarread(fid, "coastal", sizeof(doubleINPUT), start, count, (void *) fptmp);
+    checkNetCDFData1D("readBMphysData", "coastal", fptmp,  bm->nbox);
+    for (b = 0; b < bm->nbox; b++)
+        bm->boxes[b].coastal = fptmp[b];
+
+    printf("Read coastal\n");
 
 	/* Read hydrodynamic sources if present */
 	id = ncvarid(fid, "hdsource");
@@ -880,6 +896,10 @@ void writeBMphysData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 		for (b = 0; b < bm->nbox; b++)
 			fptmp[b] = bm->boxes[b].eddy;
 		ncvarput(fid, ncvarid(fid, "eddy"), start, count, fptmp);
+
+        for (b = 0; b < bm->nbox; b++)
+            fptmp[b] = bm->boxes[b].coastal;
+        ncvarput(fid, ncvarid(fid, "coastal"), start, count, fptmp);
 
 	}
 

@@ -10,6 +10,8 @@
  Revisions:
             17/07/2018  Beth Fulton - Added sponge processes
  
+            11/01/2019  Beth Fulton - Added additional sponge processes
+
  **/
 
 /*  Open library routines */
@@ -134,10 +136,13 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	 * Also assume that there is sufficient room in the host cell for any areal increase in zooxanthellae cells */
 	sp_grow = zooxanth_biom * local_mum * hN_sp * hI_sp * pH_lim * min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num))));
     
+    /*
      if( (guild == bm->which_check) && (bm->dayt > bm->checkstart) && (bm->current_box == bm->checkbox )) {
+    //if (guild < 4) {
          fprintf(llogfp, "Time: %e box%d-%d %s-%d sp_grow: %e zooxanth_biom: %e local_mum: %e hN_sp: %e hI_sp: %e pH_lim: %e min: %e sp_biom: %e SPmax: %e area_hab: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, sp_grow, zooxanth_biom , local_mum, hN_sp, hI_sp, pH_lim, min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num)))), sp_biom, SPmax, area_hab);
      }
-
+     */
+    
 	/* Calculate nutrient uptake */
 	uptakeNH = sp_grow * (NH / (FunctGroupArray[guild].speciesParams[KN_id] + NH)) * ((FunctGroupArray[guild].speciesParams[KN_id] + DIN) / DIN);
 	uptakeNO = sp_grow * (NO / (FunctGroupArray[guild].speciesParams[KN_id] + DIN))
@@ -223,8 +228,7 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 
 /**
  *    \brief Factors limiting growth of corals
- *     Originally in the Coral_Consumer_Activities but moved separately so effects both hetertrophic and autotrophic growth
- *
+ *     Originally in the Coral_Consumer_Activities but moved separately so effects both hetertrophic and autotrophic growth. Including Si limitation of heterotrophic sponges
  */
 void Coral_Limiting_Growth_Factors(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double sed_level) {
     double current_calcification, step1, step2, step3, smother_effect;
@@ -237,7 +241,6 @@ void Coral_Limiting_Growth_Factors(MSEBoxModel *bm, FILE *llogfp, int guild, int
 
     double Ksmother_coefft = FunctGroupArray[guild].speciesParams[Ksmother_B_id]; /* This is for smothering from sediments. Can this become a species parameter? */
     double Ksmother_const = FunctGroupArray[guild].speciesParams[Ksmother_A_id];
-    
     
     //Check to see calcification effects (so can bring in acidification) *
     step1 = calcif_Tconst - ((calcif_Tcoefft * (H2Otemp - calcifTopt) * (H2Otemp - calcifTopt)) / calcifTopt);
@@ -257,10 +260,9 @@ void Coral_Limiting_Growth_Factors(MSEBoxModel *bm, FILE *llogfp, int guild, int
     if(sed_level > 0.0) {
         step1 = -1.0 * Ksmother_coefft * log(sed_level) - Ksmother_const;
         smother_effect = 1.0 + step1;
-        //smother_effect = -Ksmother_coefft * log10(sed_level) + Ksmother_const;   // Old relationship
+        //smother_effect = -bm->Ksmother_coefft * log10(sed_level) + bm->Ksmother_const;   // Old relationship
     } else
         smother_effect = 1.0;
-
     
     
     if(smother_effect < 0.0)  // Sanity check
@@ -282,9 +284,7 @@ void Coral_Limiting_Growth_Factors(MSEBoxModel *bm, FILE *llogfp, int guild, int
  *	\brief Coral metabolic, consumption and waste processes for heterotrophic feeding of Corals. Also contains sponge growth - including Si limitation of heterotrophic sponges
  *
  */
-void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double SPmax, double IRR,
-		double area_hab, double E_SP, double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, double sedbact_DL, double sedbact_DR,
-		double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR, double DLsed, double DRsed, double Si, double ***spGRAZEinfo) {
+void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double SPmax, double IRR, double area_hab, double E_SP, double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR, double DLsed, double DRsed, double Si, double sed_level, double ***spGRAZEinfo) {
 
 	double SPgrazePB, SPgrazeBB, SPgrazeDR, SPgrazeDL, SPprodnDET;
 	double FDG_SP = FunctGroupArray[guild].speciesParams[FDG_id];
@@ -294,6 +294,7 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	double prop_light_feed = FunctGroupArray[guild].speciesParams[PropLightFeed_id];
 	double prop_feeding = 1.0;
 	double sp_GrazeFeed = 0.0;
+    double area_scalar = 1.0;
     
     double Vmax_deltaSi = FunctGroupArray[guild].speciesParams[Vmax_deltaSi_id]; /* This and the below ones are for Si limitation */
     double Km_deltaSi = FunctGroupArray[guild].speciesParams[Km_deltaSi_id];
@@ -357,15 +358,16 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
         delta_Si = (Si * Vmax_deltaSi) / (Km_deltaSi + Si); /* following kinetics reported by Maldonado et al. 2011 Scientific Reports */
     }
 
-	FunctGroupArray[guild].grazing[cohort] = (double)FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL + sp_GrazeFeed;
-	FunctGroupArray[guild].growth[cohort] += (((E_SP * ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL) * prop_feeding * delta_Si) * smLayerThick);  // epibenthos need to set back to m-2
+    if (bm->flag_area_hab_on_all_growth)
+        area_scalar = area_hab;
 
-    /*
+	FunctGroupArray[guild].grazing[cohort] = (double)FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL + sp_GrazeFeed;
+	FunctGroupArray[guild].growth[cohort] += area_scalar * (((E_SP * ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL) * prop_feeding * delta_Si) * smLayerThick);  // epibenthos need to set back to m-2
+
     if( (guild == bm->which_check) && (bm->dayt > bm->checkstart) && (bm->current_box == bm->checkbox )) {
         fprintf(llogfp, "Time: %e box%d-%d %s-%d growth: %e, E_SP: %e, Graze:ive: %e sp_GrazeFeed: %e, EDR_SP: %e SPgrazeDR: %e EDL_SP: %e SPgrazeDL: %e prop_feeding: %e smLayerThick: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].growth[cohort], E_SP, ((double)FunctGroupArray[guild].GrazeLive[cohort]), sp_GrazeFeed, EDR_SP, SPgrazeDR, EDL_SP, SPgrazeDL, prop_feeding, smLayerThick);
     }
-    */
-
+   
 	if(!_finite(FunctGroupArray[guild].growth[cohort])){
         printf("Time: %e box%d-%d %s-%d growth: %e, E_SP: %e, Graze:ive: %e sp_GrazeFeed: %e, EDR_SP: %e SPgrazeDR: %e EDL_SP: %e SPgrazeDL: %e prop_feeding: %e smLayerThick: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].growth[cohort], E_SP, ((double)FunctGroupArray[guild].GrazeLive[cohort]), sp_GrazeFeed, EDR_SP, SPgrazeDR, EDL_SP, SPgrazeDL, prop_feeding, smLayerThick);
 		quit("Coral_Consumer_Activities - Coral Group %s has infinite growth in box %d.\n", FunctGroupArray[guild].groupCode, bm->current_box);
@@ -380,8 +382,7 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
     }
      */
     
-	FunctGroupArray[guild].releaseNH[cohort] += ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) * (1.0 - E_SP) * (1.0 - FDG_SP)
-			+ SPgrazeDR * (1.0 - EDR_SP) * (1.0 - FDGDR_SP) + SPgrazeDL * (1.0 - EDL_SP) * (1.0 - FDGDL_SP);
+	FunctGroupArray[guild].releaseNH[cohort] += ((double)FunctGroupArray[guild].GrazeLive[cohort] + sp_GrazeFeed) * (1.0 - E_SP) * (1.0 - FDG_SP) + SPgrazeDR * (1.0 - EDR_SP) * (1.0 - FDGDR_SP) + SPgrazeDL * (1.0 - EDL_SP) * (1.0 - FDGDL_SP);
 
     
     /*
@@ -605,7 +606,7 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
     
     //fprintf(llogfp, "Time %e box%d-%d rate_rug_growth: %e\n", bm->dayt, bm->current_box, bm->current_layer, rate_rug_growth);
 
-    if(verbose > 1)
+    if (verbose && (bm->dayt >= bm->checkstart))
         printf("Doing Rugosity\n");
     
 	rug_growth = 0;
@@ -747,6 +748,7 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                 rug_erode_grazers = CORALREEF[sp_id].RugosityEaten[cohort][bm->current_box]; // rugosity of this species eaten by all its grazers combined as resolved in Eat(). ** Not a rate like the other two **
                 // now sum all terms together
                 
+                
                 // bring in Ocean acidification enhancer as 1 / pHCorr, this will depend on pHCorr's shape.
                 OA_enhancer = (1.0 / FunctGroupArray[bm->sp_boring_sponges].pHcorr);
                 
@@ -834,7 +836,7 @@ double Coral_Space_Competition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
                     compete_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[sponge_compete_id]);
                 else
                     compete_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[coral_compete_id]);
-                
+
                 /*
                 fprintf(llogfp, "Time: %e box%d-%d %s-%d compete_space %e as %s cover: %e coral_compete: %e\n",
                         bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, compete_space, FunctGroupArray[sp].groupCode,

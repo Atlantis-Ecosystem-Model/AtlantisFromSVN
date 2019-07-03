@@ -1809,7 +1809,7 @@ typedef enum {
     min_bleach_temp_id,
     min_bleach_salt_id,
     max_bleach_salt_id,
-	prop_zooxanth_id,
+    prop_zooxanth_id,
 	DHW_thresh_id,
     threshdepth_id,
     depmum_scalar_id,
@@ -1875,6 +1875,7 @@ typedef enum {
     size_coefft_id,
     size_exp_id,
     mass_per_area_wood_id,
+    mangrove_prod_mu_id,
     harvest_per_area_wood_id,
     area_per_mass_id,
     rel_density_id,
@@ -3525,6 +3526,7 @@ typedef struct {
 	double flat; /**< Percent flat sediments */
 	double canyon; /**< Percentage area made up by canyons */
 	double eddy; /**< Strength of eddy in the box */
+    double coastal; /**< Percent of box that makes up coastal stip */
     double base_rugosity; /**< Base rugosity - value read in which covers geology not reefs, which is then calculated dynamically */
     double vmix_scale; /**< Scalar for vertical mixing - if its being set dynamically through time */
     
@@ -4312,6 +4314,7 @@ typedef struct {
     int flag_old_embryo_init; /* Flag to use the old means of having embryoes carried over from spawning pre-model start */
     int flag_replicate_old_calendar; /* Flag to allow modellers to replicate the results of the old way of doing the aging and spawning calendar dates */
     int flag_sanity_check; /* Flag to trigger sanity checks in the demographic code */
+    int flag_area_hab_on_all_growth; /* Flag to indicate to apply area_hab scalar to all growth equations not just primary production */
     
 	/**@name
 	 * Model Time variables
@@ -4695,7 +4698,6 @@ typedef struct {
     int use_pollutant_impacts;
 
 	/*@}*/
-
 	/**@name
 	 *	Model restrictions
 	 */

@@ -13,7 +13,6 @@
  *
  *  Revisions: 28/7/2017 Added dynamic X_RS from Asta
  */
-
 #ifndef ATFUNCTGROUP_H_
 #define ATFUNCTGROUP_H_
 
@@ -414,7 +413,13 @@ typedef struct{
 	int num_in_queue;
     int num_in_queue_done;
     int need_mature_return;
+<<<<<<< .mine
+    
     int **migrationID;
+||||||| .r6402
+=======
+    int **migrationID;
+>>>>>>> .r6457
 
 	/* Properties while migrating - with entries in DEN/SN/RN = cohort * ngene */
 	int **returnstock;
@@ -475,11 +480,7 @@ typedef struct {
 CoralStruct *CORALREEF;
 
 /* Data strcuture for mangroves */
-typedef struct {
-    // Base parameters
-    double mang_growth_rate;
-    double mangrove_prod_mu;
-    
+typedef struct {    
     // Cohort parameters
     double *forest_prop_age;
     double *tree_diameter;

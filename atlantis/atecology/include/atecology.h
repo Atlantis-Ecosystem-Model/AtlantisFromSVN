@@ -254,7 +254,7 @@ int Do_Inheritance(MSEBoxModel *bm, int species, int ngene, int basecohort, int 
 
 /* Invertebrate proptypes */
 void Init_Invert_Properties(MSEBoxModel *bm);
-void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, double *localWCTracers, FILE *llogfp);
+void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, double *localWCTracers, double *localEPITracers, FILE *llogfp);
 void Invert_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp,  int guild, int cohort, double SP, double area_hab, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
 		double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR,
 		double DLsed, double DRsed, double ***spGRAZEinfo);
@@ -442,11 +442,9 @@ void Write_Evolution(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 /* Coral related routines */
 void Box_Rugosity(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void BoundRugosity(MSEBoxModel *bm, double *tracerArray);
-double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, int sp_level_calc);
-void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double SPmax, double IRR,
-		double area_hab, double E_SP, double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, double sedbact_DL, double sedbact_DR,
-		double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR, double DLsed, double DRsed, double Si, double ***spGRAZEinfo);
+void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double SPmax, double IRR, double area_hab, double E_SP, double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR, double DLsed, double DRsed, double Si, double sed_level, double ***spGRAZEinfo);
 void Coral_Limiting_Growth_Factors(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double sed_level);
+double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, int sp_level_calc);
 double Coral_Space_Competition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double mum);
 double Coral_Variable_Transitions(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp);
 void Destroy_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, int fishery, double dead_biom);

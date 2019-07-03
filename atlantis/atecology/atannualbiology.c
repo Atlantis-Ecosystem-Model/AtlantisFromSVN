@@ -100,24 +100,24 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
     } else
         do_debug = 0;
     
-    if (verbose > 0)
+    if (verbose && (bm->dayt >= bm->checkstart))
         printf("First day of year so annual events are done first\n");
     
     /* First day of the year stuff. Note years go from day 0 to day    364 NOT day 1 to day 365! */
     
     /* Setup new variable spawning and recruitment lengths and update old ones
      if recruitment spans 1st day of the yr */
-    if (verbose > 0) {
+    if (verbose && (bm->dayt >= bm->checkstart)) {
         printf("Spawning and migration dates are sorted out for vertebrates\n");
         //fprintf(llogfp, "Spawning and migration dates are sorted out for vertebrates\n");
     }
     
     /** Handle age structured migration and spawning */
-    /* Done like this to get the drandom calls in the same order as the orginal code so that we get consistent results */
-    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-        
-        /* Check that the group is on */
-        if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
+	/* Done like this to get the drandom calls in the same order as the orginal code so that we get consistent results */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+
+		/* Check that the group is on */
+		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
             if (first_year)
                 Init_Migration(bm, llogfp, do_debug, sp);
             
@@ -895,8 +895,7 @@ void CheckSpawnDates(MSEBoxModel *bm, int sp, int cohort, int lid, int qid) {
 void PrintDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int aid, int lid, int qid, int nspawn, int do_debug, int this_day, FILE *llogfp) {
     int k;
     
-    //if(cohort == 1) {
-	if (do_debug && (bm->which_check == sp)) {
+    if (do_debug && (bm->which_check == sp)) {
         fprintf(llogfp, "%s-%d SpawnDay: %d AgeDay: %d StartDay: %d EndDay: %d ",
                 FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].Spawn_Now[cohort][qid], EMBRYO[sp].Age_Now[cohort][aid], EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].EndDay[cohort][lid]);
     
@@ -926,6 +925,7 @@ void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
     
     if(verbose > 2)
         printf("Scaling group size\n");
+    
     for(sp = 0; sp < bm->K_num_tot_sp; sp++){
         if(FunctGroupArray[sp].isVertebrate == TRUE){
             

@@ -95,8 +95,8 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
     
-    if(verbose)
-        fprintf(llogfp,"Doing Update_Detritus\n");
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Doing Update_Detritus\n");
 
 	switch (habitatType) {
 
@@ -405,8 +405,8 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 
 void Update_Debug_Info(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int habitatType, int guild, int cohort, FILE *llogfp) {
     
-    if(verbose)
-        fprintf(llogfp,"Doing Update_Debug_Info\n");
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Doing Update_Debug_Info\n");
 
 	switch (habitatType) {
 	case WC:
@@ -521,8 +521,8 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
     int stage = FunctGroupArray[guild].cohort_stage[cohort];
     
-    if(verbose)
-        fprintf(llogfp,"Doing PrimaryProducer_Process\n");
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Doing PrimaryProducer_Process\n");
 
 	flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 	if (flag_sp) {
@@ -815,6 +815,8 @@ int PrimaryProducer_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 				NO = boxLayerInfo->localWCTracers[NO3_i];
 				area_hab = Get_Species_Area_Hab(bm, guild, 0, boxLayerInfo);
 
+                //fprintf(llogfp,"Doing %s-%d box%d-%d with area_hab: %e\n", FunctGroupArray[guild].groupCode, cohort, bm->current_box, bm->current_layer, area_hab);
+
 				if(bm->track_atomic_ratio == TRUE){
 					P =  boxLayerInfo->localWCTracers[P_i];
 					C =  boxLayerInfo->localWCTracers[C_i];
@@ -929,8 +931,8 @@ int Tricho_CyanoBact_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
     int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
     int stage = FunctGroupArray[guild].cohort_stage[cohort];
     
-    if(verbose)
-        fprintf(llogfp,"Doing Tricho_CyanoBact_Process\n");
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Doing Tricho_CyanoBact_Process\n");
     
     flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
     if (flag_sp) {
@@ -1040,8 +1042,8 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 	double bact_DL = 0, bact_DR = 0, sedbact_DL = 0, sedbact_DR = 0;
 	double eatBiomass = -1;
     
-    if(verbose)
-        fprintf(llogfp,"Doing Invert_Consumers_Process\n");
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Doing Invert_Consumers_Process\n");
 
 	if ( FunctGroupArray[guild].groupAgeType == BIOMASS )
 		spawn_now = 0;
@@ -1314,7 +1316,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 	double P, PRatio, C, CRatio;
 	double scaled_mum, rel_growth;
     
-    if(verbose)
+    if (verbose && (bm->dayt >= bm->checkstart))
         printf("Doing Coral_Process\n");
     
     if(bm->flagIsEstuary)
@@ -1449,7 +1451,8 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
         Coral_Consumer_Activities(bm, habitatType, llogfp, guild, cohort, initialBiomass, FunctGroupArray[guild].speciesParams[max_id], IRR, area_hab,
 				FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id],
 				bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale, BB_scale, mL_other,
-				FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed, DRsed, Si, GRAZEinfo);
+				FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed, DRsed, Si, sed_level, GRAZEinfo);
+              
         Coral_Limiting_Growth_Factors(bm, llogfp, guild, cohort, sed_level);
 
         boxLayerInfo->localWCFlux[Rugosity_i] = Calculate_Rugosity(bm, guild, cohort, llogfp, 1);
@@ -1514,8 +1517,8 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 	double sp_GrazeFeed = 0.0;
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
     
-    if(verbose)
-        fprintf(llogfp,"Doing Dinoflag_Process\n");
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Doing Dinoflag_Process\n");
 
     if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
     		(current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) &&
@@ -1790,8 +1793,8 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
     double mS_sp = Acidif_Mort(bm, guild);
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
-    if(verbose)
-        fprintf(llogfp,"Doing Pelagic_Bacteria_Process\n");
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Doing Pelagic_Bacteria_Process\n");
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id])) {
 
@@ -1923,8 +1926,8 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
     int stage = FunctGroupArray[guild].cohort_stage[cohort];
     
-    if(verbose)
-        fprintf(llogfp,"Doing Sediment_Bacterica_Process\n");
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Doing Sediment_Bacterica_Process\n");
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id])) {
 
@@ -2060,8 +2063,8 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
     /*
     fprintf(llogfp,"Time: %e box%d-%d doing %s - active: %e, mindepth: %e, maxdepth: %e, maxtotdepth: %e, current_depth: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, FunctGroupArray[guild].speciesParams[active_id], FunctGroupArray[guild].speciesParams[mindepth_id], FunctGroupArray[guild].speciesParams[maxdepth_id], FunctGroupArray[guild].speciesParams[maxtotdepth_id], current_depth);
      */
-    if(verbose)
-        fprintf(llogfp,"Doing Epibenthic_Invert_Process\n");
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Doing Epibenthic_Invert_Process\n");
 
 	/* Check that we are within the acceptable depth range for this group */
     if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) &&
@@ -2241,8 +2244,8 @@ int InVitroBenthos_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatT
     double IRR, FDL;
     int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
     
-    if(verbose)
-        fprintf(llogfp,"Doing InVitroBenthos_Process\n");
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Doing InVitroBenthos_Process\n");
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) && (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) && current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
         
@@ -2281,13 +2284,14 @@ int Mangrove_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
     double *tracerArray;
 	double biomass = boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]];
     double IRR;
+    double coastal_box = bm->boxes[bm->current_box].coastal;
     
-    if(verbose)
-        fprintf(llogfp,"Doing Mangrove_Process\n");
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Doing Mangrove_Process\n");
 
-	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) && (current_depth <= (-1.0
-        * FunctGroupArray[guild].speciesParams[mindepth_id]) && current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
-        
+    //printf("Doing mangroves in box %d - flag %d coastal_box %e\n", bm->current_box, ((int)(FunctGroupArray[guild].speciesParams[flag_id])), coastal_box);
+    
+	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && coastal_box) {
         tracerArray = getTracerArray(boxLayerInfo, habitatType);
 		IRR = tracerArray[Light_i];
 
@@ -2314,8 +2318,8 @@ int Marsh_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
     double IRR, FDL;
     int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
     
-    if(verbose)
-        fprintf(llogfp,"Doing Marsh_Process\n");
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Doing Marsh_Process\n");
     
     if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) && (current_depth <= (-1.0 * FunctGroupArray[guild].speciesParams[mindepth_id]) && current_depth >= (-1.0 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
         
@@ -2363,8 +2367,8 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 	double DLsed = boxLayerInfo->localSEDTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
 	double DRsed = boxLayerInfo->localSEDTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
 
-    if(verbose)
-        fprintf(llogfp,"Doing Sediment_Epi_Other_Process\n");
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Doing Sediment_Epi_Other_Process\n");
     
 	biomass = boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]];
 	predcase_sp = (int) (FunctGroupArray[guild].speciesParams[predcase_id]);
@@ -2497,8 +2501,8 @@ int Labile_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 	double DL;
 	int isGlobal = (FunctGroupArray[guild].diagTol == 2 && it_count == 1);
 
-    if(verbose)
-        fprintf(llogfp,"Doing Labile_Detritus_Process\n");
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Doing Labile_Detritus_Process\n");
 
 	if (habitatType == WC)
 		DL = boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]];
@@ -2554,8 +2558,8 @@ int Labile_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat
 int Refractory_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	double DR;
 
-    if(verbose)
-        fprintf(llogfp,"Doing Refractory_Detritus_Process\n");
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Doing Refractory_Detritus_Process\n");
 
 	if (habitatType == WC)
 		DR = boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]];
@@ -2599,8 +2603,8 @@ int Refractory_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES hab
 int Carrion_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	double DC;
 
-    if(verbose)
-        fprintf(llogfp,"Doing Carrion_Process\n");
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Doing Carrion_Process\n");
 
 	if (habitatType == WC)
 		DC = boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]];

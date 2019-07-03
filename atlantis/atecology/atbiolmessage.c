@@ -257,6 +257,9 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 	int sp, sn, rn, den, pid, n, nid, cohort;
 	int k, fished_chrt, stock_id;
 	double biomass, nums, this_dz;
+    
+    if (verbose && (bm->dayt >= bm->checkstart))
+        printf("Calculate_Box_Biomass for box %d\n", ij);
 
 	for (k = 0; k < bm->boxes[ij].nz; k++) { // loop through each layer in this box.
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -905,7 +908,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 
 	flagstockout = 0;
 
-	if (verbose > 0)
+	if (verbose && (bm->dayt >= bm->checkstart))
 		printf("Doing Ecology_Calculate_Total_Abundance\n");
     
 	if (call_type < -1)
@@ -948,8 +951,8 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 			/* Vertebrates */
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isVertebrate == TRUE) {
-
-					for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
+                    
+                    for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 						for (ij = MIGRATION[sp].num_in_queue_done; ij < MIGRATION[sp].num_in_queue; ij++) {
 							bm->totbiom[sp] += (MIGRATION[sp].SN[n][ij] + MIGRATION[sp].RN[n][ij]) * MIGRATION[sp].DEN[n][ij];
 							bm->totagepop[sp][n] += (MIGRATION[sp].SN[n][ij] + MIGRATION[sp].RN[n][ij]) * MIGRATION[sp].DEN[n][ij];
@@ -1003,8 +1006,9 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 		bm->ecolindx[InfEpi_id] = 0;
 		bm->ecolindx[coverindx_id] = 0;
 		coverindx = 0;
-
-		for (ij = 0; ij < ncells; ij++) {
+        
+        
+        for (ij = 0; ij < ncells; ij++) {
 			nreg = bm->regID[ij];
 
 			if ((!call_type && bm->boxes[ij].type != BOUNDARY) || (call_type && ij == bm->current_box)) {
@@ -1117,11 +1121,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 
 		/* If non-annual call proceed with standard log.txt output */
 		if ((flagstockout == 1) || call_type) {
-
-
-			//fprintf(llogfp, "\n");
-
-			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+           for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isDetritus == TRUE || (FunctGroupArray[sp].isDetritus == FALSE
 						&& (int) (FunctGroupArray[sp].speciesParams[flag_id]))) { /* Allow for DIN */
 
@@ -1134,25 +1134,15 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 
 			if (!bm->flagannual_Mest) {
 				Ecology_Output_Mort_Per_Pred_Estimates(bm, llogfp);
-                
-                if (verbose > 1)
-                    printf("Finished Ecology_Output_Mort_Per_Pred_Estimates - ver A\n");
-
 			}
 		}
         
-        if ( verbose > 1 )
-            printf("About to do flagstockout\n");
-        
-        if (flagstockout){
+       if (flagstockout){
             fprintf(llogfp,"Time %e report sizes as part of standard reporting\n", bm->dayt);
 			Check_Gape(bm, llogfp);
         }
 
-        if ( verbose > 1 )
-            printf("About to do recover_help as call_type: %d\n", call_type);
-
-		if (!call_type) {
+        if (!call_type) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isVertebrate == TRUE) {
 					if ((bm->TofY == 0) && bm->first_timestep_day) {
@@ -1170,6 +1160,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 			}
 		}
 	}
+    
 	return;
 }
 
@@ -1290,7 +1281,7 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm) {
  */
 static void Write_Biomass(MSEBoxModel *bm) {
 
-	if (verbose)
+	if (verbose && (bm->dayt >= bm->checkstart))
 		fprintf(stderr, "Writing relative biomass output (instead of puting it in a logfile)\n");
 
 	/** Check that the files have been opened already */
@@ -2671,7 +2662,7 @@ static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, in
 					bm->totfishpop[sp] / bm->totinitpop[sp], bm->totfishpop[sp] * bm->X_CN * mg_2_tonne, bm->totinitpop[sp] * bm->X_CN * mg_2_tonne);
 		}
 	} else {
-        if (verbose)
+        if (verbose && (bm->dayt >= bm->checkstart))
             fprintf(llogfp, "Time: %e, box%d-%d, species %s is %f\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, bm->diagnosticBiom[sp] * bm->X_CN * mg_2_tonne);
 	}
 }

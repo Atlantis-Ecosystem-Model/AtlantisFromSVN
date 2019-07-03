@@ -175,9 +175,11 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_LI_A", li_a_id, "^li_a_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_LI_B", li_b_id, "^li_b_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_MIN_LI_MAT", min_li_mat_id, "^min_li_mat_", no_checking, 1.0, SP_VERTS },
+
         { "FLAG_LINF", linf_id, "^linf_", no_checking, 1.0, SP_VERTS },
         { "FLAG_KBERT", Kbert_id, "^Kbert_", no_checking, 1.0, SP_VERTS },
         { "FLAG_TZERO", tzero_id, "^tzero_", no_checking, 1.0, SP_VERTS },
+        
 		{ "FLAG_PREDCASE", predcase_id, "^predcase", integer_check, 1.0, SP_PREDATOR },
 		{ "FLAG_COHORT_PREY_AVAIL", age_structured_prey_id, "^age_structured_prey_", binary_check, 1.0, SP_VERTS },
 		{ "FLAG_P_SPLIT", p_split_id, "^p_split_", binary_check, 1.0, SP_AGE_DIET },
@@ -349,6 +351,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_CDEPTH_THRESH", threshdepth_id, "_threshdepth$", no_checking, 1.0, SP_CORAL },
         { "FLAG_DEPMUM", depmum_scalar_id, "_depmum_scalar$", no_checking, 1.0, SP_CORAL },
         
+        /** Coral related parameters */
         { "FLAG_MINBLEACH_SALT", min_bleach_salt_id, "_min_bleach_salt$", no_checking, 1.0, SP_CORAL },
         { "FLAG_MAXBLEACH_SALT", max_bleach_salt_id, "_max_bleach_salt$", no_checking, 1.0, SP_CORAL },
         
@@ -365,6 +368,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_ENABLE_IRRAD", flag_enable_irrad_id, "_flag_enable_irrad$", binary_check, 1.0, SP_BENTHOS },
 		{ "FLAG_ENABLE_FEED", flag_explicit_feed_id, "_flag_explicit_feed$", binary_check, 1.0, SP_BENTHOS },
 		
+		/** Coral related parameters */
 		{ "FLAG_HOST_REMIN", HostRemin_id, "_HostRemin$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_CALCIF_REF", calcifRefBaseline_id, "_calcifRefBaseline$", no_checking, 1.0, SP_CORAL },
 		{ "FLAG_CALCIF_CONST", calcifTconst_id, "_calcifTconst$", no_checking, 1.0, SP_CORAL },
@@ -386,12 +390,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
         /** Sponge related parameters */
         { "FLAG_SPONGE_OVERGROW", sponge_overgrow_id, "_sponge_overgrow$", no_checking, 86400.0, SP_MACROPHYTE },
         { "FLAG_SPONGE_COMPETE", sponge_compete_id, "_sponge_compete$", no_checking, 1.0, SP_MACROPHYTE },
-        { "FLAG_KSMOTHER_B", Ksmother_B_id, "_Ksmother_B$", no_checking, 86400.0, SP_CORAL },
-        { "FLAG_KSMOTHER_A", Ksmother_A_id, "_Ksmother_A$", no_checking, 86400.0, SP_CORAL },
-        { "FLAG_VMAX_DELTASI", Vmax_deltaSi_id, "_Vmax_deltaSi$", no_checking, 86400.0, SP_SPONGE },
-        { "FLAG_FM_DELTASI", Km_deltaSi_id, "_Km_deltaSi$", no_checking, 86400.0, SP_SPONGE },
 
-        /** Sponge related parameters */
         { "FLAG_KSMOTHER_B", Ksmother_B_id, "_Ksmother_B$", no_checking, 86400.0, SP_CORAL },
         { "FLAG_KSMOTHER_A", Ksmother_A_id, "_Ksmother_A$", no_checking, 86400.0, SP_CORAL },
         { "FLAG_VMAX_DELTASI", Vmax_deltaSi_id, "_Vmax_deltaSi$", no_checking, 86400.0, SP_SPONGE },
@@ -409,6 +408,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_MANG_SIZECOEFFT", size_coefft_id, "_mangrove_size_coefft$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_MANG_SIZEEXP", size_exp_id, "_mangrove_size_exp$", no_checking, 1.0, SP_MANGROVE },
 
+        { "FLAG_MANG_PROD_MU", mangrove_prod_mu_id, "_mangrove_prod_mu$", no_checking, 1.0, SP_MANGROVE },
         { "FLAG_MASS_WOOD", mass_per_area_wood_id, "_mass_per_area_wood$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_AREA_WOOD", area_per_mass_id, "_area_per_mass$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_MANG_RELDEN", rel_density_id, "_rel_density$", no_checking, 1.0, SP_MANGROVE },
@@ -548,7 +548,7 @@ SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams] =
 
 	/** Mortality values */
 		{ "FLAG_MQ_T15", mQ_T15_id, "_mQ$", proportion_check, 86400.0, SP_MORT_NOT_BACT }, /* Used to be SP_MORT_NOT_PP */
-		{ "FLAG_ML_T15", mL_T15_id, "_mL$", proportion_check, 86400.0, SP_MORT_NOT_BACT }, /* Divide by the number of seconds in a day */
+        { "FLAG_ML_T15", mL_T15_id, "_mL$", proportion_check, 86400.0, SP_MORT_NOT_BACT }, /* Divide by the number of seconds in a day */
         { "FLAG_MLext_T15", mLext_id, "_mLext$", proportion_check, 86400.0, SP_MORT },
         { "FLAG_MPext_T15", mPext_id, "_mPext$", proportion_check, 86400.0, SP_MORT },
 
@@ -557,11 +557,12 @@ SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams] =
 		{ "FLAG_RUG_DEC", rugosity_dec_id, "_rugosity_dec$", no_checking, 86400.0, SP_CORAL },
 		{ "FLAG_DIAM", colony_diam_id, "_colony_diam", no_checking, 1.0, SP_CORAL },
         
-        /** Turbidity effects related */
-        { "FLAG_TURBID_L", L_turbid_id, "_turbid_L$", no_checking, 1.0, SP_NOT_DET },
-        { "FLAG_TURBID_A", a_turbid_id, "_turbid_a$", no_checking, 1.0, SP_NOT_DET },
-        { "FLAG_TURBID_B", b_turbid_id, "_turbid_b$", no_checking, 1.0, SP_NOT_DET }
-	};
+    /** Turbidity effects related */
+        { "FLAG_TURBID_L", L_turbid_id, "_turbid_L$", no_checking, 1.0, SP_MORT },
+        { "FLAG_TURBID_A", a_turbid_id, "_turbid_a$", no_checking, 1.0, SP_MORT },
+        { "FLAG_TURBID_B", b_turbid_id, "_turbid_b$", no_checking, 1.0, SP_MORT }
+        
+    };
 
 SpeciesParamStruct spawnSpeciesParamStructArray[spawnDepParams] =
 	{
@@ -2073,6 +2074,14 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				//if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 					if (FunctGroupArray[guild].isVertebrate == FALSE) {
+						/*
+                            if ((FunctGroupArray[guild].groupType == PHYTOBEN) || (FunctGroupArray[guild].groupType == SEAGRASS)
+								|| (FunctGroupArray[guild].groupType == MICROPHTYBENTHOS) || (FunctGroupArray[guild].groupType == SED_EP_FF)
+								|| (FunctGroupArray[guild].groupType == SED_EP_OTHER) || (FunctGroupArray[guild].groupType == LG_INF)
+								|| (FunctGroupArray[guild].groupType == SM_INF) || (FunctGroupArray[guild].groupType == TURF)
+								|| (FunctGroupArray[guild].groupType == CORAL) || (FunctGroupArray[guild].groupType == SPONGE)
+                                || (FunctGroupArray[guild].groupType == MOB_EP_OTHER)) {
+                         */
                         if (FunctGroupArray[guild].isInfauna == TRUE || FunctGroupArray[guild].isEpiFauna == TRUE ) {
 							FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 						}
@@ -2188,7 +2197,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				}
 			}
 			break;
-		case SP_CULTURED:
+        case SP_CULTURED:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 				if (FunctGroupArray[guild].isCultured == TRUE) {
 					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);

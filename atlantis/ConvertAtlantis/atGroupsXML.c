@@ -24,12 +24,15 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	xmlNodePtr groupNode;
 	FILE *inputFP;
 	xmlNodePtr node, lookupNode;
-	int numExpectedTokens = 30;
+	int numExpectedTokens = 31;
 	int buflen = 2000;
 	char ch, buf[2000], seps[] = ",";
 	char *varStr;
 	int count = 0;
 
+    if(verbose)
+        printf("Start coversion\n");
+    
 	if(bm->terrestrial_on)
 		numExpectedTokens = numExpectedTokens + 1;
     
@@ -78,7 +81,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 
 	}
 
-	count = 0;
+    count = 0;
 	while (fgets(buf, buflen, inputFP) != NULL) {
 
 		/* Ignore the first line */
@@ -88,6 +91,9 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 		ch = buf[0];
 
 		if (ch != '\t' && ch != '\n' && ch != '#' && ch != ',') {
+            
+            if(verbose)
+                printf("Step B\n");
 
 			/* Create the node for the group */
 			groupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "FunctionalGroup", "The defintion of a functional group", "", "");
@@ -99,7 +105,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 			/* Get the index. - ignore this value */
 			varStr = strtok(NULL, seps);
 
-			/* Is Active */
+            /* Is Active */
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "IsTurnedOn", "", "", varStr);
 
@@ -159,7 +165,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 			varStr = strtok(NULL, seps);
 			node = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "GroupType", "", "", varStr);
 
-			if(count == 0){
+            if(count == 0){
 				lookupNode = Util_XML_Create_Lookup_Node(node);
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "LG_PHY", "Large Phytoplankton");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "SM_PHY", "Small Phytoplankton");
@@ -192,8 +198,8 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "MARSHES", "Marshes");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "TRICHO", "Tricho");
 			}
-
-			/* IsPredator */
+            
+            /* IsPredator */
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "IsPredator", "", "", varStr);
 
@@ -213,7 +219,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "IsCatchGrazer", "", "", varStr);
 
-			/* OverWinters */
+            /* OverWinters */
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "OverWinters", "", "", varStr);
 

@@ -700,7 +700,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->settling == 1)
 		settleBMwc(bm, newwctr, newsedtr, llogfp);
     
-    /* FIX - Compaction, sediments */
+	/* FIX - Compaction, sediments */
 
 	/* Bioirrigation */
 	if (bm->bioirrigation == 1)

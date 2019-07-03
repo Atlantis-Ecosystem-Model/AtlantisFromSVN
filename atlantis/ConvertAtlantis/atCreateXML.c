@@ -585,7 +585,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
-					if (FunctGroupArray[guild].isInfauna == TRUE || FunctGroupArray[guild].isEpiFauna == TRUE ) {
+					if ((FunctGroupArray[guild].isInfauna == TRUE) || (FunctGroupArray[guild].isEpiFauna == TRUE ) || (FunctGroupArray[guild].groupType == MANGROVES)) {
 						if (guildCheck[guild] == FALSE)
 							Print_Species_Param_Error(bm, fileName, paramID, guild);
 					}
@@ -653,13 +653,13 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		}
 		break;
 	case SP_MORT:
-        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-            if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isDetritus == FALSE) {
-                if (guildCheck[guild] == FALSE)
-                    Print_Species_Param_Error(bm, fileName, paramID, guild);
+            for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+                if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isDetritus == FALSE) {
+                    if (guildCheck[guild] == FALSE)
+                        Print_Species_Param_Error(bm, fileName, paramID, guild);
+                }
             }
-        }
-        break;
+            break;
     case SP_MORT_NOT_PP:
             for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
                 if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isDetritus == FALSE && FunctGroupArray[guild].isPrimaryProducer == FALSE) {
@@ -1387,7 +1387,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case size_coefft_id:
 				case size_exp_id:
 				case mass_per_area_wood_id:
-				case area_per_mass_id:
+                case mangrove_prod_mu_id:
+                case area_per_mass_id:
 				case rel_density_id:
 				case seed_pred_prop_id:
 				case salt_const_id:
@@ -1651,7 +1652,7 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 
 					/* Check the value string is only numbers */
 					if(CheckIsDigits(buf) < 0)
-						quit("ERROR: Value for parameter %s in input file %s is not valid %s\n", cohortSpeciesParamStructArray[index].tag, fileName, buf);
+						quit("ERROR cohortSpeciesParamStructArray: Value for parameter %s in input file %s is not valid %s\n", cohortSpeciesParamStructArray[index].tag, fileName, buf);
 					fp(bm, fileName, newNode, varStr, buf);
 				} else {
 
@@ -1803,7 +1804,7 @@ xmlNodePtr Create_Species_Spawn_ParamXML(MSEBoxModel *bm, char *fileName, FILE *
 
 					/* Check the value string is only numbers */
 					if(CheckIsDigits(buf) < 0)
-						quit("ERROR: Value for parameter %s in input file %s is not valid %s\n", spawnSpeciesParamStructArray[index].tag, fileName, buf);
+						quit("ERROR spawnSpeciesParamStructArray: Value for parameter %s in input file %s is not valid %s\n", spawnSpeciesParamStructArray[index].tag, fileName, buf);
 					fp(bm, fileName, newNode, varStr, buf);
 				} else {
 

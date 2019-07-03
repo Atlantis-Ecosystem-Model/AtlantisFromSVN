@@ -171,9 +171,6 @@ void Calculate_Box_Light(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	/* Available irradiance (PAR) - level available from Griffiths et al ice algal model */
 	pBox->swr = intensity * Io;
 
-	if (verbose > 0)
-		printf("Calculating light\n");
-
 	return;
 }
 
@@ -219,7 +216,7 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	double addepth, adfactor, derivative, ddepth, KI_aint;
 	//double KI_PL_aint, KI_PS_aint, KI_MB_aint, KI_DF_aint;
 
-	if (verbose > 1) {
+	if (verbose && (bm->dayt >= bm->checkstart)) {
 		printf("Light levels are assessed\n");
 		fprintf(llogfp, "Light levels are assessed\n");
 	}
@@ -449,7 +446,7 @@ void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox) {
 	*Y2; /* Pointer to initial variables of a sediment cell */
 	double O2_bottomH2O, O2_sed, O2activity, irrigenh, turbenh, newO2;
 
-	if (verbose > 1)
+	if (verbose && (bm->dayt >= bm->checkstart))
 		printf("Oxygen levels are assessed\n");
 
 	/* Check the oxygen levels are valid at each point */
@@ -605,7 +602,6 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		if((Y1[Temp_i] > 40) || (Y1[Temp_i] < 0)){
 			fprintf(stderr,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
 			bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
-
 			warn("Your ocean is a bit warm/cold. Time %e, box %d, Temperature is %e\n", bm->dayt, pBox->n, H2Otemp);
 		}
 
@@ -614,7 +610,6 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		current_SALT = Y1[Salinity_i];
         if ((Y1[Salinity_i] > 40) || (Y1[Salinity_i] < 0)){
             fprintf(stderr,"Time: %e, box: %d, current_SALT: %e\n", bm->dayt, pBox->n, current_SALT );
-
             warn("Your ocean is a bit off salt wise. Time %e, box %d, Salinity is %e\n", bm->dayt, pBox->n, current_SALT );
         }
 
@@ -790,7 +785,7 @@ void Box_Rugosity(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	int ij = 0;
 	double *Y1; /* Pointer to initial variables of a water column cell */
 
-	if (verbose > 3)
+	if (verbose && (bm->dayt >= bm->checkstart))
 		printf("Rugosity level assessed for %d\n", pBox->n);
 
 	if(bm->track_rugosity_arag == FALSE) {

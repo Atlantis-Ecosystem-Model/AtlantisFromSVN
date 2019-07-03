@@ -238,7 +238,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 	double midpoint = pBox->inside.y;
 
-	if (verbose > 0)
+	if (verbose && (bm->dayt >= bm->checkstart))
 		printf("processing box %d\n", pBox->n);
 
 	/* Set current box */
@@ -300,7 +300,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	//int totfluxout = bm->K_num_tot_sp + num_nut_flux_id; // Extra entries for nutrient fluxes
 	int totfluxout = bm->K_num_tot_sp + bm->K_num_physiochem;
 
-	if (verbose > 1)
+	if (verbose && (bm->dayt >= bm->checkstart))
 		printf("Doing Box_Bio_Process\n");
 
 	/** Allocate memory to store all of the box layer information */
@@ -399,9 +399,6 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	FlagModel = WC;
     
 	for (ij = numwclayer - 1; ij > stopij; ij--) {
-		if (verbose > 1)
-			fprintf(llogfp, "processing water column layer %d\n", ij);
-        
 		/* Get layer's physical characteristics */
 		bm->current_layer = ij;
 		cell_depth = cell_depth - pBox->dz[ij];
@@ -444,10 +441,10 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 		/* Run Adaptive Difference Method */
 		Adapt_Diff_Method(bm, FlagModel, dt, boxLayerInfo, llogfp);
-
+        
 		/* Spawning */
 		Vertebrate_Reproduction(bm, ij, maxdeep, totaldeep, numwclayer, boxLayerInfo->localWCTracers, llogfp);
-		Invertebrate_Reproduction(bm, ij, maxdeep, totaldeep, boxLayerInfo->localWCTracers, llogfp);
+        Invertebrate_Reproduction(bm, ij, maxdeep, totaldeep, boxLayerInfo->localWCTracers, boxLayerInfo->localEPITracers, llogfp);
 
 		/* Transfer all the temporary values back to their final locations */
 		for (k = 0; k < numwcvar; k++)
@@ -470,10 +467,6 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 		/* From the second top cell to the last cell */
 		for (ij = pBox->sm.topk + 1; ij < numsmlayer; ij++) {
-
-			if (verbose > 1)
-				fprintf(llogfp, "processing sediment layer ij, %d\n", ij);
-
 			bm->current_layer = ij;
 			sporosity = (double) pBox->sm.porosity[ij];
 
@@ -494,7 +487,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 			/* Run Adaptive Difference Method */
 			Adapt_Diff_Method(bm, FlagModel, dt, boxLayerInfo, llogfp);
-
+            
 			/* Transfer all of the values back to the final locations */
 			for (k = 0; k < numwcvar; k++)
 				newsedtr[bm->current_box][ij - numwclayer][k] = boxLayerInfo->localSEDTracers[k]; /* To WC */
@@ -502,6 +495,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 				pBox->diagnost[k] = boxLayerInfo->localDiagTracers[k]; /* To diagnostics */
 			for (k = 0; k < numfstatvar; k++)
 				pBox->fishstat[k] = boxLayerInfo->localFishTracers[k]; /* To fisheries statistics */
+            
 		}
         
 		/** Now process epibenthic layer and adjacent water and sediment layers. **/
@@ -510,9 +504,6 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		/** Get data at the bottom cell in water column **/
 		bm->current_layer = 0;
 		bm->cell_vol = pBox->area * pBox->dz[bm->current_layer];
-
-		if (verbose > 1)
-			fprintf(llogfp, "processing epibenthic layer %d\n", 0);
 
 		/* Get depth of sediment surface and then
 		 if need be determine depth specific biological parameters */
@@ -595,9 +586,9 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
         
 		/* Spawning */
 		Vertebrate_Reproduction(bm, 0, maxdeep, totaldeep, numwclayer, boxLayerInfo->localWCTracers, llogfp);
-		Invertebrate_Reproduction(bm, 0, maxdeep, totaldeep, boxLayerInfo->localWCTracers, llogfp);
-        
-		/* Transfer all values in localWCTracers and localSed to the appropriate variables and
+        Invertebrate_Reproduction(bm, 0, maxdeep, totaldeep, boxLayerInfo->localWCTracers, boxLayerInfo->localEPITracers, llogfp);
+
+        /* Transfer all values in localWCTracers and localSed to the appropriate variables and
 		 reset pointers Y1 and Y2 to newwctr and newsed tr pointing to returned value space
 		 (rest straight update stored values) */
 
@@ -605,8 +596,8 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			newwctr[bm->current_box][0][ij] = boxLayerInfo->localWCTracers[ij]; /* To bottom cell in WC */
 			newsedtr[bm->current_box][0][ij] = boxLayerInfo->localSEDTracers[ij]; /* To top cell in sediment*/
 		}
-
-		for (ij = 0; ij < numepivar; ij++) /* To epibenthic variables*/
+        
+        for (ij = 0; ij < numepivar; ij++) /* To epibenthic variables*/
 			pBox->epi[ij] = boxLayerInfo->localEPITracers[ij];
 		for (k = 0; k < numdiagvar; k++)
 			pBox->diagnost[k] = boxLayerInfo->localDiagTracers[k]; /* To diagnostics */
@@ -618,9 +609,6 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			FlagModel = ICE_BASED;
 
 			for (ij = numicelayer - 1; ij >= 0; ij--) {
-				if (verbose > 1)
-					fprintf(llogfp, "processing ice layer %d\n", ij);
-
 				bm->current_icelayer = ij;
 
 				/* Get temperature corrections to parameters for groups in the ice */
@@ -672,9 +660,6 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	free1d(boxLayerInfo->localDiagTracers);
 	free1d(boxLayerInfo->localFishFlux);
 	free1d(boxLayerInfo->localFishTracers);
-
-	if(verbose > 0)
-		printf("Free debug info\n");
 
 	free3d(boxLayerInfo->DebugInfo);
 	free3d(boxLayerInfo->DebugFluxInfo);
@@ -1245,7 +1230,7 @@ void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLayerValue
 	double dzz, numsec = 86400.0;
 	int i;
 
-	if (verbose > 1) {
+	if (verbose && (bm->dayt >= bm->checkstart)) {
 		printf("Doing adaptive timestep for box: %d, layer %d (Water Column)\n", bm->current_box, bm->current_layer);
 		fprintf(llogfp, "\nDoing adaptive timestep for box: %d, layer %d (Water Column)\n", bm->current_box, bm->current_layer);
 	}
@@ -1342,7 +1327,7 @@ void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLayerValue
 			break;
 		}
 
-		if (verbose > 1)
+		if (verbose && (bm->dayt >= bm->checkstart))
 			fprintf(llogfp, "dtsz: %e, time_left: %e\n", dtsz, time_left);
 
 		/** Update mortality estimates */

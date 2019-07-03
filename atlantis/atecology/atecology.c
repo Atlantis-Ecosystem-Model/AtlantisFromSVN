@@ -451,7 +451,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	boxLayerInfo->sDRscale = 0.0;
 	boxLayerInfo->sDCscale = 0.0;
 
-	if ((verbose > 1) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)))
+	if ((verbose && (bm->dayt >= bm->checkstart)) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)))
 		fprintf(llogfp, "\nWater column processes running now (it_count = %d), t = %e\n", it_count, bm->dayt);
 
 	/* Initialise the arrays */
@@ -672,6 +672,11 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 				mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
 
 				FunctGroupArray[guild].dead[cohort] = FunctGroupArray[guild].dead[cohort] * mortality_scalar;
+                
+                /*
+                if(guild == 18)
+                    fprintf(llogfp,"Time %e, box%d-%d %s-%d has dead: %e mortality_scalar: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].dead[cohort], mortality_scalar);
+                 */
 			}
 		}
 	}
@@ -932,9 +937,8 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 									WC, isGlobal);
 						}
 
-						/**/
-						//if( guild == bm->which_check && bm->newmonth){
-                        if(( bm->dayt < 2.0) && (FunctGroupArray[guild].groupType == PRAWN)) {
+						/**
+						if( guild == bm->which_check && bm->newmonth){
 							fprintf(llogfp,"day: %f box%d-%d, %s-%d flux: %.20e grow: %.20e mort: %.20e dead: %.20e eaten: %Le preyEaten: %Le scalar: %.20e\n",
 								bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort,
 								boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]],
@@ -942,7 +946,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 								FunctGroupArray[guild].dead[cohort], grazeEaten, FunctGroupArray[guild].preyEaten[0][habitat_type],
 								boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]] / totalBiomass);
 						}
-						/**/
+						**/
 
 						/* Do an add to take into account the cohorts */
 						boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] += FunctGroupArray[guild].growth[cohort];
@@ -1348,8 +1352,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 			if (flux_model_id > 0) {
 				switch (flux_model_id) {
 				case WC:
-					fprintf(llogfp, "Water_Column_Box: biggest watercolumn flux was wcFlux[%s] = %e\n", FunctGroupArray[flux_sp].groupCode,
-							boxLayerInfo->localWCFlux[max_flux_id]);
+					fprintf(llogfp, "Water_Column_Box: biggest watercolumn flux was wcFlux[%s] = %e\n", FunctGroupArray[flux_sp].groupCode, boxLayerInfo->localWCFlux[max_flux_id]);
 					break;
 				case SED:
 				case EPIFAUNA:
@@ -1483,7 +1486,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 		boxLayerInfo->localSEDTracers[DiagNFlux_i] = 0;
 	}
 
-	if ((verbose > 1) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)))
+	if ((verbose && (bm->dayt >= bm->checkstart)) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)))
 		fprintf(llogfp, "\nSediment processes running now (it_count = %d), box = %d, layer = %d, t = %e\n", it_count, bm->current_box, bm->current_layer,
 				bm->dayt);
 
@@ -1694,12 +1697,11 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	/** Nitrification = Remin * Nitrific_eff;     **/
 	boxLayerInfo->Nitrification = ReminNet * Nitrific_eff;
    
-    /**/
-    //if ( bm->current_box == bm->checkbox ) {
-    if (bm->newmonth) {
+    /**
+    if ( bm->current_box == bm->checkbox && bm->newmonth) {
         fprintf(llogfp, "Time: %e %d-%d Nitrification: %e ReminNet: %e Nitrific_eff: %e Dmax: %e smLayerThick: %e R_0: %e\n", bm->dayt, bm->current_box, bm->current_layer, boxLayerInfo->Nitrification, ReminNet, Nitrific_eff, Dmax, smLayerThick, R_0);
     }
-    /**/
+    **/
 
     /** Denitrification **/
 	Denitrific_eff = min (ReminNet * smLayerThick/ R_D, 1.0);
@@ -2112,6 +2114,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	/* Define biomass names */
 	double NH, NHs, NO, NOs, DL, DR, DLsed, DRsed, DCsed;
 	double totalBiomass = 0;
+    double coastal_scalar = 1.0;
     
     double seagrass_leaf_N, Aeff, omega_seagrass;
 
@@ -2129,6 +2132,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	int flux_sp = -1;
 	int fluxnum = -1;
 	int fgIndex, cohort, hab, index;
+    int coastal_box = bm->boxes[bm->current_box].coastal;
 	HABITAT_TYPES habitat_type = EPIFAUNA;
 	double Epifauna = 0, Infauna = 0;
     //double biomass = 0;
@@ -2193,7 +2197,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	/* run top sediment cell */
 	Sediment_Box(bm, dtsz, boxLayerInfo, llogfp);
 
-	if ((verbose > 1) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)))
+	if ((verbose && (bm->dayt >= bm->checkstart)) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)))
 		fprintf(llogfp, "\nEpibenthic processes running now (it_count = %d), box = %d, layer = %d, t = %e\n", it_count, bm->current_box, bm->current_layer,
 				bm->dayt);
 
@@ -2452,6 +2456,11 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 				mortality_scalar = Ecology_Get_Mortality_Scalar(bm, guild, cohort);
 
 				FunctGroupArray[guild].dead[cohort] = FunctGroupArray[guild].dead[cohort] * mortality_scalar;
+                
+                /*
+                if(guild == 18)
+                    fprintf(llogfp,"Time %e, box%d-%d %s-%d has dead: %e epiben mortality_scalar: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].dead[cohort], mortality_scalar);
+                 */
  			}
 		}
 	}
@@ -2992,7 +3001,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	 Determine habitat coverage
 	 **/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isCover == TRUE) {
+        if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isCover == TRUE) {
 			double biomass = 0;
             /* If the habitat type is epifauna use the that biomass - else if its sediment use sediment (covers the MB case) */
             switch (FunctGroupArray[guild].habitatType) {
@@ -3014,12 +3023,6 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
                         biomass += initialIceBiomass[FunctGroupArray[guild].totNTracers[cohort]];
                     }
                     break;
-            }
-            
-            if (FunctGroupArray[guild].speciesParams[flag_lim_id] == simple_ben_lim){
-                boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = min(1.0, biomass / FunctGroupArray[guild].speciesParams[max_id]);
-            } else if (FunctGroupArray[guild].speciesParams[flag_lim_id] == ersem_ben_lim){
-                boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = min(1.0, biomass / (50.0 * FunctGroupArray[guild].speciesParams[thresh_id]));
             }
             
             if ((FunctGroupArray[guild].groupType == SEAGRASS ) && (bm->flag_BairdSGcover)) {
@@ -3046,12 +3049,27 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
                 base_area = 0.0;
                 mg_id = (int)(FunctGroupArray[guild].speciesParams[mangroveID_id]);
                 
-                for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
-                    tree_diam = MangrovePrm[mg_id].tree_diameter[cohort];
-                    biomass += initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
-                    base_area += ( 3.1415926 * (tree_diam * 0.5) * (tree_diam * 0.5)) * initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+                if (!coastal_box) {
+                    boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = 0;
+                } else {
+                    switch (bm->flag_wetlands_model) { // 0 = off, 1 = simple, 2 = complex
+                        case 0:
+                            boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = 0.0;
+                            break;
+                        case 1:
+                            coastal_scalar = bm->boxes[bm->current_box].coastal;
+                            boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = min(1.0, biomass / (coastal_scalar * FunctGroupArray[guild].speciesParams[max_id]));
+                            break;
+                        case 2:
+                            for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
+                                tree_diam = MangrovePrm[mg_id].tree_diameter[cohort];
+                                biomass += initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+                                base_area += ( 3.1415926 * (tree_diam * 0.5) * (tree_diam * 0.5)) *     initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+                            }
+                            boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = Get_Mangrove_Cover(bm, guild, biomass, base_area, llogfp);
+                            break;
+                    }
                 }
-                boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = Get_Mangrove_Cover(bm, guild, biomass, base_area, llogfp);
             } else {
                 if (FunctGroupArray[guild].speciesParams[flag_lim_id] == simple_ben_lim) {
                     boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = min(1.0, biomass / FunctGroupArray[guild].speciesParams[max_id]);
@@ -3112,9 +3130,8 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		smFlux1 = (boxLayerInfo->localSEDFlux[NH3_i] + boxLayerInfo->localSEDFlux[NO3_i] + boxLayerInfo->localSEDFlux[DON_i]) * sporosity
 				+ boxLayerInfo->localSEDFlux[Denitrification_i];
         
-        fprintf(llogfp, "Time: %e %d-%d wcFlux1: %e NHflux: %e, NOflux: %e, DONflux: %e\n", bm->dayt, bm->current_box, bm->current_layer,
-                wcFlux1, boxLayerInfo->localWCFlux[NH3_i], boxLayerInfo->localWCFlux[NO3_i], boxLayerInfo->localWCFlux[DON_i]);
-        fprintf(llogfp, "Time: %e %d-%d smFlux1: %e sedNHflux: %e, sedNOflux: %e, sedDONflux: %e porostiy: %e Denitrif: %e\n", bm->dayt, bm->current_box, bm->current_layer, smFlux1, boxLayerInfo->localSEDFlux[NH3_i], boxLayerInfo->localSEDFlux[NO3_i], boxLayerInfo->localSEDFlux[DON_i], sporosity, boxLayerInfo->localSEDFlux[Denitrification_i]);
+        fprintf(llogfp, "Time: %e box%d-%d wcFlux1: %e NHflux: %e, NOflux: %e, DONflux: %e\n", bm->dayt, bm->current_box, bm->current_layer, wcFlux1, boxLayerInfo->localWCFlux[NH3_i], boxLayerInfo->localWCFlux[NO3_i], boxLayerInfo->localWCFlux[DON_i]);
+        fprintf(llogfp, "Time: %e box%d-%d smFlux1: %e sedNHflux: %e, sedNOflux: %e, sedDONflux: %e porostiy: %e Denitrif: %e\n", bm->dayt, bm->current_box, bm->current_layer, smFlux1, boxLayerInfo->localSEDFlux[NH3_i], boxLayerInfo->localSEDFlux[NO3_i], boxLayerInfo->localSEDFlux[DON_i], sporosity, boxLayerInfo->localSEDFlux[Denitrification_i]);
         
 		epiFlux1 = 0.0;
 		wcFlux2 = 0.0;
@@ -3136,16 +3153,14 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 									wcFlux3 += boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]];
                                     
-                                    fprintf(llogfp, "Time: %e %d-%d wcFlux3: %e %s-%d flux: %e\n", bm->dayt, bm->current_box, bm->current_layer,
-                                            wcFlux3, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]]);
+                                    fprintf(llogfp, "Time: %e box%d-%d wcFlux3: %e %s-%d flux: %e\n", bm->dayt, bm->current_box, bm->current_layer, wcFlux3, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]]);
 
                                 } else {
 									if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
 										if (((FunctGroupArray[guild].groupType != CORAL) && (FunctGroupArray[guild].groupType != SPONGE)) || !bleaching_has_occurred[guild]) {
 											epiFlux2 += boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]];
                                             
-                                            fprintf(llogfp, "Time: %e %d-%d epiFlux2: %e %s-%d flux: %e\n", bm->dayt, bm->current_box, bm->current_layer,
-                                                    epiFlux2, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]]);
+                                            fprintf(llogfp, "Time: %e box%d-%d epiFlux2: %e %s-%d flux: %e\n", bm->dayt, bm->current_box, bm->current_layer, epiFlux2, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]]);
 
 										 }
 									} else if (FunctGroupArray[guild].habitatType != LAND_BASED) {
@@ -3163,8 +3178,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 							smFlux2 = smFlux2global;
 							epiFlux2 = epiFlux2global;
                             
-                            fprintf(llogfp, "Time: %e %d-%d wcFlux3: %e wcFlux4: %e smFlux2: %e epiFlux2: %e\n", bm->dayt, bm->current_box, bm->current_layer,
-                                    wcFlux3, wcFlux4, smFlux2, epiFlux2);
+                            fprintf(llogfp, "Time: %e box%d-%d wcFlux3: %e wcFlux4: %e smFlux2: %e epiFlux2: %e\n", bm->dayt, bm->current_box, bm->current_layer, wcFlux3, wcFlux4, smFlux2, epiFlux2);
 
                         }
                     } else {
@@ -3183,7 +3197,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 							wcFlux1 += boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[0]];
 							smFlux1 += boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[0]];
                             
-                            fprintf(llogfp, "Time: %e %d-%d wcFlux1: %e %s-%d flux: %e smFlux1 %e flux: %e\n", bm->dayt, bm->current_box, bm->current_layer, wcFlux1, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[0]], smFlux1, boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[0]]);
+                            fprintf(llogfp, "Time: %e box%d-%d wcFlux1: %e %s-%d flux: %e smFlux1 %e flux: %e\n", bm->dayt, bm->current_box, bm->current_layer, wcFlux1, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[0]], smFlux1, boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[0]]);
 
 						}
 
@@ -3195,12 +3209,12 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 							wcFlux2 += (FunctGroupArray[guild].grow[cohort][SN_id] + FunctGroupArray[guild].grow[cohort][RN_id])
 									* VERTinfo[guild][cohort][DEN_id] / bm->cell_vol + (FunctGroupArray[guild].dead[cohort] + FunctGroupArray[guild].indust_dead[cohort][bm->current_box] + (double)FunctGroupArray[guild].preyEaten[cohort][WC]) * (VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id]) / bm->cell_vol;
                         
-                            fprintf(llogfp, "Time: %e %d-%d wcFlux2: %e %s-%d growSN: %e growRN: %e DEN: %e vol: %e dead: %e indust_dead: %e preyEaten: %e SN: %e RN: %e\n", bm->dayt, bm->current_box, bm->current_layer, wcFlux2, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].grow[cohort][SN_id], FunctGroupArray[guild].grow[cohort][RN_id], VERTinfo[guild][cohort][DEN_id], bm->cell_vol, FunctGroupArray[guild].dead[cohort], FunctGroupArray[guild].indust_dead[cohort][bm->current_box], (double)FunctGroupArray[guild].preyEaten[cohort][WC], VERTinfo[guild][cohort][SN_id], VERTinfo[guild][cohort][RN_id]);
+                            fprintf(llogfp, "Time: %e box%d-%d wcFlux2: %e %s-%d growSN: %e growRN: %e DEN: %e vol: %e dead: %e indust_dead: %e preyEaten: %e SN: %e RN: %e\n", bm->dayt, bm->current_box, bm->current_layer, wcFlux2, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].grow[cohort][SN_id], FunctGroupArray[guild].grow[cohort][RN_id], VERTinfo[guild][cohort][DEN_id], bm->cell_vol, FunctGroupArray[guild].dead[cohort], FunctGroupArray[guild].indust_dead[cohort][bm->current_box], (double)FunctGroupArray[guild].preyEaten[cohort][WC], VERTinfo[guild][cohort][SN_id], VERTinfo[guild][cohort][RN_id]);
                         }
                     } else {
 						wcFlux2 = wcFlux2aglobal;
                         
-                        fprintf(llogfp, "Time: %e %d-%d wcFlux2: %e\n", bm->dayt, bm->current_box, bm->current_layer, wcFlux2);
+                        fprintf(llogfp, "Time: %e box%d-%d wcFlux2: %e\n", bm->dayt, bm->current_box, bm->current_layer, wcFlux2);
 
                     }
 					break;
@@ -3410,7 +3424,7 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 		boxLayerInfo->localICETracers[DiagNFlux_i] = 0;
 	}
 
-	if ((verbose > 1) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)))
+	if ((verbose && (bm->dayt >= bm->checkstart)) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)))
 		fprintf(llogfp, "\nIce processes running now (it_count = %d), box = %d, layer = %d, t = %e\n", it_count, bm->current_box, bm->current_layer,
 				bm->dayt);
 
@@ -3839,7 +3853,7 @@ void Land_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *
 	boxLayerInfo->sDRscale = 1.0;
 	boxLayerInfo->sDCscale = 1.0;
     
-    if ((verbose > 1) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)))
+    if ((verbose && (bm->dayt >= bm->checkstart)) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)))
 		fprintf(llogfp, "\nLand processes running now (it_count = %d), box = %d, layer = %d, t = %e\n", it_count, bm->current_box, bm->current_layer,
 				bm->dayt);
 

@@ -68,7 +68,7 @@ void Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp) {
 	int i, j;
 	double PointInYear;
 
-	if (verbose > 1)
+	if (verbose && (bm->dayt >= bm->checkstart))
 		printf("checking the time\n");
 
 	/* Calculate time of day, time of year and temperature sensitive parameters of models */
@@ -480,7 +480,7 @@ static void Bio_Active(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nsp, flag_sp_day, do_anyway;
 
-	if (verbose > 1)
+	if (verbose && (bm->dayt >= bm->checkstart))
 		printf("Activity patterns determined\n");
 
 	do_anyway = 0;

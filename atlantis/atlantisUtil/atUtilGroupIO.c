@@ -210,31 +210,45 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
     bm->containsMangroves = 0;
     bm->containsMarshes = 0;
     bm->containsBenthos = 0;
+    
+    if(verbose > 0)
+        printf("Reading csv - initialising flags, begin read in\n");
 
 	if (strstr(fileName, ".csv") != NULL) {
+        
+        if(verbose > 0)
+            printf("csv read\n");
 
 		/* Convert the file to XML. */
 		/* Build the converted filename */
 		sprintf(convertedXMLFileName, "%s", fileName);
-		*(strstr(convertedXMLFileName, ".csv")) = '\0';
-		strcat(convertedXMLFileName, ".xml");
-
-		/* Convert the input file to XML - the XML file will be stored in the destination folder if present.*/
+        *(strstr(convertedXMLFileName, ".csv")) = '\0';
+        strcat(convertedXMLFileName, ".xml");
+        
+        /* Convert the input file to XML - the XML file will be stored in the destination folder if present.*/
 		Convert_Groups_To_XML(bm, fileName, convertedXMLFileName);
-		inputDoc = xmlReadFileDestFolder(bm->destFolder, convertedXMLFileName, NULL, 0);
+        
+        inputDoc = xmlReadFileDestFolder(bm->destFolder, convertedXMLFileName, NULL, 0);
 
 	}else{
+
 		sprintf(convertedXMLFileName, "%s", fileName);
 		inputDoc = xmlReadFileDestFolder("", convertedXMLFileName, NULL, 0);
 
 
 	}
+    
+    if(verbose > 0)
+        printf("Got through inputDoc step1\n");
 
 	if (!inputDoc) {
 		fprintf(stderr, "\n\nERROR. Util_Read_Functional_Group_XML: Failed to open functional group input file %s\nThis may be because the file does not exist or it may not be valid XML.\n", convertedXMLFileName);
 		exit(-1);
 
 	}
+
+    if(verbose > 0 )
+        printf("Read groupList\n");
 
 	/* Read in each of the functional groups */
 	groupList = Util_XML_Get_Node_List(ATLANTIS_ATTRIBUTE_SUB_GROUP, inputDoc->children, "FunctionalGroup");
@@ -264,6 +278,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_String(convertedXMLFileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "GroupCode", FunctGroupArray[groupIndex].groupCode);
 			if (verbose > 0)
 				printf("Reading in definition of %s\n", FunctGroupArray[groupIndex].groupCode);
+            
+            if(verbose > 0)
+                printf("Reading group %s\n", FunctGroupArray[groupIndex].groupCode);
 
 			/* Check the group code is a valid code */
 			if(!Is_Valid_Group_Code(bm,  FunctGroupArray[groupIndex].groupCode))
@@ -720,7 +737,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
                 FunctGroupArray[guild].groupType == TURF ||
                 FunctGroupArray[guild].groupType == CORAL ||
                 FunctGroupArray[guild].groupType == SPONGE ) {
-                FunctGroupArray[guild].isEpiFauna = TRUE;
+                    FunctGroupArray[guild].isEpiFauna = TRUE;
             }
             
             if (FunctGroupArray[guild].groupType == SED_EP_FF ||

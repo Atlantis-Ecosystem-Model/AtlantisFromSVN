@@ -35,8 +35,7 @@ void Grow_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp,
             quit ("How ask for growth if not actually active?\n");
             break;
         case 1:
-        	warn("Simple mangrove model hasn't been tested and contains undefined values - run through valgrind\n");
-            Grow_Simple_Mangroves(bm, boxLayerInfo, llogfp, guild, cohort, sp_biom, light_level);
+        	Grow_Simple_Mangroves(bm, boxLayerInfo, llogfp, guild, cohort, sp_biom, light_level);
             break;
         case 2:
             Grow_Complex_Mangroves(bm, boxLayerInfo, llogfp, guild, cohort, sp_biom, light_level);
@@ -53,27 +52,32 @@ void Grow_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp,
 void Grow_Simple_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double sp_biom, double light_level) {
     double harvest, capacity_check, growth;
     int sp_id = (int)(FunctGroupArray[guild].speciesParams[mangroveID_id]);
+    double mangrove_prod_mu = FunctGroupArray[guild].speciesParams[mangrove_prod_mu_id];
+    double mang_growth_rate = FunctGroupArray[guild].scaled_mum[cohort];
     MangrovePrm[sp_id].forest_cover[cohort] = sp_biom / FunctGroupArray[guild].speciesParams[mass_per_area_wood_id];
     
-    if ( verbose > 2 )
+    if (verbose && (bm->dayt >= bm->checkstart))
         printf("Do mangroves\n");
     
     // Find harvest
-    harvest = MangrovePrm[sp_id].harvest_rate[cohort] * MangrovePrm[sp_id].forest_cover[cohort];
-    if ( harvest > MangrovePrm[sp_id].forest_cover[cohort] )
-        harvest = MangrovePrm[sp_id].forest_cover[cohort];
-    FunctGroupArray[guild].dead[cohort] = MangrovePrm[sp_id].harvest_rate[cohort] * sp_biom;
+    harvest = MangrovePrm[sp_id].harvest_rate[cohort] * sp_biom;
+    if ( harvest > sp_biom )
+        harvest = sp_biom;
+    FunctGroupArray[guild].dead[cohort] = harvest;
+    
+    /*
+    if(guild == 18)
+        fprintf(llogfp,"Time %e, box%d-%d %s-%d has dead: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].dead[cohort]);
+     */
                    
     // Calculate new biomass
-    capacity_check = pow(MangrovePrm[sp_id].forest_cover[cohort], MangrovePrm[sp_id].mangrove_prod_mu);   // As mangrove_cover of 1.0 is max possible you don't need an explicit carrying_capacity
-    growth = MangrovePrm[sp_id].mang_growth_rate * ( 1.0 - capacity_check );
+    capacity_check = pow(MangrovePrm[sp_id].forest_cover[cohort], mangrove_prod_mu);   // As mangrove_cover of 1.0 is max possible you don't need an explicit carrying_capacity
+    growth = mang_growth_rate * ( 1.0 - capacity_check );
     growth *= MangrovePrm[sp_id].forest_cover[cohort];
-    MangrovePrm[sp_id].forest_cover[cohort] += (growth - harvest) * bm->dt;
-    FunctGroupArray[guild].growth[cohort] = growth * sp_biom;
-                   
-    // Sanity check
-    if ( MangrovePrm[sp_id].forest_cover[cohort] < 0.0 )
-        MangrovePrm[sp_id].forest_cover[cohort] = 0.0;
+    FunctGroupArray[guild].growth[cohort] = growth * sp_biom;    
+    
+    if(bm->newmonth)
+        fprintf(llogfp, "Time: %e box%d-%d mangrove %s-%d growth: growth: %e sp_biom: %e, forest_cover: %e, capacity_check: %e, mang_growth_rate: %e, dead: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].growth[cohort], sp_biom, MangrovePrm[sp_id].forest_cover[cohort], capacity_check, mang_growth_rate, harvest);
     
      return;
 }
@@ -173,6 +177,10 @@ void Grow_Complex_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE 
     FunctGroupArray[guild].dead[cohort] = MangrovePrm[sp_id].harvest_rate[cohort] * sp_biom;
     
     /*
+    if(guild == 18)
+        fprintf(llogfp,"WFT?!\n");
+
+    
     if ((bm->current_box == 57) && bm->newmonth)
         fprintf(llogfp, "Time: %e %s-%d in box%d-%d has starting biomass: %e and growth: %e, mort: %e dead: %e\n", bm->dayt,  FunctGroupArray[guild].groupCode, cohort, bm->current_box, bm->current_layer, sp_biom, FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort], FunctGroupArray[guild].dead[cohort]);
      */

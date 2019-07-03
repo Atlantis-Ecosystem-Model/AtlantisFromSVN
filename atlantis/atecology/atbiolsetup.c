@@ -1251,9 +1251,8 @@ void Ecology_Set_Index_Name_ID(MSEBoxModel *bm) {
  * in the MSEBoxModel tracer array.
  *
  * This routine set indices of cell tracers/variables
- * according to the order of their names in input
- * file inmodextra.nc. The structure trnamelist is defined
- * in biology.h
+ * according to the order of their names in input file
+ * The structure trnamelist is defined in biology.h
  */
 void Set_Tracer_Index(MSEBoxModel* bm, FILE *llogfp) {
 	int ij, id;
@@ -1283,6 +1282,9 @@ void Set_Tracer_Index(MSEBoxModel* bm, FILE *llogfp) {
 
 		/* set flag values in wc and sm tracers */
 		sprintf(Varname[id], "%s %s", trnamelist[ij].name, "in wc");
+        
+        
+        printf("trnamelist[%d].name is %s and id is %d\n", ij, trnamelist[ij].name, id);
 
 		if (verbose > 1) {
 			fprintf(llogfp, "Found %s, %d\n", Varname[id], id);
@@ -3976,6 +3978,7 @@ void Check_Migration(MSEBoxModel *bm){
                 Check_Migration_Data(bm, sp, stage);
             }
     }
+    
 
 	/* Set up Migration matrices for those starting outside model domain */
 	// Removed if(FunctGroupArray[sp].isVertebrate == TRUE) check as apply for all species
@@ -4000,7 +4003,6 @@ void Check_Migration(MSEBoxModel *bm){
 
         num_away = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
         num_mig = FunctGroupArray[sp].speciesParams[num_migrate_id];
-        
         done_it = 0;
         spmigrate = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
         age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);

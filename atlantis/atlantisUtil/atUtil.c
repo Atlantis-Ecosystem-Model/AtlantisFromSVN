@@ -496,6 +496,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
     sprintf(paramStrings[pH_threshold_id], "%s", "_pH_threshold");
     sprintf(paramStrings[min_bleach_salt_id], "%s", "_min_bleach_salt");
     sprintf(paramStrings[max_bleach_salt_id], "%s", "_max_bleach_salt");
+    
     sprintf(paramStrings[kirr_base_id], "%s", "_kirr_base");
     sprintf(paramStrings[clearing_damage_rate_id], "%s", "_clearing_damage_rate");
     sprintf(paramStrings[competitor_crowding_K_id], "%s", "_competitor_crowding_K");
@@ -504,9 +505,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
     sprintf(paramStrings[RD_a_id], "%s", "_RD_a");
     sprintf(paramStrings[flag_enable_irrad_id], "%s", "_flag_enable_irrad");
     sprintf(paramStrings[flag_explicit_feed_id], "%s", "_flag_explicit_feed");
+	
+	sprintf(paramStrings[HostRemin_id], "%s", "_HostRemin");
 	sprintf(paramStrings[rugFeedScalar_id], "%s", "_rugFeedScalar");
-
-    sprintf(paramStrings[HostRemin_id], "%s", "_HostRemin");
 	sprintf(paramStrings[calcifRefBaseline_id], "%s", "_calcifRefBaseline");
 	sprintf(paramStrings[calcifTconst_id], "%s", "_calcifTconst");
 	sprintf(paramStrings[calcifTcoefft_id], "%s", "_calcifTcoefft");
@@ -552,7 +553,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
     /* Mangrove and marsh variables */
 	sprintf(paramStrings[size_coefft_id], "%s", "_mangrove_size_coefft");
 	sprintf(paramStrings[size_exp_id], "%s", "_mangrove_size_exp");
-	sprintf(paramStrings[mass_per_area_wood_id], "%s", "_mass_per_area_wood");
+    
+    sprintf(paramStrings[mangrove_prod_mu_id], "%s", "_mangrove_prod_mu");
+    sprintf(paramStrings[mass_per_area_wood_id], "%s", "_mass_per_area_wood");
 	sprintf(paramStrings[area_per_mass_id], "%s", "_area_per_mass");
 	sprintf(paramStrings[rel_density_id], "%s", "_rel_density");
 	sprintf(paramStrings[seed_pred_prop_id], "%s", "_seed_pred_prop");
