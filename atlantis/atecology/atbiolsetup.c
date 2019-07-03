@@ -2132,7 +2132,7 @@ void Free_Biol_Param_Arrays(MSEBoxModel *bm) {
     if (verbose > 1)
         printf("Finished Free_Biol_Param_Arrays\n");
 
-	return;
+    return;
 }
 
 /**
