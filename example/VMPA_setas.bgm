@@ -64,7 +64,7 @@ box0.label	Box0
 box0.inside	4043667.571 1150676.493  
 box0.nconn	1    
 box0.iface	0    
-box0.ibox	0    
+box0.ibox	1    
 box0.botz	-370    
 box0.area	3261982282    
 box0.vertmix	0.000001    
