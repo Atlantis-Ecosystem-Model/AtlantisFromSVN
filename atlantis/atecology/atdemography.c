@@ -3407,6 +3407,9 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 							MIGRATION[species].prop_mig[cohort][qid] = MIGRATION[species].DEN[nextcid][qid] / (totden[species][cohort] + MIGRATION[species].DEN[nextcid][qid]
 									+ small_num);
 							MIGRATION[species].totprop_mig[cohort] += MIGRATION[species].prop_mig[cohort][qid];
+                            
+                            if (MIGRATION[species].totprop_mig[cohort] > 1.0)
+                                MIGRATION[species].totprop_mig[cohort] = 1.0;
 
 							/**
 							 if(bm->which_check == species){
@@ -3525,6 +3528,9 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 							denup = (1.0 - MIGRATION[species].totprop_mig[cohort]) * FunctGroupArray[species].agingVERT[cohort][stock_id][DEN_id]
 									* FunctGroupArray[species].AGEnewden[cohort][0][ij] * spSTOCKprop[stock_id][cohort]
 									/ AGE_stock_struct_prop[species][cohort][stock_id];
+                            
+                            if (denup < 0.0)
+                                denup = 0.0;
 
 							nextden = bm->boxes[ij].tr[0][den] + denup + small_num;
 							dennow = bm->boxes[ij].tr[0][den];
@@ -3601,7 +3607,10 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 										* FunctGroupArray[species].AGEnewden[cohort][k][ij] * spSTOCKprop[stock_id][cohort]
 										/ AGE_stock_struct_prop[species][cohort][stock_id];
 
-								nextden = bm->boxes[ij].tr[k][den] + denup + small_num;
+                                if (denup < 0.0)
+                                    denup = 0.0;
+
+                                nextden = bm->boxes[ij].tr[k][den] + denup + small_num;  
 								dennow = bm->boxes[ij].tr[k][den];
 								snnow = bm->boxes[ij].tr[k][sn];
 								rnnow = bm->boxes[ij].tr[k][rn];
@@ -3613,9 +3622,9 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								bm->boxes[ij].tr[k][den] = nextden;
 
 								if ((do_debug) || (!_finite(bm->boxes[ij].tr[k][den])) || (bm->boxes[ij].tr[k][den] < 0.0)) {
-									fprintf(llogfp, "Update2-Marine Time: %e, box%d-%d %s-chrt%d, dennow: %e, snnow: %e, aging-stock%d-SN: %e, denup: %e, nextden: %e\n",
+                                    fprintf(llogfp, "Update2-Marine Time: %e, box%d-%d %s-chrt%d, dennow: %e, snnow: %e, aging-stock%d-SN: %e, totprop_mig: %e, denup: %e, nextden: %e\n",
 											bm->dayt, ij, k, FunctGroupArray[species].groupCode, cohort, dennow, snnow, stock_id,
-											FunctGroupArray[species].agingVERT[cohort][stock_id][SN_id], denup, nextden);
+											FunctGroupArray[species].agingVERT[cohort][stock_id][SN_id], MIGRATION[species].totprop_mig[cohort], denup, nextden);
 									fprintf(llogfp, "Time: %e, box: %d-%d %s-chrt%d den: %e (dennow: %e, agingDEN: %e, AGEnewden: %e, stockratio: %e)\n",
 											bm->dayt, ij, k, FunctGroupArray[species].groupCode, cohort, bm->boxes[ij].tr[k][den], dennow,
 											FunctGroupArray[species].agingVERT[cohort][stock_id][DEN_id], FunctGroupArray[species].AGEnewden[cohort][k][ij],
