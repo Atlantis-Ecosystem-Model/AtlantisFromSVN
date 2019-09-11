@@ -119,8 +119,8 @@ box1.vert 4146211.091 1253284.755
 box2.label	Box2        
 box2.inside	4191669.42 1228857.271       
 box2.nconn	9        
-box2.iface	8 9 10 11 12 13 14 17 19
-box2.ibox	3 3 1 1 5 1 5 1 10
+box2.iface	8 9 10 11 12 13 14 17 18 19
+box2.ibox	3 3 1 1 5 1 5 1 3 10
 box2.botz	-466        
 box2.area	6672503482        
 box2.vertmix	0.000001        

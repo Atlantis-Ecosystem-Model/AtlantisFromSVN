@@ -729,7 +729,7 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 		}
 	}
 
-	/* Reset larval values - Only bother doing this once per gene, so do it for chrt 0*/
+	/* Reset larval values - Only bother doing this once per gene, so do it for chrt 0 */
 	if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
         if (overall_checkday == (EMBRYO[species].next_spawn_any_age - 2)) {
             for (i = 0; i < maxstock_id; i++) {
@@ -1001,28 +1001,42 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 
 
 /**
- * \brief Update the EMBRYO array
+ * \brief Update the MIGRATION and VERT and shiftVERT arrays for semelparous deaths - needs to be here due to the way invertbrate reproduction happens
  *
  */
 void Apply_Semelparous_Deaths(MSEBoxModel *bm, int species, int do_debug, int semelparous_migrants, int semelparous_parents, FILE *llogfp) {
-    int cohort;
+    int cohort, qid;
     
     for (cohort = ((FunctGroupArray[species].numCohortsXnumGenes) - 1); cohort >= 0; cohort--) {
+        
+        if(FunctGroupArray[species].scaled_FSPB[cohort] > 0.0) {
 
-    /* If semelparous external reproduction */
-        if (semelparous_migrants) {
-            MIGRATION[species].DEN[cohort][expect_id] *= (1.0 - FunctGroupArray[species].scaled_FSPB[cohort]);
-        }
+            /* If semelparous external reproduction */
+            if (semelparous_migrants) {
+                for (qid = MIGRATION[species].num_in_queue_done; qid < MIGRATION[species].num_in_queue; qid++) {
+                    //fprintf(llogfp,"Time: %e %s-%d qid: %d has starting MIGRATION_den_expect: %e", bm->dayt, FunctGroupArray[species].groupCode, cohort, qid,  MIGRATION[species].DEN[cohort][qid]);
+                
+                    MIGRATION[species].DEN[cohort][qid] *= (1.0 - FunctGroupArray[species].scaled_FSPB[cohort]);
+                
+                    //fprintf(llogfp," ending: %e as scaled_FSPB: %e\n", MIGRATION[species].DEN[cohort][qid], FunctGroupArray[species].scaled_FSPB[cohort]);
+                }
+            }
 
     
-    /* If semelparous reproduction internal to the model domain */
-        if (semelparous_parents) {
-            /* In case need to do aging correct adult abundance directly */
-            VERTinfo[species][cohort][DEN_id] *= (1.0 - FunctGroupArray[species].scaled_FSPB[cohort]);
+            /* If semelparous reproduction internal to the model domain */
+            if (semelparous_parents) {
+                //fprintf(llogfp,"Time: %e %s-%d has DEN: %e and shiftDEN: %e ", bm->dayt, FunctGroupArray[species].groupCode, cohort, VERTinfo[species][cohort][DEN_id], shiftVERT[species][cohort][DEN_id]);
+            
+                /* In case need to do aging correct adult abundance directly */
+                VERTinfo[species][cohort][DEN_id] *= (1.0 - FunctGroupArray[species].scaled_FSPB[cohort]);
         
-            /* If not at same time aging then need to update the shift values */
-            shiftVERT[species][cohort][DEN_id] = (1.0 - FunctGroupArray[species].scaled_FSPB[cohort]) * VERTinfo[species][cohort][DEN_id];
-            shiftVERTON[species]++;
+                /* If not at same time aging then need to update the shift values */
+                shiftVERT[species][cohort][DEN_id] = (1.0 - FunctGroupArray[species].scaled_FSPB[cohort]) * VERTinfo[species][cohort][DEN_id];
+                shiftVERTON[species]++;
+            
+                //fprintf(llogfp," DEN ending: %e shift ending: %e as scaled_FSPB: %e\n", VERTinfo[species][cohort][DEN_id], shiftVERT[species][cohort][DEN_id], FunctGroupArray[species].scaled_FSPB[cohort]);
+
+            }
         }
     }
 
@@ -1121,8 +1135,14 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 			}
 			break;
 		case ts_recruit:/* Read in timeseries of recruitment */
+            
+                //fprintf(llogfp, "Time: %e %s ngene: %d stock: %d qid: %d with readytospawn : %d\n", bm->dayt, FunctGroupArray[species].groupCode, ngene, stock_id, qid, EMBRYO[species].readytospawn[stock_id]);
+                
 			if (EMBRYO[species].readytospawn[stock_id] == 1) {
 				EMBRYO[species].Larvae[stock_id][ngene][qid] = tsEval(bm->tsRecruit, tsrecruitid, bm->t);
+                
+                //fprintf(llogfp, "Time: %e %s ngene: %d stock: %d qid: %d with Larvae: %e\n", bm->dayt, FunctGroupArray[species].groupCode, ngene, stock_id, qid, EMBRYO[species].Larvae[stock_id][ngene][qid]);
+
 			}
 			break;
         case multiple_ts_recruit: /* Read in timeseries of recruitment - assume all genotypes get the same number of recruits */
@@ -2288,13 +2308,14 @@ void Update_Aging_Numbers(MSEBoxModel *bm, int species, int cohort, int stock_id
 		FunctGroupArray[species].agingVERT[nextcid][stock_id][RN_id] += (VERTinfo[species][cohort][RN_id] - EMBRYO[species].IndSpawn[cohort]) * dennow;
 		FunctGroupArray[species].agingVERT[nextcid][stock_id][DEN_id] += dennow;
 
-        /**
+        /**/
 		if (do_debug && (bm->which_check == species)) {
+        //if (species == 29) {
 			fprintf(llogfp, "Time: %e, %s-chrt_aged_into %d stock: %d, agingDEN: %e, agingSN: %e, agingRN: %e dennow: %e\n", bm->dayt, FunctGroupArray[species].groupCode,
 					nextcid, stock_id, FunctGroupArray[species].agingVERT[nextcid][stock_id][DEN_id],
 					FunctGroupArray[species].agingVERT[nextcid][stock_id][SN_id], FunctGroupArray[species].agingVERT[nextcid][stock_id][RN_id], dennow);
 		}
-        **/
+        /**/
 	}
 	return;
 }
@@ -2488,8 +2509,14 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
 				} else {
 					/* Adults away and juveniles not */
 					// Going to...
-					quit("The code path should not have got here as if not away when age then should get error trapped earlier - see Vertebrate_Reproduction() code for %s\n",
-							FunctGroupArray[species].groupCode);
+					//quit("The code path should not have got here as if not away when age then should get error trapped earlier - see Vertebrate_Reproduction() code for %s\n", FunctGroupArray[species].groupCode);
+                    
+                    fprintf(logfp,"Time: %e Update_Migration_Array for %s-%d (stage %d migID: %d) with ok_to_go_on: %d, juv_mig_status: %d, adult_mig_status: %d, update_as_normal: %d. Code thinks juveniles are not migrating, but adults are and wants to age up mignum: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, stage, migID, ok_to_go_on, juv_mig_status, adult_mig_status, update_as_normal, mignum);
+                    fprintf(logfp,"LeaveNow: %d\n", MIGRATION[species].Leave_Now[stage][qid]);
+                    fprintf(logfp,"ReturnTime: %d\n", MIGRATION[species].Return_Now[stage][qid]);
+                    fprintf(logfp,"Period: %d\n", MIGRATION[species].Period[stage][migID]);
+
+                    warn("Time: %e Update_Migration_Array for %s-%d (stage %d migID: %d). LeaveNow: %d, ReturnTime: %d, Period: %d with ok_to_go_on: %d, juv_mig_status: %d, adult_mig_status: %d, update_as_normal: %d. Code thinks juveniles are not migrating, but adults are and wants to age up mignum: %e.\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, stage, migID, MIGRATION[species].Leave_Now[stage][qid], MIGRATION[species].Return_Now[stage][qid], MIGRATION[species].Period[stage][migID], ok_to_go_on, juv_mig_status, adult_mig_status, update_as_normal, mignum);
 				}
                 
 				/* Update losses from migration ageclass aging up */

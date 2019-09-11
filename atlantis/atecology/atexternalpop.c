@@ -24,9 +24,12 @@
  */
 
 void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
-    double linf, Kbert, tzero, li_a, li_b, pR_sp, age_mat, age, Length, lengthgrowth ;
-    double nums, Growth, SN, RN, FRC_sp, mLext, mPext, mort, ageclasssize, X_RS, Density, Resp = 0, avail_intake;
-    int species, cohort, pid, mid;
+    double linf, Kbert, tzero, li_a, li_b, pR_sp, age_mat, age, old_age, Length, old_Length, lengthgrowth ;
+    double nums, Growth, SN, RN, FRC_sp, mLext, mPext, mort, ageclasssize, X_RS, Density, Resp = 0, avail_intake,
+        Growth_increment, old_Growth, prop_year_elapsed;
+    int species, cohort, pid, mid, Time_Spawn_sp, time_elapsed;
+    double dt_step = bm->dt / 86400.0;
+    int use_marie_equations = 0;
     
     // Work on the MIGRATION array and only when box zero executing
     if (!b) {
@@ -41,7 +44,18 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
             if(FunctGroupArray[species].speciesParams[flag_id] == TRUE){
                 if (FunctGroupArray[species].isVertebrate == TRUE) {
                     if (FunctGroupArray[species].isExternal == TRUE) {
-                    
+
+                        if (FunctGroupArray[species].numSpawns > 1) {
+                            quit("External migration code does not work if multiple spawns per year (%s has %d) - contact coders\n", FunctGroupArray[species].groupCode, FunctGroupArray[species].numSpawns);
+                        }
+                        Time_Spawn_sp = (int) (FunctGroupArray[species].spawnSpeciesParams[0][Time_Spawn_id]);
+                        if (bm->TofY < Time_Spawn_sp) {
+                            time_elapsed = 365 - Time_Spawn_sp + bm->TofY;
+                        } else {
+                            time_elapsed = bm->TofY - Time_Spawn_sp;
+                        }
+                        prop_year_elapsed = (double)(time_elapsed) / 365.0;
+                        
                         Density = 1.0;
                         linf = FunctGroupArray[species].speciesParams[linf_id];
                         Kbert = FunctGroupArray[species].speciesParams[Kbert_id];
@@ -68,17 +82,36 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                             
                                         //		Growth calculation
                                         //      ------------------
-                                        //			calculation of age
-                                        ageclasssize = FunctGroupArray[species].ageClassSize;
-                                        age = ageclasssize*(cohort-1) + ageclasssize/2;
-                                        //			calculation of length
-                                        Length = linf - (linf * exp(-Kbert * (age - tzero)));
-                            
-                                        //			daily growth in length (cm)
-                                        lengthgrowth = Kbert * (linf - Length) / 365;
-                                        //			daily growth in weight (mg N)
-                                        Growth = li_a * pow(lengthgrowth,li_b) * 1000 / (k_wetdry * bm->X_CN)  ;
+                                        if ( use_marie_equations ) {
+                                            //			calculation of age
+                                            ageclasssize = FunctGroupArray[species].ageClassSize;
+                                            age = ageclasssize * cohort + ageclasssize / 2.0;
 
+                                            //			calculation of length
+                                            Length = linf - (linf * exp(-Kbert * (age - tzero)));
+                                
+                                            //			daily growth in length (cm)
+                                            lengthgrowth = Kbert * (linf - Length) / 365.0;
+                                            //			daily growth in weight (mg N)
+                                            Growth = li_a * pow(lengthgrowth,li_b) * 1000.0 / (k_wetdry * bm->X_CN);
+                                            Growth_increment = Growth;
+                                        } else {
+                                        // Alternative - get length at age and resulting mass and then difference that to get growth increment
+                                            //            calculation of age
+                                            old_age = ageclasssize * cohort + prop_year_elapsed - dt_step;
+                                            age = ageclasssize * cohort + prop_year_elapsed;
+                                            
+                                            //            calculation of length
+                                            Length = linf - (linf * exp(-Kbert * (age - tzero)));
+                                            old_Length = linf - (linf * exp(-Kbert * (old_age - tzero)));
+
+                                            //            mass at age
+                                            Growth = li_a * pow(Length,li_b) * 1000.0 / (k_wetdry * bm->X_CN);
+                                            old_Growth = li_a * pow(old_Length,li_b) * 1000.0 / (k_wetdry * bm->X_CN);
+                                            Growth_increment = Growth - old_Growth;
+                                            if (Growth_increment < 0)
+                                                Growth_increment = 0.0;
+                                        }
                                         //            calculation of the proportion of growth going into SN and RN
                                         SN = MIGRATION[species].SN[cohort][mid];
                                         RN = MIGRATION[species].RN[cohort][mid];
@@ -95,7 +128,7 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                                 Fish_Respiration_DEB(bm, species, SN, RN, X_RS, Density, &Resp);
                                                 break;
                                         }
-                                        avail_intake = Growth - Resp;
+                                        avail_intake = Growth_increment - Resp;
                                         
                                         if(bm->debug == debug_external){
                                             fprintf(bm->logFile, "Kbert = %e, linf= %e, Length = %e, Kbert= %e, tzero= %e\n",
