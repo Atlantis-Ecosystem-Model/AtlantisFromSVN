@@ -467,10 +467,12 @@ static void Get_Vert_Diet(MSEBoxModel *bm, double ***preyamt, int ij, int k, int
 
 		totden[prey][n] += boxLayerTracers[den];
         
+        /*
         if (prey == 41) {
             fprintf(bm->logFile,"Time: %e, %s-%d box%d-%d den: %e so totden: %e\n", bm->dayt, FunctGroupArray[prey].groupCode, n, ij, k,  boxLayerTracers[den], totden[prey][n]);
         }
-
+         */
+        
 		/* Update home range information for those species using home ranges
 		 Find proportion of population in home range x
 		 As this is a 2D distribution then only do once for each box
