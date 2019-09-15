@@ -287,6 +287,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
 	sprintf(paramStrings[num_migrate_id], "%s", "Migrate");
     sprintf(paramStrings[multiyr_mig_id], "%s", "MultiyrMigrate");
+    sprintf(paramStrings[flag_multiyr_type_id], "%s", "FlagMultiyrMigType_");
     sprintf(paramStrings[flagactive_id], "%s", "day");
 	sprintf(paramStrings[vla_T15_id], "%s", "vla_");
 

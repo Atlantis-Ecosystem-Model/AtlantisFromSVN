@@ -1128,21 +1128,20 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 				EMBRYO[species].Larvae[stock_id][ngene][qid] += recSTOCK[species][stock_id] * KDENR_sp * FunctGroupArray[species].scaled_FSPB[cohort]
 						* VERTinfo[species][cohort][DEN_id];
 
-                /**/
+                /**
                 if (do_debug && (bm->which_check == species))
                     fprintf(llogfp,"Time: %e box%d-%d doing %s stock %d, ngene: %d, qid: %d, cohort: %d, recSTOCK: %e, KDENR: %e, scaledFSPB: %e, DEN: %e, Larvae: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, stock_id, ngene, qid, cohort, recSTOCK[species][stock_id], KDENR_sp, FunctGroupArray[species].scaled_FSPB[cohort], VERTinfo[species][cohort][DEN_id], EMBRYO[species].Larvae[stock_id][ngene][qid]);
-                /**/
+                **/
 			}
 			break;
 		case ts_recruit:/* Read in timeseries of recruitment */
-            
-                //fprintf(llogfp, "Time: %e %s ngene: %d stock: %d qid: %d with readytospawn : %d\n", bm->dayt, FunctGroupArray[species].groupCode, ngene, stock_id, qid, EMBRYO[species].readytospawn[stock_id]);
-                
 			if (EMBRYO[species].readytospawn[stock_id] == 1) {
 				EMBRYO[species].Larvae[stock_id][ngene][qid] = tsEval(bm->tsRecruit, tsrecruitid, bm->t);
                 
-                //fprintf(llogfp, "Time: %e %s ngene: %d stock: %d qid: %d with Larvae: %e\n", bm->dayt, FunctGroupArray[species].groupCode, ngene, stock_id, qid, EMBRYO[species].Larvae[stock_id][ngene][qid]);
-
+                /**
+                if (do_debug && (bm->which_check == species))
+                    fprintf(llogfp, "Time: %e %s ngene: %d stock: %d qid: %d with Larvae: %e\n", bm->dayt, FunctGroupArray[species].groupCode, ngene, stock_id, qid, EMBRYO[species].Larvae[stock_id][ngene][qid]);
+                 **/
 			}
 			break;
         case multiple_ts_recruit: /* Read in timeseries of recruitment - assume all genotypes get the same number of recruits */

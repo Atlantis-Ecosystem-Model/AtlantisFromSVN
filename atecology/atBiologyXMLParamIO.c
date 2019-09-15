@@ -2230,6 +2230,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
     if(bm->flag_multiyr_migs){
         printf("Doing read in of multiyr_mig_id\n");
         Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, multiyr_mig_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_multiyr_type_id);
     }
     
     bm->K_max_num_migration = 0;

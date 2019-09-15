@@ -991,7 +991,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 				 */
 			}
 		}
-
+        
 		/* Only update the other arrays if a global call not a local debugging call */
 		if (!call_type) {
 			bm->ecolindx[BSSslope_id] = 0;
@@ -1076,19 +1076,20 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 					Print_Biomass_Value(bm, call_type, llogfp, sp);
 				}
 			}
-
+            
 			/* Now print out DIN value */
 			Print_Biomass_Value(bm, call_type, llogfp, bm->K_num_tot_sp);
 
 			if (!bm->flagannual_Mest) {
 				Ecology_Output_Mort_Per_Pred_Estimates(bm, llogfp);
 			}
+            
 		}
         
 		if (flagstockout)
 			Check_Gape(bm, llogfp);
 
-		if (!call_type) {
+        if (!call_type) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isVertebrate == TRUE) {
 					if ((bm->TofY == 0) && bm->flagday) {
@@ -1106,6 +1107,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 			}
 		}
 	}
+    
 	return;
 }
 
