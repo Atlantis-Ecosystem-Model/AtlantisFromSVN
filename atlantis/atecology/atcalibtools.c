@@ -216,6 +216,9 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 
 	if (!bm->flaggape && !bm->flagchecksize && !bm->fishout && !bm->coming_to_end)
 		return;
+    
+    //if (verbose > 1)
+    //    printf("Check_Gape\n");
 
 	/* Initialise VERTinfo array */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -227,8 +230,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-
-	/* Set up biomasses to check against */
+    
+    /* Set up biomasses to check against */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
@@ -343,10 +346,12 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-
-	if (bm->flagchecksize || bm->coming_to_end) {
-		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if (FunctGroupArray[sp].isVertebrate == TRUE) {
+    
+    if (bm->flagchecksize || bm->coming_to_end) {
+        
+        for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+            
+            if (FunctGroupArray[sp].isVertebrate == TRUE) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				sp_AgeClassSize = (double)(FunctGroupArray[sp].ageClassSize);
 				maxstock_id = FunctGroupArray[sp].numStocks;
@@ -365,7 +370,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
                         qidi = 0;
 
                     for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
-						if (n < FunctGroupArray[sp].numGeneTypes) {
+                        
+                        if (n < FunctGroupArray[sp].numGeneTypes) {
 							for (k = 0; k < FunctGroupArray[sp].numStocks; k++) {
 								totrec += EMBRYO[sp].Larvae[k][n][qid];
 								totrecold += EMBRYO[sp].Larvae[k][n][qidi];
@@ -383,29 +389,30 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 									EMBRYO[sp].Spawn_Now[n][indx], EMBRYO[sp].StartDay[n][EMBRYO[sp].next_recruit]);
                             
 						}
-
-						/* Migration check */
+                        
+                        /* Migration check */
 						pid = FunctGroupArray[sp].cohort_stage[n];
-						for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
+                        
+                        for (qid = MIGRATION[sp].num_in_queue_done; qid < MIGRATION[sp].num_in_queue; qid++) {
                             migID = MIGRATION[sp].migrationID[pid][qid];
-                            
+
                             if (spmigrate && (bm->dayt >= MIGRATION[sp].Leave_Now[pid][qid]) && (bm->dayt < MIGRATION[sp].Return_Now[pid][qid] + MIGRATION[sp].Period[pid][migID])){
                                 relSN = MIGRATION[sp].SN[n][qid] / (initVERTinfo[sp][n][SN_id] + small_num);
                                 relRN = MIGRATION[sp].RN[n][qid] / (initVERTinfo[sp][n][RN_id] + small_num);
                                 relDEN = MIGRATION[sp].DEN[n][qid] / (initVERTinfo[sp][n][DEN_id] + small_num);
                                 
-                                fprintf(llogfp, "%s, cohort %d - migration %d underway (relsn: %e relrn: %e relden: %e as sn: %e rn: %e den: %e and return %d)\n", FunctGroupArray[sp].groupCode, n, qid, relSN, relRN, relDEN, MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].Return_Now[qid][migID]);
+                                fprintf(llogfp, "%s, cohort %d - migration %d underway (relsn: %e relrn: %e relden: %e as sn: %e rn: %e den: %e and return %d)\n", FunctGroupArray[sp].groupCode, n, qid, relSN, relRN, relDEN, MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].Return_Now[pid][qid]);
                             }
 						}
 
-						/* Size structure */
+                        /* Size structure */
 						fprintf(llogfp, "%s-%d sn-%d %e, rn-%d %e, den-%d %e (SN: %e, RN: %e, DEN: %e vs initSN: %e, initRN: %e, initDEN: %e)\n",
 								FunctGroupArray[sp].groupCode, n, n, VERTinfo[sp][n][SN_id] / (initVERTinfo[sp][n][SN_id] + small_num), n,
 								VERTinfo[sp][n][RN_id] / (initVERTinfo[sp][n][RN_id] + small_num), n, VERTinfo[sp][n][DEN_id] / (initVERTinfo[sp][n][DEN_id]
 										+ small_num), VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], VERTinfo[sp][n][DEN_id], initVERTinfo[sp][n][SN_id], initVERTinfo[sp][n][RN_id], initVERTinfo[sp][n][DEN_id]);
 					}
 
-					/* Age distribution summary */
+                    /* Age distribution summary */
 					if (bm->flagagecheck || bm->coming_to_end) {
 						qid = EMBRYO[sp].next_larvae;
 
@@ -430,8 +437,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-
-	if (!bm->flaggape && !bm->fishout && !bm->coming_to_end)
+    
+    if (!bm->flaggape && !bm->fishout && !bm->coming_to_end)
 		return;
 
 	/* Check gape match */
@@ -510,8 +517,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-
-	if (!bm->fishout && !bm->coming_to_end)
+    
+    if (!bm->fishout && !bm->coming_to_end)
 		return;
 
 	/* Report cumulative total fisheries for the year to date */

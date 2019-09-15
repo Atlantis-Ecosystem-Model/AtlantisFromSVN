@@ -679,6 +679,10 @@ typedef enum {
 #define homerange_move 6
 #define only_ddepend 7
 
+/* Multi-year migration types */
+#define all_cohorts_migrate_per_yr 0
+#define one_cohort_per_yr 1
+
 /* Invertebrate spawning and aging ids */
 #define updatespawn_id 0
 #define updateage_id 1
@@ -1645,6 +1649,7 @@ typedef enum {
 	flux_damp_id,
 	num_migrate_id,
     multiyr_mig_id,
+    flag_multiyr_type_id,
 	k_trans_id,
 	sp_remin_contrib_id,
 	age_structured_prey_id,

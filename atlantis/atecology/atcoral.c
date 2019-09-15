@@ -656,7 +656,7 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                 /**
                 if(bm->newmonth){
                     fprintf(llogfp, "Time %e box%d-%d rugosity: %e rug_growth: %e rug_erode: %e\n", bm->dayt, bm->current_box, bm->current_layer,
-                            boxLayerInfo->localWCFlux[Rugosity_i], rug_growth, rug_erode);
+                           bm->boxes[bm->current_box].base_rugosity, rug_growth, rug_erode);
                     fprintf(llogfp, "Time %e box%d-%d growth: %e rate_rug_growth: %e rug_erode: %e, rug_eaten: %e, propunbleached: %e erode_param: %e mort: %e mort_erodparam: %e\n", bm->dayt, bm->current_box, bm->current_layer,
                             FunctGroupArray[guild].growth[cohort], rate_rug_growth,
                             CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] * FunctGroupArray[guild].speciesParams[rug_erode_id],

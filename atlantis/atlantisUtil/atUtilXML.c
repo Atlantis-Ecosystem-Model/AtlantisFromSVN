@@ -313,6 +313,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		/** Migration parameters */
 		{ "NUM_MIGRATIONS", num_migrate_id, "Migrate$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
         { "NUM_MULTIMIGS", multiyr_mig_id, "MultiyrMigrate$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
+        { "FLAG_MULTIMIGS_TYPE", flag_multiyr_type_id, "^FlagMultiyrMigType_", integer_check, 1.0, SP_HORIZONATAL_MOVE },
         
 		/** Home range values */
 		{ "FLAG_CHANNEL", flagchannel_id, "", binary_check, 1.0, SP_VERTS }, //TODO This is never used in this code. fix.
