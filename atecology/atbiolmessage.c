@@ -121,6 +121,7 @@ static FILE *dietCheckfp;
 static FILE *detaileddietCheckfp;
 
 static FILE *migrationfp;
+static FILE *migdumpfp;
 static FILE *sizeDataFP;
 
 /* The sun light output file */
@@ -1197,6 +1198,10 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm) {
 	if(bm->flag_do_evolution){
 		Util_Close_Output_File(evolfp);
 	}
+    
+    if(bm->flag_multiyr_migs) {
+        Util_Close_Output_File(migdumpfp);
+    }
 
 }
 /**
@@ -2448,7 +2453,7 @@ static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, in
 
 
 /**************************************************************************//**
- *	\brief Routines to initialise the v Biomass information file
+ *	\brief Routines to initialise the gross migration information file
  *
  *****************************************************************************/
 FILE * Init_Migration_File(MSEBoxModel *bm)
@@ -2503,7 +2508,7 @@ FILE * Init_Migration_File(MSEBoxModel *bm)
 
 
 /**************************************************************************//**
- *	\brief Routines to write data to the V Biomass information file
+ *	\brief Routines to write data to the gross migration information file
  *
  *****************************************************************************/
 void Write_Migration_File(FILE *fid, MSEBoxModel *bm){
@@ -2604,6 +2609,55 @@ void Write_Migration_File(FILE *fid, MSEBoxModel *bm){
 }
 
 /**************************************************************************//**
+*    \brief Routines to initialise the dump of the migration array file
+*
+*****************************************************************************/
+FILE * Init_MigrationDump_File(MSEBoxModel *bm)
+{
+    FILE *fid;
+    char fname[BMSLEN];
+    
+    /** Create filename **/
+    sprintf(fname,"%sMigraitonArray.txt",bm->startfname);
+    
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_MigrationDump_File: Can't open %s\n",fname);
+    
+    /** Column definitions **/
+    fprintf(fid,"Time Species Cohort MigID DEN RN SN Leave Return\n");
+    
+    /* Return file pointer */
+    return(fid);
+}
+
+
+/**************************************************************************//**
+*    \brief Routines to write data to do the migration arrray dump
+*
+*****************************************************************************/
+void Dump_Migration_Array(FILE *fid, MSEBoxModel *bm){
+    int sp, n, i, stage, migID, return_stage, leave_stage;
+
+    /* Write output */
+    for (sp=0; sp<bm->K_num_tot_sp; sp++) {
+        if ( (int)(FunctGroupArray[sp].speciesParams[flag_id]) && (int)FunctGroupArray[sp].speciesParams[num_migrate_id] > 0){
+            for(n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++){
+                for(i = 0; i < MIGRATION[sp].num_in_queue; i++){
+                    stage = FunctGroupArray[sp].cohort_stage[n];
+                    migID = MIGRATION[sp].migrationID[stage][i];
+                    return_stage = MIGRATION[sp].return_stage_prm[n][migID];
+                    leave_stage = MIGRATION[sp].leave_stage_prm[n][migID];
+                    
+                    fprintf(fid,"%e %s %d %d %e %e %e %d %d\n", bm->dayt, FunctGroupArray[sp].groupCode, n, i, MIGRATION[sp].DEN[n][i], MIGRATION[sp].SN[n][i], MIGRATION[sp].RN[n][i], MIGRATION[sp].Leave_Now[leave_stage][i], MIGRATION[sp].Return_Now[return_stage][i]);
+                }
+            }
+        }
+    }
+    return;
+}
+
+/**************************************************************************//**
  *
  *	\brief This routine calls routines to output mortality per predator arrays
  *
@@ -2613,9 +2667,14 @@ void Output_Migration_Data(MSEBoxModel *bm)
    /* migration data */
     if ( !migrationfp )
     	migrationfp = Init_Migration_File(bm);
-
     Write_Migration_File(migrationfp, bm);
-
+    
+    if (bm->flag_multiyr_migs) {
+        if( !migdumpfp )
+            migdumpfp = Init_MigrationDump_File(bm);
+        Dump_Migration_Array(migdumpfp, bm);
+    }
+    
 	return;
 
 }

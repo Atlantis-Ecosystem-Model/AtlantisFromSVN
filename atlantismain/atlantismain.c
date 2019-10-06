@@ -220,7 +220,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 	dtscale = bm->dt / 86400.0; /* So that always output in daytime (so light has non-zero entry value) */
     
- 	if (bm->t + dtscale * bm->dt / 2.0 > bm->tout) {
+    if (bm->t + dtscale * bm->dt / 2.0 > bm->tout) {
 		if (verbose > 0)
 			printf("writing general output\n");
         
@@ -268,7 +268,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		while (bm->tout < bm->t + bm->dt / 2.0)
 			bm->tout += bm->toutinc;
 	}
-    
+            
     /* Write fisheries output if necessary */
 	if (bm->fishout && (bm->t + bm->dt / 2.0 > bm->tfishout)) {
 		if (verbose > 0)
@@ -300,8 +300,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 		while (bm->tfishout < bm->t + bm->dt / 2.0)
 			bm->tfishout += bm->toutfinc;
 	}
-    
-	/* Copy MSEBoxModel values to new values - I can use memcpy
+            
+    /* Copy MSEBoxModel values to new values - I can use memcpy
 	 * here as the arrays are allocated with my routines which
 	 * guarantee contiguous memory
 	 */
@@ -317,7 +317,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	/* Calculate stock values for each group */
 	Util_Calculate_StockID(bm);
     
-	if (verbose > 1)
+    if (verbose > 1)
 		printf("Call doing assessment \n");
 
 	/* Do assessments if required */
@@ -361,7 +361,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Harvest_Annual_Reset(bm, logfp);
 		}
 	}
-    
+            
     /* Calculate total effort */
 	if (verbose > 1)
 		printf("Call effort allocation and economics (if appropriate)\n");
@@ -398,24 +398,23 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Ecology_Annual(bm, logfp);
 		}
 
-
-		if (verbose > 1)
+        if (verbose > 1)
 			printf("Call migration of vertebrates\n");
 
         /* Do any maturity updating */
 		Ecology_Update_Invert_Cohorts(bm, logfp);
-        
+                
         Ecology_Update_Vertebrate_Cohorts(bm, logfp);
         
         /* Update any scaled values such as growth rates */
 		Ecology_Update_Scaled_Values(bm);
-        
+                
         /* Calculate total vertebrates for the area and perform migrations */
 		if (bm->fishmove)
 			Ecology_Total_Verts_And_Migration(bm, bm->dt, logfp);
 
 		Ecology_Invading_Species(bm, bm->dt, logfp);
-
+                
         if (fishtest) {
 			Ecology_Test_Fish_Total(bm, newwctr, newlandtr, use_bm, "After vertebrate movement", logfp);
 		}
@@ -424,15 +423,16 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 		if (verbose > 1)
 			printf("Call migration of invertebrates\n");
-
-		/* Perform invertebrate migrations */
+                
+        /* Perform invertebrate migrations */
 		Ecology_Invert_Migration(bm, bm->dt, logfp);
 		if (verbose > 1)
 			printf("Call ecology\n");
-
+                
         /* Do biological processes - step through biology for each box */
-		for (b = 0; b < bm->nbox; b++) {            
-			if(bm->boxes[b].type == LAND){
+		for (b = 0; b < bm->nbox; b++) {
+            
+            if(bm->boxes[b].type == LAND){
 
 				/* Do the land stuff */
 				/* Just want to allow groups that are present in the land to reproduce */
@@ -519,8 +519,8 @@ int runNextTimeStep(MSEBoxModel *bm){
     
 	/* Calculate updated sediment properties */
 	sedprops(bm);
-
-	/* Update time and step number */
+            
+    /* Update time and step number */
 	bm->t += bm->dt;
 	bm->nt++;
 
@@ -1280,7 +1280,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
         /* Initialise management model */
 		Manage_Init(bm, logfp);
-
+        
        if (bm->need_pops)
 			Ecology_Init_Populations(bm, logfp);
 

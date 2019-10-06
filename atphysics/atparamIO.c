@@ -191,7 +191,8 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
     
     bm->external_populations = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "external_populations");
     bm->flag_multiyr_migs = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_multiyr_migs");
-
+    bm->flag_want_all_KMIG = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "flag_want_all_KMIG");
+    
 	if (!bm->fishmove)
 		warn("Vertebrate movement has been turned off (fishmove set to 0)\n");
 

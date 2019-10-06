@@ -341,7 +341,8 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 							can_be_moved = 0;
 						}
 
-						//if(strcmp(bm->tinfo[n].name, "MicroNut") == 0)
+						//if(strcmp(bm->tinfo[n].name, "Rugosity") == 0)
+                        //    fprintf(bm->logFile, "Time %e %d-%d Rugosity starts %e ", bm->dayt, b, k, newwc[b][k][n]);
 						//	printf("trying to transport %s with flagid %d\n", bm->tinfo[n].name, bm->tinfo[n].flagid);
 
 						if (can_be_moved) {
@@ -374,6 +375,10 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 						} else{
 							newwat = newwc[b][k][n];
 						}
+                        
+                        //if(strcmp(bm->tinfo[n].name, "Rugosity") == 0)
+                        //    fprintf(bm->logFile, "ends %e\n", newwc[b][k][n]);
+
 						newwc[b][k][n] = newwat;
 					}
 				}

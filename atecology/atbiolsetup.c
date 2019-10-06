@@ -402,7 +402,6 @@ static int Ecology_Read_Larval_Matrix(MSEBoxModel *bm);
 static void Ecology_Setup_Reproduction(MSEBoxModel *bm);
 static void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp);
 static void Coral_Setup(MSEBoxModel *bm, FILE *llogfp);
-static void Check_Migration(MSEBoxModel *bm);
 
 /* Eolution related routines */
 static void Create_Evolution_Parameters(MSEBoxModel *bm);
@@ -434,8 +433,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	char biologyfile[120];
 	int nstock = bm->K_num_stocks_per_sp;
 	int cohort, chrt, pid;
-	int sp, b, sp_active, i, spage, k, pred, prey, chrtstage, preyage, check_for_ts, checkspot, hab,
-	stage, qid;
+	int sp, b, sp_active, i, spage, k, pred, prey, chrtstage, preyage, check_for_ts, checkspot, hab, stage, qid, check_rugosity_done;
 	double sum = 0.0;
 	char convertedXMLFileName[50];
 	double totavail = 0.0;
@@ -548,9 +546,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
    
     
 	/* Check the migration data and set things up */
-	Check_Migration(bm);
-
-
+    Check_Migration(bm);
+    
 	/* Find number of biomass reporting regions */
 	// K_num_reg = Number of biomass reporting regions
 	// K_num_stocks_per_sp = Maximum number of stocks per vertebrate group in the model
@@ -582,7 +579,6 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
         } else
 			bm->K_num_reg = bm->K_num_stocks_per_sp;
 	}
-
 
 	/* Setup memory for arrays ***********************************************************/
 	printf("Create biological arrays\n");
@@ -617,7 +613,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Set_spMinMax_Values(bm);
 
 	Set_Active_Flag(bm, llogfp);
-
+    
 	printf("Populate biological arrays\n");
 	if (verbose > 1)
 		printf("Checking settings\n");
@@ -712,7 +708,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			Vchange[b][k][pHscale_id] = 1.0;
 		}
 	}
-
+    
 	/* Set up the diet matrix */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 		if (FunctGroupArray[pred].isVertebrate == FALSE) {
@@ -785,7 +781,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		Print_Eat_Diagnostics(bm, llogfp, 0, SED, 3);
 		Print_Eat_Diagnostics(bm, llogfp, 0, EPIFAUNA, 3);
 	}
-
+    
 	/* Work out if the group eats fish */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 		for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
@@ -899,7 +895,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			FunctGroupArray[sp].speciesParams[vstockstruct_id] = 1.0;
 		}
 	}
-
+    
 	/* Check the K_num_max_stock value */
 	if(max_stock < bm->K_num_stocks_per_sp)
 		warn("K_num_stocks_per_sp value in your run.prm file is too large. Should be %d\n", max_stock);
@@ -990,7 +986,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		 */
 		bm->boxes[b].prop_light_time = 1.0;
 	}
-
+    
 	/*
 	 * Error trapping on daylight hours flag
 	 */
@@ -1079,7 +1075,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
         	}
         }
 	}
-
+    
 	bm->predayt = -2.0;
 	bm->DofW = 6; /* So that newweek flag tripped for first step of run */
 
@@ -1100,7 +1096,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Read in the larval dispersion matrix */
 	Ecology_Read_Larval_Matrix(bm);
-
+    
 	/** Set up eating check for use in testing of foodwebs **/
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED){
@@ -1133,15 +1129,17 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Initialise refuge_status */
+    check_rugosity_done = 0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++){
 		for (b = 0; b < bm->nbox; b++) {
 			if(bm->boxes[b].type != BOUNDARY && bm->boxes[b].type != LAND){
-				Box_Rugosity(bm, &bm->boxes[b], llogfp);
-				Vertebrate_Assess_Enviro(bm, sp, b, bm->coveramt, bm->boxes[b].botz, llogfp);
+				//Box_Rugosity(bm, &bm->boxes[b], 0, llogfp);  As now inside Vertebrate_Assess_Enviro()
+				Vertebrate_Assess_Enviro(bm, sp, b, bm->coveramt, bm->boxes[b].botz, check_rugosity_done, llogfp);
 			}
             if(bm->track_rugosity_arag)
                 bm->boxes[b].base_rugosity = bm->boxes[b].tr[0][Rugosity_i];
 		}
+        check_rugosity_done = 1;
         
     /* Initialise evolution stats */
         Find_Evolution_Stats(bm, sp, llogfp, 1);
@@ -1478,6 +1476,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
     //double SN, prey_SN, KLP_SN, KUP_SN, maxavail, sizeScalar, xmid, Kmax_coefft;
     //int prey, preychrt;
     
+    printf("DEN: %e\n", MIGRATION[27].DEN[0][0]);
+    
     /* Initialise size spectra parameters */
 	bm->smallID = -1;
 	bm->largeID = -1;
@@ -1598,20 +1598,20 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 										sizeMinMax[max_RN_id] = bm->boxes[ij].tr[k][rn];
 								}
 
-								/**/
+								/**
 								//if (bm->debug && ((bm->debug > debug_stock) && ((sp == bm->which_check) || (sp > bm->K_num_tot_sp)))) {
 									fprintf(llogfp, "%s box%d-%d, SN-%d: %e RN-%d %e DEN-%d %e\n", FunctGroupArray[sp].groupCode, ij, k, n,
 											bm->boxes[ij].tr[k][sn], n, bm->boxes[ij].tr[k][rn], n, bm->boxes[ij].tr[k][den]);
 								//}
-								/**/
+								**/
 							}
 						}
 					}
 
-
 					for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
                         migID = MIGRATION[sp].migrationID[stage][qid];
-						bm->totbiom[sp] += MIGRATION[sp].mortality[stage][migID] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
+                        
+                        bm->totbiom[sp] += MIGRATION[sp].mortality[stage][migID] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
 								+ MIGRATION[sp].RN[n][qid]));
 						bm->totagepop[sp][n] += MIGRATION[sp].mortality[stage][migID] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
 						        + MIGRATION[sp].RN[n][qid]));
@@ -1621,7 +1621,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 							FunctGroupArray[sp].groupCode, n, qid, stage, bm->totbiom[sp], MIGRATION[sp].mortality[stage][migID], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid]);
 						**/
 
-						sp_abund += MIGRATION[sp].DEN[n][qid];
+                        sp_abund += MIGRATION[sp].DEN[n][qid];
 
 						if (n == fished_chrt) {
 							bm->calcNstart[sp][hist_id] += MIGRATION[sp].mortality[stage][migID] * MIGRATION[sp].DEN[n][qid];
@@ -1636,7 +1636,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 								fprintf(llogfp, "mig %d, MigSN-%d: %e (min: %e, max: %e) MigRN-%d %e MigDEN-%d %e\n", qid, n, MIGRATION[sp].SN[n][qid],
 										sizeMinMax[min_SN_id], sizeMinMax[max_SN_id], n, MIGRATION[sp].RN[n][qid], n, MIGRATION[sp].DEN[n][qid]);
 							}
-
+                            
 							/* Check minimum SN */
 							if (MIGRATION[sp].SN[n][qid] < sizeMinMax[min_SN_id])
 								sizeMinMax[min_SN_id] = MIGRATION[sp].SN[n][qid];
@@ -1658,7 +1658,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 									sp, bm->which_check);
 						}
 						**/
-
+                        
 					}
 
 					/* Check here to see if numbers or sizes are very small */
@@ -2347,6 +2347,11 @@ void Free_Migration(MSEBoxModel *bm) {
         i_free2d(MIGRATION[sp].all_go);
         free2d(MIGRATION[sp].mortality);
         free2d(MIGRATION[sp].growth);
+        
+        i_free2d(MIGRATION[sp].AgeMigrationCheckDone);
+        i_free2d(MIGRATION[sp].return_stage_prm);
+        i_free2d(MIGRATION[sp].leave_stage_prm);
+        i_free2d(MIGRATION[sp].use_stage_prm_done);
 
         free2d(MIGRATION[sp].prop_mig);
         free1d(MIGRATION[sp].totprop_mig);
@@ -3574,146 +3579,6 @@ void Coral_Setup(MSEBoxModel *bm, FILE *llogfp) {
 
 	return;
 
-}
-
-/**
- * 	Check the migration data for each group. This must be called after the cohort stages are calculated. 
- * 
- */
-void Check_Migration(MSEBoxModel *bm){
-    //int endyr = 1 + (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
-    int sp, cohort, stage, done_it, qid, b, spmigrate, age_mat, nmig, num_away, num_mig, max_years, iyr, start_away, this_num_migs, flag_multiyr_type;
-    int nyears = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0))) + 1;
-	double ngenes;
-
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isMobile == TRUE)
-			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
-				stage = FunctGroupArray[sp].cohort_stage[cohort];
-				Check_Migration_Data(bm, sp, stage);
-			}
-	}
-
-	/* Set up Migration matrices for those starting outside model domain */
-	// Removed if(FunctGroupArray[sp].isVertebrate == TRUE) check as apply for all species
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		MIGRATION[sp].num_in_yr = (int)FunctGroupArray[sp].speciesParams[num_migrate_id];
-        this_num_migs = 0;
-        if(FunctGroupArray[sp].speciesParams[num_migrate_id] > 0){
-            this_num_migs = nyears * (int)FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;
-            
-            //fprintf(logfp,"%s has this_num_migs: %d nyears: %d num_migrate: %d\n", FunctGroupArray[sp].groupCode, this_num_migs, nyears, ((int)FunctGroupArray[sp].speciesParams[num_migrate_id]));
-            
-            if(FunctGroupArray[sp].speciesParams[multiyr_mig_id]) {
-                this_num_migs = (nyears * ((int)(FunctGroupArray[sp].speciesParams[multiyr_mig_id])) * ((int)FunctGroupArray[sp].speciesParams[num_migrate_id]) + 1);
-               // fprintf(logfp,"%s has this_num_migs: %d nyears: %d multiyr_mig: %d\n", FunctGroupArray[sp].groupCode, this_num_migs, nyears, ((int)FunctGroupArray[sp].speciesParams[multiyr_mig_id]));
-
-            }
-        }
-        MIGRATION[sp].num_in_queue = this_num_migs;
-        MIGRATION[sp].num_in_queue_done = 0;
-        
-        //fprintf(logfp,"%s has num_in_queue = %d\n", FunctGroupArray[sp].groupCode, MIGRATION[sp].num_in_queue);
-
-		done_it = 0;
-		spmigrate = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
-		age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
-		ngenes = (double) (FunctGroupArray[sp].numGeneTypes);
-        flag_multiyr_type = (int) (FunctGroupArray[sp].speciesParams[flag_multiyr_type_id]);
-        num_mig = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
-
-        if (!spmigrate)
-            continue;
-
-		for (b = 0; b < FunctGroupArray[sp].numCohortsXnumGenes; b++) {
-            num_away = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]); //  Needs to be here so reset for age age class - otherwise get compound effects as go through
-			cohort = (int)floor (b / FunctGroupArray[sp].numGeneTypes);
-			done_it = 0;
-			stage = FunctGroupArray[sp].cohort_stage[b];
-
-			if (bm->debug && (bm->which_check == sp)) {
-				fprintf(bm->logFile, "Doing %s-%d (pid: %d, age_mat: %d, spmigrate: %d)\n", FunctGroupArray[sp].groupCode, b, stage, age_mat, spmigrate);
-			}
-
-			/* Check to make sure that the period is 1 if kmigslow is 0 */
-			if(k_migslow == 0){
-				for(qid = 0; qid < FunctGroupArray[sp].speciesParams[num_migrate_id]; qid++){
-					if( MIGRATION[sp].Period[stage][qid] > 1){
-						quit("Error: You have set the k_migslow to 0 indicating you want all your groups to migrate in a single day but the migration period for %s (ID %d), stage %d migration %d, is greater than 1 day (%d)\n", FunctGroupArray[sp].groupCode, sp, stage, qid, MIGRATION[sp].Period[stage][qid]);
-					}
-				}
-			}
-
-            /* Deal migrations spanning years end - assume flat numbers returning per year for those outside the system */
-            if (FunctGroupArray[sp].speciesParams[multiyr_mig_id]){
-                max_years = 0;
-                for(qid = 0; qid < num_mig; qid++){
-                    if (max_years < MIGRATION[sp].YearsAway[stage][qid])
-                        max_years = MIGRATION[sp].YearsAway[stage][qid];
-                }
-                num_away *= max_years;
-                
-                if (!num_away && (MIGRATION[sp].InitDEN[b][0] > 0.0)) {
-                    if (!max_years)
-                        quit("Something is not right with multi yr migrations -  for %s you have MultiyrMigrate set to %d, with %d migration(s) per year, you also have %e as the KMIGa entry for age class %d, but for this life history stage (%d) for YearsAway you have 0 for all entries given\n", FunctGroupArray[sp].groupCode, (int)(FunctGroupArray[sp].speciesParams[multiyr_mig_id]), num_mig, MIGRATION[sp].InitDEN[b][0], b, stage);
-                }
-            }
-            
-            //fprintf(bm->logFile, "Doing %s-%d (stage: %d, age_mat: %d, spmigrate: %d, num_away: %d, num_mig: %d)\n", FunctGroupArray[sp].groupCode, b, stage, age_mat, spmigrate, num_away, num_mig);
-            
-            /* Deal migrations spanning years end */
-            for(qid = 0; qid < num_away; qid++){
-                iyr = floor (qid / num_mig);
-                nmig = qid;
-                if (iyr) { // If greater than first yr need to interate down to get correct migraiton to consider for Period reads
-                    nmig = qid - iyr * num_mig;
-                }
-                start_away = 0;
-                
-                if (FunctGroupArray[sp].speciesParams[multiyr_mig_id]) {
-                    if ((MIGRATION[sp].StartDay[stage][nmig] > MIGRATION[sp].EndDay[stage][nmig]) || (MIGRATION[sp].YearsAway[stage][nmig] > 1))
-                        start_away = 1;
-                } else if (MIGRATION[sp].StartDay[stage][nmig] > MIGRATION[sp].EndDay[stage][nmig]) {
-                    start_away = 1;
-                }
-                
-                //fprintf(bm->logFile, "%s-%d (or %d numCohortsXnumGenes) has start_away: %d as StartDay: %d, EndDay: %d YearsAway: %d (num_away: %d, nmig: %d, qid: %d, iyr: %d, num_mig: %d)\n", FunctGroupArray[sp].groupCode, b, FunctGroupArray[sp].numCohortsXnumGenes, start_away, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid], MIGRATION[sp].YearsAway[stage][nmig], num_away, nmig, qid, iyr, num_mig);
-
-				if (spmigrate && start_away) {
-                    
-                    if (flag_multiyr_type < one_cohort_per_yr ) {
-                        /* All age classes outside the model at the same time - every migration event */
-                        MIGRATION[sp].SN[b][qid] = MIGRATION[sp].InitSN[b][0] / ngenes;   // As all KMIG saved Init [0] entry on read in
-                        MIGRATION[sp].RN[b][qid] = MIGRATION[sp].InitRN[b][0] / ngenes;
-                        MIGRATION[sp].DEN[b][qid] = MIGRATION[sp].InitDEN[b][0] / ngenes;
-                    } else {
-                        if (cohort == qid) {
-                            /* Only one cohort - the youngest - goes per year */
-                            MIGRATION[sp].SN[b][qid] = MIGRATION[sp].InitSN[b][0] / ngenes;   // As all KMIG saved Init [0] entry on read in
-                            MIGRATION[sp].RN[b][qid] = MIGRATION[sp].InitRN[b][0] / ngenes;
-                            MIGRATION[sp].DEN[b][qid] = MIGRATION[sp].InitDEN[b][0] / ngenes;
-                        }
-                    }
-                    
-                    /**
-					if (bm->debug && (bm->which_check == sp)) {
-						fprintf(bm->logFile, "%s-%d Migration array [qid %d] num set to %e (SN: %e RN: %e)\n", FunctGroupArray[sp].groupCode, b, qid,
-								MIGRATION[sp].DEN[b][qid], MIGRATION[sp].SN[b][qid], MIGRATION[sp].RN[b][qid]);
-					}
-                    **/
-
-					done_it++;
-
-				} else if (!FunctGroupArray[sp].speciesParams[multiyr_mig_id] && (MIGRATION[sp].InitDEN[b][qid] > 0) && (MIGRATION[sp].StartDay[stage][qid] <= MIGRATION[sp].EndDay[stage][qid])) {
-					warn("%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %d R: %d) say that it shouldn't be away at the start of the model run\n",
-							FunctGroupArray[sp].groupCode, b, MIGRATION[sp].InitDEN[b][qid], qid, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
-					fprintf(bm->logFile,
-							"%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %d R: %d) say that it shouldn't be away at the start of the model run\n",
-							FunctGroupArray[sp].groupCode, b, MIGRATION[sp].InitDEN[b][qid], qid, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
-				}
-			}
-		}
-	}
 }
 
 /**

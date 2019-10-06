@@ -97,7 +97,7 @@ void dissol_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double 
 		/* Skip tracers which are not dissolved and or
 		 * not allowed in sediment. Also skip the water tracer
 		 */
-		if (!(bm->tinfo[n].dissol) || !(bm->tinfo[n].insed) || n == bm->waterid)
+		if (!(bm->tinfo[n].dissol) || !(bm->tinfo[n].insed) || (n == bm->waterid) || !bm->tinfo[n].can_be_moved)
 			continue;
 
 		/* Collect tracer values for each layer */
@@ -151,7 +151,7 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **n
 		/* Skip tracers which are not dissolved and or
 		 * not allowed in sediment. Also skip the water tracer
 		 */
-		if (!(bm->tinfo[n].dissol) || !(bm->tinfo[n].insed) || n == bm->waterid) {
+		if (!(bm->tinfo[n].dissol) || !(bm->tinfo[n].insed) || (n == bm->waterid) || !bm->tinfo[n].can_be_moved) {
 			//printf("skipping over %s\n", bm->tinfo[n].name);
 			continue;
 		}
@@ -269,7 +269,7 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **
 		/* Skip tracers which are not dissolved and or
 		 * not allowed in sediment. Also skip the water tracer
 		 */
-		if (!(bm->tinfo[n].dissol) || !(bm->tinfo[n].insed) || n == bm->waterid)
+		if (!(bm->tinfo[n].dissol) || !(bm->tinfo[n].insed) || (n == bm->waterid) || !bm->tinfo[n].can_be_moved)
 			continue;
 
 		/* Loop up through each sediment layer */

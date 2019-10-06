@@ -1148,7 +1148,8 @@ void Calculate_Effort_Depth(MSEBoxModel *bm) {
 void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	int nfleets = bm->K_num_fisheries;
 
-	//printf("Creating management PreLoad arrays\n");
+    if(verbose > 0)
+        printf("Creating management PreLoad arrays\n");
 
 	/* These are always allocated even if the management option is off */
 	bm->reg_season = (int *) i_alloc1d(bm->K_num_reg);
