@@ -1144,7 +1144,7 @@ double Get_Mean_Orig_Value(MSEBoxModel *bm, int species, int age_class, int ntra
 FILE * Init_Evol_File(MSEBoxModel *bm)
 {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 
 	/** Create filename **/
 	sprintf(fname, "%sEvolIndx.txt", bm->startfname);

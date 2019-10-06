@@ -120,7 +120,7 @@ void Close_Harvest_Output_Files(MSEBoxModel *bm) {
  */
 FILE * initAnnCatchFile(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp, flag_sp;
 
 	/** Create filename **/
@@ -163,7 +163,7 @@ FILE * initAnnCatchFile(MSEBoxModel *bm) {
  */
 FILE * initAnnRecCatchFile(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp, flag_sp;
 
 	/** Create filename **/
@@ -196,7 +196,7 @@ FILE * initAnnRecCatchFile(MSEBoxModel *bm) {
  */
 FILE * initAnnDiscardFile(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp, flag_sp;
 
 	/** Create filename **/
@@ -229,7 +229,7 @@ FILE * initAnnDiscardFile(MSEBoxModel *bm) {
  */
 FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp, flag_sp;
 
 	/** Create filename **/
@@ -261,7 +261,7 @@ FILE * initAnnDiscardPerFisheryFile(MSEBoxModel *bm)
 /* Routine to initialise discard information file */
 {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp, flag_sp;
 
 	/** Create filename **/
@@ -295,7 +295,7 @@ FILE * initAnnDiscardPerFisheryFile(MSEBoxModel *bm)
  */
 FILE * initAnnEffortFile(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int nf;
 
 	/** Create filename **/
@@ -324,7 +324,7 @@ FILE * initAnnEffortFile(MSEBoxModel *bm) {
  */
 FILE * initAnnTACFile(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp, flag_sp;
 
 	/** Create filename **/

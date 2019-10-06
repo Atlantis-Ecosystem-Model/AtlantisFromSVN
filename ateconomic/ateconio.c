@@ -158,7 +158,7 @@ void Economic_Output_Indices(MSEBoxModel *bm, FILE *llogfp) {
  */
 FILE * Init_Econ_Ind_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp = 0;
 
 	/** Create filename **/
@@ -238,7 +238,7 @@ void Economic_Output_Realised_Schedule(MSEBoxModel *bm) {
  */
 FILE * Init_Effort_Schedule_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 
 	/** Create filename **/
 	sprintf(fname, "%sEffortSchedIndx.txt", bm->startfname);
@@ -262,7 +262,7 @@ FILE * Init_Effort_Schedule_File(MSEBoxModel *bm) {
  **/
 FILE * Init_Real_Effort_Schedule_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 
 	/** Create filename **/
 	sprintf(fname, "%sRealEffortSchedIndx.txt", bm->startfname);
@@ -367,7 +367,7 @@ void Economic_Output_Trades(MSEBoxModel *bm) {
  */
 FILE * Init_Trades_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 
 	/** Create filename **/
 	sprintf(fname, "%sTradeIndx.txt", bm->startfname);
@@ -429,7 +429,7 @@ void Economic_Output_Meas(MSEBoxModel *bm) {
  */
 FILE * Init_Econ_Meas_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp = 0;
 
 	/** Create filename **/
@@ -508,7 +508,7 @@ void Economic_Output_Port_Meas(MSEBoxModel *bm) {
  */
 FILE * Init_Port_Meas_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp = 0;
 
 	/** Create filename **/
@@ -563,7 +563,7 @@ void Write_Port_Meas(FILE *fid, MSEBoxModel *bm) {
  */
 FILE * Init_Price_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp;
 
 	/** Create filename **/
@@ -652,7 +652,7 @@ void Write_Prices(FILE *fid, MSEBoxModel *bm) {
  *****************************************************************************/
 FILE * Init_Deemed_Value_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp = 0;
 
 	/** Create filename **/
@@ -714,7 +714,7 @@ void Write_Deemed_Values(FILE *fid, MSEBoxModel *bm) {
  *****************************************************************************/
 FILE * Init_QuotaAlloc_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp, flag_sp;
 
 	/** Create filename **/
@@ -822,7 +822,7 @@ void Write_QuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
  *****************************************************************************/
 FILE * Init_Trade_Matrix_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int nf;
 
 	/** Create filename **/
@@ -918,7 +918,7 @@ void Economic_Output_Temporal_Catches(MSEBoxModel *bm) {
 
 FILE * Init_Temporal_Catch_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp = 0;
 
 	/** Create filename **/
@@ -976,7 +976,7 @@ void Write_Temporal_Catches(FILE *fid, MSEBoxModel *bm) {
 FILE * Init_Expected_CatchPerMonth_File(MSEBoxModel *bm)
 {
     FILE *fid;
-    char fname[BMSLEN];
+    char fname[STRLEN];
 	int sp = 0;
 
 	/** Create filename **/
