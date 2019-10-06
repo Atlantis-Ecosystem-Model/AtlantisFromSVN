@@ -783,8 +783,9 @@ void Box_Rugosity(MSEBoxModel *bm, Box *pBox, int rugosity_check_done, FILE *llo
 		printf("Rugosity level assessed\n");
 
 	if(bm->track_rugosity_arag == FALSE) {
-		if(bm->flag_refuge_model == rugosity_refuge_model)
+		if(bm->flag_refuge_model == rugosity_refuge_model){
 			quit("You can't have track_rugosity_arag off (0 in run.prm) while also setting flag_refuge_model to %d\n", rugosity_refuge_model);
+		}
 		LocalRugosity = 0.0;
 		return;
 	}
