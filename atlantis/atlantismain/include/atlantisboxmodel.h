@@ -4210,7 +4210,9 @@ typedef struct {
 	int flagrandom; /**< Flag indicating whether or not have small non-zero random fluctuation in
 	 dates of recruitment and migration */
     int flag_multiyr_migs; /**< Flag indicating whether multi year migrations are active or not */
+    int flag_want_all_KMIG; /**< To help set up migration in complicated groups (such as salmon) where may have some older fish at sea as not returned yet */
     int external_populations; /**< Flag indicating have groups using the external population model */
+    
     int track_rugosity_arag; /**< Flag indicating wheher need rugosity or aragonite saturation related information */
 	int track_pH; /**< A flag to indicate that need a pH variable even if not reading it in from data file */
     
@@ -4322,7 +4324,7 @@ typedef struct {
     
     int flagconstrain_epiwander; /**< Flag indicating that want to constrain epibenthic wandering */
 
-	int flag_refuge_model; /**< Flag indicating refugia model being used - 0 = none, 1 = original, 2 = rugosity related */
+    int flag_refuge_model; /**< Flag indicating refugia model being used - 0 = none, 1 = original, 2 = rugosity related */
 	int flag_adv_habitat; /**< Flag indicating whether using advanced habitat model with rugosity */
 	int flag_rugosity_model; /**< Which rugosity model to track */
     int flag_georugosity; /**< Whether there is a geological component to rugosity - assumed to be what is read in on initalisation */

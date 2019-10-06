@@ -772,10 +772,13 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
  *
  *
  */
-void Box_Rugosity(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
+void Box_Rugosity(MSEBoxModel *bm, Box *pBox, int rugosity_check_done, FILE *llogfp) {
 	int ij = 0;
 	double *Y1; /* Pointer to initial variables of a water column cell */
 
+    if (rugosity_check_done)
+        return; // Already done so don't redo
+    
 	if (verbose > 3)
 		printf("Rugosity level assessed\n");
 

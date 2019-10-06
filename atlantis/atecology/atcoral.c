@@ -739,6 +739,9 @@ void Destroy_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogf
 	double rate_rug_crumble = bm->FISHERYprms[fishery][rugosity_effect_id] * FunctGroupArray[guild].cohortSpeciesParams[cohort][rugosity_dec_id];
 
 	boxLayerInfo->localWCFlux[Rugosity_i] -= (dead_biom * rate_rug_crumble);
+    
+    
+    fprintf(llogfp,"Destroy_Rugosity: Time: %e box%d-%d Rugosity: %e dead_biom: %e rate_rug_crumble: %e\n", bm->dayt, bm->current_box, bm->current_layer, boxLayerInfo->localWCFlux[Rugosity_i], dead_biom, rate_rug_crumble);
 
 }
 

@@ -1248,7 +1248,9 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 				FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed, DRsed, Si, GRAZEinfo);
         Coral_Limiting_Growth_Factors(bm, llogfp, guild, cohort, sed_level);
 
-        boxLayerInfo->localWCFlux[Rugosity_i] = Calculate_Rugosity(bm, guild, cohort, llogfp, 1);
+        boxLayerInfo->localWCTracers[Rugosity_i] = Calculate_Rugosity(bm, guild, cohort, llogfp, 1);
+                
+        //fprintf(llogfp,"Coral_Process: Time: %e box%d-%d %s-%d Rugosity: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->localWCTracers[Rugosity_i]);
 
 		Update_Detritus(bm, boxLayerInfo, EPIFAUNA, guild, guild, cohort);
 		Update_Debug_Info(bm, boxLayerInfo, EPIFAUNA, guild, cohort);

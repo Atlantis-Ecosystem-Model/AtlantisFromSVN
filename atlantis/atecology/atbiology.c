@@ -244,14 +244,14 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 
 	/* Set current box */
 	bm->current_box = pBox->n;
-
+    
 	/* Calculate temperature sensitive parameters of models */
 	Parameter_Q10(bm, pBox, bm->dayt, 1, 0, pBox->nz - 1, midpoint, WC, llogfp);
-
+    
 	/* Calculate light intensity on surfaces or bottoms of water column cells */
 	if (bm->lim_sun_hours)
 		Calculate_Box_Light(bm, pBox, llogfp);
-
+    
 	/* Need to do ice light calculations so we know how much light gets through to the water column under the ice */
 	if(bm->ice_on) {
 		Box_Ice_Light_Level(bm, pBox, llogfp);				// Light inside the ice
@@ -262,8 +262,8 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 	Box_O2_Depth_Process(bm, pBox);
 
 	/* Get local rugosity */
-	Box_Rugosity(bm, pBox, llogfp);
-
+    Box_Rugosity(bm, pBox, 0, llogfp);
+    
 	/* Ice related biologically relevant physical ice properties */
 	if(bm->ice_on) {
 		Box_Ice_Flux(bm, pBox, llogfp);  					// Flux of dissolved properties into ice
@@ -961,6 +961,9 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
 	if(flagModel == WC && bm->track_rugosity_arag == TRUE && !bm->containsCoral){
         tracerArray[Rugosity_i] = Calculate_Rugosity(bm, 0, 0, llogfp, 0);  // If do calculations based on empirical overall relationships rather than species by species
 		BoundRugosity(bm, tracerArray);
+        
+        fprintf(llogfp,"Integrate_Tracer_Variables: Time: %e box%d-%d Rugosity: %e\n", bm->dayt, bm->current_box, bm->current_layer, tracerArray[Rugosity_i]);
+        
 	}
 
 }

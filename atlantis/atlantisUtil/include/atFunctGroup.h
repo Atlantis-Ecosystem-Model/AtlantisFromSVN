@@ -395,6 +395,10 @@ typedef struct{
 	int **StartDay;
 	int **Period;
     int **YearsAway;
+    int **return_stage_prm;
+    int **leave_stage_prm;
+    int **use_stage_prm_done;
+    int **AgeMigrationCheckDone;    
 
 	/* Information on queues */
 	int num_in_yr;

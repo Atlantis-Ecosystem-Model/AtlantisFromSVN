@@ -74,7 +74,7 @@ void settleBMwc(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogfp
         
         
 		/* Skip diagnostic tracers */
-		if( !bm->tinfo[n].inwc && !bm->tinfo[n].insed )
+		if( (!bm->tinfo[n].inwc && !bm->tinfo[n].insed) || !bm->tinfo[n].can_be_moved)
 			continue;
 
 		/* Skip tracers with zero settling velocity */

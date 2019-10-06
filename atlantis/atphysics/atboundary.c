@@ -57,7 +57,6 @@ void boundaries(MSEBoxModel *bm, double ***newwctr, double ***newsedtr,  double 
 			for(k=0; k<bp->nz; k++){
 				for(n=0; n<bm->ntracer; n++){
 					newwctr[b][k][n] = bp->tr[k][n];
-
 				}
 			}
 			

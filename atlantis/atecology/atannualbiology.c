@@ -119,10 +119,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
 		/* Check that the group is on */
-		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
-            if (first_year)
-                Init_Migration(bm, llogfp, do_debug, sp);
-            
+		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {            
             // Initialise diet update check
             FunctGroupArray[sp].updatedDiet = 0;
             
@@ -638,11 +635,12 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                                 EMBRYO[sp].num_recruits[i][j][ngene][k] = tot_embryo * vertdistrib * bm->recruit_hdistrib[ngene][i][sp] / ngenes;  // Don't store the summation for new code as calculate Larvae in Get_Init_Embryos()
                             }
                             
-                            /**/
+                            /**
                             if(do_debug && (bm->which_check == sp)) {
+                            //if (( sp == 29) || (sp == 21)) {
                                 fprintf(llogfp, "%s, num_recruits-%d-%d: %e, flag_old_embryo_init: %d, VERTembryo%s-%d: %e adults_spawning: %e, prod_scalar: %e vertdistrib: %e, bm->recruit_hdistrib%d-%s: %e, ngenes: %e tot_embryo: %e\n", FunctGroupArray[sp].groupCode, i, j, EMBRYO[sp].num_recruits[i][j][ngene][k], bm->flag_old_embryo_init, FunctGroupArray[sp].groupCode, stock_id, EMBRYO[sp].Larvae[stock_id][ngene][k], adults_spawning[stock_id], prod_scalar, vertdistrib, i, FunctGroupArray[sp].groupCode, bm->recruit_hdistrib[ngene][i][sp], ngenes, tot_embryo);
                             }
-                            /**/
+                            **/
                             EMBRYO[sp].next_larvae = k;
                         }
                     }
@@ -898,7 +896,9 @@ void CheckSpawnDates(MSEBoxModel *bm, int sp, int cohort, int lid, int qid) {
 void PrintDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int aid, int lid, int qid, int nspawn, int do_debug, int this_day, FILE *llogfp) {
     int k;
     
-	if (do_debug && (bm->which_check == sp)) {
+    do_debug = 1;
+    
+	//if (do_debug && (bm->which_check == sp)) {
         fprintf(llogfp, "%s-%d SpawnDay: %d AgeDay: %d StartDay: %d EndDay: %d ",
             FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].Spawn_Now[cohort][qid], EMBRYO[sp].Age_Now[cohort][aid], EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].EndDay[cohort][lid]);
             
@@ -908,7 +908,7 @@ void PrintDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int aid, int lid
 
         fprintf(llogfp, "\n");
 
-	}
+	//}
 
 	return;
 }
