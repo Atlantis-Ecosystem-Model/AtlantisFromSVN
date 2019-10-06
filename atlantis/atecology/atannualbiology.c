@@ -102,11 +102,6 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 	} else
 		do_debug = 0;
     
-    if (do_debug) {
-      // Empty test so it will compile, eventually remove this need
-    }
-        
-    
 	if (verbose > 0)
 		printf("First day of year so annual events are done first\n");
 
@@ -901,7 +896,7 @@ void CheckSpawnDates(MSEBoxModel *bm, int sp, int cohort, int lid, int qid) {
 void PrintDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int aid, int lid, int qid, int nspawn, int do_debug, int this_day, FILE *llogfp) {
     int k;
     
-    do_debug = 1;
+    //do_debug = 1;
     
 	//if (do_debug && (bm->which_check == sp)) {
         fprintf(llogfp, "%s-%d SpawnDay: %d AgeDay: %d StartDay: %d EndDay: %d ",
