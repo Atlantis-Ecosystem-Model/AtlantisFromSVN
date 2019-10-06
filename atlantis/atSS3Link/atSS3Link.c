@@ -168,7 +168,7 @@ void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 //******************************************************************************
 static FILE * Init_Hist_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp;
 
 	/** Create filename **/

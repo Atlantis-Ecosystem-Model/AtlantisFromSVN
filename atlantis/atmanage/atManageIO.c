@@ -132,7 +132,7 @@ void Write_Annual_TAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 FILE * initAnnBrokenStickFile(MSEBoxModel *bm)
 {
     FILE *fid;
-    char fname[BMSLEN];
+    char fname[STRLEN];
 
 	/** Create filename **/
 	sprintf(fname,"%s_BrokenStick.txt",bm->startfname);
@@ -178,7 +178,7 @@ void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double FCurr
  */
 FILE * initCPUEGenFile(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
     
     printf("Actually creating CPUE file\n");
     
@@ -236,7 +236,7 @@ void Write_CPUEreport(MSEBoxModel *bm, int nf, FILE *llogfp, double *tot_alloced
  */
 FILE * initCPUEFile(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
     
     printf("Creating CPUE file\n");
     
