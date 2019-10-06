@@ -776,8 +776,9 @@ void Box_Rugosity(MSEBoxModel *bm, Box *pBox, int rugosity_check_done, FILE *llo
 	int ij = 0;
 	double *Y1; /* Pointer to initial variables of a water column cell */
 
-    if (rugosity_check_done)
+    if (rugosity_check_done){
         return; // Already done so don't redo
+    }
     
 	if (verbose > 3)
 		printf("Rugosity level assessed\n");
