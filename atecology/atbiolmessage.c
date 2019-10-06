@@ -1409,7 +1409,7 @@ static void Write_VirginBiomass(FILE *fid, MSEBoxModel *bm) {
  */
 static FILE * Init_Regional_Biomass_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp;
 
 	/** Create filename **/
@@ -1509,7 +1509,7 @@ static void Write_Regional_Biomass(FILE *fid, MSEBoxModel *bm) {
  */
 static FILE * Init_YOY_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp, flag_sp, stock;
 
 	/** Create filename **/
@@ -1576,7 +1576,7 @@ static void Write_YOY(FILE *fid, MSEBoxModel *bm) {
  */
 static FILE * Init_SSB_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp, flag_sp;
 
 	/** Create filename **/
@@ -1666,7 +1666,7 @@ void Ecology_Output_Mort_Per_Pred_Estimates(MSEBoxModel *bm, FILE *llogfp) {
  */
 static FILE * Init_MortEst_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int totnum = bm->K_num_tot_sp;
 	int sp, flag_sp;
 
@@ -1772,7 +1772,7 @@ static void Write_Mort(FILE *fid, MSEBoxModel *bm) {
 FILE * Init_SpecificMortEst_File(MSEBoxModel *bm)
 {
     FILE *fid;
-    char fname[BMSLEN];
+    char fname[STRLEN];
     int totnum = bm->K_num_tot_sp;
     int sp, flag_sp, cohort, stock;
 
@@ -1887,7 +1887,7 @@ static void Write_SpecificMort(FILE *fid, MSEBoxModel *bm)
 static FILE * Init_SpecificPredMortEst_File(MSEBoxModel *bm)
 {
     FILE *fid;
-    char fname[BMSLEN];
+    char fname[STRLEN];
     int totnum = bm->K_num_tot_sp;
     int sp, flag_sp;
 
@@ -1960,7 +1960,7 @@ static void Write_SpecificPredMort(FILE *fid, MSEBoxModel *bm)
  *****************************************************************************/
 static FILE * Init_PredPropCheck_File(MSEBoxModel *bm) {
     FILE *fid;
-    char fname[BMSLEN];
+    char fname[STRLEN];
     int sp, flag_sp;
     int totnum = bm->K_num_tot_sp;
     
@@ -2045,7 +2045,7 @@ static void Write_PredPropCheck(FILE *fid, MSEBoxModel *bm) {
  */
 static FILE * Init_MortPerPredEst_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int totnum = bm->K_num_tot_sp;
 	int sp, flag_sp;
 
@@ -2245,7 +2245,7 @@ void Update_Diets_Output(MSEBoxModel *bm) {
  */
 static FILE * Init_DietCheck_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp, flag_sp;
     int totnum = bm->K_num_tot_sp;
 
@@ -2279,7 +2279,7 @@ static FILE * Init_DietCheck_File(MSEBoxModel *bm) {
  */
 static FILE * Init_DetailedDietCheck_File(MSEBoxModel *bm) {
     FILE *fid;
-    char fname[BMSLEN];
+    char fname[STRLEN];
     int sp, flag_sp;
     int totnum = bm->K_num_tot_sp;
     
@@ -2460,7 +2460,7 @@ FILE * Init_Migration_File(MSEBoxModel *bm)
 {
     FILE *fid;
     int spmigrate, sp, i, n;
-    char fname[BMSLEN];
+    char fname[STRLEN];
 
     /** Create filename **/
     sprintf(fname,"%sMigration.txt",bm->startfname);
@@ -2615,7 +2615,7 @@ void Write_Migration_File(FILE *fid, MSEBoxModel *bm){
 FILE * Init_MigrationDump_File(MSEBoxModel *bm)
 {
     FILE *fid;
-    char fname[BMSLEN];
+    char fname[STRLEN];
     
     /** Create filename **/
     sprintf(fname,"%sMigraitonArray.txt",bm->startfname);
@@ -2683,7 +2683,7 @@ void Output_Migration_Data(MSEBoxModel *bm)
 FILE *Init_Size_Data_File(MSEBoxModel *bm){
 	 FILE *fid;
 	int sp;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 
 	/** Create filename **/
 	sprintf(fname,"%sVertSize.txt",bm->startfname);
@@ -2783,7 +2783,7 @@ void Output_Size_Data(MSEBoxModel *bm)
  */
 static FILE * Init_MacrophyteBiom_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp, cohort;
 
 	/** Create filename **/
@@ -2844,7 +2844,7 @@ static void Write_MacrophyteBiomass(FILE *fid, MSEBoxModel *bm) {
  */
 static FILE * Init_AgeBiom_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp, cohort;
 
 	/** Create filename **/
@@ -2904,7 +2904,7 @@ static void Write_AgeBiomass(FILE *fid, MSEBoxModel *bm) {
  */
 static FILE * Init_AnnualAgeBiom_File(MSEBoxModel *bm) {
     FILE *fid;
-    char fname[BMSLEN];
+    char fname[STRLEN];
     int sp, cohort, this_cohort, i;
     
     /** Create filename **/
@@ -2975,7 +2975,7 @@ static void Write_AnnualAgeBiomass(FILE *fid, MSEBoxModel *bm) {
  */
 static FILE * Init_BoxLight_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int b;
 
 	/** Create filename **/
@@ -3030,7 +3030,7 @@ static void Write_BoxLight(FILE *fid, MSEBoxModel *bm) {
  */
 static FILE * Init_BoxBiomass_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp;
 
 	/** Create filename **/
