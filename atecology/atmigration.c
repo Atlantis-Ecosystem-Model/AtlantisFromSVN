@@ -347,8 +347,9 @@ void Check_For_Mature_Away(MSEBoxModel *bm, FILE *llogfp, int species, int time_
  */
 void Check_Migration(MSEBoxModel *bm){
     //int endyr = 1 + (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
-    int sp, cohort, stage, done_it, qid, b, spmigrate, age_mat, num_away, num_mig, max_years, this_num_migs, flag_multiyr_type, do_debug, counter,
+    int sp, cohort, stage, done_it, qid, b, spmigrate, num_away, num_mig, max_years, this_num_migs, do_debug, counter,
         migID, leave_stage, leave_day, return_stage, return_day, kmig_check;
+    //int flag_multiyr_type, age_mat;
     int nyears = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0))) + 1;
     double ngenes;
     
@@ -387,10 +388,10 @@ void Check_Migration(MSEBoxModel *bm){
         
         done_it = 0;
         spmigrate = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
-        age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
         ngenes = (double) (FunctGroupArray[sp].numGeneTypes);
-        flag_multiyr_type = (int) (FunctGroupArray[sp].speciesParams[flag_multiyr_type_id]);
         num_mig = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
+        //age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
+        //flag_multiyr_type = (int) (FunctGroupArray[sp].speciesParams[flag_multiyr_type_id]);
         
         if (!spmigrate)
             continue;
