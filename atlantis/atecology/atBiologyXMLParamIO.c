@@ -4015,7 +4015,7 @@ static void Read_Ice_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) 
 
 static void Read_Contaminant_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	int cIndex, sp, contamIndex;
-	char varStr[STRLEN];
+	char varStr[STRLEN*2];
 	xmlNodePtr attributeGroupNode;
 
 	if (verbose)

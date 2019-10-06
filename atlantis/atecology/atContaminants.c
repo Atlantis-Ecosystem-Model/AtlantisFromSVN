@@ -1188,7 +1188,7 @@ void Contaminant_Record_Death(MSEBoxModel *bm, int sp, int cohort, double amount
 
 void Contaminant_Init_Contact_Record(MSEBoxModel *bm){
 
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp, cohort;
 
 	/** Create filename **/
