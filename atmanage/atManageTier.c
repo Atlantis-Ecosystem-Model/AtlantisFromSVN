@@ -3202,7 +3202,7 @@ void Close_Tiered_Output_Files(MSEBoxModel *bm) {
  */
 static FILE * Init_tierRBC_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int nf;
     int Nfleets = bm->K_num_fisheries;
     
@@ -3234,7 +3234,7 @@ static FILE * Init_tierRBC_File(MSEBoxModel *bm) {
  */
 static FILE * Init_histCPUE_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
     
 	/** Create filename **/
 	sprintf(fname, "%sHistCPUE.txt", bm->startfname);
@@ -3256,7 +3256,7 @@ static FILE * Init_histCPUE_File(MSEBoxModel *bm) {
  */
 static FILE * Init_tier5_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
     
 	/** Create filename **/
 	sprintf(fname, "%sTier5.txt", bm->startfname);

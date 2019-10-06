@@ -681,7 +681,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	char *progname = argv[0];
 	char endname[] = ".nc";
 	char *pdest;
-	char tempStr[100];
+	char tempStr[STRLEN];
 	char commands[STRLEN];
 
 	logfp = NULL;
@@ -887,25 +887,25 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	sprintf(bm->params, "%s -i %s %d -o %s -s %s -g %s -c %s -d %s -r %s -f %s", progname, bm->ncIfname, bm->ncIfdump, bm->ncOfname, bm->ncOSumfname,
 			bm->ncOPCfname, bm->ncOFishfname, bm->ncODetFishfname, bm->runprmIfname, bm->forceIfname);
 	if (do_biology) {
-		char s[BMSLEN];
+		char s[STRLEN];
 		sprintf(s, " -b %s", bm->bioprmIfname);
 		strcat(bm->params, s);
 		sprintf(s, " -h %s", bm->fishprmIfname);
 		strcat(bm->params, s);
 		if (do_assess) {
-			char sa[BMSLEN];
+			char sa[STRLEN];
 			sprintf(sa, " -a %s", bm->assessprmIfname);
 			strcat(bm->params, sa);
 		}
 		if (do_economics) {
-			char sa[BMSLEN];
+			char sa[STRLEN];
 			sprintf(sa, " -e %s", bm->econprmIfname);
 			strcat(bm->params, sa);
 		}
 	}
 
 	if (do_physics) {
-		char s[BMSLEN];
+		char s[STRLEN];
 		sprintf(s, " -p %s", bm->physprmIfname);
 		strcat(bm->params, s);
 	}
