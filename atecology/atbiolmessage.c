@@ -1273,7 +1273,7 @@ static void Write_Biomass(MSEBoxModel *bm) {
  */
 static FILE * Init_VirginBiom_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp;
 #ifdef PRINT_AGE_STRUCTURED
 	int n;
