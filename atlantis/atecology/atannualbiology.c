@@ -102,6 +102,11 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 	} else
 		do_debug = 0;
     
+    if (do_debug) {
+      // Empty test so it will compile, eventually remove this need
+    }
+        
+    
 	if (verbose > 0)
 		printf("First day of year so annual events are done first\n");
 
