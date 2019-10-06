@@ -157,7 +157,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 	int fgIndex, cohort, contamIndex;
 	int size = 0;
 	int index = 0;
-	char str[100];
+	char str[BMSLEN];
 
 	/* work out the number of tracers that should be found */
 	size = bm->K_num_physiochem + 2 + 1;
