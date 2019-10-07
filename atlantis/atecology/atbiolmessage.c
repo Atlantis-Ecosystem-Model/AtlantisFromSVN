@@ -851,6 +851,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 	int ncells = bm->nbox;
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
 	double coverindx, regtot;
+    double returning_biom = 0;
 	int cohort;
 	int isDiagnostic = call_type>0?1:0;
 
@@ -903,9 +904,11 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 
 					for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 						for (ij = MIGRATION[sp].num_in_queue_done; ij < MIGRATION[sp].num_in_queue; ij++) {
-							bm->totbiom[sp] += (MIGRATION[sp].SN[n][ij] + MIGRATION[sp].RN[n][ij]) * MIGRATION[sp].DEN[n][ij];
-							bm->totagepop[sp][n] += (MIGRATION[sp].SN[n][ij] + MIGRATION[sp].RN[n][ij]) * MIGRATION[sp].DEN[n][ij];
-
+                            returning_biom = (MIGRATION[sp].SN[n][ij] + MIGRATION[sp].RN[n][ij]) * MIGRATION[sp].DEN[n][ij];
+                            if (returning_biom > 0){
+                                bm->totbiom[sp] += returning_biom;
+                                bm->totagepop[sp][n] += returning_biom;
+                            }
 
 							/**
 							if((sp == bm->which_check) && (bm->dayt >= bm->checkstart)){
@@ -916,6 +919,8 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 							**/
 
 							/* No regional contributions considered */
+                            
+                            /* Something has gone badly wrong */
 							if(bm->totbiom[sp] < 0){
                                 printf("queue entry (ij): %d migration SN = %e, RN = %e, DEN = %e\n", ij, MIGRATION[sp].SN[n][ij], MIGRATION[sp].RN[n][ij], MIGRATION[sp].DEN[n][ij]);
 								quit("Biomass of %s:%d is less than zero after adding migration\n", FunctGroupArray[sp].groupCode, n);
@@ -928,11 +933,14 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 					if(FunctGroupArray[sp].sp_geo_move == TRUE){
 						for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
 							for (ij = MIGRATION[sp].num_in_queue_done; ij < MIGRATION[sp].num_in_queue; ij++) {
-								bm->totbiom[sp] += MIGRATION[sp].DEN[cohort][ij];
-								bm->totagepop[sp][cohort] += MIGRATION[sp].DEN[cohort][ij];
+                                if(MIGRATION[sp].DEN[cohort][ij] > 0){
+                                    bm->totbiom[sp] += MIGRATION[sp].DEN[cohort][ij];
+                                    bm->totagepop[sp][cohort] += MIGRATION[sp].DEN[cohort][ij];
+                                }
 
 								/* No regional contributions - considered */
 
+                                /* Something has gone badly wrong */
 								if(bm->totbiom[sp] < 0){
 									printf("migration DEN = %e\n", MIGRATION[sp].DEN[cohort][ij]);
 									quit("Biomass of %s:%d is less than zero after adding migration\n", FunctGroupArray[sp].groupCode, cohort);
