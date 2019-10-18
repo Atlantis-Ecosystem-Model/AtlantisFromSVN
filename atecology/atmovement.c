@@ -845,11 +845,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			for (ij = 0; ij < bm->nbox; ij++) {
 				if (bm->boxes[ij].type != BOUNDARY) {
 					for (k = 0; k < bm->boxes[ij].nz; k++) {
-						for (n = 0; n < FunctGroupArray[bm->which_check].numCohorts * FunctGroupArray[bm->which_check].numGeneTypes; n++) {
-
+						for (n = 0; n < FunctGroupArray[bm->which_check].numCohortsXnumGenes; n++) {
 							den = FunctGroupArray[bm->which_check].NumsTracers[n];
 
-							fprintf(llogfp, "START Time: %e, %s-%d box%d-%d den: %e\n", bm->dayt, FunctGroupArray[bm->which_check].groupCode, n, ij, k, bm->boxes[ij].tr[k][den]);
+                            fprintf(llogfp, "START Time: %e, %s-%d box%d-%d den: %e (vs totden: %e)\n", bm->dayt, FunctGroupArray[bm->which_check].groupCode, n, ij, k, bm->boxes[ij].tr[k][den], totden[bm->which_check][n]);
 						}
 					}
 				}
@@ -874,8 +873,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			}
             **/
             
-            if ((sp > 27 ) && (sp < 72))
-                do_debug2 = 1;
+            //if ((sp > 27 ) && (sp < 72))
+            //if (bm->which_check == sp)
+            //    do_debug2 = 1;
             
 			 this_tot_biom = 0.0;
 
@@ -1112,8 +1112,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				do_debug2 = 1;
 			}
             **/
-            if ((sp > 27 ) && (sp < 72))
-                do_debug2 = 1;
+            //if ((sp > 27 ) && (sp < 72))
+            //if (bm->which_check == sp)
+            //    do_debug2 = 1;
 
 			/* Skip over groups not in the model */
 			if (!flagsp)
@@ -1642,7 +1643,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 if (bm->flag_move_habdepend) {
                                     newden[sp][n][k][ij] *= bm->refuge_status[sp][ij][stage];
                                 }
-
+                                    
                                 break;
                             case homerange_move:
                                 /* Use home ranges
@@ -2099,68 +2100,64 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							/* Update/assign new vertebrate sn and rn pool values */
 							totdenom = 0;
                             
-                            if ((totden[sp][n] * newden[sp][n][k][ij]) > 0) {
-                                if (!bm->flaghomog_sp) {
-                                    /* If not homogenising size across group/species disribution,
-                                     but allowing for differentiation and local memory. Very hard
-                                     to track individual movements so take new value as weighted
-                                     mean of old residents' size and the size of the new entrants
-                                     (assuming the new ones have size matching average across
-                                     the entire stock) */
-                                    totdenom = currentden[sp][n][0][ij] + totden[sp][n] * newden[sp][n][0][ij] + small_num;
+                           if (!bm->flaghomog_sp) {
+                                /* If not homogenising size across group/species disribution,
+                                but allowing for differentiation and local memory. Very hard
+                                to track individual movements so take new value as weighted
+                                mean of old residents' size and the size of the new entrants
+                                (assuming the new ones have size matching average across
+                                the entire stock) */
+                                totdenom = currentden[sp][n][0][ij] + totden[sp][n] * newden[sp][n][0][ij] + small_num;
 
-                                    bm->boxes[ij].tr[0][sn] = (bm->boxes[ij].tr[0][sn] * currentden[sp][n][0][ij] + VERTinfo[sp][n][SN_id] * totden[sp][n]
-										* newden[sp][n][0][ij]) / totdenom;
-                                    bm->boxes[ij].tr[0][rn] = (bm->boxes[ij].tr[0][rn] * currentden[sp][n][0][ij] + VERTinfo[sp][n][RN_id] * totden[sp][n]
-										* newden[sp][n][0][ij]) / totdenom;
+                                bm->boxes[ij].tr[0][sn] = (bm->boxes[ij].tr[0][sn] * currentden[sp][n][0][ij] + VERTinfo[sp][n][SN_id] * totden[sp][n]
+                                    * newden[sp][n][0][ij]) / totdenom;
+                                bm->boxes[ij].tr[0][rn] = (bm->boxes[ij].tr[0][rn] * currentden[sp][n][0][ij] + VERTinfo[sp][n][RN_id] * totden[sp][n]
+                                    * newden[sp][n][0][ij]) / totdenom;
 
-                                } else {
-                                    /* If homogenising growth/size to reflect random movement of individuals
-                                     within the global distribution of the group/species over the entire
-                                     domain of the stock, set SN and RN to that mean value now */
-                                    bm->boxes[ij].tr[0][sn] = VERTinfo[sp][n][SN_id];
-                                    bm->boxes[ij].tr[0][rn] = VERTinfo[sp][n][RN_id];
-                                }
+                            } else {
+                                /* If homogenising growth/size to reflect random movement of individuals
+                                within the global distribution of the group/species over the entire
+                                domain of the stock, set SN and RN to that mean value now */
+                                bm->boxes[ij].tr[0][sn] = VERTinfo[sp][n][SN_id];
+                                bm->boxes[ij].tr[0][rn] = VERTinfo[sp][n][RN_id];
+                            }
 
-                                if ((bm->boxes[ij].tr[0][sn] < 0.0) || (bm->boxes[ij].tr[0][rn] < 0.0)) {
-                                    fprintf(llogfp,"Time: %e, %s-%d in box%d-%d has newsn: %e, newrn:%e, with currentden: %e VERTinfo[sn]: %e, VERTinfo[rn]: %e, totden: %e, newden: %e, totdenom: %e\n",
-										bm->dayt, FunctGroupArray[sp].groupCode, n, bm->current_box, bm->current_layer,
-										bm->boxes[ij].tr[0][sn], bm->boxes[ij].tr[0][rn], currentden[sp][n][0][ij],
-										VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], totden[sp][n], newden[sp][n][0][ij], totdenom);
-                                    printf("Time: %e, %s-%d in box%d-%d has newsn: %e, newrn:%e, with currentden: %e VERTinfo[sn]: %e, VERTinfo[rn]: %e, totden: %e, newden: %e, totdenom: %e\n",
-										bm->dayt, FunctGroupArray[sp].groupCode, n, bm->current_box, bm->current_layer,
-										bm->boxes[ij].tr[0][sn], bm->boxes[ij].tr[0][rn], currentden[sp][n][0][ij],
-										VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], totden[sp][n], newden[sp][n][0][ij], totdenom);
+                            if ((bm->boxes[ij].tr[0][sn] < 0.0) || (bm->boxes[ij].tr[0][rn] < 0.0)) {
+                                fprintf(llogfp,"Time: %e, %s-%d in box%d-%d has newsn: %e, newrn:%e, with currentden: %e VERTinfo[sn]: %e, VERTinfo[rn]: %e, totden: %e, newden: %e, totdenom: %e\n",
+                                    bm->dayt, FunctGroupArray[sp].groupCode, n, bm->current_box, bm->current_layer,
+                                    bm->boxes[ij].tr[0][sn], bm->boxes[ij].tr[0][rn], currentden[sp][n][0][ij],
+                                    VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], totden[sp][n], newden[sp][n][0][ij], totdenom);
+                                printf("Time: %e, %s-%d in box%d-%d has newsn: %e, newrn:%e, with currentden: %e VERTinfo[sn]: %e, VERTinfo[rn]: %e, totden: %e, newden: %e, totdenom: %e\n",
+                                    bm->dayt, FunctGroupArray[sp].groupCode, n, bm->current_box, bm->current_layer,
+                                    bm->boxes[ij].tr[0][sn], bm->boxes[ij].tr[0][rn], currentden[sp][n][0][ij],
+                                    VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], totden[sp][n], newden[sp][n][0][ij], totdenom);
                                 
-                                    fprintf(llogfp, "LAND ERROR Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
-                                        FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
-                                        newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
-                                        newden[sp][n][k][ij], n, bm->boxes[ij].tr[k][sn], n,
-                                        bm->boxes[ij].tr[0][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
+                                fprintf(llogfp, "LAND ERROR Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
+                                    FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
+                                    newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
+                                    newden[sp][n][k][ij], n, bm->boxes[ij].tr[k][sn], n,
+                                    bm->boxes[ij].tr[0][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
                                 
-                                    printf("LAND ERROR Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
-                                        FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
-                                        newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
-                                        newden[sp][n][k][ij], n, bm->boxes[ij].tr[k][sn], n,
-                                        bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
+                                printf("LAND ERROR Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
+                                    FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
+                                    newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
+                                    newden[sp][n][k][ij], n, bm->boxes[ij].tr[k][sn], n,
+                                    bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
                                 
-                                
-
                                     quit("%s-%d had negative size or numbers after movement\n", FunctGroupArray[sp].groupCode, n);
-                                }
+                            }
 
-                                /* Allocate vertebrates based on preferred habitat, feed conditions
+                            /* Allocate vertebrates based on preferred habitat, feed conditions
 							 or known migration paths - that is update numbers in current cell */
 
-                                newden_sum[n] += newden[sp][n][0][ij];
-                                this_tot_biom += totden[sp][n] * newden[sp][n][0][ij] * (bm->boxes[ij].tr[0][sn] + bm->boxes[ij].tr[0][rn]);
-                                bm->boxes[ij].tr[0][den] = totden[sp][n] * newden[sp][n][0][ij];
+                            newden_sum[n] += newden[sp][n][0][ij];
+                            this_tot_biom += totden[sp][n] * newden[sp][n][0][ij] * (bm->boxes[ij].tr[0][sn] + bm->boxes[ij].tr[0][rn]);
+                            bm->boxes[ij].tr[0][den] = totden[sp][n] * newden[sp][n][0][ij];
 
-                                if((bm->boxes[ij].tr[0][den] < 0) || (!_finite(bm->boxes[ij].tr[0][den]))){
-                                    printf("%e %s-%d land box%d den: %.20e, totden: %.20e, newden: %.20e\n", bm->dayt,
-									FunctGroupArray[sp].groupCode, n, ij, bm->boxes[ij].tr[0][den], totden[sp][n], newden[sp][n][0][ij]);
-                                    quit("Numbers of %s%d in land box %d are less than 0 or nan after movement.\n", FunctGroupArray[sp].groupCode, n, ij);
-                                }
+                            if((bm->boxes[ij].tr[0][den] < 0) || (!_finite(bm->boxes[ij].tr[0][den]))){
+                                printf("%e %s-%d land box%d den: %.20e, totden: %.20e, newden: %.20e\n", bm->dayt,
+                                FunctGroupArray[sp].groupCode, n, ij, bm->boxes[ij].tr[0][den], totden[sp][n], newden[sp][n][0][ij]);
+                                quit("Numbers of %s%d in land box %d are less than 0 or nan after movement.\n", FunctGroupArray[sp].groupCode, n, ij);
                             }
                             
 							if (totden[sp][n] > bm->min_dens) {
@@ -2327,68 +2324,65 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 							/* Update/assign new vertebrate sn and rn pool values */
 							oldsn = bm->boxes[ij].tr[k][sn];
-                            if ((totden[sp][n] * newden[sp][n][k][ij]) > 0) {
-                                totdenom = 0;
-                                if (!bm->flaghomog_sp) {
-                                    /* If not homogenising size across group/species disribution,
-                                     but allowing for differentiation and local memory. Very hard
-                                     to track individual movements so take new value as weighted
-                                     mean of old residents' size and the size of the new entrants
-                                     (assuming the new ones have size matching average across
-                                     the entire stock) */
-                                    totdenom = currentden[sp][n][k][ij] + totden[sp][n] * newden[sp][n][k][ij] + small_num;
+                            if (!bm->flaghomog_sp) {
+                                /* If not homogenising size across group/species disribution,
+                                but allowing for differentiation and local memory. Very hard
+                                to track individual movements so take new value as weighted
+                                mean of old residents' size and the size of the new entrants
+                                (assuming the new ones have size matching average across
+                                the entire stock) */
+                                totdenom = currentden[sp][n][k][ij] + totden[sp][n] * newden[sp][n][k][ij] + small_num;
 
-                                    bm->boxes[ij].tr[k][sn] = (bm->boxes[ij].tr[k][sn] * currentden[sp][n][k][ij] + VERTinfo[sp][n][SN_id] * totden[sp][n]
-										* newden[sp][n][k][ij]) / totdenom;
-                                    bm->boxes[ij].tr[k][rn] = (bm->boxes[ij].tr[k][rn] * currentden[sp][n][k][ij] + VERTinfo[sp][n][RN_id] * totden[sp][n]
-										* newden[sp][n][k][ij]) / totdenom;
+                                bm->boxes[ij].tr[k][sn] = (bm->boxes[ij].tr[k][sn] * currentden[sp][n][k][ij] + VERTinfo[sp][n][SN_id] * totden[sp][n]
+                                    * newden[sp][n][k][ij]) / totdenom;
+                                bm->boxes[ij].tr[k][rn] = (bm->boxes[ij].tr[k][rn] * currentden[sp][n][k][ij] + VERTinfo[sp][n][RN_id] * totden[sp][n]
+                                    * newden[sp][n][k][ij]) / totdenom;
 
-                                } else {
-                                    /* If homogenising growth/size to reflect random movement of individuals
-                                     within the global distribution of the group/species over the entire
-                                     domain of the stock, set SN and RN to that mean value now */
-                                    bm->boxes[ij].tr[k][sn] = VERTinfo[sp][n][SN_id];
-                                    bm->boxes[ij].tr[k][rn] = VERTinfo[sp][n][RN_id];
+                            } else {
+                                /* If homogenising growth/size to reflect random movement of individuals
+                                    within the global distribution of the group/species over the entire
+                                    domain of the stock, set SN and RN to that mean value now */
+                                bm->boxes[ij].tr[k][sn] = VERTinfo[sp][n][SN_id];
+                                bm->boxes[ij].tr[k][rn] = VERTinfo[sp][n][RN_id];
 
-                                }
+                            }
 
-                                if ((bm->boxes[ij].tr[k][sn] < 0.0) || (bm->boxes[ij].tr[k][rn] < 0.0)) {
-                                    fprintf(llogfp,"Time: %e, %s-%d in box%d-%d has newsn: %e, newrn:%e, with currentden: %e VERTinfo[sn]: %e, VERTinfo[rn]: %e, totden: %e, newden: %e, totdenom: %e\n",
-										bm->dayt, FunctGroupArray[sp].groupCode, n, bm->current_box, bm->current_layer,
-										bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], currentden[sp][n][k][ij],
-										VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], totden[sp][n], newden[sp][n][k][ij], totdenom);
-                                    printf("Time: %e, %s-%d in box%d-%d has newsn: %e, newrn:%e, with currentden: %e VERTinfo[sn]: %e, VERTinfo[rn]: %e, totden: %e, newden: %e, totdenom: %e\n",
-										bm->dayt, FunctGroupArray[sp].groupCode, n, bm->current_box, bm->current_layer,
-										bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], currentden[sp][n][k][ij],
-										VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], totden[sp][n], newden[sp][n][k][ij], totdenom);
+                            if ((bm->boxes[ij].tr[k][sn] < 0.0) || (bm->boxes[ij].tr[k][rn] < 0.0)) {
+                                fprintf(llogfp,"Time: %e, %s-%d in box%d-%d has newsn: %e, newrn:%e, with currentden: %e VERTinfo[sn]: %e, VERTinfo[rn]: %e, totden: %e, newden: %e, totdenom: %e\n",
+                                    bm->dayt, FunctGroupArray[sp].groupCode, n, bm->current_box, bm->current_layer,
+                                    bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], currentden[sp][n][k][ij],
+                                    VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], totden[sp][n], newden[sp][n][k][ij], totdenom);
+                                printf("Time: %e, %s-%d in box%d-%d has newsn: %e, newrn:%e, with currentden: %e VERTinfo[sn]: %e, VERTinfo[rn]: %e, totden: %e, newden: %e, totdenom: %e\n",
+                                    bm->dayt, FunctGroupArray[sp].groupCode, n, bm->current_box, bm->current_layer,
+                                    bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], currentden[sp][n][k][ij],
+                                    VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], totden[sp][n], newden[sp][n][k][ij], totdenom);
                                 
-                                    fprintf(llogfp, "ERROR Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
-                                        FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
-                                        newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
-                                        newden[sp][n][k][ij], n, bm->boxes[ij].tr[k][sn], n,
-                                        bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
+                                fprintf(llogfp, "ERROR Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
+                                    FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
+                                    newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
+                                    newden[sp][n][k][ij], n, bm->boxes[ij].tr[k][sn], n,
+                                    bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
                                 
-                                    printf("ERROR Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
-                                       FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
-                                       newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
-                                       newden[sp][n][k][ij], n, bm->boxes[ij].tr[k][sn], n,
-                                       bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
+                                printf("ERROR Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
+                                    FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
+                                    newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
+                                    newden[sp][n][k][ij], n, bm->boxes[ij].tr[k][sn], n,
+                                    bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
                                 
-                                    quit("Time: %e box%d-%d %s-%d had negative size or numbers after movement\n", bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k);
-                                }
+                                quit("Time: %e box%d-%d %s-%d had negative size or numbers after movement\n", bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k);
+                            }
 
-                                /* Allocate vertebrates based on preferred habitat, feed conditions
-                                 or known migration paths - that is update numbers in current cell */
+                            /* Allocate vertebrates based on preferred habitat, feed conditions
+                            or known migration paths - that is update numbers in current cell */
 
-                                newden_sum[n] += newden[sp][n][k][ij];
-                                this_tot_biom += totden[sp][n] * newden[sp][n][k][ij] * (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]);
-                                bm->boxes[ij].tr[k][den] = totden[sp][n] * newden[sp][n][k][ij];
+                            newden_sum[n] += newden[sp][n][k][ij];
+                            this_tot_biom += totden[sp][n] * newden[sp][n][k][ij] * (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]);
+                            bm->boxes[ij].tr[k][den] = totden[sp][n] * newden[sp][n][k][ij];
 
-                                if((bm->boxes[ij].tr[k][den] < 0) || (!_finite(bm->boxes[ij].tr[k][den]))){
-                                    printf("%e %s-%d movement box%d-%d den: %.20e, totden: %.20e, newden: %.20e\n", bm->dayt,
-									FunctGroupArray[sp].groupCode, n, ij, k, bm->boxes[ij].tr[k][den], totden[sp][n], newden[sp][n][k][ij]);
-                                    quit("Numbers of %s%d in box %d:%d are less than 0 or nan after movement.\n", FunctGroupArray[sp].groupCode, n, ij, k);
-                                }
+                            if((bm->boxes[ij].tr[k][den] < 0) || (!_finite(bm->boxes[ij].tr[k][den]))){
+                                printf("%e %s-%d movement box%d-%d den: %.20e, totden: %.20e, newden: %.20e\n", bm->dayt,
+                                FunctGroupArray[sp].groupCode, n, ij, k, bm->boxes[ij].tr[k][den], totden[sp][n], newden[sp][n][k][ij]);
+                                quit("Numbers of %s%d in box %d:%d are less than 0 or nan after movement.\n", FunctGroupArray[sp].groupCode, n, ij, k);
                             }
                                 
 							if (totden[sp][n] > bm->min_dens) {
@@ -2396,8 +2390,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							}
 
 							/**
-							//if((do_debug2) && (sp == bm->which_check)){
-                            if(sp == bm->which_check){
+							if((do_debug2) && (sp == bm->which_check)){
 								fprintf(llogfp, "END Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
 										FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
 										newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
@@ -2489,33 +2482,16 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 					stage = FunctGroupArray[sp].cohort_stage[n];
 
-					/**
+					/**/
 					if (do_debug2) {
 						if(finalmig > 0){
 							fprintf(llogfp, "Time: %e setting %s-%d-mig sn = %e, rn = %e, finalmig = %e (totmigDEN: %e, totden: %e), spupdatemig= %d\n", bm->dayt, FunctGroupArray[sp].groupCode, n, avgsn, avgrn, finalmig, bm->boxes[0].tr[0][den], totden[sp][n], spupdatemig);
 						}
 					}
-					**/
+					/**/
                     
 				}
 			}
-
-			/**
-			//if (do_debug && bm->newmonth && ((sp == bm->which_check) || (sp == bm->move_check))) {
-            if (sp == bm->which_check){
-				for (ij = 0; ij < bm->nbox; ij++) {
-					if (bm->boxes[ij].type != BOUNDARY) {
-						for (k = 0; k < bm->boxes[ij].nz; k++) {
-							for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
-								den = FunctGroupArray[sp].NumsTracers[n];
-
-								fprintf(llogfp, "END END Time: %e, %s-%d box%d-%d totden: %e, den: %e (newden: %e)\n", bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, totden[sp][n], bm->boxes[ij].tr[k][den], newden[sp][n][k][ij]);
-							}
-						}
-					}
-				}
-			}
-			**/
 
 			/* Store population sizes and check stock structure */
 			for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
@@ -2525,6 +2501,23 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		}
 	}
     
+    /**
+    if ((bm->which_check <= bm->K_num_tot_sp)){
+        if (FunctGroupArray[bm->which_check].isVertebrate == TRUE) {
+            for (ij = 0; ij < bm->nbox; ij++) {
+                if (bm->boxes[ij].type != BOUNDARY) {
+                    for (k = 0; k < bm->boxes[ij].nz; k++) {
+                        for (n = 0; n < FunctGroupArray[bm->which_check].numCohortsXnumGenes; n++) {
+                            den = FunctGroupArray[bm->which_check].NumsTracers[n];
+                        
+                            fprintf(llogfp, "END END Time: %e, %s-%d box%d-%d totden: %e, den: %e (newden: %e)\n", bm->dayt, FunctGroupArray[bm->which_check].groupCode, n, ij, k, totden[bm->which_check][n], bm->boxes[ij].tr[k][den], newden[bm->which_check][n][k][ij]);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    **/
 
 
 	i_free2d(counted);
