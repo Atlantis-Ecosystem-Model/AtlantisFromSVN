@@ -51,7 +51,8 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
     double temp3, temp4, real_mig_length;
     int yr, migrationID, currentID, stage, sp_migrate, sp_Migrate_Time, sp_Migrate_Return, this_stage,
         start_with_return, sp_Migrate_Years, this_YearsAway, mig_window, counter, this_currentID, potential_end_time,
-        time_return, VarTime3, VarTime4, max_Return_Now, time_away, b, cohort;
+        time_return, VarTime3, VarTime4, max_Return_Now, time_away, cohort;
+    //int b;
     int *last_return = Util_Alloc_Init_1D_Int(FunctGroupArray[sp].speciesParams[num_migrate_id], -1);
     
     //if ( verbose > 0 )
@@ -243,15 +244,15 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
             if(( MIGRATION[sp].Return_Now[stage][counter] < MAXINT) && (MIGRATION[sp].Leave_Now[stage][counter] > (MAXINT - 1)))
                 MIGRATION[sp].Leave_Now[stage][counter] = MIGRATION[sp].Return_Now[stage][counter]; // Needed for purposes of record keeping, never executed
             
-            /**/
-            //if(sp == bm->which_check) {
+            /**
+            if(sp == bm->which_check) {
                 fprintf(llogfp, "Counter: %d, sp: %s-%d, MigrateAway: %d, MigrateBack: %d migwindow: %d, sp_Migrate_Time: %d, sp_Migrate_Return: %d, startDay: %d, endDay: %d, num_migrate: %d\n", counter, FunctGroupArray[sp].groupCode, stage, MIGRATION[sp].Leave_Now[stage][counter], MIGRATION[sp].Return_Now[stage][counter], mig_window, sp_Migrate_Time, sp_Migrate_Return, ((int)(MIGRATION[sp].StartDay[stage][migrationID])), ((int)(MIGRATION[sp].EndDay[stage][migrationID])), ((int)FunctGroupArray[sp].speciesParams[num_migrate_id]));
                         
                 for(b = 0; b < FunctGroupArray[sp].numCohortsXnumGenes; b++){
                     fprintf(llogfp, "Counter: %d, sp: %s-%d migID: %d return_stage: %d leave_stage: %d\n", counter, FunctGroupArray[sp].groupCode, b, migrationID, ((int)MIGRATION[sp].return_stage_prm[b][migrationID]), ((int)MIGRATION[sp].leave_stage_prm[b][migrationID]));
                 }
-            //}
-            /**/
+            }
+            **/
         }
     }
     
@@ -523,11 +524,11 @@ void Check_Migration(MSEBoxModel *bm){
                  return_stage = MIGRATION[sp].return_stage_prm[b][migID];
                  return_day = MIGRATION[sp].Return_Now[return_stage][counter];
 
-                 /**/
-                 //if(sp == bm->which_check) {
-                 fprintf(bm->logFile, "Counter: %d, sp: %s-%d counter: %d DEN: %e SN: %e RN: %e migID: %d leave_stage: %d, leave_day: %d return_stage: %d return_day: %d\n", counter, FunctGroupArray[sp].groupCode, b, counter, MIGRATION[sp].DEN[b][counter], MIGRATION[sp].SN[b][counter], MIGRATION[sp].RN[b][counter], migID, leave_stage, leave_day, return_stage, return_day);
-                 //}
-                 /**/
+                 /**
+                 if(sp == bm->which_check) {
+                    fprintf(bm->logFile, "Counter: %d, sp: %s-%d counter: %d DEN: %e SN: %e RN: %e migID: %d leave_stage: %d, leave_day: %d return_stage: %d return_day: %d\n", counter, FunctGroupArray[sp].groupCode, b, counter, MIGRATION[sp].DEN[b][counter], MIGRATION[sp].SN[b][counter], MIGRATION[sp].RN[b][counter], migID, leave_stage, leave_day, return_stage, return_day);
+                 }
+                 **/
             }
         }
     }

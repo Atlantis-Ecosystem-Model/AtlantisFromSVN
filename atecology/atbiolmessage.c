@@ -2645,14 +2645,13 @@ FILE * Init_MigrationDump_File(MSEBoxModel *bm)
 *
 *****************************************************************************/
 void Dump_Migration_Array(FILE *fid, MSEBoxModel *bm){
-    int sp, n, i, stage, migID, return_stage, leave_stage;
+    int sp, n, i, migID, return_stage, leave_stage;
 
     /* Write output */
     for (sp=0; sp<bm->K_num_tot_sp; sp++) {
         if ( (int)(FunctGroupArray[sp].speciesParams[flag_id]) && (int)FunctGroupArray[sp].speciesParams[num_migrate_id] > 0){
             for(n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++){
                 for(i = 0; i < MIGRATION[sp].num_in_queue; i++){
-                    stage = FunctGroupArray[sp].cohort_stage[n];
                     migID = MIGRATION[sp].migrationID[n][i];
                     return_stage = MIGRATION[sp].return_stage_prm[n][migID];
                     leave_stage = MIGRATION[sp].leave_stage_prm[n][migID];

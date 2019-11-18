@@ -387,8 +387,8 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
         if (!day_part)
             do_DHW_now = 0;   // Don't do it at night - want it in the day time if have night and day
     }
-    if (cohort || (it_count > 1)) {
-        // Only want it for the youngest and in the first iteration pof the adaptive
+    if (cohort || (it_count == 1)) {
+        // Only want it for the youngest and in the first iteration of the adaptive
         // timestep as don't need to do it for every age group as the answer is identical for all
         do_DHW_now = 0;
     }

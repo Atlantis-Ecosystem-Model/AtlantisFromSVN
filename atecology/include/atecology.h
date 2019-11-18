@@ -290,6 +290,7 @@ void Irrig_and_Turb(MSEBoxModel *bm, double *Irrig, double *Turb);
 void Calculate_Box_Light(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox);
+void Box_Nutrient_Check(MSEBoxModel *bm, Box *pBox);
 
 /* General ecological subroutine prototypes */
 double Get_pHcorr(MSEBoxModel *bm, int sp, double current_pH);
