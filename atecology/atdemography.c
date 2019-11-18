@@ -1380,11 +1380,13 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 	double max_spawnsalt_sp = FunctGroupArray[species].speciesParams[max_spawn_salt_id];
 	//double min_spawnpH_sp = FunctGroupArray[species].speciesParams[min_spawn_pH_id];
 	//double max_spawnpH_sp = FunctGroupArray[species].speciesParams[max_spawn_pH_id];
+    double min_O2_sp = FunctGroupArray[species].speciesParams[min_O2_id];
 	double contract_sp = FunctGroupArray[species].speciesParams[contract_tol_id];
 	double enviro_force = 1.0;
 	double enviro_scalar = 1.0;
 	double pHscalar = 1.0;
 	double Tscalar = 1.0;
+    double current_enviro;
 
 	/* pH contribution */
 	pHscalar = (FunctGroupArray[species].pHcorr - 1.0);
@@ -1424,7 +1426,7 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 				enviro_scalar *= 0.0;
 			*/
 		}
-
+        
 		/* Other temperature effects */
 		if (H2Otemp < min_spawntemp_sp){
 			enviro_scalar *= 0.0;
@@ -1450,6 +1452,13 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 			else if ( current_SALT > max_spawnsalt_sp)
 				enviro_scalar *= 0.0;
 		}
+        
+        if (bm->flagO2depend) {
+            current_enviro = bm->boxes[bm->current_box].tr[bm->current_layer][Oxygen_i];
+            if (current_enviro < min_O2_sp) {
+                enviro_scalar *= 0.0;
+            }
+        }
 	}
 
 	/* If we have contaminant then take them into account as well. */

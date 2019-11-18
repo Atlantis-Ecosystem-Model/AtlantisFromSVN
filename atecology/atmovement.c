@@ -3332,6 +3332,14 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
 	int totaldeep, first_id, second_id, stage;
 	int age_mat = (int) (FunctGroupArray[species].speciesParams[age_mat_id]);
 	int do_debug = 0;
+    int sp_ddepend_move = (int) (FunctGroupArray[species].speciesParams[ddepend_move_id]);
+    int go_vert_shift = 0;
+    double *totdistrib = Util_Alloc_Init_1D_Double(FunctGroupArray[species].numStages, 0.0);
+    
+    // TODO: Correct for more than 2 stages
+    
+    if (sp_ddepend_move == sedentary_climate_move)
+        go_vert_shift = 1;
 
     //if ((species == bm->which_check) && (bm->dayt >= bm->checkstart) && (bm->debug == debug_move))
 	//	do_debug = 1;
@@ -3492,6 +3500,9 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
 
 	/* Correct for any environmental constraintts */
 	if (enviro_depend) {
+        totdistrib[juv_id] += 0.0;
+        totdistrib[adult_id] += 0.0;
+
 		for (k = 0; k < bm->boxes[ij].nz; k++) {
 			if (bm->flagtempdepend) {
 				current_enviro = bm->boxes[ij].tr[k][Temp_i];
@@ -3542,7 +3553,31 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
 
 				}
 			}
+            totdistrib[juv_id] += tempdistrib[k][juv_id];
+            totdistrib[adult_id] += tempdistrib[k][adult_id];
+        }
+        
+        if(go_vert_shift) {
+            /* For this specific variant it will move to other layers in this column before looking further afield
+             (i.e. only move on to a new box if no layers suitable in current water column)
+             
+             So renormalise
+             */
+            
+            if ((totdistrib[juv_id] < 1.0) || (totdistrib[adult_id] < 1.0)) {
+                if (!totdistrib[juv_id])
+                    totdistrib[juv_id] = small_num;
+                if (!totdistrib[adult_id])
+                    totdistrib[adult_id] = small_num;
 
+                for (k = 0; k < bm->boxes[ij].nz; k++) {
+                    tempdistrib[k][juv_id] /= totdistrib[juv_id];
+                    tempdistrib[k][adult_id] /= totdistrib[adult_id];
+                }
+            }
 		}
 	}
+    
+    free1d(totdistrib);
+    return;
 }
