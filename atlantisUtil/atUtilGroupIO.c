@@ -197,7 +197,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	int vertCount = 0;
 #endif
 
-
+    bm->K_max_invert_cohorts = 0;  // Initialise as set below
+    
 	RefDetIndex = -1;
 	LabDetIndex = -1;
 	SedBactIndex = -1;
@@ -336,6 +337,12 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 				fprintf(stderr, "\n\nYou have set VerticallyMoves to false in your groups definition file for a vertebrate group %s\n", FunctGroupArray[groupIndex].groupCode);
 				quit("Vertebrate groups must vertically move at present. You can just set the VERTday_ and VERTnight_ values to the same as your initial conditions vertical distribution but you must provide these values.\n");
 			}
+            
+            if (FunctGroupArray[groupIndex].isVertebrate == FALSE){
+                if ((FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes) > bm->K_max_invert_cohorts)
+                    bm->K_max_invert_cohorts = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
+            }
+            
 
 			// Check if coral present
 			if((FunctGroupArray[groupIndex].groupType == CORAL) || (FunctGroupArray[groupIndex].groupType == SPONGE)){
@@ -432,7 +439,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		}
 		xmlXPathFreeObject(groupList);
 	}
-
+    
 	xmlFreeDoc(inputDoc);
 	/* Shutdown libxml */
 	xmlCleanupParser();

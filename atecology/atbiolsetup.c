@@ -488,7 +488,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		fprintf(llogfp, "Error in biological parameter file !! \n");
 		quit("Error in biological parameter file !! \n");
 	}
-	/* Check the data read in was valid */
+    
+ 	/* Check the data read in was valid */
 	Check_Input_Data(bm, llogfp);
 
 	if (verbose > 1)
@@ -544,7 +545,6 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
    
-    
 	/* Check the migration data and set things up */
     Check_Migration(bm);
     
@@ -580,7 +580,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			bm->K_num_reg = bm->K_num_stocks_per_sp;
 	}
 
-	/* Setup memory for arrays ***********************************************************/
+    /* Setup memory for arrays ***********************************************************/
 	printf("Create biological arrays\n");
 
 	/* Allocate the rest of the biology arrays */
@@ -1463,7 +1463,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
  *	TODO: Check if this can be called from within Ecology_init.
  */
 void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
-	int ij, n, sp, k, flag_sp, sp_stock_type, stock_id, nreg, qid,
+    int ij, n, sp, k, flag_sp, sp_stock_type, stock_id, nreg, qid,  leave_stage, leave_day,
     ns, sn, rn, den, give_warn, alert_msg, fished_chrt, stage, pid, migID = 0;
     //int num_mig;
 	int ncells = bm->nbox;
@@ -1609,7 +1609,16 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 					}
 
 					for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
-                        migID = MIGRATION[sp].migrationID[stage][qid];
+                        migID = MIGRATION[sp].migrationID[n][qid];
+                        leave_stage = MIGRATION[sp].leave_stage_prm[n][migID];
+                        leave_day = MIGRATION[sp].Leave_Now[leave_stage][qid];
+                        
+                        /* Check to see if actually need to scrub out entires where won't have migrated yet */
+                        if ((sp_abund > bm->min_dens) && (leave_day > 0) && MIGRATION[sp].DEN[n][qid]) {
+                            warn("Reset MIGRATION array for %s-%d entry %d as %e animals in domain already and leave day is %d so should be none in MIGRATION array as yet (but was %e)\n", FunctGroupArray[sp].groupCode, n, qid, sp_abund, leave_day, MIGRATION[sp].DEN[n][qid]);
+                            fprintf(llogfp,"Reset MIGRATION array for %s-%d entry %d as %e animals in domain already and leave day is %d so should be none in MIGRATION array as yet (but was %e)\n", FunctGroupArray[sp].groupCode, n, qid, sp_abund, leave_day, MIGRATION[sp].DEN[n][qid]);
+                            MIGRATION[sp].DEN[n][qid] = 0;
+                        }
                         
                         bm->totbiom[sp] += MIGRATION[sp].mortality[stage][migID] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
 								+ MIGRATION[sp].RN[n][qid]));
@@ -1800,6 +1809,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 		printf("%s is largest vertebrate (at %e kg)\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg);
 	}
 
+    /* Work out totbiom update for non-Vertebrates */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		if (FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isMobile == TRUE && FunctGroupArray[fgIndex].sp_geo_move == TRUE) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
@@ -2341,6 +2351,8 @@ void Free_Migration(MSEBoxModel *bm) {
         i_free2d(MIGRATION[sp].Leave_Now);
         i_free2d(MIGRATION[sp].Return_Now);
         i_free2d(MIGRATION[sp].Period);
+        i_free2d(MIGRATION[sp].Return_Period);
+        i_free2d(MIGRATION[sp].Leave_Period);
         i_free2d(MIGRATION[sp].YearsAway);
         
         i_free2d(MIGRATION[sp].returnstock);
@@ -2352,7 +2364,11 @@ void Free_Migration(MSEBoxModel *bm) {
         i_free2d(MIGRATION[sp].return_stage_prm);
         i_free2d(MIGRATION[sp].leave_stage_prm);
         i_free2d(MIGRATION[sp].use_stage_prm_done);
-
+        i_free2d(MIGRATION[sp].migrationID);
+        i_free2d(MIGRATION[sp].start_return_chrt);
+        i_free2d(MIGRATION[sp].end_return_chrt);
+        
+        free2d(MIGRATION[sp].num_aging_event);
         free2d(MIGRATION[sp].prop_mig);
         free1d(MIGRATION[sp].totprop_mig);
         free2d(MIGRATION[sp].recruit);
@@ -2574,7 +2590,7 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp) {
  *
  */
 void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
-	int i;
+	int i, totdensize;
 	int nlayer = bm->wcnz;
 	int ncells = bm->nbox;
 	int ntotsp = bm->K_num_tot_sp;
@@ -2651,9 +2667,13 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	bm->totbiom = Util_Alloc_Init_1D_Double(ntotsp + 1, 0.0);
 	bm->groupTotCatch = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 	bm->tot_SSB = (double *) alloc1d(ntotsp + 1); // Use same size as totbiom as can initialise it quickly
-	totden = Util_Alloc_Init_2D_Double(ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 	totrecruit = Util_Alloc_Init_3D_Double(ngenetypes, nstock, bm->K_num_tot_sp, 0.0);
 
+    totdensize = (ncohorts * ngenetypes);
+    if((bm->K_max_invert_cohorts + 1) > totdensize)
+        totdensize =  bm->K_max_invert_cohorts + 1; //As need an additional slot for propsum in invertebrate movement code
+    totden = Util_Alloc_Init_2D_Double(totdensize, bm->K_num_tot_sp, 0.0);
+    
 	bm->diagnosticBiom = Util_Alloc_Init_1D_Double(ntotsp + 1, 0.0);
 
 	tot_yoy = (double **) alloc2d(nstock, bm->K_num_tot_sp);

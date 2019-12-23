@@ -387,11 +387,13 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
         if (!day_part)
             do_DHW_now = 0;   // Don't do it at night - want it in the day time if have night and day
     }
-    if (cohort || (it_count > 1)) {
-        // Only want it for the youngest and in the first iteration pof the adaptive
+    if (cohort || (it_count == 1)) {
+        // Only want it for the youngest and in the first iteration of the adaptive
         // timestep as don't need to do it for every age group as the answer is identical for all
         do_DHW_now = 0;
     }
+    
+
 
 	/* Look at past week of temperatures - if 1-2 deg C above threshold temperature then
 	 * flag as "degree heating week", if get a month of those (i.e. 4 continuous weeks)
@@ -425,6 +427,10 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 		CORALREEF[sp_id].DHWsum[bm->current_box] += CORALREEF[sp_id].DHWqueue[bm->current_box][d];
 	}
     
+    //if(bm->newweek) {
+    fprintf(bm->logFile, "Time %e box %d, group %s, it_count: %d do_DHW_now %d DHWsum: %e, DHW_thresh: %e H2Otemp: %e local_temp_thresh : %e\n", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, it_count, do_DHW_now, CORALREEF[sp_id].DHWsum[bm->current_box], FunctGroupArray[guild].speciesParams[DHW_thresh_id], H2Otemp, local_temp_thresh);
+    //}
+    
 	/* See if potential bleaching event triggered */
 	if(CORALREEF[sp_id].DHWsum[bm->current_box] > FunctGroupArray[guild].speciesParams[DHW_thresh_id]) {
 
@@ -448,21 +454,22 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 		FunctGroupArray[guild].mortality[cohort] += (lost_biom + dead_biom);
 		bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += ((lost_biom + dead_biom) * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
-		/*
-		if(bm->current_box == 8){
+		/**/
+		//if(bm->current_box == 8){
 
-			fprintf(bm->logFile, "box %d, group %s, it_count = %d\n ", bm->current_box, FunctGroupArray[guild].groupCode, it_count);
-			fprintf(bm->logFile, "CORALREEF[sp_id].DHWsum[bm->current_box] = %e, period_effect= %e, prop_bleaching = %e, bleach_rate= %e\n",
+			fprintf(bm->logFile, "Time %e box %d, group %s, it_count = %d ", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, it_count);
+			fprintf(bm->logFile, "CORALREEF[sp_id].DHWsum[bm->current_box] = %e, period_effect= %e, prop_bleaching = %e, bleach_rate= %e ",
 					CORALREEF[sp_id].DHWsum[bm->current_box], period_effect, prop_bleaching, bleach_rate);
 			fprintf(bm->logFile, "lost_biom = %e, dead_biom =%e\n", lost_biom, dead_biom);
-			fprintf(bm->logFile, " FunctGroupArray[guild].speciesParams[DHW_thresh_id] = %e\n",  FunctGroupArray[guild].speciesParams[DHW_thresh_id]);
-			fprintf(bm->logFile, "FunctGroupArray[%s].mortality[%d]= %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].mortality[cohort]);
-			fprintf(bm->logFile, "CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] = %e\n", CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box]);
-			fprintf(bm->logFile, "zooxanth_biom = %e\n", zooxanth_biom);
-			fprintf(bm->logFile, "timestep_correction = %e\n", timestep_correction);
+			fprintf(bm->logFile, "Time %e box %d, group %s, FunctGroupArray[guild].speciesParams[DHW_thresh_id] = %e ", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, FunctGroupArray[guild].speciesParams[DHW_thresh_id]);
+			fprintf(bm->logFile, "FunctGroupArray[%s].mortality[%d]= %e ", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].mortality[cohort]);
+			fprintf(bm->logFile, "CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] = %e ", CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box]);
+			fprintf(bm->logFile, "zooxanth_biom = %e ", zooxanth_biom);
+			fprintf(bm->logFile, "timestep_correction = %e ", timestep_correction);
 			fprintf(bm->logFile, "FunctGroupArray[guild].speciesParams[Mdt_id] = %e\n", FunctGroupArray[guild].speciesParams[Mdt_id]);
 			//abort();
-		}*/
+		//}
+        /**/
         
         bleaching_has_occurred[guild] = 1;
 
