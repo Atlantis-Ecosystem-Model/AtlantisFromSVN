@@ -216,6 +216,7 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Check_Migration(MSEBoxModel *bm);
 void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int stageIndex);
 void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp);
+void Init_Migration_Age_Check(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp);
 
 int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp);
 int Read_Biology_Stock_Parameters(MSEBoxModel *bm, char *filename);
@@ -289,6 +290,7 @@ void Irrig_and_Turb(MSEBoxModel *bm, double *Irrig, double *Turb);
 void Calculate_Box_Light(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox);
+void Box_Nutrient_Check(MSEBoxModel *bm, Box *pBox);
 
 /* General ecological subroutine prototypes */
 double Get_pHcorr(MSEBoxModel *bm, int sp, double current_pH);

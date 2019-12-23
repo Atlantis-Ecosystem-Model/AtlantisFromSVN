@@ -394,8 +394,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 						pid = FunctGroupArray[sp].cohort_stage[n];
                         
                         for (qid = MIGRATION[sp].num_in_queue_done; qid < MIGRATION[sp].num_in_queue; qid++) {
-                            migID = MIGRATION[sp].migrationID[pid][qid];
-
+                            migID = MIGRATION[sp].migrationID[n][qid];
                             return_stage = MIGRATION[sp].return_stage_prm[n][migID];
                             if (spmigrate && (bm->dayt >= MIGRATION[sp].Leave_Now[pid][qid]) && (bm->dayt < MIGRATION[sp].Return_Now[return_stage][qid] + MIGRATION[sp].Period[return_stage][migID])){
                                 relSN = MIGRATION[sp].SN[n][qid] / (initVERTinfo[sp][n][SN_id] + small_num);

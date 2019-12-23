@@ -128,8 +128,10 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
             case AGE_STRUCTURED_BIOMASS:
 
 				/* Initialise the spawning dates - once per model run now */
-                if (first_year)
+                if (first_year) {
                     Init_Spawning(bm, llogfp, do_debug, sp);
+                    Init_Migration_Age_Check(bm, llogfp, do_debug, sp);
+                }
 				break;
             case BIOMASS:
                 /* Nothing to do here as migration done elsewhere and no spawning */

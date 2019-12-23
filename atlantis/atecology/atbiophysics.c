@@ -428,6 +428,44 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	return;
 }
 
+
+/**
+ *    \brief make sure nutrients are all >= 0
+ *
+ */
+void Box_Nutrient_Check(MSEBoxModel *bm, Box *pBox) {
+    int ij;
+    double *Y1, /* Pointer to initial variables of a water column cell */
+    *Y2; /* Pointer to initial variables of a sediment cell */
+
+    if (bm->flag_sanity_check) {
+    
+        // Water column tracers
+        for (ij = 0; ij < pBox->nz; ij++){
+            Y1 = (double*) pBox->tr[ij];
+            Y2 = (double*) pBox->sm.tr[ij];
+            if(Y1[NH3_i] < 0) Y1[NH3_i] = 0;
+            if(Y1[NO3_i] < 0) Y1[NO3_i] = 0;
+            if(Y1[Light_i] < 0) Y1[Light_i] = 0;
+            if(Y1[Si_i] < 0) Y1[Si_i] = 0;
+            if(Y1[MicroNut_i] < 0) Y1[MicroNut_i] = 0;
+        }
+        
+        // Sediment tracers
+        for(ij = 0; ij < pBox->sm.nz; ij++){
+            Y1 = (double*) pBox->tr[ij];
+            Y2 = (double*) pBox->sm.tr[ij];
+            if(Y2[NH3_i] < 0) Y2[NH3_i] = 0;
+            if(Y2[NO3_i] < 0) Y2[NO3_i] = 0;
+            if(Y2[Light_i] < 0) Y2[Light_i] = 0;
+            if(Y2[Si_i] < 0) Y2[Si_i] = 0;
+            if(Y2[MicroNut_i] < 0) Y2[MicroNut_i] = 0;
+        }
+        
+    }
+    return;
+}
+
 /**
  *	\brief Calculate O2depth
  *

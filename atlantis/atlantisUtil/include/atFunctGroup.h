@@ -393,12 +393,15 @@ typedef struct{
 	/* Timing parameters */
 	int **EndDay;
 	int **StartDay;
-	int **Period;
+    int **Period;
+	int **Return_Period;
+    int **Leave_Period;
     int **YearsAway;
+    int **time_away;
     int **return_stage_prm;
     int **leave_stage_prm;
     int **use_stage_prm_done;
-    int **AgeMigrationCheckDone;    
+    int **AgeMigrationCheckDone;
 
 	/* Information on queues */
 	int num_in_yr;
@@ -423,7 +426,11 @@ typedef struct{
 	double **RN;
 	double **aging;
 	double ***Box;
-
+    
+    /* Needed for aging */
+    int **start_return_chrt;
+    int **end_return_chrt;
+    double **num_aging_event;
 
 }MigrationStruct;
 MigrationStruct *MIGRATION;

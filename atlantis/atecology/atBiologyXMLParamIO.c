@@ -2262,20 +2262,25 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
         
         MIGRATION[sp].EndDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].StartDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
-        MIGRATION[sp].migrationID = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
-        
-        
+        MIGRATION[sp].migrationID = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numCohortsXnumGenes, 0);
+
         MIGRATION[sp].AgeMigrationCheckDone = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].all_go = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].mortality = Util_Alloc_Init_2D_Double(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].growth = Util_Alloc_Init_2D_Double(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].Period = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
+        MIGRATION[sp].Return_Period = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
+        MIGRATION[sp].Leave_Period = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].YearsAway = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].returnstock = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].return_stage_prm = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numCohortsXnumGenes, 0);
         MIGRATION[sp].leave_stage_prm = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numCohortsXnumGenes, 0);
         MIGRATION[sp].use_stage_prm_done = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numCohortsXnumGenes, 0);
+        
+        MIGRATION[sp].start_return_chrt = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numCohortsXnumGenes, 0);
+        MIGRATION[sp].end_return_chrt = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numCohortsXnumGenes, 0);
 
+        MIGRATION[sp].num_aging_event = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
 		MIGRATION[sp].prop_mig = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
 		MIGRATION[sp].totprop_mig = Util_Alloc_Init_1D_Double(cohort, 0);
 		MIGRATION[sp].recruit = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numGeneTypes, 0);
@@ -4281,7 +4286,7 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp) {
 	xmlFreeDoc(inputDoc);
 	/* Shutdown libxml */
 	xmlCleanupParser();
-
+    
 	return TRUE;
 }
 

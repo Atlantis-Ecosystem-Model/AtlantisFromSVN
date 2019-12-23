@@ -4210,7 +4210,6 @@ typedef struct {
 	int flagrandom; /**< Flag indicating whether or not have small non-zero random fluctuation in
 	 dates of recruitment and migration */
     int flag_multiyr_migs; /**< Flag indicating whether multi year migrations are active or not */
-    int flag_want_all_KMIG; /**< To help set up migration in complicated groups (such as salmon) where may have some older fish at sea as not returned yet */
     int external_populations; /**< Flag indicating have groups using the external population model */
     
     int track_rugosity_arag; /**< Flag indicating wheher need rugosity or aragonite saturation related information */
@@ -4226,6 +4225,7 @@ typedef struct {
 
 	int K_num_sexes;  /**< Number of sexes covered - TODO: Need to generalise
 							code because at present effectively assumes 1 sex */
+    int K_max_invert_cohorts;  /**< Max number of cohorts for invertebrates - needed for invertebrate movement code */
 
 	// invertebrates like cephalopods and prawns */
 	int K_num_physiochem; /**<Total number of physiochemical properties */

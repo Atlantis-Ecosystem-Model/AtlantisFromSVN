@@ -196,13 +196,16 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 									nut_scale = nut_scale * 1.0;
 								} else if (end_date < bm->t) {
 									if (bm->pulsechange) {
-										nut_scale = nut_scale * 1.0;
+										// Nothing to do as simply * 1.0
 									} else {
 										nut_scale = nut_scale * bm->pss[s].pssMult[index][variableIndex];
 									}
 								} else {
-									nut_scale = nut_scale * (bm->pss[s].pssMult[index][variableIndex] * ((bm->t - (bm->pss[s].pssStart[index][variableIndex]
-											* 86400.0)) / (bm->pss[s].pssPeriod[index][variableIndex] * 86400.0)));
+                                    if (bm->t == (bm->pss[s].pssStart[index][variableIndex])) {
+                                        // Nothing to do as simply * 1.0
+                                    } else {
+                                        nut_scale = nut_scale * (bm->pss[s].pssMult[index][variableIndex] * ((bm->t - (bm->pss[s].pssStart[index][variableIndex] * 86400.0)) / (bm->pss[s].pssPeriod[index][variableIndex] * 86400.0)));
+                                    }
 								}
 							}
 						}
