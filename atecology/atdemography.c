@@ -635,10 +635,11 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 	int overall_checkday = (int) (floor(bm->dayt));
 	int *not_finished;
 	int *ngene_done;
-	int do_debug = 0;
+	
+    //int do_debug = 0;
 
-	if((bm->current_box == bm->checkbox) && (bm->dayt > bm->checkstart) && (bm->which_check == species))
-		do_debug = 1;
+	//if((bm->current_box == bm->checkbox) && (bm->dayt > bm->checkstart) && (bm->which_check == species))
+	//	do_debug = 1;
 
 	//if((bm->dayt >= bm->checkstart) && (bm->which_check == species))
 	//	do_debug = 1;
