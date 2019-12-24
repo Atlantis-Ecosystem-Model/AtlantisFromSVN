@@ -1311,14 +1311,14 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 		case Ricker_recruit: /* Ricker */
 			temprec = bm->totfishpop[species] * stock_prop[species][stock_id] * exp(recSTOCK[species][stock_id] * Ralpha_sp * (1.0 - bm->totfishpop[species] * stock_prop[species][stock_id] / Rbeta_sp));
            
-            /*
+            /**/
             if (do_debug && (bm->which_check == species)) {
                 fprintf( llogfp, "Time: %e, box%d-%d, species %s, ngene: %d, stock: %d, temprec: %e, totfishpop: %e, stock_prop: %e, recSTOCK: %e, Ralpha: %e, Larvae: %e, Rbeta: %e\n",
                     bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode,
                     ngene, stock_id, temprec, bm->totfishpop[species], stock_prop[species][stock_id], recSTOCK[species][stock_id], Ralpha_sp,
                     EMBRYO[species].Larvae[stock_id][ngene][qid], Rbeta_sp);
             }
-             */
+            /**/
                 
 			break;
 		case SSB_BevHolt_recruit: /* Standard Beverton-Holt stock-recruit relationship */
