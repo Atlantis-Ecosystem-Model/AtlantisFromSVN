@@ -400,7 +400,8 @@ void Check_For_Mature_Away(MSEBoxModel *bm, FILE *llogfp, int species, int time_
 void Check_Migration(MSEBoxModel *bm){
     //int endyr = 1 + (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
     int sp, cohort, stage, done_it, qid, b, spmigrate, num_away, num_mig, max_years, this_num_migs, do_debug, counter,
-        migID, leave_stage, leave_day, return_stage, return_day, kmig_check;
+    migID, leave_stage, leave_day, return_stage, return_day;
+    //int kmig_check;
     //int flag_multiyr_type, age_mat;
     int nyears = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0))) + 1;
     double ngenes;
@@ -481,7 +482,7 @@ void Check_Migration(MSEBoxModel *bm){
             //fprintf(bm->logFile, "Doing %s-%d (stage: %d, age_mat: %d, spmigrate: %d, num_away: %d, num_mig: %d)\n", FunctGroupArray[sp].groupCode, b, stage, age_mat, spmigrate, num_away, num_mig);
 
             /* Deal migrations spanning years end - assume flat numbers returning per year for those outside the system */
-            kmig_check = 0;
+            //kmig_check = 0;
             for (counter = 0; counter < MIGRATION[sp].num_in_queue; counter++) {
                 migID = MIGRATION[sp].migrationID[b][counter];
                 leave_stage = MIGRATION[sp].leave_stage_prm[b][migID];
@@ -506,7 +507,7 @@ void Check_Migration(MSEBoxModel *bm){
                     
                     done_it++;
                 } else {
-                    kmig_check = 1;
+                    //kmig_check = 1;
                     for(qid = 0; qid < num_away; qid++){
                         if (!FunctGroupArray[sp].speciesParams[multiyr_mig_id] && (MIGRATION[sp].InitDEN[b][qid] > 0) && (MIGRATION[sp].StartDay[stage][qid] <= MIGRATION[sp].EndDay[stage][qid])) {
                             warn("%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %d R: %d) say that it shouldn't be away at the start of the model run\n",
