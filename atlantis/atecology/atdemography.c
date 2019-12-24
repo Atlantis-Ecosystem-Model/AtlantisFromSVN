@@ -4388,7 +4388,7 @@ double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int
 	int recruit_sp = (int) (FunctGroupArray[species].speciesParams[flagrecruit_id]);
 	int localised_recruit = (int) (FunctGroupArray[species].speciesParams[flaglocalrecruit_id]);
 	int qid = EMBRYO[species].next_recruit;
-	//int do_debug = 0;
+	int do_debug = 0;
 	double step1, step2, jack_SSB, jack_B, jack_a;
 	double spawned_biomass = 0.0;
 	double spawning_biomass = EMBRYO[species].Larvae[stock_id][ngene][qid];
@@ -4485,8 +4485,8 @@ double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int
 		break;
 	}
 
-	//if (do_debug && (bm->which_check == species))
-	//	fprintf(llogfp,"%s has recruit_sp: %d, spawned_biomass %e\n", FunctGroupArray[species].groupCode, recruit_sp, spawned_biomass);
+	if (do_debug && (bm->which_check == species))
+		fprintf(llogfp,"%s has recruit_sp: %d, spawned_biomass %e\n", FunctGroupArray[species].groupCode, recruit_sp, spawned_biomass);
 
 	return spawned_biomass;
 
