@@ -370,7 +370,7 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
     double timestep_correction = FunctGroupArray[guild].speciesParams[Mdt_id] / 86400;
 	double amt_recovering, period_effect, prop_bleaching, lost_biom, dead_biom;
     double bleach_mort_rate = FunctGroupArray[guild].speciesParams[mBleach_id];
-	double bleach_rate = FunctGroupArray[guild].speciesParams[bleaching_rate_id];
+	double bleach_rate = FunctGroupArray[guild].speciesParams[bleaching_rate_id] * FunctGroupArray[guild].speciesParams[Mdt_id];
 	double recovery_rate = FunctGroupArray[guild].speciesParams[bleach_recovery_rate_id];
 	double temp_shift_rate = FunctGroupArray[guild].speciesParams[bleach_tempshift_id];
 	double grow_shift_rate = FunctGroupArray[guild].speciesParams[bleach_growshift_id];
@@ -380,21 +380,24 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
     double min_bleach_salt_sp = FunctGroupArray[guild].speciesParams[min_bleach_salt_id];
     double max_bleach_salt_sp = FunctGroupArray[guild].speciesParams[max_bleach_salt_id];
     //double min_bleach_temp_sp = FunctGroupArray[guild].speciesParams[min_bleach_temp_id];
-    int day_part = bm->flagday; // 1 = day time, 0 = night time
     int do_DHW_now = 1;
+    int sp_active = (int) (FunctGroupArray[guild].speciesParams[flagactive_id]);
     
-    if (bm->dt < 86400) {
-        if (!day_part)
-            do_DHW_now = 0;   // Don't do it at night - want it in the day time if have night and day
+    if (bm->dt < 86400) {  // Assumes 1 = day time, 0 = night time
+        if (sp_active == 2) { /* No preference for night or day */
+            if(!bm->flagday)
+                do_DHW_now = 0;   // Don't do it at night - want it in the day time if have night and day
+        } else if (sp_active != bm->flagday) {  /* Base it on when active */
+            do_DHW_now = 0;
+        }
     }
-    if (cohort || (it_count == 1)) {
+    
+    if (cohort || (it_count > 1)) {
         // Only want it for the youngest and in the first iteration of the adaptive
         // timestep as don't need to do it for every age group as the answer is identical for all
         do_DHW_now = 0;
     }
     
-
-
 	/* Look at past week of temperatures - if 1-2 deg C above threshold temperature then
 	 * flag as "degree heating week", if get a month of those (i.e. 4 continuous weeks)
 	 * then bleach with associated mortality and biomass (non-terminal) losses.
@@ -402,6 +405,9 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 
 	/** Update the current temperature status **/
 	if(do_DHW_now) {
+        if (bleach_rate < 0.0) // Sanity check - needed here as used later in a couple of spots - for temperature and salinity so better than 2 tests there
+            bleach_rate = 0.0;
+        
         bleaching_has_occurred[guild] = 0; // Reinit
         
 		//Update the sum by removing the first entry
@@ -427,9 +433,11 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 		CORALREEF[sp_id].DHWsum[bm->current_box] += CORALREEF[sp_id].DHWqueue[bm->current_box][d];
 	}
     
-    //if(bm->newweek) {
-    fprintf(bm->logFile, "Time %e box %d, group %s, it_count: %d do_DHW_now %d DHWsum: %e, DHW_thresh: %e H2Otemp: %e local_temp_thresh : %e\n", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, it_count, do_DHW_now, CORALREEF[sp_id].DHWsum[bm->current_box], FunctGroupArray[guild].speciesParams[DHW_thresh_id], H2Otemp, local_temp_thresh);
-    //}
+    /*
+    if(bm->newweek) {
+        fprintf(bm->logFile, "Time %e box %d, group %s-%d, it_count: %d do_DHW_now %d DHWsum: %e, DHW_thresh: %e H2Otemp: %e local_temp_thresh : %e\n", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, cohort, it_count, do_DHW_now, CORALREEF[sp_id].DHWsum[bm->current_box], FunctGroupArray[guild].speciesParams[DHW_thresh_id], H2Otemp, local_temp_thresh);
+    }
+    */
     
 	/* See if potential bleaching event triggered */
 	if(CORALREEF[sp_id].DHWsum[bm->current_box] > FunctGroupArray[guild].speciesParams[DHW_thresh_id]) {
@@ -437,7 +445,12 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 		/* Find proportion bleaching */
 		period_effect = CORALREEF[sp_id].DHWsum[bm->current_box] - FunctGroupArray[guild].speciesParams[DHW_thresh_id]; // i.e. how much it exceeds the threshold by
 		prop_bleaching = bleach_rate * (1.0 + period_effect);
+        if(prop_bleaching < 0.0)
+            prop_bleaching = 0.0;
+        
 		CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] -= prop_bleaching;
+        if(CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] < 0.0)
+            CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] = 0.0;
         
        // Sanity check - could be much greater > 1.0 from calculations if super high temperature
         if (prop_bleaching > 1.0)
@@ -450,29 +463,30 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 		dead_biom = polyp_biom * prop_bleaching * bleach_mort_rate;
 
 		/* Update diagnostics - so sum of effects of host cohort plus an zooxanthellae lost from within it */
-		bm->calcMLinearMort[guild][current_id] += (lost_biom + dead_biom);
-		FunctGroupArray[guild].mortality[cohort] += (lost_biom + dead_biom);
-		bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += ((lost_biom + dead_biom) * FunctGroupArray[guild].speciesParams[Mdt_id]);
+		bm->calcMLinearMort[guild][current_id] += ((lost_biom + dead_biom) / FunctGroupArray[guild].speciesParams[Mdt_id]);  // As will be * dt at anotehr step
+		FunctGroupArray[guild].mortality[cohort] += ((lost_biom + dead_biom) / FunctGroupArray[guild].speciesParams[Mdt_id]); // As will be * dt at anotehr step
+		bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (lost_biom + dead_biom); // As already * Mdt_id
 
-		/**/
+        bleaching_has_occurred[guild] = 1;
+
+		/**
 		//if(bm->current_box == 8){
 
 			fprintf(bm->logFile, "Time %e box %d, group %s, it_count = %d ", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, it_count);
-			fprintf(bm->logFile, "CORALREEF[sp_id].DHWsum[bm->current_box] = %e, period_effect= %e, prop_bleaching = %e, bleach_rate= %e ",
+			fprintf(bm->logFile, "DHWsum = %e, period_effect= %e, prop_bleaching = %e, bleach_rate= %e ",
 					CORALREEF[sp_id].DHWsum[bm->current_box], period_effect, prop_bleaching, bleach_rate);
 			fprintf(bm->logFile, "lost_biom = %e, dead_biom =%e\n", lost_biom, dead_biom);
 			fprintf(bm->logFile, "Time %e box %d, group %s, FunctGroupArray[guild].speciesParams[DHW_thresh_id] = %e ", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, FunctGroupArray[guild].speciesParams[DHW_thresh_id]);
 			fprintf(bm->logFile, "FunctGroupArray[%s].mortality[%d]= %e ", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].mortality[cohort]);
-			fprintf(bm->logFile, "CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] = %e ", CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box]);
-			fprintf(bm->logFile, "zooxanth_biom = %e ", zooxanth_biom);
+			fprintf(bm->logFile, "PropUnBleached = %e ", CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box]);
+			fprintf(bm->logFile, "zooxanth_biom = %e polyp_biom = %e sp_biom = %e ", zooxanth_biom, polyp_biom, sp_biom);
 			fprintf(bm->logFile, "timestep_correction = %e ", timestep_correction);
-			fprintf(bm->logFile, "FunctGroupArray[guild].speciesParams[Mdt_id] = %e\n", FunctGroupArray[guild].speciesParams[Mdt_id]);
+        fprintf(bm->logFile, "Mdt = %e bleaching_has_occurred: %d\n", FunctGroupArray[guild].speciesParams[Mdt_id], bleaching_has_occurred[guild]);
 			//abort();
 		//}
-        /**/
+        **/
         
-        bleaching_has_occurred[guild] = 1;
-
+ 
 	}
     
     /* Salinity related bleaching
@@ -484,7 +498,10 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
         
         /* Find proportion bleaching */
         prop_bleaching = bleach_rate;
+        
         CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] -= prop_bleaching;
+        if(CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] < 0.0)
+            CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] = 0.0;
         
         // Sanity check - could be much greater > 1.0 from calculations if super high temperature
         if (prop_bleaching > 1.0)
@@ -497,17 +514,17 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
         dead_biom = polyp_biom * prop_bleaching * bleach_mort_rate;
         
         /* Update diagnostics - so sum of effects of host cohort plus an zooxanthellae lost from within it */
-        bm->calcMLinearMort[guild][current_id] += (lost_biom + dead_biom);
-        FunctGroupArray[guild].mortality[cohort] += (lost_biom + dead_biom);
-        bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += ((lost_biom + dead_biom) * FunctGroupArray[guild].speciesParams[Mdt_id]);
+        bm->calcMLinearMort[guild][current_id] += ((lost_biom + dead_biom) / FunctGroupArray[guild].speciesParams[Mdt_id]);  // As will be * dt at anotehr step
+        FunctGroupArray[guild].mortality[cohort] += ((lost_biom + dead_biom) / FunctGroupArray[guild].speciesParams[Mdt_id]);  // As will be * dt at anotehr step
+        bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (lost_biom + dead_biom); // As already * Mdt_id
         
         bleaching_has_occurred[guild] = 1;
         
-        /*
-         if((bm->current_box == bm->checkbox) && (guild == 56)){
-         fprintf(llogfp, "Time: %e box%d-%d %s-%d mort: %e lost_biom: %e dead_biom: %e current_SALT: %e min_bleach_salt_sp: %e, max_bleach_salt_sp: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].mortality[cohort], lost_biom, dead_biom, current_SALT, min_bleach_salt_sp, max_bleach_salt_sp);
-         }
-         */
+        /**
+         //if((bm->current_box == bm->checkbox) && (guild == 56)){
+        fprintf(llogfp, "Time: %e box%d-%d %s-%d mort: %e lost_biom: %e dead_biom: %e current_SALT: %e min_bleach_salt_sp: %e, max_bleach_salt_sp: %e bleaching_has_occurred: %d\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].mortality[cohort], lost_biom, dead_biom, current_SALT, min_bleach_salt_sp, max_bleach_salt_sp, bleaching_has_occurred[guild]);
+         //}
+         **/
     }
 
 	/* Deal with any recovery of zooxanthellae by host polys post bleaching */
