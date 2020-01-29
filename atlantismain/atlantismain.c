@@ -994,7 +994,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
         // If age structured diets required
         bm->totDiet = (double *****) alloc5d(bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, bm->wcnz+bm->sednz, bm->nbox);
     }
-
+    
+    bm->init_pH = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->vol = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->por = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->hddrain = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);

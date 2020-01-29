@@ -750,6 +750,7 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flagmodelpH = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagmodelpH");
 	if(bm->flagmodelpH){
         //bm->pH_sensitivity_model = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "pH_sensitivity_model"); Deprecated as now a species level parameter
+        
         bm->flagPHmortcase = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagPHmortcase");
 
         if (bm->flagmodelpH == ph_regression) {
@@ -3389,6 +3390,7 @@ static void Read_Q10_Information_Values(MSEBoxModel *bm, char *fileName, xmlNode
         Util_XML_Read_Species_Param(bm, fileName, attributeGroup, KN_pH_id);
         Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pH_constA_id);
         Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pH_constB_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pH_constC_id);
         Util_XML_Read_Species_Param(bm, fileName, attributeGroup, optimal_pH_id);
         Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pH_correction_id);
         Util_XML_Read_Species_Param(bm, fileName, attributeGroup, contract_tol_id);

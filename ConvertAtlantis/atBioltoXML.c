@@ -2018,14 +2018,15 @@ void createPhysicalLim_n_FLagsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xml
         Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Sigmoid");
         Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "McElhany and Bush style");
         
-        node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_sensitivity_model", "Form of pH sensitivity model", "", XML_TYPE_INTEGER,"0");
-        lookupNode = Util_XML_Create_Lookup_Node(node);
-        Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "None");
-        Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Monod");
-        Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Non-linear");
-        Util_XML_Create_Lookup_Value_Node(lookupNode, "3", "Linear");
-        Util_XML_Create_Lookup_Value_Node(lookupNode, "4", "Piecewise");
-
+        //Deprecated as now a species level parameter
+        //node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_sensitivity_model", "Form of pH sensitivity model", "", XML_TYPE_INTEGER,"0");
+        //lookupNode = Util_XML_Create_Lookup_Node(node);
+        //Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "None");
+        //Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Monod");
+        //Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Non-linear");
+        //Util_XML_Create_Lookup_Value_Node(lookupNode, "3", "Linear");
+        //Util_XML_Create_Lookup_Value_Node(lookupNode, "4", "Piecewise");
+        
         if (bm->flagmodelpH == ph_regression) {
             Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_surface_depth", "Depth of surface layer", "m", XML_TYPE_FLOAT,"200");
             Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_mid_depth", "Depth of midwater layer", "m", XML_TYPE_FLOAT,"1600");
@@ -3001,6 +3002,9 @@ void createQ10XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
         Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_CONSTB", "Coefficient B of the pH effects function", "", "");
         Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pH_constB_id, "", "", XML_TYPE_FLOAT, "");
 
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_CONSTC", "Coefficient B of the pH effects function", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pH_constC_id, "", "", XML_TYPE_FLOAT, "");
+        
         Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_KN", "Inflection point in moond form of pH effects function", "", "");
         Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, KN_pH_id, "", "", XML_TYPE_FLOAT, "");
 

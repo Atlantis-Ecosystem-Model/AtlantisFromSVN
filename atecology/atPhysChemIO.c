@@ -88,7 +88,7 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Temp", &Temp_i, 0, 0, 0, NULL, NULL);
 	if (bm->track_pH) {
 		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "pH", &pH_i, 0, 0, 0, NULL, NULL);
-	}else{
+	} else {
 		/* Set to -1 so we will get valgrind issues if used without being defined */
 		pH_i = -1;
 	}

@@ -382,9 +382,11 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 	int like_coral = 0;
 	double sp_like, step1;
     
+    /*
     if(verbose > 1){
     	printf("Vertebrate_Assess_Enviro for %s\n", FunctGroupArray[guildcase].groupCode);
     }
+    */
 
 	Box_Rugosity(bm, &bm->boxes[boxin], rugosity_check_done, llogfp);
 

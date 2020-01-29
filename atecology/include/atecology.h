@@ -142,8 +142,7 @@ extern double *regIDi;
 
 extern char *pFCPIN, *pFCWHT, *pFCWHS, *Box_degraded, *regids;
 
-extern double Susp_Sed, cell_depth, DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs, H2Otemp, current_SALT, current_PH, Bact_stim, current_depth,
-		area_reef, area_flat, area_canyon, area_box, area_soft, eddy_strength, current_SALT, current_PH, LocalRugosity, current_ARAG;
+extern double Susp_Sed, cell_depth, DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs, H2Otemp, current_SALT, current_PH, init_PH, Bact_stim, current_depth, area_reef, area_flat, area_canyon, area_box, area_soft, eddy_strength, current_SALT, LocalRugosity, current_ARAG;
 
 extern double tot_dyn_sea_area, Enviro_turb, BioirrigEnh, BioturbEnh;
 
@@ -293,7 +292,7 @@ void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox);
 void Box_Nutrient_Check(MSEBoxModel *bm, Box *pBox);
 
 /* General ecological subroutine prototypes */
-double Get_pHcorr(MSEBoxModel *bm, int sp, double current_pH);
+double Get_pHcorr(MSEBoxModel *bm, int sp, double current_pH, int cbox, int clayer);
 double Get_Scorr(MSEBoxModel *bm, int sp, double current_salt);
 double Get_Tcorr(MSEBoxModel *bm, int sp, double current_temp, double *current_corr);
 

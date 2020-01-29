@@ -178,6 +178,7 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	bm->track_atomic_ratio = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "trackAtomicRatio");
 	bm->track_rugosity_arag = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "track_rugosity_arag");
 	bm->track_pH = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "track_pH");
+    bm->flag_use_deltaH = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flag_use_deltaH");
     
     if(bm->track_rugosity_arag && !bm->track_pH)
         quit("You can not have track_rugosity_arag = %d and track_pH = %d, set track_pH to 1 to make this work or set track_rugosity_arag to zero if you want to disable it\n", bm->track_rugosity_arag, bm->track_pH );

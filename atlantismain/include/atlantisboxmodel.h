@@ -519,6 +519,7 @@ typedef enum {
 #define nonlin_pH_id 2
 #define lin_pH_id 3
 #define piecewise_pH_id 4
+#define quadratic_pH_id 5
 
 #define ph_no_mort 0
 #define ph_sigmoid_mort 1
@@ -1719,6 +1720,7 @@ typedef enum {
 	pHsensitive_model_id,
 	pH_constA_id,
 	pH_constB_id,
+    pH_constC_id,
 	KN_pH_id,
 	optimal_pH_id,    
     pHmortstart_id,
@@ -3772,6 +3774,7 @@ typedef struct {
 	double maxseddz; /* Max thickness for any sediment layer */
 	double minseddz; /* Min thickness for any sediment layer */
 	double max_erosion;/* Max erosion thickness per timestep */
+    double wgt_georugosity; /* Weighting for geological component of rugosity */
 	polyline *bnd; /* boundary of the model */
 	Box *boxes; /* array of boxes */
 	Face *faces; /* array of open faces */
@@ -4050,6 +4053,8 @@ typedef struct {
 	double **hdpool; /**< Hydrodynamicc exchanges (transports) sinks */
 	double **efluxes; /**< Hydrodynamic exchanges (transports) net horizontal exchange */
 	double **vfluxes; /**< Hydrodynamic exchanges (transports) net vertical exchange */
+    
+    double **init_pH; /**< INitial pH values per box - for calculating acidification */
 	atPhysicsStructure *atPhysicsModule;
 	/*@}*/
 
@@ -4214,6 +4219,7 @@ typedef struct {
     
     int track_rugosity_arag; /**< Flag indicating wheher need rugosity or aragonite saturation related information */
 	int track_pH; /**< A flag to indicate that need a pH variable even if not reading it in from data file */
+    int flag_use_deltaH; /** Flag indicating that using delta H for pHcorr calculations rather than pH */
     
 	int K_num_bed_types; /**< Total number of seabed types in the model */
 	int K_num_cover_types; /**< Total number of benthic habitat (cover) types in the model */
@@ -4282,6 +4288,7 @@ typedef struct {
 	 seasonal temperature sequence correct */
 	int flagmodelArag; /**<Flag indicating whether aragonite note needed (0) provided from time series (1) or calculated using an empirical proxy (2) */
 	int flagmodelpH; /**< Flag indicating whether using pH data or algorithm related to salinity */
+    
 	int flagnut; /**< Flag indicating what form of nutrient limitation to use */
 	int flagmicro; /**< Flag indicating whether to use micro-nutrient limitation or not */
 	int flagtempchange; /**< Flag indicating whether baseline temperature is changing */

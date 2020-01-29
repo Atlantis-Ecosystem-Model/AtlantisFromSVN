@@ -2613,7 +2613,7 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
 				/* Update losses from migration ageclass aging up */
 				MIGRATION[species].DEN[cohort][qid] -= mignum; // Coming from...
                 
-                fprintf(llogfp, "MIG-AGING Time: %e, %s-%d Migration-%d DEN = %e as mignum: %e removed\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, qid, MIGRATION[species].DEN[nextcid][qid], mignum);
+                //fprintf(llogfp, "MIG-AGING Time: %e, %s-%d Migration-%d DEN = %e as mignum: %e removed\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, qid, MIGRATION[species].DEN[nextcid][qid], mignum);
 
                 
 				if (MIGRATION[species].DEN[cohort][qid] < 0) {
@@ -2628,7 +2628,7 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
 			} else {
 				MIGRATION[species].DEN[cohort][qid] *= (1.0 - p_ageup);
                
-                fprintf(llogfp, "MIG-AGING Oldest age class Time: %e, %s-%d Migration%d DEN = %e as p_ageup: %e removed\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, qid, MIGRATION[species].DEN[cohort][qid], p_ageup);
+                //fprintf(llogfp, "MIG-AGING Oldest age class Time: %e, %s-%d Migration%d DEN = %e as p_ageup: %e removed\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, qid, MIGRATION[species].DEN[cohort][qid], p_ageup);
 
 			}
 
