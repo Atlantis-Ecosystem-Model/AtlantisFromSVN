@@ -80,6 +80,7 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "track_rugosity_arag", "Flag to turn on tracking of rugosity and aragonite saturaiton.", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "track_pH", "Flag to turn on tracking of pH.", "", XML_TYPE_BOOLEAN,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_use_deltaH", "Flag to track delta H not pH when calculating pHcorr.", "", XML_TYPE_BOOLEAN,"0");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "mirror_invalid", "Flag to indicate how to deal with invalid hydrodynamic exchanges.", "", XML_TYPE_BOOLEAN,"0");
 

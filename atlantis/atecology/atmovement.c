@@ -2989,8 +2989,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                                    with vertical movement still to happen put entire biomass
                                    in bottom-most water layer and set all other layers
                                    to zero - divide by volume so back in mgN m-3*/
-                                bm->boxes[ij].tr[0][pid] = totboxden[invert_biosum+cohort] * newden[sp][cohort][0][ij] / (bm->boxes[ij].dz[0] * bm->boxes[ij].area
-											+ small_num);
+                                bm->boxes[ij].tr[0][pid] = totboxden[invert_biosum+cohort] * newden[sp][cohort][0][ij] / (bm->boxes[ij].dz[0] * bm->boxes[ij].area + small_num);
 								/*
                                 if(sp_debug == 2){
                                     fprintf(llogfp,"%s has totboxden: %e, newden[%d][%d]: %e\n", FunctGroupArray[sp].groupCode, totboxden[invert_biosum], cohort, ij, newden[sp][cohort][0][ij]);
@@ -3159,6 +3158,9 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
     
 	if ((bm->dayt < bm->InvaderStartDay) || (bm->dayt > bm->InvaderEndDay))
 		return;
+    
+    if (verbose > 0)
+        printf("Ecology_Invading_Species\n");
     
     /* Add the inital invaders */
     if (bm->InvadersEntering && (bm->dayt >= bm->InvaderStartDay)) {

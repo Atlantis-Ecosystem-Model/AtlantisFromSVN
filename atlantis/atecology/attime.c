@@ -259,7 +259,7 @@ int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
 		dayswitch = 1;
 	else
 		dayswitch = 2;
-
+    
 	switch (dayswitch) {
 	case one_dt: /* One timestep per day, assume always day (noon) */
 		daytime = 1;
@@ -267,7 +267,7 @@ int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
 		break;
 	case two_dt: /* Two timesteps per day, assume 12 hours each
 	 of day and night, starting with day */
-		if (bm->timeleft > 0.5) {
+		if (bm->timeleft == 0.5) { 
 			daytime = 1;
 			bm->timeleft = 0.5;
 		} else {
@@ -279,7 +279,7 @@ int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
 		/* For any other timestep size assume first 6 hours is night,
 		 then 12 hours day and then 6 hours of night
 		 */
-		if ((bm->timeleft > 0.75) || (bm->timeleft < 0.25)) {
+            if ((bm->timeleft == 0.75) || (bm->timeleft == 0.25)) {
 			daytime = 0;
 		} else {
 			daytime = 1;
@@ -296,7 +296,8 @@ int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
 	if (bm->lim_sun_hours)
 		Calculate_Prop_Light_Time(bm, bm->timeleft, modeldt);
 
-	// quit("");
+    fprintf(bm->logFile, "Time: %e modeldt: %f nowday: %f startday: %f dayswitch: %d daytime: %d, timeleft: %f\n", bm->dayt, modeldt, nowday, startday, dayswitch, daytime, bm->timeleft);
+
 	return daytime;
 }
 

@@ -1179,8 +1179,8 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 	int i;
 
 	if (verbose > 1) {
-		printf("Doing adaptive timestep for box: %d, layer %d (Water Column(\n", bm->current_box, bm->current_layer);
-		fprintf(llogfp, "\nDoing adaptive timestep for box: %d, layer %d (Water Column(\n", bm->current_box, bm->current_layer);
+        printf("Time: %e Doing adaptive timestep for box: %d, layer %d (Water Column(\n", bm->dayt, bm->current_box, bm->current_layer);
+        fprintf(llogfp, "\nTime: %e Doing adaptive timestep for box: %d, layer %d (Water Column(\n", bm->dayt, bm->current_box, bm->current_layer);
 	}
 
 	/* Initialize adaptive time step dtsz, time_left*/
