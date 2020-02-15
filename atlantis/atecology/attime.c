@@ -252,13 +252,17 @@ int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
 	 */
 
 	bm->timeleft = 1 - (nowday - startday);
-
+    
 	if (modeldt == 86400.0)
 		dayswitch = 0;
 	else if (modeldt == (86400.0 / 2.0))
 		dayswitch = 1;
 	else
 		dayswitch = 2;
+    
+    
+    //printf("nowday: %e, startday: %e, timeleft: %e dayswitch: %d modeldt: %e\n", nowday, startday, bm->timeleft, dayswitch, modeldt);
+
     
 	switch (dayswitch) {
 	case one_dt: /* One timestep per day, assume always day (noon) */
@@ -267,7 +271,7 @@ int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
 		break;
 	case two_dt: /* Two timesteps per day, assume 12 hours each
 	 of day and night, starting with day */
-		if (bm->timeleft == 0.5) { 
+		if (bm->timeleft > 0.5) {
 			daytime = 1;
 			bm->timeleft = 0.5;
 		} else {
@@ -279,7 +283,7 @@ int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
 		/* For any other timestep size assume first 6 hours is night,
 		 then 12 hours day and then 6 hours of night
 		 */
-            if ((bm->timeleft == 0.75) || (bm->timeleft == 0.25)) {
+        if ((bm->timeleft >= 0.75) || (bm->timeleft <= 0.25)) {
 			daytime = 0;
 		} else {
 			daytime = 1;

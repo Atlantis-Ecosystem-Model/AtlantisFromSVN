@@ -332,6 +332,7 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
     prm_spawn = -1;
     yr_scalar = 0.0;
     yr_counter = 0;
+    
     for( nspawn = 0; nspawn < EMBRYO[sp].num_in_larval_queue; nspawn++){  // As all queues rhe same length
         prm_spawn++;
         
@@ -644,6 +645,8 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                             }
                             **/
                             EMBRYO[sp].next_larvae = k;
+                            if (EMBRYO[sp].next_larvae > EMBRYO[sp].num_in_spawn_queue)
+                                quit("EMBRYO[%s].next_larvae (%d) set > EMBRYO[].num_in_spawn_queue %d)\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_larvae, EMBRYO[sp].num_in_spawn_queue);
                         }
                     }
                 }

@@ -618,7 +618,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	if (verbose > 1)
 		printf("Checking settings\n");
 
-	/* Check to see if feeding and movement schemes match assumptions, if don't
+    /* Check to see if feeding and movement schemes match assumptions, if don't
 	 send out a warning */
 	if ((k_migslow != 0.0) && (k_migslow != 1.0)) {
 		fprintf(llogfp,
@@ -743,7 +743,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
-	/* Set up diet matrix for vertebrates */
+    /* Set up diet matrix for vertebrates */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 		if (FunctGroupArray[pred].isVertebrate == TRUE) {
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
@@ -797,7 +797,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
-	/* Do distribution reallocation - for groups with only one cohort move any distributions
+    /* Do distribution reallocation - for groups with only one cohort move any distributions
 	 under "adult" into both slots just to be safe - otherwise can miss invertebrate
 	 distributions as read-in by default as adult but only execut juvenile as have only 1
 	 cohort.
@@ -817,8 +817,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-
-	/* Print out some diagnostic information */
+    
+    /* Print out some diagnostic information */
 	if (bm->debug && ((bm->debug == debug_age) || (bm->debug == debug_migrate))) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if ((sp == bm->move_check) && (FunctGroupArray[sp].sp_geo_move == TRUE)) {
@@ -837,12 +837,12 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-
-	max_stock = -1;
+    
+    max_stock = -1;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-
-			/* Find number of stocks per species */
+            
+            /* Find number of stocks per species */
 
 			/** Horizontal stocks **/
 			sum = -MAXDOUBLE;
@@ -851,13 +851,13 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 					sum = bm->stock_struct[b][sp];
 				}
 			}
-
-			/* Set number of stocks to a minimum of 1 */
+            
+            /* Set number of stocks to a minimum of 1 */
 			if (sum < 1)
 				sum = 1;
 			FunctGroupArray[sp].speciesParams[hstockstruct_id] = sum;
 
-			/** Vertical stocks **/
+            /** Vertical stocks **/
 			sum = -MAXDOUBLE;
 			for (b = 0; b < bm->wcnz; b++) {
 				if (bm->v_stock_struct[b][sp] > sum) {
@@ -868,15 +868,15 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			/* Set number of stocks to a minimum of 1 */
 			if (sum < 1)
 				sum = 1;
-
-			/* Check total number of stocks */
+            
+            /* Check total number of stocks */
 			if(FunctGroupArray[sp].numStocks > max_stock )
 				max_stock = FunctGroupArray[sp].numStocks;
-            if (FunctGroupArray[sp].speciesParams[vstockstruct_id] > FunctGroupArray[sp].numStocks)
-                quit("vertical stock array for %s has a value (%d) > number of stocks in Groups.csv file, fix one or the other\n");
-            if (FunctGroupArray[sp].speciesParams[hstockstruct_id] > FunctGroupArray[sp].numStocks)
-                quit("horizontal stock array for %s has a value (%d) > number of stocks in Groups.csv file, fix one or the other\n");
-
+            if ((int)(FunctGroupArray[sp].speciesParams[vstockstruct_id]) > FunctGroupArray[sp].numStocks)
+                quit("vertical stock array for %s has a value (%d) > number of stocks in Groups.csv file (%d), fix one or the other\n", FunctGroupArray[sp].groupCode, (int)(FunctGroupArray[sp].speciesParams[vstockstruct_id]), FunctGroupArray[sp].numStocks);
+            if ((int)(FunctGroupArray[sp].speciesParams[hstockstruct_id]) > FunctGroupArray[sp].numStocks)
+                quit("horizontal stock array for %s has a value (%d) > number of stocks in Groups.csv file (%d), fix one or the other\n", FunctGroupArray[sp].groupCode, (int)(FunctGroupArray[sp].speciesParams[hstockstruct_id]), FunctGroupArray[sp].numStocks);
+            
 			/* Set stock striucture type */
 			if (FunctGroupArray[sp].speciesParams[vstockstruct_id] > 1) {
 				if (FunctGroupArray[sp].speciesParams[hstockstruct_id] > 1)
@@ -896,7 +896,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
     
-	/* Check the K_num_max_stock value */
+    /* Check the K_num_max_stock value */
 	if(max_stock < bm->K_num_stocks_per_sp)
 		warn("K_num_stocks_per_sp value in your run.prm file is too large. Should be %d\n", max_stock);
 
@@ -938,8 +938,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Initiate EMBRYO */
 	Ecology_Setup_Reproduction(bm);
-
-	/* Allocate values from general vertical distributions to the recruit distibutions
+    
+    /* Allocate values from general vertical distributions to the recruit distibutions
 	 for the vertebrates and initiate the number of larvae in the water for those groups
 	 who spawn in one calendar year and settle in the next */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -1000,7 +1000,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
     /* See if multiple recruitment time series are called */
     Load_Imposed_Recruits(bm, llogfp);
     
-	/* Identify recruitment environmental forcing time series ids for each vertebrate group */
+    /* Identify recruitment environmental forcing time series ids for each vertebrate group */
 	if (bm->flagtsforcerecruit) {
         
         if(bm->env_force == NULL)
@@ -1087,8 +1087,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	/*** Set up Invading species arrays and index ***/
 	Setup_Invade(bm);
-
-	/* Set up the prey availability array for use in eat */
+    
+    /* Set up the prey availability array for use in eat */
 	Setup_PreyAvail(bm, llogfp);
 
 	/*** Set up any home ranges ***/
@@ -1128,7 +1128,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
         }
 	}
 
-	/* Initialise refuge_status */
+    /* Initialise refuge_status */
     check_rugosity_done = 0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++){
 		for (b = 0; b < bm->nbox; b++) {
@@ -1163,7 +1163,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	if(verbose)
 		printf("Ecology initialisation done\n");
 
-	return;
+    return;
 }
 
 /**

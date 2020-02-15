@@ -860,8 +860,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 	if (verbose > 0)
 		printf("Doing Ecology_Calculate_Total_Abundance\n");
 
-
-	if (call_type < -1)
+    if (call_type < -1)
 		bm->coming_to_end = 1;
 	else
 		bm->coming_to_end = 0;
@@ -873,7 +872,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 		flagstockout = 2;
 	}
     
-	/* Biomass info needed for effort management */
+    /* Biomass info needed for effort management */
 	if (bm->need_pops) {
 		for (sp = 0; sp < totnum; sp++) {
 
@@ -894,8 +893,8 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
                 
 			}
 		}
-
-		/* Add in migrators if they exist - will not be run when doing a diagnostic call.*/
+        
+        /* Add in migrators if they exist - will not be run when doing a diagnostic call.*/
 		if (!call_type) {
 
 			/* Vertebrates */
@@ -953,7 +952,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 			}
 		}
         
-		/** Work out the total biomass in the model domain for all groups, the biomass
+        /** Work out the total biomass in the model domain for all groups, the biomass
 		 per box for the groups targeted by fisheries and the ecological indicators **/
 
 		/* Initialise the ecological indicators */
@@ -1001,7 +1000,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 			}
 		}
         
-		/* Only update the other arrays if a global call not a local debugging call */
+        /* Only update the other arrays if a global call not a local debugging call */
 		if (!call_type) {
 			bm->ecolindx[BSSslope_id] = 0;
 
@@ -1033,8 +1032,8 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 						bm->ecolindx[BSSslope_id], FunctGroupArray[bm->smallID].groupCode, bm->totfishpop[bm->smallID], FunctGroupArray[bm->largeID].groupCode,
 						bm->totfishpop[bm->largeID], (double)log(bm->smallsize), bm->smallsize, (double)log(bm->largesize), bm->largesize);
 			}
-
-			/* If not an annual call then do all other necessary checks */
+            
+            /* If not an annual call then do all other necessary checks */
 			if (!flagstockout) {
 				/* If need to reinitialise populations do so now */
 				if (bm->flagreinitpop && bm->dayt == bm->reinit_pop_day) {
@@ -1066,7 +1065,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 			}
 		}
         
-		/* If annual call write to Biom.txt file */
+        /* If annual call write to Biom.txt file */
 		if (flagstockout == 2) {
 			Write_Biomass(bm);
 			return;
@@ -1117,7 +1116,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 		}
 	}
     
-	return;
+    return;
 }
 
 /**
