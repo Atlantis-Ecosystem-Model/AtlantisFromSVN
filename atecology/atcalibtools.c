@@ -219,6 +219,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
     
     //if (verbose > 1)
     //    printf("Check_Gape\n");
+    
+    //printf("Last step Check_Gape U \n");
 
 	/* Initialise VERTinfo array */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -230,6 +232,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
+    
+    //printf("Last step Check_Gape V \n");
     
     /* Set up biomasses to check against */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -347,6 +351,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
     
+    //printf("Last step Check_Gape W \n");
+    
     if (bm->flagchecksize || bm->coming_to_end) {
         
         for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -369,6 +375,12 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
                     if(qidi < 0)
                         qidi = 0;
 
+                    //printf("Last step Check_Gape W-%d %s qid: %d (SpawnRecruitOverlap: %d, next_larvae: %d)\n", sp, FunctGroupArray[sp].groupCode, qid, EMBRYO[sp].SpawnRecruitOverlap, EMBRYO[sp].next_larvae);
+                    
+                    if (EMBRYO[sp].next_larvae > EMBRYO[sp].num_in_spawn_queue)
+                        quit("EMBRYO[%s].next_larvae (%d) > EMBRYO[].num_in_spawn_queue %d)\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_larvae, EMBRYO[sp].num_in_spawn_queue);
+
+                    
                     for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
                         
                         if (n < FunctGroupArray[sp].numGeneTypes) {
@@ -376,14 +388,21 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 								totrec += EMBRYO[sp].Larvae[k][n][qid];
 								totrecold += EMBRYO[sp].Larvae[k][n][qidi];
 
+                                //printf("Last step Check_Gape W-%d-%d %s k: %d qid: %d qidi: %d\n", sp, n, FunctGroupArray[sp].groupCode, k, qid, qidi);
+                                
 								if(EMBRYO[sp].Larvae[k][n][qid] || EMBRYO[sp].Larvae[k][n][expect_id])
 									fprintf(llogfp,"%s stock %d, gene: %d, VERTembryo: %e, VERTembryoOld: %e\n",
-											FunctGroupArray[sp].groupCode, k, n, EMBRYO[sp].Larvae[k][n][qid], EMBRYO[sp].Larvae[k][n][qid]);
+											FunctGroupArray[sp].groupCode, k, n, EMBRYO[sp].Larvae[k][n][qid], EMBRYO[sp].Larvae[k][n][qidi]);
+                                
+                                
 							}
 						} else if ((n == FunctGroupArray[sp].numGeneTypes) && (totrec || totrecold)){
                             indx = EMBRYO[sp].next_spawn - 1;
                             if(indx < 0)
                                 indx = 0;
+                            
+                            //printf("Last step Check_Gape W-%d-%d-b %s indx: %d\n", sp, n, FunctGroupArray[sp].groupCode, indx);
+                            
 							fprintf(llogfp, "%s has %e (%e + %e old) larvae in watercolumn - spawndate: %d, settledate: %d\n",
 									FunctGroupArray[sp].groupCode, totrec + totrecold, totrec, totrecold,
 									EMBRYO[sp].Spawn_Now[n][indx], EMBRYO[sp].StartDay[n][EMBRYO[sp].next_recruit]);
@@ -393,14 +412,21 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
                         /* Migration check */
 						pid = FunctGroupArray[sp].cohort_stage[n];
                         
+                        //printf("Last step Check_Gape W-%d-%d-b %s pid: %d\n", sp, n, FunctGroupArray[sp].groupCode, pid);
+                        
                         for (qid = MIGRATION[sp].num_in_queue_done; qid < MIGRATION[sp].num_in_queue; qid++) {
                             migID = MIGRATION[sp].migrationID[n][qid];
                             return_stage = MIGRATION[sp].return_stage_prm[n][migID];
+                            
+                            //printf("Last step Check_Gape W-%d-%d-d %s qid: %d migID: %d return_stage: %d\n", sp, n, FunctGroupArray[sp].groupCode, qid, migID, return_stage);
+                            
                             if (spmigrate && (bm->dayt >= MIGRATION[sp].Leave_Now[pid][qid]) && (bm->dayt < MIGRATION[sp].Return_Now[return_stage][qid] + MIGRATION[sp].Period[return_stage][migID])){
                                 relSN = MIGRATION[sp].SN[n][qid] / (initVERTinfo[sp][n][SN_id] + small_num);
                                 relRN = MIGRATION[sp].RN[n][qid] / (initVERTinfo[sp][n][RN_id] + small_num);
                                 relDEN = MIGRATION[sp].DEN[n][qid] / (initVERTinfo[sp][n][DEN_id] + small_num);
-                                
+
+                                //printf("Last step Check_Gape W-%d qid: %d %s, cohort %d - migration %d underway (relsn: %e relrn: %e relden: %e as sn: %e rn: %e den: %e and return %d)\n", sp, qid, FunctGroupArray[sp].groupCode, n, qid, relSN, relRN, relDEN, MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].Return_Now[return_stage][qid]);
+
                                 fprintf(llogfp, "%s, cohort %d - migration %d underway (relsn: %e relrn: %e relden: %e as sn: %e rn: %e den: %e and return %d)\n", FunctGroupArray[sp].groupCode, n, qid, relSN, relRN, relDEN, MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].Return_Now[return_stage][qid]);
                             }
 						}
@@ -416,6 +442,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 					if (bm->flagagecheck || bm->coming_to_end) {
 						qid = EMBRYO[sp].next_larvae;
 
+                        //printf("Last step Check_Gape agedistrib W-%d %s qid: %d\n", sp, FunctGroupArray[sp].groupCode, qid);
+                        
 						for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 							recdate = EMBRYO[sp].StartDay[n][qid];
                             
@@ -430,6 +458,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 									fprintf(llogfp, " nc-%d: %e", k, bm->tempPopRatio[i][sp][n][k]);
 								}
 								fprintf(llogfp, " sumprop: %e\n", sum_prop);
+                                //printf(" %s sumprop: %e\n", FunctGroupArray[sp].groupCode, sum_prop);
 							}
 						}
 					}
@@ -441,6 +470,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
     if (!bm->flaggape && !bm->fishout && !bm->coming_to_end)
 		return;
 
+    //printf("Last step Check_Gape Y \n");
+    
 	/* Check gape match */
 	if (bm->flaggape) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -518,6 +549,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
     
+    //printf("Last step Check_Gape Z \n");
+    
     if (!bm->fishout && !bm->coming_to_end)
 		return;
 
@@ -525,6 +558,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 	if (bm->fishout)
 		Harvest_Report_Fisheries_Stats(bm, llogfp);
 
+    //printf("Last step Check_Gape\n");
+    
 	return;
 }
 

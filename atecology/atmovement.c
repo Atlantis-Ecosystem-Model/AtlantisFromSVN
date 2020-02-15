@@ -724,7 +724,7 @@ void Calculate_Turbid_Effects(MSEBoxModel *bm, FILE *llogfp) {
 void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int ij, k, n, qrt, sp, flagmother, flagsp, /*spjmin, spjmax, spamin =
 	 0, spamax,*/age_mat, sp_ddepend_move, day_part, localised_recruit, sn, rn, den, mig_done, spmigrate, spmigrate_done, bearlive, stage,
-			flagimposecatch, stock_id = -1, spupdatemig, do_debug, recalc_needed, decdis, sp_feed_while_spawn, sp_spawn_now,
+			flagimposecatch, stock_id = -1, spupdatemig, do_debug, recalc_needed, decdis, sp_feed_while_spawn, sp_spawn_now, nmigs,
 			flagchannel, desired_chrt, nf, flagcontract_sp, qid, ngene, spawn_period, spawn_date, bcohort, nc, start_return_chrt, end_return_chrt,
 			temp_sensitive_sp, salt_sensitive_sp, update_larval_distrib, updated_already, test_day, migID = 0, return_stage = 0, leave_stage = 0;
 	double ldayt = bm->t / 86400.0;
@@ -859,6 +859,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         
+        //fprintf(llogfp,"%s move0 starts with next_larvae set to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_larvae);
+        //printf("%s move0 starts with next_larvae set to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_larvae);
+
+        
         if (verbose > 0)
             printf("Doing movement for %s\n", FunctGroupArray[sp].groupCode);
         
@@ -946,12 +950,15 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
 			spmigrate = MIGRATION[sp].num_in_queue;
             spmigrate_done = MIGRATION[sp].num_in_queue_done;
+            nmigs = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
 
 			/* Loop over each of the migrations for this group */
             for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
                 stage = FunctGroupArray[sp].cohort_stage[n];
                 for (qid = spmigrate_done; qid < spmigrate; qid++) {
                     migID = MIGRATION[sp].migrationID[n][qid];
+                    if(migID > (nmigs - 1))
+                        quit("In loop over migrants, trying to call a migration ID (%d) that exceeds queue length (%d) for %s\n", migID, nmigs, FunctGroupArray[sp].groupCode);
                     return_stage = MIGRATION[sp].return_stage_prm[n][migID];
                     leave_stage = MIGRATION[sp].leave_stage_prm[n][migID];
                     start_return_chrt = MIGRATION[sp].start_return_chrt[n][qid];
@@ -1097,8 +1104,14 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				}
 			}
 		}
+        
+        //fprintf(llogfp,"%s move1 now has next_larvae set to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_larvae);
+        //printf("%s move1 now has next_larvae set to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_larvae);
+
 	}
 
+
+    
 	/* Movement of vertebrates */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
@@ -1206,6 +1219,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			flagchannel = (int) (FunctGroupArray[sp].speciesParams[flagchannel_id]);
 			spupdatemig = 0;
 			spmigrate = MIGRATION[sp].num_in_queue;
+            nmigs = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
 
 			/* Make parameter adjustments due to acidification */
 			flagcontract_sp = (int)FunctGroupArray[sp].speciesParams[flagcontract_tol_id];
@@ -1441,8 +1455,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							bm->boxes[ij].vert_vdistrib[sp][stage][0] = 1.0;
 
 							/* Used prescribed migration routes */
-
-
 							if (qrt < (FunctGroupArray[sp].numMoveEntries - 1))
 								newden[sp][n][0][ij] = 1.0 * (bm->HowFar * (FunctGroupArray[sp].distrib[ij][qrt + 1][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage])
 										+ FunctGroupArray[sp].distrib[ij][qrt][stage]);
@@ -2222,6 +2234,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								stage = FunctGroupArray[sp].cohort_stage[n];
 								for (qid = 0; qid < spmigrate; qid++) {
                                     migID = MIGRATION[sp].migrationID[n][qid];
+                                    if(migID > (nmigs - 1))
+                                        quit("In leave step trying to call a migration ID (%d) that exceeds queue length (%d) for %s\n", migID, nmigs, FunctGroupArray[sp].groupCode);
+                                    
                                     leave_stage = MIGRATION[sp].leave_stage_prm[n][migID];
 
                                     /**
@@ -2443,6 +2458,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				}
 			}
             
+            //fprintf(llogfp,"%s move2 now has next_larvae set to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_larvae);
+            //printf("%s move2 now has next_larvae set to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_larvae);
+            
 			/* Finalise migration now all boxes iterated through */
 			if (spmigrate > 0) {
 				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
@@ -2570,7 +2588,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int fgIndex;
-	int ij, k, day_part, pid, sp, flagsp, qid, sp_ddepend_move, sp_geo_move, spmigrate, spmigrate_done, end_return_chrt, start_return_chrt,
+	int ij, k, day_part, pid, sp, flagsp, qid, sp_ddepend_move, sp_geo_move, spmigrate, spmigrate_done, end_return_chrt, start_return_chrt, nmigs,
 		nc, cohort, do_debug, flagcontract_sp, stage, maxk, migID = 0, return_stage = 0, leave_stage = 0;
     int temp_sensitive_sp, salt_sensitive_sp;
 	double amt, current_enviro, min_temp_sp, max_temp_sp, migperiod, FSM_sp, FSMG_sp, migtime, step1, step2, prop_nc, mignum_nc,
@@ -2638,7 +2656,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
         temp_sensitive_sp = (int)(FunctGroupArray[sp].speciesParams[flagtempsensitive_id]);
         salt_sensitive_sp = (int)(FunctGroupArray[sp].speciesParams[flagSaltSensitive_id]);
-
+        nmigs = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
         
         // For non-mobile invertebrates constrain them to initial distributions
         if(bm->flagconstrain_epiwander && (FunctGroupArray[fgIndex].habitatType == EPIFAUNA) && !FunctGroupArray[fgIndex].sp_geo_move) {
@@ -2781,6 +2799,10 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                 /** Bring back migrants **/
                 for (qid = spmigrate_done; qid < spmigrate; qid++) {
                     migID = MIGRATION[sp].migrationID[cohort][qid];
+                    
+                    if(migID > (nmigs - 1))
+                        quit("In bring back migrants, trying to call a migration ID (%d) that exceeds queue length (%d) for %s\n", migID, nmigs, FunctGroupArray[sp].groupCode);
+                    
                     leave_stage = MIGRATION[sp].leave_stage_prm[cohort][migID]; // Only need on return calculations not leave calculations as just use straight stage then, but messier on return
                     return_stage = MIGRATION[sp].return_stage_prm[cohort][migID];
                     migperiod = MIGRATION[sp].Return_Period[return_stage][migID];
@@ -2846,6 +2868,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                 }
             }
 
+            
             for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
                 /** Do any horizontal movement necessary **/
                 /* Currently assumes prescribed migration. And deposits
@@ -2936,6 +2959,9 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
                             for (qid = spmigrate_done; qid < spmigrate; qid++) {
                                 migID = MIGRATION[sp].migrationID[cohort][qid];
+                                if(migID > (nmigs - 1))
+                                    quit("In tot up new proportions, trying to call a migration ID (%d) that exceeds queue length (%d) for %s\n", migID, nmigs, FunctGroupArray[sp].groupCode);
+                                
                                 return_stage = MIGRATION[sp].return_stage_prm[cohort][migID];
                                 leave_stage = MIGRATION[sp].leave_stage_prm[cohort][migID];
                                 migperiod = MIGRATION[sp].Leave_Period[leave_stage][migID];
