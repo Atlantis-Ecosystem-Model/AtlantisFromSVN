@@ -27,7 +27,8 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
     double linf, Kbert, tzero, li_a, li_b, pR_sp, age_mat, age, old_age, Length, old_Length, lengthgrowth ;
     double nums, Growth, SN, RN, FRC_sp, mLext, mPext, mort, ageclasssize, X_RS, Density, Resp = 0, avail_intake,
         Growth_increment, old_Growth, prop_year_elapsed;
-    int species, cohort, pid, mid, Time_Spawn_sp, time_elapsed;
+    int species, cohort, mid, Time_Spawn_sp, time_elapsed;
+    //int pid;
     int migID, return_stage, leave_stage, nmigs;
     double dt_step = bm->dt / 86400.0;
     int use_marie_equations = 0;
@@ -69,7 +70,7 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                     
                         for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
                             X_RS = FunctGroupArray[species].X_RS[cohort];
-                            pid = FunctGroupArray[species].cohort_stage[cohort];
+                            //pid = FunctGroupArray[species].cohort_stage[cohort];
                             for (mid = MIGRATION[species].num_in_queue_done; mid < MIGRATION[species].num_in_queue; mid++) {
                                 
                                 migID = MIGRATION[species].migrationID[cohort][mid];
