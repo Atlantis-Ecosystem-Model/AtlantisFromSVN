@@ -28,6 +28,7 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
     double nums, Growth, SN, RN, FRC_sp, mLext, mPext, mort, ageclasssize, X_RS, Density, Resp = 0, avail_intake,
         Growth_increment, old_Growth, prop_year_elapsed;
     int species, cohort, pid, mid, Time_Spawn_sp, time_elapsed;
+    int migID, return_stage, leave_stage, nmigs;
     double dt_step = bm->dt / 86400.0;
     int use_marie_equations = 0;
     
@@ -64,21 +65,30 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                         li_b = FunctGroupArray[species].speciesParams[li_b_id];
                         pR_sp = FunctGroupArray[species].speciesParams[pR_id];
                         age_mat = FunctGroupArray[species].speciesParams[age_mat_id];
+                        nmigs = (int)(FunctGroupArray[species].speciesParams[num_migrate_id]);
                     
                         for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
                             X_RS = FunctGroupArray[species].X_RS[cohort];
                             pid = FunctGroupArray[species].cohort_stage[cohort];
                             for (mid = MIGRATION[species].num_in_queue_done; mid < MIGRATION[species].num_in_queue; mid++) {
-                                if (((MIGRATION[species].StartDay[pid][mid] > MIGRATION[species].EndDay[pid][mid]) && (bm->TofY < MIGRATION[species].EndDay[pid][mid])) || ((MIGRATION[species].StartDay[pid][mid] > MIGRATION[species].EndDay[pid][mid]) && (bm->TofY > MIGRATION[species].StartDay[pid][mid]))) {
+                                
+                                migID = MIGRATION[species].migrationID[cohort][mid];
+                                if(migID > (nmigs - 1))
+                                    quit("In loop over migrants, trying to call a migration ID (%d) that exceeds queue length (%d) for %s\n", migID, nmigs, FunctGroupArray[species].groupCode);
+                                
+                                return_stage = MIGRATION[species].return_stage_prm[cohort][migID];
+                                leave_stage = MIGRATION[species].leave_stage_prm[cohort][migID];
+                                
+                                if ((bm->dayt >= MIGRATION[species].Leave_Now[leave_stage][mid]) && (bm->dayt < (MIGRATION[species].Return_Now[return_stage][mid] + MIGRATION[species].Return_Period[return_stage][migID]))) {
                                     nums = MIGRATION[species].DEN[cohort][mid];
                         
                                     /* Only do if there are actually numbers in this box */
                                     if(nums > bm->min_dens){
                             
-                                        if(bm->debug == debug_external){
-                                            fprintf(bm->logFile, "\n\nGroup %s:%d in migration array\n",
+                                        //if(bm->debug == debug_external){
+                                            fprintf(bm->logFile, "Group %s-%d in migration array extern pop ",
                                                 FunctGroupArray[species].groupCode, cohort);
-                                        }
+                                        //}
                             
                                         //		Growth calculation
                                         //      ------------------
@@ -133,11 +143,11 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                         }
                                         avail_intake = Growth_increment - Resp;
                                         
-                                        if(bm->debug == debug_external){
-                                            fprintf(bm->logFile, "Kbert = %e, linf= %e, Length = %e, Kbert= %e, tzero= %e\n",
-                                                    Kbert, linf, Length,Kbert, tzero);
-                                            fprintf(bm->logFile, "li_a = %e, lengthgrowth= %e,li_b = %e\n", li_a,lengthgrowth,li_b);
-                                        }
+                                        //if(bm->debug == debug_external){
+                                            fprintf(bm->logFile, "growth Kbert: %e, linf: %e, Length: %e, Kbert: %e, tzero: %e ",
+                                                Kbert, linf, Length,Kbert, tzero);
+                                            fprintf(bm->logFile, "li_a: %e, lengthgrowth: %e, li_b: %e with ", li_a,lengthgrowth,li_b);
+                                        //}
                                         
                                         if (bm-> flag_dynamicXRS) {  // Test needs to be here for consistency with old code
                                             Partition_Weight_Dynamic(bm, species, SN, RN, X_RS, &FRC_sp, avail_intake, llogfp);
@@ -145,16 +155,22 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                         else {
                                             Partition_Weight(bm, species, pR_sp, SN, RN, X_RS, &FRC_sp, llogfp);
                                         }
-                            
+
+                                        //if(bm->debug == debug_external){
+                                            fprintf(bm->logFile, "start_sn: %e start_rn: %e ",
+                                                MIGRATION[species].SN[cohort][mid], MIGRATION[species].RN[cohort][mid]);
+                                        //}
+
+                                        
                                         //			allocation to SN and RN
                                         // SN AND RN was  "* dt" but not required as being done at dt sized steps anyway in incrementing mass to get Growth_increment
                                         MIGRATION[species].SN[cohort][mid] += (FRC_sp * Growth);
                                         MIGRATION[species].RN[cohort][mid] += (Growth - (FRC_sp * Growth));
                             
-                                        if(bm->debug == debug_external){
-                                            fprintf(bm->logFile, "Growth = %e, new sn = %e new rn = %e\n",
-                                                    Growth, MIGRATION[species].SN[cohort][mid], MIGRATION[species].RN[cohort][mid]);
-                                        }
+                                        //if(bm->debug == debug_external){
+                                            fprintf(bm->logFile, "Growth: %e, new_sn: %e new_rn: %e ",
+                                                Growth, MIGRATION[species].SN[cohort][mid], MIGRATION[species].RN[cohort][mid]);
+                                        //}
                             
                             
                                         //		Mortality calculation
@@ -171,12 +187,12 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                         MIGRATION[species].DEN[cohort][mid] -= (mort * dt);
                             
                             
-                                        if(bm->debug == debug_external){
-                                            fprintf(bm->logFile, "New Density = %e, rt = %e, dt = %e\n",
-                                                    MIGRATION[species].DEN[cohort][mid], mort, dt);
+                                        //if(bm->debug == debug_external){
+                                            fprintf(bm->logFile, "New_Density: %e, mort: %e, dt: %e ",
+                                                MIGRATION[species].DEN[cohort][mid], mort, dt);
                                 
-                                            fprintf(bm->logFile, "mLext = %e, mPext= %e, nums= %e, mort = %e\n", mLext, mPext, nums, mort);
-                                        }
+                                            fprintf(bm->logFile, "mLext: %e, mPext: %e, nums: %e, mort: %e\n", mLext, mPext, nums, mort);
+                                        //}
                                     }
                                 }
                             }
