@@ -30,7 +30,7 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
     int species, cohort, mid, Time_Spawn_sp, time_elapsed;
     //int pid;
     int migID, return_stage, leave_stage, nmigs;
-    double dt_step = bm->dt / 86400.0;
+    double dt_step = (bm->dt / 86400.0) / 365.0; // Divide by 365.0 because old_age is in years, and dt_step is in days, so need to divide dt_step to get it into years.
     int use_marie_equations = 0;
     
     // Work on the MIGRATION array and only when box zero executing
@@ -67,7 +67,8 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                         pR_sp = FunctGroupArray[species].speciesParams[pR_id];
                         age_mat = FunctGroupArray[species].speciesParams[age_mat_id];
                         nmigs = (int)(FunctGroupArray[species].speciesParams[num_migrate_id]);
-                    
+                        ageclasssize = FunctGroupArray[species].ageClassSize;
+
                         for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
                             X_RS = FunctGroupArray[species].X_RS[cohort];
                             //pid = FunctGroupArray[species].cohort_stage[cohort];
@@ -95,7 +96,6 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                         //      ------------------
                                         if ( use_marie_equations ) {
                                             //			calculation of age
-                                            ageclasssize = FunctGroupArray[species].ageClassSize;
                                             age = ageclasssize * cohort + ageclasssize / 2.0;
 
                                             //			calculation of length
@@ -110,6 +110,7 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                         // Alternative - get length at age and resulting mass and then difference that to get growth increment
                                             //            calculation of age
                                             old_age = ageclasssize * cohort + prop_year_elapsed - dt_step;
+                                            
                                             age = ageclasssize * cohort + prop_year_elapsed;
                                             
                                             //            calculation of length (in cm)
