@@ -584,7 +584,7 @@ void Check_Migration(MSEBoxModel *bm){
 /* Routine to determine which cohort animals return to */
 void Init_Migration_Age_Check(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
     int cohort, return_stage, leave_stage, migID, age_away, basecohort, ngene, qid, aid, ageing_time, start_return_chrt, end_return_chrt, qqid, nc, pid, ls,
-        ij, chrt, not_all_gone, this_start_return_chrt, this_end_return_chrt;
+        ij, chrt, not_all_gone, this_start_return_chrt;
     int spmigrate = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
     int this_stagger_return = (int)(FunctGroupArray[sp].speciesParams[flag_multiyr_type_id]);
     
@@ -677,7 +677,6 @@ void Init_Migration_Age_Check(MSEBoxModel *bm, FILE *llogfp, int do_debug, int s
             if(!this_stagger_return) {
                 for(chrt = 0; chrt < cohort; chrt++){
                     this_start_return_chrt = MIGRATION[sp].start_return_chrt[chrt][qid];
-                    this_end_return_chrt = MIGRATION[sp].end_return_chrt[chrt][qid];
                     
                     if(cohort <= this_start_return_chrt) {
                         MIGRATION[sp].start_return_chrt[cohort][qid] = MIGRATION[sp].start_return_chrt[chrt][qid];
