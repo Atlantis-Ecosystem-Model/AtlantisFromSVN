@@ -1164,6 +1164,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
                 case maxtotdepth_id:
 				case homerangerad_id:
 				case rangeoverlap_id:
+                case stagger_years_id:
 				case sp_remin_contrib_id:
 				case min_O2_id:
 					strcpy(strPtr, varStr);

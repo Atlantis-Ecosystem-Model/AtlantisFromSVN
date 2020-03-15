@@ -387,6 +387,8 @@ DemographicStruct *EMBRYO;
 /* Data structure holding migration information for functional groups */
 typedef struct{
 	/* Queue for storing when events will occur - need adult and juvenile entries */
+    int *ActualMigrator;
+    
 	int **Leave_Now;
 	int **Return_Now;
 
