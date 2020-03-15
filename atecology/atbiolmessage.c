@@ -2625,7 +2625,7 @@ FILE * Init_MigrationDump_File(MSEBoxModel *bm)
     char fname[STRLEN];
     
     /** Create filename **/
-    sprintf(fname,"%sMigraitonArray.txt",bm->startfname);
+    sprintf(fname,"%sMigrationArray.txt",bm->startfname);
     
     /** Create file **/
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
@@ -2675,7 +2675,7 @@ void Output_Migration_Data(MSEBoxModel *bm)
     	migrationfp = Init_Migration_File(bm);
     Write_Migration_File(migrationfp, bm);
     
-    if (bm->flag_multiyr_migs) {
+    if (bm->store_mig_array) {
         if( !migdumpfp )
             migdumpfp = Init_MigrationDump_File(bm);
         Dump_Migration_Array(migdumpfp, bm);
@@ -2773,6 +2773,61 @@ void Write_Size_Data_File(FILE *fid, MSEBoxModel *bm){
 	}
 	fprintf(fid,"\n");
 }
+
+void Write_Size_At_Age_Data_File(FILE *fid, MSEBoxModel *bm){
+    
+    int b, k, sp, n;
+    double DENsum, RNsum, SNsum, biomassSum;
+    int den, sn, rn;
+    
+    /* Write time */
+    fprintf(fid,"%e", bm->dayt);
+    
+    for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+        if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
+            
+            if((int)(FunctGroupArray[sp].speciesParams[num_migrate_id])){
+                
+                if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED){
+                    DENsum = 0;
+                    RNsum = 0;
+                    SNsum = 0;
+                    
+                    for(n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++){
+                        sn = FunctGroupArray[sp].structNTracers[n];
+                        rn = FunctGroupArray[sp].resNTracers[n];
+                        den = FunctGroupArray[sp].NumsTracers[n];
+                        for (b=0; b<bm->nbox; b++) {
+                            if (bm->boxes[b].type != BOUNDARY) {
+                                for (k=0; k<bm->boxes[b].nz; k++) {
+                                    
+                                    DENsum += bm->boxes[b].tr[k][den];
+                                    SNsum = SNsum + (bm->boxes[b].tr[k][sn] * bm->boxes[b].tr[k][den]);
+                                    RNsum = RNsum + (bm->boxes[b].tr[k][rn] * bm->boxes[b].tr[k][den]);
+                                }
+                            }
+                        }
+                    }
+                    if(DENsum > 0){
+                        /* Normalise the Sn and Rn values*/
+                        SNsum = SNsum / DENsum;
+                        RNsum = RNsum / DENsum;
+                    }else{
+                        SNsum = 0;
+                        RNsum= 0;
+                    }
+                    biomassSum = DENsum * (SNsum + RNsum)* bm->X_CN * mg_2_tonne;
+                    fprintf(fid, " %e", DENsum);
+                    fprintf(fid, " %e", SNsum);
+                    fprintf(fid, " %e", RNsum);
+                    fprintf(fid, " %e", biomassSum);
+                }
+            }
+        }
+    }
+    fprintf(fid,"\n");
+}
+
 void Output_Size_Data(MSEBoxModel *bm)
 {
 	/* migration data */

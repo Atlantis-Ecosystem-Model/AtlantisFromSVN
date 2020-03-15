@@ -2345,6 +2345,9 @@ void Free_Migration(MSEBoxModel *bm) {
 		printf("Free Migration info\n");
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        
+        i_free1d(MIGRATION[sp].ActualMigrator);
+        
         free2d(MIGRATION[sp].aging);
 		i_free2d(MIGRATION[sp].EndDay);
         i_free2d(MIGRATION[sp].StartDay);

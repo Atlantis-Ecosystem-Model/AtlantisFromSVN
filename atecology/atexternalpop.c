@@ -166,8 +166,8 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                         
                                         //			allocation to SN and RN
                                         // SN AND RN was  "* dt" but not required as being done at dt sized steps anyway in incrementing mass to get Growth_increment
-                                        MIGRATION[species].SN[cohort][mid] += (FRC_sp * Growth);
-                                        MIGRATION[species].RN[cohort][mid] += (Growth - (FRC_sp * Growth));
+                                        MIGRATION[species].SN[cohort][mid] += (FRC_sp * Growth_increment);
+                                        MIGRATION[species].RN[cohort][mid] += (Growth_increment - (FRC_sp * Growth_increment));
                             
                                         //if(bm->debug == debug_external){
                                             fprintf(bm->logFile, "Growth: %e, new_sn: %e new_rn: %e ",

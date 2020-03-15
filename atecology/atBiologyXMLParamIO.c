@@ -2231,6 +2231,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
         printf("Doing read in of multiyr_mig_id\n");
         Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, multiyr_mig_id);
         Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_multiyr_type_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, stagger_years_id);
     }
     
     bm->K_max_num_migration = 0;
@@ -2257,6 +2258,8 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
             warn("maxnum set to %d for %s - as nyears: %d, multiyr_mig: %d, num_migrate: %d\n", maxnum, FunctGroupArray[sp].groupCode, nyears, ((int)(FunctGroupArray[sp].speciesParams[multiyr_mig_id])), ((int)FunctGroupArray[sp].speciesParams[num_migrate_id]) );
         }
 
+        MIGRATION[sp].ActualMigrator = Util_Alloc_Init_1D_Int(FunctGroupArray[sp].numStages, 0);
+        
         MIGRATION[sp].aging = Util_Alloc_Init_2D_Double(use_nyears, cohort, 0.0);
         MIGRATION[sp].Leave_Now = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, MAXINT);
         MIGRATION[sp].Return_Now = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, MAXINT);
