@@ -1651,6 +1651,8 @@ typedef enum {
 	num_migrate_id,
     multiyr_mig_id,
     flag_multiyr_type_id,
+    stagger_return_id,
+    stagger_years_id,
 	k_trans_id,
 	sp_remin_contrib_id,
 	age_structured_prey_id,
@@ -3899,6 +3901,8 @@ typedef struct {
     int flag_old_embryo_init; /* Flag to use the old means of having embryoes carried over from spawning pre-model start */
     int flag_replicate_old_calendar; /* Flag to allow modellers to replicate the results of the old way of doing the aging and spawning calendar dates */
     int flag_sanity_check; /* Flag to trigger sanity checks in the demographics code */
+    int store_aggregate_yoy; /* Flag as to what YOY stored */
+    int store_mig_array; /* Flag to indicate want to store migration arrya */
     
 	/**@name
 	 * Model Time variables

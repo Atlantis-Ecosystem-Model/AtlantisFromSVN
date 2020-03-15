@@ -390,8 +390,8 @@ int runNextTimeStep(MSEBoxModel *bm){
     if (do_biology) {
 
         /* Annual biological events such as spawning and migration dates set */
-		if ((bm->TofY == 0) && bm->flagday) {
-
+        if ((bm->TofY == 0) && bm->flagday) {
+            
 			if (verbose > 1)
 				printf("Call annual biological activities");
 

@@ -2640,6 +2640,8 @@ void createMigrationXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
             "", XML_TYPE_INTEGER, "0");
         
         Create_Species_ParamXML(bm, fileName, fp, groupingNode, flag_multiyr_type_id, "Flag indicating what type of multi-year migration is occuring - whether serial or synchronous", "", XML_TYPE_INTEGER,"0");
+        
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, stagger_years_id, "Number of years that stagger return over", "", XML_TYPE_FLOAT, "0");
 
     }
     

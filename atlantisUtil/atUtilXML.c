@@ -314,6 +314,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		/** Migration parameters */
 		{ "NUM_MIGRATIONS", num_migrate_id, "Migrate$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
         { "NUM_MULTIMIGS", multiyr_mig_id, "MultiyrMigrate$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
+        { "STAGGER_YEARS", stagger_years_id, "_StaggerYears$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
         { "FLAG_MULTIMIGS_TYPE", flag_multiyr_type_id, "^FlagMultiyrMigType_", integer_check, 1.0, SP_HORIZONATAL_MOVE },
         
 		/** Home range values */
