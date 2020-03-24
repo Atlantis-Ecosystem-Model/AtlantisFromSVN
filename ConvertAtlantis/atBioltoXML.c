@@ -1947,6 +1947,10 @@ void createPhysicalLim_n_FLagsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xml
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_modify_KWSR",
                                "Flag to indicate whether forcing the size of recruits", "", XML_TYPE_INTEGER,"0");
     
+    if(bm->external_populations)
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_extpop_growth_option",
+                                   "Flag to indicate what external growth option is beign used", "", XML_TYPE_INTEGER,"0");
+    
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_olddiet", "Flag to indicate whether need to reproduce old diet calculation", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseHardFeedingWindow", "Flag to indicate whether using heaviside feeding window or smoother curve", "", XML_TYPE_BOOLEAN,"0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseBiLogisticFeedingWindow", "Flag to indicate whether using the bilogistic (1) or humped (0) smooth window feeding curve", "", XML_TYPE_BOOLEAN,"0");

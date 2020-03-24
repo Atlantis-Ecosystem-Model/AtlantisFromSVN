@@ -51,14 +51,85 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
     double temp3, temp4, real_mig_length;
     int yr, migrationID, currentID, stage, sp_migrate, sp_Migrate_Time, sp_Migrate_Return, this_stage,
         start_with_return, sp_Migrate_Years, this_YearsAway, mig_window, counter, this_currentID, potential_end_time,
-        time_return, VarTime3, VarTime4, max_Return_Now, time_away, cohort, flagmother, motherstage;
-    int b;
+        time_return, VarTime3, VarTime4, max_Return_Now, time_away, cohort, flagmother, motherstage,
+        sp_Migrate_Time_chk, sp_Migrate_Return_chk, migID;
+    //int b;
     int *last_return = Util_Alloc_Init_1D_Int(FunctGroupArray[sp].speciesParams[num_migrate_id], -1);
     
     //if ( verbose > 0 )
     //    printf("Doing Init_Migration for %s with num_mig: %d\n", FunctGroupArray[sp].groupCode, (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]));
     
     fprintf(llogfp, "Doing Init_Migration for %s with num_mig: %d\n", FunctGroupArray[sp].groupCode, (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]));
+    
+    /* Check complexity of migrations */
+    FunctGroupArray[sp].isComplexMigrator = FALSE;
+    for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
+        for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++){
+            sp_Migrate_Time = (int) (MIGRATION[sp].StartDay[stage][migrationID]);
+            sp_Migrate_Return = (int) (MIGRATION[sp].EndDay[stage][migrationID]);
+
+            // Get it so all in linear time so if Return < Start due to looping calendar unwind
+            if (sp_Migrate_Time > sp_Migrate_Return)
+                sp_Migrate_Return += 365;
+
+            for(migID = 0; migID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migID++){
+                if (migrationID == migID)
+                    continue;  // Do't check against same ID entry
+                
+                sp_Migrate_Time_chk = (int) (MIGRATION[sp].StartDay[stage][migID]);
+                sp_Migrate_Return_chk = (int) (MIGRATION[sp].EndDay[stage][migID]);
+
+                // Get it so all in linear time so if Return < Start due to looping calendar unwind
+                if (sp_Migrate_Time_chk > sp_Migrate_Return_chk)
+                    sp_Migrate_Return_chk += 365;
+                
+                // Now check each case
+                if (sp_Migrate_Time > sp_Migrate_Return_chk) {
+                    
+                    /* This is case where the second entry happens before first entry
+                        1.               |-----|
+                        2.    |-----|
+                     This is more sensibly handled by reversing the order in the parameter file - will run faster and less chance of a cock up
+                     */
+                    warn("The migration entry %d (starting %d) for %s happens completely before migration entry %d (starting %d). Think about fixing that in the parameter file as it will help the code run faster\n");
+                    
+                    FunctGroupArray[sp].isComplexMigrator = TRUE;
+                }
+                if ((sp_Migrate_Time < sp_Migrate_Time_chk) && (sp_Migrate_Return > sp_Migrate_Return_chk)) {
+                    
+                    /* This is case where the second entry happens within the time period of the first entry
+                     1.     |---------------|
+                     2.         |-----|
+                     */
+                    FunctGroupArray[sp].isComplexMigrator = TRUE;
+                }
+                if (sp_Migrate_Return > sp_Migrate_Time_chk) {
+                    
+                    /* This is case where the first entry end overlaps with the start time period of the second  entry
+                     1.     |-----|
+                     2.         |-----|
+                     */
+                    FunctGroupArray[sp].isComplexMigrator = TRUE;
+                }
+                if ( sp_Migrate_Time < sp_Migrate_Return_chk) {
+                    
+                    /* This is case where the first entry end overlaps with the start time period of the second  entry
+                     1.         |-----|
+                     2.     |-----|
+                     */
+                    FunctGroupArray[sp].isComplexMigrator = TRUE;
+                }
+                if ((sp_Migrate_Time > sp_Migrate_Time_chk) && (sp_Migrate_Return < sp_Migrate_Return_chk)) {
+                    
+                    /* This is case where the first entry happens within the time period of the second entry
+                     1.         |-----|
+                     2.     |---------------|
+                     */
+                    FunctGroupArray[sp].isComplexMigrator = TRUE;
+                }
+            }
+        }
+    }
     
     /* Pre-plan all migrations */
     for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
@@ -280,19 +351,29 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
 
     /* Output timing */
     for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
-        for (yr = startyr; yr <= endyr; yr++) {
+        for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
+            this_stage = FunctGroupArray[sp].cohort_stage[cohort];
+            if(this_stage == stage) {
+                migrationID = MIGRATION[sp].migrationID[cohort][counter];
+                break;
+            }
+        }
+        sp_Migrate_Time = (int) (MIGRATION[sp].StartDay[stage][migrationID]);
+        sp_Migrate_Return = (int) (MIGRATION[sp].EndDay[stage][migrationID]);
+
+        for (counter = 0; counter < MIGRATION[sp].num_in_queue; counter++) {
             /**/
             //if(sp == bm->which_check) {
-            fprintf(llogfp, "Counter: %d, sp: %s-%d, MigrateAway: %d, MigrateBack: %d migwindow: %d, sp_Migrate_Time: %d, sp_Migrate_Return: %d, startDay: %d, endDay: %d, num_migrate: %d multiyr_mig: %d\n", counter, FunctGroupArray[sp].groupCode, stage, MIGRATION[sp].Leave_Now[stage][counter], MIGRATION[sp].Return_Now[stage][counter], mig_window, sp_Migrate_Time, sp_Migrate_Return, ((int)(MIGRATION[sp].StartDay[stage][migrationID])), ((int)(MIGRATION[sp].EndDay[stage][migrationID])), ((int)FunctGroupArray[sp].speciesParams[num_migrate_id]), ((int)(FunctGroupArray[sp].speciesParams[multiyr_mig_id])));
+            fprintf(llogfp, "Counter: %d, sp: %s-%d, MigrateAway: %d, MigrateBack: %d sp_Migrate_Time: %d, sp_Migrate_Return: %d, startDay: %d, endDay: %d, num_migrate: %d multiyr_mig: %d\n", counter, FunctGroupArray[sp].groupCode, stage, MIGRATION[sp].Leave_Now[stage][counter], MIGRATION[sp].Return_Now[stage][counter], sp_Migrate_Time, sp_Migrate_Return, ((int)(MIGRATION[sp].StartDay[stage][migrationID])), ((int)(MIGRATION[sp].EndDay[stage][migrationID])), ((int)FunctGroupArray[sp].speciesParams[num_migrate_id]), ((int)(FunctGroupArray[sp].speciesParams[multiyr_mig_id])));
             
-                /**/
+                /**
                 for(b = 0; b < FunctGroupArray[sp].numCohortsXnumGenes; b++){
                     //this_stage = FunctGroupArray[sp].cohort_stage[b];
                    //fprintf(llogfp, "Counter: %d, sp: %s-%d migID: %d return_stage: %d leave_stage: %d YearsAway: %d\n", counter, FunctGroupArray[sp].groupCode, b, migrationID, ((int)MIGRATION[sp].return_stage_prm[b][migrationID]), ((int)MIGRATION[sp].leave_stage_prm[b][migrationID]), ((int)MIGRATION[sp].YearsAway[this_stage][migrationID]));
                     
                     fprintf(llogfp, "Counter: %d, sp: %s-%d migID: %d start_return_chrt: %d end_return_chrt: %d YearsAway: %d\n", counter, FunctGroupArray[sp].groupCode, b, migrationID, ((int)(MIGRATION[sp].start_return_chrt[b][counter])), ((int)(MIGRATION[sp].end_return_chrt[b][counter])), ((int)(MIGRATION[sp].YearsAway[this_stage][migrationID])));
                 }
-                /**/
+                **/
             //}
             /**/
         }

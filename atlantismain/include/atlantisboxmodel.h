@@ -4323,6 +4323,7 @@ typedef struct {
 	int flagtsforcerecruit; /**< Flag indicating whether there is time series forcing
 	 of recruitment */
     int flag_modify_KWSR; /**< Flag indicating whether scaling or forcing KWSR in recrutiment */
+    int flag_extpop_growth_option; /**< Flag indicating which growth option to use for the external populations */
     
     int norm_larval_distrib; /** Flag indicating whether to normalise recruit distributions or have the potential for recruits to be lost from the system */
     int larvae_connect_only; /** Flag indicating whether want to condition recruit_hdistrib with a connectivity matrix or just use a connectivity matrix */
