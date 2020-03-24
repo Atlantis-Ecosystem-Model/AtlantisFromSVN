@@ -123,6 +123,7 @@ typedef struct {
     int isLandActive;					/**< True if the group is allowed on land */
     int isSupplemented;                 /**< True if the group feeds on material outside the model domain */
     int isExternal;                     /**< True if the group uses external population model */
+    int isComplexMigrator;              /**< Indicates whether has multiple complex migrations overlapping */
 
     int updatedDiet;                    /**< Updated diet being out */
 

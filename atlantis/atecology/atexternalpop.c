@@ -31,14 +31,15 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
     //int pid;
     int migID, return_stage, leave_stage, nmigs;
     double dt_step = (bm->dt / 86400.0) / 365.0; // Divide by 365.0 because old_age is in years, and dt_step is in days, so need to divide dt_step to get it into years.
-    int use_marie_equations = 0;
-    
     // Work on the MIGRATION array and only when box zero executing
     if (!b) {
+        
+        /**
         if(bm->debug == debug_external){
             fprintf(bm->logFile, "External_Box_Ecology running for box %d\n", bm->current_box);
         }
-    
+         **/
+        
         Parameter_Q10(bm, &bm->boxes[b], bm->dt, 1, 0, 0, bm->boxes[b].inside.y, WC, bm->logFile);
     
         // Per cohort
@@ -87,14 +88,16 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                     /* Only do if there are actually numbers in this box */
                                     if(nums > bm->min_dens){
                             
-                                        //if(bm->debug == debug_external){
+                                        /*
+                                        if(bm->debug == debug_external){
                                             fprintf(bm->logFile, "Group %s-%d in migration array extern pop ",
                                                 FunctGroupArray[species].groupCode, cohort);
-                                        //}
+                                        }
+                                         */
                             
                                         //		Growth calculation
                                         //      ------------------
-                                        if ( use_marie_equations ) {
+                                        if ( !bm->flag_extpop_growth_option ) {  // Marie's equations
                                             //			calculation of age
                                             age = ageclasssize * cohort + ageclasssize / 2.0;
 
@@ -106,26 +109,41 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                             //			daily growth in weight (mg N)
                                             Growth = li_a * pow(lengthgrowth,li_b) * 1000.0 / (k_wetdry * bm->X_CN);
                                             Growth_increment = Growth;
-                                        } else {
+                                        } else { // Isaac's equations
                                         // Alternative - get length at age and resulting mass and then difference that to get growth increment
                                             //            calculation of age
                                             old_age = ageclasssize * cohort + prop_year_elapsed - dt_step;
+                                            if(old_age < 0.0)
+                                                old_age = 0.0;
                                             
                                             age = ageclasssize * cohort + prop_year_elapsed;
                                             
                                             //            calculation of length (in cm)
                                             Length = linf - (linf * exp(-1.0 * Kbert * (age - tzero)));
                                             old_Length = linf - (linf * exp(-1.0 * Kbert * (old_age - tzero)));
-
+                                            
+                                            if(Length < 0.0)
+                                                Length = small_num;
+                                            if (old_Length < 0.0)
+                                                old_Length = small_num;
+                                            
                                             //            mass at age
                                             Growth = li_a * pow(Length,li_b) * 1000.0 / (k_wetdry * bm->X_CN);
-                                            old_Growth = li_a * pow(old_Length,li_b) * 1000.0 / (k_wetdry * bm->X_CN);
+                                            old_Growth = li_a * pow(old_Length, li_b) * 1000.0 / (k_wetdry * bm->X_CN);
                                             Growth_increment = Growth - old_Growth;
                                             if (Growth_increment < 0)
                                                 Growth_increment = 0.0;
-                                                                                        
-                                           // fprintf(llogfp, "Time: %e %s-%d has age: %e, old_age: %e, length: %e, old_length: %e, growth %e, old_growth %e, Growth_increment: %e as linf: %e, Kbert: %e, tzero: %e, li_a: %e, li_b: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, age, old_age, Length, old_Length, Growth, old_Growth, Growth_increment, linf, Kbert, tzero, li_a, li_b);
                                             
+                                            if (isnan(Growth_increment)) {
+                                                fprintf(llogfp, "Time: %e %s-%d has age: %e, old_age: %e, length: %e, old_length: %e, growth %e, old_growth %e, Growth_increment: %e as linf: %e, Kbert: %e, tzero: %e, li_a: %e, li_b: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, age, old_age, Length, old_Length, Growth, old_Growth, Growth_increment, linf, Kbert, tzero, li_a, li_b);
+                                                quit("Time: %e %s-%d has age: %e, old_age: %e, length: %e, old_length: %e, growth %e, old_growth %e, Growth_increment: %e as linf: %e, Kbert: %e, tzero: %e, li_a: %e, li_b: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, age, old_age, Length, old_Length, Growth, old_Growth, Growth_increment, linf, Kbert, tzero, li_a, li_b);
+                                            }
+                                            
+                                            /*
+                                            if(bm->debug == debug_external){
+                                                fprintf(llogfp, "Time: %e %s-%d has age: %e, old_age: %e, length: %e, old_length: %e, growth %e, old_growth %e, Growth_increment: %e as linf: %e, Kbert: %e, tzero: %e, li_a: %e, li_b: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, age, old_age, Length, old_Length, Growth, old_Growth, Growth_increment, linf, Kbert, tzero, li_a, li_b);
+                                             }
+                                            */
                                         }
                                         //            calculation of the proportion of growth going into SN and RN
                                         SN = MIGRATION[species].SN[cohort][mid];
@@ -145,11 +163,13 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                         }
                                         avail_intake = Growth_increment - Resp;
                                         
-                                        //if(bm->debug == debug_external){
+                                        /*
+                                        if(bm->debug == debug_external){
                                             fprintf(bm->logFile, "growth Kbert: %e, linf: %e, Length: %e, Kbert: %e, tzero: %e ",
                                                 Kbert, linf, Length,Kbert, tzero);
-                                            fprintf(bm->logFile, "li_a: %e, lengthgrowth: %e, li_b: %e with ", li_a,lengthgrowth,li_b);
-                                        //}
+                                            fprintf(bm->logFile, "li_a: %e, lengthgrowth: %e, li_b: %e with ", li_a, lengthgrowth, li_b);
+                                        }
+                                        */
                                         
                                         if (bm-> flag_dynamicXRS) {  // Test needs to be here for consistency with old code
                                             Partition_Weight_Dynamic(bm, species, SN, RN, X_RS, &FRC_sp, avail_intake, llogfp);
@@ -158,10 +178,12 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                             Partition_Weight(bm, species, pR_sp, SN, RN, X_RS, &FRC_sp, llogfp);
                                         }
 
-                                        //if(bm->debug == debug_external){
+                                        /*
+                                        if(bm->debug == debug_external){
                                             fprintf(bm->logFile, "start_sn: %e start_rn: %e ",
                                                 MIGRATION[species].SN[cohort][mid], MIGRATION[species].RN[cohort][mid]);
-                                        //}
+                                        }
+                                        */
 
                                         
                                         //			allocation to SN and RN
@@ -169,11 +191,12 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                         MIGRATION[species].SN[cohort][mid] += (FRC_sp * Growth_increment);
                                         MIGRATION[species].RN[cohort][mid] += (Growth_increment - (FRC_sp * Growth_increment));
                             
-                                        //if(bm->debug == debug_external){
-                                            fprintf(bm->logFile, "Growth: %e, new_sn: %e new_rn: %e ",
-                                                Growth, MIGRATION[species].SN[cohort][mid], MIGRATION[species].RN[cohort][mid]);
-                                        //}
-                            
+                                        /*
+                                        if(bm->debug == debug_external){
+                                            fprintf(bm->logFile, "Growth_increment: %e, new_sn: %e new_rn: %e ",
+                                                Growth_increment, MIGRATION[species].SN[cohort][mid], MIGRATION[species].RN[cohort][mid]);
+                                        }
+                                         */
                             
                                         //		Mortality calculation
                                         //		---------------------
@@ -189,12 +212,14 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                         MIGRATION[species].DEN[cohort][mid] -= (mort * dt);
                             
                             
-                                        //if(bm->debug == debug_external){
+                                        /*
+                                        if(bm->debug == debug_external){
                                             fprintf(bm->logFile, "New_Density: %e, mort: %e, dt: %e ",
                                                 MIGRATION[species].DEN[cohort][mid], mort, dt);
                                 
                                             fprintf(bm->logFile, "mLext: %e, mPext: %e, nums: %e, mort: %e\n", mLext, mPext, nums, mort);
-                                        //}
+                                        }
+                                        */
                                     }
                                 }
                             }

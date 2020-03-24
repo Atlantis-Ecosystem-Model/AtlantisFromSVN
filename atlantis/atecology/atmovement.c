@@ -977,7 +977,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                     **/
 
                     
-                    if ((MIGRATION[sp].Return_Period[return_stage][migID] > 0) && (bm->dayt < MIGRATION[sp].Return_Now[return_stage][qid]))
+                    if (((MIGRATION[sp].Return_Period[return_stage][migID] > 0) && (bm->dayt < MIGRATION[sp].Return_Now[return_stage][qid])) && (FunctGroupArray[sp].isComplexMigrator == FALSE))
                         break;
 
 					/* Migrating species returning to the model */
@@ -2261,7 +2261,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                         }
                                         **/
 
-                                        if (bm->dayt < MIGRATION[sp].Leave_Now[leave_stage][qid])
+                                        if ((bm->dayt < MIGRATION[sp].Leave_Now[leave_stage][qid]) && (FunctGroupArray[sp].isComplexMigrator == FALSE))
                                             break;
                                         
 										if ((bm->dayt >= MIGRATION[sp].Leave_Now[leave_stage][qid]) && (bm->dayt < (MIGRATION[sp].Leave_Now[leave_stage][qid] + MIGRATION[sp].Leave_Period[leave_stage][migID])) && (bm->t / 86400.0 > 0.0)) {
