@@ -226,7 +226,7 @@ void writeBMAnnAgeBioData(int fid, int dump, MSEBoxModel *bm) {
                                     tot = 0.0;
                                     for (k = 0; k < bm->wcnz; k++) {  // Sum over all individuals in the box
                                         if (bm->wctr[b][k][id] > bm->min_dens) {
-                                            val[b] += bm->wctr[b][k][id] * (bm->wctr[b][k][sn] + bm->wctr[b][k][rn]) * 5.7 * mg_2_g * FunctGroupArray[sp].boxPopRatio[b][k][cohort][ai];
+                                            val[b] += bm->wctr[b][k][id] * (bm->wctr[b][k][sn] + bm->wctr[b][k][rn]) * bm->X_CN * mg_2_g * FunctGroupArray[sp].boxPopRatio[b][k][cohort][ai];
                                             tot += bm->wctr[b][k][id];
                                         }
                                     }
