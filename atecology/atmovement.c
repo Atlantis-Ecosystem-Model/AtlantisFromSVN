@@ -2631,14 +2631,16 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int fgIndex;
 	int ij, k, day_part, pid, sp, flagsp, qid, sp_ddepend_move, sp_geo_move, spmigrate, spmigrate_done, end_return_chrt, start_return_chrt, nmigs,
-		nc, cohort, do_debug, flagcontract_sp, stage, maxk, migID = 0, return_stage = 0, leave_stage = 0;
+		nc, cohort, flagcontract_sp, stage, maxk, migID = 0, return_stage = 0, leave_stage = 0;
     int temp_sensitive_sp, salt_sensitive_sp;
 	double amt, current_enviro, min_temp_sp, max_temp_sp, migperiod, FSM_sp, FSMG_sp, migtime, step1, step2, prop_nc, mignum_nc,
-			migbiom, migbiom_basic, FSMG_grow, origamt, totamt, min_O2_sp, min_salt_sp, max_salt_sp, contract_sp, pH_scale;
-	//double min_spawnsalt_sp, max_spawnsalt_sp, min_spawntemp_sp, max_spawntemp_sp; - TODO: Shouldn't these be used?
-	double migtime2;
+			migbiom, migbiom_basic, FSMG_grow, totamt, min_O2_sp, min_salt_sp, max_salt_sp, contract_sp, pH_scale;
+    //double min_spawnsalt_sp, max_spawnsalt_sp, min_spawntemp_sp, max_spawntemp_sp; - TODO: Shouldn't these be used?
+    //double origamt;
+    double migtime2;
     int qrt;
 	//int sp_debug;
+    // do_debug;
 	double totboxden[invert_biosum + 1];
 	int enviro_depend = 0;
 	double ****currentden;
@@ -2653,12 +2655,14 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	currentden = Util_Alloc_Init_4D_Double(bm->nbox, bm->wcnz, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 	current_enviro = 0.0;
 
+    /*
 	if (bm->debug && ((bm->debug == debug_migrate) || ((bm->debug > debug_eat) || ((bm->debug > debug_spawn) && (bm->debug < debug_biom)))) && (bm->dayt
 			> (bm->checkstart - 1)))
 		do_debug = 1;
 	else
 		do_debug = 0;
-
+     */
+    
 	/* If the fish are also moving then the Q10 calcs will have been done then - else do it now */
 	if (!bm->fishmove){
 		midpoint = bm->boxes[1].inside.y;
@@ -2826,7 +2830,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                     }
                 }
 
-                origamt = totamt;
+                //origamt = totamt;
                 /*
                  if (sp_debug == 2) {
                     fprintf(llogfp, "Time: %e %s:%d total starting amt: %.20e ", bm->dayt, FunctGroupArray[sp].groupCode, cohort, totamt);
