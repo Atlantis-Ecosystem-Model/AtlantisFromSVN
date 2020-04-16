@@ -444,10 +444,11 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 
                         //printf("Last step Check_Gape agedistrib W-%d %s qid: %d\n", sp, FunctGroupArray[sp].groupCode, qid);
                         
+                        // TODO: Fx this for new queues
 						for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 							recdate = EMBRYO[sp].StartDay[n][qid];
                             
-							fprintf(llogfp, "Current TofY: %d, AgeDate: %d, SpawnDate: %d, RecruitDate:%d ageclass_size: %e\n", bm->TofY,
+							fprintf(llogfp, "d: %d, AgeDate: %d, SpawnDate: %d, RecruitDate:%d ageclass_size: %e\n", bm->TofY,
 									EMBRYO[sp].Age_Now[n][expect_id], EMBRYO[sp].Spawn_Now[n][expect_id], recdate, sp_AgeClassSize);
 
 							for (i = 0; i < maxstock_id; i++) {
