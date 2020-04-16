@@ -1237,10 +1237,10 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
     if(EMBRYO[species].SpawnRecruitOverlap)  // Do not use the EMBRYO[species].CounterNotDone check here as it throws things out of whack for some species who spawn during the same period recruits arrive
         qid++;
     
+    /*
     if(((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->which_check == species))
 		do_debug = 1;
     
-    /*
     if((bm->dayt >= bm->checkstart) && (bm->which_check == species))
 		do_debug = 1;
     
