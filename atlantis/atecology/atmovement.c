@@ -2638,7 +2638,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	//double min_spawnsalt_sp, max_spawnsalt_sp, min_spawntemp_sp, max_spawntemp_sp; - TODO: Shouldn't these be used?
 	double migtime2;
     int qrt;
-	int sp_debug;
+	//int sp_debug;
 	double totboxden[invert_biosum + 1];
 	int enviro_depend = 0;
 	double ****currentden;
@@ -2788,12 +2788,13 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 				FSM_sp = 1.0;
 				FSMG_sp = 1.0;
 
-				sp_debug = do_debug;
-				/* Sort this out now so we don't have to keep doing this test all though this function */
+				//sp_debug = do_debug;
+				/* Sort this out now so we don't have to keep doing this test all though this function
 				if (do_debug && (((bm->move_check < no_move_check) && (bm->move_check > bm->K_num_tot_sp - 1)) || (sp == bm->move_check))) {
 					sp_debug = 2;
 				}
-
+                */
+                
                 /* Starting biomass check */
                 totamt = 0.0;
 
