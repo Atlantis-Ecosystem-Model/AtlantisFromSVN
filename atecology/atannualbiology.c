@@ -989,6 +989,8 @@ void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
 			}
 		}
 	}
+    
+    return;
 }
 
 /**
