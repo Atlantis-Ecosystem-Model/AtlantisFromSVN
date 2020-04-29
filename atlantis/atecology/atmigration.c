@@ -91,7 +91,7 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                         2.    |-----|
                      This is more sensibly handled by reversing the order in the parameter file - will run faster and less chance of a cock up
                      */
-                    warn("The migration entry %d (starting %d) for %s happens completely before migration entry %d (starting %d). Think about fixing that in the parameter file as it will help the code run faster\n");
+                    warn("The migration entry %d (starting %d) for %s-%d happens completely before migration entry %d (starting %d). Think about fixing that in the parameter file as it will help the code run faster\n", migrationID, sp_Migrate_Time, FunctGroupArray[sp].groupCode, stage, migID, sp_Migrate_Return_chk);
                     
                     FunctGroupArray[sp].isComplexMigrator = TRUE;
                 }
@@ -397,9 +397,9 @@ void Update_Migration_Index(MSEBoxModel *bm, FILE *llogfp){
             migdone = 0;
             for (stage = 0; stage < FunctGroupArray[species].numStages; stage++) {
                 for(cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++){
+                    migID = MIGRATION[species].migrationID[cohort][counter];
                     return_stage = MIGRATION[species].return_stage_prm[cohort][migID];
                     if (return_stage == stage) {
-                        migID = MIGRATION[species].migrationID[cohort][counter];
                         check_day = (int)(bm->dayt);
                         if (check_day > (MIGRATION[species].Return_Now[return_stage][counter] +  MIGRATION[species].Return_Period[return_stage][migID])) {
                             migdone++;
@@ -486,6 +486,7 @@ void Check_For_Mature_Away(MSEBoxModel *bm, FILE *llogfp, int species, int time_
             
                 if (MIGRATION[species].start_return_chrt[cohort][counter] > (FunctGroupArray[species].numCohortsXnumGenes - 1))
                     MIGRATION[species].start_return_chrt[cohort][counter] = ((FunctGroupArray[species].numCohorts - 1) * FunctGroupArray[species].numGeneTypes + ngene);
+
                 if (MIGRATION[species].end_return_chrt[cohort][counter] > FunctGroupArray[species].numCohortsXnumGenes)
                     MIGRATION[species].end_return_chrt[cohort][counter] = FunctGroupArray[species].numCohortsXnumGenes;  // TODO: This may need a fix for multi-gene type cases
                 
