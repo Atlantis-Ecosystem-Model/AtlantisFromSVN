@@ -229,7 +229,6 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				if (do_debug && (bm->which_check == species))
                 //if ((FunctGroupArray[species].groupType == MAMMAL) || (FunctGroupArray[species].groupType == FISH_INVERT))
 					fprintf(llogfp, "Time: %e overall_checkday: %d, spawn_check_day: %d, ageday: %d for sp %s\n", bm->dayt, overall_checkday, sp_checkday, EMBRYO[species].next_age_any_age, FunctGroupArray[species].groupCode);
-                }
                 **/
                 
 				if (overall_checkday == sp_checkday) {
@@ -1293,7 +1292,6 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
     if(((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->which_check == species))
 		do_debug = 1;
     
-
      if ((species == 44) || (species == 64))
      do_debug = 1;
 
@@ -1825,9 +1823,7 @@ void Find_Final_Recruit_Distribution(MSEBoxModel *bm, int species, double enviro
 
         /**
         if (do_debug && (bm->which_check == species)) {
-			fprintf(llogfp, "species %s: totrecruit[%d][%d]: %e, num_recruit: %e, qid: %d\n",
-				FunctGroupArray[species].groupCode, stock_id, ngene, totrecruit[species][stock_id][ngene],
-				EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid], qid);
+            fprintf(llogfp, "Time: %e %s-%d box %d-%d totrecruit: %e, num_recruit: %e, qid: %d\n", bm->dayt, FunctGroupArray[species].groupCode, ngene, bm->current_box, wclayer, totrecruit[species][stock_id][ngene], EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid], qid);
 		}
         **/
 	}
@@ -2886,15 +2882,17 @@ void Update_Age_Distrib(MSEBoxModel *bm, int species, int stock_id, int sp_ddepe
 	double *totksum;
     int startyr = 0;
     int endyr = 1;
+    //int do_debug = 0;
 	int NumCohort = FunctGroupArray[species].numCohortsXnumGenes;
     //int num_mig = FunctGroupArray[species].speciesParams[num_migrate_id];
     
     if (FunctGroupArray[species].speciesParams[multiyr_mig_id])
         endyr = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
     
-    int do_debug = 0;
 
-	/*if(((bm->nbox < bm->checkbox) || (bm->current_box == bm->checkbox)) && (bm->dayt > bm->checkstart) && (bm->which_check == species))
+	/*
+     
+     if(((bm->nbox < bm->checkbox) || (bm->current_box == bm->checkbox)) && (bm->dayt > bm->checkstart) && (bm->which_check == species))
         do_debug = 1;
     
     if ((FunctGroupArray[species].numSpawns > 1) || (FunctGroupArray[species].groupType == FISH_INVERT))
@@ -2902,15 +2900,15 @@ void Update_Age_Distrib(MSEBoxModel *bm, int species, int stock_id, int sp_ddepe
 
     if (bm->which_check == species)
         do_debug = 1;
-    
+
+     if ((species == 44) || (species == 64))
+         do_debug = 1;
+     
+     if((bm->which_check == species) && (bm->dayt >= bm->checkstart))
+     do_debug = 1;
 
      */
 
-    //if ((species == 44) || (species == 64))
-    //    do_debug = 1;
-
-    if((bm->which_check == species) && (bm->dayt >= bm->checkstart))
-        do_debug = 1;
     
 	if(rec_related) {
 		NumCohort = FunctGroupArray[species].numGeneTypes; // As only the youngest age class being dealt with
