@@ -1,10 +1,10 @@
 FROM debian:jessie
 RUN apt-get update && apt-get install -yq build-essential autoconf libnetcdf-dev libxml2-dev libproj-dev subversion valgrind
 
+COPY .svn /app/.svn
+COPY atlantis /app/atlantis
 
-COPY atlantis /app/src
-RUN cd /app/src && aclocal && autoheader && autoconf && automake -a && ./configure && make && make install
+RUN cd /app/atlantis && aclocal && autoheader && autoconf && automake -a && ./configure && make && make install
 
-COPY example /app/model
 WORKDIR /app/model
 CMD ./RunAtlantis.sh
