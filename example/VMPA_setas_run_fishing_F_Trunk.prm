@@ -95,3 +95,6 @@ external_box 0
 flagAllowLand 0
 flag_old_embryo_init 1  #This flag is to allow legacy models to have the same starting conditions under the new code as they did in older version
 flag_replicate_old_calendar 1 #This flag specifically allows for legacy models and the influence of environment on the distribution of recruits to be replicated in the newer code
+flag_use_deltaH 0
+store_aggregate_yoy 0
+store_mig_array 0
