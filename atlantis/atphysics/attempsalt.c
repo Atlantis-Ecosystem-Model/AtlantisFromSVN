@@ -749,7 +749,7 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 	int b = 0;
 	int k = 0;
 	double tleft = bm->dt;
-	double dt;
+	double dt, cur_value;
 	int totnz = bm->wcnz + bm->sednz;
 	int i, j;
 
