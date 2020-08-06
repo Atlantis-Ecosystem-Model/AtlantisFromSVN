@@ -76,14 +76,17 @@ void tempsalt_init(MSEBoxModel *bm) {
 		if (strcmp(bm->tinfo[i].name, "Temp") == 0){
 			bm->tempid = bm->tinfo[i].n;
 			bm->tempinput.tracerID = bm->tinfo[i].n;
+            bm->tempinput.wgt_coefft = 1.0;
 		}
 		if (strcmp(bm->tinfo[i].name, "salt") == 0){
 			bm->saltid = bm->tinfo[i].n;
 			bm->saltinput.tracerID = bm->tinfo[i].n;
+            bm->saltinput.wgt_coefft = 1.0;
 		}
 		if (strcmp(bm->tinfo[i].name, "pH") == 0){
 			bm->pHid = bm->tinfo[i].n;
 			bm->pHinput.tracerID = bm->tinfo[i].n;
+            bm->pHinput.wgt_coefft = 1.0;
 		}
 	}
 
@@ -778,7 +781,10 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 				for (k = 0; k < bp->nz; k++) {
 
 					if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][k] != inputData->missing_value){
-						newwc[b][k][inputData->tracerID] = inputData->dataBuffer[b][k];
+                       //newwc[b][k][inputData->tracerID] = inputData->dataBuffer[b][k];
+                        cur_value = newwc[b][k][inputData->tracerID];
+                        newwc[b][k][inputData->tracerID] = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k]);
+
 
 
 						if (!_finite(newwc[b][k][inputData->tracerID])) {
@@ -792,7 +798,10 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 				for (k = 0; k < bp->sm.nz; k++) {
 
 					if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][k + bm->wcnz] != inputData->missing_value){
-						newsedtr[b][k][inputData->tracerID] = inputData->dataBuffer[b][k + bm->wcnz];
+                        //newsedtr[b][k][inputData->tracerID] = inputData->dataBuffer[b][k + bm->wcnz];
+                        cur_value = newsedtr[b][k][inputData->tracerID];
+                        newsedtr[b][k][inputData->tracerID] = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k + bm->wcnz]);
+
 
 
 						if (!_finite(newsedtr[b][k][inputData->tracerID])) {
