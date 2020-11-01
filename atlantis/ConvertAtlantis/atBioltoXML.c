@@ -616,7 +616,7 @@ void spInvertEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
  </VertebrateFoodAvail>
  */
 void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
-
+	char tempStr[STRLEN];
 	char speciesStr[STRLEN];
 	int i, j, sp;
 	char sedimentValues[STRLEN];
@@ -659,7 +659,10 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	for (sp = 0; sp < (bm->K_num_tot_sp + bm->K_num_detritus); sp++) {
 
 		if (sp < bm->K_num_tot_sp) {
-			sprintf(finalValues, "%s%s%.10e", finalValues, sp>0?" ":"", p[sp]);
+			sprintf(tempStr, "%s%.10e", sp>0?" ":"", p[sp]);
+			strcat(finalValues, tempStr);
+
+			//sprintf(finalValues, "%s%s%.10e", finalValues, sp>0?" ":"", p[sp]);
 		} else {
 			sedimentArray[sp - bm->K_num_tot_sp] = p[sp];
 		}
@@ -682,10 +685,12 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 
 	for(sp = 0; sp < bm->K_num_detritus; sp++){
 		if(tempArray[sp] == 0){
-			sprintf(sedimentValues, "%s%s%e", sedimentValues, sp>0?" ":"", sedimentArray[sp]);
+			sprintf(tempStr, "%s%e", sp>0?" ":"", sedimentArray[sp]);
 		}else{
-			sprintf(sedimentValues, "%s%s%e", sedimentValues, sp>0?" ":"", tempArray[sp]);
+			sprintf(tempStr, "%s%e", sp>0?" ":"", tempArray[sp]);
 		}
+		strcat(sedimentValues, tempStr);
+
 	}
 	trim(sedimentValues);
 

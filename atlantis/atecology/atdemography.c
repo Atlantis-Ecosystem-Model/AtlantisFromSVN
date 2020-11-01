@@ -1300,8 +1300,9 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
  
     */
 
-    if((bm->dayt >= bm->checkstart) && (bm->which_check == species))
+    if((bm->dayt >= bm->checkstart) && (bm->which_check == species)){
         do_debug = 1;
+    }
 
 	for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
 		switch (recruit_sp) {
