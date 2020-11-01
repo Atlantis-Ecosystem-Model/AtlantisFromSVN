@@ -683,6 +683,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	char *pdest;
 	char tempStr[STRLEN];
 	char commands[STRLEN];
+	char commandTempStr[STRLEN];
 
 	logfp = NULL;
 	haltfp = NULL;
@@ -710,9 +711,14 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Prep the command line string to write out to the log file once its created */
 	(void) sprintf(commands, "%s", argv[0]);
 	for (i = 1; i < argc-1; i++) {
-		(void) sprintf(commands, "%s %s", commands, argv[i]);
+		sprintf(commandTempStr, " %s", argv[i]);
+		strcat(commands, commandTempStr);
+		//(void) sprintf(commands, "%s %s", commands,
 	}
-	(void) sprintf(commands, "%s %s",commands, argv[argc-1]);
+	sprintf(commandTempStr, " %s", argv[argc-1]);
+	strcat(commands, commandTempStr);
+
+	//(void) sprintf(commands, "%s %s",commands, argv[argc-1]);
 
 	strcpy(bm->destFolder, "");
 	strcpy(bm->inputFolder, "");
@@ -864,17 +870,31 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	strncpy(bm->ncOSumfname, bm->ncOfname, (size_t)totname);
 	sprintf(bm->startfname, "%s", bm->ncOSumfname);
-	sprintf(bm->ncOSumfname, "%sTOT.nc", bm->ncOSumfname);
+	//sprintf(bm->ncOSumfname, "%sTOT.nc", bm->ncOSumfname);
+	strcat(bm->ncOSumfname, "TOT.nc");
+
 	strncpy(bm->ncOPCfname, bm->ncOfname, (size_t)totname);
-	sprintf(bm->ncOPCfname, "%sPROD.nc", bm->ncOPCfname);
+	//sprintf(bm->ncOPCfname, "%sPROD.nc", bm->ncOPCfname);
+	strcat(bm->ncOPCfname, "PROD.nc");
+
+
 	strncpy(bm->ncOFishfname, bm->ncOfname, (size_t)totname);
-	sprintf(bm->ncOFishfname, "%sTOTCATCH.nc", bm->ncOFishfname);
+	//sprintf(bm->ncOFishfname, "%sTOTCATCH.nc", bm->ncOFishfname);
+	strcat(bm->ncOFishfname, "TOTCATCH.nc");
+
+
 	strncpy(bm->ncODetFishfname, bm->ncOfname, (size_t)totname);
-    sprintf(bm->ncODetFishfname, "%sCATCH.nc", bm->ncODetFishfname);
+    //sprintf(bm->ncODetFishfname, "%sCATCH.nc", bm->ncODetFishfname);
+    strcat(bm->ncODetFishfname, "CATCH.nc");
+
     strncpy(bm->ncOAAfname, bm->ncOfname, (size_t)totname);
-    sprintf(bm->ncOAAfname, "%sANNAGEBIO.nc", bm->ncOAAfname);
+    //sprintf(bm->ncOAAfname, "%sANNAGEBIO.nc", bm->ncOAAfname);
+    strcat(bm->ncOAAfname, "ANNAGEBIO.nc");
+
     strncpy(bm->ncOAACfname, bm->ncOfname, (size_t)totname);
-    sprintf(bm->ncOAACfname, "%sANNAGECATCH.nc", bm->ncOAACfname);
+    //sprintf(bm->ncOAACfname, "%sANNAGECATCH.nc", bm->ncOAACfname);
+    strcat(bm->ncOAACfname, "ANNAGECATCH.nc");
+
     //strncpy(bm->ncODIETfname, bm->ncOfname, (size_t)totname);
     //sprintf(bm->ncODIETfname, "%sDIET.nc", bm->ncODIETfname);
 
