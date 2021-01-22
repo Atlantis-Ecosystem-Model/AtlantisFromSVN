@@ -354,6 +354,7 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
         AgeClassSize_sp = (double)(FunctGroupArray[sp].ageClassSize);
         flagdem = (int) (FunctGroupArray[sp].speciesParams[flagdem_id]);
         recruit_sp = (int) (FunctGroupArray[sp].speciesParams[flagrecruit_id]);
+        FunctGroupArray[sp].speciesParams[larval_queue_extension_id] = 0;
 
         // Assume the genetypes can go at different times but that all cohorts per genetype go at the same time
         // This is different to the old code where it was the cohort not the genetype that was being set
@@ -582,6 +583,7 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
             
             /* Get actual number of recruits arriving and their settlement sites */
             if (larval_queue_extension) {
+                FunctGroupArray[sp].speciesParams[larval_queue_extension_id] = larval_queue_extension;
                 for (i = 0; i < nboxes; i++) {
                     diff = bm->wcnz - bm->boxes[i].nz;
                     for (j = 0; j < bm->boxes[i].nz; j++) {
@@ -644,7 +646,7 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                             
                             /**
                             //if(do_debug && (bm->which_check == sp)) {
-                            //if (( sp == 29) || (sp == 21)) {
+                           if ((sp == 69) || (sp == 64) || (sp == 22) || (sp == 23))  {
                                 fprintf(llogfp, "%s, num_recruits-%d-%d: %e, flag_old_embryo_init: %d, VERTembryo%s-%d: %e adults_spawning: %e, prod_scalar: %e vertdistrib: %e, bm->recruit_hdistrib%d-%s: %e, ngenes: %e tot_embryo: %e\n", FunctGroupArray[sp].groupCode, i, j, EMBRYO[sp].num_recruits[i][j][ngene][k], bm->flag_old_embryo_init, FunctGroupArray[sp].groupCode, stock_id, EMBRYO[sp].Larvae[stock_id][ngene][k], adults_spawning[stock_id], prod_scalar, vertdistrib, i, FunctGroupArray[sp].groupCode, bm->recruit_hdistrib[ngene][i][sp], ngenes, tot_embryo);
                             //}
                             **/

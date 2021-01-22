@@ -651,6 +651,7 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
     Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "bycatch_refD", "Bycatch target reference point - tier4", "", XML_TYPE_FLOAT, "");
     Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "bycatch_lim_ref", "Bycatch limit reference point", "", XML_TYPE_FLOAT, "");
     
+    Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "discardTAC", "Discard TAC", "", XML_TYPE_FLOAT, "");
     
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "whichref",
 			"Flag to indicate which set of reference points to use. Enter a 1 to use targ_ref reference points or 0 to use forage reference points", "",

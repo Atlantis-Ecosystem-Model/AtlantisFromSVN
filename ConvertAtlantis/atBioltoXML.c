@@ -3203,6 +3203,8 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, spawn_period_id, "Period of spawning in days", "days", XML_TYPE_INTEGER, "1 - 365");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Recruit_Time_id, "Length of larval period in days", "days", XML_TYPE_INTEGER, "20 - 720");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Recruit_Period_id, "Length of time recruits arrive over", "days", XML_TYPE_INTEGER, "15 - 90");
+    
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, cohort_recruit_entry_id, "Cohort recruits enter the model", "", XML_TYPE_INTEGER, "0");
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, KSPA_id, "Constant in spawning formulation", "", XML_TYPE_FLOAT, "31.93 - 38376.9");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, FSP_id, "Fraction used in spawning formulation", "", XML_TYPE_FLOAT, "0.16 - 0.425");

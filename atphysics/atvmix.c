@@ -139,8 +139,9 @@ void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 						bp->vflux[k] -= cvol;
 
 						/**
-						 printf("day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, lvol: %e, wvol: %e, mrate: %e, \n",
-						 bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, lvol, wvol, mrate[k]);
+                        if(( b == 47 ) && (bm->newmonth))
+                            fprintf(bm->logFile,"day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, lvol: %e, wvol: %e, mrate: %e, vflux-%d: %e\n",
+                                    bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, lvol, wvol, mrate[k], k - 1, bp->vflux[k - 1]);
 						 **/
 					} else {
 						/* Check amount to exchange is not more than in the cells */
@@ -162,10 +163,11 @@ void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 						bp->vflux[k - 1] -= cvol;
 
 						/**
-						 //if(!strcmp(bm->tinfo[n].name, "NH3"))
-                        if(b == bm->checkbox)
-                             fprintf(bm->logFile, "day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, lvol: %e, wvol: %e, mrate: %e, \n",
-                                    bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, lvol, wvol, mrate[k]);
+                        //if(!strcmp(bm->tinfo[n].name, "NH3"))
+                        //if(b == bm->checkbox)
+                        if(( b == 47 ) && (bm->newmonth))
+                            fprintf(bm->logFile, "day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, lvol: %e, wvol: %e, mrate: %e, vflux-%d: %e\n",
+                                    bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, lvol, wvol, mrate[k], k, bp->vflux[k]);
                          **/
 						 
 					}

@@ -300,7 +300,7 @@ int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
 	if (bm->lim_sun_hours)
 		Calculate_Prop_Light_Time(bm, bm->timeleft, modeldt);
 
-    fprintf(bm->logFile, "Time: %e modeldt: %f nowday: %f startday: %f dayswitch: %d daytime: %d, timeleft: %f\n", bm->dayt, modeldt, nowday, startday, dayswitch, daytime, bm->timeleft);
+    //fprintf(bm->logFile, "Time: %e modeldt: %f nowday: %f startday: %f dayswitch: %d daytime: %d, timeleft: %f\n", bm->dayt, modeldt, nowday, startday, dayswitch, daytime, bm->timeleft);
 
 	return daytime;
 }

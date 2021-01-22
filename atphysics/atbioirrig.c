@@ -257,17 +257,12 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **
     if (sum < small_num) {
 		free1d(rate);
 		return;
-    } else if (bm->dayt > 34100.0) {
-        fprintf(logfp, "Time: %e box %d bioirrg sum: %e\n", bm->dayt, bp->n, sum);
     }
 
 	/* Distribute injection over sediment layers */
     for (k = tk; k < sm->nz; k++) {
 		rate[k] *= irate / sum;
         
-        if (bm->dayt > 34100.0) {
-            fprintf(logfp, "Time: %e box %d-%d bioirrg rate: %e irate: %e sum: %e\n", bm->dayt, bp->n, k, rate[k], irate, sum);
-        }
     }
 
 	/* Loop over tracers */

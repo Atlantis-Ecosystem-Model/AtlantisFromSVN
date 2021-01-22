@@ -2297,6 +2297,10 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 		MIGRATION[sp].SN = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
 		MIGRATION[sp].RN = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
 
+        MIGRATION[sp].MigYOY = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numGeneTypes, 0);
+        MIGRATION[sp].MigYOY_SN = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numGeneTypes, 0);
+        MIGRATION[sp].MigYOY_RN = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numGeneTypes, 0);
+        
 		MIGRATION[sp].Box = Util_Alloc_Init_3D_Double(num_migs, FunctGroupArray[sp].numStages, bm->nbox, 0);
 
 		MIGRATION[sp].InitDEN = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numCohortsXnumGenes, 0.0);
@@ -3901,7 +3905,6 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 //		quit("Reproduction attribute group not found in input file %s.\n", fileName);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagmother_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Recruit_Time_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagrecruit_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagrecpeak_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flaglocalrecruit_id);
@@ -3914,6 +3917,7 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, spawn_period_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Recruit_Time_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Recruit_Period_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, cohort_recruit_entry_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KSPA_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, FSP_id);
 

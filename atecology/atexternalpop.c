@@ -139,11 +139,11 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                                 quit("Time: %e %s-%d has age: %e, old_age: %e, length: %e, old_length: %e, growth %e, old_growth %e, Growth_increment: %e as linf: %e, Kbert: %e, tzero: %e, li_a: %e, li_b: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, age, old_age, Length, old_Length, Growth, old_Growth, Growth_increment, linf, Kbert, tzero, li_a, li_b);
                                             }
                                             
-                                            /*
+                                            /**/
                                             if(bm->debug == debug_external){
                                                 fprintf(llogfp, "Time: %e %s-%d has age: %e, old_age: %e, length: %e, old_length: %e, growth %e, old_growth %e, Growth_increment: %e as linf: %e, Kbert: %e, tzero: %e, li_a: %e, li_b: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, age, old_age, Length, old_Length, Growth, old_Growth, Growth_increment, linf, Kbert, tzero, li_a, li_b);
                                              }
-                                            */
+                                            /**/
                                         }
                                         //            calculation of the proportion of growth going into SN and RN
                                         SN = MIGRATION[species].SN[cohort][mid];
@@ -178,12 +178,12 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                             Partition_Weight(bm, species, pR_sp, SN, RN, X_RS, &FRC_sp, llogfp);
                                         }
 
-                                        /*
+                                        /**/
                                         if(bm->debug == debug_external){
                                             fprintf(bm->logFile, "start_sn: %e start_rn: %e ",
                                                 MIGRATION[species].SN[cohort][mid], MIGRATION[species].RN[cohort][mid]);
                                         }
-                                        */
+                                        /**/
 
                                         
                                         //			allocation to SN and RN
@@ -191,12 +191,12 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                         MIGRATION[species].SN[cohort][mid] += (FRC_sp * Growth_increment);
                                         MIGRATION[species].RN[cohort][mid] += (Growth_increment - (FRC_sp * Growth_increment));
                             
-                                        /*
+                                        /**/
                                         if(bm->debug == debug_external){
                                             fprintf(bm->logFile, "Growth_increment: %e, new_sn: %e new_rn: %e ",
                                                 Growth_increment, MIGRATION[species].SN[cohort][mid], MIGRATION[species].RN[cohort][mid]);
                                         }
-                                         */
+                                        /**/
                             
                                         //		Mortality calculation
                                         //		---------------------

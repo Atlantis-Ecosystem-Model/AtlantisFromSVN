@@ -430,6 +430,10 @@ typedef struct{
 	double **aging;
 	double ***Box;
     
+    double **MigYOY;
+    double **MigYOY_SN;
+    double **MigYOY_RN;
+
     /* Needed for aging */
     int **start_return_chrt;
     int **end_return_chrt;
