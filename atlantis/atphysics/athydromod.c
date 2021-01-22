@@ -250,6 +250,8 @@ void open_hydro(MSEBoxModel *bm, char *name)
     /* Open the file */
     if( (bm->hd.fid=Util_ncopen(bm->inputFolder, name,NC_NOWRITE)) < 0 )
 	   quit("open_hydro: Can't open hydrodynamic model input data file %s\n",name);
+    
+    fprintf(bm->logFile, "Time: %e, opening hydrofile %s\n", bm->dayt, name);
 
     /* Inquire about this file */
     ncopts = NC_VERBOSE | NC_FATAL;

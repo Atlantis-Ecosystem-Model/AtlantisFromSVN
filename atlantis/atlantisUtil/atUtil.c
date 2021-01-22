@@ -371,8 +371,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KSPA_id], "%s", "KSPA_");
 	sprintf(paramStrings[FSP_id], "%s", "FSP_");
 	sprintf(paramStrings[Recruit_Time_id], "%s", "_Recruit_Time");
-
+    
 	sprintf(paramStrings[Recruit_Period_id], "%s", "Recruit_Period_");
+    sprintf(paramStrings[cohort_recruit_entry_id], "%s", "_cohort_recruit_entry");    
 	sprintf(paramStrings[spawn_period_id], "%s", "_spawn_period");
 	sprintf(paramStrings[age_mat_id], "%s", "_age_mat");
 	sprintf(paramStrings[FDMort_id], "%s", "FDM_");

@@ -1561,6 +1561,11 @@ typedef enum {
 	vla_T15_id,
 	Recruit_Period_id,
 	Recruit_Time_id,
+    cohort_recruit_entry_id,
+    larval_queue_extension_id,
+    direct_recruit_entry_id,
+    recruit_outside_id,
+    recruit_qid_id,
     li_a_id,
 	li_b_id,
 	min_li_mat_id,
@@ -4775,6 +4780,8 @@ typedef struct {
     double bycatch_refC; /* Target reference point C (e.g. B60) for bycatch species in tiered harvest rules */
     double bycatch_refD; /* Target reference point D (e.g. B50) for bycatch species in tiered harvest rules */
     double bycatch_lim_ref; /* Limit reference point for bycatch species in assessments and TAC setting */
+    
+    double discardTAC;  /* Discard TAC */
     
     double TAC_multiyr; /* Length of CPUE trend before act on TAC resetting */
 	double TACbound; /* Maxmimum proportional increase in TAC above initial level at start of run */

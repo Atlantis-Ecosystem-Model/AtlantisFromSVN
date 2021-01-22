@@ -1074,6 +1074,10 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
         		FunctGroupArray[sp].scaled_FSPB[cohort] = FunctGroupArray[sp].FSPB[cohort];
         	}
         }
+        
+        FunctGroupArray[sp].speciesParams[recruit_outside_id] = 0;
+        FunctGroupArray[sp].speciesParams[recruit_qid_id] = 0;
+        FunctGroupArray[sp].speciesParams[direct_recruit_entry_id] = 0;
 	}
     
 	bm->predayt = -2.0;
@@ -2379,7 +2383,11 @@ void Free_Migration(MSEBoxModel *bm) {
         free2d(MIGRATION[sp].DEN);
         free2d(MIGRATION[sp].SN);
         free2d(MIGRATION[sp].RN);
-
+        
+        free2d(MIGRATION[sp].MigYOY);
+        free2d(MIGRATION[sp].MigYOY_SN);
+        free2d(MIGRATION[sp].MigYOY_RN);
+        
         free3d(MIGRATION[sp].Box);
 
         free2d(MIGRATION[sp].InitDEN);

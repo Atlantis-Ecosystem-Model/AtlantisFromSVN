@@ -87,7 +87,8 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 				bm->boxes[b].hdsource[k] = 0.0;
 				bm->boxes[b].hdsink[k] = 0.0;
 				bm->boxes[b].eflux[k] = 0.0;
-				bm->boxes[b].vflux[k] = 0.0;
+                if (bm->vert_mix != 1)
+                    bm->boxes[b].vflux[k] = 0.0;  // Note zeroed in vertical_mixing() if vert_mix == 1
 				for (n = 0; n < bm->ntracer; n++)
 					dtr[b][k][n] = 0.0;
 			}

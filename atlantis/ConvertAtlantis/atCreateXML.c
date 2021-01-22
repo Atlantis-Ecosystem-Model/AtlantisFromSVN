@@ -1156,6 +1156,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 					 */
 				case ddepend_move_id:
 				case Recruit_Time_id:
+                case cohort_recruit_entry_id:
 				case spawn_period_id:
 				case age_mat_id:
 				case catcheater_id:
