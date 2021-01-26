@@ -44,6 +44,7 @@
 
 #define SWAP(a,b) swap=(a);(a)=(b);(b)=swap;
 
+
 /* VPA specific routines */
 static void Back_Calc(int ndim, int nchrt, int YrMax, double prm_sp);
 static void VPA_Funk_Val(int ndim, int nchrt, int YrMax, double *SS);
@@ -134,8 +135,9 @@ void Amoeba(MSEBoxModel *bm, int assessing, int sp, double dayt, char* speciesna
 
 			// If returning, put best point and value in slot 1
 			SWAP(y[i],y[ilo]);
-			for(i=0; i<ndim; i++)
+			for(i=0; i<ndim; i++){
 				SWAP(p[0][i],p[ilo][i]);
+			}
 			break;
 		}
 		if (*nfunk >= itmax) {

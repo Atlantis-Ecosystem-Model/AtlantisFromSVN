@@ -133,6 +133,8 @@ typedef struct {
     int isSupplemented;                 /**< True if the group feeds on material outside the model domain */
     int isExternal;                     /**< True if the group uses external population model */
     int isCollisionRisk;                /**< Whether vulnerable to vessel strike */
+    int isComplexMigrator;              /**< Indicates whether has multiple complex migrations overlapping */
+
     int updatedDiet;                    /**< Updated diet being out */
 
     double secondNutrient;
@@ -399,27 +401,31 @@ DemographicStruct *EMBRYO;
 /* Data structure holding migration information for functional groups */
 typedef struct{
 	/* Queue for storing when events will occur - need adult and juvenile entries */
+    int *ActualMigrator;
+    
 	int **Leave_Now;
 	int **Return_Now;
 
 	/* Timing parameters */
 	int **EndDay;
 	int **StartDay;
-	int **Period;
+    int **Period;
+	int **Return_Period;
+    int **Leave_Period;
     int **YearsAway;
+    int **time_away;
+    int **return_stage_prm;
+    int **leave_stage_prm;
+    int **use_stage_prm_done;
+    int **AgeMigrationCheckDone;
 
 	/* Information on queues */
 	int num_in_yr;
 	int num_in_queue;
     int num_in_queue_done;
     int need_mature_return;
-<<<<<<< .mine
     
     int **migrationID;
-||||||| .r6402
-=======
-    int **migrationID;
->>>>>>> .r6457
 
 	/* Properties while migrating - with entries in DEN/SN/RN = cohort * ngene */
 	int **returnstock;
@@ -438,7 +444,15 @@ typedef struct{
 	double **RN;
     double **aging;
     double ***Box;
+    
+    double **MigYOY;
+    double **MigYOY_SN;
+    double **MigYOY_RN;
 
+    /* Needed for aging */
+    int **start_return_chrt;
+    int **end_return_chrt;
+    double **num_aging_event;
 
 }MigrationStruct;
 MigrationStruct *MIGRATION;

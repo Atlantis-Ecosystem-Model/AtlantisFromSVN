@@ -139,7 +139,7 @@ void Manage_Output_Indices(MSEBoxModel *bm) {
  */
 FILE * Init_Performance_Measures_File(MSEBoxModel *bm) {
 	FILE *fid;
-	char fname[BMSLEN];
+	char fname[STRLEN];
 	int sp;
 
 	/** Create filename **/

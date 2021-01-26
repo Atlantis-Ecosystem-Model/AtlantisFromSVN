@@ -174,9 +174,11 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 
 			/* If always active (vs only diurnally active) then adjust accordingly */
 			if (bm->FISHERYprms[nf][fisheriesflagactive_id] == 2)
-				active_scale = 0.5;
-			else
-				active_scale = 1.0;
+				active_scale = 86400.0 / bm->dt;
+            else {
+                active_scale = 1.0;
+            }
+				
 
 			/* Correct for any mismatch in model and tsgenerator dt */
 			active_scale *= ts_dtscale;
@@ -375,9 +377,9 @@ double Calc_Dependent_Discards_For_Species(MSEBoxModel *bm, int sp, int boxkey_i
 	are fine so long as take account of activity of "bycatch species fishery"
 	doing the calling here - i.e. if it calls twice then must halve the result */
 	if(bm->FISHERYprms[nf][fisheriesflagactive_id] == 2)
-		active_scale = 0.5;
+		active_scale = 86400.0 / bm->dt;
 	else
-		active_scale = 1.0;
+        active_scale = 1.0;
 
 	for(i=0; i<bm->K_num_tot_sp; i++){
 		if(FunctGroupArray[i].isFished == TRUE){

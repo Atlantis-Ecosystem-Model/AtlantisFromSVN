@@ -249,8 +249,8 @@ void Harvest_Allocate_FStat_Arrays(MSEBoxModel *bm) {
 void Build_Fishery_Tracers(MSEBoxModel *bm) {
 	int fgIndex, cohort, nf;
 	int diagIndex = 0;
-	char name[100];
-	char longName[100];
+	char name[BMSLEN];
+	char longName[BMSLEN];
 	int FCindex, recCount;
 
 	/* Allocate space for statistics info */

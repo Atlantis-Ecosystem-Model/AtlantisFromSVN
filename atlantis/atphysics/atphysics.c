@@ -301,6 +301,9 @@ void initPhysics(MSEBoxModel *bm) {
 			bm->boxes[b].sm.mindz = bm->minseddz;
 		}
 		readkeyprm_d(pfp, "max_erosion", &bm->max_erosion);
+        
+        if(bm->track_rugosity_arag)
+            readkeyprm_d(pfp, "wgt_georugosity", &bm->wgt_georugosity);
 
 		/* Read bio-irrigation rates */
 		readkeyprm_d(pfp, "bi_dissol_kz", &bm->bi_dissol_kz);

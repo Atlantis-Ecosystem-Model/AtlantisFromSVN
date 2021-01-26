@@ -528,6 +528,7 @@ typedef enum {
 #define nonlin_pH_id 2
 #define lin_pH_id 3
 #define piecewise_pH_id 4
+#define quadratic_pH_id 5
 
 #define ph_no_mort 0
 #define ph_sigmoid_mort 1
@@ -689,6 +690,10 @@ typedef enum {
 #define homerange_move 6
 #define only_ddepend 7
 #define invert_distrib 8
+
+/* Multi-year migration types */
+#define all_cohorts_migrate_per_yr 0
+#define one_cohort_per_yr 1
 
 /* Invertebrate spawning and aging ids */
 #define updatespawn_id 0
@@ -1580,6 +1585,11 @@ typedef enum {
 	vla_T15_id,
 	Recruit_Period_id,
 	Recruit_Time_id,
+    cohort_recruit_entry_id,
+    larval_queue_extension_id,
+    direct_recruit_entry_id,
+    recruit_outside_id,
+    recruit_qid_id,
     li_a_id,
 	li_b_id,
 	min_li_mat_id,
@@ -1672,7 +1682,10 @@ typedef enum {
 	flux_damp_id,
 	num_migrate_id,
     multiyr_mig_id,
-    k_trans_id,
+    flag_multiyr_type_id,
+    stagger_return_id,
+    stagger_years_id,
+	k_trans_id,
 	sp_remin_contrib_id,
 	age_structured_prey_id,
 	p_split_id,
@@ -1743,6 +1756,7 @@ typedef enum {
 	pHsensitive_model_id,
 	pH_constA_id,
 	pH_constB_id,
+    pH_constC_id,
 	KN_pH_id,
 	optimal_pH_id,    
     pHmortstart_id,
@@ -4179,6 +4193,7 @@ typedef struct {
 	double maxseddz; /* Max thickness for any sediment layer */
 	double minseddz; /* Min thickness for any sediment layer */
 	double max_erosion;/* Max erosion thickness per timestep */
+    double wgt_georugosity; /* Weighting for geological component of rugosity */
 	polyline *bnd; /* boundary of the model */
 	Box *boxes; /* array of boxes */
 	Face *faces; /* array of open faces */
@@ -4314,6 +4329,9 @@ typedef struct {
     int flag_old_embryo_init; /* Flag to use the old means of having embryoes carried over from spawning pre-model start */
     int flag_replicate_old_calendar; /* Flag to allow modellers to replicate the results of the old way of doing the aging and spawning calendar dates */
     int flag_sanity_check; /* Flag to trigger sanity checks in the demographic code */
+    int store_aggregate_yoy; /* Flag as to what YOY stored */
+    int store_mig_array; /* Flag to indicate want to store migration arrya */
+
     int flag_area_hab_on_all_growth; /* Flag to indicate to apply area_hab scalar to all growth equations not just primary production */
     
 	/**@name
@@ -4523,6 +4541,8 @@ typedef struct {
 	double **hdpool; /**< Hydrodynamicc exchanges (transports) sinks */
 	double **efluxes; /**< Hydrodynamic exchanges (transports) net horizontal exchange */
 	double **vfluxes; /**< Hydrodynamic exchanges (transports) net vertical exchange */
+    
+    double **init_pH; /**< INitial pH values per box - for calculating acidification */
 	atPhysicsStructure *atPhysicsModule;
 	/*@}*/
 
@@ -4724,8 +4744,10 @@ typedef struct {
 	 dates of recruitmen, migration and land suitability for land use */
     int flag_multiyr_migs; /**< Flag indicating whether multi year migrations are active or not */
     int external_populations; /**< Flag indicating have groups using the external population model */
+    
     int track_rugosity_arag; /**< Flag indicating wheher need rugosity or aragonite saturation related information */
 	int track_pH; /**< A flag to indicate that need a pH variable even if not reading it in from data file */
+    int flag_use_deltaH; /** Flag indicating that using delta H for pHcorr calculations rather than pH */
     
     int K_num_soil_layers;  /**< Number of soil layers */
     int soil_model_active;  /* Flag indicating whether soil model associated with mangroves active */
@@ -4749,6 +4771,7 @@ typedef struct {
 							code because at present effectively assumes 1 sex */
     int K_max_num_move_entries; /**< Maximum number of move entries for any one group so don't need to update with each time step */
     int last_num_move_counter; // For tracking current movement index
+    int K_max_invert_cohorts;  /**< Max number of cohorts for invertebrates - needed for invertebrate movement code */
 
 	// invertebrates like cephalopods and prawns */
 	int K_num_physiochem; /**<Total number of physiochemical properties */
@@ -4812,6 +4835,7 @@ typedef struct {
 	 seasonal temperature sequence correct */
 	int flagmodelArag; /**<Flag indicating whether aragonite note needed (0) provided from time series (1) or calculated using an empirical proxy (2) */
 	int flagmodelpH; /**< Flag indicating whether using pH data or algorithm related to salinity */
+    
 	int flagnut; /**< Flag indicating what form of nutrient limitation to use */
 	int flagmicro; /**< Flag indicating whether to use micro-nutrient limitation or not */
     int flag_arealim_MPB; /**< Flag indicating whether microphytobenthos is area limited or not */
@@ -4843,6 +4867,7 @@ typedef struct {
 	int flagtsforcerecruit; /**< Flag indicating whether there is time series forcing
 	 of recruitment */
     int flag_modify_KWSR; /**< Flag indicating whether scaling or forcing KWSR in recrutiment */
+    int flag_extpop_growth_option; /**< Flag indicating which growth option to use for the external populations */
     
     int norm_larval_distrib; /** Flag indicating whether to normalise recruit distributions or have the potential for recruits to be lost from the system */
     int larvae_connect_only; /** Flag indicating whether want to condition recruit_hdistrib with a connectivity matrix or just use a connectivity matrix */
@@ -4855,7 +4880,7 @@ typedef struct {
     
     int flagconstrain_epiwander; /**< Flag indicating that want to constrain epibenthic wandering */
 
-	int flag_refuge_model; /**< Flag indicating refugia model being used - 0 = none, 1 = original, 2 = rugosity related */
+    int flag_refuge_model; /**< Flag indicating refugia model being used - 0 = none, 1 = original, 2 = rugosity related */
 	int flag_adv_habitat; /**< Flag indicating whether using advanced habitat model with rugosity */
 	int flag_rugosity_model; /**< Which rugosity model to track */
     int flag_georugosity; /**< Whether there is a geological component to rugosity - assumed to be what is read in on initalisation */
@@ -5311,6 +5336,8 @@ typedef struct {
     double bycatch_refC; /* Target reference point C (e.g. B60) for bycatch species in tiered harvest rules */
     double bycatch_refD; /* Target reference point D (e.g. B50) for bycatch species in tiered harvest rules */
     double bycatch_lim_ref; /* Limit reference point for bycatch species in assessments and TAC setting */
+    
+    double discardTAC;  /* Discard TAC */
     
     double TAC_multiyr; /* Length of CPUE trend before act on TAC resetting */
 	double TACbound; /* Maxmimum proportional increase in TAC above initial level at start of run */

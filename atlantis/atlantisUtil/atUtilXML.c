@@ -92,6 +92,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_LOCALRECRUIT", flaglocalrecruit_id, "^flaglocalrecruit", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "Recruitment_Function_PERIOD", Recruit_Period_id, "^Recruit_Period", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "Recruitment_Function_TIME", Recruit_Time_id, "_Recruit_Time$", integer_check, 1.0, SP_AGE_STRUCTURED },
+        { "Recruitment_Entry", cohort_recruit_entry_id, "_cohort_recruit_entry$", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_SPAWN_PERIOD", spawn_period_id, "_spawn_period$", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_KSPA", KSPA_id, "^KSPA_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_FSP", FSP_id, "^FSP_[A-Z]{2,3}$", no_checking, 1.0, SP_AGE_STRUCTURED },
@@ -229,7 +230,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_PH_SENSITIVEMODEL", pHsensitive_model_id, "^pHsensitive_model_", integer_check, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_CONSTA", pH_constA_id, "^pH_constA_", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_CONSTB", pH_constB_id, "^pH_constB_", no_checking, 1.0, SP_NOT_DET },
-		{ "FLAG_PH_MIN", min_pH_id, "^min_pH_", no_checking, 1.0, SP_NOT_DET },
+        { "FLAG_PH_CONSTC", pH_constC_id, "^pH_constC_", no_checking, 1.0, SP_NOT_DET },
+        { "FLAG_PH_MIN", min_pH_id, "^min_pH_", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_MAX", max_pH_id, "^max_pH_", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_KN", KN_pH_id, "KN_pH_", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_PH_OPTIMAL", optimal_pH_id, "^optimal_pH_", no_checking, 1.0, SP_NOT_DET },
@@ -323,6 +325,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		/** Migration parameters */
 		{ "NUM_MIGRATIONS", num_migrate_id, "Migrate$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
         { "NUM_MULTIMIGS", multiyr_mig_id, "MultiyrMigrate$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
+        { "STAGGER_YEARS", stagger_years_id, "_StaggerYears$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
+        { "FLAG_MULTIMIGS_TYPE", flag_multiyr_type_id, "^FlagMultiyrMigType_", integer_check, 1.0, SP_HORIZONATAL_MOVE },
         
 		/** Home range values */
 		{ "FLAG_CHANNEL", flagchannel_id, "", binary_check, 1.0, SP_VERTS }, //TODO This is never used in this code. fix.
@@ -408,6 +412,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_MANG_SIZECOEFFT", size_coefft_id, "_mangrove_size_coefft$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_MANG_SIZEEXP", size_exp_id, "_mangrove_size_exp$", no_checking, 1.0, SP_MANGROVE },
 
+        { "FLAG_MANG_PROD_MU", mangrove_prod_mu_id, "_mangrove_prod_mu$", no_checking, 1.0, SP_MANGROVE },
         { "FLAG_MANG_PROD_MU", mangrove_prod_mu_id, "_mangrove_prod_mu$", no_checking, 1.0, SP_MANGROVE },
         { "FLAG_MASS_WOOD", mass_per_area_wood_id, "_mass_per_area_wood$", no_checking, 1.0, SP_MANGROVE },
 		{ "FLAG_AREA_WOOD", area_per_mass_id, "_area_per_mass$", no_checking, 1.0, SP_MANGROVE },

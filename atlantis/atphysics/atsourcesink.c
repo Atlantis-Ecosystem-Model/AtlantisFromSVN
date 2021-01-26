@@ -86,10 +86,11 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 {
 	int s = 0;
 	int i = 0;
+    int index;
 	int variableIndex; /* The index of the point source variable in the change arrays. This allows for the
 	 fact that we are not going to scale the time variable - so there is no space for it in the change arrays */
 	double vol = 0;
-	double nut_scale = 0.0, ask_t;
+	double nut_scale = 0.0, end_date, ask_t;
 	//static FILE *inpfp = NULL;
 	//static double *totinp;
     
@@ -196,6 +197,29 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 
 					if (bm->nutrientChange) {
                         nut_scale = Get_PSS_Scalar(bm, s, variableIndex);
+						/* Loop over each possible change */
+						for (index = 0; index < bm->pss[s].numPssChanges; index++) {
+							if (bm->pss[s].pssChange[index][variableIndex] && (bm->t >= (bm->pss[s].pssStart[index][variableIndex] * 86400.0))) {
+								/* Must correct nutrient change period into seconds as that's what bm works in */
+								end_date = (bm->pss[s].pssPeriod[index][variableIndex] + bm->pss[s].pssStart[index][variableIndex]) * 86400.0;
+
+								if ((strcasecmp(pss->ts.varname[variableIndex], "Si") == 0) || (bm->pss[s].pssMult[index][variableIndex] == 1.0)) {
+									nut_scale = nut_scale * 1.0;
+								} else if (end_date < bm->t) {
+									if (bm->pulsechange) {
+										// Nothing to do as simply * 1.0
+									} else {
+										nut_scale = nut_scale * bm->pss[s].pssMult[index][variableIndex];
+									}
+								} else {
+                                    if (bm->t == (bm->pss[s].pssStart[index][variableIndex])) {
+                                        // Nothing to do as simply * 1.0
+                                    } else {
+                                        nut_scale = nut_scale * (bm->pss[s].pssMult[index][variableIndex] * ((bm->t - (bm->pss[s].pssStart[index][variableIndex] * 86400.0)) / (bm->pss[s].pssPeriod[index][variableIndex] * 86400.0)));
+                                    }
+								}
+							}
+						}
 					}
 					if (verbose > 1) {
 						if (nut_scale != 1.0) {

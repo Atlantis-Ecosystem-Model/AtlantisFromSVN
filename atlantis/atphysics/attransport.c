@@ -87,12 +87,13 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
                 bm->boxes[b].hdsource[k] = 0.0;
                 bm->boxes[b].hdsink[k] = 0.0;
                 bm->boxes[b].eflux[k] = 0.0;
-                bm->boxes[b].vflux[k] = 0.0;
+                if (bm->vert_mix != 1)
+                    bm->boxes[b].vflux[k] = 0.0;  // Note zeroed in vertical_mixing() if vert_mix == 1
                 for (n = 0; n < bm->ntracer; n++)
                     dtr[b][k][n] = 0.0;
             }
         }
-        
+
         /* Loop over each box to check exchanges
          * FIX - This shouldn't necessarily be done
          * each time through the loop. This really needs
@@ -108,6 +109,60 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
                 warn("Decreasing numlayers in box %d to %d (from %d)\n", b, bp->nz, bp->numlayers);
                 bp->numlayers = bp->nz;
             }
+
+            /* Loop through water column */
+            if (!bm->cascade_flows)
+                totnz = bp->nz;
+            else
+                totnz = bm->wcnz;
+
+			for (k = 0; k < totnz; k++) {
+				double dv = 0.0;
+				/* Loop over destination cells */
+				for (d = 0; d < bm->hd.dsize; d++) {
+					if ((bp->edge_type == 2) && (bm->hd.exch[b][k][d] < 0)) // Reflective
+						exchange_amt = -bm->hd.exch[b][k][d];
+					else if ((bp->edge_type == 1) && (bm->hd.exch[b][k][d] > 0)) // Absorptive
+						exchange_amt = -bm->hd.exch[b][k][d];
+					else
+						exchange_amt = bm->hd.exch[b][k][d]; // Standard (everything else)
+
+					/* correct any difference in timesteps */
+					if (bm->hd.b[b][k][d] >= 0)
+						dv += dt * exchange_amt / bm->hd.dt;
+				}
+				/* Identify layer to consider - assume cascade happens in bottom water-layer*/
+				if (totnz > bp->nz) {
+					diffnz = totnz - bp->nz;
+					startk = k - diffnz;
+					if (startk < 0)
+						startk = 0;
+				} else
+					startk = k;
+				if (dv > bp->volume[startk]) {
+					/* More water going out of box than was in it!! */
+					if (verbose > 1){
+						fprintf(stderr, "transport: Exchange %f greater than volume %f at box %d k = %d\n", dv, bp->volume[startk], b, startk);
+						//abort();
+					}
+					/* Scale the exchanges to correct the problem. */
+					for (d = 0; d < bm->hd.dsize; d++) {
+						if (bm->hd.b[b][k][d] >= 0)
+							bm->hd.exch[b][k][d] *= (0.999999 * bp->volume[startk]) / dv;
+					}
+				}
+			}
+		}
+
+		/* Determine coefficient of scaling for exchanges (to correct for hyperdiffusion problem) */
+		if (bm->scale_transport)
+			k_transcale = bm->prcnt_exchange;
+		else
+			k_transcale = 1.0;
+
+		/* Loop over each box to implement exchanges */
+		for (b = 0; b < bm->nbox; b++) {
+			Box *bp = &bm->boxes[b];
             
             /* Loop through water column */
             if (!bm->cascade_flows)
@@ -335,23 +390,27 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
                         int can_be_moved = 1;
                         double newwat = 0;
                         
+                        
                         /* Check if flag sensitive and then if actually active */
                         if ((bm->do_availflag && !bm->tinfo[n].flagid) || (bm->tinfo[n].partic && !bm->tinfo[n].passive) || !bm->tinfo[n].can_be_moved || !bm->tinfo[n].isUsed || !bm->tinfo[n].dissol || !bm->tinfo[n].isabs){
                             can_be_moved = 0;
                         }
-                        
+
                         //if(strcmp(bm->tinfo[n].name, "MicroNut") == 0)
                         //    printf("trying to transport %s with flagid %d\n", bm->tinfo[n].name, bm->tinfo[n].flagid);
-                        
-                        if (can_be_moved) {
-                            //if(strcmp(bm->tinfo[n].name, "MicroNut") == 0)
-                            //    printf("transporting %s\n", bm->tinfo[n].name);
-                            
-                            newwat = (newwc[b][k][n] * oldvol + dtr[b][k][n]) / newvol;
-                            if ((newwat < 0 && newwc[b][k][n] != bm->min_pool) && (bm->cont_warn || bm->newmonth)) {
-                                //printf("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
-                                warn("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
-                                     bm->tinfo[n].name, newwc[b][k][n], newwat, b, k, oldvol, newvol, dtr[b][k][n]);
+                        //if(strcmp(bm->tinfo[n].name, "Rugosity") == 0)
+                        //    fprintf(bm->logFile, "Time %e %d-%d Rugosity starts %e ", bm->dayt, b, k, newwc[b][k][n]);
+                        //    printf("trying to transport %s with flagid %d\n", bm->tinfo[n].name, bm->tinfo[n].flagid);
+
+						if (can_be_moved) {
+							//if(strcmp(bm->tinfo[n].name, "MicroNut") == 0)
+							//	printf("transporting %s\n", bm->tinfo[n].name);
+
+							newwat = (newwc[b][k][n] * oldvol + dtr[b][k][n]) / newvol;
+							if (newwat < 0 && newwc[b][k][n] != bm->min_pool) {
+								//printf("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
+								warn("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
+										bm->tinfo[n].name, newwc[b][k][n], newwat, b, k, oldvol, newvol, dtr[b][k][n]);
                                 /*fprintf(llogfp,
                                  "transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
                                  bm->tinfo[n].name, newwc[b][k][n], newwat, b, k, oldvol, newvol, dtr[b][k][n]);*/
@@ -366,6 +425,10 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
                         } else {
                             newwat = newwc[b][k][n];
                         }
+                        
+                        //if(strcmp(bm->tinfo[n].name, "Rugosity") == 0)
+                        //    fprintf(bm->logFile, "ends %e\n", newwc[b][k][n]);
+                        
                         newwc[b][k][n] = newwat;
                     }
                 }
@@ -387,18 +450,18 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
             }
         }
         
-        /* Write exports */
-        if (bm->t >= bm->inputs_toutNext){
-            writeExports(bm->atPhysicsModule->expfp, bm, dtr);
-        }
-    }
-    // fclose(expfp);
-    
-    /* Get more hydro data if necessary, so that hydro time
-     * is updated appropriately
-     */
-    if (bm->hd.tleft <= 0)
-        get_hydro(bm);
+		/* Write exports */
+		if (bm->t >= bm->inputs_toutNext){
+			writeExports(bm->atPhysicsModule->expfp, bm, dtr);
+		}
+	}
+	// fclose(expfp);
+
+	/* Get more hydro data if necessary, so that hydro time
+	 * is updated appropriately
+	 */
+	if (bm->hd.tleft <= 0)
+		get_hydro(bm);
     
 }
 

@@ -157,7 +157,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 	int fgIndex, cohort, contamIndex;
 	int size = 0;
 	int index = 0;
-	char str[100];
+	char str[STRLEN*2];
     int isforced = 0;
     int tracerIndex;
     
@@ -450,7 +450,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
  *
  */
 void Build_EPI_NameList(MSEBoxModel *bm) {
-	char str[100];
+	char str[STRLEN*2];
 	int size = 1, fgIndex, index = 0, cohort, contamIndex;
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
@@ -667,8 +667,8 @@ void Ecology_Allocate_Diag_Arrays(MSEBoxModel *bm) {
 void Build_Diagnostic_NameList(MSEBoxModel *bm) {
 	int fgIndex, cohort;
 	int diagIndex = 0;
-	char name[100];
-	char longName[100];
+	char name[BMSLEN];
+	char longName[BMSLEN];
 
 	/* Allocate space for diagnostic info */
 	if ((bm->dinfo = (DiagInfo *) malloc((size_t)bm->ndiag * sizeof(DiagInfo))) == NULL)

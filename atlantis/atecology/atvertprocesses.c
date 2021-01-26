@@ -374,7 +374,7 @@ double Ecology_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, doub
  *	habitat requirements with maturity state
  *
  */
-void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info, double cdepth, FILE *llogfp) {
+void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info, double cdepth, int rugosity_check_done, FILE *llogfp) {
 
 	double Kcov_juv, Bcov_juv, Acov_juv, Kcov_ad, Bcov_ad, Acov_ad, cover;
 	double sp_num_biogen_hab_juv, sp_num_biogen_hab_ad, sp_num_biogen_hab, geo_habitats, tot_habitats;
@@ -385,13 +385,13 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 	int like_coral = 0;
 	double sp_like, step1;
     
-    if (verbose && (bm->dayt >= bm->checkstart))
-        printf("Vertebrate_Assess_Enviro for %s\n", FunctGroupArray[guildcase].groupCode);
-
-    //if(verbose)
-    //    printf("Doing vertebrate_Assess_Enviro for %s in box %d\n", FunctGroupArray[guildcase].groupCode, boxin);
+    /*
+    if(verbose > 1){
+    	printf("Vertebrate_Assess_Enviro for %s\n", FunctGroupArray[guildcase].groupCode);
+    }
+    */
     
-	Box_Rugosity(bm, &bm->boxes[boxin], llogfp);
+	Box_Rugosity(bm, &bm->boxes[boxin], rugosity_check_done, llogfp);
 
 	habitat_dependent = FunctGroupArray[guildcase].isHabDepend;
 	Kcov_juv = FunctGroupArray[guildcase].speciesParams[Kcov_juv_id];

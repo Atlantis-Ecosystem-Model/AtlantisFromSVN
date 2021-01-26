@@ -145,7 +145,7 @@ extern double *regIDi;
 
 extern char *pFCPIN, *pFCWHT, *pFCWHS, *Box_degraded, *regids;
 
-extern double Susp_Sed, cell_depth, DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs, H2Otemp, current_SALT, current_PH, Bact_stim, current_depth, AIRtemp, area_reef, area_flat, area_canyon, area_box, area_soft, eddy_strength, current_SALT, current_PH, LocalRugosity, current_ARAG;
+extern double Susp_Sed, cell_depth, DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs, H2Otemp, current_SALT, current_PH, init_PH, Bact_stim, current_depth, AIRtemp, area_reef, area_flat, area_canyon, area_box, area_soft, eddy_strength, current_SALT, LocalRugosity, current_ARAG;
 
 extern double tot_dyn_sea_area, Enviro_turb, BioirrigEnh, BioturbEnh;
 
@@ -216,7 +216,10 @@ extern double ****spPreyAvail; /** Information about prey availbility for predat
 /* For setup */
 void Create_Update_XRS(MSEBoxModel *bm, FILE *llogfp);
 void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
+void Check_Migration(MSEBoxModel *bm);
+void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int stageIndex);
 void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp);
+void Init_Migration_Age_Check(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp);
 
 int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp);
 int Read_Biology_Stock_Parameters(MSEBoxModel *bm, char *filename);
@@ -246,7 +249,7 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int sp, FILE *llogfp, int init_case);
 void Find_Evolution_Shift(MSEBoxModel *bm, int sp, FILE *llogfp);
 void Set_VERTinfo(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp);
 void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, int nz, double *localWCTracers, FILE *llogfp);
-void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info, double cdepth, FILE *llogfp);
+void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info, double cdepth, int rugosity_check_done, FILE *llogfp);
 
 double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITAT_TYPES level_id, BoxLayerValues *boxLayerInfo, double DLsed, double DRsed, double DCsed, double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double ***spSPinfo);
 
@@ -293,9 +296,10 @@ void Irrig_and_Turb(MSEBoxModel *bm, double *Irrig, double *Turb);
 void Calculate_Box_Light(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox);
+void Box_Nutrient_Check(MSEBoxModel *bm, Box *pBox);
 
 /* General ecological subroutine prototypes */
-double Get_pHcorr(MSEBoxModel *bm, int sp, double current_pH);
+double Get_pHcorr(MSEBoxModel *bm, int sp, double current_pH, int cbox, int clayer);
 double Get_Scorr(MSEBoxModel *bm, int sp, double current_salt);
 double Get_Tcorr(MSEBoxModel *bm, int sp, double current_temp, double *current_corr);
 double Get_Pollutant_Corrections(MSEBoxModel *bm, int sp, int b);
@@ -424,7 +428,7 @@ void Do_Stocking_Restoration(MSEBoxModel *bm, HABITAT_TYPES habitatType);
 int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp);
 int Load_Imposed_Recruits(MSEBoxModel *bm, FILE *llogfp);
 void Free_Imposed_Recruits(MSEBoxModel *bm);
-
+double Get_Recruit_Size_Forcing(MSEBoxModel *bm, int species, int do_debug, FILE *llogfp);
 double Get_Imposed_MultRecruits(MSEBoxModel *bm, int guildcase, int do_debug, int boxkey_id, FILE *llogfp);
 
 void 	Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) ;
@@ -433,14 +437,12 @@ void 	Setup_Change_Indicies(MSEBoxModel *bm, TimeSeries *ts, int index);
 double  Get_Biomass_Correction(MSEBoxModel *bm, int sp, HABITAT_TYPES habitatType);
 void 	Check_Layer_Initial_Biomass(MSEBoxModel *bm);
 
-void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int stageIndex);
-
 /* Evolution reporting functions */
 FILE * Init_Evol_File(MSEBoxModel *bm);
 void Write_Evolution(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 
 /* Coral related routines */
-void Box_Rugosity(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
+void Box_Rugosity(MSEBoxModel *bm, Box *pBox, int rugosity_check_done, FILE *llogfp);
 void BoundRugosity(MSEBoxModel *bm, double *tracerArray);
 void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double SPmax, double IRR, double area_hab, double E_SP, double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR, double DLsed, double DRsed, double Si, double sed_level, double ***spGRAZEinfo);
 void Coral_Limiting_Growth_Factors(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double sed_level);

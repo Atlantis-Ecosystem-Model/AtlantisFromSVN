@@ -1416,7 +1416,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 				boxLayerInfo->localSEDFlux, boxLayerInfo->localEPIFlux, llogfp);
 
 		Textfile_Dump(bm, llogfp);
-		quit("Got an QNAN result box: %d, layer: %d on day: %e wcFlux: %e, volume = %e\n", bm->current_box, bm->current_layer, bm->dayt, wcFlux,
+        quit("Water_Column_Box: Got an QNAN result box: %d, layer: %d on day: %e wcFlux: %e, volume = %e\n", bm->current_box, bm->current_layer, bm->dayt, wcFlux,
 				bm->boxes[bm->current_box].volume[bm->current_layer]);
 
 	}
@@ -2086,7 +2086,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 				boxLayerInfo->localEPIFlux, llogfp);
 
 		Textfile_Dump(bm, llogfp);
-		quit("Got an QNAN result box: %d, layer: %d on day: %e, smflux: %e\n", bm->current_box, bm->current_layer, bm->dayt, smFlux);
+        quit("Sediment_Box: Got an QNAN result box: %d, layer: %d on day: %e, smflux: %e\n", bm->current_box, bm->current_layer, bm->dayt, smFlux);
 	}
 
 	free1d(initialBiomass);
@@ -3051,6 +3051,9 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
                 
                 if (!coastal_box) {
                     boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = 0;
+                    for (cohort = 0; cohort < FunctGroupArray[guild].numCohortsXnumGenes; cohort++) {
+                        boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]] = 0;
+                    }
                 } else {
                     switch (bm->flag_wetlands_model) { // 0 = off, 1 = simple, 2 = complex
                         case 0:
@@ -3352,7 +3355,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 				boxLayerInfo->localWCFlux, boxLayerInfo->localSEDFlux, boxLayerInfo-> localEPIFlux, llogfp);
 
 		Textfile_Dump(bm, llogfp);
-		quit("Got an QNAN result box: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n", bm->current_box, bm->dayt, wcFlux, smFlux, epiFlux, TotFlux);
+        quit("Epibenthic_Box: Got an QNAN result box: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n", bm->current_box, bm->dayt, wcFlux, smFlux, epiFlux, TotFlux);
 	}
 
 	/* Free up the arrays used in this function */
@@ -3816,7 +3819,7 @@ void Ice_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *l
 				boxLayerInfo->localEPIFlux, llogfp);
 
 		Textfile_Dump(bm, llogfp);
-		quit("Got an QNAN result box: %d, layer: %d on day: %e, iceflux: %e\n", bm->current_box, bm->current_layer, bm->dayt, iceFlux);
+        quit("Ice_box: Got an QNAN result box: %d, layer: %d on day: %e, iceflux: %e\n", bm->current_box, bm->current_layer, bm->dayt, iceFlux);
 	}
 
 	free1d(initialBiomass);

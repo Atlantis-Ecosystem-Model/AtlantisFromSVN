@@ -309,13 +309,15 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 		sprintf(code, "%s", FunctGroupArray[guild].groupCode);
 
 
+    /*
 	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
 		fprintf(llogfp,
 				"Coral_Consumer_Activities, guild = %s, sp = %.20e, E_SP = %.20e, EDL_SP = %.20e, EDR_SP = %.20e, bact_DL = %.20e, bact_DR = %.20e, sedbact_DL = %.20e, sedbact_DR = %.20e, PB_scale = %.20e, BB_scale = %.20e, mL_other = %.20e, SPgrazeLive = %.20Le, FDL_SP = %.20e, DL = %.20e, DR = %.20e, DLsed = %.20e, DRsed = %.20e\n\n ",
 				code, SP, E_SP, EDL_SP, EDR_SP, bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale, BB_scale, mL_other,
 				FunctGroupArray[guild].GrazeLive[cohort], FDL_SP, DL, DR, DLsed, DRsed);
 	}
-
+     */
+    
 	SPgrazeDR = 0.0;
 	SPgrazeDL = 0.0;
 
@@ -394,6 +396,7 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	FunctGroupArray[guild].prodnDL[cohort] += SPprodnDET * FDL_SP;
 	FunctGroupArray[guild].prodnDR[cohort] += SPprodnDET * (1.0 - FDL_SP);
 
+    /*
 	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
 		fprintf(llogfp,
 				"Time: %e, Coral_Consumer_Activities outcomes: guild = %s, SP = %.20e, SPgrazePB = %.20e, SPgrazeBB = %.20e, GrazeLive = %.20Le, mortality = %.20e, grazing = %.20e, growth = %.20e, releaseNH = %.20e, prodnDL = %.20e, prodnDR = %.20e\n",
@@ -402,7 +405,7 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 				FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].releaseNH[cohort],
 				FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].prodnDR[cohort]);
 	}
-
+     */
 
 	return;
 }
@@ -420,7 +423,7 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
     double timestep_correction = FunctGroupArray[guild].speciesParams[Mdt_id] / 86400;
 	double amt_recovering, period_effect, prop_bleaching, lost_biom, dead_biom;
     double bleach_mort_rate = FunctGroupArray[guild].speciesParams[mBleach_id];
-	double bleach_rate = FunctGroupArray[guild].speciesParams[bleaching_rate_id];
+	double bleach_rate = FunctGroupArray[guild].speciesParams[bleaching_rate_id] * FunctGroupArray[guild].speciesParams[Mdt_id];
 	double recovery_rate = FunctGroupArray[guild].speciesParams[bleach_recovery_rate_id];
 	double temp_shift_rate = FunctGroupArray[guild].speciesParams[bleach_tempshift_id];
 	double grow_shift_rate = FunctGroupArray[guild].speciesParams[bleach_growshift_id];
@@ -430,20 +433,24 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
     double min_bleach_salt_sp = FunctGroupArray[guild].speciesParams[min_bleach_salt_id];
     double max_bleach_salt_sp = FunctGroupArray[guild].speciesParams[max_bleach_salt_id];
     //double min_bleach_temp_sp = FunctGroupArray[guild].speciesParams[min_bleach_temp_id];
-    int day_part = bm->flagday; // 1 = day time, 0 = night time
     int do_DHW_now = 1;
+    int sp_active = (int) (FunctGroupArray[guild].speciesParams[flagactive_id]);
     
-    
-    if (bm->dt < 86400) {
-        if (!day_part)
-            do_DHW_now = 0;   // Don't do it at night - want it in the day time if have night and day
+    if (bm->dt < 86400) {  // Assumes 1 = day time, 0 = night time
+        if (sp_active == 2) { /* No preference for night or day */
+            if(!bm->flagday)
+                do_DHW_now = 0;   // Don't do it at night - want it in the day time if have night and day
+        } else if (sp_active != bm->flagday) {  /* Base it on when active */
+            do_DHW_now = 0;
+        }
     }
+    
     if (cohort || (it_count > 1)) {
-        // Only want it for the youngest and in the first iteration pof the adaptive
+        // Only want it for the youngest - as then know done for all - and in the first iteration of the adaptive
         // timestep as don't need to do it for every age group as the answer is identical for all
         do_DHW_now = 0;
     }
-
+    
 	/* Look at past week of temperatures - if 1-2 deg C above threshold temperature then
 	 * flag as "degree heating week", if get a month of those (i.e. 4 continuous weeks)
 	 * then bleach with associated mortality and biomass (non-terminal) losses.
@@ -451,6 +458,9 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 
 	/** Update the current temperature status **/
 	if(do_DHW_now) {
+        if (bleach_rate < 0.0) // Sanity check - needed here as used later in a couple of spots - for temperature and salinity so better than 2 tests there
+            bleach_rate = 0.0;
+        
         bleaching_has_occurred[guild] = 0; // Reinit
         
 		//Update the sum by removing the first entry
@@ -476,13 +486,24 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 		CORALREEF[sp_id].DHWsum[bm->current_box] += CORALREEF[sp_id].DHWqueue[bm->current_box][d];
 	}
     
+    /*
+    if(bm->newweek) {
+        fprintf(bm->logFile, "Time %e box %d, group %s-%d, it_count: %d do_DHW_now %d DHWsum: %e, DHW_thresh: %e H2Otemp: %e local_temp_thresh : %e\n", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, cohort, it_count, do_DHW_now, CORALREEF[sp_id].DHWsum[bm->current_box], FunctGroupArray[guild].speciesParams[DHW_thresh_id], H2Otemp, local_temp_thresh);
+    }
+    */
+    
 	/* See if potential bleaching event triggered */
 	if(CORALREEF[sp_id].DHWsum[bm->current_box] > FunctGroupArray[guild].speciesParams[DHW_thresh_id]) {
 
 		/* Find proportion bleaching */
 		period_effect = CORALREEF[sp_id].DHWsum[bm->current_box] - FunctGroupArray[guild].speciesParams[DHW_thresh_id]; // i.e. how much it exceeds the threshold by
 		prop_bleaching = bleach_rate * (1.0 + period_effect);
+        if(prop_bleaching < 0.0)
+            prop_bleaching = 0.0;
+        
 		CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] -= prop_bleaching;
+        if(CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] < 0.0)
+            CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] = 0.0;
         
        // Sanity check - could be much greater > 1.0 from calculations if super high temperature
         if (prop_bleaching > 1.0)
@@ -495,29 +516,30 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 		dead_biom = polyp_biom * prop_bleaching * bleach_mort_rate;
 
 		/* Update diagnostics - so sum of effects of host cohort plus an zooxanthellae lost from within it */
-		bm->calcMLinearMort[guild][current_id] += (lost_biom + dead_biom);
-		FunctGroupArray[guild].mortality[cohort] += (lost_biom + dead_biom);
-		bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += ((lost_biom + dead_biom) * FunctGroupArray[guild].speciesParams[Mdt_id]);
+		bm->calcMLinearMort[guild][current_id] += ((lost_biom + dead_biom) / FunctGroupArray[guild].speciesParams[Mdt_id]);  // As will be * dt at anotehr step
+		FunctGroupArray[guild].mortality[cohort] += ((lost_biom + dead_biom) / FunctGroupArray[guild].speciesParams[Mdt_id]); // As will be * dt at anotehr step
+		bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (lost_biom + dead_biom); // As already * Mdt_id
 
-		/**/
-		if(bm->current_box == bm->checkbox){
-
-			fprintf(bm->logFile, "box %d, group %s, it_count = %d\n ", bm->current_box, FunctGroupArray[guild].groupCode, it_count);
-			fprintf(bm->logFile, "CORALREEF[sp_id].DHWsum[bm->current_box] = %e, period_effect= %e, prop_bleaching = %e, bleach_rate= %e\n",
-					CORALREEF[sp_id].DHWsum[bm->current_box], period_effect, prop_bleaching, bleach_rate);
-			fprintf(bm->logFile, "lost_biom = %e, dead_biom =%e\n", lost_biom, dead_biom);
-			fprintf(bm->logFile, " FunctGroupArray[guild].speciesParams[DHW_thresh_id] = %e\n",  FunctGroupArray[guild].speciesParams[DHW_thresh_id]);
-			fprintf(bm->logFile, "FunctGroupArray[%s].mortality[%d]= %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].mortality[cohort]);
-			fprintf(bm->logFile, "CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] = %e\n", CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box]);
-			fprintf(bm->logFile, "zooxanth_biom = %e\n", zooxanth_biom);
-			fprintf(bm->logFile, "timestep_correction = %e\n", timestep_correction);
-			fprintf(bm->logFile, "FunctGroupArray[guild].speciesParams[Mdt_id] = %e\n", FunctGroupArray[guild].speciesParams[Mdt_id]);
-			//abort();
-		}
-        /**/
-        
         bleaching_has_occurred[guild] = 1;
 
+		/**
+         if(bm->current_box == 8){
+
+			fprintf(bm->logFile, "Time %e box %d, %s-%d, it_count = %d ", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, cohort, it_count);
+			fprintf(bm->logFile, "DHWsum = %e, period_effect= %e, prop_bleaching = %e, bleach_rate= %e ",
+					CORALREEF[sp_id].DHWsum[bm->current_box], period_effect, prop_bleaching, bleach_rate);
+			fprintf(bm->logFile, "lost_biom = %e, dead_biom =%e\n", lost_biom, dead_biom);
+			fprintf(bm->logFile, "Time %e box %d, group %s, FunctGroupArray[guild].speciesParams[DHW_thresh_id] = %e ", bm->dayt, bm->current_box, FunctGroupArray[guild].groupCode, FunctGroupArray[guild].speciesParams[DHW_thresh_id]);
+			fprintf(bm->logFile, "FunctGroupArray[%s].mortality[%d]= %e ", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].mortality[cohort]);
+			fprintf(bm->logFile, "PropUnBleached = %e ", CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box]);
+			fprintf(bm->logFile, "zooxanth_biom = %e polyp_biom = %e sp_biom = %e ", zooxanth_biom, polyp_biom, sp_biom);
+			fprintf(bm->logFile, "timestep_correction = %e ", timestep_correction);
+            fprintf(bm->logFile, "Mdt = %e bleaching_has_occurred: %d\n", FunctGroupArray[guild].speciesParams[Mdt_id], bleaching_has_occurred[guild]);
+			//abort();
+		}
+        **/
+        
+ 
 	}
     
     /* Salinity related bleaching 
@@ -527,7 +549,10 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
         
         /* Find proportion bleaching */
         prop_bleaching = bleach_rate;
+        
         CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] -= prop_bleaching;
+        if(CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] < 0.0)
+            CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] = 0.0;
         
         // Sanity check - could be much greater > 1.0 from calculations if super high temperature
         if (prop_bleaching > 1.0)
@@ -540,17 +565,17 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
         dead_biom = polyp_biom * prop_bleaching * bleach_mort_rate;
         
         /* Update diagnostics - so sum of effects of host cohort plus an zooxanthellae lost from within it */
-        bm->calcMLinearMort[guild][current_id] += (lost_biom + dead_biom);
-        FunctGroupArray[guild].mortality[cohort] += (lost_biom + dead_biom);
-        bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += ((lost_biom + dead_biom) * FunctGroupArray[guild].speciesParams[Mdt_id]);
+        bm->calcMLinearMort[guild][current_id] += ((lost_biom + dead_biom) / FunctGroupArray[guild].speciesParams[Mdt_id]);  // As will be * dt at anotehr step
+        FunctGroupArray[guild].mortality[cohort] += ((lost_biom + dead_biom) / FunctGroupArray[guild].speciesParams[Mdt_id]);  // As will be * dt at anotehr step
+        bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (lost_biom + dead_biom); // As already * Mdt_id
         
         bleaching_has_occurred[guild] = 1;
         
-        /*
-         if((bm->current_box == bm->checkbox) && (guild == 56)){
-         fprintf(llogfp, "Time: %e box%d-%d %s-%d mort: %e lost_biom: %e dead_biom: %e current_SALT: %e min_bleach_salt_sp: %e, max_bleach_salt_sp: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].mortality[cohort], lost_biom, dead_biom, current_SALT, min_bleach_salt_sp, max_bleach_salt_sp);
-         }
-         */
+        /**
+         //if((bm->current_box == bm->checkbox) && (guild == 56)){
+        fprintf(llogfp, "Time: %e box%d-%d %s-%d mort: %e lost_biom: %e dead_biom: %e current_SALT: %e min_bleach_salt_sp: %e, max_bleach_salt_sp: %e bleaching_has_occurred: %d\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].mortality[cohort], lost_biom, dead_biom, current_SALT, min_bleach_salt_sp, max_bleach_salt_sp, bleaching_has_occurred[guild]);
+         //}
+         **/
     }
 
 	/* Deal with any recovery of zooxanthellae by host polys post bleaching */
@@ -613,7 +638,8 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
 	rug_erode = 0;
     
     if(!sp_level_calc) {
-        if ( bm->flag_rugosity_model == cover_sum_rugosity ) {  /* Simple empirical relationship based on area cover */
+        switch (bm->flag_rugosity_model) {
+        case cover_sum_rugosity:  /* Simple empirical relationship based on area cover */
             rug_space = 0.0;
             rug_correction = 0.0;
             for(sp = 0; sp < bm->K_num_tot_sp; sp++){
@@ -638,10 +664,9 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
             ans = rug_space / (rug_correction + small_num);
             
             if (bm->flag_georugosity)
-                ans += bm->boxes[bm->current_box].base_rugosity;
-
-        } else if (bm->flag_rugosity_model == bozec_rugosity ) { /* Based on equations from Bozec et al 2014 GCB */
-
+                ans +=  bm->wgt_georugosity * bm->boxes[bm->current_box].base_rugosity;
+            break;
+        case bozec_rugosity: /* Based on equations from Bozec et al 2014 GCB */
             // Get 2D and 3D area of the reef(s) in the box
             pa_reef = 0.0;
             sa_reef = 0.0;
@@ -650,10 +675,11 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                 if ((FunctGroupArray[sp].isCover == TRUE) && ((FunctGroupArray[sp].groupType == CORAL) || (FunctGroupArray[sp].groupType == SPONGE))) {
                     pa_reef += bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box] * FunctGroupArray[sp].speciesParams[max_colony_diam_id];
 
+                    /*
                     if(bm->newmonth)
                         fprintf(llogfp, "Time: %e box %d %s pa_reef: %e coveramt: %e max_colony_diam: %e\n",
                             bm->dayt, bm->current_box, FunctGroupArray[sp].groupCode, pa_reef, bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box], FunctGroupArray[sp].speciesParams[max_colony_diam_id]);
-                    
+                    */
                     for (nc = 0; nc < FunctGroupArray[sp].numCohortsXnumGenes; nc++) {
                         this_stage = FunctGroupArray[sp].cohort_stage[nc];
 
@@ -673,10 +699,11 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                         step3 = (8.0 * 3.141592654 / 3.0) * step1 * step1 * step2;
                         sa_reef += step3;
                         
+                        /*
                         if(bm->newmonth)
                             fprintf(llogfp, "Time: %e box %d %s-%d cheight_a: %e cheight: %e cdiam: %e step1 %e step2 %e step3 %e sa_reef: %e\n",
                                 bm->dayt, bm->current_box, FunctGroupArray[sp].groupCode, nc, cheight_a, cheight, cdiam, step1, step2, step3, sa_reef);
-
+                        */
                     }
                 }
             }
@@ -688,16 +715,22 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
             ans = bm->rugosity_const * reef_index;
             
             if (bm->flag_georugosity)
-                ans += bm->boxes[bm->current_box].base_rugosity;
+                ans +=  bm->wgt_georugosity * bm->boxes[bm->current_box].base_rugosity;
             
+            /*
             if(bm->newmonth)
                 fprintf(llogfp, "Time: %e box %d rugosity: %e rugosity_const: %e reef_index: %e sa_reef: %e pa_reef %e\n",
                     bm->dayt, bm->current_box, ans, bm->rugosity_const, reef_index, sa_reef, pa_reef);
-            
+            */
+                
+            break;
+        default:
+            break;
         }
     } else {
         if (!bm->current_layer) {
-            if ( bm->flag_rugosity_model == mechanistic_rugosity ) { /* Model details from Blackwood et al 2011 */
+            switch (bm->flag_rugosity_model) {
+                case mechanistic_rugosity: /* Model details from Blackwood et al 2011 */
                 rate_rug_growth = FunctGroupArray[guild].cohortSpeciesParams[stage][rugosity_inc_id] * 86400.0; // Note that the 86400.0 is used here as the rug_growth_rate is s-1 but growth rate is too so was getting s-2 in effect - TODO: May need some more thought
                 
                 // Rugosity increase due to growth, related to size-based cohort so get greater increase of rugosity due to growth of largest (height wise) coral stages
@@ -713,14 +746,15 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                 /**
                 if(bm->newmonth){
                     fprintf(llogfp, "Time %e box%d-%d rugosity: %e rug_growth: %e rug_erode: %e\n", bm->dayt, bm->current_box, bm->current_layer,
-                            boxLayerInfo->localWCFlux[Rugosity_i], rug_growth, rug_erode);
+                           bm->boxes[bm->current_box].base_rugosity, rug_growth, rug_erode);
                     fprintf(llogfp, "Time %e box%d-%d growth: %e rate_rug_growth: %e rug_erode: %e, rug_eaten: %e, propunbleached: %e erode_param: %e mort: %e mort_erodparam: %e\n", bm->dayt, bm->current_box, bm->current_layer,
                             FunctGroupArray[guild].growth[cohort], rate_rug_growth,
                             CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box] * FunctGroupArray[guild].speciesParams[rug_erode_id],
                             CORALREEF[sp_id].RugosityEaten[cohort][bm->current_box], CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box], FunctGroupArray[guild].speciesParams[rug_erode_id], FunctGroupArray[guild].mortality[cohort], FunctGroupArray[guild].speciesParams[rug_bleacherode_id]);
                 }
                 **/
-            } else if ( bm->flag_rugosity_model == blackwood_rugosity ) {  /* Model details from Blackwood et al 2011 */
+                break;
+            case blackwood_rugosity:  /* Model details from Blackwood et al 2011 */
                 rate_rug_growth = FunctGroupArray[guild].cohortSpeciesParams[stage][rugosity_inc_id];
                 // Note no rate_rug_growth * 86400.0 here (unlike above) as not being multiple by the coral growth rate so does need to be a per second rate
                 
@@ -731,8 +765,8 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                 rug_erode =  FunctGroupArray[guild].speciesParams[rug_erode_id] * (1.0 - CORALREEF[sp_id].PropUnBleached[cohort][bm->current_box]) * (LocalRugosity - 1.0);
                 
                 ans = (rug_growth - rug_erode);
-
-            } else if ( bm->flag_rugosity_model == bioerosion_rugosity ) { /* Blackwood model et al 2011 updated for sponge bioeroders */
+                break;
+            case bioerosion_rugosity: /* Blackwood model et al 2011 updated for sponge bioeroders */
                 rate_rug_growth = FunctGroupArray[guild].cohortSpeciesParams[stage][rugosity_inc_id]; // rugosity growth for this species
                 rate_rug_erode = FunctGroupArray[guild].speciesParams[rug_erode_id]; // amount of rugosity contributed by this species eroded by everything that is not a sponge or a grazer (e.g. worms, microborers, bivalves)
                 rate_rug_erode_sponge = FunctGroupArray[guild].speciesParams[rug_erode_sponge_id]; // amount of rugosity contributed by this species eroded by sponges
@@ -764,11 +798,69 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                 //ans = (delta_rug + LocalRugosity) - rug_erode_grazers;
                 ans = delta_rug - rug_erode_grazers;   // Exclude LocalRugosity as returning a flux so that will be added to LocalRugosity anyways                
                 
+                break;
+            case bozec_rugosity: /* Based on equations from Bozec et al 2014 GCB */
+                // Get 2D and 3D area of the reef(s) in the box
+                pa_reef = 0.0;
+                sa_reef = 0.0;
+                    
+                for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+                    if ((FunctGroupArray[sp].isCover == TRUE) && ((FunctGroupArray[sp].groupType == CORAL) || (FunctGroupArray[sp].groupType == SPONGE))) {
+                        pa_reef += bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box] * FunctGroupArray[sp].speciesParams[max_colony_diam_id];
+                        
+                        /*
+                        if(bm->newmonth)
+                        fprintf(llogfp, "Time: %e CASE2 box %d-%d %s pa_reef: %e coveramt: %e max_colony_diam: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, pa_reef, bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box], FunctGroupArray[sp].speciesParams[max_colony_diam_id]);
+                        */
+                        
+                        for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
+                            this_stage = FunctGroupArray[sp].cohort_stage[cohort];
+                                
+                            cheight_a = FunctGroupArray[sp].speciesParams[colony_ha_id];
+                            cdiam = FunctGroupArray[sp].cohortSpeciesParams[this_stage][colony_diam_id];
+                                
+                            if (cdiam > (bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box] * FunctGroupArray[sp].speciesParams[max_colony_diam_id]))
+                                cdiam = (bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box] * FunctGroupArray[sp].speciesParams[max_colony_diam_id]);
+                                
+                            cheight = cdiam * cheight_a;
+                                
+                            step1 = cdiam * cdiam / (16.0 * cheight + small_num);
+                            step2 = (16.0 * cheight * cheight / (cdiam * cdiam + small_num)) + 1.0;
+                            step2 = pow(step2, 0.66) - 1.0;
+                            step3 = (8.0 * 3.141592654 / 3.0) * step1 * step1 * step2;
+                            sa_reef += step3;
+                            
+                            /*
+                            if(bm->newmonth)
+                            fprintf(llogfp, "Time: %e CASE 2 box %d-%d %s-%d cheight_a: %e cheight: %e cdiam: %e step1 %e step2 %e step3 %e sa_reef: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort, cheight_a, cheight, cdiam, step1, step2, step3, sa_reef);
+                            */
+                        }
+                    }
+                }
+                    
+                // Get reef index (surface-area-index)
+                reef_index = sa_reef / (pa_reef + small_num);
+                    
+                // Final rugosity relationship from reef_index - note will be directly setting the rugosity not handling it as a flux
+                ans = bm->rugosity_const * reef_index;
+                    
+                if (bm->flag_georugosity)
+                    ans += bm->wgt_georugosity * bm->boxes[bm->current_box].base_rugosity;
+                
+                /*
+                if(bm->newmonth)
+                fprintf(llogfp, "Time: %e CASE2 box %d-%d rugosity: %e rugosity_const: %e reef_index: %e sa_reef: %e pa_reef %e\n", bm->dayt, bm->current_box, bm->current_layer, ans, bm->rugosity_const, reef_index, sa_reef, pa_reef);
+                */
+                    
+                break;
+            default:
+                break;
             }
+        
             
             if (bm->flag_georugosity) {
-                if(ans < bm->boxes[bm->current_box].base_rugosity)
-                    ans = bm->boxes[bm->current_box].base_rugosity;
+                if(ans < (bm->wgt_georugosity * bm->boxes[bm->current_box].base_rugosity))
+                    ans = bm->wgt_georugosity * bm->boxes[bm->current_box].base_rugosity;
             }
         }
     }
@@ -799,6 +891,9 @@ void Destroy_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogf
 	double rate_rug_crumble = bm->FISHERYprms[fishery][rugosity_effect_id] * FunctGroupArray[guild].cohortSpeciesParams[stage][rugosity_dec_id];
 
 	boxLayerInfo->localWCFlux[Rugosity_i] -= (dead_biom * rate_rug_crumble);
+    
+    
+    fprintf(llogfp,"Destroy_Rugosity: Time: %e box%d-%d Rugosity: %e dead_biom: %e rate_rug_crumble: %e\n", bm->dayt, bm->current_box, bm->current_layer, boxLayerInfo->localWCFlux[Rugosity_i], dead_biom, rate_rug_crumble);
 
 }
 

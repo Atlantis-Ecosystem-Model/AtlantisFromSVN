@@ -104,8 +104,7 @@ void partic_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double 
 	/* Skip tracers which are dissolved or not allowed in the sediment or
 	macrobenthos (indicated by particle size).
 	*/
-		if( !(bm->tinfo[n].partic) || !(bm->tinfo[n].insed)
-			|| (bm->tinfo[n].psize >= 1.0) )
+		if( !(bm->tinfo[n].partic) || !(bm->tinfo[n].insed) || (bm->tinfo[n].psize >= 1.0) || !bm->tinfo[n].can_be_moved)
 			continue;
 
 	/* Do diffusion - using simplification of simply moving amounts in
@@ -153,8 +152,7 @@ void expul(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **news
 	/* Skip tracers which are dissolved or not allowed in the sediment or
 	macrobenthos (indicated by particle size).
 	*/
-		if( !(bm->tinfo[n].partic) || !(bm->tinfo[n].insed)
-			|| (bm->tinfo[n].psize >= 1.0) )
+		if( !(bm->tinfo[n].partic) || !(bm->tinfo[n].insed) || (bm->tinfo[n].psize >= 1.0) || !bm->tinfo[n].can_be_moved )
 			continue;
 
 	/* Do expulsion - using simplification of simply moving amounts in
@@ -200,8 +198,7 @@ void mix_in(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **new
 	/* Skip tracers which are dissolved or not allowed in the sediment or
 	macrobenthos (indicated by particle size).
 	*/
-		if( !(bm->tinfo[n].partic) || !(bm->tinfo[n].insed)
-			|| (bm->tinfo[n].psize >= 1.0) )
+		if( !(bm->tinfo[n].partic) || !(bm->tinfo[n].insed) || (bm->tinfo[n].psize >= 1.0) || !bm->tinfo[n].can_be_moved )
 			continue;
 
 	/* Do exhange with surface (mixing) - using simplification of simply moving amounts in

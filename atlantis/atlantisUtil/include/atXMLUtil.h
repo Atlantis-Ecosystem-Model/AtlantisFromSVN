@@ -107,7 +107,6 @@ typedef enum {
 	SP_TIME_AGE = 25,
 	SP_MORT_NOT_PP = 26,
 	SP_NOT_PP = 27,/* All groups except primary producers and detritus */
-<<<<<<< .mine
     SP_POP_LIM = 28,    /* infauna and filter feeders */
     SP_AGE_DIET = 29,
     SP_VERTS_HOME_RANGE = 30,
@@ -132,56 +131,6 @@ typedef enum {
     SP_HORIZONATAL_MOVE_OR_DISTRIB = 49,
     SP_FED = 50,
     SP_SPONGE = 51
-||||||| .r6402
-	SP_AGE_DIET = 28,
-	SP_VERTS_HOME_RANGE = 29,
-	SP_AGE_STRUCTURED_BIOMASS = 30,
-	SP_OVERWINTER = 31,
-	SP_PREDATOR_OR_BACT = 32,  /* All consumer groups plus bacteria */
-	SP_SG = 33,
-	SP_CORAL = 34,
-	//SP_TIER_ASSESSMENT = 35,
-	SP_CULTURED = 36,
-	SP_RUGOSITY = 37,
-	SP_COVER_SED_EP_FF = 38,
-	SP_MANGROVE = 39,
-    SP_MARSH = 40,
-    SP_WETLAND = 41,
-    SP_BENTHOS = 42,
-    SP_CORALBEN = 43,
-    SP_LANDPLANT = 44,
-    SP_MORT_NOT_BACT = 45,
-    SP_OXYGENMORT = 46,
-    SP_POLLUTE_IMPACTED = 47,
-    SP_HORIZONATAL_MOVE_OR_DISTRIB = 48,
-    SP_FED = 49,
-    SP_SPONGE = 50
-=======
-	SP_AGE_DIET = 28,
-	SP_VERTS_HOME_RANGE = 29,
-	SP_AGE_STRUCTURED_BIOMASS = 30,
-	SP_OVERWINTER = 31,
-	SP_PREDATOR_OR_BACT = 32,  /* All consumer groups plus bacteria */
-	SP_SG = 33,
-	SP_CORAL = 34,
-	//SP_TIER_ASSESSMENT = 35,
-	SP_CULTURED = 36,
-	SP_RUGOSITY = 37,
-	SP_COVER_SED_EP_FF = 38,
-	SP_MANGROVE = 39,
-    SP_MARSH = 40,
-    SP_WETLAND = 41,
-    SP_BENTHOS = 42,
-    SP_CORALBEN = 43,
-    SP_LANDPLANT = 44,
-    SP_MORT_NOT_BACT = 45,
-    SP_OXYGENMORT = 46,
-    SP_POLLUTE_IMPACTED = 47,
-    SP_HORIZONATAL_MOVE_OR_DISTRIB = 48,
-    SP_FED = 49,
-    SP_SPONGE = 50,
-	SP_POP_LIM = 51,	/* infauna and filter feeders */
->>>>>>> .r6457
 } ATL_SPECIES_PARAM_TYPES;
 
 

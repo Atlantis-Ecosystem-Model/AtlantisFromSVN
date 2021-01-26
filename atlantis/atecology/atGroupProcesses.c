@@ -1448,14 +1448,13 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 			}
 		}
 
-        Coral_Consumer_Activities(bm, habitatType, llogfp, guild, cohort, initialBiomass, FunctGroupArray[guild].speciesParams[max_id], IRR, area_hab,
-				FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id],
-				bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale, BB_scale, mL_other,
-				FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed, DRsed, Si, sed_level, GRAZEinfo);
-              
+        Coral_Consumer_Activities(bm, habitatType, llogfp, guild, cohort, initialBiomass, FunctGroupArray[guild].speciesParams[max_id], IRR, area_hab, FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id], bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale, BB_scale, mL_other, FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed, DRsed, Si, sed_level, GRAZEinfo);
+                
         Coral_Limiting_Growth_Factors(bm, llogfp, guild, cohort, sed_level);
 
-        boxLayerInfo->localWCFlux[Rugosity_i] = Calculate_Rugosity(bm, guild, cohort, llogfp, 1);
+        boxLayerInfo->localWCTracers[Rugosity_i] = Calculate_Rugosity(bm, guild, cohort, llogfp, 1);
+                
+        //fprintf(llogfp,"Coral_Process: Time: %e box%d-%d %s-%d Rugosity: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, boxLayerInfo->localWCTracers[Rugosity_i]);
 
         Update_Detritus(bm, boxLayerInfo, EPIFAUNA, guild, guild, cohort, llogfp);
 		Update_Debug_Info(bm, boxLayerInfo, EPIFAUNA, guild, cohort, llogfp);
@@ -2289,8 +2288,6 @@ int Mangrove_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
     if (verbose && (bm->dayt >= bm->checkstart))
         printf("Doing Mangrove_Process\n");
 
-    //printf("Doing mangroves in box %d - flag %d coastal_box %e\n", bm->current_box, ((int)(FunctGroupArray[guild].speciesParams[flag_id])), coastal_box);
-    
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && coastal_box) {
         tracerArray = getTracerArray(boxLayerInfo, habitatType);
 		IRR = tracerArray[Light_i];

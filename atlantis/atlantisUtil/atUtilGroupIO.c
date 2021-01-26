@@ -198,7 +198,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 #endif
 
     bm->K_max_num_move_entries = -1;
-	RefDetIndex = -1;
+    bm->K_max_invert_cohorts = 0;  // Initialise as set below
+
+    RefDetIndex = -1;
 	LabDetIndex = -1;
 	SedBactIndex = -1;
 	pelagicBactIndex = -1;
@@ -326,6 +328,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsTAC", &FunctGroupArray[groupIndex].isTAC);
 			Util_XML_Get_Value_String(convertedXMLFileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "GroupType", varStr);
 
+            /* Check fished vs impacted set up */
+            if (FunctGroupArray[groupIndex].isFished && !FunctGroupArray[groupIndex].isImpacted)
+                quit("Util_Read_Functional_Group_XML: you have %s as fished but not impacted, set impacted to 1 for this group to continue please\n", FunctGroupArray[groupIndex].groupCode);
+            
 			/* Find the correct invert type */
 			found = FALSE;
 			for (j = 0; j < (int) (sizeof(groupTypes) / sizeof(GroupTypesStruct)); j++) {
@@ -357,6 +363,12 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 				fprintf(stderr, "\n\nYou have set VerticallyMoves to false in your groups definition file for a vertebrate group %s\n", FunctGroupArray[groupIndex].groupCode);
 				quit("Vertebrate groups must vertically move at present. You can just set the VERTday_ and VERTnight_ values to the same as your initial conditions vertical distribution but you must provide these values.\n");
 			}
+            
+            if (FunctGroupArray[groupIndex].isVertebrate == FALSE){
+                if ((FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes) > bm->K_max_invert_cohorts)
+                    bm->K_max_invert_cohorts = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
+            }
+            
 
 			// Check if coral present
 			if ((FunctGroupArray[groupIndex].groupType == CORAL) || (FunctGroupArray[groupIndex].groupType == SPONGE)) {
@@ -492,7 +504,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		}
 		xmlXPathFreeObject(groupList);
 	}
-
+    
 	xmlFreeDoc(inputDoc);
 	/* Shutdown libxml */
 	xmlCleanupParser();

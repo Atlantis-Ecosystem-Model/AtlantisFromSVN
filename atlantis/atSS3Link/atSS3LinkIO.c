@@ -344,6 +344,7 @@ void Write_Forecast_File(MSEBoxModel *bm, char *dirName, int maxyr, int groupInd
 void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxyr, int groupIndex, int versionID) {
 	FILE *fid;
 	char str[STRLEN];
+	char tempStr[STRLEN];
 	char line1[STRLEN], line2[STRLEN], line3[STRLEN];
 	int seasonIndex, yearIndex, fleetIndex;
 	int index;
@@ -400,12 +401,19 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	strcpy(line3, "");
 
 	for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
-		sprintf(line1, "%sFISHERY%d", line1, fleetIndex + 1);
-		sprintf(line2, "%s0.5 ", line2);
-		sprintf(line3, "%s1 ", line3);
+		sprintf(tempStr, "FISHERY%d", fleetIndex + 1);
+		strcat(line1, tempStr);
+		//sprintf(line1, "%sFISHERY%d", line1, fleetIndex + 1);
+		strcat(line2, "0.5 ");
+		//sprintf(line2, "%s0.5 ", line2);
+		strcat(line3, "1 ");
 
-		if (fleetIndex < (bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id] - 1))
-			sprintf(line1, "%s%%", line1);
+		//sprintf(line3, "%s1 ", line3);
+
+		if (fleetIndex < (bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id] - 1)){
+			//sprintf(line1, "%s%%", line1);
+			strcat(line1, "%%");
+		}
 	}
 
 	fprintf(fid, "%s\n", line1);
@@ -416,8 +424,10 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	strcpy(line2, "");
 
 	for (fleetIndex = 0; fleetIndex < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; fleetIndex++) {
-		sprintf(line1, "%s 1", line1);
-		sprintf(line2, "%s 1", line2);
+		//sprintf(line1, "%s 1", line1);
+		//sprintf(line2, "%s 1", line2);
+		strcat(line1, " 1");
+		strcat(line2, " 1");
 	}
 	fprintf(fid, "%s #_units of catch: 1=bio; 2=num\n", line1);
 	fprintf(fid, "%s #_se of log(catch) only used for init_eq_catch and for Fmethod 2 and 3; use -1 for discard only fleets\n", line2);
@@ -549,10 +559,12 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	//strcpy(emptySex, "");
 
 	for (index = 0; index < (int) bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id]; index++) {
-		if (index == 0)
+		if (index == 0){
 			sprintf(emptySex, "0");
-		else
-			sprintf(emptySex, "%s 0", emptySex);
+		}else{
+			//sprintf(emptySex, "%s 0", emptySex);
+			strcat(emptySex, " 0");
+		}
 	}
 
 	fprintf(fid, "\n");
@@ -664,10 +676,13 @@ void Write_SS_Data_File(MSEBoxModel *bm, char *dirName, char *fileName, int maxy
 	strcpy(emptySex, "");
 
 	for (index = 0; index < (int) bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id]; index++) {
-		if (index == 0)
+		if (index == 0){
 			sprintf(emptySex, "0");
-		else
-			sprintf(emptySex, "%s 0", emptySex);
+		}else{
+			//sprintf(emptySex, "%s 0", emptySex);
+			strcat(emptySex, " 0");
+
+		}
 	}
 
 	/* Need high resolution age sampling data */

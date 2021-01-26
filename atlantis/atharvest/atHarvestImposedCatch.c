@@ -239,9 +239,9 @@ double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 
 	/* If always active (vs only diurnally active) then adjust accordingly */
 	if (bm->FISHERYprms[nf][fisheriesflagactive_id] > 1)
-		active_scale = 0.5;
+		active_scale = bm->dt / 86400.0;
 	else
-		active_scale = 1.0;
+        active_scale = 1.0;
 
 	/* Correct for any mismatch in model and tsgenerator dt */
 	active_scale *= ts_dtscale;

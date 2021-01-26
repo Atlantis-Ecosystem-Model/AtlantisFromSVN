@@ -300,7 +300,7 @@ void Box_Ice_Q10(MSEBoxModel *bm, Box *pBox, int ice_layer, FILE *llogfp)
 
 			sensitive_sp = (int) (FunctGroupArray[sp].speciesParams[flagpHsensitive_id]);
 			FunctGroupArray[sp].Scorr = Get_Scorr(bm, sp, sensitive_sp, current_SALT);
-			FunctGroupArray[sp].pHcorr = Get_pHcorr(bm, sp, sensitive_sp, current_PH);
+			FunctGroupArray[sp].pHcorr = Get_pHcorr(bm, sp, sensitive_sp, current_PH, current_box, current_layer);
 
 			For now just make them 1.0
 			*/

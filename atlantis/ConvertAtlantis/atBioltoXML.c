@@ -711,7 +711,7 @@ void spInvertEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
  </VertebrateFoodAvail>
  */
 void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
-
+	char tempStr[STRLEN];
 	char speciesStr[STRLEN];
 	int i, j, sp;
 	char sedimentValues[STRLEN];
@@ -754,7 +754,10 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	for (sp = 0; sp < (bm->K_num_tot_sp + bm->K_num_detritus); sp++) {
 
 		if (sp < bm->K_num_tot_sp) {
-			sprintf(finalValues, "%s%s%.10e", finalValues, sp>0?" ":"", p[sp]);
+			sprintf(tempStr, "%s%.10e", sp>0?" ":"", p[sp]);
+			strcat(finalValues, tempStr);
+
+			//sprintf(finalValues, "%s%s%.10e", finalValues, sp>0?" ":"", p[sp]);
 		} else {
 			sedimentArray[sp - bm->K_num_tot_sp] = p[sp];
 		}
@@ -777,10 +780,12 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 
 	for(sp = 0; sp < bm->K_num_detritus; sp++){
 		if(tempArray[sp] == 0){
-			sprintf(sedimentValues, "%s%s%e", sedimentValues, sp>0?" ":"", sedimentArray[sp]);
+			sprintf(tempStr, "%s%e", sp>0?" ":"", sedimentArray[sp]);
 		}else{
-			sprintf(sedimentValues, "%s%s%e", sedimentValues, sp>0?" ":"", tempArray[sp]);
+			sprintf(tempStr, "%s%e", sp>0?" ":"", tempArray[sp]);
 		}
+		strcat(sedimentValues, tempStr);
+
 	}
 	trim(sedimentValues);
 
@@ -2012,6 +2017,10 @@ void createPhysicalLim_n_FLagsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xml
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_modify_KWSR",
                                "Flag to indicate whether forcing the size of recruits", "", XML_TYPE_INTEGER,"0");
     
+    if(bm->external_populations)
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_extpop_growth_option",
+                                   "Flag to indicate what external growth option is beign used", "", XML_TYPE_INTEGER,"0");
+    
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_olddiet", "Flag to indicate whether need to reproduce old diet calculation", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseHardFeedingWindow", "Flag to indicate whether using heaviside feeding window or smoother curve", "", XML_TYPE_BOOLEAN,"0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseBiLogisticFeedingWindow", "Flag to indicate whether using the bilogistic (1) or humped (0) smooth window feeding curve", "", XML_TYPE_BOOLEAN,"0");
@@ -2033,6 +2042,8 @@ void createPhysicalLim_n_FLagsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xml
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_macro_model", &bm->flag_macro_model);
     
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_BairdSGcover", "Whether use Baird seagrass cover model", "", XML_TYPE_BOOLEAN,"0");
+
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_BairdSGcover", "Flag indicates whether to use Baird seagrass cover model", "", XML_TYPE_BOOLEAN,"0");
 
 	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_wetlands_model", "Flag indicates which mangrove model to use.", "", XML_TYPE_LOOKUP, "0");
 	lookupNode = Util_XML_Create_Lookup_Node(node);
@@ -2097,14 +2108,15 @@ void createPhysicalLim_n_FLagsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xml
         Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Sigmoid");
         Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "McElhany and Bush style");
         
-        node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_sensitivity_model", "Form of pH sensitivity model", "", XML_TYPE_INTEGER,"0");
-        lookupNode = Util_XML_Create_Lookup_Node(node);
-        Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "None");
-        Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Monod");
-        Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Non-linear");
-        Util_XML_Create_Lookup_Value_Node(lookupNode, "3", "Linear");
-        Util_XML_Create_Lookup_Value_Node(lookupNode, "4", "Piecewise");
-
+        //Deprecated as now a species level parameter
+        //node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_sensitivity_model", "Form of pH sensitivity model", "", XML_TYPE_INTEGER,"0");
+        //lookupNode = Util_XML_Create_Lookup_Node(node);
+        //Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "None");
+        //Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Monod");
+        //Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Non-linear");
+        //Util_XML_Create_Lookup_Value_Node(lookupNode, "3", "Linear");
+        //Util_XML_Create_Lookup_Value_Node(lookupNode, "4", "Piecewise");
+        
         if (bm->flagmodelpH == ph_regression) {
             Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_surface_depth", "Depth of surface layer", "m", XML_TYPE_FLOAT,"200");
             Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_mid_depth", "Depth of midwater layer", "m", XML_TYPE_FLOAT,"1600");
@@ -2727,10 +2739,16 @@ void createMigrationXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
 			"Flags for species migration out of model domain (enter juveniles and adults separately for age structured groups), 0=always remain within the model domain, 1+=migrate in/out of the model",
 			"", XML_TYPE_INTEGER, "0");
     
-    if(bm->flag_multiyr_migs)
+    if(bm->flag_multiyr_migs) {
         Create_Species_ParamXML(bm, fileName, fp, groupingNode, multiyr_mig_id,
             "Flags for species multiyear migration out of model domain: 0=always remain within the model domain or only migrate annually, 1+=migrate in/out of the model over periods of multiple years",
             "", XML_TYPE_INTEGER, "0");
+        
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, flag_multiyr_type_id, "Flag indicating what type of multi-year migration is occuring - whether serial or synchronous", "", XML_TYPE_INTEGER,"0");
+        
+        Create_Species_ParamXML(bm, fileName, fp, groupingNode, stagger_years_id, "Number of years that stagger return over", "", XML_TYPE_FLOAT, "0");
+
+    }
     
     Parse_File(bm, fp, fileName, groupingNode, "MigrateIOBox", "^MigIOBox_",
 			"Proportion from each box in the model that exit when group migrates out of the model domain (default value will be 0.0 except for the few cells along the boundary where the group can flow out of the model. Juv stands for juveniles and ad for adults (treated seperately in the model so separate entries for them are given here)",
@@ -3093,6 +3111,9 @@ void createQ10XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
         Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_CONSTB", "Coefficient B of the pH effects function", "", "");
         Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pH_constB_id, "", "", XML_TYPE_FLOAT, "");
 
+        Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_CONSTC", "Coefficient B of the pH effects function", "", "");
+        Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pH_constC_id, "", "", XML_TYPE_FLOAT, "");
+        
         Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_PH_KN", "Inflection point in moond form of pH effects function", "", "");
         Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, KN_pH_id, "", "", XML_TYPE_FLOAT, "");
 
@@ -3292,6 +3313,8 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, spawn_period_id, "Period of spawning in days", "days", XML_TYPE_INTEGER, "1 - 365");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Recruit_Time_id, "Length of larval period in days", "days", XML_TYPE_INTEGER, "20 - 720");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Recruit_Period_id, "Length of time recruits arrive over", "days", XML_TYPE_INTEGER, "15 - 90");
+    
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, cohort_recruit_entry_id, "Cohort recruits enter the model", "", XML_TYPE_INTEGER, "0");
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, KSPA_id, "Constant in spawning formulation", "", XML_TYPE_FLOAT, "31.93 - 38376.9");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, FSP_id, "Fraction used in spawning formulation", "", XML_TYPE_FLOAT, "0.16 - 0.425");
@@ -3690,8 +3713,8 @@ void createIceXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
 void createContaminantsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
 	int cIndex, sp;
-	char varStr[STRLEN];
-	char longStr[STRLEN];
+	char varStr[2*STRLEN];
+	char longStr[2*STRLEN];
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Contaminant_Related", "Contaminant related values", "", "");
     

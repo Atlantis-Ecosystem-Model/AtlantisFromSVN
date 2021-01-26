@@ -1143,12 +1143,12 @@ double Get_Mean_Orig_Value(MSEBoxModel *bm, int species, int age_class, int ntra
 FILE * Init_Evol_File(MSEBoxModel *bm)
 {
     FILE *fid;
-    char fname[BMSLEN];
-    
-    /** Create filename **/
-    sprintf(fname, "%sEvolIndx.txt", bm->startfname);
-    printf("Creating %s\n", fname);
-    
+	char fname[STRLEN];
+
+	/** Create filename **/
+	sprintf(fname, "%sEvolIndx.txt", bm->startfname);
+	printf("Creating %s\n", fname);
+
     /** Create file **/
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("Init_Evol_File: Can't open %s\n",fname);

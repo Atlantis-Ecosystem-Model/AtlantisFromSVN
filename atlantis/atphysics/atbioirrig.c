@@ -97,7 +97,7 @@ void dissol_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double 
 		/* Skip tracers which are not dissolved and or
 		 * not allowed in sediment. Also skip the water tracer
 		 */
-		if (!(bm->tinfo[n].dissol) || !(bm->tinfo[n].insed) || n == bm->waterid)
+		if (!(bm->tinfo[n].dissol) || !(bm->tinfo[n].insed) || (n == bm->waterid) || !bm->tinfo[n].can_be_moved)
 			continue;
 
 		/* Collect tracer values for each layer */
@@ -151,7 +151,7 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **n
 		/* Skip tracers which are not dissolved and or
 		 * not allowed in sediment. Also skip the water tracer
 		 */
-		if (!(bm->tinfo[n].dissol) || !(bm->tinfo[n].insed) || n == bm->waterid) {
+		if (!(bm->tinfo[n].dissol) || !(bm->tinfo[n].insed) || (n == bm->waterid) || !bm->tinfo[n].can_be_moved) {
 			//printf("skipping over %s\n", bm->tinfo[n].name);
 			continue;
 		}
@@ -232,7 +232,7 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **n
 void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed) {
 	int k = 0;
 	int n = 0;
-	double sum;
+	double sum, step1;
 	int tk = sm->topk; /* Index of top sediment layer */
 	double *rate = alloc1d(sm->nz); /* Temporary storage */
 
@@ -244,17 +244,26 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **
 	/* Calculate activity for each layer and integrate */
 	sum = 0.0;
 	for (k = tk; k < sm->nz; k++) {
-		rate[k] = sm->dz[k] * bioprofile(bm, sm->cellz[k], sm->biodepth);
+        step1 = bioprofile(bm, sm->cellz[k], sm->biodepth);
+        rate[k] = sm->dz[k] * step1;
 		sum += rate[k];
+        
+        if((!(_finite(sum))) || (sum && (sum < small_num))) {
+            fprintf(bm->logFile,"Time %e box %d-sedk%d rate: %e dz: %e bioprofile: %e cellz: %e biodepth: %e\n", bm->dayt, bp->n, k, rate[k], sm->dz[k], step1, sm->cellz[k], sm->biodepth);
+        }
 	}
-	if (sum <= 0.0) {
+    
+	//if (sum <= 0.0) {
+    if (sum < small_num) {
 		free1d(rate);
 		return;
-	}
+    }
 
 	/* Distribute injection over sediment layers */
-	for (k = tk; k < sm->nz; k++)
+    for (k = tk; k < sm->nz; k++) {
 		rate[k] *= irate / sum;
+        
+    }
 
 	/* Loop over tracers */
 	for (n = 0; n < bm->ntracer; n++) {
@@ -269,7 +278,7 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **
 		/* Skip tracers which are not dissolved and or
 		 * not allowed in sediment. Also skip the water tracer
 		 */
-		if (!(bm->tinfo[n].dissol) || !(bm->tinfo[n].insed) || n == bm->waterid)
+		if (!(bm->tinfo[n].dissol) || !(bm->tinfo[n].insed) || (n == bm->waterid) || !bm->tinfo[n].can_be_moved)
 			continue;
 
 		/* Loop up through each sediment layer */
@@ -291,6 +300,11 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **
 			 */
 			bvol = bvol + wvol;
 			bconc = newsed[k][n];
+            
+            if(!(_finite(bvol))) {
+                fprintf(bm->logFile, "Time: %e box %d-sedk%d bvol: %e wvol: %e rate: %e dt: %e\n", bm->dayt, bp->n, k, bvol, wvol, rate[k], bm->dt);
+            }
+            
 		}
 
 		/* After doing all the sediment layers, we have to
@@ -300,8 +314,9 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **
 		 * these are equal!).
 		 */
 		/* DEBUGGING  check volumes */
+        
 		if (fabs(irate * bm->dt / bvol - 1.0) > 1e-10)
-			quit("injection: Injected and returned volumes don't match\n", "(%s t=%f injected=%f returned=%f\n", bp->label, bm->t, irate * bm->dt, bvol);
+            quit("Time: %e nox %d, injection: Injected and returned volumes don't match (%s t=%f injected=%f as irate: %e, returned bvol=%f\n", bm->dayt, bp->n, bp->label, bm->t, irate * bm->dt, irate, bvol);
 
 		newwc[0][n] += (bconc * bvol - newwc[0][n] * irate * bm->dt) / bp->volume[0];
 

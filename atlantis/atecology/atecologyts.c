@@ -176,8 +176,11 @@ void Ecology_Read_LinearMortality_TS(MSEBoxModel *bm, char *key, TimeSeries **ts
 void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 	int b, sp;
 	char str[50];
+    
+    if (verbose > 1)
+        printf("Doing Setup_Linear_Mortality_Indicies\n");
 
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 			for (b = 0; b < FunctGroupArray[sp].numStages; b++)
 				FunctGroupArray[sp].cohortSpeciesParams[b][mL_scale_id] = -1;
@@ -190,6 +193,10 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 
+                if (verbose > 1)
+                    printf("Doing Setup Linear_Mortality step juv for %s with tslinearMort->nv: %d\n", FunctGroupArray[sp].groupCode, bm->tslinearMort->nv);
+
+                
 				sprintf(str, "juv_%s", FunctGroupArray[sp].groupCode);
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
 					if (strcmp(str, bm->tslinearMort->varname[b]) == 0) {
@@ -198,7 +205,10 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 					}
 				}
 
-				sprintf(str, "adult_%s", FunctGroupArray[sp].groupCode);
+                if (verbose > 1)
+                    printf("Doing Setup Linear_Mortality step adult for %s with tslinearMort->nv: %d\n", FunctGroupArray[sp].groupCode, bm->tslinearMort->nv);
+
+                sprintf(str, "adult_%s", FunctGroupArray[sp].groupCode);
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
 					if (strcmp(str, bm->tslinearMort->varname[b]) == 0) {
 						FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id] = b;
@@ -209,15 +219,23 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 			} else {
 				/* Biomass pool so don't worry about adult and juv values */
 
+                if (verbose > 1)
+                    printf("Doing Setup Linear_Mortality for %s with tslinearMort->nv: %d\n", FunctGroupArray[sp].groupCode, bm->tslinearMort->nv);
+
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
 					if (strcmp(FunctGroupArray[sp].groupCode, bm->tslinearMort->varname[b]) == 0) {
-						FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id] = b;
-						//fprintf(bm->logFile, "Biomass pool %s- bm->SP_prms[sp][mL_scale_id] = %d\n", FunctGroupArray[sp].groupCode, (int)FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id]);
+						FunctGroupArray[sp].cohortSpeciesParams[0][mL_scale_id] = b;
+						//fprintf(bm->logFile, "Biomass pool %s- bm->SP_prms[sp][mL_scale_id] = %d\n", FunctGroupArray[sp].groupCode, (int)FunctGroupArray[sp].cohortSpeciesParams[0][mL_scale_id]);
 					}
 				}
 			}
 		}
 	}
+    
+    if (verbose > 1)
+        printf("Finishing Setup_Linear_Mortality_Indicies\n");
+
+    return;
 }
 
 /**************************************************************************//**

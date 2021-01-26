@@ -333,6 +333,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KN_pH_id], "%s", "KN_pH_");
 	sprintf(paramStrings[pH_constA_id], "%s", "pH_constA_");
 	sprintf(paramStrings[pH_constB_id], "%s", "pH_constB_");
+    sprintf(paramStrings[pH_constC_id], "%s", "pH_constC_");
 	sprintf(paramStrings[min_pH_id], "%s", "min_pH_");
 	sprintf(paramStrings[max_pH_id], "%s", "max_pH_");
 	sprintf(paramStrings[pHsensitive_model_id], "%s", "pHsensitive_model_");
@@ -348,8 +349,12 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
 	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
 	sprintf(paramStrings[num_migrate_id], "%s", "Migrate");
-	sprintf(paramStrings[flagactive_id], "%s", "day");
-	sprintf(paramStrings[vla_T15_id], "%s", "vla_");
+    sprintf(paramStrings[multiyr_mig_id], "%s", "MultiyrMigrate");
+    sprintf(paramStrings[stagger_years_id], "%s", "StaggerYears");
+    sprintf(paramStrings[flag_multiyr_type_id], "%s", "FlagMultiyrMigType_");
+    sprintf(paramStrings[flagactive_id], "%s", "day");
+
+    sprintf(paramStrings[vla_T15_id], "%s", "vla_");
 
 	sprintf(paramStrings[Kcov_juv_id], "%s", "Kcov_juv_");
 	sprintf(paramStrings[Bcov_juv_id], "%s", "Bcov_juv_");
@@ -425,8 +430,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KSPA_id], "%s", "KSPA_");
 	sprintf(paramStrings[FSP_id], "%s", "FSP_");
 	sprintf(paramStrings[Recruit_Time_id], "%s", "_Recruit_Time");
-
+    
 	sprintf(paramStrings[Recruit_Period_id], "%s", "Recruit_Period_");
+    sprintf(paramStrings[cohort_recruit_entry_id], "%s", "_cohort_recruit_entry");    
 	sprintf(paramStrings[spawn_period_id], "%s", "_spawn_period");
 	sprintf(paramStrings[age_mat_id], "%s", "_age_mat");
 	sprintf(paramStrings[FDMort_id], "%s", "FDM_");
@@ -553,10 +559,11 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
     /* Mangrove and marsh variables */
 	sprintf(paramStrings[size_coefft_id], "%s", "_mangrove_size_coefft");
 	sprintf(paramStrings[size_exp_id], "%s", "_mangrove_size_exp");
-    
+	
     sprintf(paramStrings[mangrove_prod_mu_id], "%s", "_mangrove_prod_mu");
     sprintf(paramStrings[mass_per_area_wood_id], "%s", "_mass_per_area_wood");
-	sprintf(paramStrings[area_per_mass_id], "%s", "_area_per_mass");
+
+    sprintf(paramStrings[area_per_mass_id], "%s", "_area_per_mass");
 	sprintf(paramStrings[rel_density_id], "%s", "_rel_density");
 	sprintf(paramStrings[seed_pred_prop_id], "%s", "_seed_pred_prop");
 	sprintf(paramStrings[salt_const_id], "%s", "_salt_const");

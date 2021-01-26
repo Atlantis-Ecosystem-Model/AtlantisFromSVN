@@ -143,6 +143,7 @@ void tempsalt_init(MSEBoxModel *bm) {
 
     
 	if (bm->use_pHfiles) {
+		bm->pHinput.curFile = 0;
 		open_phyprop(bm, &(bm->pHinput));
 	}
     if (bm->use_VertMixfiles) {
@@ -233,8 +234,12 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 	int tracerIndex;
 	char **buf;
 	int size;
+    int inputnFiles;
 
-
+    if(verbose)
+        printf("Loading forceTracers\n");
+    
+    
 	/* By default we are not using netcdf forcing files for eddy values */
 	bm->use_eddy_NC = FALSE;
 
@@ -259,12 +264,15 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
         /* Read whether using tracer assimilation weightings */
         readkeyprm_i(fp, "use_weighted_assim", &bm->use_weighted_assim);
         
+        /* Figure out max number of files to load */
+        readkeyprm_i(fp, "max_nforceFiles", &inputnFiles);
+        
 		bm->forceTracerInput = (PhyPropertyData *) malloc(sizeof(PhyPropertyData) * (long unsigned int)bm->numForceTracers);
 
 		/* Now read in the files for each tracer */
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
 
-			bm->forceTracerInput[tracerIndex].fname = c_alloc2d(BMSLEN, bm->tempinput.nFiles);
+			bm->forceTracerInput[tracerIndex].fname = c_alloc2d(BMSLEN, inputnFiles);
 			bm->forceTracerInput[tracerIndex].variableName = c_alloc1d(BMSLEN);
 			bm->forceTracerInput[tracerIndex].isEpi = FALSE;	/* Assume by default this is an wc tracer */
 			bm->forceTracerInput[tracerIndex].isBoxValue = FALSE;	/* By default this is not a box variable value */
@@ -329,6 +337,11 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
             } else { // No use of assimilation weighting so the read-in value gets all the weigting
                 bm->forceTracerInput[tracerIndex].wgt_coefft = 1.0;
             }
+            
+            sprintf(key, "%s_min_value", bm->forceTracerInput[tracerIndex].variableName);
+            readkeyprm_d(fp, key, &bm->forceTracerInput[tracerIndex].min_value);
+            sprintf(key, "%s_max_value", bm->forceTracerInput[tracerIndex].variableName);
+            readkeyprm_d(fp, key, &bm->forceTracerInput[tracerIndex].max_value);
             
 			bm->forceTracerInput[tracerIndex].curFile = 0;
 
@@ -752,8 +765,7 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 	int b = 0;
 	int k = 0;
 	double tleft = bm->dt;
-	double dt;
-    double cur_value;
+	double dt, cur_value;
 	int totnz = bm->wcnz + bm->sednz;
 	int i, j;
 
@@ -785,9 +797,9 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 				for (k = 0; k < bp->nz; k++) {
 
 					if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][k] != inputData->missing_value){
+                       //newwc[b][k][inputData->tracerID] = inputData->dataBuffer[b][k];
                         cur_value = newwc[b][k][inputData->tracerID];
                         newwc[b][k][inputData->tracerID] = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k]);
-
 
 						if (!_finite(newwc[b][k][inputData->tracerID])) {
 							quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][k][inputData->tracerID]);
@@ -803,6 +815,7 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 				for (k = 0; k < bp->sm.nz; k++) {
 
 					if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][k + bm->wcnz] != inputData->missing_value){
+                        //newsedtr[b][k][inputData->tracerID] = inputData->dataBuffer[b][k + bm->wcnz];
                         cur_value = newsedtr[b][k][inputData->tracerID];
                         newsedtr[b][k][inputData->tracerID] = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k + bm->wcnz]);
 

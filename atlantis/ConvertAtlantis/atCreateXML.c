@@ -1092,7 +1092,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case flaglocalrecruit_id:
                 case flagq10eff_id:
                 case flagq10receff_id:
-                case q10_id:
+                case flag_multiyr_type_id:
+				case q10_id:
 				case q10_method_id:
 				case q10_optimal_temp_id:
 				case q10_correction_id:
@@ -1201,6 +1202,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	            case pHsensitive_model_id:
 	            case pH_constA_id:
 	            case pH_constB_id:
+                case pH_constC_id:
                 case min_pH_id:
                 case max_pH_id:
 	            case KN_pH_id:
@@ -1274,6 +1276,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 					 */
 				case ddepend_move_id:
 				case Recruit_Time_id:
+                case cohort_recruit_entry_id:
 				case spawn_period_id:
 				case age_mat_id:
 				case catcheater_id:
@@ -1282,6 +1285,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
                 case maxtotdepth_id:
 				case homerangerad_id:
 				case rangeoverlap_id:
+                case stagger_years_id:
 				case sp_remin_contrib_id:
 				case min_O2_id:
                 case lethal_O2_id:

@@ -220,7 +220,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	printf("t = %.10g, hd.t = %.10g, TofY: %d, %% Done: %f\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY, 100.0 * bm->t/ bm->tstop);
 	dtscale = bm->dt / 86400.0; /* So that always output in daytime (so light has non-zero entry value) */
     
- 	if (bm->t + dtscale * bm->dt / 2.0 > bm->tout) {
+    if (bm->t + dtscale * bm->dt / 2.0 > bm->tout) {
 		if (verbose && (bm->dayt >= bm->checkstart))
 			printf("writing general output\n");
         
@@ -268,7 +268,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		while (bm->tout < bm->t + bm->dt / 2.0)
 			bm->tout += bm->toutinc;
 	}
-    
+            
     /* Write fisheries output if necessary */
 	if (bm->fishout && (bm->t + bm->dt / 2.0 > bm->tfishout)) {
 		if (verbose && (bm->dayt >= bm->checkstart))
@@ -300,8 +300,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 		while (bm->tfishout < bm->t + bm->dt / 2.0)
 			bm->tfishout += bm->toutfinc;
 	}
-    
-	/* Copy MSEBoxModel values to new values - I can use memcpy
+            
+    /* Copy MSEBoxModel values to new values - I can use memcpy
 	 * here as the arrays are allocated with my routines which
 	 * guarantee contiguous memory
 	 */
@@ -317,7 +317,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	/* Calculate stock values for each group */
 	Util_Calculate_StockID(bm);
     
-	if (verbose && (bm->dayt >= bm->checkstart))
+    if (verbose > 1)
 		printf("Call doing assessment \n");
 
 	/* Do assessments if required */
@@ -365,7 +365,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Harvest_Annual_Reset(bm, logfp);
 		}
 	}
-    
+            
     /* Calculate total effort */
 	if (verbose && (bm->dayt >= bm->checkstart))
 		printf("Call effort allocation and economics (if appropriate)\n");
@@ -400,20 +400,20 @@ int runNextTimeStep(MSEBoxModel *bm){
             Vert_Check(bm, "Biology start", logfp);
 
 		/* Annual biological events such as spawning and migration dates set */
-		if ((bm->TofY == 0) && bm->first_timestep_day) {
-
+		//if ((bm->TofY == 0) && bm->first_timestep_day) {
+        if ((bm->TofY == 0) && bm->flagday) {
 			if (verbose && (bm->dayt >= bm->checkstart))
 				printf("Call annual biological activities");
 
 			Ecology_Annual(bm, logfp);
 		}
         
-		if (verbose && (bm->dayt >= bm->checkstart))
+        if (verbose > 1)
 			printf("Call migration of vertebrates\n");
 
         /* Do any maturity updating */
 		Ecology_Update_Invert_Cohorts(bm, logfp);
-        
+                
         Ecology_Update_Vertebrate_Cohorts(bm, logfp);
         
         if (fishtest > 1)
@@ -421,13 +421,13 @@ int runNextTimeStep(MSEBoxModel *bm){
         
         /* Update any scaled values such as growth rates */
 		Ecology_Update_Scaled_Values(bm);
-        
+                
         /* Calculate total vertebrates for the area and perform migrations */
 		if (bm->fishmove)
 			Ecology_Total_Verts_And_Migration(bm, bm->dt, logfp);
         
 		Ecology_Invading_Species(bm, bm->dt, logfp);
-
+                
 		if (fishtest) {
             if (fishtest < 2)
                 Ecology_Test_Fish_Total(bm, newwctr, newlandtr, use_bm, "After vertebrate movement", logfp);
@@ -439,15 +439,15 @@ int runNextTimeStep(MSEBoxModel *bm){
         
 		if (verbose && (bm->dayt >= bm->checkstart))
 			printf("Call migration of invertebrates\n");
-
-		/* Perform invertebrate migrations */
+                
+        /* Perform invertebrate migrations */
 		Ecology_Invert_Migration(bm, bm->dt, logfp);
 		if (verbose && (bm->dayt >= bm->checkstart))
 			printf("Call ecology\n");
-
+                
         /* Do biological processes - step through biology for each box */
 		for (b = 0; b < bm->nbox; b++) {
-			if(bm->boxes[b].type == LAND){
+            if(bm->boxes[b].type == LAND){
 
 				/* Do the land stuff */
 				/* Just want to allow groups that are present in the land to reproduce */
@@ -564,7 +564,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		Report_Card_Sample(bm);
 	}
 
-	/* Update time and step number */
+    /* Update time and step number */
 	bm->t += bm->dt;
 	bm->nt++;
 
@@ -725,9 +725,10 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	char *progname = argv[0];
 	char endname[] = ".nc";
 	char *pdest;
-	char tempStr[100];
+	char tempStr[STRLEN];
 	char commands[STRLEN];
 	int do_ReportCard = 0;
+	char commandTempStr[STRLEN];
 
 	logfp = NULL;
 	haltfp = NULL;
@@ -756,9 +757,14 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Prep the command line string to write out to the log file once its created */
 	(void) sprintf(commands, "%s", argv[0]);
 	for (i = 1; i < argc-1; i++) {
-		(void) sprintf(commands, "%s %s", commands, argv[i]);
+		sprintf(commandTempStr, " %s", argv[i]);
+		strcat(commands, commandTempStr);
+		//(void) sprintf(commands, "%s %s", commands,
 	}
-	(void) sprintf(commands, "%s %s",commands, argv[argc-1]);
+	sprintf(commandTempStr, " %s", argv[argc-1]);
+	strcat(commands, commandTempStr);
+
+	//(void) sprintf(commands, "%s %s",commands, argv[argc-1]);
 
 	strcpy(bm->destFolder, "");
 	strcpy(bm->inputFolder, "");
@@ -925,17 +931,31 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	strncpy(bm->ncOSumfname, bm->ncOfname, (size_t)totname);
 	sprintf(bm->startfname, "%s", bm->ncOSumfname);
-	sprintf(bm->ncOSumfname, "%sTOT.nc", bm->ncOSumfname);
+	//sprintf(bm->ncOSumfname, "%sTOT.nc", bm->ncOSumfname);
+	strcat(bm->ncOSumfname, "TOT.nc");
+
 	strncpy(bm->ncOPCfname, bm->ncOfname, (size_t)totname);
-	sprintf(bm->ncOPCfname, "%sPROD.nc", bm->ncOPCfname);
+	//sprintf(bm->ncOPCfname, "%sPROD.nc", bm->ncOPCfname);
+	strcat(bm->ncOPCfname, "PROD.nc");
+
+
 	strncpy(bm->ncOFishfname, bm->ncOfname, (size_t)totname);
-	sprintf(bm->ncOFishfname, "%sTOTCATCH.nc", bm->ncOFishfname);
+	//sprintf(bm->ncOFishfname, "%sTOTCATCH.nc", bm->ncOFishfname);
+	strcat(bm->ncOFishfname, "TOTCATCH.nc");
+
+
 	strncpy(bm->ncODetFishfname, bm->ncOfname, (size_t)totname);
-    sprintf(bm->ncODetFishfname, "%sCATCH.nc", bm->ncODetFishfname);
+    //sprintf(bm->ncODetFishfname, "%sCATCH.nc", bm->ncODetFishfname);
+    strcat(bm->ncODetFishfname, "CATCH.nc");
+
     strncpy(bm->ncOAAfname, bm->ncOfname, (size_t)totname);
-    sprintf(bm->ncOAAfname, "%sANNAGEBIO.nc", bm->ncOAAfname);
+    //sprintf(bm->ncOAAfname, "%sANNAGEBIO.nc", bm->ncOAAfname);
+    strcat(bm->ncOAAfname, "ANNAGEBIO.nc");
+
     strncpy(bm->ncOAACfname, bm->ncOfname, (size_t)totname);
-    sprintf(bm->ncOAACfname, "%sANNAGECATCH.nc", bm->ncOAACfname);
+    //sprintf(bm->ncOAACfname, "%sANNAGECATCH.nc", bm->ncOAACfname);
+    strcat(bm->ncOAACfname, "ANNAGECATCH.nc");
+
     //strncpy(bm->ncODIETfname, bm->ncOfname, (size_t)totname);
     //sprintf(bm->ncODIETfname, "%sDIET.nc", bm->ncODIETfname);
 
@@ -948,25 +968,25 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	sprintf(bm->params, "%s -i %s %d -o %s -s %s -g %s -c %s -d %s -r %s -f %s", progname, bm->ncIfname, bm->ncIfdump, bm->ncOfname, bm->ncOSumfname,
 			bm->ncOPCfname, bm->ncOFishfname, bm->ncODetFishfname, bm->runprmIfname, bm->forceIfname);
 	if (do_biology) {
-		char s[BMSLEN];
+		char s[STRLEN];
 		sprintf(s, " -b %s", bm->bioprmIfname);
 		strcat(bm->params, s);
 		sprintf(s, " -h %s", bm->fishprmIfname);
 		strcat(bm->params, s);
 		if (do_assess) {
-			char sa[BMSLEN];
+			char sa[STRLEN];
 			sprintf(sa, " -a %s", bm->assessprmIfname);
 			strcat(bm->params, sa);
 		}
 		if (do_economics) {
-			char sa[BMSLEN];
+			char sa[STRLEN];
 			sprintf(sa, " -e %s", bm->econprmIfname);
 			strcat(bm->params, sa);
 		}
 	}
 
 	if (do_physics) {
-		char s[BMSLEN];
+		char s[STRLEN];
 		sprintf(s, " -p %s", bm->physprmIfname);
 		strcat(bm->params, s);
 	}
@@ -1066,7 +1086,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
         // If age structured diets required
         bm->totDiet = (double *****) alloc5d(bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, bm->wcnz+bm->sednz, bm->nbox);
     }
-
+    
+    bm->init_pH = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->vol = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->por = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->hddrain = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
@@ -1328,7 +1349,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
         /* Initialise management model */
 		Manage_Init(bm, logfp);
-
+        
        if (bm->need_pops)
 			Ecology_Init_Populations(bm, logfp);
 

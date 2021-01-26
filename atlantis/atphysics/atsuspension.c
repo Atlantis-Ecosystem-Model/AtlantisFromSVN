@@ -149,12 +149,11 @@ void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogf
         
 	    /* Erode tracers and calculate new water column concentrations */
 	    for(n=0; n<sm->ntr; n++) {
-		if( bm->tinfo[n].insed && bm->tinfo[n].partic ) {
+		if( bm->tinfo[n].insed && bm->tinfo[n].partic && bm->tinfo[n].can_be_moved) {
 
 		    /* Particulate  tracers */
             //oldval = newwc[b][0][n];
-		    newwc[b][0][n] = (newwc[b][0][n]*bp->volume[0] +
-				      newsed[b][tk][n]*ervol)/newwcvol;
+		    newwc[b][0][n] = (newwc[b][0][n]*bp->volume[0] + newsed[b][tk][n]*ervol)/newwcvol;
             newsed[b][tk][n] -= newsed[b][tk][n]*ervol/(sm->dz[tk]*bp->area);  // Adjust the sediment values accordingly
             
             /*
@@ -162,11 +161,9 @@ void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogf
                 fprintf(llogfp,"Time: %e box%d newwc: %e oldval: %.20e volwc: %e, newsed: %e ervol: %e newwcvol: %e\n", bm->dayt, n, newwc[b][0][n], oldval, bp->volume[0], newsed[b][tk][n], ervol, newwcvol);
             */
 
-        } else if( bm->tinfo[n].insed && bm->tinfo[n].dissol ) 
+		} else if( bm->tinfo[n].insed && bm->tinfo[n].dissol && bm->tinfo[n].can_be_moved)
 		    /* Pore water */
-		    newwc[b][0][n] = (newwc[b][0][n]*bp->volume[0] +
-				      newsed[b][tk][n]*pwv)/newwcvol;
-            
+		    newwc[b][0][n] = (newwc[b][0][n]*bp->volume[0] + newsed[b][tk][n]*pwv)/newwcvol;
             newsed[b][tk][n] -= newsed[b][tk][n]*pwv/(sm->dz[tk]*bp->area);  // Adjust the sediment values accordingly
 	    }
 

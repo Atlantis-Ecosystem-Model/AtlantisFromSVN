@@ -450,7 +450,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 		}
 		if (qnancheck_id == qnancheck) {
 			fprintf(llogfp,
-					"Got an QNAN result box: %d, layer: %d, on day: %.6e, wcFlux: %.6e (wcFlux1: %.6e, wcFlux2: %.6e, wcFlux3: %.6e, wcFishing: %.6e)\n",
+                    "Print_Flux1: Got an QNAN result box: %d, layer: %d, on day: %.6e, wcFlux: %.6e (wcFlux1: %.6e, wcFlux2: %.6e, wcFlux3: %.6e, wcFishing: %.6e)\n",
 					bm->current_box, bm->current_layer, bm->dayt, wcFlux, wcFlux1, wcFlux2, wcFlux3, FishingFlux);
 		} else if (qnancheck_id == noqnanverbose) {
 			fprintf(llogfp, "box: %d, layer: %d, on day: %.6e, wcFlux: %.6e (wcFlux1: %.6e, wcFlux2: %.6e, wcFlux3: %.6e, wcFishing: %.6e)\n", bm->current_box,
@@ -498,7 +498,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 		fprintf(llogfp, "Denitrification flux: %.20e\n", localSEDFlux[Denitrification_i]);
 
 		if (qnancheck_id == qnancheck) {
-			fprintf(llogfp, "Got an QNAN result box: %d, layer: %d on day: %.6e, smflux: %.6e\n", bm->current_box, bm->current_layer, bm->dayt, smFlux);
+            fprintf(llogfp, "Print_Flux2: Got an QNAN result box: %d, layer: %d on day: %.6e, smflux: %.6e\n", bm->current_box, bm->current_layer, bm->dayt, smFlux);
 		} else if (qnancheck_id == noqnanverbose) {
 			fprintf(llogfp, "box: %d, layer: %d on day: %.6e, smflux: %.6e\n", bm->current_box, bm->current_layer, bm->dayt, smFlux);
 		} else {
@@ -599,7 +599,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 		}
 
 		if (qnancheck_id == qnancheck) {
-			fprintf(llogfp, "Got an QNAN result box: %d, on day: %.6e, wcflux: %.6e, smflux: %.6e, epiflux: %.6e, Totflux: %.6e (with wcFishing: %.6e)\n",
+            fprintf(llogfp, "Print_Flux3: Got an QNAN result box: %d, on day: %.6e, wcflux: %.6e, smflux: %.6e, epiflux: %.6e, Totflux: %.6e (with wcFishing: %.6e)\n",
 					bm->current_box, bm->dayt, wcFlux, smFlux, epiFlux, TotFlux, FishingFlux);
 		} else if (qnancheck_id == noqnanverbose) {
 			fprintf(

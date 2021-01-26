@@ -81,13 +81,14 @@ static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int spe
 	if (mL_scale_index != -1) {
 		environScaler = tsEval(bm->tslinearMort, mL_scale_index, bm->t);
 
+        /*
 		//if((bm->dayt > bm->checkstart) && (environScaler != 1.0)){
 		if ((bm->dayt > bm->checkstart) && (bm->debug == debug_mL)) {
-			fprintf(
-					llogfp,
+			fprintf(llogfp,
 					"%.10g: Environmental Scaling %s:%d in box %d linear Mort. Original value = %e, scaling factor = %e, scaled ml = %e, mL_scale_index = %d\n",
 					bm->t / 86400.0, FunctGroupArray[speciesIndex].groupCode, ageClass, boxID, *mL, environScaler, (*mL * environScaler), mL_scale_index);
 		}
+        */
 		*mL = *mL * environScaler;
 
 	}
@@ -172,7 +173,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 
 		/** Include pH and salinity modifiers if desired **/
 		FunctGroupArray[sp].Scorr = Get_Scorr(bm, sp, current_SALT);
-		FunctGroupArray[sp].pHcorr = Get_pHcorr(bm, sp, current_PH);
+		FunctGroupArray[sp].pHcorr = Get_pHcorr(bm, sp, current_PH, pBox->n, clayer);
         
         FunctGroupArray[sp].PolluteCorr = Get_Pollutant_Corrections(bm, sp, pBox->n);
 	}
@@ -270,18 +271,37 @@ double Get_Scorr(MSEBoxModel *bm, int sp, double current_salt) {
  * pH_correction 15.0
  *
  */
-double Get_pHcorr(MSEBoxModel *bm, int sp, double current_ph) {
+double Get_pHcorr(MSEBoxModel *bm, int sp, double current_ph, int cbox, int clayer) {
 	double ans = 1.0;
 	double step1, step2;
 	double opt_pH = 0;
 	double KN_pH = 0;
 	double pH_const_A = 0;
 	double pH_const_B = 0;
+    double pH_const_C = 0;
     double min_pH = 0;
     double max_pH = 0;
+    double delta_H_ion = 0;
+    double initial_ph = current_ph;
+    int pH_sensitivity_model = (int) (FunctGroupArray[sp].speciesParams[pHsensitive_model_id]);
     
-	int pH_sensitivity_model = (int) (FunctGroupArray[sp].speciesParams[pHsensitive_model_id]);
-
+    if(bm->flag_use_deltaH) {
+        // delta_H_ion [H+] being an increase in acidity/decrease in pH
+        
+        // Positive changes in
+        if(bm->dayt == 0.0) {
+            bm->init_pH[cbox][clayer] = current_ph;
+        }
+        initial_ph = bm->init_pH[cbox][clayer];
+        
+        step1 = (-1.0 * current_ph);
+        step2 = (-1.0 * initial_ph);
+        delta_H_ion = pow(10, step1) - pow(10, step2);
+        
+        // Overload current_ph here so can use existing code
+        current_ph = delta_H_ion;
+    }
+    
     switch(pH_sensitivity_model){
 	case no_pH_effect_id:   
 		ans = 1.0;
@@ -335,6 +355,14 @@ double Get_pHcorr(MSEBoxModel *bm, int sp, double current_ph) {
         } else {
             ans = pH_const_A + (pH_const_B - pH_const_A) * (current_ph - min_pH) / (max_pH - min_pH);
         }
+        break;
+    case quadratic_pH_id:
+        // Equation based on meta-analysis by researchers in NOAA - Hawaii
+        pH_const_A = FunctGroupArray[sp].speciesParams[pH_constA_id];
+        pH_const_B = FunctGroupArray[sp].speciesParams[pH_constB_id];
+        pH_const_C = FunctGroupArray[sp].speciesParams[pH_constC_id];
+
+        ans = pH_const_A * current_ph * current_ph + pH_const_B * current_ph + pH_const_C;
         break;
 	default:
 		quit("No such pH model type (%d vs monod: %d, nonlinear: %d or linear: %d)\n", pH_sensitivity_model, monod_pH_id, nonlin_pH_id, lin_pH_id);

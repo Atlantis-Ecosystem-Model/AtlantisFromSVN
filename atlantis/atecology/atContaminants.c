@@ -1121,32 +1121,30 @@ void Contaminant_Record_Death(MSEBoxModel *bm, int sp, int cohort, double amount
 }
 
 void Contaminant_Init_Contact_Record(MSEBoxModel *bm){
-    
-    char fname[BMSLEN];
-    int sp, cohort;
-    
-    /** Create filename **/
-    sprintf(fname, "%sContamContact.txt", bm->startfname);
-    
-    /** Create file **/
-    if ( (contaminantContactFile=Util_fopen(bm, fname, "w")) == NULL )
-        quit("Contaminant_Init_Contact_Record: Can't open %s\n",fname);
-    
-    /** Column definitions **/
-    fprintf(contaminantContactFile, "Time");
-    
-    /* Each group that is turned on.
-     */
-    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-        if (FunctGroupArray[sp].speciesParams[flag_id]) {
-            for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
-                fprintf(contaminantContactFile, " %s-%d", FunctGroupArray[sp].groupCode, cohort);
-            }
-        }
-    }
-    
-    fprintf(contaminantContactFile, "\n");
-    
+	char fname[STRLEN];
+	int sp, cohort;
+
+	/** Create filename **/
+	sprintf(fname, "%sContamContact.txt", bm->startfname);
+
+	/** Create file **/
+	if ( (contaminantContactFile=Util_fopen(bm, fname, "w")) == NULL )
+		quit("Contaminant_Init_Contact_Record: Can't open %s\n",fname);
+
+	/** Column definitions **/
+	fprintf(contaminantContactFile, "Time");
+
+	/* Each group that is turned on.
+	 */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].speciesParams[flag_id]) {
+			for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
+				fprintf(contaminantContactFile, " %s-%d", FunctGroupArray[sp].groupCode, cohort);
+			}
+		}
+	}
+
+	fprintf(contaminantContactFile, "\n");
 }
 
 

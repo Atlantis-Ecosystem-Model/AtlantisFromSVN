@@ -74,7 +74,14 @@ void Grow_Simple_Mangroves(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
     capacity_check = pow(MangrovePrm[sp_id].forest_cover[cohort], mangrove_prod_mu);   // As mangrove_cover of 1.0 is max possible you don't need an explicit carrying_capacity
     growth = mang_growth_rate * ( 1.0 - capacity_check );
     growth *= MangrovePrm[sp_id].forest_cover[cohort];
-    FunctGroupArray[guild].growth[cohort] = growth * sp_biom;    
+    FunctGroupArray[guild].growth[cohort] = growth * sp_biom;
+    
+    if(bm->newmonth)
+        fprintf(llogfp, "Time: %e box%d-%d mangrove %s-%d growth: %e sp_biom: %e, forest_cover: %e, capacity_check: %e, mang_growth_rate: %e, dead: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].growth[cohort], sp_biom, MangrovePrm[sp_id].forest_cover[cohort], capacity_check, mang_growth_rate, harvest);
+
+    // Sanity check
+    if ( MangrovePrm[sp_id].forest_cover[cohort] < 0.0 )
+        MangrovePrm[sp_id].forest_cover[cohort] = 0.0;
     
     if(bm->newmonth)
         fprintf(llogfp, "Time: %e box%d-%d mangrove %s-%d growth: growth: %e sp_biom: %e, forest_cover: %e, capacity_check: %e, mang_growth_rate: %e, dead: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].growth[cohort], sp_biom, MangrovePrm[sp_id].forest_cover[cohort], capacity_check, mang_growth_rate, harvest);

@@ -429,6 +429,44 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	return;
 }
 
+
+/**
+ *    \brief make sure nutrients are all >= 0
+ *
+ */
+void Box_Nutrient_Check(MSEBoxModel *bm, Box *pBox) {
+    int ij;
+    double *Y1, /* Pointer to initial variables of a water column cell */
+    *Y2; /* Pointer to initial variables of a sediment cell */
+
+    if (bm->flag_sanity_check) {
+    
+        // Water column tracers
+        for (ij = 0; ij < pBox->nz; ij++){
+            Y1 = (double*) pBox->tr[ij];
+            Y2 = (double*) pBox->sm.tr[ij];
+            if(Y1[NH3_i] < 0) Y1[NH3_i] = 0;
+            if(Y1[NO3_i] < 0) Y1[NO3_i] = 0;
+            if(Y1[Light_i] < 0) Y1[Light_i] = 0;
+            if(Y1[Si_i] < 0) Y1[Si_i] = 0;
+            if(Y1[MicroNut_i] < 0) Y1[MicroNut_i] = 0;
+        }
+        
+        // Sediment tracers
+        for(ij = 0; ij < pBox->sm.nz; ij++){
+            Y1 = (double*) pBox->tr[ij];
+            Y2 = (double*) pBox->sm.tr[ij];
+            if(Y2[NH3_i] < 0) Y2[NH3_i] = 0;
+            if(Y2[NO3_i] < 0) Y2[NO3_i] = 0;
+            if(Y2[Light_i] < 0) Y2[Light_i] = 0;
+            if(Y2[Si_i] < 0) Y2[Si_i] = 0;
+            if(Y2[MicroNut_i] < 0) Y2[MicroNut_i] = 0;
+        }
+        
+    }
+    return;
+}
+
 /**
  *	\brief Calculate O2depth
  *
@@ -781,16 +819,21 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
  *
  *
  */
-void Box_Rugosity(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
+void Box_Rugosity(MSEBoxModel *bm, Box *pBox, int rugosity_check_done, FILE *llogfp) {
 	int ij = 0;
 	double *Y1; /* Pointer to initial variables of a water column cell */
 
-	if (verbose && (bm->dayt >= bm->checkstart))
+    if (rugosity_check_done){
+        return; // Already done so don't redo
+    }
+    
+	if (verbose > 3)
 		printf("Rugosity level assessed for %d\n", pBox->n);
 
 	if(bm->track_rugosity_arag == FALSE) {
-		if(bm->flag_refuge_model == rugosity_refuge_model)
+		if(bm->flag_refuge_model == rugosity_refuge_model){
 			quit("You can't have track_rugosity_arag off (0 in run.prm) while also setting flag_refuge_model to %d\n", rugosity_refuge_model);
+		}
 		LocalRugosity = 0.0;
 		return;
 	}
