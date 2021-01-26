@@ -10008,6 +10008,45 @@ WHT_Recruit_Time  350  Length of gestation period for toothed whales d 360 - 390
 
 CEP_Recruit_Time 0         Length of gestation period for cephalopods        d                0 - 30   (At present use 30 so instantaneous like in old code)
 
+# Entry value for cohort where recruits turn up - in almost all instances this should be zero, except where there is a complicated life history like salmon
+FPL_cohort_recruit_entry  0
+FPS_cohort_recruit_entry  0
+FPO_cohort_recruit_entry  0
+FVD_cohort_recruit_entry  0
+FVV_cohort_recruit_entry  0
+FVS_cohort_recruit_entry  0
+FVT_cohort_recruit_entry  0
+FVB_cohort_recruit_entry  0
+FVO_cohort_recruit_entry  0
+FMM_cohort_recruit_entry  0
+FMN_cohort_recruit_entry  0
+FBP_cohort_recruit_entry  0
+FDD_cohort_recruit_entry  0
+FDS_cohort_recruit_entry  0
+FDB_cohort_recruit_entry  0
+FDC_cohort_recruit_entry  0
+FDO_cohort_recruit_entry  0
+FDE_cohort_recruit_entry  0
+FDF_cohort_recruit_entry  0
+FDM_cohort_recruit_entry  0
+FDP_cohort_recruit_entry  0
+SHD_cohort_recruit_entry  0
+SHD_cohort_recruit_entry  0
+SHC_cohort_recruit_entry  0
+SHP_cohort_recruit_entry  0
+SHB_cohort_recruit_entry  0
+SHR_cohort_recruit_entry  0
+SSK_cohort_recruit_entry  0
+SB_cohort_recruit_entry   0
+SP_cohort_recruit_entry   0
+REP_cohort_recruit_entry  0
+WDG_cohort_recruit_entry  0
+PIN_cohort_recruit_entry  0
+WHB_cohort_recruit_entry  0
+WHS_cohort_recruit_entry  0
+WHT_cohort_recruit_entry  0
+CEP_cohort_recruit_entry  0
+
 # Recruitment window     
 Recruit_Period_FPL  30  Length of time recruits arrive over for large planktiv d 15 - 90 
 Recruit_Period_FPS  30  Length of time recruits arrive over for small planktiv d 15 - 90 
