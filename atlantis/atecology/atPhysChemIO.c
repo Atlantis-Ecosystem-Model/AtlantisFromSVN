@@ -79,7 +79,7 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
         Add_Phyio_Chem_Tracer(bm, llogfp, i++, "SED", &SED_i, 0, 0, 0, NULL, NULL);
     Add_Phyio_Chem_Tracer(bm, llogfp, i++, "NO3", &NO3_i, 0, 1, 0, NULL, Nitrate_ROC);
     Add_Phyio_Chem_Tracer(bm, llogfp, i++, "DON", &DON_i, 0, 1, 0, NULL, DON_ROC);
-    Add_Phyio_Chem_Tracer(bm, llogfp, i++, "MicroNut", &MicroNut_i, 0, 1, 1, NULL, Micronutrient_ROC);
+    Add_Phyio_Chem_Tracer(bm, llogfp, i++, "MicroNut", &MicroNut_i, 0, 1, 0, NULL, Micronutrient_ROC);
     Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Oxygen", &Oxygen_i, 0, 0, 0, NULL, Oxygen_ROC);
     Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Si", &Si_i, 0, 1, 0, NULL, Dissolved_Silica_ROC);
     Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Det_Si", &Det_Si_i, 0, 1, 0, NULL, Detrital_Silica_ROC);

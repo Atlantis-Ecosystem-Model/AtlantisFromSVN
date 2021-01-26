@@ -220,8 +220,6 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
     //if (verbose > 1)
     //    printf("Check_Gape\n");
     
-    //printf("Last step Check_Gape U \n");
-
 	/* Initialise VERTinfo array */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
@@ -232,8 +230,6 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-    
-    //printf("Last step Check_Gape V \n");
     
     /* Set up biomasses to check against */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -350,8 +346,6 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-    
-    //printf("Last step Check_Gape W \n");
     
     if (bm->flagchecksize || bm->coming_to_end) {
         
