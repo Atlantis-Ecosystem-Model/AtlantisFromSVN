@@ -1373,12 +1373,12 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 				}
 			}
 
-			/* If the tracer is not found make it in active */
+			/* If the tracer is not found make it is inactive */
 			if(checkdone < 0){
 				Activeflag[id] = 0;
 				Activeflag[id + numwcvar] = 0;
 				bm->tinfo[id].flagid = 0;
-			}else{
+			} else {
 				if (strcmp(trnamelist[ij].name, "MicroNut") != 0) {
 					/* Check if group NOT active */
 					if (FunctGroupArray[guild].speciesParams[flag_id] == FALSE || foundchrt >= (FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes)) {
@@ -1406,7 +1406,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 			}
 
 			//if(verbose > 1)
-				//fprintf(llogfp, "Doing %s -> %s(%d) has Activeflag %d (id %d)\n", trnamelist[ij].name, FunctGroupArray[guild].groupCode, guild, Activeflag[id], id);
+				fprintf(llogfp, "Doing %s -> %s(%d) has Activeflag %d (id %d)\n", trnamelist[ij].name, FunctGroupArray[guild].groupCode, guild, Activeflag[id], id);
 		}
 	}
 
