@@ -1079,6 +1079,9 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
                 cohort = (FunctGroupArray[species].numGeneTypes * bcohort) + ngene;
                 DEN = initVERTinfo[species][cohort][DEN_id];
                 EMBRYO[species].Larvae[stock_id][ngene][qid] += recSTOCK[species][stock_id] * KDENR_sp * FunctGroupArray[species].scaled_FSPB[cohort] * DEN;
+                
+                fprintf(bm->logFile, "Start-up %s-%d (bcohort: %d) ngene: %d qid: %d stock: %d Larvae: %e recSTOCK: %e KDENR_sp: %e scaled_FSPB: %e DEN: %e\n",
+                        FunctGroupArray[species].groupCode, cohort, bcohort, ngene, qid, stock_id, EMBRYO[species].Larvae[stock_id][ngene][qid], recSTOCK[species][stock_id], KDENR_sp, FunctGroupArray[species].scaled_FSPB[cohort], DEN);
             }
             break;
         case ts_recruit:/* Read in timeseries of recruitment */
@@ -1126,6 +1129,12 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
         case ts_recruit:/* Read in timeseries of recruitment */
         case multiple_ts_recruit: /* Read in timeseries of recruitment */
             temprec = EMBRYO[species].Larvae[stock_id][ngene][qid];
+            
+            if( (species > 18) && (species < 26)) {
+                fprintf(bm->logFile, "Start-up %s ngene: %d qid: %d stock: %d temprec: %e, Larvae: %e]\n",
+                    FunctGroupArray[species].groupCode, ngene, qid, stock_id, temprec, EMBRYO[species].Larvae[stock_id][ngene][qid]);
+            }
+            
             break;
         case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship - Atlantis basic version (mix numebrs and biomass) */
             temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species] * stock_prop[species][stock_id]));
