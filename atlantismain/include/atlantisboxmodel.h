@@ -657,6 +657,7 @@ typedef enum {
 #define multiple_ts_recruit 18
 #define BevHolt_num_recruit 19
 #define SSB_ricker 20
+#define BevHolt_direct_num_recruit 21
 
 #define independent_recruit_distrib 0
 #define at_parent_location 1
