@@ -2265,7 +2265,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 	if (verbose > 0)
 		printf("freeing tracker arrays\n");
 
-	i_free1d(shiftVERTON);
+	i_free2d(shiftVERTON);
 	free1d(sizeMinMax);
 	free2d(spSTOCKprop);
 	i_free2d(starve_vert);
@@ -2663,7 +2663,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	roc = Util_Alloc_Init_2D_Double(ncohorts * ngenetypes, ncells, 0.0);
 
 	shiftVERT = Util_Alloc_Init_3D_Double(3, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
-	shiftVERTON = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
+	shiftVERTON = Util_Alloc_Init_2D_Int(ncohorts * ngenetypes, bm->K_num_tot_sp, 0);
 	sizeMinMax = Util_Alloc_Init_1D_Double(4, 0.0);
 
 	spSTOCKprop = (double **) alloc2d(ncohorts * ngenetypes, nstock);
