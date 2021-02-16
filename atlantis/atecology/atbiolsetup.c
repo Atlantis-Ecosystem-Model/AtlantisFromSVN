@@ -1405,7 +1405,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 				}
 			}
 
-			//if(verbose > 1)
+			if(verbose > 1)
 				fprintf(llogfp, "Doing %s -> %s(%d) has Activeflag %d (id %d)\n", trnamelist[ij].name, FunctGroupArray[guild].groupCode, guild, Activeflag[id], id);
 		}
 	}
