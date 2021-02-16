@@ -1131,6 +1131,7 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 		 spawn calculated above */
 		case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
 		 dependence on plankton levels  - so uses spawn calculated above */
+        case BevHolt_num_recruit: /* Beverton-Holt stock-recruit relationship using numbers only - uses spawn calculated above */
 		case recover_recruit: /* Beverton-Holt stock-recruit relationship - so uses
 		 spawn calculated above */
 		case force_recover_recruit: /* Beverton-Holt stock-recruit relationship - so uses
@@ -1218,7 +1219,7 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
             }
 			break;
 
-		case BevHolt_num_recruit: /* Beverton-Holt stock-recruit relationship using numbers only - uses spawn calculated above */
+        case BevHolt_direct_num_recruit: /* Beverton-Holt stock-recruit relationship - numbers only case (when spawn set proprtional to numbers spawning) */
 			for(bcohort = 0; bcohort < FunctGroupArray[species].numCohorts; bcohort++){
 				cohort = (FunctGroupArray[species].numGeneTypes * bcohort) + ngene;
 
@@ -1352,6 +1353,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 			}
             **/
 			break;
+        case BevHolt_direct_num_recruit: /* Beverton-Holt stock-recruit relationship - numbers only case (when spawn set proprtional to numbers spawning) */
         case BevHolt_num_recruit: /* Beverton-Holt stock-recruit relationship - numbers only case */
             temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp  + recSTOCK[species][stock_id] * EMBRYO[species].Larvae[stock_id][ngene][qid]));
 
@@ -4477,6 +4479,7 @@ void Ecology_Find_Invert_Spawn(MSEBoxModel *bm, int species, double spawning_bio
 		case SSB_BevHolt_recruit:
 		case BevHolt_rand_recruit:
         case BevHolt_num_recruit:
+        case BevHolt_direct_num_recruit:
 		case recover_recruit:
 		case force_recover_recruit:
 		case Ricker_recruit: /* Ricker */
@@ -4606,6 +4609,7 @@ double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int
 	case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship */
     case BevHolt_num_recruit:
 	case SSB_BevHolt_recruit:
+    case BevHolt_direct_num_recruit:
 		spawned_biomass = (stock_scalar1 * BHalpha_sp * spawning_biomass) / (BHbeta_sp + pop_spawning_biomass);
 		break;
 	case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
