@@ -97,7 +97,7 @@ extern int verbose; /** \var If true then detailed debugging information is writ
 
 /* Migration and reproduction arrays */
 
-extern int **recover_help, **starve_vert, **nSTOCK, *shiftVERTON;
+extern int **recover_help, **starve_vert, **nSTOCK, **shiftVERTON;
 
 /* Population arrays */
 

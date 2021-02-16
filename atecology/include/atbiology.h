@@ -161,7 +161,7 @@ Local Modelling variables
 */
 
 
-int **recover_help = 0, **starve_vert = 0, **nSTOCK = 0, **counted, *shiftVERTON = 0;
+int **recover_help = 0, **starve_vert = 0, **nSTOCK = 0, **counted, **shiftVERTON = 0;
 
 double ***AGE_stock_struct_prop = 0, // Also updated in Prepare_Age_Distrib - used to store the normalised distribution of the cohort species across each stock
 	****newden, ***init_stock_struct_prop = 0, ****recVERTpopratio = 0,
