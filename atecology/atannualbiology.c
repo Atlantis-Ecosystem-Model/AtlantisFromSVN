@@ -1063,6 +1063,7 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
             break;
         case BevHolt_recruit: /* basical Atlantis Beverton-Holt stock-recruit relationship - so uses spawn calculated above */
         case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and dependence on plankton levels  - so uses spawn calculated above */
+        case BevHolt_num_recruit: /* Beverton-Holt stock-recruit relationship using numbers only - uses spawn calculated above */
         case recover_recruit: /* Beverton-Holt stock-recruit relationship - so uses spawn calculated above */
         case force_recover_recruit: /* Beverton-Holt stock-recruit relationship - so uses spawn calculated above */
         case Ricker_recruit: /* Ricker - so uses spawn calculated above */
@@ -1103,7 +1104,7 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
                 EMBRYO[species].Larvae[stock_id][ngene][qid] += DEN * FunctGroupArray[species].scaled_FSPB[cohort] * (SN + RN) * bm->X_CN * mg_2_tonne;
             }
             break;
-        case BevHolt_num_recruit: /* Beverton-Holt stock-recruit relationship using numbers only - uses spawn calculated above */
+        case BevHolt_direct_num_recruit: /* Beverton-Holt stock-recruit relationship - numbers only case (when spawn set proprtional to numbers spawning) */
             for(bcohort = 0; bcohort < FunctGroupArray[species].numCohorts; bcohort++){
                 cohort = (FunctGroupArray[species].numGeneTypes * bcohort) + ngene;
                 DEN = initVERTinfo[species][cohort][DEN_id];
@@ -1139,6 +1140,7 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
         case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship - Atlantis basic version (mix numebrs and biomass) */
             temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species] * stock_prop[species][stock_id]));
             break;
+        case BevHolt_direct_num_recruit: /* Beverton-Holt stock-recruit relationship using spawn directly proportional to number of spawners */
         case BevHolt_num_recruit: /* Beverton-Holt stock-recruit relationship - numbers only case */
             temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp  + recSTOCK[species][stock_id] * EMBRYO[species].Larvae[stock_id][ngene][qid]));
             break;
