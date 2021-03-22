@@ -623,12 +623,12 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 										totden[sp][n] += nums;
 
 										bm->calcNstartPerPred[sp][hist_id] += nums;
-										/**/
+										/**
 										if (bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))) {
 											fprintf(llogfp, "%s in land box %d contribs %.16f to totden:%d %e\n", FunctGroupArray[sp].groupCode, ij, nums, n,
 													totden[sp][n]);
 										}
-										/**/
+										**/
 
 										/* Get initial young-of-the-year stock sizes - so can check
 										 for artifical reseeding */

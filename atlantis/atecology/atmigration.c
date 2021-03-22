@@ -52,7 +52,7 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
     int yr, migrationID, currentID, stage, sp_migrate, sp_Migrate_Time, sp_Migrate_Return, this_stage,
         start_with_return, sp_Migrate_Years, this_YearsAway, mig_window, counter, this_currentID, potential_end_time,
         time_return, VarTime3, VarTime4, max_Return_Now, time_away, cohort, flagmother, motherstage,
-        sp_Migrate_Time_chk, sp_Migrate_Return_chk, migID;
+        sp_Migrate_Time_chk, sp_Migrate_Return_chk, migID, b;
     //int b;
     int *last_return = Util_Alloc_Init_1D_Int(FunctGroupArray[sp].speciesParams[num_migrate_id], -1);
     
@@ -360,7 +360,18 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
         }
         sp_Migrate_Time = (int) (MIGRATION[sp].StartDay[stage][migrationID]);
         sp_Migrate_Return = (int) (MIGRATION[sp].EndDay[stage][migrationID]);
-
+        
+        // Finally set up the proportion aging - defalt values (can be updated as model runs)
+        for (counter = 0; counter < MIGRATION[sp].num_in_queue; counter++) {
+            for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
+                for (b = 0; b < FunctGroupArray[sp].ageClassSize; b++) {
+                    MIGRATION[sp].pop_ratio[counter][cohort][b] = 1.0 / ((double)(FunctGroupArray[sp].ageClassSize));
+                    MIGRATION[sp].current_pop_ratio[cohort][b] = 1.0 / ((double)(FunctGroupArray[sp].ageClassSize));
+                }
+            }
+        }
+        
+        /* Error check printout */
         for (counter = 0; counter < MIGRATION[sp].num_in_queue; counter++) {
             /**/
             //if(sp == bm->which_check) {
@@ -490,7 +501,7 @@ void Check_For_Mature_Away(MSEBoxModel *bm, FILE *llogfp, int species, int time_
                 if (MIGRATION[species].end_return_chrt[cohort][counter] > FunctGroupArray[species].numCohortsXnumGenes)
                     MIGRATION[species].end_return_chrt[cohort][counter] = FunctGroupArray[species].numCohortsXnumGenes;  // TODO: This may need a fix for multi-gene type cases
                 
-                //fprintf(llogfp,"Check_For_Mature_Away %s-%d counter %d has start_return_chrt: %d end_return_chrt: %d\n", FunctGroupArray[species].groupCode, cohort, counter, MIGRATION[species].start_return_chrt[cohort][counter], MIGRATION[species].end_return_chrt[cohort][counter]);
+                fprintf(llogfp,"Check_For_Mature_Away %s-%d counter %d has start_return_chrt: %d end_return_chrt: %d\n", FunctGroupArray[species].groupCode, cohort, counter, MIGRATION[species].start_return_chrt[cohort][counter], MIGRATION[species].end_return_chrt[cohort][counter]);
             }
             
             if (use_leave_cohort) {
@@ -718,7 +729,7 @@ void Init_Migration_Age_Check(MSEBoxModel *bm, FILE *llogfp, int do_debug, int s
                     MIGRATION[sp].end_return_chrt[cohort][qid] = FunctGroupArray[sp].numCohortsXnumGenes;  // TODO: This may need a fix for multi-gene type cases
             }
 
-            //fprintf(llogfp,"Init_Migration_Age_Check %s-%d start_return_chrt: %d end_return_chrt: %d numCohortsXnumGenes: %d numCohorts: %d numGeneTypes: %d ngene: %d\n", FunctGroupArray[sp].groupCode, cohort, MIGRATION[sp].start_return_chrt[cohort][qid], MIGRATION[sp].end_return_chrt[cohort][qid], FunctGroupArray[sp].numCohortsXnumGenes, FunctGroupArray[sp].numCohorts, FunctGroupArray[sp].numGeneTypes, ngene);
+            fprintf(llogfp,"Init_Migration_Age_Check %s-%d with start_return_chrt: %d end_return_chrt: %d numCohortsXnumGenes: %d numCohorts: %d numGeneTypes: %d ngene: %d\n", FunctGroupArray[sp].groupCode, cohort, MIGRATION[sp].start_return_chrt[cohort][qid], MIGRATION[sp].end_return_chrt[cohort][qid], FunctGroupArray[sp].numCohortsXnumGenes, FunctGroupArray[sp].numCohorts, FunctGroupArray[sp].numGeneTypes, ngene);
             
         // Now check that any of return chrt need to leave the day these migrants return
             start_return_chrt = MIGRATION[sp].start_return_chrt[cohort][qid];
