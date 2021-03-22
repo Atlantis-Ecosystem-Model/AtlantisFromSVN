@@ -2376,6 +2376,8 @@ void Free_Migration(MSEBoxModel *bm) {
         i_free2d(MIGRATION[sp].end_return_chrt);
         
         free2d(MIGRATION[sp].num_aging_event);
+        free2d(MIGRATION[sp].current_pop_ratio);
+        free3d(MIGRATION[sp].pop_ratio);
         free2d(MIGRATION[sp].prop_mig);
         free1d(MIGRATION[sp].totprop_mig);
         free2d(MIGRATION[sp].recruit);

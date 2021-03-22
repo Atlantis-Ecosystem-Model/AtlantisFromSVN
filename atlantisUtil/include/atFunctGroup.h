@@ -437,6 +437,8 @@ typedef struct{
     /* Needed for aging */
     int **start_return_chrt;
     int **end_return_chrt;
+    double ***pop_ratio;
+    double **current_pop_ratio;
     double **num_aging_event;
 
 }MigrationStruct;

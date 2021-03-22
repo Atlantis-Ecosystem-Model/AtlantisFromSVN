@@ -2289,6 +2289,8 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
         MIGRATION[sp].end_return_chrt = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numCohortsXnumGenes, 0);
 
         MIGRATION[sp].num_aging_event = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
+        MIGRATION[sp].current_pop_ratio = Util_Alloc_Init_2D_Double(FunctGroupArray[sp].ageClassSize, cohort, 0);
+        MIGRATION[sp].pop_ratio = Util_Alloc_Init_3D_Double(FunctGroupArray[sp].ageClassSize, cohort, maxnum, 0);
 		MIGRATION[sp].prop_mig = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
 		MIGRATION[sp].totprop_mig = Util_Alloc_Init_1D_Double(cohort, 0);
 		MIGRATION[sp].recruit = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numGeneTypes, 0);

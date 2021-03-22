@@ -139,11 +139,11 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                                 quit("Time: %e %s-%d has age: %e, old_age: %e, length: %e, old_length: %e, growth %e, old_growth %e, Growth_increment: %e as linf: %e, Kbert: %e, tzero: %e, li_a: %e, li_b: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, age, old_age, Length, old_Length, Growth, old_Growth, Growth_increment, linf, Kbert, tzero, li_a, li_b);
                                             }
                                             
-                                            /**/
+                                            /**
                                             if(bm->debug == debug_external){
                                                 fprintf(llogfp, "Time: %e %s-%d has age: %e, old_age: %e, length: %e, old_length: %e, growth %e, old_growth %e, Growth_increment: %e as linf: %e, Kbert: %e, tzero: %e, li_a: %e, li_b: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, age, old_age, Length, old_Length, Growth, old_Growth, Growth_increment, linf, Kbert, tzero, li_a, li_b);
                                              }
-                                            /**/
+                                            **/
                                         }
                                         //            calculation of the proportion of growth going into SN and RN
                                         SN = MIGRATION[species].SN[cohort][mid];
