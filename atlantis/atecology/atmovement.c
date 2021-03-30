@@ -256,6 +256,8 @@ static double Calculate_Migration_Proportion(MSEBoxModel *bm, FILE *llogfp, doub
 	if(k_migslow == 1){
 		if( period > propStep ){
             migtime2 = 1.0 / (1.0 + (period - (bm->dayt - back) - 1/migtemp) * migtemp);
+            
+            fprintf(llogfp,"Time: %e, %s migtime2: %e period: %e back: %e migtemp: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, migtime2, period, back, migtemp);
 		}else{
 			migtime2 = 1.0;
 		}
@@ -1003,13 +1005,14 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						migtime = MIGRATION[sp].Return_Now[return_stage][qid] - MIGRATION[sp].Leave_Now[leave_stage][qid];
 
                         /**
-						if(do_debug2){
+						//if(do_debug2){
                         //if (sp == 22) {
                             fprintf(bm->logFile, "Time: %e, %s migtime2 = %e, period = %d, migtime = %e, migrateReturn = %d, away = %d with original migDEN: %e  start_return_chrt: %d, end_return_chrt: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, migtime2, MIGRATION[sp].Return_Period[return_stage][migID], migtime, MIGRATION[sp].Return_Now[return_stage][qid], MIGRATION[sp].Leave_Now[leave_stage][qid], MIGRATION[sp].DEN[n][qid], start_return_chrt, end_return_chrt);
-						}
+						//}
                         **/
 
-                        mignum = MIGRATION[sp].DEN[n][qid] * migtime2 / ReturnPeriod;
+                        //mignum = MIGRATION[sp].DEN[n][qid] * migtime2 / ReturnPeriod;
+                        mignum = MIGRATION[sp].DEN[n][qid] * migtime2;
                         
                         if(!mignum)
                             continue;
@@ -1029,7 +1032,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                         diff_nc = end_return_chrt - start_return_chrt;
                         lump_prop = 1.0;
                         extra_step = 0;
-                        if (diff_nc < FunctGroupArray[sp].ageClassSize) {
+                        if ((MIGRATION[sp].num_aging_event[n][qid]) && (diff_nc < FunctGroupArray[sp].ageClassSize)) {
                             lump_prop = 0.0;
                             for (nc = 0; nc < (FunctGroupArray[sp].ageClassSize - diff_nc); nc++) {
                                 lump_prop += MIGRATION[sp].pop_ratio[qid][n][nc];
@@ -1043,12 +1046,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                         }
                         
                         
-                        /**/
+                        /**
                         //if(do_debug2){
                         //if (sp == 22) {
                         fprintf(bm->logFile,"Time: %e, %s-%d diff_nc: %d lump_prop: %e, extra_step: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, n, diff_nc, lump_prop, extra_step);
                         //}
-                        /**/
+                        **/
 
                         
                         for (nc = start_return_chrt; nc < end_return_chrt + extra_step; nc++) {
@@ -1065,12 +1068,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 agec = (FunctGroupArray[sp].ageClassSize - diff_nc);
                                 prop_nc = MIGRATION[sp].pop_ratio[qid][n][agec];
                                 
-                                /**/
+                                /**
                                 //if(do_debug2){
                                 //if (sp == 22) {
                                 fprintf(bm->logFile,"Time: %e, %s-%d end_return_chrt: %d nc: %d diff_nc: %d agec: %d ageClassSize: %d prop_nc: %e Return_Period: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, n, end_return_chrt, nc, diff_nc, agec, FunctGroupArray[sp].ageClassSize, prop_nc, MIGRATION[sp].Return_Period[return_stage][migID]);
                                 //}
-                                /**/
+                                **/
 
                             }
                             
@@ -1079,12 +1082,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                             totden[sp][nc] += mignum_nc;
                             mig_returners[sp] = 1;
                         
-                            /**/
+                            /**
                             //if(do_debug2){
                             //if (sp == 22) {
-                            fprintf(bm->logFile,"Time: %e, %s-%d nc: %d totden: %e with mignum_nc: %e prop_nc: %e mort: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, nc, totden[sp][nc], mignum_nc, prop_nc, MIGRATION[sp].mortality[return_stage][migID]);
+                            fprintf(bm->logFile,"Time: %e, %s-%d nc: %d totden: %e with mignum_nc: %e prop_nc: %e mort: %e mignum: %e migtime2: %e lump_prop: %e extra_step: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, n, nc, totden[sp][nc], mignum_nc, prop_nc, MIGRATION[sp].mortality[return_stage][migID], mignum, migtime2, lump_prop, extra_step);
                             //}
-                            /**/
+                            **/
 
                             /* Split across stocks */
                             
@@ -2810,12 +2813,13 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int ij, k, day_part, pid, sp, flagsp, qid, sp_ddepend_move, sp_geo_move, spmigrate, spmigrate_done, end_return_chrt, start_return_chrt, nmigs,
 		nc, cohort, flagcontract_sp, stage, maxk, migID = 0, return_stage = 0, leave_stage = 0;
     int temp_sensitive_sp, salt_sensitive_sp;
-	double amt, current_enviro, min_temp_sp, max_temp_sp, migperiod, FSM_sp, FSMG_sp, migtime, step1, step2, prop_nc, mignum_nc,
+	double amt, current_enviro, min_temp_sp, max_temp_sp, migperiod, FSM_sp, FSMG_sp, migtime, prop_nc, mignum_nc,
 			migbiom, migbiom_basic, FSMG_grow, totamt, min_O2_sp, min_salt_sp, max_salt_sp, contract_sp, pH_scale;
     //double min_spawnsalt_sp, max_spawnsalt_sp, min_spawntemp_sp, max_spawntemp_sp; - TODO: Shouldn't these be used?
     //double origamt;
-    double migtime2;
-    int qrt;
+    //double step1, step2;
+    double migtime2, lump_prop;
+    int qrt, diff_nc, agec, extra_step;
 	//int sp_debug;
     // do_debug;
 	double totboxden[invert_biosum + 1];
@@ -3069,12 +3073,41 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                         migbiom *= FSMG_grow;
 
                         /* Save result */
-                        step1 = MIGRATION[sp].num_aging_event[cohort][qid] / ((double)(FunctGroupArray[sp].ageClassSize));
-                        step2 = step1 - floor(step1);
-
-                        for (nc = start_return_chrt; nc < end_return_chrt; nc++) {
-                            prop_nc = (1.0 - step2);
-
+                        //step1 = MIGRATION[sp].num_aging_event[cohort][qid] / ((double)(FunctGroupArray[sp].ageClassSize));
+                        //step2 = step1 - floor(step1);
+                        
+                        /* Try and allow for multi-year age class sizes */
+                        diff_nc = end_return_chrt - start_return_chrt;
+                        lump_prop = 1.0;
+                        extra_step = 0;
+                        if ((MIGRATION[sp].num_aging_event[cohort][qid]) && (diff_nc < FunctGroupArray[sp].ageClassSize)) {
+                            lump_prop = 0.0;
+                            for (nc = 0; nc < (FunctGroupArray[sp].ageClassSize - diff_nc); nc++) {
+                                lump_prop += MIGRATION[sp].pop_ratio[qid][cohort][nc];
+                            }
+                            
+                            // Sanity check
+                            if(lump_prop > 1.0)
+                                lump_prop = 1.0;
+                            
+                            extra_step = 1;
+                        }
+                        
+                        for (nc = start_return_chrt; nc < end_return_chrt + extra_step; nc++) {
+                            /* Migrants coming in. For all years after the first year the values
+                             are based on populations that migrated out of the model domain previously.
+                             For migrations back in the first year values from KMIG are used
+                             (fed into Migration matrix in biolsetup) */
+                            
+                            //prop_nc = (1.0 - step2);      OLD WAY OF DOING AGE - DEPRECATE FOR NOW
+                            if (nc < (start_return_chrt + 1))
+                                prop_nc = lump_prop;
+                            else {
+                                diff_nc = end_return_chrt - nc;
+                                agec = (FunctGroupArray[sp].ageClassSize - diff_nc);
+                                prop_nc = MIGRATION[sp].pop_ratio[qid][cohort][agec];
+                            }
+                            
                             mignum_nc = migbiom * prop_nc;
                             totboxden[invert_biosum+nc] += mignum_nc;
                         }

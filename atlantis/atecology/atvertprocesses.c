@@ -1028,7 +1028,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
                 if(bm->flag_replicated_old)
                     test_value = FRC_V;
                 
-                if ((FRC_V >= 0.0) || !bm->flag_shrinkfat) {
+                if ((test_value >= 0.0) || !bm->flag_shrinkfat) {   // Should this be a test on test_value not FRC_V? (can FRC_V ever be < 0? Yes if shrinkfat is not on... I think
                     if (bm->flag_dynamicXRS) {
                         SNcost_sp = FunctGroupArray[guildcase].speciesParams[SNcost_id];
                         RNcost_sp = FunctGroupArray[guildcase].speciesParams[RNcost_id];
@@ -1358,7 +1358,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	*Growth = (sp_Growth - Resp) / (Density + small_num);
     avail_intake = *Growth;
     
-    if (bm-> flag_dynamicXRS && (avail_intake > 0)) {  // Test needs to be here for consistency with old code
+    if (bm->flag_dynamicXRS && (avail_intake > 0)) {  // Test needs to be here for consistency with old code
         Partition_Weight_Dynamic(bm, guildcase, SN, RN, X_RS, &FRC_sp, avail_intake, llogfp);
     }
     else {
