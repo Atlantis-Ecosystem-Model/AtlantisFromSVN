@@ -13896,6 +13896,10 @@ flag_georugosity 0
 
 # Bozec model for rugosity
 rugosity_const 1.2    # was 0.88 from Bozec et al 2014 but to allow for box wide effects this has been retuned here.
+rugosity_bozec_a 16.0
+rugosity_bozec_b 1.5 
+rugosity_bozec_c 8.0
+rugosity_bozec_d 3.0
 
 
 flag_move_habdepend	   1  setting it to 0 means that habitat is not considered when doing movement, it will still be considering in feeding etc
