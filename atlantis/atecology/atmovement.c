@@ -734,11 +734,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	int maxij = bm->K_num_stocks_per_sp;
 	int overall_checkday = (int) (floor(bm->dayt));
 
-	double clear, E1_sp, spSpeed, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint, mignum_nc, this_totmig, ReturnPeriod,
+	double clear, E1_sp, spSpeed, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint, mignum_nc, this_totmig,
 			FSMG_grow, migtime, oldden, totdenom, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
 			avgsn, avgrn, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect,
 			o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale, orig_newden, check_day, prop_nc, stagger_scalar, this_mig_num;
     // double step1, step2;  OLD WAY OF DOING AGE - DEPRECATE
+    //double ReturnPeriod;
 	int enviro_depend = 0, sp_enviro_depend = 0;
 	int **counted;
     int rij, rangeid, rocstage = -1, thiscase1, thiscase2, adstage, snn, rnn, sp_Migrate_Years, do_stagger = 0, stagger_return, NumStagger, agec, diff_nc;
@@ -797,7 +798,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	Util_Init_3D_Double(VERTinfo, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, 3, 0.0);
 	Util_Init_3D_Double(init_stock_struct_prop, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_stocks_per_sp, 0.0);
 	Util_Init_3D_Double(bm->stock_struct_prop, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_stocks_per_sp, 0.0);
-	Util_Init_3D_Double(bm->HomeRangeTotal, bm->K_num_homerange, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
+    Util_Init_3D_Double(bm->HomeRangeTotal, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_homerange, 0.0);
 	preyamt = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 0.0);
 	boxden = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->nbox, 0.0);
 	leftden = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
@@ -971,7 +972,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                     start_return_chrt = MIGRATION[sp].start_return_chrt[n][qid];
                     end_return_chrt = MIGRATION[sp].end_return_chrt[n][qid];
                     stock_id = (int) (MIGRATION[sp].returnstock[return_stage][migID]) - 1;
-                    ReturnPeriod = (double)(MIGRATION[sp].Return_Period[return_stage][migID]);
+                   // ReturnPeriod = (double)(MIGRATION[sp].Return_Period[return_stage][migID]);
 
 					/**
                     
