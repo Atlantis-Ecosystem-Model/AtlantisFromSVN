@@ -29,7 +29,8 @@ WARN += -Wall -Wextra
 WARN += -Wno-unused-parameter  
 WARN += -Wuninitialized
 WARN += -Warray-bounds
-#WARN += -Wno-error=pointer-bool-conversion
+WARN += -Wunused-but-set-variable
+WARN += -Wno-error=unused-but-set-variable 
 
 # if using clang then turn this on and use the Wconditional-uninitialized warning.
 #CC = clang
@@ -60,6 +61,8 @@ if GCC_GE_730
     WARN += -Wno-format-overflow
 endif
 
+
+WARN += -Wformat-overflow
 
 AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
 

@@ -119,7 +119,7 @@ long
 dparam(FILE *fp, char *label, double *p, double min, double max)
 {
 	char line[MAXLINELEN];
-	char msg[MAXLINELEN];
+	char msg[MAXLINELEN*2];
 	double val;
 	short ll;
 	short assigned = 0;
@@ -182,7 +182,7 @@ long
 fparam(FILE *fp, char *label, float *p, double min, double max)
 {
 	char line[MAXLINELEN];
-	char msg[MAXLINELEN];
+	char msg[MAXLINELEN*2];
 	double val;
 	short ll;
 	short assigned = 0;
@@ -245,7 +245,7 @@ long
 lparam(FILE *fp, char *label, long int *p, long int min, long int max)
 {
 	char line[MAXLINELEN];
-	char msg[MAXLINELEN];
+	char msg[MAXLINELEN*2];
 	long val;
 	short ll;
 	short assigned = 0;
@@ -308,7 +308,7 @@ long
 iparam(FILE *fp, char *label, int *p, int min, int max)
 {
 	char line[MAXLINELEN];
-	char msg[MAXLINELEN];
+	char msg[MAXLINELEN*2];
 	int val;
 	int ll;
 	int assigned = 0;
@@ -370,7 +370,7 @@ long
 sparam(FILE *fp, char *label, short int *p, int min, int max)
 {
 	char line[MAXLINELEN];
-	char msg[MAXLINELEN];
+	char msg[MAXLINELEN*2];
 	int val;
 	int ll;
 	int assigned = 0;
@@ -431,7 +431,7 @@ long
 cparam(FILE *fp, char *label, char *p, char *chset)
 {
 	char line[MAXLINELEN];
-	char msg[MAXLINELEN];
+	char msg[MAXLINELEN*2];
 	char *s;
 	int ll;
 	int assigned = 0;
@@ -496,7 +496,7 @@ long
 strparam(FILE *fp, char *label, char *p, long int maxlen)
 {
 	char line[MAXLINELEN];
-	char msg[MAXLINELEN];
+	char msg[MAXLINELEN*2];
 	char *s;
 	int ll;
 	int assigned = 0;
@@ -573,7 +573,7 @@ long
 dparamarray(FILE *fp, char *label, double **p, double min, double max, long int *size)
 {
     char line[MAXLINELEN];
-    char msg[MAXLINELEN];
+    char msg[MAXLINELEN*2];
     double val;
     double lastval = 0;
     int ll;

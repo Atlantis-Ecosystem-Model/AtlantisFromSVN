@@ -370,7 +370,7 @@ void Read_Change_DataXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, cha
 	int indexValues[] =
 		{ start_id, period_id, mult_id };
 	char str[STRLEN];
-	char errorString[STRLEN];
+	char errorString[STRLEN*2];
 	char *nodeName;
 
 	nodeName =  Util_Get_Node_Name(parent);
