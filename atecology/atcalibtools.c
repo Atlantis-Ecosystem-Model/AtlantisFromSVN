@@ -483,9 +483,12 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 
 						//TODO: Check to see if i can change this to loop over the sp then cohorts instead.
 						for (preychrt = 0; preychrt < bm->K_num_max_cohort * bm->K_num_max_genetypes; preychrt++) { // Prey age groups
-							sprintf(keywithin, " ");
-							sprintf(keymore, " ");
-							sprintf(keyless, " ");
+							//sprintf(keywithin, " ");
+							//sprintf(keymore, " ");
+							//sprintf(keyless, " ");
+							strcpy(keywithin, " ");
+							strcpy(keymore, " ");
+							strcpy(keyless, " ");
 							for (prey = 0; prey < bm->K_num_tot_sp; prey++) { // Prey
 								if (FunctGroupArray[prey].isVertebrate == TRUE && preychrt < FunctGroupArray[prey].numCohortsXnumGenes) {
 									preyage = FunctGroupArray[prey].cohort_stage[preychrt];
@@ -499,25 +502,44 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 											/* Above lower gape */
 											if (VERTinfo[prey][preychrt][SN_id] <= FunctGroupArray[sp].speciesParams[KUP_id] * VERTinfo[sp][n][SN_id]) {
 												/* Less than upper gape */
-												sprintf(key, "%s %s-%d", keywithin, FunctGroupArray[prey].groupCode, preychrt);
-												sprintf(keywithin, "%s", key);
+
+												//sprintf(key, "%s %s-%d", keywithin, FunctGroupArray[prey].groupCode, preychrt);
+												//sprintf(keywithin, "%s", key);
+												sprintf(key, " %s-%d", FunctGroupArray[prey].groupCode, preychrt);
+												strcat(keywithin, key);
 											} else {
 												/* Above upper gape */
 												if (VERTinfo[prey][preychrt][SN_id] > VERTinfo[sp][n][SN_id]) {
-													sprintf(key, "%s %s-%d (>SN %e)", keymore, FunctGroupArray[prey].groupCode, preychrt,
+													//sprintf(key, "%s %s-%d (>SN %e)", keymore, FunctGroupArray[prey].groupCode, preychrt,
+													//		VERTinfo[prey][preychrt][SN_id] / VERTinfo[sp][n][SN_id]);
+													//sprintf(keymore, "%s", key);
+
+													sprintf(key, " %s-%d (>SN %e)", FunctGroupArray[prey].groupCode, preychrt,
 															VERTinfo[prey][preychrt][SN_id] / VERTinfo[sp][n][SN_id]);
-													sprintf(keymore, "%s", key);
+
+													strcat(keymore, key);
+
 												} else {
-													sprintf(key, "%s %s-%d (%e)", keymore, FunctGroupArray[prey].groupCode, preychrt,
+													//sprintf(key, "%s %s-%d (%e)", keymore, FunctGroupArray[prey].groupCode, preychrt,
+													//		VERTinfo[prey][preychrt][SN_id] / VERTinfo[sp][n][SN_id]);
+													//sprintf(keymore, "%s", key);
+
+													sprintf(key, " %s-%d (%e)", FunctGroupArray[prey].groupCode, preychrt,
 															VERTinfo[prey][preychrt][SN_id] / VERTinfo[sp][n][SN_id]);
-													sprintf(keymore, "%s", key);
+													strcat(keymore, key);
+
 												}
 											}
 										} else {
 											/* Less than lower gape */
-											sprintf(key, "%s %s-%d (%e)", keyless, FunctGroupArray[prey].groupCode, preychrt, VERTinfo[prey][preychrt][SN_id]
+											//sprintf(key, "%s %s-%d (%e)", keyless, FunctGroupArray[prey].groupCode, preychrt, VERTinfo[prey][preychrt][SN_id]
+											//		/ VERTinfo[sp][n][SN_id]);
+											//sprintf(keyless, "%s", key);
+
+											sprintf(key, " %s-%d (%e)", FunctGroupArray[prey].groupCode, preychrt, VERTinfo[prey][preychrt][SN_id]
 													/ VERTinfo[sp][n][SN_id]);
-											sprintf(keyless, "%s", key);
+											strcat(keyless, key);
+
 										}
 									}
 								}

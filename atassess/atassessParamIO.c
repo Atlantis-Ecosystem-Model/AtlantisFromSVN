@@ -641,7 +641,7 @@ void readStockAgeAssessTierXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr a
 	int index, ns, nstock, nloop;
     xmlNodePtr speciesNode, sexNode;
     char str[STRLEN];
-    char eString[STRLEN];
+    char eString[STRLEN*2];
     
     nloop = (int)bm->RBCestimation.RBCspeciesParam[guild][NumRegions_id];
     if (FunctGroupArray[guild].speciesParams[assess_flag_id] < 1)
@@ -704,7 +704,7 @@ void readStockAssessTierXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr attr
 	int index, nstock;
     xmlNodePtr speciesNode;
     char str[STRLEN];
-    char eString[STRLEN];
+    char eString[STRLEN*2];
     int nloop = (int)bm->RBCestimation.RBCspeciesParam[guild][NumRegions_id];
     
     if (bm->assess_share_params)

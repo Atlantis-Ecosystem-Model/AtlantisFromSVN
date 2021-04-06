@@ -115,7 +115,7 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	int i, b, nk, nyr, max_nbs, nkk, numageclass, maxageclass, nsp, numyears, numsamples, sp, nf;
 	double max_avail = 0;
-	char convertedXMLFileName[50];
+	char convertedXMLFileName[STRLEN];
 
 	if (verbose)
 		fprintf(stderr, "Initialise assessment model\n");

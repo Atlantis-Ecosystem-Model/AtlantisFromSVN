@@ -296,7 +296,7 @@ static void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp);
 void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	char fisheriesfile[120];
-	char convertedXMLFileName[50];
+	char convertedXMLFileName[STRLEN];
 
 	double totTAC = 0;
     double max_F;

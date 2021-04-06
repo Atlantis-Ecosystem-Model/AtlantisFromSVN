@@ -1096,7 +1096,7 @@ void Util_GenMnorm(double *vec, double *means, int *iseed, int np, double **tt, 
 
 int Util_Check_NetCDF_Size(MSEBoxModel *bm, int fid, int *dump, char *fileName, int *index, int type){
 	struct stat buffer;
-	char fname[STRLEN];
+	char fname[STRLEN*2];
 	char endname[] = ".nc";
 	char tempStr[STRLEN];
 	char *pdest;
