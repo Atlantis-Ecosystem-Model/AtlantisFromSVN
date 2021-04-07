@@ -1781,9 +1781,9 @@ void Find_Final_Recruit_Distribution(MSEBoxModel *bm, int species, double enviro
 	}
     **/
     
-    if (species == 0)
+    if (species == 0){
         fprintf(llogfp, "Time: %e %s has qid %d as next_recruit %d SpawnRecruitOverlap %d CounterNotDone %d\n", bm->dayt, FunctGroupArray[species].groupCode, qid, EMBRYO[species].next_recruit, EMBRYO[species].SpawnRecruitOverlap, EMBRYO[species].CounterNotDone);
-        
+    }
     
 	enviro_scalar *= recruitment_scalar;
 
