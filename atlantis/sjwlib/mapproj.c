@@ -39,6 +39,7 @@
 #endif
 #if defined(PROJ4)
 //#include "projects.h"
+#define ACCEPT_USE_OF_DEPRECATED_PROJ_API_H 1
 #include "proj_api.h"
 
 #endif
