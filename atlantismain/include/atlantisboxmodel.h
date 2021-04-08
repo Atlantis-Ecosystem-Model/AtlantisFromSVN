@@ -353,6 +353,8 @@
 #define INT_NAN -123456
 #define DOUBLE_NAN -123456.00
 
+#define ACCEPT_USE_OF_DEPRECATED_PROJ_API_H 1
+
 /* Note if you add an additional species parameter make sure you
  * add the line in the conversion code (in ecol_convertSetup()) to
  * tag the parameters.
