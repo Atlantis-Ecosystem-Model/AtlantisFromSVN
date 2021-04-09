@@ -2685,8 +2685,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
             //printf("%s move2 now has next_larvae set to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_larvae);
             
 			/* Finalise migration now all boxes iterated through */
-            if (MIGRATION[sp].ActualMigrator[stage] > 0) {
-				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
+            for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
+                stage = FunctGroupArray[sp].cohort_stage[n];
+                if (MIGRATION[sp].ActualMigrator[stage] > 0) {
 					dynsn = VERTinfo[sp][n][SN_id];
 					dynrn = VERTinfo[sp][n][RN_id];
 
@@ -3473,9 +3474,11 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
 			 appropriate cohorts. Do it only in first entry box as
 			 explicit movement will move it from there
 			 */
-			
-            for (k = 0; k < bm->boxes[bm->InvaderEntryBox].nz; k++) {
-                bm->boxes[bm->InvaderEntryBox].tr[k][den] *= (1.0 + bm->InvaderScalar);
+            for (n = bm->minInvaderAge; n < bm->maxInvaderAge; n++) {
+                den = FunctGroupArray[bm->InvaderIndex].NumsTracers[n];
+                for (k = 0; k < bm->boxes[bm->InvaderEntryBox].nz; k++) {
+                    bm->boxes[bm->InvaderEntryBox].tr[k][den] *= (1.0 + bm->InvaderScalar);
+                }
 			}
 		} else {
 			/* Invading species is an invertebrate so scale biomass in first cell
