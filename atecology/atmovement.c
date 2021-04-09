@@ -735,7 +735,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	int overall_checkday = (int) (floor(bm->dayt));
 
 	double clear, E1_sp, spSpeed, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint, mignum_nc, this_totmig,
-			FSMG_grow, migtime, oldden, totdenom, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
+			FSMG_grow, migtime, oldden, totdenom = 0, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
 			avgsn, avgrn, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect,
 			o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale, orig_newden, check_day, prop_nc, stagger_scalar, this_mig_num;
     // double step1, step2;  OLD WAY OF DOING AGE - DEPRECATE
@@ -2315,16 +2315,16 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                     VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], totden[sp][n], newden[sp][n][0][ij], totdenom);
                                 
                                 fprintf(llogfp, "LAND ERROR Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
-                                    FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
-                                    newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
-                                    newden[sp][n][k][ij], n, bm->boxes[ij].tr[k][sn], n,
+                                    FunctGroupArray[sp].groupCode, n, ij, 0, this_tot_biom, n,
+                                    newden_sum[n], bm->boxes[ij].tr[0][den], totden[sp][n],
+                                    newden[sp][n][0][ij], n, bm->boxes[ij].tr[0][sn], n,
                                     bm->boxes[ij].tr[0][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
                                 
                                 printf("LAND ERROR Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
-                                    FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
-                                    newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
-                                    newden[sp][n][k][ij], n, bm->boxes[ij].tr[k][sn], n,
-                                    bm->boxes[ij].tr[k][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
+                                    FunctGroupArray[sp].groupCode, n, ij, 0, this_tot_biom, n,
+                                    newden_sum[n], bm->boxes[ij].tr[0][den], totden[sp][n],
+                                    newden[sp][n][0][ij], n, bm->boxes[ij].tr[0][sn], n,
+                                    bm->boxes[ij].tr[0][rn], VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
                                 
                                     quit("%s-%d had negative size or numbers after movement\n", FunctGroupArray[sp].groupCode, n);
                             }
