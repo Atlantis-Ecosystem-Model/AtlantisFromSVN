@@ -954,19 +954,30 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	ncopts = NC_VERBOSE;
 
 	/* Open input netCDF file */
+    if(verbose) {
+        printf("Open input file\n");
+    }
+    
 	fid = Util_ncopen(bm->inputFolder, bm->ncIfname, NC_NOWRITE);
-
 	if(fid < 0)
 		quit("setupMSEBoxModel: Can't open initial conditions model input data file %s\n",bm->ncIfname);
 
-
 	/* Read the model geometry */
 	ncattget(fid, NC_GLOBAL, "geometry", bm->geomIfname);
-
+    
+    if(verbose) {
+        printf("Read geometry file name\n");
+    }
+    
 	readMSEBoxModelGeom(bm->geomIfname, bm);
 	/* Echo geometry to stdout if verbose */
-	if (verbose > 1)
+    if (verbose > 1) {
 		writeMSEBoxModelGeom(stdout, bm);
+    }
+    
+    if(verbose) {
+        printf("Read box geometry\n");
+    }
 
 	/* Read the model variable info. Physical info must be first,
 	 * as it reads the number of water column and sediment layers
@@ -975,11 +986,17 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	readBMphysInfo(fid, bm);
 	readBMTracerInfo(fid,  bm->ncIfname, bm);
 	readBMEpiInfo(fid, bm);
-	if(bm->ice_on)
+    if(bm->ice_on) {
 		readBMIceInfo(fid,  bm->ncIfname, bm);
+    }
+    
+    if(verbose) {
+        printf("Read info\n");
+    }
 
-	if(bm->terrestrial_on)
+    if(bm->terrestrial_on) {
 		readBMLandInfo(fid, bm);
+    }
 
 	/* Read in the functional group parameters. Need to have read in the number of layers and boxes to allocate arrays
 	 * of the correct size.
@@ -987,6 +1004,10 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	bm->flagOverwinter = 0;
 	if (Util_Read_Functional_Group_XML(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
+    
+    if(verbose) {
+        printf("Read Functional Group XML\n");
+    }
 
 	/* Allocate memory for variables. Note that the casts (double ***)
 	 * are only needed to supress compiler warnings. Note also that the
@@ -996,6 +1017,10 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	 * X = ...alloc3d(ni,nj,nk), where ni is the number of elements
 	 * in the i dimension etc.
 	 */
+    if(verbose) {
+        printf("Allocate arrays\n");
+    }
+    
 	bm->nom_dz = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->dz = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->wctr = (double ***) alloc3d(bm->ntracer, bm->wcnz, bm->nbox);
@@ -1065,6 +1090,10 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
         
     }
 	totnz = bm->wcnz + bm->sednz;
+    
+    if(verbose) {
+        printf("Finished allocating bm arrays\n");
+    }
     
 	/* Read data */
 	readBMphysData(fid, bm->ncIfdump, bm, logfp);
