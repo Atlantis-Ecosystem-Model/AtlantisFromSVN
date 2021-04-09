@@ -202,6 +202,20 @@ int not_tracking_flux;
 int do_BrokerLinkage = 0;	/* Link with the broker */
 
 
+FunctionalGroupStruct *FunctGroupArray;
+DemographicStruct *EMBRYO;
+MigrationStruct *MIGRATION;
+EvolutionStruct *DNA;
+CoralStruct *CORALREEF;
+PhysioChemStruct *PhysioChemArray;
+FisheryStruct *FisheryArray;
+
+int it_count, waterboundary;
+
+double **dvol, ***dtr;
+double **CatchSum;
+int **FisherySpeciesCatchFlags; /* Array to hold a flag for each fishery/species combinations to indicate which species are fished by which fisheries */
+
 int runNextTimeStep(MSEBoxModel *bm){
 	int b, halt = 0;
 	double dtscale = 0;
