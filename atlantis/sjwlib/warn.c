@@ -43,3 +43,5 @@ void quiet(char *format, ...)
 {
 
 }
+
+void (*keyprm_errfn)(char *format, ...);// = quit;
