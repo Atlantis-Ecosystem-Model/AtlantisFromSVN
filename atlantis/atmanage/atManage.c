@@ -73,6 +73,10 @@ static void Update_Port_Population(MSEBoxModel *bm, FILE *llogfp);
 static void GenerateCPUE(MSEBoxModel *bm, FILE *llogfp);
 static void allocate_catch(MSEBoxModel *bm, int sp, int nf, int ij, int k, double *catch_unalloced, double *weighted_depth, double this_catch, FILE *llogfp);
 
+int POP_max_num_changes,
+	nshot;  // Used in shot-by-shot CPUE generation (needs to be global as used in generation and output writing)
+double k_proprecfish;
+
 /**
  * \brief Calculate the effort - this is run at each model timestep to determine what is the
  * current appropriate level of effort for each box for each fishery. Annual management options

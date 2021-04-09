@@ -70,11 +70,11 @@ extern int it_count, waterboundary;
 Model  Parameters
 */
 
-double k_proprecfish;
+extern double k_proprecfish;
 
 extern double k_wetdry, X_CN;
 
-int POP_max_num_changes,
+extern int POP_max_num_changes,
 	nshot;  // Used in shot-by-shot CPUE generation (needs to be global as used in generation and output writing)
 
 
