@@ -180,3 +180,27 @@ int *checkedz = 0;
 ErrorStructure *spErrorStructure;
 
 int readModelAssessmentParameters(MSEBoxModel *bm, char *filename);
+
+
+/* Global parameters */
+double SSmin;
+
+int flagphys, phys_samplingsize, flaginvpbiom, flagepibiom, flaginfbiom, flagdetbiom, flagverts, flagprod, flageat, flagcatch, flageffort, flagdiscrd,
+		flagcount, flagcurve, flagprms, flagage, flagfishbiom, K_num_stomaches;
+
+double k_avgsalt, k_avgphys, k_avgnuts, k_avgprocs, k_avgphytl, k_avgphyts, k_avgzoops, k_avgzoopl, k_avgcep, k_avgpbact, k_avgsbact, k_avginfs, k_avginfl,
+		k_avgepif1, k_avgepif2, k_avgppben, k_avgrdet, k_avgldet, k_avgpelpp, k_avgzoopp, k_avgcepp, k_avgpbactp, k_avgsbactp, k_avginfsp, k_avginflp,
+		k_avgepi1p, k_avgepi2p, k_avgbenpp, k_avgzoopeat, k_avgcepeat, k_avgpbacteat, k_avgsbacteat, k_avginfseat, k_avginfleat, k_avgepi1eat, k_avgepi2eat,
+		k_avgweight, k_avgprodn, k_avgeat, k_avgdiscrd, k_avgcount, k_avgcatch, k_avgeffort, k_avgtdiscrd, k_avgcobs, k_avgcurve, k_avgprms, k_avgage,
+		k_avgfish;
+
+double k_varsalt, k_varphys, k_varnuts, k_varprocs, k_varphytl, k_varphyts, k_varzoops, k_varzoopl, k_varcep, k_varpbact, k_varsbact, k_varinfs, k_varinfl,
+		k_varepif1, k_varepif2, k_varppben, k_varrdet, k_varldet, k_varpelpp, k_varzoopp, k_varcepp, k_varpbactp, k_varsbactp, k_varinfsp, k_varinflp,
+		k_varepi1p, k_varepi2p, k_varbenpp, k_varzoopeat, k_varcepeat, k_varpbacteat, k_varsbacteat, k_varinfseat, k_varinfleat, k_varepi1eat, k_varepi2eat,
+		k_varweight, k_varprodn, k_vareat, k_vardiscrd, k_varcount, k_varcatch, k_vareffort, k_vartdiscrd, k_varcobs, k_varcurve, k_varprms, k_varage,
+		k_varfish;
+
+double TINY, minpool;
+
+int firstdata, numsteps, numsteps_orig, datain, nextij, nexteatij;
+
