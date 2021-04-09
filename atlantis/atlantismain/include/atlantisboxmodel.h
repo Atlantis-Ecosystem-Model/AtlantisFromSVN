@@ -5182,10 +5182,10 @@ typedef struct {
 /*********************************************************************
  Global variables
  *********************************************************************/
-double **dvol, ***dtr;
-double **CatchSum;
+extern double **dvol, ***dtr;
+extern double **CatchSum;
 
-int it_count, waterboundary;
+extern int it_count, waterboundary;
 
 extern int verbose;
 extern int fishtest;
