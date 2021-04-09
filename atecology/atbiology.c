@@ -216,6 +216,7 @@
 #include <assert.h>
 #include <sjwlib.h>
 #include "atecology.h"
+#include "atbiologyPrivate.h"
 #include "atbiology.h"
 #include <atHarvestLib.h>
 
