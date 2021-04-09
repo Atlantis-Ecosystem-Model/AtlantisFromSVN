@@ -1149,7 +1149,7 @@ int Util_XML_Get_Node_Value_Int(char *fileName, int type, xmlNodePtr node) {
  */
 int Util_XML_Get_Value_Double(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName,
 		double *returnValue) {
-	double value;
+	double value = 0;
 	xmlNodePtr attributeNode;
 
 	attributeNode = Util_XML_Get_Node(type, parent, valueName);

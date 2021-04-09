@@ -342,7 +342,7 @@ typedef struct {
     double ***distrib;
 
 }FunctionalGroupStruct;
-FunctionalGroupStruct *FunctGroupArray;
+extern FunctionalGroupStruct *FunctGroupArray;
 
 /* Data structure holding demographic information for functional groups */
 typedef struct{
@@ -383,7 +383,7 @@ typedef struct{
 	double ****num_recruits;
 
 }DemographicStruct;
-DemographicStruct *EMBRYO;
+extern DemographicStruct *EMBRYO;
 
 /* Data structure holding migration information for functional groups */
 typedef struct{
@@ -442,7 +442,7 @@ typedef struct{
     double **num_aging_event;
 
 }MigrationStruct;
-MigrationStruct *MIGRATION;
+extern MigrationStruct *MIGRATION;
 
 /* Data structure holding the evolution relevant information */
 typedef struct {
@@ -463,7 +463,7 @@ typedef struct {
 	int *trait_active;
 
 } EvolutionStruct;
-EvolutionStruct *DNA;
+extern EvolutionStruct *DNA;
 
 /* Data structure for coral bleaching */
 typedef struct {
@@ -477,7 +477,7 @@ typedef struct {
 	double **RugosityEaten; /* Erosion of rugosity due to consumption of coral by macrofauna */
 
 } CoralStruct;
-CoralStruct *CORALREEF;
+extern CoralStruct *CORALREEF;
 
 /* Prototype for geting age of maturity */
 //int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort);

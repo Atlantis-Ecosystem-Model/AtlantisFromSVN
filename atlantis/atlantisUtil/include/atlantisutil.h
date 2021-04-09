@@ -186,7 +186,7 @@ typedef struct {
     void (*ROCFunction)(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo);
 
 }PhysioChemStruct;
-PhysioChemStruct *PhysioChemArray;
+extern PhysioChemStruct *PhysioChemArray;
 
 
 extern char *cohortStrings[];
