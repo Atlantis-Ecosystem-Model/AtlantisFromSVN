@@ -14,7 +14,7 @@
  * Variables that are public to the atHarvest library.
  **/
 
-double **k_cover;
+//double **k_cover;
 double k_pattern;
 double k_patches;
 double k_mismatch;

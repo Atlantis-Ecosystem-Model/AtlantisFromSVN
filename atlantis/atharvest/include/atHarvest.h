@@ -106,7 +106,7 @@ extern int ntsDiscard; /**< Number of discard time series (should match one per 
  but keep this int as check) */
 extern int tsDiscardtype; /**< Whether to use interpolated or last valid entries from time-series */
 extern int *tsdiscardid; /**< Array matching boxmodel species ids to discard time series entry ids */
-FisheryTimeSeries *tsDiscard; /**< List of discard time series (one per box) */
+extern FisheryTimeSeries *tsDiscard; /**< List of discard time series (one per box) */
 extern int first_data_done;
 
 
