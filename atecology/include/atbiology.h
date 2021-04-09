@@ -86,12 +86,12 @@
 Local Modelling variables
 */
 
-char **Varname;
-char **DiagVarname;
+extern char **Varname;
+extern char **DiagVarname;
 
-double   sporosity;
-double   surf_stress;   /* stress on bottom */
-double   wcLayerThick, smLayerThick, iceLayerThick;  /* depth of wc and sm layer */
+extern double   sporosity;
+extern double   surf_stress;   /* stress on bottom */
+extern double   wcLayerThick, smLayerThick, iceLayerThick;  /* depth of wc and sm layer */
 
 
 
@@ -99,20 +99,20 @@ double   wcLayerThick, smLayerThick, iceLayerThick;  /* depth of wc and sm layer
  Modelling variables for control of processes within the model
 */
 
-double Susp_Sed, tot_dyn_sea_area,
+extern double Susp_Sed, tot_dyn_sea_area,
 	DRdepth, O2depth, newO2depth, Enviro_turb, current_layer_sed, eddy_strength,
 	BioirrigEnh, BioturbEnh, Turbatn_contribs, Irrig_contribs, cell_depth,
 	H2Otemp, current_SALT, current_PH, init_PH, Bact_stim, current_depth, area_reef, area_flat, LocalRugosity,
 	area_canyon, area_box, area_soft, current_SALT, current_ARAG;
 
-int numwcvar, numepivar, numlandvar, numdiagvar, numfstatvar, numicevar, first_year, idum;
+extern int numwcvar, numepivar, numlandvar, numdiagvar, numfstatvar, numicevar, first_year, idum;
 
 /* defining sizes for arrays for preference and fish distribution parameters*/
-int BEDchange_max_num, Tchange_max_num, Schange_max_num, PHchange_max_num, Vchange_max_num;
+extern int BEDchange_max_num, Tchange_max_num, Schange_max_num, PHchange_max_num, Vchange_max_num;
 /**************************************************************************
 Model  Parameters
 */
-double
+extern double
 	Fben_den, FDL_wc,
 	MB_wc,	FDL_benth, FDL_fish, FDL_SG_roots, FDL_SG_leaves, FDL_top,
 	p_linePIN, p_netPIN, p_trawlPIN, p_mtrawlPIN, p_lineWHT, p_BBfish, p_BBben, p_PBwc, p_PBben, p_IBice,
@@ -135,24 +135,19 @@ double
 
 
 /* Parameters after Q10 adjustments */
-double  r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D;
+extern double  r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D;
 
 
 /* Flags and switches */
-int	flagtrecruitdistrib, flagresp, flagkdrop, flagbactstim,
+extern int	flagtrecruitdistrib, flagresp, flagkdrop, flagbactstim,
 	flagchangepop, REEFchange_max_num, FLATchange_max_num,
 	SOFTchange_max_num, readin_popratio;
 
-/* defining pointers to arrays for preference and fish distribution
-- the names given are the same as the parameter
-names in the parameter file but with an i on the end.*/
-
-extern double *Box_degradedi;
 
 /****************************************************************************
 Tracking values for one step per day animals that impact on multi-dt per day groups
 */
-double RecycledNHglobal, wcFlux2global, wcFlux3global, wcFlux2aglobal, wcFlux3aglobal,
+extern double RecycledNHglobal, wcFlux2global, wcFlux3global, wcFlux2aglobal, wcFlux3aglobal,
 	wcFlux4global, smFlux2global, epiFlux2global, wcFishingGlobal, epiFishingGlobal;
 
 
@@ -161,28 +156,28 @@ Local Modelling variables
 */
 
 
-int **recover_help = 0, **starve_vert = 0, **nSTOCK = 0, **counted, **shiftVERTON = 0;
+extern int **recover_help, **starve_vert, **nSTOCK, **counted, **shiftVERTON;
 
-double ***AGE_stock_struct_prop = 0, // Also updated in Prepare_Age_Distrib - used to store the normalised distribution of the cohort species across each stock
-	****newden, ***init_stock_struct_prop = 0, ****recVERTpopratio = 0,
-	***shiftVERT = 0, ***cysts = 0, ***initVERTinfo = 0,
-	***BEDchange = 0, ***Vchange = 0, ***pSTOCK = 0, ***totrecruit = 0,
-	**VERTabund_check = 0, **sumSTOCK = 0, **Tchange = 0, **roc = 0,
-	**spSTOCKprop = 0, **recSTOCK = 0, **tot_yoy = 0, ***VERTinfo = 0,
-	**stock_prop = 0, **totden = 0, **recruit_vdistrib = 0,
-	**tempdistrib = 0, **PHchange = 0, **Schange = 0,
-	*sizeMinMax = 0, *adults_spawning = 0, **SUPPdistrib = 0,
-	*recover_help_set = 0, *BED_scale = 0, **KDENR = 0,
-	***PREYinfo = 0, ***GRAZEinfo = 0, ***EATINGinfo = 0,
-	***FEEDinfo = 0, **step1distrib = 0, **CATCHEATINGinfo = 0,
-	**CATCHGRAZEinfo = 0;
+extern double ***AGE_stock_struct_prop, // Also updated in Prepare_Age_Distrib - used to store the normalised distribution of the cohort species across each stock
+	****newden, ***init_stock_struct_prop, ****recVERTpopratio,
+	***shiftVERT, ***cysts, ***initVERTinfo,
+	***BEDchange, ***Vchange, ***pSTOCK, ***totrecruit,
+	**VERTabund_check, **sumSTOCK, **Tchange, **roc,
+	**spSTOCKprop, **recSTOCK, **tot_yoy, ***VERTinfo,
+	**stock_prop, **totden, **recruit_vdistrib,
+	**tempdistrib, **PHchange, **Schange,
+	*sizeMinMax, *adults_spawning, **SUPPdistrib,
+	*recover_help_set, *BED_scale, **KDENR,
+	***PREYinfo, ***GRAZEinfo, ***EATINGinfo,
+	***FEEDinfo, **step1distrib, **CATCHEATINGinfo,
+	**CATCHGRAZEinfo;
 
-double ****readinpopratio = 0;
+extern double ****readinpopratio;
 
-int   maxMortChange;
-int ***numMortChanges;
-int *bleaching_has_occurred;
-double *****LinearMortChange = 0;
+extern int   maxMortChange;
+extern int ***numMortChanges;
+extern int *bleaching_has_occurred;
+extern double *****LinearMortChange;
 
 /**************************************************************************************
 Defining pointers to arrays for preference and fish distribution
@@ -190,49 +185,47 @@ Defining pointers to arrays for preference and fish distribution
 names in the parameter file but with an i on the end.
 */
 
-double
+extern double
 	*vertTchange_multi,
 	*vertSchange_multi,
 	*vertPHchange_multi,
 	*Box_degradedi, *regIDi;
 
-int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */
-int		*Tolflag;	/* Flag vector for tolerance checking variables, 1=yes, 0=no*/
-int		*Bioflag;   /* Flag vector for flag_id checking variables, 1=yes, 0=no*/
-int		*Activeflag; /* Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
-int		*DiagFluxflag;  /* Diagnostics - Flag vector for diagonostic tracers, 1=yes, 0=no */
-int		*DiagTolflag;	/* Diagnostics - Flag vector for tolerance checking variables, 1=yes, 0=no*/
-int		*DiagBioflag;   /* Diagnostics - Flag vector for flag_id checking variables, 1=yes, 0=no*/
-int		*DiagActiveflag; /* Diagnostics - Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
+extern int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */
+extern int		*Tolflag;	/* Flag vector for tolerance checking variables, 1=yes, 0=no*/
+extern int		*Bioflag;   /* Flag vector for flag_id checking variables, 1=yes, 0=no*/
+extern int		*Activeflag; /* Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
+extern int		*DiagFluxflag;  /* Diagnostics - Flag vector for diagonostic tracers, 1=yes, 0=no */
+extern int		*DiagTolflag;	/* Diagnostics - Flag vector for tolerance checking variables, 1=yes, 0=no*/
+extern int		*DiagBioflag;   /* Diagnostics - Flag vector for flag_id checking variables, 1=yes, 0=no*/
+extern int		*DiagActiveflag; /* Diagnostics - Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
 
 
-double *****DIET_check;
+extern double *****DIET_check;
 /*******************************************************************
 Defining keys to arrays for preference and fish distribution parameters.
 These are exactly the same as the names used in the parameter file.
 */
 
-char
-	*pFCPIN = "pFCPIN",
-	*pFCWHT = "pFCWHT",
-	*pFCWHS = "pFCWHS",
-	*Box_degraded = "Box_degraded",
-	*regids = "regID";
+extern char
+	*pFCPIN, 	*pFCWHT , 	*pFCWHS, 
+	*Box_degraded, 
+	*regids;
 
 
 /**
  * Indices of specific functional groups - these just make things faster - it means we don't need to go searching for
  * particular groups.
  */
-int pelagicBactIndex;
-int SedBactIndex;
-int LabDetIndex;
-int RefDetIndex;
-int CarrionIndex;
-int AquacultFeedIndex;
-int IceBactIndex;
+extern int pelagicBactIndex;
+extern int SedBactIndex;
+extern int LabDetIndex;
+extern int RefDetIndex;
+extern int CarrionIndex;
+extern int AquacultFeedIndex;
+extern int IceBactIndex;
 
-double ****spPreyAvail;	/** Information about prey availbility for predators. Calculated once at the start of the model and then used in Eat() */
-char **cohortParamStrings;
-char **spawnParamStrings;
+extern double ****spPreyAvail;	/** Information about prey availbility for predators. Calculated once at the start of the model and then used in Eat() */
+extern char **cohortParamStrings;
+extern char **spawnParamStrings;
 
