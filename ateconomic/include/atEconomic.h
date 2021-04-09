@@ -50,7 +50,7 @@ extern double H2Otemp, tot_dyn_sea_area, X_CN, k_avgcatch, k_varcatch;
 
 extern int it_count, waterboundary, flagcatch, flaglbs;
 
-double k_initEffortThresh;
+//double k_initEffortThresh;
 
 extern char ** EconIndicatorInputNames;
 extern char ** entryInputNames;
