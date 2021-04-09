@@ -56,7 +56,11 @@ static void Add_Phyio_Chem_Tracer(MSEBoxModel *bm, FILE *llogfp, int index,
 void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 {
 	int  i = 0;
-
+    
+    if(verbose){
+        printf("Start reading Ecology_Assign_Physio_Chem\n");
+    }
+    
 	bm->K_num_physiochem = 16;
 	if(bm->flagIsEstuary || bm->flagpassivetracer)
 		bm->K_num_physiochem++;
@@ -112,7 +116,7 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Rugosity", &Rugosity_i, 0, 0, 0, NULL, NULL);
 		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "AragoniteSaturation", &AragoniteSat_i, 0, 0, 0, NULL, NULL);
 	}
-
+    
 	return;
 }
 
