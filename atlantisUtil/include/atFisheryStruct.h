@@ -33,6 +33,6 @@ typedef struct {
 	int isRec;
 
 }FisheryStruct;
-FisheryStruct *FisheryArray;
+extern FisheryStruct *FisheryArray;
 
 #endif /* ATFISHERYSTRUCT_H_ */
