@@ -173,8 +173,8 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_c
 				DNA[species].trait[ntrait][cohort][evol_theoretmean_id] /= ngene;
                 
                 fprintf(llogfp,"STATS %s Time: %e trait: %d base_chrt: %d cohort: %d evol_mean: %Le tot_num: %e theoret_mean: %Le\n",
-                        FunctGroupArray[species].groupCode, bm->dayt, ntrait, base_chrt, cohort, DNA[species].trait[ntrait][base_chrt][evol_mean_id],
-                        DNA[species].tot_num[cohort], DNA[species].trait[ntrait][base_chrt][evol_theoretmean_id]);
+                        FunctGroupArray[species].groupCode, bm->dayt, ntrait, base_chrt, cohort, DNA[species].trait[ntrait][cohort][evol_mean_id],
+                        DNA[species].tot_num[cohort], DNA[species].trait[ntrait][cohort][evol_theoretmean_id]);
 
 			}
 
