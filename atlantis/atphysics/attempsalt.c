@@ -388,8 +388,8 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	int i, j, k;
 	int totnz = bm->wcnz + bm->sednz;
 	doubleINPUT *value;
-	doubleINPUT ***array;
-	doubleINPUT **array2D;
+	doubleINPUT ***array = NULL;
+	doubleINPUT **array2D = NULL;
 
 	ncopts = NC_VERBOSE | NC_FATAL;
 
@@ -448,14 +448,17 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		for (i = 0; i < propInput->nbuf; i++)
 			propInput->tbuf[i] = (double) value[i];
 
-		if(propInput->is_valid_z == TRUE){
+		/*if(propInput->is_valid_z == TRUE){
 			ncvarget(propInput->fid, propInput->prop_vid, start, count, array[0][0]);
 		}else{
 			ncvarget(propInput->fid, propInput->prop_vid, start, count, array2D[0]);
-		}
-		for (i = 0; i < count[0]; i++) {
-			for (j = 0; j < count[1]; j++) {
-				if(propInput->is_valid_z == FALSE){
+		}*/
+
+		if(propInput->is_valid_z == FALSE){
+			ncvarget(propInput->fid, propInput->prop_vid, start, count, array2D[0]);
+		    for (i = 0; i < count[0]; i++) {
+			    for (j = 0; j < count[1]; j++) {
+
 					/* just use the 0 z slot */
 					propInput->valuebuf[i][j][0] = (double) array2D[i][j];
 
@@ -472,8 +475,14 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 						quit("Hydro property %s value %f, is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName,
 								propInput->valuebuf[i][j][0], propInput->min_value, propInput->max_value, j, 0, i);
 					}
+                }
+            }
 
-				}else{
+		}else{
+
+            ncvarget(propInput->fid, propInput->prop_vid, start, count, array[0][0]);
+            for (i = 0; i < count[0]; i++) {
+			    for (j = 0; j < count[1]; j++) {
 					for (k = 0; k < count[2]; k++) {
 						propInput->valuebuf[i][j][k] = (double) array[i][j][k];
 
