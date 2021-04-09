@@ -50,7 +50,7 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
     int endyr = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
     double temp3, temp4, real_mig_length;
     int yr, migrationID, currentID, stage, sp_migrate, sp_Migrate_Time, sp_Migrate_Return, this_stage,
-        start_with_return, sp_Migrate_Years, this_YearsAway, mig_window, counter, this_currentID, potential_end_time,
+        start_with_return, sp_Migrate_Years, this_YearsAway, mig_window, counter, this_currentID =0, potential_end_time,
         time_return, VarTime3, VarTime4, max_Return_Now, time_away, cohort, flagmother, motherstage,
         sp_Migrate_Time_chk, sp_Migrate_Return_chk, migID, b;
     //int b;
@@ -354,12 +354,16 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
 
     /* Output timing */
     for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
+        migrationID = -1;
         for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
             this_stage = FunctGroupArray[sp].cohort_stage[cohort];
             if(this_stage == stage) {
                 migrationID = MIGRATION[sp].migrationID[cohort][counter];
                 break;
             }
+        }
+        if (migrationID == -1){
+            quit("Init Migration migartionID not set");
         }
         sp_Migrate_Time = (int) (MIGRATION[sp].StartDay[stage][migrationID]);
         sp_Migrate_Return = (int) (MIGRATION[sp].EndDay[stage][migrationID]);
