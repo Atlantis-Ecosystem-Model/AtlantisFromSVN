@@ -287,7 +287,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 							loadDetFC = bm->SP_FISHERYprms[sp][nf][FFCDR_id];
 							break;
 						case fixedage_discard: /* Fixed proportion per cohort discarded */
-							loadDetFC = Harvest_Get_Fixed_Cohort_Discard(sp, i, chrt, llogfp);
+							loadDetFC = Harvest_Get_Fixed_Cohort_Discard(sp, nf, chrt, llogfp);
 							break;
 						case size_discard: /* Size based */
 						case impose_discard: /* Read from time series */
@@ -306,19 +306,19 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 						 * then Haul = Catch / (1 - loadDetFC)
 						 * so substituting back in we get Discards = Catch * (loadDetFC / (1 - loadDetFC))
 						 */
-						bm->QuotaAlloc[i][ns][sp][cummonthbycatch_id] = bm->BlackBook[i][ns][sp][0][hist_id] * (loadDetFC / (small_num + (1.0 - loadDetFC))) * FunctGroupArray[sp].speciesParams[sp_concern_id];
+						bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id] = bm->BlackBook[nf][ns][sp][0][hist_id] * (loadDetFC / (small_num + (1.0 - loadDetFC))) * FunctGroupArray[sp].speciesParams[sp_concern_id];
 						for(mth=0; mth<12; mth++){
 							/* Set initial BlackBook bycatch values for the starting year */
-							bm->BlackBook[i][ns][sp][mth][bycatch_id] = bm->BlackBook[i][ns][sp][mth][hist_id] * (loadDetFC / (small_num + (1.0 - loadDetFC))) * FunctGroupArray[sp].speciesParams[sp_concern_id];
+							bm->BlackBook[nf][ns][sp][mth][bycatch_id] = bm->BlackBook[nf][ns][sp][mth][hist_id] * (loadDetFC / (small_num + (1.0 - loadDetFC))) * FunctGroupArray[sp].speciesParams[sp_concern_id];
 							/*
 							if(i == bm->which_fleet){
 								fprintf(llogfp,"Blackbook_bycatch for %s-%d on %s in mth: %d set = %e (hist: %e, loadDetFC: %e, spconcern: %e)\n",
-									bm->fisheryNAME[i], ns, bm->spNAME[sp], mth, bm->BlackBook[i][ns][sp][mth][bycatch_id], bm->BlackBook[i][ns][sp][mth][hist_id], loadDetFC, bm->SP_prms[sp][spconcern_id]);
+									bm->fisheryNAME[nf], ns, bm->spNAME[sp], mth, bm->BlackBook[nf][ns][sp][mth][bycatch_id], bm->BlackBook[nf][ns][sp][mth][hist_id], loadDetFC, bm->SP_prms[sp][spconcern_id]);
 							}
 							*/
 
 							for(b=0; b<bm->nbox; b++){
-								bm->SpatialDisPUE[i][ns][mth][b] = bm->SpatialCPUE[i][ns][mth][b] * (loadDetFC / (small_num + (1.0 - loadDetFC))) * FunctGroupArray[sp].speciesParams[sp_concern_id];
+								bm->SpatialDisPUE[nf][ns][mth][b] = bm->SpatialCPUE[nf][ns][mth][b] * (loadDetFC / (small_num + (1.0 - loadDetFC))) * FunctGroupArray[sp].speciesParams[sp_concern_id];
 							}
 						}
 
@@ -370,7 +370,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 				for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
-					prop_tow_time[nf][ns][b] = prop_tow_time[nf][0][i];
+					prop_tow_time[nf][ns][b] = prop_tow_time[nf][0][b];
 					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 						if (FunctGroupArray[sp].isFished == TRUE) {
 							//bm->ECONexprice[nf][ns][sp][b][hist_id] = bm->ECONexprice[midwcCEP_id][0][sp][b][hist_id];
