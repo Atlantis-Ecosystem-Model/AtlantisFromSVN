@@ -54,6 +54,7 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
         time_return, VarTime3, VarTime4, max_Return_Now, time_away, cohort, flagmother, motherstage,
         sp_Migrate_Time_chk, sp_Migrate_Return_chk, migID, b;
     //int b;
+    int test_this_currentID = 0;
     int *last_return = Util_Alloc_Init_1D_Int(FunctGroupArray[sp].speciesParams[num_migrate_id], -1);
     
     if ( verbose > 0 )
@@ -228,6 +229,7 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                     
                     if (start_with_return && !yr) {
                         // Start with returns so have those come in first then proceed as normal
+                        test_this_currentID = currentID; // Will test on first counter ID (see immediately below if counter = 0 then this_currentID = currentID)
                         for (counter = 0; counter < this_YearsAway; counter++) {
                             this_currentID = currentID + counter * ((int)(FunctGroupArray[sp].speciesParams[num_migrate_id]));
                             MIGRATION[sp].Leave_Now[stage][this_currentID] = sp_Migrate_Time - 364; // As already away
@@ -254,6 +256,7 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
 
                         }
                         //this_currentID = currentID;
+                        test_this_currentID = this_currentID; // As only option
                                 
                         MIGRATION[sp].Leave_Now[stage][this_currentID] = sp_Migrate_Time + VarTime3 + yr * 365;  // So start day for year being dealt with
 
@@ -298,7 +301,7 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                         
                     // Check for aging-migration interaction madness
                     if(!MIGRATION[sp].AgeMigrationCheckDone[stage][migrationID]) {
-                        time_away = MIGRATION[sp].Return_Now[stage][this_currentID] - MIGRATION[sp].Leave_Now[stage][this_currentID];
+                        time_away = MIGRATION[sp].Return_Now[stage][test_this_currentID] - MIGRATION[sp].Leave_Now[stage][test_this_currentID];
                         Check_For_Mature_Away(bm, llogfp, sp, time_away, this_YearsAway, migrationID, currentID);
                         MIGRATION[sp].AgeMigrationCheckDone[stage][migrationID] = 1;
 
