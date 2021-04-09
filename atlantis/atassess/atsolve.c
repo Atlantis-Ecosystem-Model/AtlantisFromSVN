@@ -250,7 +250,7 @@ void powell(MSEBoxModel *bm, int sp, double *xf, double **xunit, int npar, doubl
 /********************** Model fitting function (funk) **************************/
 double Funk(MSEBoxModel *bm, int funkflag, int sp, int nchrt, int ndim, int YrMax, double prm_sp, double *X, FILE *ofp, double *xpar) {
 	int age, i;
-	double SS;
+	double SS = 0;
 	double ans = 0;
 
 	switch (funkflag) {
