@@ -113,7 +113,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 	char convertedXMLFileName[STRLEN];
 	double this_catch = 0.0, this_effort, max_month_effort, down_time, tot_quota_owned, tot_TAC, loadDetFC;
 	double divnumhr = 1.0 / 24.0;
-	int i, b, nf, ns, porti, home_port, mth, sp, quitcheck, in_quota, flagspdiscard, chrt;
+	int b, nf, ns, porti, home_port, mth, sp, quitcheck, in_quota, flagspdiscard, chrt;
 	/*int trade_sp; */
 	int maxmonth = 12;
 	int key_id = 0; // As only one economic property time series thus far - FIX make this read from array if get multiple time series
@@ -157,28 +157,28 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 	printf("Populate economic arrays\n");
 
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-		for (i = 0; i < bm->FISHERYprms[nf][nsubfleets_id]; i++) {
+		for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
 
 			/* Correct unloading cost from per tonne to per kg */
-			bm->SUBFLEET_ECONprms[nf][i][unload_cost_id] /= 1000.0;
+			bm->SUBFLEET_ECONprms[nf][ns][unload_cost_id] /= 1000.0;
 			/* Re4cord starting fleet size */
-			bm->SUBFLEET_ECONprms[nf][i][nboat_orig_id] = bm->SUBFLEET_ECONprms[nf][i][nboat_id];
+			bm->SUBFLEET_ECONprms[nf][ns][nboat_orig_id] = bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
 
-			bm->SUBFLEET_ECONprms[nf][i][FishableLength_id] = bm->SUBFLEET_ECONprms[nf][i][FishableLength_id] * divnumhr;
+			bm->SUBFLEET_ECONprms[nf][ns][FishableLength_id] = bm->SUBFLEET_ECONprms[nf][ns][FishableLength_id] * divnumhr;
 		}
 	}
 
 	/* Set up effective flex weights */
 	if (!bm->hist_only) {
 		for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-			for (i = 0; i < bm->FISHERYprms[nf][nsubfleets_id]; i++) {
-				bm->SUBFLEET_ECONprms[nf][i][flexweight_id] = bm->SUBFLEET_ECONprms[nf][i][flexweight_orig_id];
+			for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+				bm->SUBFLEET_ECONprms[nf][ns][flexweight_id] = bm->SUBFLEET_ECONprms[nf][ns][flexweight_orig_id];
 			}
 		}
 	} else {
 		for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-			for (i = 0; i < bm->FISHERYprms[nf][nsubfleets_id]; i++) {
-				bm->SUBFLEET_ECONprms[nf][i][flexweight_id] = 0.0;
+			for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+				bm->SUBFLEET_ECONprms[nf][ns][flexweight_id] = 0.0;
 			}
 		}
 	}
@@ -311,7 +311,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 							/* Set initial BlackBook bycatch values for the starting year */
 							bm->BlackBook[nf][ns][sp][mth][bycatch_id] = bm->BlackBook[nf][ns][sp][mth][hist_id] * (loadDetFC / (small_num + (1.0 - loadDetFC))) * FunctGroupArray[sp].speciesParams[sp_concern_id];
 							/*
-							if(i == bm->which_fleet){
+							if(nf == bm->which_fleet){
 								fprintf(llogfp,"Blackbook_bycatch for %s-%d on %s in mth: %d set = %e (hist: %e, loadDetFC: %e, spconcern: %e)\n",
 									bm->fisheryNAME[nf], ns, bm->spNAME[sp], mth, bm->BlackBook[nf][ns][sp][mth][bycatch_id], bm->BlackBook[nf][ns][sp][mth][hist_id], loadDetFC, bm->SP_prms[sp][spconcern_id]);
 							}
@@ -555,11 +555,10 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 					fprintf(llogfp, "%s %s TAC: %e (totTAC: %e)\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id],
 							tot_TAC);
 
-					for (i = 0; i < bm->FISHERYprms[nf][nsubfleets_id]; i++) {
-						tot_quota_owned += bm->QuotaAlloc[nf][i][sp][owned_id];
+					for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+						tot_quota_owned += bm->QuotaAlloc[nf][ns][sp][owned_id];
 
-						fprintf(llogfp, "%s by %s-%d owned: %e\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, i,
-								bm->QuotaAlloc[nf][i][sp][owned_id]);
+						fprintf(llogfp, "%s by %s-%d owned: %e\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, ns, bm->QuotaAlloc[nf][ns][sp][owned_id]);
 					}
 				}
 			}
@@ -574,8 +573,8 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 				if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
 					bm->TACamt[sp][nf][now_id] = 1000000000.0;
 					bm->inQuota[nf][sp] = 0;
-//					for (i = 0; i < bm->FISHERYprms[nf][nsubfleets_id]; i++) {
-//						bm->QuotaAlloc[nf][i][sp][owned_id] = 1000000000.0;
+//					for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+//						bm->QuotaAlloc[nf][ns][sp][owned_id] = 1000000000.0;
 //					}
 				}
 			}
