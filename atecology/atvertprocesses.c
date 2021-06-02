@@ -731,7 +731,7 @@ double Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int 
 		}
 	}
 
-	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+    if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(llogfp, "Avail_Catch outcomes: guildcase = %d, chrt = %d,  catch_available = %.20e\n", guildcase, chrt, catch_available);
 	}
 
@@ -764,9 +764,11 @@ void Partition_Weight(MSEBoxModel *bm, int sp, double pR_SP, double SN, double R
     if (*FRC_sp > 1.0)
         *FRC_sp = 1.0;
 
-    //if(sp == WHT_id)
-	//	fprintf(llogfp,"SN: %e, RN: %e, pR_SP: %e, X_RS: %e, temp0: %e, temp1: %e, temp2: %e, FRC_sp: %e\n",
-	//		SN, RN, pR_SP, X_RS, temp0, temp1, temp2, *FRC_sp);
+    /*
+    if(sp == WHT_id)
+		fprintf(llogfp,"SN: %e, RN: %e, pR_SP: %e, X_RS: %e, temp0: %e, temp1: %e, temp2: %e, FRC_sp: %e\n",
+			SN, RN, pR_SP, X_RS, temp0, temp1, temp2, *FRC_sp);
+     */
 
 
 	return;
@@ -873,7 +875,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	*waste = SBtoDR + FDStoDR;
 
 	/* Natural mortality (disease, starvation, implicit predation) */
-    if (bm -> flag_dynamicXRS) {
+    if (bm ->flag_dynamicXRS) {
         opt_cond = X_RS * SN; // this is the optimal (maximum) RN
         starving = Kthreshm * exp(-RSstarve * (RN /opt_cond));
     } else {

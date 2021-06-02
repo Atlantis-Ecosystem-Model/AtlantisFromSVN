@@ -593,7 +593,7 @@ void Get_Extra_Feed(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, double
                 do_adult = 0;
             }
             
-            if (FunctGroupArray[sp_id].isSupplemented > 2) {  // If set to 2 then adults only
+            if (FunctGroupArray[sp_id].isSupplemented > 2) {  // If set to 3 then adults only
                 do_juv = 0;
                 do_adult = 1;
             }

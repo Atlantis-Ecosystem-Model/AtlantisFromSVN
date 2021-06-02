@@ -302,9 +302,9 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 		 and then compare that against dt, so can scale realised effort accordingly
 		 */
 		if (bm->FISHERYprms[fishery_id][fisheriesflagactive_id] < 2)
-			active_scale = 1.0;
+            active_scale = bm->dt / 43200.0;
 		else
-			active_scale = bm->dt / 86400.0;
+            active_scale = 1.0;
 
 		if (flagspeffortmodel != readts_effort) {
 

@@ -98,6 +98,9 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	printf("bm->track_contaminants  = %d\n",bm->track_contaminants );
 
 	if(bm->track_contaminants == TRUE){
+        
+        printf("Parsing contaminant parameters\n");
+        
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "num_contaminants", "The number of contaminants to track.", "", XML_TYPE_INTEGER,"0");
 
 		Parse_File( bm, fp, fileName, groupingNode, "Contaminant_Names", "^contaminant_names",

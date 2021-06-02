@@ -1281,8 +1281,8 @@ void Calc_CV(MSEBoxModel *bm, int z) {
 
 			cv = 100.0 * sigma / (mean + TINY);
 
-			cvt[z] += cv;
-			cvt[bm->nfzones] += cv;
+			cvt[z] += cv;    // TODO: Fix this to be cv calculated on total biomass in then zone
+			cvt[bm->nfzones] += cv; // TODO: Fix this to be cv calculated on aggegate values
 		}
 	}
 

@@ -627,6 +627,14 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                         fprintf(llogfp, "Time: %e box %d %s pa_reef: %e coveramt: %e max_colony_diam: %e\n",
                             bm->dayt, bm->current_box, FunctGroupArray[sp].groupCode, pa_reef, bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box], FunctGroupArray[sp].speciesParams[max_colony_diam_id]);
                     */
+                    
+                    /* Note moved fixed values to variables so can tinker easier
+                    bm->rugosity_bozec_a = 16.0
+                    bm->rugosity_bozec_b = 1.5 (was 0.66)
+                    bm->rugosity_bozec_c = 8.0
+                    bm->rugosity_bozec_d = 3.0
+                    */
+                    
                     for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
                         this_stage = FunctGroupArray[sp].cohort_stage[cohort];
                         
@@ -638,10 +646,10 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                         
                         cheight = cdiam * cheight_a;
                         
-                        step1 = cdiam * cdiam / (16.0 * cheight + small_num);
-                        step2 = (16.0 * cheight * cheight / (cdiam * cdiam + small_num)) + 1.0;
-                        step2 = pow(step2, 0.66) - 1.0;
-                        step3 = (8.0 * 3.141592654 / 3.0) * step1 * step1 * step2;
+                        step1 = cdiam * cdiam / (bm->rugosity_bozec_a * cheight + small_num);
+                        step2 = (bm->rugosity_bozec_a * cheight * cheight / (cdiam * cdiam + small_num)) + 1.0;
+                        step2 = pow(step2, bm->rugosity_bozec_b) - 1.0;
+                        step3 = (bm->rugosity_bozec_c * 3.141592654 / bm->rugosity_bozec_d) * step1 * step1 * step2;
                         sa_reef += step3;
                         
                         /*
@@ -756,6 +764,12 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                         fprintf(llogfp, "Time: %e CASE2 box %d-%d %s pa_reef: %e coveramt: %e max_colony_diam: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, pa_reef, bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box], FunctGroupArray[sp].speciesParams[max_colony_diam_id]);
                         */
                         
+                        /* Note moved fixed values to variables so can tinker easier
+                         bm->rugosity_bozec_a = 16.0
+                         bm->rugosity_bozec_b = 1.5 (was 0.66)
+                         bm->rugosity_bozec_c = 8.0
+                         bm->rugosity_bozec_d = 3.0
+                         */
                         for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
                             this_stage = FunctGroupArray[sp].cohort_stage[cohort];
                                 
@@ -767,10 +781,10 @@ double Calculate_Rugosity(MSEBoxModel *bm, int guild, int cohort, FILE *llogfp, 
                                 
                             cheight = cdiam * cheight_a;
                                 
-                            step1 = cdiam * cdiam / (16.0 * cheight + small_num);
-                            step2 = (16.0 * cheight * cheight / (cdiam * cdiam + small_num)) + 1.0;
-                            step2 = pow(step2, 0.66) - 1.0;
-                            step3 = (8.0 * 3.141592654 / 3.0) * step1 * step1 * step2;
+                            step1 = cdiam * cdiam / (bm->rugosity_bozec_a * cheight + small_num);
+                            step2 = (bm->rugosity_bozec_a * cheight * cheight / (cdiam * cdiam + small_num)) + 1.0;
+                            step2 = pow(step2, bm->rugosity_bozec_b) - 1.0;
+                            step3 = (bm->rugosity_bozec_c * 3.141592654 / bm->rugosity_bozec_d) * step1 * step1 * step2;
                             sa_reef += step3;
                             
                             /*

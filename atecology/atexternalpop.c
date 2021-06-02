@@ -171,7 +171,7 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                         }
                                         */
                                         
-                                        if (bm-> flag_dynamicXRS) {  // Test needs to be here for consistency with old code
+                                        if (bm->flag_dynamicXRS) {  // Test needs to be here for consistency with old code
                                             Partition_Weight_Dynamic(bm, species, SN, RN, X_RS, &FRC_sp, avail_intake, llogfp);
                                         }
                                         else {

@@ -29,8 +29,16 @@ WARN += -Wall -Wextra
 WARN += -Wno-unused-parameter  
 WARN += -Wuninitialized
 WARN += -Warray-bounds
+
+# Comment out for Mac
 WARN += -Wunused-but-set-variable
-WARN += -Wno-error=unused-but-set-variable 
+WARN += -Wno-error=unused-but-set-variable
+WARN += -Wformat-overflow
+
+# Comment out to run Docker - needed on Mac
+WARN += -Wno-error=pointer-bool-conversion
+#WARN += -Wno-nullability-completeness
+#WARN += -Wno-nonnull
 
 # if using clang then turn this on and use the Wconditional-uninitialized warning.
 #CC = clang
@@ -62,7 +70,6 @@ if GCC_GE_730
 endif
 
 
-WARN += -Wformat-overflow
 
 AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
 

@@ -379,8 +379,11 @@ double Calc_Dependent_Discards_For_Species(MSEBoxModel *bm, int sp, int boxkey_i
 	doing the calling here - i.e. if it calls twice then must halve the result */
 	if(bm->FISHERYprms[nf][fisheriesflagactive_id] == 2)
 		active_scale = 86400.0 / bm->dt;
-	else
+    else {
         active_scale = 1.0;
+        if (bm->newmonth && ((bm->dt < 43200.0 ) || (bm->dt < 43200.0 )))
+            warn("Imposing discards but dt %e doesn't match assumptions of 12-24 hours per timestep\n", bm->dt);
+    }
 
 	for(i=0; i<bm->K_num_tot_sp; i++){
 		if(FunctGroupArray[i].isFished == TRUE){

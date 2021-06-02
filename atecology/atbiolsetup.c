@@ -1086,19 +1086,19 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Check the initial biomass */
 	Check_Layer_Initial_Biomass(bm);
 
-	/* Open the output files */
+    /* Open the output files */
 	Open_Ecology_Output_Files(bm);
 
-	/*** Set up Invading species arrays and index ***/
+    /*** Set up Invading species arrays and index ***/
 	Setup_Invade(bm);
     
     /* Set up the prey availability array for use in eat */
 	Setup_PreyAvail(bm, llogfp);
-
-	/*** Set up any home ranges ***/
+    
+    /*** Set up any home ranges ***/
 	Setup_HomeRanges(bm, llogfp);
-
-	/* Read in the larval dispersion matrix */
+    
+    /* Read in the larval dispersion matrix */
 	Ecology_Read_Larval_Matrix(bm);
     
 	/** Set up eating check for use in testing of foodwebs **/
