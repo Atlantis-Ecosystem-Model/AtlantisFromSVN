@@ -1005,6 +1005,8 @@ int Util_ncopen(const char *destFolder, const char* name ,int mode){
 		strcpy(fileName, name);
 	}
 	trim(fileName);
+    
+    printf("Opening %s\n", fileName);
 
 	/**
 	 *	Open the file to check that it exists if the mode is NC_NOWRITE.
@@ -1026,6 +1028,9 @@ int Util_ncopen(const char *destFolder, const char* name ,int mode){
 		}
 			//quit("Util_ncopen: Can't create netcdf model input data file %s\n",fileName);
 	}
+    
+    printf("Finished Util_ncopen\n");
+    
 	return fp;
 }
 

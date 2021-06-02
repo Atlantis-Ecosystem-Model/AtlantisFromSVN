@@ -240,8 +240,11 @@ double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 	/* If always active (vs only diurnally active) then adjust accordingly */
 	if (bm->FISHERYprms[nf][fisheriesflagactive_id] > 1)
 		active_scale = bm->dt / 86400.0;
-	else
+    else {
         active_scale = 1.0;
+        if (bm->newmonth && ((bm->dt < 43200.0 ) || (bm->dt < 43200.0 )))
+            warn("Imposing catch but dt %e doesn't match assumptions of 12-24 hours per timestep\n", bm->dt);
+    }
 
 	/* Correct for any mismatch in model and tsgenerator dt */
 	active_scale *= ts_dtscale;

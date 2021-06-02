@@ -83,6 +83,8 @@ void Free_Contaiminants(MSEBoxModel *bm) {
 
 	}
 	free(bm->contaminantStructure);
+    
+    return;
 }
 
 /**
@@ -269,6 +271,9 @@ int Calculate_Contaminants_Flux(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, H
 	case LAND_BASED:
 		quit("Calculate_Contaminants_Flux not yet handling Land\n");
 		break;
+    default:
+        quit("Got to default case with no entry in Contaminats_Flux");
+        break;
 	}
 
 	/* Now do each group */

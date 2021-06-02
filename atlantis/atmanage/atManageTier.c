@@ -433,9 +433,9 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	}
 
  	bm->RBCestimation.RBCspeciesParam[species][TACest_id] = TAC;  // For reporting
-    if (bm->RBCestimation.RBCspeciesParam[species][TACest_id] < bm->discardTAC){
+    if (bm->RBCestimation.RBCspeciesParam[species][TACest_id] < bm->discardTAC) {
         bm->RBCestimation.RBCspeciesParam[species][TACest_id] = bm->discardTAC;
-	}
+    }
 
 	// allocate retained catch to fleets and regions, based on previous relative allocation - for commercial fisheries only (for now)
 	for (nfishery = 0; nfishery < bm->K_num_fisheries; nfishery++) {

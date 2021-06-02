@@ -4380,6 +4380,11 @@ typedef struct {
 	double min_rugosity;
 	double max_rugosity;
     double rugosity_const;  // Bozec empirical rugosity relationship constant
+    double rugosity_bozec_a; // Used in Bozec empirical rugosity relationship
+    double rugosity_bozec_b; // Used in Bozec empirical rugosity relationship
+    double rugosity_bozec_c; // Used in Bozec empirical rugosity relationship
+    double rugosity_bozec_d; // Used in Bozec empirical rugosity relationship
+
 
 	/** Evolution related information */
     int flag_do_var_express; /**< Whether having variable phenotypic expression (1) or not (0) */

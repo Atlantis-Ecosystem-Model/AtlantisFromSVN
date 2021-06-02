@@ -1431,7 +1431,9 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 				if (FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS
 						|| FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED){
 					size = FunctGroupArray[speciesIndex].numStages;
-				} else {
+				} else if ((FunctGroupArray[speciesIndex].groupType == SEAGRASS) && (FunctGroupArray[speciesIndex].numStages > 1)) {
+                    size = FunctGroupArray[speciesIndex].numStages;
+                } else {
 					size = 1;
 				}
 

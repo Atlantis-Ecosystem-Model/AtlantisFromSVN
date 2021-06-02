@@ -105,7 +105,7 @@ int Util_Read_Run_XML(MSEBoxModel *bm, char *fileName) {
 	}
 
 	Read_Run_Parameters(bm, convertedXMLFileName);
-
+    
 	free(convertedXMLFileName);
 	return TRUE;
 }
@@ -320,6 +320,8 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	bm->track_contaminants = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "track_contaminants");
 
 	if(bm->track_contaminants == TRUE){
+        
+        printf("Reading contaminant parameters\n");
 
         bm->flag_contamMortModel = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flag_contamMortModel");
         bm->flag_contamInteractModel = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flag_contamInteractModel");
@@ -365,9 +367,13 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 
 	/* Print a heading on stdout if verbose enough */
 	if (verbose > 1) {
+        printf("Read_Run_Parameters about to do keyprm_verbose\n");
 		printf("# Run parameters\n");
+
 		keyprm_verbose = max(0,verbose - 2);
 	}
+    
+    printf("Read_Run_Parameters end\n");
 
 	xmlFreeDoc(inputDoc);
 	/* Shutdown libxml */

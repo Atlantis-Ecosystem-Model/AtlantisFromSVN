@@ -751,6 +751,11 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->max_rugosity = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "max_rugosity");
     bm->rugosity_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "rugosity_const");
 
+    bm->rugosity_bozec_a = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "rugosity_bozec_a");
+    bm->rugosity_bozec_b = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "rugosity_bozec_b");
+    bm->rugosity_bozec_c = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "rugosity_bozec_c");
+    bm->rugosity_bozec_d = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "rugosity_bozec_d");
+    
 	bm->flagmodelpH = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagmodelpH");
 	if(bm->flagmodelpH){
         //bm->pH_sensitivity_model = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "pH_sensitivity_model"); Deprecated as now a species level parameter
@@ -2710,44 +2715,48 @@ static void Read_Age_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
  *	all functional groups.
  */
 static void Read_Seagrass_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
-    /*
-	double *values = 0;
-	int sp, b, pred;
-	xmlNodePtr attributeNode;
-	xmlNodePtr specieNode;
-	char errorString[STRLEN];
+    double *values = 0;
+    int sp, b, cohort;
+    xmlNodePtr attributeNode;
+    xmlNodePtr specieNode, cohortNode;
+    char errorString[STRLEN];
+    char stageString[10];
 
 
-	if (verbose)
-		printf("Reading AgeDietAvail values\n");
+    if (verbose)
+        printf("Reading AgeDietAvail values\n");
 
-	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "SeagrassFoodAvail");
-	if (attributeNode == NULL)
-		quit("Diet/SeagrassFoodAvail attribute group not found in input file %s.\n", fileName);
+    attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "SeagrassFoodAvail");
+    if (attributeNode == NULL)
+        quit("Diet/SeagrassFoodAvail attribute group not found in input file %s.\n", fileName);
 
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if(FunctGroupArray[sp].groupType == SEAGRASS){
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        if(FunctGroupArray[sp].groupType == SEAGRASS){
 
-			sprintf(errorString, "Diet/SeagrassFoodAvail/%s", FunctGroupArray[sp].groupCode);
-			specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[sp].groupCode);
-			if (specieNode == NULL)
-				quit("%s species attribute group not found.\n", errorString);
-			for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-				if(FunctGroupArray[pred].isPredator == TRUE){
-					if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, FunctGroupArray[pred].groupCode, &values,
-							bm->K_num_detritus) == FALSE) {
-						quit("Error: Unable to find parameter 'Diet/SeagrassFoodAvail/%s' in input file %s\n", FunctGroupArray[pred].groupCode, fileName);
-					}
-
-					// Actually need a different array for this 
-					for (b = 0; b < num_macrophyte_indices; b++)
-						FunctGroupArray[pred].pSP_SG_eat[b] = values[b];
-					free(values);
-				}
-			}
-		}
-	}
-     */
+            sprintf(errorString, "Diet/SeagrassFoodAvail/%s", FunctGroupArray[sp].groupCode);
+            specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[sp].groupCode);
+            if (specieNode == NULL)
+                quit("%s species attribute group not found.\n", errorString);
+            
+            for (cohort = 0; cohort < FunctGroupArray[sp].numStages; cohort++) {
+                sprintf(stageString, "stage%d", cohort);
+                sprintf(errorString, "Diet/SeagrassFoodAvail/%s/stage%d", FunctGroupArray[sp].groupCode, cohort);
+                cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, stageString);
+                if (cohortNode == NULL)
+                    quit("%s cohort attribute group not found.\n", errorString);
+                
+                if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, cohortNode, proportion_check, stageString, &values, bm->K_num_tot_sp) == FALSE) {
+                    quit("Error: Unable to find parameter 'Diet/SeagrassFoodAvail/%s' in input file %s\n", errorString, stageString, fileName);
+                }
+                
+                // Store the values
+                for (b = 0; b < bm->K_num_tot_sp; b++){
+                    FunctGroupArray[b].pSP_SG_eat[cohort] = values[b];
+                }
+                free(values);
+            }
+        }
+    }
 }
 
 /**
@@ -2908,8 +2917,7 @@ static void Read_Invert_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xml
 					FunctGroupArray[guild].C_T15_per_day[cohort] = values[b];
                     FunctGroupArray[guild].SP_C[cohort] = values[b] / numsec;   // Invertebrates now use this as well
 
-                    
-                    printf("Reading clearance rate for %s cohort %d - value %e\n", FunctGroupArray[guild].name, b, values[b]);
+                    //printf("Reading clearance rate for %s cohort %d - value %e\n", FunctGroupArray[guild].name, b, values[b]);
 
 					// Sanity check otherwise get a divide by zero pretty quickly
 					if(values[b] == 0.0){
@@ -2947,7 +2955,8 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 	/* Create a node for each functional group*/
 	/* Clearance rates for invertebrate consumers */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == FALSE){
+		//if (FunctGroupArray[guild].isVertebrate == FALSE){
+        if (FunctGroupArray[guild].numCohorts == 1){
 
 			if(FunctGroupArray[guild].isPredator == TRUE|| FunctGroupArray[guild].isBacteria == TRUE || FunctGroupArray[guild].isPrimaryProducer == TRUE) {
 				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/InvertebrateGrowthRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
@@ -3005,7 +3014,8 @@ static void Read_Vert_Growth_Rate_XML(MSEBoxModel *bm, char *fileName, xmlNodePt
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+		//if (FunctGroupArray[guild].isVertebrate == TRUE) {
+        if (FunctGroupArray[guild].numCohorts > 1) {
 			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/VertebrateGrowthRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
 					FunctGroupArray[guild].numCohorts) == FALSE) {
 				quit("Error: Unable to find parameter 'Diet/VertebrateGrowthRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
@@ -3120,20 +3130,20 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	//Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, catcheater_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagactive_id);
 
-	Read_Detritus_Sediment_Food_Avail(bm, fileName, attributeGroupNode);
-	Read_Vertebrate_Food_Avail(bm, fileName, attributeGroupNode);
-	Read_Invertebrate_Food_Avail(bm, fileName, attributeGroupNode);
-
+    Read_Detritus_Sediment_Food_Avail(bm, fileName, attributeGroupNode);
+    Read_Vertebrate_Food_Avail(bm, fileName, attributeGroupNode);
+    Read_Invertebrate_Food_Avail(bm, fileName, attributeGroupNode);
+    
 	if(bm->flag_fine_ontogenetic_diets){
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, age_structured_prey_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, p_split_id);
 		Read_Age_Diet_Avail_XML(bm, fileName, attributeGroupNode);
 	}
-
-	if(bm->flag_macro_model){
+    
+    if(bm->flag_macro_model){
 		Read_Seagrass_Diet_Avail_XML(bm, fileName, attributeGroupNode);
 	}
-
+    
     if(bm->flag_import_feed) {
         Read_SuppDiet_Dist_XML(bm, fileName, attributeGroupNode);
     }
