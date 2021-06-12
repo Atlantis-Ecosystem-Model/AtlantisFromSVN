@@ -2060,7 +2060,7 @@ static void Read_MigrateIO_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
                                     MIGRATION[guild].YearsAway[cohort][b] = (int)(values[b]);
                                     break;
                                 case FSM_id:
-									MIGRATION[guild].mortality[cohort][b] = values[b];
+									MIGRATION[guild].survival[cohort][b] = values[b];
 									break;
 								case FSMG_id:
 									MIGRATION[guild].growth[cohort][b] = values[b];
@@ -2106,7 +2106,7 @@ static void Read_MigrateIO_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
                                         MIGRATION[guild].YearsAway[cohort][b] = (int)(values[b]);
                                         break;
                                     case FSM_id:
-										MIGRATION[guild].mortality[cohort][b] = values[b];
+										MIGRATION[guild].survival[cohort][b] = values[b];
 										break;
 									case FSMG_id:
 										MIGRATION[guild].growth[cohort][b] = values[b];
@@ -2279,7 +2279,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 
         MIGRATION[sp].AgeMigrationCheckDone = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].all_go = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
-        MIGRATION[sp].mortality = Util_Alloc_Init_2D_Double(num_migs, FunctGroupArray[sp].numStages, 0);
+        MIGRATION[sp].survival = Util_Alloc_Init_2D_Double(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].growth = Util_Alloc_Init_2D_Double(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].Period = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].Return_Period = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
