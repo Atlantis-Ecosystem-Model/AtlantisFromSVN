@@ -415,7 +415,7 @@ typedef struct{
 	/* Properties while migrating - with entries in DEN/SN/RN = cohort * ngene */
 	int **returnstock;
 	int **all_go;
-	double **mortality;
+	double **survival;
 	double **growth;
 	double **prop_mig;
 	double *totprop_mig;
