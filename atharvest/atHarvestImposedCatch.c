@@ -228,14 +228,28 @@ double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 
 	flagmanage = (int) (bm->FISHERYprms[nf][flagmanage_id]);
 	ts_id = tscatchid[guildcase];
-
+    
 	/* Load size of catch to impose - currently assume one dump for all
 	 fisheries,	FIX - will need to allow for this to be fishery specific
 	 (by doing (i*j + i) kind of index allocation) */
-	if (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS)
+    if (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 		age_scale_catch = bm->CatchTS_agedistrib[nf][guildcase][basechrt];
-	else
+        
+        /*
+        if (!chrt) {
+            fprintf(llogfp, "Time: %e, %s-%d (basechrt %d) age_scale_catch: %e (Orig: %e)\n", bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, basechrt, age_scale_catch, bm->CatchTS_agedistribOrig[nf][guildcase][basechrt]);
+        }
+        */
+         
+    } else {
 		age_scale_catch = 1.0;
+        
+        /*
+        if (!chrt) {
+            fprintf(llogfp, "Time: %e, %s-%d (basechrt %d) age_scale_catch: %e as not age structured\n", bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, basechrt, age_scale_catch);
+        }
+         */
+    }
 
 	/* If always active (vs only diurnally active) then adjust accordingly */
 	if (bm->FISHERYprms[nf][fisheriesflagactive_id] > 1)
@@ -290,11 +304,11 @@ double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 				ts_id = tscatchid[guildcase];
 				tsEvaled += tsEvalEx(&this_tsCatch->ts, ts_id, bm->t);
 
-				/**/
+				/**
 				if (do_debug) {
 					fprintf(llogfp, "Time: %e, box%d, boxkey: %d, tsid: %d, tsEval: %e, guildcase= %s\n", bm->dayt, i, boxkey_id, ts_id, tsEvaled, FunctGroupArray[guildcase].groupCode);
 				}
-				/**/
+				**/
 			}
 		}
 		break;
@@ -339,17 +353,18 @@ double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 	 */
 	CatchSum[guildcase][tsactcatch_id] += loadFC * bm->cell_vol * bm->dt;
 
-	/**/
+	/**
 	if (do_debug) {
+    //if (!chrt && loadFC) {
 		fprintf(
 				llogfp,
-				"Time: %e, %s-%d (%d) box%d-%d (%d), biom: %e, histcatch: %e (totscale: %e, tsEval: %e, mpa_scale: %e, active_scale: %e, vert_scale: %e (vert_vdistrib[%d-%d]: %e), age_scale_catch: %e, distrib_scale: %e, mgmt_scale: %e, report_scale: %e, ts_dtscale: %e, bm->cell_vol: %e)\n",
-				bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, tscatchid[guildcase], bm->current_box, bm->current_layer, boxkey_id, Biom, loadFC, (loadFC
+                "Time: %e, %s-%d (basechrt %d tscatchid: %d) box%d-%d (%d), biom: %e, histcatch: %e (totscale: %e, tsEval: %e, mpa_scale: %e, active_scale: %e, vert_scale: %e (vert_vdistrib[%d-%d]: %e), age_scale_catch: %e (Orig: %e), distrib_scale: %e, mgmt_scale: %e, report_scale: %e, ts_dtscale: %e, bm->cell_vol: %e)\n",
+				bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, basechrt, tscatchid[guildcase], bm->current_box, bm->current_layer, boxkey_id, Biom, loadFC, (loadFC
 						* bm->cell_vol / (tsEvaled + small_num)), tsEvaled, mpa_scale, active_scale, vert_scale, bm->current_box, bm->current_layer,
-				bm->boxes[bm->current_box].vert_vdistrib[guildcase][stage][bm->current_layer], age_scale_catch, distrib_scale, mgmt_scale, report_scale,
+				bm->boxes[bm->current_box].vert_vdistrib[guildcase][stage][bm->current_layer], age_scale_catch, bm->CatchTS_agedistribOrig[nf][guildcase][basechrt], distrib_scale, mgmt_scale, report_scale,
 				ts_dtscale, bm->cell_vol);
 	}
-	/**/
+	**/
 
 	if (!first_data_done && (tsEvaled > 0)) {
 		fprintf(llogfp, "First hist catch data used at %e in box%d-%d on %s\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode);
