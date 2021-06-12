@@ -167,6 +167,8 @@ void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, double **sptotden, int 
 	} else
 		do_debug = 0;
 
+    //do_debug = 1;
+    
 	sumtotc = 0;
 	sumtotd = 0;
 	/* Contracting the distribution - so use current distribution and squeeze it top down */
@@ -190,7 +192,20 @@ void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, double **sptotden, int 
 				bm->CatchTS_agedistrib[fishery_id][sp][ij] = 0;
 				ncum++;
 				bm->pSPcheck[sp][ij] = 1;
-			} else {
+            } else if (bm->flagkeepZeroCatchTS) {
+                if (bm->CatchTS_agedistribOrig[fishery_id][sp][ij] > 0) {
+                    bm->CatchTS_agedistrib[fishery_id][sp][ij] += cumtot;
+                } else {
+                    bm->CatchTS_agedistrib[fishery_id][sp][ij] = bm->CatchTS_agedistribOrig[fishery_id][sp][ij];
+                }
+                if (bm->DiscardTS_agedistribOrig[fishery_id][sp][ij] > 0) {
+                    bm->DiscardTS_agedistrib[fishery_id][sp][ij] = bm->DiscardTS_agedistribOrig[fishery_id][sp][ij + ncum];
+                } else {
+                    bm->DiscardTS_agedistrib[fishery_id][sp][ij] = bm->DiscardTS_agedistribOrig[fishery_id][sp][ij];
+                }
+                cumtot = 0;
+                bm->pSPcheck[sp][ij] = 0;
+            } else {
 				bm->CatchTS_agedistrib[fishery_id][sp][ij] += cumtot;
 				bm->DiscardTS_agedistrib[fishery_id][sp][ij] = bm->DiscardTS_agedistribOrig[fishery_id][sp][ij + ncum];
 				cumtot = 0;
@@ -222,12 +237,12 @@ void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, double **sptotden, int 
 				bij = (FunctGroupArray[sp].numGeneTypes * ij) + ngene;
 				step1 += sptotden[sp][bij];
 			}
-			if (step1 < (bm->min_dens * bm->nbox * 2)) {
+			if ((step1 < (bm->min_dens * bm->nbox * 2)) || (bm->flagkeepZeroCatchTS && !bm->CatchTS_agedistribOrig[fishery_id][sp][ij])){
 				cumtot += bm->CatchTS_agedistribOrig[fishery_id][sp][ij];
 				bm->CatchTS_agedistrib[fishery_id][sp][ij] = 0;
 				ncum++;
 				bm->pSPcheck[sp][ij] = 1;
-			} else {
+            } else {
 				bm->CatchTS_agedistrib[fishery_id][sp][ij] += bm->CatchTS_agedistribOrig[fishery_id][sp][ij] + cumtot;
 				bm->DiscardTS_agedistrib[fishery_id][sp][ij] = bm->DiscardTS_agedistribOrig[fishery_id][sp][ij + ncum];
 				cumtot = 0;
@@ -254,7 +269,7 @@ void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, double **sptotden, int 
 			bm->SP_FISHERYprms[sp][fishery_id][desired_chrt_id] = ij;
 		}
 
-		if (do_debug) {
+		if (do_debug || (bm->CatchTS_agedistrib[fishery_id][sp][0] > 0)) {
 			fprintf(llogfp, "Time: %e, %s-%d new_catchTSdistrib: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->CatchTS_agedistrib[fishery_id][sp][ij]);
 		}
 	}
