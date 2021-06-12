@@ -140,12 +140,12 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	case fixedage_discard: /* Fixed proportion per cohort discarded */
 		loadDetFC = FFCDR[guildcase][nf][chrt] * discard_scale3;
 
-		/**/
+		/**
 		if((do_debug || do_debug_dis) && bm->newweek){
 			fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (with FFCDR: %e, discard_scale: %e)\n", bm->dayt, bm->current_box,
 					bm->current_layer, FunctGroupArray[guildcase].groupCode, basechrt, FisheryArray[nf].fisheryCode, loadDetFC, FFCDR[guildcase][nf][chrt], discard_scale3);
 		}
-		/**/
+		**/
 
 		break;
 	case size_discard: /* Size based */
@@ -507,15 +507,16 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 			bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscocatch_id][guildcase] += FCdiff * bm->cell_vol;
 			bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscodiscard_id][guildcase] += loadDetFC * *SPtoFC * bm->cell_vol;
 
-			/**/
+			/**
 			if (do_debug || do_debug_dis) {
-				fprintf(llogfp, "Time: %e, %s-%d box%d reset loadDetFC = 0, cOver %e catch (now %e stock%dv %e) %e discards (now %e stock%dv %e)\n", bm->dayt,
+            //if (!chrt && (*SPtoFC > 0)) {
+                fprintf(llogfp, "Time: %e, %s-%d box%d reset loadDetFC = 0, cOver %e catch (now %e stock%dv %e) %e discards (now %e stock%dv %e) age_scale_catch: %e\n", bm->dayt,
 						FunctGroupArray[guildcase].groupCode, chrt, bm->current_box, FCdiff, bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase], this_stock,
 						bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscocatch_id][guildcase], loadDetFC * (*SPtoFC),
 						bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase], this_stock,
-						bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscodiscard_id][guildcase]);
+						bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscodiscard_id][guildcase], age_scale_catch);
 			}
-			/**/
+			**/
 
 			/* All available biomass is caught */
 			*SPtoFC = Biom;
@@ -534,13 +535,13 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 			*SPtoFC = Biom;
 			loadDetFC = step1 / ((*SPtoFC) + small_num);
 
-			/**/
+			/**
 			if (do_debug || do_debug_dis) {
-				fprintf(llogfp, "Time: %e, %s-%d box%d reducing loadDetFC to %e, cOver %e discards (now %e or stock%dv: %e)\n", bm->dayt,
-						FunctGroupArray[guildcase].groupCode, chrt, bm->current_box, loadDetFC, FCdiff, bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase],
-						this_stock, bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscodiscard_id][guildcase]);
+            //if (!chrt && (*SPtoFC > 0)) {
+                fprintf(llogfp, "Time: %e, %s-%d box%d reducing loadDetFC to %e, cOver %e discards (now %e or stock%dv: %e) age_scale_catch: %e\n", bm->dayt,
+						FunctGroupArray[guildcase].groupCode, chrt, bm->current_box, loadDetFC, FCdiff, bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase], this_stock, bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscodiscard_id][guildcase], age_scale_catch);
 			}
-			/**/
+			**/
 		}
 	}
 
