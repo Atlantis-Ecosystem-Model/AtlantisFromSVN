@@ -1624,23 +1624,23 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
                             MIGRATION[sp].DEN[n][qid] = 0;
                         }
                         
-                        bm->totbiom[sp] += MIGRATION[sp].mortality[stage][migID] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
+                        bm->totbiom[sp] += MIGRATION[sp].survival[stage][migID] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
 								+ MIGRATION[sp].RN[n][qid]));
-						bm->totagepop[sp][n] += MIGRATION[sp].mortality[stage][migID] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
+						bm->totagepop[sp][n] += MIGRATION[sp].survival[stage][migID] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
 						        + MIGRATION[sp].RN[n][qid]));
 
 						/**
 						fprintf(llogfp,"%s-%d qid: %d, stage: %d, totbiom: %f, FSM: %f, DEN: %f, SN: %f, RN: %f\n", 
-							FunctGroupArray[sp].groupCode, n, qid, stage, bm->totbiom[sp], MIGRATION[sp].mortality[stage][migID], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid]);
+							FunctGroupArray[sp].groupCode, n, qid, stage, bm->totbiom[sp], MIGRATION[sp].survival[stage][migID], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid]);
 						**/
 
                         sp_abund += MIGRATION[sp].DEN[n][qid];
 
 						if (n == fished_chrt) {
-							bm->calcNstart[sp][hist_id] += MIGRATION[sp].mortality[stage][migID] * MIGRATION[sp].DEN[n][qid];
+							bm->calcNstart[sp][hist_id] += MIGRATION[sp].survival[stage][migID] * MIGRATION[sp].DEN[n][qid];
 						}
 
-						bm->calcNstartPerPred[sp][hist_id] += MIGRATION[sp].mortality[stage][migID] * MIGRATION[sp].DEN[n][qid];
+						bm->calcNstartPerPred[sp][hist_id] += MIGRATION[sp].survival[stage][migID] * MIGRATION[sp].DEN[n][qid];
 
 						if (MIGRATION[sp].DEN[n][qid] > bm->min_dens) {
 							anycounted++;
@@ -1819,8 +1819,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 				stage = FunctGroupArray[fgIndex].cohort_stage[cohort];
 				for (qid = 0; qid < MIGRATION[fgIndex].num_in_queue; qid++) {
-					bm->totbiom[fgIndex] += MIGRATION[fgIndex].mortality[stage][migID] * MIGRATION[fgIndex].DEN[cohort][qid];
-					bm->totagepop[fgIndex][cohort] += MIGRATION[fgIndex].mortality[stage][migID] * MIGRATION[fgIndex].DEN[cohort][qid];
+					bm->totbiom[fgIndex] += MIGRATION[fgIndex].survival[stage][migID] * MIGRATION[fgIndex].DEN[cohort][qid];
+					bm->totagepop[fgIndex][cohort] += MIGRATION[fgIndex].survival[stage][migID] * MIGRATION[fgIndex].DEN[cohort][qid];
 				}
 			}
 		}
@@ -2364,7 +2364,7 @@ void Free_Migration(MSEBoxModel *bm) {
         
         i_free2d(MIGRATION[sp].returnstock);
         i_free2d(MIGRATION[sp].all_go);
-        free2d(MIGRATION[sp].mortality);
+        free2d(MIGRATION[sp].survival);
         free2d(MIGRATION[sp].growth);
         
         i_free2d(MIGRATION[sp].AgeMigrationCheckDone);
