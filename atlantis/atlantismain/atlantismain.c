@@ -1360,7 +1360,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	}
 
 	/* Open the general tracer output file */
-	printf("Create general output file\n");
+    printf("Create general output file with fid %d flagreusefile: %d\n", fid, bm->flagreusefile);
 	ncopts = 0;
 	if (fid == -1) {
 		/* Create file */
