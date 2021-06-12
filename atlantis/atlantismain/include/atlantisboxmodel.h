@@ -4602,6 +4602,7 @@ typedef struct {
 	 historical catch time series are in use */
 	int flaghighgrading; /**< Flag indicating whether high grading */
 	int flagmarketdiscard; /**< Flag indicating whether have market-based discarding */
+    int flagkeepZeroCatchTS; /**< Flag indicating cannot change TS distribution if zero */
 	int UpdateMaxSalePrice; /**< Flag indicating whether want max_sale_price updated (1) or not (0) */
 	int flagdyn_coupdate; /**< Flag indicating whether to use static or dynamic catch rations in companion
 	 TAC calculations */
