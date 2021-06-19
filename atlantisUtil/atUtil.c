@@ -284,6 +284,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[pHmortA_id], "%s", "pHmortA_");
 	sprintf(paramStrings[pHmortB_id], "%s", "pHmortB_");
 	sprintf(paramStrings[pHmortmid_id], "%s", "pHmortmid_");
+    
+    sprintf(paramStrings[light_coefft_id], "%s", "light_coefft_");
+    sprintf(paramStrings[noise_coefft_id], "%s", "noise_coefft_");
 
 	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
 	sprintf(paramStrings[num_migrate_id], "%s", "Migrate");

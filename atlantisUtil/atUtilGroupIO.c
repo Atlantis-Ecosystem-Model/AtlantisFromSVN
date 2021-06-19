@@ -394,7 +394,11 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 				FunctGroupArray[groupIndex].isLandActive = 0;
 			}
             
-
+            if(bm->flag_pollutant_impacts){
+                Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLightEffected", &FunctGroupArray[groupIndex].isLightEffected);
+                Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isNoiseEffected", &FunctGroupArray[groupIndex].isNoiseEffected);
+            }
+            
             if (FunctGroupArray[groupIndex].numMoveEntries <= 0 && FunctGroupArray[groupIndex].sp_geo_move == TRUE){
             	quit("ERROR: Based on your functional group definition file you have turned on horizontal movement for group %s, but you have set the number of entries different movement periods to 0. \n", FunctGroupArray[groupIndex].groupCode);
             }
@@ -729,7 +733,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].transDR = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		}
 
-		if (FunctGroupArray[i].isMobile) {
+       if (FunctGroupArray[i].isMobile) {
 			FunctGroupArray[i].distrib_VERTICAL = Util_Alloc_Init_3D_Double(2, bm->wcnz, 2, 0.0);
 		}
 		if(FunctGroupArray[i].isOverWinter) {

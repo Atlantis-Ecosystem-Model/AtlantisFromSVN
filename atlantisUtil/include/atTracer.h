@@ -58,5 +58,7 @@ extern int
     CO2_i,
     Rugosity_i,
 	AragoniteSat_i,
-	Soil_i;
+	Soil_i,
+    Noise_Pollution_i,
+    Light_Pollution_i;
 

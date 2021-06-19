@@ -207,12 +207,21 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 		}
 		size = size + bm->num_contaminants;
 	}
+    
+    if(bm->flag_pollutant_impacts == TRUE){
+        size += 2;  // Adding litgh and noise
+    }
 
 	trnamelist = (Namelist *) malloc((size_t)size * sizeof(Namelist));
 	nTrSize = size - 1;
 
 	Add_Tracer(&trnamelist, index++, "water", &Water_i, 0, 0, 0);
 	Add_Tracer(&trnamelist, index++, "salt", &Salinity_i, 0, 0, 0);
+    
+    if(bm->flag_pollutant_impacts == TRUE){
+        Add_Tracer(&trnamelist, index++, "noise_pollution", &Noise_Pollution_i, 0, 0, 0);
+        Add_Tracer(&trnamelist, index++, "light_pollution", &Light_Pollution_i, 0, 0, 0);
+    }
 
 	/* Light adaptation tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {

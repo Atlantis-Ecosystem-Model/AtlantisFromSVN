@@ -167,7 +167,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	/** Handle total nutrient uptake **/
 	if (cohort != epiphyte_biomass_id) {
 		/* Calculate sediment nutrient uptake - sediment nutrients */
-        KN_term = FunctGroupArray[sp_id].speciesParams[KN_id] * sp_biom_sed / (sp_biom + sp_biom_sed);
+        KN_term = FunctGroupArray[sp_id].speciesParams[KN_id] * sp_biom_sed / (sp_biom + sp_biom_sed + small_num);
         
 		uptakeNH = sp_grow * (NHs / (KN_term + NHs)) * ((KN_term + DINs) / DINs);
 		uptakeNO = sp_grow * (NOs / (KN_term + DINs)) * (KN_term / (KN_term + NHs)) * (1.0 + KN_term / DINs);

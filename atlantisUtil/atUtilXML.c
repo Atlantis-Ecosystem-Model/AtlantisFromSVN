@@ -244,6 +244,10 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
         { "FLAG_PH_MORTB", pHmortB_id, "^pHmortB_", no_checking, 1.0, SP_NOT_DET },
         { "FLAG_PH_MORTMID", pHmortmid_id, "^pHmortmid_", no_checking, 1.0, SP_NOT_DET },
 
+        /* light and noise pollution related */
+        { "FLAG_LIGHT_COEFFT", light_coefft_id, "^light_coefft_", no_checking, 1.0, SP_POLLUTE_IMPACTED },
+        { "FLAG_NOISE_COEFFT", noise_coefft_id, "^noise_coefft_", no_checking, 1.0, SP_POLLUTE_IMPACTED },
+
 		/* Primary producer values */
 		{ "FLAG_KTUR", KTUR_id, "^KTUR_", no_checking, 1.0, SP_BIOTURB },
 		{ "FLAG_KIRR", KIRR_id, "^KIRR_", no_checking, 1.0, SP_INF },
@@ -2086,6 +2090,13 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
                 }
             //}
 			break;
+        case SP_POLLUTE_IMPACTED:
+            for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+                if ((FunctGroupArray[guild].isLightEffected == TRUE) || (FunctGroupArray[guild].isNoiseEffected == TRUE))
+                    FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+                }
+            break;
+
         case NOT_USED:	/* Intentional follow through */
 		default:
 			quit("Util_XML_Read_Species_Param: paramID %s is not found. Add to the switch statement in Util_XML_Read_Species_Param.\n",

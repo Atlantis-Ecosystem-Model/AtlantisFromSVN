@@ -2626,7 +2626,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	AGE_stock_struct_prop = (double ***) alloc3d(nstock, ncohorts * ngenetypes, bm->K_num_tot_sp);
 
 	// No initial values are set. These are set in InitiliseArrays.
-	BED_scale = Util_Alloc_Init_1D_Double(K_num_sed_type, 1.0);
+	BED_scale = Util_Alloc_Init_1D_Double(bm->K_num_bed_types, 1.0);
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if ((FunctGroupArray[i].groupAgeType == AGE_STRUCTURED_BIOMASS) || (FunctGroupArray[i].groupAgeType == AGE_STRUCTURED)){  // Used to be for vertebrates only but now needed for any age structured due to demography code

@@ -737,7 +737,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	double clear, E1_sp, spSpeed, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint, mignum_nc, this_totmig,
 			FSMG_grow, migtime, oldden, totdenom = 0, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
 			avgsn, avgrn, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect,
-			o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale, orig_newden, check_day, prop_nc, stagger_scalar, this_mig_num;
+			o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale, orig_newden, check_day, prop_nc, stagger_scalar, this_mig_num,
+            noise_effect, light_effect;
     // double step1, step2;  OLD WAY OF DOING AGE - DEPRECATE
     //double ReturnPeriod;
 	int enviro_depend = 0, sp_enviro_depend = 0;
@@ -1024,7 +1025,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                             MIGRATION[sp].DEN[n][qid] = 0.0;
 
                         /* Actual numbers returning - corrected for losses while away */
-                        mignum_actual = MIGRATION[sp].mortality[return_stage][migID] * mignum;
+                        mignum_actual = MIGRATION[sp].survival[return_stage][migID] * mignum;
                         
                         //step1 = MIGRATION[sp].num_aging_event[n][qid] / ((double)(FunctGroupArray[sp].ageClassSize));      OLD WAY OF DOING AGE - DEPRECATE FOR NOW
                         //step2 = step1 - floor(step1);         OLD WAY OF DOING AGE - DEPRECATE FOR NOW
@@ -1844,6 +1845,21 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								quit("Vertebrate movement. Density is less than 0 for group %s, cohort %d in box %d:%d, sp_ddepend_move = %d\n",
 										FunctGroupArray[sp].groupCode, n, ij, k, sp_ddepend_move);
 							}
+                            
+                            /* Noise and light pollution avoidance */
+                            if (FunctGroupArray[sp].isLightEffected) {
+                                current_enviro = bm->boxes[ij].tr[k][Light_Pollution_i];
+                                if (current_enviro > 0) {
+                                    newden[sp][n][k][ij] *= (FunctGroupArray[sp].speciesParams[light_coefft_id] / (current_enviro + small_num));
+                                }
+                            }
+                            
+                            if (FunctGroupArray[sp].isNoiseEffected) {
+                                current_enviro = bm->boxes[ij].tr[k][Noise_Pollution_i];
+                                if (current_enviro > 0) {
+                                    newden[sp][n][k][ij] *= (FunctGroupArray[sp].speciesParams[noise_coefft_id] / (current_enviro + small_num));
+                                }
+                            }
 
 							/**
                             if(sp ==64) {
@@ -2170,6 +2186,24 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										ice_effect = 0.0;
 									}
 								}
+                                
+                                /* Noise and light pollution avoidance */
+                                light_effect = 1.0;
+                                if (FunctGroupArray[sp].isLightEffected) {
+                                    current_enviro = bm->boxes[ij].tr[k][Light_Pollution_i];
+                                    if (current_enviro > 0) {
+                                        noise_effect = (FunctGroupArray[sp].speciesParams[light_coefft_id] / (current_enviro + small_num));
+                                    }
+                                }
+                                
+                                noise_effect = 1.0;
+                                if (FunctGroupArray[sp].isNoiseEffected) {
+                                    current_enviro = bm->boxes[ij].tr[k][Noise_Pollution_i];
+                                    if (current_enviro > 0) {
+                                        light_effect = (FunctGroupArray[sp].speciesParams[noise_coefft_id] / (current_enviro + small_num));
+                                    }
+                                }
+                                
 
                                 if( update_larval_distrib ) {
                                     for(bcohort = age_mat; bcohort < FunctGroupArray[sp].numCohorts; bcohort++){
@@ -2177,7 +2211,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									
                                         /* Sum over current distribution of adult age groups */
                                         bm->recruit_hdistrib[ngene][ij][sp] += newden[sp][n][k][ij] * temp_effect * salt_effect * o2_effect * ice_effect;
-                                        totad[ngene] += newden[sp][n][k][ij] * temp_effect * salt_effect * o2_effect * ice_effect;
+                                        totad[ngene] += newden[sp][n][k][ij] * temp_effect * salt_effect * o2_effect * ice_effect * noise_effect * light_effect;
                                     }
                                     
                                     if(!totad[ngene]) {  // If no adults about set back to the prescribed distribution
@@ -2188,7 +2222,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                     
 								} else {
                                     bm->recruit_hdistrib[ngene][ij][sp] =  bm->recruit_hdistrib_orig[ngene][ij][sp] * temp_effect * salt_effect * o2_effect * ice_effect;
-                                    totad[ngene] += bm->recruit_hdistrib_orig[ngene][ij][sp] * temp_effect * salt_effect * o2_effect * ice_effect;
+                                    totad[ngene] += bm->recruit_hdistrib_orig[ngene][ij][sp] * temp_effect * salt_effect * o2_effect * ice_effect * noise_effect * light_effect;
                                 }
                                 
                                 /**
@@ -2910,6 +2944,28 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                         maxk = bm->boxes[ij].nz;
                     
                     for (k = 0; k < maxk; k++) {
+                        /* Noise and light pollution avoidance */
+                        if (FunctGroupArray[sp].isLightEffected) {
+                            current_enviro = bm->boxes[ij].tr[k][Light_Pollution_i];
+                            if (current_enviro > 0) {
+                                if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA)
+                                    bm->boxes[ij].epi[pid] *= (FunctGroupArray[sp].speciesParams[light_coefft_id] / (current_enviro + small_num));
+                                else
+                                    bm->boxes[ij].tr[k][pid] *= (FunctGroupArray[sp].speciesParams[light_coefft_id] / (current_enviro + small_num));
+                            }
+                        }
+                        
+                        if (FunctGroupArray[sp].isNoiseEffected) {
+                            current_enviro = bm->boxes[ij].tr[k][Noise_Pollution_i];
+                            if (current_enviro > 0) {
+                                if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA)
+                                    bm->boxes[ij].epi[pid] *= (FunctGroupArray[sp].speciesParams[noise_coefft_id] / (current_enviro + small_num));
+                                else
+                                    bm->boxes[ij].tr[k][pid] *= (FunctGroupArray[sp].speciesParams[noise_coefft_id] / (current_enviro + small_num));
+                            }
+                        }
+
+                        /* Other physical environment */
                         current_enviro = bm->boxes[ij].tr[k][Temp_i];
                         if (temp_sensitive_sp && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))) {
                             if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA)
@@ -3040,7 +3096,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                     migperiod = MIGRATION[sp].Return_Period[return_stage][migID];
                     start_return_chrt = MIGRATION[sp].start_return_chrt[cohort][qid];
                     end_return_chrt = MIGRATION[sp].end_return_chrt[cohort][qid];
-                    FSM_sp = MIGRATION[sp].mortality[return_stage][migID];
+                    FSM_sp = MIGRATION[sp].survival[return_stage][migID];
                     FSMG_sp = MIGRATION[sp].growth[return_stage][migID];
                             
                     /**
@@ -3179,6 +3235,21 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                                     If not zero the entry. Simialrly for salinity and oxygen.
                                     */
                                 for (k = 0; k < maxk; k++) {
+                                    /* Noise and light pollution avoidance */
+                                    if (FunctGroupArray[sp].isLightEffected) {
+                                        current_enviro = bm->boxes[ij].tr[k][Light_Pollution_i];
+                                        if (current_enviro > 0) {
+                                            newden[sp][cohort][k][ij] *= (FunctGroupArray[sp].speciesParams[light_coefft_id] / (current_enviro + small_num));
+                                        }
+                                    }
+                                    
+                                    if (FunctGroupArray[sp].isNoiseEffected) {
+                                        current_enviro = bm->boxes[ij].tr[k][Noise_Pollution_i];
+                                        if (current_enviro > 0) {
+                                            newden[sp][cohort][k][ij] *= (FunctGroupArray[sp].speciesParams[noise_coefft_id] / (current_enviro + small_num));
+                                        }
+                                    }
+                                    
                                     current_enviro = bm->boxes[ij].tr[k][Temp_i];
                                     if (temp_sensitive_sp && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))) {
                                         newden[sp][cohort][k][ij] = 0.0;
@@ -3714,6 +3785,7 @@ int Invade_Spread(MSEBoxModel *bm, int sp, FILE *llogfp, int b, int nb, int k, d
     double there_salt = bm->boxes[nb].tr[k][Salinity_i];
     double there_o2 = bm->boxes[nb].tr[k][Oxygen_i];
     int go_there = 0;
+    double current_enviro;
 
     double xdiff = bm->boxes[b].inside.x - bm->boxes[nb].inside.x;
     double ydiff = bm->boxes[b].inside.y - bm->boxes[nb].inside.y;
@@ -3742,6 +3814,22 @@ int Invade_Spread(MSEBoxModel *bm, int sp, FILE *llogfp, int b, int nb, int k, d
         else
             go_there = 0;
     }
+    
+    /* Noise and light pollution avoidance */
+    if (FunctGroupArray[sp].isLightEffected) {
+        current_enviro = bm->boxes[nb].tr[k][Light_Pollution_i];
+        if (current_enviro > 0) {
+            go_there = ceil(FunctGroupArray[sp].speciesParams[light_coefft_id] / (current_enviro + small_num));
+        }
+    }
+    
+    if (FunctGroupArray[sp].isNoiseEffected) {
+        current_enviro = bm->boxes[nb].tr[k][Noise_Pollution_i];
+        if (current_enviro > 0) {
+            go_there = ceil(FunctGroupArray[sp].speciesParams[noise_coefft_id] / (current_enviro + small_num));
+        }
+    }
+    
     
     return go_there;
     
@@ -4002,6 +4090,23 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
 	/* Correct for any environmental constraintts */
 	if (enviro_depend) {
 		for (k = 0; k < bm->boxes[ij].nz; k++) {
+            /* Noise and light pollution avoidance */
+            if (FunctGroupArray[species].isLightEffected) {
+                current_enviro = bm->boxes[ij].tr[k][Light_Pollution_i];
+                if (current_enviro > 0) {
+                    tempdistrib[k][juv_id] *= (FunctGroupArray[species].speciesParams[light_coefft_id] / (current_enviro + small_num));
+                    tempdistrib[k][adult_id] *= (FunctGroupArray[species].speciesParams[light_coefft_id] / (current_enviro + small_num));
+                }
+            }
+            
+            if (FunctGroupArray[species].isNoiseEffected) {
+                current_enviro = bm->boxes[ij].tr[k][Noise_Pollution_i];
+                if (current_enviro > 0) {
+                    tempdistrib[k][juv_id] *= (FunctGroupArray[species].speciesParams[noise_coefft_id] / (current_enviro + small_num));
+                    tempdistrib[k][adult_id] *= (FunctGroupArray[species].speciesParams[noise_coefft_id] / (current_enviro + small_num));
+                }
+            }
+            
 			if (bm->flagtempdepend) {
 				current_enviro = bm->boxes[ij].tr[k][Temp_i];
 				if ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp)) {
