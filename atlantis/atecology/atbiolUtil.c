@@ -207,7 +207,7 @@ void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double pe
 				start, period);
 
 	/* Now allocate a temp array to store the updated values */
-	tempArray = Util_Alloc_Init_3D_Double(3, BEDchange_max_num, K_num_sed_type, 0);
+	tempArray = Util_Alloc_Init_3D_Double(3, BEDchange_max_num, bm->K_num_bed_types, 0);
 
 	/* Now copy the values across inserting the new value in the correct place.*/
 	Util_Copy_Change_Values(bm, BEDchange[habitatIndex], tempArray[habitatIndex],

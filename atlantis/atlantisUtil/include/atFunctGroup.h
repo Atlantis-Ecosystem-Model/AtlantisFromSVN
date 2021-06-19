@@ -92,6 +92,10 @@ typedef struct {
 
     int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
     int isMobile;						/**< TRUE if the group can move out of current layer (either horizontally or vertically) using movement and migration code */
+    
+    int isNoiseEffected;                /**< TRUE if the group is effected by noise pollution */
+    int isLightEffected;                /**< TRUE if the group is effected by light pollution */
+    
     int sp_geo_move;					/**< True if the group can move horizontially */
     int isImpacted;						/**< True if the functional group is impacted by fishing.*/
     int isFished;						/**< True if the functional group is fished.*/
@@ -137,6 +141,7 @@ typedef struct {
     double Scorr;	/** Salinity correction value for this functional group */
     double pHcorr;	/** pH correction value for this functional group */
     double Ccorr; 	/** General contaminantion correction value for this functional group */
+    double PolluteCorr;     /** Noise and light contamination correction value for this functional group */
     double *C_growth_corr; 	/** Growth contaminantion correction value for this functional group */
     double *C_move_corr;     /** Growth contaminantion correction value for this functional group */
     double C_reprod_corr;     /** Reproduction contaminantion correction value for this functional group */
@@ -181,8 +186,6 @@ typedef struct {
     double brokenDown;		/* value required for detritus and sed bacteria and DC*/
     double remin;			/* Used by detritus */
     double solDON;			/* Used by detritus */
-
-
 
     /* Phosphorus and Carbon values */
     double uptakeP;

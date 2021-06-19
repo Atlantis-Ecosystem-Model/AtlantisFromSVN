@@ -70,6 +70,8 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
     
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagpassivetracer", "Flag indicating want a passive tracer to track to check transports", "", XML_TYPE_BOOLEAN,"0");
 
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_pollutant_impacts", "Whether including noise and light pollution", "", XML_TYPE_BOOLEAN,"0");
+
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "fishmove", "Set to 0 to turn vertebrate movement off for debugging purposes", "", XML_TYPE_BOOLEAN,"1");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flaghemisphere", "Flag for hemisphere model is in (0 = southern; 1 = northern).", "", XML_TYPE_BOOLEAN,"0");
 

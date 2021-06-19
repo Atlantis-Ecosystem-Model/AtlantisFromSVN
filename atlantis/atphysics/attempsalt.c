@@ -72,7 +72,19 @@ void tempsalt_init(MSEBoxModel *bm) {
 	bm->pHLayerScalar = Util_Alloc_Init_1D_Double(bm->wcnz, 1.0);
 
 
-	for (i = 0; i < bm->ntracer; i++) {
+    /* Open the file containing the list of noise ad pollution files input files */
+    if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
+        quit("tempsalt_init: Can't open %s%s\n", bm->inputFolder, bm->forceIfname);
+
+    /* Set error routine to quit if parameters not found */
+    set_keyprm_errfn(quit);
+    readkeyprm_i(fp, "use_pollutantfiles", &bm->use_pollutantfiles);
+
+    /* Close the parameter file */
+    fclose(fp);
+
+    /* Check tracers */
+    for (i = 0; i < bm->ntracer; i++) {
 		if (strcmp(bm->tinfo[i].name, "Temp") == 0){
 			bm->tempid = bm->tinfo[i].n;
 			bm->tempinput.tracerID = bm->tinfo[i].n;
@@ -88,12 +100,38 @@ void tempsalt_init(MSEBoxModel *bm) {
 			bm->pHinput.tracerID = bm->tinfo[i].n;
             bm->pHinput.wgt_coefft = 1.0;
 		}
+        
+        //printf("use_pollutantfiles %d\n", bm->use_pollutantfiles);
+        
+        if(bm->use_pollutantfiles){
+            
+            //printf("Doing comparison for %s\n", bm->tinfo[i].name);
+            
+            if (strcmp(bm->tinfo[i].name, "noise_pollution") == 0){
+                bm->noiseid = bm->tinfo[i].n;
+                bm->noiseinput.tracerID = bm->tinfo[i].n;
+                bm->noiseinput.wgt_coefft = 1.0;
+            }
+            if (strcmp(bm->tinfo[i].name, "light_pollution") == 0){
+                bm->lightpid = bm->tinfo[i].n;
+                bm->lightpinput.tracerID = bm->tinfo[i].n;
+                bm->lightpinput.wgt_coefft = 1.0;
+            }
+        }
 	}
-
+    
 	if (bm->tempid == -1)
 		quit("tempsalt_init: no tempid set\n");
 	if (bm->saltid == -1)
 		quit("tempsalt_init: no saltid set\n");
+    if (bm->pHid == -1)
+        quit("tempsalt_init: no phid set\n");
+    if(bm->use_pollutantfiles){
+        if (bm->noiseid == -1)
+            quit("tempsalt_init: no noiseid set\n");
+        if (bm->lightpid == -1)
+            quit("tempsalt_init: no lightpid set\n");
+    }
 
 	/* Open the file containing the list of hydro input files */
 	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)
@@ -102,12 +140,12 @@ void tempsalt_init(MSEBoxModel *bm) {
 	/* Set error routine to quit if parameters not found */
 	set_keyprm_errfn(quit);
 
-	/* Read the list of files */
+	/* Read the rest of the list of files */
 	readkeyprm_i(fp, "use_tempfiles", &bm->use_tempfiles);
 	if (bm->use_tempfiles) {
 		init_PhyPropertyData(bm, fp, &bm->tempinput, "temperature", "temp", "Temperature", -40, 40, TRUE);
 	}
-
+    
 	readkeyprm_i(fp, "use_saltfiles", &bm->use_saltfiles);
 	if (bm->use_saltfiles) {
 		init_PhyPropertyData(bm, fp, &bm->saltinput, "salinity", "salt", "Salinity", -10, 50, TRUE);
@@ -118,6 +156,11 @@ void tempsalt_init(MSEBoxModel *bm) {
 		init_PhyPropertyData(bm, fp, &bm->pHinput, "pH",  "pH", "pH", -10, 10, TRUE);
 	}
     
+    if (bm->use_pollutantfiles) {
+        init_PhyPropertyData(bm, fp, &bm->noiseinput, "noise_pollution", "noise_pollution", "Noise_Pollution", 0, 10000, TRUE);
+        init_PhyPropertyData(bm, fp, &bm->lightpinput, "light_pollution", "light_pollution", "Light_Pollution", 0, 10000, TRUE);
+    }
+
     readkeyprm_i(fp, "use_VertMixFiles", &bm->use_VertMixfiles);
     if (bm->use_VertMixfiles) {
         init_PhyPropertyData(bm, fp, &bm->VertMixinput, "vertMixScalar",  "vertMixScalar", "vertMixScalar", 0, 10000000, FALSE);        
@@ -153,6 +196,13 @@ void tempsalt_init(MSEBoxModel *bm) {
         bm->VertMixinput.isScalar = TRUE;
     }
 
+    if(bm->use_pollutantfiles){
+        bm->noiseinput.curFile = 0;
+        bm->lightpinput.curFile = 0;
+        open_phyprop(bm, &(bm->noiseinput));
+        open_phyprop(bm, &(bm->lightpinput));
+    }
+    
 	/* Read first set of data */
 	if (bm->use_tempfiles) {
 		get_property(bm, &(bm->tempinput));
@@ -165,6 +215,11 @@ void tempsalt_init(MSEBoxModel *bm) {
 	}
     if (bm->use_VertMixfiles) {
         get_property(bm, &(bm->VertMixinput));
+    }
+    
+    if(bm->use_pollutantfiles){
+        get_property(bm, &(bm->noiseinput));
+        get_property(bm, &(bm->lightpinput));
     }
 
 	if (bm->use_forceTracers) {
@@ -369,6 +424,11 @@ void freeTempSalt(MSEBoxModel *bm) {
 	if (bm->use_tempfiles) {
 		free_PhyPropertyData(bm, &bm->tempinput);
 	}
+    if (bm->use_pollutantfiles) {
+        free_PhyPropertyData(bm, &bm->noiseinput);
+        free_PhyPropertyData(bm, &bm->lightpinput);
+    }
+
 	if (bm->use_forceTracers) {
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
 			free_PhyPropertyData(bm, &bm->forceTracerInput[tracerIndex]);
@@ -393,9 +453,11 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 
 	ncopts = NC_VERBOSE | NC_FATAL;
 
+    printf("Doing %s\n", propInput->variableName);
+    
 	/* Have we finished this file? */
-	if(strcmp(propInput->variableName, "Arsenic") == 0)
-		fprintf(bm->logFile, "tstepnum = %ld, propInput->nstep = %ld, propInput->curFile= %d, propInput->nFiles= %d\n", tstepnum, propInput->nstep, propInput->curFile, propInput->nFiles);
+	if(strcmp(propInput->variableName, "noise_pollution") == 0)
+		printf("tstepnum = %ld, propInput->nstep = %ld, propInput->curFile= %d, propInput->nFiles= %d\n", tstepnum, propInput->nstep, propInput->curFile, propInput->nFiles);
 
 
 	if (tstepnum >= propInput->nstep) {
@@ -763,7 +825,7 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 	int i, j;
 
 	if (verbose)
-		fprintf(stderr, "Entering tracerForcingBM\n");
+		fprintf(stderr, "Entering tracerForcingBM and doing %s ID %d\n", inputData->variableName, inputData->tracerID);
 
 	if(inputData->atEnd)
 		return;
@@ -773,7 +835,10 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 
 		/* Get more data if necessary */
 		if (inputData->tleft <= 0){
-			get_property(bm, inputData);
+            
+            printf("get property\n");
+			
+            get_property(bm, inputData);
 			if(inputData->atEnd == TRUE)
 				return;
 		}
@@ -782,6 +847,8 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 		/* Calculate time step allowed */
 		dt = min(tleft, inputData->tleft);
 
+        printf("dt now: %e\n", dt);
+        
 		/* Loop over each box to check the values */
 		for (b = 0; b < bm->nbox; b++) {
 			Box *bp = &bm->boxes[b];
@@ -797,7 +864,7 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 
 
 						if (!_finite(newwc[b][k][inputData->tracerID])) {
-							quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newwc[b][k][inputData->tracerID]);
+							quit("%s in %d:%d at time %e is not finite %e\n", inputData->variableName, b, k, bm->dayt, newwc[b][k][inputData->tracerID]);
 						}
 						/*fprintf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n",
 								bm->dayt, inputData->variableName, b, k, newwc[b][k][inputData->tracerID], inputData->tleft, bm->tempinput.rewind);*/

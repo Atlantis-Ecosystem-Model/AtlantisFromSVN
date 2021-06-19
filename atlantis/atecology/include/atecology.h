@@ -112,7 +112,7 @@ extern double ****readinpopratio, ****newden, ****recVERTpopratio,
 		***PREYinfo, ***GRAZEinfo, ***EATINGinfo, ***FEEDinfo, **PHchange,
 		**CATCHEATINGinfo, **CATCHGRAZEinfo, **SUPPdistrib;
 
-extern int   maxMortChange;
+extern int maxMortChange;
 extern int ***numMortChanges;
 extern int **counted;
 extern int *tsRecruitsid;
@@ -296,6 +296,7 @@ void Box_Nutrient_Check(MSEBoxModel *bm, Box *pBox);
 double Get_pHcorr(MSEBoxModel *bm, int sp, double current_pH, int cbox, int clayer);
 double Get_Scorr(MSEBoxModel *bm, int sp, double current_salt);
 double Get_Tcorr(MSEBoxModel *bm, int sp, double current_temp, double *current_corr);
+double Get_Pollutant_Corrections(MSEBoxModel *bm, int sp, int b, int clayer);
 
 double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord);
 double Projection_GetLongitude(MSEBoxModel *bm, double x_coord, double y_coord);

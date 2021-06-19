@@ -1763,7 +1763,10 @@ typedef enum {
 	C_uptake_scale_id,
 	C_min_id,				// PSAMIN - min quota of Carbon in phytoplankton cells in moles/mg dry weight.
 	Mdt_id,
-	/* Overwintiering related parmeters */
+    /* Pollutant effects parameters */
+    light_coefft_id,
+    noise_coefft_id,
+    /* Overwintiering related parmeters */
 	overwintering_id,  		// flag to set if the group is overwintering (or not)
 	overwinterStartTofY_id,
 	overwinterEndTofY_id,
@@ -3971,8 +3974,10 @@ typedef struct {
 	/*@{*/
 	int ice_on; /**< If ice components activated */
 	int terrestrial_on; /**< If terrestrial components allowed */
+    
+    int flag_pollutant_impacts; /**< Whether looking at noise and light pollution */
 
-	int num_active_habitats;	/* If we have ice and/or land then this will be increased past the normal EPIFAUNA value */
+	int num_active_habitats;	/**<If we have ice and/or land then this will be increased past the normal EPIFAUNA value */
 
 
 	/**@name
@@ -4119,7 +4124,7 @@ typedef struct {
 	int use_saltfiles; /**< Flag to indicate whether using salinity forcing files */
 	int use_pHfiles; /**< Flag to indicate whether using salinity forcing files */
     int use_VertMixfiles; /**< Flag to indicate whether using vertical mixing forcing files */
-
+    int use_pollutantfiles; /**< Flag to indicate whether using nosie and artifical light (pollutant) forcing files */
 	int use_forceTracers; /** Flag to indicate that the user wants us to read in forcing files for other tracers */
 	int numForceTracers;
     int use_weighted_assim; /** Flag to indicate whether using weighted assimilation or not */
@@ -4131,6 +4136,8 @@ typedef struct {
 	PhyPropertyData pHinput;
     PhyPropertyData swrinput;
     PhyPropertyData VertMixinput;
+    PhyPropertyData noiseinput;
+    PhyPropertyData lightpinput;
 
 	double *TempLayerScalar;
 	double *SaltLayerScalar;
@@ -4140,6 +4147,8 @@ typedef struct {
 	int tempid; /**< Tracer id for temperature */
 	int saltid; /**< Tracer id for salinity */
 	int pHid; /**< Tracer id for salinity */
+    int noiseid; /**< Tracer id for noise pollution */
+    int lightpid; /**< Tracer id for light pollution */
 	int **checkedalready; /**< Array of flags to indicate whether local temperature
 	 and salinity modifications have been made */
 

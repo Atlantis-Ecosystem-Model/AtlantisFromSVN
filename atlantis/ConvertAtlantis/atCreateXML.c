@@ -453,7 +453,16 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		}
 
 		break;
-	case SP_BIOTURB:
+    case SP_POLLUTE_IMPACTED:
+        for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+            if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+                if ((FunctGroupArray[guild].isLightEffected) || (FunctGroupArray[guild].isNoiseEffected))
+                    if (guildCheck[guild] == FALSE)
+                        Print_Species_Param_Error(bm, fileName, paramID, guild);
+                }
+            }
+        break;
+    case SP_BIOTURB:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if ((FunctGroupArray[guild].groupType == LG_INF || FunctGroupArray[guild].groupType == MOB_EP_OTHER || FunctGroupArray[guild].groupType
@@ -1095,6 +1104,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
                 case pHmortmid_id:
 	            case pH_correction_id:
 	            case flagcontract_tol_id:
+                case light_coefft_id:
+                case noise_coefft_id:
 	            case contract_tol_id:
 	            case P_max_uptake_id:
 	            case P_uptake_scale_id:

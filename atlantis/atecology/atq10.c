@@ -171,6 +171,8 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 		/** Include pH and salinity modifiers if desired **/
 		FunctGroupArray[sp].Scorr = Get_Scorr(bm, sp, current_SALT);
 		FunctGroupArray[sp].pHcorr = Get_pHcorr(bm, sp, current_PH, pBox->n, clayer);
+        
+        FunctGroupArray[sp].PolluteCorr = Get_Pollutant_Corrections(bm, sp, pBox->n, clayer);
 	}
 
 	/** Apply parameter corrections **/
@@ -369,6 +371,30 @@ double Get_pHcorr(MSEBoxModel *bm, int sp, double current_ph, int cbox, int clay
 }
 
 /*
+ * \brief Get correction factors based on light and noise pollution
+ *
+ */
+double Get_Pollutant_Corrections(MSEBoxModel *bm, int sp, int b, int clayer) {
+    double ans = 1.0;
+    
+    if (!FunctGroupArray[sp].isNoiseEffected && !FunctGroupArray[sp].isLightEffected)
+        return ans;
+
+    
+    
+    
+    if (FunctGroupArray[sp].isNoiseEffected && (bm->boxes[b].tr[clayer][Noise_Pollution_i] > 0)) {
+        ans = FunctGroupArray[sp].speciesParams[noise_coefft_id] / bm->boxes[b].tr[clayer][Noise_Pollution_i];
+    }
+    
+    if (FunctGroupArray[sp].isLightEffected && (bm->boxes[b].tr[clayer][Light_Pollution_i] > 0)) {
+        ans *= FunctGroupArray[sp].speciesParams[light_coefft_id] / bm->boxes[b].tr[clayer][Light_Pollution_i];
+    }
+    
+    return ans;
+}
+
+/*
  * \brief update parameters given the combined environmental scalars
  *
  */
@@ -401,7 +427,18 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 			if(bm->track_contaminants){
 				contamScalar = FunctGroupArray[sp].Ccorr;
                 contamGrowthScalar = FunctGroupArray[sp].C_growth_corr[0];
-			}
+			} else {
+                contamScalar = 1.0;
+                contamGrowthScalar = 1.0;
+            }
+            
+            // Check for sensitivity
+            if ( FunctGroupArray[sp].speciesParams[flagtempsensitive_id] || FunctGroupArray[sp].speciesParams[flagSaltSensitive_id] || pHsensitive_sp || (FunctGroupArray[sp].PolluteCorr != 1.0) || (contamScalar != 1.0)) {
+                sensitive_sp = 1;
+            } else {
+                sensitive_sp = 0;
+            }
+            
 			/* Primary producers */
 			if (FunctGroupArray[sp].isPrimaryProducer == TRUE){
 				FunctGroupArray[sp].speciesParams[KI_id] = FunctGroupArray[sp].speciesParams[KI_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamScalar;
@@ -413,8 +450,8 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 			if (FunctGroupArray[sp].isVertebrate == FALSE) {
 				for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
 
-					FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamScalar;
-					FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamGrowthScalar;
+					FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamScalar * FunctGroupArray[sp].PolluteCorr;
+					FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamGrowthScalar * FunctGroupArray[sp].PolluteCorr;
                     
 					growth_scalar = Ecology_Get_Growth_Scalar(bm, sp, cohort);
 
@@ -431,7 +468,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 				}
 			} else {
 			/* Vertebrate parameters */
-				FunctGroupArray[sp].speciesParams[vla_id] = FunctGroupArray[sp].speciesParams[vla_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamScalar;
+				FunctGroupArray[sp].speciesParams[vla_id] = FunctGroupArray[sp].speciesParams[vla_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar * contamScalar * FunctGroupArray[sp].PolluteCorr;
 
 				sp_q10eff = (int) FunctGroupArray[sp].speciesParams[flagq10eff_id];
 				if((FunctGroupArray[sp].Tcorr * pHscalar) < 1.0)
@@ -453,7 +490,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 
 
 
-				sensitive_sp = (int) (FunctGroupArray[sp].speciesParams[flagtempsensitive_id]);
+				//sensitive_sp = (int) (FunctGroupArray[sp].speciesParams[flagtempsensitive_id]);
 				if(sensitive_sp) {
 					if(bm->tsGrowthRateChange != NULL) {
 						quit("Code can't have temperature rescaling growth and time series rescaling growth - please contact Atlantis development team for code fix\n");
@@ -461,8 +498,8 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 					/* Replicate old bec_dev results - these will be removed asap */
 					if((bm->flag_replicated_old == FALSE) || (bm->flag_inheritance)){
 						for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
-							FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar  * contamScalar);
-							FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar  * contamGrowthScalar);
+							FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar  * contamScalar * FunctGroupArray[sp].PolluteCorr);
+							FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar  * contamGrowthScalar * FunctGroupArray[sp].PolluteCorr);
                             
                             //if(bm->newmonth)
                                 //fprintf(bm->logFile,"Time: %e box %d-%d %s-%d has scaled_mum: %e with mum %e Tcorr: %e Scorr: %e pHscalar: %e contamGrowthScalar: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].scaled_mum[cohort], FunctGroupArray[sp].mum[cohort], FunctGroupArray[sp].Tcorr, FunctGroupArray[sp].Scorr, pHscalar, contamGrowthScalar);
@@ -479,27 +516,27 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
 			}
 
 			/* Mortality - no additional contaminant mortality here as added directly in linear mortality call */
-			FunctGroupArray[sp].speciesParams[mS_id] = FunctGroupArray[sp].speciesParams[mS_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
+			FunctGroupArray[sp].speciesParams[mS_id] = FunctGroupArray[sp].speciesParams[mS_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar) * (1.0 / FunctGroupArray[sp].PolluteCorr);
 			switch (FunctGroupArray[sp].groupAgeType) {
 			case AGE_STRUCTURED_BIOMASS:
 				for(stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
-					FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
-					FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar) * (1.0 / FunctGroupArray[sp].PolluteCorr);
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar) * (1.0 / FunctGroupArray[sp].PolluteCorr);
 					FunctGroupArray[sp].cohortSpeciesParams[stage][mE_id] = 0; //1e-05;
 				}
 				break;
 			case BIOMASS: /* Intentional follow though */
 			case AGE_STRUCTURED: 
 				for(stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
-					FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
-					FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar) * (1.0 / FunctGroupArray[sp].PolluteCorr);
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar) * (1.0 / FunctGroupArray[sp].PolluteCorr);
                     
 					/* Test values */
 					FunctGroupArray[sp].cohortSpeciesParams[stage][mE_id] = 0; //1e-05;
                     
                     /*
                     if((sp == bm->which_check) && (bm->current_box == bm->checkbox)) {
-                        fprintf(logfp, "Time: %e box%d-%d mQ %e as mq_T15: %e Tcorr: %e Scorr: %e pHscalar: %e\n", bm->dayt, bm->current_box, bm->current_layer,  FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id], FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id], FunctGroupArray[sp].Tcorr, FunctGroupArray[sp].Scorr, (1.0 / pHscalar));
+                        fprintf(logfp, "Time: %e box%d-%d mQ %e as mq_T15: %e Tcorr: %e Scorr: %e pHscalar: %e PolluteCorr: %e\n", bm->dayt, bm->current_box, bm->current_layer,  FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id], FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id], FunctGroupArray[sp].Tcorr, FunctGroupArray[sp].Scorr, (1.0 / pHscalar), , (1.0 / FunctGroupArray[sp].PolluteCorr));
                     }
                      */
                     

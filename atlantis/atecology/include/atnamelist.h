@@ -127,4 +127,6 @@ int
 	CO2_i,			/* Pop this in for now */
     Rugosity_i,
 	AragoniteSat_i,
-	Soil_i;
+	Soil_i,
+    Noise_Pollution_i,
+    Light_Pollution_i;

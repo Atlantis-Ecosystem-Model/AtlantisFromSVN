@@ -641,6 +641,12 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 		tracerForcingBM(bm, newwctr, newsedtr, &(bm->pHinput));
 	}
     
+    /* Pollutant forcing for light and noise */
+    if(bm->use_pollutantfiles){
+        tracerForcingBM(bm, newwctr, newsedtr, &(bm->noiseinput));
+        tracerForcingBM(bm, newwctr, newsedtr, &(bm->lightpinput));
+    }
+    
     /* Force other tracers */
 	if (bm->use_forceTracers) {
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {

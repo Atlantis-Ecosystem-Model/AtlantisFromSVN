@@ -1633,13 +1633,13 @@ static void Read_Habitat_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pare
 
 	/* Now we can allocate the BEDchange array */
 	if(BEDchange_max_num > 0){
-		BEDchange = (double ***) alloc3d(3, BEDchange_max_num, K_num_sed_type);
+		BEDchange = (double ***) alloc3d(3, BEDchange_max_num, bm->K_num_bed_types);
 
 		attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Change");
 		if (attributeGroup == NULL)
 			quit("Habitat_Change attribute group not found in input file %s.\n", fileName);
 		Read_Change_DataXML(bm, fileName, attributeGroup, "REEFchange", BEDchange[reef_id], REEFchange_max_num, no_checking);
-		Read_Change_DataXML(bm, fileName, attributeGroup, "FLATchange", BEDchange[flat_id], REEFchange_max_num, no_checking);
+		Read_Change_DataXML(bm, fileName, attributeGroup, "FLATchange", BEDchange[flat_id], FLATchange_max_num, no_checking);
 		Read_Change_DataXML(bm, fileName, attributeGroup, "SOFTchange", BEDchange[soft_id], SOFTchange_max_num, no_checking);
 	}
 	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Habitat/Habitat_Change", attributeGroupNode, binary_check, "Box_degraded", &Box_degradedi, bm->nbox) == FALSE) {
@@ -3424,6 +3424,11 @@ static void Read_Q10_Information_Values(MSEBoxModel *bm, char *fileName, xmlNode
         Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortA_id);
         Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortB_id);
         Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pHmortmid_id);
+    }
+    
+    if (bm->flag_pollutant_impacts) {
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, light_coefft_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroup, noise_coefft_id);
     }
     
 }

@@ -35,6 +35,8 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
         numExpectedTokens = numExpectedTokens + 1;
     if(bm->terrestrial_on)
 		numExpectedTokens = numExpectedTokens + 1;
+    if(bm->flag_pollutant_impacts)
+        numExpectedTokens = numExpectedTokens + 2;
 
 	/* Init libxml */
 	xmlInitParser();
@@ -240,6 +242,16 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
             if(bm->terrestrial_on){
                 varStr = strtok(NULL, seps);
                 Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isLandActive", "", "", varStr);
+            }
+            
+            if(bm->flag_pollutant_impacts){
+                /* IsLightEffected */
+                varStr = strtok(NULL, seps);
+                Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isLightEffected", "", "", varStr);
+
+                /* IsNoiseEffected */
+                varStr = strtok(NULL, seps);
+                Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "isNoiseEffected", "", "", varStr);
             }
             
             count++;
