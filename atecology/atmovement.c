@@ -2192,7 +2192,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 if (FunctGroupArray[sp].isLightEffected) {
                                     current_enviro = bm->boxes[ij].tr[k][Light_Pollution_i];
                                     if (current_enviro > 0) {
-                                        noise_effect = (FunctGroupArray[sp].speciesParams[light_coefft_id] / (current_enviro + small_num));
+                                        light_effect = (FunctGroupArray[sp].speciesParams[light_coefft_id] / (current_enviro + small_num));
                                     }
                                 }
                                 
@@ -2200,7 +2200,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 if (FunctGroupArray[sp].isNoiseEffected) {
                                     current_enviro = bm->boxes[ij].tr[k][Noise_Pollution_i];
                                     if (current_enviro > 0) {
-                                        light_effect = (FunctGroupArray[sp].speciesParams[noise_coefft_id] / (current_enviro + small_num));
+                                        noise_effect = (FunctGroupArray[sp].speciesParams[noise_coefft_id] / (current_enviro + small_num));
                                     }
                                 }
                                 
