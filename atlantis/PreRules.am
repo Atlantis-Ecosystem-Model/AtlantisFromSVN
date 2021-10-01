@@ -36,7 +36,7 @@ WARN += -Wno-error=unused-but-set-variable
 WARN += -Wformat-overflow
 
 # Comment out to run Docker - needed on Mac
-WARN += -Wno-error=pointer-bool-conversion
+#WARN += -Wno-error=pointer-bool-conversion
 #WARN += -Wno-nullability-completeness
 #WARN += -Wno-nonnull
 
