@@ -35,8 +35,9 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
         numExpectedTokens = numExpectedTokens + 1;
     if(bm->terrestrial_on)
 		numExpectedTokens = numExpectedTokens + 1;
-    if(bm->flag_pollutant_impacts)
+    if(bm->flag_pollutant_impacts){
         numExpectedTokens = numExpectedTokens + 2;
+	}
 
 	/* Init libxml */
 	xmlInitParser();
