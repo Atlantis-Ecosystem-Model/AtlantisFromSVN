@@ -1000,24 +1000,23 @@ void InitVertSeasonalDistXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
-			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
+        if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
+            groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 
-			for (cohort = 0; cohort <= 1; cohort++) {
-				cohortNode = Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, cohortStrings[cohort], "", "", "");
-				for (season = 1; season <= FunctGroupArray[guild].numMoveEntries; season++) {
-					sprintf(str, "season%d", season);
-					Util_XML_Create_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, cohortNode, str, "", "", "");
+            for (cohort = 0; cohort <= 1; cohort++) {
+                cohortNode = Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, cohortStrings[cohort], "", "", "");
+                for (season = 1; season <= FunctGroupArray[guild].numMoveEntries; season++) {
+                    sprintf(str, "season%d", season);
+                    Util_XML_Create_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, cohortNode, str, "", "", "");
+                }
+            }
+        } else if (FunctGroupArray[guild].sp_geo_move > 0) {
+            groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
+            cohortNode = Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "adult", "", "", "");
 
-				}
-			}
-		} else if (FunctGroupArray[guild].sp_geo_move > 0) {
-			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
-			cohortNode = Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "adult", "", "", "");
-
-			for (season = 1; season <= FunctGroupArray[guild].numMoveEntries; season++) {
-				sprintf(str, "season%d", season);
-				Util_XML_Create_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, cohortNode, str, "", "", "");
+            for (season = 1; season <= FunctGroupArray[guild].numMoveEntries; season++) {
+                sprintf(str, "season%d", season);
+                Util_XML_Create_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, cohortNode, str, "", "", "");
 			}
 		}
 	}

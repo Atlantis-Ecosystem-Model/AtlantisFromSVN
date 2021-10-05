@@ -218,7 +218,10 @@
 				RelativePath=".\atExternalScalar.c"
 				>
 			</File>
-			<File
+            <File
+                RelativePath=".\atForcedMovement.c">
+            </File>
+            <File
 				RelativePath=".\atfluxbreakdown.c"
 				>
 			</File>

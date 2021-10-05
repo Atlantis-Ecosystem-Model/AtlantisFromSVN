@@ -130,8 +130,8 @@ void Scale_Group_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort,
 	double *****tempArrayPointer;
 	int i;
 
-	fprintf(llogfp, "Scale_Linear_Mortality: Scaling %s:%d in box %d by mult %e from %e over %e\n", FunctGroupArray[speciesIndex].groupCode, cohort, box, mult,
-			start, period);
+	fprintf(llogfp, "Scale_Linear_Mortality: Scaling %s:%d in box %d by mult %e from %e over %e\n", FunctGroupArray[speciesIndex].groupCode, cohort, box, mult, start, period);
+    
 	/* Increase the number of scaling events */
 	numMortChanges[speciesIndex][cohort][box]++;
 

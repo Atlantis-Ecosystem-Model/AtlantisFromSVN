@@ -477,13 +477,17 @@ static void Bio_Active(MSEBoxModel *bm, FILE *llogfp)
  */
 
 static void Calculate_Move_Date_Index(MSEBoxModel *bm){
-	int sp, index;
+	int sp, stage, index, next_index, orig_index;
 	double delta;
 
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-		if(FunctGroupArray[sp].numMoveEntries > 0){
+		if(FunctGroupArray[sp].sp_geo_move){
+            for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
+                FunctGroupArray[sp].NeedMoveUpdate[stage] = 0;
+            }
+            orig_index = FunctGroupArray[sp].moveEntryIndex;
+            
 			/* find the length of each period */
-
 			delta = 364.0 / FunctGroupArray[sp].numMoveEntries;
 
 			/* now find the index of the current season. */
@@ -491,12 +495,34 @@ static void Calculate_Move_Date_Index(MSEBoxModel *bm){
 
 			if (index >= FunctGroupArray[sp].numMoveEntries)
 				index = FunctGroupArray[sp].numMoveEntries - 1;
-
+            
+            if (index < (FunctGroupArray[sp].numMoveEntries - 1))
+                next_index = index + 1;
+            else
+                next_index = 0;
+            
 			FunctGroupArray[sp].moveEntryIndex = index;
+            FunctGroupArray[sp].next_moveEntryIndex = next_index;
 
-			//fprintf(bm->logFile, "bm->TofY = %d, FunctGroupArray[sp = %s].moveEntryIndex = %d\n", bm->TofY, FunctGroupArray[sp].groupCode, FunctGroupArray[sp].moveEntryIndex);
-		}
+			//fprintf(bm->logFile, "Time: %e dayt, bm->TofY: %d, %s moveEntryIndex: %d orig_index: %d\n", bm->dayt, bm->TofY, FunctGroupArray[sp].groupCode, FunctGroupArray[sp].moveEntryIndex, orig_index);
 
-		//fprintf(bm->logFile, "day = %d, FunctGroupArray[sp = %d].moveEntryIndex = %d\n", bm->TofY,  sp, FunctGroupArray[sp].moveEntryIndex);
+            /* Check if need to read in new information */
+            if (!bm->TofY || (index != orig_index)) { // This way get annual check for those who don't really move within a year but can shift through time driven by and SDM
+                for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
+                    FunctGroupArray[sp].NeedMoveUpdate[stage] = 1;
+                    
+                    //fprintf(bm->logFile, "Time: %e dayt, bm->TofY: %d, %s-%d set NeedMoveUpdate: %d\n", bm->dayt, bm->TofY, FunctGroupArray[sp].groupCode, stage, FunctGroupArray[sp].NeedMoveUpdate[stage]);
+                }
+            }
+            
+            /* Also got to get HowFar if number of entries isn't one per quarter */
+            if (FunctGroupArray[sp].numMoveEntries != 4) {
+                FunctGroupArray[sp].HowFar = (bm->TofY / delta) - floor(bm->TofY / delta);  // As only want the remainder for that movement period;
+            } else {
+                FunctGroupArray[sp].HowFar = bm->HowFar;
+                FunctGroupArray[sp].moveEntryIndex = bm->QofY;
+                FunctGroupArray[sp].next_moveEntryIndex = bm->NextQofY;
+            }
+        }
 	}
 }

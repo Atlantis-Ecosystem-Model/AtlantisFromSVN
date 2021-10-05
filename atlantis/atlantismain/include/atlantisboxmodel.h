@@ -443,7 +443,7 @@ typedef enum {
 #define mg_2_tonne 0.00000002    /* mg C converted to wet weight in tonnes == 20 / 1000000000 */
 #define mg_2_kg 0.00002 		 /* mg C converted to wet weight in kg == 20 / 1000000 */
 #define mg_2_g 0.02 			 /* mg C converted to wet weight in kg == 20 / 1000 */
-#define tonne_2_mg 50000000.0		 /* mg C converted to wet weight in tonnes == 1000000000 / 20 */
+#define tonne_2_mg 50000000.0	 /* mg C converted to wet weight in tonnes == 1000000000 / 20 */
 #define kg_2_mg 50000.0			 /* mg C converted to wet weight in kg == 1000000 / 20 */
 #define g_2_mg 50.0				 /* mg C converted to wet weight in kg == 1000 / 20 */
 
@@ -3409,7 +3409,8 @@ typedef struct {
 	double min_value;
 	double max_value;
 
-	int tracerID; /* link to the tracer in the model */
+	int tracerID; /* link to the tracer in the model - for movement entries it is the group ID */
+    int stageID; /* For movement cases need to know what stage it is */
 	double missing_value;
 	int missing_value_set;
 	char tracer_units[BMSLEN]; /**< tracer units */
@@ -3420,6 +3421,10 @@ typedef struct {
 
     /* Data assimilation weighting */
     double wgt_coefft;
+    
+    /* Timing of start of activity */
+    double movetstart;
+    int moveInitDone;
     
 	/* true if the tracer is an epi tracer */
 	int isEpi;
@@ -4128,8 +4133,12 @@ typedef struct {
 	int use_forceTracers; /** Flag to indicate that the user wants us to read in forcing files for other tracers */
 	int numForceTracers;
     int use_weighted_assim; /** Flag to indicate whether using weighted assimilation or not */
+    
+    int use_move_entries; /**< Flag to indicate whether feeding in dynamic perscribed spatial distributions */
+    int numForceMoveEntries; /**< Flag indicating how many files will read in for movement spatial distributions */
 
-	PhyPropertyData *forceTracerInput;
+	PhyPropertyData *forceTracerInput;  /**< For "data assimilating" variables from forcing file */
+    PhyPropertyData *forceMoveEntryInput; /**< For reasing in the species move entries */
 
 	PhyPropertyData tempinput;
 	PhyPropertyData saltinput;
@@ -5346,6 +5355,12 @@ void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg);
 double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort);
 void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, double *remnant, FILE *llogfp);
 void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp);
+
+/* Migration related prototypes */
+void Init_full_move_array(MSEBoxModel *bm, PhyPropertyData *propInput, int tracerIndex);
+void init_forceMoveEntries(MSEBoxModel *bm, FILE *fp);
+void open_move_prop(MSEBoxModel *bm, PhyPropertyData *propInput);
+void Ecology_Update_Move_Entry(MSEBoxModel *bm, FILE *llogfp);
 
 /* Fisheries related prototypes */
 void setSPid(MSEBoxModel *bm);

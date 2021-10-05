@@ -2229,12 +2229,12 @@ void Update_Diets_Output(MSEBoxModel *bm) {
                 for(stock=0; stock<FunctGroupArray[pred].numStocks; stock++){
                     tot_food = 0.0;
                     for(prey=0; prey < bm->K_num_tot_sp; prey++){
-                        DIET_check[pred][cohort][stock][prey][final_id] = DIET_check[pred][cohort][stock][prey][ongoing_id];  // pred is actually prey here
+                        DIET_check[pred][cohort][stock][prey][final_id] = DIET_check[pred][cohort][stock][prey][ongoing_id];  // pred is actually prey here - Note from Beth not sure what this pred is prey message means as pred is pred based on back tracing the array...
                         DIET_check[pred][cohort][stock][prey][ongoing_id] = 0.0;
                         tot_food += DIET_check[pred][cohort][stock][prey][final_id];
                     }
                     tot_food += small_num;  // So no divide by zero
-                    for(prey=0; prey < bm->K_num_tot_sp; prey++){  // pred is actually prey here
+                    for(prey=0; prey < bm->K_num_tot_sp; prey++){  // pred is actually prey here - Note from Beth not sure what this pred is prey message means as pred is pred based on back tracing the array...
                         DIET_check[pred][cohort][stock][prey][final_id] /= tot_food;
                     }
                 }

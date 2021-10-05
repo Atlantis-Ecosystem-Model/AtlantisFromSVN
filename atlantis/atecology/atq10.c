@@ -105,6 +105,7 @@ static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int spe
 		*mL = scaledmL;
 	}
 }
+
 /**
  * \brief Scale the linear mortality based on either values in the LinearMortChange array or values
  * in the time series ts file.

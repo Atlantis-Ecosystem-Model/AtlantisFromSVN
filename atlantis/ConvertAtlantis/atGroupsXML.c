@@ -31,13 +31,15 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	int count = 0;
 
 
-    if(bm->external_populations)
+    if(bm->external_populations){
         numExpectedTokens = numExpectedTokens + 1;
-    if(bm->terrestrial_on)
+    }
+    if(bm->terrestrial_on) {
 		numExpectedTokens = numExpectedTokens + 1;
+    }
     if(bm->flag_pollutant_impacts){
         numExpectedTokens = numExpectedTokens + 2;
-	}
+    }
 
 	/* Init libxml */
 	xmlInitParser();

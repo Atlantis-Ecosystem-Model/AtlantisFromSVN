@@ -1831,9 +1831,11 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 					readcase = 0;
 					break;
 				}
-				switch (readcase) {
+                
+                
+                switch (readcase) {
 				case 1:
-					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {  /* TODO: At some stage should this be NumStages? */
+					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {  
 						sprintf(errorString, "Movement/SeasonalDistribution/%s/%s", FunctGroupArray[guild].groupCode, cohortString[cohort]);
 						cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, cohortString[cohort]);
 						if (cohortNode == NULL)
@@ -1856,7 +1858,6 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 					}
 					break;
 				case 0:
-
 					sprintf(errorString, "Movement/SeasonalDistribution/%s/adult", FunctGroupArray[guild].groupCode);
 					cohort = adult_id;
 					cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, "adult");

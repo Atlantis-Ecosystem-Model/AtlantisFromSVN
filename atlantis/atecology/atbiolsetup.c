@@ -1163,7 +1163,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
                 quit("All the entries in recStock for %s are 0, you must have at least 1 non-zero entry or you will get no recruitment - please make sure you have this parameter in your biology parameter file and that there is at least 1 non-zero entry in the vector\n", FunctGroupArray[sp].groupCode);
         }
     }
-   
+    
 	if(verbose)
 		printf("Ecology initialisation done\n");
 
