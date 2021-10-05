@@ -124,8 +124,6 @@ void tempsalt_init(MSEBoxModel *bm) {
 		quit("tempsalt_init: no tempid set\n");
 	if (bm->saltid == -1)
 		quit("tempsalt_init: no saltid set\n");
-    if (bm->pHid == -1)
-        quit("tempsalt_init: no phid set\n");
     if(bm->use_pollutantfiles){
         if (bm->noiseid == -1)
             quit("tempsalt_init: no noiseid set\n");
@@ -153,6 +151,9 @@ void tempsalt_init(MSEBoxModel *bm) {
 
 	readkeyprm_i(fp, "use_phFiles", &bm->use_pHfiles);
 	if (bm->use_pHfiles) {
+        if (bm->pHid == -1)
+            quit("tempsalt_init: no phid set\n");
+
 		init_PhyPropertyData(bm, fp, &bm->pHinput, "pH",  "pH", "pH", -10, 10, TRUE);
 	}
     
@@ -167,6 +168,7 @@ void tempsalt_init(MSEBoxModel *bm) {
     }
 
 	init_forceTracers(bm, fp);
+    init_forceMoveEntries(bm, fp);
 
 	/* Close the parameter file */
 	fclose(fp);
@@ -230,7 +232,14 @@ void tempsalt_init(MSEBoxModel *bm) {
 		}
 	}
     
-    
+    if (bm->use_move_entries) {
+        for (tracerIndex = 0; tracerIndex < bm->numForceMoveEntries; tracerIndex++) {
+            open_move_prop(bm, &(bm->forceMoveEntryInput[tracerIndex]));
+            bm->forceMoveEntryInput[tracerIndex].curFile = 0;
+            //Init_full_move_array(bm, bm->forceMoveEntryInput, tracerIndex);
+            // Initalise after biology read in so first step not over written by prm file
+        }
+    }
 }
 
 /**
@@ -275,6 +284,7 @@ void init_PhyPropertyData(MSEBoxModel *bm, FILE *fp, PhyPropertyData *propInput,
 	propInput->max_value = maxValue;
 
 }
+
 /**
  *	Read in information about the forcing tracer files.
  *
@@ -391,6 +401,7 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 		free(buf);
 	}
 }
+
 /**
  * Free up memory associated with a physical property structure.
  */
@@ -453,7 +464,7 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 
 	ncopts = NC_VERBOSE | NC_FATAL;
 
-    printf("Doing %s\n", propInput->variableName);
+    //printf("Doing %s\n", propInput->variableName);
     
 	/* Have we finished this file? */
 	if(strcmp(propInput->variableName, "noise_pollution") == 0)
@@ -671,7 +682,7 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	/* Check that time units and steps match this model */
 	propInput->t_vid = ncvarid(propInput->fid, "t");
 	if (propInput->t_vid < 0)
-		quit("open_tempsalt: no t variable in %s\n", propInput->fname[propInput->curFile]);
+		quit("open_phyprop: no t variable in %s\n", propInput->fname[propInput->curFile]);
 
 	memset(propInput->t_units, 0, BMSLEN);
 	ncattget(propInput->fid, propInput->t_vid, "units", propInput->t_units);
@@ -695,7 +706,7 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	/* Get other variable ids  - need to allow the user to specify as many tracers as they want in a single file.*/
 	propInput->prop_vid = ncvarid(propInput->fid, propInput->variableName);
 	if (propInput->prop_vid < 0)
-		quit("open_tempsalt: no %s variable in %s\n", propInput->variableName, propInput->fname[propInput->curFile]);
+		quit("open_phyprop: no %s variable in %s\n", propInput->variableName, propInput->fname[propInput->curFile]);
 
 	/* Check variable types and dimensions */
 	ncvarinq(propInput->fid, propInput->prop_vid, NULL, &daty, &ndims, dims, &natts);
@@ -732,10 +743,8 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	propInput->atEnd = FALSE;
 
 
-	/* Get the missing value */
-
-	if(strcmp(propInput->variableName, "temperature") != 0 && strcmp(propInput->variableName, "salinity") != 0 && strcmp(propInput->variableName, "pH") != 0
-			&& strcmp(propInput->variableName, "swr") != 0){
+	/* Get the missing information - only needed for tracers otehr than temperature, salinity pH and swr */
+	if(strcmp(propInput->variableName, "temperature") != 0 && strcmp(propInput->variableName, "salinity") != 0 && strcmp(propInput->variableName, "pH") != 0 && strcmp(propInput->variableName, "swr") != 0){
 		status = ncattinq(propInput->fid, propInput->prop_vid, "missing_value", &daty, &len);
 		if (nctypelen(daty) != sizeof(doubleINPUT))
 			quit("open_phyprop: %s missing_value attribute wrong type\n", propInput->variableName);
@@ -743,12 +752,10 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 			/* go ahead and grab the value */
 			status = ncattget(propInput->fid, propInput->prop_vid, "missing_value",&propInput->missing_value);
 			propInput->missing_value_set = 1;
-		}else{
+		} else{
 			propInput->missing_value_set = 0;
 			propInput->missing_value = -1; /* Set so we are not referencing invalid memory */
 		}
-
-
 
 		status = ncattinq(propInput->fid, propInput->prop_vid, "valid_max", &daty, &len);
 		if (nctypelen(daty) != sizeof(doubleINPUT))
@@ -758,7 +765,6 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 			/* go ahead and grab the value */
 			status = ncattget(propInput->fid, propInput->prop_vid, "valid_max", &propInput->max_value);
 		}
-
 
 		status = ncattinq(propInput->fid, propInput->prop_vid, "valid_min", &daty, &len);
 		if (nctypelen(daty) != sizeof(doubleINPUT))
@@ -836,7 +842,7 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 		/* Get more data if necessary */
 		if (inputData->tleft <= 0){
             
-            printf("get property\n");
+            //printf("get property\n");
 			
             get_property(bm, inputData);
 			if(inputData->atEnd == TRUE)
@@ -847,7 +853,7 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 		/* Calculate time step allowed */
 		dt = min(tleft, inputData->tleft);
 
-        printf("dt now: %e\n", dt);
+       // printf("dt now: %e\n", dt);
         
 		/* Loop over each box to check the values */
 		for (b = 0; b < bm->nbox; b++) {

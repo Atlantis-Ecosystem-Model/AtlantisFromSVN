@@ -424,8 +424,10 @@ int runNextTimeStep(MSEBoxModel *bm){
 		Ecology_Update_Scaled_Values(bm);
                 
         /* Calculate total vertebrates for the area and perform migrations */
-		if (bm->fishmove)
-			Ecology_Total_Verts_And_Migration(bm, bm->dt, logfp);
+        if (bm->fishmove) {
+            Ecology_Update_Move_Entry(bm, logfp);
+            Ecology_Total_Verts_And_Migration(bm, bm->dt, logfp);
+        }
 
 		Ecology_Invading_Species(bm, bm->dt, logfp);
                 

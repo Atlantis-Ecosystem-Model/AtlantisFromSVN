@@ -90,6 +90,8 @@ typedef struct {
     int ageClassSize;					/**< The number of annual age classes per age cohort */
     int numStocks;                      /**< The number of biological stocks represented in the model in stock_struct arrays */
 
+    int HowFar;                         /**< Species level HowFar in case have more movement entries than quarters in the year */
+
     int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
     int isMobile;						/**< TRUE if the group can move out of current layer (either horizontally or vertically) using movement and migration code */
     
@@ -342,6 +344,8 @@ typedef struct {
      */
     int numMoveEntries;
     int moveEntryIndex;
+    int next_moveEntryIndex;
+    int *NeedMoveUpdate;
     double ***distrib;
 
 }FunctionalGroupStruct;

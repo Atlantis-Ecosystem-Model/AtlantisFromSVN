@@ -1,12 +1,12 @@
 /**
  \file
- \brief C file for running the movement routines in south east.
+ \brief C file for running the movement routines.
  \ingroup atecology
  File:		atmovement.c
  Created:	21/9/2004
  Author:		Beth Fulton,   CSIRO Marine Laboratories,  2004
  Based on work by Ouyang and Fulton for Port Phillip Bay
- Purpose:	C file for running the movement routines in south east.
+ Purpose:	C file for running the movement routines 
 
  Revisions:  8/8/2004 Created msebiolmove.c from from the sebiolmove.c file
 
@@ -134,82 +134,7 @@
  10-12-2012 Beth Fulton
  Replaced migration arrays with MIGRATION data structure
 
- ************************************************************************************
-
- Table 1. Summary of Model State Variables.
-
- Description	Symbol					Units
- ------------------              ------------
- Large phytoplankton				PL	mg N m-3
- Small phytoplankton	(pico)		PS	mg N m-3
- Dinoflagellates					DF	mg N m-3
- Seagrass						SG	mg N m-2
- Macroalgae						MA	mg N m-2
- Small planktivorous fish        FPS special
- Large planktivorous fish        FPL special
- Deep piscivorous fish           FVD special
- Shallow piscivorous fish        FVS special
- Other piscivorous fish          FVB special
- Large piscivorous fish (tuna)   FVT special
- Other tuna                      FVO special
- Migratory mesopelagics fish     FMM special
- Non-migratory mesopelagics fish FMN special
- Benthopelagics                  FBP special
- Herbivorous demersal fish       FDE special
- Shallow demersal fish           FDS special
- Other shallow demersal fish     FDB special
- Deep demersal fish              FDD special
- Other deep demersal fish        FDC special
- Longlived deep demersal fish    FDO special
- Flat deep demersal fish         FDF special
- Protected demersal fish         FDP special
- Miscellaneous demersal fish     FDM special
- Demersal sharks                 SHD special
- Other demersal sharks           SHB special
- Pelagic sharks                  SHP special
- Reef sharks                     SHR special
- Skates and rays                 SSK special
- Seabirds                        SB  special
- Penguins                        SP  special
- Reptiles						REP special
- Pinnipeds                       PIN special
- Baleen whales                   WHB special
- Small toothed whales            WHS special
- Toothed whales                  WHT special
- Dugongs                         WDG special
- Prawns                          PWN mg N m-3
- Cephalopods                     CEP mg N m-3
- Gelatinous zooplankton			ZG	mg N m-3
- Large carnivorous zooplankton	ZL	mg N m-3
- Mesozooplankton					ZM	mg N m-3
- Small zooplankton				ZS	mg N m-3
- Pelagic associated bacteria		PB	mg N m-2
- Sedimentary bacteria			BB	mg N m-2
- Meiobenthos						BO	mg N m-2
- Deposit feeders					BD	mg N m-2
- Benthic infaunal carnivores		BC	mg N m-2
- Benthic grazers					BG	mg N m-2
- Benthic filter feeders shallow	BFS	mg N m-2
- Benthic filter feeders deep		BFD	mg N m-2
- Other benthic filter feeders	BFF	mg N m-2
- Macrozoobenthos	shallow			BMS	mg N m-2
- Macrozoobenthos	deep			BMD	mg N m-2
- Megazoobenthos			        BML	mg N m-2
- Labile detritus					DL	mg N m-3
- Refractory detritus				DR	mg N m-3
- Carrion							DC	mg N m-3
- Dissolved organic nitrogen		DON	mg N m-3
- Ammonia							NH	mg N m-3
- Nitrate							NO	mg N m-3
- Dissolved silica				Si	mg Si m-3
- Biogenic silica					DSi	mg Si m-3
- Dissolved oxygen				O2	mg O m-3
- Light							IRR	W m-2
-
- Those marked with a + also have Si pool too.
- Those marked special have three pools, a sructural N (mg N individual-1),
- reserve N (mg N individual-1) and numbers (per box)
- *************/
+ ************************************************************************************************/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -724,7 +649,7 @@ void Calculate_Turbid_Effects(MSEBoxModel *bm, FILE *llogfp) {
  *	(horizontal or vertical)
  */
 void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
-	int ij, k, n, qrt, sp, flagmother, flagsp, /*spjmin, spjmax, spamin =
+	int ij, k, n, qrt, next_qrt, sp, flagmother, flagsp, /*spjmin, spjmax, spamin =
 	 0, spamax,*/age_mat, sp_ddepend_move, day_part, localised_recruit, sn, rn, den, mig_done, spmigrate, spmigrate_done, bearlive, stage,
 			flagimposecatch, stock_id = -1, spupdatemig, do_debug, recalc_needed, decdis, sp_feed_while_spawn, sp_spawn_now, nmigs, nn, kn,
 			flagchannel, desired_chrt, nf, flagcontract_sp, qid, lid, ngene, spawn_period, spawn_date, bcohort, nc, start_return_chrt, end_return_chrt,
@@ -734,7 +659,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	int maxij = bm->K_num_stocks_per_sp;
 	int overall_checkday = (int) (floor(bm->dayt));
 
-	double clear, E1_sp, spSpeed, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint, mignum_nc, this_totmig,
+	double clear, E1_sp, spSpeed, this_HowFar, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint, mignum_nc, this_totmig,
 			FSMG_grow, migtime, oldden, totdenom = 0, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
 			avgsn, avgrn, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect,
 			o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale, orig_newden, check_day, prop_nc, stagger_scalar, this_mig_num,
@@ -1271,7 +1196,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			/* Get the current season index */
 			qrt = FunctGroupArray[sp].moveEntryIndex;
 			//qrt = bm->QofY;
-
+            next_qrt = FunctGroupArray[sp].next_moveEntryIndex;
 
 			/* If which check is greater than all funct groups then show debugging for all groups */
             do_debug2 = 0;
@@ -1347,6 +1272,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
             
             stagger_return = (int)(FunctGroupArray[sp].speciesParams[flag_multiyr_type_id]);
             NumStagger = (int)(FunctGroupArray[sp].speciesParams[stagger_years_id]);
+            
+            if (FunctGroupArray[sp].numMoveEntries != 4) {
+                this_HowFar = FunctGroupArray[sp].HowFar;
+            } else {
+                this_HowFar = bm->HowFar;
+            }
 
 			/* Replicate old bec_dev results on existing models. We will remove this asap! */
 			if(bm->flag_replicated_old == FALSE){
@@ -1599,12 +1530,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							bm->boxes[ij].vert_vdistrib[sp][stage][0] = 1.0;
 
 							/* Used prescribed migration routes */
-							if (qrt < (FunctGroupArray[sp].numMoveEntries - 1))
-								newden[sp][n][0][ij] = 1.0 * (bm->HowFar * (FunctGroupArray[sp].distrib[ij][qrt + 1][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage])
-										+ FunctGroupArray[sp].distrib[ij][qrt][stage]);
-							else
-								newden[sp][n][0][ij] = 1.0 * (bm->HowFar * (FunctGroupArray[sp].distrib[ij][0][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage])
-										+ FunctGroupArray[sp].distrib[ij][qrt][stage]);
+							newden[sp][n][0][ij] = 1.0 * (this_HowFar * (FunctGroupArray[sp].distrib[ij][next_qrt][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage]) + FunctGroupArray[sp].distrib[ij][qrt][stage]);
 
 							/* Leave this in for now - don't have any sort of landbased refuge yet */
 							if (bm->flag_move_habdepend) {
@@ -1686,11 +1612,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
                                 /* Find other migration pressure */
                                 if (thiscase1 || (sp_ddepend_move != switch_ddepend)) {
-        							if (qrt < (FunctGroupArray[sp].numMoveEntries - 1))
-                                        spawnmove = bm->HowFar * (FunctGroupArray[sp].distrib[ij][qrt + 1][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage])
-                                                + FunctGroupArray[sp].distrib[ij][qrt][stage];
-                                    else
-                                        spawnmove = bm->HowFar * (FunctGroupArray[sp].distrib[ij][0][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage]) + FunctGroupArray[sp].distrib[ij][qrt][stage];
+        							spawnmove = this_HowFar * (FunctGroupArray[sp].distrib[ij][next_qrt][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage]) + FunctGroupArray[sp].distrib[ij][qrt][stage];
                                 } else if (thiscase2){
                                     /* If case where use perscribed spawning movement in spawning season and juvenile
                                      * or not spawning and using case where use forage only in non-spawning period,
@@ -1741,11 +1663,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                     otherwise with conditions change may not see distribution changes */
                                 vertdistrib = tempdistrib[k][stage];
                                 /* Find other migration pressure */
-    							if (qrt < (FunctGroupArray[sp].numMoveEntries - 1))
-                                    spawnmove = bm->HowFar * (FunctGroupArray[sp].distrib[ij][qrt + 1][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage]) + FunctGroupArray[sp].distrib[ij][qrt][stage];
-                                else
-                                    spawnmove = bm->HowFar * (FunctGroupArray[sp].distrib[ij][0][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage]) + FunctGroupArray[sp].distrib[ij][qrt][stage];
-
+    							spawnmove = this_HowFar * (FunctGroupArray[sp].distrib[ij][next_qrt][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage]) + FunctGroupArray[sp].distrib[ij][qrt][stage];
+                            
                                 /* For animals (e.g. dolphins) where stay with mother
                                 until mature have the juveniles stay with mother via
                                 basing their allocation on that of the older age group(s).
@@ -1801,12 +1720,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 /* Used prescribed migration routes */
                                 vertdistrib = tempdistrib[k][stage];
 
-    							if (qrt < (FunctGroupArray[sp].numMoveEntries - 1))
-                                    newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (FunctGroupArray[sp].distrib[ij][qrt + 1][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage])
-                                            + FunctGroupArray[sp].distrib[ij][qrt][stage]);
-                                else
-                                    newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (FunctGroupArray[sp].distrib[ij][0][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage])
-                                            + FunctGroupArray[sp].distrib[ij][qrt][stage]);
+    							newden[sp][n][k][ij] = vertdistrib * (this_HowFar * (FunctGroupArray[sp].distrib[ij][next_qrt][stage] - FunctGroupArray[sp].distrib[ij][qrt][stage]) + FunctGroupArray[sp].distrib[ij][qrt][stage]);
 
                                 if (bm->flag_move_habdepend) {
                                     newden[sp][n][k][ij] *= bm->refuge_status[sp][ij][stage];
@@ -2855,7 +2769,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
     //double origamt;
     //double step1, step2;
     double migtime2, lump_prop;
-    int qrt, diff_nc, agec, extra_step;
+    int qrt, next_qrt, this_HowFar, diff_nc, agec, extra_step;
 	//int sp_debug;
     // do_debug;
 	double totboxden[invert_biosum + 1];
@@ -2920,6 +2834,12 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
         temp_sensitive_sp = (int)(FunctGroupArray[sp].speciesParams[flagtempsensitive_id]);
         salt_sensitive_sp = (int)(FunctGroupArray[sp].speciesParams[flagSaltSensitive_id]);
         nmigs = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
+        
+        if (FunctGroupArray[sp].numMoveEntries != 4) {
+            this_HowFar = FunctGroupArray[sp].HowFar;
+        } else {
+            this_HowFar = bm->HowFar;
+        }
         
         // For non-mobile invertebrates constrain them to initial distributions
         if(bm->flagconstrain_epiwander && (FunctGroupArray[fgIndex].habitatType == EPIFAUNA) && !FunctGroupArray[fgIndex].sp_geo_move) {
@@ -3024,6 +2944,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
             
             /* Get the current season index */
             qrt = FunctGroupArray[sp].moveEntryIndex;
+            next_qrt = FunctGroupArray[sp].next_moveEntryIndex;
 
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 				pid = FunctGroupArray[fgIndex].totNTracers[cohort];
@@ -3212,17 +3133,12 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                                 maxk = bm->boxes[ij].nz;
 
                             /* Prescribed movement */
-                            if (qrt < (FunctGroupArray[sp].numMoveEntries - 1))
-                                newden[sp][cohort][0][ij] = bm->HowFar * (FunctGroupArray[sp].distrib[ij][qrt + 1][cohort] - FunctGroupArray[sp].distrib[ij][qrt][cohort]) + FunctGroupArray[sp].distrib[ij][qrt][cohort];
-                            else
-                                newden[sp][cohort][0][ij] = bm->HowFar * (FunctGroupArray[sp].distrib[ij][0][cohort] - FunctGroupArray[sp].distrib[ij][qrt][cohort]) + FunctGroupArray[sp].distrib[ij][qrt][cohort];
+                            newden[sp][cohort][0][ij] = this_HowFar * (FunctGroupArray[sp].distrib[ij][next_qrt][cohort] - FunctGroupArray[sp].distrib[ij][qrt][cohort]) + FunctGroupArray[sp].distrib[ij][qrt][cohort];
 								
                             /*
                             if(sp_debug == 2){
                                 fprintf(llogfp,"day: %e, %s-newden[%d][%d]: %e, HowFar: %e, distrib%s-%d-%d-%d: %e, distrib%s-%d-%d-%d: %e\n",
-                                    bm->dayt, FunctGroupArray[sp].groupCode, cohort, ij, newden[sp][cohort][0][ij], bm->HowFar,
-                                    FunctGroupArray[sp].groupCode, ij, qrt+1, cohort, FunctGroupArray[sp].distrib[ij][qrt+1][cohort],
-                                    FunctGroupArray[sp].groupCode, ij, qrt, cohort, FunctGroupArray[sp].distrib[ij][qrt][cohort]);
+                                    bm->dayt, FunctGroupArray[sp].groupCode, cohort, ij, newden[sp][cohort][0][ij], this_HowFar, FunctGroupArray[sp].groupCode, ij, next_qrt, cohort, FunctGroupArray[sp].distrib[ij][next_qrt][cohort], FunctGroupArray[sp].groupCode, ij, qrt, cohort, FunctGroupArray[sp].distrib[ij][qrt][cohort]);
                             }
                             */
                                 

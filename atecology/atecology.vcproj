@@ -154,7 +154,10 @@
 			<File
 				RelativePath=".\atfluxbreakdown.c">
 			</File>
-			<File
+            <File
+                RelativePath=".\atForcedMovement.c">
+            </File>
+            <File
 				RelativePath=".\atGroupProcesses.c">
 			</File>
 			<File
