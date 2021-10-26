@@ -1,7 +1,7 @@
 #                                               -*- Autoconf -*-
 # Process this file with autoconf to produce a configure script.
 
-AC_PREREQ([2.71])
+AC_PREREQ([2.64])
 AC_INIT([Atlantis],[3.0],[bec.gorton@csiro.au])
 
 AC_CONFIG_SRCDIR([atlantismain/include/atlantisboxmodel.h])
