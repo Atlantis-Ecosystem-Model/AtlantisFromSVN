@@ -1257,21 +1257,21 @@ static void Write_Biomass(MSEBoxModel *bm) {
 	Write_BoxBiomass(boxBiomassfp, bm);
 
 	Output_Diet_Check(bm);
-
+    
 	if(bm->lim_sun_hours){
 		Write_BoxLight(boxLightFP, bm);
 	}
-
+    
 	/* Write out evolution */
 	if(bm->flag_do_evolution){
 		Write_Evolution(evolfp, bm, bm->logFile);
 	}
-
+    
 	if(bm->track_contaminants){
 		Contaminant_Write_Contact_Record(bm);
 	}
 
-	return;
+    return;
 }
 
 /**
@@ -1620,7 +1620,7 @@ static void Write_SSB(FILE *fid, MSEBoxModel *bm) {
 	int sp, flag_sp;
 
 	if (verbose > 1)
-		fprintf(stderr, "Write YOY information\n");
+		fprintf(stderr, "Write SSB information\n");
 
 	/* Write time */
 	fprintf(fid, "%e", bm->dayt);

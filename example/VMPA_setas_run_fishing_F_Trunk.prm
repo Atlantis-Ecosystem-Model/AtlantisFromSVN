@@ -36,7 +36,7 @@ debug         0        # 0=debuging off, 1=debug fishing, 2=debug discards, 3=de
 
 title      SE Tasmania model with constant forced fishing and base level fishing pressure on FMM increased 2000 fold
 dt         	12 hour     # 12 hour time step
-tstop       2 day     # Stop time after the given period 15000 5000
+tstop       20 day     # Stop time after the given period 15000 5000
 toutstart  	0 day       # Output start time
 toutinc    	1 day     # Write output with this periodicity
 toutfinc   	1 day     # Write fisheries output with this periodicity
@@ -87,7 +87,6 @@ track_rugosity_arag 0  # flag indicating that rugosity and aragonite saturation 
 track_pH 0          1  # Flag indicating that want to track pH
 
 mirror_invalid 0
-track_contaminants 0
 
 track_contaminants 0
 flag_pollutant_impacts 0

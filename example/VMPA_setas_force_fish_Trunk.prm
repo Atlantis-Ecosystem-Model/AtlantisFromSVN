@@ -138,6 +138,8 @@ use_VertMixFiles 0
 
 use_force_tracers 0
 
+use_pollutantfiles 0 
+
 # The number of tracers to search for in the files and the names of those tracers. 
 nforceTracers 1
 tracerNames 1

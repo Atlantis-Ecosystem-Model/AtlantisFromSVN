@@ -412,7 +412,8 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	double mortality_scalar = 1.0;
     double tot_dis, this_bio, realism_scalar;
 
-	//printf("Creating initialBiomass arrays\n");
+    //if (verbose > 1)
+    //    printf("Creating initialBiomass arrays\n");
 
 	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 
@@ -422,26 +423,26 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
     //int reg_id = 0;
     //if(bm->useRBCTiers)
     //    reg_id = bm->regID[bm->current_box];
-    
+
     boxLayerInfo->PB_DL = 0.0;
 	boxLayerInfo->PB_DR = 0.0;
 	boxLayerInfo->BB_DL = 0.0;
 	boxLayerInfo->BB_DR = 0.0;
 
-	boxLayerInfo->DLscale = 0.0;
+    boxLayerInfo->DLscale = 0.0;
 	boxLayerInfo->DRscale = 0.0;
 	boxLayerInfo->DCscale = 0.0;
 
-	boxLayerInfo->sDLscale = 0.0;
+    boxLayerInfo->sDLscale = 0.0;
 	boxLayerInfo->sDRscale = 0.0;
 	boxLayerInfo->sDCscale = 0.0;
 
 	if ((verbose > 1) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)))
 		fprintf(llogfp, "\nWater column processes running now (it_count = %d), t = %e\n", it_count, bm->dayt);
-
-	/* Initialise the arrays */
+    
+    /* Initialise the arrays */
 	Reset_Arrays(bm, WC, it_count, boxLayerInfo, llogfp);
-
+    
     /* If we are tracking contaminants then work out q10 type corrections now and apply */
 	if(bm->track_contaminants){
 		Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, WC);

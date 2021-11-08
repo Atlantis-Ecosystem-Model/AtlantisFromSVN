@@ -226,8 +226,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 	/* Check the time */
 	Ecology_Time_Check(bm, bm->t, bm->dt, logfp);
-
-	/* Print current time */
+    
+    /* Print current time */
 	printf("t = %.10g, hd.t = %.10g, TofY: %d, %% Done: %f\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY, 100.0 * bm->t/ bm->tstop);
 	if (verbose > 1)
 		fprintf(logfp, "t = %.10g, hd.t = %.10g, TofY: %d\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY);
@@ -314,7 +314,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		while (bm->tfishout < bm->t + bm->dt / 2.0)
 			bm->tfishout += bm->toutfinc;
 	}
-            
+    
     /* Copy MSEBoxModel values to new values - I can use memcpy
 	 * here as the arrays are allocated with my routines which
 	 * guarantee contiguous memory
@@ -598,8 +598,7 @@ int main(int argc, char *argv[]) {
 	bm.tstart = bm.t;
 	bm.nt = 0;
 
-
-	/* First check to see if can continue run or need to come to premature stop.
+    /* First check to see if can continue run or need to come to premature stop.
 	 To do this check to see if can open dummy halt file in current directory */
 	if ((haltfp = Util_fopen(&bm, "delete_to_halt_run", "r")) == NULL) {
 		printf("warning: Can't open delete_to_halt_run file so ending the run\n");
@@ -615,7 +614,7 @@ int main(int argc, char *argv[]) {
 #else
 		quit("You are trying to link to the broker but you must compile the code with the '--with-brokerlink' flag\n");
 #endif
-	}else{
+	} else {
 		/* Loop for each time step */
 		while (!killed && (bm.t < bm.tstop) && !halt) {
 			halt = runNextTimeStep(&bm);
@@ -1123,8 +1122,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	}
 	/* Close input netCDF file */
 	ncclose(fid);
-
-	/* Initialise vert_vdistrib */
+    
+    /* Initialise vert_vdistrib */
 	set_up_vvdistrib(bm);
 
 	/* Allocate the harvest FStat tracer arrays */
@@ -1246,8 +1245,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	hydro_init(bm);
 
-
-	/* Create checking array */
+    /* Create checking array */
 	bm->checkedalready = (int **) i_alloc2d(totnz, bm->nbox);
 	for (b = 0; b < bm->nbox; b++) {
 		for (k = 0; k < totnz; k++) {
@@ -1332,8 +1330,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	/* Initialise year (set -1 here so update to 0 by first Annual_Fisheries_Mgmt) */
 	bm->thisyear = -1;
-
-	/* Initialise the biology */
+    
+    /* Initialise the biology */
 	if (do_biology) {
 
 		Ecology_Init(bm, logfp);
@@ -1360,8 +1358,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 			Economic_Init(bm, logfp);
 		}
 	}
-
-	/* Open the general tracer output file */
+    
+    /* Open the general tracer output file */
     printf("Create general output file with fid %d flagreusefile: %d\n", fid, bm->flagreusefile);
 	ncopts = 0;
 	if (fid == -1) {
@@ -1732,7 +1730,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		}
 	}
     
-	return;
+    return;
 }
 
 /**
@@ -1982,6 +1980,10 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	if(bm->track_atomic_ratio){
 		Ecology_Initialise_Atomic_Info(bm);
 	}
+    
+    if (verbose > 3)
+        printf(" Finish AllocateArrayMemory\n");
+               
 	return;
 }
 /**

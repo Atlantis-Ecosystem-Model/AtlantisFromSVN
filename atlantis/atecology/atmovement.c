@@ -659,11 +659,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	int maxij = bm->K_num_stocks_per_sp;
 	int overall_checkday = (int) (floor(bm->dayt));
 
-	double clear, E1_sp, spSpeed, this_HowFar, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint, mignum_nc, this_totmig,
-			FSMG_grow, migtime, oldden, totdenom = 0, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
-			avgsn, avgrn, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect,
-			o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale, orig_newden, check_day, prop_nc, stagger_scalar, this_mig_num,
-            noise_effect, light_effect;
+	double clear, E1_sp, spSpeed, this_HowFar, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint, mignum_nc, this_totmig, FSMG_grow, migtime, oldden, totdenom = 0, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig, avgsn, avgrn, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect, o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale, orig_newden, check_day, prop_nc, stagger_scalar, this_mig_num, noise_effect, light_effect;
+    double numScalar, K_temp_const_sp = 0.0;
     // double step1, step2;  OLD WAY OF DOING AGE - DEPRECATE
     //double ReturnPeriod;
 	int enviro_depend = 0, sp_enviro_depend = 0;
@@ -1788,35 +1785,66 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								 If not zero the entry. Similarly for salinity and oxygen.
 								 */
 								current_enviro = bm->boxes[ij].tr[k][Temp_i];
-								if (temp_sensitive_sp && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))) {
-									newden[sp][n][k][ij] = 0.0;
-								}
-
-								/**
-								if((bm->dayt > bm->checkstart) && (sp == bm->which_check)){
-									fprintf(llogfp,"Time %e %s-%d box%d-%d enviro_depend: %d newden after enviro %e as current_enviro: %e min_temp_sp: %e max_temp_sp: %e\n",
-											bm->dayt, FunctGroupArray[sp].groupCode, n, k, ij, enviro_depend, newden[sp][n][k][ij], current_enviro, min_temp_sp, max_temp_sp);
-
-								}
-								**/
-
+                                switch (temp_sensitive_sp) {
+                                    case not_sensitive:  // Nothing to do
+                                        break;
+                                    case sensitive_heaviside_window:  // If outside preferences than immediately zeroed out
+                                        if ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp)) {
+                                            newden[sp][n][k][ij] = 0.0;
+                                        }
+                                        break;
+                                    case sensitive_biologistic_window: // Flat-top version
+                                        numScalar = 1.0;
+                                        if (current_enviro < min_temp_sp) {
+                                           numScalar = K_temp_const_sp * exp(current_enviro - min_temp_sp) / (K_temp_const_sp + (exp(current_enviro - min_temp_sp) - 1.0));
+                                        }
+                                        if (current_enviro  > max_temp_sp) {
+                                            numScalar = K_temp_const_sp * exp(max_temp_sp - current_enviro) / (K_temp_const_sp + (exp(max_temp_sp- current_enviro) - 1.0));
+                                        }
+                                        if(numScalar > 1.0)
+                                            numScalar = 1.0;
+                                        if(numScalar < 0.0)
+                                            numScalar = 0.0;
+                                        newden[sp][n][k][ij] *= numScalar;
+                                        break;
+                                    default:
+                                        break;
+                                        
+                                }
+                                
 								current_enviro = bm->boxes[ij].tr[k][Salinity_i];
-								if (salt_sensitive_sp && ((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp))) {
-									newden[sp][n][k][ij] = 0.0;
-								}
-
-								/**
-								if((bm->dayt > bm->checkstart) && (sp == bm->which_check)){
-									fprintf(llogfp,"Time %e %s-%d box%d-%d enviro_depend: %d newden after enviro %e as current_enviro: %e min_salt_sp: %e max_salt_sp: %e\n",
-											bm->dayt, FunctGroupArray[sp].groupCode, n, k, ij, enviro_depend, newden[sp][n][k][ij], current_enviro,min_salt_sp, max_salt_sp);
-
-								}
-								**/
+                                switch (salt_sensitive_sp) {
+                                    case not_sensitive:  // Nothing to do
+                                        break;
+                                    case sensitive_heaviside_window:
+                                        if ((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp)) {
+                                            newden[sp][n][k][ij] = 0.0;
+                                        }
+                                        break;
+                                    case sensitive_biologistic_window:
+                                        
+                                        break;
+                                    default:
+                                        break;
+                                        
+                                }
 
 								current_enviro = bm->boxes[ij].tr[k][Oxygen_i];
-								if (bm->flagO2depend && (current_enviro < min_O2_sp)) {
-									newden[sp][n][k][ij] = 0.0;
-								}
+                                switch (bm->flagO2depend) {
+                                    case not_sensitive:  // Nothing to do
+                                        break;
+                                    case sensitive_heaviside_window:
+                                        if (current_enviro < min_O2_sp) {
+                                            newden[sp][n][k][ij] = 0.0;
+                                        }
+                                        break;
+                                    case sensitive_biologistic_window:
+                                        
+                                        break;
+                                    default:
+                                        break;
+                                        
+                                }
 
 								// If ice dependent and no ice present then not present
 								if(bm->ice_on) {
