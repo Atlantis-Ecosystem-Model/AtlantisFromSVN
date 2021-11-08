@@ -318,40 +318,40 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	if (groupingNode == NULL)
 		quit("ContaminantSettings attribute group not found in input file %s.\n", fileName);
 
-	/* Read in the contaminant values */
-	bm->track_contaminants = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "track_contaminants");
+    /* Read in the contaminant values */
+	//bm->track_contaminants = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "track_contaminants");
 
 	if(bm->track_contaminants == TRUE){
         
         printf("Reading contaminant parameters\n");
-
-        bm->flag_contamMortModel = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flag_contamMortModel");
-        bm->flag_contamInteractModel = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flag_contamInteractModel");
-        bm->flag_contamGrowthModel = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flag_contamGrowthModel");
         
         bm->num_contaminants = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "num_contaminants");
         if (bm->num_contaminants <= 1)
             bm->flag_contamInteractModel = no_contam_interact;
 
-		bm->contaminantStructure = (ContaminantStructure **)malloc(sizeof(ContaminantStructure *));
+        bm->contaminantStructure = (ContaminantStructure **)malloc(sizeof(ContaminantStructure *) * (unsigned long int)bm->num_contaminants);
 		for(cIndex = 0; cIndex < bm->num_contaminants; cIndex++){
 			bm->contaminantStructure[cIndex] = (ContaminantStructure *)malloc(sizeof(ContaminantStructure ));
 		}
-
-		/* Read in the names */
-		if(Util_XML_Read_Array_String(ATLANTIS_ATTRIBUTE, fileName, "contaminant_names", groupingNode, "contaminant_names", &values,
-						bm->num_contaminants) == FALSE){
+        
+        printf("String about to read contaminant_names\n");
+        
+        /* Read in the names */
+		if(Util_XML_Read_Array_String(ATLANTIS_ATTRIBUTE, fileName, "contaminant_names", groupingNode, "contaminant_names", &values, bm->num_contaminants) == FALSE){
 			quit("Error: Unable to read parameter 'Contaminant_Names' from input file %s\n", fileName);
 		}
+        
+        printf("String name set up\n");
 
 		for(cIndex = 0; cIndex < bm->num_contaminants ; cIndex ++){
 			strcpy(bm->contaminantStructure[cIndex]->contaminant_name, values[cIndex]);
 
 			printf("name = %s, value = %s\n", values[cIndex], bm->contaminantStructure[cIndex]->contaminant_name);
 		}
-		c_free2d(values);
-
-		printf("value = %s\n", bm->contaminantStructure[0]->contaminant_name);
+        printf("Loaded values and about to free values\n");
+        
+		//c_free2d(values);
+		//printf("value = %s\n", bm->contaminantStructure[0]->contaminant_name);
 
 		/* Read in the units */
 		if(Util_XML_Read_Array_String(ATLANTIS_ATTRIBUTE, fileName, "contaminant_units", groupingNode, "contaminant_units", &values,

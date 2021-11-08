@@ -243,7 +243,7 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 	if (verbose > 0)
 		printf("processing box %d\n", pBox->n);
 
-	/* Set current box */
+    /* Set current box */
 	bm->current_box = pBox->n;
     
 	/* Calculate temperature sensitive parameters of models */
@@ -304,8 +304,8 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 	if (verbose > 1)
 		printf("Doing Box_Bio_Process\n");
-
-	/** Allocate memory to store all of the box layer information */
+    
+    /** Allocate memory to store all of the box layer information */
 	//printf("Creating boxLayer arrays\n");
 
 	boxLayerInfo->NutsProd = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, bm->num_active_habitats, 0.0);
@@ -437,7 +437,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		else
 			Susp_Sed = pBox->stress * pBox->area / bm->cell_vol;
 
-		/* Run Adaptive Difference Method */
+        /* Run Adaptive Difference Method */
 		Adapt_Diff_Method(bm, FlagModel, dt, boxLayerInfo, llogfp);
 
 		/* Spawning */
@@ -1026,8 +1026,7 @@ static void Copy_SED_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
 			fprintf(bm->logFile, "SED - %s - bm->atEcologyModule->localSed[%d] = %.20e\n",Varname[i], i, localTracers[i]);*/
 
 		if (!(_finite(localTracers[i]))) {
-			quit("Copy_SED_Tracers - day: %e, box: %d, layer: %d %s localpool set to: %e.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i],
-					localTracers[i]);
+			quit("Copy_SED_Tracers - day: %e, box: %d, layer: %d %s (i: %d) localpool set to: %e.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i], i, localTracers[i]);
 		}
 
 	}
@@ -1178,17 +1177,19 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 	double dtsz, time_left;
 	double dzz, numsec = 86400.0;
 	int i;
+    
+    //fprintf(llogfp, "TIme: 5e box%d-%d starts Adapt_Diff_Method with %s value of %e flagModel %d\n", bm->dayt, bm->current_box, bm->crrent_layer, flagModel)
 
 	if (verbose > 1) {
-        printf("Time: %e Doing adaptive timestep for box: %d, layer %d (Water Column(\n", bm->dayt, bm->current_box, bm->current_layer);
-        fprintf(llogfp, "\nTime: %e Doing adaptive timestep for box: %d, layer %d (Water Column(\n", bm->dayt, bm->current_box, bm->current_layer);
+        printf("Time: %e Doing adaptive timestep for box: %d, layer %d (Water Column)\n", bm->dayt, bm->current_box, bm->current_layer);
+        fprintf(llogfp, "\nTime: %e Doing adaptive timestep for box: %d, layer %d (Water Column)\n", bm->dayt, bm->current_box, bm->current_layer);
 	}
 
 	/* Initialize adaptive time step dtsz, time_left*/
 	dtsz = tsz;
 	time_left = dtsz;
 
-	/* Assign initial values to local vectors in boxLayerInfo and check the tracer values.
+    /* Assign initial values to local vectors in boxLayerInfo and check the tracer values.
 	 * This set the boxLayerInfo tracer arrays to the tracer values stored in the
 	 * bm->boxes.tr arrays. In effect these are the values that were calculated at the
 	 * end of the previous time step.
@@ -1231,7 +1232,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 
 	it_count = 0;
 
-	/* Loop for testing model results */
+    /* Loop for testing model results */
 	while (time_left > 0) {
 		it_count = it_count + 1;
 
@@ -1248,8 +1249,8 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
            Array will get too large if try and do it the same way
            as for estimates done in UpdateMortEsts */
 		UpdateMdt(bm, dtsz, llogfp);
-
-		/* Run the box and get the next time step */
+        
+        /* Run the box and get the next time step */
 		switch (flagModel) {
 		case 1:
 			Water_Column_Box(bm, dtsz, boxLayerInfo, llogfp);
@@ -1275,7 +1276,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 		if (verbose > 1)
 			fprintf(llogfp, "dtsz: %e, time_left: %e\n", dtsz, time_left);
 
-		/** Update mortality estimates */
+        /** Update mortality estimates */
 		Accumulate_Mortality_Estimates(bm, dtsz, llogfp);
 
 		/** Dynamic variable integration **/

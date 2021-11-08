@@ -372,6 +372,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 	/* Add contaminant tracers for each group */
 	if (bm->track_contaminants == TRUE) {
+        // Instead of using FunctGroupArray[fgIndex].diagTol use 0 as need to allow for spill shocks to occur
 		for(contamIndex = 0; contamIndex < bm->num_contaminants; contamIndex++){
 			for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 				if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
@@ -380,11 +381,11 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 							for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 								sprintf(str, "%s%d_%s", FunctGroupArray[fgIndex].name, cohort + 1, bm->contaminantStructure[contamIndex]->contaminant_name);
-								Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0);
+								Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, 0, 0);
 							}
 						} else {
 							sprintf(str, "%s_%s", FunctGroupArray[fgIndex].name, bm->contaminantStructure[contamIndex]->contaminant_name);
-							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[0][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0);
+							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[0][contamIndex], 0, 0, 0);
 						}
 					}
 				}
@@ -523,6 +524,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 	}
 
 	if (bm->track_contaminants == TRUE) {
+        // Instead of using FunctGroupArray[fgIndex].diagTol use 0 as need to allow for spill shocks to occur
 		for(contamIndex = 0; contamIndex < bm->num_contaminants; contamIndex++){
 			for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 				if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE && FunctGroupArray[fgIndex].habitatType == EPIFAUNA) {
@@ -530,11 +532,11 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 
 						for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 							sprintf(str, "%s%d_%s", FunctGroupArray[fgIndex].name, cohort + 1, bm->contaminantStructure[contamIndex]->contaminant_name);
-							Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0);
+							Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, 0, 0);
 						}
 					} else {
 						sprintf(str, "%s_%s", FunctGroupArray[fgIndex].name, bm->contaminantStructure[contamIndex]->contaminant_name);
-						Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[0][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0);
+						Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[0][contamIndex], 0, 0, 0);
 					}
 				}
 			}
@@ -652,7 +654,7 @@ void Build_Diagnostic_NameList(MSEBoxModel *bm) {
 	if ((bm->dinfo = (DiagInfo *) malloc((size_t)bm->ndiag * sizeof(DiagInfo))) == NULL)
 		quit("readBMDiagInfo: Can't allocate memory for info\n");
 
-	/*Clear tracer info */
+	/* Clear tracer info */
 	memset(bm->dinfo, 0, (size_t)bm->ndiag * sizeof(DiagInfo));
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {

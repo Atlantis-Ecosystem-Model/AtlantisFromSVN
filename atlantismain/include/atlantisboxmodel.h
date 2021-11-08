@@ -717,6 +717,11 @@ typedef enum {
 #define simple_inheritance 1
 #define straight_inheritance 2
 
+/* Environmental effects  options */
+#define not_sensitive 0
+#define sensitive_heaviside_window 1
+#define sensitive_biologistic_window 2
+
 /******************************************************************************************
  Flux checking and global carry over of nutrient fluxes
 
@@ -3648,7 +3653,7 @@ typedef struct {
     double ****sp_maxDoseToDate;    /* Max dose to date of each contaminant - per cohort per box and layer */
     double *sp_maxLethalConc;    /* Max concentration for lethal dose of each contaminant */
     double *sp_maxChronicConc;    /* Max concentration for chronic dose response of each contaminant */
-    int *sp_instantDoseMortality;
+    double *sp_instantDoseMortality;
     
     double *sp_TimeToLD50;
     double *sp_Cx;
@@ -3656,7 +3661,7 @@ typedef struct {
     
     double *interact_coefft;
     
-    double ***expose_time; /* Exposure time for that contaminant - per species at that location */
+    double ****expose_time; /* Exposure time for that contaminant - per species at that location */
     
     double ****sp_point; // point in the population hypercube - per cohort per box per layer
     
