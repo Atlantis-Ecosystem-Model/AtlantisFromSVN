@@ -1,0 +1,52 @@
+## Simple Makefile
+
+## comment this out if you need a different version of R, 
+## and set set R_HOME accordingly as an environment variable
+R_HOME = 		$(shell R RHOME)
+
+sources = 		$(wildcard *.c)
+objs =			$(sources:.c=.o)
+lib =			libatredus.so
+lib_a =			libatredus.a
+
+## include headers and libraries for R 
+RCFLAGS = 		$(shell $(R_HOME)/bin/R CMD config CFLAGS)
+RLDFLAGS = 		$(shell $(R_HOME)/bin/R CMD config --ldflags)
+RBLAS = 		$(shell $(R_HOME)/bin/R CMD config BLAS_LIBS)
+RLAPACK = 		$(shell $(R_HOME)/bin/R CMD config LAPACK_LIBS)
+
+## if you need to set an rpath to R itself, also uncomment
+#RRPATH =		-Wl,-rpath,$(R_HOME)/lib
+
+## include headers and libraries for Rcpp interface classes
+## note that RCPPLIBS will be empty with Rcpp (>= 0.11.0) and can be omitted
+#RCPPINCL = 		$(shell echo 'Rcpp:::CxxFlags()' | $(R_HOME)/bin/R --vanilla --slave)
+#RCPPLIBS = 		$(shell echo 'Rcpp:::LdFlags()'  | $(R_HOME)/bin/R --vanilla --slave)
+
+
+## include headers and libraries for RInside embedding classes
+#RINSIDEINCL = 		$(shell echo 'RInside:::CxxFlags()' | $(R_HOME)/bin/R --vanilla --slave)
+#RINSIDELIBS = 		$(shell echo 'RInside:::LdFlags()'  | $(R_HOME)/bin/R --vanilla --slave)
+
+## compiler etc settings used in default make rules
+CC = 			$(shell $(R_HOME)/bin/R CMD config CC)
+#AR = 			$(shell $(R_HOME)/bin/R CMD config AR)
+CPPFLAGS = 		-Wall $(shell $(R_HOME)/bin/R CMD config CPPFLAGS) $(shell $(R_HOME)/bin/R CMD config --cppflags)
+#CXXFLAGS = 		$(RCPPFLAGS) $(RCPPINCL) $(RINSIDEINCL) $(shell $(R_HOME)/bin/R CMD config CXXFLAGS)
+LDLIBS = 		$(RLDFLAGS) $(RRPATH) $(RBLAS) $(RLAPACK) $(RCPPLIBS)
+
+all:                    $(lib_a)
+
+$(lib):			$(objs)
+			$(CC) -shared -o $@ $(objs) $(LDLIBS)
+
+$(lib_a):               $(objs)
+			ar -rv $@ $(objs)
+
+clean:
+			rm -vf $(objs) $(lib) $(lib_a)
+			rm -vrf *.dSYM
+
+$(objs):		$(sources)
+			$(CC) -fPIC -g $(RCFLAGS) $(CPPFLAGS) -c $<
+
