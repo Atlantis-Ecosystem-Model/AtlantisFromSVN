@@ -140,6 +140,8 @@ int Util_Read_Fisheries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
  *	Frees up each of the tracer arrays and then the FisheryArray array.
  */
 void Free_Fishery_Def_Memory(MSEBoxModel *bm) {
+    
+    printf("Free FisheryArray\n");
 	free(FisheryArray);
 }
 

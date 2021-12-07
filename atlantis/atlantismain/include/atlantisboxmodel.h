@@ -721,6 +721,7 @@ typedef enum {
 #define not_sensitive 0
 #define sensitive_heaviside_window 1
 #define sensitive_biologistic_window 2
+#define sensitive_gradual_side 3
 
 /******************************************************************************************
  Flux checking and global carry over of nutrient fluxes
@@ -1608,6 +1609,9 @@ typedef enum {
 	min_O2_id,
     min_pH_id,
     max_pH_id,
+    K_temp_const_id,
+    K_salt_const_id,
+    K_o2_const_id,
 	need_update_id,
 	E4_id,
 	PBscale_id,
@@ -1859,6 +1863,7 @@ typedef enum {
     SNcost_id,
     RNcost_id,
     RSstarve_id,
+    flagusingR_HCR_id,  // Using R harvest control rules for this species
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -3230,7 +3235,9 @@ typedef struct {
 	int nUniqueAdj;
 	int *uniqueAdjBoxes;
 
-
+    /* Ordered list of boxes (IDs) - closest to furtherest */
+    int *distID;
+    
 } Box;
 
 /*******************************************************************//**
@@ -3612,8 +3619,11 @@ typedef struct {
     
     int contam_temp_depend;         /** Whether LC50s are temperature dependent */
     int contaminant_tracer;            /** The index of the contaminant tracer in the tracer array */
+
     double half_life;                /** The half life of the contaminant in seconds */
     double amount_decayed;
+    double dissolv_coefft;
+    
     double **sp_amount_decayed;
     
     //double *lost;
@@ -3661,11 +3671,16 @@ typedef struct {
     
     double *interact_coefft;
     
+    /* Contaminant movement related parameters */
+    double *sp_avoid;
+    double *sp_K_avoid;
+
+    /* Tracking */
     double ****expose_time; /* Exposure time for that contaminant - per species at that location */
     
     double ****sp_point; // point in the population hypercube - per cohort per box per layer
     
-    double **speciesMort;
+    //double **speciesMort;
 
 }ContaminantStructure;
 
@@ -3808,6 +3823,7 @@ typedef struct {
 	double toutinc; /* output time increment for biological and physical data */
 	double toutfinc; /* output time increment for fisheries data */
 	double dt; /* time step */
+    double dtsz_stored; /* stored value for sub time step */
 	double tburnday; /* day of run where burn-in conditions relaxed */
     int ts_on_hydro_time;  /* whether forcing time series in physics file in terms of t or hd.t */
 
@@ -4245,6 +4261,8 @@ typedef struct {
     int assess_share_params;  /**< Flag indicating whether all stocks assessed for an individual species share same parameters (1) or not (0) */
 	int do_assessing; /**< Flags indicating whether assessments and scientific sampling carried out */
 	int do_TACassessing; /**< Flag indicating whether doing single species management adjustments (1) or just ecological sampling (0) */
+    int usingR_HCR; /**< Flag indicating whether R for harvest control rule */
+    
 	int do_availflag; /**< Flag indicating whether want to use Activeflag code */
 	int flagrandom; /**< Flag indicating whether or not have small non-zero random fluctuation in
 	 dates of recruitment and migration */
@@ -4428,9 +4446,14 @@ typedef struct {
 
 	int track_contaminants;	/* Are we tracking contaminants in the model */
 	int num_contaminants;
+    int flag_dissolved_pollutants;
     int flag_contamMortModel;
     int flag_contamInteractModel;
+    int flag_contamOnlyAmplify;
     int flag_contamGrowthModel;
+    int flag_contamMove;
+    int flag_contamMinTemp;
+    
     double contam_tau;
 	ContaminantStructure **contaminantStructure;
 
@@ -5384,7 +5407,11 @@ void Amoeba(MSEBoxModel *bm, int assessing, int sp, double dayt, char* speciesna
 		double prm_sp, int *nfunk, int *ilow, FILE *ofp, double *xpar);
 void powell(MSEBoxModel *bm, int sp, double *xf, double **xunit, int npar, double ftol, int *iter, double *ss, int funkflag);
 
+/* Management related prototypes */
+void R_Linkage_Start(MSEBoxModel *bm);
+
 /* Economics related prototypes */
+void Quicksort_Dir(double *x, double *bbx, double *ccx, double *ddx, double *eex, int n, int ascendflag);
 
 /* Log file definition */
 FILE * initLogFile(MSEBoxModel *bm);
@@ -5410,3 +5437,5 @@ void freeBMLandInfo(MSEBoxModel *bm);
 void modelshutdown(MSEBoxModel *bm);
 int runNextTimeStep(MSEBoxModel *bm);
 
+/* R related - for management */
+void REDUS_management(MSEBoxModel *bm, FILE *llogfp);

@@ -127,5 +127,5 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
  */
 void Ecology_PhysioChem_Free(MSEBoxModel *bm)
 {
-	free(PhysioChemArray);
+    free(PhysioChemArray);
 }

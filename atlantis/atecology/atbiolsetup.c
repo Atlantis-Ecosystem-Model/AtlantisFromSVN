@@ -2205,8 +2205,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 	i_free1d(DiagBioflag);
 	i_free1d(DiagActiveflag);
 
-	if (verbose > 0)
-		printf("freeing VERT arrays\n");
+	printf("freeing VERT arrays\n");
 
 	free2d(VERTabund_check);
 
@@ -2217,11 +2216,13 @@ void Ecology_Free(MSEBoxModel *bm) {
 		free3d(BEDchange);
 	free1d(BED_scale);
 
-	if (verbose > 0)
-		printf("freeing distribution arrays\n");
+	printf("freeing distribution arrays\n");
 
 	free3d(cysts);
 	i_free2d(counted);
+    
+    printf("freeing consumption related arrays\n");
+    
 	free2d(CATCHEATINGinfo);
 	free2d(CATCHGRAZEinfo);
 	free3d(EATINGinfo);
@@ -2239,7 +2240,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 	i_free2d(nSTOCK);
 
 	if (verbose > 0)
-		printf("freeing recruitment arrays\n");
+	printf("freeing recruitment arrays\n");
 
 	free3d(PREYinfo);
 	free3d(pSTOCK);
@@ -2254,16 +2255,14 @@ void Ecology_Free(MSEBoxModel *bm) {
     i_free1d(tsRecruitsid);
     i_free1d(bleaching_has_occurred);
 
-	if (verbose > 0)
-		printf("freeing salt and pH change arrays\n");
+	printf("freeing salt and pH change arrays\n");
 
 	if(bm->flagsaltchange)
 		free2d(Schange);
 	if(bm->flagpHchange)
 		free2d(PHchange);
 
-	if (verbose > 0)
-		printf("freeing tracker arrays\n");
+	printf("freeing accpount keepint and tracking arrays\n");
 
 	i_free2d(shiftVERTON);
 	free1d(sizeMinMax);
@@ -2277,8 +2276,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free2d(tempdistrib);
 	free2d(totden);
 
-	if (verbose > 0)
-		printf("freeing tot arrays\n");
+	printf("freeing tot arrays\n");
 
 	free3d(totrecruit);
 	free1d(bm->tot_SSB);
@@ -2286,14 +2284,12 @@ void Ecology_Free(MSEBoxModel *bm) {
 	if(Vchange_max_num > 0)
 		free3d(Vchange);
 
-	if(verbose > 0)
-		printf("Free variable info\n");
+	printf("Free variable info\n");
 
 	c_free2d(Varname);
 	c_free2d(DiagVarname);
 
-	if(verbose > 0)
-		printf("Free coastal degradation and invader arrays\n");
+	printf("Free coastal degradation and invader arrays\n");
 
 	free1d(Box_degradedi);
 
@@ -2304,33 +2300,36 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free5d(LinearMortChange);
 	i_free3d(numMortChanges);
 
-	if(verbose > 1)
-		printf("Free diet info\n");
+	printf("Free diet info\n");
 
 	free4d(spPreyAvail);
-
 	free5d(DIET_check);
 
+    printf("Free EMBRYO data structure\n");
 	// Free EMBRYO data structure
 	Free_Embryo(bm);
 	
 	/* Free up the external scaling memory */
-
+    printf("Free external scaling\n");
 	Free_Imposed_Recruits(bm);
 	if (bm->use_external_scaling) {
 		Free_Scalar_Prop(bm, bm->externalBiologyInput);
 	}
 
 	// Free MIGRATION data structure
+    printf("Free MIGRATION data structure\n");
 	Free_Migration(bm);
 
 	// Free DNA data structure
+    printf("Free EVOLUTION data structure\n");
 	Free_Evolution(bm);
 
 	// Free Coral Reef data structure
+    printf("Free coral reef data structure\n");
 	Free_CoralReef(bm);
 
 	if(bm->track_contaminants){
+        printf("Free contaminant data structure\n");
 		Free_Contaiminants(bm);
 	}
 

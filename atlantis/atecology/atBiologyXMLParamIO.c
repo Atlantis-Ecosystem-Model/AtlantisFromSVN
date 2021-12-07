@@ -1909,10 +1909,12 @@ static void Read_Movement_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	if (bm->flagtempdepend) {
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_move_temp_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_move_temp_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, K_temp_const_id);
 	}
 	if (bm->flagsaltdepend) {
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_move_salt_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_move_salt_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, K_salt_const_id);
 	}
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Speed_id);
 
@@ -1920,8 +1922,10 @@ static void Read_Movement_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr par
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, maxdepth_id);
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, maxtotdepth_id);
 
-	if (bm->flagO2depend)
+    if (bm->flagO2depend) {
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_O2_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, K_o2_const_id);
+    }
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, homerangerad_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rangeoverlap_id);
@@ -3891,13 +3895,15 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KWSR_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KWRR_id);
 
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_spawn_temp_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_spawn_temp_id);
+    if (bm->flagtempdepend) {
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_spawn_temp_id);
+        Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_spawn_temp_id);
+    }
 
-	//if (bm->flagsaltdepend) {
+	if (bm->flagsaltdepend) {
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_spawn_salt_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_spawn_salt_id);
-	//}
+	}
 
 	if(bm->containsMCPYr){
 		//Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Age_id); //No longer read in separately per age cohort
@@ -4061,9 +4067,14 @@ static void Read_Contaminant_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 	if (attributeGroupNode == NULL)
 		quit("Contaminant_Related attribute group not found in input file %s.\n", fileName);
 
+    bm->flag_dissolved_pollutants = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flag_dissolved_pollutants");
     bm->flag_contamMortModel = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flag_contamMortModel");
     bm->flag_contamInteractModel = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flag_contamInteractModel");
     bm->flag_contamGrowthModel = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flag_contamGrowthModel");
+    bm->flag_contamOnlyAmplify = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flag_contamOnlyAmplify");
+    bm->flag_contamMove = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flag_contamMove");
+    bm->flag_contamMinTemp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "flag_contamMinTemp");
+    
     bm->contam_tau = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "contam_tau");
     
 	for(cIndex = 0; cIndex < bm->num_contaminants; cIndex++){
@@ -4120,8 +4131,13 @@ static void Read_Contaminant_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr 
                 
                 sprintf(varStr, "%s_%s_spB", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
                 bm->contaminantStructure[cIndex]->sp_B[sp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, varStr);
-                
-                
+
+                sprintf(varStr, "%s_%s_avoid", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+                bm->contaminantStructure[cIndex]->sp_avoid[sp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, varStr);
+
+                sprintf(varStr, "%s_%s_K_avoid", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
+                bm->contaminantStructure[cIndex]->sp_K_avoid[sp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, varStr);
+
                 /*don't think we will use hi s- invitro used instant dose mort for eating */
 				sprintf(varStr, "%s_%s_InstantDoseMortality", FunctGroupArray[sp].groupCode, bm->contaminantStructure[cIndex]->contaminant_name);
 				bm->contaminantStructure[cIndex]->sp_instantDoseMortality[sp] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, varStr);
@@ -4149,6 +4165,9 @@ static void Read_Contaminant_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 
         sprintf(varStr, "%s_temp_depend", bm->contaminantStructure[cIndex]->contaminant_name);
         bm->contaminantStructure[cIndex]->contam_temp_depend = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, varStr);
+
+        sprintf(varStr, "%s_dissolv_coefft", bm->contaminantStructure[cIndex]->contaminant_name);
+        bm->contaminantStructure[cIndex]->dissolv_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, varStr);
         
         if (bm->num_contaminants > 1) {
             sprintf(varStr, "%s_contam_interaction", bm->contaminantStructure[cIndex]->contaminant_name);

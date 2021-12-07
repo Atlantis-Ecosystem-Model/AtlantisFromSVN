@@ -5,6 +5,7 @@ INCLUDES = $(shell pkg-config --cflags libxml-2.0) \
 	-I$(top_srcdir)/atmanage/include -I$(top_srcdir)/atphysics/include -I$(top_srcdir)/atFileConvert/include \
 	-I$(top_srcdir)/sjwlib/include  -I$(top_srcdir)/ConvertAtlantis/include -I$(top_srcdir)/atSS3Link/include \
 	-I. -I$(top_srcdir)/atlantismain	
+#-I$(top_srcdir)/atRlink/include
 
 # -I$(top_srcdir)/atlink/include  -I$(top_srcdir)/atCLAMLink/include
 OPT = -msse2 -mfpmath=sse
@@ -36,9 +37,9 @@ WARN += -Wno-error=unused-but-set-variable
 WARN += -Wformat-overflow
 
 # Comment out to run Docker - needed on Mac
-#WARN += -Wno-error=pointer-bool-conversion
-#WARN += -Wno-nullability-completeness
-#WARN += -Wno-nonnull
+WARN += -Wno-error=pointer-bool-conversion
+WARN += -Wno-nullability-completeness
+WARN += -Wno-nonnull
 
 # if using clang then turn this on and use the Wconditional-uninitialized warning.
 #CC = clang

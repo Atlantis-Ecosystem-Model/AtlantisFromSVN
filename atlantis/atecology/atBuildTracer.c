@@ -201,7 +201,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 			if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
-					size += (FunctGroupArray[fgIndex].numCohorts * bm->num_contaminants); /* a tracer per contaminant */
+					size += (FunctGroupArray[fgIndex].numCohorts * bm->num_contaminants * 2); /* a tracer per contaminant - entry for contaminant and for prop */
 				}
 			}
 		}
@@ -209,7 +209,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 	}
     
     if(bm->flag_pollutant_impacts == TRUE){
-        size += 2;  // Adding litgh and noise
+        size += 2;  // Adding light and noise
     }
 
 	trnamelist = (Namelist *) malloc((size_t)size * sizeof(Namelist));
@@ -381,16 +381,21 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 							for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 								sprintf(str, "%s%d_%s", FunctGroupArray[fgIndex].name, cohort + 1, bm->contaminantStructure[contamIndex]->contaminant_name);
-								Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, 0, 0);
+								Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, 4, 0);  // By making tolflag 4 it does mean it won't be setting the time step size
+                                sprintf(str, "%s%d_Prop_%s", FunctGroupArray[fgIndex].name, cohort + 1, bm->contaminantStructure[contamIndex]->contaminant_name);
+                                Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contamPropTracers[cohort][contamIndex], 0, 4, 0);  // By making tolflag 4 it does mean it won't be setting the time step size
 							}
 						} else {
 							sprintf(str, "%s_%s", FunctGroupArray[fgIndex].name, bm->contaminantStructure[contamIndex]->contaminant_name);
-							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[0][contamIndex], 0, 0, 0);
+							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[0][contamIndex], 0, 4, 0);  // By making tolflag 4 it does mean it won't be setting the time step size
+                            sprintf(str, "%s_Prop_%s", FunctGroupArray[fgIndex].name, bm->contaminantStructure[contamIndex]->contaminant_name);
+                            Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contamPropTracers[0][contamIndex], 0, 4, 0);  // By making tolflag 4 it does mean it won't be setting the time step size
+
 						}
 					}
 				}
 			}
-			Add_Tracer(&trnamelist, index++, bm->contaminantStructure[contamIndex]->contaminant_name, &bm->contaminantStructure[contamIndex]->contaminant_tracer, 0, 0, 0);
+			Add_Tracer(&trnamelist, index++, bm->contaminantStructure[contamIndex]->contaminant_name, &bm->contaminantStructure[contamIndex]->contaminant_tracer, 0, 4, 0);
 		}
 	}
 
@@ -532,11 +537,15 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 
 						for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 							sprintf(str, "%s%d_%s", FunctGroupArray[fgIndex].name, cohort + 1, bm->contaminantStructure[contamIndex]->contaminant_name);
-							Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, 0, 0);
+							Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, 4, 0);
+                            sprintf(str, "%s%d_Prop_%s", FunctGroupArray[fgIndex].name, cohort + 1, bm->contaminantStructure[contamIndex]->contaminant_name);
+                            Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contamPropTracers[cohort][contamIndex], 0, 4, 0);  // By making tolflag 4 it does mean it won't be setting the time step size
 						}
 					} else {
 						sprintf(str, "%s_%s", FunctGroupArray[fgIndex].name, bm->contaminantStructure[contamIndex]->contaminant_name);
-						Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[0][contamIndex], 0, 0, 0);
+						Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[0][contamIndex], 0, 4, 0);
+                        sprintf(str, "%s_Prop_%s", FunctGroupArray[fgIndex].name, bm->contaminantStructure[contamIndex]->contaminant_name);
+                        Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contamPropTracers[0][contamIndex], 0, 4, 0);  // By making tolflag 4 it does mean it won't be setting the time step size
 					}
 				}
 			}

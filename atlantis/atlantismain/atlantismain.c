@@ -135,6 +135,7 @@
 #include <atAssessLib.h>
 #include <atEconomicLib.h>
 #include <atSS3LinkLib.h>
+//#include <atRlink.h>
 #ifdef LINK_ENABLED
 #include <atComms.h>
 #endif
@@ -145,8 +146,6 @@
 #ifdef CLAM_LINK_ENABLED
 #include "atCLAMLinkLib.h"
 #endif
-
-
 
 #ifdef _WIN32
 	#ifdef ATLANTIS_SVN
@@ -380,7 +379,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 	if (verbose > 1)
 		printf("Call effort allocation and economics (if appropriate)\n");
 
-	if (do_manage && bm->flag_fisheries_on) {
+    
+    if (do_manage && bm->flag_fisheries_on) {
 		/* Reset bimonthly effort if need be */
 		if (bm->Council_needed)
 			Manage_Visit_Council(bm, logfp);
@@ -492,14 +492,14 @@ int runNextTimeStep(MSEBoxModel *bm){
 	 check_vals(&bm,newsedtr,bm->sednz,"sediment, after biology\n");
 	 */
     
-	if (verbose > 1)
+    if (verbose > 1)
 		printf("Call physics\n");
 
 	/* Step physics */
 	if (do_physics)
 		physics(bm, newwctr, newsedtr, newicetr, newlandtr, logfp);
     
-	#ifdef CLAM_LINK_ENABLED
+    #ifdef CLAM_LINK_ENABLED
 	//if(do_CLAMLinkage){
 	//    CLAM_Check_Indicators(&bm);
 	//}
@@ -598,6 +598,10 @@ int main(int argc, char *argv[]) {
 	bm.tstart = bm.t;
 	bm.nt = 0;
 
+    if(bm.usingR_HCR){
+       R_Linkage_Start(&bm);
+    }
+    
     /* First check to see if can continue run or need to come to premature stop.
 	 To do this check to see if can open dummy halt file in current directory */
 	if ((haltfp = Util_fopen(&bm, "delete_to_halt_run", "r")) == NULL) {
@@ -2132,6 +2136,8 @@ void modelshutdown(MSEBoxModel *bm) {
         if(bm->boxes[b].uniqueAdjBoxes){
         	free(bm->boxes[b].uniqueAdjBoxes);
         }
+        
+        free(bm->boxes[b].distID);
     }
     
 	/* Free Memory for top level boxmodel arrays */

@@ -912,7 +912,9 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
     }
     */
 
-    printf("Finished freeing memory in Manage_Init\n");
+    if(verbose) {
+        printf("Finished freeing memory in Manage_Init\n");
+    }
     
 	return;
 }

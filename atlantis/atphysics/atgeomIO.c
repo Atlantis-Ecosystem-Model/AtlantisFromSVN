@@ -41,9 +41,11 @@
 #include <math.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
+#include <atUtilLib.h>
 
 void parseProjectionString(MSEBoxModel *bm, FILE *fp);
 static int getUniqueIBox( MSEBoxModel *bm, Box *b);
+static void Get_DistID(MSEBoxModel *bm);
 
 static void CopyBGMFile(MSEBoxModel *bm, char *name){
 
@@ -261,6 +263,15 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 	xdist = maxwest - maxeast;
 	ydist = maxnorth - maxsouth;
 	bm->width = sqrt(xdist * xdist + ydist * ydist);
+    
+    if(verbose){
+        printf("Got model width, now do Get_DistID\n");
+    }
+
+    /* Get ordered list of boxes */
+    Get_DistID(bm);
+    
+    return;
 }
 
 
@@ -833,4 +844,51 @@ static int getUniqueIBox( MSEBoxModel *bm, Box *b){
 
 	free(checkBox);
 	return 1;
+}
+
+static void Get_DistID(MSEBoxModel *bm) {
+    int ij, k;
+    double *ax, *bx, *cx, *dx, *ex;
+    double xdist, ydist;
+    
+    if(verbose) {
+        printf("Sorting distances - get DistID\n");
+    }
+    
+    /* Create arrays to use in the sort */
+    ax = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+    bx = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+    cx = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+    dx = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+    ex = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+    
+    for (ij=0; ij < bm->nbox; ij++) {
+        bm->boxes[ij].distID = (int *)malloc(sizeof(int) * bm->nbox);
+
+        for (k=0; k < bm->nbox; k++) {
+            xdist = bm->boxes[ij].inside.x - bm->boxes[k].inside.x;
+            ydist = bm->boxes[ij].inside.y - bm->boxes[k].inside.y;
+            ax[k] = sqrt(xdist * xdist + ydist * ydist);
+            bx[k] = k; // IDs that want sorted based on distance and then load into DistID
+            cx[k] = 1.0; // Not needed in this case
+            dx[k] = 1.0; // Not needed in this case
+            ex[k] = 1.0; // Not needed in this case
+        }
+        
+        Quicksort_Dir(ax, bx, cx, dx, ex, bm->nbox, 1);
+        
+        for (k=0; k < bm->nbox; k++) {
+            bm->boxes[ij].distID[k] = (int)(bx[k]);
+        }
+    
+    }
+    
+    /* Clean up */
+    free1d(ax);
+    free1d(bx);
+    free1d(cx);
+    free1d(dx);
+    free1d(ex);
+    
+    return;
 }

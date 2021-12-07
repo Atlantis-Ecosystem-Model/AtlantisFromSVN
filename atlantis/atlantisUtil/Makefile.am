@@ -4,7 +4,7 @@ lib_LIBRARIES=libatlantisutil.a
 
 libatlantisutil_adir=$(includedir)/atlantisUtil
 
-libatlantisutil_a_SOURCES = atUtil.c atUtilArray.c atUtilUnix.c atUtilIO.c atUtilGroupIO.c atUtilXML.c atUtilFisheryIO.c \
+libatlantisutil_a_SOURCES = atUtilhelp.c atUtil.c atUtilArray.c atUtilUnix.c atUtilIO.c atUtilGroupIO.c atUtilXML.c atUtilFisheryIO.c \
 atUtilFisheryXML.c 
 
 h_sources = $(top_srcdir)/atlantisUtil/include/atUtilLib.h $(top_srcdir)/atlantisUtil/include/atTracer.h \
