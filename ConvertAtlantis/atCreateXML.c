@@ -1211,6 +1211,9 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case max_spawn_temp_id:
 				case min_spawn_salt_id:
 				case max_spawn_salt_id:
+                case K_temp_const_id:
+                case K_salt_const_id:
+                case K_o2_const_id:
 				case bleach_periodA_id:
 				case bleach_periodB_id:
 				case mBleach_id:

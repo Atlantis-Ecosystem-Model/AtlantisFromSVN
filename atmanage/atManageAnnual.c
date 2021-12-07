@@ -69,6 +69,7 @@
 #include "atManage.h"
 #include "atHarvestLib.h"
 #include "atAssessLib.h"
+#include "atRlink.h"
 
 /* Static prototypes delarations of private functions */
 
@@ -76,9 +77,9 @@ static void AMS_Tiered_Assessment(MSEBoxModel *bm, int sp, FILE *llogfp);
 static void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp);
 static void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp);
 static void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp);
-static void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp);
 static void Check_Ecosystem_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp);
-
+static void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp);
+static void Check_R_management(MSEBoxModel *bm, FILE *llogfp);
 
 /**
  *	\brief Annual management model
@@ -233,6 +234,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	if (verbose)
 		printf("Making management decisions\n");
 
+	Check_R_management(bm, llogfp);
 	Check_F_Harvest_Control_Rule(bm, llogfp);
 	Check_Ecosystem_F_Harvest_Control_Rule(bm, llogfp);
 
@@ -1021,9 +1023,13 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
     double est_bias, est_cv;
     // double start_N, catch_N, mort_scale;
     // int update_date;
-
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+    
+ 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
+		
+			if(FunctGroupArray[sp].speciesParams[flagusingR_HCR_id] < 1) {
+				continue; // As being done in R instead
+			}
 
 			/* Set the mFC scale value to 1.0 just in case */
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
@@ -1351,3 +1357,12 @@ void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp) {
 	return;
 }
 
+
+void Check_R_management(MSEBoxModel *bm, FILE *llogfp) {
+
+	if(bm->usingR_HCR) {
+        REDUS_management(bm, llogfp);
+	}
+
+	return;
+}

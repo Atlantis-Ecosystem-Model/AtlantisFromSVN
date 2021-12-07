@@ -412,8 +412,8 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	double mortality_scalar = 1.0;
     double tot_dis, this_bio, realism_scalar;
 
-    //if (verbose > 1)
-    //    printf("Creating initialBiomass arrays\n");
+    if (verbose > 1)
+        printf("Water_Column_Box\n");
 
 	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 
@@ -423,7 +423,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
     //int reg_id = 0;
     //if(bm->useRBCTiers)
     //    reg_id = bm->regID[bm->current_box];
-
+    
     boxLayerInfo->PB_DL = 0.0;
 	boxLayerInfo->PB_DR = 0.0;
 	boxLayerInfo->BB_DL = 0.0;
@@ -445,7 +445,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
     
     /* If we are tracking contaminants then work out q10 type corrections now and apply */
 	if(bm->track_contaminants){
-		Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, WC);
+        Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, WC);
 		Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, WC);
 		Apply_Q10_Corrections(bm);
 	}
@@ -828,14 +828,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	}
 
 	if(bm->track_contaminants){
-
-		Calculate_Species_Contaminant_Decay(bm, boxLayerInfo, WC, dtsz);
-
-		Species_Contaminant_Uptake(bm, boxLayerInfo, WC, dtsz);
-
-		Degrade_Contaminants(bm, boxLayerInfo, WC, dtsz);
-
-		Calculate_Contaminants_Flux(bm, boxLayerInfo, WC);
+        Change_Contaminant_Levels(bm, boxLayerInfo, WC, dtsz, 0);
 	}
 
     /** Benthic returns needed for open lower boundary in offshore (deep water) boxes
@@ -1444,12 +1437,13 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	HABITAT_TYPES habitat_type = SED;
 	int i, hab;
 
-	//printf("Creating initialBiomass sed arrays\n");
+    if (verbose > 1)
+        printf("Sediment_Box\n");
 
 	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 	int isGlobal;
 
-	boxLayerInfo->sDLscale = 1.0;
+    boxLayerInfo->sDLscale = 1.0;
 	boxLayerInfo->sDRscale = 1.0;
 	boxLayerInfo->sDCscale = 1.0;
 
@@ -1468,7 +1462,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 
 	/* If we are tracking contaminants then work out q10 type corrections now and apply */
 	if(bm->track_contaminants){
-		Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, SED);
+        Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, SED);
 		Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, SED);
 		Apply_Q10_Corrections(bm);
 	}
@@ -1689,6 +1683,11 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 		Calculate_Carbon(bm, boxLayerInfo, SED);
 	}
 
+    /* Uptake of contaminants */
+    if(bm->track_contaminants){
+        Change_Contaminant_Levels(bm, boxLayerInfo, SED, dtsz, bm->ntracer);
+    }
+
 	/*******************************************************************************************
 	 Reconcile global consumption for adaptive timestep
 	 */
@@ -1818,28 +1817,6 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	 Refractory detritus in sediment
 	 **/
 	Refractory_Detritus_ROC(bm, llogfp, SED, boxLayerInfo);
-
-	/*if(bm->current_box == 1 && bm->dayt > 10)
-		fprintf(bm->logFile, "before track_contaminants - Arsenic in sed flux 1:0 = %e\n", boxLayerInfo->localSEDFlux[1499]);*/
-
-	/* Uptake of contaminants */
-	if(bm->track_contaminants){
-
-		Calculate_Species_Contaminant_Decay(bm, boxLayerInfo, SED, dtsz);
-
-		Species_Contaminant_Uptake(bm, boxLayerInfo, SED, dtsz);
-		/*if(bm->current_box == 1 && bm->dayt > 10)
-			fprintf(bm->logFile, "after Species_Contaminant_Uptake - Arsenic in sed flux 1:0 = %e\n", boxLayerInfo->localSEDFlux[1499]);*/
-
-		Degrade_Contaminants(bm, boxLayerInfo, SED, dtsz);
-		/*if(bm->current_box == 1 && bm->dayt > 10)
-			fprintf(bm->logFile, "after Species_Contaminant_Uptake - Arsenic in sed flux 1:0 = %e\n", boxLayerInfo->localSEDFlux[1499]);*/
-
-		Calculate_Contaminants_Flux(bm, boxLayerInfo, SED);
-	}
-
-	/*if(bm->current_box == 1 && bm->dayt > 10)
-		fprintf(bm->logFile, "after track_contaminants - Arsenic in sed flux 1:0 = %e\n", boxLayerInfo->localSEDFlux[1499]);*/
 
 	/**
 	 *  Nutrients in the water column
@@ -2091,12 +2068,15 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	int isGlobal;
 	double *initialIceBiomass;
 	double *initialLandBiomass;
-	//printf("Creating initialBiomass epi arrays\n");
+    
+    if (verbose > 1)
+        printf("Epibenthic_Box\n");
 
 	double *initialSedBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 	double *initialEpiBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 	double *initialWaterBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
-	if(bm->ice_on == TRUE){
+    
+    if(bm->ice_on == TRUE){
 		initialIceBiomass = Util_Alloc_Init_1D_Double(bm->nicetracer, 0.0);
 	}
 	else{
@@ -2154,7 +2134,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 	/* If we are tracking contaminants then work out q10 type corrections now and apply */
 	if(bm->track_contaminants){
-		Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, EPIFAUNA);
+        Calculate_Species_Contaminant_Effects(bm, bm->current_box, bm->current_layer, dtsz, EPIFAUNA);
 		Calculate_Contaminant_Q10_Corrections(bm, boxLayerInfo, EPIFAUNA);
 		Apply_Q10_Corrections(bm);
 	}
@@ -2546,16 +2526,9 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	}*/
 
 	if(bm->track_contaminants){
-
-		Calculate_Species_Contaminant_Decay(bm, boxLayerInfo, EPIFAUNA, dtsz);
-
-		Species_Contaminant_Uptake(bm, boxLayerInfo, EPIFAUNA, dtsz);
-
-		Degrade_Contaminants(bm, boxLayerInfo, EPIFAUNA, dtsz);
-
-		Calculate_Contaminants_Flux(bm, boxLayerInfo, EPIFAUNA);
+        Change_Contaminant_Levels(bm, boxLayerInfo, EPIFAUNA, dtsz, 0);
 	}
-
+    
 	/*******************************************************************************************
 	 Reconcile global consumption for adaptive timestep
 	 */

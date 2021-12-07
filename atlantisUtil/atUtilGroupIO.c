@@ -847,6 +847,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 		if(bm->track_contaminants){
 			FunctGroupArray[i].contaminantTracers = Util_Alloc_Init_2D_Int(bm->num_contaminants, FunctGroupArray[i].numCohorts, 0);
+            FunctGroupArray[i].contamPropTracers = Util_Alloc_Init_2D_Int(bm->num_contaminants, FunctGroupArray[i].numCohorts, 0);
 			FunctGroupArray[i].contaminantSpMort = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
 			FunctGroupArray[i].calcCLinearMort = Util_Alloc_Init_2D_Double(3, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		}
@@ -1083,12 +1084,11 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 	int i;
 
-	if(verbose > 0)
-		printf("Free Functional Group memory\n");
+	printf("Free Functional Group memory\n");
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
-
-		i_free1d(FunctGroupArray[i].habitatCoeffs);
+        
+        i_free1d(FunctGroupArray[i].habitatCoeffs);
 
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
 			i_free1d(FunctGroupArray[i].structNTracers);
@@ -1118,7 +1118,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			//free(FunctGroupArray[i].invertProps);
 		}
 		
-		i_free1d(FunctGroupArray[i].CaughtByFisheryTracers);
+        i_free1d(FunctGroupArray[i].CaughtByFisheryTracers);
 		i_free1d(FunctGroupArray[i].DiscardedByFisheryTracers);
 
 		free1d(FunctGroupArray[i].speciesParams);
@@ -1137,17 +1137,18 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		free1d(FunctGroupArray[i].CLEAR);
 		//free1d(FunctGroupArray[i].GrazeLive);
 		d_free1longd(FunctGroupArray[i].GrazeLive);
-
+        
         if(bm->track_contaminants) {
             free1d(FunctGroupArray[i].C_growth_corr);
             free1d(FunctGroupArray[i].C_move_corr);
             
             i_free2d(FunctGroupArray[i].contaminantTracers);
+            i_free2d(FunctGroupArray[i].contamPropTracers);
             free(FunctGroupArray[i].contaminantSpMort);
             free2d(FunctGroupArray[i].calcCLinearMort);
         }
         
-        free2d(FunctGroupArray[i].max_scalar);        
+        free2d(FunctGroupArray[i].max_scalar);
 
 		free1d(FunctGroupArray[i].dead);
 		free1d(FunctGroupArray[i].deadGlobal);
@@ -1163,8 +1164,8 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		if(FunctGroupArray[i].isOverWinter){
 			free2d(FunctGroupArray[i].distrib_OVERWINTER);
 		}
-
-		/* Free up the arrays used to keep track of P and C ratios */
+        
+        /* Free up the arrays used to keep track of P and C ratios */
 		if(bm->track_atomic_ratio == TRUE){
 			i_free2d(FunctGroupArray[i].addRatioTracers);
 			d_free2d(FunctGroupArray[i].addRatioFluxes);
@@ -1183,19 +1184,13 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 
 		}
 
-		if(bm->track_contaminants){
-			i_free2d(FunctGroupArray[i].contaminantTracers);
-			free(FunctGroupArray[i].contaminantSpMort);
-			free2d(FunctGroupArray[i].calcCLinearMort);
-		}
-
 		//if(FunctGroupArray[i].numMoveEntries > 0)
 			d_free3d(FunctGroupArray[i].distrib);
 
 		if(bm->flag_macro_model)
 			free1d(FunctGroupArray[i].pSP_SG_eat);
-
-		/* Free the group type dependant arrays */
+        
+        /* Free the group type dependant arrays */
 		switch (FunctGroupArray[i].groupAgeType) {
 		case AGE_STRUCTURED:
 			free2d(FunctGroupArray[i].cohortSpeciesParams);

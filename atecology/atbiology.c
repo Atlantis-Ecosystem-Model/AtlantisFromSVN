@@ -239,8 +239,8 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
  */
 void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 	double midpoint = pBox->inside.y;
-
-	if (verbose > 0)
+    
+    if (verbose > 0)
 		printf("processing box %d\n", pBox->n);
 
     /* Set current box */
@@ -302,7 +302,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	//int totfluxout = bm->K_num_tot_sp + num_nut_flux_id; // Extra entries for nutrient fluxes
 	int totfluxout = bm->K_num_tot_sp + bm->K_num_physiochem;
 
-	if (verbose > 1)
+    if (verbose > 1)
 		printf("Doing Box_Bio_Process\n");
     
     /** Allocate memory to store all of the box layer information */
@@ -869,8 +869,12 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
 	/** Dynamic integration **/
 	/* Use one-step method to integrate all dynamic variables */
 	for (ij = 0; ij < numVariables; ij++) {
+        
+        /**
+        if((bm->dayt < 1.0) && (bm->current_box == 1) && (bm->current_layer == 0)) {
+            fprintf(llogfp, "ij: %d offset: %d %s Tolflag: %d\n", ij, offset, Varname[ij + offset], Tolflag[offset + ij]);
+        }
 
-		/**
 		//if((bm->checkbox == bm->current_box) && (bm->checkstart <= bm->dayt)){
 		if(bm->checkstart <= bm->dayt){
 			fprintf(llogfp,"day %e, box %d-%d %s: start local_pool:%.20e, netflux:%.20e, (it_count %d, old_pool: %.20e, flux: %.20e, dt: %.20e)\n", bm->dayt, bm->current_box,
@@ -901,10 +905,14 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
 
 		/* Do once per day first */
 		old_local_pool = tracerArray[ij];
+        
+        /**
 		if(!(_finite(tracerArray[ij]))) {
-			quit("Integrate_Tracer_Variables tracer %d - %s is nan in box %d:layer %d, it_count = %d (flux: %e, tsz: %e)\n",
-					ij, Varname[offset + ij], tracerArray[ij],bm->current_box, bm->current_layer, it_count, fluxArray[ij], tsz);
+			quit("Integrate_Tracer_Variables tracer %d - %s is nan before integration in box %d:layer %d, it_count = %d (flux: %e, tsz: %e)\n",
+					ij, Varname[offset + ij], bm->current_box, bm->current_layer, it_count, fluxArray[ij], tsz);
 		}
+        **/
+        
 		if (it_count == 1) {
 			if (Tolflag[offset + ij] >= 2) {
 				tracerArray[ij] = tracerArray[ij] + fluxArray[ij] * tsz;
@@ -919,17 +927,29 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
 			dtstep = dtsz;
 		}
 
+        /* Now caught in check tracer step below
 		if (!(_finite(tracerArray[ij]))) {
 			if(fabs(fluxArray[ij]) > 0){
 				fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %.20e (old_pool: %.20e, flux: %.20e, dt: %.20e), it_count = %d\n", bm->dayt, bm->current_box,
 					bm->current_layer, Varname[offset + ij], tracerArray[ij], old_local_pool, fluxArray[ij], dtstep, it_count);
 			}
 		}
-		
-		/* If pool is less than minimum value then set it to the minimum value */
+        
+        if ((bm->current_box == 84) && (Tolflag[offset + ij] > 3)) {
+            fprintf(llogfp, "Time: %e in box %d-%d, Integrate_Tracer_Variables tracer %d - %s is %e it_count = %d (old_pool: %e, flux: %e, tsz: %e dt: %e)\n",
+                    bm->dayt, bm->current_box, bm->current_layer, ij, Varname[offset + ij], tracerArray[ij], it_count, old_local_pool, fluxArray[ij], tsz, dtstep);
+        }
+         */
+
+        /* If pool is less than minimum value then set it to the minimum value */
 		if (tracerArray[ij] < bm->min_pool) {
 
-			if (!bm->do_availflag || !Bioflag[offset + ij] || (bm->do_availflag && Bioflag[offset + ij] && Activeflag[offset + ij])) {
+            if (Tolflag[offset + ij] > 3) {
+                // Contaminants are allowed to stay non zero - expressed by Tolflag == 4
+                if (tracerArray[ij] < 0.0) {
+                    tracerArray[ij] = 0.0;
+                }
+            } else if (!bm->do_availflag || !Bioflag[offset + ij] || (bm->do_availflag && Bioflag[offset + ij] && Activeflag[offset + ij])) {
 				if ((Tolflag[offset + ij] > 0) && (Tolflag[offset + ij] < 3))
 					tracerArray[ij] = bm->min_pool; // Most pools just bounded below by minpool
 				else if (Tolflag[offset + ij] == 3)
@@ -950,7 +970,12 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
 					bm->current_layer, Varname[offset + ij], tracerArray[ij], fluxArray[ij], it_count, old_local_pool, fluxArray[ij], dtstep);
 		}
 
-		/**
+        /**
+        if ((bm->current_box ==84) && (Tolflag[offset + ij] > 3)) {
+            fprintf(llogfp, "Time: %e in box %d-%d, Integrate_Tracer_Variables tracer %d - %s is now %e (basically negatives removed)\n",
+                    bm->dayt, bm->current_box, bm->current_layer, ij, Varname[offset + ij], tracerArray[ij]);
+        }
+        
 		if(bm->checkstart <= bm->dayt){
         //if ((offset + ij) == 999)
 			fprintf(llogfp,"day %e, box %d-%d id: %d %s: local_pool:%.20f, netflux:%.20f, (it_count %d, old_pool: %e, flux: %e, dt: %e)\n", bm->dayt, bm->current_box,
@@ -963,7 +988,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
         tracerArray[Rugosity_i] = Calculate_Rugosity(bm, 0, 0, llogfp, 0);  // If do calculations based on empirical overall relationships rather than species by species
 		BoundRugosity(bm, tracerArray);
         
-        fprintf(llogfp,"Integrate_Tracer_Variables: Time: %e box%d-%d Rugosity: %e\n", bm->dayt, bm->current_box, bm->current_layer, tracerArray[Rugosity_i]);
+        //fprintf(llogfp,"Integrate_Tracer_Variables: Time: %e box%d-%d Rugosity: %e\n", bm->dayt, bm->current_box, bm->current_layer, tracerArray[Rugosity_i]);
         
 	}
 
@@ -1025,7 +1050,8 @@ static void Copy_SED_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
 		/*if(it_count == 0 && localTracers[i] > 0)
 			fprintf(bm->logFile, "SED - %s - bm->atEcologyModule->localSed[%d] = %.20e\n",Varname[i], i, localTracers[i]);*/
 
-		if (!(_finite(localTracers[i]))) {
+ 		if (!(_finite(localTracers[i]))) {
+            fflush(bm->logFile);
 			quit("Copy_SED_Tracers - day: %e, box: %d, layer: %d %s (i: %d) localpool set to: %e.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i], i, localTracers[i]);
 		}
 
@@ -1049,6 +1075,7 @@ static void Copy_EPI_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
 
 
 		if (!(_finite(localTracers[i]))) {
+            fflush(bm->logFile);
 			quit("Copy_EPI_Tracers - day: %e, box: %d, layer: %d %s localpool set to: %e.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i + 2 * numwcvar],
 					localTracers[i]);
 		}
@@ -1178,13 +1205,11 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 	double dzz, numsec = 86400.0;
 	int i;
     
-    //fprintf(llogfp, "TIme: 5e box%d-%d starts Adapt_Diff_Method with %s value of %e flagModel %d\n", bm->dayt, bm->current_box, bm->crrent_layer, flagModel)
-
-	if (verbose > 1) {
+    if (verbose > 1) {
         printf("Time: %e Doing adaptive timestep for box: %d, layer %d (Water Column)\n", bm->dayt, bm->current_box, bm->current_layer);
         fprintf(llogfp, "\nTime: %e Doing adaptive timestep for box: %d, layer %d (Water Column)\n", bm->dayt, bm->current_box, bm->current_layer);
 	}
-
+    
 	/* Initialize adaptive time step dtsz, time_left*/
 	dtsz = tsz;
 	time_left = dtsz;
@@ -1231,7 +1256,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 	}
 
 	it_count = 0;
-
+    
     /* Loop for testing model results */
 	while (time_left > 0) {
 		it_count = it_count + 1;
@@ -1245,7 +1270,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 			Check_Tracer_Values(bm, boxLayerInfo->localEPITracers, llogfp);
 		}
 
-		/* Get Mdt - the dt to multiply the ongoingM tracker by.
+        /* Get Mdt - the dt to multiply the ongoingM tracker by.
            Array will get too large if try and do it the same way
            as for estimates done in UpdateMortEsts */
 		UpdateMdt(bm, dtsz, llogfp);
@@ -1272,8 +1297,9 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 			quit("FlagModel %d not recognised in Adapt_Diff_Method\n", flagModel);
 			break;
 		}
-
-		if (verbose > 1)
+        bm->dtsz_stored = dtsz;
+        
+        if (verbose > 1)
 			fprintf(llogfp, "dtsz: %e, time_left: %e\n", dtsz, time_left);
 
         /** Update mortality estimates */
@@ -1282,7 +1308,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 		/** Dynamic variable integration **/
 		switch (flagModel) {
 		case 1:
-			Integrate_Tracer_Variables(bm, WC, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, bm->ntracer, 0, tsz, dtsz, llogfp);
+ 			Integrate_Tracer_Variables(bm, WC, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, bm->ntracer, 0, tsz, dtsz, llogfp);
 			if(bm->track_atomic_ratio == TRUE){
 				Integrate_Ratio_Variables(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, tsz, dtsz, WC);
 			}
@@ -1323,7 +1349,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 		Integrate_Diag_Variables(bm, boxLayerInfo->localDiagTracers, boxLayerInfo->localDiagFlux, numdiagvar, 0, tsz, dtsz);
 		Integrate_Diag_Variables(bm, boxLayerInfo->localFishTracers, boxLayerInfo->localFishFlux, numfstatvar, numdiagvar, tsz, dtsz);
 
-		/* setup dtsz for next iteration */
+        /* setup dtsz for next iteration */
 		if (time_left > 100.0)
 			dtsz = time_left;
 
@@ -1338,8 +1364,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 			boxLayerInfo->localFishFlux[i] = 0.0;
 
 	} /* End of while loop */
-
-
+    
 	//if (bm->debug_it && (bm->debug != debug_econeffort))
 	//	fprintf(llogfp, "Time: %e, box:%d-%d it_count: %d\n", bm->dayt, bm->current_box, bm->current_layer, it_count);
 

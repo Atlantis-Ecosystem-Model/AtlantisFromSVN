@@ -392,6 +392,11 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[min_move_salt_id], "%s", "_min_move_salt");
 	sprintf(paramStrings[max_move_salt_id], "%s", "_max_move_salt");
 	sprintf(paramStrings[min_O2_id], "%s", "_min_O2");
+    
+    sprintf(paramStrings[K_temp_const_id], "%s", "_K_temp_const");
+    sprintf(paramStrings[K_salt_const_id], "%s", "_K_salt_const");
+    sprintf(paramStrings[K_o2_const_id], "%s", "_K_o2_const");
+    
 	sprintf(paramStrings[predcase_id], "%s", "predcase_");
 
 	sprintf(paramStrings[ddepend_move_id], "%s", "_ddepend_move");
@@ -1032,7 +1037,9 @@ int Util_ncopen(const char *destFolder, const char* name ,int mode){
 			//quit("Util_ncopen: Can't create netcdf model input data file %s\n",fileName);
 	}
     
-    printf("Finished Util_ncopen\n");
+    if(verbose) {
+        printf("Finished Util_ncopen\n");
+    }
     
 	return fp;
 }

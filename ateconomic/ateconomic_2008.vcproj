@@ -156,10 +156,6 @@
 				>
 			</File>
 			<File
-				RelativePath=".\ateconhelp.c"
-				>
-			</File>
-			<File
 				RelativePath=".\ateconindicator.c"
 				>
 			</File>

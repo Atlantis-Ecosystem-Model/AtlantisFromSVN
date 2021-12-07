@@ -632,7 +632,7 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		/* Save water temperature */
 		Y1[Temp_i] = H2Otemp;
 
-		if(Y1[Temp_i] > 40){
+        if(Y1[Temp_i] > 40){
 			fprintf(stderr,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
 			bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
 
