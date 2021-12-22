@@ -458,7 +458,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 			if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA) {
-					size += (FunctGroupArray[fgIndex].numCohorts * bm->num_contaminants);
+					size += (FunctGroupArray[fgIndex].numCohorts * bm->num_contaminants * 2);
 				}
 			}
 		}
