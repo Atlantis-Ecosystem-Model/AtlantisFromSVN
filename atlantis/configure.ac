@@ -117,15 +117,15 @@ AC_ARG_ENABLE(link,
   		no)  link=false ;;
   		*) AC_MSG_ERROR(bad value ${enableval} for --enable-link) ;
 	esac
-	
 
-           
+
+
    #not sure why this is not working.
 	# Check the csoap lib has been found:
 	#AC_CHECK_LIB([csoap], [soap_ctx_new], [], [
 	#           exit -1])
 	AC_CHECK_LIB(csoap,printf,[LIBS="${LIBS} -lcsoap"])
-	
+
 	# FIXME: Replace `main' with a function in `-lnanohttp':
 	AC_CHECK_LIB([nanohttp], [herror_code], [], [
 	           echo "nanohttp library is required for Atlantis. Install package libnanohttp-dev"
@@ -160,7 +160,7 @@ m4_warn([obsolete],
   ISO C90 headers unconditionally.])dnl
 # Autoupdate added the next two lines to ensure that your configure
 # script's behavior did not change.  They are probably safe to remove.
-AC_CHECK_INCLUDES_DEFAULT
+#AC_CHECK_INCLUDES_DEFAULT
 AC_PROG_EGREP
 
 AC_CHECK_HEADERS([float.h malloc.h netinet/in.h stddef.h stdlib.h string.h sys/socket.h unistd.h values.h wchar.h])
@@ -209,12 +209,12 @@ AC_CONFIG_FILES([Makefile
              atecology/Makefile
              ateconomic/Makefile
              atlantisUtil/Makefile
-             atlantismain/Makefile 
+             atlantismain/Makefile
              atlantismain/atlantisMerged.pc
              atlink/Makefile
              atbrokerlink/Makefile
-             atCLAMLink/Makefile    
-             atSS3Link/Makefile                            
+             atCLAMLink/Makefile
+             atSS3Link/Makefile
              atmanage/Makefile
              atharvest/Makefile
              atimplementation/Makefile
