@@ -490,20 +490,14 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		quit("Error in biological parameter file !! \n");
 	}
     
-    printf("Got here B\n");
-    
-    /* Read migration parameters from the csv file **********************************/
+   /* Read migration parameters from the csv file **********************************/
     if(bm->flag_migration_on == TRUE){
         //csv file step
         if (strcmp(bm->migrationIfname, "") == 0) {
             Util_Usage();
         }
         
-        printf("Got here C\n");
-        
         Create_Migration_Arrays(bm, llogfp);
-        
-        printf("Got here D\n");
         
         if (Util_Read_Migration_XML(bm, bm->migrationIfname, logfp) == FALSE)  // This is calling the csv file
             quit("Failed to find migration group file\n");
@@ -2366,9 +2360,10 @@ void Ecology_Free(MSEBoxModel *bm) {
 	Free_CoralReef(bm);
 
 	if(bm->track_contaminants){
-        if(verbose > 1)
-		printf("Free contaminant data structure\n");
-		Free_Contaiminants(bm);
+        if(verbose > 1) {
+            printf("Free contaminant data structure\n");
+        }
+		Free_Contaminants(bm);
 	}
 
 	return;
@@ -2382,8 +2377,9 @@ void Ecology_Free(MSEBoxModel *bm) {
 void Free_Migration(MSEBoxModel *bm) {
 	int sp;
 
-	if(verbose > 0)
+    if(verbose > 0) {
 		printf("Free Migration info\n");
+    }
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         

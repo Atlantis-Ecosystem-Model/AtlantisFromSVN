@@ -37,7 +37,7 @@ static FILE *contaminantContactFile;
  *
  *
  */
-void Free_Contaiminants(MSEBoxModel *bm) {
+void Free_Contaminants(MSEBoxModel *bm) {
 	int cIndex;
 
     printf("Freeing contaminant params\n");
@@ -308,8 +308,7 @@ void Move_Vert_Contaminated(MSEBoxModel *bm, int sp, int cohort, double ****curr
                             new_num_in_box = bm->boxes[ij].tr[clayer][pid] * currentden[sp][cohort][clayer][ij] + num_possible;
                             bm->boxes[ij].tr[clayer][pid] = new_num_in_box / (bm->boxes[ij].tr[k][den] + small_num);
 
-                            fprintf(bm->logFile, "Time %e box%d-%d %s %d %s has after move prop: %e with  new_num_in_box %e den: %e\n", bm->dayt, ij, clayer, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[ij].tr[clayer][pid], new_num_in_box, bm->boxes[ij].tr[k][den]);
-
+                            fprintf(bm->logFile, "Time %e box%d-%d %s %d %s has after move prop: %e with new_num_in_box %e den: %e\n", bm->dayt, ij, clayer, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[ij].tr[clayer][pid], new_num_in_box, bm->boxes[ij].tr[k][den]);
 
                             // Sanity check
                             if (bm->boxes[ij].tr[clayer][pid] < 0.0) {
@@ -1397,11 +1396,11 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
                     cGroupLevel = tracerArray[FunctGroupArray[species].contaminantTracers[cohort][cIndex]];
                     cGroupLevel *= conc_amplif;  // Amplification due to interaction with other contaminants (such as marine debris allowing for higher concentrations of contaminants than seawater or tissues
 
-                    /**
+                    /**/
                     if(cGroupLevel > 0) {
                         fprintf(bm->logFile, "Time: %e box %d layer %d doing %s-%d contam %s - cGroupLevel: %e (tracer %e) tracerID: %d, conc_amplif: %e tracer %s, cEnvLevel: %e cPop: %e\n", bm->dayt, box, clayer, FunctGroupArray[species].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, cGroupLevel, tracerArray[FunctGroupArray[species].contaminantTracers[cohort][cIndex]],  FunctGroupArray[species].contaminantTracers[cohort][cIndex], conc_amplif, bm->tinfo[FunctGroupArray[species].contaminantTracers[cohort][cIndex]].name, cEnvLevel, cPop);
                     }
-                    **/
+                    /**/
 
                     if (cGroupLevel < 0)
                         cGroupLevel = 0;

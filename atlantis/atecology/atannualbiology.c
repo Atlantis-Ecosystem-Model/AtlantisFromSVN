@@ -1015,7 +1015,7 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
     double CHLa = bm->ref_chl;
     double plankton = bm->ref_chl;
     double amt = 0.0;
-    double this_t, Time_Spawn_sp;
+    double this_t, Time_Spawn_sp, this_larvae;
     
     int maxstock_id = FunctGroupArray[species].numStocks;
     int recruit_sp = (int) (FunctGroupArray[species].speciesParams[flagrecruit_id]);
@@ -1036,6 +1036,8 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
         thisSSB += (RN + SN) * DEN * FunctGroupArray[species].scaled_FSPB[cohort];
         bm->tot_SSB[species] += thisSSB;
         EMBRYO[species].TotSpawn[ngene] += (FunctGroupArray[species].scaled_FSPB[cohort] * IndSpawn * DEN);
+        
+        fprintf(bm->logFile, "%s-%d (bcohort: %d) SN: %e RN: %e IndSpawn: %e, thisSSB: %e DEN: %e FSPB: %e TotSpawn: %e\n", FunctGroupArray[species].groupCode, cohort, bcohort, SN, RN, IndSpawn, thisSSB, DEN, FunctGroupArray[species].scaled_FSPB[cohort], EMBRYO[species].TotSpawn[ngene]);
     }
 
     Determine_Stock_Prop(bm, species, maxstock_id, 1, &amt, bm->logFile);
@@ -1082,13 +1084,17 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
                 DEN = initVERTinfo[species][cohort][DEN_id];
                 EMBRYO[species].Larvae[stock_id][ngene][qid] += recSTOCK[species][stock_id] * KDENR_sp * FunctGroupArray[species].scaled_FSPB[cohort] * DEN;
                 
-               // fprintf(bm->logFile, "Start-up %s-%d (bcohort: %d) ngene: %d qid: %d stock: %d Larvae: %e recSTOCK: %e KDENR_sp: %e scaled_FSPB: %e DEN: %e\n", FunctGroupArray[species].groupCode, cohort, bcohort, ngene, qid, stock_id, EMBRYO[species].Larvae[stock_id][ngene][qid], recSTOCK[species][stock_id], KDENR_sp, FunctGroupArray[species].scaled_FSPB[cohort], DEN);
+               fprintf(bm->logFile, "Start-up %s-%d (bcohort: %d) ngene: %d qid: %d stock: %d Larvae: %e recSTOCK: %e KDENR_sp: %e scaled_FSPB: %e DEN: %e\n", FunctGroupArray[species].groupCode, cohort, bcohort, ngene, qid, stock_id, EMBRYO[species].Larvae[stock_id][ngene][qid], recSTOCK[species][stock_id], KDENR_sp, FunctGroupArray[species].scaled_FSPB[cohort], DEN);
             }
             break;
         case ts_recruit:/* Read in timeseries of recruitment */
             Time_Spawn_sp = FunctGroupArray[species].spawnSpeciesParams[0][Time_Spawn_id];
-            this_t = Time_Spawn_sp * 86400.0; // Assume it is equivalent to ehat happens on the first spawn_day
-            EMBRYO[species].Larvae[stock_id][ngene][qid] = tsEval(bm->tsRecruit, tsrecruitid, this_t);
+            this_t = Time_Spawn_sp * 86400.0; // Assume it is equivalent to what happens on the first spawn_day
+            this_larvae = tsEval(bm->tsRecruit, tsrecruitid, this_t);
+            EMBRYO[species].Larvae[stock_id][ngene][qid] = this_larvae;
+            
+            fprintf(bm->logFile, "Start-up Init %s qid: %d larvae %e as tsEval this_larvae: %e as this_t: %e\n", FunctGroupArray[species].groupCode, qid, EMBRYO[species].Larvae[stock_id][ngene][qid], this_larvae, this_t);
+            
             break;
         case multiple_ts_recruit: /* Read in timeseries of recruitment - assume all genotypes get the same number of recruits */
             boxkey_id = bm->BoxKeyMap[bm->current_box][rects_key_id];

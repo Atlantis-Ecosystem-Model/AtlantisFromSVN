@@ -78,12 +78,11 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                     /* Only do if there are actually numbers in this box */
                                     if(nums > bm->min_dens){
                             
-                                        /*
-                                        if(bm->debug == debug_external){
-                                            fprintf(bm->logFile, "Group %s-%d in migration array extern pop ",
-                                                FunctGroupArray[species].groupCode, cohort);
-                                        }
-                                         */
+                                        /**/
+                                        //if(bm->debug == debug_external){
+                                            fprintf(bm->logFile, "Group %s-%d in migration array (mid: %d) extern pop with nums = %e", FunctGroupArray[species].groupCode, cohort, mid, nums);
+                                        //}
+                                        /**/
                             
                                         //		Growth calculation
                                         //      ------------------
@@ -169,10 +168,10 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                         }
 
                                         /**/
-                                        if(bm->debug == debug_external){
-                                            fprintf(bm->logFile, "start_sn: %e start_rn: %e ",
+                                        //if(bm->debug == debug_external){
+                                            fprintf(bm->logFile, " start_sn: %e start_rn: %e ",
                                                 MIGRATION[species].SN[cohort][mid], MIGRATION[species].RN[cohort][mid]);
-                                        }
+                                        //}
                                         /**/
 
                                         
@@ -182,10 +181,10 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                         MIGRATION[species].RN[cohort][mid] += (Growth_increment - (FRC_sp * Growth_increment));
                             
                                         /**/
-                                        if(bm->debug == debug_external){
-                                            fprintf(bm->logFile, "Growth_increment: %e, new_sn: %e new_rn: %e ",
+                                        //if(bm->debug == debug_external){
+                                            fprintf(bm->logFile, "Growth_increment: %e, new_sn: %e new_rn: %e\n",
                                                 Growth_increment, MIGRATION[species].SN[cohort][mid], MIGRATION[species].RN[cohort][mid]);
-                                        }
+                                        //}
                                         /**/
                             
                                         //		Mortality calculation

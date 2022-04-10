@@ -1135,14 +1135,14 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 totden[sp][n] += yoy_den;  // Add the recruits to tot numbers
                                 MIGRATION[sp].recruit[n][qid] = 0;  // Reset
                             
-                                /**
-                                if(do_debug2){
+                                /**/
+                                //if(do_debug2){
                                     //if (sp == 44) {
                                     //printf("Time: %e, %s-%d totden: %e with yoy_den: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, totden[sp][n], yoy_den);
                                     
-                                    fprintf(bm->logFile,"Time: %e, %s-%d totden: %e with yoy_den: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, totden[sp][n], yoy_den);
-                                }
-                                **/
+                                    fprintf(bm->logFile,"Time: %e, %s-%d totden: %e with yoy_den: %e SN: %e RN: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, totden[sp][n], yoy_den, VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
+                                //}
+                                /**/
                             }
                         }
 						mig_done++;
@@ -2386,12 +2386,13 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 											migProp = migtime2;
 											mignum = migProp * newden[sp][n][k][ij];   // So the proportion of the proportion of the population in the cell that leaves
 
-                                            /**
+                                            /**/
 											//if(do_debug2){
+                                            if ((sp == 56 ) || (sp == 68 ) || (sp == 22 ) || (sp == 37 ) || (sp == 64 )) {
                                                 fprintf(bm->logFile, "Time: %e %s-%d (stage %d) Box-%d-%d newden: %e mignum: %e migProp: %e\n",
 														bm->dayt, FunctGroupArray[sp].groupCode, n, stage, ij, k, newden[sp][n][k][ij], mignum, migProp);
-											//}
-											**/
+											}
+											/**/
 
 											newden[sp][n][k][ij] -= mignum;
 
@@ -2437,10 +2438,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                             
 											/**/
 											//if(do_debug2){
-                                            if ((sp == 56 ) || (sp == 68 ) || (sp == 22 ) || (sp == 37 ) || (sp == 64 )) {
-												fprintf(llogfp, "Time: %e, sp %s (cohort %d), totmig = %e, totden[sp][n] = %e\n",bm->dayt, FunctGroupArray[sp].groupCode, n, totmig, totden[sp][n]);
-												fprintf(bm->logFile, "migProp = %e, migrationDEN = %e, mignum = %e, totden[sp][n]= %e\n", migProp, MIGRATION[sp].DEN[n][qid], mignum, totden[sp][n]);
-											}
+                                            //if ((sp == 56 ) || (sp == 68 ) || (sp == 22 ) || (sp == 37 ) || (sp == 64 )) {
+												fprintf(llogfp, "Time: %e, sp %s (cohort %d), totmig = %e, totden[sp][n] = %e ",bm->dayt, FunctGroupArray[sp].groupCode, n, totmig, totden[sp][n]);
+												fprintf(bm->logFile, "migProp = %e, migrationDEN = %e, mignum = %e, totden[sp][n]= %e migSN: %e migRN: %e\n", migProp, MIGRATION[sp].DEN[n][qid], mignum, totden[sp][n],  MIGRATION[sp].SN[n][qid],  MIGRATION[sp].RN[n][qid]);
+											//}
 											/**/
                                             
                                             finalmig += totmig;

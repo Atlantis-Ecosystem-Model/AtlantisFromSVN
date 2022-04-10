@@ -580,11 +580,11 @@ static void Read_Setup_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 	if (attributeGroupNode == NULL)
 		quit("Setup attribute group not found in input file %s.\n", fileName);
 
-	bm->ecotest = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "ecotest");
+    bm->ecotest = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "ecotest");
 	bm->do_availflag = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "availflag");
 	bm->flagrandom = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagrandom");
-
-	readin_popratio = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "readin_popratio");
+    
+    readin_popratio = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "readin_popratio");
 	flagresp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagresp");
 	bm->flagavgmig = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagavgmig");
 	flagbactstim = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagbactstim");
@@ -3794,6 +3794,7 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp) {
 	printf("0                                 100\n");
 	printf("**");
 	fflush(stdout);
+    
 //
 //	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 //		if (FunctGroupArray[guild].isVertebrate == FALSE)
@@ -3827,6 +3828,7 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp) {
 	Read_Q10_Information_Values(bm, filename, inputDoc->children);
 	Read_Encystment(bm, filename, inputDoc->children);
 	Read_Fish_Respiration_Values(bm, filename, inputDoc->children);
+    
 	Read_Mortality_Values(bm, filename, inputDoc->children);
 	Read_Detritus_Conversion_Values(bm, filename, inputDoc->children);
 	Read_Reproduction_Values(bm, filename, inputDoc->children);
@@ -3934,9 +3936,7 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp) {
 		}
 	}
     
-    printf("Got here A\n");
-
-	xmlFreeDoc(inputDoc);
+    xmlFreeDoc(inputDoc);
 	/* Shutdown libxml */
 	xmlCleanupParser();
     

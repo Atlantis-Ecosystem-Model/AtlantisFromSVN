@@ -1,5 +1,5 @@
 void Allocate_Contaiminants(MSEBoxModel *bm);
-void Free_Contaiminants(MSEBoxModel *bm);
+void Free_Contaminants(MSEBoxModel *bm);
 void Init_Contaminants(MSEBoxModel *bm);
 
 int Species_Contaminant_Uptake(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitat, double dtsz, int cIndex);
