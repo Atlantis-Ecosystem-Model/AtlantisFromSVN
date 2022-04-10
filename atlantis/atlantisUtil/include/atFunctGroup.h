@@ -101,6 +101,7 @@ typedef struct {
     int sp_geo_move;					/**< True if the group can move horizontially */
     int num_migrate;                    /**< Max number of migrations per year for any stage */
     int multiyr_mig;                    /**< Whether doing multyr migration (1 if annual spawning 2 if multiple spawns per year) or not (0) */
+    int *needed_for_age_away;            /**< Flag for use during start up to mark if need an age class around in KMIG because age while away */
 
     int isImpacted;						/**< True if the functional group is impacted by fishing.*/
     int isFished;						/**< True if the functional group is fished.*/

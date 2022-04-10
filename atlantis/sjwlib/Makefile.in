@@ -451,9 +451,9 @@ $(srcdir)/Makefile.in:  $(srcdir)/Makefile.am $(top_srcdir)/PreRules.am $(am__co
 	      exit 1;; \
 	  esac; \
 	done; \
-	echo ' cd $(top_srcdir) && $(AUTOMAKE) --foreign sjwlib/Makefile'; \
+	echo ' cd $(top_srcdir) && $(AUTOMAKE) --gnu sjwlib/Makefile'; \
 	$(am__cd) $(top_srcdir) && \
-	  $(AUTOMAKE) --foreign sjwlib/Makefile
+	  $(AUTOMAKE) --gnu sjwlib/Makefile
 Makefile: $(srcdir)/Makefile.in $(top_builddir)/config.status
 	@case '$?' in \
 	  *config.status*) \

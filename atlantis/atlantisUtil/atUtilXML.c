@@ -1308,7 +1308,7 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 				/* Check there isn't a duplicate value */
 				set_keyprm_errfn(quiet);
 				if(skipToKeyEndNoRewind(infile,varstr) < 0){
-					quit("Duplicate key found %s\n", varstr);
+					quit("Util_XML_Parse_Create_Node: Duplicate key found %s\n", varstr);
 				}
 
 				valuestr = strtok(NULL, seps);
@@ -2168,7 +2168,7 @@ int skipToKeyEndNoRewind(FILE *fp, char *key)
 		return(0);
 
 
-    quit("Duplicate key found %s\n", key);
+    //quit("skipToKeyEndNoRewind: Duplicate key found %s\n", key);
 
 
     return(1);

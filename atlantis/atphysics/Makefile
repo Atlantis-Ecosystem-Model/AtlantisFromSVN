@@ -254,12 +254,12 @@ CTAGS = ctags
 am__DIST_COMMON = $(srcdir)/Makefile.in $(top_srcdir)/PreRules.am \
 	$(top_srcdir)/depcomp
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
-ACLOCAL = ${SHELL} '/Users/ful083/AtlantisRepository/AtlantisCurrentTrunk/atlantis/missing' aclocal-1.16
+ACLOCAL = ${SHELL} '/Users/ful083/AtlantisRepository/AtlantisContam/atlantis/missing' aclocal-1.16
 AMTAR = $${TAR-tar}
 AM_DEFAULT_VERBOSITY = 1
-AUTOCONF = ${SHELL} '/Users/ful083/AtlantisRepository/AtlantisCurrentTrunk/atlantis/missing' autoconf
-AUTOHEADER = ${SHELL} '/Users/ful083/AtlantisRepository/AtlantisCurrentTrunk/atlantis/missing' autoheader
-AUTOMAKE = ${SHELL} '/Users/ful083/AtlantisRepository/AtlantisCurrentTrunk/atlantis/missing' automake-1.16
+AUTOCONF = ${SHELL} '/Users/ful083/AtlantisRepository/AtlantisContam/atlantis/missing' autoconf
+AUTOHEADER = ${SHELL} '/Users/ful083/AtlantisRepository/AtlantisContam/atlantis/missing' autoheader
+AUTOMAKE = ${SHELL} '/Users/ful083/AtlantisRepository/AtlantisContam/atlantis/missing' automake-1.16
 AWK = awk
 CC = gcc
 CCDEPMODE = depmode=gcc3
@@ -295,7 +295,7 @@ LDFLAGS =
 LIBOBJS = 
 LIBS = -lxml2 -lproj -lnetcdf -lm 
 LTLIBOBJS = 
-MAKEINFO = ${SHELL} '/Users/ful083/AtlantisRepository/AtlantisCurrentTrunk/atlantis/missing' makeinfo
+MAKEINFO = ${SHELL} '/Users/ful083/AtlantisRepository/AtlantisContam/atlantis/missing' makeinfo
 MKDIR_P = .././install-sh -c -d
 OBJEXT = o
 PACKAGE = atlantis
@@ -311,10 +311,10 @@ SET_MAKE =
 SHELL = /bin/sh
 STRIP = 
 VERSION = 2.0.0
-abs_builddir = /Users/ful083/AtlantisRepository/AtlantisCurrentTrunk/atlantis/atphysics
-abs_srcdir = /Users/ful083/AtlantisRepository/AtlantisCurrentTrunk/atlantis/atphysics
-abs_top_builddir = /Users/ful083/AtlantisRepository/AtlantisCurrentTrunk/atlantis
-abs_top_srcdir = /Users/ful083/AtlantisRepository/AtlantisCurrentTrunk/atlantis
+abs_builddir = /Users/ful083/AtlantisRepository/AtlantisContam/atlantis/atphysics
+abs_srcdir = /Users/ful083/AtlantisRepository/AtlantisContam/atlantis/atphysics
+abs_top_builddir = /Users/ful083/AtlantisRepository/AtlantisContam/atlantis
+abs_top_srcdir = /Users/ful083/AtlantisRepository/AtlantisContam/atlantis
 ac_ct_CC = gcc
 ac_ct_CXX = g++
 am__include = include
@@ -342,7 +342,7 @@ host_vendor = apple
 htmldir = ${docdir}
 includedir = ${prefix}/include
 infodir = ${datarootdir}/info
-install_sh = ${SHELL} /Users/ful083/AtlantisRepository/AtlantisCurrentTrunk/atlantis/install-sh
+install_sh = ${SHELL} /Users/ful083/AtlantisRepository/AtlantisContam/atlantis/install-sh
 libdir = ${exec_prefix}/lib
 libexecdir = ${exec_prefix}/libexec
 localedir = ${datarootdir}/locale
@@ -422,9 +422,9 @@ $(srcdir)/Makefile.in:  $(srcdir)/Makefile.am $(top_srcdir)/PreRules.am $(am__co
 	      exit 1;; \
 	  esac; \
 	done; \
-	echo ' cd $(top_srcdir) && $(AUTOMAKE) --foreign atphysics/Makefile'; \
+	echo ' cd $(top_srcdir) && $(AUTOMAKE) --gnu atphysics/Makefile'; \
 	$(am__cd) $(top_srcdir) && \
-	  $(AUTOMAKE) --foreign atphysics/Makefile
+	  $(AUTOMAKE) --gnu atphysics/Makefile
 Makefile: $(srcdir)/Makefile.in $(top_builddir)/config.status
 	@case '$?' in \
 	  *config.status*) \

@@ -395,9 +395,9 @@ $(srcdir)/Makefile.in:  $(srcdir)/Makefile.am $(top_srcdir)/PreRules.am $(am__co
 	      exit 1;; \
 	  esac; \
 	done; \
-	echo ' cd $(top_srcdir) && $(AUTOMAKE) --foreign atmanage/Makefile'; \
+	echo ' cd $(top_srcdir) && $(AUTOMAKE) --gnu atmanage/Makefile'; \
 	$(am__cd) $(top_srcdir) && \
-	  $(AUTOMAKE) --foreign atmanage/Makefile
+	  $(AUTOMAKE) --gnu atmanage/Makefile
 Makefile: $(srcdir)/Makefile.in $(top_builddir)/config.status
 	@case '$?' in \
 	  *config.status*) \

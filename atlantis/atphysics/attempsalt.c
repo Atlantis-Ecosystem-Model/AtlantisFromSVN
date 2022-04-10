@@ -345,7 +345,6 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 		/* Now read in the files for each tracer */
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
 
-			bm->forceTracerInput[tracerIndex].fname = c_alloc2d(BMSLEN, bm->tempinput.nFiles);
 			bm->forceTracerInput[tracerIndex].variableName = c_alloc1d(BMSLEN);
 			bm->forceTracerInput[tracerIndex].isEpi = FALSE;	/* Assume by default this is an wc tracer */
 			bm->forceTracerInput[tracerIndex].isBoxValue = FALSE;	/* By default this is not a box variable value */
@@ -391,11 +390,20 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 
 			sprintf(key, "%s_nFiles", bm->forceTracerInput[tracerIndex].variableName);
 			readkeyprm_i(fp, key, &bm->forceTracerInput[tracerIndex].nFiles);
+            
+            bm->forceTracerInput[tracerIndex].fname = c_alloc2d(BMSLEN, bm->forceTracerInput[tracerIndex].nFiles);
+            
+            printf("Expecting %d files for %s\n", bm->forceTracerInput[tracerIndex].nFiles, bm->forceTracerInput[tracerIndex].variableName);
 
 			for (i = 0; i < bm->forceTracerInput[tracerIndex].nFiles; i++) {
 
 				sprintf(key, "%s_File%d.name", bm->forceTracerInput[tracerIndex].variableName, i);
+                
+                printf("Looking for %s\n", key);
+                
 				readkeyprm_s(fp, key, bm->forceTracerInput[tracerIndex].fname[i]);
+                
+                printf("file %d for %s is %s\n", i, bm->forceTracerInput[tracerIndex].variableName, bm->forceTracerInput[tracerIndex].fname[i]);
 			}
 
 			sprintf(key, "%s_rewind", bm->forceTracerInput[tracerIndex].variableName);

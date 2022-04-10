@@ -402,9 +402,9 @@ $(srcdir)/Makefile.in:  $(srcdir)/Makefile.am $(top_srcdir)/PreRules.am $(am__co
 	      exit 1;; \
 	  esac; \
 	done; \
-	echo ' cd $(top_srcdir) && $(AUTOMAKE) --foreign atlantisUtil/Makefile'; \
+	echo ' cd $(top_srcdir) && $(AUTOMAKE) --gnu atlantisUtil/Makefile'; \
 	$(am__cd) $(top_srcdir) && \
-	  $(AUTOMAKE) --foreign atlantisUtil/Makefile
+	  $(AUTOMAKE) --gnu atlantisUtil/Makefile
 Makefile: $(srcdir)/Makefile.in $(top_builddir)/config.status
 	@case '$?' in \
 	  *config.status*) \

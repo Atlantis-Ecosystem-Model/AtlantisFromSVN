@@ -400,9 +400,9 @@ $(srcdir)/Makefile.in:  $(srcdir)/Makefile.am $(top_srcdir)/PreRules.am $(am__co
 	      exit 1;; \
 	  esac; \
 	done; \
-	echo ' cd $(top_srcdir) && $(AUTOMAKE) --foreign atSS3Link/Makefile'; \
+	echo ' cd $(top_srcdir) && $(AUTOMAKE) --gnu atSS3Link/Makefile'; \
 	$(am__cd) $(top_srcdir) && \
-	  $(AUTOMAKE) --foreign atSS3Link/Makefile
+	  $(AUTOMAKE) --gnu atSS3Link/Makefile
 Makefile: $(srcdir)/Makefile.in $(top_builddir)/config.status
 	@case '$?' in \
 	  *config.status*) \

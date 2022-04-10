@@ -779,6 +779,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		FunctGroupArray[i].scaled_mum = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		FunctGroupArray[i].mum_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		FunctGroupArray[i].CLEAR = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+        
+        FunctGroupArray[i].needed_for_age_away = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		
         if(bm->track_contaminants) {
             FunctGroupArray[i].C_growth_corr = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
@@ -1155,6 +1157,8 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		free1d(FunctGroupArray[i].CLEAR);
 		//free1d(FunctGroupArray[i].GrazeLive);
 		d_free1longd(FunctGroupArray[i].GrazeLive);
+        
+        i_free1d(FunctGroupArray[i].needed_for_age_away);
 
         if(bm->track_contaminants) {
             free1d(FunctGroupArray[i].C_growth_corr);
