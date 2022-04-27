@@ -717,6 +717,15 @@ typedef enum {
 #define simple_inheritance 1
 #define straight_inheritance 2
 
+/* Migration related ids */
+#define simple_migration 0
+#define annual_spawn_multiyr_migration 1
+#define multiple_spawn_multicycle_migation 2
+
+/* Migration stagger related ids */
+#define return_stagger_id 0
+#define stagger_years_id 1
+
 /* Environmental effects  options */
 #define not_sensitive 0
 #define sensitive_heaviside_window 1
@@ -1533,6 +1542,7 @@ typedef enum {
 	fisheater_id,
 	flagrecruit_id,
     flagstocking_id,
+    flagkeep_plusgroup_id,
 	FDMort_id,
 	FDG_id,
 	FDL_id,
@@ -1664,12 +1674,10 @@ typedef enum {
     cpue_cdf_top_p_id,  /** probabilty of an event for negative binomial cdf for "gun" skippers */
 	flux_thresh_id,
 	flux_damp_id,
-	num_migrate_id,
-    multiyr_mig_id,
-    flag_multiyr_type_id,
-    stagger_return_id,
-    stagger_years_id,
-	k_trans_id,
+    //num_migrate_id,  // Now functional group direct attributes
+    //multiyr_mig_id,
+    //flag_multiyr_type_id,
+    k_trans_id,
 	sp_remin_contrib_id,
 	age_structured_prey_id,
 	p_split_id,
@@ -3433,7 +3441,10 @@ typedef struct {
 
     /* Data assimilation weighting */
     double wgt_coefft;
-    
+    int use_resets; /* Whether Atantis should reset it's values based on this, rather than adding in new values */
+    double ResetTol; /* The buffer around the Atlantis value before the reset value is used instead */
+    double total_input;  /* Track of total material added */
+
     /* Timing of start of activity */
     double movetstart;
     int moveInitDone;
@@ -3446,7 +3457,6 @@ typedef struct {
     
 	int isBoxValue;					/* True if the force tracer corresponds to a box value such as eddy value instead of a tracer value */
 	BOX_VALUE_INDEX boxValueIndex;	/* The index of the variable name  - allows for easy expansion later */
-
 
 /*@}*/
 
@@ -3726,6 +3736,7 @@ typedef struct {
 	/*@{*/
 	int flagecon_on; /**< flag indicating economics in use */
 	int flag_fisheries_on; /**< flag indicating fisheries active */
+    int flag_migration_on; /**< flag indicating migration active */
 	/*@}*/
 
 	/**@name
@@ -3782,6 +3793,7 @@ typedef struct {
 	char econprmIfname[BMSLEN]; /**< economics model parameter file */
 	char functionGroupIfname[BMSLEN]; /**< functional group parameter file */
 	char fisheryIfname[BMSLEN]; /**< Fishery parameter file */
+    char migrationIfname[BMSLEN]; /**< Migration parameter file */
 	char CLAMLinkageprmIfname[BMSLEN]; /**< The parameter file for the CLAM linkage code */
 	char brokerLinkageprmIfname[BMSLEN];
 	double clamDay;
@@ -4255,6 +4267,7 @@ typedef struct {
 	int current_icelayer; /* Location reacking - current ice layer in current box */
 
 	double cell_vol; /* Volume of current cell */
+    double avg_cell_vol; /* AVergae cell volume at model start - only needed when initialising some reproduction */
 
 	/* Flags and parameters potentially required by biological and harvesting models */
 	int ecotest;
@@ -4413,6 +4426,10 @@ typedef struct {
     double XRS_cap; /**< X_RS calculation cap for use with dnynamic X_RS - set to 20.0 by Asta */
     
 	int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
+    
+    /** Migration Aging related */
+    double juv_transition_thresh;
+    double mat_transition_thresh;
 
 	/** Rugosity related parameters */
 	double RugCover_Coefft;
@@ -5229,6 +5246,7 @@ typedef struct {
 	 2=do only once a timestep, 3=do once a timestep
 	 and don't reset to minpool */
 	int Bio; /* flag indicating whether flag_id sensitive, 1=yes, 0=no */
+    int Contam; /* flag indication whether a contaminant tracer or not */
 } Namelist;
 
 /*********************************************************************
@@ -5340,6 +5358,7 @@ void ReInitDietData(MSEBoxModel *bm, int b);
 
 double Harvest_How_Much_Fishery_Access(MSEBoxModel *bm, int species, int cohort, int nf, double Wgt);
 
+void Check_Contam_Totals(MSEBoxModel *bm);
 
 /* Box and layer accounting prototypes */
 int diagIndex(DiagInfo *dinfo, int n, char *name);
@@ -5432,7 +5451,6 @@ void freeBMphysInfo(MSEBoxModel *bm);
 void freeBMTracerInfo(MSEBoxModel *bm);
 void freeBMIceInfo(MSEBoxModel *bm);
 void freeBMLandInfo(MSEBoxModel *bm);
-
 
 void modelshutdown(MSEBoxModel *bm);
 int runNextTimeStep(MSEBoxModel *bm);

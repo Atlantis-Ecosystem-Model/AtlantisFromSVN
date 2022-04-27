@@ -214,7 +214,7 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 					/* Check we don't have any duplicate entries */
 					set_keyprm_errfn(quiet);
 					if(skipToKeyEndNoRewind(inputFP,varStr) > 0){
-						quit("Duplicate key found %s\n", varStr);
+						quit("Parse_File: Duplicate key found %s\n", varStr);
 						abort();
 					}
 					fseek(inputFP, filePosition, SEEK_SET);
@@ -958,7 +958,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				/* Check we don't have any duplicate entries */
 				set_keyprm_errfn(quiet);
 				if(skipToKeyEndNoRewind(inputFP,varStr) > 0){
-					quit("Duplicate key found %s\n", varStr);
+					quit("Create_Species_ParamXML: Duplicate key found %s\n", varStr);
 					abort();
 				}
 				fseek(inputFP, filePosition, SEEK_SET);
@@ -978,12 +978,13 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case flagtempsensitive_id:
 				case flagmother_id:
 				case flagrecruit_id:
+                case flagkeep_plusgroup_id:
                 case flagstocking_id:
 				case flagrecpeak_id:
 				case flaglocalrecruit_id:
                 case flagq10eff_id:
                 case flagq10receff_id:
-                case flag_multiyr_type_id:
+                //case flag_multiyr_type_id:
 				case q10_id:
 				case q10_method_id:
 				case q10_optimal_temp_id:
@@ -1176,8 +1177,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
                 case maxtotdepth_id:
 				case homerangerad_id:
 				case rangeoverlap_id:
-                case stagger_years_id:
-				case sp_remin_contrib_id:
+                case sp_remin_contrib_id:
 				case min_O2_id:
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
@@ -1276,6 +1276,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 					speciesStr = strPtr + strlen("mS_");
 					(*strstr(speciesStr, "_T15")) = '\0';
 					break;
+                /*
 				case num_migrate_id:
 					strcpy(strPtr, varStr);
 					speciesStr = strPtr + strlen("flag");
@@ -1296,6 +1297,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
                         
                     (*strstr(speciesStr, "MultiyrMigrate")) = '\0';
                     break;
+                 */
 				default:
 					quit("Create_Species_ParamXML: paramID not found = %d (%s) in switch statement. \n", paramID, speciesParamStructArray[index].tag, fileName);
 					break;

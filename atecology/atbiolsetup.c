@@ -430,6 +430,7 @@ static void Create_Evolution_Parameters(MSEBoxModel *bm);
  */
 
 void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
+    xmlDocPtr inputDoc;
 	char biologyfile[120];
 	int nstock = bm->K_num_stocks_per_sp;
 	int cohort, chrt, pid;
@@ -465,7 +466,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/** Allocate the preload arrays */
 	Allocate_Arrays_Pre_Load(bm, llogfp);
 
-	/* Read biological parameters ***************************************************/
+    /* Read biological parameters ***************************************************/
 	strcpy(biologyfile, bm->bioprmIfname);
 
 
@@ -489,6 +490,26 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		quit("Error in biological parameter file !! \n");
 	}
     
+   /* Read migration parameters from the csv file **********************************/
+    if(bm->flag_migration_on == TRUE){
+        //csv file step
+        if (strcmp(bm->migrationIfname, "") == 0) {
+            Util_Usage();
+        }
+        
+        Create_Migration_Arrays(bm, llogfp);
+        
+        if (Util_Read_Migration_XML(bm, bm->migrationIfname, logfp) == FALSE)  // This is calling the csv file
+            quit("Failed to find migration group file\n");
+        
+        inputDoc = xmlReadFileDestFolder(bm->destFolder, convertedXMLFileName, NULL, 0);  // This is the biology.prm file
+        if (Read_Migration_Information(bm, convertedXMLFileName, inputDoc->children, llogfp) == FALSE) {
+            fprintf(llogfp, "Error in migration parameters called from the biological parameter file !! \n");
+            quit("Error in biological parameter file !! \n");
+        }
+    }
+    
+    /* Complete biological initialisation ******************************************/
  	/* Check the data read in was valid */
 	Check_Input_Data(bm, llogfp);
 
@@ -825,7 +846,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 				for (b = 0; b < bm->nbox; b++) {
 					for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++){
 						for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
-							fprintf(llogfp, "MigBox%s-%d %e\n", FunctGroupArray[sp].groupCode, b, MIGRATION[sp].Box[b][stage][qid]);
+							fprintf(llogfp, "MigBox%s-%d %e\n", FunctGroupArray[sp].groupCode, b, MIGRATION[sp].Box[b][qid]);
 						}
 					}
 					for (k = 0; k < FunctGroupArray[sp].numMoveEntries; k++) {
@@ -906,7 +927,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	// Leave in - loggin data.
 	//	sp = FVB_id;
-	//	b = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
+	//	b = FunctGroupArray[sp]num_migrate;
 	//
 	//	for (i = 0; i < b; i++) {
 	//
@@ -1209,6 +1230,7 @@ void Set_Tracer_Index(MSEBoxModel* bm, FILE *llogfp) {
 		Tolflag[id] = 0;
 		Bioflag[id] = 0;
 		Activeflag[id] = 0;
+        Contamflag[id] = 0;
 	}
 	for (ij = 0; ij < nTrSize; ij++) {
 		id = trIndex(bm->tinfo, bm->ntracer, trnamelist[ij].name);
@@ -1230,12 +1252,14 @@ void Set_Tracer_Index(MSEBoxModel* bm, FILE *llogfp) {
 		Fluxflag[id] = trnamelist[ij].Flux;
 		Tolflag[id] = trnamelist[ij].Tol;
 		Bioflag[id] = trnamelist[ij].Bio;
+        Contamflag[id] = trnamelist[ij].Contam;
 
 		sprintf(Varname[id + numwcvar], "%s %s", trnamelist[ij].name, "in sm");
 
 		Fluxflag[id + numwcvar] = trnamelist[ij].Flux;
 		Tolflag[id + numwcvar] = trnamelist[ij].Tol;
 		Bioflag[id + numwcvar] = trnamelist[ij].Bio;
+        Contamflag[id + numwcvar] = trnamelist[ij].Contam;
 	}
 	fflush(stdout);
 	return;
@@ -1268,6 +1292,7 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
 		Fluxflag[id + 2 * numwcvar] = epinamelist[ij].Flux;
 		Tolflag[id + 2 * numwcvar] = epinamelist[ij].Tol;
 		Bioflag[id + 2 * numwcvar] = epinamelist[ij].Bio;
+        Contamflag[id + 2 * numwcvar] = epinamelist[ij].Contam;
 
 	}
 
@@ -1301,6 +1326,7 @@ void Set_Land_Index(MSEBoxModel* bm, FILE *llogfp) {
 		Fluxflag[id + 2 * numwcvar + numepivar] = landnamelist[ij].Flux;
 		Tolflag[id + 2 * numwcvar + numepivar] = landnamelist[ij].Tol;
 		Bioflag[id + 2 * numwcvar + numepivar] = landnamelist[ij].Bio;
+        Contamflag[id + 2 * numwcvar + numepivar] = landnamelist[ij].Contam;
 
 	}
 
@@ -1467,8 +1493,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
  *	TODO: Check if this can be called from within Ecology_init.
  */
 void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
-    int ij, n, sp, k, flag_sp, sp_stock_type, stock_id, nreg, qid,  leave_stage, leave_day,
-    ns, sn, rn, den, give_warn, alert_msg, fished_chrt, stage, pid, migID = 0;
+    int ij, n, sp, k, flag_sp, sp_stock_type, stock_id, nreg, qid, leave_day, ns, sn, rn, den, give_warn, alert_msg, fished_chrt, stage, pid;
     //int num_mig;
 	int ncells = bm->nbox;
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
@@ -1554,7 +1579,6 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			/* Include any migration into the model after the model starts */
 			if (flag_sp) {
 				vertebratesActive = TRUE;
-                //num_mig = FunctGroupArray[sp].speciesParams[num_migrate_id];
 
 				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 					anycounted = 0;
@@ -1613,9 +1637,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 					}
 
 					for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
-                        migID = MIGRATION[sp].migrationID[n][qid];
-                        leave_stage = MIGRATION[sp].leave_stage_prm[n][migID];
-                        leave_day = MIGRATION[sp].Leave_Now[leave_stage][qid];
+                        leave_day = MIGRATION[sp].Leave_Now[qid];
                         
                         /* Check to see if actually need to scrub out entires where won't have migrated yet */
                         if ((sp_abund > bm->min_dens) && (leave_day > 0) && MIGRATION[sp].DEN[n][qid]) {
@@ -1624,23 +1646,23 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
                             MIGRATION[sp].DEN[n][qid] = 0;
                         }
                         
-                        bm->totbiom[sp] += MIGRATION[sp].survival[stage][migID] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
+                        bm->totbiom[sp] += MIGRATION[sp].survival[qid] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
 								+ MIGRATION[sp].RN[n][qid]));
-						bm->totagepop[sp][n] += MIGRATION[sp].survival[stage][migID] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
+						bm->totagepop[sp][n] += MIGRATION[sp].survival[qid] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
 						        + MIGRATION[sp].RN[n][qid]));
 
 						/**
 						fprintf(llogfp,"%s-%d qid: %d, stage: %d, totbiom: %f, FSM: %f, DEN: %f, SN: %f, RN: %f\n", 
-							FunctGroupArray[sp].groupCode, n, qid, stage, bm->totbiom[sp], MIGRATION[sp].survival[stage][migID], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid]);
+							FunctGroupArray[sp].groupCode, n, qid, stage, bm->totbiom[sp], MIGRATION[sp].survival[qid], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid]);
 						**/
 
                         sp_abund += MIGRATION[sp].DEN[n][qid];
 
 						if (n == fished_chrt) {
-							bm->calcNstart[sp][hist_id] += MIGRATION[sp].survival[stage][migID] * MIGRATION[sp].DEN[n][qid];
+							bm->calcNstart[sp][hist_id] += MIGRATION[sp].survival[qid] * MIGRATION[sp].DEN[n][qid];
 						}
 
-						bm->calcNstartPerPred[sp][hist_id] += MIGRATION[sp].survival[stage][migID] * MIGRATION[sp].DEN[n][qid];
+						bm->calcNstartPerPred[sp][hist_id] += MIGRATION[sp].survival[qid] * MIGRATION[sp].DEN[n][qid];
 
 						if (MIGRATION[sp].DEN[n][qid] > bm->min_dens) {
 							anycounted++;
@@ -1819,8 +1841,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 				stage = FunctGroupArray[fgIndex].cohort_stage[cohort];
 				for (qid = 0; qid < MIGRATION[fgIndex].num_in_queue; qid++) {
-					bm->totbiom[fgIndex] += MIGRATION[fgIndex].survival[stage][migID] * MIGRATION[fgIndex].DEN[cohort][qid];
-					bm->totagepop[fgIndex][cohort] += MIGRATION[fgIndex].survival[stage][migID] * MIGRATION[fgIndex].DEN[cohort][qid];
+					bm->totbiom[fgIndex] += MIGRATION[fgIndex].survival[qid] * MIGRATION[fgIndex].DEN[cohort][qid];
+					bm->totagepop[fgIndex][cohort] += MIGRATION[fgIndex].survival[qid] * MIGRATION[fgIndex].DEN[cohort][qid];
 				}
 			}
 		}
@@ -2197,6 +2219,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 	i_free1d(Fluxflag);
 	i_free1d(Tolflag);
 	i_free1d(Bioflag);
+    i_free1d(Contamflag);
 
 	i_free1d(Activeflag);
 	i_free1d(DiagFluxflag);
@@ -2205,7 +2228,8 @@ void Ecology_Free(MSEBoxModel *bm) {
 	i_free1d(DiagBioflag);
 	i_free1d(DiagActiveflag);
 
-	printf("freeing VERT arrays\n");
+	if (verbose > 0)
+		printf("freeing VERT arrays\n");
 
 	free2d(VERTabund_check);
 
@@ -2216,12 +2240,14 @@ void Ecology_Free(MSEBoxModel *bm) {
 		free3d(BEDchange);
 	free1d(BED_scale);
 
-	printf("freeing distribution arrays\n");
+	if (verbose > 0)
+		printf("freeing distribution arrays\n");
 
 	free3d(cysts);
 	i_free2d(counted);
     
-    printf("freeing consumption related arrays\n");
+    if (verbose > 0)
+		printf("freeing consumption related arrays\n");
     
 	free2d(CATCHEATINGinfo);
 	free2d(CATCHGRAZEinfo);
@@ -2240,7 +2266,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 	i_free2d(nSTOCK);
 
 	if (verbose > 0)
-	printf("freeing recruitment arrays\n");
+		printf("freeing recruitment arrays\n");
 
 	free3d(PREYinfo);
 	free3d(pSTOCK);
@@ -2255,14 +2281,16 @@ void Ecology_Free(MSEBoxModel *bm) {
     i_free1d(tsRecruitsid);
     i_free1d(bleaching_has_occurred);
 
-	printf("freeing salt and pH change arrays\n");
+	if (verbose > 0)
+		printf("freeing salt and pH change arrays\n");
 
 	if(bm->flagsaltchange)
 		free2d(Schange);
 	if(bm->flagpHchange)
 		free2d(PHchange);
 
-	printf("freeing accpount keepint and tracking arrays\n");
+	if (verbose > 0)
+		printf("freeing tracker arrays\n");
 
 	i_free2d(shiftVERTON);
 	free1d(sizeMinMax);
@@ -2276,7 +2304,8 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free2d(tempdistrib);
 	free2d(totden);
 
-	printf("freeing tot arrays\n");
+	if (verbose > 0)
+		printf("freeing tot arrays\n");
 
 	free3d(totrecruit);
 	free1d(bm->tot_SSB);
@@ -2284,12 +2313,14 @@ void Ecology_Free(MSEBoxModel *bm) {
 	if(Vchange_max_num > 0)
 		free3d(Vchange);
 
-	printf("Free variable info\n");
+	if(verbose > 0)
+		printf("Free variable info\n");
 
 	c_free2d(Varname);
 	c_free2d(DiagVarname);
 
-	printf("Free coastal degradation and invader arrays\n");
+	if(verbose > 0)
+		printf("Free coastal degradation and invader arrays\n");
 
 	free1d(Box_degradedi);
 
@@ -2300,37 +2331,45 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free5d(LinearMortChange);
 	i_free3d(numMortChanges);
 
-	printf("Free diet info\n");
+	if(verbose > 1)
+		printf("Free diet info\n");
 
 	free4d(spPreyAvail);
 	free5d(DIET_check);
 
-    printf("Free EMBRYO data structure\n");
+    if(verbose > 1)
+		printf("Free EMBRYO data structure\n");
 	// Free EMBRYO data structure
 	Free_Embryo(bm);
 	
 	/* Free up the external scaling memory */
-    printf("Free external scaling\n");
+	if(verbose > 1)
+		printf("Free external scaling\n");
 	Free_Imposed_Recruits(bm);
 	if (bm->use_external_scaling) {
 		Free_Scalar_Prop(bm, bm->externalBiologyInput);
 	}
 
 	// Free MIGRATION data structure
-    printf("Free MIGRATION data structure\n");
+    if(verbose > 1)
+		printf("Free MIGRATION data structure\n");
 	Free_Migration(bm);
 
 	// Free DNA data structure
-    printf("Free EVOLUTION data structure\n");
+    if(verbose > 1)
+		printf("Free EVOLUTION data structure\n");
 	Free_Evolution(bm);
 
 	// Free Coral Reef data structure
-    printf("Free coral reef data structure\n");
+    if(verbose > 1)
+		printf("Free coral reef data structure\n");
 	Free_CoralReef(bm);
 
 	if(bm->track_contaminants){
-        printf("Free contaminant data structure\n");
-		Free_Contaiminants(bm);
+        if(verbose > 1) {
+            printf("Free contaminant data structure\n");
+        }
+		Free_Contaminants(bm);
 	}
 
 	return;
@@ -2344,43 +2383,42 @@ void Ecology_Free(MSEBoxModel *bm) {
 void Free_Migration(MSEBoxModel *bm) {
 	int sp;
 
-	if(verbose > 0)
+    if(verbose > 0) {
 		printf("Free Migration info\n");
+    }
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         
         i_free1d(MIGRATION[sp].ActualMigrator);
         
+        //Migration queue
+        
         free2d(MIGRATION[sp].aging);
-		i_free2d(MIGRATION[sp].EndDay);
-        i_free2d(MIGRATION[sp].StartDay);
-        i_free2d(MIGRATION[sp].Leave_Now);
-        i_free2d(MIGRATION[sp].Return_Now);
-        i_free2d(MIGRATION[sp].Period);
-        i_free2d(MIGRATION[sp].Return_Period);
-        i_free2d(MIGRATION[sp].Leave_Period);
-        i_free2d(MIGRATION[sp].YearsAway);
+        i_free1d(MIGRATION[sp].Leave_Now);
+        i_free1d(MIGRATION[sp].Return_Now);
+        i_free1d(MIGRATION[sp].Return_Period);
+        i_free1d(MIGRATION[sp].Leave_Period);
+        i_free1d(MIGRATION[sp].MinYearsAway);
+        i_free1d(MIGRATION[sp].MaxYearsAway);
+        i_free1d(MIGRATION[sp].IsAnnualMigration);
+        i_free1d(MIGRATION[sp].start_return_chrt);
+        i_free1d(MIGRATION[sp].start_cohort);
+        i_free2d(MIGRATION[sp].cohort_migrating);
         
-        i_free2d(MIGRATION[sp].returnstock);
+        i_free1d(MIGRATION[sp].returnstock);
         i_free2d(MIGRATION[sp].all_go);
-        free2d(MIGRATION[sp].survival);
-        free2d(MIGRATION[sp].growth);
+        free1d(MIGRATION[sp].survival);
+        free1d(MIGRATION[sp].growth);
+        free1d(MIGRATION[sp].num_stagger);
+        i_free2d(MIGRATION[sp].Stagger);
         
-        i_free2d(MIGRATION[sp].AgeMigrationCheckDone);
-        i_free2d(MIGRATION[sp].return_stage_prm);
-        i_free2d(MIGRATION[sp].leave_stage_prm);
-        i_free2d(MIGRATION[sp].use_stage_prm_done);
-        i_free2d(MIGRATION[sp].migrationID);
-        i_free2d(MIGRATION[sp].start_return_chrt);
-        i_free2d(MIGRATION[sp].end_return_chrt);
-        
-        free2d(MIGRATION[sp].num_aging_event);
+        free1d(MIGRATION[sp].num_aging_event);
         free2d(MIGRATION[sp].current_pop_ratio);
         free3d(MIGRATION[sp].pop_ratio);
         free2d(MIGRATION[sp].prop_mig);
         free1d(MIGRATION[sp].totprop_mig);
         free2d(MIGRATION[sp].recruit);
-
+        
         free2d(MIGRATION[sp].DEN);
         free2d(MIGRATION[sp].SN);
         free2d(MIGRATION[sp].RN);
@@ -2389,11 +2427,28 @@ void Free_Migration(MSEBoxModel *bm) {
         free2d(MIGRATION[sp].MigYOY_SN);
         free2d(MIGRATION[sp].MigYOY_RN);
         
-        free3d(MIGRATION[sp].Box);
+        free2d(MIGRATION[sp].Box);
 
         free2d(MIGRATION[sp].InitDEN);
         free2d(MIGRATION[sp].InitSN);
         free2d(MIGRATION[sp].InitRN);
+        
+        i_free1d(MIGRATION[sp].yrs_to_age_pre_model);
+        i_free1d(MIGRATION[sp].end_pt);
+        
+        // Parameter vectors
+        free3d(MIGRATION[sp].Box_Prm);
+        i_free2d(MIGRATION[sp].StartDay_Prm);
+        i_free2d(MIGRATION[sp].EndDay_Prm);
+        i_free2d(MIGRATION[sp].Leave_Period_Prm);
+        i_free2d(MIGRATION[sp].Return_Period_Prm);
+        i_free2d(MIGRATION[sp].MinYearsAway_Prm);
+        i_free2d(MIGRATION[sp].MaxYearsAway_Prm);
+        i_free2d(MIGRATION[sp].IsAnnualMigration_Prm);
+        free2d(MIGRATION[sp].survival_Prm);
+        free2d(MIGRATION[sp].growth_Prm);
+        i_free2d(MIGRATION[sp].returnstock_Prm);
+        i_free3d(MIGRATION[sp].Stagger_Prm);
 
 	}
 
@@ -2559,6 +2614,7 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp) {
 	Fluxflag = (int *) i_alloc1d(totalNumberDynVars);
 	Tolflag = (int *) i_alloc1d(totalNumberDynVars);
 	Bioflag = (int *) i_alloc1d(totalNumberDynVars);
+    Contamflag = (int *) i_alloc1d(totalNumberDynVars);
 	Activeflag = (int *) i_alloc1d(totalNumberDynVars);
 	DiagFluxflag = (int *) i_alloc1d(totalNumberDiagVars);
 	DiagTolflag = (int *) i_alloc1d(totalNumberDiagVars);
@@ -3330,7 +3386,7 @@ void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int stageIndex)
 	int qid;
 	char str[STRLEN];
 
-	int counter = (int) (FunctGroupArray[speciesIndex].speciesParams[num_migrate_id]);
+	int counter = FunctGroupArray[speciesIndex].num_migrate;
 
 	//
 	//    if(FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS)
@@ -3339,7 +3395,7 @@ void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int stageIndex)
 
 	// Check thge migration information.
 	for (qid = 0; qid < counter; qid++) {
-		if (MIGRATION[speciesIndex].StartDay[stageIndex][qid] > MIGRATION[speciesIndex].EndDay[stageIndex][qid]) {
+		if (MIGRATION[speciesIndex].StartDay_Prm[stageIndex][qid] > MIGRATION[speciesIndex].EndDay_Prm[stageIndex][qid]) {
 			sprintf(
 					str,
 					"atBiology checkMigraionData(): you have %s leaving one year and returning the next. Note those beginning outside model domain not accounted for yet - need to add code for this.\n",

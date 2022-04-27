@@ -839,7 +839,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 	int va50 = (int) (FunctGroupArray[sp].speciesParams[Age50pcntV_id]);
 	int va95 = (int) (FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
 	int nageclass = FunctGroupArray[sp].numCohortsXnumGenes * FunctGroupArray[sp].ageClassSize;
-	int nagemat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
+	int nagemat = (int)(FunctGroupArray[sp].speciesParams[age_mat_id]);
 	int sp_AgeClassSize = FunctGroupArray[sp].ageClassSize;
 	int cmaxsize = bm->K_num_size - 1;
 

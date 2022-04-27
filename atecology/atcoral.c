@@ -524,7 +524,7 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
         bleaching_has_occurred[guild] = 1;
         
         /**
-         //if((bm->current_box == bm->checkbox) && (guild == 56)){
+         //if(bm->current_box == bm->checkbox){
         fprintf(llogfp, "Time: %e box%d-%d %s-%d mort: %e lost_biom: %e dead_biom: %e current_SALT: %e min_bleach_salt_sp: %e, max_bleach_salt_sp: %e bleaching_has_occurred: %d\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].mortality[cohort], lost_biom, dead_biom, current_SALT, min_bleach_salt_sp, max_bleach_salt_sp, bleaching_has_occurred[guild]);
          //}
          **/

@@ -90,6 +90,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_RECPEAK", flagrecpeak_id, "^flagrecpeak", integer_check, 1.0, SP_VERTS },
 		{ "FLAG_LOCALRECRUIT", flaglocalrecruit_id, "^flaglocalrecruit", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_Stocking", flagstocking_id, "^flagstocking", binary_check, 1.0, SP_AGE_STRUCTURED },
+        { "FLAG_PlusGroup", flagkeep_plusgroup_id, "^flagkeep_plusgroup", binary_check, 1.0, SP_AGE_STRUCTURED },
 		{ "Recruitment_Function_PERIOD", Recruit_Period_id, "^Recruit_Period", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "Recruitment_Function_TIME", Recruit_Time_id, "_Recruit_Time$", integer_check, 1.0, SP_AGE_STRUCTURED },
         { "Recruitment_Entry", cohort_recruit_entry_id, "_cohort_recruit_entry$", integer_check, 1.0, SP_AGE_STRUCTURED },
@@ -321,12 +322,6 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "MIN_O2", min_O2_id, "_min_O2$", no_checking, 1.0, SP_NOT_DET },
         { "FLAG_K_MOVE_O2_CONST", K_o2_const_id, "_K_o2_const$", no_checking, 1.0, SP_NOT_DET },
 
-		/** Migration parameters */
-		{ "NUM_MIGRATIONS", num_migrate_id, "Migrate$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
-        { "NUM_MULTIMIGS", multiyr_mig_id, "MultiyrMigrate$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
-        { "STAGGER_YEARS", stagger_years_id, "_StaggerYears$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
-        { "FLAG_MULTIMIGS_TYPE", flag_multiyr_type_id, "^FlagMultiyrMigType_", integer_check, 1.0, SP_HORIZONATAL_MOVE },
-        
 		/** Home range values */
 		{ "FLAG_CHANNEL", flagchannel_id, "", binary_check, 1.0, SP_VERTS }, //TODO This is never used in this code. fix.
 		{ "HOME_RANGE_RADIUS", homerangerad_id, "_homerangerad$", no_checking, 1.0, SP_VERTS_HOME_RANGE },
@@ -1203,6 +1198,9 @@ int Util_XML_Get_Value_Integer(char *fileName, int type, int localecotest, int i
 	xmlNodePtr attributeNode;
     
 	attributeNode = Util_XML_Get_Node(type, parent, valueName);
+    
+    //if (verbose > 2)
+    //    printf("Util_XML_Get_Value_Integer reading %s\n", valueName);
 
 	if (attributeNode == NULL) {
 		if (isRequired == TRUE)
@@ -1215,7 +1213,7 @@ int Util_XML_Get_Value_Integer(char *fileName, int type, int localecotest, int i
 	value = Util_XML_Get_Node_Value_Int(fileName, ATLANTIS_ATTRIBUTE, attributeNode);
 
 	if (verbose > 2)
-		printf("value = %d\n", value);
+		printf("Util_XML_Get_Value_Integer %s value = %d\n", valueName, value);
 
 	/* Check the values */
 	Check_Value(valueName, value, entry_type, valueName);
@@ -1311,7 +1309,7 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 				/* Check there isn't a duplicate value */
 				set_keyprm_errfn(quiet);
 				if(skipToKeyEndNoRewind(infile,varstr) < 0){
-					quit("Duplicate key found %s\n", varstr);
+					quit("Util_XML_Parse_Create_Node: Duplicate key found %s\n", varstr);
 				}
 
 				valuestr = strtok(NULL, seps);
@@ -2171,7 +2169,7 @@ int skipToKeyEndNoRewind(FILE *fp, char *key)
 		return(0);
 
 
-    quit("Duplicate key found %s\n", key);
+    //quit("skipToKeyEndNoRewind: Duplicate key found %s\n", key);
 
 
     return(1);

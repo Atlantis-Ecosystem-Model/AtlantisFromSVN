@@ -69,7 +69,7 @@ extern int nLandSize;
  *	@bio
  *
  */
-static void Add_Tracer(Namelist **tracerArray, int index, char *name, int *tracerIndex, int flux, int tol, int bio) {
+static void Add_Tracer(Namelist **tracerArray, int index, char *name, int *tracerIndex, int flux, int tol, int bio, int contam) {
 	if (name == NULL) {
 		(*tracerArray)[index].index = NULL;
 	} else {
@@ -80,6 +80,7 @@ static void Add_Tracer(Namelist **tracerArray, int index, char *name, int *trace
 	(*tracerArray)[index].Bio = bio;
 	(*tracerArray)[index].Flux = flux;
 	(*tracerArray)[index].Tol = tol;
+    (*tracerArray)[index].Contam = contam;
     
 }
 
@@ -215,12 +216,12 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 	trnamelist = (Namelist *) malloc((size_t)size * sizeof(Namelist));
 	nTrSize = size - 1;
 
-	Add_Tracer(&trnamelist, index++, "water", &Water_i, 0, 0, 0);
-	Add_Tracer(&trnamelist, index++, "salt", &Salinity_i, 0, 0, 0);
+	Add_Tracer(&trnamelist, index++, "water", &Water_i, 0, 0, 0, 0);
+	Add_Tracer(&trnamelist, index++, "salt", &Salinity_i, 0, 0, 0, 0);
     
     if(bm->flag_pollutant_impacts == TRUE){
-        Add_Tracer(&trnamelist, index++, "noise_pollution", &Noise_Pollution_i, 0, 0, 0);
-        Add_Tracer(&trnamelist, index++, "light_pollution", &Light_Pollution_i, 0, 0, 0);
+        Add_Tracer(&trnamelist, index++, "noise_pollution", &Noise_Pollution_i, 0, 0, 0, 0);
+        Add_Tracer(&trnamelist, index++, "light_pollution", &Light_Pollution_i, 0, 0, 0, 0);
     }
 
 	/* Light adaptation tracers */
@@ -228,11 +229,11 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 		if (FunctGroupArray[fgIndex].groupType == SM_PHY || FunctGroupArray[fgIndex].groupType == LG_PHY
 				|| FunctGroupArray[fgIndex].groupType == MICROPHTYBENTHOS) {
 			sprintf(str, "Light_Adaptn_%s", FunctGroupArray[fgIndex].groupCode);
-			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].Light_Adaptn_TracerID, 0, 0, 0);
+			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].Light_Adaptn_TracerID, 0, 0, 0, 0);
 		}
 		if (FunctGroupArray[fgIndex].groupType == DINOFLAG && FunctGroupArray[fgIndex].speciesParams[flag_id]) {
 			sprintf(str, "Light_Adaptn_%s", FunctGroupArray[fgIndex].groupCode);
-			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].Light_Adaptn_TracerID, 0, 0, 0);
+			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].Light_Adaptn_TracerID, 0, 0, 0, 0);
 
 		}
 	}
@@ -245,14 +246,14 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 			case AGE_STRUCTURED:
 				sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
 
-				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 1, 0, 0);
+				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 1, 0, 0, 0);
 
 				break;
 			case AGE_STRUCTURED_BIOMASS:
 				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 					sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].name, cohort + 1);
 
-					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1);
+					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1, 0);
 				}
 				break;
 			case BIOMASS:
@@ -270,12 +271,12 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 				//}
 
 				if (FunctGroupArray[fgIndex].groupType == CARRION) {
-					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, 3, 0);
+					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, 3, 0, 0);
 
 				} else if (FunctGroupArray[fgIndex].groupType == LAB_DET || FunctGroupArray[fgIndex].groupType == REF_DET) {
-					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, 1, 0);
+					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, 1, 0, 0);
 				} else {
-					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
+					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1, 0);
 				}
 
 				//printf(" Added tracer for %s\n", str);
@@ -290,7 +291,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		if (FunctGroupArray[fgIndex].isSiliconDependant && (FunctGroupArray[fgIndex].groupType != SPONGE)) {
 			sprintf(str, "%s_S", FunctGroupArray[fgIndex].name);
-			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].secondNutrientTracerIndex, 0, 1, 1);
+			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].secondNutrientTracerIndex, 0, 1, 1, 0);
 			FunctGroupArray[fgIndex].secondNutrient = X_SiN;
 		}
 
@@ -305,7 +306,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 
 				sprintf(str, "%s%d_StructN", FunctGroupArray[fgIndex].name, cohort + 1);
-				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].structNTracers[cohort], 0, 2, 1);
+				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].structNTracers[cohort], 0, 2, 1, 0);
 			}
 		}
 
@@ -316,7 +317,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 
 				sprintf(str, "%s%d_ResN", FunctGroupArray[fgIndex].name, cohort + 1);
-				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].resNTracers[cohort], 0, 2, 1);
+				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].resNTracers[cohort], 0, 2, 1, 0);
 			}
 		}
 
@@ -327,7 +328,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 
 				sprintf(str, "%s%d_Nums", FunctGroupArray[fgIndex].name, cohort + 1);
-				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].NumsTracers[cohort], 0, 3, 1);
+				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].NumsTracers[cohort], 0, 3, 1, 0);
 			}
 		}
 
@@ -338,7 +339,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 		if (strcmp(PhysioChemArray[fgIndex].name, "") != 0) {
 			sprintf(str, "%s", PhysioChemArray[fgIndex].name);
 			Add_Tracer(&trnamelist, index++, str, PhysioChemArray[fgIndex].tracerIndex, PhysioChemArray[fgIndex].diagFlux, PhysioChemArray[fgIndex].diagTol,
-					PhysioChemArray[fgIndex].diagBiol);
+					PhysioChemArray[fgIndex].diagBiol, 0);
 		}
 	}
 
@@ -352,18 +353,18 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 					if((FunctGroupArray[fgIndex].numCohortsXnumGenes) > 1){
 						for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++){
 							sprintf(str, "N_to_P_%s%d", FunctGroupArray[fgIndex].name, cohort + 1);
-							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[cohort][p_id], 2, FunctGroupArray[fgIndex].diagTol, 0);
+							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[cohort][p_id], 2, FunctGroupArray[fgIndex].diagTol, 0, 0);
 
 							sprintf(str, "N_to_C_%s%d", FunctGroupArray[fgIndex].name, cohort + 1);
-							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[cohort][c_id], 2, FunctGroupArray[fgIndex].diagTol, 0);
+							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[cohort][c_id], 2, FunctGroupArray[fgIndex].diagTol, 0, 0);
 
 						}
 					}else{
 						sprintf(str, "N_to_P_%s", FunctGroupArray[fgIndex].name);
-						Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[0][p_id], 2, FunctGroupArray[fgIndex].diagTol, 0);
+						Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[0][p_id], 2, FunctGroupArray[fgIndex].diagTol, 0, 0);
 
 						sprintf(str, "N_to_C_%s", FunctGroupArray[fgIndex].name);
-						Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[0][c_id], 2, FunctGroupArray[fgIndex].diagTol, 0);
+						Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[0][c_id], 2, FunctGroupArray[fgIndex].diagTol, 0, 0);
 					}
 				}
 			}
@@ -381,25 +382,25 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 							for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 								sprintf(str, "%s%d_%s", FunctGroupArray[fgIndex].name, cohort + 1, bm->contaminantStructure[contamIndex]->contaminant_name);
-								Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, 4, 0);  // By making tolflag 4 it does mean it won't be setting the time step size
+								Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0, 1);
                                 sprintf(str, "%s%d_Prop_%s", FunctGroupArray[fgIndex].name, cohort + 1, bm->contaminantStructure[contamIndex]->contaminant_name);
-                                Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contamPropTracers[cohort][contamIndex], 0, 4, 0);  // By making tolflag 4 it does mean it won't be setting the time step size
+                                Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contamPropTracers[cohort][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0, 1);
 							}
 						} else {
 							sprintf(str, "%s_%s", FunctGroupArray[fgIndex].name, bm->contaminantStructure[contamIndex]->contaminant_name);
-							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[0][contamIndex], 0, 4, 0);  // By making tolflag 4 it does mean it won't be setting the time step size
+							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[0][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0, 1);
                             sprintf(str, "%s_Prop_%s", FunctGroupArray[fgIndex].name, bm->contaminantStructure[contamIndex]->contaminant_name);
-                            Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contamPropTracers[0][contamIndex], 0, 4, 0);  // By making tolflag 4 it does mean it won't be setting the time step size
+                            Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].contamPropTracers[0][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0, 1);
 
 						}
 					}
 				}
 			}
-			Add_Tracer(&trnamelist, index++, bm->contaminantStructure[contamIndex]->contaminant_name, &bm->contaminantStructure[contamIndex]->contaminant_tracer, 0, 4, 0);
+			Add_Tracer(&trnamelist, index++, bm->contaminantStructure[contamIndex]->contaminant_name, &bm->contaminantStructure[contamIndex]->contaminant_tracer, 0, 1, 0, 1);
 		}
 	}
 
-	Add_Tracer(&trnamelist, index++, NULL, NULL, 0, 0, 0);
+	Add_Tracer(&trnamelist, index++, NULL, NULL, 0, 0, 0, 0);
 
 	if ((index - 1) != nTrSize) {
 		quit("ERROR: Build_TrName_NameList - Mismatch in the number of tracers we are expected and the number we have built. We are expecting %d, but we have built %d tracers\n", nTrSize, index);
@@ -475,7 +476,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 				// Allow for multiple cohorts so can have age structure reefs and multiple macrophyte pools
 				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 					sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].name, cohort + 1);
-					Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1);
+					Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1, 0);
 				}
 				break;
 			case BIOMASS:
@@ -483,11 +484,11 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 					// Allow for multiple cohorts so can have age structure reefs and multiple macrophyte pools
 					for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++) {
 						sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].name, cohort + 1);
-						Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1);
+						Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1, 0);
 					}
 				}else{
 					sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
-					Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
+					Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1, 0);
 				}
 				break;
 			case AGE_STRUCTURED:
@@ -498,7 +499,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 
 		if (FunctGroupArray[fgIndex].isCover == TRUE) {
 			sprintf(str, "%s_Cover", FunctGroupArray[fgIndex].name);
-			Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].CoverTracer, 1, 0, 0);
+			Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].CoverTracer, 1, 0, 0, 0);
 		}
 	
 	}
@@ -511,17 +512,17 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 					if((FunctGroupArray[fgIndex].numCohortsXnumGenes) > 1){
 						for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohortsXnumGenes; cohort++){
 							sprintf(str, "N_to_P_%s%d", FunctGroupArray[fgIndex].name, cohort + 1);
-							Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[cohort][p_id], 2, FunctGroupArray[fgIndex].diagTol, 0);
+							Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[cohort][p_id], 2, FunctGroupArray[fgIndex].diagTol, 0, 0);
 
 							sprintf(str, "N_to_C_%s%d", FunctGroupArray[fgIndex].name, cohort + 1);
-							Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[cohort][c_id], 2, FunctGroupArray[fgIndex].diagTol, 0);
+							Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[cohort][c_id], 2, FunctGroupArray[fgIndex].diagTol, 0, 0);
 						}
 					}else{
 						sprintf(str, "N_to_P_%s", FunctGroupArray[fgIndex].name);
-						Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[0][p_id], 2, FunctGroupArray[fgIndex].diagTol, 0);
+						Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[0][p_id], 2, FunctGroupArray[fgIndex].diagTol, 0, 0);
 
 						sprintf(str, "N_to_C_%s", FunctGroupArray[fgIndex].name);
-						Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[0][c_id], 2, FunctGroupArray[fgIndex].diagTol, 0);
+						Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[0][c_id], 2, FunctGroupArray[fgIndex].diagTol, 0, 0);
 					}
 				}
 			}
@@ -537,15 +538,15 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 
 						for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 							sprintf(str, "%s%d_%s", FunctGroupArray[fgIndex].name, cohort + 1, bm->contaminantStructure[contamIndex]->contaminant_name);
-							Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, 4, 0);
+							Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[cohort][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0, 1);
                             sprintf(str, "%s%d_Prop_%s", FunctGroupArray[fgIndex].name, cohort + 1, bm->contaminantStructure[contamIndex]->contaminant_name);
-                            Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contamPropTracers[cohort][contamIndex], 0, 4, 0);  // By making tolflag 4 it does mean it won't be setting the time step size
+                            Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contamPropTracers[cohort][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0, 1);
 						}
 					} else {
 						sprintf(str, "%s_%s", FunctGroupArray[fgIndex].name, bm->contaminantStructure[contamIndex]->contaminant_name);
-						Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[0][contamIndex], 0, 4, 0);
+						Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contaminantTracers[0][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0, 1);
                         sprintf(str, "%s_Prop_%s", FunctGroupArray[fgIndex].name, bm->contaminantStructure[contamIndex]->contaminant_name);
-                        Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contamPropTracers[0][contamIndex], 0, 4, 0);  // By making tolflag 4 it does mean it won't be setting the time step size
+                        Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].contamPropTracers[0][contamIndex], 0, FunctGroupArray[fgIndex].diagTol, 0, 1);  
 					}
 				}
 			}
@@ -553,7 +554,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 	}
 
 
-	Add_Tracer(&epinamelist, index++, NULL, NULL, 0, 0, 0);
+	Add_Tracer(&epinamelist, index++, NULL, NULL, 0, 0, 0, 0);
 
 }
 
@@ -570,8 +571,8 @@ void Build_LAND_NameList(MSEBoxModel *bm) {
 
 	nLandSize = size - 1;
 
-	Add_Tracer(&landnamelist, index++, "Soil", &Soil_i, 0, 0, 0);
-	Add_Tracer(&landnamelist, index++, NULL, NULL, 0, 0, 0);
+	Add_Tracer(&landnamelist, index++, "Soil", &Soil_i, 0, 0, 0, 0);
+	Add_Tracer(&landnamelist, index++, NULL, NULL, 0, 0, 0, 0);
 }
 
 /**

@@ -122,6 +122,7 @@ extern double *****LinearMortChange;
 extern int *Fluxflag; /* Flag vector for diagonostic tracers, 1=yes, 0=no */
 extern int *Tolflag; /* Flag vector for tolerance checking variables, 1=yes, 0=no*/
 extern int *Bioflag; /* Flag vector for flag_id checking variables, 1=yes, 0=no*/
+extern int *Contamflag; /* Flag vector to signify a contaminant, 1=yes, 0=no*/
 extern int *Activeflag; /* Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
 extern int *DiagFluxflag; /* Diagnostics - Flag vector for diagonostic tracers, 1=yes, 0=no */
 extern int *DiagTolflag; /* Diagnostics - Flag vector for tolerance checking variables, 1=yes, 0=no*/
@@ -212,17 +213,21 @@ extern double ****spPreyAvail; /** Information about prey availbility for predat
 
 /* For setup */
 void Create_Update_XRS(MSEBoxModel *bm, FILE *llogfp);
+void Create_Migration_Arrays(MSEBoxModel *bm, FILE *llogfp);
 void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Check_Migration(MSEBoxModel *bm);
 void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int stageIndex);
 void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp);
 void Init_Migration_Age_Check(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp);
 
+int Util_Read_Migration_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp);
 int Read_Biology_Stock_Parameters(MSEBoxModel *bm, char *filename);
+int Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, FILE *llogfp);
 
 /*  For main biology code and daily migration code */
 void Check_Gape(MSEBoxModel *bm, FILE *llogfp);
+double Get_Proportion_Aging(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp);
 
 void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);

@@ -847,7 +847,7 @@ void Check_Layer_Initial_Biomass(MSEBoxModel *bm){
  */
 void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 
-	int ij, k, n, sp, nreg, flagstockout;
+	int ij, k, sp, nreg, flagstockout;
 	int ncells = bm->nbox;
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
 	double coverindx, regtot;
@@ -899,52 +899,42 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 
 			/* Vertebrates */
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].isVertebrate == TRUE) {
-
-					for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
-						for (ij = MIGRATION[sp].num_in_queue_done; ij < MIGRATION[sp].num_in_queue; ij++) {
-                            returning_biom = (MIGRATION[sp].SN[n][ij] + MIGRATION[sp].RN[n][ij]) * MIGRATION[sp].DEN[n][ij];
+                for (ij = MIGRATION[sp].num_in_queue_done; ij < MIGRATION[sp].num_in_queue; ij++) {
+                    for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
+                        if (FunctGroupArray[sp].isVertebrate == TRUE) {
+                            returning_biom = (MIGRATION[sp].SN[cohort][ij] + MIGRATION[sp].RN[cohort][ij]) * MIGRATION[sp].DEN[cohort][ij] ;
                             if (returning_biom > 0){
                                 bm->totbiom[sp] += returning_biom;
-                                bm->totagepop[sp][n] += returning_biom;
+                                bm->totagepop[sp][cohort] += returning_biom;
                             }
 
-							/**
-							if((sp == bm->which_check) && (bm->dayt >= bm->checkstart)){
-								fprintf(llogfp, "%e, in calc_tot_abund %s-%d MIG%d totbiom: %e, MIGsn = %e, MIGrn = %e, MIGden = %e\n",
-									bm->dayt, FunctGroupArray[sp].groupCode, n, ij, bm->totbiom[sp], MIGRATION[sp].SN[n][ij], 
-									 MIGRATION[sp].RN[n][ij], MIGRATION[sp].DEN[n][ij]);
-							}
-							**/
+                            /**
+                            if((sp == bm->which_check) && (bm->dayt >= bm->checkstart)){
+                                fprintf(llogfp, "%e, in calc_tot_abund %s-%d MIG%d totbiom: %e, MIGsn = %e, MIGrn = %e, MIGden = %e\n", bm->dayt, FunctGroupArray[sp].groupCode, cohort, ij, bm->totbiom[sp], MIGRATION[sp].SN[cohort][ij], MIGRATION[sp].RN[cohort][ij], MIGRATION[sp].DEN[cohort][ij]);
+                            }
+                            **/
 
-							/* No regional contributions considered */
+                            /* No regional contributions considered */
                             
                             /* Something has gone badly wrong */
-							if(bm->totbiom[sp] < 0){
-                                printf("queue entry (ij): %d migration SN = %e, RN = %e, DEN = %e\n", ij, MIGRATION[sp].SN[n][ij], MIGRATION[sp].RN[n][ij], MIGRATION[sp].DEN[n][ij]);
-								quit("Biomass of %s:%d is less than zero after adding migration\n", FunctGroupArray[sp].groupCode, n);
+                            if(bm->totbiom[sp] < 0){
+                                printf("queue entry (ij): %d for %s cohort %d migration SN = %e, RN = %e, DEN = %e\n", ij, FunctGroupArray[sp].groupCode, cohort, MIGRATION[sp].SN[cohort][ij], MIGRATION[sp].RN[cohort][ij], MIGRATION[sp].DEN[cohort][ij]);
+                                quit("Biomass of %s cohort %d is less than zero after adding migration\n", FunctGroupArray[sp].groupCode, cohort);
 							}
-
-
-						}
-					}
-				}else{
-					if(FunctGroupArray[sp].sp_geo_move == TRUE){
-						for (cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
-							for (ij = MIGRATION[sp].num_in_queue_done; ij < MIGRATION[sp].num_in_queue; ij++) {
+                        } else {
+                            if(FunctGroupArray[sp].sp_geo_move == TRUE){
                                 if(MIGRATION[sp].DEN[cohort][ij] > 0){
                                     bm->totbiom[sp] += MIGRATION[sp].DEN[cohort][ij];
                                     bm->totagepop[sp][cohort] += MIGRATION[sp].DEN[cohort][ij];
                                 }
-
-								/* No regional contributions - considered */
+                                
+                                /* No regional contributions - considered */
 
                                 /* Something has gone badly wrong */
-								if(bm->totbiom[sp] < 0){
-									printf("migration DEN = %e\n", MIGRATION[sp].DEN[cohort][ij]);
-									quit("Biomass of %s:%d is less than zero after adding migration\n", FunctGroupArray[sp].groupCode, cohort);
+                                if(bm->totbiom[sp] < 0){
+                                    printf("queue entry (ij): %d for %s cohort %d migration DEN = %e\n",ij, FunctGroupArray[sp].groupCode, cohort, MIGRATION[sp].DEN[cohort][ij]);
+                                    quit("Biomass of %s cohort %d is less than zero after adding migration\n", FunctGroupArray[sp].groupCode, cohort);
 								}
-
 							}
 						}
 					}
@@ -2483,7 +2473,7 @@ FILE * Init_Migration_File(MSEBoxModel *bm)
     for (sp=0; sp<bm->K_num_tot_sp; sp++) {
 
         if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
-        	 spmigrate = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
+        	 spmigrate = (int)(FunctGroupArray[sp].num_migrate);
         	 if(spmigrate > 0){
 				 if(FunctGroupArray[sp].isVertebrate == TRUE){
 					 for(i = 0; i < spmigrate; i++){
@@ -2527,15 +2517,15 @@ void Write_Migration_File(FILE *fid, MSEBoxModel *bm){
 
     for (sp=0; sp<bm->K_num_tot_sp; sp++) {
 
-    	if ( (int)(FunctGroupArray[sp].speciesParams[flag_id]) && (int)FunctGroupArray[sp].speciesParams[num_migrate_id] > 0){
+    	if ( (int)(FunctGroupArray[sp].speciesParams[flag_id]) && (FunctGroupArray[sp].num_migrate > 0)){
             spmigrate = MIGRATION[sp].num_in_queue;
             spmigrate_done = MIGRATION[sp].num_in_queue_done;
-            numValues = (int)(spmigrate /  (int)FunctGroupArray[sp].speciesParams[num_migrate_id]);
+            numValues = (int)(spmigrate / FunctGroupArray[sp].num_migrate);
 
            	if(FunctGroupArray[sp].isVertebrate == TRUE){
 
            		age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
-           		for(i = 0; i < (int)FunctGroupArray[sp].speciesParams[num_migrate_id]; i++){
+           		for(i = 0; i < FunctGroupArray[sp].num_migrate; i++){
            			juv_mig_sum = juv_sum = ad_mig_sum = ad_sum = 0;
 					for(n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++){
 
@@ -2556,7 +2546,7 @@ void Write_Migration_File(FILE *fid, MSEBoxModel *bm){
                     
                     for (j = 0; j < numValues; j++){
                         
-                        index = (j * FunctGroupArray[sp].speciesParams[num_migrate_id]) + i;
+                        index = (j * FunctGroupArray[sp].num_migrate) + i;
                         for(n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++){
                             
                             dynsn = MIGRATION[sp].SN[n][index];
@@ -2632,7 +2622,7 @@ FILE * Init_MigrationDump_File(MSEBoxModel *bm)
         quit("Init_MigrationDump_File: Can't open %s\n",fname);
     
     /** Column definitions **/
-    fprintf(fid,"Time Species Cohort MigID DEN RN SN Leave Return ReturnCohort\n");
+    fprintf(fid,"Time Species Cohort MigID DEN RN SN Leave Return CohortMigrating\n");
     
     /* Return file pointer */
     return(fid);
@@ -2644,18 +2634,14 @@ FILE * Init_MigrationDump_File(MSEBoxModel *bm)
 *
 *****************************************************************************/
 void Dump_Migration_Array(FILE *fid, MSEBoxModel *bm){
-    int sp, n, i, migID, return_stage, leave_stage;
+    int sp, n, i;
 
     /* Write output */
     for (sp=0; sp<bm->K_num_tot_sp; sp++) {
-        if ( (int)(FunctGroupArray[sp].speciesParams[flag_id]) && (int)FunctGroupArray[sp].speciesParams[num_migrate_id] > 0){
+        if ( (int)(FunctGroupArray[sp].speciesParams[flag_id]) && (FunctGroupArray[sp].num_migrate > 0)){
             for(n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++){
                 for(i = 0; i < MIGRATION[sp].num_in_queue; i++){
-                    migID = MIGRATION[sp].migrationID[n][i];
-                    return_stage = MIGRATION[sp].return_stage_prm[n][migID];
-                    leave_stage = MIGRATION[sp].leave_stage_prm[n][migID];
-                    
-                    fprintf(fid,"%e %s %d %d %e %e %e %d %d %d\n", bm->dayt, FunctGroupArray[sp].groupCode, n, i, MIGRATION[sp].DEN[n][i], MIGRATION[sp].SN[n][i], MIGRATION[sp].RN[n][i], MIGRATION[sp].Leave_Now[leave_stage][i], MIGRATION[sp].Return_Now[return_stage][i], MIGRATION[sp].start_return_chrt[n][i]);
+                    fprintf(fid,"%e %s %d %d %e %e %e %d %d %d\n", bm->dayt, FunctGroupArray[sp].groupCode, n, i, MIGRATION[sp].DEN[n][i], MIGRATION[sp].SN[n][i], MIGRATION[sp].RN[n][i], MIGRATION[sp].Leave_Now[i], MIGRATION[sp].Return_Now[i], MIGRATION[sp].cohort_migrating[n][i]);
                 }
             }
         }
@@ -2705,7 +2691,7 @@ FILE *Init_Size_Data_File(MSEBoxModel *bm){
 
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
-			if((int)(FunctGroupArray[sp].speciesParams[num_migrate_id])){
+			if(FunctGroupArray[sp].num_migrate){
 				if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED){
 					fprintf(fid, " %s_DEN", FunctGroupArray[sp].groupCode);
 					fprintf(fid, " %s_SN", FunctGroupArray[sp].groupCode);
@@ -2732,7 +2718,7 @@ void Write_Size_Data_File(FILE *fid, MSEBoxModel *bm){
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
 
-			if((int)(FunctGroupArray[sp].speciesParams[num_migrate_id])){
+			if(FunctGroupArray[sp].num_migrate){
 
 				if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED){
 					DENsum = 0;
@@ -2786,7 +2772,7 @@ void Write_Size_At_Age_Data_File(FILE *fid, MSEBoxModel *bm){
     for(sp = 0; sp < bm->K_num_tot_sp; sp++){
         if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
             
-            if((int)(FunctGroupArray[sp].speciesParams[num_migrate_id])){
+            if(FunctGroupArray[sp].num_migrate){
                 
                 if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED){
                     DENsum = 0;

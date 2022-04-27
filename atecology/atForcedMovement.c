@@ -47,7 +47,7 @@ void init_forceMoveEntries(MSEBoxModel *bm, FILE *fp) {
 
     /* Read the list of files */
     set_keyprm_errfn(warn);
-    readkeyprm_i(fp, "use_move_enties", &bm->use_move_entries);
+    readkeyprm_i(fp, "use_move_entries", &bm->use_move_entries);
     set_keyprm_errfn(quit);
 
     if (bm->use_move_entries) {
@@ -99,6 +99,9 @@ void init_forceMoveEntries(MSEBoxModel *bm, FILE *fp) {
             bm->forceMoveEntryInput[tracerIndex].rewind = 0;
             bm->forceMoveEntryInput[tracerIndex].wgt_coefft = 1.0;
             bm->forceMoveEntryInput[tracerIndex].curFile = 0;
+            bm->forceMoveEntryInput[tracerIndex].use_resets = 0;
+            bm->forceMoveEntryInput[tracerIndex].ResetTol = 0.0;
+            bm->forceMoveEntryInput[tracerIndex].total_input = 0.0;
             
             /* Set the min and max values */
             bm->forceMoveEntryInput[tracerIndex].min_value = 0;

@@ -252,6 +252,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[flagmother_id], "%s", "flagmother");
 	sprintf(paramStrings[feed_while_spawn_id], "%s", "feed_while_spawn");
 	sprintf(paramStrings[flagstocking_id], "%s", "flagstocking");
+    sprintf(paramStrings[flagkeep_plusgroup_id], "%s", "flagkeep_plusgroup");
 	
     sprintf(paramStrings[flagq10receff_id], "%s", "flagq10receff");
 	sprintf(paramStrings[flagq10eff_id], "%s", "flagq10eff");
@@ -289,10 +290,6 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
     sprintf(paramStrings[noise_coefft_id], "%s", "noise_coefft_");
 
 	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
-	sprintf(paramStrings[num_migrate_id], "%s", "Migrate");
-    sprintf(paramStrings[multiyr_mig_id], "%s", "MultiyrMigrate");
-    sprintf(paramStrings[stagger_years_id], "%s", "StaggerYears");
-    sprintf(paramStrings[flag_multiyr_type_id], "%s", "FlagMultiyrMigType_");
     sprintf(paramStrings[flagactive_id], "%s", "day");
 	sprintf(paramStrings[vla_T15_id], "%s", "vla_");
 

@@ -114,6 +114,7 @@ double
 int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */
 int		*Tolflag;	/* Flag vector for tolerance checking variables, 1=yes, 0=no*/
 int		*Bioflag;   /* Flag vector for flag_id checking variables, 1=yes, 0=no*/
+int     *Contamflag;  /* Flag vector to signify a contaminant, 1=yes, 0=no*/
 int		*Activeflag; /* Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
 int		*DiagFluxflag;  /* Diagnostics - Flag vector for diagonostic tracers, 1=yes, 0=no */
 int		*DiagTolflag;	/* Diagnostics - Flag vector for tolerance checking variables, 1=yes, 0=no*/

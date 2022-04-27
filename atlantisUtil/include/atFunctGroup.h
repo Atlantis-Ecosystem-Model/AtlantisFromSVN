@@ -99,6 +99,10 @@ typedef struct {
     int isLightEffected;                /**< TRUE if the group is effected by light pollution */
     
     int sp_geo_move;					/**< True if the group can move horizontially */
+    int num_migrate;                    /**< Max number of migrations per year for any stage */
+    int multiyr_mig;                    /**< Whether doing multyr migration (1 if annual spawning 2 if multiple spawns per year) or not (0) */
+    int *needed_for_age_away;            /**< Flag for use during start up to mark if need an age class around in KMIG because age while away */
+
     int isImpacted;						/**< True if the functional group is impacted by fishing.*/
     int isFished;						/**< True if the functional group is fished.*/
     int isTAC;							/**< True if the functional groups is under a TAC */
@@ -398,36 +402,35 @@ typedef struct{
 	/* Queue for storing when events will occur - need adult and juvenile entries */
     int *ActualMigrator;
     
-	int **Leave_Now;
-	int **Return_Now;
+	int *Leave_Now;
+	int *Return_Now;
 
 	/* Timing parameters */
-	int **EndDay;
-	int **StartDay;
-    int **Period;
-	int **Return_Period;
-    int **Leave_Period;
-    int **YearsAway;
-    int **time_away;
-    int **return_stage_prm;
-    int **leave_stage_prm;
-    int **use_stage_prm_done;
-    int **AgeMigrationCheckDone;
-
+	int *Return_Period;
+    int *Leave_Period;
+    int *MinYearsAway;
+    int *MaxYearsAway;
+    int *IsAnnualMigration;
+    int *start_return_chrt;
+    int *yrs_to_age_pre_model;
+    int *end_pt;
+    int **cohort_migrating;
+    
 	/* Information on queues */
 	int num_in_yr;
 	int num_in_queue;
     int num_in_queue_done;
-    int **migrationID;
 
 	/* Properties while migrating - with entries in DEN/SN/RN = cohort * ngene */
-	int **returnstock;
+	int *returnstock;
+    int *start_cohort;
 	int **all_go;
-	double **survival;
-	double **growth;
+	double *survival;
+	double *growth;
 	double **prop_mig;
 	double *totprop_mig;
 	double **recruit;
+    double *num_stagger;
 
 	double **InitDEN;
 	double **InitSN;
@@ -436,18 +439,32 @@ typedef struct{
 	double **SN;
 	double **RN;
 	double **aging;
-	double ***Box;
+	double **Box;
     
     double **MigYOY;
     double **MigYOY_SN;
     double **MigYOY_RN;
 
     /* Needed for aging */
-    int **start_return_chrt;
-    int **end_return_chrt;
+    int **Stagger;
     double ***pop_ratio;
     double **current_pop_ratio;
-    double **num_aging_event;
+    double *num_aging_event;
+    
+    // Parameters
+    double ***Box_Prm;
+    int **StartDay_Prm;
+    int **EndDay_Prm;
+    int **Leave_Period_Prm;
+    int **Return_Period_Prm;
+    int **MinYearsAway_Prm;
+    int **MaxYearsAway_Prm;
+    int **IsAnnualMigration_Prm;
+    double **survival_Prm;
+    double **growth_Prm;
+    int **returnstock_Prm;
+    int ***Stagger_Prm;
+    int **all_go_Prm;
 
 }MigrationStruct;
 extern MigrationStruct *MIGRATION;

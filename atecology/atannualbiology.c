@@ -72,7 +72,7 @@ static void Pad_The_Demography_Queues(MSEBoxModel *bm, int sp, int cohort, int n
 static void PrintDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int aid, int lid, int qid, int nspawn, int do_debug, int this_day, FILE *llogfp);
 static void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp);
 
-static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stock_id, int qid, int do_debug);
+static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stock_id, int qid, double first_spawn, int do_debug);
 
 /**
  *	\brief This routine resets any annual biological processes (done 1st day of the year)
@@ -219,6 +219,7 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
     double prod_scalar = 1.0;
     double maxstock = (double)(FunctGroupArray[sp].numStocks);
 	double *adults_spawning = (double *) alloc1d(bm->K_num_stocks_per_sp);
+    double first_spawn = -1.0;
 
 	AgeClassSize_sp = (double)(FunctGroupArray[sp].ageClassSize);
 	flagdem = (int) (FunctGroupArray[sp].speciesParams[flagdem_id]);
@@ -288,25 +289,23 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
             /* Assume from first migrant group only */
             basecohort = (int)floor(cohort / FunctGroupArray[sp].numGeneTypes);
             stage = FunctGroupArray[sp].cohort_stage[basecohort];
-            stock_id = (int) (MIGRATION[sp].returnstock[stage][0]) - 1;
-            if (stock_id >= bm->K_num_stocks_per_sp){
-            	quit("return stock (%d) for group %s is not a valid value. Max valid value is %d\n", stock_id, FunctGroupArray[sp].groupCode, bm->K_num_stocks_per_sp - 1);
-            }
-            if (stock_id < 0) {
-                /* Homogeneously spread across stocks */
-                for(mid = 0; mid < FunctGroupArray[sp].speciesParams[num_migrate_id]; mid++){
+            for(mid = 0; mid < FunctGroupArray[sp].num_migrate; mid++) {
+                stock_id = (int) (MIGRATION[sp].returnstock_Prm[stage][mid]) - 1;
+                if (stock_id >= bm->K_num_stocks_per_sp){
+                    quit("return stock (%d) for group %s is not a valid value. Max valid value is %d\n", stock_id, FunctGroupArray[sp].groupCode, bm->K_num_stocks_per_sp - 1);
+                }
+                if (stock_id < 0) {
+                    /* Homogeneously spread across stocks */
                     for (j = 0; j < FunctGroupArray[sp].numStocks; j++){
                         adults_spawning[j] += FunctGroupArray[sp].scaled_FSPB[cohort] * (MIGRATION[sp].InitDEN[cohort][mid] / maxstock);
                     }
-                }
-            } else {
-                /* Directed to a specific stock */
-                for(mid = 0; mid < FunctGroupArray[sp].speciesParams[num_migrate_id]; mid++){
-                    /*
+                } else {
+                    /* Directed to a specific stock */
+                    /**
                 	fprintf(bm->logFile, "FunctGroupArray[sp].scaled_FSPB[cohort] = %e\n", FunctGroupArray[sp].scaled_FSPB[cohort]);
                 	fprintf(bm->logFile, "MIGRATION[sp].InitDEN[cohort][mid] = %e\n", MIGRATION[sp].InitDEN[cohort][mid]);
                 	fprintf(bm->logFile, " adults_spawning[stock_id] = %e\n",  adults_spawning[stock_id]);
-                     */
+                    **/
                     adults_spawning[stock_id] += FunctGroupArray[sp].scaled_FSPB[cohort] * MIGRATION[sp].InitDEN[cohort][mid];
                 }
             }
@@ -486,6 +485,10 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                 // Start with spawning countback
                 countback_spawn = 0;
                 temp_val = EMBRYO[sp].Spawn_Now[cohort][qid];
+                if (first_spawn < 0) {
+                    first_spawn = (double)(temp_val);
+                }
+                
                 while ( temp_val > 364 ) {
                     temp_val -= 364;
                     countback_spawn++;
@@ -579,7 +582,7 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                 }
             }
 
-            //fprintf(llogfp, "and larval_queue_extension: %d\n", larval_queue_extension);
+            fprintf(llogfp, "and larval_queue_extension: %d\n", larval_queue_extension);
             
             /* Get actual number of recruits arriving and their settlement sites */
             if (larval_queue_extension) {
@@ -640,16 +643,16 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                                 EMBRYO[sp].num_recruits[i][j][ngene][k] = tot_embryo * prod_scalar * vertdistrib * bm->recruit_hdistrib[ngene][i][sp] / ngenes;
                                 EMBRYO[sp].Larvae[stock_id][ngene][k] += EMBRYO[sp].num_recruits[i][j][ngene][k];
                             } else {
-                                tot_embryo = Get_Init_Embryos(bm, sp, ngene, stock_id, k, do_debug);
+                                tot_embryo = Get_Init_Embryos(bm, sp, ngene, stock_id, k, first_spawn, do_debug);
                                 EMBRYO[sp].num_recruits[i][j][ngene][k] = tot_embryo * vertdistrib * bm->recruit_hdistrib[ngene][i][sp] / ngenes;  // Don't store the summation for new code as calculate Larvae in Get_Init_Embryos()
                             }
                             
                             /**
-                            //if(do_debug && (bm->which_check == sp)) {
-                           if ((sp == 69) || (sp == 64) || (sp == 22) || (sp == 23))  {
-                                fprintf(llogfp, "%s, num_recruits-%d-%d: %e, flag_old_embryo_init: %d, VERTembryo%s-%d: %e adults_spawning: %e, prod_scalar: %e vertdistrib: %e, bm->recruit_hdistrib%d-%s: %e, ngenes: %e tot_embryo: %e\n", FunctGroupArray[sp].groupCode, i, j, EMBRYO[sp].num_recruits[i][j][ngene][k], bm->flag_old_embryo_init, FunctGroupArray[sp].groupCode, stock_id, EMBRYO[sp].Larvae[stock_id][ngene][k], adults_spawning[stock_id], prod_scalar, vertdistrib, i, FunctGroupArray[sp].groupCode, bm->recruit_hdistrib[ngene][i][sp], ngenes, tot_embryo);
+                            if(do_debug && (bm->which_check == sp)) {
+                                    fprintf(llogfp, "%s, num_recruits-%d-%d: %e, flag_old_embryo_init: %d, VERTembryo%s-%d: %e adults_spawning: %e, prod_scalar: %e vertdistrib: %e, bm->recruit_hdistrib%d-%s: %e, ngenes: %e tot_embryo: %e\n", FunctGroupArray[sp].groupCode, i, j, EMBRYO[sp].num_recruits[i][j][ngene][k], bm->flag_old_embryo_init, FunctGroupArray[sp].groupCode, stock_id, EMBRYO[sp].Larvae[stock_id][ngene][k], adults_spawning[stock_id], prod_scalar, vertdistrib, i, FunctGroupArray[sp].groupCode, bm->recruit_hdistrib[ngene][i][sp], ngenes, tot_embryo);
                             }
                             **/
+                            
                             EMBRYO[sp].next_larvae = k;
                             if (EMBRYO[sp].next_larvae > EMBRYO[sp].num_in_spawn_queue)
                                 quit("EMBRYO[%s].next_larvae (%d) set > EMBRYO[].num_in_spawn_queue %d)\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_larvae, EMBRYO[sp].num_in_spawn_queue);
@@ -909,7 +912,7 @@ void PrintDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int aid, int lid
     
     //do_debug = 1;
     
-	//if (do_debug && (bm->which_check == sp)) {
+	if (do_debug && (bm->which_check == sp)) {
         fprintf(llogfp, "%s-%d SpawnDay: %d AgeDay: %d StartDay: %d EndDay: %d ",
             FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].Spawn_Now[cohort][qid], EMBRYO[sp].Age_Now[cohort][aid], EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].EndDay[cohort][lid]);
             
@@ -919,7 +922,7 @@ void PrintDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int aid, int lid
 
         fprintf(llogfp, "\n");
 
-	//}
+	}
 
 	return;
 }
@@ -999,7 +1002,7 @@ void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
  * \brief The initial number of embryos if start with larvae outside the model - uses same stock-recruitment relationship as in atdemogrpahy code
  *
  */
-static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stock_id, int qid, int do_debug) {
+static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stock_id, int qid, double first_spawn, int do_debug) {
     double ans = 0.0;
     double step1, step2, jack_SSB, jack_B, jack_a, SN, RN, DEN, IndSpawn, RSprop_sp;
     double temprec = 0.0;
@@ -1017,7 +1020,7 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
     double CHLa = bm->ref_chl;
     double plankton = bm->ref_chl;
     double amt = 0.0;
-    double this_t, Time_Spawn_sp;
+    double this_t, this_larvae;
     
     int maxstock_id = FunctGroupArray[species].numStocks;
     int recruit_sp = (int) (FunctGroupArray[species].speciesParams[flagrecruit_id]);
@@ -1038,6 +1041,8 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
         thisSSB += (RN + SN) * DEN * FunctGroupArray[species].scaled_FSPB[cohort];
         bm->tot_SSB[species] += thisSSB;
         EMBRYO[species].TotSpawn[ngene] += (FunctGroupArray[species].scaled_FSPB[cohort] * IndSpawn * DEN);
+        
+        //fprintf(bm->logFile, "%s-%d (bcohort: %d) SN: %e RN: %e IndSpawn: %e, thisSSB: %e DEN: %e FSPB: %e TotSpawn: %e\n", FunctGroupArray[species].groupCode, cohort, bcohort, SN, RN, IndSpawn, thisSSB, DEN, FunctGroupArray[species].scaled_FSPB[cohort], EMBRYO[species].TotSpawn[ngene]);
     }
 
     Determine_Stock_Prop(bm, species, maxstock_id, 1, &amt, bm->logFile);
@@ -1052,7 +1057,7 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
                 EMBRYO[species].Larvae[stock_id][ngene][qid] = KDENR_sp / ng;
             break;
         case chl_recruit: /* Proportional to primary productivity */
-            EMBRYO[species].Larvae[stock_id][ngene][qid] += recSTOCK[species][stock_id] * PP_sp * bm->cell_vol * (CHLa / bm->ref_chl);
+            EMBRYO[species].Larvae[stock_id][ngene][qid] += recSTOCK[species][stock_id] * PP_sp * bm->avg_cell_vol * (CHLa / bm->ref_chl);
             break;
         case rand_recruit: /* Random - follows lognormal */
             if (EMBRYO[species].readytospawn[stock_id] == 1)
@@ -1080,15 +1085,12 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
                 cohort = (FunctGroupArray[species].numGeneTypes * bcohort) + ngene;
                 DEN = initVERTinfo[species][cohort][DEN_id];
                 EMBRYO[species].Larvae[stock_id][ngene][qid] += recSTOCK[species][stock_id] * KDENR_sp * FunctGroupArray[species].scaled_FSPB[cohort] * DEN;
-                
-                fprintf(bm->logFile, "Start-up %s-%d (bcohort: %d) ngene: %d qid: %d stock: %d Larvae: %e recSTOCK: %e KDENR_sp: %e scaled_FSPB: %e DEN: %e\n",
-                        FunctGroupArray[species].groupCode, cohort, bcohort, ngene, qid, stock_id, EMBRYO[species].Larvae[stock_id][ngene][qid], recSTOCK[species][stock_id], KDENR_sp, FunctGroupArray[species].scaled_FSPB[cohort], DEN);
             }
             break;
         case ts_recruit:/* Read in timeseries of recruitment */
-            Time_Spawn_sp = FunctGroupArray[species].spawnSpeciesParams[0][Time_Spawn_id];
-            this_t = Time_Spawn_sp * 86400.0; // Assume it is equivalent to ehat happens on the first spawn_day
-            EMBRYO[species].Larvae[stock_id][ngene][qid] = tsEval(bm->tsRecruit, tsrecruitid, this_t);
+            this_t = first_spawn * 86400.0; // Assume it is equivalent to what happens on the first spawn_day
+            this_larvae = tsEval(bm->tsRecruit, tsrecruitid, this_t);
+            EMBRYO[species].Larvae[stock_id][ngene][qid] = this_larvae;
             break;
         case multiple_ts_recruit: /* Read in timeseries of recruitment - assume all genotypes get the same number of recruits */
             boxkey_id = bm->BoxKeyMap[bm->current_box][rects_key_id];
@@ -1130,12 +1132,6 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
         case ts_recruit:/* Read in timeseries of recruitment */
         case multiple_ts_recruit: /* Read in timeseries of recruitment */
             temprec = EMBRYO[species].Larvae[stock_id][ngene][qid];
-            
-            if( (species > 18) && (species < 26)) {
-                fprintf(bm->logFile, "Start-up %s ngene: %d qid: %d stock: %d temprec: %e, Larvae: %e]\n",
-                    FunctGroupArray[species].groupCode, ngene, qid, stock_id, temprec, EMBRYO[species].Larvae[stock_id][ngene][qid]);
-            }
-            
             break;
         case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship - Atlantis basic version (mix numebrs and biomass) */
             temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species] * stock_prop[species][stock_id]));
