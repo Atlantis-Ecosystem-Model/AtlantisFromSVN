@@ -278,6 +278,9 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 		} else
 			do_debug_nf = 0;
 
+        /* Before do  management (spatially explicit or otherwise) identify active MPAs - needs to be hear as might want to use dynamic MOAs even without having an explicit effort model on - so need the routine here so it id activated regardless and isn't missed if the effort model is off and the 'continue' triggered */
+        if (bm->dayt != bm->predayt)
+            Check_For_Active_MPA(bm, fishery_id);
 
 		/* Determine effort model type */
 		flagspeffortmodel = (int) (bm->FISHERYprms[fishery_id][flageffortmodel_id]);
@@ -328,9 +331,10 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 			else
 				prop_pop_fish = 1.0;
 
-			/* Before do spatially explicit management identify active MPAs */
+			/* Before do spatially explicit management identify active MPAs - moved earlier so availabke even if not using dynamic effort
 			if (bm->dayt != bm->predayt)
 				Check_For_Active_MPA(bm, fishery_id);
+             */
 		}
 
 		/* Check port status and contribution */

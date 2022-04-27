@@ -83,6 +83,7 @@ void sourceSink(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
 void solarIrradiance(MSEBoxModel *bm, double ***newwattr, FILE *llogfp);
 void transportBM(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
 void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPropertyData *inputData);
+void resetForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPropertyData *inputData);
 void vdiffBMwc(MSEBoxModel *bm, double ***newwctr);
 void vertical_mixing(MSEBoxModel *bm, double ***newwctr);
 
@@ -180,7 +181,7 @@ void Read_PSS_Change(MSEBoxModel *bm, FILE *pfp) {
 void initPhysics(MSEBoxModel *bm) {
 	int b = 0;
 	int k = 0;
-	int i;
+	int i, this_nz;
 	int counter = 0;
 	static int called = 0;
 	FILE *pfp;
@@ -190,6 +191,7 @@ void initPhysics(MSEBoxModel *bm) {
 	char *eddy_S2 = "eddy_S2";
 	char *eddy_S3 = "eddy_S3";
 	char *eddy_S4 = "eddy_S4";
+    double base_cell_vol; // Need to get average volume of the surface layer - needed in calculating some initial larval stuff
 
 	/* Create local vectors */
 	double *bnd_type = alloc1d(bm->nbox);
@@ -462,6 +464,7 @@ void initPhysics(MSEBoxModel *bm) {
 
 	//TODO: Re-write so that you find the index of the tracer first and
 	// then loop through each box.
+    base_cell_vol = 0.0;
 	for (b = 0; b < bm->nbox; b++) {
 		for (i = 0; i < bm->ntracer; i++) {
 
@@ -482,7 +485,11 @@ void initPhysics(MSEBoxModel *bm) {
 					bm->boxes[b].bottC = bm->boxes[b].tr[0][i];
 			}
 		}
+        
+        this_nz = bm->boxes[b].nz - 1;
+        base_cell_vol += (bm->boxes[b].area * bm->boxes[b].dz[this_nz]);
 	}
+    bm->avg_cell_vol = base_cell_vol / ((double)bm->nbox);
 
 	/* Ice related info */
 	//readkeyprm_i(pfp, "ice_on", &bm->ice_on);
@@ -650,7 +657,11 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
     /* Force other tracers */
 	if (bm->use_forceTracers) {
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
-			tracerForcingBM(bm, newwctr, newsedtr, &(bm->forceTracerInput[tracerIndex]));
+            if (!bm->forceTracerInput[tracerIndex].use_resets) {
+                tracerForcingBM(bm, newwctr, newsedtr, &(bm->forceTracerInput[tracerIndex]));
+            } else {
+                resetForcingBM(bm, newwctr, newsedtr, &(bm->forceTracerInput[tracerIndex]));
+            }
 		}
 	}
 

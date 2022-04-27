@@ -24,7 +24,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	xmlNodePtr groupNode;
 	FILE *inputFP;
 	xmlNodePtr node, lookupNode;
-	int numExpectedTokens = 28;
+	int numExpectedTokens = 30;
 	int buflen = 2000;
 	char ch, buf[2000], seps[] = ",";
 	char *varStr;
@@ -137,13 +137,21 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "NumStocks", "", "", varStr);
             
-			/* VerticallyMigrates */
+			/* Vertically Mobile in day to day movement */
 			varStr = strtok(NULL, seps);
-			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "VerticallyMigrates", "", "", varStr);
+			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "VerticallyMobile", "", "", varStr);
 
-			/* HorizontallyMigrates */
+			/* Horizontally Mobile in day to day movement */
 			varStr = strtok(NULL, seps);
-			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "HorizontallyMigrates", "", "", varStr);
+			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "Mobile", "", "", varStr);
+
+            /* Horizontally Mobile in day to day movement */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "NumMigrations", "", "", varStr);
+
+            /* Horizontally Mobile in day to day movement */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "MultiYrMigrations", "", "", varStr);
 
 			/* IsFished */
 			varStr = strtok(NULL, seps);

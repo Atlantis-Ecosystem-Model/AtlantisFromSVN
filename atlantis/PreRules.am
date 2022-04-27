@@ -39,7 +39,7 @@ WARN += -Wformat-overflow
 # Comment out to run Docker - needed on Mac
 #WARN += -Wno-error=pointer-bool-conversion
 #WARN += -Wno-nullability-completeness
-WARN += -Wno-nonnull
+#WARN += -Wno-nonnull
 
 # if using clang then turn this on and use the Wconditional-uninitialized warning.
 #CC = clang

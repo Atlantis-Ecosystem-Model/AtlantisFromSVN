@@ -250,7 +250,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 		ncsync(bm->ncOfid);
 		bm->ncOfdump++;
-
+        
 		/* Write summary data */
 		writeBMSummaryData(bm->ncOsumfid, bm->ncOsumdump, bm);
 		writeBMSummaryEpiData(bm->ncOsumfid, bm->ncOsumdump, bm);
@@ -270,7 +270,7 @@ int runNextTimeStep(MSEBoxModel *bm){
             bm->ncOaadump++;
 
         }
-
+        
         /* Write spatial diet information - if required
         if (bm->flagdietcheck && (bm->which_check <= bm->K_num_tot_sp)) {
             writeBMDietData(bm->ncOdietfid, bm->ncOdietdump, bm);   // Now in txt file instead printed out in atbiolmessage.c
@@ -281,7 +281,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		while (bm->tout < bm->t + bm->dt / 2.0)
 			bm->tout += bm->toutinc;
 	}
-
+    
     /* Write fisheries output if necessary */
 	if (bm->fishout && (bm->t + bm->dt / 2.0 > bm->tfishout)) {
 		if (verbose > 0)
@@ -292,8 +292,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 		writeBMFisheriesData(bm->ncOfishfid, bm->ncOfishdump, bm, 1);
 		ncsync(bm->ncOfishfid);
 		bm->ncOfishdump++;
-
-		/* Write details */
+        
+        /* Write details */
 		writeBMphysData(bm->ncOdetfishfid, bm->ncOdetfishdump, bm, 3);
 		writeBMFisheriesData(bm->ncOdetfishfid, bm->ncOdetfishdump, bm, 3);
 		ncsync(bm->ncOdetfishfid);
@@ -307,7 +307,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 
         }
 
-		Harvest_Refresh_Fishing_Stats(bm);
+        Harvest_Refresh_Fishing_Stats(bm);
 
 		/* Increment output time */
 		while (bm->tfishout < bm->t + bm->dt / 2.0)
@@ -327,7 +327,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		memcpy(newlandtr[0], bm->landtr[0], sizeof(double) * (long unsigned int)bm->nbox * (long unsigned int)bm->nland);
 	}
 
-	/* Calculate stock values for each group */
+    /* Calculate stock values for each group */
 	Util_Calculate_StockID(bm);
 
     if (verbose > 1)
@@ -413,7 +413,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		}
 
         if (verbose > 1)
-			printf("Call migration of vertebrates\n");
+			printf("Call update of cohorts\n");
 
         /* Do any maturity updating */
 		Ecology_Update_Invert_Cohorts(bm, logfp);
@@ -422,6 +422,9 @@ int runNextTimeStep(MSEBoxModel *bm){
 
         /* Update any scaled values such as growth rates */
 		Ecology_Update_Scaled_Values(bm);
+
+        if (verbose > 1)
+            printf("Call migration of vertebrates\n");
 
         /* Calculate total vertebrates for the area and perform migrations */
         if (bm->fishmove) {
@@ -535,6 +538,11 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 	/* Calculate updated sediment properties */
 	sedprops(bm);
+    
+    /* Check contaminant balance */
+    if(bm->track_contaminants){
+        Check_Contam_Totals(bm);
+    }
 
     /* Update time and step number */
 	bm->t += bm->dt;
@@ -824,7 +832,13 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 				strncpy(bm->fisheryIfname, *++argv, BMSLEN);
 				argc--;
 				break;
-			case 'w':
+            case 'm':
+                if (argc < 2)
+                    Util_Usage();
+                strncpy(bm->migrationIfname, *++argv, BMSLEN);
+                argc--;
+                break;
+            case 'w':
 				if (argc < 2)
 					Util_Usage();
 				do_CLAMLinkage = 1;
@@ -1733,7 +1747,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 			}
 		}
 	}
-
+    
     return;
 }
 

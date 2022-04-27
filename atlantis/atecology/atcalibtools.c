@@ -210,8 +210,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 	char keymore[BMSLEN*2];
 	char key[BMSLEN*2];
 
-	int ij, k, n, sn, rn, den, sp, prey, preyage, chrtstage, preychrt, flag_sp, maxstock_id, i, indx, qidi, return_stage;
-	int qid, recdate, spmigrate, pid, migID;
+	int ij, k, n, sn, rn, den, sp, prey, preyage, chrtstage, preychrt, flag_sp, maxstock_id, i, indx, qidi;
+    int qid, recdate, spmigrate, pid;
     double sp_abund, sum_prop, totrec, totrecold, sp_AgeClassSize, relSN, relRN, relDEN;
 
 	if (!bm->flaggape && !bm->flagchecksize && !bm->fishout && !bm->coming_to_end)
@@ -355,7 +355,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				sp_AgeClassSize = (double)(FunctGroupArray[sp].ageClassSize);
 				maxstock_id = FunctGroupArray[sp].numStocks;
-				spmigrate = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
+				spmigrate = FunctGroupArray[sp].num_migrate;
 
 				if (flag_sp) {
 					/* Recruitment check */
@@ -408,20 +408,17 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
                         
                         //printf("Last step Check_Gape W-%d-%d-b %s pid: %d\n", sp, n, FunctGroupArray[sp].groupCode, pid);
                         
-                        for (qid = MIGRATION[sp].num_in_queue_done; qid < MIGRATION[sp].num_in_queue; qid++) {
-                            migID = MIGRATION[sp].migrationID[n][qid];
-                            return_stage = MIGRATION[sp].return_stage_prm[n][migID];
+                        for (qid = MIGRATION[sp].num_in_queue_done; qid < MIGRATION[sp].num_in_queue; qid++) {                            
+                            //printf("Last step Check_Gape W-%d-%d-d %s qid: %d\n", sp, n, FunctGroupArray[sp].groupCode, qid);
                             
-                            //printf("Last step Check_Gape W-%d-%d-d %s qid: %d migID: %d return_stage: %d\n", sp, n, FunctGroupArray[sp].groupCode, qid, migID, return_stage);
-                            
-                            if (spmigrate && (bm->dayt >= MIGRATION[sp].Leave_Now[pid][qid]) && (bm->dayt < MIGRATION[sp].Return_Now[return_stage][qid] + MIGRATION[sp].Period[return_stage][migID])){
+                            if (spmigrate && (bm->dayt >= MIGRATION[sp].Leave_Now[qid]) && (bm->dayt < MIGRATION[sp].Return_Now[qid] + MIGRATION[sp].Return_Period[qid])){
                                 relSN = MIGRATION[sp].SN[n][qid] / (initVERTinfo[sp][n][SN_id] + small_num);
                                 relRN = MIGRATION[sp].RN[n][qid] / (initVERTinfo[sp][n][RN_id] + small_num);
                                 relDEN = MIGRATION[sp].DEN[n][qid] / (initVERTinfo[sp][n][DEN_id] + small_num);
 
-                                //printf("Last step Check_Gape W-%d qid: %d %s, cohort %d - migration %d underway (relsn: %e relrn: %e relden: %e as sn: %e rn: %e den: %e and return %d)\n", sp, qid, FunctGroupArray[sp].groupCode, n, qid, relSN, relRN, relDEN, MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].Return_Now[return_stage][qid]);
+                                //printf("Last step Check_Gape W-%d qid: %d %s, cohort %d - migration %d underway (relsn: %e relrn: %e relden: %e as sn: %e rn: %e den: %e and return %d)\n", sp, qid, FunctGroupArray[sp].groupCode, n, qid, relSN, relRN, relDEN, MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].Return_Now[qid]);
 
-                                fprintf(llogfp, "%s, cohort %d - migration %d underway (relsn: %e relrn: %e relden: %e as sn: %e rn: %e den: %e and return %d)\n", FunctGroupArray[sp].groupCode, n, qid, relSN, relRN, relDEN, MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].Return_Now[return_stage][qid]);
+                                fprintf(llogfp, "%s, cohort %d - migration %d underway (relsn: %e relrn: %e relden: %e as sn: %e rn: %e den: %e and return %d)\n", FunctGroupArray[sp].groupCode, n, qid, relSN, relRN, relDEN, MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].Return_Now[qid]);
                             }
 						}
 

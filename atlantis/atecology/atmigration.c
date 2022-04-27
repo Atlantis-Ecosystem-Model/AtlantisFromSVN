@@ -19,7 +19,7 @@
 /*
 * prototypes for static functions that are only defined in this file.
 */
-static void Check_For_Mature_Away(MSEBoxModel *bm, FILE *llogfp, int species, int time_away, int YearsAway, int migrationID, int currentID);
+
 
 /**
  *	\brief This routine resets annual or multiyear migration processes (done 1st day of the year)
@@ -49,50 +49,71 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
     int startyr = 0;
     int endyr = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
     double temp3, temp4, real_mig_length;
-    int yr, migrationID, currentID, stage, sp_migrate, sp_Migrate_Time, sp_Migrate_Return, this_stage,
-        start_with_return, sp_Migrate_Years, this_YearsAway, mig_window, counter, this_currentID =0, potential_end_time,
-        time_return, VarTime3, VarTime4, max_Return_Now, time_away, cohort, flagmother, motherstage,
-        sp_Migrate_Time_chk, sp_Migrate_Return_chk, migID, b;
-    //int b;
+    int yr, migrationID, currentID, stage, sp_migrate, sp_Migrate_Time, sp_Migrate_Return, sp_Migrate_Time_orig, start_with_return, sp_Migrate_Years, this_YearsAway, mig_window, counter, this_currentID =0, potential_end_time, time_return, VarTime3, VarTime4, max_Return_Now, cohort, flagmother, motherstage, sp_Migrate_Time_chk, sp_Migrate_Return_chk, migID, b, ij, last_currentID;
+    int matage;
     int test_this_currentID = 0;
-    int *last_return = Util_Alloc_Init_1D_Int(FunctGroupArray[sp].speciesParams[num_migrate_id], -1);
+    int last_return = -1;
+    int nagemat = (int)(FunctGroupArray[sp].speciesParams[age_mat_id]);
+    int dummmy_return = (int)(bm->tstop / 86400.0);
     
     if ( verbose > 0 )
-        printf("Doing Init_Migration for %s with num_mig: %d\n", FunctGroupArray[sp].groupCode, (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]));
+        printf("Doing Init_Migration for %s with num_mig: %d\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].num_migrate);
     
-    //fprintf(llogfp, "Doing Init_Migration for %s with num_mig: %d\n", FunctGroupArray[sp].groupCode, (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]));
+    fprintf(llogfp,"endyr: %d tstop %e tstart %e\n", endyr, bm->tstop, bm->tstart);
+    
+    /* Check for maternal care species */
+    flagmother = (int) (FunctGroupArray[sp].speciesParams[flagmother_id]);
+    motherstage = (FunctGroupArray[sp].numStages - 1);
+    if (flagmother > 0) {
+        for (counter = 0; counter < FunctGroupArray[sp].num_migrate; counter++) {
+            for (stage = 0; stage < (FunctGroupArray[sp].numStages - 1); stage++) {
+                if (MIGRATION[sp].StartDay_Prm[stage][counter] != MIGRATION[sp].StartDay_Prm[motherstage][counter])
+                    quit("Juvenile %s not leaving on migration with their mother despite having maternal care - reset migration StartDay for stage %d or reset reproduction parameters\n", FunctGroupArray[sp].groupCode, stage);
+                if (MIGRATION[sp].EndDay_Prm[stage][counter] != MIGRATION[sp].EndDay_Prm[motherstage][counter])
+                    warn("Juvenile %s not returning from migration with their mother despite having maternal care - may need to reset migration StartDay for stage %d or reset reproduction parameters\n", FunctGroupArray[sp].groupCode, stage);
+            }
+        }
+    }
     
     /* Check complexity of migrations */
     FunctGroupArray[sp].isComplexMigrator = FALSE;
+    
     for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
-        for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++){
-            sp_Migrate_Time = (int) (MIGRATION[sp].StartDay[stage][migrationID]);
-            sp_Migrate_Return = (int) (MIGRATION[sp].EndDay[stage][migrationID]);
-
+        for(migrationID = 0; migrationID < FunctGroupArray[sp].num_migrate; migrationID++){
+            sp_Migrate_Years = (int) (MIGRATION[sp].MinYearsAway_Prm[stage][migrationID]);
+            matage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].ageClassSize);
+            
+            sp_Migrate_Time = (int) (MIGRATION[sp].StartDay_Prm[stage][migrationID]);
+            sp_Migrate_Return = (int) (MIGRATION[sp].EndDay_Prm[stage][migrationID]);
+            
             // Get it so all in linear time so if Return < Start due to looping calendar unwind
+            sp_Migrate_Time_orig = sp_Migrate_Time;
             if (sp_Migrate_Time > sp_Migrate_Return)
                 sp_Migrate_Return += 365;
-
-            for(migID = 0; migID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migID++){
+            
+            for(migID = 0; migID < FunctGroupArray[sp].num_migrate; migID++){
                 if (migrationID == migID)
                     continue;  // Do't check against same ID entry
                 
-                sp_Migrate_Time_chk = (int) (MIGRATION[sp].StartDay[stage][migID]);
-                sp_Migrate_Return_chk = (int) (MIGRATION[sp].EndDay[stage][migID]);
-
+                sp_Migrate_Time_chk = (int) (MIGRATION[sp].StartDay_Prm[stage][migID]);
+                sp_Migrate_Return_chk = (int) (MIGRATION[sp].EndDay_Prm[stage][migID]);
+                
                 // Get it so all in linear time so if Return < Start due to looping calendar unwind
                 if (sp_Migrate_Time_chk > sp_Migrate_Return_chk)
                     sp_Migrate_Return_chk += 365;
                 
+                fprintf(llogfp, "%s stage %d migrationID %d sp_Migrate_Time %d sp_Migrate_Return %d (orig %d) num_mig: %d migID: %d sp_Migrate_Time_chk: %d sp_Migrate_Return_chk: %d checkLHS: %d checkRHS: %d\n", FunctGroupArray[sp].groupCode, stage, migrationID, sp_Migrate_Time, sp_Migrate_Return, (int)(MIGRATION[sp].EndDay_Prm[stage][migrationID]), FunctGroupArray[sp].num_migrate, migID, sp_Migrate_Time_chk, sp_Migrate_Return_chk, (sp_Migrate_Time_orig && sp_Migrate_Time), sp_Migrate_Return_chk);
+                
+                
                 // Now check each case
-                if (sp_Migrate_Time > sp_Migrate_Return_chk) {
+                if ((sp_Migrate_Time_orig && sp_Migrate_Time) > sp_Migrate_Return_chk) {
                     
                     /* This is case where the second entry happens before first entry
-                        1.               |-----|
-                        2.    |-----|
+                     1.               |-----|
+                     2.    |-----|
                      This is more sensibly handled by reversing the order in the parameter file - will run faster and less chance of a cock up
                      */
-                    warn("The migration entry %d (starting %d) for %s-%d happens completely before migration entry %d (starting %d). Think about fixing that in the parameter file as it will help the code run faster\n", migrationID, sp_Migrate_Time, FunctGroupArray[sp].groupCode, stage, migID, sp_Migrate_Return_chk);
+                    quit("The migration entry %d (starting %d) for %s-%d happens completely before migration entry %d (return starting %d EndDay %d). Please fix that in the parameter file as it will help the code run faster and there is less chance something will go wrong\n", migrationID, sp_Migrate_Time, FunctGroupArray[sp].groupCode, stage, migID, sp_Migrate_Return_chk, MIGRATION[sp].EndDay_Prm[stage][migID]);
                     
                     FunctGroupArray[sp].isComplexMigrator = TRUE;
                 }
@@ -133,34 +154,71 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
     }
     
     /* Pre-plan all migrations */
-    for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
-        max_Return_Now = -1;
-        for (yr = startyr; yr <= endyr; yr++) {
+    max_Return_Now = -1;
+    currentID = -1;
+    last_currentID = currentID;
+    for (yr = startyr; yr <= endyr; yr++) {
+        for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
             sp_migrate = FALSE;
-            MIGRATION[sp].ActualMigrator[stage] = 0;
-            for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++){
-                currentID = (yr * FunctGroupArray[sp].speciesParams[num_migrate_id]) + migrationID;
-
-                for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
-                    this_stage = FunctGroupArray[sp].cohort_stage[cohort];
-                    if(this_stage == stage)
-                        MIGRATION[sp].migrationID[cohort][currentID] = migrationID;
+             MIGRATION[sp].ActualMigrator[stage] = 0;
+            for(migrationID = 0; migrationID < FunctGroupArray[sp].num_migrate; migrationID++){
+                /* First check if even for real */
+                if(!MIGRATION[sp].StartDay_Prm[stage][migrationID] && !MIGRATION[sp].EndDay_Prm[stage][migrationID]){
+                    break;
                 }
 
+                // If yes then we can continue
+                currentID++;
+                
+                // Set parameters
+                MIGRATION[sp].IsAnnualMigration[currentID] = MIGRATION[sp].IsAnnualMigration_Prm[stage][migrationID];
+                MIGRATION[sp].Leave_Period[currentID] = MIGRATION[sp].Leave_Period_Prm[stage][migrationID];
+                MIGRATION[sp].Return_Period[currentID] = MIGRATION[sp].Return_Period_Prm[stage][migrationID];
+                MIGRATION[sp].MinYearsAway[currentID] = MIGRATION[sp].MinYearsAway_Prm[stage][migrationID];
+                MIGRATION[sp].MaxYearsAway[currentID] = MIGRATION[sp].MaxYearsAway_Prm[stage][migrationID];
+                MIGRATION[sp].survival[currentID] = MIGRATION[sp].survival_Prm[stage][migrationID];
+                MIGRATION[sp].growth[currentID] = MIGRATION[sp].growth_Prm[stage][migrationID];
+                MIGRATION[sp].returnstock[currentID] = MIGRATION[sp].returnstock_Prm[stage][migrationID];
+                
+                if(!stage) {
+                    MIGRATION[sp].start_cohort[currentID] = 0;
+                    for(cohort = 0; cohort < nagemat; cohort++) {
+                        MIGRATION[sp].cohort_migrating[cohort][currentID] = 1; // Really only used in Leave_Now so ok if don't set to 1 for age classes might age into while away
+                    }
+                } else {
+                    MIGRATION[sp].start_cohort[currentID] = nagemat;
+                    for(cohort = nagemat; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++) {
+                        MIGRATION[sp].cohort_migrating[cohort][currentID] = 1;
+                    }
+                }
+                
+                for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
+                    MIGRATION[sp].all_go[cohort][currentID] = MIGRATION[sp].all_go[cohort][migrationID];
+                }
+                
+                for(ij=0; ij<bm->nbox; ij++) {
+                    MIGRATION[sp].Box[ij][currentID] = MIGRATION[sp].Box_Prm[ij][stage][migrationID];
+                }
+                
+                MIGRATION[sp].Stagger[currentID][stagger_years_id] = MIGRATION[sp].Stagger_Prm[stage][migrationID][stagger_years_id];
+                MIGRATION[sp].Stagger[currentID][return_stagger_id] = MIGRATION[sp].Stagger_Prm[stage][migrationID][return_stagger_id];
+                
                 /* If the period of this migration is not positive then move on to the next migration */
-                if (MIGRATION[sp].Period[stage][migrationID] > 0) {
+                if (MIGRATION[sp].Return_Period[currentID] > 0) {
                     sp_migrate = TRUE;
                     MIGRATION[sp].ActualMigrator[stage] = 1;
                 }
                 
                 /*
                 if(sp == bm->which_check) {
-                    fprintf(llogfp, "%s-%d migrationID: %d currentID: %d sp_migrate: %d as period: %d\n", FunctGroupArray[sp].groupCode, stage, migrationID, currentID, sp_migrate, MIGRATION[sp].Period[stage][migrationID]);
+                    fprintf(llogfp, "%s-%d migrationID: %d currentID: %d sp_migrate: %d as period: %d\n", FunctGroupArray[sp].groupCode, stage, migrationID, currentID, sp_migrate, MIGRATION[sp].Return_Period[currentID]);
                 }
                 */
-                sp_Migrate_Time = (int) (MIGRATION[sp].StartDay[stage][migrationID]);
-                sp_Migrate_Return = (int) (MIGRATION[sp].EndDay[stage][migrationID]);
                 
+                /* Check if age while away */
+                sp_Migrate_Time = (int) (MIGRATION[sp].StartDay_Prm[stage][migrationID]);
+                sp_Migrate_Return = (int) (MIGRATION[sp].EndDay_Prm[stage][migrationID]);
+
                 if (yr == startyr) {
                     if ((sp_migrate == TRUE) && (sp_Migrate_Time == 0) && (sp_Migrate_Return == 364)) {
                         warn("%s stage %d has Migrate_Time of 0 and Migrate_Return of 364 - this will mean that this stage of this group is NEVER in the model. Did you really mean that? If not (i.e. you just don't want that stage to migrate at all) please set Migrate_Period to 0 (zero)\n", FunctGroupArray[sp].groupCode, stage);
@@ -184,9 +242,9 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                     fprintf(llogfp, "%s-%d real_mig_length: %e start_with_return: %d\n", FunctGroupArray[sp].groupCode, stage, real_mig_length, start_with_return);
                 }
                 */
-
-                if(FunctGroupArray[sp].speciesParams[multiyr_mig_id]) {
-                    sp_Migrate_Years = (int) (MIGRATION[sp].YearsAway[stage][migrationID]);
+                
+                if(FunctGroupArray[sp].multiyr_mig) {
+                    sp_Migrate_Years = (int) (MIGRATION[sp].MinYearsAway[currentID]);
                     this_YearsAway = sp_Migrate_Years;
                     if(!this_YearsAway)
                         this_YearsAway = 1;
@@ -205,7 +263,7 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                 if (sp_Migrate_Years) {
                     start_with_return = 1;
                 }
-                    
+                
                 if (sp_migrate == TRUE) {
                     mig_window = 14;
 
@@ -227,177 +285,174 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                         VarTime4 = 0;
                     }
                     
+                    this_currentID = currentID;
                     if (start_with_return && !yr) {
                         // Start with returns so have those come in first then proceed as normal
                         test_this_currentID = currentID; // Will test on first counter ID (see immediately below if counter = 0 then this_currentID = currentID)
                         for (counter = 0; counter < this_YearsAway; counter++) {
-                            this_currentID = currentID + counter * ((int)(FunctGroupArray[sp].speciesParams[num_migrate_id]));
-                            MIGRATION[sp].Leave_Now[stage][this_currentID] = sp_Migrate_Time - 364; // As already away
-                            MIGRATION[sp].Return_Now[stage][this_currentID] = sp_Migrate_Return + VarTime4 + counter * 365; // Assume all the initial multi-yr ones come in on same day of year but with additional years
+                            this_currentID = currentID + counter * ((int)(FunctGroupArray[sp].num_migrate));
+                            
+                            MIGRATION[sp].Leave_Period[this_currentID] = MIGRATION[sp].Leave_Period[currentID];
+                            MIGRATION[sp].Return_Period[this_currentID] = MIGRATION[sp].Return_Period[currentID];
+                            MIGRATION[sp].MinYearsAway[this_currentID] = MIGRATION[sp].MinYearsAway[currentID];
+                            MIGRATION[sp].survival[this_currentID] = MIGRATION[sp].survival[currentID];
+                            MIGRATION[sp].growth[this_currentID] = MIGRATION[sp].growth[currentID];
+                            MIGRATION[sp].returnstock[this_currentID] = MIGRATION[sp].returnstock[currentID];
+                            MIGRATION[sp].Stagger[this_currentID][stagger_years_id] = MIGRATION[sp].Stagger[currentID][stagger_years_id];
+                            MIGRATION[sp].Stagger[this_currentID][return_stagger_id] = MIGRATION[sp].Stagger[currentID][return_stagger_id];
+                            
+                            for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
+                                MIGRATION[sp].all_go[cohort][this_currentID] = MIGRATION[sp].all_go[cohort][currentID];
+                                MIGRATION[sp].cohort_migrating[cohort][this_currentID] = MIGRATION[sp].cohort_migrating[cohort][currentID];
+                            }
+                            
+                            for(ij=0; ij<bm->nbox; ij++) {
+                                MIGRATION[sp].Box[ij][this_currentID] = MIGRATION[sp].Box[ij][currentID];
+                            }
 
-                            if (MIGRATION[sp].Return_Now[stage][this_currentID] > max_Return_Now )
-                                max_Return_Now = MIGRATION[sp].Return_Now[stage][this_currentID];
-
+                            MIGRATION[sp].Leave_Now[this_currentID] = sp_Migrate_Time - 364; // As already away
+                            MIGRATION[sp].Return_Now[this_currentID] = sp_Migrate_Return + VarTime4 + counter * 365; // Assume all the initial multi-yr ones come in on same day of year but with additional years
+                            
+                            if (MIGRATION[sp].Return_Now[this_currentID] > max_Return_Now )
+                                max_Return_Now = MIGRATION[sp].Return_Now[this_currentID];
+                            
+                            /* Initalise stagger for those starting outside the model */
+                            if (MIGRATION[sp].Leave_Now[this_currentID] < 0) {
+                                for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
+                                    MIGRATION[sp].num_stagger[this_currentID] = 0;
+                                }
+                                if(FunctGroupArray[sp].multiyr_mig) {
+                                    if ((MIGRATION[sp].MinYearsAway[this_currentID] > 1) && (MIGRATION[sp].Stagger[this_currentID][return_stagger_id])) {
+                                        for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
+                                            MIGRATION[sp].num_stagger[this_currentID] = MIGRATION[sp].Stagger[this_currentID][stagger_years_id];
+                                        }
+                                    }
+                                }
+                            }
                             /**
-                            //fprintf(bm->logFile, "CHECK A sp: %s-%d, counter: %d yr = %d, this_currentID = %d as multiyr with num_mig: %d\n", FunctGroupArray[sp].groupCode, stage, counter, yr, this_currentID, ((int)(FunctGroupArray[sp].speciesParams[num_migrate_id])));
-                            //fprintf(llogfp, "CHECK A sp: %s-%d, yr: %d leave_now = %d, return_now = %d, this_currentID = %d, start_with_return = %d, multiyr_mig: %e, VarTime4: %d, sp_Migrate_Time: %d, sp_Migrate_Return: %d\n", FunctGroupArray[sp].groupCode, stage, yr, MIGRATION[sp].Leave_Now[stage][this_currentID], MIGRATION[sp].Return_Now[stage][this_currentID], this_currentID, start_with_return, FunctGroupArray[sp].speciesParams[multiyr_mig_id], VarTime4, sp_Migrate_Time, sp_Migrate_Return);
-                                
-                            if ((do_debug && (sp == bm->which_check)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)) {
-                                fprintf(llogfp, "VERSION 0 Time: %e, sp: %s-%d, LeaveNow%d: %d, ReturnNow%d: %d (sp_Migrate_Time: %d, VarTime4: %d, counter: %d)\n", bm->dayt, FunctGroupArray[sp].groupCode, stage, this_currentID, MIGRATION[sp].Leave_Now[stage][this_currentID], this_currentID, MIGRATION[sp].Return_Now[stage][this_currentID], sp_Migrate_Time, VarTime4, counter);
+                            //if ((do_debug && (sp == bm->which_check)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)) {
+                            if (sp == 39) {
+                                fprintf(llogfp, "VERSION 0 CHECK A Time: %e, sp: %s-%d, this_currentID: %d LeaveNow: %d, ReturnNow: %d (sp_Migrate_Time: %d, VarTime4: %d, counter: %d)\n", bm->dayt, FunctGroupArray[sp].groupCode, stage, this_currentID, MIGRATION[sp].Leave_Now[this_currentID], MIGRATION[sp].Return_Now[this_currentID], sp_Migrate_Time, VarTime4, counter);
                             }
                             **/
                         }
                     } else {
                         //this_currentID = currentID;
+                        
                         if (start_with_return ) {
-                            this_currentID = currentID + FunctGroupArray[sp].speciesParams[num_migrate_id] * (this_YearsAway - 1); // So have made room for the returns in first year (-1 to correct for 0 start index)
+                            this_currentID = currentID + FunctGroupArray[sp].num_migrate * (this_YearsAway - 1) - 1; // So have made room for the returns in first year (-1 to correct for 0 start index)
+                            
+                            if (this_currentID <= last_currentID) {
+                                this_currentID = last_currentID + 1;
+                            }
+                            
+                            MIGRATION[sp].Leave_Period[this_currentID] = MIGRATION[sp].Leave_Period[currentID];
+                            MIGRATION[sp].Return_Period[this_currentID] = MIGRATION[sp].Return_Period[currentID];
+                            MIGRATION[sp].MinYearsAway[this_currentID] = MIGRATION[sp].MinYearsAway[currentID];
+                            MIGRATION[sp].survival[this_currentID] = MIGRATION[sp].survival[currentID];
+                            MIGRATION[sp].growth[this_currentID] = MIGRATION[sp].growth[currentID];
+                            MIGRATION[sp].returnstock[this_currentID] = MIGRATION[sp].returnstock[currentID];
+                            MIGRATION[sp].Stagger[this_currentID][stagger_years_id] = MIGRATION[sp].Stagger[currentID][stagger_years_id];
+                            MIGRATION[sp].Stagger[this_currentID][return_stagger_id] = MIGRATION[sp].Stagger[currentID][return_stagger_id];
+                            
+                            for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
+                                MIGRATION[sp].all_go[cohort][this_currentID] = MIGRATION[sp].all_go[cohort][currentID];
+                                MIGRATION[sp].cohort_migrating[cohort][this_currentID] = MIGRATION[sp].cohort_migrating[cohort][currentID];
+                            }
+                            
+                            for(ij=0; ij<bm->nbox; ij++) {
+                                MIGRATION[sp].Box[ij][this_currentID] = MIGRATION[sp].Box[ij][currentID];
+                            }
+
                         } else {
                             this_currentID = currentID;
-
+                            if (this_currentID <= last_currentID) {
+                                this_currentID = last_currentID + 1;
+                            }
                         }
                         //this_currentID = currentID;
                         test_this_currentID = this_currentID; // As only option
                                 
-                        MIGRATION[sp].Leave_Now[stage][this_currentID] = sp_Migrate_Time + VarTime3 + yr * 365;  // So start day for year being dealt with
+                        MIGRATION[sp].Leave_Now[this_currentID] = sp_Migrate_Time + VarTime3 + yr * 365;  // So start day for year being dealt with
 
-                        if( FunctGroupArray[sp].speciesParams[multiyr_mig_id] ) {
+                        if( FunctGroupArray[sp].multiyr_mig ) {
                             potential_end_time = sp_Migrate_Time + VarTime3 + yr * 365 + sp_Migrate_Years * 365;
                             time_return = (int)(365 * floor(potential_end_time/365)) + sp_Migrate_Return + VarTime4;  // So get year return and then add on the return day of year to get the final return date
-                            
-                            //fprintf(llogfp,"VERSION 1 Time: %e %s-%d potential_end_time: %d sp_Migrate_Time: %d VarTime3: %d yr: %d sp_Migrate_Years: %d time_return: %d  sp_Migrate_Return: %d VarTime4: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, stage, potential_end_time, sp_Migrate_Time, VarTime3, yr, sp_Migrate_Years, time_return, sp_Migrate_Return, VarTime4);
                             
                         } else {
                             //time_return = sp_Migrate_Time + VarTime3 + yr * 365 + real_mig_length; // Annual migrations so its start time + period away
                             time_return = sp_Migrate_Return + VarTime3 + yr * 365;
 
-//                               if (start_with_return){
+//                          if (start_with_return){
 //                               	time_return = time_return - 366;
-//                               }
+//                          }
                             
-                            //fprintf(llogfp,"VERSION 2 Time: %e %s-%d time_return: %d  sp_Migrate_Return: %d VarTime3: %d yr: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, stage, time_return, sp_Migrate_Return, VarTime3, yr);
-
                         }
-                        MIGRATION[sp].Return_Now[stage][this_currentID] = time_return;
-
+                        MIGRATION[sp].Return_Now[this_currentID] = time_return;
 
                         if (start_with_return){
-                            MIGRATION[sp].Leave_Now[stage][this_currentID] = MIGRATION[sp].Leave_Now[stage][this_currentID] - 365;
-                            MIGRATION[sp].Return_Now[stage][this_currentID] = MIGRATION[sp].Return_Now[stage][this_currentID] - 365;
+                            MIGRATION[sp].Leave_Now[this_currentID] = MIGRATION[sp].Leave_Now[this_currentID] - 365;
+                            MIGRATION[sp].Return_Now[this_currentID] = MIGRATION[sp].Return_Now[this_currentID] - 365;
+                            
                         }
 
-                        if (MIGRATION[sp].Return_Now[stage][this_currentID] > max_Return_Now )
-                            max_Return_Now = MIGRATION[sp].Return_Now[stage][this_currentID];
+                        if (MIGRATION[sp].Return_Now[this_currentID] > max_Return_Now )
+                            max_Return_Now = MIGRATION[sp].Return_Now[this_currentID];
                         
-                        if ( MIGRATION[sp].Leave_Now[stage][this_currentID] > MIGRATION[sp].Return_Now[stage][this_currentID])  // Sanity check so come back
-                            MIGRATION[sp].Return_Now[stage][this_currentID] += (365 * this_YearsAway);
+                        if ( MIGRATION[sp].Leave_Now[this_currentID] > MIGRATION[sp].Return_Now[this_currentID]) {  // Sanity check so come back
+                            MIGRATION[sp].Return_Now[this_currentID] += (365 * this_YearsAway);
+                        }
                         
                         /**
-                        fprintf(llogfp, "CHECK B sp: %s-%d, yr: %d leave_now = %d, return_now = %d, this_currentID = %d, start_with_return = %d, multiyr_mig: %e, this_YearsAway: %d, VarTime3: %d, sp_Migrate_Time: %d, sp_Migrate_Return: %d, VarTime4: %d, return_term1: %d\n",
-                                FunctGroupArray[sp].groupCode, stage, yr, MIGRATION[sp].Leave_Now[stage][this_currentID], MIGRATION[sp].Return_Now[stage][this_currentID], this_currentID, start_with_return, FunctGroupArray[sp].speciesParams[multiyr_mig_id], this_YearsAway, VarTime3, sp_Migrate_Time, sp_Migrate_Return, VarTime4, (int)(365 * floor(potential_end_time/365)));
+                        if (sp == 39) {
+                            fprintf(llogfp, "CHECK B sp: %s-%d, yr: %d leave_now = %d, return_now = %d, this_currentID = %d, start_with_return = %d, multiyr_mig: %d, this_YearsAway: %d, VarTime3: %d, sp_Migrate_Time: %d, sp_Migrate_Return: %d, VarTime4: %d, return_term1: %d\n", FunctGroupArray[sp].groupCode, stage, yr, MIGRATION[sp].Leave_Now[this_currentID], MIGRATION[sp].Return_Now[this_currentID], this_currentID, start_with_return, FunctGroupArray[sp].multiyr_mig, this_YearsAway, VarTime3, sp_Migrate_Time, sp_Migrate_Return, VarTime4, (int)(365 * floor(potential_end_time/365)));
+                        }
                         **/
-
-
-                    }
-                        
-                    // Check for aging-migration interaction madness
-                    if(!MIGRATION[sp].AgeMigrationCheckDone[stage][migrationID]) {
-                        time_away = MIGRATION[sp].Return_Now[stage][test_this_currentID] - MIGRATION[sp].Leave_Now[stage][test_this_currentID];
-                        Check_For_Mature_Away(bm, llogfp, sp, time_away, this_YearsAway, migrationID, currentID);
-                        MIGRATION[sp].AgeMigrationCheckDone[stage][migrationID] = 1;
-
                     }
                 }
+                last_currentID = this_currentID;
             }
         }
 
         /* Reinitialise */
-        for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++){
-            last_return[migrationID] = -1;
+        last_return = -1;
+    }
+    
+    /* Set up the proportion aging - defalt values (can be updated as model runs) */
+    for (counter = 0; counter < MIGRATION[sp].num_in_queue; counter++) {
+        for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
+            for (b = 0; b < FunctGroupArray[sp].ageClassSize; b++) {
+                MIGRATION[sp].pop_ratio[counter][cohort][b] = 1.0 / ((double)(FunctGroupArray[sp].ageClassSize));
+                MIGRATION[sp].current_pop_ratio[cohort][b] = 1.0 / ((double)(FunctGroupArray[sp].ageClassSize));
+            }
         }
         
         /* Final checks */
-        for (counter = 0; counter < MIGRATION[sp].num_in_queue; counter++) {
-            for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
-                this_stage = FunctGroupArray[sp].cohort_stage[cohort];
-                if(this_stage == stage) {
-                    migrationID = MIGRATION[sp].migrationID[cohort][counter];
-                    break;
-                }
-            }
-
-            if(MIGRATION[sp].Return_Now[stage][counter] > (MAXINT - 1)) {
-                MIGRATION[sp].Return_Now[stage][counter] = max_Return_Now + 1;  // Needed for purposes of record keeping, never executed
-            }
-            if( MIGRATION[sp].Return_Now[stage][counter] < last_return[migrationID]) {
-                MIGRATION[sp].Return_Now[stage][counter] = max_Return_Now + 1;  // Needed for purposes of record keeping, never executed
-            }
-            last_return[migrationID] = MIGRATION[sp].Return_Now[stage][counter];
-
-            if(( MIGRATION[sp].Return_Now[stage][counter] < MAXINT) && (MIGRATION[sp].Leave_Now[stage][counter] > (MAXINT - 1)))
-                MIGRATION[sp].Leave_Now[stage][counter] = MIGRATION[sp].Return_Now[stage][counter]; // Needed for purposes of record keeping, never executed
-            
-        }
-    }
-    
-    
-    /* Check for maternal care species */
-    flagmother = (int) (FunctGroupArray[sp].speciesParams[flagmother_id]);
-    motherstage = (FunctGroupArray[sp].numStages - 1);
-    if (flagmother > 0) {
-        for (counter = 0; counter < MIGRATION[sp].num_in_queue; counter++) {
-            for (stage = 0; stage < (FunctGroupArray[sp].numStages - 1); stage++) {
-                MIGRATION[sp].Leave_Now[stage][counter] = MIGRATION[sp].Leave_Now[motherstage][counter];
-                MIGRATION[sp].Return_Now[stage][counter] = MIGRATION[sp].Return_Now[motherstage][counter];
+        if(MIGRATION[sp].Return_Now[counter] > (MAXINT - 1)) {
+            MIGRATION[sp].Return_Now[counter] = dummmy_return + 1;  // Needed for purposes of record keeping, never executed
+        
+            if( MIGRATION[sp].Return_Now[counter] < max_Return_Now) {
+                MIGRATION[sp].Return_Now[counter] = max_Return_Now + 1;  // Needed for purposes of record keeping, never executed
             }
         }
-    }
 
-    /* Output timing */
-    for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
-        migrationID = -1;
+        if(( MIGRATION[sp].Return_Now[counter] < MAXINT) && (MIGRATION[sp].Leave_Now[counter] > (MAXINT - 1)))
+            MIGRATION[sp].Leave_Now[counter] = MIGRATION[sp].Return_Now[counter]; // Needed for purposes of record keeping, never executed
+        
+        /**
+        if (sp == 39) {
+            fprintf(llogfp, "CHECK C sp: %s counter %d, leave_now = %d, return_now = %d\n", FunctGroupArray[sp].groupCode, counter, MIGRATION[sp].Leave_Now[counter], MIGRATION[sp].Return_Now[counter]);
+        }
+        **/
+       
+        /* Error check printout *
         for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
-            this_stage = FunctGroupArray[sp].cohort_stage[cohort];
-            if(this_stage == stage) {
-                migrationID = MIGRATION[sp].migrationID[cohort][counter];
-                break;
-            }
-        }
-        if (migrationID == -1){
-            quit("Init Migration migartionID not set");
-        }
-        sp_Migrate_Time = (int) (MIGRATION[sp].StartDay[stage][migrationID]);
-        sp_Migrate_Return = (int) (MIGRATION[sp].EndDay[stage][migrationID]);
-        
-        // Finally set up the proportion aging - defalt values (can be updated as model runs)
-        for (counter = 0; counter < MIGRATION[sp].num_in_queue; counter++) {
-            for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
-                for (b = 0; b < FunctGroupArray[sp].ageClassSize; b++) {
-                    MIGRATION[sp].pop_ratio[counter][cohort][b] = 1.0 / ((double)(FunctGroupArray[sp].ageClassSize));
-                    MIGRATION[sp].current_pop_ratio[cohort][b] = 1.0 / ((double)(FunctGroupArray[sp].ageClassSize));
-                }
-            }
-        }
-        
-        /* Error check printout */
-        for (counter = 0; counter < MIGRATION[sp].num_in_queue; counter++) {
-            /**/
-            //if(sp == bm->which_check) {
-                fprintf(llogfp, "Counter: %d, sp: %s-%d, MigrateAway: %d, MigrateBack: %d sp_Migrate_Time: %d, sp_Migrate_Return: %d, startDay: %d, endDay: %d, num_migrate: %d multiyr_mig: %d\n", counter, FunctGroupArray[sp].groupCode, stage, MIGRATION[sp].Leave_Now[stage][counter], MIGRATION[sp].Return_Now[stage][counter], sp_Migrate_Time, sp_Migrate_Return, ((int)(MIGRATION[sp].StartDay[stage][migrationID])), ((int)(MIGRATION[sp].EndDay[stage][migrationID])), ((int)FunctGroupArray[sp].speciesParams[num_migrate_id]), ((int)(FunctGroupArray[sp].speciesParams[multiyr_mig_id])));
+            fprintf(llogfp, "Counter: %d, sp: %s-%d MigrateAway: %d, MigrateBack: %d num_migrate: %d multiyr_mig: %d MinYearsAway: %d cohort_migrating: %d\n", counter,  FunctGroupArray[sp].groupCode, cohort, MIGRATION[sp].Leave_Now[counter], MIGRATION[sp].Return_Now[counter], FunctGroupArray[sp].num_migrate, FunctGroupArray[sp].multiyr_mig, MIGRATION[sp].MinYearsAway[counter], MIGRATION[sp].cohort_migrating[cohort][counter]);
             
-                /**
-                for(b = 0; b < FunctGroupArray[sp].numCohortsXnumGenes; b++){
-                    //this_stage = FunctGroupArray[sp].cohort_stage[b];
-                   //fprintf(llogfp, "Counter: %d, sp: %s-%d migID: %d return_stage: %d leave_stage: %d YearsAway: %d\n", counter, FunctGroupArray[sp].groupCode, b, migrationID, ((int)MIGRATION[sp].return_stage_prm[b][migrationID]), ((int)MIGRATION[sp].leave_stage_prm[b][migrationID]), ((int)MIGRATION[sp].YearsAway[this_stage][migrationID]));
-                    
-                    fprintf(llogfp, "Counter: %d, sp: %s-%d migID: %d start_return_chrt: %d end_return_chrt: %d YearsAway: %d\n", counter, FunctGroupArray[sp].groupCode, b, migrationID, ((int)(MIGRATION[sp].start_return_chrt[b][counter])), ((int)(MIGRATION[sp].end_return_chrt[b][counter])), ((int)(MIGRATION[sp].YearsAway[this_stage][migrationID])));
-                }
-                **/
-            //}
-            /**/
         }
+         */
     }
     
-    i_free1d(last_return);
     return;
 
 }
@@ -407,130 +462,31 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
  *
  **/
 void Update_Migration_Index(MSEBoxModel *bm, FILE *llogfp){
-    int species, stage, counter, migID, cohort, return_stage, check_day;
-    int migdone = 0;
+    int species, counter;
+    int check_day = (int)(bm->dayt);
+    int migdone = 0, last_mig_done = 0;
     
     for (species = 0; species < bm->K_num_tot_sp; species++) {
         for (counter = MIGRATION[species].num_in_queue_done; counter < MIGRATION[species].num_in_queue; counter++) {
+            last_mig_done = migdone;
             migdone = 0;
-            for (stage = 0; stage < FunctGroupArray[species].numStages; stage++) {
-                for(cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++){
-                    migID = MIGRATION[species].migrationID[cohort][counter];
-                    return_stage = MIGRATION[species].return_stage_prm[cohort][migID];
-                    if (return_stage == stage) {
-                        check_day = (int)(bm->dayt);
-                        if (check_day > (MIGRATION[species].Return_Now[return_stage][counter] +  MIGRATION[species].Return_Period[return_stage][migID])) {
-                            migdone++;
-                    
-                            //fprintf(llogfp, "Time: %e %s stage %d Migdone %d as dayt: %e vs Return_Now: %d Period: %d\n", bm->dayt, FunctGroupArray[species].groupCode, return_stage, migdone, bm->dayt, MIGRATION[species].Return_Now[return_stage][counter], MIGRATION[species].Return_Period[return_stage][migID]);
-                            break;
-                        }
-                    }
-                }
-            }
-            if (migdone > (FunctGroupArray[species].numStages - 1)) {  // Checking for equality with FunctGroupArray[species].numStages - this is faster than == check
-                MIGRATION[species].num_in_queue_done++;  // All stages have done with this entry so can truncate searchable list
+            if (check_day > (MIGRATION[species].Return_Now[counter] +  MIGRATION[species].Return_Period[counter] + 2)) { // +2 so have time dor stagger to happen
+                migdone++;
                 
-                //fprintf(llogfp, "Time: %e %s-%d updated num_in_queue_done (now %d) as migdone: %d and numStages: %d\n", bm->dayt, FunctGroupArray[species].groupCode, stage, MIGRATION[species].num_in_queue_done, migdone, FunctGroupArray[species].numStages);
-
+                    
+                //fprintf(llogfp, "Time: %e %s Migdone %d as dayt: %e vs Return_Now: %d Period: %d\n", bm->dayt, FunctGroupArray[species].groupCode, migdone, bm->dayt, MIGRATION[species].Return_Now[counter], MIGRATION[species].Return_Period[counter]);
             }
-        }
-    }
-    return;
-}
-
-/**
- *    \brief This routine checks to see if will mature while away
- *
- *    Logical way woudl be to check for the number of aging events that would occur at while away and see if that sees you change stage.
- *    However the easy hack is to say that if you stay away for more than 365 days (one aging event) then default to use same stage as left for return dates.
- *    TODO: Fix this hack and make more elegant.
- *
- **/
-void Check_For_Mature_Away(MSEBoxModel *bm, FILE *llogfp, int species, int time_away, int YearsAway, int migrationID, int currentID){
-    int cohort, cohort_return, stage, stage_return, counter, ngene, basecohort;
-    int age_mat = (int) (FunctGroupArray[species].speciesParams[age_mat_id]);
-    double sp_num_spawns = (double)(FunctGroupArray[species].numSpawns);
-    double sp_AgeCLassSize = (double)(FunctGroupArray[species].ageClassSize);
-    double time_between_aging = 0.0;
-    double time_in_cohort = 0.0;
-    double time_mature = 0;
-    double this_time_away = (double)(time_away);
-    int use_leave_cohort = 0;
-    int num_aging_events_away = 0;
-    int age_events_mat = FunctGroupArray[species].ageClassSize * age_mat;
-    
-    //if(verbose > 0)
-    //    printf("Doing Check_For_Mature_Away for %s\n", FunctGroupArray[species].groupCode);
-
-    /* Initlaise values */
-    for(cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++){
-        stage = FunctGroupArray[species].cohort_stage[cohort];
-        MIGRATION[species].return_stage_prm[cohort][migrationID] = stage;
-        MIGRATION[species].leave_stage_prm[cohort][migrationID] = stage;
-        MIGRATION[species].Leave_Period[stage][migrationID] = MIGRATION[species].Period[stage][migrationID];
-        MIGRATION[species].Return_Period[stage][migrationID] = MIGRATION[species].Period[stage][migrationID];
-    }
-    
-    if (!bm->flag_multiyr_migs || (YearsAway <= 1)) {  /* TODO: This may need to change if spawn more than once per year */
-        // The rest is the same way it always was so no more to do
-    } else {
-        // Use stage left as, not based on age currently are, to look at return times etc
-        use_leave_cohort = 0;
-        
-        // Check A - based on aging events
-        time_between_aging = 365.0 / sp_num_spawns;
-        num_aging_events_away = (int) ceil(this_time_away / time_between_aging);
-        if (num_aging_events_away >= age_events_mat)
-            use_leave_cohort = 1;
-        
-        // Check B - based on days away
-        time_in_cohort = sp_AgeCLassSize * time_between_aging;   // Assumes if num_spawns = 1 (usual case) that ageCLassSize = a year
-        time_mature = FunctGroupArray[species].speciesParams[age_mat_id] * time_in_cohort;
-        if (this_time_away > time_mature)
-            use_leave_cohort = 1;
-        
-        //fprintf(llogfp, "%s time_between_aging: %f time_away: %d age_events_mat: %d num_aging_events_away: %d this_time_away: %f (vs YearsAway: %d) time_mature: %f use_leave_cohort: %d\n", FunctGroupArray[species].groupCode, time_between_aging, time_away, age_events_mat, num_aging_events_away, this_time_away, YearsAway, time_mature, use_leave_cohort);
-
-        for(cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++){
-            basecohort = (int)floor(cohort / FunctGroupArray[species].numGeneTypes);
-            ngene = cohort - basecohort;
-            stage = FunctGroupArray[species].cohort_stage[cohort];
             
-            for (counter = currentID; counter < MIGRATION[species].num_in_queue; counter++) {
-                MIGRATION[species].num_aging_event[cohort][counter] = num_aging_events_away;
-                MIGRATION[species].start_return_chrt[cohort][counter] = ((int) floor(num_aging_events_away / FunctGroupArray[species].ageClassSize)) + cohort;
-                MIGRATION[species].end_return_chrt[cohort][counter] = ((int) ceil(num_aging_events_away / FunctGroupArray[species].ageClassSize)) + cohort + 1;  // As test when applied is "<"
-            
-                if (MIGRATION[species].start_return_chrt[cohort][counter] > (FunctGroupArray[species].numCohortsXnumGenes - 1))
-                    MIGRATION[species].start_return_chrt[cohort][counter] = ((FunctGroupArray[species].numCohorts - 1) * FunctGroupArray[species].numGeneTypes + ngene);
+            if (!migdone && (last_mig_done > 0))
+                break;  // As got some weird shit order happening so can't skip any
 
-                if (MIGRATION[species].end_return_chrt[cohort][counter] > FunctGroupArray[species].numCohortsXnumGenes)
-                    MIGRATION[species].end_return_chrt[cohort][counter] = FunctGroupArray[species].numCohortsXnumGenes;  // TODO: This may need a fix for multi-gene type cases
+            if(!migdone && !last_mig_done) // Lots left to do in the queue
+                break;
+            
+            if (migdone) { // Can happily iterate the counter past ones already done
+                MIGRATION[species].num_in_queue_done++;  // All done with this entry so can truncate searchable list
                 
-                fprintf(llogfp,"Check_For_Mature_Away %s-%d counter %d has start_return_chrt: %d end_return_chrt: %d\n", FunctGroupArray[species].groupCode, cohort, counter, MIGRATION[species].start_return_chrt[cohort][counter], MIGRATION[species].end_return_chrt[cohort][counter]);
-            }
-            
-            if (use_leave_cohort) {
-                if(!MIGRATION[species].use_stage_prm_done[cohort][migrationID]) {
-                    cohort_return = cohort + num_aging_events_away;
-                    if (cohort_return > (FunctGroupArray[species].numCohortsXnumGenes - 1))
-                        cohort_return = FunctGroupArray[species].numCohortsXnumGenes - 1;
-                    
-                    //fprintf(llogfp,"%s-%d has mig!D: %d has cohort_return: %d num_aging_events_away: %d\n", FunctGroupArray[species].groupCode, cohort, migrationID, cohort_return, num_aging_events_away);
-                    
-                    for (counter=cohort; counter < cohort_return; counter++) {
-                        stage_return = FunctGroupArray[species].cohort_stage[counter];
-                        MIGRATION[species].return_stage_prm[counter][migrationID] = stage;
-                        MIGRATION[species].leave_stage_prm[counter][migrationID] = stage;
-                        MIGRATION[species].use_stage_prm_done[counter][migrationID] = 1;
-                        MIGRATION[species].AgeMigrationCheckDone[stage_return][migrationID] = 1;
-                        MIGRATION[species].Leave_Period[stage][migrationID] = MIGRATION[species].Period[stage][migrationID];
-                        MIGRATION[species].Return_Period[stage][migrationID] = MIGRATION[species].Period[stage][migrationID];
-
-                        //fprintf(llogfp, "sp: %s stage %d (counter: %d), MigID: %d return_stage_prm: %d, leave_stage_prm: %d\n", FunctGroupArray[species].groupCode, stage_return, counter, migrationID, MIGRATION[species].return_stage_prm[counter][migrationID], MIGRATION[species].leave_stage_prm[counter][migrationID]);
-                    }
-                }
+                //fprintf(llogfp, "Time: %e %s updated num_in_queue_done (now %d) as migdone: %d and numStages: %d\n", bm->dayt, FunctGroupArray[species].groupCode, MIGRATION[species].num_in_queue_done, migdone, FunctGroupArray[species].numStages);
             }
         }
     }
@@ -544,7 +500,7 @@ void Check_For_Mature_Away(MSEBoxModel *bm, FILE *llogfp, int species, int time_
 void Check_Migration(MSEBoxModel *bm){
     //int endyr = 1 + (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
     int sp, cohort, stage, done_it, qid, b, spmigrate, num_away, num_mig, max_years, this_num_migs, do_debug, counter,
-    migID, leave_stage, leave_day, return_stage, return_day;
+    leave_day, return_day, num_cohorts_away;
     //int kmig_check;
     //int age_mat;
     int nyears = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0))) + 1;
@@ -565,17 +521,13 @@ void Check_Migration(MSEBoxModel *bm){
         //if(sp == bm->which_check)
         //    do_debug = 1;
 
-        MIGRATION[sp].num_in_yr = (int)FunctGroupArray[sp].speciesParams[num_migrate_id];
+        MIGRATION[sp].num_in_yr = (int)FunctGroupArray[sp].num_migrate;
         this_num_migs = 0;
-        if(FunctGroupArray[sp].speciesParams[num_migrate_id] > 0){
-            this_num_migs = nyears * (int)FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;
+        if(FunctGroupArray[sp].num_migrate > 0){
+            this_num_migs = (FunctGroupArray[sp].numStages * nyears * (int)FunctGroupArray[sp].num_migrate) + 1;
             
-            //fprintf(logfp,"%s has this_num_migs: %d nyears: %d num_migrate: %d\n", FunctGroupArray[sp].groupCode, this_num_migs, nyears, ((int)FunctGroupArray[sp].speciesParams[num_migrate_id]));
-            
-            if(FunctGroupArray[sp].speciesParams[multiyr_mig_id]) {
-                this_num_migs = (nyears * ((int)(FunctGroupArray[sp].speciesParams[multiyr_mig_id])) * ((int)FunctGroupArray[sp].speciesParams[num_migrate_id]) + 1);
-                // fprintf(logfp,"%s has this_num_migs: %d nyears: %d multiyr_mig: %d\n", FunctGroupArray[sp].groupCode, this_num_migs, nyears, ((int)FunctGroupArray[sp].speciesParams[multiyr_mig_id]));
-                
+            if(FunctGroupArray[sp].multiyr_mig) {
+                this_num_migs = (nyears * FunctGroupArray[sp].multiyr_mig * FunctGroupArray[sp].numStages) * (FunctGroupArray[sp].num_migrate + 1);
             }
         }
         MIGRATION[sp].num_in_queue = this_num_migs;
@@ -584,9 +536,9 @@ void Check_Migration(MSEBoxModel *bm){
         //fprintf(logfp,"%s has num_in_queue = %d\n", FunctGroupArray[sp].groupCode, MIGRATION[sp].num_in_queue);
         
         done_it = 0;
-        spmigrate = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
+        spmigrate = FunctGroupArray[sp].num_migrate;
         ngenes = (double) (FunctGroupArray[sp].numGeneTypes);
-        num_mig = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
+        num_mig = FunctGroupArray[sp].num_migrate;
         //age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
         
         if (!spmigrate)
@@ -595,30 +547,48 @@ void Check_Migration(MSEBoxModel *bm){
         Init_Migration(bm, bm->logFile, do_debug, sp); // Inialise timing so can do appropriate density mapping below given potential for multiyr migrations
 
         for (b = 0; b < FunctGroupArray[sp].numCohortsXnumGenes; b++) {
-            num_away = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
+            num_away = FunctGroupArray[sp].num_migrate;
             stage = FunctGroupArray[sp].cohort_stage[b];
             cohort = (int)floor (b / FunctGroupArray[sp].numGeneTypes);
             
             /* Check to make sure that the period is 1 if kmigslow is 0 */
             if(k_migslow == 0){
-                for(qid = 0; qid < FunctGroupArray[sp].speciesParams[num_migrate_id]; qid++){
-                    if( MIGRATION[sp].Period[stage][qid] > 1){
-                        quit("Error: You have set the k_migslow to 0 indicating you want all your groups to migrate in a single day but the migration period for %s (ID %d), stage %d migration %d, is greater than 1 day (%d)\n", FunctGroupArray[sp].groupCode, sp, stage, qid, MIGRATION[sp].Period[stage][qid]);
+                for(qid = 0; qid < FunctGroupArray[sp].num_migrate; qid++){
+                    if( MIGRATION[sp].Return_Period_Prm[stage][qid] > 1){
+                        quit("Error: You have set the k_migslow to 0 indicating you want all your groups to migrate in a single day but the migration period for %s (ID %d), stage %d migration %d, is greater than 1 day (%d)\n", FunctGroupArray[sp].groupCode, sp, stage, qid, MIGRATION[sp].Return_Period_Prm[stage][qid]);
                     }
                 }
             }
             
-            if (FunctGroupArray[sp].speciesParams[multiyr_mig_id]){
-                max_years = 0;
+            if (FunctGroupArray[sp].multiyr_mig){
+                max_years = MAXINT;
                 for(qid = 0; qid < num_mig; qid++){
-                    if (max_years < MIGRATION[sp].YearsAway[stage][qid])
-                        max_years = MIGRATION[sp].YearsAway[stage][qid];
+                    if (MIGRATION[sp].IsAnnualMigration_Prm[stage][qid] < 1){
+                        if (max_years < MIGRATION[sp].MaxYearsAway_Prm[stage][qid])
+                            max_years = MIGRATION[sp].MaxYearsAway_Prm[stage][qid];
+                    } else {
+                        max_years = 1;
+                    }
                 }
                 num_away *= max_years;
                 
-                if (!num_away && (MIGRATION[sp].InitDEN[b][0] > 0.0)) {
-                    if (!max_years)
-                        quit("Something is not right with multi yr migrations -  for %s you have MultiyrMigrate set to %d, with %d migration(s) per year, you also have %e as the KMIGa entry for age class %d, but for this life history stage (%d) for YearsAway you have 0 for all entries given\n", FunctGroupArray[sp].groupCode, (int)(FunctGroupArray[sp].speciesParams[multiyr_mig_id]), num_mig, MIGRATION[sp].InitDEN[b][0], b, stage);
+                
+                // Check if needed due to aging in multiyear migration
+                num_cohorts_away = ceil(b + max_years / FunctGroupArray[sp].ageClassSize);
+                if (num_cohorts_away > FunctGroupArray[sp].numCohortsXnumGenes) {
+                    num_cohorts_away = FunctGroupArray[sp].numCohortsXnumGenes;
+                }
+                for(qid = b; qid < num_cohorts_away; qid++){
+                    FunctGroupArray[sp].needed_for_age_away[qid] = 1;
+                }
+                
+                if (!num_away && FunctGroupArray[sp].needed_for_age_away[b] && (MIGRATION[sp].InitDEN[b][0] > 0.0)) {
+                    if (!max_years) {
+                        for(qid = 0; qid < num_mig; qid++){
+                            printf("Something is not right with multi yr migrations - qid: %d - for %s you have MultiyrMigrate set to %d, with %d migration(s) per year, you also have %e as the KMIGa entry for age class %d, but for this life history stage (%d) for YearsAway you have Min %d, Max: %d (%d)\n", qid, FunctGroupArray[sp].groupCode, FunctGroupArray[sp].multiyr_mig, num_mig, MIGRATION[sp].InitDEN[b][0], b, stage, MIGRATION[sp].MinYearsAway_Prm[stage][qid], MIGRATION[sp].MaxYearsAway_Prm[stage][qid], max_years);
+                        }
+                        quit("\n");
+                    }
                 }
             }
             
@@ -627,14 +597,11 @@ void Check_Migration(MSEBoxModel *bm){
             /* Deal migrations spanning years end - assume flat numbers returning per year for those outside the system */
             //kmig_check = 0;
             for (counter = 0; counter < MIGRATION[sp].num_in_queue; counter++) {
-                migID = MIGRATION[sp].migrationID[b][counter];
-                leave_stage = MIGRATION[sp].leave_stage_prm[b][migID];
-                leave_day = MIGRATION[sp].Leave_Now[leave_stage][counter];
-                return_stage = MIGRATION[sp].return_stage_prm[b][migID];
-                return_day = MIGRATION[sp].Return_Now[return_stage][counter];
+                leave_day = MIGRATION[sp].Leave_Now[counter];
+                return_day = MIGRATION[sp].Return_Now[counter];
                 
                 // Load in KMIG values if (a) starting outside model as migrating in from previous migraiton events or because accidentally loaded in KMIG array instead of nc
-                if (( leave_day <= 0 ) && ( return_day > 0 )){
+                if (( leave_day <= 0 ) && ( return_day > 0 )){  // Do not require  MIGRATION[sp].cohort_migrating[b][counter] > 0 as need values for older ages in case of aging before enter the model domain
                     
                     // TODO: Think if this is the best way of handling all the migration options - all away or only a cohort at a time
                     MIGRATION[sp].SN[b][counter] = MIGRATION[sp].InitSN[b][0] / ngenes;   // As all KMIG saved Init [0] entry on read in
@@ -643,20 +610,21 @@ void Check_Migration(MSEBoxModel *bm){
 
                     /**
                     if (bm->debug && (bm->which_check == sp)) {
-                        fprintf(bm->logFile, "%s-%d Migration array [counter %d] num set to %e (SN: %e RN: %e)\n", FunctGroupArray[sp].groupCode, b, counter,
-                            MIGRATION[sp].DEN[b][counter], MIGRATION[sp].SN[b][counter], MIGRATION[sp].RN[b][counter]);
+                        fprintf(bm->logFile, "%s-%d Migration array [counter %d] num set to %e (SN: %e RN: %e) as ngenes: %e\n", FunctGroupArray[sp].groupCode, b, counter,
+                            MIGRATION[sp].DEN[b][counter], MIGRATION[sp].SN[b][counter], MIGRATION[sp].RN[b][counter], ngenes);
                     }
                     **/
                     
                     done_it++;
-                } else {
-                    //kmig_check = 1;
-                    for(qid = 0; qid < num_away; qid++){
-                        if (!FunctGroupArray[sp].speciesParams[multiyr_mig_id] && (MIGRATION[sp].InitDEN[b][qid] > 0) && (MIGRATION[sp].StartDay[stage][qid] <= MIGRATION[sp].EndDay[stage][qid])) {
-                            warn("%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %d R: %d) say that it shouldn't be away at the start of the model run\n",
-                                 FunctGroupArray[sp].groupCode, b, MIGRATION[sp].InitDEN[b][qid], qid, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
-                            fprintf(bm->logFile, "%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %d R: %d) say that it shouldn't be away at the start of the model run\n", FunctGroupArray[sp].groupCode, b, MIGRATION[sp].InitDEN[b][qid], qid, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
-                        }
+                }
+            }
+            if(!done_it) {
+                //kmig_check = 1;
+                for(qid = 0; qid < num_away; qid++){
+                    if (!FunctGroupArray[sp].multiyr_mig && (MIGRATION[sp].InitDEN[b][qid] > 0) && (MIGRATION[sp].StartDay_Prm[stage][qid] <= MIGRATION[sp].EndDay_Prm[stage][qid])) {
+                        warn("%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %d R: %d) say that it shouldn't be away at the start of the model run\n",
+                                 FunctGroupArray[sp].groupCode, b, MIGRATION[sp].InitDEN[b][qid], qid, MIGRATION[sp].StartDay_Prm[stage][qid], MIGRATION[sp].EndDay_Prm[stage][qid]);
+                        fprintf(bm->logFile, "%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %d R: %d) say that it shouldn't be away at the start of the model run\n", FunctGroupArray[sp].groupCode, b, MIGRATION[sp].InitDEN[b][qid], qid, MIGRATION[sp].StartDay_Prm[stage][qid], MIGRATION[sp].EndDay_Prm[stage][qid]);
                     }
                 }
             }
@@ -667,17 +635,15 @@ void Check_Migration(MSEBoxModel *bm){
         if(sp == bm->which_check) {
             for (counter = 0; counter < MIGRATION[sp].num_in_queue; counter++) {
                 for (b = 0; b < FunctGroupArray[sp].numCohortsXnumGenes; b++) {
-                    migID = MIGRATION[sp].migrationID[b][counter];
-                    leave_stage = MIGRATION[sp].leave_stage_prm[b][migID];
-                    leave_day = MIGRATION[sp].Leave_Now[leave_stage][counter];
-                    return_stage = MIGRATION[sp].return_stage_prm[b][migID];
-                    return_day = MIGRATION[sp].Return_Now[return_stage][counter];
+                    leave_day = MIGRATION[sp].Leave_Now[counter];
+                    return_day = MIGRATION[sp].Return_Now[counter];
             
-                    fprintf(bm->logFile, "Counter: %d, sp: %s-%d counter: %d DEN: %e SN: %e RN: %e migID: %d leave_stage: %d, leave_day: %d return_stage: %d return_day: %d\n", counter, FunctGroupArray[sp].groupCode, b, counter, MIGRATION[sp].DEN[b][counter], MIGRATION[sp].SN[b][counter], MIGRATION[sp].RN[b][counter], migID, leave_stage, leave_day, return_stage, return_day);
+                    //fprintf(bm->logFile, "Counter: %d, sp: %s-%d counter: %d DEN: %e SN: %e RN: %e leave_day: %d return_day: %d\n", counter, FunctGroupArray[sp].groupCode, b, counter, MIGRATION[sp].DEN[b][counter], MIGRATION[sp].SN[b][counter], MIGRATION[sp].RN[b][counter], leave_day, return_day);
                 }
             }
         }
         /**/
+        
     }
     
     return;
@@ -685,113 +651,100 @@ void Check_Migration(MSEBoxModel *bm){
 
 /* Routine to determine which cohort animals return to */
 void Init_Migration_Age_Check(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
-    int cohort, return_stage, leave_stage, migID, age_away, basecohort, ngene, qid, aid, ageing_time, start_return_chrt, end_return_chrt, qqid, nc, pid, ls,
-        ij, chrt, not_all_gone, this_start_return_chrt;
-    int spmigrate = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
-    int this_stagger_return = (int)(FunctGroupArray[sp].speciesParams[flag_multiyr_type_id]);
-    
-    if (this_stagger_return && !FunctGroupArray[sp].speciesParams[stagger_years_id])
-        quit("For %s StaggerYears cannot be set to 0 if FlagMultiyrMigType is set > 0, please fix the parametersation\n", FunctGroupArray[sp].groupCode);
+    int cohort, age_away, qid, aid, ageing_time, qqid, max_num_event, diff_nc, sp_Migrate_Years, nextcid, start_return_chrt;
+    int spmigrate = FunctGroupArray[sp].num_migrate;
+    double p_ageup;
+
     
     if (!spmigrate)
         return;
+    
+    if (verbose)
+        printf("Doing Init_Migration_Age_Check for %s\n", FunctGroupArray[sp].groupCode);
 
-    for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
-        basecohort = (int)floor(cohort / FunctGroupArray[sp].numGeneTypes);
-        ngene = cohort - basecohort;
+    max_num_event = 0;
+    // For each migration check how many aging events occur while away
+    for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
+        if (MIGRATION[sp].Stagger[qid][return_stagger_id] && !MIGRATION[sp].Stagger[qid][stagger_years_id]) {
+                quit("For %s StaggerYears cannot be set to %d if stagger_return is set to %d, please fix the parametersation\n", FunctGroupArray[sp].groupCode, (int)(FunctGroupArray[sp].speciesParams[stagger_years_id]), MIGRATION[sp].Stagger[qid][return_stagger_id]);
+        }
         
-        // For each migration check how many aging events occur while away
-        for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
-            migID = MIGRATION[sp].migrationID[cohort][qid];
-            return_stage = MIGRATION[sp].return_stage_prm[cohort][migID];
-            leave_stage = MIGRATION[sp].leave_stage_prm[cohort][migID];
-
-            age_away = 0;
-            for (aid = 0; aid < EMBRYO[sp].num_in_aging_queue; aid++) {
-                ageing_time = EMBRYO[sp].Age_Now[cohort][aid];
-                if ((ageing_time >= MIGRATION[sp].Leave_Now[leave_stage][qid]) && (ageing_time < (MIGRATION[sp].Return_Now[return_stage][qid] + MIGRATION[sp].Return_Period[return_stage][migID]))){
+        age_away = 0;
+        cohort = MIGRATION[sp].start_cohort[qid];
+        for (aid = 0; aid < EMBRYO[sp].num_in_aging_queue; aid++) {
+            ageing_time = EMBRYO[sp].Age_Now[cohort][aid];
+            if ((ageing_time >= MIGRATION[sp].Leave_Now[qid]) && (ageing_time < (MIGRATION[sp].Return_Now[qid] + MIGRATION[sp].Return_Period[qid]))){
                     age_away++;
-                }
             }
+        }
             
-            //fprintf(llogfp,"%s-%d age_away: %d vs num_aging_event: %f\n", FunctGroupArray[sp].groupCode, cohort, age_away, MIGRATION[sp].num_aging_event[cohort][qid]);
+        //fprintf(llogfp,"%s-%d age_away: %d vs num_aging_event: %f\n", FunctGroupArray[sp].groupCode, cohort, age_away, MIGRATION[sp].num_aging_event[qid]);
 
-            if (age_away > MIGRATION[sp].num_aging_event[cohort][qid])
-                MIGRATION[sp].num_aging_event[cohort][qid] = age_away;
+        if (age_away > MIGRATION[sp].num_aging_event[qid])
+            MIGRATION[sp].num_aging_event[qid] = age_away;
             
+        if (max_num_event < MIGRATION[sp].num_aging_event[qid]) {
+            max_num_event = MIGRATION[sp].num_aging_event[qid];
+        }
             
         // Then depending on ageclasssize determine how split up recruits will be
-            start_return_chrt = ((int) floor(MIGRATION[sp].num_aging_event[cohort][qid] / FunctGroupArray[sp].ageClassSize)) + cohort;
-            end_return_chrt = ((int) ceil(MIGRATION[sp].num_aging_event[cohort][qid] / FunctGroupArray[sp].ageClassSize)) + cohort + 1;  // As test when applied is "<"
-            
-            if (start_return_chrt > MIGRATION[sp].start_return_chrt[cohort][qid]) {
-                MIGRATION[sp].start_return_chrt[cohort][qid] = start_return_chrt;
-                if (MIGRATION[sp].start_return_chrt[cohort][qid] > (FunctGroupArray[sp].numCohortsXnumGenes - 1))
-                    MIGRATION[sp].start_return_chrt[cohort][qid] = ((FunctGroupArray[sp].numCohorts - 1) * FunctGroupArray[sp].numGeneTypes + ngene);
-            }
-            
-            if (end_return_chrt > MIGRATION[sp].end_return_chrt[cohort][qid]) {
-                MIGRATION[sp].end_return_chrt[cohort][qid] = end_return_chrt;
-                if (MIGRATION[sp].end_return_chrt[cohort][qid] > FunctGroupArray[sp].numCohortsXnumGenes)
-                    MIGRATION[sp].end_return_chrt[cohort][qid] = FunctGroupArray[sp].numCohortsXnumGenes;  // TODO: This may need a fix for multi-gene type cases
-            }
+        start_return_chrt = ((int) floor(MIGRATION[sp].num_aging_event[qid] / FunctGroupArray[sp].ageClassSize)) + MIGRATION[sp].start_cohort[qid];
 
-            fprintf(llogfp,"Init_Migration_Age_Check %s-%d with start_return_chrt: %d end_return_chrt: %d numCohortsXnumGenes: %d numCohorts: %d numGeneTypes: %d ngene: %d\n", FunctGroupArray[sp].groupCode, cohort, MIGRATION[sp].start_return_chrt[cohort][qid], MIGRATION[sp].end_return_chrt[cohort][qid], FunctGroupArray[sp].numCohortsXnumGenes, FunctGroupArray[sp].numCohorts, FunctGroupArray[sp].numGeneTypes, ngene);
-            
-        // Now check that any of return chrt need to leave the day these migrants return
-            start_return_chrt = MIGRATION[sp].start_return_chrt[cohort][qid];
-            end_return_chrt = MIGRATION[sp].end_return_chrt[cohort][qid];
-
-            for (qqid = 0; qqid < MIGRATION[sp].num_in_queue; qqid++) {
-                for (nc=start_return_chrt; nc < end_return_chrt; nc++) {
-                    pid = MIGRATION[sp].migrationID[nc][qqid];
-                    ls = MIGRATION[sp].leave_stage_prm[nc][pid];
-                    
-                    //fprintf(llogfp,"%s-%d return: %d vs when returning cohort (%d) must leave: %d\n", FunctGroupArray[sp].groupCode, cohort, MIGRATION[sp].Return_Now[return_stage][qid], nc, MIGRATION[sp].Leave_Now[ls][qqid]);
-                    
-                    if ((MIGRATION[sp].Leave_Now[ls][qqid] >= MIGRATION[sp].Return_Now[return_stage][qid]) && (MIGRATION[sp].Leave_Now[ls][qqid] <= (MIGRATION[sp].Return_Now[return_stage][qid] + MIGRATION[sp].Return_Period[return_stage][migID]))){
-                        MIGRATION[sp].Leave_Now[ls][qqid] += 1;  // So have returned before leave again
-                        fprintf(llogfp, "%s leave_stage %d qqid %d had clash of one group returning as next group leaves so pushing out leaving so there and ready to go (now day %d)\n", FunctGroupArray[sp].groupCode, ls, qqid, MIGRATION[sp].Leave_Now[ls][qqid]);
+        if (start_return_chrt > MIGRATION[sp].start_return_chrt[qid]) {
+            MIGRATION[sp].start_return_chrt[qid] = start_return_chrt;
+            if (MIGRATION[sp].start_return_chrt[qid] > (FunctGroupArray[sp].numCohortsXnumGenes - 1)) {
+                MIGRATION[sp].start_return_chrt[qid] = (FunctGroupArray[sp].numCohorts - 1) * FunctGroupArray[sp].numGeneTypes;
+            }
+        }
+                
+        for (qqid = 0; qqid < MIGRATION[sp].num_in_queue; qqid++) {
+            if (qid != qqid) {
+                if ((MIGRATION[sp].Leave_Now[qqid] >= MIGRATION[sp].Return_Now[qid]) && (MIGRATION[sp].Leave_Now[qqid] <= (MIGRATION[sp].Return_Now[qid] + MIGRATION[sp].Return_Period[qid]))){
+                    MIGRATION[sp].Leave_Now[qqid] += 1;  // So have returned before leave again
+                    fprintf(llogfp, "%s qqid %d had clash of one group returning as next group leaves so pushing out leaving so there and ready to go (now day %d)\n", FunctGroupArray[sp].groupCode, qqid, MIGRATION[sp].Leave_Now[qqid]);
                         warn("%s had clash of one group returning as next group leaves so pushing out leaving so there and ready to go\n", FunctGroupArray[sp].groupCode);
-                    }
                 }
             }
         }
     }
-    
-    // Now check that if all leave at age x and don't return until age y that don't have in proper return_chrt set
-    for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
-        for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
-            migID = MIGRATION[sp].migrationID[cohort][qid];
-            return_stage = MIGRATION[sp].return_stage_prm[cohort][migID];
-            leave_stage = MIGRATION[sp].leave_stage_prm[cohort][migID];
-
-            // Prop away check
-            not_all_gone = 0;
-            for(ij=0; ij<bm->nbox; ij++) {
-                if (bm->boxes[ij].type != BOUNDARY) {
-                    if (MIGRATION[sp].Box[ij][leave_stage][migID] < 1.0)
-                        not_all_gone = 1;
-                }
-            }
-            
-            if(!not_all_gone)  // Nothing to do as some could leave later
-                continue;
-            
-            // Ok all have left so should return based on start_return_chrt and end_return_chrt based on youngest relevant cohort
-            if(!this_stagger_return) {
-                for(chrt = 0; chrt < cohort; chrt++){
-                    this_start_return_chrt = MIGRATION[sp].start_return_chrt[chrt][qid];
-                    
-                    if(cohort <= this_start_return_chrt) {
-                        MIGRATION[sp].start_return_chrt[cohort][qid] = MIGRATION[sp].start_return_chrt[chrt][qid];
-                        MIGRATION[sp].end_return_chrt[cohort][qid] = MIGRATION[sp].end_return_chrt[chrt][qid];
-                    }
-                }
+        
+    // Sort the aging that happens before the run starts for all those starting outside the model
+    for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
+        for (cohort = (int)floor((FunctGroupArray[sp].numCohortsXnumGenes) - 1); cohort >= 0; cohort--) {
+            if (MIGRATION[sp].Leave_Now[qid] < 0) {
+                diff_nc = (int)ceil((MIGRATION[sp].Return_Now[qid] - MIGRATION[sp].Leave_Now[qid]) / 365);
+                sp_Migrate_Years = max(1,((int)(MIGRATION[sp].MinYearsAway[qid])));
+                MIGRATION[sp].yrs_to_age_pre_model[qid] = sp_Migrate_Years - diff_nc;
+                MIGRATION[sp].end_pt[qid] = cohort + MIGRATION[sp].yrs_to_age_pre_model[qid];
             }
         }
     }
-    
+                            
+    for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
+        for (qqid = 0; qqid < MIGRATION[sp].yrs_to_age_pre_model[qid]; qqid++) {
+            for (cohort = MIGRATION[sp].end_pt[qid] - 1; cohort >= MIGRATION[sp].start_cohort[qid]; cohort--) {
+                nextcid = cohort + FunctGroupArray[sp].numGeneTypes;
+                if (FunctGroupArray[sp].isVertebrate == TRUE){
+                    p_ageup = Get_Proportion_Aging(bm, sp, cohort, do_debug, llogfp);  // TODO: Need to allow for these to have evolution act
+                } else {
+                    p_ageup = shiftVERT[sp][cohort][RN_id]; // p_ageup stored here for biomass pool age structured groups
+                }
+                
+                MIGRATION[sp].DEN[nextcid][qid] += (p_ageup * MIGRATION[sp].DEN[cohort][qid]);
+                MIGRATION[sp].DEN[cohort][qid] -= (p_ageup * MIGRATION[sp].DEN[cohort][qid]);
+                
+                if ((sp == 48) || (sp == 63) || (sp == 64)) {
+                    fprintf(bm->logFile, "Init_Migration_Age_Check Error: %s-%d qid %d now has MIGden: %e MIGsn: %e, MIGrn: %e please supply size values in KMIG arrays for sn and rn due to aging of migrants that occirs prior to the model start\n", FunctGroupArray[sp].groupCode, nextcid, qid, MIGRATION[sp].DEN[nextcid][qid], MIGRATION[sp].SN[nextcid][qid], MIGRATION[sp].RN[nextcid][qid]);
+                }
+                
+                if((MIGRATION[sp].DEN[nextcid][qid] > 0) && (isnan(MIGRATION[sp].SN[nextcid][qid]) || isnan(MIGRATION[sp].RN[nextcid][qid]))) {
+                    fprintf(bm->logFile, "Init_Migration_Age_Check Error: %s-%d qid %d now has MIGden: %e MIGsn: %e, MIGrn: %e please supply size values in KMIG arrays for sn and rn due to aging of migrants that occirs prior to the model start\n", FunctGroupArray[sp].groupCode, nextcid, qid, MIGRATION[sp].DEN[nextcid][qid], MIGRATION[sp].SN[nextcid][qid], MIGRATION[sp].RN[nextcid][qid]);
+                    quit("Init_Migration_Age_Check Error: %s-%d qid %d now has NAN for SN ro RN after pre-model aging\n", FunctGroupArray[sp].groupCode, nextcid, qid);
+                }
+                
+            }
+        }
+    }
     
     return;
 }

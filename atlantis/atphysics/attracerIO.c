@@ -796,10 +796,10 @@ void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 				continue;
 			}
 		}
-		//fprintf(bm->logFile, "writeBMTracerData - bm->tinfo[i].name = %s\n",bm->tinfo[i].name);
+		//fprintf(bm->logFile, "writeBMTracerData - bm->tinfo[i].name = %s dtype: %d flagid: %d isUsed: %d\n",bm->tinfo[i].name, bm->tinfo[i].dtype, bm->tinfo[i].flagid, bm->tinfo[i].isUsed);
 
 		/* Check to see which output stream being dealt with */
-		if (dtype == bm->tinfo[i].dtype && bm->tinfo[i].flagid && bm->tinfo[i].isUsed) {
+		if ((dtype == bm->tinfo[i].dtype) && bm->tinfo[i].flagid && bm->tinfo[i].isUsed) {
 			/* Get netCDF variable id */
 			vid = ncvarid(fid, bm->tinfo[i].name);
 

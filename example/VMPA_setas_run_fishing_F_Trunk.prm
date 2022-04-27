@@ -10,6 +10,7 @@ flag_skip_phys     0   # Flag showing whether want biological model run (0) or n
 flagpassivetracer  0   # Flag indicating whether passive tracers of advection need to be active in the model
 external_populations 0  # FLag indicating whether you want a full population model run for when groups are outside the model domain - 0 = no, 1 = yes
 flag_multiyr_migs  0   # Flag indicating whether multi-year (> 1 yr long) migrations need to be included
+flag_migration_on  1   # Flag indicating whether any migrations active
 
 debug_it	  0
 checkbox      0        # Give detailed logged output for this box

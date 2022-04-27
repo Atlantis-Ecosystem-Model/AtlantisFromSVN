@@ -58,6 +58,10 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "check_dups",
 				"Turn on to check for duplicates in prm files. Turning on will significantly slow down prm file read in - only use from time to time.", "", XML_TYPE_BOOLEAN,"1");
+    
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_migration_on", "Flag showing whether want migrations loaded and submodel run (1) or not (0)",
+                               "", XML_TYPE_BOOLEAN,"1");
+    bm->flag_migration_on = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_migration_on");
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "ScenarioOptions", "The diagnostic output settings", "", "");
 

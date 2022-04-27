@@ -2058,6 +2058,11 @@ void createPhysicalLim_n_FLagsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xml
         Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_extpop_growth_option",
                                    "Flag to indicate what external growth option is beign used", "", XML_TYPE_INTEGER,"0");
     
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "juv_transition_thresh",
+        "Threshold for saying juveniles are present enough in model to worry about", "", XML_TYPE_FLOAT,"0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "mat_transition_thresh",
+        "Threshold for saying mature adults are present enough in model to worry about", "", XML_TYPE_FLOAT,"0");
+    
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_olddiet", "Flag to indicate whether need to reproduce old diet calculation", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseHardFeedingWindow", "Flag to indicate whether using heaviside feeding window or smoother curve", "", XML_TYPE_BOOLEAN,"0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseBiLogisticFeedingWindow", "Flag to indicate whether using the bilogistic (1) or humped (0) smooth window feeding curve", "", XML_TYPE_BOOLEAN,"0");
@@ -2745,73 +2750,35 @@ void createSpatialThresholdXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDoc
 
 }
 
-void createMigrationXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
-	xmlNodePtr groupingNode;
+/** Read from csv file for migration */
+ void createMigrationXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+ xmlNodePtr groupingNode;
+ 
+ // migration information in prm file
+ groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Migration", "The migration information", "", "");
+ 
+ Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "k_migslow", "0 = all migrators leave at once, 1 = migrators leave gradually", "", XML_TYPE_BOOLEAN,"0");
 
-	/* migration information */
-	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Migration", "The migration information", "", "");
-
-	Create_Species_ParamXML(bm, fileName, fp, groupingNode, num_migrate_id,
-			"Flags for species migration out of model domain (enter juveniles and adults separately for age structured groups), 0=always remain within the model domain, 1+=migrate in/out of the model",
-			"", XML_TYPE_INTEGER, "0");
-    
-    if(bm->flag_multiyr_migs) {
-        Create_Species_ParamXML(bm, fileName, fp, groupingNode, multiyr_mig_id,
-            "Flags for species multiyear migration out of model domain: 0=always remain within the model domain or only migrate annually, 1+=migrate in/out of the model over periods of multiple years",
-            "", XML_TYPE_INTEGER, "0");
-        
-        Create_Species_ParamXML(bm, fileName, fp, groupingNode, flag_multiyr_type_id, "Flag indicating what type of multi-year migration is occuring - whether serial or synchronous", "", XML_TYPE_INTEGER,"0");
-        
-        Create_Species_ParamXML(bm, fileName, fp, groupingNode, stagger_years_id, "Number of years that stagger return over", "", XML_TYPE_FLOAT, "0");
-
-    }
-    
-    Parse_File(bm, fp, fileName, groupingNode, "MigrateIOBox", "^MigIOBox_",
-			"Proportion from each box in the model that exit when group migrates out of the model domain (default value will be 0.0 except for the few cells along the boundary where the group can flow out of the model. Juv stands for juveniles and ad for adults (treated seperately in the model so separate entries for them are given here)",
-			"", XML_TYPE_FLOATARRAY, bm->nbox, FALSE, InitMigrateIOBoxXML, MigrateIOBoxXMLFunction);
-	Parse_File(bm, fp, fileName, groupingNode, "MigrateReturn", "_Migrate_Return$",
-			"Day of year the functional group returns to the model domain. Array of size NUM_MIGRATIONS for each migrating group", "day",
-			XML_TYPE_INTEGERARRAY, -1,
-			FALSE, InitMigrateXML, MigrateReturnXMLFunction);
-	Parse_File(bm, fp, fileName, groupingNode, "MigratePeriod", "_Migrate_Period$",
-			"Period of time migrating group exits/enters over, Array of size NUM_MIGRATIONS for each migrating group", "days", XML_TYPE_INTEGERARRAY, -1, FALSE,
-			InitMigrateXML, MigrateReturnXMLFunction);
-	Parse_File(bm, fp, fileName, groupingNode, "MigrateTime", "_Migrate_Time$",
-			"Day of year the functional group leaves to the model domain. Array of size NUM_MIGRATIONS for each migrating group", "day", XML_TYPE_INTEGERARRAY, -1,
-			FALSE, InitMigrateXML, MigrateReturnXMLFunction);
-
-    if (bm->flag_multiyr_migs)
-        Parse_File(bm, fp, fileName, groupingNode, "MigrateYearsAway", "_Migrate_YearsAway$",
-                   "Number of years the migrating group spends outside the model domain, Array of size NUM_MIGRATIONS for each migrating group", "days", XML_TYPE_INTEGERARRAY, -1, FALSE, InitMigrateXML, MigrateReturnXMLFunction);
-    
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "k_migslow", "0 = all migrators leave at once, 1 = migrators leave gradually", "", XML_TYPE_BOOLEAN,"0");
-
-	Parse_File( bm, fp, fileName, groupingNode, "MigrateStockReturn", "_ReturnStock$",
-			"Migration return stock - set value to the integer number identifying the stock the immigrating individuals enter. If set to 0 then the returning individuals will be spread uniformly across all stocks. Array of size NUM_MIGRATIONS for each migrating group.",
-			"", XML_TYPE_INTEGERARRAY, -1, FALSE, InitStockMigrateXML, MigrateReturnXMLFunction);
-	Parse_File(bm, fp, fileName, groupingNode, "MigrateProportionIncrease", "_FSMG$",
-			"Proportional increases in size while outside model domain. Array of size NUM_MIGRATIONS for each migrating group", "",
-			XML_TYPE_INTEGERARRAY, -1, FALSE, InitMigrateXML, MigrateReturnXMLFunction);
-	Parse_File( bm, fp, fileName, groupingNode, "MigrateSurvivorshipProportion", "_FSM$",
-			"external/migration survivorship - proportion of migrating biomass that return to the model domain. Array of size NUM_MIGRATIONS for each migrating group",
-			"", XML_TYPE_INTEGERARRAY, -1, FALSE, InitMigrateXML, MigrateReturnXMLFunction);
-
-	Parse_File(bm, fp, fileName, groupingNode, "KMIG_DEN", "^KMIGa_[A-Z]{2,3}$",
-			"Numbers of each group that begin outside the model domain and must migrate in during the first year", "",
-			XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, FALSE,
-			Init_Vert_Species_Zero_ValuesXML, KMIGXMLFunction);
-
-	Parse_File(bm, fp, fileName, groupingNode, "KMIG_SN", "^KMIGa_.*sn$",
-			"Reserve weights for each age group that begin outside the model domain and must migrate in during the first year", "", XML_TYPE_FLOATARRAY,
-			bm->K_num_max_cohort, FALSE, Init_Vert_Species_Zero_ValuesXML, KMIGXMLFunction);
-	Parse_File(bm, fp, fileName, groupingNode, "KMIG_RN", "^KMIGa_.*rn$",
-			"Structural weights for each age group that begin outside the model domain and must migrate in during the first year", "", XML_TYPE_FLOATARRAY,
-			bm->K_num_max_cohort, FALSE, Init_Vert_Species_Zero_ValuesXML, KMIGXMLFunction);
-
-	Parse_File(bm, fp, fileName, groupingNode, "KMIG_INVERT", "^KMIGa_INVERT_",
-				"Invertebrate migration parameters - biomass beginning outside model domain", "", XML_TYPE_FLOATARRAY,
-				bm->K_num_max_cohort, FALSE, InitKMIGInvertXML, Species_Last_XMLFunction);
-
+ Parse_File(bm, fp, fileName, groupingNode, "MigrateIOBox", "^MigIOBox_",
+ "Proportion from each box in the model that exit when group migrates out of the model domain (default value will be 0.0 except for the few cells along the boundary where the group can flow out of the model. Juv stands for juveniles and ad for adults (treated seperately in the model so separate entries for them are given here)",
+ "", XML_TYPE_FLOATARRAY, bm->nbox, FALSE, InitMigrateIOBoxXML, MigrateIOBoxXMLFunction);
+  
+ Parse_File(bm, fp, fileName, groupingNode, "KMIG_DEN", "^KMIGa_[A-Z]{2,3}$",
+ "Numbers of each group that begin outside the model domain and must migrate in during the first year", "",
+ XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, FALSE,
+ Init_Vert_Species_Zero_ValuesXML, KMIGXMLFunction);
+ 
+ Parse_File(bm, fp, fileName, groupingNode, "KMIG_SN", "^KMIGa_.*sn$",
+ "Reserve weights for each age group that begin outside the model domain and must migrate in during the first year", "", XML_TYPE_FLOATARRAY,
+ bm->K_num_max_cohort, FALSE, Init_Vert_Species_Zero_ValuesXML, KMIGXMLFunction);
+ Parse_File(bm, fp, fileName, groupingNode, "KMIG_RN", "^KMIGa_.*rn$",
+ "Structural weights for each age group that begin outside the model domain and must migrate in during the first year", "", XML_TYPE_FLOATARRAY,
+ bm->K_num_max_cohort, FALSE, Init_Vert_Species_Zero_ValuesXML, KMIGXMLFunction);
+ 
+ Parse_File(bm, fp, fileName, groupingNode, "KMIG_INVERT", "^KMIGa_INVERT_",
+ "Invertebrate migration parameters - biomass beginning outside model domain", "", XML_TYPE_FLOATARRAY,
+ bm->K_num_max_cohort, FALSE, InitKMIGInvertXML, Species_Last_XMLFunction);
+ 
 }
 
 void createVertBodyXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -3317,6 +3284,8 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "external reproduction");
 
     Create_Species_ParamXML(bm, fileName, fp, groupingNode, flagstocking_id, "Flag indicating whether stocking recruits or not", "", XML_TYPE_BOOLEAN, "0");
+    
+    Create_Species_ParamXML(bm, fileName, fp, groupingNode, flagkeep_plusgroup_id, "Flag indicating whether to keep the plus gorup if it hasn't returned to the model yet", "", XML_TYPE_BOOLEAN, "0");
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, flagbearlive_id, "Flag indicating whether the vertebrate group bears live young", "", XML_TYPE_BOOLEAN,"");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, feed_while_spawn_id, "Flag indicating whether feed during the spawning period", "", XML_TYPE_BOOLEAN,"0");
@@ -3763,7 +3732,10 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 	createMovementXML(bm, fp, fileName, doc, rootnode);
 
 	/* migration information */
-	createMigrationXML(bm, fp, fileName, doc, rootnode);
+    if(bm->flag_migration_on == TRUE){
+        // prm file parameters
+        createMigrationXML(bm, fp, fileName, doc, rootnode);
+    }
 	createVertBodyXML(bm, fp, fileName, doc, rootnode);
 
 	/* Diet and metablic information */
@@ -3814,4 +3786,237 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 	//set_keyprm_errfn(fn);
 
 	return;
+}
+
+
+void Convert_Migration_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
+    xmlDocPtr doc;
+    xmlNodePtr rootnode;
+    xmlNodePtr groupNode;
+    FILE *inputFP;
+    //xmlNodePtr node;
+    //xmlNodePtr lookupNode;
+    int numExpectedTokens = 13;
+    int buflen = 2000;
+    char ch, buf[2000], seps[] = ",";
+    char *varStr;
+    int count = 0;
+    
+    /* Init libxml */
+    xmlInitParser();
+    LIBXML_TEST_VERSION
+    
+    if ((inputFP = Open_Input_File(bm->inputFolder,fileName, "rt")) == NULL) {
+        quit("Cannot open atlantis groups input file %s%s\n", bm->inputFolder, fileName);
+    }
+    
+    doc = xmlNewDoc((unsigned char *) "1.0");
+    
+    if (doc == NULL) {
+        fprintf(stderr, "Document not created successfully. \n");
+        return;
+    }
+    
+    rootnode = xmlNewDocNode(doc, NULL, (const xmlChar*) AtlantisXMLObjectNAMES[ATLANTIS_ATTRIBUTE_GROUP], NULL);
+    Util_XML_Add_Node_Property(rootnode, AtlantisXMLObjectNAMES[ATLANTIS_ATTRIBUTE_GROUP][ATTRIBUTE_NAME], "AtlantisMigrations");
+    
+    xmlDocSetRootElement(doc, rootnode);
+    
+    /* Now parse each group and create the XML */
+    
+    fseek(inputFP, 0L, 0);
+    
+    /* Get the first line */
+    fgets(buf, buflen, inputFP);
+    
+    /* First we need to check that the number of tokens is correct */
+    varStr = strtok(buf, seps);
+    while (varStr != NULL) {
+        varStr = strtok(NULL, seps);
+        count++;
+    }
+    
+    if (count != numExpectedTokens) {
+        quit("\n\nERROR: The migration parameter csv file %s does not have the correct number of columns %d it has %d columns\n\n", fileName, numExpectedTokens, count);
+        
+    }
+    
+    while (fgets(buf, buflen, inputFP) != NULL) {
+        
+        /* Ignore the first line */
+        if (strstr(buf, "Code") != NULL)
+            continue;
+        
+        ch = buf[0];
+        
+        if (ch != '\t' && ch != '\n' && ch != '#' && ch != ',') {
+            
+            /* Create the node for the group */
+            groupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "MigrationGroup", "The defintion of a migration", "", "");
+            
+            /* Group Code value. */
+            varStr = strtok(buf, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "GroupCode", "", "", varStr);
+            
+            /* Starting stage */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "StartStage", "", "", varStr);
+            
+            /* MigID - in case multiple migrations per calendar year */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "MigID", "", "", varStr);
+            
+            /* Start TofY */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "StartTofY", "", "", varStr);
+            
+            /* End TofY */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "EndTofY", "", "", varStr);
+            
+            /* Leave_Period */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "Leave_Period", "", "", varStr);
+            
+            /* Return_Period */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "Return_Period", "", "", varStr);
+            
+            /* IsAnnualMigration */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "IsAnnualMigration", "", "", varStr);
+            
+            /* Min time away */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "MinTimeAway", "", "", varStr);
+            
+            /* Max time away */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "MaxTimeAway", "", "", varStr);
+            
+            /* Stock returns to */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "MigrateStockReturn", "", "", varStr);
+            
+            /* Size increase */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "MigPropSizeInc", "", "", varStr);
+
+            /* Survivorship */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "MigPropSurvive", "", "", varStr);
+        }
+    }
+    /* Save to the output file */
+    xmlSaveFormatFileDestFolder(bm->destFolder, outputFileName, doc, 1);
+    xmlFreeDoc(doc);
+    fclose(inputFP);
+    
+    /* Shutdown libxml */
+    xmlCleanupParser();
+    return;
+}
+
+
+int Util_Read_Migration_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
+    xmlDocPtr inputDoc;
+    xmlXPathObjectPtr groupList;
+    int groupIndex, numGroups;
+    xmlNodePtr groupNode;
+    char groupStr[STRLEN];
+    int speciesIndex;
+    int start_stage, migrationID, start_tofy, end_tofy, mig_period, mig_period2, minaway, maxaway, ret_stock, isAnnual;
+    double grow_rate, survive_rate;
+    char convertedXMLFileName[STRLEN];
+    
+    if (verbose){
+        printf("Doing Util_Read_Migration_XML - read in final migration parameters\n");
+    }
+        
+    
+    /* Check to see if we are reading in an XML file or a csv file */
+    if (strstr(fileName, ".csv") != NULL) {
+        /* Convert the file to XML. */
+        /* Build the converted filename */
+        sprintf(convertedXMLFileName, "%s", fileName);
+        *(strstr(convertedXMLFileName, ".csv")) = '\0';
+        strcat(convertedXMLFileName, ".xml");
+        
+        /* Convert the input file to XML - the XML file will be stored in the destination folder if present.*/
+        Convert_Migration_To_XML(bm, fileName, convertedXMLFileName);
+        inputDoc = xmlReadFileDestFolder(bm->destFolder, convertedXMLFileName, NULL, 0);
+    } else {
+        sprintf(convertedXMLFileName, "%s", fileName);
+        inputDoc = xmlReadFileDestFolder("", convertedXMLFileName, NULL, 0);
+    }
+    
+    if (!inputDoc) {
+        fprintf(stderr, "\n\nERROR. Util_Read_Migration_XML: Failed to open migration input file %s\nThis may be because the file does not exist or it may not be valid XML (which is typically created from a csv file).\n", convertedXMLFileName);
+        exit(-1);
+        
+    }
+    
+    /* Read in each of the functional groups */
+    groupList = Util_XML_Get_Node_List(ATLANTIS_ATTRIBUTE_SUB_GROUP, inputDoc->children, "MigrationGroup");
+    
+    if (groupList && groupList->nodesetval->nodeNr > 0) {
+        
+        /* Check the number of groups match the values in the run input file*/
+        numGroups = groupList->nodesetval->nodeNr;
+        if (numGroups > bm->K_num_tot_sp) {
+            quit("Util_Read_Migration_XML: Number of groups specified (%d) in your migration definition file is greater than the number of species - K_num_tot_sp (value of %d) in your run file\n", numGroups, convertedXMLFileName, bm->K_num_tot_sp);
+        }
+        
+        /* Now read in the groups. */
+        for (groupIndex = 0; groupIndex < numGroups; groupIndex++) {
+
+            groupNode = groupList->nodesetval->nodeTab[groupIndex];
+            Util_XML_Get_Value_String(convertedXMLFileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "GroupCode", groupStr);
+            speciesIndex = Util_Get_FG_Index_From_Token(bm, groupStr, fileName, groupStr, TRUE);
+
+            if (verbose > 0)
+                printf("Reading in migration definition of %s\n", FunctGroupArray[speciesIndex].groupCode);
+
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "StartStage", &start_stage);
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "MigID", &migrationID);
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "StartTofY", &start_tofy);
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "EndTofY", &end_tofy);
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "Leave_Period", &mig_period);
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "Return_Period", &mig_period2);
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "IsAnnualMigration", &isAnnual);
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "MinTimeAway", &minaway);
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "MaxTimeAway", &maxaway);
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "MigrateStockReturn", &ret_stock);
+            Util_XML_Get_Value_Double(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, no_checking, "MigPropSizeInc", &grow_rate);
+            Util_XML_Get_Value_Double(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, no_checking, "MigPropSurvive", &survive_rate);
+            
+            // Set parameters
+            MIGRATION[speciesIndex].StartDay_Prm[start_stage][migrationID] = start_tofy;
+            MIGRATION[speciesIndex].EndDay_Prm[start_stage][migrationID] = end_tofy;
+            MIGRATION[speciesIndex].Leave_Period_Prm[start_stage][migrationID] = mig_period;
+            MIGRATION[speciesIndex].Return_Period_Prm[start_stage][migrationID] = mig_period2;
+            MIGRATION[speciesIndex].MinYearsAway_Prm[start_stage][migrationID] = minaway;
+            MIGRATION[speciesIndex].MaxYearsAway_Prm[start_stage][migrationID] = maxaway;
+            MIGRATION[speciesIndex].IsAnnualMigration_Prm[start_stage][migrationID] = isAnnual;
+            MIGRATION[speciesIndex].survival_Prm[start_stage][migrationID] = survive_rate;
+            MIGRATION[speciesIndex].growth_Prm[start_stage][migrationID] = grow_rate;
+            MIGRATION[speciesIndex].returnstock_Prm[start_stage][migrationID] = ret_stock;
+            
+            MIGRATION[speciesIndex].Stagger_Prm[start_stage][migrationID][stagger_years_id] = MIGRATION[speciesIndex].MaxYearsAway_Prm[start_stage][migrationID] - MIGRATION[speciesIndex].MinYearsAway_Prm[start_stage][migrationID];
+            if( MIGRATION[speciesIndex].Stagger_Prm[start_stage][migrationID][stagger_years_id] > 0) {
+                MIGRATION[speciesIndex].Stagger_Prm[start_stage][migrationID][return_stagger_id] = 1;
+            }
+            
+            //fprintf(bm->logFile, "%s stage %d mig %d startday %d endday %d leave_period %d return_period %d annual_Mig %d MinTime: %d MaxTime: %d Stock: %d PropSizeInc %e MigPropSurvive: %e stagger_years: %d return_stagger: %d\n", FunctGroupArray[speciesIndex].groupCode, start_stage, migrationID, MIGRATION[speciesIndex].StartDay_Prm[start_stage][migrationID], MIGRATION[speciesIndex].EndDay_Prm[start_stage][migrationID], MIGRATION[speciesIndex].Leave_Period_Prm[start_stage][migrationID], MIGRATION[speciesIndex].Return_Period_Prm[start_stage][migrationID], MIGRATION[speciesIndex].IsAnnualMigration_Prm[start_stage][migrationID], MIGRATION[speciesIndex].MinYearsAway_Prm[start_stage][migrationID], MIGRATION[speciesIndex].MaxYearsAway_Prm[start_stage][migrationID], MIGRATION[speciesIndex].returnstock_Prm[start_stage][migrationID], MIGRATION[speciesIndex].growth_Prm[start_stage][migrationID], MIGRATION[speciesIndex].survival_Prm[start_stage][migrationID], MIGRATION[speciesIndex].Stagger_Prm[start_stage][migrationID][stagger_years_id], MIGRATION[speciesIndex].Stagger_Prm[start_stage][migrationID][return_stagger_id]);
+            
+            
+        }
+        xmlXPathFreeObject(groupList);
+    }
+    
+    xmlFreeDoc(inputDoc);
+    /* Shutdown libxml */
+    xmlCleanupParser();
+
+    return TRUE;
 }

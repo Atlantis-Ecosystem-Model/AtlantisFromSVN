@@ -658,8 +658,8 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	free1d(boxLayerInfo->localFishFlux);
 	free1d(boxLayerInfo->localFishTracers);
 
-	if(verbose > 0)
-		printf("Free debug info\n");
+	//if(verbose > 0)
+	//	printf("Free debug info\n");
 
 	free3d(boxLayerInfo->DebugInfo);
 	free3d(boxLayerInfo->DebugFluxInfo);
@@ -810,7 +810,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
 	if (*dtsz < 0.1) {
         
         if (bm->boxes[bm->current_box].relax_tol){
-            fprintf(llogfp, "Time step size %e (seconds) is too small, but in box 3 so lets keep going!\n", *dtsz);
+            fprintf(llogfp, "Time step size %e (seconds) is too small, but in box %d where relax_tol > 0 so lets keep going!\n", *dtsz, bm->current_box);
             fprintf(llogfp, "Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt, ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
                     bm->current_box, bm->current_layer);
             
@@ -940,12 +940,17 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
                     bm->dayt, bm->current_box, bm->current_layer, ij, Varname[offset + ij], tracerArray[ij], it_count, old_local_pool, fluxArray[ij], tsz, dtstep);
         }
          */
+        
+        if (Contamflag[offset + ij] > 0) {
+            fprintf(llogfp, "Time: %e in box %d-%d, Integrate_Tracer_Variables tracer %d - %s is %e it_count = %d (old_pool: %e, flux: %e, dtsz: %e)\n",
+                    bm->dayt, bm->current_box, bm->current_layer, ij, Varname[offset + ij], tracerArray[ij], it_count, old_local_pool, fluxArray[ij], dtsz);
+        }
 
         /* If pool is less than minimum value then set it to the minimum value */
 		if (tracerArray[ij] < bm->min_pool) {
 
-            if (Tolflag[offset + ij] > 3) {
-                // Contaminants are allowed to stay non zero - expressed by Tolflag == 4
+            if (Contamflag[offset + ij] > 0) {
+                // Contaminants are allowed to stay non zero - expressed by Contamflag == 1
                 if (tracerArray[ij] < 0.0) {
                     tracerArray[ij] = 0.0;
                 }

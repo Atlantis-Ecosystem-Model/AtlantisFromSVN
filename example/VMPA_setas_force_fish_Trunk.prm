@@ -168,8 +168,8 @@ FPS_stage_0
 FPS_stage_1
 
 # List of distribution files - 1 file per "MoveGroupCode" (group_stage)
-FPS_stage_0_File.name SETAS_VMPA_FPS0_distrib.nc
-FPS_stage_1_File.name SETAS_VMPA_FPS1_distrib.nc
+FPS_stage_0_File.name inputs/SETAS_VMPA_FPS0_distrib.nc
+FPS_stage_1_File.name inputs/SETAS_VMPA_FPS1_distrib.nc
 
 FPS_stage_0_tstart 0
 FPS_stage_1_tstart 366

@@ -197,7 +197,11 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	int vertCount = 0;
 #endif
 
+    if (verbose > 0)
+        printf("Read_Functional_Group_XML\n");
+    
     bm->K_max_invert_cohorts = 0;  // Initialise as set below
+    bm->flag_multiyr_migs = 0; // Initialise as set below
     
 	RefDetIndex = -1;
 	LabDetIndex = -1;
@@ -298,10 +302,20 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			bm->K_num_max_stages = max(bm->K_num_max_stages, FunctGroupArray[groupIndex].numStages );
 			bm->K_num_max_spawns = max(bm->K_num_max_spawns, FunctGroupArray[groupIndex].numSpawns );
 
-			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "VerticallyMigrates",
+			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "VerticallyMobile",
 					&FunctGroupArray[groupIndex].isMobile);
-			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "HorizontallyMigrates",
+			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "Mobile",
 					&FunctGroupArray[groupIndex].sp_geo_move);
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumMigrations",
+                    &FunctGroupArray[groupIndex].num_migrate);
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "MultiYrMigrations",
+                    &FunctGroupArray[groupIndex].multiyr_mig);
+
+            /* Check if any multi year migrations are occuring */
+            if(FunctGroupArray[groupIndex].multiyr_mig > 0) {
+                bm->flag_multiyr_migs = 1;
+            }
+            
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsFished", &FunctGroupArray[groupIndex].isFished);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsImpacted", &FunctGroupArray[groupIndex].isImpacted);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsTAC", &FunctGroupArray[groupIndex].isTAC);
@@ -765,6 +779,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		FunctGroupArray[i].scaled_mum = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		FunctGroupArray[i].mum_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		FunctGroupArray[i].CLEAR = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+        
+        FunctGroupArray[i].needed_for_age_away = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		
         if(bm->track_contaminants) {
             FunctGroupArray[i].C_growth_corr = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
@@ -1072,6 +1088,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 #endif
 	/* Setup the cover indices */
 	Setup_Cover_Groups(bm, llogfp);
+    
+    if (verbose > 0)
+        printf("Read_Functional_Group_XML\n");
 
 	return TRUE;
 }
@@ -1084,11 +1103,12 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 	int i;
 
-	printf("Free Functional Group memory\n");
+	if(verbose > 0)
+		printf("Free Functional Group memory\n");
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
-        
-        i_free1d(FunctGroupArray[i].habitatCoeffs);
+
+		i_free1d(FunctGroupArray[i].habitatCoeffs);
 
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
 			i_free1d(FunctGroupArray[i].structNTracers);
@@ -1118,7 +1138,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			//free(FunctGroupArray[i].invertProps);
 		}
 		
-        i_free1d(FunctGroupArray[i].CaughtByFisheryTracers);
+		i_free1d(FunctGroupArray[i].CaughtByFisheryTracers);
 		i_free1d(FunctGroupArray[i].DiscardedByFisheryTracers);
 
 		free1d(FunctGroupArray[i].speciesParams);
@@ -1138,6 +1158,8 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		//free1d(FunctGroupArray[i].GrazeLive);
 		d_free1longd(FunctGroupArray[i].GrazeLive);
         
+        i_free1d(FunctGroupArray[i].needed_for_age_away);
+
         if(bm->track_contaminants) {
             free1d(FunctGroupArray[i].C_growth_corr);
             free1d(FunctGroupArray[i].C_move_corr);

@@ -79,6 +79,7 @@ void tempsalt_init(MSEBoxModel *bm) {
     /* Set error routine to quit if parameters not found */
     set_keyprm_errfn(quit);
     readkeyprm_i(fp, "use_pollutantfiles", &bm->use_pollutantfiles);
+    readkeyprm_i(fp, "use_phFiles", &bm->use_pHfiles);
 
     /* Close the parameter file */
     fclose(fp);
@@ -89,16 +90,28 @@ void tempsalt_init(MSEBoxModel *bm) {
 			bm->tempid = bm->tinfo[i].n;
 			bm->tempinput.tracerID = bm->tinfo[i].n;
             bm->tempinput.wgt_coefft = 1.0;
+            bm->tempinput.use_resets = 0;
+            bm->tempinput.ResetTol = 0.0;
+            bm->tempinput.total_input = 0.0;
 		}
 		if (strcmp(bm->tinfo[i].name, "salt") == 0){
 			bm->saltid = bm->tinfo[i].n;
 			bm->saltinput.tracerID = bm->tinfo[i].n;
             bm->saltinput.wgt_coefft = 1.0;
+            bm->saltinput.use_resets = 0;
+            bm->saltinput.ResetTol = 0.0;
+            bm->saltinput.total_input = 0.0;
 		}
-		if (strcmp(bm->tinfo[i].name, "pH") == 0){
-			bm->pHid = bm->tinfo[i].n;
-			bm->pHinput.tracerID = bm->tinfo[i].n;
-            bm->pHinput.wgt_coefft = 1.0;
+        
+        if (bm->use_pHfiles) {
+            if (strcmp(bm->tinfo[i].name, "pH") == 0){
+                bm->pHid = bm->tinfo[i].n;
+                bm->pHinput.tracerID = bm->tinfo[i].n;
+                bm->pHinput.wgt_coefft = 1.0;
+                bm->pHinput.use_resets = 0;
+                bm->pHinput.ResetTol = 0.0;
+                bm->pHinput.total_input = 0.0;
+            }
 		}
         
         //printf("use_pollutantfiles %d\n", bm->use_pollutantfiles);
@@ -111,11 +124,17 @@ void tempsalt_init(MSEBoxModel *bm) {
                 bm->noiseid = bm->tinfo[i].n;
                 bm->noiseinput.tracerID = bm->tinfo[i].n;
                 bm->noiseinput.wgt_coefft = 1.0;
+                bm->noiseinput.use_resets = 0;
+                bm->noiseinput.ResetTol = 0.0;
+                bm->noiseinput.total_input = 0.0;
             }
             if (strcmp(bm->tinfo[i].name, "light_pollution") == 0){
                 bm->lightpid = bm->tinfo[i].n;
                 bm->lightpinput.tracerID = bm->tinfo[i].n;
                 bm->lightpinput.wgt_coefft = 1.0;
+                bm->lightpinput.use_resets = 0;
+                bm->lightpinput.ResetTol = 0.0;
+                bm->lightpinput.total_input = 0.0;
             }
         }
 	}
@@ -124,6 +143,10 @@ void tempsalt_init(MSEBoxModel *bm) {
 		quit("tempsalt_init: no tempid set\n");
 	if (bm->saltid == -1)
 		quit("tempsalt_init: no saltid set\n");
+    if (bm->use_pHfiles) {
+        if (bm->pHid == -1)
+            quit("tempsalt_init: no phid set\n");
+    }
     if(bm->use_pollutantfiles){
         if (bm->noiseid == -1)
             quit("tempsalt_init: no noiseid set\n");
@@ -149,7 +172,6 @@ void tempsalt_init(MSEBoxModel *bm) {
 		init_PhyPropertyData(bm, fp, &bm->saltinput, "salinity", "salt", "Salinity", -10, 50, TRUE);
 	}
 
-	readkeyprm_i(fp, "use_phFiles", &bm->use_pHfiles);
 	if (bm->use_pHfiles) {
         if (bm->pHid == -1)
             quit("tempsalt_init: no phid set\n");
@@ -328,7 +350,6 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 		/* Now read in the files for each tracer */
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
 
-			bm->forceTracerInput[tracerIndex].fname = c_alloc2d(BMSLEN, bm->tempinput.nFiles);
 			bm->forceTracerInput[tracerIndex].variableName = c_alloc1d(BMSLEN);
 			bm->forceTracerInput[tracerIndex].isEpi = FALSE;	/* Assume by default this is an wc tracer */
 			bm->forceTracerInput[tracerIndex].isBoxValue = FALSE;	/* By default this is not a box variable value */
@@ -373,17 +394,24 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 			}
 
 			sprintf(key, "%s_nFiles", bm->forceTracerInput[tracerIndex].variableName);
-
 			readkeyprm_i(fp, key, &bm->forceTracerInput[tracerIndex].nFiles);
+            
+            bm->forceTracerInput[tracerIndex].fname = c_alloc2d(BMSLEN, bm->forceTracerInput[tracerIndex].nFiles);
+            
+            printf("Expecting %d files for %s\n", bm->forceTracerInput[tracerIndex].nFiles, bm->forceTracerInput[tracerIndex].variableName);
 
 			for (i = 0; i < bm->forceTracerInput[tracerIndex].nFiles; i++) {
 
 				sprintf(key, "%s_File%d.name", bm->forceTracerInput[tracerIndex].variableName, i);
+                
+                printf("Looking for %s\n", key);
+                
 				readkeyprm_s(fp, key, bm->forceTracerInput[tracerIndex].fname[i]);
+                
+                printf("file %d for %s is %s\n", i, bm->forceTracerInput[tracerIndex].variableName, bm->forceTracerInput[tracerIndex].fname[i]);
 			}
 
 			sprintf(key, "%s_rewind", bm->forceTracerInput[tracerIndex].variableName);
-
 			readkeyprm_i(fp, key, &bm->forceTracerInput[tracerIndex].rewind);
 
             if (bm->use_weighted_assim) {
@@ -394,6 +422,17 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
                 bm->forceTracerInput[tracerIndex].wgt_coefft = 1.0;
             }
             
+            sprintf(key, "%s_use_resets", bm->forceTracerInput[tracerIndex].variableName);
+            readkeyprm_i(fp, key, &bm->forceTracerInput[tracerIndex].use_resets);
+            
+            if(bm->forceTracerInput[tracerIndex].use_resets > 0) {
+                sprintf(key, "%s_ResetTol", bm->forceTracerInput[tracerIndex].variableName);
+                readkeyprm_d(fp, key, &bm->forceTracerInput[tracerIndex].ResetTol);
+            } else {
+                bm->forceTracerInput[tracerIndex].ResetTol = 0.0;
+            }
+            
+            bm->forceTracerInput[tracerIndex].total_input = 0.0;
 			bm->forceTracerInput[tracerIndex].curFile = 0;
 
 			free(buf[tracerIndex]);
@@ -867,8 +906,6 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
                         cur_value = newwc[b][k][inputData->tracerID];
                         newwc[b][k][inputData->tracerID] = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k]);
 
-
-
 						if (!_finite(newwc[b][k][inputData->tracerID])) {
 							quit("%s in %d:%d at time %e is not finite %e\n", inputData->variableName, b, k, bm->dayt, newwc[b][k][inputData->tracerID]);
 						}
@@ -948,5 +985,146 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 		}
 	}
 
+}
+
+/*********************************************************************/
+void resetForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPropertyData *inputData) {
+    int b = 0;
+    int k = 0;
+    double tleft = bm->dt;
+    double dt, cur_value, new_value, tol_valueA, tol_valueB;
+    int totnz = bm->wcnz + bm->sednz;
+    int i, j;
+
+    if (verbose)
+        fprintf(stderr, "Entering tracerForcingBM and doing %s ID %d\n", inputData->variableName, inputData->tracerID);
+
+    if(inputData->atEnd)
+        return;
+
+    /* Loop while more time remains in this transport time step */
+    while (tleft > 0) {
+
+        /* Get more data if necessary */
+        if (inputData->tleft <= 0){
+            
+            //printf("get property\n");
+            
+            get_property(bm, inputData);
+            if(inputData->atEnd == TRUE)
+                return;
+        }
+
+
+        /* Calculate time step allowed */
+        dt = min(tleft, inputData->tleft);
+
+       // printf("dt now: %e\n", dt);
+        
+        /* Loop over each box to check the values */
+        for (b = 0; b < bm->nbox; b++) {
+            Box *bp = &bm->boxes[b];
+            if(inputData->is_valid_z == TRUE){
+                /* Loop through water column */
+                for (k = 0; k < bp->nz; k++) {
+
+                    if (inputData->missing_value_set == FALSE || inputData->dataBuffer[b][k] != inputData->missing_value){
+                       //newwc[b][k][inputData->tracerID] = inputData->dataBuffer[b][k];
+                        cur_value = newwc[b][k][inputData->tracerID];
+                        new_value = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k]);
+                        tol_valueA = (1.0 - inputData->ResetTol) * new_value;
+                        tol_valueB = (1.0 + inputData->ResetTol) * new_value;
+                        
+                        if((cur_value < tol_valueA) || (cur_value > tol_valueB)) {
+                            newwc[b][k][inputData->tracerID] = new_value;
+                            inputData->total_input += (new_value * bp->dz[k]);
+                            
+                            fprintf(bm->logFile, "Time: %e box%d-%d %s added = %e with total_input %e\n", bm->dayt, b, k, inputData->variableName, new_value, inputData->total_input);
+                        }
+
+                        if (!_finite(newwc[b][k][inputData->tracerID])) {
+                            quit("%s in %d:%d at time %e is not finite %e\n", inputData->variableName, b, k, bm->dayt, newwc[b][k][inputData->tracerID]);
+                        }
+                        //fprintf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d, new_value: %e, cur_value: %e, tol_valueA: %e, tol_valueB: %e\n", bm->dayt, inputData->variableName, b, k, newwc[b][k][inputData->tracerID], inputData->tleft, inputData->rewind, new_value, cur_value, tol_valueA, tol_valueB);
+                    }
+                }
+                /* Loop through sediment columns */
+                for (k = 0; k < bp->sm.nz; k++) {
+
+                    if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][k + bm->wcnz] != inputData->missing_value){
+                        //newsedtr[b][k][inputData->tracerID] = inputData->dataBuffer[b][k + bm->wcnz];
+                        cur_value = newsedtr[b][k][inputData->tracerID];
+                        new_value = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k + bm->wcnz]);
+                        tol_valueA = (1.0 - inputData->ResetTol) * new_value;
+                        tol_valueB = (1.0 + inputData->ResetTol) * new_value;
+                        
+                        if((cur_value < tol_valueA) || (cur_value > tol_valueB)) {
+                            newsedtr[b][k][inputData->tracerID] = new_value;
+                            inputData->total_input += (new_value * bp->sm.dz[k]);
+                            
+                            fprintf(bm->logFile, "Time: %e box%d-%d in sed %s added = %e with total_input %e\n", bm->dayt, b, k, inputData->variableName, new_value, inputData->total_input);
+                        }
+
+                        if (!_finite(newsedtr[b][k][inputData->tracerID])) {
+                            quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newsedtr[b][k][inputData->tracerID]);
+                        }
+                        //fprintf(bm->logFile, "Time %e: %s in box %d:sediment layer %d is set to %e, inputData->tleft= %e, rewind = %d, new_value: %e, cur_value: %e, tol_valueA: %e, tol_valueB: %e\n", bm->dayt, inputData->variableName, b, k, newsedtr[b][k][inputData->tracerID], inputData->tleft, inputData->rewind, new_value, cur_value, tol_valueA, tol_valueB);
+                    }
+                }
+            } else {
+
+                /* We are just looking at 1D data */
+
+                /* Check the value read in is valid - otherwise quit now - non NAN values allowed ! */
+                if (!_finite(inputData->dataBuffer[b][0])) {
+                    quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, inputData->dataBuffer[b][0]);
+                }
+
+                if(inputData->isBoxValue == TRUE){
+                    switch(inputData->boxValueIndex){
+                        case EDDY_ID:
+                            bm->boxes[b].eddy = inputData->dataBuffer[b][0];
+                            break;
+                        case VERTMIX_ID:
+                            bm->boxes[b].vmix_scale = inputData->dataBuffer[b][0];
+                            break;
+                    }
+
+                }
+                else{
+                    if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][0] != inputData->missing_value){
+                        if(inputData->isEpi == TRUE){
+                            /* Not 100% sure about using this array here */
+                            bm->epi[b][inputData->tracerID] = inputData->dataBuffer[b][0];
+
+                        }else{
+                            newwc[b][0][inputData->tracerID] = inputData->dataBuffer[b][0];
+                        }
+                        /* fprintf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n",
+                                bm->dayt, inputData->variableName, b, 0, newwc[b][0][inputData->tracerID], inputData->tleft, inputData->rewind);*/
+                    }
+                }
+            }
+        }
+
+        inputData->tleft -= dt;
+        tleft -= dt;
+    }
+
+    /* Get more data if necessary, so that time
+     * is updated appropriately
+     */
+
+    if(inputData->rewind == TRUE){
+        if (inputData->tleft <= 0)
+            get_property(bm, inputData);
+    }
+    /* Reset the checked array */
+    for (i = 0; i < bm->nbox; i++) {
+        for (j = 0; j < totnz; j++) {
+            bm->checkedalready[i][j] = 0;
+        }
+    }
+    
 }
 
