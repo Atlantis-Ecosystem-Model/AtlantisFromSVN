@@ -90,6 +90,7 @@ track_pH 0          1  # Flag indicating that want to track pH
 mirror_invalid 0
 
 track_contaminants 0
+flag_contam_sanity_check 0
 flag_pollutant_impacts 0
 
 # See the manual for more info

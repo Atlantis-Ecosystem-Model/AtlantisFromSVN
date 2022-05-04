@@ -1039,7 +1039,7 @@ void resetForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPro
                             newwc[b][k][inputData->tracerID] = new_value;
                             inputData->total_input += (new_value * bp->dz[k]);
                             
-                            fprintf(bm->logFile, "Time: %e box%d-%d %s added = %e with total_input %e\n", bm->dayt, b, k, inputData->variableName, new_value, inputData->total_input);
+                            //fprintf(bm->logFile, "Time: %e box%d-%d %s added = %e with total_input %e\n", bm->dayt, b, k, inputData->variableName, new_value, inputData->total_input);
                         }
 
                         if (!_finite(newwc[b][k][inputData->tracerID])) {
@@ -1062,7 +1062,7 @@ void resetForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPro
                             newsedtr[b][k][inputData->tracerID] = new_value;
                             inputData->total_input += (new_value * bp->sm.dz[k]);
                             
-                            fprintf(bm->logFile, "Time: %e box%d-%d in sed %s added = %e with total_input %e\n", bm->dayt, b, k, inputData->variableName, new_value, inputData->total_input);
+                           // fprintf(bm->logFile, "Time: %e box%d-%d in sed %s added = %e with total_input %e\n", bm->dayt, b, k, inputData->variableName, new_value, inputData->total_input);
                         }
 
                         if (!_finite(newsedtr[b][k][inputData->tracerID])) {

@@ -540,7 +540,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	sedprops(bm);
     
     /* Check contaminant balance */
-    if(bm->track_contaminants){
+    if(bm->track_contaminants && bm->flag_contam_sanity_check){
         Check_Contam_Totals(bm);
     }
 

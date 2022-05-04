@@ -326,6 +326,7 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
         
         printf("Reading contaminant parameters\n");
         
+        bm->flag_contam_sanity_check = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flag_contam_sanity_check");
         bm->num_contaminants = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "num_contaminants");
         if (bm->num_contaminants <= 1)
             bm->flag_contamInteractModel = no_contam_interact;
