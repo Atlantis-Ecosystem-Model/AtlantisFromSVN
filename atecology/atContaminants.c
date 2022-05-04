@@ -439,12 +439,12 @@ static void Calculate_Containinant_Flux_Habitat(MSEBoxModel *bm, BoxLayerValues 
 		for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
 			for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohortsXnumGenes; cohort++) {
 				if (FunctGroupArray[groupIndex].speciesParams[flag_id] == TRUE) {
-					uptakeSum += bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][cohort][habitat];
+					uptakeSum += (bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][cohort][habitat] * bm->dtsz_stored); // This line included as rates of uptake can be high enough it can out strip total standing stock once get total flux so need to account for total flux here
 
-                    /**/
+                    /**
                     if (bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][cohort][habitat])
                         fprintf(bm->logFile, "Time: %e %s flux in Box %d, layer %d, habitat == %d, uptakeSum: %e sp_uptake[%s-%d][hab %d]: %e\n", bm->dayt, bm->contaminantStructure[cIndex]->contaminant_name, bm->current_box, bm->current_layer, habitat, uptakeSum, FunctGroupArray[groupIndex].groupCode, cohort, habitat, bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][cohort][habitat]);
-                    /**/
+                    **/
 				}
 			}
 		}
@@ -462,7 +462,7 @@ static void Calculate_Containinant_Flux_Habitat(MSEBoxModel *bm, BoxLayerValues 
                         } else {
                             bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][cohort][habitat] *= amt_after_decay / uptakeSum;
                             
-                            fprintf(bm->logFile, "Time: %e %s flux in Box %d, layer %d, habitat == %d, now has sp_uptake: %e\n", bm->dayt, bm->contaminantStructure[cIndex]->contaminant_name, bm->current_box, bm->current_layer, habitat, bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][cohort][habitat]);
+                           // fprintf(bm->logFile, "Time: %e %s flux in Box %d, layer %d, habitat == %d, now has sp_uptake: %e\n", bm->dayt, bm->contaminantStructure[cIndex]->contaminant_name, bm->current_box, bm->current_layer, habitat, bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][cohort][habitat]);
 
                         }
                     }
@@ -479,11 +479,11 @@ static void Calculate_Containinant_Flux_Habitat(MSEBoxModel *bm, BoxLayerValues 
 		else
 			fluxArray[bm->contaminantStructure[cIndex]->contaminant_tracer] = flux;
 
-		/**/
+		/**
         if(flux != 0) {
 			fprintf(bm->logFile, "Time: %e %s flux in Box %d, layer %d, habitat == %d, case: %d, flux = %e, uptakeSum = %e, gained = %e, amount_decays = %e\n", bm->dayt, bm->contaminantStructure[cIndex]->contaminant_name, bm->current_box, bm->current_layer, habitat, add, fluxArray[bm->contaminantStructure[cIndex]->contaminant_tracer], uptakeSum, bm->contaminantStructure[cIndex]->gained[habitat], bm->contaminantStructure[cIndex]->amount_decayed );
         }
-        /**/
+        **/
 
 		bm->contaminantStructure[cIndex]->gained[habitat] = 0;
 
@@ -631,7 +631,7 @@ int Gain_Contaminants(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYP
 		/* The current concentration in the group */
 		cGroupLevel = tracerArray[FunctGroupArray[species].contaminantTracers[cohort][cIndex]];
 
-		transfer = cGroupLevel * propLost * bm->contaminantStructure[cIndex]->dissolv_coefft;
+		transfer = cGroupLevel * propLost * bm->contaminantStructure[cIndex]->dissolv_coefft / bm->dtsz_stored;  // Need time step correction so flux makes sense
 
 		bm->contaminantStructure[cIndex]->gained[habitat] += transfer;
         bm->contaminantStructure[cIndex]->sp_transfer[species][cohort][habitat] -= transfer;
@@ -886,7 +886,7 @@ int Group_Transfer_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
             }
             **/
 
-			transfer = cGroupLevel * propEaten;
+			transfer = cGroupLevel * propEaten / dtsz;  // Need time step correction so flux makes sense
 
             /**
 			if(isnan(transfer)){
@@ -1440,11 +1440,11 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
                     cGroupLevel = tracerArray[FunctGroupArray[species].contaminantTracers[cohort][cIndex]];
                     cGroupLevel *= conc_amplif;  // Amplification due to interaction with other contaminants (such as marine debris allowing for higher concentrations of contaminants than seawater or tissues
 
-                    /**/
+                    /**
                     if(cGroupLevel > 0) {
                         fprintf(bm->logFile, "Time: %e box %d layer %d doing %s-%d contam %s - cGroupLevel: %e (tracer %e) tracerID: %d, conc_amplif: %e tracer %s, cEnvLevel: %e cPop: %e\n", bm->dayt, box, clayer, FunctGroupArray[species].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, cGroupLevel, tracerArray[FunctGroupArray[species].contaminantTracers[cohort][cIndex]],  FunctGroupArray[species].contaminantTracers[cohort][cIndex], conc_amplif, bm->tinfo[FunctGroupArray[species].contaminantTracers[cohort][cIndex]].name, cEnvLevel, cPop);
                     }
-                    /**/
+                    **/
 
                     if (cGroupLevel < 0)
                         cGroupLevel = 0;
@@ -1657,13 +1657,17 @@ void Check_Contam_Totals(MSEBoxModel *bm) {
     int cIndex, ij, k, sp, cohort, cid, pid;
     double amount_check, surface_layer;
     
-    //if(verbose){
+    if(verbose){
       printf("Checking contaminant totals\n");
-    //}
+    }
     
     for (cIndex = 0; cIndex < bm->num_contaminants; cIndex++) {
         
-        fprintf(bm->logFile, "Time %e %s has total_input: %e\n", bm->dayt, bm->contaminantStructure[cIndex]->contaminant_name, bm->forceTracerInput[cIndex].total_input);
+        /*
+        if (strcmp(bm->contaminantStructure[cIndex]->contaminant_name, "Phenanthrene") == 0) {
+            fprintf(bm->logFile, "Time %e %s has total_input: %e\n", bm->dayt, bm->contaminantStructure[cIndex]->contaminant_name, bm->forceTracerInput[cIndex].total_input);
+        }
+        */
         
         if(!bm->forceTracerInput[cIndex].total_input) {
             continue;  // Nothing to do so skip ahead
@@ -1680,12 +1684,20 @@ void Check_Contam_Totals(MSEBoxModel *bm) {
                 for (k = 0; k < bm->boxes[ij].nz; k++) {
                     amount_check += bm->boxes[ij].tr[k][cid];
                     
-                    fprintf(bm->logFile, "Time %e box%d-%d %s wc amt: %e (vs amount_check: %e)\n", bm->dayt, ij, k, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[ij].tr[k][cid], amount_check);
+                    /*
+                    if (bm->boxes[ij].tr[k][cid] && (strcmp(bm->contaminantStructure[cIndex]->contaminant_name, "Phenanthrene") == 0)) {
+                        fprintf(bm->logFile, "Time %e box%d-%d %s wc amt: %e (vs amount_check: %e)\n", bm->dayt, ij, k, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[ij].tr[k][cid], amount_check);
+                    }
+                    */
                 }
                 for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
                     amount_check += bm->boxes[ij].sm.tr[k][cid];
                     
-                    fprintf(bm->logFile, "Time %e box%d-%d %s sed amt: %e (vs amount_check: %e)\n", bm->dayt, ij, k, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[ij].tr[k][cid], amount_check);
+                    /*
+                    if (bm->boxes[ij].sm.tr[k][cid] && (strcmp(bm->contaminantStructure[cIndex]->contaminant_name, "Phenanthrene") == 0)) {
+                            fprintf(bm->logFile, "Time %e box%d-%d %s sed amt: %e (vs amount_check: %e)\n", bm->dayt, ij, k, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[ij].tr[k][cid], amount_check);
+                    }
+                    */
                 }
 
                 /* Check amount per species */
@@ -1697,20 +1709,31 @@ void Check_Contam_Totals(MSEBoxModel *bm) {
                             if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
                                 amount_check += (bm->boxes[ij].epi[pid] / (surface_layer + small_num));
                                 
-                                fprintf(bm->logFile, "Time %e box%d %s in %s-%d epi amt: %e surface_layer: %e (vs amount_check: %e)\n", bm->dayt, ij, bm->contaminantStructure[cIndex]->contaminant_name, FunctGroupArray[sp].groupCode, cohort, bm->boxes[ij].epi[pid], surface_layer, amount_check);
+                                /*
+                                if (bm->boxes[ij].epi[pid] && (strcmp(bm->contaminantStructure[cIndex]->contaminant_name, "Phenanthrene") == 0)) {
+                                    fprintf(bm->logFile, "Time %e box%d %s in %s-%d epi amt: %e surface_layer: %e (vs amount_check: %e)\n", bm->dayt, ij, bm->contaminantStructure[cIndex]->contaminant_name, FunctGroupArray[sp].groupCode, cohort, bm->boxes[ij].epi[pid], surface_layer, amount_check);
+                                }
+                                 */
                                 
                             } else {
                                 for (k = 0; k < bm->boxes[ij].nz; k++) {
                                     amount_check += bm->boxes[ij].tr[k][pid];
                                     
-                                    fprintf(bm->logFile, "Time %e box%d-%d %s in %s-%d wc amt: %e (vs amount_check: %e)\n", bm->dayt, ij, k, bm->contaminantStructure[cIndex]->contaminant_name, FunctGroupArray[sp].groupCode, cohort, bm->boxes[ij].tr[k][pid], amount_check);
+                                    /*
+                                    if (bm->boxes[ij].tr[k][pid] && (strcmp(bm->contaminantStructure[cIndex]->contaminant_name, "Phenanthrene") == 0)) {
+                                        fprintf(bm->logFile, "Time %e box%d-%d %s in %s-%d wc amt: %e (vs amount_check: %e)\n", bm->dayt, ij, k, bm->contaminantStructure[cIndex]->contaminant_name, FunctGroupArray[sp].groupCode, cohort, bm->boxes[ij].tr[k][pid], amount_check);
+                                    }
+                                     */
 
                                 }
                                 for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
                                     amount_check += bm->boxes[ij].sm.tr[k][pid];
                                     
-                                    fprintf(bm->logFile, "Time %e box%d-%d %s in %s-%d sed amt: %e (vs amount_check: %e)\n", bm->dayt, ij, k, bm->contaminantStructure[cIndex]->contaminant_name, FunctGroupArray[sp].groupCode, cohort, bm->boxes[ij].sm.tr[k][pid], amount_check);
-
+                                    /*
+                                    if (bm->boxes[ij].sm.tr[k][pid] && (strcmp(bm->contaminantStructure[cIndex]->contaminant_name, "Phenanthrene") == 0)) {
+                                        fprintf(bm->logFile, "Time %e box%d-%d %s in %s-%d sed amt: %e (vs amount_check: %e)\n", bm->dayt, ij, k, bm->contaminantStructure[cIndex]->contaminant_name, FunctGroupArray[sp].groupCode, cohort, bm->boxes[ij].sm.tr[k][pid], amount_check);
+                                    }
+                                     */
                                 }
                             }
                         }
@@ -1719,7 +1742,8 @@ void Check_Contam_Totals(MSEBoxModel *bm) {
             }
         }
         
-        if (amount_check > bm->forceTracerInput[cIndex].total_input) {
+        if (amount_check > (bm->forceTracerInput[cIndex].total_input * buffer_tol)) {
+        //if (amount_check > (bm->forceTracerInput[cIndex].total_input) && (strcmp(bm->contaminantStructure[cIndex]->contaminant_name, "Phenanthrene") == 0)) {
             fprintf(bm->logFile, "Time %e %s total_input: %e amount_check: %e\n", bm->dayt, bm->contaminantStructure[cIndex]->contaminant_name, bm->forceTracerInput[cIndex].total_input, amount_check);
             fflush(bm->logFile);
             quit("Check_Contam_Totals - %s amount (%e) has exceeded input (%e)\n",  bm->contaminantStructure[cIndex]->contaminant_name, amount_check, bm->forceTracerInput[cIndex].total_input);

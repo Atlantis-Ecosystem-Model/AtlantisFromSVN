@@ -436,6 +436,7 @@ typedef enum {
 #endif
 
 #define no_quota 1000000000000.0
+#define buffer_tol 1.1
 //#define small_num 0.0000000000000001
 //#define small_num (double) 1e-08
 #define small_num (double) 0.0000000000000001
@@ -4463,6 +4464,7 @@ typedef struct {
 
 	int track_contaminants;	/* Are we tracking contaminants in the model */
 	int num_contaminants;
+    int flag_contam_sanity_check;
     int flag_dissolved_pollutants;
     int flag_contamMortModel;
     int flag_contamInteractModel;
