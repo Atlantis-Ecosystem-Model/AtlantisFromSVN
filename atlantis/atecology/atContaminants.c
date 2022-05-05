@@ -1663,11 +1663,11 @@ void Check_Contam_Totals(MSEBoxModel *bm) {
     
     for (cIndex = 0; cIndex < bm->num_contaminants; cIndex++) {
         
-        /*
-        if (strcmp(bm->contaminantStructure[cIndex]->contaminant_name, "Phenanthrene") == 0) {
+        /**/
+        //if (strcmp(bm->contaminantStructure[cIndex]->contaminant_name, "Phenanthrene") == 0) {
             fprintf(bm->logFile, "Time %e %s has total_input: %e\n", bm->dayt, bm->contaminantStructure[cIndex]->contaminant_name, bm->forceTracerInput[cIndex].total_input);
-        }
-        */
+        //}
+        /**/
         
         if(!bm->forceTracerInput[cIndex].total_input) {
             continue;  // Nothing to do so skip ahead
