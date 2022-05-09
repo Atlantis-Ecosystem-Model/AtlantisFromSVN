@@ -199,10 +199,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
     if (verbose > 0)
         printf("Read_Functional_Group_XML\n");
-    
+
     bm->K_max_invert_cohorts = 0;  // Initialise as set below
     bm->flag_multiyr_migs = 0; // Initialise as set below
-    
+
 	RefDetIndex = -1;
 	LabDetIndex = -1;
 	SedBactIndex = -1;
@@ -212,7 +212,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 	bm->containsCoral = 0;
     bm->containsSponge = 0;
-    
+
 	if (strstr(fileName, ".csv") != NULL) {
 
 		/* Convert the file to XML. */
@@ -284,7 +284,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumStocks", &FunctGroupArray[groupIndex].numStocks);
 
 			FunctGroupArray[groupIndex].numCohortsXnumGenes = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
-            
+
             if(FunctGroupArray[groupIndex].ageClassSize < 1)
                 quit("%s has age class size of 0 - which is not possible, this is likely because you have used a decimal of < 1 in the the groups.csv file. Please set to 1 or more (in the groups.csv file). The model dynamics may still see individuals in a cohort for < 1 year, but it needs to be at least 1 here as it is used in array creation\n", FunctGroupArray[groupIndex].groupCode);
 			if(FunctGroupArray[groupIndex].numCohorts < 1)
@@ -293,7 +293,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 				quit("%s has less than one genetype - which is not possible, please set to 1 or more (in the groups.csv file)\n", FunctGroupArray[groupIndex].groupCode);
 			if(FunctGroupArray[groupIndex].numStages < 1)
 				quit("%s has less than one stage - which is not possible, please set to 1 or more (in the groups.csv file)\n", FunctGroupArray[groupIndex].groupCode);
-            
+
 			//printf("Loaded %s with numCohorts: %d, numGeneTypes: %d, numStages: %d, numSpawns: %d\n", FunctGroupArray[groupIndex].groupCode, FunctGroupArray[groupIndex].numCohorts, FunctGroupArray[groupIndex].numGeneTypes, FunctGroupArray[groupIndex].numStages, FunctGroupArray[groupIndex].numSpawns);
 
 			/* See if this is the max number of cohorts so far */
@@ -315,7 +315,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
             if(FunctGroupArray[groupIndex].multiyr_mig > 0) {
                 bm->flag_multiyr_migs = 1;
             }
-            
+
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsFished", &FunctGroupArray[groupIndex].isFished);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsImpacted", &FunctGroupArray[groupIndex].isImpacted);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsTAC", &FunctGroupArray[groupIndex].isTAC);
@@ -324,7 +324,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
             /* Check fished vs impacted set up */
             if (FunctGroupArray[groupIndex].isFished && !FunctGroupArray[groupIndex].isImpacted)
                 quit("Util_Read_Functional_Group_XML: you have %s as fished but not impacted, set impacted to 1 for this group to continue please\n", FunctGroupArray[groupIndex].groupCode);
-            
+
 			/* Find the correct invert type */
 			found = FALSE;
 			for (j = 0; j < (int) (sizeof(groupTypes) / sizeof(GroupTypesStruct)); j++) {
@@ -338,14 +338,14 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			if (found == FALSE){
 				quit("Util_Read_Functional_Group_XML: The 'GroupType' parameter value %s is not defined \n", varStr);
 			}
-            
+
             if (FunctGroupArray[groupIndex].groupType == FISH_INVERT) {
                 FunctGroupArray[groupIndex].groupType = FISH;
                 FunctGroupArray[groupIndex].isBioTurbator = TRUE;
             }
 
 			/* If we haven't found any invert type then it must be a vertebrate */
-			if (FunctGroupArray[groupIndex].groupType == BIRD || FunctGroupArray[groupIndex].groupType == FISH 
+			if (FunctGroupArray[groupIndex].groupType == BIRD || FunctGroupArray[groupIndex].groupType == FISH
 				|| FunctGroupArray[groupIndex].groupType == MAMMAL || FunctGroupArray[groupIndex].groupType == SHARK)
 				FunctGroupArray[groupIndex].isVertebrate = TRUE;
 			else
@@ -355,12 +355,12 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 				fprintf(stderr, "\n\nYou have set VerticallyMoves to false in your groups definition file for a vertebrate group %s\n", FunctGroupArray[groupIndex].groupCode);
 				quit("Vertebrate groups must vertically move at present. You can just set the VERTday_ and VERTnight_ values to the same as your initial conditions vertical distribution but you must provide these values.\n");
 			}
-            
+
             if (FunctGroupArray[groupIndex].isVertebrate == FALSE){
                 if ((FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes) > bm->K_max_invert_cohorts)
                     bm->K_max_invert_cohorts = FunctGroupArray[groupIndex].numCohorts * FunctGroupArray[groupIndex].numGeneTypes;
             }
-            
+
 
 			// Check if coral present
 			if((FunctGroupArray[groupIndex].groupType == CORAL) || (FunctGroupArray[groupIndex].groupType == SPONGE)){
@@ -370,7 +370,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
             if (FunctGroupArray[groupIndex].groupType == SPONGE) {
                 bm->containsSponge = 1;
             }
-            
+
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsPredator", &FunctGroupArray[groupIndex].isPredator);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCover", &FunctGroupArray[groupIndex].isCover);
 
@@ -390,29 +390,29 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "numMoveEntries", &FunctGroupArray[groupIndex].numMoveEntries);
 
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "isBioEroder", &FunctGroupArray[groupIndex].isBioEroder);
-            
+
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "isSupplemented", &FunctGroupArray[groupIndex].isSupplemented);
-            
+
             if(bm->external_populations) {
                 Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isExternal", &FunctGroupArray[groupIndex].isExternal);
             } else {
                 FunctGroupArray[groupIndex].isExternal = 0;
             }
-            
+
             if ( FunctGroupArray[groupIndex].isBioEroder )
                 bm->sp_boring_sponges = groupIndex;
-            
+
             if(bm->terrestrial_on){
 				Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLandActive", &FunctGroupArray[groupIndex].isLandActive);
 			} else {
 				FunctGroupArray[groupIndex].isLandActive = 0;
 			}
-            
+
             if(bm->flag_pollutant_impacts){
                 Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLightEffected", &FunctGroupArray[groupIndex].isLightEffected);
                 Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isNoiseEffected", &FunctGroupArray[groupIndex].isNoiseEffected);
             }
-            
+
             if (FunctGroupArray[groupIndex].numMoveEntries <= 0 && FunctGroupArray[groupIndex].sp_geo_move == TRUE){
             	quit("ERROR: Based on your functional group definition file you have turned on horizontal movement for group %s, but you have set the number of entries different movement periods to 0. \n", FunctGroupArray[groupIndex].groupCode);
             }
@@ -461,7 +461,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		}
 		xmlXPathFreeObject(groupList);
 	}
-    
+
 	xmlFreeDoc(inputDoc);
 	/* Shutdown libxml */
 	xmlCleanupParser();
@@ -581,13 +581,13 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
                 FunctGroupArray[guild].groupType == SPONGE) {
                 FunctGroupArray[guild].isEpiFauna = TRUE;
             }
-            
+
             if (FunctGroupArray[guild].groupType == SED_EP_FF ||
                 FunctGroupArray[guild].groupType == SED_EP_OTHER ||
                 FunctGroupArray[guild].groupType == MOB_EP_OTHER) {
                 FunctGroupArray[guild].isBioTurbator = TRUE;
             }
-            
+
 
 			/* Set the primary producer flag */
 			if (FunctGroupArray[guild].groupType == SM_PHY ||
@@ -757,7 +757,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 		if(FunctGroupArray[i].isCultured)
 			bm->flag_aquacult_on = 1;
-        
+
         if(FunctGroupArray[i].isSupplemented)
             bm->flag_import_feed = 1;
 
@@ -779,14 +779,14 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		FunctGroupArray[i].scaled_mum = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		FunctGroupArray[i].mum_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		FunctGroupArray[i].CLEAR = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
-        
+
         FunctGroupArray[i].needed_for_age_away = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
-		
+
         if(bm->track_contaminants) {
             FunctGroupArray[i].C_growth_corr = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
             FunctGroupArray[i].C_move_corr = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
         }
-        
+
         //FunctGroupArray[i].GrazeLive = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
         FunctGroupArray[i].GrazeLive = Util_Alloc_Init_1D_Long_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 
@@ -794,9 +794,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		FunctGroupArray[i].deadGlobal = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		FunctGroupArray[i].preyEaten = Util_Alloc_Init_2D_Long_Double(bm->num_active_habitats, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 		FunctGroupArray[i].preyEatenGlobal = Util_Alloc_Init_3D_Long_Double(bm->num_active_habitats, bm->num_active_habitats, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
-        
+
         FunctGroupArray[i].max_scalar = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
-        
+
         FunctGroupArray[i].NeedMoveUpdate = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numStages, 0);
 
 		switch (FunctGroupArray[i].groupAgeType) {
@@ -805,7 +805,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].spawnSpeciesParams = Util_Alloc_Init_2D_Double(spawnDepParams, FunctGroupArray[i].numSpawns, 0.0);
 			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(bm->num_active_habitats, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
 			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
-                
+
             //TODO: Should really only allocate this is we are scaling - not really used yet?
 			FunctGroupArray[i].scaled_FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			FunctGroupArray[i].AGEnewden = Util_Alloc_Init_3D_Double(ncells, nlayer, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
@@ -813,24 +813,24 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].SizeDiscard = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			FunctGroupArray[i].SizeCaught = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
             FunctGroupArray[i].X_RS = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
-            
+
 			break;
 		case AGE_STRUCTURED_BIOMASS:
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numStages, 0.0);
 			FunctGroupArray[i].spawnSpeciesParams = Util_Alloc_Init_2D_Double(spawnDepParams, FunctGroupArray[i].numSpawns, 0.0);
 			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(bm->num_active_habitats, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
-                
+
             // Needed for generalised demography call
 			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			FunctGroupArray[i].scaled_FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 1.0);
 			FunctGroupArray[i].AGEnewden = Util_Alloc_Init_3D_Double(ncells, nlayer, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
 			FunctGroupArray[i].agingVERT = Util_Alloc_Init_3D_Double(3, nstock, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
-			
+
 			/* Initialise invertebrate cohort sizes */
 			FunctGroupArray[i].INVpopratio = Util_Alloc_Init_2D_Double(FunctGroupArray[i].numCohorts, FunctGroupArray[i].numCohortsXnumGenes, 1.0/((double)FunctGroupArray[i].numCohorts));
 			FunctGroupArray[i].tempINVpopratio = Util_Alloc_Init_2D_Double(invert_reprod_prm, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
             FunctGroupArray[i].X_RS = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohortsXnumGenes, 0.0);
-            
+
 			break;
 		case BIOMASS:
 			/* Allow a slot per cohort for seagrass. Most groups this will be cohort == 1*/
@@ -1088,10 +1088,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 #endif
 	/* Setup the cover indices */
 	Setup_Cover_Groups(bm, llogfp);
-    
-    if (verbose > 0)
-        printf("Read_Functional_Group_XML\n");
 
+	if (verbose > 0){
+	  printf("Read_Functional_Group_XML\n");
+	}
 	return TRUE;
 }
 
@@ -1103,9 +1103,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 	int i;
 
-	if(verbose > 0)
-		printf("Free Functional Group memory\n");
-
+	if(verbose > 0){
+	  printf("Free Functional Group memory\n");
+	}
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 
 		i_free1d(FunctGroupArray[i].habitatCoeffs);
@@ -1137,7 +1137,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free1d(FunctGroupArray[i].transDR);
 			//free(FunctGroupArray[i].invertProps);
 		}
-		
+
 		i_free1d(FunctGroupArray[i].CaughtByFisheryTracers);
 		i_free1d(FunctGroupArray[i].DiscardedByFisheryTracers);
 
@@ -1157,19 +1157,19 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		free1d(FunctGroupArray[i].CLEAR);
 		//free1d(FunctGroupArray[i].GrazeLive);
 		d_free1longd(FunctGroupArray[i].GrazeLive);
-        
+
         i_free1d(FunctGroupArray[i].needed_for_age_away);
 
         if(bm->track_contaminants) {
             free1d(FunctGroupArray[i].C_growth_corr);
             free1d(FunctGroupArray[i].C_move_corr);
-            
+
             i_free2d(FunctGroupArray[i].contaminantTracers);
             i_free2d(FunctGroupArray[i].contamPropTracers);
             free(FunctGroupArray[i].contaminantSpMort);
             free2d(FunctGroupArray[i].calcCLinearMort);
         }
-        
+
         free2d(FunctGroupArray[i].max_scalar);
 
 		free1d(FunctGroupArray[i].dead);
@@ -1186,7 +1186,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		if(FunctGroupArray[i].isOverWinter){
 			free2d(FunctGroupArray[i].distrib_OVERWINTER);
 		}
-        
+
         /* Free up the arrays used to keep track of P and C ratios */
 		if(bm->track_atomic_ratio == TRUE){
 			i_free2d(FunctGroupArray[i].addRatioTracers);
@@ -1211,7 +1211,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 
 		if(bm->flag_macro_model)
 			free1d(FunctGroupArray[i].pSP_SG_eat);
-        
+
         /* Free the group type dependant arrays */
 		switch (FunctGroupArray[i].groupAgeType) {
 		case AGE_STRUCTURED:
@@ -1249,7 +1249,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
             free1d(FunctGroupArray[i].X_RS);
 			break;
 		}
-        
+
         if (FunctGroupArray[i].co_sp)
             i_free1d(FunctGroupArray[i].co_sp);
 	}
