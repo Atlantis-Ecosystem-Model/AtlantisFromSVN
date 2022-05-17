@@ -6,7 +6,7 @@ int Species_Contaminant_Uptake(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
 int Calculate_Species_Contaminant_Decay(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitat, double dtsz, int cIndex, double cGroupLevel);
 int Init_Contaminant_Transfer_Values(MSEBoxModel *bm);
 int Reconcile_Global_Contaminant_Values(MSEBoxModel *bm,HABITAT_TYPES habitatType);
-int Group_Transfer_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES globalHabitat, HABITAT_TYPES habitat, int toGuild, int toCohort, int fromGuild, int fromCohort, double amountEaten, double ***spSPinfo, double initialBiomass, int dtsz, int need_prop, int caseGTC);
+int Group_Transfer_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES globalHabitat, HABITAT_TYPES habitat, int toGuild, int toCohort, int fromGuild, int fromCohort, double amountEaten, double ***spSPinfo, double initialBiomass, double dtsz, int need_prop, int caseGTC);
 
 int Degrade_Contaminants(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitat, double dtsz, int cIndex, double cLevel);
 //int Calculate_Contaminants_Flux(MSEBoxModel *bm,  double *tracerArray, double *fluxArray, HABITAT_TYPES habitat);

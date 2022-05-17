@@ -379,13 +379,17 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 		x = (sin(0.8333 * PI / 180.0) + (sin(latitude * PI / 180.0) * sin(P))) / (cos(latitude * PI / 180.0) * cos(P));
 
 		/* Check to see if we have complete or no daylight */
-		if(fabs(x) > 1.0){
-			if(x > 1.0){
-				D = 24.0;
-				warn("24 hours of daylight box %d in day %d, latitude = %e\n", b, bm->TofY, latitude);
-			}else{
-				D = 0.0;
-				warn("No daylight in box %d in day %d, latitude = %e\n", b, bm->TofY, latitude);
+        if(fabs(x) > 1.0){
+            if(x > 1.0){
+                D = 24.0;
+                if(!bm->flagIsPolar) {
+                    warn("24 hours of daylight box %d in day %d, latitude = %e\n", b, bm->TofY, latitude);
+                }
+            } else {
+                D = 0.0;
+                if(!bm->flagIsPolar) {
+                    warn("No daylight in box %d in day %d, latitude = %e\n", b, bm->TofY, latitude);
+                }
 			}
 		}
 

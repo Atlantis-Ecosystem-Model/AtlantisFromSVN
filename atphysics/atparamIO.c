@@ -169,6 +169,8 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	printf("tstop: %f\n", bm->tstop/86400.0);
 
 	bm->flagIsEstuary = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagIsEstuary");
+    bm->flagIsPolar = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagIsPolar");
+    
     bm->flagpassivetracer = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagpassivetracer");
 	bm->terrestrial_on = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagAllowLand");
     

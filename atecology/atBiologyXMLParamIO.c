@@ -391,7 +391,7 @@ void Read_Change_DataXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, cha
 
 		for (b = 0; b < size; b++) {
 			array[b][indexValues[i]] = values[b];
-		}
+ 		}
 
 		free(values);
 	}
@@ -951,6 +951,8 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 		/* We can now allocate the Tchange array */
 		Tchange = (double **) alloc2d(3, Tchange_max_num);
 		Read_Change_DataXML(bm, fileName, attributeGroup, "Tchange", Tchange, Tchange_max_num, no_checking);
+        
+        printf("Created Tchange\n");
 
 		//TODO: Check this - we might need to quit if there are not the right number of entries. It might be safer.
 		counter = Tchange_max_num * bm->wcnz;

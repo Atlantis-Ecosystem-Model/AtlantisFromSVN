@@ -19,10 +19,7 @@ DEFINES = -D PROJ4 -D REPLICATE_OLD_RESULTS -D BETH_LOG_FILE_SIZE
 #-D SMALL_LOG_FILE_SIZE
 #-D ORIGINAL_GROUP_ORDER
 
-
 GCCVERSION = $(shell gcc --version | grep ^gcc | sed 's/^.* //g')
-
-
 
 WARN =
 WARN += -Wall -Wextra
@@ -69,7 +66,6 @@ WARN += -Wformat-overflow
 if GCC_GE_730
     WARN += -Wno-format-overflow
 endif
-
 
 
 AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)

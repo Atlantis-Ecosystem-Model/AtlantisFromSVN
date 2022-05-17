@@ -298,7 +298,7 @@ void get_move_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
     
     /* Have we finished this file? */
     if (tstepnum >= propInput->nstep) {
-        /* Are we at the end of the files  - assumes never reqind */
+        /* Are we at the end of the files  - assumes never rewind */
         if(propInput->curFile + 1 >= propInput->nFiles){
             propInput->atEnd = TRUE;
             return;
