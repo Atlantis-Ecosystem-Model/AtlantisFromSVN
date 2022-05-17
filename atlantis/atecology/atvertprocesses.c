@@ -507,7 +507,7 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 				}
 				break;
 			default:
-				quit("No such refuge model set flag_refuge_model to 0, 1 or 2 (current;y %d)\n", bm->flag_refuge_model);
+				quit("No such refuge model set flag_refuge_model to 0, 1 or 2 (currently %d)\n", bm->flag_refuge_model);
 				break;
 			}
 
@@ -1075,7 +1075,8 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
 
 				/* Contaminants transfer */
 				if(bm->track_contaminants){
-					/* Gains in DL and DR due to mortality 0- pass biomass as 0.0 as pulling information from spSPinfo */
+                    
+                    /* Gains in DL and DR due to mortality 0- pass biomass as 0.0 as pulling information from spSPinfo */
                     Group_Transfer_Contaminant(bm, boxLayerInfo, WC, WC, LabDetIndex, 0, guildcase, cohort, VprodDLchrt, spSPinfo, 0.0, bm->dtsz_stored, 0, 33);
 					Group_Transfer_Contaminant(bm, boxLayerInfo, WC, WC, RefDetIndex, 0, guildcase, cohort, VprodDRchrt, spSPinfo, 0.0, bm->dtsz_stored, 0, 34);
 

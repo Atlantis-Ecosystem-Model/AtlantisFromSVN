@@ -856,11 +856,13 @@ double Get_Enviro_Scalar(MSEBoxModel *bm, double **Xchange, int Xchange_max_num,
 	double end_date, XmultA, XmultB, Vmult, Xstart, Xperiod;
 
 	if (X_may_change && (timeNow >= Xchange[0][start_id]) && (Xchange[0][start_id] != 0)) {
-		for (i = 0; i < Xchange_max_num; i++) {
+        
+        for (i = 0; i < Xchange_max_num; i++) {
 			if (timeNow >= Xchange[i][start_id])
 				now_change = i;
 		}
-		end_date = (Xchange[now_change][start_id] + Xchange[now_change][period_id]);
+        
+        end_date = (Xchange[now_change][start_id] + Xchange[now_change][period_id]);
 		past_change = now_change - 1;
 		XmultA = Xchange[now_change][mult_id];
 		Vmult = Vchange[now_change][clayer][scale_id];
@@ -870,8 +872,8 @@ double Get_Enviro_Scalar(MSEBoxModel *bm, double **Xchange, int Xchange_max_num,
 			XmultB = 1;
 		Xstart = Xchange[now_change][start_id];
 		Xperiod = Xchange[now_change][period_id] + small_num;
-
-		if (end_date < timeNow) {
+        
+        if (end_date < timeNow) {
 			/* Change over */
 			X_scale = XmultA;
 		} else {
@@ -883,8 +885,8 @@ double Get_Enviro_Scalar(MSEBoxModel *bm, double **Xchange, int Xchange_max_num,
 				X_scale = XmultB - (XmultB - XmultA) * (timeNow - Xstart) / Xperiod;
 			}
 		}
-
-		/* Correct for differential effects with depth */
+        
+        /* Correct for differential effects with depth */
 		X_scale *= Vmult;
 		
         //fprintf(bm->logFile, "Time: %e box%d-%d now_change: %d X_scale = %.20e\n", bm->dayt, bm->current_box, bm->current_layer, now_change, X_scale);
@@ -894,8 +896,8 @@ double Get_Enviro_Scalar(MSEBoxModel *bm, double **Xchange, int Xchange_max_num,
         
         //fprintf(bm->logFile, "Time: %e box%d-%d nothing to do so X_scale = %.20e\n", bm->dayt, bm->current_box, bm->current_layer, X_scale);
 	}
-
-	return X_scale;
+    
+    return X_scale;
 
 }
 
@@ -916,14 +918,13 @@ void Ecology_Apply_Environ_Scalars(MSEBoxModel *bm, double ***newwc, double ***n
 
 	//timeNow = bm->dayt;
 	for(k = 0; k < bm->wcnz; k++){
-
-		/* If general change in average base temperature through time (gradual change) calculate
+        
+        /* If general change in average base temperature through time (gradual change) calculate
 		 new levels here. Note don't need to correct end_date to seconds here as bm->dayt
 		 is in days too */
 		T_scale = Get_Enviro_Scalar(bm, Tchange, Tchange_max_num, bm->flagtempchange, tempscale_id, k, timeNow);
 
-
-		bm->TempLayerScalar[k] = T_scale;
+        bm->TempLayerScalar[k] = T_scale;
 
 		/* If the tempertature data has been read in from data files scale it now - otherwise its scaled later */
 		if(bm->flagmodeltemp == 0 && T_scale != 1.0){
@@ -945,8 +946,7 @@ void Ecology_Apply_Environ_Scalars(MSEBoxModel *bm, double ***newwc, double ***n
 			}
 		}
 
-
-		/* Scale salinity to represent environmental change through time (gradual change).
+        /* Scale salinity to represent environmental change through time (gradual change).
 		 Note don't need to correct end_date to seconds here as bm->dayt
 		 is in days too */
 		S_scale = Get_Enviro_Scalar(bm, Schange, Schange_max_num, bm->flagsaltchange, saltscale_id, k, timeNow);
@@ -970,16 +970,14 @@ void Ecology_Apply_Environ_Scalars(MSEBoxModel *bm, double ***newwc, double ***n
 
 		}
 
-
-		/* Scale pH to represent environmental change through time (gradual change).
+        /* Scale pH to represent environmental change through time (gradual change).
 		 Note don't need to correct end_date to seconds here as bm->dayt
 		 is in days too */
 		pH_scale = Get_Enviro_Scalar(bm, PHchange, PHchange_max_num, bm->flagpHchange, pHscale_id, k, timeNow);
 		/* Store the scaling value for this layer so it can be used for pH models that don't reply on data */
 		bm->pHLayerScalar[k] = pH_scale;
 
-
-		if(pH_scale != 1.0){
+        if(pH_scale != 1.0){
 			if(bm->flagmodelpH == ph_data){
 				for (b = 0; b < bm->nbox; b++) {
 					newwc[b][k][bm->pHinput.tracerID]*= pH_scale;

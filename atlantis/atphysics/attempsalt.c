@@ -510,6 +510,9 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		printf("tstepnum = %ld, propInput->nstep = %ld, propInput->curFile= %d, propInput->nFiles= %d\n", tstepnum, propInput->nstep, propInput->curFile, propInput->nFiles);
 
 
+    printf("Dealing with file %s\n", propInput->fname[propInput->curFile]);
+    fprintf(bm->logFile, "Dealing with file %s\n", propInput->fname[propInput->curFile]);
+    
 	if (tstepnum >= propInput->nstep) {
 
 		/* Are we at the end of the files  - check to see if we should be rewinding*/
@@ -566,6 +569,8 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 			ncvarget(propInput->fid, propInput->prop_vid, start, count, array2D[0]);
 		}*/
 
+        fprintf(bm->logFile, "Time: %e %s in %s with t indx: %ld, nbox: %ld, totnz: %ld\n", bm->dayt, propInput->variableName, propInput->fname[propInput->curFile], count[0], count[1], count[2]);
+        
 		if(propInput->is_valid_z == FALSE){
 			ncvarget(propInput->fid, propInput->prop_vid, start, count, array2D[0]);
 		    for (i = 0; i < count[0]; i++) {
@@ -578,19 +583,18 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 					if(propInput->missing_value_set){
 						if (propInput->valuebuf[i][j][0] != propInput->missing_value){
 							if (propInput->valuebuf[i][j][0] > propInput->max_value || propInput->valuebuf[i][j][0] < propInput->min_value) {
-								quit("Hydro property %s value %f, is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName,
-										propInput->valuebuf[i][j][0], propInput->min_value, propInput->max_value, j, 0, i);
+								quit("Hydro property with FALSE is_valid_z with missing_value %s value %f from slot 0 is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName, propInput->valuebuf[i][j][0], propInput->min_value, propInput->max_value, j, 0, i);
 							}
 						}
 					}
 					if (propInput->valuebuf[i][j][0] > propInput->max_value || propInput->valuebuf[i][j][0] < propInput->min_value) {
-						quit("Hydro property %s value %f, is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName,
+						quit("Hydro property with FALSE is_valid_z %s value %f from slot 0 is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName,
 								propInput->valuebuf[i][j][0], propInput->min_value, propInput->max_value, j, 0, i);
 					}
                 }
             }
 
-		}else{
+		} else {
 
             ncvarget(propInput->fid, propInput->prop_vid, start, count, array[0][0]);
             for (i = 0; i < count[0]; i++) {
@@ -598,19 +602,16 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 					for (k = 0; k < count[2]; k++) {
 						propInput->valuebuf[i][j][k] = (double) array[i][j][k];
 
-
 						/* Check the value */
 						if(propInput->missing_value_set){
 							if (propInput->valuebuf[i][j][k] != propInput->missing_value){
 								if (propInput->valuebuf[i][j][k] > propInput->max_value || propInput->valuebuf[i][j][k] < propInput->min_value) {
-									quit("Hydro property %s value %f, is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName,
-										propInput->valuebuf[i][j][k], propInput->min_value, propInput->max_value, j, k, i);
+									quit("Hydro property with is_valid_z and missing_value set %s value %f from slot k %d is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName, propInput->valuebuf[i][j][k], k, propInput->min_value, propInput->max_value, j, k, i);
 								}
 							}
 						}
 						if (propInput->valuebuf[i][j][k] > propInput->max_value || propInput->valuebuf[i][j][k] < propInput->min_value) {
-							quit("Hydro property %s value %f, is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName,
-									propInput->valuebuf[i][j][k], propInput->min_value, propInput->max_value, j, k, i);
+							quit("Hydro property with is_valid_z %s value %f from slot k %d  is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n", propInput->variableName, propInput->valuebuf[i][j][k], k, propInput->min_value, propInput->max_value, j, k, i);
 						}
 					}
 				}
@@ -782,7 +783,7 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	propInput->atEnd = FALSE;
 
 
-	/* Get the missing information - only needed for tracers otehr than temperature, salinity pH and swr */
+	/* Get the missing information - only needed for tracers other than temperature, salinity pH and swr */
 	if(strcmp(propInput->variableName, "temperature") != 0 && strcmp(propInput->variableName, "salinity") != 0 && strcmp(propInput->variableName, "pH") != 0 && strcmp(propInput->variableName, "swr") != 0){
 		status = ncattinq(propInput->fid, propInput->prop_vid, "missing_value", &daty, &len);
 		if (nctypelen(daty) != sizeof(doubleINPUT))
@@ -984,6 +985,12 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 			bm->checkedalready[i][j] = 0;
 		}
 	}
+    
+    if(verbose) {
+        printf("Leaving tracerForcingBM\n");
+    }
+    
+    return;
 
 }
 

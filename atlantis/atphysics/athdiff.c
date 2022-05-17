@@ -197,11 +197,11 @@ void filler_hdiffBMwc(MSEBoxModel *bm, double ***newval, FILE *llogfp)
 					//orig_newval = newval[b][k][n];
                     new_avg_val = (newval[b][k][n] * bm->boxes[b].volume[k] + added_tr - removed_tr) / bm->boxes[b].volume[k];
                     
-                    /*
+                    /**
                      if(bm->checkbox == b)
                      fprintf(bm->logFile, "Time: %e box: %d k: %d n: %s old_newval= %e, new_avg_val= %e, added_tr= %e, removed_tr= %e vol= %e\n", bm->dayt, b, k, bm->tinfo[n].name, orig_newval, new_avg_val, added_tr, removed_tr, bm->boxes[b].volume[k]);
                      
-                     */
+                     **/
 
                     
                     newval[b][k][n] = new_avg_val;  // Store local value

@@ -153,7 +153,8 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 
 		/* Contaminants transfer */
 		if(bm->track_contaminants){
-			/* Gains in DR and DL due to mortality */
+            
+            /* Gains in DR and DL due to mortality */
             //fprintf(bm->logFile,"Calling Group_Transfer_Contaminant from Update_Detritus WC WC - %s-%d with initialBiomass: %e prodnDR: %e prodnDL: %e\n", FunctGroupArray[guild].groupCode, cohort, initialBiomass, FunctGroupArray[guild].prodnDR[cohort], FunctGroupArray[guild].prodnDL[cohort]);
 			Group_Transfer_Contaminant(bm, boxLayerInfo, WC, WC, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], 0, initialBiomass, bm->dtsz_stored, 0, 0);
 			Group_Transfer_Contaminant(bm, boxLayerInfo, WC, WC, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDL[cohort] + FunctGroupArray[guild].lysis[cohort], 0, initialBiomass, bm->dtsz_stored, 0, 1);
@@ -165,7 +166,8 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 
 			/* Now handle transfer due to predation - group gains contaminants due to eating detritus and bacteria */
             //fprintf(bm->logFile,"Calling Group_Transfer_Contaminant from Update_Detritus WC WC - %s-%d with grazebact: %e grazeDR: %e, grazeDL: %e EATINGinfobact: %e EATINGinfoDR: %e, EATINGinfoDL: %e\n", FunctGroupArray[guild].groupCode, cohort, GRAZEinfo[pelagicBactIndex][0][WC], GRAZEinfo[RefDetIndex][0][WC], GRAZEinfo[LabDetIndex][0][WC], EATINGinfo[pelagicBactIndex][0][WC], EATINGinfo[RefDetIndex][0][WC], EATINGinfo[LabDetIndex][0][WC]);
-			Group_Transfer_Contaminant(bm, boxLayerInfo, WC, WC, guild, cohort, pelagicBactIndex, 0, GRAZEinfo[pelagicBactIndex][0][WC], 0, EATINGinfo[pelagicBactIndex][0][WC], bm->dtsz_stored, 1, 2);
+            
+            Group_Transfer_Contaminant(bm, boxLayerInfo, WC, WC, guild, cohort, pelagicBactIndex, 0, GRAZEinfo[pelagicBactIndex][0][WC], 0, EATINGinfo[pelagicBactIndex][0][WC], bm->dtsz_stored, 1, 2);
 			Group_Transfer_Contaminant(bm, boxLayerInfo, WC, WC, guild, cohort, RefDetIndex, 0, GRAZEinfo[RefDetIndex][0][WC], 0, EATINGinfo[RefDetIndex][0][WC], bm->dtsz_stored, 1, 3);
 			Group_Transfer_Contaminant(bm, boxLayerInfo, WC, WC, guild, cohort, LabDetIndex, 0, GRAZEinfo[LabDetIndex][0][WC], 0, EATINGinfo[LabDetIndex][0][WC], bm->dtsz_stored, 1, 4);
 		}
@@ -225,7 +227,7 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 
 		if(bm->track_contaminants){
 
-			/* Gains in DR and DL due to mortality */
+            /* Gains in DR and DL due to mortality */
             //fprintf(bm->logFile,"Calling Group_Transfer_Contaminant from Update_Detritus SED SED - %s-%d with initialBiomass: %e prodnDR: %e prodnDL: %e\n", FunctGroupArray[guild].groupCode, cohort, initialBiomass, FunctGroupArray[guild].prodnDR[cohort], FunctGroupArray[guild].prodnDL[cohort]);
 			Group_Transfer_Contaminant(bm, boxLayerInfo, SED, SED, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], 0, initialBiomass, bm->dtsz_stored, 0, 5);
 			Group_Transfer_Contaminant(bm, boxLayerInfo, SED, SED, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDL[cohort], 0, initialBiomass, bm->dtsz_stored, 0, 6);
@@ -238,7 +240,7 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 			/* Contaminant tracer due to predation */
             //fprintf(bm->logFile,"Calling Group_Transfer_Contaminant from Update_Detritus SED SED - %s-%d with %e grazebact: %e grazeDR: %e, grazeDL: %e EATINGinfo bact: %e EATINGinfoDR: %e EATINGinfoDL: %e\n", FunctGroupArray[guild].groupCode, cohort, initialBiomass, GRAZEinfo[SedBactIndex][0][SED], GRAZEinfo[RefDetIndex][0][SED], GRAZEinfo[LabDetIndex][0][SED], EATINGinfo[SedBactIndex][0][SED],EATINGinfo[RefDetIndex][0][SED], EATINGinfo[LabDetIndex][0][SED]);
 
-			Group_Transfer_Contaminant(bm, boxLayerInfo, SED, SED, guild, cohort, SedBactIndex, 0, GRAZEinfo[SedBactIndex][0][SED], 0, EATINGinfo[SedBactIndex][0][SED], bm->dtsz_stored, 1, 7);
+            Group_Transfer_Contaminant(bm, boxLayerInfo, SED, SED, guild, cohort, SedBactIndex, 0, GRAZEinfo[SedBactIndex][0][SED], 0, EATINGinfo[SedBactIndex][0][SED], bm->dtsz_stored, 1, 7);
 			Group_Transfer_Contaminant(bm, boxLayerInfo, SED, SED, guild, cohort, RefDetIndex, 0, GRAZEinfo[RefDetIndex][0][SED], 0, EATINGinfo[RefDetIndex][0][SED], bm->dtsz_stored, 1, 8);
 			Group_Transfer_Contaminant(bm, boxLayerInfo, SED, SED, guild, cohort, LabDetIndex, 0, GRAZEinfo[LabDetIndex][0][SED], 0, EATINGinfo[LabDetIndex][0][SED], bm->dtsz_stored, 1, 9);
 		}
@@ -353,7 +355,7 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 				/* Contaminants transferred to detritus */
                 //fprintf(bm->logFile,"Calling Group_Transfer_Contaminant from Update_Detritus EPIFAUNA SED - %s-%d with initialBiomass: %e prodnDR: %e prodnDL: %e\n", FunctGroupArray[guild].groupCode, cohort, initialBiomass, FunctGroupArray[guild].prodnDR[cohort], FunctGroupArray[guild].prodnDL[cohort]);
                 
-				Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, SED, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], 0, initialBiomass, bm->dtsz_stored, 0, 10);
+                Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, SED, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], 0, initialBiomass, bm->dtsz_stored, 0, 10);
 				Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, SED, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDL[cohort], 0, initialBiomass, bm->dtsz_stored, 0, 11);
 
 				if (FunctGroupArray[guild].diagTol == 2 && it_count == 1){
@@ -371,7 +373,7 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 				/* Contaminants transferred to detritus */
                 //fprintf(bm->logFile,"Calling Group_Transfer_Contaminant from Update_Detritus EPIFAUNA WC - %s-%d with initialBiomass: %e prodnDR: %e prodnDL: %e\n", FunctGroupArray[guild].groupCode, cohort, initialBiomass, FunctGroupArray[guild].prodnDR[cohort], FunctGroupArray[guild].prodnDL[cohort]);
 
-				Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, WC, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], 0, initialBiomass, bm->dtsz_stored, 0, 12);
+                Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, WC, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[cohort], 0, initialBiomass, bm->dtsz_stored, 0, 12);
 				Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, WC, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDL[cohort], 0, initialBiomass, bm->dtsz_stored, 0, 13);
 
 				/* Release contaminants back into the water column*/
@@ -383,14 +385,14 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
             //fprintf(bm->logFile,"Calling Group_Transfer_Contaminant from Update_Detritus from feeding - %s-%d with %e SED grazebact: %e grazeDR: %e, grazeDL: %e EATINGinfo bact: %e EATINGinfoDR: %e EATINGinfoDL: %e and WC grazebact: %e grazeDR: %e, grazeDL: %e EATINGinfo bact: %e EATINGinfoDR: %e EATINGinfoDL: %e\n", FunctGroupArray[guild].groupCode, cohort, initialBiomass, GRAZEinfo[SedBactIndex][0][SED], GRAZEinfo[RefDetIndex][0][SED], GRAZEinfo[LabDetIndex][0][SED],  EATINGinfo[SedBactIndex][0][SED],EATINGinfo[RefDetIndex][0][SED], EATINGinfo[LabDetIndex][0][SED],  GRAZEinfo[pelagicBactIndex][0][WC], GRAZEinfo[RefDetIndex][0][WC], GRAZEinfo[LabDetIndex][0][WC], EATINGinfo[pelagicBactIndex][0][WC],EATINGinfo[RefDetIndex][0][WC], EATINGinfo[LabDetIndex][0][WC]);
 
             //fprintf(bm->logFile,"Calling Group_Transfer_Contaminant from Update_Detritus from feeding - %s-%d with WC grazebact: %e\n", FunctGroupArray[guild].groupCode, cohort, GRAZEinfo[pelagicBactIndex][0][WC]);
-
-			Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, WC, guild, cohort, pelagicBactIndex, 0, GRAZEinfo[pelagicBactIndex][0][WC], 0, EATINGinfo[pelagicBactIndex][0][WC], bm->dtsz_stored, 1, 14);
+            
+            Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, WC, guild, cohort, pelagicBactIndex, 0, GRAZEinfo[pelagicBactIndex][0][WC], 0, EATINGinfo[pelagicBactIndex][0][WC], bm->dtsz_stored, 1, 14);
 			Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, SED, guild, cohort, SedBactIndex, 0, GRAZEinfo[SedBactIndex][0][SED], 0, EATINGinfo[SedBactIndex][0][SED], bm->dtsz_stored, 1, 15);
 
-			Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, WC, guild, cohort, RefDetIndex, 0, GRAZEinfo[RefDetIndex][0][WC], 0, EATINGinfo[RefDetIndex][0][WC], bm->dtsz_stored, 1, 16);
+            Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, WC, guild, cohort, RefDetIndex, 0, GRAZEinfo[RefDetIndex][0][WC], 0, EATINGinfo[RefDetIndex][0][WC], bm->dtsz_stored, 1, 16);
 			Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, WC, guild, cohort, LabDetIndex, 0, GRAZEinfo[LabDetIndex][0][WC], 0, EATINGinfo[LabDetIndex][0][WC], bm->dtsz_stored, 1, 17);
-
-			Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, SED, guild, cohort, RefDetIndex, 0, GRAZEinfo[RefDetIndex][0][SED], 0, EATINGinfo[RefDetIndex][0][SED], bm->dtsz_stored, 1, 18);
+            
+            Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, SED, guild, cohort, RefDetIndex, 0, GRAZEinfo[RefDetIndex][0][SED], 0, EATINGinfo[RefDetIndex][0][SED], bm->dtsz_stored, 1, 18);
 			Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, SED, guild, cohort, LabDetIndex, 0, GRAZEinfo[LabDetIndex][0][SED], 0, EATINGinfo[LabDetIndex][0][SED], bm->dtsz_stored, 1, 19);
 		}
 		break;
@@ -570,8 +572,8 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 			/* Contaminants transfer into detritus */
 			if(bm->track_contaminants){
                 //fprintf(bm->logFile,"Calling Group_Transfer_Contaminant from Update_Detritus WC WC - %s-%d with initialBiomass: %e lysis: %e\n", FunctGroupArray[guild].groupCode, cohort, initialBiomass, FunctGroupArray[guild].lysis[cohort]);
-
-				Group_Transfer_Contaminant(bm, boxLayerInfo, WC, WC, LabDetIndex, 0, guild, cohort,  FunctGroupArray[guild].lysis[cohort], 0, initialBiomass, bm->dtsz_stored, 0, 20);
+                
+                Group_Transfer_Contaminant(bm, boxLayerInfo, WC, WC, LabDetIndex, 0, guild, cohort,  FunctGroupArray[guild].lysis[cohort], 0, initialBiomass, bm->dtsz_stored, 0, 20);
 			}
 			FunctGroupArray[guild].chl = initialBiomass;
 
@@ -616,7 +618,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 					/* Contaminants transfer into detritus */
 					if(bm->track_contaminants){
                         //fprintf(bm->logFile,"Calling Group_Transfer_Contaminant from Update_Detritus SED SED - %s-%d with initialBiomass: %e lysis: %e\n", FunctGroupArray[guild].groupCode, cohort, initialBiomass, FunctGroupArray[guild].lysis[cohort]);
-
+                        
                         Group_Transfer_Contaminant(bm, boxLayerInfo, SED, SED, LabDetIndex, 0, guild, cohort,  FunctGroupArray[guild].lysis[cohort], 0, initialBiomass, bm->dtsz_stored, 0, 21);
 					}
 
@@ -652,7 +654,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 					if(bm->track_contaminants){
                         //fprintf(bm->logFile,"Calling Group_Transfer_Contaminant from Update_Detritus SED SED - %s-%d with initialBiomass: %e mort: %e\n", FunctGroupArray[guild].groupCode, cohort, initialBiomass, FunctGroupArray[guild].mortality[cohort]);
 
-						Group_Transfer_Contaminant(bm, boxLayerInfo, SED, SED, LabDetIndex, 0, guild, cohort,  FunctGroupArray[guild].mortality[cohort], 0, initialBiomass, bm->dtsz_stored, 0, 22);
+                        Group_Transfer_Contaminant(bm, boxLayerInfo, SED, SED, LabDetIndex, 0, guild, cohort,  FunctGroupArray[guild].mortality[cohort], 0, initialBiomass, bm->dtsz_stored, 0, 22);
 					}
 
 
@@ -745,7 +747,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 				if(bm->track_contaminants){
                     //fprintf(bm->logFile,"Calling Group_Transfer_Contaminant from Update_Detritus EPIFAUNA SED - %s-%d with initialBiomass: %e FDL: %e\n", FunctGroupArray[guild].groupCode, cohort, initialBiomass, (FDL * FunctGroupArray[guild].mortality[cohort] / smLayerThick));
 
-					Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, SED, LabDetIndex, 0, guild, cohort, (FDL * FunctGroupArray[guild].mortality[cohort] / smLayerThick), 0, initialBiomass, bm->dtsz_stored, 0, 23);
+                    Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, SED, LabDetIndex, 0, guild, cohort, (FDL * FunctGroupArray[guild].mortality[cohort] / smLayerThick), 0, initialBiomass, bm->dtsz_stored, 0, 23);
 					Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, SED, RefDetIndex, 0, guild, cohort, ((1 - FDL) * FunctGroupArray[guild].mortality[cohort] / smLayerThick), 0, initialBiomass, bm->dtsz_stored, 0, 24);
 				}
 
@@ -799,7 +801,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 				if(bm->track_contaminants){
                     //fprintf(bm->logFile,"Calling Group_Transfer_Contaminant from Update_Detritus EPIFAUNA SED - %s-%d with initialBiomass: %e mort: %e\n", FunctGroupArray[guild].groupCode, cohort, initialBiomass, FunctGroupArray[guild].mortality[cohort] / wcLayerThick);
                     
-					Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, SED, LabDetIndex, 0, guild, cohort,  FunctGroupArray[guild].mortality[cohort] / wcLayerThick, 0, initialBiomass, bm->dtsz_stored, 0, 25);
+                    Group_Transfer_Contaminant(bm, boxLayerInfo, EPIFAUNA, SED, LabDetIndex, 0, guild, cohort,  FunctGroupArray[guild].mortality[cohort] / wcLayerThick, 0, initialBiomass, bm->dtsz_stored, 0, 25);
 				}
 
 				if(bm->track_atomic_ratio == TRUE){
@@ -838,7 +840,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 			if(bm->track_contaminants){
                 //fprintf(bm->logFile,"Calling Group_Transfer_Contaminant from Update_Detritus ICE ICE - %s-%d with initialBiomass: %e mort+lysis: %e\n", FunctGroupArray[guild].groupCode, cohort, initialBiomass, (FunctGroupArray[guild].lysis[cohort] + FunctGroupArray[guild].mortality[0]));
 
-				Group_Transfer_Contaminant(bm, boxLayerInfo, ICE_BASED, ICE_BASED, LabDetIndex, 0, guild, cohort, (FunctGroupArray[guild].lysis[cohort] + FunctGroupArray[guild].mortality[0]), 0, initialBiomass, bm->dtsz_stored, 0, 26);
+                Group_Transfer_Contaminant(bm, boxLayerInfo, ICE_BASED, ICE_BASED, LabDetIndex, 0, guild, cohort, (FunctGroupArray[guild].lysis[cohort] + FunctGroupArray[guild].mortality[0]), 0, initialBiomass, bm->dtsz_stored, 0, 26);
 			}
 
 			/* Diagnostic information storage */
@@ -1494,7 +1496,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			if(bm->track_contaminants){
 				/* Gains in DL due to mortality */
                 //fprintf(bm->logFile,"Calling Group_Transfer_Contaminant from Update_Detritus WC WC - %s-%d with initialBiomass: %e lysis: %e\n", FunctGroupArray[guild].groupCode, cohort, initialBiomass, FunctGroupArray[guild].lysis[cohort]);
-
+                
                 Group_Transfer_Contaminant(bm, boxLayerInfo, WC, WC, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].lysis[cohort], 0, initialBiomass, bm->dtsz_stored, 0, 27);
 			}
 
@@ -1527,7 +1529,8 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 
 			/* Contaminants transfer */
 			if(bm->track_contaminants){
-				/* Gains in DL due to mortality */
+                
+                /* Gains in DL due to mortality */
 				Group_Transfer_Contaminant(bm, boxLayerInfo, SED, SED, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].mortality[cohort], 0, initialBiomass, bm->dtsz_stored, 0, 28);
 
 				/* Record the deaths due to contaminants */
@@ -2234,7 +2237,7 @@ int Carrion_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, in
 			/* Gains in DL and DR due to mortality */
             //fprintf(bm->logFile,"Calling Group_Transfer_Contaminant from Update_Detritus WC WC - %s-%d with DC: %e prodDL: %e prodDR: %e\n", FunctGroupArray[guild].groupCode, cohort, DC, FunctGroupArray[guild].prodnDL[0], FunctGroupArray[guild].prodnDR[0]);
             
-			Group_Transfer_Contaminant(bm, boxLayerInfo, habitatType, habitatType, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDL[0], 0, DC, bm->dtsz_stored, 0, 29);
+            Group_Transfer_Contaminant(bm, boxLayerInfo, habitatType, habitatType, LabDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDL[0], 0, DC, bm->dtsz_stored, 0, 29);
 			Group_Transfer_Contaminant(bm, boxLayerInfo, habitatType, habitatType, RefDetIndex, 0, guild, cohort, FunctGroupArray[guild].prodnDR[0], 0, DC, bm->dtsz_stored, 0, 30);
 		}
 

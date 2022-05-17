@@ -4340,6 +4340,8 @@ typedef struct {
 	int flaglight; /**< Flag indicating whether using light adaption formulations */
 	int flagIsEstuary; /**< Flag indicating model is estuary. If this is true then the sediment tracer will be read in from the
 	 initial conditions file and used in the light model */
+    int flagIsPolar; /**< Flag indicating model is polar - so it turns off the light level warnings */
+
 	int flagIncludepH; /**< Flag indicating model is including pH. If this is true then the sediment tracer will be read in from the
 		 initial conditions file and used in the light model */
 	int flaglightopt; /**< Flag indicating which light model to use */

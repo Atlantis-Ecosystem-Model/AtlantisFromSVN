@@ -736,6 +736,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
 	int ind_unstable_var = -1;
 	int offset_int;
 	int unstable_offset = -1;
+    //double orig_dtsz = *dtsz;
 
 	/* Check integration results */
 	del = RelTol / *dtsz;
@@ -804,7 +805,13 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
 	}
 	/* Set a new time step size */
 	*dtsz = RelTol / max_del;
-
+    
+    /*
+    if(isnan(*dtsz)){
+        printf("flagModel: %d RelTol: %e max_del: %e orig_dtsz: %e\n", flagModel, RelTol, max_del, orig_dtsz);
+    }
+     */
+    
 	/* Check if the new step size (unit: second) is too small_num, or not. */
 	/* minimum time step reduced */
 	if (*dtsz < 0.1) {
@@ -1304,6 +1311,10 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 			break;
 		}
         bm->dtsz_stored = dtsz;
+        
+        if(isnan(bm->dtsz_stored)){
+            quit("dtsz_stored returned nan - dtsz: %e, time_left: %e\n", dtsz, time_left);
+        }
         
         if (verbose > 1)
 			fprintf(llogfp, "dtsz: %e, time_left: %e\n", dtsz, time_left);
