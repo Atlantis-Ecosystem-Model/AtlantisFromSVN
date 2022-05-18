@@ -90,6 +90,9 @@ void init_SolarData(MSEBoxModel *bm, FILE *fp, PhyPropertyData *propInput, char 
 
 	/* Allocate memory for file names if necessary */
 	propInput->fname = c_alloc2d(BMSLEN, propInput->nFiles);
+    propInput->use_resets = (int *)i_alloc1d(propInput->nFiles);
+    propInput->use_resets[0] = 0;
+    
 	strcpy(propInput->fname[0], buf);
 	propInput->variableName = c_alloc1d(BMSLEN);
 	strcpy(propInput->variableName, variableName);
@@ -144,7 +147,7 @@ void freeSolar(MSEBoxModel *bm){
 	if(bm->swr != NULL){
 			tsFree(bm->swr);
 			free(bm->swr);
-	}else if (bm->swrinput.nFiles > 0){
+	} else if (bm->swrinput.nFiles > 0){
 		free_PhyPropertyData(bm, &bm->swrinput);
 	}
 

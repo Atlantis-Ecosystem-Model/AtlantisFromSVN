@@ -99,9 +99,12 @@ void init_forceMoveEntries(MSEBoxModel *bm, FILE *fp) {
             bm->forceMoveEntryInput[tracerIndex].rewind = 0;
             bm->forceMoveEntryInput[tracerIndex].wgt_coefft = 1.0;
             bm->forceMoveEntryInput[tracerIndex].curFile = 0;
-            bm->forceMoveEntryInput[tracerIndex].use_resets = 0;
             bm->forceMoveEntryInput[tracerIndex].ResetTol = 0.0;
             bm->forceMoveEntryInput[tracerIndex].total_input = 0.0;
+            
+            bm->forceMoveEntryInput[tracerIndex].use_resets = (int *)i_alloc1d(nFiles);
+            bm->forceMoveEntryInput[tracerIndex].use_resets[0] = 0;
+            
             
             /* Set the min and max values */
             bm->forceMoveEntryInput[tracerIndex].min_value = 0;

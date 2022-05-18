@@ -90,7 +90,6 @@ void tempsalt_init(MSEBoxModel *bm) {
 			bm->tempid = bm->tinfo[i].n;
 			bm->tempinput.tracerID = bm->tinfo[i].n;
             bm->tempinput.wgt_coefft = 1.0;
-            bm->tempinput.use_resets = 0;
             bm->tempinput.ResetTol = 0.0;
             bm->tempinput.total_input = 0.0;
 		}
@@ -98,7 +97,6 @@ void tempsalt_init(MSEBoxModel *bm) {
 			bm->saltid = bm->tinfo[i].n;
 			bm->saltinput.tracerID = bm->tinfo[i].n;
             bm->saltinput.wgt_coefft = 1.0;
-            bm->saltinput.use_resets = 0;
             bm->saltinput.ResetTol = 0.0;
             bm->saltinput.total_input = 0.0;
 		}
@@ -108,7 +106,6 @@ void tempsalt_init(MSEBoxModel *bm) {
                 bm->pHid = bm->tinfo[i].n;
                 bm->pHinput.tracerID = bm->tinfo[i].n;
                 bm->pHinput.wgt_coefft = 1.0;
-                bm->pHinput.use_resets = 0;
                 bm->pHinput.ResetTol = 0.0;
                 bm->pHinput.total_input = 0.0;
             }
@@ -124,7 +121,6 @@ void tempsalt_init(MSEBoxModel *bm) {
                 bm->noiseid = bm->tinfo[i].n;
                 bm->noiseinput.tracerID = bm->tinfo[i].n;
                 bm->noiseinput.wgt_coefft = 1.0;
-                bm->noiseinput.use_resets = 0;
                 bm->noiseinput.ResetTol = 0.0;
                 bm->noiseinput.total_input = 0.0;
             }
@@ -132,7 +128,6 @@ void tempsalt_init(MSEBoxModel *bm) {
                 bm->lightpid = bm->tinfo[i].n;
                 bm->lightpinput.tracerID = bm->tinfo[i].n;
                 bm->lightpinput.wgt_coefft = 1.0;
-                bm->lightpinput.use_resets = 0;
                 bm->lightpinput.ResetTol = 0.0;
                 bm->lightpinput.total_input = 0.0;
             }
@@ -289,6 +284,7 @@ void init_PhyPropertyData(MSEBoxModel *bm, FILE *fp, PhyPropertyData *propInput,
 
 	/* Allocate memory for file names if necessary */
 	propInput->fname = c_alloc2d(BMSLEN, propInput->nFiles);
+    propInput->use_resets = (int *)i_alloc1d(propInput->nFiles);
 	propInput->variableName = c_alloc1d(BMSLEN);
 	strcpy(propInput->variableName, variableName);
 	sprintf(buf, "%s_rewind", shortName);
@@ -299,6 +295,7 @@ void init_PhyPropertyData(MSEBoxModel *bm, FILE *fp, PhyPropertyData *propInput,
 		char key[BMSLEN];
 		sprintf(key, "%s%d.name", longName, i);
 		readkeyprm_s(fp, key, propInput->fname[i]);
+        propInput->use_resets[i] = 0;
 	}
 
 	/* Set the min and max values */
@@ -319,7 +316,7 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 	int tracerIndex;
 	char **buf;
 	int size;
-
+    int any_use_resets = 0;
 
 	/* By default we are not using netcdf forcing files for eddy values */
 	bm->use_eddy_NC = FALSE;
@@ -397,6 +394,7 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 			readkeyprm_i(fp, key, &bm->forceTracerInput[tracerIndex].nFiles);
             
             bm->forceTracerInput[tracerIndex].fname = c_alloc2d(BMSLEN, bm->forceTracerInput[tracerIndex].nFiles);
+            bm->forceTracerInput[tracerIndex].use_resets = (int *)i_alloc1d(bm->forceTracerInput[tracerIndex].nFiles);
             
             printf("Expecting %d files for %s\n", bm->forceTracerInput[tracerIndex].nFiles, bm->forceTracerInput[tracerIndex].variableName);
 
@@ -409,6 +407,14 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 				readkeyprm_s(fp, key, bm->forceTracerInput[tracerIndex].fname[i]);
                 
                 printf("file %d for %s is %s\n", i, bm->forceTracerInput[tracerIndex].variableName, bm->forceTracerInput[tracerIndex].fname[i]);
+                
+                sprintf(key, "%s_File%d.use_resets", bm->forceTracerInput[tracerIndex].variableName, i);
+                readkeyprm_i(fp, key, &bm->forceTracerInput[tracerIndex].use_resets[i]);
+                
+                if (bm->forceTracerInput[tracerIndex].use_resets[i] > 0) {
+                    any_use_resets = 1;
+                }
+
 			}
 
 			sprintf(key, "%s_rewind", bm->forceTracerInput[tracerIndex].variableName);
@@ -421,11 +427,8 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
             } else { // No use of assimilation weighting so the read-in value gets all the weigting
                 bm->forceTracerInput[tracerIndex].wgt_coefft = 1.0;
             }
-            
-            sprintf(key, "%s_use_resets", bm->forceTracerInput[tracerIndex].variableName);
-            readkeyprm_i(fp, key, &bm->forceTracerInput[tracerIndex].use_resets);
-            
-            if(bm->forceTracerInput[tracerIndex].use_resets > 0) {
+                        
+            if(any_use_resets > 0) {
                 sprintf(key, "%s_ResetTol", bm->forceTracerInput[tracerIndex].variableName);
                 readkeyprm_d(fp, key, &bm->forceTracerInput[tracerIndex].ResetTol);
             } else {
@@ -447,6 +450,7 @@ void init_forceTracers(MSEBoxModel *bm, FILE *fp) {
 void free_PhyPropertyData(MSEBoxModel *bm,PhyPropertyData *propInput){
 	c_free2d(propInput->fname);
 	c_free1d(propInput->variableName);
+    i_free1d(propInput->use_resets);
 	close_phyprop(bm, propInput);
 }
 /**

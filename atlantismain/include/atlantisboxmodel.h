@@ -3442,7 +3442,7 @@ typedef struct {
 
     /* Data assimilation weighting */
     double wgt_coefft;
-    int use_resets; /* Whether Atantis should reset it's values based on this, rather than adding in new values */
+    int *use_resets; /* Whether Atantis should reset it's values based on this, rather than adding in new values */
     double ResetTol; /* The buffer around the Atlantis value before the reset value is used instead */
     double total_input;  /* Track of total material added */
 
