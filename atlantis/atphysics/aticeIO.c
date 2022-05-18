@@ -908,7 +908,8 @@ void ice_cdf_init(MSEBoxModel *bm) {
 	bm->iceinput.variableName = c_alloc2d(BMSLEN, bm->K_num_ice_classes);
 	bm->iceinput.prop_vid = i_alloc1d(bm->K_num_ice_classes);
 	bm->iceinput.depthName = c_alloc1d(BMSLEN);
-
+   // bm->iceinput.use_resets  = i_alloc1d(bm->iceinput.nFiles);
+    
 	sprintf(bm->iceinput.depthName, "total_depth");
 
 
@@ -922,6 +923,8 @@ void ice_cdf_init(MSEBoxModel *bm) {
 		sprintf(key, "Ice%d.name", i);
 		//printf("key = %s\n", key);
 		readkeyprm_s(fp, key, bm->iceinput.fname[i]);
+        
+        //bm->iceinput.use_resets[i] = 0;
 	}
 
 	/* Close the parameter file */
