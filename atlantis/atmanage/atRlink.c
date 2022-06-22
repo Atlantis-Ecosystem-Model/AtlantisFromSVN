@@ -356,9 +356,10 @@ const char** redus_getRvecObject(char *name, int *length) {
 void REDUS_management(MSEBoxModel *bm, FILE *llogfp) {
     double FTARG, Fcurr, F_rescale;
     int year = (int)ceil(bm->dayt / 365);
-    int sp;
-
-    printf("REDUS: We are at year %d\n", year);
+    int sp, i, nc, k, nf;
+	double calcF = 0.0;
+    double calcM = 0.0;
+    double counter = 0.0;
 
     /* Conf global (Get from R objects) */
     int collectStart = redus_getRintObject("collectStart");
@@ -368,6 +369,8 @@ void REDUS_management(MSEBoxModel *bm, FILE *llogfp) {
     const char **assessSP = 0;
     assessSP = redus_getRvecObject("assessSpecies", &assessSPnum);
     /* Conf END */
+
+	printf("REDUS: We are at year %d\n", year);
 
     /* Data collection */
     if( year >= collectStart ) {
@@ -381,7 +384,7 @@ void REDUS_management(MSEBoxModel *bm, FILE *llogfp) {
     /* Do management */
     if( year >= assessStart ) {
         for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-            for (int i = 0; i < assessSPnum; i++) {
+            for (i = 0; i < assessSPnum; i++) {
                 printf("REDUS: Is %s (%s) going to be assessed? %d\n", FunctGroupArray[sp].groupCode, assessSP[i], strncmp(FunctGroupArray[sp].groupCode, assessSP[i], 3));
                 if (!strncmp(FunctGroupArray[sp].groupCode, assessSP[i], 3)) {
                     printf("REDUS: Doing assessment for %s at year %d\n", FunctGroupArray[sp].groupCode, year);
@@ -390,11 +393,11 @@ void REDUS_management(MSEBoxModel *bm, FILE *llogfp) {
                     FTARG = redus_do_hcr(year, FunctGroupArray[sp].groupCode);
 
                     // Find Fcurr
-                    double calcF = 0.0;
-                    double calcM = 0.0;
-                    double counter = 0.0;
-                    for (int nc = 0; nc < FunctGroupArray[sp].numCohorts; nc++) {
-                        for (int k = 0; k < FunctGroupArray[sp].numStocks; k++) {
+                    calcF = 0.0;
+                    calcM = 0.0;
+                    counter = 0.0;
+                    for (nc = 0; nc < FunctGroupArray[sp].numCohorts; nc++) {
+                        for (k = 0; k < FunctGroupArray[sp].numStocks; k++) {
                             calcM += (bm->calcTrackedMort[sp][nc][k][finalM1_id] + bm->calcTrackedMort[sp][nc][k][finalM2_id]);
                             calcF += bm->calcTrackedMort[sp][nc][k][finalF_id];
                             counter++;
@@ -417,7 +420,7 @@ void REDUS_management(MSEBoxModel *bm, FILE *llogfp) {
                         //fprintf(llogfp, "REDUS: FTARG: %e, FrefA: %e, Fcurr: %e, this_mFC: %e, Fstep1: %e\n", FTARG, FrefA, Fcurr, this_mFC, Fstep1);
                     }
 
-                    for (int nf = 0; nf < bm->K_num_fisheries; nf++) {
+                    for (nf = 0; nf < bm->K_num_fisheries; nf++) {
                         bm->SP_FISHERYprms[sp][nf][mFC_scale_id] = F_rescale;
                     }
 
