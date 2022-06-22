@@ -12,6 +12,8 @@ external_populations 0  # FLag indicating whether you want a full population mod
 flag_multiyr_migs  0   # Flag indicating whether multi-year (> 1 yr long) migrations need to be included
 flag_migration_on  1   # Flag indicating whether any migrations active
 
+flagenviro_warn 0      # Flag indicating whether warning messages about spawn and movement being environmentally constrained are activated
+
 debug_it	  0
 checkbox      0        # Give detailed logged output for this box
 checkstart    366666660 day    # Start detailed logged output after this date
