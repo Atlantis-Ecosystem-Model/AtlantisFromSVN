@@ -165,7 +165,8 @@ void Find_Evolution_Stats(MSEBoxModel *bm, int species, FILE *llogfp, int init_c
 				continue;  // As not active so don't do anything
 
 			for (cohort = 0; cohort < FunctGroupArray[species].numCohorts; cohort++) {
-
+                base_chrt = cohort / FunctGroupArray[species].numGeneTypes;
+                
 				if(DNA[species].trait_active[ntrait] < 1)
 					continue;  // As not active so don't do anything
 
