@@ -411,14 +411,13 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	int isGlobal;
 	double mortality_scalar = 1.0;
     double tot_dis, this_bio, realism_scalar;
+    double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
+    int i;
 
-    if (verbose > 1)
+    if (verbose > 1) {
         printf("Water_Column_Box\n");
+    }
 
-	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
-
-	int i;
-    
     // Find local region
     //int reg_id = 0;
     //if(bm->useRBCTiers)
@@ -475,8 +474,9 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	 Transfer tracer values from array argument to local variables
 	 (see Table above):
 	 **/
-	for (i = 0; i < bm->ntracer; i++)
+    for (i = 0; i < bm->ntracer; i++) {
 		initialBiomass[i] = boxLayerInfo->localWCTracers[i];
+    }
 
 	DL = boxLayerInfo->localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
 	DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
@@ -853,7 +853,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 			switch (FunctGroupArray[guild].groupAgeType) {
 			case AGE_STRUCTURED:
 
-				/* the rest of the vertebrate tracers are updated in updateVertebrateTracers()*/
+				/* the rest of the vertebrate tracers are updated in Update_Vertebrate_Tracers()*/
 				/* For bottom water column layer save this info in Epibenthic_Box() */
 				if (it_count == 1) {
 					if (bm->current_layer) {
@@ -903,30 +903,29 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 									WC, isGlobal);
 						}
 
-						/**
-						if( guild == bm->which_check ){
-							fprintf(llogfp,"day: %f box%d-%d, %s-%d flux: %.20e grow: %.20e mort: %.20e dead: %.20e eaten: %Le preyEaten: %Le scalar: %.20e\n",
-								bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort,
-								boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]],
-								FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort],
-								FunctGroupArray[guild].dead[cohort], grazeEaten, FunctGroupArray[guild].preyEaten[0][habitat_type],
-								boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]] / totalBiomass);
-						}
-						**/
-
 						/* Do an add to take into account the cohorts */
 						boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] += FunctGroupArray[guild].growth[cohort];
 						boxLayerInfo->DebugFluxInfo[guild][WC][loss_id] += FunctGroupArray[guild].mortality[cohort]
 								+ FunctGroupArray[guild].dead[cohort] + (double)grazeEaten;
 
 						/* Save growth and grazing values */
-
 						if (FunctGroupArray[guild].isProducer) {
 							boxLayerInfo->localDiagFlux[FunctGroupArray[guild].prodnTracers[0]] += FunctGroupArray[guild].growth[cohort];
 						}
 						if (FunctGroupArray[guild].isGrazer){
 							boxLayerInfo->localDiagFlux[FunctGroupArray[guild].GrazingTracers[0]] += FunctGroupArray[guild].grazing[cohort];
 						}
+
+                        /**
+                        if( guild == bm->which_check ){
+                            fprintf(llogfp,"day: %f box%d-%d, %s-%d flux: %.20e grow: %.20e mort: %.20e dead: %.20e eaten: %Le preyEaten: %Le scalar: %.20e\n",
+                                bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort,
+                                boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]],
+                                FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort],
+                                FunctGroupArray[guild].dead[cohort], grazeEaten, FunctGroupArray[guild].preyEaten[0][habitat_type],
+                                boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]] / totalBiomass);
+                        }
+                        **/
 
 #ifdef BROKER_LINK_ENABLED
 						/* Add the linkage flux if present */
@@ -1436,12 +1435,11 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	int fluxnum = -1;
 	HABITAT_TYPES habitat_type = SED;
 	int i, hab;
+	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
+	int isGlobal;
 
     if (verbose > 1)
         printf("Sediment_Box\n");
-
-	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
-	int isGlobal;
 
     boxLayerInfo->sDLscale = 1.0;
 	boxLayerInfo->sDRscale = 1.0;
@@ -2069,13 +2067,13 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	double *initialIceBiomass;
 	double *initialLandBiomass;
     
-    if (verbose > 1)
-        printf("Epibenthic_Box\n");
-
 	double *initialSedBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 	double *initialEpiBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 	double *initialWaterBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
-    
+
+    if (verbose > 1)
+        printf("Epibenthic_Box\n");
+
     if(bm->ice_on == TRUE){
 		initialIceBiomass = Util_Alloc_Init_1D_Double(bm->nicetracer, 0.0);
 	}
