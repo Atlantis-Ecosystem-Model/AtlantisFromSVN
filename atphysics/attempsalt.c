@@ -514,8 +514,8 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		printf("tstepnum = %ld, propInput->nstep = %ld, propInput->curFile= %d, propInput->nFiles= %d\n", tstepnum, propInput->nstep, propInput->curFile, propInput->nFiles);
 
 
-    printf("Dealing with file %s\n", propInput->fname[propInput->curFile]);
-    fprintf(bm->logFile, "Dealing with file %s\n", propInput->fname[propInput->curFile]);
+    //printf("Dealing with file %s\n", propInput->fname[propInput->curFile]);
+    //fprintf(bm->logFile, "Dealing with file %s\n", propInput->fname[propInput->curFile]);
     
 	if (tstepnum >= propInput->nstep) {
 
@@ -530,6 +530,8 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 		close_phyprop(bm, propInput);
 
 		propInput->curFile = (propInput->curFile + 1) % propInput->nFiles;
+        
+        //fprintf(bm->logFile, "Time: %e set %s curFile to %d which is %s with use_rests: %d\n", bm->dayt, propInput->variableName, propInput->curFile, propInput->fname[propInput->curFile], propInput->use_resets[propInput->curFile]);
 
 		open_phyprop(bm, propInput);
 		tstepnum = propInput->nextrec;
@@ -573,7 +575,7 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput) {
 			ncvarget(propInput->fid, propInput->prop_vid, start, count, array2D[0]);
 		}*/
 
-        fprintf(bm->logFile, "Time: %e %s in %s with t indx: %ld, nbox: %ld, totnz: %ld\n", bm->dayt, propInput->variableName, propInput->fname[propInput->curFile], count[0], count[1], count[2]);
+        //fprintf(bm->logFile, "Time: %e %s in %s with t indx: %ld, nbox: %ld, totnz: %ld\n", bm->dayt, propInput->variableName, propInput->fname[propInput->curFile], count[0], count[1], count[2]);
         
 		if(propInput->is_valid_z == FALSE){
 			ncvarget(propInput->fid, propInput->prop_vid, start, count, array2D[0]);
@@ -870,7 +872,7 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 	int b = 0;
 	int k = 0;
 	double tleft = bm->dt;
-	double dt, cur_value;
+	double dt, cur_value, new_value;
 	int totnz = bm->wcnz + bm->sednz;
 	int i, j;
 
@@ -909,13 +911,15 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 					if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][k] != inputData->missing_value){
                        //newwc[b][k][inputData->tracerID] = inputData->dataBuffer[b][k];
                         cur_value = newwc[b][k][inputData->tracerID];
-                        newwc[b][k][inputData->tracerID] = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k]);
-
+                        new_value = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k]);
+                        newwc[b][k][inputData->tracerID] = new_value;
+                        
+                        inputData->total_input += ((new_value - cur_value) * bp->dz[k]);
+                        
 						if (!_finite(newwc[b][k][inputData->tracerID])) {
 							quit("%s in %d:%d at time %e is not finite %e\n", inputData->variableName, b, k, bm->dayt, newwc[b][k][inputData->tracerID]);
 						}
-						//fprintf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n",
-						//		bm->dayt, inputData->variableName, b, k, newwc[b][k][inputData->tracerID], inputData->tleft, inputData->rewind);
+						//fprintf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n", bm->dayt, inputData->variableName, b, k, newwc[b][k][inputData->tracerID], inputData->tleft, inputData->rewind);
 					}
 				}
 				/* Loop through sediment columns */
@@ -924,9 +928,10 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 					if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][k + bm->wcnz] != inputData->missing_value){
                         //newsedtr[b][k][inputData->tracerID] = inputData->dataBuffer[b][k + bm->wcnz];
                         cur_value = newsedtr[b][k][inputData->tracerID];
-                        newsedtr[b][k][inputData->tracerID] = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k + bm->wcnz]);
-
-
+                        new_value = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k + bm->wcnz]);
+                        newsedtr[b][k][inputData->tracerID] = new_value;
+                        
+                        inputData->total_input += ((new_value - cur_value) * bp->dz[k]);
 
 						if (!_finite(newsedtr[b][k][inputData->tracerID])) {
 							quit("%s in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, inputData->variableName, newsedtr[b][k][inputData->tracerID]);
@@ -1007,8 +1012,8 @@ void resetForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPro
     int totnz = bm->wcnz + bm->sednz;
     int i, j;
 
-    if (verbose)
-        fprintf(stderr, "Entering tracerForcingBM and doing %s ID %d\n", inputData->variableName, inputData->tracerID);
+    //if (verbose)
+        fprintf(stderr, "Entering resetForcingBM and doing %s ID %d\n", inputData->variableName, inputData->tracerID);
 
     if(inputData->atEnd)
         return;
@@ -1039,6 +1044,8 @@ void resetForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPro
                 /* Loop through water column */
                 for (k = 0; k < bp->nz; k++) {
 
+                    fprintf(bm->logFile, "Doing box%d-%d with missing_value_set: %d dataBuffer: %e \n", b, k, inputData->missing_value_set, inputData->dataBuffer[b][k]);
+                    
                     if (inputData->missing_value_set == FALSE || inputData->dataBuffer[b][k] != inputData->missing_value){
                        //newwc[b][k][inputData->tracerID] = inputData->dataBuffer[b][k];
                         cur_value = newwc[b][k][inputData->tracerID];
@@ -1050,7 +1057,7 @@ void resetForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPro
                             newwc[b][k][inputData->tracerID] = new_value;
                             inputData->total_input += (new_value * bp->dz[k]);
                             
-                            //fprintf(bm->logFile, "Time: %e box%d-%d %s added = %e with total_input %e\n", bm->dayt, b, k, inputData->variableName, new_value, inputData->total_input);
+                            fprintf(bm->logFile, "Time: %e box%d-%d %s added = %e with total_input %e\n", bm->dayt, b, k, inputData->variableName, new_value, inputData->total_input);
                         }
 
                         if (!_finite(newwc[b][k][inputData->tracerID])) {

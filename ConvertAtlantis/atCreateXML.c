@@ -1762,6 +1762,7 @@ xmlNodePtr Create_Harvest_Fishery_Group_ParamXML(MSEBoxModel *bm, FILE *inputFP,
                 case flagFchange_id:
 				case flaghabitat_id:
 				case flagescapement_id:
+                case spawn_closure_id:
 				case flagF_id:
 				case Ka_escape_id:
 				case Kb_escape_id:

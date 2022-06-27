@@ -139,6 +139,7 @@ SpeciesParamStruct FisheryGroupParamsArray[numGroupFisheryParams] =
 		{ "GroupHabitat", flaghabitat_id, "^flaghabitat_", binary_check, 1.0, SP_FISHED },
 		{ "GroupDiscard", flagdiscard_id, "^flagdiscard_", integer_check, 1.0, SP_FISHED },
 		{ "GroupEscapement", flagescapement_id, "^flagescapement_", integer_check, 1.0, SP_FISHED },
+        { "GroupSpawnClosure", spawn_closure_id, "^spawn_closure_", integer_check, 1.0, SP_FISHED },
 
 		{ "GroupImposeCatch", flagimposecatch_id, "^flagimposecatch_", integer_check, 1.0, SP_FISHED },
 		{ "GroupCatchTimeSeries", flagF_id, "^flagF_", integer_check, 1.0, SP_FISHED },

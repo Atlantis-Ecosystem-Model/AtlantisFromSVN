@@ -941,11 +941,11 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
                     if (isnan(MIGRATION[species].RN[cohort][mid]))
                         quit("Time %e - during external spawning of %s cohort %d mid: %d have got NAN RN: %e MigIndSpawn: %e scaled_FSPB: %e step1: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, mid, MIGRATION[species].RN[cohort][mid], MigIndSpawn, FunctGroupArray[species].scaled_FSPB[cohort], step1);
                     
-                    /**
-                    if (do_debug) {
+                    /**/
+                    //if (do_debug) {
                         fprintf(llogfp, "Time: %e, %s cohort %d spawned %e DEN: %e RN: %e semelparous_migrants: %d  TotSpawn: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, (MigIndSpawn * MIGRATION[species].DEN[cohort][mid]), MIGRATION[species].DEN[cohort][mid], MIGRATION[species].RN[cohort][mid], *semelparous_migrants,  EMBRYO[species].TotSpawn[recieve_ngene]);
-                    }
-                    **/
+                    //}
+                    /**/
                 }
             }
 		}
@@ -1169,6 +1169,7 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 
             /**
             if (do_debug && (bm->which_check == species)) {
+            //if(species == 33) {
 				fprintf(llogfp,"Doing %s stock %d, ngene: %d, qid: %d, TotSpawn: %e, Larvae: %e\n",
 				FunctGroupArray[species].groupCode, stock_id, ngene, qid, EMBRYO[species].TotSpawn[ngene], 
 				EMBRYO[species].Larvae[stock_id][ngene][qid]);
@@ -1356,6 +1357,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
             
             /**
             if (do_debug) {
+            //if(species == 33) {
                 fprintf( llogfp, "Time: %e, box%d-%d, species %s, ngene: %d, stock: %d, qid: %d, temprec: %e, Larvae: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, ngene, stock_id, qid, temprec, EMBRYO[species].Larvae[stock_id][ngene][qid]);
             }
             **/

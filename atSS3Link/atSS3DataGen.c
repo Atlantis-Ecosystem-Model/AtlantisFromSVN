@@ -888,7 +888,7 @@ void FindRawData(MSEBoxModel *bm, int itype, int iyr, int groupIndex, double ***
                 for (s = 0; s < Nsexes; s++) {
                     for (nc = 0; nc < Ncohorts; nc++) {
                         
-                        printf("Doing fishery %d box %d sex %d cohort %d\n", nf, b, s, nc);
+                        //printf("Doing fishery %d box %d sex %d cohort %d\n", nf, b, s, nc);
                         
                         sn = FunctGroupArray[groupIndex].structNTracers[nc];
                         rn = FunctGroupArray[groupIndex].resNTracers[nc];

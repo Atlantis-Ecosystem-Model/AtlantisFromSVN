@@ -896,17 +896,17 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
                 yield += 0.0;
             }
             
-            /**/
+            /**
             if(do_debug) {
                 fprintf(llogfp, "Time: %e, %s sex: %d age: %d num: %e bodysize: %e rest: %e sel: %e natm: %e, sf: %e, ftarg: %e, yield: %e\n",
                         bm->dayt, FunctGroupArray[species].groupCode, s, a, num_individuals, bodysize, ((1.0 - exp(-(natm+sf))) * sf/(natm+sf)), bm->RBCestimation.RBCspeciesArray[species].agesel_bysex[s][ia], natm, sf, ftarg, yield);
             }
-            /**/
+            **/
 		}
 	}
 
-    if(do_debug)
-        fprintf(llogfp, "Time: %e, %s yield: %e (%e)\n", bm->dayt, FunctGroupArray[species].groupCode, yield, yield / 1000.0);
+    //if(do_debug)
+    //    fprintf(llogfp, "Time: %e, %s yield: %e (%e)\n", bm->dayt, FunctGroupArray[species].groupCode, yield, yield / 1000.0);
 
 
     bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = yield;

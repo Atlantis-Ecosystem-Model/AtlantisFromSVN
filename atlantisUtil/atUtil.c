@@ -560,6 +560,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
     sprintf(bm->SP_FISHERYprmsName[flagFchange_id], "%s", "flagFchange_");
 	sprintf(bm->SP_FISHERYprmsName[flaghabitat_id], "%s", "flaghabitat_");
 	sprintf(bm->SP_FISHERYprmsName[flagescapement_id], "%s", "flagescapement_");
+    sprintf(bm->SP_FISHERYprmsName[spawn_closure_id], "%s", "spawn_closure_");
 	sprintf(bm->SP_FISHERYprmsName[flagF_id], "%s", "flagF_");
 	sprintf(bm->SP_FISHERYprmsName[Ka_escape_id], "%s", "Ka_escape_");
 	sprintf(bm->SP_FISHERYprmsName[Kb_escape_id], "%s", "Kb_escape_");

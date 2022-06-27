@@ -336,6 +336,12 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Fixed proportion escape");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "size based");
 
+    node = Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, spawn_closure_id,
+            "Flag indicating whether spawnign closures used or not", "", XML_TYPE_LOOKUPARRAY);
+    lookupNode = Util_XML_Create_Lookup_Node(node);
+    Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "No");
+    Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Yes");
+
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, access_thru_wc_id,
 			"Access identifier - whether a species can be accessed throughout the water column regardless of respective vertical distributions of fishery and group (1=yes, 0=no) ",
 			"", XML_TYPE_BOOLEAN,"0");

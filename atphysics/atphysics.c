@@ -657,6 +657,9 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
     /* Force other tracers */
 	if (bm->use_forceTracers) {
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
+            
+            fprintf(bm->logFile, "Time: %e %s curFile: %d use_rest: %d\n", bm->dayt, bm->forceTracerInput[tracerIndex].variableName, bm->forceTracerInput[tracerIndex].curFile, bm->forceTracerInput[tracerIndex].use_resets[bm->forceTracerInput[tracerIndex].curFile]);
+            
             if (!bm->forceTracerInput[tracerIndex].use_resets[bm->forceTracerInput[tracerIndex].curFile]) {
                 tracerForcingBM(bm, newwctr, newsedtr, &(bm->forceTracerInput[tracerIndex]));
             } else {

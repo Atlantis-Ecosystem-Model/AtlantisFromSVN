@@ -927,6 +927,7 @@ typedef enum {
     flagQchange_id,
     Q_num_changes_id,
     q_id,
+    spawn_closure_id,
     flaghabitat_id,
     flagescapement_id,
     p_escape_id,
@@ -4371,6 +4372,7 @@ typedef struct {
 	int flagdegrade; /**< Flag indicating whether have habitat degradation */
 	int flaghabdepend; /**< Flag indicating whether habitat dependency (especially
 	 refugia from predation) */
+    int flagenviro_warn; /**< Flag indicating that whether want earnings anout environmental constraints on movement recorded to the logfile */
     int flag_move_habdepend; /**< Flag indicating whether habitat dependency (especially refugia from predation) influences movement */
 	int flagroc; /**< Flag indicating which forage dependency to use in movement routines */
 	int flaghomog_sp; /**< Flag indicating whether size is localised or smeared
