@@ -39,6 +39,8 @@ int SS3Link_Init(MSEBoxModel *bm, int species){
 }
 void SS3Link_Free(MSEBoxModel *bm){
 
+    printf("Closing Link OutputFile\n");
+    
 	Util_Close_Output_File(histfp);
 
 }

@@ -288,7 +288,8 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
  *
  */
 static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
-	int ij, FlagModel, k, stopij, oceanic_only;
+    int ij, FlagModel, k, stopij, oceanic_only;
+    //int pid;
 	double midpoint = pBox->inside.y;
 	double sedC, ratioC;
 	int maxdeep = bm->wcnz;
@@ -674,7 +675,12 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	d_free3longd(boxLayerInfo->DetritusLostGlobal);
 
 	free(boxLayerInfo);
-
+    
+    /*
+    pid = FunctGroupArray[8].contamPropTracers[3][0];
+    fprintf(bm->logFile, "Time: %e at end of Box_Bio_Process for box%d-%d - test propContam %s-%d for %s in box%d-%d: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[8].groupCode, 3, bm->contaminantStructure[0]->contaminant_name, 3, 2, bm->boxes[3].tr[2][pid]);
+    printf("Time: %e at end of Box_Bio_Process for box%d-%d - test propContam %s-%d for %s in box%d-%d: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[8].groupCode, 3, bm->contaminantStructure[0]->contaminant_name, 3, 2, bm->boxes[3].tr[2][pid]);
+     */
 	return;
 }
 
@@ -947,18 +953,19 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
                     bm->dayt, bm->current_box, bm->current_layer, ij, Varname[offset + ij], tracerArray[ij], it_count, old_local_pool, fluxArray[ij], tsz, dtstep);
         }
     
+        */
         
-        if (Contamflag[offset + ij] > 0) {
+        if ((Contamflag[offset + ij] > 0) && ((old_local_pool > 0) || (fluxArray[ij] > 0))){
             fprintf(llogfp, "Time: %e in box %d-%d, Integrate_Tracer_Variables tracer %d - %s is %e it_count = %d (old_pool: %e, flux: %e, dtsz: %e)\n",
                     bm->dayt, bm->current_box, bm->current_layer, ij, Varname[offset + ij], tracerArray[ij], it_count, old_local_pool, fluxArray[ij], dtsz);
         }
-        */
+        
 
         /* If pool is less than minimum value then set it to the minimum value */
 		if (tracerArray[ij] < bm->min_pool) {
 
             if (Contamflag[offset + ij] > 0) {
-                // Contaminants are allowed to stay non zero - expressed by Contamflag == 1
+                // Contaminants are allowed to stay < min_pool - expressed by Contamflag == 1
                 if (tracerArray[ij] < 0.0) {
                     tracerArray[ij] = 0.0;
                 }

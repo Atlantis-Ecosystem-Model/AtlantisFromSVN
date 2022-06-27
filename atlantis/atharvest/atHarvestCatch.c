@@ -465,7 +465,7 @@ double Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
 	 and closures in place adjust q to mimic effects
 	 */
 	flagfcmpa = (int) (bm->FISHERYprms[nf][flagmpa_id]);
-	if (bm->SP_FISHERYprms[sp][nf][TACvsMPA_id] || (flagfcmpa == mix_fix_rolling_mpa) || (flagfcmpa == spawn_closure)) {
+	if (bm->SP_FISHERYprms[sp][nf][TACvsMPA_id] || (flagfcmpa == mix_fix_rolling_mpa) || (flagfcmpa == spawn_closure) || bm->SP_FISHERYprms[sp][nf][spawn_closure_id]) {
 		if (EMBRYO[sp].Spawn_Now[chrt][expect_id]) {
 			/* In the spawning season then adjust q if a reproductively mature adult age class */
 			if (FunctGroupArray[sp].isVertebrate == TRUE)
@@ -653,6 +653,7 @@ double Get_addlsm_Scale(MSEBoxModel *bm, int guildcase, int nf, double addlsm, d
 			case q_ageconst_id: /* Constant proportion of age class - - should be nothing to do
 			 here as sel_curve > 1 */
 			case q_knife_id: /* Knife edge selectivity */
+                returnValue = addlsm;
 				break;
 			case q_logistic_id: /* Dynamic so selectivity based on size, logistic */
 				sel_b = bm->FISHERYprms[nf][sel_b_id];

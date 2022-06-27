@@ -449,7 +449,7 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
         tier = (int) (FunctGroupArray[groupIndex].speciesParams[tier_id]);
         
-        //printf("Doing %s assess free\n", FunctGroupArray[groupIndex].groupCode);
+        printf("Doing %s assess free\n", FunctGroupArray[groupIndex].groupCode);
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Future_catchprop)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Future_catchprop);
@@ -907,8 +907,7 @@ void YPRlen(MSEBoxModel *bm, int species, double fval, double natM, double *spbp
 		*spbpr += bm->RBCestimation.RBCspeciesArray[species].num[a] * wt[a] * mat[a];
 		bm->RBCestimation.RBCspeciesArray[species].yield[a] = bm->RBCestimation.RBCspeciesArray[species].num[a] * sel[a] * fval / bm->RBCestimation.RBCspeciesArray[species].z[a] * (1-exp(-1.0 * bm->RBCestimation.RBCspeciesArray[species].z[a]));
         
-        fprintf(bm->logFile, "a: %d sbpr: %e num: %e wt: %e mat: %e yield: %e sel: %e fval: %e, z: %e lastterm: %e\n",
-                a, *spbpr, bm->RBCestimation.RBCspeciesArray[species].num[a], wt[a], mat[a], bm->RBCestimation.RBCspeciesArray[species].yield[a], sel[a], fval, bm->RBCestimation.RBCspeciesArray[species].z[a], (1-exp(-1.0 * bm->RBCestimation.RBCspeciesArray[species].z[a])));
+        //fprintf(bm->logFile, "a: %d sbpr: %e num: %e wt: %e mat: %e yield: %e sel: %e fval: %e, z: %e lastterm: %e\n", a, *spbpr, bm->RBCestimation.RBCspeciesArray[species].num[a], wt[a], mat[a], bm->RBCestimation.RBCspeciesArray[species].yield[a], sel[a], fval, bm->RBCestimation.RBCspeciesArray[species].z[a], (1-exp(-1.0 * bm->RBCestimation.RBCspeciesArray[species].z[a])));
 	}
 
 	// calc avlen above ref len
@@ -920,10 +919,7 @@ void YPRlen(MSEBoxModel *bm, int species, double fval, double natM, double *spbp
 					yp += bm->RBCestimation.RBCspeciesArray[species].yield[a] * p_al[a][l];
 					ypl += bm->RBCestimation.RBCspeciesArray[species].yield[a] * p_al[a][l] * (bm->RBCestimation.RBCspeciesArray[species].LoLenBin[l] + (bm->RBCestimation.RBCspeciesParam[species][Lbin_id] / 2.0));
                     
-                    fprintf(bm->logFile, "a: %d l: %d yp: %e yield: %e p_al: %e LoLen: %e Lbin: %e ypl: %e size: %e\n",
-                            a, l, yp, bm->RBCestimation.RBCspeciesArray[species].yield[a], p_al[a][l],
-                            bm->RBCestimation.RBCspeciesArray[species].LoLenBin[l], bm->RBCestimation.RBCspeciesParam[species][Lbin_id],
-                            ypl, (bm->RBCestimation.RBCspeciesArray[species].LoLenBin[l] + (bm->RBCestimation.RBCspeciesParam[species][Lbin_id] / 2.0)));
+                    //fprintf(bm->logFile, "a: %d l: %d yp: %e yield: %e p_al: %e LoLen: %e Lbin: %e ypl: %e size: %e\n", a, l, yp, bm->RBCestimation.RBCspeciesArray[species].yield[a], p_al[a][l], bm->RBCestimation.RBCspeciesArray[species].LoLenBin[l], bm->RBCestimation.RBCspeciesParam[species][Lbin_id], ypl, (bm->RBCestimation.RBCspeciesArray[species].LoLenBin[l] + (bm->RBCestimation.RBCspeciesParam[species][Lbin_id] / 2.0)));
 				}
 			}
 		}
@@ -1320,7 +1316,7 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 			bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[n] = FunctGroupArray[groupIndex].speciesParams[allometic_bin_start_id]
 					+ FunctGroupArray[groupIndex].speciesParams[allometic_bin_size_id] * n;
             
-            fprintf(bm->logFile, "n: %d, LoLenBin: %e bin_start: %e bin_size: %e\n", n, bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[n], FunctGroupArray[groupIndex].speciesParams[allometic_bin_start_id], FunctGroupArray[groupIndex].speciesParams[allometic_bin_size_id]);
+            //fprintf(bm->logFile, "n: %d, LoLenBin: %e bin_start: %e bin_size: %e\n", n, bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[n], FunctGroupArray[groupIndex].speciesParams[allometic_bin_start_id], FunctGroupArray[groupIndex].speciesParams[allometic_bin_size_id]);
 		}
 
 		// Find original TAC and number of active fisheries for the species

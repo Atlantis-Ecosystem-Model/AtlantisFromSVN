@@ -518,6 +518,7 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype) {
 
 	/* Loop over the tracers */
 	for (i = 0; i < bm->ntracer; i++) {
+        
 		/* Check to see which output stream being dealt with */
 		if (dtype == bm->tinfo[i].dtype && bm->tinfo[i].flagid && bm->tinfo[i].isUsed) {
 
@@ -766,6 +767,9 @@ void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 	long count[3];
 	int n = 0;
 
+    //int pid = FunctGroupArray[8].contamPropTracers[3][0];
+    //fprintf(bm->logFile, "Time: %e at start of writeBMTracerData for box%d-%d - test propContam %s-%d for %s in box%d-%d: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[8].groupCode, 3, bm->contaminantStructure[0]->contaminant_name, 3, 2, bm->boxes[3].tr[2][pid]);
+
 	if (verbose > 0)
 		fprintf(stderr, "Entering writeBMTracerData\n");
 
@@ -811,10 +815,18 @@ void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 			for (b = 0; b < bm->nbox; b++) {
 				kdiff = bm->wcnz - bm->boxes[b].nz;
 				for (k = 0; k < bm->wcnz; k++) {
-					if (k < kdiff)
+                    if (k < kdiff) {
 						val[b][k] = 0.0;
-					else
+                    } else {
 						val[b][k] = (double)(bm->wctr[b][k - kdiff][i]);
+                    
+                        /*
+                        if(b==3) {
+                            fprintf(bm->logFile, "writeBMTracerData - bm->tinfo[i].name = %s dtype: %d flagid: %d isUsed: %d val: %e vs %e\n",bm->tinfo[i].name, bm->tinfo[i].dtype, bm->tinfo[i].flagid, bm->tinfo[i].isUsed, val[b][k], bm->boxes[3].tr[2][pid]);
+                        }
+                         */
+                    }
+                    
 				}
 
 				if(bm->boxes[b].type == LAND){

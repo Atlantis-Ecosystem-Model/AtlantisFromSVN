@@ -1,6 +1,8 @@
 #ifndef ATRLINK_H_
 #define ATRLINK_H_
 
+# atRlink.h
+
 //Redus related
 void intRedus();
 void create_r_redus_object(int numSP, const char** names, int endYear);

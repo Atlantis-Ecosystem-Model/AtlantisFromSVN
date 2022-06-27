@@ -716,14 +716,23 @@ void Init_Migration_Age_Check(MSEBoxModel *bm, FILE *llogfp, int do_debug, int s
                 sp_Migrate_Years = max(1,((int)(MIGRATION[sp].MinYearsAway[qid])));
                 MIGRATION[sp].yrs_to_age_pre_model[qid] = sp_Migrate_Years - diff_nc;
                 MIGRATION[sp].end_pt[qid] = cohort + MIGRATION[sp].yrs_to_age_pre_model[qid];
+                
+                if (MIGRATION[sp].end_pt[qid] > (FunctGroupArray[sp].numCohortsXnumGenes - 1)) {
+                    MIGRATION[sp].end_pt[qid] = (FunctGroupArray[sp].numCohortsXnumGenes - 1);
+                }
             }
         }
     }
-                            
+                                
     for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
         for (qqid = 0; qqid < MIGRATION[sp].yrs_to_age_pre_model[qid]; qqid++) {
             for (cohort = MIGRATION[sp].end_pt[qid] - 1; cohort >= MIGRATION[sp].start_cohort[qid]; cohort--) {
+                
                 nextcid = cohort + FunctGroupArray[sp].numGeneTypes;
+                if(nextcid > (FunctGroupArray[sp].numCohortsXnumGenes - 1)) {
+                    nextcid = (FunctGroupArray[sp].numCohortsXnumGenes - 1);
+                }
+                
                 if (FunctGroupArray[sp].isVertebrate == TRUE){
                     p_ageup = Get_Proportion_Aging(bm, sp, cohort, do_debug, llogfp);  // TODO: Need to allow for these to have evolution act
                 } else {
@@ -733,10 +742,12 @@ void Init_Migration_Age_Check(MSEBoxModel *bm, FILE *llogfp, int do_debug, int s
                 MIGRATION[sp].DEN[nextcid][qid] += (p_ageup * MIGRATION[sp].DEN[cohort][qid]);
                 MIGRATION[sp].DEN[cohort][qid] -= (p_ageup * MIGRATION[sp].DEN[cohort][qid]);
                 
+                /*
                 if ((sp == 48) || (sp == 63) || (sp == 64)) {
                     fprintf(bm->logFile, "Init_Migration_Age_Check Error: %s-%d qid %d now has MIGden: %e MIGsn: %e, MIGrn: %e please supply size values in KMIG arrays for sn and rn due to aging of migrants that occirs prior to the model start\n", FunctGroupArray[sp].groupCode, nextcid, qid, MIGRATION[sp].DEN[nextcid][qid], MIGRATION[sp].SN[nextcid][qid], MIGRATION[sp].RN[nextcid][qid]);
                 }
-                
+                */
+
                 if((MIGRATION[sp].DEN[nextcid][qid] > 0) && (isnan(MIGRATION[sp].SN[nextcid][qid]) || isnan(MIGRATION[sp].RN[nextcid][qid]))) {
                     fprintf(bm->logFile, "Init_Migration_Age_Check Error: %s-%d qid %d now has MIGden: %e MIGsn: %e, MIGrn: %e please supply size values in KMIG arrays for sn and rn due to aging of migrants that occirs prior to the model start\n", FunctGroupArray[sp].groupCode, nextcid, qid, MIGRATION[sp].DEN[nextcid][qid], MIGRATION[sp].SN[nextcid][qid], MIGRATION[sp].RN[nextcid][qid]);
                     quit("Init_Migration_Age_Check Error: %s-%d qid %d now has NAN for SN ro RN after pre-model aging\n", FunctGroupArray[sp].groupCode, nextcid, qid);

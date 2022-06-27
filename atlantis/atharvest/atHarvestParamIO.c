@@ -540,7 +540,8 @@ void readFishingFlagValues(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode)
 
 	Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, flagdiscard_id);
 	Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, flagescapement_id);
-
+    Util_XML_Read_Impacted_Group_Param(bm, fileName, attributeGroupNode, spawn_closure_id);
+    
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, access_thru_wc_id);
 }
 

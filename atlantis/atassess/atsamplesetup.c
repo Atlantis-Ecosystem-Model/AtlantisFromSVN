@@ -557,14 +557,20 @@ void Assess_Set_Name_ID(MSEBoxModel *bm) {
 /******************** Free assessment arrays ***************************/
 void Assess_Free(MSEBoxModel *bm) {
 
+    printf("Doing Assess_Free\n");
+    
 	if(bm->useRBCTiers)
 		Tier_Assessment_Free(bm);
 
+    printf("Closing Assess Arrays 1\n");
+    
 	i_free1d(bm->nsboxes);
 	i_free1d(bm->nsboxes_other);
 	i_free1d(bm->nsboxes_intense);
 	free2d(detrit_import);
 	free2d(DiscardFate);
+    
+    printf("Closing Assess Arrays 2\n");
 
 	i_free1d(InOffshorei);
 	free4d(dietpref);
@@ -576,6 +582,9 @@ void Assess_Free(MSEBoxModel *bm) {
 	free2d(bioleat);
 	free2d(biolprod);
 	free4d(biolVERTinfo);
+    
+    printf("Closing Assess Arrays 3\n");
+    
 	free2d(phys);
 	free2d(physprocess);
 	free5d(individVERTinfo);
@@ -586,6 +595,9 @@ void Assess_Free(MSEBoxModel *bm) {
 	free3d(sampleeat);
 	free3d(samplephys);
 	free3d(sampleprocess);
+    
+    printf("Closing Assess Arrays 4\n");
+    
 	free3d(sampleprod);
 	free4d(stockinfo);
 	free5d(agelengthkey);
@@ -599,6 +611,8 @@ void Assess_Free(MSEBoxModel *bm) {
 	free4d(offtruediet);
 	free4d(totareadiet);
 	free4d(tottruediet);
+    
+    printf("Closing Assess Arrays 5\n");
 
 	free3d(TL);
 	free3d(trueTL);
@@ -608,7 +622,8 @@ void Assess_Free(MSEBoxModel *bm) {
 	//free2d(new_altavailfood);
 	//free2d(new_availfood);
 
-
+    printf("Closing Assess Arrays 6\n");
+    
 	free2d(contribvert);
 	free3d(biom);
 	free3d(globalnums);
@@ -625,6 +640,8 @@ void Assess_Free(MSEBoxModel *bm) {
 	free3d(mortnetwk);
 	free3d(prodnetwk);
 	free3d(respnetwk);
+    
+    printf("Closing Assess Arrays 7\n");
 
 	free3d(cvsample);
 	free2d(physicalSigma);
@@ -633,6 +650,8 @@ void Assess_Free(MSEBoxModel *bm) {
 	i_free2d(divsp);
 
 	free2d(globalfledge);
+    
+    printf("Closing Assess Arrays 8\n");
 
 	free2d(globalpd);
 	free2d(mineat);
@@ -649,6 +668,9 @@ void Assess_Free(MSEBoxModel *bm) {
 	free2d(avgtl);
 	free1d(cvt);
 	free3d(endnums);
+    
+    printf("Closing Assess Arrays 9\n");
+    
 	free3d(endnumsbig);
 	free1d(disrate);
 	i_free2d(divindx);
@@ -662,6 +684,9 @@ void Assess_Free(MSEBoxModel *bm) {
 	free2d(pdcat);
 	free3d(pelbin);
 	free2d(sedbin);
+    
+    printf("Closing Assess Arrays 10\n");
+    
 	free1d(soi);
 	free3d(trophspect);
 	free2d(max_lngth);
@@ -675,6 +700,9 @@ void Assess_Free(MSEBoxModel *bm) {
 	free2d(P);
 	free1d(X);
 	free1d(Y);
+    
+    printf("Closing Assess Arrays 11\n");
+    
 	free3d(NResult);
 	free1d(ResultToSort);
 	free1d(ResultSorted);
@@ -689,6 +717,8 @@ void Assess_Free(MSEBoxModel *bm) {
 	free3d(bm->rand);
 	free2d(bm->tassPatchy);
 	i_free3d(bm->rep_box_of_zone);
+    
+    printf("Closing Assess Arrays 12\n");
 
 	/* Free up the error structure */
 	free(spErrorStructure);
@@ -697,6 +727,8 @@ void Assess_Free(MSEBoxModel *bm) {
 	Close_Attribute_Files(bm);
 	Close_Index_Files(bm);
 
+    printf("Finished closing Assess Arrays 1\n");
+    
 	return;
 }
 
