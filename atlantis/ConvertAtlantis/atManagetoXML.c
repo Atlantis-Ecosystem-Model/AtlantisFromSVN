@@ -484,7 +484,7 @@ void ManagementSenarioFlagsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDoc
 			"", XML_TYPE_BOOLEAN,"0");
 	Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, flagchangeseason_id,
 			"Flag indicating whether the length of the fishing season changes for a specific fishery changes through time. 0=no, 1=yes", "", XML_TYPE_BOOLEAN,"0");
-	Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, TACchange_id, "Flag indicating whether the TACs for a fishery change through time. 0=no, 1=yes", "", XML_TYPE_BOOLEAN, "0");
+	Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, TACchange_id, "Flag indicating whether the TACs for a fishery change through time. 0=no, 1=yes", "", XML_TYPE_INTEGER, "0");
 
 }
 

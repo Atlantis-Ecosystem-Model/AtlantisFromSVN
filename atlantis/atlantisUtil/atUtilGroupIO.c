@@ -1103,6 +1103,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 	int i;
 
+    printf("Free Functional Group memory\n");
+    
 	if(verbose > 0){
 	  printf("Free Functional Group memory\n");
 	}

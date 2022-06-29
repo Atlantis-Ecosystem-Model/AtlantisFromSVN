@@ -2550,7 +2550,7 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
 	int spmigrate = MIGRATION[species].num_in_queue;
     int num_cohorts = (FunctGroupArray[species].numCohortsXnumGenes) - 1;
     int qid = 0;
-    double p_ageup, oldden, oldSN, oldRN, newSN, newRN, num_aging;
+    double p_ageup, oldden, oldSN, oldRN, newSN, newRN, num_aging, growth_period, sizeScalar;
     int nextcid = cohort + FunctGroupArray[species].numGeneTypes;
     //int sp_numGeneTypes = FunctGroupArray[species].numGeneTypes;
     //int age_mat = (int) (FunctGroupArray[species].speciesParams[age_mat_id]);
@@ -2589,11 +2589,22 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
                 newRN = MIGRATION[species].RN[cohort][qid];
                 num_aging = (p_ageup * MIGRATION[species].DEN[cohort][qid]);
 
-                // Update size
-                MIGRATION[species].SN[nextcid][qid] = (oldden * oldSN + num_aging * newSN) / (oldden + num_aging + small_num);
-                MIGRATION[species].RN[nextcid][qid] = (oldden * oldRN + num_aging * newRN) / (oldden + num_aging + small_num);
+                /* Update size
+                 
+                 Start with size scalar - only needed if not using external pop code to update size explicitly
+                 */
+                sizeScalar = 1.0;
+                if (FunctGroupArray[species].isExternal == FALSE) {
+                    if(!MIGRATION[species].IsAnnualMigration[qid]) {
+                        growth_period = (double)(MIGRATION[species].MinYearsAway[qid]);
+                        sizeScalar = 1.0 + (MIGRATION[species].growth[qid] / growth_period);
+                    }
+                }
                 
-                // Update numbers
+                MIGRATION[species].SN[nextcid][qid] = (oldden * oldSN + num_aging * newSN * sizeScalar) / (oldden + num_aging + small_num);
+                MIGRATION[species].RN[nextcid][qid] = (oldden * oldRN + num_aging * newRN * sizeScalar) / (oldden + num_aging + small_num);
+                
+                /* Update numbers */
                 MIGRATION[species].DEN[nextcid][qid] += num_aging;
                 MIGRATION[species].DEN[cohort][qid] -= num_aging;
                 

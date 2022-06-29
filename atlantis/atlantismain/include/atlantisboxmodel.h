@@ -1298,6 +1298,7 @@ typedef enum {
 /* Management adjustment IDs */
 #define change_forced 1
 #define change_dynamic 2
+#define disable_tac 3
 
 /* Management lever ID - to use with US-like MSY-based (tier6) management */
 #define use_none 0
@@ -4859,6 +4860,7 @@ typedef struct {
     double bycatch_lim_ref; /* Limit reference point for bycatch species in assessments and TAC setting */
     
     double discardTAC;  /* Discard TAC */
+    int flagdisableTAC; /* Whether TACs intentinally ended at any point in the run */
     
     double TAC_multiyr; /* Length of CPUE trend before act on TAC resetting */
 	double TACbound; /* Maxmimum proportional increase in TAC above initial level at start of run */

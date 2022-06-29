@@ -311,48 +311,62 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 
         /* If using scenario painting (i.e. not using assessments) then set new TACs if need be */
 		flagTACchange = (int) (bm->FISHERYprms[fishery_id][TACchange_id]);
-		if ((!bm->do_assessing) && (flagTACchange > 0)) {
-			Manage_Set_Manage_Index(bm, fishery_id, mgmtstability_id, 0);
-			//manageindx[fishery_id][mgmtstability_id] = 0;
+		if (flagTACchange > 0) {
+            if (!bm->do_assessing) {
+                Manage_Set_Manage_Index(bm, fishery_id, mgmtstability_id, 0);
+                //manageindx[fishery_id][mgmtstability_id] = 0;
             
-			/* Check to see which scalar (one based on stock or one based on endangered groups)
-			 is required to calculate the new TAC adjustment */
-			if (effort_scale[fishery_id][target_tac_id] < effort_scale[fishery_id][endangered_tac_id]) {
-				TAC_scale = effort_scale[fishery_id][target_tac_id];
-			} else
-				TAC_scale = effort_scale[fishery_id][endangered_tac_id];
+                /* Check to see which scalar (one based on stock or one based on endangered groups)
+                 is required to calculate the new TAC adjustment */
+                if (effort_scale[fishery_id][target_tac_id] < effort_scale[fishery_id][endangered_tac_id]) {
+                    TAC_scale = effort_scale[fishery_id][target_tac_id];
+                } else {
+                    TAC_scale = effort_scale[fishery_id][endangered_tac_id];
+                }
 
-			/* Apply TAC adjustment to give the new TAC */
-			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].isTAC == TRUE) {
+                /* Apply TAC adjustment to give the new TAC */
+                for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                    if (FunctGroupArray[sp].isTAC == TRUE) {
 
-					/* Update annual reporting and storage of old quotas */
-					in_quota = bm->inQuota[fishery_id][sp];
-					if (!in_quota) {
-						/* If not participating in the quota pool skip on */
-						continue;
-					}
-					bm->TACamt[sp][fishery_id][old_id] = bm->TACamt[sp][fishery_id][now_id];
+                        /* Update annual reporting and storage of old quotas */
+                        in_quota = bm->inQuota[fishery_id][sp];
+                        if (!in_quota) {
+                            /* If not participating in the quota pool skip on */
+                            continue;
+                        }
+                        bm->TACamt[sp][fishery_id][old_id] = bm->TACamt[sp][fishery_id][now_id];
 
-					/* Get forced species specific TAC scaling */
-					if (flagTACchange == change_forced) {
-						TAC_num_changes = (int) (bm->SP_FISHERYprms[sp][fishery_id][TAC_num_changes_id]);
-						TAC_scale = Util_Get_Change_Scale(bm, TAC_num_changes, TACchange[sp][fishery_id]);
+                        /* Get forced species specific TAC scaling */
+                        if (flagTACchange == change_forced) {
+                            TAC_num_changes = (int) (bm->SP_FISHERYprms[sp][fishery_id][TAC_num_changes_id]);
+                            TAC_scale = Util_Get_Change_Scale(bm, TAC_num_changes, TACchange[sp][fishery_id]);
 
-					}
+                        }
 
-					/* Get new TAC */
-					if (bm->dayt < 366) // high_trigger cases handled explicitly above;
-						TACorig = bm->SP_FISHERYprms[sp][fishery_id][TAC_id];
-					else
-						TACorig = bm->TACamt[sp][fishery_id][old_id];
-					bm->TACamt[sp][fishery_id][now_id] = TACorig * TAC_scale;
+                        /* Get new TAC */
+                        if (bm->dayt < 366) // high_trigger cases handled explicitly above;
+                            TACorig = bm->SP_FISHERYprms[sp][fishery_id][TAC_id];
+                        else
+                            TACorig = bm->TACamt[sp][fishery_id][old_id];
+                        bm->TACamt[sp][fishery_id][now_id] = TACorig * TAC_scale;
 
-					fprintf(llogfp, "%e, %s TAC set to %e (TACorig: %e, TAC_scale: %e\n", bm->dayt, FunctGroupArray[sp].groupCode,
+                        fprintf(llogfp, "%e, %s TAC set to %e (TACorig: %e, TAC_scale: %e\n", bm->dayt, FunctGroupArray[sp].groupCode,
 							bm->TACamt[sp][fishery_id][now_id], TACorig, TAC_scale);
-
+                    }
 				}
 			}
+            
+            /* Disable TAC check */
+            if(bm -> flagdisableTAC) {
+                for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                    if (FunctGroupArray[sp].isTAC == TRUE) {
+                        if (flagTACchange == disable_tac ) {
+                            TAC_num_changes = (int) (bm->SP_FISHERYprms[sp][fishery_id][TAC_num_changes_id]);
+                            TAC_scale = Util_Get_Change_Scale(bm, TAC_num_changes, TACchange[sp][fishery_id]);
+                        }
+                    }
+                }
+            }
 		}
 
 		/* Set regional TAC - can't have regional TACs or stocks for invertebrates as yet
