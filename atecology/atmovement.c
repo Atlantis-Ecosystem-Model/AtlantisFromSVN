@@ -715,7 +715,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	int maxij = bm->K_num_stocks_per_sp;
 	int overall_checkday = (int) (floor(bm->dayt));
 
-	double clear, E1_sp, spSpeed, this_HowFar, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint, FSMG_grow, migtime, oldden, totdenom = 0, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig, avgsn, avgrn, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect, o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale, orig_newden, check_day, stagger_scalar, noise_effect, light_effect, K_salt_const_sp, K_o2_const_sp, numScalar_final;
+	double clear, E1_sp, spSpeed, this_HowFar, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint, FSMG_grow, migtime, oldden, totdenom = 0, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig, avgsn, avgrn, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect, o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale, orig_newden, check_day, stagger_scalar, noise_effect, light_effect, K_salt_const_sp, K_o2_const_sp, numScalar_final, growth_period;
     double numScalar, K_temp_const_sp = 0.0;
     // double step1, step2;  OLD WAY OF DOING AGE - DEPRECATE
     double ReturnPeriod;
@@ -1038,10 +1038,18 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                             in the winter.  */
 
                         oldsn = VERTinfo[sp][n][SN_id];
-                        if(bm->flag_replicated_old) {
-                            FSMG_grow = 1.0 + (MIGRATION[sp].growth[qid] * migtime / 364.0) / FunctGroupArray[sp].X_RS[n];
+                        if(MIGRATION[sp].IsAnnualMigration[qid]) {
+                            if(bm->flag_replicated_old) {
+                                FSMG_grow = 1.0 + (MIGRATION[sp].growth[qid] * migtime / 364.0) / FunctGroupArray[sp].X_RS[n];
+                            } else {
+                                FSMG_grow = 1.0 + (MIGRATION[sp].growth[qid] * migtime / 364.0);
+                            }
                         } else {
-                            FSMG_grow = 1.0 + (MIGRATION[sp].growth[qid] * migtime / 364.0);
+                            FSMG_grow = 1.0;
+                            if (FunctGroupArray[sp].isExternal == FALSE) { // If true explicitly grow without needing additional growth scaling
+                                growth_period = (double)(MIGRATION[sp].MinYearsAway[qid]);
+                                FSMG_grow = 1.0 + ((MIGRATION[sp].growth[qid] / growth_period) * migtime / 364.0);
+                            }
                         }
                         
                         if (MIGRATION[sp].SN[n][qid] > 0) {

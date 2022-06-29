@@ -81,7 +81,7 @@ SpeciesParamStruct FisheryParamsArray[numFisheryParams] =
 
 				{ "EffortChange", flagchangeEFF_id, "_changeEFF$", binary_check, 1.0, -1 },
 				{ "SeasonLengthChange", flagchangeseason_id, "_changeseason$", binary_check, 1.0, -1 },
-				{ "TACChange", TACchange_id, "_TACchange$", binary_check, 1.0, -1 },
+				{ "TACChange", TACchange_id, "_TACchange$", integer_check, 1.0, -1 },
 
 				{ "MaximumEffortlevel", mEff_max_id, "_mEff_max$", no_checking, 1.0, -1 },
 				{ "EffortCoefficient", mEff_a_id, "_mEff_a$", no_checking, 1.0, -1 },

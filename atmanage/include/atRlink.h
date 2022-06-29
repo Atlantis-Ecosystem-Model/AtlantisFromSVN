@@ -1,7 +1,7 @@
 #ifndef ATRLINK_H_
 #define ATRLINK_H_
 
-# atRlink.h
+/* atRlink.h */
 
 //Redus related
 void intRedus();

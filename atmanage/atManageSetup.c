@@ -817,6 +817,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Check to see which (if any) stock based management routines are in play */
+    bm->flagdisableTAC = 0;
 	for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
 		bm->FISHERYprms[fishery_id][flagADJUSTmanage_id] = 0;
 
@@ -831,7 +832,11 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 		/* Use perfect knowledge TAC adjustments */
 		if (bm->FISHERYprms[fishery_id][TACchange_id] == change_dynamic)
 			bm->FISHERYprms[fishery_id][flagADJUSTmanage_id] = 1;
-
+        
+        /* Check to see if TACs are even disabled */
+        if (bm->FISHERYprms[fishery_id][TACchange_id] == disable_tac)
+            bm->flagdisableTAC = 1;
+                        
 		/* Use perfect knowledge gear adjustments */
 		if (bm->FISHERYprms[fishery_id][flagchangeSEL_id] == change_dynamic)
 			bm->FISHERYprms[fishery_id][flagADJUSTmanage_id] = 1;
