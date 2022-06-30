@@ -309,9 +309,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 		else
             active_scale = 1.0;
         
-        //printf("Step4 for %s - 4bb with flagspeffortmodel: %d\n", FisheryArray[fishery_id].fisheryCode, flagspeffortmodel);
-
-		if (flagspeffortmodel != readts_effort) {
+        if (flagspeffortmodel != readts_effort) {
 
             /* Effort management */
 			flagmanage = (int) (bm->FISHERYprms[fishery_id][flagmanage_id]);
@@ -320,42 +318,30 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
             /* TAC-based adjustment to effort */
 			EFF_scale1 = TAC_Check(bm, fishery_id, flagmanage, llogfp);
 
-            //printf("Step4abc\n");
-            
-			/* Protected-endangered-threatened species management */
+            /* Protected-endangered-threatened species management */
 			EFF_scale2 = Endangered_Check(bm, fishery_id, EFF_scale1, &end_trigger_tripped, llogfp);
 
-            //printf("Step4abd\n");
-            
-			/* If general change in fishing pressure through time (gradual change) calculate
+            /* If general change in fishing pressure through time (gradual change) calculate
 			 new levels here. */
 			EFF_scale3 = Forced_Effort_Change(bm, fishery_id, flagspeffortmodel, llogfp);
 
-            //printf("Step4abcde\n");
-            
-			/* If recreational fishery determine human population actually fishing */
+            /* If recreational fishery determine human population actually fishing */
 			if(FisheryArray[fishery_id].isRec)
 				prop_pop_fish = k_proprecfish;
 			else
 				prop_pop_fish = 1.0;
 
-            //printf("Step4abcdef\n");
-            
-			/* Before do spatially explicit management identify active MPAs - moved earlier so availabke even if not using dynamic effort
+            /* Before do spatially explicit management identify active MPAs - moved earlier so availabke even if not using dynamic effort
 			if (bm->dayt != bm->predayt)
 				Check_For_Active_MPA(bm, fishery_id);
              */
 		}
 
-        ///printf("Step4 for %s - 4c\n", FisheryArray[fishery_id].fisheryCode);
-        
-		/* Check port status and contribution */
+        /* Check port status and contribution */
 		if (bm->FISHERYprms[fishery_id][fisheries_need_port_id])
 			Calculate_Port_Contrib(bm, fishery_id, flagspeffortmodel, llogfp);
 
-        //printf("Step4 for %s - 4d\n", FisheryArray[fishery_id].fisheryCode);
-        
-		/* Allocate effort */
+        /* Allocate effort */
 		for (ij = 0; ij < bm->nbox; ij++) {
 			if (bm->boxes[ij].type != BOUNDARY) {
 
@@ -446,12 +432,8 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 							bm->Effort[new_fish_loc][fishery_id]);
 				}
 			}
-            
-            //printf("Step4 for %s - 4 done\n", FisheryArray[fishery_id].fisheryCode);
 		}
 	}
-    
-    //printf("Step5\n");
 
 	/* If overall effort declines not allowed for that fishery at that time rescale effort */
 	for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
@@ -509,9 +491,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
     
-    //printf("Step6\n");
-
-	/* Calculate final effort and any gear conflict */
+    /* Calculate final effort and any gear conflict */
 	crunch_id = bm->conflict_id;
 	for (ij = 0; ij < bm->nbox; ij++)
 		bm->boxes[ij].fishstat[crunch_id] = 0;
@@ -568,9 +548,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
     
-    //printf("Step7\n");
-
-	/* Check fishing effort cap */
+    /* Check fishing effort cap */
 	Check_CAP(bm, llogfp);
 
 	for (sp = 0; sp < bm->K_num_fisheries; sp++) {
