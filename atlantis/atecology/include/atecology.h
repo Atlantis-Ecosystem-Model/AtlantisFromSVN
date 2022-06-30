@@ -214,6 +214,7 @@ extern double ****spPreyAvail; /** Information about prey availbility for predat
 /* For setup */
 void Create_Update_XRS(MSEBoxModel *bm, FILE *llogfp);
 void Create_Migration_Arrays(MSEBoxModel *bm, FILE *llogfp);
+void Zero_Create_Migration_Arrays(MSEBoxModel *bm, FILE *llogfp);
 void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Check_Migration(MSEBoxModel *bm);
 void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int stageIndex);

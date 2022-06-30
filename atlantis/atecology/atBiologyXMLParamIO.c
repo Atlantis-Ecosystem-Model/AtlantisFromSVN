@@ -4184,6 +4184,30 @@ int Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
     return TRUE;
 }
 
+/* Create a zeroed MIGRATION array */
+void Zero_Create_Migration_Arrays(MSEBoxModel *bm, FILE *llogfp) {
+    int n = 0, sp;
+    
+    bm->K_max_num_migration = 0;
+    MIGRATION = (MigrationStruct *) malloc(sizeof(MigrationStruct) * (size_t)(bm->K_num_tot_sp + 1));
+    
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        MIGRATION[sp].num_in_queue = 0;
+        MIGRATION[sp].num_in_queue_done = 0;
+        MIGRATION[sp].ActualMigrator = Util_Alloc_Init_1D_Int(FunctGroupArray[sp].numStages, 0);
+        MIGRATION[sp].totprop_mig = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numCohortsXnumGenes, 0);
+        
+        for (n = 0; n < FunctGroupArray[sp].numStages; n++) {
+            MIGRATION[sp].ActualMigrator[n] = 0;
+        }
+        
+        for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
+            MIGRATION[sp].totprop_mig[n] = 0.0;
+        }
+    }
+    return;
+}
+
 /* Create the migration arrays */
 void Create_Migration_Arrays(MSEBoxModel *bm, FILE *llogfp) {
     int sp, cohort;
