@@ -1363,20 +1363,30 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
         /* Initialise management model */
 		Manage_Init(bm, logfp);
 
+        printf("StepA\n");
+        
        if (bm->need_pops)
 			Ecology_Init_Populations(bm, logfp);
 
+        printf("StepB\n");
+        
         if (do_assess) {
 			/* Initialise assessment model */
 			Assess_Init(bm, logfp);
 		}
+        
+        printf("StepC\n");
 
         if (bm->flagecon_on) {
 			/* Initialise economics model */
 			Economic_Init(bm, logfp);
 		}
+        
+        printf("StepD\n");
 	}
 
+    printf("Step1\n");
+    
     /* Open the general tracer output file */
     printf("Create general output file with fid %d flagreusefile: %d\n", fid, bm->flagreusefile);
 	ncopts = 0;
@@ -1420,6 +1430,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		quit("file with name %s already exists, either delete, rename or set reuse param in run.prm to 1\n", bm->ncOfname);
 	}
 	bm->ncOfid = fid;
+    
+    printf("Step2\n");
 
 	/* Open the fisheries output files */
 	if (bm->fishout) {
@@ -1496,6 +1508,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		bm->ncOfishfid = -1;
 	}
 
+    printf("Step3\n");
+    
 	/* Open the summary output file */
 	printf("Create summary output file %s\n", bm->ncOSumfname);
 	ncopts = 0;

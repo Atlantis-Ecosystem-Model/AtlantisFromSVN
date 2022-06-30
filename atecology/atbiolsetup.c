@@ -507,6 +507,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
             fprintf(llogfp, "Error in migration parameters called from the biological parameter file !! \n");
             quit("Error in biological parameter file !! \n");
         }
+    } else {
+        Zero_Create_Migration_Arrays(bm, llogfp);
     }
     
     /* Complete biological initialisation ******************************************/
@@ -520,8 +522,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	bm->need_pops = 0;
 	if (bm->flagtrackpops) // Set in readParams
 		bm->need_pops = 1;
-
-	/* Determine maximum vertebrate ageclass size */
+    
+    /* Determine maximum vertebrate ageclass size */
 	bm->maxspage = 0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
@@ -565,9 +567,11 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
             }
 		}
 	}
-   
-	/* Check the migration data and set things up */
-    Check_Migration(bm);
+    
+    /* Check the migration data and set things up */
+    if (bm->flag_migration_on) {
+        Check_Migration(bm);
+    }
     
 	/* Find number of biomass reporting regions */
 	// K_num_reg = Number of biomass reporting regions
@@ -1505,8 +1509,6 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
     //double SN, prey_SN, KLP_SN, KUP_SN, maxavail, sizeScalar, xmid, Kmax_coefft;
     //int prey, preychrt;
     
-    printf("DEN: %e\n", MIGRATION[27].DEN[0][0]);
-    
     /* Initialise size spectra parameters */
 	bm->smallID = -1;
 	bm->largeID = -1;
@@ -2353,6 +2355,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 	// Free MIGRATION data structure
     if(verbose > 1)
 		printf("Free MIGRATION data structure\n");
+    
 	Free_Migration(bm);
 
 	// Free DNA data structure
@@ -2387,69 +2390,75 @@ void Free_Migration(MSEBoxModel *bm) {
 		printf("Free Migration info\n");
     }
 
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+    if (!bm->flag_migration_on) {
+        for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+            i_free1d(MIGRATION[sp].ActualMigrator);
+            free1d(MIGRATION[sp].totprop_mig);
+        }
+    } else {
+        for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         
-        i_free1d(MIGRATION[sp].ActualMigrator);
+            i_free1d(MIGRATION[sp].ActualMigrator);
         
-        //Migration queue
+            //Migration queue
         
-        free2d(MIGRATION[sp].aging);
-        i_free1d(MIGRATION[sp].Leave_Now);
-        i_free1d(MIGRATION[sp].Return_Now);
-        i_free1d(MIGRATION[sp].Return_Period);
-        i_free1d(MIGRATION[sp].Leave_Period);
-        i_free1d(MIGRATION[sp].MinYearsAway);
-        i_free1d(MIGRATION[sp].MaxYearsAway);
-        i_free1d(MIGRATION[sp].IsAnnualMigration);
-        i_free1d(MIGRATION[sp].start_return_chrt);
-        i_free1d(MIGRATION[sp].start_cohort);
-        i_free2d(MIGRATION[sp].cohort_migrating);
-        
-        i_free1d(MIGRATION[sp].returnstock);
-        i_free2d(MIGRATION[sp].all_go);
-        free1d(MIGRATION[sp].survival);
-        free1d(MIGRATION[sp].growth);
-        free1d(MIGRATION[sp].num_stagger);
-        i_free2d(MIGRATION[sp].Stagger);
-        
-        free1d(MIGRATION[sp].num_aging_event);
-        free2d(MIGRATION[sp].current_pop_ratio);
-        free3d(MIGRATION[sp].pop_ratio);
-        free2d(MIGRATION[sp].prop_mig);
-        free1d(MIGRATION[sp].totprop_mig);
-        free2d(MIGRATION[sp].recruit);
-        
-        free2d(MIGRATION[sp].DEN);
-        free2d(MIGRATION[sp].SN);
-        free2d(MIGRATION[sp].RN);
-        
-        free2d(MIGRATION[sp].MigYOY);
-        free2d(MIGRATION[sp].MigYOY_SN);
-        free2d(MIGRATION[sp].MigYOY_RN);
-        
-        free2d(MIGRATION[sp].Box);
+            free2d(MIGRATION[sp].aging);
+            i_free1d(MIGRATION[sp].Leave_Now);
+            i_free1d(MIGRATION[sp].Return_Now);
+            i_free1d(MIGRATION[sp].Return_Period);
+            i_free1d(MIGRATION[sp].Leave_Period);
+            i_free1d(MIGRATION[sp].MinYearsAway);
+            i_free1d(MIGRATION[sp].MaxYearsAway);
+            i_free1d(MIGRATION[sp].IsAnnualMigration);
+            i_free1d(MIGRATION[sp].start_return_chrt);
+            i_free1d(MIGRATION[sp].start_cohort);
+            i_free2d(MIGRATION[sp].cohort_migrating);
+            
+            i_free1d(MIGRATION[sp].returnstock);
+            i_free2d(MIGRATION[sp].all_go);
+            free1d(MIGRATION[sp].survival);
+            free1d(MIGRATION[sp].growth);
+            free1d(MIGRATION[sp].num_stagger);
+            i_free2d(MIGRATION[sp].Stagger);
+            
+            free1d(MIGRATION[sp].num_aging_event);
+            free2d(MIGRATION[sp].current_pop_ratio);
+            free3d(MIGRATION[sp].pop_ratio);
+            free2d(MIGRATION[sp].prop_mig);
+            free1d(MIGRATION[sp].totprop_mig);
+            free2d(MIGRATION[sp].recruit);
+            
+            free2d(MIGRATION[sp].DEN);
+            free2d(MIGRATION[sp].SN);
+            free2d(MIGRATION[sp].RN);
+            
+            free2d(MIGRATION[sp].MigYOY);
+            free2d(MIGRATION[sp].MigYOY_SN);
+            free2d(MIGRATION[sp].MigYOY_RN);
+            
+            free2d(MIGRATION[sp].Box);
 
-        free2d(MIGRATION[sp].InitDEN);
-        free2d(MIGRATION[sp].InitSN);
-        free2d(MIGRATION[sp].InitRN);
-        
-        i_free1d(MIGRATION[sp].yrs_to_age_pre_model);
-        i_free1d(MIGRATION[sp].end_pt);
-        
-        // Parameter vectors
-        free3d(MIGRATION[sp].Box_Prm);
-        i_free2d(MIGRATION[sp].StartDay_Prm);
-        i_free2d(MIGRATION[sp].EndDay_Prm);
-        i_free2d(MIGRATION[sp].Leave_Period_Prm);
-        i_free2d(MIGRATION[sp].Return_Period_Prm);
-        i_free2d(MIGRATION[sp].MinYearsAway_Prm);
-        i_free2d(MIGRATION[sp].MaxYearsAway_Prm);
-        i_free2d(MIGRATION[sp].IsAnnualMigration_Prm);
-        free2d(MIGRATION[sp].survival_Prm);
-        free2d(MIGRATION[sp].growth_Prm);
-        i_free2d(MIGRATION[sp].returnstock_Prm);
-        i_free3d(MIGRATION[sp].Stagger_Prm);
-
+            free2d(MIGRATION[sp].InitDEN);
+            free2d(MIGRATION[sp].InitSN);
+            free2d(MIGRATION[sp].InitRN);
+            
+            i_free1d(MIGRATION[sp].yrs_to_age_pre_model);
+            i_free1d(MIGRATION[sp].end_pt);
+            
+            // Parameter vectors
+            free3d(MIGRATION[sp].Box_Prm);
+            i_free2d(MIGRATION[sp].StartDay_Prm);
+            i_free2d(MIGRATION[sp].EndDay_Prm);
+            i_free2d(MIGRATION[sp].Leave_Period_Prm);
+            i_free2d(MIGRATION[sp].Return_Period_Prm);
+            i_free2d(MIGRATION[sp].MinYearsAway_Prm);
+            i_free2d(MIGRATION[sp].MaxYearsAway_Prm);
+            i_free2d(MIGRATION[sp].IsAnnualMigration_Prm);
+            free2d(MIGRATION[sp].survival_Prm);
+            free2d(MIGRATION[sp].growth_Prm);
+            i_free2d(MIGRATION[sp].returnstock_Prm);
+            i_free3d(MIGRATION[sp].Stagger_Prm);
+        }
 	}
 
 	free(MIGRATION);

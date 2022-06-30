@@ -3650,16 +3650,8 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						}
                         **/
 					}
-				} else {
-					for (cohort = 0; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
-						MIGRATION[species].totprop_mig[cohort] = 0.0;
-						for ( qid = MIGRATION[species].num_in_queue_done; qid < MIGRATION[species].num_in_queue; qid++) {
-							MIGRATION[species].prop_mig[cohort][qid] = 0.0;
-						}
-					}
-
 				}
-
+                
 				/* Apply newly mature individuals accordingly */
 				//totsum = 0;
 				for (cohort = 1; cohort < FunctGroupArray[species].numCohortsXnumGenes; cohort++) {
