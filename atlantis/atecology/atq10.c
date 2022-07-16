@@ -67,43 +67,26 @@
 
 static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int speciesIndex, int ageClass, int boxID) {
 	int mL_scale_index = -1;
-	double environScaler, scalingFactor, scaledmL;
-	double *mL;
+	double environScaler = 0.0, scalingFactor = 0.0, scaledmL, origmL;
 
-	mL = &FunctGroupArray[speciesIndex].cohortSpeciesParams[ageClass][mL_id];
 	mL_scale_index = (int)FunctGroupArray[speciesIndex].cohortSpeciesParams[ageClass][mL_scale_id];
+    origmL = FunctGroupArray[speciesIndex].cohortSpeciesParams[ageClass][mL_id];
+    scaledmL = 1.0 * origmL;
 
 	//printf("sp = %d, cohort = %d, mL_scale_index = %d\n", speciesIndex, ageClass, mL_scale_index);
 	/* Apply environmental forcing to this group */
 	if (mL_scale_index != -1) {
 		environScaler = tsEval(bm->tslinearMort, mL_scale_index, bm->t);
-
-        /*
-		//if((bm->dayt > bm->checkstart) && (environScaler != 1.0)){
-		if ((bm->dayt > bm->checkstart) && (bm->debug == debug_mL)) {
-			fprintf(llogfp,
-					"%.10g: Environmental Scaling %s:%d in box %d linear Mort. Original value = %e, scaling factor = %e, scaled ml = %e, mL_scale_index = %d\n",
-					bm->t / 86400.0, FunctGroupArray[speciesIndex].groupCode, ageClass, boxID, *mL, environScaler, (*mL * environScaler), mL_scale_index);
-		}
-        */
-		*mL = *mL * environScaler;
-
+        scaledmL = origmL * environScaler;
 	}
 
 	/* Now get the scaling factor to apply */
 	if (numMortChanges[speciesIndex][ageClass][boxID] > 0) {
 		scalingFactor = Util_Get_Accumulative_Change_Scale(bm, numMortChanges[speciesIndex][ageClass][boxID], LinearMortChange[speciesIndex][ageClass][boxID]);
-
-		scaledmL = *mL * scalingFactor;
-		/**if (bm->debug == clam_debug) {
-		 fprintf(
-		 llogfp,
-		 "Scaling %s:%d in box %d linear Mort. Original value = %e, scaling factor = %e, scaled ml = %e\n",
-		 FunctGroupArray[speciesIndex].groupCode, ageClass, boxID,
-		 *mL, scalingFactor, scaledmL);
-		 }**/
-		*mL = scaledmL;
+		scaledmL = origmL * scalingFactor;
+        
 	}
+    FunctGroupArray[speciesIndex].cohortSpeciesParams[ageClass][mL_id] = scaledmL;
 }
 
 /**
@@ -380,9 +363,6 @@ double Get_Pollutant_Corrections(MSEBoxModel *bm, int sp, int b, int clayer) {
     
     if (!FunctGroupArray[sp].isNoiseEffected && !FunctGroupArray[sp].isLightEffected)
         return ans;
-
-    
-    
     
     if (FunctGroupArray[sp].isNoiseEffected && (bm->boxes[b].tr[clayer][Noise_Pollution_i] > 0)) {
         ans = FunctGroupArray[sp].speciesParams[noise_coefft_id] / bm->boxes[b].tr[clayer][Noise_Pollution_i];
@@ -537,10 +517,9 @@ void Apply_Q10_Corrections(MSEBoxModel *bm) {
                     
                     /*
                     if((sp == bm->which_check) && (bm->current_box == bm->checkbox)) {
-                        fprintf(logfp, "Time: %e box%d-%d mQ %e as mq_T15: %e Tcorr: %e Scorr: %e pHscalar: %e PolluteCorr: %e\n", bm->dayt, bm->current_box, bm->current_layer,  FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id], FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id], FunctGroupArray[sp].Tcorr, FunctGroupArray[sp].Scorr, (1.0 / pHscalar), , (1.0 / FunctGroupArray[sp].PolluteCorr));
+                        fprintf(logfp, "Time: %e box%d-%d mQ %e as mq_T15: %e Tcorr: %e Scorr: %e pHscalar: %e PolluteCorr: %e\n", bm->dayt, bm->current_box, bm->current_layer,  FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id], FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id], FunctGroupArray[sp].Tcorr, FunctGroupArray[sp].Scorr, (1.0 / pHscalar), (1.0 / FunctGroupArray[sp].PolluteCorr));
                     }
                      */
-                    
 				}
 				break;
 			}

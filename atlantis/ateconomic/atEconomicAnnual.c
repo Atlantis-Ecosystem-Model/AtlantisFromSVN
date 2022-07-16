@@ -613,6 +613,7 @@ void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, double max_month
 						+ bm->QuotaAlloc[nf][ns][sp][leased_id]) / (cumcatch + small_num);
 				rescale_needed = 1;
 
+                /*
 				if (do_debug) {
 					fprintf(
 							llogfp,
@@ -621,6 +622,7 @@ void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, double max_month
 									- prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id]), cumcatch, prop_olease,
 							prop_tlease, bm->QuotaAlloc[nf][ns][sp][owned_id], bm->QuotaAlloc[nf][ns][sp][leased_id], tradeable_quota[sp]);
 				}
+                */
 
 			} else {
 				rescale_effort += (all_pi[sp] / (totppi + small_num));
@@ -793,6 +795,7 @@ void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bound
 			quota_avail *= 0.01; // Converted from kg to 100kg
 			quota_avail = floor(quota_avail + 0.5); // So will not bother chasing final 50kg of quota
 
+            /*
 			if (do_debug) {
 				fprintf(
 						llogfp,
@@ -802,6 +805,7 @@ void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bound
 						bm->EffortSchedule[nf][ns][checkmonth][hist_id], quota_avail, prop_olease, prop_tlease, bm->QuotaAlloc[nf][ns][sp][owned_id],
 						bm->QuotaAlloc[nf][ns][sp][leased_id]);
 			}
+            */
 
 		}
 

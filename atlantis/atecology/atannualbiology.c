@@ -139,8 +139,8 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-
-	/* Its no longer the first year to set the first_year flag to false */
+    
+    /* Its no longer the first year to set the first_year flag to false */
 	first_year = 0;
 
 	/* Write out annual stock size file */
@@ -231,6 +231,10 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
     if (sp == bm->which_check)
     	do_debug = 1;
     
+    if (verbose) {
+        printf(" Doing Init_Spawning %s\n", FunctGroupArray[sp].groupCode);
+    }
+    
     //do_debug = 1;
 
     /* No longer needed as all done in one go below
@@ -284,7 +288,6 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
         for (stock_id = 0; stock_id < bm->K_num_stocks_per_sp; stock_id++) {
             adults_spawning[stock_id] = 0.0;
         }
-        
         for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
             /* Assume from first migrant group only */
             basecohort = (int)floor(cohort / FunctGroupArray[sp].numGeneTypes);
@@ -301,11 +304,11 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                     }
                 } else {
                     /* Directed to a specific stock */
+                    
                     /**
-                	fprintf(bm->logFile, "FunctGroupArray[sp].scaled_FSPB[cohort] = %e\n", FunctGroupArray[sp].scaled_FSPB[cohort]);
-                	fprintf(bm->logFile, "MIGRATION[sp].InitDEN[cohort][mid] = %e\n", MIGRATION[sp].InitDEN[cohort][mid]);
-                	fprintf(bm->logFile, " adults_spawning[stock_id] = %e\n",  adults_spawning[stock_id]);
+                	fprintf(bm->logFile, "%s-%d scaled_FSPB: %e, InitDEN: %e, adults_spawning[stock %d]: %e\n", FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].scaled_FSPB[cohort], MIGRATION[sp].InitDEN[cohort][mid], stock_id, adults_spawning[stock_id]);
                     **/
+
                     adults_spawning[stock_id] += FunctGroupArray[sp].scaled_FSPB[cohort] * MIGRATION[sp].InitDEN[cohort][mid];
                 }
             }
@@ -321,7 +324,7 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
             }
         }
     }
-
+    
     EMBRYO[sp].SpawnRecruitOverlap = 0;
     EMBRYO[sp].CounterNotDone = 1;
     EMBRYO[sp].next_spawn = 0;
@@ -582,7 +585,7 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                 }
             }
 
-            fprintf(llogfp, "and larval_queue_extension: %d\n", larval_queue_extension);
+            //fprintf(llogfp, "and larval_queue_extension: %d\n", larval_queue_extension);
             
             /* Get actual number of recruits arriving and their settlement sites */
             if (larval_queue_extension) {
@@ -663,7 +666,6 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
         }
     }
     
-            
     /* Find date of aging */
     for( nspawn = 0; nspawn < EMBRYO[sp].num_in_larval_queue; nspawn++){  // As all queues rhe same length
         lid = nspawn;
@@ -745,6 +747,7 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
         quit("First aging date for %s (%d) makes no sense - note testing against 0 and %e as tstop is : %e\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_age_any_age, ((365.0 * bm->tstop) / 86400.0), bm->tstop);
     
 	free1d(adults_spawning);
+    
 	return;
 }
 

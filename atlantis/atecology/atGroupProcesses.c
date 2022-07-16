@@ -309,12 +309,12 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 			}
 		}
             
-        if((bm->dayt > bm->checkstart) && (bm->checkbox == bm->current_box))
+        if((bm->dayt > bm->checkstart) && (bm->checkbox == bm->current_box)) {
             fprintf(bm->logFile, "Time: %e box%d-%d %s epiDLprod: %Lf (%Lf) DLlost: %Lf (%Lf) graze %e (%e) prodnDet: %e\n",
                 bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[WC][DLdet_id], boxLayerInfo->DetritusProd[SED][DLdet_id],
                 boxLayerInfo->DetritusLost[WC][DLdet_id], boxLayerInfo->DetritusLost[SED][DLdet_id],
                 GRAZEinfo[LabDetIndex][0][WC], GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
-
+        }
 
 		/* Update global fluxes */
 		if (FunctGroupArray[guild].diagTol == 2 && it_count == 1) {
@@ -338,12 +338,13 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABIT
 				boxLayerInfo->NutsProdGlobal[EPIFAUNA][WC][NH_id] += FunctGroupArray[guild].releaseNH[cohort];
 			}
             
-            if((bm->dayt > bm->checkstart) && (bm->checkbox == bm->current_box))
+            if((bm->dayt > bm->checkstart) && (bm->checkbox == bm->current_box)) {
                 fprintf(bm->logFile, "Time: %e box%d-%d %s epiDLprodGLOBAL: %Lf (%Lf) DLlostGLOBAL: %Lf (%Lf) grazeGLOBAL %e (%e) prodnGLOBAL: %e\n",
                     bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode,
                     boxLayerInfo->DetritusProdGlobal[EPIFAUNA][WC][DLdet_id], boxLayerInfo->DetritusProdGlobal[EPIFAUNA][SED][DLdet_id],
                     boxLayerInfo->DetritusLostGlobal[EPIFAUNA][WC][DLdet_id], boxLayerInfo->DetritusLostGlobal[EPIFAUNA][SED][DLdet_id],
                     GRAZEinfo[LabDetIndex][0][WC], GRAZEinfo[LabDetIndex][0][SED], FunctGroupArray[guild].prodnDL[cohort]);
+            }
             
 		}
 
@@ -1126,9 +1127,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			Print_Eat_Diagnostics(bm, llogfp, guild, habitatType, 1);
 			/* Print out diagnostic values */
 			Print_Eat_Diagnostics(bm, llogfp, guild, habitatType, 4);
-			fprintf(llogfp,
-					"Invert_Consumers_Process %s, eatBiomass = %.20e, - outcome DetritusProd[SED][DLdet_id = %.20Le, NutsProd[SED][NH_id] = %.20Le\n",
-					FunctGroupArray[guild].groupCode,eatBiomass, boxLayerInfo->DetritusProd[SED][DLdet_id], boxLayerInfo->NutsProd[SED][NH_id]);
+			fprintf(llogfp, "Invert_Consumers_Process %s, eatBiomass = %.20e, - outcome DetritusProd[SED][DLdet_id = %.20Le, NutsProd[SED][NH_id] = %.20Le\n", FunctGroupArray[guild].groupCode,eatBiomass, boxLayerInfo->DetritusProd[SED][DLdet_id], boxLayerInfo->NutsProd[SED][NH_id]);
 		}
 	}
 	return TRUE;
@@ -1637,7 +1636,8 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 
 
 		FunctGroupArray[guild].mortality[cohort] = mortality_scalar * (((mS_sp + mE_sp + mL_sp) + (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id]) * PB);
-		FunctGroupArray[guild].prodnDR[cohort] = (FunctGroupArray[guild].uptakeDL * (1.0
+        
+        FunctGroupArray[guild].prodnDR[cohort] = (FunctGroupArray[guild].uptakeDL * (1.0
 				- FunctGroupArray[guild].speciesParams[E3_id]) + FunctGroupArray[guild].mortality[cohort]
 				* FunctGroupArray[guild].speciesParams[FDMort_id]) * FPB_DR;
 
@@ -1650,8 +1650,8 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 				+ FunctGroupArray[guild].uptakeDR * (1.0 - FunctGroupArray[guild].speciesParams[E4_id]) * (1.0 - FPB_DON * (1.0 - FPB_DR))
 				+ FunctGroupArray[guild].mortality[cohort] * (1.0 - FunctGroupArray[guild].speciesParams[FDMort_id] * FPB_DR
 						- FunctGroupArray[guild].speciesParams[FDMort_id] * FPB_DON * (1.0 - FPB_DR));
-
-		FunctGroupArray[guild].nitrif = K_nit * NH * Susp_Sed / (K_conc + small_num);
+        
+        FunctGroupArray[guild].nitrif = K_nit * NH * Susp_Sed / (K_conc + small_num);
 
 		if(bm->track_atomic_ratio == TRUE){
 

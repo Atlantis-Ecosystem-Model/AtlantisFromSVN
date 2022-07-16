@@ -70,6 +70,7 @@ K_max_num_zoning  1    # Maximum number of spatial zonings used in the model
 K_num_reg         2    # Maximum number of management zonings used in the model
 K_num_markets     2    # Maxiumum number of markets in the model area 
 K_num_catchqueue  7    # Length (in days) of list of catches used in running average to give recent CPUE for effort model 8
+K_num_basket      2    # Maxiumum number of species in basket quota
 
 # Location parameters
 flaghemisphere    0    # Flag for hemisphere model is in (0 = southern; 1 = northern)

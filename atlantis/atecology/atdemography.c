@@ -1168,8 +1168,8 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 			EMBRYO[species].Larvae[stock_id][ngene][qid] += EMBRYO[species].TotSpawn[ngene];
 
             /**
-            if (do_debug && (bm->which_check == species)) {
-            //if(species == 33) {
+            //if (do_debug && (bm->which_check == species)) {
+            if ((species == 33) || ((species > 8) && (species < 12))) {
 				fprintf(llogfp,"Doing %s stock %d, ngene: %d, qid: %d, TotSpawn: %e, Larvae: %e\n",
 				FunctGroupArray[species].groupCode, stock_id, ngene, qid, EMBRYO[species].TotSpawn[ngene], 
 				EMBRYO[species].Larvae[stock_id][ngene][qid]);
@@ -2616,11 +2616,12 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
                 }
                  */
                 
-                /*
-                if (do_debug) {
+                /**
+                //if (do_debug) {
+                if ((species == 33) || ((species > 8) && (species < 12))) {
                     fprintf(llogfp,"Time: %e box%d-%d %s-%d qid: %d p_ageup: %e, DEN: %e nextDEN: %e (num_in_queue: %d)\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, cohort, qid, p_ageup, MIGRATION[species].DEN[cohort][qid], MIGRATION[species].DEN[nextcid][qid], MIGRATION[species].num_in_queue);
                 }
-                */
+                **/
                 
             }
         } else {
@@ -2632,7 +2633,11 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
                     MIGRATION[species].DEN[cohort][qid] *= (1.0 - p_ageup);  // So have aging out of system handled
                 }
                 
-                //fprintf(llogfp,"Time: %e box%d-%d %s-%d qid: %d p_ageup: %e, DEN: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, cohort, qid, p_ageup, MIGRATION[species].DEN[cohort][qid]);
+                /*
+                if ((species == 33) || ((species > 8) && (species < 12))) {
+                    fprintf(llogfp,"Time: %e box%d-%d %s-%d qid: %d p_ageup: %e, DEN: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, cohort, qid, p_ageup, MIGRATION[species].DEN[cohort][qid]);
+                }
+                 */
             }
         }
     }

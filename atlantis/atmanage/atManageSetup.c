@@ -326,7 +326,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 		/* If not using fishing don't bother with any of the parameters, set the ID match and leave */
 		printf("Skipping fisheries as not active\n");
 		/* Create basket quota management arrays */
-		bm->sp_basket = Util_Alloc_Init_2D_Int(1, bm->K_num_tot_sp, bm->K_num_tot_sp);
+		bm->sp_basket = Util_Alloc_Init_2D_Int(1, bm->K_num_basket, bm->K_num_tot_sp);
 		bm->TAC_over = Util_Alloc_Init_3D_Int(1, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
 
 		return;

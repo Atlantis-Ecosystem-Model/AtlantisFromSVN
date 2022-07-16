@@ -466,7 +466,7 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge)
 			free4d(bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge);
 
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge)
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge)
 			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge);
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Mnat)
@@ -489,8 +489,8 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Wtlen_b)
 			free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].Wtlen_b);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData)
+        
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData)
 			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData);
         
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].EffortData)
@@ -507,8 +507,8 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Uage)
 			free5d(bm->RBCestimation.RBCspeciesArray[groupIndex].Uage);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin)
+        
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin);
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcv)
@@ -528,8 +528,8 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].AgeN)
 			i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].AgeN);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].AgeYears)
+        
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].AgeYears)
 			i_free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].AgeYears);
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFltYr)
@@ -546,8 +546,8 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV)
+        
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV);
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV)
@@ -567,7 +567,7 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
         
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Start_RetSlope)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Start_RetSlope);
-		
+        
         if (bm->RBCestimation.RBCspeciesArray[groupIndex].Ageing_error)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Ageing_error);
 
@@ -585,8 +585,8 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
         
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_age)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_age);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFltYr)
+        
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFltYr)
 			i_free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFltYr);
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].LengthYears)
@@ -606,8 +606,8 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].LengthN)
 			i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].LengthN);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFuture)
+        
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFuture)
 			i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFuture);
         
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].LenRetain)
@@ -627,12 +627,18 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEdevs)
 			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEdevs);
+        
+        printf("StepI\n");
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEq)
 			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEq);
 
+        printf("StepIa\n");
+
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen)
 			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen);
+
+        printf("StepIb\n");
 
 		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow)
 			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow);
@@ -657,13 +663,23 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
         
 		//if (bm->RBCestimation.RBCspeciesArray[groupIndex].TransCol)
 		//	i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].TransCol);
-  
+
+        printf("StepIc\n");
+
         if (bm->RBCestimation.RBCspeciesArray[groupIndex].propR)
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].propR);
+        
+        printf("StepId\n");
+        
         if (bm->RBCestimation.RBCspeciesArray[groupIndex].propSR)
             free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].propSR);
+        
+        printf("StepIe\n");
+
         if (bm->RBCestimation.RBCspeciesArray[groupIndex].propCount)
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].propCount);
+        
+        printf("StepJ\n");
         
         if (bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch)
             free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch);
@@ -675,6 +691,8 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
             free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualbiom);
         if (bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatchsize)
             free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatchsize);
+        
+        printf("StepK\n");
         
         if (bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata)
             free4d(bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata);
@@ -808,7 +826,7 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
             if (bm->RBCestimation.RBCspeciesArray[groupIndex].AnnCPUE)
                 free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].AnnCPUE);
         }
-                   
+        
         if (tier ==tier7) {
             if (bm->RBCestimation.RBCspeciesArray[groupIndex].CatchComp)
                 free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].CatchComp);
@@ -989,7 +1007,7 @@ void getF20_40_48_init_len(MSEBoxModel *bm, int species){
 
         bm->RBCestimation.RBCspeciesArray[species].T5_Avlen_atF[i] = avlen_atF;
         
-        fprintf(bm->logFile,"i: %d avlen_atF: %e T5_val: %e\n", i, avlen_atF, bm->RBCestimation.RBCspeciesArray[species].T5_Fval[i]);
+        //fprintf(bm->logFile,"i: %d avlen_atF: %e T5_val: %e\n", i, avlen_atF, bm->RBCestimation.RBCspeciesArray[species].T5_Fval[i]);
 
 		if (i == 0) spb0 = spbpr + small_num;
 		spfrac = spbpr / spb0;

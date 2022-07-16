@@ -1081,13 +1081,16 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp) {
 						else
 							bm->QuotaAlloc[nf][ns][sp][spare2sell_id] = 0;
 
-						if (do_debug_quota)
+                        /*
+						if (do_debug_quota) {
 							fprintf(
 									llogfp,
 									"Time: %e, %s-%d for %s sp_avail: %e, propstop: %e, testprop: %e, within: %e, spareend: %e, sparetest: %e, spare2sell: %e (M/12: %e, ownQuota: %e, leaseQuota:%e, cumCatch: %e)\n",
 									bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, sp_avail, propstop, ((1.0 - propstop)
 											* (ownQuota + leaseQuota)), bm->QuotaAlloc[nf][ns][sp][within_id], spareend, (spareend * (ownQuota + leaseQuota)),
 									bm->QuotaAlloc[nf][ns][sp][spare2sell_id], (double)(bm->MofY / 12.0), ownQuota, leaseQuota, cumCatch);
+                         }
+                         */
 
 					}
 				}
