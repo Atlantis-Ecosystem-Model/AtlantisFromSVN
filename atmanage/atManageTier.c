@@ -178,7 +178,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	int nyears = year + 1;
 	int nf, nreg, CPUEfleet, assess_flag_sp, nfishery, index1, index2;
     int delay = bm->RBCestimation.AssessDelay;
-	int do_debug = 0;
+	//int do_debug = 0;
     
     if (year - delay < 0)
         delay = year;  // So delay is long as possible even if not as long as desired
@@ -187,13 +187,14 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
     year = year - delay;
         
 
+    /*
 	if((bm->debug == debug_quota) && (bm->which_check == species)){
 		do_debug = 1;
 	}
-    do_debug = 1;
+     */
     
-    printf("Doing Tiered Assessment\n");
-    
+    //if(verbose)
+        printf("Doing Tiered Assessment\n");
 
 	// Check to see if worth continuing
 	assess_flag_sp = (int) (FunctGroupArray[species].speciesParams[assess_flag_id]);
@@ -357,11 +358,13 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
                 }
 			}
             
+            /*
             if (do_debug) {
                 fprintf(llogfp, "As AssessFail: %e, Time: %e, %s, year: %d, RBC: %e, TAC: %e\n",
                         bm->RBCestimation.RBCspeciesParam[species][AssessFail_id], bm->dayt, FunctGroupArray[species].groupCode, year, RBC, TAC);
             }
-
+             */
+            
 		} else {
 			// remove discards (unless using Tier 1 perfect info 25/3/09 or Tier 1 SS as RBC is retained)
 			if (tier == tier1 )
@@ -397,10 +400,12 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 				else if (bm->RBCestimation.RBCspeciesParam[species][PostRule_id] == 2)
 					tacPost = tacAss * (1.0 + bm->RBCestimation.RBCspeciesParam[species][CPUEmult_id] * log(cpue_ratio) / exp(1.0));
 
+                /*
 				if (do_debug) {
 					fprintf(llogfp, "Time: %e, %s, year: %d, RBC: %e, tacAss: %e, tacPost: %e, TACpost: %e, CPUEfleet: %d\n",
 							bm->dayt, FunctGroupArray[species].groupCode, year, RBC, tacAss, tacPost, bm->RBCestimation.RBCspeciesParam[species][TACpost_id], CPUEfleet);
 				}
+                */
 			} else
 				bm->RBCestimation.RBCspeciesParam[species][TACpost_id] = bm->RBCestimation.RBCspeciesParam[species][TACdisc_id];
 
@@ -423,12 +428,12 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 			if (TAC < minCatch)
 				TAC = FunctGroupArray[species].speciesParams[MinCatch_id];   //	MinCatch set to 5% of final year historic catch
             
-            
+            /*
             if (do_debug) {
                 fprintf(llogfp, "Time: %e, %s, year: %d TAC: %e tac_change: %e TAC_old: %e TACpost: %e  min_TACchange %e minCatch: %e MinCatch: %e lastHistCatch: %e inc_check: %e dec_check: %e prop_decTAC: %e min_TACchange: %e\n",
                         bm->dayt, FunctGroupArray[species].groupCode, year, TAC, tac_change, TAC_old, bm->RBCestimation.RBCspeciesParam[species][TACpost_id], bm->RBCestimation.min_TACchange, minCatch, FunctGroupArray[species].speciesParams[MinCatch_id], lastHistCatch, inc_check, dec_check, bm->prop_decTAC, bm->RBCestimation.min_TACchange);
             }
-            
+            */
 		}
 	}
 
@@ -456,12 +461,13 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
         }
 	}
 
-
+    /*
 	if (do_debug){
 		fprintf(llogfp, "Time: %e, %s current_catch: %e, Fcurr: %e, RBC: %e, discard_rate: %e, TAC: %e\n",
 				bm->dayt, FunctGroupArray[species].groupCode, current_catch,
 				bm->RBCestimation.RBCspeciesParam[species][Fcurr_id], RBC, discard_rate, TAC);
 	}
+    */
     
     if (bm->dayt > 10584)
         printf("Assessment finished\n");
@@ -493,11 +499,13 @@ void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *cur
 	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[species][NumFisheries_id]);
 	double nyrs;
 
-	int do_debug = 0;
-	//if((bm->debug == debug_quota) && (bm->which_check == species)){
+	/*
+    int do_debug = 0;
+	if((bm->debug == debug_quota) && (bm->which_check == species)){
 		do_debug = 1;
-	//}
-
+	}
+     */
+    
 	sumregion = Nregions;  // sum over regions
     
 	/* Sally deleted code snippet AA was here */
@@ -622,9 +630,12 @@ void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *cur
 					bm->RBCestimation.RBCspeciesArray[species].discrate[iy] = bm->RBCestimation.RBCspeciesArray[species].DiscData[nf][sumregion][iy];
 			}
             
-            if(do_debug)
+            /*
+            if(do_debug) {
                 fprintf(llogfp,"Time: %e %s iy: %d DiscYears: %d, discrate: %e\n", bm->dayt, FunctGroupArray[species].groupCode, iy,
                     bm->RBCestimation.RBCspeciesArray[species].DiscYears[nf][iy], bm->RBCestimation.RBCspeciesArray[species].discrate[iy]);
+            }
+             */
 		}
 		avrate = 8 * bm->RBCestimation.RBCspeciesArray[species].discrate[year];
         indexcount = 8.0;
@@ -666,10 +677,12 @@ void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *cur
 
 		curcatch += ccurr;
         
-        if(do_debug)
+        /*
+        if(do_debug) {
             fprintf(llogfp,"Time: %e %s curcatch: %e ccurr: %e meancatch: %e avrate: %e meancatch: %e\n",
                 bm->dayt, FunctGroupArray[species].groupCode, curcatch, ccurr, meancatch, avrate, meancatch);
-        
+        }
+        */
 	}
 	*current_catch = curcatch;
 
@@ -708,6 +721,7 @@ void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *cur
     }
 	*discard_rate = avrate / indexcount;
 
+    /*
 	if (do_debug){
 		fprintf(llogfp,"Proportion of catch taken by each fleet in each of last 5 years\n");
         startyear = year-4;
@@ -722,6 +736,7 @@ void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *cur
 			fprintf(llogfp, "nf: %d avprop: %e\n", nf, bm->RBCestimation.RBCspeciesArray[species].avprop[nf]);
 		fprintf(llogfp, "\n");
 	}
+    */
 
 }
 
@@ -770,7 +785,7 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
     double bodysize = 0.0;
     int s, a, ia, sn, rn, den, ij, k;
     int index1, index2;
-    int do_debug = 1;
+   // int do_debug = 1;
     int maxage = (int)(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id]);
     
     // So got meaningful data as assessing as go here
@@ -801,10 +816,12 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
     
 	depletion = bm->RBCestimation.RBCspeciesArray[species].SpawnBio[Nstocks][Nregions][year] / sb0;
     
+    /*
     if(do_debug) {
         fprintf(llogfp, "Time: %e (Year: %d), %s (Nstocks: %d) SpawnBio: %e sb0: %e depletion: %e\n",
                 bm->dayt, year, FunctGroupArray[species].groupCode, Nstocks, bm->RBCestimation.RBCspeciesArray[species].SpawnBio[Nstocks][Nregions][year], sb0, depletion);
     }
+    */
     
 	sigma = sqrt(log(1.0 + bm->RBCestimation.Tier1_cv * bm->RBCestimation.Tier1_cv));
 	norm = Util_xnorm(0, sigma, &bm->RBCestimation.Iseedy);
@@ -821,11 +838,12 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 		for (a=0; a <= (FunctGroupArray[species].numCohorts-1); a++) {
 			bm->RBCestimation.RBCspeciesArray[species].agesel_bysex[s][a] = bm->RBCestimation.RBCspeciesArray[species].fval[s][a]/fmax;
             
+            /*
             if(do_debug) {
                 fprintf(llogfp, "Time: %e, %s-%d sex %d agesel: %e fval: %e fmax: %e Uage: %e\n",
                         bm->dayt, FunctGroupArray[species].groupCode, a, s, bm->RBCestimation.RBCspeciesArray[species].agesel_bysex[s][a], bm->RBCestimation.RBCspeciesArray[species].fval[s][a], fmax, bm->RBCestimation.RBCspeciesArray[species].Uage[0][0][s][a][index1]);
             }
-   
+             */
         }
 	}
     
@@ -858,11 +876,13 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 	else
 		ftarg = bm->RBCestimation.RBCspeciesParam[species][F48_id];
 
+    /*
     if(do_debug) {
         fprintf(llogfp, "Time: %e, %s depletion: %e depgen: %e ftarg: %e F40: %e, F48: %e\n",
                 bm->dayt, FunctGroupArray[species].groupCode, depletion, depgen, ftarg, bm->RBCestimation.RBCspeciesParam[species][F40_id], bm->RBCestimation.RBCspeciesParam[species][F48_id]);
     }
-
+     */
+    
 	// now calculate RBC - assume 1 region
 	yield = 0;
 	for (s=0 ; s < bm->K_num_sexes; s++){
@@ -905,9 +925,10 @@ void TierOneMimic(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 		}
 	}
 
-    //if(do_debug)
-    //    fprintf(llogfp, "Time: %e, %s yield: %e (%e)\n", bm->dayt, FunctGroupArray[species].groupCode, yield, yield / 1000.0);
-
+    /*
+    if(do_debug)
+        fprintf(llogfp, "Time: %e, %s yield: %e (%e)\n", bm->dayt, FunctGroupArray[species].groupCode, yield, yield / 1000.0);
+     */
 
     bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = yield;
 	
@@ -935,13 +956,15 @@ void TierThree_CC(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 	double age, len, temp;
 	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[species][NumFisheries_id]);
 	int AgeSel95 = (int)(bm->RBCestimation.RBCspeciesParam[species][AgeSel95_id]);
-    int do_debug = 1;
     int maxage = (int)(bm->RBCestimation.RBCspeciesParam[species][MaxAge_id]);
 
+    /*
+    int do_debug = 1;
 	if (do_debug)
 		fprintf(llogfp,"Tier 3 catch curve calculations for %s assessment in year %d\n", FunctGroupArray[species].groupCode, year);
-
-// This is the method Neil uses - use growth and selectivity params read in
+     */
+    
+    // This is the method Neil uses - use growth and selectivity params read in
 	nselage = (int)(bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id] - bm->RBCestimation.RBCspeciesParam[species][AgeSel95_id]);
 	//region = 1;
     
@@ -962,9 +985,12 @@ void TierThree_CC(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 		for (nf = 0; nf < Nfleets; nf++){
 			if((bm->RBCestimation.RBCspeciesArray[species].AgeFltYr[1][nf][iy] > 0) && (bm->RBCestimation.RBCspeciesArray[species].propcatch[nf][iy] > 0.3) && (nselage > 2)) {
 
-				//if (do_debug)
-				//	fprintf(llogfp,"Assessment %s iy: %d fleet: %d\n", FunctGroupArray[species].groupCode, iy, nf);
-
+                /*
+                if (do_debug) {
+					fprintf(llogfp,"Assessment %s iy: %d fleet: %d\n", FunctGroupArray[species].groupCode, iy, nf);
+                }
+                 */
+                
 				for (a = 0; a < nselage; a++) {
 					bm->RBCestimation.RBCspeciesArray[species].numatage[a] = 0;
 					bm->RBCestimation.RBCspeciesArray[species].ages[a] = 0;
@@ -998,10 +1024,12 @@ void TierThree_CC(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 					if( (float)(bm->RBCestimation.RBCspeciesArray[species].numatage[ia] / sumnum) > 0.05)
 						bm->RBCestimation.RBCspeciesArray[species].propgt05[ia] = 1;
                     
-                    if (do_debug)
+                    /*
+                    if (do_debug) {
                         fprintf(llogfp,"Time: %e %s ages-%d: %e, numatage: %e, propt05: %d\n",
                                 bm->dayt, FunctGroupArray[species].groupCode, ia, bm->RBCestimation.RBCspeciesArray[species].ages[ia], bm->RBCestimation.RBCspeciesArray[species].numatage[ia], bm->RBCestimation.RBCspeciesArray[species].propgt05[ia]);
-                    
+                    }
+                    */
                     
 				}
 
@@ -1018,10 +1046,13 @@ void TierThree_CC(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 					nz++;
 					bm->RBCestimation.RBCspeciesArray[species].z[nz] = -1.0 * getSlope(bm->RBCestimation.RBCspeciesArray[species].ages, bm->RBCestimation.RBCspeciesArray[species].numatage, ia, llogfp);
                     
-                    if (do_debug)
+                    /*
+                    if (do_debug) {
                         fprintf(llogfp,"Time: %e %s-%d Z: %e\n",
                                 bm->dayt, FunctGroupArray[species].groupCode, ia, bm->RBCestimation.RBCspeciesArray[species].z[nz]);
-
+                    }
+                    */
+                    
 					// total mortality should be > natural mortality and positive
 					if ((bm->RBCestimation.RBCspeciesArray[species].z[nz] < bm->RBCestimation.RBCspeciesParam[species][Tier3_M_id]) || (bm->RBCestimation.RBCspeciesArray[species].z[nz] < 0)) nz = nz - 1;
 				}
@@ -1040,10 +1071,13 @@ void TierThree_CC(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 	else
 		bm->RBCestimation.RBCspeciesParam[species][AssessFail_id] = TRUE;
 
-	if (do_debug)
+    /*
+    if (do_debug) {
         fprintf(llogfp,"Time: %e %s nz: %d meanz: %e Fcurr: %e\n",
                  bm->dayt, FunctGroupArray[species].groupCode, nz, meanz, bm->RBCestimation.RBCspeciesParam[species][Fcurr_id]);
-
+    }
+     */
+    
 // calculate Freference values
 // calculate weight, length, selectivity and maturity at age for females
 	for (a = 0; a<= (bm->RBCestimation.RBCspeciesParam[species][MaxAge_id]-1); a++){
@@ -1139,17 +1173,19 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	int CCsel_years = (int)bm->RBCestimation.RBCspeciesParam[species][CCsel_years_id];
 	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[species][NumFisheries_id]);
 	int ok, startyear;
-	int do_debug = 0;
     int npar = 3;
     int Tier3maxage = (int)(bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id]);
     int CCselyr = (int)(bm->RBCestimation.RBCspeciesParam[species][CCsel_years_id]);
 
-	//if((bm->debug == debug_ss3) && (bm->which_check == species))
+    /*
+    int do_debug = 0;
+    if((bm->debug == debug_ss3) && (bm->which_check == species)) {
 		do_debug = 1;
-
+    }
 	if (do_debug) {
 		fprintf(llogfp, "Time: %e Tier 3 equilibrium F calculations for %s assessment\n", bm->dayt,FunctGroupArray[species].groupCode);
     }
+    */
     
 	/* Initialise */
 	ftol = 1.0e-4;
@@ -1208,19 +1244,23 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 				}
 				for (a = 0; a < Tier3maxage; a++){
 					bm->RBCestimation.RBCspeciesArray[species].Obsageprop[NCA][a] = bm->RBCestimation.RBCspeciesArray[species].AgeComp[nf][FEMALE][iy][1][a] / (sumage + small_num);
+                    /*
 					if (do_debug){
 						fprintf(llogfp, "Time: %e, %s f: %d, iy: %d a: %d Obsageprop[%d][%d]: %e sumage: %e (%e)\n",
 								bm->dayt, FunctGroupArray[species].groupCode, nf, iy, a, NCA, a, bm->RBCestimation.RBCspeciesArray[species].Obsageprop[NCA][a],
                                 sumage, bm->RBCestimation.RBCspeciesArray[species].totnumatage[a]);
                    }
+                    */
 				}
 			}
 		}
         
+        /*
         if (do_debug) {
             fprintf(llogfp, "Time %e %s NCA: %d\n",
                 bm->dayt, FunctGroupArray[species].groupCode, NCA);
        }
+        */
         
 		if (NCA >= 0){    // only do the minimisation if have data from this fleet
 			// call powell to estimate, S50 and S95
@@ -1255,9 +1295,11 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 
 			nF++;
             
+            /*
             if (do_debug){
                 fprintf(llogfp, "Time: %e %s has nF %d\n", bm->dayt, FunctGroupArray[species].groupCode, nF);
             }
+            */
             
 			bm->RBCestimation.RBCspeciesArray[species].fvalF[nF] = UnTransform(bm->RBCestimation.RBCspeciesArray[species].simplex[0][0], 0.01);
 
@@ -1310,12 +1352,14 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 		sumF += bm->RBCestimation.RBCspeciesArray[species].fvalF[i];
 		sumchi += bm->RBCestimation.RBCspeciesArray[species].chi[i];
         
+        /*
         if (do_debug){
             printf("Time: %e, %s year: %d fleet: %d sumF: %e, sumchi: %e (Fcurr: %e)\n",
                     bm->dayt, FunctGroupArray[species].groupCode, year, i, sumF, sumchi, sumF/(nF + small_num));
             fprintf(llogfp, "Time: %e, %s year: %d fleet: %d sumF: %e, sumchi: %e (Fcurr: %e)\n",
                     bm->dayt, FunctGroupArray[species].groupCode, year, i, sumF, sumchi, sumF/(nF + small_num));
         }
+        */
 	}
 	bm->RBCestimation.RBCspeciesParam[species][Fcurr_id] = sumF/(nF + small_num);
     
@@ -1330,10 +1374,12 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 		for (i = 0; i < nF; i++){
 			bm->RBCestimation.RBCspeciesArray[species].agesel[a] += bm->RBCestimation.RBCspeciesArray[species].chi[i] * bm->RBCestimation.RBCspeciesArray[species].sel[i][a];
             
+            /*
             if (do_debug){
                 printf("Time: %e, %s year: %d a: %d and agesel: %e chi: %e, sel: %e\n", bm->dayt, FunctGroupArray[species].groupCode, year, a, bm->RBCestimation.RBCspeciesArray[species].agesel[a], bm->RBCestimation.RBCspeciesArray[species].chi[i], bm->RBCestimation.RBCspeciesArray[species].sel[i][a]);
                 fprintf(llogfp, "Time: %e, %s year: %d a: %d and agesel: %e chi: %e, sel: %e\n", bm->dayt, FunctGroupArray[species].groupCode, year, a, bm->RBCestimation.RBCspeciesArray[species].agesel[a], bm->RBCestimation.RBCspeciesArray[species].chi[i], bm->RBCestimation.RBCspeciesArray[species].sel[i][a]);
             }
+            */
 		}
 	}
 
@@ -1418,12 +1464,15 @@ double EquilF_Funk(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp){
 	int a,iy;
 	double fmort, sumyield, sel, ss;
 	double inF, inS95, inS50;
-	int do_debug = 0;
     int Tier3maxage = (int)(bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id]);
 
-	//if((bm->debug == debug_ss3) && (bm->which_check == species))
+    /*
+    int do_debug = 0;
+    if((bm->debug == debug_ss3) && (bm->which_check == species)) {
 		do_debug = 1;
-
+    }
+     */
+    
 	inF = xpar[0];
 	inS95 = xpar[1];
 	inS50 = xpar[2];
@@ -1461,11 +1510,13 @@ double EquilF_Funk(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp){
 		}
 	}
 
+    /*
 	if (do_debug) {
 		fprintf(llogfp,"Time: %e %s s50: %e s95: %e F: %e ss: %e\n",
 				bm->dayt, FunctGroupArray[species].groupCode, inS50, inS95, fmort, ss);
 	}
-
+     */
+    
 	return -ss;
 
 }
@@ -1560,14 +1611,17 @@ void Tier3Rule(MSEBoxModel *bm, int species, int year, double current_catch, FIL
 void newTier3Rule(MSEBoxModel *bm, int species, int year, double current_catch, FILE *llogfp, FILE *fid)
 {
 	double frbc, step1;
-	int do_debug = 0;
+	//int do_debug = 0;
 
     if (bm->dayt > 10584)
         printf("Applying final step of calc\n");
 
-	//if((bm->debug == debug_ss3) && (bm->which_check == species))
+    /*
+    if((bm->debug == debug_ss3) && (bm->which_check == species)) {
 		do_debug = 1;
-
+    }
+     */
+    
 	if (bm->RBCestimation.RBCspeciesParam[species][Fcurr_id] >= bm->RBCestimation.RBCspeciesParam[species][F20_id])
 		frbc = 0.0;
 	else if (bm->RBCestimation.RBCspeciesParam[species][Fcurr_id] <= bm->RBCestimation.RBCspeciesParam[species][F40_id])
@@ -1586,6 +1640,7 @@ void newTier3Rule(MSEBoxModel *bm, int species, int year, double current_catch, 
 //		bm->RBCestimation.RBCspeciesParam[species][Tier3_mult_id] = 0.25;     // mincatch = 5% initial catch
 	bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = bm->RBCestimation.RBCspeciesParam[species][Tier3_mult_id] * current_catch;
 
+    /*
 	if (do_debug){
 		fprintf(llogfp,"Time: %e %s F20: %e F40: %e F48: %e Fcurr: %e frbc: %e RBC: %e current catch : %e\n",
 				bm->dayt, FunctGroupArray[species].groupCode, bm->RBCestimation.RBCspeciesParam[species][F20_id],
@@ -1593,6 +1648,7 @@ void newTier3Rule(MSEBoxModel *bm, int species, int year, double current_catch, 
 				bm->RBCestimation.RBCspeciesParam[species][Fcurr_id], frbc,
 				bm->RBCestimation.RBCspeciesParam[species][RBCest_id], current_catch);
 	}
+    */
     
     // Write the output to store the result
     fprintf(fid,"%e %s %d %e %e %e %e %e %e %e %e %e %e\n",
@@ -1619,18 +1675,23 @@ void getF20_40_48(MSEBoxModel *bm, int species, double *agesel, double *wt, doub
 {
 	double alpha, beta;
 	double fval, spbpr;
-	int i, nfint, a;
+    int i, nfint;
+    //int a;
     double spb0 = 0, spfrac, spbf, spbf0 = 0;
     //double rec_prog;
 	double rec_phd;
-	int do_debug = 0;
-
-	//if((bm->debug == debug_ss3) && (bm->which_check == species))
+	
+    /*
+    int do_debug = 0;
+    if((bm->debug == debug_ss3) && (bm->which_check == species)) {
 		do_debug = 1;
-
+    }
+     */
+    
 	alpha = (1.0 - hsteep) / (4.0 * hsteep);    // this is (usual alpha) / B0
 	beta = (5.0 * hsteep - 1.0) / (4.0 * hsteep);
 
+    /*
 	if (do_debug){
 		fprintf(llogfp, "Time %e %s Calculate F20, F40, F48 - steepness: %e B-H stock-recruit alpha: %e B-H stock-recruit beta : %e (natM: %e)\n",
 				bm->dayt, FunctGroupArray[species].groupCode, hsteep, alpha, beta, natM);
@@ -1638,7 +1699,8 @@ void getF20_40_48(MSEBoxModel *bm, int species, double *agesel, double *wt, doub
 			fprintf(llogfp, "Time: %e %s a: %d wt: %e mat: %e agesel: %e\n", bm->dayt, FunctGroupArray[species].groupCode, a, wt[a], mat[a], agesel[a]);
 		}
 	}
-
+     */
+    
 	fval = 0.0;
 	nfint = (int)(1000 * bm->RBCestimation.RBCspeciesParam[species][Tier3_maxF_id]);   // no of F's over which to calculate YPR
 
@@ -1670,12 +1732,13 @@ void getF20_40_48(MSEBoxModel *bm, int species, double *agesel, double *wt, doub
 		fval = i / 1000.0;
 	}
 
+    /*
 	if (do_debug){
 		fprintf(llogfp,"Time: %e %s F20: %e F40: %e F48: %e\n",
 			bm->dayt, FunctGroupArray[species].groupCode, bm->RBCestimation.RBCspeciesParam[species][F20_id],
 			bm->RBCestimation.RBCspeciesParam[species][F40_id],bm->RBCestimation.RBCspeciesParam[species][F48_id]);
 	}
-
+     */
 }
 
 //******************************************************************************
@@ -1783,15 +1846,18 @@ void TierFour (MSEBoxModel *bm, int species, int year, double current_catch, FIL
 {
 	int iy, nf, maxfleet, ii;
 	double slope, maxprop;
-	int do_debug = 0;
+	//int do_debug = 0;
 	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[species][NumFisheries_id]);
 
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].xyear, 4, 0.0);
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[species].ycpue, 4, 0.0);
 
-	//if((bm->debug == debug_ss3) && (bm->which_check == species))
+    /*
+    if((bm->debug == debug_ss3) && (bm->which_check == species)) {
 		do_debug = 1;
-
+    }
+    */
+     
 // which fleet has highest proportion of catch (av over last 5 years) ?
 	// 17 May 2010 - should check whether CPUE exists for these years and fleets
 	maxprop = bm->RBCestimation.RBCspeciesArray[species].avprop[1];
@@ -1813,6 +1879,7 @@ void TierFour (MSEBoxModel *bm, int species, int year, double current_catch, FIL
 
 	bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = (1 + bm->RBCestimation.RBCspeciesParam[species][Tier4_alpha_id] * slope) * current_catch;
 
+    /*
 	if (do_debug){
 		fprintf(llogfp,"Time: %e %s Fleet for cpue: %d\n", bm->dayt, FunctGroupArray[species].groupCode, maxfleet);
 		for (ii=0; ii < 4; ii++)
@@ -1820,7 +1887,7 @@ void TierFour (MSEBoxModel *bm, int species, int year, double current_catch, FIL
 		fprintf(llogfp,"Time: %e %s current catch: %e cpue slope: %e\n",
 			bm->dayt, FunctGroupArray[species].groupCode, current_catch, slope);
 	}
-
+    */
 }
 
 //******************************************************************************
@@ -1838,14 +1905,17 @@ void TierFour (MSEBoxModel *bm, int species, int year, double current_catch, FIL
 void newTierFour (MSEBoxModel *bm, int species, int year, double current_catch, FILE *llogfp){
 	int iy, region, r, nf;
 	double cpuesum, maxprop, mult, step1, denom;
-	int do_debug = 0;
 	int fleetid, startyear;
 	int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[species][NumRegions_id]);
 	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[species][NumFisheries_id]);
 
-	//if((bm->debug == debug_ss3) && (bm->which_check == species))
+    /*
+    int do_debug = 0;
+    if((bm->debug == debug_ss3) && (bm->which_check == species)) {
 		do_debug = 1;
-
+    }
+    */
+        
 	region = 0;   // weighted sum over regions, assessment doesn't know about regions
 	// which fleet has highest proportion of catch (av over last 5 years) ?
 	// 22.3.2011 only do this at start of projection
@@ -1866,22 +1936,25 @@ void newTierFour (MSEBoxModel *bm, int species, int year, double current_catch, 
 	for (iy=(int)bm->RBCestimation.RBCspeciesParam[species][Tier4_CPUEyrmin_id]; iy < (int)bm->RBCestimation.RBCspeciesParam[species][Tier4_CPUEyrmax_id]; iy++){
 		cpuesum += bm->RBCestimation.RBCspeciesArray[species].CPUEgen[fleetid][region][iy];
         
+        /*
         if (do_debug) {
             fprintf(llogfp, "Time: %e %s iy: %d cpuesum: %e cpuegen: %e (fleet: %d, region: %d)\n",
                     bm->dayt, FunctGroupArray[species].groupCode, year, cpuesum, bm->RBCestimation.RBCspeciesArray[species].CPUEgen[fleetid][region][iy], fleetid, region);
         }
-
+        */
 	}
 	step1 = bm->RBCestimation.RBCspeciesParam[species][Tier4_CPUEyrmax_id] - bm->RBCestimation.RBCspeciesParam[species][Tier4_CPUEyrmin_id] + 1.0;
 	bm->RBCestimation.RBCspeciesParam[species][CPUEtarg_id] = bm->RBCestimation.RBCspeciesParam[species][Tier4_Bo_correct_id] * cpuesum / (step1 + small_num);
 
 	bm->RBCestimation.RBCspeciesParam[species][CPUElim_id] = bm->RBCestimation.CPUElim * bm->RBCestimation.RBCspeciesParam[species][CPUEtarg_id];
 
+    /*
     if (do_debug) {
         fprintf(llogfp, "Time: %e %s iy: %d step1: %e CPUEtarg: %e, CPUElim: %e (baselim: %e)\n",
                 bm->dayt, FunctGroupArray[species].groupCode, year, step1, bm->RBCestimation.RBCspeciesParam[species][CPUEtarg_id], bm->RBCestimation.RBCspeciesParam[species][CPUElim_id], bm->RBCestimation.CPUElim);
     }
-
+    */
+    
 	/* Sally deleted code snippet DA was here */
 	bm->RBCestimation.RBCspeciesParam[species][Cmax_id] = current_catch * (1.0 + bm->RBCestimation.RBCspeciesParam[species][Tier4_Cmaxmult_id]);
 
@@ -1891,12 +1964,13 @@ void newTierFour (MSEBoxModel *bm, int species, int year, double current_catch, 
     if (startyear < 0) startyear = 0;
 	for (iy=startyear; iy <= year; iy++){
 		cpuesum += bm->RBCestimation.RBCspeciesArray[species].CPUEgen[fleetid][region][iy];
-        
+       
+        /*
         if (do_debug) {
             fprintf(llogfp, "Time: %e %s iy: %d cpuesum: %e cpuegen: %e (fleet: %d, region: %d)\n",
                     bm->dayt, FunctGroupArray[species].groupCode, year, cpuesum, bm->RBCestimation.RBCspeciesArray[species].CPUEgen[fleetid][region][iy], fleetid, region);
         }
-        
+        */
 	}
     if ((year - startyear) < (int)(bm->RBCestimation.RBCspeciesParam[species][Tier4_m_id]))
         denom = (double)(year - startyear);
@@ -1919,12 +1993,14 @@ void newTierFour (MSEBoxModel *bm, int species, int year, double current_catch, 
 	if (bm->RBCestimation.RBCspeciesParam[species][RBCest_id] > bm->RBCestimation.RBCspeciesParam[species][Cmax_id])
 		bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = bm->RBCestimation.RBCspeciesParam[species][Cmax_id];
 
+    /*
     if (do_debug) {
 		fprintf(llogfp, "Time: %e %s year %d RBCest: %e current_catch: %e mult: %e step1: %e CPUEav: %e CPUElim: %e CPUEtarg: %e Cmax: %e\n",
                 bm->dayt, FunctGroupArray[species].groupCode, year, bm->RBCestimation.RBCspeciesParam[species][RBCest_id], current_catch, mult, step1,
                 bm->RBCestimation.RBCspeciesParam[species][CPUEav_id], bm->RBCestimation.RBCspeciesParam[species][CPUElim_id],
                 bm->RBCestimation.RBCspeciesParam[species][CPUEtarg_id], bm->RBCestimation.RBCspeciesParam[species][Cmax_id]);
     }
+    */
     
 	// write CPUE history for each region. region=0 is sum over regions
 	if (year == (bm->RBCestimation.RBCspeciesParam[species][HistYrMax_id]-1))
@@ -1935,6 +2011,7 @@ void newTierFour (MSEBoxModel *bm, int species, int year, double current_catch, 
 	bm->RBCestimation.RBCspeciesParam[species][Cmult_id] = mult;
 	bm->RBCestimation.RBCspeciesParam[species][CCcur_id] = current_catch;
 
+    /*
 	if (do_debug) {
 		fprintf(llogfp, "Time: %e %s CPUEfleet: %e CPUElim: %e CPUEtarg: %e Cmax: %e CPUEav: %e mult: %e current_catch: %e RBC: %e\n",
 				bm->dayt, FunctGroupArray[species].groupCode,bm->RBCestimation.RBCspeciesParam[species][CPUEfleet_id],
@@ -1942,7 +2019,7 @@ void newTierFour (MSEBoxModel *bm, int species, int year, double current_catch, 
 				bm->RBCestimation.RBCspeciesParam[species][Cmax_id], bm->RBCestimation.RBCspeciesParam[species][CPUEav_id],
 				mult, current_catch, bm->RBCestimation.RBCspeciesParam[species][RBCest_id]);
 	}
-
+    */
 }
 //******************************************************************************
 //
@@ -1990,19 +2067,23 @@ void TierFive_SP(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid
 	int i, j, npar, iy, sumregion, minyr, nf;
 	int iter = bm->RBCestimation.Tier_Max_Int;
 	int ok;
-	double ftol, step1;
+    double ftol;
+    //double step1;
 	double bstart, k, r, current_depletion, ftarg;
 	double discy, catchy;
 	//double funcy;
-	int do_debug = 1;
-	int Tier5_flt = (int)(bm->RBCestimation.RBCspeciesParam[species][Tier5_flt_id]);
-	int Tier5_reg = (int)(bm->RBCestimation.RBCspeciesParam[species][Tier5_reg_id]);
+	//int Tier5_flt = (int)(bm->RBCestimation.RBCspeciesParam[species][Tier5_flt_id]);
+	//int Tier5_reg = (int)(bm->RBCestimation.RBCspeciesParam[species][Tier5_reg_id]);
 	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[species][NumFisheries_id]);
     int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[species][NumRegions_id]);
 
-	if((bm->debug == debug_ss3) && (bm->which_check == species))
+    /*
+    int do_debug = 1;
+    if((bm->debug == debug_ss3) && (bm->which_check == species)) {
 		do_debug = 1;
-
+    }
+    */
+    
 	sumregion = Nregions;  // sum over regions
     
 	// inputs for downhill simplex
@@ -2043,11 +2124,14 @@ void TierFive_SP(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid
 			catchy += bm->RBCestimation.RBCspeciesArray[species].CatchData[nf][sumregion][iy];
 		}
 		bm->RBCestimation.RBCspeciesArray[species].T5_removal[iy] = discy + catchy;
-		if (do_debug){
+		
+        /*
+        if (do_debug){
 			step1 = bm->RBCestimation.RBCspeciesArray[species].CPUEgen[Tier5_flt][Tier5_reg][iy];
 			fprintf(llogfp, "Time: %e %s iy: %d T5_removal: %e step1 %e\n",
 				bm->dayt, FunctGroupArray[species].groupCode, iy, bm->RBCestimation.RBCspeciesArray[species].T5_removal[iy], step1);
 		}
+        */
 	}
 
 // set up initial values of parameters
@@ -2290,7 +2374,7 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 	int i, it, l, fleet;
 	double avlen, nolen, totlen, len = 0;
 	// double avlen1;
-    int do_debug = 1;
+    //int do_debug = 1;
     int nfint = (int)(bm->RBCestimation.RBCspeciesParam[species][Nfint_id]);
 
 	it = 1;     // retained
@@ -2300,10 +2384,12 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 	/* Replaced Sally snippet EA here as wanted to generalise */
 	fleet = (int)(bm->RBCestimation.RBCspeciesParam[species][Tier5_flt_id]);
     
+    /*
     if (do_debug) {
         fprintf(llogfp, "Time: %e %s fleet %d year %d, LengthFltYr: %d\n",
                 bm->dayt, FunctGroupArray[species].groupCode, fleet, year, bm->RBCestimation.RBCspeciesArray[species].LengthFltYr[it][fleet][year]);
     }
+    */
 
 // calculate female avlen (above given length) of chosen fleet if have data
 	if (bm->RBCestimation.RBCspeciesArray[species].LengthFltYr[it][fleet][year] > 0){
@@ -2315,6 +2401,7 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 			len = bm->RBCestimation.RBCspeciesArray[species].LoLenBin[l] + (bm->RBCestimation.RBCspeciesParam[species][Lbin_id] / 2.0);
 			totlen += bm->RBCestimation.RBCspeciesArray[species].LenComp[fleet][FEMALE][year][it][l];
             
+            /*
             if (do_debug) {
                 fprintf(llogfp, "Time: %e %s it: %d year: %d, l: %d len: %e totlen: %e lencomp: %d, LoLenBin: %e, lbin: %e nlen: %e Tier5len: %e\n",
                         bm->dayt, FunctGroupArray[species].groupCode, it, year, l, len, totlen,
@@ -2324,18 +2411,19 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
                         bm->RBCestimation.RBCspeciesParam[species][Nlen_id],
                         bm->RBCestimation.RBCspeciesParam[species][Tier5_length_id]);
             }
-
+            */
             
 			if (len >= bm->RBCestimation.RBCspeciesParam[species][Tier5_length_id]){
 				avlen += bm->RBCestimation.RBCspeciesArray[species].LenComp[fleet][FEMALE][year][it][l] * len;
 				nolen += bm->RBCestimation.RBCspeciesArray[species].LenComp[fleet][FEMALE][year][it][l];
                 
+                /*
                 if (do_debug) {
                     fprintf(llogfp, "Time: %e %s has avlen: %e nolen: %e len: %e lencomp: %d\n",
                             bm->dayt, FunctGroupArray[species].groupCode, avlen, nolen, len,
                             bm->RBCestimation.RBCspeciesArray[species].LenComp[fleet][FEMALE][year][it][l]);
                 }
-                
+                */
 			}
 		}
 		if (nolen > 0.00001)
@@ -2343,9 +2431,11 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 		else
 			avlen = 0.0;
         
+        /*
         if (do_debug) {
             fprintf(llogfp, "Time: %e %s year: %d avlen: %e nolen: %e len: %e\n", bm->dayt, FunctGroupArray[species].groupCode, year, avlen, nolen, len);
         }
+        */
 	} else {
 		//quit("No length data for the chosen fleet\n");
         bm->RBCestimation.RBCspeciesParam[species][AssessFail_id] = 1;  // As no length data for the chosen fleet
@@ -2367,6 +2457,7 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 	bm->RBCestimation.RBCspeciesParam[species][Fcurr_id] = bm->RBCestimation.RBCspeciesArray[species].T5_Fval[i-1];
 	bm->RBCestimation.RBCspeciesParam[species][PropAvlen_id] = nolen / (totlen + small_num);    // proportion of catch > reference length
     
+    /*
     if (do_debug) {
         fprintf(llogfp, "Time: %e %s year: %d avlen: %e Fcurr: %e nolen: %e totlen: %e PropAvlen: %e i: %d T5_Avlen_atF: %e Nfint: %e\n",
                 bm->dayt, FunctGroupArray[species].groupCode, year,
@@ -2374,9 +2465,7 @@ void TierFive_AvLen(MSEBoxModel *bm, int species, int year, FILE *llogfp)
                 nolen, totlen, bm->RBCestimation.RBCspeciesParam[species][PropAvlen_id], i,
                 bm->RBCestimation.RBCspeciesArray[species].T5_Avlen_atF[i], bm->RBCestimation.RBCspeciesParam[species][Nfint_id]);
     }
-
-
-    
+    */
 }
 
 

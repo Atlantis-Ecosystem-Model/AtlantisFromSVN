@@ -4307,7 +4307,7 @@ typedef struct {
 	int maxspage;
 	int K_max_num_migration;
 
-	int K_max_num_DHW;	/**< Size of degree heat weeks record queue for calculating bleaching triggers for corals */
+    int K_max_num_DHW;	/**< Size of degree heat weeks record queue for calculating bleaching triggers for corals */
 
 	int K_num_max_genetypes; /**< Maximum number of gene types in the model */
 	int K_num_max_stages; /**< Maximum number of life stages in the model - typically juvenile and adults */

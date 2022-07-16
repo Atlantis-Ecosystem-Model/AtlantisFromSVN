@@ -129,9 +129,7 @@ void readBiMonthlyXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	char str[STRLEN];
 	char errorString[STRLEN];
     
-    printf("Note bm->K_num_reg: %d\n", bm->K_num_reg);
-
-	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "BiMonthlyTAC");
+    attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "BiMonthlyTAC");
 	if (attributeGroup == NULL)
 		quit("readBiMonthlyXML - %s/BiMonthlyTAC attribute group not found.\n", parent->name);
 
@@ -206,15 +204,22 @@ void readBasketTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 		if (FunctGroupArray[guild].isFished == TRUE) {
 
 			counter = (int) (FunctGroupArray[guild].speciesParams[basket_size_id]);
+            if(counter > bm->K_num_basket) {
+                quit("The basket size set for %s is set to %d which is greater than K_num_basket (set to %d in run.prm) - please adjust one or the other\n", FunctGroupArray[guild].groupCode, counter, bm->K_num_basket);
+            }
 
 			if(counter > 0){
 				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, integer_check, FunctGroupArray[guild].groupCode, &values,
-						counter) == FALSE) {
+						bm->K_num_basket) == FALSE) {
 					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
 				}
 
-				for (i = 0; i < counter; i++)
+                for (i = 0; i < counter; i++){
 					bm->sp_basket[guild][i] = (int)values[i];
+                    
+                    printf("sp %d value-%d %d ", guild, i, bm->sp_basket[guild][i]);
+                }
+                printf("\n");
 				free(values);
 			}
 
@@ -797,16 +802,6 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 	Util_XML_Read_Species_Param(bm, fileName, groupingNode, basketSP_id);
 	Util_XML_Read_Species_Param(bm, fileName, groupingNode, basket_size_id);
-
-	/* Find the max number of baskets - this can be used to allocate the bm->sp_basket array */
-	bm->K_num_basket = 1;
-	for (i = 0; i < bm->K_num_tot_sp; i++) {
-		if (FunctGroupArray[i].isFished == TRUE) {
-			if (FunctGroupArray[i].speciesParams[basket_size_id] > bm->K_num_basket)
-				bm->K_num_basket = (int) (FunctGroupArray[i].speciesParams[basket_size_id]);
-		}
-	}
-
 	bm->sp_basket = Util_Alloc_Init_2D_Int(bm->K_num_basket, bm->K_num_tot_sp, bm->K_num_tot_sp);
 
 	readBasketTACXML(bm, fileName, groupingNode);

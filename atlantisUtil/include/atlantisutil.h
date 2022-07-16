@@ -163,7 +163,7 @@ typedef struct {
  *	in the model.
  */
 typedef struct {
-	char name[200];					/**< The verbose name */
+	char name[300];					/**< The verbose name */
 #ifdef LINK_ENABLED
 	int isExported;					/**< If TRUE then the tracer can be exported to another model */
     DATA_TYPES exportType;			/**< The tracer export type. Only valid if isExported is TRUE */

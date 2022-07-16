@@ -188,11 +188,13 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 
 						eff_ratio *= (1 / ((nt + 1.0) * (nt + 1.0)));
 
+                        /*
 						if (do_debug) {
 							fprintf(llogfp, "Time: %e, %s-%d %s mth: %d, eff_ratio: %e, expectedcatch: %e, cumcatch: %e\n", bm->dayt,
 									FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, bm->MofY, eff_ratio, expectedcatch, cumcatch);
 						}
-
+                        */
+                        
 						/* Find maximum scalar */
 						if (eff_ratio > max_eff_ratio)
 							max_eff_ratio = eff_ratio;
@@ -918,6 +920,7 @@ void Holland_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 				if (quota_left[sp][regid] < 0)
 					quota_left[sp][regid] = 0;
 
+                /*
 				if (do_debug) {
 					//if((sp == FPO_id) && (!bm->newweek)){
 					fprintf(llogfp,
@@ -925,6 +928,7 @@ void Holland_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 							bm->dayt, regid, FunctGroupArray[sp].groupCode, quota_left[sp][regid], totTAC, tot_cumcatch[sp][regid], TotCC * bm->X_CN * mg_2_kg,
 							regTAC_scale, bm->K_num_active_reg);
 				}
+                */
 			}
 		}
 

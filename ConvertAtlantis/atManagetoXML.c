@@ -139,6 +139,18 @@ void RegionalTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *st
 	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 }
 
+void MakeBasketTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
+
+    char *groupStr;
+    int speciesIndex;
+
+    groupStr = str + strlen("BasketTAC_");
+    /* get the fisheryIndex */
+    speciesIndex = Util_Get_FG_Index_From_Token(bm, groupStr, fileName, str, TRUE);
+
+    Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
+}
+
 void FisheriesVerticalEffortDistXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
 	Fisheries_NodeXML(bm, fileName, parent, str, valueStr, "Effort_vdistrib");
@@ -484,7 +496,7 @@ void ManagementSenarioFlagsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDoc
 			"", XML_TYPE_BOOLEAN,"0");
 	Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, flagchangeseason_id,
 			"Flag indicating whether the length of the fishing season changes for a specific fishery changes through time. 0=no, 1=yes", "", XML_TYPE_BOOLEAN,"0");
-	Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, TACchange_id, "Flag indicating whether the TACs for a fishery change through time. 0=no, 1=yes", "", XML_TYPE_INTEGER, "0");
+	Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, TACchange_id, "Flag indicating whether the TACs for a fishery change through time. 0=no, 1=yes", "", XML_TYPE_BOOLEAN, "0");
 
 }
 
@@ -744,7 +756,7 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 			"BasketTAC",
 			"^basketTAC_",
 			"Basket quota membership (entries should be the guild id numbers (see top of file for values) for each species in the basket other than the basket_TACFxx group (i.e. in basketTAC_FPS do not put the code for FPS, only the species other than FPS in the basket with FPS). For an entry of 'no other species' (i.e. single species quota) put in a single entry with value -1. Array length should be BasketSize for each species.",
-			"", XML_TYPE_FLOATARRAY, -1, TRUE, Create_Fished_Species_XMLNodes, Fix_Not_Fished_Species_Last_XMLFunction);
+			"", XML_TYPE_FLOATARRAY, bm->K_num_basket, TRUE, Create_Fished_Species_XMLNodes, MakeBasketTACXML);
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "max_co_sp", "Maximum number of companions in a companion TAC", "", XML_TYPE_INTEGER, "2");
 	bm->K_max_co_sp = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "max_co_sp");

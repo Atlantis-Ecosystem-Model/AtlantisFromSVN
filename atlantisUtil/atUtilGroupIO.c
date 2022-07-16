@@ -315,6 +315,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
             if(FunctGroupArray[groupIndex].multiyr_mig > 0) {
                 bm->flag_multiyr_migs = 1;
             }
+            
+            if((FunctGroupArray[groupIndex].num_migrate > 0) && !bm->flag_migration_on) {
+                quit("Util_Read_Functional_Group_XML: NumMigrations > 0 for %s but you have flag_migration_on set to 0 in run.prm - please change something\n", FunctGroupArray[groupIndex].groupCode);
+            }
 
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsFished", &FunctGroupArray[groupIndex].isFished);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsImpacted", &FunctGroupArray[groupIndex].isImpacted);
@@ -399,8 +403,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
                 FunctGroupArray[groupIndex].isExternal = 0;
             }
 
-            if ( FunctGroupArray[groupIndex].isBioEroder )
+            if ( FunctGroupArray[groupIndex].isBioEroder ) {
                 bm->sp_boring_sponges = groupIndex;
+            }
 
             if(bm->terrestrial_on){
 				Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLandActive", &FunctGroupArray[groupIndex].isLandActive);
@@ -408,6 +413,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 				FunctGroupArray[groupIndex].isLandActive = 0;
 			}
 
+            FunctGroupArray[groupIndex].isLightEffected = 0;
+            FunctGroupArray[groupIndex].isNoiseEffected = 0;
             if(bm->flag_pollutant_impacts){
                 Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isLightEffected", &FunctGroupArray[groupIndex].isLightEffected);
                 Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isNoiseEffected", &FunctGroupArray[groupIndex].isNoiseEffected);

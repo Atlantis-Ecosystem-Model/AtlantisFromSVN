@@ -309,25 +309,17 @@ double Ecology_Get_Linear_Mortality(MSEBoxModel *bm, int sp, int cohort, int isA
 			if(bm->mortality_addition == TRUE){
 				mL = mL + (scalar/86400.0);	/* Divide by 86400 to get value per seconds */
 
-				/**
-                if ( bm->dayt < 1100 ) {
-                 //if(sp == 0 && cohort == 0){
-					fprintf(bm->logFile, "Time: %e box %d, layer %d, mL = %e, addition= %e\n", bm->dayt, bm->current_box, bm->current_layer, mL, scalar);
-				}
-                **/
-			}else{
+                //fprintf(bm->logFile, "Time: %e box %d, layer %d, mL = %e, addition= %e\n", bm->dayt, bm->current_box, bm->current_layer, mL, scalar);
+
+			} else {
 				mL = mL * scalar;
                 
-                /**
-                if ( bm->dayt < 730 ) {
-                    //if(sp == 0 && cohort == 0){
-                    fprintf(bm->logFile, "Time: %e %s-%d box %d, layer %d, mL = %e (vs %e), scalar= %e\n", bm->dayt, FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer, mL, FunctGroupArray[sp].cohortSpeciesParams[isAdult][mL_id], scalar);
-                }
-                **/
+                //fprintf(bm->logFile, "Time: %e %s-%d box %d, layer %d, mL = %e (vs %e), scalar= %e\n", bm->dayt, FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer, mL, FunctGroupArray[sp].cohortSpeciesParams[isAdult][mL_id], scalar);
                 
 			}
 		}
 	}
+    
 	return mL;
 }
 
