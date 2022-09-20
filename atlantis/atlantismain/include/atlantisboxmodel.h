@@ -3716,13 +3716,14 @@ typedef struct {
 /*******************************************************************//**
  The Box Model structure
  *********************************************************************/
+#define num_cmd_line_flags 15
 typedef struct {
 
 	/**Description of this model */
 	char title[BMSLEN];
 
 	/** Command line arguments/parameter file names */
-	char params[6 * BMSLEN];
+	char params[num_cmd_line_flags * BMSLEN];
 
 	/**@Logging */
 	char logFileName[100];
@@ -4006,6 +4007,15 @@ typedef struct {
 	int checkbiom; /**< Flag indicating whether want diagnostic biomass output */
 	double checkstart; /**< Start writing output as of this day */
 	double checkstop; /**< Stop writing output as of this day */
+    
+    int flagstarve; /**< Flag indicating whether reporting starvation */
+    int flaggape; /**< Flag indicating whether reporting gape limitation */
+    int flagchecksize; /**< Flag indicating whether reporting current size vs
+     initial conditions */
+    int flagagecheck; /**< Flag check age structure when reporting on size of vertebrates (flagchecksize) */
+    int flagdietcheck; /**< Flag indicating whether want to output detailed diets */
+    int flagenviro_warn; /**< Flag indicating that whether want earnings anout environmental constraints on movement recorded to the logfile */
+    int flag_mig_in_bioindx; /**< Whether to include biomass from migration arrays */
 
 	/*@{*/
 
@@ -4297,8 +4307,7 @@ typedef struct {
 	//int K_num_vert_sp; /**< Total number of vertebrate groups in the model */
 	int K_num_stocks_per_sp; /**< Maximum number of stocks per vertebrate group in the model */
 
-	int K_num_sexes;  /**< Number of sexes covered - TODO: Need to generalise
-							code because at present effectively assumes 1 sex */
+	int K_num_sexes;  /**< Number of sexes covered - TODO: Need to generalise code because at present effectively assumes 1 sex */
     int K_max_invert_cohorts;  /**< Max number of cohorts for invertebrates - needed for invertebrate movement code */
 
 	// invertebrates like cephalopods and prawns */
@@ -4364,16 +4373,10 @@ typedef struct {
 	int flagtempchange; /**< Flag indicating whether baseline temperature is changing */
 	int flagsaltchange; /**< Flag indicating whether baseline salinity is changing */
 	int flagpHchange; /**< Flag indicating whether baseline salinity is changing */
-	int flagstarve; /**< Flag indicating whether reporting starvation */
-	int flaggape; /**< Flag indicating whether reporting gape limitation */
-	int flagchecksize; /**< Flag indicating whether reporting current size vs
-	 initial conditions */
-	int flagagecheck; /**< Flag check age structure when reporting on size of vertebrates (flagchecksize) */
-    int flagdietcheck; /**< Flag indicating whether want to output detailed diets */
+
 	int flagdegrade; /**< Flag indicating whether have habitat degradation */
 	int flaghabdepend; /**< Flag indicating whether habitat dependency (especially
 	 refugia from predation) */
-    int flagenviro_warn; /**< Flag indicating that whether want earnings anout environmental constraints on movement recorded to the logfile */
     int flag_move_habdepend; /**< Flag indicating whether habitat dependency (especially refugia from predation) influences movement */
 	int flagroc; /**< Flag indicating which forage dependency to use in movement routines */
 	int flaghomog_sp; /**< Flag indicating whether size is localised or smeared
