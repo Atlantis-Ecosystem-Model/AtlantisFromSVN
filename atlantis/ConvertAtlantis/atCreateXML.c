@@ -1796,6 +1796,7 @@ xmlNodePtr Create_Harvest_Fishery_Group_ParamXML(MSEBoxModel *bm, FILE *inputFP,
 
 				case Q_num_changes_id:
 				case mFC_start_age_id:
+                case mFC_end_age_id:
 				case mFC_num_changes_id:
 				case DISCRD_num_changes_id:
 				case TAC_num_changes_id:

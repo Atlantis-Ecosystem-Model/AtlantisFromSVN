@@ -961,6 +961,7 @@ typedef enum {
     incidmort_id,
     TAC_num_changes_id,
     mFC_start_age_id,
+    mFC_end_age_id,
     FC_reportscale_id,
     TACvsMPA_id,                        /* Whether to reduce q to reflect effects of seasonal spawning season closures */
     prop_spawn_close_id,

@@ -695,6 +695,8 @@ void readFishingMortalityXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 
 	Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, id);
 	readAgeStructuredBiomassFisheryParamXML(bm, fileName, groupingNode, mFC_start_age_id);
+    Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, id);
+    readAgeStructuredBiomassFisheryParamXML(bm, fileName, groupingNode, mFC_end_age_id);
 
 }
 

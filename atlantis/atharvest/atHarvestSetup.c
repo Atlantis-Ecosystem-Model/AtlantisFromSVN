@@ -82,7 +82,14 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Convert_Harvest_To_XML(bm, bm->fishprmIfname, convertedXMLFileName);
 
 	printf("Start reading fisheries parameters from %s.\n", convertedXMLFileName);
-
+    
+    /* Initialise mFC_end_age_id so can do check in Get_Fishing_Mortality() */
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        for (i = 0; i < bm->K_num_fisheries; i++) {
+            bm->SP_FISHERYprms[sp][i][mFC_end_age_id] = FunctGroupArray[sp].numCohorts;
+        }
+    }
+ 
 	/* Do the first pass of the input file */
 	Read_Harvest_Parameters(bm, convertedXMLFileName);
 

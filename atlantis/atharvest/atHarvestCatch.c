@@ -206,23 +206,25 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 
 	double mFC, mFC_scale, mpa_scale, mpa_infringe, SPtoFC, sel, quota;
 	double gear_change_scale = 0;
-	int mFC_start_age, flagfcmpa, sel_curve;
+	int mFC_start_age, mFC_end_age, flagfcmpa, sel_curve;
 	int basechrt = chrt / FunctGroupArray[sp].numGeneTypes;
 
 	mpa_infringe = 1.0;
 
 	/* Get fishing mortality - corrected from (day-1) to (s-1) */
 	mFC_start_age = (int) (bm->SP_FISHERYprms[sp][nf][mFC_start_age_id]);
+    mFC_end_age = (int) (bm->SP_FISHERYprms[sp][nf][mFC_end_age_id]);
 	mFC = bm->SP_FISHERYprms[sp][nf][mFC_id] / 86400.0;
 	/* Apply the broken stick scaler is there is any  - default will be 1.0 */
 	mFC = mFC * bm->SP_FISHERYprms[sp][nf][mFC_scale_id];
 
 
 	if(FunctGroupArray[sp].isFished == FALSE){
-		if ((FunctGroupArray[sp].groupAgeType == BIOMASS) && (mFC_start_age != 0))
-			quit("Get_Fishing_Mortality. Group %s, Fishery %s, Shouldn't be in here for impacted only groups. Some parameters including mFC_start_age_id will be undefined.\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode);
+		if ((FunctGroupArray[sp].groupAgeType == BIOMASS) && ((mFC_start_age != 0) || (mFC_end_age < FunctGroupArray[sp].numCohorts)))
+			quit("Get_Fishing_Mortality. Group %s, Fishery %s, Shouldn't be in here for impacted only groups. Some parameters including mFC_start_age_id and mFC_end_age_id will be undefined.\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode);
 
 	}
+            
 	if(do_debug){
 		fprintf(llogfp,"Get_Fishing_Mortality - Time: %e %s %s origmFC: %e, mFC_scale: %e, mFC: %e)\n",
 			bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, bm->SP_FISHERYprms[sp][nf][mFC_id] / 86400.0, bm->SP_FISHERYprms[sp][nf][mFC_scale_id], mFC);
@@ -265,7 +267,7 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 
 		/* Only put this filter on if not using selectivity as the filter */
 		if(FunctGroupArray[sp].isVertebrate == TRUE || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
-			if(basechrt < mFC_start_age)
+			if((basechrt < mFC_start_age) || (basechrt >= mFC_end_age))
 				/* Actually too young to be caught so don't apply the mortality here */
 				mFC = 0;
 		}
