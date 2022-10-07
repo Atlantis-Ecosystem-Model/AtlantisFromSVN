@@ -52,6 +52,7 @@ flagannual_Mest 0      # Whether to write out estimates of mortality per predato
 fishout    	1           # Switch to turn fisheries output on = 1, off = 0
 flagreusefile 	2        # Switch to show want to append output file no = 0, yes = 1, replace = 2
 flag_age_output 1
+flag_mig_in_bioindx 1
 
 # Parameters defining the numbers of certain types of groups (needed to  parameter arrays in the
 # initialisation section of the model, best left untouched for now) 
