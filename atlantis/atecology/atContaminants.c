@@ -277,7 +277,7 @@ void Move_Vert_Contaminated(MSEBoxModel *bm, int sp, int cohort, double ****curr
                     // Change in numbers
                     diffden[ij][k] = currentden[sp][cohort][k][ij] - bm->boxes[ij].tr[k][den];
 
-                    fprintf(bm->logFile, "Time: %e box%d-%d %s-%d for %s has diffden: %e\n", bm->dayt, ij, k, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, diffden[ij][k]);
+                    //fprintf(bm->logFile, "Time: %e box%d-%d %s-%d for %s has diffden: %e\n", bm->dayt, ij, k, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, diffden[ij][k]);
 
                     // Number of contaminanted that must have moved
                     localcontam[ij][k][cIndex] = bm->boxes[ij].tr[k][cid];
@@ -313,7 +313,7 @@ void Move_Vert_Contaminated(MSEBoxModel *bm, int sp, int cohort, double ****curr
                             new_num_in_box = bm->boxes[ij].tr[clayer][pid] * currentden[sp][cohort][clayer][ij] + num_possible;
                             bm->boxes[ij].tr[clayer][pid] = new_num_in_box / (bm->boxes[ij].tr[k][den] + small_num);
 
-                            fprintf(bm->logFile, "Time %e box%d-%d %s %d %s has after move prop: %e with new_num_in_box %e den: %e\n", bm->dayt, ij, clayer, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[ij].tr[clayer][pid], new_num_in_box, bm->boxes[ij].tr[k][den]);
+                            //fprintf(bm->logFile, "Time %e box%d-%d %s %d %s has after move prop: %e with new_num_in_box %e den: %e\n", bm->dayt, ij, clayer, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[ij].tr[clayer][pid], new_num_in_box, bm->boxes[ij].tr[k][den]);
 
                             // Sanity check
                             if (bm->boxes[ij].tr[clayer][pid] < 0.0) {
@@ -348,7 +348,7 @@ void Move_Vert_Contaminated(MSEBoxModel *bm, int sp, int cohort, double ****curr
                                     new_num_in_box = bm->boxes[next_box].tr[clayer][pid] * currentden[sp][cohort][clayer][next_box] + num_possible;
                                     bm->boxes[next_box].tr[clayer][pid] =  new_num_in_box / (bm->boxes[next_box].tr[clayer][den] + small_num);
 
-                                    fprintf(bm->logFile, "Time %e next_box%d-%d %s %d %s has after move prop: %e with  new_num_in_box %e den: %e\n", bm->dayt, next_box, clayer, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[next_box].tr[clayer][pid], new_num_in_box, bm->boxes[next_box].tr[clayer][den]);
+                                    //fprintf(bm->logFile, "Time %e next_box%d-%d %s %d %s has after move prop: %e with  new_num_in_box %e den: %e\n", bm->dayt, next_box, clayer, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[next_box].tr[clayer][pid], new_num_in_box, bm->boxes[next_box].tr[clayer][den]);
 
 
                                     // Sanity check
@@ -416,7 +416,7 @@ int Degrade_Contaminants(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_
     bm->contaminantStructure[cIndex]->amount_decayed = (cLevel - newValue) / dtsz;
 
 	/**
-    if((bm->contaminantStructure[cIndex]->amount_decayed) && (cIndex == 3)){
+    if(bm->contaminantStructure[cIndex]->amount_decayed){
         fprintf(bm->logFile, "Box %d, layer %d, amount_decayed  = %e, cLevel= %e, habitat= %d\n", bm->current_box, bm->current_layer, bm->contaminantStructure[cIndex]->amount_decayed, cLevel, habitat);
     }
     **/
@@ -444,26 +444,28 @@ static void Calculate_Containinant_Flux_Habitat(MSEBoxModel *bm, BoxLayerValues 
 		for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
 			for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohortsXnumGenes; cohort++) {
 				if (FunctGroupArray[groupIndex].speciesParams[flag_id] == TRUE) {
-					uptakeSum += (bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][cohort][habitat] * bm->dtsz_stored); // This line included as rates of uptake can be high enough it can out strip total standing stock once get total flux so need to account for total flux here
+                    uptakeSum += bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][cohort][habitat];
+					//uptakeSum += (bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][cohort][habitat] * bm->dtsz_stored); // This line included as rates of uptake can be high enough it can out strip total standing stock once get total flux so need to account for total flux here
 
                     /**
-                    if (uptakeSum > 0)
-                        fprintf(bm->logFile, "Time: %e %s flux in Box %d, layer %d, habitat == %d, uptakeSum: %e sp_uptake[%s-%d][hab %d]: %e dtsz_stored: %e\n", bm->dayt, bm->contaminantStructure[cIndex]->contaminant_name, bm->current_box, bm->current_layer, habitat, uptakeSum, FunctGroupArray[groupIndex].groupCode, cohort, habitat, bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][cohort][habitat], bm->dtsz_stored);
+                    if (uptakeSum > 0) {
+                        fprintf(bm->logFile, "Calculate_Containinant_Flux_Habitat - Time: %e %s flux in Box %d, layer %d, habitat == %d, uptakeSum: %e sp_uptake[%s-%d][hab %d]: %e dtsz_stored: %e\n", bm->dayt, bm->contaminantStructure[cIndex]->contaminant_name, bm->current_box, bm->current_layer, habitat, uptakeSum, FunctGroupArray[groupIndex].groupCode, cohort, habitat, bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][cohort][habitat], bm->dtsz_stored);
+                    }
                     **/
 				}
 			}
 		}
 
         
-        /**/
+        /**
         if (uptakeSum > 0) {
-            fprintf(bm->logFile, "Time: %e %s flux in Box %d, layer %d, habitat == %d, uptakeSum: %e cLevel: %e\n", bm->dayt, bm->contaminantStructure[cIndex]->contaminant_name, bm->current_box, bm->current_layer, habitat, uptakeSum, cLevel);
+            fprintf(bm->logFile, "Calculate_Containinant_Flux_Habitat - Time: %e %s flux in Box %d, layer %d, habitat == %d, uptakeSum: %e cLevel: %e\n", bm->dayt, bm->contaminantStructure[cIndex]->contaminant_name, bm->current_box, bm->current_layer, habitat, uptakeSum, cLevel);
         }
-        /**/
+        **/
 
         
         /* Check whether uptake exceeds presence of material and then pro-rata uptake if necessary */
-        if ((uptakeSum + bm->contaminantStructure[cIndex]->amount_decayed) > cLevel) {
+        if ((uptakeSum + bm->contaminantStructure[cIndex]->amount_decayed) * bm->dtsz_stored > cLevel) {
             
             amt_after_decay = cLevel - bm->contaminantStructure[cIndex]->amount_decayed;
             
@@ -475,7 +477,7 @@ static void Calculate_Containinant_Flux_Habitat(MSEBoxModel *bm, BoxLayerValues 
                         } else {
                             bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][cohort][habitat] *= amt_after_decay / uptakeSum;
                             
-                           // fprintf(bm->logFile, "Time: %e %s flux in Box %d, layer %d, habitat == %d, now has sp_uptake: %e\n", bm->dayt, bm->contaminantStructure[cIndex]->contaminant_name, bm->current_box, bm->current_layer, habitat, bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][cohort][habitat]);
+                           //fprintf(bm->logFile, "Calculate_Containinant_Flux_Habitat - Time: %e %s flux in Box %d, layer %d, habitat == %d, now has sp_uptake: %e\n", bm->dayt, bm->contaminantStructure[cIndex]->contaminant_name, bm->current_box, bm->current_layer, habitat, bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][cohort][habitat]);
 
                         }
                     }
@@ -492,11 +494,11 @@ static void Calculate_Containinant_Flux_Habitat(MSEBoxModel *bm, BoxLayerValues 
 		else
 			fluxArray[bm->contaminantStructure[cIndex]->contaminant_tracer] = flux;
 
-		/**/
+		/**
         if(flux != 0) {
-			fprintf(bm->logFile, "Time: %e %s flux in Box %d, layer %d, habitat == %d, case: %d, flux = %e, uptakeSum = %e, gained = %e, amount_decays = %e dtsz_stored: %e\n", bm->dayt, bm->contaminantStructure[cIndex]->contaminant_name, bm->current_box, bm->current_layer, habitat, add, fluxArray[bm->contaminantStructure[cIndex]->contaminant_tracer], uptakeSum, bm->contaminantStructure[cIndex]->gained[habitat], bm->contaminantStructure[cIndex]->amount_decayed, bm->dtsz_stored);
+			fprintf(bm->logFile, "Calculate_Containinant_Flux_Habitat - Time: %e %s flux in Box %d, layer %d, habitat == %d, case: %d, flux = %e, uptakeSum = %e, gained = %e, amount_decays = %e dtsz_stored: %e\n", bm->dayt, bm->contaminantStructure[cIndex]->contaminant_name, bm->current_box, bm->current_layer, habitat, add, fluxArray[bm->contaminantStructure[cIndex]->contaminant_tracer], uptakeSum, bm->contaminantStructure[cIndex]->gained[habitat], bm->contaminantStructure[cIndex]->amount_decayed, bm->dtsz_stored);
         }
-        /**/
+        **/
 
 		bm->contaminantStructure[cIndex]->gained[habitat] = 0;
 
@@ -594,7 +596,7 @@ int Calculate_Contaminants_Flux(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, H
                         
 						/**
                         if(flux != 0.0){
-                            fprintf(bm->logFile, "Time %e box %d-%d %s-%d for %s flux %e uptake: %e Transfer: %e amt_decayed: %e mort: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[groupIndex].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, groupFluxArray[FunctGroupArray[groupIndex].contaminantTracers[cohort][cIndex]],  bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][cohort][habitatType], bm->contaminantStructure[cIndex]->sp_transfer[groupIndex][cohort][habitatType], bm->contaminantStructure[cIndex]->sp_amount_decayed[groupIndex][cohort], FunctGroupArray[groupIndex].contaminantSpMort[cohort]);
+                            fprintf(bm->logFile, "Calculate_Contaminants_Flux - Time %e box %d-%d %s-%d for %s flux %e uptake: %e Transfer: %e amt_decayed: %e mort: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[groupIndex].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, groupFluxArray[FunctGroupArray[groupIndex].contaminantTracers[cohort][cIndex]],  bm->contaminantStructure[cIndex]->sp_uptake[groupIndex][cohort][habitatType], bm->contaminantStructure[cIndex]->sp_transfer[groupIndex][cohort][habitatType], bm->contaminantStructure[cIndex]->sp_amount_decayed[groupIndex][cohort], FunctGroupArray[groupIndex].contaminantSpMort[cohort]);
                         }
 						**/
 					}
@@ -606,8 +608,8 @@ int Calculate_Contaminants_Flux(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, H
     
     pid = FunctGroupArray[8].contamPropTracers[3][0];
     
-    fprintf(bm->logFile, "Time: %e box%d-%d running - test propContam %s-%d for %s in box%d-%d: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[8].groupCode, 3, bm->contaminantStructure[0]->contaminant_name, 3, 2, bm->boxes[3].tr[2][pid]);
-    printf("Time: %e box%d-%d running - test propContam %s-%d for %s in box%d-%d: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[8].groupCode, 3, bm->contaminantStructure[0]->contaminant_name, 3, 2, bm->boxes[3].tr[2][pid]);
+    //fprintf(bm->logFile, "Time: %e box%d-%d running - test propContam %s-%d for %s in box%d-%d: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[8].groupCode, 3, bm->contaminantStructure[0]->contaminant_name, 3, 2, bm->boxes[3].tr[2][pid]);
+    //printf("Time: %e box%d-%d running - test propContam %s-%d for %s in box%d-%d: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[8].groupCode, 3, bm->contaminantStructure[0]->contaminant_name, 3, 2, bm->boxes[3].tr[2][pid]);
 
 	return 0;
 }
@@ -668,11 +670,11 @@ int Gain_Contaminants(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYP
 		bm->contaminantStructure[cIndex]->gained[habitat] += transfer;
         bm->contaminantStructure[cIndex]->sp_transfer[species][cohort][habitat] -= transfer;
 
-		/**
-        if((transfer > 0.0) && (cIndex == 3)){
+		/**/
+        if(transfer > 0.0){
             fprintf(bm->logFile, "Time: %e %s-%d in box %d-%d, habitat %d, transfer = %e propLost: %e dissolv_coefft: %e cGroupLevel: %e dtsz_stored: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, bm->current_box, bm->current_layer, habitat, transfer, propLost, bm->contaminantStructure[cIndex]->dissolv_coefft, cGroupLevel, bm->dtsz_stored);
         }
-        **/
+        /**/
         if(!(_finite(transfer))) {
 			quit("Time: %e %s-%d in box %d-%d, habitat %d, transfer = %e propLost: %e dissolv_coefft: %e cGroupLevel: %e dtsz_stored: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, bm->current_box, bm->current_layer, habitat, transfer, propLost, bm->contaminantStructure[cIndex]->dissolv_coefft, cGroupLevel, bm->dtsz_stored);
 		}
@@ -783,7 +785,7 @@ int Species_Contaminant_Uptake(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
                                 bm->boxes[bm->current_box].tr[bm->current_layer][pid] = 1.0;
                             }
 
-                            fprintf(bm->logFile, "Time %e box%d-%d %s %d %s has after uptake prop: %e with propContam %e chronicLevel: %e avoidLevel: %e propLevel: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[bm->current_box].tr[bm->current_layer][pid], propContam, chronicLevel, avoidLevel, propLevel);
+                            //fprintf(bm->logFile, "Time %e box%d-%d %s %d %s has after uptake prop: %e with propContam %e chronicLevel: %e avoidLevel: %e propLevel: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[bm->current_box].tr[bm->current_layer][pid], propContam, chronicLevel, avoidLevel, propLevel);
 
                             break;
                         case SED:
@@ -791,7 +793,7 @@ int Species_Contaminant_Uptake(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
                             if (bm->boxes[bm->current_box].sm.tr[bm->current_layer][pid] > 1.0) {
                                 bm->boxes[bm->current_box].sm.tr[bm->current_layer][pid] = 1.0;
                             }
-                            fprintf(bm->logFile, "Time %e sed box%d-%d %s %d %s has after uptake prop: %e with propContam %e chronicLevel: %e avoidLevel: %e propLevel: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[bm->current_box].sm.tr[bm->current_layer][pid], propContam, chronicLevel, avoidLevel, propLevel);
+                            //fprintf(bm->logFile, "Time %e sed box%d-%d %s %d %s has after uptake prop: %e with propContam %e chronicLevel: %e avoidLevel: %e propLevel: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[bm->current_box].sm.tr[bm->current_layer][pid], propContam, chronicLevel, avoidLevel, propLevel);
 
                             break;
                         case EPIFAUNA:
@@ -800,7 +802,7 @@ int Species_Contaminant_Uptake(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
                                 bm->boxes[bm->current_box].epi[pid] = 1.0;
                             }
 
-                            fprintf(bm->logFile, "Time %e epi box%d-%d %s %d %s has after uptake prop: %e with propContam %e chronicLevel: %e avoidLevel: %e propLevel: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[bm->current_box].epi[pid], propContam, chronicLevel, avoidLevel, propLevel);
+                            //fprintf(bm->logFile, "Time %e epi box%d-%d %s %d %s has after uptake prop: %e with propContam %e chronicLevel: %e avoidLevel: %e propLevel: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[bm->current_box].epi[pid], propContam, chronicLevel, avoidLevel, propLevel);
 
                             break;
                         default:
@@ -819,8 +821,8 @@ int Species_Contaminant_Uptake(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
 	}
     
     pid = FunctGroupArray[8].contamPropTracers[3][0];
-    fprintf(bm->logFile, "Time: %e at end of Species_Contam_Uptake for box%d-%d - test propContam %s-%d for %s in box%d-%d: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[8].groupCode, 3, bm->contaminantStructure[0]->contaminant_name, 3, 2, bm->boxes[3].tr[2][pid]);
-    printf("Time: %e end of Species_Contam_Uptake for box%d-%d - test propContam %s-%d for %s in box%d-%d: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[8].groupCode, 3, bm->contaminantStructure[0]->contaminant_name, 3, 2, bm->boxes[3].tr[2][pid]);
+    //fprintf(bm->logFile, "Time: %e at end of Species_Contam_Uptake for box%d-%d - test propContam %s-%d for %s in box%d-%d: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[8].groupCode, 3, bm->contaminantStructure[0]->contaminant_name, 3, 2, bm->boxes[3].tr[2][pid]);
+    //printf("Time: %e end of Species_Contam_Uptake for box%d-%d - test propContam %s-%d for %s in box%d-%d: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[8].groupCode, 3, bm->contaminantStructure[0]->contaminant_name, 3, 2, bm->boxes[3].tr[2][pid]);
 
 	return 0;
 }
@@ -952,9 +954,9 @@ int Group_Transfer_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
 			bm->contaminantStructure[cIndex]->sp_transfer[fromGuild][fromCohort][habitat] -= transfer;
 
             /**
-            if((((toGuild == 54) || (fromGuild == 54)) && (bm->contaminantStructure[cIndex]->sp_transfer[toGuild][toCohort][habitat] > 0.0)) && (cIndex == 3)) {
+            //if((((toGuild == 54) || (fromGuild == 54)) && (bm->contaminantStructure[cIndex]->sp_transfer[toGuild][toCohort][habitat] > 0.0)) && (cIndex == 3)) {
                     fprintf(bm->logFile, "prey = %s, to %s-%d gaining %e, cGroupLevel= %e, propEaten= %e, totalTransfer = %e amountEaten = %e, totalBiomass= %e\n", FunctGroupArray[fromGuild].groupCode, FunctGroupArray[toGuild].groupCode, toCohort, transfer, cGroupLevel, propEaten, bm->contaminantStructure[cIndex]->sp_transfer[toGuild][toCohort][habitat], amountEaten, totalBiomass);
-            }
+            //}
             **/
 
 			if (isGlobal == TRUE) {
@@ -978,7 +980,7 @@ int Group_Transfer_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
                             bm->boxes[bm->current_box].tr[bm->current_layer][pid] = 1.0;
                         }
 
-                        fprintf(bm->logFile, "Time %e box%d-%d %s %d %s has after transfer prop: %e with propContam %e amt_exchanged: %e toGuild_totalBiomass: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[toGuild].groupCode, toCohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[bm->current_box].tr[bm->current_layer][pid], propContam, amt_exchanged, toGuild_totalBiomass);
+                        //fprintf(bm->logFile, "Time %e box%d-%d %s %d %s has after transfer prop: %e with propContam %e amt_exchanged: %e toGuild_totalBiomass: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[toGuild].groupCode, toCohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[bm->current_box].tr[bm->current_layer][pid], propContam, amt_exchanged, toGuild_totalBiomass);
 
                         break;
                     case SED:
@@ -987,7 +989,7 @@ int Group_Transfer_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
                             bm->boxes[bm->current_box].sm.tr[bm->current_layer][pid] = 1.0;
                         }
 
-                        fprintf(bm->logFile, "Time %e box%d-%d %s %d %s has after transfer prop: %e with propContam %e amt_exchanged: %e toGuild_totalBiomass: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[toGuild].groupCode, toCohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[bm->current_box].sm.tr[bm->current_layer][pid], propContam, amt_exchanged, toGuild_totalBiomass);
+                        //fprintf(bm->logFile, "Time %e box%d-%d %s %d %s has after transfer prop: %e with propContam %e amt_exchanged: %e toGuild_totalBiomass: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[toGuild].groupCode, toCohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[bm->current_box].sm.tr[bm->current_layer][pid], propContam, amt_exchanged, toGuild_totalBiomass);
 
                         break;
                     case EPIFAUNA:
@@ -996,7 +998,7 @@ int Group_Transfer_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
                             bm->boxes[bm->current_box].epi[pid] = 1.0;
                         }
 
-                        fprintf(bm->logFile, "Time %e box%d-%d %s %d %s has after transfer prop: %e with propContam %e amt_exchanged: %e toGuild_totalBiomass: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[toGuild].groupCode, toCohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[bm->current_box].epi[pid], propContam, amt_exchanged, toGuild_totalBiomass);
+                        //fprintf(bm->logFile, "Time %e box%d-%d %s %d %s has after transfer prop: %e with propContam %e amt_exchanged: %e toGuild_totalBiomass: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[toGuild].groupCode, toCohort, bm->contaminantStructure[cIndex]->contaminant_name, bm->boxes[bm->current_box].epi[pid], propContam, amt_exchanged, toGuild_totalBiomass);
 
                         break;
                     default:
