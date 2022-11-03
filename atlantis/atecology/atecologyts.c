@@ -301,6 +301,9 @@ void Ecology_Read_FSPB_TS(MSEBoxModel *bm, char *key, TimeSeries **ts,
 void Setup_Change_Indicies(MSEBoxModel *bm, TimeSeries *ts, int index) {
 	int b, sp, n;
 	char str[50];
+    
+    //if(verbose)
+    //    printf("Doing Setup_Change_Indicies\n");
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		for(n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++){
@@ -327,7 +330,7 @@ void Setup_Change_Indicies(MSEBoxModel *bm, TimeSeries *ts, int index) {
 }
 
 /**
- * \brief Scale the group size based on scaler values read in from the SizeChange ts forcing input file.
+ * \brief Scale the group size based on scaler values read in from the GrowthRateChange ts forcing input file.
  *
  *
  *
@@ -347,11 +350,14 @@ static void Scale_Growth_Rate(MSEBoxModel *bm){
 						scalar = tsEval(bm->tsGrowthRateChange, scale_index, bm->t);
 						if(fabs(scalar - 1.0) > 1e-100){
 							FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * scalar;
-							if((bm->dayt > bm->checkstart) && (bm->debug == debug_mum)){
+                            
+                            /**/
+							//if((bm->dayt > bm->checkstart) && (bm->debug == debug_mum)){
 								fprintf(bm->logFile, "Time: %e, Growth Rate %s:%d - %e scaled by %e. Final growth rate = %e\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].mum[cohort], scalar,
 									FunctGroupArray[sp].scaled_mum[cohort]);
-							}
+							//}
+                            /**/
 						}
 					}
 				}
@@ -393,10 +399,12 @@ static void Scale_FSPB_Rate(MSEBoxModel *bm){
 							if(FunctGroupArray[sp].scaled_FSPB[cohort] > 1.0)
 								FunctGroupArray[sp].scaled_FSPB[cohort] = 1.0;
 
-							if((bm->dayt > bm->checkstart) && (bm->debug == debug_FSPB)){
+                            /**/
+							//if((bm->dayt > bm->checkstart) && (bm->debug == debug_FSPB)){
 								fprintf(bm->logFile, "Time: %e, FSPB Rate %s:%d - %e with %e added. Final FSPB rate = %e\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].FSPB[cohort], scalar, FunctGroupArray[sp].scaled_FSPB[cohort]);
-							}
+							//}
+                            /**/
 						}
 					}
 				}

@@ -24,7 +24,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	xmlNodePtr groupNode;
 	FILE *inputFP;
 	xmlNodePtr node, lookupNode;
-	int numExpectedTokens = 30;
+	int numExpectedTokens = 32;
 	int buflen = 2000;
 	char ch, buf[2000], seps[] = ",";
 	char *varStr;
@@ -153,7 +153,15 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
             varStr = strtok(NULL, seps);
             Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "MultiYrMigrations", "", "", varStr);
 
-			/* IsFished */
+            /* Where Reproduce - internal vs external  */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "ExternalReproduction", "", "", varStr);
+
+            /* Recruitment option  */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "RecruitType", "", "", varStr);
+
+            /* IsFished */
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "IsFished", "", "", varStr);
 

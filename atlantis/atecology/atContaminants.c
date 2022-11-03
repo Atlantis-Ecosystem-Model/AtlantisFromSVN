@@ -742,7 +742,7 @@ int Species_Contaminant_Uptake(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
                             time_step = 0;
                         }
 
-                        if (time_step > 0) {
+                        if ((time_step > 0) && (uptake_rate > 0)) {
                             /* Have the calculate the actual new tracer value and from this we calculate the flux values */
                             Cnew = cLevel / (cGroupLevel + (cLevel - cGroupLevel) * exp(-uptake_rate * time_step));
                             cUptake = (Cnew - cGroupLevel) / time_step;

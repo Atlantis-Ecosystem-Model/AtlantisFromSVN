@@ -507,8 +507,10 @@ static void Read_Vert_SpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 				quit("Error: Unable to find parameter %s/%s in input file %s\n", parameterName, FunctGroupArray[guild].groupCode, fileName);
 			}
 
-			for (b = 0; b < size; b++)
+            for (b = 0; b < size; b++) {
 				array[b][guild] = values[b];
+            }
+                
 			free(values);
 		}
 	}
@@ -3527,7 +3529,7 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagmother_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagrecruit_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagrecpeak_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flaglocalrecruit_id);
+	//Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flaglocalrecruit_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagstocking_id);
     
     Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagkeep_plusgroup_id);

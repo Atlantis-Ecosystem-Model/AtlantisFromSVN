@@ -585,7 +585,9 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                 }
             }
 
-            //fprintf(llogfp, "and larval_queue_extension: %d\n", larval_queue_extension);
+            if (sp == 9) {
+                fprintf(llogfp, "and larval_queue_extension: %d\n", larval_queue_extension);
+            }
             
             /* Get actual number of recruits arriving and their settlement sites */
             if (larval_queue_extension) {
@@ -915,7 +917,7 @@ void PrintDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int aid, int lid
     
     //do_debug = 1;
     
-	if (do_debug && (bm->which_check == sp)) {
+	//if (do_debug && (bm->which_check == sp)) {
         fprintf(llogfp, "%s-%d SpawnDay: %d AgeDay: %d StartDay: %d EndDay: %d ",
             FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].Spawn_Now[cohort][qid], EMBRYO[sp].Age_Now[cohort][aid], EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].EndDay[cohort][lid]);
             
@@ -925,7 +927,7 @@ void PrintDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int aid, int lid
 
         fprintf(llogfp, "\n");
 
-	}
+	//}
 
 	return;
 }
@@ -975,22 +977,22 @@ void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
 
 								/* No support for SED or EPI yet */
 
-							}else if(bm->boxes[b].type != BOUNDARY){
-									/* Cover the wc tracers first */
+							} else if(bm->boxes[b].type != BOUNDARY){
+                                /* Cover the wc tracers first */
 
-									// Loop through each wc layer
-									for (k=0; k<bm->boxes[b].nz; k++) {
-										fprintf(llogfp, "Before - sizeScaler = %e\n", sizeScaler);
-										fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
-										fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
-										bm->boxes[b].tr[k][sn] = bm->boxes[b].tr[k][sn] * sizeScaler;
-										bm->boxes[b].tr[k][rn] = bm->boxes[b].tr[k][rn] * sizeScaler;
-										fprintf(llogfp, "After\n");
-										fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
-										fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
-									}
-									/* No support for SED or EPI yet */
-								}
+                                // Loop through each wc layer
+                                for (k=0; k<bm->boxes[b].nz; k++) {
+                                    fprintf(llogfp, "Before - sizeScaler = %e\n", sizeScaler);
+                                    fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
+                                    fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
+                                    bm->boxes[b].tr[k][sn] = bm->boxes[b].tr[k][sn] * sizeScaler;
+                                    bm->boxes[b].tr[k][rn] = bm->boxes[b].tr[k][rn] * sizeScaler;
+                                    fprintf(llogfp, "After\n");
+                                    fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
+                                    fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
+                                }
+                                /* No support for SED or EPI yet */
+                            }
 						}
 					}
 				}
@@ -1058,6 +1060,11 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
         case const_recruit: /* Fixed set of constants */
             if (EMBRYO[species].readytospawn[stock_id] == 1)
                 EMBRYO[species].Larvae[stock_id][ngene][qid] = KDENR_sp / ng;
+            
+            if(species == 9) {
+                fprintf(bm->logFile,"Init for %s qid: %d ngene: %d Larvae: %e KDENR_sp: %e ng: %e\n", FunctGroupArray[species].groupCode, qid, ngene,  EMBRYO[species].Larvae[stock_id][ngene][qid], KDENR_sp, ng);
+            }
+            
             break;
         case chl_recruit: /* Proportional to primary productivity */
             EMBRYO[species].Larvae[stock_id][ngene][qid] += recSTOCK[species][stock_id] * PP_sp * bm->avg_cell_vol * (CHLa / bm->ref_chl);

@@ -1108,7 +1108,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	bm->predayt = -2.0;
 	bm->DofW = 6; /* So that newweek flag tripped for first step of run */
 
-	/* Check the initial biomass */
+    /* Check the initial biomass */
 	Check_Layer_Initial_Biomass(bm);
 
     /* Open the output files */
@@ -1156,7 +1156,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
             }
         }
 	}
-
+    
     /* Initialise refuge_status */
     check_rugosity_done = 0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++){
@@ -1503,7 +1503,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
 	int nstock = bm->K_num_stocks_per_sp;
 	double sp_abund, diffs, sumstock, regtot;
-	int fgIndex, cohort, localised_recruit;
+	int fgIndex, cohort;
 	int vertebratesActive = FALSE;
 	int anycounted = 0;
     //double SN, prey_SN, KLP_SN, KUP_SN, maxavail, sizeScalar, xmid, Kmax_coefft;
@@ -2018,10 +2018,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	}
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			/* Calculate the larval dispersion matrix for this species */
-			localised_recruit = (int) (FunctGroupArray[sp].speciesParams[flaglocalrecruit_id]);
-			/* Calculate the larval dispersion matrix  - the recruit_hdistrib matrix should not be normalised.*/
-			if (localised_recruit == larval_dispersal)
+			/* Calculate the larval dispersion matrix for this species - the recruit_hdistrib matrix should not be normalised.*/
+			if (FunctGroupArray[sp].recruitType == larval_dispersal)
 				Larval_Dispersal(bm, sp, llogfp);
 		}
 	}
@@ -3438,7 +3436,6 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm) {
 	char variableName[BMSLEN];
 	FILE *fp;
 	char netcdfFileName[BMSLEN];
-	int localised_recruit;
 	long n;
 	int numRunYears = (int)(ceil(bm->tstop / 86400) / 365.0 + 1);
 
@@ -3503,8 +3500,7 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm) {
 
 		/* Now read the species data into the connectivityMatrix array */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			localised_recruit = (int) (FunctGroupArray[sp].speciesParams[flaglocalrecruit_id]);
-			if (localised_recruit == larval_dispersal) {
+			if (FunctGroupArray[sp].recruitType == larval_dispersal) {
 
 				/* Read in the data*/
 				sprintf(variableName, "%s_Connnectivity", FunctGroupArray[sp].groupCode);
@@ -3522,7 +3518,7 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm) {
 		/* Check to see if we should have found file information *
 		 */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if ((int) (FunctGroupArray[sp].speciesParams[flaglocalrecruit_id]) == larval_dispersal)
+			if (FunctGroupArray[sp].recruitType == larval_dispersal)
 				quit(
 						"ERROR: Ecology_Read_Larval_Matrix: You have requested larval dispersal local recruitment for %s but not specified an input netcdf file in your forcing file. See the Atlantis wiki for more information\n",
 						FunctGroupArray[sp].groupCode);

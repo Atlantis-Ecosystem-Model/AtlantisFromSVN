@@ -8,7 +8,10 @@ INCLUDES = $(shell pkg-config --cflags libxml-2.0) \
 #-I$(top_srcdir)/atRlink/include
 
 # -I$(top_srcdir)/atlink/include  -I$(top_srcdir)/atCLAMLink/include
+
+# Comment out first option and uncomment second option for for OPT if on Apple M1 chips 
 OPT = -msse2 -mfpmath=sse
+#OPT = -mcpu=apple-m1
 
 DBG = -g
 #-pg

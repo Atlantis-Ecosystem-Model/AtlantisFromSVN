@@ -277,7 +277,7 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 		int na;
 		int len;
 
-		/* Tracer number (must be equal to i) */
+        /* Tracer number (must be equal to i) */
 		bm->tinfo[i].n = i;
 		bm->tinfo[i].isUsed = FALSE;	/* Assume variable is not used until its matched to a group */
 		/* Tracer name */
@@ -290,7 +290,7 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 		if (strcmp(bm->tinfo[i].name, WATER) == 0)
 			bm->waterid = i;
 		/* Tracer attributes */
-
+        
 		/* Units */
 		if (verbose > 2)
 			fprintf(stderr, "readBMTracerInfo: reading units\n");
@@ -327,16 +327,16 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 			quit("readBMTracerInfo: inwc attribute wrong type (%s)\n", bm->tinfo[i].name);
 		ncattget(fid, idlist[i], "inwc", &bm->tinfo[i].inwc);
 
-		/* in sediment */
+        /* in sediment */
 		if (verbose > 2)
 			fprintf(stderr, "readBMTracerInfo: reading insed\n");
 		ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "insed", &dt, &len);
 
-		if (nctypelen(dt) != sizeof(bm->tinfo[i].insed))
+        if (nctypelen(dt) != sizeof(bm->tinfo[i].insed))
 			quit("readBMTracerInfo: insed attribute wrong type (%s)\n", bm->tinfo[i].name);
 		ncattget(fid, idlist[i], "insed", &bm->tinfo[i].insed);
 
-		/* set nopts to 0 so we don't crash if attribute not found */
+        /* set nopts to 0 so we don't crash if attribute not found */
 		ncopts = 0;
 		/* if ice on and a species that can live in ice, water column and predator */
 		if(bm->ice_on){
@@ -361,8 +361,7 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 		if(d[1] != b_id)
 			quit("Tracer %s in file %s should have dimensions t, b, z\n", bm->tinfo[i].name, fileName);
 
-
-		/* Decay rate */
+        /* Decay rate */
 		if (verbose > 2)
 			fprintf(stderr, "readBMTracerInfo: reading decay\n");
 		ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "decay", &dt, &len);
@@ -372,7 +371,7 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 		ncattget(fid, idlist[i], "decay", &value);
 		bm->tinfo[i].decay = (double) value;
 
-		/* dissolved flag */
+        /* dissolved flag */
 		if (verbose > 2)
 			fprintf(stderr, "readBMTracerInfo: reading dissol\n");
 		ncattinq(fid, ncvarid(fid, bm->tinfo[i].name), "dissol", &dt, &len);
@@ -390,7 +389,7 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 			quit("readBMTracerInfo: partic attribute wrong type (%s)\n", bm->tinfo[i].name);
 		ncattget(fid, idlist[i], "partic", &bm->tinfo[i].partic);
 
-		/* Get additional attributes for particulate tracers */
+        /* Get additional attributes for particulate tracers */
 		if (bm->tinfo[i].partic != 0) {
 			/* Active vs Passive rating */
 			if (verbose > 2)

@@ -449,393 +449,217 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
         tier = (int) (FunctGroupArray[groupIndex].speciesParams[tier_id]);
         
+        if ((FunctGroupArray[groupIndex].speciesParams[assess_flag_id] == FALSE) && (FunctGroupArray[groupIndex].isFished == FALSE))
+            continue;
+        
         printf("Doing %s assess free\n", FunctGroupArray[groupIndex].groupCode);
 
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Future_catchprop)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Future_catchprop);
+        i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].regID);
+        i_free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].Ia);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Future_catchprop);
         
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CvLA0)
-			free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].CvLA0);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].CvLA0);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].CvLAmax);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].Fecund);
+        free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge);
+        free4d(bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge);
+        free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].Mzero);
+        free5d(bm->RBCestimation.RBCspeciesArray[groupIndex].Mnat);
         
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CvLAmax)
-			free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].CvLAmax);
+        free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].WtLen);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].Wtlen_a);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].Wtlen_b);
 
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Fecund)
-			free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].Fecund);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].VBk);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0);
 
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge)
-			free4d(bm->RBCestimation.RBCspeciesArray[groupIndex].MeanWtAge);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV);
+        free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV);
+        free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].EffortData);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].EnviroData);
 
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge)
-			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].MeanLenAge);
+        free5d(bm->RBCestimation.RBCspeciesArray[groupIndex].Uage);
+        free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].Ufleet);
 
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Mnat)
-			free5d(bm->RBCestimation.RBCspeciesArray[groupIndex].Mnat);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin);
 
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Mzero)
-			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].Mzero);
+        free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].LenRetain);
+
+        i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFuture);
+        i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].AgeN);
+        i_free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].AgeYears);
+        i_free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFltYr);
+
+        i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEfuture);
+        i_free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEyears);
+        free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEdevs);
+
+        i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].DiscFuture);
+
+          free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcv);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEvar);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcorr);
+        free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow);
+
+        free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEq);
+        free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].TotCatch);
+        free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV);
+        i_free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].DiscYears);
         
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf)
-			free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].VBLinf);
+        i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFuture);
+        i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].LengthN);
+        i_free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].LengthYears);
+        i_free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFltYr);
+        i_free4d(bm->RBCestimation.RBCspeciesArray[groupIndex].LFss);
 
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].VBk)
-			free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].VBk);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Ageing_error);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort);
 
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0)
-			free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Start_SelInflect);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Start_SelWidth);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Start_RetInflect);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Start_RetSlope);
 
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Wtlen_a)
-			free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].Wtlen_a);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_CPUE);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_discard);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_length);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_age);
 
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Wtlen_b)
-			free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].Wtlen_b);
+        free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].RetVulBio);
+
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero);
+        free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio);
+
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].TriggerPoints);
+        i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].TriggerReached);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].AnnCPUE);
+
+        //if (bm->RBCestimation.RBCspeciesArray[groupIndex].SelLen)
+        //    free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].SelLen);
         
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData)
-			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData);
+        //if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu)
+        //    free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu);
         
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].EffortData)
-			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].EffortData);
+        //if (bm->RBCestimation.RBCspeciesArray[groupIndex].Hsteep)
+        //    free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Hsteep);
 
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData)
-			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].DiscData);
- 
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].TotCatch)
-			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].TotCatch);
+        //if (bm->RBCestimation.RBCspeciesArray[groupIndex].SigmaR)
+        //    free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].SigmaR);
         
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].EnviroData)
-			free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].EnviroData);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Uage)
-			free5d(bm->RBCestimation.RBCspeciesArray[groupIndex].Uage);
+        //if (bm->RBCestimation.RBCspeciesArray[groupIndex].CorRecDevs)
+        //    free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].CorRecDevs);
         
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcv)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcv);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift)
-			free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero_shift);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero)
-			free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio)
-			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].SpawnBio);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFuture)
-			i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFuture);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].AgeN)
-			i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].AgeN);
+        //if (bm->RBCestimation.RBCspeciesArray[groupIndex].Transition)
+        //    i_free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].Transition);
         
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].AgeYears)
-			i_free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].AgeYears);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFltYr)
-			i_free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].AgeFltYr);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].LFss)
-			i_free4d(bm->RBCestimation.RBCspeciesArray[groupIndex].LFss);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEvar)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEvar);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcorr)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcorr);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV);
+        //if (bm->RBCestimation.RBCspeciesArray[groupIndex].TransCol)
+        //    i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].TransCol);
+       
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].agesel);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].mat);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].wt);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].fvalA);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ageref);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].len);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].p_al);
         
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].yield);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].yield_mid);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].num);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].z);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch);
         
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort)
-			free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].SSMort);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Start_SelInflect)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Start_SelInflect);
-
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].Start_SelWidth)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Start_SelWidth);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].T5_Fval);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].T5_Avlen_atF);
         
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Start_RetInflect)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Start_RetInflect);
+        if ((FunctGroupArray[groupIndex].speciesParams[tier_id] == 0) || (FunctGroupArray[groupIndex].speciesParams[assess_flag_id] == FALSE)) // Not needed as not assessed
+            continue;
         
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Start_RetSlope)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Start_RetSlope);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].propR);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].propSR);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].propCount);
         
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].Ageing_error)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Ageing_error);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard);
+        free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualbiom);
+        free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatchsize);
 
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].regID)
-			i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].regID);
-        
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_CPUE)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_CPUE);
+        free4d(bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata);
+        free5d(bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata);
+        free5d(bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata);
+        free4d(bm->RBCestimation.RBCspeciesArray[groupIndex].ndata);
 
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_discard)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_discard);
-        
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_length)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_length);
-        
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_age)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Varadj_age);
-        
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFltYr)
-			i_free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFltYr);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].LengthYears)
-			i_free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].LengthYears);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].WtLen)
-			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].WtLen);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].RetVulBio)
-			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].RetVulBio);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Ia)
-			i_free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].Ia);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscYears)
-			i_free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].DiscYears);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].LengthN)
-			i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].LengthN);
-        
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFuture)
-			i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFuture);
-        
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].LenRetain)
-			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].LenRetain);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].Ufleet)
-			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].Ufleet);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEyears)
-			i_free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEyears);
-
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEfuture)
-			i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEfuture);
-
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].DiscFuture)
-			i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].DiscFuture);
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEdevs)
-			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEdevs);
-        
-        printf("StepI\n");
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEq)
-			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEq);
-
-        printf("StepIa\n");
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen)
-			free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen);
-
-        printf("StepIb\n");
-
-		if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow)
-			free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEpow);
-
-		//if (bm->RBCestimation.RBCspeciesArray[groupIndex].SelLen)
-		//	free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].SelLen);
-        
-		//if (bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu)
-		//	free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEqmu);
-        
-		//if (bm->RBCestimation.RBCspeciesArray[groupIndex].Hsteep)
-		//	free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Hsteep);
-
-		//if (bm->RBCestimation.RBCspeciesArray[groupIndex].SigmaR)
-		//	free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].SigmaR);
-        
-		//if (bm->RBCestimation.RBCspeciesArray[groupIndex].CorRecDevs)
-		//	free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].CorRecDevs);
-        
-		//if (bm->RBCestimation.RBCspeciesArray[groupIndex].Transition)
-		//	i_free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].Transition);
-        
-		//if (bm->RBCestimation.RBCspeciesArray[groupIndex].TransCol)
-		//	i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].TransCol);
-
-        printf("StepIc\n");
-
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].propR)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].propR);
-        
-        printf("StepId\n");
-        
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].propSR)
-            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].propSR);
-        
-        printf("StepIe\n");
-
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].propCount)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].propCount);
-        
-        printf("StepJ\n");
-        
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch)
-            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort)
-            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualeffort);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard)
-            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualdiscard);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].actualbiom)
-            free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualbiom);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatchsize)
-            free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatchsize);
-        
-        printf("StepK\n");
-        
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata)
-            free4d(bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata)
-            free5d(bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata)
-            free5d(bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].ndata)
-            free4d(bm->RBCestimation.RBCspeciesArray[groupIndex].ndata);
-        
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp);
-        
-        if (bm->useGenMnomial && bm->RBCestimation.RBCspeciesArray[groupIndex].propvec)
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp);
+                
+        if (bm->useGenMnomial) {
             free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].propvec);
-        if (bm->useGenMnomial && bm->RBCestimation.RBCspeciesArray[groupIndex].newvec)
             free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].newvec);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].props)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].props);
+        }
         
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].propcatch)
-            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].propcatch);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].propcatch_reg)
-            free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].propcatch_reg);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].avprop)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].avprop);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].avprop_reg)
-            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].avprop_reg);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].props);
         
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].discrate)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].discrate);
-        
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].agesel_bysex)
-            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].agesel_bysex);
+        /* Files from atManageTier.c */
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].propcatch);
+        free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].propcatch_reg);
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].avprop);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].avprop_reg);
+
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].discrate);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].agesel_bysex);
         
         if (tier == tier1) {  // As only used in tier1 routines
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].fval)
-                free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].fval);
+            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].fval);
         }
-        
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].agesel)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].agesel);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].mat)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].mat);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].wt)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].wt);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].fvalA)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].fvalA);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].ageref)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ageref);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].len)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].len);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].p_al)
-            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].p_al);
-        
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].yield)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].yield);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].yield_mid)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].yield_mid);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].num)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].num);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].z)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].z);
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch);
         
         if (tier == tier3) {  // As only used in tier3 routines
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].numatage)
-                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].numatage);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].ages)
-                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ages);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].propgt05)
-                i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].propgt05);
-           
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].totnumatage)
-                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].totnumatage);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].fvalF)
-                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].fvalF);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].chi)
-                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].chi);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].sel)
-                free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].sel);
-            
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].xunit)
-                free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].xunit);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].xpar)
-                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].xpar);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].simplex)
-                free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].simplex);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].scale)
-                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].scale);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].func)
-                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].func);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].numatage);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ages);
+            i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].propgt05);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].totnumatage);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].fvalF);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].chi);
+            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].sel);
         }
-        
-        if ((tier == tier1) || (tier == tier3)) { // As only used in tier1 and tier3 routines
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].exp_prop)
-                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].exp_prop);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].Funkz)
-                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Funkz);
-        }
-        
-        if (tier == tier4) {  // As only used in tier4 routines
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].xyear)
-                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].xyear);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].ycpue)
-                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ycpue);
-        }
-        
-        if (tier == tier5) {  // As only used in tier5 routines
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].expectB)
-             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].expectB);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].expectq)
-             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].expectq);
-        }
-        
-        if (bm->RBCestimation.RBCspeciesArray[groupIndex].TSbiomass)
-            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].TSbiomass);
-        
-        if (tier == tier6) {
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].TriggerPoints)
-                free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].TriggerPoints);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].TriggerReached)
-                i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].TriggerReached);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].AnnCPUE)
-                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].AnnCPUE);
-        }
-        
-        if (tier ==tier7) {
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].CatchComp)
-                free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].CatchComp);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].relareafished)
-                free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].relareafished);
-            if (bm->RBCestimation.RBCspeciesArray[groupIndex].cpue)
-                free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].cpue);
+        if ((tier == tier3) || (tier == tier5)){  // As only used in tier3 routines
+            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].xunit);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].xpar);
+            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].simplex);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].scale);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].func);
         }
 
+        if ((tier == tier1) || (tier == tier3)) { // As only used in tier1 and tier3 routines
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].exp_prop);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Funkz);
+        }
+
+        if (tier == tier4) {  // As only used in tier4 routines
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].xyear);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ycpue);
+        }
+
+        if (tier == tier5) {  // As only used in tier5 routines
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].expectB);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].expectq);
+        }
+        
+        if (tier == tier7) {
+            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].CatchComp);
+            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].relareafished);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].cpue);
+        }
+        
+        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].TSbiomass);
+ 
 	}
 
 	if (bm->RBCestimation.RBCspeciesArray)

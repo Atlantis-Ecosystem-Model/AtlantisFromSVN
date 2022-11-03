@@ -1115,13 +1115,17 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
  */
 
 void Open_Ecology_Output_Files(MSEBoxModel *bm) {
+    
+    if (verbose)
+        printf("Open_Ecology_Output_Files\n");
 
 	/* Overall file */
 	vbiomfp = Init_VirginBiom_File(bm);
+    
 	/* Regional files */
 	if (bm->K_num_stocks_per_sp > 1)
 		vbiomRfp = Init_Regional_Biomass_File(bm);
-
+    
 	/* Spawning stock biomass for vertebrates */
 	SSBfp = Init_SSB_File(bm);
 	/* Recruits for vertebrate stocks */
@@ -1276,6 +1280,9 @@ static FILE * Init_VirginBiom_File(MSEBoxModel *bm) {
 	int n;
 #endif
 
+    if(verbose)
+        printf("Init_VirginBiom_File\n");
+    
 	/** Create filename **/
 	sprintf(fname, "%sBiomIndx.txt", bm->startfname);
 
@@ -1319,6 +1326,15 @@ static FILE * Init_VirginBiom_File(MSEBoxModel *bm) {
 			fprintf(fid, " Rel%s", FunctGroupArray[sp].groupCode);
 		}
 	}
+    
+    /* Write biomass in migration */
+    if (bm->flag_mig_in_bioindx) {
+        for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+            if ( (int)(FunctGroupArray[sp].speciesParams[flag_id]) && (FunctGroupArray[sp].num_migrate > 0)){
+                fprintf(fid, " Mig%s", FunctGroupArray[sp].groupCode);
+            }
+        }
+    }
 
 	/* Write ecological indicators */
 	for (sp = 0; sp < K_num_ecol_indx; sp++) {
@@ -1326,6 +1342,8 @@ static FILE * Init_VirginBiom_File(MSEBoxModel *bm) {
 	}
 
 	fprintf(fid, "\n");
+    
+    printf("Finish Init_VirginBiom_File\n");
 
 	/* Return file pointer */
 	return (fid);
@@ -1336,7 +1354,8 @@ static FILE * Init_VirginBiom_File(MSEBoxModel *bm) {
  *
  */
 static void Write_VirginBiomass(FILE *fid, MSEBoxModel *bm) {
-	int sp;
+	int sp, n, i;
+    double this_biom = 0;
 
 #ifdef PRINT_AGE_STRUCTURED
 	int n;
@@ -1388,6 +1407,30 @@ static void Write_VirginBiomass(FILE *fid, MSEBoxModel *bm) {
 			}
 		}
 	}
+    
+    /* Write biomass in migration */
+    if (bm->flag_mig_in_bioindx) {
+        for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+            if ( (int)(FunctGroupArray[sp].speciesParams[flag_id]) && (FunctGroupArray[sp].num_migrate > 0)){
+                this_biom = 0;
+                if (FunctGroupArray[sp].isVertebrate == FALSE) { // Invertebrate migrators
+                    for(n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++){
+                        for(i = 0; i < MIGRATION[sp].num_in_queue; i++){
+                            this_biom += MIGRATION[sp].DEN[n][i];
+                        }
+                    }
+                } else { // Vertebrate migrators
+                    for(n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++){
+                        for(i = 0; i < MIGRATION[sp].num_in_queue; i++){
+                            this_biom += MIGRATION[sp].DEN[n][i] * (MIGRATION[sp].SN[n][i] + MIGRATION[sp].RN[n][i]);
+                        }
+                    }
+                }
+                this_biom *= bm->X_CN * mg_2_tonne;
+                fprintf(fid, " %f", this_biom);
+            }
+        }
+    }
 
 	/* Write ecological indicators */
 	for (sp = 0; sp < K_num_ecol_indx; sp++) {

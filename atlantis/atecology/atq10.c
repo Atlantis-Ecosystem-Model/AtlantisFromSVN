@@ -372,6 +372,13 @@ double Get_Pollutant_Corrections(MSEBoxModel *bm, int sp, int b, int clayer) {
         ans *= FunctGroupArray[sp].speciesParams[light_coefft_id] / bm->boxes[b].tr[clayer][Light_Pollution_i];
     }
     
+    /*
+    if ((bm->newmonth) && (sp == 1)){
+        fprintf(bm->logFile, "Time: %e box-layer: %d-%d %s ans: %e, isNoiseEffected: %d noise_coefft: %e, Noise_Pollution: %e, isLightEffected: %d, light_coefft: %e Light_Pollution: %e\n",
+                bm->dayt, b, clayer, FunctGroupArray[sp].groupCode, ans, FunctGroupArray[sp].isNoiseEffected, FunctGroupArray[sp].speciesParams[noise_coefft_id], bm->boxes[b].tr[clayer][Noise_Pollution_i], FunctGroupArray[sp].isLightEffected, FunctGroupArray[sp].speciesParams[light_coefft_id], bm->boxes[b].tr[clayer][Light_Pollution_i]);
+    }
+    */
+    
     return ans;
 }
 

@@ -911,7 +911,13 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 					if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][k] != inputData->missing_value){
                        //newwc[b][k][inputData->tracerID] = inputData->dataBuffer[b][k];
                         cur_value = newwc[b][k][inputData->tracerID];
-                        new_value = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k]);
+                        
+                        if(inputData->wgt_coefft < 0) {
+                            new_value = cur_value + inputData->dataBuffer[b][k];
+                        } else {
+                            new_value = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft *
+                                         inputData->dataBuffer[b][k]);
+                        }
                         newwc[b][k][inputData->tracerID] = new_value;
                         
                         inputData->total_input += ((new_value - cur_value) * bp->dz[k]);
@@ -919,7 +925,7 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 						if (!_finite(newwc[b][k][inputData->tracerID])) {
 							quit("%s in %d:%d at time %e is not finite %e\n", inputData->variableName, b, k, bm->dayt, newwc[b][k][inputData->tracerID]);
 						}
-						//fprintf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n", bm->dayt, inputData->variableName, b, k, newwc[b][k][inputData->tracerID], inputData->tleft, inputData->rewind);
+						fprintf(bm->logFile, "Time %e: %s in box %d:%d is set to %e, inputData->tleft= %e, rewind = %d\n", bm->dayt, inputData->variableName, b, k, newwc[b][k][inputData->tracerID], inputData->tleft, inputData->rewind);
 					}
 				}
 				/* Loop through sediment columns */
@@ -928,7 +934,11 @@ void tracerForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPr
 					if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][k + bm->wcnz] != inputData->missing_value){
                         //newsedtr[b][k][inputData->tracerID] = inputData->dataBuffer[b][k + bm->wcnz];
                         cur_value = newsedtr[b][k][inputData->tracerID];
-                        new_value = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k + bm->wcnz]);
+                        if(inputData->wgt_coefft < 0) {
+                            new_value = cur_value + inputData->dataBuffer[b][k + bm->wcnz];
+                        } else {
+                            new_value = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k + bm->wcnz]);
+                        }
                         newsedtr[b][k][inputData->tracerID] = new_value;
                         
                         inputData->total_input += ((new_value - cur_value) * bp->dz[k]);
@@ -1049,7 +1059,11 @@ void resetForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPro
                     if (inputData->missing_value_set == FALSE || inputData->dataBuffer[b][k] != inputData->missing_value){
                        //newwc[b][k][inputData->tracerID] = inputData->dataBuffer[b][k];
                         cur_value = newwc[b][k][inputData->tracerID];
-                        new_value = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k]);
+                        if(inputData->wgt_coefft < 0) {
+                            new_value = cur_value + inputData->dataBuffer[b][k];
+                        } else {
+                            new_value = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k]);
+                        }
                         tol_valueA = (1.0 - inputData->ResetTol) * new_value;
                         tol_valueB = (1.0 + inputData->ResetTol) * new_value;
                         
@@ -1072,7 +1086,11 @@ void resetForcingBM(MSEBoxModel *bm, double ***newwc, double ***newsedtr, PhyPro
                     if(inputData->missing_value_set == FALSE || inputData->dataBuffer[b][k + bm->wcnz] != inputData->missing_value){
                         //newsedtr[b][k][inputData->tracerID] = inputData->dataBuffer[b][k + bm->wcnz];
                         cur_value = newsedtr[b][k][inputData->tracerID];
-                        new_value = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k + bm->wcnz]);
+                        if(inputData->wgt_coefft < 0) {
+                            new_value = cur_value + inputData->dataBuffer[b][k + bm->wcnz];
+                        } else {
+                            new_value = ((1.0 - inputData->wgt_coefft) * cur_value + inputData->wgt_coefft * inputData->dataBuffer[b][k + bm->wcnz]);
+                        }
                         tol_valueA = (1.0 - inputData->ResetTol) * new_value;
                         tol_valueB = (1.0 + inputData->ResetTol) * new_value;
                         

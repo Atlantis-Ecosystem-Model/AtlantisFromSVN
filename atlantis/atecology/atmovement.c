@@ -709,7 +709,7 @@ double Get_Enviro_Move_Scalar(int flag_sensitive_sp, double current_enviro, doub
  */
 void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int ij, k, n, qrt, next_qrt, sp, flagmother, flagsp, /*spjmin, spjmax, spamin = 0, spamax,*/
-    age_mat, sp_ddepend_move, day_part, localised_recruit, sn, rn, den, mig_done, spmigrate, spmigrate_done, bearlive, stage, flagimposecatch, stock_id = -1, spupdatemig, do_debug, recalc_needed, decdis, sp_feed_while_spawn, sp_spawn_now, flagchannel, desired_chrt, nf, flagcontract_sp, qid, lid, ngene, spawn_period, spawn_date, bcohort, temp_sensitive_sp, salt_sensitive_sp, update_larval_distrib, updated_already, test_day, cells_checked, cells_impacted;
+    age_mat, sp_ddepend_move, day_part, sn, rn, den, mig_done, spmigrate, spmigrate_done, bearlive, stage, flagimposecatch, stock_id = -1, spupdatemig, do_debug, recalc_needed, decdis, sp_feed_while_spawn, sp_spawn_now, flagchannel, desired_chrt, nf, flagcontract_sp, qid, lid, ngene, spawn_period, spawn_date, bcohort, temp_sensitive_sp, salt_sensitive_sp, update_larval_distrib, updated_already, test_day, cells_checked, cells_impacted;
 	double ldayt = bm->t / 86400.0;
 	//double migtemp = 86400.0 / dt;
 	int maxij = bm->K_num_stocks_per_sp;
@@ -947,8 +947,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 					/**
                     //if(do_debug2){
-                    if (sp == 33) {
-                        fprintf(llogfp, "Time: %e, Species %s-%d qid: %d Return_Period = %d, Return_Now: %d (num_in_queue: %d, num_in_queue_done: %d)\n", bm->dayt, FunctGroupArray[sp].groupCode, n, qid, MIGRATION[sp].Return_Period[qid], MIGRATION[sp].Return_Now[qid], MIGRATION[sp].num_in_queue, MIGRATION[sp].num_in_queue_done);
+                    if ((sp == 33) || ((sp > 8) && (sp < 12))) {
+                        fprintf(llogfp, "Time: %e, Species %s-%d qid: %d Return_Period = %d, Return_Now: %d (num_in_queue: %d, num_in_queue_done: %d) FinalMigBack: %d DEN: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, qid, MIGRATION[sp].Return_Period[qid], MIGRATION[sp].Return_Now[qid], MIGRATION[sp].num_in_queue, MIGRATION[sp].num_in_queue_done, MIGRATION[sp].Return_Now[qid] + MIGRATION[sp].Return_Period[qid], MIGRATION[sp].DEN[n][qid]);
 					}
                     **/
                     
@@ -969,10 +969,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                         /**
                         //if(do_debug2){
                         if ((sp == 33) || ((sp > 8) && (sp < 12))) {
-                             fprintf(llogfp,"Time: %e, %s-%d mig-%d, MigBack: %d, MigPeriod: %d, FinalMigBack: %d\n",
+                             fprintf(llogfp,"Time: %e, %s-%d mig-%d, MigBack: %d, MigPeriod: %d, FinalMigBack: %d original migDEN: %e\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, stage, qid,
 									MIGRATION[sp].Return_Now[qid], MIGRATION[sp].Return_Period[qid],
-									MIGRATION[sp].Return_Now[qid]+MIGRATION[sp].Return_Period[qid]);
+									MIGRATION[sp].Return_Now[qid]+MIGRATION[sp].Return_Period[qid], MIGRATION[sp].DEN[n][qid]);
 						}
                         **/
 
@@ -989,7 +989,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                         }
                         
                         /**
-						if(do_debug2){
+						//if(do_debug2){
+                        if ((sp == 33) || ((sp > 8) && (sp < 12))) {
                             fprintf(bm->logFile, "Time: %e, %s qid: %d migtime2 = %e, period = %d, migtime = %e, migrateReturn = %d, away = %d with original migDEN: %e stagger_scalar: %e num_stagger: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, qid, migtime2, MIGRATION[sp].Return_Period[qid], migtime, MIGRATION[sp].Return_Now[qid], MIGRATION[sp].Leave_Now[qid], MIGRATION[sp].DEN[n][qid], stagger_scalar, (double)(MIGRATION[sp].num_stagger[qid]));
 						}
                         **/
@@ -1014,7 +1015,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                         /**
                         //if(do_debug2){
                         if ((sp == 33) || ((sp > 8) && (sp < 12))) {
-                            fprintf(bm->logFile,"Time: %e, %s-%d qid: %d totden: %e with mignum_actual: %e mignum: %e migtime2: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, qid,  totden[sp][n], mignum_actual, mignum, migtime2);
+                            fprintf(bm->logFile,"Time: %e, %s-%d qid: %d totden: %e with mignum_actual: %e mignum: %e migtime2: %e survival: %e migDEN now: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, qid,  totden[sp][n], mignum_actual, mignum, migtime2, MIGRATION[sp].survival[qid], MIGRATION[sp].DEN[n][qid]);
                         }
                         **/
                             
@@ -1074,6 +1075,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 MIGRATION[sp].RN[n][qid] = 0.0;
 							}
 							MIGRATION[sp].DEN[n][qid] = 0.0;
+                            
+                            /*
+                            if ((sp == 33) || ((sp > 8) && (sp < 12))) {
+                                fprintf(bm->logFile, "Time: %e reset DEN for %s-%d qid %d to 0 as all migrants exhausted (DEN < 0)\n", bm->dayt, FunctGroupArray[sp].groupCode, n, qid);
+                            }
+                             */
 						}
                         
 						if ((bm->dayt + 2) > (MIGRATION[sp].Return_Now[qid] + MIGRATION[sp].Return_Period[qid])) {
@@ -1082,6 +1089,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 MIGRATION[sp].RN[n][qid] = 0.0;
 							}
 							MIGRATION[sp].DEN[n][qid] = 0.0;
+                            
+                            /*
+                            if ((sp == 33) || ((sp > 8) && (sp < 12))) {
+                                fprintf(bm->logFile, "Time: %e reset DEN for %s-%d qid %d to 0 due to time test - Return_Now: %d, Return_Period: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, n, qid, MIGRATION[sp].Return_Now[qid], MIGRATION[sp].Return_Period[qid]);
+                            }
+                            */
 						}
 
                         
@@ -1166,7 +1179,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			spmigrate = 0;
 			bearlive = 0;
 			flagmother = 0;
-			localised_recruit = 0;
 			sp_amt = 0;
 			this_tot_biom = 0;
 
@@ -1267,7 +1279,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					sp_enviro_depend = 0;
 			}
 
-			localised_recruit = (int) (FunctGroupArray[sp].speciesParams[flaglocalrecruit_id]);
 			bearlive = (int) (FunctGroupArray[sp].speciesParams[flagbearlive_id]);
 			flagmother = (int) (FunctGroupArray[sp].speciesParams[flagmother_id]);
 			sp_feed_while_spawn = (int) (FunctGroupArray[sp].speciesParams[feed_while_spawn_id]);
@@ -2044,7 +2055,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				totad[ngene] = 1.0;
                 
                 update_larval_distrib = 0;
-                if (bearlive || (localised_recruit == at_parent_location) || (localised_recruit == larval_dispersal)) {
+                if (bearlive || (FunctGroupArray[sp].recruitType == at_parent_location) || (FunctGroupArray[sp].recruitType == larval_dispersal)) {
                     update_larval_distrib = 1;
                 }
                 if(update_larval_distrib && bm->enviro_independ_larvae)
@@ -2184,7 +2195,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                     }
                     
 					/* Calculate the larval dispersion matrix  - the . */
-					if (localised_recruit == larval_dispersal)
+					if (FunctGroupArray[sp].recruitType == larval_dispersal)
 						Larval_Dispersal(bm, sp, llogfp);
 				}
 			}
@@ -2222,7 +2233,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 						for (n = 0; n < FunctGroupArray[sp].numGeneTypes; n++) {
 							/* Normalise localised recruitment if necessary */
-							if (bm->norm_larval_distrib && !updated_already && ((bearlive || sp_enviro_depend || (localised_recruit == at_parent_location))
+							if (bm->norm_larval_distrib && !updated_already && ((bearlive || sp_enviro_depend || (FunctGroupArray[sp].recruitType == at_parent_location))
 									|| (!enviro_depend && (totad[n] != 1.0)))
 									&& (bm->dayt == EMBRYO[sp].StartDay[n][EMBRYO[sp].next_recruit]) && (bm->t / 86400.0 > 0.0)) {
 								/* If not temperature dependent (when want to see effect of temperature potentially
@@ -2330,7 +2341,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				} else if (bm->boxes[ij].type != BOUNDARY) {
 					for (n = 0; n < FunctGroupArray[sp].numGeneTypes; n++) {
 						/* Normalise localised recruitment if necessary */
-						if (bm->norm_larval_distrib && !updated_already && ((bearlive || sp_enviro_depend || (localised_recruit == at_parent_location))
+						if (bm->norm_larval_distrib && !updated_already && ((bearlive || sp_enviro_depend || (FunctGroupArray[sp].recruitType == at_parent_location))
 								|| (!enviro_depend && (totad[n] != 1.0))) && (bm->dayt == EMBRYO[sp].StartDay[n][EMBRYO[sp].next_recruit]) && (bm->t / 86400.0 > 0.0)) {
 							/* If not temperature dependent (when want to see effect of temperature potentially
 							 hitting recruits differentially), normalise result - with regard to total population.

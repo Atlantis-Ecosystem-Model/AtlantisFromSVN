@@ -91,6 +91,9 @@ typedef struct {
     int numStocks;                      /**< The number of biological stocks represented in the model in stock_struct arrays */
 
     int HowFar;                         /**< Species level HowFar in case have more movement entries than quarters in the year */
+    
+    int externalReproducer;             /**< Whether the species does external reproduction or not */
+    int recruitType;                    /**< Recruit distribution option */
 
     int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
     int isMobile;						/**< TRUE if the group can move out of current layer (either horizontally or vertically) using movement and migration code */

@@ -663,7 +663,7 @@ typedef enum {
 
 #define independent_recruit_distrib 0
 #define at_parent_location 1
-#define external_reprod 2
+#define external_recruit 2
 #define larval_dispersal 3
 
 #define intersp_linear 1

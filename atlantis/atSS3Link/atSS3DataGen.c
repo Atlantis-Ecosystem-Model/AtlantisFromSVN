@@ -165,7 +165,6 @@ void FindWhichData(MSEBoxModel *bm, int groupIndex, int iyr) {
  *****************************************************************************/
 void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
     int ij, k, cohort, r_id, sn, rn, den, stock_id;
-    int localised_recruit = (int) (FunctGroupArray[groupIndex].speciesParams[flaglocalrecruit_id]);
     int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
     int Nstocks = FunctGroupArray[groupIndex].numStocks;
     double this_SSB = bm->tot_SSB[groupIndex] * bm->X_CN * mg_2_kg;
@@ -192,7 +191,7 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
         // Find SSB from scatch
         for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohortsXnumGenes; cohort++) {
             // Biomass outside the model domain
-            if (localised_recruit == external_reprod) {
+            if (FunctGroupArray[groupIndex].recruitType == external_recruit) {
                 for (ij = MIGRATION[groupIndex].num_in_queue_done; ij < MIGRATION[groupIndex].num_in_queue; ij++) {
                     this_SSB += (MIGRATION[groupIndex].RN[cohort][ij] + MIGRATION[groupIndex].SN[cohort][ij]) * MIGRATION[groupIndex].DEN[cohort][ij] * bm->X_CN * mg_2_kg;
                     bm->tot_SSB[groupIndex] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;

@@ -453,8 +453,8 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		for (k = 0; k < numfstatvar; k++)
 			pBox->fishstat[k] = boxLayerInfo->localFishTracers[k]; /* To fisheries statistics */
 	}
-
-	/** Now process sediment layers not in contact with water. **/
+    
+    /** Now process sediment layers not in contact with water. **/
 	if (!oceanic_only) {
 		FlagModel = 2;
 
@@ -499,8 +499,8 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			for (k = 0; k < numfstatvar; k++)
 				pBox->fishstat[k] = boxLayerInfo->localFishTracers[k]; /* To fisheries statistics */
 		}
-
-		/** Now process epibenthic layer and adjacent water and sediment layers. **/
+        
+        /** Now process epibenthic layer and adjacent water and sediment layers. **/
 		FlagModel = 3;
 
 		/** Get data at the bottom cell in water column **/
@@ -600,8 +600,8 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			pBox->diagnost[k] = boxLayerInfo->localDiagTracers[k]; /* To diagnostics */
 		for (k = 0; k < numfstatvar; k++)
 			pBox->fishstat[k] = boxLayerInfo->localFishTracers[k]; /* To fisheries statistics */
-
-		/** Now process ice layers. ****************************************************************************************/
+        
+        /** Now process ice layers. ****************************************************************************************/
 		if(bm->ice_on) {
 			FlagModel = 4;
 
@@ -875,13 +875,14 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int flagModel, double
  */
 static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *tracerArray, double *fluxArray, int numVariables, int offset, double tsz, double dtsz,
 		FILE *llogfp) {
-	int ij;
+	int ij, recheck;
 	double old_local_pool;
 	double dtstep = 0;
 
 	/** Dynamic integration **/
 	/* Use one-step method to integrate all dynamic variables */
 	for (ij = 0; ij < numVariables; ij++) {
+        recheck = 0;
         
         /**
         if((bm->dayt < 1.0) && (bm->current_box == 1) && (bm->current_layer == 0)) {
@@ -956,6 +957,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
         */
         
         if ((Contamflag[offset + ij] > 0) && ((old_local_pool > 0) || (fluxArray[ij] > 0))){
+            recheck = 1;
             fprintf(llogfp, "Time: %e in box %d-%d, Integrate_Tracer_Variables tracer %d - %s is %e it_count = %d (old_pool: %e, flux: %e, dtsz: %e)\n",
                     bm->dayt, bm->current_box, bm->current_layer, ij, Varname[offset + ij], tracerArray[ij], it_count, old_local_pool, fluxArray[ij], dtsz);
         }
@@ -995,13 +997,15 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
             fprintf(llogfp, "Time: %e in box %d-%d, Integrate_Tracer_Variables tracer %d - %s is now %e (basically negatives removed)\n",
                     bm->dayt, bm->current_box, bm->current_layer, ij, Varname[offset + ij], tracerArray[ij]);
         }
+        **/
         
-		if(bm->checkstart <= bm->dayt){
+		//if(bm->checkstart <= bm->dayt){
         //if ((offset + ij) == 999)
+        if (recheck) {
 			fprintf(llogfp,"day %e, box %d-%d id: %d %s: local_pool:%.20f, netflux:%.20f, (it_count %d, old_pool: %e, flux: %e, dt: %e)\n", bm->dayt, bm->current_box,
 				bm->current_layer, offset + ij, Varname[offset + ij], tracerArray[ij], fluxArray[ij], it_count, old_local_pool, fluxArray[ij], dtstep);
 		}
-		**/
+		/**/
 	}
 	// If appropriate make sure Rugosity hasn't exploded
 	if(flagModel == WC && bm->track_rugosity_arag == TRUE && !bm->containsCoral){
@@ -1011,7 +1015,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
         //fprintf(llogfp,"Integrate_Tracer_Variables: Time: %e box%d-%d Rugosity: %e\n", bm->dayt, bm->current_box, bm->current_layer, tracerArray[Rugosity_i]);
         
 	}
-
+    
 }
 /**
  *	\brief Set the localWCTracers and tracerFlux values.

@@ -620,6 +620,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
     if (bm->vert_mix == 1){
          if (bm->use_VertMixfiles)
              tracerForcingBM(bm, newwctr, newsedtr, &(bm->VertMixinput));
+        
 		vertical_mixing(bm, newwctr);
     }
 
@@ -657,9 +658,6 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
     /* Force other tracers */
 	if (bm->use_forceTracers) {
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
-            
-            fprintf(bm->logFile, "Time: %e %s curFile: %d use_rest: %d\n", bm->dayt, bm->forceTracerInput[tracerIndex].variableName, bm->forceTracerInput[tracerIndex].curFile, bm->forceTracerInput[tracerIndex].use_resets[bm->forceTracerInput[tracerIndex].curFile]);
-            
             if (!bm->forceTracerInput[tracerIndex].use_resets[bm->forceTracerInput[tracerIndex].curFile]) {
                 tracerForcingBM(bm, newwctr, newsedtr, &(bm->forceTracerInput[tracerIndex]));
             } else {
@@ -688,7 +686,6 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***n
 	if (bm->t >= bm->inputs_toutNext){
 		bm->inputs_toutNext = bm->t + bm->inputs_tout;
 	}
-
 }
 
 void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg) {

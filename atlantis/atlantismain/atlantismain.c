@@ -192,6 +192,7 @@ int verbose = 0;
 int fishtest = 0;
 int killed = 0;
 int do_biology = 0;
+int do_migration = 0;
 int do_physics = 0;
 int do_assess = 0;
 int do_manage = 0;
@@ -225,8 +226,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 	/* Check the time */
 	Ecology_Time_Check(bm, bm->t, bm->dt, logfp);
-
-    /* Print current time */
+    
+     /* Print current time */
 	printf("t = %.10g, hd.t = %.10g, TofY: %d, %% Done: %f\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY, 100.0 * bm->t/ bm->tstop);
 	if (verbose > 1)
 		fprintf(logfp, "t = %.10g, hd.t = %.10g, TofY: %d\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY);
@@ -313,7 +314,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		while (bm->tfishout < bm->t + bm->dt / 2.0)
 			bm->tfishout += bm->toutfinc;
 	}
-
+    
     /* Copy MSEBoxModel values to new values - I can use memcpy
 	 * here as the arrays are allocated with my routines which
 	 * guarantee contiguous memory
@@ -357,7 +358,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		 */
 		Ecology_Output_Mort_Estimates(bm, logfp);
 		Ecology_Output_Mort_Per_Pred_Estimates(bm, logfp);
-
+        
 		if (bm->flag_fisheries_on) {
 			//printf("Call annual fisheries, management and economics related things (if appropriate)\n");
 
@@ -373,6 +374,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 				Economic_Annual(bm, logfp);
 			Harvest_Annual_Reset(bm, logfp);
 		}
+
 	}
 
     /* Calculate total effort */
@@ -400,7 +402,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Harvest_Skip_biology(bm, logfp);
 		}
 	}
-
+    
     if (do_biology) {
 
         /* Annual biological events such as spawning and migration dates set */
@@ -411,18 +413,18 @@ int runNextTimeStep(MSEBoxModel *bm){
 
 			Ecology_Annual(bm, logfp);
 		}
-
+        
         if (verbose > 1)
 			printf("Call update of cohorts\n");
 
         /* Do any maturity updating */
 		Ecology_Update_Invert_Cohorts(bm, logfp);
-
+        
         Ecology_Update_Vertebrate_Cohorts(bm, logfp);
-
+        
         /* Update any scaled values such as growth rates */
 		Ecology_Update_Scaled_Values(bm);
-
+        
         if (verbose > 1)
             printf("Call migration of vertebrates\n");
 
@@ -433,7 +435,7 @@ int runNextTimeStep(MSEBoxModel *bm){
         }
 
 		Ecology_Invading_Species(bm, bm->dt, logfp);
-
+        
         if (fishtest) {
 			Ecology_Test_Fish_Total(bm, newwctr, newlandtr, use_bm, "After vertebrate movement", logfp);
 		}
@@ -494,7 +496,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 	 check_vals(&bm,newwctr,bm->wcnz,"water, after biology\n");
 	 check_vals(&bm,newsedtr,bm->sednz,"sediment, after biology\n");
 	 */
-
+    
     if (verbose > 1)
 		printf("Call physics\n");
 
@@ -837,6 +839,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
                     Util_Usage();
                 strncpy(bm->migrationIfname, *++argv, BMSLEN);
                 argc--;
+                do_migration = 1;
                 break;
             case 'w':
 				if (argc < 2)
@@ -945,6 +948,12 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		strcat(bm->params, s);
 		sprintf(s, " -h %s", bm->fishprmIfname);
 		strcat(bm->params, s);
+        
+        if (do_migration) {
+            sprintf(s, " -m %s", bm->migrationIfname);
+            strcat(bm->params, s);
+        }
+        
 		if (do_assess) {
 			char sa[STRLEN];
 			sprintf(sa, " -a %s", bm->assessprmIfname);
@@ -1846,7 +1855,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->FISHERYprms = Util_Alloc_Init_2D_Double(tot_fisheries_prms, bm->K_num_fisheries, 0.0);
 	/* Species specific fishery parameters */
 	bm->SP_FISHERYprms = Util_Alloc_Init_3D_Double(tot_sp_specif_fishing_prms, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
-
+   
 	/* Set up arrays for fisheries processes and parameters. */
 	if (bm->K_num_reg > bm->K_num_stocks_per_sp)
 		nreg = bm->K_num_reg;
