@@ -88,7 +88,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "Provided_Parental_Care", flagmother_id, "^flagmother", integer_check, 1.0, SP_VERTS },
 		{ "Recruitment_Function", flagrecruit_id, "^flagrecruit", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_RECPEAK", flagrecpeak_id, "^flagrecpeak", integer_check, 1.0, SP_VERTS },
-		{ "FLAG_LOCALRECRUIT", flaglocalrecruit_id, "^flaglocalrecruit", integer_check, 1.0, SP_AGE_STRUCTURED },
+		//{ "FLAG_LOCALRECRUIT", flaglocalrecruit_id, "^flaglocalrecruit", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_Stocking", flagstocking_id, "^flagstocking", binary_check, 1.0, SP_AGE_STRUCTURED },
         { "FLAG_PlusGroup", flagkeep_plusgroup_id, "^flagkeep_plusgroup", binary_check, 1.0, SP_AGE_STRUCTURED },
 		{ "Recruitment_Function_PERIOD", Recruit_Period_id, "^Recruit_Period", integer_check, 1.0, SP_AGE_STRUCTURED },

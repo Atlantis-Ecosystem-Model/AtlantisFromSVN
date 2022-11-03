@@ -247,7 +247,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[flagplankfish_id], "%s", "flagplankfish");
 	sprintf(paramStrings[flagrecruit_id], "%s", "flagrecruit");
 	sprintf(paramStrings[flagrecpeak_id], "%s", "flagrecpeak");
-	sprintf(paramStrings[flaglocalrecruit_id], "%s", "flaglocalrecruit");
+	//sprintf(paramStrings[flaglocalrecruit_id], "%s", "flaglocalrecruit");
 	sprintf(paramStrings[flagbearlive_id], "%s", "flagbearlive");
 	sprintf(paramStrings[flagmother_id], "%s", "flagmother");
 	sprintf(paramStrings[feed_while_spawn_id], "%s", "feed_while_spawn");

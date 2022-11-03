@@ -3277,11 +3277,11 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 			"only moderate variation in year class strength possible, mainly for top predators with few young per reproductive event, relative strength set using recruitRangeFlat");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "very strong year classes possible, relative strength set using recruitRange");
 
-	node = Create_Species_ParamXML(bm, fileName, fp, groupingNode, flaglocalrecruit_id, "Local recruitment", "", XML_TYPE_INTEGER, "0");
-	lookupNode = Util_XML_Create_Lookup_Node(node);
-	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "independent distribution");
-	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "demersal and piscivorous fish recruit at parental locations");
-	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "external reproduction");
+	//node = Create_Species_ParamXML(bm, fileName, fp, groupingNode, flaglocalrecruit_id, "Local recruitment", "", XML_TYPE_INTEGER, "0");
+	//lookupNode = Util_XML_Create_Lookup_Node(node);
+	//Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "independent distribution");
+	//Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "demersal and piscivorous fish recruit at parental locations");
+	//Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "external reproduction");
 
     Create_Species_ParamXML(bm, fileName, fp, groupingNode, flagstocking_id, "Flag indicating whether stocking recruits or not", "", XML_TYPE_BOOLEAN, "0");
     

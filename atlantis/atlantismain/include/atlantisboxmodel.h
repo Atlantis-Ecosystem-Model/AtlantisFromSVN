@@ -1632,7 +1632,7 @@ typedef enum {
 	BBscale_id,
     flagq10eff_id,
     flagq10receff_id,
-	flaglocalrecruit_id,
+	//flaglocalrecruit_id,
 	flagbearlive_id,
 	flagmother_id,
 	E1orig_id,

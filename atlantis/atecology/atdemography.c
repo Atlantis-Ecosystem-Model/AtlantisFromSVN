@@ -1904,7 +1904,7 @@ void Find_Final_Recruit_Distribution(MSEBoxModel *bm, int species, double enviro
 			 */
 			break;
 		default:
-			quit("No such flaglocalrecruit defined for vertebrates (%d) - value must be between 0 and 3 currently\n", FunctGroupArray[species].recruitType);
+			quit("No such recruitType defined for vertebrates (%d) - value must be between 0 and 3 currently\n", FunctGroupArray[species].recruitType);
 			break;
 		}
 
@@ -4731,7 +4731,7 @@ void Find_Final_Invert_Recruit_Distribtuion(MSEBoxModel *bm, int species, int ng
 			 */
 			break;
 		default:
-			quit("No such flaglocalrecruit defined for vertebrates (%d) - value must be between 0 and 3 currently\n", FunctGroupArray[species].recruitType);
+			quit("No such recruitType defined for vertebrates (%d) - value must be between 0 and 3 currently\n", FunctGroupArray[species].recruitType);
 			break;
 		}
 		/*
