@@ -229,8 +229,8 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	}
     
 	/******* Calculate average current catch and discard rate - from catch data *******/
-    if (bm->dayt > 10584)
-        printf("About to do tier averages\n");
+    //if (bm->dayt > 10584)
+    //    printf("About to do tier averages\n");
 
     if (tier > tier0)
         Tier_averages(bm, species, year, tier, &current_catch, &discard_rate, llogfp);

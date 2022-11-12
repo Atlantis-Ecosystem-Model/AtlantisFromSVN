@@ -4235,6 +4235,7 @@ void Create_Migration_Arrays(MSEBoxModel *bm, FILE *llogfp) {
         if(FunctGroupArray[sp].multiyr_mig) {
             maxnum = (nyears * FunctGroupArray[sp].multiyr_mig * FunctGroupArray[sp].numStages * (FunctGroupArray[sp].num_migrate + 1));  // Extra one to allow for species where returns in first year are due to migrations before the model began
             use_nyears = nyears;
+            FunctGroupArray[sp].MaxNumMig = maxnum;
             
             //warn("maxnum set to %d for %s - as nyears: %d, multiyr_mig: %d, num_migrate: %d\n", maxnum, FunctGroupArray[sp].groupCode, nyears, FunctGroupArray[sp].multiyr_mig, FunctGroupArray[sp].num_migrate);
         }
@@ -4288,6 +4289,8 @@ void Create_Migration_Arrays(MSEBoxModel *bm, FILE *llogfp) {
         MIGRATION[sp].yrs_to_age_pre_model = Util_Alloc_Init_1D_Int(maxnum, 0);
         MIGRATION[sp].end_pt = Util_Alloc_Init_1D_Int(maxnum, 0);
         
+        MIGRATION[sp].RecruitQueueMatch = Util_Alloc_Init_1D_Int(maxnum, 0);
+        
         // Parameter files
         MIGRATION[sp].Box_Prm = Util_Alloc_Init_3D_Double(num_migs, FunctGroupArray[sp].numStages, bm->nbox, 0);
         MIGRATION[sp].StartDay_Prm = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
@@ -4300,9 +4303,9 @@ void Create_Migration_Arrays(MSEBoxModel *bm, FILE *llogfp) {
         MIGRATION[sp].survival_Prm = Util_Alloc_Init_2D_Double(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].growth_Prm = Util_Alloc_Init_2D_Double(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].returnstock_Prm = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
-        MIGRATION[sp].Stagger_Prm= Util_Alloc_Init_3D_Int(2, num_migs, FunctGroupArray[sp].numStages, 0);
+        MIGRATION[sp].Stagger_Prm = Util_Alloc_Init_3D_Int(2, num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].all_go_Prm = Util_Alloc_Init_2D_Int(num_migs, cohort, 0);
-        
+                
     }
 
     return;

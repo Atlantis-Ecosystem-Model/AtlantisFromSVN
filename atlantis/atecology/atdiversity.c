@@ -928,6 +928,8 @@ void Apply_Evol_Scalar(MSEBoxModel *bm, int species, int cohort, int ntrait, dou
             
             if (FunctGroupArray[species].scaled_FSPB[cohort] > 1.0)
                 FunctGroupArray[species].scaled_FSPB[cohort] = 1.0;
+            
+            fprintf(bm->logFile, "Time %e DANGER DANGER DANGER How did you get here? %s-%d has scaled_FSPB: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, FunctGroupArray[species].scaled_FSPB[cohort]);
 		}
 		break;
 	case reproduce_trait_id:  	/* Reproductive investment - TODO: Will need to make this have a genetic component */

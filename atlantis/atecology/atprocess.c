@@ -1897,7 +1897,9 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 			// Invertebrates dealt with explicitly below using FishingResults call
             // Also now += as should already be zeroed elsewhere (and if not its because not used yet)
             
-            //fprintf(llogfp,"Time: %e %s has dead: %e and numDead from fishing: %e\n", bm->dayt, FunctGroupArray[guild].groupCode, FunctGroupArray[guild].dead[cohort], numDead);
+            if (guild == 33) {
+                fprintf(llogfp,"Time: %e %s has dead: %e and numDead from fishing: %e\n", bm->dayt, FunctGroupArray[guild].groupCode, FunctGroupArray[guild].dead[cohort], numDead);
+            }
 		}
 		
 		boxLayerInfo->DetritusProd[WC][DCdet_id] += biomassToDL;   // This differs to the original code, which added it with each fishery but that was a bug

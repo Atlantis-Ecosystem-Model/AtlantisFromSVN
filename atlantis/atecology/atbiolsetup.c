@@ -1097,6 +1097,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
         if( FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED ||FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
         	for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
         		FunctGroupArray[sp].scaled_FSPB[cohort] = FunctGroupArray[sp].FSPB[cohort];
+                
+                fprintf(bm->logFile, "Init %s-%d has scaled_FSPB: %e\n", FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].scaled_FSPB[cohort]);
         	}
         }
         
@@ -2442,6 +2444,7 @@ void Free_Migration(MSEBoxModel *bm) {
             
             i_free1d(MIGRATION[sp].yrs_to_age_pre_model);
             i_free1d(MIGRATION[sp].end_pt);
+            i_free1d(MIGRATION[sp].RecruitQueueMatch);
             
             // Parameter vectors
             free3d(MIGRATION[sp].Box_Prm);
@@ -2456,6 +2459,7 @@ void Free_Migration(MSEBoxModel *bm) {
             free2d(MIGRATION[sp].growth_Prm);
             i_free2d(MIGRATION[sp].returnstock_Prm);
             i_free3d(MIGRATION[sp].Stagger_Prm);
+            i_free2d(MIGRATION[sp].all_go_Prm);
         }
 	}
 
@@ -3586,7 +3590,11 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 
 		EMBRYO[sp].Larvae = Util_Alloc_Init_3D_Double(max_num, FunctGroupArray[sp].numGeneTypes, num_stocks, 0.0);
 		EMBRYO[sp].num_recruits = Util_Alloc_Init_4D_Double(max_num, FunctGroupArray[sp].numGeneTypes, bm->wcnz, bm->nbox, 0);
+        
+        // Relevant EMBRYO alignment with MIGRATION array counter
+        EMBRYO[sp].migIDmatch = Util_Alloc_Init_1D_Int(max_num, 0);
 
+        
 	}
 
 }

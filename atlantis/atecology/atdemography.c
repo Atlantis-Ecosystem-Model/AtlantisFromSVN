@@ -401,13 +401,14 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					need_matupdate = 1;
 				}
                 
-                /**
-				if (do_debug && (bm->which_check == species)) {
+                /**/
+				//if (do_debug && (bm->which_check == species)) {
                 //if ((FunctGroupArray[species].groupType == MAMMAL) || (FunctGroupArray[species].groupType == FISH_INVERT)) {
+                if ((species == 26) || (species == 35) || (species == 64)) {
 					fprintf(llogfp, "Time: %e, box%d-%d, %s overall_checkday: %d, recruit_now: %d\n", bm->dayt, bm->current_box, bm->current_layer,
 							FunctGroupArray[species].groupCode, overall_checkday, EMBRYO[species].recruiting_now);
 				}
-                **/
+                /**/
 
 				/* If first day that recruits arriving calculate new age distribution
 				 (anticipating all future arrivals so working with static figures not
@@ -1052,18 +1053,18 @@ void Apply_Semelparous_Deaths(MSEBoxModel *bm, int species, int do_debug, int se
             /* If semelparous external reproduction */
             if (semelparous_migrants) {
                 for (qid = MIGRATION[species].num_in_queue_done; qid < MIGRATION[species].num_in_queue; qid++) {
-                    //fprintf(llogfp,"Time: %e %s-%d qid: %d has starting MIGRATION_den_expect: %e", bm->dayt, FunctGroupArray[species].groupCode, cohort, qid,  MIGRATION[species].DEN[cohort][qid]);
+                    fprintf(llogfp,"Time: %e %s-%d qid: %d has starting MIGRATION_den_expect: %e", bm->dayt, FunctGroupArray[species].groupCode, cohort, qid,  MIGRATION[species].DEN[cohort][qid]);
                 
                     MIGRATION[species].DEN[cohort][qid] *= (1.0 - FunctGroupArray[species].scaled_FSPB[cohort]);
                 
-                    //fprintf(llogfp," ending: %e as scaled_FSPB: %e\n", MIGRATION[species].DEN[cohort][qid], FunctGroupArray[species].scaled_FSPB[cohort]);
+                    fprintf(llogfp," ending: %e as scaled_FSPB: %e\n", MIGRATION[species].DEN[cohort][qid], FunctGroupArray[species].scaled_FSPB[cohort]);
                 }
             }
 
     
             /* If semelparous reproduction internal to the model domain */
             if (semelparous_parents) {
-                //fprintf(llogfp,"Time: %e %s-%d current_box: %d has DEN: %e and shiftDEN: %e ", bm->dayt, FunctGroupArray[species].groupCode, cohort, bm->current_box, VERTinfo[species][cohort][DEN_id], shiftVERT[species][cohort][DEN_id]);
+                fprintf(llogfp,"Time: %e %s-%d current_box: %d has DEN: %e and shiftDEN: %e ", bm->dayt, FunctGroupArray[species].groupCode, cohort, bm->current_box, VERTinfo[species][cohort][DEN_id], shiftVERT[species][cohort][DEN_id]);
             
                 /* In case need to do aging correct adult abundance directly */
                 VERTinfo[species][cohort][DEN_id] *= (1.0 - FunctGroupArray[species].scaled_FSPB[cohort]);
@@ -1074,7 +1075,7 @@ void Apply_Semelparous_Deaths(MSEBoxModel *bm, int species, int do_debug, int se
                  shiftVERT[species][cohort][DEN_id] = VERTinfo[species][cohort][DEN_id];
                  shiftVERTON[species][cohort]++;
             
-                //fprintf(llogfp," DEN ending: %e shift ending: %e as scaled_FSPB: %e\n", VERTinfo[species][cohort][DEN_id], shiftVERT[species][cohort][DEN_id], FunctGroupArray[species].scaled_FSPB[cohort]);
+                fprintf(llogfp," DEN ending: %e shift ending: %e as scaled_FSPB: %e\n", VERTinfo[species][cohort][DEN_id], shiftVERT[species][cohort][DEN_id], FunctGroupArray[species].scaled_FSPB[cohort]);
 
             }
         }
@@ -1646,111 +1647,96 @@ double Get_Recruit_Size_Forcing(MSEBoxModel *bm, int species, int do_debug, FILE
 void Recruit_Migration(MSEBoxModel *bm, int species, int wclayer, int stock_id, int do_debug, FILE *llogfp) {
 
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
-	int ngene = 0, mid, lid, recruit_outside, stage, narrive, direct_recruit_entry;
+	int ngene = 0, mid, lid, recruit_outside, direct_recruit_entry;
 	int thisday = 0;
     double oldDEN, oldSN, oldRN, embryo_recruits, orig_den;
 	double KWSR_sp = FunctGroupArray[species].speciesParams[KWSR_id];
 	double KWRR_sp = FunctGroupArray[species].speciesParams[KWRR_id];
     int larval_queue_extension = FunctGroupArray[species].speciesParams[larval_queue_extension_id];
-    int cohort_recruit_entry = FunctGroupArray[species].speciesParams[cohort_recruit_entry_id];
+    //int cohort_recruit_entry = FunctGroupArray[species].speciesParams[cohort_recruit_entry_id];
     
     fprintf(bm->logFile, "Time: %e %s box%d-%d numGeneTypes: %d Recruit_Migration recruitType: %d num_in_queue: %d\n",  bm->dayt, FunctGroupArray[species].groupCode, bm->current_box, bm->current_layer, sp_numGeneTypes, FunctGroupArray[species].recruitType, MIGRATION[species].num_in_queue);
 
-    for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
-        
-        narrive = cohort_recruit_entry * sp_numGeneTypes + ngene;
-        
-        if (bm->flag_modify_KWSR) {
-            KWSR_sp = Get_Recruit_Size_Forcing(bm, species, do_debug, llogfp);
-            KWRR_sp = KWSR_sp * FunctGroupArray[species].X_RS[ngene];
-        }
+    if(FunctGroupArray[species].externalReproducer || (FunctGroupArray[species].recruitType == external_recruit)) {
+        if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
 
-		if(FunctGroupArray[species].externalReproducer) {
-			if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
-				/* If recruit outside model area and in first dynamic box then update
-				 the Migration array */
-				//for (mid = MIGRATION[species].num_in_queue_done; mid < MIGRATION[species].num_in_queue; mid++) {
+            for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
                 for (mid = 0; mid < MIGRATION[species].num_in_queue; mid++) {
-					recruit_outside = 0;
-
-                    thisday = EMBRYO[species].StartDay[ngene][EMBRYO[species].next_recruit];
-                    stage = FunctGroupArray[species].cohort_stage[ngene];
-                    
-                    /**/
-                    //if(do_debug) {
-                        fprintf(bm->logFile, "Time: %e %s stage %d mid: %d Return_Now = %d, Leave_Now = %d, thisday: %d\n",  bm->dayt, FunctGroupArray[species].groupCode, stage, mid, MIGRATION[species].Return_Now[mid], MIGRATION[species].Leave_Now[mid], thisday);
-                    //}
-                    /**/
-
-                    /**/
-                    if (thisday < MIGRATION[species].Leave_Now[mid])
-                        continue; // Skip ahead if haven't gotten this far in time yet
-                    if ( thisday > MIGRATION[species].Return_Now[mid])
-                        continue; // Skip ahead if time is alredy past the migration time
-                    /**/
-                    
-                    /* Outside the model when recruitment happens */
-                    if ((MIGRATION[species].Return_Now[mid] >= thisday) && (MIGRATION[species].Leave_Now[mid] <= thisday)) {
-                        recruit_outside = 1;
-                        FunctGroupArray[species].speciesParams[recruit_outside_id] = 1;
-                    }
-                    
-                    if (MIGRATION[species].Leave_Now[mid] > thisday) // No point checking these as yet to happen
-                        continue;
-
-                    if (MIGRATION[species].start_return_chrt[mid] > narrive) {
-                        // Need to directly return the recruits as otherwise skip a year due to cohort recruits would be added to aging too fast for recruits to keep up (i.e. would being added to cohort 0 but that cohort will not come back as 0 but 1 so get mismatch)
-                        FunctGroupArray[species].speciesParams[direct_recruit_entry_id] = 1;
-                        direct_recruit_entry = 1;
-                    } else {
-                        // Do nothing as will be all handled below
-                        FunctGroupArray[species].speciesParams[direct_recruit_entry_id] = 0;
-                        direct_recruit_entry = 0;
-                    }
-                    
-                    /**/
-                    //if(do_debug) {
-                        fprintf(bm->logFile, "Time: %e %s-%d mid: %d recruit_outside = %d, MIGRATION.recruit = %e (leave: %d return: %d start_return_chrt: %d narrive: %d direct_recruit_entry: %e)\n",  bm->dayt, FunctGroupArray[species].groupCode, ngene, mid, recruit_outside, MIGRATION[species].recruit[ngene][mid], MIGRATION[species].Leave_Now[mid], MIGRATION[species].Return_Now[mid], MIGRATION[species].start_return_chrt[mid], narrive, FunctGroupArray[species].speciesParams[direct_recruit_entry_id]);
-                    //}
-                    /**/
-                    
-					if (recruit_outside && (!direct_recruit_entry)) {
-						oldDEN = MIGRATION[species].DEN[ngene][mid];
-						oldSN = MIGRATION[species].SN[ngene][mid];
-						oldRN = MIGRATION[species].RN[ngene][mid];
-                        
-                        embryo_recruits = 0.0;
-                        if(larval_queue_extension) {
-                            for (lid = 0; lid < larval_queue_extension; lid++) {
-                                embryo_recruits += EMBRYO[species].Larvae[stock_id][ngene][lid];
-                                EMBRYO[species].Larvae[stock_id][ngene][lid] = 0;
-                            }
-                            // Reset larval_queue_extension so not called in subsequent years
-                            if (stock_id == (FunctGroupArray[species].numStocks - 1)) {
-                                FunctGroupArray[species].speciesParams[larval_queue_extension_id] = 0;
-                            }
+                    if (MIGRATION[species].RecruitQueueMatch[mid] > 0) {
+                        if (bm->flag_modify_KWSR) {
+                            KWSR_sp = Get_Recruit_Size_Forcing(bm, species, do_debug, llogfp);
+                            KWRR_sp = KWSR_sp * FunctGroupArray[species].X_RS[ngene];
                         }
 
-						if((MIGRATION[species].recruit[ngene][mid] > 0.0) || (embryo_recruits)) {
-                            orig_den = MIGRATION[species].DEN[ngene][mid];
-                            MIGRATION[species].DEN[ngene][mid] += (MIGRATION[species].recruit[ngene][mid] + embryo_recruits); // As all in youngest cohort maps to ngene not cohort in Migration
-                            //MIGRATION[species].recruit[ngene][mid] = EMBRYO[species].BulkRecruits[ngene] * enviro_scalar;
-                            
-                            // Update size here too - used to reset to KMIG each year, but that is erroneous
-                            MIGRATION[species].SN[ngene][mid] = (oldSN * oldDEN + KWSR_sp *	MIGRATION[species].recruit[ngene][mid]) /
-                                (MIGRATION[species].recruit[ngene][mid] + oldDEN + small_num);
-                            MIGRATION[species].RN[ngene][mid] = (oldRN * oldDEN + KWRR_sp *	MIGRATION[species].recruit[ngene][mid]) /
-                                (MIGRATION[species].recruit[ngene][mid] + oldDEN + small_num);
-                            
-                            fprintf(bm->logFile, "Time: %e %s-%d mid: %d now MigDEN: %e as MIGrecruit: %e MigYOY: %e embryo_recruits: %e with SN: %e and RN: %e\n", bm->dayt, FunctGroupArray[species].groupCode, ngene, mid, MIGRATION[species].DEN[ngene][mid], MIGRATION[species].recruit[ngene][mid], MIGRATION[species].MigYOY[ngene][mid], embryo_recruits, MIGRATION[species].SN[ngene][mid], MIGRATION[species].RN[ngene][mid]);
+                        /* If recruit outside model area and in first dynamic box then update the Migration array */
+                        recruit_outside = 0;
 
-                            // Reset now passed across
-                            MIGRATION[species].recruit[ngene][mid] = 0;
+                        thisday = EMBRYO[species].StartDay[ngene][EMBRYO[species].next_recruit];
+                    
+                        /**/
+                        //if(do_debug) {
+                            fprintf(bm->logFile, "Time: %e %s mid: %d Return_Now = %d, Leave_Now = %d, thisday: %d\n",  bm->dayt, FunctGroupArray[species].groupCode, mid, MIGRATION[species].Return_Now[mid], MIGRATION[species].Leave_Now[mid], thisday);
+                        //}
+                        /**/
+
+                        /**/
+                        if (thisday < MIGRATION[species].Leave_Now[mid])
+                            continue; // Skip ahead if haven't gotten this far in time yet
+                        if ( thisday > MIGRATION[species].Return_Now[mid])
+                            continue; // Skip ahead if time is alredy past the migration time
+                        /**/
+                    
+                        /* Outside the model when recruitment happens */
+                        if ((MIGRATION[species].Return_Now[mid] >= thisday) && (MIGRATION[species].Leave_Now[mid] <= thisday)) {
+                            recruit_outside = 1;
+                            FunctGroupArray[species].speciesParams[recruit_outside_id] = 1;
+                            FunctGroupArray[species].speciesParams[direct_recruit_entry_id] = 1;
+                            direct_recruit_entry = 1;
+                        }
+                                        
+                        /**/
+                        //if(do_debug) {
+                        if ((species == 26) || (species == 35) || (species == 64)) {
+                            fprintf(bm->logFile, "Time: %e %s-%d mid: %d recruit_outside = %d, MIGRATION.recruit = %e (leave: %d return: %d start_return_chrt: %d direct_recruit_entry: %e)\n",  bm->dayt, FunctGroupArray[species].groupCode, ngene, mid, recruit_outside, MIGRATION[species].recruit[ngene][mid], MIGRATION[species].Leave_Now[mid], MIGRATION[species].Return_Now[mid], MIGRATION[species].start_return_chrt[mid], FunctGroupArray[species].speciesParams[direct_recruit_entry_id]);
+                        }
+                        /**/
+                    
+                        if (recruit_outside && (!direct_recruit_entry)) {
+                            oldDEN = MIGRATION[species].DEN[ngene][mid];
+                            oldSN = MIGRATION[species].SN[ngene][mid];
+                            oldRN = MIGRATION[species].RN[ngene][mid];
+                        
+                            embryo_recruits = 0.0;
+                            if(larval_queue_extension) {
+                                for (lid = 0; lid < larval_queue_extension; lid++) {
+                                    embryo_recruits += EMBRYO[species].Larvae[stock_id][ngene][lid];
+                                    EMBRYO[species].Larvae[stock_id][ngene][lid] = 0;
+                                }
+                                // Reset larval_queue_extension so not called in subsequent years
+                                if (stock_id == (FunctGroupArray[species].numStocks - 1)) {
+                                    FunctGroupArray[species].speciesParams[larval_queue_extension_id] = 0;
+                                }
+                            }
+
+                            if((MIGRATION[species].recruit[ngene][mid] > 0.0) || (embryo_recruits)) {
+                                orig_den = MIGRATION[species].DEN[ngene][mid];
+                                MIGRATION[species].DEN[ngene][mid] += (MIGRATION[species].recruit[ngene][mid] + embryo_recruits); // As all in youngest cohort maps to ngene not cohort in Migration
+                                //MIGRATION[species].recruit[ngene][mid] = EMBRYO[species].BulkRecruits[ngene] * enviro_scalar;
+                            
+                                // Update size here too - used to reset to KMIG each year, but that is erroneous
+                                MIGRATION[species].SN[ngene][mid] = (oldSN * oldDEN + KWSR_sp *	MIGRATION[species].recruit[ngene][mid]) /
+                                    (MIGRATION[species].recruit[ngene][mid] + oldDEN + small_num);
+                                MIGRATION[species].RN[ngene][mid] = (oldRN * oldDEN + KWRR_sp *	MIGRATION[species].recruit[ngene][mid]) /
+                                    (MIGRATION[species].recruit[ngene][mid] + oldDEN + small_num);
+                            
+                                fprintf(bm->logFile, "Time: %e %s-%d mid: %d now MigDEN: %e as MIGrecruit: %e MigYOY: %e embryo_recruits: %e with SN: %e and RN: %e\n", bm->dayt, FunctGroupArray[species].groupCode, ngene, mid, MIGRATION[species].DEN[ngene][mid], MIGRATION[species].recruit[ngene][mid], MIGRATION[species].MigYOY[ngene][mid], embryo_recruits, MIGRATION[species].SN[ngene][mid], MIGRATION[species].RN[ngene][mid]);
+
+                                // Reset now passed across
+                                MIGRATION[species].recruit[ngene][mid] = 0;
+                            }
  						}
 					}
-					//abort();
 				}
-				//totrecruit[species][stock_id][ngene] = 0.0;
 			}
 		}
 	}
@@ -1829,57 +1815,55 @@ void Find_Final_Recruit_Distribution(MSEBoxModel *bm, int species, double enviro
 			if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
 				/* If recruit outside model area and in first dynamic box then update
 				 the Migration array */
-				for (mid = MIGRATION[species].num_in_queue_done; mid < MIGRATION[species].num_in_queue; mid++) {
-					recruit_outside = 0;
-                    
-                    thisday = EMBRYO[species].StartDay[ngene][EMBRYO[species].next_recruit];
-                    leave_stage = FunctGroupArray[species].cohort_stage[ngene];
+                mid = EMBRYO[species].migIDmatch[qid];
+                recruit_outside = 1;
+                if (mid < 0) { // See AlignVsMigration() for how this is set
+                    recruit_outside = 0;
+                }
+                
+				thisday = EMBRYO[species].StartDay[ngene][qid];
+                leave_stage = FunctGroupArray[species].cohort_stage[ngene];
                         
-                    /* Outside the model when recruitment happens */
-                    if ((MIGRATION[species].Return_Now[mid] >= thisday) && (MIGRATION[species].Leave_Now[mid] <= thisday)) {
-                        recruit_outside = 1;
-                    }
+                /**
+                if ((species == 64) || (species == 69)) {
+                    fprintf(bm->logFile, "Time: %e %s ngene: %d mid: %d thisday: %d Start: %d Return: %d recruit_outside: %d\n",
+                            bm->dayt, FunctGroupArray[species].groupCode, ngene, mid, thisday, MIGRATION[species].Leave_Now[mid], MIGRATION[species].Return_Now[mid], recruit_outside);
+                }
+                **/
+                
+                if (recruit_outside) {
+                    //oldDEN = MIGRATION[species].DEN[ngene][mid];
+                    //oldSN = MIGRATION[species].SN[ngene][mid];
+                    //oldRN = MIGRATION[species].RN[ngene][mid];
 
+                    if(EMBRYO[species].BulkRecruits[ngene] * enviro_scalar > 0.0) {
+                        //MIGRATION[species].DEN[ngene][mid] += EMBRYO[species].BulkRecruits[ngene] * enviro_scalar; // As all in youngest cohort maps to ngene not cohort in Migration
+                        MIGRATION[species].recruit[ngene][mid] = EMBRYO[species].BulkRecruits[ngene] * enviro_scalar;
+                        FunctGroupArray[species].speciesParams[direct_recruit_entry_id] = 1;
+
+                        // Update size here too - used to reset to KMIG each year, but that is erroneous
+                        //MIGRATION[species].SN[ngene][mid] = (oldSN * oldDEN + KWSR_sp *	EMBRYO[species].BulkRecruits[ngene] * enviro_scalar) / (EMBRYO[species].BulkRecruits[ngene] * enviro_scalar + oldDEN + small_num);
+                        //MIGRATION[species].RN[ngene][mid] = (oldRN * oldDEN + KWRR_sp *	EMBRYO[species].BulkRecruits[ngene] * enviro_scalar) / (EMBRYO[species].BulkRecruits[ngene] * enviro_scalar + oldDEN + small_num);
+                        
+                        /**/
+                        //if ((species == 64) || (species == 69)) {
+                            fprintf(bm->logFile, "Time: %e %s ngene: %d mid: %d MIGRATIONrecruit: %e BulkRecruits: %e enviro_scalar: %e\n",
+                                bm->dayt, FunctGroupArray[species].groupCode, ngene, mid, MIGRATION[species].recruit[ngene][mid], EMBRYO[species].BulkRecruits[ngene], enviro_scalar);
+                        //}
+                        /**/
+                    }
+                } else {
+                    MIGRATION[species].recruit[ngene][mid] = 0;
+                    EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = EMBRYO[species].BulkRecruits[ngene] * enviro_scalar * vertdistrib * bm->recruit_hdistrib[ngene][bm->current_box][species];
+                    totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
+                    
                     /**
                     if ((species == 64) || (species == 69)) {
-                        fprintf(bm->logFile, "Time: %e %s ngene: %d mid: %d thisday: %d Start: %d Return: %d recruit_outside: %d\n",
-                                bm->dayt, FunctGroupArray[species].groupCode, ngene, mid, thisday, MIGRATION[species].Leave_Now[mid], MIGRATION[species].Return_Now[mid], recruit_outside);
+                        fprintf(bm->logFile, "Time: %e %s ngene: %d qid: %d box: %d-%d num_recruit: %e BulkRecruits: %e enviro_scalar: %e vertdistrib: %e hdistrib: %e\n",
+                            bm->dayt, FunctGroupArray[species].groupCode, ngene, qid, bm->current_box, wclayer, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid], EMBRYO[species].BulkRecruits[ngene], enviro_scalar, vertdistrib, bm->recruit_hdistrib[ngene][bm->current_box][species]);
                     }
                     **/
-                    
-					if (recruit_outside) {
-						//oldDEN = MIGRATION[species].DEN[ngene][mid];
-						//oldSN = MIGRATION[species].SN[ngene][mid];
-						//oldRN = MIGRATION[species].RN[ngene][mid];
-
-						if(EMBRYO[species].BulkRecruits[ngene] * enviro_scalar > 0.0) {
-							//MIGRATION[species].DEN[ngene][mid] += EMBRYO[species].BulkRecruits[ngene] * enviro_scalar; // As all in youngest cohort maps to ngene not cohort in Migration
-							MIGRATION[species].recruit[ngene][mid] = EMBRYO[species].BulkRecruits[ngene] * enviro_scalar;
-
-							// Update size here too - used to reset to KMIG each year, but that is erroneous
-							//MIGRATION[species].SN[ngene][mid] = (oldSN * oldDEN + KWSR_sp *	EMBRYO[species].BulkRecruits[ngene] * enviro_scalar) / (EMBRYO[species].BulkRecruits[ngene] * enviro_scalar + oldDEN + small_num);
-							//MIGRATION[species].RN[ngene][mid] = (oldRN * oldDEN + KWRR_sp *	EMBRYO[species].BulkRecruits[ngene] * enviro_scalar) / (EMBRYO[species].BulkRecruits[ngene] * enviro_scalar + oldDEN + small_num);
-                            
-                            /**/
-                            //if ((species == 64) || (species == 69)) {
-                                fprintf(bm->logFile, "Time: %e %s ngene: %d mid: %d MIGRATIONrecruit: %e BulkRecruits: %e enviro_scalar: %e\n",
-                                    bm->dayt, FunctGroupArray[species].groupCode, ngene, mid, MIGRATION[species].recruit[ngene][mid], EMBRYO[species].BulkRecruits[ngene], enviro_scalar);
-                            //}
-                            /**/
-						}
-					} else {
-						MIGRATION[species].recruit[ngene][mid] = 0;
-                        EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = EMBRYO[species].BulkRecruits[ngene] * enviro_scalar * vertdistrib * bm->recruit_hdistrib[ngene][bm->current_box][species];
-                        totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
-                        
-                        /**
-                        if ((species == 64) || (species == 69)) {
-                            fprintf(bm->logFile, "Time: %e %s ngene: %d qid: %d box: %d-%d num_recruit: %e BulkRecruits: %e enviro_scalar: %e vertdistrib: %e hdistrib: %e\n",
-                                bm->dayt, FunctGroupArray[species].groupCode, ngene, qid, bm->current_box, wclayer, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid], EMBRYO[species].BulkRecruits[ngene], enviro_scalar, vertdistrib, bm->recruit_hdistrib[ngene][bm->current_box][species]);
-                        }
-                        **/
-                    }
-				}
+                }
 				totrecruit[species][stock_id][ngene] = 0.0;
 			}
 			break;
@@ -2204,11 +2188,16 @@ void Get_Settlers(MSEBoxModel *bm, int species, int wclayer, int stock_id, int *
 	double Dayj = 0.0;
 	double temprec = 1.0;
 	double step1 = 0.0;
+    double recruits_coming = 0.0;
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
     int ngene;
+    int this_ID = 0;
     //int do_debug2;
 	int sp_checkday = (int)(bm->dayt);
     *recruits_arrive = 0;
+    
+    if(verbose)
+        printf("Doing Get_Settlers for %s\n", FunctGroupArray[species].groupCode);
     
 	/* If recruit within the same year do so now */
 	for (ngene = 0; ngene < sp_numGeneTypes; ngene ++) {
@@ -2221,58 +2210,71 @@ void Get_Settlers(MSEBoxModel *bm, int species, int wclayer, int stock_id, int *
     
 		if ((sp_checkday >= EMBRYO[species].StartDay[ngene][EMBRYO[species].next_recruit]) && (sp_checkday < EMBRYO[species].EndDay[ngene][EMBRYO[species].next_recruit])) {
 			Dayj = bm->dayt - EMBRYO[species].StartDay[ngene][EMBRYO[species].next_recruit];
-			/* Flat recruitment distribution through recruitment period */
-			if (flagtrecruitdistrib) {
-				EMBRYO[species].recruitSPden[ngene] = EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][EMBRYO[species].next_recruit] / EMBRYO[species].RecruitPeriod[EMBRYO[species].next_recruit];
-				temprec = 1.0;
+            
+            /* Flat recruitment distribution through recruitment period */
+            if (flagtrecruitdistrib) {
+                recruits_coming = EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][EMBRYO[species].next_recruit] / EMBRYO[species].RecruitPeriod[EMBRYO[species].next_recruit];
+                temprec = 1.0;
 
                 /**/
                 //if (do_debug && (bm->which_check == species)) {
                  if (species == 33) {
-					fprintf(llogfp, "Time: %e, get settlers %s box%d wclayer: %d flagt case num_recruits: %e, period: %e, recruitSPden: %e\n", bm->dayt, FunctGroupArray[species].groupCode, bm->current_box, wclayer, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][EMBRYO[species].next_recruit], EMBRYO[species].RecruitPeriod[EMBRYO[species].next_recruit], EMBRYO[species].recruitSPden[ngene]);
+                    fprintf(llogfp, "Time: %e, get settlers %s box%d wclayer: %d flagt case num_recruits: %e, period: %e, recruitSPden: %e\n", bm->dayt, FunctGroupArray[species].groupCode, bm->current_box, wclayer, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][EMBRYO[species].next_recruit], EMBRYO[species].RecruitPeriod[EMBRYO[species].next_recruit], EMBRYO[species].recruitSPden[ngene]);
                 }
                 /**/
-			} else {
-				/* Humped recruitment distribution through recruitment period */
-				step1 = Dayj / EMBRYO[species].RecruitPeriod[EMBRYO[species].next_recruit];
-				temprec = Util_Lognorm_Distrib(rec_m, rec_sigma, step1);
-				EMBRYO[species].recruitSPden[ngene] = EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][EMBRYO[species].next_recruit] * temprec;
+            } else {
+                /* Humped recruitment distribution through recruitment period */
+                step1 = Dayj / EMBRYO[species].RecruitPeriod[EMBRYO[species].next_recruit];
+                temprec = Util_Lognorm_Distrib(rec_m, rec_sigma, step1);
+                recruits_coming = EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][EMBRYO[species].next_recruit] * temprec;
 
                 /**/
                 //if (do_debug && (bm->which_check == species)) {
                  if (species == 33) {
-					fprintf(llogfp, "Time: %e, get settlers %s humped case step1: %e, temprec: %e, rec_m: %e, rec_sigma: %e, num_recruits: %e, recruitSPden: %e\n", bm->dayt, FunctGroupArray[species].groupCode, step1, temprec, rec_m, rec_sigma, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][EMBRYO[species].next_recruit], EMBRYO[species].recruitSPden[ngene]);
+                    fprintf(llogfp, "Time: %e, get settlers %s humped case step1: %e, temprec: %e, rec_m: %e, rec_sigma: %e, num_recruits: %e, recruitSPden: %e\n", bm->dayt, FunctGroupArray[species].groupCode, step1, temprec, rec_m, rec_sigma, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][EMBRYO[species].next_recruit], EMBRYO[species].recruitSPden[ngene]);
                 }
                 /**/
-			}
+            }
+            
+            if (FunctGroupArray[species].recruitType == external_recruit) {
+                /* Recruiting into te MIGRATION array */
+                this_ID = EMBRYO[species].migIDmatch[EMBRYO[species].next_recruit];
+                MIGRATION[species].recruit[ngene][this_ID] = recruits_coming;
+                FunctGroupArray[species].speciesParams[direct_recruit_entry_id] = 1;
+            } else {
+                /* Recruiting within the model domain */
+                EMBRYO[species].recruitSPden[ngene] = recruits_coming;
+            }
 
-			/* Update numbers of recruits yet to settle */
-			if (EMBRYO[species].recruitSPden[ngene] > 0) {
-				EMBRYO[species].Larvae[stock_id][ngene][EMBRYO[species].next_recruit] -= EMBRYO[species].recruitSPden[ngene];
+            /* Update numbers of recruits yet to settle */
+            if (EMBRYO[species].recruitSPden[ngene] > 0) {
+                EMBRYO[species].Larvae[stock_id][ngene][EMBRYO[species].next_recruit] -= recruits_coming;
                 *recruits_arrive = 1;
-			}
+            }
 
             /**/
             //if (do_debug && (bm->which_check == species)) {
              if (species == 33) {
-				fprintf(llogfp, "Time: %e, %s ngene: %d, qid (next_recruit): %d StartDay: %d, EndDay: %d, sp_checkday: %d, recruitSPden: %e, remaining larvae: %e, num_recruits%d-%d: %e, temprec: %e, RecruitPeriod: %e, flagtrecruitdistrib: %d\n", bm->dayt, FunctGroupArray[species].groupCode, ngene, EMBRYO[species].next_recruit, EMBRYO[species].StartDay[ngene][EMBRYO[species].next_recruit], EMBRYO[species].EndDay[ngene][EMBRYO[species].next_recruit], sp_checkday, EMBRYO[species].recruitSPden[ngene], EMBRYO[species].Larvae[stock_id][ngene][EMBRYO[species].next_recruit], bm->current_box, wclayer, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][EMBRYO[species].next_recruit], temprec, EMBRYO[species].RecruitPeriod[EMBRYO[species].next_recruit], flagtrecruitdistrib);
-			}
+                fprintf(llogfp, "Time: %e, %s ngene: %d, qid (next_recruit): %d StartDay: %d, EndDay: %d, sp_checkday: %d, recruitSPden: %e, remaining larvae: %e, num_recruits%d-%d: %e, temprec: %e, RecruitPeriod: %e, flagtrecruitdistrib: %d\n", bm->dayt, FunctGroupArray[species].groupCode, ngene, EMBRYO[species].next_recruit, EMBRYO[species].StartDay[ngene][EMBRYO[species].next_recruit], EMBRYO[species].EndDay[ngene][EMBRYO[species].next_recruit], sp_checkday, EMBRYO[species].recruitSPden[ngene], EMBRYO[species].Larvae[stock_id][ngene][EMBRYO[species].next_recruit], bm->current_box, wclayer, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][EMBRYO[species].next_recruit], temprec, EMBRYO[species].RecruitPeriod[EMBRYO[species].next_recruit], flagtrecruitdistrib);
+            }
             /**/
             
-			if (EMBRYO[species].Larvae[stock_id][ngene][EMBRYO[species].next_recruit] < 0.0) {
-                
+            if (EMBRYO[species].Larvae[stock_id][ngene][EMBRYO[species].next_recruit] < 0.0) {
+                    
                 /**
-				if (do_debug && (bm->which_check == species)) {
-					fprintf(llogfp,"Time: %e %s stock: %d, ngene: %d, out of larvae in box%d-%d as larvae : %e so larvae RESET\n", bm->dayt, FunctGroupArray[species].groupCode, stock_id, ngene, bm->current_box, bm->current_layer, EMBRYO[species].Larvae[stock_id][ngene][EMBRYO[species].next_recruit]);
-				}
+                if (do_debug && (bm->which_check == species)) {
+                    fprintf(llogfp,"Time: %e %s stock: %d, ngene: %d, out of larvae in box%d-%d as larvae : %e so larvae RESET\n", bm->dayt, FunctGroupArray[species].groupCode, stock_id, ngene, bm->current_box, bm->current_layer, EMBRYO[species].Larvae[stock_id][ngene][EMBRYO[species].next_recruit]);
+                }
                 **/
                 
-				/** Reset EMBRYO information **/
-				EMBRYO[species].Larvae[stock_id][ngene][EMBRYO[species].next_recruit] = 0.0;
-			}
+                /** Reset EMBRYO information **/
+                EMBRYO[species].Larvae[stock_id][ngene][EMBRYO[species].next_recruit] = 0.0;
+            }
 
-			if (FunctGroupArray[species].speciesParams[firstrecday_id])
-				EMBRYO[species].recruiting_now = 1;
+            if (FunctGroupArray[species].speciesParams[firstrecday_id]) {
+                EMBRYO[species].recruiting_now = 1;
+            }
+                
 		} else {
 			FunctGroupArray[species].speciesParams[firstrecday_id] = 1;
 			EMBRYO[species].recruitSPden[ngene] = 0.0;
@@ -2528,11 +2530,12 @@ void Update_Aging_Numbers(MSEBoxModel *bm, int species, int cohort, int stock_id
 		FunctGroupArray[species].agingVERT[nextcid][stock_id][RN_id] += (VERTinfo[species][cohort][RN_id] - EMBRYO[species].IndSpawn[cohort]) * dennow;
 		FunctGroupArray[species].agingVERT[nextcid][stock_id][DEN_id] += dennow;
 
-        /**
-		if (do_debug && (bm->which_check == species)) {
+        /**/
+		//if (do_debug && (bm->which_check == species)) {
+        if (species == 33) {
 			fprintf(llogfp, "Time: %e, box%d-%d %s-chrt_aged_into %d stock: %d, agingDEN: %e, agingSN: %e, agingRN: %e dennow: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, nextcid, stock_id, FunctGroupArray[species].agingVERT[nextcid][stock_id][DEN_id], FunctGroupArray[species].agingVERT[nextcid][stock_id][SN_id], FunctGroupArray[species].agingVERT[nextcid][stock_id][RN_id], dennow);
 		}
-        **/
+        /**/
 	}
 	return;
 }
@@ -2615,6 +2618,10 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
                 MIGRATION[species].DEN[cohort][qid] -= num_aging;
                 
                 MIGRATION[species].aging[nextcid][qid] = num_aging;
+                
+                if (MIGRATION[species].DEN[nextcid][qid] > 0) {
+                    MIGRATION[species].cohort_migrating[nextcid][qid] = 1;
+                } 
                 
                 /* Not doing this as getting double migration - as enter ok, and not checked when leave this is proabably ok
                 if (!MIGRATION[species].cohort_migrating[nextcid][qid]) {
@@ -4700,11 +4707,12 @@ void Find_Final_Invert_Recruit_Distribtuion(MSEBoxModel *bm, int species, int ng
 						MIGRATION[species].recruit[ngene][mid] = 0;
                     }
                     
-                    /**
-                    fprintf(llogfp,"Time: %e box%d-%d %s ngene: %d, mid: %d, MIGden: %e, MIGrecruit: %e, hab_scalar: %e, spawned_biomass: %e, totrecruit: %e\n",
-                        bm->dayt, bm->current_box, wclayer, FunctGroupArray[species].groupCode, ngene, mid, MIGRATION[species].DEN[ngene][mid], MIGRATION[species].recruit[ngene][mid],
-                        hab_scalar, spawned_biomass, totrecruit[species][stock_id][ngene]);
-                    **/
+                    /**/
+                    if ((species == 26) || (species == 35) || (species == 64)) {
+                        fprintf(llogfp,"Time: %e box%d-%d %s ngene: %d, mid: %d, MIGden: %e, MIGrecruit: %e, hab_scalar: %e, spawned_biomass: %e, totrecruit: %e\n",
+                                bm->dayt, bm->current_box, wclayer, FunctGroupArray[species].groupCode, ngene, mid, MIGRATION[species].DEN[ngene][mid], MIGRATION[species].recruit[ngene][mid], hab_scalar, spawned_biomass, totrecruit[species][stock_id][ngene]);
+                    }
+                    /**/
 				}
 				totrecruit[species][stock_id][ngene] = 0.0;
 			}

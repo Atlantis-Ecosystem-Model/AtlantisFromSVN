@@ -71,6 +71,7 @@ static void CheckSpawnDates(MSEBoxModel *bm, int sp, int cohort, int lid, int qi
 static void Pad_The_Demography_Queues(MSEBoxModel *bm, int sp, int cohort, int nspawn, int qid, int lid, int aid, FILE *llogfp);
 static void PrintDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int aid, int lid, int qid, int nspawn, int do_debug, int this_day, FILE *llogfp);
 static void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp);
+static void AlignVsMigration(MSEBoxModel *bm, int sp, int cohort, int lid, int qid);
 
 static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stock_id, int qid, double first_spawn, int do_debug);
 
@@ -715,6 +716,10 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                 }
                 PrintDates(bm, sp, cohort, ngene, aid, lid, qid, nspawn, do_debug, (yr_scalar * 365.0), llogfp);
                 CheckSpawnDates(bm, sp, cohort, lid, qid);
+                
+                if (!bcohort) {
+                    AlignVsMigration(bm, sp, cohort, lid, qid);
+                }
             }
         }
     }
@@ -930,6 +935,38 @@ void PrintDates(MSEBoxModel *bm, int sp, int cohort, int ngene, int aid, int lid
 	//}
 
 	return;
+}
+
+/**
+ * \brief Figure out which MigID in MIGRATION Array that this set of spawn and recruit array entries
+*
+*
+*
+*/
+void AlignVsMigration(MSEBoxModel *bm, int sp, int cohort, int lid, int qid) {
+    int counter;
+
+    // First check that the fucntional group migrates
+    if (FunctGroupArray[sp].num_migrate > 0) {
+        
+        // Now for for that cohort check the MIGRATION queue entries - for overlapping dates and for whtehr or not the youngest cohorts (the cohorts making this call) is migrating at that time
+        for (counter = 0; counter < MIGRATION[sp].num_in_queue; counter++) {
+            if ((EMBRYO[sp].StartDay[cohort][lid] >= MIGRATION[sp].Leave_Now[counter]) && (MIGRATION[sp].Return_Now[counter] >= EMBRYO[sp].StartDay[cohort][lid])) {
+                if (MIGRATION[sp].cohort_migrating[cohort][counter]) {
+                    if (FunctGroupArray[sp].recruitType == external_recruit) {
+                        EMBRYO[sp].migIDmatch[lid] = counter;
+                        MIGRATION[sp].RecruitQueueMatch[counter] = 1;  // So can trigger adding recruits in demography code
+                        FunctGroupArray[sp].speciesParams[recruit_outside_id] = 1;
+                    } else {
+                        warn("%s has RecruitType %d but the settlers will arrive while the youngest cohort is outside the model domain - check the paramters\n", FunctGroupArray[sp].groupCode);
+                        EMBRYO[sp].migIDmatch[lid] = -1;  // So trigger things to go into recruit array instead
+                    }
+                }
+            }
+        }
+    }
+    
+    return;
 }
 
 /**

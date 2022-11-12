@@ -89,6 +89,7 @@ typedef struct {
     int numSpawns;						/**< The number of spawnings per year */
     int ageClassSize;					/**< The number of annual age classes per age cohort */
     int numStocks;                      /**< The number of biological stocks represented in the model in stock_struct arrays */
+    int MaxNumMig;                      /**< Maximum number of migrations in the queue */
 
     int HowFar;                         /**< Species level HowFar in case have more movement entries than quarters in the year */
     
@@ -396,6 +397,8 @@ typedef struct{
 	double *recruitSPden;
 	double ***Larvae;
 	double ****num_recruits;
+    
+    int *migIDmatch;
 
 }DemographicStruct;
 extern DemographicStruct *EMBRYO;
@@ -468,6 +471,8 @@ typedef struct{
     int **returnstock_Prm;
     int ***Stagger_Prm;
     int **all_go_Prm;
+    
+    int *RecruitQueueMatch;
 
 }MigrationStruct;
 extern MigrationStruct *MIGRATION;
