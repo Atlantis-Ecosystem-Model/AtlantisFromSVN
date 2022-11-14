@@ -1128,11 +1128,11 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 //Nothing to do as now delivered to MIGRATION[sp].recruit[n][qid]; array direct
                             }
 
-                            /**/
-                            //if(do_debug2){
+                            /**
+                            if(do_debug2){
                                 fprintf(bm->logFile,"Time: %e, %s-%d qid: %d MIGrecruit: %e yoy_den: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, qid, MIGRATION[sp].recruit[n][qid], yoy_den);
-                            //}
-                            /**/
+                            }
+                            **/
 
                             if (FunctGroupArray[sp].speciesParams[direct_recruit_entry_id] && (MIGRATION[sp].recruit[n][qid] || yoy_den)) {
                                 // Now direct returning recruits
@@ -1155,12 +1155,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                                 totden[sp][n] += yoy_den;  // Add the recruits to tot numbers
                                 MIGRATION[sp].recruit[n][qid] = 0;  // Reset
                             
-                                /**/
+                                /**
                                 //if(do_debug2){
                                 //if ((sp == 33) || ((sp > 8) && (sp < 12))) {
                                     fprintf(bm->logFile,"Time: %e, %s-%d qid: %d, totden: %e with yoy_den: %e SN: %e RN: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, qid, totden[sp][n], yoy_den, VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
                                 //}
-                                /**/
+                                **/
                             }
                         }
 						mig_done++;
@@ -2404,11 +2404,11 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 											migtime2 = Calculate_Migration_Proportion(bm, llogfp, dt, sp,
 													MIGRATION[sp].Leave_Now[qid], MIGRATION[sp].Leave_Period[qid], MIGRATION[sp].Box[ij][qid]);
                                             
-                                            /**
-                                            if(do_debug2){
-                                                fprintf(bm->logFile, "Time: %e %s-%d migtime2 = %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, migtime2);
-                                            }
-                                            **/
+                                            /**/
+                                            //if(do_debug2){
+                                                fprintf(bm->logFile, "Time: %e qid %d %s-%d box %d migtime2 = %e MigIO: %e\n", bm->dayt, qid, FunctGroupArray[sp].groupCode, n, ij, migtime2, MIGRATION[sp].Box[ij][qid]);
+                                            //}
+                                            /**/
                                             
 
                                             if(!migtime2)  // None migrating so skip ahead

@@ -665,6 +665,7 @@ typedef enum {
 #define at_parent_location 1
 #define external_recruit 2
 #define larval_dispersal 3
+#define external_spawn_local_recruit 4
 
 #define intersp_linear 1
 #define intersp_inverse 2

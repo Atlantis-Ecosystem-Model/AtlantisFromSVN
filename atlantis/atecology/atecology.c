@@ -630,14 +630,14 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
                                 // Update Catchsum - moved here to remove an additional loop and so it has the reality check in place
                                 CatchSum[guild][tscodiscard_id] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->cell_vol * bm->dt);
 
-                                /**/
+                                /**
                                 //if (guild == bm->which_check) {
                                 if ((guild == 33) || ((guild > 8) && (guild < 12))) {
                                     fprintf(llogfp,"Time: %e watercol check box%d-%d %s-%d new discards increment: %e due to dependdiscards by %s so discard now: %e dead: %e sp_scalar: %e, Wgt: %e, CatchSum: %e realism_scalar: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol), FisheryArray[nf].fisheryCode, bm->Discards[bm->current_box][guild][nf], FunctGroupArray[guild].dead[cohort], sp_scalar, Wgt, CatchSum[guild][tscodiscard_id], realism_scalar);
                                 
                                     //fprintf(llogfp,"Time: %e box%d-%d %s-%d dead: %e due to dependdiscards by %s sp_scalar: %e so dead now: %e as Wgt: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, bm->DependDiscardsTot[nf][guild][cohort], FisheryArray[nf].fisheryCode, sp_scalar, FunctGroupArray[guild].dead[cohort], Wgt);
                                 }
-                                /**/
+                                **/
                             }
 						}
                         
@@ -3813,11 +3813,10 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 							quit("ERROR Vert Tracers: Number dead is infinite.\n");
 						}
 
-						/**/
-                        //if((guild == bm->which_check) && (bm->current_box == bm->checkbox)){
-						//if((bm->which_check == guild) && (bm->dayt > bm->checkstart)){
-                        //if ((guild == 33) || ((guild > 8) && (guild < 12))) {
-                        if (guild == 33) {
+						/**
+                        //if((guild == bm->which_check) && (bm->current_box == bm->checkbox)) {
+						//if((bm->which_check == guild) && (bm->dayt > bm->checkstart)) {
+                        if ((guild == 33) || ((guild > 8) && (guild < 12))) {
                             fflush(llogfp);
 							fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %Le dead: %.20e eaten: %Le SNgrow: %.20e RNgrow: %.20e\n",
 									bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort,
@@ -3826,15 +3825,14 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 									FunctGroupArray[guild].grow[cohort][SN_id], FunctGroupArray[guild].grow[cohort][RN_id]);
                             fflush(llogfp);
 						 }
-						/**/
+                         
+                         //                    fprintf(bm->logFile, "%s:%d - SN: %e, RN: %e, NUMS: %e\n",
+                         //                        FunctGroupArray[guild].groupCode, cohort,
+                         //                        boxLayerInfo->localWCFlux[FunctGroupArray[guild].structNTracers[cohort]],
+                         //                        boxLayerInfo->localWCFlux[FunctGroupArray[guild].resNTracers[cohort]],
+                         //                        boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]]);
 
-
-	//					fprintf(bm->logFile, "%s:%d - SN: %e, RN: %e, NUMS: %e\n",
-	//						FunctGroupArray[guild].groupCode, cohort,
-	//						boxLayerInfo->localWCFlux[FunctGroupArray[guild].structNTracers[cohort]],
-	//						boxLayerInfo->localWCFlux[FunctGroupArray[guild].resNTracers[cohort]],
-	//						boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]]);
-
+						**/
 					}
 				}
 			}

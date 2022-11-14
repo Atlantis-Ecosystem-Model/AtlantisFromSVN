@@ -574,25 +574,39 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
         
         //if (bm->RBCestimation.RBCspeciesArray[groupIndex].TransCol)
         //    i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].TransCol);
-       
-        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].agesel);
-        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].mat);
-        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].wt);
-        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].fvalA);
-        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ageref);
-        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].len);
-        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].p_al);
         
-        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].yield);
-        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].yield_mid);
-        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].num);
-        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].z);
-        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch);
+        if ((FunctGroupArray[groupIndex].speciesParams[tier_id] == 0) || (FunctGroupArray[groupIndex].speciesParams[assess_flag_id] == FALSE)) {
+            // Nothing to do so skip ahead
+        } else {
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].agesel);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].mat);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].wt);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].fvalA);
         
-        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].T5_Fval);
-        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].T5_Avlen_atF);
+            printf("%s free got to here C1\n", FunctGroupArray[groupIndex].groupCode);
         
-        printf("%s free got to here D\n", FunctGroupArray[groupIndex].groupCode);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ageref);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].len);
+            free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].p_al);
+        
+            printf("%s free got to here C2\n", FunctGroupArray[groupIndex].groupCode);
+        
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].yield);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].yield_mid);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].num);
+        
+            printf("%s free got to here C3\n", FunctGroupArray[groupIndex].groupCode);
+        
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].z);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch);
+        
+            printf("%s free got to here C4\n", FunctGroupArray[groupIndex].groupCode);
+        
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].T5_Fval);
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].T5_Avlen_atF);
+        
+            printf("%s free got to here D\n", FunctGroupArray[groupIndex].groupCode);
+        }
         
         if ((FunctGroupArray[groupIndex].speciesParams[tier_id] == 0) || (FunctGroupArray[groupIndex].speciesParams[assess_flag_id] == FALSE)) // Not needed as not assessed
             continue;
@@ -685,7 +699,9 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].cpue);
         }
         
-        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].TSbiomass);
+        if (bm->RBCestimation.RBCspeciesArray[groupIndex].TSbiomass) {
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].TSbiomass);
+        }
         
         printf("%s free got to here J\n", FunctGroupArray[groupIndex].groupCode);
  

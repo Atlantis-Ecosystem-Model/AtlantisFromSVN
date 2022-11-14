@@ -1053,14 +1053,13 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, HABITA
 				FunctGroupArray[guildcase].dead[cohort] += Vmortality;
 				TotSP += Vtotchrt;
                 
-                /**/
+                /**
                 //if (guildcase == bm->which_check){
                 //if ((guildcase == 33) || ((guildcase > 8) && (guildcase < 12))) {
-                if (guildcase == 33){
                     fprintf(llogfp,"Time: %e box%d-%d %s-%d has new dead %e as Vmortality: %e\n",
                         bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, cohort, FunctGroupArray[guildcase].dead[cohort], Vmortality);
                 }
-                /**/
+                **/
                 
 				boxLayerInfo->DetritusProd[WC][DLdet_id] += VprodDLchrt;
 				boxLayerInfo->DetritusProd[WC][DRdet_id] += VprodDRchrt;
