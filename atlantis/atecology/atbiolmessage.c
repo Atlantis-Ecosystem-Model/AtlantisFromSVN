@@ -1285,15 +1285,17 @@ static FILE * Init_VirginBiom_File(MSEBoxModel *bm) {
 	int n;
 #endif
 
-    if(verbose)
+    if(verbose) {
         printf("Init_VirginBiom_File\n");
+    }
     
 	/** Create filename **/
 	sprintf(fname, "%sBiomIndx.txt", bm->startfname);
 
     /** Create file **/
-    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL ) {
         quit("Init_VirginBiom_File: Can't open %s\n",fname);
+    }
 
 	/** Column definitions **/
     fprintf(fid, "Time");

@@ -4007,9 +4007,11 @@ int Util_Read_Migration_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
                 MIGRATION[speciesIndex].Stagger_Prm[start_stage][migrationID][return_stagger_id] = 1;
             }
             
-            //fprintf(bm->logFile, "%s stage %d mig %d startday %d endday %d leave_period %d return_period %d annual_Mig %d MinTime: %d MaxTime: %d Stock: %d PropSizeInc %e MigPropSurvive: %e stagger_years: %d return_stagger: %d\n", FunctGroupArray[speciesIndex].groupCode, start_stage, migrationID, MIGRATION[speciesIndex].StartDay_Prm[start_stage][migrationID], MIGRATION[speciesIndex].EndDay_Prm[start_stage][migrationID], MIGRATION[speciesIndex].Leave_Period_Prm[start_stage][migrationID], MIGRATION[speciesIndex].Return_Period_Prm[start_stage][migrationID], MIGRATION[speciesIndex].IsAnnualMigration_Prm[start_stage][migrationID], MIGRATION[speciesIndex].MinYearsAway_Prm[start_stage][migrationID], MIGRATION[speciesIndex].MaxYearsAway_Prm[start_stage][migrationID], MIGRATION[speciesIndex].returnstock_Prm[start_stage][migrationID], MIGRATION[speciesIndex].growth_Prm[start_stage][migrationID], MIGRATION[speciesIndex].survival_Prm[start_stage][migrationID], MIGRATION[speciesIndex].Stagger_Prm[start_stage][migrationID][stagger_years_id], MIGRATION[speciesIndex].Stagger_Prm[start_stage][migrationID][return_stagger_id]);
-            
-            
+            /*
+            if( speciesIndex == 35 ){
+                fprintf(bm->logFile, "%s stage %d mig %d startday %d endday %d leave_period %d return_period %d annual_Mig %d MinTime: %d MaxTime: %d Stock: %d PropSizeInc %e MigPropSurvive: %e stagger_years: %d return_stagger: %d\n", FunctGroupArray[speciesIndex].groupCode, start_stage, migrationID, MIGRATION[speciesIndex].StartDay_Prm[start_stage][migrationID], MIGRATION[speciesIndex].EndDay_Prm[start_stage][migrationID], MIGRATION[speciesIndex].Leave_Period_Prm[start_stage][migrationID], MIGRATION[speciesIndex].Return_Period_Prm[start_stage][migrationID], MIGRATION[speciesIndex].IsAnnualMigration_Prm[start_stage][migrationID], MIGRATION[speciesIndex].MinYearsAway_Prm[start_stage][migrationID], MIGRATION[speciesIndex].MaxYearsAway_Prm[start_stage][migrationID], MIGRATION[speciesIndex].returnstock_Prm[start_stage][migrationID], MIGRATION[speciesIndex].growth_Prm[start_stage][migrationID], MIGRATION[speciesIndex].survival_Prm[start_stage][migrationID], MIGRATION[speciesIndex].Stagger_Prm[start_stage][migrationID][stagger_years_id], MIGRATION[speciesIndex].Stagger_Prm[start_stage][migrationID][return_stagger_id]);
+            }
+            */
         }
         xmlXPathFreeObject(groupList);
     }

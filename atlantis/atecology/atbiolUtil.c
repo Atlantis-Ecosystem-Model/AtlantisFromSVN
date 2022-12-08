@@ -294,7 +294,7 @@ double *getTracerArray(BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType) 
 double Ecology_Get_Linear_Mortality(MSEBoxModel *bm, int sp, int cohort, int isAdult){
 	double scalar = 1.0;
 	double mL = FunctGroupArray[sp].cohortSpeciesParams[isAdult][mL_id];
-
+    
 	if(bm->track_contaminants){
 		mL = mL + FunctGroupArray[sp].contaminantSpMort[cohort];
 		/*if(FunctGroupArray[sp].contaminantSpMort[cohort] != 0)

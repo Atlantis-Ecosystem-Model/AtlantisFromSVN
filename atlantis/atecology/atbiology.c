@@ -956,7 +956,8 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
     
         */
         
-        if ((Contamflag[offset + ij] > 0) && ((old_local_pool > 0) || (fluxArray[ij] > 0))){
+        //if ((Contamflag[offset + ij] > 0) && ((old_local_pool > 0) || (fluxArray[ij] > 0))){
+        if (Contamflag[offset + ij] > 0) {
             recheck = 1;
             fprintf(llogfp, "Time: %e in box %d-%d, Integrate_Tracer_Variables tracer %d - %s is %e it_count = %d (old_pool: %e, flux: %e, dtsz: %e)\n",
                     bm->dayt, bm->current_box, bm->current_layer, ij, Varname[offset + ij], tracerArray[ij], it_count, old_local_pool, fluxArray[ij], dtsz);

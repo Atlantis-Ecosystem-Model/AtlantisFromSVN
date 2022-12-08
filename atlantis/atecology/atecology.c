@@ -3814,9 +3814,9 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 						}
 
 						/**
-                        //if((guild == bm->which_check) && (bm->current_box == bm->checkbox)) {
+                        if((guild == bm->which_check) && (bm->current_box == bm->checkbox)) {
 						//if((bm->which_check == guild) && (bm->dayt > bm->checkstart)) {
-                        if ((guild == 33) || ((guild > 8) && (guild < 12))) {
+                        //if ((guild == 33) || ((guild > 8) && (guild < 12))) {
                             fflush(llogfp);
 							fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %Le dead: %.20e eaten: %Le SNgrow: %.20e RNgrow: %.20e\n",
 									bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort,

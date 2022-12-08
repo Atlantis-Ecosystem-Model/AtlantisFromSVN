@@ -51,15 +51,13 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
     double temp3, temp4, real_mig_length;
     int yr, migrationID, currentID, stage, sp_migrate, sp_Migrate_Time, sp_Migrate_Return, sp_Migrate_Time_orig, start_with_return, sp_Migrate_Years, this_YearsAway, mig_window, counter, this_currentID =0, potential_end_time, time_return, VarTime3, VarTime4, max_Return_Now, cohort, flagmother, motherstage, sp_Migrate_Time_chk, sp_Migrate_Return_chk, migID, b, ij, last_currentID;
     int matage;
-    int test_this_currentID = 0;
     int last_return = -1;
     int nagemat = (int)(FunctGroupArray[sp].speciesParams[age_mat_id]);
     int dummmy_return = (int)(bm->tstop / 86400.0);
+    int Highest_date;
     
     if ( verbose > 0 )
         printf("Doing Init_Migration for %s with num_mig: %d\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].num_migrate);
-    
-    fprintf(llogfp,"endyr: %d tstop %e tstart %e\n", endyr, bm->tstop, bm->tstart);
     
     /* Check for maternal care species */
     flagmother = (int) (FunctGroupArray[sp].speciesParams[flagmother_id]);
@@ -156,7 +154,7 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
     /* Pre-plan all migrations */
     max_Return_Now = -1;
     currentID = -1;
-    last_currentID = currentID;
+    last_currentID = -1;
     for (yr = startyr; yr <= endyr; yr++) {
         for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
             sp_migrate = FALSE;
@@ -168,7 +166,13 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                 }
 
                 // If yes then we can continue
-                currentID++;
+                if(last_currentID < 0) {
+                    currentID++;
+                } else {
+                    currentID = last_currentID + 1;
+                }
+                
+                printf("Doing migration entry %d for %s\n", currentID, FunctGroupArray[sp].groupCode);
                 
                 // Set parameters
                 MIGRATION[sp].IsAnnualMigration[currentID] = MIGRATION[sp].IsAnnualMigration_Prm[stage][migrationID];
@@ -237,11 +241,11 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                     start_with_return = 0;
                 }
 
-                /*
+                /**
                 if(sp == bm->which_check) {
-                    fprintf(llogfp, "%s-%d real_mig_length: %e start_with_return: %d\n", FunctGroupArray[sp].groupCode, stage, real_mig_length, start_with_return);
+                    fprintf(llogfp, "%s Stage %d real_mig_length: %e start_with_return: %d sp_Migrate_Time: %d sp_Migrate_Return: %d\n", FunctGroupArray[sp].groupCode, stage, real_mig_length, start_with_return, sp_Migrate_Time, sp_Migrate_Return);
                 }
-                */
+                **/
                 
                 if(FunctGroupArray[sp].multiyr_mig) {
                     sp_Migrate_Years = (int) (MIGRATION[sp].MinYearsAway[currentID]);
@@ -288,9 +292,10 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                     this_currentID = currentID;
                     if (start_with_return && !yr) {
                         // Start with returns so have those come in first then proceed as normal
-                        test_this_currentID = currentID; // Will test on first counter ID (see immediately below if counter = 0 then this_currentID = currentID)
                         for (counter = 0; counter < this_YearsAway; counter++) {
                             this_currentID = currentID + counter * ((int)(FunctGroupArray[sp].num_migrate));
+                            
+                            printf("Step1 Doing currentID: %d this_currentID: %d for %s\n", currentID, this_currentID, FunctGroupArray[sp].groupCode);
                             
                             MIGRATION[sp].Leave_Period[this_currentID] = MIGRATION[sp].Leave_Period[currentID];
                             MIGRATION[sp].Return_Period[this_currentID] = MIGRATION[sp].Return_Period[currentID];
@@ -330,17 +335,17 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                                 }
                             }
                             /**
-                            //if ((do_debug && (sp == bm->which_check)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)) {
-                            if (sp == 39) {
+                            if ((do_debug && (sp == bm->which_check)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)) {
                                 fprintf(llogfp, "VERSION 0 CHECK A Time: %e, sp: %s-%d, this_currentID: %d LeaveNow: %d, ReturnNow: %d (sp_Migrate_Time: %d, VarTime4: %d, counter: %d)\n", bm->dayt, FunctGroupArray[sp].groupCode, stage, this_currentID, MIGRATION[sp].Leave_Now[this_currentID], MIGRATION[sp].Return_Now[this_currentID], sp_Migrate_Time, VarTime4, counter);
                             }
                             **/
                         }
                     } else {
-                        //this_currentID = currentID;
-                        
+                        /*
                         if (start_with_return ) {
                             this_currentID = currentID + FunctGroupArray[sp].num_migrate * (this_YearsAway - 1) - 1; // So have made room for the returns in first year (-1 to correct for 0 start index)
+                            
+                            printf("Step2 Doing currentID: %d this_currentID: %d for %s\n", currentID, this_currentID, FunctGroupArray[sp].groupCode);
                             
                             if (this_currentID <= last_currentID) {
                                 this_currentID = last_currentID + 1;
@@ -370,9 +375,8 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                                 this_currentID = last_currentID + 1;
                             }
                         }
-                        //this_currentID = currentID;
-                        test_this_currentID = this_currentID; // As only option
-                                
+                        */
+                        
                         MIGRATION[sp].Leave_Now[this_currentID] = sp_Migrate_Time + VarTime3 + yr * 365;  // So start day for year being dealt with
 
                         if( FunctGroupArray[sp].multiyr_mig ) {
@@ -382,11 +386,6 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                         } else {
                             //time_return = sp_Migrate_Time + VarTime3 + yr * 365 + real_mig_length; // Annual migrations so its start time + period away
                             time_return = sp_Migrate_Return + VarTime3 + yr * 365;
-
-//                          if (start_with_return){
-//                               	time_return = time_return - 366;
-//                          }
-                            
                         }
                         MIGRATION[sp].Return_Now[this_currentID] = time_return;
 
@@ -410,6 +409,7 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                         **/
                     }
                 }
+                
                 last_currentID = this_currentID;
             }
         }
@@ -445,14 +445,25 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
         }
         **/
        
-        /** Error check printout
+        /** Error check printout **/
         //if ((sp == 33) || ((sp > 8) && (sp < 12))) {
             for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
-                fprintf(llogfp, "Counter: %d, sp: %s-%d MigrateAway: %d, MigrateBack: %d num_migrate: %d multiyr_mig: %d MinYearsAway: %d cohort_migrating: %d\n", counter,  FunctGroupArray[sp].groupCode, cohort, MIGRATION[sp].Leave_Now[counter], MIGRATION[sp].Return_Now[counter], FunctGroupArray[sp].num_migrate, FunctGroupArray[sp].multiyr_mig, MIGRATION[sp].MinYearsAway[counter], MIGRATION[sp].cohort_migrating[cohort][counter]);
-            
+                fprintf(llogfp, "Counter: %d, sp: %s-%d MigrateAway: %d, MigrateBack: %d num_migrate: %d multiyr_mig: %d MinYearsAway: %d cohort_migrating: %d leave_period: %d return_period: %d\n", counter,  FunctGroupArray[sp].groupCode, cohort, MIGRATION[sp].Leave_Now[counter], MIGRATION[sp].Return_Now[counter], FunctGroupArray[sp].num_migrate, FunctGroupArray[sp].multiyr_mig, MIGRATION[sp].MinYearsAway[counter], MIGRATION[sp].cohort_migrating[cohort][counter], MIGRATION[sp].Leave_Period[counter], MIGRATION[sp].Return_Period[counter]);
             }
         //}
-        **/
+        /**/
+    }
+    
+    /** FInal sanity check **/
+    Highest_date = -MAXINT;
+    for (counter = 0; counter < MIGRATION[sp].num_in_queue; counter++) {
+        if (MIGRATION[sp].Leave_Now[counter] > Highest_date) {
+            Highest_date = MIGRATION[sp].Leave_Now[counter];
+        }
+        
+        if (MIGRATION[sp].Leave_Now[counter] < Highest_date) {
+            FunctGroupArray[sp].isComplexMigrator = TRUE;
+        }
     }
     
     return;

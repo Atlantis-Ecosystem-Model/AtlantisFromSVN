@@ -1098,7 +1098,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
         	for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
         		FunctGroupArray[sp].scaled_FSPB[cohort] = FunctGroupArray[sp].FSPB[cohort];
                 
-                fprintf(bm->logFile, "Init %s-%d has scaled_FSPB: %e\n", FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].scaled_FSPB[cohort]);
+                //fprintf(bm->logFile, "Init %s-%d has scaled_FSPB: %e\n", FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].scaled_FSPB[cohort]);
         	}
         }
         

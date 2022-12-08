@@ -154,11 +154,12 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
 						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[index].divider;
                         // this used to read cohortSpeciesParamStructArray[paramID].divider which worked as paramID = index by coincidence here, changed it to index for consistency sake and incase the coincidence breaks in the future
+                        
+                        //fprintf(bm->logFile, "Reading in %s-%d paramID: %d val %e divider: %e\n", FunctGroupArray[guild].groupCode, cohort, paramID, values[cohort], cohortSpeciesParamStructArray[index].divider);
 					}
 					free(values);
 				} else {
-					FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
-							cohortSpeciesParamStructArray);
+					FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, cohortSpeciesParamStructArray);
 				}
 			}
 		}
@@ -197,7 +198,7 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
     case a_turbid_id:
     case b_turbid_id:
         for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-            if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+            if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].isDetritus == FALSE)){
                 if(FunctGroupArray[guild].numStages > 1){
                     if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
                             quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag, FunctGroupArray[guild].groupCode, fileName);
@@ -2560,7 +2561,6 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		//if (FunctGroupArray[guild].isVertebrate == FALSE){
         if (FunctGroupArray[guild].numCohorts == 1){
-
 			if(FunctGroupArray[guild].isPredator == TRUE|| FunctGroupArray[guild].isBacteria == TRUE || FunctGroupArray[guild].isPrimaryProducer == TRUE) {
 				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/InvertebrateGrowthRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
 						FunctGroupArray[guild].numCohorts) == FALSE) {
@@ -2576,7 +2576,7 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 						sp_std_dev = FunctGroupArray[guild].speciesParams[trait_variance_id];
 						final_val = values[b] + sp_std_dev * stdev_map_param * values[b];
 					}
-
+                    
                     FunctGroupArray[guild].mum[cohort] = final_val / numsec;  // Added - was not originall tracked, now tracked so that can store original values in mum_T15 for evolution
 					FunctGroupArray[guild].mum_T15[cohort] = final_val / numsec;
 					FunctGroupArray[guild].mum_T15_per_day[cohort] = final_val;
@@ -3165,8 +3165,8 @@ static void Read_Mortality_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KLYS_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mS_T15_id);
 
-	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, mL_T15_id);
-	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, mQ_T15_id);
+    Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, mL_T15_id);
+    Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, mQ_T15_id);
 
     if(bm->external_populations){
         Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, mLext_id);
@@ -4239,6 +4239,8 @@ void Create_Migration_Arrays(MSEBoxModel *bm, FILE *llogfp) {
             
             //warn("maxnum set to %d for %s - as nyears: %d, multiyr_mig: %d, num_migrate: %d\n", maxnum, FunctGroupArray[sp].groupCode, nyears, FunctGroupArray[sp].multiyr_mig, FunctGroupArray[sp].num_migrate);
         }
+        
+        //fprintf(bm->logFile, "maxnum set to %d for %s - as nyears: %d, multiyr_mig: %d, num_migrate: %d\n", maxnum, FunctGroupArray[sp].groupCode, nyears, FunctGroupArray[sp].multiyr_mig, FunctGroupArray[sp].num_migrate);
         
         //fprintf(llogfp, "%s has maxnum: %d and cohort %d\n", FunctGroupArray[sp].groupCode, maxnum, cohort);
         

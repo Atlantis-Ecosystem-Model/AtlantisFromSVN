@@ -958,7 +958,9 @@ void AlignVsMigration(MSEBoxModel *bm, int sp, int cohort, int lid, int qid) {
                         MIGRATION[sp].RecruitQueueMatch[counter] = 1;  // So can trigger adding recruits in demography code
                         FunctGroupArray[sp].speciesParams[recruit_outside_id] = 1;
                     } else {
-                        warn("%s has RecruitType %d but the settlers will arrive while the youngest cohort is outside the model domain - check the paramters\n", FunctGroupArray[sp].groupCode);
+                        if(FunctGroupArray[sp].recruitType != external_spawn_local_recruit) {
+                            warn("%s has RecruitType %d cohort: %d lid: %d counter: %d StartDay: %d Leave_Now: %d Return_Now: %d so the settlers will arrive while the youngest cohort is outside the model domain - check the paramters\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].recruitType, cohort, lid, counter, EMBRYO[sp].StartDay[cohort][lid], MIGRATION[sp].Leave_Now[counter], MIGRATION[sp].Return_Now[counter]);
+                        }
                         EMBRYO[sp].migIDmatch[lid] = -1;  // So trigger things to go into recruit array instead
                     }
                 }

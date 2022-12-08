@@ -40,39 +40,41 @@ void hdiffBMwc(MSEBoxModel *bm, double ***newval, FILE *llogfp)
     for(b=0; b<bm->nbox; b++) {
         Box *bp = &bm->boxes[b];
 
-	if( bp->type != BOUNDARY && bp->type != LAND) {
-	    /* Loop over each tracer */
-        
-	    for(n=0; n<bm->ntracer; n++) {
-		/* Skip tracers not in water column */
-		if( !bm->tinfo[n].inwc )
-		    continue;
+        if( bp->type != BOUNDARY && bp->type != LAND) {
+            /* Loop over each tracer */
+            
+            for(n=0; n<bm->ntracer; n++) {
+                /* Skip tracers not in water column */
+                if( !bm->tinfo[n].inwc )
+                    continue;
 
-		/* Don't mix water variable! */
-		if( n==bm->waterid )
-		    continue;
+                /* Don't mix water variable! */
+                if( n==bm->waterid )
+                    continue;
 
-		/* Collect tracer values for doing diffusion for each layer in each adjoining box */
-        nnconn = bm->boxes[b].nconn;
-		for(k=0; k<bp->nz; k++){
-			for(nb=0; nb<bm->boxes[b].nconn; nb++){
-				bb = bm->boxes[b].ibox[nb];
-                bm->hc[nb] = newval[bb][k][n];
-                bm->hx[nb] = bm->boxes[bb].inside.x;
-			}
+                /* Collect tracer values for doing diffusion for each layer in each adjoining box */
+                nnconn = bm->boxes[b].nconn;
+                for(k=0; k<bp->nz; k++){
+                    for(nb=0; nb<bm->boxes[b].nconn; nb++){
+                        bb = bm->boxes[b].ibox[nb];
+                        bm->hc[nb] = newval[bb][k][n];
+                        bm->hx[nb] = bm->boxes[bb].inside.x;
+                    }
 
-			/* Calculate diffusion */
-			diffusion1d(nnconn,bm->hc,bm->hx,bm->hk,bm->hx,dt,bm->a_wc);
+                    /* Calculate diffusion */
+                    diffusion1d(nnconn,bm->hc,bm->hx,bm->hk,bm->hx,dt,bm->a_wc);
 
-			/* Store new values */
-			for(nb=0; nb<bm->boxes[b].nconn; nb++){
-				bb = bm->boxes[b].ibox[nb];
-                newval[bb][k][n] = bm->hc[nb];
-			}
-		}
-		}
-    }
+                    /* Store new values */
+                    for(nb=0; nb<bm->boxes[b].nconn; nb++){
+                        bb = bm->boxes[b].ibox[nb];
+                        newval[bb][k][n] = bm->hc[nb];
+                    }
+                }
+            }
+        }
 	}
+    
+    return;
 }
 
 /* Horizontal mixing in the water column done as simple weighted averaging */
