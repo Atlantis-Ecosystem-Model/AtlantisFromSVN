@@ -953,16 +953,14 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
             fprintf(llogfp, "Time: %e in box %d-%d, Integrate_Tracer_Variables tracer %d - %s is %e it_count = %d (old_pool: %e, flux: %e, tsz: %e dt: %e)\n",
                     bm->dayt, bm->current_box, bm->current_layer, ij, Varname[offset + ij], tracerArray[ij], it_count, old_local_pool, fluxArray[ij], tsz, dtstep);
         }
-    
-        */
-        
+            
         //if ((Contamflag[offset + ij] > 0) && ((old_local_pool > 0) || (fluxArray[ij] > 0))){
         if (Contamflag[offset + ij] > 0) {
             recheck = 1;
             fprintf(llogfp, "Time: %e in box %d-%d, Integrate_Tracer_Variables tracer %d - %s is %e it_count = %d (old_pool: %e, flux: %e, dtsz: %e)\n",
                     bm->dayt, bm->current_box, bm->current_layer, ij, Varname[offset + ij], tracerArray[ij], it_count, old_local_pool, fluxArray[ij], dtsz);
         }
-        
+        */
 
         /* If pool is less than minimum value then set it to the minimum value */
 		if (tracerArray[ij] < bm->min_pool) {
@@ -998,8 +996,8 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, int flagModel, double *t
             fprintf(llogfp, "Time: %e in box %d-%d, Integrate_Tracer_Variables tracer %d - %s is now %e (basically negatives removed)\n",
                     bm->dayt, bm->current_box, bm->current_layer, ij, Varname[offset + ij], tracerArray[ij]);
         }
-        **/
         
+        **/
 		//if(bm->checkstart <= bm->dayt){
         //if ((offset + ij) == 999)
         if (recheck) {
@@ -1032,10 +1030,9 @@ void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *localWCFlu
 		 */
 		if (Fluxflag[i] == 1 || strlen(Varname[i]) == 0){
 			localWCTracers[i] = 0.0;
-		}else{
+		} else {
 			localWCTracers[i] = bm->boxes[bm->current_box].tr[bm->current_layer][i];
 		}
-
 
 		/**
 		if(it_count == 1 && strcmp(Varname[i], "Arsenic in wc") == 0)
@@ -1066,10 +1063,11 @@ void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *localWCFlu
 static void Copy_SED_Tracers(MSEBoxModel *bm, double *localTracers, double *localFlux) {
 	int i;
 	for (i = 0; i < bm->ntracer; i++) {
-		if (Fluxflag[i + bm->ntracer] == 1)
+        if (Fluxflag[i + bm->ntracer] == 1) {
 			localTracers[i] = 0.0;
-		else
+        } else {
 			localTracers[i] = bm->boxes[bm->current_box].sm.tr[bm->current_layer][i];
+        }
 		localFlux[i] = 0;
 
 		/*if(it_count == 0 && localTracers[i] > 0)
@@ -1089,10 +1087,11 @@ static void Copy_SED_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
 static void Copy_EPI_Tracers(MSEBoxModel *bm, double *localTracers, double *localFlux) {
 	int i;
 	for (i = 0; i < bm->nepi; i++) {
-		if (Fluxflag[i + 2 * bm ->ntracer] == 1)
+        if (Fluxflag[i + 2 * bm ->ntracer] == 1) {
 			localTracers[i] = 0.0;
-		else
+        } else {
 			localTracers[i] = bm->boxes[bm->current_box].epi[i];
+        }
 		localFlux[i] = 0;
 
 //		if(it_count == 1 && localTracers[i] > 0)

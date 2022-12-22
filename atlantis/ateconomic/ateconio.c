@@ -731,7 +731,6 @@ FILE * Init_QuotaAlloc_File(MSEBoxModel *bm) {
 	/* Species quota name */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
-			//if (FunctGroupArray[sp].isTAC == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp)
 				fprintf(fid, " Quota-%s", FunctGroupArray[sp].groupCode);
@@ -740,7 +739,6 @@ FILE * Init_QuotaAlloc_File(MSEBoxModel *bm) {
 
 	/* Species remaining quota name */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		//if (FunctGroupArray[sp].isTAC == TRUE) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp)
@@ -767,7 +765,6 @@ void Write_QuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 		fprintf(fid, "%e %s", bm->dayt, FisheryArray[fishery_id].fisheryCode);
 		/* Quota held */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			//if (FunctGroupArray[sp].isTAC == TRUE) {
 			if (FunctGroupArray[sp].isFished == TRUE) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
@@ -795,7 +792,6 @@ void Write_QuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 
 		/* Quota remaining */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			//if (FunctGroupArray[sp].isTAC == TRUE) {
 			if (FunctGroupArray[sp].isFished == TRUE) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
@@ -861,7 +857,7 @@ void Write_Trade_Matrix(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 	/* Write trades */
 	for (sellernf = 0; sellernf < bm->K_num_fisheries; sellernf++) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if (FunctGroupArray[sp].isTAC == TRUE) {
+			if (FunctGroupArray[sp].isTAC) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
 					fprintf(fid, "%e %s %s", bm->dayt, FisheryArray[sellernf].fisheryCode, FunctGroupArray[sp].groupCode);

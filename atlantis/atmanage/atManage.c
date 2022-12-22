@@ -136,7 +136,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 	}
     
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-        if (FunctGroupArray[sp].isTAC == TRUE) {
+        if (FunctGroupArray[sp].isTAC) {
             for (ij = 0; ij < bm->K_num_fisheries; ij++) {
                 for (k = 0; k < bm->K_num_basket; k++) {
 					bm->TAC_over[ij][sp][k] = 0;
@@ -701,7 +701,7 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 			/* TAC per fleet imposed */
 			taccount = 0;
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].isTAC == TRUE) {
+				if (FunctGroupArray[sp].isTAC) {
 					in_quota = bm->inQuota[fishery_id][sp];
 
 					/* Convert from kg wet weight to mg N */
@@ -763,7 +763,7 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 		if (sp_basketTAC_mgmt) {
 			taccount = 0;
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].isTAC == TRUE) {
+				if (FunctGroupArray[sp].isTAC) {
                     
                     sp_basket_mem = (int) (FunctGroupArray[sp].speciesParams[basketSP_id]);
 					if (!sp_basket_mem) /* Only include those members in the basket */
@@ -848,7 +848,7 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 		if (sp_regionalTAC_mgmt) {
 			taccount = 0;
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].isTAC == TRUE) {
+				if (FunctGroupArray[sp].isTAC) {
 					sp_reg = (int) (FunctGroupArray[sp].speciesParams[regionalSP_id]);
 					in_quota = bm->inQuota[fishery_id][sp];
 					totCumCatch = Harvest_Get_TotCumCatch(sp, fishery_id, bm->thisyear);
@@ -884,7 +884,7 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 			}
 			/* Check for complete fishery closure everywhere */
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].isTAC == TRUE) {
+				if (FunctGroupArray[sp].isTAC) {
 					regtaccount = 0;
 					nstock = FunctGroupArray[sp].numStocks;
 					for (nreg = 0; nreg < nstock; nreg++) {
@@ -924,7 +924,7 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 		taccount = 0;
 		if (sp_TAC_mgmt || sp_coTAC_mgmt) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].isTAC == TRUE) {
+				if (FunctGroupArray[sp].isTAC) {
 					TAC = 0;
 					CumCatch = 0;
 					Right_To_Count = 0;
@@ -988,7 +988,7 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 		if (cumTripLim_mgmt || sp_regionalTAC_mgmt) {
 			taccount = 0;
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].isTAC == TRUE) {
+				if (FunctGroupArray[sp].isTAC) {
 					sp_reg = (int) (FunctGroupArray[sp].speciesParams[regionalSP_id]);
 
                     if (bm->manage_reg) {
@@ -1040,7 +1040,7 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 			}
 			/* Check for complete fishery closure everywhere */
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].isTAC == TRUE) {
+				if (FunctGroupArray[sp].isTAC) {
 					regtaccount = 0;
 					for (nreg = 0; nreg < FunctGroupArray[sp].numStocks; nreg++) {
 						if (bm->TAC_over[sp][fishery_id][nreg])

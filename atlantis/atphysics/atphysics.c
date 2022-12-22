@@ -485,7 +485,7 @@ void initPhysics(MSEBoxModel *bm) {
 					bm->boxes[b].bottC = bm->boxes[b].tr[0][i];
 			}
 		}
-        
+
         this_nz = bm->boxes[b].nz - 1;
         base_cell_vol += (bm->boxes[b].area * bm->boxes[b].dz[this_nz]);
 	}

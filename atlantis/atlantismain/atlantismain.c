@@ -135,7 +135,6 @@
 #include <atAssessLib.h>
 #include <atEconomicLib.h>
 #include <atSS3LinkLib.h>
-//#include <atRlink.h>
 #ifdef LINK_ENABLED
 #include <atComms.h>
 #endif
@@ -211,6 +210,7 @@ PhysioChemStruct *PhysioChemArray;
 FisheryStruct *FisheryArray;
 
 int it_count, waterboundary;
+int sp;
 
 double **dvol, ***dtr;
 double **CatchSum;
@@ -339,6 +339,22 @@ int runNextTimeStep(MSEBoxModel *bm){
 		if ((bm->TofY == 0) && bm->flagday)
 			Assess_Annual_Schedule(bm, logfp);
 		Assess_Resources(bm, logfp);
+        
+        if(bm->UsingRAssess) {
+            if (((bm->TofY == bm->RAssessSpringSurveyDay) || (bm->TofY == bm->RAssessAutumnSurveyDay)) && bm->flagday) {
+                RAssessSurvey(bm, logfp);
+                
+                /*
+                for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+                    if (FunctGroupArray[sp].isTAC > 1) {
+                        Do_RAssess(bm, sp, 0, bm->logFile);
+                    }
+                }
+                
+                quit("Test done\n");
+                */
+            }
+        }
 	}
 
     /* Annual fisheries management decisions (TACS and seasonal closure dates)
@@ -607,9 +623,13 @@ int main(int argc, char *argv[]) {
 	/* Store model start time */
 	bm.tstart = bm.t;
 	bm.nt = 0;
-
-    if(bm.usingR_HCR){
-       R_Linkage_Start(&bm);
+    
+    if(bm.usingRedus_R_HCR){
+        Redus_Linkage_Start(&bm);
+    }
+    
+    if(bm.UsingRAssess){
+        RRAssess_Linkage_Start(&bm);
     }
 
     /* First check to see if can continue run or need to come to premature stop.
@@ -684,6 +704,22 @@ int main(int argc, char *argv[]) {
         }
 
 	}
+    
+    /* Close any R links */
+    if(bm.usingRedus_R_HCR){
+        freeRedus();
+    }
+    if(bm.UsingRAssess){
+        // Close R link (if using embedded R)
+        if(!bm.RAssessRuseScript) {
+            freeRRAssess();
+        }
+        
+        // Clean up associated filename arrays
+        i_free1d(bm.RAssess_initiated);
+        free(bm.RAssessFnames);
+        c_free2d(bm.RAssessRscriptName);
+    }
 
 	/* Write out final comments to log and text files (so have summary of system state) */
 	Textfile_Dump(&bm, logfp);
@@ -754,46 +790,46 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	while (--argc > 0) {
 		if ((*++argv)[0] == '-') {
 			switch ((*argv)[1]) {
-			case 'i':
+			case 'i': // Input name
 				if (argc < 3)
 					Util_Usage();
 				strncpy(bm->ncIfname, *++argv, BMSLEN);
 				bm->ncIfdump = atoi(*++argv);
 				argc -= 2;
 				break;
-			case 'o':
+			case 'o': // Output name
 				if (argc < 2)
 					Util_Usage();
 				strncpy(bm->ncOfname, *++argv, BMSLEN);
 				argc--;
 				break;
-			case 'r':
+			case 'r': // Run parameter file
 				if (argc < 2)
 					Util_Usage();
 				strncpy(bm->runprmIfname, *++argv, BMSLEN);
 				argc--;
 				break;
-			case 'f':
+			case 'f': // Forcing parameter file
 				if (argc < 2)
 					Util_Usage();
 				strncpy(bm->forceIfname, *++argv, BMSLEN);
 				argc--;
 				break;
-			case 'p':
+			case 'p': // Physics parameter file
 				if (argc < 2)
 					Util_Usage();
 				strncpy(bm->physprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_physics = 1;
 				break;
-			case 'b':
+			case 'b': // Biology parameter file
 				if (argc < 2)
 					Util_Usage();
 				strncpy(bm->bioprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_biology = 1;
 				break;
-			case 'h':
+			case 'h': // Harvest parameter file
 				if (argc < 2)
 					Util_Usage();
 				strncpy(bm->fishprmIfname, *++argv, BMSLEN);
@@ -801,14 +837,14 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 				do_biology = 1;
 				do_manage = 1;
 				break;
-			case 'a':
+			case 'a': // Assessment parameter file
 				if (argc < 2)
 					Util_Usage();
 				strncpy(bm->assessprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_assess = 1;
 				break;
-			case 'e':
+			case 'e': // Economics parameter file
 				if (argc < 2)
 					Util_Usage();
 				strncpy(bm->econprmIfname, *++argv, BMSLEN);
@@ -821,14 +857,14 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 				strncpy(bm->cabspot, *++argv, BMSLEN);
 				argc--;
 				break;
-			case 's':
+			case 's': // Species config csv file
 				if (argc < 2)
 					Util_Usage();
 				strncpy(bm->functionGroupIfname, *++argv, BMSLEN);
 				argc--;
 				break;
 
-			case 'q':
+			case 'q': // Fisheries config csv file
 				if (argc < 2)
 					Util_Usage();
 				strncpy(bm->fisheryIfname, *++argv, BMSLEN);
@@ -848,7 +884,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 				strncpy(bm->CLAMLinkageprmIfname, *++argv, BMSLEN);
 				argc--;
 				break;
-			case 'l':
+			case 'l':  // Broker config file
 				if (argc < 2)
 					Util_Usage();
 				do_BrokerLinkage = 1;
@@ -1928,8 +1964,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->RegionalData = Util_Alloc_Init_3D_Double(2, nreg, bm->K_num_tot_sp, 1.0);
 
 	// The following are used but were never set.
-	//bm->SizeCatch = Util_Alloc_Init_4D_Double(bm->nbox, bm->K_num_fisheries, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
-	//bm->SizeDiscard = Util_Alloc_Init_4D_Double(bm->nbox, bm->K_num_fisheries, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
+	//bm->SizeNumCatch = Util_Alloc_Init_4D_Double(bm->nbox, bm->K_num_fisheries, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
+	//bm->SizeNumDiscard = Util_Alloc_Init_4D_Double(bm->nbox, bm->K_num_fisheries, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 
 	bm->targetspbiom = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_tot_sp, 0.0);
 	bm->TAC_trigger = Util_Alloc_Init_2D_Double(3, bm->K_num_fisheries, 0.0);

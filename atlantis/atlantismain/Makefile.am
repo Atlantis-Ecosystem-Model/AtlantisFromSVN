@@ -6,7 +6,6 @@ atlantisMerged_SOURCES = atlantismain.c atlantisboxmodel.h
 
 atlantisMerged_LDADD = -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage -latharvest \
     -latimplementation -latphysics -latConvertAtlantis -latlantisutil  -lsjwlib -latSS3Link
-# -latRlink
 
 SVNWCPATH = -D'ATLANTIS_WCPATH="$(shell svn info  ../| grep URL | sed  's/URL: //g')"'
 SVNWCDATE = -D'ATLANTIS_WCDATE="$(shell svn info  ../| grep "Last Changed Date:" | sed  's/Last Changed Date: //g')"'
@@ -24,7 +23,6 @@ LIBDIRS = -L$(top_srcdir)/atassess -L$(top_srcdir)/atecology \
 	-L$(top_srcdir)/atmanage -L$(top_srcdir)/atharvest -L$(top_srcdir)/atimplementation \
 	-L$(top_srcdir)/atphysics -L$(top_srcdir)/ConvertAtlantis \
 	-L$(top_srcdir)/sjwlib -L$(top_srcdir)/atSS3Link
-# -L$(top_srcdir)/atRlink
 
 atlantisMerged_DEPENDENCIES =  $(top_srcdir)/atassess/libatassess.a  $(top_srcdir)/atphysics/libatphysics.a \
      $(top_srcdir)/atecology/libatecology.a $(top_srcdir)/ateconomic/libateconomic.a \
@@ -32,7 +30,6 @@ atlantisMerged_DEPENDENCIES =  $(top_srcdir)/atassess/libatassess.a  $(top_srcdi
      $(top_srcdir)/atmanage/libatmanage.a \
      $(top_srcdir)/ConvertAtlantis/libatConvertAtlantis.a \
      $(top_srcdir)/atlantisUtil/libatlantisutil.a $(top_srcdir)/sjwlib/libsjwlib.a $(top_srcdir)/atSS3Link/libatSS3Link.a
-#$(top_srcdir)/atRlink/libatRlink.a
      
 atlantisMerged_LDFLAGS =  $(LIBDIRS) $(shell pkg-config --libs libxml-2.0)
      
@@ -42,7 +39,6 @@ atlantisMerged_INCLUDES = 	-I$(top_srcdir)/atassess/include -I$(top_srcdir)/atec
 	-I$(top_srcdir)/atmanage/include -I$(top_srcdir)/atphysics/include -I$(top_srcdir)/ConvertAtlantis/include \
 	-I$(top_srcdir)/sjwlib/include -I$(top_srcdir)/atSS3Link/includee \
 	-I. -I$(top_srcdir)/atlantismain
-# -I$(top_srcdir)/atRlink/includ
 
 if BROKER_LINK_ENABLED
 LIBDIRS += -L$(top_srcdir)/atbrokerlink
@@ -60,7 +56,7 @@ endif
 
 if CLAM_LINK_ENABLED
 LIBDIRS += -L$(top_srcdir)/atCLAMLink
-atlantisMerged_LDADD += -latCLAMLink 
+atlantisMerged_LDADD += -latCLAMLink
 atlantisMerged_INCLUDES += -I$(top_srcdir)/atCLAMLink/include
 atlantisMerged_DEPENDENCIES +=  $(top_srcdir)/atCLAMLink/libatCLAMLink.a
 endif
@@ -68,12 +64,10 @@ endif
 
 #if SS3_LINK_ENABLED
 #LIBDIRS += -L$(top_srcdir)/atSS3Link
-#atlantisMerged_LDADD += -latSS3Link 
+#atlantisMerged_LDADD += -latSS3Link
 #atlantisMerged_INCLUDES += -I$(top_srcdir)/atSS3Link/include
 #atlantisMerged_DEPENDENCIES +=  $(top_srcdir)/atSS3Link/libatSS3Link.a
 #endif
-
-R_HOME = $(shell R RHOME)
 
 library_includedir=$(includedir)/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/$(PACKAGE_NAME)
 library_include_HEADERS = include/atlantisboxmodel.h

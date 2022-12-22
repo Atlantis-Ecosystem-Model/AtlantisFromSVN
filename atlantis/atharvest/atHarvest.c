@@ -104,7 +104,7 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 
 	/* Discards are what interested in for bycatch as not landed so store it */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isFished == FALSE && FunctGroupArray[sp].isTAC == TRUE) {
+		if (FunctGroupArray[sp].isFished == FALSE && FunctGroupArray[sp].isTAC) {
 			for (n = 0; n < bm->K_num_fisheries; n++) {
 				TotCumCatch[sp][n][bm->thisyear] += bm->Discards[ij][sp][n];
 
@@ -1631,7 +1631,6 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 			/* Update catch per fishery records */
 			for (k = 0; k < bm->boxes[ij].nz; k++) {
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-					//if (FunctGroupArray[sp].isTAC == TRUE) {
 					if (FunctGroupArray[sp].isImpacted == TRUE) {
 						for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 							TotCumCatch[sp][nf][bm->thisyear] += bm->Catch[ij][sp][nf][k];

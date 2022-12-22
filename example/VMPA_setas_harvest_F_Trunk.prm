@@ -16252,3 +16252,11 @@ mowMAsel_ampli      0.0
 
 flagSimpleStartStopMPAs 0
 flagkeepZeroCatchTS 0
+
+## Multispecies rules and flags
+useMultispAssess 0
+
+## Redus related parameters
+usingRedus_R_HCR 0
+    
+	

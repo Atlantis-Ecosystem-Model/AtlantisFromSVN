@@ -222,6 +222,4 @@ AC_CONFIG_FILES([Makefile
              atphysics/Makefile
              sjwlib/Makefile])
 
-# atRlink/Makefile
-
 AC_OUTPUT

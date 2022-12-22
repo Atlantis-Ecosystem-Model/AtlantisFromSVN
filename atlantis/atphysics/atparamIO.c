@@ -158,7 +158,7 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 		quit("Can't have economic model (flagecon_on) active without providing an economics input file.\n");
 	}
 
-	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, inputDoc->children, "ScenarioOptions");
+    groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, inputDoc->children, "ScenarioOptions");
 	if (groupingNode == NULL)
 		quit("ScenarioOptions attribute group not found in input file %s.\n", fileName);
 

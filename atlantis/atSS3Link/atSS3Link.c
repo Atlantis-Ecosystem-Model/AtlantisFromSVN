@@ -119,18 +119,19 @@ void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	char *folderName = "SS3LinkFolder";
 	char dataFileName[STRLEN];
 	char controlFileName[STRLEN];
+    //char SSFileName[STRLEN];
 
 	sprintf(dataFileName, "%sDatFile.dat", FunctGroupArray[species].groupCode);
-
 	sprintf(controlFileName, "%sControlFile.ctl", FunctGroupArray[species].groupCode);
+    //sprintf(SSFileName, "%s.ss", FunctGroupArray[species].groupCode);
 
 	/* First rm all the contents of the folder */
-	result = _chdir(folderName);
+	result = chdir(folderName);
 
 	if(result >=0){
 		system("rm *.*");
 
-		_chdir("..");
+		chdir("..");
 
 		//system("cp Simple/simple.dat TestFolder");
 		//system("cp Simple/simple.ctl TestFolder");
@@ -150,13 +151,13 @@ void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	//abort();
 	spawn("./child", timeout, startTime, sleepTime, NULL);
 
-	result = _chdir(folderName);
+	result = chdir(folderName);
 
 	if(result >=0){
-		bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = Read_SS3_Report_File(bm, species, folderName);
+		bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = Read_SS3_Report_File(bm, species, year, folderName);
 		printf("RBC = %e\n", bm->RBCestimation.RBCspeciesParam[species][RBCest_id]);
-        bm->RBCestimation.RBCspeciesParam[species][MaxConvergCrit_id] = Read_SS3_Par_File(bm, folderName);
-		_chdir("..");
+        bm->RBCestimation.RBCspeciesParam[species][MaxConvergCrit_id] = Read_SS3_Par_File(bm, species, year, folderName);
+		chdir("..");
 	}
 }
 

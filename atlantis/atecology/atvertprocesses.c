@@ -317,12 +317,12 @@ double Ecology_Get_Size(MSEBoxModel *bm, int species, double Wgt, int cohort) {
     if (bm->flag_lengthSN) {
         li_a = li_a / (1 + FunctGroupArray[species].X_RS[cohort]); // transform the li_a parameter by X_RS, to get only SN based length
         SN_sp = VERTinfo[species][cohort][SN_id]; // weight calculation is only based on SN
-        wi = (SN_sp * k_wetdry * bm->X_CN) / 1000.0; // do normal conversion from mg of N to grams of wet weight
+        wi = (SN_sp * bm->k_wetdry * bm->X_CN) / 1000.0; // do normal conversion from mg of N to grams of wet weight
 
         // After that proceed as normal, but remember that li_a and li_b parameters have different meaning depending on flag_lengthSN value.
         
     } else { // if using default weights as RN+SN calculate grams of wet weight based on total weight
-        wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
+        wi = (Wgt * bm->k_wetdry * bm->X_CN) / 1000.0;
     }
 	w_on_a = wi / (li_a + small_num);
 	li = pow(w_on_a, li_b);
@@ -591,7 +591,7 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int p
                                 //	pred_len = Ecology_Get_Size(bm, guildcase, SN, chrt);
                                 li_a = bm->li_a_invert;
                                 li_b = bm->li_b_invert;
-                                invert_weight = (SN * k_wetdry * 2) / 1000.0;  // We assumed that RN/SN ratio in invertebrates is 1:1. 
+                                invert_weight = (SN * bm->k_wetdry * 2) / 1000.0;  // We assumed that RN/SN ratio in invertebrates is 1:1. 
                                 pred_len = pow((invert_weight / (li_a + small_num)), li_b);
                             }
 

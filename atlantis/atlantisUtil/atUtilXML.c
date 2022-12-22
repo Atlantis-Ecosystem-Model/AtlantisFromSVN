@@ -425,6 +425,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "top_pcnt", top_pcnt_id, "top_pcnt", no_checking, 1.0, SP_FISHED },
 		{ "bot_pcnt", bot_pcnt_id, "bot_pcnt", no_checking, 1.0, SP_FISHED },
 		{ "assess_datastream", assessDataStream_id, "assess_datastream", no_checking, 1.0, SP_FISHED },
+        
+        { "FLAG_WHICHR", whichRAssess_id, "whichRAssess_", no_checking, 1, SP_IMPACTED },
 
 		/* Ice related parameters */
 		{ "ICE_KDEP_id", ICE_KDEP_id, "^ICE_KDEP_", no_checking, 1.0, SP_PREDATOR }
@@ -505,6 +507,7 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 		{ "FLAG_MINCATCH", MinCatch_id, "^MinCatch_", no_checking, 1, SP_FISHED },
 		{ "FLAG_SSSTART", AssessStart_id, "^AssessStart_", no_checking, 1, SP_FISHED },
 		{ "FLAG_NREG", NumRegions_id, "^NumRegions_", integer_check, 1, SP_FISHED },
+        { "FLAG_NSEX", Nsexes_id, "^Nsexes_", integer_check, 1, SP_FISHED },
         
         { "FLAG_USSIG1", USsig1_id, "^USsig1_", no_checking, 1, SP_IMPACTED },
         { "FLAG_USSIG2", USsig2_id, "^USsig2_", no_checking, 1, SP_IMPACTED },
@@ -592,7 +595,16 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 		{ "FLAG_RECDEVMAXYR", RecDevMaxYr_id, "RecDevMaxYr_", integer_check, 1, SP_IMPACTED },
 		{ "FLAG_RECDEV", RecDevFlag_id, "RecDevFlag_", integer_check, 1, SP_IMPACTED },
 		{ "FLAG_AUTOCORRECDEV", AutoCorRecDev_id, "AutoCorRecDev_", integer_check, 1, SP_IMPACTED },
-
+        
+    // Ratpack parameters
+        { "FLAG_LFSSLIM", LFSSlim_id, "LFSSlim_", integer_check, 1, SP_IMPACTED },
+        { "FLAG_LFSSLIM", AFSSlim_id, "LFSSlim_", integer_check, 1, SP_IMPACTED },
+        { "FLAG_NSURVEY", NumSurvey_id, "NumSurvey_", integer_check, 1, SP_IMPACTED },
+        { "FLAG_REGIMEYR", Regime_year_assess_id, "Regime_year_assess_", integer_check, 1, SP_IMPACTED },
+        { "FLAG_NBLOCK", NblockPattern_id, "NblockPattern_", integer_check, 1, SP_IMPACTED },
+        { "FLAG_SRBLOCK", SRBlock_id, "SRBlock_", no_checking, 1, SP_IMPACTED },
+        { "FLAG_REDDEVMIN", assRecDevMinYear_id, "assRecDevMinYear_", integer_check, 1, SP_IMPACTED }
+        
 	};
 
 

@@ -72,8 +72,6 @@ Model  Parameters
 
 extern double k_proprecfish;
 
-extern double k_wetdry, X_CN;
-
 extern int POP_max_num_changes,
 	nshot;  // Used in shot-by-shot CPUE generation (needs to be global as used in generation and output writing)
 
@@ -103,6 +101,10 @@ extern double ***cpue_cdf;                  /* Cumulative distributions for the 
                                      with catch in CPUE generation - typically a negative binomial
                                      filled during set-up */
 extern double *tot_alloced;
+
+extern int flagcount;
+
+extern double k_avgcount, k_varcount;
 
 
 /**************************************************************************
@@ -146,3 +148,8 @@ FILE * initCPUEFile(MSEBoxModel *bm);
 /* The tiered assessment related routines */
 void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp);
+void DoMultiStockAssessment(MSEBoxModel *bm, int year, FILE *llogfp);
+void Evaluation(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid);
+void DynamicTier4Assessment(MSEBoxModel *bm, int species, int year, FILE *llogfp);
+void Do_PGMSY_R(MSEBoxModel *bm, int year, FILE *llogfp);
+void SS330Assessment(MSEBoxModel *bm, int sp, int year, FILE *llogfp);

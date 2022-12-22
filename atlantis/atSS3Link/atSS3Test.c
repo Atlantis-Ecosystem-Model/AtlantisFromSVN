@@ -447,9 +447,8 @@ int SS3_Test_Init(MSEBoxModel *bm) {
 //	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcorr[2] = 1;
 //	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEcorr[3] = 1;
 
-	bm->RBCestimation.RBCspeciesArray->CvLA0[0][0] = 0.103;
-
-	bm->RBCestimation.RBCspeciesArray->CvLAmax[0][0] = 0.103;
+	bm->RBCestimation.RBCspeciesArray[groupIndex].CvLA0[0][0] = 0.103;
+	bm->RBCestimation.RBCspeciesArray[groupIndex].CvLAmax[0][0] = 0.103;
 
 	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen[0][sumregion][0] = 0.97;
 	bm->RBCestimation.RBCspeciesArray[groupIndex].CPUEgen[0][sumregion][1] = 1.03;

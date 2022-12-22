@@ -287,7 +287,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
          */
         if (bm->FISHERYprms[fishery_id][flag_framebased_id]) {
             for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-                if (FunctGroupArray[sp].isTAC == TRUE) {
+                if (FunctGroupArray[sp].isTAC) {
                     /* Update annual reporting and storage of old quotas */
                     in_quota = bm->inQuota[fishery_id][sp];
                     if (!in_quota) {
@@ -326,7 +326,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 
                 /* Apply TAC adjustment to give the new TAC */
                 for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-                    if (FunctGroupArray[sp].isTAC == TRUE) {
+                    if (FunctGroupArray[sp].isTAC) {
 
                         /* Update annual reporting and storage of old quotas */
                         in_quota = bm->inQuota[fishery_id][sp];
@@ -359,7 +359,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
             /* Disable TAC check */
             if(bm -> flagdisableTAC) {
                 for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-                    if (FunctGroupArray[sp].isTAC == TRUE) {
+                    if (FunctGroupArray[sp].isTAC) {
                         if (flagTACchange == disable_tac ) {
                             TAC_num_changes = (int) (bm->SP_FISHERYprms[sp][fishery_id][TAC_num_changes_id]);
                             TAC_scale = Util_Get_Change_Scale(bm, TAC_num_changes, TACchange[sp][fishery_id]);

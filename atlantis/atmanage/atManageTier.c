@@ -37,7 +37,6 @@ Tier 	Description																		Coded
 #include "atSS3LinkLib.h"
 
 /* Prototypes */
-void Evaluation(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid);
 void getF20_40_48(MSEBoxModel *bm, int species, double *agesel, double *wt, double *mat, double natM, double hsteep, FILE *llogfp);
 void get_T5_F20_40_48(MSEBoxModel *bm, int species, double bstart, double k, double r, FILE *llogfp);
 void newTier3Rule(MSEBoxModel *bm, int species, int year, double current_catch, FILE *llogfp, FILE *fid);
@@ -71,8 +70,9 @@ double UnTransform(double transpar, double constraint);
 double DoCPUE(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 double DoPrager(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 
+double regressionSlope(double *y, int ysize, int n, FILE *llogfp);
+
 /* Output files */
-FILE *tierRBCfp;
 FILE *histCPUEfp;
 FILE *tier5fp;
 
@@ -146,8 +146,10 @@ void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 		// do the actual assessment
 		DoTierAssessment(bm, species, year, llogfp);
 
-        // store values from each sim for later analysis
-        Evaluation(bm, species, year, llogfp, tierRBCfp);
+        // store values from each sim for later analysis - for multispecies need to store it later (after multispecies adjustments)
+        if (!bm->useMultispAssess) {
+            Evaluation(bm, species, year, llogfp, bm->tierRBCfp);
+        }
 
 	}
 
@@ -293,7 +295,10 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
             newTierFour(bm, species, year, current_catch, llogfp);
 		}
 		break;
-	case tier5: //  ---------------- tier 5 --------------------
+    case dyntier4: // -----------  dynamic tier 4 --------------------
+        DynamicTier4Assessment(bm, species, year, llogfp);
+        break;
+    case tier5: //  ---------------- tier 5 --------------------
             
 		if (tiertype == orig_tier_rule) {         // Surplus production
 			TierFive_SP(bm, species, year, llogfp, tier5fp);
@@ -340,8 +345,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
         }
 	} else {
         
-        if (bm->dayt > 10584)
-            printf("Finished tier calculations and applying meta rules\n");
+        printf("Finished tier calculations and applying meta rules\n");
         
 		//  if Tier 1 assessment and SS has not converged, ignore this assessment and set catches to
 		//  those used in previous year
@@ -469,8 +473,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	}
     */
     
-    if (bm->dayt > 10584)
-        printf("Assessment finished\n");
+    printf("Assessment finished\n");
 
     return;
 
@@ -753,12 +756,18 @@ void Tier_averages(MSEBoxModel *bm, int species, int year, int tier, double *cur
 void TierOne(MSEBoxModel *bm, int species, int year, FILE *llogfp)
 {
 
+    /* Deprecated from old catch cost risk SS efforts
 	// Write SS dat, ctl and forecast and starter files from HistYrMin to ny-1
 	WriteSSFiles(bm, species, year, llogfp);
 
 	if (bm->RBCestimation.RBCspeciesParam[species][MaxConvergCrit_id] > 0.1){   // This was originally 0.01 but Sally had changed it to 0.1
 		bm->RBCestimation.RBCspeciesParam[species][AssessFail_id] = 1;
 	}
+     
+     */
+    
+    // New SS3 Tier one assessment calls
+    SS330Assessment(bm, species, year, llogfp);
 
 	return;
 }
@@ -2021,6 +2030,10 @@ void newTierFour (MSEBoxModel *bm, int species, int year, double current_catch, 
 	}
     */
 }
+
+
+
+
 //******************************************************************************
 //
 // Name:  WriteCPUE
@@ -3104,8 +3117,7 @@ void TierSevenRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 // created  : Mar 2008 Sally
 //
 //******************************************************************************
-void Evaluation(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid)
-{
+void Evaluation(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid) {
 	int  r;
 	double sb0;
 	int tier = (int) (FunctGroupArray[species].speciesParams[tier_id]);
@@ -3274,7 +3286,7 @@ void downhill_simplex(MSEBoxModel *bm, int funkflag, int species, double **simpl
  *********************************************************************************/
 void Open_Tiered_Output_File(MSEBoxModel *bm) {
     
-    tierRBCfp = Init_tierRBC_File(bm);
+    bm->tierRBCfp = Init_tierRBC_File(bm);
     histCPUEfp = Init_histCPUE_File(bm);
     tier5fp = Init_tier5_File(bm);
     
@@ -3282,10 +3294,10 @@ void Open_Tiered_Output_File(MSEBoxModel *bm) {
 
 void Close_Tiered_Output_Files(MSEBoxModel *bm) {
 
-    Util_Close_Output_File(tierRBCfp);
+    Util_Close_Output_File(bm->tierRBCfp);
     Util_Close_Output_File(histCPUEfp);
     Util_Close_Output_File(tier5fp);
-    
+        
 }
 
 /**
@@ -3405,4 +3417,222 @@ void Calculate_US_RBC(MSEBoxModel *bm, int species, FILE *llogfp) {
     bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = RBC;
     
     return;
+}
+
+/********************************************************************************************************
+ * \brief  Do multispecies assessment and get updated TAC
+ *
+ *  Routine to do the specified muiltspecies assessment adjustments
+ */
+void DoMultiStockAssessment(MSEBoxModel *bm, int year, FILE *llogfp){
+    int species;
+    
+    // Do PGMSY assessment across species
+    Do_PGMSY_R(bm, year, llogfp);
+    
+    for (species = 0; species < bm->K_num_tot_sp; species++) {
+        int assessType = (int) (FunctGroupArray[species].speciesParams[MultispAssessType_id]);
+    
+        switch(assessType) {
+            case MultiSpProd:
+                break;
+            case IndicatorSp:
+                break;
+            case PGMSY:
+            default: // Do nothing (when set to 0 or PGMSY as have flow through from PGMSY)
+                break;
+        }
+    
+    
+        // Store the results - do we need separate loops for this
+        Evaluation(bm, species, year, llogfp, bm->tierRBCfp);
+    }
+    
+    return;
+}
+
+/********************************************************************************************************
+ * \brief  Trigger species breakout routine
+ */
+int trigger_species_breakout(MSEBoxModel *bm, int sp, int this_year){
+
+    //TODO: set up this_year = bm->RBCestimation.RBCspeciesParam[sp].mgt.rbcYear
+    
+    int f = 0, r = 0, y = 0;
+    //int LTcount = 0;
+    int LTincr = FALSE;
+    int STincr = FALSE;
+    int TACcaptured = FALSE;
+    double *catchwghtCPUE = Util_Alloc_Init_1D_Double(10, 0.0);
+    double totCatch = 0;
+    double lastCPUE = 0;
+    int yy = 0;
+    int lag = 4;
+    double lastC = 0;
+    double ans = 0;
+
+    if (!bm->RBCestimation.RBCspeciesParam[sp][prevAssessment_id]){
+        //no previous assessment has been done AND it is a trigger species, best to do an assessment
+         fprintf(bm->logFile, "Time: %e %s TRIGGER species BREAKOUT: no previous assessment\n", bm->dayt, FunctGroupArray[sp].groupCode);
+         return 1;
+    }
+    
+    // MARKET TEST
+    // if recent catches are greater than long-term catches, breakout and do an assessment
+    // the problem with testing this breakout rule however is that we pretty much assume that
+    // all TACs are taken, i.e. there is no market effects ...
+    lastC = 0;
+    for (r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++) {
+        for (f = 0; f < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; f++) {
+            lastC += bm->RBCestimation.RBCspeciesArray[sp].CatchData[f][r][bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear - 1];
+        }
+    }
+    // it is more than likely that this test will be triggered.
+    if (lastC > (bm->RBCestimation.RBCspeciesParam[sp][trigger_threshold_id] * bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[this_year - 1][this_year - 1]))
+        TACcaptured = TRUE;
+
+    fprintf(bm->logFile, "Time: %e %s CATCH TRIGGER %f %f\n", bm->dayt, FunctGroupArray[sp].groupCode, lastC, bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[this_year - 1][this_year - 1]);
+    fprintf(bm->logFile, "Time: %e %s TRIGGER species: last catch: %f threshold * last RBC: %f  TACcaptured: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, lastC, bm->RBCestimation.RBCspeciesParam[sp][trigger_threshold_id] * bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[this_year - 1][this_year - 1], TACcaptured);
+
+    if (TACcaptured) {
+        fprintf(bm->logFile, "Time: %e %s TRIGGER species BREAKOUT: CATCH / MARKET test\n", bm->dayt, FunctGroupArray[sp].groupCode);
+        bm->RBCestimation.RBCspeciesParam[sp][Assess_id] = TRUE;
+        return 1;
+    }
+
+    // STOCK TEST
+    // if recent CPUE is less than long-term catches, breakout and do an assessment
+    // use a catch weighted CPUE ?
+    // 1. calculate catch weighted CPUE for past 10 years
+    // 2. calculate slope of regression line
+    // 3. breakout if the regression line slope has been <0 for past 4 years
+    lastCPUE = 0;
+    totCatch = 0;
+    for (r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++) {
+        for (f = 0; f < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; f++) {
+            totCatch += bm->RBCestimation.RBCspeciesArray[sp].CatchData[f][r][this_year - 1];
+        }
+    }
+    for (r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++) {
+        for (f = 0; f < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; f++) {
+            //catch weighted CPUE
+            lastCPUE += bm->RBCestimation.RBCspeciesArray[sp].CatchData[f][r][this_year - 1] / totCatch * bm->RBCestimation.RBCspeciesArray[sp].CPUEgen[f][r][this_year - 1];
+        }
+    }
+    
+    /* (long-term) calculate 10-year trend */
+    /* over past 4 years */
+    for (lag = 3; lag >= 0; lag--){
+        for (y = 1; y <= 10; y++)
+            catchwghtCPUE[y] = 0;
+
+        for (y = (bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear - 10 - lag); y < (this_year - 1 - lag); y++){
+            totCatch = 0;
+            for (r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++) {
+                for (f = 0; f < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; f++) {
+                    totCatch += bm->RBCestimation.RBCspeciesArray[sp].CatchData[f][r][y];
+                }
+            }
+        
+            yy = y - (this_year - 10) + 1 + lag;
+            for (r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++) {
+                for (f = 0; f < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; f++) {
+                
+                    catchwghtCPUE[yy] += bm->RBCestimation.RBCspeciesArray[sp].CatchData[f][r][y] / totCatch * bm->RBCestimation.RBCspeciesArray[sp].CPUEgen[f][r][y];
+                    //fprintf(bm->logFile, "LAG %d catched weighted CPUE %d --- %d %f\n" lag, y, yy, catchwghtCPUE[yy]);
+                }
+            }
+        }
+        fprintf(bm->logFile, "Time: %e %s CPUE TRIGGER : TRIGGER species Long-term trend\n", bm->dayt, FunctGroupArray[sp].groupCode);
+        for (y = 0; y < 10; y++){
+            fprintf(bm->logFile, "Time: %e %s y: %d catchwghtCPUE: %f\n", bm->dayt, FunctGroupArray[sp].groupCode, y, catchwghtCPUE[y]);
+        }
+        fprintf(bm->logFile, "Time: %e %s regressionSlope: %f\n", bm->dayt, FunctGroupArray[sp].groupCode, regressionSlope(catchwghtCPUE,10,10,bm->logFile));
+            
+        if (regressionSlope(catchwghtCPUE,10,10,bm->logFile) > 0) LTincr = TRUE;
+
+        /* calculate (short-term) 1-year trend */
+        if (lag == 0){
+            // CPUE in last 4 years
+            if (regressionSlope(catchwghtCPUE,10,4,bm->logFile) > 0) STincr = TRUE;
+            ans  = regressionSlope(catchwghtCPUE,10,4,bm->logFile);
+            fprintf(bm->logFile, "Time: %e %s regressionSlope %e\n", bm->dayt, FunctGroupArray[sp].groupCode, ans);
+        }
+    }
+
+    if (!STincr && !LTincr) {
+        fprintf(bm->logFile, "Time: %e %s TRIGGER species BREAKOUT: CPUE test\n", bm->dayt, FunctGroupArray[sp].groupCode);
+        fprintf(bm->logFile, "Time: %e %s STincr: %d LTincr: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, STincr, LTincr);
+        bm->RBCestimation.RBCspeciesParam[sp][Assess_id] = TRUE;
+        return 1;
+    } else {
+        fprintf(bm->logFile, "Time: %e %s TRIGGER species ROLLOVER\n", bm->dayt, FunctGroupArray[sp].groupCode);
+        bm->RBCestimation.RBCspeciesParam[sp][Assess_id] = FALSE;
+        return 0;
+    }
+}
+
+
+//******************************************************************************
+//
+// Name:  CalculateNonIndicatorRBC
+// Description: Calculates the RBC for unassessed, non-indicator species
+//
+// called by : main.cpp
+// calls :
+// created  : Dec 2021 Rich Little
+//
+//******************************************************************************
+void CalculateNonIndicatorRBC(MSEBoxModel *bm, int sp, int isim, int year){
+    int i = 0;
+    double avgInd_deltaRBC = 0;
+    int nInds = 0;
+                
+    for (i = 0; i < bm->K_num_tot_sp; i++) {
+        if (sp == i || bm->RBCestimation.RBCspeciesParam[sp][mgt_category_id] != bm->RBCestimation.RBCspeciesParam[i][mgt_category_id] || !bm->RBCestimation.RBCspeciesParam[i][mgt_indicator_id]) continue;
+        nInds++;
+        avgInd_deltaRBC += bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][year] / bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year - 1][year - 1];
+
+        fprintf(bm->logFile,"Time: %e year: %d %s Indicators for Category: %d RBC_by_yr: %e vs prev_yr %e\n", bm->dayt, year, FunctGroupArray[i].groupCode, ((int)(bm->RBCestimation.RBCspeciesParam[i][mgt_category_id])), bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][year], bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year - 1][year - 1]);
+    }
+    fprintf(bm->logFile,"Time: %e year: %d %s Category: %d CalculateNonIndicatorRBC RBC_by_yr: %e vs prev_yr %e", bm->dayt, year, FunctGroupArray[sp].groupCode, ((int)(bm->RBCestimation.RBCspeciesParam[i][mgt_category_id])), bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][year], bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year-1][year-1]);
+
+    if (nInds > 0) {
+        avgInd_deltaRBC /= nInds;
+    } else {
+        quit("ERROR: No Indicators for %s\n", FunctGroupArray[sp].groupCode);
+        exit(0);
+    }
+    
+    bm->RBCestimation.RBCspeciesParam[sp][avgInd_deltaRBC_id] = avgInd_deltaRBC;
+    fprintf(bm->logFile,"Time: %e year: %d %s avg Indicator Delta %e\n", bm->dayt, year, FunctGroupArray[i].groupCode, bm->RBCestimation.RBCspeciesParam[sp][avgInd_deltaRBC_id]);
+}
+
+//******************************************************************************
+//
+// Name:  regressionSlope
+// called by: trigger_species_breakout
+//
+//******************************************************************************
+double regressionSlope(double *y, int ysize, int n, FILE *llogfp) {
+    int i = 0;
+    double sumx = 0, sumy = 0;
+    double avgx = 0, avgy = 0;
+    double ssxx = 0, ssxy = 0;
+
+    //n is the number of observation from the end of the y array
+
+    for (i = ysize-n; i < ysize; i++){
+        //fprintf(llogfp,"%d %e\n", i, y[i]);
+        sumy += y[i];
+        sumx += i;
+    }
+    avgx = sumx / n;
+    avgy = sumy / n;
+    for (i = ysize-n; i < ysize; i++){
+        ssxx += pow((i - avgx),2);
+        ssxy += (y[i] - avgy) * (i - avgx);
+    }
+    //fprintf(llogfp,"** ssxy / ssxx %e\n", ssxy / ssxx);
+    return (ssxy / ssxx);
 }

@@ -315,7 +315,7 @@
 #define _isnan( v ) (isnan( v ) )
 #define  _finite( v ) ( isfinite( v ) )
 #define  _getcwd( buf, strlen ) ( getcwd( buf, strlen ) )
-#define _chdir(str) ( chdir(str) )
+//#define _chdir(str) ( chdir(str) )
 
 
 /* Unbelievable that we have to do this. _inline is valid in VS not inline. */
@@ -1276,6 +1276,7 @@ typedef enum {
 #define tier7 7
 #define tier8 8
 #define tier9 9
+#define dyntier4 10
 
 #define orig_tier_rule 1
 #define new_tier_rule 2
@@ -1309,6 +1310,11 @@ typedef enum {
 #define use_space 3
 #define use_season 4
 #define use_gear 5
+
+/* Multispecies assessment types */
+#define PGMSY 1
+#define MultiSpProd 2
+#define IndicatorSp 3
 
 /******* Economic parameter id numbers ********/
 /* Subfleet types */
@@ -1740,6 +1746,8 @@ typedef enum {
 	r_max_id,
 	avg_inv_size_id,
 	assessDataStream_id,
+    MultispAssessType_id,
+    whichRAssess_id,
 	/* Physiology related params */
 	q10_id,
 	q10_method_id,
@@ -1876,7 +1884,7 @@ typedef enum {
     SNcost_id,
     RNcost_id,
     RSstarve_id,
-    flagusingR_HCR_id,  // Using R harvest control rules for this species
+    flagusingRedusR_HCR_id,  // Using R harvest control rules for this species
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -2401,8 +2409,9 @@ typedef enum {
 	// estimated values at each assessment
 	RBCest_id,
 	RBC_old_id,
-	EstB0_id,
-	EstBcurr_id,
+    EstB0_id,
+    EstBinit_id,
+    EstBcurr_id,
 	EstDepletion_id,
 
 	// TAC after various rules applied
@@ -2421,6 +2430,7 @@ typedef enum {
 	MaxConvergCrit_id,  // maximum convergence criterion
 	SigmaTAC_id,        // over-dispersion in TAC allocation
 	AssessFail_id,      // flag if assessment fails
+    Assess_id,
 	Hsteep_id,	     // recruitment steepness
 	Agesel_Pattern_id,  // age selectivity pattern (for SS control file)
 	AgeSel25_id,     // age at 25%  selectivity
@@ -2439,6 +2449,7 @@ typedef enum {
 
 	// size parameters
 	Nsex_samp_id,   // =1 if want to combine sexes in age and length samples
+    Nsexes_id,      // number of sexes used in assessment
 	MaxAge_id,		// maximum age
 	AccumAge_id,    // accumulator age used in SS
 	HistYrMin_id,	// first year of historic data
@@ -2480,7 +2491,25 @@ typedef enum {
     RBCadjscalar_id,   // Adjustment made due to tier6 assessment
     lastRBC_id,        // Last RBC before closure in tier6
     trigq_id,          // catchability marking a species as being targeted so close under tier6
-
+    
+    // From ratpack
+    LFSSlim_id,
+    AFSSlim_id,
+    NumSurvey_id,
+    Regime_year_assess_id,
+    NblockPattern_id,
+    SRBlock_id,
+    assRecDevMinYear_id,
+    mgt_HCRtarget_id,
+    mgt_HCRbreak_id,
+    mgt_HCRlimit_id,
+    mgt_category_id,
+    mgt_indicator_id,
+    prevAssessment_id,
+    avgInd_deltaRBC_id,
+    trigger_threshold_id,
+    PropClosed_id,
+    
 	num_rbc_species_params_id
 
 } RBC_SPECIES_PARAMS;
@@ -2544,8 +2573,8 @@ typedef struct {
 	//double ***CorDevSel;    /* Correlation matrix among length bins of annual deviations */
 	//double ***DevSel;       /* Deviations in logit of selectivity by fleet and time */
 	//double *****FracLen;    /* Fraction of fish in length bins by stock, sex, age and time */
-	//double *HiLenBin;       /* Upper lengths of length bins */
-	double *LoLenBin;       /* Lower lengths of length bins */
+	double *HiLenBin;         /* Upper lengths of length bins */
+	double *LoLenBin;         /* Lower lengths of length bins */
 	//double *****SelAge;     /* Sex- and age-specific selectivity pattern for fleet f on stock j */
 	//double ***SelLen;       /* Selectivity at length by fleet and time */
 	//double *VarDevSel;      /* Std dev of random walk for selectivity */
@@ -2605,8 +2634,15 @@ typedef struct {
 	int *****AgeComp;        /* Generated age composition data */
 	int ****LFss;            /* Sample sizes for each length frequency (LF) */
 	int ****AFss;            /* Sample sizes for each age frequency */
+    
+    int *Sel_Pattern;       /* Selectivity pattern */
+    int *mirrored_fleet;
+    
+    double **Start_Sel;
+    double **SelBlock;
+    double **Sel_Phase;
 
-	//double *CPUEqmu;         /* CPUE average catchability by fleet */
+	double *CPUEqmu;         /* CPUE average catchability by fleet */
 	double *CPUEpow;         /* CPUE power parameter by fleet */
 	double ***CPUEq;         /* Generated catchability by fleet, region and year */
 	double *CPUEcv;          /* CPUE CV by fleet */
@@ -2734,14 +2770,76 @@ typedef struct {
     double **CatchComp;
     double **relareafished;
     double *cpue;
+    
+    int mgt_Retro_catch;
+    int mgt_dataYear;
+    int mgt_rbcYear;
+    int mgt_assessYear;
+    int MaxYr;
+    int NassessFail;
+    int CPUEfleet;
+    
+    double mgt_tier4_MSYL;
+    double mgt_tier4_CVMSYL;
+    double mgt_tier4_estR;
+    double mgt_tier4_estZ;
+    double mgt_tier4_MSYRY1;
+    double mgt_tier4_MSYRY2;
+    double mgt_tier4_BtargtTier4;
+    double mgt_tier4_MSYPriorY1;
+    double mgt_tier4_MSYPriorY2;
+    double mgt_tier4_PriorMeanR;
+    double mgt_tier4_PriorSDr;
+    double PropClosed;
+    double MaxConvergCrit;
+    double EstB0;
+    double EstBinit;
+    double EstBcurr;
+    double EstDepletion;
+    double MSY;
+    
+    double mgtTAC_old;
 
+    int AssessFail;
+    
+    int *MetierUsed;
+    int *NblockperPatt;  // NblockPattern_id in size
+    int *discfleet;
 
+    double *initialEquilCatch;
+    double *StatusQuoCatch;
+    double *R02;
+    double *SSHsteep;
+    double **RBC_post_PGMSY_by_year;
+    double **TargetCatch;
+    double **RBC_by_year;
+
+    double***** FracLenS;   // fraction of fish in length bins by stock, sex, age and time (start-year)
+    //double***** FracLenM;   // fraction of fish in length bins by stock, sex, age and time (mid-year)
+    
+    double ****MeanLenAgeM;
+    double ****SigmaLenAgeM;
+    double ****MeanWtAgeS;
+    double ****MeanWtAgeM;
+
+    double **Blocks;
+    double *Mortality;
+    double ****MeanLenAgeS;
+    
 } RBCarrays;
+
+typedef struct {
+    
+    int PGMSYlinks;
+    char metierCode[20];  /**< The code used to identify the metier */
+    
+} METarrays;
 
 typedef struct {
 
 	double **RBCspeciesParam;
 	RBCarrays *RBCspeciesArray;
+    METarrays *metierArray;
     
     // SS relevant parameters
     int UseSS;	         /* Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0) */
@@ -2815,9 +2913,57 @@ typedef struct {
     
     int tier6_to_tier4;   /* Which tier tier6 and tier7 steps to once trigger tripped */
     double delTAE;        /* Delta E for empirical harvest decision rule for tier 6 based on CPUE */
+    
+    // Mutispecies harvest related parameters
+    int MULTISPestNspecies;
+    int Lastsp;
+    int Nmetiers;
+    int LastMetier;
+    int MULTISPestRBCaverage;
+    int sim;
+    
+    double MaxCritConvergeValue;        //0.1 and 10.0 in Ratpack
+    double ConvergeThresh;              //0.01
+    
+    char Rlibpath[200];
+    
+    int **speciesMetierToRPFleet;
+    int **speciesRPFleetToMetier;
+    int **speciesMetierToThisFleet;
+    int *MULTISPestIDs;
+    
+    double ****Catch_by_Metier;
 
 } RBCstructure;
 
+typedef struct {
+    int nTotSamps;          //4000
+    int Nstocks;            // Assued number of stocks for close kin calculations
+    int first_sy;           //2016
+    int last_sy;            //2018
+    int first_dy;           //2005
+    int Nscale;             //1000
+    int ThreshPercLost;     //5
+    int samp_power;         //1
+    int a_ck_thresh;        //5
+    int a_ck_thresh2;       //10
+    double a_ck_scalar;     //10.0
+    double a_ck_scalar2;    //2.0
+    
+    double thresh_mat;       //0.1
+    double HSP_false_neg_loss_rate;    //0.75
+    
+
+    double *fec_expo_s;      // size Nsexes
+    double **fec_sa;         // size MaxAge, Nsexes   // eclare in this order at intialisation
+    
+    double *lengths;         // size Nlen
+    double *mature;          // size Nlen
+    
+
+    double ***samp_prop_to;  // size MaxAge, years, Nsexes
+
+} CloseKinstructure;
 /*******************************************************************//**
  The fisheries information structure - kept separate from FstatInfo and
  EpiInfo in case of future development needs where attributes may diverge
@@ -3083,7 +3229,7 @@ typedef struct {
 
 /* Box types */
 typedef enum {
-	INTERNAL = 0,
+	INTERNALBOX = 0,
 	BOUNDARY,
 	LAND
 }BOX_TYPE;
@@ -3958,6 +4104,8 @@ typedef struct {
     int store_aggregate_yoy; /* Flag as to what YOY stored */
     int store_mig_array; /* Flag to indicate want to store migration arrya */
     
+    int *RAssess_initiated; /* If gatdget file initiated */
+    
 	/**@name
 	 * Model Time variables
 	 */
@@ -4289,7 +4437,9 @@ typedef struct {
     int assess_share_params;  /**< Flag indicating whether all stocks assessed for an individual species share same parameters (1) or not (0) */
 	int do_assessing; /**< Flags indicating whether assessments and scientific sampling carried out */
 	int do_TACassessing; /**< Flag indicating whether doing single species management adjustments (1) or just ecological sampling (0) */
-    int usingR_HCR; /**< Flag indicating whether R for harvest control rule */
+    int usingR; /**< FLag indicating whether using R in the assessment process */
+    int usingRedus_R_HCR; /**< Flag indicating whether R for harvest control rule */
+    int K_max_BlockPattern; /**< Counter for blocks in fishery monitoring*/
     
 	int do_availflag; /**< Flag indicating whether want to use Activeflag code */
 	int flagrandom; /**< Flag indicating whether or not have small non-zero random fluctuation in
@@ -4487,6 +4637,7 @@ typedef struct {
 	ContaminantStructure **contaminantStructure;
 
 	double X_CN; /**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
+    double k_wetdry;
 	double li_a_invert;
 	double li_b_invert;
 
@@ -4882,6 +5033,7 @@ typedef struct {
 	/* Parameters for tiered assessments - for catch-cost-risk analyses */
 	RBCstructure RBCestimation;
 	TimeSeries *tsTACmult; /* TAC_mult forcing for each tier assessed species*/
+    CloseKinstructure *CloseKinEst;
 	/**/
 
 	double highgrade_thresh; /**< High grading catch composition threshold (if age class typically
@@ -5000,8 +5152,6 @@ typedef struct {
 	 * Assessment model parameters
 	 */
 	/*@{*/
-	//double ****SizeCatch; /**< Sampled catch */
-	//double ****SizeDiscard; /**< Sampled discards */
 
 	/**@name
 	 * Globals to do with calculating system wide indicator values
@@ -5244,7 +5394,33 @@ typedef struct {
 #endif
 
 	int useRBCTiers;    /**< Whether doing tiered assessments or not */
+    int useMultispAssess; /**< Whether doing multispecues assessment or not */
     int useGenMnomial;  /**< How generate the length and age data - whether with GenMnomial or standard in atassess */
+    int UsingRAssess;    /**< Whether RAssess file creation required */
+    
+    int RAssessFisheryID;
+    int RAssessSpringSurveyDay;
+    int RAssessAutumnSurveyDay;
+    int RAssessFixedM;
+    int RAssessRefYear;
+    
+    int RAssessRuseScript;  /* Whether using system call to Rscript (1) or embedded R calls (0) */
+    int NumRAssessScriptNames;  /* Number of Rscripts that will be used across functional groups by RAssess */
+    
+    char RAssessRinName[100]; /* Base of name for RAssess input files - will have the species name appended to the start */
+    char RAssessRoutName[100]; /* Base of name for RAssess output files - will have the species name appended to the start */
+    char RassessColDelimiter[5]; /* Column delimiter for assessment input csv file */
+    char **RAssessRscriptName; /* List of file names for RAssess R scripts - will have the species name appended to the start */
+    
+    FILE **RAssessFnames; /**< File names */
+        
+    /**@Multispecies assessment files */
+    char metierFileName[100];
+    int metierFileIndex;
+    FILE *metierFile;
+    FILE *Dyn4File;
+    FILE *Dyn4CTLFile;
+    FILE *tierRBCfp;
 
 /*@}*/
 
@@ -5439,8 +5615,14 @@ void Amoeba(MSEBoxModel *bm, int assessing, int sp, double dayt, char* speciesna
 		double prm_sp, int *nfunk, int *ilow, FILE *ofp, double *xpar);
 void powell(MSEBoxModel *bm, int sp, double *xf, double **xunit, int npar, double ftol, int *iter, double *ss, int funkflag);
 
-/* Management related prototypes */
-void R_Linkage_Start(MSEBoxModel *bm);
+/* Redus management related prototypes */
+void Redus_Linkage_Start(MSEBoxModel *bm);
+int freeRedus();
+
+/* RAssess related */
+void RRAssess_Linkage_Start(MSEBoxModel *bm);
+void Do_RAssess(MSEBoxModel *bm, int species, int year, FILE *llogfp);
+int freeRRAssess();
 
 /* Economics related prototypes */
 void Quicksort_Dir(double *x, double *bbx, double *ccx, double *ddx, double *eex, int n, int ascendflag);
@@ -5455,8 +5637,25 @@ void initHaltFile(MSEBoxModel *bm);
 /* Output text file call routines */
 void Textfile_Dump(MSEBoxModel *bm, FILE *llogfp);
 
-/* Memory freeing routines (for shutdown) */
+/* R or sampling related - for management */
+FILE * initMetierFile(MSEBoxModel *bm);
+FILE * initDynTier4File(MSEBoxModel *bm);
+FILE * initDynTier4CTLFile(MSEBoxModel *bm);
 
+void REDUS_management(MSEBoxModel *bm, FILE *llogfp);
+void RAssessSurvey(MSEBoxModel *bm, FILE *llogfp);
+void GenData(MSEBoxModel *bm, int groupIndex, int yearIndex);
+void WriteSS330Files(MSEBoxModel *bm, int sp, int maxyr, char *baseFolder, char *fileName);
+void WriteSSCtl(MSEBoxModel *bm, FILE *fid, int sp, int maxyr);
+void WriteSSFor(MSEBoxModel *bm, FILE *fid, int sp, int maxyr);
+
+double Get_Length(MSEBoxModel *bm, double w, int i);
+double Selectivity(MSEBoxModel *bm, double li, int i, double av, int err, FILE *ofp);
+
+double Read_SS3_Par_File(MSEBoxModel *bm, int sp, int year, char *folderName);
+double Read_SS3_Report_File(MSEBoxModel *bm, int species, int year, char *folderName);
+
+/* Memory freeing routines (for shutdown) */
 void freeBMDiagInfo(MSEBoxModel *bm);
 void freeBMEpiInfo(MSEBoxModel *bm);
 void freeBMFisheriesInfo(MSEBoxModel *bm);
@@ -5468,5 +5667,3 @@ void freeBMLandInfo(MSEBoxModel *bm);
 void modelshutdown(MSEBoxModel *bm);
 int runNextTimeStep(MSEBoxModel *bm);
 
-/* R related - for management */
-void REDUS_management(MSEBoxModel *bm, FILE *llogfp);

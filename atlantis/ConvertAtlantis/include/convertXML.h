@@ -44,8 +44,7 @@ xmlNodePtr Parse_File_Single_Line(MSEBoxModel *bm, FILE *inputFP, char *fileName
 		char *recommendedValue, int required, void(*initFP)(MSEBoxModel *bm,  xmlNodePtr parent), void(*fp)(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str,
 				char *valueStr));
 
-xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP,char *fileName,  xmlNodePtr cur, char *tag, char *regEx, char *comment, char *units, int type, int length, int required,
-		void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent), void(*fp)(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr));
+xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP,char *fileName,  xmlNodePtr cur, char *tag, char *regEx, char *comment, char *units, int type, int length, int required, void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent), void(*fp)(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr));
 
 void Init_Age_Structured_SpeciesXML(MSEBoxModel *bm, xmlNodePtr parent);
 void Init_Vert_Species_Zero_ValuesXML(MSEBoxModel *bm,  xmlNodePtr parent);

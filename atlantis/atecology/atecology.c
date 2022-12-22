@@ -619,7 +619,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
                                 
                                 bm->Discards[bm->current_box][guild][nf] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol);
                                 if(FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED){
-                                    FunctGroupArray[guild].SizeDiscard[cohort][nf][bm->current_box] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol);
+                                    FunctGroupArray[guild].SizeNumDiscard[cohort][nf][bm->current_box] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol);
                                     bm->FCdiscard[guild][cohort] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol);
                                 }
                                 boxLayerInfo->DetritusProd[WC][DCdet_id] += bm->DependDiscardsTot[nf][guild][cohort];
@@ -2350,7 +2350,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
                                 bm->Discards[bm->current_box][guild][nf] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol);
 
                                 if(FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED){
-                                    FunctGroupArray[guild].SizeDiscard[cohort][nf][bm->current_box] += bm->DependDiscardsTot[nf][guild][cohort];
+                                    FunctGroupArray[guild].SizeNumDiscard[cohort][nf][bm->current_box] += bm->DependDiscardsTot[nf][guild][cohort];
                                     bm->FCdiscard[guild][cohort] += bm->DependDiscardsTot[nf][guild][cohort];
                                 }
                                 boxLayerInfo->DetritusProd[SED][DCdet_id] += bm->DependDiscardsTot[nf][guild][cohort];

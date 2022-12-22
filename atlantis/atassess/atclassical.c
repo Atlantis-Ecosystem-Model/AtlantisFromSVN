@@ -882,7 +882,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 		b = bm->rep_box_of_zone[sp][z][stage];
 		/* Determine size of first capture (equivalent to youngest) */
 		wgt = biolVERTinfo[bstruct_id][sp][nc][b] + biolVERTinfo[bres_id][sp][nc][b];
-		lngth = Get_Length(wgt, sp);
+		lngth = Get_Length(bm, wgt, sp);
 		Sort_Length_Weight(bm, 0, 1, sizestocknums_id, z, sp, nc_fishery, lngth, 0, wgt, cmaxsize, sample_id, &size_nc_start, ofp);
 		popratio = zoneVERTpopratio[sp][nc][nc_remain][z];
 		start_N += individVERTinfo[istocknums_id][size_nc][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
@@ -898,7 +898,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 				stage = 1;
 			b = bm->rep_box_of_zone[sp][z][stage];
 			wgt_end = biolVERTinfo[bstruct_id][sp][nc_end][b] + biolVERTinfo[bres_id][sp][nc_end][b];
-			lngth_end = Get_Length(wgt_end, sp);
+			lngth_end = Get_Length(bm, wgt_end, sp);
 			Sort_Length_Weight(bm, 0, 1, sizestocknums_id, z, sp, nc_fishery, lngth_end, 0, wgt_end, cmaxsize, sample_id, &size_nc_end, ofp);
 			popratio = zoneVERTpopratio[sp][nc_end][nc_remain_end][z];
 			end_N += individVERTinfo[istocknums_id][size_nc_end][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
@@ -921,7 +921,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 				popratio = zoneVERTpopratio[sp][chrt][ai][z];
 
 				wgt = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
-				lngth = Get_Length(wgt, sp);
+				lngth = Get_Length(bm, wgt, sp);
 				Sort_Length_Weight(bm, 0, 1, sizestocknums_id, z, sp, nc_fishery, lngth, 0, wgt, cmaxsize, sample_id, &chrt_size, ofp);
 				if (thisai >= va95) {
 					catch_N += individVERTinfo[icatchnums_id][chrt_size][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
@@ -985,7 +985,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 				popratio = zoneVERTpopratio[sp][maxnc][max_remain][z];
 
 				wgt = biolVERTinfo[bstruct_id][sp][maxnc][b] + biolVERTinfo[bres_id][sp][maxnc][b];
-				lngth = Get_Length(wgt, sp);
+				lngth = Get_Length(bm, wgt, sp);
 				Sort_Length_Weight(bm, 0, 1, sizestocknums_id, z, sp, nc_fishery, lngth, 0, wgt, cmaxsize, sample_id, &chrt_size, ofp);
 				start_N += individVERTinfo[istocknums_id][chrt_size][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
 
@@ -996,7 +996,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 				b = bm->rep_box_of_zone[sp][z][stage];
 				popratio = zoneVERTpopratio[sp][minnc][min_remain][z];
 				wgt = biolVERTinfo[bstruct_id][sp][minnc][b] + biolVERTinfo[bres_id][sp][minnc][b];
-				lngth = Get_Length(wgt, sp);
+				lngth = Get_Length(bm, wgt, sp);
 				Sort_Length_Weight(bm, 0, 1, sizestocknums_id, z, sp, nc_fishery, lngth, 0, wgt, cmaxsize, sample_id, &chrt_size, ofp);
 				end_N += individVERTinfo[istocknums_id][chrt_size][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
 				catch_N = 0;
@@ -1013,7 +1013,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 						}
 						popratio = zoneVERTpopratio[sp][chrt][ai][z];
 						wgt = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
-						lngth = Get_Length(wgt, sp);
+						lngth = Get_Length(bm, wgt, sp);
 						Sort_Length_Weight(bm, 0, 1, sizestocknums_id, z, sp, nc_fishery, lngth, 0, wgt, cmaxsize, sample_id, &chrt_size, ofp);
 						if (thisai >= testai) {
 							catch_N += individVERTinfo[icatchnums_id][chrt_size][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
@@ -1050,7 +1050,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 				b = bm->rep_box_of_zone[sp][z][stage];
 				popratio = zoneVERTpopratio[sp][nc][nc_remain][z];
 				wgt = biolVERTinfo[bstruct_id][sp][nc][b] + biolVERTinfo[bres_id][sp][nc][b];
-				lngth = Get_Length(wgt, sp);
+				lngth = Get_Length(bm, wgt, sp);
 				Sort_Length_Weight(bm, 0, 1, sizestocknums_id, z, sp, nc_fishery, lngth, 0, wgt, cmaxsize, sample_id, &chrt_size, ofp);
 				calcB += individVERTinfo[istocknums_id][chrt_size][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
 				calcC += individVERTinfo[icatchnums_id][chrt_size][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;

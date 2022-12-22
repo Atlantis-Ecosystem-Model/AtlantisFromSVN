@@ -2048,7 +2048,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
                     SN = FunctGroupArray[sp].sn[cohort];
                     li_a = bm->li_a_invert;
                     li_b = bm->li_b_invert;
-                    invert_weight = (SN * k_wetdry * 2) / 1000.0;  // We assumed that RN/SN ratio in invertebrates is 1:1.
+                    invert_weight = (SN * bm->k_wetdry * 2) / 1000.0;  // We assumed that RN/SN ratio in invertebrates is 1:1.
                     pred_len = pow((invert_weight / (li_a + small_num)), li_b);
                 }
                 
@@ -2882,6 +2882,9 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 static void Setup_Invade(MSEBoxModel *bm) {
 	int b, chkbox, nb = -1, ndist, k, sp_move;
 	double xdiff = 0.0, ydiff = 0.0, avgdist = 0.0, basedt = 0.0, dt = 0.0, dist_step1 = 0.0, maxdist = 0.0, nsteps = 0.0;
+    
+    if (verbose)
+        printf("Setup_Invade\n");
 
 	/* Don't bother setting things up if never invading or can't spread as have zero speed */
 	if ((bm->invading_sp_model == no_invader) || (!bm->InvaderSpeed))
@@ -3029,7 +3032,8 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 	double totarea = 0.0, dist = 0.0;
 	int *connected;
 
-	//printf("Creating Homerange arrays\n");
+    if(verbose)
+        printf("Creating Homerange arrays\n");
 
 	connected = Util_Alloc_Init_1D_Int(bm->nbox, 0);
 
@@ -3284,6 +3288,9 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 	int sppred_id, predatorGuildID, preyGuildID, habitat, cohort, stage, bcohort;
 	double prey_avail;
+    
+    if(verbose)
+        printf("Setup_PreyAvail\n");
 
 	for (predatorGuildID = 0; predatorGuildID < bm->K_num_tot_sp; predatorGuildID++) {
 
@@ -3443,7 +3450,8 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm) {
 	long n;
 	int numRunYears = (int)(ceil(bm->tstop / 86400) / 365.0 + 1);
 
-	//printf("Creating Larval distrib arrays\n");
+    //if(verbose)
+    //    printf("Creating Larval distrib arrays\n");
 
 	/* Open the file */
 	if ((fp = Open_Input_File(bm->inputFolder,bm->forceIfname, "r")) == NULL)

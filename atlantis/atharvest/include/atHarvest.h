@@ -63,11 +63,7 @@ extern double wcLayerThick, smLayerThick;
 /*************************************************************************************
  Model  Parameters
  */
-/* From biological library */
-extern double k_wetdry, X_CN;
-
 /* From atmanage.h */
-
 extern double KDEP_fishery;	/* Depth fishery gear penetrates into sediment */
 
 /* Arrays */

@@ -2706,8 +2706,7 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 			"", XML_TYPE_BOOLEANARRAY, bm->K_num_cover_types, TRUE, InitHabitatXML, HabitatXMLFunction);
 
 	if(bm->ice_on){
-		Parse_File(
-					bm,
+		Parse_File(bm,
 					fp,
 					fileName,
 					groupingNode,
@@ -2716,8 +2715,7 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 					"Vectors indicating which ice class each group prefers. 1=group lives on the habitat, 0=not present. Order is based on your ice classes.",
 					"", XML_TYPE_BOOLEANARRAY, bm->K_num_ice_classes, TRUE, InitIceHabitatXML, IceHabitatXMLFunction);
 
-		Parse_File(
-					bm,
+		Parse_File(bm,
 					fp,
 					fileName,
 					groupingNode,
@@ -3331,8 +3329,7 @@ void createStockStructureXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPt
 	Parse_File(bm, fp, fileName, groupingNode, "StockStructure", "[A-Z]{2,3}_stock_struct$", "Stock Structure. One value per functional group per box.", "",
 			XML_TYPE_INTEGERARRAY, bm->nbox, TRUE, Init_Vert_Species_Zero_ValuesXML, SpeciesXMLFunction);
 
-	Parse_File(
-				bm,
+	Parse_File(bm,
 				fp,
 				fileName,
 				groupingNode,

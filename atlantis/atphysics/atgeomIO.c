@@ -189,7 +189,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 		*/
         bm->is_boundary[i] = 0;
 		if( pointinpoly(bm->boxes[i].inside, *bm->bnd) ) {
-			bm->boxes[i].type = INTERNAL;
+			bm->boxes[i].type = INTERNALBOX;
 		}
 		else {
 			bm->boxes[i].type = BOUNDARY;
@@ -227,7 +227,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 	if(bm->boxes[0].type != BOUNDARY)
 		quit("Box 0 must be a BOUNDARY box, yours is not so please redo the bgm file\n");
 
-	if(bm->boxes[1].type != INTERNAL)
+	if(bm->boxes[1].type != INTERNALBOX)
 		quit("Box 1 must be an INTERNAL box, yours is not so please redo the bgm file\n");
 
 
@@ -250,7 +250,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 	maxwest = -MAXDOUBLE;
 	maxnorth = -MAXDOUBLE;
 
-	for(i=0; i<bm->nbox; i++){
+    for(i=0; i<bm->nbox; i++){
 		if(bm->boxes[i].inside.x < maxeast)
 			maxeast = bm->boxes[i].inside.x;
 		if(bm->boxes[i].inside.y < maxsouth)
@@ -260,6 +260,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 		if(bm->boxes[i].inside.y > maxnorth)
 			maxnorth = bm->boxes[i].inside.y;
 	}
+    
 	xdist = maxwest - maxeast;
 	ydist = maxnorth - maxsouth;
 	bm->width = sqrt(xdist * xdist + ydist * ydist);

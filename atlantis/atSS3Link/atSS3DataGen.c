@@ -544,7 +544,7 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
  
             this_SSB = 0.0;
             for (f = 0; f < bm->K_num_fisheries; f++) {
-                this_SSB += FunctGroupArray[groupIndex].SizeCaught[cohort][f][ij] + FunctGroupArray[groupIndex].SizeDiscard[cohort][f][ij];
+                this_SSB += FunctGroupArray[groupIndex].SizeNumCaught[cohort][f][ij] + FunctGroupArray[groupIndex].SizeNumDiscard[cohort][f][ij];
             }
             this_SSB *= (bm->X_CN * mg_2_kg);
             bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatchsize[r_id][stock_id][basecohort] += this_SSB;
@@ -903,50 +903,50 @@ void FindRawData(MSEBoxModel *bm, int itype, int iyr, int groupIndex, double ***
                     
                         // retained
                         if ((itype == retained_id) && have_catch) {
-                            tempcatch[f][r_id][s][itype] += FunctGroupArray[groupIndex].SizeCaught[nc][nf][b];
+                            tempcatch[f][r_id][s][itype] += FunctGroupArray[groupIndex].SizeNumCaught[nc][nf][b];
                             
                             step1 = rawnumdata[f][r_id][s][nc][itype] * rawsizedata[f][r_id][s][nc][itype];
-                            step2 = li * FunctGroupArray[groupIndex].SizeCaught[nc][nf][b];
-                            new_mean_l = (step1 + step2) / (rawnumdata[f][r_id][s][nc][itype] + FunctGroupArray[groupIndex].SizeCaught[nc][nf][b] + small_num);
+                            step2 = li * FunctGroupArray[groupIndex].SizeNumCaught[nc][nf][b];
+                            new_mean_l = (step1 + step2) / (rawnumdata[f][r_id][s][nc][itype] + FunctGroupArray[groupIndex].SizeNumCaught[nc][nf][b] + small_num);
  
-                            rawnumdata[f][r_id][s][nc][itype] += FunctGroupArray[groupIndex].SizeCaught[nc][nf][b];
+                            rawnumdata[f][r_id][s][nc][itype] += FunctGroupArray[groupIndex].SizeNumCaught[nc][nf][b];
                             rawsizedata[f][r_id][s][nc][itype] = new_mean_l;
-                            totnum += (int)FunctGroupArray[groupIndex].SizeCaught[nc][nf][b];
+                            totnum += (int)FunctGroupArray[groupIndex].SizeNumCaught[nc][nf][b];
                             
-                            printf("rawnum: %e rawsize: %e totnum: %d SizeCaught: %e\n", rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype], totnum, FunctGroupArray[groupIndex].SizeCaught[nc][nf][b]);
+                            //printf("rawnum: %e rawsize: %e totnum: %d SizeNumCaught: %e\n", rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype], totnum, FunctGroupArray[groupIndex].SizeNumCaught[nc][nf][b]);
                             
                         }
 
                         // whole catch
                         if ((itype == whole_id) && (have_catch || have_discards)) {
-                            tempcatch[f][r_id][s][itype] += FunctGroupArray[groupIndex].SizeCaught[nc][nf][b] + FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b];
+                            tempcatch[f][r_id][s][itype] += FunctGroupArray[groupIndex].SizeNumCaught[nc][nf][b] + FunctGroupArray[groupIndex].SizeNumDiscard[nc][nf][b];
 
                             step1 = rawnumdata[f][r_id][s][nc][itype] * rawsizedata[f][r_id][s][nc][itype];
-                            step2 = li * (FunctGroupArray[groupIndex].SizeCaught[nc][nf][b] + FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b]);
-                            new_mean_l = (step1 + step2) / (rawnumdata[f][r_id][s][nc][itype] + FunctGroupArray[groupIndex].SizeCaught[nc][nf][b] + FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b] + small_num);
+                            step2 = li * (FunctGroupArray[groupIndex].SizeNumCaught[nc][nf][b] + FunctGroupArray[groupIndex].SizeNumDiscard[nc][nf][b]);
+                            new_mean_l = (step1 + step2) / (rawnumdata[f][r_id][s][nc][itype] + FunctGroupArray[groupIndex].SizeNumCaught[nc][nf][b] + FunctGroupArray[groupIndex].SizeNumDiscard[nc][nf][b] + small_num);
  
-                            rawnumdata[f][r_id][s][nc][itype] += FunctGroupArray[groupIndex].SizeCaught[nc][nf][b] + FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b];
+                            rawnumdata[f][r_id][s][nc][itype] += FunctGroupArray[groupIndex].SizeNumCaught[nc][nf][b] + FunctGroupArray[groupIndex].SizeNumDiscard[nc][nf][b];
                             rawsizedata[f][r_id][s][nc][itype] = new_mean_l;
-                            totnum += (int)FunctGroupArray[groupIndex].SizeCaught[nc][nf][b] + (int)FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b];
+                            totnum += (int)FunctGroupArray[groupIndex].SizeNumCaught[nc][nf][b] + (int)FunctGroupArray[groupIndex].SizeNumDiscard[nc][nf][b];
                             
-                            printf("rawnum: %e rawsize: %e totnum: %d SizeCaught: %e SizeDiscard: %e \n", rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype], totnum, FunctGroupArray[groupIndex].SizeCaught[nc][nf][b], FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b]);
+                            //printf("rawnum: %e rawsize: %e totnum: %d SizeNumCaught: %e SizeNumDiscard: %e \n", rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype], totnum, FunctGroupArray[groupIndex].SizeNumCaught[nc][nf][b], FunctGroupArray[groupIndex].SizeNumDiscard[nc][nf][b]);
 
                             
                         }
 
                         // discarded
                         if ((itype == discarded_id) && have_discards) {
-                            tempcatch[f][r_id][s][itype] += FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b];
+                            tempcatch[f][r_id][s][itype] += FunctGroupArray[groupIndex].SizeNumDiscard[nc][nf][b];
                             
                             step1 = rawnumdata[f][r_id][s][nc][itype] * rawsizedata[f][r_id][s][nc][itype];
-                            step2 = li * FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b];
-                            new_mean_l = (step1 + step2) / (rawnumdata[f][r_id][s][nc][itype] + FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b] + small_num);
+                            step2 = li * FunctGroupArray[groupIndex].SizeNumDiscard[nc][nf][b];
+                            new_mean_l = (step1 + step2) / (rawnumdata[f][r_id][s][nc][itype] + FunctGroupArray[groupIndex].SizeNumDiscard[nc][nf][b] + small_num);
  
-                            rawnumdata[f][r_id][s][nc][itype] += FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b];
+                            rawnumdata[f][r_id][s][nc][itype] += FunctGroupArray[groupIndex].SizeNumDiscard[nc][nf][b];
                             rawsizedata[f][r_id][s][nc][itype] = new_mean_l;
-                            totnum += (int)FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b];
+                            totnum += (int)FunctGroupArray[groupIndex].SizeNumDiscard[nc][nf][b];
                             
-                            printf("rawnum: %e rawsize: %e totnum: %d SizeDiscard: %e \n", rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype], totnum, FunctGroupArray[groupIndex].SizeDiscard[nc][nf][b]);
+                            //printf("rawnum: %e rawsize: %e totnum: %d SizeNumDiscard: %e \n", rawnumdata[f][r_id][s][nc][itype], rawsizedata[f][r_id][s][nc][itype], totnum, FunctGroupArray[groupIndex].SizeNumDiscard[nc][nf][b]);
                             
                             
                         }
@@ -1008,8 +1008,8 @@ void GetLenProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int 
 			for (f = 0; f < bm->K_num_fisheries; f++) {
                 //fishery
                 if (id == 1) {
-                    samplecatch = FunctGroupArray[groupIndex].SizeCaught[nc][f][b];
-                    samplediscard = FunctGroupArray[groupIndex].SizeDiscard[nc][f][b];
+                    samplecatch = FunctGroupArray[groupIndex].SizeNumCaught[nc][f][b];
+                    samplediscard = FunctGroupArray[groupIndex].SizeNumDiscard[nc][f][b];
                     
                     if ((itype == retained_id) || (itype == whole_id)) {
                         lenprops[l] += samplecatch;
@@ -1097,8 +1097,8 @@ void GetAgeProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int 
 			for (f = 0; f < bm->K_num_fisheries; f++) {
                 //fishery
                 if (id == 1) {
-                    samplecatch = FunctGroupArray[groupIndex].SizeCaught[nc][f][b];
-                    samplediscard = FunctGroupArray[groupIndex].SizeDiscard[nc][f][b];
+                    samplecatch = FunctGroupArray[groupIndex].SizeNumCaught[nc][f][b];
+                    samplediscard = FunctGroupArray[groupIndex].SizeNumDiscard[nc][f][b];
                     
                     if ((itype == retained_id) || (itype == whole_id)) {
                         ageprops[a] += samplecatch;

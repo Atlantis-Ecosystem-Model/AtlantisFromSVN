@@ -449,7 +449,7 @@ void Charismatic_Attributes(MSEBoxModel *bm, FILE *ofp) {
 				for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 					/* Size and weight */
 					wgt = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
-					lngth = Get_Length(wgt, indx);
+					lngth = Get_Length(bm, wgt, indx);
 
 					/* Stock */
 					raw = biolVERTinfo[bstocknums_id][sp][chrt][b];
@@ -695,7 +695,7 @@ void Fisheries_Attributes(MSEBoxModel *bm, FILE *ofp) {
 				fishery_id = (int) (FunctGroupArray[sp].speciesParams[primary_fishery_id]);
 				for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 					wgt = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
-					lngth = Get_Length(wgt, sp);
+					lngth = Get_Length(bm, wgt, sp);
 					raw = biolVERTinfo[bcatchnums_id][sp][chrt][b];
 
 					nraw = (int) (ceil(raw));
@@ -842,7 +842,7 @@ void Fish_Attributes(MSEBoxModel *bm, FILE *ofp) {
 				fishery_id = (int) (FunctGroupArray[sp].speciesParams[primary_fishery_id]);
 				for (chrt = 0; chrt < FunctGroupArray[sp].numCohortsXnumGenes; chrt++) {
 					wgt = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
-					lngth = Get_Length(wgt, indx);
+					lngth = Get_Length(bm, wgt, indx);
 					raw = biolVERTinfo[bstocknums_id][sp][chrt][b];
 					bioms = raw * wgt;
 					biom[indx][z][attrib_id] += bioms;

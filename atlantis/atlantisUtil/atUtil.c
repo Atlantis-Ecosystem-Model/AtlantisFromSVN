@@ -548,6 +548,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
     sprintf(paramStrings[cpue_cdf_poor_p_id], "%s", "cpue_cdf_poor_p_");
     sprintf(paramStrings[cpue_cdf_top_r_id], "%s", "cpue_cdf_top_r_");
     sprintf(paramStrings[cpue_cdf_top_p_id], "%s", "cpue_cdf_top_p_");
+    
+    sprintf(paramStrings[whichRAssess_id], "%s", "whichRAssess_");
 
 	bm->SP_FISHERYprmsName = (char **) c_alloc2d(50, tot_sp_specif_fishing_prms);
 	sprintf(bm->SP_FISHERYprmsName[sel_id], "%s", "sel_");
@@ -614,6 +616,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[Tier4_Cmaxmult_id], "%s", "Tier4_Cmaxmult_");
     sprintf(RBCParamStrings[AssessStart_id], "%s", "AssessStart_");
     sprintf(RBCParamStrings[NumRegions_id], "%s", "NumRegions_");
+    sprintf(RBCParamStrings[Nsexes_id], "%s", "Nsexes_");
 
 	sprintf(RBCParamStrings[Maturity_Inflect_id], "%s", "Maturity_Inflect_");
 	sprintf(RBCParamStrings[Maturity_Slope_id], "%s", "Maturity_Slope_");
@@ -662,6 +665,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[MG_offset_id], "%s", "MG_offset_");
 	sprintf(RBCParamStrings[RecDevBack_id], "%s", "RecDevBack_");
 	sprintf(RBCParamStrings[Regime_shift_assess_id], "%s", "Regime_shift_assess_");
+    sprintf(RBCParamStrings[Regime_year_assess_id], "%s", "Regime_year_assess_");
     sprintf(RBCParamStrings[BallParkF_id], "%s", "BallParkF_");
 	sprintf(RBCParamStrings[BallParkYr_id], "%s", "BallParkYr_");
 	sprintf(RBCParamStrings[NumChangeLambda_id], "%s", "NumChangeLambda_");
@@ -687,7 +691,14 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[RecDevMaxYr_id], "%s", "RecDevMaxYr_");
 	sprintf(RBCParamStrings[RecDevFlag_id], "%s", "RecDevFlag_");
 	sprintf(RBCParamStrings[AutoCorRecDev_id], "%s", "AutoCorRecDev_");
-
+    
+    sprintf(RBCParamStrings[LFSSlim_id], "%s", "LFSSlim_");
+    sprintf(RBCParamStrings[AFSSlim_id], "%s", "AFSSlim_");
+    sprintf(RBCParamStrings[NumSurvey_id], "%s", "NumSurvey_");
+    sprintf(RBCParamStrings[NblockPattern_id], "%s", "NblockPattern_");
+    sprintf(RBCParamStrings[SRBlock_id], "%s", "SRBlock_");
+    sprintf(RBCParamStrings[assRecDevMinYear_id], "%s", "assRecDevMinYear_");
+    
 }
 
 /*

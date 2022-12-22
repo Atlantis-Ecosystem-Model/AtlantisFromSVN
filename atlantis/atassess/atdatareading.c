@@ -554,7 +554,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 			 **/
 
 			/** Observer data - use this to feed cumulative catch, discards etc size data,
-			 for "by fishery" results use bm->SizeCatch and bm->SizeDiscard instead
+			 for "by fishery" results use bm->SizeCatch and bm->SizeNumDiscard instead
 			 (i.e. do data generation straight off them without going via biolVERTinfo)
 			 **/
 			if (bm->flagobsdata) {
@@ -564,9 +564,9 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 						for (ij = 0; ij < FunctGroupArray[k].numCohortsXnumGenes; ij++) {
 							for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 								/* Cumulative catch size data  */
-								biolVERTinfo[bcatchnums_id][k][ij][b] += FunctGroupArray[k].SizeCaught[ij][nf][b];
+								biolVERTinfo[bcatchnums_id][k][ij][b] += FunctGroupArray[k].SizeNumCaught[ij][nf][b];
 								/* Cumulative discards size data */
-								biolVERTinfo[bdiscards_id][k][ij][b] += FunctGroupArray[k].SizeDiscard[ij][nf][b];
+								biolVERTinfo[bdiscards_id][k][ij][b] += FunctGroupArray[k].SizeNumDiscard[ij][nf][b];
 							}
 						}
 					}

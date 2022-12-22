@@ -327,6 +327,8 @@ extern double ***trophspect;
 extern int **divindx;
 
 /* Asessment arrays */
+extern double *whichrefi;
+
 extern double *BootResu;
 extern double **CData;
 extern double *CTData;
@@ -398,7 +400,6 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp);
 void Sample_Stuff(MSEBoxModel *bm, FILE *ofp);
 
 /* Sample handDemersal_DC routines */
-double Get_Length(double w, int i);
 double Get_Weight(double l, int i);
 void Length_Age_Key(MSEBoxModel *bm, int z, int i, int ni, double l, int c, int cmax, double n, int id);
 void
@@ -478,6 +479,4 @@ void Normalise_AvailFood(MSEBoxModel *bm, double ****availfoodArray);
 void new_Normalise_AvailFood(MSEBoxModel *bm, double **availfoodArray);
 
 void Calculate_Overall_Diet_Composition(MSEBoxModel *bm, double ****totDiet, double ****indiet, double ****offdiet);
-
-
 

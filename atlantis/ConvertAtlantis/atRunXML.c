@@ -47,7 +47,8 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	xmlDocSetRootElement(doc, rootnode);
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "SubModelSetup", "Determine which sub-models are active", "", "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagecon_on", "Flag showing whether want economics loaded and submodel run (1) or not (0)", "",
+    
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagecon_on", "Flag showing whether want economics loaded and submodel run (1) or not (0)", "",
 			XML_TYPE_BOOLEAN, "1");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_fisheries_on", "Flag showing whether want fisheries loaded and submodel run (1) or not (0)",
 			"", XML_TYPE_BOOLEAN,"1");
@@ -108,11 +109,11 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
         Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_contam_sanity_check", "Flag to turn on checking of contaminant fluxes.", "", XML_TYPE_BOOLEAN,"0");
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "num_contaminants", "The number of contaminants to track.", "", XML_TYPE_INTEGER,"0");
 
-		Parse_File( bm, fp, fileName, groupingNode, "Contaminant_Names", "^contaminant_names",
+		Parse_File(bm, fp, fileName, groupingNode, "Contaminant_Names", "^contaminant_names",
 					"The names of the contaminant tracers.",
 					"", XML_TYPE_STRINGARRAY, -1, FALSE, NULL, NULL);
 
-		Parse_File( bm, fp, fileName, groupingNode, "Contaminant_Units", "^contaminant_units",
+		Parse_File(bm, fp, fileName, groupingNode, "Contaminant_Units", "^contaminant_units",
 					"The units of the contaminant tracers.",
 					"", XML_TYPE_STRINGARRAY, -1, FALSE, NULL, NULL);
         

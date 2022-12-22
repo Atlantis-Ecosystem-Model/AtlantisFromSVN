@@ -183,8 +183,8 @@ void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp) {
                     
                     if ((FunctGroupArray[k].speciesParams[flag_id] == TRUE) && (FunctGroupArray[k].groupAgeType == AGE_STRUCTURED)){
                         for (ij = 0; ij < FunctGroupArray[k].numCohortsXnumGenes; ij++) {
-                            FunctGroupArray[k].SizeCaught[ij][n][b] = 0.0;
-                            FunctGroupArray[k].SizeDiscard[ij][n][b] = 0.0;
+                            FunctGroupArray[k].SizeNumCaught[ij][n][b] = 0.0;
+                            FunctGroupArray[k].SizeNumDiscard[ij][n][b] = 0.0;
                         }
                     }
 
@@ -198,7 +198,7 @@ void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp) {
 					bm->TotOldCumCatch[k][n] = 0.0; // As not summing over years, so don't count previous years in cumulative sums
 			}
 
-			if (FunctGroupArray[k].isTAC == TRUE) {
+			if (FunctGroupArray[k].isTAC) {
 				TotCumCatch[k][n][bm->thisyear+1] = 0.0;  // Ready for the new year (just to be sure)
 				bm->TotCumRecCatch[k][n] = 0.0;
 			}

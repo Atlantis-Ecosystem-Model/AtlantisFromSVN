@@ -490,7 +490,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Make sure old and new TACs match in the beginning */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isTAC == TRUE) {
+		if (FunctGroupArray[sp].isTAC) {
 			for (b = 0; b < nfleets; b++) {
 				bm->TACamt[sp][b][old_id] = bm->TACamt[sp][b][now_id];
 				for (bim = 0; bim < 6; bim++) {

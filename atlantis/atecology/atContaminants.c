@@ -768,6 +768,9 @@ int Species_Contaminant_Uptake(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
                     if (!cGroupLevel && cUptake) {
                         bm->contaminantStructure[cIndex]->expose_time[sp][cohort][bm->current_box][bm->current_layer] = bm->dayt;
                     }
+                        
+                        if(!cUptake)
+                            continue;
 
                     // Proportion of individals contaminated
                     chronicLevel = bm->contaminantStructure[cIndex]->sp_maxChronicConc[sp];  // chronic level
@@ -864,7 +867,7 @@ int Group_Transfer_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
 
 	int cIndex, pid;
 	double *tracerArray;
-	double cGroupLevel, transfer, totalBiomass, propEaten, amt_exchanged, toGuild_totalBiomass = 0.0, prop_exchanged, propContam;
+	double cGroupLevel, transfer, totalBiomass, propEaten, amt_exchanged, toGuild_totalBiomass = 0.0, prop_exchanged, propContam, min_num, this_num;
 	int isGlobal = (FunctGroupArray[toGuild].diagTol == 2 && it_count == 1);
 
 	/* If the amount eaten is zero don't do anything
@@ -968,12 +971,25 @@ int Group_Transfer_Contaminant(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HA
 
 			}
 
-            if (need_prop) {
+            if (need_prop && transfer) {
                 /* Set or update the proportion contaminated */
                 amt_exchanged = amountEaten * dtsz;
                 prop_exchanged = amt_exchanged / (toGuild_totalBiomass + small_num);
 
-                propContam = drandom(0.0, prop_exchanged);
+                if( prop_exchanged > 1.0)
+                    prop_exchanged = 1.0;
+                
+
+                min_num = 0.0;
+                if(FunctGroupArray[toGuild].groupAgeType == AGE_STRUCTURED ){
+                    this_num = tracerArray[FunctGroupArray[toGuild].NumsTracers[toCohort]];
+                    min_num = 1.0 / (this_num + small_num);
+                } else {
+                    min_num = bm->min_pool;  // Just using this as a proxy for a small number here
+                }
+
+                
+                propContam = drandom(min_num, prop_exchanged);
                 pid = FunctGroupArray[toGuild].contamPropTracers[toCohort][cIndex];
 
                 switch(habitat) {
@@ -1505,10 +1521,8 @@ int Calculate_Species_Contaminant_Effects(MSEBoxModel *bm, int box, int clayer, 
                     }
                     **/
 
-                    if (cGroupLevel < 0)
+                    if (cGroupLevel <= 0)  // Nothing to worry about
                         cGroupLevel = 0;
-                    
-                    if (cGroupLevel == 0)  // Nothing to worry about
                         continue;
 
                     // Growth effects

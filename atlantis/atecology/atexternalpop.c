@@ -96,7 +96,7 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                             //			daily growth in length (cm)
                                             lengthgrowth = Kbert * (linf - Length) / 365.0;
                                             //			daily growth in weight (mg N)
-                                            Growth = li_a * pow(lengthgrowth,li_b) * 1000.0 / (k_wetdry * bm->X_CN);
+                                            Growth = li_a * pow(lengthgrowth,li_b) * 1000.0 / (bm->k_wetdry * bm->X_CN);
                                             Growth_increment = Growth;
                                         } else { // Isaac's equations
                                         // Alternative - get length at age and resulting mass and then difference that to get growth increment
@@ -117,8 +117,8 @@ void External_Box_Ecology(MSEBoxModel *bm, int b, double dt, FILE *llogfp) {
                                                 old_Length = small_num;
                                             
                                             //            mass at age
-                                            Growth = li_a * pow(Length,li_b) * 1000.0 / (k_wetdry * bm->X_CN);
-                                            old_Growth = li_a * pow(old_Length, li_b) * 1000.0 / (k_wetdry * bm->X_CN);
+                                            Growth = li_a * pow(Length,li_b) * 1000.0 / (bm->k_wetdry * bm->X_CN);
+                                            old_Growth = li_a * pow(old_Length, li_b) * 1000.0 / (bm->k_wetdry * bm->X_CN);
                                             Growth_increment = Growth - old_Growth;
                                             if (Growth_increment < 0)
                                                 Growth_increment = 0.0;

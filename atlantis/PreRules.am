@@ -5,7 +5,6 @@ INCLUDES = $(shell pkg-config --cflags libxml-2.0) \
 	-I$(top_srcdir)/atmanage/include -I$(top_srcdir)/atphysics/include -I$(top_srcdir)/atFileConvert/include \
 	-I$(top_srcdir)/sjwlib/include  -I$(top_srcdir)/ConvertAtlantis/include -I$(top_srcdir)/atSS3Link/include \
 	-I. -I$(top_srcdir)/atlantismain
-#-I$(top_srcdir)/atRlink/include
 
 # -I$(top_srcdir)/atlink/include  -I$(top_srcdir)/atCLAMLink/include
 
@@ -32,14 +31,14 @@ WARN += -Wuninitialized
 WARN += -Warray-bounds
 
 # Comment out for Mac
-#WARN += -Wunused-but-set-variable
-#WARN += -Wno-error=unused-but-set-variable
-#WARN += -Wformat-overflow
+WARN += -Wunused-but-set-variable
+WARN += -Wno-error=unused-but-set-variable
+WARN += -Wformat-overflow
 
 # Comment out to run Docker - needed on Mac
-WARN += -Wno-error=pointer-bool-conversion
-WARN += -Wno-nullability-completeness
-WARN += -Wno-nonnull
+#WARN += -Wno-error=pointer-bool-conversion
+#WARN += -Wno-nullability-completeness
+#WARN += -Wno-nonnull
 
 # if using clang then turn this on and use the Wconditional-uninitialized warning.
 #CC = clang
@@ -90,3 +89,18 @@ endif
 #if SS3_LINK_ENABLED
 #AM_CFLAGS += -D SS3_LINK_ENABLED -I$(top_srcdir)/atSS3Link/include
 #endif
+
+# For the R links
+# A working R installation is required.
+# R must have been built with the '--enable-R-shlib' option enabled to provide the R shared library
+# Ensure the R_HOME environment variable is set appropriately
+#
+# R_HOME = $(shell R RHOME)
+# on Ubuntu Linux
+# R_HOME = /usr/lib/R
+# R_BASE = /usr/lib/R
+# on OS X
+R_BASE = /Library/Frameworks/R.framework/Resources
+R_HOME = /Library/Frameworks/R.framework/Resources
+AM_CFLAGS += -I$(R_BASE)/include -I/usr/share/R/include
+LIBS += -L$(R_BASE)/lib -lR

@@ -274,10 +274,10 @@ void Calc_Max_Size(MSEBoxModel *bm, int z, int id) {
 
 					if (prop > 0)
 						maxwgt = wgt;
-					lmax = Get_Length(wgt, i);
+					lmax = Get_Length(bm, wgt, i);
 					maxlngth2 += (stockinfo[stotcatch_id][i][z][id] / (zonearea[z] + TINY)) * prop * lmax / (totcatch + TINY);
 				}
-				lmax = Get_Length(maxwgt, i);
+				lmax = Get_Length(bm, maxwgt, i);
 				maxlngth1 += (stockinfo[stotcatch_id][i][z][id] / (zonearea[z] + TINY)) * lmax / (totcatch + TINY);
 			}
 		}
@@ -333,7 +333,7 @@ void Calc_Size_Mature_And_Condn(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 					/* Size mature */
 					wgt = individVERTinfo[iweight_id][k][indx][z][id];
 					coefft = agelengthkey[k][j][indx][z][id];
-					lngth = Get_Length(wgt, indx);
+					lngth = Get_Length(bm, wgt, indx);
 
 					if (step1 > 0.0)
 						step2 += lngth * coefft / (step1 + TINY);
@@ -347,7 +347,7 @@ void Calc_Size_Mature_And_Condn(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 				for (k = 0; k < 3; k++) {
 					/* Size mature */
 					wgt = individVERTinfo[iweight_id][k][indx][z][id];
-					lngth = Get_Length(wgt, indx);
+					lngth = Get_Length(bm, wgt, indx);
 
 
 					step2 += lngth;

@@ -85,8 +85,6 @@ static void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp);
 static void FishEstimates(MSEBoxModel *bm, FILE *ofp);
 static void FisheriesRecords(MSEBoxModel *bm, FILE *ofp);
 
-static double Selectivity(MSEBoxModel *bm, double li, int i, double av, int err, FILE *ofp);
-
 /**
  * \brief This reads in the value of the tracer at each timestep as well as the
  * Total coefficient of variation, omitting detritus (i.e. live groups only)
@@ -633,7 +631,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 						i = 0;
 						while (nsample && i <= nsample) {
 							wgt = Assess_Add_Error(bm, flagverts, raw, k_avgweight, k_varweight);
-							lngth = Get_Length(wgt, sp);
+							lngth = Get_Length(bm, wgt, sp);
 							Sort_Length_Weight(bm, 0, 1, sizestocknums_id, z, sp, fishery_id, lngth, 1, wgt, cmaxsize, sample_id, &ltc, ofp);
 							//TODO Check with beth about changing to a round instead of a floor.
 							cage = (int)(round((chrt + drandom(0.0, 1.0)) * FunctGroupArray[sp].ageClassSize + 0.5));
@@ -665,7 +663,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 						i = 0;
 						while (nsample && i <= nsample) {
 							wgt = Assess_Add_Error(bm, flagverts, raw, k_avgweight, k_varweight);
-							lngth = Get_Length(wgt, sp);
+							lngth = Get_Length(bm, wgt, sp);
 							Sort_Length_Weight(bm, 0, 1, sizecatchnums_id, z, sp, fishery_id, lngth, 1, wgt, cmaxsize, sample_id, &ltc, ofp);
 							i++;
 						}
@@ -685,7 +683,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 						i = 0;
 						while (nsample && i <= nsample) {
 							wgt = Assess_Add_Error(bm, flagverts, raw, k_avgweight, k_varweight);
-							lngth = Get_Length(wgt, sp);
+							lngth = Get_Length(bm, wgt, sp);
 							Sort_Length_Weight(bm, 0, 1, sizediscardnums_id, z, sp, fishery_id, lngth, 1, wgt, cmaxsize, sample_id, &ltc, ofp);
 							i++;
 
@@ -978,7 +976,7 @@ void FisheriesRecords(MSEBoxModel *bm, FILE *ofp) {
 
 						while (nsample && i <= nsample) {
 							wgt = Assess_Add_Error(bm, flagverts, rawwgt, k_avgweight, k_varweight);
-							lngth = Get_Length(wgt, sp);
+							lngth = Get_Length(bm, wgt, sp);
 							Sort_Length_Weight(bm, 1, 1, sizecatchnums_id, z, sp, fishery_id, lngth, 1, wgt, cmaxsize, sample_id, &ltc, ofp);
 
 							/* Condition */
@@ -1005,7 +1003,7 @@ void FisheriesRecords(MSEBoxModel *bm, FILE *ofp) {
 						i = 0;
 						while (nsample && i <= nsample) {
 							wgt = Assess_Add_Error(bm, flagverts, rawwgt, k_avgweight, k_varweight);
-							lngth = Get_Length(wgt, sp);
+							lngth = Get_Length(bm, wgt, sp);
 							Sort_Length_Weight(bm, 1, 1, sizediscardnums_id, z, sp, fishery_id, lngth, 1, wgt, cmaxsize, sample_id, &ltc, ofp);
 							i++;
 						}
@@ -1146,9 +1144,11 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
 			if (FunctGroupArray[i].isVertebrate == TRUE) {
 				if ((FunctGroupArray[i].groupType != BIRD) && (FunctGroupArray[i].groupType != MAMMAL)) {
-					for (z = 0; z < bm->nfzones; z++)
-						for (j = 0; j < bm->K_num_size; j++)
+                    for (z = 0; z < bm->nfzones; z++) {
+                        for (j = 0; j < bm->K_num_size; j++) {
 							nsq[i][z][j][sample_id] = 0;
+                        }
+                    }
 				}
 			}
 		}
@@ -1157,8 +1157,9 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 	/* Get pop ratios */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			for (z = 0; z < bm->nfzones; z++)
+            for (z = 0; z < bm->nfzones; z++) {
 				checkedz[z] = 0;
+            }
 
 			sp_AgeClassSize = (int) (FunctGroupArray[sp].ageClassSize);
 			for (bb = 0; bb < bm->nsbox; bb++) {
@@ -1194,8 +1195,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == TRUE) {
-				//if ((FunctGroupArray[sp].groupType != BIRD) && (FunctGroupArray[sp].groupType != MAMMAL)) {
-				if ((FunctGroupArray[sp].groupType != BIRD && FunctGroupArray[sp].groupType != MAMMAL)) {
+				if ((FunctGroupArray[sp].groupType != BIRD) && (FunctGroupArray[sp].groupType != MAMMAL)) {
 					fishery_id = (int) (FunctGroupArray[sp].speciesParams[primary_fishery_id]);
 					/* Determine subsample numbers */
 					for (chrt = 0; chrt < 3; chrt++)
@@ -1219,7 +1219,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 							fprintf(stderr, "Box: %d Independ sampling of %s cohort: %d\n", b, FunctGroupArray[sp].groupCode, chrt);
 
 						rawwgt = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
-						rawlngth = Get_Length(rawwgt, sp);
+						rawlngth = Get_Length(bm, rawwgt, sp);
 						//avail = aprm[sp][fishery_id];
 						avail = bm->SP_FISHERYprms[sp][fishery_id][avail_id];
 						q = Selectivity(bm, rawlngth, fishery_id, avail, 0, ofp);
@@ -1243,7 +1243,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 
 						while (nsample && i <= nsample) {
 							wgt = Assess_Add_Error(bm, flagverts, rawwgt, k_avgweight, k_varweight);
-							lngth = Get_Length(wgt, sp);
+							lngth = Get_Length(bm, wgt, sp);
 							Sort_Length_Weight(bm, 0, 1, sizestocknums_id, z, sp, fishery_id, lngth, 1, wgt, cmaxsize, sample_id, &ltc, ofp);
 							/* Assume animal uniformly distributed in age class - may not be right! */
 
@@ -1574,17 +1574,18 @@ void Length_Age_Key(MSEBoxModel *bm, int z, int i, int ni, double l, int c, int 
 	}
 }
 
-double Get_Length(double w, int sp) {
+double Get_Length(MSEBoxModel *bm, double w, int sp) {
 	double ans, wgt, w_on_a, lt, bpow;
 
-	wgt = w * 5.7 * mg_2_g;
+	//wgt = w * 5.7 * mg_2_g;
+    wgt = w * bm->k_wetdry * bm->X_CN * mg_2_g;
 	w_on_a = wgt / FunctGroupArray[sp].speciesParams[allometic_li_a_id];
 	bpow = (1.0 / (FunctGroupArray[sp].speciesParams[allometic_li_b_id] + TINY));
 
 	lt = pow(w_on_a, bpow);
 	ans = ceil(lt * 100.0);
 	ans /= 100.0;
-
+    
 	return (ans);
 }
 /**

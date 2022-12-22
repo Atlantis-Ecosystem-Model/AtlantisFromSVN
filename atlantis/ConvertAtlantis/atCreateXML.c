@@ -181,7 +181,7 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 					}
 					lengthValue = atoi(lengthString);
 					if(lengthValue != length){
-						warn("Length of attribute %s (%d) in file %s is not the required length %d in file %s\n", varStr, lengthValue, fileName, length, fileName);
+                        warn("Creating XML - Length of attribute %s (%d) in file %s is not the required length %d in file %s\n", varStr, lengthValue, fileName, length, fileName);
 					}
 				}
 
@@ -1137,6 +1137,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	            case min_trait_variance_id:
 	            case Beta_D_id:
 	            case PBmax_D_id:
+                case whichRAssess_id:
 					speciesStr = varStr + strlen(paramStrings[paramID]);
 					break;
 
@@ -2160,7 +2161,7 @@ void Create_Fishery_ChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocP
 
 
 void Print_RBC_Species_Param_Error(MSEBoxModel *bm, char *fileName, int paramIndex, int guild) {
-	fprintf(stderr, "ERROR: Failed to find RBC species parameter %s in file %s for group %s.\n", RBCParamStrings[paramIndex], fileName,
+	fprintf(stderr, "ERROR: Failed to find RBC species parameter %s (%d) in file %s for group %s.\n", RBCParamStrings[paramIndex], paramIndex, fileName,
 			FunctGroupArray[guild].groupCode);
 	fflush(stderr);
 	fflush(stdout);
@@ -2339,7 +2340,15 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case AutoCorRecDev_id:
                 case AssessStart_id:
                 case NumRegions_id:
+                case Nsexes_id:
                 case TriggerResponseScen_id:
+                case LFSSlim_id:
+                case AFSSlim_id:
+                case NumSurvey_id:
+                case Regime_year_assess_id:
+                case NblockPattern_id:
+                case SRBlock_id:
+                case assRecDevMinYear_id:
 					speciesStr = varStr + strlen(RBCParamStrings[paramID]);
 					break;
 				default:

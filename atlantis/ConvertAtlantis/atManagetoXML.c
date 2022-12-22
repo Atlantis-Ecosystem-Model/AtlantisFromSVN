@@ -342,7 +342,13 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Management_Flags", "Management Flags", "", "");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "useRBCTiers", "Whether assessments is tiered (1) yes (0) no", "", XML_TYPE_BOOLEAN,"0");
-
+    bm->useRBCTiers = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "useRBCTiers"));
+    if (bm->useRBCTiers) {
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "useMultispAssess", "Whether doing multispecues assessment or not", "", XML_TYPE_BOOLEAN,"0");
+    }
+    
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "usingRedus_R_HCR", "Whether using Redus HCR", "", XML_TYPE_BOOLEAN,"0");
+    
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagStoreShotCPUE", "1=store shot level CPUE, 0=off", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagStoreShotCPUE", &bm->flagStoreShotCPUE);
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagStoreCPUE", "1=store per time step level CPUE, 0=off", "", XML_TYPE_BOOLEAN,"0");
@@ -559,8 +565,7 @@ void ManagementEffortXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 			" Vertical effort distributions (proportion of effort for the box applied in each water column layer)", "", XML_TYPE_FLOATARRAY, bm->wcnz, TRUE,
 			Create_Fishery_XMLNodes, FisheriesVerticalEffortDistXML);
 
-	Parse_File(
-			bm,
+	Parse_File(bm,
 			fp,
 			fileName,
 			groupingNode,
@@ -1006,8 +1011,7 @@ void SpatialManagementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 
 	Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, infringe_id, "Infringement (as proportion of uncontrolled effort)", "", XML_TYPE_FLOAT, "0.0");
 
-	Parse_File(
-			bm,
+	Parse_File(bm,
 			fp,
 			fileName,
 			groupingNode,
@@ -1015,8 +1019,7 @@ void SpatialManagementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 			"^MPA",
 			"General MPA status of the cell with regard to the specific fishery (proportion of cell open to fishing). 1.0=fishing allowed, 0.0=no fishing allowed, fractions represent some fishing allowed.",
 			"", XML_TYPE_FLOATARRAY, bm->nbox, TRUE, Create_Fishery_XMLNodes, CellMPAProportionXML);
-	Parse_File(
-			bm,
+	Parse_File(bm,
 			fp,
 			fileName,
 			groupingNode,

@@ -237,6 +237,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	Check_R_management(bm, llogfp);
 	Check_F_Harvest_Control_Rule(bm, llogfp);
 	Check_Ecosystem_F_Harvest_Control_Rule(bm, llogfp);
+    
 
 	/* If doing pseudo assessments go do them now */
 	do_assess = 1;
@@ -266,12 +267,19 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Do assessments */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if(bm->useRBCTiers) {
+        if(bm->UsingRAssess && (FunctGroupArray[sp].isTAC > 1)) {
+            Do_RAssess(bm, sp, year, llogfp);
+        } else if(bm->useRBCTiers) {
 			CallTierAssessment(bm, sp, year, llogfp);
 		} else {
 			AMS_Tiered_Assessment(bm, sp, llogfp);
 		}
 	}
+    
+    /* Do multispecies assessments if needed */
+    if (bm->useMultispAssess) {
+        DoMultiStockAssessment(bm, year, llogfp);
+    }
 
 	/* Set Companion TACs */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -1027,7 +1035,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
  	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 		
-			if(FunctGroupArray[sp].speciesParams[flagusingR_HCR_id] < 1) {
+			if(FunctGroupArray[sp].speciesParams[flagusingRedusR_HCR_id] < 1) {
 				continue; // As being done in R instead
 			}
 
@@ -1360,7 +1368,7 @@ void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp) {
 
 void Check_R_management(MSEBoxModel *bm, FILE *llogfp) {
 
-	if(bm->usingR_HCR) {
+	if(bm->usingRedus_R_HCR) {
         REDUS_management(bm, llogfp);
 	}
 

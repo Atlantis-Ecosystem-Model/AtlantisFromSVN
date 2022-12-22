@@ -138,6 +138,8 @@ typedef struct {
     int isSupplemented;                 /**< True if the group feeds on material outside the model domain */
     int isExternal;                     /**< True if the group uses external population model */
     int isComplexMigrator;              /**< Indicates whether has multiple complex migrations overlapping */
+    
+    int RAssessFileNum;                  /**< Counter for the RAssess filenumbering system - so don't need to create more files than needed */
 
     int updatedDiet;                    /**< Updated diet being out */
 
@@ -271,8 +273,12 @@ typedef struct {
     /** Used in the assessment module - moved here to save memory so we don't allocate huge arrays for groups where
      * there is no fishing.
      */
-    double ***SizeDiscard; /**< Sampled discards */
-    double ***SizeCaught;
+    double ***SizeNumDiscard; /**< Sampled discards - number in discards */
+    double ***SizeDiscard; /**< Sampled discards - size in discards */
+    double ***SizeNumCaught; /**< Sampled catch - number in catch */
+    double ***SizeCaught; /**< Sampled catch - size in catch */
+    double **RAssessSpringSurvey; /**< Spring survey abundance - for RAssess */
+    double **RAssessAutumnSurvey; /**< Autumn survey abundance - for RAssess */
 
     double *FSPB; /* Spawning ogives for vertebrates. This is the original value read in. This is then scaled and then the scaled array is the one that is used. */
     double *scaled_FSPB; /* Scaled spawning ogives for vertebrates */

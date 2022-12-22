@@ -526,8 +526,7 @@ void Econ_Indicators_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	xmlNodePtr groupingNode, subGroupingNode;
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Basic_Economic_Indicators", "Basic economic indicators", "", "");
 
-	Parse_File(
-			bm,
+	Parse_File(bm,
 			fp,fileName,
 			groupingNode,
 			"EconIndicatorType",
@@ -768,8 +767,7 @@ void Dan_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePt
 	Parse_File(bm, fp, fileName, groupingNode, "Betarev", "_betarev$", "betarev is a parameter to concentrate effort set equal to 1 initially", "", XML_TYPE_FLOATARRAY,
 			bm->K_max_num_subfleet, TRUE, Create_Fishery_XMLNodes, FisheryFirstXMLFunction);
 
-	Parse_File(
-			bm,
+	Parse_File(bm,
 			fp,fileName,
 			groupingNode,
 			"MinProb",

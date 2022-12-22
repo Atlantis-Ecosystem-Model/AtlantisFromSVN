@@ -244,7 +244,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	/* If using TAC and exceed TAC for the species then dump all of the catch as
 	 discards */
 	if (flagmanage > stock_adapt_mgmt) {
-		if (FunctGroupArray[guildcase].isTAC == TRUE) {
+		if (FunctGroupArray[guildcase].isTAC) {
 			if (bm->TAC_over[guildcase][nf][this_stock] && !mustkeep)
 				loadDetFC = 1.0;
 		}
