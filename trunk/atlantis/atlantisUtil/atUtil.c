@@ -371,6 +371,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[FDG_id], "%s", "FDG_");
 
 	sprintf(paramStrings[log_mult_id], "%s", "_log_mult");
+    sprintf(paramStrings[norm_sigma_id], "%s", "_norm_sigma");
+    sprintf(paramStrings[flag_recruit_stochastic_id], "%s", "_flag_recruit_stochastic");
 	sprintf(paramStrings[min_spawn_temp_id], "%s", "_min_spawn_temp");
 	sprintf(paramStrings[max_spawn_temp_id], "%s", "_max_spawn_temp");
 	sprintf(paramStrings[min_spawn_salt_id], "%s", "_min_spawn_salt");
@@ -895,6 +897,22 @@ double Util_Mich_Ment(double x, double m) {
 		result_MM = 0.0;
 
 	return (result_MM);
+}
+
+/**
+ *    \brief random number from normal distribution
+ *
+ */
+double Util_Normx_Result(double mu, double sigma) {
+    double result, step_a, step_b, step_c;
+
+    step_a = drandom(0.0, 1.0);
+    step_b = drandom(0.0, 1.0);
+    step_c = sqrt(-2.0 * log(step_a)) * cos(2.0 * 3.1415926 * step_b);
+    result = step_c * sigma + mu;
+
+    return (result);
+
 }
 
 /**

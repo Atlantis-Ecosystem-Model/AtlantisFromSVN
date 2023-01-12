@@ -1111,6 +1111,7 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
     double BHbeta_sp = FunctGroupArray[species].speciesParams[BHbeta_id];
     double Ralpha_sp = FunctGroupArray[species].speciesParams[Ralpha_id];
     double Rbeta_sp = FunctGroupArray[species].speciesParams[Rbeta_id];
+    double norm_sigma = FunctGroupArray[species].speciesParams[norm_sigma_id];
     double ng = (double)(FunctGroupArray[species].numGeneTypes);
     double KDENR_sp = KDENR[species][stock_id];
     double PP_sp = FunctGroupArray[species].speciesParams[PP_id];
@@ -1271,6 +1272,13 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
             quit("No such flagrecruit defined for vertebrates (%d) - value must be between 0 and 10 currently\n", recruit_sp);
             break;
     }
+    
+    // Check for any stochasticity added to this recruitment
+    if ( FunctGroupArray[species].speciesParams[flag_recruit_stochastic_id] > 0) {
+        step1 = temprec;
+        temprec = Util_Normx_Result(step1, norm_sigma);
+    }
+
     ans = temprec;
     
     // Reset SSB in case spawn very soon after

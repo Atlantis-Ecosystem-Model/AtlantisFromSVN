@@ -1536,6 +1536,8 @@ typedef enum {
 	KU_id,
 	Ktmp_id,
 	log_mult_id,
+    norm_sigma_id,
+    flag_recruit_stochastic_id,
 	PP_id,
 	pR_id,
 	recover_mult_id,

@@ -83,6 +83,7 @@ int Util_ncopen(const char *destFolder, const char* name ,int mode);
 double Util_Lognorm_Distrib(double mu, double sigma, double x_b);
 double Util_Logx_Result(double mu, double sigma);
 double Util_Mich_Ment(double x, double m);
+double Util_Normx_Result(double mu, double sigma);
 
 int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 
