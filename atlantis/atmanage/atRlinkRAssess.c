@@ -6,6 +6,7 @@
  * Assumes Atlantis outputs a file that R script reads, does an assessment and returns the TAC.
  */
 
+#define  _GNU_SOURCE
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -23,6 +24,9 @@
 #include <R_ext/Parse.h>
 #include <R_ext/Utils.h>
 #include "atManage.h"
+
+#ifdef RASSESS_LINK_ENABLED
+
 #include "atRlink.h"
 
 static void Populate_RAssessFile(FILE *fp, MSEBoxModel *bm, int species);
@@ -143,11 +147,11 @@ void Populate_RAssessFile(FILE *fp, MSEBoxModel *bm, int groupIndex){
         fprintf(fp,"%f%s", catchnum + discardnum, bm->RassessColDelimiter);  // total catch (in numbers at age)
         fprintf(fp,"%f%s", catchlen, bm->RassessColDelimiter); // mean length at age in the catch in cm
         fprintf(fp,"%f%s", catchsize, bm->RassessColDelimiter); // mean weight at age in the catch in grams
-        fprintf(fp,"%f%s", numspring, bm->RassessColDelimiter); // typically area swept abundance by age
+        fprintf(fp,"%f%s", numspring, bm->RassessColDelimiter); // area swept abundance by age
         fprintf(fp,"%f%s", this_size, bm->RassessColDelimiter); // weight at age, in grams
         fprintf(fp,"%f%s", this_length, bm->RassessColDelimiter); // length at age in cm
         fprintf(fp,"%f%s", FunctGroupArray[groupIndex].scaled_FSPB[cohort], bm->RassessColDelimiter); // proportion mature by age
-        fprintf(fp,"%f%s", numautumn, bm->RassessColDelimiter); // typically area swept abundance by age
+        fprintf(fp,"%f%s", numautumn, bm->RassessColDelimiter); // area swept abundance by age
         
         if(bm->RAssessFixedM) {
             // If a parameter setting
@@ -409,3 +413,5 @@ int freeRRAssess(){
 
     return 0;
 }
+
+#endif

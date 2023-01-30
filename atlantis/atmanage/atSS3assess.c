@@ -27,8 +27,13 @@
 #include <sys/stat.h>
 #include <errno.h>
 #include <unistd.h>
+#include <limits.h>
 
 #include "atManage.h"
+
+#define MYLEN 72
+
+void Run_SS3(MSEBoxModel *bm, char *run_dir);
 
 //******************************************************************************
 //
@@ -67,7 +72,7 @@ void SS330Assessment(MSEBoxModel *bm, int sp, int year, FILE *llogfp) {
     sprintf(fileName, "WriteSS330Files");
     WriteSS330Files(bm, sp, year, dirName, fileName);
     
-    //Run_SS3(bm->ss3_Exe_Nam, dirName);  //TODO: Check this will really run SS3 or do I need to call a script?
+    Run_SS3(bm, dirName);  //TODO: Check this will really run SS3 or do I need to call a script?
 
     printf("End SS3 Assessment for %s\n", FunctGroupArray[sp].groupCode);
 
@@ -103,3 +108,58 @@ void SS330Assessment(MSEBoxModel *bm, int sp, int year, FILE *llogfp) {
 
 }
 
+//******************************************************************************
+//
+// Name:  Run_SS3
+// Description: execute ss3_exe in directory run_dir
+//
+// Parameters:
+//    ss3_exe - path to the executable: can be absolute or relative, actual
+//          file or filesystem link
+//      run_dir - path to the working directory for this run
+//
+// Created: Original in Ratpack MSE by Maciej Golebiewski
+// Modifications: Beth Fulton
+//
+void Run_SS3(MSEBoxModel *bm, char *run_dir) {
+
+    char *ss3_abs;
+    char ss3_cmd[STRLEN];
+    char cwd[PATH_MAX];
+    char buf[PATH_MAX];
+    
+    if (getcwd(cwd, sizeof(cwd)) != NULL) {
+        // Do nothing has have remembered current directory
+    } else {
+        quit("getcwd() error\n");
+    }
+
+    // resolve link or relative path to an absolute path
+    ss3_abs = realpath(bm->ss3_Exe_Name, buf);
+    if (ss3_abs) {
+        // Real path found
+    } else {
+        // print explanatory error message
+        int errc = errno;
+        char *errStr = strerror(errno);
+        quit("Failed to resolve: %s - Error: %d %s\n", bm->ss3_Exe_Name, errc, errStr);
+    }
+
+    // build command string to pass to system
+    sprintf(ss3_cmd, "%s -nohess > mse.junk", ss3_abs);
+
+    // change to rundir and execute the ss3 binary
+    chdir(run_dir);
+    printf("Running %s in dir %s\n", ss3_cmd, run_dir);
+    int ret = system(ss3_cmd);
+
+    if (ret != 0) {
+        printf("ss3 return code: %d - possibly an error?\n", ret);
+    }
+
+    // go back to previous directory
+    chdir(cwd);
+    free(ss3_abs);
+    free(cwd);
+
+} // Run_SS3

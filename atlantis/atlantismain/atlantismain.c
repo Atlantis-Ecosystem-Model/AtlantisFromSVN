@@ -340,6 +340,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Assess_Annual_Schedule(bm, logfp);
 		Assess_Resources(bm, logfp);
         
+#ifdef RASSESS_LINK_ENABLED
         if(bm->UsingRAssess) {
             if (((bm->TofY == bm->RAssessSpringSurveyDay) || (bm->TofY == bm->RAssessAutumnSurveyDay)) && bm->flagday) {
                 RAssessSurvey(bm, logfp);
@@ -355,6 +356,7 @@ int runNextTimeStep(MSEBoxModel *bm){
                 */
             }
         }
+#endif
 	}
 
     /* Annual fisheries management decisions (TACS and seasonal closure dates)
@@ -624,6 +626,8 @@ int main(int argc, char *argv[]) {
 	bm.tstart = bm.t;
 	bm.nt = 0;
     
+#ifdef RASSESS_LINK_ENABLED
+    
     if(bm.usingRedus_R_HCR){
         Redus_Linkage_Start(&bm);
     }
@@ -631,7 +635,9 @@ int main(int argc, char *argv[]) {
     if(bm.UsingRAssess){
         RRAssess_Linkage_Start(&bm);
     }
-
+    
+#endif
+    
     /* First check to see if can continue run or need to come to premature stop.
 	 To do this check to see if can open dummy halt file in current directory */
 	if ((haltfp = Util_fopen(&bm, "delete_to_halt_run", "r")) == NULL) {
@@ -706,10 +712,13 @@ int main(int argc, char *argv[]) {
 	}
     
     /* Close any R links */
+#ifdef RASSESS_LINK_ENABLED
     if(bm.usingRedus_R_HCR){
         freeRedus();
     }
+#endif
     if(bm.UsingRAssess){
+#ifdef RASSESS_LINK_ENABLED
         // Close R link (if using embedded R)
         if(!bm.RAssessRuseScript) {
             freeRRAssess();
@@ -718,6 +727,7 @@ int main(int argc, char *argv[]) {
         // Clean up associated filename arrays
         i_free1d(bm.RAssess_initiated);
         free(bm.RAssessFnames);
+#endif
         c_free2d(bm.RAssessRscriptName);
     }
 

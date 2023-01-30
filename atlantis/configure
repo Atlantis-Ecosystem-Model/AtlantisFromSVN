@@ -672,6 +672,8 @@ CXXFLAGS
 CXX
 EGREP
 GREP
+RASSESS_LINK_ENABLED_FALSE
+RASSESS_LINK_ENABLED_TRUE
 SS3_LINK_ENABLED_FALSE
 SS3_LINK_ENABLED_TRUE
 CLAM_LINK_ENABLED_FALSE
@@ -781,6 +783,7 @@ enable_brokerlink
 enable_link
 enable_clamlink
 enable_ss3link
+enable_rassesslink
 '
       ac_precious_vars='build_alias
 host_alias
@@ -1430,6 +1433,7 @@ Optional Features:
   --enable-link   Turn on linkage without broker
   --enable-clamlink   Turn on linkage with CLAM
   --enable-ss3link   Turn on linkage with SS3
+  --enable-rassesslink   Turn on linkage with R based assessments
 
 Some influential environment variables:
   CC          C compiler command
@@ -5199,6 +5203,27 @@ else
 fi
 
 
+# Check whether --enable-rassesslink was given.
+if test ${enable_rassesslink+y}
+then :
+  enableval=$enable_rassesslink; case "${enableval}" in
+  yes) rassesslink=true ;;
+  no)  rassesslink=false ;;
+  *) as_fn_error $? "bad value ${enableval} for --enable-rassesslink" "$LINENO" 5 ;
+esac
+else $as_nop
+  rassesslink=false
+fi
+
+ if test x$rassesslink = xtrue; then
+  RASSESS_LINK_ENABLED_TRUE=
+  RASSESS_LINK_ENABLED_FALSE='#'
+else
+  RASSESS_LINK_ENABLED_TRUE='#'
+  RASSESS_LINK_ENABLED_FALSE=
+fi
+
+
 # Checks for header files.
 # Autoupdate added the next two lines to ensure that your configure
 # script's behavior did not change.  They are probably safe to remove.
@@ -7440,6 +7465,10 @@ Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${SS3_LINK_ENABLED_TRUE}" && test -z "${SS3_LINK_ENABLED_FALSE}"; then
   as_fn_error $? "conditional \"SS3_LINK_ENABLED\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${RASSESS_LINK_ENABLED_TRUE}" && test -z "${RASSESS_LINK_ENABLED_FALSE}"; then
+  as_fn_error $? "conditional \"RASSESS_LINK_ENABLED\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${am__fastdepCC_TRUE}" && test -z "${am__fastdepCC_FALSE}"; then

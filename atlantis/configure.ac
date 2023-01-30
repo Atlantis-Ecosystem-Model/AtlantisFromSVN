@@ -154,6 +154,15 @@ AC_ARG_ENABLE(ss3link,
 esac],[ss3link=false])
 AM_CONDITIONAL(SS3_LINK_ENABLED, test x$ss3link = xtrue)
 
+AC_ARG_ENABLE(rassesslink,
+[  --enable-rassesslink   Turn on linkage with R based assessments],
+[case "${enableval}" in
+  yes) rassesslink=true ;;
+  no)  rassesslink=false ;;
+  *) AC_MSG_ERROR(bad value ${enableval} for --enable-rassesslink) ;
+esac],[rassesslink=false])
+AM_CONDITIONAL(RASSESS_LINK_ENABLED, test x$rassesslink = xtrue)
+
 # Checks for header files.
 m4_warn([obsolete],
 [The preprocessor macro `STDC_HEADERS' is obsolete.

@@ -3490,6 +3490,9 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	lognorm_sigma = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "lognorm_sigma");
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, log_mult_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, norm_sigma_id);
+    Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_recruit_stochastic_id);
+    
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KWSR_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KWRR_id);
 

@@ -151,5 +151,13 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 void DoMultiStockAssessment(MSEBoxModel *bm, int year, FILE *llogfp);
 void Evaluation(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid);
 void DynamicTier4Assessment(MSEBoxModel *bm, int species, int year, FILE *llogfp);
-void Do_PGMSY_R(MSEBoxModel *bm, int year, FILE *llogfp);
 void SS330Assessment(MSEBoxModel *bm, int sp, int year, FILE *llogfp);
+
+void writeDynTier4inputfile(MSEBoxModel *bm, int sp, int year, FILE *datfid, FILE *ctlfid);
+void setRBC(MSEBoxModel *bm, int species, int year, FILE *llogfp);
+
+
+#ifdef RASSESS_LINK_ENABLED
+/* R related */
+void Do_PGMSY_R(MSEBoxModel *bm, int year, FILE *llogfp);
+#endif

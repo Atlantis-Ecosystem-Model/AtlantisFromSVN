@@ -1026,8 +1026,9 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode, childGroupingNode, attributeGroup;
 	char errorString[STRLEN];
-	int guild, b;
+	int guild, b, nf;
     double *dummy;
+    char nameString[BMSLEN];
 
 	//printf("Creating Tier Assessment arrays on read-in\n");
 
@@ -1069,6 +1070,17 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
     bm->RBCestimation.MULTISPestRBCaverage = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "MULTISPestRBCaverage");
     bm->RBCestimation.MaxCritConvergeValue = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "MaxCritConvergeValue");
     bm->RBCestimation.ConvergeThresh = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "ConvergeThresh");
+    
+    if (bm->useMultispAssess) {        
+        Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, 1, groupingNode, "ss3_Exe_Name", bm->ss3_Exe_Name);
+        
+        bm->NumRAssessScriptNames = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "NumRAssessScriptNames");
+        bm->RAssessRscriptName = c_alloc2d(BMSLEN, bm->NumRAssessScriptNames);
+        for (nf = 0; nf < bm->NumRAssessScriptNames; nf ++) {
+            sprintf(nameString, "RAssessRscriptName%d", nf);
+            Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, 1, groupingNode, nameString, bm->RAssessRscriptName[nf]);
+        }
+    }
 
 	/* Should change these all to check on if we are doing tier assessment for group instead of if they are being fished.
 	 * We are not going to do a tier assessment for all groups in the model.

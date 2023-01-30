@@ -1162,7 +1162,7 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 			break;
 		case BevHolt_recruit: /* basical Atlantis Beverton-Holt stock-recruit relationship - so uses
 		 spawn calculated above */
-		case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
+        case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
 		 dependence on plankton levels  - so uses spawn calculated above */
         case BevHolt_num_recruit: /* Beverton-Holt stock-recruit relationship using numbers only - uses spawn calculated above */
 		case recover_recruit: /* Beverton-Holt stock-recruit relationship - so uses
@@ -1317,6 +1317,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 	double BHbeta_sp = FunctGroupArray[species].speciesParams[BHbeta_id];
 	double Ralpha_sp = FunctGroupArray[species].speciesParams[Ralpha_id];
 	double Rbeta_sp = FunctGroupArray[species].speciesParams[Rbeta_id];
+    double norm_sigma = FunctGroupArray[species].speciesParams[norm_sigma_id];
 	double recover_mult_sp = FunctGroupArray[species].speciesParams[recover_mult_id];
 	double recover_start_sp = FunctGroupArray[species].speciesParams[recover_start_id];
 	//double KWSR_sp = FunctGroupArray[species].speciesParams[KWSR_id];
@@ -1398,7 +1399,7 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
             temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp  + recSTOCK[species][stock_id] * EMBRYO[species].Larvae[stock_id][ngene][qid]));
 
             break;
-		case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
+        case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
 		 dependence on plankton levels */
 			step1 = Util_Logx_Result(-lognorm_mu, lognorm_sigma);
 			step2 = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species]
@@ -1478,6 +1479,12 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
         if ( FunctGroupArray[species].speciesParams[intersp_depend_recruit_id] > 0) {
             larval_scalar = Larval_Mortality(bm, species, stock_id, llogfp);
             temprec *= larval_scalar;
+        }
+        
+        // Check for any stochasticity added to this recruitment
+        if ( FunctGroupArray[species].speciesParams[flag_recruit_stochastic_id] > 0) {
+            step1 = temprec;
+            temprec = Util_Normx_Result(step1, norm_sigma);
         }
         
         // Store the final number of recruits
@@ -4470,6 +4477,7 @@ double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int
 	double BHbeta_sp = FunctGroupArray[species].speciesParams[BHbeta_id];
 	double Ralpha_sp = FunctGroupArray[species].speciesParams[Ralpha_id];
 	double Rbeta_sp = FunctGroupArray[species].speciesParams[Rbeta_id];
+    double norm_sigma = FunctGroupArray[species].speciesParams[norm_sigma_id];
 	double recover_mult_sp = FunctGroupArray[species].speciesParams[recover_mult_id];
 	double recover_start_sp = FunctGroupArray[species].speciesParams[recover_start_id];
 
@@ -4507,7 +4515,7 @@ double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int
     case BevHolt_direct_num_recruit:
 		spawned_biomass = (stock_scalar1 * BHalpha_sp * spawning_biomass) / (BHbeta_sp + pop_spawning_biomass);
 		break;
-	case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
+    case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
 	 dependence on plankton levels  - so uses spawn calculated above */
 		step1 = Util_Logx_Result(-lognorm_mu, lognorm_sigma);
 		step2 = ((stock_scalar1 * BHalpha_sp * spawning_biomass) / (BHbeta_sp + pop_spawning_biomass));
@@ -4558,6 +4566,12 @@ double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int
 		break;
 	}
 
+    // Check for any stochasticity added to this recruitment
+    if ( FunctGroupArray[species].speciesParams[flag_recruit_stochastic_id] > 0) {
+        step1 = spawned_biomass;
+        spawned_biomass = Util_Normx_Result(step1, norm_sigma);
+    }
+    
 	if (do_debug && (bm->which_check == species))
 		fprintf(llogfp,"%s has recruit_sp: %d, spawned_biomass %e\n", FunctGroupArray[species].groupCode, recruit_sp, spawned_biomass);
 

@@ -18,9 +18,6 @@ int exec_r(const char* str);
 const char** redus_getRvecObject(char *name, int *length);
 
 void writeMetierFile(MSEBoxModel *bm, int year, FILE *fid);
-void writeDynTier4inputfile(MSEBoxModel *bm, int sp, int year, FILE *datfid, FILE *ctlfid);
-
-void setRBC(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 void source(const char *name);
 
 #endif /* ATRLINK_H_ */

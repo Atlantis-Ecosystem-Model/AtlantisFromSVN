@@ -69,7 +69,10 @@
 #include "atManage.h"
 #include "atHarvestLib.h"
 #include "atAssessLib.h"
-#include "atRlink.h"
+
+#ifdef RASSESS_LINK_ENABLED
+    #include "atRlink.h"
+#endif
 
 /* Static prototypes delarations of private functions */
 
@@ -79,7 +82,10 @@ static void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp);
 static void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp);
 static void Check_Ecosystem_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp);
 static void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp);
-static void Check_R_management(MSEBoxModel *bm, FILE *llogfp);
+
+#ifdef RASSESS_LINK_ENABLED
+    static void Check_R_management(MSEBoxModel *bm, FILE *llogfp);
+#endif
 
 /**
  *	\brief Annual management model
@@ -234,7 +240,10 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	if (verbose)
 		printf("Making management decisions\n");
 
+#ifdef RASSESS_LINK_ENABLED
 	Check_R_management(bm, llogfp);
+#endif
+    
 	Check_F_Harvest_Control_Rule(bm, llogfp);
 	Check_Ecosystem_F_Harvest_Control_Rule(bm, llogfp);
     
@@ -268,7 +277,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	/* Do assessments */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         if(bm->UsingRAssess && (FunctGroupArray[sp].isTAC > 1)) {
+#ifdef RASSESS_LINK_ENABLED
             Do_RAssess(bm, sp, year, llogfp);
+#else
+            quit("How get here as R link not active so set UsingRAssess to 0\n");
+#endif
         } else if(bm->useRBCTiers) {
 			CallTierAssessment(bm, sp, year, llogfp);
 		} else {
@@ -1366,6 +1379,7 @@ void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp) {
 }
 
 
+#ifdef RASSESS_LINK_ENABLED
 void Check_R_management(MSEBoxModel *bm, FILE *llogfp) {
 
 	if(bm->usingRedus_R_HCR) {
@@ -1374,3 +1388,4 @@ void Check_R_management(MSEBoxModel *bm, FILE *llogfp) {
 
 	return;
 }
+#endif

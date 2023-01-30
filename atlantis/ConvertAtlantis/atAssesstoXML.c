@@ -675,6 +675,8 @@ void AssessSexXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
  */
 void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode, childGroupingNode;
+    int nf;
+    char nameString[BMSLEN];
 
 	if (bm->useRBCTiers == FALSE)
 		return;
@@ -689,6 +691,7 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseSS", "Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0)", "",
 			XML_TYPE_BOOLEAN, "0");
+    
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "AssessDelay", "Length of delay in the assessment process (years from data collection to RBC setting)", "", XML_TYPE_INTEGER, "2");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseUSTiers", "Flag indicating whether using US tier scalars (1) or not (0)", "", XML_TYPE_BOOLEAN, "0");
 
@@ -757,6 +760,19 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "MULTISPestRBCaverage", "Period over which to avaerage the RBC", "", XML_TYPE_INTEGER, "5");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "MaxCritConvergeValue", "Convergence criterion", "", XML_TYPE_FLOAT, "0.1");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "ConvergeThresh", "Convergence threshold", "", XML_TYPE_FLOAT, "0.01");
+    
+    if (bm->useMultispAssess) {
+        
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "ss3_Exe_Name", "ss3 executable name", "", XML_TYPE_STRING, "");
+        
+        Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "NumRAssessScriptNames", "Number of R scripts being used in R MSHS calls", "", XML_TYPE_BOOLEAN,"0");
+        bm->NumRAssessScriptNames = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "NumRAssessScriptNames");
+        
+        for (nf = 0; nf < bm->NumRAssessScriptNames; nf ++) {
+            sprintf(nameString, "RAssessRscriptName%d", nf);
+            Util_XML_Parse_Create_Node(fp, fileName, groupingNode, nameString, "Base of name for R script", "", XML_TYPE_STRING, "");
+        }
+    }
 
     // More tier parameters
     childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "CVs", "CVs", "", "");

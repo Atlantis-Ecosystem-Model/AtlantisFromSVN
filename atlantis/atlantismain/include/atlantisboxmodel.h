@@ -1578,6 +1578,8 @@ typedef enum {
 	KU_id,
 	Ktmp_id,
 	log_mult_id,
+    norm_sigma_id,
+    flag_recruit_stochastic_id,
 	PP_id,
 	pR_id,
 	recover_mult_id,
@@ -5398,6 +5400,8 @@ typedef struct {
     int useGenMnomial;  /**< How generate the length and age data - whether with GenMnomial or standard in atassess */
     int UsingRAssess;    /**< Whether RAssess file creation required */
     
+    char ss3_Exe_Name[100]; /**< Name of ss3 executible */
+    
     int RAssessFisheryID;
     int RAssessSpringSurveyDay;
     int RAssessAutumnSurveyDay;
@@ -5642,8 +5646,11 @@ FILE * initMetierFile(MSEBoxModel *bm);
 FILE * initDynTier4File(MSEBoxModel *bm);
 FILE * initDynTier4CTLFile(MSEBoxModel *bm);
 
+#ifdef RASSESS_LINK_ENABLED
 void REDUS_management(MSEBoxModel *bm, FILE *llogfp);
 void RAssessSurvey(MSEBoxModel *bm, FILE *llogfp);
+#endif
+
 void GenData(MSEBoxModel *bm, int groupIndex, int yearIndex);
 void WriteSS330Files(MSEBoxModel *bm, int sp, int maxyr, char *baseFolder, char *fileName);
 void WriteSSCtl(MSEBoxModel *bm, FILE *fid, int sp, int maxyr);

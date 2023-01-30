@@ -345,6 +345,7 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
     bm->useRBCTiers = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "useRBCTiers"));
     if (bm->useRBCTiers) {
         Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "useMultispAssess", "Whether doing multispecues assessment or not", "", XML_TYPE_BOOLEAN,"0");
+        bm->useMultispAssess = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "useMultispAssess"));
     }
     
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "usingRedus_R_HCR", "Whether using Redus HCR", "", XML_TYPE_BOOLEAN,"0");

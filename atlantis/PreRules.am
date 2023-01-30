@@ -31,14 +31,14 @@ WARN += -Wuninitialized
 WARN += -Warray-bounds
 
 # Comment out for Mac
-WARN += -Wunused-but-set-variable
-WARN += -Wno-error=unused-but-set-variable
-WARN += -Wformat-overflow
+#WARN += -Wunused-but-set-variable
+#WARN += -Wno-error=unused-but-set-variable
+#WARN += -Wformat-overflow
 
 # Comment out to run Docker - needed on Mac
-#WARN += -Wno-error=pointer-bool-conversion
-#WARN += -Wno-nullability-completeness
-#WARN += -Wno-nonnull
+WARN += -Wno-error=pointer-bool-conversion
+WARN += -Wno-nullability-completeness
+WARN += -Wno-nonnull
 
 # if using clang then turn this on and use the Wconditional-uninitialized warning.
 #CC = clang
@@ -90,6 +90,9 @@ endif
 #AM_CFLAGS += -D SS3_LINK_ENABLED -I$(top_srcdir)/atSS3Link/include
 #endif
 
+if RASSESS_LINK_ENABLED
+AM_CFLAGS += -D RASSESS_LINK_ENABLED
+
 # For the R links
 # A working R installation is required.
 # R must have been built with the '--enable-R-shlib' option enabled to provide the R shared library
@@ -104,3 +107,4 @@ R_BASE = /Library/Frameworks/R.framework/Resources
 R_HOME = /Library/Frameworks/R.framework/Resources
 AM_CFLAGS += -I$(R_BASE)/include -I/usr/share/R/include
 LIBS += -L$(R_BASE)/lib -lR
+endif

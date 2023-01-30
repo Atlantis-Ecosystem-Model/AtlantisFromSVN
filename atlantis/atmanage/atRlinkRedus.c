@@ -24,6 +24,9 @@
 #include <R_ext/Utils.h>
 
 #include "atManage.h"
+
+#ifdef RASSESS_LINK_ENABLED
+
 #include "atRlink.h"
 
 void Redus_Linkage_Start(MSEBoxModel *bm) {
@@ -399,3 +402,4 @@ void REDUS_management(MSEBoxModel *bm, FILE *llogfp) {
     free(assessSP);
 }
 
+#endif
