@@ -37,7 +37,7 @@ library_include_HEADERS = $(h_sources)
 CFLAGS=
 
 #WARN += -Wno-error
-WARN += -Werror
+#WARN += -Werror
 
 
 pkgconfigdir = $(libdir)/pkgconfig

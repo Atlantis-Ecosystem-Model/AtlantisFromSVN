@@ -650,10 +650,13 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[Tier5q_id], "%s", "Tier5q_");
 	sprintf(RBCParamStrings[PostRule_id], "%s", "PostRule_");
     
-	sprintf(RBCParamStrings[USsig1_id], "%s", "USsig1_");
-	sprintf(RBCParamStrings[USsig2_id], "%s", "USsig2_");
-	sprintf(RBCParamStrings[USsig3_id], "%s", "USsig3_");    
+	sprintf(RBCParamStrings[Tier1Sig_id], "%s", "Tier1Sig_");
+	sprintf(RBCParamStrings[Tier2Sig_id], "%s", "Tier2Sig_");
+	sprintf(RBCParamStrings[Tier3Sig_id], "%s", "Tier3Sig_");
     
+    sprintf(RBCParamStrings[UseRBCAveraging_id], "%s", "UseRBCAveraging_");
+
+    sprintf(RBCParamStrings[isTriggerSpecies_id], "%s", "isTriggerSpecies_");
 	sprintf(RBCParamStrings[TriggerResponseScen_id], "%s", "TriggerResponseScen_");
 
 	sprintf(RBCParamStrings[CPUEmult_id], "%s", "CPUEmult_");
@@ -679,6 +682,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[Nyfuture_id], "%s", "Nyfuture_");
 	sprintf(RBCParamStrings[Nlen_id], "%s", "Nlen_");
 	sprintf(RBCParamStrings[Lbin_id], "%s", "Lbin_");
+    sprintf(RBCParamStrings[thresh_mat_id], "%s", "thresh_mat_");
+    sprintf(RBCParamStrings[femsexratio_id], "%s", "femsexratio_");
 
 	sprintf(RBCParamStrings[flagLAdirect_id], "%s", "flagLAdirect_");
 	sprintf(RBCParamStrings[flagSLAdirect_id], "%s", "flagSLAdirect_");

@@ -18,16 +18,16 @@
 #include <ctype.h>
 #include <time.h>
 #include <stdarg.h>
+
+#include "atManage.h"
+#include "atRlink.h"
+
+#ifdef RASSESS_LINK_ENABLED
+
 #include <Rinternals.h>
 #include <Rembedded.h>
 #include <R_ext/Parse.h>
 #include <R_ext/Utils.h>
-
-#include "atManage.h"
-
-#ifdef RASSESS_LINK_ENABLED
-
-#include "atRlink.h"
 
 void Redus_Linkage_Start(MSEBoxModel *bm) {
     int sp, numyr;

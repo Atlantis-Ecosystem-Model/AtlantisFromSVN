@@ -135,6 +135,7 @@ double Read_SS3_Report_File(MSEBoxModel *bm, int species, int year, char *folder
 				}
                 
                 bm->RBCestimation.RBCspeciesArray[species].RBC_by_year[year][yy] = RBC;
+                bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = RBC;
 			}
         }
         

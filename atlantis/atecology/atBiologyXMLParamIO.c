@@ -3555,7 +3555,6 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
         Read_Cultured_SpeciesXML(bm, fileName, attributeGroupNode, "AquacultDistribution", bm->recruit_hdistrib[0], bm->nbox, proportion_check);
     }
 
-
 	/* Distribution of recruits within recruitment period */
 	rec_m = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "rec_m");
 	rec_sigma = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "rec_sigma");
@@ -4267,6 +4266,10 @@ void Create_Migration_Arrays(MSEBoxModel *bm, FILE *llogfp) {
         MIGRATION[sp].start_cohort = Util_Alloc_Init_1D_Int(maxnum, 0);
         MIGRATION[sp].cohort_migrating = Util_Alloc_Init_2D_Int(maxnum, cohort, 0);
         
+        MIGRATION[sp].IsPartialMigration = Util_Alloc_Init_1D_Int(maxnum, 0);
+        MIGRATION[sp].PartialMinAge = Util_Alloc_Init_1D_Int(maxnum, 0);
+        MIGRATION[sp].PartialMaxAge = Util_Alloc_Init_1D_Int(maxnum, 0);
+        
         MIGRATION[sp].num_stagger = Util_Alloc_Init_1D_Double(maxnum, 0);
         MIGRATION[sp].Stagger = Util_Alloc_Init_2D_Int(2, maxnum, 0);
         
@@ -4310,6 +4313,11 @@ void Create_Migration_Arrays(MSEBoxModel *bm, FILE *llogfp) {
         MIGRATION[sp].returnstock_Prm = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].Stagger_Prm = Util_Alloc_Init_3D_Int(2, num_migs, FunctGroupArray[sp].numStages, 0);
         MIGRATION[sp].all_go_Prm = Util_Alloc_Init_2D_Int(num_migs, cohort, 0);
+        
+        MIGRATION[sp].IsPartialMigration_Prm = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
+        MIGRATION[sp].PartialMigration_MinPrm = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
+        MIGRATION[sp].PartialMigration_MaxPrm = Util_Alloc_Init_2D_Int(num_migs, FunctGroupArray[sp].numStages, 0);
+
                 
     }
 

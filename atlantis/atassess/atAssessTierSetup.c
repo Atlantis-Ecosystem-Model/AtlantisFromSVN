@@ -1,5 +1,7 @@
 /**
- * Code to allocate and free the RBCstructure data structures.
+ *  File:           atlantisutil.c
+ *  Author:         Beth Fulton
+ *  Code to allocate and free the RBCstructure data structures.
  *
  *
  *
@@ -250,7 +252,8 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
         bm->CloseKinEst[groupIndex].lengths = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id], 0.0);
         bm->CloseKinEst[groupIndex].samp_prop_to = Util_Alloc_Init_3D_Double(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id], bm->CloseKinEst->last_sy, bm->RBCestimation.RBCspeciesParam[groupIndex][Nsexes_id], 0.0);
         
-        // From ratpack
+        bm->RBCestimation.RBCspeciesArray[groupIndex].SlopeMat = Util_Alloc_Init_1D_Double(FunctGroupArray[groupIndex].numStocks, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].Mat50 = Util_Alloc_Init_1D_Double(FunctGroupArray[groupIndex].numStocks, 0.0);
         bm->RBCestimation.RBCspeciesArray[groupIndex].HiLenBin = Util_Alloc_Init_1D_Double(nLen, 0.0);
         bm->RBCestimation.RBCspeciesArray[groupIndex].FracLenS = Util_Alloc_Init_5D_Double(nLen, nYears, bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id], bm->RBCestimation.RBCspeciesParam[groupIndex][Nsexes_id], bm->K_num_stocks_per_sp, 0.0);
         // Used? bm->RBCestimation.RBCspeciesArray[groupIndex].FracLenM = Util_Alloc_Init_4D_Double(nYears, bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id], bm->RBCestimation.RBCspeciesParam[groupIndex][Nsexes_id], bm->K_num_stocks_per_sp, 0.0);
@@ -381,9 +384,9 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
         bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata = Util_Alloc_Init_5D_Double(3, Ncohorts, bm->K_num_sexes, Nregions, Nfleets, 0.0);   // So matching numbers data type by age by sex by region by fleet
         bm->RBCestimation.RBCspeciesArray[groupIndex].ndata = Util_Alloc_Init_4D_Double(2, bm->K_num_sexes, Nregions, Nfleets, 0.0);  // 2 is because there is age and length data to be handled
         
-        bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops = Util_Alloc_Init_1D_Double(Nlen, 0.0);
+        bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops = Util_Alloc_Init_2D_Double(Nlen, Nstocks + 1, 0.0);
         bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp = Util_Alloc_Init_1D_Double(Nlen, 0.0);
-        bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops = Util_Alloc_Init_1D_Double(Nages + 1, 0.0);  // Plus group for .... ???
+        bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops = Util_Alloc_Init_2D_Double(Nages + 1, Nstocks + 1, 0.0);  // Plus group for .... ???
         bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp = Util_Alloc_Init_1D_Double(Nages + 1, 0.0);
         
         if (bm->useGenMnomial) {
@@ -392,6 +395,8 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
         }
         
         bm->RBCestimation.RBCspeciesArray[groupIndex].props = Util_Alloc_Init_1D_Double((FunctGroupArray[groupIndex].numCohortsXnumGenes), 0.0);
+        
+        bm->RBCestimation.RBCspeciesArray[groupIndex].CKSurveyNum = Util_Alloc_Init_4D_Double(nYears, Nages, Nsexes, Nstocks, 0.0);
         
         /* Files from atManageTier.c */
         bm->RBCestimation.RBCspeciesArray[groupIndex].propcatch = Util_Alloc_Init_2D_Double(nYears, Nfleets, 0.0);
@@ -674,9 +679,9 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
         
         printf("%s free got to here E\n", FunctGroupArray[groupIndex].groupCode);
 
-        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops);
         free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp);
-        free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops);
+        free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops);
         free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp);
         
         printf("%s free got to here F\n", FunctGroupArray[groupIndex].groupCode);
@@ -687,6 +692,7 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
         }
         
         free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].props);
+        free4d(bm->RBCestimation.RBCspeciesArray[groupIndex].CKSurveyNum);
         
         /* Files from atManageTier.c */
         free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].propcatch);
@@ -766,6 +772,10 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
         
         printf("%s free got to here J\n", FunctGroupArray[groupIndex].groupCode);
  
+        if(bm->RBCestimation.RBCspeciesArray[groupIndex].SlopeMat)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].SlopeMat);
+        if(bm->RBCestimation.RBCspeciesArray[groupIndex].Mat50)
+            free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Mat50);
         if(bm->RBCestimation.RBCspeciesArray[groupIndex].HiLenBin)
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].HiLenBin);
         if(bm->RBCestimation.RBCspeciesArray[groupIndex].FracLenS)

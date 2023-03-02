@@ -511,9 +511,12 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 		{ "FLAG_NREG", NumRegions_id, "^NumRegions_", integer_check, 1, SP_FISHED },
         { "FLAG_NSEX", Nsexes_id, "^Nsexes_", integer_check, 1, SP_FISHED },
         
-        { "FLAG_USSIG1", USsig1_id, "^USsig1_", no_checking, 1, SP_IMPACTED },
-        { "FLAG_USSIG2", USsig2_id, "^USsig2_", no_checking, 1, SP_IMPACTED },
-        { "FLAG_USSIG3", USsig3_id, "^USsig3_", no_checking, 1, SP_IMPACTED },
+        { "FLAG_TIER1SIG", Tier1Sig_id, "^Tier1Sig_", no_checking, 1, SP_IMPACTED },
+        { "FLAG_TIER2SIG", Tier2Sig_id, "^Tier2Sig_", no_checking, 1, SP_IMPACTED },
+        { "FLAG_TIER3SIG", Tier3Sig_id, "^Tier3Sig_", no_checking, 1, SP_IMPACTED },
+        
+        { "FLAG_TRIGGERSP", isTriggerSpecies_id, "^isTriggerSpecies_", integer_check, 1, SP_IMPACTED },
+        { "FLAG_USERBCAVG", UseRBCAveraging_id, "^UseRBCAveraging_", integer_check, 1, SP_IMPACTED },
         
 	/** reference levels */
 		{ "FLAG_MATINFLECT", Maturity_Inflect_id, "^Maturity_Inflect_", no_checking, 1, SP_FISHED },
@@ -581,6 +584,8 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
 		{ "FLAG_NYFUT", Nyfuture_id, "Nyfuture_", integer_check, 1, SP_IMPACTED },
 		{ "FLAG_NLEN", Nlen_id, "Nlen_", integer_check, 1, SP_IMPACTED },
 		{ "FLAG_LBIN", Lbin_id, "Lbin_", integer_check, 1, SP_IMPACTED },
+        { "FLAG_THRESHMAT", thresh_mat_id, "thresh_mat_", no_checking, 1, SP_IMPACTED },
+        { "FLAG_SEXRATIO", femsexratio_id, "femsexratio_", no_checking, 1, SP_IMPACTED },
         
 	// SS3 Biological parameters
 		{ "FLAG_LADIRECT", flagLAdirect_id, "flagLAdirect_", integer_check, 1, SP_IMPACTED },

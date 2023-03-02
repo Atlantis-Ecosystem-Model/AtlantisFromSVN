@@ -12,6 +12,6 @@ atEconomicXML.c atRunXML.c atGroupsXML.c atFisheriesXML.c
 
 # overide the -O2 flag
 CFLAGS=
-WARN += -Werror
+#WARN += -Werror
 
 

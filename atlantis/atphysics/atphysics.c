@@ -540,7 +540,7 @@ void initPhysics(MSEBoxModel *bm) {
 /*******************************************************************//**
  Routine to implement physical processes for 1 timestep
  *********************************************************************/
-void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, double ***newicetr, double **newlandtr, FILE *llogfp) {
+void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp) {  // Removed "double ***newicetr, double **newlandtr," for now as not used here and tripping compiler. Put it back in once actually need it
 
 	int tracerIndex;
     

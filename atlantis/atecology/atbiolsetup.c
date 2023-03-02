@@ -2414,6 +2414,10 @@ void Free_Migration(MSEBoxModel *bm) {
             i_free1d(MIGRATION[sp].start_cohort);
             i_free2d(MIGRATION[sp].cohort_migrating);
             
+            i_free1d(MIGRATION[sp].IsPartialMigration);
+            i_free1d(MIGRATION[sp].PartialMinAge);
+            i_free1d(MIGRATION[sp].PartialMaxAge);
+            
             i_free1d(MIGRATION[sp].returnstock);
             i_free2d(MIGRATION[sp].all_go);
             free1d(MIGRATION[sp].survival);
@@ -2460,6 +2464,11 @@ void Free_Migration(MSEBoxModel *bm) {
             i_free2d(MIGRATION[sp].returnstock_Prm);
             i_free3d(MIGRATION[sp].Stagger_Prm);
             i_free2d(MIGRATION[sp].all_go_Prm);
+            
+            i_free2d(MIGRATION[sp].IsPartialMigration_Prm);
+            i_free2d(MIGRATION[sp].PartialMigration_MinPrm);
+            i_free2d(MIGRATION[sp].PartialMigration_MaxPrm);
+
         }
 	}
 
@@ -2494,6 +2503,7 @@ void Free_Embryo(MSEBoxModel *bm) {
 
 			free3d(EMBRYO[sp].Larvae);
 			free4d(EMBRYO[sp].num_recruits);
+            free4d(EMBRYO[sp].num_recruits_updating);
             
             i_free1d(EMBRYO[sp].readytospawn);
 		}
@@ -3598,6 +3608,7 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 
 		EMBRYO[sp].Larvae = Util_Alloc_Init_3D_Double(max_num, FunctGroupArray[sp].numGeneTypes, num_stocks, 0.0);
 		EMBRYO[sp].num_recruits = Util_Alloc_Init_4D_Double(max_num, FunctGroupArray[sp].numGeneTypes, bm->wcnz, bm->nbox, 0);
+        EMBRYO[sp].num_recruits_updating = Util_Alloc_Init_4D_Double(max_num, FunctGroupArray[sp].numGeneTypes, bm->wcnz, bm->nbox, 0);
         
         // Relevant EMBRYO alignment with MIGRATION array counter
         EMBRYO[sp].migIDmatch = Util_Alloc_Init_1D_Int(max_num, 0);

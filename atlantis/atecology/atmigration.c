@@ -184,6 +184,10 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                 MIGRATION[sp].growth[currentID] = MIGRATION[sp].growth_Prm[stage][migrationID];
                 MIGRATION[sp].returnstock[currentID] = MIGRATION[sp].returnstock_Prm[stage][migrationID];
                 
+                MIGRATION[sp].IsPartialMigration[currentID] = MIGRATION[sp].IsPartialMigration_Prm[stage][migrationID];
+                MIGRATION[sp].PartialMinAge[currentID] = MIGRATION[sp].PartialMigration_MinPrm[stage][migrationID];
+                MIGRATION[sp].PartialMaxAge[currentID] = MIGRATION[sp].PartialMigration_MaxPrm[stage][migrationID];
+
                 if(!stage) {
                     MIGRATION[sp].start_cohort[currentID] = 0;
                     for(cohort = 0; cohort < nagemat; cohort++) {

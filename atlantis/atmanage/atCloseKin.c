@@ -23,6 +23,18 @@
 
 #include "atManage.h"
 
+/** Prototypes ***/
+FILE * initCloseKinCatchFile(MSEBoxModel *bm);
+FILE * initCloseKinSampFile(MSEBoxModel *bm);
+FILE * initCloseKinPOFile(MSEBoxModel *bm);
+FILE * initCloseKinHSFile(MSEBoxModel *bm);
+
+//void writeCloseKinCatchFile(MSEBoxModel *bm, int year, int sp, FILE *fid);
+void writeCloseKinSampFile(MSEBoxModel *bm, int year, int sp, FILE *fid);
+void writeCloseKinNcompsfiles(MSEBoxModel *bm, int year, int sp, FILE *fidPO, FILE *fidHS, double *****sim_nkin_HS, double *****sim_nkin_PO, double ****ncomps_HS_yaya, double *****ncomps_PO_syaya);
+
+int poissonRandom(double lambda);
+
 /******************************************************************************
 
 CKsimulator -  main entry for the CK simulator
@@ -31,18 +43,19 @@ CKsimulator -  main entry for the CK simulator
 void CKsimulator(MSEBoxModel *bm, int sp, int year){
 
     int y = 0, a  = 0, j = 0;
-    int r = 0, f = 0, s = 0;
-
-    double temp = 0;
-    double *tmpVec;
+    int r = 0, s = 0;
+    int l;
+    
+    //double temp = 0;
+    //double *tmpVec;
 
     int last_dy = bm->CloseKinEst[sp].last_sy;
-    int nsampy = bm->CloseKinEst.last_sy - bm->CloseKinEst.first_sy + 1;
-    int Asamp_propto = 0; //0 for catch
-    int age_power = 1;
+    int nsampy = bm->CloseKinEst[sp].last_sy - bm->CloseKinEst[sp].first_sy + 1;
+    //int Asamp_propto = 0; //0 for catch
+    //int age_power = 1;
     double sumx = 0, sumsx = 0;
     double log_fecIN_sa = 0;
-    double tempC = 0;
+    //double tempC = 0;
     double cumul_psurv = 0;
     int curr_a = 0, y2 = 0;
     double stocktot = 0;
@@ -54,6 +67,8 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
     int nLinesCompPO = 0, nLinesCompHS = 0;
     double comps = 0, nsamps1 = 0, nsamps2 = 0;
     int nLinesKinPO = 0, nLinesKinHS = 0;
+    int this_min = (int)(bm->RBCestimation.RBCspeciesParam[sp][HistYrMin_id]);
+    int this_maxage = (int)(bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]);
 
     //TODO: CHECK ORDER OF DIMENSIONS IN THESE DECLARARIONS VS THEIR USE
     
@@ -62,42 +77,54 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
 
     double *x = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
     double *sx = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], 0.0);
-    double **inv_totfec_sy = Util_Alloc_Init_1D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], last_dy, 0.0);
+    double **inv_totfec_sy = Util_Alloc_Init_2D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], last_dy, 0.0);
 
     double ***n_sya = Util_Alloc_Init_3D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], last_dy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
     double ****psurv_syay = Util_Alloc_Init_4D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], last_dy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], last_dy, 0.0);
     
-    double *****Pr_PO_syaya = Util_Alloc_Init_5D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
-    double *****Pr_HS_syaya = Util_Alloc_Init_5D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
+    double *****Pr_PO_syaya = Util_Alloc_Init_5D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
+    double *****Pr_HS_syaya = Util_Alloc_Init_5D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
 
-    double ****Pr_GG_yaya = Util_Alloc_Init_4D_Double(bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
-    double ****Pr_HS_yaya = Util_Alloc_Init_4D_Double(bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
+    double ****Pr_GG_yaya = Util_Alloc_Init_4D_Double(bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
+    double ****Pr_HS_yaya = Util_Alloc_Init_4D_Double(bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
 
-    double *****ncomps_PO_syaya = Util_Alloc_Init_5D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
-    double ****ncomps_HS_yaya = Util_Alloc_Init_4D_Double(bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
+    double *****ncomps_PO_syaya = Util_Alloc_Init_5D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
+    double ****ncomps_HS_yaya = Util_Alloc_Init_4D_Double(bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
     
-    double *****Ekin_HS_syaya = Util_Alloc_Init_5D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
-    double *****Ekin_PO_syaya = Util_Alloc_Init_5D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
+    double *****Ekin_HS_syaya = Util_Alloc_Init_5D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
+    double *****Ekin_PO_syaya = Util_Alloc_Init_5D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
     
-    double *****sim_nkin_PO = Util_Alloc_Init_5D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
-    double *****sim_nkin_HS = Util_Alloc_Init_5D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst.last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
+    double *****sim_nkin_PO = Util_Alloc_Init_5D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
+    double *****sim_nkin_HS = Util_Alloc_Init_5D_Double(bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], bm->CloseKinEst[sp].last_sy, bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id], 0.0);
     
     Util_Init_1D_Double(bm->CloseKinEst[sp].fec_expo_s, bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], 1.0);
     Util_Init_2D_Double(bm->CloseKinEst[sp].fec_sa, bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id], bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id],  0.0);
     Util_Init_1D_Double(bm->CloseKinEst[sp].mature, bm->RBCestimation.RBCspeciesParam[sp][Nlen_id], 0.0);
     Util_Init_1D_Double(bm->CloseKinEst[sp].lengths, bm->RBCestimation.RBCspeciesParam[sp][Nlen_id], 0.0);
 
-    
-    for (y = bm->CloseKinEst.first_sy; y < bm->CloseKinEst.last_sy; y++) {
+    /**
+    for (y = bm->CloseKinEst[sp].first_sy; y < bm->CloseKinEst[sp].last_sy; y++) {
         nsamps_y[y] = int(bm->CloseKinEst.nTotSamps / nsampy);
         fprintf(bm->logFile, "Time: %e %s CKsimulator: nsamps_y[%d] : %d\n", bm->dayt, FunctGroupArray[sp].groupCode, y, nsamps_y[y]);
     }
-
-    for (l = 0 ; l < bm->RBCestimation.RBCspeciesParam[sp][Nlen_id]; l++) {
-        bm->CloseKinEst[sp].lengths[l] = bm->CloseKinEst[sp].LoLenBin[l] + (bm->CloseKinEst[sp].HiLenBin[l] - bm->CloseKinEst[sp].LoLenBin[l]) / 2.0;
+     **/
+    
+    if (year > bm->RBCestimation.RBCspeciesParam[sp][HistYrMax_id])
+        nsampy = bm->CloseKinEst[sp].nCKsamples_proj; //specficiation per year
+    else {
+        nsampy = bm->CloseKinEst[sp].nCKsamples_hist / (bm->CloseKinEst[sp].last_sy - bm->CloseKinEst[sp].first_sy + 1); //specficiation per year
     }
 
-    for (j = 0; j < bm->CloseKinEst[sp].Nstocks; j++){
+    for (y = bm->CloseKinEst[sp].first_dy; y < last_dy; y++) {
+        nsamps_y[y] = nsampy;
+        fprintf(bm->logFile, "Time: %e %s y %d CKsimulator: nsamps_y %e\n", bm->dayt, FunctGroupArray[sp].groupCode, y, nsamps_y[y]);
+    }
+
+    for (l = 0 ; l < bm->RBCestimation.RBCspeciesParam[sp][Nlen_id]; l++) {
+        bm->CloseKinEst[sp].lengths[l] = bm->RBCestimation.RBCspeciesArray[sp].LoLenBin[l] + (bm->RBCestimation.RBCspeciesArray[sp].HiLenBin[l] - bm->RBCestimation.RBCspeciesArray[sp].LoLenBin[l]) / 2.0;
+    }
+
+    for (j = 0; j < FunctGroupArray[sp].numStocks; j++){
     // Maturity as a function of length
         for (l = 0 ; l < bm->RBCestimation.RBCspeciesParam[sp][Nlen_id]; l++) {
             bm->CloseKinEst[sp].mature[l] = 1.0 / (1.0 + exp(bm->RBCestimation.RBCspeciesArray[sp].SlopeMat[j] * (bm->CloseKinEst[sp].lengths[l] - bm->RBCestimation.RBCspeciesArray[sp].Mat50[j])));
@@ -107,7 +134,7 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
             for (a = 0; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++) {
                 bm->CloseKinEst[sp].fec_sa[s][a] = 0;
                 for (int l = 0; l < bm->RBCestimation.RBCspeciesParam[sp][Nlen_id]; l++) {
-                    bm->CloseKinEst[sp].fec_sa[s][a] += bm->RBCestimation.RBCspeciesArray[sp].FracLenS[j][s][a][bm->RBCestimation.RBCspeciesArray[sp].HistYrMin][l] * bm->CloseKinEst[sp].mature[l];
+                    bm->CloseKinEst[sp].fec_sa[s][a] += bm->RBCestimation.RBCspeciesArray[sp].FracLenS[j][s][a][this_min][l] * bm->CloseKinEst[sp].mature[l];
                 }
             }
         }
@@ -115,7 +142,7 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
 
     int amat = 0;
     for (a = 0; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++) {
-        if (bm->CloseKinEst[sp].fec_sa[FEMALE_ID][a] < bm->CloseKinEst.thresh_mat) {
+        if (bm->CloseKinEst[sp].fec_sa[FEMALE_ID][a] < bm->RBCestimation.RBCspeciesParam[sp][thresh_mat_id]) {
             amat = a;
         }
     }
@@ -127,12 +154,12 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
     if(!bm->closekinSampFile) {
         bm->closekinSampFile = initCloseKinSampFile(bm);
     }
-    writeCloseKinCatchFile(bm, year, sp, bm->closekinCFile);
+    //writeCloseKinCatchFile(bm, year, sp, bm->closekinCFile);
     writeCloseKinSampFile(bm, year, sp, bm->closekinSampFile);
     Util_Close_Output_File(bm->closekinCFile);
     Util_Close_Output_File(bm->closekinSampFile);
     
-    for (y = bm->CloseKinEst.first_sy; y < bm->CloseKinEst.last_sy; y++){
+    for (y = bm->CloseKinEst[sp].first_sy; y < bm->CloseKinEst[sp].last_sy; y++){
         sumsx = 0;
         for (s = 0; s < bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id]; s++){
             sumx = 0;
@@ -150,7 +177,7 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
 
         // If nsamps_y[y] is across both sexes, scale by the sex ratio
         for (s = 0; s < bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id]; s++){
-            fprintf(bm->logFile, "Time: %e %s sex ratio :e\n", bm->dayt, FunctGroupArray[sp].groupCode, sx[s] / sumsx);
+            fprintf(bm->logFile, "Time: %e %s sex ratio %e\n", bm->dayt, FunctGroupArray[sp].groupCode, sx[s] / sumsx);
             for (a = 0; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++){
                 nsamps_sya[s][y][a] *= sx[s] / sumsx;
             }
@@ -182,13 +209,11 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
     }
 
     //fprintf(bm->logFile, "Time: %e %s CKsimulator: ", bm->dayt, FunctGroupArray[sp].groupCode);
-    for (y = bm->CloseKinEst.first_dy; y < last_dy; y++) {
+    for (y = bm->CloseKinEst[sp].first_dy; y < last_dy; y++) {
         for (s = 0; s < bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id]; s++){
-            for (j = 0; j < bm->CloseKinEst[sp].Nstocks; j++){
-                for ( r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++){
-                    for (a = 0; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++){
-                        n_sya[s][y][a] += bm->RBCestimation.RBCspeciesArray[sp].Num(j,r,s,a,y);
-                    }
+            for (j = 0; j < FunctGroupArray[sp].numStocks; j++){
+                for (a = 0; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++){
+                    n_sya[s][y][a] += bm->RBCestimation.RBCspeciesArray[sp].CKSurveyNum[j][s][a][y];
                 }
             }
             /*
@@ -203,14 +228,14 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
 
     //fprintf(bm->logFile, "Time: %e %s CKsimulator: ", bm->dayt, FunctGroupArray[sp].groupCode);
     for (s = 0; s < bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id]; s++){
-        for (y = bm->CloseKinEst.first_dy + 1; y < last_dy; y++) {
+        for (y = bm->CloseKinEst[sp].first_dy + 1; y < last_dy; y++) {
             //fprintf(bm->logFile, "%d n-ratio: %e ", s, (n[s][y][a] / n[s][y-1][a-1]));
 
             for (a = 1; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++){
                   psurv_syay[s][y-1][a-1][y] = n_sya[s][y][a] / n_sya[s][y-1][a-1];
             }
 
-            psurv_syay[s][y-1][bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]][y] = n_sya[s][y][bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]] / n_sya[s][y- 1][bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]-1];
+            psurv_syay[s][y-1][this_maxage][y] = n_sya[s][y][this_maxage] / n_sya[s][y- 1][this_maxage-1];
 
             /*
             for (a = 1;a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++) {
@@ -225,7 +250,7 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
     //fprintf(bm->logFile, "Time: %e %s CKsimulator: ", bm->dayt, FunctGroupArray[sp].groupCode);
     for (s = 0; s < bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id]; s++){
         //fprintf(bm->logFile, "s %d  ", s);
-        for (y = bm->CloseKinEst.first_dy; y < last_dy - 1; y++) {
+        for (y = bm->CloseKinEst[sp].first_dy; y < last_dy - 1; y++) {
             /*
             fprintf(bm->logFile, "y %d ", y);
             for (y2 = y; y2 < last_dy; y2++) {
@@ -234,7 +259,7 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
             fprintf(bm->logFile, "\n");
             */
             
-            for (a = 0 a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++){
+            for (a = 0; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++){
                 psurv_syay[s][y][a][y] = 1; //diagonal
                 cumul_psurv = 1;
                 curr_a = a;
@@ -258,12 +283,12 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
     }
 
     for (s = 0; s < bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id]; s++){
-        for (y = bm->CloseKinEst.first_dy + 1; y < last_dy; y++){
+        for (y = bm->CloseKinEst[sp].first_dy + 1; y < last_dy; y++){
             for (a = 0; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++){
                 stocktot += n_sya[s][y][a] * bm->CloseKinEst[sp].fec_sa[s][a];
             }
             if (stocktot > 0) {
-                inv_totfec_sy(s,y) = 1 / stocktot;
+                inv_totfec_sy[s][y] = 1 / stocktot;
             } else {
                 fprintf(bm->logFile, "Time: %e %s  CKsim stocktot <= 0\n", bm->dayt, FunctGroupArray[sp].groupCode);
                 return;
@@ -273,13 +298,13 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
 
     /*** PO **/
     for (s = 0; s < bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id]; s++){
-        for (y = bm->CloseKinEst.first_sy; y < bm->CloseKinEst.last_sy; y++){
+        for (y = bm->CloseKinEst[sp].first_sy; y < bm->CloseKinEst[sp].last_sy; y++){
             for (a = amat; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++){
                 b1 = y - a;
-                for (y2 = bm->CloseKinEst.first_sy; y2 < bm->CloseKinEst.last_sy; y2++) {
+                for (y2 = bm->CloseKinEst[sp].first_sy; y2 < bm->CloseKinEst[sp].last_sy; y2++) {
                     for (a2 = amat; a2 < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a2++){
                         b2 = y2 - a2;
-                        if (b2 >= bm->CloseKinEst.first_dy){
+                        if (b2 >= bm->CloseKinEst[sp].first_dy){
                             a1_b2 = a - (y - b2);
                             if ((a1_b2 >= amat) && (y > b2)){
                                 Pr_PO_syaya[s][y][a][y2][a2] = bm->CloseKinEst[sp].fec_sa[s][a1_b2] * inv_totfec_sy[s][b2];
@@ -293,14 +318,14 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
 
     /*** HS **/
     for (s = 0; s < bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id]; s++){
-        for (y = bm->CloseKinEst.first_sy; y < bm->CloseKinEst.last_sy; y++){
+        for (y = bm->CloseKinEst[sp].first_sy; y < bm->CloseKinEst[sp].last_sy; y++){
             for (a = amat; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++){
                 b1 = y - a;
-                if ((b1 >= bm->CloseKinEst.first_dy) && (b1 < last_dy)) {
-                    for (y2 = bm->CloseKinEst.first_sy; y2 < bm->CloseKinEst.last_sy; y2++) {
+                if ((b1 >= bm->CloseKinEst[sp].first_dy) && (b1 < last_dy)) {
+                    for (y2 = bm->CloseKinEst[sp].first_sy; y2 < bm->CloseKinEst[sp].last_sy; y2++) {
                         for (a2 = amat;a2 < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a2++){
                             b2 = y2 - a2;
-                            if ((b2 >= bm->CloseKinEst.first_dy) && (b2 < last_dy) )  {
+                            if ((b2 >= bm->CloseKinEst[sp].first_dy) && (b2 < last_dy) )  {
                                 // Note, not restricting this to b1>b2, so this is less efficient than it might be
                                 demog_Pr_HSP = 0;
 
@@ -343,11 +368,11 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
     
     /*** PO **/
     for (s = 0; s < bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id]; s++) {
-        for (y = bm->CloseKinEst.first_sy; y < bm->CloseKinEst.last_sy; y++) {
+        for (y = bm->CloseKinEst[sp].first_sy; y < bm->CloseKinEst[sp].last_sy; y++) {
             for (a = amat; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++) {
                 b1 = y - a;
                 nsamps1 = nsamps_sya[s][y][a];
-                for (y2 = bm->CloseKinEst.first_sy; y2 < bm->CloseKinEst.last_sy; y2++) { //  I could start in year y1, but I've chosen to populate this whole matrix instead
+                for (y2 = bm->CloseKinEst[sp].first_sy; y2 < bm->CloseKinEst[sp].last_sy; y2++) { //  I could start in year y1, but I've chosen to populate this whole matrix instead
                     for (a2 = 0; a2 < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a2++) {
                         b2 = y2 - a2;
                         comps = 0;
@@ -355,7 +380,7 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
                             comps += nsamps1 * nsamps_sya[s1][y2][a2];  // sex of offspring doesn't matter
 
                         // PO
-                        if ((y > b2) && (b2 >= bm->CloseKinEst.first_dy)) { // 'parent' must have been alive in b2 (assuming lethal sampling); b2 must fall within the demographic span of the model
+                        if ((y > b2) && (b2 >= bm->CloseKinEst[sp].first_dy)) { // 'parent' must have been alive in b2 (assuming lethal sampling); b2 must fall within the demographic span of the model
                             ncomps_PO_syaya[s][y][a][y2][a2] = comps;
                             if ((int) comps) {
                                 nLinesCompPO++;
@@ -369,7 +394,7 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
 
     /*** HSP  **/
     // animal 1 is older, it might be the grandparent
-    for (y = bm->CloseKinEst.first_sy; y < bm->CloseKinEst.last_sy; y++) {
+    for (y = bm->CloseKinEst[sp].first_sy; y < bm->CloseKinEst[sp].last_sy; y++) {
         for (a = amat; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++) { // NB *no* plus-group comps, ALSO NOTE THAT ONLY bm->CloseKinEst[sp].mature INDIVIDUALS ARE ALLOWED TO BE POTENTIAL GRANDPARENTS, ASSUMING LETHAL SAMPLING
             b1 = y - a;
             nsamps1 = 0;
@@ -377,7 +402,7 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
                 nsamps1 += nsamps_sya[s][y][a];
             }
 
-            for (y2 = bm->CloseKinEst.first_sy; y2 < bm->CloseKinEst.last_sy; y2++) { //  I could start in year y1, but I've chosen to populate this whole matrix instead
+            for (y2 = bm->CloseKinEst[sp].first_sy; y2 < bm->CloseKinEst[sp].last_sy; y2++) { //  I could start in year y1, but I've chosen to populate this whole matrix instead
                 for (a2 = 0; a2 < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a2++) {
                     b2 = y2 - a2;
                     // Removing this, because it was meant to compensate for within group comparisons, and those
@@ -394,8 +419,8 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
                         }
                         comps = nsamps1 * nsamps2;
 
-                        if ((y == (bm->CloseKinEst.last_sy - 1)) && (a == (bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id] - 1))) && (y2 == (bm->CloseKinEst.last_sy - 2)) && (a2 == (bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id] - 2)))) {
-                            fprintf(bm->logFile, "Time: %e %s nsamps_sya[FEMALE][%d][%d]: %e nsamps_sya[MALE][%d][%d]: %e nsamps1: %e nsamps_sya[FEMALE][%d][%d]: %e nsamps_sya[MALE][%d][%d]: %e nsamps2: %e comps: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, nsamps_sya[FEMALE_ID][y][a]: %e nsamps_sya[MALE_ID][y][a], nsamps1, nsamps_sya[FEMALE_ID][y2][a2], nsamps_sya[MALE_ID][y2][a2], nsamps2, comps);
+                        if ((y == (bm->CloseKinEst[sp].last_sy - 1)) && (a == (bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id] - 1)) && (y2 == (bm->CloseKinEst[sp].last_sy - 2)) && (a2 == (bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id] - 2))) {
+                            fprintf(bm->logFile, "Time: %e %s nsamps_sya[FEMALE][%d][%d]: %e nsamps_sya[MALE]: %e nsamps1: %e nsamps_sya[FEMALE][%d][%d]: %e nsamps_sya[MALE]: %e nsamps2: %e comps: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, y, a, nsamps_sya[FEMALE_ID][y][a], nsamps_sya[MALE_ID][y][a], nsamps1, y2, a2, nsamps_sya[FEMALE_ID][y2][a2], nsamps_sya[MALE_ID][y2][a2], nsamps2, comps);
                         }
 
                     }
@@ -409,9 +434,9 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
         
     /*** calc_exp_kin **/
     // Multiply probabilities by ncomps
-    for (y = bm->CloseKinEst.first_sy; y < bm->CloseKinEst.last_sy; y++) {    // NB skip plus-group since its earlier age is uncertain
+    for (y = bm->CloseKinEst[sp].first_sy; y < bm->CloseKinEst[sp].last_sy; y++) {    // NB skip plus-group since its earlier age is uncertain
         for (a = 0; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++) {
-            for (y2 = bm->CloseKinEst.first_sy; y2 < bm->CloseKinEst.last_sy; y2++) {
+            for (y2 = bm->CloseKinEst[sp].first_sy; y2 < bm->CloseKinEst[sp].last_sy; y2++) {
                 for (a2 = 0; a2 < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a2++) {
                     for (s = 0; s < bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id]; s++) {
                         Ekin_HS_syaya[s][y][a][y2][a2] = Pr_HS_syaya[s][y][a][y2][a2] * ncomps_HS_yaya[y][a][y2][a2]; // s is s_parent
@@ -424,9 +449,9 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
 
     //fprintf(bm->logFile, "Time: %e %s ", bm->dayt, FunctGroupArray[sp].groupCode);
     for (s = 0; s < bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id]; s++) {
-        for (y = bm->CloseKinEst.first_sy; y < bm->CloseKinEst.last_sy; y++) {    // NB skip plus-group since its earlier age is uncertain
+        for (y = bm->CloseKinEst[sp].first_sy; y < bm->CloseKinEst[sp].last_sy; y++) {    // NB skip plus-group since its earlier age is uncertain
             for (a = 0; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++) {
-                for (y2 = bm->CloseKinEst.first_sy; y2 < bm->CloseKinEst.last_sy; y2++) {
+                for (y2 = bm->CloseKinEst[sp].first_sy; y2 < bm->CloseKinEst[sp].last_sy; y2++) {
                     for (a2 = 0; a2 < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a2++) {
                         fprintf(bm->logFile, "Ekin_HS_syaya[%d][%d][%d][%d][%d] %e ", s, y, a, y2, a2, Ekin_HS_syaya[s][y][a][y2][a2]);
                     }
@@ -439,9 +464,9 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
     /*** Draw kin pairs **/
     nLinesKinPO = 0;
     nLinesKinHS = 0;
-    for (y = bm->CloseKinEst.first_sy; y < bm->CloseKinEst.last_sy; y++) {    // NB skip plus-group since its earlier age is uncertain
+    for (y = bm->CloseKinEst[sp].first_sy; y < bm->CloseKinEst[sp].last_sy; y++) {    // NB skip plus-group since its earlier age is uncertain
         for (a = 0; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++) {
-            for (y2 = bm->CloseKinEst.first_sy; y2 < bm->CloseKinEst.last_sy; y2++) {
+            for (y2 = bm->CloseKinEst[sp].first_sy; y2 < bm->CloseKinEst[sp].last_sy; y2++) {
                 for (a2 = 0; a2 < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a2++) {
                     for (s = 0; s < bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id]; s++) {
                         sim_nkin_PO[s][y][a][y2][a2] = poissonRandom(Ekin_PO_syaya[s][y][a][y2][a2]);
@@ -459,16 +484,16 @@ void CKsimulator(MSEBoxModel *bm, int sp, int year){
     }
 
     /** write ncomps to files */
-    if(!bm->CloseKinPOile) {
+    if(!bm->CloseKinPOFile) {
         bm->CloseKinPOFile = initCloseKinPOFile(bm);
     }
     if(!bm->CloseKinHSFile) {
         bm->CloseKinHSFile = initCloseKinHSFile(bm);
     }
-    writeCloseKinNcompsfiles(bm, species, year, bm->CloseKinPOFile,  bm->CloseKinHSFile);
+    writeCloseKinNcompsfiles(bm, sp, year, bm->CloseKinPOFile,  bm->CloseKinHSFile, sim_nkin_HS, sim_nkin_PO, ncomps_HS_yaya, ncomps_PO_syaya);
     Util_Close_Output_File(bm->CloseKinPOFile);
     Util_Close_Output_File(bm->CloseKinHSFile);
-
+   
     /* Clean up */
     free1d(nsamps_y);
     free3d(nsamps_sya);
@@ -512,12 +537,13 @@ FILE * initCloseKinCatchFile(MSEBoxModel *bm) {
     return (fp);
 }
 
+/** Actually needed? If yes then need to iniitalise the matrix and generate the content
 void writeCloseKinCatchFile(MSEBoxModel *bm, int year, int sp, FILE *fid) {
     int y, s, f, a, r;
 
-    for (y = bm->CloseKinEst.first_sy; y < bm->CloseKinEst.last_sy; y++){
+    for (y = bm->CloseKinEst[sp].first_sy; y < bm->CloseKinEst[sp].last_sy; y++){
         for (s = 0; s < bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id]; s++){
-            for (f = 0; f < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; f++){
+            for (f = 0; f < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; f++){
                 for (a = 0; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++){
                     for ( r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++){
                         fprintf(fid, "%e %d %s %d %d %d %d %d %e\n", bm->dayt, year, FunctGroupArray[sp].groupCode, y, s, f, a, r, bm->RBCestimation.RBCspeciesArray[sp].CatchNumbersAtAge[y][r][f][s][a]); // check that year is correct here
@@ -528,6 +554,7 @@ void writeCloseKinCatchFile(MSEBoxModel *bm, int year, int sp, FILE *fid) {
     }
     return;
 }
+*/
 
 FILE * initCloseKinSampFile(MSEBoxModel *bm) {
     FILE *fp;
@@ -545,20 +572,22 @@ FILE * initCloseKinSampFile(MSEBoxModel *bm) {
 }
 
 void writeCloseKinSampFile(MSEBoxModel *bm, int year, int sp, FILE *fid) {
-    int y, s, f, a, r;
+    int y, s, a;
+    //int f, r;
 
-    for (y = bm->CloseKinEst.first_sy; y < bm->CloseKinEst.last_sy; y++){
+    for (y = bm->CloseKinEst[sp].first_sy; y < bm->CloseKinEst[sp].last_sy; y++){
         for (s = 0; s < bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id]; s++){
             for (a = 0; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++){
-                for ( r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++){
-                    for (f = 0; f < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; f++){
-                        bm->CloseKinEst[sp].samp_prop_to[s][y][a] += bm->RBCestimation.RBCspeciesArray[sp].CatchNumbersAtAge[y][r][f][s][a]; // check that year is corrct here
-                    }
+                /* Redid a bit differnt to Ratpack
+                for (f = 0; f < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; f++){
+                    bm->CloseKinEst[sp].samp_prop_to[s][y][a] += bm->RBCestimation.RBCspeciesArray[sp].CatchNumbersAtAge[y][r][f][s][a]; // check that year is corrct here
                 }
+                */
+                bm->CloseKinEst[sp].samp_prop_to[s][y][a] += bm->RBCestimation.RBCspeciesArray[sp].ageprops[s][a] *  FunctGroupArray[sp].speciesParams[samplesize_id];
                 if (a <  bm->CloseKinEst[sp].a_ck_thresh) bm->CloseKinEst[sp].samp_prop_to[s][y][a] *= bm->CloseKinEst[sp].a_ck_scalar;
                 else if (a < bm->CloseKinEst[sp].a_ck_thresh2) bm->CloseKinEst[sp].samp_prop_to[s][y][a] *= bm->CloseKinEst[sp].a_ck_scalar2;
 
-                fprintf(bm->logFile, "%e %d %s %d %d %d \n", bm->dayt, year, FunctGroupArray[sp].groupCode, s, y, a, bm->CloseKinEst[sp].samp_prop_to[s][y][a]);
+                fprintf(bm->logFile, "%e %d %s %d %d %d CloseKinEst: %e\n", bm->dayt, year, FunctGroupArray[sp].groupCode, s, y, a, bm->CloseKinEst[sp].samp_prop_to[s][y][a]);
             }
         }
     }
@@ -595,13 +624,12 @@ FILE * initCloseKinHSFile(MSEBoxModel *bm) {
     return (fp);
 }
 
+void writeCloseKinNcompsfiles(MSEBoxModel *bm, int year, int sp, FILE *fidPO, FILE *fidHS, double *****sim_nkin_HS, double *****sim_nkin_PO, double ****ncomps_HS_yaya, double *****ncomps_PO_syaya) {
+    int y, s, f, a, y2, a2, b1, b2;
 
-void writeCloseKinNcompsfiles(MSEBoxModel *bm, int year, int sp, FILE *fidPO, FILE *fidHS) {
-    int y, s, f, a;
-
-    for (y = bm->CloseKinEst.first_sy; y < bm->CloseKinEst.last_sy; y++) {
+    for (y = bm->CloseKinEst[sp].first_sy; y < bm->CloseKinEst[sp].last_sy; y++) {
         for (a = 0; a < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a++) {
-             for (y2 = bm->CloseKinEst.first_sy; y2 < bm->CloseKinEst.last_sy; y2++) {
+             for (y2 = bm->CloseKinEst[sp].first_sy; y2 < bm->CloseKinEst[sp].last_sy; y2++) {
                  for (a2 = 0; a2 < bm->RBCestimation.RBCspeciesParam[sp][MaxAge_id]; a2++) {
                      for (s = 0; s < bm->RBCestimation.RBCspeciesParam[sp][Nsexes_id]; s++) {
                          b1 = y - a;

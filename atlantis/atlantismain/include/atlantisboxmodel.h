@@ -1277,6 +1277,8 @@ typedef enum {
 #define tier8 8
 #define tier9 9
 #define dyntier4 10
+#define dyntier1B0 11
+#define sp_rollover 12
 
 #define orig_tier_rule 1
 #define new_tier_rule 2
@@ -2230,6 +2232,9 @@ typedef enum {
 #define checkdone_id 13
 #define K_num_harvest_indx 14
 
+#define FEMALE_ID 0
+#define MALE_ID 1
+
 /* Economic indicators */
 enum{
 	fleetnum_id,
@@ -2403,10 +2408,10 @@ typedef enum {
 	//F40_phd_id,
 	//F48_phd_id,
     
-    // US tier scalars
-    USsig1_id,
-    USsig2_id,
-    USsig3_id,
+    // Tier buffers - was call US tier scalars (USsig)
+    Tier1Sig_id,
+    Tier2Sig_id,
+    Tier3Sig_id,
     
 	// estimated values at each assessment
 	RBCest_id,
@@ -2421,6 +2426,11 @@ typedef enum {
 	TAC_old_id,
 	TACdisc_id,
 	TACpost_id,
+    
+    UseRBCAveraging_id,
+    
+    //MYTAC related
+    myTACend_id,
 
 	//  for tier 4 log file
 	est_discard_rate_id,
@@ -2453,6 +2463,8 @@ typedef enum {
 	Nsex_samp_id,   // =1 if want to combine sexes in age and length samples
     Nsexes_id,      // number of sexes used in assessment
 	MaxAge_id,		// maximum age
+    thresh_mat_id,  // THreshold of maturity for assessment
+    femsexratio_id, // Sex ratio - female component
 	AccumAge_id,    // accumulator age used in SS
 	HistYrMin_id,	// first year of historic data
 	HistYrMax_id,	// last year of historic data
@@ -2487,6 +2499,7 @@ typedef enum {
 	TotHistCatch_id,   // Historic catch over all years
 	TotAltCatch_id,    // Alternative historic catch over all years (for tuning to low depletion)
     
+    isTriggerSpecies_id, // Whether a trigger species or not
     TriggerResponseScen_id,  // Tier 6 and 7 parameters
     Closed_id,         // Whether fishery closed due to trigger
     TriggerReached_id, // Trigger level reached
@@ -2554,6 +2567,9 @@ typedef struct {
 	//double ****Xsa;        /* Movement probabilities from region to region by sex and age */
 	double *****Xmove;       /* Movement probabilities from region to region by stock, sex and age */
 
+    double *SlopeMat;         /* Maturity relationship - slope of the curve */
+    double *Mat50;            /* Maturity relationship - 50% maturity */
+    
 	double VarDevMovProb;    /* Variance of deviations in movement probability */
 
 	// Exploitation-related quantities
@@ -2580,7 +2596,7 @@ typedef struct {
 	//double *****SelAge;     /* Sex- and age-specific selectivity pattern for fleet f on stock j */
 	//double ***SelLen;       /* Selectivity at length by fleet and time */
 	//double *VarDevSel;      /* Std dev of random walk for selectivity */
-
+    
 	// Retention
 	//double *****AgeRetain;  /* Fraction of fish of each sex retained by age for each fleet,stock and year */
 	int *DiscardType;    /* For each fleet, type of discards (and no of gammas) : 1 = market-based, 2 = size-based, 3 = both */
@@ -2706,15 +2722,17 @@ typedef struct {
     double *****rawnumdata;
     double ****ndata;
     
-    double *lenprops;
+    double **lenprops;
     double *lencomp;
-    double *ageprops;
+    double **ageprops;
     double *agecomp;
     
     double **propvec;
     double ***newvec;
     
     double *props;
+    
+    double ****CKSurveyNum;
     
     double **propcatch;
     double ***propcatch_reg;
@@ -2813,7 +2831,6 @@ typedef struct {
     double *R02;
     double *SSHsteep;
     double **RBC_post_PGMSY_by_year;
-    double **TargetCatch;
     double **RBC_by_year;
 
     double***** FracLenS;   // fraction of fish in length bins by stock, sex, age and time (start-year)
@@ -2845,7 +2862,8 @@ typedef struct {
     
     // SS relevant parameters
     int UseSS;	         /* Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0) */
-    int UseUSTiers;      /* Flag indicating whether US tiers in play */
+    int UseTierBuffers;  /* Flag indicating whether using tier buffers (used to say US tiers) */
+    double myTACbuffer;  /* Buffer used for myTAC multi-year TACs in subsequent years */
     int AssessDelay;     /* Length of delay in the assessment process (years from data collection to RBC setting) */
 	int SSForecastType;  /* SS Forecast type */
     double SSFscalar;    /* SS F scalar */
@@ -2863,6 +2881,8 @@ typedef struct {
     int SSnoBiasAdj;       /* SS last year of no bias adjustment - relative to model start */
     int SSnumGrowthPatterns;  /* SS Number of growth patterns */
 
+    double sexratio_cv; /* Sexratio - female component */
+    
 	int initHistFileDone;  /*Flag indicating whether the history file has been initialised or not */
 	//int Tier3_Fcalc;  /* Type of tier3 F calculation to use: 1 = catch-curve, 2 = ASPM, 3 = true F */
 	double min_TACchange;
@@ -2921,7 +2941,7 @@ typedef struct {
     int Lastsp;
     int Nmetiers;
     int LastMetier;
-    int MULTISPestRBCaverage;
+    int nRBCaverage;
     int sim;
     
     double MaxCritConvergeValue;        //0.1 and 10.0 in Ratpack
@@ -2940,7 +2960,7 @@ typedef struct {
 
 typedef struct {
     int nTotSamps;          //4000
-    int Nstocks;            // Assued number of stocks for close kin calculations
+    //int Nstocks;            // Assued number of stocks for close kin calculations
     int first_sy;           //2016
     int last_sy;            //2018
     int first_dy;           //2005
@@ -2951,6 +2971,10 @@ typedef struct {
     int a_ck_thresh2;       //10
     double a_ck_scalar;     //10.0
     double a_ck_scalar2;    //2.0
+    
+    int nCKsamples_proj;
+    int nCKsamples_hist;
+    int nCKsampled;
     
     double thresh_mat;       //0.1
     double HSP_false_neg_loss_rate;    //0.75
@@ -5400,7 +5424,7 @@ typedef struct {
     int useGenMnomial;  /**< How generate the length and age data - whether with GenMnomial or standard in atassess */
     int UsingRAssess;    /**< Whether RAssess file creation required */
     
-    char ss3_Exe_Name[100]; /**< Name of ss3 executible */
+    char ss3Name[100]; /**< Name of ss3 executible */
     
     int RAssessFisheryID;
     int RAssessSpringSurveyDay;
@@ -5425,6 +5449,11 @@ typedef struct {
     FILE *Dyn4File;
     FILE *Dyn4CTLFile;
     FILE *tierRBCfp;
+    
+    FILE *closekinCFile;
+    FILE *closekinSampFile;
+    FILE *CloseKinPOFile;
+    FILE *CloseKinHSFile;
 
 /*@}*/
 
@@ -5546,7 +5575,7 @@ void sourcesink_init(MSEBoxModel *bm);
 void freeSourceSink(MSEBoxModel *bm);
 
 /* Run time library call prototypes */
-void physics(MSEBoxModel *bm, double ***newwc, double ***newsed, double ***newicetr, double **newlandtr, FILE *llogfp);
+void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp);  // Removed "double ***newicetr, double **newlandtr," for now as not used here and tripping compiler. Put it back in once actually need it
 void ReInitDietData(MSEBoxModel *bm, int b);
 
 double Harvest_How_Much_Fishery_Access(MSEBoxModel *bm, int species, int cohort, int nf, double Wgt);
@@ -5651,6 +5680,7 @@ void REDUS_management(MSEBoxModel *bm, FILE *llogfp);
 void RAssessSurvey(MSEBoxModel *bm, FILE *llogfp);
 #endif
 
+void CKsimulator(MSEBoxModel *bm, int sp, int year);
 void GenData(MSEBoxModel *bm, int groupIndex, int yearIndex);
 void WriteSS330Files(MSEBoxModel *bm, int sp, int maxyr, char *baseFolder, char *fileName);
 void WriteSSCtl(MSEBoxModel *bm, FILE *fid, int sp, int maxyr);

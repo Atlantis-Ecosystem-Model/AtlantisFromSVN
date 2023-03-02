@@ -39,6 +39,7 @@ Tier 	Description																		Coded
 #include "atSS3LinkLib.h"
 
 /* Prototypes */
+void Averaged_RBC(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 void getF20_40_48(MSEBoxModel *bm, int species, double *agesel, double *wt, double *mat, double natM, double hsteep, FILE *llogfp);
 void get_T5_F20_40_48(MSEBoxModel *bm, int species, double bstart, double k, double r, FILE *llogfp);
 void newTier3Rule(MSEBoxModel *bm, int species, int year, double current_catch, FILE *llogfp, FILE *fid);
@@ -56,7 +57,7 @@ void TierFiveDCAC(MSEBoxModel *bm, int species, int year, double current_catch, 
 void TierFiveSAFE(MSEBoxModel *bm, int species, int year, double current_catch, FILE *llogfp);
 void TierSixRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 void TierSevenRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp);
-void Calculate_US_RBC(MSEBoxModel *bm, int species, FILE *llogfp);
+void Apply_RBC_Buffers(MSEBoxModel *bm, int species, FILE *llogfp);
 
 void WriteCPUE(MSEBoxModel *bm, int species, int region, FILE *fid);
 void WriteResults(MSEBoxModel *bm, int species, int region, int year, FILE *llogfp, FILE *fid);
@@ -144,7 +145,7 @@ void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 
 		// generate the appropriate data
 		GenData(bm, species, year);
-
+        
 		// do the actual assessment
 		DoTierAssessment(bm, species, year, llogfp);
 
@@ -182,6 +183,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	int nyears = year + 1;
 	int nf, nreg, CPUEfleet, assess_flag_sp, nfishery, index1, index2;
     int delay = bm->RBCestimation.AssessDelay;
+    int breakout = 0;
 	//int do_debug = 0;
     
     if (year - delay < 0)
@@ -239,6 +241,23 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
     if (tier > tier0)
         Tier_averages(bm, species, year, tier, &current_catch, &discard_rate, llogfp);
 
+    /** Check for indicator species status */
+    if(bm->RBCestimation.RBCspeciesParam[species][isTriggerSpecies_id]) {
+        breakout = trigger_species_breakout(bm, species, year);
+        if(breakout > 0) {
+            // Nothing to do as uses tier from speciesParams[tier_id]
+        } else {
+            // Rollover so overwrite tier
+            tier = sp_rollover;
+        }
+    }
+
+    /** Check for MYTAC **/
+    if (year < bm->RBCestimation.RBCspeciesParam[species][myTACend_id]) {
+        // Rollover so overwrite tier
+        tier = sp_rollover;
+    }
+    
     /******* Do the tier analyses *******/
 	switch (tier){
 	case tier0: /* ----------- No future catches ---------- */
@@ -252,6 +271,10 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
                 TierOne(bm, species, year, llogfp);          // use SS to do Tier 1 analysis
             }
 		break;
+    case dyntier1B0: /* -------- Dynamic B0 Tier 1 Assessment --------------- */
+        //TierOne_DynamicBo(bm, species, year, llogfp);
+        quit("To be coded\n");
+        break;
 	case tier2: /* ----------- Tier 2 --------------------- */
 		// No nothing for now so set it as an assess fail until rules for this tier are instituted
         bm->RBCestimation.RBCspeciesParam[species][AssessFail_id] = 1;
@@ -319,6 +342,12 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	case tier7: //  ---------------- tier 7 --------------------
         TierSevenRUSS(bm, species, year, llogfp);
         break;
+    case sp_rollover: // whether indicator spp or MYTAC rollover last year's value
+        bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = TAC_old; // Roll over last year's values
+        break;
+    case tier8:  // US method
+    case tier9:  // Norwegian method
+        RBC = 0.0;
 	default:
 		printf("No such tier (%d)\n", tier);
 		fprintf(llogfp,"No such tier (%d)\n", tier);
@@ -326,11 +355,18 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 		break;
 
 	}
+    
+    /** Replace RBC by average over a period if using RBC averaging - as in ratpack **/
+    if (bm->RBCestimation.RBCspeciesParam[species][UseRBCAveraging_id]) {
+        Averaged_RBC(bm, species, year, llogfp);
+    }
+    
+    // Assign RBC for future modifications and conversion to TAC
 	RBC = bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
     
     /******* Apply US rules to get to RBC ******/
-    if (bm->RBCestimation.UseUSTiers) {
-        Calculate_US_RBC(bm, species, llogfp);
+    if (bm->RBCestimation.UseTierBuffers) {
+        Apply_RBC_Buffers(bm, species, llogfp);
     }
     
 	/******* Now calculate TAC from RBC *******/
@@ -412,8 +448,9 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 							bm->dayt, FunctGroupArray[species].groupCode, year, RBC, tacAss, tacPost, bm->RBCestimation.RBCspeciesParam[species][TACpost_id], CPUEfleet);
 				}
                 */
-			} else
+            } else {
 				bm->RBCestimation.RBCspeciesParam[species][TACpost_id] = bm->RBCestimation.RBCspeciesParam[species][TACdisc_id];
+            }
 
 			//  implement +/- constraints on TAC change (was 50% in sally code)
 			tac_change = (TAC_old - bm->RBCestimation.RBCspeciesParam[species][TACpost_id]) / TAC_old;
@@ -3380,18 +3417,19 @@ static FILE * Init_tier5_File(MSEBoxModel *bm) {
 }
 
 /*************************************************************************************
- *	\brief Routines to implement US tier buffering between OFL (RBC) and ABC/AFL (TAC)
- *  Updates the RBC calculated by the tier assessment (so don't need to change the other code
+ *	\brief Routines to implement US style tier buffering between OFL (RBC) and ABC/AFL (TAC)
+ *  Updates the RBC calculated by the tier assessment (so don't need to change the other code)
  */
-void Calculate_US_RBC(MSEBoxModel *bm, int species, FILE *llogfp) {
+void Apply_RBC_Buffers(MSEBoxModel *bm, int species, FILE *llogfp) {
     int tier = (int) (FunctGroupArray[species].speciesParams[tier_id]);
-    double sig1 = FunctGroupArray[species].speciesParams[USsig1_id];
-    double sig2 = FunctGroupArray[species].speciesParams[USsig2_id];
-    double sig3 = FunctGroupArray[species].speciesParams[USsig3_id];
+    double sig1 = FunctGroupArray[species].speciesParams[Tier1Sig_id];
+    double sig2 = FunctGroupArray[species].speciesParams[Tier2Sig_id];
+    double sig3 = FunctGroupArray[species].speciesParams[Tier3Sig_id];
     double RBC = bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
     
 	switch (tier){
         case tier1: /* ----------- Tier 1 --------------------- */
+        case dyntier1B0:
             RBC = sig1 * bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
             break;
         case tier2: /* ----------- Tier 2 --------------------- */
@@ -3401,14 +3439,19 @@ void Calculate_US_RBC(MSEBoxModel *bm, int species, FILE *llogfp) {
             RBC = sig3 * bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
             break;
         case tier4: // ----------------  tier 4 --------------------
+        case dyntier4:
             RBC = sig3 * bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
             break;
         case tier0: /* ----------- No future catches ---------- */
         case tier5: //  ---------------- tier 5 --------------------
         case tier6: //  ---------------- tier 6 --------------------
         case tier7: //  ---------------- tier 7 --------------------
+        case tier8: //  ---------------- tier 8 --------------------
+        case tier9: //  ---------------- tier 9 --------------------
             // Nothing to do for these cases as yet
             break;
+        case sp_rollover:
+            RBC = bm->RBCestimation.myTACbuffer * bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
         default:
             printf("No such tier (%d)\n", tier);
             fprintf(llogfp,"No such tier (%d)\n", tier);
@@ -3420,7 +3463,6 @@ void Calculate_US_RBC(MSEBoxModel *bm, int species, FILE *llogfp) {
     
     return;
 }
-
 
 /********************************************************************************************************
  * \brief  Do multispecies assessment and get updated TAC
@@ -3993,3 +4035,26 @@ void setRBC(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 
 }
 
+/* Needed if using ratpack style RBC averaging over years */
+void Averaged_RBC(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
+    int yr;
+    double AveRBC = 0;
+    
+    // Calculate the average RBC
+    for (yr = bm->RBCestimation.RBCspeciesArray[species].mgt_rbcYear; yr < bm->RBCestimation.RBCspeciesArray[species].mgt_rbcYear + bm->RBCestimation.nRBCaverage - 1; yr++) {
+        AveRBC += bm->RBCestimation.RBCspeciesArray[species].RBC_by_year[year][yr];
+    }
+    AveRBC /= ((float)(bm->RBCestimation.nRBCaverage));
+
+    // Replace the RBCs
+    for (yr = bm->RBCestimation.RBCspeciesArray[species].mgt_rbcYear; yr < bm->RBCestimation.RBCspeciesArray[species].mgt_rbcYear + bm->RBCestimation.nRBCaverage - 1; yr++) {
+        bm->RBCestimation.RBCspeciesArray[species].RBC_by_year[year][yr] = AveRBC;
+        bm->RBCestimation.RBCspeciesParam[species][RBCest_id] = AveRBC;
+    }
+    
+    for (yr = bm->RBCestimation.RBCspeciesArray[species].mgt_rbcYear; yr < bm->RBCestimation.RBCspeciesParam[species][MaxYr_id]+2; yr++) {
+        fprintf(llogfp, "Time: %e (Year: %d) %s yr: %d Revised after averaging RBC_by_year: %e\n", bm->dayt, year, FunctGroupArray[species].groupCode, yr, bm->RBCestimation.RBCspeciesArray[species].RBC_by_year[year][yr]);
+    }
+    
+    return;
+}

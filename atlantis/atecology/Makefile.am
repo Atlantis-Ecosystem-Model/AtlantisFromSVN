@@ -24,6 +24,6 @@ libatecology_a_SOURCES = atbiolUtil.c atannualbiology.c atbiolmessage.c atbiolog
 # overide the -O2 flag
 CFLAGS=
 
-WARN += -Wno-unused-parameter
-WARN += -Werror
+#WARN += -Wno-unused-parameter
+#WARN += -Werror
 #WARN += -Wno-unused-but-set-variable

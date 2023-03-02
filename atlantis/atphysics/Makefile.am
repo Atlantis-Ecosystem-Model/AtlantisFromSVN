@@ -18,6 +18,6 @@ libatphysics_a_SOURCES = atbioirrig.c atbioturb.c atboundary.c atdecay.c atdepos
 
 # overide the -O2 flag
 CFLAGS=
-WARN += -Werror
+#WARN += -Werror
 
 

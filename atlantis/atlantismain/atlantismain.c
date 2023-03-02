@@ -519,8 +519,10 @@ int runNextTimeStep(MSEBoxModel *bm){
 		printf("Call physics\n");
 
 	/* Step physics */
-	if (do_physics)
-		physics(bm, newwctr, newsedtr, newicetr, newlandtr, logfp);
+    if (do_physics) {
+        physics(bm, newwctr, newsedtr, logfp);
+		//physics(bm, newwctr, newsedtr, newicetr, newlandtr, logfp);
+    }
 
     #ifdef CLAM_LINK_ENABLED
 	//if(do_CLAMLinkage){

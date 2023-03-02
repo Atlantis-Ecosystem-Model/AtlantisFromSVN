@@ -3795,7 +3795,7 @@ void Convert_Migration_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileN
     FILE *inputFP;
     //xmlNodePtr node;
     //xmlNodePtr lookupNode;
-    int numExpectedTokens = 13;
+    int numExpectedTokens = 16;
     int buflen = 2000;
     char ch, buf[2000], seps[] = ",";
     char *varStr;
@@ -3904,6 +3904,19 @@ void Convert_Migration_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileN
             /* Survivorship */
             varStr = strtok(NULL, seps);
             Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "MigPropSurvive", "", "", varStr);
+            
+            /* Whether partial migration (some left behind or not) */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "PartialExit", "", "", varStr);
+            
+            /* Lower End of age when partial migration occurs */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "MinAgeLeave", "", "", varStr);
+
+            /* Upper End of age when partial migration occurs */
+            varStr = strtok(NULL, seps);
+            Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "MaxAgeLeave", "", "", varStr);
+
         }
     }
     /* Save to the output file */
@@ -3924,7 +3937,7 @@ int Util_Read_Migration_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
     xmlNodePtr groupNode;
     char groupStr[STRLEN];
     int speciesIndex;
-    int start_stage, migrationID, start_tofy, end_tofy, mig_period, mig_period2, minaway, maxaway, ret_stock, isAnnual;
+    int start_stage, migrationID, start_tofy, end_tofy, mig_period, mig_period2, minaway, maxaway, ret_stock, isAnnual, flagPartialExit, MinAgePartial, MaxAgePartial;
     double grow_rate, survive_rate;
     char convertedXMLFileName[STRLEN];
     
@@ -3988,7 +4001,11 @@ int Util_Read_Migration_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
             Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "MigrateStockReturn", &ret_stock);
             Util_XML_Get_Value_Double(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, no_checking, "MigPropSizeInc", &grow_rate);
             Util_XML_Get_Value_Double(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, no_checking, "MigPropSurvive", &survive_rate);
-            
+
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, no_checking, "PartialExit", &flagPartialExit);
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, no_checking, "MinAgeLeave", &MinAgePartial);
+            Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, no_checking, "MaxAgeLeave", &MaxAgePartial);
+
             // Set parameters
             MIGRATION[speciesIndex].StartDay_Prm[start_stage][migrationID] = start_tofy;
             MIGRATION[speciesIndex].EndDay_Prm[start_stage][migrationID] = end_tofy;
@@ -4000,11 +4017,15 @@ int Util_Read_Migration_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
             MIGRATION[speciesIndex].survival_Prm[start_stage][migrationID] = survive_rate;
             MIGRATION[speciesIndex].growth_Prm[start_stage][migrationID] = grow_rate;
             MIGRATION[speciesIndex].returnstock_Prm[start_stage][migrationID] = ret_stock;
+            MIGRATION[speciesIndex].IsPartialMigration_Prm[start_stage][migrationID] = flagPartialExit;
+            MIGRATION[speciesIndex].PartialMigration_MinPrm[start_stage][migrationID] = MinAgePartial;
+            MIGRATION[speciesIndex].PartialMigration_MaxPrm[start_stage][migrationID] = MaxAgePartial;
             
             MIGRATION[speciesIndex].Stagger_Prm[start_stage][migrationID][stagger_years_id] = MIGRATION[speciesIndex].MaxYearsAway_Prm[start_stage][migrationID] - MIGRATION[speciesIndex].MinYearsAway_Prm[start_stage][migrationID];
             if( MIGRATION[speciesIndex].Stagger_Prm[start_stage][migrationID][stagger_years_id] > 0) {
                 MIGRATION[speciesIndex].Stagger_Prm[start_stage][migrationID][return_stagger_id] = 1;
             }
+            
             
             /*
             if( speciesIndex == 35 ){

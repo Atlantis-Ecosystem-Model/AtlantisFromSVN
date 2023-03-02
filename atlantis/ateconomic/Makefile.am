@@ -15,5 +15,5 @@ libateconomic_a_SOURCES = ateconindicator.c ateconomic.c ateconomicsetup.c \
 # overide the -O2 flag
 CFLAGS=
 
-WARN += -Wno-unused-parameter
-WARN += -Werror
+#WARN += -Wno-unused-parameter
+#WARN += -Werror

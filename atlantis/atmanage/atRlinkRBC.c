@@ -18,21 +18,14 @@
 #include <ctype.h>
 #include <time.h>
 #include <stdarg.h>
-#include <Rinternals.h>
-#include <Rembedded.h>
-#include <R_ext/Parse.h>
-
-/* Wait for Bec to tell about R path steps in Makefile
-#include <Rinternals.h>
-#include <Rembedded.h>
-#include <R_ext/Parse.h>
-#include <R_ext/Utils.h>
-*/
 #include "atManage.h"
+#include "atRlink.h"
 
 #ifdef RASSESS_LINK_ENABLED
 
-#include "atRlink.h"
+#include <Rinternals.h>
+#include <Rembedded.h>
+#include <R_ext/Parse.h>
 
 
 
@@ -286,46 +279,24 @@ void Read_PGMSY_output(MSEBoxModel *bm, int year, FILE *llogfp) {
 
     // Read in Depletion - #TODO
     
-    /* Handled the RBC */
+    /* Handle the RBC */
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-        if (FunctGroupArray[sp].isAssessed == TRUE) {
-
+        if ((FunctGroupArray[sp].isAssessed == TRUE) && (bm->RBCestimation.RBCspeciesParam[sp][UseRBCAveraging_id])){
             // Calculate the average RBC
             AveRBC = 0;
-            for (int yr = bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear; yr < bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear + bm->RBCestimation.MULTISPestRBCaverage - 1; yr++) {
+            for (int yr = bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear; yr < bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear + bm->RBCestimation.nRBCaverage - 1; yr++) {
                 AveRBC += bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][yr];
             }
-            AveRBC /= ((float)(bm->RBCestimation.MULTISPestRBCaverage));
+            AveRBC /= ((float)(bm->RBCestimation.nRBCaverage));
 
             // Replace the RBCs
-            for (int yr = bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear; yr < bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear + bm->RBCestimation.MULTISPestRBCaverage - 1; yr++) {
-                // Rescale to account for state catches (what is left is a Commonwealth RBC)
-                StateRBC = 0;
-                StateCatchOrig = 0;
-                for (m = 0; m < bm->RBCestimation.Nmetiers; m++) {
-                    if (!bm->RBCestimation.RBCspeciesArray[sp].MetierUsed[m]) {
-                        nf = bm->RBCestimation.speciesRPFleetToMetier[m][sp];
-                        if (nf > 0) {
-                            StateCatchOrig += bm->RBCestimation.Catch_by_Metier[sp][year][yr][nf];
-                            bm->RBCestimation.Catch_by_Metier[sp][year][yr][nf] = bm->RBCestimation.RBCspeciesArray[sp].StatusQuoCatch[nf];
-                            StateRBC += bm->RBCestimation.Catch_by_Metier[sp][year][yr][nf];
-                        }
-                    }
-                    TheRBC = bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][yr];
-                    bm->RBCestimation.RBCspeciesArray[sp].RBC_post_PGMSY_by_year[year][yr] = TheRBC;  // TODO: Check if need to be store fresh each year or ok to overwrite?
-                }
-
-                // renormalize Targetcatch so that it sums to the average RBC
-                for (m = 0; m < bm->RBCestimation.Nmetiers; m++) {
-                    if (bm->RBCestimation.RBCspeciesArray[sp].MetierUsed[m] > 0) {
-                        bm->RBCestimation.RBCspeciesArray[sp].TargetCatch[m][yr] = bm->RBCestimation.RBCspeciesArray[sp].TargetCatch[m][yr] * (AveRBC - StateRBC) / (TheRBC - StateCatchOrig);    // #TODO: WHAT IS TargetCatch
-                    }
-                }
+            for (int yr = bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear; yr < bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear + bm->RBCestimation.nRBCaverage - 1; yr++) {
                 bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][yr] = AveRBC;
+                bm->RBCestimation.RBCspeciesParam[sp][RBCest_id] = AveRBC;
                 
                 /*
                 for (m = 0; m < bm->RBCestimation.Nmetiers; m++) {
-                    fprintf(bm->logFile, "Time: %e year: %d yr: %d %s m: %d TargetCatch: %e\n", bm->dayt, year, yr, FunctGroupArray[sp].groupCode, m, bm->RBCestimation.RBCspeciesArray[sp].TargetCatch[m][yr]);
+                    fprintf(bm->logFile, "Time: %e year: %d yr: %d %s m: %d\n", bm->dayt, year, yr, FunctGroupArray[sp].groupCode, m);
                  }
                  */
             }
@@ -395,7 +366,7 @@ void Do_PGMSY_R(MSEBoxModel *bm, int year, FILE *llogfp) {
     Util_Close_Output_File(bm->metierFile);
 
     /* Commands to run PGMSY */
-    printf("Running PGMSY.R\n");
+    printf("Running PGMSY.R - filename: %s\n", bm->RAssessRscriptName[idR]);
     
     sprintf(R_ScriptName,"Rscript %s", bm->RAssessRscriptName[idR]);
     system(R_ScriptName);

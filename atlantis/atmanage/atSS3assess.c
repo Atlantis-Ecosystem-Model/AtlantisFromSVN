@@ -91,6 +91,7 @@ void SS330Assessment(MSEBoxModel *bm, int sp, int year, FILE *llogfp) {
 
         bm->RBCestimation.RBCspeciesParam[sp][AssessFail_id] = 1;
         for (int yy = bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear; yy < bm->RBCestimation.RBCspeciesParam[sp][MaxYr_id]+3; yy++) {  bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][yy] = 0.0;              // temporary value, will be reset in DoAssessment
+            bm->RBCestimation.RBCspeciesParam[sp][RBCest_id] = 0.0;
         }
         bm->RBCestimation.RBCspeciesParam[sp][EstB0_id] = 999.9;
         bm->RBCestimation.RBCspeciesParam[sp][EstBinit_id] = 999.9;
@@ -125,8 +126,9 @@ void Run_SS3(MSEBoxModel *bm, char *run_dir) {
 
     char *ss3_abs;
     char ss3_cmd[STRLEN];
-    char cwd[PATH_MAX];
-    char buf[PATH_MAX];
+    int THIS_PATH_MAX = 1024; // Needed as linux doesn't have PATH_MAX defined like Mac does
+    char cwd[THIS_PATH_MAX];
+    char buf[THIS_PATH_MAX];
     
     if (getcwd(cwd, sizeof(cwd)) != NULL) {
         // Do nothing has have remembered current directory
@@ -135,14 +137,14 @@ void Run_SS3(MSEBoxModel *bm, char *run_dir) {
     }
 
     // resolve link or relative path to an absolute path
-    ss3_abs = realpath(bm->ss3_Exe_Name, buf);
+    ss3_abs = realpath(bm->ss3Name, buf);
     if (ss3_abs) {
         // Real path found
     } else {
         // print explanatory error message
         int errc = errno;
         char *errStr = strerror(errno);
-        quit("Failed to resolve: %s - Error: %d %s\n", bm->ss3_Exe_Name, errc, errStr);
+        quit("Failed to resolve: %s - Error: %d %s\n", bm->ss3Name, errc, errStr);
     }
 
     // build command string to pass to system

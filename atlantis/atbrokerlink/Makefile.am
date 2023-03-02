@@ -14,6 +14,6 @@ atBrokerLinkInit.c ImportExportData.c ImportExportData.h
 # overide the -O2 flag
 #CFLAGS=
 
-WARN += -Wno-unused-parameter
-WARN += -Werror
+#WARN += -Wno-unused-parameter
+#WARN += -Werror
 

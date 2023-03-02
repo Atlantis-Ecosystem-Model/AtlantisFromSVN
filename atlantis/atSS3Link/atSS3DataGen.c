@@ -29,10 +29,11 @@ void GetFishCPUEData(MSEBoxModel *bm, int iyr, int groupIndex);
 void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr);
 void GetEnviroData(MSEBoxModel *bm, int groupIndex, int iyr);
 void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr);
+void GetCloseKinNum(MSEBoxModel *bm, int groupIndex, int iyr);
 
 void FindRawData(MSEBoxModel *bm, int itype, int iyr, int groupIndex, double ****tempcatch, double *****rawnumdata, double *****rawsizedata);
-void GetLenProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int r, int s, int iyr, double *lenprops, int *iseed);
-void GetAgeProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int r, int s, int iyr, double *ageprops, int *iseed);
+void GetLenProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int r, int s, int iyr, double **lenprops, int *iseed);
+void GetAgeProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int r, int s, int iyr, double **ageprops, int *iseed);
 void GenSample(MSEBoxModel *bm, int groupIndex, int vecsize, int nf, int r_id, int s, int itype, int sample_size, double *comp, double *****rawnumdata, double *****rawsizedata, int *iseed);
 /******************************************************************************
  *
@@ -73,11 +74,19 @@ void GenData(MSEBoxModel *bm, int groupIndex, int yearIndex) {
 
         // fishery length and age data
         GetFishLength_n_AgeData(bm, groupIndex, yearIndex);
+        GetCloseKinNum(bm, groupIndex, yearIndex);
 
         printf("Find enviro data - %s\n", FunctGroupArray[groupIndex].groupCode);
 
         // get environmental data
         GetEnviroData(bm, groupIndex, yearIndex);
+        
+        // get close kin data if required
+        if(FunctGroupArray[groupIndex].isCloseKin) {
+            CKsimulator(bm, groupIndex, yearIndex);
+            bm->CloseKinEst[groupIndex].nCKsampled++;
+        }
+            
 
     } else {
         fprintf(bm->logFile, "No assessment done for %s as tier = 0\n", FunctGroupArray[groupIndex].groupCode);
@@ -641,11 +650,13 @@ void GetFishCPUEData(MSEBoxModel *bm, int groupIndex, int iyr) {
  *
  ******************************************************************************/
 void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
-	int it, f, r, s, l, jj, aa, vecsize, sex_samp, nage_sample, nlen_sample;
+	int it, f, r, s, l, jj, aa, a, vecsize, sex_samp, nage_sample, nlen_sample;
  	int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]);
 	int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
     int Nages = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id]);
 	int Nlen = (int) bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id];
+    int Nstocks = FunctGroupArray[groupIndex].numStocks;
+    double ns = (double)(FunctGroupArray[groupIndex].numStocks);
     int Ncohorts = FunctGroupArray[groupIndex].numCohortsXnumGenes;
 	int Nsexes = bm->K_num_sexes;
     int NageVec = Nages+1;
@@ -664,8 +675,8 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
 
     // Shouldn't need to re-init AFss and LFss as already per year entry
     
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops, Nlen, 0.0);
-    Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops, Nages+1, 0.0);
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops, Nstocks+1, Nlen, 0.0);
+    Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops, Nstocks+1, Nages+1, 0.0);
     
     if(bm->useGenMnomial) {
         Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propvec, 3, vecsize, 0.0);   // One entry for each data type and then another dimension to cover whether age or length being done
@@ -685,12 +696,21 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
     
         if(bm->useGenMnomial) { // If using GenMnomial - get expected proportions
             for (f = 0; f < Nfleets; f++) {
-                for (r = 0; r < bm->nbox; r++) {
+                for (r = 0; r < FunctGroupArray[groupIndex].numStocks; r++) {
                     for (s=0; s < bm->K_num_sexes; s++){
                         GetAgeProps(bm, groupIndex, 1, it, f, r, s, iyr, bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops, &bm->RBCestimation.Iseedx);
                         GetLenProps(bm, groupIndex, 1, it, f, r, s, iyr, bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops, &bm->RBCestimation.Iseedx);
                     }
                 }
+            }
+            
+            // Get overall len and age props
+            for (a = 0; a < Nages; a++) {
+                bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops[Nstocks][a] = 0.0;
+                for (r = 0; r < FunctGroupArray[groupIndex].numStocks; r++) {
+                    bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops[Nstocks][a] += bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops[r][a];
+                }
+                bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops[Nstocks][a] /= ns;
             }
         }
     }
@@ -756,21 +776,22 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
                         nlen_sample = (int)bm->RBCestimation.RBCspeciesArray[groupIndex].ndata[f][r][s][l_id];
 
                         if(nage_sample)
-                            GenMnomial(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops, NageVec, nage_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp, &bm->RBCestimation.Iseedx, 0);
+                            GenMnomial(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops[Nstocks], NageVec, nage_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp, &bm->RBCestimation.Iseedx, 0);
                         if(nlen_sample)
-                            GenMnomial(bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops, NlenVec, nlen_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp, &bm->RBCestimation.Iseedz, 0);
+                            GenMnomial(bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops[Nstocks], NlenVec, nlen_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp, &bm->RBCestimation.Iseedz, 0);
                     } else {
                         // Use method consistent with ecological indicators work
                         
                         //printf("Fleet %d region %d sex %d and generating %d age samples\n", f, r, s, nage_sample);
  
-                        if(nage_sample)
+                        if(nage_sample) {
                             GenSample(bm, groupIndex, NageVec, f, r, s, it, nage_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp, bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata, bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata, &bm->RBCestimation.Iseedx);
-
+                        }
                         //printf("Fleet %d region %d sex %d and generating %d length samples\n", f, r, s, nlen_sample);
                         
-                        if(nlen_sample)
+                        if(nlen_sample){
                             GenSample(bm, groupIndex, NlenVec, f, r, s, it, nlen_sample, bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp, bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata, bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata, &bm->RBCestimation.Iseedz);
+                        }
                     }
                 
                     // Store length data first
@@ -974,13 +995,14 @@ void FindRawData(MSEBoxModel *bm, int itype, int iyr, int groupIndex, double ***
 // created  : Nov 2007 Sally
 //
 //*****************************************************************************
-void GetLenProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int r, int s, int iyr, double *lenprops, int *iseed) {
+void GetLenProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int r, int s, int iyr, double **lenprops, int *iseed) {
 	double sumlen;
-	int l, b, k, nc, sn, rn;
+	int l, b, k, nc, sn, rn, stock_id;
 	int Nlen = (int) bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id];
 	int Ncohorts = FunctGroupArray[groupIndex].numCohortsXnumGenes;
     int bin_size = (int)(FunctGroupArray[groupIndex].speciesParams[allometic_bin_size_id]);
     double li, Wgt, samplecatch, samplediscard;
+    int reflayer = 0;
     
 	// check for allocation of fleet to this region
 	if ((id == 1) && (bm->RBCestimation.RBCspeciesArray[groupIndex].Ia[f][r] == 0))
@@ -988,7 +1010,7 @@ void GetLenProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int 
 
     // initialise
     for (l = 0; l < Nlen; l++) {
-        lenprops[l] = 0.0;
+        lenprops[r][l] = 0.0;
     }
     
     // find numbers per bin in raw data
@@ -996,10 +1018,19 @@ void GetLenProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int 
         sn = FunctGroupArray[groupIndex].structNTracers[nc];
         rn = FunctGroupArray[groupIndex].resNTracers[nc];
 		for (b = 0; b < bm->nbox; b++) {
+            stock_id = bm->group_stock[groupIndex][b][reflayer];
+            if (r != stock_id)
+                continue;
+
             Wgt = 0.0;
             for (k=0; k < bm->boxes[b].nz; k++) {
-                if ((bm->boxes[b].tr[k][sn] + bm->boxes[b].tr[k][rn]) > Wgt) {
-                    Wgt = bm->boxes[b].tr[k][sn] + bm->boxes[b].tr[k][rn];
+                stock_id = bm->group_stock[groupIndex][b][k];
+                if (r != stock_id) {
+                    // DO nothing as not right stock
+                } else {
+                    if ((bm->boxes[b].tr[k][sn] + bm->boxes[b].tr[k][rn]) > Wgt) {
+                        Wgt = bm->boxes[b].tr[k][sn] + bm->boxes[b].tr[k][rn];
+                    }
                 }
             }
             li = Ecology_Get_Size(bm, groupIndex, Wgt, nc);
@@ -1012,10 +1043,10 @@ void GetLenProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int 
                     samplediscard = FunctGroupArray[groupIndex].SizeNumDiscard[nc][f][b];
                     
                     if ((itype == retained_id) || (itype == whole_id)) {
-                        lenprops[l] += samplecatch;
+                        lenprops[r][l] += samplecatch;
                     }
                     if ((itype == discarded_id) || (itype == whole_id)) {
-                        lenprops[l] += samplediscard;
+                        lenprops[r][l] += samplediscard;
                     }
                 }
 
@@ -1026,13 +1057,13 @@ void GetLenProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int 
 
 	sumlen = 0.0;
 	for (l = 0; l < Nlen; l++) {
-		sumlen += lenprops[l];
+		sumlen += lenprops[r][l];
     }
     if (sumlen == 0.0) sumlen = small_num;
 
     // normalise to get proportions
 	for (l = 0; l < Nlen; l++) {
-		lenprops[l] /= sumlen;
+		lenprops[r][l] /= sumlen;
     }
 
 }
@@ -1046,13 +1077,14 @@ void GetLenProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int 
 // created  : Nov 2007 Sally
 //
 //*****************************************************************************
-void GetAgeProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int r, int s, int iyr, double *ageprops, int *iseed){
+void GetAgeProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int r, int s, int iyr, double **ageprops, int *iseed){
 	double sumage, p_agestep, p_a, max_prop, samplecatch, samplediscard;
     int Nages = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] + 1);
 	int Ncohorts = FunctGroupArray[groupIndex].numCohortsXnumGenes;
     int sp_AgeSize = FunctGroupArray[groupIndex].ageClassSize;
     double num_ann_class = (double)(FunctGroupArray[groupIndex].ageClassSize);
-    int a, nc, aa, b, k;
+    int a, nc, aa, b, k, stock_id;
+    int reflayer = 0;
 
 	// check for allocation of fleet to this region
 	if ((id==1) && (bm->RBCestimation.RBCspeciesArray[groupIndex].Ia[f][r] == 0))
@@ -1060,7 +1092,7 @@ void GetAgeProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int 
 
     // initialise
     for (a = 0; a < Nages; a++) {
-        ageprops[a] = 0.0;
+        ageprops[r][a] = 0.0;
     }
     
     // find numbers per bin in raw data
@@ -1069,6 +1101,10 @@ void GetAgeProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int 
         a = (int)(floor(nc / FunctGroupArray[groupIndex].numGeneTypes)) * sp_AgeSize;
 
 		for (b = 0; b < bm->nbox; b++) {
+            stock_id = bm->group_stock[groupIndex][b][reflayer];
+            if (r != stock_id)
+                continue;
+            
             // find annual increment
             if(sp_AgeSize > 1){
                 p_a = ran3(iseed);
@@ -1079,8 +1115,14 @@ void GetAgeProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int 
                     } else {
                         max_prop = 0.0;
                         for (k=0; k < bm->boxes[b].nz; k++) {
-                            if(FunctGroupArray[groupIndex].boxPopRatio[b][k][nc][aa] > max_prop)
-                                max_prop = FunctGroupArray[groupIndex].boxPopRatio[b][k][nc][aa];
+                            stock_id = bm->group_stock[groupIndex][b][k];
+                            if(r != stock_id) {
+                                // Do nothing as not relevant
+                            } else {
+                                if(FunctGroupArray[groupIndex].boxPopRatio[b][k][nc][aa] > max_prop){
+                                    max_prop = FunctGroupArray[groupIndex].boxPopRatio[b][k][nc][aa];
+                                }
+                            }
                         }
                         p_agestep += max_prop;
                     }
@@ -1101,10 +1143,10 @@ void GetAgeProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int 
                     samplediscard = FunctGroupArray[groupIndex].SizeNumDiscard[nc][f][b];
                     
                     if ((itype == retained_id) || (itype == whole_id)) {
-                        ageprops[a] += samplecatch;
+                        ageprops[r][a] += samplecatch;
                     }
                     if ((itype == discarded_id) || (itype == whole_id)) {
-                        ageprops[a] += samplediscard;
+                        ageprops[r][a] += samplediscard;
                     }
                 }
                 
@@ -1115,13 +1157,38 @@ void GetAgeProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int 
 
 	sumage = 0.0;
 	for (a=0; a < Nages; a++)
-		sumage += ageprops[a];
+		sumage += ageprops[r][a];
     if (sumage == 0.0) sumage = small_num;
     
 	// normalise to get proportions
-	for (a=0; a < Nages; a++)
-		ageprops[a] /= sumage;
+    for (a=0; a < Nages; a++) {
+		ageprops[r][a] /= sumage;
+    }
+    return;
+}
 
+
+//******************************************************************************
+//
+// Name:  GetCloseKinNum
+// Description:  generate close kin survey data
+//
+// created  : March 2023 Beth Fulton
+//
+//*****************************************************************************
+void GetCloseKinNum(MSEBoxModel *bm, int groupIndex, int iyr) {
+    double samplesize = FunctGroupArray[groupIndex].speciesParams[samplesize_id];
+    double sex_ratio = bm->RBCestimation.RBCspeciesParam[groupIndex][femsexratio_id] * drandom(-bm->RBCestimation.sexratio_cv, bm->RBCestimation.sexratio_cv);
+    int ns, a;
+
+    for (ns = 0; ns < FunctGroupArray[groupIndex].numStocks; ns++){
+        for (a = 0; a < bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id]; a++){
+            bm->RBCestimation.RBCspeciesArray[groupIndex].CKSurveyNum[ns][FEMALE_ID][a][iyr] = (int)(floor(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops[ns][a] * samplesize * sex_ratio));
+            bm->RBCestimation.RBCspeciesArray[groupIndex].CKSurveyNum[ns][MALE_ID][a][iyr] = (int)(floor(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops[ns][a] * samplesize * (1.0 - sex_ratio)));
+        }
+    }
+    
+    return;
 }
 
 

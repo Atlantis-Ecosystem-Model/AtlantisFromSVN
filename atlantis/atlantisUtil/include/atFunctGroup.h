@@ -115,6 +115,7 @@ typedef struct {
     int isGrazer;                       /**< True if this functional group is a grazer */
 	int isPredator;
 	int isAssessed;
+    int isCloseKin; // Activated if isAssessed is > 1
 	int isBacteria;
 	int isZooPlankton;
 	int isInfauna;
@@ -403,6 +404,7 @@ typedef struct{
 	double *recruitSPden;
 	double ***Larvae;
 	double ****num_recruits;
+    double ****num_recruits_updating;
     
     int *migIDmatch;
 
@@ -427,7 +429,10 @@ typedef struct{
     int *yrs_to_age_pre_model;
     int *end_pt;
     int **cohort_migrating;
-    
+    int *IsPartialMigration;
+    int *PartialMinAge;
+    int *PartialMaxAge;
+
 	/* Information on queues */
 	int num_in_yr;
 	int num_in_queue;
@@ -472,6 +477,9 @@ typedef struct{
     int **MinYearsAway_Prm;
     int **MaxYearsAway_Prm;
     int **IsAnnualMigration_Prm;
+    int **IsPartialMigration_Prm;
+    int **PartialMigration_MinPrm;
+    int **PartialMigration_MaxPrm;
     double **survival_Prm;
     double **growth_Prm;
     int **returnstock_Prm;

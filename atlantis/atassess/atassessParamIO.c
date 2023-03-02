@@ -930,7 +930,8 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
     
     bm->assess_share_params = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "assess_share_params");
 	bm->K_num_sexes = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "Num_Sexes");
-	bm->RBCestimation.HistYrMin = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "HistYrMin");
+    
+    bm->RBCestimation.HistYrMin = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "HistYrMin");
 	bm->RBCestimation.HistYrMax = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "HistYrMax");
 	bm->RBCestimation.OverallMaxAge = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "OverallMaxAge");
     
@@ -940,7 +941,9 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	/* Now allocate the rest of the memory */
 	bm->RBCestimation.UseSS = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "UseSS"));
     bm->RBCestimation.AssessDelay = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "AssessDelay"));
-    bm->RBCestimation.UseUSTiers = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "UseUSTiers"));
+    bm->RBCestimation.UseTierBuffers = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "UseTierBuffers"));
+    bm->RBCestimation.myTACbuffer = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "myTACbuffer"));
+    bm->RBCestimation.sexratio_cv = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "sexratio_cv");
     
 	childGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Seeds");
 	if (childGroupingNode == NULL)
@@ -974,8 +977,8 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
     bm->RBCestimation.SSnumGrowthPatterns = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "SSnumGrowthPatterns"));
     
     bm->RBCestimation.Nmetiers = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "Nmetiers");
-
-	/** assessment specifications */
+    
+    /** assessment specifications */
     childGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "GenSS");
 	if (childGroupingNode == NULL)
 		quit("readTierAssessmentManagementXML: GenSS attribute group not found in input file %s.\n", fileName);
@@ -984,6 +987,8 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Nlen_id);
     Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, NumRegions_id);
     Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Nsexes_id);
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, thresh_mat_id);
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, femsexratio_id);
     
     // Added from Ratpack
     Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, LFSSlim_id);
@@ -1067,12 +1072,12 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->RBCestimation.min_TACchange = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "RBC_TACchange_min");
 
     bm->RBCestimation.MULTISPestNspecies = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "MULTISPestNspecies");
-    bm->RBCestimation.MULTISPestRBCaverage = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "MULTISPestRBCaverage");
+    bm->RBCestimation.nRBCaverage = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "nRBCaverage");
     bm->RBCestimation.MaxCritConvergeValue = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "MaxCritConvergeValue");
     bm->RBCestimation.ConvergeThresh = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "ConvergeThresh");
     
     if (bm->useMultispAssess) {        
-        Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, 1, groupingNode, "ss3_Exe_Name", bm->ss3_Exe_Name);
+        Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, 1, groupingNode, "ss3Name", bm->ss3Name);
         
         bm->NumRAssessScriptNames = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "NumRAssessScriptNames");
         bm->RAssessRscriptName = c_alloc2d(BMSLEN, bm->NumRAssessScriptNames);
@@ -1453,13 +1458,16 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 
 	}
     
-    // US tiers
-    childGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "USsigma");
+    // Buffered tiers
+    childGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "TIERsigma");
 	if (childGroupingNode == NULL)
 		quit("readTierAssessmentManagementXML: US sigma attribute group not found in input file %s.\n", fileName);
-    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, USsig1_id);
-    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, USsig2_id);
-    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, USsig3_id);
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Tier1Sig_id);
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Tier2Sig_id);
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, Tier3Sig_id);
+    
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, isTriggerSpecies_id);
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, UseRBCAveraging_id);
 
     /* Close kin parameters */
     bm->CloseKinEst->nTotSamps = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "nTotSamps");

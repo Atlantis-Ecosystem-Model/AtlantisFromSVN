@@ -2305,9 +2305,11 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case Tier5_p_id:
                 case Tier5sel_id:
                 case Tier5q_id:
-                case USsig1_id:
-                case USsig2_id:
-                case USsig3_id:
+                case Tier1Sig_id:
+                case Tier2Sig_id:
+                case Tier3Sig_id:
+                case isTriggerSpecies_id:
+                case UseRBCAveraging_id:
 				case PostRule_id:
 				case CPUEmult_id:
 				case MaxChange_id:
@@ -2325,6 +2327,8 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case CCsel_years_id:
 				case Nsex_samp_id:
 				case MaxAge_id:
+                case femsexratio_id:
+                case thresh_mat_id:
 				case Nyfuture_id:
 				case Nlen_id:
 				case Lbin_id:

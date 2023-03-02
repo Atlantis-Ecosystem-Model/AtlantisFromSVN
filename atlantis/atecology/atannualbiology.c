@@ -648,9 +648,11 @@ static void Init_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
                                 tot_embryo = KDENR[sp][stock_id];
                                 EMBRYO[sp].num_recruits[i][j][ngene][k] = tot_embryo * prod_scalar * vertdistrib * bm->recruit_hdistrib[ngene][i][sp] / ngenes;
                                 EMBRYO[sp].Larvae[stock_id][ngene][k] += EMBRYO[sp].num_recruits[i][j][ngene][k];
+                                EMBRYO[sp].num_recruits_updating[i][j][ngene][k] = EMBRYO[sp].num_recruits[i][j][ngene][k];
                             } else {
                                 tot_embryo = Get_Init_Embryos(bm, sp, ngene, stock_id, k, first_spawn, do_debug);
                                 EMBRYO[sp].num_recruits[i][j][ngene][k] = tot_embryo * vertdistrib * bm->recruit_hdistrib[ngene][i][sp] / ngenes;  // Don't store the summation for new code as calculate Larvae in Get_Init_Embryos()
+                                EMBRYO[sp].num_recruits_updating[i][j][ngene][k] = EMBRYO[sp].num_recruits[i][j][ngene][k];
                             }
                             
                             /**

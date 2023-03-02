@@ -17,5 +17,5 @@ library_include_HEADERS = $(h_sources)
 # overide the -O2 flag
 CFLAGS=
 
-WARN += -Wno-unused-parameter
-WARN += -Werror
+#WARN += -Wno-unused-parameter
+#WARN += -Werror

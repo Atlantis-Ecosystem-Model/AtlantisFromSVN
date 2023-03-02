@@ -386,6 +386,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[groupIndex].secondNutrientTracerIndex = -1;
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsAssessed", &FunctGroupArray[groupIndex].isAssessed);
 			Util_XML_Get_Value_Double(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCatchGrazer", &FunctGroupArray[groupIndex].speciesParams[catcheater_id]);
+            
+            if(FunctGroupArray[groupIndex].isAssessed > 1) {
+                FunctGroupArray[groupIndex].isCloseKin = 1;
+            }
 
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "OverWinters", &FunctGroupArray[groupIndex].isOverWinter);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "isCultured", &FunctGroupArray[groupIndex].isCultured);

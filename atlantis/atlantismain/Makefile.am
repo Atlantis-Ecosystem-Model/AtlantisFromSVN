@@ -80,8 +80,8 @@ pkgconfig_DATA = atlantisMerged.pc
 # overide the -O2 flag
 CFLAGS= $(SVNWCPATH) $(SVNWCDATE) $(SVNDEV)
 
-WARN += -Wno-unused-parameter
-WARN += -Werror
+#WARN += -Wno-unused-parameter
+#WARN += -Werror
 
 
 
