@@ -369,7 +369,7 @@ void Do_PGMSY_R(MSEBoxModel *bm, int year, FILE *llogfp) {
     printf("Running PGMSY.R - filename: %s\n", bm->RAssessRscriptName[idR]);
     
     sprintf(R_ScriptName,"Rscript %s", bm->RAssessRscriptName[idR]);
-    system(R_ScriptName);
+    system(R_ScriptName);  // Actual call to run PGMSY in R
 
     /* Read output back into RBCestimation */
     Read_PGMSY_output(bm, year, llogfp);

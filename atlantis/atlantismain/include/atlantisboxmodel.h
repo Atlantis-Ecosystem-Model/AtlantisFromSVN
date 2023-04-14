@@ -1109,10 +1109,15 @@ typedef enum {
 #define sink_id 1
 
 /* Tier reference limit options */
-#define forage_secondary_tier 0
-#define target_tier 1
-#define byproduct_tier 2
-#define bycatch_tier 3
+typedef enum {
+    forage_secondary_tier,
+    target_tier,
+    byproduct_tier,
+    bycatch_tier,
+    TEP_tier,            // For species such as whales etc - needed for ERA and indicator based approaches
+    irrelevant_tier,     // For species such as plankton etc - needed for ERA and indicator based approaches
+    K_num_indicator_tiers
+} TIER_LEVELS;
 
 /* Quota price model ids */
 #define RichModel 0
@@ -1315,8 +1320,9 @@ typedef enum {
 
 /* Multispecies assessment types */
 #define PGMSY 1
-#define MultiSpProd 2
+#define IndicatorSpPGMSY 2  // PGMSY must be the first two due to way sets PGMSY_on in atassessParamIO.c
 #define IndicatorSp 3
+#define MultiSpProd 4
 
 /******* Economic parameter id numbers ********/
 /* Subfleet types */
@@ -1750,7 +1756,6 @@ typedef enum {
 	r_max_id,
 	avg_inv_size_id,
 	assessDataStream_id,
-    MultispAssessType_id,
     whichRAssess_id,
 	/* Physiology related params */
 	q10_id,
@@ -2519,11 +2524,20 @@ typedef enum {
     mgt_HCRbreak_id,
     mgt_HCRlimit_id,
     mgt_category_id,
+    mgt_sp_id,
     mgt_indicator_id,
+    init_mgt_category_id,
+    init_mgt_sp_id,
     prevAssessment_id,
+    PropClosed_id,
+    MultispAssessType_id,
+    
+    // To do with indicator harvest control rule
     avgInd_deltaRBC_id,
     trigger_threshold_id,
-    PropClosed_id,
+    CPUEtrend_id,
+    CPUEdir_id,
+    catchtrend_id,
     
 	num_rbc_species_params_id
 
@@ -2864,6 +2878,7 @@ typedef struct {
     int UseSS;	         /* Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0) */
     int UseTierBuffers;  /* Flag indicating whether using tier buffers (used to say US tiers) */
     double myTACbuffer;  /* Buffer used for myTAC multi-year TACs in subsequent years */
+    int myTACperiod;     /* Length of myTAC */
     int AssessDelay;     /* Length of delay in the assessment process (years from data collection to RBC setting) */
 	int SSForecastType;  /* SS Forecast type */
     double SSFscalar;    /* SS F scalar */
@@ -2882,6 +2897,16 @@ typedef struct {
     int SSnumGrowthPatterns;  /* SS Number of growth patterns */
 
     double sexratio_cv; /* Sexratio - female component */
+    
+    int ReviewPeriod; /* Review period for indicator species */
+    int ReviewYr;  /* Year review happening - updated within the run */
+    int TriggerCheckPeriod;  /* Period of time over which Trigger criteria checked (i.e. length of "longterm" reference period) */
+    int LagPeriod; /* Lag period in assessment process */
+    int GradientWindow; /* Width of window that indicator species method uses to check for matching CPUE gradient */
+    int GradientPeriod; /* Lag period on data used to judge indicator gradient */
+    double GradientBuffer; /* Buffer around scores used in judging whether closest or not for the purposes of pairing up species */
+    int UseCategory; /* Whether indicator species approach using a category to track against (1) or only a single species (0) */
+    int UseClosest; /* Whether using closest regardless of category (1) or only the same category as you (0) */
     
 	int initHistFileDone;  /*Flag indicating whether the history file has been initialised or not */
 	//int Tier3_Fcalc;  /* Type of tier3 F calculation to use: 1 = catch-curve, 2 = ASPM, 3 = true F */
@@ -2953,8 +2978,12 @@ typedef struct {
     int **speciesRPFleetToMetier;
     int **speciesMetierToThisFleet;
     int *MULTISPestIDs;
+    int *count_sp_in_buffer;
     
     double ****Catch_by_Metier;
+    
+    double *catchwghtCPUE;
+    double *catchwght;
 
 } RBCstructure;
 
@@ -4649,6 +4678,7 @@ typedef struct {
 	AtomicRatioStructure *atomicRatioInfo;
 
 	int track_contaminants;	/* Are we tracking contaminants in the model */
+    int biopools_dodge_contam; /* So can stop biomass pools inappriopriately dodging contaminants - important in some models */
 	int num_contaminants;
     int flag_contam_sanity_check;
     int flag_dissolved_pollutants;
@@ -5215,6 +5245,8 @@ typedef struct {
 	double Assess_Btol; /**< Fractional convergence of BrefA calculations */
 	int Assess_Max_Int; /**< Maxiumum number of iterations of Amoeba */
 	int assessnyr; /**< Number of years to run out assessment "long term" stability runs */
+    
+    int PGMSY_on; /**< Whether PGMSY being used */
 
 	char cabspot[BMSLEN]; /**< pathname for cab.exe for use in integrated assessment */
 	char cabIfname[BMSLEN]; /**< name of cab input file for use in integrated assessment */

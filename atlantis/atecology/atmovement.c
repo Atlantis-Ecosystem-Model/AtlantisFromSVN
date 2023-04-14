@@ -2974,7 +2974,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                             }
                         }
                         
-                        if(bm->track_contaminants) {
+                        if(bm->track_contaminants && bm->biopools_dodge_contam) {
                             // Contaminant avoidance
                             numScalar = Avoid_Contaminants(bm, sp, cohort, ij, k);
                             if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA) {
@@ -3239,7 +3239,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
                                         }
                                     }
                                     
-                                    if(bm->track_contaminants) {
+                                    if(bm->track_contaminants && bm->biopools_dodge_contam) {
                                         // Contaminant avoidance
                                         numScalar = Avoid_Contaminants(bm, sp, cohort, ij, k);
                                         newden[sp][cohort][k][ij] *= numScalar;

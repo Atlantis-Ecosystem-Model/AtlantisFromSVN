@@ -582,7 +582,8 @@ void readRAssessFlagXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
  *
  */
 int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
-    //int sp;
+    int sp;
+    int earliestYr = MAXINT;
 	xmlDocPtr inputDoc;
 	inputDoc = xmlReadFileDestFolder(bm->destFolder, filename, NULL, 0);
 
@@ -633,7 +634,19 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
         */
         
 	}
-
+    
+    if (bm->useMultispAssess) {
+        for(sp=0; sp<bm->K_num_tot_sp; sp++){
+            if (FunctGroupArray[sp].speciesParams[MultispAssessType_id] < (IndicatorSpPGMSY + 1)) {
+                bm->PGMSY_on = TRUE;
+            }
+            if (bm->RBCestimation.RBCspeciesParam[sp][AssessStart_id] < earliestYr) {
+                earliestYr = bm->RBCestimation.RBCspeciesParam[sp][AssessStart_id];
+            }
+        }
+        bm->RBCestimation.ReviewYr = earliestYr;
+    }
+    
 	/* Shutdown libxml */
 	xmlFreeDoc(inputDoc);
 
@@ -943,7 +956,17 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
     bm->RBCestimation.AssessDelay = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "AssessDelay"));
     bm->RBCestimation.UseTierBuffers = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "UseTierBuffers"));
     bm->RBCestimation.myTACbuffer = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "myTACbuffer"));
+    bm->RBCestimation.myTACperiod = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "myTACperiod"));
     bm->RBCestimation.sexratio_cv = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "sexratio_cv");
+    
+    bm->RBCestimation.ReviewPeriod = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "ReviewPeriod");
+    bm->RBCestimation.TriggerCheckPeriod = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "TriggerCheckPeriod");
+    bm->RBCestimation.LagPeriod = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "LagPeriod");
+    bm->RBCestimation.GradientWindow = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "GradientWindow");
+    bm->RBCestimation.GradientPeriod = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "GradientPeriod");
+    bm->RBCestimation.GradientPeriod = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "GradientBuffer");
+    bm->RBCestimation.UseCategory = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "UseCategory");
+    bm->RBCestimation.UseClosest = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "UseClosest");
     
 	childGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Seeds");
 	if (childGroupingNode == NULL)
@@ -998,7 +1021,13 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
     Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, NblockPattern_id);
     Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, SRBlock_id);
     Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, assRecDevMinYear_id);
-
+    
+    // Multispecies
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, MultispAssessType_id);
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, mgt_indicator_id);
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, init_mgt_category_id);
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, init_mgt_sp_id);
+    
 	/** tier specific rules */
 	// tier 3
     childGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Tier3");

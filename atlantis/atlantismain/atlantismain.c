@@ -341,7 +341,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		Assess_Resources(bm, logfp);
         
 #ifdef RASSESS_LINK_ENABLED
-        if(bm->UsingRAssess) {
+        if(bm->UsingRAssess == 1) {
             if (((bm->TofY == bm->RAssessSpringSurveyDay) || (bm->TofY == bm->RAssessAutumnSurveyDay)) && bm->flagday) {
                 RAssessSurvey(bm, logfp);
                 
@@ -775,6 +775,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	 */
 	memset(bm, 0, sizeof(MSEBoxModel));
 	bm->ncIfdump = -1;
+    bm->PGMSY_on = FALSE;
+
 
 	/* Process arguments - where specified output filename used as basis for all output netcdf file names */
 	if (argc < 16){

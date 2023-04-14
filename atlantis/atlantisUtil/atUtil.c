@@ -706,6 +706,12 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
     sprintf(RBCParamStrings[SRBlock_id], "%s", "SRBlock_");
     sprintf(RBCParamStrings[assRecDevMinYear_id], "%s", "assRecDevMinYear_");
     
+    sprintf(RBCParamStrings[MultispAssessType_id], "%s", "MultispAssessType_");
+    sprintf(RBCParamStrings[mgt_indicator_id], "%s", "mgt_indicator_");
+    sprintf(RBCParamStrings[init_mgt_category_id], "%s", "init_mgt_category_");
+    sprintf(RBCParamStrings[init_mgt_sp_id], "%s", "init_mgt_sp_");
+    
+    return;
 }
 
 /*

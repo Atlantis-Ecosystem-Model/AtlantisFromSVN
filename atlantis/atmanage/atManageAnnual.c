@@ -276,7 +276,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Do assessments */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-        if(bm->UsingRAssess && (FunctGroupArray[sp].isTAC > 1)) {
+        if((bm->UsingRAssess == 1) && (FunctGroupArray[sp].isTAC > 1)) {
 #ifdef RASSESS_LINK_ENABLED
             Do_RAssess(bm, sp, year, llogfp);
 #else

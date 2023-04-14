@@ -693,10 +693,11 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 			XML_TYPE_BOOLEAN, "0");
     
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "AssessDelay", "Length of delay in the assessment process (years from data collection to RBC setting)", "", XML_TYPE_INTEGER, "2");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseTierBuffers", "Flag indicating whether using US tier scalars (1) or not (0)", "", XML_TYPE_BOOLEAN, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseTierBuffers", "Flag indicating whether using US tier scalars (1) or not (0)", "", XML_TYPE_BOOLEAN, "0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "myTACbuffer", "Scalar applied to RBC in subsequent years of MYTAC multiyear TAC", "", XML_TYPE_BOOLEAN, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "myTACperiod", "How long MYTAC multiyear TAC lasts", "", XML_TYPE_INTEGER, "0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "sexratio_cv", "sexratio female component", "", XML_TYPE_FLOAT, "0");
-
+    
     childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Seeds", "Seeds", "", "");
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Iseedz",
 			"Seed for operating model selectivity. Set to 0 if want new random no stream for each run", "", XML_TYPE_FLOAT, "0");
@@ -857,6 +858,21 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
     Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, SRBlock_id, "Block defining regime shift", "", XML_TYPE_FLOAT, "0");
     Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, assRecDevMinYear_id, "Year where recreuitment deviation kicks in", "", XML_TYPE_INTEGER, "0");
     
+    // Mutlispecies
+    Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, MultispAssessType_id, "What kind of multispecies assessment being used", "", XML_TYPE_INTEGER, "0");
+    Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, mgt_indicator_id, "Management indicator species", "", XML_TYPE_INTEGER, "0");
+    Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, init_mgt_category_id, "Initial management category for indicator species harvest strategy", "", XML_TYPE_INTEGER, "0");
+    Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, init_mgt_sp_id, "Initial management indicator species", "", XML_TYPE_INTEGER, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "ReviewPeriod", "Review period for indicator species for multispecies harvest strategy", "", XML_TYPE_INTEGER, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "TriggerCheckPeriod", "Reference period for trigger species checks for multispecies harvest strategy", "", XML_TYPE_INTEGER, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "LagPeriod", "Lag period for indicator species assesment for multispecies harvest strategy", "", XML_TYPE_INTEGER, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "GradientWindow", "Windo for judging the species pairing for indicator species assesment for multispecies harvest strategy", "", XML_TYPE_INTEGER, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "GradientPeriod", "Lag period for species pairing step of indicator species assesment for multispecies harvest strategy", "", XML_TYPE_INTEGER, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "GradientBuffer", "Buffer when using indicator species harvest startegy and trying to match species - multispecies harvest strategy", "", XML_TYPE_FLOAT, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseCategory", "Whether using category or species pair for setting TAC in multispecies harvest strategy", "", XML_TYPE_INTEGER, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseClosest", "Whether using closest species when pairing for setting TAC in multispecies harvest strategy", "", XML_TYPE_INTEGER, "0");
+ 
+
 	// SS3 Biological parameters
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagLAdirect_id, "Flag showing whether length at age input directly (1) or not (0)", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagSLAdirect_id, "Flag showing if std dev of length at age input directly (1) or not (0)", "", XML_TYPE_INTEGER, "0");

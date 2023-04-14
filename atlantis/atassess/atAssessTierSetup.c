@@ -43,7 +43,7 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 	//printf("Creating Tier Assessment arrays\n");
 
 	/* Allocate the arrays in the RBCspeciesArray structure */
-    bm->RBCestimation.nFuture = (int)(4 + (bm->tstop / 86400) / 365);  // As can't prohect beyond end of run but buffer for year+2 etc
+    bm->RBCestimation.nFuture = (int)(4 + (bm->tstop / 86400) / 365);  // As can't project beyond end of run but buffer for year+2 etc
     nFuture = bm->RBCestimation.nFuture;
     
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
@@ -339,6 +339,11 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
 	int nYears, npar;
 	int nPast;
 	int Nsexes = (bm->K_num_sexes);
+    int indexsize = max(bm->RBCestimation.GradientWindow, bm->RBCestimation.TriggerCheckPeriod);
+    
+    bm->RBCestimation.catchwghtCPUE = Util_Alloc_Init_1D_Double(indexsize, 0.0);
+    bm->RBCestimation.catchwght = Util_Alloc_Init_1D_Double(indexsize, 0.0);
+    bm->RBCestimation.count_sp_in_buffer = Util_Alloc_Init_1D_Int(K_num_indicator_tiers, 0);
     
 	/* Allocate the arrays used in the assessment itself */
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
@@ -491,7 +496,11 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
 int Tier_Assessment_Free(MSEBoxModel *bm) {
 
 	int groupIndex, tier;
-
+    
+    free1d(bm->RBCestimation.catchwghtCPUE);
+    free1d(bm->RBCestimation.catchwght);
+    i_free1d(bm->RBCestimation.count_sp_in_buffer);
+    
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
         tier = (int) (FunctGroupArray[groupIndex].speciesParams[tier_id]);
         
@@ -1291,6 +1300,7 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
     int Ntriggers;
     
     bm->RBCestimation.LastMetier = -1;
+    bm->RBCestimation.sim = 0; // In theory could loop over but deterministic so won't bother
 
 	/* Transfer data from Atlantis data structures into RBC data structures */
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {

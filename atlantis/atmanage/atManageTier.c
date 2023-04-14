@@ -57,7 +57,7 @@ void TierFiveDCAC(MSEBoxModel *bm, int species, int year, double current_catch, 
 void TierFiveSAFE(MSEBoxModel *bm, int species, int year, double current_catch, FILE *llogfp);
 void TierSixRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 void TierSevenRUSS(MSEBoxModel *bm, int species, int year, FILE *llogfp);
-void Apply_RBC_Buffers(MSEBoxModel *bm, int species, FILE *llogfp);
+void Apply_RBC_Buffers(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 
 void WriteCPUE(MSEBoxModel *bm, int species, int region, FILE *fid);
 void WriteResults(MSEBoxModel *bm, int species, int region, int year, FILE *llogfp, FILE *fid);
@@ -74,6 +74,9 @@ double DoCPUE(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 double DoPrager(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 
 double regressionSlope(double *y, int ysize, int n, FILE *llogfp);
+
+void Check_Indicator_Links(MSEBoxModel *bm, int year);
+void CalculateNonIndicatorRBC(MSEBoxModel *bm, int sp, int isim, int year);
 
 /* Output files */
 FILE *histCPUEfp;
@@ -105,7 +108,7 @@ void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 	}
     
 	bm->RBCestimation.RBCspeciesArray[species].CurrentYear = year;
-
+    
 	if(bm->RBCestimation.RBCspeciesParam[species][AssessStart_id] > year) {
         
  		/******* Historical data collection *******/
@@ -256,6 +259,9 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
     if (year < bm->RBCestimation.RBCspeciesParam[species][myTACend_id]) {
         // Rollover so overwrite tier
         tier = sp_rollover;
+    } else {
+        // Update timeline so ready for next time
+        bm->RBCestimation.RBCspeciesParam[species][myTACend_id] = year + bm->RBCestimation.myTACperiod;
     }
     
     /******* Do the tier analyses *******/
@@ -366,7 +372,7 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp){
     
     /******* Apply US rules to get to RBC ******/
     if (bm->RBCestimation.UseTierBuffers) {
-        Apply_RBC_Buffers(bm, species, llogfp);
+        Apply_RBC_Buffers(bm, species, year, llogfp);
     }
     
 	/******* Now calculate TAC from RBC *******/
@@ -3420,12 +3426,14 @@ static FILE * Init_tier5_File(MSEBoxModel *bm) {
  *	\brief Routines to implement US style tier buffering between OFL (RBC) and ABC/AFL (TAC)
  *  Updates the RBC calculated by the tier assessment (so don't need to change the other code)
  */
-void Apply_RBC_Buffers(MSEBoxModel *bm, int species, FILE *llogfp) {
+void Apply_RBC_Buffers(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
     int tier = (int) (FunctGroupArray[species].speciesParams[tier_id]);
     double sig1 = FunctGroupArray[species].speciesParams[Tier1Sig_id];
     double sig2 = FunctGroupArray[species].speciesParams[Tier2Sig_id];
     double sig3 = FunctGroupArray[species].speciesParams[Tier3Sig_id];
     double RBC = bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
+    int endyr = (int)(bm->RBCestimation.RBCspeciesParam[species][myTACend_id]);
+    double buff_yr = (double)(bm->RBCestimation.myTACperiod - (endyr - year));
     
 	switch (tier){
         case tier1: /* ----------- Tier 1 --------------------- */
@@ -3451,7 +3459,11 @@ void Apply_RBC_Buffers(MSEBoxModel *bm, int species, FILE *llogfp) {
             // Nothing to do for these cases as yet
             break;
         case sp_rollover:
-            RBC = bm->RBCestimation.myTACbuffer * bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
+            if (buff_yr > 0) {
+                RBC = pow(bm->RBCestimation.myTACbuffer, buff_yr) * bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
+            } else {
+                RBC = bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
+            }
         default:
             printf("No such tier (%d)\n", tier);
             fprintf(llogfp,"No such tier (%d)\n", tier);
@@ -3473,17 +3485,28 @@ void DoMultiStockAssessment(MSEBoxModel *bm, int year, FILE *llogfp){
     int species;
     
     // Do PGMSY assessment across species
+    if (bm->PGMSY_on) {
 #ifdef RASSESS_LINK_ENABLED
-    Do_PGMSY_R(bm, year, llogfp);
+        Do_PGMSY_R(bm, year, llogfp);
 #endif
+    }
+    
+    if (year == bm->RBCestimation.ReviewYr) {
+        Check_Indicator_Links(bm, year);
+        bm->RBCestimation.ReviewYr = year + bm->RBCestimation.ReviewPeriod;
+    }
     
     for (species = 0; species < bm->K_num_tot_sp; species++) {
-        int assessType = (int) (FunctGroupArray[species].speciesParams[MultispAssessType_id]);
+        int assessType = (int) (bm->RBCestimation.RBCspeciesParam[species][MultispAssessType_id]);
     
         switch(assessType) {
             case MultiSpProd:
+                // Need to add call to multispecies production model
                 break;
             case IndicatorSp:
+            case IndicatorSpPGMSY:
+                // Indicator species assessed in main tier code, this spot does the non indicator species
+                CalculateNonIndicatorRBC(bm, species, bm->RBCestimation.sim, year);
                 break;
             case PGMSY:
             default: // Do nothing (when set to 0 or PGMSY as have flow through from PGMSY)
@@ -3491,7 +3514,7 @@ void DoMultiStockAssessment(MSEBoxModel *bm, int year, FILE *llogfp){
         }
     
     
-        // Store the results - do we need separate loops for this
+        // Store the results - do we need separate loops for this?
         Evaluation(bm, species, year, llogfp, bm->tierRBCfp);
     }
     
@@ -3510,7 +3533,6 @@ int trigger_species_breakout(MSEBoxModel *bm, int sp, int this_year){
     int LTincr = FALSE;
     int STincr = FALSE;
     int TACcaptured = FALSE;
-    double *catchwghtCPUE = Util_Alloc_Init_1D_Double(10, 0.0);
     double totCatch = 0;
     double lastCPUE = 0;
     int yy = 0;
@@ -3563,17 +3585,16 @@ int trigger_species_breakout(MSEBoxModel *bm, int sp, int this_year){
     for (r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++) {
         for (f = 0; f < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; f++) {
             //catch weighted CPUE
-            lastCPUE += bm->RBCestimation.RBCspeciesArray[sp].CatchData[f][r][this_year - 1] / totCatch * bm->RBCestimation.RBCspeciesArray[sp].CPUEgen[f][r][this_year - 1];
+            lastCPUE += (bm->RBCestimation.RBCspeciesArray[sp].CatchData[f][r][this_year - 1] / totCatch) * bm->RBCestimation.RBCspeciesArray[sp].CPUEgen[f][r][this_year - 1];
         }
     }
     
     /* (long-term) calculate 10-year trend */
     /* over past 4 years */
-    for (lag = 3; lag >= 0; lag--){
-        for (y = 1; y <= 10; y++)
-            catchwghtCPUE[y] = 0;
+    for (lag = bm->RBCestimation.LagPeriod; lag >= 0; lag--){
+        bm->RBCestimation.catchwghtCPUE = Util_Alloc_Init_1D_Double(bm->RBCestimation.TriggerCheckPeriod, 0.0);
 
-        for (y = (bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear - 10 - lag); y < (this_year - 1 - lag); y++){
+        for (y = (bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear - bm->RBCestimation.TriggerCheckPeriod - lag); y < (this_year - 1 - lag); y++){
             totCatch = 0;
             for (r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++) {
                 for (f = 0; f < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; f++) {
@@ -3581,28 +3602,28 @@ int trigger_species_breakout(MSEBoxModel *bm, int sp, int this_year){
                 }
             }
         
-            yy = y - (this_year - 10) + 1 + lag;
+            yy = y - (this_year - bm->RBCestimation.TriggerCheckPeriod) + 1 + lag;
             for (r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++) {
                 for (f = 0; f < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; f++) {
                 
-                    catchwghtCPUE[yy] += bm->RBCestimation.RBCspeciesArray[sp].CatchData[f][r][y] / totCatch * bm->RBCestimation.RBCspeciesArray[sp].CPUEgen[f][r][y];
+                    bm->RBCestimation.catchwghtCPUE[yy] += (bm->RBCestimation.RBCspeciesArray[sp].CatchData[f][r][y] / totCatch) * bm->RBCestimation.RBCspeciesArray[sp].CPUEgen[f][r][y];
                     //fprintf(bm->logFile, "LAG %d catched weighted CPUE %d --- %d %f\n" lag, y, yy, catchwghtCPUE[yy]);
                 }
             }
         }
         fprintf(bm->logFile, "Time: %e %s CPUE TRIGGER : TRIGGER species Long-term trend\n", bm->dayt, FunctGroupArray[sp].groupCode);
-        for (y = 0; y < 10; y++){
-            fprintf(bm->logFile, "Time: %e %s y: %d catchwghtCPUE: %f\n", bm->dayt, FunctGroupArray[sp].groupCode, y, catchwghtCPUE[y]);
+        for (y = 0; y < bm->RBCestimation.TriggerCheckPeriod; y++){
+            fprintf(bm->logFile, "Time: %e %s y: %d catchwghtCPUE: %f\n", bm->dayt, FunctGroupArray[sp].groupCode, y, bm->RBCestimation.catchwghtCPUE[y]);
         }
-        fprintf(bm->logFile, "Time: %e %s regressionSlope: %f\n", bm->dayt, FunctGroupArray[sp].groupCode, regressionSlope(catchwghtCPUE,10,10,bm->logFile));
+        fprintf(bm->logFile, "Time: %e %s regressionSlope: %f\n", bm->dayt, FunctGroupArray[sp].groupCode, regressionSlope(bm->RBCestimation.catchwghtCPUE,bm->RBCestimation.TriggerCheckPeriod,bm->RBCestimation.TriggerCheckPeriod,bm->logFile));
             
-        if (regressionSlope(catchwghtCPUE,10,10,bm->logFile) > 0) LTincr = TRUE;
+        if (regressionSlope(bm->RBCestimation.catchwghtCPUE,bm->RBCestimation.TriggerCheckPeriod,bm->RBCestimation.TriggerCheckPeriod,bm->logFile) > 0) LTincr = TRUE;
 
         /* calculate (short-term) 1-year trend */
         if (lag == 0){
             // CPUE in last 4 years
-            if (regressionSlope(catchwghtCPUE,10,4,bm->logFile) > 0) STincr = TRUE;
-            ans  = regressionSlope(catchwghtCPUE,10,4,bm->logFile);
+            if (regressionSlope(bm->RBCestimation.catchwghtCPUE,bm->RBCestimation.TriggerCheckPeriod,bm->RBCestimation.LagPeriod,bm->logFile) > 0) STincr = TRUE;
+            ans  = regressionSlope(bm->RBCestimation.catchwghtCPUE,bm->RBCestimation.TriggerCheckPeriod,bm->RBCestimation.LagPeriod,bm->logFile);
             fprintf(bm->logFile, "Time: %e %s regressionSlope %e\n", bm->dayt, FunctGroupArray[sp].groupCode, ans);
         }
     }
@@ -3617,6 +3638,7 @@ int trigger_species_breakout(MSEBoxModel *bm, int sp, int this_year){
         bm->RBCestimation.RBCspeciesParam[sp][Assess_id] = FALSE;
         return 0;
     }
+    
 }
 
 
@@ -3625,34 +3647,243 @@ int trigger_species_breakout(MSEBoxModel *bm, int sp, int this_year){
 // Name:  CalculateNonIndicatorRBC
 // Description: Calculates the RBC for unassessed, non-indicator species
 //
-// called by : main.cpp
-// calls :
-// created  : Dec 2021 Rich Little
+// created  : Dec 2021 Rich Little, translated to Atlantis by Beth Fulton
 //
 //******************************************************************************
 void CalculateNonIndicatorRBC(MSEBoxModel *bm, int sp, int isim, int year){
     int i = 0;
     double avgInd_deltaRBC = 0;
     int nInds = 0;
-                
-    for (i = 0; i < bm->K_num_tot_sp; i++) {
-        if (sp == i || bm->RBCestimation.RBCspeciesParam[sp][mgt_category_id] != bm->RBCestimation.RBCspeciesParam[i][mgt_category_id] || !bm->RBCestimation.RBCspeciesParam[i][mgt_indicator_id]) continue;
-        nInds++;
-        avgInd_deltaRBC += bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][year] / bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year - 1][year - 1];
+    
+    if (bm->RBCestimation.UseCategory) {
+        // If using entire category
+        bm->RBCestimation.RBCspeciesParam[sp][TACpost_id] = bm->RBCestimation.RBCspeciesParam[sp][TACest_id]; // Last year's TAC
+        for (i = 0; i < bm->K_num_tot_sp; i++) {
+            if (sp == i || bm->RBCestimation.RBCspeciesParam[sp][mgt_category_id] != bm->RBCestimation.RBCspeciesParam[i][mgt_category_id] || !bm->RBCestimation.RBCspeciesParam[i][mgt_indicator_id]) continue;
+            nInds++;
+            avgInd_deltaRBC += bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][year] / bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year - 1][year - 1];
 
-        fprintf(bm->logFile,"Time: %e year: %d %s Indicators for Category: %d RBC_by_yr: %e vs prev_yr %e\n", bm->dayt, year, FunctGroupArray[i].groupCode, ((int)(bm->RBCestimation.RBCspeciesParam[i][mgt_category_id])), bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][year], bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year - 1][year - 1]);
-    }
-    fprintf(bm->logFile,"Time: %e year: %d %s Category: %d CalculateNonIndicatorRBC RBC_by_yr: %e vs prev_yr %e", bm->dayt, year, FunctGroupArray[sp].groupCode, ((int)(bm->RBCestimation.RBCspeciesParam[i][mgt_category_id])), bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][year], bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year-1][year-1]);
+            fprintf(bm->logFile,"Time: %e year: %d %s Indicators for Category: %d RBC_by_yr: %e vs prev_yr %e\n", bm->dayt, year, FunctGroupArray[i].groupCode, ((int)(bm->RBCestimation.RBCspeciesParam[i][mgt_category_id])), bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][year], bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year - 1][year - 1]);
+        }
+        fprintf(bm->logFile,"Time: %e year: %d %s Category: %d CalculateNonIndicatorRBC RBC_by_yr: %e vs prev_yr %e", bm->dayt, year, FunctGroupArray[sp].groupCode, ((int)(bm->RBCestimation.RBCspeciesParam[i][mgt_category_id])), bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][year], bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year-1][year-1]);
 
-    if (nInds > 0) {
-        avgInd_deltaRBC /= nInds;
+        if (nInds > 0) {
+            avgInd_deltaRBC /= nInds;
+        } else {
+            quit("ERROR: No Indicators for %s\n", FunctGroupArray[sp].groupCode);
+        }
+    
+        bm->RBCestimation.RBCspeciesParam[sp][avgInd_deltaRBC_id] = avgInd_deltaRBC;
+        fprintf(bm->logFile,"Time: %e year: %d %s avg Indicator Delta %e\n", bm->dayt, year, FunctGroupArray[i].groupCode, bm->RBCestimation.RBCspeciesParam[sp][avgInd_deltaRBC_id]);
     } else {
-        quit("ERROR: No Indicators for %s\n", FunctGroupArray[sp].groupCode);
-        exit(0);
+        // Only one paired species
+        i = bm->RBCestimation.RBCspeciesParam[sp][mgt_sp_id];
+        avgInd_deltaRBC = bm->RBCestimation.RBCspeciesArray[i].RBC_by_year[year][year] / bm->RBCestimation.RBCspeciesArray[i].RBC_by_year[year - 1][year - 1];
+        bm->RBCestimation.RBCspeciesParam[sp][avgInd_deltaRBC_id] = avgInd_deltaRBC;
     }
     
-    bm->RBCestimation.RBCspeciesParam[sp][avgInd_deltaRBC_id] = avgInd_deltaRBC;
-    fprintf(bm->logFile,"Time: %e year: %d %s avg Indicator Delta %e\n", bm->dayt, year, FunctGroupArray[i].groupCode, bm->RBCestimation.RBCspeciesParam[sp][avgInd_deltaRBC_id]);
+    // New value is previous TAC * delta (Based on indicator species TAC change)
+    bm->RBCestimation.RBCspeciesParam[sp][TACest_id] = bm->RBCestimation.RBCspeciesParam[sp][TACpost_id] * bm->RBCestimation.RBCspeciesParam[sp][avgInd_deltaRBC_id];
+    
+    
+    return;
+}
+
+
+//******************************************************************************
+//
+// Name:  Check_Indicator_Links
+// Description: Checks which indicator species the non-indicator species is linked to
+//
+// created  : April 2023 Beth Fulton
+//
+//******************************************************************************
+void Check_Indicator_Links(MSEBoxModel *bm, int year) {
+    int y, yy, r, f, lag, sp, ind_sp, ref_sp, ref_spB, my_category, that_category, itier, maxTier, maxCount = 0;
+    double diff, closest_slope, closest_slopeB, buffer, totCatch, step1, step2;
+    
+    // First year so use the initial pairing
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        if( year == bm->RBCestimation.RBCspeciesParam[sp][AssessStart_id]) {
+            bm->RBCestimation.RBCspeciesParam[sp][mgt_sp_id] = bm->RBCestimation.RBCspeciesParam[sp][init_mgt_sp_id];
+            bm->RBCestimation.RBCspeciesParam[sp][mgt_category_id] = bm->RBCestimation.RBCspeciesParam[sp][init_mgt_category_id];
+        }
+    }
+    
+    // Check index change over "running" reference period - use CPUE for now but could be B or F
+    // Including check direction of change (increase or decrease in catch) - could use B, CPUE as alternatives
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        for (lag = bm->RBCestimation.GradientPeriod; lag >= 0; lag--){
+            bm->RBCestimation.catchwghtCPUE = Util_Alloc_Init_1D_Double(bm->RBCestimation.GradientWindow, 0.0);
+            bm->RBCestimation.catchwght = Util_Alloc_Init_1D_Double(bm->RBCestimation.GradientWindow, 0.0);
+
+            for (y = (bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear - bm->RBCestimation.GradientWindow - lag); y < (year - 1 - lag); y++){
+                totCatch = 0;
+                for (r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++) {
+                    for (f = 0; f < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; f++) {
+                        totCatch += bm->RBCestimation.RBCspeciesArray[sp].CatchData[f][r][y];
+                    }
+                }
+            
+                yy = y - (year - bm->RBCestimation.GradientPeriod) + 1 + lag;  // TODO: Check whether this should be a different period - is it ok like this?
+                for (r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++) {
+                    for (f = 0; f < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; f++) {
+                        bm->RBCestimation.catchwghtCPUE[yy] += (bm->RBCestimation.RBCspeciesArray[sp].CatchData[f][r][y] / totCatch) * bm->RBCestimation.RBCspeciesArray[sp].CPUEgen[f][r][y];
+                        bm->RBCestimation.catchwght[yy] += bm->RBCestimation.RBCspeciesArray[sp].CatchData[f][r][y] / totCatch;
+                    }
+                }
+            }
+            
+            /*
+            fprintf(bm->logFile, "Time: %e %s CPUE CHECK : Check direction of change for species to understadn classification in indicator species harvest strategy\n", bm->dayt, FunctGroupArray[sp].groupCode);
+            for (y = 0; y < bm->RBCestimation.GradientWindow; y++){
+                fprintf(bm->logFile, "Time: %e %s y: %d catchwghtCPUE: %f\n", bm->dayt, FunctGroupArray[sp].groupCode, y, bm->RBCestimation.catchwghtCPUE[y]);
+            }
+            fprintf(bm->logFile, "Time: %e %s regressionSlope: %f\n", bm->dayt, FunctGroupArray[sp].groupCode, regressionSlope(bm->RBCestimation.catchwghtCPUE,bm->RBCestimation.GradientWindow,bm->RBCestimation.GradientWindow,bm->logFile));
+            */
+            
+            bm->RBCestimation.RBCspeciesParam[sp][catchtrend_id] = regressionSlope(bm->RBCestimation.catchwght,bm->RBCestimation.GradientWindow,bm->RBCestimation.GradientWindow,bm->logFile);
+            bm->RBCestimation.RBCspeciesParam[sp][CPUEtrend_id] = regressionSlope(bm->RBCestimation.catchwghtCPUE,bm->RBCestimation.GradientWindow,bm->RBCestimation.GradientWindow,bm->logFile);
+            buffer = bm->RBCestimation.GradientBuffer * bm->RBCestimation.RBCspeciesParam[sp][CPUEtrend_id];
+            if (bm->RBCestimation.RBCspeciesParam[sp][CPUEtrend_id] > (0 + buffer)) {
+                bm->RBCestimation.RBCspeciesParam[sp][CPUEdir_id] = 1;
+            } else if (bm->RBCestimation.RBCspeciesParam[sp][CPUEtrend_id] < (0 - buffer)) {
+                bm->RBCestimation.RBCspeciesParam[sp][CPUEdir_id] = -1;
+            } else {
+                bm->RBCestimation.RBCspeciesParam[sp][CPUEtrend_id] = 0;
+            }
+        }
+    }
+    
+    /** Align with closest species - Based on CPUE **/
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        Util_Init_1D_Int(bm->RBCestimation.count_sp_in_buffer, K_num_indicator_tiers, 0);
+        closest_slope = MAXDOUBLE;
+        ref_sp = -1;
+        buffer = bm->RBCestimation.GradientBuffer * bm->RBCestimation.RBCspeciesParam[sp][CPUEtrend_id];
+        my_category = bm->RBCestimation.RBCspeciesParam[sp][mgt_category_id];
+        
+        // First check only those species of same management type
+        for (ind_sp = 0; ind_sp < bm->K_num_tot_sp; ind_sp++) {
+            if (bm->RBCestimation.RBCspeciesParam[sp][mgt_category_id] == bm->RBCestimation.RBCspeciesParam[ind_sp][mgt_category_id]) {
+                diff = fabs(bm->RBCestimation.RBCspeciesParam[sp][CPUEtrend_id] - bm->RBCestimation.RBCspeciesParam[ind_sp][CPUEtrend_id]);
+                if (diff < closest_slope) {
+                    ref_sp = ind_sp;
+                }
+                if (diff < buffer) {
+                    bm->RBCestimation.count_sp_in_buffer[my_category]++;
+                }
+            }
+        }
+        
+        // Now check other categories
+        closest_slopeB = MAXDOUBLE;
+        ref_spB = -1;
+        for (ind_sp = 0; ind_sp < bm->K_num_tot_sp; ind_sp++) {
+            that_category = bm->RBCestimation.RBCspeciesParam[ind_sp][mgt_category_id];
+            if (bm->RBCestimation.RBCspeciesParam[sp][mgt_category_id] != bm->RBCestimation.RBCspeciesParam[ind_sp][mgt_category_id]) {
+                diff = bm->RBCestimation.RBCspeciesParam[sp][CPUEtrend_id] - bm->RBCestimation.RBCspeciesParam[ind_sp][CPUEtrend_id];
+                if (diff < closest_slopeB) {
+                    ref_spB = ind_sp;
+                }
+                if (diff < buffer) {
+                    bm->RBCestimation.count_sp_in_buffer[that_category]++;
+                }
+            }
+        }
+        
+        // Check for absolute closest
+        if (bm->RBCestimation.UseClosest) {
+            // Use closest regardless of management category
+            if ( closest_slope < closest_slopeB ){
+                bm->RBCestimation.RBCspeciesParam[sp][mgt_sp_id] = ref_sp; // Species from the same category
+            } else {
+                bm->RBCestimation.RBCspeciesParam[sp][mgt_sp_id] = ref_spB; // Species from another category
+            }
+            
+            maxTier = mgt_category_id;
+            maxCount = 0;
+            for (itier = 0; itier < K_num_indicator_tiers; itier++ ){
+                if (bm->RBCestimation.count_sp_in_buffer[itier] > maxCount) {
+                    maxCount = bm->RBCestimation.count_sp_in_buffer[itier];
+                    maxTier = itier;
+                }
+            }
+            bm->RBCestimation.RBCspeciesParam[sp][mgt_category_id] = maxTier;
+        } else {
+            // Use closest of own category
+            bm->RBCestimation.RBCspeciesParam[sp][mgt_category_id] = bm->RBCestimation.RBCspeciesParam[sp][init_mgt_category_id];
+            bm->RBCestimation.RBCspeciesParam[sp][mgt_sp_id] = ref_sp;
+        }
+    }
+    
+    /** Align with closest species - Based on Catch and CPUE**/
+    for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+        Util_Init_1D_Int(bm->RBCestimation.count_sp_in_buffer, K_num_indicator_tiers, 0);
+        closest_slope = MAXDOUBLE;
+        ref_sp = -1;
+        buffer = bm->RBCestimation.GradientBuffer * bm->RBCestimation.RBCspeciesParam[sp][CPUEtrend_id];
+        my_category = bm->RBCestimation.RBCspeciesParam[sp][mgt_category_id];
+        
+        // First check only those species of same management type
+        for (ind_sp = 0; ind_sp < bm->K_num_tot_sp; ind_sp++) {
+            if (bm->RBCestimation.RBCspeciesParam[sp][mgt_category_id] == bm->RBCestimation.RBCspeciesParam[ind_sp][mgt_category_id]) {
+                step1 = (bm->RBCestimation.RBCspeciesParam[sp][CPUEtrend_id] - bm->RBCestimation.RBCspeciesParam[ind_sp][CPUEtrend_id]) * (bm->RBCestimation.RBCspeciesParam[sp][CPUEtrend_id] - bm->RBCestimation.RBCspeciesParam[ind_sp][CPUEtrend_id]);
+                step2 = (bm->RBCestimation.RBCspeciesParam[sp][catchtrend_id] - bm->RBCestimation.RBCspeciesParam[ind_sp][catchtrend_id]) * (bm->RBCestimation.RBCspeciesParam[sp][catchtrend_id] - bm->RBCestimation.RBCspeciesParam[ind_sp][catchtrend_id]);
+                diff = sqrt(step1 + step2);
+                if (diff < closest_slope) {
+                    ref_sp = ind_sp;
+                }
+                if (diff < buffer) {
+                    bm->RBCestimation.count_sp_in_buffer[my_category]++;
+                }
+            }
+        }
+        
+        // Now check other categories
+        closest_slopeB = MAXDOUBLE;
+        ref_spB = -1;
+        for (ind_sp = 0; ind_sp < bm->K_num_tot_sp; ind_sp++) {
+            that_category = bm->RBCestimation.RBCspeciesParam[ind_sp][mgt_category_id];
+            if (bm->RBCestimation.RBCspeciesParam[sp][mgt_category_id] != bm->RBCestimation.RBCspeciesParam[ind_sp][mgt_category_id]) {
+                step1 = (bm->RBCestimation.RBCspeciesParam[sp][CPUEtrend_id] - bm->RBCestimation.RBCspeciesParam[ind_sp][CPUEtrend_id]) * (bm->RBCestimation.RBCspeciesParam[sp][CPUEtrend_id] - bm->RBCestimation.RBCspeciesParam[ind_sp][CPUEtrend_id]);
+                step2 = (bm->RBCestimation.RBCspeciesParam[sp][catchtrend_id] - bm->RBCestimation.RBCspeciesParam[ind_sp][catchtrend_id]) * (bm->RBCestimation.RBCspeciesParam[sp][catchtrend_id] - bm->RBCestimation.RBCspeciesParam[ind_sp][catchtrend_id]);
+                diff = sqrt(step1 + step2);
+                if (diff < closest_slopeB) {
+                    ref_spB = ind_sp;
+                }
+                if (diff < buffer) {
+                    bm->RBCestimation.count_sp_in_buffer[that_category]++;
+                }
+            }
+        }
+        
+        // Check for absolute closest
+        if (bm->RBCestimation.UseClosest) {
+            // Use closest regardless of management category
+            if ( closest_slope < closest_slopeB ){
+                bm->RBCestimation.RBCspeciesParam[sp][mgt_sp_id] = ref_sp; // Species from the same category
+            } else {
+                bm->RBCestimation.RBCspeciesParam[sp][mgt_sp_id] = ref_spB; // Species from another category
+            }
+            
+            maxTier = mgt_category_id;
+            maxCount = 0;
+            for (itier = 0; itier < K_num_indicator_tiers; itier++ ){
+                if (bm->RBCestimation.count_sp_in_buffer[itier] > maxCount) {
+                    maxCount = bm->RBCestimation.count_sp_in_buffer[itier];
+                    maxTier = itier;
+                }
+            }
+            bm->RBCestimation.RBCspeciesParam[sp][mgt_category_id] = maxTier;
+        } else {
+            // Use closest of own category
+            bm->RBCestimation.RBCspeciesParam[sp][mgt_category_id] = bm->RBCestimation.RBCspeciesParam[sp][init_mgt_category_id];
+            bm->RBCestimation.RBCspeciesParam[sp][mgt_sp_id] = ref_sp;
+        }
+    }
+    
+    return;
 }
 
 //******************************************************************************

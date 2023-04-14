@@ -610,8 +610,12 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
         { "FLAG_REGIMEYR", Regime_year_assess_id, "Regime_year_assess_", integer_check, 1, SP_IMPACTED },
         { "FLAG_NBLOCK", NblockPattern_id, "NblockPattern_", integer_check, 1, SP_IMPACTED },
         { "FLAG_SRBLOCK", SRBlock_id, "SRBlock_", no_checking, 1, SP_IMPACTED },
-        { "FLAG_REDDEVMIN", assRecDevMinYear_id, "assRecDevMinYear_", integer_check, 1, SP_IMPACTED }
+        { "FLAG_REDDEVMIN", assRecDevMinYear_id, "assRecDevMinYear_", integer_check, 1, SP_IMPACTED },
         
+        { "FLAG_MSASSESS", MultispAssessType_id, "MultispAssessType_", integer_check, 1, SP_IMPACTED },
+        { "FLAG_INDIC_SP", mgt_indicator_id, "mgt_indicator_", integer_check, 1, SP_IMPACTED },
+        { "FLAG_INITMGMT_CAT", init_mgt_category_id, "init_mgt_category_", integer_check, 1, SP_IMPACTED },
+        { "FLAG_INITMGMT_SP", init_mgt_sp_id, "init_mgt_sp_", integer_check, 1, SP_IMPACTED }
 	};
 
 
