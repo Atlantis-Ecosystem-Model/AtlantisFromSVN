@@ -686,15 +686,13 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "assess_share_params", "Whether all stocks assessed for an individual species share same parameters.", "", XML_TYPE_BOOLEAN, "0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "assess_share_params", &bm->assess_share_params);
     
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Num_Sexes", "Number of sexes in the model.", "", XML_TYPE_BOOLEAN, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Num_Sexes", "Number of sexes in the model.", "", XML_TYPE_BOOLEAN, "0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "Num_Sexes", &bm->K_num_sexes);
 
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseSS", "Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0)", "",
-			XML_TYPE_BOOLEAN, "0");
-    
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "AssessDelay", "Length of delay in the assessment process (years from data collection to RBC setting)", "", XML_TYPE_INTEGER, "2");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseSS", "Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0)", "", XML_TYPE_BOOLEAN, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "AssessDelay", "Length of delay in the assessment process (years from data collection to RBC setting)", "", XML_TYPE_INTEGER, "2");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseTierBuffers", "Flag indicating whether using US tier scalars (1) or not (0)", "", XML_TYPE_BOOLEAN, "0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "myTACbuffer", "Scalar applied to RBC in subsequent years of MYTAC multiyear TAC", "", XML_TYPE_BOOLEAN, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "myTACbuffer", "Scalar applied to RBC in subsequent years of MYTAC multiyear TAC", "", XML_TYPE_FLOAT, "0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "myTACperiod", "How long MYTAC multiyear TAC lasts", "", XML_TYPE_INTEGER, "0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "sexratio_cv", "sexratio female component", "", XML_TYPE_FLOAT, "0");
     
@@ -703,7 +701,7 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 			"Seed for operating model selectivity. Set to 0 if want new random no stream for each run", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Iseedx", "Seed for sigmaRs", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Iseedy", "Seed for fake Tier 1", "", XML_TYPE_FLOAT, "0");
-    
+
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSForecastType", "SS Forecast type", "", XML_TYPE_INTEGER, "0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSFscalar", "SS F scalar", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "SSControlRule", "SS Control Rule method", "", XML_TYPE_INTEGER, "0");
@@ -778,22 +776,17 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
         }
     }
     
-    // More tier parameters
+    // More tier parameters - per fleet
     childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "CVs", "CVs", "", "");
-	Parse_File(bm, fp, fileName, childGroupingNode, "DiscardCV", "^discard_cv_", "Discard cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE,
-			Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
-	Parse_File(bm, fp, fileName, childGroupingNode, "CatchCV", "^catch_cv_", "Catch cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE,
-               Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+	Parse_File(bm, fp, fileName, childGroupingNode, "DiscardCV", "^discard_cv_", "Discard cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+	Parse_File(bm, fp, fileName, childGroupingNode, "CatchCV", "^catch_cv_", "Catch cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
 	Parse_File(bm, fp, fileName, childGroupingNode, "EffortCV", "^effort_cv_", "Effort cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE,
                Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
     
 	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "CPUE", "CPUE", "", "");
-	Parse_File(bm, fp, fileName, childGroupingNode, "CPUECV", "^cpue_cv_", "CPUE cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE,
-			Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
-	Parse_File(bm, fp, fileName, childGroupingNode, "CPUEvar", "^cpue_var_", "CPUE variance catchability by fleet", "", XML_TYPE_FLOATARRAY,
-			bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
-	Parse_File(bm, fp, fileName, childGroupingNode, "CPUEcorr", "^cpue_corr_", "CPUE correlation catchability by fleet", "", XML_TYPE_FLOATARRAY,
-			bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+	Parse_File(bm, fp, fileName, childGroupingNode, "CPUECV", "^cpue_cv_", "CPUE cv by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+	Parse_File(bm, fp, fileName, childGroupingNode, "CPUEvar", "^cpue_var_", "CPUE variance catchability by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+	Parse_File(bm, fp, fileName, childGroupingNode, "CPUEcorr", "^cpue_corr_", "CPUE correlation catchability by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
     /*
      Parse_File(bm, fp, fileName, childGroupingNode, "CPUEqmu", "^cpue_qmu_", "CPUE average catchability by fleet", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries,
      TRUE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
@@ -845,8 +838,11 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Nyfuture_id, " number of future years", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Nlen_id, "Number of length bins", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Lbin_id, "size of length bin (cm)", "", XML_TYPE_FLOAT, "0");
+    
+    Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, NumFisheries_id, "flag indicating number of fisheries (metiers) for tiered assessments", "", XML_TYPE_INTEGER, "0");
     Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, NumRegions_id, "flag indicating number of regions for tiered assessments", "", XML_TYPE_INTEGER, "0");
     Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, Nsexes_id, "Number of sexes in assessment", "", XML_TYPE_INTEGER, "0");
+    
     Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, thresh_mat_id, "Maturity trheshold for close kin", "", XML_TYPE_FLOAT, "1.0");
     Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, femsexratio_id, "Sex ratio, female component", "", XML_TYPE_FLOAT, "0.5");
 
@@ -878,9 +874,7 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagSLAdirect_id, "Flag showing if std dev of length at age input directly (1) or not (0)", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, flagWAdirect_id, "Flag showing if weight at age input directly (1) or not (0)", "", XML_TYPE_INTEGER, "0");
     
-    printf("Got here N1\n");
-    
-	// recruitment parameters
+    // recruitment parameters
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, SigmaR1_id, "Std dev recruitment 1 in past", "", XML_TYPE_FLOAT, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, SigmaR2_id, "Std dev recruitment 2", "", XML_TYPE_FLOAT, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, SigmaR_future_id, "sigmaR for future recruitment", "", XML_TYPE_FLOAT, "0");
@@ -891,8 +885,6 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, RecDevFlag_id, "Flag indicating whether historic recruitment deviationss read in (1) or not (0)", "", XML_TYPE_INTEGER, "0");
 	Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, AutoCorRecDev_id, "Flag indicating whether recruitment deviationss are auto-correlated (1) or not (0)", "", XML_TYPE_INTEGER, "0");
     
-    printf("Got here M1\n");
-
     /* Tier rules */
     // tier 1
 	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Tier1", "Tier1", "", "");
@@ -958,9 +950,30 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
     // tier 6
     childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Tier6", "Tier6", "", "");
     Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, TriggerResponseScen_id, "WHat to do if Tier 6 triggered", "", XML_TYPE_INTEGER, "0");
+    
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "NumTriggers", "NumTriggers", "", XML_TYPE_INTEGER, "0");
 	Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "TriggerPoints", "Trigger points versus historical catch levels", "", XML_TYPE_FLOAT);
 
+    printf("Got here to create CK\n");
+    
+    // Close kin parameters
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseCloseKin", "UseCloseKin", "Whether using close kin", XML_TYPE_INTEGER, "4000");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "nTotSamps", "nTotSamps", "Sample size for close kin", XML_TYPE_INTEGER, "4000");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "first_sy", "first_sy", "First year of close kin data collection", XML_TYPE_INTEGER, "0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "last_sy", "last_sy", "Final year of close kin data collection", XML_TYPE_INTEGER, "20");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "first_dy", "first_dy", "When first use close kin data", XML_TYPE_INTEGER, "15");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Nscale", "Nscale", "", XML_TYPE_INTEGER, "1000");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "ThreshPercLost", "ThreshPercLost", "", XML_TYPE_INTEGER, "5");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "samp_power", "samp_power", "", XML_TYPE_INTEGER, "1");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "a_ck_thresh", "a_ck_thresh", "", XML_TYPE_INTEGER, "5");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "a_ck_thresh2", "a_ck_thresh2", "", XML_TYPE_INTEGER, "10");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "a_ck_scalar", "a_ck_scalar", "", XML_TYPE_FLOAT, "10.0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "a_ck_scalar2", "a_ck_scalar2", "", XML_TYPE_FLOAT, "2.0");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "thresh_mat", "thresh_mat", "", XML_TYPE_FLOAT, "0.1");
+    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "HSP_false_neg_loss_rate", "HSP_false_neg_loss_rate", "", XML_TYPE_FLOAT, "0.75");
+
+    printf("Got here to create general arrays\n");
+    
     /* General arrays */
 	Parse_File(bm, fp, fileName, groupingNode, "Ageing_error", "^Ageing_error_", "Ageing error", "", XML_TYPE_FLOATARRAY, bm->K_max_agekey, TRUE,
 			Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
@@ -1004,21 +1017,7 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
     Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, isTriggerSpecies_id, "is a Trigger species for the multispecies rules", "", XML_TYPE_INTEGER, "0");
     Create_RBC_Species_ParamXML(bm, fileName, fp, childGroupingNode, UseRBCAveraging_id, "flag tp indicate RBC averaging", "", XML_TYPE_INTEGER, "0");
 
-    // Close kin parameters
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "nTotSamps", "nTotSamps", "", XML_TYPE_INTEGER, "4000");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "first_sy", "first_sy", "", XML_TYPE_INTEGER, "0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "last_sy", "last_sy", "", XML_TYPE_INTEGER, "20");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "first_dy", "first_dy", "", XML_TYPE_INTEGER, "15");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Nscale", "Nscale", "", XML_TYPE_INTEGER, "1000");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "ThreshPercLost", "ThreshPercLost", "", XML_TYPE_INTEGER, "5");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "samp_power", "samp_power", "", XML_TYPE_INTEGER, "1");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "a_ck_thresh", "a_ck_thresh", "", XML_TYPE_INTEGER, "5");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "a_ck_thresh2", "a_ck_thresh2", "", XML_TYPE_INTEGER, "10");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "a_ck_scalar", "a_ck_scalar", "", XML_TYPE_FLOAT, "10.0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "a_ck_scalar2", "a_ck_scalar2", "", XML_TYPE_FLOAT, "2.0");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "thresh_mat", "thresh_mat", "", XML_TYPE_FLOAT, "0.1");
-    Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "HSP_false_neg_loss_rate", "HSP_false_neg_loss_rate", "", XML_TYPE_FLOAT, "0.75");
-
+    printf("Leaving create\n");
 }
 
 void assessmentParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {

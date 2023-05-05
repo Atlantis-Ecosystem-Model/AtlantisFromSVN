@@ -672,6 +672,9 @@ void Calculate_Turbid_Effects(MSEBoxModel *bm, FILE *llogfp) {
         }
     }
     
+    if (verbose > 0)
+        printf("Completed Calculate_Turbid_Effects\n");
+    
     return;
 }
 
@@ -824,6 +827,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
     
     /* Check for desired cohorts for each fishery */
 	if (bm->flag_fisheries_on) {
+        
+        if (verbose > 0)
+            printf("Doing desired chrt check\n");
+
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == TRUE) {
 				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
@@ -871,20 +878,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
     	}
 	}
 	**/
-    
-    if ((bm->TofY > 212) && (bm->TofY < 260)) {
-        for (ij = 0; ij < bm->nbox; ij++) {
-            if (bm->boxes[ij].type != BOUNDARY) {
-                for (k = 0; k < bm->boxes[ij].nz; k++) {
-                    for (n = 0; n < FunctGroupArray[35].numCohortsXnumGenes; n++) {
-                        den = FunctGroupArray[35].NumsTracers[n];
-
-                        fprintf(llogfp, "START Time: %e, %s-%d box%d-%d den: %e (vs totden: %e)\n", bm->dayt, FunctGroupArray[35].groupCode, n, ij, k, bm->boxes[ij].tr[k][den], totden[35][n]);
-                    }
-                }
-            }
-        }
-    }
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         

@@ -2345,6 +2345,7 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				case RecDevFlag_id:
 				case AutoCorRecDev_id:
                 case AssessStart_id:
+                case NumFisheries_id:
                 case NumRegions_id:
                 case Nsexes_id:
                 case TriggerResponseScen_id:

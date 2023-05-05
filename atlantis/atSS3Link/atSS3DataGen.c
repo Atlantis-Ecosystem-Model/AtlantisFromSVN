@@ -74,7 +74,6 @@ void GenData(MSEBoxModel *bm, int groupIndex, int yearIndex) {
 
         // fishery length and age data
         GetFishLength_n_AgeData(bm, groupIndex, yearIndex);
-        GetCloseKinNum(bm, groupIndex, yearIndex);
 
         printf("Find enviro data - %s\n", FunctGroupArray[groupIndex].groupCode);
 
@@ -82,7 +81,8 @@ void GenData(MSEBoxModel *bm, int groupIndex, int yearIndex) {
         GetEnviroData(bm, groupIndex, yearIndex);
         
         // get close kin data if required
-        if(FunctGroupArray[groupIndex].isCloseKin) {
+        if(bm->CloseKinEst->UseCloseKin && FunctGroupArray[groupIndex].isCloseKin) {
+            GetCloseKinNum(bm, groupIndex, yearIndex);
             CKsimulator(bm, groupIndex, yearIndex);
             bm->CloseKinEst[groupIndex].nCKsampled++;
         }
@@ -661,12 +661,13 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr) {
 	int Nsexes = bm->K_num_sexes;
     int NageVec = Nages+1;
     int NlenVec = Nlen;
-
-	double tempsum;
+    double tempsum;
     int a_id = 0;  // For use with propvec and newvec
     int l_id = 1;
-	//double Nsex_samp = 1;
+    //double Nsex_samp = 1;
     vecsize = Nfleets * Nregions * Nsexes;
+
+    printf("Doing GetFishLength_n_AgeData\n");
     
     Util_Init_4D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].rawdata, Nfleets, Nregions, bm->K_num_sexes, 3, 0.0);   // So data type by sex by region by fleet
     Util_Init_5D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].rawsizedata, Nfleets, Nregions, bm->K_num_sexes, Ncohorts, 3, 0.0);   // So size data type by age by sex by region by fleet
@@ -1178,8 +1179,11 @@ void GetAgeProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int 
 //*****************************************************************************
 void GetCloseKinNum(MSEBoxModel *bm, int groupIndex, int iyr) {
     double samplesize = FunctGroupArray[groupIndex].speciesParams[samplesize_id];
-    double sex_ratio = bm->RBCestimation.RBCspeciesParam[groupIndex][femsexratio_id] * drandom(-bm->RBCestimation.sexratio_cv, bm->RBCestimation.sexratio_cv);
+    double sexratio_var = drandom(-bm->RBCestimation.sexratio_cv, bm->RBCestimation.sexratio_cv);
+    double sex_ratio = bm->RBCestimation.RBCspeciesParam[groupIndex][femsexratio_id] * (1.0 + sexratio_var);
     int ns, a;
+    
+    printf("Doing GetCloseKinNum\n");
 
     for (ns = 0; ns < FunctGroupArray[groupIndex].numStocks; ns++){
         for (a = 0; a < bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id]; a++){

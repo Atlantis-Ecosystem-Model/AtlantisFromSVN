@@ -682,6 +682,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(RBCParamStrings[Nyfuture_id], "%s", "Nyfuture_");
 	sprintf(RBCParamStrings[Nlen_id], "%s", "Nlen_");
 	sprintf(RBCParamStrings[Lbin_id], "%s", "Lbin_");
+    sprintf(RBCParamStrings[NumFisheries_id], "%s", "NumFisheries_");    
     sprintf(RBCParamStrings[thresh_mat_id], "%s", "thresh_mat_");
     sprintf(RBCParamStrings[femsexratio_id], "%s", "femsexratio_");
 

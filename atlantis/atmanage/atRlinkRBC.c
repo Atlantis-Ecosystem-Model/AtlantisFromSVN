@@ -47,8 +47,9 @@ FILE * initMetierFile(MSEBoxModel *bm) {
     char *fname = "Metier.dat";
 
     /* Create file */
-    if ((fp = Util_fopen(bm, fname, "w")) == NULL)
+    if ((fp = Util_fopen(bm, fname, "w")) == NULL) {
         quit("initMetierFile: Can't open %s\n", fname);
+    }
 
     /* File content - nothing yet as added in another routine */
 
@@ -141,9 +142,9 @@ void writeMetierFile(MSEBoxModel *bm, int year, FILE *fid) {
     fprintf(fid, "# Which fleet related to which metier\n");
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         if (FunctGroupArray[sp].isAssessed == TRUE) {
-            for (m = 0; m < bm->RBCestimation.Nmetiers; m++) {
+            for (m = 0; m < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; m++) {
                 fprintf(fid, "%d", bm->RBCestimation.speciesMetierToRPFleet[sp][m]);
-                if ((sp == bm->RBCestimation.Lastsp) && (m == (bm->RBCestimation.Nmetiers - 1))) {
+                if ((sp == bm->RBCestimation.Lastsp) && (m == (bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id] - 1))) {
                     fprintf(fid, "\n");
                 } else {
                     fprintf(fid, " ");
@@ -151,12 +152,12 @@ void writeMetierFile(MSEBoxModel *bm, int year, FILE *fid) {
             }
         }
     }
-    fprintf(fid, "# Which metiers related to which fleets\n");
+    fprintf(fid, "# Which metiers related to which fleets - fleet codes in metier order - for the number of fleets recognised as active for that fishery in the assessment\n");
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         if (FunctGroupArray[sp].isAssessed == TRUE) {
-            for (m = 0; m < bm->RBCestimation.Nmetiers; m++) {
+            for (m = 0; m < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; m++) {
                 fprintf(fid, "%d", bm->RBCestimation.speciesRPFleetToMetier[m][sp]);
-                if ((sp == bm->RBCestimation.Lastsp) && (m == (bm->RBCestimation.Nmetiers - 1))) {
+                if ((sp == bm->RBCestimation.Lastsp) && (m == (bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id] - 1))) {
                     fprintf(fid, "\n");
                 } else {
                     fprintf(fid, " ");
@@ -170,11 +171,11 @@ void writeMetierFile(MSEBoxModel *bm, int year, FILE *fid) {
         for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
             Nregions = (int)(bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]);
             if (FunctGroupArray[sp].isAssessed == TRUE) {
-                for (m = 0; m < bm->RBCestimation.Nmetiers; m++) {
+                for (m = 0; m < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; m++) {
                     for (nreg = 0; nreg < Nregions ; nreg++){
                         nf = bm->RBCestimation.speciesMetierToThisFleet[sp][m];
                         fprintf(fid, "%e", bm->RBCestimation.RBCspeciesArray[sp].CatchData[nf][nreg][yr]);
-                        if ((sp == bm->RBCestimation.Lastsp) && (m == (bm->RBCestimation.Nmetiers - 1))) {
+                        if ((sp == bm->RBCestimation.Lastsp) && (m == (bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id] - 1))) {
                             fprintf(fid, "\n");
                         } else {
                             fprintf(fid, " ");
@@ -268,7 +269,7 @@ void Read_PGMSY_output(MSEBoxModel *bm, int year, FILE *llogfp) {
                 bm->RBCestimation.RBCspeciesParam[spID][RBCest_id] = values[1];
             }
             // Assign metier catches
-            for (m = 0; m < bm->RBCestimation.Nmetiers; m++) {
+            for (m = 0; m < bm->RBCestimation.RBCspeciesParam[spID][NumFisheries_id]; m++) {
                 nf = bm->RBCestimation.speciesRPFleetToMetier[m][spID];
                 bm->RBCestimation.Catch_by_Metier[spID][year][i][nf] = values[2+m];
             }
@@ -295,7 +296,7 @@ void Read_PGMSY_output(MSEBoxModel *bm, int year, FILE *llogfp) {
                 bm->RBCestimation.RBCspeciesParam[sp][RBCest_id] = AveRBC;
                 
                 /*
-                for (m = 0; m < bm->RBCestimation.Nmetiers; m++) {
+                for (m = 0; m < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; m++) {
                     fprintf(bm->logFile, "Time: %e year: %d yr: %d %s m: %d\n", bm->dayt, year, yr, FunctGroupArray[sp].groupCode, m);
                  }
                  */
@@ -329,7 +330,7 @@ void Do_PGMSY_R(MSEBoxModel *bm, int year, FILE *llogfp) {
     int idR = 0;
 
     /* Create directory */
-    sprintf(dirname, "MultispeciesAssessment_sim_%d_year_%d", bm->RBCestimation.sim, year);
+    sprintf(dirname, "%s/MultispeciesAssessment_sim_%d_year_%d", bm->destFolder, bm->RBCestimation.sim, year);
     ret = mkdir(dirname, S_IRWXU);
     
     if (ret == -1) {
@@ -360,6 +361,7 @@ void Do_PGMSY_R(MSEBoxModel *bm, int year, FILE *llogfp) {
     
     /* multiSpeciesAssess_R.bat */
     if(!bm->metierFile) {
+        printf("Attempting to create MetierFile in %s\n", dirname);
         bm->metierFile = initMetierFile(bm);
     }
     writeMetierFile(bm, year, bm->metierFile);
@@ -381,7 +383,7 @@ void Do_PGMSY_R(MSEBoxModel *bm, int year, FILE *llogfp) {
     if (ret < 0)
         quit("Do_PGMSY_R: chdir change of directory to %s not successful\n", bm->destFolder);
     else
-        printf("Do_PGMSY_R: chdir change of directory to %s successful", bm->destFolder);
+        printf("Do_PGMSY_R: chdir change of directory to %s successful\n", bm->destFolder);
 
     
     printf("PGMSY.R finished\n");

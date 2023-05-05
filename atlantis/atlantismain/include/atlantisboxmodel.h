@@ -1115,6 +1115,7 @@ typedef enum {
     byproduct_tier,
     bycatch_tier,
     TEP_tier,            // For species such as whales etc - needed for ERA and indicator based approaches
+    ecol_significant_tier, 
     irrelevant_tier,     // For species such as plankton etc - needed for ERA and indicator based approaches
     K_num_indicator_tiers
 } TIER_LEVELS;
@@ -2988,6 +2989,7 @@ typedef struct {
 } RBCstructure;
 
 typedef struct {
+    int UseCloseKin;      /* Whetehr use close kin */
     int nTotSamps;          //4000
     //int Nstocks;            // Assued number of stocks for close kin calculations
     int first_sy;           //2016
@@ -3010,7 +3012,7 @@ typedef struct {
     
 
     double *fec_expo_s;      // size Nsexes
-    double **fec_sa;         // size MaxAge, Nsexes   // eclare in this order at intialisation
+    double **fec_sa;         // size MaxAge, Nsexes   - declare in this order at intialisation
     
     double *lengths;         // size Nlen
     double *mature;          // size Nlen

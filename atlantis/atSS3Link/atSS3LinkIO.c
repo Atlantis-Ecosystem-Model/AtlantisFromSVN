@@ -2105,7 +2105,7 @@ void WriteSSCtl(MSEBoxModel *bm, FILE *fid, int sp, int maxyr) {
     fprintf(fid, "#_Pattern Discard Male Special\n");
     for (i = 0; i < (bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id] + bm->RBCestimation.RBCspeciesParam[sp][NumSurvey_id]); i++){
         if (i < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]) {
-            if (bm->RBCestimation.speciesRPFleetToMetier[f][sp+1] > -1) {
+            if (bm->RBCestimation.speciesRPFleetToMetier[i][sp+1] > -1) {
                 fprintf(fid, "%d  0  0  0  # FLEET %d in metier %s", (int)(bm->RBCestimation.RBCspeciesParam[sp][Agesel_Pattern_id]), i, FisheryArray[i].fisheryCode);
             } else {
                 fprintf(fid, "%d  0  0  0  # FLEET %d in metier", (int)(bm->RBCestimation.RBCspeciesParam[sp][Agesel_Pattern_id]), i);

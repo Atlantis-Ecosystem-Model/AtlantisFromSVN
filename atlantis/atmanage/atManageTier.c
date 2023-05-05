@@ -3460,7 +3460,7 @@ void Apply_RBC_Buffers(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
             break;
         case sp_rollover:
             if (buff_yr > 0) {
-                RBC = pow(bm->RBCestimation.myTACbuffer, buff_yr) * bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
+                RBC = pow((1.0 - bm->RBCestimation.myTACbuffer), buff_yr) * bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
             } else {
                 RBC = bm->RBCestimation.RBCspeciesParam[species][RBCest_id];
             }
@@ -3484,39 +3484,44 @@ void Apply_RBC_Buffers(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 void DoMultiStockAssessment(MSEBoxModel *bm, int year, FILE *llogfp){
     int species;
     
-    // Do PGMSY assessment across species
-    if (bm->PGMSY_on) {
+    //if(bm->RBCestimation.RBCspeciesParam[species][AssessStart_id] > year) {
+        // Do nothing as no assessments running
+    //} else {
+        
+        // Do PGMSY assessment across species
+        if (bm->PGMSY_on) {
 #ifdef RASSESS_LINK_ENABLED
-        Do_PGMSY_R(bm, year, llogfp);
+            Do_PGMSY_R(bm, year, llogfp);
 #endif
-    }
-    
-    if (year == bm->RBCestimation.ReviewYr) {
-        Check_Indicator_Links(bm, year);
-        bm->RBCestimation.ReviewYr = year + bm->RBCestimation.ReviewPeriod;
-    }
-    
-    for (species = 0; species < bm->K_num_tot_sp; species++) {
-        int assessType = (int) (bm->RBCestimation.RBCspeciesParam[species][MultispAssessType_id]);
-    
-        switch(assessType) {
-            case MultiSpProd:
-                // Need to add call to multispecies production model
-                break;
-            case IndicatorSp:
-            case IndicatorSpPGMSY:
-                // Indicator species assessed in main tier code, this spot does the non indicator species
-                CalculateNonIndicatorRBC(bm, species, bm->RBCestimation.sim, year);
-                break;
-            case PGMSY:
-            default: // Do nothing (when set to 0 or PGMSY as have flow through from PGMSY)
-                break;
         }
     
+        if (year == bm->RBCestimation.ReviewYr) {
+            Check_Indicator_Links(bm, year);
+            bm->RBCestimation.ReviewYr = year + bm->RBCestimation.ReviewPeriod;
+        }
     
-        // Store the results - do we need separate loops for this?
-        Evaluation(bm, species, year, llogfp, bm->tierRBCfp);
-    }
+        for (species = 0; species < bm->K_num_tot_sp; species++) {
+            int assessType = (int) (bm->RBCestimation.RBCspeciesParam[species][MultispAssessType_id]);
+    
+            switch(assessType) {
+                case MultiSpProd:
+                    // Need to add call to multispecies production model
+                    break;
+                case IndicatorSp:
+                case IndicatorSpPGMSY:
+                    // Indicator species assessed in main tier code, this spot does the non indicator species
+                    CalculateNonIndicatorRBC(bm, species, bm->RBCestimation.sim, year);
+                    break;
+                case PGMSY:
+                default: // Do nothing (when set to 0 or PGMSY as have flow through from PGMSY)
+                    break;
+            }
+    
+    
+            // Store the results - do we need separate loops for this?
+            Evaluation(bm, species, year, llogfp, bm->tierRBCfp);
+        }
+    //}
     
     return;
 }
