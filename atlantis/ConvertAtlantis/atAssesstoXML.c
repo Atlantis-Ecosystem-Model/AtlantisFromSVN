@@ -774,6 +774,8 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
             sprintf(nameString, "RAssessRscriptName%d", nf);
             Util_XML_Parse_Create_Node(fp, fileName, groupingNode, nameString, "Base of name for R script", "", XML_TYPE_STRING, "");
         }
+        
+        Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "PGMSYlinks", "Metier links for PGMSY", "", XML_TYPE_INTEGER);
     }
     
     // More tier parameters - per fleet
@@ -954,8 +956,6 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "NumTriggers", "NumTriggers", "", XML_TYPE_INTEGER, "0");
 	Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "TriggerPoints", "Trigger points versus historical catch levels", "", XML_TYPE_FLOAT);
 
-    printf("Got here to create CK\n");
-    
     // Close kin parameters
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "UseCloseKin", "UseCloseKin", "Whether using close kin", XML_TYPE_INTEGER, "4000");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "nTotSamps", "nTotSamps", "Sample size for close kin", XML_TYPE_INTEGER, "4000");
@@ -971,8 +971,6 @@ void TierAssessmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "a_ck_scalar2", "a_ck_scalar2", "", XML_TYPE_FLOAT, "2.0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "thresh_mat", "thresh_mat", "", XML_TYPE_FLOAT, "0.1");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "HSP_false_neg_loss_rate", "HSP_false_neg_loss_rate", "", XML_TYPE_FLOAT, "0.75");
-
-    printf("Got here to create general arrays\n");
     
     /* General arrays */
 	Parse_File(bm, fp, fileName, groupingNode, "Ageing_error", "^Ageing_error_", "Ageing error", "", XML_TYPE_FLOATARRAY, bm->K_max_agekey, TRUE,

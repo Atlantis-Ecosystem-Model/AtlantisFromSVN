@@ -34,14 +34,14 @@ WARN += -Warray-bounds
 #WARN += -Werror
 
 # Comment out for Mac
-#WARN += -Wunused-but-set-variable
-#WARN += -Wno-error=unused-but-set-variable
-#WARN += -Wformat-overflow
+WARN += -Wunused-but-set-variable
+WARN += -Wno-error=unused-but-set-variable
+WARN += -Wformat-overflow
 
 # Needed for Docker (uncomment if commented out)
-#WARN += -Wno-error=misleading-indentation
-#WARN += -Wno-error=unused-but-set-variable
-#WARN += -Wno-error=implicit-function-declaration
+WARN += -Wno-error=misleading-indentation
+WARN += -Wno-error=unused-but-set-variable
+WARN += -Wno-error=implicit-function-declaration
 
 # Comment out to run Docker - needed on Mac
 #WARN += -Wno-error=pointer-bool-conversion

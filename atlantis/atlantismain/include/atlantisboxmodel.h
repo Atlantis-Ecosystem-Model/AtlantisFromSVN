@@ -1320,6 +1320,7 @@ typedef enum {
 #define use_gear 5
 
 /* Multispecies assessment types */
+#define SingleSpOnly 0
 #define PGMSY 1
 #define IndicatorSpPGMSY 2  // PGMSY must be the first two due to way sets PGMSY_on in atassessParamIO.c
 #define IndicatorSp 3
@@ -1677,6 +1678,7 @@ typedef enum {
     estCV_id, /* FLag indicating broken stick perfect knowledge bias typew */
     estBias_id, /* FLag indicating broken stick perfect knowledge error level typew */
 	coType_id,
+    done_Co_sp_id,
 	isbiogenhab_id,
 	Age50pcntV_id,
 	Age95pcntV_id,
@@ -2899,6 +2901,7 @@ typedef struct {
 
     double sexratio_cv; /* Sexratio - female component */
     
+    int earliestYr; /* Earliest yar of a multispecies assessment */
     int ReviewPeriod; /* Review period for indicator species */
     int ReviewYr;  /* Year review happening - updated within the run */
     int TriggerCheckPeriod;  /* Period of time over which Trigger criteria checked (i.e. length of "longterm" reference period) */
@@ -2977,7 +2980,6 @@ typedef struct {
     
     int **speciesMetierToRPFleet;
     int **speciesRPFleetToMetier;
-    int **speciesMetierToThisFleet;
     int *MULTISPestIDs;
     int *count_sp_in_buffer;
     
@@ -4222,6 +4224,8 @@ typedef struct {
     int flagagecheck; /**< Flag check age structure when reporting on size of vertebrates (flagchecksize) */
     int flagdietcheck; /**< Flag indicating whether want to output detailed diets */
     int flagenviro_warn; /**< Flag indicating that whether want earnings anout environmental constraints on movement recorded to the logfile */
+    int flagenviro_displace; /**< Flag indicating whether environment displaces the species or allows it to disappear */
+    int flagenviro_kill; /**< Flag indicating whether environment displaces the species or allows it to disappear */
     int flag_mig_in_bioindx; /**< Whether to include biomass from migration arrays */
 
 	/*@{*/
@@ -5205,6 +5209,7 @@ typedef struct {
 	double *estBo; /* Array for virgn biomass estimates for pseudo assessment */
 	double **tassPatchy; /* String of gaps between samples (for patchy sampling) */
 	int pseudo_assess; /* Flag indicating whether using pseudo assessments */
+    int do_sumB_HCR; /* Whether the harvest control rule applies to the sum of the guild rather than per species */
 
 	/**@name
 	 * Assessment model parameters

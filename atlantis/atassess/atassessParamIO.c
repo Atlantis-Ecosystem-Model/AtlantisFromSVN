@@ -583,7 +583,6 @@ void readRAssessFlagXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
  */
 int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
     int sp;
-    int earliestYr = MAXINT;
 	xmlDocPtr inputDoc;
 	inputDoc = xmlReadFileDestFolder(bm->destFolder, filename, NULL, 0);
 
@@ -636,15 +635,18 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
 	}
     
     if (bm->useMultispAssess) {
+        bm->RBCestimation.earliestYr = MAXINT;
         for(sp=0; sp<bm->K_num_tot_sp; sp++){
             if (FunctGroupArray[sp].speciesParams[MultispAssessType_id] < (IndicatorSpPGMSY + 1)) {
                 bm->PGMSY_on = TRUE;
+                // Make sure the R file is in place
+                
             }
-            if (bm->RBCestimation.RBCspeciesParam[sp][AssessStart_id] < earliestYr) {
-                earliestYr = bm->RBCestimation.RBCspeciesParam[sp][AssessStart_id];
+            if ((FunctGroupArray[sp].isFished == TRUE)  && (bm->RBCestimation.RBCspeciesParam[sp][AssessStart_id] < bm->RBCestimation.earliestYr)) {
+                bm->RBCestimation.earliestYr = bm->RBCestimation.RBCspeciesParam[sp][AssessStart_id];
             }
         }
-        bm->RBCestimation.ReviewYr = earliestYr;
+        bm->RBCestimation.ReviewYr = bm->RBCestimation.earliestYr;
     }
     
 	/* Shutdown libxml */
@@ -1065,7 +1067,6 @@ void readKeyTierParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
     bm->CloseKinEst->thresh_mat = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "thresh_mat");
     bm->CloseKinEst->HSP_false_neg_loss_rate = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "HSP_false_neg_loss_rate");
 
-    
 }
 
 
@@ -1129,6 +1130,11 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
             sprintf(nameString, "RAssessRscriptName%d", nf);
             Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, 1, groupingNode, nameString, bm->RAssessRscriptName[nf]);
         }
+        
+        if(Util_XML_Read_Array_Integer(ATLANTIS_ATTRIBUTE, fileName, groupingNode, integer_check, "PGMSYlinks", &PGMSYLinksInputs, bm->K_num_fisheries) == FALSE){
+            quit("Error: Unable to read parameter 'PGMSYlinks' from input file %s\n", fileName);
+        }
+
     }
 
 	/* Should change these all to check on if we are doing tier assessment for group instead of if they are being fished.

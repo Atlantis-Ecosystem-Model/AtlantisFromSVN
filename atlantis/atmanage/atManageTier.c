@@ -3477,6 +3477,28 @@ void Apply_RBC_Buffers(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 }
 
 /********************************************************************************************************
+ * \brief  Do PGMSY assessment across species
+ *
+ *  Routine to call PGMSY R scripts
+ */
+void Call_PGMSY(MSEBoxModel *bm, int year, FILE *llogfp){
+    int species;
+
+    if(bm->RBCestimation.earliestYr > year) {
+       // Do nothing as no assessments running yet
+    } else {
+#ifdef RASSESS_LINK_ENABLED
+        
+        printf("Attempting to run PGMSY as year: %d and earliestYr: %d\n", year, bm->RBCestimation.earliestYr);
+        
+        Do_PGMSY_R(bm, year, llogfp);
+#endif
+    }
+    
+    return;
+}
+
+/********************************************************************************************************
  * \brief  Do multispecies assessment and get updated TAC
  *
  *  Routine to do the specified muiltspecies assessment adjustments
@@ -3484,16 +3506,9 @@ void Apply_RBC_Buffers(MSEBoxModel *bm, int species, int year, FILE *llogfp) {
 void DoMultiStockAssessment(MSEBoxModel *bm, int year, FILE *llogfp){
     int species;
     
-    //if(bm->RBCestimation.RBCspeciesParam[species][AssessStart_id] > year) {
-        // Do nothing as no assessments running
-    //} else {
-        
-        // Do PGMSY assessment across species
-        if (bm->PGMSY_on) {
-#ifdef RASSESS_LINK_ENABLED
-            Do_PGMSY_R(bm, year, llogfp);
-#endif
-        }
+    if(bm->RBCestimation.earliestYr > year) {
+        // Do nothing as no assessments running yet
+    } else {
     
         if (year == bm->RBCestimation.ReviewYr) {
             Check_Indicator_Links(bm, year);
@@ -3513,6 +3528,7 @@ void DoMultiStockAssessment(MSEBoxModel *bm, int year, FILE *llogfp){
                     CalculateNonIndicatorRBC(bm, species, bm->RBCestimation.sim, year);
                     break;
                 case PGMSY:
+                case SingleSpOnly:
                 default: // Do nothing (when set to 0 or PGMSY as have flow through from PGMSY)
                     break;
             }
@@ -3521,7 +3537,7 @@ void DoMultiStockAssessment(MSEBoxModel *bm, int year, FILE *llogfp){
             // Store the results - do we need separate loops for this?
             Evaluation(bm, species, year, llogfp, bm->tierRBCfp);
         }
-    //}
+    }
     
     return;
 }

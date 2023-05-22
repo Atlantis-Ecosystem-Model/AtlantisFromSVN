@@ -27,6 +27,7 @@
 
 /* Parameter arrays */
 int    *InOffshorei = 0;
+int    *PGMSYLinksInputs = 0;
 
 double **detrit_import = 0;
 double ****dietpref = 0;

@@ -1429,7 +1429,7 @@ void Assess_Pseudo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp) {
 
 	/* Biomass - in wet weight */
 	bm->NAssess[sp][est_med_stock_id] = bm->totfishpop[sp] * bm->X_CN * mg_2_tonne;
-	bm->estinitpop[sp] = bm->estBo[sp];
+	bm->estinitpop[sp] = bm->estBo[sp];  // Asumes estBo input in tonnes
 
 	if (bm->debug == debug_assess)
 		fprintf(ofp, "Time: %e %s stock: %e Bo: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->NAssess[sp][est_med_stock_id], bm->estinitpop[sp]);

@@ -1863,7 +1863,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
     for (sp = 0; sp < bm->K_num_tot_sp + 1; sp++) {
 		bm->totinitpop[sp] = bm->totbiom[sp];
 		if (sp < bm->K_num_tot_sp)
-			bm->estinitpop[sp] = bm->totbiom[sp];
+			bm->estinitpop[sp] = bm->totbiom[sp] * bm->X_CN * mg_2_tonne;
 		if (sp == bm->K_num_tot_sp || ((FunctGroupArray[sp].isDetritus == TRUE || (FunctGroupArray[sp].isDetritus == FALSE
 				&& (int) (FunctGroupArray[sp].speciesParams[flag_id]))))) {
 			fprintf(llogfp, "Time: %e, species %s virgin biomass is %f t\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->totinitpop[sp] * bm->X_CN

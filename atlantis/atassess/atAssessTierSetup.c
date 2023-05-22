@@ -46,6 +46,10 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
     bm->RBCestimation.nFuture = (int)(4 + (bm->tstop / 86400) / 365);  // As can't project beyond end of run but buffer for year+2 etc
     nFuture = bm->RBCestimation.nFuture;
     
+    bm->RBCestimation.speciesMetierToRPFleet = Util_Alloc_Init_2D_Int(bm->K_num_fisheries, bm->K_num_tot_sp, 0);
+    bm->RBCestimation.speciesRPFleetToMetier = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, bm->K_num_fisheries, 0);
+    bm->RBCestimation.metierArray = (METarrays *) malloc(sizeof(METarrays) * (unsigned long int)bm->K_num_fisheries);
+    
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
         
         printf("Doing Tier_Assessment_Allocate for %s\n", FunctGroupArray[groupIndex].groupCode);
@@ -70,7 +74,7 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
 		nYears = nFuture + nPast;
         if (nYears > maxNYears)
             maxNYears = nYears;
-
+        
         bm->RBCestimation.RBCspeciesParam[groupIndex][Nyears_id] = nYears;
 		bm->RBCestimation.RBCspeciesParam[groupIndex][MaxYr_id] = nYears;
         bm->RBCestimation.RBCspeciesParam[groupIndex][AccumAge_id] = bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] + ceil(bm->RBCestimation.RBCspeciesParam[groupIndex][MaxAge_id] / 4.0); // accumulator age used in SS
@@ -103,6 +107,9 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
         /* Exploitation-related quantities */
         bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
         bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg+1, bm->K_num_fisheries, 0.0);  // +1 so have sum over all regions
+        
+        fprintf(bm->logFile,"%s using nYears: %d regions: %d fisheries: %d\n", FunctGroupArray[groupIndex].groupCode, nYears, bm->K_num_reg+1, bm->K_num_fisheries);
+        
         bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
         bm->RBCestimation.RBCspeciesArray[groupIndex].EffortData = Util_Alloc_Init_3D_Double(nYears, bm->K_num_reg+1, bm->K_num_fisheries, 0.0);  // +1 so have sum over all regions
         bm->RBCestimation.RBCspeciesArray[groupIndex].EnviroData = Util_Alloc_Init_2D_Double(nYears, bm->K_num_reg+1, 0.0);  // +1 so have sum over all regions
@@ -269,9 +276,6 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
         bm->RBCestimation.RBCspeciesArray[groupIndex].Blocks = Util_Alloc_Init_2D_Double(bm->K_max_BlockPattern, bm->RBCestimation.RBCspeciesParam[groupIndex][NblockPattern_id], 0.0);
         
         bm->RBCestimation.RBCspeciesArray[groupIndex].discfleet = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0);
-        bm->RBCestimation.speciesMetierToRPFleet = Util_Alloc_Init_2D_Int(bm->RBCestimation.Nmetiers, bm->K_num_tot_sp, 0);
-        bm->RBCestimation.speciesRPFleetToMetier = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, bm->RBCestimation.Nmetiers, 0);
-        
         bm->RBCestimation.RBCspeciesArray[groupIndex].initialEquilCatch = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
         bm->RBCestimation.RBCspeciesArray[groupIndex].R02 = Util_Alloc_Init_1D_Double(Nregions, 0.0);
         bm->RBCestimation.RBCspeciesArray[groupIndex].SSHsteep = Util_Alloc_Init_1D_Double(Nregions, 0.0);
@@ -286,7 +290,7 @@ int Tier_Assessment_Allocate(MSEBoxModel *bm) {
     
     bm->RBCestimation.MULTISPestIDs = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
     bm->RBCestimation.Catch_by_Metier = Util_Alloc_Init_4D_Double(bm->K_num_fisheries, maxNYears, maxNYears, bm->K_num_tot_sp, 0.0);
-    
+
     printf("Completed Tier_Assessment_Allocate\n");
     
 	return 0;
@@ -508,6 +512,11 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
     free1d(bm->RBCestimation.catchwghtCPUE);
     free1d(bm->RBCestimation.catchwght);
     i_free1d(bm->RBCestimation.count_sp_in_buffer);
+    
+    if(bm->RBCestimation.speciesMetierToRPFleet)
+        i_free2d(bm->RBCestimation.speciesMetierToRPFleet);
+    if(bm->RBCestimation.speciesRPFleetToMetier)
+        i_free2d(bm->RBCestimation.speciesRPFleetToMetier);
     
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
         tier = (int) (FunctGroupArray[groupIndex].speciesParams[tier_id]);
@@ -809,10 +818,6 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
             i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].NblockperPatt);
         if(bm->RBCestimation.RBCspeciesArray[groupIndex].discfleet)
             i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].discfleet);
-        if(bm->RBCestimation.speciesMetierToRPFleet)
-            i_free2d(bm->RBCestimation.speciesMetierToRPFleet);
-        if(bm->RBCestimation.speciesRPFleetToMetier)
-            i_free2d(bm->RBCestimation.speciesRPFleetToMetier);
 
         if(bm->RBCestimation.Catch_by_Metier)
             free4d(bm->RBCestimation.Catch_by_Metier);
@@ -838,7 +843,8 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
 	if (bm->RBCestimation.RBCspeciesParam)
 		free2d(bm->RBCestimation.RBCspeciesParam);
     
-
+    if (bm->RBCestimation.metierArray)
+        free(bm->RBCestimation.metierArray);
 
 	return 0;
 }
@@ -1089,7 +1095,7 @@ void SetUpBiology(MSEBoxModel *bm, int species)
         bm->RBCestimation.RBCspeciesArray[species].AgeN[j] = ssize;
         bm->RBCestimation.RBCspeciesArray[species].LengthN[j] = ssize;
         
-        fprintf(bm->logFile, "%s %d has samplesize %d (AgeN: %d, LengthN: %d", FunctGroupArray [species].groupCode, j, ssize, bm->RBCestimation.RBCspeciesArray[species].AgeN[j], bm->RBCestimation.RBCspeciesArray[species].LengthN[j]);
+        fprintf(bm->logFile, "%s %d has samplesize %d (AgeN: %d, LengthN: %d\n", FunctGroupArray [species].groupCode, j, ssize, bm->RBCestimation.RBCspeciesArray[species].AgeN[j], bm->RBCestimation.RBCspeciesArray[species].LengthN[j]);
     }
 }
 
@@ -1306,22 +1312,28 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
     int nLen, nt;
     int Nregions;
     int Ntriggers;
+    int Nfleet;
     
     bm->RBCestimation.LastMetier = -1;
     bm->RBCestimation.sim = 0; // In theory could loop over but deterministic so won't bother
 
+    printf("Nmetiers %d\n", bm->RBCestimation.Nmetiers);
+    
 	/* Transfer data from Atlantis data structures into RBC data structures */
 	for (groupIndex = 0; groupIndex < bm->K_num_tot_sp; groupIndex++) {
         
-        if (FunctGroupArray[groupIndex].isFished == TRUE) {
+        if (FunctGroupArray[groupIndex].isAssessed == TRUE) {
             bm->RBCestimation.Lastsp = groupIndex;
         }
+        fprintf(bm->logFile,"Lastsp is %s\n", FunctGroupArray[bm->RBCestimation.Lastsp].groupCode);
         
         printf("Doing tier assessment setup for %s\n", FunctGroupArray[groupIndex].groupCode);
         
         Ntriggers = bm->RBCestimation.NumTriggers;
         Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
         nLen = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][Nlen_id]);
+        
+        printf("A Nmetiers: %d\n", bm->RBCestimation.Nmetiers);
         
         if ((FunctGroupArray[groupIndex].speciesParams[tier_id] == 0) || (FunctGroupArray[groupIndex].speciesParams[assess_flag_id] == FALSE)) // Not needed as not assessed
             continue;
@@ -1338,7 +1350,16 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
             //fprintf(bm->logFile, "n: %d, LoLenBin: %e bin_start: %e bin_size: %e\n", n, bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[n], FunctGroupArray[groupIndex].speciesParams[allometic_bin_start_id], FunctGroupArray[groupIndex].speciesParams[allometic_bin_size_id]);
 		}
         
-        for (m = 0; m < bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id]; m++) {
+        /* TODO: FIX - Filler on metiers to fisheries - read in eventually */
+        Nfleet = bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id];
+        for (m = 0; m < Nfleet; m++) {
+            bm->RBCestimation.speciesMetierToRPFleet[groupIndex][m] = m;
+            bm->RBCestimation.speciesRPFleetToMetier[m][groupIndex] = m;
+            strcpy(bm->RBCestimation.metierArray[m].metierCode, FisheryArray[m].fisheryCode);
+            bm->RBCestimation.metierArray[m].PGMSYlinks = PGMSYLinksInputs[m];
+        }
+                
+        for (m = 0; m < Nfleet; m++) {
             nf = bm->RBCestimation.speciesRPFleetToMetier[m][groupIndex];
             if (nf > bm->RBCestimation.LastMetier) {
                 bm->RBCestimation.LastMetier = nf;
@@ -1440,7 +1461,11 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
     if (bm->RBCestimation.LastMetier > -1) {
         bm->RBCestimation.LastMetier++; // So don't cut off the final fleet
     }
-
+    
+    /* Clean up unneeded readin vectors */
+    free1d(TrigPts);
+    i_free1d(PGMSYLinksInputs);
+    
 	return 0;
 }
 

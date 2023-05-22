@@ -27,7 +27,23 @@
 #include <Rembedded.h>
 #include <R_ext/Parse.h>
 
-
+/**
+ * Clean up directory before continuing with SS and PGMSY -s o aviod corruption between runs
+ * TODO: FIX - check if more files need to be removed
+ *
+ */
+void cleanPGMSYFiles(MSEBoxModel *bm) {
+    char const *Metname = "Metier.dat";
+    char const *outname = "MULTRBC.RBC";
+    
+    /* Remove PGMSY.R input file Metname */
+    remove(Metname);
+    
+    /* Remove PGMSY.R output file *outname */
+    remove(outname);
+    
+    return;
+}
 
 
 //static void create_r_object(int numSP, const char** names, int endYear);
@@ -50,7 +66,7 @@ FILE * initMetierFile(MSEBoxModel *bm) {
     if ((fp = Util_fopen(bm, fname, "w")) == NULL) {
         quit("initMetierFile: Can't open %s\n", fname);
     }
-
+    
     /* File content - nothing yet as added in another routine */
 
     /* Return file pointer */
@@ -73,6 +89,7 @@ void writeMetierFile(MSEBoxModel *bm, int year, FILE *fid) {
             }
         }
     }
+    
     fprintf(fid, "\n");
     fprintf(fid, "# Total number of metiers\n");
     fprintf(fid, "%d\n", bm->RBCestimation.Nmetiers);
@@ -84,6 +101,7 @@ void writeMetierFile(MSEBoxModel *bm, int year, FILE *fid) {
             fprintf(fid, "\n");
         }
     }
+    
     fprintf(fid, "\n");
     fprintf(fid, "# Links between fleet for assessed species\n");
     for (m = 0; m < bm->RBCestimation.Nmetiers; m++){
@@ -94,6 +112,7 @@ void writeMetierFile(MSEBoxModel *bm, int year, FILE *fid) {
             fprintf(fid, "\n");
         }
     }
+    
     fprintf(fid, "\n");
     fprintf(fid, "# Last data year\n");
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -106,6 +125,7 @@ void writeMetierFile(MSEBoxModel *bm, int year, FILE *fid) {
             }
         }
     }
+    
     fprintf(fid, "# Assessment year\n");
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         if (FunctGroupArray[sp].isAssessed == TRUE) {
@@ -117,6 +137,7 @@ void writeMetierFile(MSEBoxModel *bm, int year, FILE *fid) {
             }
         }
     }
+    
     fprintf(fid, "# First RBC year\n");
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         if (FunctGroupArray[sp].isAssessed == TRUE) {
@@ -128,6 +149,7 @@ void writeMetierFile(MSEBoxModel *bm, int year, FILE *fid) {
             }
         }
     }
+    
     fprintf(fid, "# Assessment\n");
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         if (FunctGroupArray[sp].isAssessed == TRUE) {
@@ -139,6 +161,7 @@ void writeMetierFile(MSEBoxModel *bm, int year, FILE *fid) {
             }
         }
     }
+    
     fprintf(fid, "# Which fleet related to which metier\n");
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         if (FunctGroupArray[sp].isAssessed == TRUE) {
@@ -152,6 +175,7 @@ void writeMetierFile(MSEBoxModel *bm, int year, FILE *fid) {
             }
         }
     }
+    
     fprintf(fid, "# Which metiers related to which fleets - fleet codes in metier order - for the number of fleets recognised as active for that fishery in the assessment\n");
     for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
         if (FunctGroupArray[sp].isAssessed == TRUE) {
@@ -165,15 +189,18 @@ void writeMetierFile(MSEBoxModel *bm, int year, FILE *fid) {
             }
         }
     }
+    
     fprintf(fid, "# Catches by fleet\n");
-    for (yr = year-15; yr < year; yr++) {
+    //Was a loop from year-15, switching to 
+    for (yr = bm->RBCestimation.HistYrMin; yr < year; yr++) {
         fprintf(fid, "%d ", yr);
+        //fflush(fid);
         for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-            Nregions = (int)(bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]);
             if (FunctGroupArray[sp].isAssessed == TRUE) {
+                Nregions = (int)(bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]);
                 for (m = 0; m < bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]; m++) {
                     for (nreg = 0; nreg < Nregions ; nreg++){
-                        nf = bm->RBCestimation.speciesMetierToThisFleet[sp][m];
+                        nf = bm->RBCestimation.speciesMetierToRPFleet[sp][m];
                         fprintf(fid, "%e", bm->RBCestimation.RBCspeciesArray[sp].CatchData[nf][nreg][yr]);
                         if ((sp == bm->RBCestimation.Lastsp) && (m == (bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id] - 1))) {
                             fprintf(fid, "\n");
@@ -185,7 +212,7 @@ void writeMetierFile(MSEBoxModel *bm, int year, FILE *fid) {
             }
         }
      }
-
+    
     return;
 }
 
@@ -219,6 +246,7 @@ void Read_PGMSY_output(MSEBoxModel *bm, int year, FILE *llogfp) {
 
     //valueCopy  = strcpy(valueCopy, valueStr);
 
+    printf(" Read_PGMSY_output: reading results back in\n");
 
     if(verbose) {
         printf(" Read_PGMSY_output: reading results back in\n");
@@ -331,7 +359,7 @@ void Do_PGMSY_R(MSEBoxModel *bm, int year, FILE *llogfp) {
 
     /* Create directory */
     sprintf(dirname, "%s/MultispeciesAssessment_sim_%d_year_%d", bm->destFolder, bm->RBCestimation.sim, year);
-    ret = mkdir(dirname, S_IRWXU);
+    ret = mkdir(dirname, 0777);  //Was S_IRWXU but was failing to allow file creation
     
     if (ret == -1) {
         switch (errno) {
@@ -339,7 +367,8 @@ void Do_PGMSY_R(MSEBoxModel *bm, int year, FILE *llogfp) {
                 quit("Do_PGMSY_R: the parent directory does not allow write\n");
                 break;
             case EEXIST:
-                quit("Do_PGMSY_R: pathname %s already exists\n", dirname);
+                warn("Do_PGMSY_R: pathname %s already exists so cleaning up before starting\n", dirname);
+                cleanPGMSYFiles(bm);
                 break;
             case ENAMETOOLONG:
                 quit("Do_PGMSY_R: pathname %s is too long\n ", dirname);
@@ -350,23 +379,24 @@ void Do_PGMSY_R(MSEBoxModel *bm, int year, FILE *llogfp) {
         }
     }
     
-    /* Change directory into the new directory */
-    //pass your path in the function
-    ret = chdir(dirname);
-    /*if the change of directory was successful it will print successful otherwise it will print not successful*/
-    if (ret < 0)
-        quit("Do_PGMSY_R: chdir change of directory to %s not successful\n", dirname);
-    else
-        printf("Do_PGMSY_R: chdir change of directory to %s successful", dirname);
-    
     /* multiSpeciesAssess_R.bat */
     if(!bm->metierFile) {
-        printf("Attempting to create MetierFile in %s\n", dirname);
+        printf("Attempting to create MetierFile\n");
         bm->metierFile = initMetierFile(bm);
     }
     writeMetierFile(bm, year, bm->metierFile);
     Util_Close_Output_File(bm->metierFile);
 
+    /* Change directory into the output directory to run PGMSY*/
+    ret = chdir(bm->destFolder);
+    
+    // if the change of directory was successful it will print successful otherwise it will print not successful
+    if (ret < 0)
+        quit("Do_PGMSY_R: chdir change of directory to %s not successful\n", bm->destFolder);
+    else
+        printf("Do_PGMSY_R: chdir change of directory to %s successful\n", bm->destFolder);
+    /**/
+     
     /* Commands to run PGMSY */
     printf("Running PGMSY.R - filename: %s\n", bm->RAssessRscriptName[idR]);
     
@@ -377,14 +407,14 @@ void Do_PGMSY_R(MSEBoxModel *bm, int year, FILE *llogfp) {
     Read_PGMSY_output(bm, year, llogfp);
     
     /*** Clean up ***/
-    /* Change directory back up to output directory */
-    ret = chdir(bm->destFolder);
-    /*if the change of directory was successful it will print successful otherwise it will print not successful*/
+    // Change directory back up to input directory
+    ret = chdir(bm->inputFolder);
+    // if the change of directory was successful it will print successful otherwise it will print not successful
     if (ret < 0)
-        quit("Do_PGMSY_R: chdir change of directory to %s not successful\n", bm->destFolder);
+        quit("Do_PGMSY_R: chdir change of directory to %s not successful\n", bm->inputFolder);
     else
-        printf("Do_PGMSY_R: chdir change of directory to %s successful\n", bm->destFolder);
-
+        printf("Do_PGMSY_R: chdir change of directory to %s successful\n", bm->inputFolder);
+     /**/
     
     printf("PGMSY.R finished\n");
 

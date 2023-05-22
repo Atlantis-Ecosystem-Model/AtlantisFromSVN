@@ -151,6 +151,7 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagagecheck", "Periodically list age structure per cohort (tuning diagnostic)", "", XML_TYPE_BOOLEAN,"0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagdietcheck", "Whether want detailed diet output", "", XML_TYPE_BOOLEAN,"0");
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagenviro_warn", "Whether want earnings anout environmental constraints on movement recorded to the logfile ", "", XML_TYPE_BOOLEAN,"0");
+   
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_mig_in_bioindx", "Whether to include biomass from migration arrays ", "", XML_TYPE_BOOLEAN,"0");
 
     Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkNH", "Give detailed logged output for NH in checkbox", "", XML_TYPE_BOOLEAN,"0");

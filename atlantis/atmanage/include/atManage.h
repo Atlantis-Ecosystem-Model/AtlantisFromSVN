@@ -147,6 +147,7 @@ FILE * initCPUEFile(MSEBoxModel *bm);
 
 /* The tiered assessment related routines */
 void CallTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp);
+void Call_PGMSY(MSEBoxModel *bm, int year, FILE *llogfp);
 void DoTierAssessment(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 void DoMultiStockAssessment(MSEBoxModel *bm, int year, FILE *llogfp);
 void Evaluation(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid);

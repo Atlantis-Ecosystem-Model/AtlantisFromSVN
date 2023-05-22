@@ -206,6 +206,7 @@ extern double ***initVERTinfo;
 
 /* Parameter arrays */
 extern int *InOffshorei;
+extern int *PGMSYLinksInputs;
 
 extern double **detrit_import;
 extern double ****dietpref;
