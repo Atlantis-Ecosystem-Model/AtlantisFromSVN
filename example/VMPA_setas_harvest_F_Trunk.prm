@@ -8023,6 +8023,8 @@ RBCalpha  1.0                 Coefficient for RBC calculations
 TAC_crit_change 100           Magnitude of TAC shift before actually implemented (t) - so don;t get caught up shifting it 10kg
 pseudo_RBCcheck 0.8
 
+do_sumB_HCR 0    Whether a single species is used (0) or whether a guild is used (1) - guild defined by co_sp
+
 # Virgin biomasses for use with pseudo assessment (typically dynamically calculated in model instead)
 estBo    62
 84508.55598 21371.49346 449748.8233 129300.9404 24223.52569 495468.5015 34772.48202 61074.80556 31608.10326 502823.2194 241304.5937 48181.61781 182804.8372 102083.2197 1614996.062 29572.35368 4896.678832 37653.28414 22223.32882 207947.3803 11010.53996 12762.31358 240580.6972 19297.17245 374988.8499 37336.26258 145637.2127 1441.272243 25002.74207 7955.766383 1510.876047 16999.99348 6467.778561 4253.003871 6474.909556 1000000.0 1000000.0 1000000.0 1000000.0 1000000.0 1000000.0 1000000.0 1000000.0 1000000.0 1000000.0 1000000.0 1000000.0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
@@ -16258,5 +16260,3 @@ useMultispAssess 0
 
 ## Redus related parameters
 usingRedus_R_HCR 0
-    
-	

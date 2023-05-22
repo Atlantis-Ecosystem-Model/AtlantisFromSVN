@@ -735,6 +735,9 @@ flagtempdepend   0         0 = off, 1 = temperature preferences used
 flagsaltdepend   0         0 = off, 1 = salinity preferences used
 flagO2depend     0         0 = off, 1 = oxygen preferences used
 
+flagenviro_kill 0          0 = animals leave the domain, 1 = die in place
+flagenviro_displace 0      0 = redistribute over eeh entire domain, 1 = moe to adjacent only
+
 FPS_ddepend_move 0  0 = off, 1 = sedentary, 2 = on, 3 = sticky 0            
 FPL_ddepend_move 0  0 = off, 1 = sedentary, 2 = on, 3 = sticky 0            
 FPO_ddepend_move 0  0 = off, 1 = sedentary, 2 = on, 3 = sticky 0            
@@ -13140,6 +13143,110 @@ intersp_depend_scale_BMD 0
 intersp_depend_scale_BML 0
 intersp_depend_scale_CEP 0
 intersp_depend_scale_PWN 0
+
+# Whether adding stochastic nose to recruitment level
+FPS_flag_recruit_stochastic   0
+FPL_flag_recruit_stochastic   0
+FPO_flag_recruit_stochastic   0
+FVD_flag_recruit_stochastic   0
+FVV_flag_recruit_stochastic   0
+FVS_flag_recruit_stochastic   0
+FVT_flag_recruit_stochastic   0
+FVO_flag_recruit_stochastic   0
+FVB_flag_recruit_stochastic   0
+FMM_flag_recruit_stochastic   0
+FMN_flag_recruit_stochastic   0
+FBP_flag_recruit_stochastic   0
+FDD_flag_recruit_stochastic   0
+FDS_flag_recruit_stochastic   0
+FDB_flag_recruit_stochastic   0
+FDC_flag_recruit_stochastic   0
+FDO_flag_recruit_stochastic   0
+FDE_flag_recruit_stochastic   0
+FDF_flag_recruit_stochastic   0
+FDP_flag_recruit_stochastic   0
+FDM_flag_recruit_stochastic   0
+SHD_flag_recruit_stochastic   0
+SHC_flag_recruit_stochastic   0
+SHP_flag_recruit_stochastic   0
+SHB_flag_recruit_stochastic   0
+SHR_flag_recruit_stochastic   0
+SSK_flag_recruit_stochastic   0
+SB_flag_recruit_stochastic   0
+SP_flag_recruit_stochastic   0
+REP_flag_recruit_stochastic   0
+PIN_flag_recruit_stochastic   0
+WDG_flag_recruit_stochastic   0
+WHB_flag_recruit_stochastic   0
+WHT_flag_recruit_stochastic   0
+WHS_flag_recruit_stochastic   0
+PB_flag_recruit_stochastic   0
+BB_flag_recruit_stochastic   0
+BO_flag_recruit_stochastic   0
+BD_flag_recruit_stochastic   0
+BC_flag_recruit_stochastic   0
+BFS_flag_recruit_stochastic   0
+BFD_flag_recruit_stochastic   0
+BFF_flag_recruit_stochastic   0
+BG_flag_recruit_stochastic   0
+BMS_flag_recruit_stochastic   0
+BMD_flag_recruit_stochastic   0
+BML_flag_recruit_stochastic   0
+CEP_flag_recruit_stochastic   0
+PWN_flag_recruit_stochastic   0
+
+
+# Sigma for normally distributed noise added to recruitment
+FPS_norm_sigma   0
+FPL_norm_sigma   0
+FPO_norm_sigma   0
+FVD_norm_sigma   0
+FVV_norm_sigma   0
+FVS_norm_sigma   0
+FVT_norm_sigma   0
+FVO_norm_sigma   0
+FVB_norm_sigma   0
+FMM_norm_sigma   0
+FMN_norm_sigma   0
+FBP_norm_sigma   0
+FDD_norm_sigma   0
+FDS_norm_sigma   0
+FDB_norm_sigma   0
+FDC_norm_sigma   0
+FDO_norm_sigma   0
+FDE_norm_sigma   0
+FDF_norm_sigma   0
+FDP_norm_sigma   0
+FDM_norm_sigma   0
+SHD_norm_sigma   0
+SHC_norm_sigma   0
+SHP_norm_sigma   0
+SHB_norm_sigma   0
+SHR_norm_sigma   0
+SSK_norm_sigma   0
+SB_norm_sigma   0
+SP_norm_sigma   0
+REP_norm_sigma   0
+PIN_norm_sigma   0
+WDG_norm_sigma   0
+WHB_norm_sigma   0
+WHT_norm_sigma   0
+WHS_norm_sigma   0
+PB_norm_sigma   0
+BB_norm_sigma   0
+BO_norm_sigma   0
+BD_norm_sigma   0
+BC_norm_sigma   0
+BFS_norm_sigma   0
+BFD_norm_sigma   0
+BFF_norm_sigma   0
+BG_norm_sigma   0
+BMS_norm_sigma   0
+BMD_norm_sigma   0
+BML_norm_sigma   0
+CEP_norm_sigma   0
+PWN_norm_sigma   0
+
 
 flagstockingPL 0
 flagstockingPS 0
