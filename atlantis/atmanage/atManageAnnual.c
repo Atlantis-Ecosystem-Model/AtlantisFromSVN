@@ -1068,7 +1068,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
         for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
            if (FunctGroupArray[sp].isFished == TRUE) {
            
-               if(FunctGroupArray[sp].speciesParams[flagusingRedusR_HCR_id] < 1) {
+               if(FunctGroupArray[sp].speciesParams[flagusingRedusR_HCR_id]) {   // Used to say < 1 but that woudl mean it wasn't in RedusR
                    continue; // As being done in R instead
                }
 
@@ -1103,7 +1103,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
         
         for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
             if (FunctGroupArray[sp].isFished == TRUE) {
-                if(FunctGroupArray[sp].speciesParams[flagusingRedusR_HCR_id] < 1) {
+                if(FunctGroupArray[sp].speciesParams[flagusingRedusR_HCR_id]) {  // Used to say < 1 but that woudl mean it wasn't in RedusR
                     continue; // As being done in R instead
                 }
 
