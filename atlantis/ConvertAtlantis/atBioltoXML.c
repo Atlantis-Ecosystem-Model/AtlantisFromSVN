@@ -3045,7 +3045,7 @@ void createQ10XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
 			FALSE, InitSpeciesQ10ValuesXML, Species_Last_XMLFunction);
 
 	Parse_File_Single_Line(bm, fp, fileName, childGroupingNode, "FLAG_Q10_METHOD", "^q10_method_", "The method of calculating Q10 0 is the 'normal' way of calculating it.1 is the 'new' climate change method from Gary G.", "", XML_TYPE_FLOATARRAY, "0", FALSE, Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
-    Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, q10_method_id, "FLAG_Q10_METHOD", "^q10_method_", "The method of calculating Q10 0 is the 'normal' way of calculating it.1 is the 'new' climate change method from Gary G.", "", XML_TYPE_INTEGER, "0");
+    Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, q10_method_id, "", "", XML_TYPE_INTEGER, "0");
 
 	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_Q10_OPTIMAL_TEMP", "Optimal temperature if use method 1.", "", "");
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, q10_optimal_temp_id, "", "", XML_TYPE_FLOAT, "2.0 - 24.0");
