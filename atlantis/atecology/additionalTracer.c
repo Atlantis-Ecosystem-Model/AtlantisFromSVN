@@ -102,23 +102,6 @@ double Calculate_Phosphorus_Uptake(MSEBoxModel *bm, int guild, double grow, doub
 	return uptake;
 }
 
-//double Calculate_Phosphorus_Uptake(MSEBoxModel *bm, int guild, double grow, double hN_sp, double hI_sp, double PCM, double PRatio, double biomass) {
-//
-//	double  uptake;
-//	//double P0 = FunctGroupArray[guild].speciesParams[P_min_internal_id];
-//	//double P1 = FunctGroupArray[guild].speciesParams[P_max_internal_id];
-//	double PValue = biomass * PRatio;
-//	//double growth =PValue * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
-//
-//	uptake = grow * PRatio; //PValue * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
-//	//uptake = growth * FunctGroupArray[guild].speciesParams[P_max_uptake_id] * ((P1 - PRatio)/(P1 - P0));// * PCM/( FunctGroupArray[guild].speciesParams[KP_id] + PCM);
-//
-//	/* Save the uptake value for later */
-//	FunctGroupArray[guild].uptakeP = uptake;
-//
-//	return uptake;
-//}
-
 /**
  *  Calculate C uptake in phytoplankton.
  *

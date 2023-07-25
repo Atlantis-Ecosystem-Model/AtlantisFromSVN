@@ -1309,7 +1309,7 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
 	//double ssq, sum;
     double linf, kpar, t0;
 	double Nsexes = (double)(bm->K_num_sexes);
-    int nLen, nt;
+    int nLen, nt, mid;
     int Nregions;
     int Ntriggers;
     int Nfleet;
@@ -1350,13 +1350,12 @@ int Tier_Assessment_Setup(MSEBoxModel *bm) {
             //fprintf(bm->logFile, "n: %d, LoLenBin: %e bin_start: %e bin_size: %e\n", n, bm->RBCestimation.RBCspeciesArray[groupIndex].LoLenBin[n], FunctGroupArray[groupIndex].speciesParams[allometic_bin_start_id], FunctGroupArray[groupIndex].speciesParams[allometic_bin_size_id]);
 		}
         
-        /* TODO: FIX - Filler on metiers to fisheries - read in eventually */
         Nfleet = bm->RBCestimation.RBCspeciesParam[groupIndex][NumFisheries_id];
         for (m = 0; m < Nfleet; m++) {
-            bm->RBCestimation.speciesMetierToRPFleet[groupIndex][m] = m;
-            bm->RBCestimation.speciesRPFleetToMetier[m][groupIndex] = m;
-            strcpy(bm->RBCestimation.metierArray[m].metierCode, FisheryArray[m].fisheryCode);
-            bm->RBCestimation.metierArray[m].PGMSYlinks = PGMSYLinksInputs[m];
+            mid = bm->RBCestimation.speciesRPFleetToMetier[m][groupIndex];  // metier for this fishery
+            bm->RBCestimation.speciesMetierToRPFleet[groupIndex][mid] = m;
+            strcpy(bm->RBCestimation.metierArray[mid].metierCode, FisheryArray[m].fisheryCode);
+            bm->RBCestimation.metierArray[mid].PGMSYlinks = PGMSYLinksInputs[mid];
         }
                 
         for (m = 0; m < Nfleet; m++) {

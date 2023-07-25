@@ -164,7 +164,7 @@ extern double ***AGE_stock_struct_prop, // Also updated in Prepare_Age_Distrib -
 	***BEDchange, ***Vchange, ***pSTOCK, ***totrecruit,
 	**VERTabund_check, **sumSTOCK, **Tchange, **roc,
 	**spSTOCKprop, **recSTOCK, **tot_yoy, ***VERTinfo,
-	**stock_prop, **totden, **recruit_vdistrib,
+	**stock_prop, **totden, **recruit_vdistrib, **totden_check,
 	**tempdistrib, **PHchange, **Schange,
 	*sizeMinMax, *adults_spawning, **SUPPdistrib,
 	*recover_help_set, *BED_scale, **KDENR,

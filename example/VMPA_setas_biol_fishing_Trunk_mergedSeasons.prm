@@ -652,9 +652,11 @@ WHS_habdepend  0  small toothed whales dependent on demersal habitat: 0 = no, 1 
 WHT_habdepend  0  toothed whales dependent on demersal habitat: 0 = no, 1 = yes 0 
  
 # Vertebrate density dependent movement related flags 
-flagtempdepend   0         0 = off, 1 = temperature preferences used
+flagtempdepend_move   0    0 = off, 1 = temperature preferences used in movement
+flagtempdepend_reprod 0    0 = off, 1 = temperature preferences used in reproduction
 flagsaltdepend   0         0 = off, 1 = salinity preferences used
 flagO2depend     0         0 = off, 1 = oxygen preferences used
+
 FPS_ddepend_move 0  0 = off, 1 = sedentary, 2 = on, 3 = sticky 0 
 FPL_ddepend_move 0  0 = off, 1 = sedentary, 2 = on, 3 = sticky 0 
 FPO_ddepend_move 0  0 = off, 1 = sedentary, 2 = on, 3 = sticky 0 

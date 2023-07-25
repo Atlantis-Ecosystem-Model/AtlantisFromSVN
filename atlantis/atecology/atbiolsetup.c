@@ -2446,6 +2446,7 @@ void Free_Migration(MSEBoxModel *bm) {
             free2d(MIGRATION[sp].InitSN);
             free2d(MIGRATION[sp].InitRN);
             
+            i_free2d(MIGRATION[sp].ReprodAllowed);
             i_free1d(MIGRATION[sp].yrs_to_age_pre_model);
             i_free1d(MIGRATION[sp].end_pt);
             i_free1d(MIGRATION[sp].RecruitQueueMatch);
@@ -2468,6 +2469,7 @@ void Free_Migration(MSEBoxModel *bm) {
             i_free2d(MIGRATION[sp].IsPartialMigration_Prm);
             i_free2d(MIGRATION[sp].PartialMigration_MinPrm);
             i_free2d(MIGRATION[sp].PartialMigration_MaxPrm);
+            i_free2d(MIGRATION[sp].ReprodAllowedPrm);
 
         }
 	}
@@ -2762,6 +2764,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
     if((bm->K_max_invert_cohorts + 1) > totdensize)
         totdensize =  bm->K_max_invert_cohorts + 1; //As need an additional slot for propsum in invertebrate movement code
     totden = Util_Alloc_Init_2D_Double(totdensize, bm->K_num_tot_sp, 0.0);
+    totden_check = Util_Alloc_Init_2D_Double(totdensize, bm->K_num_tot_sp, 0.0);
     
 	bm->diagnosticBiom = Util_Alloc_Init_1D_Double(ntotsp + 1, 0.0);
 

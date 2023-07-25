@@ -84,7 +84,7 @@ double ***AGE_stock_struct_prop = 0, // Also updated in Prepare_Age_Distrib - us
 	***BEDchange = 0, ***Vchange = 0, ***pSTOCK = 0, ***totrecruit = 0,
 	**VERTabund_check = 0, **sumSTOCK = 0, **Tchange = 0, **roc = 0,
 	**spSTOCKprop = 0, **recSTOCK = 0, **tot_yoy = 0, ***VERTinfo = 0,
-	**stock_prop = 0, **totden = 0, **recruit_vdistrib = 0,
+	**stock_prop = 0, **totden = 0, **recruit_vdistrib = 0, **totden_check = 0,
 	**tempdistrib = 0, **PHchange = 0, **Schange = 0,
 	*sizeMinMax = 0, *adults_spawning = 0, **SUPPdistrib = 0,
 	*recover_help_set = 0, *BED_scale = 0, **KDENR = 0,

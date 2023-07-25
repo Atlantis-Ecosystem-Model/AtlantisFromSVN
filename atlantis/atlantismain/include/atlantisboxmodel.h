@@ -4596,8 +4596,8 @@ typedef struct {
 	 across entire domain */
 	int flagagestruct; /**< Flag indicating whether to track age-class distribution
 	 within age phase */
-	int flagtempdepend; /**< Flag indicating whether ecological activities
-	 (e.g. movement and spawning) temperature dependent */
+	int flagtempdepend_move; /**< Flag indicating whether movement activities is temperature dependent */
+    int flagtempdepend_reprod; /**< Flag indicating whether spawning and reproduction is temperature dependent */
 	int flagsaltdepend; /**< Flag indicating whether ecological activities
 	 (e.g. movement and spawning) salinity dependent */
 	int flagO2depend; /**< Flag indicating whether ecological activities

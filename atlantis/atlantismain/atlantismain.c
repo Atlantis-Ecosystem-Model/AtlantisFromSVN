@@ -447,8 +447,8 @@ int runNextTimeStep(MSEBoxModel *bm){
             printf("Call migration of vertebrates\n");
 
         /* Calculate total vertebrates for the area and perform migrations */
+        Ecology_Update_Move_Entry(bm, logfp);  // Not in fishmove test loop as might have inverts being updated
         if (bm->fishmove) {
-            Ecology_Update_Move_Entry(bm, logfp);
             Ecology_Total_Verts_And_Migration(bm, bm->dt, logfp);
         }
 

@@ -457,6 +457,7 @@ typedef struct{
 	double **RN;
 	double **aging;
 	double **Box;
+    int **ReprodAllowed;
     
     double **MigYOY;
     double **MigYOY_SN;
@@ -480,6 +481,7 @@ typedef struct{
     int **IsPartialMigration_Prm;
     int **PartialMigration_MinPrm;
     int **PartialMigration_MaxPrm;
+    int **ReprodAllowedPrm;
     double **survival_Prm;
     double **growth_Prm;
     int **returnstock_Prm;
