@@ -100,6 +100,7 @@ flag_pollutant_impacts 0
 
 # See the manual for more info
 flag_replicated_old 1
+flag_replicated_old_PPmort 1
 external_box 0
 flagAllowLand 0
 flag_old_embryo_init 1  #This flag is to allow legacy models to have the same starting conditions under the new code as they did in older version
