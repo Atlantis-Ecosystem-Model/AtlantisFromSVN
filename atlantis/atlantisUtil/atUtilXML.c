@@ -516,6 +516,7 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
         { "FLAG_TIER3SIG", Tier3Sig_id, "^Tier3Sig_", no_checking, 1, SP_IMPACTED },
         
         { "FLAG_TRIGGERSP", isTriggerSpecies_id, "^isTriggerSpecies_", integer_check, 1, SP_IMPACTED },
+        { "FLAG_TRIGTHRESH", trigger_threshold_id, "^trigger_threshold_", no_checking, 1, SP_IMPACTED },
         { "FLAG_USERBCAVG", UseRBCAveraging_id, "^UseRBCAveraging_", integer_check, 1, SP_IMPACTED },
         
 	/** reference levels */

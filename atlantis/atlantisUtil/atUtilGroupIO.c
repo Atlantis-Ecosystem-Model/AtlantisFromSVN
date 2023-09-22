@@ -882,6 +882,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
             FunctGroupArray[i].contamPropTracers = Util_Alloc_Init_2D_Int(bm->num_contaminants, FunctGroupArray[i].numCohorts, 0);
 			FunctGroupArray[i].contaminantSpMort = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
 			FunctGroupArray[i].calcCLinearMort = Util_Alloc_Init_2D_Double(3, FunctGroupArray[i].numCohortsXnumGenes, 0.0);
+            FunctGroupArray[i].agingContam = Util_Alloc_Init_2D_Int(bm->num_contaminants, FunctGroupArray[i].numCohorts, 0);
 		}
 
 		if (FunctGroupArray[i].numMoveEntries > 0)
@@ -1186,6 +1187,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
             i_free2d(FunctGroupArray[i].contamPropTracers);
             free(FunctGroupArray[i].contaminantSpMort);
             free2d(FunctGroupArray[i].calcCLinearMort);
+            free2d(FunctGroupArray[i].agingContam);
         }
 
         free2d(FunctGroupArray[i].max_scalar);

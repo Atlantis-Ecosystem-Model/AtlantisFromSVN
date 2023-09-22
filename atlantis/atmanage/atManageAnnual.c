@@ -287,32 +287,28 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Do assessments */
-    // Call PGMSY first as does own species assessments - so don't redo those species below
-    if (bm->PGMSY_on) {
-        Call_PGMSY(bm, year, llogfp);
-    }
-    
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-        if ((int)(bm->RBCestimation.RBCspeciesParam[sp][MultispAssessType_id]) > SingleSpOnly) {
-            // Do nothing as covered in multispecies call - PGMSY or otherwise
-        } else {
-            // Under single species assessments
-            if((bm->UsingRAssess == 1) && (FunctGroupArray[sp].isTAC > 1)) {
+        // Under single species assessments - for single species only or PGMSY
+        if((bm->UsingRAssess == 1) && (FunctGroupArray[sp].isTAC > 1)) {
 #ifdef RASSESS_LINK_ENABLED
-                Do_RAssess(bm, sp, year, llogfp);
+            Do_RAssess(bm, sp, year, llogfp);
 #else
-                quit("How get here as R link not active so set UsingRAssess to 0\n");
+            quit("How get here as R link not active so set UsingRAssess to 0\n");
 #endif
-            } else if(bm->useRBCTiers) {
-                CallTierAssessment(bm, sp, year, llogfp);
-            } else {
-                AMS_Tiered_Assessment(bm, sp, llogfp);
-            }
+        } else if(bm->useRBCTiers) {
+            CallTierAssessment(bm, sp, year, llogfp);
+        } else {
+            AMS_Tiered_Assessment(bm, sp, llogfp);
         }
 	}
-    
+
+    fprintf(bm->logFile, "Time: %e year: %d Getting read to do DoMultiStockAssessment as useMultispAssess: %d\n", bm->dayt, year, bm->useMultispAssess);
+
     /* Do multispecies assessments if needed */
     if (bm->useMultispAssess) {
+        if (bm->PGMSY_on) {
+            Call_PGMSY(bm, year, llogfp);
+        }
         DoMultiStockAssessment(bm, year, llogfp);
     }
 

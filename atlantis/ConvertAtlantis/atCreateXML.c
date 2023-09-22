@@ -2309,6 +2309,7 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
                 case Tier2Sig_id:
                 case Tier3Sig_id:
                 case isTriggerSpecies_id:
+                case trigger_threshold_id:
                 case UseRBCAveraging_id:
 				case PostRule_id:
 				case CPUEmult_id:

@@ -635,15 +635,22 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
 	}
     
     if (bm->useMultispAssess) {
+        
+        //Initialise_PGMSY(bm);
+        
         bm->RBCestimation.earliestYr = MAXINT;
         for(sp=0; sp<bm->K_num_tot_sp; sp++){
-            if (FunctGroupArray[sp].speciesParams[MultispAssessType_id] < (IndicatorSpPGMSY + 1)) {
-                bm->PGMSY_on = TRUE;
-                // Make sure the R file is in place
+            if (speciesParamStructArray[sp].paramType == SP_IMPACTED) {
+                if ((FunctGroupArray[sp].speciesParams[MultispAssessType_id] > 0) && ((int)(FunctGroupArray[sp].speciesParams[MultispAssessType_id]) < (IndicatorSpPGMSY + 1))) {
+                    bm->PGMSY_on = TRUE;
+                    // Make sure the R file is in place
                 
-            }
-            if ((FunctGroupArray[sp].isFished == TRUE)  && (bm->RBCestimation.RBCspeciesParam[sp][AssessStart_id] < bm->RBCestimation.earliestYr)) {
-                bm->RBCestimation.earliestYr = bm->RBCestimation.RBCspeciesParam[sp][AssessStart_id];
+                    fprintf(bm->logFile,"Set PGMSY_on as %s has [MultispAssessType %e vs threshold %d\n", FunctGroupArray[sp].groupCode,FunctGroupArray[sp].speciesParams[MultispAssessType_id], (IndicatorSpPGMSY + 1));
+                
+                }
+                if ((FunctGroupArray[sp].isFished == TRUE)  && (bm->RBCestimation.RBCspeciesParam[sp][AssessStart_id] < bm->RBCestimation.earliestYr)) {
+                    bm->RBCestimation.earliestYr = bm->RBCestimation.RBCspeciesParam[sp][AssessStart_id];
+                }
             }
         }
         bm->RBCestimation.ReviewYr = bm->RBCestimation.earliestYr;
@@ -656,7 +663,6 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
 
 	return TRUE;
 }
-
 
 /******************************************** Parameters for tiered assessments *************************************************/
 
@@ -1520,5 +1526,7 @@ void readTierAssessmentManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
     
     Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, isTriggerSpecies_id);
     Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, UseRBCAveraging_id);
+    Util_XML_Read_Species_RBCParam(bm, fileName, childGroupingNode, trigger_threshold_id);
+
 
 }

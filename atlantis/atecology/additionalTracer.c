@@ -455,9 +455,10 @@ void Calculate_Element_Flux(MSEBoxModel *bm, double *tracerArray, double *fluxAr
 							switch(FunctGroupArray[sp].groupAgeType){
 							case AGE_STRUCTURED:
 								Density = tracerArray[FunctGroupArray[sp].NumsTracers[cohort]]/bm->cell_vol;
-								elementflux = ((double)FunctGroupArray[sp].ratioGainedPred[cohort][tracerIndex]/(Density + small_num))
-																		- (double)FunctGroupArray[sp].ratioLost[habitat][cohort][tracerIndex];
+								elementflux = ((double)FunctGroupArray[sp].ratioGainedPred[cohort][tracerIndex]/(Density + small_num)) - (double)FunctGroupArray[sp].ratioLost[habitat][cohort][tracerIndex];
 
+                                fprintf(bm->logFile, "%s-%d Box %d-%d Density: %d Nums: %e cell_vol: %e ratioGainedPred: %e ratioLost: %e habitat: %d\n", FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer, Density, tracerArray[FunctGroupArray[sp].NumsTracers[cohort]], bm->cell_vol, ((double)FunctGroupArray[sp].ratioGainedPred[cohort][tracerIndex]), ((double)FunctGroupArray[sp].ratioLost[habitat][cohort][tracerIndex]), habitat);
+                                    
 								break;
 
 							case AGE_STRUCTURED_BIOMASS:
@@ -476,17 +477,15 @@ void Calculate_Element_Flux(MSEBoxModel *bm, double *tracerArray, double *fluxAr
 									- (double)FunctGroupArray[sp].ratioLost[habitat][cohort][tracerIndex] - eaten;
 
 
-								/*if(sp == 5 && tracerIndex == c_id && cohort == 1 && bm->current_box == 15 && bm->current_layer == 3){
+								/**
+                                //if(sp == 5 && tracerIndex == c_id && cohort == 1 && bm->current_box == 15 && bm->current_layer == 3){
 
 									fprintf(bm->logFile, "Box = %d\n", bm->current_box);
 									fprintf(bm->logFile, "before add flux = %e\n",fluxArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]]);
 									fprintf(bm->logFile, "FunctGroupArray[%d].ratioLostPred[%d][%d][%d] = %Le\n", sp, habitat, cohort, tracerIndex,  FunctGroupArray[sp].ratioLostPred[habitat][cohort][tracerIndex]);
-									fprintf(bm->logFile, "%s - habitat %d, elementflux = %e, growth = %Le, growth due to pred = %Le, lost due to being eaten %e, ratioLost (mortality, lysis and dead)= %Le\n",
-											FunctGroupArray[sp].groupCode, habitat, elementflux,
-											FunctGroupArray[sp].ratioGained[habitat][cohort][tracerIndex], FunctGroupArray[sp].ratioGainedPred[cohort][tracerIndex],
-											eaten,
-											FunctGroupArray[sp].ratioLost[habitat][cohort][tracerIndex]);
-								}*/
+									fprintf(bm->logFile, "%s - habitat %d, elementflux = %e, growth = %Le, growth due to pred = %Le, lost due to being eaten %e, ratioLost (mortality, lysis and dead)= %Le\n", FunctGroupArray[sp].groupCode, habitat, elementflux, FunctGroupArray[sp].ratioGained[habitat][cohort][tracerIndex], FunctGroupArray[sp].ratioGainedPred[cohort][tracerIndex], eaten, FunctGroupArray[sp].ratioLost[habitat][cohort][tracerIndex]);
+								//}
+                                **/
 
 								break;
 
@@ -503,7 +502,7 @@ void Calculate_Element_Flux(MSEBoxModel *bm, double *tracerArray, double *fluxAr
 									elementflux = 0;
 
 
-								}else{
+								} else {
 									elementflux = (double)FunctGroupArray[sp].ratioGained[habitat][cohort][tracerIndex] + (double)FunctGroupArray[sp].ratioGainedPred[cohort][tracerIndex]
 										- (double)FunctGroupArray[sp].ratioLost[habitat][cohort][tracerIndex] - (double)FunctGroupArray[sp].ratioLostPred[habitat][cohort][tracerIndex];
 
@@ -652,9 +651,8 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 								//if(tracerIndex == p_id  && sp == 20){
 
 									if(fabs(ratio - oldRatio) > 1e-8){
-										printf("Group %s, Box %d, layer %d, newN = %e, oldB = %e, newValue= %e, it_count = %d, ratio= %e, B = %e, habitat= %d\n",
-											FunctGroupArray[sp].groupCode, bm->current_box, bm->current_layer,  newN, oldB, newValue, it_count, ratio, B, habitat);
-										abort();
+										quit("Integrate_Ratio_Variables Stop1: Group %s, Box %d, layer %d, newN = %e, oldB = %e, newValue= %e, it_count = %d, ratio= %e, B = %e, habitat= %d\n",
+                                             FunctGroupArray[sp].groupCode, bm->current_box, bm->current_layer,  newN, oldB, newValue, it_count, ratio, B, habitat);;
 									}
 
 								//	fprintf(bm->logFile, "Group %s, Box %d, layer %d, newN = %e, oldB = %e, newValue= %e, it_count = %d, ratio= %e, B = %e, habitat= %d\n",
@@ -677,12 +675,12 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 									printf("Bflux = %.20e, B = %.20e, oldB = %.20e, oldB + Bflux*T = %.20e\n", Bflux, B, oldB, oldB + Bflux * timeValue);
 
 
-									quit("Integrate_Ratio_Variables - Other - Box %d:%d - Group %s:%d pRatio is greater than 1.0 (%e)\n", bm->current_box, bm->current_layer,
+									quit("Integrate_Ratio_Variables Stop2:  - Box %d:%d - Group %s:%d pRatio is greater than 1.0 (%e)\n", bm->current_box, bm->current_layer,
 											FunctGroupArray[sp].groupCode, cohort, ratio);
 								}
 #endif
 
-							}else{
+							} else {
 
 
 
@@ -742,23 +740,16 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 
 									if(tracerIndex == c_id){
 										if(fabs(ratio - 0.1754) > 1e-12){
-											printf("C - Group %s:%d, Box %d, layer %d, oldB = %e, newValue= %e, it_count = %d, ratio= %.20e, B = %e, habitat= %d\n",
-												FunctGroupArray[sp].groupCode, cohort,  bm->current_box, bm->current_layer, oldB, newValue, it_count, ratio, B, habitat);
-											printf("Bflux = %.20e, elementflux = %.20e, flux ratio = %.20e\n", Bflux, elementflux, elementflux/Bflux);
-											abort();
+											quit( "Integrate_Ratio_Variables Stop3 ratio is too different from 0.1754: C - Group %s:%d, Box %d, layer %d, oldB = %e, newValue= %e, it_count = %d, ratio= %.20e, B = %e, habitat= %d Bflux = %.20e, elementflux = %.20e, flux ratio = %.20e\n", FunctGroupArray[sp].groupCode, cohort,  bm->current_box, bm->current_layer, oldB, newValue, it_count, ratio, B, habitat, Bflux, elementflux, elementflux/Bflux);
 										}
-									}else{
+									} else {
 										if(fabs(ratio - 3e-05) > 1e-12){
-											printf("P - Group %s%d, Box %d, layer %d,  oldB = %e, newValue= %e, it_count = %d, ratio= %e, B = %e, habitat= %d\n",
-												FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer,   oldB, newValue, it_count, ratio, B, habitat);
-											abort();
+											quit("Integrate_Ratio_Variables Stop4 ratio is too different from 3e-05: P - Group %s-%d, Box %d, layer %d,  oldB = %e, newValue = %e, it_count = %d, ratio= %e, B = %e, habitat= %d elementValue = %e elementflux = %e timeValue = %e\n", FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer, oldB, newValue, it_count, ratio, B, habitat, elementValue, elementflux, timeValue);
 										}
 
 									}
 									if(fabs(ratio - oldRatio) > 1e-12){
-										printf("Group %s%d, Box %d, layer %d, oldB = %e, newValue= %e, it_count = %d, ratio= %e, B = %e, habitat= %d\n",
-											FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer,   oldB, newValue, it_count, ratio, B, habitat);
-										abort();
+										quit("Integrate_Ratio_Variables Stop5 difference in ratios too large: Group %s%d, Box %d, layer %d, oldB = %e, newValue= %e, it_count = %d, ratio= %e, B = %e, habitat= %d\n", FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer,   oldB, newValue, it_count, ratio, B, habitat);
 									}
 
 
@@ -786,23 +777,12 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 
 									/*Check the tracers */
 									if (!(_finite(tracerArray[FunctGroupArray[sp].addRatioTracers[cohort][tracerIndex]]))) {
-										printf("Integrate_Ratio_Variables tracer is infinite. Group %s, cohort %d, B= %e, elementValue = %e, elementflux= %e, newValue= %e, ratio = %e\n",
+										quit("Integrate_Ratio_Variables tracer is infinite. Group %s, cohort %d, B= %e, elementValue = %e, elementflux= %e, newValue= %e, ratio = %e\n",
 											FunctGroupArray[sp].groupCode, cohort, B, elementValue, elementflux, newValue, ratio);
-										abort();
 									}
 
 									if (ratio > 1.0 || ratio < 0) {
-										fprintf(stderr, "B = %e, Bflux = %e\n", B, Bflux);
-
-										printf("\n\nElement %s, %s:%d, box %d:%d, it_count = %d, habitat = %d, oldRatio = %e, newRatio = %e, elementFlux = %.20e, element = %e, (newElementValue = %e), Biomass = %e, Bflux = %e, T = %e\n",
-												bm->atomicRatioInfo->atomicName[tracerIndex], FunctGroupArray[sp].groupCode, cohort, bm->current_box,
-												bm->current_layer, it_count, habitat, oldRatio, ratio, elementflux, elementValue, newValue, B, Bflux, timeValue);
-
-										printf("Bflux = %.20e, B = %.20e, oldB = %.20e, oldB + Bflux*T = %.20e\n", Bflux, B, oldB, oldB + Bflux * timeValue);
-
-
-										quit("Integrate_Ratio_Variables - Other - Box %d:%d - Group %s:%d pRatio is greater than 1.0 (%e)\n", bm->current_box, bm->current_layer,
-												FunctGroupArray[sp].groupCode, cohort, ratio);
+										quit("Integrate_Ratio_Variables Stop6 - Box %d:%d - Group %s:%d pRatio is greater than 1.0 (%e) B = %e, Bflux = %e\n\nElement %s, %s:%d, box %d:%d, it_count = %d, habitat = %d, oldRatio = %e, newRatio = %e, elementFlux = %.20e, element = %e, (newElementValue = %e), Biomass = %e, Bflux = %e, T = %e\n\nBflux = %.20e, B = %.20e, oldB = %.20e, oldB + Bflux*T = %.20e\n", bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort, ratio, B, Bflux, bm->atomicRatioInfo->atomicName[tracerIndex], FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer, it_count, habitat, oldRatio, ratio, elementflux, elementValue, newValue, B, Bflux, timeValue, Bflux, B, oldB, oldB + Bflux * timeValue);
 									}
 #endif
 								}
@@ -822,7 +802,7 @@ void Integrate_Ratio_Variables(MSEBoxModel *bm, double *tracerArray, double *flu
 
 								fprintf(bm->logFile, "diff = %.20e\n", diff);
 
-								quit("");
+								quit("Integrate_Ratio_Variables Stop7: fabs(diff) > 1e-15 as diff: %e", diff);
 							}
 #endif
 
@@ -1135,12 +1115,14 @@ static void Gain_Element_Predation(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
 		/* Keep track of the element lost/gained due to toGuildation */
 		FunctGroupArray[toGuild].ratioGainedPred[toCohort][tracerIndex] += pLost;
 
-		/**
-		if(amount > 0 && tracerIndex == c_id && toGuild == 5 && toCohort == 1 && bm->current_box == 15 && bm->current_layer == 3){
+		/**/
+		//if(amount > 0 && tracerIndex == c_id && toGuild == 5 && toCohort == 1 && bm->current_box == 15 && bm->current_layer == 3){
+        if(amount > 0 && toGuild == 0){
 			fprintf(bm->logFile, "habitatType = %d, after %s, amount = %e, ratio = %e, FunctGroupArray[toGuild].ratioGainedPred[toCohort][tracerIndex] = %Le\n",
 					habitatType, FunctGroupArray[fromGuild].groupCode, amount, pRatio, FunctGroupArray[toGuild].ratioGainedPred[toCohort][tracerIndex]);
 
-		}**/
+		}
+        /**/
 	}
 }
 

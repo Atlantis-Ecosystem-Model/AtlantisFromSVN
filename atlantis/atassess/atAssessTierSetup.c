@@ -421,6 +421,8 @@ int Tier_Assessment_PostLoad_Allocate(MSEBoxModel *bm) {
         bm->RBCestimation.RBCspeciesArray[groupIndex].avprop = Util_Alloc_Init_1D_Double(Nfleets, 0.0);
         bm->RBCestimation.RBCspeciesArray[groupIndex].avprop_reg = Util_Alloc_Init_2D_Double(Nregions, Nfleets, 0.0);
         
+        fprintf(bm->logFile, "Initiaised propcatch, propcatch_reg, avprop and avprop_reg for %s with nYears: %d Nregions: %d Nfleets: %d\n", FunctGroupArray[groupIndex].groupCode, nYears, Nregions, Nfleets);
+        
         bm->RBCestimation.RBCspeciesArray[groupIndex].discrate = Util_Alloc_Init_1D_Double(nYears, 0.0);
         
         bm->RBCestimation.RBCspeciesArray[groupIndex].agesel_bysex = Util_Alloc_Init_2D_Double(bm->K_num_sexes, FunctGroupArray[groupIndex].numCohorts, 0.0);
@@ -555,8 +557,6 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
         free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].VBk);
         free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].VBt0);
         
-        printf("%s free got to here A\n", FunctGroupArray[groupIndex].groupCode);
-
         free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].CatchCV);
         free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData);
         free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV);
@@ -594,8 +594,6 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
         free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].DiscCV);
         i_free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].DiscYears);
         
-        printf("%s free got to here B\n", FunctGroupArray[groupIndex].groupCode);
-        
         i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].LengthFuture);
         i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].LengthN);
         i_free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].LengthYears);
@@ -629,8 +627,6 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
         i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].TriggerReached);
         free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].AnnCPUE);
         
-        printf("%s free got to here C\n", FunctGroupArray[groupIndex].groupCode);
-
         //if (bm->RBCestimation.RBCspeciesArray[groupIndex].SelLen)
         //    free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].SelLen);
         
@@ -660,29 +656,19 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].wt);
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].fvalA);
         
-            printf("%s free got to here C1\n", FunctGroupArray[groupIndex].groupCode);
-        
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ageref);
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].len);
             free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].p_al);
-        
-            printf("%s free got to here C2\n", FunctGroupArray[groupIndex].groupCode);
         
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].yield);
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].yield_mid);
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].num);
         
-            printf("%s free got to here C3\n", FunctGroupArray[groupIndex].groupCode);
-        
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].z);
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].sumcatch);
         
-            printf("%s free got to here C4\n", FunctGroupArray[groupIndex].groupCode);
-        
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].T5_Fval);
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].T5_Avlen_atF);
-        
-            printf("%s free got to here D\n", FunctGroupArray[groupIndex].groupCode);
         }
         
         if ((FunctGroupArray[groupIndex].speciesParams[tier_id] == 0) || (FunctGroupArray[groupIndex].speciesParams[assess_flag_id] == FALSE)) // Not needed as not assessed
@@ -703,15 +689,11 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
         free5d(bm->RBCestimation.RBCspeciesArray[groupIndex].rawnumdata);
         free4d(bm->RBCestimation.RBCspeciesArray[groupIndex].ndata);
         
-        printf("%s free got to here E\n", FunctGroupArray[groupIndex].groupCode);
-
         free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].lenprops);
         free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].lencomp);
         free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops);
         free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].agecomp);
         
-        printf("%s free got to here F\n", FunctGroupArray[groupIndex].groupCode);
-                
         if (bm->useGenMnomial) {
             free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].propvec);
             free3d(bm->RBCestimation.RBCspeciesArray[groupIndex].newvec);
@@ -733,8 +715,6 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
             free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].fval);
         }
         
-        printf("%s free got to here G\n", FunctGroupArray[groupIndex].groupCode);
-        
         if (tier == tier3) {  // As only used in tier3 routines
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].numatage);
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ages);
@@ -752,8 +732,6 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].func);
         }
 
-        printf("%s free got to here H\n", FunctGroupArray[groupIndex].groupCode);
-        
         if ((tier == tier1) || (tier == tier3)) { // As only used in tier1 and tier3 routines
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].exp_prop);
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].Funkz);
@@ -764,8 +742,6 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].ycpue);
         }
         
-        printf("%s free got to here I\n", FunctGroupArray[groupIndex].groupCode);
-
         if (tier == tier5) {  // As only used in tier5 routines
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].expectB);
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].expectq);
@@ -796,8 +772,6 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].TSbiomass);
         }
         
-        printf("%s free got to here J\n", FunctGroupArray[groupIndex].groupCode);
- 
         if(bm->RBCestimation.RBCspeciesArray[groupIndex].SlopeMat)
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].SlopeMat);
         if(bm->RBCestimation.RBCspeciesArray[groupIndex].Mat50)
@@ -819,8 +793,6 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
         if(bm->RBCestimation.RBCspeciesArray[groupIndex].discfleet)
             i_free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].discfleet);
 
-        if(bm->RBCestimation.Catch_by_Metier)
-            free4d(bm->RBCestimation.Catch_by_Metier);
         if(bm->RBCestimation.RBCspeciesArray[groupIndex].initialEquilCatch)
             free1d(bm->RBCestimation.RBCspeciesArray[groupIndex].initialEquilCatch);
         if(bm->RBCestimation.RBCspeciesArray[groupIndex].R02)
@@ -836,6 +808,9 @@ int Tier_Assessment_Free(MSEBoxModel *bm) {
         if(bm->RBCestimation.RBCspeciesArray[groupIndex].RBC_by_year)
             free2d(bm->RBCestimation.RBCspeciesArray[groupIndex].RBC_by_year);
 	}
+
+    if(bm->RBCestimation.Catch_by_Metier)
+        free4d(bm->RBCestimation.Catch_by_Metier);
 
 	if (bm->RBCestimation.RBCspeciesArray)
 		free(bm->RBCestimation.RBCspeciesArray);

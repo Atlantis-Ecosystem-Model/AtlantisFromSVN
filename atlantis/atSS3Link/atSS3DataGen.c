@@ -30,6 +30,7 @@ void GetFishLength_n_AgeData(MSEBoxModel *bm, int groupIndex, int iyr);
 void GetEnviroData(MSEBoxModel *bm, int groupIndex, int iyr);
 void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr);
 void GetCloseKinNum(MSEBoxModel *bm, int groupIndex, int iyr);
+void RecordHistF(MSEBoxModel *bm, int sp, int iyr);
 
 void FindRawData(MSEBoxModel *bm, int itype, int iyr, int groupIndex, double ****tempcatch, double *****rawnumdata, double *****rawsizedata);
 void GetLenProps(MSEBoxModel *bm, int groupIndex, int id, int itype, int f, int r, int s, int iyr, double **lenprops, int *iseed);
@@ -87,6 +88,8 @@ void GenData(MSEBoxModel *bm, int groupIndex, int yearIndex) {
             bm->CloseKinEst[groupIndex].nCKsampled++;
         }
             
+        // Store historical F
+        RecordHistF(bm, groupIndex, yearIndex);
 
     } else {
         fprintf(bm->logFile, "No assessment done for %s as tier = 0\n", FunctGroupArray[groupIndex].groupCode);
@@ -1191,6 +1194,111 @@ void GetCloseKinNum(MSEBoxModel *bm, int groupIndex, int iyr) {
             bm->RBCestimation.RBCspeciesArray[groupIndex].CKSurveyNum[ns][MALE_ID][a][iyr] = (int)(floor(bm->RBCestimation.RBCspeciesArray[groupIndex].ageprops[ns][a] * samplesize * (1.0 - sex_ratio)));
         }
     }
+    
+    return;
+}
+
+//******************************************************************************
+//
+// Name:  RecordHistF
+// Description:  store F based on recorded catch and effort data
+//               and get average of the 5 most recent years
+//
+// created  : September 2023 Beth Fulton
+//
+//*****************************************************************************
+void RecordHistF(MSEBoxModel *bm, int sp, int iyr) {
+    int minYr, maxYr, ij, k, nf, n, r, sn, rn, den, stage, pid;
+    double avgPeriod = 0.0;
+    double fishableBiomass = 0.0, avgF = 0.0, avgC = 0.0, spbiom, q, sel;
+    
+    for (ij = 0; ij < bm->nbox; ij++) {
+        if (bm->boxes[ij].type != BOUNDARY) {
+            for (k = 0; k < bm->boxes[ij].nz; k++) {
+                bm->cell_vol = bm->boxes[ij].area * bm->boxes[ij].dz[k];
+                
+                switch (FunctGroupArray[sp].groupAgeType) {
+                case AGE_STRUCTURED:
+                    for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
+                        sn = FunctGroupArray[sp].structNTracers[n];
+                        rn = FunctGroupArray[sp].resNTracers[n];
+                        den = FunctGroupArray[sp].NumsTracers[n];
+                        stage = FunctGroupArray[sp].cohort_stage[n];
+                        spbiom = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
+                        
+                        /* Consideration per fishery */
+                        for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+                            sel = bm->selectivity[sp][nf][stage];
+                            q = bm->SP_FISHERYprms[sp][nf][q_id];
+                            
+                            fishableBiomass += sel * q * spbiom;
+                        }
+                    }
+                    break;
+                case AGE_STRUCTURED_BIOMASS:
+                    for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
+                        pid = FunctGroupArray[sp].totNTracers[n];
+                        stage = FunctGroupArray[sp].cohort_stage[n];
+                        spbiom = bm->boxes[ij].tr[k][pid];
+                        
+                        /* Consideration per fishery */
+                        for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+                            sel = bm->selectivity[sp][nf][stage];
+                            q = bm->SP_FISHERYprms[sp][nf][q_id];
+                            
+                            fishableBiomass += sel * q * spbiom;
+                        }
+                    }
+                    break;
+                case BIOMASS:
+                    /* Do nothing */
+                    pid = FunctGroupArray[sp].totNTracers[0];
+                    spbiom = bm->boxes[ij].tr[k][pid];
+                        
+                    /* Consideration per fishery */
+                    for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+                        sel = bm->selectivity[sp][nf][0];
+                        q = bm->SP_FISHERYprms[sp][nf][q_id];
+                    }
+                    fishableBiomass += sel * q * spbiom;
+
+                    break;
+                }
+            }
+        }
+    }
+    
+    for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+        bm->RBCestimation.RBCspeciesArray[sp].Fhist[nf][iyr] = 0.0;
+        for (r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++) {
+            bm->RBCestimation.RBCspeciesArray[sp].Fhist[nf][iyr] += (bm->RBCestimation.RBCspeciesArray[sp].CatchData[nf][r][iyr] + bm->RBCestimation.RBCspeciesArray[sp].DiscData[nf][r][iyr]) / fishableBiomass;
+
+        }
+    }
+    
+    // Calculate the averages - over teh review period, which is typically 5 years
+    minYr = iyr - bm->RBCestimation.ReviewPeriod;
+    avgPeriod = 0.0;
+    if (minYr < 0) {
+        minYr = 0;
+    }
+    
+    avgF = 0.0;
+    avgC = 0.0;
+    for (ij = minYr; ij < (iyr + 1); ij++) {
+        for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+            avgF += bm->RBCestimation.RBCspeciesArray[sp].Fhist[nf][iyr];
+            for (r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++) {
+                avgC += bm->RBCestimation.RBCspeciesArray[sp].CatchData[nf][r][iyr];
+            }
+        }
+        avgPeriod += 1.0;
+    }
+    avgF /= avgPeriod;
+    avgC /= avgPeriod;
+    
+    bm->RBCestimation.RBCspeciesParam[sp][F_5yrAvg_id] = avgF;
+    bm->RBCestimation.RBCspeciesParam[sp][Catch_5yrAvg_id] = avgC;
     
     return;
 }

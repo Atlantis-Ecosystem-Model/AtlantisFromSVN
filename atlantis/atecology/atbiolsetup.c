@@ -1357,6 +1357,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 		if (Bioflag[id]) {
 			/* Find out which group is being checked */
 			checkdone = -1;
+            foundchrt = 0;
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].habitatType != EPIFAUNA) {
 					if (checkdone < 0) {
@@ -1382,6 +1383,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 									if (id == FunctGroupArray[sp].secondNutrientTracerIndex) {
 										guild = sp;
 										checkdone++;
+                                        foundchrt = chrt;
 										break;
 									}
 

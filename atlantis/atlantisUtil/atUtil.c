@@ -657,6 +657,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
     sprintf(RBCParamStrings[isTriggerSpecies_id], "%s", "isTriggerSpecies_");
 	sprintf(RBCParamStrings[TriggerResponseScen_id], "%s", "TriggerResponseScen_");
+    sprintf(RBCParamStrings[trigger_threshold_id], "%s", "trigger_threshold_");
 
 	sprintf(RBCParamStrings[CPUEmult_id], "%s", "CPUEmult_");
 	sprintf(RBCParamStrings[MaxChange_id], "%s", "MaxChange_");

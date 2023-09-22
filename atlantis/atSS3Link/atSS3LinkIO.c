@@ -1134,7 +1134,7 @@ void WriteSS330Files(MSEBoxModel *bm, int sp, int maxyr, char *baseFolder, char 
     
     // SS dat file
     sprintf(outputFileName, "%s/%s%s.dat", baseFolder, FunctGroupArray[sp].groupCode, fileName);
-    if ((fiddat = fopen(outputFileName, "r")) == NULL) {
+    if ((fiddat = fopen(outputFileName, "w")) == NULL) {
         quit("Error opening dat file for  %s\n", FunctGroupArray[sp].groupCode);
     }
 
@@ -1143,7 +1143,7 @@ void WriteSS330Files(MSEBoxModel *bm, int sp, int maxyr, char *baseFolder, char 
 
     // SS control file
     sprintf(outputFileName, "%s/%s%s.ctl", baseFolder,FunctGroupArray[sp].groupCode, fileName);
-    if ((fidctl = fopen(outputFileName, "r")) == NULL) {
+    if ((fidctl = fopen(outputFileName, "w")) == NULL) {
         quit("Error opening ctl control file for  %s\n", FunctGroupArray[sp].groupCode);
     }
     WriteSSCtl(bm, fidctl, sp, maxyr);
@@ -1152,7 +1152,7 @@ void WriteSS330Files(MSEBoxModel *bm, int sp, int maxyr, char *baseFolder, char 
     //  SS forecast file
     sprintf(outputFileName, "%s/forecast.ss", baseFolder);
 
-    if ((fidss = fopen(outputFileName, "r")) == NULL) {
+    if ((fidss = fopen(outputFileName, "w")) == NULL) {
         quit("Error opening forecast file for  %s\n", FunctGroupArray[sp].groupCode);
     }
     WriteSSFor(bm, fidss, sp, maxyr);
@@ -2129,7 +2129,7 @@ void WriteSSCtl(MSEBoxModel *bm, FILE *fid, int sp, int maxyr) {
         else if (bm->RBCestimation.RBCspeciesArray[sp].Sel_Pattern[f] == 5){        // mirrored
             nsp = 2;
         } else  {                            // stop because not coded yet
-            quit("SS selectivity pattern not coded in\n");
+            quit("SS selectivity pattern (%d) for %s fleet %d not coded in\n", bm->RBCestimation.RBCspeciesArray[sp].Sel_Pattern[f], FunctGroupArray[sp].groupCode, f);
         }
 
         if (bm->RBCestimation.RBCspeciesArray[sp].Sel_Pattern[f] == 5) { // mirror

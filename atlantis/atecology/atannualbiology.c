@@ -1131,6 +1131,16 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
             
             // Evolution only works for these spawning cases for now - TODO: Generalise so evolution works in all cases
             EMBRYO[species].Larvae[stock_id][ngene][qid] += EMBRYO[species].TotSpawn[ngene];
+            
+            /**
+            //if (do_debug && (bm->which_check == species)) {
+            if (species == 33) {
+                fprintf(bm->logFile,"Doing %s stock %d, ngene: %d, qid: %d, TotSpawn: %e, Larvae: %e\n",
+                FunctGroupArray[species].groupCode, stock_id, ngene, qid, EMBRYO[species].TotSpawn[ngene],
+                EMBRYO[species].Larvae[stock_id][ngene][qid]);
+            }
+            **/
+            
             break;
         case fixed_linear_recruit:/* Pupping or calving a fixed number per adult spawning */
             for(bcohort = 0; bcohort < FunctGroupArray[species].numCohorts; bcohort++){
@@ -1237,6 +1247,13 @@ static double Get_Init_Embryos(MSEBoxModel *bm, int species, int ngene, int stoc
     }
 
     ans = temprec;
+    
+    /**
+    //if (do_debug && (bm->which_check == species)) {
+    if (species == 33) {
+        fprintf(bm->logFile, "Initialisation, species %s, recruit_sp case: %d, BulkRecruits: %e, temprec: %e, Larvae: %e qid: %d)\n", FunctGroupArray[species].groupCode, recruit_sp, temprec, EMBRYO[species].Larvae[stock_id][ngene][qid], qid);
+    }
+    **/
     
     // Reset SSB in case spawn very soon after
     bm->tot_SSB[species] = 0.0;

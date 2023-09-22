@@ -869,7 +869,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 	/**
     //sp = bm->which_check;
-    //sp = 33;
+    sp = 33;
     if ((sp <= bm->K_num_tot_sp)){
     	if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			for (ij = 0; ij < bm->nbox; ij++) {
@@ -1046,7 +1046,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                         if (sp == 33) {
                             fprintf(bm->logFile, "Time: %e, %s qid: %d migtime2 = %e, period = %d, migtime = %e, migrateReturn = %d, away = %d with original migDEN: %e stagger_scalar: %e num_stagger: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, qid, migtime2, MIGRATION[sp].Return_Period[qid], migtime, MIGRATION[sp].Return_Now[qid], MIGRATION[sp].Leave_Now[qid], MIGRATION[sp].DEN[n][qid], stagger_scalar, (double)(MIGRATION[sp].num_stagger[qid]));
 						}
-                        **/
+                       **/
                         
                         mignum = MIGRATION[sp].DEN[n][qid] * migtime2;
                         
@@ -2769,7 +2769,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
     
     /**
     //sp = bm->which_check;
-    //sp = 33;
+    sp = 33;
     if (sp <= bm->K_num_tot_sp){
         if (FunctGroupArray[sp].isVertebrate == TRUE) {
             for (ij = 0; ij < bm->nbox; ij++) {

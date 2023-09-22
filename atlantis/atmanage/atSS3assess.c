@@ -33,17 +33,61 @@
 
 #define MYLEN 72
 
+int Create_Dir_SS3(MSEBoxModel *bm, int sp, int year, FILE *llogfp);
 void Run_SS3(MSEBoxModel *bm, char *run_dir);
+
+//******************************************************************************
+//
+// Name:  Create_Dir_SS3
+// Creating a directory for the SS activity - done here to try to force it to
+// occur before the write occurs
+//
+// called by: SS330Assessment
+// created: Aug 2023 Beth Fuliton
+//
+//******************************************************************************
+int Create_Dir_SS3(MSEBoxModel *bm, int sp, int year, FILE *llogfp) {
+
+    char dirName[STRLEN];
+    int ret = 0;
+
+    struct stat st = {0};
+    
+    /* Create directory */
+    sprintf(dirName, "%s_SS3_sim_%d_year_%d", FunctGroupArray[sp].groupCode, bm->RBCestimation.sim, year);
+    
+    if (stat(dirName, &st) == -1) {
+        printf("Creating %s\n", dirName);
+        ret = mkdir(dirName, 0777);  // Was S_IRWXU instead of 0777
+    }
+
+    /* Change directory into the new directory - lets skip this for now and write into the directory instead
+    //pass your path in the function
+    ret = chdir(dirName);
+    // if the change of directory was successful it will print successful otherwise it will print not successful
+    if (ret < 0)
+        quit("SS330Assessment: chdir change of directory to %s not successful\n", dirName);
+    else
+        printf("SS330Assessment: chdir change of directory to %s successful", dirName);
+     
+     */
+    
+    if (ret < 0) {
+        printf("Error: %s\n", strerror(errno));
+        quit("Create_Dir_SS3: make directory to %s not successful as ret: %d\n", dirName, ret);
+    }
+    
+    return ret;
+}
 
 //******************************************************************************
 //
 // Name:  SS330Assessment
 // Description: do a tier 1 assessment and get RBC for next year
 //
-//
-// called by :
-// calls :
-// created  :Oct 2019 Rich Little
+// called by:
+// calls:
+// created:  Oct 2019 Rich Little
 // Modified: Oct 2020 Maciej Golebiewski
 //     new Linux implementation that runs ss3 directly, without creating a script
 //
@@ -56,19 +100,13 @@ void SS330Assessment(MSEBoxModel *bm, int sp, int year, FILE *llogfp) {
     char fileName[STRLEN];
     int ret = 0;
 
-    /* Create directory */
+    printf("Starting SS330Assessment");
     sprintf(dirName, "%s_SS3_sim_%d_year_%d", FunctGroupArray[sp].groupCode, bm->RBCestimation.sim, year);
-    ret = mkdir(dirName, S_IRWXU);
-
-    /* Change directory into the new directory */
-    //pass your path in the function
-    ret = chdir(dirName);
-    /*if the change of directory was successful it will print successful otherwise it will print not successful*/
-    if (ret < 0)
-        quit("SS330Assessment: chdir change of directory to %s not successful\n", dirName);
-    else
-        printf("SS330Assessment: chdir change of directory to %s successful", dirName);
     
+    
+    /* Create directory */
+    ret = Create_Dir_SS3(bm, sp, year, llogfp);  // Failure to create handled within that routine
+        
     sprintf(fileName, "WriteSS330Files");
     WriteSS330Files(bm, sp, year, dirName, fileName);
     
@@ -76,19 +114,18 @@ void SS330Assessment(MSEBoxModel *bm, int sp, int year, FILE *llogfp) {
 
     printf("End SS3 Assessment for %s\n", FunctGroupArray[sp].groupCode);
 
-    // read max convergence criterion
+        // read max convergence criterion
     bm->RBCestimation.RBCspeciesParam[sp][MaxConvergCrit_id] = Read_SS3_Par_File(bm, sp, year, dirName);
     if (bm->RBCestimation.RBCspeciesParam[sp][MaxConvergCrit_id] > bm->RBCestimation.MaxCritConvergeValue){   // This was originally 0.01 but Sally had changed it to 0.1, RatPack had a value of 10.0
         bm->RBCestimation.RBCspeciesParam[sp][AssessFail_id] = 1;
         fprintf(llogfp, "yr: %d WARNING - SS assessment failed as MaxConvergCrit for %s is %e (vs %e)\n", year, FunctGroupArray[sp].groupCode, bm->RBCestimation.RBCspeciesParam[sp][MaxConvergCrit_id], bm->RBCestimation.MaxCritConvergeValue);
-    } else { 
-        // read next year+1 catches from report.sso
+    } else {
+    // read next year+1 catches from report.sso
         Read_SS3_Report_File(bm, sp, year, dirName);
     }
 
     if (bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear] < 0.0 || bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear] > 999999.9) {
         fprintf(llogfp, "Time %e %s SS assessment failed due to RBC = %e\n ", bm->dayt, FunctGroupArray[sp].groupCode, bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear]);
-
         bm->RBCestimation.RBCspeciesParam[sp][AssessFail_id] = 1;
         for (int yy = bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear; yy < bm->RBCestimation.RBCspeciesParam[sp][MaxYr_id]+3; yy++) {  bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][yy] = 0.0;              // temporary value, will be reset in DoAssessment
             bm->RBCestimation.RBCspeciesParam[sp][RBCest_id] = 0.0;
@@ -102,11 +139,11 @@ void SS330Assessment(MSEBoxModel *bm, int sp, int year, FILE *llogfp) {
 
     fprintf(llogfp, "Time %e %s dataYear: %d EstDepletion: %e RBC: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->RBCestimation.RBCspeciesArray[sp].mgt_dataYear, bm->RBCestimation.RBCspeciesParam[sp][EstDepletion_id], bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear]);
 
-    if (bm->RBCestimation.RBCspeciesParam[sp][AssessFail_id]) { bm->RBCestimation.RBCspeciesArray[sp].NassessFail++;
+    if (bm->RBCestimation.RBCspeciesParam[sp][AssessFail_id]) {
+        bm->RBCestimation.RBCspeciesArray[sp].NassessFail++;
     } else {
         bm->RBCestimation.RBCspeciesArray[sp].NassessFail = 0;
     }
-
 }
 
 //******************************************************************************

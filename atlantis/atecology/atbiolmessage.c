@@ -2153,9 +2153,6 @@ static void Write_MortPerPred(FILE *fid, MSEBoxModel *bm) {
 	if (verbose > 1)
 		fprintf(stderr, "Write mortality estimates\n");
 
-	/* Write time */
-	fprintf(fid, "Time: %e\n", bm->dayt);
-
 	/* Write mortality per pred values */
 	for (sp = 0; sp < totnum; sp++) {
 		flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);

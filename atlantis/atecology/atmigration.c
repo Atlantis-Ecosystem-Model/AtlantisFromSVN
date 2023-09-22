@@ -451,13 +451,13 @@ void Init_Migration(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
         }
         **/
        
-        /** Error check printout **
-        //if ((sp == 33) || ((sp > 8) && (sp < 12))) {
+        /** Error check printout **/
+        if ((sp == 33) || ((sp > 8) && (sp < 12))) {
             for(cohort = 0; cohort < FunctGroupArray[sp].numCohortsXnumGenes; cohort++){
                 fprintf(llogfp, "Counter: %d, sp: %s-%d MigrateAway: %d, MigrateBack: %d num_migrate: %d multiyr_mig: %d MinYearsAway: %d cohort_migrating: %d leave_period: %d return_period: %d\n", counter,  FunctGroupArray[sp].groupCode, cohort, MIGRATION[sp].Leave_Now[counter], MIGRATION[sp].Return_Now[counter], FunctGroupArray[sp].num_migrate, FunctGroupArray[sp].multiyr_mig, MIGRATION[sp].MinYearsAway[counter], MIGRATION[sp].cohort_migrating[cohort][counter], MIGRATION[sp].Leave_Period[counter], MIGRATION[sp].Return_Period[counter]);
             }
-        //}
-        **/
+        }
+        /**/
     }
     
     /** FInal sanity check **/
@@ -627,13 +627,13 @@ void Check_Migration(MSEBoxModel *bm){
                     MIGRATION[sp].RN[b][counter] = MIGRATION[sp].InitRN[b][0] / ngenes;
                     MIGRATION[sp].DEN[b][counter] = MIGRATION[sp].InitDEN[b][0] / ngenes;
 
-                    /**
+                    /**/
                     //if (bm->debug && (bm->which_check == sp)) {
                     if (sp == 33) {
                         fprintf(bm->logFile, "%s-%d Migration array [counter %d] num set to %e (SN: %e RN: %e) as ngenes: %e\n", FunctGroupArray[sp].groupCode, b, counter,
                             MIGRATION[sp].DEN[b][counter], MIGRATION[sp].SN[b][counter], MIGRATION[sp].RN[b][counter], ngenes);
                     }
-                    **/
+                    /**/
                     
                     done_it++;
                 }
@@ -698,8 +698,11 @@ void Init_Migration_Age_Check(MSEBoxModel *bm, FILE *llogfp, int do_debug, int s
             }
         }
         
-        //if (sp == 33)
-        //    fprintf(llogfp,"%s-%d age_away: %d vs num_aging_event: %f\n", FunctGroupArray[sp].groupCode, cohort, age_away, MIGRATION[sp].num_aging_event[qid]);
+        /**/
+        if (sp == 33) {
+            fprintf(llogfp,"%s-%d age_away: %d vs num_aging_event: %f\n", FunctGroupArray[sp].groupCode, cohort, age_away, MIGRATION[sp].num_aging_event[qid]);
+        }
+        /**/
 
         if (age_away > MIGRATION[sp].num_aging_event[qid])
             MIGRATION[sp].num_aging_event[qid] = age_away;

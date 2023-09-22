@@ -249,6 +249,7 @@ typedef struct {
      */
     int **contaminantTracers;   /* Base contaminant levels in a species */
     int **contamPropTracers;    /* So can track proportion of the individuals effected */
+    double **agingContam;       /* For transferring contaminants */
     double *contaminantSpMort;	/* Mortality of each group/cohort due to all contaminants - calculated for each timestep */
     double **calcCLinearMort;	/* Mortality of each group/cohort due to this contaminant - calculated for each timestep */
 

@@ -2515,6 +2515,10 @@ typedef enum {
     lastRBC_id,        // Last RBC before closure in tier6
     trigq_id,          // catchability marking a species as being targeted so close under tier6
     
+    // For PGMSY
+    F_5yrAvg_id,
+    Catch_5yrAvg_id,
+    
     // From ratpack
     LFSSlim_id,
     AFSSlim_id,
@@ -2591,6 +2595,8 @@ typedef struct {
 
 	// Exploitation-related quantities
 	//double ***Calc_catch;   /* Model-derived retained catch using age exploitation rates */
+    double **Fhist;        /* Historical fishing pressure */
+    double **Fupdate;        /* Updated fishing pressure in PGMSY */
     double **EnviroData;   /* Environmental data */
 	double ***EffortData;  /* Effort data for use in calculating CPUEs */
 	double ***CatchData;   /* Catches data feed to/from SS3 - retained catches by fleet, region, and
@@ -4157,6 +4163,7 @@ typedef struct {
 
 
 	int flag_replicated_old; /* Flag to allow modellers to replicate the results of the old bec_dev version of the code. We will remove this asap. */
+    int flag_replicated_old_PPmort; /* So can replicate old primary production mortality assumption */
     int flag_old_embryo_init; /* Flag to use the old means of having embryoes carried over from spawning pre-model start */
     int flag_replicate_old_calendar; /* Flag to allow modellers to replicate the results of the old way of doing the aging and spawning calendar dates */
     int flag_sanity_check; /* Flag to trigger sanity checks in the demographics code */
@@ -5016,6 +5023,8 @@ typedef struct {
 	double ***RecCatch; /**< Recreational catch statistics */
 	double **targetspbiom; /**< Biomass map to condition fisheries effort allocation
 	 and targeting of trips */
+    
+    double ***selectivity;    /** Constant selectivity per cohort or stage for each group (for the invertebrates it is identical to the entries above for constant selectivity regardless of size.*/
 
 	double ***TACamt; /* Array of total allowable catch levels */
 	double ****BiTACamt; /* Array of bimonthly total allowable catch levels */

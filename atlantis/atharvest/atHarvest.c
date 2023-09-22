@@ -1569,7 +1569,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 								spbiom = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 
 								/* Get catch per fishery */
-								sel = selectivity[sp][nf][stage];
+								sel = bm->selectivity[sp][nf][stage];
 								q = bm->SP_FISHERYprms[sp][nf][q_id];
 								loadDetFC = bm->SP_FISHERYprms[sp][nf][FFCDR_id];
 								spfishing = FCpressure * sel * q * spbiom * (1.0 - loadDetFC) * swept_area;
@@ -1584,7 +1584,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 								spbiom = bm->boxes[ij].tr[k][pid];
 
 								/* Get catch per fishery */
-								sel = selectivity[sp][nf][n];
+								sel = bm->selectivity[sp][nf][stage];
 								q = bm->SP_FISHERYprms[sp][nf][q_id];
 								loadDetFC = bm->SP_FISHERYprms[sp][nf][FFCDR_id];
 								spfishing = FCpressure * sel * q * spbiom * (1.0 - loadDetFC) * swept_area;
@@ -1613,9 +1613,10 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 						for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 							pid = FunctGroupArray[sp].totNTracers[n];
 							spbiom = bm->boxes[ij].epi[pid];
+                            stage = FunctGroupArray[sp].cohort_stage[n];
 
 							/* Get catch per fishery */
-							sel = selectivity[sp][nf][n];
+							sel = bm->selectivity[sp][nf][stage];
 							q = bm->SP_FISHERYprms[sp][nf][q_id];
 							loadDetFC = bm->SP_FISHERYprms[sp][nf][FFCDR_id];
 							spfishing = FCpressure * sel * q * spbiom * (1.0 - loadDetFC) * swept_area;
@@ -1659,7 +1660,7 @@ double Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, in
 		sel = bm->SP_FISHERYprms[sp][nf][sel_id] + addlsm;
 		break;
 	case q_ageconst_id: /* Constant proportion of maturity stage - also used for stages in cephalopods */
-		sel = selectivity[sp][nf][stage] + addlsm;
+		sel = bm->selectivity[sp][nf][stage] + addlsm;
 		break;
 	case q_logistic_id: /* Dynamic so selectivity based on size, logistic */
 		sel_b = bm->FISHERYprms[nf][sel_b_id] + addsigma;
@@ -1688,12 +1689,12 @@ double Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, in
 	case q_knife_id: /* Knife edged */
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			/* For vertebrates check to see if over minimum length */
-			sel_lsm = selectivity[sp][nf][juv_id];
+			sel_lsm = bm->selectivity[sp][nf][juv_id];
 			
 			if (li < sel_lsm)
 				sel = 0.0;
 			else
-				sel = selectivity[sp][nf][adult_id] + addlsm;
+				sel = bm->selectivity[sp][nf][adult_id] + addlsm;
 		} else {
 			/* For invertebrates assume all equally available as no size check possible */
 			sel = bm->SP_FISHERYprms[sp][nf][sel_id] + addlsm;
