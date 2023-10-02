@@ -1554,7 +1554,7 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
     
     if(!bm->flagtempdepend_reprod) { // Have turned off temperature dependent movement
         if(temp_sensitive_sp && bm->newmonth) {
-            warn("Time: %e Zeroing temperature sensitivity for reproduction of %s even though flagtempsensitive %d as flagtempdepend_reprod = %d\n", bm->dayt, temp_sensitive_sp, bm->flagtempdepend_reprod);
+            warn("Time: %e Zeroing temperature sensitivity for movement of %s even though flagtempsensitive %d as flagtempdepend_move = %d\n", bm->dayt, FunctGroupArray[species].groupCode, temp_sensitive_sp, bm->flagtempdepend_move);
         }
         temp_sensitive_sp = 0;
     }

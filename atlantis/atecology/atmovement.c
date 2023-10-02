@@ -760,26 +760,16 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
     double ReturnPeriod;
     double IBoxProp;
 	int enviro_depend = 0, sp_enviro_depend = 0, check_done = 0, is_suitable = 0;
-	int **counted;
     int rij, rangeid, rocstage = -1, thiscase1, thiscase2, adstage, sp_Migrate_Years, stagger_return, agec;
     double nbox_spread, stepSN, stepRN, yoy_den, KWSR_sp, KWRR_sp;
 	int adbox, chkbox, kk;
 	double prop_range;
 	int prij, rrid;
-	double ***preyamt;
-	double **boxden;
-	double ****currentden;
-	double **leftden;
 	double sp_amt;
-	double *totboxden;
-	double *totroc;
 	double migProp;
 	double migtime2;
-	double *totad;
-	double *newden_sum;
 	double some_ice = 0.0, ice_effect;
     int do_debug2;
-    int *mig_returners = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
     
 	updated_already = 0;
 
@@ -806,24 +796,26 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	day_part = bm->flagday; // 1 = day time, 0 = night time
 
 	/* Initialise local arrays */
-	newden_sum = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
-	counted = Util_Alloc_Init_2D_Int(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0);
-	totad = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
-	totboxden = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
-	Util_Init_2D_Double(bm->targetspbiom, bm->K_num_tot_sp, bm->nbox, 0.0);
-	Util_Init_2D_Double(totden, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
+    Util_Init_2D_Double(boxden, bm->nbox, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
+    Util_Init_2D_Int(counted, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0);
+    Util_Init_4D_Double(currentden, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->wcnz, bm->nbox, 0.0);
+    Util_Init_3D_Double(init_stock_struct_prop, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_stocks_per_sp, 0.0);
+    Util_Init_2D_Double(leftden, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
+    Util_Init_1D_Int(mig_returners, bm->K_num_tot_sp, 0);
+    Util_Init_4D_Double(newden, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->wcnz, bm->nbox, 0.0);
+    Util_Init_1D_Double(newden_sum, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
+    Util_Init_3D_Double(preyamt, bm->K_num_tot_sp, bm->nbox, 2, 0.0);
+    Util_Init_1D_Double(totad, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
+    Util_Init_1D_Double(totboxden, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
+    Util_Init_2D_Double(totden, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
     Util_Init_2D_Double(totden_check, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
-	currentden = Util_Alloc_Init_4D_Double(bm->nbox, bm->wcnz, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
-	Util_Init_4D_Double(newden, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->wcnz, bm->nbox, 0.0);
-	Util_Init_3D_Double(VERTinfo, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, 3, 0.0);
-	Util_Init_3D_Double(init_stock_struct_prop, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_stocks_per_sp, 0.0);
+    Util_Init_1D_Double(totroc, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
+    Util_Init_3D_Double(VERTinfo, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, 3, 0.0);
+
+    Util_Init_2D_Double(bm->targetspbiom, bm->K_num_tot_sp, bm->nbox, 0.0);
 	Util_Init_3D_Double(bm->stock_struct_prop, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_stocks_per_sp, 0.0);
     Util_Init_3D_Double(bm->HomeRangeTotal, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_homerange, 0.0);
-	preyamt = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 0.0);
-	boxden = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->nbox, 0.0);
-	leftden = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
-	totroc = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
-
+    
 	/* Determine tot numbers per cohort per species and total
 	 amount of each prey in each box of the bay. Will update the totden array. */
 	Calculate_Prey_Values(bm, preyamt, llogfp);
@@ -1366,7 +1358,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 			/* if this group moves vertically only then work out existing % in each box */
 			if(FunctGroupArray[sp].isMobile == TRUE && FunctGroupArray[sp].sp_geo_move == FALSE){
-				for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+				for (n = 0; n < FunctGroupArray[sp].numCohortsXnumGenes; n++) {
 					den = FunctGroupArray[sp].NumsTracers[n];
 
 					/* Get details of feeding preferences */
@@ -2787,18 +2779,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
     }
     **/
     
-    i_free1d(mig_returners);
-
-	i_free2d(counted);
-	free3d(preyamt);
-	free2d(boxden);
-	free4d(currentden);
-	free2d(leftden);
-	free1d(totboxden);
-	free1d(totroc);
-	free1d(totad);
-	free1d(newden_sum);
-
+    if(verbose) {
+        printf("Movement complete\n");
+    }
+    
+    fflush(stdout);     /* in case stdout and stderr are the same so can track soem frees*/
+    fflush(stderr);
 
 	if (bm->debug && (mig_done && ((bm->debug == debug_migrate) || (bm->debug == debug_general)) && (bm->dayt > bm->checkstart)))
 		Check_Gape(bm, llogfp);
@@ -2841,7 +2827,6 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
     // do_debug;
 	double totboxden[invert_biosum + 1];
 	int enviro_depend = 0;
-	double ****currentden;
 	double some_ice, midpoint;
 	double ldayt = bm->t / 86400.0;
     int cells_impacted = 0;
@@ -2856,7 +2841,6 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
     //printf("Creating invert migration arrays\n");
 
-	currentden = Util_Alloc_Init_4D_Double(bm->nbox, bm->wcnz, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 	current_enviro = 0.0;
 
     /*
@@ -3535,7 +3519,6 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 			}
 		}
 	}
-	free4d(currentden);
 	return;
 }
 
@@ -3823,7 +3806,7 @@ int Invade_Spread(MSEBoxModel *bm, int sp, FILE *llogfp, int b, int nb, int k, d
     
     if(!bm->flagtempdepend_move) { // Have turned off temperature dependent movement
         if(temp_sensitive_sp && bm->newmonth) {
-            warn("Time: %e Zeroing temperature sensitivity for movement of %s even though flagtempsensitive %d as flagtempdepend_move = %d\n", bm->dayt, temp_sensitive_sp, bm->flagtempdepend_move);
+            warn("Time: %e Zeroing temperature sensitivity for movement of %s even though flagtempsensitive %d as flagtempdepend_move = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, temp_sensitive_sp, bm->flagtempdepend_move);
         }
         temp_sensitive_sp = 0;
     }
@@ -4226,7 +4209,7 @@ double Check_Conditions(MSEBoxModel *bm, int sp, int n, int ij, int k, double **
     
     if(!bm->flagtempdepend_move) { // Have turned off temperature dependent movement
         if(temp_sensitive_sp && bm->newmonth) {
-            warn("Time: %e Zeroing temperature sensitivity for movement of %s even though flagtempsensitive %d as flagtempdepend_move = %d\n", bm->dayt, temp_sensitive_sp, bm->flagtempdepend_move);
+            warn("Time: %e Zeroing temperature sensitivity for movement of %s even though flagtempsensitive %d as flagtempdepend_move = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, temp_sensitive_sp, bm->flagtempdepend_move);
         }
         temp_sensitive_sp = 0;
     }
@@ -4296,7 +4279,7 @@ int Check_Realloc_Conditions(MSEBoxModel *bm, int sp, int n, int ij, int k) {
     
     if(!bm->flagtempdepend_move) { // Have turned off temperature dependent movement
         if(temp_sensitive_sp && bm->newmonth) {
-            warn("Time: %e Zeroing temperature sensitivity for movement of %s even though flagtempsensitive %d as flagtempdepend_move = %d\n", bm->dayt, temp_sensitive_sp, bm->flagtempdepend_move);
+            warn("Time: %e Zeroing temperature sensitivity for movement of %s even though flagtempsensitive %d as flagtempdepend_move = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, temp_sensitive_sp, bm->flagtempdepend_move);
         }
         temp_sensitive_sp = 0;
     }
