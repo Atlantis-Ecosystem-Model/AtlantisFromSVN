@@ -184,8 +184,13 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
     int find_SSBshift = 0;
     double thistot = 0.0;
     
+    /* Initialise */
     Util_Init_1D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propR, Nregions, 0.0);
     Util_Init_2D_Double(bm->RBCestimation.RBCspeciesArray[groupIndex].propSR, Nregions, Nstocks, 0.0);
+    for (cohort = 0; cohort < FunctGroupArray[groupIndex].numCohortsXnumGenes; cohort++) {
+        bm->tot_cohort[groupIndex][cohort] = 0.0;
+    }
+    
 
     /* Find if need SSB_zero */
     if(bm->RBCestimation.RBCspeciesArray[groupIndex].SBioZero[Nstocks][Nregions] == 0.0)
@@ -207,12 +212,14 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
                 for (ij = MIGRATION[groupIndex].num_in_queue_done; ij < MIGRATION[groupIndex].num_in_queue; ij++) {
                     this_SSB += (MIGRATION[groupIndex].RN[cohort][ij] + MIGRATION[groupIndex].SN[cohort][ij]) * MIGRATION[groupIndex].DEN[cohort][ij] * bm->X_CN * mg_2_kg;
                     bm->tot_SSB[groupIndex] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
+                    bm->tot_cohort[groupIndex][cohort] += MIGRATION[groupIndex].DEN[cohort][ij];
                 }
             }
         
             sn = FunctGroupArray[groupIndex].structNTracers[cohort];
             rn = FunctGroupArray[groupIndex].resNTracers[cohort];
             den = FunctGroupArray[groupIndex].NumsTracers[cohort];
+            //bm->tot_Bcohort[groupIndex][cohort] = 0.0;
             
             // Biomass inside the model domain
             thistot = 0.0;
@@ -228,6 +235,7 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
                     bm->RBCestimation.RBCspeciesArray[groupIndex].propR[r_id] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
                     thistot += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
                     bm->RBCestimation.RBCspeciesArray[groupIndex].propSR[r_id][stock_id] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
+                    bm->tot_cohort[groupIndex][cohort] += bm->boxes[ij].tr[k][den];
                  }
             }
             
@@ -240,6 +248,7 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
             sn = FunctGroupArray[groupIndex].structNTracers[cohort];
             rn = FunctGroupArray[groupIndex].resNTracers[cohort];
             den = FunctGroupArray[groupIndex].NumsTracers[cohort];
+            //bm->tot_Bcohort[groupIndex][cohort] = 0.0;
         
             for (ij = 0; ij < bm->nbox; ij++) {
                 r_id = bm->regID[ij];
@@ -254,6 +263,7 @@ void GetBiomassData(MSEBoxModel *bm, int groupIndex, int iyr) {
                     thistot += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
                     bm->RBCestimation.RBCspeciesArray[groupIndex].propR[r_id] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
                     bm->RBCestimation.RBCspeciesArray[groupIndex].propSR[r_id][stock_id] += FunctGroupArray[groupIndex].scaled_FSPB[cohort] * this_SSB;
+                    bm->tot_cohort[groupIndex][cohort] += bm->boxes[ij].tr[k][den];
                 }
             }
         }
@@ -492,9 +502,10 @@ void GetCatch_n_DiscardData(MSEBoxModel *bm, int groupIndex, int iyr) {
 			step1 = bm->RBCestimation.RBCspeciesArray[groupIndex].actualcatch[f][r] * exp(norm - 0.5 * sigma * sigma);
             bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr] = step1;
             totcatch += step1;
-            if(bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr] > 0)  // Indicate catch present because then can do length sampling calculations etc
+            if(bm->RBCestimation.RBCspeciesArray[groupIndex].CatchData[f][r][iyr] > 0) {  // Indicate catch present because then can do length sampling calculations etc
                 bm->RBCestimation.RBCspeciesArray[groupIndex].Ia[f][r] = 1;
-
+            }
+            
 			// Get the effort data - always required
 			sigma = sqrt(log(1 + bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV[f] * bm->RBCestimation.RBCspeciesArray[groupIndex].EffortCV[f])); //  log-normal sigma from cv
 			norm = Util_xnorm(0.0, sigma, &bm->RBCestimation.Iseedz);
@@ -851,6 +862,10 @@ void GetEnviroData(MSEBoxModel *bm, int groupIndex, int iyr) {
     double ans, tot, num;
     int Nregions = (int)(bm->RBCestimation.RBCspeciesParam[groupIndex][NumRegions_id]);
     
+    if(verbose){
+        printf("GetEnviroData\n");
+    }
+    
     if(bm->RBCestimation.RBCspeciesParam[groupIndex][num_enviro_obs_id] > 0) {
         bm->RBCestimation.RBCspeciesParam[groupIndex][num_enviro_obs_id] = iyr + 1;
         
@@ -870,6 +885,10 @@ void GetEnviroData(MSEBoxModel *bm, int groupIndex, int iyr) {
         }
     }
     
+    if(verbose){
+        printf("End GetEnviroData\n");
+    }
+    
     return;
 }
 
@@ -883,6 +902,8 @@ void GetEnviroData(MSEBoxModel *bm, int groupIndex, int iyr) {
 // called by : GetFishLengthData
 // calls :
 // created  : Nov 2007 Sally
+//
+// Note that tempcatch is the rawdata array
 //
 //*****************************************************************************
 void FindRawData(MSEBoxModel *bm, int itype, int iyr, int groupIndex, double ****tempcatch, double *****rawnumdata, double *****rawsizedata) {
@@ -1211,6 +1232,11 @@ void RecordHistF(MSEBoxModel *bm, int sp, int iyr) {
     int minYr, maxYr, ij, k, nf, n, r, sn, rn, den, stage, pid;
     double avgPeriod = 0.0;
     double fishableBiomass = 0.0, avgF = 0.0, avgC = 0.0, spbiom, q, sel;
+    int Nfleets = (int)(bm->RBCestimation.RBCspeciesParam[sp][NumFisheries_id]);
+    
+    if(verbose) {
+        printf("RecordHistF for %s\n", FunctGroupArray[sp].groupCode);
+    }
     
     for (ij = 0; ij < bm->nbox; ij++) {
         if (bm->boxes[ij].type != BOUNDARY) {
@@ -1268,7 +1294,7 @@ void RecordHistF(MSEBoxModel *bm, int sp, int iyr) {
         }
     }
     
-    for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+    for (nf = 0; nf < Nfleets; nf++) {
         bm->RBCestimation.RBCspeciesArray[sp].Fhist[nf][iyr] = 0.0;
         for (r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++) {
             bm->RBCestimation.RBCspeciesArray[sp].Fhist[nf][iyr] += (bm->RBCestimation.RBCspeciesArray[sp].CatchData[nf][r][iyr] + bm->RBCestimation.RBCspeciesArray[sp].DiscData[nf][r][iyr]) / fishableBiomass;
@@ -1278,18 +1304,18 @@ void RecordHistF(MSEBoxModel *bm, int sp, int iyr) {
     
     // Calculate the averages - over teh review period, which is typically 5 years
     minYr = iyr - bm->RBCestimation.ReviewPeriod;
-    avgPeriod = 0.0;
     if (minYr < 0) {
         minYr = 0;
     }
     
     avgF = 0.0;
     avgC = 0.0;
+    avgPeriod = 0.0;
     for (ij = minYr; ij < (iyr + 1); ij++) {
-        for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-            avgF += bm->RBCestimation.RBCspeciesArray[sp].Fhist[nf][iyr];
+        for (nf = 0; nf < Nfleets; nf++) {
+            avgF += bm->RBCestimation.RBCspeciesArray[sp].Fhist[nf][ij];
             for (r = 0; r < bm->RBCestimation.RBCspeciesParam[sp][NumRegions_id]; r++) {
-                avgC += bm->RBCestimation.RBCspeciesArray[sp].CatchData[nf][r][iyr];
+                avgC += bm->RBCestimation.RBCspeciesArray[sp].CatchData[nf][r][ij];
             }
         }
         avgPeriod += 1.0;

@@ -157,6 +157,7 @@ void SS330Assessment(MSEBoxModel *bm, int sp, int year, FILE *llogfp);
 void writeDynTier4inputfile(MSEBoxModel *bm, int sp, int year, FILE *datfid, FILE *ctlfid);
 void setRBC(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 
+void Do_Atlantis_PGMSY(MSEBoxModel *bm, int this_year);
 
 #ifdef RASSESS_LINK_ENABLED
 /* R related */

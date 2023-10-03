@@ -97,7 +97,7 @@ extern int verbose; /** \var If true then detailed debugging information is writ
 
 /* Migration and reproduction arrays */
 
-extern int **recover_help, **starve_vert, **nSTOCK, **shiftVERTON;
+extern int **recover_help, **starve_vert, **nSTOCK, **shiftVERTON, **prey_counted, *mig_returners;
 
 /* Population arrays */
 
@@ -110,11 +110,11 @@ extern double ****readinpopratio, ****newden, ****recVERTpopratio,
         **Schange, **tot_yoy, **KDENR,
 		*recover_help_set, *BED_scale, *adults_spawning, **step1distrib,
 		***PREYinfo, ***GRAZEinfo, ***EATINGinfo, ***FEEDinfo, **PHchange,
-		**CATCHEATINGinfo, **CATCHGRAZEinfo, **SUPPdistrib;
+		**CATCHEATINGinfo, **CATCHGRAZEinfo, **SUPPdistrib, **boxden, ****currentden,
+        **leftden, *newden_sum, ***preyamt, *totad, *totboxden, *totroc;
 
 extern int maxMortChange;
 extern int ***numMortChanges;
-extern int **counted;
 extern int *tsRecruitsid;
 
 extern double *****LinearMortChange;

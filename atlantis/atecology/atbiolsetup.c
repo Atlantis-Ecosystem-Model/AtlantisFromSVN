@@ -2232,8 +2232,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 	i_free1d(DiagBioflag);
 	i_free1d(DiagActiveflag);
 
-	if (verbose > 0)
-		printf("freeing VERT arrays\n");
+	printf("freeing VERT arrays\n");
 
 	free2d(VERTabund_check);
 
@@ -2244,14 +2243,11 @@ void Ecology_Free(MSEBoxModel *bm) {
 		free3d(BEDchange);
 	free1d(BED_scale);
 
-	if (verbose > 0)
-		printf("freeing distribution arrays\n");
+	printf("freeing distribution arrays\n");
 
 	free3d(cysts);
-	i_free2d(counted);
     
-    if (verbose > 0)
-		printf("freeing consumption related arrays\n");
+    printf("freeing consumption related arrays\n");
     
 	free2d(CATCHEATINGinfo);
 	free2d(CATCHGRAZEinfo);
@@ -2269,8 +2265,7 @@ void Ecology_Free(MSEBoxModel *bm) {
     d_free4d(newden);
 	i_free2d(nSTOCK);
 
-	if (verbose > 0)
-		printf("freeing recruitment arrays\n");
+	printf("freeing recruitment arrays\n");
 
 	free3d(PREYinfo);
 	free3d(pSTOCK);
@@ -2285,16 +2280,14 @@ void Ecology_Free(MSEBoxModel *bm) {
     i_free1d(tsRecruitsid);
     i_free1d(bleaching_has_occurred);
 
-	if (verbose > 0)
-		printf("freeing salt and pH change arrays\n");
+	printf("freeing salt and pH change arrays\n");
 
 	if(bm->flagsaltchange)
 		free2d(Schange);
 	if(bm->flagpHchange)
 		free2d(PHchange);
 
-	if (verbose > 0)
-		printf("freeing tracker arrays\n");
+	printf("freeing tracker arrays\n");
 
 	i_free2d(shiftVERTON);
 	free1d(sizeMinMax);
@@ -2305,26 +2298,43 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free2d(step1distrib);
 	if(bm->flagtempchange)
 		free2d(Tchange);
+    
+    printf("freesing movement related arrays\n");
+    
 	free2d(tempdistrib);
 	free2d(totden);
+    free2d(boxden);
+    free4d(currentden);
+    free2d(leftden);
+    free1d(newden_sum);
+    free3d(preyamt);
+    free1d(totad);
+    free1d(totboxden);
+    free1d(totroc);
+    
+    printf("freesing movement related integer arrays\n");
 
-	if (verbose > 0)
-		printf("freeing tot arrays\n");
+    printf("freesing movement related integer arraysA1 \n");
+    i_free2d(prey_counted);
+    
+    printf("freesing movement related integer arrays A2\n");
+    i_free1d(mig_returners);
+    
+	printf("freeing tot arrays\n");
 
 	free3d(totrecruit);
 	free1d(bm->tot_SSB);
+    free2d(bm->tot_cohort);
 	free2d(tot_yoy);
 	if(Vchange_max_num > 0)
 		free3d(Vchange);
 
-	if(verbose > 0)
-		printf("Free variable info\n");
+	printf("Free variable info\n");
 
 	c_free2d(Varname);
 	c_free2d(DiagVarname);
 
-	if(verbose > 0)
-		printf("Free coastal degradation and invader arrays\n");
+	printf("Free coastal degradation and invader arrays\n");
 
 	free1d(Box_degradedi);
 
@@ -2335,39 +2345,37 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free5d(LinearMortChange);
 	i_free3d(numMortChanges);
 
-	if(verbose > 1)
-		printf("Free diet info\n");
+	printf("Free diet info\n");
 
 	free4d(spPreyAvail);
 	free5d(DIET_check);
 
-    if(verbose > 1)
-		printf("Free EMBRYO data structure\n");
+    printf("Free EMBRYO data structure\n");
+    
 	// Free EMBRYO data structure
 	Free_Embryo(bm);
 	
 	/* Free up the external scaling memory */
-	if(verbose > 1)
-		printf("Free external scaling\n");
+	printf("Free external scaling\n");
+    
 	Free_Imposed_Recruits(bm);
 	if (bm->use_external_scaling) {
 		Free_Scalar_Prop(bm, bm->externalBiologyInput);
 	}
 
 	// Free MIGRATION data structure
-    if(verbose > 1)
-		printf("Free MIGRATION data structure\n");
+    printf("Free MIGRATION data structure\n");
     
 	Free_Migration(bm);
 
 	// Free DNA data structure
-    if(verbose > 1)
-		printf("Free EVOLUTION data structure\n");
+    printf("Free EVOLUTION data structure\n");
+    
 	Free_Evolution(bm);
 
 	// Free Coral Reef data structure
-    if(verbose > 1)
-		printf("Free coral reef data structure\n");
+    printf("Free coral reef data structure\n");
+    
 	Free_CoralReef(bm);
 
 	if(bm->track_contaminants){
@@ -2388,9 +2396,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 void Free_Migration(MSEBoxModel *bm) {
 	int sp;
 
-    if(verbose > 0) {
-		printf("Free Migration info\n");
-    }
+    printf("Free Migration info\n");
 
     if (!bm->flag_migration_on) {
         for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -2488,8 +2494,7 @@ void Free_Migration(MSEBoxModel *bm) {
 void Free_Embryo(MSEBoxModel *bm) {
 	int sp;
 
-	if(verbose > 0)
-		printf("Free Embryo info\n");
+	printf("Free Embryo info\n");
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if ((FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)) {
@@ -2729,8 +2734,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	initVERTinfo = Util_Alloc_Init_3D_Double(3, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 
 	bm->lastreg_prop = Util_Alloc_Init_2D_Double(bm->K_num_reg, ntotsp + 1, 0.0);
-	counted = Util_Alloc_Init_2D_Int(ncohorts * ngenetypes, bm->K_num_tot_sp, 0);
-
+    
 	newden = Util_Alloc_Init_4D_Double(ncells, nlayer, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 	nSTOCK = (int **) i_alloc2d(bm->maxspage, nstock);
 
@@ -2760,13 +2764,26 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	bm->totbiom = Util_Alloc_Init_1D_Double(ntotsp + 1, 0.0);
 	bm->groupTotCatch = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 	bm->tot_SSB = (double *) alloc1d(ntotsp + 1); // Use same size as totbiom as can initialise it quickly
+    bm->tot_cohort = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 	totrecruit = Util_Alloc_Init_3D_Double(ngenetypes, nstock, bm->K_num_tot_sp, 0.0);
 
     totdensize = (ncohorts * ngenetypes);
     if((bm->K_max_invert_cohorts + 1) > totdensize)
         totdensize =  bm->K_max_invert_cohorts + 1; //As need an additional slot for propsum in invertebrate movement code
+    
+    boxden = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->nbox, 0.0);
+    currentden = Util_Alloc_Init_4D_Double(bm->nbox, bm->wcnz, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
+    
+    leftden = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
+    mig_returners = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
+    newden_sum = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
+    preyamt = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 0.0);
+    prey_counted = Util_Alloc_Init_2D_Int(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0);
+    totad = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
+    totboxden = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
     totden = Util_Alloc_Init_2D_Double(totdensize, bm->K_num_tot_sp, 0.0);
     totden_check = Util_Alloc_Init_2D_Double(totdensize, bm->K_num_tot_sp, 0.0);
+    totroc = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
     
 	bm->diagnosticBiom = Util_Alloc_Init_1D_Double(ntotsp + 1, 0.0);
 

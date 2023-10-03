@@ -2361,6 +2361,8 @@ xmlNodePtr Create_RBC_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *in
                 case mgt_indicator_id:
                 case init_mgt_category_id:
                 case init_mgt_sp_id:
+                case PGMSYBHalpha_id:
+                case PGMSYBHbeta_id:
 					speciesStr = varStr + strlen(RBCParamStrings[paramID]);
 					break;
 				default:

@@ -558,7 +558,9 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 						/* Don't include recfishing in quota allocation for now (as often not quota-ed)
 						 FIX - may have to change this if recfishing becomes quota allocated group
 						 */
-						totTAC += bm->TACamt[sp][nf][now_id];
+                        if(!FunctGroupArray[sp].isTAC || (bm->TACamt[sp][nf][now_id] < no_quota)) {
+                            totTAC += bm->TACamt[sp][nf][now_id];
+                        }
 						fprintf(llogfp, " %s=%e", FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id]);
 					}
 				}
@@ -870,7 +872,9 @@ void AMS_Tiered_Assessment(MSEBoxModel *bm, int sp, FILE *llogfp) {
 					/* Also update annual reporting and storage of old quotas */
 					bm->TACamt[sp][nf][old_id] = bm->TACamt[sp][nf][now_id];
 
-					totTAC += bm->TACamt[sp][nf][now_id];
+                    if(!FunctGroupArray[sp].isTAC || (bm->TACamt[sp][nf][now_id] < no_quota)) {
+                        totTAC += bm->TACamt[sp][nf][now_id];
+                    }
 				}
 				if (FunctGroupArray[sp].speciesParams[sp_concern_id]) {
 					totcatch += Harvest_Get_TotCumCatch(sp, nf, bm->thisyear);//bm->TotCumCatch[sp][nf][bm->thisyear];

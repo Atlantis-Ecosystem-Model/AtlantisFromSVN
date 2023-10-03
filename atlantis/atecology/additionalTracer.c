@@ -1234,11 +1234,10 @@ void Vertebrates_Transfer_To_Pred(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo,
 						}
 
 						Gain_Element_Predation(bm, boxLayerInfo, WC, guild, cohort, prey, 0, amount);
-					}
-					else if (FunctGroupArray[prey].groupType == LAB_DET){
+					} else if (FunctGroupArray[prey].groupType == LAB_DET) {
 						Gain_Element_Predation(bm, boxLayerInfo, (HABITAT_TYPES)habitat, guild, cohort, LabDetIndex, 0, densityScalar * E3_sp * spGRAZEinfo[prey][kij][habitat]);
 
-					}else if(FunctGroupArray[prey].groupType == REF_DET){
+					} else if(FunctGroupArray[prey].groupType == REF_DET) {
 						Gain_Element_Predation(bm, boxLayerInfo, (HABITAT_TYPES)habitat, guild, cohort, RefDetIndex, 0, densityScalar * E4_sp * spGRAZEinfo[prey][kij][habitat]);
 
 					}

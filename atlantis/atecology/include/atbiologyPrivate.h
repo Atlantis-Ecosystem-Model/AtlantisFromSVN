@@ -76,7 +76,7 @@ Local Modelling variables
 */
 
 
-int **recover_help = 0, **starve_vert = 0, **nSTOCK = 0, **counted, **shiftVERTON = 0;
+int **recover_help = 0, **starve_vert = 0, **nSTOCK = 0, **shiftVERTON = 0, **prey_counted = 0, *mig_returners = 0;
 
 double ***AGE_stock_struct_prop = 0, // Also updated in Prepare_Age_Distrib - used to store the normalised distribution of the cohort species across each stock
 	****newden, ***init_stock_struct_prop = 0, ****recVERTpopratio = 0,
@@ -90,7 +90,8 @@ double ***AGE_stock_struct_prop = 0, // Also updated in Prepare_Age_Distrib - us
 	*recover_help_set = 0, *BED_scale = 0, **KDENR = 0,
 	***PREYinfo = 0, ***GRAZEinfo = 0, ***EATINGinfo = 0,
 	***FEEDinfo = 0, **step1distrib = 0, **CATCHEATINGinfo = 0,
-	**CATCHGRAZEinfo = 0;
+	**CATCHGRAZEinfo = 0, **boxden = 0, ****currentden = 0, **leftden = 0,
+    *newden_sum = 0, ***preyamt = 0, *totad = 0, *totboxden = 0, *totroc = 0;
 
 double ****readinpopratio = 0;
 

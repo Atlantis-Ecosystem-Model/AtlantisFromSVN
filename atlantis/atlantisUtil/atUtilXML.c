@@ -607,7 +607,7 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
         
     // Ratpack parameters
         { "FLAG_LFSSLIM", LFSSlim_id, "LFSSlim_", integer_check, 1, SP_IMPACTED },
-        { "FLAG_LFSSLIM", AFSSlim_id, "LFSSlim_", integer_check, 1, SP_IMPACTED },
+        { "FLAG_AFSSLIM", AFSSlim_id, "AFSSlim_", integer_check, 1, SP_IMPACTED },
         { "FLAG_NSURVEY", NumSurvey_id, "NumSurvey_", integer_check, 1, SP_IMPACTED },
         { "FLAG_REGIMEYR", Regime_year_assess_id, "Regime_year_assess_", integer_check, 1, SP_IMPACTED },
         { "FLAG_NBLOCK", NblockPattern_id, "NblockPattern_", integer_check, 1, SP_IMPACTED },
@@ -617,7 +617,11 @@ SpeciesParamStruct RBCSpeciesParamStructArray[num_rbc_species_params_id] =
         { "FLAG_MSASSESS", MultispAssessType_id, "MultispAssessType_", integer_check, 1, SP_IMPACTED },
         { "FLAG_INDIC_SP", mgt_indicator_id, "mgt_indicator_", integer_check, 1, SP_IMPACTED },
         { "FLAG_INITMGMT_CAT", init_mgt_category_id, "init_mgt_category_", integer_check, 1, SP_IMPACTED },
-        { "FLAG_INITMGMT_SP", init_mgt_sp_id, "init_mgt_sp_", integer_check, 1, SP_IMPACTED }
+        { "FLAG_INITMGMT_SP", init_mgt_sp_id, "init_mgt_sp_", integer_check, 1, SP_IMPACTED },
+        
+    // PGMSY parameters
+        { "FLAG_PGMSYALPHA", PGMSYBHalpha_id, "^PGMSYBHalpha_", no_checking, 1, SP_FISHED },
+        { "FLAG_PGMSYBETA", PGMSYBHbeta_id, "^PGMSYBHbeta_", no_checking, 1, SP_FISHED }
 	};
 
 

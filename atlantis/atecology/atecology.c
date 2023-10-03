@@ -436,8 +436,10 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	boxLayerInfo->sDRscale = 0.0;
 	boxLayerInfo->sDCscale = 0.0;
 
+    /*
 	if ((verbose > 1) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)))
 		fprintf(llogfp, "\nWater column processes running now (it_count = %d), t = %e\n", it_count, bm->dayt);
+    */
     
     /* Initialise the arrays */
 	Reset_Arrays(bm, WC, it_count, boxLayerInfo, llogfp);

@@ -712,6 +712,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
     sprintf(RBCParamStrings[init_mgt_category_id], "%s", "init_mgt_category_");
     sprintf(RBCParamStrings[init_mgt_sp_id], "%s", "init_mgt_sp_");
     
+    sprintf(RBCParamStrings[PGMSYBHalpha_id], "%s", "PGMSYBHalpha_");
+    sprintf(RBCParamStrings[PGMSYBHbeta_id], "%s", "PGMSYBHbeta_");
+
     return;
 }
 

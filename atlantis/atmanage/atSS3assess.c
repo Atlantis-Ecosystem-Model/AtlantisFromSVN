@@ -124,12 +124,11 @@ void SS330Assessment(MSEBoxModel *bm, int sp, int year, FILE *llogfp) {
         Read_SS3_Report_File(bm, sp, year, dirName);
     }
 
-    if (bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear] < 0.0 || bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear] > 999999.9) {
-        fprintf(llogfp, "Time %e %s SS assessment failed due to RBC = %e\n ", bm->dayt, FunctGroupArray[sp].groupCode, bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear]);
+    if (bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year] < 0.0 || bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year] > 999999.9) {
+        fprintf(llogfp, "Time %e %s SS assessment failed due to RBC = %e\n ", bm->dayt, FunctGroupArray[sp].groupCode, bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year]);
         bm->RBCestimation.RBCspeciesParam[sp][AssessFail_id] = 1;
-        for (int yy = bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear; yy < bm->RBCestimation.RBCspeciesParam[sp][MaxYr_id]+3; yy++) {  bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][yy] = 0.0;              // temporary value, will be reset in DoAssessment
-            bm->RBCestimation.RBCspeciesParam[sp][RBCest_id] = 0.0;
-        }
+        bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year] = 0.0;              // temporary value, will be reset in DoAssessment
+        bm->RBCestimation.RBCspeciesParam[sp][RBCest_id] = 0.0;
         bm->RBCestimation.RBCspeciesParam[sp][EstB0_id] = 999.9;
         bm->RBCestimation.RBCspeciesParam[sp][EstBinit_id] = 999.9;
         bm->RBCestimation.RBCspeciesParam[sp][EstBcurr_id] = 999.9;
@@ -137,7 +136,7 @@ void SS330Assessment(MSEBoxModel *bm, int sp, int year, FILE *llogfp) {
 
     bm->RBCestimation.RBCspeciesParam[sp][EstDepletion_id] = bm->RBCestimation.RBCspeciesParam[sp][EstBcurr_id] / (bm->RBCestimation.RBCspeciesParam[sp][EstB0_id] + small_num);
 
-    fprintf(llogfp, "Time %e %s dataYear: %d EstDepletion: %e RBC: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->RBCestimation.RBCspeciesArray[sp].mgt_dataYear, bm->RBCestimation.RBCspeciesParam[sp][EstDepletion_id], bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year][bm->RBCestimation.RBCspeciesArray[sp].mgt_rbcYear]);
+    //fprintf(llogfp, "Time %e %s dataYear: %d EstDepletion: %e RBC: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->RBCestimation.RBCspeciesArray[sp].mgt_dataYear, bm->RBCestimation.RBCspeciesParam[sp][EstDepletion_id], bm->RBCestimation.RBCspeciesArray[sp].RBC_by_year[year]);
 
     if (bm->RBCestimation.RBCspeciesParam[sp][AssessFail_id]) {
         bm->RBCestimation.RBCspeciesArray[sp].NassessFail++;

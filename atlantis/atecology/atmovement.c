@@ -422,7 +422,7 @@ static void Get_Vert_Diet(MSEBoxModel *bm, double ***preyamt, int ij, int k, int
 	for (n = 0; n < FunctGroupArray[prey].numCohortsXnumGenes; n++) {
 
 		preystage = FunctGroupArray[prey].cohort_stage[n];
-		counted[prey][n] = 0;
+		prey_counted[prey][n] = 0;
 		/* Vertebrate numbers */
 		sn = FunctGroupArray[prey].structNTracers[n];
 		rn = FunctGroupArray[prey].resNTracers[n];
@@ -462,7 +462,7 @@ static void Get_Vert_Diet(MSEBoxModel *bm, double ***preyamt, int ij, int k, int
 		/* Vertebrate prey */
 		for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 			if (FunctGroupArray[pred].speciesParams[flag_id] == TRUE) {
-				if(!counted[prey][n]){
+				if(!prey_counted[prey][n]){
 					for(predstage = 0; predstage < FunctGroupArray[pred].numStages; predstage++){
 						if(bm->flag_olddiet){
 							preyavail = FunctGroupArray[pred].pSPEat[juv_id][prey][habitat];  // As only tested for the juvenile case originally - dumb decision!
@@ -482,13 +482,13 @@ static void Get_Vert_Diet(MSEBoxModel *bm, double ***preyamt, int ij, int k, int
 							}
 							if ((bm->boxes[ij].tr[k][sn] >= lower) && (boxLayerTracers[sn] <= upper)) {
 								preyamt[prey][ij][preystage] += (boxLayerTracers[sn] + boxLayerTracers[rn]) * boxLayerTracers[den];
-								counted[prey][n] = 1;
+								prey_counted[prey][n] = 1;
 							}
 
 							/**
 							if(bm->dayt > bm->checkstart){
 								fprintf(bm->logFile, "pred: %s ij: %d prey %s-%d counted: %d stage: %d sn = %.20e rn = %.20e den = %.20e preyamt[juv_id] = %.20e preyamt[adult_id] = %.20e\n",
-										FunctGroupArray[pred].groupCode, ij, FunctGroupArray[prey].groupCode, n, counted[prey][n], predstage, bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn],
+										FunctGroupArray[pred].groupCode, ij, FunctGroupArray[prey].groupCode, n, prey_counted[prey][n], predstage, bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn],
 										bm->boxes[ij].tr[k][den], preyamt[prey][ij][juv_id], preyamt[prey][ij][adult_id]);
 							}
 							**/
@@ -797,13 +797,13 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 	/* Initialise local arrays */
     Util_Init_2D_Double(boxden, bm->nbox, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
-    Util_Init_2D_Int(counted, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0);
     Util_Init_4D_Double(currentden, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->wcnz, bm->nbox, 0.0);
     Util_Init_3D_Double(init_stock_struct_prop, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_stocks_per_sp, 0.0);
     Util_Init_2D_Double(leftden, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
     Util_Init_1D_Int(mig_returners, bm->K_num_tot_sp, 0);
     Util_Init_4D_Double(newden, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->wcnz, bm->nbox, 0.0);
     Util_Init_1D_Double(newden_sum, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
+    Util_Init_2D_Int(prey_counted, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0);
     Util_Init_3D_Double(preyamt, bm->K_num_tot_sp, bm->nbox, 2, 0.0);
     Util_Init_1D_Double(totad, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
     Util_Init_1D_Double(totboxden, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);

@@ -1320,6 +1320,7 @@ typedef enum {
 #define use_gear 5
 
 /* Multispecies assessment types */
+#define NoAssess -1
 #define SingleSpOnly 0
 #define PGMSY 1
 #define IndicatorSpPGMSY 2  // PGMSY must be the first two due to way sets PGMSY_on in atassessParamIO.c
@@ -2392,7 +2393,10 @@ typedef enum {
     Tier4_Bo_correct_id, // correct scalar based on whether at Bo in reference cpue period or not
 	Tier4_m_id,         // average CPUE over last m years
 	Tier4_alpha_id,     // alpha value for use in Tier 4 calculations
-	Tier5_length_id,    // ref. length of full selection  for avlen method
+    Tier4_r_id,         // population growth rate from dynamic tier 4
+    Tier4_Carry_id,     // from dynamic tier 4
+    Tier4_z_id,         // population total mortality rate from dynamic tier 4
+    Tier5_length_id,    // ref. length of full selection  for avlen method
 	Tier5_S50_id,       // length of knife-edge sel (50% sel) for avlen method
 	Tier5_cv_id,        // cv of length-at-age used in Avlen assessment
 	//Tier5_type_id,      // 1= Surplus production, 2= av length - replaced by tiertype
@@ -2518,6 +2522,9 @@ typedef enum {
     // For PGMSY
     F_5yrAvg_id,
     Catch_5yrAvg_id,
+    AveF_id,
+    PGMSYBHalpha_id,
+    PGMSYBHbeta_id,
     
     // From ratpack
     LFSSlim_id,
@@ -2854,7 +2861,18 @@ typedef struct {
     double *R02;
     double *SSHsteep;
     double **RBC_post_PGMSY_by_year;
-    double **RBC_by_year;
+    double *RBC_by_year;
+    double *FFs;
+    double *PGMSY_q;
+    double *PGMSY_selcurve;
+    double *PGMSY_sel_lsm;
+    double *PGMSY_sel_sigma;
+    double *CscalarMetier;
+    
+    double **AvgCatFleet;
+    double **Fupdated;
+    double **RBCupdated;
+    double **CatchStore;
 
     double***** FracLenS;   // fraction of fish in length bins by stock, sex, age and time (start-year)
     //double***** FracLenM;   // fraction of fish in length bins by stock, sex, age and time (mid-year)
@@ -2884,6 +2902,7 @@ typedef struct {
     METarrays *metierArray;
     
     // SS relevant parameters
+    int UseAtlantisPGMSY; /* Flag to indicate whether to use Atlantis version of PGMSY */
     int UseSS;	         /* Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0) */
     int UseTierBuffers;  /* Flag indicating whether using tier buffers (used to say US tiers) */
     double myTACbuffer;  /* Buffer used for myTAC multi-year TACs in subsequent years */
@@ -2917,6 +2936,11 @@ typedef struct {
     double GradientBuffer; /* Buffer around scores used in judging whether closest or not for the purposes of pairing up species */
     int UseCategory; /* Whether indicator species approach using a category to track against (1) or only a single species (0) */
     int UseClosest; /* Whether using closest regardless of category (1) or only the same category as you (0) */
+    int UseTriggerMgmt; /* Whether using trigger based management - so basically rolling TAC until trigger conditions met */
+    int ProjYr; /* Length of the projeciton period of assessments */
+    double  ThresholdDepletion; /* Threshold for depletion levels for PGMSY */
+    double ThresholdBound; /* Bound on depletion levels for PGMSY */
+    int MaxIteration; /* Maximum iterations allowed in PGMSY */
     
 	int initHistFileDone;  /*Flag indicating whether the history file has been initialised or not */
 	//int Tier3_Fcalc;  /* Type of tier3 F calculation to use: 1 = catch-curve, 2 = ASPM, 3 = true F */
@@ -2993,6 +3017,10 @@ typedef struct {
     
     double *catchwghtCPUE;
     double *catchwght;
+    
+    double **F_actFleet;
+    double **FratioFleet;
+    double **Fhist;
 
 } RBCstructure;
 
@@ -4750,6 +4778,7 @@ typedef struct {
     double ****turbid_effect; /* Refuge from predation provided by turbidity conditions - only in effect if flagIsEstuary is active (on) */
 
     double *tot_SSB; /* Spawning stock biomass */
+    double **tot_cohort; /* Total cohort numbers */
 
 	double **coveramt; /* Proportional cover by each substrate type per box */
 	int REEFcover_id;
@@ -4854,6 +4883,7 @@ typedef struct {
 	double Speed_recboat; /* Speed of recreational fishing boats */
 
     int K_max_co_sp;
+    int K_max_impacted_sp; /* id of the last impacted species listed in the groups.csv file */
 	int K_num_fisheries; /* Maximum number of fisheries in the model */
 	int K_max_num_subfleet;
 	int K_max_num_zoning; /* Maximum number of fisheries zonings in the model */

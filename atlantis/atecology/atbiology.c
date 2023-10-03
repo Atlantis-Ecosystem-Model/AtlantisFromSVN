@@ -403,7 +403,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
     
 	for (ij = numwclayer - 1; ij > stopij; ij--) {
 		if (verbose > 1)
-			fprintf(llogfp, "processing water column layer %d\n", ij);
+        printf("processing water column layer %d\n", ij);
         
 		/* Get layer's physical characteristics */
 		bm->current_layer = ij;

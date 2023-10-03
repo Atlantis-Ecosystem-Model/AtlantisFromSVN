@@ -330,8 +330,13 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_String(convertedXMLFileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "GroupType", varStr);
 
             /* Check fished vs impacted set up */
-            if (FunctGroupArray[groupIndex].isFished && !FunctGroupArray[groupIndex].isImpacted)
-                quit("Util_Read_Functional_Group_XML: you have %s as fished but not impacted, set impacted to 1 for this group to continue please\n", FunctGroupArray[groupIndex].groupCode);
+            if (FunctGroupArray[groupIndex].isFished && !FunctGroupArray[groupIndex].isImpacted) {
+                quit("Util_Read_Functional_Group_XML: you have %s as fished but not impacted, set impacted to 1 for this group to continue please (i.e. if isFished 1 then isImpacted is 1)\n", FunctGroupArray[groupIndex].groupCode);
+            }
+            
+            if (FunctGroupArray[groupIndex].isImpacted) {
+                bm->K_max_impacted_sp = groupIndex;
+            }
 
 			/* Find the correct invert type */
 			found = FALSE;

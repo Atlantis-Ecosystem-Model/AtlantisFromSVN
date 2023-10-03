@@ -185,7 +185,7 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 	int      t_len;    /* global attribute length */
 
 	if (verbose > 1)
-		fprintf(stderr, "Entering readBMTracerInfo\n");
+        printf( "Entering readBMTracerInfo\n");
 
 	/* Set netCDF library error handling */
 	ncopts = NC_VERBOSE | NC_FATAL;
@@ -260,7 +260,7 @@ void readBMTracerInfo(int fid, char *fileName, MSEBoxModel *bm) {
 		quit("readBMTracerInfo: No tracers in file\n");
 
 	if (verbose > 1)
-		fprintf(stderr, "readBMTracerInfo: %ld tracers in file\n", n);
+        printf( "readBMTracerInfo: %ld tracers in file\n", n);
 
 	/* Allocate space for tracer info */
 	if ((bm->tinfo = (TracerInfo *) malloc((size_t)n * sizeof(TracerInfo))) == NULL)
